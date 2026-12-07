@@ -20024,7 +20024,110 @@ void func_80053864(s32 x, s32 y, char *text, s32 sx, s32 sy, u8 *top, u8 *bottom
 }
 #endif
 
+// NON_MATCHING: character compare as sltiu instead of slti (the value comes from lbu), two stores swapped, 7 lines
+#ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_800540F4);
+#else
+typedef struct {
+    u32 tag;
+    u8 r0, g0, b0, code;
+    s16 x0, y0;
+    u8 u0, v0;
+    u16 clut;
+    u8 r1, g1, b1, p1;
+    s16 x1, y1;
+    u8 u1, v1;
+    u16 tpage;
+    u8 r2, g2, b2, p2;
+    s16 x2, y2;
+    u8 u2, v2;
+    u16 pad2;
+    u8 r3, g3, b3, p3;
+    s16 x3, y3;
+    u8 u3, v3;
+    u16 pad3;
+} POLY_GT4;
+
+extern s16 D_800A3354;
+extern s16 D_800A3494;
+extern void SetPolyGT4(POLY_GT4 *p);
+
+void func_800540F4(short x, short y, char *str, int d, int a, u8 *c0, u8 *c1) {
+    u8 digits[10][2] = {
+        {0x14, 0}, {0x24, 0}, {0x35, 0}, {0x45, 0}, {0x56, 0},
+        {0x66, 0}, {0x77, 0}, {0x87, 0}, {0x98, 0}, {0xA8, 0},
+    };
+    int w;
+    int h;
+    int px;
+    POLY_GT4 *p;
+    u32 *ot;
+    short len;
+    short i;
+    u8 u;
+    short c;
+
+    len = 0;
+    if (D_800A3354 == 0) {
+        for (i = 0; str[i] != 0; i++) {
+            if (str[i] == ' ') {
+                len++;
+            } else {
+                len++;
+            }
+        }
+    }
+    d *= 2;
+    a *= 2;
+    w = func_800296F8(0, 0x10800, d);
+    h = func_800296F8(0, 0x1B000, a);
+    y -= h >> 12;
+    px = x << 12;
+    if (D_800A3354 == 0) {
+        px -= (w * len) >> 1;
+    }
+    w = func_800296F8(0, 0x11000, d);
+    p = D_800A3374;
+    for (i = 0; str[i] != 0; i++) {
+        c = str[i];
+        if (str[i] != ' ' && str[i] <= '9') {
+            p->x0 = p->x2 = px >> 12;
+            p->y0 = p->y1 = y;
+            p->x1 = p->x3 = ((px + w) >> 12) - 1;
+            p->y2 = p->y3 = y + (h >> 11) + 1;
+            u = digits[c - '0'][0];
+            p->v0 = p->v1 = 0x1C;
+            p->v2 = p->v3 = 0x52;
+            p->u0 = p->u2 = u;
+            p->u1 = p->u3 = u + 0x10;
+            p->tpage = GetTPage(2, 0, 0x280, 0);
+            SetPolyGT4(p);
+            p->r0 = c0[0];
+            p->g0 = c0[1];
+            p->b0 = c0[2];
+            p->r1 = c0[0];
+            p->g1 = c0[1];
+            p->b1 = c0[2];
+            p->r2 = c1[0];
+            p->g2 = c1[1];
+            p->b2 = c1[2];
+            p->r3 = c1[0];
+            p->g3 = c1[1];
+            p->b3 = c1[2];
+            if (D_800A3494 != 0) {
+                SetSemiTrans(p, 1);
+            }
+            ot = D_800A32E4 + D_800A3104;
+            if (ot >= D_800A32E4 && ot < D_800A32E4 + 0x9FF) {
+                AddPrim(ot, p++);
+            }
+            px += w;
+        }
+    }
+    D_800A3374 = p;
+    D_800A3104 = 1;
+}
+#endif
 
 extern s16 D_800A3494;
 
@@ -20071,7 +20174,7 @@ void func_800545BC(short x, short y, int value, int d, int a, u8 *b, u8 *c) {
     func_80053864(x, y, &D_801C1B8C[9], d, a, b, c);
 }
 
-void func_800540F4(short x, short y, char *str, int d, int a, int b, int c);
+void func_800540F4(short x, short y, char *str, int d, int a, u8 *c0, u8 *c1);
 
 void func_800546EC(short x, short y, unsigned int value, int d, int a, int b, int c, short len) {
     short i, j;
