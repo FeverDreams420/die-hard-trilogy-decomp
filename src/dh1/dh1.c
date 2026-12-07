@@ -6,7 +6,12 @@ typedef struct {
         u8 pad0[4];
         u8 unk4;
         u8 unk5;
-        u8 pad6[0x2EA];
+        u8 pad6[6];
+        u8 unkC;
+        u8 padD[9];
+        u8 unk16;
+        u8 pad17[9];
+        u8 unk20[0x2D0];
     } players[8];
     s16 unk1780;
     u8 pad1782[0x2];
@@ -25302,7 +25307,102 @@ s16 func_80060C3C(Unk80060C3C_Table *t, u32 score, char *name) {
 
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_80060DCC);
 
+// NON_MATCHING: one load and an increment scheduled differently, 4 lines
+#ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_80061174);
+#else
+typedef struct {
+    s16 unk0;
+    s16 unk2;
+    s16 unk4;
+    s16 unk6;
+    u8 pad8[2];
+    s16 unkA;
+    s16 unkC;
+    s16 unkE;
+    s16 unk10;
+    s16 unk12;
+    s16 unk14;
+} Unk80061174;
+
+extern RECT D_800A2BBC;
+extern char D_8007B48C[];
+extern u8 D_800A2A54[];
+extern s16 D_800A319C;
+extern s16 D_800A30E4;
+extern void func_80052E18(s32);
+extern void func_80061988();
+extern void func_80060DCC(void *, s16);
+extern void func_80062F8C(s16, s16);
+extern void func_800627B8(void);
+extern void func_8005F92C(void);
+extern void func_80050738(s32);
+
+void func_80061174(void) {
+    Unk80061174 *d = (Unk80061174 *)D_800A317C->vals;
+    RECT unused = D_800A2BBC;
+    u8 *p = D_800A350C->players[D_800A350C->unk1780].unk20;
+    s16 y;
+    s32 dy;
+
+    if (d->unk12-- < 0 && d->unk10 != 0) {
+        func_80061988();
+        d->unk12 = 2;
+        d->unk10--;
+    }
+    func_80053864(0xA0, 0x22, D_8007B48C, 0x753, 0x578, D_800A2A54, D_800A2A3C);
+    func_80060DCC(p, d->unk4);
+    d->unk4 = func_800437C8(d->unk4, 0, 0x40);
+    func_80062F8C(d->unk0, d->unk2);
+    y = d->unk2;
+    d->unk2 = y + d->unkC;
+    dy = (y - d->unk2) >> 1;
+    dy = dy < 0 ? -dy : dy;
+    d->unk0 = dy + d->unk0 + 1;
+    if (d->unk2 < 0xC8) {
+        d->unk2 = 0xC8;
+    }
+    if (d->unk2 > d->unk6 && d->unkC >= -0x3F) {
+        d->unkC--;
+    }
+    y = d->unk6;
+    if (d->unk2 < y && d->unkC < 0x40) {
+        d->unkC++;
+    }
+    if (d->unkC == 0 && d->unkE == 0) {
+        d->unkE = -1;
+        d->unk6 = d->unk2;
+    }
+    if (d->unkA-- < 0) {
+        d->unkA = func_8001E9DC(60) + 30;
+        d->unk6 = func_8001E9DC(3048) + 200;
+        d->unkE = 0;
+    }
+    func_800627B8();
+    func_8005F92C();
+    if (D_800A3114 != 0 && ((D_800A343C[0] & 0x800) || d->unk14-- < 0)) {
+        D_800A3114 = 0;
+        D_800A2F54 = 6;
+        if (D_800A329C != 0) {
+            if (D_800A343C[0] & 0x800) {
+                D_800A350C->unk178E = 0;
+            }
+            if (D_800A350C->unk178E != 0) {
+                func_80052E18(9);
+            } else {
+                func_80052E18(7);
+            }
+        } else if (D_800A319C != 0 && D_800A350C->players[D_800A350C->unk1780].unkC == 100
+                   && D_800A350C->players[D_800A350C->unk1780].unk16 == D_800A350C->players[D_800A350C->unk1780].unkC) {
+            func_80052E18(11);
+        } else {
+            func_80052E18(7);
+        }
+        func_80050738(D_800A339C);
+        D_800A30E4 = -1;
+    }
+}
+#endif
 
 INCLUDE_SDATA("asm/dh1/nonmatchings/dh1", D_800A2BBC);
 
