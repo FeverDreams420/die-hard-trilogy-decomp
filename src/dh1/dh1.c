@@ -2363,9 +2363,45 @@ void func_800245B8(s16 idx) {
     }
 }
 
+// NON_MATCHING: load and store order of the fields copied onto themselves (lh/lhu per field), about 30 lines
+#ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_800247D4);
+#else
+typedef struct {
+    s32 v[3];
+    s16 unkC;
+    s16 unkE;
+    s16 unk10;
+    s16 unk12;
+    s16 unk14;
+    s16 unk16;
+    s16 unk18;
+    s16 unk1A;
+} Unk800247D4;
 
-extern void *D_800A351C;
+extern SVECTOR *D_800A351C;
+
+void func_800247D4(u8 *data) {
+    Unk800247D4 *tris = (Unk800247D4 *)data;
+    s16 i;
+
+    for (i = 0; tris[i].v[0] != -1; i++) {
+        tris[i].v[0] = (s32)&D_800A351C[tris[i].v[0]];
+        tris[i].v[1] = (s32)&D_800A351C[tris[i].v[1]];
+        tris[i].v[2] = (s32)&D_800A351C[tris[i].v[2]];
+        tris[i].unkE = tris[i].unkE;
+        tris[i].unk10 = tris[i].unk10;
+        tris[i].unk16 = tris[i].unk16;
+        tris[i].unk18 = tris[i].unk18;
+        tris[i].unk1A = tris[i].unk1A;
+        tris[i].unk12 *= 44;
+        tris[i].unk14 *= 44;
+        tris[i].unkC = tris[i].unkC;
+    }
+}
+#endif
+
+extern SVECTOR *D_800A351C;
 extern void *D_800A310C;
 extern u8 D_801FB888[];
 extern u8 D_8007F9A8[];
