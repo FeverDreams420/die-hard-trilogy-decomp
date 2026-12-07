@@ -454,6 +454,7 @@ Patterns that turned a near-miss into a match. Each names the DH1 function where
 | `j` to the instruction right after its own delay slot, which holds a copy of that instruction | The tail after the `if` is written out in both arms; GCC cross-jumps them and fills the slot from the target (0x8003A8A4) |
 | Two `jal`s to the same function at the end of an `if`/`else`, where ours has one after the join | The call is written in each arm; the stores before it differ, so nothing merges (0x80050A98) |
 | `sll sN,sN,8` in a branch delay slot before an `if`/`else`, `or` with the shifted value inside a loop | An `s32` local shifted once before the `if`: `glow <<= 8;`, then `f->flags = glow \| (u8)f->flags;` (0x80050A98) |
+| A constant compared in an `if` and passed later is kept in an `$s` register in ours, reloaded with `li` in the original | An extra `else if` arm identical to the `else` (`else if (obj->unkF4 == 3) speed = 0x50; else speed = 0x50;`): it merges away but ends CSE's block (0x8004475C) |
 | A loop whose test stays at the top, with the exit test at the bottom jumping back to it | `do { if (!(cond)) break; ... } while (!(x & 0x80));`; a `while (cond)` gets rotated (0x80050A98) |
 
 ## PsyQ library settings
