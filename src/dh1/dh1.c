@@ -18241,10 +18241,6 @@ void func_800509D0(void) {
     }
 }
 
-// NON_MATCHING: sound call tail merging, glow loop layout (31 lines)
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_80050A98);
-#else
 typedef struct {
     s16 x, y, z;
     u8 pad6[0xEE];
@@ -18256,7 +18252,7 @@ typedef struct {
 } Unk80050A98_Player;
 
 extern s16 D_80080E32[];
-extern s16 D_801F9EE6;
+extern u16 D_801F9EE6;
 extern s16 D_801C0B44[];
 extern Unk800AA8EC D_800AA8EC[];
 extern void (*D_8008009C[])();
@@ -18264,6 +18260,10 @@ extern void (*D_8007FF9C[])(Unk80032344_Face *f);
 extern void func_80051778(s16 id, s16 flag);
 extern void func_8005217C();
 
+// NON_MATCHING: case 1 break threads straight to the loop tail (the original branches to the j), glow is copied from the masked value in the original, s2/s3 swapped for f and i, D_800AAD64 base loaded before the row index
+#ifndef NON_MATCHING
+INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_80050A98);
+#else
 void func_80050A98(void) {
     Unk800509D0_Data *d = (Unk800509D0_Data *)D_800A317C->vals;
     Unk80050A98_Player *p;
@@ -18277,9 +18277,8 @@ void func_80050A98(void) {
     s16 vol;
     s16 draw;
     s16 big;
-    s16 glow;
+    s32 glow;
     s16 kind;
-    s16 sc;
     s16 i;
 
     if (d->unk0 == 0) {
@@ -18418,6 +18417,7 @@ void func_80050A98(void) {
                     params[4] = 0;
                     params[5] = 1;
                     params[3] += D_801C1EF0.unk6;
+                    func_8004FB78(params);
                 } else {
                     params[1] = vol;
                     params[0] = snd;
@@ -18425,8 +18425,8 @@ void func_80050A98(void) {
                     params[4] = 0;
                     params[5] = 0;
                     params[3] = pitch;
+                    func_8004FB78(params);
                 }
-                func_8004FB78(params);
             } else if (d->unk1E4[i] <= 0) {
                 d->unk20C[i] = 6;
                 d->unk1E4[i] = 3;
@@ -18494,10 +18494,7 @@ void func_80050A98(void) {
             }
             break;
         }
-        sc = d->unk194[i];
-        scale.vx = sc;
-        scale.vy = sc;
-        scale.vz = sc;
+        scale.vx = scale.vy = scale.vz = d->unk194[i];
         f = (Unk80032344_Face *)(d->unk144[i] + 8);
         if (draw != 0 && (d->unk1E4[i] > 100 || (d->unk1E4[i] < 100 && (d->unk1E4[i] & 4)))) {
             func_8002A270((Unk8002A35C *)&d->unk4[i], 2);
@@ -18518,20 +18515,21 @@ void func_80050A98(void) {
         if (glow >= 8) {
             glow = 15 - glow;
         }
+        glow <<= 8;
         if ((u16)(d->unk20C[i] - 3) < 3) {
             do {
                 D_8008009C[f->flags & 0x1F](f);
             } while (!((f++)->flags & 0x80));
         } else if (!(d->unk25C[i] & 1)) {
             limit = (s32)((u8 *)&D_800AA8EC[D_800A333C] + 0x478);
-            while ((s32)D_800A30A4 < limit) {
-                f->flags = (glow << 8) | (u8)f->flags;
-                D_8007FF9C[f->flags & 0x1F](f);
-                f->flags = (u8)f->flags | 0x300;
-                if ((f++)->flags & 0x80) {
+            do {
+                if ((s32)D_800A30A4 >= limit) {
                     break;
                 }
-            }
+                f->flags = glow | (u8)f->flags;
+                D_8007FF9C[f->flags & 0x1F](f);
+                f->flags = (u8)f->flags | 0x300;
+            } while (!((f++)->flags & 0x80));
         }
     }
     PopMatrix();
