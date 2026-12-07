@@ -25676,7 +25676,88 @@ void func_80063DEC(void) {
     D_800A3558 = 0;
 }
 
+// NON_MATCHING: prologue scheduling: the a1 = 3 argument and the 0x320 store placed differently, 4 lines
+#ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_80063E0C);
+#else
+typedef struct {
+    s16 unk0;
+    s16 pad2;
+    s32 unk4;
+    Unk8005E91C_Anim anim0;
+    Unk8005E91C_Anim anim1;
+    Unk8005E91C_Anim anim2;
+    Unk8005E91C_Anim anims[8];
+    u8 pad218[0x40];
+    s16 unk258;
+    s16 unk25A;
+    s16 unk25C;
+    u8 pad25E[0x34];
+    u8 unk292[26];
+    u8 unk2AC[26];
+    u8 pad2C6[0x18];
+    s16 unk2DE;
+    s16 unk2E0;
+    s16 unk2E2;
+    s16 unk2E4;
+    s16 unk2E6;
+    s16 unk2E8;
+    s16 unk2EA[26];
+    s16 unk31E;
+    s16 unk320;
+} Unk80063E0C;
+
+extern void func_800630D0(void);
+
+void func_80063E0C(void) {
+    Unk80063E0C *d = (Unk80063E0C *)D_800A317C->vals;
+    s16 i;
+
+    d->unk320 = 3600;
+    D_801F7D74 = D_800A317C;
+    func_80021264(func_80063D8C, 3, 0xE);
+    func_80024D00((Obj80024D00 *)&d->anim0);
+    func_80024B28((Obj80024D00 *)&d->anim0, 1);
+    func_80024DA8(&d->anim0, 0x16, 0, 0, 8);
+    func_80024DA8(&d->anim0, 0x26, 0, 0, 8);
+    i = 7;
+    do {
+        func_80024D00((Obj80024D00 *)&d->anims[i]);
+        func_80024B28((Obj80024D00 *)&d->anims[i], 1);
+        func_80024DA8(&d->anims[i], 0x16, 0, 0xF6, 8);
+        func_80024DA8(&d->anim0, 0x26, 0, 0, 8);
+    } while (i--);
+    func_80024D00((Obj80024D00 *)&d->anim1);
+    func_80024B28((Obj80024D00 *)&d->anim1, 0);
+    func_80024DA8(&d->anim1, 4, func_80024D64(4), 0xF6, 8);
+    d->unk25A = -0x80;
+    d->unk0 = 0x800;
+    d->unk258 = 0x800;
+    d->unk2E8 = -0xA8C;
+    d->unk31E = 0x5D0;
+    d->unk4 = D_801D2068[0];
+    d->unk2DE = 0;
+    d->unk2E2 = 0x780;
+    d->unk25C = 0;
+    d->unk2E0 = 1;
+    d->unk2E4 = 26;
+    d->unk2E6 = 60;
+    if (func_80060C3C((Unk80060C3C_Table *)((u8 *)&D_800A350C->players[D_800A350C->unk1780] + 0x20), d->unk4, NULL)) {
+        i = 25;
+        do {
+            d->unk292[i] = 0xFF;
+            d->unk2EA[i] = 0;
+            d->unk2AC[i] = 0;
+            func_80061C90(i, i * 3);
+        } while (i--);
+        func_800630D0();
+        D_800A317C->func = func_800630D0;
+    } else {
+        func_800619C8();
+        D_800A317C->func = func_800619C8;
+    }
+}
+#endif
 
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_80064088);
 
