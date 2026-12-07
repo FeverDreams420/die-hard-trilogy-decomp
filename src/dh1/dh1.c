@@ -13647,10 +13647,6 @@ extern s32 func_8004BF0C(Unk8002A35C *pos);
 extern s16 func_80042DD0();
 extern void func_80049064(Unk80045164 *obj, s16 flag);
 
-// NON_MATCHING: register allocation: the constant 4 from the unkF4 test is kept in s3 across func_80042DD0 (the original reloads it), which also swaps s1/s2
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_8004475C);
-#else
 void func_8004475C(void) {
     Unk80045164 *obj = (Unk80045164 *)D_800A317C->vals;
     Unk8002A35C *target;
@@ -13718,6 +13714,8 @@ void func_8004475C(void) {
         }
         if (obj->unkF4 == 4) {
             speed = 0x3C;
+        } else if (obj->unkF4 == 3) {
+            speed = 0x50;
         } else {
             speed = 0x50;
         }
@@ -13747,7 +13745,6 @@ void func_8004475C(void) {
         obj->unk54->unkE = -1;
     }
 }
-#endif
 
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_80044B74);
 
