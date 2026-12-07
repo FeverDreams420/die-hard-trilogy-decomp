@@ -6304,7 +6304,76 @@ void func_80031ED0(SVECTOR *pos, SVECTOR *rot, s16 color) {
     PopMatrix();
 }
 
+// NON_MATCHING: the original copies a1 into v1 and t0 before the loop, ours uses a1 directly, 7 lines
+#ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_8003219C);
+#else
+typedef struct {
+    SVECTOR *v[4];
+    u16 unk10;
+    u16 unk12;
+} Unk8003219C_Face;
+
+typedef struct {
+    u8 pad0[0xC];
+    s32 nfaces;
+    s32 nverts;
+    Unk8003219C_Face faces[1];
+} Unk8003219C_Src;
+
+typedef struct {
+    SVECTOR *verts;
+    s16 nverts;
+    s16 nfaces;
+    Unk8003219C_Face faces[1];
+} Unk8003219C_Dst;
+
+extern s16 D_801D72F0[];
+s32 func_80028B04(Unk8002A35C *a, Unk8002A35C *b);
+extern Unk8002A35C D_800A2A10;
+
+void *func_8003219C(void *src, void *dst) {
+    Unk8003219C_Src *m = src;
+    Unk8003219C_Dst *out = dst;
+    Unk8003219C_Face *f = out->faces;
+    Unk8003219C_Face *sf = m->faces;
+    s32 n = m->nfaces;
+    s32 nv = m->nverts;
+    SVECTOR *v = (SVECTOR *)&f[n];
+    SVECTOR *sv;
+    s32 idx;
+
+    out->verts = v;
+    out->nverts = nv;
+    out->nfaces = n;
+    while (n--) {
+        *f = *sf;
+        idx = (s32)f->v[0];
+        f->v[0] = &v[idx];
+        idx = (s32)f->v[1];
+        f->v[1] = &v[idx];
+        idx = (s32)f->v[2];
+        f->v[2] = &v[idx];
+        idx = (s32)f->v[3];
+        if (idx != -1) {
+            f->v[3] = &v[idx];
+        }
+        f->unk12 |= 0x300;
+        f->unk10 *= 44;
+        D_801D72F0[f->unk12 & 0x1F]++;
+        f++;
+        sf++;
+    }
+    sv = (SVECTOR *)sf;
+    while (nv--) {
+        *v = *sv;
+        v->pad = func_80028B04((Unk8002A35C *)v, &D_800A2A10);
+        v++;
+        sv++;
+    }
+    return v;
+}
+#endif
 
 typedef struct {
     SVECTOR pos;
