@@ -9574,7 +9574,161 @@ s16 func_8003A430(void *obj) {
     return -1;
 }
 
+// NON_MATCHING: s16 local at 0x30(sp) instead of 0x28(sp), and the index math of one case in another order, about 40 lines
+#ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_8003A48C);
+#else
+typedef struct {
+    s16 unk0;
+    s16 unk2;
+    s16 unk4;
+    s16 unk6;
+    s16 unk8;
+    s16 padA;
+    s16 unkC;
+    s16 unkE;
+    u8 pad10[4];
+    s16 unk14;
+    u8 pad16[2];
+    u8 unk18[2];
+} Unk8003A48C_Sub;
+
+typedef struct {
+    s16 x, y, z;
+    u8 pad6[2];
+    s16 unk8;
+    s16 unkA;
+    s16 unkC;
+    u8 padE[0x2A];
+    void *unk38;
+    u8 pad3C[0x10];
+    s16 unk4C;
+    s16 unk4E;
+    s16 unk50;
+    u8 pad52[0x12];
+    Anim anim;
+    u8 pad84[0x10];
+    s16 unk94;
+    s16 unk96;
+    s16 unk98;
+    u8 pad9A[0x26];
+    s16 unkC0;
+    u8 padC2[0x10];
+    s16 unkD2;
+    s16 unkD4;
+    s16 unkD6;
+    s16 unkD8;
+    s16 unkDA;
+    s16 unkDC;
+    s16 unkDE;
+    s16 unkE0;
+    s16 unkE2;
+    s16 unkE4;
+    s16 unkE6;
+    u8 padE8[2];
+    s16 unkEA;
+    u8 padEC[0x28];
+    Unk8003A48C_Sub sub;
+    u8 pad12E[0x30];
+    s16 unk15E;
+} Unk8003A48C;
+
+extern u8 D_800807BC[];
+extern u8 *D_800A32EC;
+extern s16 D_800A2F14;
+extern s16 func_80043770(s16, s16);
+extern s16 func_8003A430(void *);
+extern void func_8003B04C(void);
+extern void func_80039F98(void);
+
+void func_8003A48C(void) {
+    Unk8003A48C *obj = (Unk8003A48C *)D_800A317C->vals;
+    Unk8003A48C_Sub *sub;
+    SVECTOR unused[2];
+    s16 tmp;
+    SVECTOR unused2;
+    s16 cnt;
+    s16 ofs;
+    u8 *src;
+    s16 n;
+    s32 *tbl;
+
+    obj->unkDE = 0;
+    obj->unkE0 = 0;
+    obj->unk4C = 0;
+    obj->unk4E = 0;
+    obj->unk50 = 0;
+    obj->unk8 = obj->x;
+    obj->y = func_80023E80(obj, (s32 *)&tmp, (s32 *)&tmp);
+    obj->unkA = obj->y;
+    obj->unkC = obj->z;
+    obj->unkE2 = func_8001E9DC(20) + 20;
+    obj->unkE4 = 0;
+    obj->unkEA = 100;
+    func_80031320((Unk80045164 *)obj);
+    sub = &obj->sub;
+    if (obj->sub.unk4 >= 0) {
+        obj->sub.unk4 += 16;
+    } else {
+        obj->sub.unk4 = 0;
+    }
+    sub->unk8 = func_8001E9DC(0x100) + 100;
+    if (sub->unk6 == -1) {
+        sub->unk6 = 0;
+    }
+    n = sub->unk0;
+    if (n == -1) {
+        obj->unk38 = D_800807BC;
+        obj->unk15E = -1;
+        func_8004379C(obj->unkD6, (SVECTOR *)obj);
+        switch (sub->unk2) {
+        case 0:
+            tmp = 0x1D;
+            break;
+        case 1:
+            tmp = 0x24;
+            break;
+        case 2:
+            tmp = 0x25;
+            break;
+        }
+        D_800A317C->func = func_80039F98;
+    } else {
+        ofs = n * 2;
+        cnt = n * 2 + 1;
+        tbl = (s32 *)D_800A32EC;
+        sub->unk14 = tbl[cnt];
+        src = D_800A32EC + tbl[ofs];
+        for (tmp = 0; tmp < ((s32 *)D_800A32EC)[cnt]; tmp++) {
+            sub->unk18[tmp] = *src++;
+        }
+        obj->unkEA = func_8001E9DC(20) + 50;
+        obj->unkE6 = 1;
+        obj->unkD6 = sub->unk18[0];
+        obj->unkDC = sub->unk18[1];
+        obj->unkE6 = 1;
+        obj->unkD8 = func_80043770(obj->unkD6, obj->unkDC);
+        obj->unkD4 = 0;
+        obj->unkDA = func_80043D68(obj->unkD6, obj->unkD8, obj->unkD2);
+        if (D_800A2F14 != 0) {
+            tmp = 0x21;
+            sub->unkC = -1;
+        } else {
+            tmp = 0x22;
+            sub->unkC = 0;
+        }
+        D_800A317C->func = func_8003B04C;
+    }
+    func_80024DA8(&obj->anim, tmp, (s16)func_8001E9DC(*D_800A353C[tmp].p), 0x52, 8);
+    obj->unkDA = 0;
+    sub->unkE = func_8003A430(obj);
+    obj->unkC0 = 0;
+    obj->unk94 = obj->x;
+    obj->unk96 = obj->y;
+    obj->unk98 = obj->z;
+    func_80041104(obj);
+}
+#endif
 
 typedef struct Unk8003A790 {
     u8 pad0[0x122];
