@@ -9662,7 +9662,7 @@ extern void func_8003B04C(void);
 extern s32 func_80043B6C();
 extern u8 *D_800A32EC;
 
-// NON_MATCHING: block layout of the unkD8 == unkDC tail (the original jumps over a duplicated lh of unkD8), a copy of sub->unk0 before the table index, and 8 bytes of frame
+// NON_MATCHING: case 3: the original copies sub->unk0 into a0 (move in the beq delay slot) before the e*2 index math; ours reuses the load register
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_8003A8A4);
 #else
@@ -9674,6 +9674,7 @@ void func_8003A8A4(void) {
     VECTOR pos;
     VECTOR unused;
     s32 params[6];
+    SVECTOR unused2;
     s32 *hdr;
     u8 *src;
     s32 dist;
@@ -9753,11 +9754,16 @@ void func_8003A8A4(void) {
                         break;
                     }
                     obj->unkDC = sub->path[obj->unkE6];
+                    obj->unkD4 = 0;
+                    obj->unkD6 = obj->unkD8;
+                    obj->unkD8 = func_80043770(obj->unkD8, obj->unkDC);
+                    obj->unkDA = func_80043D68(obj->unkD6, obj->unkD8, obj->unkD2);
+                } else {
+                    obj->unkD4 = 0;
+                    obj->unkD6 = obj->unkD8;
+                    obj->unkD8 = func_80043770(obj->unkD8, obj->unkDC);
+                    obj->unkDA = func_80043D68(obj->unkD6, obj->unkD8, obj->unkD2);
                 }
-                obj->unkD4 = 0;
-                obj->unkD6 = obj->unkD8;
-                obj->unkD8 = func_80043770(obj->unkD8, obj->unkDC);
-                obj->unkDA = func_80043D68(obj->unkD6, obj->unkD8, obj->unkD2);
             }
         }
         break;
