@@ -19949,7 +19949,103 @@ s32 func_80054990(void *data, Unk800692B4_Arg *arg) {
     return -1;
 }
 
+// NON_MATCHING: registers in the outer loop and two subu scheduled later, about 55 lines
+#ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_80054C70);
+#else
+typedef struct {
+    s16 x;
+    s16 y;
+    s16 z;
+    s16 shade;
+} ModelVert;
+
+typedef struct {
+    ModelVert *v[4];
+    s16 unk10;
+    s16 unk12;
+} ModelFace;
+
+typedef struct {
+    u8 pad0[0xC];
+    s32 nfaces;
+    s32 nverts;
+    ModelFace faces[1];
+} ModelHdr;
+
+s16 func_80054C70(void *data, s32 center) {
+    ModelHdr *m = data;
+    s16 minx = 0x4000;
+    s16 minz = 0x4000;
+    s16 maxx = -0x4000;
+    s16 maxz = -0x4000;
+    s16 maxy = -0x4000;
+    s16 miny = 0x4000;
+    s32 n = m->nfaces;
+    ModelFace *f = m->faces;
+    ModelVert *verts = (ModelVert *)&m->faces[n];
+    ModelVert *v;
+    s16 width;
+    s16 cx;
+    s16 cz;
+    s16 cy;
+    s32 range;
+    s32 s;
+    s32 idx;
+
+    while (n--) {
+        idx = (s32)f->v[0];
+        f->v[0] = &verts[idx];
+        idx = (s32)f->v[1];
+        f->v[1] = &verts[idx];
+        idx = (s32)f->v[2];
+        f->v[2] = &verts[idx];
+        idx = (s32)f->v[3];
+        if (idx != -1) {
+            f->v[3] = &verts[idx];
+            f->unk12 = 0;
+        } else {
+            f->v[3] = (ModelVert *)idx;
+            f->unk12 = 1;
+        }
+        f->unk10 = 0;
+        f++;
+    }
+    if (!(s16)center) {
+        return 0;
+    }
+    n = m->nverts;
+    while (n--) {
+        v = &verts[n];
+        if (v->x < minx) minx = v->x;
+        if (v->x > maxx) maxx = v->x;
+        if (v->z < minz) minz = v->z;
+        if (v->z > maxz) maxz = v->z;
+        if (v->y < miny) miny = v->y;
+        if (v->y > maxy) maxy = v->y;
+    }
+    n = m->nverts;
+    width = maxx - minx;
+    cx = (minx + maxx) >> 1;
+    cz = (minz + maxz) >> 1;
+    while (n--) {
+        verts[n].x -= cx;
+        verts[n].z -= cz;
+    }
+    n = m->nverts;
+    cy = (miny + maxy) >> 1;
+    range = maxy - miny;
+    while (n--) {
+        v = &verts[n];
+        s = ((v->y - miny) * 8) / range;
+        if (s < 0) s = 0;
+        if (s > 7) s = 7;
+        v->shade = s;
+        v->y -= cy;
+    }
+    return width;
+}
+#endif
 
 extern volatile u16 D_800A343C[];
 
