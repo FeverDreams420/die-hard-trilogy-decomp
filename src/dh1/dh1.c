@@ -13566,7 +13566,27 @@ s32 func_800437C8(s32 value, s32 target, s32 step) {
     return value - step;
 }
 
+// NON_MATCHING: the s16 parameters are sign-extended on entry and the final mask is scheduled later, 8 lines
+#ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_80043814);
+#else
+s16 func_80043814(s16 from, s16 to, s32 step) {
+    s32 d = (from - to) << 20 >> 20;
+    s32 ad = d;
+
+    if (ad < 0) {
+        ad = -ad;
+    }
+    if ((s16)step < ad) {
+        if (d >= 0) {
+            to = from - step;
+        } else {
+            to = from + step;
+        }
+    }
+    return to & 0xFFF;
+}
+#endif
 
 s32 func_80043858(SVECTOR *p, SVECTOR *a, SVECTOR *b) {
     s32 dot;
