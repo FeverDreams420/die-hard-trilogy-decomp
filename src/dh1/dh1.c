@@ -18532,7 +18532,88 @@ int func_800504B8(int handle) {
     return -1;
 }
 
+// NON_MATCHING: the slot table is addressed through a1 with a base register instead of an at-relative store, registers, about 20 lines
+#ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_800504F0);
+#else
+typedef struct {
+    s32 v[14];
+} Unk800504F0_Entry;
+
+typedef struct {
+    s32 count;
+    s32 size;
+    Unk800504F0_Entry entries[1];
+} Unk800504F0;
+
+typedef struct {
+    s32 addr;
+    u16 unk4;
+    u16 unk6;
+    u16 unk8;
+    u16 unkA;
+    u16 unkC;
+    u8 unkE;
+    u8 padF;
+    u16 unk10;
+    u16 unk12;
+    u16 unk14;
+    u16 unk16;
+    u16 unk18;
+    u16 unk1A;
+    u16 unk1C;
+    u16 unk1E;
+} SoundSlot;
+
+extern SoundSlot D_801F985C[];
+extern u16 D_80080DB0[];
+
+s32 func_800504F0(s32 slot, void *arg1) {
+    Unk800504F0 *bank = arg1;
+    s32 count = bank->count;
+    Unk800504F0_Entry *e = bank->entries;
+    u8 *data = (u8 *)(e + count);
+    s32 addr;
+    s32 i;
+    u16 v;
+
+    addr = SpuMalloc(bank->size);
+    if (addr != -1) {
+        SpuSetTransferStartAddr(addr);
+        SpuRead(data, bank->size);
+        for (i = 0; i < count; e++, slot++, i++) {
+            D_801F985C[slot].addr = addr + e->v[2];
+            D_801F985C[slot].unk4 = D_80080DB0[i];
+            D_801F985C[slot].unk6 = e->v[1];
+            D_801F985C[slot].unk8 = e->v[4];
+            D_801F985C[slot].unkA = e->v[5];
+            D_801F985C[slot].unkC = e->v[3];
+            D_801F985C[slot].unkE = 0;
+            D_801F985C[slot].unk16 = e->v[6];
+            D_801F985C[slot].unk18 = e->v[8];
+            D_801F985C[slot].unk1A = e->v[9];
+            D_801F985C[slot].unk1E = e->v[11];
+            D_801F985C[slot].unk1C = e->v[12];
+            if (e->v[7] == 0) {
+                D_801F985C[slot].unk10 = 1;
+            } else {
+                D_801F985C[slot].unk10 = e->v[7];
+            }
+            if (e->v[10] == 0) {
+                D_801F985C[slot].unk12 = 1;
+            } else {
+                D_801F985C[slot].unk12 = e->v[10];
+            }
+            v = 3;
+            if (e->v[13] != 0) {
+                v = e->v[13];
+            }
+            D_801F985C[slot].unk14 = v;
+        }
+    }
+    return addr;
+}
+#endif
 
 extern void SpuFree(s32 addr);
 
