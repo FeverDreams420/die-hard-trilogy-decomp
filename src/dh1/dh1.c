@@ -3193,7 +3193,14 @@ s32 func_8002A35C(Unk8002A35C *a, Unk8002A35C *b) {
     return SquareRoot0(dx * dx + dz * dz);
 }
 
+// NON_MATCHING: the second abs is scheduled before the first sign-extension, 8 lines
+#ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_8002A3C4);
+#else
+s32 func_8002A3C4(Unk8002A35C *a, Unk8002A35C *b) {
+    return (s16)__builtin_abs(a->x - b->x) + (s16)__builtin_abs(a->z - b->z);
+}
+#endif
 
 typedef struct {
     u32 tag;
@@ -8986,7 +8993,7 @@ INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_80038B00);
 #else
 extern Obj *D_800A5E90[];
 extern s16 D_800A2F3C;
-extern s32 func_8002A3C4(SVECTOR *p, Unk800418DC *b);
+extern s32 func_8002A3C4();
 
 s32 func_80038B00(SVECTOR *pos, SVECTOR *d, s16 kind, s16 damage) {
     Unk800385F4_Pt pt[4];
