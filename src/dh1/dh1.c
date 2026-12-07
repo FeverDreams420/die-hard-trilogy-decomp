@@ -21106,7 +21106,117 @@ s16 func_80056B8C(Unk8002A35C *from, s16 range) {
     return found;
 }
 
+// NON_MATCHING: registers throughout (about 100 lines), the 0x7E/0x86 stores swapped and a few moves
+#ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_80056C94);
+#else
+typedef struct {
+    s16 v[4][2];
+} Unk8007B0A4;
+
+typedef struct {
+    s16 vx, vy, vz, pad;
+} Unk80056C94_Vtx;
+
+typedef struct {
+    s16 unk0;
+    s16 side;
+    s16 pad4[2];
+    s16 unk8;
+    s16 unkA;
+    Unk80056C94_Vtx v[8];
+    s16 unk4C;
+} Unk80056C94_Wall;
+
+extern Unk8007B0A4 D_8007B0A4;
+extern s16 D_800A2FFC;
+extern s16 D_800A3074;
+
+void func_80056C94(Unk800584A4 *p, s16 arg1, u32 flags) {
+    Unk8007B0A4 off = D_8007B0A4;
+    s16 open = arg1 - 0x3C;
+    Unk800584A4 *q;
+    Unk80056C94_Wall *w;
+    s32 dx, dz, a, b;
+    s16 i;
+    s16 side;
+    s16 *s0;
+    s16 *s1;
+
+    p[1].unk28 = 0xFFFF;
+    p->unkA = 0x800 - ((flags << 6) & 0xC00);
+    w = (Unk80056C94_Wall *)&p->unk2C;
+    q = p + 1;
+    p->unk0 = (p->unk0 & ~0x1FF) + 0x100;
+    p->unk4 = (p->unk4 & ~0x1FF) + 0x100;
+    if (flags & 0x10) {
+        dx = 0x200;
+        dz = 0;
+        a = 0x200;
+        b = 0x300;
+    } else {
+        dx = 0;
+        dz = 0x200;
+        a = 0x300;
+        b = 0x200;
+    }
+    p->unk94 = a;
+    p->unk98 = 0x800;
+    p->unk9C = b;
+    p->unk86 = 0;
+    p->unk7C = p->unk0 - dx;
+    p->unk7E = p->unk2;
+    p->unk80 = p->unk4 - dz;
+    q->unk7C = dx + p->unk0;
+    q->unk7E = p->unk2;
+    q->unk94 = a;
+    q->unk98 = 0x800;
+    q->unk9C = b;
+    q->unk86 = 0;
+    q->unk80 = dz + p->unk4;
+    for (i = 0; i < D_800A31DC; i++) {
+        if (D_800A3084[i].unk16 == 3 && D_800A3084[i].unk18 == (flags & 0xF)) {
+            D_800A3084[i].unkE[0] = p->unkA;
+            if (open) {
+                D_800A3084[i].unkE[1] = 1;
+            } else {
+                D_800A3084[i].unkE[1] = 0;
+            }
+            D_800A3084[i].x = p->unk0;
+            D_800A3084[i].unkE[2] = p->unk2;
+            D_800A3084[i].z = p->unk4;
+            D_800A3084[i].unk1E = p - D_800A3564;
+            break;
+        }
+    }
+    w->unk8 = open;
+    side = (flags >> 4) & 3;
+    w->side = side;
+    w->unkA = 0x1F;
+    w->unk4C = 0;
+    s0 = off.v[side];
+    s1 = off.v[(side - 1) & 3];
+    w->v[0].vx = w->v[1].vx = p->unk0 + s0[0];
+    w->v[0].vz = w->v[1].vz = p->unk4 + s1[0];
+    w->v[2].vx = w->v[3].vx = p->unk0 + s0[1];
+    w->v[2].vz = w->v[3].vz = p->unk4 + s1[1];
+    w->v[0].vy = w->v[2].vy = p->unk2 + 0x500;
+    w->v[1].vy = w->v[3].vy = p->unk2;
+    side = (side + 2) & 3;
+    s0 = off.v[side];
+    s1 = off.v[(side - 1) & 3];
+    w->v[4].vx = w->v[5].vx = p->unk0 + s0[0];
+    w->v[4].vz = w->v[5].vz = p->unk4 + s1[0];
+    w->v[6].vx = w->v[7].vx = p->unk0 + s0[1];
+    w->v[6].vz = w->v[7].vz = p->unk4 + s1[1];
+    w->v[4].vy = w->v[6].vy = p->unk2 + 0x500;
+    w->v[5].vy = w->v[7].vy = p->unk2;
+    if (D_800A2FFC == 0) {
+        D_800A301C++;
+        D_800A3074++;
+    }
+}
+#endif
 
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_8005704C);
 
