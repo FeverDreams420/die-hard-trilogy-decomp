@@ -22903,7 +22903,8 @@ void func_8005ABA8(Unk8005ABA8 *obj) {
 #endif
 
 typedef struct {
-    s16 unk0;
+    u8 unk0;
+    u8 unk1;
     s16 unk2;
     s16 unk4;
     s16 unk6;
@@ -23639,7 +23640,17 @@ void func_8005C978(Unk8005B554 *obj) {
 void func_8005CA3C(Unk8005B554 *obj) {
 }
 
-INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_8005CA44);
+void func_8005CA44(Unk8005B554 *obj) {
+    if (D_800A2E84 != 0) {
+        obj->unk70 = obj->unk6C;
+        obj->unk2C = 11;
+        obj->unk6A = 0;
+        obj->unk114.unk0 = 60;
+        D_801F7D50.unk0 = NULL;
+    }
+    obj->unk6C = obj->unk70;
+    func_8005B198(obj);
+}
 
 typedef struct {
     u8 pad0[0x114];
