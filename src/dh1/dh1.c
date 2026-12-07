@@ -2305,7 +2305,116 @@ MATRIX *func_80023C7C(SVECTOR *r, MATRIX *m) {
     return m;
 }
 
+// NON_MATCHING: order of the two lbu loads, the constant stores sunk, and one branch inverted, about 30 lines
+#ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_80023E80);
+#else
+typedef struct {
+    s16 x;
+    s16 y;
+    s16 z;
+} Unk80023E80;
+
+extern u16 D_800A79F2;
+extern u16 D_800A79F4;
+extern u16 D_800A79FE;
+extern u16 *D_800A2F5C;
+
+s16 func_80023E80(void *obj, s32 *a, s32 *b) {
+    Unk80023E80 *p = obj;
+    s16 *out = (s16 *)a;
+    s16 *side = (s16 *)b;
+    s16 cx = (p->x >> 8) + D_800A79F2 * 2;
+    s16 cz = (p->z >> 8) + D_800A79F4 * 2;
+    u16 *c;
+    s16 h0, h1, h2, h3;
+    s16 alt;
+    s16 inv;
+    s16 res;
+    s16 top, bot;
+    s16 v;
+
+    if ((u16)cx >= 0x7C || (u16)cz >= 0x7C) {
+        *out = 0;
+        *side = 0;
+        return 0;
+    }
+    inv = 0;
+    c = &D_800A2F5C[(cx + D_800A79FE * cz) * 5];
+    h0 = c[0];
+    h1 = c[1];
+    h2 = c[2];
+    h3 = c[3];
+    alt = 0;
+    res = -1;
+    *side = -1;
+    if (h0 < 0) {
+        alt = h2;
+        inv = ~h0;
+        *side = 0;
+        res = inv;
+        if (0xFF - (p->z & 0xFF) < (p->x & 0xFF)) {
+            res = alt;
+        }
+    }
+    if (h1 < 0) {
+        alt = h3;
+        inv = ~h1;
+        *side = 1;
+        res = inv;
+        if ((p->x & 0xFF) < (p->z & 0xFF)) {
+            res = alt;
+        }
+    }
+    if (h2 < 0) {
+        alt = h0;
+        inv = ~h2;
+        *side = 2;
+        res = inv;
+        if ((p->x & 0xFF) < 0xFF - (p->z & 0xFF)) {
+            res = alt;
+        }
+    }
+    if (h3 < 0) {
+        alt = h1;
+        inv = ~h3;
+        *side = 3;
+        res = inv;
+        if ((p->z & 0xFF) < (p->x & 0xFF)) {
+            res = alt;
+        }
+    }
+    if (res == -1) {
+        top = ((0x100 - (p->x & 0xFF)) * h0 + (p->x & 0xFF) * h1) >> 8;
+        bot = ((0x100 - (p->x & 0xFF)) * h3 + (p->x & 0xFF) * h2) >> 8;
+        res = ((0x100 - (p->z & 0xFF)) * top + (p->z & 0xFF) * bot) >> 8;
+        *out = res;
+        if ((c[4] & 0x800) && p->y < res - 0x200) {
+            res -= (c[4] & 0x700) + 0x500;
+            if (p->y < res - 0x80) {
+                return 0;
+            }
+        }
+        return res;
+    }
+    *out = alt;
+    if ((c[4] & 0x800) && p->y < res - 0x200) {
+        if (res == alt) {
+            v = alt - ((c[4] & 0x700) + 0x500);
+            if (p->y < v - 0x80) {
+                return 0;
+            }
+            return v;
+        }
+        v = alt - ((c[4] & 0x700) + 0x500);
+        if (v != inv) {
+            return 0;
+        }
+        return v;
+    }
+    return res;
+}
+#endif
 
 extern int func_800296F8(s32 a, s32 b, s32 t);
 
