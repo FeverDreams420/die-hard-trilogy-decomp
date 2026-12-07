@@ -451,6 +451,10 @@ Patterns that turned a near-miss into a match. Each names the DH1 function where
 | `step = (a << 12) / b` result in a saved register, then moved to `a2` | `step = ...; step = func_800296F8(x, 1, step);`, one `s32` variable (0x8003A8A4) |
 | A 16-byte gap between two stack locals | The first one is a `VECTOR` (passed with a cast) or an unused `VECTOR` follows it (0x8003B04C, 0x8004566C) |
 | A function whose table comes from C after a C-owned initializer lands 4 bytes early | The original pads the table to 8 bytes; needs the file split (NON_MATCHING 0x8005D1B4) |
+| `j` to the instruction right after its own delay slot, which holds a copy of that instruction | The tail after the `if` is written out in both arms; GCC cross-jumps them and fills the slot from the target (0x8003A8A4) |
+| Two `jal`s to the same function at the end of an `if`/`else`, where ours has one after the join | The call is written in each arm; the stores before it differ, so nothing merges (0x80050A98) |
+| `sll sN,sN,8` in a branch delay slot before an `if`/`else`, `or` with the shifted value inside a loop | An `s32` local shifted once before the `if`: `glow <<= 8;`, then `f->flags = glow \| (u8)f->flags;` (0x80050A98) |
+| A loop whose test stays at the top, with the exit test at the bottom jumping back to it | `do { if (!(cond)) break; ... } while (!(x & 0x80));`; a `while (cond)` gets rotated (0x80050A98) |
 
 ## PsyQ library settings
 
