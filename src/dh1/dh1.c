@@ -8890,9 +8890,70 @@ void func_80036F28(void) {
     D_800A30D4 = 0;
 }
 
-INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_80036FAC);
+typedef struct {
+    u8 unk0;
+    u8 unk1;
+    s16 unk2;
+    s16 unk4;
+    s16 unk6;
+    s16 unk8;
+    s16 unkA;
+    s16 unkC;
+    s16 unkE;
+    u8 pad10[0x2E];
+    s16 unk3E;
+    u8 pad40[2];
+    s16 unk42;
+} Unk8005B554_114;
 
-INCLUDE_SDATA("asm/dh1/nonmatchings/dh1", D_800A2A98);
+typedef struct {
+    s16 pad0;
+    s16 unk2;
+    s16 unk4;
+    u8 pad6[0xA];
+    s16 unk10;
+    u16 unk12;
+    s16 unk14;
+    u8 pad16[0x16];
+    s16 unk2C;
+    s16 unk2E;
+    s16 unk30;
+    s16 unk32;
+    u16 unk34;
+    u8 pad36[0x16];
+    s16 unk4C;
+    s16 unk4E;
+    s16 unk50;
+    u8 pad52[0x10];
+    s16 unk62;
+    u8 unk64[2];
+    u16 unk66;
+    u8 pad68[2];
+    s16 unk6A;
+    s32 unk6C;
+    u32 unk70;
+    u8 pad74[4];
+    u16 unk78;
+    u8 pad7A[0x1A];
+    u8 unk94[0x1C];
+    s32 unkB0;
+    u8 padB4[0xA];
+    s16 unkBE;
+    u8 padC0[6];
+    s16 unkC6;
+    u8 padC8[6];
+    s16 unkCE;
+    u8 padD0[0x20];
+    s16 unkF0;
+    s16 unkF2;
+    s16 unkF4;
+    s16 unkF6;
+    s16 unkF8[3];
+    s16 unkFE;
+    s16 unk100;
+    u8 pad102[0x12];
+    Unk8005B554_114 unk114;
+} Unk8005B554;
 
 typedef struct {
     SVECTOR pos;
@@ -8901,11 +8962,83 @@ typedef struct {
     VECTOR scale;
     u8 *model;
     s16 vy;
-    u8 pad2E[2];
+    s16 unk2E;
     s16 timer;
     s16 kind;
     s16 bounces;
 } Unk800371CC;
+
+// NON_MATCHING: registers and scheduling, about 30 lines
+#ifndef NON_MATCHING
+INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_80036FAC);
+#else
+extern void func_800371CC();
+extern MATRIX *func_80023C7C(SVECTOR *r, MATRIX *m);
+
+void func_80036FAC(Unk8005B554 *obj, s16 i) {
+    Unk800436E4_Probe probe;
+    SVECTOR ofs;
+    VECTOR v;
+    s16 models[3] = {30, 25, 26};
+    Unk8003BA6C_Task *t;
+    Unk800371CC *d;
+
+    t = func_80021264(func_800371CC, 1, 0x38);
+    if (t == NULL) {
+        return;
+    }
+    d = (Unk800371CC *)t->data;
+    d->pos.vx = obj->pad0;
+    d->pos.vy = obj->unk2 + 0x100;
+    d->pos.vz = obj->unk4;
+    d->rot.vx = obj->unk10;
+    d->rot.vy = obj->unk12;
+    d->rot.vz = obj->unk14;
+    ofs.vx = -0x100;
+    ofs.vy = 0;
+    ofs.vz = 0x10E;
+    func_80023C7C(&d->rot, &D_801FB868);
+    ApplyMatrix(&D_801FB868, &ofs, &v);
+    d->pos.vx += v.vx;
+    d->pos.vy += v.vy;
+    d->vel.vx = 0;
+    d->vel.vy = 0;
+    d->vel.vz = 0x40;
+    d->scale.vx = 0x800;
+    d->scale.vy = 0x800;
+    d->scale.vz = 0x800;
+    d->vy = 100;
+    d->unk2E = 0;
+    d->timer = 0x30;
+    d->pos.vz += v.vz;
+    d->kind = i;
+    d->bounces = 2;
+    d->model = (u8 *)D_801D70F0[models[i]];
+    probe.x = d->pos.vx;
+    probe.y = d->pos.vy;
+    probe.z = d->pos.vz;
+    probe.unk8 = 0;
+    probe.unkA = 0;
+    probe.unkC = 0;
+    probe.unk10 = 0;
+    probe.unk12 = 0;
+    probe.unk14 = 0;
+    probe.unk18 = 0x40;
+    probe.unk1C = 0x80;
+    probe.unk20 = 0x40;
+    probe.hit = 0;
+    probe.unk28 = 1;
+    probe.unk34 = 0;
+    probe.floor = -1;
+    func_80041C48(&probe);
+    func_80042570(&probe);
+    if (probe.hit != 0) {
+        d->vel.vz = 0;
+    }
+}
+#endif
+
+INCLUDE_SDATA("asm/dh1/nonmatchings/dh1", D_800A2A98);
 
 extern void func_8003768C(SVECTOR *pos, s16 arg1);
 extern void func_8004ACD4(SVECTOR *pos);
@@ -24931,68 +25064,6 @@ void func_8005ABA8(Unk8005ABA8 *obj) {
     obj->prevz = obj->z;
 }
 #endif
-
-typedef struct {
-    u8 unk0;
-    u8 unk1;
-    s16 unk2;
-    s16 unk4;
-    s16 unk6;
-    s16 unk8;
-    s16 unkA;
-    s16 unkC;
-    s16 unkE;
-    u8 pad10[0x2E];
-    s16 unk3E;
-    u8 pad40[2];
-    s16 unk42;
-} Unk8005B554_114;
-
-typedef struct {
-    s16 pad0;
-    s16 unk2;
-    u8 pad4[0xE];
-    u16 unk12;
-    u8 pad14[0x18];
-    s16 unk2C;
-    s16 unk2E;
-    s16 unk30;
-    s16 unk32;
-    u16 unk34;
-    u8 pad36[0x16];
-    s16 unk4C;
-    s16 unk4E;
-    s16 unk50;
-    u8 pad52[0x10];
-    s16 unk62;
-    u8 unk64[2];
-    u16 unk66;
-    u8 pad68[2];
-    s16 unk6A;
-    s32 unk6C;
-    u32 unk70;
-    u8 pad74[4];
-    u16 unk78;
-    u8 pad7A[0x1A];
-    u8 unk94[0x1C];
-    s32 unkB0;
-    u8 padB4[0xA];
-    s16 unkBE;
-    u8 padC0[6];
-    s16 unkC6;
-    u8 padC8[6];
-    s16 unkCE;
-    u8 padD0[0x20];
-    s16 unkF0;
-    s16 unkF2;
-    s16 unkF4;
-    s16 unkF6;
-    s16 unkF8[3];
-    s16 unkFE;
-    s16 unk100;
-    u8 pad102[0x12];
-    Unk8005B554_114 unk114;
-} Unk8005B554;
 
 void func_8005B0F0(Unk8005B554 *obj) {
     if (obj->unkCE > -0x20) {
