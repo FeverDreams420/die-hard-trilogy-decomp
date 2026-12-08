@@ -26718,22 +26718,6 @@ void func_8005E478(SVECTOR *pos) {
     }
 }
 
-INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_8005E55C);
-
-INCLUDE_SDATA("asm/dh1/nonmatchings/dh1", D_800A2B64);
-
-INCLUDE_SDATA("asm/dh1/nonmatchings/dh1", D_800A2B6C);
-
-INCLUDE_SDATA("asm/dh1/nonmatchings/dh1", D_800A2B74);
-
-INCLUDE_SDATA("asm/dh1/nonmatchings/dh1", D_800A2B7C);
-
-INCLUDE_SDATA("asm/dh1/nonmatchings/dh1", D_800A2B80);
-
-INCLUDE_SDATA("asm/dh1/nonmatchings/dh1", D_800A2B84);
-
-INCLUDE_SDATA("asm/dh1/nonmatchings/dh1", D_800A2B88);
-
 typedef struct {
     u8 pad0[0x14];
     s16 unk14;
@@ -26757,6 +26741,111 @@ typedef struct {
     s16 unk20A;
     s16 unk20C[6];
 } Unk8005E91C;
+
+// NON_MATCHING: spill slots, registers and scheduling, about 115 lines
+#ifndef NON_MATCHING
+INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_8005E55C);
+#else
+extern int func_800296F8(s32 a, s32 b, s32 t);
+extern s32 func_800437C8(s32 value, s32 target, s32 step);
+extern s16 func_80024EF0(Anim *anim);
+extern s16 func_8002501C(void *obj, void *model, s16 fade, s32 arg3, Anim *anim);
+extern void AddPrims(void *ot, void *p0, void *p1);
+extern u8 *D_800A2FAC;
+extern s32 D_800A326C;
+
+void func_8005E55C(void) {
+    Unk8005E91C *obj = (Unk8005E91C *)D_800A317C->vals;
+    SVECTOR pos;
+    s16 alive;
+    s16 i;
+    s32 fade;
+    u16 t;
+    s16 id;
+    s16 z;
+    u32 *ot;
+
+    fade = 0;
+    t = 0;
+    alive = 0;
+    i = 5;
+    do {
+        if (obj->state[i] != 5) {
+            alive = -1;
+            switch (obj->state[i]) {
+            case 0:
+                t = obj->unk1E0[i] += 0x48;
+                fade = func_800296F8(0, 0xFE5, (s16)t);
+                if (obj->unk1E0[i] > 0x1000) {
+                    obj->state[i] = 2;
+                    id = 0x26;
+                    if (obj->unk20C[i] == 2) {
+                        id = 0x1D;
+                    } else if (obj->unk20C[i] == 0) {
+                        id = 0x28;
+                    }
+                    func_80024DA8((Anim *)&obj->anim[i], id, 0, 0xF6, 8);
+                }
+                func_80024EF0((Anim *)&obj->anim[i]);
+                break;
+            case 2:
+                t = 0x1000;
+                fade = 0x1000;
+                func_80024EF0((Anim *)&obj->anim[i]);
+                break;
+            case 3:
+                obj->rot[i].vx = func_800437C8(obj->rot[i].vx, -0x400, 0x10);
+                obj->rot[i].vy = func_80043814(obj->rot[i].vy, 0, 0x10);
+                obj->rot[i].vz += 0x40;
+                obj->unk1F8[i] += 0x20;
+                t = 0x1000;
+                obj->unk30[i].vy -= 6;
+                if (obj->pos[i].vy < 0) {
+                    obj->state[i] = 5;
+                }
+                fade = 0x1000;
+                if (func_80024EF0((Anim *)&obj->anim[i]) != 0) {
+                    obj->state[i] = 5;
+                }
+                break;
+            case 4:
+                t = obj->unk1E0[i] += 0x48;
+                fade = func_800296F8(0x1000, 0, (s16)t - 0x1000);
+                if ((s16)fade == 0) {
+                    obj->state[i] = 5;
+                }
+                func_80024EF0((Anim *)&obj->anim[i]);
+                break;
+            }
+            func_800241BC(&obj->out[i].vx, &obj->pos[i].vx, t, &pos.vx);
+            z = func_8002501C(&pos, &obj->rot[i], fade, 0, (Anim *)&obj->anim[i]);
+            if (D_800A326C > 8 && z > 7) {
+                ot = D_800A32E4 + D_800A326C;
+                if (ot >= D_800A32E4 && ot < D_800A32E4 + 0x9FF) {
+                    AddPrims(ot, D_800A2FAC + 0x14, D_800A2FAC);
+                }
+            }
+        }
+    } while (--i != 0);
+    if (alive == 0) {
+        func_80021554();
+    }
+}
+#endif
+
+INCLUDE_SDATA("asm/dh1/nonmatchings/dh1", D_800A2B64);
+
+INCLUDE_SDATA("asm/dh1/nonmatchings/dh1", D_800A2B6C);
+
+INCLUDE_SDATA("asm/dh1/nonmatchings/dh1", D_800A2B74);
+
+INCLUDE_SDATA("asm/dh1/nonmatchings/dh1", D_800A2B7C);
+
+INCLUDE_SDATA("asm/dh1/nonmatchings/dh1", D_800A2B80);
+
+INCLUDE_SDATA("asm/dh1/nonmatchings/dh1", D_800A2B84);
+
+INCLUDE_SDATA("asm/dh1/nonmatchings/dh1", D_800A2B88);
 
 extern SVECTOR D_800A2B74;
 extern void func_80043E14(SVECTOR *rot, SVECTOR *v, SVECTOR *base, SVECTOR *out);
