@@ -8025,7 +8025,20 @@ typedef struct {
     s32 unk18;
     s32 pad1C;
     s32 unk20;
-    u8 pad24[0x4E];
+    u8 pad24[8];
+    s16 unk2C;
+    s16 pad2E;
+    s16 unk30;
+    u8 pad32[0xC];
+    s16 unk3E;
+    s16 unk40;
+    s16 pad42;
+    s16 unk44;
+    s16 pad46;
+    s16 unk48;
+    s16 unk4A;
+    s16 unk4C;
+    u8 pad4E[0x24];
     s16 unk72;
     s16 unk74;
     u8 pad76[6];
@@ -22812,7 +22825,37 @@ void func_800594E4(void *arg0, void *arg1, Unk800584A4 *self) {
     func_80032344((Unk80032344 *)obj, 1);
 }
 
+// NON_MATCHING: store order of unk20 and the unk0/unk4 loads around it, about 20 lines
+#ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_80059540);
+#else
+void func_80059540(Unk800360C8 *obj, s16 arg) {
+    s16 models[5] = { 0x0C, 0x4E, 0x4F, 0x50, 0x51 };
+    s16 angle = arg & 7;
+
+    obj->unkA = angle << 9;
+    obj->unkC = 0;
+    obj->unk8 = 0;
+    obj->unk94 = 0x80;
+    obj->unk98 = 0x190;
+    obj->unk9C = 0x280;
+    obj->unkA6 = 0;
+    obj->unk18 = obj->unk14 = obj->unk10 = 0x1000;
+    obj->unk7C = obj->unk0;
+    obj->unk7E = obj->unk2;
+    obj->unk80 = obj->unk4;
+    obj->unk86 = obj->unkA;
+    obj->unk20 = D_801D70F0[models[arg >> 3]];
+    obj->unk40 = 0;
+    obj->unk2C = obj->unk0;
+    obj->unk30 = obj->unk4;
+    obj->unk3E = angle;
+    obj->unk44 = obj->unk2;
+    obj->unk4C = models[arg >> 3];
+    obj->unk48 = 2;
+    obj->unk4A = 0;
+}
+#endif
 
 // NON_MATCHING: register allocation and scheduling
 #ifndef NON_MATCHING
