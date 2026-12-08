@@ -17121,14 +17121,6 @@ void func_8004BFB8(void) {
     }
 }
 
-INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_8004C104);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_8004C19C);
-
-// NON_MATCHING: register allocation and scheduling
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_8004C38C);
-#else
 typedef struct {
     s16 x;
     s16 pad2;
@@ -17148,6 +17140,28 @@ typedef struct {
     s16 pad134;
     s16 unk136;
 } Unk8004C38C;
+
+// NON_MATCHING: the distance test branches the other way (early return placed after the store), registers, about 15 lines
+#ifndef NON_MATCHING
+INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_8004C104);
+#else
+s32 func_8004C104(SVECTOR *pos, Unk8004C38C *d, s16 phase) {
+    Unk8004C38C *vals = (Unk8004C38C *)D_800A317C->vals;
+
+    if ((s16)func_8002A35C((Unk8002A35C *)pos, (Unk8002A35C *)d) > 200) {
+        return -1;
+    }
+    pos->vy = d->pad2 + ((vals->unk132 * phase) >> 12);
+    return 0;
+}
+#endif
+
+INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_8004C19C);
+
+// NON_MATCHING: register allocation and scheduling
+#ifndef NON_MATCHING
+INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_8004C38C);
+#else
 
 extern s32 func_8004C104(SVECTOR *pos, Unk8004C38C *d, s16 phase);
 extern s32 D_801C0B08;
