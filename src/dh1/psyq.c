@@ -4,7 +4,7 @@
 
 INCLUDE_ASM("asm/dh1/nonmatchings/psyq", start);
 
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", func_8006B268);
+INCLUDE_ASM("asm/dh1/nonmatchings/psyq", __main);
 
 INCLUDE_ASM("asm/dh1/nonmatchings/psyq", func_8006B2D8);
 

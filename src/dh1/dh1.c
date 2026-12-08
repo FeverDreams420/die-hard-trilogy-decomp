@@ -35,6 +35,17 @@ typedef struct {
 extern Unk800A350C *D_800A350C;
 
 typedef struct {
+    s16 unk0;
+    s16 unk2;
+    s16 unk4;
+    s16 unk6;
+    s16 unk8;
+    s16 unkA;
+    s16 unkC;
+    s16 unkE;
+} Unk801C1EF0;
+
+typedef struct {
     s16 x;
     s16 y;
     s16 z;
@@ -74,9 +85,150 @@ typedef struct {
 #define setPolyFT4(p) setlen(p, 9), setcode(p, 0x2C)
 #define setShadeTex(p, tge) ((tge) ? setcode(p, getcode(p) | 1) : setcode(p, getcode(p) & ~1))
 
-INCLUDE_ASM("asm/dh1/nonmatchings/dh1", main);
+typedef struct {
+    s16 x, y, w, h;
+} RECT;
 
-INCLUDE_RODATA("asm/dh1/nonmatchings/dh1", jtbl_8007A6E4);
+extern int ResetCallback(void);
+void func_800206CC(void);
+extern int ResetGraph(int mode);
+extern int SetGraphDebug(int level);
+extern void InitGeom(void);
+extern void SetDispMask(s32 mask);
+extern int DrawSyncCallback(void (*func)(void));
+extern void func_80070FBC(s32 a, s32 b);
+void func_80070FDC(s32 mask);
+extern void SetFogFar(long a, long h);
+extern s32 DrawSync(s32 mode);
+extern int VSync(int mode);
+extern s32 ClearImage(RECT *rect, u8 r, u8 g, u8 b);
+extern int CdInit(void);
+extern void CdSetDebug(int level);
+void func_8003E474(void);
+int func_8002014C(void);
+void func_8001E80C(void);
+extern u32 *ClearOTagR(u32 *ot, s32 n);
+void func_8001F970(void);
+extern void StopPAD(void);
+extern void InitPAD(u8 *bufA, s32 lenA, u8 *bufB, s32 lenB);
+extern long StartPAD(void);
+void func_8006A468(void);
+extern void func_8006B3E0(s32);
+extern void func_8006B340(unsigned long spec, unsigned short target, long mode);
+extern void func_8006B360(unsigned long spec);
+void func_8002174C(void);
+
+extern s16 D_800A3334, D_800A33B4, D_800A33C4, D_800A2FE4, D_800A2FF4;
+extern u32 D_800A80E8[];
+extern u32 D_800B5D10[];
+extern u8 *D_800A3384[];
+extern s16 D_800A3444, D_800A33F4, D_801D209C, D_800A315C, D_800A34BC, D_800A335C;
+extern s16 D_800A32CC, D_800A33AC, D_800A2F74, D_800A2F2C, D_800A30EC, D_800A3104;
+extern long D_800A31AC;
+extern s16 D_800A34FC, D_800A2FFC, D_800A329C;
+extern u16 D_800A2A1C;
+extern s16 D_800A3224, D_800A307C, D_800A2EF0, D_800A2F14;
+extern s16 D_800A3514, D_800A33BC, D_800A33D4;
+extern s32 D_800A2F8C;
+extern s16 D_801C1ED4[];
+extern s16 D_801C1EE2, D_801C1EE0, D_801C1EEC;
+extern Unk801C1EF0 D_801C1EF0;
+
+void main(void) {
+    RECT rect;
+    s32 stage;
+    s16 i;
+
+    ResetCallback();
+    func_800206CC();
+    ResetGraph(0);
+    SetGraphDebug(0);
+    InitGeom();
+    SetDispMask(1);
+    DrawSyncCallback(0);
+    D_800A3334 = 320;
+    D_800A33B4 = 256;
+    D_800A33C4 = 240;
+    D_800A2FE4 = 160;
+    D_800A2FF4 = 120;
+    func_80070FBC(160, 120);
+    func_80070FDC(256);
+    SetFogFar(0x14000, 256);
+    DrawSync(0);
+    VSync(0);
+    rect.x = 0;
+    rect.y = 0;
+    rect.w = 1023;
+    rect.h = 511;
+    ClearImage(&rect, 0, 0, 0);
+    DrawSync(0);
+    VSync(0);
+    CdInit();
+    CdSetDebug(0);
+    func_8003E474();
+    func_8002014C();
+    func_8001E80C();
+    ClearOTagR(D_800A80E8, 0xA00);
+    ClearOTagR(D_800B5D10, 0xA00);
+    func_8001F970();
+    VSync(0);
+    StopPAD();
+    InitPAD((u8 *)0x80012F00, 0x60, (u8 *)0x80012F80, 0x60);
+    D_800A3384[0] = (u8 *)0x80012F00;
+    D_800A3384[1] = (u8 *)0x80012F80;
+    StartPAD();
+    D_800A350C = (Unk800A350C *)0x80011000;
+    func_8006A468();
+    D_800A3444 = 1;
+    stage = D_800A350C->players[D_800A350C->unk1780].unk4;
+    D_800A33F4 = -1;
+    D_801D209C = 1;
+    D_800A315C = -1;
+    D_800A34BC = 0;
+    D_800A335C = 0;
+    D_800A32CC = 0;
+    D_800A33AC = 0;
+    D_800A2F74 = 0;
+    D_800A2F2C = 0;
+    D_800A30EC = 0;
+    D_800A3104 = 1;
+    D_800A31AC = 0;
+    D_800A34FC = 0;
+    D_800A2FFC = 0;
+    D_800A329C = 0;
+    D_800A2A1C = 0x3EFF;
+    D_800A3224 = 0;
+    D_800A307C = stage;
+    switch (stage) {
+    case 3:
+    case 8:
+    case 13:
+    case 18:
+    case 22:
+        D_800A2EF0 = -1;
+        D_800A2F14 = -1;
+        break;
+    default:
+        D_800A2EF0 = 0;
+        D_800A2F14 = 0;
+        break;
+    }
+    D_800A3514 = 0;
+    D_800A33BC = 0;
+    D_800A33D4 = 0;
+    D_800A2F8C = 0;
+    for (i = 0; i < 32; i++) {
+        D_801C1ED4[i] = 0;
+    }
+    D_801C1EE2 = -1;
+    D_801C1EE0 = -1;
+    D_801C1EF0.unk0 = -1;
+    D_801C1EEC = 0x400;
+    func_8006B3E0(0x1F8003FC);
+    func_8006B340(0xF2000001, 0x4000, 0x2000);
+    func_8006B360(0xF2000001);
+    func_8002174C();
+}
 
 u16 D_800A29EC = 0xF676;
 
@@ -90,10 +242,6 @@ s16 D_800A29F4 = 3;
 INCLUDE_SDATA("asm/dh1/nonmatchings/dh1", D_800A29F6);
 
 extern u8 D_801D74C0[], D_801E20A0[], D_801E74C0[], D_801F20A0[];
-typedef struct {
-    s16 x, y, w, h;
-} RECT;
-
 typedef struct {
     u32 tag;
     u32 code[15];
@@ -4042,17 +4190,6 @@ void func_8002A40C(void) {
         D_800A317C->func = func_8002A7BC;
     }
 }
-
-typedef struct {
-    s16 unk0;
-    s16 unk2;
-    s16 unk4;
-    s16 unk6;
-    s16 unk8;
-    s16 unkA;
-    s16 unkC;
-    s16 unkE;
-} Unk801C1EF0;
 
 typedef struct {
     u32 tag;

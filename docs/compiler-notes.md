@@ -457,6 +457,7 @@ Patterns that turned a near-miss into a match. Each names the DH1 function where
 | A constant compared in an `if` and passed later is kept in an `$s` register in ours, reloaded with `li` in the original | An extra `else if` arm identical to the `else` (`else if (obj->unkF4 == 3) speed = 0x50; else speed = 0x50;`): it merges away but ends CSE's block (0x8004475C) |
 | A loop whose test stays at the top, with the exit test at the bottom jumping back to it | `do { if (!(cond)) break; ... } while (!(x & 0x80));`; a `while (cond)` gets rotated (0x80050A98) |
 | A store narrower than the field's declared type (`sb` where the struct says `s16`), with the instructions around it scheduled differently | The field really is that narrow: split it (`u8 unk0; u8 unk1;` in place of `s16 unk0;`) when nothing reads it as the wider type. 0x8005CA44 was filed as a scheduling problem until the width was fixed |
+| `main` starts with a `jal` to a short PsyQ function that runs a constructor list once | Leave the call out: GCC 2.x inserts `jal __main` itself at the top of any function named `main`, so writing the call adds a second one (0x8001E470; the callee is named `__main` in `config/symbol_addrs.<exe>.txt`) |
 
 ## PsyQ library settings
 

@@ -37,6 +37,7 @@ NEWGUN_OBJ_338 = 0x8001E408; // type:func
 check_machine = 0x8001E420; // type:func
 main = 0x8001E470; // type:func
 start = 0x8006B1C0; // type:func
+__main = 0x8006B268; // type:func
 OpenEvent = 0x8006B380; // type:func
 CloseEvent = 0x8006B390; // type:func
 TestEvent = 0x8006B3A0; // type:func
