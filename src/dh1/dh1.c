@@ -13358,10 +13358,10 @@ typedef struct {
     s16 unkC;
     s16 unkE;
     s16 unk10;
-    s16 pad12;
+    s16 unk12;
     Unk8003FD70_Tex *unk14;
     u16 *unk18;
-    s32 pad1C;
+    u16 *unk1C;
     u8 *unk20;
 } Unk8003FD70;
 
@@ -13480,7 +13480,56 @@ void func_80040010(void *file) {
     }
 }
 
+// NON_MATCHING: the original passes a sixth argument (0) that 0x80023270 never reads; registers and scheduling, about 35 lines
+#ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_80040160);
+#else
+void func_80040160(void) {
+    Unk8003FD70 *d = (Unk8003FD70 *)D_800A317C->vals;
+    RECT rect;
+    s16 levels[8] = {0xC00, 0x900, 0x600, 0, -0x200, -0x400, -0x600, -0x800};
+    s16 n, i;
+
+    DrawSync(0);
+    rect.w = 16;
+    rect.h = 1;
+    rect.y = d->unkE;
+    n = 0;
+    do {
+        func_80023270(d->unk1C, 0, 0x20, 0x20, 0x20);
+        rect.x = d->unkC;
+        d->unkC += 16;
+        LoadImage(&rect, (u32 *)D_801FC0D8);
+        func_80023400(d->unk1C);
+        rect.x = d->unkC;
+        d->unkC += 16;
+        LoadImage(&rect, (u32 *)D_801FC0D8);
+        for (i = 0; i < 8; i++) {
+            if (levels[i] < 0) {
+                func_80023270(d->unk1C, -levels[i], 0xFF, 0xFF, 0xFF);
+            } else {
+                func_80023270(d->unk1C, levels[i], 0x20, 0x20, 0x20);
+            }
+            rect.x = d->unkC;
+            d->unkC += 16;
+            LoadImage(&rect, (u32 *)D_801FC0D8);
+        }
+        if (d->unkC >= 0x400) {
+            d->unkC = 0x2C0;
+            rect.y = ++d->unkE;
+        }
+        d->unk1C += 16;
+        if (++d->unk2 == d->unk12) {
+            break;
+        }
+    } while (++n < 20);
+    if (d->unk2 >= d->unk12) {
+        d->unk2 = 0;
+        SetFarColor(0x60, 0x60, 0x60);
+        D_800A317C->func = func_8003FD70;
+    }
+}
+#endif
 
 typedef struct {
     SVECTOR pos;
