@@ -3609,7 +3609,245 @@ void func_800297F8(SVECTOR *pos) {
     SetTransMatrix(&D_801C0B64);
 }
 
+extern struct {
+    struct Task *unk0;
+} D_801F7D50;
+// NON_MATCHING: the original addresses the FT4 from its own pointer, ours from the line before it; registers and scheduling, about 330 lines
+#ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_80029944);
+#else
+typedef struct {
+    u32 tag;
+    u8 r0, g0, b0, code;
+    s16 x0, y0;
+    s16 x1, y1;
+} Unk80029944_Line;
+
+typedef struct {
+    u32 tag;
+    u8 r0, g0, b0, code;
+    s16 x0, y0;
+    u8 u0, v0;
+    u16 clut;
+    s16 x1, y1;
+    u8 u1, v1;
+    u16 tpage;
+    s16 x2, y2;
+    u8 u2, v2;
+    u16 pad1E;
+    s16 x3, y3;
+    u8 u3, v3;
+    u16 pad26;
+} Unk80029944_FT4;
+
+typedef struct {
+    s16 count;
+    s16 pad2;
+    SVECTOR quad[4];
+    SVECTOR pos[64];
+    u8 col[64][4];
+} Unk80029944;
+
+extern s16 D_800A3574;
+extern s16 D_800A315C;
+extern s16 D_800A329C;
+extern s16 D_800A327C;
+extern s16 D_800A3174;
+extern s16 D_800A33C4;
+extern s16 D_800A3334;
+extern s32 D_800A326C;
+extern s32 D_800A2EFC;
+extern s32 D_800A3394;
+extern struct Unk80045164 *D_801FBDC8[];
+extern void func_80070FBC(s32 a, s32 b);
+extern u16 GetClut(s32 x, s32 y);
+extern u16 GetTPage(s32 tp, s32 abr, s32 x, s32 y);
+extern s32 RotTransPers(SVECTOR *v, s32 *sxy, s32 *p, s32 *flag);
+extern s32 RotTransPers4(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, SVECTOR *v3, s32 *sxy0, s32 *sxy1, s32 *sxy2, s32 *sxy3, s32 *p, s32 *flag);
+
+void func_80029944(void) {
+    void *target = D_801FBDC8[D_800A3574];
+    struct Task *t = D_801F7D50.unk0;
+    Unk80029944 *d = (Unk80029944 *)D_800A317C->vals;
+    Unk80029944_Line *l;
+    Unk80029944_FT4 *p;
+    TILE *tile;
+    u8 *tex;
+    s16 i;
+    s16 x;
+
+    if (D_800A315C != 0 || D_800A329C != 0 || D_800A327C == 0) {
+        d->count = 0;
+        return;
+    }
+    func_80070FBC(0xA0, 0x78);
+    if (D_800A3174 == 0) {
+        target = D_801F7D44->vals;
+    }
+    if (target == NULL) {
+        if (t == NULL) {
+            target = D_800A317C->vals;
+        } else {
+            target = t->vals;
+        }
+    }
+    l = D_800A3374;
+    setlen(l, 3);
+    setcode(l, 0x40);
+    l->r0 = 0xFF;
+    l->g0 = 0xFF;
+    l->b0 = 0xFF;
+    l->x1 = 0x2A;
+    l->x0 = 0x2A;
+    l->y0 = 0xC4;
+    l->y1 = 0xC6;
+    addPrim(D_800A32E4 + 1, l);
+    l++;
+    setlen(l, 3);
+    setcode(l, 0x40);
+    l->r0 = 0xFF;
+    l->g0 = 0xFF;
+    l->b0 = 0xFF;
+    l->x0 = 0x29;
+    l->x1 = 0x2B;
+    l->y1 = 0xC6;
+    l->y0 = 0xC6;
+    addPrim(D_800A32E4 + 1, l);
+    l++;
+    l->x0 = 0x29;
+    l->x1 = 0x2B;
+    l->y1 = 0xC5;
+    setlen(l, 3);
+    setcode(l, 0x40);
+    l->r0 = 0x80;
+    l->g0 = 0x80;
+    l->b0 = 0x80;
+    l->y0 = 0xC5;
+    addPrim(D_800A32E4 + 1, l);
+    p = (Unk80029944_FT4 *)(l + 1);
+    p->x2 = 0x49;
+    p->x0 = 0x49;
+    p->x3 = 0xA;
+    p->x1 = 0xA;
+    p->y1 = 0xE4;
+    p->y0 = 0xE4;
+    p->y3 = 0xA5;
+    p->y2 = 0xA5;
+    p->u2 = 0x80;
+    p->u0 = 0x80;
+    p->u3 = 0xBF;
+    p->u1 = 0xBF;
+    p->v1 = 0x58;
+    p->v0 = 0x58;
+    p->v3 = 0x97;
+    p->v2 = 0x97;
+    setlen(p, 9);
+    setcode(p, 0x2F);
+    p->tpage = GetTPage(2, 0, 0x280, 0);
+    addPrim(D_800A32E4 + 1, p);
+    D_800A3374 = p + 1;
+    if (D_800A333C == 0) {
+        x = 0x140;
+    } else {
+        x = 0;
+    }
+    func_80029728(x, 0, 0, x, 0, 0x140, D_800A33C4);
+    p = D_800A3374;
+    tex = D_800A3154;
+    p->clut = GetClut(0x280, 0xFF);
+    p->u0 = 0x80;
+    p->v0 = 0;
+    *(u32 *)&p->u1 = *(u32 *)(tex + 0xB4);
+    p->u1 = 0xC0;
+    p->v1 = 0;
+    p->r0 = 0;
+    p->g0 = 0;
+    p->b0 = 0;
+    setlen(p, 9);
+    setcode(p, 0x2C);
+    p->u2 = p->u0;
+    p->v2 = p->v0 + 0x40;
+    p->u3 = p->u1;
+    p->v3 = p->v1 + 0x40;
+    p->x2 = 0x80;
+    p->x0 = 0x80;
+    p->x3 = 0xC0;
+    p->x1 = 0xC0;
+    p->y1 = 0x58;
+    p->y0 = 0x58;
+    p->y3 = 0x98;
+    p->y2 = 0x98;
+    addPrim(D_800A32E4 + 1, p);
+    func_800297F8(target);
+    tile = (TILE *)(p + 1);
+    for (i = 0; i < d->count; i++) {
+        D_800A326C = RotTransPers(&d->pos[i], (s32 *)&tile->x0, &D_800A2EFC, &D_800A3394);
+        tile->w = 2;
+        tile->h = 2;
+        tile->x0--;
+        tile->r0 = d->col[i][0];
+        tile->g0 = d->col[i][1];
+        tile->b0 = d->col[i][2];
+        SetTile(tile);
+        tile->code |= 1;
+        addPrim(D_800A32E4 + 1, tile);
+        tile++;
+        if (d->col[i][3] == 0) {
+            D_800A326C = RotTransPers(&d->pos[i], (s32 *)&tile->x0, &D_800A2EFC, &D_800A3394);
+            tile->w = 4;
+            tile->h = 4;
+            tile->r0 = 0xB;
+            tile->g0 = 0xB;
+            tile->b0 = 0xB;
+            tile->x0 -= 2;
+            tile->y0--;
+            SetTile(tile);
+            tile->code |= 1;
+            addPrim(D_800A32E4 + 1, tile);
+            tile++;
+        }
+    }
+    p = (Unk80029944_FT4 *)tile;
+    D_800A326C = RotTransPers4(&d->quad[0], &d->quad[1], &d->quad[3], &d->quad[2], (s32 *)&p->x0, (s32 *)&p->x1,
+                               (s32 *)&p->x3, (s32 *)&p->x2, &D_800A2EFC, &D_800A3394);
+    *(u32 *)&p->u0 = *(u32 *)(tex + 0x4200);
+    *(u32 *)&p->u1 = *(u32 *)(tex + 0x4204);
+    p->u1 += 0x60;
+    setlen(p, 9);
+    setcode(p, 0x2D);
+    p->u2 = p->u0;
+    p->v3 = p->v1 + 0x80;
+    p->v2 = p->v0 + 0x80;
+    p->u3 = p->u1;
+    addPrim(D_800A32E4 + 1, p);
+    p++;
+    *(u32 *)&p->u0 = *(u32 *)(tex + 0x4200);
+    p->u3 = 1;
+    p->u2 = 1;
+    p->u0 = 1;
+    *(u32 *)&p->u1 = *(u32 *)(tex + 0x4204);
+    p->u1 = 1;
+    p->v3 = 1;
+    p->v2 = 1;
+    p->v1 = 1;
+    p->v0 = 1;
+    setlen(p, 9);
+    setcode(p, 0x2D);
+    p->x2 = 0x80;
+    p->x0 = 0x80;
+    p->y1 = 0x58;
+    p->y0 = 0x58;
+    p->x3 = 0xC0;
+    p->x1 = 0xC0;
+    p->y3 = 0x98;
+    p->y2 = 0x98;
+    addPrim(D_800A32E4 + 1, p);
+    D_800A3374 = p + 1;
+    func_80029728(0x280, 0, 0, 0x300, 0x58, 0x40, 0x40);
+    d->count = 0;
+    func_80070FBC(D_800A3334 >> 1, D_800A33C4 >> 1);
+}
+#endif
 
 typedef struct {
     s16 unk0;
@@ -5736,9 +5974,6 @@ typedef struct {
 } Unk80030090;
 
 extern struct Task *D_801F7D44;
-extern struct {
-    struct Task *unk0;
-} D_801F7D50;
 
 typedef struct {
     Unk80030090Pt *p[4];
