@@ -1534,7 +1534,77 @@ void func_8002182C(struct Task *task) {
     D_800A317C = saved;
 }
 
+// NON_MATCHING: registers in the three pool searches, about 25 lines
+#ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_8002186C);
+#else
+s32 func_8002186C(s16 size) {
+    struct Task *t = D_800A32C4;
+    s16 i;
+
+    if (size == 0) {
+        t->vals = (Unk800A317CVals *)3;
+        t->unk2E = 0xFF;
+        t->unk2F = 0xFF;
+        return -1;
+    }
+    if (size <= D_801D20B4.size[2] && D_801F759C[2] != 0) {
+        for (i = 0; i < D_801D20B4.count[2]; i++) {
+            if (D_801F76A4[i] == 0) {
+                D_801F76A4[i] = 0xFF;
+                D_801F759C[2]--;
+                t->vals = (Unk800A317CVals *)D_801F7B24[i];
+                t->unk2E = 3;
+                t->unk2F = i;
+                if (D_800A31EC < size) {
+                    D_800A31EC = size;
+                }
+                if (size < D_800A332C) {
+                    D_800A332C = size;
+                }
+                return -1;
+            }
+        }
+    }
+    if (size <= D_801D20B4.size[1] && D_801F759C[1] != 0) {
+        for (i = 0; i < D_801D20B4.count[1]; i++) {
+            if (D_801F7624[i] == 0) {
+                D_801F7624[i] = 0xFF;
+                D_801F759C[1]--;
+                t->vals = (Unk800A317CVals *)D_801F7924[i];
+                t->unk2E = 2;
+                t->unk2F = i;
+                if (D_800A3314 < size) {
+                    D_800A3314 = size;
+                }
+                if (size < D_800A3484) {
+                    D_800A3484 = size;
+                }
+                return -1;
+            }
+        }
+    }
+    if (size <= D_801D20B4.size[0] && D_801F759C[0] != 0) {
+        for (i = D_801D20B4.count[0] - 1; i > 0; i--) {
+            if (D_801F75A4[i] == 0) {
+                D_801F75A4[i] = 0xFF;
+                D_801F759C[0]--;
+                t->vals = (Unk800A317CVals *)D_801F7724[i];
+                t->unk2E = 1;
+                t->unk2F = i;
+                if (D_800A31BC < size) {
+                    D_800A31BC = size;
+                }
+                if (size < D_800A330C) {
+                    D_800A330C = size;
+                }
+                return -1;
+            }
+        }
+    }
+    return 0;
+}
+#endif
 
 typedef struct {
     s16 vx, vy, vz, pad;
