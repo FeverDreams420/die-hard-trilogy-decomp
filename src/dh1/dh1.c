@@ -30225,7 +30225,193 @@ INCLUDE_SDATA("asm/dh1/nonmatchings/dh1", D_800A2C30);
 
 INCLUDE_SDATA("asm/dh1/nonmatchings/dh1", D_800A2C38);
 
+// NON_MATCHING: registers and scheduling, about 50 lines
+#ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_80067670);
+#else
+typedef struct {
+    s32 x, y, z;
+    u8 padC[4];
+    SVECTOR target;
+    u8 pad18[2];
+    s16 unk1A;
+    u8 pad1C[4];
+    s16 unk20, unk22, unk24;
+    u8 pad26[2];
+    s16 unk28, unk2A, unk2C;
+    u8 pad2E[2];
+    s16 unk30, unk32, unk34;
+    u8 pad36[0xA];
+    void *car;
+    s16 unk44, unk46, unk48;
+    u8 pad4A[2];
+    s16 unk4C, unk4E, unk50;
+    u8 pad52[0xA];
+    s32 unk5C, unk60, unk64;
+    u8 pad68[6];
+    s16 unk6E, unk70;
+    u8 pad72[0xA];
+    s16 unk7C, unk7E, unk80;
+    u8 pad82[2];
+    s16 unk84, unk86, unk88;
+    u8 pad8A[0xA];
+    s32 unk94, unk98, unk9C;
+    u8 padA0[6];
+    s16 unkA6, unkA8;
+    u8 padAA[0xA];
+    s32 unkB4, unkB8, unkBC, unkC0;
+    s16 unkC4;
+    u8 padC6[6];
+    s16 unkCC, unkCE;
+    s16 path[32];
+    s16 count;
+    s16 unk112, unk114, unk116;
+    u8 pad118[2];
+    s16 unk11A, unk11C, unk11E, unk120;
+    u8 pad122[2];
+    s32 snd[6];
+    s16 unk13C;
+} Unk80067670;
+
+typedef struct {
+    u8 pad0[0x28];
+    s16 unk28;
+    u8 pad2A[0x38];
+    s16 unk62;
+} Unk80067670_Car;
+
+typedef struct {
+    u8 pad0[0xC];
+    u16 route;
+} Unk80067670_Spawn;
+
+extern u8 *D_800A32EC;
+extern s16 D_800A3174;
+extern s16 D_800A30C4;
+extern s16 D_800A34F8;
+extern s16 D_800A3574;
+extern Unk8003BA6C_Task *D_801F7D78;
+extern void func_80066D40();
+extern void func_80067A28();
+extern s16 func_8003D890(Unk80045164 *obj);
+extern void func_8004379C(short id, SVECTOR *out);
+extern s32 func_8004FB78(s32 *params);
+
+void func_80067670(Unk80067670_Spawn *spawn) {
+    u8 *player = (u8 *)D_801F7D44->vals + 0x114;
+    Unk8003BA6C_Task *t;
+    Unk80067670 *obj;
+    Unk80067670_Car *car;
+    SVECTOR pos;
+    s32 tmp;
+    u8 *src;
+    s16 n, cnt, i;
+    s16 start;
+    s32 y;
+
+    t = func_80021264(func_80066D40, 1, 0x140);
+    if (t == NULL) {
+        return;
+    }
+    t->unk28 = 0xFF;
+    t->unk29 = 0x80;
+    t->unk2A = 0;
+    obj = (Unk80067670 *)t->data;
+    t = func_80021264(func_80067A28, 1, 0x164);
+    if (t == NULL) {
+        return;
+    }
+    D_801F7D78 = t;
+    car = (Unk80067670_Car *)t->data;
+    car->unk28 = -1;
+    car->unk62 = func_8003D890((Unk80045164 *)car);
+    obj->car = car;
+    n = spawn->route * 2;
+    cnt = spawn->route * 2 + 1;
+    obj->count = ((s32 *)D_800A32EC)[cnt];
+    src = D_800A32EC + ((s32 *)D_800A32EC)[n];
+    if (D_800A329C != 0) {
+        start = 0;
+    } else {
+        start = obj->count - 3;
+    }
+    for (i = 0; i < ((s32 *)D_800A32EC)[cnt]; i++) {
+        obj->path[i] = *src++;
+    }
+    func_8004379C(obj->path[start], &pos);
+    obj->x = pos.vx << 8;
+    obj->z = pos.vz << 8;
+    func_8004379C(obj->path[start + 1], &obj->target);
+    obj->unkC4 = start + 1;
+    obj->unk20 = 0;
+    obj->unk22 = func_80028B04((Unk8002A35C *)&obj->target, (Unk8002A35C *)&pos);
+    obj->unk24 = 0;
+    func_8004379C(obj->path[obj->count - 1], &pos);
+    y = func_80023E80(&pos, &tmp, &tmp) << 8;
+    obj->unkB4 = y;
+    obj->y = y + 0x80000;
+    obj->unkB8 = y + 0x80000;
+    obj->unkCC = 0;
+    obj->unkBC = 0;
+    obj->unkCE = 0xC00;
+    obj->unk30 = 0;
+    obj->unk32 = 0;
+    obj->unk34 = 0;
+    obj->unk28 = 0;
+    obj->unk2A = 0;
+    obj->unk2C = 0;
+    obj->unk112 = 0;
+    obj->unk114 = 0;
+    obj->unk116 = 0;
+    obj->unk13C = 0;
+    if (D_800A329C != 0 && D_800A30C4 == 0) {
+        obj->unk11A = 0;
+        obj->unk11C = 0x708;
+        obj->unk11E = 0;
+        obj->unk120 = -1;
+        obj->unk13C = -1;
+        obj->unk11C = obj->count + 2;
+        D_800A3174 = -1;
+        D_800A30C4 = -1;
+        D_800A34F8 = 0x600;
+        *(s16 *)(player + 0x22) = 0x100;
+        D_800A3574 = car->unk62;
+    } else {
+        obj->unk11A = 1;
+    }
+    obj->unk4C = 0;
+    obj->unk50 = 0;
+    obj->unk6E = 0;
+    obj->unk70 = 0;
+    obj->unk5C = 0x280;
+    obj->unk60 = 0x400;
+    obj->unk64 = 0x5C8;
+    obj->unk84 = 0;
+    obj->unk88 = 0;
+    obj->unkA6 = 0;
+    obj->unkA8 = 0;
+    obj->unk94 = 0x100;
+    obj->unk98 = 0x200;
+    obj->unk9C = 0x600;
+    obj->unk44 = obj->x;
+    obj->unk46 = obj->y + 0x100;
+    obj->unk48 = obj->z;
+    obj->unk4E = obj->unk1A;
+    obj->unk7C = obj->x;
+    obj->unk7E = obj->y + 0x100;
+    obj->unk80 = obj->z;
+    obj->unk86 = obj->unk1A;
+    if (obj->unk13C == 0) {
+        obj->snd[0] = 0x3E;
+        obj->snd[1] = 0x3FFF;
+        obj->snd[2] = 0;
+        obj->snd[3] = 0x400;
+        obj->snd[4] = 0;
+        obj->snd[5] = 0;
+        obj->unkC0 = func_8004FB78(obj->snd);
+    }
+}
+#endif
 
 void func_80067A28(void) {
 }
