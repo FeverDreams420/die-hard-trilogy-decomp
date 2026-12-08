@@ -2,16 +2,24 @@
 #include "psyq/libspu.h"
 
 typedef struct {
-    struct {
-        u8 pad0[4];
+    struct Player {
+        u8 pad0[3];
+        u8 unk3;
         u8 unk4;
         u8 unk5;
-        u8 pad6[6];
+        u8 unk6;
+        u8 unk7;
+        u16 unk8;
+        u16 unkA;
         u8 unkC;
         u8 padD[9];
         u8 unk16;
         u8 pad17[9];
-        u8 unk20[0x2D0];
+        u8 unk20[0x274];
+        u16 unk294;
+        u16 unk296;
+        u16 unk298;
+        u8 pad29A[0x56];
     } players[8];
     s16 unk1780;
     u8 pad1782[0x2];
@@ -28177,9 +28185,79 @@ void func_80068540(void) {
     func_80068DD0();
 }
 
+// NON_MATCHING: load order of the player fields and the shifts of unk3/unk6/unk7, about 30 lines
+#ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_800685FC);
+#else
+void func_800685FC(void) {
+    struct Player *p = &D_800A350C->players[D_800A350C->unk1780];
 
+    D_800A315C = 0;
+    ((Unk80068540 *)D_800A317C->vals)->state = 5;
+    switch (D_800A307C) {
+    case 3:
+    case 8:
+    case 13:
+    case 18:
+    case 22:
+        D_800A2EF0 = -1;
+        D_800A2F14 = -1;
+        break;
+    default:
+        D_800A2EF0 = 0;
+        D_800A2F14 = 0;
+        break;
+    }
+    if (D_800A307C == p->unk4) {
+        if (D_800A303C != 0) {
+            D_800A2FFC = -1;
+        }
+        func_80052E18(3);
+    } else {
+        D_800A307C = p->unk4;
+        func_80052E18(4);
+        D_800A33F4 = D_800A307C - 1;
+    }
+    D_801D2068[0] = p->unk8 + ((p->unkA & 0xFFF) << 16);
+    D_801D2070 = 0;
+    D_801D2072 = 0;
+    D_801D2074 = 0;
+    D_801D2076 = 0;
+    D_801D20A2 = 12;
+    D_801D209E[0] = p->unk6 & 7;
+    if (D_801D209E[0] == 1) {
+        D_801D20A0 = 15;
+    } else {
+        D_801D20A0 = 30;
+    }
+    D_801D2096 = p->unk7 & 7;
+    D_801D209C = p->unk3 & 7;
+    D_801D20A6 = p->unk3 >> 3;
+    D_801D20A8 = p->unk6 >> 3;
+    D_801D20AA = p->unk7 >> 3;
+    D_801D20A0 = p->unk298;
+    D_800A30CC = 15;
+    D_800A2F2C = p->unk294;
+    D_800A2F74 = p->unk296;
+    if (p->unkA & 0x8000) {
+        D_801D209C += 8;
+    }
+    if (p->unkA & 0x4000) {
+        D_801D20A6 += 0x20;
+    }
+    if (p->unkA & 0x2000) {
+        D_801D20A8 += 0x20;
+    }
+    if (p->unkA & 0x1000) {
+        D_801D20AA += 0x20;
+    }
+    func_80068DD0();
+}
+#endif
+
+#ifndef NON_MATCHING
 INCLUDE_RODATA("asm/dh1/nonmatchings/dh1", jtbl_8007B584);
+#endif
 
 INCLUDE_RODATA("asm/dh1/nonmatchings/dh1", D_8007B5D4);
 
