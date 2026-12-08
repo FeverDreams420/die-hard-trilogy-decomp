@@ -3332,7 +3332,55 @@ s32 func_8002943C(void) {
 }
 #endif
 
+// NON_MATCHING: hand-written in the original: it calls RotTransPers4_nom, which leaves the first screen point in v1, and keeps a dead clut load; the C does those GTE steps inline, about 95 lines
+#ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_80029488);
+#else
+void func_80029488(Unk80022D60_Face *f) {
+    Unk8002CE64_Prim *p;
+    u32 *ot;
+    u32 *tex;
+    s32 xy0;
+    s32 z, z1, z2, z3;
+
+    gte_ldv3(f->v[3], f->v[2], f->v[1]);
+    gte_rtpt();
+    gte_read_sxy0(xy0);
+    gte_ldv0(f->v[0]);
+    gte_rtps();
+    p = D_800A30A4;
+    p->xy0 = xy0;
+    gte_read_sxy0(p->xy1);
+    gte_read_sxy1(p->xy3);
+    gte_read_sxy2(p->xy2);
+    gte_read_sz0(z);
+    gte_read_sz1(z1);
+    gte_read_sz2(z2);
+    gte_read_sz3(z3);
+    if (z < z1) {
+        z = z1;
+    }
+    if (z < z2) {
+        z = z2;
+    }
+    if (z < z3) {
+        z = z3;
+    }
+    ot = D_800A32E4 + (z >> 3);
+    tex = (u32 *)((u8 *)D_800A3154 + (s16)f->tex);
+    p->tag = *ot;
+    *ot = (u32)p;
+    *(u32 *)&p->r0 = *(u32 *)D_800A2A34;
+    ((u8 *)ot)[3] = 9;
+    setlen(p, 9);
+    setcode(p, 0x2C);
+    *(u32 *)&p->uv0 = tex[0];
+    *(u32 *)&p->uv1 = tex[1];
+    *(u32 *)&p->uv2 = tex[2];
+    *(u32 *)&p->uv3 = tex[3];
+    D_800A30A4 = p + 1;
+}
+#endif
 
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_800295B8);
 
