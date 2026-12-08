@@ -19153,7 +19153,8 @@ typedef struct {
     s16 ground;
     s16 pad34A;
     VECTOR pos;
-    u8 pad35C[0xC];
+    u8 pad35C[8];
+    u8 *model;
     s16 timer;
 } Unk8004D650;
 
@@ -19248,7 +19249,77 @@ void func_8004D650(void) {
 }
 #endif
 
+// NON_MATCHING: face fields are addressed from the model base in the original; stack slots and registers, about 125 lines
+#ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_8004DA48);
+#else
+extern s32 D_801D70F0[];
+extern s16 func_80023E80(void *obj, s32 *a, s32 *b);
+extern struct Task *func_80021358(void (*fn)(), s16 flags, s16 size);
+
+void func_8004DA48(void *obj, s16 *rot, s32 model, s32 vx, s32 vy, s32 vz, s32 scale, s32 speed, s32 tilt) {
+    Unk8002A35C *pos = obj;
+    VECTOR out;
+    VECTOR sc;
+    SVECTOR dir;
+    s32 tmp;
+    s16 ty = vy;
+    s16 tz = vz;
+    struct Task *t;
+    Unk8004D650 *d;
+    Unk80022D60_Face *f;
+    SVECTOR **v;
+    s16 idx;
+    s16 i, k, sp;
+
+    t = func_80021358(func_8004D650, 3, 0x36C);
+    if (t == NULL) {
+        return;
+    }
+    i = 19;
+    PushMatrix();
+    dir.vx = rot[0];
+    dir.vy = -(tilt + rot[1]);
+    dir.vz = rot[2];
+    func_80023660(&dir, &D_801FB868);
+    sc.vx = (s16)scale;
+    sc.vy = (s16)scale;
+    sc.vz = (s16)scale;
+    ScaleMatrix(&D_801FB868, &sc);
+    d = (Unk8004D650 *)t->vals;
+    d->pos.vx = pos->x;
+    d->pos.vy = pos->y;
+    d->pos.vz = pos->z;
+    d->ground = func_80023E80(obj, &tmp, &tmp);
+    d->timer = 0;
+    d->model = (u8 *)D_801D70F0[(s16)model];
+    do {
+        do {
+            idx = func_8001E9DC(*(s16 *)(d->model + 6));
+            f = (Unk80022D60_Face *)(d->model + 8) + idx;
+        } while ((*(u16 *)&f->type & 0x1F) >= 9 || (*(u16 *)&f->type & 2) || f->v[3] == (SVECTOR *)-1);
+        v = f->v;
+        func_8004D4A0((Unk8004D4A0 *)v, &dir);
+        func_8004D360(&dir);
+        for (k = 0; k < 4; k++) {
+            ApplyMatrix(&D_801FB868, *v++, &out);
+            d->pieces[i].v[k].vx = out.vx + pos->x;
+            d->pieces[i].v[k].vy = out.vy + pos->y;
+            d->pieces[i].v[k].vz = out.vz + pos->z;
+        }
+        d->tex[i] = ((Unk80022D60_Face *)(d->model + 8))[idx].tex;
+        sp = (s16)speed + func_8001E9DC((s16)speed);
+        d->vel[i].vx = vx + ((dir.vx * sp) >> 12);
+        d->vel[i].vy = ty + ((dir.vy * sp) >> 12);
+        d->vel[i].vz = tz + ((dir.vz * sp) >> 12);
+        k = 3;
+        do {
+            d->pieces[i].v[k].pad = d->vel[i].vy + func_8001E9DC(10);
+        } while (k--);
+    } while (--i != 0);
+    PopMatrix();
+}
+#endif
 
 void func_8004DDB4(u8 *a, u8 *b, s16 t, u8 *out) {
     out[0] = func_800296F8(a[0], b[0], t);
