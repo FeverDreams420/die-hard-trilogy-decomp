@@ -17844,10 +17844,6 @@ void func_80044B74(void) {
     D_800A317C->func = D_800A317C->saved;
 }
 
-// NON_MATCHING: the switch on unkF4 is a jump table in the original, stack slots and scheduling, about 50 lines
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_80044E9C);
-#else
 extern void func_80031320(Unk80045164 *obj);
 extern s32 func_8004BF0C(Unk8002A35C *pos);
 extern void func_8004BFB8(void);
@@ -17863,19 +17859,19 @@ extern void func_8002A40C(void);
 void func_80044E9C(void) {
     Unk80045164 *obj = (Unk80045164 *)D_800A317C->vals;
     Unk8002A35C *target;
-    struct Task *t;
     Unk8003BA6C_Task *task;
     Unk80045164_54 *sub;
+    s32 unused;
     s16 tmp;
-    s32 speed;
+    s16 anim;
+    s16 speed;
 
     func_8003E384(obj);
     func_8002A270(&obj->pos, 4);
     func_8003146C((Unk8003146C *)obj);
     obj->pos.y = func_80023E80(obj, &tmp, &tmp);
     func_80031320(obj);
-    t = D_801F7D50.unk0;
-    if (t == NULL) {
+    if (D_801F7D50.unk0 == NULL) {
         if (obj->unk28 == 8 || obj->unk28 == 0x12) {
             func_80024DA8(&obj->anim, D_8007C550[obj->unkF4], 0, 0x52, 8);
         } else {
@@ -17888,11 +17884,12 @@ void func_80044E9C(void) {
         D_800A317C->func = D_800A317C->saved;
         return;
     }
-    target = (Unk8002A35C *)t->vals;
+    target = (Unk8002A35C *)D_801F7D50.unk0->vals;
     if (obj->unk158 == 0 && (s16)func_8004BF0C(&obj->pos) != 0) {
-        tmp = 0x2A;
         if ((s16)func_8001E9DC(2) == 0) {
             tmp = 0x2B;
+        } else {
+            tmp = 0x2A;
         }
         func_80024DA8(&obj->anim, tmp, 0, 0x52, 8);
         D_800A317C->func = func_8004BFB8;
@@ -17901,6 +17898,7 @@ void func_80044E9C(void) {
     }
     obj->unkE4 = 0;
     obj->unkEE = 0;
+    anim = D_8007C580[obj->unkF4];
     switch (obj->unkF4) {
     case 3:
         speed = 0xF6;
@@ -17911,11 +17909,12 @@ void func_80044E9C(void) {
     case 6:
         speed = 0x19A;
         break;
+    case 1:
     default:
         speed = 0x52;
         break;
     }
-    func_80024DA8(&obj->anim, D_8007C580[obj->unkF4], 0, speed, obj->unk110);
+    func_80024DA8(&obj->anim, anim, 0, speed, obj->unk110);
     if (obj->unk28 == 0x12) {
         D_800A317C->func = func_80043EA8;
         obj->unk54 = NULL;
@@ -17939,11 +17938,6 @@ void func_80044E9C(void) {
     }
     D_800A317C->func = func_80043EA8;
 }
-#endif
-
-#ifndef NON_MATCHING
-INCLUDE_RODATA("asm/dh1/nonmatchings/dh1", jtbl_8007ADB0);
-#endif
 
 INCLUDE_RODATA("asm/dh1/nonmatchings/dh1", D_8007ADC8);
 
