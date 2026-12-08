@@ -19581,9 +19581,85 @@ INCLUDE_RODATA("asm/dh1/nonmatchings/dh1", jtbl_8007AF00);
 
 INCLUDE_RODATA("asm/dh1/nonmatchings/dh1", D_8007AF38);
 
+// NON_MATCHING: frame order of the local tables, the switch and the free-slot search laid out differently, about 70 lines
+#ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_800514D8);
+#else
+typedef struct {
+    s16 count;
+    s16 pad2;
+    SVECTOR pos[20];
+    SVECTOR rot[20];
+    s32 model[20];
+    s16 unk194[20];
+    s16 unk1BC[20];
+    s16 unk1E4[20];
+    s16 active[20];
+    s16 type[20];
+    s16 serial[20];
+} Unk800514D8;
 
+extern struct {
+    s16 model;
+    s16 pad;
+} D_80080E30[];
+
+void func_800514D8(SVECTOR *pos, SVECTOR *rot, s16 type) {
+    s16 t1[5] = { 0, 1, 0xB, 0xD, 0xC };
+    s16 t2[3] = { 2, 6, 7 };
+    s16 t3[3] = { 8, 9, 0xA };
+    s16 t4[2] = { 3, 4 };
+    Unk800514D8 *list = (Unk800514D8 *)((struct Task *)D_801F7D5C)->vals;
+    s16 v, i, serial;
+
+    if (list->count == 20) {
+        return;
+    }
+    switch (type) {
+    case 1:
+        v = t1[(s16)func_8001E9DC(5)];
+        break;
+    case 2:
+        v = t2[(s16)func_8001E9DC(3)];
+        break;
+    case 3:
+        v = t3[(s16)func_8001E9DC(3)];
+        break;
+    case 4:
+        v = t4[(s16)func_8001E9DC(2)];
+        break;
+    default:
+        v = type - 5;
+        break;
+    }
+    for (i = 0; i < 20; i++) {
+        if (list->active[i] == 0) {
+            break;
+        }
+    }
+    list->count++;
+    list->pos[i].vx = pos->vx;
+    list->pos[i].vy = pos->vy + 0x100;
+    list->pos[i].vz = pos->vz;
+    serial = D_800A320C;
+    list->pos[i].pad = pos->vy + 0x100;
+    list->rot[i].vx = rot->vx;
+    list->rot[i].vy = rot->vy;
+    list->rot[i].vz = rot->vz;
+    D_800A320C = serial + 1;
+    list->model[i] = D_801D70F0[D_80080E30[v].model];
+    list->type[i] = v;
+    list->unk194[i] = 0x80;
+    list->unk1BC[i] = 100;
+    list->active[i] = 1;
+    list->unk1E4[i] = 300;
+    list->serial[i] = serial;
+}
+#endif
+
+#ifndef NON_MATCHING
 INCLUDE_RODATA("asm/dh1/nonmatchings/dh1", jtbl_8007AF48);
+#endif
 
 INCLUDE_SDATA("asm/dh1/nonmatchings/dh1", D_800A2AE4);
 
