@@ -12176,17 +12176,14 @@ void func_80039584(Unk80045164 *obj) {
     func_80031320(obj);
 }
 
-// NON_MATCHING: registers only, 3 lines
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_800395C0);
-#else
 s16 func_800395C0(s16 from, s16 to) {
     s16 d = to - from;
-    s32 step = d >> 2;
+    s32 step;
 
     if (d == 0) {
         return 0;
     }
+    step = d >> 2;
     if (step == 0) {
         if (d > 0) {
             return 1;
@@ -12201,7 +12198,6 @@ s16 func_800395C0(s16 from, s16 to) {
     }
     return step;
 }
-#endif
 
 extern void func_8003D8EC(Unk80045164 *obj, s16 arg1);
 extern void func_8003BAD8(void);
