@@ -1890,8 +1890,14 @@ typedef struct {
     u16 h;
     u16 unkA;
     u16 unkC;
-    u8 padE[0xE];
+    u16 unkE;
+    u8 pad10[4];
+    s32 nfaces;
+    s32 nverts;
     GridCell *cells;
+    void *faces;
+    u8 pad24[4];
+    void *verts;
 } Grid;
 
 // NON_MATCHING: stack slots of the spilled locals, register allocation (7 lines)
@@ -12555,7 +12561,126 @@ void func_8003EA9C(void *file) {
     D_800A79FE = *p;
 }
 
+// NON_MATCHING: registers and one instruction placed differently, about 10 lines
+#ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_8003EAE0);
+#else
+typedef struct {
+    s16 x;
+    s16 y;
+    s16 z;
+    s16 pad6;
+} MapVert;
+
+typedef struct {
+    MapVert *v[4];
+    u16 shade;
+    u16 flags;
+} MapFace;
+
+typedef struct {
+    u8 pad0[4];
+    u16 w;
+    u8 pad6[2];
+    u16 h;
+    u8 padA[2];
+    s32 nfaces;
+    s32 nverts;
+    MapFace faces[1];
+} MapHdr;
+
+extern s16 D_801D72F0[];
+extern u16 D_80080A18[];
+
+void func_8003EAE0(void *file) {
+    MapHdr *hdr = func_8003E414(file, 3);
+    MapFace *f;
+    MapVert *verts;
+    GridCell *c;
+    MapVert *a;
+    MapVert *b;
+    s32 i;
+    s16 k;
+    s16 dx;
+    s16 dz;
+    u16 w;
+    u16 h;
+    s32 nv;
+    GridCell *vc;
+    s16 t;
+
+    w = hdr->w;
+    D_800A79F0.w = w;
+    h = hdr->h;
+    D_800A79F0.h = h;
+    D_800A79F0.nfaces = hdr->nfaces;
+    nv = hdr->nverts;
+    D_800A79F0.unk0 = 1;
+    f = D_800A79F0.faces = hdr->faces;
+    D_800A79F0.cells = (GridCell *)&f[D_800A79F0.nfaces];
+    vc = &D_800A79F0.cells[D_800A79F0.w * D_800A79F0.h];
+    D_800A79F0.z = D_800A79F0.h >> 1;
+    D_800A79F0.unkA = w << 9;
+    D_800A79F0.unkC = h << 9;
+    D_800A79F0.x = D_800A79F0.w >> 1;
+    D_800A79F0.nverts = nv;
+    D_800A79F0.verts = (MapVert *)vc;
+    verts = D_800A79F0.verts;
+    c = D_800A79F0.cells;
+    for (i = 0; i < D_800A79F0.nverts; i++) {
+        verts[i].y += D_80080A18[D_800A307C];
+    }
+    i = D_800A79F0.w * D_800A79F0.h;
+    while (i--) {
+        c->unk4 = 0;
+        if ((s32)c->faces == -1) {
+            c->faces = NULL;
+        } else {
+            c->faces = (Unk80032344_Face *)&f[(s32)c->faces];
+        }
+        c++;
+    }
+    for (i = 0; i < D_800A79F0.nfaces; i++, f++) {
+        D_801D72F0[f->flags & 0x1F]++;
+        f->v[0] = &verts[(s32)f->v[0]];
+        f->v[1] = &verts[(s32)f->v[1]];
+        f->v[2] = &verts[(s32)f->v[2]];
+        if ((s32)f->v[3] == -1) {
+            f->v[3] = f->v[2];
+        } else {
+            f->v[3] = &verts[(s32)f->v[3]];
+        }
+        k = (s16)f->flags >> 9;
+        if (D_800A307C == 0) {
+            if (k != 0) {
+                k--;
+            }
+        } else if (k == 8) {
+            k = 7;
+        }
+        f->flags = (k << 8) | (f->flags & 0xFF);
+        if (f->shade == 0) {
+            f->flags |= (func_8001E9DC(15) << 8) + 4;
+            func_8001E9DC(15);
+            f->shade = 0x7F;
+            f->flags |= 0x304;
+        }
+        f->shade *= 44;
+        t = f->flags & 0x1F;
+        if (t >= 30) {
+            a = f->v[1];
+            b = f->v[0];
+            dx = (a->x - b->x) >> 1;
+            dz = (a->z - b->z) >> 1;
+            f->v[0]->x += dx;
+            f->v[0]->z += dz;
+            f->v[1]->x = SquareRoot0(dx * dx + dz * dz);
+        } else if (t == 15) {
+            f->flags = (f->flags & 0xFF00) | 2;
+        }
+    }
+}
+#endif
 
 extern u32 func_8003E42C(void *, s16);
 
