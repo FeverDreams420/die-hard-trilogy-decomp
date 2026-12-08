@@ -28558,7 +28558,75 @@ void func_80067E60(u8 c) {
     D_800A7FF0[D_800A2C08] = c;
 }
 
+// NON_MATCHING: registers only: i and the entry pointer swap t0/a3 in the outer loop, 5 lines
+#ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_80067EA0);
+#else
+typedef struct {
+    u8 code[16];
+    void (*func)(s16 arg);
+    s16 arg;
+} Unk80085388;
+
+extern Unk80085388 D_80085388[];
+
+s32 func_80067EA0(void) {
+    s16 pad = D_800A343C[0];
+    s16 hit = 0;
+    s16 i, j, k;
+
+    if (!(D_800A32AC[0] & 2)) {
+        return 0;
+    }
+    if (pad & 0xF0) {
+        if (pad & 0x10) {
+            func_80067E60('A');
+        } else if (pad & 0x80) {
+            func_80067E60('E');
+        } else if (pad & 0x20) {
+            func_80067E60('O');
+        } else if (pad & 0x40) {
+            func_80067E60('X');
+        }
+        hit = -1;
+    }
+    if (pad & 0xF000) {
+        if (pad & 0x1000) {
+            func_80067E60('U');
+        } else if (pad & 0x4000) {
+            func_80067E60('D');
+        } else if (pad & 0x8000) {
+            func_80067E60('L');
+        } else if (pad & 0x2000) {
+            func_80067E60('R');
+        }
+        hit = -1;
+    }
+    if (hit == 0) {
+        return 0;
+    }
+    i = 0;
+next:
+    k = D_800A2C08;
+    if (D_80085388[i].code[0] == 0) {
+        return 0;
+    }
+    for (j = 0; j < 16; j++) {
+        if (D_80085388[i].code[j] == 0) {
+            goto found;
+        }
+        if (D_80085388[i].code[j] != D_800A7FF0[k]) {
+            break;
+        }
+        k = (k - 1) % 16;
+    }
+    i++;
+    goto next;
+found:
+    D_80085388[i].func(D_80085388[i].arg);
+    return -1;
+}
+#endif
 
 typedef struct {
     u8 pad0[0x18];
