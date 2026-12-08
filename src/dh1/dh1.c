@@ -27743,7 +27743,64 @@ s16 func_80060C3C(Unk80060C3C_Table *t, u32 score, char *name) {
     return ret;
 }
 
+// NON_MATCHING: spill slots of the locals, registers and scheduling, about 125 lines
+#ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_80060DCC);
+#else
+extern s32 D_800A30DC;
+extern s16 D_800854C0[];
+extern u8 D_800A2A30[];
+extern void func_800547B0(short x, short y, int value, int d, int a, int b, int c);
+extern void func_800546EC(short x, short y, unsigned int value, int d, int a, int b, int c, short len);
+extern void func_80053864(s32 x, s32 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
+
+void func_80060DCC(Unk80060C3C_Table *t, s16 time) {
+    u8 top[3];
+    u8 bottom[3];
+    s16 n;
+    s16 i;
+    s16 y0;
+    s16 rank;
+    s32 h;
+    s32 sy;
+    s32 sy2;
+    Unk80060C3C_Entry *e;
+    s16 cur;
+    s16 a, b;
+    s16 y;
+
+    i = 0;
+    rank = 1;
+    y0 = func_800296F8(0x38, 0x10E, time);
+    h = (s16)func_800296F8(0x400, 0x1FA0, time);
+    cur = t->head;
+    n = 0;
+    sy = h >> 1;
+    sy2 = sy;
+    do {
+        a = i * 17 + D_800A30DC;
+        b = (i + 1) * 17 + D_800A30DC;
+        top[0] = ((D_800854C0[(a * 16) & 0xFF0] * 127) >> 12) + 127;
+        top[1] = ((D_800854C0[(a * 19) & 0xFFF] * 127) >> 12) + 127;
+        top[2] = ((D_800854C0[(a * 6) & 0xFFE] * 127) >> 12) + 127;
+        bottom[0] = ((D_800854C0[(b * 16) & 0xFF0] * 127) >> 12) + 127;
+        bottom[1] = ((D_800854C0[(b * 19) & 0xFFF] * 127) >> 12) + 127;
+        bottom[2] = ((D_800854C0[(b * 6) & 0xFFE] * 127) >> 12) + 127;
+        y = y0 + ((h * i << 6) >> 12);
+        func_800547B0(0x23, y + 8, rank, 0x753, sy, (int)top, (int)bottom);
+        e = &t->e[cur];
+        func_800546EC(0x5C, y + 8, e->score, 0x3F7, sy, (int)top, (int)bottom, 8);
+        rank++;
+        if (cur == t->last && (D_800A30DC & 8)) {
+            func_80053864(0xDA, y + 10, e->name, 0x800, sy, D_800A2A30, D_800A2A30);
+        } else {
+            func_80053864(0xDA, y + 10, t->e[cur].name, 0x800, sy2, top, bottom);
+        }
+        i++;
+        cur = t->e[cur].next;
+    } while (++n < 10);
+}
+#endif
 
 // NON_MATCHING: one load and an increment scheduled differently, 4 lines
 #ifndef NON_MATCHING
@@ -27770,7 +27827,7 @@ extern s16 D_800A319C;
 extern s16 D_800A30E4;
 extern void func_80052E18(s32);
 extern void func_80061988();
-extern void func_80060DCC(void *, s16);
+extern void func_80060DCC(Unk80060C3C_Table *t, s16 time);
 extern void func_80062F8C(s16, s16);
 extern void func_800627B8(void);
 extern void func_8005F92C(void);
