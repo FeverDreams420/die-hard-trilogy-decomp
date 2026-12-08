@@ -13547,7 +13547,22 @@ void func_800430AC(Obj *obj, s16 arg1) {
     } while (i < 4);
 }
 
+// NON_MATCHING: the argument is not copied to s1, so one saved register less, and x/z registers swapped, about 30 lines
+#ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_80043308);
+#else
+void func_80043308(Unk8002A35C *pos) {
+    s16 *list;
+    s16 id;
+    s32 x = (pos->x + (D_800A79F2 << 9)) / 1024;
+    s32 z = (pos->z + (D_800A79F4 << 9)) / 1024;
+
+    list = (s16 *)D_800A32B4[x + z * 32];
+    while ((id = *list++) != -1) {
+        func_800430AC((Obj *)&D_800A300C[id], 1);
+    }
+}
+#endif
 
 extern void SetRotMatrix(MATRIX *m);
 extern void SetTransMatrix(MATRIX *m);
