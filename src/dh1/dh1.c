@@ -30980,12 +30980,6 @@ void func_80063E0C(void) {
 }
 #endif
 
-INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_80064088);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/dh1", jtbl_8007B4D0);
-
-INCLUDE_SDATA("asm/dh1/nonmatchings/dh1", D_800A2BE8);
-
 typedef struct {
     s16 x, y, z;
     u8 pad6[2];
@@ -31048,6 +31042,411 @@ typedef struct {
     s16 unk158, unk15A, unk15C, unk15E;
     u8 pad160[4];
 } Unk80065B74;
+
+// NON_MATCHING: registers and scheduling; the angle check and the label size sign-extend in different places
+#ifndef NON_MATCHING
+INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_80064088);
+#else
+typedef struct {
+    u8 pad0[0xE];
+    s16 wait;
+    s16 mode;
+    s16 unk12;
+    s16 unk14;
+    s16 unk16;
+    s16 unk18;
+    s16 count;
+    s16 unk1C;
+    s16 unk1E;
+    s16 unk20;
+    u8 path[1];
+} Unk80064088_Route;
+
+typedef struct {
+    s16 x;
+    s16 y;
+    s16 z;
+    u8 pad6[2];
+    s16 unk8;
+    s16 unkA;
+    s16 unkC;
+    u8 padE[2];
+    SVECTOR rot;
+    u8 pad18[0xA];
+    s16 unk22;
+    u8 pad24[0x18];
+    s16 unk3C;
+    u8 pad3E[2];
+    s16 unk40;
+    u8 pad42[2];
+    s16 unk44;
+    u8 pad46[6];
+    s16 unk4C;
+    s16 unk4E;
+    s16 unk50;
+    u8 pad52[0x12];
+    Anim anim;
+    u8 pad84[0x3A];
+    s16 unkBE;
+    u8 padC0[0x14];
+    s16 unkD4;
+    s16 unkD6;
+    s16 unkD8;
+    s16 unkDA;
+    s16 unkDC;
+    u8 padDE[4];
+    s16 unkE2;
+    u8 padE4[2];
+    s16 unkE6;
+    s16 unkE8;
+    s16 unkEA;
+    u8 padEC[6];
+    s16 unkF2;
+    u8 padF4[0x10];
+    s16 unk104;
+    u8 pad106[4];
+    s16 unk10A;
+    s16 unk10C;
+    s16 unk10E;
+    u8 pad110[4];
+    Unk80064088_Route route;
+} Unk80064088;
+
+extern s16 D_800A2A22;
+extern s32 D_800A2EFC;
+extern s32 D_800A3394;
+extern s32 D_800A326C;
+extern s16 D_800A3104;
+extern s16 D_800A328C;
+extern SVECTOR D_800A34B4;
+extern u8 D_800A2A3C[];
+extern u8 D_800A2A40[];
+extern s16 D_800A61B0[];
+extern struct Task *volatile D_801F7D58;
+extern s32 RotTransPers(SVECTOR *v, s32 *sxy, s32 *p, s32 *flag);
+extern void func_80053864(s32 x, s32 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
+extern s32 func_8004FB78(s32 *params);
+extern void func_80049820(u32);
+extern void func_80039858();
+extern s16 func_80043C60(s16 exclude);
+extern s16 func_80043770(s16 x, s16 z);
+extern void func_80065F10(Unk80065B74 *leader, s16 circle);
+
+void func_80064088(void) {
+    Unk80064088 *obj = (Unk80064088 *)D_800A317C->vals;
+    Unk80056ADC *path = D_801F7D70->unk1C;
+    Unk8002A35C pos;
+    VECTOR unused;
+    SVECTOR d;
+    s32 sound[6];
+    s16 sxy[2];
+    s32 z;
+    s16 tmp;
+    Unk80064088_Route *route;
+    Unk8002A35C *target;
+    Unk80043CC4 *node;
+    s16 dist;
+    s16 circle;
+    s32 step;
+    s32 lim;
+    s32 diff;
+    s16 next;
+    s16 speed;
+
+    func_8003E384((Unk80045164 *)obj);
+    step = 0;
+    D_800A61B0[9] = -1;
+    route = &obj->route;
+    if (D_801F7D50.unk0 == NULL) {
+        target = (Unk8002A35C *)D_801F7D44->vals;
+    } else {
+        target = (Unk8002A35C *)D_801F7D50.unk0->vals;
+    }
+    func_8002A270((Unk8002A35C *)obj, 4);
+    dist = 0;
+    if (route->wait != 0) {
+        route->wait--;
+    } else if (route->unk18 != route->unk1E) {
+        route->unk18 = route->unk1E;
+    }
+    switch (route->mode) {
+    case 0:
+        tmp = func_80056B8C((Unk8002A35C *)obj, obj->unk10C);
+        if (tmp != -1) {
+            obj->unkEA = func_8001E9DC(20) + 40;
+            obj->unk10E = 10;
+            route->mode = 3;
+            route->unk12 = 5;
+            obj->unk22 = func_80028B04((Unk8002A35C *)&path->pos[tmp], (Unk8002A35C *)obj) & 0xFFF;
+        } else {
+            dist = func_80043B6C(&pos, obj);
+            obj->unk22 = func_80028B04(&pos, (Unk8002A35C *)obj) & 0xFFF;
+        }
+        break;
+    case 1:
+        d.vx = obj->x - target->x;
+        d.vy = obj->y - target->y;
+        d.vz = obj->z - target->z;
+        dist = func_80043B0C(&d);
+        pos.x = target->x + (d.vx << 10) / dist;
+        pos.y = target->y + (d.vy << 10) / dist;
+        pos.z = target->z + (d.vz << 10) / dist;
+        obj->unk22 = func_80028B04(&pos, (Unk8002A35C *)obj) & 0xFFF;
+        break;
+    case 2:
+        pos.x = target->x;
+        pos.y = target->y;
+        pos.z = target->z;
+        obj->unk22 = func_80028B04(&pos, (Unk8002A35C *)obj) & 0xFFF;
+        break;
+    case 3:
+        route->unk12 = 5;
+        obj->unkE2 = 0;
+        if (obj->rot.vy == obj->unk22) {
+            route->mode = 0;
+        }
+        break;
+    default:
+        dist = 0x1000;
+        obj->unkDA = 999;
+        obj->unkEA = 0;
+        break;
+    }
+    node = &D_800A3084[obj->unkD8];
+    circle = 0;
+    if (node->unk18 != 0 && node->unk16 == 0) {
+        circle = -(route->mode != 2);
+    }
+    func_80065F10((Unk80065B74 *)obj, circle);
+    obj->rot.vy = func_80043814(obj->rot.vy, obj->unk22, 0x80) & 0xFFF;
+    if (route->mode != 2) {
+        if ((dist > 0x600 && obj->unkEA == 0) || (obj->unkDA > 90 && obj->unkEA == 0)) {
+            obj->unkEA = func_8001E9DC(20) + 50;
+            obj->unkD4 = 0;
+            obj->unkDA = 0;
+            obj->unkE8++;
+            obj->unkD6 = func_80039458((Unk80045164 *)obj);
+            obj->unkD8 = func_80043770(obj->unkD6, obj->unkDC);
+        }
+        if (route->unk16 >> 1 >= route->unk12) {
+            route->unk12 = 0;
+        }
+        if (obj->rot.vy == obj->unk22 && route->unk12 == 0) {
+            if (obj->unkEA != 0) {
+                obj->unkEA--;
+            }
+            speed = 0xA4;
+            if (route->unk18 == 5) {
+                speed = 0x100;
+            }
+            obj->anim.unk6 = speed;
+            obj->unk4C = 0;
+            obj->unk4E = 0;
+            obj->unk50 = func_80031C58(&obj->anim);
+            func_80039518((Unk80045EF4 *)obj);
+            obj->x += obj->unk3C;
+            obj->y += obj->unk40;
+            obj->z += obj->unk44;
+            obj->unk8 = obj->x;
+            obj->unkA = obj->y;
+            obj->unkC = obj->z;
+            func_80024EF0(&obj->anim);
+            step = func_800296F8(obj->anim.unk6 * 4, 1, (dist << 12) / 1536);
+            if (step < 0) {
+                step = 0;
+            }
+            obj->unkD4 += step;
+        }
+        if (obj->unkD4 >= 0x1000) {
+            node = &D_800A3084[obj->unkD8];
+            if (node->unk18 != 0 && node->unk16 == 0 && dist > 0x80) {
+                obj->unkD4 -= step;
+                obj->unkDA++;
+            } else if (dist > 0x140) {
+                obj->unkD4 = 0x1000;
+                obj->unkDA++;
+            } else {
+                obj->unkD4 = 0;
+                obj->unkDA = 0;
+                obj->unkEA = func_8001E9DC(20) + 40;
+                if (obj->unkD8 == obj->unkDC) {
+                    switch (route->unk18) {
+                    case 1:
+                        obj->unkDC = func_80043C60(obj->unkD8);
+                        break;
+                    case 2:
+                    case 5:
+                        if (D_801F7D50.unk0 == NULL) {
+                            obj->unkDC = func_80043C60(obj->unkD8);
+                        } else {
+                            obj->unkDC = func_80039458((Unk80045164 *)target);
+                        }
+                        break;
+                    case 3:
+                        if (++obj->unkE6 >= route->count) {
+                            obj->unkE6 = 0;
+                        }
+                        obj->unkDC = route->path[obj->unkE6];
+                        break;
+                    }
+                }
+                obj->unkD6 = obj->unkD8;
+                obj->unkD8 = func_80043770(obj->unkD8, obj->unkDC);
+            }
+        }
+    }
+    obj->unkE2--;
+    if (D_801F7D50.unk0 == NULL) {
+        obj->unkE2++;
+    }
+    if (obj->unkE2 < 0) {
+        obj->unkE2 = func_8001E9DC(10) + 10;
+        tmp = func_80028B04(target, (Unk8002A35C *)obj);
+        diff = ((tmp - (obj->rot.vy + obj->unk104)) << 20) >> 20;
+        tmp = diff;
+        if (diff < 0) {
+            diff = -diff;
+        }
+        if (diff < obj->unk10A) {
+            if (func_80042DD0((Unk8002A35C *)obj, target, 0)) {
+                switch (route->mode) {
+                case 0:
+                    route->mode = 1;
+                    break;
+                case 1:
+                    lim = 0xC00;
+                    if (route->unk18 == 5) {
+                        lim = 0x800;
+                    }
+                    if (func_8002A35C(target, (Unk8002A35C *)obj) < lim) {
+                        route->mode = 2;
+                    }
+                    break;
+                case 2:
+                    lim = 0x1000;
+                    if (route->unk18 == 5) {
+                        lim = 0xC00;
+                    }
+                    if (func_8002A35C(target, (Unk8002A35C *)obj) > lim) {
+                        route->mode = 1;
+                    } else if (route->unk16 == 0) {
+                        D_800A317C->saved = D_800A317C->func;
+                        D_800A317C->func = func_80044E9C;
+                        return;
+                    }
+                    break;
+                }
+            } else if (route->mode != 0) {
+                switch (route->unk18) {
+                case 1:
+                    obj->unkD4 = 0;
+                    obj->unkEA = func_8001E9DC(20) + 40;
+                    obj->unkDA = 0;
+                    obj->unkD6 = func_80039458((Unk80045164 *)obj);
+                    obj->unkDC = func_80043C60(obj->unkD6);
+                    obj->unkD8 = func_80043770(obj->unkD6, obj->unkDC);
+                    route->mode = 0;
+                    break;
+                case 2:
+                case 5:
+                    obj->unkD4 = 0;
+                    obj->unkEA = func_8001E9DC(20) + 40;
+                    obj->unkDA = 0;
+                    obj->unkD6 = func_80039458((Unk80045164 *)obj);
+                    obj->unkDC = func_80039458((Unk80045164 *)target);
+                    obj->unkD8 = func_80043770(obj->unkD6, obj->unkDC);
+                    route->mode = 0;
+                    break;
+                case 3:
+                    obj->unkD4 = 0;
+                    obj->unkEA = func_8001E9DC(20) + 40;
+                    obj->unkDA = 0;
+                    obj->unkD6 = func_80039458((Unk80045164 *)obj);
+                    next = route->path[func_8001E9DC(route->count)];
+                    obj->unkDC = next;
+                    obj->unkD8 = func_80043770(obj->unkD6, next);
+                    route->mode = 0;
+                    break;
+                }
+            }
+        }
+    }
+    func_80031200((Unk80031200 *)obj);
+    if (route->mode == 2 || route->unk16 == 0) {
+        func_8003146C((Unk8003146C *)obj);
+    } else {
+        func_80031500((Unk80031500 *)obj);
+    }
+    obj->y = func_80023E80(obj, (s32 *)&tmp, (s32 *)&tmp);
+    func_80031320((Unk80045164 *)obj);
+    LoadAverageShort12((SVECTOR *)obj, &D_800A3194, 0x1000, -0x1000, &D_800A349C);
+    ApplyMatrix(&D_801C0B64, &D_800A349C, &D_801C1EC4);
+    RotMatrix(&obj->rot, &D_801FB868);
+    SetRotMatrix(&D_801FB868);
+    func_80070C9C(&D_801FB868, &D_801C1EC4);
+    SetTransMatrix(&D_801FB868);
+    D_800A34B4.vx = 0;
+    D_800A34B4.vy = -0x600;
+    D_800A34B4.vz = 0;
+    z = RotTransPers(&D_800A34B4, (s32 *)sxy, &D_800A2EFC, &D_800A3394) >> 1;
+    D_800A326C = z;
+    if (z > 8 && z < D_800A2A22 + 0x200) {
+        D_800A3104 = D_800A326C;
+        func_80053864(sxy[0], sxy[1], "BOSS", (s16)func_800296F8(0xC00, 0x600, z * 4),
+                      func_800296F8(0x600, 0x300, D_800A326C * 4), D_800A2A3C, D_800A2A40);
+    }
+    route->unk12 = 0;
+    if (route->unk14 != 0) {
+        switch (route->unk20) {
+        case 0:
+        case 2:
+        case 3:
+            break;
+        case 1:
+            route->wait = route->unk1C;
+            route->unk18 = route->unk20;
+            break;
+        case 5:
+            route->mode = 1;
+            route->wait = route->unk1C;
+            route->unk18 = route->unk20;
+            break;
+        case 4:
+            D_800A61B0[8] = -1;
+            break;
+        case 6:
+            D_800A61B0[7] = -1;
+            break;
+        }
+        route->unk14--;
+    }
+    if (route->unk16 == 0 && obj->unkBE > 0) {
+        obj->unkF2 -= obj->unkBE;
+        if (obj->unkF2 <= 0) {
+            sound[0] = 0x37;
+            sound[1] = 0x3FFF;
+            sound[2] = 0;
+            sound[3] = 0x400;
+            sound[4] = 0;
+            sound[5] = 1;
+            sound[3] = D_801C1EF6 + 0x400;
+            func_8004FB78(sound);
+            func_80049820(100000);
+            D_800A328C = 0;
+            D_800A317C->func = func_80039858;
+            D_801F7D58 = NULL;
+            D_800A61B0[2] = -1;
+        }
+    }
+    obj->unkBE = 0;
+}
+#endif
+
+#ifndef NON_MATCHING
+INCLUDE_RODATA("asm/dh1/nonmatchings/dh1", jtbl_8007B4D0);
+#endif
+
+INCLUDE_SDATA("asm/dh1/nonmatchings/dh1", D_800A2BE8);
 
 // NON_MATCHING: the unkDC store is shared between switch cases in the original; registers and scheduling, about 95 lines
 #ifndef NON_MATCHING
