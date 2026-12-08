@@ -13210,7 +13210,50 @@ void func_800418DC(void *file) {
     }
 }
 
+// NON_MATCHING: the 0x200/0x400/0 constants are kept in registers before the loops, frame layout, about 80 lines
+#ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_80041AB4);
+#else
+void func_80041AB4(void) {
+    char nl[2] = "\r\n";
+    char pad[0x9E];
+    s16 *list;
+    s16 n = 0;
+    s16 gx, gz, k;
+    s32 half = 0x200;
+    s32 xr = 0x400;
+    s32 zr = 0x400;
+    s32 first = 0;
+    Unk800418DC *e;
+    s32 cx, cz, dx, dz;
+
+    list = (s16 *)D_800A2FDC;
+    for (gz = 0; gz < 32; gz++) {
+        for (gx = 0; gx < 32; gx++) {
+            cz = (gz << 10) + half;
+            cx = (gx << 10) + half;
+            D_800A32B4[n++] = (s32)list;
+            cx -= D_800A79F0.x << 9;
+            cz -= D_800A79F0.z << 9;
+            for (k = first; k < D_800A32FC; k++) {
+                e = &D_800A300C[k];
+                dx = cx - e->x;
+                dz = cz - e->z;
+                if (dx < 0) {
+                    dx = -dx;
+                }
+                if (dz < 0) {
+                    dz = -dz;
+                }
+                if (xr + e->w - dx > 0 && zr + e->d - dz > 0) {
+                    *list++ = k;
+                }
+            }
+            *list++ = -1;
+        }
+    }
+}
+#endif
 
 // NON_MATCHING: next-corner index (k + 1) % 4 recomputed per use in the original, spills (117 lines)
 #ifndef NON_MATCHING
