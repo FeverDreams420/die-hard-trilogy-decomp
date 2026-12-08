@@ -3296,9 +3296,9 @@ s16 func_800290D4(s16 idx, s16 mode) {
 
 INCLUDE_RODATA("asm/dh1/nonmatchings/dh1", D_8007A8CC);
 
-// NON_MATCHING: hand-written in the original (no nop between the mfc2 reads); registers and the gte.h nops, 13 lines
+// HANDWRITTEN: the original is assembly (src/dh1/asm/func_800292FC.s); the C is for the port
 #ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_800292FC);
+INCLUDE_ASM("src/dh1/asm", func_800292FC);
 #else
 s32 func_800292FC(void) {
     s32 z, z1, z2;
@@ -3316,9 +3316,9 @@ s32 func_800292FC(void) {
 }
 #endif
 
-// NON_MATCHING: hand-written in the original (no nop between the mfc2 reads); registers and the gte.h nops, 13 lines
+// HANDWRITTEN: the original is assembly (src/dh1/asm/func_80029334.s); the C is for the port
 #ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_80029334);
+INCLUDE_ASM("src/dh1/asm", func_80029334);
 #else
 s32 func_80029334(void) {
     s32 z, z1, z2;
@@ -3336,9 +3336,9 @@ s32 func_80029334(void) {
 }
 #endif
 
-// NON_MATCHING: hand-written in the original (no nop between the mfc2 reads); registers and the gte.h nops, 13 lines
+// HANDWRITTEN: the original is assembly (src/dh1/asm/func_8002936C.s); the C is for the port
 #ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_8002936C);
+INCLUDE_ASM("src/dh1/asm", func_8002936C);
 #else
 s32 func_8002936C(void) {
     s32 z, z1, z2;
@@ -3356,9 +3356,9 @@ s32 func_8002936C(void) {
 }
 #endif
 
-// NON_MATCHING: hand-written in the original (no nop between the mfc2 reads); registers and the gte.h nops, 19 lines
+// HANDWRITTEN: the original is assembly (src/dh1/asm/func_800293A4.s); the C is for the port
 #ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_800293A4);
+INCLUDE_ASM("src/dh1/asm", func_800293A4);
 #else
 s32 func_800293A4(void) {
     s32 z, z1, z2, z3;
@@ -3380,9 +3380,9 @@ s32 func_800293A4(void) {
 }
 #endif
 
-// NON_MATCHING: hand-written in the original (no nop between the mfc2 reads); registers, the gte.h nops and the s16 return, about 20 lines
+// HANDWRITTEN: the original is assembly (src/dh1/asm/func_800293F0.s); the C is for the port
 #ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_800293F0);
+INCLUDE_ASM("src/dh1/asm", func_800293F0);
 #else
 s16 func_800293F0(void) {
     s32 z, z1, z2, z3;
@@ -3404,9 +3404,9 @@ s16 func_800293F0(void) {
 }
 #endif
 
-// NON_MATCHING: hand-written in the original (no nop between the mfc2 reads); registers and the gte.h nops, 19 lines
+// HANDWRITTEN: the original is assembly (src/dh1/asm/func_8002943C.s); the C is for the port
 #ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_8002943C);
+INCLUDE_ASM("src/dh1/asm", func_8002943C);
 #else
 s32 func_8002943C(void) {
     s32 z, z1, z2, z3;
@@ -3428,9 +3428,9 @@ s32 func_8002943C(void) {
 }
 #endif
 
-// NON_MATCHING: hand-written in the original: it calls RotTransPers4_nom, which leaves the first screen point in v1, and keeps a dead clut load; the C does those GTE steps inline, about 95 lines
+// HANDWRITTEN: the original is assembly (src/dh1/asm/func_80029488.s); the C is for the port
 #ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_80029488);
+INCLUDE_ASM("src/dh1/asm", func_80029488);
 #else
 void func_80029488(Unk80022D60_Face *f) {
     Unk8002CE64_Prim *p;
@@ -3478,9 +3478,9 @@ void func_80029488(Unk80022D60_Face *f) {
 }
 #endif
 
-// NON_MATCHING: hand-written in the original: it calls RotTransPers4_nom, which leaves the first screen point in v1; the C does those GTE steps inline before the 0x800711DC clip test, about 100 lines
+// HANDWRITTEN: the original is assembly (src/dh1/asm/func_800295B8.s); the C is for the port
 #ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_800295B8);
+INCLUDE_ASM("src/dh1/asm", func_800295B8);
 #else
 extern s32 func_800711DC(void);
 

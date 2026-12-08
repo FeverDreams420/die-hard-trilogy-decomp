@@ -7,6 +7,10 @@ function in .text is matched C. Function sizes run up to the next symbol.
 The table also lists functions still in assembly that already have a C version
 under `#ifndef NON_MATCHING` (docs/non-matching.md); they don't count as matched.
 
+Functions that were hand-written assembly in the original live as tracked
+sources in src/<exe>/asm/. They have no NON_MATCHING alias, so they count as
+matched, and the table lists them on a line of their own.
+
     python3 tools/progress.py                 # table
     python3 tools/progress.py --markdown      # README table
     python3 tools/progress.py --report FILE   # objdiff-format report.json
@@ -85,6 +89,19 @@ def nonmatching(exe):
         names.update(NONMATCHING.findall(path.read_text()))
     sizes = [fsize for _, _, _, fs in units(exe)
              for name, _, fsize, matched in fs if name in names and not matched]
+    return len(sizes), sum(sizes)
+
+
+HANDWRITTEN = re.compile(r'^INCLUDE_ASM\("src/\w+/asm", (\w+)\);$', re.M)
+
+
+def handwritten(exe):
+    """Functions that were assembly in the original (src/<exe>/asm/): (count, bytes)."""
+    names = set()
+    for path in Path(f"src/{exe}").glob("*.c"):
+        names.update(HANDWRITTEN.findall(path.read_text()))
+    sizes = [fsize for _, _, _, fs in units(exe)
+             for name, _, fsize, matched in fs if name in names and matched]
     return len(sizes), sum(sizes)
 
 
@@ -176,6 +193,10 @@ def main():
         if nm:
             print(f"      + {100 * nm_size / size:5.1f}% as NON_MATCHING C  "
                   f"({nm_size:#x} bytes)  {nm} functions")
+        hw, hw_size = handwritten(name.lower())
+        if hw:
+            print(f"      of the matched, {100 * hw_size / size:5.1f}% hand-written "
+                  f"assembly  ({hw_size:#x} bytes)  {hw} functions")
 
 
 if __name__ == "__main__":

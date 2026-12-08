@@ -90,7 +90,8 @@ MASPSX   = $(PYTHON) tools/maspsx/maspsx.py --expand-div --aspsx-version=$(ASPSX
 
 # Each EXE's objects: its top-level asm files (header, data, asm segments) and its
 # C files. The per-function files in asm/<exe>/nonmatchings/ are pulled into
-# the C files by INCLUDE_ASM, so they are dependencies, not objects.
+# the C files by INCLUDE_ASM, so they are dependencies, not objects. So are the
+# hand-written functions in src/<exe>/asm/ (docs/non-matching.md).
 asm_of = $(shell find asm/$(1) -name '*.s' -not -path '*/nonmatchings/*' 2>/dev/null)
 c_of   = $(shell find src/$(1) -name '*.c' 2>/dev/null)
 obj_of = $(patsubst %.s,$(BUILD)/%.s.o,$(call asm_of,$(1))) $(patsubst %.c,$(BUILD)/%.c.o,$(call c_of,$(1)))
@@ -111,7 +112,7 @@ $(BUILD)/src/%.c.o: src/%.c
 
 define exe_rules
 $(patsubst %.c,$(BUILD)/%.c.o,$(call c_of,$(1))): $(shell find asm/$(1)/nonmatchings -name '*.s' 2>/dev/null) \
-	$(wildcard include/*.h include/*/*.h include/*.inc)
+	$(wildcard src/$(1)/asm/*.s) $(wildcard include/*.h include/*/*.h include/*.inc)
 
 $(BUILD)/$(1).elf: $(call obj_of,$(1)) $(BUILD)/$(1).ld
 	$(LD) $(LDFLAGS) -Map $(BUILD)/$(1).map -T $(BUILD)/$(1).ld \

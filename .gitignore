@@ -9,7 +9,7 @@ disc/
 build/
 
 # splat output is regenerated from the game files, so it stays out of git too
-asm/
+/asm/
 expected/
 *.ld
 

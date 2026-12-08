@@ -28,6 +28,28 @@ The normal build (`make`, `make check`) still assembles the original instruction
 
 Delete the `// NON_MATCHING:` line, the `#ifndef NON_MATCHING`, the `INCLUDE_ASM` line, the `#else` and the `#endif`, then handle the data as for any match (jump tables, `$gp` variables; see `docs/compiler-notes.md`).
 
+## Hand-written functions
+
+Some functions were written in assembly in the original, so no C compiled with GCC and ASPSX can match them. Splat marks them `/* Handwritten function */` when it finds instructions the compiler never produces. The usual signs are `mfc2` reads with no load-delay `nop` between them, direct use of `$at`, and dead or unfinished work such as a `mult` whose result is never read. Such a function counts as done once its assembly is kept as source:
+
+1. Copy splat's file to `src/<exe>/asm/<name>.s` without the address and byte comments, the `/* handwritten instruction */` notes and the `nonmatching` line. Without that line the function counts as matched. Add a header comment saying what the function does and why it can't be C.
+2. Point the `INCLUDE_ASM` line at the new folder and mark the block `// HANDWRITTEN:` instead of `// NON_MATCHING:`. Keep the C version under `#else`, because the port still needs C:
+
+```c
+// HANDWRITTEN: the original is assembly (src/dh1/asm/func_800292FC.s); the C is for the port
+#ifndef NON_MATCHING
+INCLUDE_ASM("src/dh1/asm", func_800292FC);
+#else
+s32 func_800292FC(void) {
+    ...
+}
+#endif
+```
+
+The C version follows the same rules as any `NON_MATCHING` block, so it has to behave like the assembly, odd parts included. For example, `func_80029488` uses its texture offset unscaled because the original never reads the `mult` result.
+
+`python3 tools/progress.py` counts these functions as matched and also lists them on a line of their own. Only functions in the games' own code belong here. The hand-written PsyQ functions stay in `psyq.c`, which the progress numbers leave out.
+
 ## What the build/nm EXEs are for
 
 They only check that the C versions compile and link, and they feed `match.sh nmdiff`. They don't run: code after a longer function moves to new addresses, but the EXE header and some data tables still hold the original ones.
