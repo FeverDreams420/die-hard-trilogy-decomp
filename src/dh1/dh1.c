@@ -17571,10 +17571,6 @@ lost:
 INCLUDE_RODATA("asm/dh1/nonmatchings/dh1", jtbl_8007AD98);
 #endif
 
-// NON_MATCHING: the task vals pointer is loaded through a1 instead of v0, 2 lines
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_80044470);
-#else
 extern void func_80031320(Unk80045164 *obj);
 extern s32 func_8004BF0C(Unk8002A35C *pos);
 extern void func_8004BFB8(void);
@@ -17589,7 +17585,6 @@ extern const s16 D_8007C580[];
 void func_80044470(void) {
     Unk80045164 *obj = (Unk80045164 *)D_800A317C->vals;
     void *target;
-    struct Task *t;
     s16 tmp;
 
     func_8003E384(obj);
@@ -17600,8 +17595,7 @@ void func_80044470(void) {
     func_8003146C((Unk8003146C *)obj);
     obj->pos.y = func_80023E80(obj, &tmp, &tmp);
     func_80031320(obj);
-    t = D_801F7D50.unk0;
-    if (t == NULL) {
+    if (D_801F7D50.unk0 == NULL) {
         if (obj->unk28 == 8 || obj->unk28 == 0x12) {
             func_80024DA8(&obj->anim, D_8007C550[obj->unkF4], 0, 0x52, 8);
         } else {
@@ -17614,7 +17608,7 @@ void func_80044470(void) {
         D_800A317C->func = D_800A317C->saved;
         return;
     }
-    target = t->vals;
+    target = D_801F7D50.unk0->vals;
     if (obj->unk158 == 0 && (s16)func_8004BF0C(&obj->pos) != 0) {
         if ((s16)func_8001E9DC(2) != 0) {
             tmp = 0x2A;
@@ -17659,7 +17653,6 @@ void func_80044470(void) {
     obj->unk15E = 0;
     D_800A317C->func = D_800A317C->saved;
 }
-#endif
 
 extern const s16 D_8007C550[];
 extern const s16 D_8007C580[];
