@@ -23762,7 +23762,126 @@ void func_80056C94(Unk800584A4 *p, s16 arg1, u32 flags) {
 }
 #endif
 
+// NON_MATCHING: registers and scheduling (face copy), about 60 lines
+#ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_8005704C);
+#else
+typedef struct {
+    u8 pad0[8];
+    u8 unk8;
+    u8 pad9;
+    s16 unkA;
+} Unk8005704C_Self;
+
+typedef struct {
+    s16 unk0;
+    s16 side;
+    u8 pad4[4];
+    s16 full;
+    u16 width;
+    SVECTOR p[8];
+} Unk8005704C_Wall;
+
+typedef struct {
+    u8 pad0[0x2C];
+    Unk8005704C_Wall wall;
+    s16 unk78;
+    u8 pad7A[2];
+    Obj unk7C;
+    u8 padAA[0x130 - 0x7C - sizeof(Obj)];
+    Obj unk130;
+} Unk8005704C;
+
+typedef struct {
+    SVECTOR *v[4];
+    u16 tex;
+    u16 unk12;
+} Unk8005704C_Face;
+
+
+void func_8005704C(void *arg0, void *arg1, Unk8005704C_Self *self) {
+    Unk8005704C *obj = (Unk8005704C *)&D_800A3564[self->unkA];
+    Unk8005704C_Wall *wall = &obj->wall;
+    SVECTOR a;
+    SVECTOR b;
+    Unk8005704C_Face f;
+    s32 w;
+    s32 dx;
+    s32 dz;
+
+    if (obj->unk78 == 0) {
+        func_80042538(&obj->unk7C);
+        func_80042538(&obj->unk130);
+    }
+    f.v[1] = &b;
+    f.v[2] = &a;
+    f.tex = 0xE18;
+    f.unk12 = 0x300;
+    a.vy = wall->p[0].vy;
+    b.vy = wall->p[1].vy;
+    w = wall->width * 16 + 0x20;
+    switch (wall->side) {
+    case 0:
+        dx = -w;
+        dz = 0;
+        break;
+    case 1:
+        dx = 0;
+        dz = -w;
+        break;
+    case 2:
+        dx = w;
+        dz = 0;
+        break;
+    case 3:
+        dx = 0;
+        dz = w;
+        break;
+    default:
+        dx = 0;
+        dz = 0;
+        break;
+    }
+    a.vx = b.vx = dx + wall->p[0].vx;
+    f.v[0] = &wall->p[1];
+    f.v[3] = &wall->p[0];
+    a.vz = b.vz = dz + wall->p[0].vz;
+    if (self->unk8 == 0) {
+        func_800308F8((Unk8002DB90_Face *)&f);
+    } else {
+        func_80030EA4((Unk8002DB90_Face *)&f);
+    }
+    a.vx = b.vx = wall->p[2].vx - dx;
+    f.v[0] = &wall->p[3];
+    f.v[3] = &wall->p[2];
+    a.vz = b.vz = wall->p[2].vz - dz;
+    if (self->unk8 == 0) {
+        func_800308F8((Unk8002DB90_Face *)&f);
+    } else {
+        func_80030EA4((Unk8002DB90_Face *)&f);
+    }
+    if (wall->full != 0) {
+        a.vx = b.vx = wall->p[4].vx - dx;
+        f.v[0] = &wall->p[5];
+        f.v[3] = &wall->p[4];
+        a.vz = b.vz = wall->p[4].vz - dz;
+        if (self->unk8 == 0) {
+            func_800308F8((Unk8002DB90_Face *)&f);
+        } else {
+            func_80030EA4((Unk8002DB90_Face *)&f);
+        }
+        a.vx = b.vx = dx + wall->p[6].vx;
+        f.v[0] = &wall->p[7];
+        f.v[3] = &wall->p[6];
+        a.vz = b.vz = dz + wall->p[6].vz;
+        if (self->unk8 == 0) {
+            func_800308F8((Unk8002DB90_Face *)&f);
+        } else {
+            func_80030EA4((Unk8002DB90_Face *)&f);
+        }
+    }
+}
+#endif
 
 // NON_MATCHING: register allocation and scheduling
 #ifndef NON_MATCHING
