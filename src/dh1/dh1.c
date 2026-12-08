@@ -9455,7 +9455,56 @@ void func_8003961C(void) {
     }
 }
 
+// NON_MATCHING: the store order of the copied fields and the 200/0x400 constants, about 15 lines
+#ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_80039778);
+#else
+typedef struct {
+    s16 x;
+    s16 y;
+    s16 z;
+    u8 pad6[0xA];
+    SVECTOR rot;
+    u8 pad18[0x10];
+    s16 unk28;
+    u8 pad2A[0x38];
+    s16 unk62;
+    u8 unk64[0x48];
+    s32 unkAC;
+    s32 unkB0;
+    s32 unkB4;
+    u8 padB8[0x3C];
+    s16 unkF4;
+    u8 padF6[0xC];
+    s16 unk102;
+    u8 pad104[0x60];
+} Unk80039778;
+
+extern void func_80039858();
+
+void func_80039778(SVECTOR *pos, SVECTOR *rot, void *model, s16 kind) {
+    Unk8003BA6C_Task *task = func_80021264(func_80039858, 1, sizeof(Unk80039778));
+    Unk80039778 *data;
+
+    if (task != NULL) {
+        data = (Unk80039778 *)task->data;
+        data->x = pos->vx;
+        data->y = pos->vy;
+        data->z = pos->vz;
+        data->rot.vx = rot->vx;
+        data->rot.vy = rot->vy;
+        data->unk28 = kind;
+        data->unk102 = 0;
+        data->unkF4 = 0;
+        data->unkAC = 200;
+        data->unkB0 = 0x400;
+        data->unkB4 = 200;
+        data->rot.vz = rot->vz;
+        func_80024A2C((Obj80024D00 *)model, (Obj80024D00 *)data->unk64);
+        data->unk62 = -1;
+    }
+}
+#endif
 
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_80039858);
 
