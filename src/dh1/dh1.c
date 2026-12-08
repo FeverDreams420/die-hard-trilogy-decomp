@@ -1774,7 +1774,103 @@ void func_80021D44(void) {
 }
 #endif
 
+// NON_MATCHING: the original reloads D_801F7D44 once more; registers, about 30 lines
+#ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_8002214C);
+#else
+typedef struct {
+    SVECTOR pos;
+    u8 pad8[8];
+    SVECTOR rot;
+    u8 pad18[0x34];
+    s16 unk4C;
+    s16 unk4E;
+    s16 unk50;
+    u8 pad52[0xC2];
+    SVECTOR unk114;
+    SVECTOR unk11C;
+    SVECTOR unk124;
+    SVECTOR unk12C;
+    s16 unk134;
+    s16 unk136;
+} Unk8002214C;
+
+extern struct Task *D_801F7D44;
+extern u8 *D_800A3474;
+extern s16 D_800A329C;
+extern s16 D_800A311C;
+extern s16 D_800A311E;
+extern s16 D_800A3120;
+extern s16 D_800A2A18;
+extern s16 D_800A2A22;
+extern SVECTOR D_800A34F4;
+extern s16 D_800A3174;
+extern s32 D_800A3264;
+extern void func_80021D44();
+extern void func_8004379C(short id, SVECTOR *out);
+extern s16 func_80023E80(void *obj, s32 *a, s32 *b);
+extern MATRIX *func_80023660(SVECTOR *r, MATRIX *m);
+
+void func_8002214C(void) {
+    Unk8002214C *p;
+    s32 off;
+    s32 tmp;
+
+    D_801F7D44 = (struct Task *)func_80021264(func_80021D44, 1, 0x24);
+    off = (D_800A329C != 0) * 32;
+    p = (Unk8002214C *)D_801F7D44->vals;
+    func_8004379C(*(s16 *)(D_800A3474 + off + 4), &p->pos);
+    p->pos.vy = 0x800;
+    p->pos.vy = func_80023E80(p, &tmp, &tmp);
+    p->rot.vx = 0;
+    p->rot.vz = 0;
+    p->rot.vy = *(s16 *)(D_800A3474 + off + 0xC);
+    p->unk4C = 0;
+    p->unk4E = 0;
+    p->unk50 = 0;
+    p->unk114.vx = p->pos.vx;
+    p->unk114.vy = p->pos.vy;
+    p->unk114.vz = p->pos.vz;
+    p->unk11C.vx = p->rot.vx;
+    p->unk11C.vy = p->rot.vy;
+    p->unk11C.vz = p->rot.vz;
+    p->unk124.vx = 0;
+    p->unk124.vy = 0;
+    p->unk124.vz = 0;
+    p->unk12C.vx = 0;
+    p->unk12C.vy = 0;
+    p->unk12C.vz = 0;
+    p->unk134 = 0;
+    p->unk136 = 0x400;
+    D_800A2FC4.vx = 0x140;
+    D_800A2FC4.vy = 0;
+    D_800A2FC4.vz = 0;
+    D_800A311C = 0;
+    D_800A311E = 0;
+    D_800A3120 = 0;
+    ((SVECTOR *)&D_800A2F64)->vx = 0;
+    ((SVECTOR *)&D_800A2F64)->vy = 0;
+    ((SVECTOR *)&D_800A2F64)->vz = 0;
+    D_800A2A18 = 800;
+    D_800A34F4.vx = 0;
+    D_800A34F4.vy = 0;
+    D_800A34F4.vz = -0x900;
+    D_800A3174 = 0;
+    func_80023660(&D_800A2FC4, &D_801C0B64);
+    ApplyMatrix(&D_801C0B64, &D_800A34F4, &D_801C1EC4);
+    D_800A3194.vx = p->pos.vx + D_801C1EC4.vx;
+    D_800A3194.vy = p->pos.vy + D_801C1EC4.vy + 800;
+    D_800A3194.vz = p->pos.vz + D_801C1EC4.vz;
+    D_800A2FC4.vx = -D_800A2FC4.vx;
+    D_800A2FC4.vy = -D_800A2FC4.vy;
+    func_80021BE4();
+    D_800A3264 = 500;
+    D_800A2A20 = 0x1800;
+    D_800A2A22 = 0x480;
+    D_800A2FC4.vx = -D_800A2FC4.vx;
+    D_800A2FC4.vy = -D_800A2FC4.vy;
+}
+#endif
 
 void func_800223C8(MATRIX *m, s16 scale) {
     m->m[2][0] = (m->m[2][0] * scale) >> 12;
