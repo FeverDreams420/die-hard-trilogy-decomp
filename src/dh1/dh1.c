@@ -3240,7 +3240,25 @@ s32 func_80029334(void) {
 }
 #endif
 
+// NON_MATCHING: hand-written in the original (no nop between the mfc2 reads); registers and the gte.h nops, 13 lines
+#ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_8002936C);
+#else
+s32 func_8002936C(void) {
+    s32 z, z1, z2;
+
+    gte_read_sz1(z);
+    gte_read_sz2(z1);
+    gte_read_sz3(z2);
+    if (z < z1) {
+        z = z1;
+    }
+    if (z < z2) {
+        z = z2;
+    }
+    return z >> 2;
+}
+#endif
 
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_800293A4);
 
