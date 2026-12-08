@@ -3044,7 +3044,14 @@ INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_80029488);
 
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_800295B8);
 
+// NON_MATCHING: maspsx puts a nop after the first mflo that ASPSX leaves out, 1 line
+#ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_800296F8);
+#else
+int func_800296F8(s32 a, s32 b, s32 t) {
+    return (t * b + a * (0x1000 - t)) >> 12;
+}
+#endif
 
 void func_80029728(s16 ofsx, s16 ofsy, u8 isbg, s16 x, s16 y, s16 w, s16 h) {
     DR_ENV *prim = D_800A3374;
