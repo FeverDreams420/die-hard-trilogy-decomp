@@ -5764,8 +5764,13 @@ typedef struct {
 } Unk80045164_Model;
 
 typedef struct {
-    u8 pad0[0xE];
+    void *unk0;
+    void *unk4;
+    u8 pad8[4];
+    s16 unkC;
     s16 unkE;
+    u8 pad10[0xC];
+    s16 unk1C;
 } Unk80045164_54;
 
 typedef struct Unk80045164 {
@@ -5777,7 +5782,11 @@ typedef struct Unk80045164 {
     s16 state;
     u8 pad2E[0x26];
     Unk80045164_54 *unk54;
-    u8 pad58[0xA];
+    s16 unk58;
+    s16 unk5A;
+    s16 unk5C;
+    s16 unk5E;
+    s16 unk60;
     s16 unk62;
     Anim anim;
     u8 pad84[0x10];
@@ -5789,7 +5798,9 @@ typedef struct Unk80045164 {
     s16 unkD6;
     s16 unkD8;
     s16 unkDA;
-    u8 padDC[0xC];
+    u8 padDC[8];
+    s16 unkE4;
+    u8 padE6[2];
     s16 unkE8;
     s16 unkEA;
     s16 unkEC;
@@ -5797,7 +5808,9 @@ typedef struct Unk80045164 {
     s16 unkF0;
     s16 unkF2;
     s16 unkF4;
-    u8 padF6[0x20];
+    u8 padF6[0x1A];
+    s16 unk110;
+    u8 pad112[4];
     u8 unk116;
     u8 pad117[0xD];
     struct Task *unk124;
@@ -14537,9 +14550,106 @@ void func_80044B74(void) {
 }
 #endif
 
+// NON_MATCHING: the switch on unkF4 is a jump table in the original, stack slots and scheduling, about 50 lines
+#ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_80044E9C);
+#else
+extern void func_80031320(Unk80045164 *obj);
+extern s32 func_8004BF0C(Unk8002A35C *pos);
+extern void func_8004BFB8(void);
+extern void func_80049064(Unk80045164 *obj, s16 flag);
+extern s16 func_80042DD0();
+extern s16 func_80048BD4(Unk80045164 *obj);
+extern void func_80043EA8(void);
+extern const s16 D_8007C550[];
+extern const s16 D_8007C560[];
+extern const s16 D_8007C580[];
+extern void func_8002A40C(void);
 
+void func_80044E9C(void) {
+    Unk80045164 *obj = (Unk80045164 *)D_800A317C->vals;
+    Unk8002A35C *target;
+    struct Task *t;
+    Unk8003BA6C_Task *task;
+    Unk80045164_54 *sub;
+    s16 tmp;
+    s32 speed;
+
+    func_8003E384(obj);
+    func_8002A270(&obj->pos, 4);
+    func_8003146C((Unk8003146C *)obj);
+    obj->pos.y = func_80023E80(obj, &tmp, &tmp);
+    func_80031320(obj);
+    t = D_801F7D50.unk0;
+    if (t == NULL) {
+        if (obj->unk28 == 8 || obj->unk28 == 0x12) {
+            func_80024DA8(&obj->anim, D_8007C550[obj->unkF4], 0, 0x52, 8);
+        } else {
+            func_80024DA8(&obj->anim, D_8007C560[obj->unkF4], 0, 0x52, 8);
+        }
+        if (obj->unk54 != NULL) {
+            obj->unk54->unkE = 0;
+        }
+        obj->unk15E = 0;
+        D_800A317C->func = D_800A317C->saved;
+        return;
+    }
+    target = (Unk8002A35C *)t->vals;
+    if (obj->unk158 == 0 && (s16)func_8004BF0C(&obj->pos) != 0) {
+        tmp = 0x2A;
+        if ((s16)func_8001E9DC(2) == 0) {
+            tmp = 0x2B;
+        }
+        func_80024DA8(&obj->anim, tmp, 0, 0x52, 8);
+        D_800A317C->func = func_8004BFB8;
+        obj->unk15E = 0;
+        return;
+    }
+    obj->unkE4 = 0;
+    obj->unkEE = 0;
+    switch (obj->unkF4) {
+    case 3:
+        speed = 0xF6;
+        break;
+    case 2:
+    case 4:
+    case 5:
+    case 6:
+        speed = 0x19A;
+        break;
+    default:
+        speed = 0x52;
+        break;
+    }
+    func_80024DA8(&obj->anim, D_8007C580[obj->unkF4], 0, speed, obj->unk110);
+    if (obj->unk28 == 0x12) {
+        D_800A317C->func = func_80043EA8;
+        obj->unk54 = NULL;
+        return;
+    }
+    if (D_801C1EF0.unk0 != 0 && (task = func_80021264(func_8002A40C, 1, 0x20)) != NULL) {
+        sub = (Unk80045164_54 *)task->data;
+        obj->unk54 = sub;
+        sub->unk0 = obj;
+        sub->unk4 = target;
+        sub->unkC = 0;
+        sub->unk1C = 1;
+        sub->unkE = -1;
+        obj->unk5E = func_8001E9DC(0x40) - 0x20;
+        obj->unk60 = func_8001E9DC(0x80) + 0x40;
+        obj->unk5A = 0;
+        obj->unk5C = 0;
+        obj->unk58 = 0x1000;
+    } else {
+        obj->unk54 = NULL;
+    }
+    D_800A317C->func = func_80043EA8;
+}
+#endif
+
+#ifndef NON_MATCHING
 INCLUDE_RODATA("asm/dh1/nonmatchings/dh1", jtbl_8007ADB0);
+#endif
 
 INCLUDE_RODATA("asm/dh1/nonmatchings/dh1", D_8007ADC8);
 
