@@ -19496,7 +19496,36 @@ INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_80051DF8);
 
 INCLUDE_RODATA("asm/dh1/nonmatchings/dh1", jtbl_8007AF60);
 
+// NON_MATCHING: registers only: count, index and array base in a3, a2, a1 instead of a2, a1, a3, 11 lines
+#ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_8005217C);
+#else
+void func_8005217C(obj, n)
+Unk80045164 *obj;
+s16 n;
+{
+    s16 i;
+
+    obj->unkF2 += n;
+    if (obj->unkF2 >= 12) {
+        (&D_801D2070)[0] = 0;
+        (&D_801D2070)[1] = 0;
+        (&D_801D2070)[2] = 0;
+        (&D_801D2070)[3] = 0;
+        obj->unkF2 = 12;
+        return;
+    }
+    i = 3;
+    while (n != 0) {
+        if ((&D_801D2070)[i] != 0) {
+            (&D_801D2070)[i]--;
+            n--;
+        } else if (--i < 0) {
+            break;
+        }
+    }
+}
+#endif
 
 typedef struct {
     RECT rect[2];
