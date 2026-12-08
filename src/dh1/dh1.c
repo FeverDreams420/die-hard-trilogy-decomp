@@ -14069,7 +14069,95 @@ lost:
 INCLUDE_RODATA("asm/dh1/nonmatchings/dh1", jtbl_8007AD98);
 #endif
 
+// NON_MATCHING: the task vals pointer is loaded through a1 instead of v0, 2 lines
+#ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_80044470);
+#else
+extern void func_80031320(Unk80045164 *obj);
+extern s32 func_8004BF0C(Unk8002A35C *pos);
+extern void func_8004BFB8(void);
+extern void func_80049064(Unk80045164 *obj, s16 flag);
+extern s16 func_80042DD0();
+extern s16 func_80048BD4(Unk80045164 *obj);
+extern void func_80043EA8(void);
+extern const s16 D_8007C550[];
+extern const s16 D_8007C560[];
+extern const s16 D_8007C580[];
+
+void func_80044470(void) {
+    Unk80045164 *obj = (Unk80045164 *)D_800A317C->vals;
+    void *target;
+    struct Task *t;
+    s16 tmp;
+
+    func_8003E384(obj);
+    func_8002A270(&obj->pos, 4);
+    if (obj->unk158 == 0) {
+        func_80024EF0(&obj->anim);
+    }
+    func_8003146C((Unk8003146C *)obj);
+    obj->pos.y = func_80023E80(obj, &tmp, &tmp);
+    func_80031320(obj);
+    t = D_801F7D50.unk0;
+    if (t == NULL) {
+        if (obj->unk28 == 8 || obj->unk28 == 0x12) {
+            func_80024DA8(&obj->anim, D_8007C550[obj->unkF4], 0, 0x52, 8);
+        } else {
+            func_80024DA8(&obj->anim, D_8007C560[obj->unkF4], 0, 0x52, 8);
+        }
+        if (obj->unk54 != NULL) {
+            obj->unk54->unkE = 0;
+        }
+        obj->unk15E = 0;
+        D_800A317C->func = D_800A317C->saved;
+        return;
+    }
+    target = t->vals;
+    if (obj->unk158 == 0 && (s16)func_8004BF0C(&obj->pos) != 0) {
+        if ((s16)func_8001E9DC(2) != 0) {
+            tmp = 0x2A;
+        } else {
+            tmp = 0x2B;
+        }
+        func_80024DA8(&obj->anim, tmp, 0, 0x52, 8);
+        D_800A317C->func = func_8004BFB8;
+        return;
+    }
+    func_80049064(obj, 0);
+    if (obj->unk158 != 0) {
+        obj->unk158--;
+        return;
+    }
+    obj->unkF0 = 0;
+    obj->unkEE = func_80048BD4(obj);
+    if (obj->unk28 == 0x12) {
+        target = (void *)D_801C08F8[obj->unk128];
+        if (target == NULL) {
+            func_80024DA8(&obj->anim, D_8007C550[obj->unkF4], 0, 0x52, 8);
+            D_800A317C->func = D_800A317C->saved;
+            return;
+        }
+    }
+    if (func_80042DD0(obj, target, -1) != 0) {
+        func_80024DA8(&obj->anim, D_8007C580[obj->unkF4], 0, 0x28, 3);
+        if (obj->unk54 != NULL) {
+            obj->unk54->unkE = -1;
+        }
+        D_800A317C->func = func_80043EA8;
+        return;
+    }
+    if (obj->unk28 == 8 || obj->unk28 == 0x12) {
+        func_80024DA8(&obj->anim, D_8007C550[obj->unkF4], 0, 0x52, 8);
+    } else {
+        func_80024DA8(&obj->anim, D_8007C560[obj->unkF4], 0, 0x52, 8);
+    }
+    if (obj->unk54 != NULL) {
+        obj->unk54->unkE = 0;
+    }
+    obj->unk15E = 0;
+    D_800A317C->func = D_800A317C->saved;
+}
+#endif
 
 extern const s16 D_8007C550[];
 extern const s16 D_8007C580[];
