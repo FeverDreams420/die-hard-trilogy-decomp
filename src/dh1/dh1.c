@@ -5514,7 +5514,118 @@ void func_8002F894(Unk8002DB90_Face *f) {
     }
 }
 
+// NON_MATCHING: registers (prim and colour pointers), about 60 lines
+#ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_8002FB4C);
+#else
+typedef struct {
+    u8 addr[3];
+    u8 len;
+    u8 r0, g0, b0, code;
+    s32 xy0;
+    s32 uv0;
+    s32 xy1;
+    s32 uv1;
+    s32 xy2;
+    u16 uv2;
+    u16 pad2;
+    s32 xy3;
+    u16 uv3;
+    u16 pad3;
+} Unk8002FB4C_Prim;
+
+void func_8002FB4C(Unk8002DB90_Face *f) {
+    u16 *tex;
+    u32 *ot;
+    s32 z;
+    s16 c;
+    s16 a;
+    s32 r;
+    s32 dx;
+    s32 dz;
+    u8 cr;
+    u8 cg;
+    u8 cb;
+    s16 t;
+    SVECTOR p0;
+    SVECTOR p1;
+    SVECTOR p2;
+    SVECTOR p3;
+    SVECTOR unused;
+    Unk8002FB4C_Prim *prim;
+
+    prim = D_800A3374;
+    a = -func_80028B04((Unk8002A35C *)&D_800A3194, (Unk8002A35C *)f->v[0]);
+    r = f->v[1]->vx;
+    dx = (D_800854C0[(a + 0x400) & 0xFFF] * r) >> 12;
+    dz = (D_800854C0[a & 0xFFF] * r) >> 12;
+    p0.vx = p3.vx = f->v[0]->vx - dx;
+    p0.vz = p3.vz = f->v[0]->vz + dz;
+    p1.vx = p2.vx = f->v[0]->vx + dx;
+    p1.vz = p2.vz = f->v[0]->vz - dz;
+    p0.vy = p1.vy = f->v[2]->vy;
+    p2.vy = p3.vy = f->v[0]->vy;
+    D_800A326C = RotTransPers4(&p0, &p1, &p2, &p3, &prim->xy0, &prim->xy1, &prim->xy3, &prim->xy2, &D_800A2EFC, &D_800A3394);
+    D_800A326C = z = func_800293A4();
+    if (z > D_800A2A22) {
+        c = (0x100 - (z - D_800A2A22)) >> 1;
+        if (c > 0x80) {
+            c = 0x80;
+        }
+    } else {
+        c = 0x80;
+    }
+    if (c > 0) {
+        cr = 0x40;
+        switch (f->tex / 44U) {
+        case 0:
+            cg = 0x40;
+            cb = 0x40;
+            break;
+        case 1:
+            cb = 0;
+            cg = 0;
+            break;
+        case 2:
+            cg = 0;
+            cr = 0;
+            cb = 0x40;
+            break;
+        case 3:
+            cb = 0;
+            cr = 0;
+            cg = 0x40;
+            break;
+        default:
+            cb = 0;
+            cr = 0x80;
+            cg = 0x40;
+            cb = 0x20;
+            break;
+        }
+        t = c << 5;
+        cr = func_800296F8(0, cr, t);
+        cg = func_800296F8(0, cg, t);
+        cb = func_800296F8(0, cb, t);
+        tex = (u16 *)((u8 *)D_800A3154 + 0xC34);
+        prim->uv0 = *(s32 *)&tex[0];
+        prim->uv1 = *(s32 *)&tex[10];
+        prim->code = 0x2C;
+        prim->len = 9;
+        prim->r0 = cr;
+        prim->g0 = cg;
+        prim->b0 = cb;
+        prim->uv2 = tex[4];
+        prim->uv3 = tex[6];
+        prim->code = (prim->code & 0xFE) | 2;
+        ot = D_800A32E4 + D_800A326C;
+        if (ot >= D_800A32E4 && ot < D_800A32E4 + 0x9FF) {
+            AddPrim(ot, prim);
+        }
+        D_800A3374 = prim + 1;
+    }
+}
+#endif
 
 void func_8002FEB8(void) {
 }
