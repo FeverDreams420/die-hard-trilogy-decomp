@@ -21413,9 +21413,112 @@ void func_80051AC0(void) {
     d->part[1].rot.vy -= 0x20;
 }
 
+// NON_MATCHING: spill slots, registers and scheduling, about 60 lines
+#ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_80051DF8);
+#else
+extern s32 D_800A2EFC;
+extern s32 D_800A326C;
+extern s32 D_800A3394;
 
+void func_80051DF8(u8 *model, SVECTOR *rot, VECTOR *scale) {
+    Unk80022D60_Face *f = (Unk80022D60_Face *)model;
+    VECTOR pos;
+    Unk8002CE64_Prim *p;
+    Unk80022D60_FT3 *ft;
+    u16 *tex;
+    s16 mirror;
+
+    pos.vx = 0;
+    pos.vy = 0;
+    pos.vz = 0x1000;
+    RotMatrix(rot, &D_801FB868);
+    ScaleMatrix(&D_801FB868, scale);
+    SetRotMatrix(&D_801FB868);
+    func_80070C9C(&D_801FB868, &pos);
+    SetTransMatrix(&D_801FB868);
+    do {
+        mirror = 0;
+        switch (*(u16 *)&f->type & 0x1F) {
+        case 11:
+        case 14:
+        case 15:
+            mirror = -1;
+        case 0:
+        case 1:
+        case 4:
+        case 5:
+        case 8:
+        case 9:
+        case 10:
+        case 12:
+        case 13:
+        case 16:
+        case 17:
+        case 20:
+        case 21:
+        case 24:
+        case 25:
+        case 26:
+        case 27:
+        case 28:
+        case 29:
+        case 30:
+        case 31:
+            p = D_800A3374;
+            if (RotNclip4(f->v[3], f->v[2], f->v[1], f->v[0], &p->xy0, &p->xy1, &p->xy3, &p->xy2,
+                          &D_800A2EFC, &D_800A326C, &D_800A3394) > 0) {
+                tex = (u16 *)((u8 *)D_800A3154 + f->tex);
+                if (mirror == -1) {
+                    p->uv1 = tex[0];
+                    p->uv0 = tex[2];
+                    p->uv3 = tex[4];
+                    p->uv2 = tex[6];
+                    p->clut = tex[f->clut + 14];
+                    p->tpage = tex[3];
+                } else {
+                    p->uv0 = tex[0];
+                    *(u32 *)&p->uv1 = *(u32 *)(tex + 2);
+                    p->uv2 = tex[4];
+                    p->uv3 = tex[6];
+                    p->clut = tex[f->clut + 14];
+                }
+                setlen(p, 9);
+                setcode(p, 0x2D);
+                addPrim(D_800A32E4 + 2, p);
+                D_800A3374 = p + 1;
+            }
+            break;
+        case 2:
+        case 3:
+        case 6:
+        case 7:
+        case 18:
+        case 19:
+        case 22:
+        case 23:
+            ft = D_800A3374;
+            if (RotNclip3(f->v[2], f->v[1], f->v[0], &ft->xy0, &ft->xy1, &ft->xy2,
+                          &D_800A2EFC, &D_800A326C, &D_800A3394) > 0) {
+                tex = (u16 *)((u8 *)D_800A3154 + f->tex);
+                ft->uv0 = tex[0];
+                ft->uv1 = *(u32 *)(tex + 2);
+                ft->uv2 = tex[4];
+                setlen(ft, 7);
+                setcode(ft, 0x25);
+                ft->clut = tex[f->clut + 14];
+                addPrim(D_800A32E4 + 2, ft);
+                D_800A3374 = ft + 1;
+            }
+            break;
+        }
+    } while (!(*(u16 *)&(f++)->type & 0x80));
+}
+#endif
+
+#ifndef NON_MATCHING
 INCLUDE_RODATA("asm/dh1/nonmatchings/dh1", jtbl_8007AF60);
+#endif
 
 // NON_MATCHING: registers only: count, index and array base in a3, a2, a1 instead of a2, a1, a3, 11 lines
 #ifndef NON_MATCHING
