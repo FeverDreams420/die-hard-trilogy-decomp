@@ -26430,10 +26430,6 @@ void func_8005704C(void *arg0, void *arg1, Unk8005704C_Self *self) {
 }
 #endif
 
-// NON_MATCHING: register allocation and scheduling
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_800572F4);
-#else
 typedef struct {
     u8 type;
     u8 unk1;
@@ -26469,6 +26465,10 @@ typedef struct {
     s16 v[21];
 } Unk800572F4_Tbl;
 
+// NON_MATCHING: register allocation and scheduling
+#ifndef NON_MATCHING
+INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_800572F4);
+#else
 extern Unk800572F4_Tbl D_8007B0B4;
 extern u8 *D_800A2F1C;
 extern const s16 D_8007C550[];
@@ -26603,7 +26603,7 @@ void func_80057918(Unk80057918 *p, s16 color) {
     }
 }
 
-// NON_MATCHING: crew-type switch built as compares instead of a jump table, registers (47 lines)
+// NON_MATCHING: stack frame 8 bytes larger, registers and scheduling (about 75 lines)
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_80057A10);
 #else
@@ -26715,7 +26715,15 @@ void func_80057A10(void) {
                 case 16:
                 case 17:
                     big = -1;
-                default:
+                case 1:
+                case 2:
+                case 3:
+                case 5:
+                case 7:
+                case 8:
+                case 9:
+                case 10:
+                case 11:
                     any = -1;
                     break;
                 }
