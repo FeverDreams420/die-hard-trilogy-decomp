@@ -28882,7 +28882,95 @@ void func_80062700(u8 *rgb, s16 x, s16 z) {
     rgb[2] = 255 - dist;
 }
 
+// NON_MATCHING: registers and scheduling, about 20 lines
+#ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_800627B8);
+#else
+typedef struct {
+    u32 tag;
+    u8 r0, g0, b0, code;
+    s32 xy0;
+    s32 uv0;
+    u8 r1, g1, b1, p1;
+    s32 xy1;
+    s32 uv1;
+    u8 r2, g2, b2, p2;
+    s32 xy2;
+    u16 uv2;
+    u16 pad2;
+    u8 r3, g3, b3, p3;
+    s32 xy3;
+    u16 uv3;
+    u16 pad3;
+} Unk800627B8_Prim;
+
+typedef struct {
+    u8 pad0[0x2C];
+    s32 uv0;
+    u8 pad30[4];
+    u16 uv2;
+    u8 pad36[2];
+    u16 uv3;
+    u8 pad3A[6];
+    s32 uv1;
+} Unk800627B8_Tex;
+
+
+void func_800627B8(void) {
+    SVECTOR v[4];
+    Unk800627B8_Prim *p;
+    Unk800627B8_Prim *q;
+    u32 *ot;
+    s32 cx;
+    s32 cz;
+    s16 i;
+    s16 j;
+    s16 a;
+    s16 b;
+
+    v[0].vy = 0;
+    v[1].vy = 0;
+    v[2].vy = 0;
+    v[3].vy = 0;
+    p = D_800A3374;
+    cx = (D_800A3554 / 640) * 640;
+    cz = (D_800A3558 / 640) * 640;
+    for (i = -6; i < 5; i++) {
+        a = cx + i * 640;
+        v[0].vx = a;
+        b = cx + (i + 1) * 640;
+        v[1].vx = b;
+        v[2].vx = a;
+        v[3].vx = b;
+        q = p;
+        for (j = -6; j < 5; j++) {
+            a = cz + j * 640;
+            v[0].vz = a;
+            v[1].vz = a;
+            b = cz + (j + 1) * 640;
+            v[2].vz = b;
+            v[3].vz = b;
+            RotTransPers4(&v[0], &v[1], &v[2], &v[3], &p->xy0, &p->xy1, &p->xy2, &p->xy3, &D_800A2EFC, &D_800A3394);
+            SetPolyGT4((POLY_GT4 *)p);
+            SetShadeTex(p, 0);
+            func_80062700(&p->r0, v[0].vx, v[0].vz);
+            func_80062700(&p->r1, v[1].vx, v[1].vz);
+            func_80062700(&p->r2, v[2].vx, v[2].vz);
+            func_80062700(&p->r3, v[3].vx, v[3].vz);
+            q->uv0 = ((Unk800627B8_Tex *)D_800A3154)->uv0;
+            q->uv1 = ((Unk800627B8_Tex *)D_800A3154)->uv1;
+            q->uv2 = ((Unk800627B8_Tex *)D_800A3154)->uv2;
+            q->uv3 = ((Unk800627B8_Tex *)D_800A3154)->uv3;
+            ot = D_800A32E4 + 0x9FD;
+            if (ot >= D_800A32E4 && ot < D_800A32E4 + 0x9FF) {
+                p++;
+                AddPrim(ot, q++);
+            }
+        }
+    }
+    D_800A3374 = p;
+}
+#endif
 
 // NON_MATCHING: registers and scheduling
 #ifndef NON_MATCHING
