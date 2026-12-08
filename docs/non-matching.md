@@ -50,6 +50,23 @@ The C version follows the same rules as any `NON_MATCHING` block, so it has to b
 
 `python3 tools/progress.py` counts these functions as matched and also lists them on a line of their own. Only functions in the games' own code belong here. The hand-written PsyQ functions stay in `psyq.c`, which the progress numbers leave out.
 
+### Library code from another compiler
+
+DH1's light-gun and pad library (the `GUN_OBJ_*`, `*PAD` and `*Gun` functions in `src/dh1/gun.c`) was linked in already compiled, and not with GCC. Its temporaries start at `$t6` (GCC starts at `$v0`), it keeps arguments in the caller's home slots at `0($sp)` instead of opening a frame (`GUN_OBJ_8C`), and it fills branch delay slots by copying the first instruction of the branch target, as the MIPS assembler does (`check_machine`). No GCC version produces that, so these functions are kept as assembly source the same way, in `src/<exe>/lib/`, and marked `// OTHER_COMPILER:`:
+
+```c
+// OTHER_COMPILER: built with another compiler (src/dh1/lib/StartGun.s); the C is for the port
+#ifndef NON_MATCHING
+INCLUDE_ASM("src/dh1/lib", StartGun);
+#else
+void StartGun(void) {
+    D_800A2D7E = 1;
+}
+#endif
+```
+
+They count as matched, and `progress.py` lists them on a line of their own. The `NEWGUN_OBJ_*`, `_InitGun`, `read_gun_*` and `*_gun_flag` pieces in the same file belong to a hand-written assembly module (interrupt code that is copied to the exception vector), so they go in `src/<exe>/asm/` as `// HANDWRITTEN:`. Some of them are data words rather than code; their C version under `#else` is a variable definition.
+
 ## What the build/nm EXEs are for
 
 They only check that the C versions compile and link, and they feed `match.sh nmdiff`. They don't run: code after a longer function moves to new addresses, but the EXE header and some data tables still hold the original ones.

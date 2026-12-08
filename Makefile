@@ -112,7 +112,7 @@ $(BUILD)/src/%.c.o: src/%.c
 
 define exe_rules
 $(patsubst %.c,$(BUILD)/%.c.o,$(call c_of,$(1))): $(shell find asm/$(1)/nonmatchings -name '*.s' 2>/dev/null) \
-	$(wildcard src/$(1)/asm/*.s) $(wildcard include/*.h include/*/*.h include/*.inc)
+	$(wildcard src/$(1)/asm/*.s src/$(1)/lib/*.s) $(wildcard include/*.h include/*/*.h include/*.inc)
 
 $(BUILD)/$(1).elf: $(call obj_of,$(1)) $(BUILD)/$(1).ld
 	$(LD) $(LDFLAGS) -Map $(BUILD)/$(1).map -T $(BUILD)/$(1).ld \

@@ -9,7 +9,9 @@ under `#ifndef NON_MATCHING` (docs/non-matching.md); they don't count as matched
 
 Functions that were hand-written assembly in the original live as tracked
 sources in src/<exe>/asm/. They have no NON_MATCHING alias, so they count as
-matched, and the table lists them on a line of their own.
+matched, and the table lists them on a line of their own. Library code that
+was built with another compiler (not GCC) lives the same way in src/<exe>/lib/
+and has a line of its own too.
 
     python3 tools/progress.py                 # table
     python3 tools/progress.py --markdown      # README table
@@ -93,13 +95,14 @@ def nonmatching(exe):
 
 
 HANDWRITTEN = re.compile(r'^INCLUDE_ASM\("src/\w+/asm", (\w+)\);$', re.M)
+OTHER_COMPILER = re.compile(r'^INCLUDE_ASM\("src/\w+/lib", (\w+)\);$', re.M)
 
 
-def handwritten(exe):
-    """Functions that were assembly in the original (src/<exe>/asm/): (count, bytes)."""
+def handwritten(exe, pattern=HANDWRITTEN):
+    """Functions kept as assembly source (src/<exe>/asm/ or lib/): (count, bytes)."""
     names = set()
     for path in Path(f"src/{exe}").glob("*.c"):
-        names.update(HANDWRITTEN.findall(path.read_text()))
+        names.update(pattern.findall(path.read_text()))
     sizes = [fsize for _, _, _, fs in units(exe)
              for name, _, fsize, matched in fs if name in names and matched]
     return len(sizes), sum(sizes)
@@ -197,6 +200,10 @@ def main():
         if hw:
             print(f"      of the matched, {100 * hw_size / size:5.1f}% hand-written "
                   f"assembly  ({hw_size:#x} bytes)  {hw} functions")
+        oc, oc_size = handwritten(name.lower(), OTHER_COMPILER)
+        if oc:
+            print(f"      of the matched, {100 * oc_size / size:5.1f}% other-compiler "
+                  f"library code  ({oc_size:#x} bytes)  {oc} functions")
 
 
 if __name__ == "__main__":
