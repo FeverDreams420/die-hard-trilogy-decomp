@@ -2437,14 +2437,109 @@ void func_800241BC(s16 *a, s16 *b, s16 t, s16 *out) {
     out[2] = func_800296F8(a[2], b[2], t);
 }
 
-INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_80024240);
-
 typedef struct {
     int *p;
     int pad[3];
 } Entry16;
 
 extern Entry16 *D_800A353C;
+
+// NON_MATCHING: registers only: dx/dz init and the loop 3 load order, 4 lines
+#ifndef NON_MATCHING
+INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_80024240);
+#else
+typedef struct {
+    SVECTOR v[27];
+} Unk80024240_Frame;
+
+typedef struct {
+    s32 unk0;
+    u32 count;
+    u8 pad8[0x10];
+    Unk80024240_Frame frames[1];
+} Unk80024240;
+
+extern SVECTOR D_800A34B4;
+extern SVECTOR D_800A3544;
+extern SVECTOR D_800A354C;
+extern VECTOR D_801F74C0;
+extern MATRIX D_801FB868;
+extern MATRIX *func_80023C7C(SVECTOR *r, MATRIX *m);
+extern s32 func_80028B04();
+
+void func_80024240(s16 idx) {
+    Unk80024240 *anim = (Unk80024240 *)D_800A353C[idx].p;
+    Unk80024240_Frame *f;
+    Unk80024240_Frame *prev;
+    s32 dz;
+    s32 dx;
+    s16 acc;
+    s16 n;
+    s16 j;
+    s16 a;
+    s32 d;
+
+    dx = 0;
+    dz = 0;
+    n = anim->count;
+    acc = 0;
+    while (n--) {
+        f = &anim->frames[n];
+        dx += f->v[20].vx - f->v[14].vx;
+        dz += f->v[20].vz - f->v[14].vz;
+    }
+    D_800A3544.vx = dx;
+    D_800A3544.vz = dz;
+    D_800A354C.vx = 0;
+    D_800A354C.vz = 0;
+    D_800A34B4.vy = a = 0x400 - func_80028B04(&D_800A3544, &D_800A354C);
+    D_800A34B4.vx = 0;
+    D_800A34B4.vz = 0;
+    switch (idx) {
+    case 12:
+        D_800A34B4.vy = a + 0x200;
+        break;
+    case 13:
+        D_800A34B4.vy = a + 0x200;
+        break;
+    case 10:
+        D_800A34B4.vy = a + 0x96;
+        break;
+    case 46:
+        D_800A34B4.vy = a + 0x800;
+        break;
+    }
+    func_80023C7C(&D_800A34B4, &D_801FB868);
+    n = anim->count;
+    while (n--) {
+        f = &anim->frames[n];
+        anim->frames[n].v[26].vx = 0;
+        j = 25;
+        do {
+            ApplyMatrix(&D_801FB868, &f->v[j], &D_801F74C0);
+            f->v[j].vx = (u32)(D_801F74C0.vx * 3) >> 1;
+            f->v[j].vy = (u32)(D_801F74C0.vy * 3) >> 1;
+            f->v[j].vz = (u32)(D_801F74C0.vz * 3) >> 1;
+        } while (j--);
+        anim->frames[n].v[26].vy = func_80028B04(&f->v[4], &f->v[8]) + 0x400;
+    }
+    for (n = 0; n < anim->count; n++) {
+        f = &anim->frames[n];
+        if (n != 0) {
+            prev = &anim->frames[n - 1];
+        } else {
+            prev = &anim->frames[anim->count - 1];
+        }
+        d = prev->v[19].vz - f->v[19].vz;
+        dx = prev->v[25].vz - f->v[25].vz;
+        if (dx < d) {
+            d = dx;
+        }
+        acc += d;
+        anim->frames[n].v[26].vz = acc;
+    }
+}
+#endif
 
 typedef struct {
     s16 v[27][4];
