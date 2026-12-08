@@ -1,4 +1,5 @@
 #include "common.h"
+#include "gte.h"
 #include "psyq/libspu.h"
 
 typedef struct {
@@ -3199,7 +3200,25 @@ s16 func_800290D4(s16 idx, s16 mode) {
 
 INCLUDE_RODATA("asm/dh1/nonmatchings/dh1", D_8007A8CC);
 
+// NON_MATCHING: hand-written in the original (no nop between the mfc2 reads); registers and the gte.h nops, 13 lines
+#ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_800292FC);
+#else
+s32 func_800292FC(void) {
+    s32 z, z1, z2;
+
+    gte_read_sz1(z);
+    gte_read_sz2(z1);
+    gte_read_sz3(z2);
+    if (z < z1) {
+        z = z1;
+    }
+    if (z < z2) {
+        z = z2;
+    }
+    return z >> 3;
+}
+#endif
 
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_80029334);
 
