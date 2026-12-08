@@ -17227,7 +17227,75 @@ s32 func_8004C104(SVECTOR *pos, Unk8004C38C *d, s16 phase) {
 }
 #endif
 
+typedef struct {
+    u32 tag;
+    u32 code[2];
+} DR_MODE;
+
+// NON_MATCHING: the level * 255 subtraction is scheduled after the D_800A3374 load, 2 lines
+#ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_8004C19C);
+#else
+extern void SetDrawMode(DR_MODE *p, s32 dfe, s32 dtd, s32 tpage, RECT *tw);
+extern u16 D_801C098A;
+extern u16 D_801C0986;
+
+void func_8004C19C(s32 level) {
+    TILE *tile = D_800A3374;
+    DR_MODE *mode;
+    u32 *ot;
+    s32 t = ((s16)level * 255) >> 12;
+    u8 c;
+
+    if (t < 0) {
+        return;
+    }
+    c = t;
+    if (t > 255) {
+        c = 255;
+    }
+    tile->x0 = 0;
+    tile->y0 = 0;
+    tile->w = 0x13F;
+    tile->h = D_800A33C4;
+    SetTile(tile);
+    tile->r0 = c;
+    tile->g0 = 0;
+    tile->b0 = 0;
+    SetSemiTrans(tile, 1);
+    ot = D_800A32E4 + 1;
+    if (ot >= D_800A32E4 && ot < D_800A32E4 + 0x9FF) {
+        AddPrim(ot, tile++);
+    }
+    mode = (DR_MODE *)tile;
+    SetDrawMode(mode, 1, 1, D_801C098A, NULL);
+    ot = D_800A32E4 + 1;
+    if (ot >= D_800A32E4 && ot < D_800A32E4 + 0x9FF) {
+        AddPrim(ot, mode++);
+    }
+    tile = (TILE *)mode;
+    tile->x0 = 0;
+    tile->y0 = 0;
+    tile->w = 0x13F;
+    tile->h = D_800A33C4;
+    SetTile(tile);
+    tile->r0 = c;
+    tile->g0 = c;
+    tile->b0 = c;
+    SetSemiTrans(tile, 1);
+    ot = D_800A32E4 + 1;
+    if (ot >= D_800A32E4 && ot < D_800A32E4 + 0x9FF) {
+        AddPrim(ot, tile++);
+    }
+    mode = (DR_MODE *)tile;
+    SetDrawMode(mode, 1, 1, D_801C0986, NULL);
+    ot = D_800A32E4 + 1;
+    if (ot >= D_800A32E4 && ot < D_800A32E4 + 0x9FF) {
+        AddPrim(ot, mode++);
+    }
+    D_800A3374 = mode;
+}
+#endif
 
 // NON_MATCHING: register allocation and scheduling
 #ifndef NON_MATCHING
@@ -20000,11 +20068,6 @@ typedef struct {
     s16 x2, y2;
     s16 x3, y3;
 } Unk80052E88_Prim;
-
-typedef struct {
-    u32 tag;
-    u32 code[2];
-} DR_MODE;
 
 typedef struct {
     s16 state;
