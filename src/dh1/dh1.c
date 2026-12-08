@@ -23296,7 +23296,7 @@ extern s16 D_800A3334;
 extern void func_80054940(s16 x, s16 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
 extern void func_800545BC(short x, short y, int value, int d, int a, u8 *b, u8 *c);
 
-void func_8005543C(void *arg, s32 shadow) {
+s16 func_8005543C(void *arg, s32 shadow) {
     Unk8005543C *menu = arg;
     Unk8005543C_Def *def = menu->def;
     Unk8005543C_Item *item;
@@ -23443,6 +23443,7 @@ void func_8005543C(void *arg, s32 shadow) {
     } else {
         menu->unk36 += 0x100;
     }
+    return y;
 }
 #endif
 
@@ -31228,7 +31229,7 @@ extern s16 D_800A329C;
 extern char D_8007B574[];
 extern void func_80052E18(s32);
 extern void func_80055EEC(MenuObj *, s16, s16, s16);
-extern void func_8005543C(void *, s32);
+extern s16 func_8005543C(void *, s32);
 
 void func_800680A4(void) {
     Unk800683E4 *data = (Unk800683E4 *)D_800A317C->vals;
