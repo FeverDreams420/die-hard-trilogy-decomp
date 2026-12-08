@@ -15614,7 +15614,138 @@ void func_80046D2C(void) {
 }
 #endif
 
+// NON_MATCHING: registers only, 4 lines
+#ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_80046ED4);
+#else
+typedef struct {
+    s16 heading;
+    u8 pad2[0xE];
+    s16 angle;
+    s16 state;
+} Unk80046ED4_Think;
+
+typedef struct {
+    Unk8002A35C pos;
+    u8 pad6[0xC];
+    s16 rotY;
+    u8 pad14[0x50];
+    Anim anim;
+    u8 pad84[0x5E];
+    s16 unkE2;
+    u8 padE4[0x20];
+    s16 unk104;
+    s16 unk106;
+    s16 unk108;
+    u8 pad10A[2];
+    s16 unk10C;
+    s16 unk10E;
+    u8 pad110[4];
+    Unk80046ED4_Think th;
+    u8 pad128[0x30];
+    s16 unk158;
+} Unk80046ED4;
+
+extern s16 func_80056B8C(Unk8002A35C *from, s16 range);
+extern void func_80044E9C(void);
+extern void func_80046ED4(void);
+
+void func_80046ED4(void) {
+    Unk80046ED4 *obj = (Unk80046ED4 *)D_800A317C->vals;
+    SVECTOR *pts = D_801F7D70->unk1C->pos;
+    Unk80046ED4_Think *th;
+    Unk8002A35C *target;
+    struct Task *t;
+    s16 tmp;
+
+    func_8003E384((Unk80045164 *)obj);
+    func_8002A270(&obj->pos, 4);
+    func_80031200((Unk80031200 *)obj);
+    func_8003146C((Unk8003146C *)obj);
+    obj->pos.y = func_80023E80(obj, &tmp, &tmp);
+    func_80031320((Unk80045164 *)obj);
+    th = &obj->th;
+    if ((s16)func_800493D0(obj) != 0) {
+        obj->unk104 = 0;
+        obj->unkE2 = 5;
+        obj->unk106 = 0;
+        obj->unk108 = 100;
+        th->state = 1;
+        obj->anim.unk1C = obj->unk104;
+        D_800A317C->func = func_80046ED4;
+        t = D_800A317C;
+        D_800A317C->saved = t->func;
+        D_800A317C->func = func_80044E9C;
+        return;
+    }
+    func_80024EF0(&obj->anim);
+    if (obj->unk158 == 0 && (s16)func_8004BF0C(&obj->pos) != 0) {
+        if ((s16)func_8001E9DC(2) != 0) {
+            tmp = 0x2A;
+        } else {
+            tmp = 0x2B;
+        }
+        func_80024DA8(&obj->anim, tmp, 0, 0x52, 8);
+        D_800A317C->saved = D_800A317C->func;
+        D_800A317C->func = func_8004BFB8;
+        return;
+    }
+    switch (th->state) {
+    case 0:
+        if (obj->unk108 != 0) {
+            obj->unk108--;
+        } else {
+            if (obj->unk104 != obj->unk106) {
+                obj->unk104 = func_800437C8(obj->unk104, obj->unk106, 0x40);
+            } else {
+                obj->unk106 = (func_8001E9DC(3) - 1) << 10;
+                obj->unk108 = func_8001E9DC(16) + 16;
+            }
+            obj->anim.unk1C = obj->unk104;
+        }
+        if (obj->unk10E == 0) {
+            tmp = func_80056B8C(&obj->pos, obj->unk10C);
+            if (tmp != -1 && (t = D_801F7D50.unk0) != NULL) {
+                target = (Unk8002A35C *)t->vals;
+                if ((s16)func_80042DD0(obj, target, 0) != 0) {
+                    th->angle = func_80028B04(target, &obj->pos);
+                    obj->unk10E = 30;
+                } else {
+                    th->angle = func_80028B04((Unk8002A35C *)&pts[tmp], &obj->pos);
+                    obj->unk10E = 60;
+                }
+                th->state = 2;
+                obj->unk104 = 0;
+                obj->unk106 = 0;
+                obj->unk108 = 32;
+                obj->anim.unk1C = obj->unk104;
+            } else if (obj->rotY != th->heading) {
+                th->state = 1;
+            }
+        }
+        break;
+    case 1:
+        obj->rotY = func_80043814(obj->rotY, th->heading, 0x40);
+        if (obj->rotY == th->heading) {
+            th->state = 0;
+        }
+        break;
+    case 2:
+        obj->rotY = func_80043814(obj->rotY, th->angle, 0x80);
+        if (obj->rotY == th->angle) {
+            th->state = 0;
+        }
+        break;
+    }
+    if (obj->unk10E != 0) {
+        obj->unk10E--;
+    } else {
+        obj->unk10E = func_8001E9DC(4);
+    }
+    func_80049064((Unk80045164 *)obj, -1);
+    func_80049744((Obj80047314 *)obj);
+}
+#endif
 
 void func_80046ED4(void);
 
