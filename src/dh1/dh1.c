@@ -21649,7 +21649,8 @@ s16 n;
 
 typedef struct {
     RECT rect[2];
-    u8 pad10[8];
+    s16 file;
+    u8 pad12[6];
     u32 start;
     u32 end;
     s16 mode;
@@ -21676,7 +21677,9 @@ typedef struct {
     s32 unk5C;
     s32 unk60;
     Unk8005231C_Info *info;
-    u8 pad68[8];
+    s32 pad68;
+    s16 unk6C;
+    s16 unk6E;
     s16 unk70;
     u16 unk72;
     s16 unk74;
@@ -21925,7 +21928,76 @@ s32 func_80052910(void) {
     return 0;
 }
 
+// NON_MATCHING: the original stores unk60 a second time (dead store) and reloads movie->info; registers, about 25 lines
+#ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_80052930);
+#else
+extern Unk8005231C_Info D_80080E88[];
+extern RECT D_800A2B0C;
+extern void *D_800A3094;
+extern s16 D_800A335C;
+extern s16 D_800A34BC;
+extern s16 D_800A30CC;
+extern void func_80052C14(void);
+extern void func_8005010C(s32 a, s32 b);
+
+void func_80052930(s16 id, s16 arg1) {
+    RECT rect = D_800A2B0C;
+    SVECTOR unused[3];
+    Unk8005231C *movie;
+    Unk8003BA6C_Task *task;
+    s16 i;
+
+    D_800A34BC = 0;
+    D_800A33EC = -1;
+    task = func_80021264(func_80052C14, 1, 0x78);
+    if (task == NULL) {
+        return;
+    }
+    D_801F7D64 = (void *)task;
+    movie = (Unk8005231C *)task->data;
+    D_800A30CC = 0;
+    LoadImage(&rect, (u32 *)D_800A30B4);
+    DrawSync(0);
+    movie->info = &D_80080E88[id];
+    movie->unk50 = 1;
+    movie->unk54 = 0;
+    movie->unk58 = 0;
+    movie->unk5C = 0;
+    D_800A335C = -1;
+    D_800A3094 = D_800A33E4;
+    D_800A33E4 = D_800A30B4;
+    movie->loc[0] = ((CdFileEntry *)D_800A2C0C)[movie->info->file].loc[0];
+    movie->loc[1] = ((CdFileEntry *)D_800A2C0C)[movie->info->file].loc[1];
+    movie->loc[2] = ((CdFileEntry *)D_800A2C0C)[movie->info->file].loc[2];
+    movie->unk48 = ((CdFileEntry *)D_800A2C0C)[movie->info->file].size;
+    for (i = 0; i < 2; i++) {
+        if ((movie->vlcbuf[i] = func_8001FE84(0x9400)) == NULL ||
+            (movie->imgbuf[i] = func_8001FE84(movie->info->rect[0].h << 5)) == NULL) {
+            goto nomem;
+        }
+    }
+    if ((movie->ring = func_8001FE84(0x11800)) != NULL) {
+        func_800523AC(movie);
+        movie->unk60 = movie->info->mode != 0;
+        movie->unk60 = 0;
+        movie->unk6C = 0;
+        movie->unk6E = arg1;
+        if (func_8005231C(func_80052488, func_80052910, movie) == 0 ||
+            (movie->unk70 = 0, movie->unk72 = 0, func_8005010C(0x3FFF, 0), func_800527E8((Unk800527E8 *)movie) == -1)) {
+            D_800A34BC = 0;
+            D_800A33EC = -1;
+            return;
+        }
+    } else {
+    nomem:
+        D_800A30CC = 1;
+        return;
+    }
+    D_800A34BC = -1;
+    D_800A33EC = 0;
+}
+#endif
 
 INCLUDE_SDATA("asm/dh1/nonmatchings/dh1", D_800A2B0C);
 
@@ -22251,7 +22323,7 @@ INCLUDE_RODATA("asm/dh1/nonmatchings/dh1", D_8007B0A4);
 INCLUDE_RODATA("asm/dh1/nonmatchings/dh1", D_8007B0B4);
 
 extern void func_80021698(s16);
-extern void func_80052930(s32, s32);
+extern void func_80052930(s16, s16);
 extern void func_8006A4C4(void);
 extern void func_8006A6A8(void);
 extern void func_80053538();
