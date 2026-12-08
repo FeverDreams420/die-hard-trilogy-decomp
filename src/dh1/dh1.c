@@ -22177,7 +22177,35 @@ void func_800582A0(Unk800584A4 *obj, s16 type, s16 arg2) {
     obj->unk2E = models.v[type - 66];
 }
 
+// NON_MATCHING: registers only: D_801F7D50 loaded into a1 instead of v0, 8 lines
+#ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_800583AC);
+#else
+extern void func_800514D8();
+
+void func_800583AC(void *arg0, void *arg1, Unk800584A4 *self) {
+    Unk800584A4 *obj = &D_800A3564[self->unkA];
+    struct Task *task;
+    Unk8002A35C *target;
+
+    if (obj->unk2A != 0) {
+        obj->unk86 = obj->unkA = (obj->unkA + 0x10) & 0xFFF;
+        func_80032344((Unk80032344 *)obj, 1);
+        task = D_801F7D50.unk0;
+        if (task != NULL) {
+            target = (Unk8002A35C *)task->vals;
+            if (func_8002A35C((Unk8002A35C *)obj, target) < 0x180 && target->y - obj->unk2 < 0x200) {
+                func_8004DE24((Unk80032344 *)obj, 0x50);
+                func_800514D8(obj, &obj->unk8, obj->unk2C);
+                if (obj->unk30 != 0) {
+                    D_800A61D0[obj->unk30] = -1;
+                }
+                obj->unk2A = 0;
+            }
+        }
+    }
+}
+#endif
 
 extern struct {
     s32 unk0;
