@@ -15169,7 +15169,78 @@ void func_8004667C(void) {
 INCLUDE_RODATA("asm/dh1/nonmatchings/dh1", jtbl_8007AE28);
 #endif
 
+// NON_MATCHING: setup before the copy loop: the original keeps &tbl[len] in a0 and len * 4 in t0, about 35 lines
+#ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_80046D2C);
+#else
+typedef struct {
+    u16 id;
+    s16 cur;
+    s16 dir;
+    u8 pad6[6];
+    s16 wait;
+    u8 padE[4];
+    s16 count;
+    u8 nodes[0x20];
+} Unk80046D2C_Path;
+
+typedef struct {
+    u8 pad0[0xD6];
+    s16 unkD6;
+    s16 unkD8;
+    s16 padDA;
+    s16 unkDC;
+    s16 padDE;
+    s16 padE0;
+    s16 unkE2;
+    s16 unkE4;
+    s16 unkE6;
+    u8 padE8[0x2C];
+    Unk80046D2C_Path path;
+} Unk80046D2C;
+
+extern void func_8004667C(void);
+
+void func_80046D2C(void) {
+    Unk80046D2C *obj = (Unk80046D2C *)D_800A317C->vals;
+    Unk80046D2C_Path *path = &obj->path;
+    s16 off = path->id * 2;
+    s16 len = path->id * 2 + 1;
+    u8 *src = D_800A32EC;
+    s32 *tbl = (s32 *)src;
+    s16 i;
+    s16 next;
+
+    path->count = tbl[len];
+    src += tbl[off];
+    for (i = 0; i < ((s32 *)D_800A32EC)[len]; i++) {
+        path->nodes[i] = *src++;
+    }
+    if (path->wait == -1) {
+        path->wait = 0;
+    } else {
+        path->wait *= 30;
+    }
+    if (path->dir == 1) {
+        next = path->cur + 1;
+    } else {
+        next = path->cur - 1;
+    }
+    if (next < 0) {
+        next = path->count - 1;
+    }
+    if (next >= path->count) {
+        next = 0;
+    }
+    obj->unkD6 = path->nodes[path->cur];
+    obj->unkDC = path->nodes[next];
+    obj->unkE6 = next;
+    obj->unkD8 = func_80043770(obj->unkD6, obj->unkDC);
+    obj->unkE2 = func_8001E9DC(20) + 20;
+    obj->unkE4 = 0;
+    D_800A317C->func = func_8004667C;
+}
+#endif
 
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_80046ED4);
 
