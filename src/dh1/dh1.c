@@ -22391,7 +22391,62 @@ void func_80058520(void *arg0, void *arg1, Unk800584A4 *self) {
     }
 }
 
+// NON_MATCHING: registers (object in a1, unk2 read early) and the order of the unk7C..unk86 copies, about 70 lines
+#ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_800585D4);
+#else
+typedef struct {
+    s16 x;
+    s16 y;
+    s16 z;
+    u8 pad6[0xA];
+    s16 unk10;
+    u8 pad12[2];
+    s16 unk14;
+    u8 pad16[0xEC];
+    s16 unk102;
+    u8 pad104[0xE];
+    s16 unk112;
+} Unk800585D4;
+
+extern void func_800583AC();
+
+void func_800585D4(void) {
+    Unk800585D4 *src = (Unk800585D4 *)D_800A317C->vals;
+    Unk800584A4 *obj;
+    GridCell *cell;
+
+    cell = &D_800A79F0.cells[D_800A79F0.w * (s16)((src->z >> 9) + D_800A79F0.z) + (s16)((src->x >> 9) + D_800A79F0.x)];
+    cell->unk4 = func_800583AC;
+    cell->unkA = D_800A3074;
+    obj = &D_800A3564[D_800A3074];
+    obj->unk2A = -1;
+    obj->unk0 = src->x;
+    obj->unk2 = src->y;
+    obj->unk4 = src->z;
+    obj->unk8 = src->unk10;
+    obj->unkA = src->unk112;
+    obj->unk10 = 0x1000;
+    obj->unk14 = 0x1000;
+    obj->unk18 = 0x1000;
+    obj->unkC = src->unk14;
+    obj->unk7C = obj->unk0;
+    obj->unk20 = D_801D70F0[38];
+    obj->unk7E = obj->unk2;
+    obj->unk94 = 0x100;
+    obj->unk98 = 0x200;
+    obj->unk9C = 0x100;
+    obj->unk28 = 0xFF00;
+    obj->unk30 = 0;
+    obj->unk2E = 0x26;
+    obj->unk80 = obj->unk4;
+    obj->unk86 = obj->unkA;
+    D_800A3074++;
+    obj->unk2C = src->unk102;
+    func_8003D8EC((Unk80045164 *)src, -1);
+    func_80021554();
+}
+#endif
 
 extern s16 D_800A3074;
 
