@@ -7271,7 +7271,8 @@ typedef struct {
     s16 unk2A;
     s16 unk2C;
     s16 unk2E;
-    char pad30[4];
+    char pad30[2];
+    s16 unk32;
     s16 unk34;
     s8 unk36;
     u8 unk37;
@@ -13429,7 +13430,101 @@ void func_800411E4(void) {
     list->count = 0;
 }
 
+// NON_MATCHING: registers throughout and the list->count reload for the outer loop, about 80 lines
+#ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_8004121C);
+#else
+void func_8004121C(void) {
+    Unk80041178List *list = (Unk80041178List *)D_800A317C->vals;
+    Unk80041178 *a;
+    Unk80041178 *b;
+    u32 dist;
+    u32 ra;
+    u32 rb;
+    u32 d;
+    u32 dx;
+    u32 dz;
+    s16 c;
+    s16 i;
+    s16 j;
+    s16 ay;
+    s16 atop;
+    s16 ang;
+    s16 t;
+
+    if (list->count >= 2) {
+        for (i = 0; i < list->count - 1; i++) {
+            a = list->entries[i].obj;
+            ay = a->y;
+            atop = ay + a->unk1C;
+            j = i + 1;
+            goto check;
+        loop:
+            {
+                b = list->entries[j].obj;
+                if (atop < b->y) {
+                    goto next;
+                }
+                dist = func_8002A35C((Unk8002A35C *)a, (Unk8002A35C *)b);
+                if (dist > 800) {
+                    goto next;
+                }
+                ang = func_80028B04((Unk8002A35C *)a, (Unk8002A35C *)b);
+                t = ang + a->unkA;
+                c = D_800854C0[t & 0x7FF];
+                ra = c != 0 ? ((u32)a->unk18 << 12) / c : 0x200;
+                c = D_800854C0[(t + 0x400) & 0x7FF];
+                rb = c != 0 ? ((u32)a->unk20 << 12) / c : 0x200;
+                if (rb < ra) {
+                    ra = rb;
+                    a->unk2E = ((t + 0x400) & 0x7FF) - 0x400;
+                } else {
+                    a->unk2E = (t & 0x7FF) - 0x400;
+                }
+                t = ang + b->unkA;
+                c = D_800854C0[t & 0x7FF];
+                rb = c != 0 ? ((u32)b->unk18 << 12) / c : 0x200;
+                c = D_800854C0[(t + 0x400) & 0x7FF];
+                d = c != 0 ? ((u32)b->unk20 << 12) / c : 0x200;
+                if (d < rb) {
+                    rb = d;
+                    b->unk2E = ((t + 0x400) & 0x7FF) - 0x400;
+                } else {
+                    b->unk2E = (t & 0x7FF) - 0x400;
+                }
+                rb += ra;
+                if (dist >= rb) {
+                    goto next;
+                }
+                if (ay >= b->y + b->unk1C) {
+                    if (a->unk32 < b->y + b->unk1C) {
+                        a->unk32 = b->y + b->unk1C;
+                    }
+                } else {
+                    d = (rb - dist) >> 1;
+                    dx = (D_800854C0[ang & 0xFFF] * d) >> 12;
+                    dz = (D_800854C0[(ang + 0x400) & 0xFFF] * d) >> 12;
+                    a->unk2C++;
+                    a->unkA += a->unk2E;
+                    a->unk10 -= dx;
+                    a->unk14 += dz;
+                    b->unk10 += dx;
+                    b->unk14 -= dz;
+                    b->unk2C++;
+                    b->unkA += b->unk2E;
+                }
+            }
+        next:
+            j++;
+        check:
+            if (j < list->count) {
+                goto loop;
+            }
+        }
+    }
+    list->count = 0;
+}
+#endif
 
 typedef struct {
     u32 tag;
