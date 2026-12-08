@@ -4043,7 +4043,347 @@ void func_8002A40C(void) {
     }
 }
 
+typedef struct {
+    s16 unk0;
+    s16 unk2;
+    s16 unk4;
+    s16 unk6;
+    s16 unk8;
+    s16 unkA;
+    s16 unkC;
+    s16 unkE;
+} Unk801C1EF0;
+
+typedef struct {
+    u32 tag;
+    u32 code[2];
+} DR_MODE;
+
+typedef struct {
+    u32 tag;
+    u32 code[2];
+} DR_AREA;
+
+// NON_MATCHING: prims are addressed from different base registers and a local is spilled in the original; registers and scheduling, about 400 lines
+#ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_8002A7BC);
+#else
+typedef struct {
+    s16 x, y, z;
+    u8 pad6[0xC];
+    s16 rotY;
+    u8 pad14[0x40];
+    s32 unk54;
+    s16 zoom;
+    s16 swayX;
+    s16 swayY;
+    s16 swayXStep;
+    s16 swayYStep;
+} Unk8002A7BC_Shooter;
+
+typedef struct {
+    Unk8002A7BC_Shooter *shooter;
+    u8 *target;
+    u8 pad8[4];
+    u16 blink;
+    s16 active;
+    u8 pad10[4];
+    s16 x;
+    s16 y;
+    u8 pad18[4];
+    u16 size;
+    s16 view;
+} Unk8002A7BC;
+
+typedef struct {
+    u32 tag;
+    u8 r0, g0, b0, code;
+    s16 x0, y0;
+    u8 r1, g1, b1, pad1;
+    s16 x1, y1;
+    u8 r2, g2, b2, pad2;
+    s16 x2, y2;
+} Unk8002A7BC_G3;
+
+typedef struct {
+    u32 tag;
+    u8 r0, g0, b0, code;
+    s16 x0, y0;
+    s16 x1, y1;
+} Unk8002A7BC_Line;
+
+typedef struct {
+    u32 tag;
+    u8 r0, g0, b0, code;
+    s16 x0, y0;
+    u8 u0, v0;
+    u16 clut;
+    s16 x1, y1;
+    u8 u1, v1;
+    u16 tpage;
+    s16 x2, y2;
+    u8 u2, v2;
+    u16 pad1E;
+    s16 x3, y3;
+    u8 u3, v3;
+    u16 pad26;
+} Unk8002A7BC_FT4;
+
+typedef struct {
+    u32 tag;
+    u32 code[2];
+} Unk8002A7BC_Env;
+
+extern Unk801C1EF0 D_801C1EF0;
+extern s16 D_8007C4FE[];
+extern s16 D_8007C500[];
+extern s16 D_800A2FE4;
+extern s16 D_800A2FF4;
+extern s16 D_800A3334;
+extern u8 *D_800A2FAC;
+extern void func_8002B4C0(void);
+extern void func_80028E14(Unk8002A35C *from, Unk8002A35C *to, Unk8002A35C *out);
+extern void func_80070FBC(s32 a, s32 b);
+extern s16 func_8002501C(void *obj, void *model, s16 fade, s32 arg3, Anim *anim);
+extern void AddPrims(void *ot, void *p0, void *p1);
+extern void SetDrawArea(DR_AREA *p, RECT *r);
+extern void SetDrawMode(DR_MODE *p, s32 dfe, s32 dtd, s32 tpage, RECT *tw);
+extern void PushMatrix(void);
+extern void PopMatrix(void);
+
+void func_8002A7BC(void) {
+    Unk8002A7BC *d = (Unk8002A7BC *)D_800A317C->vals;
+    Unk8002A7BC_Shooter *s = d->shooter;
+    u8 *t = d->target;
+    Unk8002A7BC_G3 *g;
+    Unk8002A7BC_Env *area;
+    Unk8002A7BC_Line *l;
+    Unk8002A7BC_FT4 *p;
+    Unk8002A7BC_Env *mode;
+    u8 *tex;
+    RECT r;
+    Unk8002A35C rot;
+    s16 savedRotY;
+    s16 ang;
+    s16 dx, dy;
+    s16 len;
+    u8 g0, b0;
+    u32 *ot;
+
+    if (d->active == 0 || D_801C1EF0.unk0 == 0) {
+        s->unk54 = 0;
+        d->blink = 0;
+        D_800A317C->func = func_8002B4C0;
+    }
+    d->active = 0;
+    dx = ((D_800854C0[s->swayX & 0xFFF] >> 5) * s->zoom) / 4096;
+    dy = ((D_800854C0[s->swayY & 0xFFF] >> 5) * s->zoom) / 4096;
+    s->swayX = (s->swayX + s->swayXStep) & 0xFFF;
+    s->swayY = (s->swayY + s->swayYStep) & 0xFFF;
+    ang = *(s16 *)(t + 0x12) - s->rotY;
+    g = D_800A3374;
+    g->x0 = d->x + (D_800854C0[(ang + 0xC0) & 0xFFF] >> 8);
+    g->y0 = d->y + (D_800854C0[(ang + 0x4C0) & 0xFFF] >> 8);
+    g->x1 = d->x + ((D_800854C0[ang & 0xFFF] * 3) >> 9);
+    g->y1 = d->y + ((D_800854C0[(ang + 0x400) & 0xFFF] * 3) >> 9);
+    g->x2 = d->x + (D_800854C0[(ang - 0xC0) & 0xFFF] >> 8);
+    g->r0 = 0xFF;
+    g->y2 = d->y + (D_800854C0[(ang + 0x340) & 0xFFF] >> 8);
+    g->g0 = 0;
+    g->b0 = 0;
+    g->r1 = 0xFF;
+    g->g1 = 0xFF;
+    g->b1 = 0;
+    g->r2 = 0xFF;
+    g->g2 = 0;
+    g->b2 = 0;
+    setlen(g, 6);
+    setcode(g, 0x30);
+    addPrim(D_800A32E4 + 5, g);
+    area = (Unk8002A7BC_Env *)(g + 1);
+    D_800A3374 = area;
+    r.x = 0;
+    r.y = 0;
+    r.w = 0x140;
+    r.h = 0xF0;
+    if (D_800A333C == 0) {
+        r.x = 0x140;
+    }
+    SetDrawArea((DR_AREA *)area, &r);
+    addPrim(D_800A32E4 + 5, area);
+    l = (Unk8002A7BC_Line *)(area + 1);
+    D_800A3374 = l;
+    if (s->zoom > 0xC0) {
+        g0 = 0;
+        b0 = 0;
+        len = (u32)(d->size * s->zoom) >> 11;
+    } else {
+        len = 0;
+        if ((d->blink & 3) < 2) {
+            g0 = 0xFF;
+            b0 = 0xFF;
+        } else {
+            g0 = 0;
+            b0 = 0;
+        }
+        d->blink++;
+    }
+    l->x0 = d->x - len;
+    l->r0 = 0xFF;
+    l->g0 = g0;
+    l->b0 = b0;
+    setlen(l, 3);
+    setcode(l, 0x40);
+    l->y1 = d->y;
+    l->y0 = d->y;
+    l->x1 = l->x0 - 5;
+    addPrim(D_800A32E4 + 5, l);
+    l++;
+    l->x0 = len + d->x;
+    l->r0 = 0xFF;
+    l->g0 = g0;
+    l->b0 = b0;
+    setlen(l, 3);
+    setcode(l, 0x40);
+    l->y1 = d->y;
+    l->y0 = d->y;
+    l->x1 = l->x0 + 5;
+    addPrim(D_800A32E4 + 5, l);
+    l++;
+    l->x1 = d->x;
+    l->x0 = d->x;
+    l->r0 = 0xFF;
+    l->g0 = g0;
+    l->b0 = b0;
+    setlen(l, 3);
+    setcode(l, 0x40);
+    l->y0 = d->y - len;
+    l->y1 = l->y0 - 5;
+    addPrim(D_800A32E4 + 5, l);
+    l++;
+    l->x1 = d->x;
+    l->x0 = d->x;
+    l->r0 = 0xFF;
+    l->g0 = g0;
+    l->b0 = b0;
+    setlen(l, 3);
+    setcode(l, 0x40);
+    l->y0 = len + d->y;
+    l->y1 = l->y0 + 5;
+    addPrim(D_800A32E4 + 5, l);
+    p = (Unk8002A7BC_FT4 *)(l + 1);
+    p->x2 = p->x0 = d->x - d->size;
+    p->y1 = p->y0 = d->y - d->size;
+    p->x3 = p->x1 = d->x + d->size;
+    D_800A3374 = p;
+    p->y3 = p->y2 = d->y + d->size;
+    tex = D_800A3154;
+    *(u16 *)&p->u0 = *(u16 *)(tex + 0x108);
+    *(u32 *)&p->u1 = *(u32 *)(tex + 0x10C);
+    *(u16 *)&p->u2 = *(u16 *)(tex + 0x110);
+    *(u16 *)&p->u3 = *(u16 *)(tex + 0x114);
+    p->u1++;
+    p->u3++;
+    p->v2++;
+    p->v3++;
+    p->r0 = 0x20;
+    p->g0 = 0x20;
+    p->b0 = 0xFF;
+    setlen(p, 9);
+    setcode(p, 0x2E);
+    p->clut = *(u16 *)(tex + 0x12A);
+    addPrim(D_800A32E4 + 5, p);
+    D_800A3374 = p + 1;
+    PushMatrix();
+    D_800A349C.vx = -s->x;
+    D_800A349C.vy = -(s->y + 0x28A);
+    D_800A349C.vz = -s->z;
+    func_80028E14((Unk8002A35C *)t, (Unk8002A35C *)s, &rot);
+    rot.x += dx;
+    rot.y += dy;
+    func_8002384C((SVECTOR *)&rot, &D_801C0B64);
+    func_800223C8(&D_801C0B64, D_800A2A20);
+    ApplyMatrix(&D_801C0B64, &D_800A349C, &D_801C1EC4);
+    func_80070C9C(&D_801C0B64, &D_801C1EC4);
+    SetRotMatrix(&D_801C0B64);
+    SetTransMatrix(&D_801C0B64);
+    rot.x = D_800A3194.vx;
+    rot.y = D_800A3194.vy;
+    rot.z = D_800A3194.vz;
+    savedRotY = D_800A2FC4.vy;
+    D_800A3194.vx = s->x;
+    D_800A3194.vy = s->y + 0x28A;
+    D_800A3194.vz = s->z;
+    D_800A2FC4.vy = dy + func_80028B04((Unk8002A35C *)t, (Unk8002A35C *)s);
+    D_800A2FE4 = D_8007C4FE[d->view * 3];
+    D_800A2FF4 = D_8007C500[d->view * 3];
+    func_80070FBC(D_800A2FE4, D_800A2FF4);
+    if (func_8002501C(t, t + 0x10, 0xFFF, 0, (Anim *)(t + 0x64)) > 6 && D_800A326C > 8) {
+        ot = D_800A32E4 + 5;
+        if (ot >= D_800A32E4 && ot < D_800A32E4 + 0x9FF) {
+            AddPrims(ot, D_800A2FAC + 0x14, D_800A2FAC);
+        }
+    }
+    D_800A2FE4 = D_800A3334 >> 1;
+    D_800A2FF4 = D_800A33C4 >> 1;
+    func_80070FBC(D_800A2FE4, D_800A2FF4);
+    D_800A2FC4.vy = savedRotY;
+    D_800A3194.vx = rot.x;
+    D_800A3194.vy = rot.y;
+    D_800A3194.vz = rot.z;
+    r.x += D_8007C4FE[d->view * 3] - d->size;
+    r.w = 0x22;
+    r.h = 0x22;
+    r.y += D_8007C500[d->view * 3] - d->size;
+    p = D_800A3374;
+    p->x2 = p->x0 = d->x - d->size;
+    p->y1 = p->y0 = d->y - d->size;
+    p->x3 = p->x1 = d->x + d->size;
+    p->y3 = p->y2 = d->y + d->size;
+    tex = D_800A3154;
+    *(u16 *)&p->u0 = *(u16 *)(tex + 0x268);
+    *(u32 *)&p->u1 = *(u32 *)(tex + 0x26C);
+    *(u16 *)&p->u2 = *(u16 *)(tex + 0x270);
+    *(u16 *)&p->u3 = *(u16 *)(tex + 0x274);
+    p->v2++;
+    p->u1++;
+    p->u3++;
+    p->v3++;
+    p->r0 = 0x40;
+    p->g0 = 0x40;
+    p->b0 = 0x40;
+    setlen(p, 9);
+    setcode(p, 0x2E);
+    mode = (Unk8002A7BC_Env *)(p + 1);
+    p->clut = *(u16 *)(tex + 0x28A);
+    addPrim(D_800A32E4 + 5, p);
+    D_800A3374 = mode;
+    SetDrawMode((DR_MODE *)mode, 1, 1, *(u16 *)((u8 *)D_800A3154 + 6), NULL);
+    area = mode + 1;
+    D_800A3374 = area;
+    addPrim(D_800A32E4 + 5, mode);
+    SetDrawArea((DR_AREA *)area, &r);
+    addPrim(D_800A32E4 + 5, area);
+    D_800A3374 = area + 1;
+    rot.x = D_800A2FC4.vx;
+    D_800A2FC4.vx = -D_800A2FC4.vx;
+    D_800A2FC4.vy = -D_800A2FC4.vy;
+    D_800A2FC4.vx += D_800A2F64 * 2;
+    D_800A349C.vx = -D_800A3194.vx;
+    D_800A349C.vy = -D_800A3194.vy;
+    D_800A349C.vz = -D_800A3194.vz;
+    func_8002384C(&D_800A2FC4, &D_801C0B64);
+    func_800223C8(&D_801C0B64, D_800A2A20);
+    ApplyMatrix(&D_801C0B64, &D_800A349C, &D_801C1EC4);
+    func_80070C9C(&D_801C0B64, &D_801C1EC4);
+    SetRotMatrix(&D_801C0B64);
+    SetTransMatrix(&D_801C0B64);
+    D_800A2FC4.vx = -D_800A2FC4.vx;
+    D_800A2FC4.vy = -D_800A2FC4.vy;
+    D_800A2FC4.vx = rot.x;
+    PopMatrix();
+}
+#endif
 
 void func_8002B4C0(void) {
     Unk8002B4C0 *obj = (Unk8002B4C0 *)D_800A317C->vals;
@@ -10682,16 +11022,6 @@ INCLUDE_RODATA("asm/dh1/nonmatchings/dh1", jtbl_8007A9F0);
 
 INCLUDE_RODATA("asm/dh1/nonmatchings/dh1", D_8007AA38);
 
-typedef struct {
-    s16 unk0;
-    s16 unk2;
-    s16 unk4;
-    s16 unk6;
-    s16 unk8;
-    s16 unkA;
-    s16 unkC;
-    s16 unkE;
-} Unk801C1EF0;
 extern Unk801C1EF0 D_801C1EF0;
 
 typedef struct {
@@ -19057,11 +19387,6 @@ s32 func_8004C104(SVECTOR *pos, Unk8004C38C *d, s16 phase) {
     return 0;
 }
 #endif
-
-typedef struct {
-    u32 tag;
-    u32 code[2];
-} DR_MODE;
 
 // NON_MATCHING: the level * 255 subtraction is scheduled after the D_800A3374 load, 2 lines
 #ifndef NON_MATCHING
@@ -33039,11 +33364,6 @@ void func_8006912C(void) {
     SetRotMatrix(&D_801C0B64);
     SetTransMatrix(&D_801C0B64);
 }
-
-typedef struct {
-    u32 tag;
-    u32 code[2];
-} DR_AREA;
 
 typedef struct {
     s16 clipX;
