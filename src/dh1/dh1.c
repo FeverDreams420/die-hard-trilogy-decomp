@@ -30927,7 +30927,54 @@ void func_8006A468(void) {
     }
 }
 
+// NON_MATCHING: the original keeps &D_801D209C in a3 and loads words 5 and 6 after the D_801C1BA6 store, about 100 lines
+#ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_8006A4C4);
+#else
+extern u8 D_801C1B9F;
+extern u8 D_801C1BA0;
+extern u8 D_801C1BA2;
+extern u8 D_801C1BA3;
+extern u16 D_801C1BA4;
+extern s16 D_801C1BA6;
+extern u16 D_801C1E2C;
+extern u16 D_801C1E2E;
+extern u16 D_801C1E30;
+extern u16 D_801C1E32;
+extern u16 D_801C1E34;
+extern s16 D_801D206A;
+
+void func_8006A4C4(void) {
+    u16 *pad = (u16 *)&D_801D209C;
+    s32 flags = 0;
+
+    func_8006A468();
+    if (pad[0] & 8) {
+        flags |= -0x8000;
+    }
+    if (pad[5] & 0x20) {
+        flags |= 0x4000;
+    }
+    if (pad[6] & 0x20) {
+        flags |= 0x2000;
+    }
+    if (pad[7] & 0x20) {
+        flags |= 0x1000;
+    }
+    D_801C1BA4 = D_801D2068[0];
+    D_801C1BA6 = flags | D_801D206A;
+    D_801C1BA0 = D_800A307C;
+    D_801C1B9F = (pad[0] & 7) + (pad[5] << 3);
+    D_801C1BA2 = D_801D209E[0] + (pad[6] << 3);
+    D_801C1BA3 = D_801D2096 + (pad[7] << 3);
+    D_801C1B9E = (s16)D_8007C268[D_800A307C].unk0 * 100 / 19;
+    D_801C1E2C = D_800A34AC;
+    D_801C1E2E = D_800A2EE8;
+    D_801C1E30 = D_800A2F2C;
+    D_801C1E32 = D_800A2F74;
+    D_801C1E34 = D_801D20A0;
+}
+#endif
 
 void func_8006A6A8(void) {
     u8 *dst = (u8 *)&D_800A350C->players[D_800A350C->unk1780];
