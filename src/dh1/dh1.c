@@ -23584,7 +23584,145 @@ void func_80055EEC(MenuObj *obj, s16 show, s16 y, s16 canBack) {
     }
 }
 
+// NON_MATCHING: registers and scheduling, about 75 lines
+#ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_800562CC);
+#else
+typedef struct {
+    void *prims[2];
+    void *ends[2];
+    void *bufs[2];
+    u8 *text;
+    u8 pad1C[0x18];
+    s16 unk34;
+    u8 pad36[2];
+    s16 unk38;
+    u8 pad3A[4];
+    s16 unk3E;
+    u8 pad40[6];
+    s16 unk46;
+} Unk800562CC;
+
+extern s16 D_800A2F0C;
+extern s16 D_800A347C;
+extern s16 D_800A329C;
+extern s16 D_800A323C;
+extern s32 D_80084DD0[];
+extern u8 D_80084B64[];
+extern void func_80067E20(void);
+extern s32 func_80067EA0(void);
+extern s16 func_8005543C(void *arg, s32 shadow);
+
+void func_800562CC(void) {
+    Unk800562CC *d = (Unk800562CC *)D_800A317C->vals;
+    u8 c0[4] = {0xFF, 0xC0, 0x80, 0x00};
+    u8 c1[4] = {0x80, 0x00, 0x00, 0x00};
+    u8 c2[4] = {0x40, 0x20, 0x20, 0x00};
+    s16 cur;
+    s16 i;
+    s16 y;
+    u16 frame;
+
+    if (D_800A347C != 0 || D_800A2F0C != 11 || D_800A329C != 0) {
+        return;
+    }
+    if (D_800A2F9C[0] != 0) {
+        if (D_800A32AC[0] & 0x100) {
+            if (D_800A32AC[0] & 0x800) {
+                d->unk38 += 2;
+                if ((s16)(d->unk38 - 1) > 60) {
+                    func_800550B4((Unk8005506C *)d);
+                }
+                return;
+            }
+            d->unk38 = 0;
+            return;
+        }
+        if (!(D_800A343C[0] & 0x800)) {
+            d->unk38 = 0;
+            return;
+        }
+    }
+    func_80050044();
+    func_8005010C(0, 0);
+    frame = D_800A333C;
+    d->unk46 = 0;
+    d->text = D_80084B64;
+    DrawSync(0);
+    VSync(0);
+    ClearOTagR(D_800A32E4, 10);
+    D_800A333C ^= 1;
+    for (i = 0; i < 0xA00; i++) {
+        D_800A8078[D_800A333C].ot[i] = D_800A32E4[i];
+    }
+    cur = D_800A333C;
+    d->prims[0] = D_800A8078[cur].prims;
+    d->bufs[0] = D_800A8078[cur].buf;
+    d->ends[0] = D_800A8078[cur].unk2874;
+    d->prims[1] = (u8 *)D_800A8078[cur].prims + 0x55F0;
+    D_800A333C = cur ^ 1;
+    d->bufs[1] = D_800A8078[cur].buf + 0x59D8;
+    d->unk3E = 0;
+    d->unk34 = -1;
+    d->ends[1] = (u8 *)D_800A8078[cur].unk2874 + 0x2710;
+    func_80054FEC((Unk80054FEC *)d);
+    func_80067E20();
+    D_800A323C = 0;
+    while (d->unk34 != 0 || D_800A333C == (s16)frame) {
+        func_80055D9C();
+        func_800201A0();
+        D_80084DD0[0] = D_800A350C->unk1784;
+        D_80084DD0[12] = D_800A350C->unk1786;
+        D_800A30A4 = d->bufs[D_800A333C];
+        D_800A31C4 = d->ends[D_800A333C];
+        D_800A3374 = d->prims[D_800A333C];
+        D_80084DD0[36] = D_800A350C->unk1788;
+        y = func_8005543C(d, -1);
+        if (d->unk3E == 0) {
+            func_80055EEC((MenuObj *)d, -1, y, -1);
+        }
+        D_800A350C->unk1784 = D_80084DD0[0];
+        D_800A350C->unk1786 = D_80084DD0[12];
+        D_800A350C->unk1788 = D_80084DD0[36];
+        if (d->unk46 == 0) {
+            func_8005010C(0, 0);
+        }
+        d->unk46 = 0;
+        if (D_800A2F0C == 9) {
+            d->unk34 = 0;
+        }
+        if (D_800A343C[0] & 0x800) {
+            d->unk3E = -1;
+        }
+        if ((s16)func_80067EA0() != 0) {
+            d->unk3E = -1;
+        }
+    }
+    func_80055D9C();
+    DrawOTag(D_800A32E4 + 0x9FF);
+    D_800A31C4 = D_800A8078[(s16)(frame ^ 1)].unk2874;
+    for (i = 0; i < 500; i++) {
+        SetPolyFT4(D_800A31C4);
+        D_800A31C4->code |= 1;
+        D_800A31C4++;
+    }
+    D_800A30A4 = (Unk8002CE64_Prim *)D_800A8078[D_800A333C].buf;
+    D_800A31C4 = D_800A8078[D_800A333C].unk2874;
+    D_800A3374 = D_800A8078[D_800A333C].prims;
+    func_8005010C(D_800A350C->unk1784 * 4, 0);
+    func_80050080();
+    func_80020300();
+    for (i = 0; i < 2; i++) {
+        D_800A32AC[i] = 0;
+        D_800A343C[i] = 0;
+        D_800A30F4[i] = 0;
+        D_800A34CC[i] = 0;
+        D_800A31A4[i] = 0;
+        D_800A3144[i] = 0;
+        D_800A316C[i] = 0;
+    }
+}
+#endif
 
 INCLUDE_SDATA("asm/dh1/nonmatchings/dh1", D_800A2B34);
 
