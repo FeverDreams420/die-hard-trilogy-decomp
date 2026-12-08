@@ -18868,7 +18868,22 @@ void func_80050844(void) {
     }
 }
 
+// NON_MATCHING: D_800A2FC6 loaded with lh instead of lhu, and the original copies the wrapped value twice, 5 lines
+#ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_800508F0);
+#else
+s16 func_800508F0(SVECTOR *pos) {
+    s32 d = (func_80028B04((Unk8002A35C *)pos, (Unk8002A35C *)D_801F7D44->vals) - D_800A2FC6) << 20 >> 20;
+    s32 ad = d < 0 ? -d : d;
+
+    if (d > 0x400) {
+        d = 0x400 - (ad - 0x400);
+    } else if (d < -0x400) {
+        d = ad - 0x800;
+    }
+    return d;
+}
+#endif
 
 s16 func_80050974(SVECTOR *pos, s32 arg1) {
     s32 d = func_8002A35C((Unk8002A35C *)pos, (Unk8002A35C *)D_801F7D44->vals) >> 1;
