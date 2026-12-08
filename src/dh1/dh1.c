@@ -18737,10 +18737,6 @@ void func_80046D2C(void) {
 }
 #endif
 
-// NON_MATCHING: registers only, 4 lines
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_80046ED4);
-#else
 typedef struct {
     s16 heading;
     u8 pad2[0xE];
@@ -18828,8 +18824,8 @@ void func_80046ED4(void) {
         }
         if (obj->unk10E == 0) {
             tmp = func_80056B8C(&obj->pos, obj->unk10C);
-            if (tmp != -1 && (t = D_801F7D50.unk0) != NULL) {
-                target = (Unk8002A35C *)t->vals;
+            if (tmp != -1 && D_801F7D50.unk0 != NULL) {
+                target = (Unk8002A35C *)D_801F7D50.unk0->vals;
                 if ((s16)func_80042DD0(obj, target, 0) != 0) {
                     th->angle = func_80028B04(target, &obj->pos);
                     obj->unk10E = 30;
@@ -18868,7 +18864,6 @@ void func_80046ED4(void) {
     func_80049064((Unk80045164 *)obj, -1);
     func_80049744((Obj80047314 *)obj);
 }
-#endif
 
 void func_80046ED4(void);
 
