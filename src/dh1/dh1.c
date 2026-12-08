@@ -30566,7 +30566,297 @@ void func_80062F8C(s16 angle, s16 height) {
     D_800A2FC4.vy = -D_800A2FC4.vy;
 }
 
+/* The high-score name entry: a wheel of 26 letters. */
+typedef struct {
+    s16 unk0;
+    s16 unk2;
+    s32 unk4;
+    Unk8005E91C_Anim anim0;
+    Unk8005E91C_Anim anim1;
+    Unk8005E91C_Anim anim2;
+    Unk8005E91C_Anim anims[8];
+    struct {
+        s16 unk0;
+        s16 unk2;
+        s32 pad4;
+    } unk218[8];
+    s16 unk258;
+    s16 unk25A;
+    s16 unk25C;
+    s16 unk25E[26];
+    u8 unk292[26];
+    u8 unk2AC[26];
+    char unk2C6[8];
+    s16 unk2CE[8];
+    s16 unk2DE;
+    s16 unk2E0;
+    s16 unk2E2;
+    s16 unk2E4;
+    s16 unk2E6;
+    s16 unk2E8;
+    s16 unk2EA[26];
+    s16 unk31E;
+    s16 unk320;
+} Unk80063E0C;
+
+// NON_MATCHING: registers and instruction order throughout; the original reaches D_801F7D74 through one base register and has D_800A2BDC in .sdata
+#ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_800630D0);
+#else
+extern s16 D_800A2BDC;
+extern char D_800A2BE0[];
+extern char D_8007B4AC[], D_8007B4C0[];
+extern u8 D_800A2A40[];
+extern void func_800619C8(void);
+extern void func_800627B8(void);
+extern void func_80062A78(void);
+
+void func_800630D0(void) {
+    SVECTOR rot;
+    SVECTOR pos = { 0, 0, 0x780, 0 };
+    SVECTOR v;
+    SVECTOR selPos;
+    s32 sound[6];
+    s16 selAngle;
+    Unk80063E0C *d;
+    Anim *walk;
+    s16 sel;
+    s16 i;
+    s16 n;
+    s16 scale;
+    s16 z;
+    s16 moving;
+    s16 r;
+    s32 delta;
+    s32 step;
+    u32 *ot;
+
+    d = (Unk80063E0C *)D_800A317C->vals;
+    selAngle = 0;
+    sel = -1;
+    if (--d->unk320 < 0) {
+        D_801F7D74 = NULL;
+        D_800A317C->func = func_800619C8;
+        return;
+    }
+    func_800545BC(0xA0, 0x40, d->unk320 / 90, 0x800, 0x400, D_800A2A3C, D_800A2A40);
+    D_801F7D74 = D_800A317C;
+    if (D_800A343C[0] & 0x800) {
+        if (d->unk2E0 == 1) {
+            d->unk2E0 = 0;
+            i = 25;
+            do {
+                d->unk292[i] = 0;
+            } while (i-- != 0);
+            D_801F7D74 = NULL;
+        } else if (d->unk2E0 == 2) {
+            D_801F7D74 = NULL;
+            D_800A317C->func = func_800619C8;
+            return;
+        } else {
+            d->unk2E8 = -0x12C0;
+            d->unk2E0 = 2;
+            func_80024DA8((Anim *)&d->anim0, 4, func_80024D64(4), 0xF6, 8);
+            if (d->unk2DE != 0) {
+                d->unk2C6[d->unk2DE] = '\0';
+                func_80060C3C((Unk80060C3C_Table *)&D_800A350C->players[D_800A350C->unk1780].unk20, d->unk4, d->unk2C6);
+            } else {
+                func_80060C3C((Unk80060C3C_Table *)&D_800A350C->players[D_800A350C->unk1780].unk20, d->unk4, D_800A2BE0);
+            }
+            sound[0] = 0x28;
+            sound[1] = 0x3FFF;
+            sound[2] = 0;
+            sound[3] = 0x400;
+            sound[4] = 0;
+            sound[5] = 1;
+            sound[3] = D_801C1EF6 + 0x400;
+            func_8004FB78(sound);
+        }
+    }
+    if (d->unk2E0 == 1) {
+        func_80053864(0xA0, 0x78, D_8007B4AC, 0x753, 0x708, D_800A2A30, D_800A2A3C);
+        if (d->unk2E6-- < 0) {
+            d->unk2E0 = 0;
+            func_80024DA8((Anim *)&d->anim0, 0x16, 0, 0, 8);
+            func_80024DA8((Anim *)&d->anim0, 0x26, 0, 0, 8);
+        }
+    } else if (d->unk2E0 == 2) {
+        d->unk2E2 += 0x20;
+        if (d->unk2E2 > 0x12C0) {
+            D_801F7D74 = NULL;
+            D_800A317C->func = func_800619C8;
+        }
+    } else {
+        func_80053864(0xA0, 0x1E, D_8007B4C0, 0x753, 0x400, D_800A2A30, D_800A2A3C);
+    }
+    func_80024EF0((Anim *)&d->anim0);
+    rot.vx = 0;
+    rot.vz = 0;
+    walk = (Anim *)&d->anim1;
+    moving = 0;
+    if (D_800A32AC[0] & 0x8000) {
+        moving = -1;
+        if (d->unk25C < 6) {
+            d->unk25C = 6;
+        } else {
+            d->unk25C = func_800437C8(d->unk25C, 0x20, 4);
+        }
+        func_80024EF0(walk);
+        func_80024EF0((Anim *)&d->anim2);
+        d->unk258 += d->unk25C;
+        d->unk25A = func_80043814(d->unk25A, 0xD90, 0x80);
+        func_80024EA0(walk, 7, 0, 0xF6, 8);
+    } else if (D_800A32AC[0] & 0x2000) {
+        moving = -1;
+        if (d->unk25C < -5) {
+            d->unk25C = func_800437C8(d->unk25C, -0x20, 4);
+        } else {
+            d->unk25C = -6;
+        }
+        d->unk258 += d->unk25C;
+        func_80024EF0(walk);
+        func_80024EF0((Anim *)&d->anim2);
+        d->unk25A = func_80043814(d->unk25A, 0x270, 0x80);
+        func_80024EA0(walk, 7, 0, 0xF6, 8);
+    } else {
+        d->unk25C = func_800437C8(d->unk25C, 0, 8);
+        d->unk258 += d->unk25C;
+        d->unk25A = func_80043814(d->unk25A, -0x80, 0x80);
+        func_80024EA0(walk, 8, 0, 0, 8);
+        func_80024EF0(walk);
+    }
+    if (moving) {
+        u16 frame = ((u16 *)D_800A353C[walk->id].p)[10];
+
+        if (D_800A2BDC == 0) {
+            if (frame < walk->time) {
+                sound[0] = 0x21;
+                sound[1] = 0x800;
+                sound[2] = -0x400;
+                sound[3] = 0x400;
+                sound[4] = 0;
+                sound[5] = 0;
+                func_8004FB78(sound);
+                D_800A2BDC = 1;
+            }
+        } else if (D_800A2BDC == 1) {
+            if (walk->time < frame) {
+                sound[0] = 0x21;
+                sound[1] = 0x800;
+                sound[2] = 0x400;
+                sound[3] = 0x400;
+                sound[4] = 0;
+                sound[5] = 0;
+                func_8004FB78(sound);
+                D_800A2BDC = 0;
+            }
+        }
+    }
+    d->unk2 = func_800437C8(d->unk2, 0x800, 0x40);
+    delta = (s32)((d->unk0 - d->unk258 - d->unk2DE * 50) << 20) >> 20;
+    if (delta != 0) {
+        step = delta >> 3;
+        if (step == 0) {
+            step = delta < 0 ? -1 : 0;
+            if (delta >= 2) {
+                step = 1;
+            }
+        }
+        d->unk0 -= step;
+    }
+    func_80062F8C(d->unk0, d->unk2);
+    D_800A3344 = RotTransPers(&D_800A2F04, (s32 *)&v, &D_800A2EFC, &D_800A3394);
+    func_800627B8();
+    func_80062A78();
+    pos.vy = 0;
+    pos.vz = d->unk2E2;
+    scale = 0x1000;
+    if (d->unk2E2 > 0x10C0) {
+        scale = 0x1000 - (d->unk2E2 - 0x10C0) * 8;
+        if (scale > 0x1000) {
+            scale = 0x1000;
+        }
+    }
+    i = 25;
+    do {
+        if (d->unk292[i] == 0) {
+            rot.vy = -i * 0x9D;
+            func_80043E14(&rot, &pos, &D_800A2F04, &v);
+            z = func_80061A58(&v);
+            if (z < 0x800) {
+                z = 0x800;
+            }
+            z = (z * scale) >> 12;
+            if (d->unk2E0 == 0) {
+                ((Anim *)&d->anim0)->time = d->unk2EA[i];
+            }
+            delta = (s32)((rot.vy - d->unk258 + 0x800) << 20) >> 20;
+            if (delta < 0) {
+                delta = -delta;
+            }
+            if (delta < 0x4E) {
+                d->unk2AC[i] = 0xFF;
+                sel = i;
+                selAngle = rot.vy;
+                selPos.vx = v.vx;
+                selPos.vy = v.vy;
+                selPos.vz = v.vz;
+            }
+            func_80024B28((Obj80024D00 *)&d->anim0, i % D_800A324C);
+            r = func_8002501C(&v, &rot, z, 0, (Anim *)&d->anim0);
+            if (D_800A326C >= 9 && r >= 8) {
+                ot = &D_800A32E4[D_800A326C];
+                if (ot >= D_800A32E4 && ot < &D_800A32E4[0x9FF]) {
+                    AddPrims(ot, D_800A2FAC + 0x14, D_800A2FAC);
+                }
+                func_800620A8(&v, i + 0x41, d->unk25E[i], D_800A3344, -(sel == i));
+            }
+            if (d->unk2AC[i] != 0) {
+                d->unk2EA[i] = func_800437C8(d->unk2EA[i], func_80061A30(((Anim *)&d->anim0)->id) / 2, 0x300);
+                if (d->unk2EA[i] == func_80061A30(((Anim *)&d->anim0)->id) / 2) {
+                    d->unk2AC[i] = 0;
+                }
+            } else {
+                d->unk2EA[i] = func_800437C8(d->unk2EA[i], 0, 0x200);
+            }
+        }
+    } while (i-- != 0);
+    if ((D_800A343C[0] & 0x40) && d->unk2E0 != 2) {
+        d->unk2E0 = 0;
+        if (sel != -1 && d->unk2DE != 8) {
+            d->unk2C6[d->unk2DE] = sel + 'A';
+            d->unk2CE[d->unk2DE] = selAngle;
+            d->unk292[sel] = 0xFF;
+            d->unk2AC[sel] = 0;
+            d->unk2EA[sel] = 0;
+            d->unk218[d->unk2DE].unk2 = selAngle + 0x800;
+            d->unk218[d->unk2DE].unk0 = -0x780;
+            func_80061C90(sel, 0);
+            d->unk2DE++;
+            sound[0] = 6;
+            sound[1] = 0x3FFF;
+            sound[2] = 0x400;
+            sound[3] = 0x400;
+            sound[4] = 0;
+            sound[5] = 0;
+            func_8004FB78(sound);
+        }
+    }
+    if ((D_800A343C[0] & 0x20) || (D_800A343C[0] & 0x10)) {
+        if (d->unk2DE != 0) {
+            n = --d->unk2DE;
+            func_80061FF4(d->unk2C6[n], d->unk218[n].unk0, d->unk218[n].unk2);
+            sound[0] = (s16)func_8001E9DC(3) + 0x29;
+            sound[1] = 0x3FFF;
+            sound[2] = 0x400;
+            sound[3] = (s16)func_8001E9DC(0xC0) + 0x3A0;
+            sound[4] = 0;
+            sound[5] = 0;
+            func_8004FB78(sound);
+        }
+    }
+}
+#endif
 
 INCLUDE_SDATA("asm/dh1/nonmatchings/dh1", D_800A2BD4);
 
@@ -30638,33 +30928,6 @@ void func_80063DEC(void) {
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_80063E0C);
 #else
-typedef struct {
-    s16 unk0;
-    s16 pad2;
-    s32 unk4;
-    Unk8005E91C_Anim anim0;
-    Unk8005E91C_Anim anim1;
-    Unk8005E91C_Anim anim2;
-    Unk8005E91C_Anim anims[8];
-    u8 pad218[0x40];
-    s16 unk258;
-    s16 unk25A;
-    s16 unk25C;
-    u8 pad25E[0x34];
-    u8 unk292[26];
-    u8 unk2AC[26];
-    u8 pad2C6[0x18];
-    s16 unk2DE;
-    s16 unk2E0;
-    s16 unk2E2;
-    s16 unk2E4;
-    s16 unk2E6;
-    s16 unk2E8;
-    s16 unk2EA[26];
-    s16 unk31E;
-    s16 unk320;
-} Unk80063E0C;
-
 extern void func_800630D0(void);
 
 void func_80063E0C(void) {
