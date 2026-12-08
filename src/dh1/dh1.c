@@ -5951,7 +5951,8 @@ typedef struct Unk80045164 {
     s16 unk28;
     u8 pad2A[2];
     s16 state;
-    u8 pad2E[0x26];
+    s16 unk2E;
+    u8 pad30[0x24];
     Unk80045164_54 *unk54;
     s16 unk58;
     s16 unk5A;
@@ -5979,18 +5980,27 @@ typedef struct Unk80045164 {
     s16 unkF0;
     s16 unkF2;
     s16 unkF4;
-    u8 padF6[0x1A];
+    u8 padF6[0xC];
+    s16 unk102;
+    u8 pad104[0xC];
     s16 unk110;
-    u8 pad112[4];
+    u8 pad112[2];
+    s16 unk114;
     u8 unk116;
-    u8 pad117[0xD];
+    u8 pad117;
+    s16 unk118;
+    u8 pad11A[2];
+    s16 unk11C;
+    u8 pad11E[6];
     struct Task *unk124;
     s16 unk128;
-    u8 pad12A[0x2A];
+    u8 pad12A[0x22];
+    s16 unk14C;
+    u8 pad14E[6];
     s16 unk154;
     s16 unk156;
     s16 unk158;
-    u8 pad15A[2];
+    s16 unk15A;
     s16 unk15C;
     s16 unk15E;
     s16 unk160;
@@ -9765,9 +9775,113 @@ void func_80039778(SVECTOR *pos, SVECTOR *rot, void *model, s16 kind) {
 }
 #endif
 
+// NON_MATCHING: one instruction placed differently and two registers, 4 lines
+#ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_80039858);
+#else
+extern s16 D_801C1EF6;
+extern s16 D_800A61B0[];
+extern s16 D_800A328C;
+extern struct Task *volatile D_801F7D58;
+extern s16 D_801C1EF4;
+void func_8003BA6C(void);
 
+void func_80039858(void) {
+    Unk80045164 *obj = (Unk80045164 *)D_800A317C->vals;
+    s16 anims[5] = { 0x1B, 0x18, 0x19, 0x1A, 0x1C };
+    s32 params[6];
+    s16 *ids;
+    Unk80045164 *o;
+    s16 id;
+    s16 n;
+    s16 speed;
+
+    func_80031320(obj);
+    func_800514D8((SVECTOR *)obj, &obj->model.rot, obj->unk102);
+    obj->unk94.x = obj->pos.x;
+    obj->unk94.y = obj->pos.y;
+    obj->unk94.z = obj->pos.z;
+    ids = &obj->unk114;
+    if (obj->unk28 == 15 || obj->unk28 == 17) {
+        func_8003BA6C();
+    }
+    func_80024DA8(&obj->anim, anims[(s16)func_8001E9DC(5)], 0, 0xA4, 1);
+    obj->anim.unk14 = 1;
+    obj->unk2E = 100;
+    obj->unkD4 = 0;
+    switch (obj->unk28) {
+    case 4:
+        id = ids[2];
+        break;
+    case 8:
+    case 18:
+        id = ids[1];
+        break;
+    case 1:
+        if (obj->unk124 != NULL) {
+            o = (Unk80045164 *)obj->unk124->vals;
+            o->unk114 = obj->unk11C;
+            o->unk14C = -1;
+            o->unk124 = NULL;
+        }
+        id = 0;
+        break;
+    case 6:
+    case 12:
+    case 15:
+    case 16:
+    case 17:
+        D_801F7D58 = NULL;
+        D_800A328C = 0;
+    default:
+        id = 0;
+        break;
+    }
+    if (id != 0) {
+        D_800A61B0[id] = -1;
+    }
+    if (obj->unk94.f2A > 20) {
+        params[0] = 0x22;
+        params[1] = func_80050974((SVECTOR *)obj, 0x3000);
+        params[2] = func_800508F0((SVECTOR *)obj) * 4;
+        params[3] = 0x580;
+        params[4] = 0;
+        params[5] = 0;
+        func_8004FB78(params);
+        func_8003D8EC(obj, -1);
+        func_8005A22C((SVECTOR *)obj, 0x800);
+        D_800A317C->vals->vals[1] = 3;
+        D_800A317C->func = func_8003BAD8;
+    } else {
+        func_80041104(obj);
+        if (obj->unk15A == 1) {
+            n = 0x2B;
+        } else {
+            n = func_8001E9DC(2) + 0x29;
+        }
+        speed = func_8001E9DC(0xC0) + 0x3A0 + D_801C1EF6;
+        params[0] = n;
+        params[1] = func_80050974((SVECTOR *)obj, 0x3FFF);
+        params[2] = func_800508F0((SVECTOR *)obj) * 4;
+        params[3] = speed;
+        params[4] = 0;
+        params[5] = 0;
+        func_8004FB78(params);
+        func_8005A22C((SVECTOR *)obj, 0);
+        D_800A317C->func = func_8003961C;
+    }
+    if (D_801C1EF4 != 0) {
+        obj->unk116 = 100;
+        obj->state = 8;
+    } else {
+        obj->unk116 = 0;
+    }
+}
+#endif
+
+#ifndef NON_MATCHING
 INCLUDE_RODATA("asm/dh1/nonmatchings/dh1", jtbl_8007A9F0);
+#endif
 
 INCLUDE_RODATA("asm/dh1/nonmatchings/dh1", D_8007AA38);
 
