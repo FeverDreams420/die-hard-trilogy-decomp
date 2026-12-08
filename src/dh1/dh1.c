@@ -14571,7 +14571,71 @@ void func_80042570(Unk800436E4_Probe *probe) {
 INCLUDE_RODATA("asm/dh1/nonmatchings/dh1", jtbl_8007AD3C);
 #endif
 
+// NON_MATCHING: the original frame is 0x24 bytes larger (unused locals); stack slots, registers, about 55 lines
+#ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_80042DD0);
+#else
+extern s16 D_80080CB8[];
+extern Grid D_800A79F0;
+
+s16 func_80042DD0(Unk8002A35C *from, Unk8002A35C *to, s32 strict) {
+    Unk800436E4_Probe probe;
+    GridCell *cell;
+    Unk800584A4 *e;
+    u32 dist;
+    s32 steps;
+    s16 dx, dy, dz;
+    s16 i, f;
+
+    probe.unk18 = 200;
+    probe.unk1C = 100;
+    probe.unk20 = 200;
+    probe.unkA = 0;
+    probe.hit = 0;
+    probe.unk28 = 1;
+    probe.unk34 = 0;
+    dx = from->x - to->x;
+    dz = from->z - to->z;
+    dy = from->y - to->y;
+    dist = SquareRoot0(dx * dx + dz * dz);
+    if (dist > 0x1800) {
+        return 0;
+    }
+    steps = 1;
+    if (dist > 1000) {
+        steps = 3;
+    }
+    if (dist > 2400) {
+        steps = 7;
+    }
+    if (dist > 5000) {
+        steps = 15;
+    }
+    for (i = 0; i < steps; i++) {
+        f = D_80080CB8[i];
+        probe.x = from->x - ((dx * f) >> 12);
+        probe.y = from->y - ((dy * f) >> 12) + 0x280;
+        probe.hit = 0;
+        probe.z = from->z - ((dz * f) >> 12);
+        func_80041C48(&probe);
+        if (probe.hit != 0) {
+            return 0;
+        }
+        func_80042570(&probe);
+        if (probe.hit != 0) {
+            cell = D_800A79F0.cells + D_800A79F0.w * (s16)((probe.z >> 9) + D_800A79F0.z) +
+                   (s16)((probe.x >> 9) + D_800A79F0.x);
+            if (cell->unk4 != NULL) {
+                e = &D_800A3564[cell->unkA];
+                if (e->unk2A != 0 && ((s16)strict == 0 || (e->unk28 >> 8) >= 0x10)) {
+                    return 0;
+                }
+            }
+        }
+    }
+    return -1;
+}
+#endif
 
 extern void func_8004161C(SVECTOR *a, SVECTOR *b, s16 c);
 
@@ -17540,7 +17604,7 @@ typedef struct {
     s16 unk154;
 } Unk800493D0;
 
-extern s16 func_80042DD0(Unk800493D0 *obj, Unk8002A35C *target, s32 arg2);
+extern s16 func_80042DD0();
 extern void func_8004566C(void);
 
 s32 func_800493D0(Unk800493D0 *obj) {
