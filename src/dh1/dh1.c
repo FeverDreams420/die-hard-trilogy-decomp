@@ -19624,7 +19624,148 @@ void func_8004FB38(void) {
     D_800A33DC = 0;
 }
 
+// NON_MATCHING: voice search and volume split laid out differently; the original also stores the half volume to both channels first, about 100 lines
+#ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_8004FB78);
+#else
+typedef struct {
+    s32 addr;
+    u16 unk4;
+    u16 unk6;
+    u16 unk8;
+    u16 unkA;
+    u16 unkC;
+    u8 unkE;
+    u8 padF;
+    u16 unk10;
+    u16 unk12;
+    u16 unk14;
+    u16 unk16;
+    u16 unk18;
+    u16 unk1A;
+    u16 unk1C;
+    u16 unk1E;
+} SoundSlot;
+
+extern SoundSlot D_801F985C[];
+extern u16 D_800A2AE0;
+
+s32 func_8004FB78(s32 *params) {
+    SpuVoiceAttr attr;
+    SoundSlot *s;
+    VoiceState *v;
+    s32 i;
+    u8 voice;
+    u16 best;
+    s32 vol, pan, pitch, half, d;
+    s16 end;
+
+    if (D_800A350C->unk178C != 0) {
+        params[2] = 0;
+    }
+    s = &D_801F985C[params[0]];
+    if ((u16)D_800A33DC > 0x7FFF) {
+        D_800A33DC += 0x8000;
+        for (i = 0, v = D_801C1F14; i < 24; i++, v++) {
+            if ((u16)v->unk0 > 0x7FFF) {
+                if ((u16)v->unk0 != 0xFFFF) {
+                    v->unk0 += 0x8000;
+                }
+            } else {
+                v->unk0 = 0;
+            }
+        }
+    }
+    if ((s->unkC & 1) && (u16)D_801C1F14[s->unkE].unk4 == params[0]) {
+        voice = 0xFF;
+        if ((u16)D_800A33DC >= (u16)D_801C1F14[s->unkE].unk0) {
+            voice = s->unkE;
+        }
+    } else {
+        best = s->unk4;
+        voice = 0xFF;
+        for (i = 0, v = D_801C1F14; i < 24; i++, v++) {
+            if ((u16)D_800A33DC >= (u16)v->unk0) {
+                break;
+            }
+            if ((u16)v->unk0 == 0xFFFF) {
+                d = SpuGetKeyStatus(1 << i);
+                if (d == 3 || d == 0) {
+                    break;
+                }
+            }
+            if ((u16)v->unk2 < best) {
+                best = v->unk2;
+                voice = i;
+            }
+        }
+        if (i < 24) {
+            voice = i;
+        }
+    }
+    if (voice == 0xFF) {
+        return -1;
+    }
+    s->unkE = voice;
+    vol = params[1];
+    pan = params[2];
+    v = &D_801C1F14[voice];
+    if (vol == -1) {
+        vol = s->unk8;
+    }
+    pitch = params[3];
+    vol = func_800296F8(0, vol, D_800A350C->unk1786);
+    if (pitch == -1) {
+        pitch = s->unkA;
+    }
+    if (s->unkC & 4) {
+        v->unk0 = -1;
+    } else if (s->unkC & 2) {
+        v->unk0 = s->unk6 + D_800A33DC;
+    } else {
+        end = D_800A33DC + (s->unk6 << 12) / pitch;
+        v->unk0 = end;
+        if (params[5] != 0) {
+            v->unk0 = end + 0x3C;
+        }
+    }
+    v->unk2 = s->unk4;
+    half = vol >> 1;
+    v->id = D_800A2AE0;
+    D_800A2AE0++;
+    v->unk4 = params[0];
+    SpuSetKey(0, 1 << voice);
+    attr.mask = 0xFF93;
+    d = func_800296F8(0, half, pan < 0 ? -pan : pan);
+    if (pan < 0) {
+        attr.volume.left = half + d;
+        attr.volume.right = half - d;
+    } else {
+        attr.volume.left = half - d;
+        attr.volume.right = half + d;
+    }
+    attr.voice = 1 << voice;
+    attr.addr = s->addr;
+    if (s->unkC & 4) {
+        attr.loop_addr = s->addr;
+        attr.mask |= 0x10000;
+    }
+    attr.pitch = pitch;
+    attr.a_mode = 1;
+    attr.s_mode = 1;
+    attr.r_mode = 3;
+    attr.ar = 0x20;
+    attr.dr = 0;
+    attr.sr = 0;
+    attr.rr = 2;
+    attr.sl = 0xF;
+    SpuSetKeyOnWithAttr(&attr);
+    v->left = attr.volume.left;
+    v->right = attr.volume.right;
+    SpuSetReverbVoice(params[4] != 0, 1 << voice);
+    return voice | (v->id << 8);
+}
+#endif
 
 void func_8004FFE0(int volume, int pan) {
     SpuCommonAttr attr;
@@ -19803,26 +19944,6 @@ typedef struct {
     Unk800504F0_Entry entries[1];
 } Unk800504F0;
 
-typedef struct {
-    s32 addr;
-    u16 unk4;
-    u16 unk6;
-    u16 unk8;
-    u16 unkA;
-    u16 unkC;
-    u8 unkE;
-    u8 padF;
-    u16 unk10;
-    u16 unk12;
-    u16 unk14;
-    u16 unk16;
-    u16 unk18;
-    u16 unk1A;
-    u16 unk1C;
-    u16 unk1E;
-} SoundSlot;
-
-extern SoundSlot D_801F985C[];
 extern u16 D_80080DB0[];
 
 s32 func_800504F0(s32 slot, void *arg1) {
