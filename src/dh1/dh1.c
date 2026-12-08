@@ -23140,20 +23140,22 @@ void func_80050844(void) {
     }
 }
 
-// NON_MATCHING: D_800A2FC6 loaded with lh instead of lhu, and the original copies the wrapped value twice, 5 lines
+// NON_MATCHING: the original keeps the wrapped angle in three registers and computes 0x400 - (ad - 0x400) unfolded, 5 lines
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_800508F0);
 #else
 s16 func_800508F0(SVECTOR *pos) {
-    s32 d = (func_80028B04((Unk8002A35C *)pos, (Unk8002A35C *)D_801F7D44->vals) - D_800A2FC6) << 20 >> 20;
+    s16 ang = func_80028B04((Unk8002A35C *)pos, (Unk8002A35C *)D_801F7D44->vals) - D_800A2FC6;
+    s32 d = ang << 20 >> 20;
+    s16 r = d;
     s32 ad = d < 0 ? -d : d;
 
     if (d > 0x400) {
-        d = 0x400 - (ad - 0x400);
+        r = 0x400 - (ad - 0x400);
     } else if (d < -0x400) {
-        d = ad - 0x800;
+        r = ad - 0x800;
     }
-    return d;
+    return r;
 }
 #endif
 
