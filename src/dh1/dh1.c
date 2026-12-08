@@ -8254,7 +8254,61 @@ void func_80036644(void *arg0, void *arg1, Unk800584A4 *self) {
     func_80032344((Unk80032344 *)&D_800A3564[self->unkA], 1);
 }
 
+// NON_MATCHING: registers and scheduling in both loops; the original reads the row width through a pointer, about 115 lines
+#ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_80036688);
+#else
+typedef struct {
+    s16 x;
+    s16 y;
+    s16 z;
+    u8 pad6[0x1E];
+    u16 col;
+    u16 row;
+} Unk80036688;
+
+extern u16 D_800A79FE;
+
+void func_80036688(Unk80036688 *obj) {
+    u16 *cell;
+    s16 col, row, h, i;
+
+    obj->x &= ~0x1FF;
+    obj->z &= ~0x1FF;
+    D_800A79F0.cells[D_800A79F0.w * obj->row + obj->col].unk4 = NULL;
+    col = (obj->x >> 8) + D_800A79F0.x * 2;
+    row = (obj->z >> 8) + D_800A79F0.z * 2;
+    h = 0xE80;
+    for (i = 0; i < 6; i++) {
+        cell = D_800A2F5C + (col + D_800A79FE * (row - 1)) * 5;
+        cell[3] = h;
+        cell[0] = h;
+        cell[2] = h + 0x100;
+        cell[1] = h + 0x100;
+        cell = D_800A2F5C + (col + D_800A79FE * row) * 5;
+        cell[3] = h;
+        cell[0] = h;
+        cell[2] = h + 0x100;
+        cell[1] = h + 0x100;
+        cell = D_800A2F5C + (col + D_800A79FE * (row + 1)) * 5;
+        cell[3] = h;
+        cell[0] = h;
+        cell[2] = h + 0x100;
+        cell[1] = h + 0x100;
+        col++;
+        h += 0x100;
+    }
+    for (i = 0; i < 2; i++) {
+        cell = D_800A2F5C + (col + D_800A79FE * (row - 1)) * 5;
+        cell[2] = cell[1] = cell[3] = cell[0] = h;
+        cell = D_800A2F5C + (col + D_800A79FE * row) * 5;
+        cell[2] = cell[1] = cell[3] = cell[0] = h;
+        cell = D_800A2F5C + (col + D_800A79FE * (row + 1)) * 5;
+        cell[2] = cell[1] = cell[3] = cell[0] = h;
+        col++;
+    }
+}
+#endif
 
 void func_80036918(Unk80036918 *p, s16 type, s16 flag) {
     s16 idx;
