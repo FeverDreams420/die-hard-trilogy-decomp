@@ -30502,7 +30502,67 @@ void func_8006A248(Unk80055074 *obj) {
     func_80020300();
 }
 
+// NON_MATCHING: registers only: obj and card0/port swap s1 and s2, 16 lines
+#ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_8006A290);
+#else
+extern long func_8006A920(s16 chan);
+extern u8 D_8007B650[];
+extern u8 D_8008AB18[];
+extern u8 D_8008AD38[];
+extern u8 D_8008B068[];
+extern u8 D_8008B178[];
+
+void func_8006A290(s32 arg0, s16 mode) {
+    Unk80055074 *obj = (Unk80055074 *)arg0;
+    s16 card0;
+    s16 card1;
+    s16 port;
+    s16 ok;
+
+    func_8001FDE4();
+    func_80020340();
+    func_80069A14();
+    card0 = func_80069B1C(0);
+    card1 = func_80069B1C(0x10);
+    D_800A337C = mode;
+    if (mode == 1) {
+        card1 = 0;
+    } else if (mode == 2) {
+        card0 = 0;
+    }
+    if (card0 && card1) {
+        func_80069BD4();
+        obj->unk18 = (s32)D_8008AB18;
+    } else if (!card0 && !card1) {
+        func_80069BD4();
+        obj->unk18 = (s32)D_8008AD38;
+    } else {
+        port = (card0 == 0) << 4;
+        if ((s16)func_8006A920(port) == 0) {
+            func_80069BD4();
+            obj->unk18 = (s32)D_8008B068;
+        } else if (D_800A323C == 0 && (s16)func_8006A1A8(port) != 0) {
+            func_80069BD4();
+            obj->unk18 = (s32)D_8008B178;
+        } else {
+            D_800A323C = 0;
+            func_8006A6A8();
+            func_80069C3C((s32)D_8007B650, port);
+            ok = func_80069C84((s32)D_8007B650, (u8 *)D_800A350C, 0x1800, port);
+            func_80069BD4();
+            if (ok != 0) {
+                obj->unk18 = (s32)D_8008AC28;
+            } else {
+                obj->unk18 = (s32)D_8008AD38;
+            }
+        }
+    }
+    func_80054FEC(obj);
+    func_8001FD58();
+    func_80020300();
+}
+#endif
 
 extern u8 D_801C1B9C[];
 
