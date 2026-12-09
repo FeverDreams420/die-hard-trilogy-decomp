@@ -16886,7 +16886,7 @@ void func_80042570(Unk800436E4_Probe *probe) {
 INCLUDE_RODATA("asm/dh1/nonmatchings/dh1", jtbl_8007AD3C);
 #endif
 
-// NON_MATCHING: frame matches; registers (s5/s6), the D_800A79F0 field base register, and the strict/unk28 test branch layout, about 25 lines
+// NON_MATCHING: frame matches; dz/dy sit in s6/s5 swapped, the strict copy to s7 is scheduled early, and the distance test's return 0 is not merged into the later one, 14 lines
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_80042DD0);
 #else
@@ -16902,6 +16902,8 @@ s16 func_80042DD0(Unk8002A35C *from, Unk8002A35C *to, s32 strict) {
     s32 steps;
     s16 dx, dy, dz;
     s16 i, f;
+    s16 gx, gz;
+    s16 hi;
 
     probe.unk18 = 200;
     probe.unk1C = 100;
@@ -16939,12 +16941,16 @@ s16 func_80042DD0(Unk8002A35C *from, Unk8002A35C *to, s32 strict) {
         }
         func_80042570(&probe);
         if (probe.hit != 0) {
-            cell = D_800A79F0.cells + D_800A79F0.w * (s16)((probe.z >> 9) + D_800A79F0.z) +
-                   (s16)((probe.x >> 9) + D_800A79F0.x);
+            gx = (probe.x >> 9) + D_800A79F0.x;
+            gz = (probe.z >> 9) + D_800A79F0.z;
+            cell = D_800A79F0.cells + D_800A79F0.w * gz + gx;
             if (cell->unk4 != NULL) {
                 e = &D_800A3564[cell->unkA];
-                if (e->unk2A != 0 && ((s16)strict == 0 || (e->unk28 >> 8) >= 0x10)) {
-                    return 0;
+                if (e->unk2A != 0) {
+                    hi = e->unk28 >> 8;
+                    if ((s16)strict == 0 || hi >= 0x10) {
+                        return 0;
+                    }
                 }
             }
         }
