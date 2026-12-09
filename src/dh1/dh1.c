@@ -34273,10 +34273,6 @@ void func_80067E60(u8 c) {
     D_800A7FF0[D_800A2C08] = c;
 }
 
-// NON_MATCHING: registers only: i and the entry pointer swap t0/a3 in the outer loop, 5 lines
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_80067EA0);
-#else
 typedef struct {
     u8 code[16];
     void (*func)(s16 arg);
@@ -34321,27 +34317,24 @@ s32 func_80067EA0(void) {
         return 0;
     }
     i = 0;
-next:
-    k = D_800A2C08;
-    if (D_80085388[i].code[0] == 0) {
-        return 0;
-    }
-    for (j = 0; j < 16; j++) {
-        if (D_80085388[i].code[j] == 0) {
-            goto found;
+    while (1) {
+        k = D_800A2C08;
+        if (D_80085388[i].code[0] == 0) {
+            return 0;
         }
-        if (D_80085388[i].code[j] != D_800A7FF0[k]) {
-            break;
+        for (j = 0; j < 16; j++) {
+            if (D_80085388[i].code[j] == 0) {
+                D_80085388[i].func(D_80085388[i].arg);
+                return -1;
+            }
+            if (D_80085388[i].code[j] != D_800A7FF0[k]) {
+                break;
+            }
+            k = (k - 1) % 16;
         }
-        k = (k - 1) % 16;
+        i++;
     }
-    i++;
-    goto next;
-found:
-    D_80085388[i].func(D_80085388[i].arg);
-    return -1;
 }
-#endif
 
 typedef struct {
     u8 pad0[0x18];
