@@ -2445,7 +2445,7 @@ extern unsigned short D_801FC0D8[16];
 extern void SetFarColor(long r, long g, long b);
 extern int func_800296F8(s32 a, s32 b, s32 t);
 
-void func_80023270(unsigned short *src, s16 t, u8 r, u8 g, u8 b) {
+void func_80023270(unsigned short *src, s16 t, u8 r, u8 g, u8 b, s32 unused) {
     unsigned short *dst;
     u8 col[3];
     unsigned short i;
@@ -15649,8 +15649,6 @@ void func_8003F9F8(void) {
     d->step++;
 }
 
-INCLUDE_RODATA("asm/dh1/nonmatchings/dh1", D_8007AC90);
-
 extern void LoadTPage(void *pix, s32 tp, s32 abr, s16 x, s32 y, s32 w, s32 h);
 
 void func_8003FCC8(void) {
@@ -15820,10 +15818,6 @@ void func_80040010(void *file) {
     }
 }
 
-// NON_MATCHING: the original passes a sixth argument (0) that 0x80023270 never reads; needs a 6-argument declaration, 4 lines
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_80040160);
-#else
 void func_80040160(void) {
     Unk8003FD70 *d = (Unk8003FD70 *)D_800A317C->vals;
     RECT rect;
@@ -15836,7 +15830,7 @@ void func_80040160(void) {
     rect.y = d->unkE;
     n = 0;
     do {
-        func_80023270(d->unk1C, 0, 0x20, 0x20, 0x20);
+        func_80023270(d->unk1C, 0, 0x20, 0x20, 0x20, 0);
         rect.x = d->unkC;
         d->unkC += 16;
         LoadImage(&rect, (u32 *)D_801FC0D8);
@@ -15847,9 +15841,9 @@ void func_80040160(void) {
         j = 0;
         for (i = 0; i < 8; i++) {
             if (levels[j] < 0) {
-                func_80023270(d->unk1C, -levels[j], 0xFF, 0xFF, 0xFF);
+                func_80023270(d->unk1C, -levels[j], 0xFF, 0xFF, 0xFF, 0);
             } else {
-                func_80023270(d->unk1C, levels[j], 0x20, 0x20, 0x20);
+                func_80023270(d->unk1C, levels[j], 0x20, 0x20, 0x20, 0);
             }
             rect.x = d->unkC;
             d->unkC += 16;
@@ -15871,7 +15865,6 @@ void func_80040160(void) {
         D_800A317C->func = func_8003FD70;
     }
 }
-#endif
 
 typedef struct {
     SVECTOR pos;
