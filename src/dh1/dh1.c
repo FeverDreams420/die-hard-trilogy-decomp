@@ -8603,10 +8603,6 @@ void func_80031ED0(SVECTOR *pos, SVECTOR *rot, s16 color) {
     PopMatrix();
 }
 
-// NON_MATCHING: the original copies a1 into v1 and t0 before the loop (two extra moves), ours uses a1 directly; dst in v1 alone gets 3 lines, 7 lines
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_8003219C);
-#else
 typedef struct {
     SVECTOR *v[4];
     u16 unk10;
@@ -8634,14 +8630,20 @@ extern Unk8002A35C D_800A2A10;
 void *func_8003219C(void *src, void *dst) {
     Unk8003219C_Src *m = src;
     Unk8003219C_Dst *out = dst;
-    Unk8003219C_Face *f = out->faces;
-    Unk8003219C_Face *sf = m->faces;
-    s32 n = m->nfaces;
-    s32 nv = m->nverts;
-    SVECTOR *v = (SVECTOR *)&f[n];
+    Unk8003219C_Face *f;
+    Unk8003219C_Face *sf;
+    s32 n;
+    s32 nv;
+    SVECTOR *v;
     SVECTOR *sv;
     s32 idx;
 
+    dst = (u8 *)dst + 8;
+    n = m->nfaces;
+    nv = m->nverts;
+    v = (SVECTOR *)((Unk8003219C_Face *)dst + n);
+    f = dst;
+    sf = m->faces;
     out->verts = v;
     out->nverts = nv;
     out->nfaces = n;
@@ -8672,7 +8674,6 @@ void *func_8003219C(void *src, void *dst) {
     }
     return v;
 }
-#endif
 
 typedef struct {
     SVECTOR pos;
