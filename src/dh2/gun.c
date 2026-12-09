@@ -80,7 +80,15 @@ void GUN_OBJ_18(void) {
 }
 #endif
 
-INCLUDE_ASM("asm/dh2/nonmatchings/gun", GUN_OBJ_8C);
+// OTHER_COMPILER: built with another compiler (src/dh2/lib/GUN_OBJ_8C.s); the C is for the port
+#ifndef NON_MATCHING
+INCLUDE_ASM("src/dh2/lib", GUN_OBJ_8C);
+#else
+void GUN_OBJ_8C(volatile s32 n) {
+    while (n--) {
+    }
+}
+#endif
 
 INCLUDE_ASM("asm/dh2/nonmatchings/gun", GUN_OBJ_C8);
 
