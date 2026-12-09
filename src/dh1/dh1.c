@@ -27997,7 +27997,7 @@ s16 config;
     return out;
 }
 
-// NON_MATCHING: the unused 2-byte local array (D_800A2B58) is left out; scheduling
+// NON_MATCHING: registers (s1-s3) and scheduling of the probe copies; stack layout matches, about 52 lines
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_8005ABA8);
 #else
@@ -28056,8 +28056,9 @@ void func_8005ABA8(Unk8005ABA8 *obj) {
     s16 floor;
     s16 ground;
     s16 landed;
+    SVECTOR unused[3];
+    char nl[2] = "\r\n";
 
-    /* the original also keeps an unused 2-byte local array here, set from D_800A2B58 */
     func_80039518((Unk80045EF4 *)obj);
     obj->x += obj->unk3C;
     obj->z += obj->unk44;
