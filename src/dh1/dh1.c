@@ -33920,7 +33920,7 @@ INCLUDE_SDATA("asm/dh1/nonmatchings/dh1", D_800A2C30);
 
 INCLUDE_SDATA("asm/dh1/nonmatchings/dh1", D_800A2C38);
 
-// NON_MATCHING: registers and scheduling, about 50 lines
+// NON_MATCHING: registers and scheduling, about 18 lines
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_80067670);
 #else
@@ -34023,8 +34023,8 @@ void func_80067670(Unk80067670_Spawn *spawn) {
     obj->car = car;
     n = spawn->route * 2;
     cnt = spawn->route * 2 + 1;
-    obj->count = ((s32 *)D_800A32EC)[cnt];
     src = D_800A32EC + ((s32 *)D_800A32EC)[n];
+    obj->count = ((s32 *)D_800A32EC)[cnt];
     if (D_800A329C != 0) {
         start = 0;
     } else {
@@ -34069,8 +34069,8 @@ void func_80067670(Unk80067670_Spawn *spawn) {
         D_800A3174 = -1;
         D_800A30C4 = -1;
         D_800A34F8 = 0x600;
-        *(s16 *)(player + 0x22) = 0x100;
         D_800A3574 = car->unk62;
+        *(s16 *)(player + 0x22) = 0x100;
     } else {
         obj->unk11A = 1;
     }
