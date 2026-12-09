@@ -26,7 +26,10 @@ typedef struct GunIntRP {
     s32 unk;
 } GunIntRP;
 
+extern volatile SioPort *D_80087A08;
+extern s32 D_800B5ACC;
 extern s32 D_800B5CF0;
+void GUN_OBJ_8C(s32 n);
 
 // OTHER_COMPILER: built with another compiler (src/dh3/lib/GUN_OBJ_0.s); the C is for the port
 #ifndef NON_MATCHING
@@ -40,7 +43,26 @@ s32 GUN_OBJ_0(s32 x) {
 }
 #endif
 
-INCLUDE_ASM("asm/dh3/nonmatchings/gun", GUN_OBJ_18);
+// OTHER_COMPILER: built with another compiler (src/dh3/lib/GUN_OBJ_18.s); the C is for the port
+#ifndef NON_MATCHING
+INCLUDE_ASM("src/dh3/lib", GUN_OBJ_18);
+#else
+void GUN_OBJ_18(void) {
+    volatile SioPort *sio = D_80087A08;
+
+    sio->ctrl = 0x40; /* reset */
+    sio->baud = 0x88;
+    sio->mode = 0xD;
+    sio->ctrl = 0;
+    GUN_OBJ_8C(10);
+    sio->ctrl = 2;
+    GUN_OBJ_8C(10);
+    sio->ctrl = 0x2002;
+    GUN_OBJ_8C(10);
+    sio->ctrl = 0;
+    D_800B5ACC = 0;
+}
+#endif
 
 INCLUDE_ASM("asm/dh3/nonmatchings/gun", GUN_OBJ_8C);
 
