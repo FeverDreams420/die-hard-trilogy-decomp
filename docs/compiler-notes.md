@@ -459,6 +459,7 @@ Patterns that turned a near-miss into a match. Each names the DH1 function where
 | A global load kept after struct-field stores in the original, hoisted above them in ours | The global is a field of a struct or an element of an array, not a scalar: 0x801C1EF0 is a struct of `s16` settings (`.unk6`, `.unk8`, `.unkA`), 0x800A61B0 is `s16 D_800A61B0[]` (0x80039F98, 0x80046030) |
 | A global's address kept in a saved register (`lui sN; addiu sN`, then `lh 0(sN)`) | Several reads of one struct field (`D_801C1EF0.unk8`), not a scalar (0x8005D1B4) |
 | `func_80023E80(obj, &x, &x)` with `x` at a stack slot that other code also stores to | The out-pointer is a real `s16` local (`tmp`, `next`) used elsewhere, not a separate dummy (0x800666C4, 0x80039B80) |
+| An out-pointer local sits 8 bytes higher than in the original, above an unused local declared after it | A scalar whose address is taken gets its stack slot only when GCC reaches the `&x`, so every local declared earlier is placed first. An array gets its slot at the declaration: `s32 tmp[2]` passed as `tmp` (0x8003A8A4) |
 | `x = f(); x = ((x - (a + b)) << 20) >> 20` with `lhu` of `a`, `b` and no `sll`/`sra` on `f()` | Two statements: `x -= a + b; x = (x << 20) >> 20;`, or an `s16` temporary for the difference (0x800666C4, 0x8004566C) |
 | `obj->unk10A` loaded before an `abs` branch | `if (obj->unk10A > ABS(d))` (0x8004566C) |
 | `addu v1,v0,v1` operand order with a `- 2` folded the wrong way | `func_8001E9DC(4) + (s16)(obj->unkE6 - 2)` stops GCC reassociating the constant (0x8004566C) |
