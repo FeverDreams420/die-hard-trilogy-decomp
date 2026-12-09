@@ -2766,7 +2766,7 @@ typedef struct {
 
 extern Entry16 *D_800A353C;
 
-// NON_MATCHING: registers only: dx/dz init and the loop 3 load order, 4 lines
+// NON_MATCHING: registers only: the original keeps prev (anim + offset after the join in loop 3) in a0, ours in v0; with prev in a0 the rest matches, 4 lines
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_80024240);
 #else
@@ -4649,7 +4649,7 @@ void func_800295B8(Unk80022D60_Face *f) {
 }
 #endif
 
-// NON_MATCHING: maspsx puts a nop after the first mflo that ASPSX leaves out, 1 line
+// NON_MATCHING: no nop after the first mflo; GCC leaves it out only when a code label follows the mflo, so the original has control flow there, 1 line
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_800296F8);
 #else
@@ -8603,7 +8603,7 @@ void func_80031ED0(SVECTOR *pos, SVECTOR *rot, s16 color) {
     PopMatrix();
 }
 
-// NON_MATCHING: the original copies a1 into v1 and t0 before the loop, ours uses a1 directly, 7 lines
+// NON_MATCHING: the original copies a1 into v1 and t0 before the loop (two extra moves), ours uses a1 directly; dst in v1 alone gets 3 lines, 7 lines
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_8003219C);
 #else
