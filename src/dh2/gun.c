@@ -27,9 +27,21 @@ typedef struct GunIntRP {
 } GunIntRP;
 
 extern volatile SioPort *D_80089530;
+extern volatile u32 *D_80089534; /* [0]: I_STAT, [1]: I_MASK */
+extern volatile u32 *D_80089544; /* timer 1 count */
 extern s32 D_800B6828;
+extern s16 *D_800B68B8;   /* line counts, from read_gun_v */
+extern s16 *D_800B68BC;   /* dot counts, from read_gun_h */
+extern u16 D_800B68C0;    /* timer 1 count at the last read */
+extern s8 *D_800B68D0[2]; /* sample count of each gun */
+extern s8 D_800B68D8;     /* selected gun */
+extern s8 D_800B68D9;
+extern s16 *D_800B6EA8[2]; /* (line, dot) pairs of each gun */
 extern s32 D_800B6A7C;
 void GUN_OBJ_8C(s32 n);
+void GUN_OBJ_5D0(s32 port);
+s32 _check_gun_flag(void);
+void _clear_gun_flag(void);
 
 // OTHER_COMPILER: built with another compiler (src/dh2/lib/GUN_OBJ_0.s); the C is for the port
 #ifndef NON_MATCHING
@@ -68,7 +80,31 @@ INCLUDE_ASM("asm/dh2/nonmatchings/gun", GUN_OBJ_8C);
 
 INCLUDE_ASM("asm/dh2/nonmatchings/gun", GUN_OBJ_C8);
 
-INCLUDE_ASM("asm/dh2/nonmatchings/gun", GUN_OBJ_5D0);
+// OTHER_COMPILER: built with another compiler (src/dh2/lib/GUN_OBJ_5D0.s); the C is for the port.
+// Copies the samples taken since the last call to the gun's buffer and rearms the lightpen
+// interrupt.
+#ifndef NON_MATCHING
+INCLUDE_ASM("src/dh2/lib", GUN_OBJ_5D0);
+#else
+void GUN_OBJ_5D0(s32 port) {
+    s32 n;
+    s32 i;
+
+    n = _check_gun_flag();
+    *D_800B68D0[port] = n;
+    if (n != 0) {
+        for (i = 0; i < *D_800B68D0[port]; i++) {
+            D_800B6EA8[port][i * 2] = D_800B68B8[i] - D_800B68C0;
+            D_800B6EA8[port][i * 2 + 1] = D_800B68BC[i];
+        }
+        _clear_gun_flag();
+    }
+    D_800B68D9 = D_800B68D8;
+    D_80089534[0] = ~0x400;
+    D_80089534[1] |= 0x400;
+    D_800B68C0 = *D_80089544;
+}
+#endif
 
 INCLUDE_ASM("asm/dh2/nonmatchings/gun", GUN_OBJ_6E4);
 
