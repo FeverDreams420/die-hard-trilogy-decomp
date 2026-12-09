@@ -34495,7 +34495,7 @@ void func_80068540(void) {
     func_80068DD0();
 }
 
-// NON_MATCHING: load order of the player fields and the shifts of unk3/unk6/unk7, about 30 lines
+// NON_MATCHING: load order of the player fields and the shifts of unk3/unk6/unk7, about 24 lines
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_800685FC);
 #else
@@ -34540,14 +34540,14 @@ void func_800685FC(void) {
     } else {
         D_801D20A0 = 30;
     }
-    D_801D2096 = p->unk7 & 7;
+    D_800A2F2C = p->unk294;
+    D_801D20A0 = p->unk298;
     D_801D209C = p->unk3 & 7;
     D_801D20A6 = p->unk3 >> 3;
     D_801D20A8 = p->unk6 >> 3;
     D_801D20AA = p->unk7 >> 3;
-    D_801D20A0 = p->unk298;
+    D_801D2096 = p->unk7 & 7;
     D_800A30CC = 15;
-    D_800A2F2C = p->unk294;
     D_800A2F74 = p->unk296;
     if (p->unkA & 0x8000) {
         D_801D209C += 8;
