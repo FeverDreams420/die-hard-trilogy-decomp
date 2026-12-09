@@ -335,7 +335,19 @@ INCLUDE_ASM("asm/dh2/nonmatchings/gun", StartGun);
 
 INCLUDE_ASM("asm/dh2/nonmatchings/gun", StopGun);
 
-INCLUDE_ASM("asm/dh2/nonmatchings/gun", SelectGun);
+// OTHER_COMPILER: built with another compiler (src/dh2/lib/SelectGun.s); the C is for the port
+#ifndef NON_MATCHING
+INCLUDE_ASM("src/dh2/lib", SelectGun);
+#else
+void SelectGun(s32 port, u8 on) {
+    D_800B6838[port][0] = 1;
+    D_800B6838[port][1] = on << 4;
+    if (on) {
+        D_800B6838[~port & 1][1] = 0;
+        D_800B68D8 = port;
+    }
+}
+#endif
 
 // OTHER_COMPILER: built with another compiler (src/dh2/lib/GUN_OBJ_970.s); the C is for the port.
 // Tells the BIOS whether the interrupt is ours (func1 of D_800B6810).
