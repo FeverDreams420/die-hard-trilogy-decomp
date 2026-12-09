@@ -4846,7 +4846,8 @@ void func_80029944(void) {
     setcode(p, 0x2F);
     p->tpage = GetTPage(2, 0, 0x280, 0);
     addPrim(D_800A32E4 + 1, p);
-    D_800A3374 = p + 1;
+    p++;
+    D_800A3374 = p;
     if (D_800A333C == 0) {
         x = 0x140;
     } else {
@@ -4943,7 +4944,8 @@ void func_80029944(void) {
     p->y3 = 0x98;
     p->y2 = 0x98;
     addPrim(D_800A32E4 + 1, p);
-    D_800A3374 = p + 1;
+    p++;
+    D_800A3374 = p;
     func_80029728(0x280, 0, 0, 0x300, 0x58, 0x40, 0x40);
     d->count = 0;
     func_80070FBC(D_800A3334 >> 1, D_800A33C4 >> 1);
