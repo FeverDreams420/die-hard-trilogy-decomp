@@ -11139,10 +11139,6 @@ typedef struct {
     s16 bounces;
 } Unk800371CC;
 
-// NON_MATCHING: registers and scheduling, about 30 lines
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_80036FAC);
-#else
 extern void func_800371CC();
 extern MATRIX *func_80023C7C(SVECTOR *r, MATRIX *m);
 
@@ -11172,6 +11168,7 @@ void func_80036FAC(Unk8005B554 *obj, s16 i) {
     ApplyMatrix(&D_801FB868, &ofs, &v);
     d->pos.vx += v.vx;
     d->pos.vy += v.vy;
+    d->pos.vz += v.vz;
     d->vel.vx = 0;
     d->vel.vy = 0;
     d->vel.vz = 0x40;
@@ -11181,10 +11178,9 @@ void func_80036FAC(Unk8005B554 *obj, s16 i) {
     d->vy = 100;
     d->unk2E = 0;
     d->timer = 0x30;
-    d->pos.vz += v.vz;
+    d->model = (u8 *)D_801D70F0[models[i]];
     d->kind = i;
     d->bounces = 2;
-    d->model = (u8 *)D_801D70F0[models[i]];
     probe.x = d->pos.vx;
     probe.y = d->pos.vy;
     probe.z = d->pos.vz;
@@ -11207,9 +11203,6 @@ void func_80036FAC(Unk8005B554 *obj, s16 i) {
         d->vel.vz = 0;
     }
 }
-#endif
-
-INCLUDE_SDATA("asm/dh1/nonmatchings/dh1", D_800A2A98);
 
 extern void func_8003768C(SVECTOR *pos, s16 arg1);
 extern void func_8004ACD4(SVECTOR *pos);
