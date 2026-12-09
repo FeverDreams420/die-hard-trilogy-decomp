@@ -46,6 +46,7 @@ extern s32 D_800B6A7C;
 void GUN_OBJ_8C(s32 n);
 s32 GUN_OBJ_C8(s32 port);
 void GUN_OBJ_5D0(s32 port);
+void GUN_OBJ_BAC(void);
 s32 _check_gun_flag(void);
 void _clear_gun_flag(void);
 
@@ -190,7 +191,14 @@ INCLUDE_ASM("asm/dh2/nonmatchings/gun", StartPAD);
 
 INCLUDE_ASM("asm/dh2/nonmatchings/gun", StopPAD);
 
-INCLUDE_ASM("asm/dh2/nonmatchings/gun", GUN_OBJ_BAC);
+// OTHER_COMPILER: built with another compiler (src/dh2/lib/GUN_OBJ_BAC.s); the C is for the port
+#ifndef NON_MATCHING
+INCLUDE_ASM("src/dh2/lib", GUN_OBJ_BAC);
+#else
+void GUN_OBJ_BAC(void) {
+    D_800B6820 = 1;
+}
+#endif
 
 INCLUDE_ASM("asm/dh2/nonmatchings/gun", GUN_OBJ_BBC);
 
