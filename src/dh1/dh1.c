@@ -33900,7 +33900,7 @@ INCLUDE_SDATA("asm/dh1/nonmatchings/dh1", D_800A2C30);
 
 INCLUDE_SDATA("asm/dh1/nonmatchings/dh1", D_800A2C38);
 
-// NON_MATCHING: registers and scheduling, about 18 lines
+// NON_MATCHING: scheduling: the car = t->data load is hoisted above the D_801F7D78 store (probably needs D_801F7D78 as an aggregate member) and the D_800A32EC copy is one slot early, 5 lines
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_80067670);
 #else
@@ -33973,13 +33973,14 @@ extern void func_8004379C(short id, SVECTOR *out);
 extern s32 func_8004FB78(s32 *params);
 
 void func_80067670(Unk80067670_Spawn *spawn) {
-    u8 *player = (u8 *)D_801F7D44->vals + 0x114;
+    struct { u8 pad[0x22]; s16 unk22; } *player = (void *)((u8 *)D_801F7D44->vals + 0x114);
     Unk8003BA6C_Task *t;
     Unk80067670 *obj;
     Unk80067670_Car *car;
     SVECTOR pos;
     s32 tmp;
     u8 *src;
+    s32 *tbl;
     s16 n, cnt, i;
     s16 start;
     s32 y;
@@ -34003,8 +34004,10 @@ void func_80067670(Unk80067670_Spawn *spawn) {
     obj->car = car;
     n = spawn->route * 2;
     cnt = spawn->route * 2 + 1;
-    src = D_800A32EC + ((s32 *)D_800A32EC)[n];
-    obj->count = ((s32 *)D_800A32EC)[cnt];
+    src = D_800A32EC;
+    tbl = (s32 *)src;
+    src += tbl[n];
+    obj->count = tbl[cnt];
     if (D_800A329C != 0) {
         start = 0;
     } else {
@@ -34050,7 +34053,7 @@ void func_80067670(Unk80067670_Spawn *spawn) {
         D_800A30C4 = -1;
         D_800A34F8 = 0x600;
         D_800A3574 = car->unk62;
-        *(s16 *)(player + 0x22) = 0x100;
+        player->unk22 = 0x100;
     } else {
         obj->unk11A = 1;
     }
