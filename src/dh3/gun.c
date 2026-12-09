@@ -29,6 +29,8 @@ typedef struct GunIntRP {
 extern volatile SioPort *D_80087A08;
 extern volatile u32 *D_80087A0C; /* [0]: I_STAT, [1]: I_MASK */
 extern volatile u32 *D_80087A1C; /* timer 1 count */
+extern GunIntRP D_800B5AB4;
+extern s32 D_800B5AC4;    /* pads are read in the interrupt */
 extern s32 D_800B5ACC;
 extern s16 *D_800B5B5C;   /* line counts, from read_gun_v */
 extern s16 *D_800B5B60;   /* dot counts, from read_gun_h */
@@ -36,9 +38,11 @@ extern u16 D_800B5B64;    /* timer 1 count at the last read */
 extern s8 *D_800B5B74[2]; /* sample count of each gun */
 extern s8 D_800B5B7C;     /* selected gun */
 extern s8 D_800B5B7D;
+extern s8 D_800B5B7E;     /* sampling on */
 extern s16 *D_800B614C[2]; /* (line, dot) pairs of each gun */
 extern s32 D_800B5CF0;
 void GUN_OBJ_8C(s32 n);
+s32 GUN_OBJ_C8(s32 port);
 void GUN_OBJ_5D0(s32 port);
 s32 _check_gun_flag(void);
 void _clear_gun_flag(void);
@@ -106,7 +110,25 @@ void GUN_OBJ_5D0(s32 port) {
 }
 #endif
 
-INCLUDE_ASM("asm/dh3/nonmatchings/gun", GUN_OBJ_6E4);
+// OTHER_COMPILER: built with another compiler (src/dh3/lib/GUN_OBJ_6E4.s); the C is for the port.
+// The interrupt handler (func2 of D_800B5AB4).
+#ifndef NON_MATCHING
+INCLUDE_ASM("src/dh3/lib", GUN_OBJ_6E4);
+#else
+s32 GUN_OBJ_6E4(void) {
+    if (D_800B5AC4) {
+        GUN_OBJ_C8(0);
+        GUN_OBJ_C8(1);
+        if (D_800B5B7E) {
+            GUN_OBJ_5D0(D_800B5B7D);
+        }
+    }
+    if (D_800B5CF0) {
+        D_80087A0C[0] = ~1;
+    }
+    return 0;
+}
+#endif
 
 INCLUDE_ASM("asm/dh3/nonmatchings/gun", ResetGun);
 
