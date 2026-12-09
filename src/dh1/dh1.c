@@ -12703,7 +12703,7 @@ s16 func_8003A430(void *obj) {
     return -1;
 }
 
-// NON_MATCHING: s16 local at 0x30(sp) instead of 0x28(sp), and the index math of one case in another order, about 20 lines
+// NON_MATCHING: the original keeps -1 in a0 for both compares and copies sub->unk0 into v1 (move in the bne delay slot), like func_8003A8A4, 8 lines
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_8003A48C);
 #else
@@ -12775,7 +12775,6 @@ void func_8003A48C(void) {
     Unk8003A48C_Sub *sub;
     SVECTOR unused[2];
     s16 tmp;
-    SVECTOR unused2;
     s16 cnt;
     s16 ofs;
     u8 *src;
@@ -12805,8 +12804,9 @@ void func_8003A48C(void) {
     if (sub->unk6 == -1) {
         sub->unk6 = 0;
     }
-    n = sub->unk0;
-    if (n == -1) {
+    if (sub->unk0 == -1) {
+        SVECTOR unused2;
+
         obj->unk38 = D_800807BC;
         obj->unk15E = -1;
         func_8004379C(obj->unkD6, (SVECTOR *)obj);
@@ -12823,10 +12823,12 @@ void func_8003A48C(void) {
         }
         D_800A317C->func = func_80039F98;
     } else {
-        ofs = n * 2;
+        n = sub->unk0;
         cnt = n * 2 + 1;
-        tbl = (s32 *)D_800A32EC;
-        src = D_800A32EC + tbl[ofs];
+        ofs = n * 2;
+        src = D_800A32EC;
+        tbl = (s32 *)src;
+        src += tbl[ofs];
         sub->unk14 = tbl[cnt];
         for (tmp = 0; tmp < ((s32 *)D_800A32EC)[cnt]; tmp++) {
             sub->unk18[tmp] = *src++;
