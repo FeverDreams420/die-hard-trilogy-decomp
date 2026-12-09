@@ -32,12 +32,16 @@ extern volatile u32 *D_80087A14; /* timer 0 mode */
 extern volatile u32 *D_80087A18; /* timer 0 target */
 extern volatile u32 *D_80087A1C; /* timer 1 count */
 extern volatile u16 *D_80087A28; /* 0x1F802030 */
+extern char *D_800879E0;
+extern char D_80087A2C[];
 extern GunIntRP D_800B5AB4;
 extern s32 D_800B5AAC;
 extern s32 D_800B5AC4;    /* pads are read in the interrupt */
 extern s32 D_800B5ACC;
+extern s32 D_800B5AD0;
 extern u8 *D_800B5AD4[2]; /* receive buffer of each port */
 extern u8 *D_800B5ADC[2]; /* send buffer of each port */
+extern s32 D_800B5AE4[2]; /* receive buffer sizes */
 extern s16 *D_800B5B5C;   /* line counts, from read_gun_v */
 extern s16 *D_800B5B60;   /* dot counts, from read_gun_h */
 extern u16 D_800B5B64;    /* timer 1 count at the last read */
@@ -54,6 +58,8 @@ extern s16 *D_800B614C[2]; /* (line, dot) pairs of each gun */
 extern s32 D_800B5CF0;
 extern void func_8007F2B4(void); /* EnterCriticalSection */
 extern void func_8007F53C(void); /* ExitCriticalSection */
+extern s32 printf(const char *fmt, ...);
+extern void bzero(void *p, s32 n);
 void GUN_OBJ_8C(s32 n);
 s32 GUN_OBJ_C8(s32 port);
 void GUN_OBJ_5D0(s32 port);
@@ -350,7 +356,28 @@ void GUN_OBJ_9EC(void) {
 }
 #endif
 
-INCLUDE_ASM("asm/dh3/nonmatchings/gun", InitPAD);
+// OTHER_COMPILER: built with another compiler (src/dh3/lib/InitPAD.s); the C is for the port
+#ifndef NON_MATCHING
+INCLUDE_ASM("src/dh3/lib", InitPAD);
+#else
+void GUN_OBJ_9EC(void);
+
+s32 InitPAD(u8 *buf0, s32 len0, u8 *buf1, s32 len1) {
+    printf(D_80087A2C, D_800879E0);
+    D_800B5AD0 = 0;
+    GUN_OBJ_BBC();
+    SendPAD(NULL, 0, NULL, 0);
+    D_800B5AD4[0] = buf0;
+    D_800B5AD4[1] = buf1;
+    D_800B5AE4[0] = len0;
+    D_800B5AE4[1] = len1;
+    bzero(buf0, len0);
+    bzero(buf1, len1);
+    GUN_OBJ_9EC();
+    GUN_OBJ_BAC();
+    return 1;
+}
+#endif
 
 INCLUDE_ASM("asm/dh3/nonmatchings/gun", SendPAD);
 
