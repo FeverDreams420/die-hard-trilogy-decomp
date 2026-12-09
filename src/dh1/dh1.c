@@ -25253,7 +25253,7 @@ s32 func_80054990(void *data, Unk800692B4_Arg *arg) {
     return -1;
 }
 
-// NON_MATCHING: registers in the outer loop and two subu scheduled later, about 55 lines
+// NON_MATCHING: registers throughout (the original keeps center in a1 and -1 in s0) and two subu scheduled later, about 40 lines
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_80054C70);
 #else
@@ -25296,6 +25296,7 @@ s16 func_80054C70(void *data, s32 center) {
     s32 range;
     s32 s;
     s32 idx;
+    s32 k;
 
     while (n--) {
         idx = (s32)f->v[0];
@@ -25318,9 +25319,9 @@ s16 func_80054C70(void *data, s32 center) {
     if (!(s16)center) {
         return 0;
     }
-    n = m->nverts;
-    while (n--) {
-        v = &verts[n];
+    k = m->nverts;
+    while (k--) {
+        v = &verts[k];
         if (v->x < minx) minx = v->x;
         if (v->x > maxx) maxx = v->x;
         if (v->z < minz) minz = v->z;
@@ -25328,19 +25329,19 @@ s16 func_80054C70(void *data, s32 center) {
         if (v->y < miny) miny = v->y;
         if (v->y > maxy) maxy = v->y;
     }
-    n = m->nverts;
+    k = m->nverts;
     width = maxx - minx;
     cx = (minx + maxx) >> 1;
     cz = (minz + maxz) >> 1;
-    while (n--) {
-        verts[n].x -= cx;
-        verts[n].z -= cz;
+    while (k--) {
+        verts[k].x -= cx;
+        verts[k].z -= cz;
     }
-    n = m->nverts;
+    k = m->nverts;
     cy = (miny + maxy) >> 1;
     range = maxy - miny;
-    while (n--) {
-        v = &verts[n];
+    while (k--) {
+        v = &verts[k];
         s = ((v->y - miny) * 8) / range;
         if (s < 0) s = 0;
         if (s > 7) s = 7;
