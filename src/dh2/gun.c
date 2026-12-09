@@ -1,6 +1,44 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/dh2/nonmatchings/gun", GUN_OBJ_0);
+/*
+ * Light-gun and pad library. The GUN_OBJ_*, *PAD and *Gun functions listed with
+ * INCLUDE_ASM("src/dh2/lib", ...) were built with another compiler and are kept as
+ * assembly source (src/dh2/lib/). The C under each #else is for the port.
+ */
+
+/* SIO0, the controller port (0x1F801040) */
+typedef struct {
+    u8 data;
+    u8 pad1[3];
+    u16 stat; /* 1: ready to send, 2: byte received */
+    u16 pad6;
+    u16 mode;
+    u16 ctrl; /* 2: select, 0x2000: second slot, 0x10: acknowledge */
+    u16 padC;
+    u16 baud;
+} SioPort;
+
+/* Entry for SysEnqIntRP: func1 tells whether the interrupt is ours, func2 handles it */
+typedef struct GunIntRP {
+    struct GunIntRP *next;
+    s32 (*func2)(void);
+    s32 (*func1)(void);
+    s32 unk;
+} GunIntRP;
+
+extern s32 D_800B6A7C;
+
+// OTHER_COMPILER: built with another compiler (src/dh2/lib/GUN_OBJ_0.s); the C is for the port
+#ifndef NON_MATCHING
+INCLUDE_ASM("src/dh2/lib", GUN_OBJ_0);
+#else
+s32 GUN_OBJ_0(s32 x) {
+    s32 old = D_800B6A7C;
+
+    D_800B6A7C = x;
+    return old;
+}
+#endif
 
 INCLUDE_ASM("asm/dh2/nonmatchings/gun", GUN_OBJ_18);
 
