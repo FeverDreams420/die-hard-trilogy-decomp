@@ -42,6 +42,7 @@ extern s32 D_800B682C;
 extern u8 *D_800B6830[2]; /* receive buffer of each port */
 extern u8 *D_800B6838[2]; /* send buffer of each port */
 extern s32 D_800B6840[2]; /* receive buffer sizes */
+extern s32 D_800B6848[2]; /* send buffer sizes */
 extern s16 *D_800B68B8;   /* line counts, from read_gun_v */
 extern s16 *D_800B68BC;   /* dot counts, from read_gun_h */
 extern u16 D_800B68C0;    /* timer 1 count at the last read */
@@ -404,7 +405,18 @@ s32 InitPAD(u8 *buf0, s32 len0, u8 *buf1, s32 len1) {
 }
 #endif
 
-INCLUDE_ASM("asm/dh2/nonmatchings/gun", SendPAD);
+// OTHER_COMPILER: built with another compiler (src/dh2/lib/SendPAD.s); the C is for the port
+#ifndef NON_MATCHING
+INCLUDE_ASM("src/dh2/lib", SendPAD);
+#else
+s32 SendPAD(u8 *buf0, s32 len0, u8 *buf1, s32 len1) {
+    D_800B6838[0] = buf0;
+    D_800B6838[1] = buf1;
+    D_800B6848[0] = len0;
+    D_800B6848[1] = len1;
+    return 1;
+}
+#endif
 
 INCLUDE_ASM("asm/dh2/nonmatchings/gun", StartPAD);
 
