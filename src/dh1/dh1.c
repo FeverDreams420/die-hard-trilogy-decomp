@@ -30937,7 +30937,7 @@ void func_80060DCC(Unk80060C3C_Table *t, s16 time) {
 }
 #endif
 
-// NON_MATCHING: one load and an increment scheduled differently, 4 lines
+// NON_MATCHING: the unk0 + 1 is scheduled after the abs operand instead of right after the unk2 store, 2 lines
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_80061174);
 #else
@@ -30974,6 +30974,7 @@ void func_80061174(void) {
     u8 *p = D_800A350C->players[D_800A350C->unk1780].unk20;
     s16 y;
     s32 dy;
+    s16 x;
 
     if (d->unk12-- < 0 && d->unk10 != 0) {
         func_80061988();
@@ -30987,8 +30988,8 @@ void func_80061174(void) {
     y = d->unk2;
     d->unk2 = y + d->unkC;
     dy = (y - d->unk2) >> 1;
-    dy = dy < 0 ? -dy : dy;
-    d->unk0 = dy + d->unk0 + 1;
+    x = d->unk0 + 1;
+    d->unk0 = x + ABS(dy);
     if (d->unk2 < 0xC8) {
         d->unk2 = 0xC8;
     }
