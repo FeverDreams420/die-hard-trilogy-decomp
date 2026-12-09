@@ -15805,7 +15805,7 @@ void func_80040010(void *file) {
     }
 }
 
-// NON_MATCHING: the original passes a sixth argument (0) that 0x80023270 never reads; registers and scheduling, about 35 lines
+// NON_MATCHING: the original passes a sixth argument (0) that 0x80023270 never reads; needs a 6-argument declaration, 4 lines
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_80040160);
 #else
@@ -15813,7 +15813,7 @@ void func_80040160(void) {
     Unk8003FD70 *d = (Unk8003FD70 *)D_800A317C->vals;
     RECT rect;
     s16 levels[8] = {0xC00, 0x900, 0x600, 0, -0x200, -0x400, -0x600, -0x800};
-    s16 n, i;
+    s16 n, i, j;
 
     DrawSync(0);
     rect.w = 16;
@@ -15829,15 +15829,17 @@ void func_80040160(void) {
         rect.x = d->unkC;
         d->unkC += 16;
         LoadImage(&rect, (u32 *)D_801FC0D8);
+        j = 0;
         for (i = 0; i < 8; i++) {
-            if (levels[i] < 0) {
-                func_80023270(d->unk1C, -levels[i], 0xFF, 0xFF, 0xFF);
+            if (levels[j] < 0) {
+                func_80023270(d->unk1C, -levels[j], 0xFF, 0xFF, 0xFF);
             } else {
-                func_80023270(d->unk1C, levels[i], 0x20, 0x20, 0x20);
+                func_80023270(d->unk1C, levels[j], 0x20, 0x20, 0x20);
             }
             rect.x = d->unkC;
             d->unkC += 16;
             LoadImage(&rect, (u32 *)D_801FC0D8);
+            j++;
         }
         if (d->unkC >= 0x400) {
             d->unkC = 0x2C0;
