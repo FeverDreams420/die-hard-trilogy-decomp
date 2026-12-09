@@ -32083,10 +32083,6 @@ void func_80063DEC(void) {
     D_800A3558 = 0;
 }
 
-// NON_MATCHING: prologue scheduling only: the a1 = 3 argument, the D_800A317C load and the 0x320 store before the first call, 11 lines
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_80063E0C);
-#else
 extern void func_800630D0(void);
 
 void func_80063E0C(void) {
@@ -32094,7 +32090,7 @@ void func_80063E0C(void) {
     s16 i;
     s16 found;
 
-    d->unk320 = 3600;
+    *(s16 *)((u8 *)d + 0x320) = 3600;
     D_801F7D74 = D_800A317C;
     func_80021264(func_80063D8C, 3, 0xE);
     func_80024D00((Obj80024D00 *)&d->anim0);
@@ -32139,7 +32135,6 @@ void func_80063E0C(void) {
         D_800A317C->func = func_800619C8;
     }
 }
-#endif
 
 typedef struct {
     s16 x, y, z;
