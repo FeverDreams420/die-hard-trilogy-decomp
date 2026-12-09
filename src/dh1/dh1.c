@@ -19787,8 +19787,6 @@ INCLUDE_RODATA("asm/dh1/nonmatchings/dh1", D_8007AEB0);
 
 INCLUDE_RODATA("asm/dh1/nonmatchings/dh1", D_8007AEC0);
 
-INCLUDE_RODATA("asm/dh1/nonmatchings/dh1", D_8007AED0);
-
 extern s16 D_800A336C;
 extern s16 D_800A61B0[];
 extern void func_80039858(void);
@@ -21672,10 +21670,6 @@ typedef struct {
     s16 timer;
 } Unk8004D650;
 
-// NON_MATCHING: D_800A317C load hoisted above the prologue, registers; about 17 lines
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_8004D650);
-#else
 extern s16 D_800A333C;
 extern SVECTOR D_800A34B4;
 
@@ -21684,6 +21678,7 @@ void func_8004D650(void) {
     s32 unused[4] = { 0x2000, 0x2000, 0x2000, 0 };
     Unk8002CE64_Prim *prim;
     Unk8002CE64_Prim *p;
+    Unk8002CE64_Prim *t;
     s32 limit;
     Unk8004D650_Piece *e;
     SVECTOR *v;
@@ -21700,12 +21695,13 @@ void func_8004D650(void) {
     p = prim;
     x = d->pos.vx - D_800A3194.vx;
     z = d->pos.vz - D_800A3194.vz;
-    limit = (s32)D_800A8078[D_800A333C].unk2874 - 0x320;
+    limit = (s32)D_800A8078[D_800A333C].unk2874;
     PushMatrix();
     D_800A349C.vx = x;
     D_800A349C.vy = d->pos.vy - D_800A3194.vy;
-    SetRotMatrix(&D_801C0B64);
+    limit -= 0x320;
     D_800A349C.vz = z;
+    SetRotMatrix(&D_801C0B64);
     SetTransMatrix(&D_801C0B64);
     e = d->pieces;
     do {
@@ -21717,7 +21713,7 @@ void func_8004D650(void) {
                 *(u32 *)&p->uv0 = *(u32 *)tex;
                 *(u32 *)&p->uv1 = *(u32 *)(tex + 10);
                 p->uv2 = tex[4];
-                p->uv3 = tex[6];
+                *(s16 *)&p->uv3 = tex[6];
                 if (D_800A326C > D_800A2A22) {
                     c = (0x100 - (D_800A326C - D_800A2A22)) >> 1;
                     if (c > 0x80) {
@@ -21734,8 +21730,10 @@ void func_8004D650(void) {
                     p->b0 = c;
                     ot = D_800A32E4 + D_800A326C;
                     if (ot >= D_800A32E4 && ot < D_800A32E4 + 0x9FF) {
+                        t = p;
+                        p++;
                         prim++;
-                        AddPrim(ot, p++);
+                        AddPrim(ot, t);
                     }
                 }
             }
@@ -21744,8 +21742,8 @@ void func_8004D650(void) {
         D_800A34B4.vy = e->v[0].vy;
         D_800A34B4.vz = e->v[0].vz;
         func_8004D360(&D_800A34B4);
-        k = 3;
-        do {
+        k = 4;
+        while (k--) {
             v = &e->v[k];
             v->vx += d->vel[i].vx;
             v->vy += v->pad;
@@ -21755,7 +21753,7 @@ void func_8004D650(void) {
                 v->pad = ABS(v->pad) >> 1;
                 v->vy = d->ground;
             }
-        } while (k--);
+        }
         i++;
         e++;
     } while (i < 20);
@@ -21765,7 +21763,6 @@ void func_8004D650(void) {
         func_80021554();
     }
 }
-#endif
 
 // NON_MATCHING: face fields are addressed from the model base in the original; stack slots and registers, about 125 lines
 #ifndef NON_MATCHING
