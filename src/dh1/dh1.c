@@ -24956,7 +24956,7 @@ void func_80053864(s32 x, s32 y, char *text, s32 sx, s32 sy, u8 *top, u8 *bottom
 }
 #endif
 
-// NON_MATCHING: character compare as sltiu instead of slti (the value comes from lbu), two stores swapped, 7 lines
+// NON_MATCHING: the character compare uses a copy of the loaded byte and slti (signed) instead of reloading it for sltiu, 3 lines
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_800540F4);
 #else
@@ -25024,8 +25024,8 @@ void func_800540F4(short x, short y, char *str, int d, int a, u8 *c0, u8 *c1) {
         c = str[i];
         if (str[i] != ' ' && str[i] <= '9') {
             p->x0 = p->x2 = px >> 12;
-            p->y0 = p->y1 = y;
             p->x1 = p->x3 = ((px + w) >> 12) - 1;
+            p->y0 = p->y1 = y;
             p->y2 = p->y3 = y + (h >> 11) + 1;
             u = digits[c - '0'][0];
             p->v0 = p->v1 = 0x1C;
