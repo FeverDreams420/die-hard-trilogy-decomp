@@ -167,7 +167,20 @@ s32 GUN_OBJ_970(void) {
 }
 #endif
 
-INCLUDE_ASM("asm/dh3/nonmatchings/gun", GUN_OBJ_9EC);
+// OTHER_COMPILER: built with another compiler (src/dh3/lib/GUN_OBJ_9EC.s); the C is for the port
+#ifndef NON_MATCHING
+INCLUDE_ASM("src/dh3/lib", GUN_OBJ_9EC);
+#else
+s32 GUN_OBJ_6E4(void);
+s32 GUN_OBJ_970(void);
+
+void GUN_OBJ_9EC(void) {
+    D_800B5AB4.func2 = GUN_OBJ_6E4;
+    D_800B5AB4.func1 = GUN_OBJ_970;
+    D_800B5AB4.next = NULL;
+    D_800B5AB4.unk = 0;
+}
+#endif
 
 INCLUDE_ASM("asm/dh3/nonmatchings/gun", InitPAD);
 
