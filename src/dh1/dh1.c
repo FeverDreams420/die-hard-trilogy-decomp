@@ -22985,10 +22985,6 @@ int func_800504B8(int handle) {
     return -1;
 }
 
-// NON_MATCHING: the slot table is addressed through a1 with a base register instead of an at-relative store, registers, about 20 lines
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_800504F0);
-#else
 extern SoundSlot D_801F985C[];
 typedef struct {
     s32 v[14];
@@ -23009,7 +23005,6 @@ s32 func_800504F0(s32 slot, void *arg1) {
     u8 *data = (u8 *)(e + count);
     s32 addr;
     s32 i;
-    u16 v;
 
     addr = SpuMalloc(bank->size);
     if (addr != -1) {
@@ -23038,16 +23033,15 @@ s32 func_800504F0(s32 slot, void *arg1) {
             } else {
                 D_801F985C[slot].unk12 = e->v[10];
             }
-            v = 3;
-            if (e->v[13] != 0) {
-                v = e->v[13];
+            if (e->v[13] == 0) {
+                D_801F985C[slot].unk14 = 3;
+            } else {
+                D_801F985C[slot].unk14 = e->v[13];
             }
-            D_801F985C[slot].unk14 = v;
         }
     }
     return addr;
 }
-#endif
 
 extern void SpuFree(s32 addr);
 
