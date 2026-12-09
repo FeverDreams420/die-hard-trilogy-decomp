@@ -26284,7 +26284,7 @@ void func_80056C94(Unk800584A4 *p, s16 arg1, u32 flags) {
 }
 #endif
 
-// NON_MATCHING: registers and scheduling (face copy), about 60 lines
+// NON_MATCHING: registers and scheduling (face copy), about 13 lines
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_8005704C);
 #else
@@ -26365,18 +26365,18 @@ void func_8005704C(void *arg0, void *arg1, Unk8005704C_Self *self) {
         break;
     }
     a.vx = b.vx = dx + wall->p[0].vx;
+    a.vz = b.vz = dz + wall->p[0].vz;
     f.v[0] = &wall->p[1];
     f.v[3] = &wall->p[0];
-    a.vz = b.vz = dz + wall->p[0].vz;
     if (self->unk8 == 0) {
         func_800308F8((Unk8002DB90_Face *)&f);
     } else {
         func_80030EA4((Unk8002DB90_Face *)&f);
     }
     a.vx = b.vx = wall->p[2].vx - dx;
+    a.vz = b.vz = wall->p[2].vz - dz;
     f.v[0] = &wall->p[3];
     f.v[3] = &wall->p[2];
-    a.vz = b.vz = wall->p[2].vz - dz;
     if (self->unk8 == 0) {
         func_800308F8((Unk8002DB90_Face *)&f);
     } else {
@@ -26384,18 +26384,18 @@ void func_8005704C(void *arg0, void *arg1, Unk8005704C_Self *self) {
     }
     if (wall->full != 0) {
         a.vx = b.vx = wall->p[4].vx - dx;
+        a.vz = b.vz = wall->p[4].vz - dz;
         f.v[0] = &wall->p[5];
         f.v[3] = &wall->p[4];
-        a.vz = b.vz = wall->p[4].vz - dz;
         if (self->unk8 == 0) {
             func_800308F8((Unk8002DB90_Face *)&f);
         } else {
             func_80030EA4((Unk8002DB90_Face *)&f);
         }
         a.vx = b.vx = dx + wall->p[6].vx;
+        a.vz = b.vz = dz + wall->p[6].vz;
         f.v[0] = &wall->p[7];
         f.v[3] = &wall->p[6];
-        a.vz = b.vz = dz + wall->p[6].vz;
         if (self->unk8 == 0) {
             func_800308F8((Unk8002DB90_Face *)&f);
         } else {
