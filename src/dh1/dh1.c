@@ -23820,7 +23820,7 @@ void func_80051AC0(void) {
     d->part[1].rot.vy -= 0x20;
 }
 
-// NON_MATCHING: spill slots, registers and scheduling, about 60 lines
+// NON_MATCHING: spill slots, registers and scheduling, about 30 lines
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_80051DF8);
 #else
@@ -23834,11 +23834,11 @@ void func_80051DF8(u8 *model, SVECTOR *rot, VECTOR *scale) {
     Unk8002CE64_Prim *p;
     Unk80022D60_FT3 *ft;
     u16 *tex;
-    s16 mirror;
+    s32 mirror;
 
-    pos.vx = 0;
     pos.vy = 0;
     pos.vz = 0x1000;
+    pos.vx = 0;
     RotMatrix(rot, &D_801FB868);
     ScaleMatrix(&D_801FB868, scale);
     SetRotMatrix(&D_801FB868);
@@ -23911,9 +23911,9 @@ void func_80051DF8(u8 *model, SVECTOR *rot, VECTOR *scale) {
                 ft->uv0 = tex[0];
                 ft->uv1 = *(u32 *)(tex + 2);
                 ft->uv2 = tex[4];
+                ft->clut = tex[f->clut + 14];
                 setlen(ft, 7);
                 setcode(ft, 0x25);
-                ft->clut = tex[f->clut + 14];
                 addPrim(D_800A32E4 + 2, ft);
                 D_800A3374 = ft + 1;
             }
