@@ -8282,7 +8282,7 @@ void func_8003175C(Unk800315B0 *obj) {
     }
 }
 
-extern s16 func_80043814(s16 from, s16 to, s32 step);
+extern s16 func_80043814(s32 from, s32 to, s32 step);
 
 void func_800317B0(Unk800315B0 *obj) {
     obj->unk12 = func_80043814(obj->unk12, obj->unkCC, 0x80);
@@ -17175,27 +17175,20 @@ s32 func_800437C8(s32 value, s32 target, s32 step) {
     return value - step;
 }
 
-// NON_MATCHING: the s16 parameters are sign-extended on entry and the final mask is scheduled later, 8 lines
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_80043814);
-#else
-s16 func_80043814(s16 from, s16 to, s32 step) {
+s16 func_80043814(s32 from, s32 to, s32 step) {
     s32 d = (from - to) << 20 >> 20;
-    s32 ad = d;
+    s32 r;
 
-    if (ad < 0) {
-        ad = -ad;
+    if (ABS(d) <= (s16)step) {
+        return to & 0xFFF;
     }
-    if ((s16)step < ad) {
-        if (d >= 0) {
-            to = from - step;
-        } else {
-            to = from + step;
-        }
+    if (d >= 0) {
+        r = from - step;
+    } else {
+        r = from + step;
     }
-    return to & 0xFFF;
+    return r & 0xFFF;
 }
-#endif
 
 s32 func_80043858(SVECTOR *p, SVECTOR *a, SVECTOR *b) {
     s32 dot;
@@ -17971,7 +17964,7 @@ void func_80045164(void) {
 
 extern void func_80049064(Unk80045164 *obj, s16 flag);
 extern s16 func_80042DD0();
-extern s16 func_80043814(s16 from, s16 to, s32 step);
+extern s16 func_80043814(s32 from, s32 to, s32 step);
 extern void func_80045478(void);
 
 void func_8004525C(void) {
