@@ -21135,18 +21135,19 @@ typedef struct {
     s16 unk136;
 } Unk8004C38C;
 
-// NON_MATCHING: the distance test branches the other way (early return placed after the store), registers, about 15 lines
+// NON_MATCHING: registers only (pos, d, vals and phase in different saved registers), and a dead dist * 2 in the delay slot of the range test, 11 lines
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_8004C104);
 #else
 s32 func_8004C104(SVECTOR *pos, Unk8004C38C *d, s16 phase) {
     Unk8004C38C *vals = (Unk8004C38C *)D_800A317C->vals;
+    s16 dist = func_8002A35C((Unk8002A35C *)pos, (Unk8002A35C *)d);
 
-    if ((s16)func_8002A35C((Unk8002A35C *)pos, (Unk8002A35C *)d) > 200) {
-        return -1;
+    if (dist <= 200) {
+        pos->vy = d->pad2 + ((vals->unk132 * phase) >> 12);
+        return 0;
     }
-    pos->vy = d->pad2 + ((vals->unk132 * phase) >> 12);
-    return 0;
+    return -1;
 }
 #endif
 
