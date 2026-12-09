@@ -16886,7 +16886,7 @@ void func_80042570(Unk800436E4_Probe *probe) {
 INCLUDE_RODATA("asm/dh1/nonmatchings/dh1", jtbl_8007AD3C);
 #endif
 
-// NON_MATCHING: frame matches; dz/dy sit in s6/s5 swapped, the strict copy to s7 is scheduled early, and the distance test's return 0 is not merged into the later one, 14 lines
+// NON_MATCHING: the distance test's return 0 keeps its own block and the strict test's return 0 jumps to it; the original does the reverse, 6 lines
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_80042DD0);
 #else
@@ -16902,9 +16902,11 @@ s16 func_80042DD0(Unk8002A35C *from, Unk8002A35C *to, s32 strict) {
     s32 steps;
     s16 dx, dy, dz;
     s16 i, f;
+    s16 st;
     s16 gx, gz;
     s16 hi;
 
+    st = strict;
     probe.unk18 = 200;
     probe.unk1C = 100;
     probe.unk20 = 200;
@@ -16913,8 +16915,8 @@ s16 func_80042DD0(Unk8002A35C *from, Unk8002A35C *to, s32 strict) {
     probe.unk28 = 1;
     probe.unk34 = 0;
     dx = from->x - to->x;
-    dz = from->z - to->z;
     dy = from->y - to->y;
+    dz = from->z - to->z;
     dist = SquareRoot0(dx * dx + dz * dz);
     if (dist > 0x1800) {
         return 0;
@@ -16948,7 +16950,7 @@ s16 func_80042DD0(Unk8002A35C *from, Unk8002A35C *to, s32 strict) {
                 e = &D_800A3564[cell->unkA];
                 if (e->unk2A != 0) {
                     hi = e->unk28 >> 8;
-                    if ((s16)strict == 0 || hi >= 0x10) {
+                    if (st == 0 || hi >= 0x10) {
                         return 0;
                     }
                 }
