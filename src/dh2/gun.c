@@ -61,6 +61,9 @@ extern void func_8007FD1C(void); /* EnterCriticalSection */
 extern void func_8007FFB4(void); /* ExitCriticalSection */
 extern s32 printf(const char *fmt, ...);
 extern void bzero(void *p, s32 n);
+extern s32 SysEnqIntRP(s32 prio, GunIntRP *rp);
+extern s32 SysDeqIntRP(s32 prio, GunIntRP *rp);
+extern s32 ChangeClearRCnt(s32 t, s32 m);
 void GUN_OBJ_8C(s32 n);
 s32 GUN_OBJ_C8(s32 port);
 void GUN_OBJ_5D0(s32 port);
@@ -425,7 +428,26 @@ s32 SendPAD(u8 *buf0, s32 len0, u8 *buf1, s32 len1) {
 }
 #endif
 
-INCLUDE_ASM("asm/dh2/nonmatchings/gun", StartPAD);
+// OTHER_COMPILER: built with another compiler (src/dh2/lib/StartPAD.s); the C is for the port
+#ifndef NON_MATCHING
+INCLUDE_ASM("src/dh2/lib", StartPAD);
+#else
+void GUN_OBJ_18(void);
+s32 GUN_OBJ_0(s32 x);
+
+s32 StartPAD(void) {
+    GUN_OBJ_18();
+    func_8007FD1C();
+    SysDeqIntRP(1, &D_800B6810);
+    SysEnqIntRP(1, &D_800B6810);
+    D_80089534[0] = ~1;
+    D_80089534[1] |= 1;
+    GUN_OBJ_0(0);
+    ChangeClearRCnt(3, 0);
+    func_8007FFB4();
+    return 1;
+}
+#endif
 
 INCLUDE_ASM("asm/dh2/nonmatchings/gun", StopPAD);
 
