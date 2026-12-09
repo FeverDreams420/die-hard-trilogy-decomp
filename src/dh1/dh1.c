@@ -7274,7 +7274,7 @@ void func_8002F894(Unk8002DB90_Face *f) {
     }
 }
 
-// NON_MATCHING: registers (prim and colour pointers), about 60 lines
+// NON_MATCHING: registers (prim and colour pointers), about 16 lines
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_8002FB4C);
 #else
@@ -7366,17 +7366,17 @@ void func_8002FB4C(Unk8002DB90_Face *f) {
         t = c << 5;
         cr = func_800296F8(0, cr, t);
         cg = func_800296F8(0, cg, t);
+        prim->r0 = cr;
         cb = func_800296F8(0, cb, t);
         tex = (u16 *)((u8 *)D_800A3154 + 0xC34);
+        prim->uv3 = tex[6];
         prim->uv0 = *(s32 *)&tex[0];
+        prim->uv2 = tex[4];
         prim->uv1 = *(s32 *)&tex[10];
         prim->code = 0x2C;
         prim->len = 9;
-        prim->r0 = cr;
-        prim->g0 = cg;
         prim->b0 = cb;
-        prim->uv2 = tex[4];
-        prim->uv3 = tex[6];
+        prim->g0 = cg;
         prim->code = (prim->code & 0xFE) | 2;
         ot = D_800A32E4 + D_800A326C;
         if (ot >= D_800A32E4 && ot < D_800A32E4 + 0x9FF) {
