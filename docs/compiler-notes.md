@@ -494,6 +494,7 @@ Patterns that turned a near-miss into a match. Each names the DH1 function where
 | A table row's address (`(side - 1) & 3`, `sll`, `addu sp`) computed after the first stores that use the row before it, where ours computes both row pointers up front | Index the table inline (`off.v[(side - 1) & 3][0]`) instead of keeping `s16 *` row locals (0x80056C94, 47 to 11 lines) |
 | One counter reused for several `while (n--)` loops over different arrays, with registers off throughout | A second counter for the later loops (`k = m->nverts; while (k--)`, 0x80054C70) |
 | A `switch` with cases 1 to 4 comes out as a compare chain, where the original has a jump table indexed from 0 (`sltiu 4 < v` to the default) whose entry 0 is the function's return | Add `case 0: return;` (0x800514D8) |
+| A loop reads `0($s2)` every pass and never adds to `$s2`, while ours fills the branch delay slot with `addiu s2,s2,12` | The original never advances the pointer (a bug in the game): drop the `v++` from the loop (0x8004FB78) |
 | A zero-initialised counter's `move` comes after an array initializer's `lb`/`sb` copy | Declare it before the array: `s16 n = 0;` above `char nl[2] = "\r\n";` (0x80041AB4) |
 | A global pointer tested and then dereferenced lands in an argument register (`lw a1`) where the original uses `v0` | Drop the named local and read the global twice, `if (G.p != NULL) { x = G.p->f; ...`; CSE reuses the first load as a short-lived temporary (0x800583AC) |
 
