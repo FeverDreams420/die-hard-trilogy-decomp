@@ -22701,7 +22701,7 @@ typedef struct {
     u16 unk1E;
 } SoundSlot;
 
-// NON_MATCHING: voice search and volume split laid out differently; the original also stores the half volume to both channels first, about 100 lines
+// NON_MATCHING: voice search and volume split laid out differently; the original also stores the half volume to both channels first, about 56 lines
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_8004FB78);
 #else
@@ -22713,7 +22713,7 @@ s32 func_8004FB78(s32 *params) {
     SoundSlot *s;
     VoiceState *v;
     s32 i;
-    u8 voice;
+    s32 voice;
     u16 best;
     s32 vol, pan, pitch, half, d;
     s16 end;
@@ -22771,8 +22771,8 @@ s32 func_8004FB78(s32 *params) {
     if (vol == -1) {
         vol = s->unk8;
     }
-    pitch = params[3];
     vol = func_800296F8(0, vol, D_800A350C->unk1786);
+    pitch = params[3];
     if (pitch == -1) {
         pitch = s->unkA;
     }
@@ -22788,11 +22788,11 @@ s32 func_8004FB78(s32 *params) {
         }
     }
     v->unk2 = s->unk4;
-    half = vol >> 1;
+    v->unk4 = params[0];
     v->id = D_800A2AE0;
     D_800A2AE0++;
-    v->unk4 = params[0];
     SpuSetKey(0, 1 << voice);
+    half = vol >> 1;
     attr.mask = 0xFF93;
     d = func_800296F8(0, half, pan < 0 ? -pan : pan);
     if (pan < 0) {
