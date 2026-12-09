@@ -82,10 +82,12 @@ SDATA_POST      = $(PYTHON) tools/sdata.py post $(SDATA_MODE)
 # GCC puts ".align 3" before each jump table. In the original EXEs the tables
 # are only word aligned in absolute terms (jtbl_8007ACA0 at 0 mod 8 is followed
 # directly by jtbl_8007ACB4 at 4 mod 8), and one big C file can't reproduce the
-# section base of each original source file anyway, so drop it and keep GCC's
-# ".align 2". Any padding the original has belongs to the INCLUDE_RODATA
-# symbol before the table.
-JTBL_ALIGN := sed '/^\t\.align\t3$$/{N;s/^\t\.align\t3\n\(\t\.align\t2\)$$/\1/;}'
+# section base of each original source file anyway, so tools/jtbl_align.py
+# drops it and keeps GCC's ".align 2". Any padding the original has belongs to
+# the INCLUDE_RODATA symbol before the table, except after a function's own
+# initializer data: JTBL_PAD_<exe> lists <func>=<bytes> of padding before its table.
+JTBL_PAD_dh1 := func_80039858=4
+JTBL_ALIGN = $(PYTHON) tools/jtbl_align.py $(JTBL_PAD_$(word 2,$(subst /, ,$<)))
 MASPSX   = $(PYTHON) tools/maspsx/maspsx.py --expand-div --aspsx-version=$(ASPSX_VER) $(GFLAG)
 
 # Each EXE's objects: its top-level asm files (header, data, asm segments) and its

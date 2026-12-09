@@ -12012,8 +12012,6 @@ s32 func_80038B00(SVECTOR *pos, SVECTOR *d, s16 kind, s16 damage) {
 INCLUDE_RODATA("asm/dh1/nonmatchings/dh1", jtbl_8007A984);
 #endif
 
-INCLUDE_RODATA("asm/dh1/nonmatchings/dh1", D_8007A9E0);
-
 typedef struct {
     s16 x;
     s16 z;
@@ -12291,10 +12289,6 @@ void func_80039778(SVECTOR *pos, SVECTOR *rot, void *model, s16 kind) {
     }
 }
 
-// NON_MATCHING: instructions match; jtbl_8007A9F0 lands 4 bytes early (the original pads the anims initializer to 16 bytes for an 8-aligned table), which needs the file split
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_80039858);
-#else
 extern s16 D_801C1EF6;
 extern s16 D_800A61B0[];
 extern s16 D_800A328C;
@@ -12394,11 +12388,6 @@ void func_80039858(void) {
         obj->unk116 = 0;
     }
 }
-#endif
-
-#ifndef NON_MATCHING
-INCLUDE_RODATA("asm/dh1/nonmatchings/dh1", jtbl_8007A9F0);
-#endif
 
 INCLUDE_RODATA("asm/dh1/nonmatchings/dh1", D_8007AA38);
 
