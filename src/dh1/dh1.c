@@ -5383,7 +5383,8 @@ void func_8002A7BC(void) {
     setcode(p, 0x2E);
     p->clut = *(u16 *)(tex + 0x12A);
     addPrim(D_800A32E4 + 5, p);
-    D_800A3374 = p + 1;
+    p++;
+    D_800A3374 = p;
     PushMatrix();
     D_800A349C.vx = -s->x;
     D_800A349C.vy = -(s->y + 0x28A);
@@ -5454,7 +5455,8 @@ void func_8002A7BC(void) {
     addPrim(D_800A32E4 + 5, mode);
     SetDrawArea((DR_AREA *)area, &r);
     addPrim(D_800A32E4 + 5, area);
-    D_800A3374 = area + 1;
+    area++;
+    D_800A3374 = area;
     rot.x = D_800A2FC4.vx;
     D_800A2FC4.vx = -D_800A2FC4.vx;
     D_800A2FC4.vy = -D_800A2FC4.vy;
