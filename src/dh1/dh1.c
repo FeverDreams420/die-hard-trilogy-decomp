@@ -12239,10 +12239,6 @@ void func_8003961C(void) {
     }
 }
 
-// NON_MATCHING: the store order of the copied fields and the 200/0x400 constants, about 15 lines
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_80039778);
-#else
 typedef struct {
     s16 x;
     s16 y;
@@ -12277,18 +12273,17 @@ void func_80039778(SVECTOR *pos, SVECTOR *rot, void *model, s16 kind) {
         data->z = pos->vz;
         data->rot.vx = rot->vx;
         data->rot.vy = rot->vy;
+        data->rot.vz = rot->vz;
         data->unk28 = kind;
         data->unk102 = 0;
         data->unkF4 = 0;
         data->unkAC = 200;
         data->unkB0 = 0x400;
         data->unkB4 = 200;
-        data->rot.vz = rot->vz;
         func_80024A2C((Obj80024D00 *)model, (Obj80024D00 *)data->unk64);
         data->unk62 = -1;
     }
 }
-#endif
 
 // NON_MATCHING: one instruction placed differently and two registers, 4 lines
 #ifndef NON_MATCHING
