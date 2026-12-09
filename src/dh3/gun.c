@@ -449,7 +449,17 @@ s32 StartPAD(void) {
 }
 #endif
 
-INCLUDE_ASM("asm/dh3/nonmatchings/gun", StopPAD);
+// OTHER_COMPILER: built with another compiler (src/dh3/lib/StopPAD.s); the C is for the port
+#ifndef NON_MATCHING
+INCLUDE_ASM("src/dh3/lib", StopPAD);
+#else
+void StopPAD(void) {
+    func_8007F2B4();
+    ChangeClearRCnt(3, 1);
+    SysDeqIntRP(1, &D_800B5AB4);
+    func_8007F53C();
+}
+#endif
 
 // OTHER_COMPILER: built with another compiler (src/dh3/lib/GUN_OBJ_BAC.s); the C is for the port
 #ifndef NON_MATCHING
