@@ -14,15 +14,24 @@ back, since the C file's .rodata doesn't start 8-aligned (DH1: 0x8007A6E4), so
 a function named on the command line as <func>=<n> gets n bytes of padding
 before its table instead, the original's padding.
 
-usage: python jtbl_align.py [func=n ...]
+<func>=<n>+<m> also pads m bytes after the table, for a table whose own
+trailing padding in the original (up to the next 8-aligned table) has no
+INCLUDE_RODATA item left to carry it (DH1 0x800514D8).
+
+usage: python jtbl_align.py [func=n[+m] ...]
 """
 import re
 import sys
 
-pad = {a.split("=")[0]: int(a.split("=")[1]) for a in sys.argv[1:]}
+pad = {}
+for a in sys.argv[1:]:
+    name, n = a.split("=")
+    before, _, after = n.partition("+")
+    pad[name] = (int(before), int(after or 0))
 func = None
 lines = sys.stdin.read().split("\n")
 out = []
+after = 0
 i = 0
 while i < len(lines):
     line = lines[i]
@@ -32,9 +41,14 @@ while i < len(lines):
     if line == "\t.align\t3" and i + 1 < len(lines) and lines[i + 1] == "\t.align\t2":
         out.append(lines[i + 1])
         if func in pad:
-            out.append(f"\t.space\t{pad[func]}")
+            if pad[func][0]:
+                out.append(f"\t.space\t{pad[func][0]}")
+            after = pad[func][1]
         i += 2
         continue
+    if after and not line.startswith("\t.word\t") and not line.endswith(":"):
+        out.append(f"\t.space\t{after}")
+        after = 0
     out.append(line)
     i += 1
 sys.stdout.write("\n".join(out))

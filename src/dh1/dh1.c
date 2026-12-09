@@ -23503,12 +23503,6 @@ INCLUDE_RODATA("asm/dh1/nonmatchings/dh1", jtbl_8007AEE0);
 INCLUDE_RODATA("asm/dh1/nonmatchings/dh1", jtbl_8007AF00);
 #endif
 
-INCLUDE_RODATA("asm/dh1/nonmatchings/dh1", D_8007AF38);
-
-// NON_MATCHING: frame order of the local tables, the switch and the free-slot search laid out differently, about 70 lines
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_800514D8);
-#else
 typedef struct {
     s16 count;
     s16 pad2;
@@ -23529,17 +23523,19 @@ extern struct {
 } D_80080E30[];
 
 void func_800514D8(SVECTOR *pos, SVECTOR *rot, s16 type) {
+    Unk800514D8 *list = (Unk800514D8 *)((struct Task *)D_801F7D5C)->vals;
     s16 t1[5] = { 0, 1, 0xB, 0xD, 0xC };
     s16 t2[3] = { 2, 6, 7 };
     s16 t3[3] = { 8, 9, 0xA };
     s16 t4[2] = { 3, 4 };
-    Unk800514D8 *list = (Unk800514D8 *)((struct Task *)D_801F7D5C)->vals;
     s16 v, i, serial;
 
     if (list->count == 20) {
         return;
     }
     switch (type) {
+    case 0:
+        return;
     case 1:
         v = t1[(s16)func_8001E9DC(5)];
         break;
@@ -23579,17 +23575,6 @@ void func_800514D8(SVECTOR *pos, SVECTOR *rot, s16 type) {
     list->unk1E4[i] = 300;
     list->serial[i] = serial;
 }
-#endif
-
-#ifndef NON_MATCHING
-INCLUDE_RODATA("asm/dh1/nonmatchings/dh1", jtbl_8007AF48);
-#endif
-
-INCLUDE_SDATA("asm/dh1/nonmatchings/dh1", D_800A2AE4);
-
-INCLUDE_SDATA("asm/dh1/nonmatchings/dh1", D_800A2AEC);
-
-INCLUDE_SDATA("asm/dh1/nonmatchings/dh1", D_800A2AF4);
 
 INCLUDE_SDATA("asm/dh1/nonmatchings/dh1", D_800A2AF8);
 

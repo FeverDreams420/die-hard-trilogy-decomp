@@ -85,8 +85,9 @@ SDATA_POST      = $(PYTHON) tools/sdata.py post $(SDATA_MODE)
 # section base of each original source file anyway, so tools/jtbl_align.py
 # drops it and keeps GCC's ".align 2". Any padding the original has belongs to
 # the INCLUDE_RODATA symbol before the table, except after a function's own
-# initializer data: JTBL_PAD_<exe> lists <func>=<bytes> of padding before its table.
-JTBL_PAD_dh1 := func_80039858=4 func_8005D1B4=4
+# initializer data: JTBL_PAD_<exe> lists <func>=<bytes> of padding before its table
+# (<func>=<before>+<after> also pads after it).
+JTBL_PAD_dh1 := func_80039858=4 func_8005D1B4=4 func_800514D8=4+4
 JTBL_ALIGN = $(PYTHON) tools/jtbl_align.py $(JTBL_PAD_$(word 2,$(subst /, ,$<)))
 MASPSX   = $(PYTHON) tools/maspsx/maspsx.py --expand-div --aspsx-version=$(ASPSX_VER) $(GFLAG)
 
