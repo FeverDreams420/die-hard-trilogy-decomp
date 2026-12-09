@@ -18654,10 +18654,6 @@ void func_8004667C(void) {
 INCLUDE_RODATA("asm/dh1/nonmatchings/dh1", jtbl_8007AE28);
 #endif
 
-// NON_MATCHING: setup before the copy loop: the original keeps &tbl[len] in a0 and len * 4 in t0, about 35 lines
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_80046D2C);
-#else
 typedef struct {
     u16 id;
     s16 cur;
@@ -18696,8 +18692,8 @@ void func_80046D2C(void) {
     s16 i;
     s16 next;
 
-    path->count = tbl[len];
     src += tbl[off];
+    path->count = tbl[len];
     for (i = 0; i < ((s32 *)D_800A32EC)[len]; i++) {
         path->nodes[i] = *src++;
     }
@@ -18725,7 +18721,6 @@ void func_80046D2C(void) {
     obj->unkE4 = 0;
     D_800A317C->func = func_8004667C;
 }
-#endif
 
 typedef struct {
     s16 heading;
