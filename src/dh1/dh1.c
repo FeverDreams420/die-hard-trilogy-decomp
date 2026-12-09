@@ -26172,7 +26172,7 @@ s16 func_80056B8C(Unk8002A35C *from, s16 range) {
     return found;
 }
 
-// NON_MATCHING: registers throughout (about 100 lines), the 0x7E/0x86 stores swapped and a few moves
+// NON_MATCHING: registers and scheduling, about 47 lines
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_80056C94);
 #else
@@ -26203,7 +26203,7 @@ void func_80056C94(Unk800584A4 *p, s16 arg1, u32 flags) {
     s16 open = arg1 - 0x3C;
     Unk800584A4 *q;
     Unk80056C94_Wall *w;
-    s32 dx, dz, a, b;
+    s16 dx, dz, a, b;
     s16 i;
     s16 side;
     s16 *s0;
@@ -26211,8 +26211,8 @@ void func_80056C94(Unk800584A4 *p, s16 arg1, u32 flags) {
 
     p[1].unk28 = 0xFFFF;
     p->unkA = 0x800 - ((flags << 6) & 0xC00);
-    w = (Unk80056C94_Wall *)&p->unk2C;
     q = p + 1;
+    w = (Unk80056C94_Wall *)&p->unk2C;
     p->unk0 = (p->unk0 & ~0x1FF) + 0x100;
     p->unk4 = (p->unk4 & ~0x1FF) + 0x100;
     if (flags & 0x10) {
@@ -26235,11 +26235,11 @@ void func_80056C94(Unk800584A4 *p, s16 arg1, u32 flags) {
     p->unk80 = p->unk4 - dz;
     q->unk7C = dx + p->unk0;
     q->unk7E = p->unk2;
+    q->unk80 = dz + p->unk4;
     q->unk94 = a;
     q->unk98 = 0x800;
     q->unk9C = b;
     q->unk86 = 0;
-    q->unk80 = dz + p->unk4;
     for (i = 0; i < D_800A31DC; i++) {
         if (D_800A3084[i].unk16 == 3 && D_800A3084[i].unk18 == (flags & 0xF)) {
             D_800A3084[i].unkE[0] = p->unkA;
