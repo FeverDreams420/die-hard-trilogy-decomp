@@ -2902,10 +2902,6 @@ void func_800245B8(s16 idx) {
     }
 }
 
-// NON_MATCHING: the unk14 load is scheduled after the other copied fields instead of first, 5 lines
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_800247D4);
-#else
 typedef struct {
     s32 v[3];
     s16 unkC;
@@ -2924,8 +2920,10 @@ void func_800247D4(u8 *data) {
     Unk800247D4 *tris = (Unk800247D4 *)data;
     s16 i;
     s32 c, e, f;
+    s32 t;
 
     for (i = 0; tris[i].v[0] != -1; i++) {
+        t = tris[i].unk14;
         c = tris[i].unkC;
         e = tris[i].unkE;
         f = tris[i].unk10;
@@ -2938,11 +2936,10 @@ void func_800247D4(u8 *data) {
         tris[i].unk16 = tris[i].unk16;
         tris[i].unk18 = tris[i].unk18;
         tris[i].unk1A = tris[i].unk1A;
-        tris[i].unk14 *= 44;
+        tris[i].unk14 = (u16)t * 44;
         tris[i].unkC = c;
     }
 }
-#endif
 
 extern SVECTOR *D_800A351C;
 extern void *D_800A310C;
