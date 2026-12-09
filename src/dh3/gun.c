@@ -512,7 +512,26 @@ INCLUDE_ASM("asm/dh3/nonmatchings/gun", NEWGUN_OBJ_328);
 
 INCLUDE_ASM("asm/dh3/nonmatchings/gun", NEWGUN_OBJ_338);
 
-INCLUDE_ASM("asm/dh3/nonmatchings/gun", check_machine);
+// OTHER_COMPILER: built with another compiler (src/dh3/lib/check_machine.s); the C is for the port.
+// Tells the machine type from the BIOS word at 0xBFC00104.
+#ifndef NON_MATCHING
+INCLUDE_ASM("src/dh3/lib", check_machine);
+#else
+s32 check_machine(void) {
+    s32 v = *(volatile s32 *)0xBFC00104;
+
+    if (v == 3) {
+        return 1;
+    }
+    if (v == 0x2000) {
+        return 2;
+    }
+    if (v == 0x2500) {
+        return 1;
+    }
+    return -1;
+}
+#endif
 
 INCLUDE_DATA("asm/dh3/nonmatchings/gun", D_800879E0);
 
