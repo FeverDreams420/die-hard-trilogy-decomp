@@ -26895,7 +26895,7 @@ void func_80058520(void *arg0, void *arg1, Unk800584A4 *self) {
     }
 }
 
-// NON_MATCHING: registers (object in a1, unk2 read early) and the order of the unk7C..unk86 copies, about 70 lines
+// NON_MATCHING: registers (object in a2, the original's a1), obj->unk2 reloaded early for unk7E, and the order of the unk7C..unk86 copies, about 50 lines
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_800585D4);
 #else
@@ -26919,8 +26919,11 @@ void func_800585D4(void) {
     Unk800585D4 *src = (Unk800585D4 *)D_800A317C->vals;
     Unk800584A4 *obj;
     GridCell *cell;
+    s16 gx, gz;
 
-    cell = &D_800A79F0.cells[D_800A79F0.w * (s16)((src->z >> 9) + D_800A79F0.z) + (s16)((src->x >> 9) + D_800A79F0.x)];
+    gx = (src->x >> 9) + D_800A79F0.x;
+    gz = (src->z >> 9) + D_800A79F0.z;
+    cell = D_800A79F0.cells + D_800A79F0.w * gz + gx;
     cell->unk4 = func_800583AC;
     cell->unkA = D_800A3074;
     obj = &D_800A3564[D_800A3074];
