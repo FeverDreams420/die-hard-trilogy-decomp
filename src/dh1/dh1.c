@@ -26265,10 +26265,6 @@ void func_80056C94(Unk800584A4 *p, s16 arg1, u32 flags) {
 }
 #endif
 
-// NON_MATCHING: registers and scheduling (face copy), about 13 lines
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_8005704C);
-#else
 typedef struct {
     u8 pad0[8];
     u8 unk8;
@@ -26308,9 +26304,9 @@ void func_8005704C(void *arg0, void *arg1, Unk8005704C_Self *self) {
     SVECTOR a;
     SVECTOR b;
     Unk8005704C_Face f;
-    s32 w;
-    s32 dx;
-    s32 dz;
+    s16 w;
+    s16 dx;
+    s16 dz;
 
     if (obj->unk78 == 0) {
         func_80042538(&obj->unk7C);
@@ -26328,10 +26324,6 @@ void func_8005704C(void *arg0, void *arg1, Unk8005704C_Self *self) {
         dx = -w;
         dz = 0;
         break;
-    case 1:
-        dx = 0;
-        dz = -w;
-        break;
     case 2:
         dx = w;
         dz = 0;
@@ -26339,6 +26331,10 @@ void func_8005704C(void *arg0, void *arg1, Unk8005704C_Self *self) {
     case 3:
         dx = 0;
         dz = w;
+        break;
+    case 1:
+        dx = 0;
+        dz = -w;
         break;
     default:
         dx = 0;
@@ -26384,7 +26380,6 @@ void func_8005704C(void *arg0, void *arg1, Unk8005704C_Self *self) {
         }
     }
 }
-#endif
 
 typedef struct {
     u8 type;
