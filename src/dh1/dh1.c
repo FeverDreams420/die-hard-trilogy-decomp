@@ -14572,8 +14572,6 @@ INCLUDE_RODATA("asm/dh1/nonmatchings/dh1", D_8007AB8C);
 
 INCLUDE_SDATA("asm/dh1/nonmatchings/dh1", D_800A2AB0);
 
-INCLUDE_SDATA("asm/dh1/nonmatchings/dh1", D_800A2AB8);
-
 s16 func_8003D890(Unk80045164 *obj) {
     s16 i;
 
@@ -16506,21 +16504,18 @@ void func_800418DC(void *file) {
     }
 }
 
-// NON_MATCHING: frame matches; the abs of dx/dz is not done in place (a move each) and xr/zr sit in s0/t9 swapped, 16 lines
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_80041AB4);
-#else
 void func_80041AB4(void) {
+    s16 n = 0;
     char nl[2] = "\r\n";
     char pad[0x98];
     s16 *list;
-    s16 n = 0;
     s16 gx, gz, k;
     s32 half = 0x200;
-    s32 xr = 0x400;
     s32 zr = 0x400;
+    s32 xr = 0x400;
     Unk800418DC *e;
     s32 cx, cz, dx, dz;
+    s32 ox, oz;
 
     list = (s16 *)D_800A2FDC;
     for (gz = 0; gz < 32; gz++) {
@@ -16534,9 +16529,9 @@ void func_80041AB4(void) {
                 e = &D_800A300C[k];
                 dx = cx - e->x;
                 dz = cz - e->z;
-                dx = xr + e->w - (dx < 0 ? -dx : dx);
-                dz = zr + e->d - (dz < 0 ? -dz : dz);
-                if (dx > 0 && dz > 0) {
+                ox = xr + e->w - ABS(dx);
+                oz = zr + e->d - ABS(dz);
+                if (ox > 0 && oz > 0) {
                     *list++ = k;
                 }
             }
@@ -16544,7 +16539,6 @@ void func_80041AB4(void) {
         }
     }
 }
-#endif
 
 // NON_MATCHING: next-corner index (k + 1) % 4 recomputed per use in the original, spills (117 lines)
 #ifndef NON_MATCHING

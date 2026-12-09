@@ -486,6 +486,8 @@ Patterns that turned a near-miss into a match. Each names the DH1 function where
 | A `short` stack argument is loaded only where it is used, the original loads it into a saved register in the prologue | Declare that parameter `s16` (and the callers' prototype with it); GCC then promotes it at entry (0x800620A8) |
 | Two field loads per case come before a store through an argument pointer in the target, after it in ours | Read them into `s16` locals at the top of each case (`fx = p->x & 0xFF; fz = p->z & 0xFF;`) and test the locals; the load order then follows the source and the pointer store can't move above them (0x80023E80) |
 | A `return 0` in a nested `if` becomes a branch to the end with `v0 = 0` in the delay slot, where the original falls through to `j end` and branches to a shared `return res` | The two halves are one `if`/`else` that both fall through to a single `return res;` at the bottom (0x80023E80) |
+| `x = a + b - ABS(x)` puts a `move` of `x` in the `bgez` delay slot, where the original negates in place (`bgez`/`nop`/`negu`) with `a + b` computed before the branch | Store the result in a new variable, `ox = xr + e->w - ABS(dx);` (0x80041AB4) |
+| A zero-initialised counter's `move` comes after an array initializer's `lb`/`sb` copy | Declare it before the array: `s16 n = 0;` above `char nl[2] = "\r\n";` (0x80041AB4) |
 | A global pointer tested and then dereferenced lands in an argument register (`lw a1`) where the original uses `v0` | Drop the named local and read the global twice, `if (G.p != NULL) { x = G.p->f; ...`; CSE reuses the first load as a short-lived temporary (0x800583AC) |
 
 ## PsyQ library settings
