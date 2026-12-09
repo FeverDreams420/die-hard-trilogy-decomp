@@ -28,6 +28,8 @@ typedef struct GunIntRP {
 
 extern volatile SioPort *D_80087A08;
 extern volatile u32 *D_80087A0C; /* [0]: I_STAT, [1]: I_MASK */
+extern volatile u32 *D_80087A14; /* timer 0 mode */
+extern volatile u32 *D_80087A18; /* timer 0 target */
 extern volatile u32 *D_80087A1C; /* timer 1 count */
 extern volatile u16 *D_80087A28; /* 0x1F802030 */
 extern GunIntRP D_800B5AB4;
@@ -39,20 +41,33 @@ extern u8 *D_800B5ADC[2]; /* send buffer of each port */
 extern s16 *D_800B5B5C;   /* line counts, from read_gun_v */
 extern s16 *D_800B5B60;   /* dot counts, from read_gun_h */
 extern u16 D_800B5B64;    /* timer 1 count at the last read */
+extern s16 D_800B5B66;
+extern u8 *D_800B5B6C[2];
 extern s8 *D_800B5B74[2]; /* sample count of each gun */
 extern s8 D_800B5B7C;     /* selected gun */
 extern s8 D_800B5B7D;
 extern s8 D_800B5B7E;     /* sampling on */
+extern u8 D_800B5B84[];
+extern u8 D_800B5B8A[];
 extern s32 D_800B5B90;    /* machine type from check_machine */
 extern s16 *D_800B614C[2]; /* (line, dot) pairs of each gun */
 extern s32 D_800B5CF0;
+extern void func_8007F2B4(void); /* EnterCriticalSection */
+extern void func_8007F53C(void); /* ExitCriticalSection */
 void GUN_OBJ_8C(s32 n);
 s32 GUN_OBJ_C8(s32 port);
 void GUN_OBJ_5D0(s32 port);
+void StartGun(void);
+void StopGun(void);
+s32 SendPAD(u8 *buf0, s32 len0, u8 *buf1, s32 len1);
 void GUN_OBJ_BAC(void);
 void GUN_OBJ_BBC(void);
+void _InitGun(s32 mode, s32 max);
 s32 _check_gun_flag(void);
 void _clear_gun_flag(void);
+s16 *read_gun_v(void);
+s16 *read_gun_h(void);
+s32 check_machine(void);
 
 // OTHER_COMPILER: built with another compiler (src/dh3/lib/GUN_OBJ_0.s); the C is for the port
 #ifndef NON_MATCHING
@@ -264,7 +279,38 @@ s32 GUN_OBJ_6E4(void) {
 
 INCLUDE_ASM("asm/dh3/nonmatchings/gun", ResetGun);
 
-INCLUDE_ASM("asm/dh3/nonmatchings/gun", InitGun);
+// OTHER_COMPILER: built with another compiler (src/dh3/lib/InitGun.s); the C is for the port
+#ifndef NON_MATCHING
+INCLUDE_ASM("src/dh3/lib", InitGun);
+#else
+void InitGun(u8 *buf0, u8 *buf1, s32 max) {
+    func_8007F2B4();
+    StopGun();
+    D_800B5B60 = read_gun_h();
+    D_800B5B5C = read_gun_v();
+    D_80087A0C[1] &= ~0x400;
+    D_80087A0C[0] &= ~0x400;
+    D_800B614C[0] = (s16 *)(buf0 + 2);
+    D_800B614C[1] = (s16 *)(buf1 + 2);
+    D_800B5B6C[0] = buf0;
+    D_800B5B6C[1] = buf1;
+    D_800B5B74[0] = (s8 *)(buf0 + 1);
+    D_800B5B74[1] = (s8 *)(buf1 + 1);
+    _clear_gun_flag();
+    D_800B5B64 = 0;
+    D_800B5B66 = 0;
+    D_800B5B7D = 0;
+    D_800B5B7C = 0;
+    SendPAD(D_800B5B84, 6, D_800B5B8A, 6);
+    D_800B5B90 = check_machine();
+    _InitGun(D_800B5B90, max);
+    StartGun();
+    *D_80087A18 = 1000;
+    *D_80087A14 = 0;
+    *D_80087A14 = 0x43;
+    func_8007F53C();
+}
+#endif
 
 INCLUDE_ASM("asm/dh3/nonmatchings/gun", StartGun);
 
