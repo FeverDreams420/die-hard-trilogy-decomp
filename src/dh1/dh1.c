@@ -32135,7 +32135,7 @@ void func_80063DEC(void) {
     D_800A3558 = 0;
 }
 
-// NON_MATCHING: prologue scheduling: the a1 = 3 argument and the 0x320 store placed differently, 4 lines
+// NON_MATCHING: prologue scheduling only: the a1 = 3 argument, the D_800A317C load and the 0x320 store before the first call, 11 lines
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_80063E0C);
 #else
@@ -32144,6 +32144,7 @@ extern void func_800630D0(void);
 void func_80063E0C(void) {
     Unk80063E0C *d = (Unk80063E0C *)D_800A317C->vals;
     s16 i;
+    s16 found;
 
     d->unk320 = 3600;
     D_801F7D74 = D_800A317C;
@@ -32174,7 +32175,8 @@ void func_80063E0C(void) {
     d->unk2E0 = 1;
     d->unk2E4 = 26;
     d->unk2E6 = 60;
-    if (func_80060C3C((Unk80060C3C_Table *)((u8 *)&D_800A350C->players[D_800A350C->unk1780] + 0x20), d->unk4, NULL)) {
+    found = func_80060C3C((Unk80060C3C_Table *)((u8 *)&D_800A350C->players[D_800A350C->unk1780] + 0x20), d->unk4, NULL);
+    if (found) {
         i = 25;
         do {
             d->unk292[i] = 0xFF;
