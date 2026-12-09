@@ -7274,7 +7274,7 @@ void func_8002F894(Unk8002DB90_Face *f) {
     }
 }
 
-// NON_MATCHING: registers (prim and colour pointers), about 16 lines
+// NON_MATCHING: the uv3 store (sh 0x24) is scheduled after the final code store, into the bnez delay slot; the original keeps it before the andi, 2 lines
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_8002FB4C);
 #else
@@ -7336,13 +7336,14 @@ void func_8002FB4C(Unk8002DB90_Face *f) {
         c = 0x80;
     }
     if (c > 0) {
-        cr = 0x40;
         switch (f->tex / 44U) {
         case 0:
+            cr = 0x40;
             cg = 0x40;
             cb = 0x40;
             break;
         case 1:
+            cr = 0x40;
             cb = 0;
             cg = 0;
             break;
@@ -7366,23 +7367,24 @@ void func_8002FB4C(Unk8002DB90_Face *f) {
         t = c << 5;
         cr = func_800296F8(0, cr, t);
         cg = func_800296F8(0, cg, t);
-        prim->r0 = cr;
         cb = func_800296F8(0, cb, t);
         tex = (u16 *)((u8 *)D_800A3154 + 0xC34);
-        prim->uv3 = tex[6];
         prim->uv0 = *(s32 *)&tex[0];
-        prim->uv2 = tex[4];
         prim->uv1 = *(s32 *)&tex[10];
+        prim->uv2 = tex[4];
+        prim->uv3 = tex[6];
         prim->code = 0x2C;
         prim->len = 9;
-        prim->b0 = cb;
+        prim->r0 = cr;
         prim->g0 = cg;
+        prim->b0 = cb;
         prim->code = (prim->code & 0xFE) | 2;
         ot = D_800A32E4 + D_800A326C;
         if (ot >= D_800A32E4 && ot < D_800A32E4 + 0x9FF) {
             AddPrim(ot, prim);
         }
-        D_800A3374 = prim + 1;
+        prim++;
+        D_800A3374 = prim;
     }
 }
 #endif
