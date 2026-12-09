@@ -69,6 +69,7 @@ s32 SendPAD(u8 *buf0, s32 len0, u8 *buf1, s32 len1);
 void GUN_OBJ_BAC(void);
 void GUN_OBJ_BBC(void);
 void _InitGun(s32 mode, s32 max);
+void _ExitGun(void);
 s32 _check_gun_flag(void);
 void _clear_gun_flag(void);
 s16 *read_gun_v(void);
@@ -283,7 +284,19 @@ s32 GUN_OBJ_6E4(void) {
 }
 #endif
 
-INCLUDE_ASM("asm/dh3/nonmatchings/gun", ResetGun);
+// OTHER_COMPILER: built with another compiler (src/dh3/lib/ResetGun.s); the C is for the port
+#ifndef NON_MATCHING
+INCLUDE_ASM("src/dh3/lib", ResetGun);
+#else
+void ResetGun(void) {
+    func_8007F2B4();
+    StopGun();
+    D_80087A0C[1] &= ~0x400;
+    D_80087A0C[0] &= ~0x400;
+    _ExitGun();
+    func_8007F53C();
+}
+#endif
 
 // OTHER_COMPILER: built with another compiler (src/dh3/lib/InitGun.s); the C is for the port
 #ifndef NON_MATCHING
