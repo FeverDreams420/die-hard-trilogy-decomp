@@ -13018,12 +13018,12 @@ void func_8003A8A4(void) {
     VECTOR pos;
     VECTOR unused;
     s32 params[6];
-    SVECTOR unused2;
     s32 *hdr;
     u8 *src;
     s32 dist;
     s32 step;
-    s16 tmp;
+    s32 tmp[2];
+    SVECTOR unused2;
     s16 a;
     s16 e;
     s16 n;
@@ -13173,7 +13173,7 @@ void func_8003A8A4(void) {
     }
     func_80031200((Unk80031200 *)obj);
     func_8003146C((Unk8003146C *)obj);
-    obj->unk2 = func_80023E80(obj, (s32 *)&tmp, (s32 *)&tmp);
+    obj->unk2 = func_80023E80(obj, tmp, tmp);
     func_80031320((Unk80045164 *)obj);
     if (obj->unkBE != 0 || sub->unk3A != 0) {
         if (obj->unkBE >= 0) {
