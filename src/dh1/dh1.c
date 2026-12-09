@@ -23806,7 +23806,7 @@ void func_80051AC0(void) {
     d->part[1].rot.vy -= 0x20;
 }
 
-// NON_MATCHING: spill slots, registers and scheduling, about 30 lines
+// NON_MATCHING: the copy of scale into s0 is scheduled first instead of into the RotMatrix delay slot, 3 lines
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_80051DF8);
 #else
@@ -23820,7 +23820,7 @@ void func_80051DF8(u8 *model, SVECTOR *rot, VECTOR *scale) {
     Unk8002CE64_Prim *p;
     Unk80022D60_FT3 *ft;
     u16 *tex;
-    s32 mirror;
+    s16 mirror;
 
     pos.vy = 0;
     pos.vz = 0x1000;
@@ -23861,8 +23861,8 @@ void func_80051DF8(u8 *model, SVECTOR *rot, VECTOR *scale) {
             p = D_800A3374;
             if (RotNclip4(f->v[3], f->v[2], f->v[1], f->v[0], &p->xy0, &p->xy1, &p->xy3, &p->xy2,
                           &D_800A2EFC, &D_800A326C, &D_800A3394) > 0) {
-                tex = (u16 *)((u8 *)D_800A3154 + f->tex);
                 if (mirror == -1) {
+                    tex = (u16 *)((u8 *)D_800A3154 + f->tex);
                     p->uv1 = tex[0];
                     p->uv0 = tex[2];
                     p->uv3 = tex[4];
@@ -23870,6 +23870,7 @@ void func_80051DF8(u8 *model, SVECTOR *rot, VECTOR *scale) {
                     p->clut = tex[f->clut + 14];
                     p->tpage = tex[3];
                 } else {
+                    tex = (u16 *)((u8 *)D_800A3154 + f->tex);
                     p->uv0 = tex[0];
                     *(u32 *)&p->uv1 = *(u32 *)(tex + 2);
                     p->uv2 = tex[4];
@@ -23879,7 +23880,8 @@ void func_80051DF8(u8 *model, SVECTOR *rot, VECTOR *scale) {
                 setlen(p, 9);
                 setcode(p, 0x2D);
                 addPrim(D_800A32E4 + 2, p);
-                D_800A3374 = p + 1;
+                p++;
+                D_800A3374 = p;
             }
             break;
         case 2:
@@ -23901,7 +23903,8 @@ void func_80051DF8(u8 *model, SVECTOR *rot, VECTOR *scale) {
                 setlen(ft, 7);
                 setcode(ft, 0x25);
                 addPrim(D_800A32E4 + 2, ft);
-                D_800A3374 = ft + 1;
+                ft++;
+                D_800A3374 = ft;
             }
             break;
         }
