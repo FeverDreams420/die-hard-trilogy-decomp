@@ -29,6 +29,7 @@ typedef struct GunIntRP {
 extern volatile SioPort *D_80087A08;
 extern volatile u32 *D_80087A0C; /* [0]: I_STAT, [1]: I_MASK */
 extern volatile u32 *D_80087A1C; /* timer 1 count */
+extern volatile u16 *D_80087A28; /* 0x1F802030 */
 extern GunIntRP D_800B5AB4;
 extern s32 D_800B5AC4;    /* pads are read in the interrupt */
 extern s32 D_800B5ACC;
@@ -39,6 +40,7 @@ extern s8 *D_800B5B74[2]; /* sample count of each gun */
 extern s8 D_800B5B7C;     /* selected gun */
 extern s8 D_800B5B7D;
 extern s8 D_800B5B7E;     /* sampling on */
+extern s32 D_800B5B90;    /* machine type from check_machine */
 extern s16 *D_800B614C[2]; /* (line, dot) pairs of each gun */
 extern s32 D_800B5CF0;
 void GUN_OBJ_8C(s32 n);
@@ -148,7 +150,22 @@ INCLUDE_ASM("asm/dh3/nonmatchings/gun", StopGun);
 
 INCLUDE_ASM("asm/dh3/nonmatchings/gun", SelectGun);
 
-INCLUDE_ASM("asm/dh3/nonmatchings/gun", GUN_OBJ_970);
+// OTHER_COMPILER: built with another compiler (src/dh3/lib/GUN_OBJ_970.s); the C is for the port.
+// Tells the BIOS whether the interrupt is ours (func1 of D_800B5AB4).
+#ifndef NON_MATCHING
+INCLUDE_ASM("src/dh3/lib", GUN_OBJ_970);
+#else
+s32 GUN_OBJ_970(void) {
+    if (!(D_80087A0C[1] & 1) || !(D_80087A0C[0] & 1)) {
+        return 0;
+    }
+    if (D_800B5B90 == 2) {
+        D_80087A28[0] = 2;
+        D_80087A28[1] |= 2;
+    }
+    return 1;
+}
+#endif
 
 INCLUDE_ASM("asm/dh3/nonmatchings/gun", GUN_OBJ_9EC);
 
