@@ -332,7 +332,14 @@ void InitGun(u8 *buf0, u8 *buf1, s32 max) {
 }
 #endif
 
-INCLUDE_ASM("asm/dh2/nonmatchings/gun", StartGun);
+// OTHER_COMPILER: built with another compiler (src/dh2/lib/StartGun.s); the C is for the port
+#ifndef NON_MATCHING
+INCLUDE_ASM("src/dh2/lib", StartGun);
+#else
+void StartGun(void) {
+    D_800B68DA = 1;
+}
+#endif
 
 INCLUDE_ASM("asm/dh2/nonmatchings/gun", StopGun);
 
