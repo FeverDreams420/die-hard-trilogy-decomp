@@ -22249,7 +22249,7 @@ void func_8004E570(Unk8004DE24_Quad *q, s16 floor, s16 vy) {
 
 INCLUDE_SDATA("asm/dh1/nonmatchings/dh1", D_800A2ADC);
 
-INCLUDE_SDATA("asm/dh1/nonmatchings/dh1", D_800A2AE0);
+u16 D_800A2AE0 = 0;
 
 void func_8004ED2C(s16 *angle, s16 *speed) {
     s16 i = 15;
@@ -22672,7 +22672,7 @@ u16 func_8004FB10(void) {
 }
 
 typedef struct {
-    short unk0;
+    u16 unk0;
     short unk2;
     short unk4;
     u16 id;
@@ -22713,7 +22713,7 @@ typedef struct {
     u16 unk1E;
 } SoundSlot;
 
-// NON_MATCHING: voice search and volume split laid out differently; the original also stores the half volume to both channels first, about 56 lines
+// NON_MATCHING: scheduling: the two 0x8000 constants and the volume stores around func_800296F8
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_8004FB78);
 #else
@@ -22735,8 +22735,9 @@ s32 func_8004FB78(s32 *params) {
     }
     s = &D_801F985C[params[0]];
     if ((u16)D_800A33DC > 0x7FFF) {
+        v = D_801C1F14;
         D_800A33DC += 0x8000;
-        for (i = 0, v = D_801C1F14; i < 24; i++, v++) {
+        for (i = 0; i < 24; i++) {
             if ((u16)v->unk0 > 0x7FFF) {
                 if ((u16)v->unk0 != 0xFFFF) {
                     v->unk0 += 0x8000;
@@ -22747,15 +22748,15 @@ s32 func_8004FB78(s32 *params) {
         }
     }
     if ((s->unkC & 1) && (u16)D_801C1F14[s->unkE].unk4 == params[0]) {
-        voice = 0xFF;
-        if ((u16)D_800A33DC >= (u16)D_801C1F14[s->unkE].unk0) {
+        voice = -1;
+        if ((u16)D_801C1F14[s->unkE].unk0 <= (u16)D_800A33DC) {
             voice = s->unkE;
         }
     } else {
         best = s->unk4;
-        voice = 0xFF;
+        voice = -1;
         for (i = 0, v = D_801C1F14; i < 24; i++, v++) {
-            if ((u16)D_800A33DC >= (u16)v->unk0) {
+            if ((u16)v->unk0 <= (u16)D_800A33DC) {
                 break;
             }
             if ((u16)v->unk0 == 0xFFFF) {
@@ -22773,67 +22774,73 @@ s32 func_8004FB78(s32 *params) {
             voice = i;
         }
     }
-    if (voice == 0xFF) {
-        return -1;
-    }
-    s->unkE = voice;
-    vol = params[1];
-    pan = params[2];
-    v = &D_801C1F14[voice];
-    if (vol == -1) {
-        vol = s->unk8;
-    }
-    vol = func_800296F8(0, vol, D_800A350C->unk1786);
-    pitch = params[3];
-    if (pitch == -1) {
-        pitch = s->unkA;
-    }
-    if (s->unkC & 4) {
-        v->unk0 = -1;
-    } else if (s->unkC & 2) {
-        v->unk0 = s->unk6 + D_800A33DC;
-    } else {
-        end = D_800A33DC + (s->unk6 << 12) / pitch;
-        v->unk0 = end;
-        if (params[5] != 0) {
-            v->unk0 = end + 0x3C;
+    if (voice != -1) {
+        s->unkE = voice;
+        vol = params[1];
+        pan = params[2];
+        v = &D_801C1F14[voice];
+        if (vol == -1) {
+            vol = s->unk8;
         }
+        vol = func_800296F8(0, vol, D_800A350C->unk1786);
+        pitch = params[3];
+        if (pitch == -1) {
+            pitch = s->unkA;
+        }
+        if (s->unkC & 4) {
+            v->unk0 = -1;
+        } else if (s->unkC & 2) {
+            v->unk0 = s->unk6 + D_800A33DC;
+        } else {
+            end = D_800A33DC + (s->unk6 << 12) / pitch;
+            v->unk0 = end;
+            if (params[5] != 0) {
+                v->unk0 = end + 0x3C;
+            }
+        }
+        v->unk2 = s->unk4;
+        v->unk4 = params[0];
+        v->id = D_800A2AE0;
+        D_800A2AE0++;
+        SpuSetKey(0, 1 << voice);
+        half = vol >> 1;
+        attr.mask = 0xFF93;
+        d = func_800296F8(0, half, pan < 0 ? -pan : pan);
+        attr.volume.left = half;
+        attr.volume.right = half;
+        if (pan < 0) {
+            attr.volume.left += d;
+            attr.volume.right -= d;
+        } else {
+            attr.volume.left -= d;
+            attr.volume.right += d;
+        }
+        attr.voice = 1 << voice;
+        attr.addr = s->addr;
+        if (s->unkC & 4) {
+            attr.loop_addr = s->addr;
+            attr.mask |= 0x10000;
+        }
+        attr.pitch = pitch;
+        attr.a_mode = 1;
+        attr.s_mode = 1;
+        attr.r_mode = 3;
+        attr.ar = 0x20;
+        attr.dr = 0;
+        attr.sr = 0;
+        attr.rr = 2;
+        attr.sl = 0xF;
+        SpuSetKeyOnWithAttr(&attr);
+        v->left = attr.volume.left;
+        v->right = attr.volume.right;
+        if (params[4] != 0) {
+            SpuSetReverbVoice(1, 1 << voice);
+        } else {
+            SpuSetReverbVoice(0, 1 << voice);
+        }
+        return voice | (v->id << 8);
     }
-    v->unk2 = s->unk4;
-    v->unk4 = params[0];
-    v->id = D_800A2AE0;
-    D_800A2AE0++;
-    SpuSetKey(0, 1 << voice);
-    half = vol >> 1;
-    attr.mask = 0xFF93;
-    d = func_800296F8(0, half, pan < 0 ? -pan : pan);
-    if (pan < 0) {
-        attr.volume.left = half + d;
-        attr.volume.right = half - d;
-    } else {
-        attr.volume.left = half - d;
-        attr.volume.right = half + d;
-    }
-    attr.voice = 1 << voice;
-    attr.addr = s->addr;
-    if (s->unkC & 4) {
-        attr.loop_addr = s->addr;
-        attr.mask |= 0x10000;
-    }
-    attr.pitch = pitch;
-    attr.a_mode = 1;
-    attr.s_mode = 1;
-    attr.r_mode = 3;
-    attr.ar = 0x20;
-    attr.dr = 0;
-    attr.sr = 0;
-    attr.rr = 2;
-    attr.sl = 0xF;
-    SpuSetKeyOnWithAttr(&attr);
-    v->left = attr.volume.left;
-    v->right = attr.volume.right;
-    SpuSetReverbVoice(params[4] != 0, 1 << voice);
-    return voice | (v->id << 8);
+    return -1;
 }
 #endif
 
