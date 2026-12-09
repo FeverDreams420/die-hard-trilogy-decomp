@@ -23927,10 +23927,6 @@ void func_80051DF8(u8 *model, SVECTOR *rot, VECTOR *scale) {
 INCLUDE_RODATA("asm/dh1/nonmatchings/dh1", jtbl_8007AF60);
 #endif
 
-// NON_MATCHING: registers only: count, index and array base in a3, a2, a1 instead of a2, a1, a3, 11 lines
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_8005217C);
-#else
 void func_8005217C(obj, n)
 Unk80045164 *obj;
 s16 n;
@@ -23946,17 +23942,18 @@ s16 n;
         obj->unkF2 = 12;
         return;
     }
-    i = 3;
-    while (n != 0) {
-        if ((&D_801D2070)[i] != 0) {
-            (&D_801D2070)[i]--;
-            n--;
-        } else if (--i < 0) {
-            break;
-        }
+    if (n != 0) {
+        i = 3;
+        do {
+            if ((&D_801D2070)[i] != 0) {
+                (&D_801D2070)[i]--;
+                n--;
+            } else if (--i < 0) {
+                break;
+            }
+        } while (n != 0);
     }
 }
-#endif
 
 typedef struct {
     RECT rect[2];
