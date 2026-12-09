@@ -15166,10 +15166,6 @@ void func_8003EA9C(void *file) {
     D_800A79FE = *p;
 }
 
-// NON_MATCHING: registers and one instruction placed differently, about 10 lines
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_8003EAE0);
-#else
 typedef struct {
     s16 x;
     s16 y;
@@ -15205,6 +15201,7 @@ void func_8003EAE0(void *file) {
     MapVert *a;
     MapVert *b;
     s32 i;
+    s32 j;
     s16 k;
     s16 dx;
     s16 dz;
@@ -15247,9 +15244,12 @@ void func_8003EAE0(void *file) {
     }
     for (i = 0; i < D_800A79F0.nfaces; i++, f++) {
         D_801D72F0[f->flags & 0x1F]++;
-        f->v[0] = &verts[(s32)f->v[0]];
-        f->v[1] = &verts[(s32)f->v[1]];
-        f->v[2] = &verts[(s32)f->v[2]];
+        j = (s32)f->v[0];
+        f->v[0] = &verts[j];
+        j = (s32)f->v[1];
+        f->v[1] = &verts[j];
+        j = (s32)f->v[2];
+        f->v[2] = &verts[j];
         if ((s32)f->v[3] == -1) {
             f->v[3] = f->v[2];
         } else {
@@ -15285,7 +15285,6 @@ void func_8003EAE0(void *file) {
         }
     }
 }
-#endif
 
 extern u32 func_8003E42C(void *, s16);
 
