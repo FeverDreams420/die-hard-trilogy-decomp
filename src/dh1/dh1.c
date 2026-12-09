@@ -33895,7 +33895,7 @@ INCLUDE_SDATA("asm/dh1/nonmatchings/dh1", D_800A2C30);
 
 INCLUDE_SDATA("asm/dh1/nonmatchings/dh1", D_800A2C38);
 
-// NON_MATCHING: scheduling: the car = t->data load is hoisted above the D_801F7D78 store (probably needs D_801F7D78 as an aggregate member) and the D_800A32EC copy is one slot early, 5 lines
+// NON_MATCHING: scheduling: the copy of D_800A32EC into the table pointer is one slot early, 2 lines
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_80067670);
 #else
@@ -33993,7 +33993,7 @@ void func_80067670(Unk80067670_Spawn *spawn) {
         return;
     }
     D_801F7D78 = t;
-    car = (Unk80067670_Car *)t->data;
+    car = *(Unk80067670_Car **)((u8 *)t + 0x1C);
     car->unk28 = -1;
     car->unk62 = func_8003D890((Unk80045164 *)car);
     obj->car = car;
