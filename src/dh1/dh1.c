@@ -21672,7 +21672,7 @@ typedef struct {
     s16 timer;
 } Unk8004D650;
 
-// NON_MATCHING: D_800A317C load hoisted above the prologue, registers
+// NON_MATCHING: D_800A317C load hoisted above the prologue, registers; about 17 lines
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_8004D650);
 #else
@@ -21698,14 +21698,14 @@ void func_8004D650(void) {
     i = 0;
     prim = D_800A3374;
     p = prim;
-    limit = (s32)D_800A8078[D_800A333C].unk2874 - 0x320;
     x = d->pos.vx - D_800A3194.vx;
     z = d->pos.vz - D_800A3194.vz;
+    limit = (s32)D_800A8078[D_800A333C].unk2874 - 0x320;
     PushMatrix();
     D_800A349C.vx = x;
     D_800A349C.vy = d->pos.vy - D_800A3194.vy;
-    D_800A349C.vz = z;
     SetRotMatrix(&D_801C0B64);
+    D_800A349C.vz = z;
     SetTransMatrix(&D_801C0B64);
     e = d->pieces;
     do {
@@ -21749,8 +21749,8 @@ void func_8004D650(void) {
             v = &e->v[k];
             v->vx += d->vel[i].vx;
             v->vy += v->pad;
-            v->pad -= 8;
             v->vz += d->vel[i].vz;
+            v->pad -= 8;
             if (v->vy < d->ground) {
                 v->pad = ABS(v->pad) >> 1;
                 v->vy = d->ground;
