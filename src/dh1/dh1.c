@@ -16278,7 +16278,7 @@ void func_800411E4(void) {
     list->count = 0;
 }
 
-// NON_MATCHING: registers throughout and the list->count reload for the outer loop, about 80 lines
+// NON_MATCHING: registers throughout and the list->count reload for the outer loop, about 67 lines
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_8004121C);
 #else
@@ -16290,14 +16290,14 @@ void func_8004121C(void) {
     u32 ra;
     u32 rb;
     u32 d;
-    u32 dx;
+    s16 dx;
     u32 dz;
     s16 c;
     s16 i;
-    s16 j;
+    s32 j;
     s16 ay;
     s16 atop;
-    s16 ang;
+    s32 ang;
     s16 t;
 
     if (list->count >= 2) {
