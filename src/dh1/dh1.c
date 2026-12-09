@@ -31189,7 +31189,7 @@ typedef struct {
 
 extern struct Task *volatile D_801F7D74;
 extern s16 D_800A3344;
-extern void func_800620A8(SVECTOR *pos, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
+extern void func_800620A8(SVECTOR *pos, s32 arg1, s32 arg2, s32 arg3, s16 arg4);
 
 void func_80061AF0(void) {
     Unk80061AF0 *p = (Unk80061AF0 *)D_800A317C->vals;
@@ -31270,7 +31270,7 @@ typedef struct {
 } Unk80061E20;
 
 extern s16 D_800A3344;
-extern void func_800620A8(SVECTOR *pos, s32 size, s32 scale, s32 arg3, s32 arg4);
+extern void func_800620A8(SVECTOR *pos, s32 size, s32 scale, s32 arg3, s16 arg4);
 
 void func_80061E20(void) {
     Unk80061E20 *obj = (Unk80061E20 *)D_800A317C->vals;
@@ -31323,7 +31323,7 @@ void func_80061FF4(s32 arg0, s16 arg1, s16 arg2) {
     }
 }
 
-// NON_MATCHING: stack layout and register allocation (21 lines)
+// NON_MATCHING: frame matches; registers: arg4 and the gradient counter share s3 in the original, which also recomputes &grad[k] each pass, about 56 lines
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_800620A8);
 #else
@@ -31362,7 +31362,8 @@ extern s32 D_80080F24[];
 extern void SetPolyG3(void *p);
 extern void SetPolyG4(void *p);
 
-void func_800620A8(SVECTOR *pos, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+void func_800620A8(SVECTOR *pos, s32 arg1, s32 arg2, s32 arg3, s16 arg4) {
+    SVECTOR unused[5];
     Vec16 ang;
     VECTOR a;
     VECTOR b;
@@ -31408,7 +31409,7 @@ void func_800620A8(SVECTOR *pos, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
         to = D_800A2A40;
         from = D_800A2A44;
     }
-    if ((u16)arg4 != 0) {
+    if (arg4 != 0) {
         to = D_800A2A48;
         from = D_800A2A30;
     }
