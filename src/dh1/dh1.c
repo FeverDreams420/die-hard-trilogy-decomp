@@ -12715,7 +12715,7 @@ s16 func_8003A430(void *obj) {
     return -1;
 }
 
-// NON_MATCHING: s16 local at 0x30(sp) instead of 0x28(sp), and the index math of one case in another order, about 40 lines
+// NON_MATCHING: s16 local at 0x30(sp) instead of 0x28(sp), and the index math of one case in another order, about 20 lines
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_8003A48C);
 #else
@@ -12838,8 +12838,8 @@ void func_8003A48C(void) {
         ofs = n * 2;
         cnt = n * 2 + 1;
         tbl = (s32 *)D_800A32EC;
-        sub->unk14 = tbl[cnt];
         src = D_800A32EC + tbl[ofs];
+        sub->unk14 = tbl[cnt];
         for (tmp = 0; tmp < ((s32 *)D_800A32EC)[cnt]; tmp++) {
             sub->unk18[tmp] = *src++;
         }
