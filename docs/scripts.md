@@ -30,6 +30,8 @@ Open it with `wsl -d Ubuntu-24.04 --cd /mnt/c/src/die-hard-trilogy-decomp`, then
 | Side-by-side diff, once | `bash tools/match.sh diff dh1 func_8004A7C4` |
 | Build the NON_MATCHING C versions into `build/nm/` | `make nonmatching` |
 | Diff a function's NON_MATCHING C (see `docs/non-matching.md`) | `bash tools/match.sh nmdiff dh1 func_8004A7C4` |
+| Rank an EXE's NON_MATCHING functions, closest first (about 2–3 minutes) | `bash tools/rank.sh dh1` (full list in `build/rank_dh1.txt`) |
+| Still-asm functions with a twin elsewhere: C to copy, or a DH2/DH3 pair to match once | `python3 tools/twins.py` (full list in `build/twins.txt`) |
 | Phase 4 compiler matrix over `src/bakeoff/` | `.venv/bin/python tools/bakeoff.py` |
 | One leaf under one setting, next to the original | `.venv/bin/python tools/bakeoff.py --show src/bakeoff/dh1_8004A7C4.c gcc-2.7.2-psx -O2 -G8 2.56` |
 | Live diff that rebuilds when you save the C file (`q` quits) | `bash tools/match.sh watch dh1 func_8004A7C4` |
