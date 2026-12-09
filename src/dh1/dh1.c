@@ -16510,7 +16510,7 @@ void func_800418DC(void *file) {
     }
 }
 
-// NON_MATCHING: the 0x200/0x400/0 constants are kept in registers before the loops, frame layout, about 80 lines
+// NON_MATCHING: the 0x200/0x400/0 constants are kept in registers before the loops, frame layout, about 76 lines
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_80041AB4);
 #else
@@ -16532,9 +16532,9 @@ void func_80041AB4(void) {
         for (gx = 0; gx < 32; gx++) {
             cz = (gz << 10) + half;
             cx = (gx << 10) + half;
-            D_800A32B4[n++] = (s32)list;
             cx -= D_800A79F0.x << 9;
             cz -= D_800A79F0.z << 9;
+            D_800A32B4[n++] = (s32)list;
             for (k = first; k < D_800A32FC; k++) {
                 e = &D_800A300C[k];
                 dx = cx - e->x;
