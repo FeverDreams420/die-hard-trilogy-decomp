@@ -7648,7 +7648,8 @@ void func_80030154(Unk8002DB90_Face *f) {
                 if (ot >= D_800A32E4 && ot < D_800A32E4 + 0x9FF) {
                     AddPrim(ot, gt);
                 }
-                D_800A3374 = gt2 + 1;
+                gt2++;
+                D_800A3374 = gt2;
                 return;
             }
         }
@@ -7664,7 +7665,8 @@ void func_80030154(Unk8002DB90_Face *f) {
         if (ot >= D_800A32E4 && ot < D_800A32E4 + 0x9FF) {
             AddPrim(ot, ft);
         }
-        D_800A3374 = ft + 1;
+        ft++;
+        D_800A3374 = ft;
     }
 }
 #endif
