@@ -12291,7 +12291,7 @@ void func_80039778(SVECTOR *pos, SVECTOR *rot, void *model, s16 kind) {
     }
 }
 
-// NON_MATCHING: one instruction placed differently and two registers, 4 lines
+// NON_MATCHING: instructions match; jtbl_8007A9F0 lands 4 bytes early (the original pads the anims initializer to 16 bytes for an 8-aligned table), which needs the file split
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_80039858);
 #else
@@ -12375,7 +12375,8 @@ void func_80039858(void) {
         } else {
             n = func_8001E9DC(2) + 0x29;
         }
-        speed = func_8001E9DC(0xC0) + 0x3A0 + D_801C1EF6;
+        speed = func_8001E9DC(0xC0) + 0x3A0;
+        speed += D_801C1EF0.unk6;
         params[0] = n;
         params[1] = func_80050974((SVECTOR *)obj, 0x3FFF);
         params[2] = func_800508F0((SVECTOR *)obj) * 4;
