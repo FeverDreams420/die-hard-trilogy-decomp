@@ -31,8 +31,11 @@ extern volatile u32 *D_80087A0C; /* [0]: I_STAT, [1]: I_MASK */
 extern volatile u32 *D_80087A1C; /* timer 1 count */
 extern volatile u16 *D_80087A28; /* 0x1F802030 */
 extern GunIntRP D_800B5AB4;
+extern s32 D_800B5AAC;
 extern s32 D_800B5AC4;    /* pads are read in the interrupt */
 extern s32 D_800B5ACC;
+extern u8 *D_800B5AD4[2]; /* receive buffer of each port */
+extern u8 *D_800B5ADC[2]; /* send buffer of each port */
 extern s16 *D_800B5B5C;   /* line counts, from read_gun_v */
 extern s16 *D_800B5B60;   /* dot counts, from read_gun_h */
 extern u16 D_800B5B64;    /* timer 1 count at the last read */
@@ -94,7 +97,124 @@ void GUN_OBJ_8C(volatile s32 n) {
 }
 #endif
 
-INCLUDE_ASM("asm/dh3/nonmatchings/gun", GUN_OBJ_C8);
+// OTHER_COMPILER: built with another compiler (src/dh3/lib/GUN_OBJ_C8.s); the C is for the port.
+// Exchanges one packet with the pad or gun on a port: 0x01, 0x42, 0x00, then the device's
+// payload. recv[0] becomes 0 on success and 0xFF on failure.
+#ifndef NON_MATCHING
+INCLUDE_ASM("src/dh3/lib", GUN_OBJ_C8);
+#else
+#define GUN_WAIT_ACK()                                                                             \
+    while (!(*istat & 0x80)) {                                                                     \
+        if (timeout++ > 80) {                                                                      \
+            goto fail;                                                                             \
+        }                                                                                          \
+    }
+#define GUN_START_RECV()                                                                           \
+    sio->ctrl |= 0x10;                                                                             \
+    *istat = ~0x80;                                                                                \
+    timeout = 0
+
+s32 GUN_OBJ_C8(s32 port) {
+    volatile s32 timeout;
+    volatile SioPort *sio;
+    volatile u32 *istat;
+    u8 **recvp;
+    u8 **sendp;
+    u8 *send;
+    u8 *recv;
+    s32 slot;
+    s32 mask;
+    s8 c;
+    s8 n;
+
+    timeout = 0;
+    recvp = &D_800B5AD4[port];
+    (*recvp)[0] = 0xFF;
+    mask = 0;
+    slot = (port == 0) ? 0 : 0x2000;
+    sio = D_80087A08;
+    sendp = &D_800B5ADC[port];
+    sio->ctrl = slot | 2;
+    send = *sendp;
+    recv = *recvp + 1;
+    if (send[0] != 0 && send != NULL) {
+        mask = -1;
+    }
+    (void)sio->data;
+    send++;
+    GUN_OBJ_8C(40);
+    sio->ctrl = slot | 0x1003;
+    D_800B5AAC = slot;
+    while (!(sio->stat & 1)) {
+    }
+    sio->data = 0x01;
+    GUN_OBJ_8C(20);
+    istat = D_80087A0C;
+    GUN_START_RECV();
+    while (!(sio->stat & 2)) {
+    }
+    (void)sio->data;
+    GUN_OBJ_8C(40);
+    GUN_WAIT_ACK();
+
+    sio->data = 0x42;
+    GUN_OBJ_8C(25);
+    GUN_START_RECV();
+    while (!(sio->stat & 2)) {
+    }
+    c = sio->data;
+    *recv++ = c;
+    n = c & 0xF;
+    if (n == 0) {
+        n = 16;
+    }
+    GUN_WAIT_ACK();
+
+    sio->data = 0;
+    GUN_OBJ_8C(20);
+    GUN_START_RECV();
+    while (!(sio->stat & 2)) {
+    }
+    if ((s8)sio->data != 0x5A) {
+        goto fail;
+    }
+
+    for (; n > 0; n--) {
+        GUN_WAIT_ACK();
+        sio->data = *send++ & mask;
+        GUN_OBJ_8C(10);
+        GUN_START_RECV();
+        while (!(sio->stat & 2)) {
+            if (*istat & 0x80) {
+                while (!(sio->stat & 2)) {
+                }
+                (void)sio->data;
+                goto fail;
+            }
+        }
+        *recv++ = (s8)sio->data;
+        GUN_WAIT_ACK();
+        sio->data = *send++ & mask;
+        GUN_OBJ_8C(10);
+        GUN_START_RECV();
+        while (!(sio->stat & 2)) {
+        }
+        *recv++ = (s8)sio->data;
+    }
+    (*recvp)[0] = 0;
+    sio->ctrl = 0;
+    return 0;
+
+fail:
+    (*recvp)[0] = 0xFF;
+    sio->ctrl = (sendp == &D_800B5ADC[0]) ? 0x2002 : 2;
+    GUN_OBJ_8C(10);
+    sio->ctrl = 0;
+    return 0xFFFF;
+}
+#undef GUN_WAIT_ACK
+#undef GUN_START_RECV
+#endif
 
 // OTHER_COMPILER: built with another compiler (src/dh3/lib/GUN_OBJ_5D0.s); the C is for the port.
 // Copies the samples taken since the last call to the gun's buffer and rearms the lightpen
