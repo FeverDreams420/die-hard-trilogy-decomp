@@ -477,6 +477,7 @@ Patterns that turned a near-miss into a match. Each names the DH1 function where
 | A jump table in the original where ours compiles the `switch` to compares; the table's first entry shares the default's target | List that value with the default, `case 1: default:`. GCC 2.5.7 builds a table only from five case values (a range counts two), so the extra label tips it over (0x80044E9C) |
 | A frame 8 bytes larger than ours, nothing stored in the gap, an address-taken `s16` local at the bottom | One unused `s32` local declared before it; arrays and structs (`SVECTOR`) push the other local up instead (0x80044E9C) |
 | A sign-extended argument's `sll`/`sra` keeps the delay slot of the next argument's load, where the original fills it with an `addu aN,zero,zero` | Make the other `s32` argument local `s16` (`s16 speed`), so it needs no conversion at the call (0x80044E9C) |
+| A prim's halfword UV store sinks below later global loads (into a branch delay slot), where the original keeps it with the other prim stores | Split the field into `u8 u3, v3` and store through `*(u16 *)&prim->u3`: a cast pointer store is not marked as a struct access, so the scheduler can't move it past scalar global loads (0x8002FB4C) |
 | A global pointer tested and then dereferenced lands in an argument register (`lw a1`) where the original uses `v0` | Drop the named local and read the global twice, `if (G.p != NULL) { x = G.p->f; ...`; CSE reuses the first load as a short-lived temporary (0x800583AC) |
 
 ## PsyQ library settings

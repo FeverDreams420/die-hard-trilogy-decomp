@@ -7274,10 +7274,6 @@ void func_8002F894(Unk8002DB90_Face *f) {
     }
 }
 
-// NON_MATCHING: the uv3 store (sh 0x24) is scheduled after the final code store, into the bnez delay slot; the original keeps it before the andi, 2 lines
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_8002FB4C);
-#else
 typedef struct {
     u8 addr[3];
     u8 len;
@@ -7287,10 +7283,10 @@ typedef struct {
     s32 xy1;
     s32 uv1;
     s32 xy2;
-    u16 uv2;
+    u8 u2, v2;
     u16 pad2;
     s32 xy3;
-    u16 uv3;
+    u8 u3, v3;
     u16 pad3;
 } Unk8002FB4C_Prim;
 
@@ -7371,8 +7367,8 @@ void func_8002FB4C(Unk8002DB90_Face *f) {
         tex = (u16 *)((u8 *)D_800A3154 + 0xC34);
         prim->uv0 = *(s32 *)&tex[0];
         prim->uv1 = *(s32 *)&tex[10];
-        prim->uv2 = tex[4];
-        prim->uv3 = tex[6];
+        *(u16 *)&prim->u2 = tex[4];
+        *(u16 *)&prim->u3 = tex[6];
         prim->code = 0x2C;
         prim->len = 9;
         prim->r0 = cr;
@@ -7387,7 +7383,6 @@ void func_8002FB4C(Unk8002DB90_Face *f) {
         D_800A3374 = prim;
     }
 }
-#endif
 
 void func_8002FEB8(void) {
 }
