@@ -16897,7 +16897,7 @@ void func_80042570(Unk800436E4_Probe *probe) {
 INCLUDE_RODATA("asm/dh1/nonmatchings/dh1", jtbl_8007AD3C);
 #endif
 
-// NON_MATCHING: the original frame is 0x24 bytes larger (unused locals); stack slots, registers, about 55 lines
+// NON_MATCHING: frame matches; registers (s5/s6), the D_800A79F0 field base register, and the strict/unk28 test branch layout, about 25 lines
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_80042DD0);
 #else
@@ -16906,6 +16906,7 @@ extern Grid D_800A79F0;
 
 s16 func_80042DD0(Unk8002A35C *from, Unk8002A35C *to, s32 strict) {
     Unk800436E4_Probe probe;
+    SVECTOR unused[3];
     GridCell *cell;
     Unk800584A4 *e;
     u32 dist;
@@ -16941,8 +16942,8 @@ s16 func_80042DD0(Unk8002A35C *from, Unk8002A35C *to, s32 strict) {
         f = D_80080CB8[i];
         probe.x = from->x - ((dx * f) >> 12);
         probe.y = from->y - ((dy * f) >> 12) + 0x280;
-        probe.hit = 0;
         probe.z = from->z - ((dz * f) >> 12);
+        probe.hit = 0;
         func_80041C48(&probe);
         if (probe.hit != 0) {
             return 0;
