@@ -27252,8 +27252,6 @@ void func_80058C04(Unk80058C04 *obj, s16 type, s16 flags) {
     }
 }
 
-INCLUDE_RODATA("asm/dh1/nonmatchings/dh1", D_8007B250);
-
 // NON_MATCHING: register allocation and scheduling
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_80058E74);
@@ -27449,11 +27447,7 @@ void func_800594E4(void *arg0, void *arg1, Unk800584A4 *self) {
     func_80032344((Unk80032344 *)obj, 1);
 }
 
-// NON_MATCHING: store order of unk20 and the unk0/unk4 loads around it, about 21 lines
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_80059540);
-#else
-void func_80059540(Unk800360C8 *obj, s16 arg) {
+void func_80059540(Unk800360C8 *obj, s16 idx, s16 arg) {
     s16 models[5] = { 0x0C, 0x4E, 0x4F, 0x50, 0x51 };
     s16 angle = arg & 7;
 
@@ -27464,7 +27458,9 @@ void func_80059540(Unk800360C8 *obj, s16 arg) {
     obj->unk98 = 0x190;
     obj->unk9C = 0x280;
     obj->unkA6 = 0;
-    obj->unk18 = obj->unk14 = obj->unk10 = 0x1000;
+    obj->unk18 = 0x1000;
+    obj->unk14 = 0x1000;
+    obj->unk10 = 0x1000;
     obj->unk7C = obj->unk0;
     obj->unk7E = obj->unk2;
     obj->unk80 = obj->unk4;
@@ -27472,14 +27468,13 @@ void func_80059540(Unk800360C8 *obj, s16 arg) {
     obj->unk20 = D_801D70F0[models[arg >> 3]];
     obj->unk4C = models[arg >> 3];
     obj->unk40 = 0;
-    obj->unk30 = obj->unk4;
-    obj->unk2C = obj->unk0;
-    obj->unk3E = angle;
     obj->unk44 = obj->unk2;
+    obj->unk2C = obj->unk0;
+    obj->unk30 = obj->unk4;
+    obj->unk3E = angle;
     obj->unk48 = 2;
     obj->unk4A = 0;
 }
-#endif
 
 // NON_MATCHING: register allocation and scheduling
 #ifndef NON_MATCHING
