@@ -1926,6 +1926,7 @@ void func_80021D44(void) {
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_8002214C);
 #else
+extern s16 D_800A2F64;
 typedef struct {
     SVECTOR pos;
     u8 pad8[8];
@@ -10843,6 +10844,7 @@ void func_80036644(void *arg0, void *arg1, Unk800584A4 *self) {
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_80036688);
 #else
+extern u16 *D_800A2F5C;
 typedef struct {
     s16 x;
     s16 y;
@@ -17035,6 +17037,8 @@ void func_800430AC(Obj *obj, s16 arg1) {
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_80043308);
 #else
+extern u16 D_800A79F4;
+extern u16 D_800A79F2;
 void func_80043308(Unk8002A35C *pos) {
     s16 *list;
     s16 id;
@@ -21662,10 +21666,6 @@ void func_8004D4A0(Unk8004D4A0 *f, SVECTOR *out) {
     }
 }
 
-// NON_MATCHING: D_800A317C load hoisted above the prologue, registers
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_8004D650);
-#else
 typedef struct {
     SVECTOR v[4];
 } Unk8004D650_Piece;
@@ -21682,6 +21682,10 @@ typedef struct {
     s16 timer;
 } Unk8004D650;
 
+// NON_MATCHING: D_800A317C load hoisted above the prologue, registers
+#ifndef NON_MATCHING
+INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_8004D650);
+#else
 extern s16 D_800A333C;
 extern SVECTOR D_800A34B4;
 
@@ -21777,6 +21781,7 @@ void func_8004D650(void) {
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_8004DA48);
 #else
+extern void func_8004D650(void);
 extern s32 D_801D70F0[];
 extern s16 func_80023E80(void *obj, s32 *a, s32 *b);
 extern struct Task *func_80021358(void (*fn)(), s16 flags, s16 size);
@@ -22687,10 +22692,6 @@ void func_8004FB38(void) {
     D_800A33DC = 0;
 }
 
-// NON_MATCHING: voice search and volume split laid out differently; the original also stores the half volume to both channels first, about 100 lines
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_8004FB78);
-#else
 typedef struct {
     s32 addr;
     u16 unk4;
@@ -22710,6 +22711,10 @@ typedef struct {
     u16 unk1E;
 } SoundSlot;
 
+// NON_MATCHING: voice search and volume split laid out differently; the original also stores the half volume to both channels first, about 100 lines
+#ifndef NON_MATCHING
+INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_8004FB78);
+#else
 extern SoundSlot D_801F985C[];
 extern u16 D_800A2AE0;
 
@@ -22997,6 +23002,7 @@ int func_800504B8(int handle) {
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_800504F0);
 #else
+extern SoundSlot D_801F985C[];
 typedef struct {
     s32 v[14];
 } Unk800504F0_Entry;
@@ -24955,10 +24961,6 @@ void func_80053864(s32 x, s32 y, char *text, s32 sx, s32 sy, u8 *top, u8 *bottom
 }
 #endif
 
-// NON_MATCHING: the character compare uses a copy of the loaded byte and slti (signed) instead of reloading it for sltiu, 3 lines
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_800540F4);
-#else
 typedef struct {
     u32 tag;
     u8 r0, g0, b0, code;
@@ -24979,6 +24981,10 @@ typedef struct {
     u16 pad3;
 } POLY_GT4;
 
+// NON_MATCHING: the character compare uses a copy of the loaded byte and slti (signed) instead of reloading it for sltiu, 3 lines
+#ifndef NON_MATCHING
+INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_800540F4);
+#else
 extern s16 D_800A3354;
 extern s16 D_800A3494;
 extern void SetPolyGT4(POLY_GT4 *p);
@@ -31534,6 +31540,8 @@ void func_80062700(u8 *rgb, s16 x, s16 z) {
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_800627B8);
 #else
+extern void SetShadeTex(void *p, s32 tge);
+extern void SetPolyGT4(POLY_GT4 *p);
 typedef struct {
     u32 tag;
     u8 r0, g0, b0, code;
