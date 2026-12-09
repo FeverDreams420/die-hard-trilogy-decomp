@@ -29084,14 +29084,6 @@ s32 func_8005D170(Unk8005B554 *obj) {
     return 0;
 }
 
-INCLUDE_RODATA("asm/dh1/nonmatchings/dh1", D_8007B2EC);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/dh1", D_8007B2FC);
-
-// NON_MATCHING: matches except jtbl_8007B310 lands 4 bytes early; the original pads the table to 8 bytes, which needs the file split
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_8005D1B4);
-#else
 extern s16 D_801C1ED8;
 extern void func_80043308();
 extern void func_8005ABA8();
@@ -29217,11 +29209,6 @@ void func_8005D1B4(void) {
         D_801C1EF0.unkA = 0;
     }
 }
-#endif
-
-#ifndef NON_MATCHING
-INCLUDE_RODATA("asm/dh1/nonmatchings/dh1", jtbl_8007B310);
-#endif
 
 extern s32 D_800A2EE0;
 extern s32 D_800A3034;
