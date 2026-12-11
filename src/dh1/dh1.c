@@ -24225,9 +24225,8 @@ s32 func_80052910(void) {
     return 0;
 }
 
-// NON_MATCHING: the original stores unk60 a second time (dead store) and reloads movie->info; registers, about 25 lines.
-// Making unk60 (and unk6C/unk6E) volatile keeps the dead store (15 lines), but then the func_8005231C argument setup moves up
-// into the load-delay slots, which the original does not do; an empty loop does not keep the store
+// NON_MATCHING: the original keeps the dead first store to unk60 (movie->info->mode != 0), 6 lines; a volatile unk60 keeps it
+// but lets the func_8005231C argument setup move into the load-delay slots (12 lines), and an empty loop does not keep it
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_80052930);
 #else
@@ -24239,6 +24238,8 @@ extern s16 D_800A34BC;
 extern s16 D_800A30CC;
 extern void func_80052C14(void);
 extern void func_8005010C(s32 a, s32 b);
+
+extern Unk8003BA6C_Task *D_801F7D3C[];
 
 void func_80052930(s16 id, s16 arg1) {
     RECT rect = D_800A2B0C;
@@ -24253,7 +24254,7 @@ void func_80052930(s16 id, s16 arg1) {
     if (task == NULL) {
         return;
     }
-    D_801F7D64 = (void *)task;
+    D_801F7D3C[10] = task;
     movie = (Unk8005231C *)task->data;
     D_800A30CC = 0;
     LoadImage(&rect, (u32 *)D_800A30B4);
