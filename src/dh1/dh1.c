@@ -9680,8 +9680,8 @@ void func_80033918(Unk800584A4 *obj, Unk800A7A28 *info) {
     z1 -= cz;
     v0 = tex[1];
     x1 -= cx;
-    r0 = func_8001E9DC(10) + 30;
-    r1 = func_8001E9DC(10) + 30;
+    r0 = (s16)func_8001E9DC(10) + 30;
+    r1 = (s16)func_8001E9DC(10) + 30;
     if (x0 != x1) {
         d->unk33A = -1;
         d->unk33E = 0;
@@ -9725,10 +9725,10 @@ void func_80033918(Unk800584A4 *obj, Unk800A7A28 *info) {
         d->vel[i].vz = 0;
     }
     for (r = 0; r < 32; r += 8) {
-        vx0 = (func_8001E9DC(2) + spd) * sx0;
-        vx1 = (func_8001E9DC(2) + spd) * sx1;
-        vz0 = (func_8001E9DC(2) + spd) * sz0;
-        t = func_8001E9DC(2);
+        vx0 = ((s16)func_8001E9DC(2) + spd) * sx0;
+        vx1 = ((s16)func_8001E9DC(2) + spd) * sx1;
+        vz0 = ((s16)func_8001E9DC(2) + spd) * sz0;
+        t = (s16)func_8001E9DC(2);
         d->v[r + 2].vx = x0;
         d->v[r].vx = x0;
         d->v[r + 6].vx = 0;
@@ -9774,12 +9774,12 @@ void func_80033918(Unk800584A4 *obj, Unk800A7A28 *info) {
             d->vel[r + j + 4].vy = r1;
         }
         for (k = r; k < r + 8; k++) {
-            d->timer[k] = r0 + func_8001E9DC(20);
+            d->timer[k] = r0 + (s16)func_8001E9DC(20);
         }
         spd--;
         life -= 5;
-        r0 = func_8001E9DC(10) + life;
-        r1 = func_8001E9DC(10) + life;
+        r0 = (s16)func_8001E9DC(10) + life;
+        r1 = (s16)func_8001E9DC(10) + life;
         vstep += 8;
         vofs += 8;
         if (vstep == 0x20) {
@@ -9792,7 +9792,7 @@ void func_80033918(Unk800584A4 *obj, Unk800A7A28 *info) {
     for (i = 0; i < 8; i++) {
         d->unk2C8[i] = 0;
         d->unk2E8[i] = 1;
-        d->unk2D8[i] = func_8001E9DC(9 - i) + 6;
+        d->unk2D8[i] = (s16)func_8001E9DC(9 - i) + 6;
     }
     d->unk338 = 120;
     d->pos.vx = obj->unk7C;
@@ -10566,9 +10566,9 @@ void func_80035B38(void *arg0, void *arg1, Unk800584A4 *self) {
     case 2:
     case 7:
     case 12:
-        func_8001E9DC(0x40);
+        (s16)func_8001E9DC(0x40);
         func_8004ACD4((SVECTOR *)obj);
-        params[0] = func_8001E9DC(3) + 16;
+        params[0] = (s16)func_8001E9DC(3) + 16;
         params[1] = func_80050974((SVECTOR *)obj, 0x3FFF);
         if (params[1] < 0x2800) {
             params[1] = 0x2800;
@@ -10588,7 +10588,7 @@ void func_80035B38(void *arg0, void *arg1, Unk800584A4 *self) {
         params[4] = 0;
         params[5] = 0;
         func_8004FB78(params);
-        func_8001E9DC(0x40);
+        (s16)func_8001E9DC(0x40);
         obj->unk70 = 4;
         D_800A2A1A += 10;
         func_8003768C((SVECTOR *)obj, 0);
@@ -14340,7 +14340,7 @@ INCLUDE_RODATA("asm/dh1/nonmatchings/dh1", D_8007AB0C);
 
 INCLUDE_RODATA("asm/dh1/nonmatchings/dh1", D_8007AB28);
 
-// NON_MATCHING: register allocation and scheduling
+// NON_MATCHING: registers in the memset loop, store order in the spawn setup and one address operand order, about 22 lines
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_8003D280);
 #else
@@ -14430,6 +14430,7 @@ extern void func_8003E1D0(void);
 
 void func_8003D280(void) {
     Unk8003D280 *d = (Unk8003D280 *)D_800A317C->vals;
+    SVECTOR sv;
     Unk8003D280_Tbl tbl = D_800A2AB0;
     Unk8003D280_Spawn *spawn;
     Unk8003D280_Obj *obj;
@@ -14440,6 +14441,7 @@ void func_8003D280(void) {
     u16 t;
     s16 i;
     s16 j;
+    s16 *vals;
 
     for (i = 0; i < d->count; i++) {
         spawn = (Unk8003D280_Spawn *)(D_800A2F1C + d->ids[i] * 0x1C);
@@ -14494,9 +14496,10 @@ void func_8003D280(void) {
         obj->unk2C = 0;
         obj->unkA = obj->y;
         obj->unkC = obj->z;
-        obj->unk8 = obj->x;
+        vals = obj->vals;
         obj->unk112 = obj->unk12;
-        obj->unk70 = func_8001E9DC(0x1000);
+        obj->unk8 = obj->x;
+        obj->unk70 = (s16)func_8001E9DC(0x1000);
         obj->unk6A = 0xA4;
         obj->unk66 = 0;
         obj->unk7A = 0;
@@ -14525,8 +14528,8 @@ void func_8003D280(void) {
         obj->unk96 = obj->y;
         obj->unk98 = obj->z;
         obj->unkCB = obj->unk62;
-        obj->unkFE = 0;
         obj->unk100 = spawn->unk2 * 5;
+        obj->unkFE = 0;
         for (j = 0; j < 3; j++) {
             obj->unkF8[i] = 0;
         }
@@ -14563,8 +14566,8 @@ void func_8003D280(void) {
         obj->unk88 = e->unk4;
         obj->unk8A = e->unk6;
         obj->unk8C = e->unk8;
-        obj->unk92 = 0;
         obj->unk91 = e->unkA;
+        obj->unk92 = 0;
         switch (obj->type) {
         case 0:
             D_801F7D50.unk0 = task;
@@ -14594,7 +14597,7 @@ void func_8003D280(void) {
         case 11:
         case 18:
             for (j = 0; j < 8; j++) {
-                obj->vals[j] = spawn->vals[j];
+                vals[j] = spawn->vals[j];
             }
             break;
         }
@@ -17510,15 +17513,15 @@ void func_80043EA8(void) {
             D_800A304C--;
         }
         if (D_800A304C == 0) {
-            params[0] = func_8001E9DC(2) + 0x3B;
+            params[0] = (s16)func_8001E9DC(2) + 0x3B;
             params[1] = func_80050974((SVECTOR *)obj, 0x3FFF);
             params[2] = func_800508F0((SVECTOR *)obj) * 4;
-            params[3] = func_8001E9DC(0x100) + 0x380;
+            params[3] = (s16)func_8001E9DC(0x100) + 0x380;
             params[4] = 0;
             params[5] = 1;
             params[3] += D_801C1EF0.unk6;
             func_8004FB78(params);
-            D_800A304C = func_8001E9DC(0x18);
+            D_800A304C = (s16)func_8001E9DC(0x18);
         }
         switch (obj->unkF4) {
         case 1:
@@ -21497,7 +21500,7 @@ void func_8004CCE8(void) {
                     LoadAverageShort12(&d->pos[i], &d->vel[i], 0x1000, b * 16, &d->pos[i]);
                     d->vel[i].vy -= 2;
                     if (d->pos[i].vy < d->unk23C) {
-                        d->vel[i].vy = func_8001E9DC(0x20);
+                        d->vel[i].vy = (s16)func_8001E9DC(0x20);
                     }
                     RotTransPers(&d->pos[i], (s32 *)&prim->x1, &D_800A2EFC, &D_800A3394);
                     if (!(D_800A3394 & ~0x1FFF)) {
@@ -21530,17 +21533,17 @@ void func_8004CCE8(void) {
         AddPrim(ot, prim);
     }
     D_800A3374 = p;
-    func_8004CBB8(func_8001E9DC(0x20));
-    func_8004CBB8(func_8001E9DC(0x20));
+    func_8004CBB8((s16)func_8001E9DC(0x20));
+    func_8004CBB8((s16)func_8001E9DC(0x20));
     if (d->unk238 != 0) {
         if (--d->unk238 == 0) {
-            d->unk238 = func_8001E9DC(40) + 1;
-            d->unk240 = func_8001E9DC(10) + 1;
+            d->unk238 = (s16)func_8001E9DC(40) + 1;
+            d->unk240 = (s16)func_8001E9DC(10) + 1;
         }
     }
     if (d->unk238 < d->unk240 && d->unk23E != 0) {
-        func_8004CAB0(func_8001E9DC(0x20));
-        func_8004CAB0(func_8001E9DC(0x20));
+        func_8004CAB0((s16)func_8001E9DC(0x20));
+        func_8004CAB0((s16)func_8001E9DC(0x20));
     }
     PopMatrix();
     if (d->unk23A == 0 && d->unk23E == 0) {
@@ -27484,7 +27487,7 @@ void func_8005963C(void *arg0, void *arg1, Unk800584A4 *self) {
         }
         if (obj->unkA6 >= 3) {
             func_8004ACD4((SVECTOR *)obj);
-            params[0] = func_8001E9DC(2) + 16;
+            params[0] = (s16)func_8001E9DC(2) + 16;
             params[1] = func_80050974((SVECTOR *)obj, 0x3FFF);
             params[2] = func_800508F0((SVECTOR *)obj) * 4;
             params[3] = -1;
@@ -27553,7 +27556,7 @@ void func_8005963C(void *arg0, void *arg1, Unk800584A4 *self) {
     case 2:
         if (obj->unkA6 >= 3) {
             func_8004ACD4((SVECTOR *)obj);
-            params[0] = func_8001E9DC(2) + 16;
+            params[0] = (s16)func_8001E9DC(2) + 16;
             params[1] = func_80050974((SVECTOR *)obj, 0x3FFF);
             params[2] = func_800508F0((SVECTOR *)obj) * 4;
             params[3] = -1;
@@ -32275,7 +32278,7 @@ void func_80064088(void) {
     case 0:
         tmp = func_80056B8C((Unk8002A35C *)obj, obj->unk10C);
         if (tmp != -1) {
-            obj->unkEA = func_8001E9DC(20) + 40;
+            obj->unkEA = (s16)func_8001E9DC(20) + 40;
             obj->unk10E = 10;
             route->mode = 3;
             route->unk12 = 5;
@@ -32323,7 +32326,7 @@ void func_80064088(void) {
     obj->rot.vy = func_80043814(obj->rot.vy, obj->unk22, 0x80) & 0xFFF;
     if (route->mode != 2) {
         if ((dist > 0x600 && obj->unkEA == 0) || (obj->unkDA > 90 && obj->unkEA == 0)) {
-            obj->unkEA = func_8001E9DC(20) + 50;
+            obj->unkEA = (s16)func_8001E9DC(20) + 50;
             obj->unkD4 = 0;
             obj->unkDA = 0;
             obj->unkE8++;
@@ -32370,7 +32373,7 @@ void func_80064088(void) {
             } else {
                 obj->unkD4 = 0;
                 obj->unkDA = 0;
-                obj->unkEA = func_8001E9DC(20) + 40;
+                obj->unkEA = (s16)func_8001E9DC(20) + 40;
                 if (obj->unkD8 == obj->unkDC) {
                     switch (route->unk18) {
                     case 1:
@@ -32402,7 +32405,7 @@ void func_80064088(void) {
         obj->unkE2++;
     }
     if (obj->unkE2 < 0) {
-        obj->unkE2 = func_8001E9DC(10) + 10;
+        obj->unkE2 = (s16)func_8001E9DC(10) + 10;
         tmp = func_80028B04(target, (Unk8002A35C *)obj);
         diff = ((tmp - (obj->rot.vy + obj->unk104)) << 20) >> 20;
         tmp = diff;
@@ -32442,7 +32445,7 @@ void func_80064088(void) {
                 switch (route->unk18) {
                 case 1:
                     obj->unkD4 = 0;
-                    obj->unkEA = func_8001E9DC(20) + 40;
+                    obj->unkEA = (s16)func_8001E9DC(20) + 40;
                     obj->unkDA = 0;
                     obj->unkD6 = func_80039458((Unk80045164 *)obj);
                     obj->unkDC = func_80043C60(obj->unkD6);
@@ -32452,7 +32455,7 @@ void func_80064088(void) {
                 case 2:
                 case 5:
                     obj->unkD4 = 0;
-                    obj->unkEA = func_8001E9DC(20) + 40;
+                    obj->unkEA = (s16)func_8001E9DC(20) + 40;
                     obj->unkDA = 0;
                     obj->unkD6 = func_80039458((Unk80045164 *)obj);
                     obj->unkDC = func_80039458((Unk80045164 *)target);
@@ -32461,10 +32464,10 @@ void func_80064088(void) {
                     break;
                 case 3:
                     obj->unkD4 = 0;
-                    obj->unkEA = func_8001E9DC(20) + 40;
+                    obj->unkEA = (s16)func_8001E9DC(20) + 40;
                     obj->unkDA = 0;
                     obj->unkD6 = func_80039458((Unk80045164 *)obj);
-                    next = route->path[func_8001E9DC(route->count)];
+                    next = route->path[(s16)func_8001E9DC(route->count)];
                     obj->unkDC = next;
                     obj->unkD8 = func_80043770(obj->unkD6, next);
                     route->mode = 0;
