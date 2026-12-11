@@ -31320,7 +31320,7 @@ void func_80061FF4(s32 arg0, s16 arg1, s16 arg2) {
     }
 }
 
-// NON_MATCHING: frame matches; registers: arg4 and the gradient counter share s3 in the original, which also recomputes &grad[k] each pass, about 56 lines
+// NON_MATCHING: registers only: arg1 and arg3 swap s6/s7 and the face counter takes s4 (the original reuses s6), about 16 lines
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_800620A8);
 #else
@@ -31365,14 +31365,13 @@ void func_800620A8(SVECTOR *pos, s32 arg1, s32 arg2, s32 arg3, s16 arg4) {
     VECTOR a;
     VECTOR b;
     VECTOR c;
-    u32 grad[8];
+    u8 grad[8][4];
     VECTOR scale = D_8007B49C;
     Unk800620A8_Mesh *mesh;
     Unk800620A8_Face *f;
     Unk800620A8_Prim *p;
     u8 *from;
     u8 *to;
-    u8 *g;
     u32 *ot;
     s32 t;
     s32 z;
@@ -31413,10 +31412,9 @@ void func_800620A8(SVECTOR *pos, s32 arg1, s32 arg2, s32 arg3, s16 arg4) {
     k = 7;
     do {
         t = k * 0x249;
-        g = (u8 *)&grad[k];
-        g[0] = func_800296F8(from[0], to[0], t);
-        g[1] = func_800296F8(from[1], to[1], t);
-        g[2] = func_800296F8(from[2], to[2], t);
+        grad[k][0] = func_800296F8(from[0], to[0], t);
+        grad[k][1] = func_800296F8(from[1], to[1], t);
+        grad[k][2] = func_800296F8(from[2], to[2], t);
     } while (k-- != 0);
     z = RotTransPers(&D_800A2A10, (s32 *)&D_800A34B4, &D_800A2EFC, &D_800A3394);
     D_800A326C = z;
@@ -31426,8 +31424,7 @@ void func_800620A8(SVECTOR *pos, s32 arg1, s32 arg2, s32 arg3, s16 arg4) {
         D_800A326C = z + 0x80;
     }
     D_800A326C >>= 1;
-    id = arg1 - 0x37;
-    if (D_800A326C >= 8 && (u16)id < 0x24) {
+    if (D_800A326C >= 8 && (u16)(id = arg1 - 0x37) < 0x24) {
         mesh = func_8003E414(D_80080F24, id);
         n = mesh->count;
         f = mesh->faces;
@@ -31436,9 +31433,9 @@ void func_800620A8(SVECTOR *pos, s32 arg1, s32 arg2, s32 arg3, s16 arg4) {
                 p = D_800A3374;
                 RotTransPers3(f->v[2], f->v[1], f->v[0], &p->xy0, &p->xy1, &p->xy2, (s32 *)&D_800A2EFC, &D_800A3394);
                 if (!(D_800A3394 & 0xFFFE0000)) {
-                    *(u32 *)&p->r0 = grad[f->v[2]->pad];
-                    *(u32 *)&p->r1 = grad[f->v[1]->pad];
-                    *(u32 *)&p->r2 = grad[f->v[0]->pad];
+                    *(u32 *)&p->r0 = *(u32 *)grad[f->v[2]->pad];
+                    *(u32 *)&p->r1 = *(u32 *)grad[f->v[1]->pad];
+                    *(u32 *)&p->r2 = *(u32 *)grad[f->v[0]->pad];
                     SetPolyG3(p);
                     ot = &D_800A32E4[D_800A326C];
                     if (ot >= D_800A32E4 && ot < D_800A32E4 + 0x9FF) {
@@ -31451,10 +31448,10 @@ void func_800620A8(SVECTOR *pos, s32 arg1, s32 arg2, s32 arg3, s16 arg4) {
                 p = D_800A3374;
                 RotTransPers4(f->v[3], f->v[2], f->v[1], f->v[0], &p->xy0, &p->xy1, &p->xy3, &p->xy2, &D_800A2EFC, &D_800A3394);
                 if (!(D_800A3394 & 0xFFFE0000)) {
-                    *(u32 *)&p->r0 = grad[f->v[3]->pad];
-                    *(u32 *)&p->r1 = grad[f->v[2]->pad];
-                    *(u32 *)&p->r2 = grad[f->v[0]->pad];
-                    *(u32 *)&p->r3 = grad[f->v[1]->pad];
+                    *(u32 *)&p->r0 = *(u32 *)grad[f->v[3]->pad];
+                    *(u32 *)&p->r1 = *(u32 *)grad[f->v[2]->pad];
+                    *(u32 *)&p->r2 = *(u32 *)grad[f->v[0]->pad];
+                    *(u32 *)&p->r3 = *(u32 *)grad[f->v[1]->pad];
                     SetPolyG4(p);
                     ot = &D_800A32E4[D_800A326C];
                     if (ot >= D_800A32E4 && ot < D_800A32E4 + 0x9FF) {
