@@ -11108,7 +11108,9 @@ typedef struct {
     s16 unkA;
     s16 unkC;
     s16 unkE;
-    u8 pad10[0x2E];
+    u8 pad10[0x12];
+    s16 unk22;
+    u8 pad24[0x1A];
     s16 unk3E;
     u8 pad40[2];
     s16 unk42;
@@ -29209,12 +29211,6 @@ void func_8005D610(void) {
     func_8003A430(obj);
 }
 
-INCLUDE_RODATA("asm/dh1/nonmatchings/dh1", D_8007B3A4);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/dh1", D_8007B3B4);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/dh1", D_8007B3C0);
-
 typedef struct {
     s16 x;
     s16 y;
@@ -29318,28 +29314,12 @@ void func_8005D9D4(s16 value, char *out) {
     }
 }
 
-// NON_MATCHING: register allocation, load order of the saved player stats (27 lines)
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_8005DB40);
-#else
 typedef struct {
     s16 state;
     s16 timer;
     s16 node;
     s16 fade;
 } Unk8005DB40;
-
-typedef struct {
-    SVECTOR pos;
-    u8 pad8[8];
-    SVECTOR rot;
-    u8 pad18[0x34];
-    s16 unk4C;
-    s16 unk4E;
-    s16 unk50;
-    u8 pad52[0xE4];
-    s16 unk136;
-} Unk8005DB40_Obj;
 
 extern char D_800A2B5C[];
 extern u8 D_800A2A48[];
@@ -29350,14 +29330,14 @@ extern void func_8005E478(SVECTOR *pos);
 
 void func_8005DB40(void) {
     Unk8005DB40 *self = (Unk8005DB40 *)D_800A317C->vals;
-    Unk8005DB40_Obj *obj = (Unk8005DB40_Obj *)D_801F7D44->vals;
-    Unk8005B554 *player;
+    Unk8005B554 *obj = (Unk8005B554 *)D_801F7D44->vals;
+    Unk8005B554_114 *sub = &obj->unk114;
     s32 params[6];
     s16 tmp;
     s16 w;
     s16 h;
     s16 t;
-    s16 r;
+    s32 r;
 
     switch (self->state) {
     case 0:
@@ -29366,14 +29346,14 @@ void func_8005DB40(void) {
             if (self->fade < 0) {
                 self->fade = 0;
             }
-            func_8005010C(func_800296F8(0, D_800A350C->unk1784 * 4, self->fade), 0);
+            func_8005010C((s16)func_800296F8(0, D_800A350C->unk1784 * 4, self->fade), 0);
         }
         if (self->timer == 0x2B2) {
             func_80020380(0x12);
             func_8005010C(D_800A350C->unk1784 * 4, 0);
         }
         tmp = func_800296F8(0, 0xAF0, (0x1F - (self->timer & 0x1F)) << 7);
-        tmp = func_800296F8(0, 0xA00, (0x1F - (self->timer & 0x1F)) << 7);
+        func_800296F8(0, 0xA00, (0x1F - (self->timer & 0x1F)) << 7);
         w = func_800296F8(0x4000, 0x600, (self->timer / 30) << 7);
         h = func_800296F8(0x1E00, 0x280, (self->timer / 30) << 7);
         func_800544A8(0xA0, D_800A33C4 - 0x20, "BOMB TRIGGERED", 0x600, 0x280, D_800A2A3C, D_800A2A30);
@@ -29393,28 +29373,28 @@ void func_8005DB40(void) {
         }
         D_800A3174 = 0;
         func_8004379C(self->node, (SVECTOR *)obj);
-        obj->pos.vy = func_80023E80(obj, (s32 *)&tmp, (s32 *)&tmp);
-        obj->rot.vx = 0;
-        obj->rot.vy = func_80028B04((Unk8002A35C *)obj, (Unk8002A35C *)&D_800A3194);
-        obj->rot.vz = 0;
+        obj->unk2 = func_80023E80(obj, (s32 *)&tmp, (s32 *)&tmp);
+        obj->unk10 = 0;
+        obj->unk12 = func_80028B04((Unk8002A35C *)obj, (Unk8002A35C *)&D_800A3194);
+        obj->unk14 = 0;
         obj->unk4C = 0;
         obj->unk4E = 0;
         obj->unk50 = 0;
-        obj->unk136 = 0x80;
+        sub->unk22 = 0x80;
         self->state = 1;
         self->timer = 30;
         D_800A32CC = -1;
-        obj->pos.vy += 0x400;
+        obj->unk2 += 0x400;
         func_8005E478((SVECTOR *)obj);
-        obj->pos.vy -= 0x400;
+        obj->unk2 -= 0x400;
         return;
     case 1:
         D_800A2A1A = 0x14;
         func_80053864(0xA0, D_800A33C4 >> 1, "TOO LATE", 0x800, 0x400, D_800A2A3C, D_800A2A30);
         if (self->timer != 0) {
             if ((--self->timer & 7) == 0) {
-                r = func_8001E9DC(3) - 1;
-                params[0] = func_8001E9DC(3) + 0x10;
+                r = (s16)(func_8001E9DC(3) - 1);
+                params[0] = (s16)func_8001E9DC(3) + 0x10;
                 params[1] = 0x3FFF;
                 params[2] = (s16)(r << 10);
                 params[3] = 0x400;
@@ -29428,14 +29408,14 @@ void func_8005DB40(void) {
         D_800A34C4 = -1;
         D_801D2096.unk6--;
         if (D_801F7D50.unk0 != NULL) {
-            player = (Unk8005B554 *)D_801F7D50.unk0->vals;
-            D_801D2096.unk8 = player->unkF4;
-            D_801D2096.unkA = player->unkF6;
-            D_801D2096.unkC = player->unkF2;
-            D_801D2096.unk0 = player->unk100;
-            D_801D2096.unk10 = player->unkF8[0];
-            D_801D2096.unk12 = player->unkF8[1];
-            D_801D2096.unk14 = player->unkF8[2];
+            obj = (Unk8005B554 *)D_801F7D50.unk0->vals;
+            D_801D2096.unk8 = obj->unkF4;
+            D_801D2096.unkA = obj->unkF6;
+            D_801D2096.unkC = obj->unkF2;
+            D_801D2096.unk0 = obj->unk100;
+            D_801D2096.unk10 = obj->unkF8[0];
+            D_801D2096.unk12 = obj->unkF8[1];
+            D_801D2096.unk14 = obj->unkF8[2];
         }
         func_80050738(D_800A339C);
         *(s32 *)((struct Task *)D_801F7D24)->vals = 0;
@@ -29478,11 +29458,6 @@ void func_8005DB40(void) {
         break;
     }
 }
-#endif
-
-#ifndef NON_MATCHING
-INCLUDE_RODATA("asm/dh1/nonmatchings/dh1", jtbl_8007B3CC);
-#endif
 
 INCLUDE_RODATA("asm/dh1/nonmatchings/dh1", D_8007B41C);
 
