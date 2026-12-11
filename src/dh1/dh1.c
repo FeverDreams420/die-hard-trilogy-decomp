@@ -1924,7 +1924,7 @@ void func_80021D44(void) {
 }
 #endif
 
-// NON_MATCHING: the original reloads D_801F7D44 once more; registers, about 30 lines
+// NON_MATCHING: registers and scheduling of the unk114/unk11C copies and the D_800A3474 entry loads, about 29 lines
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_8002214C);
 #else
@@ -1962,20 +1962,28 @@ extern void func_8004379C(short id, SVECTOR *out);
 extern s16 func_80023E80(void *obj, s32 *a, s32 *b);
 extern MATRIX *func_80023660(SVECTOR *r, MATRIX *m);
 
+typedef struct {
+    s16 pad0[2];
+    s16 node;
+    s16 pad6[3];
+    s16 angle;
+    u8 padE[0x12];
+} Unk8002214C_Entry;
+extern Unk8003BA6C_Task *D_801F7D3C[];
 void func_8002214C(void) {
     Unk8002214C *p;
-    s32 off;
+    s32 i;
     s32 tmp;
 
-    D_801F7D44 = (struct Task *)func_80021264(func_80021D44, 1, 0x24);
-    off = (D_800A329C != 0) * 32;
-    p = (Unk8002214C *)D_801F7D44->vals;
-    func_8004379C(*(s16 *)(D_800A3474 + off + 4), &p->pos);
+    D_801F7D3C[2] = func_80021264(func_80021D44, 1, 0x24);
+    i = D_800A329C != 0;
+    p = (Unk8002214C *)D_801F7D3C[2]->data;
+    func_8004379C(((Unk8002214C_Entry *)D_800A3474)[i].node, &p->pos);
     p->pos.vy = 0x800;
     p->pos.vy = func_80023E80(p, &tmp, &tmp);
     p->rot.vx = 0;
     p->rot.vz = 0;
-    p->rot.vy = *(s16 *)(D_800A3474 + off + 0xC);
+    p->rot.vy = ((Unk8002214C_Entry *)D_800A3474)[i].angle;
     p->unk4C = 0;
     p->unk4E = 0;
     p->unk50 = 0;
