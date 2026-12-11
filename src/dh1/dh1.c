@@ -1924,7 +1924,7 @@ void func_80021D44(void) {
 }
 #endif
 
-// NON_MATCHING: registers and scheduling of the unk114/unk11C copies and the D_800A3474 entry loads, about 29 lines
+// NON_MATCHING: registers and the scheduling of the unk114/unk11C copies, about 7 lines
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_8002214C);
 #else
@@ -1982,8 +1982,8 @@ void func_8002214C(void) {
     p->pos.vy = 0x800;
     p->pos.vy = func_80023E80(p, &tmp, &tmp);
     p->rot.vx = 0;
-    p->rot.vz = 0;
     p->rot.vy = ((Unk8002214C_Entry *)D_800A3474)[i].angle;
+    p->rot.vz = 0;
     p->unk4C = 0;
     p->unk4E = 0;
     p->unk50 = 0;
@@ -2002,8 +2002,8 @@ void func_8002214C(void) {
     p->unk134 = 0;
     p->unk136 = 0x400;
     D_800A2FC4.vx = 0x140;
-    D_800A2FC4.vy = 0;
     D_800A2FC4.vz = 0;
+    D_800A2FC4.vy = 0;
     D_800A311C = 0;
     D_800A311E = 0;
     D_800A3120 = 0;
