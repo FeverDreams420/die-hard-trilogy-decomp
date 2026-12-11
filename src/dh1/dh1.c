@@ -20424,10 +20424,20 @@ int func_8004A7C4(int a, int b, int c) {
     return a + t;
 }
 
-// NON_MATCHING: registers and stack layout; the original keeps done on the stack and the prim limit in fp
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_8004A7E8);
-#else
+typedef struct {
+    SVECTOR pos[12];
+    s16 unk60;
+    s16 pad62;
+    s32 unk64[12];
+    s32 unk94[12];
+    s16 unkC4[12];
+    s16 unkDC[12];
+    s16 unkF4[12];
+    s16 unk10C[12];
+    s16 unk124[12];
+    s16 unk13C[12];
+} Unk8004ACD4;
+
 typedef struct {
     u32 tag;
     u8 r0, g0, b0, code;
@@ -20444,16 +20454,17 @@ typedef struct {
 } Unk8004A7E8_Prim;
 
 typedef struct {
-    SVECTOR pos[12];
-    s32 size[12];
-    s32 dist[12];
-    s16 speed[12];
-    s16 angle[12];
-    s16 spin[12];
-    s16 life[12];
-    s16 pad124[12];
-    s16 rise[12];
-} Obj8004A7E8;
+    u32 tag;
+    u8 r0, g0, b0, code;
+    s16 x0, y0;
+    u16 uv0, clut;
+    s16 x1, y1;
+    u16 uv1, tpage;
+    s16 x2, y2;
+    u16 uv2, pad1E;
+    s16 x3, y3;
+    u16 uv3, pad26;
+} Unk8004A7E8_FT4;
 
 extern s16 D_800A333C;
 extern s16 D_800A33B4;
@@ -20461,66 +20472,70 @@ extern void SetPolyFT4(void *p);
 extern void SetShadeTex(void *p, s32 tge);
 
 void func_8004A7E8(void) {
-    s32 end = D_800AA8EC[D_800A333C].end;
-    Obj8004A7E8 *obj = (Obj8004A7E8 *)D_800A317C->vals;
-    Unk8004A7E8_Prim *prim;
-    Unk8004A7E8_Prim *p;
-    u8 *tex;
-    u32 *ot;
+    s32 end = (s32)D_800A8078[D_800A333C].unk2874;
+    Unk8004ACD4 *d = (Unk8004ACD4 *)D_800A317C->vals;
+    SVECTOR unused;
     s16 sxy[2];
-    s16 done = -1;
-    s32 w;
-    s32 h;
+    s16 done;
+    Unk8004A7E8_FT4 *prim;
+    u16 *tex;
+    u32 *ot;
+    s32 z;
+    s32 dx;
+    s32 dz;
+    s32 sx;
+    s32 sz;
     s16 i;
 
+    done = -1;
     PushMatrix();
     i = 0;
     SetRotMatrix(&D_801C0B64);
+    end -= 0x320;
     SetTransMatrix(&D_801C0B64);
     prim = D_800A3374;
-    p = prim;
-    for (i = 0; i < 12; i++) {
-        if (obj->life[i] != 0) {
-            obj->life[i]--;
+    for (; i < 12; i++) {
+        if (d->unk10C[i] != 0) {
+            d->unk10C[i]--;
             done = 0;
-            D_800A326C = RotTransPers(&obj->pos[i], (s32 *)sxy, &D_800A2EFC, &D_800A3394);
-            if (D_800A326C >= 32 && sxy[1] >= -100 && sxy[1] <= 300 && sxy[0] >= -160 && sxy[0] <= 480 &&
-                D_800A326C <= 5000) {
-                obj->pos[i].vy += obj->rise[i];
-                if (obj->speed[i] > 0) {
-                    obj->dist[i] += obj->speed[i];
-                    obj->speed[i] -= obj->speed[i] / 20;
+            D_800A326C = z = RotTransPers(&d->pos[i], (s32 *)sxy, &D_800A2EFC, &D_800A3394);
+            if (z >= 0x20 && sxy[1] >= -100 && sxy[1] <= 300 && sxy[0] >= -160 && sxy[0] <= 480 && z <= 5000) {
+                d->pos[i].vy += d->unk13C[i];
+                if (d->unkC4[i] > 0) {
+                    d->unk94[i] += d->unkC4[i];
+                    d->unkC4[i] -= d->unkC4[i] / 20;
                 } else {
-                    obj->dist[i] -= 32;
+                    d->unk94[i] -= 0x20;
                 }
-                obj->angle[i] += obj->spin[i];
-                if ((s32)prim < end - 0x320) {
-                    h = (((D_800854C0[(obj->angle[i] + 0x400) & 0xFFF] * obj->size[i]) >> 12) * D_800A33B4) / D_800A326C;
-                    w = (((D_800854C0[obj->angle[i] & 0xFFF] * obj->size[i]) >> 12) * D_800A33B4) / D_800A326C;
-                    p->y0 = func_8004A7C4(sxy[1], w, obj->dist[i]);
-                    p->y1 = func_8004A7C4(sxy[1], h, obj->dist[i]);
-                    p->y2 = func_8004A7C4(sxy[1], -h, obj->dist[i]);
-                    p->y3 = func_8004A7C4(sxy[1], -w, obj->dist[i]);
-                    p->x0 = sxy[0] - h;
-                    p->x1 = sxy[0] + w;
-                    p->x2 = sxy[0] - w;
-                    p->x3 = sxy[0] + h;
-                    tex = D_800A3154;
-                    p->uvc0 = *(u32 *)(tex + 0xCE4);
-                    p->uvt1 = *(u32 *)(tex + 0xCF8);
-                    p->uv2 = *(u16 *)(tex + 0xCEC);
-                    p->uv3 = *(u16 *)(tex + 0xCF0);
+                d->unkDC[i] += d->unkF4[i];
+                if ((s32)prim < end) {
+                    sx = D_800854C0[d->unkDC[i] & 0xFFF] * d->unk64[i];
+                    sz = D_800854C0[(d->unkDC[i] + 0x400) & 0xFFF] * d->unk64[i];
+                    dx = (sx >> 12) * D_800A33B4 / D_800A326C;
+                    dz = (sz >> 12) * D_800A33B4 / D_800A326C;
+                    prim->y0 = func_8004A7C4(sxy[1], dx, d->unk94[i]);
+                    prim->y1 = func_8004A7C4(sxy[1], dz, d->unk94[i]);
+                    prim->y2 = func_8004A7C4(sxy[1], -dz, d->unk94[i]);
+                    prim->y3 = func_8004A7C4(sxy[1], -dx, d->unk94[i]);
+                    prim->x0 = sxy[0] - dz;
+                    prim->x1 = sxy[0] + dx;
+                    prim->x2 = sxy[0] - dx;
+                    prim->x3 = sxy[0] + dz;
+                    tex = (u16 *)((u8 *)D_800A3154 + 0xCE4);
+                    *(u32 *)&prim->uv0 = *(u32 *)tex;
+                    *(u32 *)&prim->uv1 = *(u32 *)(tex + 10);
+                    prim->uv2 = tex[4];
+                    prim->uv3 = tex[6];
                     SetPolyFT4(prim);
                     SetShadeTex(prim, 1);
                     SetSemiTrans(prim, 1);
-                    if (obj->life[i] < 32) {
+                    if (d->unk10C[i] < 0x20) {
                         SetShadeTex(prim, 0);
-                        p->r0 = p->g0 = p->b0 = obj->life[i] * 4;
+                        prim->b0 = prim->g0 = prim->r0 = d->unk10C[i] * 4;
                     }
                     ot = D_800A32E4 + (D_800A326C >> 1);
                     if (ot >= D_800A32E4 && ot < D_800A32E4 + 0x9FF) {
-                        prim++;
-                        AddPrim(ot, p++);
+                        AddPrim(ot, prim++);
                     }
                     D_800A326C -= 4;
                 }
@@ -20529,25 +20544,10 @@ void func_8004A7E8(void) {
     }
     D_800A3374 = prim;
     PopMatrix();
-    if (done != 0) {
+    if (done) {
         func_80021554();
     }
 }
-#endif
-
-typedef struct {
-    SVECTOR pos[12];
-    s16 unk60;
-    s16 pad62;
-    s32 unk64[12];
-    s32 unk94[12];
-    s16 unkC4[12];
-    s16 unkDC[12];
-    s16 unkF4[12];
-    s16 unk10C[12];
-    s16 unk124[12];
-    s16 unk13C[12];
-} Unk8004ACD4;
 
 extern void func_8004A7E8();
 
