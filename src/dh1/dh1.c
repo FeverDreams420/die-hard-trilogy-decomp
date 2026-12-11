@@ -22506,10 +22506,6 @@ s16 func_8004F498(Unk8004FA1C *obj, s16 dstep, s16 step, s16 y) {
     return prev;
 }
 
-// NON_MATCHING: registers, a delay-slot move, one store scheduled later
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_8004F634);
-#else
 typedef struct {
     u8 pad0[3];
     u8 len;
@@ -22547,13 +22543,15 @@ extern int func_80050358(int handle);
 
 void func_8004F634(void) {
     Unk8004FA1C *obj = (Unk8004FA1C *)D_800A317C->vals;
-    Unk8004F634_Prim *p = D_800A3374;
+    Unk8002CE64_Prim *prim = D_800A3374;
+    s32 params[6];
     s16 vol;
     s16 pan;
     s16 i;
     s16 j;
+    u16 *tex;
     u32 *ot;
-    s32 params[6];
+    s32 z;
 
     vol = func_80050974(&obj->pos, 0x2000);
     pan = func_800508F0(&obj->pos);
@@ -22562,10 +22560,11 @@ void func_8004F634(void) {
     }
     func_80050158(obj->unk17C, vol, pan);
     if (obj->unk172 != 0) {
-        if (func_8004F498(obj, obj->unk174, 0, obj->unk176) < obj->unk178) {
+        i = func_8004F498(obj, obj->unk174, 0, obj->unk176);
+        if (i < obj->unk178) {
             obj->unk172 = 0;
         } else {
-            obj->unk174 += 16;
+            obj->unk174 += 0x10;
         }
     }
     if (obj->unk180 != 0) {
@@ -22578,36 +22577,36 @@ void func_8004F634(void) {
     SetRotMatrix(&D_801C0B64);
     SetTransMatrix(&D_801C0B64);
     i = 0x1F - ((D_800A30DC * 2) & 0x1F);
-    ((Unk8004F634_Tex *)D_800A3154)->v0 = i;
-    ((Unk8004F634_Tex *)D_800A3154)->v4 = i;
-    ((Unk8004F634_Tex *)D_800A3154)->v5 = i;
-    ((Unk8004F634_Tex *)D_800A3154)->v1 = i;
-    ((Unk8004F634_Tex *)D_800A3154)->v2 = i + 0x1F;
-    ((Unk8004F634_Tex *)D_800A3154)->v3 = i + 0x1F;
+    ((u8 *)D_800A3154)[0x85] = i;
+    ((u8 *)D_800A3154)[0x95] = i;
+    ((u8 *)D_800A3154)[0x99] = i;
+    ((u8 *)D_800A3154)[0x89] = i;
+    ((u8 *)D_800A3154)[0x8D] = i + 0x1F;
+    ((u8 *)D_800A3154)[0x91] = i + 0x1F;
     i = 3;
     do {
-        j = 7;
-        do {
-            D_800A326C = RotTransPers4(&obj->v[j][i], &obj->v[j + 1][i], &obj->v[j + 1][i + 1], &obj->v[j][i + 1],
-                                       &p->xy0, &p->xy1, &p->xy3, &p->xy2, &D_800A2EFC, &D_800A3394);
-            if ((D_800A326C > 32 & (D_800A3394 & 0xFFFFE000) == 0) && D_800A326C < 3048) {
-                p->uvc0 = *(u32 *)&((Unk8004F634_Tex *)D_800A3154)->u0;
-                p->uvt1 = *(u32 *)&((Unk8004F634_Tex *)D_800A3154)->u5;
-                p->uv2 = *(u16 *)&((Unk8004F634_Tex *)D_800A3154)->u2;
-                p->uv3 = *(u16 *)&((Unk8004F634_Tex *)D_800A3154)->u3;
-                p->code = 0x2C;
-                p->len = 9;
-                p->r0 = 0x20;
-                p->g0 = 0x20;
-                p->b0 = 0x20;
-                p->code |= 2;
+        j = 8;
+        while (j--) {
+            D_800A326C = z = RotTransPers4(&obj->v[j][i], &obj->v[j + 1][i], &obj->v[j + 1][i + 1], &obj->v[j][i + 1], &prim->xy0, &prim->xy1, &prim->xy3, &prim->xy2, &D_800A2EFC, &D_800A3394);
+            if ((z > 0x20 & !(D_800A3394 & 0xFFFFE000)) && z < 0xBE8) {
+                tex = (u16 *)((u8 *)D_800A3154 + 0x84);
+                *(u32 *)&prim->uv0 = *(u32 *)tex;
+                *(u32 *)&prim->uv1 = *(u32 *)(tex + 10);
+                prim->uv2 = tex[4];
+                *(s16 *)&prim->uv3 = tex[6];
+                setlen(prim, 9);
+                setcode(prim, 0x2C);
+                prim->r0 = 0x20;
+                prim->g0 = 0x20;
+                prim->b0 = 0x20;
+                prim->code |= 2;
                 ot = D_800A32E4 + (D_800A326C >> 1);
                 if (ot >= D_800A32E4 && ot < D_800A32E4 + 0x9FF) {
-                    AddPrim(ot, p);
+                    AddPrim(ot, prim);
                 }
-                p++;
+                prim++;
             }
-        } while (j--);
+        }
     } while (i--);
     if (--obj->unk170 <= 0) {
         obj->unk170 = 3000;
@@ -22621,9 +22620,8 @@ void func_8004F634(void) {
         obj->unk17C = func_8004FB78(params);
         obj->unk180 = -1;
     }
-    D_800A3374 = p;
+    D_800A3374 = prim;
 }
-#endif
 
 extern void func_8004F634();
 extern s16 func_80023E80(void *obj, s32 *a, s32 *b);
