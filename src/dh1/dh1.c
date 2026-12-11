@@ -9784,7 +9784,7 @@ void func_80033918(Unk800584A4 *obj, Unk800A7A28 *info) {
 }
 #endif
 
-// NON_MATCHING: the frame is 8 bytes larger (one extra spill); registers and scheduling (58 lines)
+// NON_MATCHING: the frame is 8 bytes larger (one extra spill); registers and scheduling (about 42 lines)
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_80034194);
 #else
@@ -9811,7 +9811,7 @@ void func_80034194(void) {
     s16 c;
     s16 size, ofs;
     u8 u, v;
-    s32 k;
+    s16 k;
 
     if (--d->unk338 < 0) {
         func_80021554();
