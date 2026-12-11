@@ -26550,10 +26550,6 @@ void func_80057918(Unk80057918 *p, s16 color) {
     }
 }
 
-// NON_MATCHING: stack frame 8 bytes larger, registers and scheduling (about 75 lines)
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_80057A10);
-#else
 typedef struct {
     s16 x, y, z;
     u8 pad6[0xC];
@@ -26581,7 +26577,6 @@ void func_80057A10(void) {
     s16 vol;
     s16 vpan;
     s16 pan;
-    s16 a;
     s16 big;
     s16 any;
     s16 i;
@@ -26604,11 +26599,7 @@ void func_80057A10(void) {
         func_800572F4((Unk800572F4 *)d);
         d->body[0].pos.vy = d->unk9E + d->unkA2;
         d->unkA2 += d->unk218;
-        a = d->unkA2;
-        if (a < 0) {
-            a = -a;
-        }
-        vol = func_800296F8(0x400, 0x480, a);
+        vol = func_800296F8(0x400, 0x480, d->unkA2 < 0 ? -d->unkA2 : d->unkA2);
         vpan = func_800508F0(&d->body[0].pos);
         pan = func_80050974(&d->body[0].pos, 0x3FFF);
         func_80050288(d->unk220, vol);
@@ -26656,21 +26647,18 @@ void func_80057A10(void) {
             big = 0;
             for (i = 0; i < d->count; i++) {
                 switch (D_800A2F1C[d->ids[i] * 0x1C]) {
+                case 0:
+                case 4:
+                case 13:
+                case 14:
+                    break;
                 case 6:
                 case 12:
                 case 15:
                 case 16:
                 case 17:
                     big = -1;
-                case 1:
-                case 2:
-                case 3:
-                case 5:
-                case 7:
-                case 8:
-                case 9:
-                case 10:
-                case 11:
+                default:
                     any = -1;
                     break;
                 }
@@ -26684,7 +26672,7 @@ void func_80057A10(void) {
             }
             params[1] = func_80050974((SVECTOR *)d, 0x3FFF);
             params[2] = func_800508F0((SVECTOR *)d) * 4;
-            params[3] = func_8001E9DC(0x100) + 0x380;
+            params[3] = (s16)func_8001E9DC(0x100) + 0x380;
             params[4] = 0;
             params[5] = 1;
             params[3] += D_801C1EF0.unk6;
@@ -26729,8 +26717,8 @@ void func_80057A10(void) {
                     d->pos[1].vy = player->y;
                     d->pos[1].vz = player->z;
                     d->rot[1].vx = 0;
-                    d->rot[1].vz = 0;
                     d->rot[1].vy = player->unk12;
+                    d->rot[1].vz = 0;
                     D_801D2096.unk8 = player->unkF4;
                     D_801D2096.unkC = player->unkF2;
                     D_801D2096.unkA = player->unkF6;
@@ -26771,11 +26759,7 @@ void func_80057A10(void) {
         }
         break;
     case 4:
-        a = d->unkA2;
-        if (a < 0) {
-            a = -a;
-        }
-        vol = func_800296F8(0x400, 0x480, a);
+        vol = func_800296F8(0x400, 0x480, d->unkA2 < 0 ? -d->unkA2 : d->unkA2);
         vpan = func_800508F0(&d->body[0].pos);
         pan = func_80050974(&d->body[0].pos, 0x3FFF);
         func_80050288(d->unk220, vol);
@@ -26795,15 +26779,6 @@ void func_80057A10(void) {
         break;
     }
 }
-#endif
-
-#ifndef NON_MATCHING
-INCLUDE_RODATA("asm/dh1/nonmatchings/dh1", jtbl_8007B12C);
-#endif
-
-#ifndef NON_MATCHING
-INCLUDE_RODATA("asm/dh1/nonmatchings/dh1", jtbl_8007B144);
-#endif
 
 INCLUDE_RODATA("asm/dh1/nonmatchings/dh1", D_8007B18C);
 

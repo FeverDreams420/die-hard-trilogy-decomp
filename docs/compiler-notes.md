@@ -500,6 +500,7 @@ Patterns that turned a near-miss into a match. Each names the DH1 function where
 | A zero-initialised counter's `move` comes after an array initializer's `lb`/`sb` copy | Declare it before the array: `s16 n = 0;` above `char nl[2] = "\r\n";` (0x80041AB4) |
 | A global pointer tested and then dereferenced lands in an argument register (`lw a1`) where the original uses `v0` | Drop the named local and read the global twice, `if (G.p != NULL) { x = G.p->f; ...`; CSE reuses the first load as a short-lived temporary (0x800583AC) |
 | Several `s16` globals at neighbouring addresses (DH1 0x801D2096..0x801D20AB) with diffs all through the functions that use them, and one of them reaching the block through a base register | Declare them as one struct (`Unk801D2096`, 11 halfwords) and rewrite every use, matched functions included; `make check` shows whether the matched users still agree. It took 29 to 142 lines off five DH1 functions at once; the last differences in func_800685FC were then the order of its stores (0x800685FC) |
+| `bgez v / nop / negu v,v` on an already sign-extended `s16` field with no `sll`/`sra` after it, and one more spill slot in ours | No `s16` temporary for the absolute value: pass `x < 0 ? -x : x` straight to the call (with an `s16 a` the negation is re-extended). A call result that the original narrows with `sll 16` / `sra 16` before adding to it: cast the call, `(s16)func_8001E9DC(0x100) + 0x380` (0x80057A10) |
 
 ## PsyQ library settings
 

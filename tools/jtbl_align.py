@@ -18,16 +18,22 @@ before its table instead, the original's padding.
 trailing padding in the original (up to the next 8-aligned table) has no
 INCLUDE_RODATA item left to carry it (DH1 0x800514D8).
 
-usage: python jtbl_align.py [func=n[+m] ...]
+A function with several tables that need different padding lists one n+m per
+table, in order, separated by "/" (DH1 0x80057A10: 0+4/0, padding after its
+first table only). A single n+m applies to every table of the function.
+
+usage: python jtbl_align.py [func=n[+m][/n[+m]...] ...]
 """
 import re
 import sys
 
 pad = {}
 for a in sys.argv[1:]:
-    name, n = a.split("=")
-    before, _, after = n.partition("+")
-    pad[name] = (int(before), int(after or 0))
+    name, spec = a.split("=")
+    pad[name] = []
+    for n in spec.split("/"):
+        before, _, after = n.partition("+")
+        pad[name].append((int(before), int(after or 0)))
 func = None
 lines = sys.stdin.read().split("\n")
 out = []
@@ -38,12 +44,15 @@ while i < len(lines):
     m = re.match(r"\t\.ent\t(\w+)", line)
     if m:
         func = m.group(1)
+        table = 0
     if line == "\t.align\t3" and i + 1 < len(lines) and lines[i + 1] == "\t.align\t2":
         out.append(lines[i + 1])
         if func in pad:
-            if pad[func][0]:
-                out.append(f"\t.space\t{pad[func][0]}")
-            after = pad[func][1]
+            p = pad[func]
+            before, after = p[table] if len(p) > 1 else p[0]
+            if before:
+                out.append(f"\t.space\t{before}")
+            table += 1
         i += 2
         continue
     if after and not line.startswith("\t.word\t") and not line.endswith(":"):
