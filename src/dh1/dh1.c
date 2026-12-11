@@ -1885,6 +1885,8 @@ void func_80021D44(void) {
     Unk80021D44 *obj = (Unk80021D44 *)D_800A317C->vals;
     Unk80021D44_Cam *cam = &obj->cam;
     s16 rx;
+    SVECTOR sv;
+    SVECTOR sv2;
 
     if (D_800A3174 == 0) {
         target = obj;
@@ -5286,6 +5288,7 @@ void func_8002A7BC(void) {
     u8 *tex;
     RECT r;
     Unk8002A35C rot;
+    SVECTOR sv;
     s16 savedRotY;
     s16 ang;
     s16 dx, dy;
@@ -10516,6 +10519,7 @@ INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_80035B38);
 extern Unk800358F0_Tbl D_800A2A90;
 
 void func_80035B38(void *arg0, void *arg1, Unk800584A4 *self) {
+    SVECTOR sv;
     Unk800584A4 *obj = &D_800A3564[self->unkA];
     Unk800584A4 *b;
     Unk800358F0_Tbl ta = D_800A2A88;
@@ -11462,6 +11466,7 @@ void func_80037790(void) {
     s16 x;
     s16 z;
     s16 len;
+    SVECTOR sv;
     s16 type;
     s16 yoff;
     s16 dir;
@@ -14178,6 +14183,7 @@ extern s16 D_800A34AC;
 extern s32 D_801D70F0[];
 
 s16 func_8003CB90(Unk8003CB90 *g) {
+    VECTOR sv;
     s32 params[6];
     Unk8003D280 *d;
     Unk80043CC4 *node;
@@ -18500,14 +18506,29 @@ void func_80046ED4(void);
 void func_800487B4(void);
 void func_800666C4(void);
 
+typedef struct {
+    s16 unk0;
+    s16 unk2;
+    s16 unk4;
+    s16 unk6;
+    u8 pad8[2];
+    s16 unkA;
+    s16 unkC;
+    s16 unkE;
+    s16 unk10;
+    s16 unk12;
+    u8 unk14[0x28];
+    u8 pad3C[2];
+    s16 unk3E;
+} Unk8004667C_Sub2;
 void func_8004667C(void) {
     Obj80047314 *obj = (Obj80047314 *)D_800A317C->vals;
+    Unk8004667C_Sub2 *sub = (Unk8004667C_Sub2 *)&obj->unk114;
     Unk80056ADC *path = D_801F7D70->unk1C;
     Unk80043CC4 *node;
     Unk8002A35C pos;
     s32 *hdr;
     u8 *src;
-    u8 *route;
     s16 tmp;
     s16 step;
     s16 wrap;
@@ -18519,11 +18540,10 @@ void func_8004667C(void) {
     step = 0;
     func_8003E384((Unk80045164 *)obj);
     func_8002A270((Unk8002A35C *)obj, 4);
-    route = (u8 *)&obj->unk128;
-    a = obj->unk120;
+    a = sub->unkC;
     dist = func_80043B6C(&pos, obj);
     if (a != 0) {
-        obj->unk120 = a - 1;
+        sub->unkC = a - 1;
         obj->unk12 = func_80043814(obj->unk12, obj->unk22, 0x80) & 0xFFF;
     } else {
         a = func_80028B04(&pos, (Unk8002A35C *)obj) & 0xFFF;
@@ -18545,40 +18565,40 @@ void func_8004667C(void) {
             obj->unkDA = 0;
             wrap = 0;
             if (obj->unkD8 == obj->unkDC) {
-                obj->unkE6 += obj->unk118;
+                obj->unkE6 += sub->unk4;
                 if (obj->unkE6 < 0) {
-                    if (obj->unk11A == 0) {
+                    if (sub->unk6 == 0) {
                         obj->unkE6 = 1;
-                        obj->unk118 = -obj->unk118;
+                        sub->unk4 = -sub->unk4;
                     } else {
-                        obj->unkE6 = obj->unk126 - 1;
+                        obj->unkE6 = sub->unk12 - 1;
                     }
                     wrap = -1;
                 }
-                if (obj->unkE6 >= obj->unk126) {
-                    if (obj->unk11A == 0) {
-                        obj->unkE6 = obj->unk126 - 2;
-                        obj->unk118 = -obj->unk118;
+                if (obj->unkE6 >= sub->unk12) {
+                    if (sub->unk6 == 0) {
+                        obj->unkE6 = sub->unk12 - 2;
+                        sub->unk4 = -sub->unk4;
                     } else {
                         obj->unkE6 = 0;
                     }
                     wrap = -1;
                 }
-                obj->unkDC = route[obj->unkE6];
-                if (wrap == -1 && obj->unk11A == 2) {
-                    switch (obj->unk11E) {
+                obj->unkDC = sub->unk14[obj->unkE6];
+                if (wrap == -1 && sub->unk6 == 2) {
+                    switch (sub->unkA) {
                     case 0:
                         obj->unk28 = 7;
-                        obj->unk114 = 0;
-                        obj->unk116 = 0;
+                        sub->unk0 = 0;
+                        sub->unk2 = 0;
                         D_800A317C->func = func_80046030;
                         break;
                     case 1:
                         obj->unk28 = 8;
-                        obj->unk116 = 0;
-                        obj->unk124 = 0;
-                        obj->unk126 = 1;
-                        obj->unk114 = (obj->unk122 << 9) & 0xFFF;
+                        sub->unk2 = 0;
+                        sub->unk10 = 0;
+                        sub->unk12 = 1;
+                        sub->unk0 = (sub->unkE << 9) & 0xFFF;
                         func_80024DA8(obj->unk64, D_8007C550[obj->unkF4], 0, 0x52, 8);
                         D_800A317C->func = func_80046ED4;
                         break;
@@ -18592,36 +18612,36 @@ void func_8004667C(void) {
                         break;
                     case 5:
                         obj->unk28 = 2;
-                        obj->unk114 = obj->unk122 * 30;
-                        obj->unk118 = 0;
+                        sub->unk0 = sub->unkE * 30;
+                        sub->unk4 = 0;
                         D_800A317C->func = func_80047F7C;
                         break;
                     case 6:
                         obj->unk28 = 3;
-                        obj->unk126 = 0;
-                        obj->unk114 = obj->unk122 * 30;
+                        sub->unk12 = 0;
+                        sub->unk0 = sub->unkE * 30;
                         obj->unk152 = obj->unk12;
                         D_800A317C->func = func_800487B4;
                         break;
                     case 7:
-                        e = obj->unk122;
+                        e = sub->unkE * 2;
                         hdr = (s32 *)D_800A32EC;
-                        obj->unk126 = hdr[e * 2 + 1];
-                        src = D_800A32EC + hdr[e * 2];
-                        for (i = 0; i < hdr[e * 2 + 1]; i++) {
-                            route[i] = *src++;
+                        sub->unk12 = hdr[e + 1];
+                        src = D_800A32EC + hdr[e];
+                        for (i = 0; i < hdr[e + 1]; i++) {
+                            sub->unk14[i] = *src++;
                         }
-                        obj->unk11E = -1;
-                        obj->unk120 = 0;
-                        obj->unk118 = 1;
-                        obj->unk11A = 1;
+                        sub->unkA = -1;
+                        sub->unkC = 0;
+                        sub->unk4 = 1;
+                        sub->unk6 = 1;
                         obj->unkE6 = 1;
-                        obj->unkDC = route[0];
+                        obj->unkDC = sub->unk14[0];
                         break;
                     case 8:
                         obj->unk28 = 0x12;
-                        obj->unk114 = 0;
-                        obj->unk126 = 0;
+                        sub->unk0 = 0;
+                        sub->unk12 = 0;
                         obj->unk128 = 0;
                         D_800A317C->func = func_800666C4;
                         break;
@@ -18657,8 +18677,8 @@ void func_8004667C(void) {
                 tmp = -1;
                 D_800A317C->func = func_8004566C;
             } else {
-                obj->unk120 = 20;
-                obj->unk10E = obj->unk120 + func_8001E9DC(10) + 20;
+                sub->unkC = 20;
+                obj->unk10E = sub->unkC + func_8001E9DC(10) + 20;
                 obj->unk22 = func_80028B04((Unk8002A35C *)&path->pos[tmp], (Unk8002A35C *)obj);
             }
         }
@@ -21989,6 +22009,7 @@ void func_8004E04C(void) {
     s16 c;
     s16 i;
     s16 k;
+    SVECTOR sv;
     u32 *ot;
 
     if (d->count == 0) {
@@ -32604,6 +32625,7 @@ extern void func_80065F10(Unk80065B74 *leader, s16 circle);
 extern void func_80064088(void);
 
 void func_80064D80(void) {
+    SVECTOR sv;
     Unk80064D80 *obj = (Unk80064D80 *)D_800A317C->vals;
     Unk80064D80_Sub *sub = &obj->sub;
     struct Task *target;
