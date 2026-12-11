@@ -24217,7 +24217,9 @@ s32 func_80052910(void) {
     return 0;
 }
 
-// NON_MATCHING: the original stores unk60 a second time (dead store) and reloads movie->info; registers, about 25 lines
+// NON_MATCHING: the original stores unk60 a second time (dead store) and reloads movie->info; registers, about 25 lines.
+// Making unk60 (and unk6C/unk6E) volatile keeps the dead store (15 lines), but then the func_8005231C argument setup moves up
+// into the load-delay slots, which the original does not do; an empty loop does not keep the store
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_80052930);
 #else
