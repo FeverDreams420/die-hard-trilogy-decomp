@@ -27994,7 +27994,7 @@ s16 config;
     return out;
 }
 
-// NON_MATCHING: registers (s1-s3) and scheduling of the probe copies; stack layout matches, about 52 lines
+// NON_MATCHING: registers (s1-s3) and scheduling of the probe copies; stack layout matches, about 46 lines
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_8005ABA8);
 #else
@@ -28107,14 +28107,14 @@ void func_8005ABA8(Unk8005ABA8 *obj) {
         obj->unk50 = 0;
         obj->unk2E = -0x18;
         obj->unk2C = 8;
-        obj->probey = obj->y;
         obj->probex = obj->x;
+        obj->probey = obj->y;
         obj->probez = obj->z;
     }
     obj->y += obj->unk2E;
     if (obj->unk2C == 8) {
         landed = 0;
-        if (floor >= obj->y) {
+        if (obj->y <= floor) {
             if (ground < floor) {
                 landed = -1;
                 if (obj->y < ground) {
@@ -28166,8 +28166,8 @@ void func_8005ABA8(Unk8005ABA8 *obj) {
                 func_80024DA8(&obj->anim, D_8007C550[obj->unkF4], 0, 0, 3);
                 obj->unk2C = 0xC;
             }
-            obj->unk2E = 0;
             obj->y = floor;
+            obj->unk2E = 0;
             obj->unk4C = 0;
         }
     }
