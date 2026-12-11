@@ -1683,7 +1683,9 @@ void func_8002182C(struct Task *task) {
     D_800A317C = saved;
 }
 
-// NON_MATCHING: registers in the three pool searches, about 25 lines
+// NON_MATCHING: registers in the three pool searches, about 25 lines. One struct at D_801F759C
+// (s16 free[3], pad, u8 used[3][0x80], u8 *ptr[3][0x80]) matches this function, but then
+// func_80020F08 stores free[0] through lui/at instead of keeping the address in v0.
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_8002186C);
 #else
