@@ -1924,10 +1924,6 @@ void func_80021D44(void) {
 }
 #endif
 
-// NON_MATCHING: registers and the scheduling of the unk114/unk11C copies, about 7 lines
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_8002214C);
-#else
 extern s16 D_800A2F64;
 typedef struct {
     SVECTOR pos;
@@ -1946,7 +1942,8 @@ typedef struct {
     s16 unk136;
 } Unk8002214C;
 
-extern struct Task *D_801F7D44;
+// FAKE: volatile forces the reload of D_801F7D44 after the store; the original source file probably declared it this way (see D_801F7D50)
+extern struct Task *volatile D_801F7D44;
 extern u8 *D_800A3474;
 extern s16 D_800A329C;
 extern s16 D_800A311C;
@@ -1975,9 +1972,9 @@ void func_8002214C(void) {
     s32 i;
     s32 tmp;
 
-    D_801F7D3C[2] = func_80021264(func_80021D44, 1, 0x24);
+    D_801F7D44 = (struct Task *)func_80021264(func_80021D44, 1, 0x24);
     i = D_800A329C != 0;
-    p = (Unk8002214C *)D_801F7D3C[2]->data;
+    p = (Unk8002214C *)D_801F7D44->vals;
     func_8004379C(((Unk8002214C_Entry *)D_800A3474)[i].node, &p->pos);
     p->pos.vy = 0x800;
     p->pos.vy = func_80023E80(p, &tmp, &tmp);
@@ -2002,11 +1999,11 @@ void func_8002214C(void) {
     p->unk134 = 0;
     p->unk136 = 0x400;
     D_800A2FC4.vx = 0x140;
-    D_800A2FC4.vz = 0;
     D_800A2FC4.vy = 0;
-    D_800A311C = 0;
-    D_800A311E = 0;
-    D_800A3120 = 0;
+    D_800A2FC4.vz = 0;
+    ((SVECTOR *)&D_800A311C)->vx = 0;
+    ((SVECTOR *)&D_800A311C)->vy = 0;
+    ((SVECTOR *)&D_800A311C)->vz = 0;
     ((SVECTOR *)&D_800A2F64)->vx = 0;
     ((SVECTOR *)&D_800A2F64)->vy = 0;
     ((SVECTOR *)&D_800A2F64)->vz = 0;
@@ -2029,7 +2026,6 @@ void func_8002214C(void) {
     D_800A2FC4.vx = -D_800A2FC4.vx;
     D_800A2FC4.vy = -D_800A2FC4.vy;
 }
-#endif
 
 void func_800223C8(MATRIX *m, s16 scale) {
     m->m[2][0] = (m->m[2][0] * scale) >> 12;
