@@ -499,6 +499,7 @@ Patterns that turned a near-miss into a match. Each names the DH1 function where
 | A loop reads `0($s2)` every pass and never adds to `$s2`, while ours fills the branch delay slot with `addiu s2,s2,12` | The original never advances the pointer (a bug in the game): drop the `v++` from the loop (0x8004FB78) |
 | A zero-initialised counter's `move` comes after an array initializer's `lb`/`sb` copy | Declare it before the array: `s16 n = 0;` above `char nl[2] = "\r\n";` (0x80041AB4) |
 | A global pointer tested and then dereferenced lands in an argument register (`lw a1`) where the original uses `v0` | Drop the named local and read the global twice, `if (G.p != NULL) { x = G.p->f; ...`; CSE reuses the first load as a short-lived temporary (0x800583AC) |
+| Several `s16` globals at neighbouring addresses (DH1 0x801D2096..0x801D20AB) with diffs all through the functions that use them, and one of them reaching the block through a base register | Declare them as one struct (`Unk801D2096`, 11 halfwords) and rewrite every use, matched functions included; `make check` shows whether the matched users still agree. It took 29 to 142 lines off five DH1 functions at once; the last differences in func_800685FC were then the order of its stores (0x800685FC) |
 
 ## PsyQ library settings
 
