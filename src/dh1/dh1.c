@@ -36211,10 +36211,6 @@ void func_8006A248(Unk80055074 *obj) {
     func_80020300();
 }
 
-// NON_MATCHING: registers only: obj and card0/port swap s1 and s2, 16 lines
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_8006A290);
-#else
 extern long func_8006A920(s16 chan);
 extern u8 D_8007B650[];
 extern u8 D_8008AB18[];
@@ -36223,7 +36219,7 @@ extern u8 D_8008B068[];
 extern u8 D_8008B178[];
 
 void func_8006A290(s32 arg0, s16 mode) {
-    Unk80055074 *obj = (Unk80055074 *)arg0;
+    Unk80055074 *obj;
     s16 card0;
     s16 card1;
     s16 port;
@@ -36232,6 +36228,7 @@ void func_8006A290(s32 arg0, s16 mode) {
     func_8001FDE4();
     func_80020340();
     func_80069A14();
+    obj = (Unk80055074 *)arg0;
     card0 = func_80069B1C(0);
     card1 = func_80069B1C(0x10);
     D_800A337C = mode;
@@ -36271,7 +36268,6 @@ void func_8006A290(s32 arg0, s16 mode) {
     func_8001FD58();
     func_80020300();
 }
-#endif
 
 extern u8 D_801C1B9C[];
 
