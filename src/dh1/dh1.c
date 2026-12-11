@@ -24794,7 +24794,7 @@ void func_80053864(s32 x, s32 y, char *text, s32 sx, s32 sy, u8 *top, u8 *bottom
     s16 k;
     s16 i;
     s16 n;
-    u8 c;
+    s16 c;
     u8 gl;
 
     k = 7;
