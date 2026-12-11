@@ -23214,7 +23214,7 @@ extern void (*D_8007FF9C[])(Unk80032344_Face *f);
 extern void func_80051778(s16 id, s16 flag);
 extern void func_8005217C();
 
-// NON_MATCHING: case 1 break threads straight to the loop tail (the original branches to the j), glow is copied from the masked value in the original, s2/s3 swapped for f and i, D_800AAD64 base loaded before the row index
+// NON_MATCHING: case 1 break threads straight to the loop tail (the original branches to the j), s2/s3 swapped for f and i, D_800AAD64 base loaded before the row index
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_80050A98);
 #else
@@ -23231,7 +23231,7 @@ void func_80050A98(void) {
     s16 vol;
     s16 draw;
     s16 big;
-    s32 glow;
+    s16 glow;
     s16 kind;
     s16 i;
 
