@@ -26421,7 +26421,7 @@ typedef struct {
     s16 v[21];
 } Unk800572F4_Tbl;
 
-// NON_MATCHING: register allocation and scheduling
+// NON_MATCHING: register allocation and scheduling, about 45 lines
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_800572F4);
 #else
@@ -26436,7 +26436,7 @@ void func_800572F4(Unk800572F4 *d) {
     Unk800572F4_Spawn *spawn;
     Unk800A30B4 *e;
     u32 *ot;
-    s16 r;
+    s32 r;
     s16 a;
     s16 i;
     s16 j;
@@ -26463,8 +26463,8 @@ void func_800572F4(Unk800572F4 *d) {
         part.unk20[2] = e->unk4;
         part.unk20[3] = e->unk6;
         part.unk20[4] = e->unk8;
-        part.unk2E = 0;
         part.unk2D = e->unkA;
+        part.unk2E = 0;
         part.anim.id = D_8007C550[a];
         d->pos[i].vy = d->unkAE;
         if (spawn->type == 13 || spawn->type == 14) {
@@ -26512,11 +26512,11 @@ void func_800572F4(Unk800572F4 *d) {
             part.unk20[2] = e->unk4;
             part.unk20[3] = e->unk6;
             part.unk20[4] = e->unk8;
-            part.unk2D = e->unkA;
             r = d->rot[i].vy;
+            part.unk2D = e->unkA;
             pos.vx = (-(D_800854C0[r] << 9) >> 12) + d->pos[i].vx;
-            pos.vy = d->unkAE;
             pos.vz = (D_800854C0[(r + 0x400) & 0xFFF] >> 3) + d->pos[i].vz;
+            pos.vy = d->unkAE;
             if (func_8002501C(&pos, &d->rot[0], 0xFFF, 0, &part.anim) == 9) {
                 ot = &D_800A32E4[D_800A326C];
                 if (ot >= D_800A32E4 && ot < D_800A32E4 + 0x9FF) {
