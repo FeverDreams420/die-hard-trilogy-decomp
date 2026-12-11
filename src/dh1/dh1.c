@@ -22794,8 +22794,8 @@ s32 func_8004FB78(s32 *params) {
         half = vol >> 1;
         attr.mask = 0xFF93;
         d = func_800296F8(0, half, pan < 0 ? -pan : pan);
-        attr.volume.left = half;
         attr.volume.right = half;
+        attr.volume.left = half;
         if (pan < 0) {
             attr.volume.left += d;
             attr.volume.right -= d;
