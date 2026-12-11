@@ -541,3 +541,4 @@ The library code linked into DH1, DH2 and DH3 was built with a different compile
 - Two plain loads of the same global in one block mean it was declared `volatile` (DH2 `D_801F7544`, 0x8006F110); a `*(T volatile *)&x` cast gives an `addiu`/`lw 0` pair instead.
 - A `const` extern table lets GCC keep an element in a register across stores; the original reloads it after each store, so declare such tables without `const` (DH1 0x80032A68, `D_80080594`).
 - `divu` by a constant: the dividend is `u16` and the divisor is written unsigned (`x / 44U`); `x / 44` promotes to `int` and gives `div` (DH1 0x80040620).
+- Byte stores into a local `u32 grad[8]` through `(u8 *)&grad[k]` address it as locals base + k*4 + offset (`addiu v1,sp,0x28` then `sb 0x60(s0)`); the original forms `sp+0x88` + k*4 directly: declare it `u8 grad[8][4]`, write `grad[k][0]`, read `*(u32 *)grad[i]` (DH1 0x800620A8).
