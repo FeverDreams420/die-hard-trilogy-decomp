@@ -2156,7 +2156,7 @@ typedef struct {
     void *verts;
 } Grid;
 
-// NON_MATCHING: stack slots of the spilled locals, register allocation (7 lines)
+// NON_MATCHING: stack slots of the spilled locals, register allocation (24 lines)
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_80022610);
 #else
@@ -2189,9 +2189,9 @@ extern void (*D_8008001C[])(Unk80032344_Face *f);
 void func_80022610(void) {
     GridCell *cell;
     Unk80032344_Face *f;
-    s16 ang;
     u16 cx;
     u16 cz;
+    s16 ang;
     u16 x;
     u16 z;
     s16 n;
@@ -2248,7 +2248,7 @@ void func_80022610(void) {
                 cell->unk4(x, z, cell);
             }
         }
-        while (hi >= D_8007C730[k].ang) {
+        while (D_8007C730[k].ang <= hi) {
             x = cx + D_8007C730[k].dx;
             z = cz + D_8007C730[k].dz;
             k++;
