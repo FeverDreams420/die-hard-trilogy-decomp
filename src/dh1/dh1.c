@@ -24777,7 +24777,7 @@ extern void SetPolyG4(void *p);
 extern void SetPolyFT3(void *p);
 
 void func_80053864(s32 x, s32 y, char *text, s32 sx, s32 sy, u8 *top, u8 *bottom) {
-    u32 grad[8];
+    u8 grad[8][4];
     VECTOR scale;
     SVECTOR rot = D_800A2B24;
     s32 xy;
@@ -24788,7 +24788,6 @@ void func_80053864(s32 x, s32 y, char *text, s32 sx, s32 sy, u8 *top, u8 *bottom
     Unk80053864_Prim *p;
     Unk80053864_FT3 *ft;
     u32 *ot;
-    u8 *g;
     s32 w;
     s32 dy;
     s32 t;
@@ -24801,10 +24800,9 @@ void func_80053864(s32 x, s32 y, char *text, s32 sx, s32 sy, u8 *top, u8 *bottom
     k = 7;
     do {
         t = k * 0x249;
-        g = (u8 *)&grad[k];
-        g[0] = func_800296F8(bottom[0], top[0], t);
-        g[1] = func_800296F8(bottom[1], top[1], t);
-        g[2] = func_800296F8(bottom[2], top[2], t);
+        grad[k][0] = func_800296F8(bottom[0], top[0], t);
+        grad[k][1] = func_800296F8(bottom[1], top[1], t);
+        grad[k][2] = func_800296F8(bottom[2], top[2], t);
     } while (k-- != 0);
     w = 0;
     if (D_800A3354 == 0) {
@@ -24871,9 +24869,9 @@ void func_80053864(s32 x, s32 y, char *text, s32 sx, s32 sy, u8 *top, u8 *bottom
                 p = D_800A3374;
                 D_800A326C = RotTransPers3(f->v[2], f->v[1], f->v[0], &p->xy0, &p->xy1, &p->xy2, (s32 *)&D_800A2EFC, &D_800A3394);
                 if (D_800A326C < 0x20 || !(D_800A3394 & 0xFFFE0000)) {
-                    *(u32 *)&p->r0 = grad[f->v[2]->pad];
-                    *(u32 *)&p->r1 = grad[f->v[1]->pad];
-                    *(u32 *)&p->r2 = grad[f->v[0]->pad];
+                    *(u32 *)&p->r0 = *(u32 *)grad[f->v[2]->pad];
+                    *(u32 *)&p->r1 = *(u32 *)grad[f->v[1]->pad];
+                    *(u32 *)&p->r2 = *(u32 *)grad[f->v[0]->pad];
                     SetPolyG3(p);
                     if (D_800A3494 != 0) {
                         SetSemiTrans(p, 1);
@@ -24889,10 +24887,10 @@ void func_80053864(s32 x, s32 y, char *text, s32 sx, s32 sy, u8 *top, u8 *bottom
                 p = D_800A3374;
                 D_800A326C = RotTransPers4(f->v[3], f->v[2], f->v[1], f->v[0], &p->xy0, &p->xy1, &p->xy3, &p->xy2, &D_800A2EFC, &D_800A3394);
                 if (D_800A326C < 0x20 || !(D_800A3394 & 0xFFFE0000)) {
-                    *(u32 *)&p->r0 = grad[f->v[3]->pad];
-                    *(u32 *)&p->r1 = grad[f->v[2]->pad];
-                    *(u32 *)&p->r2 = grad[f->v[0]->pad];
-                    *(u32 *)&p->r3 = grad[f->v[1]->pad];
+                    *(u32 *)&p->r0 = *(u32 *)grad[f->v[3]->pad];
+                    *(u32 *)&p->r1 = *(u32 *)grad[f->v[2]->pad];
+                    *(u32 *)&p->r2 = *(u32 *)grad[f->v[0]->pad];
+                    *(u32 *)&p->r3 = *(u32 *)grad[f->v[1]->pad];
                     SetPolyG4(p);
                     if (D_800A3494 != 0) {
                         SetSemiTrans(p, 1);
