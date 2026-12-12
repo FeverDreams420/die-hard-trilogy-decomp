@@ -542,6 +542,7 @@ Patterns that turned a near-miss into a match. Each names the DH1 function where
 | A shift-and-add multiply by a constant (`k * 0x249`) builds every step in one saved register (`sll s1,s0,3; addu s1,s1,s0; sll v0,s1,6; addu s1,s1,v0`), where ours builds the first steps in a temporary and only the last add in the saved register | Don't assign the product to a variable (`t = k * 0x249;`): write `k * 0x249` in each call argument and let CSE share it. With a variable as target, the final add goes there and the steps go to a scratch register (DH2 0x800676BC) |
 | A stack argument loaded with `lhu` at entry and stored to a spill slot with `sh`, where ours loads it with `lw` and sign-extends it before the loop | Declare it `u16` in an old-style definition (`u16 arg4;`); an `s16` one keeps the `int` and converts it at the use (DH2 0x800676BC) |
 | `addu s0,v0,a2` (scaled index first) for a `u16` element of a buffer kept on the stack, where `&data[n]`, `data + n` and `(u8 *)` forms all give `addu s0,a2,v0` | Hold the buffer as an `s32` address and index it by hand: `p = (u16 *)(n * 2 + data);` (DH3 0x80029854) |
+| A spilled `s16` is loaded with `lhu` into a saved register before an unrelated call and only sign-extended as the next call's argument, and the same saved register held another `s16` earlier in the function; ours reloads it into `t0` right at the argument | Copy it into that other local before the earlier call and pass the copy: `dist = fade; func_80034FD8(...); func_80035A18(&p2, &rot, dist, 0, a);` (DH2 0x80068104) |
 
 ## PsyQ library settings
 
