@@ -6554,7 +6554,26 @@ void func_8003B540(s16 *angle, s16 *speed) {
 
 INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_8003B5CC);
 
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_8003B978);
+typedef struct {
+    u8 r0, g0, b0, pad3;
+    u8 r1, g1, b1, pad7;
+} ColorPair;
+
+extern ColorPair D_800937C4[];
+extern s16 D_800B64B4;
+extern s32 D_800B5EF4;
+
+void func_8003B978(u8 *top, u8 *bottom) {
+    s16 t = D_800B5EF4;
+
+    top[0] = func_80071B7C(D_800937C4[D_800B64B4].r0, D_800937C4[D_800B64B4 + 1].r0, t);
+    top[1] = func_80071B7C(D_800937C4[D_800B64B4].g0, D_800937C4[D_800B64B4 + 1].g0, t);
+    top[2] = func_80071B7C(D_800937C4[D_800B64B4].b0, D_800937C4[D_800B64B4 + 1].b0, t);
+    bottom[0] = func_80071B7C(D_800937C4[D_800B64B4].r1, D_800937C4[D_800B64B4 + 1].r1, t);
+    bottom[1] = func_80071B7C(D_800937C4[D_800B64B4].g1, D_800937C4[D_800B64B4 + 1].g1, t);
+    bottom[2] = func_80071B7C(D_800937C4[D_800B64B4].b1, D_800937C4[D_800B64B4 + 1].b1, t);
+    D_800B5EF4 = func_8002881C(D_800B5EF4, 0x1000, D_800B56A2);
+}
 
 INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_8003BB68);
 
