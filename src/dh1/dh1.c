@@ -32754,19 +32754,37 @@ void func_80065094(Unk80065094_Owner *owner, Unk80065094_Obj *obj) {
     }
 }
 
-// NON_MATCHING: the original also builds the unused circle target in state 2, case order (108 lines)
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_80065110);
-#else
+typedef struct {
+    u8 pad0[0x10];
+    s16 state;
+    s16 unk12;
+} Unk80065110_LeaderSub;
+
 typedef struct {
     s16 x, y, z;
     u8 pad6[0xD2];
     s16 unkD8;
     u8 padDA[0x3A];
-    u8 sub[0x10];
-    s16 state;
-    s16 unk126;
+    Unk80065110_LeaderSub sub;
 } Unk80065110_Leader;
+
+typedef struct {
+    s16 unk0;
+    s16 state;
+    s16 unk4;
+    s16 unk6;
+    u8 pad8[2];
+    s16 unkA;
+    s16 unkC;
+    u8 padE[2];
+    Unk80065110_Leader *leader;
+    s16 radius;
+    s16 angle;
+    u8 pad18[2];
+    s16 unk1A;
+    s16 unk1C;
+    s16 unk1E;
+} Unk80065110_Sub;
 
 typedef struct {
     s16 unk0;
@@ -32811,21 +32829,7 @@ typedef struct {
     s16 unkF2;
     s16 unkF4;
     u8 padF6[0x1E];
-    s16 unk114;
-    s16 state;
-    s16 unk118;
-    s16 unk11A;
-    u8 pad11C[2];
-    s16 unk11E;
-    s16 unk120;
-    u8 pad122[2];
-    Unk80065110_Leader *leader;
-    s16 radius;
-    s16 angle;
-    u8 pad12C[2];
-    s16 unk12E;
-    s16 unk130;
-    s16 unk132;
+    Unk80065110_Sub sub;
     u8 pad134[0x24];
     s16 unk158;
 } Unk80065110;
@@ -32837,8 +32841,11 @@ extern void func_80044E9C(void);
 
 void func_80065110(void) {
     Unk80065110 *obj = (Unk80065110 *)D_800A317C->vals;
-    Unk80065110_Leader *leader = obj->leader;
+    Unk80065110_Leader *leader = obj->sub.leader;
+    Unk80065110_Sub *sub = &obj->sub;
+    Unk80065110_LeaderSub *lsub;
     Unk80043CC4 *node;
+    SVECTOR unused;
     SVECTOR at;
     Unk8002A35C pos;
     s32 tmp;
@@ -32854,9 +32861,9 @@ void func_80065110(void) {
         obj->unkE2 = func_8001E9DC(20) + 20;
         obj->unkE4 = 0;
         obj->unk28 = 7;
-        obj->unk114 = 0;
-        obj->state = 0;
-        obj->unk118 = 0;
+        obj->sub.unk0 = 0;
+        obj->sub.state = 0;
+        obj->sub.unk4 = 0;
         D_800A317C->func = func_80046030;
         obj->unk2 = func_80023E80(obj, &tmp, &tmp);
         func_80031200((Unk80031200 *)obj);
@@ -32866,26 +32873,38 @@ void func_80065110(void) {
         func_80024DA8(&obj->anim, D_8007C560[obj->unkF4], -1, 0x52, 4);
         return;
     }
-    switch (obj->state) {
+    lsub = &leader->sub;
+    switch (obj->sub.state) {
+    case 0:
+        obj->unk12 = func_80043814(obj->unk12, obj->sub.angle, 0x50) & 0xFFF;
+        if (leader->sub.unk12 == 0 && leader->sub.state != 2) {
+            func_80024DA8(&obj->anim, D_8007C560[obj->unkF4], 0, 0x52, 8);
+            obj->sub.state = 1;
+        } else if (sub->unk1A != 0 && lsub->state == 2) {
+            func_80024DA8(&obj->anim, D_8007C560[obj->unkF4], 0, 0x52, 8);
+            sub->state = 1;
+        }
+        func_80024EF0(&obj->anim);
+        break;
     case 1:
-        pos.x = leader->x + ((D_800854C0[obj->angle & 0xFFF] * obj->radius) >> 12);
+        pos.x = leader->x + ((D_800854C0[obj->sub.angle & 0xFFF] * obj->sub.radius) >> 12);
         pos.y = leader->y;
-        pos.z = leader->z + ((D_800854C0[(obj->angle + 0x400) & 0xFFF] * obj->radius) >> 12);
+        pos.z = leader->z + ((D_800854C0[(obj->sub.angle + 0x400) & 0xFFF] * obj->sub.radius) >> 12);
         dist = func_8002A35C((Unk8002A35C *)obj, &pos);
         a = func_80028B04(&pos, (Unk8002A35C *)obj) & 0xFFF;
         obj->unk22 = a;
         obj->unk12 = func_80043814(obj->unk12, a, 0xA0) & 0xFFF;
-        if (obj->radius + 0x200 < dist) {
+        if (obj->sub.radius + 0x200 < dist) {
             obj->unkD6 = func_80039458((Unk80045164 *)obj);
             obj->unkDC = leader->unkD8;
             obj->unkD8 = func_80043770(obj->unkD6, obj->unkDC);
             obj->unkD4 = 0;
             obj->unkEA = func_8001E9DC(20) + 50;
             obj->unkDA = 0;
-            obj->unk118 = func_8001E9DC(20) + 90;
-            obj->unk130 = -1;
-            obj->state = 2;
-            obj->unk11E = 0;
+            obj->sub.unk4 = func_8001E9DC(20) + 90;
+            obj->sub.unk1C = -1;
+            obj->sub.state = 2;
+            obj->sub.unkA = 0;
         }
         obj->anim.unk6 = func_800296F8(0x84, 0x108, dist * 4);
         if (obj->anim.unk6 > 300) {
@@ -32902,8 +32921,8 @@ void func_80065110(void) {
         obj->unkA = obj->unk2;
         obj->unkC = obj->unk4;
         func_80024EF0(&obj->anim);
-        if (leader->state == 2) {
-            if (obj->unk12E != 0) {
+        if (leader->sub.state == 2) {
+            if (obj->sub.unk1A != 0) {
                 if (dist < 0x200) {
                     D_800A317C->saved = D_800A317C->func;
                     D_800A317C->func = func_80044E9C;
@@ -32911,51 +32930,42 @@ void func_80065110(void) {
                 }
             } else {
                 func_80024DA8(&obj->anim, D_8007C550[obj->unkF4], 0, 0x52, 8);
-                obj->state = 0;
+                obj->sub.state = 0;
             }
         }
         break;
-    case 0:
-        obj->unk12 = func_80043814(obj->unk12, obj->angle, 0x50) & 0xFFF;
-        if (leader->unk126 == 0 && leader->state != 2) {
-            func_80024DA8(&obj->anim, D_8007C560[obj->unkF4], 0, 0x52, 8);
-            obj->state = 1;
-        } else if (obj->unk12E != 0 && leader->state == 2) {
-            func_80024DA8(&obj->anim, D_8007C560[obj->unkF4], 0, 0x52, 8);
-            obj->state = 1;
-        }
-        func_80024EF0(&obj->anim);
-        break;
     case 2:
+        pos.x = leader->x + ((D_800854C0[obj->sub.angle & 0xFFF] * obj->sub.radius) >> 12);
+        pos.y = leader->y;
+        pos.z = leader->z + ((D_800854C0[(obj->sub.angle + 0x400) & 0xFFF] * obj->sub.radius) >> 12);
         func_8004379C(obj->unkD8, &at);
         dist = func_8002A35C((Unk8002A35C *)obj, (Unk8002A35C *)&at);
         a = func_80028B04((Unk8002A35C *)&at, (Unk8002A35C *)obj) & 0xFFF;
         obj->unk22 = a;
         obj->unk12 = func_80043814(obj->unk12, a, 0xA0) & 0xFFF;
-        leader->unk126++;
+        leader->sub.unk12++;
         if (obj->unkEA != 0) {
             obj->unkEA--;
         }
-        if ((dist > 0x600 && obj->unkEA == 0) || obj->unk118 < obj->unkDA) {
+        if ((dist > 0x600 && obj->unkEA == 0) || obj->unkDA > obj->sub.unk4) {
             obj->unkD6 = func_80039458((Unk80045164 *)obj);
             obj->unkDC = leader->unkD8;
             obj->unkD8 = func_80043770(obj->unkD6, func_80043CC4(obj->unkD8));
             obj->unkD4 = 0;
             obj->unkEA = func_8001E9DC(20) + 50;
             obj->unkDA = 0;
-            obj->unk118 = func_8001E9DC(20) + 90;
-            if (++obj->unk11E >= 2) {
+            sub->unk4 = func_8001E9DC(20) + 90;
+            if (++sub->unkA >= 2) {
                 func_80024DA8(&obj->anim, D_8007C550[obj->unkF4], 0, 0x52, 8);
-                obj->state = 3;
-                obj->unk120 = func_8001E9DC(30) + 15;
+                sub->state = 3;
+                sub->unkC = func_8001E9DC(30) + 15;
             }
             break;
         }
-        step = 0;
         if (obj->unk12 == obj->unk22) {
             obj->anim.unk6 = func_800296F8(0x84, 0x108, dist * 4);
-            if (obj->unk11A < obj->anim.unk6) {
-                obj->anim.unk6 = obj->unk11A;
+            if (obj->sub.unk6 < obj->anim.unk6) {
+                obj->anim.unk6 = obj->sub.unk6;
             }
             obj->unk4C = 0;
             obj->unk4E = 0;
@@ -32973,15 +32983,17 @@ void func_80065110(void) {
                 step = 0;
             }
             obj->unkD4 += step;
+        } else {
+            step = 0;
         }
         if (func_8002A35C((Unk8002A35C *)obj, (Unk8002A35C *)leader) < 0x180) {
-            obj->unk130 = 0;
-            obj->state = 1;
+            sub->unk1C = 0;
+            sub->state = 1;
             obj->unkDA = 0;
-            obj->unk118 = func_8001E9DC(20) + 90;
+            sub->unk4 = func_8001E9DC(20) + 90;
             obj->unkEA = func_8001E9DC(20) + 50;
-            if (obj->unk132 != 0) {
-                func_80065094((Unk80065094_Owner *)leader->sub, (Unk80065094_Obj *)obj);
+            if (sub->unk1E != 0) {
+                func_80065094((Unk80065094_Owner *)lsub, (Unk80065094_Obj *)obj);
             }
         }
         if (obj->unkD4 >= 0x1000) {
@@ -32997,13 +33009,13 @@ void func_80065110(void) {
                 obj->unkD4 = 0;
                 obj->unkEA = func_8001E9DC(20) + 50;
                 obj->unkDA = 0;
-                obj->unk118 = func_8001E9DC(20) + 90;
+                sub->unk4 = func_8001E9DC(20) + 90;
                 obj->unkDC = func_80039458((Unk80045164 *)leader);
                 if (obj->unkD8 == obj->unkDC) {
-                    obj->unk130 = 0;
-                    obj->state = 1;
-                    if (obj->unk132 != 0) {
-                        func_80065094((Unk80065094_Owner *)leader->sub, (Unk80065094_Obj *)obj);
+                    sub->unk1C = 0;
+                    sub->state = 1;
+                    if (sub->unk1E != 0) {
+                        func_80065094((Unk80065094_Owner *)lsub, (Unk80065094_Obj *)obj);
                     }
                 }
                 obj->unkD6 = obj->unkD8;
@@ -33013,9 +33025,9 @@ void func_80065110(void) {
         break;
     case 3:
         func_80024EF0(&obj->anim);
-        if (--obj->unk120 == 0) {
-            obj->state = 2;
-            obj->unk11E = 0;
+        if (--obj->sub.unkC == 0) {
+            obj->sub.state = 2;
+            obj->sub.unkA = 0;
             func_80024DA8(&obj->anim, D_8007C560[obj->unkF4], 0, 0x52, 8);
         }
         break;
@@ -33041,7 +33053,6 @@ void func_80065110(void) {
         obj->unkBE = 0;
     }
 }
-#endif
 
 extern void func_80065110(void);
 
