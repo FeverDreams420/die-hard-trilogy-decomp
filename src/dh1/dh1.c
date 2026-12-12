@@ -24627,17 +24627,6 @@ INCLUDE_RODATA("asm/dh1/nonmatchings/dh1", D_8007B034);
 
 INCLUDE_RODATA("asm/dh1/nonmatchings/dh1", D_8007B040);
 
-INCLUDE_RODATA("asm/dh1/nonmatchings/dh1", D_8007B04C);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/dh1", D_8007B060);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/dh1", D_8007B070);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/dh1", D_8007B090);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/dh1", D_8007B0A4);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/dh1", D_8007B0B4);
 
 extern void func_80021698(s16);
 extern void func_80052930(s16, s16);
@@ -24975,10 +24964,10 @@ typedef struct {
     u16 pad3;
 } POLY_GT4;
 
-// NON_MATCHING: the character compare uses a copy of the loaded byte and slti (signed) instead of reloading it for sltiu, 3 lines
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_800540F4);
-#else
+extern s16 D_800A3354;
+extern s16 D_800A3494;
+extern void SetPolyGT4(POLY_GT4 *p);
+
 extern s16 D_800A3354;
 extern s16 D_800A3494;
 extern void SetPolyGT4(POLY_GT4 *p);
@@ -25021,12 +25010,13 @@ void func_800540F4(short x, short y, char *str, int d, int a, u8 *c0, u8 *c1) {
     p = D_800A3374;
     for (i = 0; str[i] != 0; i++) {
         c = str[i];
-        if (str[i] != ' ' && str[i] <= '9') {
+        if (c != ' ' && c <= '9') {
             p->x0 = p->x2 = px >> 12;
             p->x1 = p->x3 = ((px + w) >> 12) - 1;
             p->y0 = p->y1 = y;
             p->y2 = p->y3 = y + (h >> 11) + 1;
-            u = digits[c - '0'][0];
+            c -= '0';
+            u = digits[c][0];
             p->v0 = p->v1 = 0x1C;
             p->v2 = p->v3 = 0x52;
             p->u0 = p->u2 = u;
@@ -25058,7 +25048,16 @@ void func_800540F4(short x, short y, char *str, int d, int a, u8 *c0, u8 *c1) {
     D_800A3374 = p;
     D_800A3104 = 1;
 }
-#endif
+
+INCLUDE_RODATA("asm/dh1/nonmatchings/dh1", D_8007B060);
+
+INCLUDE_RODATA("asm/dh1/nonmatchings/dh1", D_8007B070);
+
+INCLUDE_RODATA("asm/dh1/nonmatchings/dh1", D_8007B090);
+
+INCLUDE_RODATA("asm/dh1/nonmatchings/dh1", D_8007B0A4);
+
+INCLUDE_RODATA("asm/dh1/nonmatchings/dh1", D_8007B0B4);
 
 extern s16 D_800A3494;
 
