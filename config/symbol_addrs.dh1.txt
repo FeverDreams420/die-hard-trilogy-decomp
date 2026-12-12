@@ -561,6 +561,7 @@ D_800A2AB8 = 0x800A2AB8; // in C, written by func_80041AB4
 D_800A2ABC = 0x800A2ABC; // in C, written by func_80043498
 D_800A2AC0 = 0x800A2AC0; // in C, written by func_80043498
 D_800A2AC8 = 0x800A2AC8; // in C, written by func_80043498
+D_800A2A98 = 0x800A2A98; // in C, written by func_80036FAC
 D_800A2AA0 = 0x800A2AA0; // in C, written by func_80039F98
 D_800A2AE4 = 0x800A2AE4; // in C, written by func_800514D8
 D_800A2AEC = 0x800A2AEC; // in C, written by func_800514D8
