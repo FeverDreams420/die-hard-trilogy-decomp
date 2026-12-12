@@ -12917,6 +12917,7 @@ typedef struct {
 
 extern struct Task *volatile D_801F758C;
 extern s16 D_800B7108;
+extern void func_800676BC();
 
 void func_80067298(void) {
     Unk80067298 *p = (Unk80067298 *)D_800B6DE0->vals;
@@ -13012,7 +13013,143 @@ void func_8006762C(s16 a, s16 b, s16 c) {
     }
 }
 
+// NON_MATCHING: registers only: the original keeps arg1 in s4 and spills arg3 and arg4 to the stack; ours spills arg1 and keeps arg4 in s8 (3 extra lines)
+#ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_800676BC);
+#else
+typedef struct {
+    SVECTOR *v[4];
+    u8 pad10[2];
+    u16 tri;
+} Unk800676BC_Face;
+
+typedef struct {
+    u8 pad0[0xC];
+    u16 count;
+    u8 padE[6];
+    Unk800676BC_Face faces[1];
+} Unk800676BC_Mesh;
+
+typedef struct {
+    u32 tag;
+    u8 r0, g0, b0, code;
+    s32 xy0;
+    u8 r1, g1, b1, pad1;
+    s32 xy1;
+    u8 r2, g2, b2, pad2;
+    s32 xy2;
+    u8 r3, g3, b3, pad3;
+    s32 xy3;
+} Unk800676BC_Prim;
+
+extern SVECTOR D_8009749C[];
+extern u8 D_800B6718[];
+extern u8 D_800B671C[];
+extern u8 D_800B6720[];
+extern u8 D_800B6724[];
+extern s32 D_8009B48C[];
+extern void *func_80072768(void *data, s16 i);
+extern void SetPolyG3(void *p);
+extern void SetPolyG4();
+
+void func_800676BC(pos, arg1, arg2, arg3, arg4)
+    SVECTOR *pos;
+    s32 arg1;
+    s32 arg2;
+    s16 arg3;
+    u16 arg4;
+{
+    SVECTOR unused[5];
+    SVECTOR ang;
+    VECTOR a;
+    VECTOR b;
+    VECTOR c;
+    u8 grad[8][4];
+    Unk800676BC_Mesh *mesh;
+    Unk800676BC_Face *f;
+    Unk800676BC_Prim *p;
+    s32 z;
+    s16 id;
+    s16 n;
+    s16 k;
+
+    func_80027898(&D_800B6C98, &D_801F9644);
+    ApplyMatrix(&D_801F9644, &D_800B7398->unk38, &a);
+    ApplyMatrix(&D_801F9644, (SVECTOR *)((u8 *)D_800B7398 + 0x58), &b);
+    c.vx = pos->vx + ((a.vx + b.vx) >> 1);
+    c.vy = pos->vy + ((a.vy + b.vy) >> 1);
+    c.vz = pos->vz + ((a.vz + b.vz) >> 1);
+    D_800B72C0.vx = c.vx - D_800B6E00.vx;
+    D_800B72C0.vy = c.vy - D_800B6E00.vy;
+    D_800B72C0.vz = c.vz - D_800B6E00.vz;
+    ApplyMatrix(&D_80169F78, &D_800B72C0, &D_801C9980);
+    func_80024C0C(&a, &b, &ang);
+    ang.vy = 0xC00 - ang.vy;
+    func_8002702C(&ang, &D_801F9644);
+    MulMatrix2(&D_80169F78, &D_801F9644);
+    SetRotMatrix(&D_801F9644);
+    func_80085EA0(&D_801F9644, &D_801C9980);
+    SetTransMatrix(&D_801F9644);
+    if (RotNclip3(&D_8009749C[0], &D_8009749C[1], &D_8009749C[2], (s32 *)&D_800B72E8, (s32 *)&D_800B72E8,
+                  (s32 *)&D_800B72E8, &D_800B6A90, &D_800B6A90, &D_800B7198) > 0) {
+        return;
+    }
+    k = 7;
+    do {
+        if (arg4 != 0) {
+            grad[k][0] = func_80072734(D_800B6720[0], D_800B6724[0], k * 0x249);
+            grad[k][1] = func_80072734(D_800B6720[1], D_800B6724[1], k * 0x249);
+            grad[k][2] = func_80072734(D_800B6720[2], D_800B6724[2], k * 0x249);
+        } else {
+            grad[k][0] = func_80072734(D_800B6718[0], D_800B671C[0], k * 0x249);
+            grad[k][1] = func_80072734(D_800B6718[1], D_800B671C[1], k * 0x249);
+            grad[k][2] = func_80072734(D_800B6718[2], D_800B671C[2], k * 0x249);
+        }
+    } while (k-- != 0);
+    z = RotTransPers((SVECTOR *)&D_800B67D0, (s32 *)&D_800B72E8, &D_800B6A90, &D_800B7198);
+    D_800B6F30 = z;
+    if (z < arg3) {
+        D_800B6F30 = z - 0x60;
+    } else {
+        D_800B6F30 = z + 0x80;
+    }
+    D_800B6F30 >>= 3;
+    if ((u32)D_800B6F30 <= 0x400 && (u16)(id = arg1 - 0x37) < 0x24) {
+        mesh = func_80072768(D_8009B48C, id);
+        n = mesh->count;
+        f = mesh->faces;
+        while (n-- != 0) {
+            if (f->tri != 0) {
+                p = D_800B7140;
+                RotTransPers3(f->v[2], f->v[1], f->v[0], &p->xy0, &p->xy1, &p->xy2, &D_800B6A90, &D_800B7198);
+                if (!(D_800B7198 & 0xFFFE0000)) {
+                    *(u32 *)&p->r0 = *(u32 *)grad[f->v[2]->pad];
+                    *(u32 *)&p->r1 = *(u32 *)grad[f->v[1]->pad];
+                    *(u32 *)&p->r2 = *(u32 *)grad[f->v[0]->pad];
+                    SetPolyG3(p);
+                    AddPrim(D_800B7018 + D_800B6F30, p);
+                    p = (Unk800676BC_Prim *)((u8 *)p + 0x1C);
+                    D_800B7140 = p;
+                }
+            } else {
+                p = D_800B7140;
+                RotTransPers4(f->v[3], f->v[2], f->v[1], f->v[0], &p->xy0, &p->xy1, &p->xy3, &p->xy2, &D_800B6A90, &D_800B7198);
+                if (!(D_800B7198 & 0xFFFE0000)) {
+                    *(u32 *)&p->r0 = *(u32 *)grad[f->v[3]->pad];
+                    *(u32 *)&p->r1 = *(u32 *)grad[f->v[2]->pad];
+                    *(u32 *)&p->r2 = *(u32 *)grad[f->v[0]->pad];
+                    *(u32 *)&p->r3 = *(u32 *)grad[f->v[1]->pad];
+                    SetPolyG4(p);
+                    AddPrim(D_800B7018 + D_800B6F30, p);
+                    p++;
+                    D_800B7140 = p;
+                }
+            }
+            f++;
+        }
+    }
+}
+#endif
 
 INCLUDE_SDATA("asm/dh2/nonmatchings/dh2", D_800B6718);
 
