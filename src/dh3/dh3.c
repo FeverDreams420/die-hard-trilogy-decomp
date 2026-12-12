@@ -12420,7 +12420,29 @@ INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_8005A03C);
 
 INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_8005A520);
 
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_8005A7A4);
+extern void func_8005FA0C(void *model, s32 x, s32 y, SVECTOR *rot, s32 scale, u8 *a, u8 *b);
+
+void func_8005A7A4(VECTOR *to, VECTOR *from, s16 t) {
+    s16 sxy[2];
+    SVECTOR rot;
+
+    PushMatrix();
+    D_800B6574.vx = func_80071B7C(from->vx, to->vx, t) - D_801981F4.vx;
+    D_800B6574.vy = func_80071B7C(from->vy, to->vy, t) - D_801981F4.vy;
+    D_800B6574.vz = func_80071B7C(from->vz, to->vz, t) - D_801981F4.vz;
+    ApplyMatrix(&D_801981D4, &D_800B6574, &D_801CA274);
+    SetRotMatrix(&D_801981D4);
+    func_80084978(&D_801981D4, &D_801CA274);
+    SetTransMatrix(&D_801981D4);
+    D_800B61CC = RotTransPers(&D_800B5A74, (s32 *)sxy, &D_800B5CFC, &D_800B642C) >> 2;
+    PopMatrix();
+    if (D_800B61CC >= 8 && !(D_800B642C & ~0x1FFF) && D_800B61CC < 0x1771 && (u16)(sxy[0] + 0x50) <= 0x1E0) {
+        rot.vx = rot.vy = 0;
+        D_800B5A7C = 1;
+        rot.vz = D_800B5F64 * 12;
+        func_8005FA0C(D_801FAB74, sxy[0], sxy[1], &rot, 0x20000 / D_800B61CC, D_800B56D8, D_800B56D8);
+    }
+}
 
 typedef struct {
     u32 tag;
