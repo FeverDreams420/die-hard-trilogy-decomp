@@ -978,17 +978,9 @@ typedef struct {
     s16 padB6[3];
     s16 unkBC;
     s16 padBE;
-    VECTOR vC0;
-    VECTOR vD0;
+    VECTOR vC0[2];
     u8 padE0[0x28];
-    s16 unk108;
-    s16 unk10A;
-    s16 unk10C;
-    s16 pad10E;
-    s16 unk110;
-    s16 unk112;
-    s16 unk114;
-    s16 pad116;
+    SVECTOR unk108[2];
     s16 unk118;
     s16 unk11A;
     s16 unk11C;
@@ -998,8 +990,7 @@ typedef struct {
     u8 pad18C[4];
     s16 unk190;
     u8 pad192[6];
-    VECTOR v198;
-    VECTOR v1A8;
+    VECTOR v198[2];
 } Unk80024150;
 
 typedef struct {
@@ -1057,8 +1048,8 @@ void func_80024150(void) {
     p->unkA0 = 0;
     p->unkA2 = 0;
     p->unkB4 = 0;
-    p->unk10C = 0;
-    p->unk108 = 0;
+    p->unk108[0].vz = 0;
+    p->unk108[0].vx = 0;
     p->unkB4 = 0;
     p->unk118 = 0;
     p->unkAC = 100;
@@ -1066,15 +1057,15 @@ void func_80024150(void) {
     p->unkAA = 0;
     p->unkBC = 0;
     p->unk11A = 0;
-    p->unk114 = 0;
-    p->unk110 = 0;
+    p->unk108[1].vz = 0;
+    p->unk108[1].vx = 0;
     p->rot.vy = q->rot.vy;
-    func_80028310(&p->rot, &a, &p->v80, &p->vC0);
-    func_80028310(&p->rot, &b, &p->v80, &p->vD0);
-    func_80028310(&p->rot, &a, &p->v90, &p->v198);
-    func_80028310(&p->rot, &b, &p->v90, &p->v1A8);
-    p->unk10A = func_80028648(&p->v198, &p->vC0);
-    p->unk112 = func_80028648(&p->v1A8, &p->vD0);
+    func_80028310(&p->rot, &a, &p->v80, &p->vC0[0]);
+    func_80028310(&p->rot, &b, &p->v80, &p->vC0[1]);
+    func_80028310(&p->rot, &a, &p->v90, &p->v198[0]);
+    func_80028310(&p->rot, &b, &p->v90, &p->v198[1]);
+    p->unk108[0].vy = func_80028648(&p->v198[0], &p->vC0[0]);
+    p->unk108[1].vy = func_80028648(&p->v198[1], &p->vC0[1]);
     p->unk190 = 0x78;
     i = 1;
     do {
@@ -9674,7 +9665,45 @@ void func_8004C8DC(VECTOR *pos) {
     p->unk6E = 60;
 }
 
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_8004C998);
+s16 func_8004C998(void) {
+    Unk80024150 *p = (Unk80024150 *)D_800B604C->vals;
+    VECTOR v;
+    SVECTOR rot;
+    SVECTOR ofs;
+    s16 i;
+    s16 n;
+
+    if (p->unk190-- < 0) {
+        return -1;
+    }
+    i = 1;
+    do {
+        func_80048D54(p->anim[i]);
+    } while (i--);
+    p->unk118 = func_8002881C(p->unk118, 0x1000, 0x80);
+    n = D_800B56A2;
+    while (n--) {
+        i = 1;
+        do {
+            func_800290E4(&p->v198[i], &p->vC0[i], p->unk118, &v);
+            ofs.vy = 0;
+            ofs.vz = 0;
+            rot.vx = 0;
+            rot.vz = 0;
+            ofs.vx = (D_80094174[p->unk118 / 2] * 5) >> 7;
+            if (i == 0) {
+                ofs.vx = -ofs.vx;
+                rot.vy = p->unk108[i].vy + func_80071B7C(-0x100, 0x384, p->unk118);
+            } else {
+                rot.vy = p->unk108[i].vy - func_80071B7C(-0x100, 0x384, p->unk118);
+            }
+            func_80028310(&p->unk108[i], &ofs, &v, &v);
+            v.vy = (s16)func_80028BF0(&v);
+            func_80048E70(&v, &rot, 0x1000, 0, p->anim[i]);
+        } while (i--);
+    }
+    return -(p->unk118 == 0x1000);
+}
 
 INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_8004CBB0);
 
