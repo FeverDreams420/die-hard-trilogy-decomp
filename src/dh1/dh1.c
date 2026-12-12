@@ -33142,14 +33142,20 @@ void func_80065B74(Unk80065B74 *parent, s16 anim, s16 f2, s16 f4, s16 f102) {
     } while (i--);
 }
 
-// NON_MATCHING: registers and scheduling; pos/rot/scale are set for a marker that is never drawn
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_80065F10);
-#else
+typedef struct {
+    u8 pad0[0x14];
+    s16 radius;
+    s16 angle;
+    s16 ca;
+} Unk80065F10_Sub;
+
 void func_80065F10(Unk80065B74 *leader, s16 circle) {
     Unk80065B74 *e;
+    Unk80065B74 *t;
+    Unk80065B74 *m;
     Unk8002A35C *player;
     s16 angle;
+    s16 ca;
     s16 step;
     s16 alive;
     s16 i;
@@ -33160,9 +33166,17 @@ void func_80065F10(Unk80065B74 *leader, s16 circle) {
     s16 nearest;
     SVECTOR pos;
     SVECTOR rot;
+    SVECTOR unused2;
     VECTOR scale;
+    Unk80065F10_Sub *es;
+    VECTOR unused;
+    Unk80065F10_Sub *sub = (Unk80065F10_Sub *)&leader->pad114;
 
-    player = (Unk8002A35C *)(D_801F7D50.unk0 != NULL ? D_801F7D50.unk0 : D_801F7D44)->vals;
+    if (D_801F7D50.unk0 == NULL) {
+        player = (Unk8002A35C *)D_801F7D44->vals;
+    } else {
+        player = (Unk8002A35C *)D_801F7D50.unk0->vals;
+    }
     angle = (0x800 - func_80028B04((Unk8002A35C *)leader, player)) & 0xFFF;
     rot.vx = 0;
     rot.vy = 0;
@@ -33175,14 +33189,14 @@ void func_80065F10(Unk80065B74 *leader, s16 circle) {
     pos.vz = leader->z;
     alive = 0;
     for (i = 0; i < 5; i++) {
-        e = (Unk80065B74 *)D_801D20CC[i];
-        if (e != NULL && e->unk12C == 0) {
-            if (e->unkF2 <= 0) {
-                e->unk12C = -1;
-                leader->radius++;
-                leader->angle--;
+        m = (Unk80065B74 *)D_801D20CC[i];
+        if (m != NULL && m->unk12C == 0) {
+            if (m->unkF2 <= 0) {
+                m->unk12C = -1;
+                sub->radius++;
+                sub->angle--;
                 D_801D20CC[i] = NULL;
-            } else if (e->unk116 != 2) {
+            } else if (m->unk116 != 2) {
                 alive++;
             }
         }
@@ -33196,26 +33210,26 @@ void func_80065F10(Unk80065B74 *leader, s16 circle) {
         step = 0x200;
     }
     if (circle) {
-        angle = -leader->unk12 & 0xFFF;
+        ca = -leader->unk12 & 0xFFF;
         for (i = 0; i < 5; i++) {
             e = (Unk80065B74 *)D_801D20CC[i];
             if (e != NULL) {
                 if (e->unk116 == 2) {
-                    e->angle = angle;
+                    e->angle = ca;
                 } else {
-                    e->angle = func_80043814(e->angle, angle, 0xC0);
-                    angle = (angle + 0x800) & 0xFFF;
+                    e->angle = func_80043814(e->angle, ca, 0xC0);
+                    ca = (ca + 0x800) & 0xFFF;
                 }
             }
         }
     } else {
         for (i = 0; i < 5; i++) {
-            e = (Unk80065B74 *)D_801D20CC[i];
-            if (e != NULL) {
-                if (e->unk116 == 2) {
-                    e->angle = 0;
+            m = (Unk80065B74 *)D_801D20CC[i];
+            if (m != NULL) {
+                if (m->unk116 == 2) {
+                    m->angle = 0;
                 } else {
-                    e->angle = angle;
+                    m->angle = angle;
                     angle += step;
                 }
             }
@@ -33228,40 +33242,42 @@ void func_80065F10(Unk80065B74 *leader, s16 circle) {
     i = 4;
     do {
         e = (Unk80065B74 *)D_801D20CC[i];
-        if (e != NULL && e->unk12C == 0) {
-            if (e->unk116 == 2) {
-                e->radius = 0;
-            } else {
-                e->unk12E = 0;
-                if (circle && e->unk116 != 2) {
-                    e->radius = func_800437C8(e->radius, dist, 0x50);
-                    n++;
-                    if (n & 1) {
-                        dist += 0x140;
-                    }
-                } else if ((s16)func_800436E4((SVECTOR *)&((Unk80065B74 *)D_801D20CC[i])->unk94, 0x100) || alive < 4) {
-                    e->radius = func_800437C8(e->radius, 0x140, 0x50);
+        if (e != NULL) {
+            es = (Unk80065F10_Sub *)&e->pad114;
+            if (e->unk12C == 0) {
+                if (e->unk116 == 2) {
+                    e->radius = 0;
                 } else {
-                    e->radius = func_800437C8(e->radius, 0x200, 0x10);
+                    e->unk12E = 0;
+                    if (circle && e->unk116 != 2) {
+                        e->radius = func_800437C8(e->radius, dist, 0x50);
+                        if (n & 1) {
+                            dist += 0x140;
+                        }
+                        n++;
+                    } else if ((s16)func_800436E4((SVECTOR *)&((Unk80065B74 *)D_801D20CC[i])->unk94, 0x100) || alive < 4) {
+                        es->radius = func_800437C8(es->radius, 0x140, 0x50);
+                    } else {
+                        es->radius = func_800437C8(es->radius, 0x200, 0x10);
+                    }
+                    d = func_8002A35C(player, (Unk8002A35C *)D_801D20CC[i]);
+                    if (d < best) {
+                        best = d;
+                        nearest = i;
+                    }
                 }
-                d = func_8002A35C(player, (Unk8002A35C *)D_801D20CC[i]);
-                if (d < best) {
-                    best = d;
-                    nearest = i;
-                }
-            }
+    }
         }
     } while (i--);
     ((Unk80065B74 *)D_801D20CC[nearest])->unk12E = -1;
     for (i = 0; i < 5; i++) {
-        e = (Unk80065B74 *)D_801D20CC[i];
-        if (e != NULL && e->unk12C == 0 && e->unk116 != 2) {
-            pos.vx = leader->x + ((D_800854C0[e->angle & 0xFFF] * e->radius) >> 12);
-            pos.vz = leader->z + ((D_800854C0[(e->angle + 0x400) & 0xFFF] * e->radius) >> 12);
+        t = (Unk80065B74 *)D_801D20CC[i];
+        if (t != NULL && t->unk12C == 0 && t->unk116 != 2) {
+            pos.vx = leader->x + ((D_800854C0[t->angle & 0xFFF] * t->radius) >> 12);
+            pos.vz = leader->z + ((D_800854C0[(t->angle + 0x400) & 0xFFF] * t->radius) >> 12);
         }
     }
 }
-#endif
 
 typedef struct Unk80066474 {
     u8 pad0[0x28];
