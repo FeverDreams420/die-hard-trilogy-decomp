@@ -17196,7 +17196,147 @@ typedef struct {
 extern struct Task *func_80074950(void (*func)(void), s16 flags);
 extern void func_800775BC(void);
 
+// NON_MATCHING: scheduling only: the k spill store, the abs/2 else branch (u2 store hoisted above the abs, tail not cross-jumped, one instruction longer) and the p++ before AddPrim
+#ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_800775BC);
+#else
+extern s32 func_80077424(SVECTOR *pos, Unk80077BB0 *d, s16 phase);
+extern u32 D_800BD90C;
+extern u32 D_800BD930;
+extern u16 D_800BD914;
+extern u16 D_800BD918;
+extern u32 D_800BD858;
+extern u32 D_800BD878;
+extern u16 D_800BD860;
+extern u16 D_800BD864;
+
+void func_800775BC(void) {
+    Unk80077BB0 *d = (Unk80077BB0 *)D_800B6DE0->vals;
+    VECTOR unused;
+    SVECTOR unused2;
+    s16 sxy[2];
+    SVECTOR pos;
+    VECTOR unused3;
+    VECTOR unused4;
+    POLY_FT4 *prim;
+    POLY_FT4 *p;
+    s32 ox;
+    s32 oz;
+    s32 cx;
+    s32 cz;
+    s32 size;
+    s32 sn;
+    s32 cs;
+    s32 m;
+    s16 c;
+    s16 a;
+    s16 ph;
+    s16 row;
+    s16 col;
+    u16 k;
+    s16 i;
+
+    if ((u8 *)D_800B7140 - D_800B70A8 <= 0xD25F) {
+        k = 0;
+        row = 5;
+        func_800862A0(D_800B71C0 = d->unk136);
+        prim = D_800B7140;
+        PushMatrix();
+        SetRotMatrix(&D_80169F78);
+        SetTransMatrix(&D_80169F78);
+        do {
+            col = 5;
+            p = prim;
+            do {
+                k = (k + 1) & 0xF;
+                if (d->unk88[k] != -1) {
+                    a = d->unk10C[k];
+                    ox = (D_800982E4[a] * 15) >> 10;
+                    oz = (D_800982E4[(a + 0x400) & 0xFFF] * 15) >> 10;
+                    cx = row - 3;
+                    pos.vx = ox + (cx * 16 + d->x);
+                    cz = col - 3;
+                    pos.vz = oz + (cz * 16 + d->z);
+                    if ((s16)func_80077424(&pos, d, d->unk88[k]) == 0) {
+                        pos.vx = ox + (cx * d->unk130 + d->x);
+                        pos.vz = oz + (cz * d->unk130 + d->z);
+                        D_800B6F30 = RotTransPers(&pos, (s32 *)sxy, &D_800B6A90, &D_800B7198);
+                        if (D_800B6F30 >= 8) {
+                            a = d->unk48[k];
+                            func_80072734(0x10, 0x20, d->unk88[k]);
+                            size = func_80072734(0x18, 0x38, d->unk88[k]) * D_800B71C0 / D_800B6F30;
+                            sn = (D_800982E4[a & 0xFFF] * size) >> 12;
+                            cs = (D_800982E4[(a + 0x400) & 0xFFF] * size) >> 12;
+                            p->y0 = sn + sxy[1];
+                            p->y1 = cs + sxy[1];
+                            p->y2 = sxy[1] - cs;
+                            p->y3 = sxy[1] - sn;
+                            p->x0 = sxy[0] - cs;
+                            p->x1 = sn + sxy[0];
+                            p->x2 = sxy[0] - sn;
+                            p->x3 = cs + sxy[0];
+                            if (D_800B6F30 >= 0x20 && !(D_800B7198 & 0xFFFE0000)) {
+                                SetPolyFT4(prim);
+                                SetShadeTex(prim, 0);
+                                ph = d->unk88[k];
+                                m = (D_800982E4[d->unkAC[k]] * 0xFF) >> 12;
+                                if (ph < 0x100) {
+                                    c = func_80072734(0, m, ph * 16);
+                                } else {
+                                    c = func_80072734(m, 0, ph);
+                                }
+                                if (c > 0) {
+                                    *(u32 *)&p->u0 = D_800BD90C;
+                                    *(u32 *)&p->u1 = D_800BD930;
+                                    *(u16 *)&p->u2 = D_800BD914;
+                                    *(u16 *)&p->u3 = D_800BD918;
+                                } else {
+                                    *(u32 *)&p->u0 = D_800BD858;
+                                    *(u32 *)&p->u1 = D_800BD878;
+                                    c = (c < 0 ? -c : c) / 2;
+                                    *(u16 *)&p->u2 = D_800BD860;
+                                    *(u16 *)&p->u3 = D_800BD864;
+                                }
+                                SetSemiTrans(prim, 1);
+                                p->r0 = c;
+                                p->g0 = c;
+                                p->b0 = c;
+                                prim++;
+                                if ((D_800B6F30 >> 6) > 0xFA) {
+                                    TRAP();
+                                }
+                                AddPrim(D_800B7018 + (D_800B6F30 >> 6), p++);
+                            }
+                        }
+                    }
+                }
+            } while (col-- != 0);
+        } while (row-- != 0);
+        i = 15;
+        do {
+            d->unk10C[i] = (d->unk10C[i] + 0x30) & 0xFFF;
+            d->unk48[i] = (d->unk48[i] + d->unk68[i]) & 0xFFF;
+            if (d->unk88[i] != -1) {
+                d->unk88[i] += 0x82;
+            }
+            if (d->unk88[i] > 0x1000) {
+                d->unk88[i] = 0;
+            }
+        } while (i-- != 0);
+        D_800B7140 = prim;
+        PopMatrix();
+        d->unk130 = 0xAA;
+        d->unk132 = func_80072734(-100, 400, d->unkA8);
+        if (d->unkA8 < 0xFFF) {
+            d->unkA8 += 0x10;
+        }
+        if (D_800B6AF8 == 0) {
+            return;
+        }
+    }
+    func_8007345C();
+}
+#endif
 
 void func_80077BB0(SVECTOR *pos) {
     struct Task *t = func_80074950(func_800775BC, 5);
