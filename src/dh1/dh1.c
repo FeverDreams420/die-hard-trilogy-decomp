@@ -12766,10 +12766,6 @@ s16 func_8003A430(void *obj) {
     return -1;
 }
 
-// NON_MATCHING: the original keeps -1 in a0 for both compares and copies sub->unk0 into v1 (move in the bne delay slot), like func_8003A8A4, 8 lines
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_8003A48C);
-#else
 typedef struct {
     s16 unk0;
     s16 unk2;
@@ -12868,8 +12864,6 @@ void func_8003A48C(void) {
         sub->unk6 = 0;
     }
     if (sub->unk0 == -1) {
-        SVECTOR unused2;
-
         obj->unk38 = D_800807BC;
         obj->unk15E = -1;
         func_8004379C(obj->unkD6, (SVECTOR *)obj);
@@ -12887,8 +12881,8 @@ void func_8003A48C(void) {
         D_800A317C->func = func_80039F98;
     } else {
         n = sub->unk0;
-        cnt = n * 2 + 1;
-        ofs = n * 2;
+        ofs = n << 1;
+        cnt = ofs + 1;
         src = D_800A32EC;
         tbl = (s32 *)src;
         src += tbl[ofs];
@@ -12922,7 +12916,6 @@ void func_8003A48C(void) {
     obj->unk98 = obj->z;
     func_80041104(obj);
 }
-#endif
 
 typedef struct Unk8003A790 {
     u8 pad0[0x122];
