@@ -15324,10 +15324,6 @@ void func_8007345C(void) {
     D_800B6DE0 = t->prev;
 }
 
-INCLUDE_RODATA("asm/dh2/nonmatchings/dh2", D_80088AA8);
-
-INCLUDE_RODATA("asm/dh2/nonmatchings/dh2", D_80088AB8);
-
 INCLUDE_DATA("asm/dh2/nonmatchings/dh2", D_80089804);
 
 INCLUDE_DATA("asm/dh2/nonmatchings/dh2", D_80089808);
@@ -16459,7 +16455,65 @@ void func_80073F00(void) {
     }
 }
 
-INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_80073F3C);
+extern void func_80073A30(void);
+extern void func_80075EC0(void);
+extern void func_80075E28(void);
+extern void func_800742CC(void);
+extern void InitPAD(u8 *bufA, s32 lenA, u8 *bufB, s32 lenB);
+extern u16 LoadTPage(u32 *pix, s32 tp, s32 abr, s32 x, s32 y, s32 w, s32 h);
+extern u16 LoadClut(u32 *clut, s32 x, s32 y);
+extern s16 D_800B7388;
+extern s16 D_800B6B30;
+extern s16 D_800B7240;
+extern s16 D_800B70E8;
+extern s16 D_800B71C8;
+extern u32 D_8009A2E4[];
+extern u32 D_8009B344[][8];
+
+void func_80073F3C(void) {
+    RECT rect;
+    s16 table[7] = {0x24, 0x48, 0x64, 0xB4, 0xD8, 0xFC, 0x120};
+    s16 i;
+
+    i = 0;
+    func_80072BF8();
+    func_80073A30();
+    D_800B6AF8 = 0;
+    VSync(0);
+    DrawSync(0);
+    SetDispMask(0);
+    ResetGraph(1);
+    StopPAD();
+    InitPAD((u8 *)0x80012F00, 0x60, (u8 *)0x80012F80, 0x60);
+    D_800B6C40 = (u8 *)0x80012F00;
+    D_800B6C44 = (u8 *)0x80012F80;
+    StartPAD();
+    D_800B70B8 = 0;
+    D_800B7388 = 0;
+    D_800B6B30 = 0;
+    func_80075EC0();
+    DrawSync(0);
+    VSync(0);
+    LoadTPage(D_8009A2E4, 0, 0, 0x280, 0, 0x100, 0x100);
+    do {
+        DrawSync(0);
+        VSync(0);
+        LoadClut(D_8009B344[i], 0x2C0, i);
+        i++;
+    } while (i < 7);
+    DrawSync(0);
+    VSync(0);
+    VSync(0);
+    SetDispMask(1);
+    D_800B7240 = 0;
+    D_800B70E8 = 0x140;
+    D_800B71C8 = 0x100;
+    func_80074950(func_80075E28, 4);
+    func_80073D10();
+    D_800B6DE0->func = func_800742CC;
+}
+
+INCLUDE_RODATA("asm/dh2/nonmatchings/dh2", D_80088AB8);
 
 extern void DrawOTag(u32 *ot);
 extern u32 *ClearOTagR(u32 *ot, s32 n);

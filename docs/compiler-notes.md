@@ -534,6 +534,7 @@ Patterns that turned a near-miss into a match. Each names the DH1 function where
 | Fields of two different objects read through `addiu sX,base,0x114` in only some branches | Each object type has a sub-struct at 0x114 and the source used `sub->field` in those branches and `obj->field` elsewhere; switch case blocks also stay in source order, so match the order the original lays them out (DH1 0x80065110: 215 → 2 lines) |
 | Deleting a function's `INCLUDE_RODATA` line moves later data out of order (the line sat in a group listed before several functions) | Move the group's later lines (those owned by functions after it, found with the owners' `lui`/`%lo` pairs) to just after the newly matched function, so the compiler's copy lands between them (DH1 0x800540F4) |
 | A global `SVECTOR` filled then passed by address is reached through `la s0, sym+2` (`sh zero,-2(s0)`, `sh v0,0(s0)`, then `addiu s0,s0,-2` for the argument) | The field whose address lands in the register is the one stored first in the source: write `v.vy = ...;` before `v.vx = 0; v.vz = 0;` (DH3 0x8006DC1C) |
+| Frame 8 bytes larger than ours, with an unused 8-byte gap below a local array that is copied from rodata | An unused `RECT rect;` declared before the array; it takes the lower slot. Its rodata needed the 0x800540F4 move (the next item, `D_80088AB8`, read by a later function); `tools/rodata_order.py --write` misses this case and also reshuffles unrelated `.sdata` lines in `dh2.c`, so move the line by hand (DH2 0x80073F3C) |
 
 ## PsyQ library settings
 
