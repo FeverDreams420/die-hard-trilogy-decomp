@@ -26169,10 +26169,6 @@ s16 func_80056B8C(Unk8002A35C *from, s16 range) {
     return found;
 }
 
-// NON_MATCHING: flags is held in a2 for the first two tests and copied to t6 later in the original; ours copies it at once, and the flag id is computed into v0 then moved, 11 lines
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_80056C94);
-#else
 typedef struct {
     s16 v[4][2];
 } Unk8007B0A4;
@@ -26195,7 +26191,7 @@ extern Unk8007B0A4 D_8007B0A4;
 extern s16 D_800A2FFC;
 extern s16 D_800A3074;
 
-void func_80056C94(Unk800584A4 *p, s16 arg1, u32 flags) {
+void func_80056C94(Unk800584A4 *p, s16 arg1, u16 flags) {
     Unk8007B0A4 off = D_8007B0A4;
     s16 open = arg1 - 0x3C;
     Unk800584A4 *q;
@@ -26203,14 +26199,13 @@ void func_80056C94(Unk800584A4 *p, s16 arg1, u32 flags) {
     s16 dx, dz, a, b;
     s16 i;
     s16 side;
-    s16 id;
     s16 *s0;
     s16 *s1;
 
     p[1].unk28 = 0xFFFF;
     p->unkA = 0x800 - ((flags << 6) & 0xC00);
-    q = p + 1;
     w = (Unk80056C94_Wall *)&p->unk2C;
+    q = p + 1;
     p->unk0 = (p->unk0 & ~0x1FF) + 0x100;
     p->unk4 = (p->unk4 & ~0x1FF) + 0x100;
     if (flags & 0x10) {
@@ -26238,9 +26233,8 @@ void func_80056C94(Unk800584A4 *p, s16 arg1, u32 flags) {
     q->unk98 = 0x800;
     q->unk9C = b;
     q->unk86 = 0;
-    id = flags & 0xF;
     for (i = 0; i < D_800A31DC; i++) {
-        if (D_800A3084[i].unk16 == 3 && D_800A3084[i].unk18 == id) {
+        if (D_800A3084[i].unk16 == 3 && D_800A3084[i].unk18 == (s16)(flags & 0xF)) {
             D_800A3084[i].unkE[0] = p->unkA;
             if (open) {
                 D_800A3084[i].unkE[1] = 1;
@@ -26277,7 +26271,6 @@ void func_80056C94(Unk800584A4 *p, s16 arg1, u32 flags) {
         D_800A3074++;
     }
 }
-#endif
 
 typedef struct {
     u8 pad0[8];
