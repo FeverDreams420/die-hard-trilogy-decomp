@@ -1711,8 +1711,10 @@ void func_8002182C(struct Task *task) {
 }
 
 // NON_MATCHING: registers in the three pool searches, about 25 lines. One struct at D_801F759C
-// (s16 free[3], pad, u8 used[3][0x80], u8 *ptr[3][0x80]) matches this function, but then
-// func_80020F08 stores free[0] through lui/at instead of keeping the address in v0.
+// (s16 free[3], pad, u8 used[3][0x80], u8 *ptr[3][0x80]) matches this function exactly, but then
+// func_80020F08 stores free[0] through lui/at instead of keeping the address in v0 (2 stores);
+// *free, free[4] and a one-element struct array don't change that. The two were probably in
+// different files with different declarations.
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_8002186C);
 #else
@@ -1829,7 +1831,7 @@ void func_80021BE4(void) {
     SetTransMatrix(&D_801C0B64);
 }
 
-// NON_MATCHING: registers, scheduling; the original stores D_800A2FC4.vy before taking it modulo 0x1000
+// NON_MATCHING: the original keeps the addresses of D_800A3120 and D_800A2F64 in saved registers, so its loads and the smoothing calls are scheduled differently (54 lines)
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_80021D44);
 #else
@@ -1922,7 +1924,8 @@ void func_80021D44(void) {
     cam->unkC = func_800296F8(cam->unkC, cam->unk1C, cam->unk22);
     D_800A2F64 = func_800296F8(D_800A2F64, D_800A311C, 0x80);
     D_800A2FC4.vz = func_800296F8(D_800A2FC4.vz, D_800A3120, 0x200);
-    D_800A2FC4.vy = cam->unkA % 0x1000;
+    D_800A2FC4.vy = cam->unkA;
+    D_800A2FC4.vy %= 0x1000;
     cam->unk20 += 8;
     if (cam->unk20 >= 0x800) {
         cam->unk20 -= 0x1000;
@@ -10512,21 +10515,31 @@ void func_800358F0(Unk800358F0 *obj, s16 type, s32 dir) {
     b->unk7C.vz -= (cs * 128) >> 12;
 }
 
-// NON_MATCHING: register allocation and scheduling
+// NON_MATCHING: the original computes &obj->unk8 again for the second call in the first effect branch, so s0 and s1 swap there (12 lines)
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_80035B38);
 #else
 extern Unk800358F0_Tbl D_800A2A90;
 
+typedef struct {
+    u8 pad0[0x44];
+    s16 unk44;
+    s16 unk46;
+    s16 unk48;
+    s16 unk4A;
+} Sub80035B38;
+
 void func_80035B38(void *arg0, void *arg1, Unk800584A4 *self) {
-    SVECTOR sv;
     Unk800584A4 *obj = &D_800A3564[self->unkA];
+    Sub80035B38 *sub;
     Unk800584A4 *b;
+    s32 params[6];
     Unk800358F0_Tbl ta = D_800A2A88;
     Unk800358F0_Tbl tb = D_800A2A90;
-    s32 params[6];
+    SVECTOR sv;
 
     b = obj + 1;
+    sub = (Sub80035B38 *)&obj->unk2C;
     if (obj->unk2A == 0) {
         return;
     }
@@ -10537,32 +10550,30 @@ void func_80035B38(void *arg0, void *arg1, Unk800584A4 *self) {
     if (b->unkA6 < 0) {
         b->unkA6 = 0;
     }
-    switch (obj->unk74) {
+    switch (sub->unk48) {
     case 0:
     case 5:
     case 10:
         if (obj->unkA6 != 0 || b->unkA6 != 0) {
-            obj->unk72 += obj->unkA6;
-            obj->unk72 += b->unkA6;
-            if (obj->unk72 >= 7) {
-                obj->unk70 = 2;
-                obj->unk74++;
+            sub->unk46 += obj->unkA6;
+            sub->unk46 += b->unkA6;
+            if (sub->unk46 >= 7) {
+                sub->unk44 = 2;
+                sub->unk48++;
             }
         }
         obj->unkA6 = 0;
         b->unkA6 = 0;
-        /* fallthrough */
-    case 15:
         func_80042538((Obj *)&obj->unk7C);
         func_80042538((Obj *)&b->unk7C);
         break;
     case 1:
     case 6:
     case 11:
-        if (obj->unk70 != 0) {
-            obj->unk70--;
+        if (sub->unk44 != 0) {
+            sub->unk44--;
         } else {
-            obj->unk74++;
+            sub->unk48++;
         }
         func_80042538((Obj *)&obj->unk7C);
         func_80042538((Obj *)&b->unk7C);
@@ -10593,39 +10604,39 @@ void func_80035B38(void *arg0, void *arg1, Unk800584A4 *self) {
         params[5] = 0;
         func_8004FB78(params);
         (s16)func_8001E9DC(0x40);
-        obj->unk70 = 4;
+        sub->unk44 = 4;
         D_800A2A1A += 10;
         func_8003768C((SVECTOR *)obj, 0);
         func_80056ADC((SVECTOR *)obj, 0x1200);
-        if (obj->unk74 == 2) {
+        if (sub->unk48 == 2) {
             if ((s16)func_8001E9DC(20) < 16) {
                 func_8004F364((Unk8002A35C *)obj, (s32)obj);
             } else {
                 func_8004FA1C((SVECTOR *)obj);
             }
-            obj->unk20 = D_801D70F0[tb.v[obj->unk76]];
-            func_8004DA48(obj, &obj->unk8, ta.v[obj->unk76], 0, 0x40, 0, 0x1000, 0x20, 0);
-            func_8004DA48(obj, &obj->unk8, ta.v[obj->unk76], 0, 0x80, 0, 0x1000, 0x18, 0);
-            func_8004DA48(obj, &obj->unk8, ta.v[obj->unk76], 0, 0xC0, 0, 0x1000, 0x20, 0x200);
-        } else if (obj->unk74 == 7) {
+            obj->unk20 = D_801D70F0[tb.v[sub->unk4A]];
+            func_8004DA48(obj, &obj->unk8, ta.v[sub->unk4A], 0, 0x40, 0, 0x1000, 0x20, 0);
+            func_8004DA48(obj, &obj->unk8, ta.v[sub->unk4A], 0, 0x80, 0, 0x1000, 0x18, 0);
+            func_8004DA48(obj, &obj->unk8, ta.v[sub->unk4A], 0, 0xC0, 0, 0x1000, 0x20, 0x200);
+        } else if (sub->unk48 == 7) {
             obj->unk20 = D_801D723C[0];
-            func_8004DA48(obj, &obj->unk8, tb.v[obj->unk76], 0, 0x40, 0, 0x1000, 0x20, 0);
-            func_8004DA48(obj, &obj->unk8, tb.v[obj->unk76], 0, 0x80, 0, 0x1000, 0x18, 0);
-            func_8004DA48(obj, &obj->unk8, tb.v[obj->unk76], 0, 0xC0, 0, 0x1000, 0x20, 0x200);
+            func_8004DA48(obj, &obj->unk8, tb.v[sub->unk4A], 0, 0x40, 0, 0x1000, 0x20, 0);
+            func_8004DA48(obj, &obj->unk8, tb.v[sub->unk4A], 0, 0x80, 0, 0x1000, 0x18, 0);
+            func_8004DA48(obj, &obj->unk8, tb.v[sub->unk4A], 0, 0xC0, 0, 0x1000, 0x20, 0x200);
         } else {
             func_8004DE24((Unk80032344 *)obj, 100);
             obj->unk2A = 0;
         }
-        obj->unk74++;
+        sub->unk48++;
         return;
     case 3:
     case 8:
     case 13:
-        if (obj->unk70 == 0) {
-            obj->unk70 = 20;
-            obj->unk74++;
+        if (sub->unk44 == 0) {
+            sub->unk44 = 20;
+            sub->unk48++;
         } else {
-            obj->unk70--;
+            sub->unk44--;
         }
         return;
     case 4:
@@ -10635,13 +10646,17 @@ void func_80035B38(void *arg0, void *arg1, Unk800584A4 *self) {
         b->unkA6 = 0;
         func_80042538((Obj *)&obj->unk7C);
         func_80042538((Obj *)&b->unk7C);
-        if (obj->unk70 != 0) {
-            obj->unk70--;
+        if (sub->unk44 != 0) {
+            sub->unk44--;
         } else {
-            obj->unk72 = 0;
-            obj->unk74++;
+            sub->unk46 = 0;
+            sub->unk48++;
         }
         return;
+    case 15:
+        func_80042538((Obj *)&obj->unk7C);
+        func_80042538((Obj *)&b->unk7C);
+        break;
     }
 }
 #endif
@@ -11601,7 +11616,9 @@ void func_80037790(void) {
 }
 #endif
 
-// NON_MATCHING: bullet fields reloaded through D_800A7A20[i] in the original, registers (176 lines)
+int abs(int);
+
+// NON_MATCHING: the deactivation blocks share one copy at the loop end in the original, registers (155 lines)
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_80037D64);
 #else
@@ -11621,12 +11638,15 @@ extern s32 func_80038B00(SVECTOR *pos, SVECTOR *d, s16 kind, s16 damage);
 void func_80037D64(void) {
     Unk80041178List *list = D_801F7D28->list;
     Unk80037D64_Probe probe;
-    Unk800A7A20 *b;
+    VECTOR unused;
+    SVECTOR unused2;
     Unk80041178 *o;
-    s32 wx;
+    s16 wx;
     s16 wz;
     s32 dx;
     s32 dz;
+    s32 ox;
+    s32 oz;
     s16 i;
     s16 j;
     s16 k;
@@ -11639,28 +11659,29 @@ void func_80037D64(void) {
     SetRotMatrix(&D_801C0B64);
     SetTransMatrix(&D_801C0B64);
     for (i = 0; i < 50; i++) {
-        b = &D_800A7A20[i];
-        if (b->state == 0) {
+        if (D_800A7A20[i].state == 0) {
             continue;
         }
-        if (b->unk18 == 1) {
-            if (--b->unk10 == 0) {
-                b->state = 0;
+        if (D_800A7A20[i].unk18 == 1) {
+            if (--D_800A7A20[i].unk10 == 0) {
+                D_800A7A20[i].state = 0;
                 D_800A30D4--;
                 continue;
             }
             for (j = 0; j < list->count; j++) {
                 o = list->entries[j].obj;
-                if (b->y + 0x200 < o->y) {
+                if (D_800A7A20[i].y + 0x200 < o->y) {
                     continue;
                 }
-                dx = b->x - o->x;
-                dz = b->z - o->z;
-                if (o->unk18 - (ABS(dx) - 0x78) > 0 && o->unk20 - (ABS(dz) - 0x78) > 0 && b->y < o->y + o->unk1C) {
+                dx = D_800A7A20[i].x - o->x;
+                dz = D_800A7A20[i].z - o->z;
+                ox = o->unk18 - (abs(dx) - 0x78);
+                oz = o->unk20 - (abs(dz) - 0x78);
+                if (ox > 0 && oz > 0 && D_800A7A20[i].y < o->y + o->unk1C) {
                     o->unk2C++;
                     o->unk36 = i;
-                    o->unk2A += b->unk1A;
-                    if (b->unk1A > 0) {
+                    o->unk2A += D_800A7A20[i].unk1A;
+                    if (D_800A7A20[i].unk1A > 0) {
                         func_8005A42C((SVECTOR *)o, 600, 0x1000);
                     }
                 }
@@ -11673,28 +11694,28 @@ void func_80037D64(void) {
         probe.o.unk10 = 0;
         probe.o.unk12 = 0;
         probe.o.unk14 = 0;
-        probe.o.unkA = -b->unk14;
+        probe.o.unkA = -D_800A7A20[i].unk14;
         probe.o.unk36 = i;
         probe.o.unk2C = 0;
         probe.o.unk28 = 0;
-        probe.o.unk34 = b->unk1A;
-        probe.pos.vx = b->x;
-        probe.pos.vy = b->y;
-        probe.pos.vz = b->z;
-        probe.o.x = b->x + (b->unk8 >> 1);
-        probe.o.y = b->y - 0x10;
-        probe.o.z = b->z + (b->unkC >> 1);
-        b->x += b->unk8;
-        b->y += b->unkA;
-        b->z += b->unkC;
-        if (b->x < -wx || b->z < -wz || b->x > wx || b->z > wz) {
-            b->state = 0;
+        probe.o.unk34 = D_800A7A20[i].unk1A;
+        probe.pos.vx = D_800A7A20[i].x;
+        probe.pos.vy = D_800A7A20[i].y;
+        probe.pos.vz = D_800A7A20[i].z;
+        probe.o.x = D_800A7A20[i].x + (D_800A7A20[i].unk8 >> 1);
+        probe.o.y = D_800A7A20[i].y - 0x10;
+        probe.o.z = D_800A7A20[i].z + (D_800A7A20[i].unkC >> 1);
+        D_800A7A20[i].x += D_800A7A20[i].unk8;
+        D_800A7A20[i].y += D_800A7A20[i].unkA;
+        D_800A7A20[i].z += D_800A7A20[i].unkC;
+        if (D_800A7A20[i].x < -wx || D_800A7A20[i].z < -wz || D_800A7A20[i].x > wx || D_800A7A20[i].z > wz) {
+            D_800A7A20[i].state = 0;
             D_800A30D4--;
             continue;
         }
         for (j = 0; j < list->count; j++) {
             o = list->entries[j].obj;
-            if (b->id == o->unk37) {
+            if (D_800A7A20[i].id == o->unk37) {
                 continue;
             }
             if ((s16)(probe.o.y + probe.o.unk1C) < o->y) {
@@ -11702,42 +11723,42 @@ void func_80037D64(void) {
             }
             dx = probe.o.x - o->x;
             dz = probe.o.z - o->z;
-            if (probe.o.unk18 + o->unk18 - ABS(dx) > 0 && probe.o.unk20 + o->unk20 - ABS(dz) > 0 &&
-                probe.o.y < o->y + o->unk1C && func_80043930(&probe, b, o) <= 0xFA) {
+            if (probe.o.unk18 + o->unk18 - abs(dx) > 0 && probe.o.unk20 + o->unk20 - abs(dz) > 0 &&
+                probe.o.y < o->y + o->unk1C && func_80043930(&probe, &D_800A7A20[i], o) <= 0xFA) {
                 o->unk2C++;
                 o->unk36 = i;
-                o->unk2A += b->unk1A;
-                b->state = 0;
+                o->unk2A += D_800A7A20[i].unk1A;
+                D_800A7A20[i].state = 0;
                 D_800A30D4--;
-                if (b->unk18 != 2) {
-                    func_8005A42C((SVECTOR *)o, b->y - o->y, 0x200);
+                if (D_800A7A20[i].unk18 != 2) {
+                    func_8005A42C((SVECTOR *)o, D_800A7A20[i].y - o->y, 0x200);
                 } else {
-                    func_80038554((SVECTOR *)b);
+                    func_80038554((SVECTOR *)&D_800A7A20[i]);
                 }
                 break;
             }
         }
-        if (b->state == 0) {
+        if (D_800A7A20[i].state == 0) {
             continue;
         }
         for (k = 0; k < 2; k++) {
             if (k == 0) {
-                probe.o.unk2C = func_80038B00(&probe.pos, (SVECTOR *)&D_800A7A28[i], i, b->unk1A);
-            } else if (b->unk10 != 0x14) {
+                probe.o.unk2C = func_80038B00(&probe.pos, (SVECTOR *)&D_800A7A28[i], i, D_800A7A20[i].unk1A);
+            } else if (D_800A7A20[i].unk10 != 0x14) {
                 probe.o.unk2C = func_800385F4(&probe.pos, (SVECTOR *)&D_800A7A28[i]);
             }
             if (probe.o.unk2C != 0) {
-                b->unk10 = 0;
-                if (b->unk18 != 0) {
-                    func_80038554((SVECTOR *)b);
+                D_800A7A20[i].unk10 = 0;
+                if (D_800A7A20[i].unk18 != 0) {
+                    func_80038554((SVECTOR *)&D_800A7A20[i]);
                 } else {
-                    func_8004D1D8((SVECTOR *)b, (SVECTOR *)&D_800A7A28[i], 0);
+                    func_8004D1D8((SVECTOR *)&D_800A7A20[i], (SVECTOR *)&D_800A7A28[i], 0);
                 }
                 break;
             }
         }
-        if (--b->unk10 < 0) {
-            b->state = 0;
+        if (--D_800A7A20[i].unk10 < 0) {
+            D_800A7A20[i].state = 0;
             D_800A30D4--;
         }
     }
@@ -13805,7 +13826,7 @@ void func_8003BFA8(void) {
     }
 }
 
-// NON_MATCHING: trigger flags addressed by name in the original, registers (99 lines)
+// NON_MATCHING: the case blocks' joins and the search loop's registers differ (72 lines)
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_8003C1C4);
 #else
@@ -13832,8 +13853,6 @@ extern void func_8005E260(s16 arg0, s16 seconds);
 void func_8003C1C4(void) {
     Unk8003BFA8_Data *d = (Unk8003BFA8_Data *)D_800A317C->vals;
     Unk8003C1C4_Entry *e = (Unk8003C1C4_Entry *)D_800A3474;
-    Unk80043CC4 *node;
-    s16 *flags = D_800A61B0;
     s16 none = 0;
     s16 busy;
     s16 fire;
@@ -13861,7 +13880,7 @@ void func_8003C1C4(void) {
             }
             d->unk1E = D_800A2F6C + 1;
         }
-        if (flags[6] != 0 && e->type != 12) {
+        if (D_800A61B0[6] != 0 && e->type != 12) {
             continue;
         }
         switch (e->type) {
@@ -13877,8 +13896,8 @@ void func_8003C1C4(void) {
             break;
         case 20:
             if (e->arg >= (u16)D_800A3054) {
-                flags[11] = -1;
                 fire = -1;
+                D_800A61B0[11] = fire;
             }
             break;
         case 5:
@@ -13893,25 +13912,25 @@ void func_8003C1C4(void) {
             break;
         case 1:
             slot = 0;
-            if (flags[0] != 0) {
+            if (D_800A61B0[0] != 0) {
                 fire = -1;
             }
             break;
         case 3:
             slot = 1;
-            if (flags[1] != 0) {
+            if (D_800A61B0[1] != 0) {
                 fire = -1;
             }
             break;
         case 8:
             slot = 4;
-            if (flags[4] != 0) {
+            if (D_800A61B0[4] != 0) {
                 fire = -1;
             }
             break;
         case 6:
             slot = 3;
-            if (flags[3] != 0) {
+            if (D_800A61B0[3] != 0) {
                 fire = -1;
             }
             break;
@@ -13935,8 +13954,8 @@ void func_8003C1C4(void) {
             break;
         case 22:
             if (e->arg >= D_800A3054 + D_800A32F4) {
-                flags[12] = -1;
                 fire = -1;
+                D_800A61B0[12] = fire;
             }
             break;
         case 10:
@@ -13946,12 +13965,12 @@ void func_8003C1C4(void) {
             break;
         case 11:
             slot = 5;
-            if ((u16)flags[5] == e->arg) {
+            if ((u16)D_800A61B0[5] == e->arg) {
                 fire = -1;
             }
             break;
         case 12:
-            if (flags[6] != 0) {
+            if (D_800A61B0[6] != 0) {
                 if (D_800A344C >= 3 || D_800A3084[e->node].unkE[3] != 0) {
                     busy = -1;
                     break;
@@ -13964,46 +13983,42 @@ void func_8003C1C4(void) {
             break;
         case 13:
             slot = 8;
-            if (flags[8] != 0 && e->arg >= D_800A3054 + D_800A32F4) {
+            if (D_800A61B0[8] != 0 && e->arg >= D_800A3054 + D_800A32F4) {
                 fire = -1;
             }
             break;
         case 18:
             slot = 9;
-            if (flags[9] != 0 && e->arg >= D_800A3054 + D_800A32F4) {
+            if (D_800A61B0[9] != 0 && e->arg >= D_800A3054 + D_800A32F4) {
                 fire = -1;
-                flags[10] = -1;
+                D_800A61B0[10] = fire;
             }
             break;
         case 19:
-            if (flags[10] != 0) {
+            if (D_800A61B0[10] != 0) {
                 fire = -1;
                 slot = 10;
             }
             break;
         case 21:
-            if (flags[11] != 0) {
+            if (D_800A61B0[11] != 0) {
                 fire = -1;
                 slot = 11;
             }
             break;
         case 23:
-            if (flags[12] != 0) {
+            if (D_800A61B0[12] != 0) {
                 fire = -1;
                 slot = 12;
             }
             break;
         case 14:
             slot = 7;
-            if (flags[7] != 0) {
+            if (D_800A61B0[7] != 0) {
                 fire = -1;
                 n = func_8001E9DC(D_800A3464);
                 k = 0;
-                while (1) {
-                    node = &D_800A3084[n];
-                    if (node->unk16 == 3 && node->unkE[3] == 0) {
-                        break;
-                    }
+                while (D_800A3084[n].unk16 != 3 || D_800A3084[n].unkE[3] != 0) {
                     if (++n >= D_800A3464) {
                         n = 0;
                     }
@@ -14013,7 +14028,6 @@ void func_8003C1C4(void) {
                     }
                 }
                 e->node = D_800A7F98[n];
-                slot = 7;
             }
             break;
         case 15:
@@ -14034,12 +14048,12 @@ void func_8003C1C4(void) {
         case 24:
             if (D_800A328C == 0 && e->arg >= D_800A3054 + D_800A32F4) {
                 fire = -1;
-                flags[13] = -1;
+                D_800A61B0[13] = fire;
                 slot = 13;
             }
             break;
         case 25:
-            if (flags[13] != 0) {
+            if (D_800A61B0[13] != 0) {
                 fire = -1;
                 slot = 13;
             }
@@ -14051,12 +14065,12 @@ void func_8003C1C4(void) {
             break;
         case 27:
             if (e->arg >= (u16)D_800A32F4 && D_800A2F74 != 0) {
-                flags[14] = -1;
                 fire = -1;
+                D_800A61B0[14] = fire;
             }
             break;
         case 28:
-            if (flags[14] != 0) {
+            if (D_800A61B0[14] != 0) {
                 fire = -1;
                 slot = 14;
             }
@@ -14082,11 +14096,11 @@ void func_8003C1C4(void) {
                 e->type |= 0x80;
             }
             if (slot != -1 && e->reset != 0) {
-                flags[slot] = 0;
+                D_800A61B0[slot] = 0;
             }
         } else if (e->once != 0) {
             if ((e->type == 0x13 || e->type == 0x15 || e->type == 0x17) && e->reset != 0) {
-                flags[slot] = 0;
+                D_800A61B0[slot] = 0;
             }
             e->type |= 0x40;
         }
@@ -14095,14 +14109,14 @@ void func_8003C1C4(void) {
         d->unk18 = 0x3FFF;
     }
     for (k = 0; k < 16; k++) {
-        flags[k] = 0;
+        D_800A61B0[k] = 0;
     }
-    flags[5] = -1;
+    D_800A61B0[5] = -1;
     if (none != 0) {
-        flags[7] = -1;
+        D_800A61B0[7] = -1;
     }
     if (busy != 0) {
-        flags[6] = -1;
+        D_800A61B0[6] = -1;
     }
     if (D_800A3054 == 1) {
         D_800A3274++;
@@ -14692,7 +14706,7 @@ void func_8003DB10(void) {
     func_80021554();
 }
 
-// NON_MATCHING: register allocation and scheduling
+// NON_MATCHING: the call arguments in the effect loop are set up earlier in the original, and the sine read is scheduled differently (33 lines)
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_8003DB38);
 #else
@@ -14747,7 +14761,10 @@ extern short func_80043D68(short a, short b, short scale);
 extern SVECTOR D_800A34B4;
 
 void func_8003DB38(void) {
+    s16 c;
     Unk8003DB38 *obj = (Unk8003DB38 *)D_800A317C->vals;
+    SVECTOR *sub = (SVECTOR *)&obj->unk114;
+    SVECTOR *pt = sub;
     Unk8003DB38_Part part;
     Unk8002A35C pos;
     Unk8003DB38_Tbl tbl = D_8007AB8C;
@@ -14797,10 +14814,10 @@ void func_8003DB38(void) {
     obj->unk9E = -obj->rot.vy;
     obj->y = func_80023E80(obj, &tmp, &tmp);
     if (obj->type == 13) {
-        obj->unk114 = obj->x;
-        obj->unk116 = obj->y;
-        obj->unk118 = obj->z;
-        func_80032344((Unk80032344 *)&obj->unk114, 1);
+        pt->vx = obj->x;
+        pt->vy = obj->y;
+        pt->vz = obj->z;
+        func_80032344((Unk80032344 *)pt, 1);
     } else {
         func_80031320((Unk80045164 *)obj);
     }
@@ -14832,7 +14849,7 @@ void func_8003DB38(void) {
         break;
     case 1:
         func_80024A2C((Obj80024D00 *)obj->anim, (Obj80024D00 *)&part);
-        e = &D_800A30B4[obj->unk116];
+        e = &D_800A30B4[sub->vy];
         part.unk20[0] = e->unk0;
         part.unk20[1] = e->unk2;
         part.unk20[2] = e->unk4;
@@ -14840,9 +14857,10 @@ void func_8003DB38(void) {
         part.unk20[4] = e->unk8;
         part.unk2D = e->unkA;
         r = obj->rot.vy;
+        c = D_800854C0[(r + 0x400) & 0xFFF];
         D_800A34B4.vx = (-(D_800854C0[r] << 9) >> 12) + obj->x;
         D_800A34B4.vy = obj->y;
-        D_800A34B4.vz = (D_800854C0[(r + 0x400) & 0xFFF] >> 3) + obj->z;
+        D_800A34B4.vz = (c >> 3) + obj->z;
         if (func_8002501C(&D_800A34B4, &obj->rot, 0xFFF, 0, &part.anim) == 9) {
             ot = &D_800A32E4[D_800A326C];
             if (ot >= D_800A32E4 && ot < D_800A32E4 + 0x9FF) {
@@ -16573,17 +16591,17 @@ void func_80041AB4(void) {
     }
 }
 
-// NON_MATCHING: next-corner index (k + 1) % 4 recomputed per use in the original, spills (117 lines)
+// NON_MATCHING: registers and spill slots; the axis-aligned overlap negates a copy of dx/dz in the original (135 lines)
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_80041C48);
 #else
 extern Grid D_800A79F0;
 
 void func_80041C48(Unk800436E4_Probe *probe) {
-    Unk800385F4_Pt pt[4];
-    Unk800385F4_Pt push[4];
     s32 len[4];
     s32 dist[4];
+    Unk800385F4_Pt pt[4];
+    Unk800385F4_Pt push[4];
     Unk800385F4_Pt *p;
     Unk800385F4_Pt *q;
     Unk800418DC *b;
@@ -16604,7 +16622,7 @@ void func_80041C48(Unk800436E4_Probe *probe) {
     s16 id;
     s16 k;
 
-    if (ABS(probe->x) >= 0x4000 || ABS(probe->z) >= 0x4000) {
+    if (abs(probe->x) >= 0x4000 || abs(probe->z) >= 0x4000) {
         return;
     }
     gx = probe->x + (D_800A79F0.x << 9);
@@ -16625,8 +16643,8 @@ void func_80041C48(Unk800436E4_Probe *probe) {
         if (b->angle == 0) {
             dx = probe->x - b->x;
             dz = probe->z - b->z;
-            ox = probe->unk18 + b->w - ABS(dx);
-            oz = probe->unk20 + b->d - ABS(dz);
+            ox = probe->unk18 + b->w - abs(dx);
+            oz = probe->unk20 + b->d - abs(dz);
             if (ox <= 0 || oz <= 0) {
                 continue;
             }
@@ -16686,18 +16704,16 @@ void func_80041C48(Unk800436E4_Probe *probe) {
             px = probe->x;
             pz = probe->z;
             for (k = 0; k < 4; k++) {
-                p = &pt[k];
-                q = &pt[(k + 1) % 4];
-                if ((p->z - pz) * (q->x - p->x) >= (p->x - px) * (q->z - p->z)) {
+                if ((pt[k].z - pz) * (pt[(k + 1) % 4].x - pt[k].x) >= (pt[k].x - px) * (pt[(k + 1) % 4].z - pt[k].z)) {
                     inside = 0;
                     break;
                 }
-                ex = ABS(p->x - q->x);
-                ez = ABS(p->z - q->z);
+                ex = abs(pt[k].x - pt[(k + 1) % 4].x);
+                ez = abs(pt[k].z - pt[(k + 1) % 4].z);
                 len[k] = (ex * ex + ez * ez) >> 9;
-                t = ((p->z - probe->z) * (p->z - q->z) - (p->x - probe->x) * (q->x - p->x)) >> 9;
-                push[k].x = t * (q->x - p->x) / len[k] + p->x - probe->x;
-                push[k].z = t * (q->z - p->z) / len[k] + p->z - probe->z;
+                t = ((pt[k].z - probe->z) * (pt[k].z - pt[(k + 1) % 4].z) - (pt[k].x - probe->x) * (pt[(k + 1) % 4].x - pt[k].x)) >> 9;
+                push[k].x = t * (pt[(k + 1) % 4].x - pt[k].x) / len[k] + pt[k].x - probe->x;
+                push[k].z = t * (pt[(k + 1) % 4].z - pt[k].z) / len[k] + pt[k].z - probe->z;
                 dist[k] = SquareRoot0(push[k].x * push[k].x + push[k].z * push[k].z);
                 if (dist[k] < best) {
                     best = dist[k];
@@ -16757,17 +16773,17 @@ void func_80042538(Obj *o) {
     D_800A2F3C++;
 }
 
-// NON_MATCHING: next-corner index (k + 1) % 4 recomputed per use in the original, registers (117 lines)
+// NON_MATCHING: registers and spill slots; the axis-aligned overlap negates a copy of dx/dz in the original (97 lines)
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_80042570);
 #else
 extern s32 func_8002A3C4();
 
 void func_80042570(Unk800436E4_Probe *probe) {
-    Unk800385F4_Pt pt[4];
-    Unk800385F4_Pt push[4];
     s32 len[4];
     s32 dist[4];
+    Unk800385F4_Pt pt[4];
+    Unk800385F4_Pt push[4];
     Unk800385F4_Pt *p;
     Unk800385F4_Pt *q;
     Unk800418DC *b;
@@ -16804,7 +16820,7 @@ void func_80042570(Unk800436E4_Probe *probe) {
     if (D_800A2F3C == 0) {
         return;
     }
-    if (ABS(probe->x) >= 0x4000 || ABS(probe->z) >= 0x4000) {
+    if (abs(probe->x) >= 0x4000 || abs(probe->z) >= 0x4000) {
         return;
     }
     top = probe->y + probe->unk1C;
@@ -16817,8 +16833,8 @@ void func_80042570(Unk800436E4_Probe *probe) {
         if (!(b->angle & 0x7FF)) {
             dx = probe->x - b->x;
             dz = probe->z - b->z;
-            ox = probe->unk18 + b->w - ABS(dx);
-            oz = probe->unk20 + b->d - ABS(dz);
+            ox = probe->unk18 + b->w - abs(dx);
+            oz = probe->unk20 + b->d - abs(dz);
             if (ox <= 0 || oz <= 0) {
                 continue;
             }
@@ -16868,18 +16884,16 @@ void func_80042570(Unk800436E4_Probe *probe) {
             px = probe->x;
             pz = probe->z;
             for (k = 0; k < 4; k++) {
-                p = &pt[k];
-                q = &pt[(k + 1) % 4];
-                if ((p->z - pz) * (q->x - p->x) >= (p->x - px) * (q->z - p->z)) {
+                if ((pt[k].z - pz) * (pt[(k + 1) % 4].x - pt[k].x) >= (pt[k].x - px) * (pt[(k + 1) % 4].z - pt[k].z)) {
                     inside = 0;
                     break;
                 }
-                ex = ABS(p->x - q->x);
-                ez = ABS(p->z - q->z);
+                ex = abs(pt[k].x - pt[(k + 1) % 4].x);
+                ez = abs(pt[k].z - pt[(k + 1) % 4].z);
                 len[k] = (ex * ex + ez * ez) >> 9;
-                t = ((p->z - probe->z) * (p->z - q->z) - (p->x - probe->x) * (q->x - p->x)) >> 9;
-                push[k].x = t * (q->x - p->x) / len[k] + p->x - probe->x;
-                push[k].z = t * (q->z - p->z) / len[k] + p->z - probe->z;
+                t = ((pt[k].z - probe->z) * (pt[k].z - pt[(k + 1) % 4].z) - (pt[k].x - probe->x) * (pt[(k + 1) % 4].x - pt[k].x)) >> 9;
+                push[k].x = t * (pt[(k + 1) % 4].x - pt[k].x) / len[k] + pt[k].x - probe->x;
+                push[k].z = t * (pt[(k + 1) % 4].z - pt[k].z) / len[k] + pt[k].z - probe->z;
                 dist[k] = SquareRoot0(push[k].x * push[k].x + push[k].z * push[k].z);
                 if (dist[k] < best) {
                     best = dist[k];
@@ -18490,7 +18504,7 @@ void func_80046598(void) {
     D_800A317C->func = func_80046030;
 }
 
-// NON_MATCHING: route fields at 0x114 read through a base register, store order (55 lines)
+// NON_MATCHING: registers and instruction order throughout, the route copy loop differs (about 100 lines)
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_8004667C);
 #else
@@ -18520,9 +18534,12 @@ void func_8004667C(void) {
     Unk80056ADC *path = D_801F7D70->unk1C;
     Unk80043CC4 *node;
     Unk8002A35C pos;
+    VECTOR unused;
+    SVECTOR unused2;
     s32 *hdr;
     u8 *src;
     s16 tmp;
+    SVECTOR unused3;
     s16 step;
     s16 wrap;
     s16 a;
@@ -18946,7 +18963,7 @@ s32 func_800473CC(SVECTOR *out, Obj80047314 *obj, SVECTOR *target) {
     return dist;
 }
 
-// NON_MATCHING: fields at 0x114 read through a base register, store order (25 lines)
+// NON_MATCHING: the obj+0x114 pointer folds back into s0 offsets in ours, and some stores are ordered differently (43 lines)
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_800474AC);
 #else
@@ -19007,9 +19024,21 @@ typedef struct Obj800474AC {
 extern s16 D_800A61B0[];
 extern void func_80045164(void);
 
+typedef struct {
+    s16 unk0, unk2, unk4;
+    u8 pad6[0xE];
+    s16 unk14, unk16;
+    u8 pad18[0x22];
+    s16 unk3A, unk3C, unk3E;
+} Sub800474AC;
+
 void func_800474AC(void) {
     Obj800474AC *obj = (Obj800474AC *)D_800A317C->vals;
     Obj800474AC *lead;
+    Sub800474AC *sub;
+    Sub800474AC *lsub;
+    VECTOR unused;
+    SVECTOR unused2;
     SVECTOR pos;
     s32 params[6];
     s16 tmp;
@@ -19017,11 +19046,13 @@ void func_800474AC(void) {
     s16 mask;
     s16 color;
 
+    sub = (Sub800474AC *)&obj->unk114;
     func_8003E384((Unk80045164 *)obj);
     if (obj->unk124 != NULL) {
         lead = (Obj800474AC *)obj->unk124->vals;
-        lead->unk152 = 0;
-        switch (obj->unk12A) {
+        lsub = (Sub800474AC *)&lead->unk114;
+        lsub->unk3E = 0;
+        switch (sub->unk16) {
         case 0:
             func_8002A270((Unk8002A35C *)obj, 3);
             if (func_80043A90((SVECTOR *)obj, (SVECTOR *)lead) < 0x180) {
@@ -19037,7 +19068,7 @@ void func_800474AC(void) {
                 obj->unkEA--;
             }
             if (func_80043A90((SVECTOR *)obj, (SVECTOR *)lead) > 0x600) {
-                lead->unk152 = -1;
+                lsub->unk3E = -1;
             }
             if (obj->unk12 == obj->unk22) {
                 obj->unk4C = func_800395C0(obj->unk0, pos.vx);
@@ -19051,10 +19082,10 @@ void func_800474AC(void) {
                 obj->unkC = obj->unk4;
                 func_80024EF0((Anim *)obj->unk64);
             }
-            if (lead->unkE6 == lead->unk128 - 1) {
+            if (lead->unkE6 == lsub->unk14 - 1) {
                 func_8004379C(lead->unkDC, &pos);
                 if (func_8002A35C((Unk8002A35C *)obj, (Unk8002A35C *)&pos) < 0x400) {
-                    obj->unk12A = 1;
+                    sub->unk16 = 1;
                     func_80024DA8(obj->unk64, 0xF, 0, 0xA4, 4);
                 }
             }
@@ -19064,35 +19095,35 @@ void func_800474AC(void) {
             if (obj->unk70 >= 0x400) {
                 obj->unk70 = 0x400;
                 obj->unk6A = 0;
-                obj->unk12A++;
+                sub->unk16++;
             }
             break;
         case 2:
-            if (obj->unk118 > 0x100) {
+            if (sub->unk4 > 0x100) {
                 mask = 8;
                 color = 3;
-            } else if (obj->unk118 > 0x80) {
+            } else if (sub->unk4 > 0x80) {
                 mask = 4;
                 color = 6;
             } else {
                 mask = 2;
                 color = 4;
             }
-            if (mask & obj->unk118) {
+            if (mask & sub->unk4) {
                 func_8002A270((Unk8002A35C *)obj, color);
-                lead->unk150 = color;
+                lsub->unk3C = color;
             } else {
-                lead->unk150 = -1;
+                lsub->unk3C = -1;
             }
-            if (--obj->unk118 < 0) {
-                obj->unk118 = 0x1E;
-                obj->unk12A++;
+            if (--sub->unk4 < 0) {
+                sub->unk4 = 0x1E;
+                sub->unk16++;
                 obj->unk6A = 0xA4;
             }
             break;
         case 3:
-            if (lead->unk14E != 0) {
-                obj->unk12A++;
+            if (lsub->unk3A != 0) {
+                sub->unk16++;
                 break;
             }
             func_80031200((Unk80031200 *)obj);
@@ -19104,10 +19135,10 @@ void func_800474AC(void) {
             return;
         case 4:
             func_8002A270((Unk8002A35C *)obj, 3);
-            if (--obj->unk118 < 0) {
-                obj->unk114 = 0;
-                obj->unk116 = 0;
-                obj->unk118 = 0;
+            if (--sub->unk4 < 0) {
+                sub->unk0 = 0;
+                sub->unk2 = 0;
+                sub->unk4 = 0;
                 obj->unkD4 = 0x1000;
                 obj->unk28 = 7;
                 func_80024DA8(obj->unk64, D_8007C560[obj->unkF4], 0, 0xA4, 3);
@@ -19115,23 +19146,23 @@ void func_800474AC(void) {
             }
             break;
         case 5:
-            obj->unk12A = 0;
+            sub->unk16 = 0;
             break;
         case 6:
             func_80024DA8(obj->unk64, 0xF, 0, 0xA4, 8);
-            obj->unk12A = 1;
+            sub->unk16 = 1;
             break;
         case 7:
             func_80024DA8(obj->unk64, 0xF, 0, 0xA4, 8);
-            obj->unk12A = 1;
+            sub->unk16 = 1;
             break;
         case 8:
             func_80024DA8(obj->unk64, 0xF, 0, 0xA4, 8);
-            obj->unk12A = 1;
+            sub->unk16 = 1;
             break;
         case 9:
             func_80024DA8(obj->unk64, 0xF, 0, 0xA4, 8);
-            obj->unk12A = 4;
+            sub->unk16 = 4;
             break;
         }
     }
@@ -19146,7 +19177,7 @@ void func_800474AC(void) {
             tmp = 0x2B;
         }
         func_80024DA8(obj->unk64, tmp, 0, 0x52, 8);
-        obj->unk12A += 5;
+        sub->unk16 += 5;
         if (obj->unk124 != NULL) {
             ((Obj800474AC *)obj->unk124->vals)->unk152 = -1;
         }
@@ -19155,9 +19186,9 @@ void func_800474AC(void) {
         return;
     }
     if (obj->unk124 == NULL) {
-        obj->unk114 = 0;
-        obj->unk116 = 0;
-        obj->unk118 = 0;
+        sub->unk0 = 0;
+        sub->unk2 = 0;
+        sub->unk4 = 0;
         obj->unkD4 = 0x1000;
         obj->unk28 = 7;
         func_80024DA8(obj->unk64, D_8007C560[obj->unkF4], 0, 0xA4, 3);
@@ -19203,7 +19234,7 @@ INCLUDE_RODATA("asm/dh1/nonmatchings/dh1", D_8007AE78);
 
 INCLUDE_RODATA("asm/dh1/nonmatchings/dh1", D_8007AE88);
 
-// NON_MATCHING: registers, scheduling; the original reads the path table index with lhu
+// NON_MATCHING: registers in the path-table copy and the struct copy loop; the original loads the step offsets with lhu and schedules the unkE6 store later (38 lines)
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_80047B68);
 #else
@@ -19273,6 +19304,11 @@ extern void func_8003A8A4(void);
 extern void func_800474AC(void);
 
 void func_80047B68(void) {
+    s16 ox;
+    s16 oz;
+    s16 n;
+    s16 ofs;
+    s16 cnt;
     Obj80047B68 *obj = (Obj80047B68 *)D_800A317C->vals;
     s16 dx[8] = { 0, -364, -512, -364, 0, 364, 512, 364 };
     s16 dz[8] = { 512, 364, 0, -364, -512, -364, 0, 364 };
@@ -19301,9 +19337,12 @@ void func_80047B68(void) {
         func_80024DA8(&obj->anim, 0xF, 0, 0xA4, 4);
     } else {
         sub->unk16 = 0;
-        sub->unk14 = ((s32 *)D_800A32EC)[sub->unk0 * 2 + 1];
-        path = D_800A32EC + ((s32 *)D_800A32EC)[sub->unk0 * 2];
-        for (i = 0; i < ((s32 *)D_800A32EC)[sub->unk0 * 2 + 1]; i++) {
+        n = sub->unk0;
+        ofs = n << 1;
+        cnt = ofs + 1;
+        sub->unk14 = ((s32 *)D_800A32EC)[cnt];
+        path = D_800A32EC + ((s32 *)D_800A32EC)[ofs];
+        for (i = 0; i < ((s32 *)D_800A32EC)[cnt]; i++) {
             sub->path[i] = *path++;
         }
         obj->unkD6 = sub->path[0];
@@ -19338,12 +19377,14 @@ void func_80047B68(void) {
     }
 
     dir = obj->unk12 >> 9;
+    ox = dx[dir];
+    oz = dz[dir];
     child->unk28 = 4;
     child->unkF2 = 1;
-    child->unk0 += dx[dir];
-    child->unk4 += dz[dir];
-    child->unk94 += dx[dir];
-    child->unk98 += dz[dir];
+    child->unk0 += ox;
+    child->unk4 += oz;
+    child->unk94 += ox;
+    child->unk98 += oz;
     child->unk62 = func_8003D890((Unk80045164 *)child);
     child->unk102 = 0;
     child->unkF4 = 0;
@@ -20228,6 +20269,7 @@ void func_80049C9C(void) {
     s16 i, n, idx;
     s16 x, y, u, v;
     s32 s, c, a;
+    SVECTOR unused;
 
     data = (Unk800498B0_Data *)D_800A317C->vals;
     if (D_801F7D50.unk0 == NULL) {
@@ -20776,7 +20818,7 @@ typedef struct {
     u16 pad26;
 } Unk80059DB8_Prim;
 
-// NON_MATCHING: register allocation and scheduling
+// NON_MATCHING: the original copies life before shifting it into the delay slot, and fills the first life test's delay slot with i + 1 (3 lines)
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_8004B63C);
 #else
@@ -20814,7 +20856,10 @@ void func_8004B63C(void) {
     Unk8004B63C_Part *p;
     SVECTOR r;
     VECTOR out;
+    VECTOR unused;
+    SVECTOR unused2;
     s16 sxy[2];
+    SVECTOR unused3;
     u8 *tex;
     u32 *ot;
     s32 z;
@@ -20837,15 +20882,18 @@ void func_8004B63C(void) {
             func_80050158(d->sound, vol, pan);
         }
         if (!(d->timer & 1)) {
-            for (i = 0; i < 32 && d->part[i].life != 0; i++) {
+            for (i = 0; i < 32; i++) {
+                if (d->part[i].life == 0) {
+                    break;
+                }
             }
             p = &d->part[i];
             p->x = d->x;
             p->y = d->y;
-            p->rot = 0;
             p->z = d->z;
-            p->unkC = 0;
+            p->rot = 0;
             p->angle = d->unkA;
+            p->unkC = 0;
             p->speed = func_8001E9DC(8) + 0x20;
             p->life = 0x40;
             p->size = 0x180;
@@ -20865,8 +20913,8 @@ void func_8004B63C(void) {
     do {
         p = &d->part[i];
         r.vx = 0;
-        r.vz = 0;
         r.vy = p->angle;
+        r.vz = 0;
         RotMatrix(&r, &D_801FB868);
         r.vx = 0;
         r.vy = 0;
@@ -20892,8 +20940,8 @@ void func_8004B63C(void) {
                 size = p->size / z;
                 p->rot -= sxy[0] - cx;
                 sxy[1] -= size;
-                cs = (size * D_800854C0[(p->rot + 0x400) & 0xFFF]) >> 12;
                 sn = (size * D_800854C0[p->rot & 0xFFF]) >> 12;
+                cs = (size * D_800854C0[(p->rot + 0x400) & 0xFFF]) >> 12;
                 prim->x0 = sxy[0] - cs;
                 prim->y0 = sn + sxy[1];
                 prim->x1 = sn + sxy[0];
@@ -21217,7 +21265,7 @@ void func_8004C19C(s32 level) {
 }
 #endif
 
-// NON_MATCHING: register allocation and scheduling
+// NON_MATCHING: registers, the sine reads are narrowed to 16 bits in ours, and the |c| / 2 branch is laid out differently (about 55 lines)
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_8004C38C);
 #else
@@ -21233,10 +21281,25 @@ extern u16 D_801C0A5C;
 extern u16 D_801C0A60;
 extern s16 D_800A34FC;
 
+extern s32 func_8004C104(SVECTOR *pos, Unk8004C38C *d, s16 phase);
+extern s32 D_801C0B08;
+extern s32 D_801C0B2C;
+extern u16 D_801C0B10;
+extern u16 D_801C0B14;
+extern s32 D_801C0A54;
+extern s32 D_801C0A74;
+extern u16 D_801C0A5C;
+extern u16 D_801C0A60;
+extern s16 D_800A34FC;
+
 void func_8004C38C(void) {
     Unk8004C38C *d = (Unk8004C38C *)D_800A317C->vals;
     Unk80059DB8_Prim *prim;
+    VECTOR unused;
     SVECTOR pos;
+    VECTOR unused2;
+    VECTOR unused3;
+    SVECTOR unused4;
     s16 sxy[2];
     u32 *ot;
     s32 ox;
@@ -21470,7 +21533,7 @@ void func_8004CBB8(s16 i) {
     }
 }
 
-// NON_MATCHING: registers; the original sign-extends the func_8001E9DC results it passes on
+// NON_MATCHING: the original steps p before prim around AddPrim and puts prim's step in the delay slot, 2 lines
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_8004CCE8);
 #else
@@ -21503,7 +21566,8 @@ void func_8004CCE8(void) {
     p = prim;
     do {
         if (d->unk218[i] != 0) {
-            b = d->unk218[i] - 20;
+            b = d->unk218[i];
+            b -= 20;
             if (b < 0) {
                 d->unk218[i] = 0;
             } else {
@@ -21538,9 +21602,9 @@ void func_8004CCE8(void) {
             }
         }
     } while (i--);
-    SetDrawMode(prim, 1, 1, *(u16 *)((u8 *)D_800A3154 + 0x16), 0);
-    ot = D_800A32E4 + D_800A326C;
     p = prim;
+    SetDrawMode(p, 1, 1, *(u16 *)((u8 *)D_800A3154 + 0x16), 0);
+    ot = D_800A32E4 + D_800A326C;
     if (ot >= D_800A32E4 && ot < D_800A32E4 + 0x9FF) {
         p = (LINE_G2 *)((u8 *)prim + 0xC);
         AddPrim(ot, prim);
@@ -22096,7 +22160,7 @@ void func_8004E04C(void) {
 }
 #endif
 
-// NON_MATCHING: texture entry re-read from D_800A3154 per use, type test layout, registers (115 lines)
+// NON_MATCHING: the vertical speed stays in a saved register in the original, registers (99 lines)
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_8004E570);
 #else
@@ -22171,32 +22235,37 @@ void func_8004E570(Unk8004DE24_Quad *q, s16 floor, s16 vy) {
     func_800241BC(&D_800A34B4.vx, &D_800A3544.vx, t[6], &pts[4].vx);
     idx = q->unk10 / 44U;
     type = q->unk12 & 0x1F;
-    tex = (u8 *)D_800A3154 + idx * 0x2C;
-    if (type == 0xB || type == 0xE || type == 0xF || type == 0x11) {
-        uv[2][0] = tex[0];
-        uv[2][1] = tex[1];
-        uv[0][0] = tex[4];
-        uv[0][1] = tex[5];
-        uv[6][0] = tex[0xC];
-        uv[6][1] = tex[0xD];
-        uv[8][0] = tex[8];
-        uv[8][1] = tex[9];
-    } else {
-        uv[0][0] = tex[0];
-        uv[0][1] = tex[1];
-        uv[2][0] = tex[4];
-        uv[2][1] = tex[5];
-        uv[8][0] = tex[0xC];
-        uv[8][1] = tex[0xD];
-        uv[6][0] = tex[8];
-        uv[6][1] = tex[9];
+    switch (type) {
+    case 0xB:
+    case 0xE:
+    case 0xF:
+    case 0x11:
+        uv[2][0] = ((u8 *)D_800A3154 + idx * 0x2C)[0];
+        uv[2][1] = ((u8 *)D_800A3154 + idx * 0x2C)[1];
+        uv[0][0] = ((u8 *)D_800A3154 + idx * 0x2C)[4];
+        uv[0][1] = ((u8 *)D_800A3154 + idx * 0x2C)[5];
+        uv[6][0] = ((u8 *)D_800A3154 + idx * 0x2C)[0xC];
+        uv[6][1] = ((u8 *)D_800A3154 + idx * 0x2C)[0xD];
+        uv[8][0] = ((u8 *)D_800A3154 + idx * 0x2C)[8];
+        uv[8][1] = ((u8 *)D_800A3154 + idx * 0x2C)[9];
+        break;
+    default:
+        uv[0][0] = ((u8 *)D_800A3154 + idx * 0x2C)[0];
+        uv[0][1] = ((u8 *)D_800A3154 + idx * 0x2C)[1];
+        uv[2][0] = ((u8 *)D_800A3154 + idx * 0x2C)[4];
+        uv[2][1] = ((u8 *)D_800A3154 + idx * 0x2C)[5];
+        uv[8][0] = ((u8 *)D_800A3154 + idx * 0x2C)[0xC];
+        uv[8][1] = ((u8 *)D_800A3154 + idx * 0x2C)[0xD];
+        uv[6][0] = ((u8 *)D_800A3154 + idx * 0x2C)[8];
+        uv[6][1] = ((u8 *)D_800A3154 + idx * 0x2C)[9];
+        break;
     }
-    func_8004DDB4(tex, tex + 4, t[0], uv[1]);
-    func_8004DDB4(tex, tex + 8, t[1], uv[3]);
-    func_8004DDB4(tex + 4, tex + 0xC, t[2], uv[5]);
-    func_8004DDB4(tex + 8, tex + 0xC, t[3], uv[7]);
-    func_8004DDB4(tex, tex + 0xC, t[4], (u8 *)&D_800A34B4);
-    func_8004DDB4(tex + 4, tex + 8, t[5], (u8 *)&D_800A3544);
+    func_8004DDB4(((u8 *)D_800A3154 + idx * 0x2C), ((u8 *)D_800A3154 + idx * 0x2C) + 4, t[0], uv[1]);
+    func_8004DDB4(((u8 *)D_800A3154 + idx * 0x2C), ((u8 *)D_800A3154 + idx * 0x2C) + 8, t[1], uv[3]);
+    func_8004DDB4(((u8 *)D_800A3154 + idx * 0x2C) + 4, ((u8 *)D_800A3154 + idx * 0x2C) + 0xC, t[2], uv[5]);
+    func_8004DDB4(((u8 *)D_800A3154 + idx * 0x2C) + 8, ((u8 *)D_800A3154 + idx * 0x2C) + 0xC, t[3], uv[7]);
+    func_8004DDB4(((u8 *)D_800A3154 + idx * 0x2C), ((u8 *)D_800A3154 + idx * 0x2C) + 0xC, t[4], (u8 *)&D_800A34B4);
+    func_8004DDB4(((u8 *)D_800A3154 + idx * 0x2C) + 4, ((u8 *)D_800A3154 + idx * 0x2C) + 8, t[5], (u8 *)&D_800A3544);
     func_8004DDB4((u8 *)&D_800A34B4, (u8 *)&D_800A3544, t[6], uv[4]);
     i = 3;
     do {
@@ -25550,7 +25619,7 @@ void func_80055298(Unk80055298 *obj) {
     }
 }
 
-// NON_MATCHING: x, y and item fields reloaded through the menu definition in the original, registers (152 lines)
+// NON_MATCHING: y is kept on the stack in the original, registers and scheduling (255 lines)
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_8005543C);
 #else
@@ -25607,10 +25676,10 @@ extern void func_800545BC(short x, short y, int value, int d, int a, u8 *b, u8 *
 s16 func_8005543C(void *arg, s32 shadow) {
     Unk8005543C *menu = arg;
     Unk8005543C_Def *def = menu->def;
-    Unk8005543C_Item *item;
-    s32 params[6];
     u8 c0[4];
     u8 c1[4];
+    s32 params[6];
+    VECTOR unused;
     u8 *a;
     u8 *b;
     char *s;
@@ -25627,8 +25696,7 @@ s16 func_8005543C(void *arg, s32 shadow) {
     func_80053864(D_800A3334 >> 1, y, def->title, (D_800854C0[menu->unk36] * 7) >> 4, 0x600, D_800A2A5C, D_800A2A64);
     y += 0x2C;
     for (i = 0; i < 5; i++) {
-        item = &def->items[i];
-        if (item->text[0] == 0) {
+        if (&def->items[i] == NULL || def->items[i].text[0] == 0) {
             break;
         }
         switch (menu->sel[i]) {
@@ -25655,24 +25723,24 @@ s16 func_8005543C(void *arg, s32 shadow) {
             menu->flash[i] = 0;
         }
         sc = (D_800854C0[menu->unk36] * def->unk4) >> 12;
-        switch (item->type) {
+        switch ((u16)def->items[i].type) {
         case -3:
             h = def->unk6;
             D_800A3354 = def->unk1C;
-            func_80053864(x, y, item->text, sc, h, c0, c1);
-            func_800544A8(x + 4, y + 2, item->text, sc, h, D_800A2A58, D_800A2A58);
+            func_80053864(x, y, def->items[i].text, sc, h, c0, c1);
+            func_800544A8(x + 4, y + 2, def->items[i].text, sc, h, D_800A2A58, D_800A2A58);
             func_800545BC(x + 0x78, y, D_800A350C->unk1780 + 1, sc, h, c0, c1);
             func_80054940(x + 0x7C, y + 2, (char *)(D_800A350C->unk1780 + 1), sc, h, D_800A2A58, D_800A2A58);
             break;
         case -2:
-            func_80053864(0xA0, y, item->text, sc, def->unk6, c0, c1);
+            func_80053864(0xA0, y, def->items[i].text, sc, def->unk6, c0, c1);
             func_800545BC(0xFE, y, D_801C1EE8, sc, def->unk6, D_800A2A4C, D_800A2A54);
             if (menu->sel[i] == 1) {
                 if (*D_800A343C & 0x2000) {
-                    D_801C1ED4[item->unk28]++;
+                    D_801C1ED4[def->items[i].unk28]++;
                 }
                 if (*D_800A343C & 0x8000) {
-                    D_801C1ED4[item->unk28]--;
+                    D_801C1ED4[def->items[i].unk28]--;
                 }
                 if (*D_800A343C & 0x40) {
                     params[1] = 0x3FFF;
@@ -25680,17 +25748,17 @@ s16 func_8005543C(void *arg, s32 shadow) {
                     params[3] = D_801C1EEC;
                     params[4] = 0;
                     params[5] = 0;
-                    params[0] = D_801C1ED4[item->unk28];
+                    params[0] = D_801C1ED4[def->items[i].unk28];
                     func_8004FB78(params);
                 }
             }
             break;
         case -1:
             D_800A3354 = def->unk1C;
-            func_80053864(x, y, item->text, sc, def->unk6, c0, c1);
+            func_80053864(x, y, def->items[i].text, sc, def->unk6, c0, c1);
             D_800A3354 = def->unk1C;
-            func_800544A8(x + 4, y + 2, item->text, sc, def->unk6, D_800A2A58, D_800A2A58);
-            if (D_801C1ED4[item->unk28] != 0) {
+            func_800544A8(x + 4, y + 2, def->items[i].text, sc, def->unk6, D_800A2A58, D_800A2A58);
+            if (D_801C1ED4[def->items[i].unk28] != 0) {
                 func_80053864(0xFE, y, D_800A2B2C, sc, def->unk6, D_800A2A30, D_800A2A48);
                 s = D_800A2B2C;
             } else {
@@ -25721,19 +25789,19 @@ s16 func_8005543C(void *arg, s32 shadow) {
             break;
         case 0:
             D_800A3354 = -1;
-            func_80053864(x, y, item->text, sc, def->unk6, c0, c1);
+            func_80053864(x, y, def->items[i].text, sc, def->unk6, c0, c1);
             if (sh != 0) {
                 D_800A3354 = -1;
-                func_800544A8(x + 4, y + 2, item->text, sc, def->unk6, D_800A2A58, D_800A2A58);
+                func_800544A8(x + 4, y + 2, def->items[i].text, sc, def->unk6, D_800A2A58, D_800A2A58);
             }
-            func_800550D8(item->unk2C, y);
+            func_800550D8(def->items[i].unk2C, y);
             break;
         default:
             D_800A3354 = def->unk1C;
-            func_80053864(x, y, item->text, sc, def->unk6, c0, c1);
+            func_80053864(x, y, def->items[i].text, sc, def->unk6, c0, c1);
             if (sh != 0) {
                 D_800A3354 = def->unk1C;
-                func_800544A8(x + 4, y + 2, item->text, sc, def->unk6, D_800A2A58, D_800A2A58);
+                func_800544A8(x + 4, y + 2, def->items[i].text, sc, def->unk6, D_800A2A58, D_800A2A58);
             }
             break;
         }
@@ -26423,7 +26491,7 @@ typedef struct {
     s16 v[21];
 } Unk800572F4_Tbl;
 
-// NON_MATCHING: register allocation and scheduling, about 45 lines
+// NON_MATCHING: the cosine in the case 1 effect is read late and narrowed to 16 bits in ours, and d->pos[i] gets a different register (about 25 lines)
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_800572F4);
 #else
@@ -26432,6 +26500,7 @@ extern u8 *D_800A2F1C;
 extern const s16 D_8007C550[];
 
 void func_800572F4(Unk800572F4 *d) {
+    s32 c;
     Unk800572F4_Part part;
     SVECTOR pos;
     Unk800572F4_Tbl tbl = D_8007B0B4;
@@ -26496,9 +26565,10 @@ void func_800572F4(Unk800572F4 *d) {
             part.unk20[4] = e->unk8;
             part.unk2D = e->unkA;
             for (j = 0; j < 5; j++) {
+                c = D_800854C0[((j << 9) + 0x400) & 0xFFF];
                 pos.vx = ((D_800854C0[(j << 9) & 0xFFF] * 3) >> 5) + d->pos[0].vx;
                 pos.vy = d->unkAE;
-                pos.vz = ((D_800854C0[((j << 9) + 0x400) & 0xFFF] * 3) >> 5) + d->pos[0].vz;
+                pos.vz = ((c * 3) >> 5) + d->pos[0].vz;
                 if (func_8002501C(&pos, &d->rot[0], 0xFFF, 0, &part.anim) == 9) {
                     ot = &D_800A32E4[D_800A326C];
                     if (ot >= D_800A32E4 && ot < D_800A32E4 + 0x9FF) {
@@ -26517,8 +26587,8 @@ void func_800572F4(Unk800572F4 *d) {
             r = d->rot[i].vy;
             part.unk2D = e->unkA;
             pos.vx = (-(D_800854C0[r] << 9) >> 12) + d->pos[i].vx;
-            pos.vz = (D_800854C0[(r + 0x400) & 0xFFF] >> 3) + d->pos[i].vz;
             pos.vy = d->unkAE;
+            pos.vz = (D_800854C0[(r + 0x400) & 0xFFF] >> 3) + d->pos[i].vz;
             if (func_8002501C(&pos, &d->rot[0], 0xFFF, 0, &part.anim) == 9) {
                 ot = &D_800A32E4[D_800A326C];
                 if (ot >= D_800A32E4 && ot < D_800A32E4 + 0x9FF) {
@@ -27460,7 +27530,7 @@ void func_80059540(Unk800360C8 *obj, s16 idx, s16 arg) {
     obj->unk4A = 0;
 }
 
-// NON_MATCHING: register allocation and scheduling
+// NON_MATCHING: the sign test of D_800A7A28.unk0 reads with lhu and shifts by 15 instead of lh and 31 (2 lines)
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_8005963C);
 #else
@@ -27470,9 +27540,31 @@ typedef struct {
 
 extern Unk8005963C_Off D_80085250[][4];
 
+typedef struct {
+    s16 unk0;
+    s16 unk2;
+    s16 unk4;
+    u8 pad6[2];
+    s16 unk8;
+    u8 padA[2];
+    s16 unkC;
+    u8 padE[2];
+    s16 unk10;
+    s16 unk12;
+    s16 unk14;
+    s16 unk16;
+    s16 unk18;
+    s16 unk1A;
+    s16 unk1C;
+    s16 unk1E;
+    s16 unk20;
+} Sub8005963C;
+
 void func_8005963C(void *arg0, void *arg1, Unk800584A4 *self) {
     Unk800584A4 *obj = &D_800A3564[self->unkA];
+    Sub8005963C *sub = (Sub8005963C *)&obj->unk2C;
     s32 params[6];
+    SVECTOR unused;
     s32 i;
     s16 a;
 
@@ -27486,7 +27578,7 @@ void func_8005963C(void *arg0, void *arg1, Unk800584A4 *self) {
     if (obj->unkA6 < 0) {
         obj->unkA6 = 0;
     }
-    switch (obj->unk40) {
+    switch (sub->unk14) {
     case 0:
         if (obj->unkA6 == 0) {
             break;
@@ -27502,61 +27594,62 @@ void func_8005963C(void *arg0, void *arg1, Unk800584A4 *self) {
             func_8004FB78(params);
             D_800A2A1A += 10;
             func_80056ADC((SVECTOR *)obj, 0x1200);
-            if (obj->unk4A != 0) {
+            if (sub->unk1E != 0) {
                 func_8004DE24((Unk80032344 *)obj, 100);
                 obj->unk2A = 0;
                 break;
             }
-            func_8004DA48(obj, &obj->unk8, obj->unk4C, 0, 0x40, 0, 0x1000, 0x20, 0);
+            func_8004DA48(obj, &obj->unk8, sub->unk20, 0, 0x40, 0, 0x1000, 0x20, 0);
+            obj->unk20 = D_801D7184.unk0;
             obj->unk18 = 0x4000;
             obj->unk14 = 0x4000;
             obj->unk10 = 0x4000;
             obj->unk4A = 1;
-            obj->unk20 = D_801D7184.unk0;
             if ((s16)func_8001E9DC(2) == 0) {
                 break;
             }
         }
-        obj->unk3C = 0x80;
-        obj->unk42 = 0x80;
-        obj->unk40++;
-        i = D_800A7A28[obj->unkB2].unk0 < 0;
+        sub->unk10 = 0x80;
+        sub->unk16 = 0x80;
+        sub->unk14++;
+        a = D_800A7A28[obj->unkB2].unk0 < 0;
+        i = a;
         if (D_800A7A28[obj->unkB2].unk4 < 0) {
-            i |= 2;
+            i = a | 2;
         }
-        obj->unk34 = obj->unk2C + D_80085250[obj->unk3E & 3][i].dx;
-        obj->unk38 = obj->unk30 + D_80085250[obj->unk3E & 3][i].dz;
-        if (obj->unk3E >= 4) {
-            obj->unk46 = -D_80085250[obj->unk3E & 3][i].ang;
+        sub->unk8 = sub->unk0 + D_80085250[sub->unk12 & 3][i].dx;
+        sub->unkC = sub->unk4 + D_80085250[sub->unk12 & 3][i].dz;
+        if (sub->unk12 >= 4) {
+            sub->unk1A = -D_80085250[sub->unk12 & 3][i].ang;
         } else {
-            obj->unk46 = D_80085250[obj->unk3E & 3][i].ang;
+            sub->unk1A = D_80085250[sub->unk12 & 3][i].ang;
         }
-        obj->unkC = func_800296F8(0, obj->unk46, obj->unk3C);
-        a = obj->unk44;
-        obj->unk2 = func_800296F8(a, a + 0x80, obj->unk3C);
-        obj->unk7C = func_800296F8(obj->unk2C, obj->unk34, obj->unk3C);
-        obj->unk80 = func_800296F8(obj->unk30, obj->unk38, obj->unk3C);
-        obj->unk94 = func_800296F8(0x80, 200, obj->unk3C);
-        obj->unk98 = func_800296F8(400, 0x100, obj->unk3C);
+        obj->unkC = func_800296F8(0, sub->unk1A, sub->unk10);
+        a = sub->unk18;
+        obj->unk2 = func_800296F8(a, a + 0x80, sub->unk10);
+        obj->unk7C = func_800296F8(sub->unk0, sub->unk8, sub->unk10);
+        obj->unk80 = func_800296F8(sub->unk4, sub->unkC, sub->unk10);
+        obj->unk94 = func_800296F8(0x80, 200, sub->unk10);
+        obj->unk98 = func_800296F8(400, 0x100, sub->unk10);
         break;
     case 1:
-        obj->unk3C += obj->unk42;
-        obj->unk42 += 30;
-        if (obj->unk3C >= 0x1000) {
-            obj->unk3C = 0x1000;
-            obj->unk42 = -(obj->unk42 >> 2);
-            obj->unk48--;
+        sub->unk10 += sub->unk16;
+        sub->unk16 += 30;
+        if (sub->unk10 >= 0x1000) {
+            sub->unk10 = 0x1000;
+            sub->unk16 = -(sub->unk16 >> 2);
+            sub->unk1C--;
         }
-        obj->unkC = func_800296F8(0, obj->unk46, obj->unk3C);
-        a = obj->unk44;
-        obj->unk2 = func_800296F8(a, a + 0x80, obj->unk3C);
-        obj->unk7C = func_800296F8(obj->unk2C, obj->unk34, obj->unk3C);
-        obj->unk80 = func_800296F8(obj->unk30, obj->unk38, obj->unk3C);
-        obj->unk94 = func_800296F8(0x80, 200, obj->unk3C);
-        obj->unk98 = func_800296F8(400, 0x100, obj->unk3C);
-        if (obj->unk48 == 0) {
+        obj->unkC = func_800296F8(0, sub->unk1A, sub->unk10);
+        a = sub->unk18;
+        obj->unk2 = func_800296F8(a, a + 0x80, sub->unk10);
+        obj->unk7C = func_800296F8(sub->unk0, sub->unk8, sub->unk10);
+        obj->unk80 = func_800296F8(sub->unk4, sub->unkC, sub->unk10);
+        obj->unk94 = func_800296F8(0x80, 200, sub->unk10);
+        obj->unk98 = func_800296F8(400, 0x100, sub->unk10);
+        if (sub->unk1C == 0) {
             obj->unkA6 = 0;
-            obj->unk40++;
+            sub->unk14++;
         }
         break;
     case 2:
@@ -27571,13 +27664,13 @@ void func_8005963C(void *arg0, void *arg1, Unk800584A4 *self) {
             func_8004FB78(params);
             D_800A2A1A += 10;
             func_80056ADC((SVECTOR *)obj, 0x1200);
-            if (obj->unk4A == 0) {
-                func_8004DA48(obj, &obj->unk8, obj->unk4C, 0, 0x40, 0, 0x1000, 0x20, 0);
+            if (sub->unk1E == 0) {
+                func_8004DA48(obj, &obj->unk8, sub->unk20, 0, 0x40, 0, 0x1000, 0x20, 0);
                 obj->unk18 = 0x4000;
                 obj->unk14 = 0x4000;
                 obj->unk10 = 0x4000;
-                obj->unk4A = 1;
                 obj->unk20 = D_801D7184.unk0;
+                obj->unk4A = 1;
             } else {
                 func_8004DE24((Unk80032344 *)obj, 100);
                 obj->unk2A = 0;
@@ -27971,7 +28064,7 @@ s16 config;
     return out;
 }
 
-// NON_MATCHING: registers (s1-s3) and scheduling of the probe copies; stack layout matches, about 46 lines
+// NON_MATCHING: the original clears landed inside the airborne block yet still gives it the last saved register; ours clears it at the top, plus scheduling of the probe copies (26 lines)
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_8005ABA8);
 #else
@@ -28029,7 +28122,7 @@ void func_8005ABA8(Unk8005ABA8 *obj) {
     s32 a;
     s16 floor;
     s16 ground;
-    s16 landed;
+    s16 landed = 0;
     SVECTOR unused[3];
     char nl[2] = "\r\n";
 
@@ -28090,7 +28183,6 @@ void func_8005ABA8(Unk8005ABA8 *obj) {
     }
     obj->y += obj->unk2E;
     if (obj->unk2C == 8) {
-        landed = 0;
         if (obj->y <= floor) {
             if (ground < floor) {
                 landed = -1;
@@ -28143,8 +28235,8 @@ void func_8005ABA8(Unk8005ABA8 *obj) {
                 func_80024DA8(&obj->anim, D_8007C550[obj->unkF4], 0, 0, 3);
                 obj->unk2C = 0xC;
             }
-            obj->y = floor;
             obj->unk2E = 0;
+            obj->y = floor;
             obj->unk4C = 0;
         }
     }
@@ -31137,7 +31229,7 @@ typedef struct {
 
 extern struct Task *volatile D_801F7D74;
 extern s16 D_800A3344;
-extern void func_800620A8(SVECTOR *pos, s32 arg1, s32 arg2, s32 arg3, s16 arg4);
+extern void func_800620A8(SVECTOR *pos, s32 arg1, s32 arg2, u16 arg3, s16 arg4);
 
 void func_80061AF0(void) {
     Unk80061AF0 *p = (Unk80061AF0 *)D_800A317C->vals;
@@ -31218,7 +31310,7 @@ typedef struct {
 } Unk80061E20;
 
 extern s16 D_800A3344;
-extern void func_800620A8(SVECTOR *pos, s32 size, s32 scale, s32 arg3, s16 arg4);
+extern void func_800620A8(SVECTOR *pos, s32 size, s32 scale, u16 arg3, s16 arg4);
 
 void func_80061E20(void) {
     Unk80061E20 *obj = (Unk80061E20 *)D_800A317C->vals;
@@ -31271,7 +31363,7 @@ void func_80061FF4(s32 arg0, s16 arg1, s16 arg2) {
     }
 }
 
-// NON_MATCHING: registers only: arg1 and arg3 swap s6/s7 and the face counter takes s4 (the original reuses s6), about 16 lines
+// NON_MATCHING: arg1 and arg3 take each other's saved registers, and the face count reuses arg1's; two call setups are scheduled later (14 lines)
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_800620A8);
 #else
@@ -31310,7 +31402,7 @@ extern s32 D_80080F24[];
 extern void SetPolyG3(void *p);
 extern void SetPolyG4(void *p);
 
-void func_800620A8(SVECTOR *pos, s32 arg1, s32 arg2, s32 arg3, s16 arg4) {
+void func_800620A8(SVECTOR *pos, s32 arg1, s32 arg2, u16 arg3, s16 arg4) {
     SVECTOR unused[5];
     Vec16 ang;
     VECTOR a;
@@ -31706,7 +31798,7 @@ typedef struct {
     s16 unk320;
 } Unk80063E0C;
 
-// NON_MATCHING: registers and instruction order throughout; the original reaches D_801F7D74 through one base register and has D_800A2BDC in .sdata
+// NON_MATCHING: registers and scheduling (66 lines)
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_800630D0);
 #else
@@ -31719,6 +31811,7 @@ extern void func_800627B8(void);
 extern void func_80062A78(void);
 
 void func_800630D0(void) {
+    s16 on;
     SVECTOR rot;
     SVECTOR pos = { 0, 0, 0x780, 0 };
     SVECTOR v;
@@ -31916,7 +32009,8 @@ void func_800630D0(void) {
                 if (ot >= D_800A32E4 && ot < &D_800A32E4[0x9FF]) {
                     AddPrims(ot, D_800A2FAC + 0x14, D_800A2FAC);
                 }
-                func_800620A8(&v, i + 0x41, d->unk25E[i], D_800A3344, -(sel == i));
+                on = sel == i;
+                func_800620A8(&v, i + 0x41, d->unk25E[i], D_800A3344, -on);
             }
             if (d->unk2AC[i] != 0) {
                 d->unk2EA[i] = func_800437C8(d->unk2EA[i], func_80061A30(((Anim *)&d->anim0)->id) / 2, 0x300);
