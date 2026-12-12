@@ -2399,10 +2399,10 @@ typedef struct {
     u8 u1c;
     u8 v1c;
     u16 tpage1;
-    u8 pad14[2];
+    u16 clut2;
     u8 cx;
     u8 cy;
-    u8 pad18[0x10];
+    u16 cluts[8];
 } Unk8018CDD4;
 
 extern Unk8018CDD4 D_8018CDD4[];
@@ -2454,7 +2454,62 @@ void func_80029648(void) {
     }
 }
 
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_80029854);
+extern s16 D_800B6604;
+void func_80029364(void);
+
+typedef struct {
+    s16 unk0;
+    s16 unk2;
+    s16 unk4;
+} Unk80029854;
+
+void func_80029854(void) {
+    s16 k;
+    s32 data;
+    Unk80029854 *vals;
+    Unk8018CDD4 *t;
+    u16 x;
+    u16 n;
+    u16 j;
+    s16 off;
+    s16 m;
+    u16 *p;
+    u16 v;
+    s32 base;
+
+    data = (s32)func_80071BB0(D_800B5E4C, 6);
+    vals = (Unk80029854 *)D_800B604C->vals;
+    n = 0;
+    D_800B6604 = func_80071BC8(D_800B5E4C, 6) >> 7;
+    func_80071BB0(D_800B5E4C, 0);
+    x = 0x3C0;
+    t = D_8018CDD4;
+    for (k = 0; k < D_800B6604; k++) {
+        base = 0x2C0;
+        for (j = 0; j < 64; j++) {
+            p = (u16 *)(n * 2 + data);
+            off = ((*p >> 4) & 0xF0) + 0x20;
+            t->cx = (base + off) / 16;
+            t->cy = *p;
+            v = *p;
+            t->clut2 = GetClut(base + ((v >> 4) & 0xF0), (v & 0xFF) | 0x100);
+            for (m = 0, off = 0x20; off < 0x120; off += 0x20) {
+                v = *p;
+                t->cluts[m++] = GetClut(base + off + ((v >> 4) & 0xF0), (v & 0xFF) | 0x100);
+            }
+            n++;
+            t++;
+        }
+        x += 0x40;
+        if (x == 0x400) {
+            x = 0;
+        }
+    }
+    vals->unk4 = 0;
+    vals->unk2 = D_800B6604;
+    D_800B604C->saved = D_800B604C->func;
+    D_800B604C->func = func_80029364;
+}
 
 typedef struct {
     u8 r, g, b, cd;
