@@ -148,7 +148,96 @@ INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_8001E8D8);
 
 INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_8001EECC);
 
+typedef struct {
+    SVECTOR pts[5];
+    s16 limit[3];
+    u8 pad2E[0xA];
+    s16 unk38;
+    u8 pad3A[0xA];
+    s16 step;
+    u8 pad46[0x1E];
+} Unk80092480;
+
+extern Unk80092480 D_80092480[];
+
+typedef struct {
+    s16 h0;
+    s16 h1;
+    s16 h2;
+    s16 h3;
+    s16 unk8;
+} Unk800B62C4_Cell;
+
+typedef struct {
+    u8 pad0[0x300];
+    Unk800B62C4_Cell cells[1];
+} Unk800B62C4_Block;
+
+typedef struct {
+    Unk800B62C4_Block *block;
+    u8 pad4;
+    u8 unk5;
+    u8 unk6;
+    u8 pad7;
+} Unk800B62C4;
+
+extern Unk800B62C4 *D_800B62C4;
+
+// NON_MATCHING: scheduling: the in-cell offset is computed before the map index, and the probe-loop branch takes its delay slot from the join, 9 lines
+#ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_8001F1DC);
+#else
+typedef struct {
+    u8 pad0[8];
+    s16 type;
+    u8 padA[6];
+    VECTOR pos;
+    SVECTOR rot;
+    u8 pad28[0x28];
+    VECTOR world;
+    u8 pad60[4];
+    VECTOR probe[4];
+} Unk8001F1DC;
+
+
+
+extern s16 D_800B5D74;
+extern SVECTOR D_800B6594;
+extern u8 *D_800B608C;
+void func_80028310(SVECTOR *rot, SVECTOR *v, VECTOR *base, VECTOR *out);
+s16 func_8001EECC(s32 id, Unk8001F1DC *p, s16 i);
+
+void func_8001F1DC(Unk8001F1DC *p) {
+    Unk80092480 *m = &D_80092480[p->type];
+    s16 n;
+    s16 hit;
+    s16 i;
+    VECTOR unused;
+    u8 c;
+
+    if (D_800B5D74 != 0) {
+        n = 1;
+        do {
+            hit = 0;
+            i = 3;
+            p->pos.vx = p->world.vx >> 5;
+            p->pos.vy = p->world.vy >> 5;
+            p->pos.vz = p->world.vz >> 5;
+            do {
+                D_800B6594.vx = m->pts[i].vx;
+                D_800B6594.vy = m->pts[i].vy;
+                D_800B6594.vz = m->pts[i].vz;
+                func_80028310(&p->rot, &D_800B6594, &p->pos, &p->probe[i]);
+                c = *(D_800B608C + D_800B62C4[((p->probe[i].vx >> 12) & 0x3F) + ((p->probe[i].vz >> 6) & 0x1FC0)].unk6 * 256
+                               + (((p->probe[i].vx & 0xFFF) >> 8) + ((p->probe[i].vz & 0xFFF) >> 8) * 16));
+                if (c != 0) {
+                    hit = func_8001EECC(c - 1, p, i);
+                }
+            } while (i-- != 0 && hit == 0);
+        } while (hit != 0 && n++ < 8);
+    }
+}
+#endif
 
 extern void func_8007F2B4(void);
 extern void func_8007F53C(void);
@@ -2143,28 +2232,6 @@ s32 func_80028B58(VECTOR *v) {
     return SquareRoot0(v->vx * v->vx + v->vy * v->vy + v->vz * v->vz);
 }
 
-typedef struct {
-    s16 h0;
-    s16 h1;
-    s16 h2;
-    s16 h3;
-    s16 unk8;
-} Unk800B62C4_Cell;
-
-typedef struct {
-    u8 pad0[0x300];
-    Unk800B62C4_Cell cells[1];
-} Unk800B62C4_Block;
-
-typedef struct {
-    Unk800B62C4_Block *block;
-    u8 pad4;
-    u8 unk5;
-    u8 unk6;
-    u8 pad7;
-} Unk800B62C4;
-
-extern Unk800B62C4 *D_800B62C4;
 
 u8 func_80028BB8(VECTOR *v) {
     return D_800B62C4[((v->vx >> 12) & 0x3F) + ((v->vz >> 6) & 0x1FC0)].unk6;
@@ -2538,17 +2605,6 @@ void func_8002A190(Unk8002A190 *p, s16 n) {
     }
 }
 
-typedef struct {
-    u8 pad0[0x28];
-    s16 limit[3];
-    u8 pad2E[0xA];
-    s16 unk38;
-    u8 pad3A[0xA];
-    s16 step;
-    u8 pad46[0x1E];
-} Unk80092480;
-
-extern Unk80092480 D_80092480[];
 
 typedef struct {
     u8 pad0[8];
