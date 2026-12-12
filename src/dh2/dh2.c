@@ -5870,7 +5870,106 @@ void func_8003DE50(void) {
 
 INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_8003DE84);
 
+typedef struct {
+    SVECTOR *v[4];
+    u16 tex;
+    u16 flags;
+    u8 pad14[8];
+} Unk8003E210_Face;
+
+typedef struct {
+    u8 pad0[6];
+    s16 nfaces;
+    Unk8003E210_Face faces[1];
+} Unk8003E210_Model;
+
+typedef struct {
+    SVECTOR v[4];
+} Unk8003E210_Piece;
+
+typedef struct {
+    Unk8003E210_Piece pieces[20];
+    SVECTOR vel[20];
+    u16 tex[20];
+    s16 unk348;
+    SVECTOR pos;
+    SVECTOR rot;
+    u8 pad35A[2];
+    Unk8003E210_Model *model;
+    s16 timer;
+} Unk8003E210;
+
+extern void func_8003DE84(void);
+extern s32 D_801F9A5C[];
+extern MATRIX D_801F9644;
+extern MATRIX *func_8002702C(SVECTOR *r, MATRIX *m);
+extern VECTOR *ApplyMatrix(MATRIX *m, SVECTOR *v0, VECTOR *v1);
+extern Unk8003BA6C_Task *func_8007307C(void (*fn)(), s16 flags, s16 size);
+void func_80065E44(s16 id, void *pos);
+void func_8003E6F4();
+
+// NON_MATCHING: registers only: the idx*28 temporary in the face search shares s0 with the face pointer, 7 instructions
+#ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_8003E210);
+#else
+void func_8003E210(SVECTOR *pos, SVECTOR *rot, s16 model, s16 vx, s16 vy, s16 vz) {
+    VECTOR out;
+    SVECTOR dir;
+    Unk8003BA6C_Task *t;
+    Unk8003E210 *d;
+    SVECTOR **v;
+    s32 idx;
+    Unk8003E210_Face *f;
+    s16 i, k, sp;
+
+    func_80065E44(0x3D, pos);
+    func_80065E44(0x3F, pos);
+    func_8002702C(rot, &D_801F9644);
+    t = func_8007307C(func_8003DE84, 0x10, 0x364);
+    if (t == NULL) {
+        return;
+    }
+    i = 19;
+    d = (Unk8003E210 *)t->data;
+    d->pos.vx = pos->vx;
+    d->pos.vy = pos->vy;
+    d->pos.vz = pos->vz;
+    d->rot.vx = rot->vx;
+    d->rot.vy = rot->vy;
+    d->rot.vz = rot->vz;
+    d->rot.vx = 0;
+    d->rot.vy = 0;
+    d->unk348 = -0x400;
+    d->timer = 0;
+    d->rot.vz = 0;
+    d->model = (Unk8003E210_Model *)D_801F9A5C[model];
+    do {
+        do {
+            idx = func_800754C8(d->model->nfaces);
+        } while ((d->model->faces[(s16)idx].flags & 0x1F) >= 9 || (d->model->faces[(s16)idx].flags & 2) ||
+                 d->model->faces[(s16)idx].v[3] == (SVECTOR *)-1);
+        f = &d->model->faces[(s16)idx];
+        func_8003E6F4(f, &dir);
+        v = f->v;
+        func_80025860(&dir);
+        for (k = 0; k < 4; k++) {
+            ApplyMatrix(&D_801F9644, *v++, &out);
+            d->pieces[i].v[k].vx = out.vx + pos->vx;
+            d->pieces[i].v[k].vy = out.vy + pos->vy;
+            d->pieces[i].v[k].vz = out.vz + pos->vz;
+        }
+        d->tex[i] = d->model->faces[(s16)idx].tex;
+        sp = func_800754C8(0x10) + 0x10;
+        d->vel[i].vx = vx + ((dir.vx * sp) >> 12);
+        d->vel[i].vy = vy + ((dir.vy * sp) >> 12);
+        d->vel[i].vz = vz + ((dir.vz * sp) >> 12);
+        k = 3;
+        do {
+            d->pieces[i].v[k].pad = d->vel[i].vy + func_800754C8(10);
+        } while (k--);
+    } while (i--);
+}
+#endif
 
 INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_8003E550);
 
