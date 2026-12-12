@@ -29611,10 +29611,6 @@ typedef struct {
     s16 unk20C[6];
 } Unk8005E91C;
 
-// NON_MATCHING: spill slots, registers and scheduling, about 115 lines
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_8005E55C);
-#else
 extern int func_800296F8(s32 a, s32 b, s32 t);
 extern s32 func_800437C8(s32 value, s32 target, s32 step);
 extern s16 func_80024EF0(Anim *anim);
@@ -29625,11 +29621,13 @@ extern s32 D_800A326C;
 
 void func_8005E55C(void) {
     Unk8005E91C *obj = (Unk8005E91C *)D_800A317C->vals;
+    SVECTOR offset = { 0, 0, -3200, 0 };
+    SVECTOR zero = { 0, 0, 0, 0 };
     SVECTOR pos;
     s16 alive;
     s16 i;
-    s32 fade;
-    u16 t;
+    s16 fade;
+    s16 t;
     s16 id;
     s16 z;
     u32 *ot;
@@ -29695,16 +29693,11 @@ void func_8005E55C(void) {
                 }
             }
         }
-    } while (--i != 0);
+    } while (i-- != 0);
     if (alive == 0) {
         func_80021554();
     }
 }
-#endif
-
-INCLUDE_SDATA("asm/dh1/nonmatchings/dh1", D_800A2B64);
-
-INCLUDE_SDATA("asm/dh1/nonmatchings/dh1", D_800A2B6C);
 
 INCLUDE_SDATA("asm/dh1/nonmatchings/dh1", D_800A2B74);
 
