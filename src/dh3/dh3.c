@@ -2391,7 +2391,77 @@ void func_800292D8(void) {
 
 INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_80029364);
 
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_80029648);
+typedef struct {
+    u8 u0;
+    u8 v0;
+    u16 clut;
+    u8 u1;
+    u8 v1;
+    u16 tpage0;
+    u8 u2;
+    u8 v2;
+    u8 u3;
+    u8 v3;
+    u8 u1b;
+    u8 v1b;
+    u16 tpage2;
+    u8 u1c;
+    u8 v1c;
+    u16 tpage1;
+    u8 pad14[2];
+    u8 cx;
+    u8 cy;
+    u8 pad18[0x10];
+} Unk8018CDD4;
+
+extern Unk8018CDD4 D_8018CDD4[];
+void *func_80071BB0(void *data, s16 i);
+u16 GetClut(int x, int y);
+u16 GetTPage(int tp, int abr, int x, int y);
+
+void func_80029648(void) {
+    u16 x = 0x3C0;
+    u16 y = 0;
+    u16 i;
+    u16 j;
+    s16 k;
+    Unk8018CDD4 *t;
+    u16 u;
+    u16 v;
+
+    t = D_8018CDD4;
+    func_80071BB0(D_800B5E4C, 6);
+    i = 0x2FF;
+    do {
+        u = (i & 7) << 5;
+        v = ((i >> 3) & 7) << 5;
+        D_8018CDD4[i].u0 = u;
+        D_8018CDD4[i].v0 = v;
+        D_8018CDD4[i].u1 = u + 31;
+        D_8018CDD4[i].v1 = v;
+        D_8018CDD4[i].u2 = u;
+        D_8018CDD4[i].v2 = v + 31;
+        D_8018CDD4[i].u3 = u + 31;
+        D_8018CDD4[i].v3 = v + 31;
+    } while (i--);
+
+    for (k = 0; k < 12; k++) {
+        for (j = 0; j < 64; j++) {
+            t->clut = GetClut(t->cx << 4, t->cy | 0x100);
+            t->tpage0 = GetTPage(0, 0, x, y);
+            t->tpage2 = GetTPage(0, 2, x, y);
+            t->tpage1 = GetTPage(0, 1, x, y);
+            t->u1b = t->u1c = t->u1;
+            t->v1b = t->v1c = t->v1;
+            t++;
+        }
+        x += 0x40;
+        if (x == 0x400) {
+            x = 0;
+            y = 0x100;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_80029854);
 
@@ -2490,25 +2560,6 @@ typedef struct {
     u16 pad2;
 } Unk80030328_Prim;
 
-typedef struct {
-    u8 u0;
-    u8 v0;
-    u16 clut;
-    u8 u1;
-    u8 v1;
-    u16 tpage0;
-    u16 uv2;
-    u16 uv3;
-    u8 padC[2];
-    u16 tpage2;
-    u8 pad10[2];
-    u16 tpage1;
-    u8 pad14[2];
-    u8 cx;
-    u8 cy;
-    u8 pad18[0x10];
-} Unk8018CDD4;
-
 extern Unk80030328_Prim *D_800B5E0C;
 extern Unk8018CDD4 D_8018CDD4[];
 extern u32 *D_800B62CC;
@@ -2531,8 +2582,8 @@ void func_80029C08(void) {
             t = &D_8018CDD4[idx++];
             *(u32 *)&p->u0 = *(u32 *)&t->u0;
             *(u32 *)&p->u1 = *(u32 *)&t->u1;
-            *(u16 *)&p->u2 = t->uv2;
-            *(u16 *)&p->u3 = t->uv3;
+            *(u16 *)&p->u2 = *(u16 *)&t->u2;
+            *(u16 *)&p->u3 = *(u16 *)&t->u3;
             D_800B5E0C = (Unk80030328_Prim *)(p + 1);
             AddPrim(D_800B62CC + 5, p);
         }
@@ -3169,8 +3220,8 @@ void func_8002CFF8(s16 *pos, s16 tex, s16 z, s16 size, s16 ang) {
     t = &D_8018CDD4[tex];
     *(u32 *)&p->u0 = *(u32 *)&t->u0;
     *(u32 *)&p->u1 = *(u32 *)&t->u1;
-    *(u16 *)&p->u2 = t->uv2;
-    *(u16 *)&p->u3 = t->uv3;
+    *(u16 *)&p->u2 = *(u16 *)&t->u2;
+    *(u16 *)&p->u3 = *(u16 *)&t->u3;
     D_800B5E0C = (Unk80030328_Prim *)(p + 1);
     AddPrim(D_800B62CC + z, p);
 }
