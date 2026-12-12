@@ -11088,7 +11088,46 @@ void func_8005EDB8(SVECTOR *pos) {
     d->unk68 = 0xFF;
 }
 
-INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_8005F00C);
+extern void StartPAD(void);
+extern void StartCARD(void);
+extern void _bu_init(void);
+extern void _card_auto(long val);
+extern long D_800B6F60;
+extern long D_800B6F68;
+extern long D_800B6F70;
+extern long D_800B6F78;
+extern long D_800B7098;
+extern long D_800B70A0;
+extern long D_800B70B0;
+extern long D_800B70C0;
+
+void func_8005F00C(void) {
+    StopPAD();
+    func_8001EB30();
+    func_8007FD1C();
+    D_800B6F60 = OpenEvent(0xF4000001, 0x0004, 0x2000, NULL);
+    D_800B6F68 = OpenEvent(0xF4000001, 0x8000, 0x2000, NULL);
+    D_800B6F70 = OpenEvent(0xF4000001, 0x0100, 0x2000, NULL);
+    D_800B6F78 = OpenEvent(0xF4000001, 0x2000, 0x2000, NULL);
+    D_800B7098 = OpenEvent(0xF0000011, 0x0004, 0x2000, NULL);
+    D_800B70A0 = OpenEvent(0xF0000011, 0x8000, 0x2000, NULL);
+    D_800B70B0 = OpenEvent(0xF0000011, 0x0100, 0x2000, NULL);
+    D_800B70C0 = OpenEvent(0xF0000011, 0x2000, 0x2000, NULL);
+    EnableEvent(D_800B6F60);
+    EnableEvent(D_800B6F68);
+    EnableEvent(D_800B6F70);
+    EnableEvent(D_800B6F78);
+    EnableEvent(D_800B7098);
+    EnableEvent(D_800B70A0);
+    EnableEvent(D_800B70B0);
+    EnableEvent(D_800B70C0);
+    StartCARD();
+    func_8007FFB4();
+    _bu_init();
+    _card_auto(0);
+    StartPAD();
+    func_8001EA84();
+}
 
 extern long D_800B6F60;
 extern long D_800B6F68;
