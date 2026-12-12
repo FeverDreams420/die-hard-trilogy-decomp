@@ -10096,9 +10096,15 @@ INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_800565F0);
 typedef struct {
     SVECTOR pos[16];
     SVECTOR vel[16];
-    u8 pad100[0x10];
+    SVECTOR origin;
+    u8 pad108[8];
     SVECTOR dir;
     u8 unk118[16];
+    s16 unk128;
+    s16 unk12A;
+    s16 unk12C;
+    s16 unk12E;
+    s16 unk130;
 } Unk8005673C;
 
 void func_8005673C(s16 i) {
@@ -10139,7 +10145,95 @@ void func_80056844(s16 i) {
     }
 }
 
-INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_80056974);
+extern void LoadAverageShort12(SVECTOR *v0, SVECTOR *v1, s32 p0, s32 p1, SVECTOR *v2);
+extern void SetDrawMode();
+extern u16 D_8015EB9E;
+
+void func_80056974(void) {
+    Unk8005673C *d = (Unk8005673C *)D_800B6DE0->vals;
+    LINE_G2 *prim = D_800B7140;
+    LINE_G2 *p;
+    LINE_G2 *t;
+    s16 b;
+    s16 i;
+
+    if ((u8 *)prim - D_800B70A8 > 0xD6BF) {
+        func_8007345C();
+        return;
+    }
+    PushMatrix();
+    d->unk12A = 0;
+    D_800B72C0.vx = d->origin.vx - D_800B6E00.vx;
+    D_800B72C0.vy = d->origin.vy - D_800B6E00.vy;
+    D_800B72C0.vz = d->origin.vz - D_800B6E00.vz;
+    ApplyMatrix(&D_80169F78, &D_800B72C0, &D_801C9980);
+    SetRotMatrix(&D_80169F78);
+    func_80085EA0(&D_801F9644, &D_801C9980);
+    SetTransMatrix(&D_801F9644);
+    D_800B6F30 = RotTransPers((SVECTOR *)&D_800B67D0, (s32 *)&prim->x1, &D_800B6A90, &D_800B7198);
+    if (D_800B6F30 < 0x200 || D_800B6F30 > 0x1000 || (D_800B7198 & ~0x1FFF) != 0) {
+        PopMatrix();
+        func_8007345C();
+        return;
+    }
+    D_800B6F30 -= 0x100;
+    i = 15;
+    p = prim;
+    do {
+        if (d->unk118[i] != 0) {
+            b = d->unk118[i];
+            b -= 8;
+            if (b < 0) {
+                d->unk118[i] = 0;
+            } else {
+                d->unk118[i] = b;
+                RotTransPers(&d->pos[i], (s32 *)&prim->x0, &D_800B6A90, &D_800B7198);
+                if (!(D_800B7198 & ~0x1FFF)) {
+                    LoadAverageShort12(&d->pos[i], &d->vel[i], 0x1000, b * 16, &d->pos[i]);
+                    d->vel[i].vy -= 2;
+                    if (d->pos[i].vy < d->unk12C) {
+                        d->vel[i].vy = func_800754C8(0x20);
+                    }
+                    RotTransPers(&d->pos[i], (s32 *)&prim->x1, &D_800B6A90, &D_800B7198);
+                    if (!(D_800B7198 & ~0x1FFF)) {
+                        SetLineG2(prim);
+                        SetSemiTrans(prim, 1);
+                        p->r0 = 0;
+                        p->g0 = 0;
+                        p->b0 = 0;
+                        p->r1 = b;
+                        p->g1 = b >> 1;
+                        p->b1 = b >> 2;
+                        t = p;
+                        p++;
+                        prim++;
+                        AddPrim(D_800B7018 + (D_800B6F30 >> 3), t);
+                        d->unk12A = -1;
+                    }
+                }
+            }
+        }
+    } while (i--);
+    SetDrawMode(prim, 1, 1, D_8015EB9E, 0);
+    AddPrim(D_800B7018 + (D_800B6F30 >> 3), prim);
+    D_800B7140 = (u8 *)prim + 0xC;
+    func_80056844((s16)func_800754C8(0x10));
+    func_80056844((s16)func_800754C8(0x10));
+    if (d->unk128 != 0) {
+        if (--d->unk128 == 0) {
+            d->unk128 = func_800754C8(40) + 1;
+            d->unk130 = func_800754C8(10) + 1;
+        }
+    }
+    if (d->unk128 < d->unk130 && d->unk12E != 0) {
+        func_8005673C((s16)func_800754C8(0x10));
+        func_8005673C((s16)func_800754C8(0x10));
+    }
+    PopMatrix();
+    if (d->unk12A == 0 && d->unk12E == 0) {
+        func_8007345C();
+    }
+}
 
 void func_8005673C(s16);
 void func_80056974(void);
