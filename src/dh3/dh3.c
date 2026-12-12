@@ -17567,10 +17567,6 @@ void func_800728A4(void) {
     D_800B604C = t->prev;
 }
 
-INCLUDE_RODATA("asm/dh3/nonmatchings/dh3", D_8008701C);
-
-INCLUDE_RODATA("asm/dh3/nonmatchings/dh3", D_8008702C);
-
 INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80087A40);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80087AC8);
@@ -18604,7 +18600,66 @@ void func_80073348(void) {
     }
 }
 
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_80073384);
+extern void func_80072E78(void);
+extern void func_80075308(void);
+extern void func_80075270(void);
+extern void func_80073714(void);
+extern void InitPAD(u8 *bufA, s32 lenA, u8 *bufB, s32 lenB);
+extern u16 LoadTPage(u32 *pix, s32 tp, s32 abr, s32 x, s32 y, s32 w, s32 h);
+extern u16 LoadClut(u32 *clut, s32 x, s32 y);
+extern u8 *D_800B5EBC;
+extern u8 *D_800B5EC0;
+extern s16 D_800B633C;
+extern s16 D_800B6634;
+extern s16 D_800B5D8C;
+extern s16 D_800B64DC;
+extern u32 D_80096174[];
+extern u32 D_800971D4[][8];
+
+void func_80073384(void) {
+    RECT rect;
+    s16 table[7] = {0x24, 0x48, 0x64, 0xB4, 0xD8, 0xFC, 0x120};
+    s16 i;
+
+    i = 0;
+    func_80072040();
+    func_80072E78();
+    D_800B5D4C = 0;
+    VSync(0);
+    DrawSync(0);
+    SetDispMask(0);
+    ResetGraph(1);
+    StopPAD();
+    InitPAD((u8 *)0x80012F00, 0x60, (u8 *)0x80012F80, 0x60);
+    D_800B5EBC = (u8 *)0x80012F00;
+    D_800B5EC0 = (u8 *)0x80012F80;
+    StartPAD();
+    D_800B633C = 0;
+    D_800B6634 = 0;
+    D_800B5D8C = 0;
+    func_80075308();
+    DrawSync(0);
+    VSync(0);
+    LoadTPage(D_80096174, 0, 0, 0x280, 0, 0x100, 0x100);
+    do {
+        DrawSync(0);
+        VSync(0);
+        LoadClut(D_800971D4[i], 0x2C0, i);
+        i++;
+    } while (i < 7);
+    DrawSync(0);
+    VSync(0);
+    VSync(0);
+    SetDispMask(1);
+    D_800B64DC = 0;
+    D_800B636C = 0x140;
+    D_800B645C = 0x100;
+    func_80073D98(func_80075270, 4);
+    func_80073158();
+    D_800B604C->func = func_80073714;
+}
+
+INCLUDE_RODATA("asm/dh3/nonmatchings/dh3", D_8008702C);
 
 extern void DrawOTag(u32 *ot);
 extern u32 *ClearOTagR(u32 *ot, s32 n);
