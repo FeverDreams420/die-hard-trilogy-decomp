@@ -30642,7 +30642,7 @@ void func_80060370(void) {
     func_8005F98C();
 }
 
-// NON_MATCHING: scheduling; the original hoists the prim limit out of the loop and computes the cosine first
+// NON_MATCHING: registers and scheduling (28 lines): the original keeps the depth in $a0 for the range checks and a copy in $s7 for the size divide, and stores uv2 before setcode
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_8006057C);
 #else
@@ -30679,10 +30679,13 @@ void func_8006057C(void) {
     s16 a;
     s32 s;
     s32 c;
+    s32 x;
+    s32 y;
     s16 i;
 
     obj->unk10C += 0x20;
     SetRotMatrix(&D_801C0B64);
+    end -= 0x320;
     SetTransMatrix(&D_801C0B64);
     otz = RotTransPers(&obj->pos, (s32 *)sxy, &D_800A2EFC, &D_800A3394) >> 1;
     D_800A326C = otz;
@@ -30692,8 +30695,8 @@ void func_8006057C(void) {
             func_80021554();
             return;
         }
-        if (otz > 0x40 && otz < 0x9FF && !(D_800A3394 & 0xFFFFE000)) {
-            D_800A326C = otz - 0x40;
+        if (D_800A326C > 0x40 && D_800A326C < 0x9FF && !(D_800A3394 & 0xFFFFE000)) {
+            D_800A326C -= 0x40;
             shade = 0x80;
             if (obj->time > 0x180) {
                 shade = (u32)(0x280 - obj->time) >> 1;
@@ -30702,21 +30705,25 @@ void func_8006057C(void) {
             p = prim;
             do {
                 size = (obj->size[i] * D_800A33B4) / (s16)otz;
-                p->x0 = ((((D_800854C0[obj->angle[i] & 0xFFF] * obj->dist[i] * 4) >> 16) * D_800A33B4) / D_800A326C) + sxy[0];
-                p->y0 = ((((D_800854C0[(obj->angle[i] + 0x400) & 0xFFF] * obj->dist[i] * 4) >> 16) * D_800A33B4) / D_800A326C) + sxy[1];
+                x = (D_800854C0[obj->angle[i] & 0xFFF] * obj->dist[i] * 4) >> 16;
+                y = (D_800854C0[(obj->angle[i] + 0x400) & 0xFFF] * obj->dist[i] * 4) >> 16;
+                x = (x * D_800A33B4) / D_800A326C;
+                y = (y * D_800A33B4) / D_800A326C;
+                p->x0 = x + sxy[0];
+                p->y0 = y + sxy[1];
                 a = obj->rot[i];
-                obj->rot[i] += obj->spin[i];
                 s = (D_800854C0[a & 0xFFF] * size) >> 12;
                 c = (D_800854C0[(a + 0x400) & 0xFFF] * size) >> 12;
-                if ((s32)prim < end - 0x320) {
-                    p->x1 = p->x0 + s;
-                    p->y1 = p->y0 + c;
+                obj->rot[i] = a + obj->spin[i];
+                if ((s32)prim < end) {
+                    p->x1 = s + p->x0;
+                    p->y1 = c + p->y0;
                     p->x2 = p->x0 - s;
                     p->y2 = p->y0 - c;
-                    p->x3 = p->x0 + c;
+                    p->x3 = c + p->x0;
                     p->y3 = p->y0 - s;
                     p->x0 = p->x0 - c;
-                    p->y0 = p->y0 + s;
+                    p->y0 = s + p->y0;
                     tex = D_800A3154;
                     p->uvc0 = *(u32 *)(tex + 0xCE4);
                     p->uvt1 = *(u32 *)(tex + 0xCF8);
@@ -30730,8 +30737,8 @@ void func_8006057C(void) {
                     setSemiTrans(p, 1);
                     ot = D_800A32E4 + D_800A326C;
                     if (ot >= D_800A32E4 && ot < D_800A32E4 + 0x9FF) {
-                        prim++;
                         AddPrim(ot, p++);
+                        prim++;
                     }
                 }
                 obj->dist[i] += obj->speed[i] * 3;
