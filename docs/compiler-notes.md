@@ -555,6 +555,8 @@ Patterns that turned a near-miss into a match. Each names the DH1 function where
 | A run of `if`s that each reload a stack value (`lh a0,0x1a(sp)`): the reload sits at the end of the `then` block in the original but at the join in ours, one block out of phase, and the first block's registers are swapped | Swap the comparison operands: `if (p->y0 > g[1])`, not `if (g[1] < p->y0)` (DH2 0x8005CB50) |
 | A skip branch inside a count-down loop carries the loop test's `move v0,sN` in its delay slot (ours fills it from the fall-through instead), with the frame 8 bytes too big | `i = 8; while (i--) { ... }`, not `i = 7; do { ... } while (i--);`: the `while` test copied to the bottom gets a loop-test note, so reorg predicts jumps to it as taken and steals from the target (DH2 0x800337B4) |
 | An `s16` random index sign-extended straight after the call into the register a loop's `s32` depth used, where ours extends it later at its first use | Reuse the depth variable: `z = (s16)func_800754C8(8);` (DH2 0x800337B4) |
+| A loop limit loaded straight into a saved register and adjusted in place (`addiu s6,s6,-0x320`) in a `jal` delay slot between two calls, where ours computes it into a new register at the load | Load it plainly and adjust the variable between the calls: `end = ...; SetRotMatrix(m); end -= 0x320; SetTransMatrix(m);`. GCC never moves arithmetic across a call, so the slot shows where the C put it (DH1 0x8006057C) |
+| Two sine-table products computed before either is divided and stored, where ours stores `x0` before starting `y0` | Compute both into temporaries first (`x = ...; y = ...; x = x * k / z; y = y * k / z;`), then store (DH1 0x8006057C) |
 
 ## PsyQ library settings
 
