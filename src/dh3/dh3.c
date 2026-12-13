@@ -14389,7 +14389,117 @@ loop:
 }
 #endif
 
+// NON_MATCHING: scheduling only: x = d->unk0 + 1 is placed after the sra of dy instead of right after the d->unk2 store, 7 lines
+#ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_80063580);
+#else
+typedef struct {
+    s16 unk0;
+    s16 unk2;
+    s16 unk4;
+    s16 unk6;
+    u8 pad8[2];
+    s16 unkA;
+    s16 unkC;
+    s16 unkE;
+    s16 unk10;
+    s16 unk12;
+    s16 unk14;
+} Unk80063580;
+
+extern char D_80091AC8[];
+extern u8 D_800B56F4[];
+extern u8 D_800B56D8[];
+extern u16 D_8009730E;
+extern s32 D_800B64FC[];
+extern volatile s32 D_800B6224[];
+extern s32 D_800B6228;
+extern s16 D_800B6554;
+extern s16 D_800B5D0C;
+extern s16 D_800B5D5C;
+extern s16 D_800B5FB4;
+extern char *func_80077DC8(char *);
+extern void func_800758C0(s32 x, s32 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
+void func_800631A8(ScoreTable *t, s16 time);
+extern void func_80063B88(void);
+extern void func_80061E48(s16, s16);
+extern void func_80061784(void);
+extern void func_8006510C(void);
+extern void func_80072A40(s16 mask);
+extern void func_800728A4(void);
+s32 func_8002881C(s32 value, s32 target, s32 step);
+s32 func_80074910(s32);
+
+void func_80063580(void) {
+    Unk80063580 *d = (Unk80063580 *)D_800B604C->vals;
+    ScoreTable *t = (ScoreTable *)&D_800B6614->maps[D_800B6614->unk1780][0x1C0];
+    s16 y;
+    s32 dy;
+    s16 x;
+
+    D_800B56A2 = 3;
+    if (d->unk12-- < 0 && d->unk10 != 0) {
+        func_80063B88();
+        d->unk12 = 2;
+        d->unk10--;
+    }
+    func_800758C0(0xA0, 0x18, func_80077DC8(D_80091AC8), 0x753, 0x578, D_800B56F4, D_800B56D8);
+    func_800631A8(t, d->unk4);
+    d->unk4 = func_8002881C(d->unk4, 0, 0x40);
+    func_80061E48(d->unk0, d->unk2);
+    y = d->unk2;
+    d->unk2 = y + d->unkC;
+    x = d->unk0 + 1;
+    dy = y - d->unk2;
+    dy >>= 1;
+    d->unk0 = x + ABS(dy);
+    if (d->unk2 < 0xC8) {
+        d->unk2 = 0xC8;
+    }
+    if (d->unk2 > d->unk6 && d->unkC >= -0x3F) {
+        d->unkC--;
+    }
+    y = d->unk6;
+    if (d->unk2 < y && d->unkC < 0x40) {
+        d->unkC++;
+    }
+    if (d->unkC == 0 && d->unkE == 0) {
+        d->unkE = -1;
+        d->unk6 = d->unk2;
+    }
+    if (d->unkA-- < 0) {
+        d->unkA = func_80074910(60) + 30;
+        d->unk6 = func_80074910(3048) + 200;
+        d->unkE = 0;
+    }
+    func_80061784();
+    func_8006510C();
+    if ((D_8009730E & ((volatile s32 *)D_800B64FC)[0]) || d->unk14-- < 0) {
+        if (D_800B6554 == 4) {
+            if (D_800B6614->maps[D_800B6614->unk1780][2] == 100
+                && D_800B6614->maps[D_800B6614->unk1780][0xC] == D_800B6614->maps[D_800B6614->unk1780][2]
+                && D_800B6614->maps[D_800B6614->unk1780][0x16] == D_800B6614->maps[D_800B6614->unk1780][0xC]) {
+                D_800B5D0C = 9;
+                return;
+            }
+            D_800B6554 = 1;
+        }
+        if (D_800B6224[0] != 0 || D_800B6228 != 0) {
+            D_800B6614->unk178E = 0;
+        }
+        if (D_800B6614->unk178E != 0) {
+            D_800B5D0C = 9;
+        } else {
+            D_800B5D0C = 2;
+        }
+        D_800B5FB4 = 0;
+        D_800B5D5C = 6;
+        func_80072A40(2);
+        t->last = -1;
+        func_800728A4();
+    }
+}
+#endif
 
 typedef struct {
     s16 x;
