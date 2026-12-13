@@ -552,6 +552,7 @@ Patterns that turned a near-miss into a match. Each names the DH1 function where
 | `addu v0,v1,v0` (offset first) for vertex sums where ours gives `addu v0,v0,v1` | Write the offset first: `p->x1 = s + p->x0;` (DH2 0x80061A44) |
 | A word of a texture table (`lw v0,%lo(D_8015ED40)`) loaded after a run of `sh` stores to a primitive, where ours hoists it above them | Read it as an array element, `((u32 *)tex)[9]`: `*(u32 *)(tex + 18)` or a scalar `extern` is not marked as an aggregate access, and the scheduler assumes it can't alias struct-field stores (DH2 0x80061A44) |
 | Call arguments `t * 2` (`s16 t`) passed without a `sll 16`/`sra 16` | The callee's prototype takes `s32`, not `s16` (DH2 `func_80048B34`, 0x80061A44) |
+| A run of `if`s that each reload a stack value (`lh a0,0x1a(sp)`): the reload sits at the end of the `then` block in the original but at the join in ours, one block out of phase, and the first block's registers are swapped | Swap the comparison operands: `if (p->y0 > g[1])`, not `if (g[1] < p->y0)` (DH2 0x8005CB50) |
 
 ## PsyQ library settings
 

@@ -11050,8 +11050,6 @@ INCLUDE_SDATA("asm/dh2/nonmatchings/dh2", D_800B667C);
 
 INCLUDE_SDATA("asm/dh2/nonmatchings/dh2", D_800B6684);
 
-INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_8005CB50);
-
 typedef struct {
     s16 x;
     s16 y;
@@ -11069,6 +11067,116 @@ typedef struct {
     s16 pad20A[3];
     Unk8002A35C ground;
 } Unk8005D0E0_Data;
+
+extern s16 D_800B71C0;
+
+void func_8005CB50(void) {
+    Unk8005D0E0_Data *d = (Unk8005D0E0_Data *)D_800B6DE0->vals;
+    POLY_FT4 *prim = D_800B7140;
+    POLY_FT4 *p;
+    s16 sxy[2];
+    s16 gxy[2];
+    s32 otz;
+    s16 z;
+    s16 shade;
+    s16 size;
+    s16 a;
+    s16 r;
+    s16 b;
+    s32 dx;
+    s32 dy;
+    s16 s;
+    s16 c;
+    s16 i;
+
+    if ((u8 *)prim - D_800B70A8 > 0xD2FF) {
+        func_8007345C();
+        return;
+    }
+    SetRotMatrix(&D_80169F78);
+    SetTransMatrix(&D_80169F78);
+    RotTransPers((SVECTOR *)&d->ground, (s32 *)gxy, &D_800B6A90, &D_800B7198);
+    otz = RotTransPers((SVECTOR *)d, (s32 *)sxy, &D_800B6A90, &D_800B7198);
+    D_800B6F30 = otz;
+    d->unk208 += 12;
+    if (d->unk208 > 0x280) {
+        func_8007345C();
+        return;
+    }
+    z = D_800B6F30;
+    if (z < 400) {
+        z = 400;
+    }
+    if (otz < 0x100) {
+        return;
+    }
+    if (otz > 6000) {
+        return;
+    }
+    if (D_800B7198 & 0xFFFFE000) {
+        return;
+    }
+    D_800B6F30 = otz - 0x100;
+    shade = 0x80;
+    if (d->unk208 > 0x180) {
+        shade = (u32)(0x280 - d->unk208) >> 1;
+    }
+    shade >>= 2;
+    p = prim;
+    i = func_8002470C(0x20, 8);
+    while (i--) {
+        size = (d->velY[i] * D_800B71C0) / z;
+        a = d->rotA[i];
+        r = d->size[i];
+        dx = (D_800982E4[a & 0xFFF] * r * 4) >> 16;
+        dy = (D_800982E4[(a + 0x400) & 0xFFF] * r * 4) >> 16;
+        p->x0 = (dx * D_800B71C0) / z + sxy[0];
+        p->y0 = (dy * D_800B71C0) / z + sxy[1];
+        b = d->rotB[i];
+        s = (D_800982E4[b & 0xFFF] * size) >> 12;
+        c = (D_800982E4[(b + 0x400) & 0xFFF] * size) >> 12;
+        s = func_80024790(s, 0x100);
+        c = func_80024790(c, 0x100);
+        d->rotB[i] += d->spin[i];
+        p->x1 = s + p->x0;
+        p->y1 = c + p->y0;
+        p->x2 = p->x0 - s;
+        p->y2 = p->y0 - c;
+        p->x3 = c + p->x0;
+        p->y3 = p->y0 - s;
+        p->x0 = p->x0 - c;
+        p->y0 = s + p->y0;
+        if (p->y0 > gxy[1]) {
+            p->y0 = gxy[1] + ((p->y0 - gxy[1]) >> 3);
+        }
+        if (p->y1 > gxy[1]) {
+            p->y1 = gxy[1] + ((p->y1 - gxy[1]) >> 3);
+        }
+        if (p->y2 > gxy[1]) {
+            p->y2 = gxy[1] + ((p->y2 - gxy[1]) >> 3);
+        }
+        if (p->y3 > gxy[1]) {
+            p->y3 = gxy[1] + ((p->y3 - gxy[1]) >> 3);
+        }
+        *(u32 *)&p->u0 = *(u32 *)&D_8015EB78[7];
+        *(u32 *)&p->u1 = ((u32 *)&D_8015EB78[7])[9];
+        *(u16 *)&p->u2 = ((u16 *)&D_8015EB78[7])[4];
+        *(u16 *)&p->u3 = ((u16 *)&D_8015EB78[7])[6];
+        SetPolyFT4(prim);
+        SetShadeTex(prim, 0);
+        p->r0 = shade;
+        p->g0 = shade;
+        p->b0 = shade;
+        SetSemiTrans(prim, 1);
+        AddPrim(D_800B7018 + (D_800B6F30 >> 3), p++);
+        prim++;
+        d->size[i] += d->life[i];
+        if (d->life[i] != 0 && d->unk208 > 0x180) {
+            d->life[i]--;
+        }
+    }
+    D_800B7140 = prim;
+}
 
 extern void func_8005CB50();
 extern s32 D_800B6434;
