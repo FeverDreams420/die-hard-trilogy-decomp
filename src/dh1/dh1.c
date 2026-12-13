@@ -2184,10 +2184,6 @@ typedef struct {
     void *verts;
 } Grid;
 
-// NON_MATCHING: stack slots of the spilled locals, register allocation (24 lines)
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_80022610);
-#else
 typedef struct {
     s16 ang;
     s16 dx;
@@ -2278,8 +2274,7 @@ void func_80022610(void) {
         }
         while (D_8007C730[k].ang <= hi) {
             x = cx + D_8007C730[k].dx;
-            z = cz + D_8007C730[k].dz;
-            k++;
+            z = cz + D_8007C730[k++].dz;
             if (x < D_800A79F0.w && z < D_800A79F0.h) {
                 cell = D_800A79F0.cells + D_800A79F0.w * z + x;
                 cell->unk8 = far;
@@ -2325,7 +2320,6 @@ void func_80022610(void) {
         }
     }
 }
-#endif
 
 typedef struct {
     s32 end;
