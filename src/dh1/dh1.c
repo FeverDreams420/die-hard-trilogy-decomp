@@ -31357,7 +31357,7 @@ void func_80061FF4(s32 arg0, s16 arg1, s16 arg2) {
     }
 }
 
-// NON_MATCHING: arg1 and arg3 take each other's saved registers, and the face count reuses arg1's; two call setups are scheduled later (14 lines)
+// NON_MATCHING: registers only (9 lines): the original gives arg1 $s6 and arg3 $s7 (ours the reverse), then reuses $s6 for n
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_800620A8);
 #else
@@ -31396,6 +31396,16 @@ extern s32 D_80080F24[];
 extern void SetPolyG3(void *p);
 extern void SetPolyG4(void *p);
 
+typedef struct {
+    u32 tag;
+    u8 r0, g0, b0, code;
+    s32 xy0;
+    u8 r1, g1, b1, pad1;
+    s32 xy1;
+    u8 r2, g2, b2, pad2;
+    s32 xy2;
+} Unk800620A8_Tri;
+
 void func_800620A8(SVECTOR *pos, s32 arg1, s32 arg2, u16 arg3, s16 arg4) {
     SVECTOR unused[5];
     Vec16 ang;
@@ -31406,6 +31416,7 @@ void func_800620A8(SVECTOR *pos, s32 arg1, s32 arg2, u16 arg3, s16 arg4) {
     VECTOR scale = D_8007B49C;
     Unk800620A8_Mesh *mesh;
     Unk800620A8_Face *f;
+    Unk800620A8_Tri *g3;
     Unk800620A8_Prim *p;
     u8 *from;
     u8 *to;
@@ -31467,19 +31478,18 @@ void func_800620A8(SVECTOR *pos, s32 arg1, s32 arg2, u16 arg3, s16 arg4) {
         f = mesh->faces;
         while (n-- != 0) {
             if (f->tri != 0) {
-                p = D_800A3374;
-                RotTransPers3(f->v[2], f->v[1], f->v[0], &p->xy0, &p->xy1, &p->xy2, (s32 *)&D_800A2EFC, &D_800A3394);
+                g3 = D_800A3374;
+                RotTransPers3(f->v[2], f->v[1], f->v[0], &g3->xy0, &g3->xy1, &g3->xy2, (s32 *)&D_800A2EFC, &D_800A3394);
                 if (!(D_800A3394 & 0xFFFE0000)) {
-                    *(u32 *)&p->r0 = *(u32 *)grad[f->v[2]->pad];
-                    *(u32 *)&p->r1 = *(u32 *)grad[f->v[1]->pad];
-                    *(u32 *)&p->r2 = *(u32 *)grad[f->v[0]->pad];
-                    SetPolyG3(p);
+                    *(u32 *)&g3->r0 = *(u32 *)grad[f->v[2]->pad];
+                    *(u32 *)&g3->r1 = *(u32 *)grad[f->v[1]->pad];
+                    *(u32 *)&g3->r2 = *(u32 *)grad[f->v[0]->pad];
+                    SetPolyG3(g3);
                     ot = &D_800A32E4[D_800A326C];
                     if (ot >= D_800A32E4 && ot < D_800A32E4 + 0x9FF) {
-                        AddPrim(ot, p);
-                        p = (Unk800620A8_Prim *)((u8 *)p + 0x1C);
+                        AddPrim(ot, g3++);
                     }
-                    D_800A3374 = p;
+                    D_800A3374 = g3;
                 }
             } else {
                 p = D_800A3374;
@@ -31492,8 +31502,7 @@ void func_800620A8(SVECTOR *pos, s32 arg1, s32 arg2, u16 arg3, s16 arg4) {
                     SetPolyG4(p);
                     ot = &D_800A32E4[D_800A326C];
                     if (ot >= D_800A32E4 && ot < D_800A32E4 + 0x9FF) {
-                        AddPrim(ot, p);
-                        p++;
+                        AddPrim(ot, p++);
                     }
                     D_800A3374 = p;
                 }
