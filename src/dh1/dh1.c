@@ -10515,10 +10515,6 @@ void func_800358F0(Unk800358F0 *obj, s16 type, s32 dir) {
     b->unk7C.vz -= (cs * 128) >> 12;
 }
 
-// NON_MATCHING: the original computes &obj->unk8 again for the second call in the first effect branch, so s0 and s1 swap there (12 lines)
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_80035B38);
-#else
 extern Unk800358F0_Tbl D_800A2A90;
 
 typedef struct {
@@ -10537,6 +10533,7 @@ void func_80035B38(void *arg0, void *arg1, Unk800584A4 *self) {
     Unk800358F0_Tbl ta = D_800A2A88;
     Unk800358F0_Tbl tb = D_800A2A90;
     SVECTOR sv;
+    SVECTOR *pos;
 
     b = obj + 1;
     sub = (Sub80035B38 *)&obj->unk2C;
@@ -10616,8 +10613,9 @@ void func_80035B38(void *arg0, void *arg1, Unk800584A4 *self) {
             }
             obj->unk20 = D_801D70F0[tb.v[sub->unk4A]];
             func_8004DA48(obj, &obj->unk8, ta.v[sub->unk4A], 0, 0x40, 0, 0x1000, 0x20, 0);
-            func_8004DA48(obj, &obj->unk8, ta.v[sub->unk4A], 0, 0x80, 0, 0x1000, 0x18, 0);
-            func_8004DA48(obj, &obj->unk8, ta.v[sub->unk4A], 0, 0xC0, 0, 0x1000, 0x20, 0x200);
+            pos = (SVECTOR *)&obj->unk8;
+            func_8004DA48(obj, pos, ta.v[sub->unk4A], 0, 0x80, 0, 0x1000, 0x18, 0);
+            func_8004DA48(obj, pos, ta.v[sub->unk4A], 0, 0xC0, 0, 0x1000, 0x20, 0x200);
         } else if (sub->unk48 == 7) {
             obj->unk20 = D_801D723C[0];
             func_8004DA48(obj, &obj->unk8, tb.v[sub->unk4A], 0, 0x40, 0, 0x1000, 0x20, 0);
@@ -10659,11 +10657,6 @@ void func_80035B38(void *arg0, void *arg1, Unk800584A4 *self) {
         break;
     }
 }
-#endif
-
-#ifndef NON_MATCHING
-INCLUDE_RODATA("asm/dh1/nonmatchings/dh1", jtbl_8007A8F4);
-#endif
 
 INCLUDE_SDATA("asm/dh1/nonmatchings/dh1", D_800A2A90);
 
