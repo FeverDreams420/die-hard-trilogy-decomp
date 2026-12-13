@@ -553,6 +553,8 @@ Patterns that turned a near-miss into a match. Each names the DH1 function where
 | A word of a texture table (`lw v0,%lo(D_8015ED40)`) loaded after a run of `sh` stores to a primitive, where ours hoists it above them | Read it as an array element, `((u32 *)tex)[9]`: `*(u32 *)(tex + 18)` or a scalar `extern` is not marked as an aggregate access, and the scheduler assumes it can't alias struct-field stores (DH2 0x80061A44) |
 | Call arguments `t * 2` (`s16 t`) passed without a `sll 16`/`sra 16` | The callee's prototype takes `s32`, not `s16` (DH2 `func_80048B34`, 0x80061A44) |
 | A run of `if`s that each reload a stack value (`lh a0,0x1a(sp)`): the reload sits at the end of the `then` block in the original but at the join in ours, one block out of phase, and the first block's registers are swapped | Swap the comparison operands: `if (p->y0 > g[1])`, not `if (g[1] < p->y0)` (DH2 0x8005CB50) |
+| A skip branch inside a count-down loop carries the loop test's `move v0,sN` in its delay slot (ours fills it from the fall-through instead), with the frame 8 bytes too big | `i = 8; while (i--) { ... }`, not `i = 7; do { ... } while (i--);`: the `while` test copied to the bottom gets a loop-test note, so reorg predicts jumps to it as taken and steals from the target (DH2 0x800337B4) |
+| An `s16` random index sign-extended straight after the call into the register a loop's `s32` depth used, where ours extends it later at its first use | Reuse the depth variable: `z = (s16)func_800754C8(8);` (DH2 0x800337B4) |
 
 ## PsyQ library settings
 
