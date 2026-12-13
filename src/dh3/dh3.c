@@ -13982,9 +13982,109 @@ void func_800616B8(u8 *rgb, s16 x, s16 z) {
 
 INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_80061784);
 
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_80061A64);
+typedef struct {
+    u8 pad0[0x30];
+} Unk80061A64_Anim;
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5920);
+typedef struct {
+    s16 a;
+    s16 b;
+    u8 pad4[4];
+} Unk80061A64_Seg;
+
+typedef struct {
+    u8 pad0[0x38];
+    Unk80061A64_Anim anim0;
+    u8 pad68[0x30];
+    Unk80061A64_Anim anim[8];
+    Unk80061A64_Seg seg[8];
+    s16 unk258;
+    s16 unk25A;
+    u8 pad25C[0x6A];
+    u8 unk2C6[8];
+    s16 unk2CE[8];
+    u16 count;
+    s16 mode;
+    s16 unk2E2;
+    u8 pad2E4[4];
+    s16 unk2E8;
+} Unk80061A64;
+
+extern SVECTOR D_800B66BC;
+extern SVECTOR D_800B6594;
+extern VECTOR D_801F76D0;
+s32 func_80028648(VECTOR *a, VECTOR *b);
+s32 func_80028868(s32 value, s32 target, s32 step);
+s32 func_80028A48(VECTOR *a, VECTOR *b);
+extern void func_80048830(void *anim, s16 idx);
+
+void func_80061A64(void) {
+    Unk80061A64 *v = (Unk80061A64 *)D_800B604C->vals;
+    SVECTOR rot;
+    VECTOR p1;
+    SVECTOR off = {0, 0, -0x47E, 0};
+    VECTOR p2;
+    s16 fade;
+    s16 dist;
+    s16 i;
+    Unk80061A64_Anim *a;
+
+    rot.vx = 0;
+    rot.vz = 0;
+    rot.vy = v->unk258;
+    off.vz = -0x514;
+    func_80028310(&rot, &off, &D_80091BB8, &D_801F76D0);
+    D_800B66BC.vx = 0;
+    D_800B66BC.vz = 0;
+    D_800B66BC.vy = v->unk25A + rot.vy + 0x800;
+    dist = func_80060A20(&D_801F76D0);
+    if (dist < 0xC00) {
+        dist = 0xC00;
+    }
+    func_80048E70(&D_801F76D0, &D_800B66BC, dist, 0, &v->anim0);
+    off.vz = -0x47E;
+    if (v->unk2E8 > 0x760) {
+        fade = 0x1000 - (v->unk2E2 - 0x760) * 8;
+        if (fade > 0x1000) {
+            fade = 0x1000;
+        }
+    } else {
+        fade = 0x1000;
+    }
+    i = v->count;
+    while (i--) {
+        rot.vy += 100;
+        func_80028310(&rot, &off, &D_80091BB8, &p1);
+        D_800B6594.vx = 0;
+        D_800B6594.vy = 0;
+        D_800B6594.vz = v->seg[i].a;
+        D_800B66BC.vx = 0;
+        D_800B66BC.vz = 0;
+        D_800B66BC.vy = v->seg[i].b;
+        func_80028310(&D_800B66BC, &D_800B6594, &D_80091BB8, &p2);
+        v->seg[i].a = func_8002881C(v->seg[i].a, v->unk2E8, 0x28);
+        v->seg[i].b = func_80028868(v->seg[i].b, rot.vy, 0x20);
+        if (v->mode == 2) {
+            D_800B66BC.vy = rot.vy + 0x800;
+        } else {
+            D_800B66BC.vy = func_80028648(&p1, &p2);
+        }
+        if (func_80028A48(&p1, &p2) > 10) {
+            func_80048D08((Anim *)&v->anim[i], 0, func_80048BD0(0), (s16)func_80074910(0x14) + 0x52, 8);
+        } else {
+            D_800B66BC.vy = rot.vy + 0x800;
+            func_80048C14(&v->anim[i], 0x12, 0, 0, 8);
+        }
+        a = &v->anim[i];
+        func_80048D54(a);
+        D_800B66BC.vy = v->unk2CE[i] = func_80028868(v->unk2CE[i], D_800B66BC.vy, 0xA0);
+        dist = fade;
+        func_80048830(a, v->unk2C6[i] - 0x41);
+        D_800B66BC.vy += 0x800;
+        func_80048E70(&p2, &D_800B66BC, dist, 0, a);
+        func_80060F00(&p2, v->unk2C6[i], 0x400, D_800B638C, -1);
+    }
+}
 
 s32 D_800B5928 = -0x6E4;
 
