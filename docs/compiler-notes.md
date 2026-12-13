@@ -547,6 +547,7 @@ Patterns that turned a near-miss into a match. Each names the DH1 function where
 | A random-face search loop reads the face fields from the model base (`lhu v1,0x1a(a2)` with `a2 = model + idx*28`) and builds the face pointer (`addiu v0,a3,8` / `addu s0,v0,a0`) only after the loop, where a pointer set inside the loop gives `lhu v1,0x12(a0)` | Keep the index `s32` with `(s16)` casts, test `m->faces[(s16)idx].flags` in the `while`, and take `f = &m->faces[(s16)idx]` after the loop; with an `s16` index the copy from `v0` lands in the load delay slot instead (DH2 0x8003E210) |
 | A call result cast to `s16` and stored, then halved from that register (`sra v0,v0,16; sw v0,..; sra t2,v0,1`), where ours halves the shifted value (`sra v0,v0,17`) | Halve it in fixed point, `(h * 0x800) >> 12`, not `h >> 1` (DH3 0x800631A8) |
 | A spilled counter's `addiu`/`sh` sits at the end of a call's argument set-up (the `sh` in the `jal` delay slot), where ours updates it between the two calls of a block | Put the increment after the call (`func(..., prev, ...); rank++;`) (DH3 0x800631A8) |
+| Two `sh zero` stores at the end of both arms of an `if`/`else`, but the arms' last store (`sh v0,x.vz`, after a `div` or a load) sits once at the join | Write `x.vx = ..; x.vz = ..; y.vx = 0; y.vz = 0;` in both arms. The second scheduling pass moves the slow `x.vz` store last, and cross-jumping (after scheduling) then merges only that store; putting the zero stores after the `if` or before `x.vz` doesn't (DH2 0x800341A4) |
 
 ## PsyQ library settings
 

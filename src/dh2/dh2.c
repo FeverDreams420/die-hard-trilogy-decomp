@@ -4714,20 +4714,110 @@ void func_80034154(void) {
     }
 }
 
-INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_800341A4);
-
-void func_8003456C(SVECTOR *a, SVECTOR *b, SVECTOR *out) {
-    out->vx = a->vx + b->vx;
-    out->vy = a->vy + b->vy;
-    out->vz = a->vz + b->vz;
-}
-
 typedef struct {
     int *p;
     int pad[3];
 } Entry16;
 
 extern Entry16 *D_800B73F0;
+
+// NON_MATCHING: registers only: the original keeps prev (anim + offset after the join in loop 3) in a0, ours in v0; same as DH1 func_80024240, 4 lines
+#ifndef NON_MATCHING
+INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_800341A4);
+#else
+typedef struct {
+    SVECTOR v[27];
+} Unk800341A4_Frame;
+
+typedef struct {
+    s32 unk0;
+    s32 count;
+    u8 pad8[0x10];
+    Unk800341A4_Frame frames[1];
+} Unk800341A4;
+
+typedef struct {
+    s16 unk0;
+    s16 pad2[8];
+} Unk80096108;
+
+extern Unk80096108 D_80096108[];
+extern SVECTOR D_800B73F8;
+extern SVECTOR D_800B7408;
+extern SVECTOR D_800B72E8;
+extern VECTOR D_801F6C7C;
+
+void func_800341A4(s16 id) {
+    Unk800341A4 *anim = (Unk800341A4 *)D_800B73F0[id].p;
+    Unk800341A4_Frame *f;
+    Unk800341A4_Frame *prev;
+    s32 dz;
+    s32 dx;
+    s16 acc;
+    s16 n;
+    s16 j;
+    s32 d;
+
+    dx = 0;
+    dz = 0;
+    acc = 0;
+    if (D_80096108[id].unk0 == 0) {
+        n = anim->count;
+        while (n--) {
+            f = &anim->frames[n];
+            dx += f->v[20].vx - f->v[14].vx;
+            dz += f->v[20].vz - f->v[14].vz;
+        }
+        D_800B73F8.vx = dx / anim->count;
+        D_800B73F8.vz = dz / anim->count;
+        D_800B7408.vx = 0;
+        D_800B7408.vz = 0;
+    } else {
+        D_800B73F8.vx = anim->frames[0].v[20].vx - anim->frames[0].v[14].vx;
+        D_800B73F8.vz = anim->frames[0].v[20].vz - anim->frames[0].v[14].vz;
+        D_800B7408.vx = 0;
+        D_800B7408.vz = 0;
+    }
+    D_800B72E8.vy = 0x400 - func_80025254((Unk8002A35C *)&D_800B73F8, (Unk8002A35C *)&D_800B7408);
+    D_800B72E8.vx = 0;
+    D_800B72E8.vz = 0;
+    func_80027898(&D_800B72E8, &D_801F9644);
+    n = anim->count;
+    while (n--) {
+        f = &anim->frames[n];
+        anim->frames[n].v[26].vx = 0;
+        j = 25;
+        do {
+            ApplyMatrix(&D_801F9644, &f->v[j], &D_801F6C7C);
+            f->v[j].vx = D_801F6C7C.vx;
+            f->v[j].vy = D_801F6C7C.vy;
+            f->v[j].vz = D_801F6C7C.vz;
+        } while (j--);
+        anim->frames[n].v[26].vy = func_80025254((Unk8002A35C *)&f->v[4], (Unk8002A35C *)&f->v[8]) + 0x400;
+    }
+    for (n = 0; n < anim->count; n++) {
+        f = &anim->frames[n];
+        if (n != 0) {
+            prev = &anim->frames[n - 1];
+        } else {
+            prev = &anim->frames[anim->count - 1];
+        }
+        d = prev->v[19].vz - f->v[19].vz;
+        dx = prev->v[25].vz - f->v[25].vz;
+        if (dx < d) {
+            d = dx;
+        }
+        acc += d;
+        anim->frames[n].v[26].vz = acc;
+    }
+}
+#endif
+
+void func_8003456C(SVECTOR *a, SVECTOR *b, SVECTOR *out) {
+    out->vx = a->vx + b->vx;
+    out->vy = a->vy + b->vy;
+    out->vz = a->vz + b->vz;
+}
 
 typedef struct {
     u8 pad[0x20];
