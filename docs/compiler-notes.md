@@ -548,6 +548,10 @@ Patterns that turned a near-miss into a match. Each names the DH1 function where
 | A call result cast to `s16` and stored, then halved from that register (`sra v0,v0,16; sw v0,..; sra t2,v0,1`), where ours halves the shifted value (`sra v0,v0,17`) | Halve it in fixed point, `(h * 0x800) >> 12`, not `h >> 1` (DH3 0x800631A8) |
 | A spilled counter's `addiu`/`sh` sits at the end of a call's argument set-up (the `sh` in the `jal` delay slot), where ours updates it between the two calls of a block | Put the increment after the call (`func(..., prev, ...); rank++;`) (DH3 0x800631A8) |
 | Two `sh zero` stores at the end of both arms of an `if`/`else`, but the arms' last store (`sh v0,x.vz`, after a `div` or a load) sits once at the join | Write `x.vx = ..; x.vz = ..; y.vx = 0; y.vz = 0;` in both arms. The second scheduling pass moves the slow `x.vz` store last, and cross-jumping (after scheduling) then merges only that store; putting the zero stores after the `if` or before `x.vz` doesn't (DH2 0x800341A4) |
+| Products and shifts that the original keeps in `v0`/`v1` (`mflo v0; sll v0,v0,2; sra v0,v0,16`) land in `t0`/`a3` in ours, with the shift writing a new register | One variable per value: a local assigned twice or used for two jobs (`s` for the screen offset, then for the rotation offset) becomes a global allocno and outranks the short temporaries; give each its own local (`dx`/`dy`, `s`/`c`, `a` for one angle and `b` for the other) (DH2 0x80061A44) |
+| `addu v0,v1,v0` (offset first) for vertex sums where ours gives `addu v0,v0,v1` | Write the offset first: `p->x1 = s + p->x0;` (DH2 0x80061A44) |
+| A word of a texture table (`lw v0,%lo(D_8015ED40)`) loaded after a run of `sh` stores to a primitive, where ours hoists it above them | Read it as an array element, `((u32 *)tex)[9]`: `*(u32 *)(tex + 18)` or a scalar `extern` is not marked as an aggregate access, and the scheduler assumes it can't alias struct-field stores (DH2 0x80061A44) |
+| Call arguments `t * 2` (`s16 t`) passed without a `sll 16`/`sra 16` | The callee's prototype takes `s32`, not `s16` (DH2 `func_80048B34`, 0x80061A44) |
 
 ## PsyQ library settings
 
