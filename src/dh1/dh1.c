@@ -3251,7 +3251,7 @@ typedef struct {
     u16 pad26;
 } Unk80029944_FT4;
 
-// NON_MATCHING: stack layout (frame 0x178, not 0x1A0), registers and scheduling; same stores and calls
+// NON_MATCHING: registers and scheduling; frame matches with the unused locals, same stores and calls
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_8002501C);
 #else
@@ -3349,6 +3349,9 @@ s16 func_8002501C(void *obj, void *model, s16 fade, s32 shadow, Anim *animp) {
     u8 col[4];
     VECTOR unused = {0x1800, 0x1800, 0x1800};
     s16 ys[16];
+    VECTOR d0;
+    VECTOR d1;
+    SVECTOR sv;
     Unk8002501C_Col shcol;
     Unk8002501C_Center center;
     SVECTOR *pos = (SVECTOR *)obj;
