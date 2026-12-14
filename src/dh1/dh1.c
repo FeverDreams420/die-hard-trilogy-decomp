@@ -14340,7 +14340,7 @@ INCLUDE_RODATA("asm/dh1/nonmatchings/dh1", D_8007AB0C);
 
 INCLUDE_RODATA("asm/dh1/nonmatchings/dh1", D_8007AB28);
 
-// NON_MATCHING: registers in the memset loop, store order in the spawn setup and one address operand order, about 22 lines
+// NON_MATCHING: registers only (3 lines): the original keeps the memset counter in $t0, the register it also gives j
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_8003D280);
 #else
@@ -14538,20 +14538,20 @@ void func_8003D280(void) {
             obj->unkF4 = 0;
         }
         if (spawn->unkA != 0) {
-            (&obj->unkF6)[spawn->unkA] = spawn->unkB;
+            obj->unkF8[spawn->unkA - 1] = spawn->unkB;
         }
         obj->unk102 = spawn->unk4;
         obj->unkD2 = spawn->unk5;
+        obj->unkF2 = spawn->unk6 + 1;
         obj->unk10A = 0x352;
         obj->unk10C = 0x1400;
-        obj->unkF2 = spawn->unk6 + 1;
         obj->unk110 = tbl.v[spawn->unk9];
+        obj->unkD6 = d->node;
         obj->unkF0 = 0;
         obj->unkEC = 3;
         obj->unk158 = 0;
         obj->unk15C = 0;
         obj->unk15E = 0;
-        obj->unkD6 = d->node;
         func_80024D00((Obj80024D00 *)obj->anim);
         func_80024DA8((Anim *)obj->anim, 8, 0, 0xA4, 4);
         func_80024DA8((Anim *)obj->anim, D_8007C560[obj->unkF4], 0, 0xA4, 4);
