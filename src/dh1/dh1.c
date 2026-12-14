@@ -9617,13 +9617,15 @@ typedef struct {
     s16 unk350;
 } Unk80033918;
 
-// NON_MATCHING: spilled locals and register allocation (105 lines)
+// NON_MATCHING: scheduling, registers and branch layout; frame matches with the unused locals
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_80033918);
 #else
 extern void func_80034194(void);
 
 void func_80033918(Unk800584A4 *obj, Unk800A7A28 *info) {
+    VECTOR v;
+    SVECTOR sv;
     Unk8003BA6C_Task *task;
     Unk80033918 *d;
     u8 *tex;
