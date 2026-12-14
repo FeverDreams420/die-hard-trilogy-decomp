@@ -15968,7 +15968,7 @@ void func_800403C8(void) {
     D_800A2FC4.vz = -D_800A2FC4.vz;
 }
 
-// NON_MATCHING: register allocation, scheduling and branch layout
+// NON_MATCHING: branch layout of the range checks and scheduling; frame matches with the unused locals
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_80040620);
 #else
@@ -16001,6 +16001,8 @@ void func_80040620(void) {
     u8 flags;
     u8 t;
     u8 c;
+    VECTOR v;
+    SVECTOR sv;
 
     if (D_800A3194.vz > -0x800) {
         obj->unk32 = func_800437C8(obj->unk32, 2, 1);
