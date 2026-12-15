@@ -20859,10 +20859,6 @@ void func_8004DFD0(void) {
     }
 }
 
-// NON_MATCHING: the continue path's i++ ends up shared in the loop branch delay slot; the original keeps its own copy before the jump (1 instruction)
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_8004E04C);
-#else
 typedef struct {
     SVECTOR pos;
     SVECTOR v[4];
@@ -21010,17 +21006,16 @@ void func_8004E04C(void) {
                 p->rot.vz += p->drz;
             }
         }
-        n--;
         if (!visible) {
             d->active[i] = 0;
             d->count--;
         }
         i++;
+        n--;
     }
     PopMatrix();
     D_800A3374 = prim;
 }
-#endif
 
 // NON_MATCHING: the vertical speed stays in a saved register in the original, registers (99 lines)
 #ifndef NON_MATCHING
