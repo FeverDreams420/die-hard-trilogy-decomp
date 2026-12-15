@@ -19641,10 +19641,6 @@ typedef struct {
     u16 pad26;
 } Unk80059DB8_Prim;
 
-// NON_MATCHING: the original loads life once (lh) and copies it, so the shift fills the slti/bnez delay slot; an s16 life local with c = life; ... else c <<= 2 gives the copy but loads with lhu + sll/sra (2 lines)
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_8004B63C);
-#else
 typedef struct {
     s16 x, y, z, pad6;
     s16 rot;
@@ -19682,7 +19678,6 @@ void func_8004B63C(void) {
     VECTOR unused;
     SVECTOR unused2;
     s16 sxy[2];
-    SVECTOR unused3;
     u8 *tex;
     u32 *ot;
     s32 z;
@@ -19692,7 +19687,7 @@ void func_8004B63C(void) {
     s16 vol;
     s16 pan;
     s16 cx;
-    s8 c;
+    s16 c;
     s16 i;
 
     if (d->count < 32 && d->timer != 0) {
@@ -19779,9 +19774,11 @@ void func_8004B63C(void) {
                 prim->uv3 = *(u16 *)(tex + 0xC);
                 setlen(prim, 9);
                 prim->code = 0x2C;
-                c = p->life * 4;
+                c = p->life;
                 if (p->life > 16) {
                     c = 0x40;
+                } else {
+                    c <<= 2;
                 }
                 prim->r0 = c;
                 prim->g0 = c;
@@ -19804,7 +19801,6 @@ void func_8004B63C(void) {
     }
     D_800A3374 = prim;
 }
-#endif
 
 typedef struct {
     u8 pad0[8];
