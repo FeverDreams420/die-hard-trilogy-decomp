@@ -54,7 +54,8 @@ CASFLAGS := $(ASFLAGS) -O1
 # 0x80044844 copies "GROUP" with lw/lh, DH1 0x800204F0 a 7-byte string);
 # the other files keep -fno-builtin until one of them shows the same.
 BUILTIN  := -fno-builtin
-$(BUILD)/src/dh1/dh1.c.o $(BUILD)/src/dh2/dh2.c.o $(BUILD)/src/dh3/dh3.c.o: BUILTIN :=
+$(BUILD)/src/dh1/main.c.o $(BUILD)/src/dh1/dh1.c.o $(BUILD)/src/dh1/end.c.o \
+$(BUILD)/src/dh2/dh2.c.o $(BUILD)/src/dh3/dh3.c.o: BUILTIN :=
 ASPSX_VER := 2.34
 # DH2 and DH3 expand symbol+register loads and stores as lui/addiu/addu/op 0(at)
 # (for example lhu in 0x80065328 of DH2), the ASPSX 2.21 form; DH1 has only the

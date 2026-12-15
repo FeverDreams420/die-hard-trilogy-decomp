@@ -30,10 +30,29 @@ The `.sdata` users run in code order across the whole game (0x800B54FE at 0x8002
 
 ## DH1
 
-No forced boundaries: every `.sdata` and `.sbss` variable is reached either only through `$gp` or only through `lui`. Three stuck functions point at boundaries that the binary doesn't place yet (`docs/stuck.md`):
+No variable forces a boundary: every `.sdata` and `.sbss` variable is reached either only through `$gp` or only through `lui`, and each of the 23 `$gp` variables has all its users close together. Two pairs of functions can't share a file, though, and they place two boundaries. The game code is split there into three files:
 
-- 0x8002186C and 0x80020F08 need different declarations of the pool counts at 0x801F759C.
-- 0x80044470, 0x80044B74 and 0x80044E9C read `D_801F7D50` without `volatile`, while nine render functions need it `volatile`.
+| Boundary | Window | Evidence | Cut |
+| --- | --- | --- | --- |
+| main / game | after 0x80020F08, at or before 0x8002186C | 0x8002186C matches only with the pool counts at 0x801F759C declared as one struct; 0x80020F08 matches only with them as separate arrays. | 0x80021264, *provisional*: the fewest calls cross it (182 `jal`s, against 230 or more for the other seven starts in the window). |
+| game / end file | after 0x80039858, at or before 0x8005CD6C | 0x8005CD6C and 0x80039858 have the same `s16 anims[5]` initializer, and GCC emits one copy per file. 0x80039858 uses the copy at 0x8007A9E0, 0x8005CD6C its own at `D_8007B2A8`, so they were compiled separately. | 0x8005CD64, *provisional*: the fewest calls cross it (357). |
+
+The string, jump-table and initializer stream agrees with both cuts. It runs in code order, and each file's references form one block:
+
+| File | Code | Functions | Stream references | `.sdata` |
+| --- | --- | --- | --- | --- |
+| `src/dh1/main.c` | 0x8001E470 | 37 | 0x8007A734..0x8007A83C | 0x800A29EC..0x800A2A10 |
+| `src/dh1/dh1.c` | 0x80021264 | 459 | 0x8007A848..0x8007B290 | 0x800A2A10..0x800A2B5C |
+| `src/dh1/end.c` (name provisional) | 0x8005CD64 | 133 | 0x8007B2A8..0x8007B708 | 0x800A2B5C..0x800A2D00 |
+
+The end file's stream starts with `D_8007B2A8`, the initializer copy 0x8005CD6C needs. The `.sdata` blocks follow the `$gp` users: 0x800A29EC..0x800A2A0A are reached only from `main.c`, 0x800A2AB8..0x800A2B59 only from `dh1.c`, and 0x800A2B8D..0x800A2C08 only from the end file; the other items in each block are reached through `lui` pairs.
+
+The end file's `.rodata` and `.sdata` still carry data that belongs to the libraries. Its `.rodata` holds, after the game stream: the game stream (0x8007A6E4), PsyQ's strings (from 0x8007B714), the pad library's data (0x8007C208..0x8007C254), and the game tables (from 0x8007C268: `D_8007C268`, `D_8007C270`, `D_8007C394`, then 0x8007C3BC on). Its `.sdata` ends with PsyQ's item at 0x800A2C9C and the gun library's from 0x800A2CAC. The tables are reached through `lui` pairs, so one file can define them and the others name them through `extern`s, as in DH2.
+
+Other evidence:
+
+- 0x80044470, 0x80044B74 and 0x80044E9C read `D_801F7D50` without `volatile`, while nine render functions need it `volatile`. Declaring `D_801F7D50` as a one-member struct settled that inside one file, so it places no boundary.
+- `func_800293F0` returns a full word (`sra $v0, $v0, 3` on a 32-bit minimum). None of its callers among 0x8002B674, 0x8002BC04, 0x8002C1D4, 0x8002C758, 0x8002EF40, 0x80030154 and 0x800308F8 sign-extends the result, but the matched 0x8003072C and 0x80030EA4 need an `s16` prototype. Those two groups probably sat in different files too. They interleave (0x80030154 < 0x8003072C < 0x800308F8), so this needs more than a cut between neighbours; the first group could also have called it without a prototype.
 - 0x80039858's jump table is 8-byte aligned within its own file.
 
 ## Data layout
