@@ -10673,7 +10673,108 @@ INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_800577F8);
 
 INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_80057AB0);
 
-INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_80057E50);
+typedef struct {
+    SVECTOR pos;
+    SVECTOR v[4];
+    u8 u0, v0;
+    u8 u1, v1;
+    u8 u3, v3;
+    u8 u2, v2;
+    u16 tpage;
+    u16 clut;
+    SVECTOR rot;
+    s16 drx, dry, drz;
+    s16 pad42;
+    s16 vx, vy, vz;
+    s16 pad4A;
+    s16 bounces;
+    s16 floor;
+} Unk80057E50_Piece;
+
+typedef struct {
+    Unk80057E50_Piece piece[4];
+    u16 frame;
+} Unk80057E50;
+
+void func_80048B34(void *p, s32 a, s32 b, s32 c, s32 d);
+void func_80065F3C(s16 id, void *pos);
+
+void func_80057E50(void) {
+    Unk80057E50 *d = (Unk80057E50 *)D_800B6DE0->vals;
+    Unk80057E50_Piece *p;
+    Unk80057E50_Piece *q;
+    s16 visible = 0;
+    s16 k;
+
+    if ((u8 *)D_800B6B90 - D_800B6B28 > 0x1625F) {
+        goto kill;
+    }
+    PushMatrix();
+    q = &d->piece[d->frame = (d->frame + 1) & 3];
+    if (q->vy < -0x3C && q->bounces < 2) {
+        func_80048B34(q, 0x320, 0x190, 0x7D0, 3);
+    }
+    k = 4;
+    while (k--) {
+        p = &d->piece[k];
+        if (p->bounces < 2) {
+            D_800B72C0.vx = p->pos.vx - D_800B6E00.vx;
+            D_800B72C0.vy = p->pos.vy - D_800B6E00.vy;
+            D_800B72C0.vz = p->pos.vz - D_800B6E00.vz;
+            ApplyMatrix(&D_80169F78, &D_800B72C0, &D_801C9980);
+            func_8002702C(&p->rot, &D_801F9644);
+            MulMatrix2(&D_80169F78, &D_801F9644);
+            SetRotMatrix(&D_801F9644);
+            func_80085EA0(&D_801F9644, &D_801C9980);
+            SetTransMatrix(&D_801F9644);
+            D_800B6F30 = RotTransPers4(&p->v[0], &p->v[1], &p->v[2], &p->v[3], &D_800B6B90->xy0, &D_800B6B90->xy1, &D_800B6B90->xy3, &D_800B6B90->xy2, &D_800B6A90, &D_800B7198) - 0x20;
+            if (D_800B6F30 > 8 && !(D_800B7198 & ~0x1FFF)) {
+                ((POLY_FT4 *)D_800B6B90)->u0 = p->u0;
+                ((POLY_FT4 *)D_800B6B90)->v0 = p->v0;
+                ((POLY_FT4 *)D_800B6B90)->u1 = p->u1;
+                ((POLY_FT4 *)D_800B6B90)->v1 = p->v1;
+                ((POLY_FT4 *)D_800B6B90)->u3 = p->u3;
+                ((POLY_FT4 *)D_800B6B90)->v3 = p->v3;
+                ((POLY_FT4 *)D_800B6B90)->u2 = p->u2;
+                ((POLY_FT4 *)D_800B6B90)->v2 = p->v2;
+                D_800B6B90->clut = p->clut;
+                visible = -1;
+                D_800B6B90->tpage = p->tpage;
+                D_800B6F30 -= 0x80;
+                if (D_800B6F30 > 0) {
+                    AddPrim(D_800B7018 + (D_800B6F30 >> 3), D_800B6B90++);
+                }
+            }
+            p = &d->piece[k];
+            p->pos.vy += p->vy * D_800B639E;
+            p->pos.vx += p->vx * D_800B639E;
+            p->pos.vz += p->vz * D_800B639E;
+            if (p->pos.vy < p->floor) {
+                p->vy = func_800754C8(0x30);
+                p->vx = func_800754C8(0x30) - 0x18;
+                p->vz = func_800754C8(0x30) - 0x18;
+                p->drx = func_800754C8(0x100) - 0x80;
+                p->dry = func_800754C8(0x100) - 0x80;
+                p->drz = func_800754C8(0x100) - 0x80;
+                p->pos.vy = p->floor;
+                p->bounces++;
+                if (k == 0) {
+                    func_80065F3C(0x4A, d);
+                }
+            }
+            d->piece[k].vy -= D_800B639E * 2;
+            d->piece[k].rot.vx += d->piece[k].drx;
+            d->piece[k].rot.vy += d->piece[k].dry;
+            d->piece[k].rot.vz += d->piece[k].drz;
+        }
+    }
+    PopMatrix();
+    if (visible) {
+        return;
+    }
+kill:
+    func_8007345C();
+}
 
 INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_80058338);
 
