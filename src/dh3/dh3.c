@@ -9248,20 +9248,76 @@ void func_80047CD4(s16 rot, Unk80035974 *p) {
     p->xy2 = xy[(rot + 3) & 3];
 }
 
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_80047D78);
-
-void func_80047FF8(SVECTOR *a, SVECTOR *b, SVECTOR *out) {
-    out->vx = a->vx + b->vx;
-    out->vy = a->vy + b->vy;
-    out->vz = a->vz + b->vz;
-}
-
 typedef struct {
     int *p;
     int pad[3];
 } Entry16;
 
 extern Entry16 *D_800B66AC;
+
+typedef struct {
+    SVECTOR v[27];
+} Unk80047D78_Frame;
+
+typedef struct {
+    s32 unk0;
+    s32 count;
+    u8 pad8[0x10];
+    Unk80047D78_Frame frames[1];
+} Unk80047D78;
+
+extern SVECTOR D_800B66BC;
+extern SVECTOR D_800B66C4;
+extern SVECTOR D_800B6594;
+extern VECTOR D_801F76D0;
+extern MATRIX D_801FA428;
+extern MATRIX *func_8002CCB4(SVECTOR *r, MATRIX *m);
+
+void func_80047D78(s16 idx) {
+    Unk80047D78 *anim = (Unk80047D78 *)D_800B66AC[idx].p;
+    Unk80047D78_Frame *f;
+    s32 dz;
+    s32 dx;
+    s16 n;
+    s16 j;
+
+    dx = 0;
+    dz = 0;
+    n = anim->count;
+    while (n--) {
+        f = &anim->frames[n];
+        dx += f->v[20].vx - f->v[14].vx;
+        dz += f->v[20].vz - f->v[14].vz;
+    }
+    D_800B66BC.vx = dx / anim->count;
+    D_800B66BC.vz = dz / anim->count;
+    D_800B66C4.vx = 0;
+    D_800B66C4.vz = 0;
+    D_800B6594.vy = 0x400 - func_800284CC(&D_800B66BC, &D_800B66C4);
+    D_800B6594.vx = 0;
+    D_800B6594.vz = 0;
+    func_8002CCB4(&D_800B6594, &D_801FA428);
+    n = anim->count;
+    while (n--) {
+        f = &anim->frames[n];
+        anim->frames[n].v[26].vx = 0;
+        j = 25;
+        do {
+            ApplyMatrix(&D_801FA428, &f->v[j], &D_801F76D0);
+            f->v[j].vx = D_801F76D0.vx;
+            f->v[j].vy = D_801F76D0.vy;
+            f->v[j].vz = D_801F76D0.vz;
+        } while (j--);
+        anim->frames[n].v[26].vy = func_800284CC(&f->v[4], &f->v[8]) + 0x400;
+    }
+}
+
+
+void func_80047FF8(SVECTOR *a, SVECTOR *b, SVECTOR *out) {
+    out->vx = a->vx + b->vx;
+    out->vy = a->vy + b->vy;
+    out->vz = a->vz + b->vz;
+}
 
 typedef struct {
     u8 pad[0x20];
