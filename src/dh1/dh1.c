@@ -11894,10 +11894,6 @@ extern void func_8003B04C(void);
 extern s32 func_80043B6C();
 extern u8 *D_800A32EC;
 
-// NON_MATCHING: case 3: the original copies sub->unk0 into a0 (move in the beq delay slot) before the e*2 index math; ours reuses the load register
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_8003A8A4);
-#else
 void func_8003A8A4(void) {
     Obj8003A8A4 *obj = (Obj8003A8A4 *)D_800A317C->vals;
     Unk8003A8A4_Sub *sub;
@@ -11911,7 +11907,6 @@ void func_8003A8A4(void) {
     s32 dist;
     s32 step;
     s32 tmp[2];
-    SVECTOR unused2;
     s16 a;
     s16 e;
     s16 n;
@@ -12019,11 +12014,11 @@ void func_8003A8A4(void) {
             func_8003BA6C();
             if (sub->unk0 != -1) {
                 e = sub->unk0;
-                n = e * 2 + 1;
-                k = e * 2;
+                n = (e << 1) + 1;
+                k = e << 1;
                 src = D_800A32EC;
-                hdr = (s32 *)src;
-                src += hdr[k];
+                src += ((s32 *)D_800A32EC)[k];
+                hdr = (s32 *)D_800A32EC;
                 sub->count = hdr[n];
                 for (i = 0; i < ((s32 *)D_800A32EC)[n]; i++) {
                     sub->path[i] = *src++;
@@ -12093,7 +12088,6 @@ void func_8003A8A4(void) {
         obj->unkBE = 0;
     }
 }
-#endif
 
 extern const s16 D_8007C550[];
 extern void func_800495F8(void);
