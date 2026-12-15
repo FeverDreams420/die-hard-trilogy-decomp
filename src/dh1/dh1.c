@@ -26379,10 +26379,6 @@ void func_80059540(Unk800360C8 *obj, s16 idx, s16 arg) {
     obj->unk4A = 0;
 }
 
-// NON_MATCHING: the sign test of D_800A7A28.unk0 reads with lhu and shifts by 15 instead of lh and 31 (2 lines)
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_8005963C);
-#else
 typedef struct {
     s16 dx, dz, ang;
 } Unk8005963C_Off;
@@ -26416,6 +26412,7 @@ void func_8005963C(void *arg0, void *arg1, Unk800584A4 *self) {
     SVECTOR unused;
     s32 i;
     s16 a;
+    s32 x;
 
     if (obj->unk2A == 0) {
         return;
@@ -26461,7 +26458,8 @@ void func_8005963C(void *arg0, void *arg1, Unk800584A4 *self) {
         sub->unk10 = 0x80;
         sub->unk16 = 0x80;
         sub->unk14++;
-        a = D_800A7A28[obj->unkB2].unk0 < 0;
+        x = D_800A7A28[obj->unkB2].unk0;
+        a = x < 0;
         i = a;
         if (D_800A7A28[obj->unkB2].unk4 < 0) {
             i = a | 2;
@@ -26530,7 +26528,6 @@ void func_8005963C(void *arg0, void *arg1, Unk800584A4 *self) {
     }
     func_80042538((Obj *)&obj->unk7C);
 }
-#endif
 
 typedef struct {
     s16 unk0;
