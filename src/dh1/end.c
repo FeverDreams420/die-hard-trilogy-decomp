@@ -1218,15 +1218,9 @@ typedef struct {
 void func_8005CA98(Unk8005CA98 *obj);
 void func_8005CB00(Unk8005B554 *obj);
 
-INCLUDE_RODATA("asm/dh1/nonmatchings/end", D_8007B2A8);
-
 void func_8005CD64(Unk8005B554 *obj) {
 }
 
-// NON_MATCHING: matches (score 0) once dh1.c is split: its anims initializer is identical to the one in func_80039858, and GCC emits one copy per file, so ours reads 0x8007A9E0 instead of D_8007B2A8, 1 line
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/end", func_8005CD6C);
-#else
 extern s16 D_801C1ED4[];
 
 void func_8005CD6C(Unk8005B554 *obj) {
@@ -1341,7 +1335,6 @@ void func_8005CD6C(Unk8005B554 *obj) {
         func_8004FB78(params);
     }
 }
-#endif
 
 s32 func_8005D170(Unk8005B554 *obj) {
     switch (obj->unk2C) {
