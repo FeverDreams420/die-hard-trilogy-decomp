@@ -47,7 +47,18 @@ The string, jump-table and initializer stream agrees with both cuts. It runs in 
 
 The end file's stream starts with `D_8007B2A8`, the initializer copy 0x8005CD6C needs. The `.sdata` blocks follow the `$gp` users: 0x800A29EC..0x800A2A0A are reached only from `main.c`, 0x800A2AB8..0x800A2B59 only from `dh1.c`, and 0x800A2B8D..0x800A2C08 only from the end file; the other items in each block are reached through `lui` pairs.
 
-The end file's `.rodata` and `.sdata` still carry data that belongs to the libraries. Its `.rodata` holds, after the game stream: the game stream (0x8007A6E4), PsyQ's strings (from 0x8007B714), the pad library's data (0x8007C208..0x8007C254), and the game tables (from 0x8007C268: `D_8007C268`, `D_8007C270`, `D_8007C394`, then 0x8007C3BC on). Its `.sdata` ends with PsyQ's item at 0x800A2C9C and the gun library's from 0x800A2CAC. The tables are reached through `lui` pairs, so one file can define them and the others name them through `extern`s, as in DH2.
+After the game stream, the data up to `$gp` belongs to the libraries and to the game's initialised tables:
+
+| Range | Section | File | Evidence |
+| --- | --- | --- | --- |
+| 0x8007B714..0x8007C208 | `.rodata` | `psyq.c` | PsyQ's strings and jump tables, used only by the PsyQ code |
+| 0x8007C208..0x8007C268 | `.data` | `gun.c` | the pad library's data, used only by the gun code |
+| 0x8007C268..0x8007C3BC | `.data` | `main.c` | `D_8007C268` (used by all three game files), then `D_8007C270`/`D_8007C394`, used only by `main.c` |
+| 0x8007C3BC..0x80085370 | `.data` | `dh1.c` | *provisional*: the tables are reached through `lui` pairs, so their users don't fix the owner |
+| 0x80085370..0x8008B378 | `.data` | `end.c` | *provisional*: starts with the first table only the end file uses, and ends with the floor names (`RECEPTION` .. `EXTRA LIFE`) |
+| 0x8008B378..0x800A29EC | `.data` | `psyq.c` | PsyQ's data, starting with the section table at 0x8008B384 (0x8001D500, 0x8007C208, ...) |
+
+The small data after the end file's own items stays in `end.c` for now: PsyQ's item at 0x800A2C9C and the pad library's from 0x800A2CAC. In `.sdata` the pad items come after PsyQ's, while in `.data` the pad block comes first, so one link order can't make them `gun.c`'s own small data.
 
 Other evidence:
 

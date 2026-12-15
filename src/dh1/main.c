@@ -1484,3 +1484,9 @@ void func_80020F08(void) {
     }
     D_800A79CC = 0;
 }
+
+INCLUDE_DATA("asm/dh1/nonmatchings/main", D_8007C268);
+
+INCLUDE_DATA("asm/dh1/nonmatchings/main", D_8007C270);
+
+INCLUDE_DATA("asm/dh1/nonmatchings/main", D_8007C394);

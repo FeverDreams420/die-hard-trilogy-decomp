@@ -27828,3 +27828,185 @@ void func_8005CB00(Unk8005B554 *obj) {
     }
     func_8005B198(obj);
 }
+
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1", D_8007C3BC);
+
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1", D_8007C3CC);
+
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1", D_8007C42C);
+
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1", D_8007C434);
+
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1", D_8007C450);
+
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1", D_8007C4FC);
+
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1", D_8007C500);
+
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1", D_8007C550);
+
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1", D_8007C560);
+
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1", D_8007C570);
+
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1", D_8007C580);
+
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1", D_8007C590);
+
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1", D_8007C6F0);
+
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1", D_8007C730);
+
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1", D_8007C734);
+
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1", D_8007F528);
+
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1", D_8007F9A8);
+
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1", D_8007FB14);
+
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1", D_8007FC48);
+
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1", D_8007FDB4);
+
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1", D_8007FF40);
+
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1", D_8007FF9C);
+
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1", D_8007FFB4);
+
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1", D_80080000);
+
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1", D_8008001C);
+
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1", D_8008008C);
+
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1", D_8008009C);
+
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1", D_8008011C);
+
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1", D_80080254);
+
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1", D_8008041C);
+
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1", D_80080420);
+
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1", D_80080424);
+
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1", D_800804BC);
+
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1", D_800804C0);
+
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1", D_800804C4);
+
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1", D_8008055C);
+
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1", D_80080574);
+
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1", D_80080594);
+
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1", D_80080598);
+
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1", D_80080614);
+
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1", D_80080618);
+
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1", D_8008065C);
+
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1", D_80080660);
+
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1", D_800806BC);
+
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1", D_800806C0);
+
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1", D_800806C4);
+
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1", D_800806C8);
+
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1", D_8008073C);
+
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1", D_80080740);
+
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1", D_80080744);
+
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1", D_80080748);
+
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1", D_800807BC);
+
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1", D_800807C4);
+
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1", D_800807D4);
+
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1", D_800807D8);
+
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1", D_80080994);
+
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1", D_800809E4);
+
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1", D_80080A18);
+
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1", D_80080A4C);
+
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1", D_80080A50);
+
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1", D_80080A54);
+
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1", D_80080AEC);
+
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1", D_80080AF0);
+
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1", D_80080AF4);
+
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1", D_80080B8C);
+
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1", D_80080BB8);
+
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1", D_80080C38);
+
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1", D_80080CB8);
+
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1", D_80080CD8);
+
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1", D_80080D38);
+
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1", D_80080DA0);
+
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1", D_80080DB0);
+
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1", D_80080E30);
+
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1", D_80080E68);
+
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1", D_80080E78);
+
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1", D_80080E88);
+
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1", D_80080EF4);
+
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1", D_80080F24);
+
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1", D_80084B64);
+
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1", D_80084C74);
+
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1", D_80084D84);
+
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1", D_80084DD0);
+
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1", D_80084E94);
+
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1", D_80084FA4);
+
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1", D_800850B4);
+
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1", D_800851C4);
+
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1", D_800851C8);
+
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1", D_8008523C);
+
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1", D_80085250);
+
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1", D_80085254);
+
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1", D_800852B0);

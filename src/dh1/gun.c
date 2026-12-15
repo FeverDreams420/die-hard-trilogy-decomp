@@ -736,3 +736,21 @@ s32 check_machine(void) {
     return -1;
 }
 #endif
+
+INCLUDE_DATA("asm/dh1/nonmatchings/gun", D_8007C208);
+
+INCLUDE_DATA("asm/dh1/nonmatchings/gun", D_8007C20C);
+
+INCLUDE_DATA("asm/dh1/nonmatchings/gun", D_8007C230);
+
+INCLUDE_DATA("asm/dh1/nonmatchings/gun", D_8007C234);
+
+INCLUDE_DATA("asm/dh1/nonmatchings/gun", D_8007C23C);
+
+INCLUDE_DATA("asm/dh1/nonmatchings/gun", D_8007C240);
+
+INCLUDE_DATA("asm/dh1/nonmatchings/gun", D_8007C244);
+
+INCLUDE_DATA("asm/dh1/nonmatchings/gun", D_8007C250);
+
+INCLUDE_DATA("asm/dh1/nonmatchings/gun", D_8007C254);
