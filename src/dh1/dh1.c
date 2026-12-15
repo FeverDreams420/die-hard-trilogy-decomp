@@ -33686,7 +33686,7 @@ void func_80066C6C(Unk80066C6C *obj) {
     }
 }
 
-// NON_MATCHING: register allocation, sine loads (97 lines)
+// NON_MATCHING: register allocation (two extra saved registers) and sine loads; locals at the original offsets
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_80066D40);
 #else
@@ -33751,10 +33751,12 @@ void func_80066D40(void) {
     SVECTOR off = D_800A2BF0;
     SVECTOR unused = D_800A2BF8;
     SVECTOR base = D_800A2C00;
+    VECTOR v;
     SVECTOR mv;
     SVECTOR tgt;
     SVECTOR out;
     Unk80032344 m;
+    char buf[144];
     SVECTOR *p;
     char *s;
     s32 a;
