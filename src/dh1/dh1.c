@@ -20011,14 +20011,10 @@ typedef struct {
     s16 unk136;
 } Unk8004C38C;
 
-// NON_MATCHING: only the dead dist * 2 in the delay slot of the range test is missing (the unused clamp of t is deleted), 2 lines
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_8004C104);
-#else
 s32 func_8004C104(SVECTOR *pos, Unk8004C38C *d, s16 phase) {
     Unk8004C38C *vals = (Unk8004C38C *)D_800A317C->vals;
     s16 dist = func_8002A35C((Unk8002A35C *)pos, (Unk8002A35C *)d);
-    s16 t;
+    u16 t;
 
     if (dist > 200) {
         return -1;
@@ -20030,7 +20026,6 @@ s32 func_8004C104(SVECTOR *pos, Unk8004C38C *d, s16 phase) {
     pos->vy = d->pad2 + ((vals->unk132 * phase) >> 12);
     return 0;
 }
-#endif
 
 extern void SetDrawMode(DR_MODE *p, s32 dfe, s32 dtd, s32 tpage, RECT *tw);
 extern u16 D_801C098A;
