@@ -18056,14 +18056,6 @@ void func_800474AC(void) {
 INCLUDE_RODATA("asm/dh1/nonmatchings/dh1", jtbl_8007AE50);
 #endif
 
-INCLUDE_RODATA("asm/dh1/nonmatchings/dh1", D_8007AE78);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/dh1", D_8007AE88);
-
-// NON_MATCHING: registers in the path-table copy and the struct copy loop; the original loads the step offsets with lhu and schedules the unkE6 store later (38 lines)
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_80047B68);
-#else
 typedef struct {
     s16 unk0;
     s16 unk2;
@@ -18146,7 +18138,6 @@ void func_80047B68(void) {
     u8 *path;
     s32 *src;
     s32 *dst;
-    u16 k;
     s16 dir;
     s16 i;
 
@@ -18166,14 +18157,15 @@ void func_80047B68(void) {
         n = sub->unk0;
         ofs = n << 1;
         cnt = ofs + 1;
+        path = D_800A32EC;
+        path += ((s32 *)D_800A32EC)[ofs];
         sub->unk14 = ((s32 *)D_800A32EC)[cnt];
-        path = D_800A32EC + ((s32 *)D_800A32EC)[ofs];
         for (i = 0; i < ((s32 *)D_800A32EC)[cnt]; i++) {
             sub->path[i] = *path++;
         }
         obj->unkD6 = sub->path[0];
-        obj->unkE6 = 1;
         obj->unkDC = sub->path[1];
+        obj->unkE6 = 1;
     }
     func_8004379C(obj->unkD6, (SVECTOR *)obj);
     sub->unk4 *= 30;
@@ -18184,7 +18176,7 @@ void func_80047B68(void) {
 
     src = (s32 *)obj;
     dst = (s32 *)child;
-    for (k = 0; k < sizeof(Obj80047B68) / 4; k++) {
+    for (i = 0; (u16)i < sizeof(Obj80047B68) / 4; i++) {
         *dst++ = *src++;
     }
     sub->unk10 = (struct Task *)task;
@@ -18232,7 +18224,6 @@ void func_80047B68(void) {
     }
     D_800A317C->func = func_800474AC;
 }
-#endif
 
 extern void func_8004916C(Unk80045164 *obj, s32 dist);
 
