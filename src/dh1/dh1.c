@@ -19647,7 +19647,7 @@ typedef struct {
     u16 pad26;
 } Unk80059DB8_Prim;
 
-// NON_MATCHING: the original copies life before shifting it into the delay slot, and fills the first life test's delay slot with i + 1 (3 lines)
+// NON_MATCHING: the original loads life once (lh) and copies it, so the shift fills the slti/bnez delay slot; an s16 life local with c = life; ... else c <<= 2 gives the copy but loads with lhu + sll/sra (2 lines)
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_8004B63C);
 #else
@@ -19759,8 +19759,7 @@ void func_8004B63C(void) {
     SetTransMatrix(&D_801C0B64);
     RotTransPers((SVECTOR *)d, (s32 *)sxy, &D_800A2EFC, &D_800A3394);
     cx = sxy[0];
-    i = 0;
-    do {
+    for (i = 0; i < 32; i++) {
         p = &d->part[i];
         if (p->life != 0) {
             z = RotTransPers((SVECTOR *)p, (s32 *)sxy, &D_800A2EFC, &D_800A3394) >> 1;
@@ -19808,8 +19807,7 @@ void func_8004B63C(void) {
             }
             p->size += 0x300;
         }
-        i++;
-    } while (i < 32);
+    }
     D_800A3374 = prim;
 }
 #endif
