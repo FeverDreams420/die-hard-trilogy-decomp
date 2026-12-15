@@ -13194,10 +13194,6 @@ INCLUDE_RODATA("asm/dh1/nonmatchings/dh1", D_8007AB0C);
 
 INCLUDE_RODATA("asm/dh1/nonmatchings/dh1", D_8007AB28);
 
-// NON_MATCHING: registers only (3 lines): the original keeps the memset counter in $t0, the register it also gives j
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_8003D280);
-#else
 typedef struct {
     s16 x, y, z;
     u8 pad6[2];
@@ -13292,7 +13288,6 @@ void func_8003D280(void) {
     struct Task *self;
     Unk800A30B4 *e;
     u32 *p;
-    u16 t;
     s16 i;
     s16 j;
     s16 *vals;
@@ -13319,11 +13314,11 @@ void func_8003D280(void) {
         }
         obj = (Unk8003D280_Obj *)task->vals;
         p = (u32 *)obj;
-        t = 0;
+        j = 0;
         do {
             *p++ = 0;
-            t++;
-        } while (t < 0x59);
+            j++;
+        } while ((u16)j < 0x59);
         obj->type = spawn->type;
         obj->x = d->pos[i].vx;
         obj->y = d->pos[i].vy;
@@ -13457,11 +13452,6 @@ void func_8003D280(void) {
         }
     }
 }
-#endif
-
-#ifndef NON_MATCHING
-INCLUDE_RODATA("asm/dh1/nonmatchings/dh1", jtbl_8007AB40);
-#endif
 
 INCLUDE_RODATA("asm/dh1/nonmatchings/dh1", D_8007AB8C);
 

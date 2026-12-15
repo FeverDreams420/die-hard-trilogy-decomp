@@ -425,6 +425,7 @@ Patterns that turned a near-miss into a match. Each names the DH1 function where
 | The parameter register itself advanced in place (`addiu a1,a1,8`) and a copy kept for the header (`move v1,a1`) | Reassign the parameter: `dst = (Model *)f; f = dst->faces;` with `f` the parameter, or `f = (Face *)((u8 *)f + 8)` (DH2 0x80031DA8, 0x80031FBC) |
 | A loop's strength-reduced pointer built from the source pointer (`t2 + 0x12`) where ours folds it into the original argument (`a0 + 0x26`) | Advance a word pointer parameter: `n = src[3]; nv = src[4]; src += 5;` (DH2 0x80031FBC, DH3 0x8003A440) |
 | A second loop counter copied from a count that stays live (`beqz t6` / `addiu a3,t6,-1`) | `i = nv; while (i-- != 0)` instead of `while (nv-- != 0)` |
+| A clear loop's counter (`addiu`/`andi 0xffff`/`sltiu`) in the same odd register (`t0`) as a later `s16` loop counter, ours in `a0` | Reuse the later counter for the clear: `j = 0; do { *p++ = 0; j++; } while ((u16)j < 0x59);` instead of a separate `u16 t` (DH1 0x8003D280) |
 | Several indices loaded through one register (`v1` or `s0`) across a face loop | One `s32 k` reused for every index: `k = f->v[0]; f->v[0] = &verts[k]; k = f->v[1]; ...` (DH3 0x8003A440, DH2 0x8003239C) |
 | `lh` then `sra` where ours narrows to `lhu`/`sll 16`/`sra 16+n` for a value stored to 16 bits | Write the shift as a product: `(v.vx * 0x800) >> 12`, `(tbl[a] * 16) >> 8` (DH2 0x8004EB78, 0x80024EBC, DH1 0x800328C0, DH3 0x8006D6A4) |
 | `ori` versus `addiu` for a `+ 0x1F` on a value whose low bits are zero | The original wrote `v | 0x1F` |
