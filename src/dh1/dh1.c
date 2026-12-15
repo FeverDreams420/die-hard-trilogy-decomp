@@ -20680,7 +20680,7 @@ void func_8004D650(void) {
     }
 }
 
-// NON_MATCHING: face fields are addressed from the model base in the original; stack slots and registers, about 125 lines
+// NON_MATCHING: registers only: tilt must outrank t (they swap s1/s2) and the copy of obj from a0 comes later, 8 lines
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_8004DA48);
 #else
@@ -20689,19 +20689,39 @@ extern s32 D_801D70F0[];
 extern s16 func_80023E80(void *obj, s32 *a, s32 *b);
 extern struct Task *func_80021358(void (*fn)(), s16 flags, s16 size);
 
-void func_8004DA48(void *obj, s16 *rot, s32 model, s32 vx, s32 vy, s32 vz, s32 scale, s32 speed, s32 tilt) {
+typedef struct {
+    SVECTOR *v[4];
+    u16 tex;
+    s16 flags;
+} Unk8004DA48_Face;
+
+typedef struct {
+    u8 pad0[6];
+    s16 nfaces;
+    Unk8004DA48_Face faces[1];
+} Unk8004DA48_Model;
+
+void func_8004DA48(obj, rot, model, vx, vy, vz, scale, speed, tilt)
+void *obj;
+s16 *rot;
+s32 model;
+s16 vx;
+s16 vy;
+s16 vz;
+s32 scale;
+s16 speed;
+s32 tilt;
+{
     Unk8002A35C *pos = obj;
     VECTOR out;
     VECTOR sc;
     SVECTOR dir;
     s32 tmp;
-    s16 ty = vy;
-    s16 tz = vz;
     struct Task *t;
     Unk8004D650 *d;
-    Unk80022D60_Face *f;
+    Unk8004DA48_Face *f;
     SVECTOR **v;
-    s16 idx;
+    s32 idx;
     s16 i, k, sp;
 
     t = func_80021358(func_8004D650, 3, 0x36C);
@@ -20727,9 +20747,11 @@ void func_8004DA48(void *obj, s16 *rot, s32 model, s32 vx, s32 vy, s32 vz, s32 s
     d->model = (u8 *)D_801D70F0[(s16)model];
     do {
         do {
-            idx = func_8001E9DC(*(s16 *)(d->model + 6));
-            f = (Unk80022D60_Face *)(d->model + 8) + idx;
-        } while ((*(u16 *)&f->type & 0x1F) >= 9 || (*(u16 *)&f->type & 2) || f->v[3] == (SVECTOR *)-1);
+            idx = func_8001E9DC(((Unk8004DA48_Model *)d->model)->nfaces);
+        } while ((((Unk8004DA48_Model *)d->model)->faces[(s16)idx].flags & 0x1F) >= 9 ||
+                 (((Unk8004DA48_Model *)d->model)->faces[(s16)idx].flags & 2) ||
+                 ((Unk8004DA48_Model *)d->model)->faces[(s16)idx].v[3] == (SVECTOR *)-1);
+        f = &((Unk8004DA48_Model *)d->model)->faces[(s16)idx];
         v = f->v;
         func_8004D4A0((Unk8004D4A0 *)v, &dir);
         func_8004D360(&dir);
@@ -20739,16 +20761,16 @@ void func_8004DA48(void *obj, s16 *rot, s32 model, s32 vx, s32 vy, s32 vz, s32 s
             d->pieces[i].v[k].vy = out.vy + pos->y;
             d->pieces[i].v[k].vz = out.vz + pos->z;
         }
-        d->tex[i] = ((Unk80022D60_Face *)(d->model + 8))[idx].tex;
-        sp = (s16)speed + func_8001E9DC((s16)speed);
+        d->tex[i] = ((Unk8004DA48_Model *)d->model)->faces[(s16)idx].tex;
+        sp = speed + func_8001E9DC(speed);
         d->vel[i].vx = vx + ((dir.vx * sp) >> 12);
-        d->vel[i].vy = ty + ((dir.vy * sp) >> 12);
-        d->vel[i].vz = tz + ((dir.vz * sp) >> 12);
+        d->vel[i].vy = vy + ((dir.vy * sp) >> 12);
+        d->vel[i].vz = vz + ((dir.vz * sp) >> 12);
         k = 3;
         do {
             d->pieces[i].v[k].pad = d->vel[i].vy + func_8001E9DC(10);
         } while (k--);
-    } while (--i != 0);
+    } while (i--);
     PopMatrix();
 }
 #endif
