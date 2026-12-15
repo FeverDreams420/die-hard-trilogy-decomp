@@ -14445,10 +14445,6 @@ loop:
 }
 #endif
 
-// NON_MATCHING: scheduling only: x = d->unk0 + 1 is placed after the sra of dy instead of right after the d->unk2 store, 7 lines
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_80063580);
-#else
 typedef struct {
     s16 unk0;
     s16 unk2;
@@ -14491,7 +14487,7 @@ void func_80063580(void) {
     ScoreTable *t = (ScoreTable *)&D_800B6614->maps[D_800B6614->unk1780][0x1C0];
     s16 y;
     s32 dy;
-    s16 x;
+    s32 x;
 
     D_800B56A2 = 3;
     if (d->unk12-- < 0 && d->unk10 != 0) {
@@ -14505,18 +14501,18 @@ void func_80063580(void) {
     func_80061E48(d->unk0, d->unk2);
     y = d->unk2;
     d->unk2 = y + d->unkC;
-    x = d->unk0 + 1;
+    x = (u16)d->unk0 + 1;
     dy = y - d->unk2;
     dy >>= 1;
-    d->unk0 = x + ABS(dy);
+    x += ABS(dy);
+    d->unk0 = x;
     if (d->unk2 < 0xC8) {
         d->unk2 = 0xC8;
     }
     if (d->unk2 > d->unk6 && d->unkC >= -0x3F) {
         d->unkC--;
     }
-    y = d->unk6;
-    if (d->unk2 < y && d->unkC < 0x40) {
+    if (d->unk2 < d->unk6 && d->unkC < 0x40) {
         d->unkC++;
     }
     if (d->unkC == 0 && d->unkE == 0) {
@@ -14555,7 +14551,6 @@ void func_80063580(void) {
         func_800728A4();
     }
 }
-#endif
 
 typedef struct {
     s16 x;
