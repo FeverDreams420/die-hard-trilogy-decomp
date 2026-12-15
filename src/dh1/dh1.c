@@ -328,13 +328,13 @@ extern struct {
     s16 unk8;
     s32 left;
 } D_801D20B4;
-extern u8 *D_801F7724[];
-extern u8 *D_801F7924[];
-extern u8 *D_801F7B24[];
-extern u8 D_801F75A4[];
-extern u8 D_801F7624[];
-extern u8 D_801F76A4[];
-extern s16 D_801F759C[3];
+typedef struct {
+    s16 free[3];
+    s16 pad;
+    u8 used[3][0x80];
+    u8 *ptr[3][0x80];
+} Pools;
+extern Pools D_801F759C;
 extern s16 D_800A31EC;
 extern s16 D_800A3314;
 extern s16 D_800A31BC;
@@ -491,16 +491,16 @@ void func_80021554(void) {
         break;
     case 0:
     case 1:
-        D_801F75A4[D_800A317C->unk2F] = 0;
-        D_801F759C[0]++;
+        D_801F759C.used[0][D_800A317C->unk2F] = 0;
+        D_801F759C.free[0]++;
         break;
     case 2:
-        D_801F7624[D_800A317C->unk2F] = 0;
-        D_801F759C[1]++;
+        D_801F759C.used[1][D_800A317C->unk2F] = 0;
+        D_801F759C.free[1]++;
         break;
     case 3:
-        D_801F76A4[D_800A317C->unk2F] = 0;
-        D_801F759C[2]++;
+        D_801F759C.used[2][D_800A317C->unk2F] = 0;
+        D_801F759C.free[2]++;
         break;
     }
     D_800A317C->unk2E = 0xFF;
@@ -570,14 +570,6 @@ void func_8002182C(struct Task *task) {
     D_800A317C = saved;
 }
 
-// NON_MATCHING: registers in the three pool searches, about 25 lines. One struct at D_801F759C
-// (s16 free[3], pad, u8 used[3][0x80], u8 *ptr[3][0x80]) matches this function exactly, but then
-// func_80020F08 stores free[0] through lui/at instead of keeping the address in v0 (2 stores);
-// *free, free[4] and a one-element struct array don't change that. The two were probably in
-// different files with different declarations.
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_8002186C);
-#else
 s32 func_8002186C(s16 size) {
     struct Task *t = D_800A32C4;
     s16 i;
@@ -588,12 +580,12 @@ s32 func_8002186C(s16 size) {
         t->unk2F = 0xFF;
         return -1;
     }
-    if (size <= D_801D20B4.size[2] && D_801F759C[2] != 0) {
+    if (size <= D_801D20B4.size[2] && D_801F759C.free[2] != 0) {
         for (i = 0; i < D_801D20B4.count[2]; i++) {
-            if (D_801F76A4[i] == 0) {
-                D_801F76A4[i] = 0xFF;
-                D_801F759C[2]--;
-                t->vals = (Unk800A317CVals *)D_801F7B24[i];
+            if (D_801F759C.used[2][i] == 0) {
+                D_801F759C.used[2][i] = 0xFF;
+                D_801F759C.free[2]--;
+                t->vals = (Unk800A317CVals *)D_801F759C.ptr[2][i];
                 t->unk2E = 3;
                 t->unk2F = i;
                 if (D_800A31EC < size) {
@@ -606,12 +598,12 @@ s32 func_8002186C(s16 size) {
             }
         }
     }
-    if (size <= D_801D20B4.size[1] && D_801F759C[1] != 0) {
+    if (size <= D_801D20B4.size[1] && D_801F759C.free[1] != 0) {
         for (i = 0; i < D_801D20B4.count[1]; i++) {
-            if (D_801F7624[i] == 0) {
-                D_801F7624[i] = 0xFF;
-                D_801F759C[1]--;
-                t->vals = (Unk800A317CVals *)D_801F7924[i];
+            if (D_801F759C.used[1][i] == 0) {
+                D_801F759C.used[1][i] = 0xFF;
+                D_801F759C.free[1]--;
+                t->vals = (Unk800A317CVals *)D_801F759C.ptr[1][i];
                 t->unk2E = 2;
                 t->unk2F = i;
                 if (D_800A3314 < size) {
@@ -624,12 +616,12 @@ s32 func_8002186C(s16 size) {
             }
         }
     }
-    if (size <= D_801D20B4.size[0] && D_801F759C[0] != 0) {
+    if (size <= D_801D20B4.size[0] && D_801F759C.free[0] != 0) {
         for (i = D_801D20B4.count[0] - 1; i > 0; i--) {
-            if (D_801F75A4[i] == 0) {
-                D_801F75A4[i] = 0xFF;
-                D_801F759C[0]--;
-                t->vals = (Unk800A317CVals *)D_801F7724[i];
+            if (D_801F759C.used[0][i] == 0) {
+                D_801F759C.used[0][i] = 0xFF;
+                D_801F759C.free[0]--;
+                t->vals = (Unk800A317CVals *)D_801F759C.ptr[0][i];
                 t->unk2E = 1;
                 t->unk2F = i;
                 if (D_800A31BC < size) {
@@ -644,7 +636,6 @@ s32 func_8002186C(s16 size) {
     }
     return 0;
 }
-#endif
 
 typedef struct {
     s16 vx, vy, vz, pad;
