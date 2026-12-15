@@ -20039,10 +20039,6 @@ s32 func_8004C104(SVECTOR *pos, Unk8004C38C *d, s16 phase) {
 }
 #endif
 
-// NON_MATCHING: the level * 255 subtraction is scheduled after the D_800A3374 load, 2 lines
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_8004C19C);
-#else
 extern void SetDrawMode(DR_MODE *p, s32 dfe, s32 dtd, s32 tpage, RECT *tw);
 extern u16 D_801C098A;
 extern u16 D_801C0986;
@@ -20054,10 +20050,10 @@ void func_8004C19C(s32 level) {
     s32 t = ((s16)level * 255) >> 12;
     u8 c;
 
+    c = t;
     if (t < 0) {
         return;
     }
-    c = t;
     if (t > 255) {
         c = 255;
     }
@@ -20102,7 +20098,6 @@ void func_8004C19C(s32 level) {
     }
     D_800A3374 = mode;
 }
-#endif
 
 // NON_MATCHING: registers, the sine reads are narrowed to 16 bits in ours, and the |c| / 2 branch is laid out differently (about 55 lines)
 #ifndef NON_MATCHING
