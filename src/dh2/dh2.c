@@ -14144,7 +14144,111 @@ loop:
 }
 #endif
 
-INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_80069DC4);
+typedef struct {
+    s16 unk0;
+    s16 unk2;
+    s16 unk4;
+    s16 unk6;
+    u8 pad8[2];
+    s16 unkA;
+    s16 unkC;
+    s16 unkE;
+    s16 unk10;
+    s16 unk12;
+    s16 unk14;
+} Unk80069DC4;
+
+extern RECT D_800B6760;
+extern char D_800939F4[];
+extern u8 D_800B6400[];
+extern u8 D_800B63E8[];
+extern s16 D_800B73C8;
+extern volatile s32 D_800B6FB0[];
+extern s32 D_800B6FB4;
+extern void func_8006A434(void);
+extern void func_80067E08(void);
+extern void func_80063A00(void);
+extern void func_8007345C(void);
+extern void func_800735F8(s16 mask);
+extern void func_80076478(s32 x, s32 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
+
+void func_80069DC4(void) {
+    Unk80069DC4 *d = (Unk80069DC4 *)D_800B6DE0->vals;
+    RECT unused = D_800B6760;
+    ScoreTable *t = (ScoreTable *)&D_800B7370->maps[D_800B7370->unk1780][0xF0];
+    s16 y;
+    s32 dy;
+    s32 x;
+
+    D_800B73C8 = 8;
+    if ((s16)func_800622D4() != 0 || d->unk14-- < 0) {
+        if (D_800B72A0 == 4) {
+            if (D_800B7370->maps[D_800B7370->unk1780][2] == 100
+                && D_800B7370->maps[D_800B7370->unk1780][0xC] == D_800B7370->maps[D_800B7370->unk1780][2]
+                && D_800B7370->maps[D_800B7370->unk1780][0x16] == D_800B7370->maps[D_800B7370->unk1780][0xC]) {
+                D_800B6AA0 = 9;
+                return;
+            }
+            D_800B72A0 = 1;
+        }
+        if (D_800B6FB0[0] != 0 || D_800B6FB4 != 0) {
+            D_800B7370->unk178E = 0;
+        }
+        if (D_800B7370->unk178E != 0) {
+            D_800B6AA0 = 9;
+        } else {
+            D_800B6AA0 = 2;
+        }
+        D_800B6D38 = 0;
+        D_800B6B08 = 6;
+        func_800735F8(2);
+        t->last = -1;
+        func_8007345C();
+        return;
+    }
+    D_800B73C8 = 9;
+    D_800B639E = 3;
+    if (d->unk12-- < 0 && d->unk10 != 0) {
+        func_8006A434();
+        d->unk12 = 2;
+        d->unk10--;
+    }
+    func_80076478(0x100, 0x18, func_80078980(D_800939F4), 0xBB8, 0x578, D_800B6400, D_800B63E8);
+    func_800699F4(t, d->unk4);
+    d->unk4 = func_80025570(d->unk4, 0, 0x40);
+    func_8006851C(d->unk0, d->unk2);
+    D_800B73C8 = 10;
+    y = d->unk2;
+    d->unk2 = y + d->unkC;
+    x = (u16)d->unk0 + 1;
+    dy = y - d->unk2;
+    dy >>= 1;
+    x += ABS(dy);
+    d->unk0 = x;
+    if (d->unk2 < 0xC8) {
+        d->unk2 = 0xC8;
+    }
+    if (d->unk2 > d->unk6 && d->unkC >= -0x3F) {
+        d->unkC--;
+    }
+    if (d->unk2 < d->unk6 && d->unkC < 0x40) {
+        d->unkC++;
+    }
+    if (d->unkC == 0 && d->unkE == 0) {
+        d->unkE = -1;
+        d->unk6 = d->unk2;
+    }
+    if (d->unkA-- < 0) {
+        d->unkA = func_800754C8(60) + 30;
+        d->unk6 = func_800754C8(3048) + 200;
+        d->unkE = 0;
+    }
+    D_800B73C8 = 11;
+    func_80067E08();
+    D_800B73C8 = 12;
+    func_80063A00();
+    D_800B73C8 = 13;
+}
 
 INCLUDE_SDATA("asm/dh2/nonmatchings/dh2", D_800B6760);
 
