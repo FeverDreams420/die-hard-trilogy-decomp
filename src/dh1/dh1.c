@@ -22118,10 +22118,6 @@ extern void (*D_8007FF9C[])(Unk80032344_Face *f);
 extern void func_80051778(s16 id, s16 flag);
 extern void func_8005217C();
 
-// NON_MATCHING: case 1 break threads straight to the loop tail (the original branches to the j), s2/s3 swapped for f and i, D_800AAD64 base loaded before the row index
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_80050A98);
-#else
 void func_80050A98(void) {
     Unk800509D0_Data *d = (Unk800509D0_Data *)D_800A317C->vals;
     Unk80050A98_Player *p;
@@ -22155,11 +22151,11 @@ void func_80050A98(void) {
             d->unk4[i].vy += d->unk1BC[i];
             d->unk1BC[i] -= 4;
             d->unk194[i] += 0x48;
-            draw = -1;
             if (d->unk4[i].pad >= d->unk4[i].vy) {
                 d->unk4[i].vy = d->unk4[i].pad;
                 d->unk20C[i] = 2;
             }
+            draw = -1;
             break;
         case 2:
             d->unk194[i] = 0x1000;
@@ -22379,7 +22375,8 @@ void func_80050A98(void) {
                 D_8008009C[f->flags & 0x1F](f);
             } while (!((f++)->flags & 0x80));
         } else if (!(d->unk25C[i] & 1)) {
-            limit = (s32)((u8 *)&D_800AA8EC[D_800A333C] + 0x478);
+            limit = (s32)D_800AA8EC + 0x478;
+            limit += D_800A333C * sizeof(Unk800AA8EC);
             do {
                 if ((s32)D_800A30A4 >= limit) {
                     break;
@@ -22392,15 +22389,6 @@ void func_80050A98(void) {
     }
     PopMatrix();
 }
-#endif
-
-#ifndef NON_MATCHING
-INCLUDE_RODATA("asm/dh1/nonmatchings/dh1", jtbl_8007AEE0);
-#endif
-
-#ifndef NON_MATCHING
-INCLUDE_RODATA("asm/dh1/nonmatchings/dh1", jtbl_8007AF00);
-#endif
 
 typedef struct {
     s16 count;
