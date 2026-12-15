@@ -22659,7 +22659,7 @@ extern Unk80051AC0_Tbl D_800A2B04;
 extern s16 D_80080E68[];
 extern s16 D_80080E78[];
 extern void func_800547B0(short x, short y, int value, int d, int a, int b, int c);
-extern void func_80051DF8(u8 *model, SVECTOR *rot, VECTOR *scale);
+extern void func_80051DF8(Unk80022D60_Face *f, SVECTOR *rot, VECTOR *scale);
 extern void func_80070FBC(s32 a, s32 b);
 
 void func_80051AC0(void) {
@@ -22716,9 +22716,9 @@ void func_80051AC0(void) {
     func_800547B0(0xE6, 0x20, o->unkF6, 0x300, 0x140, (int)&c, (int)&c);
     PushMatrix();
     func_80070FBC(0xE6, 0x22);
-    func_80051DF8(d->part[0].model + 8, &d->part[0].rot, &d->part[0].scale);
+    func_80051DF8((Unk80022D60_Face *)(d->part[0].model + 8), &d->part[0].rot, &d->part[0].scale);
     func_80070FBC(0x5E, 0x22);
-    func_80051DF8(d->part[1].model + 8, &d->part[1].rot, &d->part[1].scale);
+    func_80051DF8((Unk80022D60_Face *)(d->part[1].model + 8), &d->part[1].rot, &d->part[1].scale);
     PopMatrix();
     h = D_800A33C4;
     func_80070FBC(0xA0, h >> 1);
@@ -22726,25 +22726,20 @@ void func_80051AC0(void) {
     d->part[1].rot.vy -= 0x20;
 }
 
-// NON_MATCHING: the copy of scale into s0 is scheduled first instead of into the RotMatrix delay slot, 3 lines
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_80051DF8);
-#else
 extern s32 D_800A2EFC;
 extern s32 D_800A326C;
 extern s32 D_800A3394;
 
-void func_80051DF8(u8 *model, SVECTOR *rot, VECTOR *scale) {
-    Unk80022D60_Face *f = (Unk80022D60_Face *)model;
+void func_80051DF8(Unk80022D60_Face *f, SVECTOR *rot, VECTOR *scale) {
     VECTOR pos;
     Unk8002CE64_Prim *p;
     Unk80022D60_FT3 *ft;
     u16 *tex;
     s16 mirror;
 
+    pos.vx = 0;
     pos.vy = 0;
     pos.vz = 0x1000;
-    pos.vx = 0;
     RotMatrix(rot, &D_801FB868);
     ScaleMatrix(&D_801FB868, scale);
     SetRotMatrix(&D_801FB868);
@@ -22830,11 +22825,6 @@ void func_80051DF8(u8 *model, SVECTOR *rot, VECTOR *scale) {
         }
     } while (!(*(u16 *)&(f++)->type & 0x80));
 }
-#endif
-
-#ifndef NON_MATCHING
-INCLUDE_RODATA("asm/dh1/nonmatchings/dh1", jtbl_8007AF60);
-#endif
 
 void func_8005217C(obj, n)
 Unk80045164 *obj;
