@@ -561,6 +561,7 @@ Patterns that turned a near-miss into a match. Each names the DH1 function where
 | In a run of field copies and constant stores, a loaded byte is stored straight after its `lbu` (with a `nop`) in the original, while ours sinks that store below the constant stores | Move the statement whose value is loaded last up next to the other copies, and put a later copy from another pointer (`obj->unkD6 = d->node;`) right after the table copy instead of at the end: the order of the loaded-value statements decides which stores the scheduler keeps in place | DH1 0x8003D280 |
 | A byte-indexed store into a halfword field array comes out as `addu v0,v0,s1` (index first), where the original has `addu v0,s1,v0` | Index the real array with an offset instead of taking the address of the field before it: `obj->unkF8[spawn->unkA - 1] = ...` instead of `(&obj->unkF6)[spawn->unkA] = ...` | DH1 0x8003D280 |
 | Two sine-table products computed before either is divided and stored, where ours stores `x0` before starting `y0` | Compute both into temporaries first (`x = ...; y = ...; x = x * k / z; y = y * k / z;`), then store (DH1 0x8006057C) |
+| Two primitive pointers stepping together (`move s0,s2` before the loop, both `addiu 0x28`), where ours adds a third register offset into the primitive (`addiu s0,s2,6`) and spills a local | Increment the field pointer inside the call, `AddPrim(ot, p++); prim++;`; `AddPrim(ot, p); p++; prim++;` makes loop strength reduction add the extra pointer (DH3 0x80066030) |
 
 ## PsyQ library settings
 
