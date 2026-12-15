@@ -20859,7 +20859,7 @@ void func_8004DFD0(void) {
     }
 }
 
-// NON_MATCHING: registers, scheduling and loop counter layout
+// NON_MATCHING: the continue path's i++ ends up shared in the loop branch delay slot; the original keeps its own copy before the jump (1 instruction)
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_8004E04C);
 #else
@@ -20925,7 +20925,7 @@ void func_8004E04C(void) {
     s16 c;
     s16 i;
     s16 k;
-    SVECTOR sv;
+    s16 n;
     u32 *ot;
 
     if (d->count == 0) {
@@ -20934,14 +20934,16 @@ void func_8004E04C(void) {
     limit = D_800AA8EC[D_800A333C].end;
     PushMatrix();
     limit -= 0x320;
-    for (i = 0; i < 64; i++) {
+    for (n = 64, i = 0; n != 0;) {
         if (d->active[i] == 0) {
+            n--;
+            i++;
             continue;
         }
         deb = &D_801D20F0[i];
         visible = 0;
-        k = 3;
-        do {
+        k = 4;
+        while (k--) {
             p = &deb->piece[k];
             if (p->bounces < 2) {
                 D_800A349C.vx = p->pos.vx - D_800A3194.vx;
@@ -20983,8 +20985,7 @@ void func_8004E04C(void) {
                             setcode(prim, 0x2C);
                             ot = D_800A32E4 + D_800A326C;
                             if (ot >= D_800A32E4 && ot < D_800A32E4 + 0x9FF) {
-                                AddPrim(ot, prim);
-                                prim++;
+                                AddPrim(ot, prim++);
                             }
                         }
                     }
@@ -21008,11 +21009,13 @@ void func_8004E04C(void) {
                 p->rot.vy += p->dry;
                 p->rot.vz += p->drz;
             }
-        } while (k--);
+        }
+        n--;
         if (!visible) {
             d->active[i] = 0;
             d->count--;
         }
+        i++;
     }
     PopMatrix();
     D_800A3374 = prim;
