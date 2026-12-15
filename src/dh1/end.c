@@ -3583,10 +3583,6 @@ void func_80061FF4(s32 arg0, s16 arg1, s16 arg2) {
     }
 }
 
-// NON_MATCHING: registers only (9 lines): the original gives arg1 $s6 and arg3 $s7 (ours the reverse), then reuses $s6 for n
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/end", func_800620A8);
-#else
 typedef struct {
     SVECTOR *v[4];
     u8 pad10[2];
@@ -3632,7 +3628,13 @@ typedef struct {
     s32 xy2;
 } Unk800620A8_Tri;
 
-void func_800620A8(SVECTOR *pos, s32 arg1, s32 arg2, u16 arg3, s16 arg4) {
+void func_800620A8(pos, arg1, arg2, arg3, arg4)
+SVECTOR *pos;
+s16 arg1;
+s32 arg2;
+u16 arg3;
+s16 arg4;
+{
     SVECTOR unused[5];
     Vec16 ang;
     VECTOR a;
@@ -3650,7 +3652,6 @@ void func_800620A8(SVECTOR *pos, s32 arg1, s32 arg2, u16 arg3, s16 arg4) {
     s32 t;
     s32 z;
     s16 id;
-    s16 n;
     s16 k;
 
     func_80023C7C(&D_800A30AC, &D_801FB868);
@@ -3700,9 +3701,9 @@ void func_800620A8(SVECTOR *pos, s32 arg1, s32 arg2, u16 arg3, s16 arg4) {
     D_800A326C >>= 1;
     if (D_800A326C >= 8 && (u16)(id = arg1 - 0x37) < 0x24) {
         mesh = func_8003E414(D_80080F24, id);
-        n = mesh->count;
+        arg1 = mesh->count;
         f = mesh->faces;
-        while (n-- != 0) {
+        while (arg1-- != 0) {
             if (f->tri != 0) {
                 g3 = D_800A3374;
                 RotTransPers3(f->v[2], f->v[1], f->v[0], &g3->xy0, &g3->xy1, &g3->xy2, (s32 *)&D_800A2EFC, &D_800A3394);
@@ -3737,7 +3738,6 @@ void func_800620A8(SVECTOR *pos, s32 arg1, s32 arg2, u16 arg3, s16 arg4) {
         }
     }
 }
-#endif
 
 void func_80062700(u8 *rgb, s16 x, s16 z) {
     s32 dx = (x - D_800A3554) >> 3;
