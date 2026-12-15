@@ -20663,10 +20663,6 @@ void func_8004D650(void) {
     }
 }
 
-// NON_MATCHING: registers only: tilt must outrank t (they swap s1/s2) and the copy of obj from a0 comes later, 8 lines
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_8004DA48);
-#else
 extern void func_8004D650(void);
 extern s32 D_801D70F0[];
 extern s16 func_80023E80(void *obj, s32 *a, s32 *b);
@@ -20684,8 +20680,8 @@ typedef struct {
     Unk8004DA48_Face faces[1];
 } Unk8004DA48_Model;
 
-void func_8004DA48(obj, rot, model, vx, vy, vz, scale, speed, tilt)
-void *obj;
+void func_8004DA48(pos, rot, model, vx, vy, vz, scale, speed, tilt)
+Unk8002A35C *pos;
 s16 *rot;
 s32 model;
 s16 vx;
@@ -20695,20 +20691,18 @@ s32 scale;
 s16 speed;
 s32 tilt;
 {
-    Unk8002A35C *pos = obj;
     VECTOR out;
     VECTOR sc;
     SVECTOR dir;
     s32 tmp;
-    struct Task *t;
     Unk8004D650 *d;
     Unk8004DA48_Face *f;
     SVECTOR **v;
     s32 idx;
     s16 i, k, sp;
 
-    t = func_80021358(func_8004D650, 3, 0x36C);
-    if (t == NULL) {
+    v = (SVECTOR **)func_80021358(func_8004D650, 3, 0x36C);
+    if (v == NULL) {
         return;
     }
     i = 19;
@@ -20721,11 +20715,11 @@ s32 tilt;
     sc.vy = (s16)scale;
     sc.vz = (s16)scale;
     ScaleMatrix(&D_801FB868, &sc);
-    d = (Unk8004D650 *)t->vals;
+    d = (Unk8004D650 *)((struct Task *)v)->vals;
     d->pos.vx = pos->x;
     d->pos.vy = pos->y;
     d->pos.vz = pos->z;
-    d->ground = func_80023E80(obj, &tmp, &tmp);
+    d->ground = func_80023E80(pos, &tmp, &tmp);
     d->timer = 0;
     d->model = (u8 *)D_801D70F0[(s16)model];
     do {
@@ -20756,7 +20750,6 @@ s32 tilt;
     } while (i--);
     PopMatrix();
 }
-#endif
 
 void func_8004DDB4(u8 *a, u8 *b, s16 t, u8 *out) {
     out[0] = func_800296F8(a[0], b[0], t);
@@ -25760,7 +25753,6 @@ void func_800584A4(Unk800584A4 *obj) {
 }
 
 extern Unk800584A4 *D_800A3564;
-extern void func_8004DA48(void *obj, s16 *pos, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7, s32 a8);
 
 void func_80058520(void *arg0, void *arg1, Unk800584A4 *self) {
     Unk800584A4 *obj = &D_800A3564[self->unkA];
