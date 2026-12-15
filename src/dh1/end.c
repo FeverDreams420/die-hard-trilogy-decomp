@@ -3849,10 +3849,6 @@ void func_800627B8(void) {
     D_800A3374 = p;
 }
 
-// NON_MATCHING: registers and scheduling
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/end", func_80062A78);
-#else
 typedef struct {
     s16 a;
     s16 b;
@@ -3895,8 +3891,8 @@ void func_80062A78(void) {
 
     rot.vx = 0;
     rot.vz = 0;
-    off.vz = -0xC4E;
     rot.vy = v->unk258;
+    off.vz = -0xC4E;
     func_80043E14(&rot, &off, &D_800A2F04, &D_800A34B4);
     D_800A3544.vx = 0;
     D_800A3544.vz = 0;
@@ -3927,9 +3923,9 @@ void func_80062A78(void) {
         func_80043E14(&rot, &off, &D_800A2F04, &p1);
         D_800A34B4.vx = 0;
         D_800A34B4.vy = 0;
+        D_800A34B4.vz = v->seg[i].a;
         D_800A3544.vx = 0;
         D_800A3544.vz = 0;
-        D_800A34B4.vz = v->seg[i].a;
         D_800A3544.vy = v->seg[i].b;
         func_80043E14(&D_800A3544, &D_800A34B4, &D_800A2F04, &p2);
         v->seg[i].a = func_800437C8(v->seg[i].a, v->unk2E8, 0x28);
@@ -3940,7 +3936,7 @@ void func_80062A78(void) {
             D_800A3544.vy = func_80028B04((Unk8002A35C *)&p1, (Unk8002A35C *)&p2);
         }
         if (func_8002A35C((Unk8002A35C *)&p1, (Unk8002A35C *)&p2) > 10) {
-            func_80024EA0((Anim *)&v->anim[i], 7, func_80024D64(7), (func_8001E9DC(0x14) + 0x52) * 3, 8);
+            func_80024EA0((Anim *)&v->anim[i], 7, func_80024D64(7), ((s16)func_8001E9DC(0x14) + 0x52) * 3, 8);
         } else {
             D_800A3544.vy = rot.vy + 0x800;
             func_80024DA8(&v->anim[i], 0, 0, 0, 8);
@@ -3948,8 +3944,9 @@ void func_80062A78(void) {
         a = &v->anim[i];
         func_80024EF0((Anim *)a);
         D_800A3544.vy = v->unk2CE[i] = func_80043814(v->unk2CE[i], D_800A3544.vy, 0xA0);
+        dist = fade;
         func_80024B28((Obj80024D00 *)a, (v->unk2C6[i] - 0x41) % D_800A324C);
-        r = func_8002501C(&p2, &D_800A3544, fade, 0, (Anim *)a);
+        r = func_8002501C(&p2, &D_800A3544, dist, 0, (Anim *)a);
         if (D_800A326C > 8 && r >= 8) {
             u32 *ot = D_800A32E4 + D_800A326C;
             if (ot >= D_800A32E4 && ot < D_800A32E4 + 0x9FF) {
@@ -3959,7 +3956,6 @@ void func_80062A78(void) {
         func_800620A8(&p2, v->unk2C6[i], 0x400, D_800A3344, 0);
     }
 }
-#endif
 
 INCLUDE_SDATA("asm/dh1/nonmatchings/end", D_800A2BC4);
 
