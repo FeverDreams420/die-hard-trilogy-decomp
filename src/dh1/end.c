@@ -3140,10 +3140,6 @@ void func_80060DCC(Unk80060C3C_Table *t, s16 time) {
 }
 #endif
 
-// NON_MATCHING: the unk0 + 1 is scheduled after the abs operand instead of right after the unk2 store, 2 lines
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/end", func_80061174);
-#else
 typedef struct {
     s16 unk0;
     s16 unk2;
@@ -3177,7 +3173,7 @@ void func_80061174(void) {
     u8 *p = D_800A350C->players[D_800A350C->unk1780].unk20;
     s16 y;
     s32 dy;
-    s16 x;
+    s32 x;
 
     if (d->unk12-- < 0 && d->unk10 != 0) {
         func_80061988();
@@ -3190,17 +3186,18 @@ void func_80061174(void) {
     func_80062F8C(d->unk0, d->unk2);
     y = d->unk2;
     d->unk2 = y + d->unkC;
-    dy = (y - d->unk2) >> 1;
-    x = d->unk0 + 1;
-    d->unk0 = x + ABS(dy);
+    x = (u16)d->unk0 + 1;
+    dy = y - d->unk2;
+    dy >>= 1;
+    x += ABS(dy);
+    d->unk0 = x;
     if (d->unk2 < 0xC8) {
         d->unk2 = 0xC8;
     }
     if (d->unk2 > d->unk6 && d->unkC >= -0x3F) {
         d->unkC--;
     }
-    y = d->unk6;
-    if (d->unk2 < y && d->unkC < 0x40) {
+    if (d->unk2 < d->unk6 && d->unkC < 0x40) {
         d->unkC++;
     }
     if (d->unkC == 0 && d->unkE == 0) {
@@ -3236,7 +3233,6 @@ void func_80061174(void) {
         D_800A30E4 = -1;
     }
 }
-#endif
 
 INCLUDE_SDATA("asm/dh1/nonmatchings/end", D_800A2BBC);
 
