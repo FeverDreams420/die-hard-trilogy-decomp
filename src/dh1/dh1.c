@@ -20372,16 +20372,13 @@ void func_8004CBB8(s16 i) {
     }
 }
 
-// NON_MATCHING: the original steps p before prim around AddPrim and puts prim's step in the delay slot, 2 lines
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_8004CCE8);
-#else
 extern void SetDrawMode();
 
 void func_8004CCE8(void) {
     LINE_G2 *prim = D_800A3374;
     Unk8004CAB0 *d = (Unk8004CAB0 *)D_800A317C->vals;
     LINE_G2 *p;
+    LINE_G2 *t;
     u32 *ot;
     s16 b;
     s16 i;
@@ -20431,8 +20428,10 @@ void func_8004CCE8(void) {
                         if (D_800A326C != 0) {
                             ot = D_800A32E4 + D_800A326C;
                             if (ot >= D_800A32E4 && ot < D_800A32E4 + 0x9FF) {
+                                t = p;
+                                p++;
                                 prim++;
-                                AddPrim(ot, p++);
+                                AddPrim(ot, t);
                             }
                         }
                         d->unk23A = -1;
@@ -20466,7 +20465,6 @@ void func_8004CCE8(void) {
         func_80021554();
     }
 }
-#endif
 
 typedef struct {
     char pad0[0x200];
