@@ -26864,7 +26864,7 @@ s16 config;
     return out;
 }
 
-// NON_MATCHING: the original clears landed inside the airborne block yet still gives it the last saved register; ours clears it at the top, plus scheduling of the probe copies (26 lines)
+// NON_MATCHING: only the a0/a1 temps in the landing test are swapped (y vs ground sign-extension copies; ground one has lower priority than ours, 6 lines)
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_8005ABA8);
 #else
@@ -26917,15 +26917,16 @@ extern const s16 D_8007C570[];
 extern s16 func_8005D780();
 
 void func_8005ABA8(Unk8005ABA8 *obj) {
-    Unk80041178List *list = D_801F7D28->list;
+    Unk80041178List *list;
     Unk800436E4_Probe *probe;
     s32 a;
     s16 floor;
     s16 ground;
-    s16 landed = 0;
+    s16 landed;
     SVECTOR unused[3];
     char nl[2] = "\r\n";
 
+    list = D_801F7D28->list;
     func_80039518((Unk80045EF4 *)obj);
     obj->x += obj->unk3C;
     obj->z += obj->unk44;
@@ -26951,10 +26952,12 @@ void func_8005ABA8(Unk8005ABA8 *obj) {
         list->count++;
     }
     obj->unk9E = -obj->unk12;
-    floor = obj->unkC6;
     ground = func_8005D780(obj);
+    floor = obj->unkC6;
     func_80023E80(obj, &a, &a);
-    if (floor == -1 || floor < ground) {
+    if (floor == -1) {
+        floor = ground;
+    } else if (floor < ground) {
         floor = ground;
     }
     if (obj->unk2C != 4) {
@@ -26971,7 +26974,7 @@ void func_8005ABA8(Unk8005ABA8 *obj) {
     } else if (obj->unkA6 < 0 && obj->unkA6 > -0x100) {
         obj->x = obj->prevx;
         obj->y = obj->prevy;
-        obj->y = obj->prevy + obj->unkA6 - 10;
+        obj->y = obj->y + obj->unkA6 - 10;
         obj->z = obj->prevz;
         obj->unk4C = 0;
         obj->unk50 = 0;
@@ -26983,8 +26986,9 @@ void func_8005ABA8(Unk8005ABA8 *obj) {
     }
     obj->y += obj->unk2E;
     if (obj->unk2C == 8) {
+        landed = 0;
         if (obj->y <= floor) {
-            if (ground < floor) {
+            if (floor > ground) {
                 landed = -1;
                 if (obj->y < ground) {
                     floor = ground;
