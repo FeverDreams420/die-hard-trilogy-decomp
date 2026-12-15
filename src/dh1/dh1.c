@@ -26864,7 +26864,7 @@ s16 config;
     return out;
 }
 
-// NON_MATCHING: only the a0/a1 temps in the landing test are swapped (y vs ground sign-extension copies; ground one has lower priority than ours, 6 lines)
+// NON_MATCHING: only the "\r\n" initializer is off: GCC shares it with func_80041AB4's copy (0x800A2AB8, lb 0xcc(gp)), while the original has its own at 0x800A2B58 (lb 0x16c(gp)), so the two functions were in different files. Everything else matches; DH1 rebuilds to its SHA-1 when this function gets its own copy
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_8005ABA8);
 #else
@@ -26989,28 +26989,28 @@ void func_8005ABA8(Unk8005ABA8 *obj) {
         landed = 0;
         if (obj->y <= floor) {
             if (floor > ground) {
-                landed = -1;
                 if (obj->y < ground) {
                     floor = ground;
                 }
+                landed = -1;
             } else if (floor - obj->y < 0x100) {
                 landed = -1;
             }
-        }
-        if (landed == -1) {
-            obj->unkB0 = 0x380;
-            obj->unk2C = 0;
-            if (obj->unk50 < 0) {
-                func_80024DA8(&obj->anim, D_8007C570[obj->unkF4], 0, -200, 3);
-            } else if (obj->unk50 > 0) {
-                func_80024DA8(&obj->anim, D_8007C570[obj->unkF4], 0, 200, 3);
-            } else {
-                func_80024DA8(&obj->anim, D_8007C550[obj->unkF4], 0, 0, 3);
-                obj->unk2C = 0xC;
+            if (landed == -1) {
+                obj->unkB0 = 0x380;
+                obj->unk2C = 0;
+                if (obj->unk50 < 0) {
+                    func_80024DA8(&obj->anim, D_8007C570[obj->unkF4], 0, -200, 3);
+                } else if (obj->unk50 > 0) {
+                    func_80024DA8(&obj->anim, D_8007C570[obj->unkF4], 0, 200, 3);
+                } else {
+                    func_80024DA8(&obj->anim, D_8007C550[obj->unkF4], 0, 0, 3);
+                    obj->unk2C = 0xC;
+                }
+                obj->unk2E = 0;
+                obj->y = floor;
+                obj->unk4C = 0;
             }
-            obj->unk2E = 0;
-            obj->y = floor;
-            obj->unk4C = 0;
         }
         if (landed == 0) {
             if (D_801C1EF2 != 0) {
