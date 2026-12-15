@@ -25291,7 +25291,7 @@ typedef struct {
     s16 v[21];
 } Unk800572F4_Tbl;
 
-// NON_MATCHING: the cosine in the case 1 effect is read late and narrowed to 16 bits in ours, and d->pos[i] gets a different register (about 25 lines)
+// NON_MATCHING: in case 1 the d->pos[i] address and the d->pos[i].vx load are scheduled later in ours (9 lines)
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_800572F4);
 #else
@@ -25311,6 +25311,8 @@ void func_800572F4(Unk800572F4 *d) {
     s16 a;
     s16 i;
     s16 j;
+    s32 sn;
+    s32 cs;
 
     part.anim.unk14 = 0;
     part.anim.id = 0;
@@ -25386,9 +25388,11 @@ void func_800572F4(Unk800572F4 *d) {
             part.unk20[4] = e->unk8;
             r = d->rot[i].vy;
             part.unk2D = e->unkA;
-            pos.vx = (-(D_800854C0[r] << 9) >> 12) + d->pos[i].vx;
+            sn = D_800854C0[r];
+            cs = D_800854C0[(r + 0x400) & 0xFFF];
+            pos.vx = (-(sn << 9) >> 12) + d->pos[i].vx;
             pos.vy = d->unkAE;
-            pos.vz = (D_800854C0[(r + 0x400) & 0xFFF] >> 3) + d->pos[i].vz;
+            pos.vz = ((cs << 9) >> 12) + d->pos[i].vz;
             if (func_8002501C(&pos, &d->rot[0], 0xFFF, 0, &part.anim) == 9) {
                 ot = &D_800A32E4[D_800A326C];
                 if (ot >= D_800A32E4 && ot < D_800A32E4 + 0x9FF) {
