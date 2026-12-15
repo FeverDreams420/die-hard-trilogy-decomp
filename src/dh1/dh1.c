@@ -213,7 +213,8 @@ extern void func_8003E4E8(void);
 extern s16 D_800A2F44;
 extern void *D_801F7D24;
 extern void func_80053770(void);
-extern s16 func_80054C70(void *data, s32 a1);
+struct ModelHdr;
+extern s16 func_80054C70(struct ModelHdr *m, s32 center);
 extern void LoadTPage(void *pix, s32 tp, s32 abr, s16 x, s32 y, s32 w, s32 h);
 extern s16 D_800A2F0C;
 extern s16 D_800A2FEC;
@@ -23601,7 +23602,7 @@ void func_80053710(void) {
 
 extern s32 D_80080F24[];
 extern s8 D_801FC098[];
-extern s16 func_80054C70(void *data, s32 a1);
+extern s16 func_80054C70(struct ModelHdr *m, s32 center);
 
 void func_80053770(void) {
     s16 i;
@@ -24124,10 +24125,6 @@ s32 func_80054990(void *data, Unk800692B4_Arg *arg) {
     return -1;
 }
 
-// NON_MATCHING: registers throughout (the original keeps center in a1 and -1 in s0) and two subu scheduled later, about 40 lines
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_80054C70);
-#else
 typedef struct {
     s16 x;
     s16 y;
@@ -24141,15 +24138,14 @@ typedef struct {
     s16 unk12;
 } ModelFace;
 
-typedef struct {
+typedef struct ModelHdr {
     u8 pad0[0xC];
     s32 nfaces;
     s32 nverts;
     ModelFace faces[1];
 } ModelHdr;
 
-s16 func_80054C70(void *data, s32 center) {
-    ModelHdr *m = data;
+s16 func_80054C70(ModelHdr *m, s32 center) {
     s16 minx = 0x4000;
     s16 minz = 0x4000;
     s16 maxx = -0x4000;
@@ -24161,10 +24157,6 @@ s16 func_80054C70(void *data, s32 center) {
     ModelVert *verts = (ModelVert *)&m->faces[n];
     ModelVert *v;
     s16 width;
-    s16 cx;
-    s16 cz;
-    s16 cy;
-    s32 range;
     s32 s;
     s32 idx;
     s32 k;
@@ -24187,41 +24179,39 @@ s16 func_80054C70(void *data, s32 center) {
         f->unk10 = 0;
         f++;
     }
-    if (!(s16)center) {
+    center = (s16)center;
+    if (!center) {
         return 0;
     }
     k = m->nverts;
     while (k--) {
-        v = &verts[k];
-        if (v->x < minx) minx = v->x;
-        if (v->x > maxx) maxx = v->x;
-        if (v->z < minz) minz = v->z;
-        if (v->z > maxz) maxz = v->z;
-        if (v->y < miny) miny = v->y;
-        if (v->y > maxy) maxy = v->y;
+        if (verts[k].x < minx) minx = verts[k].x;
+        if (verts[k].x > maxx) maxx = verts[k].x;
+        if (verts[k].z < minz) minz = verts[k].z;
+        if (verts[k].z > maxz) maxz = verts[k].z;
+        if (verts[k].y < miny) miny = verts[k].y;
+        if (verts[k].y > maxy) maxy = verts[k].y;
     }
     k = m->nverts;
     width = maxx - minx;
-    cx = (minx + maxx) >> 1;
-    cz = (minz + maxz) >> 1;
+    minx = (minx + maxx) >> 1;
+    minz = (minz + maxz) >> 1;
     while (k--) {
-        verts[k].x -= cx;
-        verts[k].z -= cz;
+        verts[k].x -= minx;
+        verts[k].z -= minz;
     }
     k = m->nverts;
-    cy = (miny + maxy) >> 1;
-    range = maxy - miny;
+    maxx = (miny + maxy) >> 1;
     while (k--) {
         v = &verts[k];
-        s = ((v->y - miny) * 8) / range;
+        s = ((v->y - miny) * 8) / (maxy - miny);
         if (s < 0) s = 0;
         if (s > 7) s = 7;
         v->shade = s;
-        v->y -= cy;
+        v->y -= maxx;
     }
     return width;
 }
-#endif
 
 extern volatile u16 D_800A343C[];
 
