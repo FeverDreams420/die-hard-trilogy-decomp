@@ -683,10 +683,6 @@ void func_80021BE4(void) {
     SetTransMatrix(&D_801C0B64);
 }
 
-// NON_MATCHING: the original keeps the addresses of D_800A3120 and D_800A2F64 in saved registers, so its loads and the smoothing calls are scheduled differently (54 lines)
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_80021D44);
-#else
 typedef struct {
     u8 pad0[8];
     s16 unk8;
@@ -739,6 +735,8 @@ void func_80021D44(void) {
     Unk80021D44 *obj = (Unk80021D44 *)D_800A317C->vals;
     Unk80021D44_Cam *cam = &obj->cam;
     s16 rx;
+    s16 *p3120;
+    s16 *p2f64;
     SVECTOR sv;
     SVECTOR sv2;
 
@@ -762,7 +760,8 @@ void func_80021D44(void) {
     obj->unk4E = target->unk4E;
     obj->unk50 = target->unk50;
 
-    D_800A3120 = -target->unk14;
+    p3120 = &D_800A3120;
+    *p3120 = -target->unk14;
     cam->unk18 = D_800A311C;
     cam->unk1A = target->unk12 & 0xFFF;
     if (cam->unk1A - cam->unkA >= 0x800) {
@@ -774,8 +773,9 @@ void func_80021D44(void) {
     cam->unk8 = func_800296F8(cam->unk8, cam->unk18, cam->unk22);
     cam->unkA = func_800296F8(cam->unkA, cam->unk1A, cam->unk22);
     cam->unkC = func_800296F8(cam->unkC, cam->unk1C, cam->unk22);
-    D_800A2F64 = func_800296F8(D_800A2F64, D_800A311C, 0x80);
-    D_800A2FC4.vz = func_800296F8(D_800A2FC4.vz, D_800A3120, 0x200);
+    p2f64 = &D_800A2F64;
+    *p2f64 = func_800296F8((*p2f64), D_800A311C, 0x80);
+    D_800A2FC4.vz = func_800296F8(D_800A2FC4.vz, (*p3120), 0x200);
     D_800A2FC4.vy = cam->unkA;
     D_800A2FC4.vy %= 0x1000;
     cam->unk20 += 8;
@@ -786,7 +786,7 @@ void func_80021D44(void) {
     func_80023660(&D_800A2FC4, &D_801C0B64);
     ApplyMatrix(&D_801C0B64, &D_800A34F4, &D_801C1EC4);
     cam->unk10 = target->unk0 + D_801C1EC4.vx;
-    cam->unk12 = target->unk2 + D_801C1EC4.vy + D_800A2A18 + 0x200 - D_800A2F64 * 8;
+    cam->unk12 = target->unk2 + D_801C1EC4.vy + D_800A2A18 + (0x200 - (*p2f64) * 8);
     cam->unk14 = target->unk4 + D_801C1EC4.vz;
     D_800A3194.vx = func_800296F8(D_800A3194.vx, cam->unk10, cam->unk22);
     D_800A3194.vy = func_800296F8(D_800A3194.vy, cam->unk12, cam->unk22);
@@ -795,7 +795,7 @@ void func_80021D44(void) {
     rx = D_800A2FC4.vx;
     D_800A2FC4.vx = -rx;
     D_800A2FC4.vy = -D_800A2FC4.vy;
-    D_800A2FC4.vx += D_800A2F64 * 2;
+    D_800A2FC4.vx += (*p2f64) * 2;
     func_80021BE4();
     D_800A3264 = 499;
     D_800A2FC4.vx = -D_800A2FC4.vx;
@@ -806,7 +806,6 @@ void func_80021D44(void) {
         func_80043498(func_80039458(target), 0);
     }
 }
-#endif
 
 extern s16 D_800A2F64;
 typedef struct {
