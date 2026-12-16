@@ -15411,10 +15411,15 @@ void func_80041AB4(void) {
     }
 }
 
-// NON_MATCHING: registers and spill slots; the axis-aligned overlap negates a copy of dx/dz in the original (135 lines)
 #ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_80041C48);
-#else
+typedef struct {
+    s32 x;
+    s32 z;
+} Unk800385F4_Pt;
+
+extern s32 *D_800A32B4;
+extern Unk800418DC *D_800A300C;
+#endif
 extern Grid D_800A79F0;
 
 void func_80041C48(Unk800436E4_Probe *probe) {
@@ -15426,20 +15431,20 @@ void func_80041C48(Unk800436E4_Probe *probe) {
     Unk800385F4_Pt *q;
     Unk800418DC *b;
     s16 *list;
-    s32 gx, gz;
     s32 dx, dz;
     s32 ox, oz;
     s32 a, c;
     s32 cw, sd, cd, sw;
     s32 ex, ez;
     s32 t;
+    s32 gx, gz;
     s32 px, pz;
+    s32 x0, z0, x1, z1;
     u32 cell;
     s16 top, bot, h;
     s16 best;
     s16 bi;
     s16 inside;
-    s16 id;
     s16 k;
 
     if (abs(probe->x) >= 0x4000 || abs(probe->z) >= 0x4000) {
@@ -15447,15 +15452,17 @@ void func_80041C48(Unk800436E4_Probe *probe) {
     }
     gx = probe->x + (D_800A79F0.x << 9);
     gz = probe->z + (D_800A79F0.z << 9);
-    cell = gx / 1024 + (gz / 1024) * 32;
+    gx /= 1024;
+    gz /= 1024;
+    cell = gx + gz * 32;
     if (cell >= 0x400) {
         return;
     }
     list = (s16 *)D_800A32B4[cell];
-    bot = probe->y;
     top = probe->y + probe->unk1C;
-    for (id = *list++; id != -1; id = *list++) {
-        b = &D_800A300C[id];
+    bot = probe->y;
+    for (k = *list++; k != -1; k = *list++) {
+        b = &D_800A300C[k];
         if (top < b->y) {
             continue;
         }
@@ -15468,7 +15475,7 @@ void func_80041C48(Unk800436E4_Probe *probe) {
             if (ox <= 0 || oz <= 0) {
                 continue;
             }
-            if (bot >= h) {
+            if (h <= bot) {
                 if (probe->floor < h) {
                     probe->floor = h;
                 }
@@ -15501,30 +15508,34 @@ void func_80041C48(Unk800436E4_Probe *probe) {
             b->unk2C++;
         } else {
             a = D_800854C0[(b->angle + 0x400) & 0xFFF];
-            c = D_800854C0[(b->angle + 0x800) & 0xFFF];
             cw = a * (b->w + 0xA0);
+            c = D_800854C0[(b->angle + 0x800) & 0xFFF];
             sd = c * (b->d + 0xA0);
             cd = a * (b->d + 0xA0);
             sw = c * (b->w + 0xA0);
-            ox = (cw + sd) >> 12;
-            oz = (sw - cd) >> 12;
-            pt[0].x = b->x - ox;
-            pt[0].z = b->z - oz;
-            pt[2].x = b->x + ox;
-            pt[2].z = b->z + oz;
-            ox = (cw - sd) >> 12;
-            oz = (sw + cd) >> 12;
-            pt[1].x = b->x - ox;
-            pt[1].z = b->z - oz;
-            pt[3].x = b->x + ox;
-            pt[3].z = b->z + oz;
+            dx = (cw + sd) >> 12;
+            dz = (sw - cd) >> 12;
+            pt[0].x = b->x - dx;
+            pt[0].z = b->z - dz;
+            pt[2].x = b->x + dx;
+            pt[2].z = b->z + dz;
+            dx = (cw - sd) >> 12;
+            dz = (sw + cd) >> 12;
+            pt[1].x = b->x - dx;
+            pt[1].z = b->z - dz;
+            pt[3].x = b->x + dx;
+            pt[3].z = b->z + dz;
             bi = 0;
             best = 0x7FFF;
             inside = -1;
             px = probe->x;
             pz = probe->z;
             for (k = 0; k < 4; k++) {
-                if ((pt[k].z - pz) * (pt[(k + 1) % 4].x - pt[k].x) >= (pt[k].x - px) * (pt[(k + 1) % 4].z - pt[k].z)) {
+                x0 = pt[k].x;
+                z0 = pt[k].z;
+                x1 = pt[(k + 1) % 4].x;
+                z1 = pt[(k + 1) % 4].z;
+                if ((z0 - pz) * (x1 - x0) >= (x0 - px) * (z1 - z0)) {
                     inside = 0;
                     break;
                 }
@@ -15543,7 +15554,7 @@ void func_80041C48(Unk800436E4_Probe *probe) {
             if (!inside) {
                 continue;
             }
-            if (bot >= h) {
+            if (h <= bot) {
                 if (probe->floor < h) {
                     probe->floor = h;
                 }
@@ -15581,7 +15592,6 @@ void func_80041C48(Unk800436E4_Probe *probe) {
         }
     }
 }
-#endif
 
 extern short D_800A2F3C;
 extern Obj *D_800A5E90[];
