@@ -15603,10 +15603,6 @@ void func_80042538(Obj *o) {
     D_800A2F3C++;
 }
 
-// NON_MATCHING: registers in the rotated-box inside test (pt[k] loads and a1/a0 swap), 20 lines
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_80042570);
-#else
 extern s32 func_8002A3C4();
 
 void func_80042570(Unk800436E4_Probe *probe) {
@@ -15614,8 +15610,6 @@ void func_80042570(Unk800436E4_Probe *probe) {
     s32 dist[4];
     Unk800385F4_Pt pt[4];
     Unk800385F4_Pt push[4];
-    Unk800385F4_Pt *p;
-    Unk800385F4_Pt *q;
     Unk800418DC *b;
     s32 dx, dz;
     s32 ox, oz;
@@ -15624,6 +15618,7 @@ void func_80042570(Unk800436E4_Probe *probe) {
     s32 ex, ez;
     s32 t;
     s32 px, pz;
+    s32 x0, z0, x1, z1;
     s16 best;
     s16 bi;
     s16 inside;
@@ -15715,9 +15710,11 @@ void func_80042570(Unk800436E4_Probe *probe) {
             px = probe->x;
             pz = probe->z;
             for (k = 0; k < 4; k++) {
-                p = &pt[k];
-                q = &pt[(k + 1) % 4];
-                if ((p->z - pz) * (q->x - p->x) >= (p->x - px) * (q->z - p->z)) {
+                x0 = pt[k].x;
+                z0 = pt[k].z;
+                x1 = pt[(k + 1) % 4].x;
+                z1 = pt[(k + 1) % 4].z;
+                if ((z0 - pz) * (x1 - x0) >= (x0 - px) * (z1 - z0)) {
                     inside = 0;
                     break;
                 }
@@ -15760,11 +15757,6 @@ void func_80042570(Unk800436E4_Probe *probe) {
         }
     }
 }
-#endif
-
-#ifndef NON_MATCHING
-INCLUDE_RODATA("asm/dh1/nonmatchings/dh1", jtbl_8007AD3C);
-#endif
 
 // NON_MATCHING: the distance test's return 0 keeps its own block and the strict test's return 0 jumps to it; the original does the reverse, 6 lines
 #ifndef NON_MATCHING
