@@ -13525,7 +13525,7 @@ void func_8003DB10(void) {
     func_80021554();
 }
 
-// NON_MATCHING: the call arguments in the effect loop are set up earlier in the original, and the sine read is scheduled differently (33 lines)
+// NON_MATCHING: case 1 only: the cosine read is lhu+sll+sra 19 instead of lh+sra 3, and r/a3 setup is scheduled differently (8 lines)
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_8003DB38);
 #else
@@ -13655,9 +13655,11 @@ void func_8003DB38(void) {
         part.unk20[4] = e->unk8;
         part.unk2D = e->unkA;
         for (j = 0; j < 5; j++) {
-            pos.x = ((D_800854C0[(j << 9) & 0xFFF] * 3) >> 5) + obj->x;
+            s32 sx = (D_800854C0[(j << 9) & 0xFFF] * 3) >> 5;
+            s32 sz = (D_800854C0[((j << 9) + 0x400) & 0xFFF] * 3) >> 5;
+            pos.x = sx + obj->x;
             pos.y = obj->y;
-            pos.z = ((D_800854C0[((j << 9) + 0x400) & 0xFFF] * 3) >> 5) + obj->z;
+            pos.z = sz + obj->z;
             if (func_8002501C(&pos, &obj->rot, 0xFFF, 0, &part.anim) == 9 && D_800A326C >= 9) {
                 ot = &D_800A32E4[D_800A326C];
                 if (ot >= D_800A32E4 && ot < D_800A32E4 + 0x9FF) {
