@@ -2859,10 +2859,6 @@ void func_80060370(void) {
     func_8005F98C();
 }
 
-// NON_MATCHING: scheduling only (3 lines): the original stores uv3 right after the rgb bytes, before the ot loads; ours stores it after them
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/end", func_8006057C);
-#else
 typedef struct {
     SVECTOR pos;
     s16 dist[16];
@@ -2887,6 +2883,7 @@ void func_8006057C(void) {
     Obj8006057C *obj = (Obj8006057C *)D_800A317C->vals;
     s32 end = D_800AA8EC[D_800A333C].end;
     Unk8004A7E8_Prim *p;
+    Unk8004A7E8_Prim *q;
     u8 *tex;
     u32 *ot;
     s16 sxy[2];
@@ -2947,7 +2944,7 @@ void func_8006057C(void) {
                     p->uvc0 = *(u32 *)(tex + 0xCE4);
                     p->uvt1 = *(u32 *)(tex + 0xCF8);
                     p->uv2 = *(u16 *)(tex + 0xCEC);
-                    p->uv3 = *(u16 *)(tex + 0xCF0);
+                    *(s16 *)&p->uv3 = *(u16 *)(tex + 0xCF0);
                     setcode(p, 0x2C);
                     setlen(p, 9);
                     p->r0 = shade;
@@ -2956,8 +2953,9 @@ void func_8006057C(void) {
                     setSemiTrans(p, 1);
                     ot = D_800A32E4 + D_800A326C;
                     if (ot >= D_800A32E4 && ot < D_800A32E4 + 0x9FF) {
-                        AddPrim(ot, p++);
+                        q = p++;
                         prim++;
+                        AddPrim(ot, q);
                     }
                 }
                 obj->dist[i] += obj->speed[i] * 3;
@@ -2972,7 +2970,6 @@ void func_8006057C(void) {
         }
     }
 }
-#endif
 
 typedef struct {
     s16 x;
