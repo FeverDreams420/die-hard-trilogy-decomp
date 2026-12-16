@@ -21592,10 +21592,6 @@ typedef struct {
     u16 unk1E;
 } SoundSlot;
 
-// NON_MATCHING: delay-slot filling takes the li v1,0x8000 of the D_800A33DC add into the first beqz slot; the original leaves a nop there (its branch-target liveness treated v1 as live, as when the target block cannot be found)
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_8004FB78);
-#else
 extern SoundSlot D_801F985C[];
 extern u16 D_800A2AE0;
 
@@ -21623,6 +21619,9 @@ s32 func_8004FB78(s32 *params) {
                     v->unk0 += 0x8000;
                 }
             } else {
+                if (v->unk0 == 0) {
+                    voice = i;
+                }
                 v->unk0 = 0;
             }
         }
@@ -21722,7 +21721,6 @@ s32 func_8004FB78(s32 *params) {
     }
     return -1;
 }
-#endif
 
 void func_8004FFE0(int volume, int pan) {
     SpuCommonAttr attr;
