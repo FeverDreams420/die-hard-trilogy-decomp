@@ -4464,7 +4464,7 @@ typedef struct {
     u8 pad160[4];
 } Unk80065B74;
 
-// NON_MATCHING: registers and scheduling; the angle check and the label size sign-extend in different places
+// NON_MATCHING: the register for the 0xA4/0x100 anim speed (a1 instead of v0), 3 instructions
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/end", func_80064088);
 #else
@@ -4656,11 +4656,12 @@ void func_80064088(void) {
             if (obj->unkEA != 0) {
                 obj->unkEA--;
             }
-            speed = 0xA4;
             if (route->unk18 == 5) {
-                speed = 0x100;
+                next = 0x100;
+            } else {
+                next = 0xA4;
             }
-            obj->anim.unk6 = speed;
+            obj->anim.unk6 = next;
             obj->unk4C = 0;
             obj->unk4E = 0;
             obj->unk50 = func_80031C58(&obj->anim);
@@ -4672,7 +4673,8 @@ void func_80064088(void) {
             obj->unkA = obj->y;
             obj->unkC = obj->z;
             func_80024EF0(&obj->anim);
-            step = func_800296F8(obj->anim.unk6 * 4, 1, (dist << 12) / 1536);
+            step = (dist << 12) / 1536;
+            step = func_800296F8(obj->anim.unk6 * 4, 1, step);
             if (step < 0) {
                 step = 0;
             }
@@ -4722,13 +4724,12 @@ void func_80064088(void) {
     }
     if (obj->unkE2 < 0) {
         obj->unkE2 = (s16)func_8001E9DC(10) + 10;
-        tmp = func_80028B04(target, (Unk8002A35C *)obj);
-        diff = ((tmp - (obj->rot.vy + obj->unk104)) << 20) >> 20;
+        diff = func_80028B04(target, (Unk8002A35C *)obj);
         tmp = diff;
-        if (diff < 0) {
-            diff = -diff;
-        }
-        if (diff < obj->unk10A) {
+        diff -= (u16)obj->rot.vy + (u16)obj->unk104;
+        diff = (diff << 20) >> 20;
+        tmp = diff;
+        if (ABS(diff) < obj->unk10A) {
             if (func_80042DD0((Unk8002A35C *)obj, target, 0)) {
                 switch (route->mode) {
                 case 0:
@@ -4813,8 +4814,9 @@ void func_80064088(void) {
     D_800A326C = z;
     if (z > 8 && z < D_800A2A22 + 0x200) {
         D_800A3104 = D_800A326C;
-        func_80053864(sxy[0], sxy[1], "BOSS", (s16)func_800296F8(0xC00, 0x600, z * 4),
-                      func_800296F8(0x600, 0x300, D_800A326C * 4), D_800A2A3C, D_800A2A40);
+        dist = func_800296F8(0xC00, 0x600, z * 4);
+        func_80053864(sxy[0], sxy[1], "BOSS", (s16)dist,
+                      (s16)func_800296F8(0x600, 0x300, D_800A326C * 4), D_800A2A3C, D_800A2A40);
     }
     route->unk12 = 0;
     if (route->unk14 != 0) {
@@ -4854,7 +4856,7 @@ void func_80064088(void) {
             func_8004FB78(sound);
             func_80049820(100000);
             D_800A328C = 0;
-            D_800A317C->func = func_80039858;
+            *(void (**)())&D_800A317C->func = func_80039858;
             D_801F7D58 = NULL;
             D_800A61B0[2] = -1;
         }
