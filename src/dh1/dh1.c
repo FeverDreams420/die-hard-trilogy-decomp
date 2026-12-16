@@ -15593,7 +15593,7 @@ void func_80042538(Obj *o) {
     D_800A2F3C++;
 }
 
-// NON_MATCHING: registers and spill slots; the axis-aligned overlap negates a copy of dx/dz in the original (97 lines)
+// NON_MATCHING: registers in the rotated-box inside test (pt[k] loads and a1/a0 swap), 20 lines
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_80042570);
 #else
@@ -15607,7 +15607,6 @@ void func_80042570(Unk800436E4_Probe *probe) {
     Unk800385F4_Pt *p;
     Unk800385F4_Pt *q;
     Unk800418DC *b;
-    s32 range;
     s32 dx, dz;
     s32 ox, oz;
     s32 a, c;
@@ -15615,11 +15614,13 @@ void func_80042570(Unk800436E4_Probe *probe) {
     s32 ex, ez;
     s32 t;
     s32 px, pz;
-    s16 top, bot;
     s16 best;
     s16 bi;
     s16 inside;
     s16 i;
+    s16 top;
+    s16 bot;
+    s32 range;
     s16 k;
 
     switch (D_800A307C) {
@@ -15658,7 +15659,7 @@ void func_80042570(Unk800436E4_Probe *probe) {
             if (ox <= 0 || oz <= 0) {
                 continue;
             }
-            if (bot >= b->y + b->h) {
+            if (b->y + b->h <= bot) {
                 if (probe->floor < b->y + b->h) {
                     probe->floor = b->y + b->h;
                 }
@@ -15681,30 +15682,32 @@ void func_80042570(Unk800436E4_Probe *probe) {
             }
         } else {
             a = D_800854C0[(b->angle + 0x400) & 0xFFF];
-            c = D_800854C0[(b->angle + 0x800) & 0xFFF];
             cw = a * (b->w + 200);
+            c = D_800854C0[(b->angle + 0x800) & 0xFFF];
             sd = c * (b->d + 200);
             cd = a * (b->d + 200);
             sw = c * (b->w + 200);
-            ox = (cw + sd) >> 12;
-            oz = (sw - cd) >> 12;
-            pt[0].x = b->x - ox;
-            pt[0].z = b->z - oz;
-            pt[2].x = b->x + ox;
-            pt[2].z = b->z + oz;
-            ox = (cw - sd) >> 12;
-            oz = (sw + cd) >> 12;
-            pt[1].x = b->x - ox;
-            pt[1].z = b->z - oz;
-            pt[3].x = b->x + ox;
-            pt[3].z = b->z + oz;
+            dx = (cw + sd) >> 12;
+            dz = (sw - cd) >> 12;
+            pt[0].x = b->x - dx;
+            pt[0].z = b->z - dz;
+            pt[2].x = b->x + dx;
+            pt[2].z = b->z + dz;
+            dx = (cw - sd) >> 12;
+            dz = (sw + cd) >> 12;
+            pt[1].x = b->x - dx;
+            pt[1].z = b->z - dz;
+            pt[3].x = b->x + dx;
+            pt[3].z = b->z + dz;
             bi = 0;
             best = 0x7FFF;
             inside = -1;
             px = probe->x;
             pz = probe->z;
             for (k = 0; k < 4; k++) {
-                if ((pt[k].z - pz) * (pt[(k + 1) % 4].x - pt[k].x) >= (pt[k].x - px) * (pt[(k + 1) % 4].z - pt[k].z)) {
+                p = &pt[k];
+                q = &pt[(k + 1) % 4];
+                if ((p->z - pz) * (q->x - p->x) >= (p->x - px) * (q->z - p->z)) {
                     inside = 0;
                     break;
                 }
@@ -15723,7 +15726,7 @@ void func_80042570(Unk800436E4_Probe *probe) {
             if (!inside) {
                 continue;
             }
-            if (bot >= b->y + b->h) {
+            if (b->y + b->h <= bot) {
                 if (probe->floor < b->y + b->h) {
                     probe->floor = b->y + b->h;
                 }
