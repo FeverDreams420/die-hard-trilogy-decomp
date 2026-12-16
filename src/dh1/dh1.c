@@ -17789,10 +17789,6 @@ s32 func_800473CC(SVECTOR *out, Obj80047314 *obj, SVECTOR *target) {
     return dist;
 }
 
-// NON_MATCHING: the obj+0x114 pointer folds back into s0 offsets in ours, and some stores are ordered differently (43 lines)
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_800474AC);
-#else
 typedef struct Obj800474AC {
     s16 unk0;
     s16 unk2;
@@ -17852,7 +17848,8 @@ extern void func_80045164(void);
 
 typedef struct {
     s16 unk0, unk2, unk4;
-    u8 pad6[0xE];
+    u8 pad6[0xA];
+    struct Task *unk10;
     s16 unk14, unk16;
     u8 pad18[0x22];
     s16 unk3A, unk3C, unk3E;
@@ -17863,9 +17860,9 @@ void func_800474AC(void) {
     Obj800474AC *lead;
     Sub800474AC *sub;
     Sub800474AC *lsub;
+    SVECTOR pos;
     VECTOR unused;
     SVECTOR unused2;
-    SVECTOR pos;
     s32 params[6];
     s16 tmp;
     s16 a;
@@ -17937,10 +17934,10 @@ void func_800474AC(void) {
             }
             if (mask & sub->unk4) {
                 func_8002A270((Unk8002A35C *)obj, color);
-                lsub->unk3C = color;
             } else {
-                lsub->unk3C = -1;
+                color = -1;
             }
+            lsub->unk3C = color;
             if (--sub->unk4 < 0) {
                 sub->unk4 = 0x1E;
                 sub->unk16++;
@@ -18004,14 +18001,15 @@ void func_800474AC(void) {
         }
         func_80024DA8(obj->unk64, tmp, 0, 0x52, 8);
         sub->unk16 += 5;
-        if (obj->unk124 != NULL) {
-            ((Obj800474AC *)obj->unk124->vals)->unk152 = -1;
+        if (sub->unk10 != NULL) {
+            lead = (Obj800474AC *)sub->unk10->vals;
+            lead->unk152 = -1;
         }
         D_800A317C->saved = D_800A317C->func;
         D_800A317C->func = func_8004BFB8;
         return;
     }
-    if (obj->unk124 == NULL) {
+    if (sub->unk10 == NULL) {
         sub->unk0 = 0;
         sub->unk2 = 0;
         sub->unk4 = 0;
@@ -18024,8 +18022,9 @@ void func_800474AC(void) {
         if (obj->unkBE < 0) {
             obj->unk158 = 200;
             obj->unkBE = 0;
-            if (obj->unk124 != NULL) {
-                ((Obj800474AC *)obj->unk124->vals)->unkBE = 0;
+            if (sub->unk10 != NULL) {
+                lead = (Obj800474AC *)sub->unk10->vals;
+                lead->unkBE = 0;
             }
             D_800A317C->saved = D_800A317C->func;
             D_800A317C->func = func_8003B850;
@@ -18050,11 +18049,6 @@ void func_800474AC(void) {
         obj->unkBE = 0;
     }
 }
-#endif
-
-#ifndef NON_MATCHING
-INCLUDE_RODATA("asm/dh1/nonmatchings/dh1", jtbl_8007AE50);
-#endif
 
 typedef struct {
     s16 unk0;
