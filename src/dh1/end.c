@@ -2859,7 +2859,7 @@ void func_80060370(void) {
     func_8005F98C();
 }
 
-// NON_MATCHING: registers and scheduling (28 lines): the original keeps the depth in $a0 for the range checks and a copy in $s7 for the size divide, and stores uv2 before setcode
+// NON_MATCHING: scheduling only (3 lines): the original stores uv3 right after the rgb bytes, before the ot loads; ours stores it after them
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/end", func_8006057C);
 #else
@@ -2893,6 +2893,7 @@ void func_8006057C(void) {
     s32 otz;
     s32 shade;
     s16 size;
+    s16 z;
     s16 a;
     s32 s;
     s32 c;
@@ -2906,6 +2907,7 @@ void func_8006057C(void) {
     SetTransMatrix(&D_801C0B64);
     otz = RotTransPers(&obj->pos, (s32 *)sxy, &D_800A2EFC, &D_800A3394) >> 1;
     D_800A326C = otz;
+    z = otz;
     if (sxy[0] >= -100 && sxy[0] <= 420) {
         obj->time += 0x20;
         if (obj->time > 0x280) {
@@ -2921,7 +2923,7 @@ void func_8006057C(void) {
             i = 15;
             p = prim;
             do {
-                size = (obj->size[i] * D_800A33B4) / (s16)otz;
+                size = (obj->size[i] * D_800A33B4) / z;
                 x = (D_800854C0[obj->angle[i] & 0xFFF] * obj->dist[i] * 4) >> 16;
                 y = (D_800854C0[(obj->angle[i] + 0x400) & 0xFFF] * obj->dist[i] * 4) >> 16;
                 x = (x * D_800A33B4) / D_800A326C;
@@ -2945,12 +2947,12 @@ void func_8006057C(void) {
                     p->uvc0 = *(u32 *)(tex + 0xCE4);
                     p->uvt1 = *(u32 *)(tex + 0xCF8);
                     p->uv2 = *(u16 *)(tex + 0xCEC);
+                    p->uv3 = *(u16 *)(tex + 0xCF0);
                     setcode(p, 0x2C);
                     setlen(p, 9);
                     p->r0 = shade;
                     p->g0 = shade;
                     p->b0 = shade;
-                    p->uv3 = *(u16 *)(tex + 0xCF0);
                     setSemiTrans(p, 1);
                     ot = D_800A32E4 + D_800A326C;
                     if (ot >= D_800A32E4 && ot < D_800A32E4 + 0x9FF) {
