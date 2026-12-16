@@ -21590,7 +21590,7 @@ typedef struct {
     u16 unk1E;
 } SoundSlot;
 
-// NON_MATCHING: scheduling: the two 0x8000 constants and the volume stores around func_800296F8
+// NON_MATCHING: the 0x8000 li lands in the first delay slot; the copy of the func_800296F8 result is scheduled before the volume stores
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_8004FB78);
 #else
@@ -21604,7 +21604,7 @@ s32 func_8004FB78(s32 *params) {
     s32 i;
     s32 voice;
     u16 best;
-    s32 vol, pan, pitch, half, d;
+    s32 vol, pan, pitch, d;
     s16 end;
 
     if (D_800A350C->unk178C != 0) {
@@ -21612,8 +21612,8 @@ s32 func_8004FB78(s32 *params) {
     }
     s = &D_801F985C[params[0]];
     if ((u16)D_800A33DC > 0x7FFF) {
-        v = D_801C1F14;
         D_800A33DC += 0x8000;
+        v = D_801C1F14;
         for (i = 0; i < 24; i++) {
             if ((u16)v->unk0 > 0x7FFF) {
                 if ((u16)v->unk0 != 0xFFFF) {
@@ -21632,7 +21632,7 @@ s32 func_8004FB78(s32 *params) {
     } else {
         best = s->unk4;
         voice = -1;
-        for (i = 0, v = D_801C1F14; i < 24; i++, v++) {
+        for (v = D_801C1F14, i = 0; i < 24; i++, v++) {
             if ((u16)v->unk0 <= (u16)D_800A33DC) {
                 break;
             }
@@ -21680,11 +21680,11 @@ s32 func_8004FB78(s32 *params) {
         v->id = D_800A2AE0;
         D_800A2AE0++;
         SpuSetKey(0, 1 << voice);
-        half = vol >> 1;
+        vol >>= 1;
         attr.mask = 0xFF93;
-        d = func_800296F8(0, half, pan < 0 ? -pan : pan);
-        attr.volume.right = half;
-        attr.volume.left = half;
+        d = func_800296F8(0, vol, pan < 0 ? -pan : pan);
+        attr.volume.left = vol;
+        attr.volume.right = vol;
         if (pan < 0) {
             attr.volume.left += d;
             attr.volume.right -= d;
