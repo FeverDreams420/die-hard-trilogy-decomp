@@ -8663,7 +8663,7 @@ void func_80033918(Unk800584A4 *obj, Unk800A7A28 *info) {
 }
 #endif
 
-// NON_MATCHING: the frame is 8 bytes larger (one extra spill); registers and scheduling (about 42 lines)
+// NON_MATCHING: operand order of rot += step (2), abs delay-slot fill (1), tex base register in the second loop (7); about 10 lines
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_80034194);
 #else
@@ -8686,7 +8686,8 @@ void func_80034194(void) {
     s16 i;
     s16 step;
     s16 hit;
-    s16 a, b, sum;
+    s32 a, b;
+    s16 sum;
     s16 c;
     s16 size, ofs;
     u8 u, v;
@@ -8803,7 +8804,7 @@ void func_80034194(void) {
         if (sum < 0x300) {
             D_800A34B4.vx = out.vx + d->x;
             if (sum < 0x100) {
-                D_800A34B4.vy = d->y - (0x100 - sum) * 4;
+                D_800A34B4.vy = d->y - (0x100 - (a + b)) * 4;
             } else {
                 D_800A34B4.vy = d->y;
             }
@@ -8823,7 +8824,8 @@ void func_80034194(void) {
         if (D_800A326C < 8 || D_800A326C >= 0x9FF) {
             continue;
         }
-        tex = (u8 *)D_800A3154 + d->unk342;
+        tex = (u8 *)d->unk342;
+        tex += (u32)D_800A3154;
         *(u32 *)&p->u1 = *(u32 *)(tex + 4);
         p->u0 = d->uv[i][0];
         p->v0 = d->uv[i][1];
@@ -8940,7 +8942,7 @@ void func_80034194(void) {
     }
     for (i = 0; i < 8; i++) {
         if (d->unk2C8[i] == 1) {
-            k = i * 4;
+            k = i << 2;
             d->mid[i].vx = (d->v[k].vx + d->v[k + 1].vx + d->v[k + 2].vx + d->v[k + 3].vx) / 4;
             d->mid[i].vy = (d->v[k].vy + d->v[k + 1].vy + d->v[k + 2].vy + d->v[k + 3].vy) / 4;
             d->mid[i].vz = (d->v[k].vz + d->v[k + 1].vz + d->v[k + 2].vz + d->v[k + 3].vz) / 4;
