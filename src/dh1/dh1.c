@@ -8663,10 +8663,6 @@ void func_80033918(Unk800584A4 *obj, Unk800A7A28 *info) {
 }
 #endif
 
-// NON_MATCHING: operand order of rot += step (2), abs delay-slot fill (1), tex base register in the second loop (7); about 10 lines
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_80034194);
-#else
 typedef struct {
     s16 x, y;
 } Unk80034194_Pair;
@@ -8674,7 +8670,9 @@ typedef struct {
 extern Unk80034194_Pair D_800806BC[8][4];
 extern Unk80034194_Pair D_8008073C[8][4];
 extern s16 D_801C0B44[];
+extern SVECTOR D_800A34B4;
 
+int abs(int);
 void func_80034194(void) {
     Unk80033918 *d = (Unk80033918 *)D_800A317C->vals;
     VECTOR out;
@@ -8682,9 +8680,9 @@ void func_80034194(void) {
     s32 sound[6];
     Unk80029944_FT4 *p;
     u8 *tex;
+    u8 *base;
     u32 *ot;
     s16 i;
-    s16 step;
     s16 hit;
     s32 a, b;
     s16 sum;
@@ -8697,18 +8695,18 @@ void func_80034194(void) {
         func_80021554();
         return;
     }
-    step = d->unk346 += 2;
+    d->unk346 += 2;
     if (d->unk34A == 1) {
         hit = 0;
         if (d->unk33A != 0) {
             if (d->unk33C == 1) {
-                d->rot.vx += step;
+                d->rot.vx += d->unk346;
                 if (d->rot.vx > 0x400) {
                     d->rot.vx = 0x400;
                     hit = -1;
                 }
             } else {
-                d->rot.vx -= step;
+                d->rot.vx -= d->unk346;
                 if (d->rot.vx < -0x400) {
                     d->rot.vx = -0x400;
                     hit = -1;
@@ -8733,13 +8731,13 @@ void func_80034194(void) {
             }
         } else {
             if (d->unk340 == 1) {
-                d->rot.vz += step;
+                d->rot.vz += d->unk346;
                 if (d->rot.vz > 0x400) {
                     d->rot.vz = 0x400;
                     hit = -1;
                 }
             } else {
-                d->rot.vz -= step;
+                d->rot.vz -= d->unk346;
                 if (d->rot.vz < -0x400) {
                     d->rot.vz = -0x400;
                     hit = -1;
@@ -8792,14 +8790,8 @@ void func_80034194(void) {
     func_80070C9C(&D_801FB868, &D_801C1EC4);
     SetTransMatrix(&D_801FB868);
     if (d->unk34A == 1) {
-        a = d->rot.vx;
-        b = d->rot.vz;
-        if (a < 0) {
-            a = -a;
-        }
-        if (b < 0) {
-            b = -b;
-        }
+        a = abs(d->rot.vx);
+        b = abs(d->rot.vz);
         sum = a + b;
         if (sum < 0x300) {
             D_800A34B4.vx = out.vx + d->x;
@@ -8865,12 +8857,12 @@ void func_80034194(void) {
         if (D_800A326C < 8 || D_800A326C >= 0x9FF) {
             continue;
         }
-        tex = (u8 *)D_800A3154;
-        *(u16 *)&p->u0 = *(u16 *)(tex + 0xBDC);
-        *(u32 *)&p->u1 = *(u32 *)(tex + 0xBF0);
-        *(u16 *)&p->u2 = *(u16 *)(tex + 0xBE4);
-        *(u16 *)&p->u3 = *(u16 *)(tex + 0xBE8);
-        p->clut = *(u16 *)(tex + 0xBFE);
+        base = (u8 *)D_800A3154;
+        *(u16 *)&p->u0 = *(u16 *)(base + 0xBDC);
+        *(u32 *)&p->u1 = *(u32 *)(base + 0xBF0);
+        *(u16 *)&p->u2 = *(u16 *)(base + 0xBE4);
+        *(u16 *)&p->u3 = *(u16 *)(base + 0xBE8);
+        p->clut = *(u16 *)(base + 0xBFE);
         size = (d->unk2C8[i] - 0x80) >> 1;
         ofs = 0x28 - (size >> 1);
         p->x0 = sxy[0] - ofs + (D_801C0B44[i] >> 4);
@@ -8963,7 +8955,6 @@ void func_80034194(void) {
         d->unk348 = 0;
     }
 }
-#endif
 
 typedef struct {
     SVECTOR *v[3];
