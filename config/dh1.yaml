@@ -44,6 +44,8 @@ segments:
       - [0x1CB58, c, dh1_2]       # game code (0x80039858)
       - [0x3C174, c, dh1_3]       # game code (0x80058E74)
       - [0x40064, c, end]         # game code (0x8005CD64)
+      - [0x45D78, c, end_2]       # game code (0x80062A78)
+      - [0x47388, c, end_3]       # game code (0x80064088)
       - [0x4E4C0, c, psyq]         # PsyQ libraries from start (0x8006B1C0)
       - [0x5D9E4, .rodata, main]
       - [0x5DB48, .rodata, dh1]     # (0x8007A848)
@@ -51,6 +53,8 @@ segments:
       - [0x5DCE0, .rodata, dh1_2]   # (0x8007A9E0)
       - [0x5E550, .rodata, dh1_3]   # (0x8007B250)
       - [0x5E5A8, .rodata, end]     # (0x8007B2A8)
+      - [0x5E7AC, .rodata, end_2]   # (0x8007B4AC)
+      - [0x5E7D0, .rodata, end_3]   # (0x8007B4D0)
       - [0x5EA14, .rodata, psyq]    # PsyQ library strings (0x8007B714)
       - [0x5F508, .data, gun]       # pad library data (0x8007C208)
       - [0x5F568, .data, main]      # initialised tables (0x8007C268)
@@ -63,4 +67,6 @@ segments:
       - [0x85DA8, .sdata, dh1_2]    # (0x800A2AA8)
       - [0x85E50, .sdata, dh1_3]    # (0x800A2B50)
       - [0x85E5C, .sdata, end]      # (0x800A2B5C)
+      - [0x85EC4, .sdata, end_2]    # (0x800A2BC4)
+      - [0x85EE8, .sdata, end_3]    # (0x800A2BE8)
   - [0x86000]

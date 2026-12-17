@@ -60,6 +60,14 @@ Each file's stream references form one block in address order (the last referenc
 
 The end file's stream starts with `D_8007B2A8`, the initializer copy 0x8005CD6C needs. The `.sdata` blocks follow the `$gp` users: 0x800A29EC..0x800A2A0A are reached only from `main.c`, 0x800A2AB8..0x800A2B59 only from `dh1.c`, and 0x800A2B8D..0x800A2C08 only from the end file; the other items in each block are reached through `lui` pairs.
 
+The end file is split into three (these rows replace the `end.c` row above):
+
+| File | Code | Stream (`.rodata`) | `.sdata` | Start evidence |
+| --- | --- | --- | --- | --- |
+| `src/dh1/end.c` (name provisional) | 0x8005CD64 | 0x8007B2A8 | 0x800A2B5C | the game / end boundary above |
+| `src/dh1/end_2.c` (name provisional) | 0x80062A78 | 0x8007B4AC | 0x800A2BC4 | 0x800630D0 matches only with `D_801F7D74` declared without `volatile`, while 0x80061AF0 needs it `volatile`, so they sat in different files. The cut lies after 0x800620A8, whose `D_8007B49C` comes just before 0x800630D0's `D_8007B4AC` in the stream. 0x80062A78 is called only by 0x800630D0, and its small data (`D_800A2BC4`, `D_800A2BCC`) sits right before 0x800630D0's (`D_800A2BD4`..`D_800A2BE0`), so it is placed with it. 0x800627B8 and 0x80062F8C are also called from 0x8005EC74, 0x8005F98C and 0x80061174, and stay in `end.c`. *Provisional* between 0x80062700 and 0x80062A78. |
+| `src/dh1/end_3.c` (name provisional) | 0x80064088 | 0x8007B4D0 | 0x800A2BE8 | jump-table alignment changes between 0x8005F98C and 0x80064088. 0x80063E0C is the only caller of 0x800630D0 and stays with it. 0x80064088's jump table `D_8007B4D0` and its small item `D_800A2BE8` start this file's blocks. *Provisional* between 0x80063E0C and 0x80064088. |
+
 After the game stream, the data up to `$gp` belongs to the libraries and to the game's initialised tables:
 
 | Range | Section | File | Evidence |
@@ -68,7 +76,7 @@ After the game stream, the data up to `$gp` belongs to the libraries and to the 
 | 0x8007C208..0x8007C268 | `.data` | `gun.c` | the pad library's data, used only by the gun code |
 | 0x8007C268..0x8007C3BC | `.data` | `main.c` | `D_8007C268` (used by all three game files), then `D_8007C270`/`D_8007C394`, used only by `main.c` |
 | 0x8007C3BC..0x80085370 | `.data` | `dh1.c` | *provisional*: the tables are reached through `lui` pairs, so their users don't fix the owner |
-| 0x80085370..0x8008B378 | `.data` | `end.c` | *provisional*: starts with the first table only the end file uses, and ends with the floor names (`RECEPTION` .. `EXTRA LIFE`) |
+| 0x80085370..0x8008B378 | `.data` | `end.c` | *provisional* (all of it stays in the first end file): starts with the first table only the end file uses, and ends with the floor names (`RECEPTION` .. `EXTRA LIFE`) |
 | 0x8008B378..0x800A29EC | `.data` | `psyq.c` | PsyQ's data, starting with the section table at 0x8008B384 (0x8001D500, 0x8007C208, ...) |
 
 The small data after the end file's own items stays in `end.c` for now: PsyQ's item at 0x800A2C9C and the pad library's from 0x800A2CAC. In `.sdata` the pad items come after PsyQ's, while in `.data` the pad block comes first, so one link order can't make them `gun.c`'s own small data.
