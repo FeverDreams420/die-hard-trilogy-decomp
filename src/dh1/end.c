@@ -4464,10 +4464,6 @@ typedef struct {
     u8 pad160[4];
 } Unk80065B74;
 
-// NON_MATCHING: the register for the 0xA4/0x100 anim speed (a1 instead of v0), 3 instructions
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/end", func_80064088);
-#else
 typedef struct {
     u8 pad0[0xE];
     s16 wait;
@@ -4572,7 +4568,6 @@ void func_80064088(void) {
     s32 lim;
     s32 diff;
     s16 next;
-    s16 speed;
 
     func_8003E384((Unk80045164 *)obj);
     step = 0;
@@ -4657,11 +4652,10 @@ void func_80064088(void) {
                 obj->unkEA--;
             }
             if (route->unk18 == 5) {
-                next = 0x100;
+                obj->anim.unk6 = 0x100;
             } else {
-                next = 0xA4;
+                obj->anim.unk6 = 0xA4;
             }
-            obj->anim.unk6 = next;
             obj->unk4C = 0;
             obj->unk4E = 0;
             obj->unk50 = func_80031C58(&obj->anim);
@@ -4863,13 +4857,6 @@ void func_80064088(void) {
     }
     obj->unkBE = 0;
 }
-#endif
-
-#ifndef NON_MATCHING
-INCLUDE_RODATA("asm/dh1/nonmatchings/end", jtbl_8007B4D0);
-#endif
-
-INCLUDE_SDATA("asm/dh1/nonmatchings/end", D_800A2BE8);
 
 // NON_MATCHING: the unkDC store is shared between switch cases in the original; registers and scheduling, about 95 lines
 #ifndef NON_MATCHING
