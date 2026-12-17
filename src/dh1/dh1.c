@@ -13524,10 +13524,6 @@ void func_8003DB10(void) {
     func_80021554();
 }
 
-// NON_MATCHING: case 1 only: the cosine read is lhu+sll+sra 19 instead of lh+sra 3, and r/a3 setup is scheduled differently (8 lines)
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_8003DB38);
-#else
 typedef struct {
     s16 x, y, z;
     u8 pad6[2];
@@ -13579,7 +13575,8 @@ extern short func_80043D68(short a, short b, short scale);
 extern SVECTOR D_800A34B4;
 
 void func_8003DB38(void) {
-    s16 c;
+    s32 c;
+    s32 sn;
     Unk8003DB38 *obj = (Unk8003DB38 *)D_800A317C->vals;
     SVECTOR *sub = (SVECTOR *)&obj->unk114;
     SVECTOR *pt = sub;
@@ -13677,10 +13674,11 @@ void func_8003DB38(void) {
         part.unk20[4] = e->unk8;
         part.unk2D = e->unkA;
         r = obj->rot.vy;
+        sn = D_800854C0[r];
         c = D_800854C0[(r + 0x400) & 0xFFF];
-        D_800A34B4.vx = (-(D_800854C0[r] << 9) >> 12) + obj->x;
+        D_800A34B4.vx = (-(sn << 9) >> 12) + obj->x;
         D_800A34B4.vy = obj->y;
-        D_800A34B4.vz = (c >> 3) + obj->z;
+        D_800A34B4.vz = ((c << 9) >> 12) + obj->z;
         if (func_8002501C(&D_800A34B4, &obj->rot, 0xFFF, 0, &part.anim) == 9) {
             ot = &D_800A32E4[D_800A326C];
             if (ot >= D_800A32E4 && ot < D_800A32E4 + 0x9FF) {
@@ -13710,11 +13708,6 @@ void func_8003DB38(void) {
         D_800A317C->func = D_800A317C->saved;
     }
 }
-#endif
-
-#ifndef NON_MATCHING
-INCLUDE_RODATA("asm/dh1/nonmatchings/dh1", jtbl_8007ABB8);
-#endif
 
 INCLUDE_RODATA("asm/dh1/nonmatchings/dh1", D_8007ABFC);
 

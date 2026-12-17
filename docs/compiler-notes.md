@@ -590,6 +590,7 @@ Patterns that turned a near-miss into a match. Each names the DH1 function where
 | Recomputed `(k + 1) % 4` index (bgez/addiu/sra/sll/subu per use) and both pt[k] fields loaded together at the loop top, where pointer locals give a shorter, differently ordered block | Load the four corner fields into s32 locals first (`x0 = pt[k].x; z0 = pt[k].z; x1 = pt[(k + 1) % 4].x; z1 = pt[(k + 1) % 4].z;`), then write the cross-product test over the locals. The signed `%` expands with a branch, so each use sits in its own block and CSE never merges the index; the locals fix the load order | 0x80042570 |
 | The `sra` of a divide lands in a different register when two divided coordinates are combined into a grid index (`cell = gx / 1024 + gz / 1024 * 32`) | Divide each in place first, then combine: `gx /= 1024; gz /= 1024; cell = gx + gz * 32;` (DH1 0x80041C48) |
 | Two values (a box id and a corner counter) share one saved register in the original, with extra moves or a spill in ours | They were one `s16` variable reused for both; merge them (DH1 0x80041C48) |
+| table read comes out lhu + sll 16 + sra 16+n even though it is read into an s32 local first (`c = tbl[i]; ... c >> 3`) | cse, not combine: fold_rtx merges `c >> 3` with c's known value `(x << 16) >> 16` into one `>> 19` before flow, leaving the load as a plain HImode move. Write the scale as `(c << 9) >> 12` (no ASHIFTRT-of-ASHIFTRT for cse to fold; combine then reduces it to lh + sra 3 using the sign-bit count) and read every table value into its own s32 local | 0x8003DB38 |
 
 ## PsyQ library settings
 
