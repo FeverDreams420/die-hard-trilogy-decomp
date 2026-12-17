@@ -1131,12 +1131,7 @@ void func_80042570(Unk800436E4_Probe *probe) {
     }
 }
 
-// NON_MATCHING: the distance test's return 0 keeps its own block and the strict test's return 0 jumps to it; the original does the reverse, 6 lines
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/dh1_2d", func_80042DD0);
-#else
 extern s16 D_80080CB8[];
-extern Grid D_800A79F0;
 
 s16 func_80042DD0(Unk8002A35C *from, Unk8002A35C *to, s32 strict) {
     Unk800436E4_Probe probe;
@@ -1183,28 +1178,34 @@ s16 func_80042DD0(Unk8002A35C *from, Unk8002A35C *to, s32 strict) {
         probe.z = from->z - ((dz * f) >> 12);
         probe.hit = 0;
         func_80041C48(&probe);
-        if (probe.hit != 0) {
-            return 0;
-        }
-        func_80042570(&probe);
-        if (probe.hit != 0) {
-            gx = (probe.x >> 9) + D_800A79F0.x;
-            gz = (probe.z >> 9) + D_800A79F0.z;
-            cell = D_800A79F0.cells + D_800A79F0.w * gz + gx;
-            if (cell->unk4 != NULL) {
-                e = &D_800A3564[cell->unkA];
-                if (e->unk2A != 0) {
-                    hi = e->unk28 >> 8;
-                    if (st == 0 || hi >= 0x10) {
-                        return 0;
+        // The first hit's return 0 is written as an else so that its block ends the loop
+        // body, right after the strict test. loop moves a "jump over return" block out of
+        // the loop to the nearest barrier, which put it between the distance test and the
+        // code after it; that hid the distance test's return 0 from cross-jumping (no
+        // jump-around-jump), so jump2 merged every return 0 into the distance test's copy
+        // instead of into the one inside the loop.
+        if (probe.hit == 0) {
+            func_80042570(&probe);
+            if (probe.hit != 0) {
+                gx = (probe.x >> 9) + D_800A79F0.x;
+                gz = (probe.z >> 9) + D_800A79F0.z;
+                cell = D_800A79F0.cells + D_800A79F0.w * gz + gx;
+                if (cell->unk4 != NULL) {
+                    e = &D_800A3564[cell->unkA];
+                    if (e->unk2A != 0) {
+                        hi = e->unk28 >> 8;
+                        if (st == 0 || hi >= 0x10) {
+                            return 0;
+                        }
                     }
                 }
             }
+        } else {
+            return 0;
         }
     }
     return -1;
 }
-#endif
 
 extern void func_8004161C(SVECTOR *a, SVECTOR *b, s16 c);
 
