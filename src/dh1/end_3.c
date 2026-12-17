@@ -1282,10 +1282,6 @@ void func_80064088(void) {
     obj->unkBE = 0;
 }
 
-// NON_MATCHING: the unkDC store is shared between switch cases in the original; registers and scheduling, about 95 lines
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/end_3", func_80064D80);
-#else
 typedef struct {
     u16 unk0;
     s16 unk2;
@@ -1333,23 +1329,23 @@ extern void func_80065F10(Unk80065B74 *leader, s16 circle);
 extern void func_80064088(void);
 
 void func_80064D80(void) {
-    SVECTOR sv;
     Unk80064D80 *obj = (Unk80064D80 *)D_800A317C->vals;
     Unk80064D80_Sub *sub = &obj->sub;
-    struct Task *target;
     Unk80045164 *tv;
     u8 *src;
-    s16 anim, f2, f4;
-    s16 n, cnt, i;
+    s16 anim, f2, f4, f5;
+    s16 n, cnt, i, e;
+    s32 *hdr;
 
     anim = 10;
     f2 = 4;
     f4 = 1;
-    target = D_801F7D50.unk0;
-    if (target == NULL) {
-        target = D_801F7D44;
+    f5 = 0;
+    if (D_801F7D50.unk0 == NULL) {
+        tv = (Unk80045164 *)D_801F7D44->vals;
+    } else {
+        tv = (Unk80045164 *)D_801F7D50.unk0->vals;
     }
-    tv = (Unk80045164 *)target->vals;
     switch (obj->unk28) {
     case 6:
         sub->unk18 = 1;
@@ -1366,6 +1362,7 @@ void func_80064D80(void) {
         sub->unk1E = 2;
         sub->unk20 = 1;
         f4 = 3;
+        f5 = 0;
         if (D_801F7D50.unk0 == NULL) {
             obj->unkDC = func_80043C60(obj->unkD6);
         } else {
@@ -1380,13 +1377,17 @@ void func_80064D80(void) {
         sub->unk1E = 1;
         sub->unk20 = 5;
         f4 = 2;
+        f5 = 0;
         obj->unkDC = func_80043C60(obj->unkD6);
         break;
     case 16:
-        n = sub->unk0 * 2;
-        cnt = sub->unk0 * 2 + 1;
-        sub->unk1A = ((s32 *)D_800A32EC)[cnt];
-        src = D_800A32EC + ((s32 *)D_800A32EC)[n];
+        e = sub->unk0;
+        cnt = (e << 1) + 1;
+        n = e << 1;
+        src = D_800A32EC;
+        src += ((s32 *)D_800A32EC)[n];
+        hdr = (s32 *)D_800A32EC;
+        sub->unk1A = hdr[cnt];
         for (i = 0; i < ((s32 *)D_800A32EC)[cnt]; i++) {
             sub->path[i] = *src++;
         }
@@ -1399,6 +1400,7 @@ void func_80064D80(void) {
         obj->unkD6 = sub->path[0];
         obj->unkDC = sub->path[1];
         f2 = 6;
+        f5 = 0;
         break;
     case 17:
         anim = 15;
@@ -1408,10 +1410,11 @@ void func_80064D80(void) {
         sub->unk1E = 2;
         sub->unk20 = 6;
         f2 = 10;
+        f5 = 0;
         obj->unkDC = func_80043C60(obj->unkD6);
         break;
     }
-    func_80065B74((Unk80065B74 *)obj, anim, f2, f4, 0);
+    func_80065B74((Unk80065B74 *)obj, anim, f2, f4, f5);
     sub->unk16 = 5;
     sub->unk14 = 0;
     sub->unk10 = 0;
@@ -1428,11 +1431,6 @@ void func_80064D80(void) {
     func_80065F10((Unk80065B74 *)obj, 0);
     D_800A317C->func = func_80064088;
 }
-#endif
-
-#ifndef NON_MATCHING
-INCLUDE_RODATA("asm/dh1/nonmatchings/end_3", jtbl_8007B4F0);
-#endif
 
 INCLUDE_RODATA("asm/dh1/nonmatchings/end_3", D_8007B520);
 
