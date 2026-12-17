@@ -1161,8 +1161,6 @@ void func_8005A22C(SVECTOR *pos, s16 arg1) {
 
 INCLUDE_SDATA("asm/dh1/nonmatchings/dh1_3", D_800A2B50);
 
-INCLUDE_SDATA("asm/dh1/nonmatchings/dh1_3", D_800A2B58);
-
 typedef struct {
     SVECTOR pos;
     SVECTOR vel[16];
@@ -1339,10 +1337,6 @@ s16 config;
     return out;
 }
 
-// NON_MATCHING: only the "\r\n" initializer is off: GCC shares it with func_80041AB4's copy (0x800A2AB8, lb 0xcc(gp)), while the original has its own at 0x800A2B58 (lb 0x16c(gp)), so the two functions were in different files. Everything else matches; DH1 rebuilds to its SHA-1 when this function gets its own copy
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/dh1_3", func_8005ABA8);
-#else
 typedef struct {
     s16 x, y, z;
     u8 pad6[2];
@@ -1523,7 +1517,6 @@ void func_8005ABA8(Unk8005ABA8 *obj) {
     obj->prevy = obj->y;
     obj->prevz = obj->z;
 }
-#endif
 
 void func_8005B0F0(Unk8005B554 *obj) {
     if (obj->unkCE > -0x20) {
