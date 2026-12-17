@@ -609,6 +609,7 @@ Patterns that turned a near-miss into a match. Each names the DH1 function where
 | A struct array element's address (`sll/sra/addu`) computed a second time right before the store to its last field, only for index `k` (not for `k + 1`, `k + 2`) | Post-increment in that last store's subscript: `v[k].vx = a; v[k].vy = b; v[k++].vz = c;` in place of a separate `k++;` statement (DH1 0x80032A68) |
 | A call result's `addiu sN,v0,-10` placed after the element-address instructions instead of right after the `jal` | Chained assignment `e->d[k].vx = dx = func(20) - 10;`: GCC expands the call first, then the left side's address, so the add isn't glued to the call (DH1 0x80032A68) |
 | Loop-invariant differences (`x1 - cx`, `z1 - cz`) in the wrong registers (a1..t0 instead of a2/a3 and t2/t3) and subtracted in a different order before the loop | Subtract in place before the loop in the original's order (`x1 -= cx; z1 -= cz; x0 -= cx; z0 -= cz;`) and store `x1`, `z1` in the loop; this also moves `e->pos.vy = obj->unk2;` up next to `e->pos.vx` (DH1 0x80032A68) |
+| `abs(c) / 2` ends in `srl` (not `sra`) after the `addu` of the sign bit, with no extension | Declare `c` as `s16`: the result only needs 16 bits, so combine turns the shift logical; an `s32` c gives `sra`. Store `uvt1` and `uv2` through casts (`*(s32 *)&prim->uvt1`, `*(s16 *)&prim->uv2`) so the next global load is not hoisted above the store (DH1 0x8004C38C) |
 
 ## PsyQ library settings
 

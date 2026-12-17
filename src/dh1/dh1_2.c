@@ -9988,7 +9988,7 @@ void func_8004C19C(s32 level) {
     D_800A3374 = mode;
 }
 
-// NON_MATCHING: ox/oz in swapped s3/s4, the k store sh 0x60(sp) is scheduled earlier, the |c| / 2 branch (original abs then srl 1, uv loads ordered differently) (about 30 lines)
+// NON_MATCHING: the k store sh 0x60(sp) is scheduled earlier in the original, the y1 sum (mflo/sra/addu/sh 0xa) sits earlier, the uv3 load/store of the else branch is scheduled after the call setup, and two delay slots differ (about 25 lines)
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1_2", func_8004C38C);
 #else
@@ -10025,8 +10025,8 @@ void func_8004C38C(void) {
     SVECTOR unused4;
     s16 sxy[2];
     u32 *ot;
-    s32 ox;
     s32 oz;
+    s32 ox;
     s32 cx;
     s32 cz;
     s32 z;
@@ -10034,7 +10034,7 @@ void func_8004C38C(void) {
     s32 sn;
     s32 cs;
     s32 m;
-    s32 c;
+    s16 c;
     s32 t;
     s32 t2;
     s16 a;
@@ -10094,15 +10094,15 @@ void func_8004C38C(void) {
                         } else {
                             c = func_800296F8(m, 0, ph);
                         }
-                        if ((s16)c > 0) {
+                        if (c > 0) {
                             *(s32 *)&prim->uv0 = D_801C0B08;
-                            prim->uvt1 = D_801C0B2C;
-                            prim->uv2 = D_801C0B10;
-                            prim->uv3 = D_801C0B14;
+                            *(s32 *)&prim->uvt1 = D_801C0B2C;
+                            *(s16 *)&prim->uv2 = D_801C0B10;
+                            *(u16 *)&prim->uv3 = D_801C0B14;
                         } else {
                             *(s32 *)&prim->uv0 = D_801C0A54;
-                            prim->uvt1 = D_801C0A74;
-                            c = abs((s16)c) / 2;
+                            *(s32 *)&prim->uvt1 = D_801C0A74;
+                            c = abs(c) / 2;
                             prim->uv2 = D_801C0A5C;
                             prim->uv3 = D_801C0A60;
                         }
