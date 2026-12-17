@@ -4012,11 +4012,11 @@ typedef struct {
     s16 unk320;
 } Unk80063E0C;
 
-// NON_MATCHING: registers and scheduling (66 lines)
+// NON_MATCHING: D_801F7D74 stores use lui/at where the original keeps the address in a1 (2 lines)
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/end", func_800630D0);
 #else
-extern s16 D_800A2BDC;
+s16 D_800A2BDC = 0;
 extern char D_800A2BE0[];
 extern char D_8007B4AC[], D_8007B4C0[];
 extern u8 D_800A2A40[];
@@ -4041,14 +4041,16 @@ void func_800630D0(void) {
     s16 z;
     s16 moving;
     s16 r;
-    s32 delta;
-    s32 step;
+    s16 delta;
+    s32 adelta;
+    s16 step;
     u32 *ot;
 
     d = (Unk80063E0C *)D_800A317C->vals;
     selAngle = 0;
     sel = -1;
-    if (--d->unk320 < 0) {
+    d->unk320 -= 2;
+    if (d->unk320 < 0) {
         D_801F7D74 = NULL;
         D_800A317C->func = func_800619C8;
         return;
@@ -4106,7 +4108,6 @@ void func_800630D0(void) {
     func_80024EF0((Anim *)&d->anim0);
     rot.vx = 0;
     rot.vz = 0;
-    walk = (Anim *)&d->anim1;
     moving = 0;
     if (D_800A32AC[0] & 0x8000) {
         moving = -1;
@@ -4115,35 +4116,36 @@ void func_800630D0(void) {
         } else {
             d->unk25C = func_800437C8(d->unk25C, 0x20, 4);
         }
-        func_80024EF0(walk);
+        func_80024EF0((Anim *)&d->anim1);
         func_80024EF0((Anim *)&d->anim2);
         d->unk258 += d->unk25C;
         d->unk25A = func_80043814(d->unk25A, 0xD90, 0x80);
-        func_80024EA0(walk, 7, 0, 0xF6, 8);
+        func_80024EA0((Anim *)&d->anim1, 7, 0, 0xF6, 8);
     } else if (D_800A32AC[0] & 0x2000) {
         moving = -1;
-        if (d->unk25C < -5) {
-            d->unk25C = func_800437C8(d->unk25C, -0x20, 4);
-        } else {
+        if (d->unk25C > -6) {
             d->unk25C = -6;
+        } else {
+            d->unk25C = func_800437C8(d->unk25C, -0x20, 4);
         }
         d->unk258 += d->unk25C;
-        func_80024EF0(walk);
+        func_80024EF0((Anim *)&d->anim1);
         func_80024EF0((Anim *)&d->anim2);
         d->unk25A = func_80043814(d->unk25A, 0x270, 0x80);
-        func_80024EA0(walk, 7, 0, 0xF6, 8);
+        func_80024EA0((Anim *)&d->anim1, 7, 0, 0xF6, 8);
     } else {
         d->unk25C = func_800437C8(d->unk25C, 0, 8);
         d->unk258 += d->unk25C;
         d->unk25A = func_80043814(d->unk25A, -0x80, 0x80);
-        func_80024EA0(walk, 8, 0, 0, 8);
-        func_80024EF0(walk);
+        func_80024EA0((Anim *)&d->anim1, 8, 0, 0, 8);
+        func_80024EF0((Anim *)&d->anim1);
     }
     if (moving) {
-        u16 frame = ((u16 *)D_800A353C[walk->id].p)[10];
+        u16 *fp = (u16 *)D_800A353C[((Anim *)&d->anim1)->id].p;
 
-        if (D_800A2BDC == 0) {
-            if (frame < walk->time) {
+        switch (D_800A2BDC) {
+        case 0:
+            if (fp[10] < ((Anim *)&d->anim1)->time) {
                 sound[0] = 0x21;
                 sound[1] = 0x800;
                 sound[2] = -0x400;
@@ -4153,8 +4155,9 @@ void func_800630D0(void) {
                 func_8004FB78(sound);
                 D_800A2BDC = 1;
             }
-        } else if (D_800A2BDC == 1) {
-            if (walk->time < frame) {
+            break;
+        case 1:
+            if (((Anim *)&d->anim1)->time < fp[10]) {
                 sound[0] = 0x21;
                 sound[1] = 0x800;
                 sound[2] = 0x400;
@@ -4167,7 +4170,7 @@ void func_800630D0(void) {
         }
     }
     d->unk2 = func_800437C8(d->unk2, 0x800, 0x40);
-    delta = (s32)((d->unk0 - d->unk258 - d->unk2DE * 50) << 20) >> 20;
+    delta = (s32)(((u16)d->unk0 - (u16)d->unk258 - d->unk2DE * 50) << 20) >> 20;
     if (delta != 0) {
         step = delta >> 3;
         if (step == 0) {
@@ -4182,14 +4185,15 @@ void func_800630D0(void) {
     D_800A3344 = RotTransPers(&D_800A2F04, (s32 *)&v, &D_800A2EFC, &D_800A3394);
     func_800627B8();
     func_80062A78();
-    pos.vy = 0;
     pos.vz = d->unk2E2;
-    scale = 0x1000;
+    pos.vy = 0;
     if (d->unk2E2 > 0x10C0) {
         scale = 0x1000 - (d->unk2E2 - 0x10C0) * 8;
         if (scale > 0x1000) {
             scale = 0x1000;
         }
+    } else {
+        scale = 0x1000;
     }
     i = 25;
     do {
@@ -4204,11 +4208,11 @@ void func_800630D0(void) {
             if (d->unk2E0 == 0) {
                 ((Anim *)&d->anim0)->time = d->unk2EA[i];
             }
-            delta = (s32)((rot.vy - d->unk258 + 0x800) << 20) >> 20;
-            if (delta < 0) {
-                delta = -delta;
+            adelta = (s32)(((u16)rot.vy - (u16)d->unk258 + 0x800) << 20) >> 20;
+            if (adelta < 0) {
+                adelta = -adelta;
             }
-            if (delta < 0x4E) {
+            if (adelta < 0x4E) {
                 d->unk2AC[i] = 0xFF;
                 sel = i;
                 selAngle = rot.vy;
@@ -4273,9 +4277,11 @@ void func_800630D0(void) {
 }
 #endif
 
+#ifndef NON_MATCHING
 INCLUDE_SDATA("asm/dh1/nonmatchings/end", D_800A2BD4);
 
 INCLUDE_SDATA("asm/dh1/nonmatchings/end", D_800A2BDC);
+#endif
 
 INCLUDE_SDATA("asm/dh1/nonmatchings/end", D_800A2BE0);
 
