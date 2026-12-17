@@ -56,7 +56,7 @@ The game file is now split further, into four files (the rows below replace the 
 
 Each file's stream references form one block in address order (the last reference before each cut: 0x8007A8CC, 0x8007A984, 0x8007B19C). The `.sdata` cuts are placed by the items the C code itself emits: `D_800A2A98` (written by 0x80036FAC) in `draw.c` and the second `"\r\n"`, `D_800A2B58`, in `dh1_3.c`. The other `.sdata` and `.data` items are reached by several files, so their owners are *provisional*, and all `.data` stays in `dh1.c`.
 
-Still open for `draw.c`: the drawing functions call `func_800293F0` without sign-extending its result, while 0x8003072C and 0x80030EA4 in the same range need an `s16` prototype for it (see below). Both groups are in `draw.c` for now.
+`func_800293F0` returns a full word, and `draw.c` declares it `s32`. The drawing functions use the result as it is, while 0x8003072C and 0x80030EA4 narrow it themselves (`(s16)func_800293F0()`), so both groups fit in one file and the note on them below places no boundary.
 
 The end file's stream starts with `D_8007B2A8`, the initializer copy 0x8005CD6C needs. The `.sdata` blocks follow the `$gp` users: 0x800A29EC..0x800A2A0A are reached only from `main.c`, 0x800A2AB8..0x800A2B59 only from `dh1.c`, and 0x800A2B8D..0x800A2C08 only from the end file; the other items in each block are reached through `lui` pairs.
 

@@ -332,7 +332,7 @@ s16 func_800290D4(s16 idx, s16 mode);
 s32 func_800292FC(void);
 s32 func_80029334(void);
 s32 func_800293A4(void);
-s16 func_800293F0(void);
+s32 func_800293F0(void);
 int func_800296F8(s32 a, s32 b, s32 t);
 #endif
 extern MATRIX *ScaleMatrix(MATRIX *m, VECTOR *v);
@@ -362,7 +362,7 @@ INCLUDE_SDATA("asm/dh1/nonmatchings/draw", D_800A2A80);
 
 INCLUDE_SDATA("asm/dh1/nonmatchings/draw", D_800A2A88);
 
-// NON_MATCHING: needs func_800293F0 returning s32 (no sll/sra after the call; conflicts with the s16 users 0x8003072C/0x80030EA4) and a0/a1 swapped for 0x80 vs D_800A3264 in the sz lines
+// NON_MATCHING: registers only: a0/a1 swapped for the 0x80 constant and D_800A3264 in the four sz lines
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/draw", func_8002B674);
 #else
@@ -385,7 +385,7 @@ typedef struct {
     u16 pad3;
 } Unk8002B674_Prim;
 
-extern s16 func_800293F0(void);
+extern s32 func_800293F0(void);
 extern void func_80070F7C(s32 *sz0, s32 *sz1, s32 *sz2, s32 *sz3);
 extern s32 RotTrans(SVECTOR *v, VECTOR *r, s32 *flag);
 
@@ -2460,7 +2460,7 @@ void func_80030154(Unk8002DB90_Face *f) {
 }
 #endif
 
-extern s16 func_800293F0(void);
+extern s32 func_800293F0(void);
 
 void func_8003072C(Unk8002DB90_Face *f) {
     Unk8002CE64_Prim *prim = D_800A3374;
@@ -2472,7 +2472,7 @@ void func_8003072C(Unk8002DB90_Face *f) {
     D_800A326C = RotTransPers4(f->v[3], f->v[2], f->v[1], f->v[0], &prim->xy0, &prim->xy1, &prim->xy3, &prim->xy2, &D_800A2EFC, &D_800A3394);
     if (!(D_800A3394 & 0xFFFFE000)) {
         D_800A326C = func_800293A4();
-        mid = (func_800293F0() + D_800A326C) >> 1;
+        mid = ((s16)func_800293F0() + D_800A326C) >> 1;
         if (D_800A326C > D_800A2A22) {
             c = (0x100 - (D_800A326C - D_800A2A22)) >> 1;
             if (c > 0x80) {
@@ -2665,7 +2665,7 @@ void func_80030EA4(Unk8002DB90_Face *f) {
     D_800A326C = RotTransPers4(f->v[3], f->v[2], f->v[1], f->v[0], &prim->xy0, &prim->xy1, &prim->xy3, &prim->xy2, &D_800A2EFC, &D_800A3394);
     if (!(D_800A3394 & 0xFFFFE000)) {
         D_800A326C = func_800293A4();
-        mid = (func_800293F0() + D_800A326C) >> 1;
+        mid = ((s16)func_800293F0() + D_800A326C) >> 1;
         if (D_800A326C > D_800A2A22) {
             c = (0x100 - (D_800A326C - D_800A2A22)) >> 1;
             if (c > 0x80) {
