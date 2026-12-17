@@ -2570,10 +2570,6 @@ void func_8003BFA8(void) {
     }
 }
 
-// NON_MATCHING: the case blocks' joins and the search loop's registers differ (72 lines)
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/dh1_2", func_8003C1C4);
-#else
 typedef struct {
     s16 type;
     u16 arg;
@@ -2602,8 +2598,8 @@ void func_8003C1C4(void) {
     s16 fire;
     s16 slot;
     s16 i;
-    s16 k;
     s16 n;
+    s16 k;
 
     if (d->unk1C != 0) {
         return;
@@ -2611,11 +2607,11 @@ void func_8003C1C4(void) {
     if (D_801C1EE0 == 0) {
         d->unk1C = -1;
     }
-    busy = 0;
     if (D_800A329C != 0) {
         e++;
     }
-    for (i = d->unk1A; i < D_800A2F6C; i++, e++) {
+    busy = 0;
+    for (i = d->unk1A; i < D_800A2F6C; e++, i++) {
         fire = 0;
         slot = -1;
         if (d->unk1E < i) {
@@ -2634,12 +2630,12 @@ void func_8003C1C4(void) {
             }
             break;
         case 4:
-            if (e->arg >= (u16)D_800A3054) {
+            if ((u16)D_800A3054 <= e->arg) {
                 fire = -1;
             }
             break;
         case 20:
-            if (e->arg >= (u16)D_800A3054) {
+            if ((u16)D_800A3054 <= e->arg) {
                 fire = -1;
                 D_800A61B0[11] = fire;
             }
@@ -2650,42 +2646,42 @@ void func_8003C1C4(void) {
             }
             break;
         case 2:
-            if (e->arg >= (u16)D_800A32F4 && D_800A2F74 != 0) {
+            if ((u16)D_800A32F4 <= e->arg && D_800A2F74 != 0) {
                 fire = -1;
             }
             break;
         case 1:
-            slot = 0;
             if (D_800A61B0[0] != 0) {
                 fire = -1;
             }
+            slot = 0;
             break;
         case 3:
-            slot = 1;
             if (D_800A61B0[1] != 0) {
                 fire = -1;
             }
+            slot = 1;
             break;
         case 8:
-            slot = 4;
             if (D_800A61B0[4] != 0) {
                 fire = -1;
             }
+            slot = 4;
             break;
         case 6:
-            slot = 3;
             if (D_800A61B0[3] != 0) {
                 fire = -1;
             }
+            slot = 3;
             break;
         case 7:
             if (D_800A61D0[e->arg] != 0) {
-                for (k = 0; k < 8; k++) {
-                    if (e->ids[k] == -1) {
+                for (n = 0; n < 8; n++) {
+                    if (e->ids[n] == -1) {
                         break;
                     }
                 }
-                if (D_800A31CC + k < 21) {
+                if (D_800A31CC + n < 21) {
                     fire = -1;
                     slot = e->arg + 16;
                 }
@@ -2708,10 +2704,10 @@ void func_8003C1C4(void) {
             }
             break;
         case 11:
-            slot = 5;
             if ((u16)D_800A61B0[5] == e->arg) {
                 fire = -1;
             }
+            slot = 5;
             break;
         case 12:
             if (D_800A61B0[6] != 0) {
@@ -2726,17 +2722,17 @@ void func_8003C1C4(void) {
             slot = 6;
             break;
         case 13:
-            slot = 8;
             if (D_800A61B0[8] != 0 && e->arg >= D_800A3054 + D_800A32F4) {
                 fire = -1;
             }
+            slot = 8;
             break;
         case 18:
-            slot = 9;
             if (D_800A61B0[9] != 0 && e->arg >= D_800A3054 + D_800A32F4) {
                 fire = -1;
                 D_800A61B0[10] = fire;
             }
+            slot = 9;
             break;
         case 19:
             if (D_800A61B0[10] != 0) {
@@ -2757,7 +2753,6 @@ void func_8003C1C4(void) {
             }
             break;
         case 14:
-            slot = 7;
             if (D_800A61B0[7] != 0) {
                 fire = -1;
                 n = func_8001E9DC(D_800A3464);
@@ -2773,9 +2768,10 @@ void func_8003C1C4(void) {
                 }
                 e->node = D_800A7F98[n];
             }
+            slot = 7;
             break;
         case 15:
-            if (e->arg >= (u16)D_800A31FC) {
+            if ((u16)D_800A31FC <= e->arg) {
                 fire = -1;
             }
             break;
@@ -2808,7 +2804,7 @@ void func_8003C1C4(void) {
             }
             break;
         case 27:
-            if (e->arg >= (u16)D_800A32F4 && D_800A2F74 != 0) {
+            if ((u16)D_800A32F4 <= e->arg && D_800A2F74 != 0) {
                 fire = -1;
                 D_800A61B0[14] = fire;
             }
@@ -2820,14 +2816,16 @@ void func_8003C1C4(void) {
             }
             break;
         default:
-            if (!(e->type & 0x80) && (e->type & 0x40)) {
-                for (k = 0; k < 8; k++) {
-                    if (e->ids[k] == -1) {
-                        break;
+            if (!(e->type & 0x80)) {
+                if (e->type & 0x40) {
+                    for (n = 0; n < 8; n++) {
+                        if (e->ids[n] == -1) {
+                            break;
+                        }
                     }
-                }
-                if (D_800A31CC + k < 21) {
-                    fire = -1;
+                    if (D_800A31CC + n < 21) {
+                        fire = -1;
+                    }
                 }
             }
             break;
@@ -2849,11 +2847,12 @@ void func_8003C1C4(void) {
             e->type |= 0x40;
         }
     }
-    if ((u16)++d->unk18 >= 0x4000) {
+    d->unk18++;
+    if ((u16)d->unk18 >= 0x4000) {
         d->unk18 = 0x3FFF;
     }
-    for (k = 0; k < 16; k++) {
-        D_800A61B0[k] = 0;
+    for (i = 0; i < 16; i++) {
+        D_800A61B0[i] = 0;
     }
     D_800A61B0[5] = -1;
     if (none != 0) {
@@ -2868,11 +2867,6 @@ void func_8003C1C4(void) {
         D_800A3274 = 0;
     }
 }
-#endif
-
-#ifndef NON_MATCHING
-INCLUDE_RODATA("asm/dh1/nonmatchings/dh1_2", jtbl_8007AA48);
-#endif
 
 typedef struct {
     u8 pad0[0xA];
