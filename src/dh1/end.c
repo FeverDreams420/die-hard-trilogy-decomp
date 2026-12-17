@@ -1793,12 +1793,6 @@ INCLUDE_RODATA("asm/dh1/nonmatchings/end", D_8007B41C);
 
 INCLUDE_RODATA("asm/dh1/nonmatchings/end", D_8007B42C);
 
-INCLUDE_RODATA("asm/dh1/nonmatchings/end", D_8007B440);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/end", D_8007B450);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/end", D_8007B464);
-
 INCLUDE_SDATA("asm/dh1/nonmatchings/end", D_800A2B5C);
 
 typedef struct {
@@ -2467,10 +2461,6 @@ void func_8005F92C(void) {
     }
 }
 
-// NON_MATCHING: case 2 reads unk2C once (original: lhu for the unk4C store, lh for the switch) and keeps 3 in a1 (about 9 lines)
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/end", func_8005F98C);
-#else
 typedef struct {
     s16 unk0;
     s16 unk2;
@@ -2607,7 +2597,7 @@ void func_8005F98C(void) {
             self->unk42 = 3;
             self->unk30 = 10;
             self->unk22 = 0;
-            self->unk4C = (u16)self->unk2C;
+            self->unk4C = self->unk2C;
             switch (self->unk2C) {
             case 0:
                 func_8005EBF4(2);
@@ -2619,10 +2609,12 @@ void func_8005F98C(void) {
                     func_8005EBF4(0);
                     self->unk2C = 2;
                     self->unk44 = self->unk28;
-                    break;
+                } else {
+                    self->unk2C = 3;
                 }
+                break;
             case 2:
-                self->unk2C = self->unk42;
+                self->unk2C = 3;
                 break;
             }
         }
@@ -2664,11 +2656,6 @@ void func_8005F98C(void) {
         break;
     }
 }
-#endif
-
-#ifndef NON_MATCHING
-INCLUDE_RODATA("asm/dh1/nonmatchings/end", jtbl_8007B474);
-#endif
 
 INCLUDE_RODATA("asm/dh1/nonmatchings/end", D_8007B48C);
 
