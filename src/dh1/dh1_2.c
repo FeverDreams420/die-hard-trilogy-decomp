@@ -10670,7 +10670,7 @@ typedef struct {
 } Unk8004DE24_Quad;
 
 extern void RotTransSV(SVECTOR *v, SVECTOR *out, s32 *flag);
-extern void func_8004E570(Unk8004DE24_Quad *q, s16 y, s16 arg2);
+extern void func_8004E570(Unk8004DE24_Quad *q, s32 y, s32 arg2);
 
 void func_8004DE24(Unk80032344 *obj, s16 arg1) {
     Unk8004DE24_Face *f;
@@ -10894,7 +10894,7 @@ void func_8004E04C(void) {
     D_800A3374 = prim;
 }
 
-// NON_MATCHING: the vertical speed stays in a saved register in the original, registers (99 lines)
+// NON_MATCHING: registers only: the j counter and piece pointer swap t0/t1 (so the j*8 index uses a1/a2 the other way), and the two param copies (a1 to s7, a2 to s8) come in the opposite order. Old-style s16 floor / s32 vy params and no tex local freed the saved registers and the stack frame
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1_2", func_8004E570);
 #else
@@ -10906,16 +10906,17 @@ extern Unk8004E570_Init D_800A2ADC;
 extern VECTOR D_801F74C0;
 extern u8 D_80080DA0[4][4];
 
-void func_8004E570(Unk8004DE24_Quad *q, s16 floor, s16 vy) {
+void func_8004E570(q, floor, vy)
+Unk8004DE24_Quad *q;
+s16 floor;
+s32 vy;
+{
     Unk8004E04C *d = (Unk8004E04C *)((struct Task *)D_801F7D7C)->vals;
     SVECTOR pts[9];
     u8 uv[9][2];
     u16 t[7];
     Unk8004E570_Init unused = D_800A2ADC;
     Unk8004E04C_Debris *deb;
-    Unk8004E04C_Piece *p;
-    u8 *tex;
-    u8 *puv;
     SVECTOR *pt;
     u16 idx;
     s16 type;
@@ -11008,45 +11009,42 @@ void func_8004E570(Unk8004DE24_Quad *q, s16 floor, s16 vy) {
         D_801F74C0.vz = 0;
         j = 3;
         do {
-            pt = &pts[D_80080DA0[i][j]];
-            D_801F74C0.vx += pt->vx;
-            D_801F74C0.vy += pt->vy;
-            D_801F74C0.vz += pt->vz;
+            n = D_80080DA0[i][j];
+            D_801F74C0.vx += pts[n].vx;
+            D_801F74C0.vy += pts[n].vy;
+            D_801F74C0.vz += pts[n].vz;
         } while (j--);
         D_801F74C0.vx >>= 2;
         D_801F74C0.vy >>= 2;
         D_801F74C0.vz >>= 2;
-        p = &deb->piece[i];
-        p->pos.vx = D_801F74C0.vx;
-        p->pos.vy = D_801F74C0.vy;
-        p->pos.vz = D_801F74C0.vz;
+        deb->piece[i].pos.vx = D_801F74C0.vx;
+        deb->piece[i].pos.vy = D_801F74C0.vy;
+        deb->piece[i].pos.vz = D_801F74C0.vz;
         D_800A34B4.vx = D_801F74C0.vx;
         D_800A34B4.vy = D_801F74C0.vy;
         D_800A34B4.vz = D_801F74C0.vz;
-        p->floor = floor;
-        puv = &p->u0;
+        deb->piece[i].floor = floor;
         j = 3;
         do {
             n = D_80080DA0[i][j];
-            p->v[j].vx = pts[n].vx - p->pos.vx;
-            p->v[j].vy = pts[n].vy - p->pos.vy;
-            p->v[j].vz = pts[n].vz - p->pos.vz;
-            puv[j * 2] = uv[n][0];
-            puv[j * 2 + 1] = uv[n][1];
+            deb->piece[i].v[j].vx = pts[n].vx - deb->piece[i].pos.vx;
+            deb->piece[i].v[j].vy = pts[n].vy - deb->piece[i].pos.vy;
+            deb->piece[i].v[j].vz = pts[n].vz - deb->piece[i].pos.vz;
+            (&deb->piece[i].u0)[j * 2] = uv[n][0];
+            (&deb->piece[i].u0)[j * 2 + 1] = uv[n][1];
         } while (j--);
-        tex = (u8 *)D_800A3154 + idx * 0x2C;
-        p->tpage = *(u16 *)(tex + 6);
-        p->rot.vx = 0;
-        p->rot.vy = 0;
-        p->rot.vz = 0;
-        p->clut = ((u16 *)(tex + 0x1C))[q->unk12 >> 8];
-        p->drx = func_8001E9DC(0x20) - 0x10;
-        p->dry = func_8001E9DC(0x20) - 0x10;
-        p->drz = func_8001E9DC(0x20) - 0x10;
-        p->vx = 0;
-        p->vy = vy - func_8001E9DC(0x10);
-        p->vz = 0;
-        p->bounces = 0;
+        deb->piece[i].tpage = *(u16 *)((u8 *)D_800A3154 + idx * 0x2C + 6);
+        deb->piece[i].clut = ((u16 *)((u8 *)D_800A3154 + idx * 0x2C + 0x1C))[((s8 *)&q->unk12)[1]];
+        deb->piece[i].rot.vx = 0;
+        deb->piece[i].rot.vy = 0;
+        deb->piece[i].rot.vz = 0;
+        deb->piece[i].drx = func_8001E9DC(0x20) - 0x10;
+        deb->piece[i].dry = func_8001E9DC(0x20) - 0x10;
+        deb->piece[i].drz = func_8001E9DC(0x20) - 0x10;
+        deb->piece[i].vx = 0;
+        deb->piece[i].vy = vy - func_8001E9DC(0x10);
+        deb->piece[i].vz = 0;
+        deb->piece[i].bounces = 0;
     } while (i--);
 }
 #endif
