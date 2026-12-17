@@ -5048,7 +5048,7 @@ void func_800411E4(void) {
     list->count = 0;
 }
 
-// NON_MATCHING: registers throughout and the list->count reload for the outer loop, about 67 lines
+// NON_MATCHING: registers rotated (list/table/i/j saved regs), the inner loop hoists list->count and a->y sign extensions, about 60 lines
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1_2", func_8004121C);
 #else
@@ -5064,7 +5064,7 @@ void func_8004121C(void) {
     u32 dz;
     s16 c;
     s16 i;
-    s32 j;
+    s16 j;
     s16 ay;
     s16 atop;
     s32 ang;
@@ -5073,19 +5073,16 @@ void func_8004121C(void) {
     if (list->count >= 2) {
         for (i = 0; i < list->count - 1; i++) {
             a = list->entries[i].obj;
-            ay = a->y;
-            atop = ay + a->unk1C;
-            j = i + 1;
-            goto check;
-        loop:
-            {
+            ay = (u16)a->y;
+            atop = ay + (u16)a->unk1C;
+            for (j = i + 1; j < list->count; j++) {
                 b = list->entries[j].obj;
                 if (atop < b->y) {
-                    goto next;
+                    continue;
                 }
                 dist = func_8002A35C((Unk8002A35C *)a, (Unk8002A35C *)b);
                 if (dist > 800) {
-                    goto next;
+                    continue;
                 }
                 ang = func_80028B04((Unk8002A35C *)a, (Unk8002A35C *)b);
                 t = ang + a->unkA;
@@ -5112,7 +5109,7 @@ void func_8004121C(void) {
                 }
                 rb += ra;
                 if (dist >= rb) {
-                    goto next;
+                    continue;
                 }
                 if (ay >= b->y + b->unk1C) {
                     if (a->unk32 < b->y + b->unk1C) {
@@ -5131,12 +5128,6 @@ void func_8004121C(void) {
                     b->unk2C++;
                     b->unkA += b->unk2E;
                 }
-            }
-        next:
-            j++;
-        check:
-            if (j < list->count) {
-                goto loop;
             }
         }
     }
