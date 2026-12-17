@@ -6498,7 +6498,7 @@ s32 func_800385F4(SVECTOR *pos, SVECTOR *d) {
 }
 #endif
 
-// NON_MATCHING: registers, scheduling and branch layout
+// NON_MATCHING: registers (pos kept in t0, switch value in a0, abs() of ax/az copied into a new reg in the original) and scheduling
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/draw", func_80038B00);
 #else
@@ -6510,9 +6510,10 @@ s32 func_80038B00(SVECTOR *pos, SVECTOR *d, s16 kind, s16 damage) {
     Unk800385F4_Pt pt[4];
     SVECTOR mid;
     Unk800418DC *b;
+    s32 x2, x3, z2, z3;
     s16 top, bot;
     s32 range;
-    s32 x0, z0, x1, z1, x2, z2, x3, z3;
+    s32 x0, z0, x1, z1;
     s32 dx, dz;
     s32 ax, az;
     s32 a, bb;
@@ -6522,6 +6523,7 @@ s32 func_80038B00(SVECTOR *pos, SVECTOR *d, s16 kind, s16 damage) {
     s16 n;
     s16 i;
     s16 k;
+    s16 *tab;
 
     if (D_800A2F3C == 0) {
         return 0;
@@ -6549,6 +6551,7 @@ s32 func_80038B00(SVECTOR *pos, SVECTOR *d, s16 kind, s16 damage) {
         range = 0x500;
         break;
     }
+    i = 0;
     x0 = pos->vx;
     z0 = pos->vz;
     dx = d->vx;
@@ -6559,9 +6562,9 @@ s32 func_80038B00(SVECTOR *pos, SVECTOR *d, s16 kind, s16 damage) {
     z2 = z1 + dx;
     x3 = x0 - dz;
     z3 = z0 + dx;
-    for (i = 0; i < D_800A2F3C; i++) {
+    for (; i < D_800A2F3C; i++) {
         b = (Unk800418DC *)D_800A5E90[i];
-        if (top < b->y || b->y + b->h < bot) {
+        if (b->y > top || b->y + b->h < bot) {
             continue;
         }
         if (func_8002A3C4(&mid, b) > range) {
@@ -6571,13 +6574,7 @@ s32 func_80038B00(SVECTOR *pos, SVECTOR *d, s16 kind, s16 damage) {
         if (!(b->angle & 0x7FF)) {
             ax = mid.vx - b->x;
             az = mid.vz - b->z;
-            if (ax < 0) {
-                ax = -ax;
-            }
-            if (az < 0) {
-                az = -az;
-            }
-            if (b->w - (ax - 250) > 0 && b->d - (az - 250) > 0) {
+            if (b->w - (abs(ax) - 250) > 0 && b->d - (abs(az) - 250) > 0) {
                 hit = -1;
             }
         } else {
@@ -6586,8 +6583,9 @@ s32 func_80038B00(SVECTOR *pos, SVECTOR *d, s16 kind, s16 damage) {
         if (!hit) {
             continue;
         }
-        a = D_800854C0[(b->angle + 0x400) & 0xFFF];
-        bb = D_800854C0[(b->angle + 0x800) & 0xFFF];
+        tab = D_800854C0;
+        a = tab[(b->angle + 0x400) & 0xFFF];
+        bb = tab[(b->angle + 0x800) & 0xFFF];
         cw = a * b->w;
         sh = bb * b->d;
         ch = a * b->d;
