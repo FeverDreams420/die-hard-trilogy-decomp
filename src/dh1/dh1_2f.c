@@ -2373,10 +2373,6 @@ typedef struct {
     s16 v[21];
 } Unk800572F4_Tbl;
 
-// NON_MATCHING: in case 1 the d->pos[i] address and the d->pos[i].vx load are scheduled later in ours (9 lines)
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/dh1_2f", func_800572F4);
-#else
 extern Unk800572F4_Tbl D_8007B0B4;
 extern u8 *D_800A2F1C;
 extern const s16 D_8007C550[];
@@ -2468,8 +2464,8 @@ void func_800572F4(Unk800572F4 *d) {
             part.unk20[2] = e->unk4;
             part.unk20[3] = e->unk6;
             part.unk20[4] = e->unk8;
-            r = d->rot[i].vy;
             part.unk2D = e->unkA;
+            r = d->rot[i].vy;
             sn = D_800854C0[r];
             cs = D_800854C0[(r + 0x400) & 0xFFF];
             pos.vx = (-(sn << 9) >> 12) + d->pos[i].vx;
@@ -2485,11 +2481,6 @@ void func_800572F4(Unk800572F4 *d) {
         }
     }
 }
-#endif
-
-#ifndef NON_MATCHING
-INCLUDE_RODATA("asm/dh1/nonmatchings/dh1_2f", jtbl_8007B0E4);
-#endif
 
 typedef struct {
     Unk8002A35C pos;
