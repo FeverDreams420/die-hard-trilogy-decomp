@@ -2467,7 +2467,7 @@ void func_8005F92C(void) {
     }
 }
 
-// NON_MATCHING: title switch layout, sine table address kept in a register (32 lines)
+// NON_MATCHING: case 2 reads unk2C once (original: lhu for the unk4C store, lh for the switch) and keeps 3 in a1 (about 9 lines)
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/end", func_8005F98C);
 #else
@@ -2515,10 +2515,7 @@ void func_8005F98C(void) {
     Color4 c4 = D_800A2B94;
     Color4 c5 = D_800A2B98;
     s32 params[6];
-    char *title;
     s16 s;
-    s16 t;
-
     func_80062F8C(self->unk0, self->unk2);
     self->unk0 += 8;
     func_800627B8();
@@ -2527,8 +2524,8 @@ void func_8005F98C(void) {
     if (D_800A2F54 == 6) {
         func_8005F92C();
         if (*D_800A343C & 0x800) {
-            D_801D2068.unk0[1] = 0;
             D_801D2068.unk0[0] = self->unk50;
+            D_801D2068.unk0[1] = 0;
             func_8005EB14();
             D_800A317C->func = func_8005EC74;
         }
@@ -2537,28 +2534,23 @@ void func_8005F98C(void) {
     case 4:
         self->unk48 = 0x10;
         s = D_800854C0[((self->unk30 << 5) + 0x400) & 0xFFF];
-        if (s < 0) {
-            s = -s;
-        }
+        s = abs(s);
         c4.c[0] = func_800296F8(0xC8, c4.c[0], s);
         c4.c[1] = func_800296F8(0, c4.c[1], s);
         c4.c[2] = func_800296F8(0, c4.c[2], s);
         s = D_800854C0[((self->unk30 << 5) + 0x800) & 0xFFF];
-        if (s < 0) {
-            s = -s;
-        }
+        s = abs(s);
         c5.c[0] = func_800296F8(0xC8, c5.c[0], s);
         c5.c[1] = func_800296F8(0, c5.c[1], s);
         c5.c[2] = func_800296F8(0, c5.c[2], s);
         switch (D_800A346C) {
         case 5:
-            title = "GAME COMPLETION";
+            func_80053864(0xA0, 0x44, "GAME COMPLETION", 0x5DC, 0x3E8, c3.c, c2.c);
             goto draw;
         case 0:
         case 4:
-            title = "LEVEL COMPLETION";
+            func_80053864(0xA0, 0x44, "LEVEL COMPLETION", 0x5DC, 0x3E8, c3.c, c2.c);
         draw:
-            func_80053864(0xA0, 0x44, title, 0x5DC, 0x3E8, c3.c, c2.c);
             func_80053864(0xA0, 0x78, D_800A2BA8, 0x1388, 0x960, c4.c, c5.c);
             break;
         default:
@@ -2611,13 +2603,12 @@ void func_8005F98C(void) {
         self->unk2 = func_800437C8(self->unk2, 0x400, 0x40);
         if (self->unk30-- < 0) {
             func_8005EB14();
-            t = self->unk2C;
             self->unk1E = 1;
             self->unk42 = 3;
             self->unk30 = 10;
             self->unk22 = 0;
-            self->unk4C = self->unk2C;
-            switch (t) {
+            self->unk4C = (u16)self->unk2C;
+            switch (self->unk2C) {
             case 0:
                 func_8005EBF4(2);
                 self->unk2C = 1;
@@ -2631,7 +2622,7 @@ void func_8005F98C(void) {
                     break;
                 }
             case 2:
-                self->unk2C = 3;
+                self->unk2C = self->unk42;
                 break;
             }
         }
