@@ -7233,7 +7233,8 @@ void func_80046598(void) {
     D_800A317C->func = func_80046030;
 }
 
-// NON_MATCHING: only scheduling/register choice left: the unk120 test at the top uses v0 where the original uses v1 (addiu s2 before the load), and case 7 moves a0 = a2 one instruction early
+// NON_MATCHING: one scheduling difference left: in case 7 sched1 puts the copy tbl = src (move a0,a2) one instruction before the sll of off, the original after it. Reordering the off/len/src/tbl statements and len = off + 1 did not change it.
+// The top now matches: rt set before the calls lets sched1 move the dist copy below the unk120 load (v0 stays live, so the load goes to v1), and obj->unk120-- reloads the field, which CSE turns into the copy move v0,v1. That form grows the frame by 8 bytes, so the unused SVECTOR block that used to pad the frame is gone.
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1_2", func_8004667C);
 #else
@@ -7284,19 +7285,17 @@ void func_8004667C(void) {
     s16 off;
     s16 len;
     s32 dist;
-    s32 t;
     s32 u;
     u8 d;
 
+    rt = (Unk8004667C_Rt *)&obj->unk114;
+    sub = (s16 *)rt;
     step = 0;
     func_8003E384((Unk80045164 *)obj);
     func_8002A270((Unk8002A35C *)obj, 4);
     dist = func_80043B6C(&pos, obj);
-    rt = (Unk8004667C_Rt *)&obj->unk114;
-    sub = (s16 *)rt;
-    t = obj->unk120;
-    if (t != 0) {
-        obj->unk120 = t - 1;
+    if (obj->unk120 != 0) {
+        obj->unk120--;
         obj->unk12 = func_80043814(obj->unk12, obj->unk22, 0x80) & 0xFFF;
     } else {
         a = func_80028B04(&pos, (Unk8002A35C *)obj) & 0xFFF;
@@ -7446,13 +7445,9 @@ void func_8004667C(void) {
     func_80031200((Unk80031200 *)obj);
     func_8003146C((Unk8003146C *)obj);
     obj->unk2 = func_80023E80(obj, (s32 *)&tmp, (s32 *)&tmp);
-    {
-        SVECTOR unused3;
-
-        func_80031320((Unk80045164 *)obj);
-        func_80049064((Unk80045164 *)obj, -1);
-        func_80049744(obj);
-    }
+    func_80031320((Unk80045164 *)obj);
+    func_80049064((Unk80045164 *)obj, -1);
+    func_80049744(obj);
 }
 #endif
 
