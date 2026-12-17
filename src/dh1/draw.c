@@ -362,10 +362,6 @@ INCLUDE_SDATA("asm/dh1/nonmatchings/draw", D_800A2A80);
 
 INCLUDE_SDATA("asm/dh1/nonmatchings/draw", D_800A2A88);
 
-// NON_MATCHING: registers only: a0/a1 swapped for the 0x80 constant and D_800A3264 in the four sz lines
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/draw", func_8002B674);
-#else
 typedef struct {
     u32 tag;
     u8 r0, g0, b0, code;
@@ -421,8 +417,8 @@ void func_8002B674(Unk8002DB90_Face *f) {
             sz3 = 0x80 - (D_800A3264 - sz3) * 2;
             c0 += sz0;
             c1 += sz1;
-            c3 += sz2;
             c2 += sz3;
+            c3 += sz2;
             if (c0 > 0x80) {
                 c0 = 0x80;
             } else if (c0 < 0) {
@@ -511,7 +507,6 @@ void func_8002B674(Unk8002DB90_Face *f) {
         D_800A31C4++;
     }
 }
-#endif
 
 // NON_MATCHING: register allocation and scheduling
 #ifndef NON_MATCHING
