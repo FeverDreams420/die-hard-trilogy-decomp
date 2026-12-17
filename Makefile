@@ -55,7 +55,9 @@ CASFLAGS := $(ASFLAGS) -O1
 # the other files keep -fno-builtin until one of them shows the same.
 BUILTIN  := -fno-builtin
 $(BUILD)/src/dh1/main.c.o $(BUILD)/src/dh1/dh1.c.o $(BUILD)/src/dh1/draw.c.o \
-$(BUILD)/src/dh1/dh1_2.c.o $(BUILD)/src/dh1/dh1_3.c.o $(BUILD)/src/dh1/end.c.o \
+$(BUILD)/src/dh1/dh1_2.c.o $(BUILD)/src/dh1/dh1_2b.c.o $(BUILD)/src/dh1/dh1_2c.c.o \
+$(BUILD)/src/dh1/dh1_2d.c.o $(BUILD)/src/dh1/dh1_2e.c.o $(BUILD)/src/dh1/dh1_2f.c.o \
+$(BUILD)/src/dh1/dh1_3.c.o $(BUILD)/src/dh1/end.c.o \
 $(BUILD)/src/dh1/end_2.c.o $(BUILD)/src/dh1/end_3.c.o \
 $(BUILD)/src/dh2/dh2.c.o $(BUILD)/src/dh3/dh3.c.o: BUILTIN :=
 ASPSX_VER := 2.34
