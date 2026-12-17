@@ -45,6 +45,19 @@ The string, jump-table and initializer stream agrees with both cuts. It runs in 
 | `src/dh1/dh1.c` | 0x80021264 | 459 | 0x8007A848..0x8007B290 | 0x800A2A10..0x800A2B5C |
 | `src/dh1/end.c` (name provisional) | 0x8005CD64 | 133 | 0x8007B2A8..0x8007B708 | 0x800A2B5C..0x800A2D00 |
 
+The game file is now split further, into four files (the rows below replace the `dh1.c` row above):
+
+| File | Code | Stream (`.rodata`) | `.sdata` | Start evidence |
+| --- | --- | --- | --- | --- |
+| `src/dh1/dh1.c` | 0x80021264 | 0x8007A848 | 0x800A2A10 | the main / game boundary above |
+| `src/dh1/draw.c` (name provisional) | 0x8002B674 | 0x8007A8DC | 0x800A2A80 | 0x8002CFBC matches only with `D_800A3154` (the texture base) read as a struct field, while 0x8002B4C0, 0x8002A40C and six later functions (0x80040010, 0x8004A7E8, 0x8004AF54, 0x8004B63C, 0x8006057C, 0x800627B8) change when it is declared that way. So the drawing file declared it differently from its neighbours. 0x8002B4C0 ends at 0x8002B674, where the drawing functions start, so this cut is exact. |
+| `src/dh1/dh1_2.c` (name provisional) | 0x80039858 | 0x8007A9E0 | 0x800A2AA8 | jump-table alignment changes between 0x80038B00 and 0x80039858 (all eleven starts in that window fit). 0x80039858's `anims[5]` initializer is the first item of this file's stream, `D_8007A9E0`. *Provisional* within the window. |
+| `src/dh1/dh1_3.c` (name provisional) | 0x80058E74 | 0x8007B250 | 0x800A2B50 | jump-table alignment changes between 0x80058C04 and 0x8005B6AC; the earliest start that fits is used. 0x8005ABA8 must sit in another file than 0x80041AB4: both print `"\r\n"`, and the original has a copy for each (`D_800A2AB8`, `D_800A2B58`), one per file. *Provisional* within the window. |
+
+Each file's stream references form one block in address order (the last reference before each cut: 0x8007A8CC, 0x8007A984, 0x8007B19C). The `.sdata` cuts are placed by the items the C code itself emits: `D_800A2A98` (written by 0x80036FAC) in `draw.c` and the second `"\r\n"`, `D_800A2B58`, in `dh1_3.c`. The other `.sdata` and `.data` items are reached by several files, so their owners are *provisional*, and all `.data` stays in `dh1.c`.
+
+Still open for `draw.c`: the drawing functions call `func_800293F0` without sign-extending its result, while 0x8003072C and 0x80030EA4 in the same range need an `s16` prototype for it (see below). Both groups are in `draw.c` for now.
+
 The end file's stream starts with `D_8007B2A8`, the initializer copy 0x8005CD6C needs. The `.sdata` blocks follow the `$gp` users: 0x800A29EC..0x800A2A0A are reached only from `main.c`, 0x800A2AB8..0x800A2B59 only from `dh1.c`, and 0x800A2B8D..0x800A2C08 only from the end file; the other items in each block are reached through `lui` pairs.
 
 After the game stream, the data up to `$gp` belongs to the libraries and to the game's initialised tables:
