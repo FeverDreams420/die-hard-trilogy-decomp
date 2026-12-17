@@ -3685,10 +3685,6 @@ typedef struct {
     u16 frame;
 } Unk80032FD8;
 
-// NON_MATCHING: register allocation and scheduling
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/draw", func_80032A68);
-#else
 typedef struct {
     s16 a, b, c;
     u8 hit;
@@ -3741,22 +3737,23 @@ void func_80032A68(Unk800584A4 *obj) {
     step = dy >> 2;
     cx = (x1 + x0) / 2;
     e->pos.vx = cx;
+    e->pos.vy = obj->unk2;
     cz = (z1 + z0) / 2;
     e->pos.vz = cz;
-    e->pos.vy = obj->unk2;
+    x1 -= cx;
+    z1 -= cz;
+    x0 -= cx;
+    z0 -= cz;
     do {
-        v[k].vx = x1 - cx;
+        v[k].vx = x1;
         v[k].vy = y;
-        v[k].vz = z1 - cz;
-        k++;
+        v[k++].vz = z1;
         v[k].vx = 0;
         v[k].vy = y;
-        v[k].vz = 0;
-        k++;
-        v[k].vx = x0 - cx;
+        v[k++].vz = 0;
+        v[k].vx = x0;
         v[k].vy = y;
-        v[k].vz = z0 - cz;
-        k++;
+        v[k++].vz = z0;
         y -= step;
         i++;
     } while (i < 5);
@@ -3766,26 +3763,21 @@ void func_80032A68(Unk800584A4 *obj) {
         e->hits[i] = D_80080594[i].hit;
         e->v[k].vx = v[D_80080594[i].a].vx;
         e->v[k].vy = v[D_80080594[i].a].vy;
-        e->v[k].vz = v[D_80080594[i].a].vz;
-        k++;
+        e->v[k++].vz = v[D_80080594[i].a].vz;
         e->v[k].vx = v[D_80080594[i].b].vx;
         e->v[k].vy = v[D_80080594[i].b].vy;
-        e->v[k].vz = v[D_80080594[i].b].vz;
-        k++;
+        e->v[k++].vz = v[D_80080594[i].b].vz;
         e->v[k].vx = v[D_80080594[i].c].vx;
         e->v[k].vy = v[D_80080594[i].c].vy;
-        e->v[k].vz = v[D_80080594[i].c].vz;
-        k++;
+        e->v[k++].vz = v[D_80080594[i].c].vz;
         i++;
     } while (i < 16);
     k = 0;
     i = 0;
     do {
-        dx = func_8001E9DC(20) - 10;
-        e->d[k].vx = dx;
+        e->d[k].vx = dx = func_8001E9DC(20) - 10;
         e->d[k].vy = func_8001E9DC(100);
-        dz = func_8001E9DC(20) - 10;
-        e->d[k].vz = dz;
+        e->d[k].vz = dz = func_8001E9DC(20) - 10;
         e->d[k + 1].vx = func_8001E9DC(20) - 10;
         e->d[k + 1].vy = func_8001E9DC(100);
         e->d[k + 1].vz = func_8001E9DC(20) - 10;
@@ -3827,7 +3819,6 @@ void func_80032A68(Unk800584A4 *obj) {
     } while (i < 16);
     e->timer = 0x40;
 }
-#endif
 
 typedef struct {
     u32 tag;
