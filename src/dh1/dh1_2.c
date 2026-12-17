@@ -11101,7 +11101,7 @@ typedef struct {
     s16 unk10A;
 } Unk8004F364;
 
-// NON_MATCHING: register allocation and scheduling
+// NON_MATCHING: obj/x/zz saved registers rotated (obj s1 vs s2, x/z s2 vs s0, ptr s0 vs s1); k's (s16) extension lands after the call branch; x lh uses a3 temp. x and z are one variable and zz/prim ptr share a register as in the original; c is s32 (an s16 c cost an 8-byte spill slot)
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1_2", func_8004EDB0);
 #else
@@ -11122,27 +11122,29 @@ typedef struct {
 } Unk8004EDB0_Prim;
 
 void func_8004EDB0(void) {
-    Unk8004EDB0_Prim *prim = D_800A3374;
     Unk8004F364 *obj = (Unk8004F364 *)D_800A317C->vals;
+    Unk8004EDB0_Prim *prim = D_800A3374;
     s32 limit = D_800AA8EC[D_800A333C].end;
+    s32 x = obj->pos.x - D_800A3194.vx;
+    s32 zz = obj->pos.z - D_800A3194.vz;
     s16 sxy[2];
     VECTOR v;
     u8 *tex;
-    s16 *j;
     u32 *ot;
     s32 ax;
-    s32 z;
+    s32 vzv;
     s32 r;
-    s16 c;
+    s32 c;
     s16 k;
     s16 i;
 
+    limit -= 0x50;
     D_800A317C->unk28 = 0xFF;
     D_800A317C->unk29 = 0xFF;
     D_800A317C->unk2A = 0xFF;
     PushMatrix();
-    D_800A349C.vx = obj->pos.x - D_800A3194.vx;
-    D_800A349C.vz = obj->pos.z - D_800A3194.vz;
+    D_800A349C.vx = x;
+    D_800A349C.vz = zz;
     D_800A349C.vy = obj->pos.y - D_800A3194.vy;
     ApplyMatrix(&D_801C0B64, &D_800A349C, &D_801C1EC4);
     SetRotMatrix(&D_801C0B64);
@@ -11150,28 +11152,28 @@ void func_8004EDB0(void) {
     SetTransMatrix(&D_801FB868);
     RotTrans((SVECTOR *)&D_800A2A10, &v, &D_800A3394);
     ax = v.vx;
+    vzv = v.vz;
     if (ax < 0) {
         ax = -ax;
     }
-    if (v.vz >= ax && v.vz >= 0x20) {
+    if (vzv >= ax && vzv >= 0x20) {
         i = 7;
         do {
             if (obj->unk90[i] < 0x40 && obj->unkFA[i] == 0) {
                 obj->pts[i].y += 0x10 + (obj->unk90[i] >> 1);
-                z = RotTransPers((SVECTOR *)&obj->pts[i], (s32 *)sxy, &D_800A2EFC, &D_800A3394) * 4;
-                if (z > 0x50 && z < 0x27D8) {
+                x = RotTransPers((SVECTOR *)&obj->pts[i], (s32 *)sxy, &D_800A2EFC, &D_800A3394) * 4;
+                if (x > 0x50 && x < 0x27D8) {
                     if ((u16)(sxy[1] + 0x1F) < 0x11F && sxy[1] < 0xC00) {
-                        r = ((obj->unk90[i] * 8 + 0xFA) << 8) / z;
-                        if ((s32)prim < limit - 0x50) {
-                            j = &obj->unkB0[i & 7];
-                            prim->x0 = sxy[0] - r + (j[0] >> 4);
-                            prim->y0 = sxy[1] - r + (j[1] >> 4);
-                            prim->x1 = sxy[0] + r + (j[2] >> 4);
-                            prim->y1 = sxy[1] - r + (j[3] >> 4);
-                            prim->x3 = sxy[0] + r + (j[4] >> 4);
-                            prim->y3 = sxy[1] + r + (j[5] >> 4);
-                            prim->x2 = sxy[0] - r + (j[6] >> 4);
-                            prim->y2 = sxy[1] + r + (j[7] >> 4);
+                        r = ((obj->unk90[i] * 8 + 0xFA) << 8) / x;
+                        if ((s32)prim < limit) {
+                            prim->x0 = sxy[0] - r + (obj->unkB0[(i & 7) + 0] >> 4);
+                            prim->y0 = sxy[1] - r + (obj->unkB0[(i & 7) + 1] >> 4);
+                            prim->x1 = sxy[0] + r + (obj->unkB0[(i & 7) + 2] >> 4);
+                            prim->y1 = sxy[1] - r + (obj->unkB0[(i & 7) + 3] >> 4);
+                            prim->x3 = sxy[0] + r + (obj->unkB0[(i & 7) + 4] >> 4);
+                            prim->y3 = sxy[1] + r + (obj->unkB0[(i & 7) + 5] >> 4);
+                            prim->x2 = sxy[0] - r + (obj->unkB0[(i & 7) + 6] >> 4);
+                            prim->y2 = sxy[1] + r + (obj->unkB0[(i & 7) + 7] >> 4);
                             tex = (u8 *)D_800A3154 + 0xBDC;
                             *(u32 *)&prim->uv0 = *(u32 *)(tex + 0);
                             prim->uvt1 = *(u32 *)(tex + 0x10);
@@ -11190,7 +11192,7 @@ void func_8004EDB0(void) {
                                     c = 0x80;
                                 }
                             }
-                            if (c > 0x80) {
+                            if ((s16)c > 0x80) {
                                 c = 0x80;
                             }
                             prim->code &= ~1;
@@ -11198,7 +11200,7 @@ void func_8004EDB0(void) {
                             prim->g0 = c;
                             prim->b0 = c;
                             prim->code |= 2;
-                            ot = &D_800A32E4[z >> 3];
+                            ot = &D_800A32E4[x >> 3];
                             if (ot >= D_800A32E4 && ot < D_800A32E4 + 0x9FF) {
                                 AddPrim(ot, prim);
                             }
