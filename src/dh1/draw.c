@@ -2472,65 +2472,43 @@ void func_8003072C(Unk8002DB90_Face *f) {
     }
 }
 
-// NON_MATCHING: register allocation and scheduling
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/draw", func_800308F8);
-#else
 void func_800308F8(Unk8002DB90_Face *f) {
     Unk8002CE64_Prim *ft = D_800A31C4;
     Unk8002B674_Prim *gt = D_800A3374;
     Unk8002B674_Prim *gt2 = gt + 1;
     u16 *tex;
-    u32 *ot;
     VECTOR v;
-    s32 sz[4];
-    s32 d0, d1, d2, d3;
+    s32 sz0, sz1, sz2, sz3;
     s32 c0, c1, c2, c3;
 
     D_800A326C = RotTransPers4(f->v[3], f->v[2], f->v[1], f->v[0], &ft->xy0, &ft->xy1, &ft->xy3, &ft->xy2, &D_800A2EFC, &D_800A3394);
     if (!(D_800A3394 & 0xFFFFE000)) {
         D_800A326C = func_800293A4();
-        sz[0] = func_800293F0();
-        D_800A326C = (sz[0] + D_800A326C) >> 1;
-        sz[0] = func_800293F0();
-        if (sz[0] < D_800A3264) {
-            func_80070F7C(&sz[0], &sz[1], &sz[2], &sz[3]);
-            sz[0] >>= 3;
-            sz[1] >>= 3;
-            sz[2] >>= 3;
-            sz[3] >>= 3;
+        sz0 = func_800293F0();
+        D_800A326C = (sz0 + D_800A326C) >> 1;
+        sz0 = func_800293F0();
+        if (sz0 < D_800A3264) {
+            func_80070F7C(&sz0, &sz1, &sz2, &sz3);
+            sz0 >>= 3;
+            sz1 >>= 3;
+            sz2 >>= 3;
+            sz3 >>= 3;
             RotTrans(f->v[3], &v, &D_800A3394);
-            d0 = v.vx;
-            if (d0 < 0) {
-                d0 = -d0;
-            }
-            d0 >>= 3;
+            c0 = abs(v.vx) >> 3;
             RotTrans(f->v[2], &v, &D_800A3394);
-            d1 = v.vx;
-            if (d1 < 0) {
-                d1 = -d1;
-            }
-            d1 >>= 3;
+            c1 = abs(v.vx) >> 3;
             RotTrans(f->v[1], &v, &D_800A3394);
-            d2 = v.vx;
-            if (d2 < 0) {
-                d2 = -d2;
-            }
-            d2 >>= 3;
+            c3 = abs(v.vx) >> 3;
             RotTrans(f->v[0], &v, &D_800A3394);
-            d3 = v.vx;
-            if (d3 < 0) {
-                d3 = -d3;
-            }
-            d3 >>= 3;
-            sz[0] = 0x80 - (D_800A3264 - sz[0]) * 2;
-            sz[1] = 0x80 - (D_800A3264 - sz[1]) * 2;
-            c0 = d0 + sz[0];
-            c1 = d1 + sz[1];
-            sz[2] = 0x80 - (D_800A3264 - sz[2]) * 2;
-            sz[3] = 0x80 - (D_800A3264 - sz[3]) * 2;
-            c3 = d2 + sz[2];
-            c2 = d3 + sz[3];
+            c2 = abs(v.vx) >> 3;
+            sz0 = 0x80 - (D_800A3264 - sz0) * 2;
+            sz1 = 0x80 - (D_800A3264 - sz1) * 2;
+            sz2 = 0x80 - (D_800A3264 - sz2) * 2;
+            sz3 = 0x80 - (D_800A3264 - sz3) * 2;
+            c0 += sz0;
+            c1 += sz1;
+            c2 += sz3;
+            c3 += sz2;
             if (c0 > 0x80) {
                 c0 = 0x80;
             } else if (c0 < 0) {
@@ -2555,15 +2533,16 @@ void func_800308F8(Unk8002DB90_Face *f) {
                 return;
             }
             if (c0 + c1 + c2 + c3 < 0x200) {
+                tex = (u16 *)((u8 *)D_800A3154.p + f->tex);
                 gt->xy3 = ft->xy3;
                 gt->xy2 = ft->xy2;
                 gt->xy1 = ft->xy1;
-                tex = (u16 *)((u8 *)D_800A3154.p + f->tex);
                 gt->xy0 = ft->xy0;
                 gt->uv0 = tex[0];
                 gt->uv1 = *(u32 *)(tex + 8);
                 gt->uv2 = tex[4];
                 gt->uv3 = tex[6];
+                gt->clut = tex[12];
                 gt->r0 = c0;
                 gt->g0 = c0;
                 gt->b0 = c0;
@@ -2576,7 +2555,6 @@ void func_800308F8(Unk8002DB90_Face *f) {
                 gt->r3 = c3;
                 gt->g3 = c3;
                 gt->b3 = c3;
-                gt->clut = tex[12];
                 *(u32 *)&gt2->r0 = *(u32 *)&gt->r0;
                 gt2->xy0 = gt->xy0;
                 *(u32 *)&gt2->uv0 = *(u32 *)&gt->uv0;
@@ -2596,13 +2574,11 @@ void func_800308F8(Unk8002DB90_Face *f) {
                 setcode(gt2, 0x3C);
                 setSemiTrans(gt, 1);
                 setSemiTrans(gt2, 1);
-                ot = D_800A32E4 + D_800A326C;
-                if (ot >= D_800A32E4 && ot < D_800A32E4 + 0x9FF) {
-                    AddPrim(ot, gt2);
+                if (D_800A32E4 + D_800A326C >= D_800A32E4 && D_800A32E4 + D_800A326C < D_800A32E4 + 0x9FF) {
+                    AddPrim(D_800A32E4 + D_800A326C, gt2);
                 }
-                ot = D_800A32E4 + D_800A326C;
-                if (ot >= D_800A32E4 && ot < D_800A32E4 + 0x9FF) {
-                    AddPrim(ot, gt);
+                if (D_800A32E4 + D_800A326C >= D_800A32E4 && D_800A32E4 + D_800A326C < D_800A32E4 + 0x9FF) {
+                    AddPrim(D_800A32E4 + D_800A326C, gt);
                 }
                 gt2++;
                 D_800A3374 = gt2;
@@ -2614,15 +2590,13 @@ void func_800308F8(Unk8002DB90_Face *f) {
         *(u32 *)&ft->uv1 = *(u32 *)(tex + 2);
         ft->uv2 = tex[4];
         ft->uv3 = tex[6];
-        ot = D_800A32E4 + D_800A326C + 20;
         ft->clut = tex[f->clut + 14];
-        if (ot >= D_800A32E4 && ot < D_800A32E4 + 0x9FF) {
-            AddPrim(ot, ft);
+        if (D_800A32E4 + D_800A326C + 20 >= D_800A32E4 && D_800A32E4 + D_800A326C + 20 < D_800A32E4 + 0x9FF) {
+            AddPrim(D_800A32E4 + D_800A326C + 20, ft);
         }
         D_800A31C4++;
     }
 }
-#endif
 
 void func_80030EA4(Unk8002DB90_Face *f) {
     Unk8002CE64_Prim *prim = D_800A30A4;
