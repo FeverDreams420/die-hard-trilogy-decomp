@@ -428,11 +428,7 @@ typedef struct {
     s16 unk320;
 } Unk80063E0C;
 
-// NON_MATCHING: D_801F7D74 stores use lui/at where the original keeps the address in a1 (2 lines)
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/end_2", func_800630D0);
-#else
-s16 D_800A2BDC = 0;
+extern s16 D_800A2BDC;
 extern char D_800A2BE0[];
 extern char D_8007B4AC[], D_8007B4C0[];
 extern u8 D_800A2A40[];
@@ -461,6 +457,7 @@ void func_800630D0(void) {
     s32 adelta;
     s16 step;
     u32 *ot;
+    struct Task **tp;
 
     d = (Unk80063E0C *)D_800A317C->vals;
     selAngle = 0;
@@ -472,7 +469,8 @@ void func_800630D0(void) {
         return;
     }
     func_800545BC(0xA0, 0x40, d->unk320 / 90, 0x800, 0x400, D_800A2A3C, D_800A2A40);
-    D_801F7D74 = D_800A317C;
+    tp = &D_801F7D74;
+    *tp = D_800A317C;
     if (D_800A343C[0] & 0x800) {
         if (d->unk2E0 == 1) {
             d->unk2E0 = 0;
@@ -482,7 +480,7 @@ void func_800630D0(void) {
             } while (i-- != 0);
             D_801F7D74 = NULL;
         } else if (d->unk2E0 == 2) {
-            D_801F7D74 = NULL;
+            *tp = NULL;
             D_800A317C->func = func_800619C8;
             return;
         } else {
@@ -691,13 +689,8 @@ void func_800630D0(void) {
         }
     }
 }
-#endif
 
-#ifndef NON_MATCHING
-INCLUDE_SDATA("asm/dh1/nonmatchings/end_2", D_800A2BD4);
-
-INCLUDE_SDATA("asm/dh1/nonmatchings/end_2", D_800A2BDC);
-#endif
+s16 D_800A2BDC = 0;
 
 INCLUDE_SDATA("asm/dh1/nonmatchings/end_2", D_800A2BE0);
 
