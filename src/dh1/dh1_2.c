@@ -11655,7 +11655,7 @@ typedef struct {
 
 extern VoiceVol D_801C1F1A[];
 
-void func_80050080(void) {
+void func_80050080() {
     SpuVoiceAttr attr;
     int i;
 
@@ -14170,7 +14170,7 @@ void func_800550A8(Unk8005506C *obj) {
 
 extern s16 D_800A356C;
 
-void func_800550B4(Unk8005506C *obj) {
+void func_800550B4(Unk8005506C *obj, s32 unused) {
     obj->unk3E = -1;
     D_800A356C = 2;
 }
@@ -14637,10 +14637,6 @@ void func_80055EEC(MenuObj *obj, s16 show, s16 y, s16 canBack) {
     }
 }
 
-// NON_MATCHING: registers and scheduling, about 75 lines
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/dh1_2", func_800562CC);
-#else
 typedef struct {
     void *prims[2];
     void *ends[2];
@@ -14673,6 +14669,7 @@ void func_800562CC(void) {
     u8 c2[4] = {0x40, 0x20, 0x20, 0x00};
     s16 cur;
     s16 i;
+    s16 k;
     s16 y;
     u16 frame;
 
@@ -14684,7 +14681,7 @@ void func_800562CC(void) {
             if (D_800A32AC[0] & 0x800) {
                 d->unk38 += 2;
                 if ((s16)(d->unk38 - 1) > 60) {
-                    func_800550B4((Unk8005506C *)d);
+                    func_800550B4((Unk8005506C *)d, 0);
                 }
                 return;
             }
@@ -14710,25 +14707,25 @@ void func_800562CC(void) {
     }
     cur = D_800A333C;
     d->prims[0] = D_800A8078[cur].prims;
-    d->bufs[0] = D_800A8078[cur].buf;
     d->ends[0] = D_800A8078[cur].unk2874;
+    d->bufs[0] = D_800A8078[cur].buf;
     d->prims[1] = (u8 *)D_800A8078[cur].prims + 0x55F0;
     D_800A333C = cur ^ 1;
+    d->ends[1] = (u8 *)D_800A8078[cur].unk2874 + 0x2710;
     d->bufs[1] = D_800A8078[cur].buf + 0x59D8;
     d->unk3E = 0;
     d->unk34 = -1;
-    d->ends[1] = (u8 *)D_800A8078[cur].unk2874 + 0x2710;
     func_80054FEC((Unk80054FEC *)d);
     func_80067E20();
     D_800A323C = 0;
     while (d->unk34 != 0 || D_800A333C == (s16)frame) {
         func_80055D9C();
         func_800201A0();
-        D_80084DD0[0] = D_800A350C->unk1784;
-        D_80084DD0[12] = D_800A350C->unk1786;
         D_800A30A4 = d->bufs[D_800A333C];
         D_800A31C4 = d->ends[D_800A333C];
         D_800A3374 = d->prims[D_800A333C];
+        D_80084DD0[0] = D_800A350C->unk1784;
+        D_80084DD0[12] = D_800A350C->unk1786;
         D_80084DD0[36] = D_800A350C->unk1788;
         y = func_8005543C(d, -1);
         if (d->unk3E == 0) {
@@ -14763,25 +14760,18 @@ void func_800562CC(void) {
     D_800A31C4 = D_800A8078[D_800A333C].unk2874;
     D_800A3374 = D_800A8078[D_800A333C].prims;
     func_8005010C(D_800A350C->unk1784 * 4, 0);
-    func_80050080();
+    func_80050080(0);
     func_80020300();
-    for (i = 0; i < 2; i++) {
-        D_800A32AC[i] = 0;
-        D_800A343C[i] = 0;
-        D_800A30F4[i] = 0;
-        D_800A34CC[i] = 0;
-        D_800A31A4[i] = 0;
-        D_800A3144[i] = 0;
-        D_800A316C[i] = 0;
+    for (k = 0; k < 2; k++) {
+        D_800A32AC[k] = 0;
+        D_800A343C[k] = 0;
+        D_800A30F4[k] = 0;
+        D_800A34CC[k] = 0;
+        D_800A31A4[k] = 0;
+        D_800A3144[k] = 0;
+        D_800A316C[k] = 0;
     }
 }
-#endif
-
-INCLUDE_SDATA("asm/dh1/nonmatchings/dh1_2", D_800A2B34);
-
-INCLUDE_SDATA("asm/dh1/nonmatchings/dh1_2", D_800A2B38);
-
-INCLUDE_SDATA("asm/dh1/nonmatchings/dh1_2", D_800A2B3C);
 
 typedef struct {
     u8 pad0[0x30];
