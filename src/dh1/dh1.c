@@ -20062,7 +20062,7 @@ void func_8004C19C(s32 level) {
     D_800A3374 = mode;
 }
 
-// NON_MATCHING: registers, the sine reads are narrowed to 16 bits in ours, and the |c| / 2 branch is laid out differently (about 55 lines)
+// NON_MATCHING: ox/oz in swapped s3/s4, the k store sh 0x60(sp) is scheduled earlier, the |c| / 2 branch (original abs then srl 1, uv loads ordered differently) (about 30 lines)
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_8004C38C);
 #else
@@ -20109,6 +20109,8 @@ void func_8004C38C(void) {
     s32 cs;
     s32 m;
     s32 c;
+    s32 t;
+    s32 t2;
     s16 a;
     s16 ph;
     s16 row;
@@ -20130,10 +20132,12 @@ void func_8004C38C(void) {
             k = (k + 1) & 0xF;
             if (d->phase[k] != -1) {
                 a = d->orbit[k];
-                ox = D_800854C0[a] >> 7;
+                t = D_800854C0[a];
+                t2 = D_800854C0[(a + 0x400) & 0xFFF];
+                ox = (t * 32) >> 12;
                 cx = row - 3;
                 pos.vx = ox + (cx * 16 + d->x);
-                oz = D_800854C0[(a + 0x400) & 0xFFF] >> 7;
+                oz = (t2 * 32) >> 12;
                 cz = col - 3;
                 pos.vz = oz + (cz * 16 + d->z);
                 if ((s16)func_8004C104(&pos, d, d->phase[k]) == 0) {
@@ -20172,11 +20176,7 @@ void func_8004C38C(void) {
                         } else {
                             *(s32 *)&prim->uv0 = D_801C0A54;
                             prim->uvt1 = D_801C0A74;
-                            c = (s16)c;
-                            if (c < 0) {
-                                c = -c;
-                            }
-                            c /= 2;
+                            c = abs((s16)c) / 2;
                             prim->uv2 = D_801C0A5C;
                             prim->uv3 = D_801C0A60;
                         }
