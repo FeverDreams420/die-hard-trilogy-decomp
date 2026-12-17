@@ -7972,11 +7972,6 @@ s32 func_80052910(void) {
     return 0;
 }
 
-// NON_MATCHING: the original keeps the dead first store to unk60 (movie->info->mode != 0), 6 lines; a volatile unk60 keeps it
-// but lets the func_8005231C argument setup move into the load-delay slots (12 lines), and an empty loop does not keep it
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/dh1_2e", func_80052930);
-#else
 extern Unk8005231C_Info D_80080E88[];
 extern RECT D_800A2B0C;
 extern void *D_800A3094;
@@ -8027,6 +8022,14 @@ void func_80052930(s16 id, s16 arg1) {
     if ((movie->ring = func_8001FE84(0x11800)) != NULL) {
         func_800523AC(movie);
         movie->unk60 = movie->info->mode != 0;
+        // Disabled code between the two unk60 stores. jump leaves the loop in place (its
+        // label is still used by its own back branch); flow removes it as unreachable but
+        // keeps the block boundary, so it does not delete the first store as dead, and
+        // sched does not move the call setup above it.
+        if (0) {
+            while (movie->unk6C) {
+            }
+        }
         movie->unk60 = 0;
         movie->unk6C = 0;
         movie->unk6E = arg1;
@@ -8044,7 +8047,6 @@ void func_80052930(s16 id, s16 arg1) {
     D_800A34BC = -1;
     D_800A33EC = 0;
 }
-#endif
 
 INCLUDE_SDATA("asm/dh1/nonmatchings/dh1_2e", D_800A2B0C);
 
