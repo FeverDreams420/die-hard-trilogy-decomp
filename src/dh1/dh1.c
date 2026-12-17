@@ -5099,7 +5099,7 @@ void func_8002CE64(Unk8002DB90_Face *f) {
     }
 }
 
-// NON_MATCHING: register allocation and scheduling in the lighting block, one more saved register
+// NON_MATCHING: only the texture base load: the original reads D_800A3154 as a struct field (as if declared as a struct in this file), which keeps the load early in v1
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_8002CFBC);
 #else
@@ -5127,44 +5127,30 @@ void func_8002CFBC(Unk8002DB90_Face *f) {
     Unk8002CFBC_Prim *gt = D_800A3374;
     Unk8002CFBC_Prim *gt2 = gt + 1;
     u16 *tex;
-    u32 *ot;
     VECTOR v;
-    s32 sz[3];
-    s32 d0, d1, d2;
+    s32 sz0, sz1, sz2;
     s32 c0, c1, c2;
 
     if (RotNclip3(f->v[2], f->v[1], f->v[0], &ft->xy0, &ft->xy1, &ft->xy2, &D_800A2EFC, &D_800A326C, &D_800A3394) > 0 && !(D_800A3394 & 0xFFFFE000)) {
         D_800A326C = func_800292FC();
-        sz[0] = func_80029334();
-        if (sz[0] < D_800A3264) {
-            func_80070F5C(&sz[0], &sz[1], &sz[2]);
-            sz[0] >>= 3;
-            sz[1] >>= 3;
-            sz[2] >>= 3;
+        sz0 = func_80029334();
+        if (sz0 < D_800A3264) {
+            func_80070F5C(&sz0, &sz1, &sz2);
+            sz0 >>= 3;
+            sz1 >>= 3;
+            sz2 >>= 3;
             RotTrans(f->v[2], &v, &D_800A3394);
-            d0 = v.vx;
-            if (d0 < 0) {
-                d0 = -d0;
-            }
-            d0 >>= 3;
+            c0 = abs(v.vx) >> 3;
             RotTrans(f->v[1], &v, &D_800A3394);
-            d1 = v.vx;
-            if (d1 < 0) {
-                d1 = -d1;
-            }
-            d1 >>= 3;
+            c1 = abs(v.vx) >> 3;
             RotTrans(f->v[0], &v, &D_800A3394);
-            d2 = v.vx;
-            if (d2 < 0) {
-                d2 = -d2;
-            }
-            d2 >>= 3;
-            sz[0] = 0x80 - (D_800A3264 - sz[0]) * 2;
-            c0 = d0 + sz[0];
-            sz[1] = 0x80 - (D_800A3264 - sz[1]) * 2;
-            sz[2] = 0x80 - (D_800A3264 - sz[2]) * 2;
-            c1 = d1 + sz[1];
-            c2 = d2 + sz[2];
+            c2 = abs(v.vx) >> 3;
+            sz0 = 0x80 - (D_800A3264 - sz0) * 2;
+            sz1 = 0x80 - (D_800A3264 - sz1) * 2;
+            sz2 = 0x80 - (D_800A3264 - sz2) * 2;
+            c0 += sz0;
+            c1 += sz1;
+            c2 += sz2;
             if (c0 > 0x80) {
                 c0 = 0x80;
             } else if (c0 < 0) {
@@ -5184,13 +5170,14 @@ void func_8002CFBC(Unk8002DB90_Face *f) {
                 return;
             }
             if (c0 + c1 + c2 < 0x180) {
+                tex = (u16 *)((u8 *)D_800A3154 + f->tex);
                 gt->xy2 = ft->xy2;
                 gt->xy1 = ft->xy1;
-                tex = (u16 *)((u8 *)D_800A3154 + f->tex);
                 gt->xy0 = ft->xy0;
                 gt->uv0 = tex[0];
                 gt->uv1 = *(u32 *)(tex + 8);
                 gt->uv2 = tex[4];
+                gt->clut = tex[12];
                 gt->r0 = c0;
                 gt->g0 = c0;
                 gt->b0 = c0;
@@ -5200,7 +5187,6 @@ void func_8002CFBC(Unk8002DB90_Face *f) {
                 gt->r2 = c2;
                 gt->g2 = c2;
                 gt->b2 = c2;
-                gt->clut = tex[12];
                 *(u32 *)&gt2->r0 = *(u32 *)&gt->r0;
                 gt2->xy0 = gt->xy0;
                 *(u32 *)&gt2->uv0 = *(u32 *)&gt->uv0;
@@ -5217,13 +5203,11 @@ void func_8002CFBC(Unk8002DB90_Face *f) {
                 setcode(gt2, 0x34);
                 setSemiTrans(gt, 1);
                 setSemiTrans(gt2, 1);
-                ot = D_800A32E4 + D_800A326C;
-                if (ot >= D_800A32E4 && ot < D_800A32E4 + 0x9FF) {
-                    AddPrim(ot, gt2);
+                if (D_800A32E4 + D_800A326C >= D_800A32E4 && D_800A32E4 + D_800A326C < D_800A32E4 + 0x9FF) {
+                    AddPrim(D_800A32E4 + D_800A326C, gt2);
                 }
-                ot = D_800A32E4 + D_800A326C;
-                if (ot >= D_800A32E4 && ot < D_800A32E4 + 0x9FF) {
-                    AddPrim(ot, gt);
+                if (D_800A32E4 + D_800A326C >= D_800A32E4 && D_800A32E4 + D_800A326C < D_800A32E4 + 0x9FF) {
+                    AddPrim(D_800A32E4 + D_800A326C, gt);
                 }
                 gt2++;
                 D_800A3374 = gt2;
@@ -5234,12 +5218,11 @@ void func_8002CFBC(Unk8002DB90_Face *f) {
         ft->uv0 = tex[0];
         ft->uv1 = *(u32 *)(tex + 2);
         ft->uv2 = tex[4];
+        ft->clut = tex[f->clut + 14];
         setlen(ft, 7);
         setcode(ft, 0x25);
-        ot = D_800A32E4 + D_800A326C;
-        ft->clut = tex[f->clut + 14];
-        if (ot >= D_800A32E4 && ot < D_800A32E4 + 0x9FF) {
-            AddPrim(ot, ft);
+        if (D_800A32E4 + D_800A326C >= D_800A32E4 && D_800A32E4 + D_800A326C < D_800A32E4 + 0x9FF) {
+            AddPrim(D_800A32E4 + D_800A326C, ft);
         }
         ft++;
         D_800A3374 = ft;
