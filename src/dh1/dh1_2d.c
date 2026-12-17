@@ -1263,12 +1263,14 @@ void func_800430AC(Obj *obj, s16 arg1) {
     } while (i < 4);
 }
 
-// NON_MATCHING: the argument is not copied to s1 (the original keeps it live across a call), so one saved register less, about 23 lines
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/dh1_2d", func_80043308);
-#else
 extern u16 D_800A79F4;
 extern u16 D_800A79F2;
+
+/* Grid list entries: object number in the low 16 bits, flags in the high 16. */
+#define ENTRY_INDEX(e) ((e) & 0xFFFF)
+#define ENTRY_FLAGS(e) ((e) >> 16)
+#define ENTRY_FLAG_POS 1
+
 void func_80043308(Unk8002A35C *pos) {
     s16 *list;
     s16 id;
@@ -1277,13 +1279,23 @@ void func_80043308(Unk8002A35C *pos) {
 
     x /= 1024;
     z /= 1024;
+    z *= 32;
 
-    list = (s16 *)D_800A32B4[x + z * 32];
+    list = (s16 *)D_800A32B4[x + z];
     while ((id = *list++) != -1) {
+        s32 e;
+
         func_800430AC((Obj *)&D_800A300C[id], 1);
+        e = ENTRY_INDEX(id);
+        // Reconstructed: the flags are read from the already masked entry, so the test
+        // is always false. Combine proves that and deletes it, but only after flow has
+        // counted pos as live across the call, which is why the original keeps pos in a
+        // saved register. The macro names, the flag and the store are guesses.
+        if (ENTRY_FLAGS(e) & ENTRY_FLAG_POS) {
+            pos->y = 0;
+        }
     }
 }
-#endif
 
 extern void SetRotMatrix(MATRIX *m);
 extern void SetTransMatrix(MATRIX *m);
