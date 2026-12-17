@@ -598,6 +598,9 @@ Patterns that turned a near-miss into a match. Each names the DH1 function where
 | One saved register too many, abs-style bgez/nop/negu, |x| >> 3 in a different register from the value it is later added to | c = abs(v.vx) >> 3; ...; c += k; (one variable, abs() builtin) instead of d = v.vx; if (d < 0) d = -d; d >>= 3; c = d + k | 0x8002CFBC |
 | Two s-registers swapped between a pointer and a color value (global-alloc priority within a few %) | Statement order inside the block changes live lengths: storing gt->clut before the color bytes shortened the colors' lives enough to put the pointer first | 0x8002CFBC |
 | Two a-registers swapped between a constant and a global loaded once for several `k - (G - x) * 2` lines (local-alloc; ralloc shows nothing) | Local-alloc ties each line's result to the register of the operand that dies in it, so the constant's register lives until the last `c += sz` that reads it. Order the `c += sz` lines so the one using the last sz line comes earlier: one insn less of life made the constant outrank the global and take a0 (`c2 += sz3;` before `c3 += sz2;`) | 0x8002B674 |
+| Switch cases of the form `x = N; if (c) y = -1;` share one `j`/`sll` tail in ours, while the original keeps a copy per case | Assign `x = N;` after the `if`: the cases then end differently and cross-jumping leaves each its own tail (DH1 0x8003C1C4) |
+| `if (!(t & 0x80) && (t & 0x40))` comes out as one `(t & 0xc0) == 0x40` test | Write it nested: `if (!(t & 0x80)) { if (t & 0x40) ... }` (DH1 0x8003C1C4) |
+| Two loop counters in swapped registers (a0/a1) | Reuse the counter that should rank higher for the other short loops too: more references raise its allocation priority (DH1 0x8003C1C4) |
 
 ## PsyQ library settings
 
