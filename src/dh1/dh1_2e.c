@@ -7983,6 +7983,8 @@ extern void func_8005010C(s32 a, s32 b);
 
 extern Unk8003BA6C_Task *D_801F7D3C[];
 
+#define MOVIE_WAIT 0 /* debug: wait for the decoder after setting unk60 */
+
 void func_80052930(s16 id, s16 arg1) {
     RECT rect = D_800A2B0C;
     SVECTOR unused[3];
@@ -8022,11 +8024,11 @@ void func_80052930(s16 id, s16 arg1) {
     if ((movie->ring = func_8001FE84(0x11800)) != NULL) {
         func_800523AC(movie);
         movie->unk60 = movie->info->mode != 0;
-        // Disabled code between the two unk60 stores. jump leaves the loop in place (its
+        // A compiled-out debug wait for the decoder. jump leaves the loop in place (its
         // label is still used by its own back branch); flow removes it as unreachable but
-        // keeps the block boundary, so it does not delete the first store as dead, and
-        // sched does not move the call setup above it.
-        if (0) {
+        // keeps the block boundary, so it does not delete the first unk60 store as dead,
+        // and sched does not move the call setup above it.
+        if (MOVIE_WAIT) {
             while (movie->unk6C) {
             }
         }
