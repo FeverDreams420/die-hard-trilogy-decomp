@@ -194,7 +194,11 @@ typedef struct {
 extern s32 D_800A2EFC;
 extern s32 D_800A326C;
 extern s32 D_800A3394;
-extern void *D_800A3154;
+typedef struct {
+    void *p;
+} TexBase;
+
+extern TexBase D_800A3154;
 extern s32 func_800292FC(void);
 extern s32 func_800293A4(void);
 extern s32 RotNclip3(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, s32 *sxy0, s32 *sxy1, s32 *sxy2, s32 *p, s32 *otz, s32 *flag);
@@ -464,7 +468,7 @@ void func_8002B674(Unk8002DB90_Face *f) {
                 gt->xy3 = ft->xy3;
                 gt->xy2 = ft->xy2;
                 gt->xy1 = ft->xy1;
-                tex = (u16 *)((u8 *)D_800A3154 + f->tex);
+                tex = (u16 *)((u8 *)D_800A3154.p + f->tex);
                 gt->xy0 = ft->xy0;
                 gt->uv0 = tex[0];
                 gt->uv1 = *(u32 *)(tex + 8);
@@ -515,7 +519,7 @@ void func_8002B674(Unk8002DB90_Face *f) {
                 return;
             }
         }
-        tex = (u16 *)((u8 *)D_800A3154 + f->tex);
+        tex = (u16 *)((u8 *)D_800A3154.p + f->tex);
         ft->uv0 = tex[0];
         *(u32 *)&ft->uv1 = *(u32 *)(tex + 2);
         ft->uv2 = tex[4];
@@ -613,7 +617,7 @@ void func_8002BC04(Unk8002DB90_Face *f) {
                 gt->xy3 = ft->xy3;
                 gt->xy2 = ft->xy2;
                 gt->xy1 = ft->xy1;
-                tex = (u16 *)((u8 *)D_800A3154 + f->tex);
+                tex = (u16 *)((u8 *)D_800A3154.p + f->tex);
                 gt->xy0 = ft->xy0;
                 gt->uv0 = tex[0];
                 gt->uv1 = *(u32 *)(tex + 8);
@@ -680,7 +684,7 @@ void func_8002BC04(Unk8002DB90_Face *f) {
                 return;
             }
         }
-        tex = (u16 *)((u8 *)D_800A3154 + f->tex);
+        tex = (u16 *)((u8 *)D_800A3154.p + f->tex);
         ft->uv0 = tex[0];
         *(u32 *)&ft->uv1 = *(u32 *)(tex + 2);
         ft->uv2 = tex[4];
@@ -782,7 +786,7 @@ void func_8002C1D4(Unk8002DB90_Face *f) {
                 gt->xy3 = ft->xy3;
                 gt->xy2 = ft->xy2;
                 gt->xy1 = ft->xy1;
-                tex = (u16 *)((u8 *)D_800A3154 + f->tex);
+                tex = (u16 *)((u8 *)D_800A3154.p + f->tex);
                 gt->xy0 = ft->xy0;
                 gt->uv0 = tex[0];
                 gt->uv1 = *(u32 *)(tex + 8);
@@ -833,7 +837,7 @@ void func_8002C1D4(Unk8002DB90_Face *f) {
                 return;
             }
         }
-        tex = (u16 *)((u8 *)D_800A3154 + f->tex);
+        tex = (u16 *)((u8 *)D_800A3154.p + f->tex);
         ft->uv0 = tex[0];
         *(u32 *)&ft->uv1 = *(u32 *)(tex + 2);
         ft->uv2 = tex[4];
@@ -932,7 +936,7 @@ void func_8002C758(Unk8002DB90_Face *f) {
                 gt->xy3 = ft->xy3;
                 gt->xy2 = ft->xy2;
                 gt->xy1 = ft->xy1;
-                tex = (u16 *)((u8 *)D_800A3154 + f->tex);
+                tex = (u16 *)((u8 *)D_800A3154.p + f->tex);
                 gt->xy0 = ft->xy0;
                 gt->uv0 = tex[0];
                 gt->uv1 = *(u32 *)(tex + 8);
@@ -999,7 +1003,7 @@ void func_8002C758(Unk8002DB90_Face *f) {
                 return;
             }
         }
-        tex = (u16 *)((u8 *)D_800A3154 + f->tex);
+        tex = (u16 *)((u8 *)D_800A3154.p + f->tex);
         ft->uv0 = tex[0];
         *(u32 *)&ft->uv1 = *(u32 *)(tex + 2);
         ft->uv2 = tex[4];
@@ -1025,7 +1029,7 @@ void func_8002CD18(Unk8002DB90_Face *f) {
     D_800A326C = RotTransPers4(f->v[3], f->v[2], f->v[1], f->v[0], &prim->xy0, &prim->xy1, &prim->xy3, &prim->xy2, &D_800A2EFC, &D_800A3394);
     if (!(D_800A3394 & 0xFFFFE000)) {
         D_800A326C = func_800293A4();
-        tex = (u16 *)((u8 *)D_800A3154 + f->tex);
+        tex = (u16 *)((u8 *)D_800A3154.p + f->tex);
         prim->uv0 = tex[0];
         *(u32 *)&prim->uv1 = *(u32 *)(tex + 2);
         prim->uv2 = tex[4];
@@ -1047,7 +1051,7 @@ void func_8002CE64(Unk8002DB90_Face *f) {
     D_800A326C = RotTransPers4(f->v[3], f->v[2], f->v[1], f->v[0], &prim->xy0, &prim->xy1, &prim->xy3, &prim->xy2, &D_800A2EFC, &D_800A3394);
     if (!(D_800A3394 & 0xFFFFE000)) {
         D_800A326C = func_800293A4();
-        tex = (u16 *)((u8 *)D_800A3154 + f->tex);
+        tex = (u16 *)((u8 *)D_800A3154.p + f->tex);
         prim->uv1 = tex[0];
         prim->uv0 = tex[2];
         prim->uv3 = tex[4];
@@ -1062,10 +1066,6 @@ void func_8002CE64(Unk8002DB90_Face *f) {
     }
 }
 
-// NON_MATCHING: only the texture base load: the original reads D_800A3154 as a struct field (as if declared as a struct in this file), which keeps the load early in v1
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/draw", func_8002CFBC);
-#else
 typedef struct {
     u32 tag;
     u8 r0, g0, b0, code;
@@ -1133,7 +1133,7 @@ void func_8002CFBC(Unk8002DB90_Face *f) {
                 return;
             }
             if (c0 + c1 + c2 < 0x180) {
-                tex = (u16 *)((u8 *)D_800A3154 + f->tex);
+                tex = (u16 *)((u8 *)D_800A3154.p + f->tex);
                 gt->xy2 = ft->xy2;
                 gt->xy1 = ft->xy1;
                 gt->xy0 = ft->xy0;
@@ -1177,7 +1177,7 @@ void func_8002CFBC(Unk8002DB90_Face *f) {
                 return;
             }
         }
-        tex = (u16 *)((u8 *)D_800A3154 + f->tex);
+        tex = (u16 *)((u8 *)D_800A3154.p + f->tex);
         ft->uv0 = tex[0];
         ft->uv1 = *(u32 *)(tex + 2);
         ft->uv2 = tex[4];
@@ -1191,7 +1191,6 @@ void func_8002CFBC(Unk8002DB90_Face *f) {
         D_800A3374 = ft;
     }
 }
-#endif
 
 void func_8002D46C(Unk8002DB90_Face *f) {
     Unk8002DB90_Prim *prim = D_800A3374;
@@ -1200,7 +1199,7 @@ void func_8002D46C(Unk8002DB90_Face *f) {
 
     if (RotNclip3(f->v[2], f->v[1], f->v[0], &prim->xy0, &prim->xy1, &prim->xy2, &D_800A2EFC, &D_800A326C, &D_800A3394) > 0 && !(D_800A3394 & 0xFFFFE000)) {
         D_800A326C = func_800292FC();
-        tex = (u16 *)((u8 *)D_800A3154 + f->tex);
+        tex = (u16 *)((u8 *)D_800A3154.p + f->tex);
         prim->uv0 = tex[0];
         prim->uv1 = *(u32 *)(tex + 2);
         prim->uv2 = tex[4];
@@ -1285,7 +1284,7 @@ void func_8002D5B4(Unk8002DB90_Face *f) {
             if (c0 + c1 + c2 < 0x180) {
                 gt->xy2 = ft->xy2;
                 gt->xy1 = ft->xy1;
-                tex = (u16 *)((u8 *)D_800A3154 + f->tex);
+                tex = (u16 *)((u8 *)D_800A3154.p + f->tex);
                 gt->xy0 = ft->xy0;
                 gt->uv0 = tex[0];
                 gt->uv1 = *(u32 *)(tex + 8);
@@ -1329,7 +1328,7 @@ void func_8002D5B4(Unk8002DB90_Face *f) {
                 return;
             }
         }
-        tex = (u16 *)((u8 *)D_800A3154 + f->tex);
+        tex = (u16 *)((u8 *)D_800A3154.p + f->tex);
         ft->uv0 = tex[0];
         ft->uv1 = *(u32 *)(tex + 2);
         ft->uv2 = tex[4];
@@ -1354,7 +1353,7 @@ void func_8002DA54(Unk8002DB90_Face *f) {
     D_800A326C = RotTransPers3(f->v[2], f->v[1], f->v[0], &prim->xy0, &prim->xy1, &prim->xy2, &D_800A2EFC, &D_800A3394);
     if (!(D_800A3394 & 0xFFFFE000)) {
         D_800A326C = func_800292FC();
-        tex = (u16 *)((u8 *)D_800A3154 + f->tex);
+        tex = (u16 *)((u8 *)D_800A3154.p + f->tex);
         prim->uv0 = tex[0];
         prim->uv1 = *(u32 *)(tex + 2);
         prim->uv2 = tex[4];
@@ -1378,7 +1377,7 @@ void func_8002DB90(Unk8002DB90_Face *f) {
     D_800A326C = RotTransPers3(f->v[2], f->v[1], f->v[0], &prim->xy0, &prim->xy1, &prim->xy2, &D_800A2EFC, &D_800A3394);
     if (!(D_800A3394 & 0xFFFFE000)) {
         D_800A326C = func_800292FC();
-        tex = (u16 *)((u8 *)D_800A3154 + f->tex);
+        tex = (u16 *)((u8 *)D_800A3154.p + f->tex);
         prim->uv0 = tex[0];
         prim->uv1 = *(u32 *)(tex + 2);
         prim->uv2 = tex[4];
@@ -1415,7 +1414,7 @@ void func_8002DCCC(Unk8002DB90_Face *f) {
             c = 0x80;
         }
         if (c > 0) {
-            tex = (u16 *)((u8 *)D_800A3154 + f->tex);
+            tex = (u16 *)((u8 *)D_800A3154.p + f->tex);
             prim->uv0 = tex[0];
             *(u32 *)&prim->uv1 = *(u32 *)(tex + 2);
             prim->uv2 = tex[4];
@@ -1451,7 +1450,7 @@ void func_8002DE8C(Unk8002DB90_Face *f) {
             c = 0x80;
         }
         if (c > 0) {
-            tex = (u16 *)((u8 *)D_800A3154 + f->tex);
+            tex = (u16 *)((u8 *)D_800A3154.p + f->tex);
             prim->uv0 = tex[0];
             *(u32 *)&prim->uv1 = *(u32 *)(tex + 2);
             prim->uv2 = tex[4];
@@ -1491,7 +1490,7 @@ void func_8002E050(Unk8002DB90_Face *f) {
             c = 0x80;
         }
         if (c > 0) {
-            tex = (u16 *)((u8 *)D_800A3154 + f->tex);
+            tex = (u16 *)((u8 *)D_800A3154.p + f->tex);
             prim->uv0 = tex[0];
             *(u32 *)&prim->uv1 = *(u32 *)(tex + 2);
             prim->uv2 = tex[4];
@@ -1528,7 +1527,7 @@ void func_8002E204(Unk8002DB90_Face *f) {
             c = 0x80;
         }
         if (c > 0) {
-            tex = (u16 *)((u8 *)D_800A3154 + f->tex);
+            tex = (u16 *)((u8 *)D_800A3154.p + f->tex);
             prim->uv0 = tex[0];
             *(u32 *)&prim->uv1 = *(u32 *)(tex + 2);
             prim->uv2 = tex[4];
@@ -1568,7 +1567,7 @@ void func_8002E3BC(Unk8002DB90_Face *f) {
             c = 0x80;
         }
         if (c > 0) {
-            tex = (u16 *)((u8 *)D_800A3154 + f->tex);
+            tex = (u16 *)((u8 *)D_800A3154.p + f->tex);
             prim->uv0 = tex[0];
             *(u32 *)&prim->uv1 = *(u32 *)(tex + 2);
             prim->uv2 = tex[4];
@@ -1605,7 +1604,7 @@ void func_8002E570(Unk8002DB90_Face *f) {
             c = 0x80;
         }
         if (c > 0) {
-            tex = (u16 *)((u8 *)D_800A3154 + f->tex);
+            tex = (u16 *)((u8 *)D_800A3154.p + f->tex);
             prim->uv1 = tex[0];
             prim->uv0 = tex[2];
             prim->uv3 = tex[4];
@@ -1642,7 +1641,7 @@ void func_8002E730(Unk8002DB90_Face *f) {
             c = 0x80;
         }
         if (c > 0) {
-            tex = (u16 *)((u8 *)D_800A3154 + f->tex);
+            tex = (u16 *)((u8 *)D_800A3154.p + f->tex);
             prim->uv0 = tex[0];
             prim->uv1 = *(u32 *)(tex + 2);
             prim->uv2 = tex[4];
@@ -1680,7 +1679,7 @@ void func_8002E8D4(Unk8002DB90_Face *f) {
             c = 0x80;
         }
         if (c > 0) {
-            tex = (u16 *)((u8 *)D_800A3154 + f->tex);
+            tex = (u16 *)((u8 *)D_800A3154.p + f->tex);
             prim->uv0 = tex[0];
             prim->uv1 = *(u32 *)(tex + 2);
             prim->uv2 = tex[4];
@@ -1719,7 +1718,7 @@ void func_8002EA78(Unk8002DB90_Face *f) {
             c = 0x80;
         }
         if (c > 0) {
-            tex = (u16 *)((u8 *)D_800A3154 + f->tex);
+            tex = (u16 *)((u8 *)D_800A3154.p + f->tex);
             prim->uv0 = tex[0];
             prim->uv1 = *(u32 *)(tex + 2);
             prim->uv2 = tex[4];
@@ -1758,7 +1757,7 @@ void func_8002EC10(Unk8002DB90_Face *f) {
             c = 0x80;
         }
         if (c > 0) {
-            tex = (u16 *)((u8 *)D_800A3154 + f->tex);
+            tex = (u16 *)((u8 *)D_800A3154.p + f->tex);
             prim->uv0 = tex[0];
             prim->uv1 = *(u32 *)(tex + 2);
             prim->uv2 = tex[4];
@@ -1797,7 +1796,7 @@ void func_8002EDA8(Unk8002DB90_Face *f) {
             c = 0x80;
         }
         if (c > 0) {
-            tex = (u16 *)((u8 *)D_800A3154 + f->tex);
+            tex = (u16 *)((u8 *)D_800A3154.p + f->tex);
             prim->uv0 = tex[0];
             prim->uv1 = *(u32 *)(tex + 2);
             prim->uv2 = tex[4];
@@ -1920,7 +1919,7 @@ void func_8002EF40(Unk8002DB90_Face *f) {
                 gt->xy3 = ft->xy3;
                 gt->xy2 = ft->xy2;
                 gt->xy1 = ft->xy1;
-                tex = (u16 *)((u8 *)D_800A3154 + f->tex);
+                tex = (u16 *)((u8 *)D_800A3154.p + f->tex);
                 gt->xy0 = ft->xy0;
                 gt->uv1 = tex[0];
                 gt->uv0 = tex[2];
@@ -1973,7 +1972,7 @@ void func_8002EF40(Unk8002DB90_Face *f) {
                 return;
             }
         }
-        tex = (u16 *)((u8 *)D_800A3154 + f->tex);
+        tex = (u16 *)((u8 *)D_800A3154.p + f->tex);
         ft->uv1 = tex[0];
         ft->uv0 = tex[2];
         ft->uv3 = tex[4];
@@ -2007,7 +2006,7 @@ void func_8002F4F4(Unk8002DB90_Face *f) {
             c = 0x80;
         }
         if (c > 0) {
-            tex = (u16 *)((u8 *)D_800A3154 + f->tex);
+            tex = (u16 *)((u8 *)D_800A3154.p + f->tex);
             prim->uv1 = tex[0];
             prim->uv0 = tex[2];
             prim->uv3 = tex[4];
@@ -2046,7 +2045,7 @@ void func_8002F6C0(Unk8002DB90_Face *f) {
             c = 0x80;
         }
         if (c > 0) {
-            tex = (u16 *)((u8 *)D_800A3154 + f->tex);
+            tex = (u16 *)((u8 *)D_800A3154.p + f->tex);
             prim->uv1 = tex[0];
             prim->uv0 = tex[2];
             prim->uv3 = tex[4];
@@ -2106,7 +2105,7 @@ void func_8002F894(Unk8002DB90_Face *f) {
             c = 0x80;
         }
         if (c > 0) {
-            tex = (u16 *)((u8 *)D_800A3154 + f->tex);
+            tex = (u16 *)((u8 *)D_800A3154.p + f->tex);
             prim->uv0 = tex[0];
             *(u32 *)&prim->uv1 = *(u32 *)(tex + 2);
             prim->uv2 = tex[4];
@@ -2214,7 +2213,7 @@ void func_8002FB4C(Unk8002DB90_Face *f) {
         cr = func_800296F8(0, cr, t);
         cg = func_800296F8(0, cg, t);
         cb = func_800296F8(0, cb, t);
-        tex = (u16 *)((u8 *)D_800A3154 + 0xC34);
+        tex = (u16 *)((u8 *)D_800A3154.p + 0xC34);
         prim->uv0 = *(s32 *)&tex[0];
         prim->uv1 = *(s32 *)&tex[10];
         *(u16 *)&prim->u2 = tex[4];
@@ -2419,7 +2418,7 @@ void func_80030154(Unk8002DB90_Face *f) {
                 gt->xy3 = ft->xy3;
                 gt->xy2 = ft->xy2;
                 gt->xy1 = ft->xy1;
-                tex = (u16 *)((u8 *)D_800A3154 + f->tex);
+                tex = (u16 *)((u8 *)D_800A3154.p + f->tex);
                 gt->xy0 = ft->xy0;
                 gt->uv0 = tex[0];
                 gt->uv1 = *(u32 *)(tex + 8);
@@ -2486,7 +2485,7 @@ void func_80030154(Unk8002DB90_Face *f) {
                 return;
             }
         }
-        tex = (u16 *)((u8 *)D_800A3154 + f->tex);
+        tex = (u16 *)((u8 *)D_800A3154.p + f->tex);
         ft->uv0 = tex[0];
         *(u32 *)&ft->uv1 = *(u32 *)(tex + 2);
         ft->uv2 = tex[4];
@@ -2526,7 +2525,7 @@ void func_8003072C(Unk8002DB90_Face *f) {
             c = 0x80;
         }
         if (c > 0) {
-            tex = (u16 *)((u8 *)D_800A3154 + f->tex);
+            tex = (u16 *)((u8 *)D_800A3154.p + f->tex);
             prim->uv0 = tex[0];
             *(u32 *)&prim->uv1 = *(u32 *)(tex + 2);
             prim->uv2 = tex[4];
@@ -2633,7 +2632,7 @@ void func_800308F8(Unk8002DB90_Face *f) {
                 gt->xy3 = ft->xy3;
                 gt->xy2 = ft->xy2;
                 gt->xy1 = ft->xy1;
-                tex = (u16 *)((u8 *)D_800A3154 + f->tex);
+                tex = (u16 *)((u8 *)D_800A3154.p + f->tex);
                 gt->xy0 = ft->xy0;
                 gt->uv0 = tex[0];
                 gt->uv1 = *(u32 *)(tex + 8);
@@ -2684,7 +2683,7 @@ void func_800308F8(Unk8002DB90_Face *f) {
                 return;
             }
         }
-        tex = (u16 *)((u8 *)D_800A3154 + f->tex);
+        tex = (u16 *)((u8 *)D_800A3154.p + f->tex);
         ft->uv0 = tex[0];
         *(u32 *)&ft->uv1 = *(u32 *)(tex + 2);
         ft->uv2 = tex[4];
@@ -2719,7 +2718,7 @@ void func_80030EA4(Unk8002DB90_Face *f) {
             c = 0x80;
         }
         if (c > 0) {
-            tex = (u16 *)((u8 *)D_800A3154 + f->tex);
+            tex = (u16 *)((u8 *)D_800A3154.p + f->tex);
             prim->uv0 = tex[0];
             *(u32 *)&prim->uv1 = *(u32 *)(tex + 2);
             prim->uv2 = tex[4];
@@ -4078,8 +4077,8 @@ void func_80032FD8(void) {
         func_80021554();
         return;
     }
-    tpage = *(s32 *)((u8 *)D_800A3154 + 0xB5C);
-    clut = *(u16 *)((u8 *)D_800A3154 + 0xB7A);
+    tpage = *(s32 *)((u8 *)D_800A3154.p + 0xB5C);
+    clut = *(u16 *)((u8 *)D_800A3154.p + 0xB7A);
     PushMatrix();
     LoadAverageShort12(&e->pos, &D_800A3194, 0x1000, -0x1000, &D_800A349C);
     ApplyMatrix(&D_801C0B64, &D_800A349C, &D_801C1EC4);
@@ -4144,7 +4143,7 @@ void func_80032FD8(void) {
             }
         }
         mode = D_800A3374;
-        SetDrawMode(mode, 1, 1, *(u16 *)((u8 *)D_800A3154 + 6), 0);
+        SetDrawMode(mode, 1, 1, *(u16 *)((u8 *)D_800A3154.p + 6), 0);
         ot = D_800A32E4 + D_800A326C;
         if (ot >= D_800A32E4 && ot < D_800A32E4 + 0x9FF) {
             AddPrim(ot, mode++);
@@ -4476,7 +4475,7 @@ void func_80033918(Unk800584A4 *obj, Unk800A7A28 *info) {
     z0 -= cz;
     d->unk346 = 4;
     d->unk344 = obj->unk3E;
-    tex = (u8 *)D_800A3154 + d->unk342;
+    tex = (u8 *)D_800A3154.p + d->unk342;
     u0 = tex[0];
     z1 -= cz;
     v0 = tex[1];
@@ -4762,7 +4761,7 @@ void func_80034194(void) {
             continue;
         }
         tex = (u8 *)d->unk342;
-        tex += (u32)D_800A3154;
+        tex += (u32)D_800A3154.p;
         *(u32 *)&p->u1 = *(u32 *)(tex + 4);
         p->u0 = d->uv[i][0];
         p->v0 = d->uv[i][1];
@@ -4802,7 +4801,7 @@ void func_80034194(void) {
         if (D_800A326C < 8 || D_800A326C >= 0x9FF) {
             continue;
         }
-        base = (u8 *)D_800A3154;
+        base = (u8 *)D_800A3154.p;
         *(u16 *)&p->u0 = *(u16 *)(base + 0xBDC);
         *(u32 *)&p->u1 = *(u32 *)(base + 0xBF0);
         *(u16 *)&p->u2 = *(u16 *)(base + 0xBE4);
