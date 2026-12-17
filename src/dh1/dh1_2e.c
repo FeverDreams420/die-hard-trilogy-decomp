@@ -2194,11 +2194,6 @@ void func_80046598(void) {
     D_800A317C->func = func_80046030;
 }
 
-// NON_MATCHING: one scheduling difference left: in case 7 sched1 puts the copy tbl = src (move a0,a2) one instruction before the sll of off, the original after it. Reordering the off/len/src/tbl statements and len = off + 1 did not change it.
-// The top now matches: rt set before the calls lets sched1 move the dist copy below the unk120 load (v0 stays live, so the load goes to v1), and obj->unk120-- reloads the field, which CSE turns into the copy move v0,v1. That form grows the frame by 8 bytes, so the unused SVECTOR block that used to pad the frame is gone.
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/dh1_2e", func_8004667C);
-#else
 extern void func_80064088(void);
 void func_80046ED4(void);
 void func_800487B4(void);
@@ -2340,8 +2335,8 @@ void func_8004667C(void) {
                         off = (u16)rt->unkE * 2;
                         len = (u16)rt->unkE * 2 + 1;
                         src = D_800A32EC;
-                        tbl = (s32 *)src;
-                        src += tbl[off];
+                        src += ((s32 *)D_800A32EC)[off];
+                        tbl = (s32 *)D_800A32EC;
                         rt->unk12 = tbl[len];
                         for (i = 0; i < ((s32 *)D_800A32EC)[len]; i++) {
                             rt->unk14[i] = *src++;
@@ -2410,11 +2405,6 @@ void func_8004667C(void) {
     func_80049064((Unk80045164 *)obj, -1);
     func_80049744(obj);
 }
-#endif
-
-#ifndef NON_MATCHING
-INCLUDE_RODATA("asm/dh1/nonmatchings/dh1_2e", jtbl_8007AE28);
-#endif
 
 typedef struct {
     u16 id;
