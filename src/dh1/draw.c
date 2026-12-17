@@ -3705,7 +3705,7 @@ void func_80032A68(Unk800584A4 *obj) {
     SVECTOR v[15];
     s32 params[6];
     s16 x0, z0, x1, z1;
-    s16 dy, y;
+    s16 dy, y, step;
     s16 cx, cz;
     s16 dx, dz;
     s16 i;
@@ -3738,6 +3738,7 @@ void func_80032A68(Unk800584A4 *obj) {
     x0 = obj->unk50;
     dy = obj->unk5A - obj->unk42;
     y = dy;
+    step = dy >> 2;
     cx = (x1 + x0) / 2;
     e->pos.vx = cx;
     cz = (z1 + z0) / 2;
@@ -3756,7 +3757,7 @@ void func_80032A68(Unk800584A4 *obj) {
         v[k].vy = y;
         v[k].vz = z0 - cz;
         k++;
-        y -= dy >> 2;
+        y -= step;
         i++;
     } while (i < 5);
     k = 0;
