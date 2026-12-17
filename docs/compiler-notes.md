@@ -602,6 +602,7 @@ Patterns that turned a near-miss into a match. Each names the DH1 function where
 | `if (!(t & 0x80) && (t & 0x40))` comes out as one `(t & 0xc0) == 0x40` test | Write it nested: `if (!(t & 0x80)) { if (t & 0x40) ... }` (DH1 0x8003C1C4) |
 | Two loop counters in swapped registers (a0/a1) | Reuse the counter that should rank higher for the other short loops too: more references raise its allocation priority (DH1 0x8003C1C4) |
 | `c ? 0x40 : 0` argument computed branch-free (`slti`/`sll 6`) where the original branches with two calls and a different register order | Write `if (x < K) f(a, 0x40, 2); else f(a, 0, 2);` (and t = u16 / 44U kept as u32 with `(u8)t` compares, u16 reads of the flag word) (DH1 0x80040620) |
+| switch of 1/2/999 tests 2 first (`slti 3`) where the original tests 1, then `slti 2`; fields at +0x2c.. use a second base register; `lhu`/`addiu -0x100` after a call hoisted | add an empty `case 0: break;`; take a sub-struct pointer at `&obj->unk2C` for the later fields; keep sums in two s32 temps (`k = f(); m = (u16)q->f - 0x100; (s16)(k + m)`); load a trailing half-word into a local before the `code` store (DH1 0x80058E74) |
 
 ## PsyQ library settings
 

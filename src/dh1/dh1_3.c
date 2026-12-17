@@ -558,7 +558,6 @@ typedef struct {
 } Unk80059DB8_Prim;
 extern struct Task *func_80021358(void (*fn)(), s16 flags, s16 size);
 void func_8004DA48();
-#ifdef NON_MATCHING
 typedef struct {
     u32 tag;
     u8 r0, g0, b0, code;
@@ -574,7 +573,6 @@ typedef struct {
     u16 uv3;
     u16 pad26;
 } Unk8004EDB0_Prim;
-#endif
 extern const s16 D_8007C570[];
 extern const s16 D_8007C590[];
 extern void DecDCToutCallback(void (*func)());
@@ -584,10 +582,6 @@ extern struct {
     s32 unk0;
 } D_801D7184;
 
-// NON_MATCHING: register allocation and scheduling
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/dh1_3", func_80058E74);
-#else
 typedef struct {
     s16 unk0, unk2, unk4, unk6;
     s16 unk8;
@@ -606,8 +600,17 @@ typedef struct {
     s16 unkA6;
 } Unk80058E74;
 
+typedef struct {
+    s16 unk0, unk2, unk4, unk6;
+    u8 r, g, b, pad7;
+    s16 unkC;
+    s16 unkE;
+    s16 unk10;
+} Sub80058E74;
+
 void func_80058E74(void *arg0, void *arg1, Unk800584A4 *self) {
     Unk80058E74 *obj = (Unk80058E74 *)&D_800A3564[self->unkA];
+    Sub80058E74 *q = (Sub80058E74 *)&obj->unk2C;
     Unk8004EDB0_Prim *prim;
     SVECTOR v;
     Unk8002A35C p;
@@ -617,6 +620,9 @@ void func_80058E74(void *arg0, void *arg1, Unk800584A4 *self) {
     s32 z;
     s32 cs;
     s32 sn;
+    s32 k;
+    u16 u3;
+    s32 m;
     s16 size;
     s16 c;
     s16 t;
@@ -627,26 +633,28 @@ void func_80058E74(void *arg0, void *arg1, Unk800584A4 *self) {
     v.vy = -0xE0;
     v.vz = 0;
     switch (obj->unk38) {
+    case 0:
+        break;
     case 1:
-        obj->unk8 += obj->unk3A;
+        obj->unk8 += q->unkE;
         if (obj->unk8 >= 0) {
-            obj->unk3A -= 5;
+            q->unkE -= 5;
             obj->unk8 -= 4;
         } else {
-            obj->unk3A += 5;
+            q->unkE += 5;
             obj->unk8 += 4;
         }
-        obj->unkC += obj->unk3C;
+        obj->unkC += q->unk10;
         if (obj->unkC >= 0) {
-            obj->unk3C -= 5;
+            q->unk10 -= 5;
             obj->unkC -= 4;
         } else {
-            obj->unk3C += 5;
+            q->unk10 += 5;
             obj->unkC += 4;
         }
-        if ((obj->unk8 < 0 ? -obj->unk8 : obj->unk8) < 10 && (obj->unk3A < 0 ? -obj->unk3A : obj->unk3A) < 5 &&
-            (obj->unkC < 0 ? -obj->unkC : obj->unkC) < 10 && (obj->unk3C < 0 ? -obj->unk3C : obj->unk3C) < 5) {
-            obj->unk38++;
+        if ((obj->unk8 < 0 ? -obj->unk8 : obj->unk8) < 10 && (q->unkE < 0 ? -q->unkE : q->unkE) < 5 &&
+            (obj->unkC < 0 ? -obj->unkC : obj->unkC) < 10 && (q->unk10 < 0 ? -q->unk10 : q->unk10) < 5) {
+            q->unkC++;
         }
         break;
     case 2:
@@ -666,14 +674,16 @@ void func_80058E74(void *arg0, void *arg1, Unk800584A4 *self) {
     z = RotTransPers(&v, (s32 *)sxy, &D_800A2EFC, &D_800A3394) >> 1;
     D_800A326C = z - 20;
     if (D_800A326C > 8 && D_800A326C < 0x600) {
-        r = obj->r;
-        g = obj->g;
-        b = obj->b;
-        if (obj->unk2E != 0) {
-            size = (s16)(func_8001E9DC(0x200) + (obj->unk32 - 0x100)) / D_800A326C;
-            g = func_800296F8(0x10, 0x40, func_8001E9DC(0x1000));
+        r = q->r;
+        g = q->g;
+        b = q->b;
+        if (q->unk2 != 0) {
+            k = func_8001E9DC(0x200);
+            m = (u16)q->unk6 - 0x100;
+            size = (s16)(k + m) / D_800A326C;
+            g = func_800296F8(0x10, 0x40, (s16)func_8001E9DC(0x1000));
         } else {
-            size = obj->unk32 / D_800A326C;
+            size = q->unk6 / D_800A326C;
         }
         if (D_800A326C > D_800A2A22) {
             c = (0x100 - (D_800A326C - D_800A2A22)) >> 1;
@@ -694,9 +704,9 @@ void func_80058E74(void *arg0, void *arg1, Unk800584A4 *self) {
             p.y = 0;
             p.x = sxy[0];
             p.z = sxy[1];
-            a = 0x200 - func_80028B04((Unk8002A35C *)&v, &p);
-            cs = (size * D_800854C0[(a + 0x400) & 0xFFF]) >> 12;
+            a = -func_80028B04((Unk8002A35C *)&v, &p) + 0x200;
             sn = (size * D_800854C0[a & 0xFFF]) >> 12;
+            cs = (size * D_800854C0[(a + 0x400) & 0xFFF]) >> 12;
             prim->x0 = sxy[0] - cs;
             prim->y0 = sn + sxy[1];
             prim->x1 = sn + sxy[0];
@@ -709,12 +719,13 @@ void func_80058E74(void *arg0, void *arg1, Unk800584A4 *self) {
             *(u32 *)&prim->uv0 = *(u32 *)(tex + 0);
             prim->uvt1 = *(u32 *)(tex + 0x14);
             prim->uv2 = *(u16 *)(tex + 8);
+            u3 = *(u16 *)(tex + 0xC);
             prim->code = 0x2C;
             setlen(prim, 9);
             prim->r0 = r;
             prim->g0 = g;
             prim->b0 = b;
-            prim->uv3 = *(u16 *)(tex + 0xC);
+            prim->uv3 = u3;
             prim->code = (prim->code & ~1) | 2;
             ot = &D_800A32E4[D_800A326C];
             if (ot >= D_800A32E4 && ot < D_800A32E4 + 0x9FF) {
@@ -724,11 +735,10 @@ void func_80058E74(void *arg0, void *arg1, Unk800584A4 *self) {
         }
     }
     D_800A3374 = prim;
-    obj->unk2C += 0x10;
+    q->unk0 += 0x10;
     SetRotMatrix(&D_801C0B64);
     SetTransMatrix(&D_801C0B64);
 }
-#endif
 
 typedef struct {
     s16 unk0;
