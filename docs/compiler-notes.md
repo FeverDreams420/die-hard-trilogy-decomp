@@ -601,6 +601,7 @@ Patterns that turned a near-miss into a match. Each names the DH1 function where
 | Switch cases of the form `x = N; if (c) y = -1;` share one `j`/`sll` tail in ours, while the original keeps a copy per case | Assign `x = N;` after the `if`: the cases then end differently and cross-jumping leaves each its own tail (DH1 0x8003C1C4) |
 | `if (!(t & 0x80) && (t & 0x40))` comes out as one `(t & 0xc0) == 0x40` test | Write it nested: `if (!(t & 0x80)) { if (t & 0x40) ... }` (DH1 0x8003C1C4) |
 | Two loop counters in swapped registers (a0/a1) | Reuse the counter that should rank higher for the other short loops too: more references raise its allocation priority (DH1 0x8003C1C4) |
+| `c ? 0x40 : 0` argument computed branch-free (`slti`/`sll 6`) where the original branches with two calls and a different register order | Write `if (x < K) f(a, 0x40, 2); else f(a, 0, 2);` (and t = u16 / 44U kept as u32 with `(u8)t` compares, u16 reads of the flag word) (DH1 0x80040620) |
 
 ## PsyQ library settings
 

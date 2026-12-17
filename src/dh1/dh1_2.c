@@ -4704,7 +4704,7 @@ void func_800403C8(void) {
     D_800A2FC4.vz = -D_800A2FC4.vz;
 }
 
-// NON_MATCHING: branch layout of the range checks and scheduling; frame matches with the unused locals
+// NON_MATCHING: the last two instructions of the item loop: the original keeps andi a1,0xff in the jalr delay slot (ours folds it away since c is 0x40/0x80) and fills the move a0 into the load delay slot
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1_2", func_80040620);
 #else
@@ -4734,9 +4734,9 @@ void func_80040620(void) {
     u8 *item = D_800A3304 + 8;
     u32 *mode;
     u32 *ot;
-    u8 flags;
-    u8 t;
-    u8 c;
+    u32 flags;
+    u32 t;
+    u32 c;
     VECTOR v;
     SVECTOR sv;
 
@@ -4771,7 +4771,11 @@ void func_80040620(void) {
     case 2:
         obj->unk10 += obj->unk34;
         D_800A2FC4.vx = func_800296F8(0, obj->unk36, obj->unk10);
-        obj->unk34 = func_800437C8(obj->unk34, obj->unk10 < 0xC20 ? 0x40 : 0, 2);
+        if (obj->unk10 < 0xC20) {
+            obj->unk34 = func_800437C8(obj->unk34, 0x40, 2);
+        } else {
+            obj->unk34 = func_800437C8(obj->unk34, 0, 2);
+        }
         if (obj->unk10 >= 0x1000) {
             obj->unk10 = 0x1000;
         }
@@ -4796,7 +4800,11 @@ void func_80040620(void) {
         obj->unk12 = func_800437C8(obj->unk12, 0x10, 1);
         obj->unk10 += obj->unk34;
         D_800A2FC4.vx = func_800296F8(0, obj->unk36, obj->unk10);
-        obj->unk34 = func_800437C8(obj->unk34, obj->unk10 < 0xC20 ? 0x40 : 0, 2);
+        if (obj->unk10 < 0xC20) {
+            obj->unk34 = func_800437C8(obj->unk34, 0x40, 2);
+        } else {
+            obj->unk34 = func_800437C8(obj->unk34, 0, 2);
+        }
         if (obj->unk10 >= 0x1000) {
             obj->state++;
         }
@@ -4826,19 +4834,21 @@ void func_80040620(void) {
     if (ot >= D_800A32E4 && ot < D_800A32E4 + 0x9FF) {
         AddPrim(ot, mode);
     }
-    D_800A3374 = mode + 3;
+    mode += 3;
+    D_800A3374 = mode;
     do {
         t = *(u16 *)(item + 0x10) / 44U;
-        if (t == obj->floor) {
-            c = 0x40;
-            if (t == obj->target && (obj->unk2E & 8)) {
+        if ((u8)t == obj->floor) {
+            if ((u8)t == obj->target && (obj->unk2E & 8)) {
                 c = 0x80;
+            } else {
+                c = 0x40;
             }
-            D_80080C38[item[0x12] & 0x1F](item, c);
+            D_80080C38[*(u16 *)(item + 0x12) & 0x1F](item, (u8)c);
         } else {
-            D_80080BB8[item[0x12] & 0x1F](item, t * 2);
+            D_80080BB8[*(u16 *)(item + 0x12) & 0x1F](item, (u8)(t * 2));
         }
-        flags = item[0x12];
+        flags = *(u16 *)(item + 0x12);
         item += 0x14;
     } while (!(flags & 0x80));
     PopMatrix();
