@@ -13491,7 +13491,7 @@ void func_80053770(void) {
     } while (i--);
 }
 
-// NON_MATCHING: glyph index kept as s16, register allocation (62 lines)
+// NON_MATCHING: register allocation (w/c/n/f rotated by one saved register: the glyph matrix t[1] address is kept in s1 across the call), 72 diff lines
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1_2", func_80053864);
 #else
@@ -13543,27 +13543,34 @@ extern void SetPolyG3(void *p);
 extern void SetPolyG4(void *p);
 extern void SetPolyFT3(void *p);
 
-void func_80053864(s32 x, s32 y, char *text, s32 sx, s32 sy, u8 *top, u8 *bottom) {
+void func_80053864(x, y, text, sx, sy, top, bottom)
+    s16 x;
+    s16 y;
+    char *text;
+    s32 sx;
+    s32 sy;
+    u8 *top;
+    u8 *bottom;
+{
     u8 grad[8][4];
     VECTOR scale;
-    SVECTOR rot = D_800A2B24;
+    SVECTOR rot;
     s32 xy;
-    u16 x16 = x;
-    u16 y16 = y;
     Unk80053864_Mesh *mesh;
     Unk80053864_Face *f;
     Unk80053864_Prim *p;
     Unk80053864_FT3 *ft;
     u32 *ot;
+    s16 c;
     s32 w;
     s32 dy;
     s32 t;
     s16 k;
     s16 i;
     s16 n;
-    s16 c;
-    u8 gl;
+    s16 d;
 
+    rot = D_800A2B24;
     k = 7;
     do {
         t = k * 0x249;
@@ -13574,26 +13581,27 @@ void func_80053864(s32 x, s32 y, char *text, s32 sx, s32 sy, u8 *top, u8 *bottom
     w = 0;
     if (D_800A3354 == 0) {
         for (i = 0; text[i] != 0; i++) {
-            c = text[i];
-            if (c == ' ') {
+            d = text[i];
+            if (d == ' ') {
                 w += sx * 24;
             } else {
-                if (c >= 0x20) {
-                    if (c < 0x3A) {
-                        w += (u8)D_801FC098[c - 0x30] * sx;
+                if (d >= 0x20) {
+                    if (d < 0x3A) {
+                        w += (u8)D_801FC098[d - 0x30] * sx;
                     } else {
-                        w += (u8)D_801FC098[c - 0x37] * sx;
+                        w += (u8)D_801FC098[d - 0x37] * sx;
                     }
                 }
                 w += 0x1000;
             }
         }
     }
-    D_801C1EC4.vz = 0x100;
-    D_801C1EC4.vx = (s16)x16 - (D_800A3334 >> 1) - (w >> 12) / 2;
+    w >>= 12;
+    D_801C1EC4.vx = x - (D_800A3334 >> 1) - w / 2;
     D_800A3354 = 0;
-    D_801C1EC4.vy = (s16)y16 - (D_800A33C4 >> 1);
+    D_801C1EC4.vy = y - (D_800A33C4 >> 1);
     w = 0;
+    D_801C1EC4.vz = 0x100;
     PushMatrix();
     func_80070FDC(0x100);
     func_80070FBC(D_800A3334 >> 1, D_800A33C4 >> 1);
@@ -13617,18 +13625,18 @@ void func_80053864(s32 x, s32 y, char *text, s32 sx, s32 sy, u8 *top, u8 *bottom
             D_801FB868.t[1] -= dy;
             SetTransMatrix(&D_801FB868);
             D_801FB868.t[1] += dy;
-            gl = c + 0x32;
+            c += 0x32;
         } else {
             if (c < 0x3A) {
-                gl = c - 0x30;
+                c -= 0x30;
             } else {
-                gl = c - 0x37;
+                c -= 0x37;
             }
-            D_801FB868.t[0] = ((w + 0x800) >> 12) + D_801C1EC4.vx + (((u8)D_801FC098[gl] * sx + 0x1000) >> 13);
+            D_801FB868.t[0] = ((w + 0x800) >> 12) + D_801C1EC4.vx + (((u8)D_801FC098[c] * sx + 0x1000) >> 13);
             SetTransMatrix(&D_801FB868);
-            w = w + (u8)D_801FC098[gl] * sx + 0x17A0;
+            w = w + (u8)D_801FC098[c] * sx + 0x17A0;
         }
-        mesh = func_8003E414(D_80080F24, gl);
+        mesh = func_8003E414(D_80080F24, c);
         n = mesh->count;
         f = mesh->faces;
         while (n-- != 0) {
