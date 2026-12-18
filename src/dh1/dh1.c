@@ -3533,9 +3533,9 @@ void func_800295B8(Unk80022D60_Face *f) {
 }
 #endif
 
-// NON_MATCHING: no nop after the first mflo; GCC leaves it out only when a code label follows the mflo, so the original has control flow there, 1 line
+// HANDWRITTEN: the original is assembly (src/dh1/asm/func_800296F8.s); the C is for the port
 #ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_800296F8);
+INCLUDE_ASM("src/dh1/asm", func_800296F8);
 #else
 int func_800296F8(s32 a, s32 b, s32 t) {
     return (t * b + a * (0x1000 - t)) >> 12;
