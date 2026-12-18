@@ -6374,7 +6374,7 @@ typedef struct {
     u8 pad37;
 } Unk800418DC;
 
-// NON_MATCHING: registers; the original hoists y + 10 and the segment ends out of the box loop
+// NON_MATCHING: registers: in the corner loops the counter k is in a1 where the original has a2 (z2 - z1 temp in a1); entry index sum in v0 instead of v1
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/draw", func_800385F4);
 #else
@@ -6393,21 +6393,31 @@ s32 func_800385F4(SVECTOR *pos, SVECTOR *d) {
     SVECTOR mid;
     s16 *cell;
     Unk800418DC *b;
-    s16 y;
+    s32 x2, x3, z2, z3;
+    s16 top, bot;
     s32 x0, z0, x1, z1;
     s32 dx, dz;
     s32 ax, az;
     s32 a, bb;
     s32 cw, sh, ch, sw;
+    s32 ex, ez;
     s32 ox, oz;
     s16 hit;
     s16 n;
-    s16 i;
+    s16 k;
     s16 idx;
+    s16 *tab;
+    s32 cx, cz;
+    Unk800385F4_Pt *p;
 
     if ((pos->vx < 0 ? -pos->vx : pos->vx) < 0x4000 && (pos->vz < 0 ? -pos->vz : pos->vz) < 0x4000) {
-        cell = (s16 *)D_800A32B4[(pos->vx + (D_800A79F2 << 9)) / 1024 + ((pos->vz + (D_800A79F4 << 9)) / 1024 << 5)];
-        y = pos->vy;
+        cx = pos->vx + (D_800A79F2 << 9);
+        cz = pos->vz + (D_800A79F4 << 9);
+        cx /= 1024;
+        cz /= 1024;
+        cell = (s16 *)D_800A32B4[cx + (cz << 5)];
+        top = pos->vy + 10;
+        bot = pos->vy - 10;
         mid.vx = pos->vx + (d->vx >> 1);
         mid.vz = pos->vz + (d->vz >> 1);
         x0 = pos->vx;
@@ -6416,81 +6426,88 @@ s32 func_800385F4(SVECTOR *pos, SVECTOR *d) {
         dz = d->vz;
         x1 = x0 + dx;
         z1 = z0 + dz;
+        x2 = x1 - dz;
+        z2 = z1 + dx;
+        x3 = x0 - dz;
+        z3 = z0 + dx;
         while ((idx = *cell++) != -1) {
             b = &D_800A300C[idx];
-            if ((s16)(y + 10) >= b->y && (s16)(y - 10) < b->y + b->h) {
-                hit = 0;
-                if (!(b->angle & 0x7FF)) {
-                    ax = mid.vx - b->x;
-                    az = mid.vz - b->z;
-                    if (ax < 0) {
-                        ax = -ax;
-                    }
-                    if (az < 0) {
-                        az = -az;
-                    }
-                    if (b->w - (ax - 250) > 0 && b->d - (az - 250) > 0) {
-                        hit = -1;
-                    }
-                } else {
+            if (b->y > top || b->y + b->h <= bot) {
+                continue;
+            }
+            hit = 0;
+            if (!(b->angle & 0x7FF)) {
+                ax = mid.vx - b->x;
+                az = mid.vz - b->z;
+                ex = abs(ax) - 250;
+                ox = b->w - ex;
+                ez = abs(az) - 250;
+                oz = b->d - ez;
+                if (ox > 0 && oz > 0) {
                     hit = -1;
                 }
-                if (hit) {
-                    a = D_800854C0[(b->angle + 0x400) & 0xFFF];
-                    bb = D_800854C0[(b->angle + 0x800) & 0xFFF];
-                    cw = a * b->w;
-                    sh = bb * b->d;
-                    ch = a * b->d;
-                    sw = bb * b->w;
-                    ox = (cw + sh) >> 12;
-                    oz = (sw - ch) >> 12;
-                    pt[0].x = b->x - ox;
-                    pt[0].z = b->z - oz;
-                    pt[2].x = b->x + ox;
-                    pt[2].z = b->z + oz;
-                    ox = (cw - sh) >> 12;
-                    oz = (sw + ch) >> 12;
-                    pt[1].x = b->x - ox;
-                    pt[1].z = b->z - oz;
-                    pt[3].x = b->x + ox;
-                    pt[3].z = b->z + oz;
+            } else {
+                hit = -1;
+            }
+            if (hit) {
+                tab = D_800854C0;
+                a = tab[(b->angle + 0x400) & 0xFFF];
+                bb = tab[(b->angle + 0x800) & 0xFFF];
+                cw = a * b->w;
+                sh = bb * b->d;
+                ch = a * b->d;
+                sw = bb * b->w;
+                ax = (cw + sh) >> 12;
+                az = (sw - ch) >> 12;
+                pt[0].x = b->x - ax;
+                pt[0].z = b->z - az;
+                pt[2].x = b->x + ax;
+                pt[2].z = b->z + az;
+                ax = (cw - sh) >> 12;
+                az = (sw + ch) >> 12;
+                pt[1].x = b->x - ax;
+                pt[1].z = b->z - az;
+                pt[3].x = b->x + ax;
+                pt[3].z = b->z + az;
+                n = 0;
+                for (k = 0; k < 4; k++) {
+                    p = &pt[k];
+                    if ((z0 - p->z) * (x1 - x0) >= (x0 - p->x) * (z1 - z0)) {
+                        n++;
+                    } else {
+                        n--;
+                    }
+                }
+                if ((n < 0 ? -n : n) == 4) {
+                    continue;
+                }
+                n = 0;
+                for (k = 0; k < 4; k++) {
+                    p = &pt[k];
+                    if ((z1 - p->z) * (x2 - x1) >= (x1 - p->x) * (z2 - z1)) {
+                        n++;
+                    } else {
+                        n--;
+                    }
+                }
+                if (n == 4) {
+                    continue;
+                }
+                if (n == -4) {
                     n = 0;
-                    for (i = 0; i < 4; i++) {
-                        if ((z0 - pt[i].z) * (x1 - x0) >= (x0 - pt[i].x) * (z1 - z0)) {
+                    for (k = 0; k < 4; k++) {
+                        p = &pt[k];
+                        if ((z0 - p->z) * (x3 - x0) >= (x0 - p->x) * (z3 - z0)) {
                             n++;
                         } else {
                             n--;
                         }
-                    }
-                    if ((n < 0 ? -n : n) == 4) {
-                        continue;
-                    }
-                    n = 0;
-                    for (i = 0; i < 4; i++) {
-                        if ((z1 - pt[i].z) * ((x1 - dz) - x1) >= (x1 - pt[i].x) * ((z1 + dx) - z1)) {
-                            n++;
-                        } else {
-                            n--;
-                        }
-                    }
-                    if (n == 4) {
-                        continue;
                     }
                     if (n == -4) {
-                        n = 0;
-                        for (i = 0; i < 4; i++) {
-                            if ((z0 - pt[i].z) * ((x0 - dz) - x0) >= (x0 - pt[i].x) * ((z0 + dx) - z0)) {
-                                n++;
-                            } else {
-                                n--;
-                            }
-                        }
-                        if (n == -4) {
-                            continue;
-                        }
+                        continue;
                     }
-                    return -1;
                 }
+                return -1;
             }
         }
     }
