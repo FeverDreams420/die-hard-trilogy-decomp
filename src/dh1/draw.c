@@ -5478,7 +5478,7 @@ void func_80036644(void *arg0, void *arg1, Unk800584A4 *self) {
     func_80032344((Unk80032344 *)&D_800A3564[self->unkA], 1);
 }
 
-// NON_MATCHING: prologue registers: the original forms &D_800A79F0.cells in a register and reads the row width as cells-0xE, ours bases both on &D_800A79F0.w; a0/a1 swapped in the first loop; h/dh set order; about 35 lines
+// NON_MATCHING: one addu in the cells store has its operands swapped (addu v1,v1,v0 instead of addu v0,v0,v1); try the row pointer + col forms (c + obj->col, &c[obj->col], c += obj->col)
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/draw", func_80036688);
 #else
@@ -5504,31 +5504,27 @@ void func_80036688(Unk80036688 *obj) {
     Unk80036688_H *cell;
     s16 col, row, h, i;
     s16 dh, n;
+    GridCell *c;
 
     obj->x &= ~0x1FF;
     obj->z &= ~0x1FF;
-    D_800A79F0.cells[D_800A79F0.w * obj->row + obj->col].unk4 = NULL;
+    c = D_800A79F0.cells + D_800A79F0.w * obj->row;
+    c[obj->col].unk4 = NULL;
     col = (obj->x >> 8) + D_800A79F0.x * 2;
     row = (obj->z >> 8) + D_800A79F0.z * 2;
-    h = 0xE80;
     dh = 0x100;
+    h = 0xE80;
     n = 6;
     for (i = 0; i < n; i++) {
         cell = (Unk80036688_H *)D_800A2F5C + (col + D_800A79F0.unkE * (row - 1));
-        cell->h3 = h;
-        cell->h0 = h;
-        cell->h2 = h + dh;
-        cell->h1 = h + dh;
+        cell->h0 = cell->h3 = h;
+        cell->h1 = cell->h2 = h + dh;
         cell = (Unk80036688_H *)D_800A2F5C + (col + D_800A79F0.unkE * row);
-        cell->h3 = h;
-        cell->h0 = h;
-        cell->h2 = h + dh;
-        cell->h1 = h + dh;
+        cell->h0 = cell->h3 = h;
+        cell->h1 = cell->h2 = h + dh;
         cell = (Unk80036688_H *)D_800A2F5C + (col + D_800A79F0.unkE * (row + 1));
-        cell->h3 = h;
-        cell->h0 = h;
-        cell->h2 = h + dh;
-        cell->h1 = h + dh;
+        cell->h0 = cell->h3 = h;
+        cell->h1 = cell->h2 = h + dh;
         col++;
         h += dh;
     }
