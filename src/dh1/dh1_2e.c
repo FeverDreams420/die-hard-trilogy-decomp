@@ -5829,16 +5829,11 @@ void func_8004E04C(void) {
     D_800A3374 = prim;
 }
 
-// NON_MATCHING: one operand order: the piece pointer for the pos stores is built as addu v1,a2,s4 (i*80 + deb) in the original, ours is addu v1,s4,a2. Old-style s16 floor / s16 vy params give the param copies in the right order; the uv[4][2] array gives the j*2 + i*80 indexing
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/dh1_2e", func_8004E570);
-#else
 typedef struct {
     u8 c[4];
 } Unk8004E570_Init;
 
 extern Unk8004E570_Init D_800A2ADC;
-extern VECTOR D_801F74C0;
 extern u8 D_80080DA0[4][4];
 
 void func_8004E570(q, floor, vy)
@@ -5952,9 +5947,9 @@ s16 vy;
         D_801F74C0.vx >>= 2;
         D_801F74C0.vy >>= 2;
         D_801F74C0.vz >>= 2;
-        deb->piece[i].pos.vx = D_801F74C0.vx;
-        deb->piece[i].pos.vy = D_801F74C0.vy;
-        deb->piece[i].pos.vz = D_801F74C0.vz;
+        (deb->piece + i)->pos.vx = D_801F74C0.vx;
+        (deb->piece + i)->pos.vy = D_801F74C0.vy;
+        (deb->piece + i)->pos.vz = D_801F74C0.vz;
         D_800A34B4.vx = D_801F74C0.vx;
         D_800A34B4.vy = D_801F74C0.vy;
         D_800A34B4.vz = D_801F74C0.vz;
@@ -5982,7 +5977,6 @@ s16 vy;
         deb->piece[i].bounces = 0;
     } while (i--);
 }
-#endif
 
 INCLUDE_SDATA("asm/dh1/nonmatchings/dh1_2e", D_800A2ADC);
 
