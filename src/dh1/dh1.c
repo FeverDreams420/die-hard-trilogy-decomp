@@ -1654,10 +1654,6 @@ typedef struct {
 
 extern Entry16 *D_800A353C;
 
-// NON_MATCHING: registers only: the original keeps prev (anim + offset after the join in loop 3) in a0, ours in v0; with prev in a0 the rest matches, 4 lines
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_80024240);
-#else
 typedef struct {
     SVECTOR v[27];
 } Unk80024240_Frame;
@@ -1680,7 +1676,7 @@ extern s32 func_80028B04();
 void func_80024240(s16 idx) {
     Unk80024240 *anim = (Unk80024240 *)D_800A353C[idx].p;
     Unk80024240_Frame *f;
-    Unk80024240_Frame *prev;
+    SVECTOR *v;
     s32 dz;
     s32 dx;
     s16 acc;
@@ -1698,11 +1694,12 @@ void func_80024240(s16 idx) {
         dx += f->v[20].vx - f->v[14].vx;
         dz += f->v[20].vz - f->v[14].vz;
     }
-    D_800A3544.vx = dx;
-    D_800A3544.vz = dz;
+    v = &D_800A3544;
+    v->vx = dx;
+    v->vz = dz;
     D_800A354C.vx = 0;
     D_800A354C.vz = 0;
-    D_800A34B4.vy = a = 0x400 - func_80028B04(&D_800A3544, &D_800A354C);
+    D_800A34B4.vy = a = 0x400 - func_80028B04(v, &D_800A354C);
     D_800A34B4.vx = 0;
     D_800A34B4.vz = 0;
     switch (idx) {
@@ -1736,12 +1733,12 @@ void func_80024240(s16 idx) {
     for (n = 0; n < anim->count; n++) {
         f = &anim->frames[n];
         if (n != 0) {
-            prev = &anim->frames[n - 1];
+            v = anim->frames[n - 1].v;
         } else {
-            prev = &anim->frames[anim->count - 1];
+            v = anim->frames[anim->count - 1].v;
         }
-        d = prev->v[19].vz - f->v[19].vz;
-        dx = prev->v[25].vz - f->v[25].vz;
+        d = v[19].vz - f->v[19].vz;
+        dx = v[25].vz - f->v[25].vz;
         if (dx < d) {
             d = dx;
         }
@@ -1749,7 +1746,6 @@ void func_80024240(s16 idx) {
         anim->frames[n].v[26].vz = acc;
     }
 }
-#endif
 
 typedef struct {
     s16 v[27][4];
