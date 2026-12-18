@@ -6510,10 +6510,6 @@ s32 func_800385F4(SVECTOR *pos, SVECTOR *d) {
     return 0;
 }
 
-// NON_MATCHING: registers only: in the three corner loops the original keeps &pt[k] in v0 and the loaded field in v1 (swapped in ours)
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/draw", func_80038B00);
-#else
 extern Obj *D_800A5E90[];
 extern s16 D_800A2F3C;
 extern s32 func_8002A3C4();
@@ -6537,7 +6533,6 @@ s32 func_80038B00(SVECTOR *pos, SVECTOR *d, s16 kind, s16 damage) {
     s16 i;
     s16 k;
     s16 *tab;
-    Unk800385F4_Pt *p;
 
     if (D_800A2F3C == 0) {
         return 0;
@@ -6622,8 +6617,8 @@ s32 func_80038B00(SVECTOR *pos, SVECTOR *d, s16 kind, s16 damage) {
         pt[3].z = b->z + az;
         n = 0;
         for (k = 0; k < 4; k++) {
-            p = &pt[k];
-            if ((z0 - p->z) * (x1 - x0) >= (x0 - p->x) * (z1 - z0)) {
+            bb = pt[k].z;
+            if ((z0 - bb) * (x1 - x0) >= (x0 - pt[k].x) * (z1 - z0)) {
                 n++;
             } else {
                 n--;
@@ -6634,8 +6629,8 @@ s32 func_80038B00(SVECTOR *pos, SVECTOR *d, s16 kind, s16 damage) {
         }
         n = 0;
         for (k = 0; k < 4; k++) {
-            p = &pt[k];
-            if ((z1 - p->z) * (x2 - x1) >= (x1 - p->x) * (z2 - z1)) {
+            bb = pt[k].z;
+            if ((z1 - bb) * (x2 - x1) >= (x1 - pt[k].x) * (z2 - z1)) {
                 n++;
             } else {
                 n--;
@@ -6647,8 +6642,8 @@ s32 func_80038B00(SVECTOR *pos, SVECTOR *d, s16 kind, s16 damage) {
         if (n == -4) {
             n = 0;
             for (k = 0; k < 4; k++) {
-                p = &pt[k];
-                if ((z0 - p->z) * (x3 - x0) >= (x0 - p->x) * (z3 - z0)) {
+                bb = pt[k].z;
+                if ((z0 - bb) * (x3 - x0) >= (x0 - pt[k].x) * (z3 - z0)) {
                     n++;
                 } else {
                     n--;
@@ -6665,11 +6660,6 @@ s32 func_80038B00(SVECTOR *pos, SVECTOR *d, s16 kind, s16 damage) {
     }
     return 0;
 }
-#endif
-
-#ifndef NON_MATCHING
-INCLUDE_RODATA("asm/dh1/nonmatchings/draw", jtbl_8007A984);
-#endif
 
 typedef struct {
     s16 x;
