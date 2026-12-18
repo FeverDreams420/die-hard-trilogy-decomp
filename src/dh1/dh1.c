@@ -825,8 +825,7 @@ typedef struct {
     s16 unk136;
 } Unk8002214C;
 
-// FAKE: volatile forces the reload of D_801F7D44 after the store; the original source file probably declared it this way (see D_801F7D50)
-extern struct Task *volatile D_801F7D44;
+extern struct Task *D_801F7D44;
 extern u8 *D_800A3474;
 extern s16 D_800A329C;
 extern s16 D_800A311C;
@@ -855,9 +854,9 @@ void func_8002214C(void) {
     s32 i;
     s32 tmp;
 
-    D_801F7D44 = (struct Task *)func_80021264(func_80021D44, 1, 0x24);
+    D_801F7D3C[2] = (Unk8003BA6C_Task *)func_80021264(func_80021D44, 1, 0x24);
     i = D_800A329C != 0;
-    p = (Unk8002214C *)D_801F7D44->vals;
+    p = (Unk8002214C *)D_801F7D3C[2]->data;
     func_8004379C(((Unk8002214C_Entry *)D_800A3474)[i].node, &p->pos);
     p->pos.vy = 0x800;
     p->pos.vy = func_80023E80(p, &tmp, &tmp);

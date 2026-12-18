@@ -252,7 +252,7 @@ extern s16 D_800A311C;
 extern s16 D_801C1EDE;
 extern s16 func_80039458();
 #endif
-extern struct Task *volatile D_801F7D44;
+extern struct Task *D_801F7D44;
 extern u8 *D_800A3474;
 extern s16 D_800A311C;
 extern s16 D_800A2A22;

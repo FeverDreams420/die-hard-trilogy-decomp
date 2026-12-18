@@ -216,7 +216,7 @@ extern struct Unk80045164 *D_801FBDC8[];
 extern s16 D_800A3174;
 extern s16 D_801C1EDE;
 extern s16 func_80039458();
-extern struct Task *volatile D_801F7D44;
+extern struct Task *D_801F7D44;
 extern u8 *D_800A3474;
 extern s16 D_800A2A22;
 extern void func_8004379C(short id, SVECTOR *out);

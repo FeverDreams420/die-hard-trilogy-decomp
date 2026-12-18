@@ -151,7 +151,7 @@ extern void SetRotMatrix(MATRIX *m);
 extern void SetTransMatrix(MATRIX *m);
 extern s32 D_800A3264;
 extern s16 func_80039458();
-extern struct Task *volatile D_801F7D44;
+extern struct Task *D_801F7D44;
 extern s16 D_800A2A22;
 extern s16 func_80023E80(void *obj, s32 *a, s32 *b);
 extern MATRIX *func_80023660(SVECTOR *r, MATRIX *m);
