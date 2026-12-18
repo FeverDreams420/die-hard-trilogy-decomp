@@ -5677,10 +5677,7 @@ void func_8004DFD0(void) {
 typedef struct {
     SVECTOR pos;
     SVECTOR v[4];
-    u8 u0, v0;
-    u8 u1, v1;
-    u8 u3, v3;
-    u8 u2, v2;
+    u8 uv[4][2];
     u16 tpage;
     u16 clut;
     SVECTOR rot;
@@ -5769,14 +5766,14 @@ void func_8004E04C(void) {
                 if ((s32)prim < limit) {
                     D_800A326C = (RotTransPers4(&p->v[0], &p->v[1], &p->v[2], &p->v[3], &prim->xy0, &prim->xy1, &prim->xy3, &prim->xy2, &D_800A2EFC, &D_800A3394) - 0xA0) >> 1;
                     if (D_800A326C > 8 && D_800A326C < 0x9FF && !(D_800A3394 & 0xFFFFE000)) {
-                        prim->u0 = p->u0;
-                        prim->v0 = p->v0;
-                        prim->u1 = p->u1;
-                        prim->v1 = p->v1;
-                        prim->u3 = p->u3;
-                        prim->v3 = p->v3;
-                        prim->u2 = p->u2;
-                        prim->v2 = p->v2;
+                        prim->u0 = p->uv[0][0];
+                        prim->v0 = p->uv[0][1];
+                        prim->u1 = p->uv[1][0];
+                        prim->v1 = p->uv[1][1];
+                        prim->u3 = p->uv[2][0];
+                        prim->v3 = p->uv[2][1];
+                        prim->u2 = p->uv[3][0];
+                        prim->v2 = p->uv[3][1];
                         prim->clut = p->clut;
                         visible = -1;
                         prim->tpage = p->tpage;
@@ -5832,7 +5829,7 @@ void func_8004E04C(void) {
     D_800A3374 = prim;
 }
 
-// NON_MATCHING: registers only: the j counter and piece pointer swap t0/t1 (so the j*8 index uses a1/a2 the other way), and the two param copies (a1 to s7, a2 to s8) come in the opposite order. Old-style s16 floor / s32 vy params and no tex local freed the saved registers and the stack frame
+// NON_MATCHING: one operand order: the piece pointer for the pos stores is built as addu v1,a2,s4 (i*80 + deb) in the original, ours is addu v1,s4,a2. Old-style s16 floor / s16 vy params give the param copies in the right order; the uv[4][2] array gives the j*2 + i*80 indexing
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1_2e", func_8004E570);
 #else
@@ -5847,7 +5844,7 @@ extern u8 D_80080DA0[4][4];
 void func_8004E570(q, floor, vy)
 Unk8004DE24_Quad *q;
 s16 floor;
-s32 vy;
+s16 vy;
 {
     Unk8004E04C *d = (Unk8004E04C *)((struct Task *)D_801F7D7C)->vals;
     SVECTOR pts[9];
@@ -5968,8 +5965,8 @@ s32 vy;
             deb->piece[i].v[j].vx = pts[n].vx - deb->piece[i].pos.vx;
             deb->piece[i].v[j].vy = pts[n].vy - deb->piece[i].pos.vy;
             deb->piece[i].v[j].vz = pts[n].vz - deb->piece[i].pos.vz;
-            (&deb->piece[i].u0)[j * 2] = uv[n][0];
-            (&deb->piece[i].u0)[j * 2 + 1] = uv[n][1];
+            deb->piece[i].uv[j][0] = uv[n][0];
+            deb->piece[i].uv[j][1] = uv[n][1];
         } while (j--);
         deb->piece[i].tpage = *(u16 *)((u8 *)D_800A3154 + idx * 0x2C + 6);
         deb->piece[i].clut = ((u16 *)((u8 *)D_800A3154 + idx * 0x2C + 0x1C))[((s8 *)&q->unk12)[1]];
