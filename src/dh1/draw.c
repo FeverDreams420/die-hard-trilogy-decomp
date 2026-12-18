@@ -6498,7 +6498,7 @@ s32 func_800385F4(SVECTOR *pos, SVECTOR *d) {
 }
 #endif
 
-// NON_MATCHING: registers (pos kept in t0, switch value in a0, abs() of ax/az copied into a new reg in the original) and scheduling
+// NON_MATCHING: registers only: in the three corner loops the original keeps &pt[k] in v0 and the loaded field in v1 (swapped in ours)
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/draw", func_80038B00);
 #else
@@ -6519,11 +6519,13 @@ s32 func_80038B00(SVECTOR *pos, SVECTOR *d, s16 kind, s16 damage) {
     s32 a, bb;
     s32 cw, sh, ch, sw;
     s32 ox, oz;
+    s32 ex, ez;
     s16 hit;
     s16 n;
     s16 i;
     s16 k;
     s16 *tab;
+    Unk800385F4_Pt *p;
 
     if (D_800A2F3C == 0) {
         return 0;
@@ -6531,10 +6533,10 @@ s32 func_80038B00(SVECTOR *pos, SVECTOR *d, s16 kind, s16 damage) {
     if ((pos->vx < 0 ? -pos->vx : pos->vx) >= 0x4000 || (pos->vz < 0 ? -pos->vz : pos->vz) >= 0x4000) {
         return 0;
     }
-    mid.vx = pos->vx + (d->vx >> 1);
-    mid.vy = pos->vy;
     top = pos->vy + 10;
     bot = pos->vy - 10;
+    mid.vx = pos->vx + (d->vx >> 1);
+    mid.vy = pos->vy;
     mid.vz = pos->vz + (d->vz >> 1);
     switch (D_800A307C) {
     case 0:
@@ -6574,7 +6576,11 @@ s32 func_80038B00(SVECTOR *pos, SVECTOR *d, s16 kind, s16 damage) {
         if (!(b->angle & 0x7FF)) {
             ax = mid.vx - b->x;
             az = mid.vz - b->z;
-            if (b->w - (abs(ax) - 250) > 0 && b->d - (abs(az) - 250) > 0) {
+            ex = abs(ax) - 250;
+            ox = b->w - ex;
+            ez = abs(az) - 250;
+            oz = b->d - ez;
+            if (ox > 0 && oz > 0) {
                 hit = -1;
             }
         } else {
@@ -6590,21 +6596,22 @@ s32 func_80038B00(SVECTOR *pos, SVECTOR *d, s16 kind, s16 damage) {
         sh = bb * b->d;
         ch = a * b->d;
         sw = bb * b->w;
-        ox = (cw + sh) >> 12;
-        oz = (sw - ch) >> 12;
-        pt[0].x = b->x - ox;
-        pt[0].z = b->z - oz;
-        pt[2].x = b->x + ox;
-        pt[2].z = b->z + oz;
-        ox = (cw - sh) >> 12;
-        oz = (sw + ch) >> 12;
-        pt[1].x = b->x - ox;
-        pt[1].z = b->z - oz;
-        pt[3].x = b->x + ox;
-        pt[3].z = b->z + oz;
+        ax = (cw + sh) >> 12;
+        az = (sw - ch) >> 12;
+        pt[0].x = b->x - ax;
+        pt[0].z = b->z - az;
+        pt[2].x = b->x + ax;
+        pt[2].z = b->z + az;
+        ax = (cw - sh) >> 12;
+        az = (sw + ch) >> 12;
+        pt[1].x = b->x - ax;
+        pt[1].z = b->z - az;
+        pt[3].x = b->x + ax;
+        pt[3].z = b->z + az;
         n = 0;
         for (k = 0; k < 4; k++) {
-            if ((z0 - pt[k].z) * (x1 - x0) >= (x0 - pt[k].x) * (z1 - z0)) {
+            p = &pt[k];
+            if ((z0 - p->z) * (x1 - x0) >= (x0 - p->x) * (z1 - z0)) {
                 n++;
             } else {
                 n--;
@@ -6615,7 +6622,8 @@ s32 func_80038B00(SVECTOR *pos, SVECTOR *d, s16 kind, s16 damage) {
         }
         n = 0;
         for (k = 0; k < 4; k++) {
-            if ((z1 - pt[k].z) * (x2 - x1) >= (x1 - pt[k].x) * (z2 - z1)) {
+            p = &pt[k];
+            if ((z1 - p->z) * (x2 - x1) >= (x1 - p->x) * (z2 - z1)) {
                 n++;
             } else {
                 n--;
@@ -6627,7 +6635,8 @@ s32 func_80038B00(SVECTOR *pos, SVECTOR *d, s16 kind, s16 damage) {
         if (n == -4) {
             n = 0;
             for (k = 0; k < 4; k++) {
-                if ((z0 - pt[k].z) * (x3 - x0) >= (x0 - pt[k].x) * (z3 - z0)) {
+                p = &pt[k];
+                if ((z0 - p->z) * (x3 - x0) >= (x0 - p->x) * (z3 - z0)) {
                     n++;
                 } else {
                     n--;
