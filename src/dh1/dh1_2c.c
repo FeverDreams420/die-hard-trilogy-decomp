@@ -269,10 +269,6 @@ void func_800403C8(void) {
     D_800A2FC4.vz = -D_800A2FC4.vz;
 }
 
-// NON_MATCHING: the last two instructions of the item loop: the original keeps andi a1,0xff in the jalr delay slot (ours folds it away since c is 0x40/0x80) and fills the move a0 into the load delay slot
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/dh1_2c", func_80040620);
-#else
 typedef struct {
     SVECTOR pos;
     SVECTOR rot;
@@ -301,7 +297,7 @@ void func_80040620(void) {
     u32 *ot;
     u32 flags;
     u32 t;
-    u32 c;
+    s32 c;
     VECTOR v;
     SVECTOR sv;
 
@@ -423,7 +419,8 @@ void func_80040620(void) {
     if (obj->timer == 0) {
         obj->timer = 10;
         if (obj->floor != obj->target) {
-            if (obj->floor < obj->target) {
+            c = obj->floor;
+            if (c < obj->target) {
                 obj->floor++;
             } else {
                 obj->floor--;
@@ -434,8 +431,4 @@ void func_80040620(void) {
         obj->unk2E++;
     }
 }
-#endif
 
-#ifndef NON_MATCHING
-INCLUDE_RODATA("asm/dh1/nonmatchings/dh1_2c", jtbl_8007ACA0);
-#endif
