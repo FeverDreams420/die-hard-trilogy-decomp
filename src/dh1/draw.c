@@ -5478,10 +5478,6 @@ void func_80036644(void *arg0, void *arg1, Unk800584A4 *self) {
     func_80032344((Unk80032344 *)&D_800A3564[self->unkA], 1);
 }
 
-// NON_MATCHING: one addu in the cells store has its operands swapped (addu v1,v1,v0 instead of addu v0,v0,v1); try the row pointer + col forms (c + obj->col, &c[obj->col], c += obj->col)
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/draw", func_80036688);
-#else
 extern u16 *D_800A2F5C;
 typedef struct {
     s16 x;
@@ -5509,7 +5505,8 @@ void func_80036688(Unk80036688 *obj) {
     obj->x &= ~0x1FF;
     obj->z &= ~0x1FF;
     c = D_800A79F0.cells + D_800A79F0.w * obj->row;
-    c[obj->col].unk4 = NULL;
+    c += obj->col;
+    c->unk4 = NULL;
     col = (obj->x >> 8) + D_800A79F0.x * 2;
     row = (obj->z >> 8) + D_800A79F0.z * 2;
     dh = 0x100;
@@ -5538,7 +5535,6 @@ void func_80036688(Unk80036688 *obj) {
         col++;
     }
 }
-#endif
 
 void func_80036918(Unk80036918 *p, s16 type, s16 flag) {
     s16 idx;
