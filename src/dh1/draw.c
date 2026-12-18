@@ -4203,15 +4203,13 @@ typedef struct {
     s16 unk350;
 } Unk80033918;
 
-// NON_MATCHING: scheduling, registers and branch layout; frame matches with the unused locals
+// NON_MATCHING: scheduling in the setup block before the first call (rowh, the texture base load) and the alternating reload registers that follow from it
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/draw", func_80033918);
 #else
 extern void func_80034194(void);
 
 void func_80033918(Unk800584A4 *obj, Unk800A7A28 *info) {
-    VECTOR v;
-    SVECTOR sv;
     Unk8003BA6C_Task *task;
     Unk80033918 *d;
     u8 *tex;
@@ -4219,15 +4217,15 @@ void func_80033918(Unk800584A4 *obj, Unk800A7A28 *info) {
     s16 cx, cz;
     s16 y;
     s16 rowh;
-    s16 sx0, sx1, sz0, sz1;
-    s16 vx0, vx1, vz0;
-    s16 t;
-    s16 r0, r1;
-    s16 spd;
-    s16 life;
-    s16 i, j, k, r;
     u8 u0, v0;
     u8 vofs, vstep;
+    s16 life;
+    s16 r0, r1;
+    s16 vx0, vx1;
+    s16 sx0, sx1, sz0, sz1;
+    s16 spd;
+    s16 i, j;
+    s32 vz0, vz1;
 
     if (obj->unk2A == 0) {
         return;
@@ -4250,13 +4248,13 @@ void func_80033918(Unk800584A4 *obj, Unk800A7A28 *info) {
     z1 = obj->unk54;
     d->unk34E = y >> 4;
     cx = (x0 + x1) / 2;
+    cz = (z0 + z1) / 2;
     d->x = cx;
+    d->y = obj->unk2;
+    d->z = cz;
     d->rot.vx = 0;
     d->rot.vy = 0;
     d->rot.vz = 0;
-    cz = (z0 + z1) / 2;
-    d->z = cz;
-    d->y = obj->unk2;
     x0 -= cx;
     d->unk342 = obj->unk3C;
     vstep = 8;
@@ -4312,57 +4310,57 @@ void func_80033918(Unk800584A4 *obj, Unk800A7A28 *info) {
         d->vel[i].vy = 0;
         d->vel[i].vz = 0;
     }
-    for (r = 0; r < 32; r += 8) {
+    for (i = 0; i < 32; i += 8) {
         vx0 = ((s16)func_8001E9DC(2) + spd) * sx0;
         vx1 = ((s16)func_8001E9DC(2) + spd) * sx1;
         vz0 = ((s16)func_8001E9DC(2) + spd) * sz0;
-        t = (s16)func_8001E9DC(2);
-        d->v[r + 2].vx = x0;
-        d->v[r].vx = x0;
-        d->v[r + 6].vx = 0;
-        d->v[r + 4].vx = 0;
-        d->v[r + 3].vx = 0;
-        d->v[r + 1].vx = 0;
-        d->v[r + 7].vx = x1;
-        d->v[r + 5].vx = x1;
+        vz1 = ((s16)func_8001E9DC(2) + spd) * sz1;
+        d->v[i + 2].vx = x0;
+        d->v[i].vx = x0;
+        d->v[i + 6].vx = 0;
+        d->v[i + 4].vx = 0;
+        d->v[i + 3].vx = 0;
+        d->v[i + 1].vx = 0;
+        d->v[i + 7].vx = x1;
+        d->v[i + 5].vx = x1;
         for (j = 0; j < 2; j++) {
-            d->v[r + j].vy = y;
-            d->v[r + j + 2].vy = y - rowh;
-            d->v[r + j + 4].vy = y;
-            d->v[r + j + 6].vy = y - rowh;
+            d->v[i + j].vy = y;
+            d->v[i + j + 2].vy = y - rowh;
+            d->v[i + j + 4].vy = y;
+            d->v[i + j + 6].vy = y - rowh;
         }
-        d->v[r + 2].vz = z0;
-        d->v[r].vz = z0;
-        d->v[r + 6].vz = 0;
-        d->v[r + 4].vz = 0;
-        d->v[r + 3].vz = 0;
-        d->v[r + 1].vz = 0;
-        d->v[r + 7].vz = z1;
-        d->v[r + 5].vz = z1;
-        d->uv[r + 2][0] = u0;
-        d->uv[r][0] = u0;
-        d->uv[r + 6][0] = u0 + 0x10;
-        d->uv[r + 4][0] = u0 + 0x10;
-        d->uv[r + 3][0] = u0 + 0x10;
-        d->uv[r + 1][0] = u0 + 0x10;
-        d->uv[r + 7][0] = u0 + 0x1F;
-        d->uv[r + 5][0] = u0 + 0x1F;
+        d->v[i + 2].vz = z0;
+        d->v[i].vz = z0;
+        d->v[i + 6].vz = 0;
+        d->v[i + 4].vz = 0;
+        d->v[i + 3].vz = 0;
+        d->v[i + 1].vz = 0;
+        d->v[i + 7].vz = z1;
+        d->v[i + 5].vz = z1;
+        d->uv[i + 2][0] = u0;
+        d->uv[i][0] = u0;
+        d->uv[i + 6][0] = u0 + 0x10;
+        d->uv[i + 4][0] = u0 + 0x10;
+        d->uv[i + 3][0] = u0 + 0x10;
+        d->uv[i + 1][0] = u0 + 0x10;
+        d->uv[i + 7][0] = u0 + 0x1F;
+        d->uv[i + 5][0] = u0 + 0x1F;
         for (j = 0; j < 2; j++) {
-            d->uv[r + j][1] = v0 + vofs;
-            d->uv[r + j + 2][1] = v0 + vstep;
-            d->uv[r + j + 4][1] = v0 + vofs;
-            d->uv[r + j + 6][1] = v0 + vstep;
+            d->uv[i + j][1] = v0 + vofs;
+            d->uv[i + j + 2][1] = v0 + vstep;
+            d->uv[i + j + 4][1] = v0 + vofs;
+            d->uv[i + j + 6][1] = v0 + vstep;
         }
         for (j = 0; j < 4; j++) {
-            d->vel[r + j].vy = r0;
-            d->vel[r + j].vz = vz0;
-            d->vel[r + j].vx = vx0;
-            d->vel[r + j + 4].vx = vx1;
-            d->vel[r + j + 4].vz = (t + spd) * sz1;
-            d->vel[r + j + 4].vy = r1;
+            d->vel[i + j].vy = r0;
+            d->vel[i + j].vz = vz0;
+            d->vel[i + j].vx = vx0;
+            d->vel[i + j + 4].vx = vx1;
+            d->vel[i + j + 4].vz = vz1;
+            d->vel[i + j + 4].vy = r1;
         }
-        for (k = r; k < r + 8; k++) {
-            d->timer[k] = r0 + (s16)func_8001E9DC(20);
+        for (j = i; j < i + 8; j++) {
+            d->timer[j] = r0 + (s16)func_8001E9DC(20);
         }
         spd--;
         life -= 5;
