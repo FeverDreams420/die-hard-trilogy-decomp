@@ -3610,7 +3610,7 @@ void func_800297F8(SVECTOR *pos) {
 extern struct {
     struct Task *unk0;
 } D_801F7D50;
-// NON_MATCHING: the original addresses the FT4 from its own pointer, ours from the line before it; registers and scheduling, about 330 lines
+// NON_MATCHING: registers only: the original keeps target in s4 and the tile pointer in s3, ours gives both s3; 6 lines
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_80029944);
 #else
@@ -3648,14 +3648,14 @@ extern s32 RotTransPers4(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, SVECTOR *v3, s32
 
 void func_80029944(void) {
     void *target = D_801FBDC8[D_800A3574];
-    struct Task *t = D_801F7D50.unk0;
     Unk80029944 *d = (Unk80029944 *)D_800A317C->vals;
+    struct Task *t = D_801F7D50.unk0;
     Unk80029944_Line *l;
     Unk80029944_FT4 *p;
     TILE *tile;
     u8 *tex;
+    SVECTOR unused;
     s16 i;
-    s16 x;
 
     if (D_800A315C != 0 || D_800A329C != 0 || D_800A327C == 0) {
         d->count = 0;
@@ -3705,7 +3705,8 @@ void func_80029944(void) {
     l->b0 = 0x80;
     l->y0 = 0xC5;
     addPrim(D_800A32E4 + 1, l);
-    p = (Unk80029944_FT4 *)(l + 1);
+    l++;
+    p = (Unk80029944_FT4 *)l;
     p->x2 = 0x49;
     p->x0 = 0x49;
     p->x3 = 0xA;
@@ -3722,24 +3723,23 @@ void func_80029944(void) {
     p->v0 = 0x58;
     p->v3 = 0x97;
     p->v2 = 0x97;
+    p->tpage = GetTPage(2, 0, 0x280, 0);
     setlen(p, 9);
     setcode(p, 0x2F);
-    p->tpage = GetTPage(2, 0, 0x280, 0);
     addPrim(D_800A32E4 + 1, p);
     p++;
     D_800A3374 = p;
     if (D_800A333C == 0) {
-        x = 0x140;
+        func_80029728(0x140, 0, 0, 0x140, 0, 0x140, D_800A33C4);
     } else {
-        x = 0;
+        func_80029728(0, 0, 0, 0, 0, 0x140, D_800A33C4);
     }
-    func_80029728(x, 0, 0, x, 0, 0x140, D_800A33C4);
     p = D_800A3374;
     tex = D_800A3154;
     p->clut = GetClut(0x280, 0xFF);
+    *(u32 *)&p->u1 = *(u32 *)(tex + 0xB4);
     p->u0 = 0x80;
     p->v0 = 0;
-    *(u32 *)&p->u1 = *(u32 *)(tex + 0xB4);
     p->u1 = 0xC0;
     p->v1 = 0;
     p->r0 = 0;
@@ -3761,7 +3761,8 @@ void func_80029944(void) {
     p->y2 = 0x98;
     addPrim(D_800A32E4 + 1, p);
     func_800297F8(target);
-    tile = (TILE *)(p + 1);
+    p++;
+    tile = (TILE *)p;
     for (i = 0; i < d->count; i++) {
         D_800A326C = RotTransPers(&d->pos[i], (s32 *)&tile->x0, &D_800A2EFC, &D_800A3394);
         tile->w = 2;
@@ -3792,8 +3793,8 @@ void func_80029944(void) {
     p = (Unk80029944_FT4 *)tile;
     D_800A326C = RotTransPers4(&d->quad[0], &d->quad[1], &d->quad[3], &d->quad[2], (s32 *)&p->x0, (s32 *)&p->x1,
                                (s32 *)&p->x3, (s32 *)&p->x2, &D_800A2EFC, &D_800A3394);
-    *(u32 *)&p->u0 = *(u32 *)(tex + 0x4200);
-    *(u32 *)&p->u1 = *(u32 *)(tex + 0x4204);
+    *(u32 *)&p->u0 = *(u32 *)((u8 *)D_800A3154 + 0x4200);
+    *(u32 *)&p->u1 = *(u32 *)((u8 *)D_800A3154 + 0x4204);
     p->u1 += 0x60;
     setlen(p, 9);
     setcode(p, 0x2D);
@@ -3803,11 +3804,11 @@ void func_80029944(void) {
     p->u3 = p->u1;
     addPrim(D_800A32E4 + 1, p);
     p++;
-    *(u32 *)&p->u0 = *(u32 *)(tex + 0x4200);
+    *(u32 *)&p->u0 = *(u32 *)((u8 *)D_800A3154 + 0x4200);
+    *(u32 *)&p->u1 = *(u32 *)((u8 *)D_800A3154 + 0x4204);
     p->u3 = 1;
     p->u2 = 1;
     p->u0 = 1;
-    *(u32 *)&p->u1 = *(u32 *)(tex + 0x4204);
     p->u1 = 1;
     p->v3 = 1;
     p->v2 = 1;
