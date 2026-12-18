@@ -2899,7 +2899,7 @@ typedef struct {
     s32 unk220;
 } Unk8003D280;
 
-// NON_MATCHING: register allocation, branch layout of the early returns (57 lines)
+// NON_MATCHING: branch layout of the early returns, which moves the first block's scheduling (17 lines)
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1_2", func_8003CB90);
 #else
@@ -2928,15 +2928,15 @@ extern s16 D_800A34AC;
 extern s32 D_801D70F0[];
 
 s16 func_8003CB90(Unk8003CB90 *g) {
-    VECTOR sv;
+    SVECTOR rot;
     s32 params[6];
+    SVECTOR pos;
     Unk8003D280 *d;
     Unk80043CC4 *node;
     struct Task *task;
     s32 tmp;
     s16 id;
     s16 i;
-    u8 t;
 
     if (g->type == 1 || g->type == 2) {
         if (D_800A344C >= 3) {
@@ -2946,8 +2946,7 @@ s16 func_8003CB90(Unk8003CB90 *g) {
             return 0;
         }
     }
-    task = (struct Task *)func_80021264(D_800807C4[g->type], 1, 0x224);
-    if (task == NULL) {
+    if ((task = (struct Task *)func_80021264(D_800807C4[g->type], 1, 0x224)) == NULL) {
         return 0;
     }
     d = (Unk8003D280 *)task->vals;
@@ -2982,10 +2981,10 @@ s16 func_8003CB90(Unk8003CB90 *g) {
         d->ids[i] = id;
         d->pos[i].vx = d->center.vx + D_800807D4[g->formation][i].vx;
         d->pos[i].vy = d->center.vy;
-        d->rot[i].vx = 0;
         d->pos[i].vz = d->center.vz + D_800807D4[g->formation][i].vz;
-        d->rot[i].vz = 0;
+        d->rot[i].vx = 0;
         d->rot[i].vy = g->dir;
+        d->rot[i].vz = 0;
         switch (D_800A2F1C[id * 0x1C]) {
         case 18:
             D_800A31FC++;
@@ -3032,48 +3031,50 @@ s16 func_8003CB90(Unk8003CB90 *g) {
     d->count = i;
     if (g->type == 1 || g->type == 2) {
         D_800A3084[g->node].unkE[3] = -1;
-        d->unkA0 = 0;
         d->node = g->node;
+        d->unkA0 = 0;
         d->unkA4 = D_800A3084[g->node].unkE[1];
         d->body[0].pos.vx = D_800A3084[g->node].x;
         d->unk9E = D_800A3084[g->node].unkE[2];
         d->body[0].pos.vy = d->unk9E;
-        d->body[0].rot.vx = 0;
+        d->unk9E = D_800A3084[g->node].unkE[2];
         d->body[0].pos.vz = D_800A3084[g->node].z;
+        d->body[0].rot.vx = 0;
+        d->body[0].rot.vy = D_800A3084[g->node].unkE[0];
+        d->body[0].rot.vz = 0;
         d->body[0].scale[0] = 0x1000;
         d->body[0].scale[1] = 0x1000;
         d->body[0].scale[2] = 0x1000;
-        d->body[0].rot.vz = 0;
-        d->body[0].rot.vy = D_800A3084[g->node].unkE[0];
         D_800A344C++;
         d->body[0].unk20 = D_801D70F0[18 + d->unkA4];
+        d->unkA8 = (Unk8003D280_Door *)&D_800A3564[D_800A3084[g->node].unk1E].unk2C;
         d->unk214 = 0;
         d->unk216 = 0;
-        d->unkA8 = (Unk8003D280_Door *)&D_800A3564[D_800A3084[g->node].unk1E].unk2C;
         if (g->type == 1) {
             d->unk218 = 0x20;
             d->unkA2 = -0x1000;
+            d->unk21A = d->unkA2;
         } else {
             d->unk218 = -0x20;
             d->unkA2 = 0x1000;
+            d->unk21A = d->unkA2;
         }
-        d->unk21A = d->unkA2;
         d->body[0].pos.vy = d->unk9E + d->unkA2;
         for (i = 0; i < d->count; i++) {
-            t = D_800A2F1C[d->ids[i] * 0x1C];
-            if (t == 13 || t == 14) {
-                d->body[1].pos.vy = d->body[0].pos.vy;
+            id = D_800A2F1C[d->ids[i] * 0x1C];
+            if (id == 13 || id == 14) {
                 d->body[1].pos.vx = D_800A3084[g->node].x;
-                d->body[1].rot.vx = 0;
+                d->body[1].pos.vy = d->body[0].pos.vy;
                 d->body[1].pos.vz = D_800A3084[g->node].z;
+                d->body[1].rot.vx = 0;
+                d->body[1].rot.vy = D_800A3084[g->node].unkE[0];
                 d->body[1].rot.vz = 0;
                 d->body[1].scale[0] = 0x1000;
                 d->body[1].scale[1] = 0x1000;
                 d->body[1].scale[2] = 0x1000;
-                d->body[1].rot.vy = D_800A3084[g->node].unkE[0];
                 d->body[1].unk20 = D_801D70F0[38];
             }
-            if (t == 14) {
+            if (id == 14) {
                 d->unk21C = -1;
                 d->body[1].unk20 = D_801D70F0[77];
             }
