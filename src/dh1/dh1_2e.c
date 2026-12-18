@@ -1143,10 +1143,6 @@ void func_80043E14(SVECTOR *rot, SVECTOR *v, SVECTOR *base, SVECTOR *out) {
     out->vz = base->vz + tmp.vz;
 }
 
-// NON_MATCHING: register allocation, scheduling and block order
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/dh1_2e", func_80043EA8);
-#else
 extern void func_80044470(void);
 extern void func_8004475C(void);
 extern void func_80044B74(void);
@@ -1183,14 +1179,24 @@ void func_80043EA8(void) {
         obj->unk15E = 0;
         return;
     }
-    info = (u16 *)D_800A353C[obj->unk66].p;
+    info = (u16 *)D_800A353C[(u16)obj->unk66].p;
     func_80049064((Unk80045164 *)obj, 0);
     if (obj->unk158 != 0) {
         obj->unk158--;
         return;
     }
     if (D_801F7D50.unk0 == NULL) {
-        goto lost;
+        if (obj->unk28 == 8 || obj->unk28 == 0x12) {
+            func_80024DA8(obj->unk64, D_8007C550[obj->unkF4], 0, 0x52, 8);
+        } else {
+            func_80024DA8(obj->unk64, D_8007C560[obj->unkF4], 0, 0x52, 8);
+        }
+        if (obj->unk54 != NULL) {
+            obj->unk54->unkE = 0;
+        }
+        obj->unk15E = 0;
+        D_800A317C->func = D_800A317C->saved;
+        return;
     }
     target = (Unk8002A35C *)D_801F7D50.unk0->vals;
     if (obj->unk28 == 0x12) {
@@ -1206,12 +1212,32 @@ void func_80043EA8(void) {
     }
     ang = func_80028B04(target, (Unk8002A35C *)obj);
     if (info[10] < obj->unk70) {
-        d = ((ang - (obj->unk12 + obj->unk104)) << 20) >> 20;
-        if (d < 0) {
-            d = -d;
+        d = abs(((s16)(ang - (obj->unk12 + obj->unk104)) << 20) >> 20);
+        if (d >= obj->unk10A || (s16)func_80042DD0(obj, target, -1) == 0) {
+            if (obj->unk28 == 8 || obj->unk28 == 0x12) {
+                func_80024DA8(obj->unk64, D_8007C550[obj->unkF4], 0, 0x52, 8);
+            } else {
+                func_80024DA8(obj->unk64, D_8007C560[obj->unkF4], 0, 0x52, 8);
+            }
+            if (obj->unk54 != NULL) {
+                obj->unk54->unkE = 0;
+            }
+            obj->unk15E = 0;
+            D_800A317C->func = D_800A317C->saved;
+            return;
         }
-        if (d >= obj->unk10A || (s16)func_80042DD0(obj, target, -1) == 0 || obj->unk15C == 0) {
-            goto lost;
+        if (obj->unk15C == 0) {
+            if (obj->unk28 == 8 || obj->unk28 == 0x12) {
+                func_80024DA8(obj->unk64, D_8007C550[obj->unkF4], 0, 0x52, 8);
+            } else {
+                func_80024DA8(obj->unk64, D_8007C560[obj->unkF4], 0, 0x52, 8);
+            }
+            if (obj->unk54 != NULL) {
+                obj->unk54->unkE = 0;
+            }
+            obj->unk15E = 0;
+            D_800A317C->func = D_800A317C->saved;
+            return;
         }
         if (D_800A304C != 0) {
             D_800A304C--;
@@ -1253,7 +1279,7 @@ void func_80043EA8(void) {
         }
     }
     if ((s16)func_80042DD0(obj, target, -1) != 0) {
-        obj->unk12 = func_80043814(obj->unk12, ang, 0xA0);
+        obj->unk12 = func_80043814(obj->unk12, (s16)ang, 0xA0);
         if (obj->unk54 != NULL) {
             obj->unk58 = func_800437C8(obj->unk58, 0xC0, 0x80);
             obj->unk54->unkE = -1;
@@ -1270,25 +1296,7 @@ void func_80043EA8(void) {
     }
     obj->unk15E = 0;
     D_800A317C->func = D_800A317C->saved;
-    return;
-
-lost:
-    if (obj->unk28 == 8 || obj->unk28 == 0x12) {
-        func_80024DA8(obj->unk64, D_8007C550[obj->unkF4], 0, 0x52, 8);
-    } else {
-        func_80024DA8(obj->unk64, D_8007C560[obj->unkF4], 0, 0x52, 8);
-    }
-    if (obj->unk54 != NULL) {
-        obj->unk54->unkE = 0;
-    }
-    obj->unk15E = 0;
-    D_800A317C->func = D_800A317C->saved;
 }
-#endif
-
-#ifndef NON_MATCHING
-INCLUDE_RODATA("asm/dh1/nonmatchings/dh1_2e", jtbl_8007AD98);
-#endif
 
 extern void func_80031320(Unk80045164 *obj);
 extern s32 func_8004BF0C(Unk8002A35C *pos);
