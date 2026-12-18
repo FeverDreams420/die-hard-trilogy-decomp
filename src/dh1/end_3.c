@@ -2310,7 +2310,7 @@ void func_80066C6C(Unk80066C6C *obj) {
     }
 }
 
-// NON_MATCHING: register allocation (two extra saved registers) and sine loads; locals at the original offsets
+// NON_MATCHING: scheduling and registers only: t's shifts folded (target keeps sra 4 in s0 and loads rot.vy with lhu), (a << 20) >> 20 made after the unk112 call instead of before it in s0, and the order of the sine loads for part0/part1
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/end_3", func_80066D40);
 #else
@@ -2368,6 +2368,7 @@ extern s16 D_800A32F4;
 extern u8 D_800A2A40[];
 extern s32 func_80067A30();
 extern void func_80066B44(SVECTOR *rot, SVECTOR *v, SVECTOR *base, SVECTOR *out);
+int abs(int);
 
 void func_80066D40(void) {
     Unk80066D40 *obj = (Unk80066D40 *)D_800A317C->vals;
@@ -2375,65 +2376,56 @@ void func_80066D40(void) {
     SVECTOR off = D_800A2BF0;
     SVECTOR unused = D_800A2BF8;
     SVECTOR base = D_800A2C00;
-    VECTOR v;
     SVECTOR mv;
     SVECTOR tgt;
     SVECTOR out;
+    VECTOR v;
     Unk80032344 m;
     char buf[144];
-    SVECTOR *p;
-    char *s;
     s32 a;
     s32 t;
     s32 dist;
-    s16 roll;
+    s32 roll;
     s16 d;
-    s16 e;
     s16 k;
-    s16 c;
-    s32 s5;
+    s16 n;
+    s32 sn;
+    s32 cs;
 
     m.rot.vx = obj->rot.vx;
     m.rot.vy = obj->rot.vy;
     m.rot.vz = obj->rot.vz + obj->unk114;
     m.pos.vx = obj->x >> 8;
     m.pos.vy = obj->y >> 8;
+    m.pos.vz = obj->z >> 8;
     m.scale.vx = 0x5FFF;
     m.scale.vy = 0x5FFF;
     m.scale.vz = 0x5FFF;
-    m.pos.vz = obj->z >> 8;
     if (obj->state == 3) {
         func_8004379C(obj->path[obj->idx - 1], &tgt);
-        p = &tgt;
+        a = func_80028B04((Unk8002A35C *)&tgt, (Unk8002A35C *)&m.pos);
     } else {
-        p = &obj->target;
+        a = func_80028B04((Unk8002A35C *)&obj->target, (Unk8002A35C *)&m.pos);
     }
-    a = func_80028B04((Unk8002A35C *)p, (Unk8002A35C *)&m.pos);
-    obj->ang.vy = func_80043814(obj->ang.vy, a, 0x10);
+    obj->ang.vy = func_80043814(obj->ang.vy, (s16)a, 0x10);
     t = ((obj->rot.vy - a) << 20) >> 4;
     roll = -(t >> 18);
-    d = roll - obj->unk114;
-    if (d < 0) {
-        d = -d;
-    }
-    e = t >> 16;
+    d = abs(roll - obj->unk114);
+    t >>= 16;
     obj->unk116 = func_800437C8(obj->unk116, d >> 5, 2);
     obj->unk114 = func_800437C8(obj->unk114, roll, obj->unk116);
-    if (e < 0) {
-        e = -e;
-    }
-    obj->unk112 = func_800437C8(obj->unk112, func_800296F8(2, 0x40, e), 4);
-    obj->rot.vy = func_80043814(obj->rot.vy, (a << 20) >> 20, obj->unk112);
+    obj->unk112 = func_800437C8(obj->unk112, (s16)func_800296F8(2, 0x40, abs(t)), 4);
+    t = (a << 20) >> 20;
+    obj->rot.vy = func_80043814(obj->rot.vy, t, obj->unk112);
     dist = func_8002A35C((Unk8002A35C *)&obj->target, (Unk8002A35C *)&m.pos);
     switch (obj->state) {
     case 0:
         if (obj->unk11E & 0x80) {
             func_80053864(0xA0, (D_800A33C4 >> 1) - 0x20, "PART ONE", 0x600, 0x140, D_800A2A40, D_800A2A3C);
-            s = "DIE HARD";
+            func_80053864(0xA0, D_800A33C4 >> 1, "DIE HARD", 0x800, 0x780, D_800A2A40, D_800A2A3C);
         } else {
-            s = "DIE HARD TRILOGY";
+            func_80053864(0xA0, D_800A33C4 >> 1, "DIE HARD TRILOGY", 0x800, 0x780, D_800A2A40, D_800A2A3C);
         }
-        func_80053864(0xA0, D_800A33C4 >> 1, s, 0x800, 0x780, D_800A2A40, D_800A2A3C);
         obj->unk11E++;
         if (dist < 0x800) {
             if (++obj->idx == obj->count) {
@@ -2442,7 +2434,11 @@ void func_80066D40(void) {
             func_8004379C(obj->path[obj->idx], &obj->target);
             obj->unk11C--;
         }
-        obj->vel.vz = func_800437C8(obj->vel.vz, dist > 0xBE8 ? 0x5DC0 : 0x800, 0x200);
+        if (dist > 0xBE8) {
+            obj->vel.vz = func_800437C8(obj->vel.vz, 0x5DC0, 0x200);
+        } else {
+            obj->vel.vz = func_800437C8(obj->vel.vz, 0x800, 0x200);
+        }
         func_80043E14(&obj->ang, &obj->vel, &base, &mv);
         obj->x += mv.vx;
         obj->z += mv.vz;
@@ -2467,7 +2463,11 @@ void func_80066D40(void) {
             }
             func_8004379C(obj->path[obj->idx], &obj->target);
         }
-        obj->vel.vz = func_800437C8(obj->vel.vz, dist > 0xBE8 ? 0x5DC0 : 0x800, 0x200);
+        if (dist > 0xBE8) {
+            obj->vel.vz = func_800437C8(obj->vel.vz, 0x5DC0, 0x200);
+        } else {
+            obj->vel.vz = func_800437C8(obj->vel.vz, 0x800, 0x200);
+        }
         func_80043E14(&obj->ang, &obj->vel, &base, &mv);
         obj->x += mv.vx;
         obj->z += mv.vz;
@@ -2505,7 +2505,11 @@ void func_80066D40(void) {
             }
             func_8004379C(obj->path[obj->idx], &obj->target);
         }
-        obj->vel.vz = func_800437C8(obj->vel.vz, dist > 0xBE8 ? 0x5DC0 : 0x800, 0x200);
+        if (dist > 0xBE8) {
+            obj->vel.vz = func_800437C8(obj->vel.vz, 0x5DC0, 0x200);
+        } else {
+            obj->vel.vz = func_800437C8(obj->vel.vz, 0x800, 0x200);
+        }
         func_80043E14(&obj->ang, &obj->vel, &base, &mv);
         obj->x += mv.vx;
         obj->z += mv.vz;
@@ -2533,18 +2537,19 @@ void func_80066D40(void) {
         func_80067A30(D_801D7238, &out, &m.rot);
     }
     func_80066C6C((Unk80066C6C *)obj);
-    a = obj->rot.vy;
-    obj->part0.fA = obj->part1.fA = -a;
-    c = D_800854C0[(-a + 0x400) & 0xFFF];
-    obj->part0.x = m.pos.vx + (D_800854C0[obj->part1.fA & 0xFFF] >> 5);
+    n = -obj->rot.vy;
+    obj->part0.fA = obj->part1.fA = n;
+    sn = D_800854C0[n & 0xFFF];
+    cs = D_800854C0[(n + 0x400) & 0xFFF];
+    obj->part0.x = m.pos.vx + ((sn * 128) >> 12);
     obj->part0.y = m.pos.vy + 0x100;
-    obj->part0.z = m.pos.vz + (c >> 5);
+    obj->part0.z = m.pos.vz + ((cs * 128) >> 12);
     func_80042538(&obj->part0);
-    s5 = D_800854C0[obj->part1.fA & 0xFFF] * 5;
-    c = D_800854C0[(obj->part1.fA + 0x400) & 0xFFF];
-    obj->part1.x = m.pos.vx - (s5 >> 3);
+    sn = D_800854C0[obj->part1.fA & 0xFFF];
+    cs = D_800854C0[(obj->part1.fA + 0x400) & 0xFFF];
+    obj->part1.x = m.pos.vx - ((sn * 5) >> 3);
     obj->part1.y = m.pos.vy + 0x348;
-    obj->part1.z = m.pos.vz - ((c * 5) >> 3);
+    obj->part1.z = m.pos.vz - ((cs * 5) >> 3);
     func_80042538(&obj->part1);
     if (obj->unk13C == 0) {
         obj->unk128 = func_80050974(&m.pos, 0x2000);
