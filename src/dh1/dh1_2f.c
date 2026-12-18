@@ -700,10 +700,6 @@ void func_80053770(void) {
     } while (i--);
 }
 
-// NON_MATCHING: scheduling in the FT3 tail: the three sh zero y stores sink below the D_800A3154/ot loads (original: right after lw D_800A3154), 6 diff lines
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/dh1_2f", func_80053864);
-#else
 typedef struct {
     SVECTOR *v[4];
     u16 unk10;
@@ -899,13 +895,17 @@ s16 func_80053864(x, y, text, sx, sy, top, bottom)
         }
     }
     if (D_800A3494 != 0) {
+        u16 *tp;
+        u32 *ot;
+
         ft = D_800A3374;
         D_800A3494 = 0;
         SetPolyFT3(ft);
-        ft->tpage = *(u16 *)((u8 *)D_800A3154 + 6);
+        tp = D_800A3154;
         ft->y0 = 0;
         ft->y1 = 0;
         ft->y2 = 0;
+        ft->tpage = tp[3];
         ot = &D_800A32E4[D_800A3104];
         if (ot >= D_800A32E4 && ot < D_800A32E4 + 0x9FF) {
             AddPrim(ot, ft++);
@@ -917,7 +917,6 @@ s16 func_80053864(x, y, text, sx, sy, top, bottom)
     D_800A3104 = 1;
     return w >> 12;
 }
-#endif
 
 typedef struct {
     u32 tag;
