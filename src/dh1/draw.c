@@ -5478,7 +5478,7 @@ void func_80036644(void *arg0, void *arg1, Unk800584A4 *self) {
     func_80032344((Unk80032344 *)&D_800A3564[self->unkA], 1);
 }
 
-// NON_MATCHING: registers and scheduling in both loops; the original reads the row width through a pointer, about 115 lines
+// NON_MATCHING: prologue registers: the original forms &D_800A79F0.cells in a register and reads the row width as cells-0xE, ours bases both on &D_800A79F0.w; a0/a1 swapped in the first loop; h/dh set order; about 35 lines
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/draw", func_80036688);
 #else
@@ -5492,11 +5492,18 @@ typedef struct {
     u16 row;
 } Unk80036688;
 
-extern u16 D_800A79FE;
+typedef struct {
+    u16 h0;
+    u16 h1;
+    u16 h2;
+    u16 h3;
+    u16 f;
+} Unk80036688_H;
 
 void func_80036688(Unk80036688 *obj) {
-    u16 *cell;
+    Unk80036688_H *cell;
     s16 col, row, h, i;
+    s16 dh, n;
 
     obj->x &= ~0x1FF;
     obj->z &= ~0x1FF;
@@ -5504,32 +5511,34 @@ void func_80036688(Unk80036688 *obj) {
     col = (obj->x >> 8) + D_800A79F0.x * 2;
     row = (obj->z >> 8) + D_800A79F0.z * 2;
     h = 0xE80;
-    for (i = 0; i < 6; i++) {
-        cell = D_800A2F5C + (col + D_800A79FE * (row - 1)) * 5;
-        cell[3] = h;
-        cell[0] = h;
-        cell[2] = h + 0x100;
-        cell[1] = h + 0x100;
-        cell = D_800A2F5C + (col + D_800A79FE * row) * 5;
-        cell[3] = h;
-        cell[0] = h;
-        cell[2] = h + 0x100;
-        cell[1] = h + 0x100;
-        cell = D_800A2F5C + (col + D_800A79FE * (row + 1)) * 5;
-        cell[3] = h;
-        cell[0] = h;
-        cell[2] = h + 0x100;
-        cell[1] = h + 0x100;
+    dh = 0x100;
+    n = 6;
+    for (i = 0; i < n; i++) {
+        cell = (Unk80036688_H *)D_800A2F5C + (col + D_800A79F0.unkE * (row - 1));
+        cell->h3 = h;
+        cell->h0 = h;
+        cell->h2 = h + dh;
+        cell->h1 = h + dh;
+        cell = (Unk80036688_H *)D_800A2F5C + (col + D_800A79F0.unkE * row);
+        cell->h3 = h;
+        cell->h0 = h;
+        cell->h2 = h + dh;
+        cell->h1 = h + dh;
+        cell = (Unk80036688_H *)D_800A2F5C + (col + D_800A79F0.unkE * (row + 1));
+        cell->h3 = h;
+        cell->h0 = h;
+        cell->h2 = h + dh;
+        cell->h1 = h + dh;
         col++;
-        h += 0x100;
+        h += dh;
     }
     for (i = 0; i < 2; i++) {
-        cell = D_800A2F5C + (col + D_800A79FE * (row - 1)) * 5;
-        cell[2] = cell[1] = cell[3] = cell[0] = h;
-        cell = D_800A2F5C + (col + D_800A79FE * row) * 5;
-        cell[2] = cell[1] = cell[3] = cell[0] = h;
-        cell = D_800A2F5C + (col + D_800A79FE * (row + 1)) * 5;
-        cell[2] = cell[1] = cell[3] = cell[0] = h;
+        cell = (Unk80036688_H *)D_800A2F5C + (col + D_800A79F0.unkE * (row - 1));
+        cell->h0 = cell->h3 = cell->h1 = cell->h2 = h;
+        cell = (Unk80036688_H *)D_800A2F5C + (col + D_800A79F0.unkE * row);
+        cell->h0 = cell->h3 = cell->h1 = cell->h2 = h;
+        cell = (Unk80036688_H *)D_800A2F5C + (col + D_800A79F0.unkE * (row + 1));
+        cell->h0 = cell->h3 = cell->h1 = cell->h2 = h;
         col++;
     }
 }
