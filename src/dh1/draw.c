@@ -6195,7 +6195,7 @@ void func_80037790(void) {
 
 int abs(int);
 
-// NON_MATCHING: the deactivation blocks share one copy at the loop end in the original, registers (155 lines)
+// NON_MATCHING: registers only: the D_800A7A28 address is reloaded through a1 where the original uses t2, and the index after the second loop sits in v1/a1 swapped (21 lines)
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/draw", func_80037D64);
 #else
@@ -6222,8 +6222,12 @@ void func_80037D64(void) {
     s16 wz;
     s32 dx;
     s32 dz;
+    s32 ex;
+    s32 ez;
     s32 ox;
     s32 oz;
+    s16 py;
+    s16 top;
     s16 i;
     s16 j;
     s16 k;
@@ -6240,7 +6244,8 @@ void func_80037D64(void) {
             continue;
         }
         if (D_800A7A20[i].unk18 == 1) {
-            if (--D_800A7A20[i].unk10 == 0) {
+            D_800A7A20[i].unk10--;
+            if (D_800A7A20[i].unk10 == 0) {
                 D_800A7A20[i].state = 0;
                 D_800A30D4--;
                 continue;
@@ -6252,12 +6257,14 @@ void func_80037D64(void) {
                 }
                 dx = D_800A7A20[i].x - o->x;
                 dz = D_800A7A20[i].z - o->z;
-                ox = o->unk18 - (abs(dx) - 0x78);
-                oz = o->unk20 - (abs(dz) - 0x78);
+                ex = abs(dx) - 0x78;
+                ox = o->unk18 - ex;
+                ez = abs(dz) - 0x78;
+                oz = o->unk20 - ez;
                 if (ox > 0 && oz > 0 && D_800A7A20[i].y < o->y + o->unk1C) {
                     o->unk2C++;
-                    o->unk36 = i;
                     o->unk2A += D_800A7A20[i].unk1A;
+                    o->unk36 = i;
                     if (D_800A7A20[i].unk1A > 0) {
                         func_8005A42C((SVECTOR *)o, 600, 0x1000);
                     }
@@ -6268,14 +6275,14 @@ void func_80037D64(void) {
         probe.o.unk18 = 0x10;
         probe.o.unk1C = 0x20;
         probe.o.unk20 = 0xFA;
+        probe.o.unkA = -D_800A7A20[i].unk14;
         probe.o.unk10 = 0;
         probe.o.unk12 = 0;
         probe.o.unk14 = 0;
-        probe.o.unkA = -D_800A7A20[i].unk14;
+        probe.o.unk34 = D_800A7A20[i].unk1A;
         probe.o.unk36 = i;
         probe.o.unk2C = 0;
         probe.o.unk28 = 0;
-        probe.o.unk34 = D_800A7A20[i].unk1A;
         probe.pos.vx = D_800A7A20[i].x;
         probe.pos.vy = D_800A7A20[i].y;
         probe.pos.vz = D_800A7A20[i].z;
@@ -6290,27 +6297,30 @@ void func_80037D64(void) {
             D_800A30D4--;
             continue;
         }
+        top = probe.o.y + probe.o.unk1C;
+        py = probe.o.y;
         for (j = 0; j < list->count; j++) {
             o = list->entries[j].obj;
             if (D_800A7A20[i].id == o->unk37) {
                 continue;
             }
-            if ((s16)(probe.o.y + probe.o.unk1C) < o->y) {
+            if (o->y > top) {
                 continue;
             }
             dx = probe.o.x - o->x;
             dz = probe.o.z - o->z;
-            if (probe.o.unk18 + o->unk18 - abs(dx) > 0 && probe.o.unk20 + o->unk20 - abs(dz) > 0 &&
-                probe.o.y < o->y + o->unk1C && func_80043930(&probe, &D_800A7A20[i], o) <= 0xFA) {
+            ox = probe.o.unk18 + o->unk18 - abs(dx);
+            oz = probe.o.unk20 + o->unk20 - abs(dz);
+            if (ox > 0 && oz > 0 && py < o->y + o->unk1C && func_80043930(&probe, &D_800A7A20[i], o) <= 0xFA) {
                 o->unk2C++;
-                o->unk36 = i;
                 o->unk2A += D_800A7A20[i].unk1A;
+                o->unk36 = i;
                 D_800A7A20[i].state = 0;
                 D_800A30D4--;
-                if (D_800A7A20[i].unk18 != 2) {
-                    func_8005A42C((SVECTOR *)o, D_800A7A20[i].y - o->y, 0x200);
-                } else {
+                if (D_800A7A20[i].unk18 == 2) {
                     func_80038554((SVECTOR *)&D_800A7A20[i]);
+                } else {
+                    func_8005A42C((SVECTOR *)o, D_800A7A20[i].y - o->y, 0x200);
                 }
                 break;
             }
@@ -6326,15 +6336,16 @@ void func_80037D64(void) {
             }
             if (probe.o.unk2C != 0) {
                 D_800A7A20[i].unk10 = 0;
-                if (D_800A7A20[i].unk18 != 0) {
-                    func_80038554((SVECTOR *)&D_800A7A20[i]);
-                } else {
+                if (D_800A7A20[i].unk18 == 0) {
                     func_8004D1D8((SVECTOR *)&D_800A7A20[i], (SVECTOR *)&D_800A7A28[i], 0);
+                } else {
+                    func_80038554((SVECTOR *)&D_800A7A20[i]);
                 }
                 break;
             }
         }
-        if (--D_800A7A20[i].unk10 < 0) {
+        D_800A7A20[i].unk10--;
+        if (D_800A7A20[i].unk10 < 0) {
             D_800A7A20[i].state = 0;
             D_800A30D4--;
         }
