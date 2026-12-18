@@ -203,7 +203,7 @@ extern void DrawOTag(u32 *ot);
 int func_800201A0(void);
 extern long OpenEvent(unsigned long desc, long spec, long mode, long (*func)());
 extern volatile u16 D_800A343C[];
-extern void func_80053864(s32 x, s32 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
+extern s16 func_80053864(s32 x, s32 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
 void func_80020300(void);
 extern u8 D_800A2A30[];
 extern u8 D_800A2A3C[];
@@ -700,7 +700,7 @@ void func_80053770(void) {
     } while (i--);
 }
 
-// NON_MATCHING: register allocation (w/c/n/f rotated by one saved register: the glyph matrix t[1] address is kept in s1 across the call), 72 diff lines
+// NON_MATCHING: scheduling in the FT3 tail: the three sh zero y stores sink below the D_800A3154/ot loads (original: right after lw D_800A3154), 6 diff lines
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1_2f", func_80053864);
 #else
@@ -716,6 +716,16 @@ typedef struct {
     u8 padE[6];
     Unk80053864_Face faces[1];
 } Unk80053864_Mesh;
+
+typedef struct {
+    u32 tag;
+    u8 r0, g0, b0, code;
+    s32 xy0;
+    u8 r1, g1, b1, pad1;
+    s32 xy1;
+    u8 r2, g2, b2, pad2;
+    s32 xy2;
+} Unk80053864_G3;
 
 typedef struct {
     u32 tag;
@@ -752,7 +762,7 @@ extern void SetPolyG3(void *p);
 extern void SetPolyG4(void *p);
 extern void SetPolyFT3(void *p);
 
-void func_80053864(x, y, text, sx, sy, top, bottom)
+s16 func_80053864(x, y, text, sx, sy, top, bottom)
     s16 x;
     s16 y;
     char *text;
@@ -767,6 +777,7 @@ void func_80053864(x, y, text, sx, sy, top, bottom)
     s32 xy;
     Unk80053864_Mesh *mesh;
     Unk80053864_Face *f;
+    Unk80053864_G3 *g3;
     Unk80053864_Prim *p;
     Unk80053864_FT3 *ft;
     u32 *ot;
@@ -776,7 +787,6 @@ void func_80053864(x, y, text, sx, sy, top, bottom)
     s32 t;
     s16 k;
     s16 i;
-    s16 n;
     s16 d;
 
     rot = D_800A2B24;
@@ -830,8 +840,7 @@ void func_80053864(x, y, text, sx, sy, top, bottom)
             continue;
         }
         if (c < 0x20) {
-            dy = (sy * 0x50) >> 12;
-            D_801FB868.t[1] -= dy;
+            D_801FB868.t[1] -= dy = (sy * 0x50) >> 12;
             SetTransMatrix(&D_801FB868);
             D_801FB868.t[1] += dy;
             c += 0x32;
@@ -843,29 +852,29 @@ void func_80053864(x, y, text, sx, sy, top, bottom)
             }
             D_801FB868.t[0] = ((w + 0x800) >> 12) + D_801C1EC4.vx + (((u8)D_801FC098[c] * sx + 0x1000) >> 13);
             SetTransMatrix(&D_801FB868);
-            w = w + (u8)D_801FC098[c] * sx + 0x17A0;
+            w += (u8)D_801FC098[c] * sx;
+            w += 0x17A0;
         }
         mesh = func_8003E414(D_80080F24, c);
-        n = mesh->count;
+        k = mesh->count;
         f = mesh->faces;
-        while (n-- != 0) {
+        while (k-- != 0) {
             if (f->tri != 0) {
-                p = D_800A3374;
-                D_800A326C = RotTransPers3(f->v[2], f->v[1], f->v[0], &p->xy0, &p->xy1, &p->xy2, (s32 *)&D_800A2EFC, &D_800A3394);
+                g3 = D_800A3374;
+                D_800A326C = RotTransPers3(f->v[2], f->v[1], f->v[0], &g3->xy0, &g3->xy1, &g3->xy2, (s32 *)&D_800A2EFC, &D_800A3394);
                 if (D_800A326C < 0x20 || !(D_800A3394 & 0xFFFE0000)) {
-                    *(u32 *)&p->r0 = *(u32 *)grad[f->v[2]->pad];
-                    *(u32 *)&p->r1 = *(u32 *)grad[f->v[1]->pad];
-                    *(u32 *)&p->r2 = *(u32 *)grad[f->v[0]->pad];
-                    SetPolyG3(p);
+                    *(u32 *)&g3->r0 = *(u32 *)grad[f->v[2]->pad];
+                    *(u32 *)&g3->r1 = *(u32 *)grad[f->v[1]->pad];
+                    *(u32 *)&g3->r2 = *(u32 *)grad[f->v[0]->pad];
+                    SetPolyG3(g3);
                     if (D_800A3494 != 0) {
-                        SetSemiTrans(p, 1);
+                        SetSemiTrans(g3, 1);
                     }
                     ot = &D_800A32E4[D_800A3104];
                     if (ot >= D_800A32E4 && ot < D_800A32E4 + 0x9FF) {
-                        AddPrim(ot, p);
-                        p = (Unk80053864_Prim *)((u8 *)p + 0x1C);
+                        AddPrim(ot, g3++);
                     }
-                    D_800A3374 = p;
+                    D_800A3374 = g3;
                 }
             } else {
                 p = D_800A3374;
@@ -881,8 +890,7 @@ void func_80053864(x, y, text, sx, sy, top, bottom)
                     }
                     ot = &D_800A32E4[D_800A3104];
                     if (ot >= D_800A32E4 && ot < D_800A32E4 + 0x9FF) {
-                        AddPrim(ot, p);
-                        p++;
+                        AddPrim(ot, p++);
                     }
                     D_800A3374 = p;
                 }
@@ -894,20 +902,20 @@ void func_80053864(x, y, text, sx, sy, top, bottom)
         ft = D_800A3374;
         D_800A3494 = 0;
         SetPolyFT3(ft);
+        ft->tpage = *(u16 *)((u8 *)D_800A3154 + 6);
         ft->y0 = 0;
         ft->y1 = 0;
         ft->y2 = 0;
         ot = &D_800A32E4[D_800A3104];
-        ft->tpage = *(u16 *)((u8 *)D_800A3154 + 6);
         if (ot >= D_800A32E4 && ot < D_800A32E4 + 0x9FF) {
-            AddPrim(ot, ft);
-            ft++;
+            AddPrim(ot, ft++);
         }
         D_800A3374 = ft;
     }
     PopMatrix();
     func_80070FDC(D_800A33B4);
     D_800A3104 = 1;
+    return w >> 12;
 }
 #endif
 
