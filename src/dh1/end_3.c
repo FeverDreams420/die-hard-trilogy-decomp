@@ -4057,7 +4057,7 @@ void func_8006A468(void) {
     }
 }
 
-// NON_MATCHING: cse folds pad[5..7] to absolute addresses (the original keeps them as offsets from a3; its cse path must stop at the first if), so the later loads and registers differ, about 50 lines
+// NON_MATCHING: the compiled-out wait loop ends the cse path after pad is set, so pad[5..7] stay offsets from a3 as in the original; left: sched hoists each group's loads one statement early, D_801D206A read as lhu instead of lh, pad/flags in t0/a3 instead of a3/a0, 44 lines
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/end_3", func_8006A4C4);
 #else
@@ -4073,6 +4073,8 @@ extern u16 D_801C1E30;
 extern u16 D_801C1E32;
 extern u16 D_801C1E34;
 
+#define PAD_WAIT 0
+
 void func_8006A4C4(void) {
     u16 *pad;
     s32 flags;
@@ -4080,6 +4082,10 @@ void func_8006A4C4(void) {
 
     func_8006A468();
     pad = (u16 *)&D_801D2068.unk2E.unk6;
+    if (PAD_WAIT) {
+        while (pad[0] & 8) {
+        }
+    }
     flags = 0;
     if (pad[0] & 8) {
         flags |= -0x8000;
@@ -4094,7 +4100,7 @@ void func_8006A4C4(void) {
         flags |= 0x1000;
     }
     D_801C1BA4 = D_801D2068.unk0[0];
-    D_801C1BA6 = flags | (D_801D2068.unk0[0] >> 16);
+    D_801C1BA6 = flags | ((s16 *)D_801D2068.unk0)[1];
     D_801C1BA0 = D_800A307C;
     D_801C1B9F = (pad[0] & 7) + (pad[5] << 3);
     D_801C1BA2 = D_801D2068.unk2E.unk8 + (pad[6] << 3);
