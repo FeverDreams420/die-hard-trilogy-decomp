@@ -6374,7 +6374,7 @@ typedef struct {
     u8 pad37;
 } Unk800418DC;
 
-// NON_MATCHING: registers: in the corner loops the counter k is in a1 where the original has a2 (z2 - z1 temp in a1); entry index sum in v0 instead of v1
+// NON_MATCHING: registers: entry block swaps v0/v1 (index sum in v0 where the original has v1, d->vx >> 1 in v1)
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/draw", func_800385F4);
 #else
@@ -6404,8 +6404,7 @@ s32 func_800385F4(SVECTOR *pos, SVECTOR *d) {
     s32 ox, oz;
     s16 hit;
     s16 n;
-    s16 k;
-    s16 idx;
+    s16 i;
     s16 *tab;
     s32 cx, cz;
     Unk800385F4_Pt *p;
@@ -6430,8 +6429,8 @@ s32 func_800385F4(SVECTOR *pos, SVECTOR *d) {
         z2 = z1 + dx;
         x3 = x0 - dz;
         z3 = z0 + dx;
-        while ((idx = *cell++) != -1) {
-            b = &D_800A300C[idx];
+        while ((i = *cell++) != -1) {
+            b = &D_800A300C[i];
             if (b->y > top || b->y + b->h <= bot) {
                 continue;
             }
@@ -6470,8 +6469,8 @@ s32 func_800385F4(SVECTOR *pos, SVECTOR *d) {
                 pt[3].x = b->x + ax;
                 pt[3].z = b->z + az;
                 n = 0;
-                for (k = 0; k < 4; k++) {
-                    p = &pt[k];
+                for (i = 0; i < 4; i++) {
+                    p = &pt[i];
                     if ((z0 - p->z) * (x1 - x0) >= (x0 - p->x) * (z1 - z0)) {
                         n++;
                     } else {
@@ -6482,8 +6481,8 @@ s32 func_800385F4(SVECTOR *pos, SVECTOR *d) {
                     continue;
                 }
                 n = 0;
-                for (k = 0; k < 4; k++) {
-                    p = &pt[k];
+                for (i = 0; i < 4; i++) {
+                    p = &pt[i];
                     if ((z1 - p->z) * (x2 - x1) >= (x1 - p->x) * (z2 - z1)) {
                         n++;
                     } else {
@@ -6495,8 +6494,8 @@ s32 func_800385F4(SVECTOR *pos, SVECTOR *d) {
                 }
                 if (n == -4) {
                     n = 0;
-                    for (k = 0; k < 4; k++) {
-                        p = &pt[k];
+                    for (i = 0; i < 4; i++) {
+                        p = &pt[i];
                         if ((z0 - p->z) * (x3 - x0) >= (x0 - p->x) * (z3 - z0)) {
                             n++;
                         } else {
