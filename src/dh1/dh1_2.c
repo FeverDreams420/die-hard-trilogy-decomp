@@ -2899,10 +2899,6 @@ typedef struct {
     s32 unk220;
 } Unk8003D280;
 
-// NON_MATCHING: branch layout of the early returns, which moves the first block's scheduling (17 lines)
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/dh1_2", func_8003CB90);
-#else
 typedef struct {
     u8 pad0[4];
     s16 node;
@@ -2915,7 +2911,6 @@ typedef struct {
 
 extern void (*D_800807C4[])();
 extern SVECTOR D_800807D4[][8];
-extern s16 D_800A344C;
 extern s16 D_800A2F14;
 extern s16 D_800A2F74;
 extern u8 *D_800A2F1C;
@@ -2943,17 +2938,18 @@ s16 func_8003CB90(Unk8003CB90 *g) {
             return 0;
         }
         if (D_800A3084[g->node].unkE[3] != 0) {
+        fail:
             return 0;
         }
     }
     if ((task = (struct Task *)func_80021264(D_800807C4[g->type], 1, 0x224)) == NULL) {
-        return 0;
+        goto fail;
     }
     d = (Unk8003D280 *)task->vals;
     d->node = g->node;
     node = &D_800A3084[d->node];
-    d->center.vy = 0x800;
     d->center.vx = node->x;
+    d->center.vy = 0x800;
     d->center.vz = node->z;
     d->center.vy = func_80023E80(d, &tmp, &tmp);
     d->unk21C = 0;
@@ -3082,11 +3078,6 @@ s16 func_8003CB90(Unk8003CB90 *g) {
     }
     return -1;
 }
-#endif
-
-#ifndef NON_MATCHING
-INCLUDE_RODATA("asm/dh1/nonmatchings/dh1_2", jtbl_8007AAC0);
-#endif
 
 INCLUDE_RODATA("asm/dh1/nonmatchings/dh1_2", D_8007AB0C);
 
