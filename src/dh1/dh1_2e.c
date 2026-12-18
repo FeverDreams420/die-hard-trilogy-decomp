@@ -4934,11 +4934,6 @@ void func_8004C19C(s32 level) {
     D_800A3374 = mode;
 }
 
-// NON_MATCHING: register allocation only: the giv copy of prim (stores, AddPrim arg) gets $s2 and a gets $s1; the original has them the other way round (a's priority 18000 has to drop below the copy's 17586)
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/dh1_2e", func_8004C38C);
-#else
-
 extern s32 func_8004C104(SVECTOR *pos, Unk8004C38C *d, s16 phase);
 extern s32 D_801C0B08;
 extern s32 D_801C0B2C;
@@ -5037,6 +5032,9 @@ void func_8004C38C(void) {
                             *(s16 *)&prim->uv2 = D_801C0B10;
                             *(u16 *)&prim->uv3 = D_801C0B14;
                             SetSemiTrans(prim, 1);
+                            prim->r0 = c;
+                            prim->g0 = c;
+                            prim->b0 = c;
                         } else {
                             *(s32 *)&prim->uv0 = D_801C0A54;
                             *(s32 *)&prim->uvt1 = D_801C0A74;
@@ -5044,10 +5042,10 @@ void func_8004C38C(void) {
                             *(s16 *)&prim->uv2 = D_801C0A5C;
                             *(u16 *)&prim->uv3 = D_801C0A60;
                             SetSemiTrans(prim, 1);
+                            prim->r0 = c;
+                            prim->g0 = c;
+                            prim->b0 = c;
                         }
-                        prim->r0 = c;
-                        prim->g0 = c;
-                        prim->b0 = c;
                         D_800A326C = 0x400;
                         ot = D_800A32E4 + 0x400;
                         if (ot >= D_800A32E4 && ot < D_800A32E4 + 0x9FF) {
@@ -5082,7 +5080,6 @@ void func_8004C38C(void) {
         func_80021554();
     }
 }
-#endif
 
 typedef struct {
     s16 pos[3];
