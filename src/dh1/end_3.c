@@ -4057,7 +4057,7 @@ void func_8006A468(void) {
     }
 }
 
-// NON_MATCHING: the original keeps &D_801D2068.unk2E.unk6 in a3 and loads words 5 and 6 after the D_801C1BA6 store, about 100 lines
+// NON_MATCHING: cse folds pad[5..7] to absolute addresses (the original keeps them as offsets from a3; its cse path must stop at the first if), so the later loads and registers differ, about 50 lines
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/end_3", func_8006A4C4);
 #else
@@ -4072,13 +4072,15 @@ extern u16 D_801C1E2E;
 extern u16 D_801C1E30;
 extern u16 D_801C1E32;
 extern u16 D_801C1E34;
-extern s16 D_801D206A;
 
 void func_8006A4C4(void) {
-    u16 *pad = (u16 *)&D_801D2068.unk2E.unk6;
-    s32 flags = 0;
+    u16 *pad;
+    s32 flags;
+    s16 pct;
 
     func_8006A468();
+    pad = (u16 *)&D_801D2068.unk2E.unk6;
+    flags = 0;
     if (pad[0] & 8) {
         flags |= -0x8000;
     }
@@ -4092,12 +4094,16 @@ void func_8006A4C4(void) {
         flags |= 0x1000;
     }
     D_801C1BA4 = D_801D2068.unk0[0];
-    D_801C1BA6 = flags | D_801D206A;
+    D_801C1BA6 = flags | (D_801D2068.unk0[0] >> 16);
     D_801C1BA0 = D_800A307C;
     D_801C1B9F = (pad[0] & 7) + (pad[5] << 3);
     D_801C1BA2 = D_801D2068.unk2E.unk8 + (pad[6] << 3);
     D_801C1BA3 = D_801D2068.unk2E.unk0 + (pad[7] << 3);
-    D_801C1B9E = (s16)D_8007C268[D_800A307C].unk0 * 100 / 19;
+    pct = D_8007C268[D_800A307C].unk0 * 100;
+    if (pct != 0) {
+        pct /= 19;
+    }
+    D_801C1B9E = pct;
     D_801C1E2C = D_800A34AC;
     D_801C1E2E = D_800A2EE8;
     D_801C1E30 = D_800A2F2C;
