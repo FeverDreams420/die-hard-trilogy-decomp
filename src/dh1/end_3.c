@@ -4057,7 +4057,7 @@ void func_8006A468(void) {
     }
 }
 
-// NON_MATCHING: the compiled-out wait loop ends the cse path after pad is set, so pad[5..7] stay offsets from a3 as in the original; left: sched hoists each group's loads one statement early, D_801D206A read as lhu instead of lh, pad/flags in t0/a3 instead of a3/a0, 44 lines
+// NON_MATCHING: the compiled-out wait loop ends the cse path after pad is set, so pad[5..7] stay offsets from a3 as in the original; left: sched hoists each group's loads one statement early, D_801D206A read as lhu instead of lh (flags |= ...; D_801C1BA6 = flags; gives the lh but shifts registers), pad/flags in t0/a3 instead of a3/a0, 44 lines; the (s16) cast gives the lh on the D_8007C268 read
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/end_3", func_8006A4C4);
 #else
@@ -4105,7 +4105,7 @@ void func_8006A4C4(void) {
     D_801C1B9F = (pad[0] & 7) + (pad[5] << 3);
     D_801C1BA2 = D_801D2068.unk2E.unk8 + (pad[6] << 3);
     D_801C1BA3 = D_801D2068.unk2E.unk0 + (pad[7] << 3);
-    pct = D_8007C268[D_800A307C].unk0 * 100;
+    pct = (s16)D_8007C268[D_800A307C].unk0 * 100;
     if (pct != 0) {
         pct /= 19;
     }
