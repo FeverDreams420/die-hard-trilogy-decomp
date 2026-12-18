@@ -526,12 +526,16 @@ void func_800411E4(void) {
     list->count = 0;
 }
 
-// NON_MATCHING: registers rotated (list/table/i/j saved regs), the inner loop hoists list->count and a->y sign extensions, about 60 lines
+// NON_MATCHING: the inner loop's entry jump comes from jump2 cross-jumping its duplicated exit test with
+// the bottom one, which needs the vals pointer read again after the count test (else CSE carries count
+// into the loop). Left: the test reads vals into v1 and copies it to s3, the final count store reloads
+// D_800A317C, the second divisions keep their result apart from the divisor, and register/operand
+// order in the push-apart block; about 30 lines
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1_2d", func_8004121C);
 #else
 void func_8004121C(void) {
-    Unk80041178List *list = (Unk80041178List *)D_800A317C->vals;
+    Unk80041178List *list;
     Unk80041178 *a;
     Unk80041178 *b;
     u32 dist;
@@ -548,14 +552,15 @@ void func_8004121C(void) {
     s32 ang;
     s16 t;
 
-    if (list->count >= 2) {
+    if (((Unk80041178List *)D_800A317C->vals)->count >= 2) {
+        list = (Unk80041178List *)D_800A317C->vals;
         for (i = 0; i < list->count - 1; i++) {
             a = list->entries[i].obj;
             ay = (u16)a->y;
             atop = ay + (u16)a->unk1C;
             for (j = i + 1; j < list->count; j++) {
                 b = list->entries[j].obj;
-                if (atop < b->y) {
+                if (b->y > atop) {
                     continue;
                 }
                 dist = func_8002A35C((Unk8002A35C *)a, (Unk8002A35C *)b);
@@ -589,7 +594,7 @@ void func_8004121C(void) {
                 if (dist >= rb) {
                     continue;
                 }
-                if (ay >= b->y + b->unk1C) {
+                if (b->y + b->unk1C <= ay) {
                     if (a->unk32 < b->y + b->unk1C) {
                         a->unk32 = b->y + b->unk1C;
                     }
@@ -609,7 +614,7 @@ void func_8004121C(void) {
             }
         }
     }
-    list->count = 0;
+    ((Unk80041178List *)D_800A317C->vals)->count = 0;
 }
 #endif
 
