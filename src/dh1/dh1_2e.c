@@ -6034,10 +6034,6 @@ typedef struct {
     s16 unk10A;
 } Unk8004F364;
 
-// NON_MATCHING: obj/x/zz saved registers rotated (obj s1 vs s2, x/z s2 vs s0, ptr s0 vs s1); k's (s16) extension lands after the call branch; x lh uses a3 temp. x and z are one variable and zz/prim ptr share a register as in the original; c is s32 (an s16 c cost an 8-byte spill slot)
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/dh1_2e", func_8004EDB0);
-#else
 typedef struct {
     u32 tag;
     u8 r0, g0, b0, code;
@@ -6058,17 +6054,17 @@ void func_8004EDB0(void) {
     Unk8004F364 *obj = (Unk8004F364 *)D_800A317C->vals;
     Unk8004EDB0_Prim *prim = D_800A3374;
     s32 limit = D_800AA8EC[D_800A333C].end;
-    s32 x = obj->pos.x - D_800A3194.vx;
+    s32 dx = obj->pos.x - D_800A3194.vx;
     s32 zz = obj->pos.z - D_800A3194.vz;
     s16 sxy[2];
     VECTOR v;
     u8 *tex;
     u32 *ot;
     s32 ax;
+    s32 x;
     s32 vzv;
     s32 r;
     s32 c;
-    s16 k;
     s16 i;
 
     limit -= 0x50;
@@ -6076,9 +6072,9 @@ void func_8004EDB0(void) {
     D_800A317C->unk29 = 0xFF;
     D_800A317C->unk2A = 0xFF;
     PushMatrix();
-    D_800A349C.vx = x;
-    D_800A349C.vz = zz;
+    D_800A349C.vx = dx;
     D_800A349C.vy = obj->pos.y - D_800A3194.vy;
+    D_800A349C.vz = zz;
     ApplyMatrix(&D_801C0B64, &D_800A349C, &D_801C1EC4);
     SetRotMatrix(&D_801C0B64);
     func_80070C9C(&D_801FB868, &D_801C1EC4);
@@ -6150,20 +6146,20 @@ void func_8004EDB0(void) {
         }
         obj->unkF8--;
         func_8004ED2C(obj->unkB0, obj->unkD0);
-        k = func_8001E9DC(8);
+        x = (s16)func_8001E9DC(8);
         if (obj->unkF2 != 0) {
             obj->unkF2--;
-        } else if (obj->unk90[k] == 0x40) {
+        } else if (obj->unk90[x] == 0x40) {
             if (obj->unkF8 > 0) {
                 obj->unkF2 = 8;
-                obj->unk90[k] = 0;
-                obj->pts[k].x = func_8001E9DC(0x40) - 0x20;
-                obj->pts[k].y = func_8001E9DC(0x40) - 0x20;
-                obj->pts[k].z = func_8001E9DC(0x40) - 0x20;
+                obj->unk90[x] = 0;
+                obj->pts[x].x = func_8001E9DC(0x40) - 0x20;
+                obj->pts[x].y = func_8001E9DC(0x40) - 0x20;
+                obj->pts[x].z = func_8001E9DC(0x40) - 0x20;
             } else {
                 obj->unkF2 = 8;
-                obj->unk90[k] = 0;
-                obj->unkFA[k] = 1;
+                obj->unk90[x] = 0;
+                obj->unkFA[x] = 1;
                 if (++obj->unk10A == 8) {
                     func_80021554();
                 }
@@ -6172,7 +6168,6 @@ void func_8004EDB0(void) {
     }
     PopMatrix();
 }
-#endif
 
 extern void func_8004EDB0();
 
