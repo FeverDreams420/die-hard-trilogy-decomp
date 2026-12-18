@@ -4035,7 +4035,7 @@ typedef struct {
     u32 code[2];
 } DR_AREA;
 
-// NON_MATCHING: prims are addressed from different base registers and a local is spilled in the original; registers and scheduling, about 400 lines
+// NON_MATCHING: the FT4 pointer is a copy of the line pointer (move s5) in the original and mode + 1 is built in a0 and copied to s6; tex lands in t0 instead of a1 and two stores are scheduled differently; about 49 lines, most of the rest are element relocations of D_800A349C and D_800A2FC4
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_8002A7BC);
 #else
@@ -4056,13 +4056,13 @@ typedef struct {
     Unk8002A7BC_Shooter *shooter;
     u8 *target;
     u8 pad8[4];
-    u16 blink;
+    s16 blink;
     s16 active;
     u8 pad10[4];
     s16 x;
     s16 y;
     u8 pad18[4];
-    u16 size;
+    s16 size;
     s16 view;
 } Unk8002A7BC;
 
@@ -4135,32 +4135,31 @@ void func_8002A7BC(void) {
     RECT r;
     Unk8002A35C rot;
     SVECTOR sv;
-    s16 savedRotY;
-    s16 ang;
     s16 dx, dy;
     s16 len;
-    u8 g0, b0;
+    u8 r0, g0, b0;
     u32 *ot;
 
     if (d->active == 0 || D_801C1EF0.unk0 == 0) {
         s->unk54 = 0;
         d->blink = 0;
         D_800A317C->func = func_8002B4C0;
+        return;
     }
     d->active = 0;
-    dx = ((D_800854C0[s->swayX & 0xFFF] >> 5) * s->zoom) / 4096;
-    dy = ((D_800854C0[s->swayY & 0xFFF] >> 5) * s->zoom) / 4096;
+    dx = (((D_800854C0[s->swayX & 0xFFF] * 128) >> 12) * s->zoom) / 4096;
+    dy = (((D_800854C0[s->swayY & 0xFFF] * 128) >> 12) * s->zoom) / 4096;
     s->swayX = (s->swayX + s->swayXStep) & 0xFFF;
     s->swayY = (s->swayY + s->swayYStep) & 0xFFF;
-    ang = *(s16 *)(t + 0x12) - s->rotY;
+    rot.y = *(s16 *)(t + 0x12) - s->rotY;
     g = D_800A3374;
-    g->x0 = d->x + (D_800854C0[(ang + 0xC0) & 0xFFF] >> 8);
-    g->y0 = d->y + (D_800854C0[(ang + 0x4C0) & 0xFFF] >> 8);
-    g->x1 = d->x + ((D_800854C0[ang & 0xFFF] * 3) >> 9);
-    g->y1 = d->y + ((D_800854C0[(ang + 0x400) & 0xFFF] * 3) >> 9);
-    g->x2 = d->x + (D_800854C0[(ang - 0xC0) & 0xFFF] >> 8);
+    g->x0 = d->x + (D_800854C0[(rot.y + 0xC0) & 0xFFF] >> 8);
+    g->y0 = d->y + (D_800854C0[(rot.y + 0x4C0) & 0xFFF] >> 8);
+    g->x1 = d->x + ((D_800854C0[rot.y & 0xFFF] * 3) >> 9);
+    g->y1 = d->y + ((D_800854C0[(rot.y + 0x400) & 0xFFF] * 3) >> 9);
+    g->x2 = d->x + (D_800854C0[(rot.y - 0xC0) & 0xFFF] >> 8);
+    g->y2 = d->y + (D_800854C0[(rot.y + 0x340) & 0xFFF] >> 8);
     g->r0 = 0xFF;
-    g->y2 = d->y + (D_800854C0[(ang + 0x340) & 0xFFF] >> 8);
     g->g0 = 0;
     g->b0 = 0;
     g->r1 = 0xFF;
@@ -4172,8 +4171,8 @@ void func_8002A7BC(void) {
     setlen(g, 6);
     setcode(g, 0x30);
     addPrim(D_800A32E4 + 5, g);
-    area = (Unk8002A7BC_Env *)(g + 1);
-    D_800A3374 = area;
+    g++;
+    D_800A3374 = g;
     r.x = 0;
     r.y = 0;
     r.w = 0x140;
@@ -4181,74 +4180,76 @@ void func_8002A7BC(void) {
     if (D_800A333C == 0) {
         r.x = 0x140;
     }
+    area = (Unk8002A7BC_Env *)g;
     SetDrawArea((DR_AREA *)area, &r);
     addPrim(D_800A32E4 + 5, area);
-    l = (Unk8002A7BC_Line *)(area + 1);
-    D_800A3374 = l;
+    area++;
+    D_800A3374 = area;
     if (s->zoom > 0xC0) {
+        r0 = 0xFF;
         g0 = 0;
         b0 = 0;
         len = (u32)(d->size * s->zoom) >> 11;
     } else {
         len = 0;
         if ((d->blink & 3) < 2) {
+            r0 = 0xFF;
             g0 = 0xFF;
             b0 = 0xFF;
         } else {
+            r0 = 0xFF;
             g0 = 0;
             b0 = 0;
         }
         d->blink++;
     }
+    l = D_800A3374;
     l->x0 = d->x - len;
-    l->r0 = 0xFF;
+    l->y0 = l->y1 = d->y;
+    l->r0 = r0;
     l->g0 = g0;
     l->b0 = b0;
     setlen(l, 3);
     setcode(l, 0x40);
-    l->y1 = d->y;
-    l->y0 = d->y;
     l->x1 = l->x0 - 5;
     addPrim(D_800A32E4 + 5, l);
     l++;
     l->x0 = len + d->x;
-    l->r0 = 0xFF;
+    l->y0 = l->y1 = d->y;
+    l->r0 = r0;
     l->g0 = g0;
     l->b0 = b0;
     setlen(l, 3);
     setcode(l, 0x40);
-    l->y1 = d->y;
-    l->y0 = d->y;
     l->x1 = l->x0 + 5;
     addPrim(D_800A32E4 + 5, l);
     l++;
-    l->x1 = d->x;
-    l->x0 = d->x;
-    l->r0 = 0xFF;
-    l->g0 = g0;
-    l->b0 = b0;
-    setlen(l, 3);
-    setcode(l, 0x40);
+    l->x0 = l->x1 = d->x;
     l->y0 = d->y - len;
     l->y1 = l->y0 - 5;
-    addPrim(D_800A32E4 + 5, l);
-    l++;
-    l->x1 = d->x;
-    l->x0 = d->x;
-    l->r0 = 0xFF;
+    l->r0 = r0;
     l->g0 = g0;
     l->b0 = b0;
     setlen(l, 3);
     setcode(l, 0x40);
+    addPrim(D_800A32E4 + 5, l);
+    l++;
+    l->x0 = l->x1 = d->x;
     l->y0 = len + d->y;
     l->y1 = l->y0 + 5;
+    l->r0 = r0;
+    l->g0 = g0;
+    l->b0 = b0;
+    setlen(l, 3);
+    setcode(l, 0x40);
     addPrim(D_800A32E4 + 5, l);
-    p = (Unk8002A7BC_FT4 *)(l + 1);
-    p->x2 = p->x0 = d->x - d->size;
-    p->y1 = p->y0 = d->y - d->size;
-    p->x3 = p->x1 = d->x + d->size;
+    l++;
+    p = (Unk8002A7BC_FT4 *)l;
+    p->x0 = p->x2 = d->x - d->size;
+    p->y0 = p->y1 = d->y - d->size;
+    p->x1 = p->x3 = d->x + d->size;
     D_800A3374 = p;
-    p->y3 = p->y2 = d->y + d->size;
+    p->y2 = p->y3 = d->y + d->size;
     tex = D_800A3154;
     *(u16 *)&p->u0 = *(u16 *)(tex + 0x108);
     *(u32 *)&p->u1 = *(u32 *)(tex + 0x10C);
@@ -4258,12 +4259,12 @@ void func_8002A7BC(void) {
     p->u3++;
     p->v2++;
     p->v3++;
+    p->clut = *(u16 *)(tex + 0x12A);
     p->r0 = 0x20;
     p->g0 = 0x20;
     p->b0 = 0xFF;
     setlen(p, 9);
     setcode(p, 0x2E);
-    p->clut = *(u16 *)(tex + 0x12A);
     addPrim(D_800A32E4 + 5, p);
     p++;
     D_800A3374 = p;
@@ -4283,7 +4284,7 @@ void func_8002A7BC(void) {
     rot.x = D_800A3194.vx;
     rot.y = D_800A3194.vy;
     rot.z = D_800A3194.vz;
-    savedRotY = D_800A2FC4.vy;
+    sv.vy = D_800A2FC4.vy;
     D_800A3194.vx = s->x;
     D_800A3194.vy = s->y + 0x28A;
     D_800A3194.vz = s->z;
@@ -4300,19 +4301,19 @@ void func_8002A7BC(void) {
     D_800A2FE4 = D_800A3334 >> 1;
     D_800A2FF4 = D_800A33C4 >> 1;
     func_80070FBC(D_800A2FE4, D_800A2FF4);
-    D_800A2FC4.vy = savedRotY;
+    D_800A2FC4.vy = sv.vy;
     D_800A3194.vx = rot.x;
     D_800A3194.vy = rot.y;
     D_800A3194.vz = rot.z;
     r.x += D_8007C4FE[d->view * 3] - d->size;
+    r.y += D_8007C500[d->view * 3] - d->size;
     r.w = 0x22;
     r.h = 0x22;
-    r.y += D_8007C500[d->view * 3] - d->size;
     p = D_800A3374;
-    p->x2 = p->x0 = d->x - d->size;
-    p->y1 = p->y0 = d->y - d->size;
-    p->x3 = p->x1 = d->x + d->size;
-    p->y3 = p->y2 = d->y + d->size;
+    p->x0 = p->x2 = d->x - d->size;
+    p->y0 = p->y1 = d->y - d->size;
+    p->x1 = p->x3 = d->x + d->size;
+    p->y2 = p->y3 = d->y + d->size;
     tex = D_800A3154;
     *(u16 *)&p->u0 = *(u16 *)(tex + 0x268);
     *(u32 *)&p->u1 = *(u32 *)(tex + 0x26C);
@@ -4322,13 +4323,13 @@ void func_8002A7BC(void) {
     p->u1++;
     p->u3++;
     p->v3++;
+    p->clut = *(u16 *)(tex + 0x28A);
     p->r0 = 0x40;
     p->g0 = 0x40;
     p->b0 = 0x40;
     setlen(p, 9);
     setcode(p, 0x2E);
     mode = (Unk8002A7BC_Env *)(p + 1);
-    p->clut = *(u16 *)(tex + 0x28A);
     addPrim(D_800A32E4 + 5, p);
     D_800A3374 = mode;
     SetDrawMode((DR_MODE *)mode, 1, 1, *(u16 *)((u8 *)D_800A3154 + 6), NULL);
