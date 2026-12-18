@@ -6374,10 +6374,6 @@ typedef struct {
     u8 pad37;
 } Unk800418DC;
 
-// NON_MATCHING: registers: entry block swaps v0/v1 (index sum in v0 where the original has v1, d->vx >> 1 in v1)
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/draw", func_800385F4);
-#else
 typedef struct {
     s32 x;
     s32 z;
@@ -6414,7 +6410,8 @@ s32 func_800385F4(SVECTOR *pos, SVECTOR *d) {
         cz = pos->vz + (D_800A79F4 << 9);
         cx /= 1024;
         cz /= 1024;
-        cell = (s16 *)D_800A32B4[cx + (cz << 5)];
+        bb = cx + (cz << 5);
+        cell = (s16 *)D_800A32B4[bb];
         top = pos->vy + 10;
         bot = pos->vy - 10;
         mid.vx = pos->vx + (d->vx >> 1);
@@ -6512,7 +6509,6 @@ s32 func_800385F4(SVECTOR *pos, SVECTOR *d) {
     }
     return 0;
 }
-#endif
 
 // NON_MATCHING: registers only: in the three corner loops the original keeps &pt[k] in v0 and the loaded field in v1 (swapped in ours)
 #ifndef NON_MATCHING
