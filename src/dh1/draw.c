@@ -6012,7 +6012,7 @@ void func_8003768C(SVECTOR *pos, s16 arg1) {
     d->unk98 = arg1;
 }
 
-// NON_MATCHING: register allocation and scheduling
+// NON_MATCHING: addu operand order on the four d->x/d->z + px/pz sums in the inner loop
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/draw", func_80037790);
 #else
@@ -6040,26 +6040,27 @@ extern s16 D_801C1EDC;
 
 void func_80037790(void) {
     Unk80037790 *d = (Unk80037790 *)D_800A317C->vals;
-    Unk80037790_Dirs dirs = D_8007A974;
     Unk800436E4_Probe probe;
-    u8 *grid;
-    s32 px;
-    s32 pz;
-    s16 x;
-    s16 z;
-    s16 len;
     SVECTOR sv;
-    s16 type;
-    s16 yoff;
+    VECTOR v;
+    Unk80037790_Dirs dirs = D_8007A974;
     s16 dir;
+    s16 len;
     s16 dx;
     s16 dz;
-    s16 k;
+    s16 type;
+    s16 yoff;
+    s16 x;
+    s16 z;
+    u8 *grid;
     s16 i;
+    s16 k;
+    s16 px;
+    s16 pz;
 
+    len = d->len;
     x = d->x0;
     z = d->z0;
-    len = d->len;
     if (d->unk98 != 0) {
         type = -0x400;
     } else {
@@ -6074,12 +6075,12 @@ void func_80037790(void) {
     if (d->count == 7) {
         probe.x = d->x;
         probe.y = d->y - 300;
+        probe.z = d->z;
         probe.unk10 = 0;
         probe.unk12 = 0;
         probe.unk14 = 0;
         probe.unk1C = 0x72C;
         probe.hit = 0;
-        probe.z = d->z;
         func_80041C48(&probe);
         probe.x = d->x;
         probe.y = d->y - 300;
@@ -6147,8 +6148,8 @@ void func_80037790(void) {
                 px = (x - 3) << 9;
                 probe.x = d->x + px;
                 pz = (z - 3) << 9;
-                probe.hit = 0;
                 probe.z = d->z + pz;
+                probe.hit = 0;
                 func_80041C48(&probe);
                 if (probe.hit != 0) {
                     grid[k] = 4;
