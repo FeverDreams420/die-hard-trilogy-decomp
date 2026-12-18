@@ -4934,21 +4934,10 @@ void func_8004C19C(s32 level) {
     D_800A3374 = mode;
 }
 
-// NON_MATCHING: the k store sh 0x60(sp) is scheduled earlier in the original, the y1 sum (mflo/sra/addu/sh 0xa) sits earlier, the uv3 load/store of the else branch is scheduled after the call setup, and two delay slots differ (about 25 lines)
+// NON_MATCHING: register allocation only: the giv copy of prim (stores, AddPrim arg) gets $s2 and a gets $s1; the original has them the other way round (a's priority 18000 has to drop below the copy's 17586)
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1_2e", func_8004C38C);
 #else
-
-extern s32 func_8004C104(SVECTOR *pos, Unk8004C38C *d, s16 phase);
-extern s32 D_801C0B08;
-extern s32 D_801C0B2C;
-extern u16 D_801C0B10;
-extern u16 D_801C0B14;
-extern s32 D_801C0A54;
-extern s32 D_801C0A74;
-extern u16 D_801C0A5C;
-extern u16 D_801C0A60;
-extern s16 D_800A34FC;
 
 extern s32 func_8004C104(SVECTOR *pos, Unk8004C38C *d, s16 phase);
 extern s32 D_801C0B08;
@@ -4988,6 +4977,7 @@ void func_8004C38C(void) {
     s16 row;
     s16 col;
     u16 k;
+    s32 n;
     s16 i;
 
     k = 0;
@@ -4999,11 +4989,12 @@ void func_8004C38C(void) {
     SetRotMatrix(&D_801C0B64);
     SetTransMatrix(&D_801C0B64);
     do {
-        col = 5;
-        do {
-            k = (k + 1) & 0xF;
-            if (d->phase[k] != -1) {
-                a = d->orbit[k];
+        col = 6;
+        while (col-- != 0) {
+            n = (k + 1) & 0xF;
+            k = n;
+            if (d->phase[n] != -1) {
+                a = d->orbit[n];
                 t = D_800854C0[a];
                 t2 = D_800854C0[(a + 0x400) & 0xFFF];
                 ox = (t * 32) >> 12;
@@ -5012,18 +5003,18 @@ void func_8004C38C(void) {
                 oz = (t2 * 32) >> 12;
                 cz = col - 3;
                 pos.vz = oz + (cz * 16 + d->z);
-                if ((s16)func_8004C104(&pos, d, d->phase[k]) == 0) {
+                if ((s16)func_8004C104(&pos, d, d->phase[n]) == 0) {
                     pos.vx = ox + (cx * d->unk130 + d->x);
                     pos.vz = oz + (cz * d->unk130 + d->z);
                     z = RotTransPers(&pos, (s32 *)sxy, &D_800A2EFC, &D_800A3394);
                     D_800A326C = z;
                     if (z >= 0x20 && z < 0x13FE && !(D_800A3394 & 0xFFFE0000)) {
-                        a = d->ang[k];
-                        func_800296F8(8, 0x20, d->phase[k]);
-                        size = func_800296F8(0x18, 0x38, d->phase[k]) * D_800A33B4 / D_800A326C;
+                        a = d->ang[n];
+                        func_800296F8(8, 0x20, d->phase[n]);
+                        size = func_800296F8(0x18, 0x38, d->phase[n]) * D_800A33B4 / D_800A326C;
                         sn = (D_800854C0[a & 0xFFF] * size) >> 12;
-                        prim->y0 = sn + sxy[1];
                         cs = (D_800854C0[(a + 0x400) & 0xFFF] * size) >> 12;
+                        prim->y0 = sn + sxy[1];
                         prim->y1 = cs + sxy[1];
                         prim->y2 = sxy[1] - cs;
                         prim->y3 = sxy[1] - sn;
@@ -5033,8 +5024,8 @@ void func_8004C38C(void) {
                         prim->x3 = cs + sxy[0];
                         SetPolyFT4(prim);
                         SetShadeTex(prim, 0);
-                        ph = d->phase[k];
-                        m = (D_800854C0[d->fade[k]] * 0xFF) >> 12;
+                        ph = d->phase[n];
+                        m = (D_800854C0[d->fade[n]] * 0xFF) >> 12;
                         if (ph < 0x100) {
                             c = func_800296F8(0, m, ph * 16);
                         } else {
@@ -5045,14 +5036,15 @@ void func_8004C38C(void) {
                             *(s32 *)&prim->uvt1 = D_801C0B2C;
                             *(s16 *)&prim->uv2 = D_801C0B10;
                             *(u16 *)&prim->uv3 = D_801C0B14;
+                            SetSemiTrans(prim, 1);
                         } else {
                             *(s32 *)&prim->uv0 = D_801C0A54;
                             *(s32 *)&prim->uvt1 = D_801C0A74;
                             c = abs(c) / 2;
-                            prim->uv2 = D_801C0A5C;
-                            prim->uv3 = D_801C0A60;
+                            *(s16 *)&prim->uv2 = D_801C0A5C;
+                            *(u16 *)&prim->uv3 = D_801C0A60;
+                            SetSemiTrans(prim, 1);
                         }
-                        SetSemiTrans(prim, 1);
                         prim->r0 = c;
                         prim->g0 = c;
                         prim->b0 = c;
@@ -5064,7 +5056,7 @@ void func_8004C38C(void) {
                     }
                 }
             }
-        } while (col-- != 0);
+        }
     } while (row-- != 0);
     i = 15;
     do {
