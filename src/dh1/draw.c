@@ -6195,10 +6195,6 @@ void func_80037790(void) {
 
 int abs(int);
 
-// NON_MATCHING: registers only: the D_800A7A28 address is reloaded through a1 where the original uses t2, and the index after the second loop sits in v1/a1 swapped (21 lines)
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/draw", func_80037D64);
-#else
 typedef struct {
     Unk80041178 o;
     SVECTOR pos;
@@ -6330,14 +6326,14 @@ void func_80037D64(void) {
         }
         for (k = 0; k < 2; k++) {
             if (k == 0) {
-                probe.o.unk2C = func_80038B00(&probe.pos, (SVECTOR *)&D_800A7A28[i], i, D_800A7A20[i].unk1A);
+                probe.o.unk2C = func_80038B00(&probe.pos, (SVECTOR *)&D_800A7A20[i].unk8, i, D_800A7A20[i].unk1A);
             } else if (D_800A7A20[i].unk10 != 0x14) {
-                probe.o.unk2C = func_800385F4(&probe.pos, (SVECTOR *)&D_800A7A28[i]);
+                probe.o.unk2C = func_800385F4(&probe.pos, (SVECTOR *)&D_800A7A20[i].unk8);
             }
             if (probe.o.unk2C != 0) {
                 D_800A7A20[i].unk10 = 0;
                 if (D_800A7A20[i].unk18 == 0) {
-                    func_8004D1D8((SVECTOR *)&D_800A7A20[i], (SVECTOR *)&D_800A7A28[i], 0);
+                    func_8004D1D8((SVECTOR *)&D_800A7A20[i], (SVECTOR *)&D_800A7A20[i].unk8, 0);
                 } else {
                     func_80038554((SVECTOR *)&D_800A7A20[i]);
                 }
@@ -6351,7 +6347,6 @@ void func_80037D64(void) {
         }
     }
 }
-#endif
 
 extern void func_8004ACD4(SVECTOR *pos);
 extern void func_80056ADC(SVECTOR *v, s16 arg1);
