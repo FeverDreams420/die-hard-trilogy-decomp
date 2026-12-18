@@ -1520,7 +1520,7 @@ void func_80055298(Unk80055298 *obj) {
     }
 }
 
-// NON_MATCHING: y is kept on the stack in the original, registers and scheduling (255 lines)
+// NON_MATCHING: y is kept on the stack in the original (menu must outrank y in allocation), registers and scheduling (258 lines)
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1_2f", func_8005543C);
 #else
@@ -1625,7 +1625,7 @@ s16 func_8005543C(void *arg, s32 shadow) {
         }
         sc = (D_800854C0[menu->unk36] * def->unk4) >> 12;
         switch ((u16)def->items[i].type) {
-        case -3:
+        case 0xFFFD:
             h = def->unk6;
             D_800A3354 = def->unk1C;
             func_80053864(x, y, def->items[i].text, sc, h, c0, c1);
@@ -1633,7 +1633,7 @@ s16 func_8005543C(void *arg, s32 shadow) {
             func_800545BC(x + 0x78, y, D_800A350C->unk1780 + 1, sc, h, c0, c1);
             func_80054940(x + 0x7C, y + 2, (char *)(D_800A350C->unk1780 + 1), sc, h, D_800A2A58, D_800A2A58);
             break;
-        case -2:
+        case 0xFFFE:
             func_80053864(0xA0, y, def->items[i].text, sc, def->unk6, c0, c1);
             func_800545BC(0xFE, y, D_801C1EE8, sc, def->unk6, D_800A2A4C, D_800A2A54);
             if (menu->sel[i] == 1) {
@@ -1654,7 +1654,7 @@ s16 func_8005543C(void *arg, s32 shadow) {
                 }
             }
             break;
-        case -1:
+        case 0xFFFF:
             D_800A3354 = def->unk1C;
             func_80053864(x, y, def->items[i].text, sc, def->unk6, c0, c1);
             D_800A3354 = def->unk1C;
