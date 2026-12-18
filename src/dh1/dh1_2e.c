@@ -3925,7 +3925,7 @@ void func_800499A4(u8 *c0, u8 *c1) {
     D_800A3374 = p;
 }
 
-// NON_MATCHING: registers, instruction order and stack layout throughout; the original reaches D_801D2068.unk2E..D_801D2068.unk2E.unkE through one base register
+// NON_MATCHING: the original keeps &D_801D2068.unk2E.unk2 in s3 across the calls (unkE and the unk0 reads after the calls stay s3-relative, hence s5 and the 136-byte frame) where cse2 folds ours back to absolute addresses; register and load order in the first prim loop
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1_2e", func_80049C9C);
 #else
@@ -3944,22 +3944,22 @@ extern s16 D_80080CD8[];
 extern void func_800547B0(short x, short y, int value, int d, int a, int b, int c);
 void func_800546EC(short x, short y, unsigned int value, int d, int a, int b, int c, short len);
 
+#define TEX ((Unk800A3154_Tex *)D_800A3154)
+
 void func_80049C9C(void) {
+    Unk800498B0_Data *data = (Unk800498B0_Data *)D_800A317C->vals;
     s16 pos[4][2] = { { 10, 10 }, { 26, 10 }, { 10, 26 }, { 26, 26 } };
     s16 uv[4][2] = { { 0x60, 0x80 }, { 0x70, 0x80 }, { 0x60, 0x90 }, { 0x70, 0x90 } };
     u8 c0[4] = { 0xC0, 0xC0, 0xFF, 0 };
     u8 c1[4] = { 0x10, 0x10, 0xC0, 0 };
-    Unk800498B0_Data *data;
     Unk8005B554 *player;
-    Unk800A3154_Tex *tex;
     Unk80029944_FT4 *p;
     s16 r, g, b;
     s16 i, n, idx;
-    s16 x, y, u, v;
-    s32 s, c, a;
+    s16 u, v;
+    s32 s, c, a, k;
     SVECTOR unused;
 
-    data = (Unk800498B0_Data *)D_800A317C->vals;
     if (D_801F7D50.unk0 == NULL) {
         return;
     }
@@ -3977,31 +3977,26 @@ void func_80049C9C(void) {
         return;
     }
     func_800499A4(D_800A2ACC, D_800A2AD0);
-    func_800547B0(0x3C, 0x22, D_801D2068.unk2E.unk6 < 0 ? 0 : D_801D2068.unk2E.unk6, 0x600, 0x300, (int)D_800A2ACC, (int)D_800A2AD0);
+    k = 0;
+    if (D_801D2068.unk2E.unk6 >= 0) {
+        k = D_801D2068.unk2E.unk6;
+    }
+    func_800547B0(0x3C, 0x22, k, 0x600, 0x300, (int)D_800A2ACC, (int)D_800A2AD0);
     if (D_801D2068.unk2E.unkE != 0) {
         D_801D2068.unk2E.unkE--;
     }
-    tex = (Unk800A3154_Tex *)D_800A3154;
     p = D_800A3374;
     if (player->unk100 != 0 || D_801D2068.unk2E.unk0 != 0) {
-        p->u0 = 0xC0;
-        p->u2 = 0xC0;
-        p->u1 = 0xE0;
-        p->u3 = 0xE0;
-        p->v0 = 0x20;
-        p->v1 = 0x20;
-        p->v2 = 0x40;
-        p->v3 = 0x40;
-        p->x0 = 6;
-        p->x2 = 6;
-        p->x1 = 0x2E;
-        p->x3 = 0x2E;
-        p->y0 = 0xF;
-        p->y1 = 0xF;
-        p->y2 = 0x37;
-        p->y3 = 0x37;
-        p->tpage = tex[14].tpage;
-        p->clut = tex[14].clut;
+        p->u0 = p->u2 = 0xC0;
+        p->u1 = p->u3 = 0xE0;
+        p->v0 = p->v1 = 0x20;
+        p->v2 = p->v3 = 0x40;
+        p->x0 = p->x2 = 6;
+        p->x1 = p->x3 = 0x2E;
+        p->y0 = p->y1 = 0xF;
+        p->y2 = p->y3 = 0x37;
+        p->tpage = TEX[14].tpage;
+        p->clut = TEX[14].clut;
         setPolyFT4(p);
         r = func_800296F8(0xFF, 0, player->unk100 * 0x333);
         g = func_800296F8(0, 0xFF, player->unk100 * 0x333);
@@ -4025,21 +4020,22 @@ void func_80049C9C(void) {
     }
     if (player->unkF2 != 0 || (data->unk44 & 4)) {
         for (i = 0; i < 4; i++) {
-            n = D_80080D38[player->unkF2][i];
-            x = pos[i][0];
-            y = pos[i][1];
+            r = pos[i][0];
+            g = pos[i][1] + 8;
             u = uv[i][0];
             v = uv[i][1];
-            p->x0 = p->x2 = x;
-            p->x1 = p->x3 = x + 16;
+            n = D_80080D38[player->unkF2][i];
+            p->x0 = p->x2 = r;
+            p->x1 = p->x3 = r + 16;
             p->v0 = p->v1 = v;
             p->v2 = p->v3 = v + 16;
-            p->y0 = p->y1 = y + 8;
-            p->y2 = p->y3 = y + 24;
-            p->u0 = p->u2 = u + (n << 5);
-            p->u1 = p->u3 = u + (n << 5) + 16;
-            p->tpage = tex[35 + n].tpage;
-            p->clut = tex[35 + n].clut;
+            p->y0 = p->y1 = g;
+            p->y2 = p->y3 = g + 16;
+            u += n << 5;
+            p->u0 = p->u2 = u;
+            p->u1 = p->u3 = u + 16;
+            p->tpage = TEX[35 + n].tpage;
+            p->clut = TEX[35 + n].clut;
             setlen(p, 9);
             setcode(p, 0x2D);
             addPrim(D_800A32E4, p);
@@ -4063,8 +4059,8 @@ void func_80049C9C(void) {
     p->x1 = p->x3 = 0x118;
     p->y0 = p->y1 = 0x14;
     p->y2 = p->y3 = 0x30;
-    p->tpage = tex[32].tpage;
-    p->clut = tex[32].clut;
+    p->tpage = TEX[32].tpage;
+    p->clut = TEX[32].clut;
     setlen(p, 9);
     setcode(p, 0x2D);
     addPrim(&D_800A32E4[1], p);
@@ -4077,8 +4073,8 @@ void func_80049C9C(void) {
     p->v2 = p->v3 = 0xA0;
     p->y0 = p->y1 = 0x14;
     p->y2 = p->y3 = 0x30;
-    p->tpage = tex[33].tpage;
-    p->clut = tex[33].clut;
+    p->tpage = TEX[33].tpage;
+    p->clut = TEX[33].clut;
     setlen(p, 9);
     setcode(p, 0x2D);
     addPrim(&D_800A32E4[1], p);
@@ -4120,8 +4116,8 @@ void func_80049C9C(void) {
                 p->y2 = 0x22 + s;
                 p->y1 = 0x22 - s;
                 p->y0 = 0x22 - c;
-                p->tpage = tex[34].tpage;
-                p->clut = tex[34].clut;
+                p->tpage = TEX[34].tpage;
+                p->clut = TEX[34].clut;
                 setlen(p, 9);
                 setcode(p, 0x2D);
                 addPrim(D_800A32E4, p);
@@ -4135,13 +4131,15 @@ void func_80049C9C(void) {
             p->y2 = 0x22 + s;
             p->y1 = 0x22 - s;
             p->y0 = 0x22 - c;
-            a = D_801D2068.unk10.log[idx][0] % 11;
-            p->u1 = p->u3 = (a & 7) << 5;
-            p->u0 = p->u2 = ((a & 7) << 5) | 0x1F;
-            p->v0 = p->v1 = ((a >> 3) << 5) - 0x60;
-            p->v2 = p->v3 = (((a >> 3) << 5) - 0x60) | 0x1F;
-            p->tpage = tex[a + 40].tpage;
-            p->clut = tex[a + 40].clut;
+            k = D_801D2068.unk10.log[idx][0];
+            k %= 11;
+            p->u1 = p->u3 = (k & 7) << 5;
+            p->u0 = p->u2 = ((k & 7) << 5) | 0x1F;
+            p->v0 = p->v1 = ((k >> 3) << 5) - 0x60;
+            p->v2 = p->v3 = (((k >> 3) << 5) - 0x60) | 0x1F;
+            k += 40;
+            p->tpage = TEX[k].tpage;
+            p->clut = TEX[k].clut;
             setlen(p, 9);
             setcode(p, 0x2D);
             addPrim(D_800A32E4, p);
