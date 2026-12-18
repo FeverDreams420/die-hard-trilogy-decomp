@@ -855,7 +855,7 @@ void func_8003EF64(void *file) {
     }
 }
 
-// NON_MATCHING: register allocation and instruction order throughout, about 360 lines
+// NON_MATCHING: loop.c hoists all of (variant >> 4) & 3 where the original hoists only the sign extension; one saved register fewer (variant in a2/t7, the original keeps it in s0 with a copy in s4); register choices; done copied to v0 for the loop test in the original, about 215 lines
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1_2b", func_8003F0E4);
 #else
@@ -865,13 +865,6 @@ typedef struct {
     u8 pad4[0x24];
     u16 *script;
 } Unk8003F0E4_Vals;
-
-typedef struct {
-    s32 unk0;
-    s32 unk4;
-    s16 unk8;
-    u16 unkA;
-} Unk800A7A0C_Cell;
 
 /* One wall piece: its corners relative to the cell, and the code of the piece chained after it. */
 typedef struct {
@@ -895,34 +888,32 @@ typedef struct {
     s16 unk36;
 } Unk8003F0E4_Quad;
 
-extern u16 D_800A79F6;
-extern Unk800A7A0C_Cell *D_800A7A0C;
-extern s32 D_80080254[];
+/* Per-type cell handler, stored in the cell the piece stands in. */
+extern void (*D_80080254[])();
 extern Unk8008041C_Wall D_8008041C[], D_800804BC[];
 extern Unk80080A4C_Box D_80080A4C[], D_80080AEC[];
 extern s16 D_8008055C[][3];
 extern u16 D_80080574[];
 extern void (*D_8008008C[])(Unk800584A4 *obj, s32 type, s32 variant);
 
+#define OBJ D_800A3564[D_800A301C]
 void func_8003F0E4(void) {
     Unk8003F0E4_Vals *vals;
     u16 *script;
     Unk800584A4 *obj;
-    Unk800584A4 *cur;
     Unk8003F0E4_Quad *quad;
-    Unk800A7A0C_Cell *cell;
+    GridCell *cell;
     s16 left;
     s16 tmp;
-    s16 alt;
-    s16 h;
-    u16 code;
-    u16 next;
+    s16 tmp2;
+    s16 code;
     s32 type;
-    s32 variant;
-    s32 kind;
+    s16 variant;
+    s16 alt;
     s32 shade;
-    s32 x, z;
+    u16 x, z;
     s32 done;
+    s16 r;
 
     vals = (Unk8003F0E4_Vals *)D_800A317C->vals;
     script = vals->script;
@@ -930,110 +921,108 @@ void func_8003F0E4(void) {
     left = 50;
     if (D_800A301C < D_800A3074) {
         do {
-            obj = &D_800A3564[D_800A301C];
+            obj = &OBJ;
             obj->unk2A = -1;
+            obj->unk0 = *script++ - (D_800A79F0.x << 9);
             obj->unk2 = 0x400;
-            obj->unk0 = *script++ - (D_800A79F2 << 9);
-            obj->unk4 = *script++ - (D_800A79F4 << 9);
+            obj->unk4 = *script++ - (D_800A79F0.z << 9);
             code = *script;
             obj->unk28 = code;
             script += 2;
-            tmp = obj->unk0 + (D_800A79F2 << 9);
+            tmp = obj->unk0 + (D_800A79F0.x << 9);
+            tmp2 = obj->unk4 + (D_800A79F0.z << 9);
             tmp /= 1024;
-            obj->unkAC = tmp + (((s16)(obj->unk4 + (D_800A79F4 << 9)) / 1024) << 5);
-            type = (s16)code >> 8;
-            obj = &D_800A3564[D_800A301C];
-            obj->unk2 = func_80023E80(obj, (s32 *)&tmp, (s32 *)&tmp);
-            obj->unk24 = (obj->unk0 >> 9) + D_800A79F2;
-            obj->unk26 = (obj->unk4 >> 9) + D_800A79F4;
-            cell = &D_800A7A0C[D_800A79F6 * obj->unk26 + obj->unk24];
+            obj->unkAC = tmp + ((tmp2 / 1024) << 5);
+            variant = (s16)code >> 8;
+            r = func_80023E80(obj, (s32 *)&tmp, (s32 *)&tmp);
+            obj = &OBJ;
+            obj->unk2 = r;
+            obj->unk24 = (obj->unk0 >> 9) + D_800A79F0.x;
+            obj->unk26 = (obj->unk4 >> 9) + D_800A79F0.z;
+            cell = D_800A79F0.cells + D_800A79F0.w * (u16)obj->unk26 + (u16)obj->unk24;
+            type = variant;
             cell->unk4 = D_80080254[type];
             variant = code & 0xFF;
             cell->unkA = D_800A301C;
             obj->unkB2 = D_800A301C;
             if (type < 0x30) {
                 alt = type >= 0x20 ? -1 : 0;
-                kind = type;
+                code = type;
                 do {
-                    kind &= 0xF;
-                    obj = &D_800A3564[D_800A301C];
-                    quad = (Unk8003F0E4_Quad *)&obj->unk2C;
-                    shade = obj->unk28 >> 12;
-                    x = obj->unk0 & ~0x1FF;
-                    obj->unk0 = x + 0x100;
-                    z = obj->unk4 & ~0x1FF;
-                    obj->unk4 = z + 0x100;
+                    code &= 0xF;
+                    quad = (Unk8003F0E4_Quad *)&OBJ.unk2C;
+                    shade = OBJ.unk28 >> 12;
+                    x = OBJ.unk0 & ~0x1FF;
+                    OBJ.unk0 = x + 0x100;
+                    z = OBJ.unk4 & ~0x1FF;
+                    OBJ.unk4 = z + 0x100;
                     if (alt) {
-                        tmp = (D_800804BC[kind].x0 - D_800804BC[kind].x1) >> 1;
+                        tmp = (D_800804BC[code].x0 - D_800804BC[code].x1) >> 1;
                     } else {
-                        tmp = (D_8008041C[kind].x0 - D_8008041C[kind].x1) >> 1;
+                        tmp = (D_8008041C[code].x0 - D_8008041C[code].x1) >> 1;
                     }
-                    cur = &D_800A3564[D_800A301C];
-                    cur->unk98 = 0xBD3;
-                    cur->unk7E = cur->unk2;
+                    OBJ.unk98 = 0xBD3;
+                    OBJ.unk7E = OBJ.unk2;
                     if (alt) {
-                        cur->unk7C = x + D_80080AEC[kind].dx;
-                        cur->unk80 = z + D_80080AEC[kind].dz;
-                        cur->unk94 = D_80080AEC[kind].unk4;
-                        cur->unk9C = D_80080AEC[kind].unk6;
-                        cur->unk86 = D_80080AEC[kind].unk8;
+                        OBJ.unk7C = x + D_80080AEC[code].dx;
+                        OBJ.unk80 = z + D_80080AEC[code].dz;
+                        OBJ.unk94 = D_80080AEC[code].unk4;
+                        OBJ.unk9C = D_80080AEC[code].unk6;
+                        OBJ.unk86 = D_80080AEC[code].unk8;
                     } else {
-                        cur->unk7C = x + D_80080A4C[kind].dx;
-                        cur->unk80 = z + D_80080A4C[kind].dz;
-                        cur->unk94 = D_80080A4C[kind].unk4;
-                        cur->unk9C = D_80080A4C[kind].unk6;
-                        cur->unk86 = D_80080A4C[kind].unk8;
+                        OBJ.unk7C = x + D_80080A4C[code].dx;
+                        OBJ.unk80 = z + D_80080A4C[code].dz;
+                        OBJ.unk94 = D_80080A4C[code].unk4;
+                        OBJ.unk9C = D_80080A4C[code].unk6;
+                        OBJ.unk86 = D_80080A4C[code].unk8;
                     }
-                    D_800A3564[D_800A301C].unkA6 = 0;
+                    OBJ.unkA6 = 0;
                     quad->unk12 = 0x300;
                     quad->unk36 = variant >> 6;
                     quad->unk10 = D_8008055C[(variant >> 4) & 3][shade] * 44;
                     if (alt) {
-                        quad->p[3].vx = quad->p[0].vx = x + D_800804BC[kind].x0;
-                        quad->p[3].vz = quad->p[0].vz = z + D_800804BC[kind].z0;
-                        quad->p[2].vx = quad->p[1].vx = x + D_800804BC[kind].x1;
-                        h = z + D_800804BC[kind].z1;
+                        quad->p[0].vx = quad->p[3].vx = x + D_800804BC[code].x0;
+                        quad->p[0].vz = quad->p[3].vz = z + D_800804BC[code].z0;
+                        quad->p[1].vx = quad->p[2].vx = x + D_800804BC[code].x1;
+                        quad->p[1].vz = quad->p[2].vz = z + D_800804BC[code].z1;
                     } else {
-                        quad->p[3].vx = quad->p[0].vx = x + D_8008041C[kind].x0;
-                        quad->p[3].vz = quad->p[0].vz = z + D_8008041C[kind].z0;
-                        quad->p[2].vx = quad->p[1].vx = x + D_8008041C[kind].x1;
-                        h = z + D_8008041C[kind].z1;
+                        quad->p[0].vx = quad->p[3].vx = x + D_8008041C[code].x0;
+                        quad->p[0].vz = quad->p[3].vz = z + D_8008041C[code].z0;
+                        quad->p[1].vx = quad->p[2].vx = x + D_8008041C[code].x1;
+                        quad->p[1].vz = quad->p[2].vz = z + D_8008041C[code].z1;
                     }
-                    quad->p[2].vz = quad->p[1].vz = h;
-                    cur = &D_800A3564[D_800A301C];
-                    quad->p[1].vy = quad->p[0].vy = cur->unk2;
+                    quad->p[0].vy = quad->p[1].vy = OBJ.unk2;
                     quad->v[0] = &quad->p[0];
                     quad->v[1] = &quad->p[1];
                     quad->v[2] = &quad->p[2];
                     quad->v[3] = &quad->p[3];
                     quad->unk34 = 0;
-                    h = D_80080574[variant & 0xF] + D_80080A18[D_800A307C];
-                    quad->p[3].vy = quad->p[2].vy = h;
-                    cur->unkA6 = 0;
-                    next = alt ? D_800804BC[kind].next : D_8008041C[kind].next;
-                    if (next != 0) {
+                    quad->p[2].vy = quad->p[3].vy = D_80080574[variant & 0xF] + D_80080A18[D_800A307C];
+                    OBJ.unkA6 = 0;
+                    if (alt ? D_800804BC[code].next : D_8008041C[code].next) {
                         quad->unk34 = -1;
-                        cur = &D_800A3564[D_800A301C];
-                        code = next | (cur->unk28 & 0xF0FF);
-                        cur[1].unk28 = code;
-                        kind = (s16)code >> 8;
+                        if (alt) {
+                            D_800A3564[D_800A301C + 1].unk28 = code = D_800804BC[code].next | (OBJ.unk28 & 0xF0FF);
+                        } else {
+                            D_800A3564[D_800A301C + 1].unk28 = code = D_8008041C[code].next | (OBJ.unk28 & 0xF0FF);
+                        }
+                        code = (s16)code >> 8;
                         done = 0;
-                        cur = &D_800A3564[D_800A301C];
                         alt = 0;
-                        cur[1].unk2A = -1;
+                        D_800A3564[D_800A301C + 1].unk2A = -1;
+                        D_800A3564[D_800A301C + 1].unk0 = OBJ.unk0;
+                        D_800A3564[D_800A301C + 1].unk2 = OBJ.unk2;
+                        D_800A3564[D_800A301C + 1].unk4 = OBJ.unk4;
+                        D_800A3564[D_800A301C + 1].unk24 = OBJ.unk24;
+                        D_800A3564[D_800A301C + 1].unk26 = OBJ.unk26;
                         D_800A301C++;
                         D_800A3074++;
-                        cur[1].unk0 = cur->unk0;
-                        cur[1].unk2 = cur->unk2;
-                        cur[1].unk4 = cur->unk4;
-                        cur[1].unk24 = cur->unk24;
-                        cur[1].unk26 = cur->unk26;
                     } else {
                         done = 1;
                     }
                 } while (!done);
             } else {
-                D_8008008C[type](&D_800A3564[D_800A301C], type, variant);
+                D_8008008C[type](&OBJ, type, variant);
             }
             left--;
         } while (left != 0 && ++D_800A301C < D_800A3074);
