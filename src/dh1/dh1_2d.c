@@ -528,9 +528,11 @@ void func_800411E4(void) {
 
 // NON_MATCHING: the inner loop's entry jump comes from jump2 cross-jumping its duplicated exit test with
 // the bottom one, which needs the vals pointer read again after the count test (else CSE carries count
-// into the loop). Left: the test reads vals into v1 and copies it to s3, the final count store reloads
-// D_800A317C, the second divisions keep their result apart from the divisor, and register/operand
-// order in the push-apart block; about 30 lines
+// into the loop). The a-side second division needs its own variable (d) so its result shares the
+// divisor's register, and the s16 copy t = ang gives the sign extension in the push-apart index.
+// Left: the count test reads vals into v1 and copies it to s3 (s6 = 0 moves into the delay slot), the
+// final count store reloads D_800A317C (the original keeps vals in s3 on both paths), temporaries of
+// (sum - dist) >> 1 in other registers, and the unk2E/unkA loads swapped; 26 lines
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1_2d", func_8004121C);
 #else
@@ -542,8 +544,9 @@ void func_8004121C(void) {
     u32 ra;
     u32 rb;
     u32 d;
+    u32 sum;
     s16 dx;
-    u32 dz;
+    s16 dz;
     s16 c;
     s16 i;
     s16 j;
@@ -572,9 +575,9 @@ void func_8004121C(void) {
                 c = D_800854C0[t & 0x7FF];
                 ra = c != 0 ? ((u32)a->unk18 << 12) / c : 0x200;
                 c = D_800854C0[(t + 0x400) & 0x7FF];
-                rb = c != 0 ? ((u32)a->unk20 << 12) / c : 0x200;
-                if (rb < ra) {
-                    ra = rb;
+                d = c != 0 ? ((u32)a->unk20 << 12) / c : 0x200;
+                if (d < ra) {
+                    ra = d;
                     a->unk2E = ((t + 0x400) & 0x7FF) - 0x400;
                 } else {
                     a->unk2E = (t & 0x7FF) - 0x400;
@@ -590,8 +593,8 @@ void func_8004121C(void) {
                 } else {
                     b->unk2E = (t & 0x7FF) - 0x400;
                 }
-                rb += ra;
-                if (dist >= rb) {
+                sum = ra + rb;
+                if (dist >= sum) {
                     continue;
                 }
                 if (b->y + b->unk1C <= ay) {
@@ -599,9 +602,10 @@ void func_8004121C(void) {
                         a->unk32 = b->y + b->unk1C;
                     }
                 } else {
-                    d = (rb - dist) >> 1;
-                    dx = (D_800854C0[ang & 0xFFF] * d) >> 12;
-                    dz = (D_800854C0[(ang + 0x400) & 0xFFF] * d) >> 12;
+                    d = (sum - dist) >> 1;
+                    t = ang;
+                    dx = (D_800854C0[t & 0xFFF] * d) >> 12;
+                    dz = (D_800854C0[(t + 0x400) & 0xFFF] * d) >> 12;
                     a->unk2C++;
                     a->unkA += a->unk2E;
                     a->unk10 -= dx;
