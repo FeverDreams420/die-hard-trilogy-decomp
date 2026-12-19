@@ -2310,7 +2310,7 @@ void func_80066C6C(Unk80066C6C *obj) {
     }
 }
 
-// NON_MATCHING: scheduling and registers only: t's shifts folded (target keeps sra 4 in s0 and loads rot.vy with lhu), (a << 20) >> 20 made after the unk112 call instead of before it in s0, and the order of the sine loads for part0/part1
+// NON_MATCHING: scheduling and registers only: (a << 20) >> 20 made after the unk112 call instead of before it in s0 (a temporary for the inner call result moves it but swaps s0/s1 above), and the order of the sine/cosine loads for part0/part1 (target loads sn first, into a0/a1 for part0)
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/end_3", func_80066D40);
 #else
@@ -2408,7 +2408,8 @@ void func_80066D40(void) {
         a = func_80028B04((Unk8002A35C *)&obj->target, (Unk8002A35C *)&m.pos);
     }
     obj->ang.vy = func_80043814(obj->ang.vy, (s16)a, 0x10);
-    t = ((obj->rot.vy - a) << 20) >> 4;
+    t = (((u16)obj->rot.vy - a) << 20) >> 20;
+    t *= 0x10000;
     roll = -(t >> 18);
     d = abs(roll - obj->unk114);
     t >>= 16;
