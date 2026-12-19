@@ -3054,7 +3054,7 @@ s16 func_80060C3C(Unk80060C3C_Table *t, u32 score, char *name) {
     return ret;
 }
 
-// NON_MATCHING: t and y swap registers (t should get fp), sy/sy2 spill slots swapped, next pointer kept in s4 at the loop end, about 24 lines
+// NON_MATCHING: t and y swap registers (t should get fp, y s6); global-alloc order must come out y > cur > t, about 8 lines
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/end", func_80060DCC);
 #else
@@ -3077,6 +3077,7 @@ void func_80060DCC(Unk80060C3C_Table *t, s16 time) {
     s32 sy2;
     s32 sy;
     Unk80060C3C_Entry *e;
+    s32 score;
     s16 cur;
     s16 a, b;
     s16 y;
@@ -3102,7 +3103,8 @@ loop:
     y = y0 + ((h * i << 6) >> 12);
     func_800547B0(0x23, y + 8, rank, 0x753, sy, (int)top, (int)bottom);
     e = &t->e[cur];
-    func_800546EC(0x5C, y + 8, e->score, 0x3F7, sy, (int)top, (int)bottom, 8);
+    score = e->score;
+    func_800546EC(0x5C, y + 8, score, 0x3F7, sy, (int)top, (int)bottom, 8);
     rank++;
     if (cur == t->last && (D_800A30DC & 8)) {
         func_80053864(0xDA, y + 10, e->name, 0x800, sy, D_800A2A30, D_800A2A30);
@@ -3110,8 +3112,7 @@ loop:
         func_80053864(0xDA, y + 10, t->e[cur].name, 0x800, sy2, top, bottom);
     }
     i++;
-    e = &t->e[cur];
-    cur = e->next;
+    cur = t->e[cur].next;
     if (++n < 10)
         goto loop;
 }
