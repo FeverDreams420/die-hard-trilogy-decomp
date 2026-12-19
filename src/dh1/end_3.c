@@ -4063,16 +4063,6 @@ void func_8006A468(void) {
     }
 }
 
-// NON_MATCHING: the compiled-out wait loop ends the cse path after pad is set, so pad[5..7] stay offsets from a3 as in the original; left: sched hoists each group's loads one statement early, D_801D206A read as lhu instead of lh (flags |= ...; D_801C1BA6 = flags; gives the lh but shifts registers), pad/flags in t0/a3 instead of a3/a0, 44 lines; the (s16) cast gives the lh on the D_8007C268 read
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/end_3", func_8006A4C4);
-#else
-extern u8 D_801C1B9F;
-extern u8 D_801C1BA0;
-extern u8 D_801C1BA2;
-extern u8 D_801C1BA3;
-extern u16 D_801C1BA4;
-extern s16 D_801C1BA6;
 extern u16 D_801C1E2C;
 extern u16 D_801C1E2E;
 extern u16 D_801C1E30;
@@ -4080,11 +4070,13 @@ extern u16 D_801C1E32;
 extern u16 D_801C1E34;
 
 #define PAD_WAIT 0
+#define SAVE ((struct Player *)D_801C1B9C)
 
 void func_8006A4C4(void) {
     u16 *pad;
     s32 flags;
     s16 pct;
+    s32 hi;
 
     func_8006A468();
     pad = (u16 *)&D_801D2068.unk2E.unk6;
@@ -4105,12 +4097,13 @@ void func_8006A4C4(void) {
     if (pad[7] & 0x20) {
         flags |= 0x1000;
     }
-    D_801C1BA4 = D_801D2068.unk0[0];
-    D_801C1BA6 = flags | ((s16 *)D_801D2068.unk0)[1];
-    D_801C1BA0 = D_800A307C;
-    D_801C1B9F = (pad[0] & 7) + (pad[5] << 3);
-    D_801C1BA2 = D_801D2068.unk2E.unk8 + (pad[6] << 3);
-    D_801C1BA3 = D_801D2068.unk2E.unk0 + (pad[7] << 3);
+    SAVE->unk8 = D_801D2068.unk0[0];
+    hi = ((s16 *)D_801D2068.unk0)[1];
+    SAVE->unkA = flags | hi;
+    SAVE->unk3 = (pad[0] & 7) + (pad[5] << 3);
+    SAVE->unk4 = D_800A307C;
+    SAVE->unk6 = D_801D2068.unk2E.unk8 + (pad[6] << 3);
+    SAVE->unk7 = D_801D2068.unk2E.unk0 + (pad[7] << 3);
     pct = (s16)D_8007C268[D_800A307C].unk0 * 100;
     if (pct != 0) {
         pct /= 19;
@@ -4122,7 +4115,6 @@ void func_8006A4C4(void) {
     D_801C1E32 = D_800A2F74;
     D_801C1E34 = D_801D2068.unk2E.unkA;
 }
-#endif
 
 void func_8006A6A8(void) {
     u8 *dst = (u8 *)&D_800A350C->players[D_800A350C->unk1780];
