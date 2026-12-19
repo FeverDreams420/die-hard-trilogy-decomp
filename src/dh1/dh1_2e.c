@@ -3925,7 +3925,7 @@ void func_800499A4(u8 *c0, u8 *c1) {
     D_800A3374 = p;
 }
 
-// NON_MATCHING: the original keeps &D_801D2068.unk2E.unk2 in s3 across the calls (unkE and the unk0 reads after the calls stay s3-relative, hence s5 and the 136-byte frame) where cse2 folds ours back to absolute addresses; register and load order in the first prim loop
+// NON_MATCHING: registers only: b gets a0 instead of t0; in the first prim loop v is read with lh instead of lhu and the uv/pos loads come in a different order (u and n change registers); the mod-11 block uses a1 for k instead of v1/a0 and t0 for v instead of v0
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1_2e", func_80049C9C);
 #else
@@ -3945,6 +3945,9 @@ extern void func_800547B0(short x, short y, int value, int d, int a, int b, int 
 void func_800546EC(short x, short y, unsigned int value, int d, int a, int b, int c, short len);
 
 #define TEX ((Unk800A3154_Tex *)D_800A3154)
+#define HUD_STEP 0 /* debug: hold each frame until a pad button is pressed */
+
+extern u32 PadRead(int id);
 
 void func_80049C9C(void) {
     Unk800498B0_Data *data = (Unk800498B0_Data *)D_800A317C->vals;
@@ -3956,7 +3959,8 @@ void func_80049C9C(void) {
     Unk80029944_FT4 *p;
     s16 r, g, b;
     s16 i, n, idx;
-    s16 u, v;
+    s16 u;
+    s32 v;
     s32 s, c, a, k;
     SVECTOR unused;
 
@@ -3982,6 +3986,8 @@ void func_80049C9C(void) {
         k = D_801D2068.unk2E.unk6;
     }
     func_800547B0(0x3C, 0x22, k, 0x600, 0x300, (int)D_800A2ACC, (int)D_800A2AD0);
+    while (HUD_STEP && PadRead(0) == 0) {
+    }
     if (D_801D2068.unk2E.unkE != 0) {
         D_801D2068.unk2E.unkE--;
     }
@@ -4093,12 +4099,12 @@ void func_80049C9C(void) {
     if (D_801D2068.unk10.count == 0) {
         return;
     }
-    n = D_801D2068.unk10.count;
-    if (n >= 6) {
-        n = 5;
+    i = D_801D2068.unk10.count;
+    if (i >= 6) {
+        i = 5;
     }
     idx = D_801D2068.unk10.idx;
-    if (n != 0) {
+    if (i != 0) {
         do {
             a = D_80080CD8[idx];
             s = (D_800854C0[(a + 0x200) & 0xFFF] * 5) >> 10;
@@ -4133,10 +4139,12 @@ void func_80049C9C(void) {
             p->y0 = 0x22 - c;
             k = D_801D2068.unk10.log[idx][0];
             k %= 11;
-            p->u1 = p->u3 = (k & 7) << 5;
-            p->u0 = p->u2 = ((k & 7) << 5) | 0x1F;
-            p->v0 = p->v1 = ((k >> 3) << 5) - 0x60;
-            p->v2 = p->v3 = (((k >> 3) << 5) - 0x60) | 0x1F;
+            u = (k & 7) << 5;
+            p->u1 = p->u3 = u;
+            p->u0 = p->u2 = u | 0x1F;
+            v = ((k >> 3) << 5) - 0x60;
+            p->v0 = p->v1 = v;
+            p->v2 = p->v3 = v | 0x1F;
             k += 40;
             p->tpage = TEX[k].tpage;
             p->clut = TEX[k].clut;
@@ -4147,7 +4155,7 @@ void func_80049C9C(void) {
             if (--idx < 0) {
                 idx = 4;
             }
-        } while (--n != 0);
+        } while (--i != 0);
     }
     D_800A3374 = p;
 }
