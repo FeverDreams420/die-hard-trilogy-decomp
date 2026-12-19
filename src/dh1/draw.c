@@ -6012,10 +6012,6 @@ void func_8003768C(SVECTOR *pos, s16 arg1) {
     d->unk98 = arg1;
 }
 
-// NON_MATCHING: addu operand order on the four d->x/d->z + px/pz sums in the inner loop
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/draw", func_80037790);
-#else
 typedef struct {
     s16 x, y, z;
     u8 pad6[2];
@@ -6055,8 +6051,6 @@ void func_80037790(void) {
     u8 *grid;
     s16 i;
     s16 k;
-    s16 px;
-    s16 pz;
 
     len = d->len;
     x = d->x0;
@@ -6145,18 +6139,16 @@ void func_80037790(void) {
                 grid[k] = 3;
             } else {
                 probe.y = yoff + d->y;
-                px = (x - 3) << 9;
-                probe.x = d->x + px;
-                pz = (z - 3) << 9;
-                probe.z = d->z + pz;
+                probe.x = d->x + ((x - 3) << 9);
+                probe.z = d->z + ((z - 3) << 9);
                 probe.hit = 0;
                 func_80041C48(&probe);
                 if (probe.hit != 0) {
                     grid[k] = 4;
                 }
                 probe.y = yoff + d->y;
-                probe.x = d->x + px;
-                probe.z = d->z + pz;
+                probe.x = d->x + ((x - 3) << 9);
+                probe.z = d->z + ((z - 3) << 9);
                 probe.unk36 = func_80036DE8((Unk8002A35C *)&probe, x - 3, z - 3, type);
                 if (probe.unk36 != 0xFF) {
                     func_80042570(&probe);
@@ -6182,7 +6174,6 @@ void func_80037790(void) {
         func_80021554();
     }
 }
-#endif
 
 int abs(int);
 
