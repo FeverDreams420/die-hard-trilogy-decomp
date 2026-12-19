@@ -4051,11 +4051,11 @@ void func_8006A290(s32 arg0, s16 mode) {
     func_80020300();
 }
 
-extern u8 D_801C1B9C[];
+extern struct Player D_801C1B9C;
 
 void func_8006A468(void) {
     u8 *src = (u8 *)&D_800A350C->players[D_800A350C->unk1780];
-    u8 *dst = D_801C1B9C;
+    u8 *dst = (u8 *)&D_801C1B9C;
     u16 i;
 
     for (i = 0; i < 0x2F0; i++) {
@@ -4070,7 +4070,6 @@ extern u16 D_801C1E32;
 extern u16 D_801C1E34;
 
 #define PAD_WAIT 0
-#define SAVE ((struct Player *)D_801C1B9C)
 
 void func_8006A4C4(void) {
     u16 *pad;
@@ -4097,13 +4096,13 @@ void func_8006A4C4(void) {
     if (pad[7] & 0x20) {
         flags |= 0x1000;
     }
-    SAVE->unk8 = D_801D2068.unk0[0];
+    D_801C1B9C.unk8 = D_801D2068.unk0[0];
     hi = ((s16 *)D_801D2068.unk0)[1];
-    SAVE->unkA = flags | hi;
-    SAVE->unk3 = (pad[0] & 7) + (pad[5] << 3);
-    SAVE->unk4 = D_800A307C;
-    SAVE->unk6 = D_801D2068.unk2E.unk8 + (pad[6] << 3);
-    SAVE->unk7 = D_801D2068.unk2E.unk0 + (pad[7] << 3);
+    D_801C1B9C.unkA = flags | hi;
+    D_801C1B9C.unk3 = (pad[0] & 7) + (pad[5] << 3);
+    D_801C1B9C.unk4 = D_800A307C;
+    D_801C1B9C.unk6 = D_801D2068.unk2E.unk8 + (pad[6] << 3);
+    D_801C1B9C.unk7 = D_801D2068.unk2E.unk0 + (pad[7] << 3);
     pct = (s16)D_8007C268[D_800A307C].unk0 * 100;
     if (pct != 0) {
         pct /= 19;
@@ -4118,7 +4117,7 @@ void func_8006A4C4(void) {
 
 void func_8006A6A8(void) {
     u8 *dst = (u8 *)&D_800A350C->players[D_800A350C->unk1780];
-    u8 *src = D_801C1B9C;
+    u8 *src = (u8 *)&D_801C1B9C;
     u16 i;
 
     for (i = 0; i < 0x2F0; i++) {
