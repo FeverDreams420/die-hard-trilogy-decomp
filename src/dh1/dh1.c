@@ -4034,10 +4034,6 @@ typedef struct {
     u32 code[2];
 } DR_AREA;
 
-// NON_MATCHING: the FT4 pointer is a copy of the line pointer (move s5) in the original and mode + 1 is built in a0 and copied to s6; tex lands in t0 instead of a1 and two stores are scheduled differently; about 49 lines, most of the rest are element relocations of D_800A349C and D_800A2FC4
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_8002A7BC);
-#else
 typedef struct {
     s16 x, y, z;
     u8 pad6[0xC];
@@ -4131,6 +4127,8 @@ void func_8002A7BC(void) {
     Unk8002A7BC_FT4 *p;
     Unk8002A7BC_Env *mode;
     u8 *tex;
+    u8 *tex2;
+    u16 tpage;
     RECT r;
     Unk8002A35C rot;
     SVECTOR sv;
@@ -4243,11 +4241,11 @@ void func_8002A7BC(void) {
     setcode(l, 0x40);
     addPrim(D_800A32E4 + 5, l);
     l++;
-    p = (Unk8002A7BC_FT4 *)l;
+    D_800A3374 = l;
+    p = (Unk8002A7BC_FT4 *)D_800A3374;
     p->x0 = p->x2 = d->x - d->size;
     p->y0 = p->y1 = d->y - d->size;
     p->x1 = p->x3 = d->x + d->size;
-    D_800A3374 = p;
     p->y2 = p->y3 = d->y + d->size;
     tex = D_800A3154;
     *(u16 *)&p->u0 = *(u16 *)(tex + 0x108);
@@ -4265,8 +4263,7 @@ void func_8002A7BC(void) {
     setlen(p, 9);
     setcode(p, 0x2E);
     addPrim(D_800A32E4 + 5, p);
-    p++;
-    D_800A3374 = p;
+    D_800A3374 = p + 1;
     PushMatrix();
     D_800A349C.vx = -s->x;
     D_800A349C.vy = -(s->y + 0x28A);
@@ -4313,28 +4310,29 @@ void func_8002A7BC(void) {
     p->y0 = p->y1 = d->y - d->size;
     p->x1 = p->x3 = d->x + d->size;
     p->y2 = p->y3 = d->y + d->size;
-    tex = D_800A3154;
-    *(u16 *)&p->u0 = *(u16 *)(tex + 0x268);
-    *(u32 *)&p->u1 = *(u32 *)(tex + 0x26C);
-    *(u16 *)&p->u2 = *(u16 *)(tex + 0x270);
-    *(u16 *)&p->u3 = *(u16 *)(tex + 0x274);
+    tex2 = D_800A3154;
+    *(u16 *)&p->u0 = *(u16 *)(tex2 + 0x268);
+    *(u32 *)&p->u1 = *(u32 *)(tex2 + 0x26C);
+    *(u16 *)&p->u2 = *(u16 *)(tex2 + 0x270);
+    *(u16 *)&p->u3 = *(u16 *)(tex2 + 0x274);
     p->v2++;
     p->u1++;
     p->u3++;
     p->v3++;
-    p->clut = *(u16 *)(tex + 0x28A);
+    p->clut = *(u16 *)(tex2 + 0x28A);
     p->r0 = 0x40;
     p->g0 = 0x40;
     p->b0 = 0x40;
     setlen(p, 9);
     setcode(p, 0x2E);
-    mode = (Unk8002A7BC_Env *)(p + 1);
     addPrim(D_800A32E4 + 5, p);
+    mode = (Unk8002A7BC_Env *)(p + 1);
+    tpage = *(u16 *)((u8 *)D_800A3154 + 6);
     D_800A3374 = mode;
-    SetDrawMode((DR_MODE *)mode, 1, 1, *(u16 *)((u8 *)D_800A3154 + 6), NULL);
-    area = mode + 1;
-    D_800A3374 = area;
+    SetDrawMode((DR_MODE *)mode, 1, 1, tpage, NULL);
+    D_800A3374 = mode + 1;
     addPrim(D_800A32E4 + 5, mode);
+    area = D_800A3374;
     SetDrawArea((DR_AREA *)area, &r);
     addPrim(D_800A32E4 + 5, area);
     area++;
@@ -4342,7 +4340,7 @@ void func_8002A7BC(void) {
     rot.x = D_800A2FC4.vx;
     D_800A2FC4.vx = -D_800A2FC4.vx;
     D_800A2FC4.vy = -D_800A2FC4.vy;
-    D_800A2FC4.vx += D_800A2F64 * 2;
+    D_800A2FC4.vx += ((SVECTOR *)&D_800A2F64)->vx * 2;
     D_800A349C.vx = -D_800A3194.vx;
     D_800A349C.vy = -D_800A3194.vy;
     D_800A349C.vz = -D_800A3194.vz;
@@ -4357,7 +4355,6 @@ void func_8002A7BC(void) {
     D_800A2FC4.vx = rot.x;
     PopMatrix();
 }
-#endif
 
 void func_8002B4C0(void) {
     Unk8002B4C0 *obj = (Unk8002B4C0 *)D_800A317C->vals;
