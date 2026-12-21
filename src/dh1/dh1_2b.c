@@ -855,7 +855,7 @@ void func_8003EF64(void *file) {
     }
 }
 
-// NON_MATCHING: loop.c hoists all of (variant >> 4) & 3 where the original hoists only the sign extension; one saved register fewer (variant in a2/t7, the original keeps it in s0 with a copy in s4); register choices; done copied to v0 for the loop test in the original, about 215 lines
+// NON_MATCHING: registers only, about 55 lines: the original keeps type >> 8 and the variant byte in s0 (type in a2) with a second copy of the variant in s4; ours puts them in s0, a2 and t7, so left, vals and the two table pointers sit one saved register lower
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1_2b", func_8003F0E4);
 #else
@@ -910,10 +910,10 @@ void func_8003F0E4(void) {
     s32 type;
     s16 variant;
     s16 alt;
-    s32 shade;
+    u16 shade;
     u16 x, z;
-    s32 done;
-    s16 r;
+    u16 next;
+    s16 done;
 
     vals = (Unk8003F0E4_Vals *)D_800A317C->vals;
     script = vals->script;
@@ -934,24 +934,22 @@ void func_8003F0E4(void) {
             tmp /= 1024;
             obj->unkAC = tmp + ((tmp2 / 1024) << 5);
             variant = (s16)code >> 8;
-            r = func_80023E80(obj, (s32 *)&tmp, (s32 *)&tmp);
-            obj = &OBJ;
-            obj->unk2 = r;
-            obj->unk24 = (obj->unk0 >> 9) + D_800A79F0.x;
-            obj->unk26 = (obj->unk4 >> 9) + D_800A79F0.z;
-            cell = D_800A79F0.cells + D_800A79F0.w * (u16)obj->unk26 + (u16)obj->unk24;
+            OBJ.unk2 = func_80023E80(obj, (s32 *)&tmp, (s32 *)&tmp);
+            OBJ.unk24 = (OBJ.unk0 >> 9) + D_800A79F0.x;
+            OBJ.unk26 = (OBJ.unk4 >> 9) + D_800A79F0.z;
+            cell = D_800A79F0.cells + D_800A79F0.w * (u16)OBJ.unk26 + (u16)OBJ.unk24;
             type = variant;
             cell->unk4 = D_80080254[type];
             variant = code & 0xFF;
             cell->unkA = D_800A301C;
-            obj->unkB2 = D_800A301C;
+            OBJ.unkB2 = D_800A301C;
+            code = type;
             if (type < 0x30) {
                 alt = type >= 0x20 ? -1 : 0;
-                code = type;
                 do {
+                    shade = OBJ.unk28 >> 12;
                     code &= 0xF;
                     quad = (Unk8003F0E4_Quad *)&OBJ.unk2C;
-                    shade = OBJ.unk28 >> 12;
                     x = OBJ.unk0 & ~0x1FF;
                     OBJ.unk0 = x + 0x100;
                     z = OBJ.unk4 & ~0x1FF;
@@ -977,9 +975,9 @@ void func_8003F0E4(void) {
                         OBJ.unk86 = D_80080A4C[code].unk8;
                     }
                     OBJ.unkA6 = 0;
+                    quad->unk10 = D_8008055C[(variant >> 4) & 3][shade] * 44;
                     quad->unk12 = 0x300;
                     quad->unk36 = variant >> 6;
-                    quad->unk10 = D_8008055C[(variant >> 4) & 3][shade] * 44;
                     if (alt) {
                         quad->p[0].vx = quad->p[3].vx = x + D_800804BC[code].x0;
                         quad->p[0].vz = quad->p[3].vz = z + D_800804BC[code].z0;
@@ -992,14 +990,15 @@ void func_8003F0E4(void) {
                         quad->p[1].vz = quad->p[2].vz = z + D_8008041C[code].z1;
                     }
                     quad->p[0].vy = quad->p[1].vy = OBJ.unk2;
+                    quad->p[2].vy = quad->p[3].vy = D_80080574[variant & 0xF] + D_80080A18[D_800A307C];
                     quad->v[0] = &quad->p[0];
                     quad->v[1] = &quad->p[1];
                     quad->v[2] = &quad->p[2];
                     quad->v[3] = &quad->p[3];
                     quad->unk34 = 0;
-                    quad->p[2].vy = quad->p[3].vy = D_80080574[variant & 0xF] + D_80080A18[D_800A307C];
                     OBJ.unkA6 = 0;
-                    if (alt ? D_800804BC[code].next : D_8008041C[code].next) {
+                    next = alt ? D_800804BC[code].next : D_8008041C[code].next;
+                    if (next) {
                         quad->unk34 = -1;
                         if (alt) {
                             D_800A3564[D_800A301C + 1].unk28 = code = D_800804BC[code].next | (OBJ.unk28 & 0xF0FF);
