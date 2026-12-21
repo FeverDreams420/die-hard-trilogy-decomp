@@ -1432,12 +1432,6 @@ void func_80064D80(void) {
     D_800A317C->func = func_80064088;
 }
 
-INCLUDE_RODATA("asm/dh1/nonmatchings/end_3", D_8007B520);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/end_3", D_8007B52C);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/end_3", D_8007B538);
-
 typedef struct {
     u8 pad0[0x16];
     s16 unk16;
@@ -2310,10 +2304,6 @@ void func_80066C6C(Unk80066C6C *obj) {
     }
 }
 
-// NON_MATCHING: scheduling and registers only: (a << 20) >> 20 made after the unk112 call instead of before it in s0 (a temporary for the inner call result moves it but swaps s0/s1 above), and the order of the sine/cosine loads for part0/part1 (target loads sn first, into a0/a1 for part0)
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/end_3", func_80066D40);
-#else
 typedef struct {
     SVECTOR pos;
     u8 pad8[8];
@@ -2386,6 +2376,7 @@ void func_80066D40(void) {
     s32 t;
     s32 dist;
     s32 roll;
+    s32 heading;
     s16 d;
     s16 k;
     s16 n;
@@ -2415,9 +2406,10 @@ void func_80066D40(void) {
     t >>= 16;
     obj->unk116 = func_800437C8(obj->unk116, d >> 5, 2);
     obj->unk114 = func_800437C8(obj->unk114, roll, obj->unk116);
-    obj->unk112 = func_800437C8(obj->unk112, (s16)func_800296F8(2, 0x40, abs(t)), 4);
-    t = (a << 20) >> 20;
-    obj->rot.vy = func_80043814(obj->rot.vy, t, obj->unk112);
+    d = func_800296F8(2, 0x40, abs(t));
+    heading = (a << 20) >> 20;
+    obj->unk112 = func_800437C8(obj->unk112, d, 4);
+    obj->rot.vy = func_80043814(obj->rot.vy, heading, obj->unk112);
     dist = func_8002A35C((Unk8002A35C *)&obj->target, (Unk8002A35C *)&m.pos);
     switch (obj->state) {
     case 0:
@@ -2540,17 +2532,17 @@ void func_80066D40(void) {
     func_80066C6C((Unk80066C6C *)obj);
     n = -obj->rot.vy;
     obj->part0.fA = obj->part1.fA = n;
-    sn = D_800854C0[n & 0xFFF];
-    cs = D_800854C0[(n + 0x400) & 0xFFF];
-    obj->part0.x = m.pos.vx + ((sn * 128) >> 12);
+    sn = (D_800854C0[n & 0xFFF] * 128) >> 12;
+    cs = (D_800854C0[(n + 0x400) & 0xFFF] * 128) >> 12;
+    obj->part0.x = m.pos.vx + sn;
     obj->part0.y = m.pos.vy + 0x100;
-    obj->part0.z = m.pos.vz + ((cs * 128) >> 12);
+    obj->part0.z = m.pos.vz + cs;
     func_80042538(&obj->part0);
-    sn = D_800854C0[obj->part1.fA & 0xFFF];
-    cs = D_800854C0[(obj->part1.fA + 0x400) & 0xFFF];
-    obj->part1.x = m.pos.vx - ((sn * 5) >> 3);
+    sn = (D_800854C0[obj->part1.fA & 0xFFF] * 5) >> 3;
+    cs = (D_800854C0[(obj->part1.fA + 0x400) & 0xFFF] * 5) >> 3;
+    obj->part1.x = m.pos.vx - sn;
     obj->part1.y = m.pos.vy + 0x348;
-    obj->part1.z = m.pos.vz - ((cs * 5) >> 3);
+    obj->part1.z = m.pos.vz - cs;
     func_80042538(&obj->part1);
     if (obj->unk13C == 0) {
         obj->unk128 = func_80050974(&m.pos, 0x2000);
@@ -2567,11 +2559,6 @@ void func_80066D40(void) {
         func_80050158(obj->snd, obj->unk128, obj->unk12C);
     }
 }
-#endif
-
-#ifndef NON_MATCHING
-INCLUDE_RODATA("asm/dh1/nonmatchings/end_3", jtbl_8007B550);
-#endif
 
 INCLUDE_RODATA("asm/dh1/nonmatchings/end_3", D_8007B564);
 
