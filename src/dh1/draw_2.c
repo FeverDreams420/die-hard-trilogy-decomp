@@ -529,16 +529,13 @@ typedef struct {
     s16 unk350;
 } Unk80033918;
 
-// NON_MATCHING: scheduling in the setup block before the first call (rowh, the texture base load) and the alternating reload registers that follow from it
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/draw_2", func_80033918);
-#else
 extern void func_80034194(void);
 
 void func_80033918(Unk800584A4 *obj, Unk800A7A28 *info) {
     Unk8003BA6C_Task *task;
     Unk80033918 *d;
     u8 *tex;
+    s32 base;
     s16 x0, z0, x1, z1;
     s16 cx, cz;
     s16 y;
@@ -573,6 +570,7 @@ void func_80033918(Unk800584A4 *obj, Unk800A7A28 *info) {
     rowh = y >> 2;
     z1 = obj->unk54;
     d->unk34E = y >> 4;
+    base = (s32)D_800A3154;
     cx = (x0 + x1) / 2;
     cz = (z0 + z1) / 2;
     d->x = cx;
@@ -581,17 +579,17 @@ void func_80033918(Unk800584A4 *obj, Unk800A7A28 *info) {
     d->rot.vx = 0;
     d->rot.vy = 0;
     d->rot.vz = 0;
-    x0 -= cx;
     d->unk342 = obj->unk3C;
-    vstep = 8;
-    z0 -= cz;
-    d->unk346 = 4;
     d->unk344 = obj->unk3E;
-    tex = (u8 *)D_800A3154 + d->unk342;
+    x0 -= cx;
+    z0 -= cz;
+    vstep = 8;
+    d->unk346 = 4;
+    tex = (u8 *)(d->unk342 + base);
     u0 = tex[0];
-    z1 -= cz;
     v0 = tex[1];
     x1 -= cx;
+    z1 -= cz;
     r0 = (s16)func_8001E9DC(10) + 30;
     r1 = (s16)func_8001E9DC(10) + 30;
     if (x0 != x1) {
@@ -678,22 +676,24 @@ void func_80033918(Unk800584A4 *obj, Unk800A7A28 *info) {
             d->uv[i + j + 6][1] = v0 + vstep;
         }
         for (j = 0; j < 4; j++) {
+            d->vel[i + j].vx = vx0;
             d->vel[i + j].vy = r0;
             d->vel[i + j].vz = vz0;
-            d->vel[i + j].vx = vx0;
             d->vel[i + j + 4].vx = vx1;
-            d->vel[i + j + 4].vz = vz1;
             d->vel[i + j + 4].vy = r1;
+            d->vel[i + j + 4].vz = vz1;
         }
         for (j = i; j < i + 8; j++) {
             d->timer[j] = r0 + (s16)func_8001E9DC(20);
         }
         spd--;
         life -= 5;
-        r0 = (s16)func_8001E9DC(10) + life;
-        r1 = (s16)func_8001E9DC(10) + life;
-        vstep += 8;
+        r0 = func_8001E9DC(10);
+        r0 += life;
+        r1 = func_8001E9DC(10);
+        r1 += life;
         vofs += 8;
+        vstep += 8;
         if (vstep == 0x20) {
             vstep = 0x1F;
         }
@@ -717,7 +717,6 @@ void func_80033918(Unk800584A4 *obj, Unk800A7A28 *info) {
     d->scale[1] = obj->unk98;
     d->scale[2] = obj->unk9C;
 }
-#endif
 
 typedef struct {
     s16 x, y;
