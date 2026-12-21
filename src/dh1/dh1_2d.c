@@ -526,16 +526,6 @@ void func_800411E4(void) {
     list->count = 0;
 }
 
-// NON_MATCHING: the inner loop's entry jump comes from jump2 cross-jumping its duplicated exit test with
-// the bottom one, which needs the vals pointer read again after the count test (else CSE carries count
-// into the loop). The a-side second division needs its own variable (d) so its result shares the
-// divisor's register, and the s16 copy t = ang gives the sign extension in the push-apart index.
-// Left: the count test reads vals into v1 and copies it to s3 (s6 = 0 moves into the delay slot), the
-// final count store reloads D_800A317C (the original keeps vals in s3 on both paths), temporaries of
-// (sum - dist) >> 1 in other registers, and the unk2E/unkA loads swapped; 26 lines
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/dh1_2d", func_8004121C);
-#else
 void func_8004121C(void) {
     Unk80041178List *list;
     Unk80041178 *a;
@@ -555,72 +545,73 @@ void func_8004121C(void) {
     s32 ang;
     s16 t;
 
-    if (((Unk80041178List *)D_800A317C->vals)->count >= 2) {
-        list = (Unk80041178List *)D_800A317C->vals;
-        for (i = 0; i < list->count - 1; i++) {
-            a = list->entries[i].obj;
-            ay = (u16)a->y;
-            atop = ay + (u16)a->unk1C;
-            for (j = i + 1; j < list->count; j++) {
-                b = list->entries[j].obj;
-                if (b->y > atop) {
-                    continue;
+    list = (Unk80041178List *)D_800A317C->vals;
+    if (list->count < 2) {
+        list->count = 0;
+        return;
+    }
+    for (i = 0; i < list->count - 1; i++) {
+        a = list->entries[i].obj;
+        ay = (u16)a->y;
+        atop = ay + (u16)a->unk1C;
+        for (j = i + 1; j < list->count; j++) {
+            b = list->entries[j].obj;
+            if (b->y > atop) {
+                continue;
+            }
+            dist = func_8002A35C((Unk8002A35C *)a, (Unk8002A35C *)b);
+            if (dist > 800) {
+                continue;
+            }
+            ang = func_80028B04((Unk8002A35C *)a, (Unk8002A35C *)b);
+            t = ang + a->unkA;
+            c = D_800854C0[t & 0x7FF];
+            ra = c != 0 ? ((u32)a->unk18 << 12) / c : 0x200;
+            c = D_800854C0[(t + 0x400) & 0x7FF];
+            d = c != 0 ? ((u32)a->unk20 << 12) / c : 0x200;
+            if (d < ra) {
+                ra = d;
+                a->unk2E = ((t + 0x400) & 0x7FF) - 0x400;
+            } else {
+                a->unk2E = (t & 0x7FF) - 0x400;
+            }
+            t = ang + b->unkA;
+            c = D_800854C0[t & 0x7FF];
+            rb = c != 0 ? ((u32)b->unk18 << 12) / c : 0x200;
+            c = D_800854C0[(t + 0x400) & 0x7FF];
+            d = c != 0 ? ((u32)b->unk20 << 12) / c : 0x200;
+            if (d < rb) {
+                rb = d;
+                b->unk2E = ((t + 0x400) & 0x7FF) - 0x400;
+            } else {
+                b->unk2E = (t & 0x7FF) - 0x400;
+            }
+            sum = ra + rb;
+            if (dist >= sum) {
+                continue;
+            }
+            if (b->y + b->unk1C <= ay) {
+                if (a->unk32 < b->y + b->unk1C) {
+                    a->unk32 = b->y + b->unk1C;
                 }
-                dist = func_8002A35C((Unk8002A35C *)a, (Unk8002A35C *)b);
-                if (dist > 800) {
-                    continue;
-                }
-                ang = func_80028B04((Unk8002A35C *)a, (Unk8002A35C *)b);
-                t = ang + a->unkA;
-                c = D_800854C0[t & 0x7FF];
-                ra = c != 0 ? ((u32)a->unk18 << 12) / c : 0x200;
-                c = D_800854C0[(t + 0x400) & 0x7FF];
-                d = c != 0 ? ((u32)a->unk20 << 12) / c : 0x200;
-                if (d < ra) {
-                    ra = d;
-                    a->unk2E = ((t + 0x400) & 0x7FF) - 0x400;
-                } else {
-                    a->unk2E = (t & 0x7FF) - 0x400;
-                }
-                t = ang + b->unkA;
-                c = D_800854C0[t & 0x7FF];
-                rb = c != 0 ? ((u32)b->unk18 << 12) / c : 0x200;
-                c = D_800854C0[(t + 0x400) & 0x7FF];
-                d = c != 0 ? ((u32)b->unk20 << 12) / c : 0x200;
-                if (d < rb) {
-                    rb = d;
-                    b->unk2E = ((t + 0x400) & 0x7FF) - 0x400;
-                } else {
-                    b->unk2E = (t & 0x7FF) - 0x400;
-                }
-                sum = ra + rb;
-                if (dist >= sum) {
-                    continue;
-                }
-                if (b->y + b->unk1C <= ay) {
-                    if (a->unk32 < b->y + b->unk1C) {
-                        a->unk32 = b->y + b->unk1C;
-                    }
-                } else {
-                    d = (sum - dist) >> 1;
-                    t = ang;
-                    dx = (D_800854C0[t & 0xFFF] * d) >> 12;
-                    dz = (D_800854C0[(t + 0x400) & 0xFFF] * d) >> 12;
-                    a->unk2C++;
-                    a->unkA += a->unk2E;
-                    a->unk10 -= dx;
-                    a->unk14 += dz;
-                    b->unk10 += dx;
-                    b->unk14 -= dz;
-                    b->unk2C++;
-                    b->unkA += b->unk2E;
-                }
+            } else {
+                ra = sum - dist;
+                t = ang;
+                dx = (D_800854C0[t & 0xFFF] * (ra >> 1)) >> 12;
+                dz = (D_800854C0[(t + 0x400) & 0xFFF] * (ra >> 1)) >> 12;
+                a->unk2C++;
+                a->unkA += a->unk2E;
+                a->unk10 -= dx;
+                a->unk14 += dz;
+                b->unk10 += dx;
+                b->unk14 -= dz;
+                b->unk2C++;
+                b->unkA += b->unk2E;
             }
         }
     }
-    ((Unk80041178List *)D_800A317C->vals)->count = 0;
+    list->count = 0;
 }
-#endif
 
 typedef struct {
     u32 tag;
