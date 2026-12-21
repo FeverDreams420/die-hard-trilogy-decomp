@@ -2105,7 +2105,7 @@ typedef struct {
     u16 pad26;
 } Unk80029944_FT4;
 
-// NON_MATCHING: registers and scheduling; the original shifts the widths in the bone loop by a spilled count of 16 (sp+0x160, srlv) where ours uses srl, and the unused sv2 stands in for that slot; case 0 keeps part of a dead width computation; sine-table reads in the loop use la/addu
+// NON_MATCHING: registers and scheduling. In the bone loop the original shifts every width by a spilled count of 16 (sp+0x160, srlv; a variable set twice gives this, a single set folds back to srl), and reads D_800854C0[(relyaw + 0x400) & 0x7FF] through an address moved out of the loop (sp+0x168). Case 0 also computes the usual width and its w < 2 clamp without using it, which leaves the mult and three loads. The locals between unused and the spills are 40 bytes shorter up to shcol (sp+0x80) and center (sp+0x88)
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_8002501C);
 #else
