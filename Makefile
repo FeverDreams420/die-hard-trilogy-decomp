@@ -54,7 +54,7 @@ CASFLAGS := $(ASFLAGS) -O1
 # 0x80044844 copies "GROUP" with lw/lh, DH1 0x800204F0 a 7-byte string);
 # the other files keep -fno-builtin until one of them shows the same.
 BUILTIN  := -fno-builtin
-$(BUILD)/src/dh1/main.c.o $(BUILD)/src/dh1/dh1.c.o $(BUILD)/src/dh1/draw.c.o \
+$(BUILD)/src/dh1/main.c.o $(BUILD)/src/dh1/dh1.c.o $(BUILD)/src/dh1/draw.c.o $(BUILD)/src/dh1/draw_2.c.o \
 $(BUILD)/src/dh1/dh1_2.c.o $(BUILD)/src/dh1/dh1_2b.c.o $(BUILD)/src/dh1/dh1_2c.c.o \
 $(BUILD)/src/dh1/dh1_2d.c.o $(BUILD)/src/dh1/dh1_2e.c.o $(BUILD)/src/dh1/dh1_2f.c.o \
 $(BUILD)/src/dh1/dh1_3.c.o $(BUILD)/src/dh1/end.c.o \

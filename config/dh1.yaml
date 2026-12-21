@@ -41,6 +41,7 @@ segments:
       - [0x1770, c, main]         # main loop, tasks, pools (0x8001E470)
       - [0x4564, c, dh1]          # game code (0x80021264)
       - [0xE974, c, draw]         # textured/lit polygon drawing (0x8002B674)
+      - [0x16C18, c, draw_2]      # game code (0x80033918)
       - [0x1CB58, c, dh1_2]       # game code (0x80039858)
       - [0x214D0, c, dh1_2b]      # game code (0x8003E1D0)
       - [0x23460, c, dh1_2c]      # game code (0x80040160)
@@ -55,6 +56,7 @@ segments:
       - [0x5D9E4, .rodata, main]
       - [0x5DB48, .rodata, dh1]     # (0x8007A848)
       - [0x5DBDC, .rodata, draw]    # (0x8007A8DC)
+      - [0x5DBF4, .rodata, draw_2]  # (0x8007A8F4)
       - [0x5DCE0, .rodata, dh1_2]   # (0x8007A9E0)
       - [0x5DEFC, .rodata, dh1_2b]  # (0x8007ABFC)
       - [0x5DF90, .rodata, dh1_2c]  # (0x8007AC90)
@@ -74,6 +76,7 @@ segments:
       - [0x85CEC, .sdata, main]     # small data from $gp (0x800A29EC); tools/sdata_split.py
       - [0x85D10, .sdata, dh1]      # (0x800A2A10)
       - [0x85D80, .sdata, draw]     # (0x800A2A80)
+      - [0x85D90, .sdata, draw_2]   # (0x800A2A90)
       - [0x85DA8, .sdata, dh1_2]    # (0x800A2AA8)
       - [0x85DB8, .sdata, dh1_2d]   # (0x800A2AB8)
       - [0x85DCC, .sdata, dh1_2e]   # (0x800A2ACC)
