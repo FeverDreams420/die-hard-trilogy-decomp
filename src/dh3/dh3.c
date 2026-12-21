@@ -14475,10 +14475,6 @@ s16 func_80063018(ScoreTable *t, u32 score, char *name) {
     return ret;
 }
 
-// NON_MATCHING: register allocation: t in s6 not fp, y spilled instead of sy, a2/a3 swap in colour math
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_800631A8);
-#else
 extern s16 D_80094174[];
 extern s32 D_800B5F64;
 extern u8 D_800B56D0[];
@@ -14497,9 +14493,9 @@ void func_800631A8(ScoreTable *t, s16 time) {
     u32 prev;
     s16 rank;
     s32 h;
-    s32 sy2;
     s32 sy;
     ScoreEntry *e;
+    s32 sy2;
     s16 cur;
     s16 a, b;
     s16 y;
@@ -14511,37 +14507,40 @@ void func_800631A8(ScoreTable *t, s16 time) {
     y0 = func_80071B7C(0x4A, 0x10E, time) - 16;
     h = (s16)func_80071B7C(0x400, 0x1FA0, time);
     cur = t->head;
-    n = 0;
     sy = (h * 0x800) >> 12;
+    n = 0;
     sy2 = sy;
 loop:
-    a = i * 17 + D_800B5F64;
-    b = (i + 1) * 17 + D_800B5F64;
-    top[0] = ((tbl[(a * 16) & 0xFF0] * 127) >> 12) + 127;
-    top[1] = ((tbl[(a * 19) & 0xFFF] * 127) >> 12) + 127;
-    top[2] = ((tbl[(a * 6) & 0xFFE] * 127) >> 12) + 127;
-    bottom[0] = ((tbl[(b * 16) & 0xFF0] * 127) >> 12) + 127;
-    bottom[1] = ((tbl[(b * 19) & 0xFFF] * 127) >> 12) + 127;
-    bottom[2] = ((tbl[(b * 6) & 0xFFE] * 127) >> 12) + 127;
-    y = y0 + ((h * i * 61) >> 12);
-    e = &t->e[cur];
-    if (prev != e->score) {
-        func_8007633C(0x14, y, rank, 0x700, sy, top, bottom);
-        prev = e->score;
-        func_80076270(0x4E, y, prev, 0x400, sy, top, bottom, 10);
-        rank++;
+    // FAKE: one pass per row; the extra loop level only sets the register order (y, cur, t)
+    while (1) {
+        a = i * 17 + D_800B5F64;
+        top[0] = ((tbl[(a * 16) & 0xFF0] * 127) >> 12) + 127;
+        top[1] = ((tbl[(a * 19) & 0xFFF] * 127) >> 12) + 127;
+        b = (i + 1) * 17 + D_800B5F64;
+        top[2] = ((tbl[(a * 6) & 0xFFE] * 127) >> 12) + 127;
+        bottom[0] = ((tbl[(b * 16) & 0xFF0] * 127) >> 12) + 127;
+        bottom[1] = ((tbl[(b * 19) & 0xFFF] * 127) >> 12) + 127;
+        bottom[2] = ((tbl[(b * 6) & 0xFFE] * 127) >> 12) + 127;
+        y = y0 + ((h * i * 61) >> 12);
+        e = &t->e[cur];
+        if (prev != e->score) {
+            func_8007633C(0x14, y, rank, 0x700, sy, top, bottom);
+            prev = e->score;
+            func_80076270(0x4E, y, prev, 0x400, sy, top, bottom, 10);
+            rank++;
+        }
+        if (cur == t->last && (D_800B5F64 & 8)) {
+            func_800758C0(0xDC, y, e->name, 0x800, sy, D_800B56D0, D_800B56D0);
+        } else {
+            func_800758C0(0xDC, y, t->e[cur].name, 0x800, sy2, top, bottom);
+        }
+        i++;
+        cur = t->e[cur].next;
+        if (++n < 10)
+            goto loop;
+        break;
     }
-    if (cur == t->last && (D_800B5F64 & 8)) {
-        func_800758C0(0xDC, y, e->name, 0x800, sy, D_800B56D0, D_800B56D0);
-    } else {
-        func_800758C0(0xDC, y, t->e[cur].name, 0x800, sy2, top, bottom);
-    }
-    i++;
-    cur = t->e[cur].next;
-    if (++n < 10)
-        goto loop;
 }
-#endif
 
 typedef struct {
     s16 unk0;
