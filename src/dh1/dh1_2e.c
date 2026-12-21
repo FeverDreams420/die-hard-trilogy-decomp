@@ -3557,10 +3557,6 @@ s16 func_80048BD4(Unk80045164 *obj) {
     return -1;
 }
 
-INCLUDE_RODATA("asm/dh1/nonmatchings/dh1_2e", D_8007AEB0);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/dh1_2e", D_8007AEC0);
-
 extern s16 D_800A336C;
 extern s16 D_800A61B0[];
 extern void func_80039858(void);
@@ -3925,10 +3921,6 @@ void func_800499A4(u8 *c0, u8 *c1) {
     D_800A3374 = p;
 }
 
-// NON_MATCHING: registers only: b gets a0 instead of t0; in the first prim loop v is read with lh instead of lhu and the uv/pos loads come in a different order (u and n change registers); the mod-11 block uses a1 for k instead of v1/a0 and t0 for v instead of v0
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/dh1_2e", func_80049C9C);
-#else
 /* A texture entry: 44 bytes, clut at +2 and tpage at +6. */
 typedef struct {
     u16 unk0;
@@ -3949,6 +3941,10 @@ void func_800546EC(short x, short y, unsigned int value, int d, int a, int b, in
 
 extern u32 PadRead(int id);
 
+INCLUDE_SDATA("asm/dh1/nonmatchings/dh1_2e", D_800A2ACC);
+
+INCLUDE_SDATA("asm/dh1/nonmatchings/dh1_2e", D_800A2AD0);
+
 void func_80049C9C(void) {
     Unk800498B0_Data *data = (Unk800498B0_Data *)D_800A317C->vals;
     s16 pos[4][2] = { { 10, 10 }, { 26, 10 }, { 10, 26 }, { 26, 26 } };
@@ -3960,7 +3956,7 @@ void func_80049C9C(void) {
     s16 r, g, b;
     s16 i, n, idx;
     s16 u;
-    s32 v;
+    s16 v;
     s32 s, c, a, k;
     SVECTOR unused;
 
@@ -4027,19 +4023,19 @@ void func_80049C9C(void) {
     if (player->unkF2 != 0 || (data->unk44 & 4)) {
         for (i = 0; i < 4; i++) {
             r = pos[i][0];
-            g = pos[i][1] + 8;
-            u = uv[i][0];
-            v = uv[i][1];
+            b = uv[i][0];
             n = D_80080D38[player->unkF2][i];
+            g = pos[i][1] + 8;
+            v = uv[i][1];
             p->x0 = p->x2 = r;
             p->x1 = p->x3 = r + 16;
             p->v0 = p->v1 = v;
             p->v2 = p->v3 = v + 16;
             p->y0 = p->y1 = g;
             p->y2 = p->y3 = g + 16;
-            u += n << 5;
-            p->u0 = p->u2 = u;
-            p->u1 = p->u3 = u + 16;
+            b += n << 5;
+            p->u0 = p->u2 = b;
+            p->u1 = p->u3 = b + 16;
             p->tpage = TEX[35 + n].tpage;
             p->clut = TEX[35 + n].clut;
             setlen(p, 9);
@@ -4137,17 +4133,16 @@ void func_80049C9C(void) {
             p->y2 = 0x22 + s;
             p->y1 = 0x22 - s;
             p->y0 = 0x22 - c;
-            k = D_801D2068.unk10.log[idx][0];
-            k %= 11;
-            u = (k & 7) << 5;
+            n = D_801D2068.unk10.log[idx][0] % 11;
+            u = (n & 7) << 5;
             p->u1 = p->u3 = u;
             p->u0 = p->u2 = u | 0x1F;
-            v = ((k >> 3) << 5) - 0x60;
+            v = ((n >> 3) << 5) - 0x60;
             p->v0 = p->v1 = v;
             p->v2 = p->v3 = v | 0x1F;
-            k += 40;
-            p->tpage = TEX[k].tpage;
-            p->clut = TEX[k].clut;
+            n += 40;
+            p->tpage = TEX[n].tpage;
+            p->clut = TEX[n].clut;
             setlen(p, 9);
             setcode(p, 0x2D);
             addPrim(D_800A32E4, p);
@@ -4159,15 +4154,6 @@ void func_80049C9C(void) {
     }
     D_800A3374 = p;
 }
-#endif
-
-INCLUDE_SDATA("asm/dh1/nonmatchings/dh1_2e", D_800A2ACC);
-
-INCLUDE_SDATA("asm/dh1/nonmatchings/dh1_2e", D_800A2AD0);
-
-INCLUDE_SDATA("asm/dh1/nonmatchings/dh1_2e", D_800A2AD4);
-
-INCLUDE_SDATA("asm/dh1/nonmatchings/dh1_2e", D_800A2AD8);
 
 int func_8004A7C4(int a, int b, int c) {
     int t;
