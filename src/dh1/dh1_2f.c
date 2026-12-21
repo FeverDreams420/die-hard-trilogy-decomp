@@ -1520,10 +1520,6 @@ void func_80055298(Unk80055298 *obj) {
     }
 }
 
-// NON_MATCHING: y is kept on the stack in the original (menu must outrank y in allocation), registers and scheduling (258 lines)
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/dh1_2f", func_8005543C);
-#else
 typedef struct {
     char text[0x20];
     s16 type;
@@ -1567,35 +1563,36 @@ extern u8 D_800A2A3C[];
 extern char D_800A2B2C[];
 extern char D_800A2B30[];
 extern s16 D_801C1ED4[];
-extern s16 D_801C1EE8;
 extern s16 D_801C1EEC;
 extern s16 D_800A3354;
 extern s16 D_800A3334;
 extern void func_80054940(s16 x, s16 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
 extern void func_800545BC(short x, short y, int value, int d, int a, u8 *b, u8 *c);
 
-s16 func_8005543C(void *arg, s32 shadow) {
-    Unk8005543C *menu = arg;
+s16 func_8005543C(Unk8005543C *menu, s32 shadow) {
+    s16 sh = shadow;
     Unk8005543C_Def *def = menu->def;
     u8 c0[4];
     u8 c1[4];
+    u8 unused[4];
     s32 params[6];
-    VECTOR unused;
+    s16 *scale;
     u8 *a;
     u8 *b;
-    char *s;
     s16 x;
     s16 y;
     s16 sc;
-    s16 h;
+    s32 h;
+    s16 *cur;
     s16 on;
     s16 i;
-    s16 sh = shadow;
 
     x = def->x;
     y = def->y;
-    func_80053864(D_800A3334 >> 1, y, def->title, (D_800854C0[menu->unk36] * 7) >> 4, 0x600, D_800A2A5C, D_800A2A64);
+    sc = (D_800854C0[menu->unk36] * 7) >> 4;
+    func_80053864(D_800A3334 >> 1, y, def->title, sc, 0x600, D_800A2A5C, D_800A2A64);
     y += 0x2C;
+    scale = D_800854C0;
     for (i = 0; i < 5; i++) {
         if (&def->items[i] == NULL || def->items[i].text[0] == 0) {
             break;
@@ -1607,6 +1604,7 @@ s16 func_8005543C(void *arg, s32 shadow) {
             a = D_800A2A5C;
             b = D_800A2A64;
             break;
+        case 0:
         default:
             b = D_800A2A60;
             a = D_800A2A60;
@@ -1623,11 +1621,11 @@ s16 func_8005543C(void *arg, s32 shadow) {
         } else {
             menu->flash[i] = 0;
         }
-        sc = (D_800854C0[menu->unk36] * def->unk4) >> 12;
+        sc = (scale[menu->unk36] * def->unk4) >> 12;
         switch ((u16)def->items[i].type) {
         case 0xFFFD:
-            h = def->unk6;
             D_800A3354 = def->unk1C;
+            h = def->unk6;
             func_80053864(x, y, def->items[i].text, sc, h, c0, c1);
             func_800544A8(x + 4, y + 2, def->items[i].text, sc, h, D_800A2A58, D_800A2A58);
             func_800545BC(x + 0x78, y, D_800A350C->unk1780 + 1, sc, h, c0, c1);
@@ -1635,7 +1633,8 @@ s16 func_8005543C(void *arg, s32 shadow) {
             break;
         case 0xFFFE:
             func_80053864(0xA0, y, def->items[i].text, sc, def->unk6, c0, c1);
-            func_800545BC(0xFE, y, D_801C1EE8, sc, def->unk6, D_800A2A4C, D_800A2A54);
+            cur = &D_801C1ED4[10];
+            func_800545BC(0xFE, y, *cur, sc, def->unk6, D_800A2A4C, D_800A2A54);
             if (menu->sel[i] == 1) {
                 if (*D_800A343C & 0x2000) {
                     D_801C1ED4[def->items[i].unk28]++;
@@ -1644,12 +1643,12 @@ s16 func_8005543C(void *arg, s32 shadow) {
                     D_801C1ED4[def->items[i].unk28]--;
                 }
                 if (*D_800A343C & 0x40) {
+                    params[0] = D_801C1ED4[def->items[i].unk28];
                     params[1] = 0x3FFF;
                     params[2] = 0;
                     params[3] = D_801C1EEC;
                     params[4] = 0;
                     params[5] = 0;
-                    params[0] = D_801C1ED4[def->items[i].unk28];
                     func_8004FB78(params);
                 }
             }
@@ -1661,21 +1660,20 @@ s16 func_8005543C(void *arg, s32 shadow) {
             func_800544A8(x + 4, y + 2, def->items[i].text, sc, def->unk6, D_800A2A58, D_800A2A58);
             if (D_801C1ED4[def->items[i].unk28] != 0) {
                 func_80053864(0xFE, y, D_800A2B2C, sc, def->unk6, D_800A2A30, D_800A2A48);
-                s = D_800A2B2C;
+                func_800544A8(0x102, y + 2, D_800A2B2C, sc, def->unk6, D_800A2A58, D_800A2A58);
             } else {
                 func_80053864(0xFE, y, D_800A2B30, sc, def->unk6, D_800A2A30, D_800A2A3C);
-                s = D_800A2B30;
+                func_800544A8(0x102, y + 2, D_800A2B30, sc, def->unk6, D_800A2A58, D_800A2A58);
             }
-            func_800544A8(0x102, y + 2, s, sc, def->unk6, D_800A2A58, D_800A2A58);
             if (menu->sel[i] == 1) {
                 on = 0;
                 if (*D_800A343C & 0x2000) {
-                    on = -1;
                     D_801C1ED4[def->items[i].unk28] = -1;
+                    on = -1;
                 }
                 if (*D_800A343C & 0x8000) {
-                    on = -1;
                     D_801C1ED4[def->items[i].unk28] = 0;
+                    on = -1;
                 }
                 if (on != 0) {
                     params[0] = 0x1F;
@@ -1706,7 +1704,8 @@ s16 func_8005543C(void *arg, s32 shadow) {
             }
             break;
         }
-        y = y + 1 + ((def->unk6 * 15) >> 9);
+        y++;
+        y += (def->unk6 * 15) >> 9;
     }
     if (menu->unk3E != 0) {
         if (menu->unk36 > 0) {
@@ -1722,7 +1721,6 @@ s16 func_8005543C(void *arg, s32 shadow) {
     }
     return y;
 }
-#endif
 
 extern Unk800A8078 D_800A8078[2];
 extern volatile s32 D_800A31F4;
@@ -1884,7 +1882,6 @@ extern s32 D_80084DD0[];
 extern u8 D_80084B64[];
 extern void func_80067E20(void);
 extern s32 func_80067EA0(void);
-extern s16 func_8005543C(void *arg, s32 shadow);
 
 void func_800562CC(void) {
     Unk800562CC *d = (Unk800562CC *)D_800A317C->vals;
@@ -1951,7 +1948,7 @@ void func_800562CC(void) {
         D_80084DD0[0] = D_800A350C->unk1784;
         D_80084DD0[12] = D_800A350C->unk1786;
         D_80084DD0[36] = D_800A350C->unk1788;
-        y = func_8005543C(d, -1);
+        y = func_8005543C((Unk8005543C *)d, -1);
         if (d->unk3E == 0) {
             func_80055EEC((MenuObj *)d, -1, y, -1);
         }
