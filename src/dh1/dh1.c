@@ -516,8 +516,6 @@ void func_80021554(void) {
     D_800A317C = t->prev;
 }
 
-INCLUDE_RODATA("asm/dh1/nonmatchings/dh1", D_8007A85C);
-
 extern void func_80021554(void);
 
 void func_80021698(s16 mask) {
@@ -2105,10 +2103,6 @@ typedef struct {
     u16 pad26;
 } Unk80029944_FT4;
 
-// NON_MATCHING: registers and scheduling. In the bone loop the original shifts every width by a spilled count of 16 (sp+0x160, srlv; a variable set twice gives this, a single set folds back to srl), and reads D_800854C0[(relyaw + 0x400) & 0x7FF] through an address moved out of the loop (sp+0x168). Case 0 also computes the usual width and its w < 2 clamp without using it, which leaves the mult and three loads. The locals between unused and the spills are 40 bytes shorter up to shcol (sp+0x80) and center (sp+0x88)
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_8002501C);
-#else
 typedef struct {
     SVECTOR v[26];
     s16 heading;
@@ -2173,56 +2167,53 @@ extern void SetPolyFT4(void *p);
 extern void SetSemiTrans(void *p, s32 abe);
 extern s16 func_80028C78(Vec32 *a, Vec32 *b);
 
-s16 func_8002501C(void *obj, void *model, s16 fade, s32 shadow, Anim *anim) {
+s16 func_8002501C(SVECTOR *pos, SVECTOR *rot, s16 fade, u16 shadow, Anim *anim) {
     VECTOR a;
     VECTOR b;
     VECTOR c;
     u8 col[4];
     VECTOR unused = {0x1800, 0x1800, 0x1800};
     s16 ys[16];
-    VECTOR d0;
-    VECTOR d1;
-    SVECTOR sv;
-    SVECTOR sv2;
+    SVECTOR unused2;
     Unk8002501C_Col shcol;
     Unk8002501C_Center center;
-    SVECTOR *pos = (SVECTOR *)obj;
-    SVECTOR *rot = (SVECTOR *)model;
+    VECTOR unused3;
+    VECTOR unused4;
+    VECTOR unused5;
+    s16 ret;
+    s16 relyaw;
+    u32 scale;
+    Unk8002501C_Bone *bone;
+    s16 n;
+    u32 headZ2;
+    u32 headZ;
+    s16 sn, cs;
+    s16 headTex;
+    s16 mirror;
+    s16 depth;
+    s16 limb;
     Unk8002501C_AnimData *data;
     Unk8002501C_AnimData *prev;
     SVECTOR *pose;
-    Unk8002501C_Bone *bone;
     Unk80029944_FT4 *p;
     Unk80029944_FT4 *q;
     Unk80029944_FT4 *sh;
     s32 *z;
     u8 *tex;
+    u8 *tex2;
     u32 *ot;
     u32 t;
-    u32 scale;
-    u32 headZ;
-    u32 headZ2;
-    s32 ax0;
-    s32 d;
-    s32 w;
-    s32 w2;
+    Vec32 *vp;
+    u16 shift;
+    s32 yaw, heading, turn;
+    s32 w, w2;
     s32 len;
+    s32 kx, fy2, ey2;
     s16 t0, t1;
-    s16 lo, hi;
-    s16 *wob;
+    s16 lo;
+    s16 wy;
     s16 i;
-    s16 n;
-    s16 frame;
-    s16 next;
-    s16 ret;
-    s16 depth;
-    s16 sh0;
-    s16 relyaw;
-    s16 headTex;
-    s16 mirror;
-    s16 sn, cs;
-    s16 limb;
-    s16 c0;
+    s16 frame, next;
     s16 dx, dy;
     s16 dx2, dy2;
     s16 ex, ey;
@@ -2233,9 +2224,8 @@ s16 func_8002501C(void *obj, void *model, s16 fade, s32 shadow, Anim *anim) {
 
     n = 0;
     headZ2 = 0x200;
-    shcol = D_800A2A7C;
     headZ = 0x200;
-    sh0 = shadow;
+    shcol = D_800A2A7C;
     if (anim->unk1E != 0) {
         return 2;
     }
@@ -2254,8 +2244,8 @@ s16 func_8002501C(void *obj, void *model, s16 fade, s32 shadow, Anim *anim) {
     t = anim->time % data->period;
     frame = (t / data->frameTime) % data->frames;
     pose = data->frame[frame].v;
-    D_800A2EFC = ((t % data->frameTime) * data->scale) >> 12;
     next = (u32)(frame + 1) % data->frames;
+    D_800A2EFC = ((t % data->frameTime) * data->scale) >> 12;
     if (anim->unk16 == 1) {
         anim->unk16 = 2;
         anim->unk18 = next;
@@ -2265,8 +2255,8 @@ s16 func_8002501C(void *obj, void *model, s16 fade, s32 shadow, Anim *anim) {
         prev = (Unk8002501C_AnimData *)D_800A353C[anim->prevId].p;
         t = anim->prevTime % prev->period;
         frame = (t / prev->frameTime) % prev->frames;
-        D_800A2EFC = ((t % prev->frameTime) * prev->scale) >> 12;
         next = (u32)(frame + 1) % prev->frames;
+        D_800A2EFC = ((t % prev->frameTime) * prev->scale) >> 12;
         z = (s32 *)D_801FBFC8;
         i = 12;
         do {
@@ -2280,7 +2270,8 @@ s16 func_8002501C(void *obj, void *model, s16 fade, s32 shadow, Anim *anim) {
         data = (Unk8002501C_AnimData *)D_800A353C[anim->id].p;
         pose = D_801FBFC8;
         D_800A2EFC = anim->unk10;
-        next = ((anim->time % data->period) / data->frameTime) % data->frames;
+        t = anim->time % data->period;
+        next = (t / data->frameTime) % data->frames;
     }
     gteMIMefunc(D_800A351C, pose, 0x1A, 0x1000 - D_800A2EFC);
     gteMIMefunc(D_800A351C, data->frame[next].v, 0x1A, D_800A2EFC);
@@ -2303,11 +2294,7 @@ s16 func_8002501C(void *obj, void *model, s16 fade, s32 shadow, Anim *anim) {
     if (a.vz > 0x3000) {
         return 6;
     }
-    ax0 = a.vx;
-    if (ax0 < 0) {
-        ax0 = -ax0;
-    }
-    if ((a.vz * 0x2328) >> 12 < ax0) {
+    if (((a.vx < 0) ? -a.vx : a.vx) > ((a.vz * 0x2328) >> 12)) {
         return 3;
     }
     D_800A326C = (a.vz >> 4) - 8;
@@ -2340,56 +2327,61 @@ s16 func_8002501C(void *obj, void *model, s16 fade, s32 shadow, Anim *anim) {
     ClearOTagR((u32 *)D_800A2FAC, 6);
     p = (Unk80029944_FT4 *)D_800A30A4;
     if (D_800A30EC == 0) {
-        if (a.vz >> 3 > D_800A2A22) {
-            c0 = 0x100 - ((a.vz >> 3) - D_800A2A22);
-            if (c0 > 0x80) {
-                c0 = 0x80;
+        if ((a.vz >> 3) > D_800A2A22) {
+            fade = 0x100 - ((a.vz >> 3) - D_800A2A22);
+            if (fade > 0x80) {
+                fade = 0x80;
             }
-            if (c0 <= 0) {
+            if (fade <= 0) {
                 return 6;
             }
         } else {
-            c0 = 0x80;
+            fade = 0x80;
         }
-        col[0] = c0;
-        col[1] = c0;
-        col[2] = c0;
+        col[0] = fade;
+        col[1] = fade;
+        col[2] = fade;
     } else {
         if (fade < 0x20) {
             return 6;
         }
-        col[0] = (u16)fade >> 5;
-        col[1] = (u16)fade >> 5;
-        col[2] = (u16)fade >> 5;
+        col[0] = fade >> 5;
+        col[1] = fade >> 5;
+        col[2] = fade >> 5;
     }
     scale = ((a.vz >> 1) + 0x1000000) / a.vz;
     relyaw = rot->vy - D_800A2FC6;
-    bone = (Unk8002501C_Bone *)D_8007FC48;
-    i = (relyaw + (data->frame[frame].heading + 0x800) + (anim->unk1C + 0x100)) >> 9 & 7;
-    center.x = D_800A3334 >> 1;
-    mirror = D_800A2A74[i];
-    center.x = D_800A2FE4;
-    center.y = D_800A33C4 >> 1;
-    center.y = D_800A2FF4;
-    headTex = D_800A2A6C[i] * 44;
     scale = (scale * D_800A33B4 + 0x80) >> 8;
+    wy = (relyaw + 0x400) & 0x7FF;
+    yaw = relyaw;
+    heading = (data->frame + frame)->heading + 0x800;
+    turn = anim->unk1C + 0x100;
+    i = ((yaw + heading + turn) >> 9) & 7;
+    headTex = D_800A2A6C[i] * 44;
+    mirror = D_800A2A74[i];
+    center.x = D_800A3334 >> 1;
+    center.y = D_800A33C4 >> 1;
+    center.x = D_800A2FE4;
+    center.y = D_800A2FF4;
     sn = D_800854C0[(rot->vy + 0x400) & 0xFFF];
     cs = D_800854C0[(rot->vy + 0x800) & 0xFFF];
+    bone = (Unk8002501C_Bone *)D_8007FC48;
+    vp = &D_801D2058;
     if (anim->unk2D == 2) {
         bone = (Unk8002501C_Bone *)D_8007F9A8;
     }
     if (anim->unk2D == 4) {
         bone = (Unk8002501C_Bone *)D_8007FDB4;
     }
+    shift = 16;
     D_800A326C = 0;
     if (D_801C1EF2 != 0) {
         limb = 200;
     } else {
         limb = anim->unk2C;
     }
-    wob = &D_800854C0[(relyaw + 0x400) & 0x7FF];
     for (; bone->a != (SVECTOR *)-1; bone++) {
-        switch (bone->type - 1) {
+        switch ((s16)(bone->type - 1)) {
         case 1:
             RotTrans(&D_800A351C[4], &c, &D_800A3394);
             RotTrans(&D_800A351C[8], &a, &D_800A3394);
@@ -2398,21 +2390,20 @@ s16 func_8002501C(void *obj, void *model, s16 fade, s32 shadow, Anim *anim) {
             RotTrans(&D_800A351C[0], &a, &D_800A3394);
             RotTrans(&D_800A351C[1], &b, &D_800A3394);
             func_800241BC(&D_800A351C[13].vx, &D_800A351C[12].vx, 0x125C, &D_800A34B4.vx);
-            q = p;
+            q = p++;
             RotTrans(&D_800A34B4, &b, &D_800A3394);
-            p++;
             if (b.vz == 0) {
                 break;
             }
-            a.vx = (D_800A33B4 * b.vx) / b.vz + center.x;
-            a.vy = (D_800A33B4 * b.vy) / b.vz + center.y;
+            a.vx = D_800A33B4 * b.vx / b.vz + center.x;
+            a.vy = D_800A33B4 * b.vy / b.vz + center.y;
             func_800241BC(&D_800A351C[13].vx, &D_800A351C[12].vx, 0x658, &D_800A34B4.vx);
             RotTrans(&D_800A34B4, &b, &D_800A3394);
             if (b.vz == 0) {
                 break;
             }
-            b.vx = (D_800A33B4 * b.vx) / b.vz + center.x;
-            b.vy = (D_800A33B4 * b.vy) / b.vz + center.y;
+            b.vx = D_800A33B4 * b.vx / b.vz + center.x;
+            b.vy = D_800A33B4 * b.vy / b.vz + center.y;
             func_800241BC(&D_800A351C[13].vx, &D_800A351C[12].vx, 0, &D_800A34B4.vx);
             RotTrans(&D_800A34B4, &c, &D_800A3394);
             if (c.vz == 0) {
@@ -2420,13 +2411,13 @@ s16 func_8002501C(void *obj, void *model, s16 fade, s32 shadow, Anim *anim) {
             }
             dx = b.vx - a.vx;
             dy = b.vy - a.vy;
-            c.vx = (D_800A33B4 * c.vx) / c.vz + center.x;
-            c.vy = (D_800A33B4 * c.vy) / c.vz + center.y;
+            c.vx = D_800A33B4 * c.vx / c.vz + center.x;
+            c.vy = D_800A33B4 * c.vy / c.vz + center.y;
             len = SquareRoot0(dx * dx + dy * dy);
             if (len == 0) {
                 break;
             }
-            w = (limb * scale + 0x8000) >> 16;
+            w = (limb * scale + 0x8000) >> shift;
             if (w < 3) {
                 w = 3;
             }
@@ -2439,55 +2430,56 @@ s16 func_8002501C(void *obj, void *model, s16 fade, s32 shadow, Anim *anim) {
             if (w2 > 160) {
                 w2 = 160;
             }
-            w2 = (w2 * scale + 0x8000) >> 16;
-            if (w2 < 3) {
-                w2 = 3;
+            w = (w2 * scale + 0x8000) >> shift;
+            if (w < 3) {
+                w = 3;
             }
-            fx = dx * w2 / len;
-            fy = dy * w2 / len;
-            q->x0 = a.vx - fy;
+            fx = dx * w / len;
+            fy = dy * w / len;
+            fy2 = fy;
+            q->x0 = a.vx - fy2;
             q->y0 = fx + a.vy;
-            q->x1 = a.vx + fy;
+            q->x1 = a.vx + fy2;
             q->y1 = a.vy - fx;
-            q->x2 = p->x0 = b.vx - ey;
-            q->y2 = p->y0 = b.vy + ex;
-            q->x3 = p->x1 = b.vx + ey;
-            q->y3 = p->y1 = b.vy - ex;
-            k = (fy * 0xDAC0) >> 16;
-            p->x2 = c.vx - k;
+            ey2 = ey;
+            p->x0 = (q->x2 = b.vx - ey2);
+            p->y0 = (q->y2 = b.vy + ex);
+            p->x1 = (q->x3 = b.vx + ey2);
+            p->y1 = (q->y3 = b.vy - ex);
+            kx = (fy2 * 0xDAC0) >> 16;
+            p->x2 = c.vx - kx;
             m = (fx * 0x36B) >> 10;
             p->y2 = m + c.vy;
-            p->x3 = c.vx + k;
+            p->x3 = c.vx + kx;
             p->y3 = c.vy - m;
             tex = (u8 *)D_800A3154 + anim->unk22;
             *(u32 *)&q->u0 = *(u32 *)tex;
             *(u32 *)&q->u1 = *(u32 *)(tex + 0x14);
             *(u16 *)&q->u2 = *(u16 *)(tex + 8);
             *(u16 *)&q->u3 = *(u16 *)(tex + 0xC);
-            tex = (u8 *)D_800A3154 + anim->unk24;
-            *(u32 *)&p->u0 = *(u32 *)(tex + 0x58);
-            *(u32 *)&p->u1 = *(u32 *)(tex + 0x6C);
-            *(u16 *)&p->u2 = *(u16 *)(tex + 0x60);
-            *(u16 *)&p->u3 = *(u16 *)(tex + 0x64);
+            tex2 = (u8 *)D_800A3154 + anim->unk24;
+            *(u32 *)&p->u0 = *(u32 *)(tex2 + 0x58);
+            *(u32 *)&p->u1 = *(u32 *)(tex2 + 0x6C);
+            *(u16 *)&p->u2 = *(u16 *)(tex2 + 0x60);
+            *(u16 *)&p->u3 = *(u16 *)(tex2 + 0x64);
             *(u32 *)&q->r0 = *(u32 *)col;
             SetPolyFT4(q);
             *(u32 *)&p->r0 = *(u32 *)col;
             SetPolyFT4(p);
-            AddPrim(D_800A2FAC + 8, p);
-            p++;
+            AddPrim(D_800A2FAC + 8, p++);
             relyaw &= 0xFFF;
             if (relyaw > 0x1A8 && relyaw < 0xE58) {
                 if (anim->unk28 != 0) {
                     lo = relyaw - 0x258;
-                    hi = relyaw + 0x258;
                     if (lo < 0x400) {
                         lo = 0x400;
                     }
                     t0 = (((D_800854C0[lo & 0xFFF] >> 1) * 0x7D) >> 8) + 0x800;
-                    if (hi > 0xC00) {
-                        hi = 0xC00;
+                    lo = relyaw + 0x258;
+                    if (lo > 0xC00) {
+                        lo = 0xC00;
                     }
-                    t1 = (((D_800854C0[hi & 0xFFF] >> 1) * 0x7D) >> 8) + 0x800;
+                    t1 = (((D_800854C0[lo & 0xFFF] >> 1) * 0x7D) >> 8) + 0x800;
                     p->x0 = func_800296F8(q->x0, q->x1, t0);
                     p->y0 = func_800296F8(q->y0, q->y1, t0);
                     p->x1 = func_800296F8(q->x0, q->x1, t1);
@@ -2503,8 +2495,7 @@ s16 func_8002501C(void *obj, void *model, s16 fade, s32 shadow, Anim *anim) {
                     *(u16 *)&p->u3 = *(u16 *)(tex + 0xC);
                     *(u32 *)&p->r0 = *(u32 *)col;
                     SetPolyFT4(p);
-                    AddPrim(D_800A2FAC + 8, p);
-                    p++;
+                    AddPrim(D_800A2FAC + 8, p++);
                 }
             }
             AddPrim(D_800A2FAC + 8, q);
@@ -2518,20 +2509,20 @@ s16 func_8002501C(void *obj, void *model, s16 fade, s32 shadow, Anim *anim) {
             if (len == 0) {
                 break;
             }
-            w = ((bone->width + ((*wob * bone->wobble) >> 12)) * scale + 0x8000) >> 16;
+            w = ((bone->width + ((D_800854C0[wy] * bone->wobble) >> 12)) * scale + 0x8000) >> shift;
             if (w < 3) {
                 w = 3;
             }
             if (a.vz == 0) {
                 break;
             }
-            ax = (D_800A33B4 * a.vx) / a.vz + center.x;
-            ay = (D_800A33B4 * a.vy) / a.vz + center.y;
+            ax = D_800A33B4 * a.vx / a.vz + center.x;
+            ay = D_800A33B4 * a.vy / a.vz + center.y;
             if (b.vz == 0) {
                 break;
             }
-            bx = (D_800A33B4 * b.vx) / b.vz + center.x;
-            by = (D_800A33B4 * b.vy) / b.vz + center.y;
+            bx = D_800A33B4 * b.vx / b.vz + center.x;
+            by = D_800A33B4 * b.vy / b.vz + center.y;
             ex = dx * w / len;
             ey = dy * w / len;
             p->y0 = ay + ex;
@@ -2547,11 +2538,10 @@ s16 func_8002501C(void *obj, void *model, s16 fade, s32 shadow, Anim *anim) {
             *(u32 *)&p->u1 = *(u32 *)(tex + 0x14);
             *(u16 *)&p->u2 = *(u16 *)(tex + 8);
             *(u16 *)&p->u3 = *(u16 *)(tex + 0xC);
-            setlen(p, 9);
             *(u32 *)&p->r0 = *(u32 *)col;
+            setlen(p, 9);
             setcode(p, 0x2C);
-            ot = (u32 *)D_800A2FAC + D_800A326C;
-            addPrim(ot, p);
+            setaddr(p, getaddr((u32 *)D_800A2FAC + D_800A326C)), setaddr((u32 *)D_800A2FAC + D_800A326C, p);
             p++;
             break;
         case 5:
@@ -2563,20 +2553,20 @@ s16 func_8002501C(void *obj, void *model, s16 fade, s32 shadow, Anim *anim) {
             if (len == 0) {
                 break;
             }
-            w = ((bone->width + ((*wob * bone->wobble) >> 12)) * scale + 0x8000) >> 16;
+            w = ((bone->width + ((D_800854C0[wy] * bone->wobble) >> 12)) * scale + 0x8000) >> shift;
             if (w < 3) {
                 w = 3;
             }
             if (a.vz == 0) {
                 break;
             }
-            ax = (D_800A33B4 * a.vx) / a.vz + center.x;
-            ay = (D_800A33B4 * a.vy) / a.vz + center.y;
+            ax = D_800A33B4 * a.vx / a.vz + center.x;
+            ay = D_800A33B4 * a.vy / a.vz + center.y;
             if (b.vz == 0) {
                 break;
             }
-            bx = (D_800A33B4 * b.vx) / b.vz + center.x;
-            by = (D_800A33B4 * b.vy) / b.vz + center.y;
+            bx = D_800A33B4 * b.vx / b.vz + center.x;
+            by = D_800A33B4 * b.vy / b.vz + center.y;
             ex = dx * w / len;
             ey = dy * w / len;
             p->y0 = ay + ex;
@@ -2602,11 +2592,12 @@ s16 func_8002501C(void *obj, void *model, s16 fade, s32 shadow, Anim *anim) {
             } else {
                 D_800A326C = 4;
             }
-            AddPrim((u32 *)D_800A2FAC + D_800A326C, p);
-            p++;
+            AddPrim((u32 *)D_800A2FAC + D_800A326C, p++);
             break;
-        case 12:
-            RotTrans(bone->a, (VECTOR *)&D_801D2058, &D_800A3394);
+        case 12: {
+            s32 ox0, ox1, ox2, ox3;
+
+            RotTrans(bone->a, (VECTOR *)vp, &D_800A3394);
             RotTrans(bone->b, (VECTOR *)&D_800A7FD4, &D_800A3394);
             dx = D_800A7FD4.vx - D_801D2058.vx;
             dy = D_800A7FD4.vy - D_801D2058.vy;
@@ -2614,32 +2605,32 @@ s16 func_8002501C(void *obj, void *model, s16 fade, s32 shadow, Anim *anim) {
             if (len == 0) {
                 break;
             }
-            w = ((bone->width + ((*wob * bone->wobble) >> 12)) * scale + 0x8000) >> 16;
+            w = ((bone->width + ((D_800854C0[wy] * bone->wobble) >> 12)) * scale + 0x8000) >> shift;
             if (w < 2) {
                 w = 2;
             }
             if (D_801D2058.vz == 0) {
                 break;
             }
-            ax = (D_800A33B4 * D_801D2058.vx) / D_801D2058.vz + center.x;
-            ay = (D_800A33B4 * D_801D2058.vy) / D_801D2058.vz + center.y;
+            ax = D_800A33B4 * D_801D2058.vx / D_801D2058.vz + center.x;
+            ay = D_800A33B4 * D_801D2058.vy / D_801D2058.vz + center.y;
             if (D_800A7FD4.vz == 0) {
                 break;
             }
             ex = dx * w / len;
             ey = dy * w / len;
             RotTransPers(bone->b, (s32 *)&D_800A34B4, &D_800A3394, &D_800A2EFC);
-            d = ey - ex;
-            p->x0 = ax + d;
-            p->y0 = ay - ex - ey;
-            d = -ey - ex;
-            p->x1 = ax + d;
-            p->y1 = ay + ex - ey;
-            d = ey + ex;
-            p->x2 = D_800A34B4.vx + d;
+            ox0 = ey - ex;
+            p->x0 = ax + ox0;
+            p->y0 = (ay - ex) - ey;
+            ox1 = -ey - ex;
+            p->x1 = ax + ox1;
+            p->y1 = (ay + ex) - ey;
+            ox2 = ey + ex;
+            p->x2 = D_800A34B4.vx + ox2;
             p->y2 = ey + (D_800A34B4.vy - ex);
-            d = -ey + ex;
-            p->x3 = D_800A34B4.vx + d;
+            ox3 = -ey + ex;
+            p->x3 = D_800A34B4.vx + ox3;
             p->y3 = ey + (ex + D_800A34B4.vy);
             tex = (u8 *)D_800A3154 + bone->tex + anim->unk22;
             *(u32 *)&p->u0 = *(u32 *)tex;
@@ -2658,11 +2649,13 @@ s16 func_8002501C(void *obj, void *model, s16 fade, s32 shadow, Anim *anim) {
             } else {
                 D_800A326C = 1;
             }
-            AddPrim((u32 *)D_800A2FAC + D_800A326C, p);
-            p++;
+            AddPrim((u32 *)D_800A2FAC + D_800A326C, p++);
             break;
-        case 13:
-            RotTrans(bone->a, (VECTOR *)&D_801D2058, &D_800A3394);
+        }
+        case 13: {
+            s32 ox0, ox1, ox2, ox3;
+
+            RotTrans(bone->a, (VECTOR *)vp, &D_800A3394);
             RotTrans(bone->b, (VECTOR *)&D_801C0954, &D_800A3394);
             dx = D_801C0954.vx - D_801D2058.vx;
             dy = D_801C0954.vy - D_801D2058.vy;
@@ -2670,32 +2663,32 @@ s16 func_8002501C(void *obj, void *model, s16 fade, s32 shadow, Anim *anim) {
             if (len == 0) {
                 break;
             }
-            w = ((bone->width + ((*wob * bone->wobble) >> 12)) * scale + 0x8000) >> 16;
+            w = ((bone->width + ((D_800854C0[wy] * bone->wobble) >> 12)) * scale + 0x8000) >> shift;
             if (w < 2) {
                 w = 2;
             }
             if (D_801D2058.vz == 0) {
                 break;
             }
-            ax = (D_800A33B4 * D_801D2058.vx) / D_801D2058.vz + center.x;
-            ay = (D_800A33B4 * D_801D2058.vy) / D_801D2058.vz + center.y;
+            ax = D_800A33B4 * D_801D2058.vx / D_801D2058.vz + center.x;
+            ay = D_800A33B4 * D_801D2058.vy / D_801D2058.vz + center.y;
             if (D_801C0954.vz == 0) {
                 break;
             }
             ex = dx * w / len;
             ey = dy * w / len;
             RotTransPers(bone->b, (s32 *)&D_800A34B4, &D_800A3394, &D_800A2EFC);
-            d = ey - ex;
-            p->x0 = ax + d;
-            p->y0 = ay - ex - ey;
-            d = -ey - ex;
-            p->x1 = ax + d;
-            p->y1 = ay + ex - ey;
-            d = ey + ex;
-            p->x2 = D_800A34B4.vx + d;
+            ox0 = ey - ex;
+            p->x0 = ax + ox0;
+            p->y0 = (ay - ex) - ey;
+            ox1 = -ey - ex;
+            p->x1 = ax + ox1;
+            p->y1 = (ay + ex) - ey;
+            ox2 = ey + ex;
+            p->x2 = D_800A34B4.vx + ox2;
             p->y2 = ey + (D_800A34B4.vy - ex);
-            d = -ey + ex;
-            p->x3 = D_800A34B4.vx + d;
+            ox3 = -ey + ex;
+            p->x3 = D_800A34B4.vx + ox3;
             p->y3 = ey + (ex + D_800A34B4.vy);
             tex = (u8 *)D_800A3154 + bone->tex + anim->unk22;
             *(u32 *)&p->u0 = *(u32 *)tex;
@@ -2714,9 +2707,9 @@ s16 func_8002501C(void *obj, void *model, s16 fade, s32 shadow, Anim *anim) {
             } else {
                 D_800A326C = 1;
             }
-            AddPrim((u32 *)D_800A2FAC + D_800A326C, p);
-            p++;
+            AddPrim((u32 *)D_800A2FAC + D_800A326C, p++);
             break;
+        }
         case 2:
             RotTrans(bone->a, &a, &D_800A3394);
             RotTrans(bone->b, &b, &D_800A3394);
@@ -2726,28 +2719,28 @@ s16 func_8002501C(void *obj, void *model, s16 fade, s32 shadow, Anim *anim) {
             if (len == 0) {
                 break;
             }
-            w = (bone->width * scale + 0x8000) >> 16;
+            w = (bone->width * scale + 0x8000) >> shift;
             if (w < 2) {
                 w = 2;
             }
             if (a.vz == 0) {
                 break;
             }
-            ax = (D_800A33B4 * a.vx) / a.vz + center.x;
-            ay = (D_800A33B4 * a.vy) / a.vz + center.y;
+            ax = D_800A33B4 * a.vx / a.vz + center.x;
+            ay = D_800A33B4 * a.vy / a.vz + center.y;
             if (b.vz == 0) {
                 break;
             }
-            bx = (D_800A33B4 * b.vx) / b.vz + center.x;
-            by = (D_800A33B4 * b.vy) / b.vz + center.y;
+            bx = D_800A33B4 * b.vx / b.vz + center.x;
+            by = D_800A33B4 * b.vy / b.vz + center.y;
             ex = dx * w / len;
             ey = dy * w / len;
             k = (ex * 3) >> 2;
             bx += k;
-            p->x0 = ax - ey - ex;
-            p->y0 = ay + ex - ey;
+            p->x0 = (ax - ey) - ex;
+            p->y0 = (ay + ex) - ey;
             p->x1 = ey + (ax - ex);
-            p->y1 = ay - ey - ex;
+            p->y1 = (ay - ey) - ex;
             m = (ey * 3) >> 2;
             p->x3 = m + bx;
             by += m;
@@ -2761,8 +2754,7 @@ s16 func_8002501C(void *obj, void *model, s16 fade, s32 shadow, Anim *anim) {
             *(u16 *)&p->u3 = *(u16 *)(tex + 0xC);
             *(u32 *)&p->r0 = *(u32 *)col;
             SetPolyFT4(p);
-            AddPrim((u32 *)D_800A2FAC + D_800A326C, p);
-            p++;
+            AddPrim((u32 *)D_800A2FAC + D_800A326C, p++);
             break;
         case 0:
             RotTrans(bone->a, &a, &D_800A3394);
@@ -2779,13 +2771,18 @@ s16 func_8002501C(void *obj, void *model, s16 fade, s32 shadow, Anim *anim) {
             if (b.vz == 0) {
                 break;
             }
+            bx = D_800A33B4 * b.vx / b.vz + center.x;
+            by = D_800A33B4 * b.vy / b.vz + center.y;
+            w = (bone->width * scale + 0x8000) >> shift;
+            if (w < 2) {
+                w = 2;
+            }
             {
                 s16 s = D_800854C0[h & 0xFFF];
                 s16 cc = D_800854C0[(h + 0x400) & 0xFFF];
-                s16 r = (scale * 0x6E) >> 16;
-
-                bx = (D_800A33B4 * b.vx) / b.vz + center.x - (((s - cc) * r) >> 13);
-                by = (D_800A33B4 * b.vy) / b.vz + center.y + (((s + cc) * r) >> 13);
+                s16 r = (scale * 0x6E) >> shift;
+                bx -= ((s - cc) * r) >> 13;
+                by += ((s + cc) * r) >> 13;
                 k = (s * r) >> 12;
                 p->x1 = bx - k;
                 p->x2 = bx + k;
@@ -2810,10 +2807,11 @@ s16 func_8002501C(void *obj, void *model, s16 fade, s32 shadow, Anim *anim) {
                 p->u2 ^= 0x1F;
                 p->u3 ^= 0x1F;
             }
-            AddPrim(D_800A2FAC + 4, p);
-            p++;
+            AddPrim(D_800A2FAC + 4, p++);
             break;
-        case 6:
+        case 6: {
+            s32 ox0, ox1, ox2, ox3;
+
             RotTrans(bone->a, &a, &D_800A3394);
             RotTrans(bone->b, &b, &D_800A3394);
             dx = b.vx - a.vx;
@@ -2822,28 +2820,28 @@ s16 func_8002501C(void *obj, void *model, s16 fade, s32 shadow, Anim *anim) {
             if (len == 0) {
                 break;
             }
-            w = ((bone->width + ((*wob * bone->wobble) >> 12)) * scale + 0x8000) >> 16;
+            w = ((bone->width + ((D_800854C0[wy] * bone->wobble) >> 12)) * scale + 0x8000) >> shift;
             if (w < 2) {
                 w = 2;
             }
             if (a.vz == 0) {
                 break;
             }
-            ax = (D_800A33B4 * a.vx) / a.vz + center.x;
-            ay = (D_800A33B4 * a.vy) / a.vz + center.y;
+            ax = D_800A33B4 * a.vx / a.vz + center.x;
+            ay = D_800A33B4 * a.vy / a.vz + center.y;
             if (b.vz == 0) {
                 break;
             }
-            bx = center.x + (D_800A33B4 * b.vx) / b.vz;
-            by = center.y + (D_800A33B4 * b.vy) / b.vz;
+            bx = center.x + D_800A33B4 * b.vx / b.vz;
+            by = center.y + D_800A33B4 * b.vy / b.vz;
             ex = dx * w / len;
             ey = dy * w / len;
-            d = ey - ex;
-            p->x0 = ax + d;
-            p->y0 = ay - ex - ey;
-            d = -ey - ex;
-            p->x1 = ax + d;
-            p->y1 = ay + ex - ey;
+            ox0 = ey - ex;
+            p->x0 = ax + ox0;
+            p->y0 = (ay - ex) - ey;
+            ox1 = -ey - ex;
+            p->x1 = ax + ox1;
+            p->y1 = (ay + ex) - ey;
             if (p->y0 < p->y1) {
                 ys[n++] = p->y0;
             } else {
@@ -2851,9 +2849,11 @@ s16 func_8002501C(void *obj, void *model, s16 fade, s32 shadow, Anim *anim) {
             }
             k = (ex * 0x177) >> 9;
             m = (ey * 0x177) >> 9;
-            p->x2 = bx + (m + k);
+            ox2 = m + k;
+            p->x2 = bx + ox2;
             p->y2 = m + (by - k);
-            p->x3 = bx + (k - m);
+            ox3 = k - m;
+            p->x3 = bx + ox3;
             p->y3 = m + (by + k);
             tex = (u8 *)D_800A3154 + bone->tex + anim->unk22;
             *(u32 *)&p->u0 = *(u32 *)tex;
@@ -2862,7 +2862,7 @@ s16 func_8002501C(void *obj, void *model, s16 fade, s32 shadow, Anim *anim) {
             *(u16 *)&p->u3 = *(u16 *)(tex + 0xC);
             *(u32 *)&p->r0 = *(u32 *)col;
             SetPolyFT4(p);
-            D_800A326C = func_80024FFC(a.vz, b.vz);
+            D_800A326C = (s16)func_80024FFC(a.vz, b.vz);
             if (a.vz < b.vz) {
                 D_800A326C = b.vz;
             } else {
@@ -2873,9 +2873,9 @@ s16 func_8002501C(void *obj, void *model, s16 fade, s32 shadow, Anim *anim) {
             } else {
                 D_800A326C = 1;
             }
-            AddPrim((u32 *)D_800A2FAC + D_800A326C, p);
-            p++;
+            AddPrim((u32 *)D_800A2FAC + D_800A326C, p++);
             break;
+        }
         case 9:
             RotTrans(bone->a, &a, &D_800A3394);
             RotTrans(bone->b, &b, &D_800A3394);
@@ -2885,20 +2885,20 @@ s16 func_8002501C(void *obj, void *model, s16 fade, s32 shadow, Anim *anim) {
             if (len == 0) {
                 break;
             }
-            w = ((bone->width + ((*wob * bone->wobble) >> 12)) * scale + 0x8000) >> 16;
+            w = ((bone->width + ((D_800854C0[wy] * bone->wobble) >> 12)) * scale + 0x8000) >> shift;
             if (w < 3) {
                 w = 3;
             }
             if (a.vz == 0) {
                 break;
             }
-            ax = (D_800A33B4 * a.vx) / a.vz + center.x;
-            ay = (D_800A33B4 * a.vy) / a.vz + center.y;
+            ax = D_800A33B4 * a.vx / a.vz + center.x;
+            ay = D_800A33B4 * a.vy / a.vz + center.y;
             if (b.vz == 0) {
                 break;
             }
-            bx = (D_800A33B4 * b.vx) / b.vz + center.x;
-            by = (D_800A33B4 * b.vy) / b.vz + center.y;
+            bx = D_800A33B4 * b.vx / b.vz + center.x;
+            by = D_800A33B4 * b.vy / b.vz + center.y;
             ex = dx * w / len;
             ey = dy * w / len;
             p->y0 = ay + ex;
@@ -2924,8 +2924,7 @@ s16 func_8002501C(void *obj, void *model, s16 fade, s32 shadow, Anim *anim) {
             } else {
                 D_800A326C = 4;
             }
-            AddPrim((u32 *)D_800A2FAC + D_800A326C, p);
-            p++;
+            AddPrim((u32 *)D_800A2FAC + D_800A326C, p++);
             break;
         case 10:
             RotTrans(bone->a, &a, &D_800A3394);
@@ -2936,20 +2935,20 @@ s16 func_8002501C(void *obj, void *model, s16 fade, s32 shadow, Anim *anim) {
             if (len == 0) {
                 break;
             }
-            w = ((bone->width + ((*wob * bone->wobble) >> 12)) * scale + 0x8000) >> 16;
+            w = ((bone->width + ((D_800854C0[wy] * bone->wobble) >> 12)) * scale + 0x8000) >> shift;
             if (w < 3) {
                 w = 3;
             }
             if (a.vz == 0) {
                 break;
             }
-            ax = (D_800A33B4 * a.vx) / a.vz + center.x;
-            ay = (D_800A33B4 * a.vy) / a.vz + center.y;
+            ax = D_800A33B4 * a.vx / a.vz + center.x;
+            ay = D_800A33B4 * a.vy / a.vz + center.y;
             if (b.vz == 0) {
                 break;
             }
-            bx = (D_800A33B4 * b.vx) / b.vz + center.x;
-            by = (D_800A33B4 * b.vy) / b.vz + center.y;
+            bx = D_800A33B4 * b.vx / b.vz + center.x;
+            by = D_800A33B4 * b.vy / b.vz + center.y;
             ex = dx * w / len;
             ey = dy * w / len;
             p->y0 = ay + ex;
@@ -2975,20 +2974,21 @@ s16 func_8002501C(void *obj, void *model, s16 fade, s32 shadow, Anim *anim) {
             } else {
                 D_800A326C = 4;
             }
-            AddPrim((u32 *)D_800A2FAC + D_800A326C, p);
-            p++;
+            AddPrim((u32 *)D_800A2FAC + D_800A326C, p++);
             break;
         }
     }
-    if (sh0 != 0) {
+    if (shadow != 0) {
         for (bone = (Unk8002501C_Bone *)D_8007FB14; bone->a != (SVECTOR *)-1; bone++) {
-            h = sh0 + bone->a->vy;
+            s32 ox0, ox1, ox2, ox3;
+
+            h = shadow + bone->a->vy;
             D_800A34B4.vx = bone->a->vx + ((h * sn) >> 12);
             sh = D_800A3374;
-            D_800A34B4.vy = -sh0;
             D_800A34B4.vz = bone->a->vz + ((h * cs) >> 12);
+            D_800A34B4.vy = -shadow;
             RotTrans(&D_800A34B4, &a, &D_800A3394);
-            h = sh0 + bone->b->vy;
+            h = shadow + bone->b->vy;
             D_800A34B4.vx = bone->b->vx + ((h * sn) >> 12);
             D_800A34B4.vz = bone->b->vz + ((h * cs) >> 12);
             RotTrans(&D_800A34B4, &b, &D_800A3394);
@@ -3002,32 +3002,31 @@ s16 func_8002501C(void *obj, void *model, s16 fade, s32 shadow, Anim *anim) {
             if (a.vz == 0) {
                 break;
             }
-            ax = (D_800A33B4 * a.vx) / a.vz + center.x;
-            ay = (D_800A33B4 * a.vy) / a.vz + center.y;
+            ax = D_800A33B4 * a.vx / a.vz + center.x;
+            ay = D_800A33B4 * a.vy / a.vz + center.y;
             if (b.vz == 0) {
                 break;
             }
-            bx = (D_800A33B4 * b.vx) / b.vz + center.x;
-            by = (D_800A33B4 * b.vy) / b.vz + center.y;
+            bx = D_800A33B4 * b.vx / b.vz + center.x;
+            by = D_800A33B4 * b.vy / b.vz + center.y;
             ex = dx * w / len;
             ey = dy * w / len;
-            d = ey - ex;
-            sh->x0 = ax + d;
-            sh->y0 = ay - ex - ey;
-            d = -ey - ex;
-            sh->x1 = ax + d;
-            sh->y1 = ay + ex - ey;
-            d = ey + ex;
-            sh->x2 = bx + d;
+            ox0 = ey - ex;
+            sh->x0 = ax + ox0;
+            sh->y0 = (ay - ex) - ey;
+            ox1 = -ey - ex;
+            sh->x1 = ax + ox1;
+            sh->y1 = (ay + ex) - ey;
+            ox2 = ey + ex;
+            sh->x2 = bx + ox2;
             sh->y2 = ey + (by - ex);
-            d = -ey + ex;
-            sh->x3 = bx + d;
+            ox3 = -ey + ex;
+            sh->x3 = bx + ox3;
             sh->y3 = ey + (by + ex);
-            tex = (u8 *)D_800A3154;
-            *(u32 *)&sh->u0 = *(u32 *)(tex + 0xC08);
-            *(u32 *)&sh->u1 = *(u32 *)(tex + 0xC18);
-            *(u16 *)&sh->u2 = *(u16 *)(tex + 0xC10);
-            *(u16 *)&sh->u3 = *(u16 *)(tex + 0xC14);
+            *(u32 *)&sh->u0 = *(u32 *)((u8 *)D_800A3154 + 0xC08);
+            *(u32 *)&sh->u1 = *(u32 *)((u8 *)D_800A3154 + 0xC18);
+            *(u16 *)&sh->u2 = *(u16 *)((u8 *)D_800A3154 + 0xC10);
+            *(u16 *)&sh->u3 = *(u16 *)((u8 *)D_800A3154 + 0xC14);
             *(u32 *)&sh->r0 = *(u32 *)&shcol;
             SetPolyFT4(sh);
             SetSemiTrans(sh, 1);
@@ -3035,8 +3034,7 @@ s16 func_8002501C(void *obj, void *model, s16 fade, s32 shadow, Anim *anim) {
             if (a.vz > 8) {
                 ot = D_800A32E4 + a.vz;
                 if (ot >= D_800A32E4 && ot < D_800A32E4 + 0x9FF) {
-                    AddPrim(ot, sh);
-                    sh++;
+                    AddPrim(ot, sh++);
                 }
             }
             D_800A3374 = sh;
@@ -3046,11 +3044,6 @@ s16 func_8002501C(void *obj, void *model, s16 fade, s32 shadow, Anim *anim) {
     D_800A326C = depth - 30;
     return ret;
 }
-#endif
-
-#ifndef NON_MATCHING
-INCLUDE_RODATA("asm/dh1/nonmatchings/dh1", jtbl_8007A86C);
-#endif
 
 INCLUDE_SDATA("asm/dh1/nonmatchings/dh1", D_800A2A6C);
 
@@ -4110,7 +4103,6 @@ extern u8 *D_800A2FAC;
 extern void func_8002B4C0(void);
 extern void func_80028E14(Unk8002A35C *from, Unk8002A35C *to, Unk8002A35C *out);
 extern void func_80070FBC(s32 a, s32 b);
-extern s16 func_8002501C(void *obj, void *model, s16 fade, s32 arg3, Anim *anim);
 extern void AddPrims(void *ot, void *p0, void *p1);
 extern void SetDrawArea(DR_AREA *p, RECT *r);
 extern void SetDrawMode(DR_MODE *p, s32 dfe, s32 dtd, s32 tpage, RECT *tw);
@@ -4288,7 +4280,7 @@ void func_8002A7BC(void) {
     D_800A2FE4 = D_8007C4FE[d->view * 3];
     D_800A2FF4 = D_8007C500[d->view * 3];
     func_80070FBC(D_800A2FE4, D_800A2FF4);
-    if (func_8002501C(t, t + 0x10, 0xFFF, 0, (Anim *)(t + 0x64)) > 6 && D_800A326C > 8) {
+    if (func_8002501C((SVECTOR *)t, (SVECTOR *)(t + 0x10), 0xFFF, 0, (Anim *)(t + 0x64)) > 6 && D_800A326C > 8) {
         ot = D_800A32E4 + 5;
         if (ot >= D_800A32E4 && ot < D_800A32E4 + 0x9FF) {
             AddPrims(ot, D_800A2FAC + 0x14, D_800A2FAC);
