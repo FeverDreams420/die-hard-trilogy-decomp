@@ -3602,7 +3602,7 @@ void func_800297F8(SVECTOR *pos) {
 extern struct {
     struct Task *unk0;
 } D_801F7D50;
-// NON_MATCHING: registers only: the original keeps target in s4 and the tile pointer in s3, ours gives both s3; 6 lines. target must still be live when tile is set, so something after func_800297F8 probably read it
+// NON_MATCHING: registers only: the original keeps target in s4 and the tile pointer in s3, ours gives both s3; 6 lines. It matches if tile is live before func_800297F8 while target is, but the only forms found read tile before it is set
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_80029944);
 #else
