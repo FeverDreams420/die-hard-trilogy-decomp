@@ -855,7 +855,7 @@ void func_8003EF64(void *file) {
     }
 }
 
-// NON_MATCHING: registers only, about 55 lines: the original keeps type >> 8 and the variant byte in s0 (type in a2) with a second copy of the variant in s4; ours puts them in s0, a2 and t7, so left, vals and the two table pointers sit one saved register lower
+// NON_MATCHING: registers only, about 55 lines: the original keeps type >> 8 and then the variant byte in s0, type in a2, and a second copy of the variant in s4, which means that copy was still live across the handler call. One s32 for both s0 values, an s16 copy for the loop and a read of the copy after the if/else give all the registers (6 lines left, the shift before func_80023E80), but no real use of it there is known
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh1/nonmatchings/dh1_2b", func_8003F0E4);
 #else
