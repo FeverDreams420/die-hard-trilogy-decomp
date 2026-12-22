@@ -855,10 +855,6 @@ void func_8003EF64(void *file) {
     }
 }
 
-// NON_MATCHING: registers only, about 55 lines: the original keeps type >> 8 and then the variant byte in s0, type in a2, and a second copy of the variant in s4, which means that copy was still live across the handler call. One s32 for both s0 values, an s16 copy for the loop and a read of the copy after the if/else give all the registers (6 lines left, the shift before func_80023E80), but no real use of it there is known
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/dh1_2b", func_8003F0E4);
-#else
 typedef struct {
     s16 unk0;
     s16 index;
@@ -908,7 +904,9 @@ void func_8003F0E4(void) {
     s16 tmp2;
     s16 code;
     s32 type;
-    s16 variant;
+    s32 variant;
+    s32 hi;
+    s16 bits;
     s16 alt;
     u16 shade;
     u16 x, z;
@@ -933,14 +931,16 @@ void func_8003F0E4(void) {
             tmp2 = obj->unk4 + (D_800A79F0.z << 9);
             tmp /= 1024;
             obj->unkAC = tmp + ((tmp2 / 1024) << 5);
-            variant = (s16)code >> 8;
+            hi = (s16)code >> 8;
             OBJ.unk2 = func_80023E80(obj, (s32 *)&tmp, (s32 *)&tmp);
             OBJ.unk24 = (OBJ.unk0 >> 9) + D_800A79F0.x;
             OBJ.unk26 = (OBJ.unk4 >> 9) + D_800A79F0.z;
             cell = D_800A79F0.cells + D_800A79F0.w * (u16)OBJ.unk26 + (u16)OBJ.unk24;
-            type = variant;
+            type = hi;
             cell->unk4 = D_80080254[type];
-            variant = code & 0xFF;
+            variant = (u16)code;
+            variant &= 0xFF;
+            bits = variant;
             cell->unkA = D_800A301C;
             OBJ.unkB2 = D_800A301C;
             code = type;
@@ -975,9 +975,9 @@ void func_8003F0E4(void) {
                         OBJ.unk86 = D_80080A4C[code].unk8;
                     }
                     OBJ.unkA6 = 0;
-                    quad->unk10 = D_8008055C[(variant >> 4) & 3][shade] * 44;
+                    quad->unk10 = D_8008055C[(bits >> 4) & 3][shade] * 44;
                     quad->unk12 = 0x300;
-                    quad->unk36 = variant >> 6;
+                    quad->unk36 = bits >> 6;
                     if (alt) {
                         quad->p[0].vx = quad->p[3].vx = x + D_800804BC[code].x0;
                         quad->p[0].vz = quad->p[3].vz = z + D_800804BC[code].z0;
@@ -990,7 +990,7 @@ void func_8003F0E4(void) {
                         quad->p[1].vz = quad->p[2].vz = z + D_8008041C[code].z1;
                     }
                     quad->p[0].vy = quad->p[1].vy = OBJ.unk2;
-                    quad->p[2].vy = quad->p[3].vy = D_80080574[variant & 0xF] + D_80080A18[D_800A307C];
+                    quad->p[2].vy = quad->p[3].vy = D_80080574[bits & 0xF] + D_80080A18[D_800A307C];
                     quad->v[0] = &quad->p[0];
                     quad->v[1] = &quad->p[1];
                     quad->v[2] = &quad->p[2];
@@ -1022,6 +1022,14 @@ void func_8003F0E4(void) {
                 } while (!done);
             } else {
                 D_8008008C[type](&OBJ, type, variant);
+                // FAKE: unused result; keeps variant live across the call above (s0)
+                if (variant != bits) {
+                    type = 0;
+                }
+            }
+            // FAKE: unused result; keeps bits live across the handler call (s4)
+            if (bits == 0) {
+                type = 0;
             }
             left--;
         } while (left != 0 && ++D_800A301C < D_800A3074);
@@ -1032,7 +1040,6 @@ void func_8003F0E4(void) {
         D_800A317C->func = func_8003F9F8;
     }
 }
-#endif
 
 typedef struct {
     s16 step;

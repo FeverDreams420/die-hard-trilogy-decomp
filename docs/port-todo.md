@@ -31,3 +31,4 @@ carries a `// FAKE:` comment in the source.
 | Fake | Where | What the port does |
 | --- | --- | --- |
 | One-pass `while (1) { ... break; }` around the ten-row `goto` loop | DH1 `func_80060DCC`; DH2 `func_800699F4`; DH3 `func_800631A8` | Drop the outer loop, or write the rows as `for (n = 0; n < 10; n++)`. It runs once and changes nothing; it only makes GCC 2.5.7 rank the registers as the original did. |
+| `if (variant != bits) type = 0;` after the handler call and `if (bits == 0) type = 0;` after the `if`/`else` | DH1 `func_8003F0E4` | Drop both. `type` is set again before it is next read; they only keep `variant` and `bits` in saved registers. |
