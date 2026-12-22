@@ -3602,10 +3602,6 @@ void func_800297F8(SVECTOR *pos) {
 extern struct {
     struct Task *unk0;
 } D_801F7D50;
-// NON_MATCHING: registers only: the original keeps target in s4 and the tile pointer in s3, ours gives both s3; 6 lines. It matches if tile is live before func_800297F8 while target is, but the only forms found read tile before it is set
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_80029944);
-#else
 typedef struct {
     u32 tag;
     u8 r0, g0, b0, code;
@@ -3755,32 +3751,40 @@ void func_80029944(void) {
     func_800297F8(target);
     p++;
     tile = (TILE *)p;
-    for (i = 0; i < d->count; i++) {
-        D_800A326C = RotTransPers(&d->pos[i], (s32 *)&tile->x0, &D_800A2EFC, &D_800A3394);
-        tile->w = 2;
-        tile->h = 2;
-        tile->x0--;
-        tile->r0 = d->col[i][0];
-        tile->g0 = d->col[i][1];
-        tile->b0 = d->col[i][2];
-        SetTile(tile);
-        tile->code |= 1;
-        addPrim(D_800A32E4 + 1, tile);
-        tile++;
-        if (d->col[i][3] == 0) {
+    i = 0;
+    if (i < d->count) {
+        for (; i < d->count; i++) {
             D_800A326C = RotTransPers(&d->pos[i], (s32 *)&tile->x0, &D_800A2EFC, &D_800A3394);
-            tile->w = 4;
-            tile->h = 4;
-            tile->r0 = 0xB;
-            tile->g0 = 0xB;
-            tile->b0 = 0xB;
-            tile->x0 -= 2;
-            tile->y0--;
+            tile->w = 2;
+            tile->h = 2;
+            tile->x0--;
+            tile->r0 = d->col[i][0];
+            tile->g0 = d->col[i][1];
+            tile->b0 = d->col[i][2];
             SetTile(tile);
             tile->code |= 1;
             addPrim(D_800A32E4 + 1, tile);
             tile++;
+            if (d->col[i][3] == 0) {
+                D_800A326C = RotTransPers(&d->pos[i], (s32 *)&tile->x0, &D_800A2EFC, &D_800A3394);
+                tile->w = 4;
+                tile->h = 4;
+                tile->r0 = 0xB;
+                tile->g0 = 0xB;
+                tile->b0 = 0xB;
+                tile->x0 -= 2;
+                tile->y0--;
+                SetTile(tile);
+                tile->code |= 1;
+                addPrim(D_800A32E4 + 1, tile);
+                tile++;
+            }
         }
+    } else if (target == NULL) {
+        // Reconstructed: the result is never used, so no code is left for it. The
+        // original keeps target apart from tile's register, which means target was still
+        // read on this path. The test and the fallback are guesses.
+        target = D_800A317C->vals;
     }
     p = (Unk80029944_FT4 *)tile;
     D_800A326C = RotTransPers4(&d->quad[0], &d->quad[1], &d->quad[3], &d->quad[2], (s32 *)&p->x0, (s32 *)&p->x1,
@@ -3823,7 +3827,6 @@ void func_80029944(void) {
     d->count = 0;
     func_80070FBC(D_800A3334 >> 1, D_800A33C4 >> 1);
 }
-#endif
 
 typedef struct {
     s16 unk0;
