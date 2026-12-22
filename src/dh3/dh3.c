@@ -18164,7 +18164,7 @@ Unk8003BA6C_Task *func_800724C4(void (*fn)(), s16 flags, s16 size) {
         return NULL;
     }
     D_800B6054 = fn;
-    GET_RA(D_800B65EC); // FAKE: caller address store, see GET_RA
+    GET_RA(D_800B65EC); // caller address store, see GET_RA in common.h
     D_801F8874.flags = f = flags | 1;
     if (func_8007374C(size, &D_801F8874) == 0) {
         return NULL;
@@ -19084,7 +19084,7 @@ extern void *D_800B65EC;
 void func_80072A40(s16 mask) {
     struct Task *cur = D_800B604C;
 
-    GET_RA(D_800B65EC); // FAKE: caller address store, see GET_RA
+    GET_RA(D_800B65EC); // caller address store, see GET_RA in common.h
     for (D_800B604C = cur->next; D_800B604C != cur; D_800B604C = D_800B604C->next) {
         if (mask & D_800B604C->flags) {
             if (D_800B604C->cleanup != NULL) {
