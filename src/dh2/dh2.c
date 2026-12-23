@@ -1485,7 +1485,78 @@ void func_80025E38(void) {
 
 INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_80025EC4);
 
-INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_8002625C);
+typedef struct {
+    u8 u0;
+    u8 v0;
+    u16 clut;
+    u8 u1;
+    u8 v1;
+    u16 tpage0;
+    u8 u2;
+    u8 v2;
+    u16 unkA;
+    u8 u3;
+    u8 v3;
+    u16 unkE;
+    u8 pad10[0x10];
+    u8 u1b;
+    u8 v1b;
+    u16 tpage2;
+    u8 u1c;
+    u8 v1c;
+    u16 tpage1;
+    u16 clut2;
+    u8 cx;
+    u8 cy;
+    u8 pad2C[0x10];
+} Unk8015EB78;
+
+extern Unk8015EB78 D_8015EB78[];
+
+void func_8002625C(void) {
+    Unk8015EB78 *t;
+    s16 k;
+    u16 i;
+    u16 j;
+    u16 x;
+    u16 y;
+    u16 u;
+    u16 v;
+
+    t = D_8015EB78;
+    i = 0x2FF;
+    do {
+        u = (i & 7) << 5;
+        v = ((i >> 3) & 7) << 5;
+        D_8015EB78[i].u0 = u;
+        D_8015EB78[i].v0 = v;
+        D_8015EB78[i].u1 = u + 31;
+        D_8015EB78[i].v1 = v;
+        D_8015EB78[i].u2 = u;
+        D_8015EB78[i].v2 = v + 31;
+        D_8015EB78[i].u3 = u + 31;
+        D_8015EB78[i].v3 = v + 31;
+    } while (i--);
+
+    for (k = 0; k < 12; k++) {
+        x = (11 - k) * 0x40 + 0x400;
+        if (x >= 0x400) {
+            x -= 0x400;
+            y = 0x100;
+        } else {
+            y = 0;
+        }
+        for (j = 0; j < 64; j++) {
+            t->clut = GetClut(t->cx << 4, t->cy | 0x100);
+            t->tpage0 = GetTPage(0, 0, x, y);
+            t->tpage2 = GetTPage(0, 2, x, y);
+            t->tpage1 = GetTPage(0, 1, x, y);
+            t->u1b = t->u1c = t->u1;
+            t->v1b = t->v1c = t->v1;
+            t++;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_80026464);
 
@@ -1802,22 +1873,7 @@ extern Unk8002B728_Prim *D_800B6B90;
 extern s32 D_800B6A90;
 extern s32 D_800B6F30;
 extern s32 D_800B7198;
-typedef struct {
-    u8 pad0[2];
-    u16 clut;
-    u8 pad4[2];
-    u16 tpage0;
-    u8 pad8[0x1A];
-    u16 tpage2;
-    u8 pad24[2];
-    u16 tpage1;
-    u8 pad28[2];
-    u8 cx;
-    u8 cy;
-    u8 pad2C[0x10];
-} Unk8015EB78;
 
-extern Unk8015EB78 D_8015EB78[];
 extern s32 RotNclip4(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, SVECTOR *v3, s32 *sxy0, s32 *sxy1, s32 *sxy2, s32 *sxy3, s32 *p, s32 *otz, s32 *flag);
 extern void SetPolyFT4(void *p);
 extern void SetShadeTex(void *p, s32 tge);
@@ -7204,17 +7260,14 @@ void func_80044A04(void) {
     }
 }
 
-INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_80044AA0);
-
-INCLUDE_RODATA("asm/dh2/nonmatchings/dh2", jtbl_800883AC);
-
 typedef struct {
     u8 pad0[4];
     s16 unk4;
     s16 unk6;
     u8 pad8[4];
     s16 unkC;
-    u8 padE[4];
+    u8 padE[2];
+    s16 unk10;
     s16 unk12;
     s16 unk14;
     s16 unk16;
@@ -7222,6 +7275,10 @@ typedef struct {
     s16 unk1C;
     s16 unk1E;
 } Unk80044E08;
+
+INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_80044AA0);
+
+INCLUDE_RODATA("asm/dh2/nonmatchings/dh2", jtbl_800883AC);
 
 extern void FntFlush();
 void func_800436BC(void);
