@@ -684,14 +684,16 @@ void func_8002228C(void) {
 typedef struct {
     u8 pad0[8];
     s16 unk8;
-    u8 padA[6];
+    u8 padA[4];
+    s16 unkE;
     VECTOR pos;
     u8 pad20[2];
     u16 unk22;
     u8 pad24[4];
     u8 unk28[0x28];
     VECTOR unk50;
-    u8 pad60[0x44];
+    s16 unk60;
+    u8 pad62[0x42];
     s16 unkA4;
     s16 padA6;
     s16 unkA8;
@@ -7707,6 +7709,14 @@ void func_8003EE60(s16 a, s16 b, s16 c, s16 d, s16 e) {
     func_8005DB00(a, b, 0, (d << 8) | 0x12, e);
 }
 
+typedef struct {
+    void (*func)();
+    s16 unk4;
+    s16 unk6;
+} Unk800B615C;
+
+extern Unk800B615C *D_800B615C;
+
 INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_8003EEE4);
 
 typedef struct {
@@ -9936,13 +9946,6 @@ typedef struct {
     s16 unk18C;
 } Unk8004CF74;
 
-typedef struct {
-    void (*func)();
-    s16 unk4;
-    s16 unk6;
-} Unk800B615C;
-
-extern Unk800B615C *D_800B615C;
 extern void *D_801FAB78[];
 void func_8004DB54();
 void func_80054D3C(void);
