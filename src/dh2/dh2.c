@@ -9450,7 +9450,60 @@ void func_8004FBEC(Unk8004FBEC *p, s16 i) {
     p->unk1D8 = D_80095F88[i].unkC;
 }
 
-INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_8004FC84);
+typedef struct {
+    u8 pad0[0x268];
+    s16 unk268;
+} Unk8004FC84_T;
+
+typedef struct {
+    u8 pad0[0x13];
+    u8 unk13;
+    u8 pad14[0x232];
+    s16 unk246;
+} Unk8004FC84;
+
+void func_800577F8();
+void func_800565F0();
+void func_8006684C();
+void func_80025D44();
+void func_80056E74(SVECTOR *a, SVECTOR *b, s16 c);
+
+void func_8004FC84(Unk8004FC84 *p) {
+    s16 k = p->unk246;
+    s16 a = k * 85;
+    s16 b;
+    SVECTOR v;
+    Unk8004FC84_T *t;
+    SVECTOR **q;
+    s16 r;
+    s16 u;
+
+    if ((u32)D_801F7540[2] >= 8) {
+        b = a + 0x400;
+        t = (Unk8004FC84_T *)D_801F7540[2]->vals;
+        if (k == 1) {
+            t->unk268 = p->unk13;
+        }
+        func_80025D44(&D_800B6E00, p, b, &v);
+        r = func_800754C8(0x100);
+        u = v.vx - 0x80;
+        r += u;
+        v.vx = r;
+        r = func_800754C8(0x100);
+        u = v.vz - 0x80;
+        r += u;
+        v.vz = r;
+        q = (SVECTOR **)func_8003EB60(&v);
+        if (q != NULL) {
+            func_80024914(q[0], q[1], q[2], &D_800B73F8);
+            func_80056E74(&v, &D_800B73F8, 0);
+            func_800565F0(&v);
+            func_800577F8(&v, q);
+            func_80065E44(0x2D, p);
+            func_8006684C((s16)func_800754C8(2) + 0x3A, p);
+        }
+    }
+}
 
 INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_8004FDC4);
 
