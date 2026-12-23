@@ -2213,7 +2213,15 @@ s32 func_8002895C(VECTOR *a, VECTOR *b) {
     return SquareRoot0(dx * dx + dy * dy + dz * dz) * 16;
 }
 
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_80028A48);
+s32 func_80028A48(VECTOR *a, VECTOR *b) {
+    s32 dx = abs(a->vx - b->vx) / 16;
+    s32 dz = abs(a->vz - b->vz) / 16;
+
+    if (dx > 0x2000 || dz > 0x2000) {
+        return (dx + dz) * 4;
+    }
+    return SquareRoot0(dx * dx + dz * dz) * 16;
+}
 
 s32 func_80028AF8(SVECTOR *v) {
     return SquareRoot0(v->vx * v->vx + v->vy * v->vy + v->vz * v->vz);
