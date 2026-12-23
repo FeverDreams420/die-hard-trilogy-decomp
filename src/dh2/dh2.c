@@ -6933,7 +6933,44 @@ INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_80041228);
 
 INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_80041558);
 
-INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_800418C4);
+extern struct Task *D_801F7540[];
+typedef struct {
+    u8 pad0[0xC];
+    s16 unkC;
+} Unk800418C4_P;
+
+typedef struct {
+    u8 pad0[0x10];
+    s16 x, y, z;
+    u8 pad16[4];
+    s16 unk1A;
+} Unk800418C4_O;
+
+void func_800418C4(void) {
+    Unk800418C4_P *c = (Unk800418C4_P *)D_801F7540[4]->vals;
+    Unk800418C4_O *o = (Unk800418C4_O *)D_800B6DE0->vals;
+    s16 i = 0xFF;
+    s16 t;
+
+    do {
+        if (D_800B6E70[i].unk16 == 0) {
+            D_800B6E70[i].x = o->x;
+            D_800B6E70[i].y = o->y;
+            D_800B6E70[i].z = o->z;
+            func_8003EB60(&D_800B6E70[i]);
+            D_800B6E70[i].unk1A = o->unk1A;
+            t = c->unkC;
+            D_800B6E70[i].unk16 = -1;
+            D_800B6E70[i].unk12 = D_800B63D0;
+            D_800B6E70[i].unk14 = D_800B6CF0;
+            D_800B6E70[i].unk8 = 0;
+            D_800B6E70[i].unkC = 10;
+            D_800B6E70[i].unk18 = 0;
+            D_800B6E70[i].unk10 = t;
+            return;
+        }
+    } while (i--);
+}
 
 INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_800419C0);
 
