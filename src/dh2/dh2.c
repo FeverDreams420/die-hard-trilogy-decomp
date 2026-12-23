@@ -4530,7 +4530,12 @@ s16 func_80032EEC(s32 v, s16 dir, s32 step) {
     return v + step;
 }
 
-INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_80032F1C);
+s16 func_80032F1C(s16 v, s16 a, s16 b) {
+    if (a > 0) {
+        return v;
+    }
+    return v + func_80024790((a * b) >> 12, 0x64);
+}
 
 INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_80032F7C);
 
