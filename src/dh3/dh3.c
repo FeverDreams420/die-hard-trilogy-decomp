@@ -697,7 +697,9 @@ typedef struct {
     s16 unkA8;
     u8 padAA[0x4A];
     s32 unkF4[4];
-    u8 pad104[0x48];
+    u8 pad104[0x20];
+    s16 unk124;
+    u8 pad126[0x26];
     s16 unk14C;
     u8 pad14E[0x26];
     s16 unk174;
@@ -11536,7 +11538,7 @@ s16 func_80054EB0(VECTOR *pos, s16 angle);
 extern struct Task *D_801F80BC;
 struct Task *func_80072768(struct Task *parent, void (*fn)(), s16 size);
 void func_80058154(void);
-extern void func_8005648C(s32 a, struct Task *t);
+extern s32 func_8005648C(s32 size, struct Task *t);
 
 s16 func_80055018(u16 type, u16 x, u16 z) {
     char buf[200];
@@ -11780,7 +11782,33 @@ s32 func_800562F8(Unk800562F8 *a, Unk800562F8 *b) {
     return 0;
 }
 
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_8005648C);
+typedef struct {
+    struct Node *next;
+    struct Node *prev;
+} Unk8005648C_Node;
+
+typedef struct {
+    u8 pad0[0x24];
+    Unk8005648C_Node list[29];
+} Unk8005648C;
+
+s32 func_8005648C(s32 size, struct Task *t) {
+    Unk8005648C_Node *node = (Unk8005648C_Node *)t;
+    Unk8005648C *p = (Unk8005648C *)D_801F80DC->vals;
+    s16 k;
+
+    if ((s16)size < 0) {
+        return 0;
+    }
+    k = (s16)size >> 7;
+    if (k > 28) {
+        k = 28;
+    }
+    node->prev = p->list[k].next;
+    node->next = NULL;
+    p->list[k].next = (struct Node *)node;
+    return -1;
+}
 
 typedef struct Unk800564EC_Node {
     s32 key;
