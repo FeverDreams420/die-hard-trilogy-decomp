@@ -7005,23 +7005,7 @@ void func_80042728(void) {
     }
 }
 
-INCLUDE_RODATA("asm/dh2/nonmatchings/dh2", D_800882AC);
 
-INCLUDE_RODATA("asm/dh2/nonmatchings/dh2", D_800882B8);
-
-INCLUDE_RODATA("asm/dh2/nonmatchings/dh2", D_800882C4);
-
-INCLUDE_RODATA("asm/dh2/nonmatchings/dh2", D_800882D4);
-
-INCLUDE_RODATA("asm/dh2/nonmatchings/dh2", D_800882E4);
-
-INCLUDE_RODATA("asm/dh2/nonmatchings/dh2", D_800882F4);
-
-INCLUDE_RODATA("asm/dh2/nonmatchings/dh2", D_80088304);
-
-INCLUDE_RODATA("asm/dh2/nonmatchings/dh2", D_80088310);
-
-INCLUDE_RODATA("asm/dh2/nonmatchings/dh2", D_8008831C);
 
 void func_80042908(idx, n)
 s16 idx;
@@ -7077,7 +7061,41 @@ s16 n;
 
 INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_80042AD8);
 
-INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_80043368);
+extern s16 D_800B6CF0;
+extern s32 D_800B6FEC;
+extern u16 D_8009B46E;
+extern u16 D_8009B472;
+extern char D_800968E8[][24];
+extern int FntPrint();
+extern void FntFlush();
+
+void func_80043368(void) {
+    FntPrint(D_800B63AC, "PATH %d\n\n", D_800B6CF0);
+    FntPrint(D_800B63AC, "TYPE:\n%s\n", D_800968E8[((Unk800462F0_Mesh *)D_800B73B8)->unk1A8]);
+    FntFlush(D_800B63AC);
+    if (D_8009B46E & *(volatile s32 *)&D_800B6FEC) {
+        ((Unk800462F0_Mesh *)D_800B73B8)->unk1A8 = (((Unk800462F0_Mesh *)D_800B73B8)->unk1A8 + 1) % 9;
+    }
+    if (D_8009B472 & *(volatile s32 *)&D_800B6FEC) {
+        if (--((Unk800462F0_Mesh *)D_800B73B8)->unk1A8 < 0) {
+            ((Unk800462F0_Mesh *)D_800B73B8)->unk1A8 = 8;
+        }
+    }
+}
+
+INCLUDE_RODATA("asm/dh2/nonmatchings/dh2", D_800882C4);
+
+INCLUDE_RODATA("asm/dh2/nonmatchings/dh2", D_800882D4);
+
+INCLUDE_RODATA("asm/dh2/nonmatchings/dh2", D_800882E4);
+
+INCLUDE_RODATA("asm/dh2/nonmatchings/dh2", D_800882F4);
+
+INCLUDE_RODATA("asm/dh2/nonmatchings/dh2", D_80088304);
+
+INCLUDE_RODATA("asm/dh2/nonmatchings/dh2", D_80088310);
+
+INCLUDE_RODATA("asm/dh2/nonmatchings/dh2", D_8008831C);
 
 typedef struct {
     char name[0x10];
