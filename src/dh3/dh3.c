@@ -15900,7 +15900,35 @@ INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B59D0);
 
 INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B59D8);
 
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_80067CA8);
+extern s16 D_800B573A;
+extern s16 D_800B5738;
+extern s16 D_800B622C;
+void func_80068BD4(s16);
+s32 func_80074910(s32);
+
+void func_80067CA8(voice)
+s16 voice;
+{
+    Unk801DA6D0 *e = &D_801DA6D0[voice];
+    s32 p;
+
+    if (D_800B622C == 0 || D_801F80BC == NULL) {
+        func_80068BD4(voice);
+        return;
+    }
+    e->unk4 = (D_800B573A * e->fade.d.vol) >> 12;
+    func_80067470(voice);
+    p = func_800675D8((s16)(func_80074910(8) + (D_800B5738 + e->unk16)));
+    if (D_800B659C->unk124 != 0) {
+        p += D_800B659C->unk124 * 15;
+    } else if (D_800B659C->unk14C > 8) {
+        p += 0x200;
+    }
+    func_80066B1C((s16)p);
+    D_801F76E4.mask = 0x13;
+    D_801F76E4.voice = 1 << voice;
+    SpuSetVoiceAttr(&D_801F76E4);
+}
 
 extern Unk801DA6D0 D_801DA6D0[];
 void func_80068BD4(s16);
