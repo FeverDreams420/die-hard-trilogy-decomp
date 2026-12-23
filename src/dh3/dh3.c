@@ -11591,7 +11591,67 @@ void func_80054D5C(Unk80054D5C *p) {
     }
 }
 
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_80054EB0);
+typedef struct Unk80054EB0_Node {
+    s32 unk0;
+    struct Unk80054EB0_Node *next;
+    u8 pad8[8];
+    VECTOR pos;
+    u8 pad20[2];
+    s16 unk22;
+} Unk80054EB0_Node;
+
+typedef struct {
+    u8 pad0[0x24];
+    Unk80054EB0_Node *list;
+    u8 pad28[0xF8];
+    s16 unk120;
+    s16 unk122;
+} Unk80054EB0;
+
+extern s16 D_800B5EE4;
+extern s16 D_800B5E84;
+
+s16 func_80054EB0(VECTOR *pos, s16 angle) {
+    Unk80054EB0 *d = (Unk80054EB0 *)D_801F80B0[11]->vals;
+    Unk80054EB0_Node *n;
+    Unk80054EB0_Node *o;
+    s16 i;
+    s32 diff;
+    s32 lim;
+    s32 max;
+    s32 d2;
+
+    max = 0x1C;
+    i = 0x7F;
+    d->unk120 = 0;
+    d->unk122 = 0;
+    n = d->list;
+    do {
+        if (n->unk0 == 0) {
+            o = n;
+            if (abs(((s32)(((u16)n->unk22 - (u16)D_800B659C->unk22) << 20) >> 20)) < 0x200) {
+                d->unk120++;
+            } else {
+                d->unk122++;
+            }
+            lim = 0x800;
+            if (D_800B5EE4 == 2) {
+                lim = 0x400;
+            }
+            if (func_80028A48(&o->pos, pos) < lim) {
+                d2 = o->unk22 == angle;
+                if (d2 < 0x200) {
+                    return -1;
+                }
+            }
+        }
+        n = n->next;
+        if (n->unk0 > max) {
+            break;
+        }
+    } while (i--);
+    return 0;
+}
 
 typedef struct {
     u8 pad0[0xC];
