@@ -12090,7 +12090,22 @@ u8 func_8005F40C(u8 *p, s32 n) {
     return sum;
 }
 
-INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_8005F440);
+s16 func_8005F440(u8 *p, s32 n, u8 *out) {
+    u8 *q = p;
+    s32 i = 0;
+
+    while (n > 0x400) {
+        out[i] = func_8005F40C(q, 0x400);
+        i++;
+        n -= 0x400;
+        q += 0x400;
+    }
+    if (n > 0) {
+        out[i] = func_8005F40C(q, n);
+        i++;
+    }
+    return i;
+}
 
 extern char D_800888F4[];
 
