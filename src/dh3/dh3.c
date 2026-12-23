@@ -9816,7 +9816,37 @@ s16 func_8004C998(void) {
     return -(p->unk118 == 0x1000);
 }
 
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_8004CBB0);
+extern u8 D_800B5684[];
+extern u8 D_800B56D0[];
+extern int func_80071B7C(s32 a, s32 b, s32 t);
+extern char *func_80077DC8(char *);
+extern void func_800758C0(s32 x, s32 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
+
+void func_8004CBB0(VECTOR *pos) {
+    u8 col[4];
+    s16 sxy[2];
+    s16 s;
+    s16 h;
+
+    D_800B6574.vx = pos->vx - D_801981F4.vx;
+    D_800B6574.vy = pos->vy - D_801981F4.vy + 0x200;
+    D_800B6574.vz = pos->vz - D_801981F4.vz;
+    ApplyMatrix(&D_801981D4, &D_800B6574, &D_801CA274);
+    SetRotMatrix(&D_801981D4);
+    func_80084978(&D_801981D4, &D_801CA274);
+    SetTransMatrix(&D_801981D4);
+    D_800B61CC = RotTransPers(&D_800B5A74, (s32 *)sxy, &D_800B5CFC, &D_800B642C);
+    if (D_800B61CC > 8 && D_800B61CC < 0x1770 && !(D_800B642C & ~0x1FFF)) {
+        s = abs(D_80094174[(D_800B5F64 * 32) & 0xFFF]);
+        col[0] = func_80071B7C(0xFF, 0, s);
+        col[1] = func_80071B7C(0xFF, 0, s);
+        col[2] = func_80071B7C(0xFF, 0xFF, s);
+        s = 0x100000 / D_800B61CC;
+        h = (s * abs(D_80094174[(D_800B5F64 * 32 + 0x400) & 0xFFF])) >> 12;
+        D_800B5A7C = D_800B61CC >> 3;
+        func_800758C0(sxy[0], sxy[1], func_80077DC8(D_800B5684), h, s / 2, D_800B56D0, col);
+    }
+}
 
 extern VECTOR D_801F76D0;
 extern struct Task *D_801F80BC;
