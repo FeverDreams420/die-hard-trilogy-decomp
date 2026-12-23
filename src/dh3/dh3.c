@@ -12084,7 +12084,62 @@ void func_800570F4(void) {
     func_80054D5C((Unk80054D5C *)p);
 }
 
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_8005727C);
+typedef struct {
+    u8 pad0[0x10];
+    VECTOR pos;
+    s16 unk20;
+    u8 pad22[2];
+    s16 unk24;
+    u8 pad26[2];
+    s32 unk28;
+    u8 pad2C[4];
+    s32 unk30;
+    u8 pad34[8];
+    s16 unk3C;
+    u8 pad3E[0x12];
+    s16 unk50;
+    u8 pad52[2];
+    s16 unk54;
+    u8 pad56[0x22];
+    VECTOR unk78;
+    u8 pad88[6];
+    s16 unk8E;
+    u8 pad90[2];
+    s16 unk92;
+    u8 pad94[0x1A];
+    s16 unkAE;
+} Unk8005727C_Obj;
+
+void func_8005727C(Unk8005727C_Obj *o) {
+    s32 h;
+
+    o->unk24 += o->unk92;
+    if (o->unk24 > 0) {
+        o->unk92 -= 10;
+    } else {
+        o->unk92 += 10;
+    }
+    o->unk24 = func_8002881C(o->unk24, 0, 16);
+    o->unk20 += o->unk8E;
+    if (o->unk20 > 0) {
+        o->unk8E -= 10;
+    } else {
+        o->unk8E += 10;
+    }
+    o->unk20 = func_8002881C(o->unk20, 0, 16);
+    h = func_80028BF0(&o->pos);
+    if ((s16)h - o->unkAE > 0x20) {
+        h = (u16)o->unkAE;
+        o->unk50 = 0;
+        o->unk54 = 0;
+        o->unk3C = 0;
+        o->pos.vx = o->unk78.vx;
+        o->pos.vz = o->unk78.vz;
+    }
+    o->unkAE = h;
+    o->pos.vy = (s16)h + ((D_80094174[o->unk24 & 0x7FF] * (o->unk28 >> 12)) >> 12) +
+                ((D_80094174[o->unk20 & 0x7FF] * (o->unk30 >> 12)) >> 12);
+}
 
 INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_80057400);
 
