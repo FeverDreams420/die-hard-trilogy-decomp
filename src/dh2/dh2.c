@@ -58,7 +58,7 @@ typedef struct {
     u8 pad104[4];
     s16 unk108[16];
     s16 unk128[16];
-    u8 pad148[0x40];
+    s32 unk148[16];
     s16 unk188[16];
     s16 unk1A8;
     u8 pad1AA[2];
@@ -6577,7 +6577,27 @@ void func_8003FC9C(void) {
     }
 }
 
-INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_8003FF64);
+void func_8003FF64(void) {
+    SVECTOR v;
+    s32 sum = 0;
+    s32 i;
+    s32 j;
+
+    for (i = 0; i < 15; i++) {
+        ((Unk800462F0_Mesh *)D_800B73B8)->unk148[i] = sum;
+        if (((Unk800462F0_Mesh *)D_800B73B8)->unk108[i + 1] == 0) {
+            ((Unk800462F0_Mesh *)D_800B73B8)->unk100 = sum;
+            break;
+        }
+        sum += func_80077398(&D_800B73B8[i], &D_800B73B8[i + 1]);
+    }
+    j = 255;
+    do {
+        if (D_800B6E70[j].unk14 == D_800B6CF0 && D_800B6E70[j].unk12 == 0 && sum < D_800B6E70[j].unk8) {
+            D_800B6E70[j].unk8 = sum - 1;
+        }
+    } while (j--);
+}
 
 typedef struct {
     u32 tag;
