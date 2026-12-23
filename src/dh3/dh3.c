@@ -15375,10 +15375,6 @@ typedef struct {
     s16 unk214;
 } Unk8006661C;
 
-// NON_MATCHING: dist load: ours reuses a CSE'd la of D_800B61CC (also for depth) and loads it with lh; original loads it twice with lui/lhu and sign-extends a copy
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_80066030);
-#else
 void func_80066030(void) {
     Unk8006661C *obj = (Unk8006661C *)D_800B604C->vals;
     POLY_FT4 *prim;
@@ -15414,12 +15410,16 @@ void func_80066030(void) {
     }
     if (D_800B61CC > 0x40 && !(D_800B642C & ~0x1FFF)) {
         D_800B61CC -= 0x40;
-        shade = 0x80;
         if (obj->unk210 > 0x180) {
             shade = (u32)(0x280 - obj->unk210) >> 1;
+        } else {
+            shade = 0x80;
         }
-        z = D_800B61CC;
-        dist = z < 0x200 ? 0x200 : z;
+        size = D_800B61CC;
+        dist = size;
+        if (dist < 0x200) {
+            dist = 0x200;
+        }
         i = 3;
         p = prim;
         do {
@@ -15478,7 +15478,6 @@ void func_80066030(void) {
         D_800B63AC = prim;
     }
 }
-#endif
 
 extern void func_80066030();
 
