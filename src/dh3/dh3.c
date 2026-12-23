@@ -10742,7 +10742,49 @@ void func_8005061C(void) {
     func_80050DFC();
 }
 
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_80050688);
+extern s16 D_801FACB6[];
+
+typedef struct {
+    u8 pad0[0x20];
+    s16 unk20;
+    s16 unk22;
+    s32 unk24;
+    u8 pad28[2];
+    s16 unk2A;
+    s16 unk2C;
+    s16 unk2E;
+    s16 unk30;
+    u8 pad32[0xC2];
+    s16 unkF4;
+    u8 padF6[2];
+    s16 unkF8;
+    s16 unkFA;
+    s16 unkFC;
+} Unk80050688;
+
+void func_80050688(void) {
+    Unk80050688 *p;
+
+    if (D_801F80B0[8] != NULL) {
+        p = (Unk80050688 *)D_801F80B0[8]->vals;
+        p->unk20 = 60;
+        p->unk22 = 16;
+        p->unk24 = D_801FACB6[D_800B650C] << 6;
+        p->unk2A = -1;
+        p->unk2C = 32;
+        p->unk2E = 42;
+        if (D_800B6614->unk178A == 0) {
+            p->unk30 = 0xD4;
+        } else {
+            p->unk30 = 0xB8;
+        }
+        p->unkF4 = 0;
+        p->unkF8 = 0;
+        p->unkFA = 0;
+        p->unkFC = 32;
+        D_800B61DC = 0;
+    }
+}
 
 extern struct Task *D_801F80D0;
 
