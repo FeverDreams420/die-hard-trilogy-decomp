@@ -8226,7 +8226,50 @@ INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_80048880);
 
 INCLUDE_SDATA("asm/dh2/nonmatchings/dh2", D_800B65A0);
 
-INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_80048B34);
+extern s16 D_800B71C0;
+extern s16 D_800B70E8;
+extern s16 D_800B71C8;
+extern volatile u8 D_801F9A56;
+void func_80048D40();
+
+void func_80048B34(p, w, h, depth, id)
+void *p;
+s16 w;
+s16 h;
+s16 depth;
+s16 id; {
+    VECTOR v;
+    s16 box[6];
+    s16 k;
+    s16 hw;
+    s16 hh;
+    s16 hd;
+    s32 x, y, dx, dy;
+
+    SetRotMatrix(&D_80169F78);
+    SetTransMatrix(&D_80169F78);
+    RotTrans((SVECTOR *)p, &v, &D_800B6A90);
+    if (v.vz <= 0x20) {
+        return;
+    }
+    k = (D_800B71C0 << 16) / v.vz;
+    hw = -w / 2;
+    hh = -h / 2;
+    x = ((hw + v.vx) * k) >> 16;
+    y = ((hh + v.vy) * k) >> 16;
+    dx = (w * k) >> 16;
+    dy = (h * k) >> 16;
+    box[4] = v.vz - depth / 2;
+    box[5] = v.vz + depth / 2;
+    box[0] = D_800B70E8 / 2 + x;
+    box[2] = box[0] + dx;
+    box[1] = D_800B71C8 / 2 + y;
+    box[3] = box[1] + dy;
+    func_80048D40(box, id);
+    if (D_801F9A56) {
+        func_80046FE0(box, 0xFF, 0xFF, 0xFF);
+    }
+}
 
 extern struct Task *volatile D_801F7548;
 typedef struct {
