@@ -15915,7 +15915,75 @@ INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_8006FDB8);
 
 INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_800702F0);
 
-INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_800705A0);
+typedef struct {
+    s16 x, y, z, w;
+} Unk800705A0_V;
+
+typedef struct {
+    u8 pad0[8];
+    Unk800705A0_V unk8[16];
+    s16 unk88;
+    s16 unk8A[19];
+    s32 unkB0;
+    s32 unkB4[1];
+} Unk800705A0;
+
+typedef struct {
+    u8 pad0[0x20];
+    s32 unk20;
+} Unk800705A0_Src;
+
+extern MATRIX D_80169F78;
+extern VECTOR D_801F6C7C;
+extern s32 D_800B7198;
+extern s32 D_800B6A90;
+extern s32 D_800B6F30;
+extern s16 D_800B71C0;
+extern s32 D_801F9A84;
+extern Unk8002A35C D_800B67D0;
+extern u8 D_800B63F4[];
+extern u8 D_800B63F8[];
+extern struct Task *D_801F7540[];
+void func_8005D82C();
+
+void func_800705A0(SVECTOR *pos, s32 b, s32 c, s32 d, s16 id, Unk800705A0_Src *src) {
+    SVECTOR unused;
+    DVECTOR sxy;
+    Unk800705A0 *p;
+    s32 size;
+
+    SetRotMatrix(&D_80169F78);
+    SetTransMatrix(&D_80169F78);
+    if (D_801F7540[22] == NULL) {
+        return;
+    }
+    p = (Unk800705A0 *)D_801F7540[22]->vals;
+    if (id == -1) {
+        p->unkB0 = -2;
+    }
+    RotTrans(pos, &D_801F6C7C, &D_800B7198);
+    if (D_801F6C7C.vz >= 0x100 && D_801F6C7C.vz <= 0x4000) {
+        D_800B6F30 = RotTransPers(pos, &sxy, &D_800B6A90, &D_800B7198) - 0x48;
+        if (D_800B6F30 > 0x20 && !(D_800B7198 & ~0x1FFF)) {
+            size = (D_800B71C0 << 11) / D_800B6F30;
+            if (size < 0x200) {
+                size = 0x200;
+            }
+            if (size > 0x800) {
+                size = 0x800;
+            }
+            if (sxy.vx >= -0x9F && sxy.vx < 0x320) {
+                func_8005D82C(D_801F9A84, sxy.vx, sxy.vy, &D_800B67D0, size, D_800B63F4, D_800B63F8, D_800B6F30);
+            }
+            (p->unk8 + p->unk88)->x = pos->vx;
+            (p->unk8 + p->unk88)->y = pos->vy;
+            (p->unk8 + p->unk88)->z = pos->vz;
+            p->unk8A[p->unk88] = id;
+            p->unkB4[p->unk88] = src->unk20;
+            p->unk88++;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_800707D8);
 
