@@ -12201,7 +12201,60 @@ void func_80060AEC(SVECTOR *pos, SVECTOR *vel, struct Task *owner, s32 arg3, s16
 
 INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_80060CFC);
 
-INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_80061130);
+typedef struct {
+    SVECTOR pts[20];
+    SVECTOR vel[20];
+    s16 unk140[20];
+    s16 unk168[20];
+    s16 unk190;
+    s16 unk192;
+    s16 unk194[20];
+    s16 unk1BC[20];
+    s32 unk1E4;
+    s32 unk1E8;
+} Unk80061130;
+
+extern SVECTOR D_800B669C;
+void func_80060CFC(void);
+
+void func_80061130(SVECTOR *pos, SVECTOR *rot, s32 a, s32 b, s16 c) {
+    struct Task *t;
+    Unk80061130 *p;
+    SVECTOR v;
+    SVECTOR dir;
+    s16 i;
+    s16 k;
+
+    t = func_8007307C(func_80060CFC, 3, 0x1F0);
+    v = D_800B669C;
+    if (t == NULL) {
+        return;
+    }
+    p = (Unk80061130 *)t->vals;
+    p->unk192 = 0xFF;
+    p->unk1E4 = a;
+    p->unk1E8 = b;
+    p->unk190 = c;
+    func_80025004(rot, &v, (SVECTOR *)&D_800B67D0, &dir);
+    i = 19;
+    do {
+        (p->pts + i)->vx = pos->vx;
+        (p->pts + i)->vy = pos->vy;
+        (p->pts + i)->vz = pos->vz;
+        func_800754C8(0x1000);
+        (p->pts + i)->vx = pos->vx;
+        (p->pts + i)->vy = pos->vy;
+        (p->pts + i)->vz = pos->vz;
+        k = 0x1000 - i * 0x98;
+        p->vel[i].vx = (dir.vx * k) >> 12;
+        p->vel[i].vy = (dir.vy * k) >> 12;
+        p->vel[i].vz = (dir.vz * k) >> 12;
+        p->unk194[i] = c;
+        p->unk1BC[i] = (k * 25) >> 8;
+        p->unk140[i] = func_800754C8(0x1000);
+        p->unk168[i] = 8;
+    } while (i--);
+}
 
 INCLUDE_SDATA("asm/dh2/nonmatchings/dh2", D_800B669C);
 
