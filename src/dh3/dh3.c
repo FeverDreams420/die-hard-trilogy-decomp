@@ -16504,7 +16504,97 @@ INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_80069B48);
 
 INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_80069F1C);
 
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_8006A368);
+typedef struct {
+    u8 pad0[0x58];
+    s32 unk58;
+    VECTOR p5C;
+    u8 pad6C[0x10];
+    VECTOR p7C;
+    VECTOR p8C;
+    VECTOR p9C;
+    s16 unkAC;
+    s16 padAE;
+    s16 unkB0;
+    s16 unkB2;
+    s16 padB4;
+    s16 unkB6;
+    s16 unkB8;
+} Unk8006A368;
+
+typedef struct {
+    u8 pad0[0x10];
+    VECTOR pos;
+} Unk8006A368_T;
+
+void func_80069F1C(void);
+
+void func_8006A368(void) {
+    Unk8006A368 *o = (Unk8006A368 *)D_800B604C->vals;
+    Unk8006A368_T *t;
+    s32 dx;
+    s32 dz;
+
+    if (D_801F80B0[20] != NULL) {
+        t = (Unk8006A368_T *)D_801F80B0[20]->vals;
+        dx = o->p5C.vx - t->pos.vx;
+        dz = o->p5C.vz - t->pos.vz;
+        if ((dx < 0 ? -dx : dx) > (dz < 0 ? -dz : dz)) {
+            o->p5C.vz = t->pos.vz;
+            o->p7C.vz = t->pos.vz;
+            o->p8C.vz = t->pos.vz;
+            if (dx > 0) {
+                o->p7C.vx = t->pos.vx - 0xBE8;
+                o->p8C.vx = t->pos.vx - 0x2000;
+                o->p5C.vx = t->pos.vx + 0x2000;
+                o->unkB2 = 0x400;
+            } else {
+                o->p7C.vx = t->pos.vx + 0xBE8;
+                o->p8C.vx = t->pos.vx + 0x2000;
+                o->p5C.vx = t->pos.vx - 0x2000;
+                o->unkB2 = 0xC00;
+            }
+        } else {
+            o->p5C.vx = t->pos.vx;
+            o->p8C.vx = t->pos.vx;
+            o->p7C.vx = t->pos.vx;
+            if (dz > 0) {
+                o->p7C.vz = t->pos.vz - 0xBE8;
+                o->p8C.vz = t->pos.vz - 0x2000;
+                o->p5C.vz = t->pos.vz + 0x2000;
+                o->unkB2 = 0;
+            } else {
+                o->p7C.vz = t->pos.vz + 0xBE8;
+                o->p8C.vz = t->pos.vx + 0x2000;
+                o->p5C.vz = t->pos.vz - 0x2000;
+                o->unkB2 = 0x800;
+            }
+        }
+        o->p7C.vy = t->pos.vy;
+        o->p8C.vy = t->pos.vy + 0x800;
+        o->unkB0 = 0;
+        o->unkB6 = 0;
+        o->p7C.vy += 0x190;
+        o->p9C.vx = t->pos.vx;
+        o->p9C.vy = t->pos.vy;
+        o->p9C.vz = t->pos.vz;
+        D_801F80B0[9] = D_800B604C;
+        D_8018CC68.unk0 = 0;
+        D_8018CC68.unk2 = 0;
+        D_8018CC68.unk4 = 0;
+        D_8018CC68.unk12 = 0x1000;
+        D_8018CC68.unk6 = 0x1000;
+        D_8018CC68.unk8 = 0x29;
+        D_8018CC68.unk16 = 0;
+        D_8018CC68.unk18 = 0;
+        D_8018CC68.unk19 = 100;
+        D_8018CC68.unk1A = 200;
+        o->unkB8 = func_800691E8(&D_8018CC68, (s32)func_8006738C);
+        D_800B604C->func = func_80069F1C;
+    } else if (func_80028A48(&o->p5C, &D_800B659C->pos) > 0x3000 && ++o->unkAC >= 0x1F) {
+        func_8004DCC4(o->unk58);
+        func_800728A4();
+    }
+}
 
 typedef struct {
     u8 pad0[0x28];
