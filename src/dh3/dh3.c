@@ -12874,7 +12874,24 @@ void func_8005AB70(void) {
     }
 }
 
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_8005AD38);
+extern s16 D_800B618C;
+void func_8005BA74(void);
+extern s16 D_800B5DFC;
+void func_8005AB70(void);
+
+void func_8005AD38(void) {
+    s16 n = D_800936C4[D_800B640C].unk2;
+
+    D_800B618C = n * 3;
+    ((s16 *)D_800B604C->vals)[0x114 / 2] = 0;
+    D_801F80B0[21] = func_80072768(D_801F80B0[3], func_8005BA74, 0x218);
+    D_800B5DFC = 5;
+    if (D_800B66DC == 12) {
+        D_800B650C = D_800B618C / 3 + 1;
+        func_80050688();
+    }
+    D_800B604C->func = func_8005AB70;
+}
 
 typedef struct {
     s32 a;
