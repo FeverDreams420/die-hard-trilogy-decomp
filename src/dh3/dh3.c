@@ -16153,7 +16153,24 @@ void func_80068DCC(void) {
     D_800B621C = 0;
 }
 
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_80068DFC);
+extern u8 D_800B656C;
+extern s16 D_800B655C;
+
+void func_80068DFC(void) {
+    s32 n;
+
+    if (D_800B5EB4 != 0 && D_800B655C == 0) {
+        func_80068DCC();
+        n = 0x117;
+        D_800B656C = n;
+        do {
+            if (D_801DA6D0[D_800B656C].unk24 != 0) {
+                D_801DA6D0[D_800B656C].unkC += D_800B56A2;
+                ((void (*)())D_801DA6D0[D_800B656C].unk24)(D_800B656C);
+            }
+        } while (D_800B656C--);
+    }
+}
 
 void func_80068EE0(s16 voice) {
     s16 status = SpuGetKeyStatus(1 << voice);
