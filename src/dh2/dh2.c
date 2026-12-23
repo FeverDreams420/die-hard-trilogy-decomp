@@ -10579,7 +10579,50 @@ INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_80055ED4);
 
 INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_80056178);
 
-INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_800565F0);
+typedef struct {
+    SVECTOR pos[8];
+    s16 unk40[8];
+    s16 unk50[8];
+    s16 unk60[8];
+    s16 unk70[8];
+    s16 unk80[8];
+    u8 unk90[8];
+    s16 unk98[8];
+    s16 unkA8[8];
+    s16 unkB8[8];
+} Unk800565F0;
+
+void func_80056178(void);
+
+void func_800565F0(SVECTOR *pos) {
+    struct Task *t = func_8007307C(func_80056178, 0x10, 0xC8);
+    Unk800565F0 *d;
+    s16 i;
+    s16 r;
+
+    if (t != NULL) {
+        d = (Unk800565F0 *)t->vals;
+        i = 7;
+        do {
+            r = func_800754C8(0x1000);
+            (d->pos + i)->vx = pos->vx;
+            (d->pos + i)->vy = pos->vy;
+            (d->pos + i)->vz = pos->vz;
+            d->unk40[i] = func_80072734(1, 0x10, r);
+            d->unk70[i] = 1;
+            d->unk50[i] = func_800754C8(8) + 0x10;
+            if (i & 1) {
+                d->unk50[i] = -d->unk50[i];
+            }
+            d->unk80[i] = func_80072734(0x20, 0x10, r);
+            d->unkB8[i] = func_80072734(0, 8, r);
+            d->unk98[i] = func_80072734(0x80, 0, r);
+            d->unk60[i] = func_800754C8(0x1000);
+            d->unk90[i] = 0xFF;
+            d->unkA8[i] = 0;
+        } while (i--);
+    }
+}
 
 typedef struct {
     SVECTOR pos[16];
