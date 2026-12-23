@@ -7276,9 +7276,95 @@ typedef struct {
     s16 unk1E;
 } Unk80044E08;
 
-INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_80044AA0);
+extern char D_80094C0C[][16];
+extern char D_801F92B8[][16];
+void func_80044AA0(void) {
+    Unk80044E08 *p = (Unk80044E08 *)D_800B6DE0->vals;
+    char name[8];
 
-INCLUDE_RODATA("asm/dh2/nonmatchings/dh2", jtbl_800883AC);
+    strcpy(name, D_80094C0C[p->unk10]);
+    name[4] = p->unk12 + '1';
+    name[5] = '\0';
+    func_800446B8();
+    func_80044A04();
+    FntFlush(D_800B63AC);
+    FntFlush(D_800B63B0);
+    if (D_8009B46A & D_800B6FE8[0]) {
+        if (p->unk4 == 0 || p->unk4 == 4) {
+            p->unk16++;
+            if (D_801F92B8[p->unk16][0] == 0) {
+                p->unk16--;
+            }
+        } else {
+            p->unk12++;
+            if (p->unk12 == 4) {
+                p->unk10++;
+                p->unk12 = 0;
+                if (p->unk10 == 8) {
+                    p->unk10 = 0;
+                }
+            }
+        }
+    }
+    if (D_8009B468[0] & D_800B6FE8[0]) {
+        if (p->unk4 == 0 || p->unk4 == 4) {
+            if (p->unk16 != 0) {
+                p->unk16--;
+            }
+        } else {
+            p->unk12--;
+            if (p->unk12 < 0) {
+                p->unk10--;
+                p->unk12 = 0;
+                if (p->unk10 == -1) {
+                    p->unk10 = 7;
+                }
+            }
+        }
+    }
+    if (D_8009B466 & D_800B6FE8[0]) {
+        if (p->unk4 < 5) {
+            p->unk4++;
+        }
+    }
+    if (D_8009B464 & D_800B6FE8[0]) {
+        if (p->unk4 > 0) {
+            p->unk4--;
+        }
+    }
+    if (D_8009B470 & D_800B6FE8[0]) {
+        switch (p->unk4) {
+        case 0:
+            if (D_801F92B8[p->unk16][0] != 0) {
+                func_8003F134(D_801F92B8[p->unk16]);
+                p->unk14 = 0;
+            }
+            break;
+        case 1:
+            p->unk16 = 0;
+            func_8003EE98(name);
+            func_8005F2D8(0);
+            break;
+        case 2:
+            func_8003ECAC(name);
+            break;
+        case 3:
+            p->unk16 = 0;
+            func_8005F2D8(0);
+            break;
+        case 4:
+            if (D_801F92B8[p->unk16][0] != 0) {
+                func_8005F3B0(D_801F92B8[p->unk16], 0);
+                func_8005F2D8(0);
+            }
+            break;
+        case 5:
+            p->unk14 = 0;
+            break;
+        }
+    }
+}
+
 
 extern void FntFlush();
 void func_800436BC(void);
