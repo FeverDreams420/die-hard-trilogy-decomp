@@ -4478,7 +4478,26 @@ void func_80032DA0(Unk80032DA0 *obj) {
     }
 }
 
-INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_80032DF4);
+typedef struct {
+    s16 unk0;
+    s16 unk2;
+    s16 unk4;
+    s16 unk6;
+} Unk80032DF4;
+
+s32 func_800754C8(s32);
+
+void func_80032DF4(s32 a) {
+    Unk80032DF4 *p = (Unk80032DF4 *)a;
+
+    if (a != -1 && p->unk6 == p->unk2) {
+        s16 r = func_800754C8(0x20);
+        s16 v = p->unk2 - 0x10;
+
+        r += v;
+        p->unk2 = r;
+    }
+}
 
 void func_80032DF4(s32);
 
