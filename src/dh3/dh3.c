@@ -9458,7 +9458,33 @@ void func_800484A4(void) {
     }
 }
 
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_800485EC);
+typedef struct {
+    s16 unk0;
+} Unk800485EC;
+
+void func_80071F48();
+void func_8004FCD8(void);
+void func_80071CCC(void);
+extern void (*D_800B657C)(void);
+extern s16 D_800B66DC;
+
+void func_800485EC(void) {
+    Unk800485EC *p = (Unk800485EC *)D_800B604C->vals;
+    s16 i = 4;
+
+    do {
+        func_80047D78(D_800B6544);
+        func_80048038(D_800B6544);
+        D_800B6544++;
+        if (D_800B6544 == (s32)D_800B62EC) {
+            p->unk0 = 0;
+            func_80071F48(D_800B5E4C, D_800B66DC + 0x13);
+            D_800B657C = func_8004FCD8;
+            D_800B604C->func = func_80071CCC;
+            break;
+        }
+    } while (i--);
+}
 
 void func_800486B4(SVECTOR *pos, SVECTOR *vel, s32 count, s32 scale) {
     s32 unused;
