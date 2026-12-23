@@ -11348,9 +11348,55 @@ void func_8005A1A0(s16 a, s16 b) {
 
 INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_8005A1FC);
 
-INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_8005A2F0);
+typedef struct {
+    s16 unk0;
+    s16 unk2;
+    s16 unk4;
+    s16 unk6;
+    u8 pad8[0xC];
+} Unk80096A8C;
 
-INCLUDE_RODATA("asm/dh2/nonmatchings/dh2", jtbl_800887E4);
+extern Unk80096A8C D_80096A8C[];
+extern char *D_80096FC4[];
+extern char *D_80096FE8[];
+extern s16 D_800B7080;
+extern char D_800B632C[];
+extern char D_800B634C[];
+extern char D_800B6354[];
+extern char D_800B6324[];
+extern char D_80093958[];
+extern char D_800B664C[];
+extern char *func_80078980(char *);
+
+char *func_8005A2F0(s16 type) {
+    switch (D_80096A8C[type].unk6) {
+    case 0:
+        D_800B7080 = 0;
+        return func_80078980(D_80096FC4[D_80096A8C[type].unk2]);
+    case 1:
+        if (D_80096A8C[type].unk4 == -1) {
+            return func_80078980(D_80096FE8[0]);
+        }
+        return func_80078980(D_80096FE8[D_80096A8C[type].unk4]);
+    case 2:
+        if (D_80096A8C[type].unk4 == -1) {
+            return func_80078980(D_80096FE8[0]);
+        }
+        return func_80078980(D_80096FE8[D_80096A8C[type].unk4]);
+    case 5:
+        return func_80078980(D_800B632C);
+    case 3:
+        return func_80078980(D_800B634C);
+    case 4:
+        return func_80078980(D_800B6354);
+    case 6:
+        return func_80078980(D_800B6324);
+    case 7:
+        return func_80078980(D_80093958);
+    }
+    return D_800B664C;
+}
+
 
 INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_8005A4CC);
 
