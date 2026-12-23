@@ -21,8 +21,8 @@ The report uses objdiff's report format (version 2), so progress trackers that
 read objdiff reports can ingest it. Each C file is one unit and each EXE is a
 progress category. Functions still in assembly count as 0% matched.
 
-The PsyQ libraries (src/<exe>/psyq.c) are left out of every total, since the
-PC port replaces them. Add --psyq to count them too.
+The PsyQ libraries (src/<exe>/psyq.c) are left out of every total, since they
+are Sony's code, not the game's. Add --psyq to count them too.
 """
 import json
 import re

@@ -1,6 +1,6 @@
 # Non-matching C
 
-Matching a large function byte for byte is slow. The logic usually comes out quickly, but the last register-allocation and scheduling differences can take hours of permuter runs. The PC port only needs C that behaves like the original. So a function that doesn't match yet can carry a working C version next to its assembly:
+Matching a large function byte for byte is slow. The logic usually comes out quickly, but the last register-allocation and scheduling differences can take hours of permuter runs. A function that doesn't match yet can carry a working C version next to its assembly:
 
 ```c
 // NON_MATCHING: register allocation in the loop (12 lines)
