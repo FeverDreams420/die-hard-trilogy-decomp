@@ -12544,7 +12544,20 @@ void func_8005923C(void) {
 
 INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_8005940C);
 
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_800596B8);
+extern s16 D_801FACB6[];
+
+typedef struct {
+    u8 pad0[0x24];
+    s32 unk24;
+} Unk800596B8;
+
+void func_800596B8(void) {
+    if (D_801F80B0[8] != NULL) {
+        D_800B64EC += D_801FACB6[D_800B650C];
+        D_800B5CE8 += ((Unk800596B8 *)D_801F80B0[8]->vals)->unk24 / 64;
+        D_800B649C += 100;
+    }
+}
 
 typedef struct {
     u8 pad0[8];
