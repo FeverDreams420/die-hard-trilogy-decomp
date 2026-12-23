@@ -805,7 +805,32 @@ void func_80022604(void) {
     func_8001F86C();
 }
 
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_800226B4);
+typedef struct {
+    u8 pad0[0x10];
+    VECTOR pos;
+} Unk800226B4_T;
+
+typedef struct {
+    u8 pad0[0x1C];
+    SVECTOR rot;
+} Unk800226B4;
+
+void func_800226B4(void) {
+    VECTOR unused;
+    SVECTOR v;
+    Unk800226B4 *p = (Unk800226B4 *)D_800B604C->vals;
+    Unk800226B4_T *t = (Unk800226B4_T *)D_801F80B0[9]->vals;
+
+    v.vz = 0x800;
+    v.vx = 0;
+    v.vy = 0x140;
+    func_80028310(&p->rot, &v, &t->pos, &D_801981F4);
+    p->rot.vy += D_800B56A2 * 16;
+    func_8002924C(&t->pos, &D_801981F4, &D_800B6124);
+    D_800B659C->unk196 = -1;
+    func_800221C8();
+    func_8001F86C();
+}
 
 INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_8002276C);
 
