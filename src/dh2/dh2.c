@@ -8982,7 +8982,75 @@ INCLUDE_SDATA("asm/dh2/nonmatchings/dh2", D_800B65D0);
 
 INCLUDE_SDATA("asm/dh2/nonmatchings/dh2", D_800B65D8);
 
-INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_8004D00C);
+typedef struct {
+    Unk8002A35C a;
+    s16 pad6;
+    Unk8002A35C b;
+} Unk8004D00C_Src;
+
+typedef struct {
+    u8 pad0[0x32];
+    s16 unk32;
+    s16 unk34;
+    s16 unk36;
+    s16 unk38;
+    u8 pad3A[0x290];
+    s16 unk2CA;
+} Unk8004D00C;
+
+extern struct Task *D_801F7540[];
+extern char D_80093874[];
+extern char D_80093888[];
+extern char D_8009361C[];
+extern char D_8009380C[];
+extern u8 D_800B63EC[];
+extern u8 D_800B63F0[];
+extern u8 D_800B63E8[];
+extern u8 D_800B63E0[];
+extern s32 D_800B6CC8;
+extern char *func_80078980(char *);
+extern void func_80076478(s32 x, s32 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
+extern void func_800862A0(s32 a);
+void func_80054C68(void);
+void func_8002069C(void);
+void func_8001EB8C(void);
+s16 func_80046658(void);
+
+void func_8004D00C(void) {
+    Unk8004D00C_Src *s = (Unk8004D00C_Src *)D_801F7540[1]->vals;
+    SVECTOR unused;
+    Unk8004D00C *p = (Unk8004D00C *)D_800B6DE0->vals;
+
+    D_800B6E90.vx = s->a.x;
+    D_800B6E90.vy = s->a.y;
+    D_800B6E90.vz = s->a.z;
+    D_800B6E00.vx = s->b.x;
+    D_800B6E00.vy = s->b.y;
+    D_800B6E00.vz = s->b.z;
+    func_80054C68();
+    func_8002069C();
+    func_800862A0(p->unk34);
+    func_8001EB8C();
+    if (D_800B6CC8 & 0x100) {
+        func_80076478(0x100, 0x78, func_80078980(D_80093874), 3000, 0x5E8, D_800B63EC, D_800B63F0);
+    } else {
+        func_80076478(0x100, 0x5A, func_80078980(D_8009361C), 0x1044, 0x800, D_800B63F0, D_800B63E8);
+        func_80076478(0x100, 0x96, func_80078980(D_8009380C), 0x1405, 0x400, D_800B63E8, D_800B63F0);
+    }
+    if (D_800B6CC8 & 0x10) {
+        func_80076478(0x100, 0xD3, func_80078980(D_80093888), 0x400, 0x200, D_800B63E8, D_800B63E0);
+    }
+    if ((s16)func_800622D4() || func_80046658()) {
+        D_800B6AA0 = 2;
+        D_800B7370->unk178E = 0;
+        func_8007345C();
+        return;
+    }
+    p->unk36 = 0;
+    p->unk2CA = 0;
+    p->unk38 = 0;
+    p->unk32 = 0;
+}
 
 extern s16 D_800B73E8;
 extern s16 D_800B7290;
