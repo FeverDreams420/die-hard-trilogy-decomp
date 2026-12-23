@@ -17384,7 +17384,84 @@ void func_8006CE0C(struct Task *parent, s32 arg1) {
 
 INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_8006CEE4);
 
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_8006D474);
+typedef struct {
+    s16 x0[20];
+    s16 x1[20];
+    s16 x2[20];
+    s16 x3[20];
+    s16 y0[20];
+    s16 y1[20];
+    s16 y2[20];
+    s16 y3[20];
+    u8 a0[20];
+    u8 a1[20];
+    u8 a2[20];
+    u8 a3[20];
+    u8 b0[20];
+    u8 b1[20];
+    u8 c0[20];
+    u8 c1[20];
+    s16 unk1E0[20];
+    u8 pad208[2];
+    s16 unk20A;
+    s16 unk20C;
+    s16 unk20E;
+} Unk8006D474;
+
+extern s16 D_800B61EC;
+extern s16 D_800B5E6C;
+extern s16 D_800B5E7C;
+extern s32 func_80071B7C(s32 a, s32 b, s32 t);
+void func_8006CEE4(void);
+void func_8006723C(void);
+
+void func_8006D474(void) {
+    struct Task *t;
+    Unk8006D474 *p;
+    s16 i;
+    s16 r;
+    s16 k;
+    s32 x;
+    s32 y;
+
+    if ((s16)func_80074910(4) != 0) {
+        func_8006723C();
+    }
+    if (D_800B6614->unk1788 != 0) {
+        t = func_80072768(D_801F80BC, func_8006CEE4, 0x210);
+        D_800B61EC = 2;
+        if (t != NULL) {
+            t->flags = 0x11;
+            p = (Unk8006D474 *)t->vals;
+            i = 19;
+            do {
+                r = func_80074910(0x1000);
+                x = func_80071B7C(0x3C, 0x12C, r);
+                y = func_80074910(0x800) + 0x400;
+                k = func_80071B7C(0x2F8, 0x80, r);
+                p->x0[i] = x + (s16)(func_80074910(0x20) + 0x10);
+                p->x1[i] = x + (s16)(func_80074910(0x20) + 0x10);
+                p->x2[i] = x - (s16)(func_80074910(0x20) + 0x10);
+                p->x3[i] = x - (s16)(func_80074910(0x20) + 0x10);
+                p->y0[i] = y - func_80074910(k) - 0x20;
+                p->y1[i] = y + func_80074910(k) + 0x20;
+                p->y2[i] = y - func_80074910(k) - 0x40;
+                p->y3[i] = y + func_80074910(k) + 0x40;
+                p->a1[i] = p->a0[i] = D_800B5E6C > p->y0[i];
+                p->a2[i] = p->a0[i];
+                p->a3[i] = p->a0[i];
+                p->c0[i] = func_80074910(5);
+                p->c1[i] = func_80074910(5);
+                p->b0[i] = 0;
+                p->b1[i] = 0;
+                p->unk1E0[i] = 0;
+            } while (i--);
+            p->unk20E = 0;
+            p->unk20A = 0;
+            p->unk20C = D_800B5E7C;
+        }
+    }
+}
 
 typedef struct {
     u32 uv0;
