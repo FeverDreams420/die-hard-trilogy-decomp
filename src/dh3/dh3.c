@@ -19384,7 +19384,46 @@ void func_80072E40(void) {
     func_80084EA8(D_800B5E5C, D_800B5E64 + D_800B6364);
 }
 
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_80072E78);
+extern s16 D_800B629C;
+extern s16 D_800B60F4;
+extern s16 D_800B5E14;
+extern void SetGraphDebug(int level);
+extern void InitGeom(void);
+extern int ClearImage(RECT *rect, u8 r, u8 g, u8 b);
+
+void func_80072E78(void) {
+    RECT r;
+
+    CdControlB(8, NULL, NULL);
+    PadStop();
+    func_80072E08();
+    D_800B629C = 0;
+    D_800B60F4 = 0;
+    D_800B5E14 = 0;
+    ResetGraph(0);
+    SetGraphDebug(0);
+    DrawSync(0);
+    VSync(0);
+    SetDispMask(0);
+    InitGeom();
+    if (D_800B6614->unk178A != 0) {
+        D_800B5E64 = 0x78;
+    } else {
+        D_800B5E64 = 0x80;
+    }
+    D_800B5E5C = 0xA0;
+    func_80072E40();
+    D_800B644C = 0x200;
+    func_80084D78(0x200);
+    r.x = 0;
+    r.y = 0;
+    r.w = 0x3FF;
+    r.h = 0x100;
+    ClearImage(&r, 0, 0, 0);
+    D_800B5D0C = 0;
+    VSync(0);
+    SetDispMask(1);
+}
 
 extern void CdSetDebug(int level);
 extern void SetGraphDebug(int level);
