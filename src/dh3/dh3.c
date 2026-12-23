@@ -16300,7 +16300,48 @@ typedef struct {
     s32 unk24;
 } Unk801DA6D0;
 
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_80066E0C);
+extern Unk801DA6D0 D_801DA6D0[];
+extern SpuVoiceAttr D_801F76E4;
+extern s16 D_800B622C;
+extern struct Task *D_801F80B0[];
+extern s16 D_800B6126;
+extern s16 D_80094174[];
+
+void func_80066E0C(s16 n) {
+    Unk801DA6D0 *p = &D_801DA6D0[n];
+    s16 d;
+    s16 v;
+
+    if (D_800B622C == 0 || D_801F80B0[3] == NULL || D_800B5D0C == 5) {
+        func_80068BD4(n);
+        return;
+    }
+    if ((D_80097304[2] & D_800B6224[0]) || (D_80097304[0] & D_800B6224[0])) {
+        p->unk4 = func_8002881C(p->unk4, p->fade.d.vol, 0xFD0);
+        p->unk6 = p->unk16;
+    } else if (p->unk16 == 0x800) {
+        p->unk6 = func_8002881C((u16)p->unk6, p->unk16 >> 1, 8);
+        p->unk4 = func_8002881C(p->unk4, 0, 0x400);
+    } else {
+        p->unk4 = 0;
+    }
+    if (D_800B659C->unk196 != 0) {
+        d = func_80028A48(&D_800B659C->pos, &D_801981F4);
+        if (d > 0x2000) {
+            d = 0x2000;
+        }
+        p->unk0 = (D_80094174[((u16)D_800B6126 + func_80028648(&D_801981F4, &D_800B659C->pos)) & 0xFFF] + 0x1000) >> 1;
+        v = func_80071B7C(p->unk4, 0, d / 3);
+    } else {
+        p->unk0 = p->fade.d.pan;
+        v = p->unk4;
+    }
+    func_80066B1C((u16)p->unk6 + p->bend);
+    func_80066B58((s16)((v * (u16)p->unk0) >> 12), (s16)((v * (0x1000 - (u16)p->unk0)) >> 12), n);
+    D_801F76E4.mask = 0x13;
+    D_801F76E4.voice = 1 << n;
+    SpuSetVoiceAttr(&D_801F76E4);
+}
 
 extern s16 D_800B5748;
 void func_80066E0C();
