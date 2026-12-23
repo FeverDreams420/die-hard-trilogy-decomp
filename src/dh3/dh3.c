@@ -17254,7 +17254,56 @@ void func_8006ED28(void) {
 
 INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_8006ED8C);
 
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_8006F7DC);
+typedef struct {
+    u8 pad0[0xAA];
+    u8 unkAA[10];
+    s16 unkB4[10];
+    s16 unkC8[10];
+    s16 unkDC[10];
+    s16 unkF0;
+    s16 unkF2;
+    s16 unkF4;
+    s16 unkF6;
+    s16 unkF8;
+    s16 unkFA;
+    s16 unkFC;
+} Unk8006F7DC;
+
+struct Task *func_80072374(void (*fn)(), s16 size);
+s32 func_80074910(s32);
+void func_8006ED8C(void);
+
+s16 func_8006F7DC(s32 a, s32 b, s32 c) {
+    struct Task *t = func_80072374(func_8006ED8C, 0xFE);
+    Unk8006F7DC *p;
+    s16 i;
+    s16 r;
+    s16 v;
+
+    if (t == NULL) {
+        return 0;
+    }
+    t->flags = 3;
+    p = (Unk8006F7DC *)t->vals;
+    p->unkF0 = b;
+    p->unkF2 = 0;
+    p->unkF4 = a;
+    p->unkF6 = c;
+    p->unkFA = func_80074910(0x1000);
+    p->unkFC = func_80074910(0x10) - 8;
+    i = 9;
+    do {
+        p->unkAA[i] = func_80074910(0x10);
+        p->unkB4[i] = i * 160 - 800;
+        r = func_80074910(0x50);
+        v = p->unkB4[i] - 40;
+        r += v;
+        p->unkB4[i] = r;
+        p->unkC8[i] = func_80074910(0x1000);
+        p->unkDC[i] = func_80074910(0x200) + 100;
+    } while (i--);
+    return -1;
+}
 
 extern s16 D_800B571A;
 extern s16 D_800B6304;
