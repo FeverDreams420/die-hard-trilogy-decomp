@@ -12132,7 +12132,72 @@ void func_8005119C(void) {
     }
 }
 
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_800511D8);
+extern s16 D_800B66DC;
+extern s16 D_800B61DC;
+extern s16 D_800B6374;
+extern s16 D_800B6424;
+s16 func_80039A78(s32 a, s16 b);
+
+typedef struct {
+    u8 pad0[0x24];
+    s32 unk24;
+    u8 pad28[0xC6];
+    s16 unkEE;
+    u8 padF0[2];
+    s16 unkF2;
+    u8 padF4[6];
+    s16 unkFA;
+    s16 unkFC;
+} Unk800511D8;
+
+void func_800511D8(void) {
+    Unk800511D8 *p = (Unk800511D8 *)D_800B604C->vals;
+    s32 n;
+    s32 sec;
+
+    if (D_800B5D0C == 5 || p->unkEE != 0 || D_800B61A4->unk4 == 0 || D_800B66DC == 5) {
+        return;
+    }
+    if (p->unk24 < 0x780) {
+        n = (30 - p->unk24 / 64) * 136;
+        if (n > 0x1000) {
+            n = 0x1000;
+        }
+    } else {
+        n = 0;
+    }
+    if (D_800B56A2 != 0) {
+        p->unk24 -= func_80071B7C(0x20, 1, n);
+    }
+    if (p->unk24 < 0) {
+        p->unk24 = 0;
+    }
+    if (p->unk24 < 0x20 && D_800B6424 == 0) {
+        D_800B6374 = 0x2B;
+        D_800B6424 = -1;
+    }
+    if (p->unk24 < 0x200) {
+        p->unkF2 = (0x200 - p->unk24) * 24;
+        if (p->unkF2 > 0x1000) {
+            p->unkF2 = 0x1000;
+        }
+        p->unkF2 = func_80071B7C(0, 0x1000, p->unkF2);
+    } else {
+        p->unkF2 = 0;
+    }
+    sec = (p->unk24 + 63) / 64;
+    if (p->unkFA != 0) {
+        if (p->unkFC != 0) {
+            func_80039A78(sec, --p->unkFC);
+        }
+    } else if (func_80039A78(sec, p->unkFC)) {
+        if (func_80072374(func_80050780, 0x54) != NULL) {
+            p->unkFA = -1;
+            D_800B61DC = -1;
+            func_8005119C();
+        }
+    }
+}
 
 extern s16 D_800B5DF4;
 
