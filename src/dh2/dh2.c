@@ -16141,7 +16141,63 @@ s16 func_8006FD28(SVECTOR *v) {
 
 INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_8006FDB8);
 
-INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_800702F0);
+typedef struct {
+    u8 pad0[0xF4];
+    SVECTOR unkF4;
+    s16 unkFC;
+} Unk800702F0;
+
+typedef struct {
+    u8 pad0[0x378];
+    s16 unk378;
+    s16 unk37A;
+} Unk800702F0_T;
+
+extern struct Task *D_801F7540[];
+extern s32 D_801F9A90;
+void func_8005D82C();
+
+void func_800702F0(Unk800702F0 *o) {
+    DVECTOR sxy;
+    SVECTOR d;
+    SVECTOR r;
+    Unk800702F0_T *t;
+    s32 k;
+
+    if (D_801F7540[2] == NULL || D_800B6AA0 == 5) {
+        return;
+    }
+    t = (Unk800702F0_T *)D_801F7540[2]->vals;
+    SetRotMatrix(&D_80169F78);
+    SetTransMatrix(&D_80169F78);
+    RotTransPers(&o->unkF4, (s32 *)&sxy, &D_800B6A90, &D_800B7198);
+    if (sxy.vx > 0x40 && sxy.vx < D_800B70E8 - 0x40 && sxy.vy > 0x20 && sxy.vy < D_800B71C8 - 0x20) {
+        o->unkFC = 0;
+        return;
+    }
+    d.vx = sxy.vx;
+    d.vz = sxy.vy;
+    if (++o->unkFC < 15) {
+        return;
+    }
+    D_800B72E8.vx = t->unk378;
+    D_800B72E8.vz = t->unk37A;
+    D_800B72E8.vy = 0;
+    r.vz = func_80025254((Unk8002A35C *)&d, (Unk8002A35C *)&D_800B72E8);
+    r.vx = 0;
+    r.vy = 0;
+    d.vy = 0;
+    d.vx -= D_800B72E8.vx;
+    d.vz -= D_800B72E8.vz;
+    if (func_80025998(&d) < 0x40) {
+        return;
+    }
+    func_80025860(&d);
+    k = D_800B71C0 / 12;
+    sxy.vx = t->unk378 + ((((d.vx * k) >> 12) * 0x19A0) >> 12);
+    sxy.vy = t->unk37A + ((d.vz * k) >> 12);
+    func_8005D82C(D_801F9A90, sxy.vx, sxy.vy, &r, ((D_800B6CC8 * 8) & 0xFF) | 0x100, D_800B63E0, D_800B63E8, 1);
+}
 
 typedef struct {
     s16 x, y, z, w;
