@@ -1480,7 +1480,7 @@ void func_8005C7C4(PlayerObj *obj) {
             func_80036FAC(obj, obj->unkFE);
             obj->grenades[obj->unkFE]--;
             if (obj->grenades[obj->unkFE] == 0) {
-                func_8005C8D0((Unk8005C8D0 *)obj);
+                func_8005C8D0(obj);
             }
             obj->unk32 = 0;
         }
@@ -1491,14 +1491,14 @@ void func_8005C7C4(PlayerObj *obj) {
     }
 }
 
-void func_8005C8D0(Unk8005C8D0 *p) {
+void func_8005C8D0(PlayerObj *p) {
     if (++p->unkFE >= 3) {
         p->unkFE = 0;
     }
     switch (p->unkFE) {
         case 1:
-            if (p->unkFA == 0) {
-                if (p->unkFC != 0) {
+            if (p->grenades[1] == 0) {
+                if (p->grenades[2] != 0) {
                     p->unkFE = 2;
                 } else {
                     p->unkFE = 0;
@@ -1506,7 +1506,7 @@ void func_8005C8D0(Unk8005C8D0 *p) {
             }
             break;
         case 2:
-            if (p->unkFC == 0) {
+            if (p->grenades[2] == 0) {
                 p->unkFE = 0;
             }
             break;
@@ -1547,14 +1547,14 @@ void func_8005CA44(PlayerObj *obj) {
     func_8005B198(obj);
 }
 
-void func_8005CA98(Unk8005CA98 *obj) {
-    if (obj->unk114 != 0) {
-        obj->unk114--;
+void func_8005CA98(PlayerObj *obj) {
+    if (obj->unk114.unk0 != 0) {
+        obj->unk114.unk0--;
     } else {
         D_800A32CC = -1;
         func_80050738(D_800A339C);
         func_80052E18(4);
-        obj->unk114 = 0xFF;
+        obj->unk114.unk0 = 0xFF;
     }
 }
 

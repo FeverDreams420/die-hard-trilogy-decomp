@@ -645,18 +645,6 @@ typedef struct {
 } Unk800A7A28;
 
 typedef struct {
-    u8 pad[0xFA];
-    s16 unkFA;
-    s16 unkFC;
-    s16 unkFE;
-} Unk8005C8D0;
-
-typedef struct {
-    u8 pad0[0x114];
-    u8 unk114;
-} Unk8005CA98;
-
-typedef struct {
     SVECTOR *parts[4];
     u8 pad10[4];
     SVECTOR part[4];

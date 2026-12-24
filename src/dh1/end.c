@@ -224,7 +224,7 @@ void func_8005D1B4(void) {
         func_80031320((Unk80045164 *)obj);
     }
     if ((gPadPressed[0] & 0x20) && obj->state != 7) {
-        func_8005C8D0((Unk8005C8D0 *)obj);
+        func_8005C8D0(obj);
     }
     if (gPadPressed[0] & 0x800) {
         func_8005CD64(obj);
@@ -261,7 +261,7 @@ void func_8005D1B4(void) {
         func_8005CA44(obj);
         break;
     case 11:
-        func_8005CA98((Unk8005CA98 *)obj);
+        func_8005CA98(obj);
         break;
     case 12:
     case 13:

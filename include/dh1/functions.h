@@ -332,11 +332,11 @@ extern void func_8005C38C(PlayerObj *obj);
 extern void func_8005C658(PlayerObj *obj);
 extern void func_8005C7C4(PlayerObj *obj);
 extern void func_8005ABA8(PlayerObj *obj);
-extern void func_8005C8D0(Unk8005C8D0 *p);
+extern void func_8005C8D0(PlayerObj *p);
 extern void func_8005C978(PlayerObj *obj);
 extern void func_8005CA3C(PlayerObj *obj);
 extern void func_8005CA44(PlayerObj *obj);
-extern void func_8005CA98(Unk8005CA98 *obj);
+extern void func_8005CA98(PlayerObj *obj);
 extern void func_8005CB00(PlayerObj *obj);
 
 /* src/dh1/end.c */
