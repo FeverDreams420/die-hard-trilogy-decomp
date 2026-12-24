@@ -6,6 +6,7 @@
 #include "dh3/game_types.h"
 #include "dh3/game.h"
 #include "dh3/engine/system.h"
+#include "dh3/game_53BB8.h"
 #include "dh3/game_5D3DC.h"
 #include "dh3/game_6B424.h"
 #include "dh3/ui/results.h"

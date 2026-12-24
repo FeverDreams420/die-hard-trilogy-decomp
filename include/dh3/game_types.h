@@ -25,6 +25,37 @@ typedef struct {
 } Unk800B61A4;
 
 typedef struct {
+    SVECTOR pts[5];
+    s16 limit[3];
+    u8 pad2E[0xA];
+    s16 unk38;
+    u8 pad3A[0xA];
+    s16 step;
+    u8 pad46[0x1E];
+} Unk80092480;
+
+typedef struct {
+    s16 h0;
+    s16 h1;
+    s16 h2;
+    s16 h3;
+    s16 unk8;
+} Unk800B62C4_Cell;
+
+typedef struct {
+    u8 pad0[0x300];
+    Unk800B62C4_Cell cells[1];
+} Unk800B62C4_Block;
+
+typedef struct {
+    Unk800B62C4_Block *block;
+    u8 pad4;
+    u8 unk5;
+    u8 unk6;
+    u8 pad7;
+} Unk800B62C4;
+
+typedef struct {
     u8 pad[0x14];
     s32 unk14;
     s32 unk18;
@@ -95,6 +126,28 @@ typedef struct {
     u8 unk1A;
 } Unk8015EB3C;
 
+typedef struct {
+    s16 unk0;
+    s16 unk2;
+    s16 unk4;
+    u8 pad6[6];
+} Unk800B5F34;
+
+typedef struct {
+    s32 x, y, z, pad;
+} Unk80027744_Vec;
+
+typedef struct {
+    u8 pad0[0x50];
+    s32 unk50, unk54, unk58;
+    s32 pad5C[2];
+    Unk80027744_Vec unk64[4];
+    s32 padA4[4];
+    Unk80027744_Vec unkB4[4];
+    u8 padF4[0x1B4 - 0xF4];
+    s32 unk1B4, unk1B8, unk1BC;
+} Unk80027744;
+
 #define ABS(x) ((x) < 0 ? -(x) : (x))
 
 typedef struct {
@@ -149,6 +202,18 @@ typedef struct Unk8003BA6C_Task {
 } Unk8003BA6C_Task;
 
 typedef struct {
+    s32 x;
+    s32 z;
+    s32 targetX;
+    s32 targetZ;
+} Unk800B8540;
+
+typedef struct {
+    u8 pad0[4];
+    u8 unk4;
+} Unk8005C1BC_Src;
+
+typedef struct {
     u8 pad0[4];
     u8 unk4;
 } Unk800451B4Src;
@@ -157,6 +222,30 @@ typedef struct {
     u8 pad[0xF0];
     s16 unkF0;
 } Unk80077300;
+
+typedef struct {
+    u8 pad0[8];
+    s16 unk8;
+    u8 padA[2];
+    s16 unkC;
+    s16 unkE;
+    VECTOR pos;
+    s16 unk20;
+    s16 unk22;
+    s16 unk24;
+    u8 pad26[2];
+    u8 unk28[0x10];
+    s16 unk38;
+    u8 pad3A[2];
+    s16 unk3C;
+    u8 pad3E[0x32];
+    s16 unk70;
+    u8 pad72[6];
+    VECTOR start;
+    s16 unk88;
+    u8 pad8A[0xE];
+    u8 *obj;
+} Unk800462E4;
 
 typedef struct {
     int *p;
@@ -208,6 +297,13 @@ typedef struct {
     s16 pad3E;
     s16 unk40;
 } Unk800517F0;
+
+typedef struct {
+    u8 pad0[0xE];
+    s16 unkE;
+    u8 unk10[0xB2];
+    s16 unkC2;
+} Unk800570A8;
 
 typedef struct {
     SVECTOR *v[4];
