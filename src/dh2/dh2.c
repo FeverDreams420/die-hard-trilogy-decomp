@@ -17786,7 +17786,41 @@ void func_8006C71C(Unk8006C714 *obj) {
 
 INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_8006C730);
 
-INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_8006C8E4);
+extern s16 D_800982E4[];
+
+void func_8006C8E4(void *p, void *q, s16 ang) {
+    u8 *a = p;
+    u8 *b = q;
+    s32 v;
+    u8 c;
+
+    v = (D_800982E4[ang & 0xFFF] * 255) >> 12;
+    c = v;
+    if (v < 0) {
+        a[0] = 0;
+    } else {
+        a[0] = c;
+    }
+    v = (D_800982E4[(ang + 0x400) & 0xFFF] * 255) >> 12;
+    c = v;
+    if (v < 0) {
+        a[1] = 0;
+    } else {
+        a[1] = c;
+    }
+    v = (D_800982E4[(ang + 0x800) & 0xFFF] * 255) >> 12;
+    c = v;
+    if (v < 0) {
+        a[2] = 0;
+    } else {
+        a[2] = c;
+    }
+    v = D_800982E4[(ang * 2) & 0xFFF] * 255;
+    c = ABS(v) >> 12;
+    b[0] = c;
+    b[1] = c;
+    b[2] = c;
+}
 
 typedef struct {
     u32 tag;
