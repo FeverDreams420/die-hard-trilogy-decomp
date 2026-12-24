@@ -7984,7 +7984,26 @@ void func_800462F0(s32 dx, s32 dy, s32 dz) {
     }
 }
 
-INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_80046394);
+extern Unk800462F0_Mesh *D_800B71B8;
+extern Unk800462F0_Obj *D_800B6E70;
+
+void func_80046394(void) {
+    s32 i, j;
+    s32 scale = 0x1800;
+
+    for (i = 0xFF; i != -1; i--) {
+        D_800B6E70[i].x = (D_800B6E70[i].x * scale) >> 12;
+        D_800B6E70[i].y = (D_800B6E70[i].y * scale) >> 12;
+        D_800B6E70[i].z = (D_800B6E70[i].z * scale) >> 12;
+    }
+    for (i = 63; i != -1; i--) {
+        for (j = 15; j != -1; j--) {
+            D_800B71B8[i].v[j].vx = (D_800B71B8[i].v[j].vx * scale) >> 12;
+            D_800B71B8[i].v[j].vy = (D_800B71B8[i].v[j].vy * scale) >> 12;
+            D_800B71B8[i].v[j].vz = (D_800B71B8[i].v[j].vz * scale) >> 12;
+        }
+    }
+}
 
 typedef struct {
     s16 unk0;
@@ -16891,7 +16910,7 @@ typedef struct {
 } Unk80069518;
 extern struct Task *D_801F7540[];
 s16 func_80069864(ScoreTable *t, u32 score, char *name);
-void func_800673DC(s16 a, s16 b);
+void func_800673DC(s32 a, s16 b);
 void func_8006871C(void);
 void func_8006A474(void);
 
