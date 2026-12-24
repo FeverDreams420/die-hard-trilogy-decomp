@@ -8509,6 +8509,13 @@ void func_8003F63C(s32 id, s16 val) {
     } while (i--);
 }
 
+typedef struct {
+    s32 x;
+    s32 z;
+    s32 targetX;
+    s32 targetZ;
+} Unk800B8540;
+
 INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_8003F6CC);
 
 extern s32 *D_800B6234;
@@ -8525,13 +8532,6 @@ void func_8003F7B4(void) {
     D_800B604C->saved = D_800B604C->func;
     D_800B604C->func = func_8004FF54;
 }
-
-typedef struct {
-    s32 x;
-    s32 z;
-    s32 targetX;
-    s32 targetZ;
-} Unk800B8540;
 
 extern Unk800B8540 *D_800B8540[];
 extern s16 D_800B609C;
@@ -18826,19 +18826,26 @@ void func_8006D6A4(void) {
     D_800B60EC = 0;
 }
 
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_8006D908);
+typedef struct {
+    u8 pad0[8];
+    SVECTOR pts[32];
+    s16 unk108;
+} Unk8006D988;
+
+void func_8006D908(s16 i) {
+    Unk8006D988 *v = (Unk8006D988 *)D_800B604C->vals;
+
+    v->pts[i].vy = func_80074910(300);
+    v->pts[i].vx = func_80074910(0x800) - 0x400;
+    v->pts[i].vz = func_80074910(0x800) - 0x400;
+    func_80027E5C(&v->pts[i]);
+}
 
 typedef struct {
     u32 tag;
     u8 r0, g0, b0, code;
     s32 xy0;
 } Unk8006D988_Tile;
-
-typedef struct {
-    u8 pad0[8];
-    SVECTOR pts[32];
-    s16 unk108;
-} Unk8006D988;
 
 extern VECTOR D_80091BA8;
 extern s32 D_800B5CFC;
@@ -22180,10 +22187,6 @@ s32 func_800767E0(Unk8002A35C *a, Unk8002A35C *b) {
     return SquareRoot0(dx * dx + dz * dz);
 }
 
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_8007686C);
-
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_80076920);
-
 typedef struct {
     s16 x, y, z;
     u8 pad6[0x22];
@@ -22204,6 +22207,10 @@ typedef struct {
     s16 unk134;
     s16 unk136;
 } Unk80076FF8;
+
+INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_8007686C);
+
+INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_80076920);
 
 extern struct Task *func_80073D98(void (*func)(void), s16 flags);
 extern void func_80076A04(void);
