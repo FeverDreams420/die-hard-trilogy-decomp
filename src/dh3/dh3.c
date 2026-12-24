@@ -14,6 +14,7 @@
 #include "dh3/game.h"
 #include "dh3/engine/memcard.h"
 #include "dh3/engine/system.h"
+#include "dh3/game_6DE04.h"
 #include "dh3/game_6E984.h"
 #include "dh3/ui/text.h"
 
@@ -3211,7 +3212,6 @@ typedef struct {
     s16 unk200;
 } Unk8002AC94;
 
-extern s16 D_800B613C;
 extern s16 D_800B5DE4;
 extern s16 D_800B5DEC;
 
@@ -3333,7 +3333,6 @@ typedef struct {
 
 extern u16 D_80097304[];
 extern s16 D_800B61DC;
-extern s16 D_800B5F4C;
 
 s16 func_800210B8(void *a, VECTOR *pos, s16 *rot);
 s16 func_800564EC(s16 id, void *p);
@@ -7617,7 +7616,6 @@ void func_8003D9F8(void) {
 }
 
 void func_800686A0(s16 id, VECTOR *pos, s16 arg2);
-void func_8006DE04();
 void func_8006CE0C(struct Task *parent, s32 arg1);
 void func_8006D474(void);
 void func_8003F464(VECTOR *pos);
@@ -11565,7 +11563,6 @@ extern VECTOR D_8018CD94[];
 
 void func_800689B0(void);
 void func_80068B48(void);
-void func_8006E2C4(void);
 
 void func_80050DFC(void) {
     Unk80050DFC *p = (Unk80050DFC *)D_801F80B0[3]->vals;
@@ -11754,8 +11751,6 @@ u8 *func_8005160C(void) {
 }
 
 extern s16 D_800B61C4;
-extern s32 D_800B5CD0;
-extern s32 D_800B5EDC;
 
 void func_80051638(void) {
     D_800B5D0C = 3;
@@ -16473,8 +16468,6 @@ INCLUDE_RODATA("asm/dh3/nonmatchings/dh3", jtbl_80086F04);
 
 INCLUDE_RODATA("asm/dh3/nonmatchings/dh3", D_80086F1C);
 
-INCLUDE_RODATA("asm/dh3/nonmatchings/dh3", D_80086F34);
-
 void func_8006595C(u8 c) {
     TILE *t = D_800B63AC;
     DR_MODE *m;
@@ -18577,65 +18570,6 @@ void func_8006DC1C(void) {
     SetPolyG4(p);
     AddPrim(D_800B62CC + 0x3FF, p++);
     D_800B63AC = p;
-}
-
-extern s32 D_800B6274;
-
-void func_8006DE04(s32 n) {
-    D_800B6274 = 0x1000;
-    D_800B5EDC += n;
-}
-
-void func_8006DE2C(s32 delta) {
-    delta += D_800B5CD0;
-    if (delta < 0) {
-        D_800B5CD0 = 0;
-    } else {
-        D_800B5CD0 = delta;
-    }
-}
-
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_8006DE64);
-
-extern u16 D_8009730C;
-extern char D_80086F34[];
-extern char D_80091A84[];
-extern char D_80091A90[];
-
-extern char *func_80077D64(char *s);
-
-void func_8006E128(void) {
-    struct Task *t = D_800B604C;
-    s16 y = 100;
-
-    if (t->args[0]++ > 0x32 || (D_8009730C & ((volatile s32 *)D_800B64FC)[0]) || D_800B5D0C == 5) {
-        func_800728A4();
-        return;
-    }
-    if (D_800B613C == 7) {
-        return;
-    }
-    if (D_800B66DC == 5) {
-        y = 140;
-    }
-    if (D_800B61A4->unk2 != 0) {
-        func_800758C0(0xA0, y, D_80086F34, 0x800, 0x400, D_800B56D8, D_800B56E4);
-    } else {
-    
-        if (D_800B5F4C >= 2) {
-            func_80077D64(func_80077DC8(D_80091A90))[0] = D_800B5F4C + '0';
-            func_800758C0(0xA0, y, func_80077DC8(D_80091A90), 0x800, 0x400, D_800B56D8, D_800B56E4);
-        } else {
-            func_800758C0(0xA0, y, func_80077DC8(D_80091A84), 0x800, 0x400, D_800B56D8, D_800B56E4);
-        }
-    }
-}
-
-void func_8006E128(void);
-
-void func_8006E2C4(void) {
-    D_800B5EFC[0] = 0;
-    func_80072374(func_8006E128, 4);
 }
 
 INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80087A40);
