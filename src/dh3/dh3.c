@@ -21732,7 +21732,22 @@ INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5A60);
 
 INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5A68);
 
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_80074910);
+extern s32 GetRCnt(s32 spec);
+extern s32 D_800B5F64;
+extern s32 D_800B5F0C;
+
+s32 func_80074910(s32 range) {
+    s32 r;
+
+    r = D_800B5F0C = GetRCnt(0xF2000000) * 39 + (s16)range + D_800B5F64 + D_800B5F0C;
+    if ((s16)range == 0) {
+        return 0;
+    }
+    if (r < 0) {
+        r = -r;
+    }
+    return (s16)(r % (s16)range);
+}
 
 MATRIX *func_800749C0(SVECTOR *rot, MATRIX *m) {
     u16 ax, ay, az;
