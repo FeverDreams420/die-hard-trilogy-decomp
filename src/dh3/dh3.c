@@ -45,16 +45,6 @@ INCLUDE_RODATA("asm/dh3/nonmatchings/dh3", D_80086BD4);
 
 INCLUDE_RODATA("asm/dh3/nonmatchings/dh3", D_80086BD8);
 
-INCLUDE_RODATA("asm/dh3/nonmatchings/dh3", D_80086BE8);
-
-INCLUDE_RODATA("asm/dh3/nonmatchings/dh3", D_80086C58);
-
-INCLUDE_RODATA("asm/dh3/nonmatchings/dh3", D_80086C78);
-
-INCLUDE_RODATA("asm/dh3/nonmatchings/dh3", D_80086C84);
-
-INCLUDE_RODATA("asm/dh3/nonmatchings/dh3", D_80086CAC);
-
 INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B54E4);
 
 INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B54E8);
@@ -1524,7 +1514,109 @@ void func_800246B0(void) {
     func_80024504();
 }
 
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_80024730);
+typedef struct {
+    s16 x, y, w, h;
+} RECT;
+
+typedef struct {
+    u32 tag;
+    u32 code[15];
+} DR_ENV;
+
+typedef struct {
+    RECT clip;
+    s16 ofs[2];
+    RECT tw;
+    u16 tpage;
+    u8 dtd;
+    u8 dfe;
+    u8 isbg;
+    u8 r0, g0, b0;
+    DR_ENV dr_env;
+} DRAWENV;
+
+typedef struct {
+    RECT disp;
+    RECT screen;
+    u8 isinter;
+    u8 isrgb24;
+    u8 pad0;
+    u8 pad1;
+} DISPENV;
+
+typedef struct {
+    DRAWENV draw;
+    DISPENV disp;
+} Unk801FA658;
+
+typedef struct {
+    u8 r, g, b, pad3;
+} Unk80093784;
+
+extern Unk801FA658 D_801FA658[];
+extern Unk80093784 D_80093784[];
+extern Unk800B5F34 D_80091708[];
+extern s16 D_800B640C;
+extern s16 D_800B5728;
+extern s16 D_800B5732;
+extern s16 D_800B61B4;
+extern volatile s16 D_800B61FC;
+extern volatile s16 D_800B66B4;
+
+void func_80024730(void) {
+    s16 i;
+    RECT r[9] = {
+        { 0, 0, 320, 240 }, { 320, 0, 320, 240 }, { 640, 0, 320, 240 },
+        { 80, 16, 160, 40 }, { 400, 16, 160, 40 }, { 720, 16, 160, 40 },
+        { 224, 5, 80, 100 }, { 544, 5, 80, 100 }, { 864, 5, 80, 100 },
+    };
+
+    if (D_800B6614->unk178A != 0) {
+        r[2].h = r[1].h = r[0].h = 240;
+    } else {
+        r[2].h = r[1].h = r[0].h = 256;
+    }
+    i = 8;
+    do {
+        D_801FA658[i].draw.dtd = 1;
+        D_801FA658[i].draw.isbg = 1;
+        if (D_800B5728 != 0) {
+            D_801FA658[i].draw.r0 = 0;
+            D_801FA658[i].draw.g0 = 0;
+            D_801FA658[i].draw.b0 = 0;
+        } else {
+            D_801FA658[i].draw.r0 = D_80093784[D_800B640C].r;
+            D_801FA658[i].draw.g0 = D_80093784[D_800B640C].g;
+            D_801FA658[i].draw.b0 = D_80093784[D_800B640C].b;
+        }
+        D_801FA658[i].draw.tw.x = 0;
+        D_801FA658[i].draw.tw.y = 0;
+        D_801FA658[i].draw.tw.w = 255;
+        D_801FA658[i].draw.tw.h = 255;
+        D_801FA658[i].draw.clip.x = r[i].x;
+        D_801FA658[i].draw.clip.y = r[i].y;
+        D_801FA658[i].draw.clip.w = r[i].w;
+        D_801FA658[i].draw.clip.h = r[i].h;
+        D_801FA658[i].draw.ofs[0] = r[i].x;
+        D_801FA658[i].draw.ofs[1] = r[i].y;
+    } while (i--);
+    D_800B6694 = 1;
+    D_800B66B4 = 0;
+    D_800B61FC = 0;
+    D_800B61B4 = 0;
+    D_800B5732 = 0;
+    D_800B5F34 = D_80091708;
+}
+
+INCLUDE_RODATA("asm/dh3/nonmatchings/dh3", D_80086C30);
+
+INCLUDE_RODATA("asm/dh3/nonmatchings/dh3", D_80086C58);
+
+INCLUDE_RODATA("asm/dh3/nonmatchings/dh3", D_80086C78);
+
+INCLUDE_RODATA("asm/dh3/nonmatchings/dh3", D_80086C84);
+
+INCLUDE_RODATA("asm/dh3/nonmatchings/dh3", D_80086CAC);
 
 
 typedef struct {
@@ -1775,36 +1867,6 @@ void func_800258A4(void) {
     }
     D_800B604C->func = func_8002593C;
 }
-
-typedef struct {
-    s16 x, y, w, h;
-} RECT;
-
-typedef struct {
-    u32 tag;
-    u32 code[15];
-} DR_ENV;
-
-typedef struct {
-    RECT clip;
-    s16 ofs[2];
-    RECT tw;
-    u16 tpage;
-    u8 dtd;
-    u8 dfe;
-    u8 isbg;
-    u8 r0, g0, b0;
-    DR_ENV dr_env;
-} DRAWENV;
-
-typedef struct {
-    RECT disp;
-    RECT screen;
-    u8 isinter;
-    u8 isrgb24;
-    u8 pad0;
-    u8 pad1;
-} DISPENV;
 
 extern RECT D_800B5570;
 extern char D_800B568C[];
@@ -12083,11 +12145,6 @@ void func_80051E7C(Unk80051E7C *s) {
 }
 
 INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_80051F74);
-
-typedef struct {
-    DRAWENV draw;
-    DISPENV disp;
-} Unk801FA658;
 
 extern Unk801FA658 D_801FA658[];
 extern volatile s16 D_800B61FC;

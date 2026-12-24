@@ -431,6 +431,7 @@ D_800B5A20 = 0x800B5A20; // in C, written by func_800708F0
 D_800B5A28 = 0x800B5A28; // in C, written by func_800708F0
 D_800B5A6C = 0x800B5A6C; // in C, written by func_80075270
 D_80086BE8 = 0x80086BE8; // force_not_migration:True
+D_80086C30 = 0x80086C30; // force_not_migration:True
 D_80086C58 = 0x80086C58; // force_not_migration:True
 D_80086C84 = 0x80086C84; // force_not_migration:True
 D_80086D00 = 0x80086D00; // force_not_migration:True
