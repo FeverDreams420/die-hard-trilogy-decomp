@@ -13071,7 +13071,32 @@ void func_80059978(Unk80059978 *p, s16 i) {
 
 INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_80059A68);
 
-INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_80059CF8);
+typedef struct {
+    SVECTOR pos;
+    SVECTOR v[120];
+} Unk80059CF8;
+
+void func_80059A68(void);
+
+void func_80059CF8(SVECTOR *pos) {
+    Unk8003BA6C_Task *t;
+    Unk80059CF8 *d;
+    s16 i;
+
+    t = func_8007307C(func_80059A68, 0x10, 0x3C8);
+    if (t != NULL) {
+        i = 119;
+        d = (Unk80059CF8 *)t->data;
+        d->pos.vx = pos->vx;
+        d->pos.vy = pos->vy;
+        d->pos.vz = pos->vz;
+        func_8003EB60(&d->pos);
+        do {
+            func_80059978((Unk80059978 *)d, i);
+            d->v[i].vy = func_800754C8(d->v[i].vy);
+        } while (i--);
+    }
+}
 
 void func_800669A0(s16 v);
 
