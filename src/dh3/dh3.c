@@ -1647,14 +1647,6 @@ void func_80024730(void) {
 
 INCLUDE_RODATA("asm/dh3/nonmatchings/dh3", D_80086C30);
 
-INCLUDE_RODATA("asm/dh3/nonmatchings/dh3", D_80086C58);
-
-INCLUDE_RODATA("asm/dh3/nonmatchings/dh3", D_80086C78);
-
-INCLUDE_RODATA("asm/dh3/nonmatchings/dh3", D_80086C84);
-
-INCLUDE_RODATA("asm/dh3/nonmatchings/dh3", D_80086CAC);
-
 
 typedef struct {
     s16 unk0;
@@ -3526,7 +3518,63 @@ void func_8002A81C(void) {
     }
 }
 
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_8002AA48);
+typedef struct {
+    SVECTOR *v[3];
+    u8 padC[6];
+    u16 unk12;
+    void (*unk14)(void);
+    u8 pad18[4];
+} Unk8002AF48_Face;
+
+typedef struct {
+    SVECTOR *verts;
+    u16 nverts;
+    u16 pad6;
+    Unk8002AF48_Face faces[1];
+} Unk8002AF48_Level;
+
+extern u8 D_800B8730[];
+
+typedef struct {
+    u8 pad0[0x11A];
+    s16 unk11A[9];
+    SVECTOR unk12C[4];
+} Unk8002AA48;
+
+void func_8002AA48(s16 idx) {
+    Unk8002AA48 *p = (Unk8002AA48 *)D_800B604C->vals;
+    SVECTOR rot;
+    SVECTOR dirs[4] = { { -1, 0, 1 }, { -1, 0, -1 }, { 1, 0, -1 }, { 1, 0, 1 } };
+    s16 dx = dirs[idx].vx;
+    s16 dz = dirs[idx].vz;
+    SVECTOR *v = ((Unk8002AF48_Level *)D_800B8730)->verts;
+    s16 n = ((Unk8002AF48_Level *)D_800B8730)->nverts;
+
+    if (p->unk11A[idx] < 2) {
+        p->unk11A[idx]++;
+        p->unk12C[idx].vx -= dx * 32;
+        p->unk12C[idx].vz -= dz * 32;
+        while (n--) {
+            if (dx * v->vx > 0 && dz * v->vz > 0) {
+                rot.vy = func_80074910(60) - 30;
+                rot.vx = func_80074910(32) - 16;
+                rot.vz = 0;
+                func_8002CCB4(&rot, &D_801FA428);
+                ApplyMatrix(&D_801FA428, v, &D_801F76D0);
+                v->vx = D_801F76D0.vx;
+                v->vz = D_801F76D0.vz;
+                v->vy = D_801F76D0.vy;
+            }
+            v++;
+        }
+    }
+}
+
+INCLUDE_RODATA("asm/dh3/nonmatchings/dh3", D_80086C78);
+
+INCLUDE_RODATA("asm/dh3/nonmatchings/dh3", D_80086C84);
+
+INCLUDE_RODATA("asm/dh3/nonmatchings/dh3", D_80086CAC);
 
 void func_8002AC8C(void) {
 }
@@ -3607,21 +3655,6 @@ s16 func_8002AD34(s32 x, s32 z) {
     }
     return 0;
 }
-
-typedef struct {
-    SVECTOR *v[3];
-    u8 padC[6];
-    u16 unk12;
-    void (*unk14)(void);
-    u8 pad18[4];
-} Unk8002AF48_Face;
-
-typedef struct {
-    SVECTOR *verts;
-    u16 nverts;
-    u16 pad6;
-    Unk8002AF48_Face faces[1];
-} Unk8002AF48_Level;
 
 extern u8 D_800B8730[];
 void func_800391CC(void);
