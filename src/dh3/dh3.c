@@ -2364,7 +2364,41 @@ s32 func_80026A74(Unk80026908 *p, s16 i) {
     p->unk1DC = 10;
 }
 
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_80026BDC);
+s32 func_80026BDC(Unk80026908 *p, s16 i) {
+    s16 v = (0x110 - (u8)p->unk64[i].vx) << 6;
+    s32 d;
+    s16 s;
+
+    if (v < 0x2000) {
+        p->unk64[i].vx = p->unkB4[i].vx;
+        p->unk50.vx = p->unk1B4.vx + v;
+        p->unk64[i].vx += v;
+    }
+    if (p == (Unk80026908 *)D_800B659C) {
+        D_800B64E4 = -1;
+        D_800B61EC = 2;
+        func_8006772C();
+    }
+    func_80067394(&p->pos, p->unkE);
+    d = func_80026780(p->unk22, 0x400);
+    if (i == 1 || i == 2) {
+        p->unkA4 = 0;
+        p->unk60 = 0;
+        return;
+    }
+    s = (s16)d < 0 ? -1 : 1;
+    if (p->unk1DC) {
+        p->unk60 = 0;
+        p->unk22 += (s16)(s * 2) * 64;
+    } else {
+        p->unk118 = (s16)(s * 2) * 32;
+        p->unk22 += (s16)(s * 2) * 64;
+        if (p->unkA4 < D_800B60FC) {
+            p->unkA4 = D_800B60FC;
+        }
+    }
+    p->unk1DC = 10;
+}
 
 INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_80026D44);
 
