@@ -12397,6 +12397,7 @@ typedef struct {
     u8 pad144[4];
     s16 unk148;
     s16 unk14A;
+    s16 unk14C;
 } Unk80059440;
 
 extern void *D_801F9A68;
@@ -12435,7 +12436,109 @@ void func_80059440(void) {
     }
 }
 
-INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_800595DC);
+typedef struct {
+    u8 pad0[6];
+    s16 unk6;
+} Unk8005BF98Slot;
+
+typedef struct {
+    Unk8005BF98Slot slots[0x24];
+    s16 unk120;
+    s16 unk122;
+} Unk8005BF98;
+
+typedef struct {
+    u8 pad0[0x23C];
+    SVECTOR *unk23C;
+    u8 pad240[0x4];
+    Unk8002B728_Face *unk244;
+    u8 pad248[0x120];
+    s16 unk368;
+} Unk800595DC;
+extern struct Task *D_801F7540[];
+extern Unk8002B728_Face *D_800B642C;
+extern s16 D_800B6C58;
+extern s32 D_800B7200;
+void func_80065D58(s16 arg);
+void func_8005BF98(Unk8005BF98 *p, s16 v);
+
+s32 func_800595DC(void) {
+    SVECTOR n;
+    SVECTOR pos;
+    SVECTOR *v;
+    Unk800595DC *t;
+    Unk80059440 *p;
+    Unk8002B728_Face *f;
+    Unk8003BA6C_Task *task;
+    s32 d;
+
+    if ((u32)D_801F7540[2] >= 8) {
+        t = (Unk800595DC *)D_801F7540[2]->vals;
+        if (t->unk23C == NULL && t->unk244 == NULL) {
+            return 0;
+        }
+        D_800B642C = NULL;
+        v = t->unk23C;
+        if (v != NULL) {
+            pos.vx = v->vx;
+            pos.vy = v->vy;
+            pos.vz = v->vz;
+        } else {
+            f = t->unk244;
+            D_800B642C = f;
+            func_80024914(f->v[0], f->v[1], f->v[2], &n);
+            if (n.vy >= -0xBFF) {
+                func_8003E6F4((Unk8004D4A0 *)f, &D_800B72E8);
+                f = func_8003EB60(&D_800B72E8);
+                if (f == NULL) {
+                    f = t->unk244;
+                }
+            }
+            func_8003E6F4((Unk8004D4A0 *)f, &pos);
+        }
+        d = func_80077398((Unk8002A35C *)&D_800B6E00, (Unk8002A35C *)&pos);
+        if (d < 0x670) {
+            func_8003D51C(0x15);
+            return 0;
+        }
+        D_800B7200 = d;
+        task = func_8007307C(func_80059440, 3, 0x152);
+        if (task == NULL) {
+            return 0;
+        }
+        if (--D_800B6C58 == 0) {
+            func_80065D58(6);
+            D_800B6C58 = func_800754C8(3) + 3;
+        }
+        p = (Unk80059440 *)task->data;
+        p->pos.vx = pos.vx;
+        p->pos.vy = pos.vy;
+        p->pos.vz = pos.vz;
+        func_8005BF98((Unk8005BF98 *)p, -1);
+        d /= 100;
+        t->unk368++;
+        p->unk130.vx = 0;
+        p->unk130.vy = 0;
+        p->unk130.vz = 0;
+        if (d == 0) {
+            d = 2;
+        }
+        p->vel.vx = (p->pos.vx - D_800B6E00.vx) / d;
+        p->vel.vy = (p->pos.vy - D_800B6E00.vy) / d;
+        p->vel.vz = (p->pos.vz - D_800B6E00.vz) / d;
+        p->pos.vx = D_800B6E00.vx;
+        p->pos.vy = D_800B6E00.vy;
+        p->pos.vz = D_800B6E00.vz;
+        p->unk148 = d >> 1;
+        p->unk14C = (p->unk148 + 1) * (p->unk148 / 2);
+        p->unk12E = 0;
+        p->unk140 = func_800754C8(0x80) - 0x40;
+        p->unk142 = func_800754C8(0x80) - 0x40;
+        p->unk12C = d - 2;
+        p->unk14A = 0x2000;
+        return -1;
+    }
+}
 
 typedef struct {
     u8 pad0[8];
@@ -12772,17 +12875,6 @@ void func_8005BE40(void) {
         func_8007345C();
     }
 }
-
-typedef struct {
-    u8 pad0[6];
-    s16 unk6;
-} Unk8005BF98Slot;
-
-typedef struct {
-    Unk8005BF98Slot slots[0x24];
-    s16 unk120;
-    s16 unk122;
-} Unk8005BF98;
 
 void func_8005BF98(Unk8005BF98 *p, s16 v) {
     s16 i = 0x17;
