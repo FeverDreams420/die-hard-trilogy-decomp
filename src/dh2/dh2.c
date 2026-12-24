@@ -16203,7 +16203,77 @@ void func_80066058(s16 id, void *pos) {
     }
 }
 
-INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_80066168);
+typedef struct {
+    s16 unk0;
+    s16 unk2;
+    s16 unk4;
+    s16 unk6;
+    s16 unk8;
+    s16 padA;
+    u32 state;
+    u8 pad10[8];
+    struct Task *task;
+    s32 id;
+    s16 unk20;
+    s16 unk22;
+    s16 unk24;
+    s16 pad26;
+    s32 unk28;
+} Unk80066168;
+
+typedef struct {
+    Unk8002A35C pos;
+    s16 pad6;
+    s16 unk8;
+} Unk80066168_Obj;
+
+extern void func_8006548C(s32 left, s32 right, s16 voice);
+
+void func_80066168(s16 voice) {
+    Unk80066168 *p = (Unk80066168 *)&D_801D9DAC[voice];
+    struct Task *t = p->task;
+    s32 unused[2];
+    s16 status;
+    s16 vol;
+    s16 l;
+    s16 r;
+
+    if (p->id != -1) {
+        if (t->id != p->id) {
+            p->unk24 = 60;
+            p->id = -1;
+        } else {
+            Unk80066168_Obj *o = (Unk80066168_Obj *)t->vals;
+            s16 dist;
+            s32 ang;
+
+            if (o->unk8 != 0) {
+                func_800663D0(voice);
+                return;
+            }
+            dist = func_80077398(&o->pos, (Unk8002A35C *)&D_800B6E00);
+            ang = func_80025254((Unk8002A35C *)&D_800B6E00, &o->pos);
+            p->unk0 = (D_800982E4[((u16)D_800B6E92 + ang) & 0xFFF] + 0x1000) >> 1;
+            p->unk4 = func_80072734(0x3FFF, 0x2710, dist / 4);
+        }
+    }
+    vol = p->unk4 * p->unk22 >> 12;
+    p->unk22 = func_80025570(p->unk22, 0, p->unk24 * D_800B639E);
+    status = SpuGetKeyStatus(1 << voice);
+    if ((status == 0 || status == 3 || p->unk22 == 0) && p->state >= 11) {
+        func_800663D0(voice);
+        return;
+    }
+    l = vol * p->unk0 >> 12;
+    r = vol * (0x1000 - p->unk0) >> 12;
+    func_8006548C(l, r, voice);
+    if (D_801F6CB0.volume.left + D_801F6CB0.volume.right == 0) {
+        func_8006548C(1, 1, voice);
+    }
+    D_801F6CB0.mask = 3;
+    D_801F6CB0.voice = 1 << voice;
+    SpuSetVoiceAttr(&D_801F6CB0);
+}
 
 extern void func_8006548C(s32 left, s32 right, s16 voice);
 
