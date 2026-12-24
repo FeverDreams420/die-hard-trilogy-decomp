@@ -128,6 +128,7 @@ Each file has its own `c`, `.rodata`, `.data` and `.sdata` subsegments in `confi
 
 - **The movie file** (MDEC movie playback, then the loader for the next EXE) never uses `$gp`. The small items only it uses, `D_800B67E8` and the `"Loaded\n"` string `D_800B67F0` (DH3: `D_800B5A8C`, `D_800B5A94`), lie inside the main file's small data, so the main file defines them and the movie code names them through `extern`s.
 - **The map file's small data** ends before `D_800B621C`, the first item whose users all lie after 0x8002318C. A short string written by 0x80023920 (`D_800B637C`) is in the main file's small data, which agrees.
+- **DH1 declarations** live in `include/dh1/`: types by subject, functions in `functions.h`, variables in `globals.h`, and the PsyQ functions the game calls in `libs.h`. A name stays declared in its `.c` files when they declare it differently, when a file calls the function without a prototype, or when its type is used in one file only.
 - **Types** used by more than one file go in `include/` (`include/task.h` for `struct Task`, shared by DH2 and DH3). Declarations only one file needs stay in it.
 
 `make check` runs after each cut.

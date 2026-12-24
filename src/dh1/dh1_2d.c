@@ -4,80 +4,17 @@
 #include "psyq/libgte.h"
 #include "psyq/libgpu.h"
 #include "task.h"
+#include "dh1/functions.h"
+#include "dh1/globals.h"
+#include "dh1/libs.h"
 #include "dh1/object.h"
 #include "dh1/prim.h"
 #include "dh1/state.h"
 #include "dh1/vec.h"
 #include "dh1/world.h"
 
-extern int DrawSyncCallback(void (*func)(void));
-extern s16 D_800A3224, D_800A307C, D_800A2EF0, D_800A2F14;
-extern struct Task *D_800A317C;
-extern Unk8003BA6C_Task *func_80021264(void (*fn)(), s16, s16);
-extern void *func_8003E414(void *, s16);
-void func_800411E4(void);
-extern void *D_800A3374;
-extern u32 *D_800A32E4;
-extern long OpenEvent(unsigned long desc, long spec, long mode, long (*func)());
-extern u8 D_800A2A3C[];
-extern u8 D_800A2A34[];
-extern SVECTOR D_800A3194;
-extern SVECTOR D_800A349C;
-extern MATRIX D_801C0B64;
-extern VECTOR D_801C1EC4;
-extern VECTOR *ApplyMatrix(MATRIX *m, SVECTOR *v0, VECTOR *v1);
-extern MATRIX *func_80070C9C(MATRIX *m, VECTOR *v);
-extern void SetRotMatrix(MATRIX *m);
-extern void SetTransMatrix(MATRIX *m);
-extern void func_80043498(s16 n, s16 side);
-extern s16 func_80023E80(void *obj, s32 *a, s32 *b);
-extern Grid D_800A79F0;
-extern s16 D_800A2F3C;
-extern s32 D_800A2EFC;
-extern s32 D_800A326C;
-extern s32 D_800A3394;
-extern s32 func_800292FC(void);
-extern s32 func_800293A4(void);
-extern s32 RotNclip3(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, s32 *sxy0, s32 *sxy1, s32 *sxy2, s32 *p, s32 *otz, s32 *flag);
-extern s32 RotTransPers4(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, SVECTOR *v3, s32 *sxy0, s32 *sxy1, s32 *sxy2, s32 *sxy3, s32 *p, s32 *flag);
-extern void AddPrim(void *ot, void *p);
-extern s16 D_800854C0[];
-extern u16 D_800A79F2;
-extern u16 D_800A79F4;
-extern MATRIX D_801FB868;
-extern s32 func_80028B04();
-extern Unk8002A35C D_800A2A10;
-extern s32 RotTransPers(SVECTOR *v, s32 *sxy, s32 *p, s32 *flag);
-extern s32 SquareRoot0(s32 a);
-s32 func_8002A35C(Unk8002A35C *a, Unk8002A35C *b);
-s32 func_8002A3C4(Unk8002A35C *a, Unk8002A35C *b);
-extern void PushMatrix(void);
-extern void PopMatrix(void);
-extern void func_800430AC(Obj *o, s16);
-void func_80041C48(Unk800436E4_Probe *probe);
-void func_80042570(Unk800436E4_Probe *probe);
-void func_80041104();
-extern Unk800584A4 *D_800A3564;
 void func_80042538(Obj *o);
-extern struct {
-    char pad0[0x1C];
-    Unk80041178List *list;
-} *D_801F7D28;
 int abs(int);
-#ifdef NON_MATCHING
-#endif
-extern s32 *D_800A32B4;
-extern Unk800418DC *D_800A300C;
-extern Obj *D_800A5E90[];
-extern Unk80043CC4 *D_800A3084;
-extern u8 D_800A2A38[];
-#ifdef NON_MATCHING
-extern s16 D_800A2F14;
-#endif
-extern void CdReadCallback(void (*func)());
-extern u16 D_80080A18[];
-extern s32 D_800A2FDC;
-extern void func_800418DC(void *file);
 
 typedef struct {
     u32 tag;
@@ -95,8 +32,6 @@ typedef struct {
     s32 xy2;
     s32 xy3;
 } POLY_F4;
-
-extern s32 func_800711AC(s32 sxy0, s32 sxy1, s32 sxy2);
 
 void func_80040C68(SVECTOR **v, s16 shade) {
     POLY_F4 *prim = D_800A3374;
@@ -251,8 +186,6 @@ void func_80041178(Unk80041178 *o) {
     o->unkA = 0;
 }
 
-void func_8004121C(void);
-
 void func_800411E4(void) {
     void *task = func_80021264(func_8004121C, 1, 0x144);
     Unk80041178List *list;
@@ -349,8 +282,6 @@ void func_8004121C(void) {
     list->count = 0;
 }
 
-extern void SetLineG2(LINE_G2 *p);
-
 void func_8004161C(SVECTOR *a, SVECTOR *b, s16 color) {
     LINE_G2 *line = D_800A3374;
     SVECTOR d;
@@ -424,12 +355,6 @@ void func_8004161C(SVECTOR *a, SVECTOR *b, s16 color) {
     }
     D_800A3374 = line;
 }
-
-extern Unk800418DC *D_800A300C;
-extern s16 D_800A32FC;
-extern u16 D_80080A18[];
-extern s32 *D_800A32B4;
-extern s32 D_800A2FDC;
 
 void func_800418DC(void *file) {
     s16 corners[8][2] = {
@@ -514,10 +439,7 @@ void func_80041AB4(void) {
 
 #ifndef NON_MATCHING
 
-extern s32 *D_800A32B4;
-extern Unk800418DC *D_800A300C;
 #endif
-extern Grid D_800A79F0;
 
 void func_80041C48(Unk800436E4_Probe *probe) {
     s32 len[4];
@@ -690,17 +612,12 @@ void func_80041C48(Unk800436E4_Probe *probe) {
     }
 }
 
-extern short D_800A2F3C;
-extern Obj *D_800A5E90[];
-
 void func_80042538(Obj *o) {
     D_800A5E90[D_800A2F3C] = o;
     o->f2C = 0;
     o->f2A = 0;
     D_800A2F3C++;
 }
-
-extern s32 func_8002A3C4();
 
 void func_80042570(Unk800436E4_Probe *probe) {
     s32 len[4];
@@ -855,8 +772,6 @@ void func_80042570(Unk800436E4_Probe *probe) {
     }
 }
 
-extern s16 D_80080CB8[];
-
 s16 func_80042DD0(Unk8002A35C *from, Unk8002A35C *to, s32 strict) {
     Unk800436E4_Probe probe;
     SVECTOR unused[3];
@@ -931,8 +846,6 @@ s16 func_80042DD0(Unk8002A35C *from, Unk8002A35C *to, s32 strict) {
     return -1;
 }
 
-extern void func_8004161C(SVECTOR *a, SVECTOR *b, s16 c);
-
 void func_800430AC(Obj *obj, s16 arg1) {
     struct { s32 x; s32 z; } p[4];
     SVECTOR a;
@@ -987,9 +900,6 @@ void func_800430AC(Obj *obj, s16 arg1) {
     } while (i < 4);
 }
 
-extern u16 D_800A79F4;
-extern u16 D_800A79F2;
-
 /* Grid list entries: object number in the low 16 bits, flags in the high 16. */
 #define ENTRY_INDEX(e) ((e) & 0xFFFF)
 #define ENTRY_FLAGS(e) ((e) >> 16)
@@ -1021,11 +931,6 @@ void func_80043308(Unk8002A35C *pos) {
     }
 }
 
-extern void SetRotMatrix(MATRIX *m);
-extern void SetTransMatrix(MATRIX *m);
-extern void func_800430AC(Obj *o, s16);
-extern MATRIX D_801C0B64;
-
 void func_800433F4(void) {
     SVECTOR unused;
     short i;
@@ -1049,14 +954,6 @@ typedef struct {
     s32 d;
     u8 pad24[0x14];
 } Unk80043498_Box;
-
-extern Unk80043CC4 *D_800A3084;
-extern u8 D_800A2A34[];
-extern u8 D_800A2A38[];
-extern u8 D_800A2A3C[];
-extern u8 D_800A2A4C[];
-extern s16 func_80023E80(void *obj, s32 *a, s32 *b);
-extern void func_800545BC(short x, short y, int value, int d, int a, u8 *b, u8 *c);
 
 void func_80043498(s16 n, s16 side) {
     Unk80043498_Box box;

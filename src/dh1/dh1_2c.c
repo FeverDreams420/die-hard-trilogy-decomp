@@ -4,57 +4,14 @@
 #include "psyq/libgte.h"
 #include "psyq/libgpu.h"
 #include "task.h"
+#include "dh1/functions.h"
+#include "dh1/globals.h"
+#include "dh1/libs.h"
 #include "dh1/state.h"
 #include "dh1/vec.h"
 #include "dh1/world.h"
 
-extern int DrawSyncCallback(void (*func)(void));
-extern s32 DrawSync(s32 mode);
-extern s16 D_800A3224, D_800A307C, D_800A2EF0, D_800A2F14;
-extern struct Task *D_800A317C;
-extern Unk8003BA6C_Task *func_80021264(void (*fn)(), s16, s16);
-extern u8 *D_800A3304;
-extern void func_800403C8(void);
-extern void *D_800A3374;
-extern u32 *D_800A32E4;
-extern long OpenEvent(unsigned long desc, long spec, long mode, long (*func)());
-extern Unk8007C268 D_8007C268[];
-extern s16 D_800A2A20;
-extern SVECTOR D_800A2FC4;
-extern SVECTOR D_800A3194;
-extern SVECTOR D_800A349C;
-extern MATRIX D_801C0B64;
-extern VECTOR D_801C1EC4;
-extern VECTOR *ApplyMatrix(MATRIX *m, SVECTOR *v0, VECTOR *v1);
-extern MATRIX *func_80070C9C(MATRIX *m, VECTOR *v);
-extern void SetRotMatrix(MATRIX *m);
-extern void SetTransMatrix(MATRIX *m);
-void func_80021BE4(void);
-extern void AddPrim(void *ot, void *p);
-extern unsigned short D_801FC0D8[16];
-extern void SetFarColor(long r, long g, long b);
 extern int func_800296F8(s32 a, s32 b, s32 t);
-void func_80023270(unsigned short *src, s16 t, u8 r, u8 g, u8 b, s32 unused);
-void func_80023400(unsigned short *src);
-extern SVECTOR D_800A34B4;
-extern SVECTOR D_800A3544;
-extern MATRIX D_801FB868;
-extern MATRIX *MulMatrix2(MATRIX *m0, MATRIX *m1);
-void func_80028E14(Unk8002A35C *from, Unk8002A35C *to, Unk8002A35C *out);
-extern MATRIX *ScaleMatrix(MATRIX *m, VECTOR *v);
-extern u16 GetTPage(s32 tp, s32 abr, s32 x, s32 y);
-extern void SetDrawMode(DR_MODE *p, s32 dfe, s32 dtd, s32 tpage, RECT *tw);
-extern void PushMatrix(void);
-extern void PopMatrix(void);
-s32 func_800437C8(s32 value, s32 target, s32 step);
-extern void LoadAverageShort12(SVECTOR *v0, SVECTOR *v1, s32 p0, s32 p1, SVECTOR *v2);
-extern MATRIX *RotMatrix(SVECTOR *r, MATRIX *m);
-#ifdef NON_MATCHING
-extern s16 D_800A2F14;
-#endif
-extern void CdReadCallback(void (*func)());
-void func_8003FD70(void);
-extern void func_80040160(void);
 
 void func_80040160(void) {
     Unk8003FD70 *d = (Unk8003FD70 *)D_800A317C->vals;
@@ -118,10 +75,6 @@ typedef struct {
     s16 unk34;
     s16 unk36;
 } Unk800403C8;
-
-extern Unk8007C268 D_8007C268[];
-extern u16 D_80080B8C[];
-extern void func_80040620();
 
 void func_800403C8(void) {
     Unk800403C8 *d = (Unk800403C8 *)func_80021264(func_80040620, 2, 0x38)->data;
@@ -196,9 +149,6 @@ typedef struct {
     s16 unk34;
     s16 unk36;
 } Unk80040620;
-
-extern void (*D_80080C38[])(u8 *item, u8 c);
-extern void (*D_80080BB8[])(u8 *item, u8 c);
 
 void func_80040620(void) {
     Unk80040620 *obj = (Unk80040620 *)D_800A317C->vals;

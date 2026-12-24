@@ -3,60 +3,15 @@
 #include "psyq/libspu.h"
 #include "psyq/libgpu.h"
 #include "task.h"
+#include "dh1/functions.h"
+#include "dh1/globals.h"
+#include "dh1/libs.h"
 #include "dh1/prim.h"
 #include "dh1/state.h"
 #include "dh1/vec.h"
 
-extern Unk800A350C *D_800A350C;
-
 #define setRGB0(p, _r0, _g0, _b0) ((p)->r0 = _r0, (p)->g0 = _g0, (p)->b0 = _b0)
 #define setShadeTex(p, tge) ((tge) ? setcode(p, getcode(p) | 1) : setcode(p, getcode(p) & ~1))
-
-extern int ResetCallback(void);
-void func_800206CC(void);
-extern int ResetGraph(int mode);
-extern int SetGraphDebug(int level);
-extern void InitGeom(void);
-extern void SetDispMask(s32 mask);
-extern int DrawSyncCallback(void (*func)(void));
-extern void func_80070FBC(s32 a, s32 b);
-void func_80070FDC(s32 mask);
-extern void SetFogFar(long a, long h);
-extern s32 DrawSync(s32 mode);
-extern int VSync(int mode);
-extern s32 ClearImage(RECT *rect, u8 r, u8 g, u8 b);
-extern int CdInit(void);
-extern void CdSetDebug(int level);
-void func_8003E474(void);
-int func_8002014C(void);
-void func_8001E80C(void);
-extern u32 *ClearOTagR(u32 *ot, s32 n);
-void func_8001F970(void);
-extern void StopPAD(void);
-extern void InitPAD(u8 *bufA, s32 lenA, u8 *bufB, s32 lenB);
-extern long StartPAD(void);
-void func_8006A468(void);
-extern void func_8006B3E0(s32);
-extern void func_8006B340(unsigned long spec, unsigned short target, long mode);
-extern void func_8006B360(unsigned long spec);
-void func_8002174C(void);
-
-extern s16 D_800A3334, D_800A33B4, D_800A33C4, D_800A2FE4, D_800A2FF4;
-extern u32 D_800A80E8[];
-extern u32 D_800B5D10[];
-extern u8 *D_800A3384[];
-extern Unk801D2068 D_801D2068;
-extern s16 D_800A3444, D_800A33F4, D_800A315C, D_800A34BC, D_800A335C;
-extern s16 D_800A32CC, D_800A33AC, D_800A2F74, D_800A2F2C, D_800A30EC, D_800A3104;
-extern long D_800A31AC;
-extern s16 D_800A34FC, D_800A2FFC, D_800A329C;
-extern u16 D_800A2A1C;
-extern s16 D_800A3224, D_800A307C, D_800A2EF0, D_800A2F14;
-extern s16 D_800A3514, D_800A33BC, D_800A33D4;
-extern s32 D_800A2F8C;
-extern s16 D_801C1ED4[];
-extern s16 D_801C1EE2, D_801C1EE0, D_801C1EEC;
-extern Unk801C1EF0 D_801C1EF0;
 
 void main(void) {
     RECT rect;
@@ -165,12 +120,6 @@ s16 D_800A29F4 = 3;
 
 INCLUDE_SDATA("asm/dh1/nonmatchings/main", D_800A29F6);
 
-extern u8 D_801D74C0[], D_801E20A0[], D_801E74C0[], D_801F20A0[];
-
-extern Unk800A8078 D_800A8078[2];
-extern s16 D_800A33C4;
-extern DISPENV *SetDefDispEnv(DISPENV *env, int x, int y, int w, int h);
-
 void func_8001E80C(void) {
     SetDefDispEnv(&D_800A8078[0].disp, 0, 0, 0x140, D_800A33C4);
     D_800A8078[0].draw.clip.x = 0;
@@ -212,9 +161,6 @@ void func_8001E80C(void) {
     D_800A8078[1].draw.clip.h = D_800A33C4;
 }
 
-extern u16 D_800A29EC;
-extern u16 D_800A29EE;
-
 s32 func_8001E9DC(s32 n) {
     u16 t, u;
 
@@ -229,37 +175,7 @@ s32 func_8001E9DC(s32 n) {
     return (s16)((D_800A29EC & 0x7FFF) % (s16)n);
 }
 
-extern struct Task *D_800A317C;
-
-extern Unk8003BA6C_Task *func_80021264(void (*fn)(), s16, s16);
-extern void func_8003E77C(void *, s32);
-extern void *D_800A33E4;
-extern u8 *D_800A3304;
-extern void (*D_800A34A4)(void);
-extern u8 D_800C38E8[];
-extern void func_8001EC50(void);
-extern void func_8003E4E8(void);
-extern void func_80069728();
-
-extern s16 D_800A2F44;
-extern void *D_801F7D24;
-extern u16 D_8008A708[][16];
-extern char D_80087CA8[];
-extern u8 D_800896A8[];
-extern void func_80053770(void);
 extern s16 func_80054C70(void *data, s32 a1);
-extern void func_800697C0(void);
-extern s32 DrawSync(s32 mode);
-extern int VSync(int mode);
-extern void LoadTPage(void *pix, s32 tp, s32 abr, s16 x, s32 y, s32 w, s32 h);
-extern void LoadClut(u16 *clut, s32 x, s32 y);
-extern void func_8001EBD4(void);
-extern s16 D_800A2F0C;
-extern s16 D_800A2FEC;
-extern s16 D_800A333C;
-extern volatile s32 D_800A31F4;
-extern void func_8001F37C(void);
-extern void func_8001F0F8(void);
 
 void func_8001EA74(void) {
     s16 i;
@@ -298,16 +214,6 @@ void func_8001EBD4(void) {
     D_800A317C->func = func_8003E4E8;
 }
 
-extern void func_8003FCC8(void);
-extern void *func_8003E414(void *, s16);
-extern void *func_8003219C(void *, void *);
-extern void func_8001FEBC(void);
-extern void func_800248D4(void);
-extern void func_8003E85C(void);
-extern s16 D_800A2FEC;
-extern s16 D_800A307C;
-extern s16 D_800A33F4;
-
 void func_8001EC50(void) {
     func_8003FCC8();
     func_8003219C(func_8003E414(D_800A33E4, 1), D_800A3304);
@@ -317,14 +223,6 @@ void func_8001EC50(void) {
     D_800A33F4 = D_800A307C;
     D_800A317C->func = func_8003E85C;
 }
-
-extern s16 D_800A333C;
-extern volatile s32 D_800A31F4;
-extern void *D_801F7D24;
-extern s16 D_800A2F0C;
-extern void func_8001F37C(void);
-extern void func_800403C8(void);
-extern void func_8001F0F8(void);
 
 void func_8001ECC8(void) {
     D_800A333C = 0;
@@ -339,65 +237,6 @@ void func_8001ECC8(void) {
     *(s32 *)D_800A317C->vals = 0;
     D_800A317C->func = func_8001F0F8;
 }
-
-extern s16 D_800A2F34;
-extern s16 D_800A3454;
-extern s16 D_800A319C;
-extern s16 D_800A34C4;
-extern s16 D_800A322C;
-extern s16 D_800A304C;
-extern s32 D_800A2FBC;
-extern Unk8002A35C *D_800A3534;
-extern s16 D_800A2F74;
-extern s16 D_800A2F2C;
-extern s16 D_800A303C;
-extern s16 D_800A30EC;
-extern s32 D_800A301C;
-extern struct Task *D_801F7D6C;
-extern Unk8003BA6C_Task *D_801F7D30;
-extern Unk8003BA6C_Task *D_801F7D40;
-extern Unk8003BA6C_Task *D_801F7D4C;
-extern s16 D_800C38C8[];
-extern s16 D_800A329C;
-extern s16 D_800A305C[3];
-extern s16 D_800A29F0;
-extern Unk8002A35C D_8007C4FC[];
-extern s16 D_800A2A26;
-extern s16 D_800A3574;
-extern s32 D_800A2FCC;
-extern s16 D_800A315C;
-extern s16 D_800A33F4;
-extern s16 D_800A3184;
-extern s32 D_800A2F8C;
-extern s16 D_800A3414;
-extern Unk800A8078 D_800A8078[2];
-
-void func_80056918(void);
-void func_800569DC(void);
-void func_8004BDD0(void);
-void func_8004DFD0(void);
-void func_800411E4(void);
-void func_80036F28(void);
-void func_800498B0(void);
-void func_80051960(void);
-void func_8001FC20(void);
-void func_80022610(void);
-void func_8006AB40(void);
-void func_8003BB9C(void);
-void func_8003BFA8(void);
-void func_800390B8(void);
-extern void func_80031070(void);
-void func_800509D0(void);
-void func_8002214C(void);
-void func_8002A194(void);
-void func_8004983C(void);
-void func_800204F0(void);
-extern void func_8006B370(unsigned long spec);
-void func_8001FD58(void);
-extern void func_8006A4C4(void);
-void func_8003BB20(void);
-void func_80020D60(void);
-void func_8005010C(s32 vol, s32 pan);
 
 void func_8001ED6C(void) {
     Unk8002CE64_Prim *p0;
@@ -482,22 +321,6 @@ void func_8001ED6C(void) {
     func_8005010C(D_800A350C->unk1784 * 4, 0);
 }
 
-extern u16 D_800A3014;
-extern s32 D_800A30DC;
-extern s16 D_801C1F04[];
-extern volatile u16 D_800A32AC[];
-extern s16 D_800A33A4;
-extern s32 D_800A339C;
-extern s16 D_800A356C;
-extern s16 D_800A303C;
-extern s16 D_800A2F2C;
-extern s16 D_800A2F74;
-extern void func_8001FF14(void);
-extern void func_80031070(void);
-extern void func_80050738(s32 arg0);
-extern void func_80052E18(s32 arg0);
-extern void func_800683E4(void);
-
 void func_8001F0F8(void) {
     D_800A3014 = 12;
     D_800A30DC++;
@@ -552,30 +375,6 @@ void func_8001F0F8(void) {
 INCLUDE_RODATA("asm/dh1/nonmatchings/main", D_8007A7C8);
 
 INCLUDE_RODATA("asm/dh1/nonmatchings/main", D_8007A7D4);
-
-extern u16 D_8007C42C[];
-extern u16 D_800A2A24;
-extern s16 D_800A29F0;
-extern volatile s32 D_800A31F4;
-extern Unk800A8078 D_800A8078[2];
-extern Unk8002CE64_Prim *D_800A30A4;
-extern Unk8002CE64_Prim *D_800A31C4;
-extern void *D_800A3374;
-extern u32 *D_800A32E4;
-extern s16 D_800A33BC;
-extern s16 D_800A33D4;
-extern s32 D_800A2F8C;
-extern s32 func_8006B350(unsigned long spec);
-extern void func_8006B370(unsigned long spec);
-extern DISPENV *PutDispEnv(DISPENV *env);
-extern DRAWENV *PutDrawEnv(DRAWENV *env);
-extern u32 *ClearOTagR(u32 *ot, s32 n);
-extern void DrawOTag(u32 *ot);
-extern s32 DrawSync(s32 mode);
-extern int VSync(int mode);
-long func_8001FE30();
-int func_800201A0(void);
-void func_80020704(void);
 
 void func_8001F37C(void) {
     s16 i;
@@ -634,18 +433,6 @@ void func_8001F37C(void) {
     func_8006B370(0xF2000001);
 }
 
-extern Unk800A8078 D_800A8078[2];
-extern Unk8002CE64_Prim *D_800A30A4;
-extern Unk8002CE64_Prim *D_800A31C4;
-extern void *D_800A3374;
-extern u32 *D_800A32E4;
-extern void DrawOTag(u32 *ot);
-extern u32 *ClearOTagR(u32 *ot, s32 n);
-extern u16 func_8004FB10(void);
-extern s32 func_8006B350(unsigned long spec);
-extern DISPENV *PutDispEnv(DISPENV *env);
-extern DRAWENV *PutDrawEnv(DRAWENV *env);
-
 void func_8001F778(void) {
     DrawOTag(&D_800A8078[D_800A333C].ot[0x9FF]);
     DrawSync(0);
@@ -665,8 +452,6 @@ void func_8001F778(void) {
     D_800A3374 = D_800A8078[D_800A333C].prims;
     func_8006B370(0xF2000001);
 }
-
-extern s32 D_800A301C;
 
 void func_8001F970(void) {
     D_800A30A4 = (Unk8002CE64_Prim *)D_800A8078[0].buf;
@@ -696,11 +481,6 @@ void func_8001F970(void) {
     }
 }
 
-extern s16 D_801C0B44[];
-extern s16 D_801C2034[];
-s32 func_8001E9DC(s32);
-void func_8001FCB0(void);
-
 void func_8001FC20(void) {
     s16 i;
 
@@ -727,16 +507,6 @@ void func_8001FCB0(void) {
     }
 }
 
-extern long OpenEvent(unsigned long desc, long spec, long mode, long (*func)());
-extern long EnableEvent(long event);
-extern void func_8006B3C0(void);
-extern void func_8006B3D0(void);
-extern void func_8006B340(unsigned long spec, unsigned short target, long mode);
-extern void func_8006B360(unsigned long spec);
-extern void func_8006B370(unsigned long spec);
-extern long D_800A31AC;
-long func_8001FE30();
-
 void func_8001FD58(void) {
     if (D_800A31AC == 0) {
         func_8006B3C0();
@@ -749,8 +519,6 @@ void func_8001FD58(void) {
     }
 }
 
-extern long CloseEvent(long event);
-
 void func_8001FDE4(void) {
     if (D_800A31AC != 0) {
         func_8006B3C0();
@@ -760,15 +528,11 @@ void func_8001FDE4(void) {
     }
 }
 
-extern s16 D_800A2A68;
-
 long func_8001FE30() {
     D_800A31F4++;
     D_800A2A68--;
     func_8004FB10();
 }
-
-extern void *func_80022600(void *);
 
 void *func_8001FE84(s32 size) {
     s32 old = (s32)D_800A33E4;
@@ -777,12 +541,6 @@ void *func_8001FE84(s32 size) {
     return (void *)old;
 }
 
-extern void func_80050758(void);
-extern void func_8004FB38(void);
-extern void func_8004FFE0(int volume, int pan);
-extern s32 func_800504F0(s32, void *);
-extern s32 D_800A32A4;
-
 void func_8001FEBC(void) {
     func_80050758();
     func_8004FB38();
@@ -790,11 +548,6 @@ void func_8001FEBC(void) {
     D_800A32A4 = func_800504F0(0, func_8003E414(D_800A33E4, 2));
 }
 
-extern Unk8007C268 D_8007C268[];
-extern s16 D_800A29F2;
-extern s16 D_800A29F4;
-extern void *D_800A3374;
-extern volatile u16 D_800A343C[];
 extern void func_80053864(s32 x, s32 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
 
 void func_8001FF14(void) {
@@ -838,11 +591,6 @@ void func_8001FF14(void) {
     func_80053864(220, 224, D_8007C268[D_800A307C].desc, 0x600, 0x280, col, col);
 }
 
-extern s16 D_800A3424;
-extern u8 D_801D7330[][4];
-extern int CdGetToc(u8 (*loc)[4]);
-extern s16 D_800A3404;
-
 int func_8002014C(void) {
     u8 param[16];
 
@@ -853,13 +601,7 @@ int func_8002014C(void) {
     return -1;
 }
 
-extern s16 D_800A3234;
-extern s16 D_800A3024;
-extern u32 D_800A314C;
-extern s16 D_800A2A68;
-extern s16 D_800A3424;
 extern int CdControlB(unsigned char com, unsigned char *param, unsigned char *result);
-s32 func_80020380(s16 track);
 
 /* CdlGetlocP result: track, index, min, sec, frame, amin, asec, aframe */
 static u8 D_800A2E7C[8];
@@ -884,9 +626,6 @@ int func_800201A0(void) {
     }
 }
 
-extern s16 D_800A3424;
-extern int CdControlB(unsigned char com, unsigned char *param, unsigned char *result);
-
 void func_800202B4(void) {
     u8 result[8];
 
@@ -896,9 +635,6 @@ void func_800202B4(void) {
         D_800A3424 = 2;
     }
 }
-
-extern s16 D_800A3424;
-extern int CdControlB(unsigned char com, unsigned char *param, unsigned char *result);
 
 void func_80020300(void) {
     u8 result[8];
@@ -917,14 +653,6 @@ void func_80020340(void) {
         D_800A3424 = 1;
     }
 }
-
-extern s16 D_800A3234;
-extern s16 D_800A3024;
-extern u32 D_800A314C;
-extern s16 D_800A305C[3];
-extern s16 D_800A2A68;
-extern u8 D_801D7330[][4];
-extern int CdControl(unsigned char com, unsigned char *param, unsigned char *result);
 
 s32 func_80020380(s16 track) {
     u8 unused[56];
@@ -965,12 +693,6 @@ void func_800204C0(s32 vol) {
     CdMix(&atv);
 }
 
-extern char D_8007A7C8[];
-extern char D_8007A7D4[];
-extern u8 D_800A2A30[];
-extern u8 D_800A2A3C[];
-extern char *strcpy(char *dst, const char *src);
-
 void func_800204F0(void) {
     char text[32];
 
@@ -1001,18 +723,12 @@ INCLUDE_SDATA("asm/dh1/nonmatchings/main", D_800A2A0B);
 
 INCLUDE_RODATA("asm/dh1/nonmatchings/main", D_8007A83C);
 
-extern void FlushCache(void);
-
 void func_800206CC(void) {
     DrawSync(0);
     func_8006B3C0();
     FlushCache();
     func_8006B3D0();
 }
-
-extern s16 D_801C1EEE;
-extern volatile u16 D_800A343C[];
-extern void func_80031070(void);
 
 void func_80020704(void) {
     volatile u16 *pad;
@@ -1029,11 +745,6 @@ void func_80020704(void) {
     }
 }
 
-extern volatile u16 D_800A343C[];
-extern volatile u16 D_800A30F4[];
-extern volatile u16 D_800A34CC[];
-extern volatile u16 D_800A31A4[];
-
 void func_8002076C(void) {
     short i = 1;
     int n;
@@ -1047,11 +758,6 @@ void func_8002076C(void) {
         if (n == 0) break;
     }
 }
-
-extern volatile u16 D_800A3144[];
-extern volatile u16 D_800A2F9C[];
-extern volatile u16 D_800A316C[];
-extern u8 *D_800A3384[];
 
 void func_800207DC(void) {
     s16 i;
@@ -1091,8 +797,6 @@ typedef struct {
 } Unk800209B8_Tile;
 
 extern Unk8007C394 D_8007C394;
-extern s16 D_800A3514;
-extern void DrawPrim(void *p);
 
 void func_800209B8(void) {
     Unk800209B8_Tile t;
@@ -1148,16 +852,6 @@ void func_80020B90(void) {
         D_800A3514 = 0;
     }
 }
-extern u32 *D_800A32E4;
-extern void *D_800A3374;
-extern DRAWENV *SetDrawEnv(DR_ENV *dr_env, DRAWENV *env);
-
-extern s16 D_800A3104;
-extern s16 D_800A33C4;
-extern char D_8007A83C[];
-extern u8 D_800A2A34[];
-void func_80020E38(s16 ofsx, s16 ofsy, u8 isbg, s16 x, s16 y, s16 w, s16 h);
-extern void func_80053864(s32 x, s32 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
 
 void func_80020D60(void) {
     D_800A3104 = 0x9FE;
@@ -1196,31 +890,8 @@ void func_80020E38(s16 ofsx, s16 ofsy, u8 isbg, s16 x, s16 y, s16 w, s16 h) {
     D_800A3374 = prim;
 }
 
-extern struct {
-    s16 count[3];
-    s16 size[3];
-    s16 total;
-    s16 unk8;
-    s32 left;
-} D_801D20B4;
-extern u8 D_801C2058[];
-extern u8 *D_801F7724[];
-extern u8 *D_801F7924[];
-extern u8 *D_801F7B24[];
-extern u8 D_801F75A4[];
-extern u8 D_801F7624[];
-extern u8 D_801F76A4[];
+/* Separate arrays here, one struct (Pools) in dh1.c: see docs/tu-map.md. */
 extern s16 D_801F759C[3];
-extern struct Task D_800A61F0[];
-extern s16 D_800A31EC;
-extern s16 D_800A3314;
-extern s16 D_800A31BC;
-extern s16 D_800A332C;
-extern s16 D_800A3484;
-extern s16 D_800A330C;
-extern s32 D_800A79CC;
-extern struct Task *D_800A32C4;
-extern s32 D_800A2F7C;
 
 void func_80020F08(void) {
     s32 left;

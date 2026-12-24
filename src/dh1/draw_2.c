@@ -4,90 +4,20 @@
 #include "psyq/libgte.h"
 #include "psyq/libgpu.h"
 #include "task.h"
+#include "dh1/functions.h"
+#include "dh1/globals.h"
+#include "dh1/libs.h"
 #include "dh1/object.h"
 #include "dh1/prim.h"
 #include "dh1/state.h"
 #include "dh1/vec.h"
 #include "dh1/world.h"
 
-extern int DrawSyncCallback(void (*func)(void));
-extern s16 D_800A34FC, D_800A2FFC, D_800A329C;
-extern s16 D_800A3224, D_800A307C, D_800A2EF0, D_800A2F14;
-s32 func_8001E9DC(s32 n);
-extern struct Task *D_800A317C;
-extern Unk8003BA6C_Task *func_80021264(void (*fn)(), s16, s16);
-extern s32 D_800A301C;
-void func_80036F28(void);
-void func_800390B8(void);
-extern void *D_800A3374;
-extern u32 *D_800A32E4;
-extern s16 D_801C0B44[];
-extern long OpenEvent(unsigned long desc, long spec, long mode, long (*func)());
 void func_80021554(void);
-extern s16 D_800A2A1A;
-extern SVECTOR D_800A3194;
-extern SVECTOR D_800A349C;
-extern MATRIX D_801C0B64;
-extern VECTOR D_801C1EC4;
-extern VECTOR *ApplyMatrix(MATRIX *m, SVECTOR *v0, VECTOR *v1);
-extern MATRIX *func_80070C9C(MATRIX *m, VECTOR *v);
-extern void SetRotMatrix(MATRIX *m);
-extern void SetTransMatrix(MATRIX *m);
-extern s16 func_80039458();
-extern s16 D_800A2A22;
-extern s16 func_80023E80(void *obj, s32 *a, s32 *b);
 extern MATRIX *func_80023660(SVECTOR *r, MATRIX *m);
-extern Grid D_800A79F0;
-extern s16 D_800A2F3C;
-extern s32 D_800A2EFC;
-extern s32 D_800A326C;
-extern s32 D_800A3394;
 extern void *D_800A3154;
-extern s32 func_800293A4(void);
-extern s32 RotTransPers4(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, SVECTOR *v3, s32 *sxy0, s32 *sxy1, s32 *sxy2, s32 *sxy3, s32 *p, s32 *flag);
-extern void AddPrim(void *ot, void *p);
-extern s16 D_800854C0[];
-MATRIX *func_80023C7C(SVECTOR *r, MATRIX *m);
-extern u16 D_800A79F2;
-extern u16 D_800A79F4;
-extern u16 *D_800A2F5C;
-extern SVECTOR D_800A34B4;
-extern MATRIX D_801FB868;
-extern SVECTOR *D_800A351C;
-void func_80024A2C(Obj80024D00 *src, Obj80024D00 *dst);
 s16 func_80024EF0(Anim *anim);
-extern SVECTOR D_800A30AC;
-extern MATRIX *MulMatrix2(MATRIX *m0, MATRIX *m1);
-extern s32 RotTransPers(SVECTOR *v, s32 *sxy, s32 *p, s32 *flag);
-extern s32 D_801D70F0[];
-extern s32 D_801D723C[];
-extern MATRIX *ScaleMatrix(MATRIX *m, VECTOR *v);
-s32 func_8002A3C4(Unk8002A35C *a, Unk8002A35C *b);
-extern void PushMatrix(void);
-extern void PopMatrix(void);
-extern void func_80039518(Unk80045EF4 *obj);
-void func_80031200(Unk80031200 *p);
-extern void func_800430AC(Obj *o, s16);
-void func_80031320(Unk80045164 *obj);
-void func_80041C48(Unk800436E4_Probe *probe);
-void func_80042570(Unk800436E4_Probe *probe);
-void func_80041104();
-void func_8003146C(Unk8003146C *obj);
-extern void LoadAverageShort12(SVECTOR *v0, SVECTOR *v1, s32 p0, s32 p1, SVECTOR *v2);
-extern MATRIX *RotMatrix(SVECTOR *r, MATRIX *m);
-s32 func_80032344(Unk80032344 *obj, s16 mode);
-extern Unk800584A4 *D_800A3564;
-extern void func_80033918(Unk800584A4 *obj, Unk800A7A28 *info);
-extern s16 func_80050974(SVECTOR *pos, s32 arg1);
-extern s16 func_800508F0(SVECTOR *pos);
-extern s32 func_8004FB78(s32 *params);
-void func_8004DE24(Unk80032344 *obj, s16 arg1);
 void func_80042538(Obj *o);
-extern void func_80056ADC(SVECTOR *v, s16 arg1);
-extern struct {
-    char pad0[0x1C];
-    Unk80041178List *list;
-} *D_801F7D28;
 
 typedef struct {
     s16 x, y, z;
@@ -120,8 +50,6 @@ typedef struct {
     s16 unk34E;
     s16 unk350;
 } Unk80033918;
-
-extern void func_80034194(void);
 
 void func_80033918(Unk800584A4 *obj, Unk800A7A28 *info) {
     Unk8003BA6C_Task *task;
@@ -316,8 +244,6 @@ typedef struct {
 
 extern Unk80034194_Pair D_800806BC[8][4];
 extern Unk80034194_Pair D_8008073C[8][4];
-extern s16 D_801C0B44[];
-extern SVECTOR D_800A34B4;
 
 int abs(int);
 void func_80034194(void) {
@@ -659,8 +585,6 @@ typedef struct {
     s16 unk90;
 } Unk8003516C_Debris;
 
-extern void func_800354B0();
-
 void func_8003516C(Unk8003516C *obj) {
     Unk8003516C_Debris *d;
     Unk8003516C_Faces *faces;
@@ -775,7 +699,6 @@ typedef struct {
 } Unk800354B0_Tri;
 
 extern void (*D_8007FFB4)(Unk800354B0_Tri *tri);
-extern MATRIX *RotMatrix(SVECTOR *r, MATRIX *m);
 
 void func_800354B0(void) {
     Obj800354B0 *obj = (Obj800354B0 *)D_800A317C->vals;
@@ -881,9 +804,6 @@ typedef struct {
 } Unk800358F0;
 
 extern Unk800358F0_Tbl D_800A2A88;
-extern s16 D_800A2FFC;
-extern s32 D_800A301C;
-extern s16 D_800A3074;
 
 void func_800358F0(Unk800358F0 *obj, s16 type, s32 dir) {
     Unk800358F0_Tbl tbl = D_800A2A88;
@@ -1091,10 +1011,6 @@ void func_80035B38(void *arg0, void *arg1, Unk800584A4 *self) {
 
 INCLUDE_SDATA("asm/dh1/nonmatchings/draw_2", D_800A2A90);
 
-extern struct {
-    s32 unk0;
-} D_801D7130;
-
 void func_800360C8(Unk800360C8 *obj, s32 unused, s32 angle) {
     obj->unk2 = 0x480;
     obj->unk8 = 0;
@@ -1118,9 +1034,6 @@ void func_800360C8(Unk800360C8 *obj, s32 unused, s32 angle) {
     obj->unk74 = 0;
     obj->unk72 = 0;
 }
-
-extern s32 D_801D7238;
-extern s32 D_801D71D8;
 
 typedef struct {
     u8 pad0[0x44];
@@ -1262,8 +1175,6 @@ typedef struct {
     s32 unk20;
 } Unk80036918;
 
-extern s32 D_801D70F0[];
-
 void func_800365C0(Unk80036918 *p, s16 type) {
     s16 idx;
 
@@ -1287,7 +1198,6 @@ void func_80036644(void *arg0, void *arg1, Unk800584A4 *self) {
     func_80032344((Unk80032344 *)&D_800A3564[self->unkA], 1);
 }
 
-extern u16 *D_800A2F5C;
 typedef struct {
     s16 x;
     s16 y;
@@ -1370,11 +1280,6 @@ void func_800369B8(void *arg0, void *arg1, Unk800584A4 *self) {
     func_80032344((Unk80032344 *)&D_800A3564[self->unkA], 1);
 }
 
-extern Unk800A7A20 D_800A7A20[50];
-extern s16 D_800A30D4;
-extern s16 D_800A3244;
-extern SVECTOR D_800A30AC;
-
 void func_800369FC(Unk800369FC *obj, s16 arg1, s16 spread, s16 flag, s16 arg4) {
     SVECTOR v;
     SVECTOR r;
@@ -1439,8 +1344,6 @@ void func_800369FC(Unk800369FC *obj, s16 arg1, s16 spread, s16 flag, s16 arg4) {
     }
 }
 
-extern s16 D_800A336C;
-
 s16 func_80036DE8(Unk8002A35C *pos, s16 type, s16 arg2, s16 arg3) {
     s16 i;
 
@@ -1467,9 +1370,6 @@ s16 func_80036DE8(Unk8002A35C *pos, s16 type, s16 arg2, s16 arg3) {
     return 0xFF;
 }
 
-extern void *D_801F7D34;
-extern void func_80037D64();
-
 void func_80036F28(void) {
     s16 i;
 
@@ -1493,9 +1393,6 @@ typedef struct {
     s16 kind;
     s16 bounces;
 } Unk800371CC;
-
-extern void func_800371CC();
-extern MATRIX *func_80023C7C(SVECTOR *r, MATRIX *m);
 
 void func_80036FAC(Unk8005B554 *obj, s16 i) {
     Unk800436E4_Probe probe;
@@ -1561,12 +1458,6 @@ void func_80036FAC(Unk8005B554 *obj, s16 i) {
 
 extern void func_8003768C(SVECTOR *pos, s16 arg1);
 extern void func_8004ACD4(SVECTOR *pos);
-extern void func_8004B3C8(SVECTOR *pos);
-extern void func_8004BBF8(SVECTOR *pos);
-extern void func_80056ADC(SVECTOR *v, s16 arg1);
-extern MATRIX *func_80023C7C(SVECTOR *r, MATRIX *m);
-
-extern void (*D_8007FF9C[])(Unk80032344_Face *f);
 
 void func_800371CC(void) {
     Unk800371CC *obj = (Unk800371CC *)D_800A317C->vals;
@@ -1701,8 +1592,6 @@ typedef struct {
     s16 unk98;
 } Unk8003768C;
 
-extern void func_80037790();
-
 void func_8003768C(SVECTOR *pos, s16 arg1) {
     Unk8003BA6C_Task *task;
     Unk8003768C *d;
@@ -1750,8 +1639,6 @@ typedef struct {
 } Unk80037790_Dirs;
 
 extern Unk80037790_Dirs D_8007A974;
-extern u8 D_8007C450[];
-extern s16 D_801C1EDC;
 
 void func_80037790(void) {
     Unk80037790 *d = (Unk80037790 *)D_800A317C->vals;
@@ -1894,20 +1781,10 @@ void func_80037790(void) {
     }
 }
 
-int abs(int);
-
 typedef struct {
     Unk80041178 o;
     SVECTOR pos;
 } Unk80037D64_Probe;
-
-extern Grid D_800A79F0;
-extern s16 D_800A30D4;
-extern s32 func_80043930();
-extern void func_8005A42C(SVECTOR *pos, s32 arg1, s16 arg2);
-extern void func_8004D1D8(SVECTOR *pos, SVECTOR *dir, s16 arg2);
-extern s32 func_800385F4(SVECTOR *pos, SVECTOR *d);
-extern s32 func_80038B00(SVECTOR *pos, SVECTOR *d, s16 kind, s16 damage);
 
 void func_80037D64(void) {
     Unk80041178List *list = D_801F7D28->list;
@@ -2049,9 +1926,6 @@ void func_80037D64(void) {
     }
 }
 
-extern void func_8004ACD4(SVECTOR *pos);
-extern void func_80056ADC(SVECTOR *v, s16 arg1);
-
 void func_80038554(SVECTOR *pos) {
     s32 params[6];
 
@@ -2067,11 +1941,6 @@ void func_80038554(SVECTOR *pos) {
     params[5] = 0;
     func_8004FB78(params);
 }
-
-extern u16 D_800A79F2;
-extern u16 D_800A79F4;
-extern s32 *D_800A32B4;
-extern Unk800418DC *D_800A300C;
 
 s32 func_800385F4(SVECTOR *pos, SVECTOR *d) {
     Unk800385F4_Pt pt[4];
@@ -2198,10 +2067,6 @@ s32 func_800385F4(SVECTOR *pos, SVECTOR *d) {
     }
     return 0;
 }
-
-extern Obj *D_800A5E90[];
-extern s16 D_800A2F3C;
-extern s32 func_8002A3C4();
 
 s32 func_80038B00(SVECTOR *pos, SVECTOR *d, s16 kind, s16 damage) {
     Unk800385F4_Pt pt[4];
@@ -2350,14 +2215,6 @@ s32 func_80038B00(SVECTOR *pos, SVECTOR *d, s16 kind, s16 damage) {
     return 0;
 }
 
-extern Unk80043CC4 *D_800A3084;
-extern s16 D_800A31DC;
-
-extern s16 D_800A3464;
-extern s16 D_800A7F98[];
-extern u8 *D_800A340C;
-void func_800391E0(s16 i);
-
 void func_800390B8(void) {
     s16 i;
     s16 j;
@@ -2378,7 +2235,6 @@ void func_800390B8(void) {
     }
 }
 
-extern s16 D_800A31D4;
 typedef struct {
     s16 node;
     s16 dist;
@@ -2464,8 +2320,6 @@ void func_800391E0(s16 start) {
     }
 }
 
-extern s16 *D_800A31B4;
-
 s16 func_80039458(Unk80045164 *obj) {
     SVECTOR *p = (SVECTOR *)obj;
     s16 x = (p->vx >> 9) + D_800A79F0.x;
@@ -2480,9 +2334,6 @@ s16 func_800394B8(SVECTOR *p) {
 
     return D_800A31B4[z * 64 + x];
 }
-
-extern MATRIX D_801FB868;
-extern MATRIX *func_80023C7C(SVECTOR *r, MATRIX *m);
 
 void func_80039518(Unk80045EF4 *obj) {
     SVECTOR unused[2];
@@ -2525,10 +2376,6 @@ s16 func_800395C0(s16 from, s16 to) {
     }
     return step;
 }
-
-extern void func_8003D8EC(Unk80045164 *obj, s16 arg1);
-extern void func_8003BAD8(void);
-void func_8003BE8C();
 
 void func_8003961C(void) {
     Unk80045164 *obj = (Unk80045164 *)D_800A317C->vals;
@@ -2588,8 +2435,6 @@ typedef struct {
     s16 unk102;
     u8 pad104[0x60];
 } Unk80039778;
-
-extern void func_80039858();
 
 void func_80039778(SVECTOR *pos, SVECTOR *rot, void *model, s16 kind) {
     Unk8003BA6C_Task *task = func_80021264(func_80039858, 1, sizeof(Unk80039778));
