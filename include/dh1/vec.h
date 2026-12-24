@@ -29,4 +29,10 @@ typedef struct {
     s16 z;
 } Unk80043930;
 
+typedef struct {
+    s32 vx;
+    s32 vy;
+    s32 vz;
+} Vec32;
+
 #endif /* DH1_VEC_H */

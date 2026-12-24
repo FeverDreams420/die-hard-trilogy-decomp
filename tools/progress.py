@@ -138,7 +138,7 @@ def report():
             size = end - start
             complete = done == len(fs)
             out_units.append({
-                "name": f"{exe}/{Path(path).stem}",
+                "name": Path(path).with_suffix("").as_posix().split("/", 1)[1],
                 "measures": measures(len(fs), done, size, size_done, 1,
                                      int(complete), size if complete else 0),
                 "functions": [{

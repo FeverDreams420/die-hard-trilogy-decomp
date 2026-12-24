@@ -22,7 +22,7 @@ code = re.search(rf"name: {exe}\s*\n\s*type: code\s*\n\s*start: (0x[0-9A-Fa-f]+)
 code_off, vram = int(code.group(1), 16), int(code.group(2), 16)
 to_vram = lambda off: off - code_off + vram
 # the code segment's subsegments, then the end marker
-entries = re.findall(r"^\s*- \[(0x[0-9A-Fa-f]+)(?:, ([.\w]+), (\w+))?\]", cfg[code.end():], re.M)
+entries = re.findall(r"^\s*- \[(0x[0-9A-Fa-f]+)(?:, ([.\w]+), ([\w/]+))?\]", cfg[code.end():], re.M)
 sections = []  # (section, file, start, end)
 for k, (off, typ, name) in enumerate(entries[:-1]):
     if typ in (".sdata", ".data"):
@@ -32,7 +32,7 @@ if not sections:
 target = re.search(r"target_path:\s*(\S+)", cfg).group(1)
 data = open(target, "rb").read()
 
-src = "".join(open(f).read() for f in glob.glob(f"src/{exe}/*.c"))
+src = "".join(open(f).read() for f in glob.glob(f"src/{exe}/**/*.c", recursive=True))
 INCLUDE = {".sdata": "INCLUDE_SDATA", ".data": "INCLUDE_DATA"}
 # top-level definitions only: a type at column 0, then the name, then "="
 c_defs = set(re.findall(r"^(?!extern\b|return\b)[A-Za-z_][\w \t*]*?[\s*](D_[0-9A-F]{8})\b[^=\n;(]*=", src, re.M))

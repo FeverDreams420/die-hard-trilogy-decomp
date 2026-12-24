@@ -6,31 +6,45 @@
 #include "psyq/libgte.h"
 #include "psyq/strings.h"
 #include "task.h"
-#include "dh1/collision.h"
-#include "dh1/dh1.h"
-#include "dh1/dh1_2.h"
-#include "dh1/dh1_2c.h"
-#include "dh1/dh1_2e.h"
-#include "dh1/dh1_2f.h"
-#include "dh1/draw.h"
-#include "dh1/draw_2.h"
-#include "dh1/end.h"
-#include "dh1/end_3.h"
 #include "dh1/gun.h"
-#include "dh1/level_load.h"
-#include "dh1/main.h"
 #include "dh1/prim.h"
 #include "dh1/psyq.h"
 #include "dh1/state.h"
+#include "dh1/actor/character.h"
+#include "dh1/actor/enemy.h"
+#include "dh1/actor/hostage.h"
+#include "dh1/actor/line_of_sight.h"
+#include "dh1/actor/spawn.h"
+#include "dh1/effect/effect.h"
+#include "dh1/engine/memcard.h"
+#include "dh1/engine/movie.h"
+#include "dh1/engine/sound.h"
+#include "dh1/engine/task.h"
+#include "dh1/gfx/camera.h"
+#include "dh1/gfx/draw.h"
+#include "dh1/gfx/model.h"
+#include "dh1/level/bomb.h"
+#include "dh1/level/collision.h"
+#include "dh1/level/floor_intro.h"
+#include "dh1/level/level_flow.h"
+#include "dh1/level/level_load.h"
+#include "dh1/level/path.h"
+#include "dh1/main.h"
+#include "dh1/object/item.h"
+#include "dh1/object/level_object.h"
+#include "dh1/object/scenery.h"
+#include "dh1/object/weapon.h"
+#include "dh1/player/player_state.h"
+#include "dh1/ui/cheat.h"
+#include "dh1/ui/hud.h"
+#include "dh1/ui/menu.h"
+#include "dh1/ui/radar.h"
+#include "dh1/ui/text.h"
+#include "dh1/ui/title.h"
 
 extern char D_8007A7C8[];
 extern char D_8007A7D4[];
 extern char D_8007A83C[];
-extern u16 D_800A29EC;
-extern u16 D_800A29EE;
-extern s16 D_800A29F0;
-extern s16 D_800A29F2;
-extern s16 D_800A29F4;
 extern s32 D_800A2F8C;
 extern s32 D_800A2FCC;
 extern s16 D_800A3024;
@@ -84,6 +98,7 @@ void func_80020704(void);
 void func_80020E38(s16 ofsx, s16 ofsy, u8 isbg, s16 x, s16 y, s16 w, s16 h);
 
 #define setRGB0(p, _r0, _g0, _b0) ((p)->r0 = _r0, (p)->g0 = _g0, (p)->b0 = _b0)
+
 #define setShadeTex(p, tge) ((tge) ? setcode(p, getcode(p) | 1) : setcode(p, getcode(p) & ~1))
 
 void main(void) {
@@ -185,9 +200,7 @@ void main(void) {
 u16 D_800A29EC = 0xF676;
 
 u16 D_800A29EE = 0x8770;
-
 s16 D_800A29F0 = 0;
-
 s16 D_800A29F2 = 0;
 s16 D_800A29F4 = 3;
 
@@ -674,8 +687,6 @@ int func_8002014C(void) {
     return -1;
 }
 
-extern int CdControlB(unsigned char com, unsigned char *param, unsigned char *result);
-
 /* CdlGetlocP result: track, index, min, sec, frame, amin, asec, aframe */
 static u8 D_800A2E7C[8];
 
@@ -753,7 +764,6 @@ typedef struct {
     u8 val2;
     u8 val3;
 } CdlATV;
-
 extern int CdMix(CdlATV *vol);
 
 void setCdMixVolume(s32 vol) {
@@ -868,7 +878,6 @@ typedef struct {
     u8 r0, g0, b0, code;
     s16 x0, y0;
 } Unk800209B8_Tile;
-
 extern Unk8007C394 D_8007C394;
 
 void func_800209B8(void) {

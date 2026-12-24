@@ -124,4 +124,33 @@ typedef struct {
     u8 buf[0xB3B0];
 } FrameBuffer;
 
+typedef struct {
+    u32 tag;
+    u8 r0, g0, b0, code;
+    s16 x0, y0;
+    u8 u0, v0;
+    u16 clut;
+    u8 r1, g1, b1, p1;
+    s16 x1, y1;
+    u8 u1, v1;
+    u16 tpage;
+    u8 r2, g2, b2, p2;
+    s16 x2, y2;
+    u8 u2, v2;
+    u16 pad2;
+    u8 r3, g3, b3, p3;
+    s16 x3, y3;
+    u8 u3, v3;
+    u16 pad3;
+} POLY_GT4;
+
+typedef struct {
+    SVECTOR *v0;
+    SVECTOR *v1;
+    SVECTOR *v2;
+    u32 pad;
+    u16 unk10;
+    u16 unk12;
+} Unk800354B0_Tri;
+
 #endif /* DH1_PRIM_H */

@@ -757,4 +757,38 @@ typedef struct {
     u8 pad1E[0x12];
 } Unk8005E91C_Anim;
 
+typedef struct {
+    u16 prevId;
+    u16 id;
+    u8 pad4[2];
+    s16 speed;
+    u32 prevTime;
+    u32 time;
+    u32 blend;
+    u16 unk14;
+    u16 blendState;
+    s16 unk18;
+    u16 blendStep;
+    u16 unk1C;
+    u16 unk1E;
+    u16 unk20;
+    u16 unk22;
+    u16 unk24;
+    u16 unk26;
+    u16 unk28;
+    u8 pad2A[2];
+    u8 unk2C;
+    u8 unk2D;
+} Unk80024EA0_Anim;
+
+typedef struct {
+    s16 v[4];
+} Unk800358F0_Tbl;
+
+typedef struct {
+    u8 code[16];
+    void (*func)(s16 arg);
+    s16 arg;
+} Unk80085388;
+
 #endif /* DH1_OBJECT_H */

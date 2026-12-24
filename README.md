@@ -49,8 +49,8 @@ sudo apt install binutils-mips-linux-gnu make git python3 python3-venv
 | --- | --- |
 | `config/` | splat configs, `symbol_addrs.txt`, `hashes.txt` |
 | `asm/` | splat output (generated, git-ignored) |
-| `src/` | C sources: `main/`, then one folder per game |
-| `include/` | game headers; `include/psyq/` for Sony SDK headers |
+| `src/` | C sources, one folder per game; `src/dh1/` has a folder per module (`docs/tu-map.md`) |
+| `include/` | game headers, in the same folders as the sources; `include/psyq/` for Sony SDK headers |
 | `tools/` | maspsx, compilers, scripts |
 | `docs/` | code map, findings, compiler notes |
 | `disc/` | your extracted game files (git-ignored) |

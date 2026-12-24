@@ -57,7 +57,7 @@ def parse_asm(path):
 
 def statuses(exe):
     st = {}
-    for c in glob.glob(os.path.join(ROOT, "src", exe, "*.c")):
+    for c in glob.glob(os.path.join(ROOT, "src", exe, "**", "*.c"), recursive=True):
         prev = ""
         for line in open(c):
             m = INC.search(line)
@@ -70,7 +70,7 @@ def statuses(exe):
 
 def c_location(exe, name):
     pat = re.compile(r"^[A-Za-z_][\w\s\*]*\b" + re.escape(name) + r"\s*\([^;]*$")
-    for c in sorted(glob.glob(os.path.join(ROOT, "src", exe, "*.c"))):
+    for c in sorted(glob.glob(os.path.join(ROOT, "src", exe, "**", "*.c"), recursive=True)):
         for i, line in enumerate(open(c), 1):
             if pat.match(line):
                 return f"{os.path.relpath(c, ROOT)}:{i}".replace(os.sep, "/")
@@ -81,7 +81,7 @@ def load(psyq):
     funcs = []
     for exe in EXES:
         st = statuses(exe)
-        for path in glob.glob(os.path.join(ROOT, "asm", exe, "nonmatchings", "*", "*.s")):
+        for path in glob.glob(os.path.join(ROOT, "asm", exe, "nonmatchings", "**", "*.s"), recursive=True):
             seg = os.path.basename(os.path.dirname(path))
             if seg == "psyq" and not psyq:
                 continue

@@ -30,93 +30,94 @@ The `.sdata` users run in code order across the whole game (0x800B54FE at 0x8002
 
 ## DH1
 
-No variable forces a boundary: every `.sdata` and `.sbss` variable is reached either only through `$gp` or only through `lui`, and each of the 23 `$gp` variables has all its users close together. Two pairs of functions can't share a file, though, and they place two boundaries. The game code is split there into three files:
+No variable forces a boundary: every `.sdata` and `.sbss` variable is reached either only through `$gp` or only through `lui`, and each of the 23 `$gp` variables has all its users close together. Two pairs of functions can't share a file, though, and they place two boundaries. The game code is split there:
 
 | Boundary | Window | Evidence | Cut |
 | --- | --- | --- | --- |
 | main / game | after 0x80020F08, at or before 0x8002186C | 0x8002186C matches only with the pool counts at 0x801F759C declared as one struct; 0x80020F08 matches only with them as separate arrays. | 0x80021264, *provisional*: the fewest calls cross it (182 `jal`s, against 230 or more for the other seven starts in the window). |
 | game / end file | after 0x80039858, at or before 0x8005CD6C | 0x8005CD6C and 0x80039858 have the same `s16 anims[5]` initializer, and GCC emits one copy per file. 0x80039858 uses the copy at 0x8007A9E0, 0x8005CD6C its own at `D_8007B2A8`, so they were compiled separately. | 0x8005CD64, *provisional*: the fewest calls cross it (357). |
 
-The string, jump-table and initializer stream agrees with both cuts. It runs in code order, and each file's references form one block:
+The string, jump-table and initializer stream agrees with both cuts. It runs in code order, and each file's references form one block.
 
-| File | Code | Functions | Stream references | `.sdata` |
-| --- | --- | --- | --- | --- |
-| `src/dh1/main.c` | 0x8001E470 | 37 | 0x8007A734..0x8007A83C | 0x800A29EC..0x800A2A10 |
-| `src/dh1/dh1.c` | 0x80021264 | 459 | 0x8007A848..0x8007B290 | 0x800A2A10..0x800A2B5C |
-| `src/dh1/end.c` (name provisional) | 0x8005CD64 | 133 | 0x8007B2A8..0x8007B708 | 0x800A2B5C..0x800A2D00 |
+More boundaries follow from the same kind of evidence. Each cut is *provisional* within its window unless it is called exact:
 
-The game file is now split further, into four files (the rows below replace the `dh1.c` row above):
+| Boundary | Between | Evidence |
+| --- | --- | --- |
+| 0x800292FC, 0x80029728 | `gfx/model.c` / `gfx/gte` / `ui/radar.c` | the GTE helpers between them are hand-written assembly, a separate object in the link (`docs/non-matching.md`), so the C before and after them is in two files. Exact, if no other assembly function borders them. |
+| 0x8002B674 | `ui/radar.c` / `gfx/draw.c` | 0x8002CFBC matches only with `D_800A3154` (the texture base) read as a struct field, while 0x8002B4C0, 0x8002A40C and six later functions (0x80040010, 0x8004A7E8, 0x8004AF54, 0x8004B63C, 0x8006057C, 0x800627B8) change when it is declared that way. So the drawing file declared it differently from its neighbours. 0x8002B4C0 ends at 0x8002B674, where the drawing functions start, so this cut is exact. |
+| 0x80033918 | `object/scenery.c` / `object/breakable.c` | 0x80033918 matches only with `D_800A3154` declared as a plain pointer: read as a struct field, its load has to wait for the struct store before it, and it lands one instruction late. The last function that uses the struct form is 0x80032FD8, so the cut can be anywhere after it, up to 0x80033918. |
+| 0x80039858 | `level/path.c` / `actor/hostage.c` | jump-table alignment changes between 0x80038B00 and 0x80039858 (all eleven starts in that window fit). 0x80039858's `anims[5]` initializer is the first item of its file's stream, `D_8007A9E0`. |
+| 0x8003E3CC | `actor/spawn.c` / `level/level_load.c` | jump-table alignment, window 0x8003DB38..0x8003F9F8. 0x8003E3CC, 0x8003E414, 0x8003E490, 0x8003E4E8 and 0x8003E77C form a call chain ending in 0x8003F9F8. The two functions before 0x8003E3CC move a character. |
+| 0x800403C8 | `level/level_load.c` / `level/floor_intro.c` | jump-table alignment, window 0x8003F9F8..0x80040620. 0x80040160 is the loader's palette step and works on its task data. |
+| 0x80040C68 | `level/floor_intro.c` / `level/collision.c` | jump-table alignment, window 0x80040620..0x8004161C. |
+| 0x80043770 | `level/collision.c` / `actor/enemy.c` | jump-table alignment, window 0x80042570..0x80043EA8. The functions from 0x80042DD0 to 0x800436E4 call the collision tests or each other. |
+| 0x80053770 | `level/level_flow.c` / `ui/text.c` | jump-table alignment, window 0x800532BC..0x800572F4, where only 0x80053464..0x800540F4 and 0x800562CC..0x800572F4 fit. |
+| 0x80059DB8 | `object/level_object.c` / `effect/particle.c` | jump-table alignment, window 0x80058C04..0x8005B6AC. 0x8005ABA8 (`player/player.c`) must sit in another file than 0x80041AB4: both print `"\r\n"`, and the original has a copy for each (`D_800A2AB8`, `D_800A2B58`), one per file. |
+| 0x8005CD64 | `player/player.c` / `player/player_state.c` | the game / end file boundary above. |
+| 0x80062A78 | `ui/high_score.c` / `ui/name_entry.c` | 0x800630D0 matches only with `D_801F7D74` declared without `volatile`, while 0x80061AF0 needs it `volatile`. The cut lies after 0x800620A8, whose `D_8007B49C` comes just before 0x800630D0's `D_8007B4AC` in the stream. 0x80062A78 is called only by 0x800630D0. *Provisional* between 0x80062700 and 0x80062A78. |
+| 0x80064088 | `ui/name_entry.c` / `actor/boss.c` | jump-table alignment changes between 0x8005F98C and 0x80064088. 0x80063E0C is the only caller of 0x800630D0 and stays with it. |
 
-| File | Code | Stream (`.rodata`) | `.sdata` | Start evidence |
-| --- | --- | --- | --- | --- |
-| `src/dh1/dh1.c` | 0x80021264 | 0x8007A848 | 0x800A2A10 | the main / game boundary above |
-| `src/dh1/draw.c` (name provisional) | 0x8002B674 | 0x8007A8DC | 0x800A2A80 | 0x8002CFBC matches only with `D_800A3154` (the texture base) read as a struct field, while 0x8002B4C0, 0x8002A40C and six later functions (0x80040010, 0x8004A7E8, 0x8004AF54, 0x8004B63C, 0x8006057C, 0x800627B8) change when it is declared that way. So the drawing file declared it differently from its neighbours. 0x8002B4C0 ends at 0x8002B674, where the drawing functions start, so this cut is exact. |
-| `src/dh1/draw_2.c` (name provisional) | 0x80033918 | 0x8007A8F4 | 0x800A2A90 | 0x80033918 matches only with `D_800A3154` declared as a plain pointer: read as a struct field, its load has to wait for the struct store before it, and it lands one instruction late. The last function that uses the struct form is 0x80032FD8, so the cut can be anywhere after it, up to 0x80033918. |
-| `src/dh1/dh1_2.c` (name provisional) | 0x80039858 | 0x8007A9E0 | 0x800A2AA8 | jump-table alignment changes between 0x80038B00 and 0x80039858 (all eleven starts in that window fit). 0x80039858's `anims[5]` initializer is the first item of this file's stream, `D_8007A9E0`. *Provisional* within the window. |
-| `src/dh1/dh1_3.c` (name provisional) | 0x80058E74 | 0x8007B250 | 0x800A2B50 | jump-table alignment changes between 0x80058C04 and 0x8005B6AC; the earliest start that fits is used. 0x8005ABA8 must sit in another file than 0x80041AB4: both print `"\r\n"`, and the original has a copy for each (`D_800A2AB8`, `D_800A2B58`), one per file. *Provisional* within the window. |
+### Files
 
-Each file's stream references form one block in address order (the last reference before each cut: 0x8007A8CC, 0x8007A984, 0x8007B19C). The `.sdata` cuts are placed by the items the C code itself emits: `D_800A2A98` (written by 0x80036FAC) in `draw_2.c` and the second `"\r\n"`, `D_800A2B58`, in `dh1_3.c`. The other `.sdata` and `.data` items are reached by several files, so their owners are *provisional*. The `.data` tables are listed below.
+The files between those boundaries still held several subjects each, so they are split further by what the code does. Those extra cuts have no evidence in the binary: the original may have had fewer files, or put the cuts elsewhere. File and folder names describe the contents; the original names are unknown. In the *Start* column, "evidence" means a boundary listed above and "subject" one of the extra cuts.
 
-`dh1_2.c` is split further at its jump-table alignment changes (the groups listed under "Other evidence" below), into six files (these rows replace the `dh1_2.c` row above). Each new file's `.rodata` starts at the parity its jump tables need: 0x8007ABFC, 0x8007ACB4 and 0x8007B04C are 4 mod 8, 0x8007AC90 and 0x8007AD98 are 0 mod 8. All six cuts are *provisional* within their windows; the calls named below only narrow them.
+| File in `src/dh1/` | Contents | Code | `.rodata` | `.data` | `.sdata` | Start |
+| --- | --- | --- | --- | --- | --- | --- |
+| `main.c` | Start-up, main loop, frame, pads and CD audio | 0x8001E470 | 0x8007A6E4 | 0x8007C268 | 0x800A29EC | evidence |
+| `engine/task.c` | Task list and its memory pools | 0x80021264 | 0x8007A848 |  |  | evidence |
+| `gfx/camera.c` | The camera | 0x80021BE4 |  |  |  | subject |
+| `gfx/model.c` | Map cells and models: palettes, matrices, animated characters | 0x800223C8 | 0x8007A85C | 0x8007C3BC | 0x800A2A10 | subject |
+| `gfx/gte.c` | GTE helpers, hand-written assembly in the original | 0x800292FC |  |  |  | evidence |
+| `ui/radar.c` | Radar and aiming markers | 0x80029728 | 0x8007A8CC |  |  | evidence |
+| `gfx/draw.c` | Textured and lit polygons | 0x8002B674 |  |  |  | evidence |
+| `actor/character.c` | Player and character movement and drawing shared by all characters | 0x80031070 | 0x8007A8DC |  | 0x800A2A80 | subject |
+| `object/scenery.c` | Objects placed on the map | 0x80031ED0 |  | 0x80080594 | 0x800A2A88 | subject |
+| `object/breakable.c` | Breakable objects and their debris | 0x80033918 | 0x8007A8F4 | 0x800806BC |  | evidence |
+| `object/item.c` | Dropped items, grenades, blasts and bullet hits | 0x800369FC | 0x8007A974 | 0x80080740 | 0x800A2A90 | subject |
+| `level/path.c` | Path table between nodes, and steps along it | 0x800390B8 |  |  |  | subject |
+| `actor/hostage.c` | Hostages | 0x80039858 | 0x8007A9E0 | 0x800807BC | 0x800A2AA0 | evidence |
+| `actor/spawn.c` | Spawning of a level's characters, and the lifts | 0x8003BB9C | 0x8007AA48 | 0x800807C4 | 0x800A2AB0 | subject |
+| `level/level_load.c` | Level loading | 0x8003E3CC | 0x8007ABFC | 0x800809E4 |  | evidence |
+| `level/floor_intro.c` | Camera move to the level's floor before it starts | 0x800403C8 | 0x8007ACA0 | 0x80080B8C |  | evidence |
+| `level/collision.c` | Collision | 0x80040C68 | 0x8007ACB4 | 0x80080CB8 | 0x800A2AB8 | evidence |
+| `actor/enemy.c` | Enemies | 0x80043770 | 0x8007AD98 |  |  | evidence |
+| `ui/hud.c` | Score and status display | 0x8004983C | 0x8007AEB0 | 0x80080CD8 | 0x800A2ACC | subject |
+| `effect/effect.c` | Explosions, smoke, glass, sparks and screen fades | 0x8004A7C4 | 0x8007AED0 | 0x80080DA0 | 0x800A2ADC | subject |
+| `engine/sound.c` | Sound effects and voices | 0x8004FB10 |  | 0x80080DB0 | 0x800A2AE0 | subject |
+| `object/weapon.c` | Weapon pickups and the player's weapon display | 0x800509D0 | 0x8007AEE0 | 0x80080E30 | 0x800A2AE4 | subject |
+| `engine/movie.c` | Movie playback | 0x80052234 |  | 0x80080E88 | 0x800A2B0C | subject |
+| `level/level_flow.c` | Fades between levels and the end of a level or game | 0x80052E18 | 0x8007AFE0 | 0x80080EF4 | 0x800A2B14 | subject |
+| `ui/text.c` | Text and numbers | 0x80053770 | 0x8007B04C | 0x80080F24 |  | evidence |
+| `ui/menu.c` | Menus and the pause screen | 0x80054990 | 0x8007B060 | 0x80084B64 | 0x800A2B24 | subject |
+| `object/level_object.c` | Doors, lifts and other objects with their own behaviour | 0x800569DC | 0x8007B0A4 | 0x800851C4 |  | subject |
+| `effect/particle.c` | Particles | 0x80059DB8 |  | 0x800852B0 | 0x800A2B40 | evidence |
+| `player/player.c` | The player's movement and actions | 0x8005ABA8 | 0x8007B290 |  | 0x800A2B58 | subject |
+| `player/player_state.c` | The player's main update, damage and setup | 0x8005CD64 | 0x8007B2A8 |  |  | evidence |
+| `level/bomb.c` | Bomb countdown | 0x8005D9D4 | 0x8007B3A4 |  | 0x800A2B5C | subject |
+| `ui/results.c` | Level results | 0x8005E55C | 0x8007B41C |  | 0x800A2B64 | subject |
+| `ui/high_score.c` | High-score table and the title scene's characters | 0x80060C3C | 0x8007B48C | 0x80085370 | 0x800A2BBC | subject |
+| `ui/name_entry.c` | High-score name entry | 0x80062A78 | 0x8007B4AC |  | 0x800A2BC4 | evidence |
+| `actor/boss.c` | Bosses | 0x80064088 | 0x8007B4D0 |  | 0x800A2BE8 | evidence |
+| `ui/cheat.c` | Cheat codes | 0x80067D08 |  |  | 0x800A2C08 | subject |
+| `ui/title.c` | Title screen, attract mode and the return to the game selection | 0x800680A4 | 0x8007B574 | 0x80087A88 | 0x800A2C0C | subject |
+| `engine/memcard.c` | Memory card | 0x8006994C | 0x8007B5D4 | 0x8008A828 | 0x800A2C44 | subject |
+| `actor/line_of_sight.c` | Which characters the player can see past the others | 0x8006AB40 |  |  |  | subject |
+| `engine/exe_load.c` | Loading of the next EXE | 0x8006AD2C | 0x8007B684 |  | 0x800A2C94 | subject |
 
-| File | Code | Stream (`.rodata`) | `.sdata` | Start evidence |
-| --- | --- | --- | --- | --- |
-| `src/dh1/dh1_2.c` | 0x80039858 | 0x8007A9E0 | 0x800A2AA8 | as above |
-| `src/dh1/level_load.c` | 0x8003E1D0 | 0x8007ABFC | none | window 0x8003DB38..0x8003F9F8. 0x8003E3CC, 0x8003E414, 0x8003E490, 0x8003E4E8 and 0x8003E77C form a call chain ending in 0x8003F9F8 (the next jump table), and 0x8003E4E8's data (`D_8007AC20`) is 0 mod 8, so a cut between 0x8003E4E8 and 0x8003E77C would not fit; the earliest start is used. |
-| `src/dh1/dh1_2c.c` | 0x80040160 | 0x8007AC90 | none | window 0x8003F9F8..0x80040620. 0x80040010 is called by 0x8003F9F8, so it stays in `level_load.c`. Three functions: 0x80040160, 0x800403C8, 0x80040620. |
-| `src/dh1/collision.c` | 0x80040C68 | 0x8007ACB4 | 0x800A2AB8 | window 0x80040620..0x8004161C; no calls narrow it, the earliest start is used. |
-| `src/dh1/dh1_2e.c` | 0x80043770 | 0x8007AD98 | 0x800A2ACC | window 0x80042570..0x80043EA8. 0x80042DD0, 0x800430AC, 0x80043308, 0x800433F4, 0x80043498 and 0x800436E4 call 0x80041C48, 0x80042570 or 0x8004161C, or each other, so they stay in `collision.c`; 0x80043770..0x80043E14 are small helpers called from everywhere. |
-| `src/dh1/dh1_2f.c` | 0x80053710 | 0x8007B04C | 0x800A2B24 | window 0x800532BC..0x800572F4, where only 0x80053464..0x800540F4 and 0x800562CC..0x800572F4 fit. 0x8005366C shares `D_800A2B1C` with 0x800531B0, so it stays in `dh1_2e.c`; 0x80053770 calls 0x80054C70 and 0x80053864 shares `D_800A2B24` with 0x80054990, so they start `dh1_2f.c`. |
+`.rodata` and `.sdata` cuts follow the items each file's own code emits. The `.data` cuts follow use: from 0x80080594 each file's tables form one block, in link order. Three blocks are *provisional*:
 
-`gteMinSz4` returns a full word, and `draw.c` declares it `s32`. The drawing functions use the result as it is, while 0x8003072C and 0x80030EA4 narrow it themselves (`(s16)gteMinSz4()`), so both groups fit in one file and the note on them below places no boundary.
+- 0x8007C3BC..0x80080594 and 0x800A2A10..0x800A2A80 are in `gfx/model.c`, but many files use them (animation tables, handler tables, text colours). They may have been a file of tables.
+- `ui/high_score.c` holds the sine and arcsine tables (0x800854C0, 0x800874C0), which are used everywhere.
+- `ui/title.c` holds 0x800896A8 and 0x8008A708, used by `main.c`, and `engine/memcard.c` the strings from 0x8008B288, used by `main.c`'s table `D_8007C270`.
 
-The end file's stream starts with `D_8007B2A8`, the initializer copy 0x8005CD6C needs. The `.sdata` blocks follow the `$gp` users: 0x800A29EC..0x800A2A0A are reached only from `main.c`, 0x800A2AB8..0x800A2B59 only from `dh1.c`, and 0x800A2B8D..0x800A2C08 only from the end file; the other items in each block are reached through `lui` pairs.
-
-The end file is split into three (these rows replace the `end.c` row above):
-
-| File | Code | Stream (`.rodata`) | `.sdata` | Start evidence |
-| --- | --- | --- | --- | --- |
-| `src/dh1/end.c` (name provisional) | 0x8005CD64 | 0x8007B2A8 | 0x800A2B5C | the game / end boundary above |
-| `src/dh1/name_entry.c` (name provisional) | 0x80062A78 | 0x8007B4AC | 0x800A2BC4 | 0x800630D0 matches only with `D_801F7D74` declared without `volatile`, while 0x80061AF0 needs it `volatile`, so they sat in different files. The cut lies after 0x800620A8, whose `D_8007B49C` comes just before 0x800630D0's `D_8007B4AC` in the stream. 0x80062A78 is called only by 0x800630D0, and its small data (`D_800A2BC4`, `D_800A2BCC`) sits right before 0x800630D0's (`D_800A2BD4`..`D_800A2BE0`), so it is placed with it. 0x800627B8 is also called from 0x8005EC74, 0x8005F98C and 0x80061174, and stays in `end.c` with 0x80062700, which only it calls. *Provisional* between 0x80062700 and 0x80062A78. |
-| `src/dh1/end_3.c` (name provisional) | 0x80064088 | 0x8007B4D0 | 0x800A2BE8 | jump-table alignment changes between 0x8005F98C and 0x80064088. 0x80063E0C is the only caller of 0x800630D0 and stays with it. 0x80064088's jump table `D_8007B4D0` and its small item `D_800A2BE8` start this file's blocks. *Provisional* between 0x80063E0C and 0x80064088. |
-
-Three of these files are named after what they hold. Their names describe the contents; the original names are unknown, and their boundaries stay *provisional* as listed above:
-
-- `level_load.c`: reads a level's file from the CD with retries (0x8003E4E8, 0x8003E77C, started by 0x8003E85C from the level number `D_800A307C`), then unpacks its models, map grid and path nodes (0x8003E970, 0x8003EAE0, 0x8003EEA8). The first two functions, 0x8003E1D0 and 0x8003E384, handle a character, so the file probably starts after them.
-- `collision.c`: pushes overlapping objects apart (0x8004121C), loads the level's collision boxes and sorts them into a 32 x 32 grid (0x800418DC, 0x80041AB4), and tests positions and lines against them (0x80041C48, 0x80042570, 0x80042DD0). The four functions at its start draw flat quads and outlines.
-- `name_entry.c`: the high-score name entry, with its wheel of letters (0x80062A78, 0x800630D0) and its setup (0x80063E0C).
-
-The other numbered files mix several subjects (`dh1_2f.c` has text, menus and level objects; `dh1_3.c` has effects and the player's actions), so they keep their numbers.
-
-After the game stream, the data up to `$gp` belongs to the libraries and to the game's initialised tables:
-
-| Range | Section | File | Evidence |
-| --- | --- | --- | --- |
-| 0x8007B714..0x8007C208 | `.rodata` | `psyq.c` | PsyQ's strings and jump tables, used only by the PsyQ code |
-| 0x8007C208..0x8007C268 | `.data` | `gun.c` | the pad library's data, used only by the gun code |
-| 0x8007C268..0x8007C3BC | `.data` | `main.c` | `D_8007C268` (used by all three game files), then `D_8007C270`/`D_8007C394`, used only by `main.c` |
-| 0x8007C3BC..0x80080594 | `.data` | `dh1.c` | *provisional* end: 0x8008008C..0x80080594 is used by `level_load.c`, `end_3.c`, `dh1_2e.c`, `draw.c` and `dh1_2.c` |
-| 0x80080594..0x800806BC | `.data` | `draw.c` | used only by this file |
-| 0x800806BC..0x800807BC | `.data` | `draw_2.c` | used only by this file |
-| 0x800807BC..0x800809E4 | `.data` | `dh1_2.c` | used only by this file |
-| 0x800809E4..0x80080B8C | `.data` | `level_load.c` | used only by this file, except `D_80080A18` (also three later files) |
-| 0x80080B8C..0x80080CB8 | `.data` | `dh1_2c.c` | used only by this file |
-| 0x80080CB8..0x80080CD8 | `.data` | `collision.c` | used only by this file |
-| 0x80080CD8..0x80080F24 | `.data` | `dh1_2e.c` | used only by this file |
-| 0x80080F24..0x80085250 | `.data` | `dh1_2f.c` | used only by this file, except `D_80080F24` (also `end.c`) |
-| 0x80085250..0x80085370 | `.data` | `dh1_3.c` | used only by this file |
-| 0x80085370..0x80087A88 | `.data` | `end.c` | *provisional*: starts with a table only this file uses; holds the sine and arcsine tables, used everywhere |
-| 0x80087A88..0x8008B378 | `.data` | `end_3.c` | *provisional*: mostly used only by this file; 0x800896A8 and 0x8008A708 are used by `main.c`, and the strings from 0x8008B288 by its table `D_8007C270` |
-| 0x8008B378..0x800A29EC | `.data` | `psyq.c` | PsyQ's data, starting with the section table at 0x8008B384 (0x8001D500, 0x8007C208, ...) |
-
-The small data after the end file's own items stays in `end.c` for now: PsyQ's item at 0x800A2C9C and the pad library's from 0x800A2CAC. In `.sdata` the pad items come after PsyQ's, while in `.data` the pad block comes first, so one link order can't make them `gun.c`'s own small data.
+The libraries' data follows: PsyQ's strings and jump tables at 0x8007B714 (`psyq.c`), the pad library's data at 0x8007C208 (`gun`, a `data` segment), PsyQ's data at 0x8008B378 (`psyq.c`). Their small data (PsyQ's from 0x800A2C9C, the pad library's from 0x800A2CAC) stays at the end of `engine/exe_load.c`: in `.sdata` the pad items come after PsyQ's, while in `.data` the pad block comes first, so one link order can't place both.
 
 Other evidence:
 
 - 0x80044470, 0x80044B74 and 0x80044E9C read `D_801F7D50` without `volatile`, while nine render functions need it `volatile`. Declaring `D_801F7D50` as a one-member struct settled that inside one file, so it places no boundary.
-- `gteMinSz4` returns a full word (`sra $v0, $v0, 3` on a 32-bit minimum). None of its callers among 0x8002B674, 0x8002BC04, 0x8002C1D4, 0x8002C758, 0x8002EF40, 0x80030154 and 0x800308F8 sign-extends the result, but the matched 0x8003072C and 0x80030EA4 need an `s16` prototype. Those two groups probably sat in different files too. They interleave (0x80030154 < 0x8003072C < 0x800308F8), so this needs more than a cut between neighbours; the first group could also have called it without a prototype.
+- `gteMinSz4` returns a full word (`sra $v0, $v0, 3` on a 32-bit minimum). Most drawing functions use the result as it is, while 0x8003072C and 0x80030EA4 narrow it themselves (`(s16)gteMinSz4()`), so both groups fit in one file and place no boundary.
 - 0x80039858's jump table is 8-byte aligned within its own file.
-- Jump-table alignment points at more files. GCC writes `.align 3` before each table, and the tables' addresses mod 8 run in groups: 4 in `main.c`; then 0 (0x80021554), 4 (0x8002501C..0x80038B00), 0 (0x80039858..0x8003DB38), 4 (0x8003F9F8), 0 (0x80040620), 4 (0x8004161C..0x80042570), 0 (0x80043EA8..0x800532BC), 4 (0x800572F4..0x80058C04), 0 (0x8005B6AC..0x8005D610), 4 (0x8005DB40..0x8005F98C), 0 (0x80064088..0x80066D40), 4 (0x800685FC). If the alignment counts from each file's rodata start and the linker placed those starts only 4-aligned, each change is a file boundary. The `dh1_2.c` and `end.c` splits follow these groups and keep the build matching. No `$gp` variable crosses one, and every `JTBL_PAD_dh1` entry is the padding `.align 3` would give in such a file. Keeping `.align 3` for the current `dh1.c` fails at the table at 0x8007A8B4, as this predicts. *Unconfirmed* until the files are split along these groups.
+- Jump-table alignment points at more files. GCC writes `.align 3` before each table, and the tables' addresses mod 8 run in groups: 4 in `main.c`; then 0 (0x80021554), 4 (0x8002501C..0x80038B00), 0 (0x80039858..0x8003DB38), 4 (0x8003F9F8), 0 (0x80040620), 4 (0x8004161C..0x80042570), 0 (0x80043EA8..0x800532BC), 4 (0x800572F4..0x80058C04), 0 (0x8005B6AC..0x8005D610), 4 (0x8005DB40..0x8005F98C), 0 (0x80064088..0x80066D40), 4 (0x800685FC). If the alignment counts from each file's rodata start and the linker placed those starts only 4-aligned, each change is a file boundary. The boundaries above follow these groups and keep the build matching. No `$gp` variable crosses one, and every `JTBL_PAD_dh1` entry is the padding `.align 3` would give in such a file. *Unconfirmed*: a matching build shows that a cut is possible, not that it was there.
 
 ## Data layout
 
@@ -126,11 +127,11 @@ In DH2 and DH3, the data between the code and `$gp` is two sections, in link ord
 | --- | --- | --- | --- | --- |
 | game strings and jump tables | 0x80087F7C | 0x80086BD4 | `.rodata` | each game file in turn |
 | PsyQ library strings and jump tables | 0x80088B64 | 0x800870D8 | `.rodata` | `psyq.c` |
-| pad library data (`InitPAD`, `GUN_OBJ_*`) | 0x80089508 | 0x800879E0 | `.data` | `gun.c` |
+| pad library data (`InitPAD`, `GUN_OBJ_*`) | 0x80089508 | 0x800879E0 | `.data` | `gun` (`data` segment) |
 | game tables | 0x80089568 | 0x80087A40 | `.data` | each game file in turn |
 | small data | 0x800B61E4 | 0x800B54E4 | `.sdata` | each game file in turn |
 
-So the tables were writable data in the original (`.data`, not `const`): `gun.c` comes first in the link, and its data sits at the start of `.data`, after every file's `.rodata`. The tables are pulled in with `INCLUDE_DATA` (`tools/sdata_split.py` writes them, with pointers as symbols), and `tools/rodata_order.py` leaves them where they are.
+So the tables were writable data in the original (`.data`, not `const`): the pad library comes first in the link, and its data sits at the start of `.data`, after every file's `.rodata`. The tables are pulled in with `INCLUDE_DATA` (`tools/sdata_split.py` writes them, with pointers as symbols), and `tools/rodata_order.py` leaves them where they are.
 
 ## Current files
 
@@ -146,7 +147,7 @@ Each file has its own `c`, `.rodata`, `.data` and `.sdata` subsegments in `confi
 
 - **The movie file** (MDEC movie playback, then the loader for the next EXE) never uses `$gp`. The small items only it uses, `D_800B67E8` and the `"Loaded\n"` string `D_800B67F0` (DH3: `D_800B5A8C`, `D_800B5A94`), lie inside the main file's small data, so the main file defines them and the movie code names them through `extern`s.
 - **The map file's small data** ends before `D_800B621C`, the first item whose users all lie after 0x8002318C. A short string written by 0x80023920 (`D_800B637C`) is in the main file's small data, which agrees.
-- **DH1 declarations**: each file has a header in `include/dh1/` with the functions it defines and the variables it owns that other files use. What only one file uses is declared in that file. PsyQ functions are in `include/psyq/`, by library. The owner of an initialised variable comes from the section layout above; for the uninitialised ones (from 0x800A2E84) nothing in the binary shows it, so it is *provisional*: the file that writes the variable most. A name stays declared in its `.c` files when they declare it differently or call it without a prototype.
+- **DH1 declarations**: each file has a header in `include/dh1/`, in the same folder as in `src/dh1/`, with the functions it defines and the variables it owns that other files use. What only one file uses is declared in that file. PsyQ functions are in `include/psyq/`, by library. The owner of an initialised variable comes from the section layout above; for the uninitialised ones (from 0x800A2E84) nothing in the binary shows it, so it is *provisional*: the file that writes the variable most. A name stays declared in its `.c` files when they declare it differently or call it without a prototype.
 - **Types** used by more than one file go in `include/` (`include/task.h` for `struct Task`, shared by DH2 and DH3). Declarations only one file needs stay in it.
 
 `make check` runs after each cut.

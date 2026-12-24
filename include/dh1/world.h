@@ -165,4 +165,14 @@ typedef struct {
     u8 *unk20;
 } Unk8003FD70;
 
+typedef struct {
+    void *p;
+} TexBase;
+
+/* One wall piece: its corners relative to the cell, and the code of the piece chained after it. */
+typedef struct {
+    s16 x0, z0, x1, z1;
+    u16 next;
+} Unk8008041C_Wall;
+
 #endif /* DH1_WORLD_H */

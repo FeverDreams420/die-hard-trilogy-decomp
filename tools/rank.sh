@@ -13,12 +13,12 @@ cd "$(dirname "$0")/.." || exit 1
 e=${1:-dh1} top=${2:-15}
 PY=.venv/bin/python
 make -s nonmatching >/dev/null 2>&1 || { echo "make nonmatching failed"; exit 1; }
-funcs=$(grep -h -A1 '^#ifndef NON_MATCHING' src/"$e"/*.c | grep -oP 'INCLUDE_ASM\("asm/[^"]+", \K\w+')
+funcs=$(grep -rh --include='*.c' -A1 '^#ifndef NON_MATCHING' src/"$e" | grep -oP 'INCLUDE_ASM\("asm/[^"]+", \K\w+')
 addr() { awk -v f="$2" '$2 == f && $1 ~ /^0x/ { print $1; exit }' "$1"; }
 mkdir -p build/nm/rank
 for f in $funcs; do
     delta=$(( $(addr "build/$e.map" "$f") - $(addr "build/nm/$e.map" "$f") ))
-    n=$(grep -cE '^\s*/\* [0-9A-F]+ ' asm/"$e"/nonmatchings/*/"$f".s)
+    n=$(grep -cE '^\s*/\* [0-9A-F]+ ' $(find asm/"$e"/nonmatchings -name "$f.s"))
     DIFF_EXE="$e" DIFF_BUILD=build/nm $PY tools/asm-differ/diff.py --no-pager --format plain \
         --max-size="$n" --base-shift="$delta" "$f" > "build/nm/rank/$f.diff" 2>&1
 done
