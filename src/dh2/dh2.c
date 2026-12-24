@@ -10232,7 +10232,125 @@ void func_800524D8(SVECTOR *pos, s16 id) {
 
 INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_80052640);
 
-INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_80052A14);
+typedef struct {
+    u8 pad0[0x12];
+    u16 unk12;
+    u16 unk14;
+    u16 unk16;
+} Unk80052A14_Ent;
+
+typedef struct {
+    s16 x, y, z;
+    u8 pad6[0xA];
+    u8 unk10;
+    u8 pad11[0x23];
+    SVECTOR rot;
+    u8 pad3C[2];
+    u8 unk3E;
+    u8 pad3F[0x169];
+    u8 anim[2];
+    u16 unk1AA;
+    u8 pad1AC[2];
+    s16 unk1AE;
+    u8 pad1B0[4];
+    u32 unk1B4;
+    u8 pad1B8[0x34];
+    s16 unk1EC;
+    s16 unk1EE;
+    s16 unk1F0;
+    u8 pad1F2[0x18];
+    s16 unk20A;
+    u8 pad20C[0x1C];
+    s16 unk228;
+    u8 pad22A[0x38];
+    u8 unk262;
+    u8 pad263[0x1F];
+    u8 unk282;
+    u8 pad283[6];
+    u8 unk289;
+    u8 pad28A;
+    u8 unk28B;
+    u8 pad28C[0x12];
+    s16 unk29E;
+} Unk80052A14;
+
+extern struct Task *D_801F7540[];
+extern s16 D_80095F70[];
+s32 func_80035A18();
+void func_8005371C();
+void func_80053404();
+void func_8005415C();
+
+void func_80052A14(Unk80052A14 *p) {
+    SVECTOR v;
+    Unk80052A14_Ent *e;
+    s16 r;
+
+    if (D_801F7540[1] == NULL) {
+        return;
+    }
+    v.vx = p->x;
+    v.vy = p->y;
+    v.vz = p->z;
+    func_8003EB60(&v);
+    p->unk3E = 0;
+    if (p->unk262 != 1) {
+        r = func_80035A18(p, &p->rot, p->unk29E, p->unk28B, p->anim);
+    } else if (p->unk28B != 0) {
+        r = func_80035A18(p, &p->rot, p->unk29E, p->y - v.vy + 1, p->anim);
+    } else {
+        r = func_80035A18(p, &p->rot, p->unk29E, 0, p->anim);
+    }
+    if (r >= 4) {
+        if (p->unk289 == 1) {
+            func_80051DD0((Unk80051FD0 *)p);
+        }
+        if (p->unk289 == 0) {
+            func_80051FD0((Unk80051FD0 *)p);
+        }
+    }
+    if (p->unk282 != 0) {
+        func_8005371C(p);
+    }
+    e = (Unk80052A14_Ent *)D_800B73F0[p->unk1AA].p;
+    switch (p->unk262) {
+    case 0:
+        if (e->unk12 < p->unk1B4) {
+            p->unk262 = 1;
+        }
+        break;
+    case 1:
+        p->y += p->unk228 * D_800B639E;
+        p->unk228 -= D_800B639E * 2;
+        if (p->unk1B4 >= e->unk14) {
+            p->unk1AE = 20;
+        }
+        if (p->unk1B4 >= e->unk16) {
+            p->unk1B4 = e->unk16;
+        }
+        if (v.vy >= p->y) {
+            func_80065E44(0x4A, p);
+            p->y = v.vy;
+            p->unk262 = 2;
+            p->unk1EC = 0;
+            p->unk1EE = 0;
+            p->unk1F0 = 0;
+            func_80035448(p->anim, D_80095F70[0], e->unk16, 0xF6, 3);
+        }
+        break;
+    }
+    func_80053404(p);
+    if (func_8003580C((Anim *)p->anim)) {
+        p->unk20A++;
+        func_80051048();
+    }
+    if ((s16)func_8004FAC4()) {
+        func_8003D570(1000);
+        p->unk10 = 0;
+        func_8005415C(p);
+        func_80051B9C();
+    }
+}
 
 typedef struct {
     SVECTOR pos;
