@@ -6361,7 +6361,56 @@ void func_8003F6D0(void) {
     }
 }
 
-INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_8003F7D4);
+extern s32 D_800B6D60;
+extern u16 D_8009B46C;
+extern u8 D_800B63E8[];
+
+void func_8003F7D4(s32 value, s32 total, s8 r, s8 g, s32 b) {
+    TILE *prim = D_800B7140;
+    s32 x;
+
+    if ((D_8009B46C & *(volatile s32 *)&D_800B6D60) && ((Unk800462F0_Mesh *)D_800B73B8)->unk100 != 0 && total != 0) {
+        x = (value << 8) / total;
+        prim->x0 = x + 0x7F;
+        prim->y0 = 0x13;
+        prim->w = 3;
+        prim->h = 6;
+        SetTile(prim);
+        prim->r0 = 0xFF;
+        prim->g0 = 0xFF;
+        prim->b0 = 0xFF;
+        AddPrim(D_800B7018 + 0x18, prim++);
+        prim->x0 = 0x80;
+        prim->y0 = 0x14;
+        prim->w = 0x100;
+        prim->h = 4;
+        SetTile(prim);
+        prim->r0 = r;
+        prim->g0 = g;
+        prim->b0 = b;
+        AddPrim(D_800B7018 + 0x17, prim++);
+        prim->x0 = x + 0x80;
+        prim->y0 = 0x14;
+        prim->w = 1;
+        prim->h = 4;
+        SetTile(prim);
+        prim->r0 = 0xFF;
+        prim->g0 = 0xFF;
+        prim->b0 = 0xFF;
+        AddPrim(D_800B7018 + 0x16, prim++);
+        prim->x0 = 0x183;
+        prim->y0 = 0xB;
+        prim->w = 0x20;
+        prim->h = 0x12;
+        SetTile(prim);
+        prim->r0 = 0;
+        prim->g0 = 0;
+        prim->b0 = 0;
+        AddPrim(D_800B7018 + 0x16, prim++);
+        D_800B7140 = prim;
+        func_80076EF4(400, 0x14, value * 100 / total, 1500, 500, D_800B63E0, D_800B63E8);
+    }
+}
 
 typedef struct {
     u8 pad0[0x10];
