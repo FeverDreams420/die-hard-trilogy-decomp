@@ -26,6 +26,8 @@
 #include "dh1/vec.h"
 #include "dh1/world.h"
 
+long SpuIsTransferCompleted(long flag);
+
 extern char D_8007ABFC[];
 extern char D_8007AC20[];
 extern char D_8007AC34[];
