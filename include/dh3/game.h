@@ -92,6 +92,7 @@ void func_800221C8(void);
 void func_800231A8(void);
 extern void func_800266C8(void);
 extern void func_800279E4(s16 arg0);
+void func_80027E5C(SVECTOR *v);
 extern MATRIX *func_8002CA84(SVECTOR *r, MATRIX *m);
 void func_8002CF80(void);
 void func_8003A130(void);
