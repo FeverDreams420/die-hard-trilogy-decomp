@@ -11,6 +11,7 @@
 #include "dh2/game.h"
 #include "dh2/engine/memcard.h"
 #include "dh2/engine/system.h"
+#include "dh2/ui/menu.h"
 #include "dh2/ui/text.h"
 
 extern s16 D_800B6AD8;

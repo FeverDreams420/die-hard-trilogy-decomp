@@ -46,6 +46,11 @@ typedef struct {
 } Unk800B7370;
 
 typedef struct {
+    u8 pad0[0x20];
+    s32 unk20;
+} Unk800705A0_Src;
+
+typedef struct {
     u8 pad0[0x1C];
     void *unk1C;
     s16 unk20[7];
