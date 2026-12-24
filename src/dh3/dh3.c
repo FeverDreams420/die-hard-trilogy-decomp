@@ -18963,7 +18963,76 @@ void func_8006E6B4(u8 c) {
     D_800BA1F8[D_800B5A0C] = c;
 }
 
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_8006E6F8);
+typedef struct {
+    u8 code[16];
+    void (*func)(void);
+} Unk80093A14;
+
+extern Unk80093A14 D_80093A14[];
+extern volatile s32 D_800B6284[];
+extern u32 D_800B5FC4[];
+extern u16 D_800972F4;
+extern u16 D_800972F6;
+extern u16 D_800972F8;
+extern u16 D_800972FA;
+extern u16 D_800972FC;
+extern u16 D_800972FE;
+extern u16 D_80097300;
+extern u16 D_80097302;
+extern u16 D_80097306;
+
+s32 func_8006E6F8(void) {
+    s16 pad = D_800B6284[0];
+    s16 hit = 0;
+    s16 i, j, k;
+
+    if (!(D_80097306 & *(volatile u32 *)D_800B5FC4)) {
+        return 0;
+    }
+    if (pad & 0xF0) {
+        if (pad & D_800972FC) {
+            func_8006E6B4('A');
+        } else if (pad & D_80097302) {
+            func_8006E6B4('E');
+        } else if (pad & D_800972FE) {
+            func_8006E6B4('O');
+        } else if (pad & D_80097300) {
+            func_8006E6B4('X');
+        }
+        hit = -1;
+    }
+    if (pad & 0xF000) {
+        if (pad & D_800972F4) {
+            func_8006E6B4('U');
+        } else if (pad & D_800972F6) {
+            func_8006E6B4('D');
+        } else if (pad & D_800972F8) {
+            func_8006E6B4('L');
+        } else if (pad & D_800972FA) {
+            func_8006E6B4('R');
+        }
+        hit = -1;
+    }
+    if (hit == 0) {
+        return 0;
+    }
+    for (i = 0; ; i++) {
+        k = D_800B5A0C;
+        if (D_80093A14[i].code[0] == 0) {
+            return 0;
+        }
+        for (j = 0; j < 16; j++) {
+            if (D_80093A14[i].code[j] == 0) {
+                D_80093A14[i].func();
+                return -1;
+            }
+            if (D_80093A14[i].code[j] != D_800BA1F8[k]) {
+                break;
+            }
+            k = (k - 1) % 16;
+        }
+    }
+}
 
 extern s16 D_800B6454;
 extern s16 D_800B5E84;
