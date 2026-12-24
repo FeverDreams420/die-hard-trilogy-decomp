@@ -15406,7 +15406,50 @@ s16 func_8006FD28(SVECTOR *v) {
 
 INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_8006FDB8);
 
-INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_800702F0);
+extern s32 D_801F9A90;
+void func_8005D82C(s32 a, s16 x, s16 y, Unk8002A35C *pos, s32 scale, u8 *c0, u8 *c1, s32 otz);
+
+void func_800702F0(Unk80070C08 *p) {
+    DVECTOR sxy;
+    SVECTOR v;
+    SVECTOR rot;
+    Unk801F7548 *q;
+    s32 r;
+
+    if (D_801F7548 == NULL || D_800B6AA0 == 5) {
+        return;
+    }
+    q = (Unk801F7548 *)D_801F7548->vals;
+    SetRotMatrix(&D_80169F78);
+    SetTransMatrix(&D_80169F78);
+    RotTransPers(&p->unkF4, (s32 *)&sxy, &D_800B6A90, &D_800B7198);
+    if (sxy.vx > 0x40 && sxy.vx < D_800B70E8 - 0x40 && sxy.vy > 0x20 && sxy.vy < D_800B71C8 - 0x20) {
+        p->unkFC = 0;
+        return;
+    }
+    v.vx = sxy.vx;
+    v.vz = sxy.vy;
+    if (++p->unkFC < 15) {
+        return;
+    }
+    D_800B72E8.vx = q->unk378.vx;
+    D_800B72E8.vz = q->unk378.vy;
+    D_800B72E8.vy = 0;
+    rot.vz = func_80025254((Unk8002A35C *)&v, (Unk8002A35C *)&D_800B72E8);
+    rot.vx = 0;
+    rot.vy = 0;
+    v.vy = 0;
+    v.vx -= D_800B72E8.vx;
+    v.vz -= D_800B72E8.vz;
+    if (func_80025998(&v) < 0x40) {
+        return;
+    }
+    func_80025860(&v);
+    r = D_800B71C0 / 12;
+    sxy.vx = q->unk378.vx + ((v.vx * r >> 12) * 0x19A0 >> 12);
+    sxy.vy = q->unk378.vy + (v.vz * r >> 12);
+    func_8005D82C(D_801F9A90, sxy.vx, sxy.vy, (Unk8002A35C *)&rot, ((D_800B6CC8 * 8) & 0xFF) | 0x100, D_800B63E0, D_800B63E8, 1);
+}
 
 INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_800705A0);
 
