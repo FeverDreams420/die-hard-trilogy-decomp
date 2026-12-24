@@ -6246,7 +6246,35 @@ Unk8002B728_Face *func_8003EB60(SVECTOR *p) {
 
 INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_8003ECAC);
 
-INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_8003EE98);
+extern FrameBuf D_8016A2F8[2];
+extern void *memcpy(void *dst, const void *src, u32 n);
+extern int DrawSync(int mode);
+extern u32 *ClearOTagR(u32 *ot, s32 n);
+void func_8005F604();
+
+void func_8003EE98(char *name) {
+    u8 *buf = D_8016A2F8[0].prim;
+    s32 size;
+
+    func_8001EB30();
+    DrawSync(0);
+    DrawSync(0);
+    VSync(0);
+    size = 0;
+    memcpy(buf + size, D_800B71B8, 0x6B00);
+    size += 0x6B00;
+    memcpy(buf + size, D_800B7100, 0x6000);
+    size += 0x6000;
+    memcpy(buf + size, D_800B6E70, 0x1C00);
+    size += 0x1C00;
+    func_8005F604(name, buf, size, 0);
+    while (size--) {
+        buf[size] = 0;
+    }
+    ClearOTagR(D_8016A2F8[0].ot, 0x400);
+    ClearOTagR(D_8016A2F8[1].ot, 0x400);
+    func_8001EA84();
+}
 
 INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_8003F134);
 
