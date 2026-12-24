@@ -9326,7 +9326,87 @@ void func_80044E4C(void) {
     func_8004DCC4(((Unk80044E4C *)D_800B604C->vals)->unk98);
 }
 
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_80044E80);
+typedef struct {
+    u8 pad0[0x8];
+    s16 unk8;
+    u8 padA[0x2];
+    s16 unkC;
+    u8 padE[0x2];
+    VECTOR pos;
+    u8 pad20[0x2];
+    s16 unk22;
+    u8 pad24[0x74];
+    s32 unk98;
+} Unk80044E80;
+
+typedef struct {
+    u8 pad0[0x10];
+    VECTOR pos;
+    u8 pad20[4];
+    s32 unk24;
+} Unk80044E80_B;
+
+extern struct Task *D_801F80B0[];
+extern u8 D_800B56E8[];
+extern char D_800B5650[];
+void func_80068200(s16 id, void *pos);
+void func_8005FA0C(void *model, s32 x, s32 y, SVECTOR *rot, s32 scale, u8 *a, u8 *b);
+
+void func_80044E80(void) {
+    SVECTOR rot;
+    Unk80044E80 *p = (Unk80044E80 *)D_800B604C->vals;
+    Unk80044E80_B *a;
+    Unk80044E80_B *b;
+    s16 s;
+
+    if (D_801F80B0[8] == NULL || D_801F80B0[3] == NULL) {
+        return;
+    }
+    a = (Unk80044E80_B *)D_801F80B0[8]->vals;
+    b = (Unk80044E80_B *)D_801F80B0[3]->vals;
+    p->unk22 += D_800B56A2 * 8;
+    if ((s16)func_80020EEC(&p->pos) == 0) {
+        if (func_80028A48(&p->pos, &D_801981F4) > 0x62C) {
+            if (D_800B604C->unk2C++ > 2) {
+                func_8004DCC4(p->unk98);
+                func_800728A4();
+            }
+        }
+        return;
+    }
+    D_800B604C->unk2C = 0;
+    rot.vz = D_800B5F64 * 24;
+    rot.vy = 0;
+    rot.vx = 0;
+    if (D_800B61F4 > 0) {
+        if (D_800B66DC == 12) {
+            s = 0x40000 / D_800B61F4;
+        } else {
+            s = 0x80000 / D_800B61F4;
+        }
+        if (D_800B613C != 7) {
+            D_800B5A7C = D_800B61F4 >> 3;
+            func_800758C0(D_800B66FC[0], D_800B66FC[1], func_80077DC8(D_800B5650), s * 125 >> 7, s * 75 >> 7, D_800B56E8, D_800B56D0);
+            D_800B5A7C = D_800B61F4 >> 3;
+            func_8005FA0C(D_801FAB74, D_800B66FC[0], D_800B66FC[1], &rot, s, D_800B56E8, D_800B56D0);
+        }
+    }
+    if (func_80028A48(&p->pos, &b->pos) < 0x400) {
+        func_80068200((s16)func_80074910(2) + 10, &p->pos);
+        func_80068200(9, &p->pos);
+        func_8006DE04(10000);
+        if (D_800B61DC == 0) {
+            a->unk24 += p->unk8 << 6;
+        }
+        if (p->unk98 != 0) {
+            D_800B604C->cleanup = func_80044E4C;
+            p->unkC = 0x3000;
+            D_800B604C->func = func_80044DE8;
+        } else {
+            func_800728A4();
+        }
+    }
+}
 
 typedef struct {
     u8 pad0[4];
