@@ -96,11 +96,11 @@ void func_800720E4(void);
 void func_8001E6EC(void) {
     RECT r = D_800B61E4;
 
-    if (D_800B6DE0->unk14 == 0) {
-        func_8001E470(D_80089568, D_800B6DE0->unk16);
-    } else if (D_800B6DE0->unk14 == 1) {
-        func_8001E470(D_8008969C, D_800B6DE0->unk16);
-    } else if (D_800B6DE0->unk16 >= 6) {
+    if (D_800B6DE0->args[0] == 0) {
+        func_8001E470(D_80089568, D_800B6DE0->args[1]);
+    } else if (D_800B6DE0->args[0] == 1) {
+        func_8001E470(D_8008969C, D_800B6DE0->args[1]);
+    } else if (D_800B6DE0->args[1] >= 6) {
         ClearImage(&r, 0, 0, 0);
         func_80071FDC();
         if (D_800B6DE0->func == D_800B7350) {
@@ -109,10 +109,10 @@ void func_8001E6EC(void) {
             D_800B6DE0->func = func_800720E4;
         }
     }
-    D_800B6DE0->unk16 = func_80025570(D_800B6DE0->unk16, 0xF0, 1);
-    if (D_800B6DE0->unk16 == 0xF0) {
-        D_800B6DE0->unk16 = 0;
-        D_800B6DE0->unk14++;
+    D_800B6DE0->args[1] = func_80025570(D_800B6DE0->args[1], 0xF0, 1);
+    if (D_800B6DE0->args[1] == 0xF0) {
+        D_800B6DE0->args[1] = 0;
+        D_800B6DE0->args[0]++;
     }
 }
 
@@ -125,7 +125,7 @@ void func_8001E83C(void) {
 void func_8006C638(s32 arg0, s32 arg1);
 
 void func_8001E844(void) {
-    if (++D_800B6DE0->unk14 > 330) {
+    if (++D_800B6DE0->args[0] > 330) {
         func_8006C638(0, 0);
     }
 }

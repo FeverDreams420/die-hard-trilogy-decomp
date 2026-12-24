@@ -11,6 +11,7 @@
 #include "dh1/engine/sound.h"
 #include "dh1/engine/task.h"
 #include "dh1/gfx/camera.h"
+#include "dh1/gfx/gte.h"
 #include "dh1/gfx/model.h"
 #include "dh1/level/bomb.h"
 #include "dh1/level/floor_intro.h"
@@ -27,9 +28,6 @@
 
 extern char D_800A2B5C[];
 void func_8005E478(SVECTOR *pos);
-extern void drawText(s32 x, s32 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
-void removeCurrentTask(void);
-extern int lerp12(s32 a, s32 b, s32 t);
 
 void func_8005D9D4(s16 value, char *out) {
     char buf[20];
@@ -64,17 +62,18 @@ void func_8005D9D4(s16 value, char *out) {
     }
 }
 
+/* The countdown at the end of a floor. node is where the bomb is. */
 typedef struct {
     s16 state;
     s16 timer;
     s16 node;
     s16 fade;
-} Unk8005DB40;
+} BombTimer;
 
 void func_8005DB40(void) {
-    Unk8005DB40 *self = (Unk8005DB40 *)gCurTask->vals;
-    PlayerObj *obj = (PlayerObj *)D_801F7D44->vals;
-    Unk8005B554_114 *sub = &obj->unk114;
+    BombTimer *self = (BombTimer *)gCurTask->vals;
+    Actor *obj = (Actor *)D_801F7D44->vals;
+    PlayerPlan *sub = &obj->plan.player;
     s32 params[6];
     s16 tmp;
     s16 w;
@@ -89,11 +88,11 @@ void func_8005DB40(void) {
             if (self->fade < 0) {
                 self->fade = 0;
             }
-            setCdVolume((s16)lerp12(0, D_800A350C->unk1784 * 4, self->fade), 0);
+            setCdVolume((s16)lerp12(0, D_800A350C->musicVolume * 4, self->fade), 0);
         }
         if (self->timer == 0x2B2) {
             playCdTrack(0x12);
-            setCdVolume(D_800A350C->unk1784 * 4, 0);
+            setCdVolume(D_800A350C->musicVolume * 4, 0);
         }
         tmp = lerp12(0, 0xAF0, (0x1F - (self->timer & 0x1F)) << 7);
         lerp12(0, 0xA00, (0x1F - (self->timer & 0x1F)) << 7);
@@ -105,7 +104,7 @@ void func_8005DB40(void) {
         if (t != 0) {
             self->timer = t - 1;
             if (D_800A32CC != 0) {
-                if (D_801D2068.unk2E.lives >= 0) {
+                if (D_801D2068.status.lives >= 0) {
                     self->state = 2;
                     self->timer = 150;
                 } else {
@@ -115,21 +114,21 @@ void func_8005DB40(void) {
             return;
         }
         D_800A3174 = 0;
-        getPathNodePos(self->node, (SVECTOR *)obj);
-        obj->y = func_80023E80(obj, (s32 *)&tmp, (s32 *)&tmp);
-        obj->unk10 = 0;
-        obj->yaw = angleXZ((Vec3s *)obj, (Vec3s *)&gCameraPos);
-        obj->unk14 = 0;
-        obj->unk4C = 0;
-        obj->unk4E = 0;
-        obj->unk50 = 0;
+        getPathNodePos(self->node, &obj->pos);
+        obj->pos.vy = func_80023E80(obj, (s32 *)&tmp, (s32 *)&tmp);
+        obj->rot.vx = 0;
+        obj->rot.vy = angleXZ(&obj->pos, &gCameraPos);
+        obj->rot.vz = 0;
+        obj->localVel.vx = 0;
+        obj->localVel.vy = 0;
+        obj->localVel.vz = 0;
         sub->unk22 = 0x80;
         self->state = 1;
         self->timer = 30;
         D_800A32CC = -1;
-        obj->y += 0x400;
-        func_8005E478((SVECTOR *)obj);
-        obj->y -= 0x400;
+        obj->pos.vy += 0x400;
+        func_8005E478(&obj->pos);
+        obj->pos.vy -= 0x400;
         return;
     case 1:
         D_800A2A1A = 0x14;
@@ -149,16 +148,16 @@ void func_8005DB40(void) {
         }
         removeCurrentTask();
         D_800A34C4 = -1;
-        D_801D2068.unk2E.lives--;
-        if (D_801F7D50.unk0 != NULL) {
-            obj = (PlayerObj *)D_801F7D50.unk0->vals;
-            D_801D2068.unk2E.unk8 = obj->weapon;
-            D_801D2068.unk2E.unkA = obj->ammo;
-            D_801D2068.unk2E.unkC = obj->health;
-            D_801D2068.unk2E.unk0 = obj->unk100;
-            D_801D2068.unk2E.unk10 = obj->grenades[0];
-            D_801D2068.unk2E.unk12 = obj->grenades[1];
-            D_801D2068.unk2E.unk14 = obj->grenades[2];
+        D_801D2068.status.lives--;
+        if (D_801F7D50.task != NULL) {
+            obj = (Actor *)D_801F7D50.task->vals;
+            D_801D2068.status.weapon = obj->weapon;
+            D_801D2068.status.ammo = obj->ammo;
+            D_801D2068.status.health = obj->health;
+            D_801D2068.status.armour = obj->armour;
+            D_801D2068.status.grenades[0] = obj->grenades[0];
+            D_801D2068.status.grenades[1] = obj->grenades[1];
+            D_801D2068.status.grenades[2] = obj->grenades[2];
         }
         func_80050738(D_800A339C);
         *(s32 *)((struct Task *)D_801F7D24)->vals = 0;
@@ -204,28 +203,21 @@ void func_8005DB40(void) {
 
 INCLUDE_SDATA("asm/dh1/nonmatchings/level/bomb", D_800A2B5C);
 
-typedef struct {
-    s16 unk0;
-    s16 unk2;
-    s16 unk4;
-    s16 unk6;
-} Unk8005E260_Data;
-
 void func_8005E260(s16 arg0, s16 seconds) {
-    Unk8003BA6C_Task *task;
-    Unk8005E260_Data *data;
+    struct Task *task;
+    BombTimer *data;
 
     if (D_800A329C == 0) {
         task = createTask(func_8005DB40, 1, 8);
         if (task != NULL) {
-            task->unk28 = 0;
-            task->unk29 = 0x80;
-            task->unk2A = 0xFF;
-            data = (Unk8005E260_Data *)task->data;
-            data->unk0 = 0;
-            data->unk2 = seconds * 30 - 1;
-            data->unk4 = arg0;
-            data->unk6 = 0x1000;
+            task->r = 0;
+            task->g = 0x80;
+            task->b = 0xFF;
+            data = (BombTimer *)task->vals;
+            data->state = 0;
+            data->timer = seconds * 30 - 1;
+            data->node = arg0;
+            data->fade = 0x1000;
             D_800A32CC = 0;
         }
     }
@@ -236,59 +228,59 @@ typedef struct {
     s16 y;
     s16 z;
     s16 pad6;
-    s16 unk8[12];
-    s16 unk20;
-    s16 unk22;
-    s16 unk24;
-} Unk8005E478_Data;
+    s16 delay[12];
+    s16 radius;
+    s16 angle;
+    s16 maxRadius;
+} BlastRing;
 
 void func_8005E300(void) {
-    Unk8005E478_Data *d = (Unk8005E478_Data *)gCurTask->vals;
-    Vec3s v;
+    BlastRing *d = (BlastRing *)gCurTask->vals;
+    SVECTOR v;
     s16 i;
-    s16 a = d->unk22;
+    s16 a = d->angle;
     s16 r;
     s32 dx, dz;
 
     for (i = 0; i < 12; i++, a += 0x55) {
-        if (d->unk8[i] == 0) {
-            r = d->unk20; dx = D_800854C0[a & 0xFFF] * r; dz = D_800854C0[(u16)(a + 0x400) & 0xFFF] * r;
-            v.x = (dx >> 12) + d->x;
-            v.y = d->y + 0x200;
-            v.z = (dz >> 12) + d->z;
+        if (d->delay[i] == 0) {
+            r = d->radius; dx = D_800854C0[a & 0xFFF] * r; dz = D_800854C0[(u16)(a + 0x400) & 0xFFF] * r;
+            v.vx = (dx >> 12) + d->x;
+            v.vy = d->y + 0x200;
+            v.vz = (dz >> 12) + d->z;
             func_80060A80(&v, a, 0xC0);
-            d->unk8[i] = 6;
+            d->delay[i] = 6;
         } else {
-            d->unk8[i]--;
+            d->delay[i]--;
         }
     }
-    if ((d->unk20 += 0xC0) > d->unk24) {
-        d->unk20 = d->unk24 - 0x800;
-        d->unk24 -= 0x400;
-        if (d->unk24 < 0x800) {
-            d->unk24 = 0x800;
+    if ((d->radius += 0xC0) > d->maxRadius) {
+        d->radius = d->maxRadius - 0x800;
+        d->maxRadius -= 0x400;
+        if (d->maxRadius < 0x800) {
+            d->maxRadius = 0x800;
         }
     }
 }
 
 void func_8005E478(SVECTOR *pos) {
-    Vec3s *from = (Vec3s *)D_801F7D44->vals;
-    Unk8003BA6C_Task *task;
-    Unk8005E478_Data *data;
+    SVECTOR *from = (SVECTOR *)D_801F7D44->vals;
+    struct Task *task;
+    BlastRing *data;
     s16 i;
 
     task = createTask(func_8005E300, 1, 0x304);
     if (task != NULL) {
-        data = *(Unk8005E478_Data **)((u8 *)task + 0x1C);
+        data = task->vals;
         data->x = pos->vx;
         data->y = pos->vy;
         data->z = pos->vz;
-        data->unk20 = 0;
-        data->unk22 = -angleXZ(from, (Vec3s *)&gCameraPos) + 0x600;
-        data->unk24 = 0x1400;
+        data->radius = 0;
+        data->angle = -angleXZ(from, &gCameraPos) + 0x600;
+        data->maxRadius = 0x1400;
         for (i = 0; i < 12; i++) {
             /* ABS(i - 6) would fold -(i - 6) into 6 - i first and lose the abs */
-            data->unk8[i] = ABS(i + -6);
+            data->delay[i] = ABS(i + -6);
         }
     }
 }

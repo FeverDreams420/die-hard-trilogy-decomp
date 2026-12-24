@@ -16,9 +16,11 @@ extern s16 D_800A3314;
 extern s16 D_800A332C;
 extern s16 D_800A3484;
 
-Unk8003BA6C_Task *createTask(void (*fn)(), s16, s16);
+struct Task *createTask(void (*fn)(), s16, s16);
 struct Task *func_80021454(struct Task *parent, void (*fn)(), s16 flags, s16 size);
 void removeTasksByFlags(s16);
 void func_8002174C(void);
+void removeCurrentTask(void);
+struct Task *func_80021358(void (*fn)(), s16 flags, s16 size);
 
 #endif /* DH1_ENGINE_TASK_H */

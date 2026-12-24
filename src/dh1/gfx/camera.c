@@ -39,43 +39,32 @@ void func_80021BE4(void) {
 }
 
 typedef struct {
-    u8 pad0[8];
-    s16 unk8;
-    s16 unkA;
-    s16 unkC;
-    u8 padE[2];
-    s16 unk10;
-    s16 unk12;
-    s16 unk14;
-    u8 pad16[2];
-    s16 unk18;
-    s16 unk1A;
-    s16 unk1C;
-    u8 pad1E[2];
+    SVECTOR pos;
+    SVECTOR rot;
+    SVECTOR targetPos;
+    SVECTOR targetRot;
     s16 unk20;
-    s16 unk22;
-} Unk80021D44_Cam;
+    s16 blend; /* 0x1000 jumps straight to the target */
+} CameraState;
 
+/* The camera's task data. It starts like a character's object, because it
+ * copies the position, rotation and speed of the character it follows. */
 typedef struct {
-    s16 unk0;
-    s16 unk2;
-    s16 unk4;
-    u8 pad6[0xA];
-    s16 unk10;
-    s16 unk12;
-    s16 unk14;
-    u8 pad16[0x36];
-    s16 unk4C;
-    s16 unk4E;
-    s16 unk50;
+    SVECTOR pos;
+    u8 pad8[8];
+    SVECTOR rot;
+    u8 pad18[0x34];
+    s16 sideSpeed;
+    s16 unk4E; /* only written */
+    s16 forwardSpeed;
     u8 pad52[0xC2];
-    Unk80021D44_Cam cam;
-} Unk80021D44;
+    CameraState cam;
+} CameraObj;
 
 void func_80021D44(void) {
-    Unk80021D44 *target = (Unk80021D44 *)D_801FBDC8[D_800A3574];
-    Unk80021D44 *obj = (Unk80021D44 *)gCurTask->vals;
-    Unk80021D44_Cam *cam = &obj->cam;
+    CameraObj *target = (CameraObj *)D_801FBDC8[D_800A3574];
+    CameraObj *obj = (CameraObj *)gCurTask->vals;
+    CameraState *cam = &obj->cam;
     s16 rx;
     s16 *p3120;
     s16 *p2f64;
@@ -90,35 +79,35 @@ void func_80021D44(void) {
         if (++D_800A3574 >= 0x80) {
             D_800A3574 = 0;
         }
-        target = (Unk80021D44 *)D_801FBDC8[D_800A3574];
+        target = (CameraObj *)D_801FBDC8[D_800A3574];
     }
-    obj->unk0 = target->unk0;
-    obj->unk2 = target->unk2;
-    obj->unk4 = target->unk4;
-    obj->unk10 = target->unk10;
-    obj->unk12 = target->unk12;
-    obj->unk14 = target->unk14;
-    obj->unk4C = target->unk4C;
+    obj->pos.vx = target->pos.vx;
+    obj->pos.vy = target->pos.vy;
+    obj->pos.vz = target->pos.vz;
+    obj->rot.vx = target->rot.vx;
+    obj->rot.vy = target->rot.vy;
+    obj->rot.vz = target->rot.vz;
+    obj->sideSpeed = target->sideSpeed;
     obj->unk4E = target->unk4E;
-    obj->unk50 = target->unk50;
+    obj->forwardSpeed = target->forwardSpeed;
 
     p3120 = &D_800A3120;
-    *p3120 = -target->unk14;
-    cam->unk18 = D_800A311C;
-    cam->unk1A = target->unk12 & 0xFFF;
-    if (cam->unk1A - cam->unkA >= 0x800) {
-        cam->unkA += 0x1000;
+    *p3120 = -target->rot.vz;
+    cam->targetRot.vx = D_800A311C;
+    cam->targetRot.vy = target->rot.vy & 0xFFF;
+    if (cam->targetRot.vy - cam->rot.vy >= 0x800) {
+        cam->rot.vy += 0x1000;
     }
-    if (cam->unk1A - cam->unkA < -0x7FF) {
-        cam->unkA -= 0x1000;
+    if (cam->targetRot.vy - cam->rot.vy < -0x7FF) {
+        cam->rot.vy -= 0x1000;
     }
-    cam->unk8 = lerp12(cam->unk8, cam->unk18, cam->unk22);
-    cam->unkA = lerp12(cam->unkA, cam->unk1A, cam->unk22);
-    cam->unkC = lerp12(cam->unkC, cam->unk1C, cam->unk22);
+    cam->rot.vx = lerp12(cam->rot.vx, cam->targetRot.vx, cam->blend);
+    cam->rot.vy = lerp12(cam->rot.vy, cam->targetRot.vy, cam->blend);
+    cam->rot.vz = lerp12(cam->rot.vz, cam->targetRot.vz, cam->blend);
     p2f64 = &D_800A2F64;
     *p2f64 = lerp12((*p2f64), D_800A311C, 0x80);
     gCameraRot.vz = lerp12(gCameraRot.vz, (*p3120), 0x200);
-    gCameraRot.vy = cam->unkA;
+    gCameraRot.vy = cam->rot.vy;
     gCameraRot.vy %= 0x1000;
     cam->unk20 += 8;
     if (cam->unk20 >= 0x800) {
@@ -127,12 +116,12 @@ void func_80021D44(void) {
 
     func_80023660(&gCameraRot, &D_801C0B64);
     ApplyMatrix(&D_801C0B64, &D_800A34F4, &D_801C1EC4);
-    cam->unk10 = target->unk0 + D_801C1EC4.vx;
-    cam->unk12 = target->unk2 + D_801C1EC4.vy + D_800A2A18 + (0x200 - (*p2f64) * 8);
-    cam->unk14 = target->unk4 + D_801C1EC4.vz;
-    gCameraPos.vx = lerp12(gCameraPos.vx, cam->unk10, cam->unk22);
-    gCameraPos.vy = lerp12(gCameraPos.vy, cam->unk12, cam->unk22);
-    gCameraPos.vz = lerp12(gCameraPos.vz, cam->unk14, cam->unk22);
+    cam->targetPos.vx = target->pos.vx + D_801C1EC4.vx;
+    cam->targetPos.vy = target->pos.vy + D_801C1EC4.vy + D_800A2A18 + (0x200 - (*p2f64) * 8);
+    cam->targetPos.vz = target->pos.vz + D_801C1EC4.vz;
+    gCameraPos.vx = lerp12(gCameraPos.vx, cam->targetPos.vx, cam->blend);
+    gCameraPos.vy = lerp12(gCameraPos.vy, cam->targetPos.vy, cam->blend);
+    gCameraPos.vz = lerp12(gCameraPos.vz, cam->targetPos.vz, cam->blend);
 
     rx = gCameraRot.vx;
     gCameraRot.vx = -rx;
@@ -149,63 +138,38 @@ void func_80021D44(void) {
     }
 }
 
-typedef struct {
-    SVECTOR pos;
-    u8 pad8[8];
-    SVECTOR rot;
-    u8 pad18[0x34];
-    s16 unk4C;
-    s16 unk4E;
-    s16 unk50;
-    u8 pad52[0xC2];
-    SVECTOR unk114;
-    SVECTOR unk11C;
-    SVECTOR unk124;
-    SVECTOR unk12C;
-    s16 unk134;
-    s16 unk136;
-} Unk8002214C;
-extern MATRIX *func_80023660(SVECTOR *r, MATRIX *m);
-
-typedef struct {
-    s16 pad0[2];
-    s16 node;
-    s16 pad6[3];
-    s16 angle;
-    u8 padE[0x12];
-} Unk8002214C_Entry;
 
 void func_8002214C(void) {
-    Unk8002214C *p;
+    CameraObj *p;
     s32 i;
     s32 tmp;
 
-    D_801F7D3C[2] = (Unk8003BA6C_Task *)createTask(func_80021D44, 1, 0x24);
+    D_801F7D3C[2] = createTask(func_80021D44, 1, 0x24);
     i = D_800A329C != 0;
-    p = (Unk8002214C *)D_801F7D3C[2]->data;
-    getPathNodePos(((Unk8002214C_Entry *)D_800A3474)[i].node, &p->pos);
+    p = (CameraObj *)D_801F7D3C[2]->vals;
+    getPathNodePos(((SpawnTrigger *)D_800A3474)[i].node, &p->pos);
     p->pos.vy = 0x800;
     p->pos.vy = func_80023E80(p, &tmp, &tmp);
     p->rot.vx = 0;
-    p->rot.vy = ((Unk8002214C_Entry *)D_800A3474)[i].angle;
+    p->rot.vy = ((SpawnTrigger *)D_800A3474)[i].dir;
     p->rot.vz = 0;
-    p->unk4C = 0;
+    p->sideSpeed = 0;
     p->unk4E = 0;
-    p->unk50 = 0;
-    p->unk114.vx = p->pos.vx;
-    p->unk114.vy = p->pos.vy;
-    p->unk114.vz = p->pos.vz;
-    p->unk11C.vx = p->rot.vx;
-    p->unk11C.vy = p->rot.vy;
-    p->unk11C.vz = p->rot.vz;
-    p->unk124.vx = 0;
-    p->unk124.vy = 0;
-    p->unk124.vz = 0;
-    p->unk12C.vx = 0;
-    p->unk12C.vy = 0;
-    p->unk12C.vz = 0;
-    p->unk134 = 0;
-    p->unk136 = 0x400;
+    p->forwardSpeed = 0;
+    p->cam.pos.vx = p->pos.vx;
+    p->cam.pos.vy = p->pos.vy;
+    p->cam.pos.vz = p->pos.vz;
+    p->cam.rot.vx = p->rot.vx;
+    p->cam.rot.vy = p->rot.vy;
+    p->cam.rot.vz = p->rot.vz;
+    p->cam.targetPos.vx = 0;
+    p->cam.targetPos.vy = 0;
+    p->cam.targetPos.vz = 0;
+    p->cam.targetRot.vx = 0;
+    p->cam.targetRot.vy = 0;
+    p->cam.targetRot.vz = 0;
+    p->cam.unk20 = 0;
+    p->cam.blend = 0x400;
     gCameraRot.vx = 0x140;
     gCameraRot.vy = 0;
     gCameraRot.vz = 0;

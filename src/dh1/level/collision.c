@@ -28,7 +28,6 @@ extern s16 D_800A32FC;
 void func_8004121C(void);
 
 INCLUDE_DATA("asm/dh1/nonmatchings/level/collision", D_80080CB8);
-void func_80042538(Obj *o);
 int abs(int);
 
 /* POLY_F4 with each x/y pair written as one word. */
@@ -150,54 +149,47 @@ void func_80040FF4(SVECTOR **v, u8 shade) {
     }
 }
 
-typedef struct {
-    char pad0[0x12];
-    s16 unk12;
-    char pad14[0x80];
-    Unk80041178 sub;
-} Unk80041104;
-
-void func_80041104(Unk80041104 *p) {
-    Unk80041178List *list = D_801F7D28->list;
+void func_80041104(Actor *p) {
+    ColliderList *list = D_801F7D28->list;
 
     list->entries[list->count].id = gCurTask->id;
-    list->entries[list->count].obj = &p->sub;
+    list->entries[list->count].obj = &p->box;
     list->count++;
-    p->sub.unk10 = 0;
-    p->sub.unk12 = 0;
-    p->sub.unk14 = 0;
-    p->sub.unk2C = 0;
-    p->sub.unk2E = 0;
-    p->sub.unkA = -p->unk12;
+    p->box.push.vx = 0;
+    p->box.push.vy = 0;
+    p->box.push.vz = 0;
+    p->box.hit = 0;
+    p->box.turn = 0;
+    p->box.rot.vy = -p->rot.vy;
 }
 
-void func_80041178(Unk80041178 *o) {
-    Unk80041178List *list = D_801F7D28->list;
+void func_80041178(Collider *o) {
+    ColliderList *list = D_801F7D28->list;
 
     list->entries[list->count].id = gCurTask->id;
     list->entries[list->count].obj = o;
     list->count++;
-    o->unk2A = 0;
-    o->unk10 = 0;
-    o->unk12 = 0;
-    o->unk14 = 0;
-    o->unk2C = 0;
-    o->unkA = 0;
+    o->damage = 0;
+    o->push.vx = 0;
+    o->push.vy = 0;
+    o->push.vz = 0;
+    o->hit = 0;
+    o->rot.vy = 0;
 }
 
 void func_800411E4(void) {
-    void *task = createTask(func_8004121C, 1, 0x144);
-    Unk80041178List *list;
+    struct Task *task = createTask(func_8004121C, 1, 0x144);
+    ColliderList *list;
 
     D_801F7D28 = task;
-    list = *(Unk80041178List **)((u8 *)task + 0x1C);
+    list = *(ColliderList **)&task->vals;
     list->count = 0;
 }
 
 void func_8004121C(void) {
-    Unk80041178List *list;
-    Unk80041178 *a;
-    Unk80041178 *b;
+    ColliderList *list;
+    Collider *a;
+    Collider *b;
     u32 dist;
     u32 ra;
     u32 rb;
@@ -213,7 +205,7 @@ void func_8004121C(void) {
     s32 ang;
     s16 t;
 
-    list = (Unk80041178List *)gCurTask->vals;
+    list = (ColliderList *)gCurTask->vals;
     if (list->count < 2) {
         list->count = 0;
         return;
@@ -221,60 +213,60 @@ void func_8004121C(void) {
     for (i = 0; i < list->count - 1; i++) {
         a = list->entries[i].obj;
         ay = (u16)a->y;
-        atop = ay + (u16)a->unk1C;
+        atop = ay + (u16)a->h;
         for (j = i + 1; j < list->count; j++) {
             b = list->entries[j].obj;
             if (b->y > atop) {
                 continue;
             }
-            dist = distanceXZ((Vec3s *)a, (Vec3s *)b);
+            dist = distanceXZ((SVECTOR *)a, (SVECTOR *)b);
             if (dist > 800) {
                 continue;
             }
-            ang = angleXZ((Vec3s *)a, (Vec3s *)b);
-            t = ang + a->unkA;
+            ang = angleXZ((SVECTOR *)a, (SVECTOR *)b);
+            t = ang + a->rot.vy;
             c = D_800854C0[t & 0x7FF];
-            ra = c != 0 ? ((u32)a->unk18 << 12) / c : 0x200;
+            ra = c != 0 ? ((u32)a->w << 12) / c : 0x200;
             c = D_800854C0[(t + 0x400) & 0x7FF];
-            d = c != 0 ? ((u32)a->unk20 << 12) / c : 0x200;
+            d = c != 0 ? ((u32)a->d << 12) / c : 0x200;
             if (d < ra) {
                 ra = d;
-                a->unk2E = ((t + 0x400) & 0x7FF) - 0x400;
+                a->turn = ((t + 0x400) & 0x7FF) - 0x400;
             } else {
-                a->unk2E = (t & 0x7FF) - 0x400;
+                a->turn = (t & 0x7FF) - 0x400;
             }
-            t = ang + b->unkA;
+            t = ang + b->rot.vy;
             c = D_800854C0[t & 0x7FF];
-            rb = c != 0 ? ((u32)b->unk18 << 12) / c : 0x200;
+            rb = c != 0 ? ((u32)b->w << 12) / c : 0x200;
             c = D_800854C0[(t + 0x400) & 0x7FF];
-            d = c != 0 ? ((u32)b->unk20 << 12) / c : 0x200;
+            d = c != 0 ? ((u32)b->d << 12) / c : 0x200;
             if (d < rb) {
                 rb = d;
-                b->unk2E = ((t + 0x400) & 0x7FF) - 0x400;
+                b->turn = ((t + 0x400) & 0x7FF) - 0x400;
             } else {
-                b->unk2E = (t & 0x7FF) - 0x400;
+                b->turn = (t & 0x7FF) - 0x400;
             }
             sum = ra + rb;
             if (dist >= sum) {
                 continue;
             }
-            if (b->y + b->unk1C <= ay) {
-                if (a->unk32 < b->y + b->unk1C) {
-                    a->unk32 = b->y + b->unk1C;
+            if (b->y + b->h <= ay) {
+                if (a->floor < b->y + b->h) {
+                    a->floor = b->y + b->h;
                 }
             } else {
                 ra = sum - dist;
                 t = ang;
                 dx = (D_800854C0[t & 0xFFF] * (ra >> 1)) >> 12;
                 dz = (D_800854C0[(t + 0x400) & 0xFFF] * (ra >> 1)) >> 12;
-                a->unk2C++;
-                a->unkA += a->unk2E;
-                a->unk10 -= dx;
-                a->unk14 += dz;
-                b->unk10 += dx;
-                b->unk14 -= dz;
-                b->unk2C++;
-                b->unkA += b->unk2E;
+                a->hit++;
+                a->rot.vy += a->turn;
+                a->push.vx -= dx;
+                a->push.vz += dz;
+                b->push.vx += dx;
+                b->push.vz -= dz;
+                b->hit++;
+                b->rot.vy += b->turn;
             }
         }
     }
@@ -301,7 +293,7 @@ void func_8004161C(SVECTOR *a, SVECTOR *b, s16 color) {
     SetRotMatrix(&D_801C0B64);
     func_80070C9C(&D_801FB868, &D_801C1EC4);
     SetTransMatrix(&D_801FB868);
-    RotTransPers((SVECTOR *)&D_800A2A10, (s32 *)&line->x0, &D_800A2EFC, &D_800A3394);
+    RotTransPers(&D_800A2A10, (s32 *)&line->x0, &D_800A2EFC, &D_800A3394);
     d.vx = b->vx - a->vx;
     d.vy = b->vy - a->vy;
     d.vz = b->vz - a->vz;
@@ -365,7 +357,7 @@ void func_800418DC(void *file) {
     u32 i;
 
     hdr = getPackEntry(file, 2);
-    D_800A300C = (Unk800418DC *)(hdr + 0x28);
+    D_800A300C = (Collider *)(hdr + 0x28);
     D_800A32FC = ((s16 *)hdr)[2];
     switch (D_800A307C) {
     case 6:
@@ -409,7 +401,7 @@ void func_80041AB4(void) {
     s32 half = 0x200;
     s32 zr = 0x400;
     s32 xr = 0x400;
-    Unk800418DC *e;
+    Collider *e;
     s32 cx, cz, dx, dz;
     s32 ox, oz;
 
@@ -436,14 +428,14 @@ void func_80041AB4(void) {
     }
 }
 
-void func_80041C48(Unk800436E4_Probe *probe) {
+void func_80041C48(Collider *probe) {
     s32 len[4];
     s32 dist[4];
-    Unk800385F4_Pt pt[4];
-    Unk800385F4_Pt push[4];
-    Unk800385F4_Pt *p;
-    Unk800385F4_Pt *q;
-    Unk800418DC *b;
+    PointXZ pt[4];
+    PointXZ push[4];
+    PointXZ *p;
+    PointXZ *q;
+    Collider *b;
     s16 *list;
     s32 dx, dz;
     s32 ox, oz;
@@ -473,7 +465,7 @@ void func_80041C48(Unk800436E4_Probe *probe) {
         return;
     }
     list = (s16 *)D_800A32B4[cell];
-    top = probe->y + probe->unk1C;
+    top = probe->y + probe->h;
     bot = probe->y;
     for (k = *list++; k != -1; k = *list++) {
         b = &D_800A300C[k];
@@ -481,11 +473,11 @@ void func_80041C48(Unk800436E4_Probe *probe) {
             continue;
         }
         h = b->y + b->h;
-        if (b->angle == 0) {
+        if (b->rot.vy == 0) {
             dx = probe->x - b->x;
             dz = probe->z - b->z;
-            ox = probe->unk18 + b->w - abs(dx);
-            oz = probe->unk20 + b->d - abs(dz);
+            ox = probe->w + b->w - abs(dx);
+            oz = probe->d + b->d - abs(dz);
             if (ox <= 0 || oz <= 0) {
                 continue;
             }
@@ -499,31 +491,31 @@ void func_80041C48(Unk800436E4_Probe *probe) {
                 if (probe->floor < h) {
                     probe->floor = h;
                 }
-                probe->unk12 = h - bot;
+                probe->push.vy = h - bot;
                 continue;
             }
             if (oz < ox) {
                 if (b->z >= probe->z) {
                     oz = -oz;
                 }
-                probe->unk14 += oz;
+                probe->push.vz += oz;
                 probe->z += oz;
             } else {
                 if (b->x >= probe->x) {
                     ox = -ox;
                 }
-                probe->unk10 += ox;
+                probe->push.vx += ox;
                 probe->x += ox;
             }
             if (bot < b->y && top < h) {
-                probe->unk12 = b->y - top;
+                probe->push.vy = b->y - top;
             }
             probe->hit++;
-            b->unk2C++;
+            b->hit++;
         } else {
-            a = D_800854C0[(b->angle + 0x400) & 0xFFF];
+            a = D_800854C0[(b->rot.vy + 0x400) & 0xFFF];
             cw = a * (b->w + 0xA0);
-            c = D_800854C0[(b->angle + 0x800) & 0xFFF];
+            c = D_800854C0[(b->rot.vy + 0x800) & 0xFFF];
             sd = c * (b->d + 0xA0);
             cd = a * (b->d + 0xA0);
             sw = c * (b->w + 0xA0);
@@ -578,48 +570,48 @@ void func_80041C48(Unk800436E4_Probe *probe) {
                 if (probe->floor < h) {
                     probe->floor = h;
                 }
-                probe->unk12 = h - bot;
+                probe->push.vy = h - bot;
                 continue;
             }
             probe->x += push[bi].x;
             probe->z += push[bi].z;
-            probe->unk10 += push[bi].x;
-            probe->unk14 += push[bi].z;
+            probe->push.vx += push[bi].x;
+            probe->push.vz += push[bi].z;
             if (push[bi].x < 0) {
                 probe->x--;
-                probe->unk10--;
+                probe->push.vx--;
             } else {
                 probe->x++;
-                probe->unk10++;
+                probe->push.vx++;
             }
             if (push[bi].z < 0) {
                 probe->z--;
-                probe->unk14--;
+                probe->push.vz--;
             } else {
                 probe->z++;
-                probe->unk14++;
+                probe->push.vz++;
             }
             probe->hit++;
             if (bot < b->y && top < h) {
-                probe->unk12 = b->y - top;
+                probe->push.vy = b->y - top;
             }
         }
     }
 }
 
-void func_80042538(Obj *o) {
+void func_80042538(Collider *o) {
     D_800A5E90[D_800A2F3C] = o;
-    o->f2C = 0;
-    o->f2A = 0;
+    o->hit = 0;
+    o->damage = 0;
     D_800A2F3C++;
 }
 
-void func_80042570(Unk800436E4_Probe *probe) {
+void func_80042570(Collider *probe) {
     s32 len[4];
     s32 dist[4];
-    Unk800385F4_Pt pt[4];
-    Unk800385F4_Pt push[4];
-    Unk800418DC *b;
+    PointXZ pt[4];
+    PointXZ push[4];
+    Collider *b;
     s32 dx, dz;
     s32 ox, oz;
     s32 a, c;
@@ -658,18 +650,18 @@ void func_80042570(Unk800436E4_Probe *probe) {
     if (abs(probe->x) >= 0x4000 || abs(probe->z) >= 0x4000) {
         return;
     }
-    top = probe->y + probe->unk1C;
+    top = probe->y + probe->h;
     bot = probe->y;
     for (i = 0; i < D_800A2F3C; i++) {
-        b = (Unk800418DC *)D_800A5E90[i];
+        b = D_800A5E90[i];
         if (top < b->y || func_8002A3C4(probe, b) > range) {
             continue;
         }
-        if (!(b->angle & 0x7FF)) {
+        if (!(b->rot.vy & 0x7FF)) {
             dx = probe->x - b->x;
             dz = probe->z - b->z;
-            ox = probe->unk18 + b->w - abs(dx);
-            oz = probe->unk20 + b->d - abs(dz);
+            ox = probe->w + b->w - abs(dx);
+            oz = probe->d + b->d - abs(dz);
             if (ox <= 0 || oz <= 0) {
                 continue;
             }
@@ -683,21 +675,21 @@ void func_80042570(Unk800436E4_Probe *probe) {
                 if (b->z >= probe->z) {
                     oz = -oz;
                 }
-                probe->unk14 += oz;
+                probe->push.vz += oz;
                 probe->z += oz;
-                b->unk14 -= oz;
+                b->push.vz -= oz;
             } else {
                 if (b->x >= probe->x) {
                     ox = -ox;
                 }
-                probe->unk10 += ox;
+                probe->push.vx += ox;
                 probe->x += ox;
-                b->unk10 -= ox;
+                b->push.vx -= ox;
             }
         } else {
-            a = D_800854C0[(b->angle + 0x400) & 0xFFF];
+            a = D_800854C0[(b->rot.vy + 0x400) & 0xFFF];
             cw = a * (b->w + 200);
-            c = D_800854C0[(b->angle + 0x800) & 0xFFF];
+            c = D_800854C0[(b->rot.vy + 0x800) & 0xFFF];
             sd = c * (b->d + 200);
             cd = a * (b->d + 200);
             sw = c * (b->w + 200);
@@ -750,28 +742,28 @@ void func_80042570(Unk800436E4_Probe *probe) {
             }
             probe->x += push[bi].x;
             probe->z += push[bi].z;
-            probe->unk10 += push[bi].x;
-            probe->unk14 += push[bi].z;
-            b->unk10 -= push[bi].x;
-            b->unk14 -= push[bi].z;
+            probe->push.vx += push[bi].x;
+            probe->push.vz += push[bi].z;
+            b->push.vx -= push[bi].x;
+            b->push.vz -= push[bi].z;
         }
         probe->hit++;
-        if (probe->unk28 == 0) {
-            b->unk2C++;
+        if (probe->passive == 0) {
+            b->hit++;
         }
-        if (probe->unk34 != 0) {
-            b->unk2C++;
-            b->unk36 = probe->unk36;
-            b->unk2A += probe->unk34;
+        if (probe->power != 0) {
+            b->hit++;
+            b->attacker = probe->attacker;
+            b->damage += probe->power;
         }
     }
 }
 
-s16 func_80042DD0(Vec3s *from, Vec3s *to, s32 strict) {
-    Unk800436E4_Probe probe;
+s16 func_80042DD0(SVECTOR *from, SVECTOR *to, s32 strict) {
+    Collider probe;
     SVECTOR unused[3];
     GridCell *cell;
-    Unk800584A4 *e;
+    LevelObject *e;
     u32 dist;
     s32 steps;
     s16 dx, dy, dz;
@@ -781,16 +773,16 @@ s16 func_80042DD0(Vec3s *from, Vec3s *to, s32 strict) {
     s16 hi;
 
     st = strict;
-    probe.unk18 = 200;
-    probe.unk1C = 100;
-    probe.unk20 = 200;
-    probe.unkA = 0;
+    probe.w = 200;
+    probe.h = 100;
+    probe.d = 200;
+    probe.rot.vy = 0;
     probe.hit = 0;
-    probe.unk28 = 1;
-    probe.unk34 = 0;
-    dx = from->x - to->x;
-    dy = from->y - to->y;
-    dz = from->z - to->z;
+    probe.passive = 1;
+    probe.power = 0;
+    dx = from->vx - to->vx;
+    dy = from->vy - to->vy;
+    dz = from->vz - to->vz;
     dist = SquareRoot0(dx * dx + dz * dz);
     if (dist > 0x1800) {
         return 0;
@@ -807,9 +799,9 @@ s16 func_80042DD0(Vec3s *from, Vec3s *to, s32 strict) {
     }
     for (i = 0; i < steps; i++) {
         f = D_80080CB8[i];
-        probe.x = from->x - ((dx * f) >> 12);
-        probe.y = from->y - ((dy * f) >> 12) + 0x280;
-        probe.z = from->z - ((dz * f) >> 12);
+        probe.x = from->vx - ((dx * f) >> 12);
+        probe.y = from->vy - ((dy * f) >> 12) + 0x280;
+        probe.z = from->vz - ((dz * f) >> 12);
         probe.hit = 0;
         func_80041C48(&probe);
         // The first hit's return 0 is written as an else so that its block ends the loop
@@ -824,10 +816,10 @@ s16 func_80042DD0(Vec3s *from, Vec3s *to, s32 strict) {
                 gx = (probe.x >> 9) + D_800A79F0.x;
                 gz = (probe.z >> 9) + D_800A79F0.z;
                 cell = D_800A79F0.cells + D_800A79F0.w * gz + gx;
-                if (cell->unk4 != NULL) {
-                    e = &D_800A3564[cell->unkA];
-                    if (e->unk2A != 0) {
-                        hi = e->unk28 >> 8;
+                if (cell->handler != NULL) {
+                    e = &D_800A3564[cell->object];
+                    if (e->active != 0) {
+                        hi = e->type >> 8;
                         if (st == 0 || hi >= 0x10) {
                             return 0;
                         }
@@ -841,7 +833,7 @@ s16 func_80042DD0(Vec3s *from, Vec3s *to, s32 strict) {
     return -1;
 }
 
-void func_800430AC(Obj *obj, s16 arg1) {
+void func_800430AC(Collider *obj, s16 arg1) {
     struct { s32 x; s32 z; } p[4];
     SVECTOR a;
     SVECTOR b;
@@ -860,13 +852,13 @@ void func_800430AC(Obj *obj, s16 arg1) {
     s32 dz;
     s16 i;
 
-    ang = obj->fA;
-    w = obj->f18;
+    ang = obj->rot.vy;
+    w = obj->w;
     cs = D_800854C0[(ang + 0x400) & 0xFFF];
     cw = cs * w;
     sn = D_800854C0[(ang + 0x800) & 0xFFF];
-    sh = sn * obj->f20;
-    ch = cs * obj->f20;
+    sh = sn * obj->d;
+    ch = cs * obj->d;
     sw = sn * w;
     dx = (cw + sh) >> 12;
     p[0].x = obj->x - dx;
@@ -883,7 +875,7 @@ void func_800430AC(Obj *obj, s16 arg1) {
     i = 0;
     do {
         a.vy = b.vy = obj->y;
-        c.vy = d.vy = obj->y + obj->f1C;
+        c.vy = d.vy = obj->y + obj->h;
         a.vx = c.vx = p[i].x;
         a.vz = c.vz = p[i].z;
         b.vx = d.vx = p[(i + 1) % 4].x;
@@ -902,11 +894,11 @@ void func_800430AC(Obj *obj, s16 arg1) {
 
 #define ENTRY_FLAG_POS 1
 
-void func_80043308(Vec3s *pos) {
+void func_80043308(SVECTOR *pos) {
     s16 *list;
     s16 id;
-    s32 x = pos->x + (D_800A79F2 << 9);
-    s32 z = pos->z + (D_800A79F4 << 9);
+    s32 x = pos->vx + (D_800A79F2 << 9);
+    s32 z = pos->vz + (D_800A79F4 << 9);
 
     x /= 1024;
     z /= 1024;
@@ -916,14 +908,14 @@ void func_80043308(Vec3s *pos) {
     while ((id = *list++) != -1) {
         s32 e;
 
-        func_800430AC((Obj *)&D_800A300C[id], 1);
+        func_800430AC(&D_800A300C[id], 1);
         e = ENTRY_INDEX(id);
         // Reconstructed: the flags are read from the already masked entry, so the test
         // is always false. Combine proves that and deletes it, but only after flow has
         // counted pos as live across the call, which is why the original keeps pos in a
         // saved register. The macro names, the flag and the store are guesses.
         if (ENTRY_FLAGS(e) & ENTRY_FLAG_POS) {
-            pos->y = 0;
+            pos->vy = 0;
         }
     }
 }
@@ -941,19 +933,8 @@ void func_800433F4(void) {
     }
 }
 
-typedef struct {
-    s16 x, y, z;
-    u8 pad6[4];
-    s16 angle;
-    u8 padC[0xC];
-    s32 w;
-    s32 h;
-    s32 d;
-    u8 pad24[0x14];
-} Unk80043498_Box;
-
 void func_80043498(s16 n, s16 side) {
-    Unk80043498_Box box;
+    Collider box;
     SVECTOR from;
     s16 x[2] = {280, 40};
     u8 *col[2] = {D_800A2A3C, D_800A2A4C};
@@ -969,9 +950,9 @@ void func_80043498(s16 n, s16 side) {
     box.w = 0x40 << side;
     box.h = 0x400;
     box.d = 0x40 << side;
-    box.angle = 0;
+    box.rot.vy = 0;
     from.vy += 0x200;
-    func_800430AC((Obj *)&box, kind[side]);
+    func_800430AC(&box, kind[side]);
     drawNumber(x[side], 0x40, n, 0x600, 0x200, col[side], D_800A2A34);
     if (side == 0) {
         for (i = 0; i < 4; i++) {
@@ -982,8 +963,8 @@ void func_80043498(s16 n, s16 side) {
                 box.y = 0x400;
                 box.z = D_800A3084[k].z;
                 box.y = func_80023E80(&box, &tmp, &tmp);
-                box.angle = 0;
-                func_800430AC((Obj *)&box, 2);
+                box.rot.vy = 0;
+                func_800430AC(&box, 2);
                 box.y += 0x200;
                 func_8004161C(&from, (SVECTOR *)&box, 0);
             }
@@ -992,17 +973,17 @@ void func_80043498(s16 n, s16 side) {
 }
 
 int func_800436E4(SVECTOR *pos, s16 arg1) {
-    Unk800436E4_Probe probe;
+    Collider probe;
 
     probe.x = pos->vx;
     probe.y = pos->vy;
     probe.z = pos->vz;
-    probe.unkA = 0;
-    probe.unk18 = arg1;
-    probe.unk1C = 0x400;
-    probe.unk20 = arg1;
+    probe.rot.vy = 0;
+    probe.w = arg1;
+    probe.h = 0x400;
+    probe.d = arg1;
     probe.hit = 0;
-    probe.unk34 = 0;
+    probe.power = 0;
     func_80042570(&probe);
     if (probe.hit != 0) {
         return -1;

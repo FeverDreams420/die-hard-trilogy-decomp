@@ -7,6 +7,7 @@
 #include "dh1/actor/enemy.h"
 #include "dh1/effect/particle.h"
 #include "dh1/gfx/draw.h"
+#include "dh1/gfx/gte.h"
 #include "dh1/gfx/model.h"
 #include "dh1/level/collision.h"
 #include "dh1/level/level_flow.h"
@@ -22,7 +23,6 @@
 
 extern volatile u16 D_800A3146;
 extern volatile u16 D_800A32AE;
-extern int lerp12(s32 a, s32 b, s32 t);
 
 #ifdef NON_MATCHING
 s16 func_8002501C(void *obj, void *model, s16 fade, s32 shadow, Anim *animp);
@@ -32,15 +32,15 @@ INCLUDE_SDATA("asm/dh1/nonmatchings/actor/character", D_800A2A80);
 
 typedef struct {
     s16 v[3];
-} Unk800A2A80;
-extern Unk800A2A80 D_800A2A80;
+} Offset3;
+extern Offset3 D_800A2A80;
 
 void func_80031070(void) {
     s16 config = 0;
-    Unk800A2A80 unused = D_800A2A80;
+    Offset3 unused = D_800A2A80;
 
     if (D_800A2F0C == 11) {
-        config = D_800A350C->players[D_800A350C->unk1780].unk5;
+        config = D_800A350C->players[D_800A350C->currentPlayer].padConfig;
     }
     func_800207DC();
     func_8002076C();
@@ -55,39 +55,33 @@ void func_80031070(void) {
     }
 }
 
-void func_800311AC(Unk80045EF4 *obj) {
+void func_800311AC(Actor *obj) {
     SVECTOR unused[2];
 
     func_80039518(obj);
-    obj->pos.x += obj->unk3C;
-    obj->pos.y += obj->unk40;
-    obj->pos.z += obj->unk44;
+    obj->pos.vx += obj->vel.vx;
+    obj->pos.vy += obj->vel.vy;
+    obj->pos.vz += obj->vel.vz;
 }
 
-void func_80031200(Unk80031200 *p) {
-    s16 x = p->x + (D_800A79F0.x << 9);
-    s16 z = p->z + (D_800A79F0.z << 9);
+void func_80031200(Actor *p) {
+    s16 x = p->pos.vx + (D_800A79F0.x << 9);
+    s16 z = p->pos.vz + (D_800A79F0.z << 9);
 
-    p->cell = x / 1024 + (z / 1024) * 32;
+    p->box.cell = x / 1024 + (z / 1024) * 32;
 }
 
-typedef struct {
-    Vec3s pos;
-    u8 pad6[0xC];
-    u16 unk12;
-} Unk80031264_Target;
-
-void func_80031264(Vec3s *from) {
-    Unk80031264_Target *target;
+void func_80031264(SVECTOR *from) {
+    Actor *target;
     s32 dist;
     s32 angle;
 
-    if (D_801F7D50.unk0 != NULL) {
-        target = (Unk80031264_Target *)D_801F7D50.unk0->vals;
+    if (D_801F7D50.task != NULL) {
+        target = (Actor *)D_801F7D50.task->vals;
         if (from != &target->pos) {
             dist = distanceXZ(from, &target->pos);
             if (dist < D_800A2FBC) {
-                angle = (angleXZ(from, &target->pos) - target->unk12) << 20 >> 20;
+                angle = (angleXZ(from, &target->pos) - (u16)target->rot.vy) << 20 >> 20;
                 if (angle < 0) {
                     angle = -angle;
                 }
@@ -102,176 +96,133 @@ void func_80031264(Vec3s *from) {
 
 extern s16 func_8002501C(void *obj, void *model, s16 fade, s32 arg3, Anim *anim);
 
-void func_80031320(Unk80045164 *obj) {
+void func_80031320(Actor *obj) {
     SVECTOR unused[2];
     s16 n;
     u32 *ot;
 
     if (obj->state == 8 || obj->state == 4) {
-        n = func_8002501C(obj, &obj->model, 0xFFF, 0, &obj->anim);
+        n = func_8002501C(obj, &obj->rot, 0xFFF, 0, &obj->anim);
     } else {
-        n = func_8002501C(obj, &obj->model, 0xFFF, 1, &obj->anim);
+        n = func_8002501C(obj, &obj->rot, 0xFFF, 1, &obj->anim);
     }
     if (D_800A326C > 8 && n >= 8) {
         if (D_801C1F00 != 0) {
-            func_80031ED0((SVECTOR *)obj, (SVECTOR *)&obj->model, obj->unk28);
+            func_80031ED0(&obj->pos, &obj->rot, obj->kind);
         } else {
             ot = gCurOt + D_800A326C;
             if (ot >= gCurOt && ot < gCurOt + 0x9FF) {
                 AddPrims(ot, D_800A2FAC + 0x14, D_800A2FAC);
             }
         }
-        obj->unk156 = func_800290D4(obj->unkF4, obj->unk156);
+        obj->fired = func_800290D4(obj->weapon, obj->fired);
         func_80031264(&obj->pos);
         if (D_801C1EDA != 0) {
-            func_800430AC(&obj->unk94, 0);
+            func_800430AC(&obj->box, 0);
         }
-        obj->unk154 = 0;
+        obj->hidden = 0;
     } else {
-        obj->unk154 = 1;
+        obj->hidden = 1;
     }
 }
 
-void func_8003146C(Unk8003146C *obj) {
-    obj->probe.unk34 = 0;
-    obj->probe.unk28 = 0;
-    if (obj->unk154 == 0) {
-        func_80042570(&obj->probe);
+void func_8003146C(Actor *obj) {
+    obj->box.power = 0;
+    obj->box.passive = 0;
+    if (obj->hidden == 0) {
+        func_80042570(&obj->box);
     }
-    func_80041C48(&obj->probe);
-    if (obj->probe.hit != 0) {
-        obj->x += obj->probe.unk10;
-        obj->z += obj->probe.unk14;
+    func_80041C48(&obj->box);
+    if (obj->box.hit != 0) {
+        obj->pos.vx += obj->box.push.vx;
+        obj->pos.vz += obj->box.push.vz;
     }
-    obj->probe.hit = 0;
-    obj->probe.x = obj->x;
-    obj->probe.y = obj->y;
-    obj->probe.z = obj->z;
+    obj->box.hit = 0;
+    obj->box.x = obj->pos.vx;
+    obj->box.y = obj->pos.vy;
+    obj->box.z = obj->pos.vz;
     func_80041104(obj);
 }
 
-void func_80031500(Unk80031500 *obj) {
-    obj->probe.unk34 = 0;
-    obj->probe.unk28 = 0;
-    obj->probe.hit = 0;
-    func_80042570(&obj->probe);
-    func_80041C48(&obj->probe);
-    if (obj->probe.hit != 0) {
-        obj->probe.hit = 0;
-        obj->x += obj->probe.unk10;
-        obj->z += obj->probe.unk14;
-        obj->probe.unk10 = 0;
-        obj->probe.unk12 = 0;
-        obj->probe.unk14 = 0;
-        obj->unk50 >>= 1;
+void func_80031500(Actor *obj) {
+    obj->box.power = 0;
+    obj->box.passive = 0;
+    obj->box.hit = 0;
+    func_80042570(&obj->box);
+    func_80041C48(&obj->box);
+    if (obj->box.hit != 0) {
+        obj->box.hit = 0;
+        obj->pos.vx += obj->box.push.vx;
+        obj->pos.vz += obj->box.push.vz;
+        obj->box.push.vx = 0;
+        obj->box.push.vy = 0;
+        obj->box.push.vz = 0;
+        obj->localVel.vz >>= 1;
     }
-    obj->probe.x = obj->x;
-    obj->probe.y = obj->y;
-    obj->probe.z = obj->z;
+    obj->box.x = obj->pos.vx;
+    obj->box.y = obj->pos.vy;
+    obj->box.z = obj->pos.vz;
 }
 
-typedef struct {
-    u8 pad0[0x12];
-    s16 unk12;
-    u8 pad14[0x1C];
-    s16 unk30;
-    u8 pad32[6];
-    void *unk38;
-    u8 pad3C[0x10];
-    s16 unk4C;
-    u8 pad4E[2];
-    s16 unk50;
-    u8 pad52[0x7A];
-    s16 unkCC;
-    s16 unkCE;
-} Unk800315B0;
-
-void func_800315B0(Unk800315B0 *obj) {
-    if (obj->unk30 == 0) {
-        if (obj->unkCE < 0x20) {
-            obj->unkCE = stepTowards(obj->unkCE, 0x20, 8);
+void func_800315B0(Actor *obj) {
+    if (obj->airTime == 0) {
+        if (obj->turnRate < 0x20) {
+            obj->turnRate = stepTowards(obj->turnRate, 0x20, 8);
         } else {
-            obj->unkCE = stepTowards(obj->unkCE, 0x40, 2);
+            obj->turnRate = stepTowards(obj->turnRate, 0x40, 2);
         }
     }
 }
 
-void func_80031614(Unk800315B0 *obj) {
-    if (obj->unk30 == 0) {
-        if (obj->unkCE > -0x20) {
-            obj->unkCE = stepTowards(obj->unkCE, -0x20, 8);
+void func_80031614(Actor *obj) {
+    if (obj->airTime == 0) {
+        if (obj->turnRate > -0x20) {
+            obj->turnRate = stepTowards(obj->turnRate, -0x20, 8);
         } else {
-            obj->unkCE = stepTowards(obj->unkCE, -0x40, 2);
+            obj->turnRate = stepTowards(obj->turnRate, -0x40, 2);
         }
     }
 }
 
-void func_80031678(Unk800315B0 *obj) {
-    if (obj->unk30 == 0) {
-        obj->unk50 = stepTowards(obj->unk50, 0, 0x30);
-        obj->unk4C = stepTowards(obj->unk4C, 0, 0x80);
+void func_80031678(Actor *obj) {
+    if (obj->airTime == 0) {
+        obj->localVel.vz = stepTowards(obj->localVel.vz, 0, 0x30);
+        obj->localVel.vx = stepTowards(obj->localVel.vx, 0, 0x80);
     }
 }
 
-void func_800316CC(Unk800315B0 *obj) {
-    obj->unk38 = D_8008011C;
-    if (obj->unk30 == 0) {
-        obj->unk50 = stepTowards(obj->unk50, 0, 0x30);
-        obj->unk4C = stepTowards(obj->unk4C, 0, 0x80);
+void func_800316CC(Actor *obj) {
+    obj->controls = D_8008011C;
+    if (obj->airTime == 0) {
+        obj->localVel.vz = stepTowards(obj->localVel.vz, 0, 0x30);
+        obj->localVel.vx = stepTowards(obj->localVel.vx, 0, 0x80);
     }
 }
 
-void func_80031728(Unk800315B0 *obj) {
-    obj->unk50 = stepTowards(obj->unk50, -0x40, 0x20);
+void func_80031728(Actor *obj) {
+    obj->localVel.vz = stepTowards(obj->localVel.vz, -0x40, 0x20);
 }
 
-void func_8003175C(Unk800315B0 *obj) {
-    if (obj->unk50 < 0x40) {
-        obj->unk50 = stepTowards(obj->unk50, 0x40, 0x18);
+void func_8003175C(Actor *obj) {
+    if (obj->localVel.vz < 0x40) {
+        obj->localVel.vz = stepTowards(obj->localVel.vz, 0x40, 0x18);
     } else {
-        obj->unk50 = stepTowards(obj->unk50, 0x60, 2);
+        obj->localVel.vz = stepTowards(obj->localVel.vz, 0x60, 2);
     }
 }
 
-void func_800317B0(Unk800315B0 *obj) {
-    obj->unk12 = stepAngleTowards(obj->unk12, obj->unkCC, 0x80);
-    if (obj->unk12 == obj->unkCC) {
-        obj->unk38 = D_8008011C;
+void func_800317B0(Actor *obj) {
+    obj->rot.vy = stepAngleTowards(obj->rot.vy, obj->snapYaw, 0x80);
+    if (obj->rot.vy == obj->snapYaw) {
+        obj->controls = D_8008011C;
     }
 }
-
-typedef struct {
-    s16 x, y, z;
-    u8 pad6[0xC];
-    s16 unk12;
-    u8 pad14[0x1A];
-    s16 unk2E;
-    s16 unk30;
-    u8 pad32[0x32];
-    Anim anim;
-    u8 pad84[0x42];
-    s16 unkC6;
-    u8 padC8[6];
-    s16 unkCE;
-    u8 padD0[0x24];
-    s16 unkF4;
-} Unk80031AB8;
 
 void func_80031804(s16 i) {
     D_8007C42C[i] = D_800A2A24;
 }
 
-typedef struct {
-    u8 pad0[0xF0];
-    s16 fireDelay;
-    u8 padF2[2];
-    s16 unkF4;
-    s16 ammo;
-    u8 padF8[0x5E];
-    s16 unk156;
-} Unk80031828;
-
-void func_80031828(Unk80031828 *p) {
+void func_80031828(Actor *p) {
     u16 pressed = D_800A32AC[0];
     u16 held = gPadPressed[0];
 
@@ -299,12 +250,12 @@ void func_80031828(Unk80031828 *p) {
     if (pressed & 0x8000) {
         func_80031804(0x10);
     }
-    switch (p->unkF4) {
+    switch (p->weapon) {
     case 1:
         if ((held & 0x80) && p->fireDelay >= 3) {
             func_80031804(5);
             p->fireDelay = 0;
-            p->unk156 = -1;
+            p->fired = -1;
         }
         break;
     case 2:
@@ -332,10 +283,10 @@ void func_80031828(Unk80031828 *p) {
         break;
     }
     if (p->ammo == 0) {
-        if (p->unkF4 != 1) {
+        if (p->weapon != 1) {
             func_80051778(1, -1);
         }
-        p->unkF4 = 1;
+        p->weapon = 1;
     }
     if (++p->fireDelay > 0x78) {
         p->fireDelay = 0x78;
@@ -346,26 +297,26 @@ void func_80031828(Unk80031828 *p) {
     func_80031804(0xA);
 }
 
-void func_80031A5C(Unk80031AB8 *obj) {
+void func_80031A5C(Actor *obj) {
     u16 *e = (u16 *)D_800A353C[obj->anim.id].p;
 
-    if (obj->unk30 == 0) {
-        obj->unk2E = 200;
+    if (obj->airTime == 0) {
+        obj->fallSpeed = 200;
         setAnim(&obj->anim, 0x12, e[10], 0xB8, 1);
     }
 }
 
-void func_80031AB8(Unk80031AB8 *obj) {
+void func_80031AB8(Actor *obj) {
     u16 *e = (u16 *)D_800A353C[obj->anim.id].p;
     s32 tmp;
     s16 floor;
 
     if (D_8007C432 != D_800A2A24 && D_8007C434 != D_800A2A24) {
-        obj->unkCE = stepTowards(obj->unkCE, 0, 0x10);
+        obj->turnRate = stepTowards(obj->turnRate, 0, 0x10);
     }
-    obj->unk12 += obj->unkCE;
-    obj->y += obj->unk2E;
-    if (obj->unk30 != 0) {
+    obj->rot.vy += obj->turnRate;
+    obj->pos.vy += obj->fallSpeed;
+    if (obj->airTime != 0) {
         if (obj->anim.time < e[10]) {
             obj->anim.speed = 0xB8;
         } else {
@@ -375,22 +326,22 @@ void func_80031AB8(Unk80031AB8 *obj) {
             obj->anim.time = e[11];
         }
     }
-    obj->unk2E = stepTowards(obj->unk2E, -0x1F4, 0x18);
-    floor = obj->unkC6;
+    obj->fallSpeed = stepTowards(obj->fallSpeed, -0x1F4, 0x18);
+    floor = obj->box.floor;
     if (floor == -1) {
         floor = func_80023E80(obj, &tmp, &tmp);
     }
-    if (floor >= obj->y) {
-        if (obj->unk30 != 0) {
-            setAnim(&obj->anim, D_8007C560[obj->unkF4], 0, 0xA4, 4);
+    if (floor >= obj->pos.vy) {
+        if (obj->airTime != 0) {
+            setAnim(&obj->anim, D_8007C560[obj->weapon], 0, 0xA4, 4);
         }
-        obj->unk2E = 0;
-        obj->y = floor;
-        obj->unk30 = 0;
-    } else if (obj->y - floor > 0x100) {
-        obj->unk30++;
+        obj->fallSpeed = 0;
+        obj->pos.vy = floor;
+        obj->airTime = 0;
+    } else if (obj->pos.vy - floor > 0x100) {
+        obj->airTime++;
     }
-    obj->unkC6 = -1;
+    obj->box.floor = -1;
 }
 
 typedef struct {
@@ -402,8 +353,8 @@ typedef struct {
     s32 count;
     u32 step;
     s32 scale;
-    s32 unk10;
-    s32 unk14;
+    s32 pad10;
+    s32 pad14;
     AnimFrame frames[1];
 } AnimInfo;
 

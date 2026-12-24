@@ -5,31 +5,22 @@
 
 #include "common.h"
 
-typedef struct {
-    s32 pad0;
-    s32 vals[3];
-} Unk800A317CVals;
-
 struct Task {
     void (*func)(void);
     void (*saved)(void);
     void (*cleanup)(void);
     struct Task *next;
     struct Task *prev;
-    s16 unk14;
-    s16 unk16;
-    s16 unk18;
+    s16 args[3]; /* copied from D_800A305C when the task starts */
     char pad1A[2];
-    Unk800A317CVals *vals;
+    void *vals; /* the task's own data */
     s32 id;
     s32 flags;
-    u8 unk28;
-    u8 unk29;
-    u8 unk2A;
-    u8 unk2B;
+    u8 r, g, b; /* only written; a color for each kind of task */
+    u8 pad2B;
     s16 unk2C;
-    u8 unk2E;
-    u8 unk2F;
+    u8 pool; /* where vals comes from: 1 to 3, 0xFF for none */
+    u8 slot;
 };
 
 #endif

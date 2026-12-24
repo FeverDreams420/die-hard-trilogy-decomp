@@ -6,6 +6,7 @@
 #include "dh1/psyq.h"
 #include "dh1/effect/effect.h"
 #include "dh1/gfx/draw.h"
+#include "dh1/gfx/gte.h"
 #include "dh1/gfx/model.h"
 #include "dh1/level/level_load.h"
 #include "dh1/main.h"
@@ -20,11 +21,7 @@ extern u8 D_801FC0B8;
 
 INCLUDE_DATA("asm/dh1/nonmatchings/ui/text", D_80080F24);
 
-struct ModelHdr;
-extern s16 func_80054C70(struct ModelHdr *m, s32 center);
-extern s16 drawText(s32 x, s32 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
 extern void *D_800A3154;
-extern int lerp12(s32 a, s32 b, s32 t);
 
 void func_80053770(void) {
     s16 i;
@@ -37,19 +34,6 @@ void func_80053770(void) {
         D_801FC098[i] = 30;
     } while (i--);
 }
-
-typedef struct {
-    SVECTOR *v[4];
-    u16 unk10;
-    s16 tri;
-} Unk80053864_Face;
-
-typedef struct {
-    u8 pad0[0xC];
-    u16 count;
-    u8 padE[6];
-    Unk80053864_Face faces[1];
-} Unk80053864_Mesh;
 
 s16 drawText(x, y, text, sx, sy, top, bottom)
     s16 x;
@@ -64,8 +48,8 @@ s16 drawText(x, y, text, sx, sy, top, bottom)
     VECTOR scale;
     SVECTOR rot;
     s32 xy;
-    Unk80053864_Mesh *mesh;
-    Unk80053864_Face *f;
+    LetterMesh *mesh;
+    LetterFace *f;
     PackedG3 *g3;
     PackedG4 *p;
     POLY_FT3 *ft;
@@ -145,7 +129,7 @@ s16 drawText(x, y, text, sx, sy, top, bottom)
             w += 0x17A0;
         }
         mesh = getPackEntry(D_80080F24, c);
-        k = mesh->count;
+        k = (u16)mesh->nfaces;
         f = mesh->faces;
         while (k-- != 0) {
             if (f->tri != 0) {

@@ -11,6 +11,7 @@
 #include "dh1/engine/memcard.h"
 #include "dh1/engine/sound.h"
 #include "dh1/gfx/draw.h"
+#include "dh1/gfx/gte.h"
 #include "dh1/gfx/model.h"
 #include "dh1/level/level_flow.h"
 #include "dh1/main.h"
@@ -55,10 +56,6 @@ INCLUDE_DATA("asm/dh1/nonmatchings/ui/menu", D_80084FA4);
 
 INCLUDE_DATA("asm/dh1/nonmatchings/ui/menu", D_800850B4);
 
-struct ModelHdr;
-extern s16 func_80054C70(struct ModelHdr *m, s32 center);
-extern s16 drawText(s32 x, s32 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
-extern int lerp12(s32 a, s32 b, s32 t);
 
 INCLUDE_SDATA("asm/dh1/nonmatchings/ui/menu", D_800A2B24);
 
@@ -72,25 +69,12 @@ INCLUDE_RODATA("asm/dh1/nonmatchings/ui/menu", D_8007B070);
 
 INCLUDE_RODATA("asm/dh1/nonmatchings/ui/menu", D_8007B090);
 
-typedef struct {
-    SVECTOR *v[4];
-    u16 unk10;
-    s16 tri;
-} Unk80054990_Face;
-
-typedef struct {
-    u8 pad[0xC];
-    u16 count;
-    u8 padE[6];
-    Unk80054990_Face face[1];
-} Unk80054990_Model;
-
-s32 func_80054990(void *data, Unk800692B4_Arg *arg) {
-    Unk80054990_Model *m = (Unk80054990_Model *)data;
+s32 func_80054990(void *data, ModelPos *arg) {
+    LetterMesh *m = (LetterMesh *)data;
     SVECTOR unused;
     SVECTOR rot = D_800A2B24;
     VECTOR scale = D_8007B060;
-    Unk80054990_Face *f;
+    LetterFace *f;
     u32 *ot;
     s16 n;
 
@@ -99,15 +83,15 @@ s32 func_80054990(void *data, Unk800692B4_Arg *arg) {
     }
     D_801C1EC4.vx = arg->x - 0xA0;
     D_801C1EC4.vy = arg->y - 0xB4;
-    D_801C1EC4.vz = arg->val;
+    D_801C1EC4.vz = arg->z;
     PushMatrix();
     func_80070C9C(&D_801FB868, &D_801C1EC4);
     SetTransMatrix(&D_801FB868);
     func_8002384C(&rot, &D_801FB868);
     ScaleMatrix(&D_801FB868, &scale);
     SetRotMatrix(&D_801FB868);
-    f = m->face;
-    n = m->count;
+    f = m->faces;
+    n = (u16)m->nfaces;
     while (n--) {
         if (f->tri != 0) {
             PackedF3 *p = gNextPrim;
@@ -142,27 +126,7 @@ s32 func_80054990(void *data, Unk800692B4_Arg *arg) {
     return -1;
 }
 
-typedef struct {
-    s16 x;
-    s16 y;
-    s16 z;
-    s16 shade;
-} ModelVert;
-
-typedef struct {
-    ModelVert *v[4];
-    s16 unk10;
-    s16 unk12;
-} ModelFace;
-
-typedef struct ModelHdr {
-    u8 pad0[0xC];
-    s32 nfaces;
-    s32 nverts;
-    ModelFace faces[1];
-} ModelHdr;
-
-s16 func_80054C70(ModelHdr *m, s32 center) {
+s16 func_80054C70(LetterMesh *m, s32 center) {
     s16 minx = 0x4000;
     s16 minz = 0x4000;
     s16 maxx = -0x4000;
@@ -170,9 +134,9 @@ s16 func_80054C70(ModelHdr *m, s32 center) {
     s16 maxy = -0x4000;
     s16 miny = 0x4000;
     s32 n = m->nfaces;
-    ModelFace *f = m->faces;
-    ModelVert *verts = (ModelVert *)&m->faces[n];
-    ModelVert *v;
+    LetterFace *f = m->faces;
+    SVECTOR *verts = (SVECTOR *)&m->faces[n];
+    SVECTOR *v;
     s16 width;
     s32 s;
     s32 idx;
@@ -188,12 +152,12 @@ s16 func_80054C70(ModelHdr *m, s32 center) {
         idx = (s32)f->v[3];
         if (idx != -1) {
             f->v[3] = &verts[idx];
-            f->unk12 = 0;
+            f->tri = 0;
         } else {
-            f->v[3] = (ModelVert *)idx;
-            f->unk12 = 1;
+            f->v[3] = (SVECTOR *)idx;
+            f->tri = 1;
         }
-        f->unk10 = 0;
+        f->unused = 0;
         f++;
     }
     center = (s16)center;
@@ -202,90 +166,78 @@ s16 func_80054C70(ModelHdr *m, s32 center) {
     }
     k = m->nverts;
     while (k--) {
-        if (verts[k].x < minx) minx = verts[k].x;
-        if (verts[k].x > maxx) maxx = verts[k].x;
-        if (verts[k].z < minz) minz = verts[k].z;
-        if (verts[k].z > maxz) maxz = verts[k].z;
-        if (verts[k].y < miny) miny = verts[k].y;
-        if (verts[k].y > maxy) maxy = verts[k].y;
+        if (verts[k].vx < minx) minx = verts[k].vx;
+        if (verts[k].vx > maxx) maxx = verts[k].vx;
+        if (verts[k].vz < minz) minz = verts[k].vz;
+        if (verts[k].vz > maxz) maxz = verts[k].vz;
+        if (verts[k].vy < miny) miny = verts[k].vy;
+        if (verts[k].vy > maxy) maxy = verts[k].vy;
     }
     k = m->nverts;
     width = maxx - minx;
     minx = (minx + maxx) >> 1;
     minz = (minz + maxz) >> 1;
     while (k--) {
-        verts[k].x -= minx;
-        verts[k].z -= minz;
+        verts[k].vx -= minx;
+        verts[k].vz -= minz;
     }
     k = m->nverts;
     maxx = (miny + maxy) >> 1;
     while (k--) {
         v = &verts[k];
-        s = ((v->y - miny) * 8) / (maxy - miny);
+        s = ((v->vy - miny) * 8) / (maxy - miny);
         if (s < 0) s = 0;
         if (s > 7) s = 7;
-        v->shade = s;
-        v->y -= maxx;
+        v->pad = s;
+        v->vy -= maxx;
     }
     return width;
 }
 
 void func_80054F48(void) {
     if ((gPadPressed[0] & 0x2000) || (gPadPressed[0] & 0x40)) {
-        D_800A350C->unk1780++;
+        D_800A350C->currentPlayer++;
     }
     if (gPadPressed[0] & 0x8000) {
-        D_800A350C->unk1780--;
+        D_800A350C->currentPlayer--;
     }
-    D_800A350C->unk1780 &= 7;
+    D_800A350C->currentPlayer &= 7;
 }
 
-void func_80054FEC(Unk80054FEC *obj) {
+void func_80054FEC(MenuScreen *obj) {
     s16 i;
 
     obj->unk3A = 0;
     for (i = 0; i < 5; i++) {
-        obj->unk26[i] = 0;
-        obj->unk1C[i] = 0x1000;
+        obj->selected[i] = 0;
+        obj->flash[i] = 0x1000;
     }
-    obj->unk32 = 0;
-    obj->unk26[0] = 2;
-    obj->unk36 = 0;
+    obj->cursor = 0;
+    obj->selected[0] = 2;
+    obj->zoom = 0;
 }
 
-typedef struct {
-    u8 pad0[0x18];
-    s32 unk18;
-} Unk8005503C;
-
-void func_8005503C(Unk8005503C *obj) {
+void func_8005503C(MenuScreen *obj) {
     D_801C1ED6 = 0;
-    obj->unk18 = (s32)D_80084B64;
+    obj->page = (s32)D_80084B64;
     func_80054FEC(obj);
 }
 
-typedef struct {
-    u8 pad0[0x34];
-    s16 unk34;
-    u8 pad36[8];
-    s16 unk3E;
-} Unk8005506C;
-
-void func_8005506C(Unk8005506C *obj) {
-    obj->unk34 = 0;
+void func_8005506C(MenuScreen *obj) {
+    obj->open = 0;
 }
 
-void func_80055074(Unk80055074 *obj, s16 i) {
-    obj->unk18 = D_800A8034[i];
+void func_80055074(MenuScreen *obj, s16 i) {
+    obj->page = D_800A8034[i];
     func_80054FEC(obj);
 }
 
-void func_800550A8(Unk8005506C *obj) {
-    obj->unk3E = -1;
+void func_800550A8(MenuScreen *obj) {
+    obj->closing = -1;
 }
 
-void func_800550B4(Unk8005506C *obj, s32 unused) {
-    obj->unk3E = -1;
+void func_800550B4(MenuScreen *obj, s32 unused) {
+    obj->closing = -1;
     D_800A356C = 2;
 }
 
@@ -347,40 +299,21 @@ void func_800550D8(s16 t, s32 y) {
     gNextPrim = p;
 }
 
-typedef struct {
-    u8 pad0[0x48];
-    struct {
-        u16 unk48;
-        u8 pad4A[2];
-        s32 unk4C;
-        u8 pad50[0x28];
-    } e[1];
-} Unk80055298_Table;
-
-typedef struct {
-    u8 pad0[0x18];
-    Unk80055298_Table *unk18;
-    u8 pad1C[0x16];
-    s16 unk32;
-    u8 pad34[0x12];
-    s16 unk46;
-} Unk80055298;
-
-void func_80055298(Unk80055298 *obj) {
-    Unk80055298_Table *t = obj->unk18;
-    u16 state = t->e[obj->unk32].unk48;
+void func_80055298(MenuScreen *obj) {
+    MenuPage *t = obj->page;
+    u16 state = t->items[obj->cursor].arg;
     s32 params[6];
 
     if (D_800A32AC[0] & 0x2000) {
-        t->e[obj->unk32].unk4C = stepTowards((s16)t->e[obj->unk32].unk4C, 0x1000, 0x80);
+        t->items[obj->cursor].value = stepTowards((s16)t->items[obj->cursor].value, 0x1000, 0x80);
     }
     if (D_800A32AC[0] & 0x8000) {
-        t->e[obj->unk32].unk4C = stepTowards((s16)t->e[obj->unk32].unk4C, 0, 0x80);
+        t->items[obj->cursor].value = stepTowards((s16)t->items[obj->cursor].value, 0, 0x80);
     }
     switch ((s16)state) {
     case 0:
-        setCdVolume(D_800A350C->unk1784 * 4, 0);
-        obj->unk46 = -1;
+        setCdVolume(D_800A350C->musicVolume * 4, 0);
+        obj->cdVolumeSet = -1;
         break;
     case 1:
         if ((gPadPressed[0] & 0x40) || (gPadReleased[0] & 0x8000) || (gPadReleased[0] & 0x2000)) {
@@ -396,40 +329,9 @@ void func_80055298(Unk80055298 *obj) {
     }
 }
 
-typedef struct {
-    char text[0x20];
-    s16 type;
-    u8 pad22[6];
-    s32 unk28;
-    s32 unk2C;
-} Unk8005543C_Item;
-
-typedef struct {
-    s16 x;
-    s16 y;
-    s16 unk4;
-    s16 unk6;
-    char title[0x14];
-    s16 unk1C;
-    u8 pad1E[2];
-    Unk8005543C_Item items[5];
-} Unk8005543C_Def;
-
-typedef struct {
-    u8 pad0[0x18];
-    Unk8005543C_Def *def;
-    s16 flash[5];
-    s16 sel[5];
-    u8 pad30[4];
-    s16 unk34;
-    s16 unk36;
-    u8 pad38[6];
-    s16 unk3E;
-} Unk8005543C;
-
-s16 func_8005543C(Unk8005543C *menu, s32 shadow) {
+s16 func_8005543C(MenuScreen *menu, s32 shadow) {
     s16 sh = shadow;
-    Unk8005543C_Def *def = menu->def;
+    MenuPage *def = menu->page;
     u8 c0[4];
     u8 c1[4];
     u8 unused[4];
@@ -447,17 +349,17 @@ s16 func_8005543C(Unk8005543C *menu, s32 shadow) {
 
     x = def->x;
     y = def->y;
-    sc = (D_800854C0[menu->unk36] * 7) >> 4;
+    sc = (D_800854C0[menu->zoom] * 7) >> 4;
     drawText(D_800A3334 >> 1, y, def->title, sc, 0x600, D_800A2A5C, D_800A2A64);
     y += 0x2C;
     scale = D_800854C0;
     for (i = 0; i < 5; i++) {
-        if (&def->items[i] == NULL || def->items[i].text[0] == 0) {
+        if (&def->items[i] == NULL || def->items[i].name[0] == 0) {
             break;
         }
-        switch (menu->sel[i]) {
+        switch (menu->selected[i]) {
         case 2:
-            menu->sel[i] = 1;
+            menu->selected[i] = 1;
         case 1:
             a = D_800A2A5C;
             b = D_800A2A64;
@@ -479,29 +381,29 @@ s16 func_8005543C(Unk8005543C *menu, s32 shadow) {
         } else {
             menu->flash[i] = 0;
         }
-        sc = (scale[menu->unk36] * def->unk4) >> 12;
-        switch ((u16)def->items[i].type) {
+        sc = (scale[menu->zoom] * def->scaleX) >> 12;
+        switch ((u16)def->items[i].key) {
         case 0xFFFD:
-            D_800A3354 = def->unk1C;
-            h = def->unk6;
-            drawText(x, y, def->items[i].text, sc, h, c0, c1);
-            func_800544A8(x + 4, y + 2, def->items[i].text, sc, h, D_800A2A58, D_800A2A58);
-            drawNumber(x + 0x78, y, D_800A350C->unk1780 + 1, sc, h, c0, c1);
-            func_80054940(x + 0x7C, y + 2, (char *)(D_800A350C->unk1780 + 1), sc, h, D_800A2A58, D_800A2A58);
+            D_800A3354 = def->leftAlign;
+            h = def->scaleY;
+            drawText(x, y, def->items[i].name, sc, h, c0, c1);
+            func_800544A8(x + 4, y + 2, def->items[i].name, sc, h, D_800A2A58, D_800A2A58);
+            drawNumber(x + 0x78, y, D_800A350C->currentPlayer + 1, sc, h, c0, c1);
+            func_80054940(x + 0x7C, y + 2, (char *)(D_800A350C->currentPlayer + 1), sc, h, D_800A2A58, D_800A2A58);
             break;
         case 0xFFFE:
-            drawText(0xA0, y, def->items[i].text, sc, def->unk6, c0, c1);
+            drawText(0xA0, y, def->items[i].name, sc, def->scaleY, c0, c1);
             cur = &D_801C1ED4[10];
-            drawNumber(0xFE, y, *cur, sc, def->unk6, D_800A2A4C, D_800A2A54);
-            if (menu->sel[i] == 1) {
+            drawNumber(0xFE, y, *cur, sc, def->scaleY, D_800A2A4C, D_800A2A54);
+            if (menu->selected[i] == 1) {
                 if (*gPadPressed & 0x2000) {
-                    D_801C1ED4[def->items[i].unk28]++;
+                    D_801C1ED4[def->items[i].arg]++;
                 }
                 if (*gPadPressed & 0x8000) {
-                    D_801C1ED4[def->items[i].unk28]--;
+                    D_801C1ED4[def->items[i].arg]--;
                 }
                 if (*gPadPressed & 0x40) {
-                    params[0] = D_801C1ED4[def->items[i].unk28];
+                    params[0] = D_801C1ED4[def->items[i].arg];
                     params[1] = 0x3FFF;
                     params[2] = 0;
                     params[3] = D_801C1EEC;
@@ -512,25 +414,25 @@ s16 func_8005543C(Unk8005543C *menu, s32 shadow) {
             }
             break;
         case 0xFFFF:
-            D_800A3354 = def->unk1C;
-            drawText(x, y, def->items[i].text, sc, def->unk6, c0, c1);
-            D_800A3354 = def->unk1C;
-            func_800544A8(x + 4, y + 2, def->items[i].text, sc, def->unk6, D_800A2A58, D_800A2A58);
-            if (D_801C1ED4[def->items[i].unk28] != 0) {
-                drawText(0xFE, y, D_800A2B2C, sc, def->unk6, D_800A2A30, D_800A2A48);
-                func_800544A8(0x102, y + 2, D_800A2B2C, sc, def->unk6, D_800A2A58, D_800A2A58);
+            D_800A3354 = def->leftAlign;
+            drawText(x, y, def->items[i].name, sc, def->scaleY, c0, c1);
+            D_800A3354 = def->leftAlign;
+            func_800544A8(x + 4, y + 2, def->items[i].name, sc, def->scaleY, D_800A2A58, D_800A2A58);
+            if (D_801C1ED4[def->items[i].arg] != 0) {
+                drawText(0xFE, y, D_800A2B2C, sc, def->scaleY, D_800A2A30, D_800A2A48);
+                func_800544A8(0x102, y + 2, D_800A2B2C, sc, def->scaleY, D_800A2A58, D_800A2A58);
             } else {
-                drawText(0xFE, y, D_800A2B30, sc, def->unk6, D_800A2A30, D_800A2A3C);
-                func_800544A8(0x102, y + 2, D_800A2B30, sc, def->unk6, D_800A2A58, D_800A2A58);
+                drawText(0xFE, y, D_800A2B30, sc, def->scaleY, D_800A2A30, D_800A2A3C);
+                func_800544A8(0x102, y + 2, D_800A2B30, sc, def->scaleY, D_800A2A58, D_800A2A58);
             }
-            if (menu->sel[i] == 1) {
+            if (menu->selected[i] == 1) {
                 on = 0;
                 if (*gPadPressed & 0x2000) {
-                    D_801C1ED4[def->items[i].unk28] = -1;
+                    D_801C1ED4[def->items[i].arg] = -1;
                     on = -1;
                 }
                 if (*gPadPressed & 0x8000) {
-                    D_801C1ED4[def->items[i].unk28] = 0;
+                    D_801C1ED4[def->items[i].arg] = 0;
                     on = -1;
                 }
                 if (on != 0) {
@@ -546,36 +448,36 @@ s16 func_8005543C(Unk8005543C *menu, s32 shadow) {
             break;
         case 0:
             D_800A3354 = -1;
-            drawText(x, y, def->items[i].text, sc, def->unk6, c0, c1);
+            drawText(x, y, def->items[i].name, sc, def->scaleY, c0, c1);
             if (sh != 0) {
                 D_800A3354 = -1;
-                func_800544A8(x + 4, y + 2, def->items[i].text, sc, def->unk6, D_800A2A58, D_800A2A58);
+                func_800544A8(x + 4, y + 2, def->items[i].name, sc, def->scaleY, D_800A2A58, D_800A2A58);
             }
-            func_800550D8(def->items[i].unk2C, y);
+            func_800550D8(def->items[i].value, y);
             break;
         default:
-            D_800A3354 = def->unk1C;
-            drawText(x, y, def->items[i].text, sc, def->unk6, c0, c1);
+            D_800A3354 = def->leftAlign;
+            drawText(x, y, def->items[i].name, sc, def->scaleY, c0, c1);
             if (sh != 0) {
-                D_800A3354 = def->unk1C;
-                func_800544A8(x + 4, y + 2, def->items[i].text, sc, def->unk6, D_800A2A58, D_800A2A58);
+                D_800A3354 = def->leftAlign;
+                func_800544A8(x + 4, y + 2, def->items[i].name, sc, def->scaleY, D_800A2A58, D_800A2A58);
             }
             break;
         }
         y++;
-        y += (def->unk6 * 15) >> 9;
+        y += (def->scaleY * 15) >> 9;
     }
-    if (menu->unk3E != 0) {
-        if (menu->unk36 > 0) {
-            menu->unk36 -= 0x100;
+    if (menu->closing != 0) {
+        if (menu->zoom > 0) {
+            menu->zoom -= 0x100;
         } else {
-            menu->unk36 = 0;
-            menu->unk34 = 0;
+            menu->zoom = 0;
+            menu->open = 0;
         }
-    } else if (menu->unk36 >= 0x400) {
-        menu->unk36 = 0x400;
+    } else if (menu->zoom >= 0x400) {
+        menu->zoom = 0x400;
     } else {
-        menu->unk36 += 0x100;
+        menu->zoom += 0x100;
     }
     return y;
 }
@@ -604,22 +506,22 @@ void func_80055EE0(void) {
     u8 unused[24];
 }
 
-void func_80055EEC(MenuObj *obj, s16 show, s16 y, s16 canBack) {
-    Menu *m = obj->menu;
+void func_80055EEC(MenuScreen *obj, s16 show, s16 y, s16 canBack) {
+    MenuPage *m = obj->page;
     MenuItem *item = &m->items[obj->cursor];
     s32 params[6];
 
     if (item->key == 0) {
-        func_80055298((Unk80055298 *)obj);
+        func_80055298(obj);
     }
     if (gPadPressed[0] & 0x4000) {
-        obj->state[obj->cursor] = 0;
+        obj->selected[obj->cursor] = 0;
         obj->cursor++;
         if (m->items[obj->cursor].name[0] == 0 || obj->cursor >= 5) {
             obj->cursor = 0;
         }
-        obj->state[obj->cursor] = 2;
-        obj->scale[obj->cursor] = 0x1000;
+        obj->selected[obj->cursor] = 2;
+        obj->flash[obj->cursor] = 0x1000;
         params[0] = 0x1F;
         params[1] = 0x1000;
         params[2] = 0;
@@ -629,7 +531,7 @@ void func_80055EEC(MenuObj *obj, s16 show, s16 y, s16 canBack) {
         func_8004FB78(params);
     }
     if (gPadPressed[0] & 0x1000) {
-        obj->state[obj->cursor] = 0;
+        obj->selected[obj->cursor] = 0;
         obj->cursor--;
         if (obj->cursor == -1) {
             obj->cursor = 4;
@@ -639,8 +541,8 @@ void func_80055EEC(MenuObj *obj, s16 show, s16 y, s16 canBack) {
                 } while (m->items[obj->cursor].name[0] == 0);
             }
         }
-        obj->state[obj->cursor] = 2;
-        obj->scale[obj->cursor] = 0x1000;
+        obj->selected[obj->cursor] = 2;
+        obj->flash[obj->cursor] = 0x1000;
         params[0] = 0x1F;
         params[1] = 0x1000;
         params[2] = 0;
@@ -662,8 +564,8 @@ void func_80055EEC(MenuObj *obj, s16 show, s16 y, s16 canBack) {
         item->func(obj, item->arg);
     }
     if (gPadPressed[0] & 0x10) {
-        if (m != (Menu *)D_80084B64 && canBack && m->back) {
-            func_80055074((Unk80055074 *)obj, m->back);
+        if (m != (MenuPage *)D_80084B64 && canBack && m->back) {
+            func_80055074(obj, m->back);
         }
     }
     if (show) {
@@ -677,23 +579,8 @@ void func_80055EEC(MenuObj *obj, s16 show, s16 y, s16 canBack) {
     }
 }
 
-typedef struct {
-    void *prims[2];
-    void *ends[2];
-    void *bufs[2];
-    u8 *text;
-    u8 pad1C[0x18];
-    s16 unk34;
-    u8 pad36[2];
-    s16 unk38;
-    u8 pad3A[4];
-    s16 unk3E;
-    u8 pad40[6];
-    s16 unk46;
-} Unk800562CC;
-
 void func_800562CC(void) {
-    Unk800562CC *d = (Unk800562CC *)gCurTask->vals;
+    MenuScreen *d = (MenuScreen *)gCurTask->vals;
     u8 c0[4] = {0xFF, 0xC0, 0x80, 0x00};
     u8 c1[4] = {0x80, 0x00, 0x00, 0x00};
     u8 c2[4] = {0x40, 0x20, 0x20, 0x00};
@@ -709,25 +596,25 @@ void func_800562CC(void) {
     if (D_800A2F9C[0] != 0) {
         if (D_800A32AC[0] & 0x100) {
             if (D_800A32AC[0] & 0x800) {
-                d->unk38 += 2;
-                if ((s16)(d->unk38 - 1) > 60) {
-                    func_800550B4((Unk8005506C *)d, 0);
+                d->holdTimer += 2;
+                if ((s16)(d->holdTimer - 1) > 60) {
+                    func_800550B4(d, 0);
                 }
                 return;
             }
-            d->unk38 = 0;
+            d->holdTimer = 0;
             return;
         }
         if (!(gPadPressed[0] & 0x800)) {
-            d->unk38 = 0;
+            d->holdTimer = 0;
             return;
         }
     }
     muteAllVoices();
     setCdVolume(0, 0);
     frame = gFrameIndex;
-    d->unk46 = 0;
-    d->text = D_80084B64;
+    d->cdVolumeSet = 0;
+    d->page = D_80084B64;
     DrawSync(0);
     VSync(0);
     ClearOTagR(gCurOt, 10);
@@ -737,59 +624,59 @@ void func_800562CC(void) {
     }
     cur = gFrameIndex;
     d->prims[0] = gFrameBuffers[cur].prims;
-    d->ends[0] = gFrameBuffers[cur].unk2874;
+    d->sprites[0] = gFrameBuffers[cur].sprites;
     d->bufs[0] = gFrameBuffers[cur].buf;
     d->prims[1] = (u8 *)gFrameBuffers[cur].prims + 0x55F0;
     gFrameIndex = cur ^ 1;
-    d->ends[1] = (u8 *)gFrameBuffers[cur].unk2874 + 0x2710;
+    d->sprites[1] = (u8 *)gFrameBuffers[cur].sprites + 0x2710;
     d->bufs[1] = gFrameBuffers[cur].buf + 0x59D8;
-    d->unk3E = 0;
-    d->unk34 = -1;
-    func_80054FEC((Unk80054FEC *)d);
+    d->closing = 0;
+    d->open = -1;
+    func_80054FEC(d);
     func_80067E20();
     D_800A323C = 0;
-    while (d->unk34 != 0 || gFrameIndex == (s16)frame) {
+    while (d->open != 0 || gFrameIndex == (s16)frame) {
         func_80055D9C();
         func_800201A0();
         D_800A30A4 = d->bufs[gFrameIndex];
-        D_800A31C4 = d->ends[gFrameIndex];
+        D_800A31C4 = d->sprites[gFrameIndex];
         gNextPrim = d->prims[gFrameIndex];
-        D_80084DD0[0] = D_800A350C->unk1784;
-        D_80084DD0[12] = D_800A350C->unk1786;
-        D_80084DD0[36] = D_800A350C->unk1788;
-        y = func_8005543C((Unk8005543C *)d, -1);
-        if (d->unk3E == 0) {
-            func_80055EEC((MenuObj *)d, -1, y, -1);
+        D_80084DD0[0] = D_800A350C->musicVolume;
+        D_80084DD0[12] = D_800A350C->soundVolume;
+        D_80084DD0[36] = D_800A350C->gore;
+        y = func_8005543C(d, -1);
+        if (d->closing == 0) {
+            func_80055EEC(d, -1, y, -1);
         }
-        D_800A350C->unk1784 = D_80084DD0[0];
-        D_800A350C->unk1786 = D_80084DD0[12];
-        D_800A350C->unk1788 = D_80084DD0[36];
-        if (d->unk46 == 0) {
+        D_800A350C->musicVolume = D_80084DD0[0];
+        D_800A350C->soundVolume = D_80084DD0[12];
+        D_800A350C->gore = D_80084DD0[36];
+        if (d->cdVolumeSet == 0) {
             setCdVolume(0, 0);
         }
-        d->unk46 = 0;
+        d->cdVolumeSet = 0;
         if (D_800A2F0C == 9) {
-            d->unk34 = 0;
+            d->open = 0;
         }
         if (gPadPressed[0] & 0x800) {
-            d->unk3E = -1;
+            d->closing = -1;
         }
         if ((s16)func_80067EA0() != 0) {
-            d->unk3E = -1;
+            d->closing = -1;
         }
     }
     func_80055D9C();
     DrawOTag(gCurOt + 0x9FF);
-    D_800A31C4 = gFrameBuffers[(s16)(frame ^ 1)].unk2874;
+    D_800A31C4 = gFrameBuffers[(s16)(frame ^ 1)].sprites;
     for (i = 0; i < 500; i++) {
         SetPolyFT4(D_800A31C4);
         D_800A31C4->code |= 1;
         D_800A31C4++;
     }
     D_800A30A4 = (PackedFT4 *)gFrameBuffers[gFrameIndex].buf;
-    D_800A31C4 = gFrameBuffers[gFrameIndex].unk2874;
+    D_800A31C4 = gFrameBuffers[gFrameIndex].sprites;
     gNextPrim = gFrameBuffers[gFrameIndex].prims;
-    setCdVolume(D_800A350C->unk1784 * 4, 0);
+    setCdVolume(D_800A350C->musicVolume * 4, 0);
     restoreVoiceVolumes(0);
     resumeCdAudio();
     for (k = 0; k < 2; k++) {
@@ -803,22 +690,15 @@ void func_800562CC(void) {
     }
 }
 
-typedef struct {
-    u8 pad0[0x30];
-    s16 unk30;
-    u8 pad32[6];
-    s16 unk38;
-} Unk80056918;
-
 void func_80056918(void) {
-    Unk80056918 *d;
+    MenuScreen *d;
 
-    d = (Unk80056918 *)gCurTask->vals;
-    gCurTask->unk28 = 0xFF;
-    gCurTask->unk29 = 0;
-    gCurTask->unk2A = 0xFF;
+    d = (MenuScreen *)gCurTask->vals;
+    gCurTask->r = 0xFF;
+    gCurTask->g = 0;
+    gCurTask->b = 0xFF;
     d->unk30 = -1;
-    d->unk38 = 0;
+    d->holdTimer = 0;
     D_800A33AC = 0;
     D_800A356C = 0;
     D_800A8038 = D_80084B64;

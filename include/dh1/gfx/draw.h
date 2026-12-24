@@ -11,9 +11,9 @@ extern PackedFT4 *D_800A30A4;
 extern s32 D_800A326C;
 extern s32 D_800A3394;
 
-void func_80030154(Unk8002DB90_Face *f);
-void func_8003072C(Unk8002DB90_Face *f);
-void func_800308F8(Unk8002DB90_Face *f);
-void func_80030EA4(Unk8002DB90_Face *f);
+void func_80030154(Face *f);
+void func_8003072C(Face *f);
+void func_800308F8(Face *f);
+void func_80030EA4(Face *f);
 
 #endif /* DH1_GFX_DRAW_H */

@@ -1,689 +1,439 @@
 #ifndef DH1_OBJECT_H
 #define DH1_OBJECT_H
 
-/* Game objects of DH1. Several types here are partial views of the same
- * object: each matches the way one group of functions reads it. */
+/* Game objects of DH1: characters (Actor), level objects (LevelObject) and
+ * what each kind of them keeps in its own part. */
 
 #include "common.h"
 #include "psyq/libgte.h"
 #include "task.h"
 #include "dh1/vec.h"
+#include "dh1/world.h"
 
+/* Animation state and look of one animated character. The last part picks its
+ * body: texture offsets for each body part, filled from a D_800A30B4 entry. */
 typedef struct {
     u16 prevId;
     u16 id;
-    u8 pad4[2];
+    s16 unk4;
     s16 speed;
     u32 prevTime;
     u32 time;
     u32 blend;
-    u16 unk14;
+    u16 flags; /* 1: hold the last frame */
     u16 blendState;
-    u8 pad18[2];
+    s16 nextFrame;
     u16 blendStep;
-    u16 unk1C;
-    u16 unk1E;
+    u16 headTurn;
+    u16 noBlend; /* the next setAnim cuts instead of blending */
+    u16 headTex;
+    u16 shirtTex;
+    u16 legsTex;
+    u16 shoesTex;
+    u16 overlayTex;
+    s16 unk2A; /* only written */
+    u8 limbWidth;
+    u8 bodyType;
+    s16 unk2E; /* only written */
 } Anim;
 
-typedef struct {
-    s16 x, y, z;
-    char pad6[4];
-    s16 fA;
-    char padC[0xC];
-    s32 f18;
-    s16 f1C;
-    char pad1E[2];
-    s32 f20;
-    char pad24[6];
-    short f2A;
-    short f2C;
-} Obj;
+struct Actor;
 
-typedef struct {
-    SVECTOR rot;
-    u8 pad8[0xA];
-    s16 unk12;
-    u8 pad14[4];
-} Unk80045164_Model;
-
-typedef struct {
-    void *unk0;
-    void *unk4;
-    u8 pad8[4];
-    s16 unkC;
-    s16 unkE;
-    u8 pad10[0xC];
-    s16 unk1C;
-} Unk80045164_54;
-
-typedef struct Unk80045164 {
-    Vec3s pos;
-    u8 pad6[0xA];
-    Unk80045164_Model model;
-    s16 unk28;
-    u8 pad2A[2];
-    s16 state;
-    s16 unk2E;
-    u8 pad30[0x24];
-    Unk80045164_54 *unk54;
-    s16 unk58;
-    s16 unk5A;
-    s16 unk5C;
-    s16 unk5E;
-    s16 unk60;
-    s16 unk62;
-    Anim anim;
-    u8 pad84[0x10];
-    Obj unk94;
-    u8 padC4[6];
-    u8 unkCA;
-    u8 padCB[9];
-    s16 unkD4;
-    s16 unkD6;
-    s16 unkD8;
-    s16 unkDA;
-    u8 padDC[8];
-    s16 unkE4;
-    u8 padE6[2];
-    s16 unkE8;
-    s16 unkEA;
-    s16 unkEC;
-    s16 unkEE;
-    s16 fireDelay;
-    s16 health;
-    s16 unkF4;
-    u8 padF6[0xC];
-    s16 unk102;
-    u8 pad104[0xC];
-    s16 unk110;
-    u8 pad112[2];
-    s16 unk114;
-    u8 unk116;
-    u8 pad117;
-    s16 unk118;
-    u8 pad11A[2];
-    s16 unk11C;
-    u8 pad11E[6];
-    struct Task *unk124;
-    s16 unk128;
-    u8 pad12A[0x22];
-    s16 unk14C;
-    u8 pad14E[6];
-    s16 unk154;
-    s16 unk156;
-    s16 unk158;
-    s16 unk15A;
-    s16 unk15C;
-    s16 unk15E;
-    s16 unk160;
-    s16 unk162;
-} Unk80045164;
-
-typedef struct {
-    s16 x, y, z;
-    u8 pad6[2];
-    s16 unk8;
-    s16 unkA;
-    s16 unkC;
-    u8 padE[2];
-    s16 unk10;
-    s16 unk12;
-    s16 unk14;
-    u8 pad16[2];
-    s32 unk18;
-    s32 unk1C;
-    s32 unk20;
-    u8 pad24[4];
-    s16 unk28;
-    u8 pad2A[2];
-    s16 hit;
-    u8 pad2E[4];
-    s16 floor;
-    s16 unk34;
-    u8 unk36;
-    u8 pad37;
-} Unk800436E4_Probe;
-
-typedef struct {
-    Vec3s pos;
-    u8 pad6[2];
-    Vec3s prev;
-    u8 padE[4];
-    s16 unk12;
-    u8 pad14[0xE];
-    s16 unk22;
-    u8 pad24[0x18];
-    s32 unk3C;
-    s32 unk40;
-    s32 unk44;
-    u8 pad48[4];
-    s16 unk4C;
-    s16 unk4E;
-    s16 unk50;
-    u8 pad52[0x12];
-    Anim anim;
-    u8 pad84[0x50];
-    s16 unkD4;
-} Unk80045EF4;
-
-typedef struct {
-    s16 x;
-    s16 pad2;
-    s16 z;
-    char pad6[0xBE];
-    s16 cell;
-} Unk80031200;
-
-typedef struct {
-    s16 x, y, z;
-    u8 pad6[0x8E];
-    Unk800436E4_Probe probe;
-    u8 padCC[0x88];
-    s16 unk154;
-} Unk8003146C;
-
-typedef struct {
-    s16 x, y, z;
-    u8 pad6[0x4A];
-    s16 unk50;
-    u8 pad52[0x42];
-    Unk800436E4_Probe probe;
-} Unk80031500;
-
+/* A model at a place, as func_80032344 draws it. */
 typedef struct {
     SVECTOR pos;
     SVECTOR rot;
     VECTOR scale;
     u8 *data;
-} Unk80032344;
+} ModelInst;
 
-typedef struct Unk800584A4 {
-    s16 unk0;
-    s16 unk2;
-    s16 unk4;
-    s16 pad6;
-    s16 unk8;
-    s16 unkA;
-    s16 unkC;
-    s16 padE;
-    s32 unk10;
-    s32 unk14;
-    s32 unk18;
-    s32 pad1C;
-    s32 unk20;
-    s16 unk24;
-    s16 unk26;
-    u16 unk28;
-    s16 unk2A;
-    s16 unk2C;
-    s16 unk2E;
-    s16 unk30;
-    u8 pad32[2];
-    s16 unk34;
-    u8 pad36[2];
-    s16 unk38;
-    u8 pad3A[2];
-    s16 unk3C;
-    s16 unk3E;
-    s16 unk40;
-    s16 unk42;
-    s16 unk44;
-    s16 unk46;
-    s16 unk48;
-    s16 unk4A;
-    s16 unk4C;
-    u8 pad4E[2];
-    s16 unk50;
-    u8 pad52[2];
-    s16 unk54;
-    u8 pad56[2];
-    s16 unk58;
-    s16 unk5A;
-    s16 unk5C;
-    u8 pad5E[4];
-    s16 unk62;
-    u8 pad64[0xC];
-    s16 unk70;
-    s16 unk72;
-    s16 unk74;
-    s16 unk76;
-    u8 pad78[4];
-    s16 unk7C;
-    s16 unk7E;
-    s16 unk80;
-    u8 pad82[2];
-    s16 unk84;
-    s16 unk86;
-    s16 unk88;
-    u8 pad8A[2];
-    s16 unk8C;
-    s16 unk8E;
-    s16 unk90;
-    u8 pad92[2];
-    s32 unk94;
-    s32 unk98;
-    s32 unk9C;
-    u8 padA0[6];
-    s16 unkA6;
-    s16 unkA8;
-    u8 padAA[2];
-    s16 unkAC;
-    u8 padAE[4];
-    u8 unkB2;
-    u8 padB3;
-} Unk800584A4;
-
+/* The marker drawn over an enemy that aims at the player, and its close-up view. */
 typedef struct {
-    s16 unk0;
-    s16 unk2;
-    s16 unk4;
-    s16 pad6;
-    s16 unk8;
-    s16 unkA;
-    s16 unkC;
-    s16 padE;
-    s32 unk10;
-    s32 unk14;
-    s32 unk18;
-    s32 pad1C;
-    s32 unk20;
-    u8 pad24[8];
-    s16 unk2C;
-    s16 pad2E;
-    s16 unk30;
-    u8 pad32[0xC];
-    s16 unk3E;
-    s16 unk40;
-    s16 pad42;
-    s16 unk44;
-    s16 pad46;
-    s16 unk48;
-    s16 unk4A;
-    s16 unk4C;
-    u8 pad4E[0x24];
-    s16 unk72;
-    s16 unk74;
-    u8 pad76[6];
-    s16 unk7C;
-    s16 unk7E;
-    s16 unk80;
-    s16 pad82;
-    s16 unk84;
-    s16 unk86;
-    s16 unk88;
-    u8 pad8A[0xA];
-    s32 unk94;
-    s32 unk98;
-    s32 unk9C;
-    u8 padA0[6];
-    s16 unkA6;
-    s16 unkA8;
-} Unk800360C8;
+    struct Actor *target; /* the enemy */
+    struct Actor *victim;
+    u8 pad8[4];
+    s16 timer;
+    s16 active;
+    u8 r, g, b;
+    u8 pad13;
+    s16 x;
+    s16 y;
+    s16 dx;
+    s16 dy;
+    s16 size;
+    s16 slot; /* in D_8007C4FC */
+} AimMarker;
 
-typedef struct {
-    s16 unk0;
-    s16 unk2;
-    s16 unk4;
-    s16 unk6;
-    s32 unk8;
-    s32 unkC;
-    s32 unk10;
-    s16 unk14;
-    s16 unk16;
-    s16 unk18;
-    s16 unk1A;
-    s16 unk1C;
-    s16 unk1E;
-    s16 unk20;
-    s16 unk22;
-    s16 unk24;
-    s16 unk26;
-    s16 unk28;
-    s16 unk2A;
-    u8 unk2C;
-    u8 unk2D;
-    u8 pad2E[0x14];
-    s16 unk42;
-    s16 unk44;
-    s16 unk46;
-    s16 unk48;
-} Obj80024D00;
+/* Below: what an actor is doing. Each kind of actor uses Actor.plan its own way,
+ * starting from the eight values in its spawn record. Events are indexes into
+ * D_800A61B0. */
 
+/* A dead actor. */
 typedef struct {
-    s16 unk0;
-    s16 unk2;
-    s16 unk4;
-    s16 pad6;
-    s16 unk8;
-    s16 unkA;
-    s16 unkC;
-    s16 padE[2];
-    s16 yaw;
-    u8 pad14[0xE];
-    s16 unk22;
-    u8 pad24[4];
-    s16 unk28;
-    u8 pad2A[0x22];
-    s16 unk4C;
-    s16 unk4E;
-    s16 unk50;
-    u8 pad52[2];
-    struct {
-        u8 pad0[0xE];
-        s16 unkE;
-    } *unk54;
-    s16 unk58;
-    u8 pad5A[0xA];
-    u8 unk64[2];
-    s16 unk66;
-    u8 pad68[8];
-    u32 unk70;
-    u8 pad74[0xC];
-    s16 unk80;
-    u8 pad82[0x3C];
-    s16 damage;
-    u8 padC0[0xA];
-    u8 unkCA;
-    u8 padCB[7];
-    s16 unkD2;
-    s16 unkD4;
-    s16 unkD6;
-    s16 unkD8;
-    s16 unkDA;
-    s16 unkDC;
-    s16 unkDE;
-    s16 unkE0;
-    s16 unkE2;
-    s16 unkE4;
-    s16 unkE6;
-    u8 padE8[2];
-    s16 unkEA;
-    s16 unkEC;
-    u8 padEE[2];
-    s16 fireDelay;
-    s16 health;
-    s16 unkF4;
-    u8 padF6[0xE];
-    s16 unk104;
-    u8 pad106[4];
-    s16 unk10A;
-    s16 unk10C;
-    s16 unk10E;
-    u8 pad110[2];
-    s16 unk112;
-    s16 unk114;
-    s16 unk116;
-    s16 unk118;
-    s16 unk11A;
-    u8 pad11C[2];
-    s16 unk11E;
-    s16 unk120;
-    s16 unk122;
-    s16 unk124;
-    s16 unk126;
-    s16 unk128;
-    u8 pad12A[0x28];
-    s16 unk152;
-    u8 pad154[4];
-    s16 unk158;
-    u8 pad15A[2];
-    s16 unk15C;
-    s16 unk15E;
-} Obj80047314;
+    u8 pad0[2];
+    u8 spinTimer; /* the cheat that sends bodies up spinning */
+} DeadPlan;
 
+/* Kinds 7, 9 and 11: walks along a route or wanders. */
 typedef struct {
-    Vec3s pos;
-    u8 pad6[0xA];
-    s16 unk10;
-    s16 unk12;
-    s16 unk14;
-    u8 pad16[0x4C];
-    s16 unk62;
-} Unk800369FC;
+    s16 route; /* wandering: nonzero stands still until it notices the player */
+    s16 cur;
+    s16 dir;
+    s16 endMode; /* 0 turns back, 1 starts over, 2 takes on nextPlan */
+    u8 pad8[2];
+    s16 nextPlan;
+    s16 wait;
+    s16 nextArg;
+    u8 pad10[2];
+    s16 count;
+    u8 path[0x28];
+} PatrolPlan;
 
+/* Kinds 8 and 18: stands and looks around. */
 typedef struct {
-    u8 unk0;
-    u8 unk1;
-    s16 unk2;
-    s16 unk4;
-    s16 unk6;
-    s16 unk8;
-    s16 unkA;
-    s16 unkC;
-    s16 unkE;
-    u8 pad10[0x12];
-    s16 unk22;
-    u8 pad24[0x1A];
-    s16 unk3E;
-    u8 pad40[2];
-    s16 unk42;
-} Unk8005B554_114;
+    s16 heading;
+    s16 event; /* set by its death */
+    u8 pad4[0xC];
+    s16 angle; /* of the last noise */
+    s16 state;
+    s16 target; /* kind 18: the hostage it aims at, in D_801C08F8 */
+} LookoutPlan;
 
-/* What an enemy is doing: the part of EnemyObj from 0x114. */
+/* Kind 3: a lookout that starts to wander when timer runs out. */
 typedef struct {
-    s16 unk0;
-    s16 unk2;
-    s16 unk4;
-    s16 unk6;
-    s16 unk8;
+    s16 timer;
+    u8 pad2[0xE];
+    s16 angle;
+    s16 state;
+    u8 pad14[0x2A];
+    s16 heading;
+} SentryPlan;
+
+/* Kind 2: goes for the player until timer runs out. */
+typedef struct {
+    s16 timer;
+    s16 unk2; /* only written */
+    s16 waiting; /* stands still until it notices the player */
+} HuntPlan;
+
+/* Kinds 1 and 4: a captor and its hostage, or a hostage alone. */
+typedef struct {
+    s16 route; /* -1 for none */
+    s16 look; /* captor: index of its hostage in D_800A30B4; hostage alone: pose */
+    s16 event; /* hostage: set when freed; captor: frames until it shoots */
+    s16 betrays; /* captor: event set by its hostage; hostage: nonzero turns on the player */
+    s16 shoutTimer; /* captor: route its hostage takes once freed */
     u8 padA[2];
-    s16 unkC;
-    s16 unkE;
-    struct Task *unk10;
+    s16 leaves; /* leaves the level at the end of its route */
+    s16 slot; /* in D_801C08F8 */
+    struct Task *partner;
     s16 count;
     s16 state;
     u8 path[0x20];
-    s16 unk38;
-    s16 unk3A;
-    s16 unk3C;
-    s16 unk3E;
-} EnemyPlan;
+    s16 freed;
+    s16 killed;
+    s16 color; /* on the radar */
+    s16 stop; /* waits for its partner to catch up */
+} CaptivePlan;
 
-/* An enemy's object, 0x164 bytes; func_80047B68 copies a whole one. It shares
- * its first part, up to unkF4, with PlayerObj. */
+/* Kinds 6, 12 and 15 to 17: a boss. */
 typedef struct {
-    s16 x;
-    s16 y;
-    s16 z;
-    u8 pad6[2];
-    s16 unk8;
-    s16 unkA;
-    s16 unkC;
-    u8 padE[4];
-    s16 yaw;
-    u8 pad14[0xE];
-    s16 unk22;
-    u8 pad24[4];
-    s16 unk28;
-    u8 pad2A[0xE];
-    u8 *unk38;
-    s16 unk3C;
-    u8 pad3E[2];
-    s16 unk40;
-    u8 pad42[2];
-    s16 unk44;
-    u8 pad46[6];
-    s16 unk4C;
-    s16 unk4E;
-    s16 unk50;
-    u8 pad52[0x10];
-    s16 unk62;
-    Anim anim;
-    s16 unk84;
-    s16 unk86;
-    s16 unk88;
-    s16 unk8A;
-    s16 unk8C;
-    u8 pad8E[3];
-    u8 unk91;
-    u8 pad92[2];
-    s16 unk94;
-    u8 pad96[2];
-    s16 unk98;
-    u8 pad9A[0x12];
-    s32 unkAC;
-    u8 padB0[0xE];
-    s16 damage;
-    u8 padC0[0xA];
-    u8 unkCA;
-    u8 unkCB;
-    u8 padCC[6];
-    s16 unkD2;
-    s16 unkD4;
-    s16 unkD6;
-    s16 unkD8;
-    s16 unkDA;
-    s16 unkDC;
-    u8 padDE[4];
-    s16 unkE2;
-    s16 unkE4;
-    s16 unkE6;
-    s16 unkE8;
-    s16 unkEA;
-    u8 padEC[6];
-    s16 health;
-    s16 unkF4;
-    u8 padF6[0xC];
-    s16 unk102;
-    u8 pad104[0x10];
-    EnemyPlan sub;
-    s16 unk154;
-    u8 pad156[2];
-    s16 unk158;
-    s16 unk15A;
-    u8 pad15C[2];
-    s16 unk15E;
-    s16 unk160;
-    u8 pad162[2];
-} EnemyObj;
+    u16 route;
+    s16 unk2; /* only written */
+    s16 unk4;
+    u8 pad6[8];
+    s16 wait;
+    s16 state; /* 0 travels, 1 closes in, 2 attacks, 3 turns to a noise */
+    s16 absent; /* bodyguards that are not in place */
+    s16 lost; /* bodyguards killed since the last frame */
+    s16 guards;
+    s16 orders; /* 1 wander, 2 and 5 go for the player, 3 follow path */
+    s16 count;
+    s16 regroupTime;
+    s16 baseOrders;
+    s16 lossOrders; /* what to do when a bodyguard is killed */
+    u8 path[0x1E];
+} BossPlan;
 
-/* The player's object (D_801F7D50.unk0->vals). */
+/* Kind 10: a bodyguard, which keeps its place around a boss. */
 typedef struct {
-    s16 x;
-    s16 y;
-    s16 z;
-    u8 pad6[2];
-    s16 prevx;
-    s16 prevy;
-    s16 prevz;
-    u8 padE[2];
-    s16 unk10;
-    u16 yaw;
-    s16 unk14;
-    u8 pad16[0x16];
+    s16 unk0; /* only written */
     s16 state;
-    s16 unk2E;
-    s16 unk30;
-    s16 unk32;
-    u16 unk34;
-    u8 pad36[6];
-    s32 unk3C;
-    u8 pad40[4];
-    s32 unk44;
-    u8 pad48[4];
-    s16 unk4C;
-    s16 unk4E;
-    s16 unk50;
-    u8 pad52[0x10];
-    s16 unk62;
+    s16 stuckLimit;
+    s16 maxSpeed;
+    u8 pad8[2];
+    s16 stuckCount;
+    s16 restTimer;
+    u8 padE[2];
+    struct Actor *leader;
+    s16 radius;
+    s16 angle;
+    s16 dead;
+    s16 nearest; /* the one closest to the player */
+    s16 away;
+    s16 needsPlace; /* not in D_801D20CC yet */
+} GuardPlan;
+
+/* The player. */
+typedef struct {
+    u8 deathTimer;
+    u8 pad1;
+    s16 safeTimer; /* no damage while it runs */
+    s16 hurtVoice; /* the next hit plays the voice line */
+    s16 footstep;
+    s16 throwVoiceCount;
+    s16 canReload;
+    s16 reloadTimer;
+    s16 reloading;
+    u8 pad10[0x12];
+    s16 unk22; /* only written */
+    u8 pad24[0x1A];
+    s16 blinkTimer; /* after losing a life: blinks, enemies ignore it */
+} PlayerPlan;
+
+/* Every character: the player, enemies, hostages and bosses. Also used for
+ * things that are spawned with them. */
+typedef struct Actor {
+    SVECTOR pos;
+    SVECTOR prevPos;
+    SVECTOR rot;
+    SVECTOR unk18;
+    SVECTOR targetRot;
+    s16 kind;
+    u8 pad2A[2];
+    s16 state;
+    s16 fallSpeed;
+    s16 airTime;
+    s16 throwTimer;
+    s16 throwYaw;
+    u8 pad36[2];
+    u8 *controls;
+    VECTOR vel; /* localVel turned by rot */
+    SVECTOR localVel;
+    AimMarker *marker;
+    s16 markerZoom;
+    s16 swayX;
+    s16 swayY;
+    s16 swayXStep;
+    s16 swayYStep;
+    s16 slot; /* in D_801FBDC8 */
     Anim anim;
-    u8 pad84[0x10];
-    s16 probex;
-    s16 probey;
-    s16 probez;
-    u8 pad9A[4];
-    s16 unk9E;
-    u8 padA0[4];
-    s16 unkA4;
-    s16 unkA6;
-    s16 unkA8;
-    u8 padAA[6];
-    s32 unkB0;
-    u8 padB4[8];
-    s16 unkBC;
-    s16 damage;
-    s16 unkC0;
-    u8 padC2[4];
-    s16 unkC6;
-    s16 unkC8;
-    u8 padCA[4];
+    Collider box;
+    s16 snapYaw;
     s16 turnRate;
-    u8 padD0[0x20];
+    u8 padD0[2];
+    s16 pathSpeed;
+    s16 pathPos; /* 0 at fromNode, 0x1000 at toNode */
+    s16 fromNode;
+    s16 toNode;
+    s16 stuckTime;
+    s16 goalNode;
+    s16 offsetX;
+    s16 offsetZ;
+    s16 lookTimer;
+    s16 seesPlayer;
+    s16 routeIndex;
+    s16 stuckCount;
+    s16 pathTimer; /* no new path is made while it runs */
+    s16 burst;
+    s16 shotFired;
     s16 fireDelay;
     s16 health;
     s16 weapon;
     s16 ammo;
     s16 grenades[3];
-    s16 unkFE;
-    s16 unk100;
-    u8 pad102[0x12];
-    Unk8005B554_114 unk114;
-} PlayerObj;
+    s16 grenadeType;
+    s16 armour;
+    s16 drop; /* item it leaves when it dies */
+    s16 headYaw;
+    s16 headTarget;
+    s16 headTimer;
+    s16 sightAngle;
+    s16 hearRange;
+    s16 noticeTimer;
+    s16 aimBlend;
+    s16 startYaw;
+    union {
+        s16 args[8];
+        u8 bytes[16];
+        DeadPlan dead;
+        PatrolPlan patrol;
+        LookoutPlan lookout;
+        SentryPlan sentry;
+        HuntPlan hunt;
+        CaptivePlan captive;
+        BossPlan boss;
+        GuardPlan guard;
+        PlayerPlan player;
+        ModelInst model;
+    } plan;
+    s16 hidden; /* was not drawn in the last frame */
+    s16 fired;
+    s16 stunTimer;
+    s16 female;
+    s16 clearShot; /* no other enemy in the way */
+    s16 unk15E; /* only written */
+    s16 stuckLimit;
+    s16 lastNode;
+} Actor;
 
-typedef struct {
-    s16 x;
-    s16 y;
-    s16 z;
-    char pad6[2];
-    s16 unk8;
-    s16 unkA;
-    s16 unkC;
-    char padE[2];
-    s16 unk10;
-    s16 state;
-    s16 unk14;
-    s16 id;
-    s16 unk18;
-    s16 unk1A;
-} Unk800A7A20;
+/* Below: what a level object keeps between its position and its box, by type. */
 
+/* Types 0 to 0x2F: a wall panel, drawn as one quad. */
 typedef struct {
-    s16 unk0;
-    u8 pad2[2];
-    s16 unk4;
-    u8 pad6[0x16];
-} Unk800A7A28;
+    SVECTOR *v[4];
+    s16 tex; /* offset from D_800A3154 */
+    s16 clut; /* in the high byte */
+    SVECTOR corner[4];
+    s16 paired; /* the next object is its other half */
+    s16 strength; /* 0 breaks at the first hit, 1 after 15, others never */
+} WallPanel;
 
+/* The sliding doors of a lift. */
 typedef struct {
-    SVECTOR *parts[4];
+    s16 unk0; /* only written */
+    s16 side;
+    u8 pad4[4];
+    s16 bothSides; /* has a second pair of doors behind */
+    u16 width; /* how far they are closed: 0 to 0x1F */
+    SVECTOR corner[8];
+    s16 passable; /* the frame no longer blocks */
+} LiftDoors;
+
+/* A door that swings when pushed. The second set of values is its start. */
+typedef struct {
+    s16 state; /* 1 swings, 5 stays open */
+    s16 dir;
+    s16 angle;
+    s16 unk6;
+    s16 startState;
+    s16 startDir;
+    s16 startAngle;
+    s16 startYaw;
+    SVECTOR *v[4];
+    u8 pad20[4];
+    SVECTOR corner[4];
+} SwingDoor;
+
+/* Blows up in three stages, each after enough damage. */
+typedef struct {
+    SVECTOR *v[4];
     u8 pad10[4];
     SVECTOR part[4];
-    u8 pad34[0x12];
-    s16 unk46;
-    s16 unk48;
+    u8 pad34[0x10];
+    s16 timer;
+    s16 damage;
+    s16 state;
     s16 type;
-} Unk800358F0_Parts;
+} Explosive;
+
+/* A second model whose faces fall off one at a time when hit. */
+typedef struct {
+    u8 *model;
+    s16 used[10];
+    s16 count;
+    s16 timer; /* no face falls while it runs */
+    s16 shake;
+    s16 hasFaces;
+    s16 left;
+} ShedFaces;
+
+/* A lamp and its glow. */
+typedef struct {
+    s16 phase;
+    s16 flicker;
+    u8 pad4[2];
+    s16 size;
+    u8 r, g, b;
+    u8 padB;
+    s16 state; /* 0 hangs still, 1 swings, 2 stops, 999 glows without swinging */
+    s16 swingX;
+    s16 swingZ;
+} Lamp;
+
+/* A table that tips over when hit. */
+typedef struct {
+    s16 homeX;
+    u8 pad2[2];
+    s16 homeZ;
+    u8 pad6[2];
+    s16 tippedX;
+    u8 padA[2];
+    s16 tippedZ;
+    u8 padE[2];
+    s16 progress; /* 0x1000 when it lies on its side */
+    s16 dir;
+    s16 state; /* 0 stands, 1 falls, 2 lies */
+    s16 speed;
+    s16 homeY;
+    s16 tilt;
+    s16 bounces;
+    s16 wrecked;
+    s16 model;
+} Table;
 
 typedef struct {
+    s16 item;
+    s16 model;
+    s16 event; /* index into D_800A61D0, 0 for none */
+} Pickup;
+
+/* An object placed in the level: the entries of D_800A3564. */
+typedef struct LevelObject {
     SVECTOR pos;
     SVECTOR rot;
-    s32 scale[3];
-    u8 pad1C[4];
-    s32 unk20;
-    u8 pad24[4];
-    u16 unk28;
-    u8 pad2A[2];
-    Unk800358F0_Parts sub;
-    u8 pad78[4];
-    SVECTOR unk7C;
-    SVECTOR unk84;
-    u8 pad8C[8];
-    s32 unk94;
-    s32 unk98;
-    s32 unk9C;
-    u8 padA0[6];
-    s16 unkA6;
-    s16 unkA8;
-    u8 padAA[0xA];
-} Unk800358F0_Body;
+    VECTOR scale;
+    u8 *model;
+    s16 col;
+    s16 row;
+    u16 type; /* type in the high byte, variant in the low one */
+    s16 active;
+    union {
+        WallPanel panel;
+        LiftDoors lift;
+        SwingDoor door;
+        Explosive explosive;
+        ShedFaces shed;
+        Lamp lamp;
+        Table table;
+        Pickup pickup;
+        s16 spin;
+        s16 timer;
+        u8 bytes[0x50];
+    } part;
+    Collider box;
+} LevelObject;
 
+/* A character to spawn, in D_800A2F1C. */
 typedef struct {
-    u8 pad0[0xA];
-    s16 unkA;
-    u8 padC[0x40];
-    s16 unk4C;
-} Unk8003D280_Door;
+    u8 kind;
+    u8 look; /* in D_800A30B4 */
+    u8 armour; /* in steps of 5 */
+    u8 weapon; /* plus one */
+    u8 drop;
+    u8 pathSpeed;
+    u8 health; /* minus one */
+    u8 pad7[2];
+    u8 aimBlend; /* index into D_800A2AB0 */
+    u8 grenadeType; /* plus one */
+    u8 grenades;
+    s16 args[8]; /* for Actor.plan */
+} SpawnRecord;
 
+/* Spawns a group of characters once its condition holds: D_800A3474. */
+typedef struct {
+    s16 type; /* the condition; 0x40 waits for room, 0x80 is done */
+    u16 arg;
+    s16 node;
+    s16 entry; /* 1 and 2: by lift, from below and from above */
+    s16 once;
+    s16 reset;
+    s16 dir;
+    s16 formation;
+    s16 ids[8]; /* in D_800A2F1C, -1 for none */
+} SpawnTrigger;
+
+/* A group on its way into the level, with its lift if it takes one. */
 typedef struct {
     SVECTOR center;
     SVECTOR pos[8];
@@ -692,103 +442,67 @@ typedef struct {
     s16 count;
     u8 pad9A[2];
     s16 node;
-    s16 unk9E;
-    s16 unkA0;
-    s16 unkA2;
-    s16 unkA4;
+    s16 floorY;
+    s16 state; /* 0 lift arrives, 1 opens, 2 waits, 3 closes, 4 leaves */
+    s16 height; /* of the lift over floorY; also counts frames */
+    s16 model;
     u8 padA6[2];
-    Unk8003D280_Door *unkA8;
-    Unk800358F0_Body body[2];
-    s16 unk214;
-    s16 unk216;
-    s16 unk218;
-    s16 unk21A;
-    s16 unk21C;
-    s16 unk21E;
-    s32 unk220;
-} Unk8003D280;
+    LiftDoors *doors;
+    LevelObject body[2]; /* the lift and what it carries */
+    s16 unk214; /* only written */
+    s16 unk216; /* only written */
+    s16 speed;
+    s16 startHeight;
+    s16 isExit;
+    s16 radius; /* of the rings that mark an exit */
+    s32 voice;
+} SpawnGroup;
 
+/* The last ten bodies left lying in the level. */
 typedef struct {
-    u8 *data;
-    s16 used[10];
-    s16 count;
-    s16 timer;
-    s16 state;
-    s16 pad1E;
-    s16 left;
-} Unk8003516C_Faces;
+    SVECTOR pos[10];
+    s16 yaw[10];
+    s16 headTex[10];
+    s16 shirtTex[10];
+    s16 legsTex[10];
+    s16 shoesTex[10];
+    s16 overlayTex[10];
+    s16 bodyType[10];
+    s16 serial[10]; /* the lowest is replaced first */
+    u8 animId[10];
+    u8 active[10];
+    s16 unk104; /* only written */
+    s16 nextSerial;
+} BodyList;
 
-typedef struct {
-    s16 x;
-    s16 y;
-    s16 z;
-    s16 pad6;
-    s16 rx;
-    s16 ry;
-    s16 rz;
-    s16 padE;
-    s32 unk10;
-    s32 unk14;
-    s32 unk18;
-    u8 pad1C[0x10];
-    Unk8003516C_Faces faces;
-} Unk8003516C;
-
+/* Noises that enemies can hear. */
 typedef struct {
     SVECTOR pos[20];
-    s16 unkA0[20];
-    s16 unkC8[20];
+    s16 loudness[20];
+    s16 timer[20];
     s16 count;
-} Unk80056ADC;
+} NoiseList;
 
+/* Something in flight, or one cell of a blast: D_800A7A20. */
 typedef struct {
-    s16 used;
-    u16 timer;
-    s16 pad4;
-    s16 state;
-    u8 pad8[0x18];
-} Unk8003BFA8_Entry;
-
-typedef struct {
-    u8 pad0[0x14];
-    s16 unk14;
-    u8 pad16[6];
-    s16 unk1C;
-    u8 pad1E[0x12];
-} Unk8005E91C_Anim;
-
-typedef struct {
-    u16 prevId;
-    u16 id;
-    u8 pad4[2];
-    s16 speed;
-    u32 prevTime;
-    u32 time;
-    u32 blend;
-    u16 unk14;
-    u16 blendState;
-    s16 unk18;
-    u16 blendStep;
-    u16 unk1C;
-    u16 unk1E;
-    u16 unk20;
-    u16 unk22;
-    u16 unk24;
-    u16 unk26;
-    u16 unk28;
-    u8 pad2A[2];
-    u8 unk2C;
-    u8 unk2D;
-} Unk80024EA0_Anim;
+    SVECTOR pos;
+    SVECTOR vel; /* blast: vx and vz are the cell's place in it */
+    s16 timer;
+    s16 active;
+    s16 yaw;
+    s16 owner; /* slot in D_801FBDC8 */
+    s16 kind; /* 0 bullet, 1 blast, 2 explodes on impact */
+    s16 damage;
+} Shot;
 
 typedef struct {
     s16 v[4];
-} Unk800358F0_Tbl;
+} PairOffsets;
 
 typedef struct {
     u8 code[16];
     void (*func)(s16 arg);
     s16 arg;
-} Unk80085388;
+} CheatCode;
 
 #endif /* DH1_OBJECT_H */

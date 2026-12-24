@@ -13,9 +13,9 @@ extern s16 D_800A3464;
 extern s16 D_800A7F98[];
 
 void func_800390B8(void);
-s16 func_80039458(Unk80045164 *obj);
-void func_80039518(Unk80045EF4 *obj);
-void func_80039584(Unk80045164 *obj);
+s16 func_80039458(Actor *obj);
+void func_80039518(Actor *obj);
+void func_80039584(Actor *obj);
 s16 func_800395C0(s16 a, s16 b);
 void func_8003961C(void);
 

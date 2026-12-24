@@ -5,29 +5,25 @@
 
 #include "common.h"
 #include "psyq/libgte.h"
+#include "dh1/prim.h"
 
 typedef struct {
-    u8 pad0[0x12];
-    u16 flags;
-} Unk80032344_Face;
-
-typedef struct {
-    Unk80032344_Face *faces;
-    void (*unk4)();
-    u8 unk8;
-    u8 unk9;
-    s16 unkA;
+    ModelFace *faces;
+    void (*handler)(); /* updates and draws the level object in the cell */
+    u8 distant;
+    u8 pad9;
+    s16 object; /* in D_800A3564 */
 } GridCell;
 
 typedef struct {
-    s16 unk0;
+    s16 unk0; /* only written */
     u16 x;
     u16 z;
     u16 w;
     u16 h;
-    u16 unkA;
-    u16 unkC;
-    u16 unkE;
+    u16 width; /* w and h in units */
+    u16 depth;
+    u16 heightsPerRow;
     u8 pad10[4];
     s32 nfaces;
     s32 nverts;
@@ -40,95 +36,74 @@ typedef struct {
 typedef struct {
     s32 end;
     u8 pad4[0xDC24];
-} Unk800AA8EC;
+} FrameLimit;
 
+/* A box that collides with walls and other boxes. x/y/z is the middle of its
+ * floor; w and d are half sizes. push and hit add up over a frame. */
 typedef struct {
     s16 x;
     s16 y;
     s16 z;
-    char pad6[4];
-    s16 unkA;
-    char padC[4];
-    s16 unk10;
-    s16 unk12;
-    s16 unk14;
-    char pad16[2];
-    s32 unk18;
-    s32 unk1C;
-    s32 unk20;
-    char pad24[4];
-    s16 unk28;
-    s16 unk2A;
-    s16 unk2C;
-    s16 unk2E;
-    char pad30[2];
-    s16 unk32;
-    s16 unk34;
-    s8 unk36;
-    u8 unk37;
-} Unk80041178;
+    u8 pad6[2];
+    SVECTOR rot; /* only vy is used, and runs the other way from an actor's yaw */
+    SVECTOR push;
+    s32 w;
+    s32 h;
+    s32 d;
+    u8 pad24[4];
+    s16 passive; /* does not count as a hit on the other box */
+    s16 damage; /* received; negative when stunned */
+    s16 hit;
+    s16 turn; /* added to rot.vy when pushed */
+    s16 cell; /* map cell, from func_80031200 */
+    s16 floor;
+    s16 power; /* damage it does to what it touches */
+    u8 attacker; /* slot of the last actor to damage it */
+    u8 owner; /* slot of the actor it belongs to */
+} Collider;
 
 typedef struct {
     s16 id;
     s16 pad2;
-    Unk80041178 *obj;
-} Unk80041178Entry;
+    Collider *obj;
+} ColliderEntry;
 
 typedef struct {
     s16 count;
     s16 pad2;
-    Unk80041178Entry entries[1];
-} Unk80041178List;
-
-typedef struct {
-    s16 x;
-    s16 y;
-    s16 z;
-    u8 pad6[4];
-    s16 angle;
-    u8 padC[4];
-    s16 unk10;
-    u8 pad12[2];
-    s16 unk14;
-    u8 pad16[2];
-    s32 w;
-    s32 h;
-    s32 d;
-    u8 pad24[6];
-    s16 unk2A;
-    s16 unk2C;
-    u8 pad2E[8];
-    s8 unk36;
-    u8 pad37;
-} Unk800418DC;
+    ColliderEntry entries[1];
+} ColliderList;
 
 typedef struct {
     s32 x;
     s32 z;
-} Unk800385F4_Pt;
+} PointXZ;
 
 typedef struct {
     s16 x;
     s16 z;
-    s16 unk4;
+    s16 dist;
     s16 links[4];
-    s16 unkE[4];
-    s16 unk16;
-    s16 unk18;
-    s16 unk1A;
-    s16 unk1C;
-    s16 unk1E;
+    s16 liftYaw;
+    s16 liftModel;
+    s16 liftY;
+    s16 liftBusy;
+    s16 type; /* 2 exit, 3 lift */
+    s16 id; /* of an exit or a lift: D_800A7F98 */
+    s16 mark;
+    s16 from;
+    s16 object; /* the lift's doors, in D_800A3564 */
 } PathNode;
 
+/* The look of a character: texture offsets for Anim. */
 typedef struct {
-    s16 unk0;
-    s16 unk2;
-    s16 unk4;
-    s16 unk6;
-    s16 unk8;
-    u8 unkA;
-    u8 padB;
-} Unk800A30B4;
+    s16 headTex;
+    s16 shirtTex;
+    s16 legsTex;
+    s16 shoesTex;
+    s16 overlayTex;
+    u16 bodyType;
+} CharacterLook;
 
 typedef struct {
     u8 u0, v0;
@@ -146,24 +121,27 @@ typedef struct {
     u16 clut2;
     u16 pad1A;
     u16 cluts[8];
-} Unk8003FD70_Tex;
+} TexInfo;
 
+/* Progress of the task that loads a level (func_8003F9F8). */
 typedef struct {
-    s16 unk0;
-    s16 unk2;
+    s16 step;
+    s16 index;
     s16 unk4;
-    s16 unk6;
-    s16 unk8;
-    s16 unkA;
-    s16 unkC;
-    s16 unkE;
-    s16 unk10;
-    s16 unk12;
-    Unk8003FD70_Tex *unk14;
-    u16 *unk18;
-    u16 *unk1C;
-    u8 *unk20;
-} Unk8003FD70;
+    s16 texIndex;
+    s16 pageX;
+    s16 pageY;
+    s16 clutX;
+    s16 clutY;
+    s16 pages;
+    s16 cluts;
+    TexInfo *tex;
+    u16 *texClut;
+    u16 *palette;
+    u8 *pixels;
+    s16 *models;
+    u16 *objects;
+} LevelLoader;
 
 typedef struct {
     void *p;
@@ -173,6 +151,6 @@ typedef struct {
 typedef struct {
     s16 x0, z0, x1, z1;
     u16 next;
-} Unk8008041C_Wall;
+} PanelShape;
 
 #endif /* DH1_WORLD_H */

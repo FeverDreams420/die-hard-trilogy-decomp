@@ -10,6 +10,7 @@
 #include "dh1/vec.h"
 #include "dh1/actor/character.h"
 #include "dh1/actor/enemy.h"
+#include "dh1/actor/spawn.h"
 #include "dh1/effect/effect.h"
 #include "dh1/engine/sound.h"
 #include "dh1/engine/task.h"
@@ -37,22 +38,15 @@ extern s32 D_801C0B08;
 extern u16 D_801C0B10;
 extern u16 D_801C0B14;
 extern s32 D_801C0B2C;
-extern void *D_801F7D7C;
+extern struct Task *D_801F7D7C;
 void func_8004BE44();
 s16 func_8004BE4C(void *item);
 void func_8004BED8(s16 i);
 void func_8004E04C();
 
 INCLUDE_DATA("asm/dh1/nonmatchings/effect/effect", D_80080DA0);
-void removeCurrentTask(void);
-extern MATRIX *func_80023660(SVECTOR *r, MATRIX *m);
 extern void *D_800A3154;
-extern int lerp12(s32 a, s32 b, s32 t);
-s16 advanceAnim(Anim *anim);
 int abs(int);
-extern void func_8004ACD4(SVECTOR *pos);
-extern void func_8003E384(Unk80045164 *obj);
-extern s32 func_8004BF0C(Vec3s *pos);
 
 int func_8004A7C4(int a, int b, int c) {
     int t;
@@ -65,23 +59,24 @@ int func_8004A7C4(int a, int b, int c) {
     return a + t;
 }
 
+/* A burst of twelve puffs: an explosion, or a gas grenade's green cloud. */
 typedef struct {
     SVECTOR pos[12];
-    s16 unk60;
+    s16 unk60; /* only written */
     s16 pad62;
-    s32 unk64[12];
-    s32 unk94[12];
-    s16 unkC4[12];
-    s16 unkDC[12];
-    s16 unkF4[12];
-    s16 unk10C[12];
-    s16 unk124[12];
-    s16 unk13C[12];
-} Unk8004ACD4;
+    s32 size[12];
+    s32 stretch[12]; /* upwards */
+    s16 stretchSpeed[12];
+    s16 angle[12];
+    s16 spin[12];
+    s16 life[12];
+    s16 pad124[12];
+    s16 rise[12];
+} SmokeBurst;
 
 void func_8004A7E8(void) {
-    s32 end = (s32)gFrameBuffers[gFrameIndex].unk2874;
-    Unk8004ACD4 *d = (Unk8004ACD4 *)gCurTask->vals;
+    s32 end = (s32)gFrameBuffers[gFrameIndex].sprites;
+    SmokeBurst *d = (SmokeBurst *)gCurTask->vals;
     SVECTOR unused;
     s16 sxy[2];
     s16 done;
@@ -103,28 +98,28 @@ void func_8004A7E8(void) {
     SetTransMatrix(&D_801C0B64);
     prim = gNextPrim;
     for (; i < 12; i++) {
-        if (d->unk10C[i] != 0) {
-            d->unk10C[i]--;
+        if (d->life[i] != 0) {
+            d->life[i]--;
             done = 0;
             D_800A326C = z = RotTransPers(&d->pos[i], (s32 *)sxy, &D_800A2EFC, &D_800A3394);
             if (z >= 0x20 && sxy[1] >= -100 && sxy[1] <= 300 && sxy[0] >= -160 && sxy[0] <= 480 && z <= 5000) {
-                d->pos[i].vy += d->unk13C[i];
-                if (d->unkC4[i] > 0) {
-                    d->unk94[i] += d->unkC4[i];
-                    d->unkC4[i] -= d->unkC4[i] / 20;
+                d->pos[i].vy += d->rise[i];
+                if (d->stretchSpeed[i] > 0) {
+                    d->stretch[i] += d->stretchSpeed[i];
+                    d->stretchSpeed[i] -= d->stretchSpeed[i] / 20;
                 } else {
-                    d->unk94[i] -= 0x20;
+                    d->stretch[i] -= 0x20;
                 }
-                d->unkDC[i] += d->unkF4[i];
+                d->angle[i] += d->spin[i];
                 if ((s32)prim < end) {
-                    sx = D_800854C0[d->unkDC[i] & 0xFFF] * d->unk64[i];
-                    sz = D_800854C0[(d->unkDC[i] + 0x400) & 0xFFF] * d->unk64[i];
+                    sx = D_800854C0[d->angle[i] & 0xFFF] * d->size[i];
+                    sz = D_800854C0[(d->angle[i] + 0x400) & 0xFFF] * d->size[i];
                     dx = (sx >> 12) * D_800A33B4 / D_800A326C;
                     dz = (sz >> 12) * D_800A33B4 / D_800A326C;
-                    prim->y0 = func_8004A7C4(sxy[1], dx, d->unk94[i]);
-                    prim->y1 = func_8004A7C4(sxy[1], dz, d->unk94[i]);
-                    prim->y2 = func_8004A7C4(sxy[1], -dz, d->unk94[i]);
-                    prim->y3 = func_8004A7C4(sxy[1], -dx, d->unk94[i]);
+                    prim->y0 = func_8004A7C4(sxy[1], dx, d->stretch[i]);
+                    prim->y1 = func_8004A7C4(sxy[1], dz, d->stretch[i]);
+                    prim->y2 = func_8004A7C4(sxy[1], -dz, d->stretch[i]);
+                    prim->y3 = func_8004A7C4(sxy[1], -dx, d->stretch[i]);
                     prim->x0 = sxy[0] - dz;
                     prim->x1 = sxy[0] + dx;
                     prim->x2 = sxy[0] - dx;
@@ -137,9 +132,9 @@ void func_8004A7E8(void) {
                     SetPolyFT4(prim);
                     SetShadeTex(prim, 1);
                     SetSemiTrans(prim, 1);
-                    if (d->unk10C[i] < 0x20) {
+                    if (d->life[i] < 0x20) {
                         SetShadeTex(prim, 0);
-                        prim->b0 = prim->g0 = prim->r0 = d->unk10C[i] * 4;
+                        prim->b0 = prim->g0 = prim->r0 = d->life[i] * 4;
                     }
                     ot = gCurOt + (D_800A326C >> 1);
                     if (ot >= gCurOt && ot < gCurOt + 0x9FF) {
@@ -158,22 +153,22 @@ void func_8004A7E8(void) {
 }
 
 void func_8004ACD4(SVECTOR *pos) {
-    Unk8003BA6C_Task *task;
-    Unk8004ACD4 *d;
+    struct Task *task;
+    SmokeBurst *d;
     s16 i;
     s16 t;
     s16 r;
     s16 ang;
 
-    task = (Unk8003BA6C_Task *)func_80021358(func_8004A7E8, 1, 0x158);
+    task = func_80021358(func_8004A7E8, 1, 0x158);
     if (task == NULL) {
         return;
     }
-    task->unk28 = 0xFF;
-    task->unk29 = 0xFF;
-    task->unk2A = 0xFF;
+    task->r = 0xFF;
+    task->g = 0xFF;
+    task->b = 0xFF;
     i = 11;
-    d = (Unk8004ACD4 *)task->data;
+    d = (SmokeBurst *)task->vals;
     do {
         if (i < 4) {
             t = randRange(0x400);
@@ -182,29 +177,29 @@ void func_8004ACD4(SVECTOR *pos) {
         }
         ang = i * 0x155;
         r = lerp12(0, 1000, t);
-        d->unk94[i] = lerp12(0x1000, 0x1000, t);
-        d->unkC4[i] = lerp12(0x800, 0x100, t);
-        d->unk64[i] = lerp12(120, 300, t);
+        d->stretch[i] = lerp12(0x1000, 0x1000, t);
+        d->stretchSpeed[i] = lerp12(0x800, 0x100, t);
+        d->size[i] = lerp12(120, 300, t);
         if (t < 0x800) {
-            d->unk13C[i] = 0;
+            d->rise[i] = 0;
         } else {
-            d->unk13C[i] = lerp12(0, 0x30, t);
+            d->rise[i] = lerp12(0, 0x30, t);
         }
-        d->unk10C[i] = lerp12(0x30, 0x30, t);
+        d->life[i] = lerp12(0x30, 0x30, t);
         d->pos[i].vx = pos->vx + ((D_800854C0[ang & 0xFFF] * r) >> 12);
         d->pos[i].vy = pos->vy;
         d->pos[i].vz = pos->vz + ((D_800854C0[(ang + 0x400) & 0xFFF] * r) >> 12);
-        d->unkDC[i] = randRange(800) + 100;
-        d->unkF4[i] = randRange(8) + 16;
+        d->angle[i] = randRange(800) + 100;
+        d->spin[i] = randRange(8) + 16;
         if ((s16)randRange(2)) {
-            d->unkF4[i] = -d->unkF4[i];
+            d->spin[i] = -d->spin[i];
         }
     } while (i--);
     d->unk60 = 0xFF;
 }
 
 void func_8004AF54(void) {
-    Unk8004ACD4 *d = (Unk8004ACD4 *)gCurTask->vals;
+    SmokeBurst *d = (SmokeBurst *)gCurTask->vals;
     SVECTOR unused;
     s16 sxy[2];
     HalfUvFT4 *prim;
@@ -228,25 +223,25 @@ void func_8004AF54(void) {
     while (i--) {
         D_800A326C = z = RotTransPers(&d->pos[i], (s32 *)sxy, &D_800A2EFC, &D_800A3394);
         if (z >= 0x20 && sxy[1] >= -100 && sxy[1] <= 300 && sxy[0] >= -160 && sxy[0] <= 480 && z <= 5000) {
-            d->pos[i].vy += d->unk13C[i];
-            if (d->unk10C[i] != 0) {
-                d->unk10C[i]--;
+            d->pos[i].vy += d->rise[i];
+            if (d->life[i] != 0) {
+                d->life[i]--;
                 done = 0;
-                if (d->unkC4[i] > 0) {
-                    d->unk94[i] += d->unkC4[i];
-                    d->unkC4[i] -= d->unkC4[i] / 20;
+                if (d->stretchSpeed[i] > 0) {
+                    d->stretch[i] += d->stretchSpeed[i];
+                    d->stretchSpeed[i] -= d->stretchSpeed[i] / 20;
                 } else {
-                    d->unk94[i] -= 0x20;
+                    d->stretch[i] -= 0x20;
                 }
-                d->unkDC[i] += d->unkF4[i];
-                sx = D_800854C0[d->unkDC[i] & 0xFFF] * d->unk64[i];
-                sz = D_800854C0[(d->unkDC[i] + 0x400) & 0xFFF] * d->unk64[i];
+                d->angle[i] += d->spin[i];
+                sx = D_800854C0[d->angle[i] & 0xFFF] * d->size[i];
+                sz = D_800854C0[(d->angle[i] + 0x400) & 0xFFF] * d->size[i];
                 dx = (sx >> 12) * D_800A33B4 / D_800A326C;
                 dz = (sz >> 12) * D_800A33B4 / D_800A326C;
-                prim->y0 = func_8004A7C4(sxy[1], dx, d->unk94[i]);
-                prim->y1 = func_8004A7C4(sxy[1], dz, d->unk94[i]);
-                prim->y2 = func_8004A7C4(sxy[1], -dz, d->unk94[i]);
-                prim->y3 = func_8004A7C4(sxy[1], -dx, d->unk94[i]);
+                prim->y0 = func_8004A7C4(sxy[1], dx, d->stretch[i]);
+                prim->y1 = func_8004A7C4(sxy[1], dz, d->stretch[i]);
+                prim->y2 = func_8004A7C4(sxy[1], -dz, d->stretch[i]);
+                prim->y3 = func_8004A7C4(sxy[1], -dx, d->stretch[i]);
                 prim->x0 = sxy[0] - dz;
                 prim->x1 = sxy[0] + dx;
                 prim->x2 = sxy[0] - dx;
@@ -258,8 +253,8 @@ void func_8004AF54(void) {
                 prim->uv3 = tex[6];
                 SetPolyFT4(prim);
                 SetSemiTrans(prim, 1);
-                if (d->unk10C[i] < 0x20) {
-                    c = d->unk10C[i] * 4;
+                if (d->life[i] < 0x20) {
+                    c = d->life[i] * 4;
                     prim->r0 = 0;
                 } else {
                     prim->r0 = 0;
@@ -283,8 +278,8 @@ void func_8004AF54(void) {
 }
 
 void func_8004B3C8(SVECTOR *pos) {
-    Unk8003BA6C_Task *task;
-    Unk8004ACD4 *d;
+    struct Task *task;
+    SmokeBurst *d;
     s16 i;
     s16 t;
     s16 r;
@@ -294,11 +289,11 @@ void func_8004B3C8(SVECTOR *pos) {
     if (task == NULL) {
         return;
     }
-    task->unk28 = 0xFF;
-    task->unk29 = 0xFF;
-    task->unk2A = 0xFF;
+    task->r = 0xFF;
+    task->g = 0xFF;
+    task->b = 0xFF;
     i = 11;
-    d = (Unk8004ACD4 *)task->data;
+    d = (SmokeBurst *)task->vals;
     do {
         if (i < 4) {
             t = randRange(0x400);
@@ -307,55 +302,51 @@ void func_8004B3C8(SVECTOR *pos) {
         }
         ang = i * 0x155;
         r = lerp12(0, 0x800, t);
-        d->unk94[i] = 0x400;
-        d->unkC4[i] = lerp12(0xC0, 0x20, t);
-        d->unk64[i] = lerp12(240, 500, t);
+        d->stretch[i] = 0x400;
+        d->stretchSpeed[i] = lerp12(0xC0, 0x20, t);
+        d->size[i] = lerp12(240, 500, t);
         if (t < 0x800) {
-            d->unk13C[i] = 0;
+            d->rise[i] = 0;
         } else {
-            d->unk13C[i] = lerp12(10, 12, t);
+            d->rise[i] = lerp12(10, 12, t);
         }
-        d->unk10C[i] = lerp12(0x60, 0x60, t);
+        d->life[i] = lerp12(0x60, 0x60, t);
         d->pos[i].vx = pos->vx + ((D_800854C0[ang & 0xFFF] * r) >> 12);
         d->pos[i].vy = pos->vy;
         d->pos[i].vz = pos->vz + ((D_800854C0[(ang + 0x400) & 0xFFF] * r) >> 12);
-        d->unkDC[i] = randRange(800) + 100;
-        d->unkF4[i] = randRange(8) + 16;
+        d->angle[i] = randRange(800) + 100;
+        d->spin[i] = randRange(8) + 16;
         if ((s16)randRange(2)) {
-            d->unkF4[i] = -d->unkF4[i];
+            d->spin[i] = -d->spin[i];
         }
     } while (i--);
     d->unk60 = 0xFF;
 }
 
 typedef struct {
-    s16 x, y, z, pad6;
-    s16 rot;
-    s16 angle;
-    s16 unkC;
-    s16 padE;
+    SVECTOR pos;
+    SVECTOR rot; /* vx turns the sprite, vy is where it drifts */
     s16 life;
     s16 speed;
     s32 size;
-} Unk8004B63C_Part;
+} GasPuff;
 
+/* The cloud of a gas grenade. */
 typedef struct {
-    s16 x, y, z;
-    u8 pad6[4];
-    s16 unkA;
-    u8 padC[4];
-    Unk8004B63C_Part part[32];
+    SVECTOR pos;
+    SVECTOR rot;
+    GasPuff puff[32];
     s16 timer;
     s16 count;
     s16 spin;
-    s16 unk316;
-    s32 sound;
-} Unk8004B63C;
+    s16 slot; /* in GasCloudList */
+    s32 voice;
+} GasCloud;
 
 void func_8004B63C(void) {
-    Unk8004B63C *d = (Unk8004B63C *)gCurTask->vals;
-    Unk80059DB8_Prim *prim = gNextPrim;
-    Unk8004B63C_Part *p;
+    GasCloud *d = (GasCloud *)gCurTask->vals;
+    HalfUvFT4Tp *prim = gNextPrim;
+    GasPuff *p;
     SVECTOR r;
     VECTOR out;
     VECTOR unused;
@@ -374,27 +365,27 @@ void func_8004B63C(void) {
     s16 i;
 
     if (d->count < 32 && d->timer != 0) {
-        if (d->sound != -1) {
+        if (d->voice != -1) {
             vol = func_80050974((SVECTOR *)d, 0x2000);
             pan = func_800508F0((SVECTOR *)d);
             if (vol < 0x800) {
                 vol = 0x800;
             }
-            func_80050158(d->sound, vol, pan);
+            func_80050158(d->voice, vol, pan);
         }
         if (!(d->timer & 1)) {
             for (i = 0; i < 32; i++) {
-                if (d->part[i].life == 0) {
+                if (d->puff[i].life == 0) {
                     break;
                 }
             }
-            p = &d->part[i];
-            p->x = d->x;
-            p->y = d->y;
-            p->z = d->z;
-            p->rot = 0;
-            p->angle = d->unkA;
-            p->unkC = 0;
+            p = &d->puff[i];
+            p->pos.vx = d->pos.vx;
+            p->pos.vy = d->pos.vy;
+            p->pos.vz = d->pos.vz;
+            p->rot.vx = 0;
+            p->rot.vy = d->rot.vy;
+            p->rot.vz = 0;
             p->speed = randRange(8) + 0x20;
             p->life = 0x40;
             p->size = 0x180;
@@ -404,26 +395,26 @@ void func_8004B63C(void) {
     if (d->timer != 0) {
         d->timer--;
     } else if (d->count == 0) {
-        stopVoice(d->sound);
-        func_8004BED8(d->unk316);
+        stopVoice(d->voice);
+        func_8004BED8(d->slot);
         removeCurrentTask();
     }
-    d->unkA += d->spin;
+    d->rot.vy += d->spin;
     PushMatrix();
     i = 0;
     do {
-        p = &d->part[i];
+        p = &d->puff[i];
         r.vx = 0;
-        r.vy = p->angle;
+        r.vy = p->rot.vy;
         r.vz = 0;
         RotMatrix(&r, &D_801FB868);
         r.vx = 0;
         r.vy = 0;
         r.vz = p->speed;
         ApplyMatrix(&D_801FB868, &r, &out);
-        p->x += out.vx;
-        p->y += out.vy;
-        p->z += out.vz;
+        p->pos.vx += out.vx;
+        p->pos.vy += out.vy;
+        p->pos.vz += out.vz;
         i++;
     } while (i < 32);
     PopMatrix();
@@ -432,16 +423,16 @@ void func_8004B63C(void) {
     RotTransPers((SVECTOR *)d, (s32 *)sxy, &D_800A2EFC, &D_800A3394);
     cx = sxy[0];
     for (i = 0; i < 32; i++) {
-        p = &d->part[i];
+        p = &d->puff[i];
         if (p->life != 0) {
             z = RotTransPers((SVECTOR *)p, (s32 *)sxy, &D_800A2EFC, &D_800A3394) >> 1;
             D_800A326C = z;
             if (z > 8 && z < 0x600) {
                 size = p->size / z;
-                p->rot -= sxy[0] - cx;
+                p->rot.vx -= sxy[0] - cx;
                 sxy[1] -= size;
-                sn = (size * D_800854C0[p->rot & 0xFFF]) >> 12;
-                cs = (size * D_800854C0[(p->rot + 0x400) & 0xFFF]) >> 12;
+                sn = (size * D_800854C0[p->rot.vx & 0xFFF]) >> 12;
+                cs = (size * D_800854C0[(p->rot.vx + 0x400) & 0xFFF]) >> 12;
                 prim->x0 = sxy[0] - cs;
                 prim->y0 = sn + sxy[1];
                 prim->x1 = sn + sxy[0];
@@ -485,28 +476,9 @@ void func_8004B63C(void) {
     gNextPrim = prim;
 }
 
-typedef struct {
-    u8 pad0[8];
-    s16 x, y, z;
-    u8 padE[2];
-    s16 unk10;
-    u8 pad12[6];
-} Unk8004BBF8_Part;
-
-typedef struct {
-    SVECTOR pos;
-    SVECTOR rot;
-    Unk8004BBF8_Part parts[32];
-    s16 unk310;
-    s16 unk312;
-    s16 unk314;
-    s16 unk316;
-    s32 unk318;
-} Unk8004BBF8;
-
 void func_8004BBF8(SVECTOR *pos) {
-    Unk8003BA6C_Task *task = createTask(func_8004B63C, 1, sizeof(Unk8004BBF8));
-    Unk8004BBF8 *obj;
+    struct Task *task = createTask(func_8004B63C, 1, sizeof(GasCloud));
+    GasCloud *obj;
     struct Task *saved;
     s32 params[6];
     s16 i;
@@ -514,11 +486,11 @@ void func_8004BBF8(SVECTOR *pos) {
     if (task == NULL) {
         return;
     }
-    obj = (Unk8004BBF8 *)task->data;
-    obj->unk316 = func_8004BE4C(obj);
-    if (obj->unk316 == -1) {
+    obj = (GasCloud *)task->vals;
+    obj->slot = func_8004BE4C(obj);
+    if (obj->slot == -1) {
         saved = gCurTask;
-        gCurTask = (struct Task *)task;
+        gCurTask = task;
         removeCurrentTask();
         gCurTask = saved;
         return;
@@ -529,18 +501,18 @@ void func_8004BBF8(SVECTOR *pos) {
     obj->rot.vx = 0;
     obj->rot.vy = randRange(0x1000);
     obj->rot.vz = 0;
-    obj->unk310 = 0x100;
-    obj->unk312 = 0;
+    obj->timer = 0x100;
+    obj->count = 0;
     if ((s16)randRange(2) != 0) {
-        obj->unk314 = 0x78;
+        obj->spin = 0x78;
     } else {
-        obj->unk314 = -0x78;
+        obj->spin = -0x78;
     }
     for (i = 0; i < 32; i++) {
-        obj->parts[i].x = 0;
-        obj->parts[i].y = 0;
-        obj->parts[i].z = 0;
-        obj->parts[i].unk10 = 0;
+        obj->puff[i].rot.vx = 0;
+        obj->puff[i].rot.vy = 0;
+        obj->puff[i].rot.vz = 0;
+        obj->puff[i].life = 0;
     }
     params[0] = 0x19;
     params[1] = func_80050974(&obj->pos, 0x3FFF);
@@ -548,36 +520,32 @@ void func_8004BBF8(SVECTOR *pos) {
     params[3] = 0x400;
     params[4] = 0;
     params[5] = 0;
-    obj->unk318 = func_8004FB78(params);
+    obj->voice = func_8004FB78(params);
     params[0] = 0x1A;
     params[1] = func_80050974(&obj->pos, 0x3FFF);
     params[2] = func_800508F0(&obj->pos) * 4;
     params[3] = 0x400;
     params[4] = 0;
     params[5] = 0;
-    obj->unk318 = func_8004FB78(params);
+    obj->voice = func_8004FB78(params);
 }
 
 typedef struct {
     void *slots[16];
     s16 count;
-} SlotTable;
+} GasCloudList;
 
-typedef struct {
-    u8 pad0[0x1C];
-    SlotTable *table;
-} Unk801F7D80;
-extern Unk801F7D80 *D_801F7D80;
+extern struct Task *D_801F7D80;
 
 void func_8004BDD0(void) {
-    Unk801F7D80 *task;
-    SlotTable *table;
+    struct Task *task;
+    GasCloudList *table;
     s16 i;
 
-    task = (Unk801F7D80 *)createTask(func_8004BE44, 1, 0x44);
+    task = createTask(func_8004BE44, 1, 0x44);
     if (task != NULL) {
         D_801F7D80 = task;
-        table = *(SlotTable **)((u8 *)task + 0x1C);
+        table = *(GasCloudList **)&task->vals;
         table->count = 0;
         for (i = 0; i < 16; i++) {
             table->slots[i] = NULL;
@@ -589,7 +557,7 @@ void func_8004BE44(void) {
 }
 
 s16 func_8004BE4C(void *item) {
-    SlotTable *table = D_801F7D80->table;
+    GasCloudList *table = D_801F7D80->vals;
     s16 i;
 
     if (table->count >= 16) {
@@ -606,14 +574,14 @@ s16 func_8004BE4C(void *item) {
 }
 
 void func_8004BED8(s16 i) {
-    SlotTable *table = D_801F7D80->table;
+    GasCloudList *table = D_801F7D80->vals;
 
     table->slots[i] = 0;
     table->count--;
 }
 
-s32 func_8004BF0C(Vec3s *pos) {
-    SlotTable *table = D_801F7D80->table;
+s32 func_8004BF0C(SVECTOR *pos) {
+    GasCloudList *table = D_801F7D80->vals;
     s16 i;
 
     if (table->count == 0) {
@@ -628,30 +596,30 @@ s32 func_8004BF0C(Vec3s *pos) {
 }
 
 void func_8004BFB8(void) {
-    Unk80045164 *obj = (Unk80045164 *)gCurTask->vals;
+    Actor *obj = (Actor *)gCurTask->vals;
     s32 tmp;
 
     func_8003E384(obj);
-    if (obj->unk28 == 4) {
+    if (obj->kind == 4) {
         func_8002A270(&obj->pos, 0);
     } else {
         func_8002A270(&obj->pos, 4);
     }
     advanceAnim(&obj->anim);
-    func_80031200((Unk80031200 *)obj);
-    func_8003146C((Unk8003146C *)obj);
-    obj->pos.y = func_80023E80(obj, &tmp, &tmp);
+    func_80031200(obj);
+    func_8003146C(obj);
+    obj->pos.vy = func_80023E80(obj, &tmp, &tmp);
     func_80031320(obj);
     func_80049064(obj, 0);
     if ((s16)func_8004BF0C(&obj->pos) == 0) {
-        switch (obj->unk28) {
+        switch (obj->kind) {
         case 3:
         case 8:
         case 0x12:
-            setAnim(&obj->anim, D_8007C550[obj->unkF4], 0, 0x52, 8);
+            setAnim(&obj->anim, D_8007C550[obj->weapon], 0, 0x52, 8);
             break;
         default:
-            setAnim(&obj->anim, D_8007C560[obj->unkF4], 0, 0x52, 8);
+            setAnim(&obj->anim, D_8007C560[obj->weapon], 0, 0x52, 8);
             break;
         }
         gCurTask->func = gCurTask->saved;
@@ -659,28 +627,29 @@ void func_8004BFB8(void) {
 }
 
 typedef struct {
-    s16 x;
-    s16 pad2;
-    s16 z;
-    u8 pad6[0x42];
-    s16 ang[16];
+    SVECTOR pos;
+    u8 pad8[0x20];
+    s16 unk28[16]; /* only written */
+    s16 angle[16];
     s16 spin[16];
     s16 phase[16];
-    s16 unkA8;
-    s16 padAA;
+    s16 growth;
+    s16 unkAA; /* only written */
     s16 fade[16];
-    u8 padCC[0x40];
+    s16 unkCC[16]; /* only written */
+    s16 padEC[16];
     s16 orbit[16];
-    u8 pad12C[4];
-    s16 unk130;
-    s16 unk132;
-    s16 pad134;
-    s16 unk136;
-} Unk8004C38C;
+    s16 unk12C; /* only written */
+    s16 unk12E; /* only written */
+    s16 spacing;
+    s16 height;
+    s16 unk134; /* only written */
+    s16 screenDist;
+} Swirl;
 
-s32 func_8004C104(SVECTOR *pos, Unk8004C38C *d, s16 phase) {
-    Unk8004C38C *vals = (Unk8004C38C *)gCurTask->vals;
-    s16 dist = distanceXZ((Vec3s *)pos, (Vec3s *)d);
+s32 func_8004C104(SVECTOR *pos, Swirl *d, s16 phase) {
+    Swirl *vals = (Swirl *)gCurTask->vals;
+    s16 dist = distanceXZ((SVECTOR *)pos, (SVECTOR *)d);
     u16 t;
 
     if (dist > 200) {
@@ -690,7 +659,7 @@ s32 func_8004C104(SVECTOR *pos, Unk8004C38C *d, s16 phase) {
     if (t > 400) {
         t = 400;
     }
-    pos->vy = d->pad2 + ((vals->unk132 * phase) >> 12);
+    pos->vy = d->pos.vy + ((vals->height * phase) >> 12);
     return 0;
 }
 
@@ -750,11 +719,11 @@ void func_8004C19C(s32 level) {
     gNextPrim = mode;
 }
 
-extern s32 func_8004C104(SVECTOR *pos, Unk8004C38C *d, s16 phase);
+extern s32 func_8004C104(SVECTOR *pos, Swirl *d, s16 phase);
 
 void func_8004C38C(void) {
-    Unk8004C38C *d = (Unk8004C38C *)gCurTask->vals;
-    Unk80059DB8_Prim *prim;
+    Swirl *d = (Swirl *)gCurTask->vals;
+    HalfUvFT4Tp *prim;
     VECTOR unused;
     SVECTOR pos;
     VECTOR unused2;
@@ -784,8 +753,8 @@ void func_8004C38C(void) {
 
     k = 0;
     row = 5;
-    D_800A33B4 = d->unk136;
-    func_80070FDC(d->unk136);
+    D_800A33B4 = d->screenDist;
+    func_80070FDC(d->screenDist);
     prim = gNextPrim;
     PushMatrix();
     SetRotMatrix(&D_801C0B64);
@@ -801,17 +770,17 @@ void func_8004C38C(void) {
                 t2 = D_800854C0[(a + 0x400) & 0xFFF];
                 ox = (t * 32) >> 12;
                 cx = row - 3;
-                pos.vx = ox + (cx * 16 + d->x);
+                pos.vx = ox + (cx * 16 + d->pos.vx);
                 oz = (t2 * 32) >> 12;
                 cz = col - 3;
-                pos.vz = oz + (cz * 16 + d->z);
+                pos.vz = oz + (cz * 16 + d->pos.vz);
                 if ((s16)func_8004C104(&pos, d, d->phase[n]) == 0) {
-                    pos.vx = ox + (cx * d->unk130 + d->x);
-                    pos.vz = oz + (cz * d->unk130 + d->z);
+                    pos.vx = ox + (cx * d->spacing + d->pos.vx);
+                    pos.vz = oz + (cz * d->spacing + d->pos.vz);
                     z = RotTransPers(&pos, (s32 *)sxy, &D_800A2EFC, &D_800A3394);
                     D_800A326C = z;
                     if (z >= 0x20 && z < 0x13FE && !(D_800A3394 & 0xFFFE0000)) {
-                        a = d->ang[n];
+                        a = d->angle[n];
                         lerp12(8, 0x20, d->phase[n]);
                         size = lerp12(0x18, 0x38, d->phase[n]) * D_800A33B4 / D_800A326C;
                         sn = (D_800854C0[a & 0xFFF] * size) >> 12;
@@ -866,7 +835,7 @@ void func_8004C38C(void) {
     i = 15;
     do {
         d->orbit[i] = (d->orbit[i] + 0x30) & 0xFFF;
-        d->ang[i] = (d->ang[i] + d->spin[i]) & 0xFFF;
+        d->angle[i] = (d->angle[i] + d->spin[i]) & 0xFFF;
         if (d->phase[i] != -1) {
             d->phase[i] += 0x82;
         }
@@ -876,10 +845,10 @@ void func_8004C38C(void) {
     } while (i-- != 0);
     gNextPrim = prim;
     PopMatrix();
-    d->unk130 = 0xAA;
-    d->unk132 = lerp12(-100, 400, d->unkA8);
-    if (d->unkA8 < 0xFFF) {
-        d->unkA8 += 0x10;
+    d->spacing = 0xAA;
+    d->height = lerp12(-100, 400, d->growth);
+    if (d->growth < 0xFFF) {
+        d->growth += 0x10;
     }
     D_800A33B4 = 0x100;
     if (D_800A2F44 == 2) {
@@ -888,38 +857,17 @@ void func_8004C38C(void) {
     }
 }
 
-typedef struct {
-    s16 pos[3];
-    u8 pad6[0x22];
-    s16 unk28[16];
-    s16 unk48[16];
-    s16 unk68[16];
-    s16 unk88[16];
-    s16 unkA8;
-    s16 unkAA;
-    s16 unkAC[16];
-    s16 unkCC[16];
-    s16 unkEC[16];
-    s16 unk10C[16];
-    s16 unk12C;
-    s16 unk12E;
-    s16 unk130;
-    s16 unk132;
-    s16 unk134;
-    s16 unk136;
-} Unk8004C97C_Data;
-
 void func_8004C97C(s16 *pos) {
-    Unk8003BA6C_Task *task;
-    Unk8004C97C_Data *d;
+    struct Task *task;
+    Swirl *d;
     s16 i;
 
     task = createTask(func_8004C38C, 5, 0x138);
     if (task != NULL) {
-        d = (Unk8004C97C_Data *)task->data;
-        d->pos[0] = pos[0];
-        d->pos[1] = pos[1];
-        d->pos[2] = pos[2];
+        d = (Swirl *)task->vals;
+        d->pos.vx = pos[0];
+        d->pos.vy = pos[1];
+        d->pos.vz = pos[2];
         i = 15;
         do {
             randRange(0x1000);
@@ -929,37 +877,38 @@ void func_8004C97C(s16 *pos) {
         } while (i--);
         i = 15;
         do {
-            d->unk48[i] = randRange(0x1000);
-            d->unkAC[i] = randRange(0x1000);
-            d->unk10C[i] = randRange(0x1000);
-            d->unk68[i] = randRange(0x80) - 0x40;
-            d->unk88[i] = randRange(0x1000);
+            d->angle[i] = randRange(0x1000);
+            d->fade[i] = randRange(0x1000);
+            d->orbit[i] = randRange(0x1000);
+            d->spin[i] = randRange(0x80) - 0x40;
+            d->phase[i] = randRange(0x1000);
         } while (i--);
-        d->unkA8 = 0;
+        d->growth = 0;
         d->unkAA = 0x1E;
-        d->unk130 = 0x10;
-        d->unk132 = 0x80;
+        d->spacing = 0x10;
+        d->height = 0x80;
         d->unk134 = 0x1E;
-        d->unk136 = 0x200;
+        d->screenDist = 0x200;
     }
 }
 
+/* The sparks where a shot hits. */
 typedef struct {
     SVECTOR pos[32];
     SVECTOR vel[32];
     SVECTOR origin;
     u8 pad208[8];
     SVECTOR dir;
-    u8 unk218[32];
-    s16 unk238;
-    s16 unk23A;
-    s16 unk23C;
-    s16 unk23E;
-    s16 unk240;
-} Unk8004CAB0;
+    u8 brightness[32];
+    s16 timer;
+    s16 visible;
+    s16 floorY;
+    s16 endless; /* keeps throwing new sparks */
+    s16 burstTime; /* throws them while timer is below it */
+} Sparks;
 
 void func_8004CAB0(s16 i) {
-    Unk8004CAB0 *d = (Unk8004CAB0 *)gCurTask->vals;
+    Sparks *d = (Sparks *)gCurTask->vals;
 
     d->pos[i].vx = randRange(8) - 4;
     d->pos[i].vy = randRange(8) - 4;
@@ -970,16 +919,16 @@ void func_8004CAB0(s16 i) {
     d->vel[i].vz = randRange(16) + (s16)(d->vel[i].vz - 8);
     d->vel[i].vx = randRange(16) + (s16)(d->vel[i].vx - 8);
     d->vel[i].vy = randRange(16) + (s16)(d->vel[i].vy - 8);
-    d->unk218[i] = 0xFF;
+    d->brightness[i] = 0xFF;
 }
 
 void func_8004CBB8(s16 i) {
-    Unk8004CAB0 *d = (Unk8004CAB0 *)gCurTask->vals;
+    Sparks *d = (Sparks *)gCurTask->vals;
     s16 j;
     s16 dx, dy, dz;
 
     j = randRange(0x20);
-    if (d->unk218[i] != 0) {
+    if (d->brightness[i] != 0) {
         d->pos[j].vx = d->pos[i].vx;
         d->pos[j].vy = d->pos[i].vy;
         d->pos[j].vz = d->pos[i].vz;
@@ -992,13 +941,13 @@ void func_8004CBB8(s16 i) {
         d->vel[i].vx -= dx;
         d->vel[i].vy -= dy;
         d->vel[i].vz -= dz;
-        d->unk218[j] = d->unk218[i];
+        d->brightness[j] = d->brightness[i];
     }
 }
 
 void func_8004CCE8(void) {
     LINE_G2 *prim = gNextPrim;
-    Unk8004CAB0 *d = (Unk8004CAB0 *)gCurTask->vals;
+    Sparks *d = (Sparks *)gCurTask->vals;
     LINE_G2 *p;
     LINE_G2 *t;
     u32 *ot;
@@ -1006,7 +955,7 @@ void func_8004CCE8(void) {
     s16 i;
 
     PushMatrix();
-    d->unk23A = 0;
+    d->visible = 0;
     D_800A349C.vx = d->origin.vx - gCameraPos.vx;
     D_800A349C.vy = d->origin.vy - gCameraPos.vy;
     D_800A349C.vz = d->origin.vz - gCameraPos.vz;
@@ -1014,7 +963,7 @@ void func_8004CCE8(void) {
     SetRotMatrix(&D_801C0B64);
     func_80070C9C(&D_801FB868, &D_801C1EC4);
     SetTransMatrix(&D_801FB868);
-    D_800A326C = RotTransPers((SVECTOR *)&D_800A2A10, (s32 *)&prim->x1, &D_800A2EFC, &D_800A3394) >> 1;
+    D_800A326C = RotTransPers(&D_800A2A10, (s32 *)&prim->x1, &D_800A2EFC, &D_800A3394) >> 1;
     if (D_800A326C < 8 || D_800A326C >= 0x9FF || (D_800A3394 & ~0x1FFF) != 0) {
         PopMatrix();
         removeCurrentTask();
@@ -1023,18 +972,18 @@ void func_8004CCE8(void) {
     i = 31;
     p = prim;
     do {
-        if (d->unk218[i] != 0) {
-            b = d->unk218[i];
+        if (d->brightness[i] != 0) {
+            b = d->brightness[i];
             b -= 20;
             if (b < 0) {
-                d->unk218[i] = 0;
+                d->brightness[i] = 0;
             } else {
-                d->unk218[i] = b;
+                d->brightness[i] = b;
                 RotTransPers(&d->pos[i], (s32 *)&prim->x0, &D_800A2EFC, &D_800A3394);
                 if (!(D_800A3394 & ~0x1FFF)) {
                     LoadAverageShort12(&d->pos[i], &d->vel[i], 0x1000, b * 16, &d->pos[i]);
                     d->vel[i].vy -= 2;
-                    if (d->pos[i].vy < d->unk23C) {
+                    if (d->pos[i].vy < d->floorY) {
                         d->vel[i].vy = (s16)randRange(0x20);
                     }
                     RotTransPers(&d->pos[i], (s32 *)&prim->x1, &D_800A2EFC, &D_800A3394);
@@ -1056,7 +1005,7 @@ void func_8004CCE8(void) {
                                 AddPrim(ot, t);
                             }
                         }
-                        d->unk23A = -1;
+                        d->visible = -1;
                     }
                 }
             }
@@ -1072,57 +1021,40 @@ void func_8004CCE8(void) {
     gNextPrim = p;
     func_8004CBB8((s16)randRange(0x20));
     func_8004CBB8((s16)randRange(0x20));
-    if (d->unk238 != 0) {
-        if (--d->unk238 == 0) {
-            d->unk238 = (s16)randRange(40) + 1;
-            d->unk240 = (s16)randRange(10) + 1;
+    if (d->timer != 0) {
+        if (--d->timer == 0) {
+            d->timer = (s16)randRange(40) + 1;
+            d->burstTime = (s16)randRange(10) + 1;
         }
     }
-    if (d->unk238 < d->unk240 && d->unk23E != 0) {
+    if (d->timer < d->burstTime && d->endless != 0) {
         func_8004CAB0((s16)randRange(0x20));
         func_8004CAB0((s16)randRange(0x20));
     }
     PopMatrix();
-    if (d->unk23A == 0 && d->unk23E == 0) {
+    if (d->visible == 0 && d->endless == 0) {
         removeCurrentTask();
     }
 }
 
-typedef struct {
-    char pad0[0x200];
-    s16 x;
-    s16 y;
-    s16 z;
-    char pad206[0xA];
-    s16 dx;
-    s16 dy;
-    s16 dz;
-    char pad216[0x22];
-    s16 unk238;
-    s16 unk23A;
-    s16 unk23C;
-    s16 unk23E;
-    s16 unk240;
-} Unk8004D15C;
-
 void func_8004D15C(void) {
-    Unk8004D15C *d = (Unk8004D15C *)gCurTask->vals;
+    Sparks *d = (Sparks *)gCurTask->vals;
     s16 i = 31;
 
     do {
         func_8004CAB0(i);
     } while (i--);
-    d->unk238 = 1;
-    d->unk23A = 0;
-    d->unk23C = -0x400;
-    d->unk240 = 1;
+    d->timer = 1;
+    d->visible = 0;
+    d->floorY = -0x400;
+    d->burstTime = 1;
     gCurTask->func = func_8004CCE8;
 }
 
 void func_8004D1D8(SVECTOR *pos, SVECTOR *dir, s16 arg2) {
     s32 params[8];
-    Unk8003BA6C_Task *task;
-    Unk8004D15C *d;
+    struct Task *task;
+    Sparks *d;
 
     params[0] = (s16)randRange(3);
     params[1] = func_80050974(pos, 0x1000);
@@ -1142,14 +1074,14 @@ void func_8004D1D8(SVECTOR *pos, SVECTOR *dir, s16 arg2) {
     }
     task = createTask(func_8004D15C, 3, 0x242);
     if (task != NULL) {
-        d = *(Unk8004D15C **)((u8 *)task + 0x1C);
-        d->x = pos->vx;
-        d->y = pos->vy;
-        d->z = pos->vz;
-        d->dx = dir->vx;
-        d->dy = dir->vy;
-        d->dz = dir->vz;
-        d->unk23E = arg2;
+        d = *(Sparks **)&task->vals;
+        d->origin.vx = pos->vx;
+        d->origin.vy = pos->vy;
+        d->origin.vz = pos->vz;
+        d->dir.vx = dir->vx;
+        d->dir.vy = dir->vy;
+        d->dir.vz = dir->vz;
+        d->endless = arg2;
     }
 }
 
@@ -1173,11 +1105,7 @@ void normalizeVec(SVECTOR *v) {
     }
 }
 
-typedef struct {
-    SVECTOR *v[4];
-} Unk8004D4A0;
-
-void func_8004D4A0(Unk8004D4A0 *f, SVECTOR *out) {
+void func_8004D4A0(ModelFace *f, SVECTOR *out) {
     if (f->v[3] != (SVECTOR *)-1) {
         out->vx = (f->v[0]->vx + f->v[1]->vx + f->v[2]->vx + f->v[3]->vx) >> 2;
         out->vy = (f->v[0]->vy + f->v[1]->vy + f->v[2]->vy + f->v[3]->vy) >> 2;
@@ -1191,10 +1119,10 @@ void func_8004D4A0(Unk8004D4A0 *f, SVECTOR *out) {
 
 typedef struct {
     SVECTOR v[4];
-} Unk8004D650_Piece;
+} BurstFace;
 
 typedef struct {
-    Unk8004D650_Piece pieces[20];
+    BurstFace pieces[20];
     SVECTOR vel[20];
     u16 tex[20];
     s16 ground;
@@ -1203,16 +1131,16 @@ typedef struct {
     u8 pad35C[8];
     u8 *model;
     s16 timer;
-} Unk8004D650;
+} Burst;
 
 void func_8004D650(void) {
-    Unk8004D650 *d = (Unk8004D650 *)gCurTask->vals;
+    Burst *d = (Burst *)gCurTask->vals;
     s32 unused[4] = { 0x2000, 0x2000, 0x2000, 0 };
     PackedFT4 *prim;
     PackedFT4 *p;
     PackedFT4 *t;
     s32 limit;
-    Unk8004D650_Piece *e;
+    BurstFace *e;
     SVECTOR *v;
     u16 *tex;
     u32 *ot;
@@ -1227,7 +1155,7 @@ void func_8004D650(void) {
     p = prim;
     x = d->pos.vx - gCameraPos.vx;
     z = d->pos.vz - gCameraPos.vz;
-    limit = (s32)gFrameBuffers[gFrameIndex].unk2874;
+    limit = (s32)gFrameBuffers[gFrameIndex].sprites;
     PushMatrix();
     D_800A349C.vx = x;
     D_800A349C.vy = d->pos.vy - gCameraPos.vy;
@@ -1296,22 +1224,9 @@ void func_8004D650(void) {
     }
 }
 
-extern struct Task *func_80021358(void (*fn)(), s16 flags, s16 size);
-
-typedef struct {
-    SVECTOR *v[4];
-    u16 tex;
-    s16 flags;
-} Unk8004DA48_Face;
-
-typedef struct {
-    u8 pad0[6];
-    s16 nfaces;
-    Unk8004DA48_Face faces[1];
-} Unk8004DA48_Model;
 
 void func_8004DA48(pos, rot, model, vx, vy, vz, scale, speed, tilt)
-Vec3s *pos;
+SVECTOR *pos;
 s16 *rot;
 s32 model;
 s16 vx;
@@ -1326,8 +1241,8 @@ s32 tilt;
     VECTOR sc;
     SVECTOR dir;
     s32 tmp;
-    Unk8004D650 *d;
-    Unk8004DA48_Face *f;
+    Burst *d;
+    ModelFace *f;
     SVECTOR **v;
     s32 idx;
     s16 i, k, sp;
@@ -1346,30 +1261,30 @@ s32 tilt;
     sc.vy = (s16)scale;
     sc.vz = (s16)scale;
     ScaleMatrix(&D_801FB868, &sc);
-    d = (Unk8004D650 *)((struct Task *)v)->vals;
-    d->pos.vx = pos->x;
-    d->pos.vy = pos->y;
-    d->pos.vz = pos->z;
+    d = (Burst *)((struct Task *)v)->vals;
+    d->pos.vx = pos->vx;
+    d->pos.vy = pos->vy;
+    d->pos.vz = pos->vz;
     d->ground = func_80023E80(pos, &tmp, &tmp);
     d->timer = 0;
-    d->model = (u8 *)D_801D70F0[(s16)model];
+    d->model = D_801D70F0[(s16)model];
     do {
         do {
-            idx = randRange(((Unk8004DA48_Model *)d->model)->nfaces);
-        } while ((((Unk8004DA48_Model *)d->model)->faces[(s16)idx].flags & 0x1F) >= 9 ||
-                 (((Unk8004DA48_Model *)d->model)->faces[(s16)idx].flags & 2) ||
-                 ((Unk8004DA48_Model *)d->model)->faces[(s16)idx].v[3] == (SVECTOR *)-1);
-        f = &((Unk8004DA48_Model *)d->model)->faces[(s16)idx];
+            idx = randRange(((Model *)d->model)->nfaces);
+        } while (((s16)((Model *)d->model)->faces[(s16)idx].flags & 0x1F) >= 9 ||
+                 (((Model *)d->model)->faces[(s16)idx].flags & 2) ||
+                 ((Model *)d->model)->faces[(s16)idx].v[3] == (SVECTOR *)-1);
+        f = &((Model *)d->model)->faces[(s16)idx];
         v = f->v;
-        func_8004D4A0((Unk8004D4A0 *)v, &dir);
+        func_8004D4A0((ModelFace *)v, &dir);
         normalizeVec(&dir);
         for (k = 0; k < 4; k++) {
             ApplyMatrix(&D_801FB868, *v++, &out);
-            d->pieces[i].v[k].vx = out.vx + pos->x;
-            d->pieces[i].v[k].vy = out.vy + pos->y;
-            d->pieces[i].v[k].vz = out.vz + pos->z;
+            d->pieces[i].v[k].vx = out.vx + pos->vx;
+            d->pieces[i].v[k].vy = out.vy + pos->vy;
+            d->pieces[i].v[k].vz = out.vz + pos->vz;
         }
-        d->tex[i] = ((Unk8004DA48_Model *)d->model)->faces[(s16)idx].tex;
+        d->tex[i] = ((Model *)d->model)->faces[(s16)idx].tex;
         sp = speed + randRange(speed);
         d->vel[i].vx = vx + ((dir.vx * sp) >> 12);
         d->vel[i].vy = vy + ((dir.vy * sp) >> 12);
@@ -1387,22 +1302,11 @@ void func_8004DDB4(u8 *a, u8 *b, s16 t, u8 *out) {
     out[1] = lerp12(a[1], b[1], t);
 }
 
-typedef struct {
-    SVECTOR *v[4];
-    u16 unk10;
-    u16 flags;
-} Unk8004DE24_Face;
+extern void func_8004E570(ModelFace *q, s32 y, s32 arg2);
 
-typedef struct {
-    SVECTOR *p[4];
-    u16 unk10;
-    u16 unk12;
-} Unk8004DE24_Quad;
-extern void func_8004E570(Unk8004DE24_Quad *q, s32 y, s32 arg2);
-
-void func_8004DE24(Unk80032344 *obj, s16 arg1) {
-    Unk8004DE24_Face *f;
-    Unk8004DE24_Quad q;
+void func_8004DE24(ModelInst *obj, s16 arg1) {
+    ModelFace *f;
+    ModelFace q;
     SVECTOR v[4];
     SVECTOR unused[2];
 
@@ -1415,19 +1319,19 @@ void func_8004DE24(Unk80032344 *obj, s16 arg1) {
     D_801C1EC4.vz = obj->pos.vz;
     func_80070C9C(&D_801FB868, &D_801C1EC4);
     SetTransMatrix(&D_801FB868);
-    f = (Unk8004DE24_Face *)(obj->data + 8);
-    q.p[0] = &v[0];
-    q.p[1] = &v[1];
-    q.p[2] = &v[2];
-    q.p[3] = &v[3];
+    f = ((Model *)obj->data)->faces;
+    q.v[0] = &v[0];
+    q.v[1] = &v[1];
+    q.v[2] = &v[2];
+    q.v[3] = &v[3];
     do {
         if ((s32)f->v[3] != -1) {
             RotTransSV(f->v[0], &v[0], &D_800A3394);
             RotTransSV(f->v[1], &v[1], &D_800A3394);
             RotTransSV(f->v[2], &v[2], &D_800A3394);
             RotTransSV(f->v[3], &v[3], &D_800A3394);
-            q.unk10 = f->unk10;
-            q.unk12 = f->flags;
+            q.tex = f->tex;
+            q.flags = f->flags;
             func_8004E570(&q, obj->pos.vy, arg1);
         }
     } while (!((f++)->flags & 0x80));
@@ -1436,31 +1340,33 @@ void func_8004DE24(Unk80032344 *obj, s16 arg1) {
     SetTransMatrix(&D_801C0B64);
 }
 
+/* Which entries of D_801D20F0 are in use. */
 typedef struct {
-    s16 unk0;
-    s16 unk2;
+    s16 count;
+    s16 unk2; /* only written */
     s16 unk4;
-    s16 vals[64];
-} Unk8004DFD0_Data;
+    s16 active[64];
+} ShardList;
 
 void func_8004DFD0(void) {
-    void *task;
-    Unk8004DFD0_Data *data;
+    struct Task *task;
+    ShardList *data;
     s16 i;
 
     task = func_80021358(func_8004E04C, 1, 0x86);
     if (task != NULL) {
         D_801F7D7C = task;
-        data = *(Unk8004DFD0_Data **)((u8 *)task + 0x1C);
-        data->unk0 = 0;
+        data = *(ShardList **)&task->vals;
+        data->count = 0;
         data->unk2 = 0;
         data->unk4 = 0;
         for (i = 0; i < 64; i++) {
-            data->vals[i] = 0;
+            data->active[i] = 0;
         }
     }
 }
 
+/* A piece of a broken face; each face breaks into four. */
 typedef struct {
     SVECTOR pos;
     SVECTOR v[4];
@@ -1468,17 +1374,17 @@ typedef struct {
     u16 tpage;
     u16 clut;
     SVECTOR rot;
-    s16 drx, dry, drz;
+    s16 spinX, spinY, spinZ;
     s16 pad42;
     s16 vx, vy, vz;
     s16 pad4A;
     s16 bounces;
     s16 floor;
-} Unk8004E04C_Piece;
+} Shard;
 
 typedef struct {
-    Unk8004E04C_Piece piece[4];
-} Unk8004E04C_Debris;
+    Shard piece[4];
+} ShardSet;
 
 typedef struct {
     u32 tag;
@@ -1495,20 +1401,15 @@ typedef struct {
     s32 xy3;
     u8 u3, v3;
     u16 pad26;
-} Unk8004E04C_Prim;
+} BytesUvFT4;
 
-typedef struct {
-    s16 count;
-    u8 pad2[4];
-    s16 active[64];
-} Unk8004E04C;
-extern Unk8004E04C_Debris D_801D20F0[];
+extern ShardSet D_801D20F0[];
 
 void func_8004E04C(void) {
-    Unk8004E04C *d = (Unk8004E04C *)gCurTask->vals;
-    Unk8004E04C_Prim *prim = gNextPrim;
-    Unk8004E04C_Debris *deb;
-    Unk8004E04C_Piece *p;
+    ShardList *d = (ShardList *)gCurTask->vals;
+    BytesUvFT4 *prim = gNextPrim;
+    ShardSet *deb;
+    Shard *p;
     s32 limit;
     s16 visible;
     s16 c;
@@ -1587,16 +1488,16 @@ void func_8004E04C(void) {
                     p->vy = randRange(0x30);
                     p->vx = randRange(0x30) - 0x18;
                     p->vz = randRange(0x30) - 0x18;
-                    p->drx = randRange(0x100) - 0x80;
-                    p->dry = randRange(0x100) - 0x80;
-                    p->drz = randRange(0x100) - 0x80;
+                    p->spinX = randRange(0x100) - 0x80;
+                    p->spinY = randRange(0x100) - 0x80;
+                    p->spinZ = randRange(0x100) - 0x80;
                     p->pos.vy = p->floor;
                     p->bounces++;
                 }
                 p->vy -= 4;
-                p->rot.vx += p->drx;
-                p->rot.vy += p->dry;
-                p->rot.vz += p->drz;
+                p->rot.vx += p->spinX;
+                p->rot.vy += p->spinY;
+                p->rot.vz += p->spinZ;
             }
         }
         if (!visible) {
@@ -1610,23 +1511,20 @@ void func_8004E04C(void) {
     gNextPrim = prim;
 }
 
-typedef struct {
-    u8 c[4];
-} Unk8004E570_Init;
-extern Unk8004E570_Init D_800A2ADC;
+extern Color4 D_800A2ADC;
 
 void func_8004E570(q, floor, vy)
-Unk8004DE24_Quad *q;
+ModelFace *q;
 s16 floor;
 s16 vy;
 
 {
-    Unk8004E04C *d = (Unk8004E04C *)((struct Task *)D_801F7D7C)->vals;
+    ShardList *d = (ShardList *)D_801F7D7C->vals;
     SVECTOR pts[9];
     u8 uv[9][2];
     u16 t[7];
-    Unk8004E570_Init unused = D_800A2ADC;
-    Unk8004E04C_Debris *deb;
+    Color4 unused = D_800A2ADC;
+    ShardSet *deb;
     SVECTOR *pt;
     u16 idx;
     s16 type;
@@ -1637,11 +1535,11 @@ s16 vy;
     if (d->count >= 0x40) {
         return;
     }
-    if (q->p[3] == (SVECTOR *)-1) {
+    if (q->v[3] == (SVECTOR *)-1) {
         return;
     }
     deb = NULL;
-    if (q->p[3] == q->p[2]) {
+    if (q->v[3] == q->v[2]) {
         return;
     }
     for (i = 0; i < 0x40; i++) {
@@ -1659,18 +1557,18 @@ s16 vy;
     do {
         t[i] = randRange(0x800) + 0x400;
     } while (i--);
-    pts[0].vx = q->p[3]->vx;
-    pts[0].vy = q->p[3]->vy;
-    pts[0].vz = q->p[3]->vz;
-    pts[2].vx = q->p[2]->vx;
-    pts[2].vy = q->p[2]->vy;
-    pts[2].vz = q->p[2]->vz;
-    pts[8].vx = q->p[1]->vx;
-    pts[8].vy = q->p[1]->vy;
-    pts[8].vz = q->p[1]->vz;
-    pts[6].vx = q->p[0]->vx;
-    pts[6].vy = q->p[0]->vy;
-    pts[6].vz = q->p[0]->vz;
+    pts[0].vx = q->v[3]->vx;
+    pts[0].vy = q->v[3]->vy;
+    pts[0].vz = q->v[3]->vz;
+    pts[2].vx = q->v[2]->vx;
+    pts[2].vy = q->v[2]->vy;
+    pts[2].vz = q->v[2]->vz;
+    pts[8].vx = q->v[1]->vx;
+    pts[8].vy = q->v[1]->vy;
+    pts[8].vz = q->v[1]->vz;
+    pts[6].vx = q->v[0]->vx;
+    pts[6].vy = q->v[0]->vy;
+    pts[6].vz = q->v[0]->vz;
     lerpVec3(&pts[0].vx, &pts[2].vx, t[0], &pts[1].vx);
     lerpVec3(&pts[0].vx, &pts[6].vx, t[1], &pts[3].vx);
     lerpVec3(&pts[2].vx, &pts[8].vx, t[2], &pts[5].vx);
@@ -1678,8 +1576,8 @@ s16 vy;
     lerpVec3(&pts[0].vx, &pts[8].vx, t[4], &D_800A34B4.vx);
     lerpVec3(&pts[2].vx, &pts[6].vx, t[5], &D_800A3544.vx);
     lerpVec3(&D_800A34B4.vx, &D_800A3544.vx, t[6], &pts[4].vx);
-    idx = q->unk10 / 44U;
-    type = q->unk12 & 0x1F;
+    idx = q->tex / 44U;
+    type = q->flags & 0x1F;
     switch (type) {
     case 0xB:
     case 0xE:
@@ -1744,13 +1642,13 @@ s16 vy;
             deb->piece[i].uv[j][1] = uv[n][1];
         } while (j--);
         deb->piece[i].tpage = *(u16 *)((u8 *)D_800A3154 + idx * 0x2C + 6);
-        deb->piece[i].clut = ((u16 *)((u8 *)D_800A3154 + idx * 0x2C + 0x1C))[((s8 *)&q->unk12)[1]];
+        deb->piece[i].clut = ((u16 *)((u8 *)D_800A3154 + idx * 0x2C + 0x1C))[((s8 *)&q->flags)[1]];
         deb->piece[i].rot.vx = 0;
         deb->piece[i].rot.vy = 0;
         deb->piece[i].rot.vz = 0;
-        deb->piece[i].drx = randRange(0x20) - 0x10;
-        deb->piece[i].dry = randRange(0x20) - 0x10;
-        deb->piece[i].drz = randRange(0x20) - 0x10;
+        deb->piece[i].spinX = randRange(0x20) - 0x10;
+        deb->piece[i].spinY = randRange(0x20) - 0x10;
+        deb->piece[i].spinZ = randRange(0x20) - 0x10;
         deb->piece[i].vx = 0;
         deb->piece[i].vy = vy - randRange(0x10);
         deb->piece[i].vz = 0;
@@ -1781,37 +1679,30 @@ void func_8004ED2C(s16 *angle, s16 *speed) {
     }
 }
 
+/* Flames on a burning object. */
 typedef struct {
-    s16 x;
-    s16 y;
-    s16 z;
-    s16 pad;
-} Unk8004F364_Pt;
-
-typedef struct {
-    Vec3s pos;
-    u8 pad6[2];
-    Unk8004F364_Pt pts[8];
+    SVECTOR pos;
+    SVECTOR flame[8];
     u8 pad48[0x44];
-    s32 unk8C;
-    s16 unk90[8];
-    s16 pad9[8];
-    s16 unkB0[16];
-    s16 unkD0[16];
+    LevelObject *source;
+    s16 age[8];
+    s16 padA0[8];
+    s16 wobble[16];
+    s16 wobbleSpeed[16];
     s16 padF0;
-    s16 unkF2;
+    s16 relightTimer;
     s16 padF4[2];
-    s16 unkF8;
-    s16 unkFA[8];
-    s16 unk10A;
-} Unk8004F364;
+    s16 timer;
+    s16 out[8];
+    s16 outCount;
+} Fire;
 
 void func_8004EDB0(void) {
-    Unk8004F364 *obj = (Unk8004F364 *)gCurTask->vals;
-    Unk80059DB8_Prim *prim = gNextPrim;
+    Fire *obj = (Fire *)gCurTask->vals;
+    HalfUvFT4Tp *prim = gNextPrim;
     s32 limit = D_800AA8EC[gFrameIndex].end;
-    s32 dx = obj->pos.x - gCameraPos.vx;
-    s32 zz = obj->pos.z - gCameraPos.vz;
+    s32 dx = obj->pos.vx - gCameraPos.vx;
+    s32 zz = obj->pos.vz - gCameraPos.vz;
     s16 sxy[2];
     VECTOR v;
     u8 *tex;
@@ -1824,18 +1715,18 @@ void func_8004EDB0(void) {
     s16 i;
 
     limit -= 0x50;
-    gCurTask->unk28 = 0xFF;
-    gCurTask->unk29 = 0xFF;
-    gCurTask->unk2A = 0xFF;
+    gCurTask->r = 0xFF;
+    gCurTask->g = 0xFF;
+    gCurTask->b = 0xFF;
     PushMatrix();
     D_800A349C.vx = dx;
-    D_800A349C.vy = obj->pos.y - gCameraPos.vy;
+    D_800A349C.vy = obj->pos.vy - gCameraPos.vy;
     D_800A349C.vz = zz;
     ApplyMatrix(&D_801C0B64, &D_800A349C, &D_801C1EC4);
     SetRotMatrix(&D_801C0B64);
     func_80070C9C(&D_801FB868, &D_801C1EC4);
     SetTransMatrix(&D_801FB868);
-    RotTrans((SVECTOR *)&D_800A2A10, &v, &D_800A3394);
+    RotTrans(&D_800A2A10, &v, &D_800A3394);
     ax = v.vx;
     vzv = v.vz;
     if (ax < 0) {
@@ -1844,21 +1735,21 @@ void func_8004EDB0(void) {
     if (vzv >= ax && vzv >= 0x20) {
         i = 7;
         do {
-            if (obj->unk90[i] < 0x40 && obj->unkFA[i] == 0) {
-                obj->pts[i].y += 0x10 + (obj->unk90[i] >> 1);
-                x = RotTransPers((SVECTOR *)&obj->pts[i], (s32 *)sxy, &D_800A2EFC, &D_800A3394) * 4;
+            if (obj->age[i] < 0x40 && obj->out[i] == 0) {
+                obj->flame[i].vy += 0x10 + (obj->age[i] >> 1);
+                x = RotTransPers(&obj->flame[i], (s32 *)sxy, &D_800A2EFC, &D_800A3394) * 4;
                 if (x > 0x50 && x < 0x27D8) {
                     if ((u16)(sxy[1] + 0x1F) < 0x11F && sxy[1] < 0xC00) {
-                        r = ((obj->unk90[i] * 8 + 0xFA) << 8) / x;
+                        r = ((obj->age[i] * 8 + 0xFA) << 8) / x;
                         if ((s32)prim < limit) {
-                            prim->x0 = sxy[0] - r + (obj->unkB0[(i & 7) + 0] >> 4);
-                            prim->y0 = sxy[1] - r + (obj->unkB0[(i & 7) + 1] >> 4);
-                            prim->x1 = sxy[0] + r + (obj->unkB0[(i & 7) + 2] >> 4);
-                            prim->y1 = sxy[1] - r + (obj->unkB0[(i & 7) + 3] >> 4);
-                            prim->x3 = sxy[0] + r + (obj->unkB0[(i & 7) + 4] >> 4);
-                            prim->y3 = sxy[1] + r + (obj->unkB0[(i & 7) + 5] >> 4);
-                            prim->x2 = sxy[0] - r + (obj->unkB0[(i & 7) + 6] >> 4);
-                            prim->y2 = sxy[1] + r + (obj->unkB0[(i & 7) + 7] >> 4);
+                            prim->x0 = sxy[0] - r + (obj->wobble[(i & 7) + 0] >> 4);
+                            prim->y0 = sxy[1] - r + (obj->wobble[(i & 7) + 1] >> 4);
+                            prim->x1 = sxy[0] + r + (obj->wobble[(i & 7) + 2] >> 4);
+                            prim->y1 = sxy[1] - r + (obj->wobble[(i & 7) + 3] >> 4);
+                            prim->x3 = sxy[0] + r + (obj->wobble[(i & 7) + 4] >> 4);
+                            prim->y3 = sxy[1] + r + (obj->wobble[(i & 7) + 5] >> 4);
+                            prim->x2 = sxy[0] - r + (obj->wobble[(i & 7) + 6] >> 4);
+                            prim->y2 = sxy[1] + r + (obj->wobble[(i & 7) + 7] >> 4);
                             tex = (u8 *)D_800A3154 + 0xBDC;
                             *(u32 *)&prim->uv0 = *(u32 *)(tex + 0);
                             prim->uvt1 = *(u32 *)(tex + 0x10);
@@ -1866,7 +1757,7 @@ void func_8004EDB0(void) {
                             prim->uv3 = *(u16 *)(tex + 0xC);
                             setlen(prim, 9);
                             prim->code = 0x2E;
-                            c = obj->unk90[i];
+                            c = obj->age[i];
                             if (c < 0x10) {
                                 c *= 8;
                             } else {
@@ -1893,30 +1784,30 @@ void func_8004EDB0(void) {
                         }
                     }
                 }
-                obj->unk90[i]++;
+                obj->age[i]++;
             }
         } while (i-- != 0);
         gNextPrim = prim;
-        if (((Unk800584A4 *)obj->unk8C)->unk2A == 0) {
-            obj->unkF8 = 0;
+        if (obj->source->active == 0) {
+            obj->timer = 0;
         }
-        obj->unkF8--;
-        func_8004ED2C(obj->unkB0, obj->unkD0);
+        obj->timer--;
+        func_8004ED2C(obj->wobble, obj->wobbleSpeed);
         x = (s16)randRange(8);
-        if (obj->unkF2 != 0) {
-            obj->unkF2--;
-        } else if (obj->unk90[x] == 0x40) {
-            if (obj->unkF8 > 0) {
-                obj->unkF2 = 8;
-                obj->unk90[x] = 0;
-                obj->pts[x].x = randRange(0x40) - 0x20;
-                obj->pts[x].y = randRange(0x40) - 0x20;
-                obj->pts[x].z = randRange(0x40) - 0x20;
+        if (obj->relightTimer != 0) {
+            obj->relightTimer--;
+        } else if (obj->age[x] == 0x40) {
+            if (obj->timer > 0) {
+                obj->relightTimer = 8;
+                obj->age[x] = 0;
+                obj->flame[x].vx = randRange(0x40) - 0x20;
+                obj->flame[x].vy = randRange(0x40) - 0x20;
+                obj->flame[x].vz = randRange(0x40) - 0x20;
             } else {
-                obj->unkF2 = 8;
-                obj->unk90[x] = 0;
-                obj->unkFA[x] = 1;
-                if (++obj->unk10A == 8) {
+                obj->relightTimer = 8;
+                obj->age[x] = 0;
+                obj->out[x] = 1;
+                if (++obj->outCount == 8) {
                     removeCurrentTask();
                 }
             }
@@ -1925,51 +1816,52 @@ void func_8004EDB0(void) {
     PopMatrix();
 }
 
-void func_8004F364(Vec3s *pos, s32 arg1) {
-    struct Task *task = func_80021358(func_8004EDB0, 3, sizeof(Unk8004F364));
-    Unk8004F364 *data;
+void func_8004F364(SVECTOR *pos, LevelObject *source) {
+    struct Task *task = func_80021358(func_8004EDB0, 3, sizeof(Fire));
+    Fire *data;
     s16 i;
 
     if (task != NULL) {
-        data = (Unk8004F364 *)task->vals;
-        data->pos.x = pos->x;
-        data->pos.y = pos->y;
-        data->pos.z = pos->z;
+        data = (Fire *)task->vals;
+        data->pos.vx = pos->vx;
+        data->pos.vy = pos->vy;
+        data->pos.vz = pos->vz;
         i = 15;
         do {
-            data->unkB0[i] = randRange(180);
-            data->unkD0[i] = 0;
+            data->wobble[i] = randRange(180);
+            data->wobbleSpeed[i] = 0;
         } while (i-- != 0);
         i = 7;
         do {
-            data->unk90[i] = 0x40;
-            data->pts[i].x = randRange(0x40) - 0x20;
-            data->pts[i].z = randRange(0x40) - 0x20;
-            data->pts[i].y = i * 8;
-            data->unkFA[i] = 0;
+            data->age[i] = 0x40;
+            data->flame[i].vx = randRange(0x40) - 0x20;
+            data->flame[i].vz = randRange(0x40) - 0x20;
+            data->flame[i].vy = i * 8;
+            data->out[i] = 0;
         } while (i-- != 0);
-        data->unkF2 = 0;
-        data->unkF8 = randRange(0x100) + 0x180;
-        data->unk10A = 0;
-        data->unk8C = arg1;
+        data->relightTimer = 0;
+        data->timer = randRange(0x100) + 0x180;
+        data->outCount = 0;
+        data->source = source;
     }
 }
 
+/* A column of five rings that shoots up from a wrecked object. */
 typedef struct {
     SVECTOR v[9][5];
     SVECTOR pos;
-    s16 unk170;
-    s16 unk172;
-    s16 unk174;
-    s16 unk176;
-    s16 unk178;
+    s16 timer;
+    s16 rising;
+    s16 slope;
+    s16 topY;
+    s16 floorY;
     u8 pad17A[2];
-    s32 unk17C;
-    s16 unk180;
+    s32 voice;
+    s16 falling;
     u8 pad182[2];
-} Unk8004FA1C;
+} Plume;
 
-s16 func_8004F498(Unk8004FA1C *obj, s16 dstep, s16 step, s16 y) {
+s16 func_8004F498(Plume *obj, s16 dstep, s16 step, s16 y) {
     s16 i;
     s16 j;
     s16 k;
@@ -2002,7 +1894,7 @@ s16 func_8004F498(Unk8004FA1C *obj, s16 dstep, s16 step, s16 y) {
 }
 
 void func_8004F634(void) {
-    Unk8004FA1C *obj = (Unk8004FA1C *)gCurTask->vals;
+    Plume *obj = (Plume *)gCurTask->vals;
     PackedFT4 *prim = gNextPrim;
     s32 params[6];
     s16 vol;
@@ -2018,19 +1910,19 @@ void func_8004F634(void) {
     if (vol < 0x800) {
         vol = 0x800;
     }
-    func_80050158(obj->unk17C, vol, pan);
-    if (obj->unk172 != 0) {
-        i = func_8004F498(obj, obj->unk174, 0, obj->unk176);
-        if (i < obj->unk178) {
-            obj->unk172 = 0;
+    func_80050158(obj->voice, vol, pan);
+    if (obj->rising != 0) {
+        i = func_8004F498(obj, obj->slope, 0, obj->topY);
+        if (i < obj->floorY) {
+            obj->rising = 0;
         } else {
-            obj->unk174 += 0x10;
+            obj->slope += 0x10;
         }
     }
-    if (obj->unk180 != 0) {
-        func_8004F498(obj, obj->unk174, 0, obj->unk176);
-        obj->unk176 -= 0x40;
-        if (obj->unk176 < obj->unk178) {
+    if (obj->falling != 0) {
+        func_8004F498(obj, obj->slope, 0, obj->topY);
+        obj->topY -= 0x40;
+        if (obj->topY < obj->floorY) {
             removeCurrentTask();
         }
     }
@@ -2068,46 +1960,46 @@ void func_8004F634(void) {
             }
         }
     } while (i--);
-    if (--obj->unk170 <= 0) {
-        obj->unk170 = 3000;
-        stopVoice(obj->unk17C);
+    if (--obj->timer <= 0) {
+        obj->timer = 3000;
+        stopVoice(obj->voice);
         params[0] = 0x15;
         params[1] = vol;
         params[2] = func_800508F0(&obj->pos) * 4;
         params[3] = 0x400;
         params[4] = 0;
         params[5] = 0;
-        obj->unk17C = func_8004FB78(params);
-        obj->unk180 = -1;
+        obj->voice = func_8004FB78(params);
+        obj->falling = -1;
     }
     gNextPrim = prim;
 }
 
 void func_8004FA1C(SVECTOR *pos) {
-    Unk8003BA6C_Task *task;
-    Unk8004FA1C *p;
+    struct Task *task;
+    Plume *p;
     s32 params[6];
     s32 tmp;
 
-    task = createTask(func_8004F634, 3, sizeof(Unk8004FA1C));
+    task = createTask(func_8004F634, 3, sizeof(Plume));
     if (task != NULL) {
-        p = (Unk8004FA1C *)task->data;
+        p = (Plume *)task->vals;
         p->pos.vx = pos->vx;
         p->pos.vy = pos->vy;
         p->pos.vz = pos->vz;
-        p->unk178 = func_80023E80(&p->pos, &tmp, &tmp);
-        p->unk176 = 0xE00;
-        p->unk172 = -1;
-        p->unk180 = 0;
-        p->unk174 = 0x40;
-        p->unk170 = 600;
-        func_8004F498(p, p->unk174, 0x40, p->unk176);
+        p->floorY = func_80023E80(&p->pos, &tmp, &tmp);
+        p->topY = 0xE00;
+        p->rising = -1;
+        p->falling = 0;
+        p->slope = 0x40;
+        p->timer = 600;
+        func_8004F498(p, p->slope, 0x40, p->topY);
         params[0] = 0x14;
         params[1] = 0x2000;
         params[2] = func_800508F0(&p->pos) * 4;
         params[3] = 0x400;
         params[4] = 0;
         params[5] = 0;
-        p->unk17C = func_8004FB78(params);
+        p->voice = func_8004FB78(params);
     }
 }

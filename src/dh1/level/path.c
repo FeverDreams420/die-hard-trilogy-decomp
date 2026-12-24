@@ -16,7 +16,6 @@
 
 extern s16 D_800A31D4;
 void func_800391E0(s16 i);
-s16 advanceAnim(Anim *anim);
 
 void func_800390B8(void) {
     s16 i;
@@ -27,13 +26,13 @@ void func_800390B8(void) {
     D_800A3464 = 0;
     for (i = 0; i < D_800A31DC; i++) {
         node = &D_800A3084[i];
-        if (node->unk16 != 0) {
-            D_800A7F98[node->unk18] = i;
+        if (node->type != 0) {
+            D_800A7F98[node->id] = i;
             D_800A3464++;
         }
         func_800391E0(i);
         for (j = 0; j < D_800A31DC; j++) {
-            D_800A340C[j * 256 + i] = D_800A3084[j].unk1C;
+            D_800A340C[j * 256 + i] = D_800A3084[j].from;
         }
     }
 }
@@ -64,9 +63,9 @@ void func_800391E0(s16 start) {
     queue[0].node = start;
     queue[0].dist = 1;
     count = D_800A31DC;
-    D_800A3084[start].unk1C = start;
-    D_800A3084[start].unk1A = D_800A31D4;
-    D_800A3084[start].unk4 = 1;
+    D_800A3084[start].from = start;
+    D_800A3084[start].mark = D_800A31D4;
+    D_800A3084[start].dist = 1;
     head = 0;
     tail = 1;
     while (tail + 1 < count) {
@@ -76,40 +75,40 @@ void func_800391E0(s16 start) {
             found = 0;
             head++;
             next = D_800A3084[cur].links[0];
-            if (next != -1 && D_800A3084[next].unk1A != D_800A31D4) {
-                D_800A3084[next].unk1A = D_800A31D4;
-                D_800A3084[next].unk1C = cur;
-                D_800A3084[next].unk4 = dist + 1;
+            if (next != -1 && D_800A3084[next].mark != D_800A31D4) {
+                D_800A3084[next].mark = D_800A31D4;
+                D_800A3084[next].from = cur;
+                D_800A3084[next].dist = dist + 1;
                 queue[tail].node = next;
                 queue[tail].dist = dist + 1;
                 found = -1;
                 tail++;
             }
             next = D_800A3084[cur].links[1];
-            if (next != -1 && D_800A3084[next].unk1A != D_800A31D4) {
-                D_800A3084[next].unk1A = D_800A31D4;
-                D_800A3084[next].unk1C = cur;
-                D_800A3084[next].unk4 = dist + 1;
+            if (next != -1 && D_800A3084[next].mark != D_800A31D4) {
+                D_800A3084[next].mark = D_800A31D4;
+                D_800A3084[next].from = cur;
+                D_800A3084[next].dist = dist + 1;
                 queue[tail].node = next;
                 queue[tail].dist = dist + 1;
                 found = -1;
                 tail++;
             }
             next = D_800A3084[cur].links[2];
-            if (next != -1 && D_800A3084[next].unk1A != D_800A31D4) {
-                D_800A3084[next].unk1A = D_800A31D4;
-                D_800A3084[next].unk1C = cur;
-                D_800A3084[next].unk4 = dist + 1;
+            if (next != -1 && D_800A3084[next].mark != D_800A31D4) {
+                D_800A3084[next].mark = D_800A31D4;
+                D_800A3084[next].from = cur;
+                D_800A3084[next].dist = dist + 1;
                 queue[tail].node = next;
                 queue[tail].dist = dist + 1;
                 found = -1;
                 tail++;
             }
             next = D_800A3084[cur].links[3];
-            if (next != -1 && D_800A3084[next].unk1A != D_800A31D4) {
-                D_800A3084[next].unk1A = D_800A31D4;
-                D_800A3084[next].unk1C = cur;
-                D_800A3084[next].unk4 = dist + 1;
+            if (next != -1 && D_800A3084[next].mark != D_800A31D4) {
+                D_800A3084[next].mark = D_800A31D4;
+                D_800A3084[next].from = cur;
+                D_800A3084[next].dist = dist + 1;
                 queue[tail].node = next;
                 queue[tail].dist = dist + 1;
                 found = -1;
@@ -122,8 +121,8 @@ void func_800391E0(s16 start) {
     }
 }
 
-s16 func_80039458(Unk80045164 *obj) {
-    SVECTOR *p = (SVECTOR *)obj;
+s16 func_80039458(Actor *obj) {
+    SVECTOR *p = &obj->pos;
     s16 x = (p->vx >> 9) + D_800A79F0.x;
     s16 z = (p->vz >> 9) + D_800A79F0.z;
 
@@ -137,22 +136,22 @@ s16 func_800394B8(SVECTOR *p) {
     return D_800A31B4[z * 64 + x];
 }
 
-void func_80039518(Unk80045EF4 *obj) {
+void func_80039518(Actor *obj) {
     SVECTOR unused[2];
 
-    func_80023C7C((SVECTOR *)&obj->padE[2], &D_801FB868);
-    ApplyMatrix(&D_801FB868, (SVECTOR *)&obj->unk4C, (VECTOR *)&obj->unk3C);
+    func_80023C7C(&obj->rot, &D_801FB868);
+    ApplyMatrix(&D_801FB868, &obj->localVel, &obj->vel);
 }
 
-void func_8003955C(Unk80045164 *obj) {
+void func_8003955C(Actor *obj) {
     obj->anim.speed = 0xA4;
     advanceAnim(&obj->anim);
 }
 
-void func_80039584(Unk80045164 *obj) {
-    func_80031200((Unk80031200 *)obj);
+void func_80039584(Actor *obj) {
+    func_80031200(obj);
     advanceAnim(&obj->anim);
-    func_8003146C((Unk8003146C *)obj);
+    func_8003146C(obj);
     func_80031320(obj);
 }
 
@@ -180,83 +179,62 @@ s16 func_800395C0(s16 from, s16 to) {
 }
 
 void func_8003961C(void) {
-    Unk80045164 *obj = (Unk80045164 *)gCurTask->vals;
+    Actor *obj = (Actor *)gCurTask->vals;
     s16 time;
     s16 done;
 
     func_80031320(obj);
     time = obj->anim.time;
     done = advanceAnim(&obj->anim);
-    obj->unkD4++;
-    if (obj->unk116 != 0) {
-        obj->model.rot.vy += 0x80;
-        obj->pos.y += 0x40;
+    obj->pathPos++;
+    if (obj->plan.dead.spinTimer != 0) {
+        obj->rot.vy += 0x80;
+        obj->pos.vy += 0x40;
         if (done) {
             obj->anim.time = time;
             done = 0;
         }
-        obj->unk116--;
-        if (obj->unk116 == 0) {
+        obj->plan.dead.spinTimer--;
+        if (obj->plan.dead.spinTimer == 0) {
             func_8003D8EC(obj, -1);
-            gCurTask->vals->vals[1] = 5;
+            ((s32 *)gCurTask->vals)[2] = 5;
             gCurTask->func = func_8003BAD8;
         }
     }
-    if (obj->unkD4 < 10) {
-        obj->unk94.x = obj->pos.x;
-        obj->unk94.y = obj->pos.y;
-        obj->unk94.z = obj->pos.z;
+    if (obj->pathPos < 10) {
+        obj->box.x = obj->pos.vx;
+        obj->box.y = obj->pos.vy;
+        obj->box.z = obj->pos.vz;
         func_80041104(obj);
     }
     if (done) {
         obj->anim.time = time;
         func_8003D8EC(obj, -1);
         func_8003BE8C(obj);
-        gCurTask->vals->vals[1] = 5;
+        ((s32 *)gCurTask->vals)[2] = 5;
         gCurTask->func = func_8003BAD8;
     }
 }
 
-typedef struct {
-    s16 x;
-    s16 y;
-    s16 z;
-    u8 pad6[0xA];
-    SVECTOR rot;
-    u8 pad18[0x10];
-    s16 unk28;
-    u8 pad2A[0x38];
-    s16 unk62;
-    u8 unk64[0x48];
-    s32 unkAC;
-    s32 unkB0;
-    s32 unkB4;
-    u8 padB8[0x3C];
-    s16 unkF4;
-    u8 padF6[0xC];
-    s16 unk102;
-    u8 pad104[0x60];
-} Unk80039778;
-
 void func_80039778(SVECTOR *pos, SVECTOR *rot, void *model, s16 kind) {
-    Unk8003BA6C_Task *task = createTask(func_80039858, 1, sizeof(Unk80039778));
-    Unk80039778 *data;
+    struct Task *task = createTask(func_80039858, 1, sizeof(Actor));
+    Actor *data;
 
     if (task != NULL) {
-        data = (Unk80039778 *)task->data;
-        data->x = pos->vx;
-        data->y = pos->vy;
-        data->z = pos->vz;
+        data = (Actor *)task->vals;
+        data->pos.vx = pos->vx;
+        data->pos.vy = pos->vy;
+        data->pos.vz = pos->vz;
         data->rot.vx = rot->vx;
         data->rot.vy = rot->vy;
         data->rot.vz = rot->vz;
-        data->unk28 = kind;
-        data->unk102 = 0;
-        data->unkF4 = 0;
-        data->unkAC = 200;
-        data->unkB0 = 0x400;
-        data->unkB4 = 200;
-        func_80024A2C((Obj80024D00 *)model, (Obj80024D00 *)data->unk64);
-        data->unk62 = -1;
+        data->kind = kind;
+        data->drop = 0;
+        data->weapon = 0;
+        data->box.w = 200;
+        data->box.h = 0x400;
+        data->box.d = 200;
+        func_80024A2C((Anim *)model, &data->anim);
+        data->slot = -1;
     }
 }

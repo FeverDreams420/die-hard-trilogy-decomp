@@ -17,6 +17,10 @@ typedef struct {
 } DVECTOR;
 
 typedef struct {
+    u8 r, g, b, cd;
+} CVECTOR;
+
+typedef struct {
     s16 m[3][3];
     s32 t[3];
 } MATRIX;

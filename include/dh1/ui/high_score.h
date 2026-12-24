@@ -8,11 +8,11 @@
 #include "dh1/menu.h"
 #include "dh1/object.h"
 
-extern Unk80085388 D_80085388[];
+extern CheatCode D_80085388[];
 extern s16 D_800854C0[];
 extern s16 D_800874C0[];
 
-s16 func_80060C3C(Unk80060C3C_Table *t, u32 score, char *name);
+s16 func_80060C3C(ScoreTable *t, u32 score, char *name);
 void func_800619C8(void);
 int func_80061A30(short i);
 s16 func_80061A58(SVECTOR *pos);

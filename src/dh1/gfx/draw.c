@@ -20,7 +20,6 @@
 /* This file reads the texture base as a struct field; the other files declare
  * it as a plain pointer. Each form is needed to match (docs/tu-map.md). */
 extern TexBase D_800A3154;
-extern int lerp12(s32 a, s32 b, s32 t);
 
 typedef struct {
     u32 tag;
@@ -39,12 +38,12 @@ typedef struct {
     s32 xy3;
     u16 uv3;
     u16 pad3;
-} Unk8002B674_Prim;
+} PackedGT4Tp;
 
-void func_8002B674(Unk8002DB90_Face *f) {
+void func_8002B674(Face *f) {
     PackedFT4 *ft = D_800A31C4;
-    Unk8002B674_Prim *gt = gNextPrim;
-    Unk8002B674_Prim *gt2 = gt + 1;
+    PackedGT4Tp *gt = gNextPrim;
+    PackedGT4Tp *gt2 = gt + 1;
     u16 *tex;
     VECTOR v;
     s32 sz0, sz1, sz2, sz3;
@@ -164,10 +163,10 @@ void func_8002B674(Unk8002DB90_Face *f) {
     }
 }
 
-void func_8002BC04(Unk8002DB90_Face *f) {
+void func_8002BC04(Face *f) {
     PackedFT4 *ft = gNextPrim;
-    Unk8002B674_Prim *gt = gNextPrim;
-    Unk8002B674_Prim *gt2 = gt + 1;
+    PackedGT4Tp *gt = gNextPrim;
+    PackedGT4Tp *gt2 = gt + 1;
     u16 *tex;
     VECTOR v;
     s32 sz0, sz1, sz2, sz3;
@@ -306,10 +305,10 @@ void func_8002BC04(Unk8002DB90_Face *f) {
     }
 }
 
-void func_8002C1D4(Unk8002DB90_Face *f) {
+void func_8002C1D4(Face *f) {
     PackedFT4 *ft = D_800A31C4;
-    Unk8002B674_Prim *gt = gNextPrim;
-    Unk8002B674_Prim *gt2 = gt + 1;
+    PackedGT4Tp *gt = gNextPrim;
+    PackedGT4Tp *gt2 = gt + 1;
     u16 *tex;
     VECTOR v;
     s32 sz0, sz1, sz2, sz3;
@@ -430,10 +429,10 @@ void func_8002C1D4(Unk8002DB90_Face *f) {
     }
 }
 
-void func_8002C758(Unk8002DB90_Face *f) {
+void func_8002C758(Face *f) {
     PackedFT4 *ft = gNextPrim;
-    Unk8002B674_Prim *gt = gNextPrim;
-    Unk8002B674_Prim *gt2 = gt + 1;
+    PackedGT4Tp *gt = gNextPrim;
+    PackedGT4Tp *gt2 = gt + 1;
     u16 *tex;
     VECTOR v;
     s32 sz0, sz1, sz2, sz3;
@@ -573,7 +572,7 @@ void func_8002C758(Unk8002DB90_Face *f) {
     }
 }
 
-void func_8002CD18(Unk8002DB90_Face *f) {
+void func_8002CD18(Face *f) {
     PackedFT4 *prim = D_800A31C4;
     u16 *tex;
     u32 *ot;
@@ -595,7 +594,7 @@ void func_8002CD18(Unk8002DB90_Face *f) {
     }
 }
 
-void func_8002CE64(Unk8002DB90_Face *f) {
+void func_8002CE64(Face *f) {
     PackedFT4 *prim = D_800A31C4;
     u16 *tex;
     u32 *ot;
@@ -631,12 +630,12 @@ typedef struct {
     s32 xy2;
     u16 uv2;
     u16 pad;
-} Unk8002CFBC_Prim;
+} PackedGT3Tp;
 
-void func_8002CFBC(Unk8002DB90_Face *f) {
-    Unk80022D60_FT3 *ft = gNextPrim;
-    Unk8002CFBC_Prim *gt = gNextPrim;
-    Unk8002CFBC_Prim *gt2 = gt + 1;
+void func_8002CFBC(Face *f) {
+    PackedFT3Tp *ft = gNextPrim;
+    PackedGT3Tp *gt = gNextPrim;
+    PackedGT3Tp *gt2 = gt + 1;
     u16 *tex;
     VECTOR v;
     s32 sz0, sz1, sz2;
@@ -740,8 +739,8 @@ void func_8002CFBC(Unk8002DB90_Face *f) {
     }
 }
 
-void func_8002D46C(Unk8002DB90_Face *f) {
-    Unk80022D60_FT3 *prim = gNextPrim;
+void func_8002D46C(Face *f) {
+    PackedFT3Tp *prim = gNextPrim;
     u16 *tex;
     u32 *ot;
 
@@ -763,10 +762,10 @@ void func_8002D46C(Unk8002DB90_Face *f) {
     }
 }
 
-void func_8002D5B4(Unk8002DB90_Face *f) {
-    Unk80022D60_FT3 *ft = gNextPrim;
-    Unk8002CFBC_Prim *gt = gNextPrim;
-    Unk8002CFBC_Prim *gt2 = gt + 1;
+void func_8002D5B4(Face *f) {
+    PackedFT3Tp *ft = gNextPrim;
+    PackedGT3Tp *gt = gNextPrim;
+    PackedGT3Tp *gt2 = gt + 1;
     u16 *tex;
     VECTOR v;
     s32 sz0, sz1, sz2;
@@ -871,8 +870,8 @@ void func_8002D5B4(Unk8002DB90_Face *f) {
     }
 }
 
-void func_8002DA54(Unk8002DB90_Face *f) {
-    Unk80022D60_FT3 *prim = gNextPrim;
+void func_8002DA54(Face *f) {
+    PackedFT3Tp *prim = gNextPrim;
     u16 *tex;
     u32 *ot;
 
@@ -895,8 +894,8 @@ void func_8002DA54(Unk8002DB90_Face *f) {
     }
 }
 
-void func_8002DB90(Unk8002DB90_Face *f) {
-    Unk80022D60_FT3 *prim = gNextPrim;
+void func_8002DB90(Face *f) {
+    PackedFT3Tp *prim = gNextPrim;
     u16 *tex;
     u32 *ot;
 
@@ -919,7 +918,7 @@ void func_8002DB90(Unk8002DB90_Face *f) {
     }
 }
 
-void func_8002DCCC(Unk8002DB90_Face *f) {
+void func_8002DCCC(Face *f) {
     PackedFT4 *prim = D_800A30A4;
     u16 *tex;
     u32 *ot;
@@ -955,7 +954,7 @@ void func_8002DCCC(Unk8002DB90_Face *f) {
     }
 }
 
-void func_8002DE8C(Unk8002DB90_Face *f) {
+void func_8002DE8C(Face *f) {
     PackedFT4 *prim = gNextPrim;
     u16 *tex;
     u32 *ot;
@@ -994,7 +993,7 @@ void func_8002DE8C(Unk8002DB90_Face *f) {
     }
 }
 
-void func_8002E050(Unk8002DB90_Face *f) {
+void func_8002E050(Face *f) {
     PackedFT4 *prim = D_800A30A4;
     u16 *tex;
     u32 *ot;
@@ -1031,7 +1030,7 @@ void func_8002E050(Unk8002DB90_Face *f) {
     }
 }
 
-void func_8002E204(Unk8002DB90_Face *f) {
+void func_8002E204(Face *f) {
     PackedFT4 *prim = gNextPrim;
     u16 *tex;
     u32 *ot;
@@ -1071,7 +1070,7 @@ void func_8002E204(Unk8002DB90_Face *f) {
     }
 }
 
-void func_8002E3BC(Unk8002DB90_Face *f) {
+void func_8002E3BC(Face *f) {
     PackedFT4 *prim = D_800A30A4;
     u16 *tex;
     u32 *ot;
@@ -1108,7 +1107,7 @@ void func_8002E3BC(Unk8002DB90_Face *f) {
     }
 }
 
-void func_8002E570(Unk8002DB90_Face *f) {
+void func_8002E570(Face *f) {
     PackedFT4 *prim = D_800A30A4;
     u16 *tex;
     u32 *ot;
@@ -1146,8 +1145,8 @@ void func_8002E570(Unk8002DB90_Face *f) {
     }
 }
 
-void func_8002E730(Unk8002DB90_Face *f) {
-    Unk80022D60_FT3 *prim = gNextPrim;
+void func_8002E730(Face *f) {
+    PackedFT3Tp *prim = gNextPrim;
     u16 *tex;
     u32 *ot;
     s32 z;
@@ -1184,8 +1183,8 @@ void func_8002E730(Unk8002DB90_Face *f) {
     }
 }
 
-void func_8002E8D4(Unk8002DB90_Face *f) {
-    Unk80022D60_FT3 *prim = gNextPrim;
+void func_8002E8D4(Face *f) {
+    PackedFT3Tp *prim = gNextPrim;
     u16 *tex;
     u32 *ot;
     s32 z;
@@ -1222,8 +1221,8 @@ void func_8002E8D4(Unk8002DB90_Face *f) {
     }
 }
 
-void func_8002EA78(Unk8002DB90_Face *f) {
-    Unk80022D60_FT3 *prim = gNextPrim;
+void func_8002EA78(Face *f) {
+    PackedFT3Tp *prim = gNextPrim;
     u16 *tex;
     u32 *ot;
     s32 z;
@@ -1261,8 +1260,8 @@ void func_8002EA78(Unk8002DB90_Face *f) {
     }
 }
 
-void func_8002EC10(Unk8002DB90_Face *f) {
-    Unk80022D60_FT3 *prim = gNextPrim;
+void func_8002EC10(Face *f) {
+    PackedFT3Tp *prim = gNextPrim;
     u16 *tex;
     u32 *ot;
     s32 z;
@@ -1300,8 +1299,8 @@ void func_8002EC10(Unk8002DB90_Face *f) {
     }
 }
 
-void func_8002EDA8(Unk8002DB90_Face *f) {
-    Unk80022D60_FT3 *prim = gNextPrim;
+void func_8002EDA8(Face *f) {
+    PackedFT3Tp *prim = gNextPrim;
     u16 *tex;
     u32 *ot;
     s32 z;
@@ -1339,7 +1338,7 @@ void func_8002EDA8(Unk8002DB90_Face *f) {
     }
 }
 
-void func_8002EF40(Unk8002DB90_Face *f) {
+void func_8002EF40(Face *f) {
     PackedFT4 *ft = D_800A31C4;
     PackedGT4 *gt = gNextPrim;
     PackedGT4 *gt2 = gt + 1;
@@ -1465,7 +1464,7 @@ void func_8002EF40(Unk8002DB90_Face *f) {
     }
 }
 
-void func_8002F4F4(Unk8002DB90_Face *f) {
+void func_8002F4F4(Face *f) {
     PackedFT4 *prim = D_800A30A4;
     u16 *tex;
     u32 *ot;
@@ -1502,7 +1501,7 @@ void func_8002F4F4(Unk8002DB90_Face *f) {
     }
 }
 
-void func_8002F6C0(Unk8002DB90_Face *f) {
+void func_8002F6C0(Face *f) {
     PackedFT4 *prim = D_800A30A4;
     u16 *tex;
     u32 *ot;
@@ -1540,7 +1539,7 @@ void func_8002F6C0(Unk8002DB90_Face *f) {
     }
 }
 
-void func_8002F894(Unk8002DB90_Face *f) {
+void func_8002F894(Face *f) {
     PackedFT4 *prim = D_800A30A4;
     u16 *tex;
     u32 *ot;
@@ -1556,7 +1555,7 @@ void func_8002F894(Unk8002DB90_Face *f) {
     SVECTOR p3;
     SVECTOR unused;
 
-    a = -angleXZ((Vec3s *)&gCameraPos, (Vec3s *)f->v[0]);
+    a = -angleXZ(&gCameraPos, f->v[0]);
     r = f->v[1]->vx;
     dx = (D_800854C0[(a + 0x400) & 0xFFF] * r) >> 12;
     dz = (D_800854C0[a & 0xFFF] * r) >> 12;
@@ -1610,9 +1609,9 @@ typedef struct {
     s32 xy3;
     u8 u3, v3;
     u16 pad3;
-} Unk8002FB4C_Prim;
+} PackedFT4Tp;
 
-void func_8002FB4C(Unk8002DB90_Face *f) {
+void func_8002FB4C(Face *f) {
     u16 *tex;
     u32 *ot;
     s32 z;
@@ -1630,10 +1629,10 @@ void func_8002FB4C(Unk8002DB90_Face *f) {
     SVECTOR p2;
     SVECTOR p3;
     SVECTOR unused;
-    Unk8002FB4C_Prim *prim;
+    PackedFT4Tp *prim;
 
     prim = gNextPrim;
-    a = -angleXZ((Vec3s *)&gCameraPos, (Vec3s *)f->v[0]);
+    a = -angleXZ(&gCameraPos, f->v[0]);
     r = f->v[1]->vx;
     dx = (D_800854C0[(a + 0x400) & 0xFFF] * r) >> 12;
     dz = (D_800854C0[a & 0xFFF] * r) >> 12;
@@ -1709,98 +1708,85 @@ void func_8002FB4C(Unk8002DB90_Face *f) {
 void func_8002FEB8(void) {
 }
 
-typedef struct {
-    s16 unk0;
-    s16 unk2;
-} Unk80030090Pt;
-
-typedef struct {
-    Unk80030090Pt *p[3];
-} Unk80030090;
-
-typedef struct {
-    Unk80030090Pt *p[4];
-} Unk8002FEC0;
-
-void func_8002FEC0(Unk8002FEC0 *quad) {
-    Unk80030090Pt *ref;
+void func_8002FEC0(Face *quad) {
+    SVECTOR *ref;
     s16 max;
 
-    if (D_801F7D50.unk0 == NULL) {
-        ref = (Unk80030090Pt *)D_801F7D44->vals;
+    if (D_801F7D50.task == NULL) {
+        ref = (SVECTOR *)D_801F7D44->vals;
     } else {
-        ref = (Unk80030090Pt *)D_801F7D50.unk0->vals;
+        ref = (SVECTOR *)D_801F7D50.task->vals;
     }
-    max = quad->p[0]->unk2;
-    if (max < quad->p[1]->unk2) {
-        max = quad->p[1]->unk2;
+    max = quad->v[0]->vy;
+    if (max < quad->v[1]->vy) {
+        max = quad->v[1]->vy;
     }
-    if (max < quad->p[2]->unk2) {
-        max = quad->p[2]->unk2;
+    if (max < quad->v[2]->vy) {
+        max = quad->v[2]->vy;
     }
-    if (max < quad->p[3]->unk2) {
-        max = quad->p[3]->unk2;
+    if (max < quad->v[3]->vy) {
+        max = quad->v[3]->vy;
     }
-    if (max - ref->unk2 > 0x200) {
+    if (max - ref->vy > 0x200) {
         func_8002B674(quad);
     } else {
-        func_8002E3BC((Unk8002DB90_Face *)quad);
+        func_8002E3BC(quad);
     }
 }
 
-void func_8002FFA8(Unk8002FEC0 *quad) {
-    Unk80030090Pt *ref;
+void func_8002FFA8(Face *quad) {
+    SVECTOR *ref;
     s16 max;
 
-    if (D_801F7D50.unk0 == NULL) {
-        ref = (Unk80030090Pt *)D_801F7D44->vals;
+    if (D_801F7D50.task == NULL) {
+        ref = (SVECTOR *)D_801F7D44->vals;
     } else {
-        ref = (Unk80030090Pt *)D_801F7D50.unk0->vals;
+        ref = (SVECTOR *)D_801F7D50.task->vals;
     }
-    max = quad->p[0]->unk2;
-    if (max < quad->p[1]->unk2) {
-        max = quad->p[1]->unk2;
+    max = quad->v[0]->vy;
+    if (max < quad->v[1]->vy) {
+        max = quad->v[1]->vy;
     }
-    if (max < quad->p[2]->unk2) {
-        max = quad->p[2]->unk2;
+    if (max < quad->v[2]->vy) {
+        max = quad->v[2]->vy;
     }
-    if (max < quad->p[3]->unk2) {
-        max = quad->p[3]->unk2;
+    if (max < quad->v[3]->vy) {
+        max = quad->v[3]->vy;
     }
-    if (max - ref->unk2 > 0x200) {
+    if (max - ref->vy > 0x200) {
         func_8002EF40(quad);
     } else {
-        func_8002E570((Unk8002DB90_Face *)quad);
+        func_8002E570(quad);
     }
 }
 
-void func_80030090(Unk80030090 *tri) {
-    Unk80030090Pt *ref;
+void func_80030090(Face *tri) {
+    SVECTOR *ref;
     s16 max;
 
-    if (D_801F7D50.unk0 == NULL) {
-        ref = (Unk80030090Pt *)D_801F7D44->vals;
+    if (D_801F7D50.task == NULL) {
+        ref = (SVECTOR *)D_801F7D44->vals;
     } else {
-        ref = (Unk80030090Pt *)D_801F7D50.unk0->vals;
+        ref = (SVECTOR *)D_801F7D50.task->vals;
     }
-    max = tri->p[0]->unk2;
-    if (max < tri->p[1]->unk2) {
-        max = tri->p[1]->unk2;
+    max = tri->v[0]->vy;
+    if (max < tri->v[1]->vy) {
+        max = tri->v[1]->vy;
     }
-    if (max < tri->p[2]->unk2) {
-        max = tri->p[2]->unk2;
+    if (max < tri->v[2]->vy) {
+        max = tri->v[2]->vy;
     }
-    if (max - ref->unk2 > 0x200) {
-        func_8002CFBC((Unk8002DB90_Face *)tri);
+    if (max - ref->vy > 0x200) {
+        func_8002CFBC(tri);
     } else {
-        func_8002EDA8((Unk8002DB90_Face *)tri);
+        func_8002EDA8(tri);
     }
 }
 
-void func_80030154(Unk8002DB90_Face *f) {
+void func_80030154(Face *f) {
     PackedFT4 *ft = gNextPrim;
-    Unk8002B674_Prim *gt = gNextPrim;
-    Unk8002B674_Prim *gt2 = gt + 1;
+    PackedGT4Tp *gt = gNextPrim;
+    PackedGT4Tp *gt2 = gt + 1;
     u16 *tex;
     VECTOR v;
     s32 sz0, sz1, sz2, sz3;
@@ -1943,7 +1929,7 @@ void func_80030154(Unk8002DB90_Face *f) {
     }
 }
 
-void func_8003072C(Unk8002DB90_Face *f) {
+void func_8003072C(Face *f) {
     PackedFT4 *prim = gNextPrim;
     u16 *tex;
     u32 *ot;
@@ -1984,10 +1970,10 @@ void func_8003072C(Unk8002DB90_Face *f) {
     }
 }
 
-void func_800308F8(Unk8002DB90_Face *f) {
+void func_800308F8(Face *f) {
     PackedFT4 *ft = D_800A31C4;
-    Unk8002B674_Prim *gt = gNextPrim;
-    Unk8002B674_Prim *gt2 = gt + 1;
+    PackedGT4Tp *gt = gNextPrim;
+    PackedGT4Tp *gt2 = gt + 1;
     u16 *tex;
     VECTOR v;
     s32 sz0, sz1, sz2, sz3;
@@ -2110,7 +2096,7 @@ void func_800308F8(Unk8002DB90_Face *f) {
     }
 }
 
-void func_80030EA4(Unk8002DB90_Face *f) {
+void func_80030EA4(Face *f) {
     PackedFT4 *prim = D_800A30A4;
     u16 *tex;
     u32 *ot;

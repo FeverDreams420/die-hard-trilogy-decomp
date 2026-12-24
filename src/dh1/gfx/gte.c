@@ -15,7 +15,6 @@
  */
 
 extern void *D_800A3154;
-extern int lerp12(s32 a, s32 b, s32 t);
 
 s32 gteMaxSz3(void) {
     s32 z, z1, z2;
@@ -119,7 +118,7 @@ s32 func_8002943C(void) {
     return z >> 2;
 }
 
-void func_80029488(Unk80022D60_Face *f) {
+void func_80029488(Face *f) {
     PackedFT4 *p;
     u32 *ot;
     u32 *tex;
@@ -164,7 +163,7 @@ void func_80029488(Unk80022D60_Face *f) {
     D_800A30A4 = p + 1;
 }
 
-void func_800295B8(Unk80022D60_Face *f) {
+void func_800295B8(Face *f) {
     PackedFT4 *p;
     u32 *ot;
     u32 *tex;

@@ -7,32 +7,12 @@
 #include "psyq/libgte.h"
 
 typedef struct {
-    s16 x;
-    s16 y;
-    s16 z;
-} Vec3s;
-
-typedef struct {
-    s16 vx;
-    s16 vy;
-    s16 vz;
-} Vec16;
-
-typedef struct {
     int *p;
     int pad[3];
 } Entry16;
 
 typedef struct {
-    s16 x;
-    s16 pad2;
-    s16 z;
-} Unk80043930;
-
-typedef struct {
-    s32 vx;
-    s32 vy;
-    s32 vz;
-} Vec32;
+    u8 c[4];
+} Color4;
 
 #endif /* DH1_VEC_H */

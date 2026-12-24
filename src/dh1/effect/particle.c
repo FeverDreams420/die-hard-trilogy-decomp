@@ -23,25 +23,24 @@
 extern u16 D_800852B0[][16];
 extern SVECTOR D_800A2B50;
 void func_8005A670();
-void removeCurrentTask(void);
 extern void *D_800A3154;
-extern int lerp12(s32 a, s32 b, s32 t);
 
+/* Four quads on the floor that spread out from a body, then shrink away. */
 typedef struct {
     SVECTOR pos[4][4];
     SVECTOR vel[4][4];
-    s16 unk100;
-    s16 unk102;
-    s16 unk104;
-} Unk8005A22C;
+    s16 unk100; /* only written */
+    s16 size;
+    s16 shrinking;
+} BloodPool;
 
 INCLUDE_DATA("asm/dh1/nonmatchings/effect/particle", D_800852B0);
 
 void func_80059DB8(void) {
-    Unk8005A22C *d = (Unk8005A22C *)gCurTask->vals;
+    BloodPool *d = (BloodPool *)gCurTask->vals;
     SVECTOR v[4];
     s32 sxy;
-    Unk80059DB8_Prim *p;
+    HalfUvFT4Tp *p;
     u8 *tex;
     u32 *ot;
     s16 visible = 0;
@@ -54,9 +53,9 @@ void func_80059DB8(void) {
 
     SetRotMatrix(&D_801C0B64);
     SetTransMatrix(&D_801C0B64);
-    n = lerp12(0, 4, D_800A350C->unk1788);
-    scale = d->unk102;
-    if (d->unk102 > 0x1000) {
+    n = lerp12(0, 4, D_800A350C->gore);
+    scale = d->size;
+    if (d->size > 0x1000) {
         scale = 0x1000;
     }
     for (i = 0; i < n; i++) {
@@ -114,17 +113,17 @@ void func_80059DB8(void) {
             gNextPrim = p;
         }
     }
-    if (d->unk104 != 0) {
-        d->unk102 = stepTowards(d->unk102, 0, 4);
-        if (d->unk102 == 0) {
+    if (d->shrinking != 0) {
+        d->size = stepTowards(d->size, 0, 4);
+        if (d->size == 0) {
             removeCurrentTask();
             return;
         }
     } else {
-        d->unk102 = stepTowards(d->unk102, 0x1000, 25);
-        if (d->unk102 == 0x1000) {
-            d->unk104 = -1;
-            d->unk102 = 0x2000;
+        d->size = stepTowards(d->size, 0x1000, 25);
+        if (d->size == 0x1000) {
+            d->shrinking = -1;
+            d->size = 0x2000;
         }
     }
     if (visible == 0) {
@@ -135,19 +134,19 @@ void func_80059DB8(void) {
 void func_8005A22C(SVECTOR *pos, s16 arg1) {
     s16 dx[4] = {-1, 1, -1, 1};
     s16 dz[4] = {-1, -1, 1, 1};
-    Unk8003BA6C_Task *t;
-    Unk8005A22C *p;
+    struct Task *t;
+    BloodPool *p;
     s16 i;
     s16 j;
 
-    if (D_800A350C->unk1788 == 0) {
+    if (D_800A350C->gore == 0) {
         return;
     }
     t = createTask(func_80059DB8, 3, 0x106);
     if (t == NULL) {
         return;
     }
-    p = (Unk8005A22C *)t->data;
+    p = (BloodPool *)t->vals;
     for (i = 0; i < 4; i++) {
         D_800A34B4.vx = pos->vx + randRange(0x100) - 0x80;
         D_800A34B4.vz = pos->vz + randRange(0x100) - 0x80;
@@ -159,36 +158,36 @@ void func_8005A22C(SVECTOR *pos, s16 arg1) {
             p->pos[j][i].vz = D_800A34B4.vz;
         }
     }
-    p->unk102 = arg1;
+    p->size = arg1;
     p->unk100 = 0x4000;
-    p->unk104 = 0;
+    p->shrinking = 0;
 }
 
 typedef struct {
     SVECTOR pos;
+    SVECTOR offset[16];
     SVECTOR vel[16];
-    SVECTOR out[16];
     s16 angle[16];
-    s16 unk128[16];
-    s16 unk148;
-    u8 unk14A[16];
+    s16 spin[16];
+    s16 size;
+    u8 tex[16];
     u8 pad15A[0x10];
-    s16 unk16A;
-    s16 unk16C;
-} Unk8005A42C;
+    s16 life;
+    s16 count;
+} ParticleBurst;
 
 INCLUDE_SDATA("asm/dh1/nonmatchings/effect/particle", D_800A2B50);
 
 void func_8005A42C(SVECTOR *pos, s32 arg1, s16 arg2) {
     s32 y;
     SVECTOR v = D_800A2B50;
-    Unk8005A42C *d;
-    Unk8003BA6C_Task *task;
+    ParticleBurst *d;
+    struct Task *task;
     s16 n;
     s16 i;
 
     y = arg1;
-    n = lerp12(0, arg2, D_800A350C->unk1788);
+    n = lerp12(0, arg2, D_800A350C->gore);
     if (n == 0) {
         return;
     }
@@ -196,41 +195,41 @@ void func_8005A42C(SVECTOR *pos, s32 arg1, s16 arg2) {
     if (task == NULL) {
         return;
     }
-    d = (Unk8005A42C *)task->data;
-    d->unk16C = lerp12(4, 0x10, n);
-    d->unk148 = lerp12(30, 100, n);
-    d->unk16A = 0x1000;
+    d = (ParticleBurst *)task->vals;
+    d->count = lerp12(4, 0x10, n);
+    d->size = lerp12(30, 100, n);
+    d->life = 0x1000;
     d->pos.vx = pos->vx;
     d->pos.vy = pos->vy;
     d->pos.vz = pos->vz;
-    d->unk16C = 1;
+    d->count = 1;
     i = 15;
     PushMatrix();
     do {
         D_800A34B4.vx = randRange(0x1000);
         D_800A34B4.vy = randRange(0x1000);
         D_800A34B4.vz = randRange(0x1000);
-        func_80043E14(&D_800A34B4, &v, (SVECTOR *)&D_800A2A10, &d->out[i]);
-        d->out[i].vx >>= 1;
-        d->out[i].vz >>= 1;
-        d->vel[i].vx = randRange(15) - 7;
-        d->vel[i].vy = randRange(15) - 7 + y;
-        d->vel[i].vz = randRange(15) - 7;
+        func_80043E14(&D_800A34B4, &v, &D_800A2A10, &d->vel[i]);
+        d->vel[i].vx >>= 1;
+        d->vel[i].vz >>= 1;
+        d->offset[i].vx = randRange(15) - 7;
+        d->offset[i].vy = randRange(15) - 7 + y;
+        d->offset[i].vz = randRange(15) - 7;
         d->angle[i] = randRange(0x1000);
-        d->unk128[i] = lerp12((s16)(randRange(0x300) - 0x180), 0, n);
+        d->spin[i] = lerp12((s16)(randRange(0x300) - 0x180), 0, n);
         if ((s16)randRange(2)) {
-            d->unk14A[i] = 8;
+            d->tex[i] = 8;
         } else {
-            d->unk14A[i] = 9;
+            d->tex[i] = 9;
         }
     } while (i--);
     PopMatrix();
 }
 
 void func_8005A670(void) {
-    Unk8005A42C *d = (Unk8005A42C *)gCurTask->vals;
+    ParticleBurst *d = (ParticleBurst *)gCurTask->vals;
     s16 sxy[2];
-    Unk80059DB8_Prim *p;
+    HalfUvFT4Tp *p;
     u8 *tex;
     u32 *ot;
     s32 r;
@@ -248,17 +247,17 @@ void func_8005A670(void) {
     SetRotMatrix(&D_801C0B64);
     func_80070C9C(&D_801FB868, &D_801C1EC4);
     SetTransMatrix(&D_801FB868);
-    i = d->unk16C;
+    i = d->count;
     while (i-- != 0) {
-        D_800A326C = RotTransPers(&d->vel[i], (s32 *)sxy, &D_800A2EFC, &D_800A3394) >> 1;
+        D_800A326C = RotTransPers(&d->offset[i], (s32 *)sxy, &D_800A2EFC, &D_800A3394) >> 1;
         if (!(D_800A3394 & ~0x1FFF)) {
-            d->vel[i].vx += d->out[i].vx;
-            d->vel[i].vy += d->out[i].vy;
-            d->vel[i].vz += d->out[i].vz;
+            d->offset[i].vx += d->vel[i].vx;
+            d->offset[i].vy += d->vel[i].vy;
+            d->offset[i].vz += d->vel[i].vz;
             p = gNextPrim;
             far = D_800A2A22 < D_800A326C ? -1 : 0;
-            r = lerp12(D_800A33B4 * 10, d->unk148 * D_800A33B4, d->unk16A) / D_800A326C;
-            d->angle[i] += d->unk128[i];
+            r = lerp12(D_800A33B4 * 10, d->size * D_800A33B4, d->life) / D_800A326C;
+            d->angle[i] += d->spin[i];
             s = (D_800854C0[d->angle[i] & 0xFFF] * (s16)r) >> 12;
             c = (D_800854C0[(d->angle[i] + 0x400) & 0xFFF] * (s16)r) >> 12;
             p->x1 = sxy[0] - s;
@@ -277,7 +276,7 @@ void func_8005A670(void) {
             } else {
                 col = 0x80;
             }
-            tex = (u8 *)D_800A3154 + d->unk14A[i] * 0x2C;
+            tex = (u8 *)D_800A3154 + d->tex[i] * 0x2C;
             p->uv0 = *(u16 *)(tex + 0);
             p->uvt1 = *(u32 *)(tex + 4);
             p->uv2 = *(u16 *)(tex + 8);
@@ -293,10 +292,10 @@ void func_8005A670(void) {
                 p->b0 = col;
                 p->code |= 2;
             }
-            if (d->vel[i].vy < 0) {
-                d->vel[i].vy = 0;
+            if (d->offset[i].vy < 0) {
+                d->offset[i].vy = 0;
             }
-            d->out[i].vy -= 4;
+            d->vel[i].vy -= 4;
             if (D_800A326C > 8 && col > 0) {
                 ot = gCurOt + D_800A326C;
                 if (ot >= gCurOt && ot < gCurOt + 0x9FF) {
@@ -307,8 +306,8 @@ void func_8005A670(void) {
         }
     }
     PopMatrix();
-    d->unk16A -= 200;
-    if (d->unk16A <= 0) {
+    d->life -= 200;
+    if (d->life <= 0) {
         removeCurrentTask();
     }
 }

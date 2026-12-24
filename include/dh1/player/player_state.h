@@ -8,7 +8,7 @@
 
 extern s16 D_800A2E84;
 extern s16 D_800A336C;
-extern Unk801C1EF0 D_801C1EF0;
+extern Cheats D_801C1EF0;
 
 s16 func_8005D780();
 

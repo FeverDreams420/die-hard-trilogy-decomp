@@ -6,9 +6,9 @@
 #include "common.h"
 #include "dh1/object.h"
 
-extern s32 D_801D7238;
+extern u8 *D_801D7238;
 
-void func_80033918(Unk800584A4 *obj, Unk800A7A28 *info);
-void func_8003516C(Unk8003516C *obj);
+void func_80033918(LevelObject *obj, SVECTOR *push);
+void func_8003516C(LevelObject *obj);
 
 #endif /* DH1_OBJECT_BREAKABLE_H */

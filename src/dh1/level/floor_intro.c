@@ -8,6 +8,7 @@
 #include "dh1/engine/task.h"
 #include "dh1/gfx/camera.h"
 #include "dh1/gfx/draw.h"
+#include "dh1/gfx/gte.h"
 #include "dh1/gfx/model.h"
 #include "dh1/level/floor_intro.h"
 #include "dh1/main.h"
@@ -27,25 +28,28 @@ INCLUDE_DATA("asm/dh1/nonmatchings/level/floor_intro", D_80080B8C);
 INCLUDE_DATA("asm/dh1/nonmatchings/level/floor_intro", D_80080BB8);
 
 INCLUDE_DATA("asm/dh1/nonmatchings/level/floor_intro", D_80080C38);
-extern int lerp12(s32 a, s32 b, s32 t);
 
+/* The building shown before a floor, with the floor marker moving to target. */
 typedef struct {
     SVECTOR pos;
     SVECTOR rot;
-    SVECTOR unk10;
+    s16 tilt;
+    s16 turnSpeed;
+    s16 rollSpeed;
+    u8 pad16[2];
     VECTOR scale;
-    s16 unk28;
-    s16 unk2A;
-    s16 unk2C;
-    s16 unk2E;
-    s16 unk30;
-    s16 unk32;
-    s16 unk34;
-    s16 unk36;
-} Unk800403C8;
+    s16 floor;
+    s16 target;
+    s16 timer;
+    s16 blink;
+    s16 state;
+    s16 camSpeed;
+    s16 tiltSpeed;
+    s16 maxTilt;
+} FloorIntro;
 
 void func_800403C8(void) {
-    Unk800403C8 *d = (Unk800403C8 *)createTask(func_80040620, 2, 0x38)->data;
+    FloorIntro *d = (FloorIntro *)createTask(func_80040620, 2, 0x38)->vals;
 
     d->pos.vx = 0;
     d->pos.vy = 0x56;
@@ -53,43 +57,43 @@ void func_800403C8(void) {
     d->rot.vx = 0;
     d->rot.vy = 0;
     d->rot.vz = 0;
-    d->unk10.vx = 0;
-    d->unk10.vy = 0;
-    d->unk10.vz = 0;
+    d->tilt = 0;
+    d->turnSpeed = 0;
+    d->rollSpeed = 0;
     d->scale.vx = 0x2000;
     d->scale.vy = 0x2000;
     d->scale.vz = 0x2000;
-    d->unk30 = 0;
-    d->unk32 = 0;
-    d->unk34 = 0;
+    d->state = 0;
+    d->camSpeed = 0;
+    d->tiltSpeed = 0;
     if (D_800A307C == 0) {
-        d->unk28 = 10;
+        d->floor = 10;
     } else {
-        d->unk28 = D_8007C268[D_800A307C - 1].unk0;
+        d->floor = D_8007C268[D_800A307C - 1].progress;
     }
     if (D_800A2F14 != 0) {
-        d->unk2A = 21;
+        d->target = 21;
     } else {
-        d->unk2A = D_8007C268[D_800A307C].unk0;
+        d->target = D_8007C268[D_800A307C].progress;
     }
-    d->unk2C = 10;
-    d->unk2E = 0;
+    d->timer = 10;
+    d->blink = 0;
     gCameraPos.vx = 0x800;
-    gCameraPos.vy = 0x137C - D_80080B8C[d->unk2A] * 2;
-    if (d->unk2A >= 10) {
-        gCameraPos.vy = D_80080B8C[d->unk2A] * 2 - 0x800;
+    gCameraPos.vy = 0x137C - D_80080B8C[d->target] * 2;
+    if (d->target >= 10) {
+        gCameraPos.vy = D_80080B8C[d->target] * 2 - 0x800;
     } else {
-        gCameraPos.vy = D_80080B8C[d->unk2A] * 2 + 0x800;
+        gCameraPos.vy = D_80080B8C[d->target] * 2 + 0x800;
     }
     gCameraPos.vz = 0;
     D_800A34B4.vx = 0;
-    D_800A34B4.vy = D_80080B8C[d->unk2A] * 2;
+    D_800A34B4.vy = D_80080B8C[d->target] * 2;
     D_800A34B4.vz = 0;
-    func_80028E14((Vec3s *)&D_800A34B4, (Vec3s *)&gCameraPos, (Vec3s *)&D_800A3544);
+    func_80028E14(&D_800A34B4, &gCameraPos, &D_800A3544);
     gCameraPos.vx = 0;
     gCameraPos.vz = -7000;
     D_800A2A20 = 0x1800;
-    d->unk36 = D_800A3544.vx;
+    d->maxTilt = D_800A3544.vx;
     gCameraRot.vx = 0;
     gCameraRot.vy = 0;
     gCameraRot.vz = 0;
@@ -100,26 +104,8 @@ void func_800403C8(void) {
     gCameraRot.vz = -gCameraRot.vz;
 }
 
-typedef struct {
-    SVECTOR pos;
-    SVECTOR rot;
-    s16 unk10;
-    s16 unk12;
-    s16 unk14;
-    u8 pad16[2];
-    VECTOR scale;
-    s16 floor;
-    s16 target;
-    s16 timer;
-    s16 unk2E;
-    s16 state;
-    s16 unk32;
-    s16 unk34;
-    s16 unk36;
-} Unk80040620;
-
 void func_80040620(void) {
-    Unk80040620 *obj = (Unk80040620 *)gCurTask->vals;
+    FloorIntro *obj = (FloorIntro *)gCurTask->vals;
     u8 *item = D_800A3304 + 8;
     u32 *mode;
     u32 *ot;
@@ -130,12 +116,12 @@ void func_80040620(void) {
     SVECTOR sv;
 
     if (gCameraPos.vz > -0x800) {
-        obj->unk32 = stepTowards(obj->unk32, 2, 1);
+        obj->camSpeed = stepTowards(obj->camSpeed, 2, 1);
         gCameraPos.vx = gCameraPos.vz + 0x800;
     } else {
-        obj->unk32 = stepTowards(obj->unk32, 0x40, 2);
+        obj->camSpeed = stepTowards(obj->camSpeed, 0x40, 2);
     }
-    gCameraPos.vz += obj->unk32;
+    gCameraPos.vz += obj->camSpeed;
     if (gCameraPos.vz >= 0) {
         gCameraPos.vz = 0;
     }
@@ -146,10 +132,10 @@ void func_80040620(void) {
         }
         break;
     case 1:
-        obj->unk12 = stepTowards(obj->unk12, 0x10, 2);
-        obj->unk14 = stepTowards(obj->unk14, 8, 1);
-        gCameraRot.vy += obj->unk12;
-        gCameraRot.vz += obj->unk14;
+        obj->turnSpeed = stepTowards(obj->turnSpeed, 0x10, 2);
+        obj->rollSpeed = stepTowards(obj->rollSpeed, 8, 1);
+        gCameraRot.vy += obj->turnSpeed;
+        gCameraRot.vz += obj->rollSpeed;
         if (gCameraRot.vz > 0x200) {
             gCameraRot.vz = 0x200;
         }
@@ -158,49 +144,49 @@ void func_80040620(void) {
         }
         break;
     case 2:
-        obj->unk10 += obj->unk34;
-        gCameraRot.vx = lerp12(0, obj->unk36, obj->unk10);
-        if (obj->unk10 < 0xC20) {
-            obj->unk34 = stepTowards(obj->unk34, 0x40, 2);
+        obj->tilt += obj->tiltSpeed;
+        gCameraRot.vx = lerp12(0, obj->maxTilt, obj->tilt);
+        if (obj->tilt < 0xC20) {
+            obj->tiltSpeed = stepTowards(obj->tiltSpeed, 0x40, 2);
         } else {
-            obj->unk34 = stepTowards(obj->unk34, 0, 2);
+            obj->tiltSpeed = stepTowards(obj->tiltSpeed, 0, 2);
         }
-        if (obj->unk10 >= 0x1000) {
-            obj->unk10 = 0x1000;
+        if (obj->tilt >= 0x1000) {
+            obj->tilt = 0x1000;
         }
-        obj->unk14 = stepTowards(obj->unk14, -8, 1);
-        gCameraRot.vz += obj->unk14;
+        obj->rollSpeed = stepTowards(obj->rollSpeed, -8, 1);
+        gCameraRot.vz += obj->rollSpeed;
         if (gCameraRot.vz < 0) {
             gCameraRot.vz = 0;
         }
-        obj->unk12 = stepTowards(obj->unk12, 1, 1);
-        gCameraRot.vy += obj->unk12;
+        obj->turnSpeed = stepTowards(obj->turnSpeed, 1, 1);
+        gCameraRot.vy += obj->turnSpeed;
         if (gCameraRot.vy >= 0x400) {
             obj->state++;
         }
         break;
     case 3:
-        obj->unk14 = stepTowards(obj->unk14, -8, 1);
-        gCameraRot.vz += obj->unk14;
+        obj->rollSpeed = stepTowards(obj->rollSpeed, -8, 1);
+        gCameraRot.vz += obj->rollSpeed;
         if (gCameraRot.vz < 0) {
             gCameraRot.vz = 0;
         }
-        obj->rot.vy += obj->unk12;
-        obj->unk12 = stepTowards(obj->unk12, 0x10, 1);
-        obj->unk10 += obj->unk34;
-        gCameraRot.vx = lerp12(0, obj->unk36, obj->unk10);
-        if (obj->unk10 < 0xC20) {
-            obj->unk34 = stepTowards(obj->unk34, 0x40, 2);
+        obj->rot.vy += obj->turnSpeed;
+        obj->turnSpeed = stepTowards(obj->turnSpeed, 0x10, 1);
+        obj->tilt += obj->tiltSpeed;
+        gCameraRot.vx = lerp12(0, obj->maxTilt, obj->tilt);
+        if (obj->tilt < 0xC20) {
+            obj->tiltSpeed = stepTowards(obj->tiltSpeed, 0x40, 2);
         } else {
-            obj->unk34 = stepTowards(obj->unk34, 0, 2);
+            obj->tiltSpeed = stepTowards(obj->tiltSpeed, 0, 2);
         }
-        if (obj->unk10 >= 0x1000) {
+        if (obj->tilt >= 0x1000) {
             obj->state++;
         }
         break;
     case 4:
-        obj->rot.vy += obj->unk12;
-        obj->unk12 = stepTowards(obj->unk12, 0x10, 1);
+        obj->rot.vy += obj->turnSpeed;
+        obj->turnSpeed = stepTowards(obj->turnSpeed, 0x10, 1);
         break;
     }
     gCameraRot.vy = -gCameraRot.vy;
@@ -228,7 +214,7 @@ void func_80040620(void) {
     do {
         t = *(u16 *)(item + 0x10) / 44U;
         if ((u8)t == obj->floor) {
-            if ((u8)t == obj->target && (obj->unk2E & 8)) {
+            if ((u8)t == obj->target && (obj->blink & 8)) {
                 c = 0x80;
             } else {
                 c = 0x40;
@@ -256,6 +242,6 @@ void func_80040620(void) {
         }
     }
     if (obj->floor == obj->target) {
-        obj->unk2E++;
+        obj->blink++;
     }
 }

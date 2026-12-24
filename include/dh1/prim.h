@@ -26,7 +26,7 @@ typedef struct {
     s32 xy2;
     u16 uv2;
     u16 pad;
-} Unk80022D60_FT3;
+} PackedFT3Tp;
 
 typedef struct {
     u32 tag;
@@ -41,7 +41,7 @@ typedef struct {
     s16 x3, y3;
     u16 uv3;
     u16 pad26;
-} Unk8004A7E8_Prim;
+} HalfUvFT4ClutTp;
 
 typedef struct {
     u32 tag;
@@ -57,38 +57,47 @@ typedef struct {
     s16 x3, y3;
     u16 uv3;
     u16 pad26;
-} Unk80059DB8_Prim;
+} HalfUvFT4Tp;
 
+/* One face of a model or of the map. */
+typedef struct {
+    SVECTOR *v[4]; /* v[3] is -1 for a triangle */
+    u16 tex; /* offset from D_800A3154 */
+    u8 type; /* 0x1F: how it is drawn, 0x80: the last one */
+    s8 clut;
+} Face;
+
+/* The same face with its last two bytes as one halfword: type in the low byte,
+ * clut in the high one. */
 typedef struct {
     SVECTOR *v[4];
     u16 tex;
-    u8 type;
-    s8 clut;
-} Unk80022D60_Face;
+    u16 flags;
+} ModelFace;
 
+/* A model as the game loads it: func_8003219C puts the vertices after the faces. */
 typedef struct {
-    SVECTOR *v[4];
-    u16 tex;
-    u8 unk12;
-    s8 clut;
-} Unk8002DB90_Face;
+    SVECTOR *verts;
+    s16 nverts;
+    s16 nfaces;
+    ModelFace faces[1];
+} Model;
+
+/* The same model in the level file. The faces hold vertex numbers. */
+typedef struct {
+    u8 pad0[0xC];
+    s32 nfaces;
+    s32 nverts;
+    ModelFace faces[1];
+} ModelFile;
 
 typedef struct {
     DISPENV disp;
     DRAWENV draw;
     u32 ot[0xA00];
     void *prims;
-    void *unk2874;
+    void *sprites;
     u8 buf[0xB3B0];
 } FrameBuffer;
-
-typedef struct {
-    SVECTOR *v0;
-    SVECTOR *v1;
-    SVECTOR *v2;
-    u32 pad;
-    u16 unk10;
-    u16 unk12;
-} Unk800354B0_Tri;
 
 #endif /* DH1_PRIM_H */

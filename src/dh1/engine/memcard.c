@@ -16,6 +16,7 @@
 #include "dh1/object/level_object.h"
 #include "dh1/ui/hud.h"
 #include "dh1/ui/menu.h"
+#include "dh1/ui/text.h"
 
 extern char D_8007B5D4[];
 extern char D_8007B5E0[];
@@ -117,7 +118,6 @@ INCLUDE_DATA("asm/dh1/nonmatchings/engine/memcard", D_8008B354);
 INCLUDE_DATA("asm/dh1/nonmatchings/engine/memcard", D_8008B360);
 
 INCLUDE_DATA("asm/dh1/nonmatchings/engine/memcard", D_8008B36C);
-extern void drawText(s32 x, s32 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
 
 INCLUDE_RODATA("asm/dh1/nonmatchings/engine/memcard", D_8007B5D4);
 
@@ -301,12 +301,12 @@ void func_8006A108(s32 arg0) {
 
 char *func_8006A13C(s16 arg0) {
     if (arg0 == 0) {
-        if (D_800A350C->unk178A != 0) {
+        if (D_800A350C->usRelease != 0) {
             return D_8007B5E0;
         }
         return D_8007B5FC;
     }
-    if (D_800A350C->unk178A != 0) {
+    if (D_800A350C->usRelease != 0) {
         return D_8007B618;
     }
     return D_8007B634;
@@ -334,16 +334,16 @@ s32 func_8006A1A8(s16 slot) {
     return -1;
 }
 
-void func_8006A248(Unk80055074 *obj) {
+void func_8006A248(MenuScreen *obj) {
     func_8006A6A8();
-    obj->unk18 = (s32)D_8008AC28;
+    obj->page = (s32)D_8008AC28;
     func_80054FEC(obj);
     openVblankEvent();
     resumeCdAudio();
 }
 
 void func_8006A290(s32 arg0, s16 mode) {
-    Unk80055074 *obj;
+    MenuScreen *obj;
     s16 card0;
     s16 card1;
     s16 port;
@@ -352,7 +352,7 @@ void func_8006A290(s32 arg0, s16 mode) {
     closeVblankEvent();
     pauseCdAudio();
     openCardEvents();
-    obj = (Unk80055074 *)arg0;
+    obj = (MenuScreen *)arg0;
     card0 = func_80069B1C(0);
     card1 = func_80069B1C(0x10);
     D_800A337C = mode;
@@ -363,18 +363,18 @@ void func_8006A290(s32 arg0, s16 mode) {
     }
     if (card0 && card1) {
         closeCardEvents();
-        obj->unk18 = (s32)D_8008AB18;
+        obj->page = (s32)D_8008AB18;
     } else if (!card0 && !card1) {
         closeCardEvents();
-        obj->unk18 = (s32)D_8008AD38;
+        obj->page = (s32)D_8008AD38;
     } else {
         port = (card0 == 0) << 4;
         if ((s16)func_8006A920(port) == 0) {
             closeCardEvents();
-            obj->unk18 = (s32)D_8008B068;
+            obj->page = (s32)D_8008B068;
         } else if (D_800A323C == 0 && (s16)func_8006A1A8(port) != 0) {
             closeCardEvents();
-            obj->unk18 = (s32)D_8008B178;
+            obj->page = (s32)D_8008B178;
         } else {
             D_800A323C = 0;
             func_8006A6A8();
@@ -382,9 +382,9 @@ void func_8006A290(s32 arg0, s16 mode) {
             ok = func_80069C84((s32)D_8007B650, (u8 *)D_800A350C, 0x1800, port);
             closeCardEvents();
             if (ok != 0) {
-                obj->unk18 = (s32)D_8008AC28;
+                obj->page = (s32)D_8008AC28;
             } else {
-                obj->unk18 = (s32)D_8008AD38;
+                obj->page = (s32)D_8008AD38;
             }
         }
     }
@@ -394,7 +394,7 @@ void func_8006A290(s32 arg0, s16 mode) {
 }
 
 void func_8006A468(void) {
-    u8 *src = (u8 *)&D_800A350C->players[D_800A350C->unk1780];
+    u8 *src = (u8 *)&D_800A350C->players[D_800A350C->currentPlayer];
     u8 *dst = (u8 *)&D_801C1B9C;
     u16 i;
 
@@ -412,7 +412,7 @@ void func_8006A4C4(void) {
     s32 hi;
 
     func_8006A468();
-    pad = (u16 *)&D_801D2068.unk2E.lives;
+    pad = (u16 *)&D_801D2068.status.lives;
     if (PAD_WAIT) {
         while (pad[0] & 8) {
         }
@@ -430,14 +430,14 @@ void func_8006A4C4(void) {
     if (pad[7] & 0x20) {
         flags |= 0x1000;
     }
-    D_801C1B9C.unk8 = D_801D2068.score;
+    D_801C1B9C.scoreLow = D_801D2068.score;
     hi = ((s16 *)&D_801D2068.score)[1];
-    D_801C1B9C.unkA = flags | hi;
-    D_801C1B9C.unk3 = (pad[0] & 7) + (pad[5] << 3);
-    D_801C1B9C.unk4 = D_800A307C;
-    D_801C1B9C.unk6 = D_801D2068.unk2E.unk8 + (pad[6] << 3);
-    D_801C1B9C.unk7 = D_801D2068.unk2E.unk0 + (pad[7] << 3);
-    pct = (s16)D_8007C268[D_800A307C].unk0 * 100;
+    D_801C1B9C.scoreHigh = flags | hi;
+    D_801C1B9C.lives = (pad[0] & 7) + (pad[5] << 3);
+    D_801C1B9C.level = D_800A307C;
+    D_801C1B9C.weapon = D_801D2068.status.weapon + (pad[6] << 3);
+    D_801C1B9C.armour = D_801D2068.status.armour + (pad[7] << 3);
+    pct = (s16)D_8007C268[D_800A307C].progress * 100;
     if (pct != 0) {
         pct /= 19;
     }
@@ -446,11 +446,11 @@ void func_8006A4C4(void) {
     D_801C1E2E = D_800A2EE8;
     D_801C1E30 = D_800A2F2C;
     D_801C1E32 = D_800A2F74;
-    D_801C1E34 = D_801D2068.unk2E.unkA;
+    D_801C1E34 = D_801D2068.status.ammo;
 }
 
 void func_8006A6A8(void) {
-    u8 *dst = (u8 *)&D_800A350C->players[D_800A350C->unk1780];
+    u8 *dst = (u8 *)&D_800A350C->players[D_800A350C->currentPlayer];
     u8 *src = (u8 *)&D_801C1B9C;
     u16 i;
 
@@ -468,12 +468,12 @@ typedef struct {
     void *prims[2];
     u8 pad8[8];
     void *buf[2];
-    s32 unk18;
-} Unk8006A72C;
+    s32 menu;
+} CardPrompt;
 
-#define SET_MENU(obj, menu) do { (obj)->unk18 = (s32)(menu); func_80054FEC(obj); } while (0)
+#define SET_MENU(obj, m) do { (obj)->menu = (s32)(m); func_80054FEC(obj); } while (0)
 
-s32 func_8006A72C(Unk8006A72C *obj, s32 unused) {
+s32 func_8006A72C(CardPrompt *obj, s32 unused) {
     char buf[128];
     s16 i = 3;
     s16 card0;

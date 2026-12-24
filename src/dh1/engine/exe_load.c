@@ -76,7 +76,7 @@ extern XF_HDR D_801F7F24;
 
 typedef struct {
     u8 data[sizeof(XF_HDR)];
-} Unk8006ADB0;
+} ExeHeader;
 
 int func_8006ADB0(void) {
     CdlFILE file = *(CdlFILE *)0x80012804;
@@ -92,7 +92,7 @@ int func_8006ADB0(void) {
     if ((s16)func_8006AD2C() == 0) {
         return 0;
     }
-    *(Unk8006ADB0 *)&D_801F7F24 = *(Unk8006ADB0 *)0x80013000;
+    *(ExeHeader *)&D_801F7F24 = *(ExeHeader *)0x80013000;
     CdIntToPos(CdPosToInt(&file.pos) + 1, &file.pos);
     if (D_801F7F24.exec.t_addr != 0x80013000) {
         return 0;

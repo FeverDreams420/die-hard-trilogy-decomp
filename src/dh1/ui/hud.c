@@ -8,6 +8,7 @@
 #include "dh1/actor/spawn.h"
 #include "dh1/engine/task.h"
 #include "dh1/gfx/draw.h"
+#include "dh1/gfx/gte.h"
 #include "dh1/gfx/model.h"
 #include "dh1/main.h"
 #include "dh1/object/level_object.h"
@@ -26,7 +27,6 @@ INCLUDE_DATA("asm/dh1/nonmatchings/ui/hud", D_80080CD8);
 
 INCLUDE_DATA("asm/dh1/nonmatchings/ui/hud", D_80080D38);
 extern void *D_800A3154;
-extern int lerp12(s32 a, s32 b, s32 t);
 
 void func_8004983C(void) {
     s32 step;
@@ -47,36 +47,36 @@ void func_8004983C(void) {
 
 typedef struct {
     u8 pad[0x44];
-    s16 unk44;
-} Unk800498B0_Data;
+    s16 lowHealthBlink;
+} HudData;
 
 void func_800498B0(void) {
-    Unk800498B0_Data *data;
+    HudData *data;
 
-    data = (Unk800498B0_Data *)createTask(func_80049C9C, 1, 0x48)->data;
+    data = (HudData *)createTask(func_80049C9C, 1, 0x48)->vals;
     if (D_800A315C != 0) {
         D_801D2068.score = 0;
-        D_801D2068.unk8[0] = 0;
-        D_801D2068.unk8[1] = 0;
-        D_801D2068.unk8[2] = 0;
-        D_801D2068.unk8[3] = 0;
-        D_801D2068.unk2E.unkC = 12;
-        D_801D2068.unk2E.unk8 = 1;
-        D_801D2068.unk2E.unkA = 15;
-        D_801D2068.unk2E.unk0 = 0;
-        D_801D2068.unk2E.lives = 2;
-        D_801D2068.unk2E.unk10 = 2;
-        D_801D2068.unk2E.unk12 = 0;
-        D_801D2068.unk2E.unk14 = 0;
+        D_801D2068.healthLost[0] = 0;
+        D_801D2068.healthLost[1] = 0;
+        D_801D2068.healthLost[2] = 0;
+        D_801D2068.healthLost[3] = 0;
+        D_801D2068.status.health = 12;
+        D_801D2068.status.weapon = 1;
+        D_801D2068.status.ammo = 15;
+        D_801D2068.status.armour = 0;
+        D_801D2068.status.lives = 2;
+        D_801D2068.status.grenades[0] = 2;
+        D_801D2068.status.grenades[1] = 0;
+        D_801D2068.status.grenades[2] = 0;
     }
-    D_801D2068.unk2E.pulse = 0;
-    D_801D2068.unk2E.pulseStep = 0x40;
+    D_801D2068.status.pulse = 0;
+    D_801D2068.status.pulseStep = 0x40;
     D_801D2068.pendingScore = 0;
-    D_801D2068.unk10.count = 0;
-    D_801D2068.unk10.idx = 0;
-    D_801D2068.unk10.unk4 = 0;
-    D_801D2068.unk2E.unkE = 0;
-    data->unk44 = 15;
+    D_801D2068.history.count = 0;
+    D_801D2068.history.idx = 0;
+    D_801D2068.history.unk4 = 0;
+    D_801D2068.status.lifeLostBlink = 0;
+    data->lowHealthBlink = 15;
 }
 
 typedef struct {
@@ -86,10 +86,10 @@ typedef struct {
     s16 x0, y0;
     u8 r1, g1, b1, p1;
     s16 x1, y1;
-} Unk800499A4_Line;
+} GouraudLine;
 
 void func_800499A4(u8 *c0, u8 *c1) {
-    Unk800499A4_Line *p = gNextPrim;
+    GouraudLine *p = gNextPrim;
     u32 *ot;
     s16 y = 0x25;
 
@@ -162,14 +162,14 @@ void func_800499A4(u8 *c0, u8 *c1) {
 
 /* A texture entry: 44 bytes, clut at +2 and tpage at +6. */
 typedef struct {
-    u16 unk0;
+    u16 unk0; /* only written */
     u16 clut;
     u16 unk4;
     u16 tpage;
     u8 pad8[0x24];
-} Unk800A3154_Tex;
+} TexEntry;
 
-#define TEX ((Unk800A3154_Tex *)D_800A3154)
+#define TEX ((TexEntry *)D_800A3154)
 
 #define HUD_STEP 0 /* debug: hold each frame until a pad button is pressed */
 
@@ -178,12 +178,12 @@ INCLUDE_SDATA("asm/dh1/nonmatchings/ui/hud", D_800A2ACC);
 INCLUDE_SDATA("asm/dh1/nonmatchings/ui/hud", D_800A2AD0);
 
 void func_80049C9C(void) {
-    Unk800498B0_Data *data = (Unk800498B0_Data *)gCurTask->vals;
+    HudData *data = (HudData *)gCurTask->vals;
     s16 pos[4][2] = { { 10, 10 }, { 26, 10 }, { 10, 26 }, { 26, 26 } };
     s16 uv[4][2] = { { 0x60, 0x80 }, { 0x70, 0x80 }, { 0x60, 0x90 }, { 0x70, 0x90 } };
     u8 c0[4] = { 0xC0, 0xC0, 0xFF, 0 };
     u8 c1[4] = { 0x10, 0x10, 0xC0, 0 };
-    PlayerObj *player;
+    Actor *player;
     POLY_FT4 *p;
     s16 r, g, b;
     s16 i, n, idx;
@@ -192,35 +192,35 @@ void func_80049C9C(void) {
     s32 s, c, a, k;
     SVECTOR unused;
 
-    if (D_801F7D50.unk0 == NULL) {
+    if (D_801F7D50.task == NULL) {
         return;
     }
-    player = (PlayerObj *)D_801F7D50.unk0->vals;
-    D_801D2068.unk2E.pulse += D_801D2068.unk2E.pulseStep;
-    if (D_801D2068.unk2E.pulse >= 0xFFF) {
-        D_801D2068.unk2E.pulse = 0xFFF;
-        D_801D2068.unk2E.pulseStep = -D_801D2068.unk2E.pulseStep;
+    player = (Actor *)D_801F7D50.task->vals;
+    D_801D2068.status.pulse += D_801D2068.status.pulseStep;
+    if (D_801D2068.status.pulse >= 0xFFF) {
+        D_801D2068.status.pulse = 0xFFF;
+        D_801D2068.status.pulseStep = -D_801D2068.status.pulseStep;
     }
-    if (D_801D2068.unk2E.pulse <= 0) {
-        D_801D2068.unk2E.pulse = 0;
-        D_801D2068.unk2E.pulseStep = -D_801D2068.unk2E.pulseStep;
+    if (D_801D2068.status.pulse <= 0) {
+        D_801D2068.status.pulse = 0;
+        D_801D2068.status.pulseStep = -D_801D2068.status.pulseStep;
     }
     if (D_800A315C != 0) {
         return;
     }
     func_800499A4(D_800A2ACC, D_800A2AD0);
     k = 0;
-    if (D_801D2068.unk2E.lives >= 0) {
-        k = D_801D2068.unk2E.lives;
+    if (D_801D2068.status.lives >= 0) {
+        k = D_801D2068.status.lives;
     }
     func_800547B0(0x3C, 0x22, k, 0x600, 0x300, (int)D_800A2ACC, (int)D_800A2AD0);
     while (HUD_STEP && PadRead(0) == 0) {
     }
-    if (D_801D2068.unk2E.unkE != 0) {
-        D_801D2068.unk2E.unkE--;
+    if (D_801D2068.status.lifeLostBlink != 0) {
+        D_801D2068.status.lifeLostBlink--;
     }
     p = gNextPrim;
-    if (player->unk100 != 0 || D_801D2068.unk2E.unk0 != 0) {
+    if (player->armour != 0 || D_801D2068.status.armour != 0) {
         p->u0 = p->u2 = 0xC0;
         p->u1 = p->u3 = 0xE0;
         p->v0 = p->v1 = 0x20;
@@ -232,18 +232,18 @@ void func_80049C9C(void) {
         p->tpage = TEX[14].tpage;
         p->clut = TEX[14].clut;
         setPolyFT4(p);
-        r = lerp12(0xFF, 0, player->unk100 * 0x333);
-        g = lerp12(0, 0xFF, player->unk100 * 0x333);
-        if (player->unk100 == 0) {
+        r = lerp12(0xFF, 0, player->armour * 0x333);
+        g = lerp12(0, 0xFF, player->armour * 0x333);
+        if (player->armour == 0) {
             r = 0;
             g = 0;
         }
         b = 0;
-        if (D_801D2068.unk2E.unk0 != 0) {
-            r = lerp12(r, 0xFF, D_801D2068.unk2E.unk0 << 9);
-            g = lerp12(g, 0xFF, D_801D2068.unk2E.unk0 << 9);
-            b = D_801D2068.unk2E.unk0 << 5;
-            D_801D2068.unk2E.unk0--;
+        if (D_801D2068.status.armour != 0) {
+            r = lerp12(r, 0xFF, D_801D2068.status.armour << 9);
+            g = lerp12(g, 0xFF, D_801D2068.status.armour << 9);
+            b = D_801D2068.status.armour << 5;
+            D_801D2068.status.armour--;
         }
         p->r0 = r;
         p->g0 = g;
@@ -252,7 +252,7 @@ void func_80049C9C(void) {
         addPrim(gCurOt, p);
         p++;
     }
-    if (player->health != 0 || (data->unk44 & 4)) {
+    if (player->health != 0 || (data->lowHealthBlink & 4)) {
         for (i = 0; i < 4; i++) {
             r = pos[i][0];
             b = uv[i][0];
@@ -277,9 +277,9 @@ void func_80049C9C(void) {
         }
     }
     if (player->health != 0) {
-        data->unk44 = 15;
-    } else if (--data->unk44 < 0) {
-        data->unk44 = 15;
+        data->lowHealthBlink = 15;
+    } else if (--data->lowHealthBlink < 0) {
+        data->lowHealthBlink = 15;
     }
     gNextPrim = p;
 
@@ -315,29 +315,29 @@ void func_80049C9C(void) {
     p++;
     gNextPrim = p;
 
-    c0[0] = lerp12(0xC0, 0x10, D_801D2068.unk2E.pulse);
-    c0[1] = lerp12(0xC0, 0x10, D_801D2068.unk2E.pulse);
-    c0[2] = lerp12(0xFF, 0xC0, D_801D2068.unk2E.pulse);
-    c1[0] = lerp12(0x10, 0xC0, D_801D2068.unk2E.pulse);
-    c1[1] = lerp12(0x10, 0xC0, D_801D2068.unk2E.pulse);
-    c1[2] = lerp12(0xC0, 0xFF, D_801D2068.unk2E.pulse);
+    c0[0] = lerp12(0xC0, 0x10, D_801D2068.status.pulse);
+    c0[1] = lerp12(0xC0, 0x10, D_801D2068.status.pulse);
+    c0[2] = lerp12(0xFF, 0xC0, D_801D2068.status.pulse);
+    c1[0] = lerp12(0x10, 0xC0, D_801D2068.status.pulse);
+    c1[1] = lerp12(0x10, 0xC0, D_801D2068.status.pulse);
+    c1[2] = lerp12(0xC0, 0xFF, D_801D2068.status.pulse);
     func_800546EC(0xA0, 0x22, D_801D2068.score, 0x600, 0x4B0, (int)c0, (int)c1, 8);
 
     p = gNextPrim;
-    if (D_801D2068.unk10.count == 0) {
+    if (D_801D2068.history.count == 0) {
         return;
     }
-    i = D_801D2068.unk10.count;
+    i = D_801D2068.history.count;
     if (i >= 6) {
         i = 5;
     }
-    idx = D_801D2068.unk10.idx;
+    idx = D_801D2068.history.idx;
     if (i != 0) {
         do {
             a = D_80080CD8[idx];
             s = (D_800854C0[(a + 0x200) & 0xFFF] * 5) >> 10;
             c = (D_800854C0[(a + 0x600) & 0xFFF] * 5) >> 10;
-            if (D_801D2068.unk10.log[idx][1] != 0) {
+            if (D_801D2068.history.log[idx][1] != 0) {
                 p->u1 = p->u3 = 0x40;
                 p->u0 = p->u2 = 0x60;
                 p->v0 = p->v1 = 0x80;
@@ -365,7 +365,7 @@ void func_80049C9C(void) {
             p->y2 = 0x22 + s;
             p->y1 = 0x22 - s;
             p->y0 = 0x22 - c;
-            n = D_801D2068.unk10.log[idx][0] % 11;
+            n = D_801D2068.history.log[idx][0] % 11;
             u = (n & 7) << 5;
             p->u1 = p->u3 = u;
             p->u0 = p->u2 = u | 0x1F;

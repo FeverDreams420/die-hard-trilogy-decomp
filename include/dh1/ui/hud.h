@@ -6,7 +6,7 @@
 #include "common.h"
 #include "dh1/state.h"
 
-extern Unk801D2068 D_801D2068;
+extern GameState D_801D2068;
 
 void func_8004983C(void);
 void func_800498B0(void);

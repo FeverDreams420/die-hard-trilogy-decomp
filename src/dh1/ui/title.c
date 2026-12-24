@@ -14,6 +14,7 @@
 #include "dh1/engine/movie.h"
 #include "dh1/engine/task.h"
 #include "dh1/gfx/draw.h"
+#include "dh1/gfx/gte.h"
 #include "dh1/gfx/model.h"
 #include "dh1/level/floor_intro.h"
 #include "dh1/level/level_flow.h"
@@ -60,9 +61,6 @@ INCLUDE_DATA("asm/dh1/nonmatchings/ui/title", D_800896A8);
 INCLUDE_DATA("asm/dh1/nonmatchings/ui/title", D_8008A708);
 
 INCLUDE_DATA("asm/dh1/nonmatchings/ui/title", D_8008A808);
-extern void drawText(s32 x, s32 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
-void removeCurrentTask(void);
-extern int lerp12(s32 a, s32 b, s32 t);
 s16 func_8005543C(void *arg, s32 shadow);
 
 INCLUDE_RODATA("asm/dh1/nonmatchings/ui/title", D_8007B574);
@@ -81,21 +79,8 @@ INCLUDE_SDATA("asm/dh1/nonmatchings/ui/title", D_800A2C30);
 
 INCLUDE_SDATA("asm/dh1/nonmatchings/ui/title", D_800A2C38);
 
-typedef struct {
-    u8 pad0[0x18];
-    void *unk18;
-    u8 pad1C[0x20];
-    s16 unk3C;
-    s16 unk3E;
-    s16 unk40;
-    s16 unk42;
-    s16 unk44;
-    s16 pad46;
-    s16 unk48;
-} Unk800683E4;
-
 void func_800680A4(void) {
-    Unk800683E4 *data = (Unk800683E4 *)gCurTask->vals;
+    MenuScreen *data = (MenuScreen *)gCurTask->vals;
     u16 c = 0;
     s16 hold;
     s16 draw;
@@ -104,17 +89,17 @@ void func_800680A4(void) {
     POLY_F4 *p;
     s16 h;
 
-    if (D_800A350C->unk178E != 0 && D_800A32AC[0] != 0) {
-        D_800A350C->unk178E = 0;
+    if (D_800A350C->attractMode != 0 && D_800A32AC[0] != 0) {
+        D_800A350C->attractMode = 0;
     }
     hold = 0;
     draw = 0;
     on = -1;
-    switch (data->unk3C) {
+    switch (data->state) {
     case 0:
         if (D_800A34FC == 3) {
-            data->unk3C++;
-            data->unk40 = 0xFF;
+            data->state++;
+            data->fade = 0xFF;
             data->unk42 = 0;
             draw = on;
         }
@@ -124,28 +109,28 @@ void func_800680A4(void) {
         func_80052930(0, -1);
         c = 0xFF;
         draw = on;
-        data->unk3C++;
+        data->state++;
         break;
     case 2:
-        data->unk40 -= 8;
+        data->fade -= 8;
         draw = on;
-        if (data->unk40 < 0) {
-            data->unk40 = 0;
-            data->unk3C++;
+        if (data->fade < 0) {
+            data->fade = 0;
+            data->state++;
         }
-        c = data->unk40;
+        c = data->fade;
         break;
     case 3:
-        if (D_800A33EC != 0 || data->unk44 == 0) {
+        if (D_800A33EC != 0 || data->timer == 0) {
             D_800A30CC = 15;
             D_800A329C = on;
             if (D_800A303C != 0) {
                 D_800A2FFC = on;
             }
             func_80052E18(3);
-            data->unk3C++;
+            data->state++;
         } else {
-            data->unk44--;
+            data->timer--;
             hold = on;
         }
         break;
@@ -179,51 +164,46 @@ void func_800680A4(void) {
 }
 
 void func_800683E4(void) {
-    Unk800683E4 *data;
+    MenuScreen *data;
 
     if (D_800A2F0C != 13) {
         removeTasksByFlags(15);
     }
     D_800A30CC = 1;
     D_800A329C = 0;
-    data = (Unk800683E4 *)createTask(func_800680A4, 1, 0x4C)->data;
-    if (D_800A350C->players[D_800A350C->unk1780].unk4) {
-        data->unk18 = D_80087B98;
+    data = (MenuScreen *)createTask(func_800680A4, 1, 0x4C)->vals;
+    if (D_800A350C->players[D_800A350C->currentPlayer].level) {
+        data->page = D_80087B98;
     } else {
-        data->unk18 = D_80087A88;
+        data->page = D_80087A88;
     }
     func_80054FEC(data);
     D_801F97BC = 0;
-    data->unk44 = 600;
+    data->timer = 600;
     if (D_800A2F0C == 13) {
         D_800A34FC = 0;
-        data->unk3C = 0;
+        data->state = 0;
         if (gFrameIndex) {
             data->unk48 = 10;
         } else {
             data->unk48 = 11;
         }
     } else {
-        data->unk3C = 2;
+        data->state = 2;
         data->unk48 = 2;
-        data->unk40 = 0xFF;
+        data->fade = 0xFF;
         func_80052930(0, -1);
         if (!D_800A34BC) {
-            data->unk44 = 0;
+            data->timer = 0;
         }
     }
     D_800A2F0C = 12;
-    data->unk3E = 0;
-    D_801D2068.unk2E.lives = 0;
+    data->closing = 0;
+    D_801D2068.status.lives = 0;
 }
 
-typedef struct {
-    u8 pad0[0x3C];
-    s16 state;
-} Unk80068540;
-
 void func_80068540(void) {
-    Unk80068540 *d = (Unk80068540 *)gCurTask->vals;
+    MenuScreen *d = (MenuScreen *)gCurTask->vals;
 
     D_800A315C = -1;
     D_800A2EF0 = 0;
@@ -244,10 +224,10 @@ void func_80068540(void) {
 }
 
 void func_800685FC(void) {
-    struct Player *p = &D_800A350C->players[D_800A350C->unk1780];
+    struct Player *p = &D_800A350C->players[D_800A350C->currentPlayer];
 
     D_800A315C = 0;
-    ((Unk80068540 *)gCurTask->vals)->state = 5;
+    ((MenuScreen *)gCurTask->vals)->state = 5;
     switch (D_800A307C) {
     case 3:
     case 8:
@@ -262,64 +242,59 @@ void func_800685FC(void) {
         D_800A2F14 = 0;
         break;
     }
-    if (D_800A307C == p->unk4) {
+    if (D_800A307C == p->level) {
         if (D_800A303C != 0) {
             D_800A2FFC = -1;
         }
         func_80052E18(3);
     } else {
-        D_800A307C = p->unk4;
+        D_800A307C = p->level;
         func_80052E18(4);
         D_800A33F4 = D_800A307C - 1;
     }
-    D_801D2068.score = p->unk8 + ((p->unkA & 0xFFF) << 16);
-    D_801D2068.unk8[0] = 0;
-    D_801D2068.unk8[1] = 0;
-    D_801D2068.unk8[2] = 0;
-    D_801D2068.unk8[3] = 0;
-    D_801D2068.unk2E.unkC = 12;
-    D_801D2068.unk2E.unk8 = p->unk6 & 7;
-    if (D_801D2068.unk2E.unk8 == 1) {
-        D_801D2068.unk2E.unkA = 15;
+    D_801D2068.score = p->scoreLow + ((p->scoreHigh & 0xFFF) << 16);
+    D_801D2068.healthLost[0] = 0;
+    D_801D2068.healthLost[1] = 0;
+    D_801D2068.healthLost[2] = 0;
+    D_801D2068.healthLost[3] = 0;
+    D_801D2068.status.health = 12;
+    D_801D2068.status.weapon = p->weapon & 7;
+    if (D_801D2068.status.weapon == 1) {
+        D_801D2068.status.ammo = 15;
     } else {
-        D_801D2068.unk2E.unkA = 30;
+        D_801D2068.status.ammo = 30;
     }
-    D_801D2068.unk2E.unk0 = p->unk7 & 7;
-    D_801D2068.unk2E.lives = p->unk3 & 7;
-    D_801D2068.unk2E.unk10 = p->unk3 >> 3;
-    D_801D2068.unk2E.unk12 = p->unk6 >> 3;
-    D_801D2068.unk2E.unk14 = p->unk7 >> 3;
-    D_800A2F2C = p->unk294;
-    D_800A2F74 = p->unk296;
-    D_801D2068.unk2E.unkA = p->unk298;
+    D_801D2068.status.armour = p->armour & 7;
+    D_801D2068.status.lives = p->lives & 7;
+    D_801D2068.status.grenades[0] = p->lives >> 3;
+    D_801D2068.status.grenades[1] = p->weapon >> 3;
+    D_801D2068.status.grenades[2] = p->armour >> 3;
+    D_800A2F2C = p->hostagesSeen;
+    D_800A2F74 = p->hostagesFreed;
+    D_801D2068.status.ammo = p->ammo;
     D_800A30CC = 15;
-    if (p->unkA & 0x8000) {
-        D_801D2068.unk2E.lives += 8;
+    if (p->scoreHigh & 0x8000) {
+        D_801D2068.status.lives += 8;
     }
-    if (p->unkA & 0x4000) {
-        D_801D2068.unk2E.unk10 += 0x20;
+    if (p->scoreHigh & 0x4000) {
+        D_801D2068.status.grenades[0] += 0x20;
     }
-    if (p->unkA & 0x2000) {
-        D_801D2068.unk2E.unk12 += 0x20;
+    if (p->scoreHigh & 0x2000) {
+        D_801D2068.status.grenades[1] += 0x20;
     }
-    if (p->unkA & 0x1000) {
-        D_801D2068.unk2E.unk14 += 0x20;
+    if (p->scoreHigh & 0x1000) {
+        D_801D2068.status.grenades[2] += 0x20;
     }
     func_80068DD0();
 }
 
-typedef struct {
-    u8 pad0[0x3C];
-    s16 timer;
-} Unk800688DC;
-
 void func_800688B4(void) {
-    ((Unk800688DC *)gCurTask->vals)->timer = 5;
+    ((MenuScreen *)gCurTask->vals)->state = 5;
     gCurTask->func = func_800688DC;
 }
 
 void func_800688DC(void) {
-    s16 *timer = &((Unk800688DC *)gCurTask->vals)->timer;
+    s16 *timer = &((MenuScreen *)gCurTask->vals)->state;
 
     if (*timer != 0) {
         (*timer)--;
@@ -338,39 +313,39 @@ void func_800688DC(void) {
     }
 }
 
-extern void (*D_8008008C[])(Unk800584A4 *, s32, s32);
+extern void (*D_8008008C[])(LevelObject *, s32, s32);
 
 void func_800689BC(void) {
-    Unk8003BFA8_Entry *e = (Unk8003BFA8_Entry *)D_800A3474;
-    Unk800584A4 *p;
+    SpawnTrigger *e = (SpawnTrigger *)D_800A3474;
+    LevelObject *p;
     s16 v;
     s32 hi;
     s32 lo;
     s16 i;
 
     for (i = 0; i < D_800A2F6C; e++, i++) {
-        if ((e->used &= 0x3F) == 0 && e->timer != 1) {
-            e->timer /= 30;
+        if ((e->type &= 0x3F) == 0 && e->arg != 1) {
+            e->arg /= 30;
         }
     }
     for (i = 0; i < D_800A31DC; i++) {
-        D_800A3084[i].unkE[0] = 0;
-        D_800A3084[i].unkE[1] = 0;
-        D_800A3084[i].unkE[2] = 0;
-        D_800A3084[i].unkE[3] = 0;
+        D_800A3084[i].liftYaw = 0;
+        D_800A3084[i].liftModel = 0;
+        D_800A3084[i].liftY = 0;
+        D_800A3084[i].liftBusy = 0;
     }
     func_80058788();
     for (i = 0; i < D_800A3074; i++) {
         p = &D_800A3564[i];
-        v = p->unk28;
+        v = p->type;
         if (v != -1) {
             hi = (v >> 8) & 0xFF;
             lo = v & 0xFF;
             if (hi >= 0x30) {
                 D_8008008C[hi](p, hi, lo);
             }
-            D_800A3564[i].unk2A = -1;
-            D_800A3564[i].unkA6 = 0;
+            D_800A3564[i].active = -1;
+            D_800A3564[i].box.damage = 0;
         }
     }
 }
@@ -396,12 +371,12 @@ void func_80068BA4(void) {
 }
 
 void func_80068C80(void) {
-    Unk8003BA6C_Task *task;
+    struct Task *task;
 
     removeTasksByFlags(15);
     task = createTask(func_80068BA4, 1, 4);
     if (task != NULL) {
-        *(s32 *)task->data = 0x11;
+        *(s32 *)task->vals = 0x11;
     }
 }
 
@@ -423,12 +398,12 @@ void func_80068CC8(void) {
 }
 
 void func_80068D88(void) {
-    Unk8003BA6C_Task *task;
+    struct Task *task;
 
     removeTasksByFlags(15);
     task = createTask(func_80068CC8, 1, 4);
     if (task != NULL) {
-        *(s32 *)task->data = 0x11;
+        *(s32 *)task->vals = 0x11;
     }
 }
 
@@ -508,8 +483,8 @@ void func_8006912C(void) {
 typedef struct {
     s16 clipX;
     u8 pad[0xDC26];
-} Unk800A8094;
-extern Unk800A8094 D_800A8094[];
+} FrameClip;
+extern FrameClip D_800A8094[];
 
 void func_800691F0(s16 top, s32 bottom) {
     DR_AREA *prim = gNextPrim;
@@ -528,30 +503,31 @@ void func_800691F0(s16 top, s32 bottom) {
     gNextPrim = prim;
 }
 
+/* The logo flying past the camera before the title screen. */
 typedef struct {
-    s16 unk0;
-    s16 unk2;
+    s16 unk0; /* only written */
+    s16 camYaw;
     u8 pad4[6];
-    s16 unkA;
-    s16 unkC;
-    s16 unkE;
-    s16 unk10;
-} Unk800692B4;
+    s16 progress;
+    s16 z;
+    s16 delay;
+    s16 fade;
+} LogoScene;
 
 void func_800692B4(void) {
-    Unk800692B4 *d = (Unk800692B4 *)gCurTask->vals;
-    Unk800692B4_Arg arg;
+    LogoScene *d = (LogoScene *)gCurTask->vals;
+    ModelPos arg;
 
     func_80070FDC(0x200);
     arg.x = 0x302;
     arg.y = 0x4C4;
-    arg.val = d->unkC;
-    if (d->unk10 < 0x1000) {
-        d->unk10 += 0x100;
-        func_8004C19C(0x1000 - d->unk10);
+    arg.z = d->z;
+    if (d->fade < 0x1000) {
+        d->fade += 0x100;
+        func_8004C19C(0x1000 - d->fade);
     }
-    if (d->unkC > 0) {
-        d->unkC -= 0x400;
+    if (d->z > 0) {
+        d->z -= 0x400;
         func_80054990(D_80087CA8, &arg);
     } else {
         D_800A2F44 = 3;
@@ -561,17 +537,17 @@ void func_800692B4(void) {
 }
 
 void func_8006937C(void) {
-    Unk800692B4 *d = (Unk800692B4 *)gCurTask->vals;
+    LogoScene *d = (LogoScene *)gCurTask->vals;
     SVECTOR rot = D_800A2C18;
     SVECTOR v = D_800A2C20;
     SVECTOR base = D_800A2C28;
-    Unk800692B4_Arg arg;
+    ModelPos arg;
     SVECTOR unused;
     SVECTOR end = D_800A2C30;
 
     func_80070FDC(0x200);
     gCameraRot.vz = 0;
-    gCameraRot.vy = d->unk2;
+    gCameraRot.vy = d->camYaw;
     gCameraRot.vx = 0;
     v.vz = -1000;
     v.vy = -40;
@@ -580,11 +556,11 @@ void func_8006937C(void) {
     func_8006912C();
     arg.x = 0x302;
     arg.y = 0x4C4;
-    arg.val = d->unkC;
+    arg.z = d->z;
     func_80054990(D_80087CA8, &arg);
-    d->unk10 -= 0x200;
-    func_8004C19C(0x1000 - d->unk10);
-    if (d->unk10 < 0) {
+    d->fade -= 0x200;
+    func_8004C19C(0x1000 - d->fade);
+    if (d->fade < 0) {
         D_800A2F44 = 2;
         gCurTask->func = func_800692B4;
         func_80070FDC(0x100);
@@ -592,17 +568,14 @@ void func_8006937C(void) {
     func_80070FDC(0x100);
 }
 
-typedef struct {
-    u8 r, g, b, cd;
-} CVECTOR;
 extern CVECTOR D_800A2C38;
 
 void func_80069520(void) {
-    Unk800692B4 *d = (Unk800692B4 *)gCurTask->vals;
+    LogoScene *d = (LogoScene *)gCurTask->vals;
     SVECTOR rot = D_800A2C18;
     SVECTOR v = D_800A2C20;
     SVECTOR base = D_800A2C28;
-    Unk800692B4_Arg arg;
+    ModelPos arg;
     SVECTOR unused;
     SVECTOR end = D_800A2C30;
     CVECTOR col = D_800A2C38;
@@ -610,52 +583,44 @@ void func_80069520(void) {
 
     func_80070FDC(0x200);
     gCameraRot.vz = 0;
-    gCameraRot.vy = d->unk2;
+    gCameraRot.vy = d->camYaw;
     gCameraRot.vx = 0;
-    t = d->unkA;
+    t = d->progress;
     v.vz = lerp12(-1200, -800, t);
     v.vy = lerp12(-120, -40, t);
     v.vz = -2000;
     v.vy = -50;
     v.vx = 0;
-    if (d->unkE != 0) {
-        d->unkE--;
-    } else if (d->unkA < 0x1000) {
-        d->unkA += 0x40;
+    if (d->delay != 0) {
+        d->delay--;
+    } else if (d->progress < 0x1000) {
+        d->progress += 0x40;
     }
     func_80069098(&gCameraRot, &v, &base, &gCameraPos);
     func_8006912C();
     if (D_800A2F44 == 1) {
-        d->unk10 = 0x1000;
+        d->fade = 0x1000;
         gCurTask->func = func_8006937C;
     }
     arg.x = 0x302;
     arg.y = 0x4C4;
-    arg.val = d->unkC;
+    arg.z = d->z;
     func_80054990(D_80087CA8, &arg);
     func_80070FDC(0x100);
 }
 
 typedef struct {
-    u8 pad[0xA];
-    s16 unkA;
-    s16 unkC;
-    s16 unkE;
-    s16 unk10;
-} Unk80069728Vals;
-
-typedef struct {
     char str[8];
-} Unk80069728Name;
+} LogoName;
 
 void func_80069728(void) {
-    Unk80069728Vals *v = (Unk80069728Vals *)gCurTask->vals;
-    Unk80069728Name name = { "d" };
+    LogoScene *v = (LogoScene *)gCurTask->vals;
+    LogoName name = { "d" };
 
-    v->unkC = 0x7210;
-    v->unkA = 0;
-    v->unkE = 10;
-    v->unk10 = 0;
+    v->z = 0x7210;
+    v->progress = 0;
+    v->delay = 10;
+    v->fade = 0;
     func_8004C97C((s16 *)name.str);
     func_8004C97C((s16 *)name.str);
     func_8004C97C((s16 *)name.str);
@@ -671,14 +636,14 @@ typedef struct {
     u16 pad0;
     u8 u3, v3;
     u16 pad1;
-    u8 unk10[0x10];
+    u8 pad10[0x10];
     u8 u4, v4;
     u16 tpage2;
     u8 u5, v5;
     u16 tpage3;
-    u8 unk28[0x14];
-} Unk801C0964;
-extern Unk801C0964 D_801C0964[8];
+    u8 unk28[0x14]; /* only written */
+} EnvMapTex;
+extern EnvMapTex D_801C0964[8];
 
 void func_800697C0(void) {
     u16 *clut = D_8008A808;

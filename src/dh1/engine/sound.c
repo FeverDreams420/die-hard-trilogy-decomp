@@ -4,6 +4,7 @@
 #include "dh1/vec.h"
 #include "dh1/actor/boss.h"
 #include "dh1/engine/sound.h"
+#include "dh1/gfx/gte.h"
 #include "dh1/gfx/model.h"
 #include "dh1/level/floor_intro.h"
 #include "dh1/ui/menu.h"
@@ -14,7 +15,6 @@ extern u16 D_800A33DC;
 extern char D_801F97D4[];
 
 INCLUDE_DATA("asm/dh1/nonmatchings/engine/sound", D_80080DB0);
-extern int lerp12(s32 a, s32 b, s32 t);
 
 u16 D_800A2AE0 = 0;
 
@@ -24,9 +24,9 @@ u16 func_8004FB10(void) {
 }
 
 typedef struct {
-    u16 unk0;
-    short unk2;
-    short unk4;
+    u16 endTime;
+    short priority;
+    short sound;
     u16 id;
     short left;
     short right;
@@ -38,8 +38,8 @@ void func_8004FB38(void) {
     s32 i;
 
     for (i = 0; i < 24; v++, i++) {
-        v->unk0 = 0;
-        v->unk2 = 0;
+        v->endTime = 0;
+        v->priority = 0;
         v->id = 0;
     }
     D_800A33DC = 0;
@@ -47,21 +47,21 @@ void func_8004FB38(void) {
 
 typedef struct {
     s32 addr;
-    u16 unk4;
-    u16 unk6;
-    u16 unk8;
-    u16 unkA;
-    u16 unkC;
-    u8 unkE;
+    u16 priority;
+    u16 length;
+    u16 volume;
+    u16 pitch;
+    u16 flags;
+    u8 voice;
     u8 padF;
-    u16 unk10;
-    u16 unk12;
-    u16 unk14;
-    u16 unk16;
-    u16 unk18;
-    u16 unk1A;
-    u16 unk1C;
-    u16 unk1E;
+    u16 aMode;
+    u16 sMode;
+    u16 rMode;
+    u16 ar;
+    u16 dr;
+    u16 sr;
+    u16 rr;
+    u16 sl;
 } SoundSlot;
 extern SoundSlot D_801F985C[];
 
@@ -76,7 +76,7 @@ s32 func_8004FB78(s32 *params) {
     s32 off;
     s16 end;
 
-    if (D_800A350C->unk178C != 0) {
+    if (D_800A350C->mono != 0) {
         params[2] = 0;
     }
     s = &D_801F985C[params[0]];
@@ -84,38 +84,38 @@ s32 func_8004FB78(s32 *params) {
         D_800A33DC += 0x8000;
         v = D_801C1F14;
         for (i = 0; i < 24; i++) {
-            if ((u16)v->unk0 > 0x7FFF) {
-                if ((u16)v->unk0 != 0xFFFF) {
-                    v->unk0 += 0x8000;
+            if ((u16)v->endTime > 0x7FFF) {
+                if ((u16)v->endTime != 0xFFFF) {
+                    v->endTime += 0x8000;
                 }
             } else {
-                if (v->unk0 == 0) {
+                if (v->endTime == 0) {
                     voice = i;
                 }
-                v->unk0 = 0;
+                v->endTime = 0;
             }
         }
     }
-    if ((s->unkC & 1) && (u16)D_801C1F14[s->unkE].unk4 == params[0]) {
+    if ((s->flags & 1) && (u16)D_801C1F14[s->voice].sound == params[0]) {
         voice = -1;
-        if ((u16)D_801C1F14[s->unkE].unk0 <= (u16)D_800A33DC) {
-            voice = s->unkE;
+        if ((u16)D_801C1F14[s->voice].endTime <= (u16)D_800A33DC) {
+            voice = s->voice;
         }
     } else {
-        best = s->unk4;
+        best = s->priority;
         voice = -1;
         for (v = D_801C1F14, i = 0; i < 24; i++, v++) {
-            if ((u16)v->unk0 <= (u16)D_800A33DC) {
+            if ((u16)v->endTime <= (u16)D_800A33DC) {
                 break;
             }
-            if ((u16)v->unk0 == 0xFFFF) {
+            if ((u16)v->endTime == 0xFFFF) {
                 d = SpuGetKeyStatus(1 << i);
                 if (d == 3 || d == 0) {
                     break;
                 }
             }
-            if ((u16)v->unk2 < best) {
-                best = v->unk2;
+            if ((u16)v->priority < best) {
+                best = v->priority;
                 voice = i;
             }
         }
@@ -124,31 +124,31 @@ s32 func_8004FB78(s32 *params) {
         }
     }
     if (voice != -1) {
-        s->unkE = voice;
+        s->voice = voice;
         vol = params[1];
         pan = params[2];
         v = &D_801C1F14[voice];
         if (vol == -1) {
-            vol = s->unk8;
+            vol = s->volume;
         }
-        vol = lerp12(0, vol, D_800A350C->unk1786);
+        vol = lerp12(0, vol, D_800A350C->soundVolume);
         pitch = params[3];
         if (pitch == -1) {
-            pitch = s->unkA;
+            pitch = s->pitch;
         }
-        if (s->unkC & 4) {
-            v->unk0 = -1;
-        } else if (s->unkC & 2) {
-            v->unk0 = s->unk6 + D_800A33DC;
+        if (s->flags & 4) {
+            v->endTime = -1;
+        } else if (s->flags & 2) {
+            v->endTime = s->length + D_800A33DC;
         } else {
-            end = D_800A33DC + (s->unk6 << 12) / pitch;
-            v->unk0 = end;
+            end = D_800A33DC + (s->length << 12) / pitch;
+            v->endTime = end;
             if (params[5] != 0) {
-                v->unk0 = end + 0x3C;
+                v->endTime = end + 0x3C;
             }
         }
-        v->unk2 = s->unk4;
-        v->unk4 = params[0];
+        v->priority = s->priority;
+        v->sound = params[0];
         v->id = D_800A2AE0;
         D_800A2AE0++;
         SpuSetKey(0, 1 << voice);
@@ -166,7 +166,7 @@ s32 func_8004FB78(s32 *params) {
         }
         attr.voice = 1 << voice;
         attr.addr = s->addr;
-        if (s->unkC & 4) {
+        if (s->flags & 4) {
             attr.loop_addr = s->addr;
             attr.mask |= 0x10000;
         }
@@ -195,7 +195,7 @@ s32 func_8004FB78(s32 *params) {
 void setMasterVolume(int volume, int pan) {
     SpuCommonAttr attr;
 
-    if (D_800A350C->unk178C != 0) {
+    if (D_800A350C->mono != 0) {
         pan = 0;
     }
     attr.mask = SPU_COMMON_MVOLL | SPU_COMMON_MVOLR;
@@ -251,10 +251,10 @@ int func_80050158(int id, int volume, int pan) {
     int voice;
     int d;
 
-    if (D_800A350C->unk178C != 0) {
+    if (D_800A350C->mono != 0) {
         pan = 0;
     }
-    volume = lerp12(0, volume, D_800A350C->unk1786);
+    volume = lerp12(0, volume, D_800A350C->soundVolume);
     voice = id & 0xFF;
     if (D_801C1F1A[voice].id == ((id >> 8) & 0xFF)) {
         attr.mask = SPU_VOICE_VOLL | SPU_VOICE_VOLR;
@@ -313,8 +313,8 @@ int stopVoice(int handle) {
 
     if ((D_801C1F14[voice].id & 0xFF) == ((handle >> 8) & 0xFF)) {
         SpuSetKey(0, 1 << voice);
-        D_801C1F14[voice].unk2 = 0;
-        D_801C1F14[voice].unk0 = D_800A33DC;
+        D_801C1F14[voice].priority = 0;
+        D_801C1F14[voice].endTime = D_800A33DC;
         func_80050158(handle, 0, 0);
         return 0;
     }
@@ -338,7 +338,7 @@ int disableVoiceReverb(int handle) {
 
     if ((D_801C1F14[voice].id & 0xFF) == ((handle >> 8) & 0xFF)) {
         SpuSetReverbVoice(0, 1 << voice);
-        D_801C1F14[voice].unk0 = D_800A33DC;
+        D_801C1F14[voice].endTime = D_800A33DC;
         return 0;
     }
     return -1;
@@ -353,20 +353,34 @@ int func_800504B8(int handle) {
     return -1;
 }
 
+/* One sound of a bank file. */
 typedef struct {
-    s32 v[14];
-} Unk800504F0_Entry;
+    s32 unk0; /* only written */
+    s32 length;
+    s32 offset;
+    s32 flags;
+    s32 volume;
+    s32 pitch;
+    s32 ar;
+    s32 aMode;
+    s32 dr;
+    s32 sr;
+    s32 sMode;
+    s32 sl;
+    s32 rr;
+    s32 rMode;
+} SoundEntry;
 
 typedef struct {
     s32 count;
     s32 size;
-    Unk800504F0_Entry entries[1];
-} Unk800504F0;
+    SoundEntry entries[1];
+} SoundBank;
 
 s32 func_800504F0(s32 slot, void *arg1) {
-    Unk800504F0 *bank = arg1;
+    SoundBank *bank = arg1;
     s32 count = bank->count;
-    Unk800504F0_Entry *e = bank->entries;
+    SoundEntry *e = bank->entries;
     u8 *data = (u8 *)(e + count);
     s32 addr;
     s32 i;
@@ -376,32 +390,32 @@ s32 func_800504F0(s32 slot, void *arg1) {
         SpuSetTransferStartAddr(addr);
         SpuRead(data, bank->size);
         for (i = 0; i < count; e++, slot++, i++) {
-            D_801F985C[slot].addr = addr + e->v[2];
-            D_801F985C[slot].unk4 = D_80080DB0[i];
-            D_801F985C[slot].unk6 = e->v[1];
-            D_801F985C[slot].unk8 = e->v[4];
-            D_801F985C[slot].unkA = e->v[5];
-            D_801F985C[slot].unkC = e->v[3];
-            D_801F985C[slot].unkE = 0;
-            D_801F985C[slot].unk16 = e->v[6];
-            D_801F985C[slot].unk18 = e->v[8];
-            D_801F985C[slot].unk1A = e->v[9];
-            D_801F985C[slot].unk1E = e->v[11];
-            D_801F985C[slot].unk1C = e->v[12];
-            if (e->v[7] == 0) {
-                D_801F985C[slot].unk10 = 1;
+            D_801F985C[slot].addr = addr + e->offset;
+            D_801F985C[slot].priority = D_80080DB0[i];
+            D_801F985C[slot].length = e->length;
+            D_801F985C[slot].volume = e->volume;
+            D_801F985C[slot].pitch = e->pitch;
+            D_801F985C[slot].flags = e->flags;
+            D_801F985C[slot].voice = 0;
+            D_801F985C[slot].ar = e->ar;
+            D_801F985C[slot].dr = e->dr;
+            D_801F985C[slot].sr = e->sr;
+            D_801F985C[slot].sl = e->sl;
+            D_801F985C[slot].rr = e->rr;
+            if (e->aMode == 0) {
+                D_801F985C[slot].aMode = 1;
             } else {
-                D_801F985C[slot].unk10 = e->v[7];
+                D_801F985C[slot].aMode = e->aMode;
             }
-            if (e->v[10] == 0) {
-                D_801F985C[slot].unk12 = 1;
+            if (e->sMode == 0) {
+                D_801F985C[slot].sMode = 1;
             } else {
-                D_801F985C[slot].unk12 = e->v[10];
+                D_801F985C[slot].sMode = e->sMode;
             }
-            if (e->v[13] == 0) {
-                D_801F985C[slot].unk14 = 3;
+            if (e->rMode == 0) {
+                D_801F985C[slot].rMode = 3;
             } else {
-                D_801F985C[slot].unk14 = e->v[13];
+                D_801F985C[slot].rMode = e->rMode;
             }
         }
     }
@@ -467,15 +481,15 @@ void func_80050844(void) {
         for (j = 0; j < 24; j++) {
             stopVoice((v->id << 8) | j);
         }
-        v->unk0 = 0;
-        v->unk2 = 0;
+        v->endTime = 0;
+        v->priority = 0;
         v->id = 0;
         v++;
     }
 }
 
 s16 func_800508F0(SVECTOR *pos) {
-    s16 ang = angleXZ((Vec3s *)pos, (Vec3s *)D_801F7D44->vals) - gCameraRot.vy;
+    s16 ang = angleXZ((SVECTOR *)pos, (SVECTOR *)D_801F7D44->vals) - gCameraRot.vy;
     s16 d = ang << 20 >> 20;
     s16 r = d;
     s32 ad = ABS(d);
@@ -490,7 +504,7 @@ s16 func_800508F0(SVECTOR *pos) {
 }
 
 s16 func_80050974(SVECTOR *pos, s32 arg1) {
-    s32 d = distanceXZ((Vec3s *)pos, (Vec3s *)D_801F7D44->vals) >> 1;
+    s32 d = distanceXZ((SVECTOR *)pos, (SVECTOR *)D_801F7D44->vals) >> 1;
 
     if (d > 0x1000) {
         d = 0x1000;

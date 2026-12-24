@@ -25,11 +25,10 @@
 #include "dh1/ui/radar.h"
 #include "dh1/ui/title.h"
 
-s16 func_8002501C(SVECTOR *pos, SVECTOR *rot, s16 fade, u16 shadow, Unk80024EA0_Anim *anim);
-extern Unk8003BA6C_Task *D_801F7D48;
+s16 func_8002501C(SVECTOR *pos, SVECTOR *rot, s16 fade, u16 shadow, Anim *anim);
+extern struct Task *D_801F7D48;
 void func_8002A7BC(void);
 void func_8002B4C0(void);
-extern void removeCurrentTask(void);
 extern void *D_800A3154;
 
 void func_80029728(s16 ofsx, s16 ofsy, u8 isbg, s16 x, s16 y, s16 w, s16 h) {
@@ -91,15 +90,15 @@ void func_800297F8(SVECTOR *pos) {
 typedef struct {
     s16 count;
     s16 pad2;
-    SVECTOR quad[4];
+    SVECTOR corner[4];
     SVECTOR pos[64];
-    u8 col[64][4];
-} Unk80029944;
+    u8 color[64][4];
+} Radar;
 
 void func_80029944(void) {
     void *target = D_801FBDC8[D_800A3574];
-    Unk80029944 *d = (Unk80029944 *)gCurTask->vals;
-    struct Task *t = D_801F7D50.unk0;
+    Radar *d = (Radar *)gCurTask->vals;
+    struct Task *t = D_801F7D50.task;
     LINE_F2 *l;
     POLY_FT4 *p;
     TILE *tile;
@@ -220,14 +219,14 @@ void func_80029944(void) {
             tile->w = 2;
             tile->h = 2;
             tile->x0--;
-            tile->r0 = d->col[i][0];
-            tile->g0 = d->col[i][1];
-            tile->b0 = d->col[i][2];
+            tile->r0 = d->color[i][0];
+            tile->g0 = d->color[i][1];
+            tile->b0 = d->color[i][2];
             SetTile(tile);
             tile->code |= 1;
             addPrim(gCurOt + 1, tile);
             tile++;
-            if (d->col[i][3] == 0) {
+            if (d->color[i][3] == 0) {
                 D_800A326C = RotTransPers(&d->pos[i], (s32 *)&tile->x0, &D_800A2EFC, &D_800A3394);
                 tile->w = 4;
                 tile->h = 4;
@@ -249,7 +248,7 @@ void func_80029944(void) {
         target = gCurTask->vals;
     }
     p = (POLY_FT4 *)tile;
-    D_800A326C = RotTransPers4(&d->quad[0], &d->quad[1], &d->quad[3], &d->quad[2], (s32 *)&p->x0, (s32 *)&p->x1,
+    D_800A326C = RotTransPers4(&d->corner[0], &d->corner[1], &d->corner[3], &d->corner[2], (s32 *)&p->x0, (s32 *)&p->x1,
                                (s32 *)&p->x3, (s32 *)&p->x2, &D_800A2EFC, &D_800A3394);
     *(u32 *)&p->u0 = *(u32 *)((u8 *)D_800A3154 + 0x4200);
     *(u32 *)&p->u1 = *(u32 *)((u8 *)D_800A3154 + 0x4204);
@@ -290,111 +289,63 @@ void func_80029944(void) {
     func_80070FBC(D_800A3334 >> 1, D_800A33C4 >> 1);
 }
 
-typedef struct {
-    s16 unk0;
-    s16 unk2;
-    s16 unk4;
-    s16 unk6;
-    s16 unk8;
-    s16 unkA;
-    s16 unkC;
-    s16 unkE;
-    s16 unk10;
-    s16 unk12;
-    s16 unk14;
-    s16 unk16;
-    s16 unk18;
-    s16 unk1A;
-    s16 unk1C;
-    s16 unk1E;
-    s16 unk20;
-    s16 unk22;
-    struct {
-        s16 unk0;
-        s16 unk2;
-        s16 unk4;
-        s16 unk6;
-    } unk24[64];
-    struct {
-        u8 unk0;
-        u8 unk1;
-        u8 unk2;
-        u8 unk3;
-    } unk224[64];
-} Unk8002A194_Data;
-
 void func_8002A194(void) {
-    Unk8002A194_Data *data;
+    Radar *data;
     s16 i;
 
     D_801F7D48 = createTask(func_80029944, 1, 0x324);
     if (D_801F7D48 != NULL) {
-        data = (Unk8002A194_Data *)D_801F7D48->data;
-        data->unk6 = data->unkE = data->unk16 = data->unk1E = data->unk0 = 0;
-        data->unk4 = data->unk8 = data->unk10 = data->unk14 = -0x4100;
-        data->unkC = data->unk18 = data->unk1C = data->unk20 = 0x3D00;
+        data = (Radar *)D_801F7D48->vals;
+        data->corner[0].vy = data->corner[1].vy = data->corner[2].vy = data->corner[3].vy = data->count = 0;
+        data->corner[0].vx = data->corner[0].vz = data->corner[1].vz = data->corner[2].vx = -0x4100;
+        data->corner[1].vx = data->corner[2].vz = data->corner[3].vx = data->corner[3].vz = 0x3D00;
         for (i = 0; i < 64; i++) {
-            data->unk24[i].unk0 = 0;
-            data->unk24[i].unk2 = 0;
-            data->unk24[i].unk4 = 0;
-            data->unk24[i].unk6 = 0;
-            data->unk224[i].unk0 = 0;
-            data->unk224[i].unk1 = 0;
-            data->unk224[i].unk2 = 0;
+            data->pos[i].vx = 0;
+            data->pos[i].vy = 0;
+            data->pos[i].vz = 0;
+            data->pos[i].pad = 0;
+            data->color[i][0] = 0;
+            data->color[i][1] = 0;
+            data->color[i][2] = 0;
         }
         D_800A2A1E = 0;
         D_800A327C = -1;
     }
 }
 
-void func_8002A270(Vec3s *pos, s16 color) {
-    Unk8002A194_Data *data = (Unk8002A194_Data *)D_801F7D48->data;
+void func_8002A270(SVECTOR *pos, s16 color) {
+    Radar *data = (Radar *)D_801F7D48->vals;
 
-    if (data->unk0 < 64) {
-        data->unk24[data->unk0].unk0 = pos->x;
-        data->unk24[data->unk0].unk2 = pos->y;
-        data->unk24[data->unk0].unk4 = pos->z;
-        data->unk224[data->unk0].unk0 = D_8007FF40[color][0];
-        data->unk224[data->unk0].unk1 = D_8007FF40[color][1];
-        data->unk224[data->unk0].unk2 = D_8007FF40[color][2];
-        data->unk224[data->unk0].unk3 = D_8007FF40[color][3];
-        data->unk0++;
+    if (data->count < 64) {
+        data->pos[data->count].vx = pos->vx;
+        data->pos[data->count].vy = pos->vy;
+        data->pos[data->count].vz = pos->vz;
+        data->color[data->count][0] = D_8007FF40[color][0];
+        data->color[data->count][1] = D_8007FF40[color][1];
+        data->color[data->count][2] = D_8007FF40[color][2];
+        data->color[data->count][3] = D_8007FF40[color][3];
+        data->count++;
     }
 }
 
-s32 distanceXZ(Vec3s *a, Vec3s *b) {
-    s16 dx = a->x - b->x;
-    s16 dz = a->z - b->z;
+s32 distanceXZ(SVECTOR *a, SVECTOR *b) {
+    s16 dx = a->vx - b->vx;
+    s16 dz = a->vz - b->vz;
 
     return SquareRoot0(dx * dx + dz * dz);
 }
 
-s32 func_8002A3C4(Vec3s *a, Vec3s *b) {
-    s16 dx = __builtin_abs(a->x - b->x);
-    s16 dz = __builtin_abs(a->z - b->z);
+s32 func_8002A3C4(SVECTOR *a, SVECTOR *b) {
+    s16 dx = __builtin_abs(a->vx - b->vx);
+    s16 dz = __builtin_abs(a->vz - b->vz);
 
     return dx + dz;
 }
 
-typedef struct {
-    Vec3s *pos;
-    u8 pad4[8];
-    s16 timer;
-    u8 padE[2];
-    u8 r, g, b;
-    u8 pad13;
-    s16 x;
-    s16 y;
-    s16 dx;
-    s16 dy;
-    s16 size;
-    s16 idx;
-} Unk8002B4C0;
-
 void func_8002A40C(void) {
-    Unk8002B4C0 *obj = (Unk8002B4C0 *)gCurTask->vals;
+    AimMarker *obj = (AimMarker *)gCurTask->vals;
     HalfUvFT4 *prim = gNextPrim;
-    Vec3s *pos = obj->pos;
+    SVECTOR *pos = obj->target;
     SVECTOR v;
     u16 *tex;
     s16 found;
@@ -403,10 +354,10 @@ void func_8002A40C(void) {
     if (obj->timer == 0) {
         found = 0;
         for (i = 0; i < 4; i++) {
-            if (D_8007C4FC[i].x == 0) {
+            if (D_8007C4FC[i].used == 0) {
                 found = 1;
-                obj->idx = i;
-                D_8007C4FC[i].x = found;
+                obj->slot = i;
+                D_8007C4FC[i].used = found;
                 break;
             }
         }
@@ -416,15 +367,15 @@ void func_8002A40C(void) {
         }
         SetRotMatrix(&D_801C0B64);
         SetTransMatrix(&D_801C0B64);
-        v.vx = pos->x;
-        v.vy = pos->y + 0x300;
-        v.vz = pos->z;
+        v.vx = pos->vx;
+        v.vy = pos->vy + 0x300;
+        v.vz = pos->vz;
         RotTransPers(&v, (s32 *)&obj->x, &D_800A2EFC, &D_800A3394);
         obj->r = 0xA0;
         obj->g = 0xA0;
         obj->b = 0xFF;
-        obj->dx = (D_8007C4FC[obj->idx].y - obj->x) >> 3;
-        obj->dy = (D_8007C4FC[obj->idx].z - obj->y) >> 3;
+        obj->dx = (D_8007C4FC[obj->slot].x - obj->x) >> 3;
+        obj->dy = (D_8007C4FC[obj->slot].y - obj->y) >> 3;
     }
     prim->x0 = obj->x - obj->size;
     prim->y0 = obj->y - obj->size;
@@ -453,43 +404,16 @@ void func_8002A40C(void) {
     obj->timer += 2;
     if (obj->timer == 0x10) {
         obj->timer = 0;
-        obj->x = D_8007C4FC[obj->idx].y;
-        obj->y = D_8007C4FC[obj->idx].z;
+        obj->x = D_8007C4FC[obj->slot].x;
+        obj->y = D_8007C4FC[obj->slot].y;
         gCurTask->func = func_8002A7BC;
     }
 }
 
-typedef struct {
-    s16 x, y, z;
-    u8 pad6[0xC];
-    s16 rotY;
-    u8 pad14[0x40];
-    s32 unk54;
-    s16 zoom;
-    s16 swayX;
-    s16 swayY;
-    s16 swayXStep;
-    s16 swayYStep;
-} Unk8002A7BC_Shooter;
-
-typedef struct {
-    Unk8002A7BC_Shooter *shooter;
-    u8 *target;
-    u8 pad8[4];
-    s16 blink;
-    s16 active;
-    u8 pad10[4];
-    s16 x;
-    s16 y;
-    u8 pad18[4];
-    s16 size;
-    s16 view;
-} Unk8002A7BC;
-
 void func_8002A7BC(void) {
-    Unk8002A7BC *d = (Unk8002A7BC *)gCurTask->vals;
-    Unk8002A7BC_Shooter *s = d->shooter;
-    u8 *t = d->target;
+    AimMarker *d = (AimMarker *)gCurTask->vals;
+    Actor *s = d->target;
+    u8 *t = d->victim;
     POLY_G3 *g;
     DR_MODE *area;
     LINE_F2 *l;
@@ -499,32 +423,32 @@ void func_8002A7BC(void) {
     u8 *tex2;
     u16 tpage;
     RECT r;
-    Vec3s rot;
+    SVECTOR rot;
     SVECTOR sv;
     s16 dx, dy;
     s16 len;
     u8 r0, g0, b0;
     u32 *ot;
 
-    if (d->active == 0 || D_801C1EF0.unk0 == 0) {
-        s->unk54 = 0;
-        d->blink = 0;
+    if (d->active == 0 || D_801C1EF0.aimMarkers == 0) {
+        s->marker = 0;
+        d->timer = 0;
         gCurTask->func = func_8002B4C0;
         return;
     }
     d->active = 0;
-    dx = (((D_800854C0[s->swayX & 0xFFF] * 128) >> 12) * s->zoom) / 4096;
-    dy = (((D_800854C0[s->swayY & 0xFFF] * 128) >> 12) * s->zoom) / 4096;
+    dx = (((D_800854C0[s->swayX & 0xFFF] * 128) >> 12) * s->markerZoom) / 4096;
+    dy = (((D_800854C0[s->swayY & 0xFFF] * 128) >> 12) * s->markerZoom) / 4096;
     s->swayX = (s->swayX + s->swayXStep) & 0xFFF;
     s->swayY = (s->swayY + s->swayYStep) & 0xFFF;
-    rot.y = *(s16 *)(t + 0x12) - s->rotY;
+    rot.vy = *(s16 *)(t + 0x12) - s->rot.vy;
     g = gNextPrim;
-    g->x0 = d->x + (D_800854C0[(rot.y + 0xC0) & 0xFFF] >> 8);
-    g->y0 = d->y + (D_800854C0[(rot.y + 0x4C0) & 0xFFF] >> 8);
-    g->x1 = d->x + ((D_800854C0[rot.y & 0xFFF] * 3) >> 9);
-    g->y1 = d->y + ((D_800854C0[(rot.y + 0x400) & 0xFFF] * 3) >> 9);
-    g->x2 = d->x + (D_800854C0[(rot.y - 0xC0) & 0xFFF] >> 8);
-    g->y2 = d->y + (D_800854C0[(rot.y + 0x340) & 0xFFF] >> 8);
+    g->x0 = d->x + (D_800854C0[(rot.vy + 0xC0) & 0xFFF] >> 8);
+    g->y0 = d->y + (D_800854C0[(rot.vy + 0x4C0) & 0xFFF] >> 8);
+    g->x1 = d->x + ((D_800854C0[rot.vy & 0xFFF] * 3) >> 9);
+    g->y1 = d->y + ((D_800854C0[(rot.vy + 0x400) & 0xFFF] * 3) >> 9);
+    g->x2 = d->x + (D_800854C0[(rot.vy - 0xC0) & 0xFFF] >> 8);
+    g->y2 = d->y + (D_800854C0[(rot.vy + 0x340) & 0xFFF] >> 8);
     g->r0 = 0xFF;
     g->g0 = 0;
     g->b0 = 0;
@@ -551,14 +475,14 @@ void func_8002A7BC(void) {
     addPrim(gCurOt + 5, area);
     area++;
     gNextPrim = area;
-    if (s->zoom > 0xC0) {
+    if (s->markerZoom > 0xC0) {
         r0 = 0xFF;
         g0 = 0;
         b0 = 0;
-        len = (u32)(d->size * s->zoom) >> 11;
+        len = (u32)(d->size * s->markerZoom) >> 11;
     } else {
         len = 0;
-        if ((d->blink & 3) < 2) {
+        if ((d->timer & 3) < 2) {
             r0 = 0xFF;
             g0 = 0xFF;
             b0 = 0xFF;
@@ -567,7 +491,7 @@ void func_8002A7BC(void) {
             g0 = 0;
             b0 = 0;
         }
-        d->blink++;
+        d->timer++;
     }
     l = gNextPrim;
     l->x0 = d->x - len;
@@ -634,30 +558,30 @@ void func_8002A7BC(void) {
     addPrim(gCurOt + 5, p);
     gNextPrim = p + 1;
     PushMatrix();
-    D_800A349C.vx = -s->x;
-    D_800A349C.vy = -(s->y + 0x28A);
-    D_800A349C.vz = -s->z;
-    func_80028E14((Vec3s *)t, (Vec3s *)s, &rot);
-    rot.x += dx;
-    rot.y += dy;
-    func_8002384C((SVECTOR *)&rot, &D_801C0B64);
+    D_800A349C.vx = -s->pos.vx;
+    D_800A349C.vy = -(s->pos.vy + 0x28A);
+    D_800A349C.vz = -s->pos.vz;
+    func_80028E14((SVECTOR *)t, &s->pos, &rot);
+    rot.vx += dx;
+    rot.vy += dy;
+    func_8002384C(&rot, &D_801C0B64);
     func_800223C8(&D_801C0B64, D_800A2A20);
     ApplyMatrix(&D_801C0B64, &D_800A349C, &D_801C1EC4);
     func_80070C9C(&D_801C0B64, &D_801C1EC4);
     SetRotMatrix(&D_801C0B64);
     SetTransMatrix(&D_801C0B64);
-    rot.x = gCameraPos.vx;
-    rot.y = gCameraPos.vy;
-    rot.z = gCameraPos.vz;
+    rot.vx = gCameraPos.vx;
+    rot.vy = gCameraPos.vy;
+    rot.vz = gCameraPos.vz;
     sv.vy = gCameraRot.vy;
-    gCameraPos.vx = s->x;
-    gCameraPos.vy = s->y + 0x28A;
-    gCameraPos.vz = s->z;
-    gCameraRot.vy = dy + angleXZ((Vec3s *)t, (Vec3s *)s);
-    D_800A2FE4 = D_8007C4FE[d->view * 3];
-    D_800A2FF4 = D_8007C500[d->view * 3];
+    gCameraPos.vx = s->pos.vx;
+    gCameraPos.vy = s->pos.vy + 0x28A;
+    gCameraPos.vz = s->pos.vz;
+    gCameraRot.vy = dy + angleXZ((SVECTOR *)t, &s->pos);
+    D_800A2FE4 = D_8007C4FE[d->slot * 3];
+    D_800A2FF4 = D_8007C500[d->slot * 3];
     func_80070FBC(D_800A2FE4, D_800A2FF4);
-    if (func_8002501C((SVECTOR *)t, (SVECTOR *)(t + 0x10), 0xFFF, 0, (Unk80024EA0_Anim *)(t + 0x64)) > 6 && D_800A326C > 8) {
+    if (func_8002501C((SVECTOR *)t, (SVECTOR *)(t + 0x10), 0xFFF, 0, (Anim *)(t + 0x64)) > 6 && D_800A326C > 8) {
         ot = gCurOt + 5;
         if (ot >= gCurOt && ot < gCurOt + 0x9FF) {
             AddPrims(ot, D_800A2FAC + 0x14, D_800A2FAC);
@@ -667,11 +591,11 @@ void func_8002A7BC(void) {
     D_800A2FF4 = D_800A33C4 >> 1;
     func_80070FBC(D_800A2FE4, D_800A2FF4);
     gCameraRot.vy = sv.vy;
-    gCameraPos.vx = rot.x;
-    gCameraPos.vy = rot.y;
-    gCameraPos.vz = rot.z;
-    r.x += D_8007C4FE[d->view * 3] - d->size;
-    r.y += D_8007C500[d->view * 3] - d->size;
+    gCameraPos.vx = rot.vx;
+    gCameraPos.vy = rot.vy;
+    gCameraPos.vz = rot.vz;
+    r.x += D_8007C4FE[d->slot * 3] - d->size;
+    r.y += D_8007C500[d->slot * 3] - d->size;
     r.w = 0x22;
     r.h = 0x22;
     p = gNextPrim;
@@ -698,7 +622,7 @@ void func_8002A7BC(void) {
     mode = (DR_MODE *)(p + 1);
     tpage = *(u16 *)((u8 *)D_800A3154 + 6);
     gNextPrim = mode;
-    SetDrawMode((DR_MODE *)mode, 1, 1, tpage, NULL);
+    SetDrawMode(mode, 1, 1, tpage, NULL);
     gNextPrim = mode + 1;
     addPrim(gCurOt + 5, mode);
     area = gNextPrim;
@@ -706,7 +630,7 @@ void func_8002A7BC(void) {
     addPrim(gCurOt + 5, area);
     area++;
     gNextPrim = area;
-    rot.x = gCameraRot.vx;
+    rot.vx = gCameraRot.vx;
     gCameraRot.vx = -gCameraRot.vx;
     gCameraRot.vy = -gCameraRot.vy;
     gCameraRot.vx += ((SVECTOR *)&D_800A2F64)->vx * 2;
@@ -721,12 +645,12 @@ void func_8002A7BC(void) {
     SetTransMatrix(&D_801C0B64);
     gCameraRot.vx = -gCameraRot.vx;
     gCameraRot.vy = -gCameraRot.vy;
-    gCameraRot.vx = rot.x;
+    gCameraRot.vx = rot.vx;
     PopMatrix();
 }
 
 void func_8002B4C0(void) {
-    Unk8002B4C0 *obj = (Unk8002B4C0 *)gCurTask->vals;
+    AimMarker *obj = (AimMarker *)gCurTask->vals;
     HalfUvFT4 *prim = gNextPrim;
     u16 *tex;
 
@@ -751,7 +675,7 @@ void func_8002B4C0(void) {
     obj->g -= 0x10;
     obj->b -= 0x10;
     if (++obj->timer == 10) {
-        D_8007C4FC[obj->idx].x = 0;
+        D_8007C4FC[obj->slot].used = 0;
         removeCurrentTask();
     }
 }

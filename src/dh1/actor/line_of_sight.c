@@ -15,38 +15,38 @@ void func_8006AB40(void) {
 }
 
 void func_8006AB6C(void) {
-    Vec3s *player;
-    Unk80045164 *a;
-    Unk80045164 *b;
+    SVECTOR *player;
+    Actor *a;
+    Actor *b;
     s16 i;
     s16 j;
     s32 dist;
 
-    if (D_801F7D50.unk0 == NULL) {
+    if (D_801F7D50.task == NULL) {
         return;
     }
-    player = (Vec3s *)D_801F7D50.unk0->vals;
+    player = (SVECTOR *)D_801F7D50.task->vals;
     for (i = 0; i < 0x80; i++) {
         a = D_801FBDC8[i];
         if (a == NULL) {
             continue;
         }
-        if (a->unk28 == 0 || a->unk28 == 4 || (a->unk154 != 0 && a->unk28 != 0x12)) {
+        if (a->kind == 0 || a->kind == 4 || (a->hidden != 0 && a->kind != 0x12)) {
         hide:
-            a->unk15C = 0;
+            a->clearShot = 0;
         } else {
             dist = distanceXZ(player, &a->pos);
-            a->unk15C = -1;
+            a->clearShot = -1;
             for (j = 0; j < 0x80; j++) {
                 b = D_801FBDC8[j];
                 if (b == NULL || j == i) {
                     continue;
                 }
-                if (b->unk28 == 0 || b->unk28 == 4) {
+                if (b->kind == 0 || b->kind == 4) {
                     continue;
                 }
                 if (distanceXZ(&b->pos, player) < dist && distanceXZ(&b->pos, &a->pos) <= dist) {
-                    if (func_80043930((Unk80043930 *)a, (Unk80043930 *)player, (Unk80043930 *)b) < 0x400) {
+                    if (func_80043930(&a->pos, player, &b->pos) < 0x400) {
                         goto hide;
                     }
                 }

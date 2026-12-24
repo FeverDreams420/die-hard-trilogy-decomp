@@ -5,60 +5,61 @@
 
 #include "common.h"
 
+/* One player's saved games. The three games keep their progress side by side. */
+struct Player {
+    u8 pad0[3];
+    u8 lives;
+    u8 level;
+    u8 padConfig;
+    u8 weapon;
+    u8 armour;
+    u16 scoreLow;
+    u16 scoreHigh;
+    u8 percent2;
+    u8 padD[9];
+    u8 percent3;
+    u8 pad17[9];
+    u8 scores[0x274];
+    u16 hostagesSeen;
+    u16 hostagesFreed;
+    u16 ammo;
+    u8 pad29A[0x56];
+};
+
 typedef struct {
-    struct Player {
-        u8 pad0[3];
-        u8 unk3;
-        u8 unk4;
-        u8 unk5;
-        u8 unk6;
-        u8 unk7;
-        u16 unk8;
-        u16 unkA;
-        u8 unkC;
-        u8 padD[9];
-        u8 unk16;
-        u8 pad17[9];
-        u8 unk20[0x274];
-        u16 unk294;
-        u16 unk296;
-        u16 unk298;
-        u8 pad29A[0x56];
-    } players[8];
-    s16 unk1780;
+    struct Player players[8];
+    s16 currentPlayer;
     u8 pad1782[0x2];
-    s16 unk1784;
-    s16 unk1786;
-    s16 unk1788;
-    s16 unk178A;
-    s16 unk178C;
-    s16 unk178E;
-} Unk800A350C;
+    s16 musicVolume;
+    s16 soundVolume;
+    s16 gore;
+    s16 usRelease; /* picks the name of the save file */
+    s16 mono;
+    s16 attractMode;
+} SaveData;
 
 typedef struct {
-    s16 unk0;
-    s16 unk2;
-    s16 unk4;
-    s16 unk6;
-    s16 unk8;
-    s16 unkA;
-    s16 unkC;
-    s16 unkE;
-} Unk801C1EF0;
+    s16 aimMarkers;
+    s16 fat; /* wide limbs and slow falls */
+    s16 spinBodies;
+    s16 voicePitch;
+    s16 weapon;
+    s16 grenades;
+    s16 noisyObjects;
+    s16 altPad;
+} Cheats;
 
 typedef struct {
-    s16 unk0;
+    s16 armour;
     s16 pulse;
     s16 pulseStep;
     s16 lives;
-    s16 unk8;
-    s16 unkA;
-    s16 unkC;
-    s16 unkE;
-    s16 unk10;
-    s16 unk12;
-    s16 unk14;
-} Unk801D2096;
+    s16 weapon;
+    s16 ammo;
+    s16 health;
+    s16 lifeLostBlink;
+    s16 grenades[3];
+} PlayerStatus;
 
 typedef struct {
     s16 count;
@@ -70,30 +71,21 @@ typedef struct {
 typedef struct {
     s32 score;
     s32 pendingScore;
-    s16 unk8[4];
-    History unk10;
+    s16 healthLost[4];
+    History history;
     u8 pad2A[4];
-    Unk801D2096 unk2E;
-} Unk801D2068;
+    PlayerStatus status;
+} GameState;
 
 typedef struct {
-    s16 unk0;
-    s16 unk2;
-} Unk8003BA6C_Data;
+    s16 unk0; /* only written */
+    s16 timer;
+} ExtraLifeText;
 
 typedef struct {
-    u8 pad[0x1C];
-    Unk8003BA6C_Data *data;
-    u8 pad20[8];
-    u8 unk28;
-    u8 unk29;
-    u8 unk2A;
-} Unk8003BA6C_Task;
-
-typedef struct {
-    u16 unk0;
+    u16 progress;
     char name[6];
     char *desc;
-} Unk8007C268;
+} LevelInfo;
 
 #endif /* DH1_STATE_H */

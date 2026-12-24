@@ -6,6 +6,7 @@
 #include "dh1/actor/character.h"
 #include "dh1/actor/enemy.h"
 #include "dh1/actor/hostage.h"
+#include "dh1/actor/spawn.h"
 #include "dh1/engine/sound.h"
 #include "dh1/gfx/camera.h"
 #include "dh1/gfx/model.h"
@@ -22,115 +23,113 @@
 
 extern s32 D_800A2EE0;
 extern s32 D_800A3034;
-s16 advanceAnim(Anim *anim);
-extern void func_8003E384(Unk80045164 *obj);
 void func_8005A22C(SVECTOR *pos, s16 arg1);
 
-void func_8005CD64(PlayerObj *obj) {
+void func_8005CD64(Actor *obj) {
 }
 
-void func_8005CD6C(PlayerObj *obj) {
+void func_8005CD6C(Actor *obj) {
     s16 anims[5] = { 0x1B, 0x18, 0x19, 0x1A, 0x1C };
-    Unk8005B554_114 *st = &obj->unk114;
+    PlayerPlan *st = &obj->plan.player;
     s32 params[6];
     s16 id = 5;
     s16 sound = 0;
     s16 i;
 
-    if (obj->damage == 0) {
+    if (obj->box.damage == 0) {
         return;
     }
     D_800A2E84 = 0;
-    obj->unk4C = 0;
-    obj->unk50 = 0;
+    obj->localVel.vx = 0;
+    obj->localVel.vz = 0;
     obj->state = 9;
-    obj->anim.unk14 |= 1;
+    obj->anim.flags |= 1;
     setAnim(&obj->anim, 0x27, 0, 0x148, 0);
     if (D_801C1ED4[0] != 0) {
-        obj->damage = 0;
+        obj->box.damage = 0;
     }
-    if (obj->damage < 0) {
-        obj->damage = 0;
+    if (obj->box.damage < 0) {
+        obj->box.damage = 0;
     }
-    if (obj->unk100 != 0) {
-        D_801D2068.unk2E.unk0 = 7;
-        obj->unk100 -= obj->damage;
-        if (obj->unk100 > 0) {
-            obj->damage = 0;
+    if (obj->armour != 0) {
+        D_801D2068.status.armour = 7;
+        obj->armour -= obj->box.damage;
+        if (obj->armour > 0) {
+            obj->box.damage = 0;
             return;
         }
-        obj->damage += obj->unk100;
-        obj->unk100 = 0;
+        obj->box.damage += obj->armour;
+        obj->armour = 0;
     }
-    obj->health -= obj->damage;
+    obj->health -= obj->box.damage;
     if (obj->health < 0) {
-        if (D_801D2068.unk2E.lives == 0) {
+        if (D_801D2068.status.lives == 0) {
             setAnim(&obj->anim, anims[(s16)randRange(5)], 0, 0xA4, 1);
-            obj->anim.unk14 = 1;
-            func_8005A22C((SVECTOR *)obj, 0);
+            obj->anim.flags = 1;
+            func_8005A22C(&obj->pos, 0);
             obj->state = 10;
             obj->health = 0;
-            D_801D2068.unk8[0] = 3;
-            D_801D2068.unk8[1] = 3;
-            D_801D2068.unk8[2] = 3;
-            D_801D2068.unk8[3] = 3;
-            D_801D2068.unk2E.lives--;
+            D_801D2068.healthLost[0] = 3;
+            D_801D2068.healthLost[1] = 3;
+            D_801D2068.healthLost[2] = 3;
+            D_801D2068.healthLost[3] = 3;
+            D_801D2068.status.lives--;
             sound = -1;
             id = 0x29;
             obj->anim.prevTime = obj->anim.time;
         } else {
-            D_801D2068.unk2E.lives--;
-            D_801D2068.unk2E.unkE = 5;
+            D_801D2068.status.lives--;
+            D_801D2068.status.lifeLostBlink = 5;
             obj->health = 12;
             for (i = 0; i < 4; i++) {
-                D_801D2068.unk8[i] = 0;
+                D_801D2068.healthLost[i] = 0;
             }
-            st->unk3E = 150;
+            st->blinkTimer = 150;
         }
     } else {
-        if (D_801D2068.unk2E.lives == 0 && obj->health == 0) {
+        if (D_801D2068.status.lives == 0 && obj->health == 0) {
             params[0] = 0x23;
             params[1] = 0x3FFF;
             params[2] = 0;
             params[3] = 0x400;
             params[4] = 0;
             params[5] = 1;
-            params[3] += D_801C1EF0.unk6;
+            params[3] += D_801C1EF0.voicePitch;
             func_8004FB78(params);
-        } else if (D_801D2068.unk2E.lives == 0 && obj->health == 1) {
+        } else if (D_801D2068.status.lives == 0 && obj->health == 1) {
             params[0] = 0x31;
             params[1] = 0x3FFF;
             params[2] = 0;
             params[3] = 0x400;
             params[4] = 0;
             params[5] = 1;
-            params[3] += D_801C1EF0.unk6;
+            params[3] += D_801C1EF0.voicePitch;
             func_8004FB78(params);
-        } else if (st->unk4 != 0) {
+        } else if (st->hurtVoice != 0) {
             params[0] = 0x24;
             params[1] = 0x3FFF;
             params[2] = 0;
             params[3] = 0x400;
             params[4] = 0;
             params[5] = 1;
-            params[3] += D_801C1EF0.unk6;
+            params[3] += D_801C1EF0.voicePitch;
             func_8004FB78(params);
-            st->unk4 = 0;
+            st->hurtVoice = 0;
         } else {
             sound = -1;
             id = 5;
         }
         i = 0;
-        while (obj->damage != 0) {
-            if (D_801D2068.unk8[i] != 3) {
-                D_801D2068.unk8[i]++;
-                obj->damage--;
+        while (obj->box.damage != 0) {
+            if (D_801D2068.healthLost[i] != 3) {
+                D_801D2068.healthLost[i]++;
+                obj->box.damage--;
             } else {
                 i++;
             }
         }
     }
-    obj->damage = 0;
+    obj->box.damage = 0;
     if (sound != 0) {
         params[0] = id;
         params[1] = 0x3FFF;
@@ -142,7 +141,7 @@ void func_8005CD6C(PlayerObj *obj) {
     }
 }
 
-s32 func_8005D170(PlayerObj *obj) {
+s32 func_8005D170(Actor *obj) {
     switch (obj->state) {
     case 0:
     case 1:
@@ -164,22 +163,22 @@ s32 func_8005D170(PlayerObj *obj) {
 }
 
 void func_8005D1B4(void) {
-    PlayerObj *obj = (PlayerObj *)gCurTask->vals;
+    Actor *obj = (Actor *)gCurTask->vals;
     s32 params[6];
     s16 sounds[7] = { 11, 11, 12, 13, 14, 12, 15 };
     s16 weapons[7] = { 0, 15, -1, 30, 30, -1, 30 };
-    Unk8005B554_114 *st;
+    PlayerPlan *st;
     s16 hit;
     VECTOR unused[3];
 
-    func_8003E384((Unk80045164 *)obj);
+    func_8003E384(obj);
     func_8006B350(0xF2000001);
-    st = &obj->unk114;
-    if (st->unk3E != 0) {
-        st->unk3E--;
+    st = &obj->plan.player;
+    if (st->blinkTimer != 0) {
+        st->blinkTimer--;
     }
-    if (!(st->unk3E & 1)) {
-        func_80031320((Unk80045164 *)obj);
+    if (!(st->blinkTimer & 1)) {
+        func_80031320(obj);
     }
     if ((gPadPressed[0] & 0x20) && obj->state != 7) {
         func_8005C8D0(obj);
@@ -232,29 +231,29 @@ void func_8005D1B4(void) {
     hit = func_8005D170(obj);
     func_8005ABA8(obj);
     if (D_801C1ED6 != 0) {
-        func_80043308((Vec3s *)&obj->probex);
+        func_80043308((SVECTOR *)&obj->box.x);
     }
     if (D_801C1ED8 != 0) {
         func_800433F4();
     }
-    if (st->unk2 != 0) {
-        st->unk2--;
+    if (st->safeTimer != 0) {
+        st->safeTimer--;
     }
-    if (hit != 0 && st->unk2 == 0) {
+    if (hit != 0 && st->safeTimer == 0) {
         func_8005CD6C(obj);
     } else {
-        obj->damage = 0;
+        obj->box.damage = 0;
     }
     if ((s16)advanceAnim(&obj->anim) != 0) {
         D_800A2E84 = -1;
     }
     D_800A2FBC = 0x7FFFFFFF;
     D_800A3534 = NULL;
-    if (st->unkC != 0) {
-        if (--st->unkC == 0) {
-            if (st->unkE != 0) {
-                st->unkC = 15;
-                st->unkE = 0;
+    if (st->reloadTimer != 0) {
+        if (--st->reloadTimer == 0) {
+            if (st->reloading != 0) {
+                st->reloadTimer = 15;
+                st->reloading = 0;
                 params[0] = sounds[obj->weapon];
                 params[1] = 0x3FFF;
                 params[2] = 0;
@@ -263,54 +262,54 @@ void func_8005D1B4(void) {
                 params[5] = 0;
                 func_8004FB78(params);
             }
-            if (st->unkC == 0 && st->unkE == 0 && weapons[obj->weapon] != -1) {
+            if (st->reloadTimer == 0 && st->reloading == 0 && weapons[obj->weapon] != -1) {
                 obj->ammo = weapons[obj->weapon];
             }
         }
     }
-    if (D_801C1EF0.unk8 != 0 && obj->weapon != D_801C1EF0.unk8) {
-        func_80051778(D_801C1EF0.unk8, -1);
+    if (D_801C1EF0.weapon != 0 && obj->weapon != D_801C1EF0.weapon) {
+        func_80051778(D_801C1EF0.weapon, -1);
         obj->ammo = 999;
-        obj->weapon = D_801C1EF0.unk8;
-        if (D_801C1EF0.unk8 == 1) {
-            D_801C1EF0.unk8 = 0;
+        obj->weapon = D_801C1EF0.weapon;
+        if (D_801C1EF0.weapon == 1) {
+            D_801C1EF0.weapon = 0;
         }
     }
-    if (D_801C1EF0.unkA != 0) {
+    if (D_801C1EF0.grenades != 0) {
         obj->grenades[0] = 50;
         obj->grenades[1] = 50;
         obj->grenades[2] = 50;
-        D_801C1EF0.unkA = 0;
+        D_801C1EF0.grenades = 0;
     }
 }
 
 void func_8005D610(void) {
-    PlayerObj *obj = (PlayerObj *)gCurTask->vals;
+    Actor *obj = (Actor *)gCurTask->vals;
     s32 params[6];
 
     D_800A2E84 = 0;
     D_800A2EE0 = 0;
     D_800A3034 = 0;
-    obj->unk114.unk2 = 0;
+    obj->plan.player.safeTimer = 0;
     obj->state = 0;
     obj->anim.speed = 0;
-    obj->unk4C = 0;
-    obj->unk4E = 0;
-    obj->unk50 = 0;
+    obj->localVel.vx = 0;
+    obj->localVel.vy = 0;
+    obj->localVel.vz = 0;
     setAnim(&obj->anim, D_8007C570[obj->weapon], 0, 200, 3);
-    obj->damage = 0;
-    obj->unk30 = 0;
-    obj->unk2E = 0;
-    obj->unk114.unk4 = -1;
-    obj->unk114.unk6 = 0;
-    obj->unk114.unkA = 0;
-    obj->unk114.unkC = 0;
-    obj->unk114.unkE = 0;
-    func_80031320((Unk80045164 *)obj);
+    obj->box.damage = 0;
+    obj->airTime = 0;
+    obj->fallSpeed = 0;
+    obj->plan.player.hurtVoice = -1;
+    obj->plan.player.footstep = 0;
+    obj->plan.player.canReload = 0;
+    obj->plan.player.reloadTimer = 0;
+    obj->plan.player.reloading = 0;
+    func_80031320(obj);
     gCurTask->func = func_8005D1B4;
     D_800A3174 = -1;
-    obj->unkC6 = -1;
-    D_800A3574 = obj->unk62;
+    obj->box.floor = -1;
+    D_800A3574 = obj->slot;
     switch (D_800A307C) {
     case 0:
     case 3:
@@ -328,23 +327,11 @@ void func_8005D610(void) {
         func_8004FB78(params);
         break;
     }
-    D_800A336C = obj->unk62;
+    D_800A336C = obj->slot;
     func_8003A430(obj);
 }
 
-typedef struct {
-    s16 x;
-    s16 y;
-    s16 z;
-    u8 pad6[0x8E];
-    s16 unk94;
-    s16 unk96;
-    s16 unk98;
-    s16 pad9A[2];
-    s16 unk9E;
-} Unk8005D780;
-
-s16 func_8005D780(Unk8005D780 *obj) {
+s16 func_8005D780(Actor *obj) {
     MATRIX unused;
     SVECTOR v[4];
     s32 tmp[2];
@@ -362,29 +349,29 @@ s16 func_8005D780(Unk8005D780 *obj) {
     s16 d2;
     s16 d3;
 
-    c = D_800854C0[(obj->unk9E + 0x400) & 0xFFF] * 100;
-    s = D_800854C0[(obj->unk9E + 0x800) & 0xFFF] * 100;
-    v[0].vy = v[1].vy = v[2].vy = v[3].vy = obj->y;
+    c = D_800854C0[(obj->box.rot.vy + 0x400) & 0xFFF] * 100;
+    s = D_800854C0[(obj->box.rot.vy + 0x800) & 0xFFF] * 100;
+    v[0].vy = v[1].vy = v[2].vy = v[3].vy = obj->pos.vy;
     dx = (c + s) >> 12;
     dz = (s - c) >> 12;
-    v[0].vx = obj->unk94 - dx;
-    v[0].vz = obj->unk98 - dz;
-    v[2].vx = obj->unk94 + dx;
-    v[2].vz = obj->unk98 + dz;
+    v[0].vx = obj->box.x - dx;
+    v[0].vz = obj->box.z - dz;
+    v[2].vx = obj->box.x + dx;
+    v[2].vz = obj->box.z + dz;
     dx = (c - s) >> 12;
     dz = (c + s) >> 12;
-    v[1].vx = obj->unk94 - dx;
-    v[1].vz = obj->unk98 - dz;
-    v[3].vx = obj->unk94 + dx;
-    v[3].vz = obj->unk98 + dz;
+    v[1].vx = obj->box.x - dx;
+    v[1].vz = obj->box.z - dz;
+    v[3].vx = obj->box.x + dx;
+    v[3].vz = obj->box.z + dz;
     h0 = func_80023E80(&v[0], tmp, tmp);
     h1 = func_80023E80(&v[1], tmp, tmp);
     h2 = func_80023E80(&v[2], tmp, tmp);
     h3 = func_80023E80(&v[3], tmp, tmp);
-    d0 = obj->y - h0;
-    d1 = obj->y - h1;
-    d2 = obj->y - h2;
-    d3 = obj->y - h3;
+    d0 = obj->pos.vy - h0;
+    d1 = obj->pos.vy - h1;
+    d2 = obj->pos.vy - h2;
+    d3 = obj->pos.vy - h3;
     best = h0;
     if (ABS(d0) > ABS(d1)) {
         best = h1;

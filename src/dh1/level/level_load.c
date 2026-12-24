@@ -13,6 +13,7 @@
 #include "dh1/actor/enemy.h"
 #include "dh1/engine/exe_load.h"
 #include "dh1/engine/sound.h"
+#include "dh1/engine/task.h"
 #include "dh1/gfx/model.h"
 #include "dh1/level/collision.h"
 #include "dh1/level/level_load.h"
@@ -60,7 +61,6 @@ INCLUDE_DATA("asm/dh1/nonmatchings/level/level_load", D_80080AEC);
 INCLUDE_DATA("asm/dh1/nonmatchings/level/level_load", D_80080AF0);
 
 INCLUDE_DATA("asm/dh1/nonmatchings/level/level_load", D_80080AF4);
-void removeCurrentTask(void);
 extern void *D_800A3154;
 
 INCLUDE_RODATA("asm/dh1/nonmatchings/level/level_load", D_8007ABFC);
@@ -200,18 +200,11 @@ void func_8003E77C(void *dest, s32 arg1) {
     D_800A2F94 = 0;
 }
 
-typedef struct {
-    s16 unk0;
-    s16 next;
-    u8 pad4[0x20];
-    s16 *file;
-} Unk8003E970;
-
 void func_8003E85C(void) {
-    Unk8003E970 *data;
+    LevelLoader *data;
 
     D_800A2FFC = 0;
-    data = (Unk8003E970 *)gCurTask->vals;
+    data = (LevelLoader *)gCurTask->vals;
     D_800A2F54 = 7;
     D_800A33E4 = D_800A310C;
     D_800A3154 = func_8001FE84(0x8400);
@@ -221,28 +214,28 @@ void func_8003E85C(void) {
     D_800A2F94 = -1;
     CdReadCallback(func_8003E47C);
     func_8003E77C(D_800A33E4, D_800A307C + 0x55);
-    data->unk0 = 0;
+    data->step = 0;
     D_800A34A4 = func_8003F9F8;
     gCurTask->func = func_8003E4E8;
 }
 
 void func_8003E970(void) {
-    Unk8003E970 *data = (Unk8003E970 *)gCurTask->vals;
-    s16 *file = data->file;
+    LevelLoader *data = (LevelLoader *)gCurTask->vals;
+    s16 *file = data->models;
     s16 end = *file;
     s16 done = 0;
     s16 i;
 
-    if (data->next + 50 < *file) {
-        end = data->next + 50;
+    if (data->index + 50 < *file) {
+        end = data->index + 50;
     } else {
         done = -1;
     }
-    for (i = data->next; i < end; i++) {
-        D_801D70F0[i] = (s32)D_800A33E4;
+    for (i = data->index; i < end; i++) {
+        D_801D70F0[i] = D_800A33E4;
         D_800A33E4 = func_8003219C(getPackEntry(file, i), D_800A33E4);
     }
-    data->next = end;
+    data->index = end;
     if (done) {
         gCurTask->func = func_8003F9F8;
     }
@@ -309,8 +302,8 @@ void func_8003EAE0(void *file) {
     D_800A79F0.cells = (GridCell *)&f[D_800A79F0.nfaces];
     vc = &D_800A79F0.cells[D_800A79F0.w * D_800A79F0.h];
     D_800A79F0.z = D_800A79F0.h >> 1;
-    D_800A79F0.unkA = w << 9;
-    D_800A79F0.unkC = h << 9;
+    D_800A79F0.width = w << 9;
+    D_800A79F0.depth = h << 9;
     D_800A79F0.x = D_800A79F0.w >> 1;
     D_800A79F0.nverts = nv;
     D_800A79F0.verts = (MapVert *)vc;
@@ -321,11 +314,11 @@ void func_8003EAE0(void *file) {
     }
     i = D_800A79F0.w * D_800A79F0.h;
     while (i--) {
-        c->unk4 = 0;
+        c->handler = 0;
         if ((s32)c->faces == -1) {
             c->faces = NULL;
         } else {
-            c->faces = (Unk80032344_Face *)&f[(s32)c->faces];
+            c->faces = (ModelFace *)&f[(s32)c->faces];
         }
         c++;
     }
@@ -389,10 +382,10 @@ void func_8003EEA8(void *file) {
         i++;
         node->x -= D_800A79F0.x << 9;
         node->z -= D_800A79F0.z << 9;
-        node->unkE[0] = 0;
-        node->unkE[1] = 0;
-        node->unkE[2] = 0;
-        node->unkE[3] = 0;
+        node->liftYaw = 0;
+        node->liftModel = 0;
+        node->liftY = 0;
+        node->liftBusy = 0;
     }
     D_800A31DC = i;
 }
@@ -400,19 +393,10 @@ void func_8003EEA8(void *file) {
 typedef struct {
     u16 n;
     s32 off;
-} Unk8003EF64_Entry;
-
-typedef struct {
-    s16 unk0;
-    s16 unk2;
-    s16 unk4;
-    s16 unk6;
-    s16 unk8;
-    u16 unkA;
-} Unk8003EF64_Def;
+} PackSection;
 
 void func_8003EF64(void *file) {
-    Unk8003EF64_Entry *hdr;
+    PackSection *hdr;
     u16 *src;
     s16 i;
 
@@ -426,48 +410,33 @@ void func_8003EF64(void *file) {
     D_800A3434 = hdr[3].n;
     D_800A324C = hdr[2].n;
     for (i = 0; i < D_800A324C; i++) {
-        ((Unk8003EF64_Def *)D_800A30B4)[i].unk0 = src[0] * 0x2C;
-        ((Unk8003EF64_Def *)D_800A30B4)[i].unk2 = src[1] * 0x2C;
-        ((Unk8003EF64_Def *)D_800A30B4)[i].unk4 = src[2] * 0x2C;
-        ((Unk8003EF64_Def *)D_800A30B4)[i].unk6 = src[3] * 0x2C;
-        ((Unk8003EF64_Def *)D_800A30B4)[i].unk8 = src[4] * 0x2C;
-        ((Unk8003EF64_Def *)D_800A30B4)[i].unkA = src[5];
+        D_800A30B4[i].headTex = src[0] * 0x2C;
+        D_800A30B4[i].shirtTex = src[1] * 0x2C;
+        D_800A30B4[i].legsTex = src[2] * 0x2C;
+        D_800A30B4[i].shoesTex = src[3] * 0x2C;
+        D_800A30B4[i].overlayTex = src[4] * 0x2C;
+        D_800A30B4[i].bodyType = src[5];
         src += 6;
     }
 }
 
 typedef struct {
-    s16 unk0;
-    s16 index;
-    u8 pad4[0x24];
-    u16 *script;
-} Unk8003F0E4_Vals;
-
-typedef struct {
     s16 dx, dz;
-    s16 unk4, unk6;
-    s16 unk8;
-} Unk80080A4C_Box;
+    s16 w, d;
+    s16 yaw;
+} PanelBox;
 
-/* Unk800584A4 from 0x2C: a vertical quad, four corner pointers and the corners. */
-typedef struct {
-    SVECTOR *v[4];
-    s16 unk10;
-    s16 unk12;
-    SVECTOR p[4];
-    s16 unk34;
-    s16 unk36;
-} Unk8003F0E4_Quad;
-extern Unk80080A4C_Box D_80080A4C[], D_80080AEC[];
-extern void (*D_8008008C[])(Unk800584A4 *obj, s32 type, s32 variant);
+/* LevelObject from 0x2C: a vertical quad, four corner pointers and the corners. */
+extern PanelBox D_80080A4C[], D_80080AEC[];
+extern void (*D_8008008C[])(LevelObject *obj, s32 type, s32 variant);
 
 #define OBJ D_800A3564[D_800A301C]
 
 void func_8003F0E4(void) {
-    Unk8003F0E4_Vals *vals;
+    LevelLoader *vals;
     u16 *script;
-    Unk800584A4 *obj;
-    Unk8003F0E4_Quad *quad;
+    LevelObject *obj;
+    WallPanel *quad;
     GridCell *cell;
     s16 left;
     s16 tmp;
@@ -483,107 +452,107 @@ void func_8003F0E4(void) {
     u16 next;
     s16 done;
 
-    vals = (Unk8003F0E4_Vals *)gCurTask->vals;
-    script = vals->script;
+    vals = (LevelLoader *)gCurTask->vals;
+    script = vals->objects;
     D_800A301C = vals->index;
     left = 50;
     if (D_800A301C < D_800A3074) {
         do {
             obj = &OBJ;
-            obj->unk2A = -1;
-            obj->unk0 = *script++ - (D_800A79F0.x << 9);
-            obj->unk2 = 0x400;
-            obj->unk4 = *script++ - (D_800A79F0.z << 9);
+            obj->active = -1;
+            obj->pos.vx = *script++ - (D_800A79F0.x << 9);
+            obj->pos.vy = 0x400;
+            obj->pos.vz = *script++ - (D_800A79F0.z << 9);
             code = *script;
-            obj->unk28 = code;
+            obj->type = code;
             script += 2;
-            tmp = obj->unk0 + (D_800A79F0.x << 9);
-            tmp2 = obj->unk4 + (D_800A79F0.z << 9);
+            tmp = obj->pos.vx + (D_800A79F0.x << 9);
+            tmp2 = obj->pos.vz + (D_800A79F0.z << 9);
             tmp /= 1024;
-            obj->unkAC = tmp + ((tmp2 / 1024) << 5);
+            obj->box.cell = tmp + ((tmp2 / 1024) << 5);
             hi = (s16)code >> 8;
-            OBJ.unk2 = func_80023E80(obj, (s32 *)&tmp, (s32 *)&tmp);
-            OBJ.unk24 = (OBJ.unk0 >> 9) + D_800A79F0.x;
-            OBJ.unk26 = (OBJ.unk4 >> 9) + D_800A79F0.z;
-            cell = D_800A79F0.cells + D_800A79F0.w * (u16)OBJ.unk26 + (u16)OBJ.unk24;
+            OBJ.pos.vy = func_80023E80(obj, (s32 *)&tmp, (s32 *)&tmp);
+            OBJ.col = (OBJ.pos.vx >> 9) + D_800A79F0.x;
+            OBJ.row = (OBJ.pos.vz >> 9) + D_800A79F0.z;
+            cell = D_800A79F0.cells + D_800A79F0.w * (u16)OBJ.row + (u16)OBJ.col;
             type = hi;
-            cell->unk4 = D_80080254[type];
+            cell->handler = D_80080254[type];
             variant = (u16)code;
             variant &= 0xFF;
             bits = variant;
-            cell->unkA = D_800A301C;
-            OBJ.unkB2 = D_800A301C;
+            cell->object = D_800A301C;
+            OBJ.box.attacker = D_800A301C;
             code = type;
             if (type < 0x30) {
                 alt = type >= 0x20 ? -1 : 0;
                 do {
-                    shade = OBJ.unk28 >> 12;
+                    shade = OBJ.type >> 12;
                     code &= 0xF;
-                    quad = (Unk8003F0E4_Quad *)&OBJ.unk2C;
-                    x = OBJ.unk0 & ~0x1FF;
-                    OBJ.unk0 = x + 0x100;
-                    z = OBJ.unk4 & ~0x1FF;
-                    OBJ.unk4 = z + 0x100;
+                    quad = &OBJ.part.panel;
+                    x = OBJ.pos.vx & ~0x1FF;
+                    OBJ.pos.vx = x + 0x100;
+                    z = OBJ.pos.vz & ~0x1FF;
+                    OBJ.pos.vz = z + 0x100;
                     if (alt) {
                         tmp = (D_800804BC[code].x0 - D_800804BC[code].x1) >> 1;
                     } else {
                         tmp = (D_8008041C[code].x0 - D_8008041C[code].x1) >> 1;
                     }
-                    OBJ.unk98 = 0xBD3;
-                    OBJ.unk7E = OBJ.unk2;
+                    OBJ.box.h = 0xBD3;
+                    OBJ.box.y = OBJ.pos.vy;
                     if (alt) {
-                        OBJ.unk7C = x + D_80080AEC[code].dx;
-                        OBJ.unk80 = z + D_80080AEC[code].dz;
-                        OBJ.unk94 = D_80080AEC[code].unk4;
-                        OBJ.unk9C = D_80080AEC[code].unk6;
-                        OBJ.unk86 = D_80080AEC[code].unk8;
+                        OBJ.box.x = x + D_80080AEC[code].dx;
+                        OBJ.box.z = z + D_80080AEC[code].dz;
+                        OBJ.box.w = D_80080AEC[code].w;
+                        OBJ.box.d = D_80080AEC[code].d;
+                        OBJ.box.rot.vy = D_80080AEC[code].yaw;
                     } else {
-                        OBJ.unk7C = x + D_80080A4C[code].dx;
-                        OBJ.unk80 = z + D_80080A4C[code].dz;
-                        OBJ.unk94 = D_80080A4C[code].unk4;
-                        OBJ.unk9C = D_80080A4C[code].unk6;
-                        OBJ.unk86 = D_80080A4C[code].unk8;
+                        OBJ.box.x = x + D_80080A4C[code].dx;
+                        OBJ.box.z = z + D_80080A4C[code].dz;
+                        OBJ.box.w = D_80080A4C[code].w;
+                        OBJ.box.d = D_80080A4C[code].d;
+                        OBJ.box.rot.vy = D_80080A4C[code].yaw;
                     }
-                    OBJ.unkA6 = 0;
-                    quad->unk10 = D_8008055C[(bits >> 4) & 3][shade] * 44;
-                    quad->unk12 = 0x300;
-                    quad->unk36 = bits >> 6;
+                    OBJ.box.damage = 0;
+                    quad->tex = D_8008055C[(bits >> 4) & 3][shade] * 44;
+                    quad->clut = 0x300;
+                    quad->strength = bits >> 6;
                     if (alt) {
-                        quad->p[0].vx = quad->p[3].vx = x + D_800804BC[code].x0;
-                        quad->p[0].vz = quad->p[3].vz = z + D_800804BC[code].z0;
-                        quad->p[1].vx = quad->p[2].vx = x + D_800804BC[code].x1;
-                        quad->p[1].vz = quad->p[2].vz = z + D_800804BC[code].z1;
+                        quad->corner[0].vx = quad->corner[3].vx = x + D_800804BC[code].x0;
+                        quad->corner[0].vz = quad->corner[3].vz = z + D_800804BC[code].z0;
+                        quad->corner[1].vx = quad->corner[2].vx = x + D_800804BC[code].x1;
+                        quad->corner[1].vz = quad->corner[2].vz = z + D_800804BC[code].z1;
                     } else {
-                        quad->p[0].vx = quad->p[3].vx = x + D_8008041C[code].x0;
-                        quad->p[0].vz = quad->p[3].vz = z + D_8008041C[code].z0;
-                        quad->p[1].vx = quad->p[2].vx = x + D_8008041C[code].x1;
-                        quad->p[1].vz = quad->p[2].vz = z + D_8008041C[code].z1;
+                        quad->corner[0].vx = quad->corner[3].vx = x + D_8008041C[code].x0;
+                        quad->corner[0].vz = quad->corner[3].vz = z + D_8008041C[code].z0;
+                        quad->corner[1].vx = quad->corner[2].vx = x + D_8008041C[code].x1;
+                        quad->corner[1].vz = quad->corner[2].vz = z + D_8008041C[code].z1;
                     }
-                    quad->p[0].vy = quad->p[1].vy = OBJ.unk2;
-                    quad->p[2].vy = quad->p[3].vy = D_80080574[bits & 0xF] + D_80080A18[D_800A307C];
-                    quad->v[0] = &quad->p[0];
-                    quad->v[1] = &quad->p[1];
-                    quad->v[2] = &quad->p[2];
-                    quad->v[3] = &quad->p[3];
-                    quad->unk34 = 0;
-                    OBJ.unkA6 = 0;
+                    quad->corner[0].vy = quad->corner[1].vy = OBJ.pos.vy;
+                    quad->corner[2].vy = quad->corner[3].vy = D_80080574[bits & 0xF] + D_80080A18[D_800A307C];
+                    quad->v[0] = &quad->corner[0];
+                    quad->v[1] = &quad->corner[1];
+                    quad->v[2] = &quad->corner[2];
+                    quad->v[3] = &quad->corner[3];
+                    quad->paired = 0;
+                    OBJ.box.damage = 0;
                     next = alt ? D_800804BC[code].next : D_8008041C[code].next;
                     if (next) {
-                        quad->unk34 = -1;
+                        quad->paired = -1;
                         if (alt) {
-                            D_800A3564[D_800A301C + 1].unk28 = code = D_800804BC[code].next | (OBJ.unk28 & 0xF0FF);
+                            D_800A3564[D_800A301C + 1].type = code = D_800804BC[code].next | (OBJ.type & 0xF0FF);
                         } else {
-                            D_800A3564[D_800A301C + 1].unk28 = code = D_8008041C[code].next | (OBJ.unk28 & 0xF0FF);
+                            D_800A3564[D_800A301C + 1].type = code = D_8008041C[code].next | (OBJ.type & 0xF0FF);
                         }
                         code = (s16)code >> 8;
                         done = 0;
                         alt = 0;
-                        D_800A3564[D_800A301C + 1].unk2A = -1;
-                        D_800A3564[D_800A301C + 1].unk0 = OBJ.unk0;
-                        D_800A3564[D_800A301C + 1].unk2 = OBJ.unk2;
-                        D_800A3564[D_800A301C + 1].unk4 = OBJ.unk4;
-                        D_800A3564[D_800A301C + 1].unk24 = OBJ.unk24;
-                        D_800A3564[D_800A301C + 1].unk26 = OBJ.unk26;
+                        D_800A3564[D_800A301C + 1].active = -1;
+                        D_800A3564[D_800A301C + 1].pos.vx = OBJ.pos.vx;
+                        D_800A3564[D_800A301C + 1].pos.vy = OBJ.pos.vy;
+                        D_800A3564[D_800A301C + 1].pos.vz = OBJ.pos.vz;
+                        D_800A3564[D_800A301C + 1].col = OBJ.col;
+                        D_800A3564[D_800A301C + 1].row = OBJ.row;
                         D_800A301C++;
                         D_800A3074++;
                     } else {
@@ -604,23 +573,15 @@ void func_8003F0E4(void) {
             left--;
         } while (left != 0 && ++D_800A301C < D_800A3074);
     }
-    vals->script = script;
+    vals->objects = script;
     vals->index = D_800A301C + 1;
     if (D_800A301C >= D_800A3074) {
         gCurTask->func = func_8003F9F8;
     }
 }
 
-typedef struct {
-    s16 step;
-    s16 unk2;
-    u8 pad4[0x20];
-    void *unk24;
-    u16 *unk28;
-} Unk8003F9F8;
-
 void func_8003F9F8(void) {
-    Unk8003F9F8 *d = (Unk8003F9F8 *)gCurTask->vals;
+    LevelLoader *d = (LevelLoader *)gCurTask->vals;
     s16 i;
 
     switch (d->step) {
@@ -637,8 +598,8 @@ void func_8003F9F8(void) {
         for (i = 0; i < 32; i++) {
             D_801D72F0[i] = 0;
         }
-        d->unk2 = 0;
-        d->unk24 = getPackEntry(D_800A33E4, 3);
+        d->index = 0;
+        d->models = getPackEntry(D_800A33E4, 3);
         gCurTask->func = func_8003E970;
         break;
     case 3:
@@ -664,12 +625,12 @@ void func_8003F9F8(void) {
         func_8003EF64(D_800A33E4);
         break;
     case 9:
-        d->unk2 = 0;
-        d->unk28 = getPackEntry(D_800A33E4, 8);
-        D_800A3074 = *d->unk28;
+        d->index = 0;
+        d->objects = getPackEntry(D_800A33E4, 8);
+        D_800A3074 = *d->objects;
         if (D_800A3074 != 0) {
             D_800A301C = 0;
-            d->unk28 += 2;
+            d->objects += 2;
             gCurTask->func = func_8003F0E4;
         }
         break;
@@ -704,17 +665,17 @@ void func_8003FCC8(void) {
 }
 
 void func_8003FD70(void) {
-    Unk8003FD70 *d = (Unk8003FD70 *)gCurTask->vals;
-    Unk8003FD70_Tex *e;
+    LevelLoader *d = (LevelLoader *)gCurTask->vals;
+    TexInfo *e;
     u8 u, v;
     s16 i, j, k;
     s16 idx;
 
-    e = d->unk14;
+    e = d->tex;
     v = 0;
-    if (d->unk2 >= 3) {
-        LoadTPage(d->unk20, 0, 0, d->unk8, d->unkA, 0x100, 0x100);
-        d->unk20 += 0x8000;
+    if (d->index >= 3) {
+        LoadTPage(d->pixels, 0, 0, d->pageX, d->pageY, 0x100, 0x100);
+        d->pixels += 0x8000;
     }
     u = 0;
     for (i = 0; i < 64; i++) {
@@ -734,77 +695,55 @@ void func_8003FD70(void) {
         if (u == 0) {
             v += 0x20;
         }
-        idx = d->unk18[d->unk6];
-        d->unkC = (idx & 1) * 160 + 0x2C0;
-        d->unkE = (idx >> 1) + 0x100;
-        e->clut = GetClut(d->unkC, d->unkE);
-        e->clut2 = GetClut(d->unkC + 16, d->unkE);
-        e->tpage = GetTPage(0, 0, d->unk8, d->unkA);
-        e->tpage2 = GetTPage(0, 2, d->unk8, d->unkA);
-        e->tpage1 = GetTPage(0, 1, d->unk8, d->unkA);
+        idx = d->texClut[d->texIndex];
+        d->clutX = (idx & 1) * 160 + 0x2C0;
+        d->clutY = (idx >> 1) + 0x100;
+        e->clut = GetClut(d->clutX, d->clutY);
+        e->clut2 = GetClut(d->clutX + 16, d->clutY);
+        e->tpage = GetTPage(0, 0, d->pageX, d->pageY);
+        e->tpage2 = GetTPage(0, 2, d->pageX, d->pageY);
+        e->tpage1 = GetTPage(0, 1, d->pageX, d->pageY);
         e->u4 = e->u5 = e->u1;
         e->v4 = e->v5 = e->v1;
         for (j = 0, k = 0x20; k < 0xA0; k += 0x10) {
-            e->cluts[j++] = GetClut(d->unkC + k, d->unkE);
+            e->cluts[j++] = GetClut(d->clutX + k, d->clutY);
         }
         e++;
-        d->unk6++;
+        d->texIndex++;
     }
-    d->unk8 -= 0x40;
-    if (d->unk8 < 0) {
-        d->unk8 = 0x3C0;
-        d->unkA = 0;
+    d->pageX -= 0x40;
+    if (d->pageX < 0) {
+        d->pageX = 0x3C0;
+        d->pageY = 0;
     }
-    d->unk14 = e;
-    d->unk2++;
-    if (d->unk2 >= d->unk10) {
+    d->tex = e;
+    d->index++;
+    if (d->index >= d->pages) {
         gCurTask->func = func_8003F9F8;
     }
 }
 
-typedef struct {
-    u8 pad0[0xA];
-    u16 unkA;
-} Unk80040010_Hdr;
-
-typedef struct {
-    s16 pad0;
-    s16 unk2;
-    s16 pad4;
-    s16 unk6;
-    s16 unk8;
-    s16 unkA;
-    s16 unkC;
-    s16 unkE;
-    s16 unk10;
-    s16 unk12;
-    void *unk14;
-    Unk80040010_Hdr *hdr;
-    u16 *map;
-    void *unk20;
-} Unk80040010;
-
 void func_80040010(void *file) {
-    Unk80040010 *data = (Unk80040010 *)gCurTask->vals;
+    LevelLoader *data = (LevelLoader *)gCurTask->vals;
     s16 i;
     s16 j;
 
-    data->map = getPackEntry(file, 0);
-    data->hdr = getPackEntry(file, 1);
-    data->unk12 = func_8003E42C(file, 0) >> 5;
-    data->unk10 = func_8003E42C(file, 1) >> 7;
-    data->unk20 = getPackEntry(file, 2);
-    data->unk8 = 0x280;
-    data->unkA = 0x100;
-    data->unkC = 0x2C0;
-    data->unkE = 0x100;
-    data->unk2 = 0;
-    data->unk6 = 0;
-    data->unk14 = D_800A3154;
+    data->palette = getPackEntry(file, 0);
+    data->texClut = getPackEntry(file, 1);
+    data->cluts = func_8003E42C(file, 0) >> 5;
+    data->pages = func_8003E42C(file, 1) >> 7;
+    data->pixels = getPackEntry(file, 2);
+    data->pageX = 0x280;
+    data->pageY = 0x100;
+    data->clutX = 0x2C0;
+    data->clutY = 0x100;
+    data->index = 0;
+    data->texIndex = 0;
+    data->tex = D_800A3154;
     gCurTask->func = func_80040160;
-    j = data->hdr->unkA << 4;
+    j = data->texClut[5] << 4;
     for (i = 0; i < 16; i++) {
-        if (data->map[j++] == 0xFFFF) {
+        if (data->palette[j++] == 0xFFFF) {
             D_800C38C8[i] = 0x7000;
         } else {
             D_800C38C8[i] = 0;
@@ -813,7 +752,7 @@ void func_80040010(void *file) {
 }
 
 void func_80040160(void) {
-    Unk8003FD70 *d = (Unk8003FD70 *)gCurTask->vals;
+    LevelLoader *d = (LevelLoader *)gCurTask->vals;
     RECT rect;
     s16 levels[8] = {0xC00, 0x900, 0x600, 0, -0x200, -0x400, -0x600, -0x800};
     s16 n, i, j;
@@ -821,40 +760,40 @@ void func_80040160(void) {
     DrawSync(0);
     rect.w = 16;
     rect.h = 1;
-    rect.y = d->unkE;
+    rect.y = d->clutY;
     n = 0;
     do {
-        func_80023270(d->unk1C, 0, 0x20, 0x20, 0x20, 0);
-        rect.x = d->unkC;
-        d->unkC += 16;
+        func_80023270(d->palette, 0, 0x20, 0x20, 0x20, 0);
+        rect.x = d->clutX;
+        d->clutX += 16;
         LoadImage(&rect, (u32 *)D_801FC0D8);
-        func_80023400(d->unk1C);
-        rect.x = d->unkC;
-        d->unkC += 16;
+        func_80023400(d->palette);
+        rect.x = d->clutX;
+        d->clutX += 16;
         LoadImage(&rect, (u32 *)D_801FC0D8);
         j = 0;
         for (i = 0; i < 8; i++) {
             if (levels[j] < 0) {
-                func_80023270(d->unk1C, -levels[j], 0xFF, 0xFF, 0xFF, 0);
+                func_80023270(d->palette, -levels[j], 0xFF, 0xFF, 0xFF, 0);
             } else {
-                func_80023270(d->unk1C, levels[j], 0x20, 0x20, 0x20, 0);
+                func_80023270(d->palette, levels[j], 0x20, 0x20, 0x20, 0);
             }
-            rect.x = d->unkC;
-            d->unkC += 16;
+            rect.x = d->clutX;
+            d->clutX += 16;
             LoadImage(&rect, (u32 *)D_801FC0D8);
             j++;
         }
-        if (d->unkC >= 0x400) {
-            d->unkC = 0x2C0;
-            rect.y = ++d->unkE;
+        if (d->clutX >= 0x400) {
+            d->clutX = 0x2C0;
+            rect.y = ++d->clutY;
         }
-        d->unk1C += 16;
-        if (++d->unk2 == d->unk12) {
+        d->palette += 16;
+        if (++d->index == d->cluts) {
             break;
         }
     } while (++n < 20);
-    if (d->unk2 >= d->unk12) {
-        d->unk2 = 0;
+    if (d->index >= d->cluts) {
+        d->index = 0;
         SetFarColor(0x60, 0x60, 0x60);
         gCurTask->func = func_8003FD70;
     }

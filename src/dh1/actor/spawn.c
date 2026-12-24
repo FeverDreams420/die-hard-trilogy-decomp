@@ -44,7 +44,7 @@ extern s16 D_800A31CC;
 extern s16 D_800A31FC;
 extern s16 D_800A3324;
 extern s16 D_800A3504;
-extern void *D_801F7D38;
+extern struct Task *D_801F7D38;
 void func_8003BC64(void);
 void func_8003C1C4();
 s16 func_8003CB90();
@@ -57,36 +57,16 @@ INCLUDE_DATA("asm/dh1/nonmatchings/actor/spawn", D_800807D8);
 
 INCLUDE_DATA("asm/dh1/nonmatchings/actor/spawn", D_80080994);
 
-struct Unk80045164;
-void removeCurrentTask(void);
-s16 advanceAnim(Anim *anim);
 
 #ifdef NON_MATCHING
 s16 func_8002501C(void *obj, void *model, s16 fade, s32 shadow, Anim *animp);
 #endif
 
 extern s16 func_8002501C(void *obj, void *model, s16 fade, s32 arg3, Anim *anim);
-extern s16 func_80043D68(s16 from, s16 to, s16 arg2);
-
-typedef struct {
-    s16 vals[10][4];
-    s16 unk50[10];
-    s16 unk64[10];
-    s16 unk78[10];
-    s16 unk8C[10];
-    s16 unkA0[10];
-    s16 unkB4[10];
-    s16 unkC8[10];
-    s16 unkDC[10];
-    u8 unkF0[10];
-    u8 unkFA[10];
-    s16 unk104;
-    s16 unk106;
-} Unk8003BB9C_Data;
 
 void func_8003BB9C(void) {
-    void *task;
-    Unk8003BB9C_Data *data;
+    struct Task *task;
+    BodyList *data;
     s16 i;
 
     task = createTask(func_8003BC64, 1, 0x108);
@@ -96,53 +76,35 @@ void func_8003BB9C(void) {
         }
     }
     D_801F7D38 = task;
-    data = *(Unk8003BB9C_Data **)((u8 *)task + 0x1C);
+    data = *(BodyList **)&task->vals;
     data->unk104 = 0;
-    data->unk106 = 1;
+    data->nextSerial = 1;
     for (i = 0; i < 10; i++) {
-        data->unkFA[i] = 0;
-        data->vals[i][0] = 0;
-        data->vals[i][1] = 0;
-        data->vals[i][2] = 0;
-        data->vals[i][3] = 0;
-        data->unk64[i] = 0;
-        data->unk78[i] = 0;
-        data->unk8C[i] = 0;
-        data->unkA0[i] = 0;
-        data->unkB4[i] = 0;
-        data->unkC8[i] = 0;
-        data->unkF0[i] = 0;
-        data->unkDC[i] = 0;
+        data->active[i] = 0;
+        data->pos[i].vx = 0;
+        data->pos[i].vy = 0;
+        data->pos[i].vz = 0;
+        data->pos[i].pad = 0;
+        data->headTex[i] = 0;
+        data->shirtTex[i] = 0;
+        data->legsTex[i] = 0;
+        data->shoesTex[i] = 0;
+        data->overlayTex[i] = 0;
+        data->bodyType[i] = 0;
+        data->animId[i] = 0;
+        data->serial[i] = 0;
     }
 }
 
 typedef struct {
-    SVECTOR pos[10];
-    s16 rotY[10];
-    s16 unk64[10];
-    s16 unk78[10];
-    s16 unk8C[10];
-    s16 unkA0[10];
-    s16 unkB4[10];
-    s16 unkC8[10];
-    s16 unkDC[10];
-    u8 animId[10];
-    u8 active[10];
-} Unk8003BC64;
-
-typedef struct {
     SVECTOR rot;
     Anim anim;
-    s16 unk28[5];
-    s16 unk32;
-    u8 unk34;
-    u8 unk35;
-} Unk8003BC64_Part;
+} BodyPose;
 
 void func_8003BC64(void) {
-    Unk8003BC64 *obj = (Unk8003BC64 *)gCurTask->vals;
+    BodyList *obj = (BodyList *)gCurTask->vals;
     SVECTOR unused;
-    Unk8003BC64_Part part;
+    BodyPose part;
     s32 *m;
     s16 i;
 
@@ -150,24 +112,24 @@ void func_8003BC64(void) {
     m = D_800A353C[part.anim.id].p;
     part.anim.time = ((u16 *)m)[11];
     part.anim.blendState = 0;
-    part.unk32 = 0xDAC;
+    part.anim.unk2A = 0xDAC;
     part.anim.blendStep = 0x1000;
-    part.unk34 = 100;
-    part.anim.unk1E = 0;
-    part.anim.unk1C = 0;
+    part.anim.limbWidth = 100;
+    part.anim.noBlend = 0;
+    part.anim.headTurn = 0;
     for (i = 0; i < 10; i++) {
         if (obj->active[i] == 0) {
             continue;
         }
         part.rot.vx = 0;
-        part.rot.vy = obj->rotY[i];
+        part.rot.vy = obj->yaw[i];
         part.rot.vz = 0;
-        part.unk28[0] = obj->unk64[i];
-        part.unk28[1] = obj->unk78[i];
-        part.unk28[2] = obj->unk8C[i];
-        part.unk28[3] = obj->unkA0[i];
-        part.unk28[4] = obj->unkB4[i];
-        part.unk35 = obj->unkC8[i];
+        part.anim.headTex = obj->headTex[i];
+        part.anim.shirtTex = obj->shirtTex[i];
+        part.anim.legsTex = obj->legsTex[i];
+        part.anim.shoesTex = obj->shoesTex[i];
+        part.anim.overlayTex = obj->overlayTex[i];
+        part.anim.bodyType = obj->bodyType[i];
         part.anim.id = obj->animId[i];
         m = D_800A353C[part.anim.id].p;
         part.anim.time = m[0] - m[2];
@@ -182,86 +144,68 @@ void func_8003BC64(void) {
             }
         } else {
             obj->active[i] = 0;
-            obj->unkDC[i] = 0;
+            obj->serial[i] = 0;
         }
     }
 }
 
-typedef struct {
-    s16 unk0;
-    s16 unk2;
-    s16 unk4;
-    u8 pad6[0xC];
-    s16 unk12;
-    u8 pad14[0x52];
-    u8 unk66;
-    u8 pad67[0x1D];
-    s16 unk84;
-    s16 unk86;
-    s16 unk88;
-    s16 unk8A;
-    s16 unk8C;
-    u8 pad8E[3];
-    u8 unk91;
-} Unk8003BE8C;
-
-void func_8003BE8C(Unk8003BE8C *src) {
-    Unk8003BB9C_Data *data;
+void func_8003BE8C(Actor *src) {
+    BodyList *data;
     s16 slot;
     s16 best;
     s16 i;
 
     slot = 0;
-    data = *(Unk8003BB9C_Data **)((u8 *)D_801F7D38 + 0x1C);
+    data = D_801F7D38->vals;
     best = 0x7FFF;
     for (i = 0; i < 10; i++) {
-        if (data->unkDC[i] < best) {
+        if (data->serial[i] < best) {
             slot = i;
-            best = data->unkDC[0];
+            best = data->serial[0];
         }
     }
-    data->vals[slot][0] = src->unk0;
-    data->vals[slot][1] = src->unk2;
-    data->vals[slot][2] = src->unk4;
-    data->unk50[slot] = src->unk12;
-    data->unk64[slot] = src->unk84;
-    data->unk78[slot] = src->unk86;
-    data->unk8C[slot] = src->unk88;
-    data->unkA0[slot] = src->unk8A;
-    data->unkB4[slot] = src->unk8C;
-    data->unkC8[slot] = src->unk91;
-    data->unkF0[slot] = src->unk66;
-    data->unkDC[slot] = data->unk106;
-    data->unkFA[slot] = 0xFF;
-    data->unk106++;
+    data->pos[slot].vx = src->pos.vx;
+    data->pos[slot].vy = src->pos.vy;
+    data->pos[slot].vz = src->pos.vz;
+    data->yaw[slot] = src->rot.vy;
+    data->headTex[slot] = src->anim.headTex;
+    data->shirtTex[slot] = src->anim.shirtTex;
+    data->legsTex[slot] = src->anim.legsTex;
+    data->shoesTex[slot] = src->anim.shoesTex;
+    data->overlayTex[slot] = src->anim.overlayTex;
+    data->bodyType[slot] = src->anim.bodyType;
+    data->animId[slot] = src->anim.id;
+    data->serial[slot] = data->nextSerial;
+    data->active[slot] = 0xFF;
+    data->nextSerial++;
 }
 
 typedef struct {
     u8 pad0[0x18];
-    s16 unk18;
-    s16 unk1A;
-    s16 unk1C;
-    s16 unk1E;
-} Unk8003BFA8_Data;
+    s16 time;
+    s16 first;
+    s16 done;
+    s16 last;
+} Spawner;
 
 void func_8003BFA8(void) {
-    Unk8003BFA8_Entry *e = (Unk8003BFA8_Entry *)D_800A3474;
-    Unk8003BA6C_Task *task;
-    Unk8003BFA8_Data *d;
+    SpawnTrigger *e = (SpawnTrigger *)D_800A3474;
+    struct Task *task;
+    Spawner *d;
     s16 i;
     s16 last;
     s16 reset = 0;
 
     task = createTask(func_8003C1C4, 1, 0x20);
     D_801F7D3C[0] = task;
-    d = (Unk8003BFA8_Data *)task->data;
-    d->unk18 = 0;
+    d = (Spawner *)task->vals;
+    d->time = 0;
     if (D_800A329C != 0) {
-        d->unk1A = 1;
+        d->first = 1;
     } else {
-        d->unk1A = 0;
+        d->first = 0;
     }
-    d->unk1C = 0;
+    d->done = 0;
     for (i = 0; i < 0x80; i++) {
         D_801FBDC8[i] = 0;
     }
@@ -281,25 +225,25 @@ void func_8003BFA8(void) {
     D_800A3274 = 0;
     last = 99;
     for (i = 0; i < D_800A2F6C; e++, i++) {
-        if (e->used == 0) {
-            if (e->timer < 30) {
+        if (e->type == 0) {
+            if (e->arg < 30) {
                 last = i;
             }
-            if (e->timer != 1) {
-                e->timer *= 30;
+            if (e->arg != 1) {
+                e->arg *= 30;
             }
         }
-        if (e->state == 4) {
+        if (e->entry == 4) {
             if (D_800A2EF0 != 0) {
-                e->state = 2;
+                e->entry = 2;
                 reset = -1;
             } else {
-                e->state = 1;
+                e->entry = 1;
                 reset = 0;
             }
         }
     }
-    d->unk1E = last;
+    d->last = last;
     if (reset) {
         D_800A2EF0 = 0;
     }
@@ -308,20 +252,9 @@ void func_8003BFA8(void) {
     }
 }
 
-typedef struct {
-    s16 type;
-    u16 arg;
-    s16 node;
-    s16 state;
-    s16 once;
-    s16 reset;
-    u8 padC[4];
-    s16 ids[8];
-} Unk8003C1C4_Entry;
-
 void func_8003C1C4(void) {
-    Unk8003BFA8_Data *d = (Unk8003BFA8_Data *)gCurTask->vals;
-    Unk8003C1C4_Entry *e = (Unk8003C1C4_Entry *)D_800A3474;
+    Spawner *d = (Spawner *)gCurTask->vals;
+    SpawnTrigger *e = (SpawnTrigger *)D_800A3474;
     s16 none = 0;
     s16 busy;
     s16 fire;
@@ -330,31 +263,31 @@ void func_8003C1C4(void) {
     s16 n;
     s16 k;
 
-    if (d->unk1C != 0) {
+    if (d->done != 0) {
         return;
     }
     if (D_801C1EE0 == 0) {
-        d->unk1C = -1;
+        d->done = -1;
     }
     if (D_800A329C != 0) {
         e++;
     }
     busy = 0;
-    for (i = d->unk1A; i < D_800A2F6C; e++, i++) {
+    for (i = d->first; i < D_800A2F6C; e++, i++) {
         fire = 0;
         slot = -1;
-        if (d->unk1E < i) {
-            if (!(((Unk8003C1C4_Entry *)D_800A3474)[d->unk1E].type & 0x80)) {
+        if (d->last < i) {
+            if (!(((SpawnTrigger *)D_800A3474)[d->last].type & 0x80)) {
                 break;
             }
-            d->unk1E = D_800A2F6C + 1;
+            d->last = D_800A2F6C + 1;
         }
         if (D_800A61B0[6] != 0 && e->type != 12) {
             continue;
         }
         switch (e->type) {
         case 0:
-            if ((u16)d->unk18 >= e->arg) {
+            if ((u16)d->time >= e->arg) {
                 fire = -1;
             }
             break;
@@ -440,11 +373,11 @@ void func_8003C1C4(void) {
             break;
         case 12:
             if (D_800A61B0[6] != 0) {
-                if (D_800A344C >= 3 || D_800A3084[e->node].unkE[3] != 0) {
+                if (D_800A344C >= 3 || D_800A3084[e->node].liftBusy != 0) {
                     busy = -1;
                     break;
                 }
-                d->unk1C = -1;
+                d->done = -1;
                 fire = -1;
                 func_8005E260(e->node, e->arg);
             }
@@ -486,7 +419,7 @@ void func_8003C1C4(void) {
                 fire = -1;
                 n = randRange(D_800A3464);
                 k = 0;
-                while (D_800A3084[n].unk16 != 3 || D_800A3084[n].unkE[3] != 0) {
+                while (D_800A3084[n].type != 3 || D_800A3084[n].liftBusy != 0) {
                     if (++n >= D_800A3464) {
                         n = 0;
                     }
@@ -576,9 +509,9 @@ void func_8003C1C4(void) {
             e->type |= 0x40;
         }
     }
-    d->unk18++;
-    if ((u16)d->unk18 >= 0x4000) {
-        d->unk18 = 0x3FFF;
+    d->time++;
+    if ((u16)d->time >= 0x4000) {
+        d->time = 0x3FFF;
     }
     for (i = 0; i < 16; i++) {
         D_800A61B0[i] = 0;
@@ -597,55 +530,45 @@ void func_8003C1C4(void) {
     }
 }
 
-typedef struct {
-    u8 pad0[4];
-    s16 node;
-    s16 type;
-    u8 pad8[4];
-    s16 dir;
-    s16 formation;
-    s16 ids[8];
-} Unk8003CB90;
-
-s16 func_8003CB90(Unk8003CB90 *g) {
+s16 func_8003CB90(SpawnTrigger *g) {
     SVECTOR rot;
     s32 params[6];
     SVECTOR pos;
-    Unk8003D280 *d;
+    SpawnGroup *d;
     PathNode *node;
     struct Task *task;
     s32 tmp;
     s16 id;
     s16 i;
 
-    if (g->type == 1 || g->type == 2) {
+    if (g->entry == 1 || g->entry == 2) {
         if (D_800A344C >= 3) {
             return 0;
         }
-        if (D_800A3084[g->node].unkE[3] != 0) {
+        if (D_800A3084[g->node].liftBusy != 0) {
         fail:
             return 0;
         }
     }
-    if ((task = (struct Task *)createTask(D_800807C4[g->type], 1, 0x224)) == NULL) {
+    if ((task = createTask(D_800807C4[g->entry], 1, 0x224)) == NULL) {
         goto fail;
     }
-    d = (Unk8003D280 *)task->vals;
+    d = (SpawnGroup *)task->vals;
     d->node = g->node;
     node = &D_800A3084[d->node];
     d->center.vx = node->x;
     d->center.vy = 0x800;
     d->center.vz = node->z;
     d->center.vy = func_80023E80(d, &tmp, &tmp);
-    d->unk21C = 0;
-    if (g->type == 1 || g->type == 2) {
+    d->isExit = 0;
+    if (g->entry == 1 || g->entry == 2) {
         params[0] = 0x16;
         params[1] = func_80050974((SVECTOR *)d, 0x3FFF);
         params[2] = func_800508F0((SVECTOR *)d) * 4;
         params[3] = 0x800;
         params[4] = 0;
         params[5] = 0;
-        d->unk220 = func_8004FB78(params);
+        d->voice = func_8004FB78(params);
     }
     for (i = 0; i < 8; i++) {
         id = g->ids[i];
@@ -710,37 +633,37 @@ s16 func_8003CB90(Unk8003CB90 *g) {
         }
     }
     d->count = i;
-    if (g->type == 1 || g->type == 2) {
-        D_800A3084[g->node].unkE[3] = -1;
+    if (g->entry == 1 || g->entry == 2) {
+        D_800A3084[g->node].liftBusy = -1;
         d->node = g->node;
-        d->unkA0 = 0;
-        d->unkA4 = D_800A3084[g->node].unkE[1];
+        d->state = 0;
+        d->model = D_800A3084[g->node].liftModel;
         d->body[0].pos.vx = D_800A3084[g->node].x;
-        d->unk9E = D_800A3084[g->node].unkE[2];
-        d->body[0].pos.vy = d->unk9E;
-        d->unk9E = D_800A3084[g->node].unkE[2];
+        d->floorY = D_800A3084[g->node].liftY;
+        d->body[0].pos.vy = d->floorY;
+        d->floorY = D_800A3084[g->node].liftY;
         d->body[0].pos.vz = D_800A3084[g->node].z;
         d->body[0].rot.vx = 0;
-        d->body[0].rot.vy = D_800A3084[g->node].unkE[0];
+        d->body[0].rot.vy = D_800A3084[g->node].liftYaw;
         d->body[0].rot.vz = 0;
-        d->body[0].scale[0] = 0x1000;
-        d->body[0].scale[1] = 0x1000;
-        d->body[0].scale[2] = 0x1000;
+        d->body[0].scale.vx = 0x1000;
+        d->body[0].scale.vy = 0x1000;
+        d->body[0].scale.vz = 0x1000;
         D_800A344C++;
-        d->body[0].unk20 = D_801D70F0[18 + d->unkA4];
-        d->unkA8 = (Unk8003D280_Door *)&D_800A3564[D_800A3084[g->node].unk1E].unk2C;
+        d->body[0].model = D_801D70F0[18 + d->model];
+        d->doors = &D_800A3564[D_800A3084[g->node].object].part.lift;
         d->unk214 = 0;
         d->unk216 = 0;
-        if (g->type == 1) {
-            d->unk218 = 0x20;
-            d->unkA2 = -0x1000;
-            d->unk21A = d->unkA2;
+        if (g->entry == 1) {
+            d->speed = 0x20;
+            d->height = -0x1000;
+            d->startHeight = d->height;
         } else {
-            d->unk218 = -0x20;
-            d->unkA2 = 0x1000;
-            d->unk21A = d->unkA2;
+            d->speed = -0x20;
+            d->height = 0x1000;
+            d->startHeight = d->height;
         }
-        d->body[0].pos.vy = d->unk9E + d->unkA2;
+        d->body[0].pos.vy = d->floorY + d->height;
         for (i = 0; i < d->count; i++) {
             id = D_800A2F1C[d->ids[i] * 0x1C];
             if (id == 13 || id == 14) {
@@ -748,16 +671,16 @@ s16 func_8003CB90(Unk8003CB90 *g) {
                 d->body[1].pos.vy = d->body[0].pos.vy;
                 d->body[1].pos.vz = D_800A3084[g->node].z;
                 d->body[1].rot.vx = 0;
-                d->body[1].rot.vy = D_800A3084[g->node].unkE[0];
+                d->body[1].rot.vy = D_800A3084[g->node].liftYaw;
                 d->body[1].rot.vz = 0;
-                d->body[1].scale[0] = 0x1000;
-                d->body[1].scale[1] = 0x1000;
-                d->body[1].scale[2] = 0x1000;
-                d->body[1].unk20 = D_801D70F0[38];
+                d->body[1].scale.vx = 0x1000;
+                d->body[1].scale.vy = 0x1000;
+                d->body[1].scale.vz = 0x1000;
+                d->body[1].model = D_801D70F0[38];
             }
             if (id == 14) {
-                d->unk21C = -1;
-                d->body[1].unk20 = D_801D70F0[77];
+                d->isExit = -1;
+                d->body[1].model = D_801D70F0[77];
             }
         }
     }
@@ -769,229 +692,159 @@ INCLUDE_RODATA("asm/dh1/nonmatchings/actor/spawn", D_8007AB0C);
 INCLUDE_RODATA("asm/dh1/nonmatchings/actor/spawn", D_8007AB28);
 
 typedef struct {
-    s16 x, y, z;
-    u8 pad6[2];
-    s16 unk8, unkA, unkC;
-    u8 padE[2];
-    s16 unk10, yaw, unk14;
-    u8 pad16[2];
-    s16 unk18, unk1A, unk1C;
-    u8 pad1E[0xA];
-    s16 type;
-    u8 pad2A[2];
-    s16 unk2C;
-    u8 pad2E[2];
-    s16 unk30;
-    u8 pad32[0x1A];
-    s16 unk4C, unk4E, unk50;
-    u8 pad52[0x10];
-    s16 unk62;
-    u8 anim[2];
-    s16 unk66;
-    u8 pad68[2];
-    s16 unk6A;
-    u8 pad6C[4];
-    s32 unk70;
-    u8 pad74[6];
-    s16 unk7A;
-    u8 pad7C[8];
-    s16 unk84, unk86, unk88, unk8A, unk8C;
-    u8 pad8E[3];
-    u8 unk91;
-    s16 unk92;
-    s16 unk94, unk96, unk98;
-    u8 pad9A[2];
-    s16 unk9C, unk9E, unkA0;
-    u8 padA2[2];
-    s16 unkA4, unkA6, unkA8;
-    u8 padAA[2];
-    s32 unkAC, unkB0, unkB4;
-    u8 padB8[6];
-    s16 damage;
-    s16 unkC0;
-    u8 padC2[6];
-    s16 unkC8;
-    u8 padCA;
-    u8 unkCB;
-    u8 padCC[6];
-    s16 unkD2, unkD4, unkD6;
-    u8 padD8[6];
-    s16 unkDE, unkE0;
-    u8 padE2[8];
-    s16 unkEA;
-    s16 unkEC;
-    u8 padEE[2];
-    s16 fireDelay, health, unkF4, ammo;
-    s16 grenades[3];
-    s16 unkFE, unk100, unk102, unk104, unk106, unk108, unk10A, unk10C, unk10E, unk110, unk112;
-    s16 vals[8];
-    u8 pad124[0x34];
-    s16 unk158, unk15A, unk15C, unk15E, unk160;
-    u8 pad162[2];
-} Unk8003D280_Obj;
-
-typedef struct {
-    u8 type;
-    u8 unk1, unk2, unk3, unk4, unk5, unk6;
-    u8 pad7[2];
-    u8 unk9, unkA, unkB;
-    s16 vals[8];
-} Unk8003D280_Spawn;
-
-typedef struct {
     u8 v[5];
-} Unk8003D280_Tbl;
-extern Unk8003D280_Tbl D_800A2AB0;
+} GuardModels;
+extern GuardModels D_800A2AB0;
 
 void func_8003D280(void) {
-    Unk8003D280 *d = (Unk8003D280 *)gCurTask->vals;
+    SpawnGroup *d = (SpawnGroup *)gCurTask->vals;
     SVECTOR sv;
-    Unk8003D280_Tbl tbl = D_800A2AB0;
-    Unk8003D280_Spawn *spawn;
-    Unk8003D280_Obj *obj;
+    GuardModels tbl = D_800A2AB0;
+    SpawnRecord *spawn;
+    Actor *obj;
     struct Task *task;
     struct Task *self;
-    Unk800A30B4 *e;
+    CharacterLook *e;
     u32 *p;
     s16 i;
     s16 j;
     s16 *vals;
 
     for (i = 0; i < d->count; i++) {
-        spawn = (Unk8003D280_Spawn *)(D_800A2F1C + d->ids[i] * 0x1C);
-        if (spawn->type == 0x13) {
+        spawn = (SpawnRecord *)(D_800A2F1C + d->ids[i] * 0x1C);
+        if (spawn->kind == 0x13) {
             func_80067670(spawn);
             continue;
         }
-        if (D_800A3084[d->node].unk16 == 3) {
-            task = (struct Task *)createTask(func_8003E1D0, 1, 0x164);
+        if (D_800A3084[d->node].type == 3) {
+            task = createTask(func_8003E1D0, 1, 0x164);
             if (task == NULL) {
                 printf(D_8007AB0C);
                 return;
             }
-            task->saved = D_80080994[spawn->type];
+            task->saved = D_80080994[spawn->kind];
         } else {
-            task = (struct Task *)createTask(D_80080994[spawn->type], 1, 0x164);
+            task = createTask(D_80080994[spawn->kind], 1, 0x164);
             if (task == NULL) {
                 printf(D_8007AB28);
                 return;
             }
         }
-        obj = (Unk8003D280_Obj *)task->vals;
+        obj = (Actor *)task->vals;
         p = (u32 *)obj;
         j = 0;
         do {
             *p++ = 0;
             j++;
         } while ((u16)j < 0x59);
-        obj->type = spawn->type;
-        obj->x = d->pos[i].vx;
-        obj->y = d->pos[i].vy;
-        obj->z = d->pos[i].vz;
-        obj->unk62 = func_8003D890((Unk80045164 *)obj);
-        if (obj->unk62 == -1) {
+        obj->kind = spawn->kind;
+        obj->pos.vx = d->pos[i].vx;
+        obj->pos.vy = d->pos[i].vy;
+        obj->pos.vz = d->pos[i].vz;
+        obj->slot = func_8003D890(obj);
+        if (obj->slot == -1) {
             self = gCurTask;
             gCurTask = task;
             removeCurrentTask();
             gCurTask = self;
             return;
         }
-        obj->damage = 0;
-        obj->unk10 = 0;
-        obj->yaw = d->rot[i].vy;
-        obj->unk14 = 0;
-        obj->unk18 = 0;
-        obj->unk1A = 0;
-        obj->unk1C = 0;
-        obj->unk4C = 0;
-        obj->unk4E = 0;
-        obj->unk50 = 0;
-        obj->unk30 = 0;
-        obj->unk2C = 0;
-        obj->unkA = obj->y;
-        obj->unkC = obj->z;
-        vals = obj->vals;
-        obj->unk112 = obj->yaw;
-        obj->unk8 = obj->x;
-        obj->unk70 = (s16)randRange(0x1000);
-        obj->unk6A = 0xA4;
-        obj->unk66 = 0;
-        obj->unk7A = 0;
-        obj->unkD4 = 0;
-        obj->unkEA = randRange(50) + 20;
-        obj->unk160 = randRange(70) + 20;
-        obj->unk10E = 10;
-        obj->unk9C = 0;
-        obj->unk9E = 0;
-        obj->unkA0 = 0;
-        obj->unkA4 = 0;
-        obj->unkA6 = 0;
-        obj->unkA8 = 0;
-        obj->unkAC = 200;
-        obj->unkB0 = 0x380;
-        obj->unkB4 = 200;
-        obj->unkC0 = 0;
-        obj->damage = 0;
-        obj->unkC8 = 0;
-        obj->unkDE = 0;
-        obj->unkE0 = 0;
-        obj->unk104 = 0;
-        obj->unk106 = 0;
-        obj->unk108 = 1;
-        obj->unk94 = obj->x;
-        obj->unk96 = obj->y;
-        obj->unk98 = obj->z;
-        obj->unkCB = obj->unk62;
-        obj->unk100 = spawn->unk2 * 5;
-        obj->unkFE = 0;
+        obj->box.damage = 0;
+        obj->rot.vx = 0;
+        obj->rot.vy = d->rot[i].vy;
+        obj->rot.vz = 0;
+        obj->unk18.vx = 0;
+        obj->unk18.vy = 0;
+        obj->unk18.vz = 0;
+        obj->localVel.vx = 0;
+        obj->localVel.vy = 0;
+        obj->localVel.vz = 0;
+        obj->airTime = 0;
+        obj->state = 0;
+        obj->prevPos.vy = obj->pos.vy;
+        obj->prevPos.vz = obj->pos.vz;
+        vals = obj->plan.args;
+        obj->startYaw = obj->rot.vy;
+        obj->prevPos.vx = obj->pos.vx;
+        obj->anim.time = (s16)randRange(0x1000);
+        obj->anim.speed = 0xA4;
+        obj->anim.id = 0;
+        obj->anim.blendState = 0;
+        obj->pathPos = 0;
+        obj->pathTimer = randRange(50) + 20;
+        obj->stuckLimit = randRange(70) + 20;
+        obj->noticeTimer = 10;
+        obj->box.rot.vx = 0;
+        obj->box.rot.vy = 0;
+        obj->box.rot.vz = 0;
+        obj->box.push.vx = 0;
+        obj->box.push.vy = 0;
+        obj->box.push.vz = 0;
+        obj->box.w = 200;
+        obj->box.h = 0x380;
+        obj->box.d = 200;
+        obj->box.hit = 0;
+        obj->box.damage = 0;
+        obj->box.power = 0;
+        obj->offsetX = 0;
+        obj->offsetZ = 0;
+        obj->headYaw = 0;
+        obj->headTarget = 0;
+        obj->headTimer = 1;
+        obj->box.x = obj->pos.vx;
+        obj->box.y = obj->pos.vy;
+        obj->box.z = obj->pos.vz;
+        obj->box.owner = obj->slot;
+        obj->armour = spawn->armour * 5;
+        obj->grenadeType = 0;
         for (j = 0; j < 3; j++) {
             obj->grenades[i] = 0;
         }
-        obj->unkF4 = spawn->unk3 - 1;
-        if (obj->unkF4 < 0) {
-            obj->unkF4 = 0;
+        obj->weapon = spawn->weapon - 1;
+        if (obj->weapon < 0) {
+            obj->weapon = 0;
         }
-        if (spawn->unkA != 0) {
-            obj->grenades[spawn->unkA - 1] = spawn->unkB;
+        if (spawn->grenadeType != 0) {
+            obj->grenades[spawn->grenadeType - 1] = spawn->grenades;
         }
-        obj->unk102 = spawn->unk4;
-        obj->unkD2 = spawn->unk5;
-        obj->health = spawn->unk6 + 1;
-        obj->unk10A = 0x352;
-        obj->unk10C = 0x1400;
-        obj->unk110 = tbl.v[spawn->unk9];
-        obj->unkD6 = d->node;
+        obj->drop = spawn->drop;
+        obj->pathSpeed = spawn->pathSpeed;
+        obj->health = spawn->health + 1;
+        obj->sightAngle = 0x352;
+        obj->hearRange = 0x1400;
+        obj->aimBlend = tbl.v[spawn->aimBlend];
+        obj->fromNode = d->node;
         obj->fireDelay = 0;
-        obj->unkEC = 3;
-        obj->unk158 = 0;
-        obj->unk15C = 0;
+        obj->burst = 3;
+        obj->stunTimer = 0;
+        obj->clearShot = 0;
         obj->unk15E = 0;
-        func_80024D00((Obj80024D00 *)obj->anim);
-        setAnim((Anim *)obj->anim, 8, 0, 0xA4, 4);
-        setAnim((Anim *)obj->anim, D_8007C560[obj->unkF4], 0, 0xA4, 4);
-        if (spawn->unk1 >= 4 && spawn->unk1 < 9) {
-            obj->unk15A = 1;
+        func_80024D00(&obj->anim);
+        setAnim(&obj->anim, 8, 0, 0xA4, 4);
+        setAnim(&obj->anim, D_8007C560[obj->weapon], 0, 0xA4, 4);
+        if (spawn->look >= 4 && spawn->look < 9) {
+            obj->female = 1;
         } else {
-            obj->unk15A = 0;
+            obj->female = 0;
         }
-        e = &D_800A30B4[spawn->unk1];
-        obj->unk84 = e->unk0;
-        obj->unk86 = e->unk2;
-        obj->unk88 = e->unk4;
-        obj->unk8A = e->unk6;
-        obj->unk8C = e->unk8;
-        obj->unk91 = e->unkA;
-        obj->unk92 = 0;
-        switch (obj->type) {
+        e = &D_800A30B4[spawn->look];
+        obj->anim.headTex = e->headTex;
+        obj->anim.shirtTex = e->shirtTex;
+        obj->anim.legsTex = e->legsTex;
+        obj->anim.shoesTex = e->shoesTex;
+        obj->anim.overlayTex = e->overlayTex;
+        obj->anim.bodyType = e->bodyType;
+        obj->anim.unk2E = 0;
+        switch (obj->kind) {
         case 0:
-            D_801F7D50.unk0 = task;
-            obj->health = D_801D2068.unk2E.unkC;
-            obj->unkF4 = D_801D2068.unk2E.unk8;
-            obj->ammo = D_801D2068.unk2E.unkA;
-            obj->unk100 = D_801D2068.unk2E.unk0;
-            obj->grenades[0] = D_801D2068.unk2E.unk10;
-            obj->grenades[1] = D_801D2068.unk2E.unk12;
-            obj->grenades[2] = D_801D2068.unk2E.unk14;
+            D_801F7D50.task = task;
+            obj->health = D_801D2068.status.health;
+            obj->weapon = D_801D2068.status.weapon;
+            obj->ammo = D_801D2068.status.ammo;
+            obj->armour = D_801D2068.status.armour;
+            obj->grenades[0] = D_801D2068.status.grenades[0];
+            obj->grenades[1] = D_801D2068.status.grenades[1];
+            obj->grenades[2] = D_801D2068.status.grenades[2];
             break;
         case 6:
         case 12:
@@ -1011,7 +864,7 @@ void func_8003D280(void) {
         case 11:
         case 18:
             for (j = 0; j < 8; j++) {
-                vals[j] = spawn->vals[j];
+                vals[j] = spawn->args[j];
             }
             break;
         }
@@ -1022,7 +875,7 @@ INCLUDE_RODATA("asm/dh1/nonmatchings/actor/spawn", D_8007AB8C);
 
 INCLUDE_SDATA("asm/dh1/nonmatchings/actor/spawn", D_800A2AB0);
 
-s16 func_8003D890(Unk80045164 *obj) {
+s16 func_8003D890(Actor *obj) {
     s16 i;
 
     for (i = 0; i < 0x80; i++) {
@@ -1034,13 +887,13 @@ s16 func_8003D890(Unk80045164 *obj) {
     return -1;
 }
 
-void func_8003D8EC(Unk80045164 *obj, s16 arg1) {
+void func_8003D8EC(Actor *obj, s16 arg1) {
     s32 params[6];
 
-    if (obj->unk62 != -1) {
-        D_801FBDC8[obj->unk62] = NULL;
+    if (obj->slot != -1) {
+        D_801FBDC8[obj->slot] = NULL;
     }
-    switch (obj->unk28) {
+    switch (obj->kind) {
     case 13:
         break;
     case 4:
@@ -1098,60 +951,20 @@ void func_8003DB10(void) {
 }
 
 typedef struct {
-    s16 x, y, z;
-    u8 pad6[2];
-    s16 unk8, unkA, unkC;
-    u8 padE[2];
-    SVECTOR rot;
-    u8 pad18[0xA];
-    s16 unk22;
-    u8 pad24[4];
-    s16 type;
-    u8 pad2A[0x22];
-    s16 unk4C, unk4E, unk50;
-    u8 pad52[0x12];
-    u8 anim[6];
-    s16 unk6A;
-    u8 pad6C[0x28];
-    s16 unk94, unk96, unk98;
-    u8 pad9A[4];
-    s16 unk9E;
-    u8 padA0[4];
-    s16 unkA4, unkA6, unkA8;
-    u8 padAA[0x12];
-    s16 unkBC, unkBE, unkC0, unkC2;
-    u8 padC4[4];
-    s16 unkC8;
-    u8 padCA[8];
-    s16 unkD2, unkD4, unkD6, unkD8, unkDA, unkDC;
-    u8 padDE[0x36];
-    s16 unk114, unk116, unk118;
-} Unk8003DB38;
-
-typedef struct {
-    Anim anim;
-    s16 unk20[5];
-    s16 unk2A;
-    s8 unk2C;
-    u8 unk2D;
-    s16 unk2E;
-} Unk8003DB38_Part;
-
-typedef struct {
     s16 v[20];
-} Unk8003DB38_Tbl;
-extern Unk8003DB38_Tbl D_8007AB8C;
+} KindLooks;
+extern KindLooks D_8007AB8C;
 
 void func_8003DB38(void) {
     s32 c;
     s32 sn;
-    Unk8003DB38 *obj = (Unk8003DB38 *)gCurTask->vals;
-    SVECTOR *sub = (SVECTOR *)&obj->unk114;
+    Actor *obj = (Actor *)gCurTask->vals;
+    SVECTOR *sub = (SVECTOR *)&obj->plan.args[0];
     SVECTOR *pt = sub;
-    Unk8003DB38_Part part;
-    Vec3s pos;
-    Unk8003DB38_Tbl tbl = D_8007AB8C;
-    Unk800A30B4 *e;
+    Anim part;
+    SVECTOR pos;
+    KindLooks tbl = D_8007AB8C;
+    CharacterLook *e;
     u32 *ot;
     s32 tmp;
     s32 dist;
@@ -1160,71 +973,71 @@ void func_8003DB38(void) {
     s16 j;
 
     dist = func_80043B6C(&pos, obj);
-    a = angleXZ(&pos, (Vec3s *)obj) & 0xFFF;
-    obj->unk22 = a;
+    a = angleXZ(&pos, &obj->pos) & 0xFFF;
+    obj->targetRot.vy = a;
     obj->rot.vy = stepAngleTowards(obj->rot.vy, a, 0x80) & 0xFFF;
-    if (obj->rot.vy == obj->unk22) {
-        obj->unk4C = func_800395C0(obj->x, pos.x);
-        obj->unk50 = func_800395C0(obj->z, pos.z);
-        obj->unk4E = 0;
-        obj->x += obj->unk4C;
-        obj->z += obj->unk50;
-        obj->unk6A = distance3D((SVECTOR *)&obj->unk8, (SVECTOR *)obj) * 4;
-        obj->unk8 = obj->x;
-        obj->unkA = obj->y;
-        obj->unkC = obj->z;
-        advanceAnim((Anim *)obj->anim);
-        obj->unkD4 += obj->unkDA;
+    if (obj->rot.vy == obj->targetRot.vy) {
+        obj->localVel.vx = func_800395C0(obj->pos.vx, pos.vx);
+        obj->localVel.vz = func_800395C0(obj->pos.vz, pos.vz);
+        obj->localVel.vy = 0;
+        obj->pos.vx += obj->localVel.vx;
+        obj->pos.vz += obj->localVel.vz;
+        obj->anim.speed = distance3D(&obj->prevPos, &obj->pos) * 4;
+        obj->prevPos.vx = obj->pos.vx;
+        obj->prevPos.vy = obj->pos.vy;
+        obj->prevPos.vz = obj->pos.vz;
+        advanceAnim(&obj->anim);
+        obj->pathPos += obj->stuckTime;
     }
-    func_80031200((Unk80031200 *)obj);
-    obj->unkC8 = 0;
-    obj->unkBC = 0;
-    func_80041C48((Unk800436E4_Probe *)&obj->unk94);
-    if (obj->unkC0 != 0) {
-        obj->x += obj->unkA4;
-        obj->y += obj->unkA6;
-        obj->z += obj->unkA8;
-        obj->unk50 >>= 1;
+    func_80031200(obj);
+    obj->box.power = 0;
+    obj->box.passive = 0;
+    func_80041C48(&obj->box);
+    if (obj->box.hit != 0) {
+        obj->pos.vx += obj->box.push.vx;
+        obj->pos.vy += obj->box.push.vy;
+        obj->pos.vz += obj->box.push.vz;
+        obj->localVel.vz >>= 1;
     }
-    obj->unkA4 = 0;
-    obj->unkA6 = 0;
-    obj->unkA8 = 0;
-    obj->unkC0 = 0;
-    obj->unkC2 = 0;
-    obj->unk94 = obj->x;
-    obj->unk96 = obj->y;
-    obj->unk98 = obj->z;
-    obj->unk9E = -obj->rot.vy;
-    obj->y = func_80023E80(obj, &tmp, &tmp);
-    if (obj->type == 13) {
-        pt->vx = obj->x;
-        pt->vy = obj->y;
-        pt->vz = obj->z;
-        func_80032344((Unk80032344 *)pt, 1);
+    obj->box.push.vx = 0;
+    obj->box.push.vy = 0;
+    obj->box.push.vz = 0;
+    obj->box.hit = 0;
+    obj->box.turn = 0;
+    obj->box.x = obj->pos.vx;
+    obj->box.y = obj->pos.vy;
+    obj->box.z = obj->pos.vz;
+    obj->box.rot.vy = -obj->rot.vy;
+    obj->pos.vy = func_80023E80(obj, &tmp, &tmp);
+    if (obj->kind == 13) {
+        pt->vx = obj->pos.vx;
+        pt->vy = obj->pos.vy;
+        pt->vz = obj->pos.vz;
+        func_80032344((ModelInst *)pt, 1);
     } else {
-        func_80031320((Unk80045164 *)obj);
+        func_80031320(obj);
     }
-    switch (obj->type) {
+    switch (obj->kind) {
     case 6:
     case 12:
     case 15:
     case 16:
     case 17:
-        func_80024A2C((Obj80024D00 *)obj->anim, (Obj80024D00 *)&part);
-        e = &D_800A30B4[tbl.v[obj->type]];
-        part.unk20[0] = e->unk0;
-        part.unk20[1] = e->unk2;
-        part.unk20[2] = e->unk4;
-        part.unk20[3] = e->unk6;
-        part.unk20[4] = e->unk8;
-        part.unk2D = e->unkA;
+        func_80024A2C(&obj->anim, &part);
+        e = &D_800A30B4[tbl.v[obj->kind]];
+        part.headTex = e->headTex;
+        part.shirtTex = e->shirtTex;
+        part.legsTex = e->legsTex;
+        part.shoesTex = e->shoesTex;
+        part.overlayTex = e->overlayTex;
+        part.bodyType = e->bodyType;
         for (j = 0; j < 5; j++) {
             s32 sx = (D_800854C0[(j << 9) & 0xFFF] * 3) >> 5;
             s32 sz = (D_800854C0[((j << 9) + 0x400) & 0xFFF] * 3) >> 5;
-            pos.x = sx + obj->x;
-            pos.y = obj->y;
-            pos.z = sz + obj->z;
-            if (func_8002501C(&pos, &obj->rot, 0xFFF, 0, &part.anim) == 9 && D_800A326C >= 9) {
+            pos.vx = sx + obj->pos.vx;
+            pos.vy = obj->pos.vy;
+            pos.vz = sz + obj->pos.vz;
+            if (func_8002501C(&pos, &obj->rot, 0xFFF, 0, &part) == 9 && D_800A326C >= 9) {
                 ot = &gCurOt[D_800A326C];
                 if (ot >= gCurOt && ot < gCurOt + 0x9FF) {
                     AddPrims(ot, D_800A2FAC + 0x14, D_800A2FAC);
@@ -1233,21 +1046,21 @@ void func_8003DB38(void) {
         }
         break;
     case 1:
-        func_80024A2C((Obj80024D00 *)obj->anim, (Obj80024D00 *)&part);
+        func_80024A2C(&obj->anim, &part);
         e = &D_800A30B4[sub->vy];
-        part.unk20[0] = e->unk0;
-        part.unk20[1] = e->unk2;
-        part.unk20[2] = e->unk4;
-        part.unk20[3] = e->unk6;
-        part.unk20[4] = e->unk8;
-        part.unk2D = e->unkA;
+        part.headTex = e->headTex;
+        part.shirtTex = e->shirtTex;
+        part.legsTex = e->legsTex;
+        part.shoesTex = e->shoesTex;
+        part.overlayTex = e->overlayTex;
+        part.bodyType = e->bodyType;
         r = obj->rot.vy;
         sn = D_800854C0[r];
         c = D_800854C0[(r + 0x400) & 0xFFF];
-        D_800A34B4.vx = (-(sn << 9) >> 12) + obj->x;
-        D_800A34B4.vy = obj->y;
-        D_800A34B4.vz = ((c << 9) >> 12) + obj->z;
-        if (func_8002501C(&D_800A34B4, &obj->rot, 0xFFF, 0, &part.anim) == 9) {
+        D_800A34B4.vx = (-(sn << 9) >> 12) + obj->pos.vx;
+        D_800A34B4.vy = obj->pos.vy;
+        D_800A34B4.vz = ((c << 9) >> 12) + obj->pos.vz;
+        if (func_8002501C(&D_800A34B4, &obj->rot, 0xFFF, 0, &part) == 9) {
             ot = &gCurOt[D_800A326C];
             if (ot >= gCurOt && ot < gCurOt + 0x9FF) {
                 AddPrims(ot, D_800A2FAC + 0x14, D_800A2FAC);
@@ -1255,101 +1068,68 @@ void func_8003DB38(void) {
         }
         break;
     }
-    if (obj->unkD4 >= 0x1000) {
+    if (obj->pathPos >= 0x1000) {
         if (dist > 0x140) {
-            obj->unkD4 -= obj->unkDA;
+            obj->pathPos -= obj->stuckTime;
             return;
         }
-        obj->unkD4 = 0;
-        obj->unkD6 = obj->unkD8;
-        obj->unkD8 = func_80043770(obj->unkD8, obj->unkDC);
-        obj->unkDA = func_80043D68(obj->unkD6, obj->unkD8, obj->unkD2);
-        obj->unkA4 = 0;
-        obj->unkA6 = 0;
-        obj->unkA8 = 0;
-        obj->unkC0 = 0;
-        obj->unkBE = 0;
-        obj->unkC8 = 0;
-        obj->unk4C = 0;
-        obj->unk4E = 0;
-        obj->unk50 = 0;
+        obj->pathPos = 0;
+        obj->fromNode = obj->toNode;
+        obj->toNode = func_80043770(obj->toNode, obj->goalNode);
+        obj->stuckTime = func_80043D68(obj->fromNode, obj->toNode, obj->pathSpeed);
+        obj->box.push.vx = 0;
+        obj->box.push.vy = 0;
+        obj->box.push.vz = 0;
+        obj->box.hit = 0;
+        obj->box.damage = 0;
+        obj->box.power = 0;
+        obj->localVel.vx = 0;
+        obj->localVel.vy = 0;
+        obj->localVel.vz = 0;
         gCurTask->func = gCurTask->saved;
     }
 }
 
-extern void func_8003E384(Unk80045164 *obj);
-
-typedef struct {
-    s16 x, y, z;
-    s16 pad6;
-    s16 rx, ry, rz;
-    s16 padE;
-    s32 sx, sy, sz;
-    s32 pad1C;
-    s32 unk20;
-} Unk8003E1D0_Model;
-
-typedef struct {
-    s16 x, y, z;
-    s16 pad6;
-    s16 unk8, unkA, unkC;
-    s16 padE[2];
-    s16 unk12;
-    u8 pad14[0x14];
-    s16 unk28;
-    u8 pad2A[0x22];
-    s16 unk4C, unk4E, unk50;
-    u8 pad52[0x5A];
-    s32 unkAC;
-    s32 padB0;
-    s32 unkB4;
-    u8 padB8[0x1C];
-    s16 unkD4, unkD6, unkD8, unkDA, unkDC;
-    u8 padDE[4];
-    s16 unkE2, unkE4;
-    u8 padE6[0x2E];
-    Unk8003E1D0_Model model;
-} Unk8003E1D0;
 
 void func_8003E1D0(void) {
-    Unk8003E1D0 *obj = (Unk8003E1D0 *)gCurTask->vals;
-    Unk8003E1D0_Model *m = &obj->model;
+    Actor *obj = (Actor *)gCurTask->vals;
+    ModelInst *m = &obj->plan.model;
     s32 d, e;
 
-    obj->unkD8 = obj->unkDC = func_80043CC4(obj->unkD6);
-    getPathNodePos(obj->unkD6, &D_800A34B4);
-    getPathNodePos(obj->unkD8, &D_800A3544);
-    d = distanceXZ((Vec3s *)&D_800A34B4, (Vec3s *)&D_800A3544);
-    e = distanceXZ((Vec3s *)obj, (Vec3s *)&D_800A3544);
-    obj->unkD4 = (d < e ? 0x200000 : 0x400000) / d;
-    obj->unkDA = func_80043D68(obj->unkD6, obj->unkD8, 0x40);
-    obj->unk4C = 0;
-    obj->unk4E = 0;
-    obj->unk50 = 0;
-    obj->unk8 = obj->x;
-    obj->unkA = obj->y;
-    obj->unkC = obj->z;
-    obj->unkE2 = randRange(20) + 20;
-    obj->unkE4 = 0;
-    obj->unkAC = 100;
-    obj->unkB4 = 100;
-    if (obj->unk28 == 13) {
-        m->x = obj->x;
-        m->y = obj->y;
-        m->z = obj->z;
-        m->rx = 0;
-        m->ry = obj->unk12;
-        m->rz = 0;
-        m->sx = 0x1000;
-        m->sy = 0x1000;
-        m->sz = 0x1000;
-        m->unk20 = D_801D70F0[38];
-        obj->unkD4 = 0;
+    obj->toNode = obj->goalNode = func_80043CC4(obj->fromNode);
+    getPathNodePos(obj->fromNode, &D_800A34B4);
+    getPathNodePos(obj->toNode, &D_800A3544);
+    d = distanceXZ(&D_800A34B4, &D_800A3544);
+    e = distanceXZ(&obj->pos, &D_800A3544);
+    obj->pathPos = (d < e ? 0x200000 : 0x400000) / d;
+    obj->stuckTime = func_80043D68(obj->fromNode, obj->toNode, 0x40);
+    obj->localVel.vx = 0;
+    obj->localVel.vy = 0;
+    obj->localVel.vz = 0;
+    obj->prevPos.vx = obj->pos.vx;
+    obj->prevPos.vy = obj->pos.vy;
+    obj->prevPos.vz = obj->pos.vz;
+    obj->lookTimer = randRange(20) + 20;
+    obj->seesPlayer = 0;
+    obj->box.w = 100;
+    obj->box.d = 100;
+    if (obj->kind == 13) {
+        m->pos.vx = obj->pos.vx;
+        m->pos.vy = obj->pos.vy;
+        m->pos.vz = obj->pos.vz;
+        m->rot.vx = 0;
+        m->rot.vy = obj->rot.vy;
+        m->rot.vz = 0;
+        m->scale.vx = 0x1000;
+        m->scale.vy = 0x1000;
+        m->scale.vz = 0x1000;
+        m->data = D_801D70F0[38];
+        obj->pathPos = 0;
     }
     gCurTask->func = func_8003DB38;
 }
 
-void func_8003E384(Unk80045164 *obj) {
-    obj->unk94.f18 = stepTowards(obj->unk94.f18, 200, 2);
-    obj->unk94.f20 = stepTowards(obj->unk94.f20, 200, 2);
+void func_8003E384(Actor *obj) {
+    obj->box.w = stepTowards(obj->box.w, 200, 2);
+    obj->box.d = stepTowards(obj->box.d, 200, 2);
 }
