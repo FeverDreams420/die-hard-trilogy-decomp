@@ -250,13 +250,11 @@ extern void SetRotMatrix(MATRIX *m);
 extern void SetTransMatrix(MATRIX *m);
 extern MATRIX D_80169F78;
 extern SVECTOR D_800B6E90;
-extern SVECTOR D_800B6E00;
 extern SVECTOR D_800B6F28;
 extern SVECTOR D_800B6F50;
 extern s16 D_800B70D0;
 
 extern SVECTOR D_800B6E90;
-extern SVECTOR D_800B6E00;
 extern SVECTOR D_800B6F28;
 extern SVECTOR D_800B6F50;
 
@@ -273,7 +271,6 @@ typedef struct {
     s32 unk18;
 } Unk80020030_Prim;
 
-extern SVECTOR D_800B6E00;
 extern SVECTOR D_800B72C0;
 extern MATRIX D_80169F78;
 extern VECTOR D_801C9980;
@@ -329,13 +326,11 @@ typedef struct {
     s32 unk8;
 } Unk80020560;
 
-extern SVECTOR D_800B6E00;
 extern SVECTOR D_800B6E90;
 extern SVECTOR D_800B6C28;
 void func_8007583C(void);
 
 extern SVECTOR D_800B6E90;
-extern SVECTOR D_800B6E00;
 extern SVECTOR D_800B72C0;
 extern MATRIX D_80169F78;
 extern VECTOR D_801C9980;
@@ -4756,7 +4751,6 @@ typedef struct {
 
 extern Unk80096108 D_80096108[];
 extern SVECTOR D_800B73F8;
-extern SVECTOR D_800B72E8;
 extern VECTOR D_801F6C7C;
 
 void func_800341A4(s16 id) {
@@ -6409,11 +6403,6 @@ void func_8003FA60(void) {
     }
 }
 
-extern volatile s32 D_800B6FE8[];
-extern u16 D_8009B468[];
-extern u16 D_8009B464;
-extern u16 D_8009B466;
-extern u16 D_8009B46A;
 extern s16 D_800B69E8;
 extern s16 D_800B63C6;
 extern s16 D_800B63C8;
@@ -6470,7 +6459,6 @@ void func_8003FC9C(void) {
 INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_8003FF64);
 
 extern void SetLineG2(LINE_G2 *p);
-extern SVECTOR D_800B72E8;
 extern SVECTOR D_800B73F8;
 
 void func_80040054(s16 *pt, s16 angle) {
@@ -6641,7 +6629,6 @@ typedef struct {
     s16 unk4;
 } Unk80040BA4_Vals;
 
-extern SVECTOR D_800B72E8;
 extern SVECTOR D_800B73F8;
 void func_8003E9A4();
 void func_8003E550(SVECTOR *a, s32 b, s32 c, SVECTOR *d, SVECTOR *e);
@@ -6695,7 +6682,6 @@ void func_80040D54(Unk80040D54 *f, VECTOR *out) {
 }
 
 extern s32 D_800B6FEC;
-extern u16 D_8009B468[];
 extern s16 D_800B7048[];
 
 void func_80040F04(s32 i) {
@@ -6753,7 +6739,6 @@ void func_80041064(s16 x, s32 y, u8 r, u8 g, u8 b) {
     D_800B7140 = p;
 }
 
-extern u16 D_8009B472;
 extern s16 D_800B7118;
 void func_80041064(s16, s32, u8, u8, u8);
 
@@ -6906,8 +6891,6 @@ void func_8004265C(void) {
     }
 }
 
-extern u16 D_8009B46A;
-extern u16 D_8009B470;
 extern u16 D_8009B474;
 extern u16 D_8009B478;
 extern s32 D_800B6D64;
@@ -7221,7 +7204,6 @@ void func_800436BC(void);
 void func_8003ECAC(char *name);
 void func_8005F3B0(char *name, s16 n);
 void func_8005F2D8(s16 port);
-extern u16 D_8009B470;
 
 void func_80044E08(void) {
     Unk80044E08 *p = (Unk80044E08 *)D_800B6DE0->vals;
@@ -7975,8 +7957,6 @@ void func_80047EF8(SVECTOR **v, void *obj) {
     func_80024914(v[0], v[1], v[2], &D_800B73F8);
     func_80056E74(obj, &D_800B73F8, -1);
 }
-
-extern SVECTOR D_800B72E8;
 
 void func_80047F4C(void *arg0) {
     func_8003E6F4(arg0, &D_800B72E8);
@@ -9481,7 +9461,6 @@ typedef struct {
 
 extern s16 D_800B6B88;
 extern s16 D_800B6DF8;
-extern SVECTOR D_800B72E8;
 extern void func_8004F734(Unk8004F734 *p);
 extern void func_800524D8(SVECTOR *pos, s16 id);
 Unk8002B728_Face *func_8003EB60(SVECTOR *);
@@ -9730,7 +9709,6 @@ extern VECTOR D_800886B4;
 extern VECTOR D_800BD758;
 extern VECTOR D_8015EB68;
 extern MATRIX *MulMatrix2(MATRIX *m0, MATRIX *m1);
-extern s16 D_800B6E92;
 extern VECTOR D_801F6C7C;
 extern s32 D_800B6A90;
 
@@ -12264,7 +12242,6 @@ extern VECTOR D_801F6C7C;
 extern SVECTOR D_800B6C98;
 extern MATRIX D_801F9644;
 extern Unk800B7398 *D_800B7398;
-extern SVECTOR D_800B72E8;
 extern MATRIX *func_8002702C(SVECTOR *r, MATRIX *m);
 extern VECTOR *ApplyMatrix(MATRIX *m, SVECTOR *v0, VECTOR *v1);
 
@@ -13315,7 +13292,6 @@ void func_80065614(s16 voice) {
     }
 }
 
-extern s16 D_800B6E92;
 void func_800666F0(s16 voice);
 
 void func_8006576C(Unk8002A35C *pos) {
@@ -13452,8 +13428,6 @@ void func_80065D58(s16 voice) {
         D_800B7020 = -1;
     }
 }
-
-extern s16 D_800B6E92;
 
 void func_80065E44(s16 id, void *pos) {
     u8 unused[8];
@@ -13867,7 +13841,6 @@ typedef struct {
     s16 unk44;
 } Unk800674E8;
 
-extern SVECTOR D_800B72E8;
 extern s16 D_800B7108;
 
 void func_800674E8(void) {
@@ -14195,10 +14168,8 @@ extern s32 D_800B6740;
 extern s32 D_800B6744;
 extern s32 D_800B6748;
 extern s32 D_800B674C;
-extern SVECTOR D_800B72E8;
 extern SVECTOR D_800B73F8;
 extern SVECTOR D_800B63D4;
-extern SVECTOR D_800B6E00;
 extern SVECTOR D_800B6E90;
 extern s16 D_800B71C0;
 extern void SetFogNear(s32 a, s32 h);
@@ -14809,9 +14780,6 @@ void func_8006AFE0(void) {
     D_800B6E58 = 99;
 }
 
-extern u8 D_800B6768;
-extern u8 D_800BD984[];
-
 void func_8006AFFC(u8 c) {
     D_800B6768 = (D_800B6768 + 1) % 16;
     D_800BD984[D_800B6768] = c;
@@ -14959,9 +14927,7 @@ void func_8006C298(void) {
     }
 }
 
-extern volatile s32 D_800B6FE8[];
 extern s16 D_800B6DC8;
-extern u16 D_8009B468[];
 
 void func_8006C3DC(void) {
     if ((D_8009B468[1] & D_800B6FE8[D_800B6DC8]) || (D_8009B468[4] & D_800B6FE8[D_800B6DC8])) {
@@ -16251,7 +16217,6 @@ void func_800720E4(void) {
 }
 
 extern char D_800939D8[];
-extern u16 D_8009B470;
 extern volatile s16 D_800B73D8;
 extern s16 D_800B72A0;
 extern void func_80024124(void);

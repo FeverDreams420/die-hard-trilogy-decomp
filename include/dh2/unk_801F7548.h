@@ -11,7 +11,8 @@ typedef struct {
 
 /* First part of the data of the tasks in unk17C. */
 typedef struct {
-    u8 pad0[0x10];
+    SVECTOR pos;
+    u8 pad8[8];
     u8 unk10;
     u8 unk11;
     u8 unk12;
