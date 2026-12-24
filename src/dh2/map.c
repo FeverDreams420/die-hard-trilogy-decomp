@@ -931,10 +931,6 @@ INCLUDE_ASM("asm/dh2/nonmatchings/map", func_80020E50);
 
 INCLUDE_RODATA("asm/dh2/nonmatchings/map", jtbl_80087FA0);
 
-INCLUDE_RODATA("asm/dh2/nonmatchings/map", D_80088098);
-
-INCLUDE_RODATA("asm/dh2/nonmatchings/map", D_800880B8);
-
 extern SVECTOR D_800B7158;
 
 void func_80021380(s16 x, s16 y, s16 z) {
@@ -1308,8 +1304,6 @@ void func_80022528(void) {
     D_800B7140 = p;
 }
 
-INCLUDE_ASM("asm/dh2/nonmatchings/map", func_800226B0);
-
 typedef struct {
     u32 tag;
     u32 code[15];
@@ -1335,6 +1329,58 @@ typedef struct {
 
 extern volatile s16 D_800B73D8;
 extern MapScreen D_801F9884[];
+
+extern s16 D_800B6430;
+extern s16 D_800B63B4;
+extern s16 D_800B63B6;
+extern s16 D_800B63B8;
+extern volatile s16 D_800B6F80;
+extern volatile s16 D_800B7400;
+extern s16 D_800B6F10;
+extern s32 D_800B6434;
+
+void func_800226B0(void) {
+    s16 i;
+    RECT r[4] = { { 0, 0, 512, -1 }, { 512, 0, 512, -1 }, { 0, 0, 320, -1 }, { 320, 0, 320, -1 } };
+
+    if (D_800B7370->unk178A != 0) {
+        r[3].h = r[2].h = r[1].h = r[0].h = 240;
+    } else {
+        r[3].h = r[2].h = r[1].h = r[0].h = 256;
+    }
+    i = 4;
+    while (i-- != 0) {
+        D_801F9884[i].env.dtd = 1;
+        D_801F9884[i].env.isbg = 1;
+        if (D_800B6430 != 0) {
+            D_801F9884[i].env.r0 = 0;
+            D_801F9884[i].env.g0 = 0;
+            D_801F9884[i].env.b0 = 0;
+        } else {
+            D_801F9884[i].env.r0 = D_800B63B4;
+            D_801F9884[i].env.g0 = D_800B63B6;
+            D_801F9884[i].env.b0 = D_800B63B8;
+        }
+        D_801F9884[i].env.tw.x = 0;
+        D_801F9884[i].env.tw.y = 0;
+        D_801F9884[i].env.tw.w = 255;
+        D_801F9884[i].env.tw.h = 255;
+        D_801F9884[i].env.clip.x = r[i].x;
+        D_801F9884[i].env.clip.y = r[i].y;
+        D_801F9884[i].env.clip.w = r[i].w;
+        D_801F9884[i].env.clip.h = r[i].h;
+        D_801F9884[i].env.ofs[0] = r[i].x;
+        D_801F9884[i].env.ofs[1] = r[i].y;
+    }
+    D_800B73D8 = 1;
+    D_800B7400 = 0;
+    D_800B6F80 = 0;
+    D_800B6F10 = 0;
+    D_800B6434 = 0;
+}
+
+INCLUDE_RODATA("asm/dh2/nonmatchings/map", D_800880B8);
+
 void func_800863D0(s32 a, s32 b);
 
 void func_80022974(void) {
