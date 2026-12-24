@@ -52,7 +52,7 @@ typedef struct {
     SVECTOR v[16];
     u8 pad80[0x80];
     u32 len;
-    u8 pad104[4];
+    s32 unk104;
     s16 unk108[16];
     u8 pad128[0x84];
 } Unk800462F0_Mesh;
@@ -862,8 +862,6 @@ void func_8002087C(void) {
     func_80020874();
 }
 
-INCLUDE_ASM("asm/dh2/nonmatchings/map", func_8002090C);
-
 typedef struct {
     s16 x, y, z;
     s16 pad6;
@@ -878,6 +876,7 @@ typedef struct {
     s16 pad132;
     u32 t;
     s16 mesh;
+    s16 unk13A;
 } Unk80020AFC;
 
 extern struct Task *volatile D_801F7544;
@@ -887,6 +886,37 @@ extern SVECTOR D_800B72E8;
 void func_8003E550(Unk800462F0_Mesh *m, u32 t, s32 a, SVECTOR *pos, SVECTOR *ang);
 void func_80025004(SVECTOR *rot, SVECTOR *v, SVECTOR *base, SVECTOR *out);
 void func_80024B8C(Unk8002A35C *from, Unk8002A35C *to, Unk8002A35C *out);
+
+void func_8002090C(Unk80020AFC *p, SVECTOR *d) {
+    u8 unused[8];
+    s16 i;
+    SVECTOR v = D_800B61F4;
+
+    if (p->unk13A == 0) {
+        p->idx = 0;
+        p->unk13A = -1;
+        D_800B71B8[p->mesh].unk104 = 0;
+        func_8003E550(&D_800B71B8[p->mesh], 0, 1, (SVECTOR *)p, &p->ang);
+        p->x += d->vx;
+        p->z += d->vz;
+        func_80025004(&p->ang, &v, (SVECTOR *)&D_800B67D0, &D_800B72E8);
+        i = 15;
+        do {
+            (p->hist + i)->vx = p->x;
+            (p->hist + i)->vy = p->y;
+            (p->hist + i)->vz = p->z;
+            (p->rhist + i)->vx = D_800B72E8.vx;
+            (p->rhist + i)->vy = D_800B72E8.vy;
+            (p->rhist + i)->vz = D_800B72E8.vz;
+        } while (i--);
+        p->X = p->x * 16;
+        p->Y = p->y * 16;
+        p->Z = p->z * 16;
+        p->rot.vx = D_800B72E8.vx * 16;
+        p->rot.vy = D_800B72E8.vy * 16;
+        p->rot.vz = D_800B72E8.vz * 16;
+    }
+}
 
 void func_80020AFC(Unk80020AFC *p, SVECTOR *d) {
     u8 unused[8];
@@ -994,6 +1024,8 @@ typedef struct {
     s16 unk12;
     u8 pad14[0xEC];
     s32 len;
+    u8 pad104[0xA4];
+    s16 kind;
 } Unk800B7318;
 
 typedef struct {
@@ -1202,7 +1234,7 @@ extern Unk8002A35C D_800B67D0;
 extern SVECTOR D_800B7158;
 extern SVECTOR D_800B6ED8;
 void func_80020E50(void *);
-void func_8002090C(void *, Unk8002A35C *);
+void func_8002090C(Unk80020AFC *, SVECTOR *);
 void func_80021EDC(void);
 
 typedef struct {
@@ -1264,7 +1296,7 @@ void func_8002225C(void) {
     D_800B6ED8.vx = D_800B67D0.x;
     D_800B6ED8.vy = D_800B67D0.y;
     D_800B6ED8.vz = D_800B67D0.z;
-    func_8002090C(p->unk10, &D_800B67D0);
+    func_8002090C((Unk80020AFC *)p->unk10, (SVECTOR *)&D_800B67D0);
     if (D_800B6DE0->func == D_800B7350) {
         TRAP();
     } else {
