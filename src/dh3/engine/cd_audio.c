@@ -7,6 +7,7 @@
 #include "dh3/engine/cd_audio.h"
 #include "dh3/engine/system.h"
 #include "dh3/engine/volume.h"
+#include "dh3/gfx/anim.h"
 #include "dh3/level/level_setup.h"
 #include "dh3/ui/results.h"
 

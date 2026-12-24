@@ -248,6 +248,16 @@ typedef struct {
 } Unk800936C4;
 
 typedef struct {
+    u16 unk0;
+    u16 unk2;
+    u16 unk4;
+    u16 unk6;
+    u16 unk8;
+    u8 unkA;
+    u8 padB;
+} Unk800928CC;
+
+typedef struct {
     void (*func)();
     s16 unk4;
     s16 unk6;
