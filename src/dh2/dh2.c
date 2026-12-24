@@ -9175,8 +9175,11 @@ typedef struct {
     s16 unk12;
     s16 unk14;
     s16 unk16;
-    u8 pad18[8];
+    struct Task *task;
+    s32 id;
     s16 unk20;
+    s16 unk22;
+    s16 unk24;
 } Unk8015EB3C;
 
 typedef struct {
@@ -14152,7 +14155,52 @@ s16 func_8005E250(Unk8005E250 *obj, s16 dstep, s16 step, s16 y) {
 
 INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_8005E3EC);
 
-INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_8005E6F4);
+typedef struct {
+    s16 x;
+    s16 y;
+    s16 z;
+    s16 pad6;
+    s16 unk8;
+    u8 padA[0x16C];
+    s16 unk176;
+    s16 unk178;
+    s16 unk17A;
+    s16 unk17C;
+    s16 unk17E;
+} Unk8005E6F4;
+
+extern void func_8005E3EC();
+extern void func_80066168();
+
+void func_8005E6F4(Unk80048064 *f) {
+    struct Task *t = (struct Task *)func_8007307C(func_8005E3EC, 0x10, 0x180);
+    Unk8005E6F4 *d;
+
+    if (t == NULL) {
+        return;
+    }
+    d = (Unk8005E6F4 *)t->vals;
+    func_8003E6F4((Unk8004D4A0 *)f, &D_800B72E8);
+    d->x = D_800B72E8.vx;
+    d->y = D_800B72E8.vy;
+    d->z = D_800B72E8.vz;
+    d->unk17E = 0;
+    d->unk17A = d->y;
+    func_8003EB60(&D_800B72E8);
+    d->unk17C = D_800B72E8.vy;
+    d->unk176 = -1;
+    d->unk178 = 0x40;
+    func_8005E250((Unk8005E250 *)d, 0x40, 0x40, d->unk17A);
+    d->unk8 = 0;
+    D_8015EB3C.unk2 = 0;
+    D_8015EB3C.unk4 = 0;
+    D_8015EB3C.unk6 = 0x400;
+    D_8015EB3C.unk8 = 0x35;
+    D_8015EB3C.task = t;
+    D_8015EB3C.id = t->id;
+    D_8015EB3C.unk24 = 1;
+    func_80066B70(&D_8015EB3C, (s32)func_80066168);
+}
 
 int func_8005E828(int a, int b, int c) {
     int t;
