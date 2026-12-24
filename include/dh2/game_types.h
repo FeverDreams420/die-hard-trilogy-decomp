@@ -8,6 +8,20 @@
 typedef struct {
     s16 unk0;
     s16 unk2;
+    s16 unk4;
+    s16 unk6;
+    s16 unk8;
+    s16 unkA;
+    s16 unkC;
+    s16 unkE;
+    s16 unk10;
+    s16 unk12;
+    s16 unk14;
+} Unk800B6F00;
+
+typedef struct {
+    s16 unk0;
+    s16 unk2;
 } Unk8003BA6C_Data;
 
 typedef struct {
@@ -30,5 +44,17 @@ typedef struct {
     s16 unk178C;
     s16 unk178E;
 } Unk800B7370;
+
+typedef struct {
+    u8 pad0[0x1C];
+    void *unk1C;
+    s16 unk20[7];
+    s16 unk2E[7];
+    s16 unk3C;
+    s16 pad3E;
+    s16 unk40;
+    s16 pad42;
+    s16 unk44;
+} Unk8006C64C;
 
 #endif /* DH2_GAME_TYPES_H */
