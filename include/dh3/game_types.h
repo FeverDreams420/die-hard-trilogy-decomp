@@ -63,6 +63,19 @@ typedef struct {
 } Unk80021854_Prim;
 
 typedef struct {
+    u8 pad0[0x10];
+    VECTOR pos;
+} Unk80021FC4_Src;
+
+typedef struct {
+    u8 pad0[0x1C];
+    SVECTOR rot;
+    SVECTOR vel;
+    u8 pad2C[0x46];
+    s16 unk72;
+} Unk80021FC4;
+
+typedef struct {
     u8 pad0[8];
     s16 unk8;
     u8 padA[4];
@@ -180,6 +193,20 @@ typedef struct {
 } Unk8018CDD4;
 
 typedef struct {
+    s32 v[4];
+    s32 tex;
+    s32 next;
+    s32 unk18;
+} Unk8002BFF4_Prim;
+
+typedef struct {
+    s32 base;
+    u16 unk4;
+    u16 pad6;
+    Unk8002BFF4_Prim prims[1];
+} Unk8002BFF4_Model;
+
+typedef struct {
     u16 unk0;
     u16 unk2;
     u8 pad4[4];
@@ -213,6 +240,37 @@ typedef struct {
     s32 targetX;
     s32 targetZ;
 } Unk800B8540;
+
+typedef struct {
+    u8 pad0[0x10];
+    VECTOR unk10;
+    s16 pad20;
+    s16 unk22;
+    u8 pad24[0x2C];
+    s32 unk50;
+    s32 unk54;
+    s32 unk58;
+    u8 pad5C[0xB8];
+    s16 unk114;
+    u8 pad116[0x38];
+    u16 unk14E;
+    u8 pad150[0xA];
+    s16 unk15A;
+    s16 unk15C;
+    s16 unk15E;
+    u8 pad160[0xA];
+    s16 unk16A;
+    s16 pad16C;
+    s16 unk16E;
+    u8 pad170[0x2E];
+    s16 unk19E;
+    u8 pad1A0[4];
+    s16 unk1A4;
+    s16 unk1A6;
+    s16 unk1A8;
+    u8 pad1AA[0x22];
+    s16 unk1CC;
+} Unk80040450;
 
 typedef struct {
     u8 pad0[4];
@@ -291,6 +349,11 @@ typedef struct {
     u16 unk1C;
     u16 unk1E;
 } Anim;
+
+typedef struct {
+    s32 unk0;
+    u8 pad4[0xC];
+} Unk801984F4;
 
 typedef struct {
     u8 pad0[0x1C];

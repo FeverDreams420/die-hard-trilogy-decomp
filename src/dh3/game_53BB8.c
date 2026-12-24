@@ -12,6 +12,7 @@
 #include "dh3/game_6B424.h"
 #include "dh3/game_6DE04.h"
 #include "dh3/gfx/flat_poly.h"
+#include "dh3/level/level_setup.h"
 #include "dh3/ui/results.h"
 #include "dh3/ui/text.h"
 
