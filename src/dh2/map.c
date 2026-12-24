@@ -264,7 +264,6 @@ extern long SetRCnt(unsigned long spec, unsigned short target, long mode);
 extern long StartRCnt(unsigned long spec);
 extern long ResetRCnt(unsigned long spec);
 extern long D_800B6ED0;
-extern s16 D_800B63DC;
 long func_80024314();
 
 void func_8001EA84(void) {
@@ -282,11 +281,7 @@ void func_8001EA84(void) {
     }
 }
 
-extern s16 D_800B63DC;
-extern long D_800B6ED0;
 extern long DisableEvent(long event);
-extern void func_8007FD1C(void);
-extern void func_8007FFB4(void);
 
 void func_8001EB30(void) {
     if (D_800B63DC != 0) {
@@ -315,8 +310,6 @@ void func_8001EB8C(void) {
     D_800B6F50.vz = D_800B6E00.vz;
 }
 
-extern SVECTOR D_800B6F28;
-extern SVECTOR D_800B6F50;
 void func_8001ED90();
 
 void func_8001EC38(void) {
@@ -343,8 +336,6 @@ void func_8001EC38(void) {
     D_800B6E00.vy = pos.vy;
     D_800B6E00.vz = pos.vz;
 }
-
-extern s16 D_800B70D0;
 
 void func_8001ED4C(void) {
     SetRotMatrix(&D_80169F78);
@@ -532,11 +523,8 @@ s32 func_8001FD90(Unk80020030_Prim *p, SVECTOR *pos, SVECTOR *ang, s16 flag) {
 }
 
 extern VECTOR D_80087F80;
-extern SVECTOR D_800B72C0;
 extern s32 D_800B63A8;
-extern Unk8002A35C D_800B67D0;
 extern s32 D_800B6F30;
-extern MATRIX *func_8002702C(SVECTOR *r, MATRIX *m);
 extern void func_80030E08(Unk80020030_Prim *p);
 
 s32 func_80020030(Unk80020030_Prim *p, SVECTOR *pos, SVECTOR *ang) {
@@ -624,10 +612,8 @@ s32 func_80020278(void *bank, s16 n) {
     return (s32)p;
 }
 
-extern s32 *D_800B71F0;
 s32 func_80024F60(s32 size);
 s32 func_80020278(void *, s16);
-u32 func_80072780(void *data, s16 i);
 
 typedef struct {
     s16 unk0;
@@ -660,9 +646,7 @@ void func_80020444(void) {
 }
 
 extern u8 D_801F9664[];
-extern s32 *D_800B71F0;
 extern Unk800B7398 *D_800B7398;
-s32 func_80024F60(s32 size);
 void func_80020444(void);
 
 typedef struct {
@@ -708,7 +692,6 @@ void func_80020634(void) {
     func_8007583C();
 }
 
-extern SVECTOR D_800B72C0;
 extern void func_80024C98(MATRIX *m);
 
 void func_8002069C(void) {
@@ -723,11 +706,8 @@ void func_8002069C(void) {
     SetTransMatrix(&D_80169F78);
 }
 
-extern SVECTOR D_800B6C28;
-extern SVECTOR D_800B72C0;
 extern s16 D_800B7010;
 MATRIX *func_80027674(SVECTOR *rot, MATRIX *m);
-extern void func_80024C98(MATRIX *m);
 
 void func_80020770(void) {
     D_800B72C0.vx = -D_800B6C28.vx;
@@ -887,8 +867,6 @@ void func_80021414(s16 x, s16 y, s16 z) {
     D_800B6ED8.vz = func_80025570(D_800B6ED8.vz, z, 1);
 }
 
-s32 func_80025B40(s32 x);
-
 void func_800214A8(s32 angle) {
     s16 scale = 0x1000 - ((D_800B71C0 - 0x100) << 12) / 0x300;
 
@@ -910,7 +888,6 @@ typedef struct {
     s32 unk16C;
 } Unk80021780;
 
-extern struct Task *volatile D_801F7544;
 void func_800214A8(s32 arg);
 void func_80021624(s32 arg);
 
@@ -952,7 +929,6 @@ typedef struct {
 } Unk800217DC;
 
 extern Unk800B7318 *D_800B7318;
-s16 func_80072734(s16 a, s16 b, s32 t);
 
 void func_800217DC(void) {
     Unk800217DC *p = (Unk800217DC *)D_801F7544->vals;
@@ -1165,7 +1141,6 @@ typedef struct {
 extern Unk800968F8 D_800968F8[];
 extern s16 D_800B6C90;
 extern s16 D_800B6BF0;
-extern s16 D_800B72A0;
 extern u8 D_800B63E4[];
 void func_800645A8(void);
 void func_80076EF4();
@@ -1233,10 +1208,6 @@ void func_80021EDC(void) {
     }
 }
 
-extern Unk8002A35C D_800B67D0;
-extern SVECTOR D_800B7158;
-extern SVECTOR D_800B6ED8;
-void func_80020E50(void *);
 void func_8002090C(Unk80020AFC *, SVECTOR *);
 void func_80021EDC(void);
 
@@ -1265,7 +1236,6 @@ typedef struct {
     s16 unk190;
 } Unk8002225C;
 
-extern s16 D_800B6C90;
 extern s16 D_800B6F98;
 
 void func_8002225C(void) {
@@ -1314,8 +1284,6 @@ void func_800223A0(void) {
     D_800B72E0 = -1;
     D_800B7088 = 0;
 }
-
-extern s16 D_800B6FD8;
 
 void func_800223BC(void) {
     func_8001EB30();
@@ -1381,7 +1349,6 @@ typedef struct {
     u8 pad5C[0x14];
 } MapScreen;
 
-extern volatile s16 D_800B73D8;
 extern MapScreen D_801F9884[];
 
 extern s16 D_800B6430;
@@ -1540,14 +1507,10 @@ extern s16 D_800B7078;
 extern s16 D_800B7380;
 extern s16 D_800B71E0;
 extern s16 D_800B7388;
-extern volatile s16 D_800B6F80;
-extern volatile s16 D_800B7400;
 extern s16 D_800B7308;
 extern s16 D_800B6EA0;
 extern u16 D_800B73C0;
 extern u32 *D_800B7060;
-extern u8 *D_800B6B90;
-extern u8 *D_800B6B28;
 extern s32 D_800B63A0;
 extern s32 D_800B63C0;
 extern void FntFlush(s32 id);
@@ -1642,7 +1605,6 @@ void func_80070CFC(void);
 void func_80070D90(void);
 void func_80072094(void);
 void func_800725EC(void);
-void func_800645A8(void);
 void func_8003DBC4(void);
 void func_800665E4(void);
 void func_80071F20(void);

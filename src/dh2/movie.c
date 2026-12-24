@@ -311,7 +311,6 @@ s32 func_80078410(void) {
 
 INCLUDE_ASM("asm/dh2/nonmatchings/movie", func_80078430);
 
-
 void func_8007870C(void) {
     u8 param[4];
 
@@ -328,11 +327,8 @@ extern s16 D_800B6CB8;
 extern RECT D_800B67E8;
 extern s32 func_800782E8(Unk800527E8 *dec);
 extern void func_8007836C(void);
-extern void func_8007870C(void);
-extern void func_800789FC(void);
 
 extern s16 D_800B72E0;
-
 
 void func_8007876C(void) {
     Unk8005231C *movie = (Unk8005231C *)D_800B6DE0->vals;
@@ -513,7 +509,6 @@ int func_80078AE4(void) {
     printf(D_800B67F0);
     return 1;
 }
-
 
 void func_80078D70(void) {
     u8 result[8];
