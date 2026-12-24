@@ -9641,7 +9641,21 @@ void func_800452A4(s16 x, s16 z, s32 c, s16 d) {
     func_800451B4((x << 9) | 0x100, (z << 9) | 0x100, c, d);
 }
 
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_800452E0);
+s32 func_800452E0(void) {
+    Unk800B659C *p = D_800B659C;
+    s16 ax = ABS(p->unkA4);
+    s16 az = ABS(p->unkA8);
+
+    if (ax > az) {
+        p->unkA8 = 0;
+        if (p->unkA4 < 0) {
+            return 0x400;
+        }
+        return 0xC00;
+    }
+    p->unkA4 = 0;
+    return p->unkA8 < 0 ? 0x800 : 0;
+}
 
 typedef struct {
     u8 pad0[0xA4];
