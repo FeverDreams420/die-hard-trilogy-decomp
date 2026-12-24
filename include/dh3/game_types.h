@@ -36,6 +36,29 @@ typedef struct {
 } Unk800B6614;
 
 typedef struct {
+    u8 u0;
+    u8 v0;
+    u16 clut;
+    u8 u1;
+    u8 v1;
+    u16 tpage0;
+    u8 u2;
+    u8 v2;
+    u8 u3;
+    u8 v3;
+    u8 u1b;
+    u8 v1b;
+    u16 tpage2;
+    u8 u1c;
+    u8 v1c;
+    u16 tpage1;
+    u16 clut2;
+    u8 cx;
+    u8 cy;
+    u16 cluts[8];
+} Unk8018CDD4;
+
+typedef struct {
     s16 unk0;
     s16 unk2;
 } Unk8003BA6C_Data;

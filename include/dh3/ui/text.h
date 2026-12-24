@@ -6,8 +6,10 @@
 #include "common.h"
 
 extern u16 D_80097300;
+extern u16 D_8009730A;
 extern u16 D_8009730E;
 extern u8 D_8009B5BC[];
+extern s16 D_800B5A7C;
 
 extern void func_80075270(void);
 extern void func_80075308(void);
