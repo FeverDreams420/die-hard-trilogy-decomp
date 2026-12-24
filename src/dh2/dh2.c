@@ -8333,11 +8333,94 @@ void func_80048414(Unk80047F84 *o) {
     o->unk10 = t;
 }
 
-INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_80048584);
+typedef struct {
+    u8 pad0[0x10];
+    s16 unk10;
+    s16 unk12;
+    s16 unk14;
+    u8 pad16[0x226];
+    SVECTOR *unk23C;
+    s32 unk240;
+    u8 pad244[0x160];
+    struct Task *unk3A4;
+} Unk80048584_T;
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/dh2", D_800B6590);
+typedef struct {
+    u8 pad0[0x24];
+    s16 unk24;
+    u8 pad26[4];
+    s16 unk2A;
+} Unk80048584;
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/dh2", D_800B6598);
+extern struct Task *D_801F7540[];
+extern s16 D_800B6E92;
+void func_800621F0(Unk8002A35C *pos);
+void func_80060AEC(SVECTOR *pos, SVECTOR *vel, struct Task *owner, s32 arg3, s16 arg4, s16 arg5, struct Task *arg6);
+void func_800618D0(SVECTOR *pos, SVECTOR *rot, struct Task *owner, s32 a3, s16 a4);
+
+void func_80048584(Unk80048584 *o) {
+    SVECTOR a;
+    SVECTOR b;
+    SVECTOR rot;
+    SVECTOR off = { -200, -100, 200 };
+    SVECTOR vel;
+    SVECTOR v = { 0, 0, 80 };
+    Unk80048584_T *t;
+    s32 d;
+
+    if ((u32)D_801F7540[2] < 8) {
+        return;
+    }
+    t = (Unk80048584_T *)D_801F7540[2]->vals;
+    D_800B72E8.vx = 0;
+    D_800B72E8.vz = 0;
+    D_800B72E8.vy = -D_800B6E92;
+    switch (o->unk24) {
+    case 4:
+        break;
+    case 2:
+        off.vx = 200;
+        break;
+    }
+    if (o->unk24 != 4) {
+        o->unk2A = 1;
+    }
+    off.vx = -160;
+    func_80024F70(&D_800B72E8, &off, &D_800B6E00, &a);
+    if (t->unk23C != NULL) {
+        d = func_80025634(&a, t->unk23C);
+    } else if (t->unk240 != 0) {
+        func_8003E6F4((Unk8004D4A0 *)t->unk240, &D_800B72E8);
+        d = func_80025634(&a, &D_800B72E8);
+    } else {
+        d = 0x2000;
+    }
+    D_800B72E8.vx = t->unk10;
+    D_800B72E8.vy = t->unk12;
+    D_800B72E8.vz = t->unk14;
+    func_80025860(&D_800B72E8);
+    b.vx = D_800B6E00.vx + ((D_800B72E8.vx * d) >> 12);
+    b.vy = D_800B6E00.vy + ((D_800B72E8.vy * d) >> 12);
+    b.vz = D_800B6E00.vz + ((D_800B72E8.vz * d) >> 12);
+    func_80024B8C((Unk8002A35C *)&b, (Unk8002A35C *)&a, (Unk8002A35C *)&rot);
+    if (o->unk24 == 4) {
+        if (o->unk2A == 3) {
+            func_800618D0(&a, &rot, t->unk3A4, t->unk240, d);
+        } else {
+            func_800621F0((Unk8002A35C *)&b);
+        }
+        return;
+    }
+    switch (o->unk2A) {
+    case 1:
+        func_80025004(&rot, &v, (SVECTOR *)&D_800B67D0, &vel);
+        func_80060AEC(&a, &vel, t->unk3A4, t->unk240, d, -1, 0);
+        break;
+    case 3:
+        func_800618D0(&a, &rot, t->unk3A4, t->unk240, d);
+        break;
+    }
+}
 
 typedef struct {
     s16 x;
