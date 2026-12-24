@@ -1,14 +1,87 @@
 #include "common.h"
-#include "gte.h"
-#include "psyq/libspu.h"
+#include "psyq/libapi.h"
+#include "psyq/libcd.h"
+#include "psyq/libetc.h"
 #include "psyq/libgpu.h"
+#include "psyq/libgte.h"
+#include "psyq/strings.h"
 #include "task.h"
-#include "dh1/functions.h"
-#include "dh1/globals.h"
-#include "dh1/libs.h"
+#include "dh1/collision.h"
+#include "dh1/dh1.h"
+#include "dh1/dh1_2.h"
+#include "dh1/dh1_2c.h"
+#include "dh1/dh1_2e.h"
+#include "dh1/dh1_2f.h"
+#include "dh1/draw.h"
+#include "dh1/draw_2.h"
+#include "dh1/end.h"
+#include "dh1/end_3.h"
+#include "dh1/gun.h"
+#include "dh1/level_load.h"
+#include "dh1/main.h"
 #include "dh1/prim.h"
+#include "dh1/psyq.h"
 #include "dh1/state.h"
-#include "dh1/vec.h"
+
+extern char D_8007A7C8[];
+extern char D_8007A7D4[];
+extern char D_8007A83C[];
+extern u16 D_800A29EC;
+extern u16 D_800A29EE;
+extern s16 D_800A29F0;
+extern s16 D_800A29F2;
+extern s16 D_800A29F4;
+extern s32 D_800A2F8C;
+extern s32 D_800A2FCC;
+extern s16 D_800A3024;
+extern u32 D_800A314C;
+extern long D_800A31AC;
+extern s16 D_800A3234;
+extern s32 D_800A32A4;
+extern u8 *D_800A3384[];
+extern s16 D_800A33A4;
+extern s16 D_800A33BC;
+extern s16 D_800A33D4;
+extern s16 D_800A3404;
+extern s16 D_800A3424;
+extern s16 D_800A3444;
+extern struct Task D_800A61F0[];
+extern s32 D_800A79CC;
+extern u8 D_800C38E8[];
+extern s16 D_801C1F04[];
+extern s16 D_801C2034[];
+extern u8 D_801C2058[];
+extern u8 D_801D7330[][4];
+extern u8 D_801D74C0[];
+extern u8 D_801E20A0[];
+extern u8 D_801E74C0[];
+extern u8 D_801F20A0[];
+extern u8 D_801F75A4[];
+extern u8 D_801F7624[];
+extern u8 D_801F76A4[];
+extern u8 *D_801F7724[];
+extern u8 *D_801F7924[];
+extern u8 *D_801F7B24[];
+extern Unk8003BA6C_Task *D_801F7D30;
+extern Unk8003BA6C_Task *D_801F7D40;
+extern Unk8003BA6C_Task *D_801F7D4C;
+
+/* src/dh1/main.c */
+void func_8001E80C(void);
+void func_8001EBD4(void);
+void func_8001EC50(void);
+void func_8001F0F8(void);
+void func_8001F37C(void);
+void func_8001F970(void);
+void func_8001FC20(void);
+void func_8001FCB0(void);
+long func_8001FE30();
+void func_8001FEBC(void);
+void func_8001FF14(void);
+int func_8002014C(void);
+void func_800204F0(void);
+void func_80020704(void);
+void func_80020E38(s16 ofsx, s16 ofsy, u8 isbg, s16 x, s16 y, s16 w, s16 h);
 
 #define setRGB0(p, _r0, _g0, _b0) ((p)->r0 = _r0, (p)->g0 = _g0, (p)->b0 = _b0)
 #define setShadeTex(p, tge) ((tge) ? setcode(p, getcode(p) | 1) : setcode(p, getcode(p) & ~1))

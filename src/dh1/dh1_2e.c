@@ -1,18 +1,97 @@
 #include "common.h"
-#include "gte.h"
-#include "psyq/libspu.h"
-#include "psyq/libgte.h"
+#include "psyq/libcd.h"
+#include "psyq/libetc.h"
 #include "psyq/libgpu.h"
+#include "psyq/libgte.h"
+#include "psyq/libpress.h"
+#include "psyq/libspu.h"
 #include "task.h"
 #include "dh1/cd.h"
-#include "dh1/functions.h"
-#include "dh1/globals.h"
-#include "dh1/libs.h"
+#include "dh1/collision.h"
+#include "dh1/dh1.h"
+#include "dh1/dh1_2.h"
+#include "dh1/dh1_2c.h"
+#include "dh1/dh1_2e.h"
+#include "dh1/dh1_2f.h"
+#include "dh1/draw.h"
+#include "dh1/draw_2.h"
+#include "dh1/end.h"
+#include "dh1/end_3.h"
+#include "dh1/level_load.h"
+#include "dh1/main.h"
+#include "dh1/name_entry.h"
 #include "dh1/object.h"
 #include "dh1/prim.h"
+#include "dh1/psyq.h"
 #include "dh1/state.h"
 #include "dh1/vec.h"
 #include "dh1/world.h"
+
+extern char D_8007B034[];
+extern char D_8007B040[];
+extern s16 D_80080CD8[];
+extern s16 D_80080D38[][4];
+extern u8 D_80080DA0[4][4];
+extern u16 D_80080DB0[];
+extern struct {
+    s16 model;
+    s16 pad;
+} D_80080E30[];
+extern s16 D_80080E32[];
+extern s16 D_80080E68[];
+extern s16 D_80080E78[];
+extern void (*D_80080EF4[])(void);
+extern u8 D_800A2ACC[];
+extern u8 D_800A2AD0[];
+extern u16 D_800A2AE0;
+extern RECT D_800A2B0C;
+extern RECT D_800A2B14;
+extern RECT D_800A2B1C;
+extern void *D_800A3094;
+extern s16 D_800A320C;
+extern u16 D_800A33DC;
+extern u16 D_801C0986;
+extern u16 D_801C098A;
+extern s32 D_801C0A54;
+extern u16 D_801C0A5C;
+extern u16 D_801C0A60;
+extern s32 D_801C0A74;
+extern s32 D_801C0B08;
+extern u16 D_801C0B10;
+extern u16 D_801C0B14;
+extern s32 D_801C0B2C;
+extern void *D_801F7D5C;
+extern void *D_801F7D60;
+extern void *D_801F7D7C;
+extern char D_801F97D4[];
+extern u16 D_801F9EE6;
+
+void func_80044470(void);
+void func_8004475C(void);
+void func_80044B74(void);
+void func_8004525C(void);
+void func_80045478(void);
+void func_8004667C(void);
+void func_80046ED4(void);
+void func_800483C8(void);
+void func_800487B4(void);
+s16 func_80048BD4(Unk80045164 *obj);
+void func_800492F8(SVECTOR *pos);
+s32 func_800493D0();
+void func_80049744(Obj80047314 *obj);
+void func_80049C9C();
+void func_8004BE44();
+s16 func_8004BE4C(void *item);
+void func_8004BED8(s16 i);
+void func_8004BFB8(void);
+void func_8004E04C();
+void func_80050A98(void);
+void func_80051AC0(void);
+void func_80051DF8(Unk80022D60_Face *f, SVECTOR *rot, VECTOR *scale);
+void func_80052C14(void);
+void func_80052E88(void);
+void func_800534E0(void);
+void func_80053538();
 
 INCLUDE_DATA("asm/dh1/nonmatchings/dh1_2e", D_80080CD8);
 INCLUDE_DATA("asm/dh1/nonmatchings/dh1_2e", D_80080D38);

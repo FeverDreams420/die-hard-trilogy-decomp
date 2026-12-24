@@ -1,18 +1,55 @@
 #include "common.h"
-#include "gte.h"
-#include "psyq/libspu.h"
-#include "psyq/libgte.h"
+#include "psyq/libetc.h"
 #include "psyq/libgpu.h"
+#include "psyq/libgte.h"
 #include "task.h"
-#include "dh1/functions.h"
-#include "dh1/globals.h"
-#include "dh1/libs.h"
+#include "dh1/dh1.h"
+#include "dh1/dh1_2.h"
+#include "dh1/dh1_2e.h"
+#include "dh1/dh1_2f.h"
+#include "dh1/dh1_3.h"
+#include "dh1/draw.h"
+#include "dh1/draw_2.h"
+#include "dh1/end.h"
+#include "dh1/end_3.h"
+#include "dh1/level_load.h"
+#include "dh1/main.h"
 #include "dh1/menu.h"
+#include "dh1/name_entry.h"
 #include "dh1/object.h"
 #include "dh1/prim.h"
-#include "dh1/state.h"
+#include "dh1/psyq.h"
 #include "dh1/vec.h"
 #include "dh1/world.h"
+
+extern VECTOR D_8007B060;
+extern char D_8007B070[];
+extern char D_8007B090[];
+extern u8 D_80084B64[];
+extern u8 D_80084C74[];
+extern u8 D_80084D84[];
+extern s32 D_80084DD0[];
+extern u8 D_80084E94[];
+extern u8 D_80084FA4[];
+extern u8 D_800850B4[];
+extern u16 D_8008523C[];
+extern SVECTOR D_800A2B24;
+extern char D_800A2B2C[];
+extern char D_800A2B30[];
+extern s16 D_800A3354;
+extern s16 D_800A3494;
+extern s32 D_800A8034[];
+extern u8 *D_800A8038;
+extern u8 *D_800A8040;
+extern u8 *D_800A8044;
+extern u8 *D_800A8048;
+extern u8 *D_800A804C;
+extern u8 *D_800A8050;
+extern char D_801C1B8C[];
+extern s8 D_801FC098[];
+extern u8 D_801FC0B8;
+
+void func_80056A64(void);
 
 INCLUDE_DATA("asm/dh1/nonmatchings/dh1_2f", D_80080F24);
 INCLUDE_DATA("asm/dh1/nonmatchings/dh1_2f", D_80084B64);

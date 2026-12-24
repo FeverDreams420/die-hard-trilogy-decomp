@@ -1,15 +1,50 @@
 #include "common.h"
-#include "gte.h"
-#include "psyq/libspu.h"
+#include "psyq/libcd.h"
+#include "psyq/libetc.h"
+#include "psyq/libgpu.h"
 #include "psyq/libgte.h"
+#include "psyq/libspu.h"
+#include "psyq/stdio.h"
 #include "task.h"
 #include "dh1/cd.h"
-#include "dh1/functions.h"
-#include "dh1/globals.h"
-#include "dh1/libs.h"
+#include "dh1/collision.h"
+#include "dh1/dh1.h"
+#include "dh1/dh1_2.h"
+#include "dh1/dh1_2c.h"
+#include "dh1/dh1_2e.h"
+#include "dh1/dh1_2f.h"
+#include "dh1/draw.h"
+#include "dh1/draw_2.h"
+#include "dh1/end.h"
+#include "dh1/end_3.h"
+#include "dh1/gun.h"
+#include "dh1/level_load.h"
+#include "dh1/main.h"
+#include "dh1/name_entry.h"
 #include "dh1/object.h"
+#include "dh1/psyq.h"
 #include "dh1/vec.h"
 #include "dh1/world.h"
+
+extern char D_8007ABFC[];
+extern char D_8007AC20[];
+extern char D_8007AC34[];
+extern char D_8007AC48[];
+extern s16 D_800809E4[];
+extern volatile s16 D_800A2F84;
+extern volatile s16 D_800A2F94;
+extern s16 D_800A2FA4;
+extern u16 *D_800A3004;
+extern u16 D_800A30BC;
+extern volatile s16 D_800A3124;
+extern u32 *D_800A3254;
+extern volatile s16 D_800A334C;
+extern u16 D_800A3434;
+extern volatile s16 D_800A345C;
+extern volatile s16 D_800A34E4;
+
+void func_8003F9F8();
+void func_80040010(void *file);
 
 INCLUDE_DATA("asm/dh1/nonmatchings/level_load", D_800809E4);
 INCLUDE_DATA("asm/dh1/nonmatchings/level_load", D_80080A18);

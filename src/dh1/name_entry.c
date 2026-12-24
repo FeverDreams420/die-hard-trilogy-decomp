@@ -1,15 +1,28 @@
 #include "common.h"
-#include "gte.h"
-#include "psyq/libspu.h"
+#include "psyq/libgpu.h"
 #include "psyq/libgte.h"
 #include "task.h"
-#include "dh1/functions.h"
-#include "dh1/globals.h"
-#include "dh1/libs.h"
+#include "dh1/dh1.h"
+#include "dh1/dh1_2e.h"
+#include "dh1/dh1_2f.h"
+#include "dh1/draw.h"
+#include "dh1/end.h"
+#include "dh1/end_3.h"
+#include "dh1/level_load.h"
+#include "dh1/main.h"
 #include "dh1/menu.h"
+#include "dh1/name_entry.h"
 #include "dh1/object.h"
-#include "dh1/state.h"
+#include "dh1/psyq.h"
 #include "dh1/vec.h"
+
+extern char D_8007B4AC[];
+extern char D_8007B4C0[];
+extern SVECTOR D_800A2BC4;
+extern SVECTOR D_800A2BCC;
+extern s16 D_800A2BDC;
+extern char D_800A2BE0[];
+extern s16 D_800A3556;
 
 extern void drawText(s32 x, s32 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
 extern int lerp12(s32 a, s32 b, s32 t);

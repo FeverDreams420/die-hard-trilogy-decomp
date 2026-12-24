@@ -1,17 +1,46 @@
 #include "common.h"
-#include "gte.h"
-#include "psyq/libspu.h"
-#include "psyq/libgte.h"
+#include "psyq/libetc.h"
 #include "psyq/libgpu.h"
+#include "psyq/libgte.h"
+#include "psyq/stdio.h"
 #include "task.h"
-#include "dh1/functions.h"
-#include "dh1/globals.h"
-#include "dh1/libs.h"
+#include "dh1/collision.h"
+#include "dh1/dh1.h"
+#include "dh1/dh1_2.h"
+#include "dh1/dh1_2e.h"
+#include "dh1/dh1_2f.h"
+#include "dh1/draw.h"
+#include "dh1/draw_2.h"
+#include "dh1/end.h"
+#include "dh1/end_3.h"
+#include "dh1/level_load.h"
+#include "dh1/main.h"
 #include "dh1/object.h"
-#include "dh1/prim.h"
 #include "dh1/state.h"
 #include "dh1/vec.h"
 #include "dh1/world.h"
+
+extern char D_8007AA38[];
+extern char D_8007AB0C[];
+extern char D_8007AB28[];
+extern u8 D_800807BC[];
+extern void (*D_800807C4[])();
+extern SVECTOR D_800807D4[][8];
+extern void (*D_80080994[])();
+extern s16 D_800A2FD4;
+extern s16 D_800A318C;
+extern s16 D_800A31CC;
+extern s16 D_800A31FC;
+extern s16 D_800A32DC;
+extern s16 D_800A3324;
+extern s16 D_800A3504;
+extern void *D_801F7D38;
+
+void func_8003B04C(void);
+void func_8003BA6C(void);
+void func_8003BC64(void);
+void func_8003C1C4();
+s16 func_8003CB90();
 
 INCLUDE_DATA("asm/dh1/nonmatchings/dh1_2", D_800807BC);
 INCLUDE_DATA("asm/dh1/nonmatchings/dh1_2", D_800807C4);

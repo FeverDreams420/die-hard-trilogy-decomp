@@ -1,18 +1,44 @@
 #include "common.h"
-#include "gte.h"
-#include "psyq/libspu.h"
-#include "psyq/libgte.h"
 #include "psyq/libgpu.h"
+#include "psyq/libgte.h"
+#include "psyq/strings.h"
 #include "task.h"
-#include "dh1/functions.h"
-#include "dh1/globals.h"
-#include "dh1/libs.h"
+#include "dh1/collision.h"
+#include "dh1/dh1.h"
+#include "dh1/dh1_2.h"
+#include "dh1/dh1_2e.h"
+#include "dh1/dh1_2f.h"
+#include "dh1/dh1_3.h"
+#include "dh1/draw.h"
+#include "dh1/end.h"
+#include "dh1/end_3.h"
+#include "dh1/level_load.h"
+#include "dh1/main.h"
 #include "dh1/menu.h"
+#include "dh1/name_entry.h"
 #include "dh1/object.h"
 #include "dh1/prim.h"
+#include "dh1/psyq.h"
 #include "dh1/state.h"
 #include "dh1/vec.h"
-#include "dh1/world.h"
+
+extern char D_8007B41C[];
+extern char D_8007B42C[];
+extern char D_8007B48C[];
+extern VECTOR D_8007B49C;
+extern SVECTOR D_80085370[];
+extern char D_800A2B5C[];
+extern SVECTOR D_800A2B74;
+extern char D_800A2B8C[];
+extern char D_800A2B9C[];
+extern char D_800A2BA8[];
+extern RECT D_800A2BBC;
+extern s32 D_800A2EE0;
+extern s32 D_800A3034;
+extern s16 D_800A30E4;
+
+void func_8005E478(SVECTOR *pos);
+void func_80061988();
 
 extern void drawText(s32 x, s32 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
 extern int CdControlB(unsigned char com, unsigned char *param, unsigned char *result);

@@ -1,20 +1,108 @@
 #include "common.h"
-#include "gte.h"
-#include "psyq/libspu.h"
-#include "psyq/libgte.h"
-#include "psyq/libgpu.h"
+#include "psyq/libapi.h"
 #include "psyq/libcd.h"
+#include "psyq/libetc.h"
+#include "psyq/libgpu.h"
+#include "psyq/libgte.h"
+#include "psyq/stdio.h"
+#include "psyq/strings.h"
 #include "task.h"
-#include "dh1/cd.h"
-#include "dh1/functions.h"
-#include "dh1/globals.h"
-#include "dh1/libs.h"
+#include "dh1/collision.h"
+#include "dh1/dh1.h"
+#include "dh1/dh1_2.h"
+#include "dh1/dh1_2e.h"
+#include "dh1/dh1_2f.h"
+#include "dh1/draw.h"
+#include "dh1/draw_2.h"
+#include "dh1/end.h"
+#include "dh1/end_3.h"
+#include "dh1/gun.h"
+#include "dh1/level_load.h"
+#include "dh1/main.h"
 #include "dh1/menu.h"
 #include "dh1/object.h"
 #include "dh1/prim.h"
+#include "dh1/psyq.h"
 #include "dh1/state.h"
 #include "dh1/vec.h"
 #include "dh1/world.h"
+
+extern VECTOR D_8007B564;
+extern char D_8007B574[];
+extern char D_8007B5D4[];
+extern char D_8007B5E0[];
+extern char D_8007B5FC[];
+extern char D_8007B618[];
+extern char D_8007B634[];
+extern u8 D_8007B650[];
+extern char D_8007B668[];
+extern char D_8007B674[];
+extern char D_8007B684[];
+extern char D_8007B690[];
+extern char D_8007B6A8[];
+extern char D_8007B6C4[];
+extern char D_8007B6DC[];
+extern char D_8007B6FC[];
+extern char D_8007B708[];
+extern u8 D_80087A88[];
+extern u8 D_80087B98[];
+extern u16 D_8008A808[];
+extern char D_8008A828[];
+extern u8 D_8008AA08[];
+extern u8 D_8008AB18[];
+extern u8 D_8008AC28[];
+extern u8 D_8008AD38[];
+extern u8 D_8008AE48[];
+extern u8 D_8008AF58[];
+extern u8 D_8008B068[];
+extern u8 D_8008B178[];
+extern SVECTOR D_800A2BF0;
+extern SVECTOR D_800A2BF8;
+extern SVECTOR D_800A2C00;
+extern u8 D_800A2C08;
+extern char D_800A2C10[];
+extern SVECTOR D_800A2C18;
+extern SVECTOR D_800A2C20;
+extern SVECTOR D_800A2C28;
+extern SVECTOR D_800A2C30;
+extern char D_800A2C44[];
+extern char D_800A2C4C[];
+extern long D_800A2E8C;
+extern long D_800A2E94;
+extern long D_800A2E9C;
+extern long D_800A2EA4;
+extern long D_800A2EAC;
+extern long D_800A2EB4;
+extern long D_800A2EBC;
+extern long D_800A2EC4;
+extern s16 D_800A337C;
+extern s16 D_800A34F8;
+extern char D_800A389C[];
+extern u8 D_800A7FF0[];
+extern struct Player D_801C1B9C;
+extern u16 D_801C1E2C;
+extern u16 D_801C1E2E;
+extern u16 D_801C1E30;
+extern u16 D_801C1E32;
+extern u16 D_801C1E34;
+extern s16 D_801C1EE4;
+extern s16 D_801C1EE6;
+extern s16 D_801C1EE8;
+extern s16 D_801C1EEA;
+extern s16 D_801C1EFA;
+extern s16 D_801C1F02;
+extern s32 D_801D7228;
+extern Unk8003BA6C_Task *D_801F7D78;
+extern s16 D_801F97BC;
+
+void func_80067A28();
+s32 func_80067A30();
+void func_800688DC(void);
+void func_80068DD0(void);
+void func_8006A290(s32, s16);
+s32 func_8006A72C();
+long func_8006A920(s16 chan);
+void func_8006AB6C(void);
 
 INCLUDE_DATA("asm/dh1/nonmatchings/end_3", D_80087A88);
 INCLUDE_DATA("asm/dh1/nonmatchings/end_3", D_80087B98);

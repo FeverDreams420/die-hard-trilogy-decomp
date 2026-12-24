@@ -1,18 +1,64 @@
 #include "common.h"
 #include "gte.h"
-#include "psyq/libspu.h"
-#include "psyq/libgte.h"
+#include "psyq/libcd.h"
+#include "psyq/libetc.h"
 #include "psyq/libgpu.h"
+#include "psyq/libgte.h"
 #include "task.h"
-#include "dh1/cd.h"
-#include "dh1/functions.h"
-#include "dh1/globals.h"
-#include "dh1/libs.h"
+#include "dh1/collision.h"
+#include "dh1/dh1.h"
+#include "dh1/dh1_2.h"
+#include "dh1/dh1_2c.h"
+#include "dh1/dh1_2e.h"
+#include "dh1/dh1_2f.h"
+#include "dh1/dh1_3.h"
+#include "dh1/draw.h"
+#include "dh1/draw_2.h"
+#include "dh1/end.h"
+#include "dh1/end_3.h"
+#include "dh1/level_load.h"
+#include "dh1/main.h"
+#include "dh1/name_entry.h"
 #include "dh1/object.h"
 #include "dh1/prim.h"
+#include "dh1/psyq.h"
 #include "dh1/state.h"
 #include "dh1/vec.h"
 #include "dh1/world.h"
+
+extern VECTOR D_8007A8CC;
+extern s16 D_8007C3CC[];
+extern s16 D_8007C4FE[];
+extern s16 D_8007C500[];
+extern u16 D_8007C6F0[];
+extern s16 D_8007F528[][32];
+extern u8 D_8007F9A8[];
+extern u8 D_8007FB14[];
+extern u8 D_8007FC48[];
+extern u8 D_8007FDB4[];
+extern u8 D_8007FF40[][4];
+extern s16 D_800A2A18;
+extern s16 D_800A2A1E;
+extern u8 D_800A2A6C[];
+extern u8 D_800A2A74[];
+extern s16 D_800A2F64;
+extern s16 D_800A2FC6;
+extern s16 D_800A3120;
+extern s16 D_800A3214;
+extern s16 D_800A3294;
+extern s16 D_800A32BC;
+extern s16 D_800A33CC;
+extern s16 D_800A342C;
+extern SVECTOR D_800A34F4;
+extern SVECTOR D_800A354C;
+extern Unk8003BA6C_Task *D_801F7D48;
+extern u8 D_801FB888[];
+extern SVECTOR D_801FBFC8[];
+
+s32 func_8002186C(s16);
+void func_800223C8(MATRIX *m, s16 arg1);
+void func_8002A7BC(void);
+void func_8002B4C0(void);
 
 struct ModelHdr;
 extern s16 func_80054C70(struct ModelHdr *m, s32 center);

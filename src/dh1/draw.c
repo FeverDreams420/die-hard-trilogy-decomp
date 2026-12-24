@@ -1,17 +1,31 @@
 #include "common.h"
-#include "gte.h"
-#include "psyq/libspu.h"
-#include "psyq/libgte.h"
 #include "psyq/libgpu.h"
-#include "task.h"
-#include "dh1/functions.h"
-#include "dh1/globals.h"
-#include "dh1/libs.h"
+#include "psyq/libgte.h"
+#include "dh1/collision.h"
+#include "dh1/dh1.h"
+#include "dh1/dh1_2e.h"
+#include "dh1/dh1_2f.h"
+#include "dh1/dh1_3.h"
+#include "dh1/draw.h"
+#include "dh1/draw_2.h"
+#include "dh1/end.h"
+#include "dh1/end_3.h"
+#include "dh1/level_load.h"
+#include "dh1/main.h"
 #include "dh1/object.h"
 #include "dh1/prim.h"
+#include "dh1/psyq.h"
 #include "dh1/state.h"
 #include "dh1/vec.h"
 #include "dh1/world.h"
+
+extern volatile u16 D_800A3146;
+extern volatile u16 D_800A32AE;
+extern s32 D_801D7030[];
+
+void func_80032A68(Unk800584A4 *obj);
+void func_80032FD8(void);
+void func_80033820(void);
 
 INCLUDE_DATA("asm/dh1/nonmatchings/draw", D_80080594);
 INCLUDE_DATA("asm/dh1/nonmatchings/draw", D_80080598);

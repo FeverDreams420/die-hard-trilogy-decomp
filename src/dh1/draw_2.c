@@ -1,17 +1,42 @@
 #include "common.h"
-#include "gte.h"
-#include "psyq/libspu.h"
-#include "psyq/libgte.h"
 #include "psyq/libgpu.h"
-#include "task.h"
-#include "dh1/functions.h"
-#include "dh1/globals.h"
-#include "dh1/libs.h"
+#include "psyq/libgte.h"
+#include "dh1/collision.h"
+#include "dh1/dh1.h"
+#include "dh1/dh1_2.h"
+#include "dh1/dh1_2e.h"
+#include "dh1/dh1_2f.h"
+#include "dh1/dh1_3.h"
+#include "dh1/draw.h"
+#include "dh1/draw_2.h"
+#include "dh1/end.h"
+#include "dh1/end_3.h"
+#include "dh1/level_load.h"
+#include "dh1/main.h"
 #include "dh1/object.h"
 #include "dh1/prim.h"
+#include "dh1/psyq.h"
 #include "dh1/state.h"
 #include "dh1/vec.h"
 #include "dh1/world.h"
+
+extern s16 D_800A30D4;
+extern s16 D_800A31D4;
+extern s16 D_800A3244;
+extern struct {
+    s32 unk0;
+} D_801D7130;
+extern s32 D_801D71D8;
+extern void *D_801F7D34;
+
+void func_80034194(void);
+void func_800354B0();
+void func_800371CC();
+void func_80037790();
+void func_80037D64();
+s32 func_800385F4(SVECTOR *pos, SVECTOR *d);
+s32 func_80038B00(SVECTOR *pos, SVECTOR *d, s16 kind, s16 damage);
+void func_800391E0(s16 i);
 
 INCLUDE_DATA("asm/dh1/nonmatchings/draw_2", D_800806BC);
 INCLUDE_DATA("asm/dh1/nonmatchings/draw_2", D_800806C0);
