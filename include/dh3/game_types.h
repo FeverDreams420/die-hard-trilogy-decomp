@@ -153,6 +153,11 @@ typedef struct {
 } Unk80077300;
 
 typedef struct {
+    int *p;
+    int pad[3];
+} Entry16;
+
+typedef struct {
     s16 unk0;
     s16 unk2;
     s16 unk4;
