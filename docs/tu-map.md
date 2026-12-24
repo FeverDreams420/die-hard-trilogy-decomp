@@ -4,10 +4,11 @@ Each game's code (from 0x8001E470 to the PsyQ `start`) was several C files in th
 
 ## How boundaries show in the binary
 
-- **`$gp` means "defined in this file".** GCC writes a `$gp` access only for a small variable defined in the same file (or a `static` one). A `lui` pair is used for an `extern`. So all `$gp` users of one variable share a file, and a function that loads that variable with a `lui` pair is in a different file. This is the only hard evidence so far.
+- **Block order.** DH2 and DH3 share code. Where a block of shared functions has moved between them, its edges are likely file boundaries, because a linker moves whole files.
+- **`$gp` means "defined in this file".** GCC writes a `$gp` access only for a small variable defined in the same file (or a `static` one). A `lui` pair is used for an `extern`. So all `$gp` users of one variable share a file, and a function that loads that variable with a `lui` pair is in a different file. This is the only hard evidence.
 - **Small data follows file order.** Each file's `.sdata` is one block, and blocks come in link order. GCC 2.x writes a file's unused-until-the-end statics after its other data. So a variable used by an early function can sit above the data of later functions *in the same file*. DH2's `.sdata` shows this.
 - **String and jump-table stream.** Strings and jump tables (the start of each EXE's `.rodata`) rise with the code across the whole EXE, so they agree with any split and don't place one.
-- **Initialised tables** are in file order in DH1: from 0x80080594 to 0x80085370 the tables used by one file form one block per file, in link order. DH2's (from 0x80089568) and DH3's (from 0x80087A40) are not split yet.
+- **Initialised tables** are in file order in DH1: from 0x80080594 to 0x80085370 the tables used by one file form one block per file, in link order. In DH2 and DH3 only the later tables are; the ones before 0x80096F48 (DH2) and 0x8009386C (DH3) are mixed.
 - **Call graph.** A helper called only by functions on one side of a window, or calling only into one side, was most likely written in that side's file. Used only inside windows already forced by `$gp`.
 - **What gives nothing:** there is no padding between functions, no frame-pointer (`-O0`) code, and no source file names in the strings (the only `$Id:` strings are PsyQ's `bios.c`, `intr.c` and `sys.c`).
 
@@ -18,7 +19,7 @@ Each game's code (from 0x8001E470 to the PsyQ `start`) was several C files in th
 | map / main game | after 0x80022CA8, at or before 0x8003DBC4 | `D_800B61FC` (path nodes) is reached through `$gp` by 0x80022528, 0x80022974, 0x80022A10 and 0x80022CA8, and through `lui` by 0x80046498, 0x8004C5C4, 0x8004D31C, 0x8005D82C, 0x800645F8, 0x80069518, 0x8006D640 and 0x800720E4. | 0x800234D8 (`map.c`), *provisional*: 0x8002318C shares data with 0x80022CA8 (`D_800B6390`..`D_800B63A6`). The callers inside the window don't settle it. |
 | main game / end module | after 0x80072B00, at or before 0x80078430 | `D_800B679C` is reached through `$gp` by 0x8007270C, 0x80072884 and 0x80072B00, and through `lui` by 0x80078430. Callers narrow it: up to 0x80077BB0 every function is called from, or calls, the main file (0x80077BB0 is called by 0x80075E28 and calls 0x80074950 and 0x800754C8). 0x80077D1C is called only by 0x80077E28 and calls only 0x8007870C and 0x800789FC. 0x80077CE0 is called from both sides. | 0x80077D1C (`movie.c`) |
 
-The main file is probably one large file from at least 0x8003DBC4 to 0x80072B00. Its `.sdata` users run in code order from `D_800B6568` (0x80044844) to `D_800B679C` (0x8007270C). Then come `D_800B69E5`..`D_800B69F0`, used by 0x8003DBC4, 0x8003FC9C and 0x80042728, which looks like the end-of-file statics. Nothing yet says where its start lies between 0x800234D8 and 0x8003DBC4, or whether the code before 0x80022528 is one file or several.
+The rest of the main game is several files too: see [Shared files](#files-dh2-and-dh3-share).
 
 ## DH3
 
@@ -26,7 +27,40 @@ The main file is probably one large file from at least 0x8003DBC4 to 0x80072B00.
 | --- | --- | --- | --- |
 | main game / end module | after 0x80071F48, at or before 0x80077878 | `D_800B5A40` is reached through `$gp` by 0x80071B54, 0x80071CCC and 0x80071F48, and through `lui` by 0x80077878. The end module is the same code as DH2's. From 0x800767E0 to 0x80077270 the function sizes and call shapes match DH2's 0x80077398 to 0x80077E28 one for one. | 0x80077164 (`movie.c`, DH2's 0x80077D1C) |
 
-The `.sdata` users run in code order across the whole game (0x800B54FE at 0x800229C4 up to 0x800B5A40 at 0x80071B54), so no other boundary is visible.
+### Files DH2 and DH3 share
+
+About 330 functions in DH2 have a near-identical twin in DH3. They come in blocks, and the blocks sit in a *different order* in the two games: in DH2 the level results (0x80062400) come before the high scores (0x80067200), in DH3 it's the other way round. A linker moves whole object files, so the edges of a block that moved are very likely file boundaries. Moving the code by hand could look the same.
+
+Three other things agree with these cuts, and nothing contradicts them:
+
+- **No `$gp` variable is split.** All `$gp` users of each variable are in one of these files.
+- **The small data is in file order.** The variables used by only one of these files form one block per file in `.sdata`, in link order, in both games. After them come the zero-filled ones (from `D_800B69E0` in DH2), again in file order: `engine/cd_audio.c`, then 0x8003DE84. Those would be each file's `.sbss`.
+- **Strings, jump tables and the later tables are in file order too** (`.rodata`, and `.data` from 0x80096F48 in DH2 and 0x8009386C in DH3).
+
+The names describe the contents; the original names are unknown. *Exact* means that the functions on both sides of the start are far apart in the other game. The others can move by a few functions.
+
+| File | DH2 | DH3 | Where the start comes from |
+| --- | --- | --- | --- |
+| `gfx/anim.c` | 0x800341A4 | 0x80047CAC | block order |
+| `level/level_setup.c` | 0x8003BE74 (exact) | 0x8004ED7C | block order: follows the animation block directly in DH2, 0x2554 bytes later in DH3 |
+| `engine/volume.c` | 0x8003D750 | 0x80053AB0 | block order |
+| `engine/cd_audio.c` | 0x8003D858 (exact) | 0x8005CD78 | block order |
+| `gfx/backdrop.c` | 0x800466B4 | 0x8006DB6C (exact) | block order |
+| `effect/particle.c` | 0x8005D24C | 0x8006D908 | block order |
+| `gfx/flat_poly.c` | 0x8005D510 | 0x8005F790 | block order; the first function is a helper called only by the third |
+| `ui/results.c` | 0x80062400 | 0x80063C4C (exact) | block order |
+| `ui/high_score.c` | 0x80067200 (exact) | 0x800609F8 | block order; DH3's 0x800609F8 is called only by this file |
+| `effect/debris.c` | 0x8006A538 (exact) | 0x8006007C | block order; DH3's 0x8006007C is a helper called only by the next function |
+| `ui/cheat.c` | 0x8006AF40 | 0x8006E2F4 | block order; the first handler that the cheat table (0x800974B4, DH3 0x80093A14) points to |
+| `effect/sprite.c` | 0x8006B2C4 (exact) | 0x8006AB3C | block order |
+| `ui/menu.c` | 0x8006C298 | 0x80051410 | block order. In DH2 the title screen follows, and its tables are mixed with the menu's (0x80097540 to 0x80097C24), so they are one file there |
+| `engine/memcard.c` | 0x80070C98 | 0x8006FBB0 | same order in both, but elsewhere in DH1 |
+| `engine/system.c` | 0x8007270C | 0x80071B54 | same order in both, but elsewhere in DH1 |
+| `ui/text.c` | 0x8007583C | 0x80074C84 | same order in both. In DH1 the functions before it are in `gfx/model.c` and `actor/enemy.c`, and it starts at the twin of a `ui/title.c` function |
+| `movie.c` | 0x80077D1C | 0x80077164 | the end module above |
+| `engine/exe_load.c` | 0x80078988 | 0x80077DD0 | same order in both, but far from the movie code in DH1 |
+
+A block's end is evidence as well. The code between one block's end and the next block's start belongs to one game only, and is kept in files named after their start (`game_46C30.c` starts at 0x80046C30). They still hold several subjects each. Nothing in the binary shows where those would divide, except for more of the same kind of evidence later.
 
 ## DH1
 
