@@ -1,12 +1,13 @@
 #include "common.h"
 #include "gte.h"
 #include "psyq/libspu.h"
+#include "psyq/libgte.h"
+#include "task.h"
+#include "dh1/cd.h"
+#include "dh1/object.h"
+#include "dh1/vec.h"
+#include "dh1/world.h"
 
-typedef struct {
-    s16 x;
-    s16 y;
-    s16 z;
-} Unk8002A35C;
 extern int ResetCallback(void);
 void func_800206CC(void);
 extern int ResetGraph(int mode);
@@ -17,31 +18,7 @@ extern void StopPAD(void);
 extern s16 D_800A34FC, D_800A2FFC, D_800A329C;
 extern s16 D_800A3224, D_800A307C, D_800A2EF0, D_800A2F14;
 s32 func_8001E9DC(s32 n);
-typedef struct {
-    s32 pad0;
-    s32 vals[3];
-} Unk800A317CVals;
-extern struct Task {
-    void (*func)(void);
-    void (*saved)(void);
-    void (*cleanup)(void);
-    struct Task *next;
-    struct Task *prev;
-    s16 unk14;
-    s16 unk16;
-    s16 unk18;
-    char pad1A[2];
-    Unk800A317CVals *vals;
-    s32 id;
-    s32 flags;
-    u8 unk28;
-    u8 unk29;
-    u8 unk2A;
-    u8 unk2B;
-    s16 unk2C;
-    u8 unk2E;
-    u8 unk2F;
-} *D_800A317C;
+extern struct Task *D_800A317C;
 extern void func_8003E77C(void *, s32);
 extern void *D_800A33E4;
 extern void (*D_800A34A4)(void);
@@ -63,41 +40,10 @@ extern s32 func_800504F0(s32, void *);
 extern int CdGetToc(u8 (*loc)[4]);
 extern int CdControl(unsigned char com, unsigned char *param, unsigned char *result);
 void func_80021554(void);
-typedef struct {
-    s16 vx, vy, vz, pad;
-} SVECTOR;
 extern u8 *D_800A3474;
 extern void func_8004379C(short id, SVECTOR *out);
 extern s16 func_80023E80(void *obj, s32 *a, s32 *b);
 extern int CdRead(int sectors, u32 *buf, int mode);
-typedef struct {
-    u8 pad0[0x12];
-    u16 flags;
-} Unk80032344_Face;
-typedef struct {
-    Unk80032344_Face *faces;
-    void (*unk4)();
-    u8 unk8;
-    u8 unk9;
-    s16 unkA;
-} GridCell;
-typedef struct {
-    s16 unk0;
-    u16 x;
-    u16 z;
-    u16 w;
-    u16 h;
-    u16 unkA;
-    u16 unkC;
-    u16 unkE;
-    u8 pad10[4];
-    s32 nfaces;
-    s32 nverts;
-    GridCell *cells;
-    void *faces;
-    u8 pad24[4];
-    void *verts;
-} Grid;
 extern Grid D_800A79F0;
 extern void *D_800A3154;
 extern u16 D_800A79F2;
@@ -107,219 +53,18 @@ extern u16 *D_800A2F5C;
 extern SVECTOR D_800A34B4;
 extern SVECTOR D_800A3544;
 extern void *D_800A310C;
-typedef struct {
-    s16 unk0;
-    s16 unk2;
-    s16 unk4;
-    s16 unk6;
-    s16 unk8;
-    u8 unkA;
-    u8 padB;
-} Unk800A30B4;
 extern Unk800A30B4 *D_800A30B4;
 extern s16 D_800A324C;
-typedef struct {
-    u16 prevId;
-    u16 id;
-    u8 pad4[2];
-    s16 unk6;
-    u32 prevTime;
-    u32 time;
-    u32 unk10;
-    u16 unk14;
-    u16 unk16;
-    u8 pad18[2];
-    u16 unk1A;
-    u16 unk1C;
-    u16 unk1E;
-} Anim;
 extern s32 SquareRoot0(s32 a);
 s32 func_8002A35C(Unk8002A35C *a, Unk8002A35C *b);
 extern s32 D_801D70F0[];
 extern u16 GetClut(s32 x, s32 y);
 extern u16 GetTPage(s32 tp, s32 abr, s32 x, s32 y);
-typedef struct {
-    s16 x, y, z;
-    char pad6[4];
-    s16 fA;
-    char padC[0xC];
-    s32 f18;
-    s16 f1C;
-    char pad1E[2];
-    s32 f20;
-    char pad24[6];
-    short f2A;
-    short f2C;
-} Obj;
-typedef struct {
-    SVECTOR rot;
-    u8 pad8[0xA];
-    s16 unk12;
-    u8 pad14[4];
-} Unk80045164_Model;
-typedef struct {
-    void *unk0;
-    void *unk4;
-    u8 pad8[4];
-    s16 unkC;
-    s16 unkE;
-    u8 pad10[0xC];
-    s16 unk1C;
-} Unk80045164_54;
-typedef struct Unk80045164 {
-    Unk8002A35C pos;
-    u8 pad6[0xA];
-    Unk80045164_Model model;
-    s16 unk28;
-    u8 pad2A[2];
-    s16 state;
-    s16 unk2E;
-    u8 pad30[0x24];
-    Unk80045164_54 *unk54;
-    s16 unk58;
-    s16 unk5A;
-    s16 unk5C;
-    s16 unk5E;
-    s16 unk60;
-    s16 unk62;
-    Anim anim;
-    u8 pad84[0x10];
-    Obj unk94;
-    u8 padC4[6];
-    u8 unkCA;
-    u8 padCB[9];
-    s16 unkD4;
-    s16 unkD6;
-    s16 unkD8;
-    s16 unkDA;
-    u8 padDC[8];
-    s16 unkE4;
-    u8 padE6[2];
-    s16 unkE8;
-    s16 unkEA;
-    s16 unkEC;
-    s16 unkEE;
-    s16 unkF0;
-    s16 unkF2;
-    s16 unkF4;
-    u8 padF6[0xC];
-    s16 unk102;
-    u8 pad104[0xC];
-    s16 unk110;
-    u8 pad112[2];
-    s16 unk114;
-    u8 unk116;
-    u8 pad117;
-    s16 unk118;
-    u8 pad11A[2];
-    s16 unk11C;
-    u8 pad11E[6];
-    struct Task *unk124;
-    s16 unk128;
-    u8 pad12A[0x22];
-    s16 unk14C;
-    u8 pad14E[6];
-    s16 unk154;
-    s16 unk156;
-    s16 unk158;
-    s16 unk15A;
-    s16 unk15C;
-    s16 unk15E;
-    s16 unk160;
-    s16 unk162;
-} Unk80045164;
 s32 func_800437C8(s32 value, s32 target, s32 step);
 extern s16 D_801D72F0[];
-typedef struct Unk800584A4 {
-    s16 unk0;
-    s16 unk2;
-    s16 unk4;
-    s16 pad6;
-    s16 unk8;
-    s16 unkA;
-    s16 unkC;
-    s16 padE;
-    s32 unk10;
-    s32 unk14;
-    s32 unk18;
-    s32 pad1C;
-    s32 unk20;
-    s16 unk24;
-    s16 unk26;
-    u16 unk28;
-    s16 unk2A;
-    s16 unk2C;
-    s16 unk2E;
-    s16 unk30;
-    u8 pad32[2];
-    s16 unk34;
-    u8 pad36[2];
-    s16 unk38;
-    u8 pad3A[2];
-    s16 unk3C;
-    s16 unk3E;
-    s16 unk40;
-    s16 unk42;
-    s16 unk44;
-    s16 unk46;
-    s16 unk48;
-    s16 unk4A;
-    s16 unk4C;
-    u8 pad4E[2];
-    s16 unk50;
-    u8 pad52[2];
-    s16 unk54;
-    u8 pad56[2];
-    s16 unk58;
-    s16 unk5A;
-    s16 unk5C;
-    u8 pad5E[4];
-    s16 unk62;
-    u8 pad64[0xC];
-    s16 unk70;
-    s16 unk72;
-    s16 unk74;
-    s16 unk76;
-    u8 pad78[4];
-    s16 unk7C;
-    s16 unk7E;
-    s16 unk80;
-    u8 pad82[2];
-    s16 unk84;
-    s16 unk86;
-    s16 unk88;
-    u8 pad8A[2];
-    s16 unk8C;
-    s16 unk8E;
-    s16 unk90;
-    u8 pad92[2];
-    s32 unk94;
-    s32 unk98;
-    s32 unk9C;
-    u8 padA0[6];
-    s16 unkA6;
-    s16 unkA8;
-    u8 padAA[2];
-    s16 unkAC;
-    u8 padAE[4];
-    u8 unkB2;
-    u8 padB3;
-} Unk800584A4;
 extern Unk800584A4 *D_800A3564;
 extern s16 D_800A3074;
 extern s32 *D_800A32B4;
-typedef struct {
-    s16 x;
-    s16 z;
-    s16 unk4;
-    s16 links[4];
-    s16 unkE[4];
-    s16 unk16;
-    s16 unk18;
-    s16 unk1A;
-    s16 unk1C;
-    s16 unk1E;
-} Unk80043CC4;
 extern Unk80043CC4 *D_800A3084;
 extern s16 D_800A31DC;
 extern u8 *D_800A340C;
@@ -495,12 +240,6 @@ void func_8003E490(void) {
     func_800206CC();
     func_8006B188(1);
 }
-
-typedef struct {
-    u8 loc[4];
-    s32 size;
-    u8 pad8[0x10];
-} CdFileEntry;
 
 extern volatile s16 D_800A345C;
 extern volatile s16 D_800A334C;
@@ -1144,41 +883,6 @@ void func_8003FCC8(void) {
         x -= 0x40;
     }
 }
-
-typedef struct {
-    u8 u0, v0;
-    u16 clut;
-    u8 u1, v1;
-    u16 tpage;
-    u8 u2, v2;
-    u16 padA;
-    u8 u3, v3;
-    u16 padE;
-    u8 u4, v4;
-    u16 tpage2;
-    u8 u5, v5;
-    u16 tpage1;
-    u16 clut2;
-    u16 pad1A;
-    u16 cluts[8];
-} Unk8003FD70_Tex;
-
-typedef struct {
-    s16 unk0;
-    s16 unk2;
-    s16 unk4;
-    s16 unk6;
-    s16 unk8;
-    s16 unkA;
-    s16 unkC;
-    s16 unkE;
-    s16 unk10;
-    s16 unk12;
-    Unk8003FD70_Tex *unk14;
-    u16 *unk18;
-    u16 *unk1C;
-    u8 *unk20;
-} Unk8003FD70;
 
 extern u16 GetClut(s32 x, s32 y);
 extern u16 GetTPage(s32 tp, s32 abr, s32 x, s32 y);

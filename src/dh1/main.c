@@ -1,93 +1,16 @@
 #include "common.h"
 #include "gte.h"
 #include "psyq/libspu.h"
-
-typedef struct {
-    struct Player {
-        u8 pad0[3];
-        u8 unk3;
-        u8 unk4;
-        u8 unk5;
-        u8 unk6;
-        u8 unk7;
-        u16 unk8;
-        u16 unkA;
-        u8 unkC;
-        u8 padD[9];
-        u8 unk16;
-        u8 pad17[9];
-        u8 unk20[0x274];
-        u16 unk294;
-        u16 unk296;
-        u16 unk298;
-        u8 pad29A[0x56];
-    } players[8];
-    s16 unk1780;
-    u8 pad1782[0x2];
-    s16 unk1784;
-    s16 unk1786;
-    s16 unk1788;
-    s16 unk178A;
-    s16 unk178C;
-    s16 unk178E;
-} Unk800A350C;
+#include "psyq/libgpu.h"
+#include "task.h"
+#include "dh1/prim.h"
+#include "dh1/state.h"
+#include "dh1/vec.h"
 
 extern Unk800A350C *D_800A350C;
 
-typedef struct {
-    s16 unk0;
-    s16 unk2;
-    s16 unk4;
-    s16 unk6;
-    s16 unk8;
-    s16 unkA;
-    s16 unkC;
-    s16 unkE;
-} Unk801C1EF0;
-
-typedef struct {
-    s16 x;
-    s16 y;
-    s16 z;
-} Unk8002A35C;
-
-typedef struct {
-    u32 tag;
-    u8 r0, g0, b0, code;
-    s32 xy0;
-    u16 uv0;
-    u16 clut;
-    s32 xy1;
-    u16 uv1;
-    u16 tpage;
-    s32 xy2;
-    u16 uv2;
-    u16 pad1E;
-    s32 xy3;
-    u16 uv3;
-    u16 pad26;
-} Unk8002CE64_Prim;
-
-typedef struct {
-    unsigned addr : 24;
-    unsigned len : 8;
-    u8 r0, g0, b0, code;
-} P_TAG;
-
-#define setaddr(p, _addr) (((P_TAG *)(p))->addr = (u32)(_addr))
-#define getaddr(p) (u32)(((P_TAG *)(p))->addr)
-#define setlen(p, _len) (((P_TAG *)(p))->len = (u8)(_len))
-#define setcode(p, _code) (((P_TAG *)(p))->code = (u8)(_code))
-#define getcode(p) (u8)(((P_TAG *)(p))->code)
-#define setSemiTrans(p, abe) ((abe) ? setcode(p, getcode(p) | 0x02) : setcode(p, getcode(p) & ~0x02))
-#define addPrim(ot, p) setaddr(p, getaddr(ot)), setaddr(ot, p)
 #define setRGB0(p, _r0, _g0, _b0) ((p)->r0 = _r0, (p)->g0 = _g0, (p)->b0 = _b0)
-#define setPolyFT4(p) setlen(p, 9), setcode(p, 0x2C)
 #define setShadeTex(p, tge) ((tge) ? setcode(p, getcode(p) | 1) : setcode(p, getcode(p) & ~1))
-
-typedef struct {
-    s16 x, y, w, h;
-} RECT;
 
 extern int ResetCallback(void);
 void func_800206CC(void);
@@ -122,32 +45,6 @@ extern s16 D_800A3334, D_800A33B4, D_800A33C4, D_800A2FE4, D_800A2FF4;
 extern u32 D_800A80E8[];
 extern u32 D_800B5D10[];
 extern u8 *D_800A3384[];
-typedef struct {
-    s16 unk0;
-    s16 unk2;
-    s16 unk4;
-    s16 unk6;
-    s16 unk8;
-    s16 unkA;
-    s16 unkC;
-    s16 unkE;
-    s16 unk10;
-    s16 unk12;
-    s16 unk14;
-} Unk801D2096;
-typedef struct {
-    s16 count;
-    s16 idx;
-    s16 unk4;
-    s16 log[5][2];
-} History;
-typedef struct {
-    s32 unk0[2];
-    s16 unk8[4];
-    History unk10;
-    u8 pad2A[4];
-    Unk801D2096 unk2E;
-} Unk801D2068;
 extern Unk801D2068 D_801D2068;
 extern s16 D_800A3444, D_800A33F4, D_800A315C, D_800A34BC, D_800A335C;
 extern s16 D_800A32CC, D_800A33AC, D_800A2F74, D_800A2F2C, D_800A30EC, D_800A3104;
@@ -269,40 +166,6 @@ s16 D_800A29F4 = 3;
 INCLUDE_SDATA("asm/dh1/nonmatchings/main", D_800A29F6);
 
 extern u8 D_801D74C0[], D_801E20A0[], D_801E74C0[], D_801F20A0[];
-typedef struct {
-    u32 tag;
-    u32 code[15];
-} DR_ENV;
-
-typedef struct {
-    RECT clip;
-    s16 ofs[2];
-    RECT tw;
-    u16 tpage;
-    u8 dtd;
-    u8 dfe;
-    u8 isbg;
-    u8 r0, g0, b0;
-    DR_ENV dr_env;
-} DRAWENV;
-
-typedef struct {
-    RECT disp;
-    RECT screen;
-    u8 isinter;
-    u8 isrgb24;
-    u8 pad0;
-    u8 pad1;
-} DISPENV;
-
-typedef struct {
-    DISPENV disp;
-    DRAWENV draw;
-    u32 ot[0xA00];
-    void *prims;
-    void *unk2874;
-    u8 buf[0xB3B0];
-} Unk800A8078;
 
 extern Unk800A8078 D_800A8078[2];
 extern s16 D_800A33C4;
@@ -366,46 +229,7 @@ s32 func_8001E9DC(s32 n) {
     return (s16)((D_800A29EC & 0x7FFF) % (s16)n);
 }
 
-typedef struct {
-    s16 unk0;
-    s16 unk2;
-} Unk8003BA6C_Data;
-
-typedef struct {
-    u8 pad[0x1C];
-    Unk8003BA6C_Data *data;
-    u8 pad20[8];
-    u8 unk28;
-    u8 unk29;
-    u8 unk2A;
-} Unk8003BA6C_Task;
-
-typedef struct {
-    s32 pad0;
-    s32 vals[3];
-} Unk800A317CVals;
-
-extern struct Task {
-    void (*func)(void);
-    void (*saved)(void);
-    void (*cleanup)(void);
-    struct Task *next;
-    struct Task *prev;
-    s16 unk14;
-    s16 unk16;
-    s16 unk18;
-    char pad1A[2];
-    Unk800A317CVals *vals;
-    s32 id;
-    s32 flags;
-    u8 unk28;
-    u8 unk29;
-    u8 unk2A;
-    u8 unk2B;
-    s16 unk2C;
-    u8 unk2E;
-    u8 unk2F;
-} *D_800A317C;
+extern struct Task *D_800A317C;
 
 extern Unk8003BA6C_Task *func_80021264(void (*fn)(), s16, s16);
 extern void func_8003E77C(void *, s32);
@@ -965,12 +789,6 @@ void func_8001FEBC(void) {
     func_8004FFE0(0x3FFF, 0);
     D_800A32A4 = func_800504F0(0, func_8003E414(D_800A33E4, 2));
 }
-
-typedef struct {
-    u16 unk0;
-    char name[6];
-    char *desc;
-} Unk8007C268;
 
 extern Unk8007C268 D_8007C268[];
 extern s16 D_800A29F2;

@@ -1,111 +1,21 @@
 #include "common.h"
 #include "gte.h"
 #include "psyq/libspu.h"
+#include "psyq/libgte.h"
+#include "task.h"
+#include "dh1/menu.h"
+#include "dh1/object.h"
+#include "dh1/state.h"
+#include "dh1/vec.h"
 
-typedef struct {
-    struct Player {
-        u8 pad0[3];
-        u8 unk3;
-        u8 unk4;
-        u8 unk5;
-        u8 unk6;
-        u8 unk7;
-        u16 unk8;
-        u16 unkA;
-        u8 unkC;
-        u8 padD[9];
-        u8 unk16;
-        u8 pad17[9];
-        u8 unk20[0x274];
-        u16 unk294;
-        u16 unk296;
-        u16 unk298;
-        u8 pad29A[0x56];
-    } players[8];
-    s16 unk1780;
-    u8 pad1782[0x2];
-    s16 unk1784;
-    s16 unk1786;
-    s16 unk1788;
-    s16 unk178A;
-    s16 unk178C;
-    s16 unk178E;
-} Unk800A350C;
 extern Unk800A350C *D_800A350C;
-typedef struct {
-    s16 x;
-    s16 y;
-    s16 z;
-} Unk8002A35C;
 extern int DrawSyncCallback(void (*func)(void));
 extern void func_80070FBC(s32 a, s32 b);
 void func_80070FDC(s32 mask);
 extern s16 D_800A3334, D_800A33B4, D_800A33C4, D_800A2FE4, D_800A2FF4;
-typedef struct {
-    s16 unk0;
-    s16 unk2;
-    s16 unk4;
-    s16 unk6;
-    s16 unk8;
-    s16 unkA;
-    s16 unkC;
-    s16 unkE;
-    s16 unk10;
-    s16 unk12;
-    s16 unk14;
-} Unk801D2096;
-typedef struct {
-    s16 count;
-    s16 idx;
-    s16 unk4;
-    s16 log[5][2];
-} History;
-typedef struct {
-    s32 unk0[2];
-    s16 unk8[4];
-    History unk10;
-    u8 pad2A[4];
-    Unk801D2096 unk2E;
-} Unk801D2068;
 extern Unk801D2068 D_801D2068;
 s32 func_8001E9DC(s32 n);
-typedef struct {
-    s16 unk0;
-    s16 unk2;
-} Unk8003BA6C_Data;
-typedef struct {
-    u8 pad[0x1C];
-    Unk8003BA6C_Data *data;
-    u8 pad20[8];
-    u8 unk28;
-    u8 unk29;
-    u8 unk2A;
-} Unk8003BA6C_Task;
-typedef struct {
-    s32 pad0;
-    s32 vals[3];
-} Unk800A317CVals;
-extern struct Task {
-    void (*func)(void);
-    void (*saved)(void);
-    void (*cleanup)(void);
-    struct Task *next;
-    struct Task *prev;
-    s16 unk14;
-    s16 unk16;
-    s16 unk18;
-    char pad1A[2];
-    Unk800A317CVals *vals;
-    s32 id;
-    s32 flags;
-    u8 unk28;
-    u8 unk29;
-    u8 unk2A;
-    u8 unk2B;
-    s16 unk2C;
-    u8 unk2E;
-    u8 unk2F;
-} *D_800A317C;
+extern struct Task *D_800A317C;
 extern Unk8003BA6C_Task *func_80021264(void (*fn)(), s16, s16);
 extern volatile u16 D_800A32AC[];
 extern u32 *D_800A32E4;
@@ -114,13 +24,6 @@ extern volatile u16 D_800A343C[];
 extern void func_80053864(s32 x, s32 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
 extern u8 D_800A2A30[];
 extern u8 D_800A2A3C[];
-typedef struct {
-    s16 vx, vy, vz, pad;
-} SVECTOR;
-typedef struct {
-    s16 m[3][3];
-    s32 t[3];
-} MATRIX;
 extern SVECTOR D_800A2FC4;
 extern SVECTOR D_800A3194;
 extern MATRIX D_801C0B64;
@@ -131,61 +34,14 @@ extern s32 D_800A2EFC;
 extern s32 D_800A326C;
 extern s32 D_800A3394;
 extern int func_800296F8(s32 a, s32 b, s32 t);
-typedef struct {
-    int *p;
-    int pad[3];
-} Entry16;
 extern Entry16 *D_800A353C;
 extern SVECTOR D_800A34B4;
 extern SVECTOR D_800A3544;
 extern s32 func_80028B04();
-typedef struct {
-    s16 unk0;
-    s16 unk2;
-    s16 unk4;
-    s16 unk6;
-    s32 unk8;
-    s32 unkC;
-    s32 unk10;
-    s16 unk14;
-    s16 unk16;
-    s16 unk18;
-    s16 unk1A;
-    s16 unk1C;
-    s16 unk1E;
-    s16 unk20;
-    s16 unk22;
-    s16 unk24;
-    s16 unk26;
-    s16 unk28;
-    s16 unk2A;
-    u8 unk2C;
-    u8 unk2D;
-    u8 pad2E[0x14];
-    s16 unk42;
-    s16 unk44;
-    s16 unk46;
-    s16 unk48;
-} Obj80024D00;
 void func_80024B28(Obj80024D00 *obj, s16 idx);
 extern s16 D_800A324C;
 void func_80024D00(Obj80024D00 *obj);
 int func_80024D64(int i);
-typedef struct {
-    u16 prevId;
-    u16 id;
-    u8 pad4[2];
-    s16 unk6;
-    u32 prevTime;
-    u32 time;
-    u32 unk10;
-    u16 unk14;
-    u16 unk16;
-    u8 pad18[2];
-    u16 unk1A;
-    u16 unk1C;
-    u16 unk1E;
-} Anim;
 void func_80024DA8();
 void func_80024EA0(Anim *anim, s16 id, s16 time, s16 arg3, s16 blend);
 s16 func_80024EF0(Anim *anim);
@@ -209,28 +65,10 @@ extern void CdReadyCallback(void (*func)());
 extern u8 D_800A2A40[];
 extern void func_800619C8(void);
 extern void func_80063D8C(void);
-typedef struct {
-    u8 pad0[0x14];
-    s16 unk14;
-    u8 pad16[6];
-    s16 unk1C;
-    u8 pad1E[0x12];
-} Unk8005E91C_Anim;
 extern void func_80062F8C(s16 a, s16 b);
 extern void func_800627B8(void);
 extern void func_80063E0C(void);
 extern void func_80063DEC(void);
-typedef struct {
-    s16 next;
-    u32 score;
-    char name[12];
-} Unk80060C3C_Entry;
-typedef struct {
-    Unk80060C3C_Entry e[10];
-    s16 free;
-    s16 head;
-    s16 last;
-} Unk80060C3C_Table;
 s16 func_80060C3C(Unk80060C3C_Table *t, u32 score, char *name);
 #ifdef NON_MATCHING
 extern u8 D_800A2A30[];

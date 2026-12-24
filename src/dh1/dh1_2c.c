@@ -1,77 +1,24 @@
 #include "common.h"
 #include "gte.h"
 #include "psyq/libspu.h"
+#include "psyq/libgte.h"
+#include "psyq/libgpu.h"
+#include "task.h"
+#include "dh1/state.h"
+#include "dh1/vec.h"
+#include "dh1/world.h"
 
-typedef struct {
-    s16 x;
-    s16 y;
-    s16 z;
-} Unk8002A35C;
-typedef struct {
-    s16 x, y, w, h;
-} RECT;
 extern int DrawSyncCallback(void (*func)(void));
 extern s32 DrawSync(s32 mode);
 extern s16 D_800A3224, D_800A307C, D_800A2EF0, D_800A2F14;
-typedef struct {
-    s16 unk0;
-    s16 unk2;
-} Unk8003BA6C_Data;
-typedef struct {
-    u8 pad[0x1C];
-    Unk8003BA6C_Data *data;
-    u8 pad20[8];
-    u8 unk28;
-    u8 unk29;
-    u8 unk2A;
-} Unk8003BA6C_Task;
-typedef struct {
-    s32 pad0;
-    s32 vals[3];
-} Unk800A317CVals;
-extern struct Task {
-    void (*func)(void);
-    void (*saved)(void);
-    void (*cleanup)(void);
-    struct Task *next;
-    struct Task *prev;
-    s16 unk14;
-    s16 unk16;
-    s16 unk18;
-    char pad1A[2];
-    Unk800A317CVals *vals;
-    s32 id;
-    s32 flags;
-    u8 unk28;
-    u8 unk29;
-    u8 unk2A;
-    u8 unk2B;
-    s16 unk2C;
-    u8 unk2E;
-    u8 unk2F;
-} *D_800A317C;
+extern struct Task *D_800A317C;
 extern Unk8003BA6C_Task *func_80021264(void (*fn)(), s16, s16);
 extern u8 *D_800A3304;
 extern void func_800403C8(void);
 extern void *D_800A3374;
 extern u32 *D_800A32E4;
 extern long OpenEvent(unsigned long desc, long spec, long mode, long (*func)());
-typedef struct {
-    u16 unk0;
-    char name[6];
-    char *desc;
-} Unk8007C268;
 extern Unk8007C268 D_8007C268[];
-typedef struct {
-    s16 vx, vy, vz, pad;
-} SVECTOR;
-typedef struct {
-    s16 m[3][3];
-    s32 t[3];
-} MATRIX;
-typedef struct {
-    s32 vx, vy, vz, pad;
-} VECTOR;
 extern s16 D_800A2A20;
 extern SVECTOR D_800A2FC4;
 extern SVECTOR D_800A3194;
@@ -96,10 +43,6 @@ extern MATRIX *MulMatrix2(MATRIX *m0, MATRIX *m1);
 void func_80028E14(Unk8002A35C *from, Unk8002A35C *to, Unk8002A35C *out);
 extern MATRIX *ScaleMatrix(MATRIX *m, VECTOR *v);
 extern u16 GetTPage(s32 tp, s32 abr, s32 x, s32 y);
-typedef struct {
-    u32 tag;
-    u32 code[2];
-} DR_MODE;
 extern void SetDrawMode(DR_MODE *p, s32 dfe, s32 dtd, s32 tpage, RECT *tw);
 extern void PushMatrix(void);
 extern void PopMatrix(void);
@@ -110,39 +53,6 @@ extern MATRIX *RotMatrix(SVECTOR *r, MATRIX *m);
 extern s16 D_800A2F14;
 #endif
 extern void CdReadCallback(void (*func)());
-typedef struct {
-    u8 u0, v0;
-    u16 clut;
-    u8 u1, v1;
-    u16 tpage;
-    u8 u2, v2;
-    u16 padA;
-    u8 u3, v3;
-    u16 padE;
-    u8 u4, v4;
-    u16 tpage2;
-    u8 u5, v5;
-    u16 tpage1;
-    u16 clut2;
-    u16 pad1A;
-    u16 cluts[8];
-} Unk8003FD70_Tex;
-typedef struct {
-    s16 unk0;
-    s16 unk2;
-    s16 unk4;
-    s16 unk6;
-    s16 unk8;
-    s16 unkA;
-    s16 unkC;
-    s16 unkE;
-    s16 unk10;
-    s16 unk12;
-    Unk8003FD70_Tex *unk14;
-    u16 *unk18;
-    u16 *unk1C;
-    u8 *unk20;
-} Unk8003FD70;
 void func_8003FD70(void);
 extern void func_80040160(void);
 
