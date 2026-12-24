@@ -12,28 +12,13 @@
 #include "dh3/engine/exe_load.h"
 #include "dh3/game_types.h"
 #include "dh3/game.h"
+#include "dh3/engine/memcard.h"
 #include "dh3/engine/system.h"
 #include "dh3/ui/text.h"
 
-extern struct Task *D_801F80B0[]; /* tasks other code looks up, by slot */
+void func_80026710(s32);
 
-typedef struct {
-    s16 unk0;
-    s16 unk2;
-    s16 unk4;
-    s16 unk6;
-    s16 unk8;
-    s16 unkA;
-    s16 unkC;
-    s16 unkE;
-    s16 unk10;
-    s16 unk12;
-    s16 unk14;
-    s16 unk16;
-    s16 unk18;
-    s16 unk1A;
-    s16 unk1C;
-} Unk800B61A4;
+extern struct Task *D_801F80B0[]; /* tasks other code looks up, by slot */
 
 INCLUDE_RODATA("asm/dh3/nonmatchings/dh3", D_80086BD4);
 
@@ -424,7 +409,6 @@ typedef struct {
 } Unk80021854_Prim;
 
 extern VECTOR D_80086BD8;
-extern Unk800B61A4 *D_800B61A4;
 extern s32 D_800B56AC;
 
 extern MATRIX *func_8002C880(SVECTOR *r, MATRIX *m);
@@ -855,7 +839,6 @@ extern s32 D_801F80E4;
 extern char *D_800915D0[];
 extern u8 D_800B56D4[];
 extern u16 D_800972FC;
-extern s32 D_800B64FC[];
 
 void func_800231EC(void) {
     Unk800231EC *p = (Unk800231EC *)D_800B604C->vals;
@@ -1391,7 +1374,6 @@ typedef struct {
 
 extern Unk800915F4 D_800915F4[];
 extern Unk800915F4 D_8009166C[];
-extern volatile s16 D_800B6694;
 extern Unk800B5F34 *D_800B5F34;
 
 extern void SetDrawOffset();
@@ -1595,7 +1577,6 @@ INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B576C);
 
 INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_80025158);
 
-extern s16 D_800B66DC;
 extern u8 D_800B61BC[];
 
 void func_80053644(void);
@@ -1605,7 +1586,6 @@ void func_80058AEC(void);
 void func_800471C8(void);
 void func_8006DAF4(void);
 void func_8003B5CC(void);
-void func_80071A98(void);
 void func_80050DC4(void);
 void func_80047CAC(void);
 void func_80050274(void);
@@ -1672,7 +1652,6 @@ void func_80025460(void) {
 }
 
 extern s16 D_800B5D5C;
-extern s16 D_800B5FB4;
 extern s16 D_800B6504;
 
 void func_80065A84(void);
@@ -1737,10 +1716,7 @@ extern RECT D_800B5570;
 extern char D_800B568C[];
 extern u8 D_800B56D0[];
 extern u8 D_800B56EC[];
-extern s16 D_800B6554;
 
-extern void func_800279E4(s16 arg0);
-extern void func_800266C8(void);
 extern void func_80077B54(void);
 extern void StopPAD(void);
 extern void func_8005D108(void);
@@ -1777,7 +1753,6 @@ void func_8002593C(void) {
 
 extern RECT D_800B5578;
 
-void func_80070D00(void);
 void func_80070DC4(void);
 
 void func_80025A98(void) {
@@ -1810,12 +1785,10 @@ void func_80025B54(void) {
 
 extern s16 D_800B5CD8;
 extern s16 D_800B5EA4;
-extern u8 D_800B56D8[];
 
 void func_80072A40(s16 mask);
 void func_80026710(s32 mask);
 void func_80026158(void);
-void func_8001F39C(void);
 
 void func_80025B8C(void) {
     DrawSync(0);
@@ -3101,7 +3074,6 @@ typedef struct {
 
 extern u16 D_8009730A;
 extern u16 D_80097306;
-extern u16 D_80097300;
 
 void func_8006772C(void);
 s32 func_80028AF8(SVECTOR *v);
@@ -3406,7 +3378,6 @@ s16 func_800564EC(s16 id, void *p);
 void func_8006A7A4();
 void func_8003F57C(void);
 void func_800555EC(void);
-void func_80068C70(void);
 void func_8004E1E4(void);
 
 void func_8002B08C(void) {
@@ -6783,8 +6754,6 @@ void func_8003A1C8(s32 *p) {
         }
     } while ((f++->flags & 0x80) == 0);
 }
-
-extern s32 D_800BA780[];
 
 void func_8003A428(void) {
     D_800B6464 = D_800BA780;
@@ -11838,7 +11807,6 @@ u8 *func_8005160C(void) {
     return D_80091A14;
 }
 
-extern s16 D_800B5F54;
 extern s16 D_800B61C4;
 extern s32 D_800B5CD0;
 extern s32 D_800B5EDC;
@@ -11861,18 +11829,6 @@ INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_800516A0);
 void func_800517DC(void) {
     D_800B5D0C = 9;
 }
-
-typedef struct {
-    u8 pad0[0x1C];
-    void *menu;
-    s16 unk20[6];
-    s16 unk2C[6];
-    s16 unk38;
-    s16 pad3A;
-    s16 unk3C;
-    s16 pad3E;
-    s16 unk40;
-} Unk800517F0;
 
 void func_800517F0(Unk800517F0 *p) {
     s16 i;
@@ -12077,7 +12033,6 @@ void func_80052818(void) {
 
 INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_80052824);
 
-extern u8 D_800B56E4[];
 extern char D_80091A3C[];
 extern char D_80091A5C[];
 extern s32 D_800B5FC8;
@@ -12113,7 +12068,6 @@ typedef struct {
 extern u8 D_8009363C[];
 extern u8 D_800935B4[];
 
-void func_80051500(void);
 void func_80052C70(void);
 
 void func_80052DB4(void) {
@@ -15928,7 +15882,6 @@ typedef struct {
 
 extern char D_80091AC8[];
 extern u8 D_800B56F4[];
-extern u16 D_8009730E;
 extern s32 D_800B6228;
 
 void func_800631A8(ScoreTable *t, s16 time);
@@ -16581,14 +16534,6 @@ INCLUDE_RODATA("asm/dh3/nonmatchings/dh3", jtbl_80086F04);
 INCLUDE_RODATA("asm/dh3/nonmatchings/dh3", D_80086F1C);
 
 INCLUDE_RODATA("asm/dh3/nonmatchings/dh3", D_80086F34);
-
-INCLUDE_RODATA("asm/dh3/nonmatchings/dh3", D_80086F44);
-
-INCLUDE_RODATA("asm/dh3/nonmatchings/dh3", D_80086F50);
-
-INCLUDE_RODATA("asm/dh3/nonmatchings/dh3", D_80086F6C);
-
-INCLUDE_RODATA("asm/dh3/nonmatchings/dh3", D_80086F88);
 
 void func_8006595C(u8 c) {
     TILE *t = D_800B63AC;
@@ -19075,543 +19020,6 @@ void func_8006FA00(void) {
     }
 }
 
-extern u8 D_801985C4[];
-
-void func_8006FBB0(void) {
-    u8 *src = D_800B6614->maps[D_800B6614->unk1780];
-    u8 *dst = D_801985C4;
-    s16 i = 0x2EF;
-
-    do {
-        dst[i] = src[i];
-    } while (i-- != 0);
-}
-
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_8006FC14);
-
-void func_8006FCD0(void) {
-    u8 *src = D_801985C4;
-    u8 *dst = (u8 *)D_800B6614 + D_800B6614->unk1780 * 0x2F0;
-    s16 i;
-
-    i = 0x2EF;
-    do {
-        dst[i] = src[i];
-    } while (i--);
-    D_800B61A4 = (Unk800B61A4 *)((u8 *)D_800B6614 + D_800B6614->unk1780 * 0x2F0 + 0x2D0);
-}
-
-u8 func_8006FD6C(u8 *data, s32 len) {
-    s32 sum = 5;
-
-    while (len != 0) {
-        sum = sum + *data++ + 1;
-        len--;
-    }
-    return sum;
-}
-
-u8 func_8006FD6C(u8 *data, s32 len);
-
-s32 func_8006FD94(u8 *data, s32 len, u8 *out) {
-    s32 n = 0;
-
-    while (len > 0x400) {
-        out[n++] = func_8006FD6C(data, 0x400);
-        len -= 0x400;
-        data += 0x400;
-    }
-    if (len != 0) {
-        out[n++] = func_8006FD6C(data, len);
-    }
-    return n;
-}
-
-extern long D_800B5C7C;
-extern long D_800B5C84;
-extern long D_800B5C8C;
-extern long D_800B5C94;
-
-void func_8006FE34(void) {
-    StopPAD();
-    StartCARD();
-    _bu_init();
-    func_8007F2B4();
-    D_800B5C7C = OpenEvent(0xF4000001, 0x0004, 0x2000, NULL);
-    D_800B5C84 = OpenEvent(0xF4000001, 0x8000, 0x2000, NULL);
-    D_800B5C8C = OpenEvent(0xF4000001, 0x0100, 0x2000, NULL);
-    D_800B5C94 = OpenEvent(0xF4000001, 0x2000, 0x2000, NULL);
-    func_8007F53C();
-    EnableEvent(D_800B5C7C);
-    EnableEvent(D_800B5C84);
-    EnableEvent(D_800B5C8C);
-    EnableEvent(D_800B5C94);
-    _card_auto(0);
-}
-
-long func_8006FF3C(s16 chan) {
-    s32 i = 0;
-
-    if (_card_info(chan) != 0) {
-        for (; i < 120; i++) {
-            if (TestEvent(D_800B5C7C) == 1) {
-                return -1;
-            }
-            if (TestEvent(D_800B5C84) == 1) {
-                return 0;
-            }
-            if (TestEvent(D_800B5C8C) == 1) {
-                return 0;
-            }
-            if (TestEvent(D_800B5C94) == 1) {
-                return -1;
-            }
-            VSync(0);
-        }
-    }
-    return 0;
-}
-
-void func_8006FFF4(void) {
-    StopCARD();
-    CloseEvent(D_800B5C7C);
-    CloseEvent(D_800B5C84);
-    CloseEvent(D_800B5C8C);
-    CloseEvent(D_800B5C94);
-    StartPAD();
-}
-
-extern char D_80086F44[];
-extern char D_800B6A44[];
-
-int sprintf(char *buf, const char *fmt, ...);
-
-void func_8007005C(s32 arg0, s32 arg1) {
-    sprintf(D_800B6A44, D_80086F44, arg1, arg0);
-    delete(D_800B6A44);
-}
-
-typedef struct {
-    char d[64];
-} McTitle;
-
-typedef struct {
-    char d[32];
-} McClut;
-
-typedef struct {
-    char d[128];
-} McIcon;
-
-typedef struct {
-    u8 id0;
-    u8 id1;
-    u8 type;
-    u8 blocks;
-    McTitle title;
-    u8 pad44[0x1C];
-    McClut clut;
-    McIcon icon[3];
-} McHeader;
-
-typedef struct {
-    s32 size;
-    u8 sum[0xFC];
-} McData;
-
-extern McHeader D_800B6724;
-extern McData D_800B6924;
-extern McTitle D_80093CF4;
-extern McClut D_80093CD4;
-extern McIcon D_80093B54;
-extern McIcon D_80093BD4;
-extern McIcon D_80093C54;
-
-extern s32 open(char *name, s32 mode);
-s32 func_8006FD94(u8 *data, s32 len, u8 *out);
-
-s32 func_800700A4(s32 arg0, u8 *data, s32 size, s32 arg3) {
-    s32 n;
-    s32 fd;
-
-    D_800B6724.id0 = 'S';
-    D_800B6724.id1 = 'C';
-    if (D_800B6614->unk178A != 0) {
-        D_800B6724.type = 0x13;
-    } else {
-        D_800B6724.type = 0x11;
-    }
-    D_800B6724.title = D_80093CF4;
-    D_800B6724.clut = D_80093CD4;
-    D_800B6724.icon[0] = D_80093B54;
-    D_800B6724.icon[1] = D_80093BD4;
-    D_800B6724.icon[2] = D_80093C54;
-    n = size + 0x300;
-    n = n / 0x2000 * 0x2000 + ((n & 0x1FFF) ? 0x2000 : 0);
-    D_800B6724.blocks = n / 0x2000 + ((n & 0x1FFF) != 0);
-    D_800B6924.size = size;
-    func_8006FD94(data, size, D_800B6924.sum);
-    sprintf(D_800B6A44, D_80086F44, arg3, arg0);
-    fd = open(D_800B6A44, 2);
-    if (fd >= 0) {
-        close(fd);
-        return 0;
-    }
-    fd = open(D_800B6A44, (D_800B6724.blocks << 16) | 0x200);
-    if (fd == -1) {
-        return 0;
-    }
-    close(fd);
-    fd = open(D_800B6A44, 2);
-    if (fd == -1) {
-        return 0;
-    }
-    if (write(fd, &D_800B6724, 0x200) == 0x200 && write(fd, &D_800B6924, 0x100) == 0x100 && write(fd, data, size) == size) {
-        close(fd);
-        return -1;
-    }
-    close(fd);
-    delete(D_800B6A44);
-    return 0;
-}
-
-extern s16 D_800B616C;
-extern s16 D_800B63E4;
-
-extern void func_800706F0(s32, s16);
-
-void func_800705B0(s32 arg0) {
-    D_800B616C = -1;
-    func_800706F0(arg0, D_800B63E4);
-}
-
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_800705E4);
-
-extern char *func_800705E4(s16 arg0);
-
-s32 func_80070608(s16 slot) {
-    char *name;
-    s32 fd;
-
-    if (slot == 0) {
-        name = func_800705E4(0);
-    } else {
-        name = func_800705E4(1);
-    }
-    fd = open(name, 1);
-    if (fd == -1) {
-        close(fd);
-        return 0;
-    }
-    if (read(fd, &D_800B6724, 0x200) != 0x200) {
-        close(fd);
-        return 0;
-    }
-    close(fd);
-    return -1;
-}
-
-typedef struct {
-    u8 pad0[0x1C];
-    s32 unk1C;
-} Unk80055074;
-
-extern u8 D_80093E44[];
-
-extern void func_8005D154(void);
-extern void func_8006FCD0(void);
-
-void func_800706A8(Unk80055074 *obj) {
-    func_8006FCD0();
-    obj->unk1C = (s32)D_80093E44;
-    func_800517F0(obj);
-    func_8001F39C();
-    func_8005D154();
-}
-
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_800706F0);
-
-s32 func_800708F0(Unk800517F0 *obj, s32 arg1);
-
-void func_800708C8(Unk800517F0 *obj, s16 arg1) {
-    D_800B63E4 = arg1;
-    func_800708F0(obj, 0);
-}
-
-extern u8 D_80093F54[];
-extern u8 D_80093D34[];
-extern u8 D_80093FDC[];
-
-s32 func_800708F0(Unk800517F0 *obj, s32 arg1) {
-    char unused[128];
-    s16 a;
-    s16 b;
-
-    func_8001F444();
-    func_8006FE34();
-    a = func_8006FF3C(0);
-    b = func_8006FF3C(0x10);
-    if (D_800B63E4 == 1) {
-        b = 0;
-    } else if (D_800B63E4 == 2) {
-        a = 0;
-    }
-    if (a == 0 && b == 0) {
-        func_8006FFF4();
-        obj->menu = D_80093F54;
-        func_800517F0(obj);
-        func_8001F39C();
-        return 0;
-    }
-    if (a != 0 && b != 0) {
-        func_8006FFF4();
-        obj->menu = D_80093D34;
-        func_800517F0(obj);
-        func_8001F39C();
-        return 0;
-    }
-    if (a != 0) {
-        format("bu00:");
-    } else {
-        format("bu10:");
-    }
-    obj->menu = D_80093FDC;
-    func_800517F0(obj);
-    func_8001F39C();
-    func_8006FFF4();
-    return -1;
-}
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5A30);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5A38);
-
-extern long D_800B5C9C;
-extern long D_800B5CA4;
-extern long D_800B5CAC;
-extern long D_800B5CB4;
-
-long func_80070A14(s16 chan) {
-    unsigned char buf[128];
-    s32 i = 180;
-
-    func_8007F2B4();
-    D_800B5C9C = OpenEvent(0xF0000011, 0x0004, 0x2000, NULL);
-    D_800B5CA4 = OpenEvent(0xF0000011, 0x8000, 0x2000, NULL);
-    D_800B5CAC = OpenEvent(0xF0000011, 0x0100, 0x2000, NULL);
-    D_800B5CB4 = OpenEvent(0xF0000011, 0x2000, 0x2000, NULL);
-    func_8007F53C();
-    EnableEvent(D_800B5C9C);
-    EnableEvent(D_800B5CA4);
-    EnableEvent(D_800B5CAC);
-    EnableEvent(D_800B5CB4);
-    buf[0] = 0;
-    _card_read(chan, 0, buf);
-    while (i--) {
-        VSync(0);
-    }
-    if (_card_info(chan) != 0) {
-        for (; i < 600; i++) {
-            if (TestEvent(D_800B5C9C) == 1) {
-                break;
-            }
-            if (TestEvent(D_800B5CA4) == 1) {
-                break;
-            }
-            if (TestEvent(D_800B5CAC) == 1) {
-                break;
-            }
-            if (TestEvent(D_800B5CB4) == 1) {
-                break;
-            }
-            VSync(0);
-        }
-    }
-    CloseEvent(D_800B5C9C);
-    CloseEvent(D_800B5CA4);
-    CloseEvent(D_800B5CAC);
-    CloseEvent(D_800B5CB4);
-    if (buf[0] != 'M' || buf[1] != 'C') {
-        return 0;
-    }
-    return -1;
-}
-
-extern RECT D_800B5A30;
-extern RECT D_800B5A38;
-extern s32 *D_800B632C;
-extern s32 D_800B5CF4;
-extern s32 D_800B5E24;
-
-s32 func_80070C34(void) {
-    RECT rect = D_800B5A30;
-    RECT unused = D_800B5A38;
-    s32 ret;
-
-    DrawSync(0);
-    StoreImage(&rect, (u32 *)D_800B632C);
-    DrawSync(0);
-    D_800B5E24 = func_80077128(D_800B632C, 0x28000);
-    if (D_800B5E24 == D_800B5CF4) {
-        D_800B632C = 0;
-        ret = -1;
-    } else {
-        D_800B632C = 0;
-        ret = 0;
-    }
-    return ret;
-}
-
-void func_80070D00(void) {
-    SpuCommonAttr attr;
-
-    attr.cd.volume.left = 0x3FFF;
-    attr.cd.volume.right = 0x3FFF;
-    attr.mask = 0xC0;
-    SpuSetCommonAttr(&attr);
-}
-
-void func_80026710(s32);
-void func_8001F444(void);
-void func_80073158(void);
-
-void func_80070D34(void) {
-    func_80026710(10);
-    DrawSync(0);
-    func_8001F444();
-    func_80072A40(1);
-    func_80073158();
-    func_80068C70();
-    func_800279E4(0x140);
-    D_800B5E5C = D_800B636C >> 1;
-    D_800B5E64 = D_800B645C >> 1;
-    func_80072E40();
-    func_80070D00();
-}
-
-void func_80052DB4(void);
-
-void func_80070DC4(void) {
-    D_800B5FB4 = 0;
-    D_800B5D0C = 2;
-    D_800B604C->args[0] = 0;
-    func_80077878(5, D_800BA780);
-    func_80072374(func_80052DB4, 0x48);
-}
-
-void func_80070D34(void);
-void func_80077878(s16 id, u32 *buf);
-
-void func_80070E1C(void) {
-    func_80070D34();
-    D_800B5FB4 = 0;
-    D_800B5D0C = 2;
-    D_800B604C->args[0] = 0;
-    func_80077878(6, D_800BA780);
-}
-
-void func_80070E6C(void) {
-    func_80070D34();
-    D_800B5FB4 = 0;
-    D_800B5D0C = 2;
-    D_800B604C->args[0] = 0;
-    func_80077878(7, D_800BA780);
-}
-
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_80070EBC);
-
-extern char D_80091B5C[];
-
-s32 func_80070C34(void);
-void func_80053AB0(void);
-void func_8003A130(void);
-
-void func_800711C0(void) {
-    func_800279E4(0x140);
-    func_800266C8();
-    func_800758C0(0xA0, 0x78, func_80077DC8(D_80091B5C), 0x800, 0x400, D_800B56D8, D_800B56E4);
-    func_80051500();
-    if ((D_8009730E & ((volatile s32 *)D_800B64FC)[0]) || (D_80097300 & ((volatile s32 *)D_800B64FC)[0])) {
-        D_800B5F54 = 1;
-    }
-    if (D_800B658C == 0) {
-        if (D_800B632C != NULL && (s16)func_80070C34() == 0) {
-            D_800B66DC = -1;
-        }
-        func_80053AB0();
-        func_80072A40(0x14);
-        func_80026710(0xA);
-        D_800B6694 = 0;
-        func_8003A130();
-        D_800B5FB4 = 2;
-        D_800B6554 = 1;
-        func_80026158();
-    }
-}
-
-extern char D_80091B38[];
-
-void func_80071308(void) {
-    func_800279E4(320);
-    func_800266C8();
-    func_800758C0(160, 120, D_80091B38, 0x800, 0x400, D_800B56D8, D_800B56E4);
-    if (D_800B658C == 0) {
-        if (D_800B632C != NULL && !(s16)func_80070C34()) {
-            D_800B66DC = -1;
-        }
-        func_80053AB0();
-        func_80072A40(20);
-        func_80026710(10);
-        D_800B6694 = 0;
-        func_8003A130();
-        D_800B5FB4 = 2;
-        D_800B6554 = 4;
-        func_80026158();
-    }
-}
-
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_800713F4);
-
-typedef struct {
-    s16 unk0;
-    s16 unk2;
-    s16 unk4;
-    s16 unk6;
-    s16 unk8;
-    s16 unkA;
-    s16 unkC;
-    s16 unkE;
-    s16 unk10;
-    s16 unk12;
-    s16 unk14;
-    s16 unk16;
-    s16 unk18;
-    s16 unk1A;
-    s16 unk1C;
-    s16 unk1E;
-} Unk80071A98;
-
-void func_800713F4(void);
-
-void func_80071A98(void) {
-    Unk80071A98 *p = (Unk80071A98 *)D_800B604C->vals;
-
-    p->unk10 = 1;
-    p->unkC = func_80074910(0x1000);
-    p->unkE = func_80074910(20) - 10;
-    p->unkA = func_80074910(40);
-    p->unk18 = func_80074910(0x1000) - 0x800;
-    p->unk16 = 0;
-    p->unk1A = 0;
-    p->unk1E = func_80074910(0x100) - 0x80;
-    p->unk12 = D_800B604C->args[2];
-    p->unk2 = 0;
-    p->unk4 = func_80074910(0x20);
-    p->unk6 = 0;
-    p->unk8 = 0;
-    D_800B604C->func = func_800713F4;
-}
-
 INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80087A40);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80087AC8);
@@ -19951,29 +19359,3 @@ INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_800939F4);
 INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80093A14);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80093A24);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80093B54);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80093BD4);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80093C54);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80093CD4);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80093CF4);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80093D34);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80093DBC);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80093E44);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80093ECC);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80093F54);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80093FDC);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80094064);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_800940EC);

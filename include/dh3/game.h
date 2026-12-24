@@ -8,6 +8,8 @@
 #include "task.h"
 #include "dh3/game_types.h"
 
+extern u8 D_800B56D8[];
+extern u8 D_800B56E4[];
 extern s32 D_800B5CFC;
 extern s16 D_800B5D0C;
 extern s16 D_800B5D4C;
@@ -17,11 +19,14 @@ extern s16 D_800B5E64;
 extern s16 D_800B5EC4;
 extern s16 D_800B5EFC[3];
 extern s32 D_800B5F0C;
+extern s16 D_800B5F54;
 extern s32 D_800B5F64;
+extern s16 D_800B5FB4;
 extern struct Task *D_800B604C;
 extern s16 D_800B60F4;
 extern SVECTOR D_800B6124;
 extern s16 D_800B6164;
+extern Unk800B61A4 *D_800B61A4;
 extern s32 D_800B61CC;
 extern u32 *D_800B62CC;
 extern s16 D_800B62F4;
@@ -33,10 +38,15 @@ extern void *D_800B63AC;
 extern s32 D_800B642C;
 extern s16 D_800B644C;
 extern s16 D_800B645C;
+extern s32 D_800B64FC[];
+extern s16 D_800B6554;
 extern SVECTOR D_800B6574;
 extern void (*D_800B657C)(void);
 extern s16 D_800B658C;
 extern Unk800B6614 *D_800B6614;
+extern volatile s16 D_800B6694;
+extern s16 D_800B66DC;
+extern s32 D_800BA780[];
 extern MATRIX D_801981D4;
 extern VECTOR D_801CA274;
 extern u8 D_801DAA90[][4];
@@ -53,6 +63,17 @@ extern MATRIX D_801FA428;
 
 extern int CdControlB(unsigned char com, unsigned char *param, unsigned char *result);
 extern long StartPAD(void);
+void func_8001F39C(void);
+void func_8001F444(void);
+extern void func_800266C8(void);
+extern void func_800279E4(s16 arg0);
+void func_8003A130(void);
+void func_80051500(void);
+void func_800517F0(Unk800517F0 *p);
+void func_80052DB4(void);
+void func_80053AB0(void);
+extern void func_8005D154(void);
+void func_80068C70(void);
 extern void func_80078304(s16 arg0);
 extern void func_8007B120(void);
 extern void func_8007F2B4(void);

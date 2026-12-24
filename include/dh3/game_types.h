@@ -6,6 +6,24 @@
 #include "common.h"
 
 typedef struct {
+    s16 unk0;
+    s16 unk2;
+    s16 unk4;
+    s16 unk6;
+    s16 unk8;
+    s16 unkA;
+    s16 unkC;
+    s16 unkE;
+    s16 unk10;
+    s16 unk12;
+    s16 unk14;
+    s16 unk16;
+    s16 unk18;
+    s16 unk1A;
+    s16 unk1C;
+} Unk800B61A4;
+
+typedef struct {
     u8 maps[8][0x2F0];
     s16 unk1780;
     u8 pad1782[2];
@@ -35,6 +53,18 @@ typedef struct {
     u8 pad[0xF0];
     s16 unkF0;
 } Unk80077300;
+
+typedef struct {
+    u8 pad0[0x1C];
+    void *menu;
+    s16 unk20[6];
+    s16 unk2C[6];
+    s16 unk38;
+    s16 pad3A;
+    s16 unk3C;
+    s16 pad3E;
+    s16 unk40;
+} Unk800517F0;
 
 typedef struct {
     s16 x;
