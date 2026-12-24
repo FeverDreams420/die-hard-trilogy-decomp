@@ -56,9 +56,6 @@ extern char *D_800967C8[];
 extern SVECTOR D_80096F48[4];
 extern SVECTOR D_80096F68[2];
 extern u16 D_80096F78[];
-extern u16 D_8009B464;
-extern u16 D_8009B46C;
-extern u16 D_8009B472;
 extern s16 D_800B63B4;
 extern s16 D_800B63B6;
 extern s16 D_800B63B8;
@@ -78,11 +75,9 @@ extern Color4 D_800B6708;
 extern s16 D_800B6A74;
 extern s16 D_800B6BF0;
 extern s16 D_800B6CA0;
-extern s16 D_800B6CC0;
 extern s16 D_800B6CF0;
 extern s16 D_800B6D28;
 extern s32 D_800B6E50;
-extern s16 D_800B6E58;
 extern s16 D_800B6E92;
 extern u8 *D_800B7100;
 extern s16 D_800B7118;
@@ -91,7 +86,6 @@ extern u16 D_800B71A8;
 extern void *D_800B7268;
 extern SVECTOR *D_800B73B8;
 extern SVECTOR D_800B7408;
-extern u8 D_800BD984[];
 
 void func_8003D2B4(void);
 void func_8003D570(s32 arg);
@@ -6498,7 +6492,6 @@ typedef struct {
     s16 unk18;
 } Unk80041558_T;
 
-extern u16 D_8009B46E;
 extern s16 D_800B63CC;
 extern s16 D_800B63CA;
 extern s16 D_800B63C4;
@@ -16346,8 +16339,6 @@ void func_80069DC4(void) {
 
 INCLUDE_SDATA("asm/dh2/nonmatchings/dh2", D_800B6760);
 
-u8 D_800B6768 = 0;
-
 typedef struct {
     s16 unk0;
     s16 unk2;
@@ -16565,96 +16556,6 @@ void func_8006AC48(SVECTOR *pos) {
     d->unk60 = 0xFF;
     func_800658EC(0x40);
     func_80065C10(0x3F);
-}
-
-void func_8006AF40(void) {
-    D_800B6F00->unk10 = D_800B6F00->unk10 == 0;
-}
-
-void func_8006AF60(void) {
-    D_800B6F00->unk0 ^= 1;
-}
-
-void func_8006AF80(void) {
-    D_800B6F00->unk2 ^= 1;
-}
-
-void func_8006AFA0(void) {
-    D_800B6F00->unkC = D_800B6F00->unkC == 0;
-}
-
-void func_8006AFC0(void) {
-    D_800B6F00->unkE = D_800B6F00->unkE == 0;
-}
-
-void func_8006AFE0(void) {
-    D_800B6CC0 = 99;
-    D_800B6E58 = 99;
-}
-
-void func_8006AFFC(u8 c) {
-    D_800B6768 = (D_800B6768 + 1) % 16;
-    D_800BD984[D_800B6768] = c;
-}
-
-typedef struct {
-    u8 code[16];
-    void (*func)(void);
-} Unk800974B4;
-
-extern Unk800974B4 D_800974B4[];
-
-s32 func_8006B040(void) {
-    s16 pad = D_800B6FE8[0];
-    s16 hit = 0;
-    s16 i, j, k;
-
-    if (!(*(volatile s32 *)&D_800B6D60 & 2)) {
-        return 0;
-    }
-    if (pad & 0xF0) {
-        if (pad & D_8009B46C) {
-            func_8006AFFC('A');
-        } else if (pad & D_8009B472) {
-            func_8006AFFC('E');
-        } else if (pad & D_8009B46E) {
-            func_8006AFFC('O');
-        } else if (pad & D_8009B470) {
-            func_8006AFFC('X');
-        }
-        hit = -1;
-    }
-    if (pad & 0xF000) {
-        if (pad & D_8009B464) {
-            func_8006AFFC('U');
-        } else if (pad & D_8009B466) {
-            func_8006AFFC('D');
-        } else if (pad & D_8009B468[0]) {
-            func_8006AFFC('L');
-        } else if (pad & D_8009B46A) {
-            func_8006AFFC('R');
-        }
-        hit = -1;
-    }
-    if (hit == 0) {
-        return 0;
-    }
-    for (i = 0; ; i++) {
-        k = D_800B6768;
-        if (D_800974B4[i].code[0] == 0) {
-            return 0;
-        }
-        for (j = 0; j < 16; j++) {
-            if (D_800974B4[i].code[j] == 0) {
-                D_800974B4[i].func();
-                return -1;
-            }
-            if (D_800974B4[i].code[j] != D_800BD984[k]) {
-                break;
-            }
-            k = (k - 1) % 16;
-        }
-    }
 }
 
 INCLUDE_DATA("asm/dh2/nonmatchings/dh2", D_80089804);
@@ -17014,7 +16915,3 @@ INCLUDE_DATA("asm/dh2/nonmatchings/dh2", D_800973EC);
 INCLUDE_DATA("asm/dh2/nonmatchings/dh2", D_8009748C);
 
 INCLUDE_DATA("asm/dh2/nonmatchings/dh2", D_8009749C);
-
-INCLUDE_DATA("asm/dh2/nonmatchings/dh2", D_800974B4);
-
-INCLUDE_DATA("asm/dh2/nonmatchings/dh2", D_800974C4);

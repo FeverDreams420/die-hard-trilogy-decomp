@@ -6,10 +6,14 @@
 #include "common.h"
 #include "dh2/vec.h"
 
+extern u16 D_8009B464;
 extern u16 D_8009B466;
 extern u16 D_8009B468[];
 extern u16 D_8009B46A;
+extern u16 D_8009B46C;
+extern u16 D_8009B46E;
 extern u16 D_8009B470;
+extern u16 D_8009B472;
 extern u16 D_8009B47E;
 extern s32 D_8009B48C[];
 extern u8 D_8009F72C[];
