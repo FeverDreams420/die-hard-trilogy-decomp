@@ -5855,22 +5855,6 @@ void func_8003CF4C(void) {
 
 INCLUDE_RODATA("asm/dh2/nonmatchings/dh2", D_8008817C);
 
-INCLUDE_RODATA("asm/dh2/nonmatchings/dh2", D_8008818C);
-
-INCLUDE_RODATA("asm/dh2/nonmatchings/dh2", D_80088198);
-
-INCLUDE_RODATA("asm/dh2/nonmatchings/dh2", D_800881A4);
-
-INCLUDE_RODATA("asm/dh2/nonmatchings/dh2", D_800881B0);
-
-INCLUDE_RODATA("asm/dh2/nonmatchings/dh2", D_800881C8);
-
-INCLUDE_RODATA("asm/dh2/nonmatchings/dh2", D_800881D4);
-
-INCLUDE_RODATA("asm/dh2/nonmatchings/dh2", D_800881E0);
-
-INCLUDE_RODATA("asm/dh2/nonmatchings/dh2", D_800881EC);
-
 void func_8003D10C(void) {
     s32 n = D_800B6A88 - D_800B7288;
     u16 count;
@@ -6510,28 +6494,38 @@ void func_8003F408(void *src, s16 first, s16 last) {
 void func_8003F528(void *addr, s32 size, char *name) {
 }
 
-typedef struct {
-    char s[9];
-} Unk8003F530_Name;
-
-extern Unk8003F530_Name D_8008818C;
-extern Unk8003F530_Name D_80088198;
-extern Unk8003F530_Name D_800881A4;
-
 void func_8003F530(s32 n) {
-    Unk8003F530_Name a = D_8008818C;
-    Unk8003F530_Name b = D_80088198;
-    Unk8003F530_Name c = D_800881A4;
+    char a[] = "CAM0.DH2";
+    char b[] = "PRO0.DH2";
+    char c[] = "NME0.DH2";
 
-    a.s[3] = n + '0';
-    b.s[3] = n + '0';
-    c.s[3] = n + '0';
-    func_8003F528(D_800B71B8, 0x6B00, a.s);
-    func_8003F528(D_800B7100, 0x6000, b.s);
-    func_8003F528(D_800B6E70, 0x1C00, c.s);
+    a[3] = n + '0';
+    b[3] = n + '0';
+    c[3] = n + '0';
+    func_8003F528(D_800B71B8, 0x6B00, a);
+    func_8003F528(D_800B7100, 0x6000, b);
+    func_8003F528(D_800B6E70, 0x1C00, c);
 }
 
-INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_8003F624);
+void func_8003F624(s32 n) {
+    char cam[] = "CAM0.DH2";
+    char pro[] = "PRO0.DH2";
+    char nme[] = "NME0.DH2";
+
+    cam[3] = n + '0';
+    pro[3] = n + '0';
+    nme[3] = n + '0';
+}
+
+INCLUDE_RODATA("asm/dh2/nonmatchings/dh2", D_800881B0);
+
+INCLUDE_RODATA("asm/dh2/nonmatchings/dh2", D_800881C8);
+
+INCLUDE_RODATA("asm/dh2/nonmatchings/dh2", D_800881D4);
+
+INCLUDE_RODATA("asm/dh2/nonmatchings/dh2", D_800881E0);
+
+INCLUDE_RODATA("asm/dh2/nonmatchings/dh2", D_800881EC);
 
 typedef struct {
     u8 pad0[0x10];
