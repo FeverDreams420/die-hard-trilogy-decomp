@@ -24,6 +24,7 @@
 #include "dh2/engine/memcard.h"
 #include "dh2/engine/system.h"
 #include "dh2/game_5E250.h"
+#include "dh2/gfx/flat_poly.h"
 #include "dh2/ui/menu.h"
 #include "dh2/ui/results.h"
 #include "dh2/ui/text.h"
@@ -202,15 +203,6 @@ void func_8003D6D4(void);
 void func_80025E38(void);
 void func_80023AC0(void);
 long func_80024314();
-
-typedef struct {
-    SVECTOR *v[4];
-    u16 tex;
-    u16 pad12;
-    s32 unk14;
-    s32 unk18;
-} Unk80020030_Prim;
-
 extern void func_80030E08(Unk80020030_Prim *p);
 
 extern s32 *D_800B71F0;
@@ -9070,11 +9062,6 @@ void func_8004D264(void) {
 }
 
 typedef struct {
-    u8 pad0[8];
-    Unk80020030_Prim prims[1];
-} Unk8005D608;
-
-typedef struct {
     s16 unk0;
     s16 unk2;
     s16 unk4;
@@ -9154,7 +9141,6 @@ void func_80057220(void);
 void func_80057660(void);
 void func_8002225C(void);
 void func_8005D474(void);
-void func_8005D608(Unk8005D608 *m);
 void func_8004C5C4(void);
 
 void func_8004D31C(void) {
@@ -12815,16 +12801,6 @@ s32 func_8005C678(SVECTOR *a, SVECTOR *b, s32 c, struct Task *owner) {
 
 INCLUDE_SDATA("asm/dh2/nonmatchings/dh2", D_800B6668);
 
-s16 D_800B6670 = 0;
-
-s16 D_800B6672 = 0x1000;
-
-INCLUDE_SDATA("asm/dh2/nonmatchings/dh2", D_800B6674);
-
-INCLUDE_SDATA("asm/dh2/nonmatchings/dh2", D_800B667C);
-
-INCLUDE_SDATA("asm/dh2/nonmatchings/dh2", D_800B6684);
-
 typedef struct {
     s16 x;
     s16 y;
@@ -13066,68 +13042,6 @@ void func_8005D474(void) {
         D_800B6DE0->func = func_8005D2DC;
     }
 }
-
-void func_8005D510(SVECTOR *v, s16 a, s16 b) {
-    s16 n;
-
-    if (v != (SVECTOR *)-1) {
-        n = ((s16)(func_80025998(v) - b) << 2) / (a - b);
-        if (n < 0) {
-            n = 0;
-        }
-        if (n >= 4) {
-            n = 3;
-        }
-        v->pad = n;
-    }
-}
-
-s16 func_8005D5D8(SVECTOR *v) {
-    if (v == (SVECTOR *)-1) {
-        return -1;
-    }
-    return func_80025998(v);
-}
-
-extern s16 D_800B6670;
-extern s16 D_800B6672;
-
-#define DEPTH_RANGE(vp)                 \
-    n = func_8005D5D8(vp);              \
-    if (n != -1) {                      \
-        if (n < D_800B6672) {           \
-            D_800B6672 = n;             \
-        }                               \
-        if (D_800B6670 < n) {           \
-            D_800B6670 = n;             \
-        }                               \
-    }
-
-void func_8005D608(Unk8005D608 *m) {
-    Unk80020030_Prim *p;
-    s16 n;
-
-    if (m != NULL) {
-        D_800B6670 = 0;
-        D_800B6672 = 0x1000;
-        for (p = m->prims; p->unk14 != 0; p++) {
-            DEPTH_RANGE(p->v[0]);
-            DEPTH_RANGE(p->v[1]);
-            DEPTH_RANGE(p->v[2]);
-            DEPTH_RANGE(p->v[3]);
-        }
-        for (p = m->prims; p->unk14 != 0; p++) {
-            func_8005D510(p->v[0], D_800B6670, D_800B6672);
-            func_8005D510(p->v[1], D_800B6670, D_800B6672);
-            func_8005D510(p->v[2], D_800B6670, D_800B6672);
-            func_8005D510(p->v[3], D_800B6670, D_800B6672);
-        }
-    }
-}
-
-INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_8005D82C);
-
-INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_8005DF50);
 
 INCLUDE_DATA("asm/dh2/nonmatchings/dh2", D_80089804);
 

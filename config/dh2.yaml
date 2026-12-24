@@ -41,6 +41,7 @@ segments:
       - [0x800, hasm, gun]                   # gun library (0x8001D500)
       - [0x1770, c, map]                     # game code: credits, map paths (0x8001E470)
       - [0x67D8, c, dh2]                     # (0x800234D8)
+      - [0x40810, c, gfx/flat_poly]          # (0x8005D510)
       - [0x41550, c, game_5E250]             # (0x8005E250)
       - [0x45700, c, ui/results]             # (0x80062400)
       - [0x4A500, c, ui/high_score]          # (0x80067200)
@@ -79,6 +80,7 @@ segments:
       - [0x8520C, .data, engine/exe_load]    # (0x800A1F0C)
       - [0x994E4, .sdata, map]               # small data from $gp (0x800B61E4); tools/sdata_split.py
       - [0x9951C, .sdata, dh2]               # (0x800B621C)
+      - [0x99970, .sdata, gfx/flat_poly]     # (0x800B6670)
       - [0x9998C, .sdata, game_5E250]        # (0x800B668C)
       - [0x999B4, .sdata, ui/results]        # (0x800B66B4)
       - [0x99A18, .sdata, ui/high_score]     # (0x800B6718)

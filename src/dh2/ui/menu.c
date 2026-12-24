@@ -14,6 +14,7 @@
 #include "dh2/game_types.h"
 #include "dh2/game.h"
 #include "dh2/engine/system.h"
+#include "dh2/gfx/flat_poly.h"
 #include "dh2/ui/menu.h"
 #include "dh2/ui/results.h"
 #include "dh2/ui/text.h"

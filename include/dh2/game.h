@@ -131,7 +131,6 @@ void func_8004D264(void);
 void func_8004FBEC(Unk8004FBEC *p, s16 i);
 void func_80053404();
 void func_800589F4(Unk80058DC4 *obj, s32 a, s32 b);
-void func_8005D82C(s32 a, s16 x, s16 y, Unk8002A35C *pos, s32 scale, u8 *c0, u8 *c1, s32 otz);
 extern void func_8007FD1C(void);
 extern void func_8007FFB4(void);
 void func_800863D0(s32 a, s32 b);
