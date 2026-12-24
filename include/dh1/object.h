@@ -557,7 +557,7 @@ typedef struct {
     u8 pad162[2];
 } EnemyObj;
 
-/* The player's object (D_801F7D50.unk0->vals), see docs/dh1-runtime.md. */
+/* The player's object (D_801F7D50.unk0->vals). */
 typedef struct {
     s16 x;
     s16 y;
