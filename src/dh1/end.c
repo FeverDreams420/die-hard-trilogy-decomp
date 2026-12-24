@@ -64,50 +64,6 @@ s16 func_8005543C(void *arg, s32 shadow);
 #endif
 void func_8005A22C(SVECTOR *pos, s16 arg1);
 #ifdef NON_MATCHING
-typedef struct {
-    s16 x, y, z;
-    u8 pad6[2];
-    s16 prevx, prevy, prevz;
-    u8 padE[4];
-    s16 unk12;
-    u8 pad14[0x18];
-    s16 unk2C;
-    s16 unk2E;
-    u8 pad30[0xC];
-    s32 unk3C;
-    u8 pad40[4];
-    s32 unk44;
-    u8 pad48[4];
-    s16 unk4C;
-    u8 pad4E[2];
-    s16 unk50;
-    u8 pad52[0x12];
-    Anim anim;
-    u8 pad84[0x10];
-    s16 probex, probey, probez;
-    u8 pad9A[4];
-    s16 unk9E;
-    u8 padA0[4];
-    s16 unkA4;
-    s16 unkA6;
-    s16 unkA8;
-    u8 padAA[6];
-    s32 unkB0;
-    u8 padB4[8];
-    s16 unkBC;
-    u8 padBE[2];
-    s16 unkC0;
-    u8 padC2[4];
-    s16 unkC6;
-    s16 unkC8;
-    u8 padCA[4];
-    s16 unkCE;
-    u8 padD0[0x24];
-    s16 unkF4;
-    u8 padF6[0x5C];
-    s16 unk152;
-} Unk8005ABA8;
-void func_8005ABA8(Unk8005ABA8 *obj);
 #endif
 
 void func_8005CD64(PlayerObj *obj) {
@@ -127,9 +83,9 @@ void func_8005CD6C(PlayerObj *obj) {
     D_800A2E84 = 0;
     obj->unk4C = 0;
     obj->unk50 = 0;
-    obj->unk2C = 9;
-    obj->unk78 |= 1;
-    setAnim(obj->unk64, 0x27, 0, 0x148, 0);
+    obj->state = 9;
+    obj->anim.unk14 |= 1;
+    setAnim(&obj->anim, 0x27, 0, 0x148, 0);
     if (D_801C1ED4[0] != 0) {
         obj->damage = 0;
     }
@@ -149,10 +105,10 @@ void func_8005CD6C(PlayerObj *obj) {
     obj->health -= obj->damage;
     if (obj->health < 0) {
         if (D_801D2068.unk2E.lives == 0) {
-            setAnim(obj->unk64, anims[(s16)randRange(5)], 0, 0xA4, 1);
-            obj->unk78 = 1;
+            setAnim(&obj->anim, anims[(s16)randRange(5)], 0, 0xA4, 1);
+            obj->anim.unk14 = 1;
             func_8005A22C((SVECTOR *)obj, 0);
-            obj->unk2C = 10;
+            obj->state = 10;
             obj->health = 0;
             D_801D2068.unk8[0] = 3;
             D_801D2068.unk8[1] = 3;
@@ -161,7 +117,7 @@ void func_8005CD6C(PlayerObj *obj) {
             D_801D2068.unk2E.lives--;
             sound = -1;
             id = 0x29;
-            obj->unk6C = obj->unk70;
+            obj->anim.prevTime = obj->anim.time;
         } else {
             D_801D2068.unk2E.lives--;
             D_801D2068.unk2E.unkE = 5;
@@ -227,7 +183,7 @@ void func_8005CD6C(PlayerObj *obj) {
 }
 
 s32 func_8005D170(PlayerObj *obj) {
-    switch (obj->unk2C) {
+    switch (obj->state) {
     case 0:
     case 1:
     case 2:
@@ -267,13 +223,13 @@ void func_8005D1B4(void) {
     if (!(st->unk3E & 1)) {
         func_80031320((Unk80045164 *)obj);
     }
-    if ((gPadPressed[0] & 0x20) && obj->unk2C != 7) {
+    if ((gPadPressed[0] & 0x20) && obj->state != 7) {
         func_8005C8D0((Unk8005C8D0 *)obj);
     }
     if (gPadPressed[0] & 0x800) {
         func_8005CD64(obj);
     }
-    switch (obj->unk2C) {
+    switch (obj->state) {
     case 0:
         func_8005C38C(obj);
         break;
@@ -312,13 +268,13 @@ void func_8005D1B4(void) {
         func_8005CB00(obj);
         break;
     }
-    if (obj->unk2C != 0) {
+    if (obj->state != 0) {
         D_800A311C = 0;
     }
     hit = func_8005D170(obj);
     func_8005ABA8(obj);
     if (D_801C1ED6 != 0) {
-        func_80043308(obj->unk94);
+        func_80043308((Vec3s *)&obj->probex);
     }
     if (D_801C1ED8 != 0) {
         func_800433F4();
@@ -331,7 +287,7 @@ void func_8005D1B4(void) {
     } else {
         obj->damage = 0;
     }
-    if ((s16)advanceAnim((Anim *)obj->unk64) != 0) {
+    if ((s16)advanceAnim(&obj->anim) != 0) {
         D_800A2E84 = -1;
     }
     D_800A2FBC = 0x7FFFFFFF;
@@ -378,12 +334,12 @@ void func_8005D610(void) {
     D_800A2EE0 = 0;
     D_800A3034 = 0;
     obj->unk114.unk2 = 0;
-    obj->unk2C = 0;
-    obj->unk6A = 0;
+    obj->state = 0;
+    obj->anim.speed = 0;
     obj->unk4C = 0;
     obj->unk4E = 0;
     obj->unk50 = 0;
-    setAnim((Anim *)obj->unk64, D_8007C570[obj->unkF4], 0, 200, 3);
+    setAnim(&obj->anim, D_8007C570[obj->unkF4], 0, 200, 3);
     obj->damage = 0;
     obj->unk30 = 0;
     obj->unk2E = 0;

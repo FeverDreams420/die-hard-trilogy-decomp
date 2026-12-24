@@ -8,13 +8,15 @@ To reproduce: start a new game, wait for the lift to open (`D_801F7D50.unk0` is 
 
 | Field | Offset | Action | Observed | Code |
 | --- | --- | --- | --- | --- |
-| `x`, `y`, `z` | 0x00, 0x02, 0x04 | hold Up | `x` 9062 -> 9141 -> 9268 -> 9441, steady when idle (`y` did not change) | passed as the position to `distanceXZ` and `func_8005A22C` |
+| `x`, `y`, `z` | 0x00, 0x02, 0x04 | hold Up | `x` 9062 -> 9141 -> 9268 -> 9441, steady when idle; `y` 1024 -> 1864 -> 1944 -> 1024 in a jump (Triangle) | passed as the position to `distanceXZ` and `func_8005A22C` |
 | `yaw` | 0x12 | hold Right | 3402 -> 3426 -> 3482 -> 3552 -> 3630, steady when idle | the angle used for aiming and movement |
+| `turnRate` | 0xCE | hold Right, then Left | 16 -> 32 -> 36, then -16 -> -32 -> -36; 0 when idle | stepped towards 0x20, then 0x40 (`func_8005B144`, `func_8005B0F0` for the other side) and added to `yaw` |
+| `state` | 0x2C | one button at a time | 12 idle, 0 walking or firing, 1 L1, 2 R1, 5 L2, 7 Square (throw), 4 then 8 Triangle (jump, landing), 9 when shot | selects the action function in `func_8005D1B4`; `func_8005B5C0` sets 7 for a throw |
 | `damage` | 0xBE | get shot, shoot an enemy | 0 -> 3 for one step, then 0 | subtracted from `health`, then cleared |
 | `health` | 0xF2 | get shot | 12 -> 9 -> 6 -> 3, then death and back to 12 | `func_8005217C` adds to it and caps it at 12; zero or less kills |
 | `health` (enemy) | 0xF2 | shoot an enemy | 2 -> 1 -> -2, the task then switches to its death function | same test in the enemy functions |
 | `fireDelay` | 0xF0 | press Cross | 0 -> 10 on the shot, counting down (9 -> 7 with an empty clip), back to 0 once Cross is released | firing needs it to be 0 (`func_8005B6AC`) |
-| `ammo` | 0xF6 | press Cross | one less per shot, the same number as on the HUD; 0 -> 15 on reload (read as 14 after the next shot) | `--ammo` per shot, set to 15 when empty |
+| `ammo` | 0xF6 | press Cross | one less per shot, the same number as on the HUD; 0 -> 15 on reload | `--ammo` per shot, set to 15 when empty |
 | `grenades[0]` | 0xF8 | press Square | 2 -> 1 -> 0, the same number as on the HUD | `grenades[unkFE]--` on a throw; the other two types were not seen in play |
 
 ## Game state (`D_801D2068`)
