@@ -15888,7 +15888,105 @@ typedef struct {
     s16 last;
 } ScoreTable;
 
-INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_80069518);
+typedef struct {
+    s16 unk0;
+    u8 pad2[0x2];
+    s32 unk4;
+    Unk80035384 unk8;
+    Unk80035384 unk34;
+    Unk80035384 unk60;
+    Unk80035384 unk8C[8];
+    u8 pad1EC[0x40];
+    s16 unk22C;
+    s16 unk22E;
+    s16 unk230;
+    u8 pad232[0x34];
+    u8 unk266[26];
+    u8 unk280[26];
+    u8 pad29A[0x18];
+    s16 unk2B2;
+    s16 unk2B4;
+    s16 unk2B6;
+    s16 unk2B8;
+    s16 unk2BA;
+    s16 unk2BC;
+    s16 unk2BE[26];
+    s16 unk2F2;
+    s16 unk2F4;
+    s16 unk2F6;
+} Unk80069518;
+extern struct Task *D_801F7540[];
+s16 func_80069864(ScoreTable *t, u32 score, char *name);
+void func_800673DC(s16 a, s16 b);
+void func_8006871C(void);
+void func_8006A474(void);
+
+void func_80069518(void) {
+    s16 i;
+    Unk80069518 *p = (Unk80069518 *)D_800B6DE0->vals;
+    u8 *t = &D_800B7370->maps[D_800B7370->unk1780][0xF0];
+
+    func_80023754(0xA);
+    D_800B61FC = D_8009348C;
+    func_8002625C();
+    func_800246A8(0x200);
+    D_800B6BD8 = D_800B70E8 >> 1;
+    D_800B6BE0 = D_800B71C8 >> 1;
+    func_800739F8();
+    func_8003DC78(6);
+    func_80065D58(1);
+    p->unk2F4 = 3600;
+    p->unk2F6 = 0;
+    D_801F7540[19] = D_800B6DE0;
+    func_8007307C(func_80069474, 3, 0xE);
+    func_80035384(&p->unk8);
+    func_80034FD8(&p->unk8, 1);
+    func_80035448((Anim *)&p->unk8, 0x19, 0, 0, 8);
+    func_80035448((Anim *)&p->unk8, 0x43, 0, 0, 8);
+    i = 7;
+    do {
+        func_80035384(&p->unk8C[i]);
+        func_80034FD8(&p->unk8C[i], 1);
+        func_80035448((Anim *)&p->unk8C[i], 0x19, 0, 0x52, 8);
+        func_80035448((Anim *)&p->unk8, 0x43, 0, 0, 8);
+    } while (i--);
+    func_80035384(&p->unk34);
+    func_80034FD8(&p->unk34, 0);
+    func_80035448((Anim *)&p->unk34, 7, func_800353DC(7), 0x52, 8);
+    p->unk22E = -0x80;
+    p->unk2BC = -0x708;
+    p->unk2F2 = 0x5D0;
+    p->unk2B6 = 0x500;
+    p->unk2B4 = 1;
+    p->unk2B8 = 0x1A;
+    p->unk2BA = 0x3C;
+    p->unk2B2 = 0;
+    p->unk230 = 0;
+    p->unk4 = D_800B6A6C;
+    p->unk22C = p->unk0;
+    if (func_80069864((ScoreTable *)t, p->unk4, NULL)) {
+        i = 25;
+        do {
+            p->unk266[i] = 0xFF;
+            p->unk2BE[i] = 0;
+            p->unk280[i] = 0;
+            func_800673DC(i, i * 3);
+        } while (i--);
+        if (D_800B6DE0->func == D_800B7350) {
+            TRAP();
+        } else {
+            D_800B6DE0->func = func_8006871C;
+        }
+        func_8006871C();
+    } else {
+        if (D_800B6DE0->func == D_800B7350) {
+            TRAP();
+        } else {
+            D_800B6DE0->func = func_8006A474;
+        }
+        func_8006A474();
+    }
+}
 
 extern char *strcpy(char *, const char *);
 
