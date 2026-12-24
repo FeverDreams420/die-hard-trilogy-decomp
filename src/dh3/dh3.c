@@ -11785,12 +11785,6 @@ INCLUDE_RODATA("asm/dh3/nonmatchings/dh3", D_80086EA8);
 
 INCLUDE_RODATA("asm/dh3/nonmatchings/dh3", D_80086EB8);
 
-INCLUDE_RODATA("asm/dh3/nonmatchings/dh3", D_80086ECC);
-
-INCLUDE_RODATA("asm/dh3/nonmatchings/dh3", D_80086EDC);
-
-INCLUDE_RODATA("asm/dh3/nonmatchings/dh3", D_80086EEC);
-
 extern s32 *D_800B5E74;
 
 void func_8004FEC0(void) {
@@ -14170,7 +14164,80 @@ void func_80058D48(void) {
     }
 }
 
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_80058F44);
+typedef struct {
+    VECTOR pos;
+    SVECTOR unk10[10];
+    SVECTOR unk60[10];
+    u8 unkB0[10][4];
+    s16 timer;
+    u8 padDA[6];
+    VECTOR pos2;
+    SVECTOR rot;
+    SVECTOR drot;
+    s16 vel;
+    s16 model;
+} Unk80058F44;
+
+typedef struct {
+    u8 pad0[0x54];
+    VECTOR pos;
+} Unk80058F44_B;
+
+extern VECTOR D_800BA228[];
+void func_8005919C(void);
+
+void func_80058F44(s32 x, s32 z, s32 arg2, s16 model) {
+    u8 col[4][4] = { { 0xF0, 0, 0, 0 }, { 0xF0, 0xF0, 0xF0, 0 }, { 0, 0, 0xF0, 0 }, { 0, 0, 0, 0 } };
+    struct Task *t;
+    s32 i;
+
+    t = func_80072374(func_80058D48, 0x104);
+    if (t != NULL) {
+        Unk80058F44 *o = (Unk80058F44 *)t->vals;
+
+        o->model = model;
+        o->pos2.vx = o->pos.vx = x;
+        o->pos2.vz = o->pos.vz = z;
+        o->pos2.vy = o->pos.vy = (s16)func_80028BF0(&o->pos) + 0x80;
+        o->rot.vx = 0;
+        o->rot.vy = 0;
+        o->rot.vz = 0;
+        o->drot.vx = 0x40;
+        o->drot.vy = func_80074910(0x40);
+        o->drot.vz = 0x80;
+        o->vel = 0xA4;
+        for (i = 9; i != -1; i--) {
+            o->unk10[i].vx = func_80074910(100);
+            o->unk10[i].vz = func_80074910(100);
+            o->unk10[i].vy = func_80074910(100);
+            func_80074910(4);
+            o->unkB0[i][0] = func_80074910(0x40);
+            o->unkB0[i][1] = func_80074910(0x20);
+            o->unkB0[i][2] = func_80074910(0x20);
+            o->unk60[i].vx = func_80074910(50) - 80;
+            o->unk60[i].vy = func_80074910(160) + 100;
+            o->unk60[i].vz = func_80074910(80);
+        }
+        o->timer = 0xA0;
+        for (i = 63; i != -1; i--) {
+            D_800BA228[i].vx = 0x1000;
+            D_800BA228[i].vz = 0x1000;
+            D_800BA228[i].vy = (s16)func_80074910(2000) + 3000;
+        }
+    }
+    t = func_80072374(func_8005919C, 0x68);
+    if (t != NULL) {
+        Unk80058F44_B *q = (Unk80058F44_B *)t->vals;
+
+        q->pos.vx = x;
+        q->pos.vz = z;
+        q->pos.vy = (s16)func_80028BF0(&q->pos) + 200;
+    }
+}
+
+INCLUDE_RODATA("asm/dh3/nonmatchings/dh3", D_80086EDC);
+
+INCLUDE_RODATA("asm/dh3/nonmatchings/dh3", D_80086EEC);
 
 typedef struct {
     u8 pad0[8];
