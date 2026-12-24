@@ -2,12 +2,14 @@
 #include "psyq/libgpu.h"
 #include "psyq/libgte.h"
 #include "psyq/libspu.h"
+#include "dh2/anim.h"
 #include "dh2/frame.h"
 #include "dh2/functions.h"
 #include "dh2/marker.h"
 #include "dh2/prim.h"
 #include "dh2/projectile.h"
 #include "dh2/texture.h"
+#include "dh2/unk_80063ACC.h"
 #include "dh2/unk_801F7544.h"
 #include "dh2/unk_801F7548.h"
 #include "dh2/unk_801F7550.h"
@@ -234,7 +236,6 @@ extern long OpenEvent(unsigned long desc, long spec, long mode, long (*func)());
 extern long EnableEvent(long event);
 extern long D_800B6ED0;
 extern s32 D_800B6CC8;
-extern s16 D_800B639E;
 extern s16 D_800B63DC;
 long func_80024314();
 
@@ -403,8 +404,6 @@ typedef struct {
     s16 unk18C;
     s16 unk18E;
 } Unk80021E10;
-
-extern s16 D_800B639E;
 
 extern s16 D_800B6AA0;
 extern s16 D_800B6C90;
@@ -655,8 +654,6 @@ extern s16 D_800B72A0;
 extern u8 D_800B63E0[];
 extern u8 D_800B63F4[];
 extern void func_8007870C(void);
-extern char *func_80078980(char *);
-extern void func_80076478(s32 x, s32 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
 void func_800246A8(s16 arg0);
 void func_8002370C(void);
 void func_800223BC(void);
@@ -914,7 +911,6 @@ s32 func_800246DC(u8 *p, s32 n) {
     return sum;
 }
 
-extern s16 D_800B639E;
 extern int func_80072734(s32 a, s32 b, s32 t);
 
 s16 func_8002470C(s16 a, s16 b) {
@@ -4787,7 +4783,6 @@ typedef struct {
 
 extern Unk80096108 D_80096108[];
 extern SVECTOR D_800B73F8;
-extern SVECTOR D_800B7408;
 extern SVECTOR D_800B72E8;
 extern VECTOR D_801F6C7C;
 
@@ -5239,23 +5234,6 @@ int func_80035420(short i) {
     return *D_800B73F0[i].p - 1;
 }
 
-typedef struct {
-    u16 prevId;
-    u16 id;
-    u8 pad4[2];
-    u16 unk6;
-    u32 prevTime;
-    u32 time;
-    u32 unk10;
-    u8 unk14;
-    u8 unk15;
-    u16 unk16;
-    u8 pad18[2];
-    u16 unk1A;
-    u16 unk1C;
-    u16 unk1E;
-} Anim;
-
 void func_80035448(anim, id, time, arg3, blend)
 Anim *anim;
 s16 id;
@@ -5302,8 +5280,6 @@ typedef struct {
     s32 unk14;
     AnimFrame frames[1];
 } AnimInfo;
-
-extern s16 D_800B639E;
 
 s16 func_80035584(Anim *anim) {
     AnimInfo *info = (AnimInfo *)D_800B73F0[anim->id].p;
@@ -5735,10 +5711,6 @@ void func_8003D590(s32 delta) {
     }
 }
 
-typedef struct {
-    u8 c[4];
-} Color4;
-
 extern Color4 D_800B645C;
 extern Color4 D_800B6460;
 extern s32 D_800B6A6C;
@@ -5933,7 +5905,6 @@ void func_8003DAC4(void) {
 extern s16 D_800B7238;
 extern s16 D_800B6EB0;
 extern s16 D_800B6420;
-extern s16 D_800B639E;
 extern u8 D_800B69E0[8];
 extern s32 D_800B6D80;
 extern int CdControlB(unsigned char com, unsigned char *param, unsigned char *result);
@@ -6525,7 +6496,6 @@ void func_8003FC9C(void) {
 
 INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_8003FF64);
 
-extern SVECTOR D_800B7408;
 extern void SetLineG2(LINE_G2 *p);
 extern SVECTOR D_800B72E8;
 extern SVECTOR D_800B73F8;
@@ -7362,7 +7332,6 @@ extern Unk800451F4_Pal D_801F9BEC;
 extern u8 D_800B63E4[];
 extern u16 D_8009B476;
 extern s16 D_800B6570;
-extern void func_80076478(s32 x, s32 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
 
 s32 func_800451F4(void) {
     Unk801F7550 *d = (Unk801F7550 *)D_801F7550->vals;
@@ -7526,7 +7495,6 @@ extern s16 D_800B7048[];
 extern struct Task *D_801F7540[];
 extern s16 D_800B6CF0;
 extern SVECTOR *D_800B73B8;
-extern volatile u8 D_801F9A56;
 extern Unk8003BA6C_Task *func_8007307C(void (*fn)(), s16 flags, s16 size);
 void func_80046224(void);
 void func_80042AD8(void);
@@ -7771,27 +7739,15 @@ INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_80046E68);
 
 INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_80046FE0);
 
-typedef struct {
-    u8 pad0[0x1C];
-    s16 unk1C;
-    s16 unk1E;
-    s16 unk20;
-    u8 pad22[0x288 - 0x22];
-    u8 unk288;
-} Unk800471B4_Obj;
-
 extern s16 D_800B6574;
 extern s16 D_800B6B70;
 extern s16 D_800B6C80;
-extern s16 D_800B639E;
-extern void *D_800B7268;
-extern s32 D_800B6E50;
 
 void func_800471B4(void) {
     Unk8002A35C b;
     Unk8002A35C a;
     Unk801F7548 *p;
-    Unk800471B4_Obj *obj;
+    Unk80047968 *obj;
     struct Task *t;
     s16 id;
     s16 best;
@@ -7823,7 +7779,7 @@ void func_800471B4(void) {
             if (t->id == p->unk5C[i]) {
                 D_800B7268 = t->vals;
                 D_800B6E50 = (s32)p->unk17C[i];
-                obj = (Unk800471B4_Obj *)p->unk3C[i]->vals;
+                obj = (Unk80047968 *)p->unk3C[i]->vals;
                 if (obj->unk288 == 2 && found == 0) {
                     found = -1;
                     best = 0x7FFF;
@@ -7873,22 +7829,11 @@ INCLUDE_SDATA("asm/dh2/nonmatchings/dh2", D_800B6588);
 
 INCLUDE_SDATA("asm/dh2/nonmatchings/dh2", D_800B658C);
 
-typedef struct {
-    u8 pad0[0x10];
-    u8 unk10;
-    u8 unk11;
-    u8 unk12;
-    u8 pad13[9];
-    s16 unk1C;
-    s16 unk1E;
-    s16 unk20;
-} Unk80047968_Obj;
-
 void func_80046FE0(s16 *box, s32 a, s32 b, s32 c);
 
 void func_80047968(s16 *box, s16 mode) {
     Unk801F7548 *d;
-    Unk80047968_Obj *o;
+    Unk80047968 *o;
     struct Task *t;
     s16 i;
 
@@ -7907,7 +7852,7 @@ void func_80047968(s16 *box, s16 mode) {
         if ((u32)D_800B7268 > 0x80200000 || (s32)D_800B7268 >= 0) {
             continue;
         }
-        o = (Unk80047968_Obj *)d->unk17C[i]->vals;
+        o = (Unk80047968 *)d->unk17C[i]->vals;
         if (o->unk20 < box[4] || box[5] < o->unk20 || o->unk1C < box[0] || box[2] < o->unk1C || o->unk1E < box[1] || box[3] < o->unk1E) {
             continue;
         }
@@ -7926,7 +7871,81 @@ void func_80047968(s16 *box, s16 mode) {
     }
 }
 
-INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_80047B48);
+void func_80047B48(s16 *point) {
+    Unk801F7548 *p;
+    Unk80047968 *o;
+    struct Task *t;
+    s16 i;
+    s16 best = 0x4000;
+    s16 second = 0x7D00;
+    s16 dist;
+    SVECTOR v;
+
+    if ((u32)D_801F7548 < 8) {
+        return;
+    }
+    p = (Unk801F7548 *)D_801F7548->vals;
+    i = p->unk36;
+    p->unk23C = NULL;
+    p->unk3A4 = NULL;
+    p->unk248 = NULL;
+    p->unk3A8 = NULL;
+    p->unk38A = 0;
+    while (i--) {
+        t = p->unk17C[i];
+        if (t->id != p->unk1DC[i]) {
+            continue;
+        }
+        D_800B6E50 = (s32)t;
+        D_800B7268 = p->unk17C[i]->vals;
+        if ((u32)D_800B7268 > 0x80200000 || (s32)D_800B7268 >= 0) {
+            return;
+        }
+        o = (Unk80047968 *)p->unk17C[i]->vals;
+        o->unk10 = 0;
+        if (point[0] < p->unk8C[i][0] || p->unk8C[i][2] < point[0] || point[1] < p->unk8C[i][1] || p->unk8C[i][3] < point[1]) {
+            continue;
+        }
+        p->unk38A = -1;
+        o->unk10 = 1;
+        dist = p->unk14C[i];
+        if (dist < best) {
+            second = best;
+            p->unk248 = p->unk23C;
+            best = p->unk14C[i];
+            p->unk23C = o;
+            p->unk3A4 = p->unk17C[i];
+        } else if (dist < second) {
+            p->unk248 = o;
+            second = dist;
+            p->unk3A8 = p->unk17C[i];
+        }
+    }
+    p->unk240 = func_8004F238(&D_800B6E00, &p->unk10);
+    if (p->unk240 != NULL) {
+        p->unk244 = p->unk240;
+        func_8003E6F4(p->unk240, &D_800B7408);
+        if ((s16)(func_80025634(&D_800B6E00, &D_800B7408) + 0x100) < best) {
+            p->unk23C = NULL;
+            p->unk3A4 = NULL;
+        }
+    }
+    if (D_801F9A56 != 0) {
+        i = p->unk36;
+        while (i--) {
+            o = (Unk80047968 *)p->unk17C[i]->vals;
+            if (p->unk17C[i]->id == p->unk1DC[i]) {
+                if (o == p->unk23C) {
+                    func_80046FE0(p->unk8C[i], 0xFF, 0, 0);
+                } else if (o->unk10 == 0) {
+                    func_80046FE0(p->unk8C[i], 0, 0, 0);
+                } else if (o->unk10 == 1) {
+                    func_80046FE0(p->unk8C[i], 0, 0, 0xC8);
+                }
+            }
+        }
+    }
+}
 
 void func_8006576C(Unk8002A35C *pos);
 void func_80055298(s32 *obj, s32 x0, s32 x1, s32 z0, s32 z1);
@@ -8099,7 +8118,6 @@ INCLUDE_RODATA("asm/dh2/nonmatchings/dh2", D_800884B8);
 
 INCLUDE_RODATA("asm/dh2/nonmatchings/dh2", D_800884C8);
 
-extern SVECTOR D_800B7408;
 extern s16 D_800B7280;
 s16 func_800482BC(u16 a, Unk80047F84 *obj);
 
@@ -9143,8 +9161,6 @@ typedef struct {
     u16 unk1C6;
 } Unk8004F734;
 
-extern s16 D_800B6A74;
-
 void func_8004F734(Unk8004F734 *p) {
     s16 r;
 
@@ -9462,8 +9478,6 @@ typedef struct {
 
 extern s16 D_800B6B88;
 extern s16 D_800B6DF8;
-extern u8 D_800B6424[];
-extern s16 D_800B6D28;
 extern SVECTOR D_800B72E8;
 extern void func_8004F734(Unk8004F734 *p);
 extern void func_800524D8(SVECTOR *pos, s16 id);
@@ -10274,7 +10288,6 @@ void func_80053794();
 void func_800536A8();
 s16 func_8003580C();
 void func_80051048();
-extern s16 D_800B639E;
 
 void func_80053B58(Unk80053B58 *o) {
     s16 i;
@@ -12425,7 +12438,6 @@ typedef struct {
 } Unk80061F6C_Data;
 
 extern s16 D_800B71C0;
-extern s16 D_800B639E;
 void func_80048B34(void *p, s32 a, s32 b, s32 c, s32 d);
 
 void func_80061A44(void) {
@@ -12573,7 +12585,6 @@ typedef struct {
     s16 unk1EC;
 } Unk800621F0;
 
-extern s16 D_800B639E;
 void func_80048B34(void *p, s32 a, s32 b, s32 c, s32 d);
 extern void func_8007345C(void);
 
@@ -12688,25 +12699,7 @@ INCLUDE_SDATA("asm/dh2/nonmatchings/dh2", D_800B66E4);
 
 INCLUDE_SDATA("asm/dh2/nonmatchings/dh2", D_800B66E8);
 
-typedef struct {
-    u8 pad0[0x2C];
-} Unk800628E4_Anim;
-
-typedef struct {
-    SVECTOR pos[6];
-    SVECTOR unk30[6];
-    SVECTOR rot[6];
-    SVECTOR out[6];
-    Unk800628E4_Anim anim[6];
-    s16 unk1C8[6];
-    s16 state[6];
-    s16 unk1E0[6];
-    s16 unk1EC;
-    s16 unk1EE;
-    u8 pad1F0[2];
-    s16 unk1F2;
-    s16 unk1F4[6];
-} Unk800628E4;
+INCLUDE_SDATA("asm/dh2/nonmatchings/dh2", D_800B66EC);
 
 extern SVECTOR D_800B66D4;
 void func_80034DF4(void *anim, s16 arg);
@@ -12769,41 +12762,26 @@ s32 func_80062A3C(s16 a, s16 b) {
     return 0;
 }
 
-typedef struct {
-    u8 pad0[0x1D4];
-    s16 unk1D4[4];
-} Unk80062AD8_Obj;
-
-typedef struct {
-    s32 unk0;
-    Unk80062AD8_Obj *unk4[4];
-} Unk80062AD8;
-
 void func_80062AD8(void) {
-    Unk80062AD8 *d = (Unk80062AD8 *)D_800B6DE0->vals;
+    Unk80063ACC *d = (Unk80063ACC *)D_800B6DE0->vals;
     s16 i, j;
 
     i = 3;
     do {
-        Unk80062AD8_Obj *o = d->unk4[i];
+        Unk800628E4 *o = d->unk4[i];
         j = 3;
         do {
-            o->unk1D4[j] = 5;
+            o->state[j] = 5;
         } while (j--);
     } while (i--);
 }
 
-typedef struct {
-    s32 pad0;
-    s32 objs[4];
-} Unk80062B38;
-
 void func_80062B38(s32 b) {
-    Unk80062B38 *d = (Unk80062B38 *)D_800B6DE0->vals;
+    Unk80063ACC *d = (Unk80063ACC *)D_800B6DE0->vals;
     s16 i = 3;
 
     do {
-        d->objs[i] = func_80062A3C((s16)(i * 500 - 750), (s16)b);
+        d->unk4[i] = (Unk800628E4 *)func_80062A3C((s16)(i * 500 - 750), (s16)b);
     } while (i--);
 }
 
@@ -12857,30 +12835,54 @@ void func_80062BD0(void) {
 void func_80062D04(void) {
 }
 
-INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_80062D0C);
+void func_80062D0C(Unk80063ACC *p) {
+    Color4 top1 = D_800B66DC;
+    Color4 bottom1 = D_800B66E0;
+    Color4 top2 = D_800B66E4;
+    Color4 bottom2 = D_800B66E8;
+    s32 w;
+    s32 h;
+
+    D_800B66EC[1] = p->unk46 / 100 + '0';
+    if (p->unk48 < 0x100) {
+        p->unk48 += D_800B639E * 20;
+        if (p->unk48 >= 0x100) {
+            top1.c[0] = 0xFF;
+            top1.c[1] = 0xFF;
+            top1.c[2] = 0xFF;
+            bottom1.c[0] = 0xFF;
+            bottom1.c[1] = 0xFF;
+            bottom1.c[2] = 0xFF;
+            p->unk48 = 0x100;
+            func_80076478(0xA0, 0x4C, D_800B66EC, 0x1000, 600, top1.c, bottom1.c);
+        }
+    } else {
+        p->unk48 = 0x100;
+        func_80076478(0xA0, 0x4C, D_800B66EC, 0x1000, 600, top2.c, bottom2.c);
+    }
+    w = 0x80000 / p->unk48;
+    h = 0x38400 / p->unk48;
+    switch (p->unk2C) {
+    case 0:
+        func_80076478(0xA0, 0x34, func_80078980(D_8009396C), (s16)w, (s16)h, top1.c, bottom1.c);
+        p->unk2A = p->unk22;
+        break;
+    case 1:
+        func_80076478(0xA0, 0x34, func_80078980(D_80093980), (s16)w, (s16)h, top1.c, bottom1.c);
+        p->unk2A = 100 - p->unk22;
+        break;
+    case 2:
+        func_80076478(0xA0, 0x34, func_80078980(D_80093990), (s16)w, (s16)h, top1.c, bottom1.c);
+        p->unk2A = 100 - p->unk22;
+        break;
+    }
+}
 
 INCLUDE_SDATA("asm/dh2/nonmatchings/dh2", D_800B66F4);
 
 INCLUDE_SDATA("asm/dh2/nonmatchings/dh2", D_800B66F8);
 
-typedef struct {
-    u8 pad0[0x48];
-    s16 size;
-    u8 pad4A[2];
-    s16 kind;
-} Unk80063004;
-
-extern Color4 D_800B66DC;
-extern Color4 D_800B66E0;
-extern Color4 D_800B66E4;
-extern Color4 D_800B66E8;
-extern char D_8009396C[];
-extern char D_80093980[];
-extern char D_80093990[];
-extern char *func_80078980(char *);
-extern void func_80076478(s32 x, s32 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
-
-void func_80063004(Unk80063004 *p) {
+void func_80063004(Unk80063ACC *p) {
     Color4 top1 = D_800B66DC;
     Color4 bottom1 = D_800B66E0;
     Color4 top2 = D_800B66E4;
@@ -12891,14 +12893,14 @@ void func_80063004(Unk80063004 *p) {
     u8 *t1 = top1.c;
     u8 *b1 = bottom1.c;
 
-    if (p->size > 0x300) {
+    if (p->unk48 > 0x300) {
         return;
     }
-    n = p->size + D_800B639E * 32;
+    n = p->unk48 + D_800B639E * 32;
     w = 0x80000 / n;
     h = 0x38400 / n;
-    p->size = n;
-    switch (p->kind) {
+    p->unk48 = n;
+    switch (p->unk4C) {
     case 0:
         func_80076478(0xA0, 0x34, func_80078980(D_8009396C), (s16)w, (s16)h, t1, b1);
         break;
@@ -12984,7 +12986,6 @@ typedef struct {
 
 extern Color4 D_800B66F4;
 extern Color4 D_800B66F8;
-extern s16 D_800B639E;
 
 void func_80063748(Unk80063748 *p) {
     Color4 top = D_800B66F4;
@@ -13005,11 +13006,7 @@ typedef struct {
 
 extern Color4 D_800B6704;
 extern Color4 D_800B6708;
-extern Color4 D_800B66E4;
-extern Color4 D_800B66E8;
 extern char D_800B6374[];
-extern char *func_80078980(char *);
-extern void func_80076478(s32 x, s32 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
 
 void func_8006385C(Unk8006385C *p) {
     Color4 top1 = D_800B6704;
@@ -14532,7 +14529,6 @@ extern void func_80067E08(void);
 extern void func_80063A00(void);
 extern void func_8007345C(void);
 extern void func_800735F8(s16 mask);
-extern void func_80076478(s32 x, s32 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
 
 void func_80069DC4(void) {
     Unk80069DC4 *d = (Unk80069DC4 *)D_800B6DE0->vals;
@@ -18415,7 +18411,6 @@ INCLUDE_SDATA("asm/dh2/nonmatchings/dh2", D_800B67E0);
 INCLUDE_SDATA("asm/dh2/nonmatchings/dh2", D_800B67E8);
 
 extern s16 D_800B72B0;
-extern void func_80076478(s32 x, s32 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
 
 void func_80076DD8(s16 x, s16 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6) {
     D_800B72B0 = -1;

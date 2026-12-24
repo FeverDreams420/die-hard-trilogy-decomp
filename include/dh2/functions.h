@@ -15,6 +15,7 @@ typedef struct {
 } Unk8002A35C;
 
 void func_8001EB8C(void);
+void *func_8004F238();
 void func_80054C68(void);
 void func_80055A30(void);
 void func_80055ED4(SVECTOR *pos, SVECTOR *dir, u16 type);
@@ -26,6 +27,8 @@ void func_80065564(void);
 void func_8006F110(s16 arg0);
 void func_800705A0(SVECTOR *pos, s32 a1, s32 a2, s32 a3, s16 arg4, struct Task *t);
 extern char *func_8007891C(char *s);
+extern char *func_80078980(char *);
+extern void func_80076478(s32 x, s32 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
 extern void func_800862A0(s32 a);
 
 extern u32 *ClearOTagR(u32 *ot, s32 n);
