@@ -98,10 +98,14 @@ MASPSX   = $(PYTHON) tools/maspsx/maspsx.py --expand-div --aspsx-version=$(ASPSX
 
 # Each EXE's objects: its top-level asm files (header, data, asm segments) and its
 # C files. The per-function files in asm/<exe>/nonmatchings/ are pulled into
-# the C files by INCLUDE_ASM, so they are dependencies, not objects. So are the
-# hand-written functions in src/<exe>/asm/ (docs/non-matching.md).
+# the C files by INCLUDE_ASM, so they are dependencies, not objects.
+# Code that was assembly in the original is a hasm segment in the yaml: splat
+# writes it to asm/<exe>/<name>.s, and src/<exe>/<name>.c, if there is one, is
+# the C for the port, which only `make nonmatching` builds (docs/non-matching.md).
+hasm_of = $(shell sed -nE 's/^ *- \[0x[0-9A-Fa-f]+, hasm, ([^]]+)\].*/\1/p' config/$(1).yaml)
+hasm_c  = $(wildcard $(patsubst %,src/$(1)/%.c,$(call hasm_of,$(1))))
 asm_of = $(shell find asm/$(1) -name '*.s' -not -path '*/nonmatchings/*' 2>/dev/null)
-c_of   = $(shell find src/$(1) -name '*.c' 2>/dev/null)
+c_of   = $(filter-out $(if $(filter build,$(BUILD)),$(call hasm_c,$(1))),$(shell find src/$(1) -name '*.c' 2>/dev/null))
 obj_of = $(patsubst %.s,$(BUILD)/%.s.o,$(call asm_of,$(1))) $(patsubst %.c,$(BUILD)/%.c.o,$(call c_of,$(1)))
 
 .PHONY: all split check clean report upload-progress nonmatching
@@ -120,7 +124,7 @@ $(BUILD)/src/%.c.o: src/%.c
 
 define exe_rules
 $(patsubst %.c,$(BUILD)/%.c.o,$(call c_of,$(1))): $(shell find asm/$(1)/nonmatchings -name '*.s' 2>/dev/null) \
-	$(wildcard src/$(1)/asm/*.s src/$(1)/lib/*.s) $(wildcard include/*.h include/*/*.h include/*.inc)
+	$(shell find include -name '*.h' -o -name '*.inc')
 
 $(BUILD)/$(1).elf: $(call obj_of,$(1)) $(BUILD)/$(1).ld
 	$(LD) $(LDFLAGS) -Map $(BUILD)/$(1).map -T $(BUILD)/$(1).ld \
@@ -132,11 +136,12 @@ endef
 $(foreach e,$(EXES),$(eval $(call exe_rules,$(e))))
 
 # splat writes build/<exe>.ld with build/ object paths; the build/nm tree links
-# with a copy that points at its own objects.
+# with a copy that points at its own objects, and at the port's C in place of
+# the hasm segments that have it.
 ifneq ($(BUILD),build)
 $(BUILD)/%.ld: build/%.ld
 	@mkdir -p $(dir $@)
-	sed 's#build/#$(BUILD)/#' $< > $@
+	sed -E 's#build/#$(BUILD)/#$(foreach c,$(call hasm_c,$*),; s#asm/$*/$(patsubst src/$*/%.c,%,$(c))\.s\.o#$(c).o#)' $< > $@
 endif
 
 # The C versions of not-yet-matching functions (#ifndef NON_MATCHING,
