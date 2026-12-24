@@ -676,9 +676,9 @@ void func_8005A670(void) {
     s16 i;
 
     PushMatrix();
-    D_800A349C.vx = d->pos.vx - D_800A3194.vx;
-    D_800A349C.vy = d->pos.vy - D_800A3194.vy;
-    D_800A349C.vz = d->pos.vz - D_800A3194.vz;
+    D_800A349C.vx = d->pos.vx - gCameraPos.vx;
+    D_800A349C.vy = d->pos.vy - gCameraPos.vy;
+    D_800A349C.vz = d->pos.vz - gCameraPos.vz;
     ApplyMatrix(&D_801C0B64, &D_800A349C, &D_801C1EC4);
     SetRotMatrix(&D_801C0B64);
     func_80070C9C(&D_801FB868, &D_801C1EC4);
@@ -946,7 +946,7 @@ void func_8005ABA8(Unk8005ABA8 *obj) {
     obj->prevz = obj->z;
 }
 
-void func_8005B0F0(Unk8005B554 *obj) {
+void func_8005B0F0(PlayerObj *obj) {
     if (obj->unkCE > -0x20) {
         obj->unkCE = stepTowards(obj->unkCE, -0x20, 8);
     } else {
@@ -954,7 +954,7 @@ void func_8005B0F0(Unk8005B554 *obj) {
     }
 }
 
-void func_8005B144(Unk8005B554 *obj) {
+void func_8005B144(PlayerObj *obj) {
     if (obj->unkCE < 0x20) {
         obj->unkCE = stepTowards(obj->unkCE, 0x20, 8);
     } else {
@@ -962,21 +962,21 @@ void func_8005B144(Unk8005B554 *obj) {
     }
 }
 
-void func_8005B198(Unk8005B554 *obj) {
+void func_8005B198(PlayerObj *obj) {
     obj->unkCE = stepTowards(obj->unkCE, 0, 0x10);
 }
 
-void func_8005B1CC(Unk8005B554 *obj) {
+void func_8005B1CC(PlayerObj *obj) {
     obj->unk6A = stepTowards(obj->unk6A, 200, 24);
     obj->unk50 = func_80031C58((Anim *)obj->unk64) << 1;
 }
 
-void func_8005B210(Unk8005B554 *obj) {
+void func_8005B210(PlayerObj *obj) {
     obj->unk6A = stepTowards(obj->unk6A, -200, 24);
     obj->unk50 = func_80031C58((Anim *)obj->unk64);
 }
 
-void func_8005B250(Unk8005B554 *obj) {
+void func_8005B250(PlayerObj *obj) {
     Unk8005B554_114 *p = &obj->unk114;
 
     if (obj->unk6A != 0) {
@@ -994,13 +994,13 @@ void func_8005B250(Unk8005B554 *obj) {
             obj->unk4C = 0;
         }
     }
-    if (obj->unk6A == 0 && (p->unkC != 0 || obj->unkF0 == 0)) {
+    if (obj->unk6A == 0 && (p->unkC != 0 || obj->fireDelay == 0)) {
         setAnim(obj->unk64, D_8007C550[obj->unkF4], 0, 0, 8);
         obj->unk2C = 12;
     }
 }
 
-void func_8005B34C(Unk8005B554 *obj) {
+void func_8005B34C(PlayerObj *obj) {
     if (obj->unk2C == 9) {
         return;
     }
@@ -1022,21 +1022,21 @@ void func_8005B34C(Unk8005B554 *obj) {
     }
 }
 
-void func_8005B428(Unk8005B554 *obj) {
+void func_8005B428(PlayerObj *obj) {
     obj->unk2C = 1;
     setAnim(obj->unk64, D_8007C590[obj->unkF4], 0, -350, 3);
     obj->unk4C = 0x30;
     obj->unk50 = 0;
 }
 
-void func_8005B488(Unk8005B554 *obj) {
+void func_8005B488(PlayerObj *obj) {
     obj->unk2C = 2;
     setAnim(obj->unk64, D_8007C590[obj->unkF4], 0, 350, 3);
     obj->unk4C = -0x30;
     obj->unk50 = 0;
 }
 
-void func_8005B4E8(Unk8005B554 *obj) {
+void func_8005B4E8(PlayerObj *obj) {
     D_800A2E84 = 0;
     obj->unk2C = 5;
     setAnim(obj->unk64, 0x14, 2000, 500, 3);
@@ -1046,7 +1046,7 @@ void func_8005B4E8(Unk8005B554 *obj) {
     obj->unk78 |= 1;
 }
 
-void func_8005B554(Unk8005B554 *obj) {
+void func_8005B554(PlayerObj *obj) {
     D_800A2E84 = 0;
     obj->unk2C = 6;
     setAnim(obj->unk64, 0x15, 2000, 500, 3);
@@ -1056,15 +1056,15 @@ void func_8005B554(Unk8005B554 *obj) {
     obj->unk78 |= 1;
 }
 
-void func_8005B5C0(Unk8005B554 *obj) {
+void func_8005B5C0(PlayerObj *obj) {
     s32 params[6];
 
-    if (obj->unkF8[obj->unkFE] != 0) {
+    if (obj->grenades[obj->unkFE] != 0) {
         obj->unk2C = 7;
         obj->unk32 = 0x18;
         obj->unk4C = 0;
         obj->unk50 = 0;
-        obj->unk34 = obj->unk12;
+        obj->unk34 = obj->yaw;
         setAnim(obj->unk64, 0x16, 0x800, 0xA4, 4);
         if (obj->unk114.unk8 == 0 || --obj->unk114.unk8 == 0) {
             params[0] = 0x30;
@@ -1080,7 +1080,7 @@ void func_8005B5C0(Unk8005B554 *obj) {
     }
 }
 
-void func_8005B6AC(Unk8005B554 *obj) {
+void func_8005B6AC(PlayerObj *obj) {
     Unk8005B554_114 *st = &obj->unk114;
     s32 params[6];
     SVECTOR unused;
@@ -1088,8 +1088,8 @@ void func_8005B6AC(Unk8005B554 *obj) {
     s16 aim;
 
     fired = 0;
-    if (obj->unkF0 != 0) {
-        obj->unkF0--;
+    if (obj->fireDelay != 0) {
+        obj->fireDelay--;
     }
     if (obj->unk114.unkC != 0) {
         return;
@@ -1104,12 +1104,12 @@ void func_8005B6AC(Unk8005B554 *obj) {
     }
     switch (obj->unkF4) {
     case 1:
-        if (obj->unkF0 != 0) {
+        if (obj->fireDelay != 0) {
             if (!(*D_800A32AC & 0x40)) {
-                obj->unkF0 = 0;
+                obj->fireDelay = 0;
             }
-            if (obj->unkF0 > 10) {
-                obj->unkF0 = 10;
+            if (obj->fireDelay > 10) {
+                obj->fireDelay = 10;
             }
         } else if (*D_800A32AC & 0x40) {
             params[0] = 6;
@@ -1122,9 +1122,9 @@ void func_8005B6AC(Unk8005B554 *obj) {
             func_80056ADC((SVECTOR *)obj, 0x800);
             func_800369FC((Unk800369FC *)obj, 1, 0, 0, aim);
             fired = -1;
-            obj->unkF0 = 10;
+            obj->fireDelay = 10;
             obj->unk114.unk42 = -1;
-            if (--obj->unkF6 == 0) {
+            if (--obj->ammo == 0) {
                 st->unkA = 0;
                 st->unkC = 10;
                 st->unkE = -1;
@@ -1132,7 +1132,7 @@ void func_8005B6AC(Unk8005B554 *obj) {
         }
         break;
     case 2:
-        if (obj->unkF0 == 0) {
+        if (obj->fireDelay == 0) {
             if (*D_800A32AC & 0x40) {
                 params[0] = 7;
                 params[1] = 0x3FFF;
@@ -1152,19 +1152,19 @@ void func_8005B6AC(Unk8005B554 *obj) {
                 func_800369FC((Unk800369FC *)obj, 1, 0x40, 0, aim);
                 fired = -1;
                 obj->unk114.unk42 = -1;
-                obj->unkF0 = 0x1E;
-                if (--obj->unkF6 != 0) {
+                obj->fireDelay = 0x1E;
+                if (--obj->ammo != 0) {
                     st->unkA = 0;
                     st->unkC = 10;
                     st->unkE = -1;
                 }
             }
         } else if (!(*D_800A32AC & 0x40)) {
-            obj->unkF0 = 0;
+            obj->fireDelay = 0;
         }
         break;
     case 3:
-        if (obj->unkF0 == 0 && (*D_800A32AC & 0x40)) {
+        if (obj->fireDelay == 0 && (*D_800A32AC & 0x40)) {
             params[0] = 8;
             params[1] = 0x3FFF;
             params[2] = 0;
@@ -1176,8 +1176,8 @@ void func_8005B6AC(Unk8005B554 *obj) {
             func_800369FC((Unk800369FC *)obj, 1, 0, 0, aim);
             fired = -1;
             obj->unk114.unk42 = -1;
-            obj->unkF0 = 2;
-            if (--obj->unkF6 == 0 && st->unkA != 0) {
+            obj->fireDelay = 2;
+            if (--obj->ammo == 0 && st->unkA != 0) {
                 st->unkA = 0;
                 st->unkC = 10;
                 st->unkE = -1;
@@ -1185,7 +1185,7 @@ void func_8005B6AC(Unk8005B554 *obj) {
         }
         break;
     case 4:
-        if (obj->unkF0 == 0 && (*D_800A32AC & 0x40)) {
+        if (obj->fireDelay == 0 && (*D_800A32AC & 0x40)) {
             params[0] = 9;
             params[1] = 0x3FFF;
             params[2] = 0;
@@ -1197,8 +1197,8 @@ void func_8005B6AC(Unk8005B554 *obj) {
             func_800369FC((Unk800369FC *)obj, 2, 0, 0, aim);
             fired = -1;
             obj->unk114.unk42 = -1;
-            obj->unkF0 = 3;
-            if (--obj->unkF6 == 0 && st->unkA != 0) {
+            obj->fireDelay = 3;
+            if (--obj->ammo == 0 && st->unkA != 0) {
                 st->unkA = 0;
                 st->unkC = 10;
                 st->unkE = -1;
@@ -1206,9 +1206,9 @@ void func_8005B6AC(Unk8005B554 *obj) {
         }
         break;
     case 5:
-        if (obj->unkF0 != 0) {
+        if (obj->fireDelay != 0) {
             if (!(*D_800A32AC & 0x40)) {
-                obj->unkF0 = 0;
+                obj->fireDelay = 0;
             }
         } else if (*D_800A32AC & 0x40) {
             params[0] = 7;
@@ -1222,8 +1222,8 @@ void func_8005B6AC(Unk8005B554 *obj) {
             func_800369FC((Unk800369FC *)obj, 10, 0, -1, aim);
             fired = -1;
             obj->unk114.unk42 = -1;
-            obj->unkF0 = 0x1E;
-            if (--obj->unkF6 != 0) {
+            obj->fireDelay = 0x1E;
+            if (--obj->ammo != 0) {
                 st->unkA = 0;
                 st->unkC = 10;
                 st->unkE = -1;
@@ -1231,7 +1231,7 @@ void func_8005B6AC(Unk8005B554 *obj) {
         }
         break;
     case 6:
-        if (obj->unkF0 == 0 && (*D_800A32AC & 0x40)) {
+        if (obj->fireDelay == 0 && (*D_800A32AC & 0x40)) {
             params[0] = 10;
             params[1] = 0x3FFF;
             params[2] = 0;
@@ -1243,8 +1243,8 @@ void func_8005B6AC(Unk8005B554 *obj) {
             func_800369FC((Unk800369FC *)obj, 3, 0, 0, aim);
             fired = -1;
             obj->unk114.unk42 = -1;
-            obj->unkF0 = 4;
-            if (--obj->unkF6 == 0 && st->unkA != 0) {
+            obj->fireDelay = 4;
+            if (--obj->ammo == 0 && st->unkA != 0) {
                 st->unkA = 0;
                 st->unkC = 10;
                 st->unkE = -1;
@@ -1252,23 +1252,23 @@ void func_8005B6AC(Unk8005B554 *obj) {
         }
         break;
     }
-    if (fired != 0 && obj->unkF4 != 1 && obj->unkF6 <= 0 && st->unkC == 0) {
+    if (fired != 0 && obj->unkF4 != 1 && obj->ammo <= 0 && st->unkC == 0) {
         func_80051778(1, -1);
         obj->unkF4 = 1;
-        obj->unkF6 = 0xF;
+        obj->ammo = 0xF;
         st->unkA = 0;
         st->unkC = 10;
         st->unkE = -1;
     }
     if (D_801C1EF8 != 0) {
-        obj->unkF6 = 999;
+        obj->ammo = 999;
     }
-    if (*D_800A343C & 0x80) {
+    if (*gPadPressed & 0x80) {
         func_8005B5C0(obj);
     }
 }
 
-void func_8005BD54(Unk8005B554 *obj) {
+void func_8005BD54(PlayerObj *obj) {
     u16 *e = (u16 *)D_800A353C[obj->unk66].p;
     s32 params[6];
 
@@ -1304,7 +1304,7 @@ void func_8005BD54(Unk8005B554 *obj) {
     if (obj->unk2C == 7) {
         return;
     }
-    if (D_800A343C[0] & 0x10) {
+    if (gPadPressed[0] & 0x10) {
         func_8005B34C(obj);
     } else if (D_800A32AC[0] & 2) {
         func_8005B554(obj);
@@ -1326,7 +1326,7 @@ void func_8005BD54(Unk8005B554 *obj) {
     }
 }
 
-void func_8005BFCC(Unk8005B554 *obj) {
+void func_8005BFCC(PlayerObj *obj) {
     u16 *e = (u16 *)D_800A353C[obj->unk66].p;
     s32 params[6];
 
@@ -1362,7 +1362,7 @@ void func_8005BFCC(Unk8005B554 *obj) {
     if (obj->unk2C == 7) {
         return;
     }
-    if (D_800A343C[0] & 0x10) {
+    if (gPadPressed[0] & 0x10) {
         func_8005B34C(obj);
     } else if (D_800A32AC[0] & 1) {
         func_8005B4E8(obj);
@@ -1384,7 +1384,7 @@ void func_8005BFCC(Unk8005B554 *obj) {
     }
 }
 
-void func_8005C244(Unk8005B554 *obj) {
+void func_8005C244(PlayerObj *obj) {
     if (D_800A2E84 != 0) {
         setAnim(obj->unk64, D_8007C570[obj->unkF4], 0, 0, 0);
         obj->unk2C = 0;
@@ -1399,7 +1399,7 @@ void func_8005C244(Unk8005B554 *obj) {
     }
 }
 
-void func_8005C2E8(Unk8005B554 *obj) {
+void func_8005C2E8(PlayerObj *obj) {
     if (D_800A2E84 != 0) {
         setAnim(obj->unk64, D_8007C570[obj->unkF4], 0, 0, 0);
         obj->unk2C = 0;
@@ -1414,7 +1414,7 @@ void func_8005C2E8(Unk8005B554 *obj) {
     }
 }
 
-void func_8005C38C(Unk8005B554 *obj) {
+void func_8005C38C(PlayerObj *obj) {
     u16 *e = (u16 *)D_800A353C[obj->unk66].p;
     s32 params[6];
 
@@ -1450,7 +1450,7 @@ void func_8005C38C(Unk8005B554 *obj) {
     if (obj->unk2C == 7) {
         return;
     }
-    if (D_800A343C[0] & 0x10) {
+    if (gPadPressed[0] & 0x10) {
         func_8005B34C(obj);
     } else if (D_800A32AC[0] & 1) {
         func_8005B4E8(obj);
@@ -1478,7 +1478,7 @@ void func_8005C38C(Unk8005B554 *obj) {
     }
 }
 
-void func_8005C658(Unk8005B554 *obj) {
+void func_8005C658(PlayerObj *obj) {
     if (D_800A32AC[0] & 0x8000) {
         func_8005B0F0(obj);
     } else if (D_800A32AC[0] & 0x2000) {
@@ -1492,7 +1492,7 @@ void func_8005C658(Unk8005B554 *obj) {
     }
 }
 
-void func_8005C6F0(Unk8005B554 *obj) {
+void func_8005C6F0(PlayerObj *obj) {
     s16 y = obj->unkC6;
     s16 h;
     s32 tmp;
@@ -1503,11 +1503,11 @@ void func_8005C6F0(Unk8005B554 *obj) {
     } else if (y < h) {
         y = h;
     }
-    if (y >= obj->unk2) {
+    if (y >= obj->y) {
         setAnim(obj->unk64, D_8007C570[obj->unkF4], 0, 200, 3);
         obj->unk2C = 0;
         obj->unk2E = 0;
-        obj->unk2 = y;
+        obj->y = y;
         obj->unk4C = 0;
     } else {
         obj->unk2E = stepTowards(obj->unk2E, -500, 24);
@@ -1515,21 +1515,21 @@ void func_8005C6F0(Unk8005B554 *obj) {
     obj->unkC6 = -1;
 }
 
-void func_8005C7C4(Unk8005B554 *obj) {
+void func_8005C7C4(PlayerObj *obj) {
     int *info = D_800A353C[obj->unk66].p;
 
-    obj->unk12 = obj->unk34;
+    obj->yaw = obj->unk34;
     if (obj->unk32 != 0) {
         if (obj->unk70 >= ((u16 *)info)[10]) {
             func_80036FAC(obj, obj->unkFE);
-            obj->unkF8[obj->unkFE]--;
-            if (obj->unkF8[obj->unkFE] == 0) {
+            obj->grenades[obj->unkFE]--;
+            if (obj->grenades[obj->unkFE] == 0) {
                 func_8005C8D0((Unk8005C8D0 *)obj);
             }
             obj->unk32 = 0;
         }
     } else if (obj->unk6A + obj->unk70 >= info[0]) {
-        obj->unk12 = obj->unk34;
+        obj->yaw = obj->unk34;
         setAnim(obj->unk64, D_8007C570[obj->unkF4], 0, 0, 0);
         obj->unk2C = 0;
     }
@@ -1558,7 +1558,7 @@ void func_8005C8D0(Unk8005C8D0 *p) {
     func_80051778(p->unkFE, 0);
 }
 
-void func_8005C978(Unk8005B554 *obj) {
+void func_8005C978(PlayerObj *obj) {
     Unk8005B554_114 *p = &obj->unk114;
 
     if (obj->unk70 > 0x400) {
@@ -1576,10 +1576,10 @@ void func_8005C978(Unk8005B554 *obj) {
     func_8005B198(obj);
 }
 
-void func_8005CA3C(Unk8005B554 *obj) {
+void func_8005CA3C(PlayerObj *obj) {
 }
 
-void func_8005CA44(Unk8005B554 *obj) {
+void func_8005CA44(PlayerObj *obj) {
     if (D_800A2E84 != 0) {
         obj->unk70 = obj->unk6C;
         obj->unk2C = 11;
@@ -1602,14 +1602,14 @@ void func_8005CA98(Unk8005CA98 *obj) {
     }
 }
 
-void func_8005CB00(Unk8005B554 *obj) {
+void func_8005CB00(PlayerObj *obj) {
     Unk8005B554_114 *p = &obj->unk114;
 
-    if (D_800A343C[0] & 0x80) {
+    if (gPadPressed[0] & 0x80) {
         func_8005B5C0(obj);
         return;
     }
-    if (D_800A343C[0] & 0x10) {
+    if (gPadPressed[0] & 0x10) {
         func_8005B34C(obj);
     } else if (D_800A32AC[0] & 1) {
         func_8005B4E8(obj);
@@ -1628,7 +1628,7 @@ void func_8005CB00(Unk8005B554 *obj) {
     } else if ((D_800A32AC[0] & 0x40) && p->unkC == 0) {
         setAnim(obj->unk64, D_8007C570[obj->unkF4], 0, 0, 0);
         obj->unk2C = 0;
-        obj->unkF0 = 0;
+        obj->fireDelay = 0;
         func_8005B6AC(obj);
     }
     if (D_800A32AC[0] & 0x8000) {

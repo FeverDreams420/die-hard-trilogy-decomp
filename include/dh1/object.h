@@ -89,8 +89,8 @@ typedef struct Unk80045164 {
     s16 unkEA;
     s16 unkEC;
     s16 unkEE;
-    s16 unkF0;
-    s16 unkF2;
+    s16 fireDelay;
+    s16 health;
     s16 unkF4;
     u8 padF6[0xC];
     s16 unk102;
@@ -358,7 +358,7 @@ typedef struct {
     s16 unkA;
     s16 unkC;
     s16 padE[2];
-    s16 unk12;
+    s16 yaw;
     u8 pad14[0xE];
     s16 unk22;
     u8 pad24[4];
@@ -381,7 +381,7 @@ typedef struct {
     u8 pad74[0xC];
     s16 unk80;
     u8 pad82[0x3C];
-    s16 unkBE;
+    s16 damage;
     u8 padC0[0xA];
     u8 unkCA;
     u8 padCB[7];
@@ -400,8 +400,8 @@ typedef struct {
     s16 unkEA;
     s16 unkEC;
     u8 padEE[2];
-    s16 unkF0;
-    s16 unkF2;
+    s16 fireDelay;
+    s16 health;
     s16 unkF4;
     u8 padF6[0xE];
     s16 unk104;
@@ -459,13 +459,14 @@ typedef struct {
     s16 unk42;
 } Unk8005B554_114;
 
+/* The player's object (D_801F7D50.unk0->vals), see docs/dh1-runtime.md. */
 typedef struct {
-    s16 pad0;
-    s16 unk2;
-    s16 unk4;
+    s16 x;
+    s16 y;
+    s16 z;
     u8 pad6[0xA];
     s16 unk10;
-    u16 unk12;
+    u16 yaw;
     s16 unk14;
     u8 pad16[0x16];
     s16 unk2C;
@@ -491,22 +492,22 @@ typedef struct {
     u8 unk94[0x1C];
     s32 unkB0;
     u8 padB4[0xA];
-    s16 unkBE;
+    s16 damage;
     u8 padC0[6];
     s16 unkC6;
     u8 padC8[6];
     s16 unkCE;
     u8 padD0[0x20];
-    s16 unkF0;
-    s16 unkF2;
+    s16 fireDelay;
+    s16 health;
     s16 unkF4;
-    s16 unkF6;
-    s16 unkF8[3];
+    s16 ammo;
+    s16 grenades[3];
     s16 unkFE;
     s16 unk100;
     u8 pad102[0x12];
     Unk8005B554_114 unk114;
-} Unk8005B554;
+} PlayerObj;
 
 typedef struct {
     s16 x;

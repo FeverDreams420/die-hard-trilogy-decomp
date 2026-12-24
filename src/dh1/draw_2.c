@@ -354,7 +354,7 @@ void func_80034194(void) {
         }
     }
     PushMatrix();
-    LoadAverageShort12((SVECTOR *)d, &D_800A3194, 0x1000, -0x1000, &D_800A349C);
+    LoadAverageShort12((SVECTOR *)d, &gCameraPos, 0x1000, -0x1000, &D_800A349C);
     ApplyMatrix(&D_801C0B64, &D_800A349C, &D_801C1EC4);
     RotMatrix(&d->rot, &D_801FB868);
     ApplyMatrix(&D_801FB868, &d->v[1], &out);
@@ -706,7 +706,7 @@ void func_800354B0(void) {
     s16 i;
 
     PushMatrix();
-    LoadAverageShort12(&obj->pos, &D_800A3194, 0x1000, -0x1000, &D_800A349C);
+    LoadAverageShort12(&obj->pos, &gCameraPos, 0x1000, -0x1000, &D_800A349C);
     ApplyMatrix(&D_801C0B64, &D_800A349C, &D_801C1EC4);
     RotMatrix(&obj->rot, &D_801FB868);
     ScaleMatrix(&D_801FB868, &obj->scale);
@@ -1394,7 +1394,7 @@ typedef struct {
     s16 bounces;
 } Unk800371CC;
 
-void func_80036FAC(Unk8005B554 *obj, s16 i) {
+void func_80036FAC(PlayerObj *obj, s16 i) {
     Unk800436E4_Probe probe;
     SVECTOR ofs;
     VECTOR v;
@@ -1407,11 +1407,11 @@ void func_80036FAC(Unk8005B554 *obj, s16 i) {
         return;
     }
     d = (Unk800371CC *)t->data;
-    d->pos.vx = obj->pad0;
-    d->pos.vy = obj->unk2 + 0x100;
-    d->pos.vz = obj->unk4;
+    d->pos.vx = obj->x;
+    d->pos.vy = obj->y + 0x100;
+    d->pos.vz = obj->z;
     d->rot.vx = obj->unk10;
-    d->rot.vy = obj->unk12;
+    d->rot.vy = obj->yaw;
     d->rot.vz = obj->unk14;
     ofs.vx = -0x100;
     ofs.vy = 0;
@@ -1469,7 +1469,7 @@ void func_800371CC(void) {
     s32 params[6];
 
     PushMatrix();
-    LoadAverageShort12(&obj->pos, &D_800A3194, 0x1000, -0x1000, &D_800A349C);
+    LoadAverageShort12(&obj->pos, &gCameraPos, 0x1000, -0x1000, &D_800A349C);
     ApplyMatrix(&D_801C0B64, &D_800A349C, &D_801C1EC4);
     RotMatrix(&obj->rot, &D_801FB868);
     ScaleMatrix(&D_801FB868, &obj->scale);

@@ -290,15 +290,15 @@ void func_8004161C(SVECTOR *a, SVECTOR *b, s16 color) {
     s16 dz;
     u32 *ot;
 
-    dx = a->vx - D_800A3194.vx;
-    dz = a->vz - D_800A3194.vz;
+    dx = a->vx - gCameraPos.vx;
+    dz = a->vz - gCameraPos.vz;
     if ((dx < 0 ? -dx : dx) > 0x3000 || (dz < 0 ? -dz : dz) > 0x3000) {
         return;
     }
     PushMatrix();
-    D_800A349C.vx = a->vx - D_800A3194.vx;
-    D_800A349C.vy = a->vy - D_800A3194.vy;
-    D_800A349C.vz = a->vz - D_800A3194.vz;
+    D_800A349C.vx = a->vx - gCameraPos.vx;
+    D_800A349C.vy = a->vy - gCameraPos.vy;
+    D_800A349C.vz = a->vz - gCameraPos.vz;
     ApplyMatrix(&D_801C0B64, &D_800A349C, &D_801C1EC4);
     SetRotMatrix(&D_801C0B64);
     func_80070C9C(&D_801FB868, &D_801C1EC4);

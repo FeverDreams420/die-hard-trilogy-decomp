@@ -48,9 +48,9 @@ typedef struct {
 
 typedef struct {
     s16 unk0;
-    s16 unk2;
-    s16 unk4;
-    s16 unk6;
+    s16 pulse;
+    s16 pulseStep;
+    s16 lives;
     s16 unk8;
     s16 unkA;
     s16 unkC;
@@ -68,7 +68,8 @@ typedef struct {
 } History;
 
 typedef struct {
-    s32 unk0[2];
+    s32 score;
+    s32 pendingScore;
     s16 unk8[4];
     History unk10;
     u8 pad2A[4];

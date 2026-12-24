@@ -306,14 +306,14 @@ s32 func_8002186C(s16 size) {
 void func_80021BE4(void) {
     if (D_800A2A1A != 0) {
         D_800A2A1A--;
-        D_800A3194.vx = randRange(0x50) + (s16)(D_800A3194.vx - 0x28);
-        D_800A3194.vy = randRange(0x50) + (s16)(D_800A3194.vy - 0x28);
-        D_800A3194.vz = randRange(0x50) + (s16)(D_800A3194.vz - 0x28);
+        gCameraPos.vx = randRange(0x50) + (s16)(gCameraPos.vx - 0x28);
+        gCameraPos.vy = randRange(0x50) + (s16)(gCameraPos.vy - 0x28);
+        gCameraPos.vz = randRange(0x50) + (s16)(gCameraPos.vz - 0x28);
     }
-    D_800A349C.vx = -D_800A3194.vx;
-    D_800A349C.vy = -D_800A3194.vy;
-    D_800A349C.vz = -D_800A3194.vz;
-    func_8002384C(&D_800A2FC4, &D_801C0B64);
+    D_800A349C.vx = -gCameraPos.vx;
+    D_800A349C.vy = -gCameraPos.vy;
+    D_800A349C.vz = -gCameraPos.vz;
+    func_8002384C(&gCameraRot, &D_801C0B64);
     func_800223C8(&D_801C0B64, D_800A2A20);
     ApplyMatrix(&D_801C0B64, &D_800A349C, &D_801C1EC4);
     func_80070C9C(&D_801C0B64, &D_801C1EC4);
@@ -402,32 +402,32 @@ void func_80021D44(void) {
     cam->unkC = lerp12(cam->unkC, cam->unk1C, cam->unk22);
     p2f64 = &D_800A2F64;
     *p2f64 = lerp12((*p2f64), D_800A311C, 0x80);
-    D_800A2FC4.vz = lerp12(D_800A2FC4.vz, (*p3120), 0x200);
-    D_800A2FC4.vy = cam->unkA;
-    D_800A2FC4.vy %= 0x1000;
+    gCameraRot.vz = lerp12(gCameraRot.vz, (*p3120), 0x200);
+    gCameraRot.vy = cam->unkA;
+    gCameraRot.vy %= 0x1000;
     cam->unk20 += 8;
     if (cam->unk20 >= 0x800) {
         cam->unk20 -= 0x1000;
     }
 
-    func_80023660(&D_800A2FC4, &D_801C0B64);
+    func_80023660(&gCameraRot, &D_801C0B64);
     ApplyMatrix(&D_801C0B64, &D_800A34F4, &D_801C1EC4);
     cam->unk10 = target->unk0 + D_801C1EC4.vx;
     cam->unk12 = target->unk2 + D_801C1EC4.vy + D_800A2A18 + (0x200 - (*p2f64) * 8);
     cam->unk14 = target->unk4 + D_801C1EC4.vz;
-    D_800A3194.vx = lerp12(D_800A3194.vx, cam->unk10, cam->unk22);
-    D_800A3194.vy = lerp12(D_800A3194.vy, cam->unk12, cam->unk22);
-    D_800A3194.vz = lerp12(D_800A3194.vz, cam->unk14, cam->unk22);
+    gCameraPos.vx = lerp12(gCameraPos.vx, cam->unk10, cam->unk22);
+    gCameraPos.vy = lerp12(gCameraPos.vy, cam->unk12, cam->unk22);
+    gCameraPos.vz = lerp12(gCameraPos.vz, cam->unk14, cam->unk22);
 
-    rx = D_800A2FC4.vx;
-    D_800A2FC4.vx = -rx;
-    D_800A2FC4.vy = -D_800A2FC4.vy;
-    D_800A2FC4.vx += (*p2f64) * 2;
+    rx = gCameraRot.vx;
+    gCameraRot.vx = -rx;
+    gCameraRot.vy = -gCameraRot.vy;
+    gCameraRot.vx += (*p2f64) * 2;
     func_80021BE4();
     D_800A3264 = 499;
-    D_800A2FC4.vx = -D_800A2FC4.vx;
-    D_800A2FC4.vy = -D_800A2FC4.vy;
-    D_800A2FC4.vx = rx;
+    gCameraRot.vx = -gCameraRot.vx;
+    gCameraRot.vy = -gCameraRot.vy;
+    gCameraRot.vx = rx;
 
     if (D_801C1EDE != 0) {
         func_80043498(func_80039458(target), 0);
@@ -491,9 +491,9 @@ void func_8002214C(void) {
     p->unk12C.vz = 0;
     p->unk134 = 0;
     p->unk136 = 0x400;
-    D_800A2FC4.vx = 0x140;
-    D_800A2FC4.vy = 0;
-    D_800A2FC4.vz = 0;
+    gCameraRot.vx = 0x140;
+    gCameraRot.vy = 0;
+    gCameraRot.vz = 0;
     ((SVECTOR *)&D_800A311C)->vx = 0;
     ((SVECTOR *)&D_800A311C)->vy = 0;
     ((SVECTOR *)&D_800A311C)->vz = 0;
@@ -505,19 +505,19 @@ void func_8002214C(void) {
     D_800A34F4.vy = 0;
     D_800A34F4.vz = -0x900;
     D_800A3174 = 0;
-    func_80023660(&D_800A2FC4, &D_801C0B64);
+    func_80023660(&gCameraRot, &D_801C0B64);
     ApplyMatrix(&D_801C0B64, &D_800A34F4, &D_801C1EC4);
-    D_800A3194.vx = p->pos.vx + D_801C1EC4.vx;
-    D_800A3194.vy = p->pos.vy + D_801C1EC4.vy + 800;
-    D_800A3194.vz = p->pos.vz + D_801C1EC4.vz;
-    D_800A2FC4.vx = -D_800A2FC4.vx;
-    D_800A2FC4.vy = -D_800A2FC4.vy;
+    gCameraPos.vx = p->pos.vx + D_801C1EC4.vx;
+    gCameraPos.vy = p->pos.vy + D_801C1EC4.vy + 800;
+    gCameraPos.vz = p->pos.vz + D_801C1EC4.vz;
+    gCameraRot.vx = -gCameraRot.vx;
+    gCameraRot.vy = -gCameraRot.vy;
     func_80021BE4();
     D_800A3264 = 500;
     D_800A2A20 = 0x1800;
     D_800A2A22 = 0x480;
-    D_800A2FC4.vx = -D_800A2FC4.vx;
-    D_800A2FC4.vy = -D_800A2FC4.vy;
+    gCameraRot.vx = -gCameraRot.vx;
+    gCameraRot.vy = -gCameraRot.vy;
 }
 
 void func_800223C8(MATRIX *m, s16 scale) {
@@ -622,8 +622,8 @@ void func_80022610(void) {
     D_800A2F3C = 0;
     D_800A2A22 = 0x480;
     ang = -D_800A2FC6;
-    cx = D_800A79F0.x + (D_800A3194.vx >> 9);
-    cz = D_800A79F0.z + (D_800A3194.vz >> 9);
+    cx = D_800A79F0.x + (gCameraPos.vx >> 9);
+    cz = D_800A79F0.z + (gCameraPos.vz >> 9);
     SetRotMatrix(&D_801C0B64);
     n = 0;
     SetTransMatrix(&D_801C0B64);
@@ -1653,9 +1653,9 @@ s16 func_8002501C(SVECTOR *pos, SVECTOR *rot, s16 fade, u16 shadow, Unk80024EA0_
     }
     gteMIMefunc(D_800A351C, pose, 0x1A, 0x1000 - D_800A2EFC);
     gteMIMefunc(D_800A351C, data->frame[next].v, 0x1A, D_800A2EFC);
-    D_800A349C.vx = pos->vx - D_800A3194.vx;
-    D_800A349C.vy = pos->vy - D_800A3194.vy;
-    D_800A349C.vz = pos->vz - D_800A3194.vz;
+    D_800A349C.vx = pos->vx - gCameraPos.vx;
+    D_800A349C.vy = pos->vy - gCameraPos.vy;
+    D_800A349C.vz = pos->vz - gCameraPos.vz;
     ApplyMatrix(&D_801C0B64, &D_800A349C, &D_801C1EC4);
     D_800A30AC.vx = rot->vx;
     D_800A30AC.vz = rot->vz;
@@ -2582,7 +2582,7 @@ s16 func_800290D4(s16 idx, s16 mode) {
         func_80028F00(&D_800A7FD4, &D_801C0954, (Vec16 *)&rot);
         break;
     }
-    rot.vy += D_800A2FC4.vy;
+    rot.vy += gCameraRot.vy;
     func_80023660(&rot, &D_801FB868);
     MulMatrix2(&D_801C0B64, &D_801FB868);
     SetRotMatrix(&D_801FB868);
@@ -2882,7 +2882,7 @@ void func_800297F8(SVECTOR *pos) {
     if (D_800A2A1E == 0) {
         rot.vx = 0x400;
         rot.vz = 0;
-        rot.vy = D_800A2FC4.vy;
+        rot.vy = gCameraRot.vy;
         D_800A349C.vx = -pos->vx;
         D_800A349C.vy = 0;
         D_800A349C.vz = -pos->vz;
@@ -3520,14 +3520,14 @@ void func_8002A7BC(void) {
     func_80070C9C(&D_801C0B64, &D_801C1EC4);
     SetRotMatrix(&D_801C0B64);
     SetTransMatrix(&D_801C0B64);
-    rot.x = D_800A3194.vx;
-    rot.y = D_800A3194.vy;
-    rot.z = D_800A3194.vz;
-    sv.vy = D_800A2FC4.vy;
-    D_800A3194.vx = s->x;
-    D_800A3194.vy = s->y + 0x28A;
-    D_800A3194.vz = s->z;
-    D_800A2FC4.vy = dy + angleXZ((Vec3s *)t, (Vec3s *)s);
+    rot.x = gCameraPos.vx;
+    rot.y = gCameraPos.vy;
+    rot.z = gCameraPos.vz;
+    sv.vy = gCameraRot.vy;
+    gCameraPos.vx = s->x;
+    gCameraPos.vy = s->y + 0x28A;
+    gCameraPos.vz = s->z;
+    gCameraRot.vy = dy + angleXZ((Vec3s *)t, (Vec3s *)s);
     D_800A2FE4 = D_8007C4FE[d->view * 3];
     D_800A2FF4 = D_8007C500[d->view * 3];
     func_80070FBC(D_800A2FE4, D_800A2FF4);
@@ -3540,10 +3540,10 @@ void func_8002A7BC(void) {
     D_800A2FE4 = D_800A3334 >> 1;
     D_800A2FF4 = D_800A33C4 >> 1;
     func_80070FBC(D_800A2FE4, D_800A2FF4);
-    D_800A2FC4.vy = sv.vy;
-    D_800A3194.vx = rot.x;
-    D_800A3194.vy = rot.y;
-    D_800A3194.vz = rot.z;
+    gCameraRot.vy = sv.vy;
+    gCameraPos.vx = rot.x;
+    gCameraPos.vy = rot.y;
+    gCameraPos.vz = rot.z;
     r.x += D_8007C4FE[d->view * 3] - d->size;
     r.y += D_8007C500[d->view * 3] - d->size;
     r.w = 0x22;
@@ -3580,22 +3580,22 @@ void func_8002A7BC(void) {
     addPrim(gCurOt + 5, area);
     area++;
     gNextPrim = area;
-    rot.x = D_800A2FC4.vx;
-    D_800A2FC4.vx = -D_800A2FC4.vx;
-    D_800A2FC4.vy = -D_800A2FC4.vy;
-    D_800A2FC4.vx += ((SVECTOR *)&D_800A2F64)->vx * 2;
-    D_800A349C.vx = -D_800A3194.vx;
-    D_800A349C.vy = -D_800A3194.vy;
-    D_800A349C.vz = -D_800A3194.vz;
-    func_8002384C(&D_800A2FC4, &D_801C0B64);
+    rot.x = gCameraRot.vx;
+    gCameraRot.vx = -gCameraRot.vx;
+    gCameraRot.vy = -gCameraRot.vy;
+    gCameraRot.vx += ((SVECTOR *)&D_800A2F64)->vx * 2;
+    D_800A349C.vx = -gCameraPos.vx;
+    D_800A349C.vy = -gCameraPos.vy;
+    D_800A349C.vz = -gCameraPos.vz;
+    func_8002384C(&gCameraRot, &D_801C0B64);
     func_800223C8(&D_801C0B64, D_800A2A20);
     ApplyMatrix(&D_801C0B64, &D_800A349C, &D_801C1EC4);
     func_80070C9C(&D_801C0B64, &D_801C1EC4);
     SetRotMatrix(&D_801C0B64);
     SetTransMatrix(&D_801C0B64);
-    D_800A2FC4.vx = -D_800A2FC4.vx;
-    D_800A2FC4.vy = -D_800A2FC4.vy;
-    D_800A2FC4.vx = rot.x;
+    gCameraRot.vx = -gCameraRot.vx;
+    gCameraRot.vy = -gCameraRot.vy;
+    gCameraRot.vx = rot.x;
     PopMatrix();
 }
 

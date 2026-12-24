@@ -61,7 +61,7 @@ void main(void) {
     D_800A3444 = 1;
     stage = D_800A350C->players[D_800A350C->unk1780].unk4;
     D_800A33F4 = -1;
-    D_801D2068.unk2E.unk6 = 1;
+    D_801D2068.unk2E.lives = 1;
     D_800A315C = -1;
     D_800A34BC = 0;
     D_800A335C = 0;
@@ -556,16 +556,16 @@ void func_8001FF14(void) {
     u8 col[4] = {0xFF, 0xFF, 0xFF, 0};
 
     gNextPrim = prim;
-    if (D_800A343C[1] & 0x8000) {
+    if (gPadPressed[1] & 0x8000) {
         D_800A33F4 = --D_800A307C;
     }
-    if (D_800A343C[1] & 0x2000) {
+    if (gPadPressed[1] & 0x2000) {
         D_800A33F4 = ++D_800A307C;
     }
-    if (D_800A343C[1] & 0x1000) {
+    if (gPadPressed[1] & 0x1000) {
         D_800A29F2 = n - 1;
     }
-    if (D_800A343C[1] & 0x4000) {
+    if (gPadPressed[1] & 0x4000) {
         D_800A29F2++;
     }
     if (D_800A29F4 < 0) {
@@ -734,7 +734,7 @@ void func_80020704(void) {
     volatile u16 *pad;
 
     if (D_801C1EEE != 0) {
-        pad = &D_800A343C[1];
+        pad = &gPadPressed[1];
         do {
             func_80031070();
             if (*pad & 0x20) {
@@ -750,8 +750,8 @@ void func_8002076C(void) {
     int n;
 
     while (1) {
-        D_800A343C[i] = D_800A30F4[i];
-        D_800A34CC[i] = D_800A31A4[i];
+        gPadPressed[i] = D_800A30F4[i];
+        gPadReleased[i] = D_800A31A4[i];
         D_800A30F4[i] = 0;
         D_800A31A4[i] = 0;
         n = i--;
@@ -765,22 +765,22 @@ void func_800207DC(void) {
     for (i = 0; i < 2; i++) {
         if (D_800A3384[i][0] != 0) {
             D_800A2F9C[i];
-            D_800A316C[i] = D_800A3144[i];
-            D_800A3144[i] = 0;
-            D_800A30F4[i] |= ~D_800A316C[i] & D_800A3144[i];
-            D_800A31A4[i] |= D_800A316C[i] & ~D_800A3144[i];
+            gPadPrev[i] = gPadHeld[i];
+            gPadHeld[i] = 0;
+            D_800A30F4[i] |= ~gPadPrev[i] & gPadHeld[i];
+            D_800A31A4[i] |= gPadPrev[i] & ~gPadHeld[i];
             D_800A2F9C[i] = 0;
         } else if (D_800A3384[i][1] == 0x41) {
-            D_800A316C[i] = D_800A3144[i];
-            D_800A3144[i] = ~(D_800A3384[i][3] + (D_800A3384[i][2] << 8));
-            D_800A30F4[i] |= ~D_800A316C[i] & D_800A3144[i];
-            D_800A31A4[i] |= D_800A316C[i] & ~D_800A3144[i];
+            gPadPrev[i] = gPadHeld[i];
+            gPadHeld[i] = ~(D_800A3384[i][3] + (D_800A3384[i][2] << 8));
+            D_800A30F4[i] |= ~gPadPrev[i] & gPadHeld[i];
+            D_800A31A4[i] |= gPadPrev[i] & ~gPadHeld[i];
             D_800A2F9C[i] = 1;
         } else {
-            D_800A316C[i] = D_800A3144[i];
-            D_800A3144[i] = 0;
-            D_800A30F4[i] |= ~D_800A316C[i] & D_800A3144[i];
-            D_800A31A4[i] |= D_800A316C[i] & ~D_800A3144[i];
+            gPadPrev[i] = gPadHeld[i];
+            gPadHeld[i] = 0;
+            D_800A30F4[i] |= ~gPadPrev[i] & gPadHeld[i];
+            D_800A31A4[i] |= gPadPrev[i] & ~gPadHeld[i];
             D_800A2F9C[i] = 0;
         }
     }

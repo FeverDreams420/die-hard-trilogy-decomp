@@ -140,18 +140,18 @@ void func_80062F8C(s16 angle, s16 height) {
     D_800A3544.vx = 0;
     D_800A3544.vz = -0x1130;
     D_800A3544.vy = height;
-    func_80043E14(&D_800A34B4, &D_800A3544, &D_800A2F04, &D_800A3194);
-    func_80028E14((Vec3s *)&D_800A2F04, (Vec3s *)&D_800A3194, (Vec3s *)&D_800A2FC4);
+    func_80043E14(&D_800A34B4, &D_800A3544, &D_800A2F04, &gCameraPos);
+    func_80028E14((Vec3s *)&D_800A2F04, (Vec3s *)&gCameraPos, (Vec3s *)&gCameraRot);
     if (height > 1500) {
         height = 1500;
     }
-    D_800A2FC4.vx -= lerp12(-0x80, 0x1B8, height);
+    gCameraRot.vx -= lerp12(-0x80, 0x1B8, height);
     func_80070FBC(D_800A3334 / 2, D_800A33C4 / 2);
     SetFogNear(0x7D00, 0x100);
     func_80070FDC(0x100);
     D_800A33B4 = 0x100;
     func_80021BE4();
-    D_800A2FC4.vy = -D_800A2FC4.vy;
+    gCameraRot.vy = -gCameraRot.vy;
 }
 
 /* The high-score name entry: a wheel of 26 letters. */
@@ -222,7 +222,7 @@ void func_800630D0(void) {
     drawNumber(0xA0, 0x40, d->unk320 / 90, 0x800, 0x400, D_800A2A3C, D_800A2A40);
     tp = &D_801F7D74;
     *tp = gCurTask;
-    if (D_800A343C[0] & 0x800) {
+    if (gPadPressed[0] & 0x800) {
         if (d->unk2E0 == 1) {
             d->unk2E0 = 0;
             i = 25;
@@ -405,7 +405,7 @@ void func_800630D0(void) {
             }
         }
     } while (i-- != 0);
-    if ((D_800A343C[0] & 0x40) && d->unk2E0 != 2) {
+    if ((gPadPressed[0] & 0x40) && d->unk2E0 != 2) {
         d->unk2E0 = 0;
         if (sel != -1 && d->unk2DE != 8) {
             d->unk2C6[d->unk2DE] = sel + 'A';
@@ -426,7 +426,7 @@ void func_800630D0(void) {
             func_8004FB78(sound);
         }
     }
-    if ((D_800A343C[0] & 0x20) || (D_800A343C[0] & 0x10)) {
+    if ((gPadPressed[0] & 0x20) || (gPadPressed[0] & 0x10)) {
         if (d->unk2DE != 0) {
             n = --d->unk2DE;
             func_80061FF4(d->unk2C6[n], d->unk218[n].unk0, d->unk218[n].unk2);
@@ -528,7 +528,7 @@ void func_80063E0C(void) {
     d->unk258 = 0x800;
     d->unk2E8 = -0xA8C;
     d->unk31E = 0x5D0;
-    d->unk4 = D_801D2068.unk0[0];
+    d->unk4 = D_801D2068.score;
     d->unk2DE = 0;
     d->unk2E2 = 0x780;
     d->unk25C = 0;

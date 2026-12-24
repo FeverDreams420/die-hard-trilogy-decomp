@@ -35,7 +35,7 @@ typedef struct {
     u8 pad6[2];
     s16 unk8, unkA, unkC;
     u8 padE[2];
-    s16 unk10, unk12, unk14;
+    s16 unk10, yaw, unk14;
     u8 pad16[2];
     s16 unk18, unk1A, unk1C;
     u8 pad1E[0xA];
@@ -58,7 +58,7 @@ typedef struct {
     u8 padAA[2];
     s32 unkAC, unkB0, unkB4;
     u8 padB8[6];
-    s16 unkBE, unkC0;
+    s16 damage, unkC0;
     u8 padC2[6];
     s16 unkC8;
     u8 padCA;
@@ -72,9 +72,9 @@ typedef struct {
     u8 padE2[6];
     s16 unkE8, unkEA, unkEC;
     u8 padEE[2];
-    s16 unkF0, unkF2, unkF4;
+    s16 fireDelay, health, unkF4;
     u8 padF6[2];
-    s16 unkF8[3];
+    s16 grenades[3];
     s16 unkFE;
     s16 unk100;
     s16 unk102;
@@ -133,7 +133,7 @@ typedef struct {
     u8 pad52[0x12];
     Anim anim;
     u8 pad84[0x3A];
-    s16 unkBE;
+    s16 damage;
     u8 padC0[0x14];
     s16 unkD4;
     s16 unkD6;
@@ -147,7 +147,7 @@ typedef struct {
     s16 unkE8;
     s16 unkEA;
     u8 padEC[6];
-    s16 unkF2;
+    s16 health;
     u8 padF4[0x10];
     s16 unk104;
     u8 pad106[4];
@@ -406,7 +406,7 @@ void func_80064088(void) {
     }
     obj->y = func_80023E80(obj, (s32 *)&tmp, (s32 *)&tmp);
     func_80031320((Unk80045164 *)obj);
-    LoadAverageShort12((SVECTOR *)obj, &D_800A3194, 0x1000, -0x1000, &D_800A349C);
+    LoadAverageShort12((SVECTOR *)obj, &gCameraPos, 0x1000, -0x1000, &D_800A349C);
     ApplyMatrix(&D_801C0B64, &D_800A349C, &D_801C1EC4);
     RotMatrix(&obj->rot, &D_801FB868);
     SetRotMatrix(&D_801FB868);
@@ -448,9 +448,9 @@ void func_80064088(void) {
         }
         route->unk14--;
     }
-    if (route->unk16 == 0 && obj->unkBE > 0) {
-        obj->unkF2 -= obj->unkBE;
-        if (obj->unkF2 <= 0) {
+    if (route->unk16 == 0 && obj->damage > 0) {
+        obj->health -= obj->damage;
+        if (obj->health <= 0) {
             sound[0] = 0x37;
             sound[1] = 0x3FFF;
             sound[2] = 0;
@@ -466,7 +466,7 @@ void func_80064088(void) {
             D_800A61B0[2] = -1;
         }
     }
-    obj->unkBE = 0;
+    obj->damage = 0;
 }
 
 typedef struct {
@@ -690,7 +690,7 @@ typedef struct {
     s16 unkA;
     s16 unkC;
     u8 padE[4];
-    s16 unk12;
+    s16 yaw;
     u8 pad14[0xE];
     s16 unk22;
     u8 pad24[4];
@@ -708,7 +708,7 @@ typedef struct {
     u8 pad52[0x12];
     Anim anim;
     u8 pad84[0x3A];
-    s16 unkBE;
+    s16 damage;
     u8 padC0[0x14];
     s16 unkD4;
     s16 unkD6;
@@ -721,7 +721,7 @@ typedef struct {
     u8 padE6[4];
     s16 unkEA;
     u8 padEC[6];
-    s16 unkF2;
+    s16 health;
     s16 unkF4;
     u8 padF6[0x1E];
     Unk80065110_Sub sub;
@@ -766,7 +766,7 @@ void func_80065110(void) {
     lsub = &leader->sub;
     switch (obj->sub.state) {
     case 0:
-        obj->unk12 = stepAngleTowards(obj->unk12, obj->sub.angle, 0x50) & 0xFFF;
+        obj->yaw = stepAngleTowards(obj->yaw, obj->sub.angle, 0x50) & 0xFFF;
         if (leader->sub.unk12 == 0 && leader->sub.state != 2) {
             setAnim(&obj->anim, D_8007C560[obj->unkF4], 0, 0x52, 8);
             obj->sub.state = 1;
@@ -783,7 +783,7 @@ void func_80065110(void) {
         dist = distanceXZ((Vec3s *)obj, &pos);
         a = angleXZ(&pos, (Vec3s *)obj) & 0xFFF;
         obj->unk22 = a;
-        obj->unk12 = stepAngleTowards(obj->unk12, a, 0xA0) & 0xFFF;
+        obj->yaw = stepAngleTowards(obj->yaw, a, 0xA0) & 0xFFF;
         if (obj->sub.radius + 0x200 < dist) {
             obj->unkD6 = func_80039458((Unk80045164 *)obj);
             obj->unkDC = leader->unkD8;
@@ -832,7 +832,7 @@ void func_80065110(void) {
         dist = distanceXZ((Vec3s *)obj, (Vec3s *)&at);
         a = angleXZ((Vec3s *)&at, (Vec3s *)obj) & 0xFFF;
         obj->unk22 = a;
-        obj->unk12 = stepAngleTowards(obj->unk12, a, 0xA0) & 0xFFF;
+        obj->yaw = stepAngleTowards(obj->yaw, a, 0xA0) & 0xFFF;
         leader->sub.unk12++;
         if (obj->unkEA != 0) {
             obj->unkEA--;
@@ -852,7 +852,7 @@ void func_80065110(void) {
             }
             break;
         }
-        if (obj->unk12 == obj->unk22) {
+        if (obj->yaw == obj->unk22) {
             obj->anim.speed = lerp12(0x84, 0x108, dist * 4);
             if (obj->sub.unk6 < obj->anim.speed) {
                 obj->anim.speed = obj->sub.unk6;
@@ -927,20 +927,20 @@ void func_80065110(void) {
     func_8003146C((Unk8003146C *)obj);
     obj->unk2 = func_80023E80(obj, &tmp, &tmp);
     func_80031320((Unk80045164 *)obj);
-    if (obj->unkBE != 0) {
-        if (obj->unkBE < 0) {
+    if (obj->damage != 0) {
+        if (obj->damage < 0) {
             obj->unk158 = 200;
-            obj->unkBE = 0;
+            obj->damage = 0;
             gCurTask->saved = gCurTask->func;
             gCurTask->func = func_8003B850;
             return;
         }
-        obj->unkF2 -= obj->unkBE;
-        if (obj->unkF2 <= 0) {
+        obj->health -= obj->damage;
+        if (obj->health <= 0) {
             gCurTask->func = func_80039858;
             D_800A61B0[2] = -1;
         }
-        obj->unkBE = 0;
+        obj->damage = 0;
     }
 }
 
@@ -972,7 +972,7 @@ void func_80065B74(Unk80065B74 *parent, s16 anim, s16 f2, s16 f4, s16 f102) {
         obj->y = parent->y;
         obj->z = parent->z + ((D_800854C0[(obj->angle + 0x400) & 0xFFF] * obj->radius) >> 12);
         obj->unk10 = 0;
-        obj->unk12 = parent->unk12;
+        obj->yaw = parent->yaw;
         obj->unk14 = 0;
         obj->unk18 = 0;
         obj->unk1A = 0;
@@ -984,7 +984,7 @@ void func_80065B74(Unk80065B74 *parent, s16 anim, s16 f2, s16 f4, s16 f102) {
         obj->unk2C = 0;
         obj->unkA = obj->y;
         obj->unkC = obj->z;
-        obj->unk112 = obj->unk12;
+        obj->unk112 = obj->yaw;
         obj->unk8 = obj->x;
         obj->anim.time = (s16)randRange(0x1000);
         obj->anim.speed = 0xA4;
@@ -1000,7 +1000,7 @@ void func_80065B74(Unk80065B74 *parent, s16 anim, s16 f2, s16 f4, s16 f102) {
         obj->unkB0 = 0x340;
         obj->unkB4 = 200;
         obj->unkC0 = 0;
-        obj->unkBE = 0;
+        obj->damage = 0;
         obj->unkC8 = 0;
         obj->unk104 = 0;
         obj->unk106 = 0;
@@ -1011,22 +1011,22 @@ void func_80065B74(Unk80065B74 *parent, s16 anim, s16 f2, s16 f4, s16 f102) {
         obj->unk98 = obj->z;
         obj->unkCB = obj->unk62;
         for (j = 0; j < 3; j++) {
-            obj->unkF8[i] = 0;
+            obj->grenades[i] = 0;
         }
         obj->unkF4 = f4;
         obj->unkD2 = 0x40;
-        obj->unkF2 = f2;
+        obj->health = f2;
         obj->unk102 = f102;
         obj->unk10A = 0x2A8;
         obj->unk10C = 0x1000;
         obj->unk110 = 8;
         obj->unkD6 = parent->unkD6;
-        obj->unkF0 = 0;
+        obj->fireDelay = 0;
         obj->unkEC = 3;
         obj->unk158 = 0;
-        obj->unkF8[0] = 100;
-        obj->unkF8[1] = 100;
-        obj->unkF8[2] = 100;
+        obj->grenades[0] = 100;
+        obj->grenades[1] = 100;
+        obj->grenades[2] = 100;
         func_80024D00((Obj80024D00 *)&obj->anim);
         setAnim(&obj->anim, 8, 0, 0xA4, 4);
         setAnim(&obj->anim, D_8007C560[obj->unkF4], 0, 0xA4, 4);
@@ -1090,7 +1090,7 @@ void func_80065F10(Unk80065B74 *leader, s16 circle) {
     for (i = 0; i < 5; i++) {
         m = (Unk80065B74 *)D_801D20CC[i];
         if (m != NULL && m->unk12C == 0) {
-            if (m->unkF2 <= 0) {
+            if (m->health <= 0) {
                 m->unk12C = -1;
                 sub->radius++;
                 sub->angle--;
@@ -1109,7 +1109,7 @@ void func_80065F10(Unk80065B74 *leader, s16 circle) {
         step = 0x200;
     }
     if (circle) {
-        ca = -leader->unk12 & 0xFFF;
+        ca = -leader->yaw & 0xFFF;
         for (i = 0; i < 5; i++) {
             e = (Unk80065B74 *)D_801D20CC[i];
             if (e != NULL) {
@@ -1255,7 +1255,7 @@ void func_800665E8(void) {
     }
     speed[0] <<= 9;
     speed[9] = 0;
-    obj->unk12 = speed[0];
+    obj->yaw = speed[0];
     obj->unkD8 = func_80043770(obj->unkD6, obj->unkDC);
     obj->unkDA = func_80043D68(obj->unkD6, obj->unkD8, obj->unkD2);
     obj->unkE2 = randRange(0x14) + 0x14;
@@ -1949,9 +1949,9 @@ s32 func_80067A30(Unk80067A30_Prim *p, SVECTOR *pos, SVECTOR *ang) {
     s16 z;
 
     PushMatrix();
-    D_800A349C.vx = pos->vx - D_800A3194.vx;
-    D_800A349C.vy = pos->vy - D_800A3194.vy;
-    D_800A349C.vz = pos->vz - D_800A3194.vz;
+    D_800A349C.vx = pos->vx - gCameraPos.vx;
+    D_800A349C.vy = pos->vy - gCameraPos.vy;
+    D_800A349C.vz = pos->vz - gCameraPos.vz;
     ApplyMatrix(&D_801C0B64, &D_800A349C, &D_801C1EC4);
     rot.vx = 0;
     rot.vz = 0;
@@ -2053,7 +2053,7 @@ typedef struct {
 extern Unk80085388 D_80085388[];
 
 s32 func_80067EA0(void) {
-    s16 pad = D_800A343C[0];
+    s16 pad = gPadPressed[0];
     s16 hit = 0;
     s16 i, j, k;
 
@@ -2240,7 +2240,7 @@ void func_800683E4(void) {
     }
     D_800A2F0C = 12;
     data->unk3E = 0;
-    D_801D2068.unk2E.unk6 = 0;
+    D_801D2068.unk2E.lives = 0;
 }
 
 typedef struct {
@@ -2298,7 +2298,7 @@ void func_800685FC(void) {
         func_80052E18(4);
         D_800A33F4 = D_800A307C - 1;
     }
-    D_801D2068.unk0[0] = p->unk8 + ((p->unkA & 0xFFF) << 16);
+    D_801D2068.score = p->unk8 + ((p->unkA & 0xFFF) << 16);
     D_801D2068.unk8[0] = 0;
     D_801D2068.unk8[1] = 0;
     D_801D2068.unk8[2] = 0;
@@ -2311,7 +2311,7 @@ void func_800685FC(void) {
         D_801D2068.unk2E.unkA = 30;
     }
     D_801D2068.unk2E.unk0 = p->unk7 & 7;
-    D_801D2068.unk2E.unk6 = p->unk3 & 7;
+    D_801D2068.unk2E.lives = p->unk3 & 7;
     D_801D2068.unk2E.unk10 = p->unk3 >> 3;
     D_801D2068.unk2E.unk12 = p->unk6 >> 3;
     D_801D2068.unk2E.unk14 = p->unk7 >> 3;
@@ -2320,7 +2320,7 @@ void func_800685FC(void) {
     D_801D2068.unk2E.unkA = p->unk298;
     D_800A30CC = 15;
     if (p->unkA & 0x8000) {
-        D_801D2068.unk2E.unk6 += 8;
+        D_801D2068.unk2E.lives += 8;
     }
     if (p->unkA & 0x4000) {
         D_801D2068.unk2E.unk10 += 0x20;
@@ -2551,10 +2551,10 @@ void func_80069098(SVECTOR *rot, SVECTOR *v, SVECTOR *base, SVECTOR *out) {
 }
 
 void func_8006912C(void) {
-    D_800A349C.vx = -D_800A3194.vx;
-    D_800A349C.vy = -D_800A3194.vy;
-    D_800A349C.vz = -D_800A3194.vz;
-    func_80068E80(&D_800A2FC4, &D_801C0B64);
+    D_800A349C.vx = -gCameraPos.vx;
+    D_800A349C.vy = -gCameraPos.vy;
+    D_800A349C.vz = -gCameraPos.vz;
+    func_80068E80(&gCameraRot, &D_801C0B64);
     ApplyMatrix(&D_801C0B64, &D_800A349C, &D_801C1EC4);
     func_80070C9C(&D_801C0B64, &D_801C1EC4);
     SetRotMatrix(&D_801C0B64);
@@ -2627,13 +2627,13 @@ void func_8006937C(void) {
     SVECTOR end = D_800A2C30;
 
     func_80070FDC(0x200);
-    D_800A2FC4.vz = 0;
-    D_800A2FC4.vy = d->unk2;
-    D_800A2FC4.vx = 0;
+    gCameraRot.vz = 0;
+    gCameraRot.vy = d->unk2;
+    gCameraRot.vx = 0;
     v.vz = -1000;
     v.vy = -40;
     v.vx = 0;
-    func_80069098(&D_800A2FC4, &v, &base, &D_800A3194);
+    func_80069098(&gCameraRot, &v, &base, &gCameraPos);
     func_8006912C();
     arg.x = 0x302;
     arg.y = 0x4C4;
@@ -2667,9 +2667,9 @@ void func_80069520(void) {
     s16 t;
 
     func_80070FDC(0x200);
-    D_800A2FC4.vz = 0;
-    D_800A2FC4.vy = d->unk2;
-    D_800A2FC4.vx = 0;
+    gCameraRot.vz = 0;
+    gCameraRot.vy = d->unk2;
+    gCameraRot.vx = 0;
     t = d->unkA;
     v.vz = lerp12(-1200, -800, t);
     v.vy = lerp12(-120, -40, t);
@@ -2681,7 +2681,7 @@ void func_80069520(void) {
     } else if (d->unkA < 0x1000) {
         d->unkA += 0x40;
     }
-    func_80069098(&D_800A2FC4, &v, &base, &D_800A3194);
+    func_80069098(&gCameraRot, &v, &base, &gCameraPos);
     func_8006912C();
     if (D_800A2F44 == 1) {
         d->unk10 = 0x1000;
@@ -3045,7 +3045,7 @@ void func_8006A4C4(void) {
     s32 hi;
 
     func_8006A468();
-    pad = (u16 *)&D_801D2068.unk2E.unk6;
+    pad = (u16 *)&D_801D2068.unk2E.lives;
     if (PAD_WAIT) {
         while (pad[0] & 8) {
         }
@@ -3063,8 +3063,8 @@ void func_8006A4C4(void) {
     if (pad[7] & 0x20) {
         flags |= 0x1000;
     }
-    D_801C1B9C.unk8 = D_801D2068.unk0[0];
-    hi = ((s16 *)D_801D2068.unk0)[1];
+    D_801C1B9C.unk8 = D_801D2068.score;
+    hi = ((s16 *)&D_801D2068.score)[1];
     D_801C1B9C.unkA = flags | hi;
     D_801C1B9C.unk3 = (pad[0] & 7) + (pad[5] << 3);
     D_801C1B9C.unk4 = D_800A307C;

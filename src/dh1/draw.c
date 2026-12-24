@@ -1591,7 +1591,7 @@ void func_8002F894(Unk8002DB90_Face *f) {
     SVECTOR p3;
     SVECTOR unused;
 
-    a = -angleXZ((Vec3s *)&D_800A3194, (Vec3s *)f->v[0]);
+    a = -angleXZ((Vec3s *)&gCameraPos, (Vec3s *)f->v[0]);
     r = f->v[1]->vx;
     dx = (D_800854C0[(a + 0x400) & 0xFFF] * r) >> 12;
     dz = (D_800854C0[a & 0xFFF] * r) >> 12;
@@ -1668,7 +1668,7 @@ void func_8002FB4C(Unk8002DB90_Face *f) {
     Unk8002FB4C_Prim *prim;
 
     prim = gNextPrim;
-    a = -angleXZ((Vec3s *)&D_800A3194, (Vec3s *)f->v[0]);
+    a = -angleXZ((Vec3s *)&gCameraPos, (Vec3s *)f->v[0]);
     r = f->v[1]->vx;
     dx = (D_800854C0[(a + 0x400) & 0xFFF] * r) >> 12;
     dz = (D_800854C0[a & 0xFFF] * r) >> 12;
@@ -2198,10 +2198,10 @@ void func_80031070(void) {
     }
     func_800207DC();
     func_8002076C();
-    D_800A32AC[0] = func_8005AB1C((s16)D_800A3144[0], config);
-    D_800A343C[0] = func_8005AB1C((s16)D_800A343C[0], config);
+    D_800A32AC[0] = func_8005AB1C((s16)gPadHeld[0], config);
+    gPadPressed[0] = func_8005AB1C((s16)gPadPressed[0], config);
     D_800A32AE = D_800A3146;
-    if (D_800A343C[0] & 0x100) {
+    if (gPadPressed[0] & 0x100) {
         D_800A2A1C += 0x2000;
     }
     if ((s16)D_800A2A1C < 0) {
@@ -2417,17 +2417,17 @@ void func_80031804(s16 i) {
 
 typedef struct {
     u8 pad0[0xF0];
-    s16 unkF0;
+    s16 fireDelay;
     u8 padF2[2];
     s16 unkF4;
-    s16 unkF6;
+    s16 ammo;
     u8 padF8[0x5E];
     s16 unk156;
 } Unk80031828;
 
 void func_80031828(Unk80031828 *p) {
     u16 pressed = D_800A32AC[0];
-    u16 held = D_800A343C[0];
+    u16 held = gPadPressed[0];
 
     if (pressed & 0x1000) {
         func_80031804(0xB);
@@ -2455,44 +2455,44 @@ void func_80031828(Unk80031828 *p) {
     }
     switch (p->unkF4) {
     case 1:
-        if ((held & 0x80) && p->unkF0 >= 3) {
+        if ((held & 0x80) && p->fireDelay >= 3) {
             func_80031804(5);
-            p->unkF0 = 0;
+            p->fireDelay = 0;
             p->unk156 = -1;
         }
         break;
     case 2:
     case 5:
-        if ((pressed & 0x80) && p->unkF0 >= 0x1F) {
+        if ((pressed & 0x80) && p->fireDelay >= 0x1F) {
             func_80031804(5);
-            p->unkF0 = 0;
-            p->unkF6--;
+            p->fireDelay = 0;
+            p->ammo--;
         }
         break;
     case 3:
-        if ((pressed & 0x80) && p->unkF0 >= 3) {
+        if ((pressed & 0x80) && p->fireDelay >= 3) {
             func_80031804(5);
-            p->unkF0 = 0;
-            p->unkF6--;
+            p->fireDelay = 0;
+            p->ammo--;
         }
         break;
     case 4:
     case 6:
-        if ((pressed & 0x80) && p->unkF0 >= 6) {
+        if ((pressed & 0x80) && p->fireDelay >= 6) {
             func_80031804(5);
-            p->unkF0 = 0;
-            p->unkF6--;
+            p->fireDelay = 0;
+            p->ammo--;
         }
         break;
     }
-    if (p->unkF6 == 0) {
+    if (p->ammo == 0) {
         if (p->unkF4 != 1) {
             func_80051778(1, -1);
         }
         p->unkF4 = 1;
     }
-    if (++p->unkF0 > 0x78) {
-        p->unkF0 = 0x78;
+    if (++p->fireDelay > 0x78) {
+        p->fireDelay = 0x78;
     }
     if (pressed & 0x10) {
         func_80031804(6);
@@ -2614,7 +2614,7 @@ void func_80031ED0(SVECTOR *pos, SVECTOR *rot, s16 color) {
 
     PushMatrix();
     rot->vy = -rot->vy + 0x800;
-    LoadAverageShort12(pos, &D_800A3194, 0x1000, -0x1000, &D_800A349C);
+    LoadAverageShort12(pos, &gCameraPos, 0x1000, -0x1000, &D_800A349C);
     ApplyMatrix(&D_801C0B64, &D_800A349C, &D_801C1EC4);
     RotMatrix(rot, &D_801FB868);
     MulMatrix2(&D_801C0B64, &D_801FB868);
@@ -2742,7 +2742,7 @@ s32 func_80032344(Unk80032344 *obj, s16 mode) {
     s16 xy[2];
 
     PushMatrix();
-    LoadAverageShort12(&obj->pos, &D_800A3194, 0x1000, -0x1000, &D_800A349C);
+    LoadAverageShort12(&obj->pos, &gCameraPos, 0x1000, -0x1000, &D_800A349C);
     ApplyMatrix(&D_801C0B64, &D_800A349C, &D_801C1EC4);
     RotMatrix(&obj->rot, &D_801FB868);
     ScaleMatrix(&D_801FB868, &obj->scale);
@@ -3173,7 +3173,7 @@ void func_80032FD8(void) {
     tpage = *(s32 *)((u8 *)D_800A3154.p + 0xB5C);
     clut = *(u16 *)((u8 *)D_800A3154.p + 0xB7A);
     PushMatrix();
-    LoadAverageShort12(&e->pos, &D_800A3194, 0x1000, -0x1000, &D_800A349C);
+    LoadAverageShort12(&e->pos, &gCameraPos, 0x1000, -0x1000, &D_800A349C);
     ApplyMatrix(&D_801C0B64, &D_800A349C, &D_801C1EC4);
     RotMatrix((SVECTOR *)&D_800A2A10, &D_801FB868);
     MulMatrix2(&D_801C0B64, &D_801FB868);

@@ -634,10 +634,10 @@ s16 func_80054C70(ModelHdr *m, s32 center) {
 }
 
 void func_80054F48(void) {
-    if ((D_800A343C[0] & 0x2000) || (D_800A343C[0] & 0x40)) {
+    if ((gPadPressed[0] & 0x2000) || (gPadPressed[0] & 0x40)) {
         D_800A350C->unk1780++;
     }
-    if (D_800A343C[0] & 0x8000) {
+    if (gPadPressed[0] & 0x8000) {
         D_800A350C->unk1780--;
     }
     D_800A350C->unk1780 &= 7;
@@ -798,7 +798,7 @@ void func_80055298(Unk80055298 *obj) {
         obj->unk46 = -1;
         break;
     case 1:
-        if ((D_800A343C[0] & 0x40) || (D_800A34CC[0] & 0x8000) || (D_800A34CC[0] & 0x2000)) {
+        if ((gPadPressed[0] & 0x40) || (gPadReleased[0] & 0x8000) || (gPadReleased[0] & 0x2000)) {
             params[0] = 6;
             params[1] = 0x3FFF;
             params[2] = 0;
@@ -909,13 +909,13 @@ s16 func_8005543C(Unk8005543C *menu, s32 shadow) {
             cur = &D_801C1ED4[10];
             drawNumber(0xFE, y, *cur, sc, def->unk6, D_800A2A4C, D_800A2A54);
             if (menu->sel[i] == 1) {
-                if (*D_800A343C & 0x2000) {
+                if (*gPadPressed & 0x2000) {
                     D_801C1ED4[def->items[i].unk28]++;
                 }
-                if (*D_800A343C & 0x8000) {
+                if (*gPadPressed & 0x8000) {
                     D_801C1ED4[def->items[i].unk28]--;
                 }
-                if (*D_800A343C & 0x40) {
+                if (*gPadPressed & 0x40) {
                     params[0] = D_801C1ED4[def->items[i].unk28];
                     params[1] = 0x3FFF;
                     params[2] = 0;
@@ -940,11 +940,11 @@ s16 func_8005543C(Unk8005543C *menu, s32 shadow) {
             }
             if (menu->sel[i] == 1) {
                 on = 0;
-                if (*D_800A343C & 0x2000) {
+                if (*gPadPressed & 0x2000) {
                     D_801C1ED4[def->items[i].unk28] = -1;
                     on = -1;
                 }
-                if (*D_800A343C & 0x8000) {
+                if (*gPadPressed & 0x8000) {
                     D_801C1ED4[def->items[i].unk28] = 0;
                     on = -1;
                 }
@@ -998,7 +998,7 @@ s16 func_8005543C(Unk8005543C *menu, s32 shadow) {
 void func_80055D9C(void) {
     func_800207DC();
     func_8002076C();
-    D_800A32AC[0] = D_800A3144[0];
+    D_800A32AC[0] = gPadHeld[0];
     DrawOTag(gCurOt + 0x9FF);
     DrawSync(0);
     VSync(0);
@@ -1027,7 +1027,7 @@ void func_80055EEC(MenuObj *obj, s16 show, s16 y, s16 canBack) {
     if (item->key == 0) {
         func_80055298((Unk80055298 *)obj);
     }
-    if (D_800A343C[0] & 0x4000) {
+    if (gPadPressed[0] & 0x4000) {
         obj->state[obj->cursor] = 0;
         obj->cursor++;
         if (m->items[obj->cursor].name[0] == 0 || obj->cursor >= 5) {
@@ -1043,7 +1043,7 @@ void func_80055EEC(MenuObj *obj, s16 show, s16 y, s16 canBack) {
         params[5] = 0;
         func_8004FB78(params);
     }
-    if (D_800A343C[0] & 0x1000) {
+    if (gPadPressed[0] & 0x1000) {
         obj->state[obj->cursor] = 0;
         obj->cursor--;
         if (obj->cursor == -1) {
@@ -1064,7 +1064,7 @@ void func_80055EEC(MenuObj *obj, s16 show, s16 y, s16 canBack) {
         params[5] = 0;
         func_8004FB78(params);
     }
-    if ((s16)D_800A343C[0] & item->key) {
+    if ((s16)gPadPressed[0] & item->key) {
         if (item->key != 0xFFFF) {
             params[0] = 0x1F;
             params[1] = 0x1000;
@@ -1076,7 +1076,7 @@ void func_80055EEC(MenuObj *obj, s16 show, s16 y, s16 canBack) {
         }
         item->func(obj, item->arg);
     }
-    if (D_800A343C[0] & 0x10) {
+    if (gPadPressed[0] & 0x10) {
         if (m != (Menu *)D_80084B64 && canBack && m->back) {
             func_80055074((Unk80055074 *)obj, m->back);
         }
@@ -1133,7 +1133,7 @@ void func_800562CC(void) {
             d->unk38 = 0;
             return;
         }
-        if (!(D_800A343C[0] & 0x800)) {
+        if (!(gPadPressed[0] & 0x800)) {
             d->unk38 = 0;
             return;
         }
@@ -1186,7 +1186,7 @@ void func_800562CC(void) {
         if (D_800A2F0C == 9) {
             d->unk34 = 0;
         }
-        if (D_800A343C[0] & 0x800) {
+        if (gPadPressed[0] & 0x800) {
             d->unk3E = -1;
         }
         if ((s16)func_80067EA0() != 0) {
@@ -1209,12 +1209,12 @@ void func_800562CC(void) {
     resumeCdAudio();
     for (k = 0; k < 2; k++) {
         D_800A32AC[k] = 0;
-        D_800A343C[k] = 0;
+        gPadPressed[k] = 0;
         D_800A30F4[k] = 0;
-        D_800A34CC[k] = 0;
+        gPadReleased[k] = 0;
         D_800A31A4[k] = 0;
-        D_800A3144[k] = 0;
-        D_800A316C[k] = 0;
+        gPadHeld[k] = 0;
+        gPadPrev[k] = 0;
     }
 }
 
@@ -1712,22 +1712,9 @@ void func_80057918(Unk80057918 *p, s16 color) {
     }
 }
 
-typedef struct {
-    s16 x, y, z;
-    u8 pad6[0xC];
-    s16 unk12;
-    u8 pad14[0xDE];
-    s16 unkF2;
-    s16 unkF4;
-    s16 unkF6;
-    s16 unkF8[3];
-    u8 padFE[2];
-    s16 unk100;
-} Unk80057A10_Player;
-
 void func_80057A10(void) {
     Unk8003D280 *d = (Unk8003D280 *)gCurTask->vals;
-    Unk80057A10_Player *player;
+    PlayerObj *player;
     struct Task *self;
     s32 params[6];
     s32 xy;
@@ -1855,7 +1842,7 @@ void func_80057A10(void) {
         func_800572F4((Unk800572F4 *)d);
         if (D_800A32CC == 0) {
             if (D_801F7D50.unk0 != NULL) {
-                player = (Unk80057A10_Player *)D_801F7D50.unk0->vals;
+                player = (PlayerObj *)D_801F7D50.unk0->vals;
                 xy = distanceXZ((Vec3s *)player, (Vec3s *)d);
                 if ((u32)xy < 0x200) {
                     params[0] = 0x28;
@@ -1874,16 +1861,16 @@ void func_80057A10(void) {
                     d->pos[1].vy = player->y;
                     d->pos[1].vz = player->z;
                     d->rot[1].vx = 0;
-                    d->rot[1].vy = player->unk12;
+                    d->rot[1].vy = player->yaw;
                     d->rot[1].vz = 0;
                     D_801D2068.unk2E.unk8 = player->unkF4;
-                    D_801D2068.unk2E.unkC = player->unkF2;
-                    D_801D2068.unk2E.unkA = player->unkF6;
+                    D_801D2068.unk2E.unkC = player->health;
+                    D_801D2068.unk2E.unkA = player->ammo;
                     D_801D2068.unk2E.unk0 = player->unk100;
-                    D_801D2068.unk2E.unk10 = player->unkF8[0];
-                    D_801D2068.unk2E.unk12 = player->unkF8[1];
+                    D_801D2068.unk2E.unk10 = player->grenades[0];
+                    D_801D2068.unk2E.unk12 = player->grenades[1];
                     self = gCurTask;
-                    D_801D2068.unk2E.unk14 = player->unkF8[2];
+                    D_801D2068.unk2E.unk14 = player->grenades[2];
                     gCurTask = D_801F7D50.unk0;
                     removeCurrentTask();
                     gCurTask = self;

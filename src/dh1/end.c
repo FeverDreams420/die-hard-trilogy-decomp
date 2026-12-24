@@ -110,10 +110,10 @@ typedef struct {
 void func_8005ABA8(Unk8005ABA8 *obj);
 #endif
 
-void func_8005CD64(Unk8005B554 *obj) {
+void func_8005CD64(PlayerObj *obj) {
 }
 
-void func_8005CD6C(Unk8005B554 *obj) {
+void func_8005CD6C(PlayerObj *obj) {
     s16 anims[5] = { 0x1B, 0x18, 0x19, 0x1A, 0x1C };
     Unk8005B554_114 *st = &obj->unk114;
     s32 params[6];
@@ -121,7 +121,7 @@ void func_8005CD6C(Unk8005B554 *obj) {
     s16 sound = 0;
     s16 i;
 
-    if (obj->unkBE == 0) {
+    if (obj->damage == 0) {
         return;
     }
     D_800A2E84 = 0;
@@ -131,48 +131,48 @@ void func_8005CD6C(Unk8005B554 *obj) {
     obj->unk78 |= 1;
     setAnim(obj->unk64, 0x27, 0, 0x148, 0);
     if (D_801C1ED4[0] != 0) {
-        obj->unkBE = 0;
+        obj->damage = 0;
     }
-    if (obj->unkBE < 0) {
-        obj->unkBE = 0;
+    if (obj->damage < 0) {
+        obj->damage = 0;
     }
     if (obj->unk100 != 0) {
         D_801D2068.unk2E.unk0 = 7;
-        obj->unk100 -= obj->unkBE;
+        obj->unk100 -= obj->damage;
         if (obj->unk100 > 0) {
-            obj->unkBE = 0;
+            obj->damage = 0;
             return;
         }
-        obj->unkBE += obj->unk100;
+        obj->damage += obj->unk100;
         obj->unk100 = 0;
     }
-    obj->unkF2 -= obj->unkBE;
-    if (obj->unkF2 < 0) {
-        if (D_801D2068.unk2E.unk6 == 0) {
+    obj->health -= obj->damage;
+    if (obj->health < 0) {
+        if (D_801D2068.unk2E.lives == 0) {
             setAnim(obj->unk64, anims[(s16)randRange(5)], 0, 0xA4, 1);
             obj->unk78 = 1;
             func_8005A22C((SVECTOR *)obj, 0);
             obj->unk2C = 10;
-            obj->unkF2 = 0;
+            obj->health = 0;
             D_801D2068.unk8[0] = 3;
             D_801D2068.unk8[1] = 3;
             D_801D2068.unk8[2] = 3;
             D_801D2068.unk8[3] = 3;
-            D_801D2068.unk2E.unk6--;
+            D_801D2068.unk2E.lives--;
             sound = -1;
             id = 0x29;
             obj->unk6C = obj->unk70;
         } else {
-            D_801D2068.unk2E.unk6--;
+            D_801D2068.unk2E.lives--;
             D_801D2068.unk2E.unkE = 5;
-            obj->unkF2 = 12;
+            obj->health = 12;
             for (i = 0; i < 4; i++) {
                 D_801D2068.unk8[i] = 0;
             }
             st->unk3E = 150;
         }
     } else {
-        if (D_801D2068.unk2E.unk6 == 0 && obj->unkF2 == 0) {
+        if (D_801D2068.unk2E.lives == 0 && obj->health == 0) {
             params[0] = 0x23;
             params[1] = 0x3FFF;
             params[2] = 0;
@@ -181,7 +181,7 @@ void func_8005CD6C(Unk8005B554 *obj) {
             params[5] = 1;
             params[3] += D_801C1EF0.unk6;
             func_8004FB78(params);
-        } else if (D_801D2068.unk2E.unk6 == 0 && obj->unkF2 == 1) {
+        } else if (D_801D2068.unk2E.lives == 0 && obj->health == 1) {
             params[0] = 0x31;
             params[1] = 0x3FFF;
             params[2] = 0;
@@ -205,16 +205,16 @@ void func_8005CD6C(Unk8005B554 *obj) {
             id = 5;
         }
         i = 0;
-        while (obj->unkBE != 0) {
+        while (obj->damage != 0) {
             if (D_801D2068.unk8[i] != 3) {
                 D_801D2068.unk8[i]++;
-                obj->unkBE--;
+                obj->damage--;
             } else {
                 i++;
             }
         }
     }
-    obj->unkBE = 0;
+    obj->damage = 0;
     if (sound != 0) {
         params[0] = id;
         params[1] = 0x3FFF;
@@ -226,7 +226,7 @@ void func_8005CD6C(Unk8005B554 *obj) {
     }
 }
 
-s32 func_8005D170(Unk8005B554 *obj) {
+s32 func_8005D170(PlayerObj *obj) {
     switch (obj->unk2C) {
     case 0:
     case 1:
@@ -250,7 +250,7 @@ s32 func_8005D170(Unk8005B554 *obj) {
 extern void func_8005ABA8();
 
 void func_8005D1B4(void) {
-    Unk8005B554 *obj = (Unk8005B554 *)gCurTask->vals;
+    PlayerObj *obj = (PlayerObj *)gCurTask->vals;
     s32 params[6];
     s16 sounds[7] = { 11, 11, 12, 13, 14, 12, 15 };
     s16 weapons[7] = { 0, 15, -1, 30, 30, -1, 30 };
@@ -267,10 +267,10 @@ void func_8005D1B4(void) {
     if (!(st->unk3E & 1)) {
         func_80031320((Unk80045164 *)obj);
     }
-    if ((D_800A343C[0] & 0x20) && obj->unk2C != 7) {
+    if ((gPadPressed[0] & 0x20) && obj->unk2C != 7) {
         func_8005C8D0((Unk8005C8D0 *)obj);
     }
-    if (D_800A343C[0] & 0x800) {
+    if (gPadPressed[0] & 0x800) {
         func_8005CD64(obj);
     }
     switch (obj->unk2C) {
@@ -329,7 +329,7 @@ void func_8005D1B4(void) {
     if (hit != 0 && st->unk2 == 0) {
         func_8005CD6C(obj);
     } else {
-        obj->unkBE = 0;
+        obj->damage = 0;
     }
     if ((s16)advanceAnim((Anim *)obj->unk64) != 0) {
         D_800A2E84 = -1;
@@ -350,28 +350,28 @@ void func_8005D1B4(void) {
                 func_8004FB78(params);
             }
             if (st->unkC == 0 && st->unkE == 0 && weapons[obj->unkF4] != -1) {
-                obj->unkF6 = weapons[obj->unkF4];
+                obj->ammo = weapons[obj->unkF4];
             }
         }
     }
     if (D_801C1EF0.unk8 != 0 && obj->unkF4 != D_801C1EF0.unk8) {
         func_80051778(D_801C1EF0.unk8, -1);
-        obj->unkF6 = 999;
+        obj->ammo = 999;
         obj->unkF4 = D_801C1EF0.unk8;
         if (D_801C1EF0.unk8 == 1) {
             D_801C1EF0.unk8 = 0;
         }
     }
     if (D_801C1EF0.unkA != 0) {
-        obj->unkF8[0] = 50;
-        obj->unkF8[1] = 50;
-        obj->unkF8[2] = 50;
+        obj->grenades[0] = 50;
+        obj->grenades[1] = 50;
+        obj->grenades[2] = 50;
         D_801C1EF0.unkA = 0;
     }
 }
 
 void func_8005D610(void) {
-    Unk8005B554 *obj = (Unk8005B554 *)gCurTask->vals;
+    PlayerObj *obj = (PlayerObj *)gCurTask->vals;
     s32 params[6];
 
     D_800A2E84 = 0;
@@ -384,7 +384,7 @@ void func_8005D610(void) {
     obj->unk4E = 0;
     obj->unk50 = 0;
     setAnim((Anim *)obj->unk64, D_8007C570[obj->unkF4], 0, 200, 3);
-    obj->unkBE = 0;
+    obj->damage = 0;
     obj->unk30 = 0;
     obj->unk2E = 0;
     obj->unk114.unk4 = -1;
@@ -528,7 +528,7 @@ typedef struct {
 
 void func_8005DB40(void) {
     Unk8005DB40 *self = (Unk8005DB40 *)gCurTask->vals;
-    Unk8005B554 *obj = (Unk8005B554 *)D_801F7D44->vals;
+    PlayerObj *obj = (PlayerObj *)D_801F7D44->vals;
     Unk8005B554_114 *sub = &obj->unk114;
     s32 params[6];
     s16 tmp;
@@ -560,7 +560,7 @@ void func_8005DB40(void) {
         if (t != 0) {
             self->timer = t - 1;
             if (D_800A32CC != 0) {
-                if (D_801D2068.unk2E.unk6 >= 0) {
+                if (D_801D2068.unk2E.lives >= 0) {
                     self->state = 2;
                     self->timer = 150;
                 } else {
@@ -571,9 +571,9 @@ void func_8005DB40(void) {
         }
         D_800A3174 = 0;
         getPathNodePos(self->node, (SVECTOR *)obj);
-        obj->unk2 = func_80023E80(obj, (s32 *)&tmp, (s32 *)&tmp);
+        obj->y = func_80023E80(obj, (s32 *)&tmp, (s32 *)&tmp);
         obj->unk10 = 0;
-        obj->unk12 = angleXZ((Vec3s *)obj, (Vec3s *)&D_800A3194);
+        obj->yaw = angleXZ((Vec3s *)obj, (Vec3s *)&gCameraPos);
         obj->unk14 = 0;
         obj->unk4C = 0;
         obj->unk4E = 0;
@@ -582,9 +582,9 @@ void func_8005DB40(void) {
         self->state = 1;
         self->timer = 30;
         D_800A32CC = -1;
-        obj->unk2 += 0x400;
+        obj->y += 0x400;
         func_8005E478((SVECTOR *)obj);
-        obj->unk2 -= 0x400;
+        obj->y -= 0x400;
         return;
     case 1:
         D_800A2A1A = 0x14;
@@ -604,16 +604,16 @@ void func_8005DB40(void) {
         }
         removeCurrentTask();
         D_800A34C4 = -1;
-        D_801D2068.unk2E.unk6--;
+        D_801D2068.unk2E.lives--;
         if (D_801F7D50.unk0 != NULL) {
-            obj = (Unk8005B554 *)D_801F7D50.unk0->vals;
+            obj = (PlayerObj *)D_801F7D50.unk0->vals;
             D_801D2068.unk2E.unk8 = obj->unkF4;
-            D_801D2068.unk2E.unkA = obj->unkF6;
-            D_801D2068.unk2E.unkC = obj->unkF2;
+            D_801D2068.unk2E.unkA = obj->ammo;
+            D_801D2068.unk2E.unkC = obj->health;
             D_801D2068.unk2E.unk0 = obj->unk100;
-            D_801D2068.unk2E.unk10 = obj->unkF8[0];
-            D_801D2068.unk2E.unk12 = obj->unkF8[1];
-            D_801D2068.unk2E.unk14 = obj->unkF8[2];
+            D_801D2068.unk2E.unk10 = obj->grenades[0];
+            D_801D2068.unk2E.unk12 = obj->grenades[1];
+            D_801D2068.unk2E.unk14 = obj->grenades[2];
         }
         func_80050738(D_800A339C);
         *(s32 *)((struct Task *)D_801F7D24)->vals = 0;
@@ -743,7 +743,7 @@ void func_8005E478(SVECTOR *pos) {
         data->y = pos->vy;
         data->z = pos->vz;
         data->unk20 = 0;
-        data->unk22 = -angleXZ(from, (Vec3s *)&D_800A3194) + 0x600;
+        data->unk22 = -angleXZ(from, (Vec3s *)&gCameraPos) + 0x600;
         data->unk24 = 0x1400;
         for (i = 0; i < 12; i++) {
             /* ABS(i - 6) would fold -(i - 6) into 6 - i first and lose the abs */
@@ -972,7 +972,7 @@ void func_8005EC74(void) {
     d->unk0 += 8;
     func_800627B8();
     func_8004983C();
-    func_800544F8(160, 34, D_801D2068.unk0[0], 0x600, 1200, D_800A2A48, D_800A2A30, 8);
+    func_800544F8(160, 34, D_801D2068.score, 0x600, 1200, D_800A2A48, D_800A2A30, 8);
     if (D_800A2F54 == 6) {
         if (D_800A346C == 1 || D_800A346C == 5) {
             removeTasksByFlags(8);
@@ -1321,12 +1321,12 @@ void func_8005F98C(void) {
     self->unk0 += 8;
     func_800627B8();
     func_8004983C();
-    func_800544F8(0xA0, 0x22, D_801D2068.unk0[0], 0x600, 0x4B0, D_800A2A48, D_800A2A30, 8);
+    func_800544F8(0xA0, 0x22, D_801D2068.score, 0x600, 0x4B0, D_800A2A48, D_800A2A30, 8);
     if (D_800A2F54 == 6) {
         func_8005F92C();
-        if (*D_800A343C & 0x800) {
-            D_801D2068.unk0[0] = self->unk50;
-            D_801D2068.unk0[1] = 0;
+        if (*gPadPressed & 0x800) {
+            D_801D2068.score = self->unk50;
+            D_801D2068.pendingScore = 0;
             func_8005EB14();
             gCurTask->func = func_8005EC74;
         }
@@ -1618,7 +1618,7 @@ void func_80060370(void) {
     obj->unk40 = -1;
     obj->unk38 = 0;
     obj->unk46 = ((s16)D_8007C268[D_800A307C].unk0 + 1) * 100;
-    obj->unk50 = D_801D2068.unk0[0] + D_801D2068.unk0[1];
+    obj->unk50 = D_801D2068.score + D_801D2068.pendingScore;
     obj->unk50 += (100 - obj->unk26) * obj->unk46;
     obj->unk22 = 0;
     obj->unk2C = 1;
@@ -1952,11 +1952,11 @@ void func_80061174(void) {
     }
     func_800627B8();
     func_8005F92C();
-    if (D_800A3114 != 0 && ((D_800A343C[0] & 0x800) || d->unk14-- < 0)) {
+    if (D_800A3114 != 0 && ((gPadPressed[0] & 0x800) || d->unk14-- < 0)) {
         D_800A3114 = 0;
         D_800A2F54 = 6;
         if (D_800A329C != 0) {
-            if (D_800A343C[0] & 0x800) {
+            if (gPadPressed[0] & 0x800) {
                 D_800A350C->unk178E = 0;
             }
             if (D_800A350C->unk178E != 0) {
@@ -2234,7 +2234,7 @@ void func_80061C90(s16 arg0, s16 arg1) {
         p->unk4A = arg1;
         p->unk40 = -0x30;
         p->unk42 = arg0;
-        p->unk44 = D_800A3194.vy + 0x80;
+        p->unk44 = gCameraPos.vy + 0x80;
         D_800A34B4.vz = 0x780;
         D_800A34B4.vy = 0;
         D_800A34B4.vx = 0;
@@ -2372,9 +2372,9 @@ s16 arg4;
     c.vx = pos->vx + ((a.vx + b.vx) >> 1);
     c.vy = pos->vy + ((a.vy + b.vy) >> 1);
     c.vz = pos->vz + ((a.vz + b.vz) >> 1);
-    D_800A349C.vx = c.vx - D_800A3194.vx;
-    D_800A349C.vy = c.vy - D_800A3194.vy;
-    D_800A349C.vz = c.vz - D_800A3194.vz;
+    D_800A349C.vx = c.vx - gCameraPos.vx;
+    D_800A349C.vy = c.vy - gCameraPos.vy;
+    D_800A349C.vz = c.vz - gCameraPos.vz;
     ApplyMatrix(&D_801C0B64, &D_800A349C, &D_801C1EC4);
     func_80028F00((Vec32 *)&a, (Vec32 *)&b, &ang);
     ang.vy = 0xC00 - ang.vy;
