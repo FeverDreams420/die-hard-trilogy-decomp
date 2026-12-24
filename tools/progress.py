@@ -7,11 +7,10 @@ function in .text is matched C. Function sizes run up to the next symbol.
 The table also lists functions still in assembly that already have a C version
 under `#ifndef NON_MATCHING` (docs/non-matching.md); they don't count as matched.
 
-Functions that were hand-written assembly in the original live as tracked
-sources in src/<exe>/asm/. They have no NON_MATCHING alias, so they count as
-matched, and the table lists them on a line of their own. Library code that
-was built with another compiler (not GCC) lives the same way in src/<exe>/lib/
-and has a line of its own too.
+Code that was assembly in the original (hand-written, or a library built with
+another compiler) is a hasm segment in config/<exe>.yaml. There is nothing to
+decompile in it, so it counts as matched, and the table lists it on a line of
+its own.
 
     python3 tools/progress.py                 # table
     python3 tools/progress.py --markdown      # README table
@@ -32,7 +31,7 @@ from pathlib import Path
 EXES = ["dh1", "dh2", "dh3"]
 WITH_PSYQ = "--psyq" in sys.argv
 SYM = re.compile(r"^\s+0x([0-9a-f]{8})\s+(\S+)$")
-TEXT = re.compile(r"^ \.text\s+0x([0-9a-f]{8})\s+0x([0-9a-f]+) build/(src/\S+)\.o$")
+TEXT = re.compile(r"^ \.text\s+0x([0-9a-f]{8})\s+0x([0-9a-f]+) build/((?:src|asm)/\S+)\.o$")
 
 
 def units(exe):
@@ -60,11 +59,12 @@ def units(exe):
     for path, start, end, syms, asm in found:
         if not WITH_PSYQ and Path(path).stem == "psyq":
             continue
+        hasm = path.startswith("asm/")
         addrs = sorted(syms)
         funcs = []
         for i, addr in enumerate(addrs):
             size = (addrs[i + 1] if i + 1 < len(addrs) else end) - addr
-            funcs.append((syms[addr], addr, size, syms[addr] not in asm))
+            funcs.append((syms[addr], addr, size, hasm or syms[addr] not in asm))
         out.append((path, start, end, funcs))
     return out
 
@@ -87,24 +87,16 @@ NONMATCHING = re.compile(r'^#ifndef NON_MATCHING\nINCLUDE_ASM\("[^"]+", (\w+)\);
 def nonmatching(exe):
     """Functions still in assembly that have a NON_MATCHING C version: (count, bytes)."""
     names = set()
-    for path in Path(f"src/{exe}").glob("*.c"):
+    for path in Path(f"src/{exe}").rglob("*.c"):
         names.update(NONMATCHING.findall(path.read_text()))
     sizes = [fsize for _, _, _, fs in units(exe)
              for name, _, fsize, matched in fs if name in names and not matched]
     return len(sizes), sum(sizes)
 
 
-HANDWRITTEN = re.compile(r'^INCLUDE_ASM\("src/\w+/asm", (\w+)\);$', re.M)
-OTHER_COMPILER = re.compile(r'^INCLUDE_ASM\("src/\w+/lib", (\w+)\);$', re.M)
-
-
-def handwritten(exe, pattern=HANDWRITTEN):
-    """Functions kept as assembly source (src/<exe>/asm/ or lib/): (count, bytes)."""
-    names = set()
-    for path in Path(f"src/{exe}").glob("*.c"):
-        names.update(pattern.findall(path.read_text()))
-    sizes = [fsize for _, _, _, fs in units(exe)
-             for name, _, fsize, matched in fs if name in names and matched]
+def handwritten(exe):
+    """Functions in the EXE's hasm segments: (count, bytes)."""
+    sizes = [f[2] for path, _, _, fs in units(exe) if path.startswith("asm/") for f in fs]
     return len(sizes), sum(sizes)
 
 
@@ -146,7 +138,7 @@ def report():
             size = end - start
             complete = done == len(fs)
             out_units.append({
-                "name": f"{exe}/{Path(path).stem}",
+                "name": Path(path).with_suffix("").as_posix().split("/", 1)[1],
                 "measures": measures(len(fs), done, size, size_done, 1,
                                      int(complete), size if complete else 0),
                 "functions": [{
@@ -198,12 +190,8 @@ def main():
                   f"({nm_size:#x} bytes)  {nm} functions")
         hw, hw_size = handwritten(name.lower())
         if hw:
-            print(f"      of the matched, {100 * hw_size / size:5.1f}% hand-written "
-                  f"assembly  ({hw_size:#x} bytes)  {hw} functions")
-        oc, oc_size = handwritten(name.lower(), OTHER_COMPILER)
-        if oc:
-            print(f"      of the matched, {100 * oc_size / size:5.1f}% other-compiler "
-                  f"library code  ({oc_size:#x} bytes)  {oc} functions")
+            print(f"      of the matched, {100 * hw_size / size:5.1f}% assembly in the "
+                  f"original  ({hw_size:#x} bytes)  {hw} functions")
 
 
 if __name__ == "__main__":

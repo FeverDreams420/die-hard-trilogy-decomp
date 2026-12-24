@@ -21,10 +21,7 @@ Usage (WSL or Windows, from the repo root):
     python3 tools/twins.py --psyq       # include the PsyQ segments
 
 Status of a function: C (written in C, matching), NM (C under NON_MATCHING),
-ASM (untried INCLUDE_ASM), HAND (hand-written asm in src/<exe>/asm/),
-OTHER (another compiler's asm in src/<exe>/lib/, with C kept for the port).
-An OTHER twin means: give ours the same treatment (asm in src/<exe>/lib/,
-C under NON_MATCHING). Twins among the still-asm functions themselves are
+ASM (untried INCLUDE_ASM). Twins among the still-asm functions themselves are
 listed too: match one, and the others follow.
 """
 import argparse
@@ -60,25 +57,20 @@ def parse_asm(path):
 
 def statuses(exe):
     st = {}
-    for c in glob.glob(os.path.join(ROOT, "src", exe, "*.c")):
+    for c in glob.glob(os.path.join(ROOT, "src", exe, "**", "*.c"), recursive=True):
         prev = ""
         for line in open(c):
             m = INC.search(line)
             if m:
-                if m.group(1).startswith("src/"):
-                    st[m.group(2)] = "OTHER"  # another compiler's bytes; the C is for the port
-                else:
-                    st[m.group(2)] = "NM" if prev.startswith("#ifndef NON_MATCHING") else "ASM"
+                st[m.group(2)] = "NM" if prev.startswith("#ifndef NON_MATCHING") else "ASM"
             if line.strip():
                 prev = line
-    for s in glob.glob(os.path.join(ROOT, "src", exe, "asm", "*.s")):
-        st[os.path.splitext(os.path.basename(s))[0]] = "HAND"
     return st
 
 
 def c_location(exe, name):
     pat = re.compile(r"^[A-Za-z_][\w\s\*]*\b" + re.escape(name) + r"\s*\([^;]*$")
-    for c in sorted(glob.glob(os.path.join(ROOT, "src", exe, "*.c"))):
+    for c in sorted(glob.glob(os.path.join(ROOT, "src", exe, "**", "*.c"), recursive=True)):
         for i, line in enumerate(open(c), 1):
             if pat.match(line):
                 return f"{os.path.relpath(c, ROOT)}:{i}".replace(os.sep, "/")
@@ -89,7 +81,7 @@ def load(psyq):
     funcs = []
     for exe in EXES:
         st = statuses(exe)
-        for path in glob.glob(os.path.join(ROOT, "asm", exe, "nonmatchings", "*", "*.s")):
+        for path in glob.glob(os.path.join(ROOT, "asm", exe, "nonmatchings", "**", "*.s"), recursive=True):
             seg = os.path.basename(os.path.dirname(path))
             if seg == "psyq" and not psyq:
                 continue
@@ -118,7 +110,7 @@ def main():
     args = ap.parse_args()
 
     funcs = [f for f in load(args.psyq) if len(f["toks"]) >= args.min]
-    sources = [f for f in funcs if f["status"] in ("C", "OTHER")]
+    sources = [f for f in funcs if f["status"] == "C"]
     targets = [f for f in funcs if f["status"] in ("ASM", "NM")]
     by_body = collections.defaultdict(list)
     for f in sources:

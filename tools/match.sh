@@ -26,10 +26,10 @@ build() { make -s 2>&1 | grep -vE '^(cpp|tools/gcc|mipsel|\.venv)' ; return "${P
 
 case "$cmd" in
     asm)   cat "$(asm_path)" ;;
-    # With src/<exe>/<exe>.c, m2c gets build/ctx_<exe>.c (types, globals and
+    # For an EXE with C sources, m2c gets build/ctx_<exe>.c (types, globals and
     # prototypes of the matched code), so fewer types in the draft are unknown.
     m2c)   mkdir -p build/match; ctx=()
-           if [ -f "src/$exe/$exe.c" ]; then
+           if [ -d "src/$exe" ]; then
                make -s "build/ctx_$exe.c" >/dev/null || exit 1; ctx=(--context "build/ctx_$exe.c")
            fi
            $PY tools/m2c/m2c.py --target mipsel-gcc-c "${ctx[@]}" "$(asm_path)" > "build/match/$func.c" && cat "build/match/$func.c" ;;

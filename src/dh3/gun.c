@@ -1,9 +1,10 @@
 #include "common.h"
 
 /*
- * Light-gun and pad library. The GUN_OBJ_*, *PAD and *Gun functions listed with
- * INCLUDE_ASM("src/dh3/lib", ...) were built with another compiler and are kept as
- * assembly source (src/dh3/lib/). The C under each #else is for the port.
+ * Light-gun and pad library: the C for the port. In the original it is not
+ * compiled C: the GUN_OBJ_*, *PAD and *Gun functions were built with another
+ * compiler and the NEWGUN_OBJ_* module was written in assembly. The matching
+ * build links splat's copy (the hasm segment in config/dh3.yaml).
  */
 
 /* SIO0, the controller port (0x1F801040) */
@@ -34,6 +35,7 @@ extern volatile u32 *D_80087A1C; /* timer 1 count */
 extern volatile u16 *D_80087A28; /* 0x1F802030 */
 extern char *D_800879E0;
 extern char D_80087A2C[];
+
 extern GunIntRP D_800B5AB4;
 extern s32 D_800B5AAC;
 extern s32 D_800B5AC4;    /* pads are read in the interrupt */
@@ -56,14 +58,24 @@ extern u8 D_800B5B84[];
 extern u8 D_800B5B8A[];
 extern s32 D_800B5B90;    /* machine type from check_machine */
 extern s16 *D_800B614C[2]; /* (line, dot) pairs of each gun */
+extern s32 D_800B5C6C;
+extern s32 D_800B5C70;
+extern s32 D_800B5C78;
 extern s32 D_800B5CF0;
+extern s16 D_800B5BAC[];
+extern s16 D_800B5C0C[];
+extern u32 NEWGUN_OBJ_19C[];
+extern u32 NEWGUN_OBJ_328[];
+
 extern void func_8007F2B4(void); /* EnterCriticalSection */
 extern void func_8007F53C(void); /* ExitCriticalSection */
+extern void FlushCache(void);
 extern s32 printf(const char *fmt, ...);
 extern void bzero(void *p, s32 n);
 extern s32 SysEnqIntRP(s32 prio, GunIntRP *rp);
 extern s32 SysDeqIntRP(s32 prio, GunIntRP *rp);
 extern s32 ChangeClearRCnt(s32 t, s32 m);
+
 void GUN_OBJ_8C(s32 n);
 s32 GUN_OBJ_C8(s32 port);
 void GUN_OBJ_5D0(s32 port);
@@ -76,26 +88,23 @@ void _InitGun(s32 mode, s32 max);
 void _ExitGun(void);
 s32 _check_gun_flag(void);
 void _clear_gun_flag(void);
+void NEWGUN_OBJ_188(void);
+void NEWGUN_OBJ_1CC(void);
+void NEWGUN_OBJ_2EC(void);
 s16 *read_gun_v(void);
 s16 *read_gun_h(void);
 s32 check_machine(void);
 
-// OTHER_COMPILER: built with another compiler (src/dh3/lib/GUN_OBJ_0.s); the C is for the port
-#ifndef NON_MATCHING
-INCLUDE_ASM("src/dh3/lib", GUN_OBJ_0);
-#else
+/* GetC0Table() (BIOS B(56h)) always returns this table; entry 6 is the exception handler. */
+#define BIOS_EXCEPTION_HANDLER (((u32 **)0x674)[6])
+
 s32 GUN_OBJ_0(s32 x) {
     s32 old = D_800B5CF0;
 
     D_800B5CF0 = x;
     return old;
 }
-#endif
 
-// OTHER_COMPILER: built with another compiler (src/dh3/lib/GUN_OBJ_18.s); the C is for the port
-#ifndef NON_MATCHING
-INCLUDE_ASM("src/dh3/lib", GUN_OBJ_18);
-#else
 void GUN_OBJ_18(void) {
     volatile SioPort *sio = D_80087A08;
 
@@ -111,24 +120,14 @@ void GUN_OBJ_18(void) {
     sio->ctrl = 0;
     D_800B5ACC = 0;
 }
-#endif
 
-// OTHER_COMPILER: built with another compiler (src/dh3/lib/GUN_OBJ_8C.s); the C is for the port
-#ifndef NON_MATCHING
-INCLUDE_ASM("src/dh3/lib", GUN_OBJ_8C);
-#else
 void GUN_OBJ_8C(volatile s32 n) {
     while (n--) {
     }
 }
-#endif
 
-// OTHER_COMPILER: built with another compiler (src/dh3/lib/GUN_OBJ_C8.s); the C is for the port.
 // Exchanges one packet with the pad or gun on a port: 0x01, 0x42, 0x00, then the device's
 // payload. recv[0] becomes 0 on success and 0xFF on failure.
-#ifndef NON_MATCHING
-INCLUDE_ASM("src/dh3/lib", GUN_OBJ_C8);
-#else
 #define GUN_WAIT_ACK()                                                                             \
     while (!(*istat & 0x80)) {                                                                     \
         if (timeout++ > 80) {                                                                      \
@@ -240,14 +239,9 @@ fail:
 }
 #undef GUN_WAIT_ACK
 #undef GUN_START_RECV
-#endif
 
-// OTHER_COMPILER: built with another compiler (src/dh3/lib/GUN_OBJ_5D0.s); the C is for the port.
 // Copies the samples taken since the last call to the gun's buffer and rearms the lightpen
 // interrupt.
-#ifndef NON_MATCHING
-INCLUDE_ASM("src/dh3/lib", GUN_OBJ_5D0);
-#else
 void GUN_OBJ_5D0(s32 port) {
     s32 n;
     s32 i;
@@ -266,13 +260,8 @@ void GUN_OBJ_5D0(s32 port) {
     D_80087A0C[1] |= 0x400;
     D_800B5B64 = *D_80087A1C;
 }
-#endif
 
-// OTHER_COMPILER: built with another compiler (src/dh3/lib/GUN_OBJ_6E4.s); the C is for the port.
 // The interrupt handler (func2 of D_800B5AB4).
-#ifndef NON_MATCHING
-INCLUDE_ASM("src/dh3/lib", GUN_OBJ_6E4);
-#else
 s32 GUN_OBJ_6E4(void) {
     if (D_800B5AC4) {
         GUN_OBJ_C8(0);
@@ -286,12 +275,7 @@ s32 GUN_OBJ_6E4(void) {
     }
     return 0;
 }
-#endif
 
-// OTHER_COMPILER: built with another compiler (src/dh3/lib/ResetGun.s); the C is for the port
-#ifndef NON_MATCHING
-INCLUDE_ASM("src/dh3/lib", ResetGun);
-#else
 void ResetGun(void) {
     func_8007F2B4();
     StopGun();
@@ -300,12 +284,7 @@ void ResetGun(void) {
     _ExitGun();
     func_8007F53C();
 }
-#endif
 
-// OTHER_COMPILER: built with another compiler (src/dh3/lib/InitGun.s); the C is for the port
-#ifndef NON_MATCHING
-INCLUDE_ASM("src/dh3/lib", InitGun);
-#else
 void InitGun(u8 *buf0, u8 *buf1, s32 max) {
     func_8007F2B4();
     StopGun();
@@ -333,23 +312,15 @@ void InitGun(u8 *buf0, u8 *buf1, s32 max) {
     *D_80087A14 = 0x43;
     func_8007F53C();
 }
-#endif
 
-// OTHER_COMPILER: built with another compiler (src/dh3/lib/StartGun.s); the C is for the port
-#ifndef NON_MATCHING
-INCLUDE_ASM("src/dh3/lib", StartGun);
-#else
 void StartGun(void) {
     D_800B5B7E = 1;
 }
-#endif
 
-INCLUDE_ASM("asm/dh3/nonmatchings/gun", StopGun);
+void StopGun(void) {
+    D_800B5B7E = 0;
+}
 
-// OTHER_COMPILER: built with another compiler (src/dh3/lib/SelectGun.s); the C is for the port
-#ifndef NON_MATCHING
-INCLUDE_ASM("src/dh3/lib", SelectGun);
-#else
 void SelectGun(s32 port, u8 on) {
     D_800B5ADC[port][0] = 1;
     D_800B5ADC[port][1] = on << 4;
@@ -358,13 +329,8 @@ void SelectGun(s32 port, u8 on) {
         D_800B5B7C = port;
     }
 }
-#endif
 
-// OTHER_COMPILER: built with another compiler (src/dh3/lib/GUN_OBJ_970.s); the C is for the port.
 // Tells the BIOS whether the interrupt is ours (func1 of D_800B5AB4).
-#ifndef NON_MATCHING
-INCLUDE_ASM("src/dh3/lib", GUN_OBJ_970);
-#else
 s32 GUN_OBJ_970(void) {
     if (!(D_80087A0C[1] & 1) || !(D_80087A0C[0] & 1)) {
         return 0;
@@ -375,12 +341,7 @@ s32 GUN_OBJ_970(void) {
     }
     return 1;
 }
-#endif
 
-// OTHER_COMPILER: built with another compiler (src/dh3/lib/GUN_OBJ_9EC.s); the C is for the port
-#ifndef NON_MATCHING
-INCLUDE_ASM("src/dh3/lib", GUN_OBJ_9EC);
-#else
 s32 GUN_OBJ_6E4(void);
 s32 GUN_OBJ_970(void);
 
@@ -390,12 +351,7 @@ void GUN_OBJ_9EC(void) {
     D_800B5AB4.next = NULL;
     D_800B5AB4.unk = 0;
 }
-#endif
 
-// OTHER_COMPILER: built with another compiler (src/dh3/lib/InitPAD.s); the C is for the port
-#ifndef NON_MATCHING
-INCLUDE_ASM("src/dh3/lib", InitPAD);
-#else
 void GUN_OBJ_9EC(void);
 
 s32 InitPAD(u8 *buf0, s32 len0, u8 *buf1, s32 len1) {
@@ -413,12 +369,7 @@ s32 InitPAD(u8 *buf0, s32 len0, u8 *buf1, s32 len1) {
     GUN_OBJ_BAC();
     return 1;
 }
-#endif
 
-// OTHER_COMPILER: built with another compiler (src/dh3/lib/SendPAD.s); the C is for the port
-#ifndef NON_MATCHING
-INCLUDE_ASM("src/dh3/lib", SendPAD);
-#else
 s32 SendPAD(u8 *buf0, s32 len0, u8 *buf1, s32 len1) {
     D_800B5ADC[0] = buf0;
     D_800B5ADC[1] = buf1;
@@ -426,12 +377,7 @@ s32 SendPAD(u8 *buf0, s32 len0, u8 *buf1, s32 len1) {
     D_800B5AEC[1] = len1;
     return 1;
 }
-#endif
 
-// OTHER_COMPILER: built with another compiler (src/dh3/lib/StartPAD.s); the C is for the port
-#ifndef NON_MATCHING
-INCLUDE_ASM("src/dh3/lib", StartPAD);
-#else
 void GUN_OBJ_18(void);
 s32 GUN_OBJ_0(s32 x);
 
@@ -447,76 +393,160 @@ s32 StartPAD(void) {
     func_8007F53C();
     return 1;
 }
-#endif
 
-// OTHER_COMPILER: built with another compiler (src/dh3/lib/StopPAD.s); the C is for the port
-#ifndef NON_MATCHING
-INCLUDE_ASM("src/dh3/lib", StopPAD);
-#else
 void StopPAD(void) {
     func_8007F2B4();
     ChangeClearRCnt(3, 1);
     SysDeqIntRP(1, &D_800B5AB4);
     func_8007F53C();
 }
-#endif
 
-// OTHER_COMPILER: built with another compiler (src/dh3/lib/GUN_OBJ_BAC.s); the C is for the port
-#ifndef NON_MATCHING
-INCLUDE_ASM("src/dh3/lib", GUN_OBJ_BAC);
-#else
 void GUN_OBJ_BAC(void) {
     D_800B5AC4 = 1;
 }
-#endif
 
-// OTHER_COMPILER: built with another compiler (src/dh3/lib/GUN_OBJ_BBC.s); the C is for the port
-#ifndef NON_MATCHING
-INCLUDE_ASM("src/dh3/lib", GUN_OBJ_BBC);
-#else
 void GUN_OBJ_BBC(void) {
     D_800B5AC4 = 0;
 }
-#endif
 
-INCLUDE_ASM("asm/dh3/nonmatchings/gun", _InitGun);
+// Hooks the lightpen code into the exception handling: NEWGUN_OBJ_188 goes into the BIOS
+// handler at +0x80, and the vector at 0x80000080 is saved and replaced by NEWGUN_OBJ_2EC.
+// The original keeps its return address in D_800B5C74 and stays in the critical section.
+void _InitGun(s32 mode, s32 max) {
+    u32 *handler;
+    s32 i;
 
-INCLUDE_ASM("asm/dh3/nonmatchings/gun", _ExitGun);
+    D_800B5C70 = mode;
+    D_800B5C78 = max;
+    func_8007F2B4();
+    handler = BIOS_EXCEPTION_HANDLER;
+    for (i = 0; i < 4; i++) {
+        handler[0x20 + i] = ((u32 *)NEWGUN_OBJ_188)[i];
+    }
+    if (NEWGUN_OBJ_328[0] == 0) {
+        for (i = 0; i < 4; i++) {
+            NEWGUN_OBJ_328[i] = ((u32 *)0x80)[i];
+        }
+        for (i = 0; i < 4; i++) {
+            ((u32 *)0x80)[i] = ((u32 *)NEWGUN_OBJ_2EC)[i];
+        }
+    }
+    FlushCache();
+}
 
-INCLUDE_ASM("asm/dh3/nonmatchings/gun", _check_gun_flag);
+// Undoes _InitGun.
+void _ExitGun(void) {
+    u32 *handler;
+    s32 i;
 
-INCLUDE_ASM("asm/dh3/nonmatchings/gun", _clear_gun_flag);
+    func_8007F2B4();
+    handler = BIOS_EXCEPTION_HANDLER;
+    for (i = 0; i < 3; i++) {
+        handler[0x20 + i] = NEWGUN_OBJ_19C[i];
+    }
+    if (NEWGUN_OBJ_328[0] != 0) {
+        for (i = 0; i < 4; i++) {
+            ((u32 *)0x80)[i] = NEWGUN_OBJ_328[i];
+            NEWGUN_OBJ_328[i] = 0;
+        }
+    }
+    FlushCache();
+    func_8007F53C();
+}
 
-INCLUDE_ASM("asm/dh3/nonmatchings/gun", NEWGUN_OBJ_188);
+s32 _check_gun_flag(void) {
+    return D_800B5C6C;
+}
 
-INCLUDE_ASM("asm/dh3/nonmatchings/gun", NEWGUN_OBJ_198);
+void _clear_gun_flag(void) {
+    D_800B5C6C = 0;
+}
 
-INCLUDE_ASM("asm/dh3/nonmatchings/gun", NEWGUN_OBJ_19C);
+// The original is never called: _InitGun copies its four words into the BIOS exception handler.
+void NEWGUN_OBJ_188(void) {
+    NEWGUN_OBJ_1CC();
+}
 
-INCLUDE_ASM("asm/dh3/nonmatchings/gun", NEWGUN_OBJ_1A8);
+// A data word that marks the end of NEWGUN_OBJ_188.
+u32 NEWGUN_OBJ_198;
 
-INCLUDE_ASM("asm/dh3/nonmatchings/gun", read_gun_v);
+// Three data words that _ExitGun writes back into the BIOS exception handler.
+u32 NEWGUN_OBJ_19C[3];
 
-INCLUDE_ASM("asm/dh3/nonmatchings/gun", read_gun_h);
+// A data word that marks the end of NEWGUN_OBJ_19C.
+u32 NEWGUN_OBJ_1A8;
+
+s16 *read_gun_v(void) {
+    return D_800B5C0C;
+}
+
+s16 *read_gun_h(void) {
+    return D_800B5BAC;
+}
 
 void func_8001E294(void) {
 }
 
-INCLUDE_ASM("asm/dh3/nonmatchings/gun", NEWGUN_OBJ_1CC);
+// After taking a sample the original returns from the exception itself instead of returning
+// to the BIOS handler.
+extern s32 D_800B5C70;       /* mode passed to _InitGun */
+extern s32 D_800B5C78;       /* samples wanted, passed to _InitGun */
+extern s32 D_800B5C6C;       /* samples taken */
+extern s16 D_800B5BAC[];     /* dot count of each sample */
+extern s16 D_800B5C0C[];     /* line count of each sample */
+extern s32 NEWGUN_OBJ_338[]; /* [0]: dot count latched by NEWGUN_OBJ_2FC */
 
-INCLUDE_ASM("asm/dh3/nonmatchings/gun", NEWGUN_OBJ_2EC);
+void NEWGUN_OBJ_1CC(void) {
+    s32 n;
+    s16 line;
 
-INCLUDE_ASM("asm/dh3/nonmatchings/gun", NEWGUN_OBJ_2FC);
+    if (D_800B5C70 != 1) {
+        if (!(*(volatile u32 *)0x1F802030 & 2)) {
+            return;
+        }
+        *(volatile u32 *)0x1F802030 = 2;
+    }
+    if (!(*(volatile u32 *)0x1F801070 & 0x400)) { /* I_STAT: IRQ 10, lightpen */
+        return;
+    }
+    *(volatile u32 *)0x1F801070 = ~0x400;
+    if (!(*(volatile u32 *)0x1F801074 & 0x400)) { /* I_MASK */
+        return;
+    }
+    n = D_800B5C6C;
+    D_800B5BAC[n] = NEWGUN_OBJ_338[0];
+    do {
+        line = *(volatile s16 *)0x1F801110; /* timer 1 count */
+    } while (line != *(volatile s16 *)0x1F801110);
+    D_800B5C0C[n] = line;
+    D_800B5C6C = n + 1;
+    if (D_800B5C6C >= D_800B5C78) {
+        *(volatile u32 *)0x1F801074 &= ~0x400;
+    }
+    *(volatile u32 *)0x1F801070 = ~0x400;
+}
 
-INCLUDE_ASM("asm/dh3/nonmatchings/gun", NEWGUN_OBJ_328);
+// The original is never called: _InitGun copies it over the exception vector at 0x80000080.
+void NEWGUN_OBJ_2FC(void);
 
-INCLUDE_ASM("asm/dh3/nonmatchings/gun", NEWGUN_OBJ_338);
+void NEWGUN_OBJ_2EC(void) {
+    NEWGUN_OBJ_2FC();
+}
 
-// OTHER_COMPILER: built with another compiler (src/dh3/lib/check_machine.s); the C is for the port.
+// The original saves and restores v0 and then runs on into the saved exception vector.
+extern s32 NEWGUN_OBJ_338[];
+
+void NEWGUN_OBJ_2FC(void) {
+    NEWGUN_OBJ_338[0] = *(volatile s16 *)0x1F801100; /* timer 0 count */
+}
+
+// Data: the four words of the exception vector at 0x80000080 that _InitGun replaced, or zero.
+u32 NEWGUN_OBJ_328[4];
+
+// Data: [0] is the dot count latched by NEWGUN_OBJ_2FC; the original saves v0 in [1].
+s32 NEWGUN_OBJ_338[6];
+
 // Tells the machine type from the BIOS word at 0xBFC00104.
-#ifndef NON_MATCHING
-INCLUDE_ASM("src/dh3/lib", check_machine);
-#else
 s32 check_machine(void) {
     s32 v = *(volatile s32 *)0xBFC00104;
 
@@ -531,22 +561,3 @@ s32 check_machine(void) {
     }
     return -1;
 }
-#endif
-
-INCLUDE_DATA("asm/dh3/nonmatchings/gun", D_800879E0);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/gun", D_800879E4);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/gun", D_80087A08);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/gun", D_80087A0C);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/gun", D_80087A14);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/gun", D_80087A18);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/gun", D_80087A1C);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/gun", D_80087A28);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/gun", D_80087A2C);

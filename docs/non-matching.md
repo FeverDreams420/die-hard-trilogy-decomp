@@ -28,44 +28,18 @@ The normal build (`make`, `make check`) still assembles the original instruction
 
 Delete the `// NON_MATCHING:` line, the `#ifndef NON_MATCHING`, the `INCLUDE_ASM` line, the `#else` and the `#endif`, then handle the data as for any match (jump tables, `$gp` variables; see `docs/compiler-notes.md`).
 
-## Hand-written functions
+## Code that was assembly in the original
 
-Some functions were written in assembly in the original, so no C compiled with GCC and ASPSX can match them. Splat marks them `/* Handwritten function */` when it finds instructions the compiler never produces. The usual signs are `mfc2` reads with no load-delay `nop` between them, direct use of `$at`, and dead or unfinished work such as a `mult` whose result is never read. Such a function counts as done once its assembly is kept as source:
+Some code was never compiled C, so no C can match it. No assembly is kept in git for it: it is a `hasm` segment in `config/<exe>.yaml`, and splat writes it from the disc to `asm/<exe>/<name>.s`, which is linked as an object of its own. There are two kinds:
 
-1. Copy splat's file to `src/<exe>/asm/<name>.s` without the address and byte comments, the `/* handwritten instruction */` notes and the `nonmatching` line. Without that line the function counts as matched. Add a header comment saying what the function does and why it can't be C.
-2. Point the `INCLUDE_ASM` line at the new folder and mark the block `// HANDWRITTEN:` instead of `// NON_MATCHING:`. Keep the C version under `#else`, because the port still needs C:
+- **Hand-written assembly.** Splat marks a function `/* Handwritten function */` when it finds instructions the compiler never produces. The usual signs are `mfc2` reads with no load-delay `nop` between them, direct use of `$at`, and dead or unfinished work such as a `mult` whose result is never read. DH1's GTE helpers from 0x800292FC to 0x80029728 are like this.
+- **Library code from another compiler.** The light-gun and pad library (`gun`, 0x8001D500..0x8001E470 in every game) was linked in already built, and not with GCC. Its temporaries start at `$t6` (GCC starts at `$v0`), it keeps arguments in the caller's home slots at `0($sp)` instead of opening a frame (`GUN_OBJ_8C`), and it fills branch delay slots by copying the first instruction of the branch target (`check_machine`). It also contains a hand-written module (`NEWGUN_OBJ_*`, `_InitGun`, `read_gun_*`, `*_gun_flag`: interrupt code that is copied to the exception vector).
 
-```c
-// HANDWRITTEN: the original is assembly (src/dh1/asm/func_800292FC.s); the C is for the port
-#ifndef NON_MATCHING
-INCLUDE_ASM("src/dh1/asm", func_800292FC);
-#else
-s32 func_800292FC(void) {
-    ...
-}
-#endif
-```
+The segment is a separate object, so C on both sides of it is in two files.
 
-The C version follows the same rules as any `NON_MATCHING` block, so it has to behave like the assembly, odd parts included. For example, `func_80029488` uses its texture offset unscaled because the original never reads the `mult` result.
+The port still needs C. It goes in `src/<exe>/<name>.c`, the segment's name. The matching build leaves that file out; `make nonmatching` builds it and links it in place of the `hasm` object. It follows the same rules as any `NON_MATCHING` block, so it has to behave like the assembly, odd parts included. For example, `func_80029488` uses its texture offset unscaled because the original never reads the `mult` result.
 
-`python3 tools/progress.py` counts these functions as matched and also lists them on a line of their own. Only functions in the games' own code belong here. The hand-written PsyQ functions stay in `psyq.c`, which the progress numbers leave out.
-
-### Library code from another compiler
-
-DH1's light-gun and pad library (the `GUN_OBJ_*`, `*PAD` and `*Gun` functions in `src/dh1/gun.c`) was linked in already compiled, and not with GCC. Its temporaries start at `$t6` (GCC starts at `$v0`), it keeps arguments in the caller's home slots at `0($sp)` instead of opening a frame (`GUN_OBJ_8C`), and it fills branch delay slots by copying the first instruction of the branch target, as the MIPS assembler does (`check_machine`). No GCC version produces that, so these functions are kept as assembly source the same way, in `src/<exe>/lib/`, and marked `// OTHER_COMPILER:`:
-
-```c
-// OTHER_COMPILER: built with another compiler (src/dh1/lib/StartGun.s); the C is for the port
-#ifndef NON_MATCHING
-INCLUDE_ASM("src/dh1/lib", StartGun);
-#else
-void StartGun(void) {
-    D_800A2D7E = 1;
-}
-#endif
-```
-
-They count as matched, and `progress.py` lists them on a line of their own. The `NEWGUN_OBJ_*`, `_InitGun`, `read_gun_*` and `*_gun_flag` pieces in the same file belong to a hand-written assembly module (interrupt code that is copied to the exception vector), so they go in `src/<exe>/asm/` as `// HANDWRITTEN:`. Some of them are data words rather than code; their C version under `#else` is a variable definition.
+`python3 tools/progress.py` counts `hasm` functions as matched, because there is nothing to decompile in them, and lists them on a line of their own.
 
 ## What the build/nm EXEs are for
 
