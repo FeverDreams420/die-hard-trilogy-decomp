@@ -10602,7 +10602,60 @@ INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_80055298);
 
 INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_80055A30);
 
-INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_80055ED4);
+typedef struct {
+    SVECTOR pos;
+    SVECTOR dir;
+    SVECTOR offset[32];
+    SVECTOR vel[32];
+    s16 unk210[32];
+    s16 unk250[32];
+    s16 unk290;
+    u16 tpage;
+    u16 clut;
+    u16 tex;
+    u8 u0, v0;
+} Unk80055ED4;
+
+void func_80055A30(void);
+
+void func_80055ED4(SVECTOR *pos, SVECTOR *dir, u16 type) {
+    struct Task *t = (struct Task *)func_8007307C(func_80055A30, 0x10, 0x29A);
+    Unk80055ED4 *p;
+    s16 i;
+
+    if (t != NULL) {
+        i = 31;
+        p = (Unk80055ED4 *)t->vals;
+        p->unk290 = -0x400;
+        p->pos.vx = pos->vx;
+        p->pos.vy = pos->vy;
+        p->pos.vz = pos->vz;
+        p->dir.vx = dir->vx;
+        p->dir.vy = dir->vy;
+        p->dir.vz = dir->vz;
+        do {
+            p->offset[i].vx = func_800754C8(0x20) - 0x10;
+            p->offset[i].vy = func_800754C8(0x20) - 0x10;
+            p->offset[i].vz = func_800754C8(0x20) - 0x10;
+            p->vel[i].vx = dir->vx;
+            p->vel[i].vy = dir->vy;
+            p->vel[i].vz = dir->vz;
+            p->vel[i].vx = -dir->vx >> 8;
+            p->vel[i].vy = -dir->vy >> 8;
+            p->vel[i].vz = -dir->vz >> 8;
+            p->vel[i].vx = func_800754C8(0x20) - 0x10 + p->vel[i].vx;
+            p->vel[i].vy = func_800754C8(0x20) - 0x10 + p->vel[i].vy;
+            p->vel[i].vz = func_800754C8(0x20) - 0x10 + p->vel[i].vz;
+            p->unk250[i] = func_800754C8(0x10) + 8;
+            p->unk210[i] = func_800754C8(8) + 0x20;
+            p->tex = type / 60;
+            p->u0 = D_8015EB78[p->tex].u0;
+            p->v0 = D_8015EB78[p->tex].v0;
+            p->tpage = D_8015EB78[p->tex].tpage1;
+            p->clut = D_8015EB78[p->tex].cluts[(s16)func_800754C8(8)];
+        } while (i--);
+    }
+}
 
 INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_80056178);
 
