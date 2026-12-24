@@ -20,7 +20,7 @@ The badges count bytes of each game's code that build from matching C, and link 
 
 `make report` writes them to `build/report.json` in objdiff's report format, with one unit per C file and one category per game. `make upload-progress` checks the build, then sends that report for the current commit, which updates the badges. It needs the project's upload token, either in `BYTEMATCH_TOKEN` or in `~/.bytematch_token`, and no uncommitted changes. Keep the token out of the repo.
 
-If you want to help, you can see the code map here: [View Code Map](docs/code-map.md)
+If you want to help, read [CONTRIBUTING.md](CONTRIBUTING.md) first. The [code map](docs/code-map.md) shows where everything lives on the disc.
 
 
 ## Build environment
