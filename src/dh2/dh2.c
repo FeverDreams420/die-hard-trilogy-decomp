@@ -15372,7 +15372,27 @@ INCLUDE_RODATA("asm/dh2/nonmatchings/dh2", D_80088A64);
 
 INCLUDE_RODATA("asm/dh2/nonmatchings/dh2", D_80088A78);
 
-INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_800642A4);
+void func_800642A4(u8 shade) {
+    u8 *p = D_800B7140;
+    TILE *t = (TILE *)p;
+
+    t->x0 = 0;
+    t->y0 = 0;
+    t->w = 511;
+    t->h = 255;
+    if (p - D_800B70A8 <= 0xD7FB) {
+        SetTile(t);
+        t->r0 = shade;
+        t->g0 = shade;
+        t->b0 = shade;
+        SetSemiTrans(t, 1);
+        p += sizeof(TILE);
+        AddPrim(D_800B7018 + 1, t);
+        SetDrawMode(p, 1, 1, GetTPage(0, 2, 0, 0), NULL);
+        AddPrim(D_800B7018 + 1, p);
+        D_800B7140 = p + 12;
+    }
+}
 
 typedef struct {
     u8 pad0[0x32];
