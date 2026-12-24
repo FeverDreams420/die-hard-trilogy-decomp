@@ -1986,7 +1986,124 @@ void func_80025E18(void) {
     D_800B604C->func = func_80025B54;
 }
 
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_80025E50);
+typedef struct {
+    u32 tag;
+    u8 r0, g0, b0, code;
+    s32 xy0;
+    u16 uv0;
+    u16 clut;
+    s32 xy1;
+    u16 uv1;
+    u16 tpage;
+    s32 xy2;
+    u16 uv2;
+    u16 pad1;
+    s32 xy3;
+    u16 uv3;
+    u16 pad2;
+} Unk80030328_Prim;
+
+typedef struct {
+    u32 ot[0x400];
+    u32 ot2[7];
+    u8 *prim;
+    u8 data[0x13884];
+} FrameBuf;
+
+typedef struct {
+    u16 unk0;
+    u8 pad2[10];
+} Unk800936C8;
+
+extern Unk800936C8 D_800936C8[];
+extern s16 D_800B640C;
+extern s16 D_800B5D74;
+extern s16 D_800B647C;
+extern s16 D_800B667C;
+extern s16 D_800B625C;
+extern s16 D_800B6484;
+extern s16 D_800B5DFC;
+extern s16 D_800B5DAC;
+extern s16 D_800B5DB4;
+extern s16 D_800B605C;
+extern s16 D_800B63C4;
+extern s32 D_800B5F64;
+extern s32 D_800B56A4;
+extern s16 D_800B56A2;
+extern s16 D_800B56B0;
+extern s32 D_800B6500;
+extern s16 D_800BA1E8[];
+extern s16 D_800B666C;
+extern FrameBuf D_801988EC[2];
+extern u8 D_801DAC20[];
+extern u8 D_801E8C20[];
+extern u32 *D_800B630C;
+extern u32 *ClearOTagR(u32 *ot, s32 n);
+extern s16 D_800B645C;
+extern s16 D_800B636C;
+extern Unk80030328_Prim *D_800B5E0C;
+extern struct Task *D_801F80AC[];
+extern void func_80084D78(s32 a);
+int ResetGraph(int mode);
+void func_80024730(void);
+void func_800292D8(void);
+
+void func_80025E50(void) {
+    s16 i;
+
+    if ((D_800B5D74 = D_800936C8[D_800B640C].unk0) != 0) {
+        D_800B647C = 0;
+        D_800B667C = 0;
+        D_800B625C = 0;
+    } else {
+        D_800B625C = 60;
+        D_800B667C = 60;
+        D_800B647C = 90;
+    }
+    DrawSync(0);
+    func_8001F444();
+    ResetGraph(3);
+    func_80072A40(1);
+    D_800B6484 = 0;
+    D_800B5DFC = 0;
+    D_800B5DAC = 0x4000;
+    D_800B5DB4 = 0;
+    func_800292D8();
+    func_80024444();
+    D_800B605C = 0;
+    D_800B6484 = 0;
+    D_800B63C4 = 0;
+    D_800B5F64 = 1;
+    D_800B56A4 = 1;
+    D_800B56A2 = 1;
+    D_800B56B0 = 0;
+    *(volatile s32 *)D_800B64FC = 0;
+    D_800B6500 = 0;
+    i = 7;
+    do {
+        D_800BA1E8[i] = 0;
+    } while (i--);
+    D_800B666C = 0;
+    D_801988EC[0].prim = D_801DAC20;
+    D_801988EC[1].prim = D_801E8C20;
+    func_80024730();
+    D_800B62CC = D_801988EC[(D_800B666C + 1) & 1].ot;
+    D_800B630C = D_801988EC[(D_800B666C + 1) & 1].ot2;
+    ClearOTagR(D_800B62CC, 0x400);
+    ClearOTagR(D_800B630C, 5);
+    D_800B62CC = D_801988EC[D_800B666C].ot;
+    D_800B630C = D_801988EC[D_800B666C].ot2;
+    ClearOTagR(D_800B62CC, 0x400);
+    ClearOTagR(D_800B630C, 5);
+    D_800B5E0C = (Unk80030328_Prim *)D_801988EC[D_800B666C].data;
+    D_800B5E5C = D_800B636C >> 1;
+    D_800B5E64 = D_800B645C >> 1;
+    D_800B63AC = D_801988EC[D_800B666C].prim;
+    func_80072E40();
+    func_80084D78(0x100);
+    D_800B56A2 = 1;
+    D_801F80AC[0] = D_800B604C;
+}
 
 void func_80065C54(void);
 void func_80025764(void);
@@ -2918,23 +3035,6 @@ typedef struct {
     u8 u3, v3;
     u16 pad2;
 } POLY_FT4;
-
-typedef struct {
-    u32 tag;
-    u8 r0, g0, b0, code;
-    s32 xy0;
-    u16 uv0;
-    u16 clut;
-    s32 xy1;
-    u16 uv1;
-    u16 tpage;
-    s32 xy2;
-    u16 uv2;
-    u16 pad1;
-    s32 xy3;
-    u16 uv3;
-    u16 pad2;
-} Unk80030328_Prim;
 
 extern Unk80030328_Prim *D_800B5E0C;
 extern Unk8018CDD4 D_8018CDD4[];

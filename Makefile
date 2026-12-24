@@ -124,7 +124,8 @@ $(patsubst %.c,$(BUILD)/%.c.o,$(call c_of,$(1))): $(shell find asm/$(1)/nonmatch
 
 $(BUILD)/$(1).elf: $(call obj_of,$(1)) $(BUILD)/$(1).ld
 	$(LD) $(LDFLAGS) -Map $(BUILD)/$(1).map -T $(BUILD)/$(1).ld \
-		-T build/$(1).undefined_syms_auto.txt -T build/$(1).undefined_funcs_auto.txt -o $$@
+		-T build/$(1).undefined_syms_auto.txt -T build/$(1).undefined_funcs_auto.txt \
+		$(addprefix -T ,$(wildcard config/extra_syms.$(1).ld)) -o $$@
 
 $(BUILD)/$(FILE_$(1)): $(BUILD)/$(1).elf
 	$(OBJCOPY) -O binary $$< $$@
