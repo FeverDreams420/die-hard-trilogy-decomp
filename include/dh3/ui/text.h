@@ -1,0 +1,18 @@
+#ifndef DH3_UI_TEXT_H
+#define DH3_UI_TEXT_H
+
+/* Text and numbers (src/dh3/ui/text.c). */
+
+#include "common.h"
+
+extern u8 D_8009B5BC[];
+
+extern void func_80075270(void);
+extern void func_80075308(void);
+extern s16 func_800754D4(void *data, s32 a1);
+extern void func_800757C4(void);
+extern void func_80076270(short x, short y, unsigned int value, int d, int a, u8 *b, u8 *c, short len);
+extern void func_8007633C(s32 x, s32 y, s32 value, s32 a3, s32 a4, u8 *a5, u8 *a6);
+extern s32 func_80077128(s32 *buf, u32 size);
+
+#endif /* DH3_UI_TEXT_H */
