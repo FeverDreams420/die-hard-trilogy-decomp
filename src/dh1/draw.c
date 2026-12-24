@@ -13,6 +13,13 @@
 #include "dh1/vec.h"
 #include "dh1/world.h"
 
+INCLUDE_DATA("asm/dh1/nonmatchings/draw", D_80080594);
+INCLUDE_DATA("asm/dh1/nonmatchings/draw", D_80080598);
+INCLUDE_DATA("asm/dh1/nonmatchings/draw", D_80080614);
+INCLUDE_DATA("asm/dh1/nonmatchings/draw", D_80080618);
+INCLUDE_DATA("asm/dh1/nonmatchings/draw", D_8008065C);
+INCLUDE_DATA("asm/dh1/nonmatchings/draw", D_80080660);
+
 void removeCurrentTask(void);
 extern MATRIX *func_80023660(SVECTOR *r, MATRIX *m);
 typedef struct {

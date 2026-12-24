@@ -14,6 +14,16 @@
 #include "dh1/vec.h"
 #include "dh1/world.h"
 
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1_2e", D_80080CD8);
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1_2e", D_80080D38);
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1_2e", D_80080DA0);
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1_2e", D_80080DB0);
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1_2e", D_80080E30);
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1_2e", D_80080E68);
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1_2e", D_80080E78);
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1_2e", D_80080E88);
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1_2e", D_80080EF4);
+
 void flipFrame(void);
 extern void drawText(s32 x, s32 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
 extern int CdControlB(unsigned char com, unsigned char *param, unsigned char *result);

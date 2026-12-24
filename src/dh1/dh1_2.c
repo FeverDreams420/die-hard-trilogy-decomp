@@ -13,6 +13,12 @@
 #include "dh1/vec.h"
 #include "dh1/world.h"
 
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1_2", D_800807BC);
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1_2", D_800807C4);
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1_2", D_800807D4);
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1_2", D_800807D8);
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1_2", D_80080994);
+
 struct ModelHdr;
 struct Unk80045164;
 

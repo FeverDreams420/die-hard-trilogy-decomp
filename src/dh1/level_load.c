@@ -11,6 +11,15 @@
 #include "dh1/vec.h"
 #include "dh1/world.h"
 
+INCLUDE_DATA("asm/dh1/nonmatchings/level_load", D_800809E4);
+INCLUDE_DATA("asm/dh1/nonmatchings/level_load", D_80080A18);
+INCLUDE_DATA("asm/dh1/nonmatchings/level_load", D_80080A4C);
+INCLUDE_DATA("asm/dh1/nonmatchings/level_load", D_80080A50);
+INCLUDE_DATA("asm/dh1/nonmatchings/level_load", D_80080A54);
+INCLUDE_DATA("asm/dh1/nonmatchings/level_load", D_80080AEC);
+INCLUDE_DATA("asm/dh1/nonmatchings/level_load", D_80080AF0);
+INCLUDE_DATA("asm/dh1/nonmatchings/level_load", D_80080AF4);
+
 void removeCurrentTask(void);
 extern void *D_800A3154;
 extern s16 func_80043D68(s16 from, s16 to, s16 arg2);

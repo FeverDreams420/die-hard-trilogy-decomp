@@ -7,7 +7,7 @@ Each game's code (from 0x8001E470 to the PsyQ `start`) was several C files in th
 - **`$gp` means "defined in this file".** GCC writes a `$gp` access only for a small variable defined in the same file (or a `static` one). A `lui` pair is used for an `extern`. So all `$gp` users of one variable share a file, and a function that loads that variable with a `lui` pair is in a different file. This is the only hard evidence so far.
 - **Small data follows file order.** Each file's `.sdata` is one block, and blocks come in link order. GCC 2.x writes a file's unused-until-the-end statics after its other data. So a variable used by an early function can sit above the data of later functions *in the same file*. DH2's `.sdata` shows this.
 - **String and jump-table stream.** Strings and jump tables (the start of each EXE's `.rodata`) rise with the code across the whole EXE, so they agree with any split and don't place one.
-- **Initialised tables** (DH1 from 0x8007C3BC, DH2 from 0x80089568, DH3 from 0x80087A40) are not in code order, so they can't place boundaries.
+- **Initialised tables** are in file order in DH1: from 0x80080594 to 0x80085370 the tables used by one file form one block per file, in link order. DH2's (from 0x80089568) and DH3's (from 0x80087A40) are not split yet.
 - **Call graph.** A helper called only by functions on one side of a window, or calling only into one side, was most likely written in that side's file. Used only inside windows already forced by `$gp`.
 - **What gives nothing:** there is no padding between functions, no frame-pointer (`-O0`) code, and no source file names in the strings (the only `$Id:` strings are PsyQ's `bios.c`, `intr.c` and `sys.c`).
 
@@ -55,7 +55,7 @@ The game file is now split further, into four files (the rows below replace the 
 | `src/dh1/dh1_2.c` (name provisional) | 0x80039858 | 0x8007A9E0 | 0x800A2AA8 | jump-table alignment changes between 0x80038B00 and 0x80039858 (all eleven starts in that window fit). 0x80039858's `anims[5]` initializer is the first item of this file's stream, `D_8007A9E0`. *Provisional* within the window. |
 | `src/dh1/dh1_3.c` (name provisional) | 0x80058E74 | 0x8007B250 | 0x800A2B50 | jump-table alignment changes between 0x80058C04 and 0x8005B6AC; the earliest start that fits is used. 0x8005ABA8 must sit in another file than 0x80041AB4: both print `"\r\n"`, and the original has a copy for each (`D_800A2AB8`, `D_800A2B58`), one per file. *Provisional* within the window. |
 
-Each file's stream references form one block in address order (the last reference before each cut: 0x8007A8CC, 0x8007A984, 0x8007B19C). The `.sdata` cuts are placed by the items the C code itself emits: `D_800A2A98` (written by 0x80036FAC) in `draw_2.c` and the second `"\r\n"`, `D_800A2B58`, in `dh1_3.c`. The other `.sdata` and `.data` items are reached by several files, so their owners are *provisional*, and all `.data` stays in `dh1.c`.
+Each file's stream references form one block in address order (the last reference before each cut: 0x8007A8CC, 0x8007A984, 0x8007B19C). The `.sdata` cuts are placed by the items the C code itself emits: `D_800A2A98` (written by 0x80036FAC) in `draw_2.c` and the second `"\r\n"`, `D_800A2B58`, in `dh1_3.c`. The other `.sdata` and `.data` items are reached by several files, so their owners are *provisional*. The `.data` tables are listed below.
 
 `dh1_2.c` is split further at its jump-table alignment changes (the groups listed under "Other evidence" below), into six files (these rows replace the `dh1_2.c` row above). Each new file's `.rodata` starts at the parity its jump tables need: 0x8007ABFC, 0x8007ACB4 and 0x8007B04C are 4 mod 8, 0x8007AC90 and 0x8007AD98 are 0 mod 8. All six cuts are *provisional* within their windows; the calls named below only narrow them.
 
@@ -95,8 +95,18 @@ After the game stream, the data up to `$gp` belongs to the libraries and to the 
 | 0x8007B714..0x8007C208 | `.rodata` | `psyq.c` | PsyQ's strings and jump tables, used only by the PsyQ code |
 | 0x8007C208..0x8007C268 | `.data` | `gun.c` | the pad library's data, used only by the gun code |
 | 0x8007C268..0x8007C3BC | `.data` | `main.c` | `D_8007C268` (used by all three game files), then `D_8007C270`/`D_8007C394`, used only by `main.c` |
-| 0x8007C3BC..0x80085370 | `.data` | `dh1.c` | *provisional*: the tables are reached through `lui` pairs, so their users don't fix the owner |
-| 0x80085370..0x8008B378 | `.data` | `end.c` | *provisional* (all of it stays in the first end file): starts with the first table only the end file uses, and ends with the floor names (`RECEPTION` .. `EXTRA LIFE`) |
+| 0x8007C3BC..0x80080594 | `.data` | `dh1.c` | *provisional* end: 0x8008008C..0x80080594 is used by `level_load.c`, `end_3.c`, `dh1_2e.c`, `draw.c` and `dh1_2.c` |
+| 0x80080594..0x800806BC | `.data` | `draw.c` | used only by this file |
+| 0x800806BC..0x800807BC | `.data` | `draw_2.c` | used only by this file |
+| 0x800807BC..0x800809E4 | `.data` | `dh1_2.c` | used only by this file |
+| 0x800809E4..0x80080B8C | `.data` | `level_load.c` | used only by this file, except `D_80080A18` (also three later files) |
+| 0x80080B8C..0x80080CB8 | `.data` | `dh1_2c.c` | used only by this file |
+| 0x80080CB8..0x80080CD8 | `.data` | `collision.c` | used only by this file |
+| 0x80080CD8..0x80080F24 | `.data` | `dh1_2e.c` | used only by this file |
+| 0x80080F24..0x80085250 | `.data` | `dh1_2f.c` | used only by this file, except `D_80080F24` (also `end.c`) |
+| 0x80085250..0x80085370 | `.data` | `dh1_3.c` | used only by this file |
+| 0x80085370..0x80087A88 | `.data` | `end.c` | *provisional*: starts with a table only this file uses; holds the sine and arcsine tables, used everywhere |
+| 0x80087A88..0x8008B378 | `.data` | `end_3.c` | *provisional*: mostly used only by this file; 0x800896A8 and 0x8008A708 are used by `main.c`, and the strings from 0x8008B288 by its table `D_8007C270` |
 | 0x8008B378..0x800A29EC | `.data` | `psyq.c` | PsyQ's data, starting with the section table at 0x8008B384 (0x8001D500, 0x8007C208, ...) |
 
 The small data after the end file's own items stays in `end.c` for now: PsyQ's item at 0x800A2C9C and the pad library's from 0x800A2CAC. In `.sdata` the pad items come after PsyQ's, while in `.data` the pad block comes first, so one link order can't make them `gun.c`'s own small data.

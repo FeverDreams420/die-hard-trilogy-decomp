@@ -16,6 +16,44 @@
 #include "dh1/vec.h"
 #include "dh1/world.h"
 
+INCLUDE_DATA("asm/dh1/nonmatchings/end_3", D_80087A88);
+INCLUDE_DATA("asm/dh1/nonmatchings/end_3", D_80087B98);
+INCLUDE_DATA("asm/dh1/nonmatchings/end_3", D_80087CA8);
+INCLUDE_DATA("asm/dh1/nonmatchings/end_3", D_800896A8);
+INCLUDE_DATA("asm/dh1/nonmatchings/end_3", D_8008A708);
+INCLUDE_DATA("asm/dh1/nonmatchings/end_3", D_8008A808);
+INCLUDE_DATA("asm/dh1/nonmatchings/end_3", D_8008A828);
+INCLUDE_DATA("asm/dh1/nonmatchings/end_3", D_8008A868);
+INCLUDE_DATA("asm/dh1/nonmatchings/end_3", D_8008A8E8);
+INCLUDE_DATA("asm/dh1/nonmatchings/end_3", D_8008A968);
+INCLUDE_DATA("asm/dh1/nonmatchings/end_3", D_8008A9E8);
+INCLUDE_DATA("asm/dh1/nonmatchings/end_3", D_8008AA08);
+INCLUDE_DATA("asm/dh1/nonmatchings/end_3", D_8008AB18);
+INCLUDE_DATA("asm/dh1/nonmatchings/end_3", D_8008AC28);
+INCLUDE_DATA("asm/dh1/nonmatchings/end_3", D_8008AD38);
+INCLUDE_DATA("asm/dh1/nonmatchings/end_3", D_8008AE48);
+INCLUDE_DATA("asm/dh1/nonmatchings/end_3", D_8008AF58);
+INCLUDE_DATA("asm/dh1/nonmatchings/end_3", D_8008B068);
+INCLUDE_DATA("asm/dh1/nonmatchings/end_3", D_8008B178);
+INCLUDE_DATA("asm/dh1/nonmatchings/end_3", D_8008B288);
+INCLUDE_DATA("asm/dh1/nonmatchings/end_3", D_8008B294);
+INCLUDE_DATA("asm/dh1/nonmatchings/end_3", D_8008B2A4);
+INCLUDE_DATA("asm/dh1/nonmatchings/end_3", D_8008B2B4);
+INCLUDE_DATA("asm/dh1/nonmatchings/end_3", D_8008B2C4);
+INCLUDE_DATA("asm/dh1/nonmatchings/end_3", D_8008B2D0);
+INCLUDE_DATA("asm/dh1/nonmatchings/end_3", D_8008B2DC);
+INCLUDE_DATA("asm/dh1/nonmatchings/end_3", D_8008B2E8);
+INCLUDE_DATA("asm/dh1/nonmatchings/end_3", D_8008B2F4);
+INCLUDE_DATA("asm/dh1/nonmatchings/end_3", D_8008B304);
+INCLUDE_DATA("asm/dh1/nonmatchings/end_3", D_8008B314);
+INCLUDE_DATA("asm/dh1/nonmatchings/end_3", D_8008B324);
+INCLUDE_DATA("asm/dh1/nonmatchings/end_3", D_8008B330);
+INCLUDE_DATA("asm/dh1/nonmatchings/end_3", D_8008B33C);
+INCLUDE_DATA("asm/dh1/nonmatchings/end_3", D_8008B348);
+INCLUDE_DATA("asm/dh1/nonmatchings/end_3", D_8008B354);
+INCLUDE_DATA("asm/dh1/nonmatchings/end_3", D_8008B360);
+INCLUDE_DATA("asm/dh1/nonmatchings/end_3", D_8008B36C);
+
 extern void drawText(s32 x, s32 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
 extern int CdControlB(unsigned char com, unsigned char *param, unsigned char *result);
 void removeCurrentTask(void);

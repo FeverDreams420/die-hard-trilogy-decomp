@@ -11,6 +11,10 @@
 #include "dh1/vec.h"
 #include "dh1/world.h"
 
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1_2c", D_80080B8C);
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1_2c", D_80080BB8);
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1_2c", D_80080C38);
+
 extern int lerp12(s32 a, s32 b, s32 t);
 
 void func_80040160(void) {

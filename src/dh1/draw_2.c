@@ -13,6 +13,15 @@
 #include "dh1/vec.h"
 #include "dh1/world.h"
 
+INCLUDE_DATA("asm/dh1/nonmatchings/draw_2", D_800806BC);
+INCLUDE_DATA("asm/dh1/nonmatchings/draw_2", D_800806C0);
+INCLUDE_DATA("asm/dh1/nonmatchings/draw_2", D_800806C4);
+INCLUDE_DATA("asm/dh1/nonmatchings/draw_2", D_800806C8);
+INCLUDE_DATA("asm/dh1/nonmatchings/draw_2", D_8008073C);
+INCLUDE_DATA("asm/dh1/nonmatchings/draw_2", D_80080740);
+INCLUDE_DATA("asm/dh1/nonmatchings/draw_2", D_80080744);
+INCLUDE_DATA("asm/dh1/nonmatchings/draw_2", D_80080748);
+
 void removeCurrentTask(void);
 extern MATRIX *func_80023660(SVECTOR *r, MATRIX *m);
 extern void *D_800A3154;

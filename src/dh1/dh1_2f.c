@@ -14,6 +14,18 @@
 #include "dh1/vec.h"
 #include "dh1/world.h"
 
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1_2f", D_80080F24);
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1_2f", D_80084B64);
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1_2f", D_80084C74);
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1_2f", D_80084D84);
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1_2f", D_80084DD0);
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1_2f", D_80084E94);
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1_2f", D_80084FA4);
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1_2f", D_800850B4);
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1_2f", D_800851C4);
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1_2f", D_800851C8);
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1_2f", D_8008523C);
+
 struct ModelHdr;
 
 extern s16 func_80054C70(struct ModelHdr *m, s32 center);

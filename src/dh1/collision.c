@@ -13,6 +13,8 @@
 #include "dh1/vec.h"
 #include "dh1/world.h"
 
+INCLUDE_DATA("asm/dh1/nonmatchings/collision", D_80080CB8);
+
 void func_80042538(Obj *o);
 int abs(int);
 

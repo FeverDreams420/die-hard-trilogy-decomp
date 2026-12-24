@@ -13,6 +13,10 @@
 #include "dh1/vec.h"
 #include "dh1/world.h"
 
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1_3", D_80085250);
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1_3", D_80085254);
+INCLUDE_DATA("asm/dh1/nonmatchings/dh1_3", D_800852B0);
+
 void removeCurrentTask(void);
 extern void *D_800A3154;
 extern int lerp12(s32 a, s32 b, s32 t);
