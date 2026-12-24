@@ -4605,10 +4605,12 @@ extern s32 D_800B64F4;
 extern SVECTOR D_800B5A74;
 extern VECTOR D_801F76D0;
 extern VECTOR D_801F83D4;
-extern s16 D_800B5710;
-extern s16 D_800B5712;
-extern s16 D_800B5714;
-extern s16 D_800B5716;
+typedef struct {
+    s16 vx, vy;
+} DVECTOR;
+
+extern DVECTOR D_800B5710;
+extern DVECTOR D_800B5714;
 extern void RotTrans(SVECTOR *v, VECTOR *out, s32 *flag);
 
 void func_8002ECD4(void) {
@@ -4620,13 +4622,64 @@ void func_8002ECD4(void) {
     D_800B64F4 = D_800B56AC;
     RotTrans(&v, &D_801F76D0, &D_800B642C);
     RotTrans(&D_800B5A74, &D_801F83D4, &D_800B642C);
-    D_800B5710 = D_801F76D0.vx - D_801F83D4.vx;
-    D_800B5712 = D_801F76D0.vy - D_801F83D4.vy;
-    D_800B5714 = -((D_801F76D0.vy - D_801F83D4.vy) * 400) >> 10;
-    D_800B5716 = ((D_801F76D0.vx - D_801F83D4.vx) * 25U) >> 6;
+    D_800B5710.vx = D_801F76D0.vx - D_801F83D4.vx;
+    D_800B5710.vy = D_801F76D0.vy - D_801F83D4.vy;
+    D_800B5714.vx = -((D_801F76D0.vy - D_801F83D4.vy) * 400) >> 10;
+    D_800B5714.vy = ((D_801F76D0.vx - D_801F83D4.vx) * 25U) >> 6;
 }
 
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_8002EDE4);
+typedef struct {
+    u32 tag;
+    u32 code;
+    s16 x0, y0;
+    u32 uv0;
+    s16 x1, y1;
+    u32 uv1;
+    s16 x2, y2;
+    u16 uv2;
+    u16 pad1;
+    s16 x3, y3;
+    u16 uv3;
+    u16 pad2;
+} Unk8002EDE4_Prim;
+
+void func_8002EDE4(Unk80030328_Face *f) {
+    u8 unused[8];
+    s16 sxy[2];
+    Unk8002EDE4_Prim *p;
+    u16 *tex;
+    s32 x, y, a, b;
+
+    D_800B61CC = RotTransPers(f->v[0], (s32 *)sxy, &D_800B5CFC, &D_800B642C);
+    if (D_800B61CC == 0) {
+        return;
+    }
+    if (D_800B64F4 != D_800B56AC) {
+        func_8002ECD4();
+    }
+    x = (D_800B5714.vx << 6) / D_800B61CC;
+    y = (D_800B5714.vy << 6) / D_800B61CC;
+    p = (Unk8002EDE4_Prim *)D_800B5E0C;
+    p->x2 = sxy[0] - x;
+    p->y2 = sxy[1] - y;
+    p->x3 = x + sxy[0];
+    p->y3 = y + sxy[1];
+    a = (D_800B5710.vx << 6) / D_800B61CC;
+    b = (D_800B5710.vy << 6) / D_800B61CC;
+    sxy[0] -= a;
+    sxy[1] -= b;
+    p->x0 = sxy[0] - x;
+    p->y0 = sxy[1] - y;
+    p->x1 = x + sxy[0];
+    p->y1 = y + sxy[1];
+    tex = (u16 *)((u8 *)D_8018CDD4 + f->tex);
+    p->uv0 = *(u32 *)&tex[0];
+    p->uv1 = *(u32 *)&tex[2];
+    p->uv2 = tex[4];
+    p->uv3 = tex[5];
+    D_800B5E0C = (Unk80030328_Prim *)(p + 1);
+    AddPrim(D_800B62CC + 0x3FC, p);
+}
 
 INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_8002F038);
 
@@ -19389,11 +19442,6 @@ void func_8006DAF4(void) {
     } while (i--);
     D_800B604C->func = func_8006D988;
 }
-
-typedef struct {
-    s16 vx;
-    s16 vy;
-} DVECTOR;
 
 void func_8006DB6C(DVECTOR *p) {
     s16 dx = 0xA0 - p->vx;
