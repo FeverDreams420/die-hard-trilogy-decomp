@@ -1,19 +1,11 @@
 #include "common.h"
+#include "psyq/libgpu.h"
+#include "psyq/libgte.h"
 #include "psyq/libspu.h"
 #include "task.h"
 
 extern struct Task *D_800B6DE0;
 
-typedef struct {
-    s16 vx, vy, vz, pad;
-} SVECTOR;
-typedef struct {
-    s32 vx, vy, vz, pad;
-} VECTOR;
-typedef struct {
-    s16 m[3][3];
-    s32 t[3];
-} MATRIX;
 typedef struct {
     s16 unk0;
     s16 unk2;
@@ -124,11 +116,6 @@ s16 func_80072734(s16 a, s16 b, s32 t);
 extern void func_80076478(s32 x, s32 y, const char *text, s32 a3, s32 a4, u8 *c0, u8 *c1);
 
 INCLUDE_ASM("asm/dh2/nonmatchings/map", func_8001E470);
-
-typedef struct {
-    s16 x, y, w, h;
-} RECT;
-
 
 extern CreditLine D_80089568[];
 
@@ -1310,23 +1297,6 @@ void func_80022528(void) {
 
 INCLUDE_ASM("asm/dh2/nonmatchings/map", func_800226B0);
 
-typedef struct {
-    u32 tag;
-    u32 code[15];
-} DR_ENV;
-
-typedef struct {
-    RECT clip;
-    s16 ofs[2];
-    RECT tw;
-    u16 tpage;
-    u8 dtd;
-    u8 dfe;
-    u8 isbg;
-    u8 r0, g0, b0;
-    DR_ENV dr_env;
-} DRAWENV;
-
 /* One draw environment per map view, picked by PathNode.unk2. */
 typedef struct {
     DRAWENV env;
@@ -1349,11 +1319,6 @@ void func_80022974(void) {
 typedef struct {
     u32 tag;
     u32 code[2];
-} DR_AREA;
-
-typedef struct {
-    u32 tag;
-    u32 code[2];
 } DR_OFFSET;
 
 typedef struct {
@@ -1369,13 +1334,6 @@ typedef struct {
     u8 u2, v2;
     u16 pad;
 } POLY_FT3;
-
-typedef struct {
-    u32 tag;
-    u8 r0, g0, b0, code;
-    s16 x0, y0;
-    s16 w, h;
-} TILE;
 
 extern u16 D_8015EB9E;
 extern TILE D_800934EC;

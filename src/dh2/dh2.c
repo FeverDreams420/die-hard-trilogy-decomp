@@ -1,22 +1,14 @@
 #include "common.h"
+#include "psyq/libgpu.h"
+#include "psyq/libgte.h"
 #include "psyq/libspu.h"
 #include "task.h"
 
 extern struct Task *D_800B6DE0;
 
 typedef struct {
-    s16 vx, vy, vz, pad;
-} SVECTOR;
-typedef struct {
-    s32 vx, vy, vz, pad;
-} VECTOR;
-typedef struct {
     u8 r, g, b, cd;
 } CVECTOR;
-typedef struct {
-    s16 m[3][3];
-    s32 t[3];
-} MATRIX;
 typedef struct {
     s16 unk0;
     s16 unk2;
@@ -176,36 +168,6 @@ typedef struct {
     s32 unk4;
     u8 unk8[0x10];
 } Entry18;
-
-typedef struct {
-    s16 x, y, w, h;
-} RECT;
-
-typedef struct {
-    u32 tag;
-    u32 code[15];
-} DR_ENV;
-
-typedef struct {
-    RECT clip;
-    s16 ofs[2];
-    RECT tw;
-    u16 tpage;
-    u8 dtd;
-    u8 dfe;
-    u8 isbg;
-    u8 r0, g0, b0;
-    DR_ENV dr_env;
-} DRAWENV;
-
-typedef struct {
-    RECT disp;
-    RECT screen;
-    u8 isinter;
-    u8 isrgb24;
-    u8 pad0;
-    u8 pad1;
-} DISPENV;
 
 typedef struct {
     char text[32];
@@ -904,13 +866,6 @@ void func_80024274(void) {
     D_800B6F80 = D_800B7400;
     D_800B6F10 = 0;
 }
-
-typedef struct {
-    u32 tag;
-    u8 r0, g0, b0, code;
-    s16 x0, y0;
-    s16 w, h;
-} TILE;
 
 extern TILE D_800934EC;
 extern s32 DrawSync(s32 mode);
@@ -6523,14 +6478,6 @@ void func_8003FC9C(void) {
 
 INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_8003FF64);
 
-typedef struct {
-    u32 tag;
-    u8 r0, g0, b0, code;
-    s16 x0, y0;
-    u8 r1, g1, b1, p1;
-    s16 x1, y1;
-} LINE_G2;
-
 extern SVECTOR D_800B7408;
 extern void SetLineG2(LINE_G2 *p);
 extern SVECTOR D_800B72E8;
@@ -6584,13 +6531,6 @@ INCLUDE_SDATA("asm/dh2/nonmatchings/dh2", D_800B6480);
 INCLUDE_SDATA("asm/dh2/nonmatchings/dh2", D_800B6488);
 
 INCLUDE_SDATA("asm/dh2/nonmatchings/dh2", D_800B6490);
-
-typedef struct {
-    u32 tag;
-    u8 r0, g0, b0, code;
-    s16 x0, y0;
-    s16 x1, y1;
-} LINE_F2;
 
 extern SVECTOR D_800B6490;
 extern void SetLineF2(LINE_F2 *p);
