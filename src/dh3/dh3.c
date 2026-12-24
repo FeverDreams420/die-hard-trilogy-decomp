@@ -13158,7 +13158,9 @@ u16 func_80056B74(u32 x, u32 z) {
     return (D_800B62C4[((x >> 4) & 0x3F) + ((z << 2) & 0x1FC0)].block->cells + ((x & 0xF) + ((z & 0xF) << 4)))->unk8;
 }
 
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_80056BCC);
+u16 func_80056BCC(s32 x, s32 z) {
+    return (D_800B62C4[((x >> 12) & 0x3F) + ((z >> 6) & 0x1FC0)].block->cells + (((u32)(x & 0xFFF) >> 8) + (((u32)(z & 0xFFF) >> 8) << 4)))->unk8;
+}
 
 extern s32 D_800B5D94;
 extern s16 D_800B62D4;
