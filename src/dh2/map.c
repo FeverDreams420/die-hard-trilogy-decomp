@@ -1227,7 +1227,107 @@ void func_80021E10(void) {
     }
 }
 
-INCLUDE_ASM("asm/dh2/nonmatchings/map", func_80021EDC);
+typedef struct {
+    s16 x, y, z;
+    s16 pad6;
+    s16 unk8, unkA, unkC;
+    s16 padE;
+    Unk80020AFC cam;
+    u8 pad14C[4];
+    s16 unk150;
+    s16 pad152;
+    u32 unk154;
+    s32 unk158;
+    s16 unk15C;
+    s16 unk15E;
+    u8 pad160[0x24];
+    u16 unk184;
+    s16 unk186;
+    u16 unk188;
+    u8 pad18A[6];
+    s16 unk190;
+} Unk80021EDC;
+
+typedef struct {
+    s16 speed;
+    s16 pad2;
+    void (*fn)(void);
+    u8 pad8[0x10];
+} Unk800968F8;
+
+extern Unk800968F8 D_800968F8[];
+extern s16 D_800B6C90;
+extern s16 D_800B6BF0;
+extern s16 D_800B6AA0;
+extern s16 D_800B72A0;
+extern u8 D_800B63E4[];
+extern volatile u8 D_801F9A56;
+struct Task *func_80072F2C(void (*fn)(), s16 size);
+void func_800645A8(void);
+void func_80076EF4();
+void func_80020E50(void *);
+
+void func_80021EDC(void) {
+    Unk80021EDC *p = (Unk80021EDC *)D_800B6DE0->vals;
+
+    p->cam.mesh = D_800B6C90;
+    p->cam.t = p->unk154;
+    func_80020AFC(&p->cam, (SVECTOR *)&D_800B67D0);
+    D_800B6E90.vx = p->cam.ang.vx;
+    D_800B6E90.vy = p->cam.ang.vy;
+    D_800B6E90.vz = p->cam.ang.vz;
+    D_800B6E00.vx = p->cam.x;
+    D_800B6E00.vy = p->cam.y;
+    D_800B6E00.vz = p->cam.z;
+    if (p->unk190) {
+        func_80021E10();
+        D_800B6BF0 = -1;
+    } else {
+        D_800968F8[D_800B7318->kind].fn();
+    }
+    p->x = D_800B6E90.vx;
+    p->y = D_800B6E90.vy;
+    p->z = D_800B6E90.vz;
+    D_800B6E00.vy += p->unk188;
+    p->unk8 = D_800B6E00.vx;
+    p->unkA = D_800B6E00.vy;
+    p->unkC = D_800B6E00.vz;
+    if (p->unk15E) {
+        func_80020E50(p);
+    }
+    if (D_800B6AA0 == 5) {
+        p->unk186 += D_800B639E;
+        if (p->unk186 > 1000) {
+            D_800B72A0 = 2;
+            func_80072F2C(func_800645A8, 0x58);
+            D_800B6D38 = 1;
+        }
+        p->unk150 = 0;
+        D_800B6BF0 = 0;
+        if (p->unk154 >= D_800B7318->len) {
+            p->unk15E = -1;
+            func_80020E50(p);
+        }
+    }
+    if (D_800B6BF0 == 0) {
+        if (p->unk150 == 0) {
+            if (p->unk154 >= D_800B7318->len) {
+                p->unk150 = -1;
+                p->unk15C = 10;
+                p->unk158 = 0;
+            }
+            if (p->unk154 < D_800B7318->len) {
+                p->unk154 += D_800968F8[D_800B7318->kind].speed * D_800B639E;
+            }
+        } else {
+            p->unk158 += p->unk184 * D_800B639E;
+        }
+    }
+    if (D_801F9A56 != 0) {
+        func_80076EF4(220, 180, p->unk154, 2000, 1280, D_800B63E4, D_800B63E4);
+        func_80076EF4(280, 180, D_800B6C90, 2000, 1280, D_800B63E4, D_800B63E4);
+    }
+}
 
 extern s16 D_800B6AA0;
 extern Unk8002A35C D_800B67D0;
