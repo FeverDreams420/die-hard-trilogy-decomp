@@ -36,6 +36,7 @@ typedef struct {
 /* s16 in map.c. */
 int func_80072734(s32 a, s32 b, s32 t);
 s32 func_800754C8(s32);
+long SpuIsTransferCompleted(long flag);
 
 extern Unk800881B0 D_800881B0;
 extern char D_8009361C[];

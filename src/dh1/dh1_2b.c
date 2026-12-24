@@ -1050,6 +1050,7 @@ typedef struct {
 } Unk8003F9F8;
 
 extern void func_80040010(void *file);
+extern s32 SpuIsTransferCompleted(s32 flag);
 extern s16 D_801D72F0[];
 extern void func_8003EAE0(void *file);
 extern s32 *D_800A32B4;
