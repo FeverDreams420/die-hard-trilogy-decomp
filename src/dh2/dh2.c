@@ -36,6 +36,9 @@ extern void (*volatile D_800B7350)(void);
 typedef struct {
     u8 pad0[0x38];
     SVECTOR unk38;
+    u8 pad40[0x20];
+    SVECTOR unk60;
+    SVECTOR unk68;
 } Unk800B7398;
 
 typedef struct {
@@ -8204,7 +8207,98 @@ void func_800471B4(void) {
     }
 }
 
-INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_800474F0);
+typedef struct {
+    u8 pad0[0x1C];
+    s32 unk1C;
+    s32 unk20;
+} Unk800474F0_T;
+extern struct Task *D_801F7540[];
+extern void *D_801F9AA4[];
+extern u8 D_800B6588[];
+extern u8 D_800B658C[];
+extern u8 D_800B6394[];
+void func_8005D82C();
+
+void func_800474F0(SVECTOR *pos, s16 a, s16 b, s16 c, s32 d) {
+    SVECTOR v;
+    DVECTOR sxy;
+    Unk800474F0_T *cam;
+    s16 n = 2;
+    s32 i;
+    s32 z;
+    s32 s;
+    s16 k = d;
+
+    if ((u32)D_801F7540[2] < 8) {
+        return;
+    }
+    cam = (Unk800474F0_T *)D_801F7540[2]->vals;
+    if (k < 0) {
+        k = 0;
+    }
+    SetRotMatrix(&D_80169F78);
+    SetTransMatrix(&D_80169F78);
+    i = a;
+    if (i >= 0x1000) {
+        i = 0x1000;
+        n = 1;
+    }
+    while (n--) {
+        if (i > 0x1000) {
+            return;
+        }
+        if (i > 0) {
+            v.vx = func_80072734(D_800B6E00.vx, pos->vx, i);
+            v.vy = func_80072734(D_800B6E00.vy, pos->vy, i);
+            v.vz = func_80072734(D_800B6E00.vz, pos->vz, i);
+            RotTrans(&v, &D_801F6C7C, &D_800B7198);
+            if ((u32)(D_801F6C7C.vz - 0x100) > 0x3F00) {
+                return;
+            }
+            z = RotTransPers(&v, (s32 *)&sxy, &D_800B6A90, &D_800B7198);
+            D_800B6F30 = z - 0x48;
+            if (D_800B7198 & ~0x1FFF) {
+                return;
+            }
+            if (D_800B6F30 > 0x20) {
+                if (c != 0) {
+                    D_800B6F30 = z - 0x88;
+                    if (D_800B6F30 < 0x20) {
+                        D_800B6F30 = 0x20;
+                    }
+                }
+                D_800B72E8.vx = 0;
+                D_800B72E8.vy = 0;
+                if (n & 1) {
+                    D_800B72E8.vz = (u16)D_800B6CC8 * 16;
+                } else {
+                    D_800B72E8.vz = -(u16)D_800B6CC8 * 16;
+                }
+                s = D_800B71C0 * b / D_800B6F30;
+                if (s < 0x200) {
+                    s = 0x200;
+                }
+                if (s > 0x800) {
+                    s = 0x800;
+                }
+                SquareRoot0(((cam->unk1C >> 8) - sxy.vx) * ((cam->unk1C >> 8) - sxy.vx) + ((cam->unk20 >> 8) - sxy.vy) * ((cam->unk20 >> 8) - sxy.vy));
+                if (c != 0) {
+                    D_800B72E8.vz = D_800B6CC8 * 16;
+                    func_8005D82C(D_801F9AA4[0], sxy.vx, sxy.vy, &D_800B72E8, s, D_800B6588, D_800B658C, D_800B6F30);
+                    s = s * 3600 >> 12;
+                    D_800B72E8.vz = -D_800B6CC8 * 16;
+                    func_8005D82C(D_801F9AA4[0], sxy.vx, sxy.vy, &D_800B72E8, s, D_800B658C, D_800B6588, D_800B6F30);
+                } else {
+                    D_800B72E8.vz = func_80072734(0x400, 0, k);
+                    func_8005D82C(D_801F9AA4[0], sxy.vx, sxy.vy, &D_800B72E8, s, D_800B6394, D_800B63E8, D_800B6F30);
+                    D_800B72E8.vz = func_80072734(0x400, 0x800, k);
+                    func_8005D82C(D_801F9AA4[1], sxy.vx, sxy.vy, &D_800B72E8, s, D_800B63E8, D_800B6394, D_800B6F30);
+                }
+            }
+        }
+        i += 0x200;
+    }
+}
 
 INCLUDE_SDATA("asm/dh2/nonmatchings/dh2", D_800B6588);
 
