@@ -7,6 +7,7 @@
 #include "dh2/psyq.h"
 #include "dh2/vec.h"
 #include "dh2/game.h"
+#include "dh2/engine/system.h"
 #include "dh2/ui/text.h"
 
 void func_8007583C(void);
