@@ -129,39 +129,11 @@ void func_80039858(void) {
 
 INCLUDE_RODATA("asm/dh1/nonmatchings/dh1_2", D_8007AA38);
 
-typedef struct {
-    u8 pad0[2];
-    s16 unk2;
-    u8 pad4[0xE];
-    s16 yaw;
-    u8 pad14[0xE];
-    s16 unk22;
-    u8 pad24[0x3E];
-    s16 unk62;
-    u8 pad64[0x5A];
-    s16 damage;
-    u8 padC0[0xA];
-    u8 unkCA;
-    u8 padCB[9];
-    s16 unkD4;
-    s16 unkD6;
-    s16 unkD8;
-    s16 unkDA;
-    s16 unkDC;
-    u8 padDE[0xA];
-    s16 unkE8;
-    s16 unkEA;
-    u8 padEC[6];
-    s16 health;
-    u8 padF4[0x64];
-    s16 unk158;
-} Obj80039B80;
-
 struct Unk8003A790;
 extern void func_8003A790(struct Unk8003A790 *obj, s16 type);
 
 void func_80039B80(void) {
-    Obj80039B80 *obj = (Obj80039B80 *)gCurTask->vals;
+    EnemyObj *obj = (EnemyObj *)gCurTask->vals;
     PathNode *node;
     SVECTOR pos;
     VECTOR unused;
@@ -230,7 +202,7 @@ void func_80039B80(void) {
     }
     func_80031200((Unk80031200 *)obj);
     func_8003146C((Unk8003146C *)obj);
-    obj->unk2 = func_80023E80(obj, (s32 *)&next, (s32 *)&next);
+    obj->y = func_80023E80(obj, (s32 *)&next, (s32 *)&next);
     func_80031320((Unk80045164 *)obj);
 
     if (obj->damage != 0) {
@@ -261,55 +233,13 @@ void func_80039B80(void) {
     }
 }
 
-typedef struct {
-    s16 unk0;
-    s16 unk2;
-    s16 unk4;
-    s16 unk6;
-    s16 unk8;
-    u8 padA[4];
-    s16 unkE;
-} Unk80039F98_Sub;
-
-typedef struct {
-    u8 pad0[2];
-    s16 unk2;
-    u8 pad4[0x24];
-    s16 unk28;
-    u8 pad2A[0x3A];
-    Anim anim;
-    u8 pad84[0x3A];
-    s16 damage;
-    u8 padC0[0xA];
-    u8 unkCA;
-    u8 padCB[9];
-    s16 unkD4;
-    s16 unkD6;
-    s16 unkD8;
-    u8 padDA[2];
-    s16 unkDC;
-    u8 padDE[6];
-    s16 unkE4;
-    u8 padE6[0xC];
-    s16 health;
-    s16 unkF4;
-    u8 padF6[0x1E];
-    Unk80039F98_Sub sub;
-    u8 pad124[0x30];
-    s16 unk154;
-    u8 pad156[4];
-    s16 unk15A;
-    u8 pad15C[2];
-    s16 unk15E;
-} Obj80039F98;
-
 struct Unk8003A790;
 
 void func_80039F98(void) {
-    Obj80039F98 *obj = (Obj80039F98 *)gCurTask->vals;
+    EnemyObj *obj = (EnemyObj *)gCurTask->vals;
     s16 anims[3] = { 0x20, 0x21, 3 };
     s32 params[6];
-    Unk80039F98_Sub *sub;
+    EnemyPlan *sub;
     Vec3s *target;
     s16 tmp;
     s32 sound;
@@ -317,7 +247,7 @@ void func_80039F98(void) {
     func_8003E384((Unk80045164 *)obj);
     func_8002A270((Vec3s *)obj, 0);
     func_80039584((Unk80045164 *)obj);
-    obj->unk2 = func_80023E80(obj, &tmp, &tmp);
+    obj->y = func_80023E80(obj, &tmp, &tmp);
     sub = &obj->sub;
     if (D_801F7D50.unk0 == NULL) {
         return;
@@ -597,87 +527,12 @@ void func_8003A790(Unk8003A790 *obj, s16 type) {
     D_801D2068.unk10.count++;
 }
 
-typedef struct {
-    s16 unk0;
-    s16 unk2;
-    s16 unk4;
-    s16 unk6;
-    u8 pad8[4];
-    s16 unkC;
-    s16 unkE;
-    struct Task *unk10;
-    s16 count;
-    s16 state;
-    u8 path[0x20];
-    s16 unk38;
-    s16 unk3A;
-    s16 unk3C;
-    s16 unk3E;
-} Unk8003A8A4_Sub;
-
-typedef struct {
-    s16 unk0;
-    s16 unk2;
-    s16 unk4;
-    u8 pad6[2];
-    s16 unk8;
-    s16 unkA;
-    s16 unkC;
-    u8 padE[4];
-    s16 yaw;
-    u8 pad14[0xE];
-    s16 unk22;
-    u8 pad24[4];
-    s16 unk28;
-    u8 pad2A[0xE];
-    u8 *unk38;
-    s16 unk3C;
-    u8 pad3E[2];
-    s16 unk40;
-    u8 pad42[2];
-    s16 unk44;
-    u8 pad46[6];
-    s16 unk4C;
-    s16 unk4E;
-    s16 unk50;
-    u8 pad52[0x10];
-    s16 unk62;
-    Anim anim;
-    u8 pad84[0x28];
-    s32 unkAC;
-    u8 padB0[0xE];
-    s16 damage;
-    u8 padC0[0xA];
-    u8 unkCA;
-    u8 padCB[7];
-    s16 unkD2;
-    s16 unkD4;
-    s16 unkD6;
-    s16 unkD8;
-    s16 unkDA;
-    s16 unkDC;
-    u8 padDE[6];
-    s16 unkE4;
-    s16 unkE6;
-    s16 unkE8;
-    s16 unkEA;
-    u8 padEC[6];
-    s16 health;
-    s16 unkF4;
-    u8 padF6[0x1E];
-    Unk8003A8A4_Sub sub;
-    u8 pad154[4];
-    s16 unk158;
-    u8 pad15A[6];
-    s16 unk160;
-} Obj8003A8A4;
-
 extern s16 func_80043D68(s16 from, s16 to, s16 arg2);
 
 void func_8003A8A4(void) {
-    Obj8003A8A4 *obj = (Obj8003A8A4 *)gCurTask->vals;
-    Unk8003A8A4_Sub *sub;
-    Obj8003A8A4 *other;
+    EnemyObj *obj = (EnemyObj *)gCurTask->vals;
+    EnemyPlan *sub;
+    EnemyObj *other;
     PathNode *node;
     VECTOR pos;
     VECTOR unused;
@@ -724,12 +579,12 @@ void func_8003A8A4(void) {
             obj->unk4E = 0;
             obj->unk50 = func_80031C58(&obj->anim);
             func_80039518((Unk80045EF4 *)obj);
-            obj->unk0 += obj->unk3C;
-            obj->unk2 += obj->unk40;
-            obj->unk4 += obj->unk44;
-            obj->unk8 = obj->unk0;
-            obj->unkA = obj->unk2;
-            obj->unkC = obj->unk4;
+            obj->x += obj->unk3C;
+            obj->y += obj->unk40;
+            obj->z += obj->unk44;
+            obj->unk8 = obj->x;
+            obj->unkA = obj->y;
+            obj->unkC = obj->z;
             advanceAnim(&obj->anim);
             step = (dist << 12) / 1536;
             step = lerp12(obj->anim.speed * 4, 1, step);
@@ -836,7 +691,7 @@ void func_8003A8A4(void) {
     }
     func_80031200((Unk80031200 *)obj);
     func_8003146C((Unk8003146C *)obj);
-    obj->unk2 = func_80023E80(obj, tmp, tmp);
+    obj->y = func_80023E80(obj, tmp, tmp);
     func_80031320((Unk80045164 *)obj);
     if (obj->damage != 0 || sub->unk3A != 0) {
         if (obj->damage >= 0) {
@@ -859,7 +714,7 @@ void func_8003A8A4(void) {
                 sub->state = -1;
                 sub->unk3A = -1;
                 if (sub->unk10 != NULL) {
-                    other = (Obj8003A8A4 *)sub->unk10->vals;
+                    other = (EnemyObj *)sub->unk10->vals;
                     other->sub.unk10 = NULL;
                     other->sub.unk3E = -1;
                 }
@@ -870,8 +725,8 @@ void func_8003A8A4(void) {
 }
 
 void func_8003B04C(void) {
-    Obj8003A8A4 *obj = (Obj8003A8A4 *)gCurTask->vals;
-    Unk8003A8A4_Sub *sub;
+    EnemyObj *obj = (EnemyObj *)gCurTask->vals;
+    EnemyPlan *sub;
     PathNode *node;
     Vec3s *target;
     VECTOR pos;
@@ -1016,7 +871,7 @@ void func_8003B04C(void) {
     }
     func_80031200((Unk80031200 *)obj);
     func_8003146C((Unk8003146C *)obj);
-    obj->unk2 = func_80023E80(obj, (s32 *)&tmp, (s32 *)&tmp);
+    obj->y = func_80023E80(obj, (s32 *)&tmp, (s32 *)&tmp);
     func_80031320((Unk80045164 *)obj);
     if (obj->damage != 0 || sub->unk3A != 0) {
         if (obj->damage < 0) {

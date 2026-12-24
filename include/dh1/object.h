@@ -459,6 +459,104 @@ typedef struct {
     s16 unk42;
 } Unk8005B554_114;
 
+/* What an enemy is doing: the part of EnemyObj from 0x114. */
+typedef struct {
+    s16 unk0;
+    s16 unk2;
+    s16 unk4;
+    s16 unk6;
+    s16 unk8;
+    u8 padA[2];
+    s16 unkC;
+    s16 unkE;
+    struct Task *unk10;
+    s16 count;
+    s16 state;
+    u8 path[0x20];
+    s16 unk38;
+    s16 unk3A;
+    s16 unk3C;
+    s16 unk3E;
+} EnemyPlan;
+
+/* An enemy's object, 0x164 bytes; func_80047B68 copies a whole one. It shares
+ * its first part, up to unkF4, with PlayerObj. */
+typedef struct {
+    s16 x;
+    s16 y;
+    s16 z;
+    u8 pad6[2];
+    s16 unk8;
+    s16 unkA;
+    s16 unkC;
+    u8 padE[4];
+    s16 yaw;
+    u8 pad14[0xE];
+    s16 unk22;
+    u8 pad24[4];
+    s16 unk28;
+    u8 pad2A[0xE];
+    u8 *unk38;
+    s16 unk3C;
+    u8 pad3E[2];
+    s16 unk40;
+    u8 pad42[2];
+    s16 unk44;
+    u8 pad46[6];
+    s16 unk4C;
+    s16 unk4E;
+    s16 unk50;
+    u8 pad52[0x10];
+    s16 unk62;
+    Anim anim;
+    s16 unk84;
+    s16 unk86;
+    s16 unk88;
+    s16 unk8A;
+    s16 unk8C;
+    u8 pad8E[3];
+    u8 unk91;
+    u8 pad92[2];
+    s16 unk94;
+    u8 pad96[2];
+    s16 unk98;
+    u8 pad9A[0x12];
+    s32 unkAC;
+    u8 padB0[0xE];
+    s16 damage;
+    u8 padC0[0xA];
+    u8 unkCA;
+    u8 unkCB;
+    u8 padCC[6];
+    s16 unkD2;
+    s16 unkD4;
+    s16 unkD6;
+    s16 unkD8;
+    s16 unkDA;
+    s16 unkDC;
+    u8 padDE[4];
+    s16 unkE2;
+    s16 unkE4;
+    s16 unkE6;
+    s16 unkE8;
+    s16 unkEA;
+    u8 padEC[6];
+    s16 health;
+    s16 unkF4;
+    u8 padF6[0xC];
+    s16 unk102;
+    u8 pad104[0x10];
+    EnemyPlan sub;
+    s16 unk154;
+    u8 pad156[2];
+    s16 unk158;
+    s16 unk15A;
+    u8 pad15C[2];
+    s16 unk15E;
+    s16 unk160;
+    u8 pad162[2];
+} EnemyObj;
+
 /* The player's object (D_801F7D50.unk0->vals), see docs/dh1-runtime.md. */
 typedef struct {
     s16 x;

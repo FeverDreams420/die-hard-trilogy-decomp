@@ -1616,74 +1616,11 @@ s32 func_800473CC(SVECTOR *out, Obj80047314 *obj, SVECTOR *target) {
     return dist;
 }
 
-typedef struct Obj800474AC {
-    s16 unk0;
-    s16 unk2;
-    s16 unk4;
-    u8 pad6[2];
-    s16 unk8;
-    s16 unkA;
-    s16 unkC;
-    u8 padE[4];
-    s16 yaw;
-    u8 pad14[0xE];
-    s16 unk22;
-    u8 pad24[4];
-    s16 unk28;
-    u8 pad2A[0x22];
-    s16 unk4C;
-    s16 unk4E;
-    s16 unk50;
-    u8 pad52[0x12];
-    u8 unk64[6];
-    s16 unk6A;
-    u8 pad6C[4];
-    u32 unk70;
-    u8 pad74[0x4A];
-    s16 damage;
-    u8 padC0[0xA];
-    u8 unkCA;
-    u8 padCB[9];
-    s16 unkD4;
-    u8 padD6[6];
-    s16 unkDC;
-    u8 padDE[8];
-    s16 unkE6;
-    u8 padE8[2];
-    s16 unkEA;
-    u8 padEC[6];
-    s16 health;
-    s16 unkF4;
-    u8 padF6[0x1E];
-    s16 unk114;
-    s16 unk116;
-    s16 unk118;
-    u8 pad11A[0xA];
-    struct Task *unk124;
-    s16 unk128;
-    s16 unk12A;
-    u8 pad12C[0x22];
-    s16 unk14E;
-    s16 unk150;
-    s16 unk152;
-    u8 pad154[4];
-    s16 unk158;
-} Obj800474AC;
-
-typedef struct {
-    s16 unk0, unk2, unk4;
-    u8 pad6[0xA];
-    struct Task *unk10;
-    s16 unk14, unk16;
-    u8 pad18[0x22];
-    s16 unk3A, unk3C, unk3E;
-} Sub800474AC;
-
 void func_800474AC(void) {
-    Obj800474AC *obj = (Obj800474AC *)gCurTask->vals;
-    Obj800474AC *lead;
-    Sub800474AC *sub;
-    Sub800474AC *lsub;
+    EnemyObj *obj = (EnemyObj *)gCurTask->vals;
+    EnemyObj *lead;
+    EnemyPlan *sub;
+    EnemyPlan *lsub;
     SVECTOR pos;
     VECTOR unused;
     SVECTOR unused2;
@@ -1693,13 +1630,13 @@ void func_800474AC(void) {
     s16 mask;
     s16 color;
 
-    sub = (Sub800474AC *)&obj->unk114;
+    sub = &obj->sub;
     func_8003E384((Unk80045164 *)obj);
-    if (obj->unk124 != NULL) {
-        lead = (Obj800474AC *)obj->unk124->vals;
-        lsub = (Sub800474AC *)&lead->unk114;
+    if (obj->sub.unk10 != NULL) {
+        lead = (EnemyObj *)obj->sub.unk10->vals;
+        lsub = &lead->sub;
         lsub->unk3E = 0;
-        switch (sub->unk16) {
+        switch (sub->state) {
         case 0:
             func_8002A270((Vec3s *)obj, 3);
             if (distance3D((SVECTOR *)obj, (SVECTOR *)lead) < 0x180) {
@@ -1718,31 +1655,31 @@ void func_800474AC(void) {
                 lsub->unk3E = -1;
             }
             if (obj->yaw == obj->unk22) {
-                obj->unk4C = func_800395C0(obj->unk0, pos.vx);
-                obj->unk50 = func_800395C0(obj->unk4, pos.vz);
+                obj->unk4C = func_800395C0(obj->x, pos.vx);
+                obj->unk50 = func_800395C0(obj->z, pos.vz);
                 obj->unk4E = 0;
-                obj->unk0 += obj->unk4C;
-                obj->unk4 += obj->unk50;
-                obj->unk6A = distance3D((SVECTOR *)&obj->unk8, (SVECTOR *)obj) * 4;
-                obj->unk8 = obj->unk0;
-                obj->unkA = obj->unk2;
-                obj->unkC = obj->unk4;
-                advanceAnim((Anim *)obj->unk64);
+                obj->x += obj->unk4C;
+                obj->z += obj->unk50;
+                obj->anim.speed = distance3D((SVECTOR *)&obj->unk8, (SVECTOR *)obj) * 4;
+                obj->unk8 = obj->x;
+                obj->unkA = obj->y;
+                obj->unkC = obj->z;
+                advanceAnim(&obj->anim);
             }
-            if (lead->unkE6 == lsub->unk14 - 1) {
+            if (lead->unkE6 == lsub->count - 1) {
                 getPathNodePos(lead->unkDC, &pos);
                 if (distanceXZ((Vec3s *)obj, (Vec3s *)&pos) < 0x400) {
-                    sub->unk16 = 1;
-                    setAnim(obj->unk64, 0xF, 0, 0xA4, 4);
+                    sub->state = 1;
+                    setAnim(&obj->anim, 0xF, 0, 0xA4, 4);
                 }
             }
             break;
         case 1:
-            advanceAnim((Anim *)obj->unk64);
-            if (obj->unk70 >= 0x400) {
-                obj->unk70 = 0x400;
-                obj->unk6A = 0;
-                sub->unk16++;
+            advanceAnim(&obj->anim);
+            if (obj->anim.time >= 0x400) {
+                obj->anim.time = 0x400;
+                obj->anim.speed = 0;
+                sub->state++;
             }
             break;
         case 2:
@@ -1764,18 +1701,18 @@ void func_800474AC(void) {
             lsub->unk3C = color;
             if (--sub->unk4 < 0) {
                 sub->unk4 = 0x1E;
-                sub->unk16++;
-                obj->unk6A = 0xA4;
+                sub->state++;
+                obj->anim.speed = 0xA4;
             }
             break;
         case 3:
             if (lsub->unk3A != 0) {
-                sub->unk16++;
+                sub->state++;
                 break;
             }
             func_80031200((Unk80031200 *)obj);
             func_8003146C((Unk8003146C *)obj);
-            obj->unk2 = func_80023E80(obj, (s32 *)&tmp, (s32 *)&tmp);
+            obj->y = func_80023E80(obj, (s32 *)&tmp, (s32 *)&tmp);
             func_80031320((Unk80045164 *)obj);
             gCurTask->saved = gCurTask->func;
             gCurTask->func = func_80045164;
@@ -1788,34 +1725,34 @@ void func_800474AC(void) {
                 sub->unk4 = 0;
                 obj->unkD4 = 0x1000;
                 obj->unk28 = 7;
-                setAnim(obj->unk64, D_8007C560[obj->unkF4], 0, 0xA4, 3);
+                setAnim(&obj->anim, D_8007C560[obj->unkF4], 0, 0xA4, 3);
                 gCurTask->func = func_80046030;
             }
             break;
         case 5:
-            sub->unk16 = 0;
+            sub->state = 0;
             break;
         case 6:
-            setAnim(obj->unk64, 0xF, 0, 0xA4, 8);
-            sub->unk16 = 1;
+            setAnim(&obj->anim, 0xF, 0, 0xA4, 8);
+            sub->state = 1;
             break;
         case 7:
-            setAnim(obj->unk64, 0xF, 0, 0xA4, 8);
-            sub->unk16 = 1;
+            setAnim(&obj->anim, 0xF, 0, 0xA4, 8);
+            sub->state = 1;
             break;
         case 8:
-            setAnim(obj->unk64, 0xF, 0, 0xA4, 8);
-            sub->unk16 = 1;
+            setAnim(&obj->anim, 0xF, 0, 0xA4, 8);
+            sub->state = 1;
             break;
         case 9:
-            setAnim(obj->unk64, 0xF, 0, 0xA4, 8);
-            sub->unk16 = 4;
+            setAnim(&obj->anim, 0xF, 0, 0xA4, 8);
+            sub->state = 4;
             break;
         }
     }
     func_80031200((Unk80031200 *)obj);
     func_8003146C((Unk8003146C *)obj);
-    obj->unk2 = func_80023E80(obj, (s32 *)&tmp, (s32 *)&tmp);
+    obj->y = func_80023E80(obj, (s32 *)&tmp, (s32 *)&tmp);
     func_80031320((Unk80045164 *)obj);
     if (obj->unk158 == 0 && (s16)func_8004BF0C((Vec3s *)obj) != 0) {
         if ((s16)randRange(2) != 0) {
@@ -1823,11 +1760,11 @@ void func_800474AC(void) {
         } else {
             tmp = 0x2B;
         }
-        setAnim(obj->unk64, tmp, 0, 0x52, 8);
-        sub->unk16 += 5;
+        setAnim(&obj->anim, tmp, 0, 0x52, 8);
+        sub->state += 5;
         if (sub->unk10 != NULL) {
-            lead = (Obj800474AC *)sub->unk10->vals;
-            lead->unk152 = -1;
+            lead = (EnemyObj *)sub->unk10->vals;
+            lead->sub.unk3E = -1;
         }
         gCurTask->saved = gCurTask->func;
         gCurTask->func = func_8004BFB8;
@@ -1839,7 +1776,7 @@ void func_800474AC(void) {
         sub->unk4 = 0;
         obj->unkD4 = 0x1000;
         obj->unk28 = 7;
-        setAnim(obj->unk64, D_8007C560[obj->unkF4], 0, 0xA4, 3);
+        setAnim(&obj->anim, D_8007C560[obj->unkF4], 0, 0xA4, 3);
         gCurTask->func = func_80046030;
     }
     if (obj->damage != 0) {
@@ -1847,7 +1784,7 @@ void func_800474AC(void) {
             obj->unk158 = 200;
             obj->damage = 0;
             if (sub->unk10 != NULL) {
-                lead = (Obj800474AC *)sub->unk10->vals;
+                lead = (EnemyObj *)sub->unk10->vals;
                 lead->damage = 0;
             }
             gCurTask->saved = gCurTask->func;
@@ -1874,80 +1811,19 @@ void func_800474AC(void) {
     }
 }
 
-typedef struct {
-    s16 unk0;
-    s16 unk2;
-    s16 unk4;
-    s16 unk6;
-    u8 pad8[6];
-    s16 unkE;
-    struct Task *unk10;
-    s16 unk14;
-    s16 unk16;
-    u8 path[0x20];
-    s16 unk38;
-    s16 unk3A;
-    s16 unk3C;
-    s16 unk3E;
-    u8 pad40[0x10];
-} Unk80047B68_Sub;
-
-typedef struct {
-    s16 unk0;
-    s16 unk2;
-    s16 unk4;
-    u8 pad6[0xC];
-    s16 yaw;
-    u8 pad14[0x14];
-    s16 unk28;
-    u8 pad2A[0x38];
-    s16 unk62;
-    Anim anim;
-    s16 unk84;
-    s16 unk86;
-    s16 unk88;
-    s16 unk8A;
-    s16 unk8C;
-    u8 pad8E[3];
-    u8 unk91;
-    u8 pad92[2];
-    s16 unk94;
-    u8 pad96[2];
-    s16 unk98;
-    u8 pad9A[0x31];
-    u8 unkCB;
-    u8 padCC[8];
-    s16 unkD4;
-    s16 unkD6;
-    s16 unkD8;
-    u8 padDA[2];
-    s16 unkDC;
-    u8 padDE[4];
-    s16 unkE2;
-    s16 unkE4;
-    s16 unkE6;
-    u8 padE8[0xA];
-    s16 health;
-    s16 unkF4;
-    u8 padF6[0xC];
-    s16 unk102;
-    u8 pad104[0x10];
-    Unk80047B68_Sub sub;
-} Obj80047B68;
-
 void func_80047B68(void) {
     s16 ox;
     s16 oz;
     s16 n;
     s16 ofs;
     s16 cnt;
-    Obj80047B68 *obj = (Obj80047B68 *)gCurTask->vals;
+    EnemyObj *obj = (EnemyObj *)gCurTask->vals;
     s16 dx[8] = { 0, -364, -512, -364, 0, 364, 512, 364 };
     s16 dz[8] = { 512, 364, 0, -364, -512, -364, 0, 364 };
-    Unk80047B68_Sub *sub = &obj->sub;
+    EnemyPlan *sub = &obj->sub;
     Unk8003BA6C_Task *task;
-    Obj80047B68 *child;
-    Unk80047B68_Sub *csub;
+    EnemyObj *child;
+    EnemyPlan *csub;
     Unk800A30B4 *tex;
     u8 *path;
     s32 *src;
@@ -1955,25 +1831,25 @@ void func_80047B68(void) {
     s16 dir;
     s16 i;
 
-    task = createTask(func_8003A8A4, 1, sizeof(Obj80047B68));
+    task = createTask(func_8003A8A4, 1, sizeof(EnemyObj));
     if (task == NULL) {
         removeCurrentTask();
         return;
     }
-    child = (Obj80047B68 *)task->data;
+    child = (EnemyObj *)task->data;
     csub = &child->sub;
 
     if (sub->unk0 == -1) {
-        sub->unk16 = 1;
+        sub->state = 1;
         setAnim(&obj->anim, 0xF, 0, 0xA4, 4);
     } else {
-        sub->unk16 = 0;
+        sub->state = 0;
         n = sub->unk0;
         ofs = n << 1;
         cnt = ofs + 1;
         path = D_800A32EC;
         path += ((s32 *)D_800A32EC)[ofs];
-        sub->unk14 = ((s32 *)D_800A32EC)[cnt];
+        sub->count = ((s32 *)D_800A32EC)[cnt];
         for (i = 0; i < ((s32 *)D_800A32EC)[cnt]; i++) {
             sub->path[i] = *path++;
         }
@@ -1990,7 +1866,7 @@ void func_80047B68(void) {
 
     src = (s32 *)obj;
     dst = (s32 *)child;
-    for (i = 0; (u16)i < sizeof(Obj80047B68) / 4; i++) {
+    for (i = 0; (u16)i < sizeof(EnemyObj) / 4; i++) {
         *dst++ = *src++;
     }
     sub->unk10 = (struct Task *)task;
@@ -2000,11 +1876,11 @@ void func_80047B68(void) {
     csub->unk3E = 0;
     csub->unk10 = gCurTask;
     if (sub->unk0 == -1) {
-        csub->unk16 = 2;
+        csub->state = 2;
         csub->unk3C = 3;
         setAnim(&child->anim, 0x1F, 0, 0, 0);
     } else {
-        csub->unk16 = 0;
+        csub->state = 0;
         setAnim(&child->anim, 0x20, 0, 0xA4, 0);
     }
 
@@ -2013,8 +1889,8 @@ void func_80047B68(void) {
     oz = dz[dir];
     child->unk28 = 4;
     child->health = 1;
-    child->unk0 += ox;
-    child->unk4 += oz;
+    child->x += ox;
+    child->z += oz;
     child->unk94 += ox;
     child->unk98 += oz;
     child->unk62 = func_8003D890((Unk80045164 *)child);
