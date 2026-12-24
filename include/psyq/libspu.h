@@ -105,4 +105,7 @@ long SpuSetReverbDepth(SpuReverbAttr *attr);
 long SpuClearReverbWorkArea(long mode);
 void SsUtReverbOff(void);
 
+void SpuFree(s32 addr);
+long SpuIsTransferCompleted(long flag);
+
 #endif

@@ -5888,7 +5888,6 @@ typedef struct {
     s16 unkC;
 } Unk8003D8D4;
 
-extern long SpuIsTransferCompleted(long flag);
 void func_80066F18(void);
 void func_80066ECC(s32 vol, s32 pan);
 s32 func_8006704C();

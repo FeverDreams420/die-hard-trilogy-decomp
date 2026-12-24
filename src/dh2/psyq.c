@@ -345,7 +345,7 @@ int CdReadSync(int mode, u8 *result) {
 
 extern void *D_800A2958;
 
-void *CdReadCallback(void *func) {
+void *CdReadCallback(void (*func)()) {
     void *old = D_800A2958;
 
     D_800A2958 = func;
@@ -423,7 +423,7 @@ char *CdIntstr(u8 intr) {
     return D_800A2AAC[intr];
 }
 
-int CdSync(int a, int b) {
+int CdSync(int a, u8 *b) {
     return CD_sync(a, b);
 }
 
@@ -442,7 +442,7 @@ void *CdSyncCallback(void *func) {
 
 extern void (*D_800A2A0C)();
 
-void *CdReadyCallback(void *func) {
+void *CdReadyCallback(void (*func)()) {
     void *old = D_800A2A0C;
 
     D_800A2A0C = func;
@@ -639,7 +639,7 @@ extern int D_801F95A8, D_800BD96C, D_801C99A0, D_80169FB8, D_800BD674;
 extern void *D_8015EB34, *D_8015EB38;
 extern s16 D_800BD968;
 
-void StSetStream(int mode, int start, int end, void *func1, void *func2) {
+void StSetStream(int mode, int start, int end, void (*func1)(), void (*func2)()) {
     func_8007F99C(1, start, end);
     D_801F95A8 = 0;
     D_8015EB34 = func1;
@@ -1264,7 +1264,7 @@ int GetGraphDebug(void) {
 extern char D_800890A0[];
 extern void *D_800A3F50;
 
-void *DrawSyncCallback(void *func) {
+void *DrawSyncCallback(void (*func)()) {
     void *old;
 
     if (D_800A3F44.debug >= 2) {
@@ -1445,10 +1445,10 @@ void SetTexWindow(u32 *p, void *tw) {
 u32 get_cs(s16 x, s16 y);
 u32 get_ce(s16 x, s16 y);
 
-void SetDrawArea(u32 *p, RECT *r) {
+void SetDrawArea(DR_AREA *p, RECT *r) {
     setlen(p, 2);
-    p[1] = get_cs(r->x, r->y);
-    p[2] = get_ce(r->x + r->w - 1, r->y + r->h - 1);
+    p->code[0] = get_cs(r->x, r->y);
+    p->code[1] = get_ce(r->x + r->w - 1, r->y + r->h - 1);
 }
 
 void SetDrawOffset(u32 *p, s16 *ofs) {
@@ -1465,10 +1465,10 @@ void SetPriority(u32 *p, int pbc, int pbw) {
 
 u32 get_mode(int dfe, int dtd, u16 tpage);
 
-void SetDrawMode(u32 *p, int dfe, int dtd, int tpage, void *tw) {
+void SetDrawMode(DR_MODE *p, int dfe, int dtd, int tpage, RECT *tw) {
     setlen(p, 2);
-    p[1] = get_mode(dfe, dtd, tpage);
-    p[2] = get_tw(tw);
+    p->code[0] = get_mode(dfe, dtd, tpage);
+    p->code[1] = get_tw(tw);
 }
 
 INCLUDE_ASM("asm/dh2/nonmatchings/psyq", SetDrawEnv);
@@ -1755,17 +1755,17 @@ void SetTile16(void *p) {
     setcode(p, 0x78);
 }
 
-void SetTile(void *p) {
+void SetTile(TILE *p) {
     setlen(p, 3);
     setcode(p, 0x60);
 }
 
-void SetLineF2(void *p) {
+void SetLineF2(LINE_F2 *p) {
     setlen(p, 3);
     setcode(p, 0x40);
 }
 
-void SetLineG2(void *p) {
+void SetLineG2(LINE_G2 *p) {
     setlen(p, 4);
     setcode(p, 0x50);
 }
@@ -2198,7 +2198,7 @@ void DecDCTin(u32 *buf, int mode) {
     MDEC_in(buf, *(u16 *)buf);
 }
 
-int DecDCTout(int a, int b) {
+int DecDCTout(u32 *a, int b) {
     return MDEC_out(a, b);
 }
 

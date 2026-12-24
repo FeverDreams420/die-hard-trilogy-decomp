@@ -7,12 +7,6 @@
 #include "psyq/libcd.h"
 
 typedef struct {
-    CdlLOC pos;
-    u32 size;
-    char name[16];
-} CdlFILE;
-
-typedef struct {
     u8 loc[4];
     s32 size;
     u8 pad8[0x10];
