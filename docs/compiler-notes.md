@@ -685,6 +685,17 @@ Patterns that turned a near-miss into a match. Each names the DH1 function where
 - **Loops:** `while (--n != -1)` and `while (n--)` allocate differently (DH2 0x80057AB0); a `goto` loop does not get the same registers as a real loop (DH2 0x8006B040).
 - **Constants that C takes over:** when an initializer replaces an `INCLUDE_SDATA` line, add `D_x = 0x...; // in C, written by func_...` to `config/symbol_addrs.<exe>.txt`. Without it the incremental build still matches, but the next `make split` lets the previous item run over the constant and the EXE grows. If the item also held later bytes, give them their own `INCLUDE_SDATA` line (`D_800B6668`). Run `make split` and `make check` after such a change.
 - Strings used inline need the later functions' `INCLUDE_RODATA` lines moved below the function (DH2 0x80041558).
+- **Address of field 0 in an argument register, other fields through `%hi/%lo`** (`lui a1`/`addiu a1`, `lhu v0,0(a1)`): the address is also an argument of the next call. Look for a missing parameter before trying pointers or `volatile` (DH2 0x8002225C, 0x8005E6F4).
+- **Globals as structs change scheduling:** two `s16` globals next to each other that are really a `DVECTOR` stop GCC from moving their loads and divisions above stores through a struct pointer (DH3 0x8002EDE4).
+- **Array forms:** `(p->hist + i)->vx` gives `addu index,base`; `p->hist[i].vx` gives `addu base,index` (DH2 0x8002090C). `D_x[0]` on a `u16` array keeps the address in a register across two reads (DH3 0x8003D688).
+- **Cell lookup:** `(block->cells + i)->unk8` matches where `block->cells[i].unk8` swaps registers; `(u32)(x & 0xFFF) >> 8` gives `srl` (DH3 0x80056B14, 0x80056BCC).
+- **12-bit angle wrap:** `sll 20`/`sra 20` is `(s16)(d << 4) >> 4` (DH3 0x800229C4).
+- **`sll 17` then `sra 16`** on a +1/-1 direction: keep `s16 s`, write `(s16)(s * 2) * 64` at each use; copy it to an `s32` first when the original extends it separately (DH3 0x80026908, 0x80026790).
+- **Unfilled delay slots before a shared exit:** the function returns `int` but never sets a value, so `v0` is live at the end (DH2 0x8004FA04, DH3 0x80026A74).
+- **A second variable for a second job:** reusing one local for two unrelated values adds a `move` before each call; give the later value its own local (DH3 0x800511D8).
+- **Pointer from a parameter plus an offset:** `p += 2; f = (T *)p;` keeps loop offsets relative to `f`; `f = (T *)(p + 2)` folds them into the parameter (DH3 0x8003A1C8).
+- **Merged branch tails:** a value in `v0` across an `if`/`else` means each branch had its own copy of the stores (DH2 0x800226B0).
+- **Byte clamp:** `c = t; if (t < 0) return; if (t > 255) c = 255;` with `u8 c` puts the copy in the delay slot (DH2 0x800774D8).
 
 ## PsyQ library settings
 
