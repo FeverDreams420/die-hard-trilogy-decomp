@@ -57,7 +57,7 @@ typedef struct {
 } Unk80045164_54;
 
 typedef struct Unk80045164 {
-    Unk8002A35C pos;
+    Vec3s pos;
     u8 pad6[0xA];
     Unk80045164_Model model;
     s16 unk28;
@@ -145,9 +145,9 @@ typedef struct {
 } Unk800436E4_Probe;
 
 typedef struct {
-    Unk8002A35C pos;
+    Vec3s pos;
     u8 pad6[2];
-    Unk8002A35C prev;
+    Vec3s prev;
     u8 padE[4];
     s16 unk12;
     u8 pad14[0xE];
@@ -432,7 +432,7 @@ typedef struct {
 } Obj80047314;
 
 typedef struct {
-    Unk8002A35C pos;
+    Vec3s pos;
     u8 pad6[0xA];
     s16 unk10;
     s16 unk12;

@@ -17,10 +17,10 @@
 struct ModelHdr;
 
 extern s16 func_80054C70(struct ModelHdr *m, s32 center);
-extern s16 func_80053864(s32 x, s32 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
-void func_80021554(void);
+extern s16 drawText(s32 x, s32 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
+void removeCurrentTask(void);
 extern void *D_800A3154;
-extern int func_800296F8(s32 a, s32 b, s32 t);
+extern int lerp12(s32 a, s32 b, s32 t);
 s16 func_8002501C(void *obj, void *model, s16 fade, s32 shadow, Anim *animp);
 void func_80042538(Obj *o);
 extern struct Task *func_80021358(void (*fn)(), s16 flags, s16 size);
@@ -34,9 +34,9 @@ INCLUDE_SDATA("asm/dh1/nonmatchings/dh1_2f", D_800A2B2C);
 INCLUDE_SDATA("asm/dh1/nonmatchings/dh1_2f", D_800A2B30);
 
 void func_80053710(void) {
-    func_80021698(0xF);
-    func_80021264(func_800619C8, 1, 0x16);
-    func_80021264(func_80063D8C, 3, 0xE);
+    removeTasksByFlags(0xF);
+    createTask(func_800619C8, 1, 0x16);
+    createTask(func_80063D8C, 3, 0xE);
     D_800A3114 = 2;
     D_800A2F0C = 6;
 }
@@ -45,7 +45,7 @@ void func_80053770(void) {
     s16 i;
 
     for (i = 0; i < D_80080F24[0]; i++) {
-        D_801FC098[i] = (func_80054C70(func_8003E414(D_80080F24, i), -1) << 5) / 200;
+        D_801FC098[i] = (func_80054C70(getPackEntry(D_80080F24, i), -1) << 5) / 200;
     }
     i = 9;
     do {
@@ -102,7 +102,7 @@ typedef struct {
     u16 pad1E;
 } Unk80053864_FT3;
 
-s16 func_80053864(x, y, text, sx, sy, top, bottom)
+s16 drawText(x, y, text, sx, sy, top, bottom)
     s16 x;
     s16 y;
     char *text;
@@ -133,9 +133,9 @@ s16 func_80053864(x, y, text, sx, sy, top, bottom)
     k = 7;
     do {
         t = k * 0x249;
-        grad[k][0] = func_800296F8(bottom[0], top[0], t);
-        grad[k][1] = func_800296F8(bottom[1], top[1], t);
-        grad[k][2] = func_800296F8(bottom[2], top[2], t);
+        grad[k][0] = lerp12(bottom[0], top[0], t);
+        grad[k][1] = lerp12(bottom[1], top[1], t);
+        grad[k][2] = lerp12(bottom[2], top[2], t);
     } while (k-- != 0);
     w = 0;
     if (D_800A3354 == 0) {
@@ -195,7 +195,7 @@ s16 func_80053864(x, y, text, sx, sy, top, bottom)
             w += (u8)D_801FC098[c] * sx;
             w += 0x17A0;
         }
-        mesh = func_8003E414(D_80080F24, c);
+        mesh = getPackEntry(D_80080F24, c);
         k = mesh->count;
         f = mesh->faces;
         while (k-- != 0) {
@@ -311,14 +311,14 @@ void func_800540F4(short x, short y, char *str, int d, int a, u8 *c0, u8 *c1) {
     }
     d *= 2;
     a *= 2;
-    w = func_800296F8(0, 0x10800, d);
-    h = func_800296F8(0, 0x1B000, a);
+    w = lerp12(0, 0x10800, d);
+    h = lerp12(0, 0x1B000, a);
     y -= h >> 12;
     px = x << 12;
     if (D_800A3354 == 0) {
         px -= (w * len) >> 1;
     }
-    w = func_800296F8(0, 0x11000, d);
+    w = lerp12(0, 0x11000, d);
     p = D_800A3374;
     for (i = 0; str[i] != 0; i++) {
         c = str[i];
@@ -373,7 +373,7 @@ INCLUDE_RODATA("asm/dh1/nonmatchings/dh1_2f", D_8007B0B4);
 
 void func_800544A8(s16 x, s16 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6) {
     D_800A3494 = -1;
-    func_80053864(x, y, text, a3, a4, a5, a6);
+    drawText(x, y, text, a3, a4, a5, a6);
 }
 
 void func_800544F8(short x, short y, unsigned int value, int d, int a, u8 *b, u8 *c, short len) {
@@ -389,10 +389,10 @@ void func_800544F8(short x, short y, unsigned int value, int d, int a, u8 *b, u8
         } while (j != 0);
     }
     D_801C1B8C[len] = 0;
-    func_80053864(x, y, D_801C1B8C, d, a, b, c);
+    drawText(x, y, D_801C1B8C, d, a, b, c);
 }
 
-void func_800545BC(short x, short y, int value, int d, int a, u8 *b, u8 *c) {
+void drawNumber(short x, short y, int value, int d, int a, u8 *b, u8 *c) {
     short i, j;
 
     value = ABS(value);
@@ -405,11 +405,11 @@ void func_800545BC(short x, short y, int value, int d, int a, u8 *b, u8 *c) {
     } while (j != 0);
     for (i = 0; i < 10; i++) {
         if (D_801C1B8C[i] != '0') {
-            func_80053864(x, y, &D_801C1B8C[i], d, a, b, c);
+            drawText(x, y, &D_801C1B8C[i], d, a, b, c);
             return;
         }
     }
-    func_80053864(x, y, &D_801C1B8C[9], d, a, b, c);
+    drawText(x, y, &D_801C1B8C[9], d, a, b, c);
 }
 
 void func_800546EC(short x, short y, unsigned int value, int d, int a, int b, int c, short len) {
@@ -455,7 +455,7 @@ void func_800548E0(short x, short y, unsigned int value, int d, int a, u8 *b, u8
 
 void func_80054940(s16 x, s16 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6) {
     D_800A3494 = -1;
-    func_800545BC(x, y, text, a3, a4, a5, a6);
+    drawNumber(x, y, text, a3, a4, a5, a6);
 }
 
 typedef struct {
@@ -736,11 +736,11 @@ void func_800550D8(s16 t, s32 y) {
     if (ot >= D_800A32E4 && ot < D_800A32E4 + 0x9FF) {
         AddPrim(ot, p++);
     }
-    p->x0 = p->x2 = func_800296F8(0xD2, 0x116, t);
-    p->x1 = p->x3 = func_800296F8(0xD6, 0x12A, t);
+    p->x0 = p->x2 = lerp12(0xD2, 0x116, t);
+    p->x1 = p->x3 = lerp12(0xD6, 0x12A, t);
     p->y0 = p->y1 = y2 - 9;
     p->y2 = p->y3 = y2 + 9;
-    c = func_800296F8(0x78, 0xFF, t);
+    c = lerp12(0x78, 0xFF, t);
     p->r0 = c;
     p->g0 = c;
     p->b0 = c;
@@ -787,14 +787,14 @@ void func_80055298(Unk80055298 *obj) {
     s32 params[6];
 
     if (D_800A32AC[0] & 0x2000) {
-        t->e[obj->unk32].unk4C = func_800437C8((s16)t->e[obj->unk32].unk4C, 0x1000, 0x80);
+        t->e[obj->unk32].unk4C = stepTowards((s16)t->e[obj->unk32].unk4C, 0x1000, 0x80);
     }
     if (D_800A32AC[0] & 0x8000) {
-        t->e[obj->unk32].unk4C = func_800437C8((s16)t->e[obj->unk32].unk4C, 0, 0x80);
+        t->e[obj->unk32].unk4C = stepTowards((s16)t->e[obj->unk32].unk4C, 0, 0x80);
     }
     switch ((s16)state) {
     case 0:
-        func_8005010C(D_800A350C->unk1784 * 4, 0);
+        setCdVolume(D_800A350C->unk1784 * 4, 0);
         obj->unk46 = -1;
         break;
     case 1:
@@ -863,7 +863,7 @@ s16 func_8005543C(Unk8005543C *menu, s32 shadow) {
     x = def->x;
     y = def->y;
     sc = (D_800854C0[menu->unk36] * 7) >> 4;
-    func_80053864(D_800A3334 >> 1, y, def->title, sc, 0x600, D_800A2A5C, D_800A2A64);
+    drawText(D_800A3334 >> 1, y, def->title, sc, 0x600, D_800A2A5C, D_800A2A64);
     y += 0x2C;
     scale = D_800854C0;
     for (i = 0; i < 5; i++) {
@@ -883,12 +883,12 @@ s16 func_8005543C(Unk8005543C *menu, s32 shadow) {
             a = D_800A2A60;
             break;
         }
-        c0[0] = func_800296F8(a[0], 0xFF, menu->flash[i]);
-        c0[1] = func_800296F8(a[1], 0xFF, menu->flash[i]);
-        c0[2] = func_800296F8(a[2], 0xFF, menu->flash[i]);
-        c1[0] = func_800296F8(b[0], 0xFF, menu->flash[i]);
-        c1[1] = func_800296F8(b[1], 0xFF, menu->flash[i]);
-        c1[2] = func_800296F8(b[2], 0xFF, menu->flash[i]);
+        c0[0] = lerp12(a[0], 0xFF, menu->flash[i]);
+        c0[1] = lerp12(a[1], 0xFF, menu->flash[i]);
+        c0[2] = lerp12(a[2], 0xFF, menu->flash[i]);
+        c1[0] = lerp12(b[0], 0xFF, menu->flash[i]);
+        c1[1] = lerp12(b[1], 0xFF, menu->flash[i]);
+        c1[2] = lerp12(b[2], 0xFF, menu->flash[i]);
         if (menu->flash[i] > 0) {
             menu->flash[i] -= 0x400;
         } else {
@@ -899,15 +899,15 @@ s16 func_8005543C(Unk8005543C *menu, s32 shadow) {
         case 0xFFFD:
             D_800A3354 = def->unk1C;
             h = def->unk6;
-            func_80053864(x, y, def->items[i].text, sc, h, c0, c1);
+            drawText(x, y, def->items[i].text, sc, h, c0, c1);
             func_800544A8(x + 4, y + 2, def->items[i].text, sc, h, D_800A2A58, D_800A2A58);
-            func_800545BC(x + 0x78, y, D_800A350C->unk1780 + 1, sc, h, c0, c1);
+            drawNumber(x + 0x78, y, D_800A350C->unk1780 + 1, sc, h, c0, c1);
             func_80054940(x + 0x7C, y + 2, (char *)(D_800A350C->unk1780 + 1), sc, h, D_800A2A58, D_800A2A58);
             break;
         case 0xFFFE:
-            func_80053864(0xA0, y, def->items[i].text, sc, def->unk6, c0, c1);
+            drawText(0xA0, y, def->items[i].text, sc, def->unk6, c0, c1);
             cur = &D_801C1ED4[10];
-            func_800545BC(0xFE, y, *cur, sc, def->unk6, D_800A2A4C, D_800A2A54);
+            drawNumber(0xFE, y, *cur, sc, def->unk6, D_800A2A4C, D_800A2A54);
             if (menu->sel[i] == 1) {
                 if (*D_800A343C & 0x2000) {
                     D_801C1ED4[def->items[i].unk28]++;
@@ -928,14 +928,14 @@ s16 func_8005543C(Unk8005543C *menu, s32 shadow) {
             break;
         case 0xFFFF:
             D_800A3354 = def->unk1C;
-            func_80053864(x, y, def->items[i].text, sc, def->unk6, c0, c1);
+            drawText(x, y, def->items[i].text, sc, def->unk6, c0, c1);
             D_800A3354 = def->unk1C;
             func_800544A8(x + 4, y + 2, def->items[i].text, sc, def->unk6, D_800A2A58, D_800A2A58);
             if (D_801C1ED4[def->items[i].unk28] != 0) {
-                func_80053864(0xFE, y, D_800A2B2C, sc, def->unk6, D_800A2A30, D_800A2A48);
+                drawText(0xFE, y, D_800A2B2C, sc, def->unk6, D_800A2A30, D_800A2A48);
                 func_800544A8(0x102, y + 2, D_800A2B2C, sc, def->unk6, D_800A2A58, D_800A2A58);
             } else {
-                func_80053864(0xFE, y, D_800A2B30, sc, def->unk6, D_800A2A30, D_800A2A3C);
+                drawText(0xFE, y, D_800A2B30, sc, def->unk6, D_800A2A30, D_800A2A3C);
                 func_800544A8(0x102, y + 2, D_800A2B30, sc, def->unk6, D_800A2A58, D_800A2A58);
             }
             if (menu->sel[i] == 1) {
@@ -961,7 +961,7 @@ s16 func_8005543C(Unk8005543C *menu, s32 shadow) {
             break;
         case 0:
             D_800A3354 = -1;
-            func_80053864(x, y, def->items[i].text, sc, def->unk6, c0, c1);
+            drawText(x, y, def->items[i].text, sc, def->unk6, c0, c1);
             if (sh != 0) {
                 D_800A3354 = -1;
                 func_800544A8(x + 4, y + 2, def->items[i].text, sc, def->unk6, D_800A2A58, D_800A2A58);
@@ -970,7 +970,7 @@ s16 func_8005543C(Unk8005543C *menu, s32 shadow) {
             break;
         default:
             D_800A3354 = def->unk1C;
-            func_80053864(x, y, def->items[i].text, sc, def->unk6, c0, c1);
+            drawText(x, y, def->items[i].text, sc, def->unk6, c0, c1);
             if (sh != 0) {
                 D_800A3354 = def->unk1C;
                 func_800544A8(x + 4, y + 2, def->items[i].text, sc, def->unk6, D_800A2A58, D_800A2A58);
@@ -1083,10 +1083,10 @@ void func_80055EEC(MenuObj *obj, s16 show, s16 y, s16 canBack) {
     }
     if (show) {
         if (item->key == 0 || item->key > 0xFFF0) {
-            func_80053864(160, y, D_8007B070, 0x400, 0x200, D_800A2A54, D_800A2A40);
+            drawText(160, y, D_8007B070, 0x400, 0x200, D_800A2A54, D_800A2A40);
             func_800544A8(164, y + 2, D_8007B070, 0x400, 0x200, D_800A2A58, D_800A2A58);
         } else {
-            func_80053864(160, y, D_8007B090, 0x400, 0x200, D_800A2A54, D_800A2A40);
+            drawText(160, y, D_8007B090, 0x400, 0x200, D_800A2A54, D_800A2A40);
             func_800544A8(164, y + 2, D_8007B090, 0x400, 0x200, D_800A2A58, D_800A2A58);
         }
     }
@@ -1139,7 +1139,7 @@ void func_800562CC(void) {
         }
     }
     func_80050044();
-    func_8005010C(0, 0);
+    setCdVolume(0, 0);
     frame = D_800A333C;
     d->unk46 = 0;
     d->text = D_80084B64;
@@ -1180,7 +1180,7 @@ void func_800562CC(void) {
         D_800A350C->unk1786 = D_80084DD0[12];
         D_800A350C->unk1788 = D_80084DD0[36];
         if (d->unk46 == 0) {
-            func_8005010C(0, 0);
+            setCdVolume(0, 0);
         }
         d->unk46 = 0;
         if (D_800A2F0C == 9) {
@@ -1204,7 +1204,7 @@ void func_800562CC(void) {
     D_800A30A4 = (Unk8002CE64_Prim *)D_800A8078[D_800A333C].buf;
     D_800A31C4 = D_800A8078[D_800A333C].unk2874;
     D_800A3374 = D_800A8078[D_800A333C].prims;
-    func_8005010C(D_800A350C->unk1784 * 4, 0);
+    setCdVolume(D_800A350C->unk1784 * 4, 0);
     func_80050080(0);
     func_80020300();
     for (k = 0; k < 2; k++) {
@@ -1250,7 +1250,7 @@ void func_800569DC(void) {
     Unk80056ADC *p;
     s16 i;
 
-    task = func_80021264(func_80056A64, 1, 0xF2);
+    task = createTask(func_80056A64, 1, 0xF2);
     if (task != NULL) {
         D_801F7D70 = task;
         p = D_801F7D70->unk1C;
@@ -1305,7 +1305,7 @@ void func_80056ADC(SVECTOR *v, s16 arg1) {
     }
 }
 
-s16 func_80056B8C(Unk8002A35C *from, s16 range) {
+s16 func_80056B8C(Vec3s *from, s16 range) {
     Unk80056ADC *p = D_801F7D70->unk1C;
     s32 best;
     s16 found;
@@ -1318,7 +1318,7 @@ s16 func_80056B8C(Unk8002A35C *from, s16 range) {
     best = 0x7FFF0000;
     found = -1;
     for (i = 0; i < p->count; i++) {
-        d = func_8002A35C(from, (Unk8002A35C *)&p->pos[i]) - p->unkA0[i];
+        d = distanceXZ(from, (Vec3s *)&p->pos[i]) - p->unkA0[i];
         if (d < 0) {
             d = 0;
         }
@@ -1689,13 +1689,13 @@ void func_800572F4(Unk800572F4 *d) {
 }
 
 typedef struct {
-    Unk8002A35C pos;
+    Vec3s pos;
     u8 pad6[0x218];
     s16 radius;
 } Unk80057918;
 
 void func_80057918(Unk80057918 *p, s16 color) {
-    Unk8002A35C v;
+    Vec3s v;
     s16 a;
     s16 r;
     s32 dx, dz;
@@ -1756,7 +1756,7 @@ void func_80057A10(void) {
         func_800572F4((Unk800572F4 *)d);
         d->body[0].pos.vy = d->unk9E + d->unkA2;
         d->unkA2 += d->unk218;
-        vol = func_800296F8(0x400, 0x480, d->unkA2 < 0 ? -d->unkA2 : d->unkA2);
+        vol = lerp12(0x400, 0x480, d->unkA2 < 0 ? -d->unkA2 : d->unkA2);
         vpan = func_800508F0(&d->body[0].pos);
         pan = func_80050974(&d->body[0].pos, 0x3FFF);
         func_80050288(d->unk220, vol);
@@ -1829,7 +1829,7 @@ void func_80057A10(void) {
             }
             params[1] = func_80050974((SVECTOR *)d, 0x3FFF);
             params[2] = func_800508F0((SVECTOR *)d) * 4;
-            params[3] = (s16)func_8001E9DC(0x100) + 0x380;
+            params[3] = (s16)randRange(0x100) + 0x380;
             params[4] = 0;
             params[5] = 1;
             params[3] += D_801C1EF0.unk6;
@@ -1856,7 +1856,7 @@ void func_80057A10(void) {
         if (D_800A32CC == 0) {
             if (D_801F7D50.unk0 != NULL) {
                 player = (Unk80057A10_Player *)D_801F7D50.unk0->vals;
-                xy = func_8002A35C((Unk8002A35C *)player, (Unk8002A35C *)d);
+                xy = distanceXZ((Vec3s *)player, (Vec3s *)d);
                 if ((u32)xy < 0x200) {
                     params[0] = 0x28;
                     params[1] = 0x3FFF;
@@ -1885,7 +1885,7 @@ void func_80057A10(void) {
                     self = D_800A317C;
                     D_801D2068.unk2E.unk14 = player->unkF8[2];
                     D_800A317C = D_801F7D50.unk0;
-                    func_80021554();
+                    removeCurrentTask();
                     D_800A317C = self;
                     D_801F7D50.unk0 = NULL;
                     D_800A3174 = 0;
@@ -1894,7 +1894,7 @@ void func_80057A10(void) {
             }
         } else if ((++d->unkA2 & 0xF) == 3) {
             d->center.vy += 0x400;
-            func_80060A80((Unk8002A35C *)d, 0, 0);
+            func_80060A80((Vec3s *)d, 0, 0);
             d->center.vy -= 0x400;
         }
         break;
@@ -1916,7 +1916,7 @@ void func_80057A10(void) {
         }
         break;
     case 4:
-        vol = func_800296F8(0x400, 0x480, d->unkA2 < 0 ? -d->unkA2 : d->unkA2);
+        vol = lerp12(0x400, 0x480, d->unkA2 < 0 ? -d->unkA2 : d->unkA2);
         vpan = func_800508F0(&d->body[0].pos);
         pan = func_80050974(&d->body[0].pos, 0x3FFF);
         func_80050288(d->unk220, vol);
@@ -1930,7 +1930,7 @@ void func_80057A10(void) {
             func_80050358(d->unk220);
             d->unkA0 = 0;
             D_800A3084[d->node].unkE[3] = 0;
-            func_80021554();
+            removeCurrentTask();
             D_800A344C--;
         }
         break;
@@ -1949,7 +1949,7 @@ void func_800582A0(Unk800584A4 *obj, s16 type, s16 arg2) {
     Unk800582A0_Models models = D_8007B18C;
 
     obj->unk8 = 0;
-    obj->unkA = func_8001E9DC(0x1000);
+    obj->unkA = randRange(0x1000);
     obj->unkC = 0;
     obj->unk10 = 0x1000;
     obj->unk14 = 0x1000;
@@ -1971,14 +1971,14 @@ extern void func_800514D8();
 
 void func_800583AC(void *arg0, void *arg1, Unk800584A4 *self) {
     Unk800584A4 *obj = &D_800A3564[self->unkA];
-    Unk8002A35C *target;
+    Vec3s *target;
 
     if (obj->unk2A != 0) {
         obj->unk86 = obj->unkA = (obj->unkA + 0x10) & 0xFFF;
         func_80032344((Unk80032344 *)obj, 1);
         if (D_801F7D50.unk0 != NULL) {
-            target = (Unk8002A35C *)D_801F7D50.unk0->vals;
-            if (func_8002A35C((Unk8002A35C *)obj, target) < 0x180 && target->y - obj->unk2 < 0x200) {
+            target = (Vec3s *)D_801F7D50.unk0->vals;
+            if (distanceXZ((Vec3s *)obj, target) < 0x180 && target->y - obj->unk2 < 0x200) {
                 func_8004DE24((Unk80032344 *)obj, 0x50);
                 func_800514D8(obj, &obj->unk8, obj->unk2C);
                 if (obj->unk30 != 0) {
@@ -1994,7 +1994,7 @@ void func_800584A4(Unk800584A4 *obj) {
     obj->unk8 = 0;
     obj->unk0 = (obj->unk0 & ~0x1FF) + 0x100;
     obj->unk4 = (obj->unk4 & ~0x1FF) + 0x100;
-    obj->unkA = func_8001E9DC(0x1000);
+    obj->unkA = randRange(0x1000);
     obj->unkC = 0;
     obj->unk10 = 0x1000;
     obj->unk14 = 0x1000;
@@ -2008,7 +2008,7 @@ void func_80058520(void *arg0, void *arg1, Unk800584A4 *self) {
 
     if (--obj->unk2C <= 0) {
         obj->unkA += 0x20;
-        func_8004DA48(obj, &obj->unk8, 0x25, 0, 0x40, 0, 0x1000, 0x10, (s16)func_8001E9DC(0x200));
+        func_8004DA48(obj, &obj->unk8, 0x25, 0, 0x40, 0, 0x1000, 0x10, (s16)randRange(0x200));
         obj->unk2C = 10;
     }
 }
@@ -2063,7 +2063,7 @@ void func_800585D4(void) {
     obj->unk2C = src->unk102;
     D_800A3074++;
     func_8003D8EC((Unk80045164 *)src, -1);
-    func_80021554();
+    removeCurrentTask();
 }
 
 void func_80058788(void) {
@@ -2294,7 +2294,7 @@ void func_80058C04(Unk80058C04 *obj, s16 type, s16 flags) {
     obj->unk94 = 0x60;
     obj->unk98 = 0x800;
     obj->unk9C = 0x60;
-    obj->glow.unk0 = func_8001E9DC(0x1000);
+    obj->glow.unk0 = randRange(0x1000);
     obj->glow.unk6 = 0x2FD4;
     if (idx == 11) {
         obj->glow.unk2 = -1;

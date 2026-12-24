@@ -10,7 +10,7 @@ typedef struct {
     s16 x;
     s16 y;
     s16 z;
-} Unk8002A35C;
+} Vec3s;
 
 typedef struct {
     s16 vx;

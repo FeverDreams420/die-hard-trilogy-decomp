@@ -24,6 +24,7 @@ typedef struct {
     s32 xy2;
 } POLY_F3;
 
+/* POLY_F4 with each x/y pair written as one word. */
 typedef struct {
     u32 tag;
     u8 r0, g0, b0, code;
@@ -31,14 +32,14 @@ typedef struct {
     s32 xy1;
     s32 xy2;
     s32 xy3;
-} POLY_F4;
+} PolyF4Packed;
 
 void func_80040C68(SVECTOR **v, s16 shade) {
-    POLY_F4 *prim = D_800A3374;
+    PolyF4Packed *prim = D_800A3374;
     u32 *ot;
 
     D_800A326C = RotTransPers4(v[3], v[2], v[1], v[0], &prim->xy0, &prim->xy1, &prim->xy3, &prim->xy2, &D_800A2EFC, &D_800A3394);
-    D_800A326C = func_800293A4();
+    D_800A326C = gteMaxSz4();
     if (D_800A326C >= 8) {
         if (func_800711AC(prim->xy0, prim->xy1, prim->xy3) <= 0) {
             shade >>= 1;
@@ -62,7 +63,7 @@ void func_80040D98(SVECTOR **v, u8 shade) {
     u32 *ot;
 
     if (RotNclip3(v[2], v[1], v[0], &prim->xy0, &prim->xy1, &prim->xy2, &D_800A2EFC, &D_800A326C, &D_800A3394) > 0) {
-        D_800A326C = func_800292FC();
+        D_800A326C = gteMaxSz3();
         if (D_800A326C >= 8) {
             prim->r0 = shade;
             prim->g0 = shade;
@@ -94,7 +95,7 @@ void func_80040E94(SVECTOR **v, s16 shade) {
     u32 *ot;
 
     D_800A326C = RotTransPers4(v[3], v[2], v[1], v[0], &prim->xy0, &prim->xy1, &prim->xy2, &prim->xy3, &D_800A2EFC, &D_800A3394);
-    D_800A326C = func_800293A4();
+    D_800A326C = gteMaxSz4();
     if (D_800A326C >= 8) {
         if (func_800711AC(prim->xy0, prim->xy1, prim->xy2) > 0) {
             prim->r0 = 0;
@@ -132,7 +133,7 @@ void func_80040FF4(SVECTOR **v, u8 shade) {
     u32 *ot;
 
     if (RotNclip3(v[2], v[1], v[0], &prim->xy0, &prim->xy1, &prim->xy2, &D_800A2EFC, &D_800A326C, &D_800A3394) > 0) {
-        D_800A326C = func_800292FC();
+        D_800A326C = gteMaxSz3();
         if (D_800A326C >= 8) {
             s16 c = shade;
             prim->r0 = 0;
@@ -187,7 +188,7 @@ void func_80041178(Unk80041178 *o) {
 }
 
 void func_800411E4(void) {
-    void *task = func_80021264(func_8004121C, 1, 0x144);
+    void *task = createTask(func_8004121C, 1, 0x144);
     Unk80041178List *list;
 
     D_801F7D28 = task;
@@ -228,11 +229,11 @@ void func_8004121C(void) {
             if (b->y > atop) {
                 continue;
             }
-            dist = func_8002A35C((Unk8002A35C *)a, (Unk8002A35C *)b);
+            dist = distanceXZ((Vec3s *)a, (Vec3s *)b);
             if (dist > 800) {
                 continue;
             }
-            ang = func_80028B04((Unk8002A35C *)a, (Unk8002A35C *)b);
+            ang = angleXZ((Vec3s *)a, (Vec3s *)b);
             t = ang + a->unkA;
             c = D_800854C0[t & 0x7FF];
             ra = c != 0 ? ((u32)a->unk18 << 12) / c : 0x200;
@@ -365,7 +366,7 @@ void func_800418DC(void *file) {
     s16 dx, dy, dz;
     u32 i;
 
-    hdr = func_8003E414(file, 2);
+    hdr = getPackEntry(file, 2);
     D_800A300C = (Unk800418DC *)(hdr + 0x28);
     D_800A32FC = ((s16 *)hdr)[2];
     switch (D_800A307C) {
@@ -772,7 +773,7 @@ void func_80042570(Unk800436E4_Probe *probe) {
     }
 }
 
-s16 func_80042DD0(Unk8002A35C *from, Unk8002A35C *to, s32 strict) {
+s16 func_80042DD0(Vec3s *from, Vec3s *to, s32 strict) {
     Unk800436E4_Probe probe;
     SVECTOR unused[3];
     GridCell *cell;
@@ -905,7 +906,7 @@ void func_800430AC(Obj *obj, s16 arg1) {
 #define ENTRY_FLAGS(e) ((e) >> 16)
 #define ENTRY_FLAG_POS 1
 
-void func_80043308(Unk8002A35C *pos) {
+void func_80043308(Vec3s *pos) {
     s16 *list;
     s16 id;
     s32 x = pos->x + (D_800A79F2 << 9);
@@ -975,12 +976,12 @@ void func_80043498(s16 n, s16 side) {
     box.angle = 0;
     from.vy += 0x200;
     func_800430AC((Obj *)&box, kind[side]);
-    func_800545BC(x[side], 0x40, n, 0x600, 0x200, col[side], D_800A2A34);
+    drawNumber(x[side], 0x40, n, 0x600, 0x200, col[side], D_800A2A34);
     if (side == 0) {
         for (i = 0; i < 4; i++) {
             k = D_800A3084[n].links[i];
             if (k != -1) {
-                func_800545BC(x[side], i * 16 + 0x50, k, 0x600, 0x200, D_800A2A38, D_800A2A34);
+                drawNumber(x[side], i * 16 + 0x50, k, 0x600, 0x200, D_800A2A38, D_800A2A34);
                 box.x = D_800A3084[k].x;
                 box.y = 0x400;
                 box.z = D_800A3084[k].z;

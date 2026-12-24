@@ -161,7 +161,7 @@ void func_8001E80C(void) {
     D_800A8078[1].draw.clip.h = D_800A33C4;
 }
 
-s32 func_8001E9DC(s32 n) {
+s32 randRange(s32 n) {
     u16 t, u;
 
     D_800A29EC = (D_800A29EC ^ D_800A29EE) + 7;
@@ -195,7 +195,7 @@ void func_8001EA74(void) {
     }
     DrawSync(0);
     VSync(0);
-    func_80021264(func_8001EBD4, 1, 0x2C);
+    createTask(func_8001EBD4, 1, 0x2C);
     D_800A2F0C = 13;
     D_800A2FEC = 0;
     D_800A333C = 0;
@@ -208,7 +208,7 @@ void func_8001EA74(void) {
 void func_8001EBD4(void) {
     D_800A33E4 = D_800C38E8;
     D_800A3304 = (u8 *)0x80013000;
-    func_80021264(func_80069728, 4, 0x12);
+    createTask(func_80069728, 4, 0x12);
     func_8003E77C(D_800A33E4, 0x87);
     D_800A34A4 = func_8001EC50;
     D_800A317C->func = func_8003E4E8;
@@ -216,7 +216,7 @@ void func_8001EBD4(void) {
 
 void func_8001EC50(void) {
     func_8003FCC8();
-    func_8003219C(func_8003E414(D_800A33E4, 1), D_800A3304);
+    func_8003219C(getPackEntry(D_800A33E4, 1), D_800A3304);
     func_8001FEBC();
     func_800248D4();
     D_800A2FEC = 0;
@@ -232,7 +232,7 @@ void func_8001ECC8(void) {
     func_800403C8();
     D_800A2F0C = 1;
     D_800A2FEC = 0;
-    func_80021264(func_8003E85C, 1, 0x2C);
+    createTask(func_8003E85C, 1, 0x2C);
     D_800A33F4 = D_800A307C;
     *(s32 *)D_800A317C->vals = 0;
     D_800A317C->func = func_8001F0F8;
@@ -248,8 +248,8 @@ void func_8001ED6C(void) {
     D_800A3454 = 0;
     D_800A319C = 0;
     D_800A34C4 = 0;
-    D_800A322C = func_8001E9DC(2);
-    D_800A304C = func_8001E9DC(6);
+    D_800A322C = randRange(2);
+    D_800A304C = randRange(6);
     D_800A303C = -1;
     D_800A2FBC = 0x7FFFFFFF;
     D_800A3534 = NULL;
@@ -277,7 +277,7 @@ void func_8001ED6C(void) {
     for (i = 1; i < 0x80; i++) {
         ((s32 *)&D_801F7D24)[i] = 0;
     }
-    D_801F7D6C = (struct Task *)func_80021264(func_80056918, 1, 0x4C);
+    D_801F7D6C = (struct Task *)createTask(func_80056918, 1, 0x4C);
     func_800569DC();
     LoadClut((u16 *)D_800C38C8, 0x280, 0xFF);
     func_8004BDD0();
@@ -287,19 +287,19 @@ void func_8001ED6C(void) {
     func_800498B0();
     func_80051960();
     func_8001FC20();
-    D_801F7D30 = func_80021264(func_80022610, 1, 0);
+    D_801F7D30 = createTask(func_80022610, 1, 0);
     func_8006AB40();
     func_8003BB9C();
     func_8003BFA8();
     func_800390B8();
-    D_801F7D40 = func_80021264(func_80031070, 1, 8);
+    D_801F7D40 = createTask(func_80031070, 1, 8);
     func_800509D0();
     func_8002214C();
     func_8002A194();
-    D_801F7D4C = func_80021264(func_8004983C, 1, 0);
+    D_801F7D4C = createTask(func_8004983C, 1, 0);
     if (D_800A329C == 0) {
         D_800A305C[0] = 90;
-        func_80021264(func_800204F0, 1, 0);
+        createTask(func_800204F0, 1, 0);
     }
     D_800A29F0 = 0;
     func_8006B370(0xF2000001);
@@ -314,11 +314,11 @@ void func_8001ED6C(void) {
     D_800A315C = 0;
     D_800A33F4 = D_800A307C;
     func_8006A4C4();
-    func_80021264(func_8003BB20, 1, 0);
+    createTask(func_8003BB20, 1, 0);
     D_800A3184 = 0;
     D_800A2F8C = 0;
     func_80020D60();
-    func_8005010C(D_800A350C->unk1784 * 4, 0);
+    setCdVolume(D_800A350C->unk1784 * 4, 0);
 }
 
 void func_8001F0F8(void) {
@@ -484,9 +484,9 @@ void func_8001F970(void) {
 void func_8001FC20(void) {
     s16 i;
 
-    func_80021264(func_8001FCB0, 1, 0);
+    createTask(func_8001FCB0, 1, 0);
     for (i = 0; i < 16; i++) {
-        D_801C0B44[i] = func_8001E9DC(360) - 180;
+        D_801C0B44[i] = randRange(360) - 180;
         D_801C2034[i] = 0;
     }
 }
@@ -545,10 +545,10 @@ void func_8001FEBC(void) {
     func_80050758();
     func_8004FB38();
     func_8004FFE0(0x3FFF, 0);
-    D_800A32A4 = func_800504F0(0, func_8003E414(D_800A33E4, 2));
+    D_800A32A4 = func_800504F0(0, getPackEntry(D_800A33E4, 2));
 }
 
-extern void func_80053864(s32 x, s32 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
+extern void drawText(s32 x, s32 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
 
 void func_8001FF14(void) {
     void *prim = D_800A3374;
@@ -586,9 +586,9 @@ void func_8001FF14(void) {
     if (D_800A307C >= 24) {
         D_800A307C = 0;
     }
-    func_80053864(40, 224, "LEVEL", 0x600, 0x280, col, col);
-    func_80053864(100, 224, D_8007C268[D_800A307C].name, 0x600, 0x280, col, col);
-    func_80053864(220, 224, D_8007C268[D_800A307C].desc, 0x600, 0x280, col, col);
+    drawText(40, 224, "LEVEL", 0x600, 0x280, col, col);
+    drawText(100, 224, D_8007C268[D_800A307C].name, 0x600, 0x280, col, col);
+    drawText(220, 224, D_8007C268[D_800A307C].desc, 0x600, 0x280, col, col);
 }
 
 int func_8002014C(void) {
@@ -702,20 +702,20 @@ void func_800204F0(void) {
     case 13:
     case 18:
     case 22:
-        func_80053864(160, (D_800A33C4 >> 1) - 30, D_8007A7C8, 0x600, 0x600, D_800A2A3C, D_800A2A30);
-        func_80053864(160, (D_800A33C4 >> 1) + 30, D_8007A7D4, 0x600, 0x600, D_800A2A3C, D_800A2A30);
+        drawText(160, (D_800A33C4 >> 1) - 30, D_8007A7C8, 0x600, 0x600, D_800A2A3C, D_800A2A30);
+        drawText(160, (D_800A33C4 >> 1) + 30, D_8007A7D4, 0x600, 0x600, D_800A2A3C, D_800A2A30);
         break;
     default:
         strcpy(text, "LEVEL ");
         strcpy(text + 6, D_8007C268[D_800A307C].name);
-        func_80053864(160, (D_800A33C4 >> 1) - 30, text, 0x600, 0x600, D_800A2A3C, D_800A2A30);
-        func_80053864(160, (D_800A33C4 >> 1) + 30, D_8007C268[D_800A307C].desc, 0xAF0, 0x600, D_800A2A3C, D_800A2A30);
+        drawText(160, (D_800A33C4 >> 1) - 30, text, 0x600, 0x600, D_800A2A3C, D_800A2A30);
+        drawText(160, (D_800A33C4 >> 1) + 30, D_8007C268[D_800A307C].desc, 0xAF0, 0x600, D_800A2A3C, D_800A2A30);
         break;
     }
     if (D_800A317C->unk14 != 0) {
         D_800A317C->unk14--;
     } else {
-        func_80021554();
+        removeCurrentTask();
     }
 }
 
@@ -860,7 +860,7 @@ void func_80020D60(void) {
     } else {
         func_80020E38(0, 0, 0, 0, 0, 320, D_800A33C4);
     }
-    func_80053864(100, 56, D_8007A83C, 0x800, 0x800, D_800A2A34, D_800A2A34);
+    drawText(100, 56, D_8007A83C, 0x800, 0x800, D_800A2A34, D_800A2A34);
     func_80020E38(640, 0, 0, 640, 0, 320, 120);
 }
 

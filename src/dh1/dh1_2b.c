@@ -11,7 +11,7 @@
 #include "dh1/vec.h"
 #include "dh1/world.h"
 
-void func_80021554(void);
+void removeCurrentTask(void);
 extern void *D_800A3154;
 extern s16 func_80043D68(s16 from, s16 to, s16 arg2);
 extern void func_8003E384(Unk80045164 *obj);
@@ -62,10 +62,10 @@ void func_8003E1D0(void) {
     s32 d, e;
 
     obj->unkD8 = obj->unkDC = func_80043CC4(obj->unkD6);
-    func_8004379C(obj->unkD6, &D_800A34B4);
-    func_8004379C(obj->unkD8, &D_800A3544);
-    d = func_8002A35C((Unk8002A35C *)&D_800A34B4, (Unk8002A35C *)&D_800A3544);
-    e = func_8002A35C((Unk8002A35C *)obj, (Unk8002A35C *)&D_800A3544);
+    getPathNodePos(obj->unkD6, &D_800A34B4);
+    getPathNodePos(obj->unkD8, &D_800A3544);
+    d = distanceXZ((Vec3s *)&D_800A34B4, (Vec3s *)&D_800A3544);
+    e = distanceXZ((Vec3s *)obj, (Vec3s *)&D_800A3544);
     obj->unkD4 = (d < e ? 0x200000 : 0x400000) / d;
     obj->unkDA = func_80043D68(obj->unkD6, obj->unkD8, 0x40);
     obj->unk4C = 0;
@@ -74,7 +74,7 @@ void func_8003E1D0(void) {
     obj->unk8 = obj->x;
     obj->unkA = obj->y;
     obj->unkC = obj->z;
-    obj->unkE2 = func_8001E9DC(20) + 20;
+    obj->unkE2 = randRange(20) + 20;
     obj->unkE4 = 0;
     obj->unkAC = 100;
     obj->unkB4 = 100;
@@ -95,8 +95,8 @@ void func_8003E1D0(void) {
 }
 
 void func_8003E384(Unk80045164 *obj) {
-    obj->unk94.f18 = func_800437C8(obj->unk94.f18, 200, 2);
-    obj->unk94.f20 = func_800437C8(obj->unk94.f20, 200, 2);
+    obj->unk94.f18 = stepTowards(obj->unk94.f18, 200, 2);
+    obj->unk94.f20 = stepTowards(obj->unk94.f20, 200, 2);
 }
 
 void func_8003E3CC(void) {
@@ -120,7 +120,7 @@ typedef struct {
     PackEntry entries[1];
 } Pack;
 
-void *func_8003E414(void *data, s16 i) {
+void *getPackEntry(void *data, s16 i) {
     Pack *pack = data;
     return (u8 *)pack + pack->entries[i].offset;
 }
@@ -268,7 +268,7 @@ void func_8003E970(void) {
     }
     for (i = data->next; i < end; i++) {
         D_801D70F0[i] = (s32)D_800A33E4;
-        D_800A33E4 = func_8003219C(func_8003E414(file, i), D_800A33E4);
+        D_800A33E4 = func_8003219C(getPackEntry(file, i), D_800A33E4);
     }
     data->next = end;
     if (done) {
@@ -279,7 +279,7 @@ void func_8003E970(void) {
 void func_8003EA9C(void *file) {
     u16 *p;
 
-    D_800A3004 = p = func_8003E414(file, 0);
+    D_800A3004 = p = getPackEntry(file, 0);
     D_800A2F5C = p + 3;
     D_800A79FE = *p;
 }
@@ -309,7 +309,7 @@ typedef struct {
 } MapHdr;
 
 void func_8003EAE0(void *file) {
-    MapHdr *hdr = func_8003E414(file, 3);
+    MapHdr *hdr = getPackEntry(file, 3);
     MapFace *f;
     MapVert *verts;
     GridCell *c;
@@ -380,8 +380,8 @@ void func_8003EAE0(void *file) {
         }
         f->flags = (k << 8) | (f->flags & 0xFF);
         if (f->shade == 0) {
-            f->flags |= (func_8001E9DC(15) << 8) + 4;
-            func_8001E9DC(15);
+            f->flags |= (randRange(15) << 8) + 4;
+            randRange(15);
             f->shade = 0x7F;
             f->flags |= 0x304;
         }
@@ -402,12 +402,12 @@ void func_8003EAE0(void *file) {
 }
 
 void func_8003EEA8(void *file) {
-    Unk80043CC4 *node;
+    PathNode *node;
     u32 count;
     u32 n;
     s16 i;
 
-    D_800A3084 = func_8003E414(file, 1);
+    D_800A3084 = getPackEntry(file, 1);
     count = func_8003E42C(file, 1) >> 5;
     i = 0;
     while (1) {
@@ -444,7 +444,7 @@ void func_8003EF64(void *file) {
     u16 *src;
     s16 i;
 
-    hdr = func_8003E414(file, 4);
+    hdr = getPackEntry(file, 4);
     D_800A3474 = (u8 *)hdr + hdr[0].off;
     D_800A2F1C = (u8 *)hdr + hdr[1].off;
     src = (u16 *)((u8 *)hdr + hdr[2].off);
@@ -663,7 +663,7 @@ void func_8003F9F8(void) {
         func_80040010(D_800A33E4);
         break;
     case 1:
-        D_800A339C = func_800504F0(0x28, func_8003E414(D_800A33E4, 4));
+        D_800A339C = func_800504F0(0x28, getPackEntry(D_800A33E4, 4));
         break;
     case 2:
         if (SpuIsTransferCompleted(0) == 0) {
@@ -673,7 +673,7 @@ void func_8003F9F8(void) {
             D_801D72F0[i] = 0;
         }
         d->unk2 = 0;
-        d->unk24 = func_8003E414(D_800A33E4, 3);
+        d->unk24 = getPackEntry(D_800A33E4, 3);
         D_800A317C->func = func_8003E970;
         break;
     case 3:
@@ -691,8 +691,8 @@ void func_8003F9F8(void) {
         func_8003EEA8(D_800A33E4);
         break;
     case 7:
-        D_800A32B4 = func_8003E414(D_800A33E4, 6);
-        D_800A2FDC = (s32)func_8003E414(D_800A33E4, 7);
+        D_800A32B4 = getPackEntry(D_800A33E4, 6);
+        D_800A2FDC = (s32)getPackEntry(D_800A33E4, 7);
         func_800418DC(D_800A33E4);
         break;
     case 8:
@@ -700,7 +700,7 @@ void func_8003F9F8(void) {
         break;
     case 9:
         d->unk2 = 0;
-        d->unk28 = func_8003E414(D_800A33E4, 8);
+        d->unk28 = getPackEntry(D_800A33E4, 8);
         D_800A3074 = *d->unk28;
         if (D_800A3074 != 0) {
             D_800A301C = 0;
@@ -709,13 +709,13 @@ void func_8003F9F8(void) {
         }
         break;
     case 10:
-        D_800A31B4 = func_8003E414(D_800A33E4, 5);
-        D_800A33E4 = func_8003E414(D_800A33E4, 8);
+        D_800A31B4 = getPackEntry(D_800A33E4, 5);
+        D_800A33E4 = getPackEntry(D_800A33E4, 8);
         *(s32 *)((struct Task *)D_801F7D24)->vals = 0;
         D_800A2FEC = -1;
         D_800A303C = 0;
         D_800A2F54 = 6;
-        func_80021554();
+        removeCurrentTask();
         break;
     }
     d->step++;
@@ -727,7 +727,7 @@ void func_8003FCC8(void) {
     s32 y;
     u8 *pix;
 
-    pix = func_8003E414(D_800A33E4, 3);
+    pix = getPackEntry(D_800A33E4, 3);
     x = 0x280;
     i = 0;
     y = 0x100;
@@ -824,11 +824,11 @@ void func_80040010(void *file) {
     s16 i;
     s16 j;
 
-    data->map = func_8003E414(file, 0);
-    data->hdr = func_8003E414(file, 1);
+    data->map = getPackEntry(file, 0);
+    data->hdr = getPackEntry(file, 1);
     data->unk12 = func_8003E42C(file, 0) >> 5;
     data->unk10 = func_8003E42C(file, 1) >> 7;
-    data->unk20 = func_8003E414(file, 2);
+    data->unk20 = getPackEntry(file, 2);
     data->unk8 = 0x280;
     data->unkA = 0x100;
     data->unkC = 0x2C0;

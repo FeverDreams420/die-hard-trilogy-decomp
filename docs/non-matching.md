@@ -36,11 +36,11 @@ Some functions were written in assembly in the original, so no C compiled with G
 2. Point the `INCLUDE_ASM` line at the new folder and mark the block `// HANDWRITTEN:` instead of `// NON_MATCHING:`. Keep the C version under `#else`, because the port still needs C:
 
 ```c
-// HANDWRITTEN: the original is assembly (src/dh1/asm/func_800292FC.s); the C is for the port
+// HANDWRITTEN: the original is assembly (src/dh1/asm/gteMaxSz3.s); the C is for the port
 #ifndef NON_MATCHING
-INCLUDE_ASM("src/dh1/asm", func_800292FC);
+INCLUDE_ASM("src/dh1/asm", gteMaxSz3);
 #else
-s32 func_800292FC(void) {
+s32 gteMaxSz3(void) {
     ...
 }
 #endif

@@ -47,19 +47,6 @@ typedef struct {
 typedef struct {
     u32 tag;
     u8 r0, g0, b0, code;
-    s32 xy0;
-    u16 uv0;
-    u16 clut;
-    s32 xy1;
-    u32 uv1;
-    s32 xy2;
-    u16 uv2;
-    u16 pad;
-} Unk8002DB90_Prim;
-
-typedef struct {
-    u32 tag;
-    u8 r0, g0, b0, code;
     s16 x0, y0;
     u8 u0, v0;
     u16 clut;
@@ -72,7 +59,7 @@ typedef struct {
     s16 x3, y3;
     u8 u3, v3;
     u16 pad26;
-} Unk80029944_FT4;
+} POLY_FT4;
 
 typedef struct {
     u32 tag;
@@ -109,26 +96,10 @@ typedef struct {
     u32 tag;
     u8 r0, g0, b0, code;
     s16 x0, y0;
-    u16 uv0;
-    u16 clut;
-    s16 x1, y1;
-    u32 uvt1;
-    s16 x2, y2;
-    u16 uv2;
-    u16 pad1E;
-    s16 x3, y3;
-    u16 uv3;
-    u16 pad26;
-} Unk8004EDB0_Prim;
-
-typedef struct {
-    u32 tag;
-    u8 r0, g0, b0, code;
-    s16 x0, y0;
     s16 x1, y1;
     s16 x2, y2;
     s16 x3, y3;
-} Unk80052E88_Prim;
+} POLY_F4;
 
 typedef struct {
     SVECTOR *v[4];
@@ -151,6 +122,6 @@ typedef struct {
     void *prims;
     void *unk2874;
     u8 buf[0xB3B0];
-} Unk800A8078;
+} FrameBuffer;
 
 #endif /* DH1_PRIM_H */

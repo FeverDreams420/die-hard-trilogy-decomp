@@ -11,7 +11,7 @@
 #include "dh1/vec.h"
 #include "dh1/world.h"
 
-extern int func_800296F8(s32 a, s32 b, s32 t);
+extern int lerp12(s32 a, s32 b, s32 t);
 
 void func_80040160(void) {
     Unk8003FD70 *d = (Unk8003FD70 *)D_800A317C->vals;
@@ -77,7 +77,7 @@ typedef struct {
 } Unk800403C8;
 
 void func_800403C8(void) {
-    Unk800403C8 *d = (Unk800403C8 *)func_80021264(func_80040620, 2, 0x38)->data;
+    Unk800403C8 *d = (Unk800403C8 *)createTask(func_80040620, 2, 0x38)->data;
 
     d->pos.vx = 0;
     d->pos.vy = 0x56;
@@ -117,7 +117,7 @@ void func_800403C8(void) {
     D_800A34B4.vx = 0;
     D_800A34B4.vy = D_80080B8C[d->unk2A] * 2;
     D_800A34B4.vz = 0;
-    func_80028E14((Unk8002A35C *)&D_800A34B4, (Unk8002A35C *)&D_800A3194, (Unk8002A35C *)&D_800A3544);
+    func_80028E14((Vec3s *)&D_800A34B4, (Vec3s *)&D_800A3194, (Vec3s *)&D_800A3544);
     D_800A3194.vx = 0;
     D_800A3194.vz = -7000;
     D_800A2A20 = 0x1800;
@@ -162,10 +162,10 @@ void func_80040620(void) {
     SVECTOR sv;
 
     if (D_800A3194.vz > -0x800) {
-        obj->unk32 = func_800437C8(obj->unk32, 2, 1);
+        obj->unk32 = stepTowards(obj->unk32, 2, 1);
         D_800A3194.vx = D_800A3194.vz + 0x800;
     } else {
-        obj->unk32 = func_800437C8(obj->unk32, 0x40, 2);
+        obj->unk32 = stepTowards(obj->unk32, 0x40, 2);
     }
     D_800A3194.vz += obj->unk32;
     if (D_800A3194.vz >= 0) {
@@ -178,8 +178,8 @@ void func_80040620(void) {
         }
         break;
     case 1:
-        obj->unk12 = func_800437C8(obj->unk12, 0x10, 2);
-        obj->unk14 = func_800437C8(obj->unk14, 8, 1);
+        obj->unk12 = stepTowards(obj->unk12, 0x10, 2);
+        obj->unk14 = stepTowards(obj->unk14, 8, 1);
         D_800A2FC4.vy += obj->unk12;
         D_800A2FC4.vz += obj->unk14;
         if (D_800A2FC4.vz > 0x200) {
@@ -191,40 +191,40 @@ void func_80040620(void) {
         break;
     case 2:
         obj->unk10 += obj->unk34;
-        D_800A2FC4.vx = func_800296F8(0, obj->unk36, obj->unk10);
+        D_800A2FC4.vx = lerp12(0, obj->unk36, obj->unk10);
         if (obj->unk10 < 0xC20) {
-            obj->unk34 = func_800437C8(obj->unk34, 0x40, 2);
+            obj->unk34 = stepTowards(obj->unk34, 0x40, 2);
         } else {
-            obj->unk34 = func_800437C8(obj->unk34, 0, 2);
+            obj->unk34 = stepTowards(obj->unk34, 0, 2);
         }
         if (obj->unk10 >= 0x1000) {
             obj->unk10 = 0x1000;
         }
-        obj->unk14 = func_800437C8(obj->unk14, -8, 1);
+        obj->unk14 = stepTowards(obj->unk14, -8, 1);
         D_800A2FC4.vz += obj->unk14;
         if (D_800A2FC4.vz < 0) {
             D_800A2FC4.vz = 0;
         }
-        obj->unk12 = func_800437C8(obj->unk12, 1, 1);
+        obj->unk12 = stepTowards(obj->unk12, 1, 1);
         D_800A2FC4.vy += obj->unk12;
         if (D_800A2FC4.vy >= 0x400) {
             obj->state++;
         }
         break;
     case 3:
-        obj->unk14 = func_800437C8(obj->unk14, -8, 1);
+        obj->unk14 = stepTowards(obj->unk14, -8, 1);
         D_800A2FC4.vz += obj->unk14;
         if (D_800A2FC4.vz < 0) {
             D_800A2FC4.vz = 0;
         }
         obj->rot.vy += obj->unk12;
-        obj->unk12 = func_800437C8(obj->unk12, 0x10, 1);
+        obj->unk12 = stepTowards(obj->unk12, 0x10, 1);
         obj->unk10 += obj->unk34;
-        D_800A2FC4.vx = func_800296F8(0, obj->unk36, obj->unk10);
+        D_800A2FC4.vx = lerp12(0, obj->unk36, obj->unk10);
         if (obj->unk10 < 0xC20) {
-            obj->unk34 = func_800437C8(obj->unk34, 0x40, 2);
+            obj->unk34 = stepTowards(obj->unk34, 0x40, 2);
         } else {
-            obj->unk34 = func_800437C8(obj->unk34, 0, 2);
+            obj->unk34 = stepTowards(obj->unk34, 0, 2);
         }
         if (obj->unk10 >= 0x1000) {
             obj->state++;
@@ -232,7 +232,7 @@ void func_80040620(void) {
         break;
     case 4:
         obj->rot.vy += obj->unk12;
-        obj->unk12 = func_800437C8(obj->unk12, 0x10, 1);
+        obj->unk12 = stepTowards(obj->unk12, 0x10, 1);
         break;
     }
     D_800A2FC4.vy = -D_800A2FC4.vy;

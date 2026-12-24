@@ -11,10 +11,10 @@
 #include "dh1/state.h"
 #include "dh1/vec.h"
 
-extern void func_80053864(s32 x, s32 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
-extern int func_800296F8(s32 a, s32 b, s32 t);
+extern void drawText(s32 x, s32 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
+extern int lerp12(s32 a, s32 b, s32 t);
 void func_80024EA0(Anim *anim, s16 id, s16 time, s16 arg3, s16 blend);
-s16 func_80024EF0(Anim *anim);
+s16 advanceAnim(Anim *anim);
 s16 func_8002501C(void *obj, void *model, s16 fade, s32 shadow, Anim *animp);
 extern struct Task *func_80021358(void (*fn)(), s16 flags, s16 size);
 /* Not volatile here, unlike in end.c (docs/tu-map.md). */
@@ -100,22 +100,22 @@ void func_80062A78(void) {
         D_800A3544.vz = 0;
         D_800A3544.vy = v->seg[i].b;
         func_80043E14(&D_800A3544, &D_800A34B4, &D_800A2F04, &p2);
-        v->seg[i].a = func_800437C8(v->seg[i].a, v->unk2E8, 0x28);
-        v->seg[i].b = func_80043814(v->seg[i].b, rot.vy, 0x20);
+        v->seg[i].a = stepTowards(v->seg[i].a, v->unk2E8, 0x28);
+        v->seg[i].b = stepAngleTowards(v->seg[i].b, rot.vy, 0x20);
         if (v->mode == 2) {
             D_800A3544.vy = rot.vy + 0x800;
         } else {
-            D_800A3544.vy = func_80028B04((Unk8002A35C *)&p1, (Unk8002A35C *)&p2);
+            D_800A3544.vy = angleXZ((Vec3s *)&p1, (Vec3s *)&p2);
         }
-        if (func_8002A35C((Unk8002A35C *)&p1, (Unk8002A35C *)&p2) > 10) {
-            func_80024EA0((Anim *)&v->anim[i], 7, func_80024D64(7), ((s16)func_8001E9DC(0x14) + 0x52) * 3, 8);
+        if (distanceXZ((Vec3s *)&p1, (Vec3s *)&p2) > 10) {
+            func_80024EA0((Anim *)&v->anim[i], 7, func_80024D64(7), ((s16)randRange(0x14) + 0x52) * 3, 8);
         } else {
             D_800A3544.vy = rot.vy + 0x800;
-            func_80024DA8(&v->anim[i], 0, 0, 0, 8);
+            setAnim(&v->anim[i], 0, 0, 0, 8);
         }
         a = &v->anim[i];
-        func_80024EF0((Anim *)a);
-        D_800A3544.vy = v->unk2CE[i] = func_80043814(v->unk2CE[i], D_800A3544.vy, 0xA0);
+        advanceAnim((Anim *)a);
+        D_800A3544.vy = v->unk2CE[i] = stepAngleTowards(v->unk2CE[i], D_800A3544.vy, 0xA0);
         dist = fade;
         func_80024B28((Obj80024D00 *)a, (v->unk2C6[i] - 0x41) % D_800A324C);
         r = func_8002501C(&p2, &D_800A3544, dist, 0, (Anim *)a);
@@ -141,11 +141,11 @@ void func_80062F8C(s16 angle, s16 height) {
     D_800A3544.vz = -0x1130;
     D_800A3544.vy = height;
     func_80043E14(&D_800A34B4, &D_800A3544, &D_800A2F04, &D_800A3194);
-    func_80028E14((Unk8002A35C *)&D_800A2F04, (Unk8002A35C *)&D_800A3194, (Unk8002A35C *)&D_800A2FC4);
+    func_80028E14((Vec3s *)&D_800A2F04, (Vec3s *)&D_800A3194, (Vec3s *)&D_800A2FC4);
     if (height > 1500) {
         height = 1500;
     }
-    D_800A2FC4.vx -= func_800296F8(-0x80, 0x1B8, height);
+    D_800A2FC4.vx -= lerp12(-0x80, 0x1B8, height);
     func_80070FBC(D_800A3334 / 2, D_800A33C4 / 2);
     SetFogNear(0x7D00, 0x100);
     func_80070FDC(0x100);
@@ -219,7 +219,7 @@ void func_800630D0(void) {
         D_800A317C->func = func_800619C8;
         return;
     }
-    func_800545BC(0xA0, 0x40, d->unk320 / 90, 0x800, 0x400, D_800A2A3C, D_800A2A40);
+    drawNumber(0xA0, 0x40, d->unk320 / 90, 0x800, 0x400, D_800A2A3C, D_800A2A40);
     tp = &D_801F7D74;
     *tp = D_800A317C;
     if (D_800A343C[0] & 0x800) {
@@ -237,7 +237,7 @@ void func_800630D0(void) {
         } else {
             d->unk2E8 = -0x12C0;
             d->unk2E0 = 2;
-            func_80024DA8((Anim *)&d->anim0, 4, func_80024D64(4), 0xF6, 8);
+            setAnim((Anim *)&d->anim0, 4, func_80024D64(4), 0xF6, 8);
             if (d->unk2DE != 0) {
                 d->unk2C6[d->unk2DE] = '\0';
                 func_80060C3C((Unk80060C3C_Table *)&D_800A350C->players[D_800A350C->unk1780].unk20, d->unk4, d->unk2C6);
@@ -255,11 +255,11 @@ void func_800630D0(void) {
         }
     }
     if (d->unk2E0 == 1) {
-        func_80053864(0xA0, 0x78, D_8007B4AC, 0x753, 0x708, D_800A2A30, D_800A2A3C);
+        drawText(0xA0, 0x78, D_8007B4AC, 0x753, 0x708, D_800A2A30, D_800A2A3C);
         if (d->unk2E6-- < 0) {
             d->unk2E0 = 0;
-            func_80024DA8((Anim *)&d->anim0, 0x16, 0, 0, 8);
-            func_80024DA8((Anim *)&d->anim0, 0x26, 0, 0, 8);
+            setAnim((Anim *)&d->anim0, 0x16, 0, 0, 8);
+            setAnim((Anim *)&d->anim0, 0x26, 0, 0, 8);
         }
     } else if (d->unk2E0 == 2) {
         d->unk2E2 += 0x20;
@@ -268,9 +268,9 @@ void func_800630D0(void) {
             D_800A317C->func = func_800619C8;
         }
     } else {
-        func_80053864(0xA0, 0x1E, D_8007B4C0, 0x753, 0x400, D_800A2A30, D_800A2A3C);
+        drawText(0xA0, 0x1E, D_8007B4C0, 0x753, 0x400, D_800A2A30, D_800A2A3C);
     }
-    func_80024EF0((Anim *)&d->anim0);
+    advanceAnim((Anim *)&d->anim0);
     rot.vx = 0;
     rot.vz = 0;
     moving = 0;
@@ -279,31 +279,31 @@ void func_800630D0(void) {
         if (d->unk25C < 6) {
             d->unk25C = 6;
         } else {
-            d->unk25C = func_800437C8(d->unk25C, 0x20, 4);
+            d->unk25C = stepTowards(d->unk25C, 0x20, 4);
         }
-        func_80024EF0((Anim *)&d->anim1);
-        func_80024EF0((Anim *)&d->anim2);
+        advanceAnim((Anim *)&d->anim1);
+        advanceAnim((Anim *)&d->anim2);
         d->unk258 += d->unk25C;
-        d->unk25A = func_80043814(d->unk25A, 0xD90, 0x80);
+        d->unk25A = stepAngleTowards(d->unk25A, 0xD90, 0x80);
         func_80024EA0((Anim *)&d->anim1, 7, 0, 0xF6, 8);
     } else if (D_800A32AC[0] & 0x2000) {
         moving = -1;
         if (d->unk25C > -6) {
             d->unk25C = -6;
         } else {
-            d->unk25C = func_800437C8(d->unk25C, -0x20, 4);
+            d->unk25C = stepTowards(d->unk25C, -0x20, 4);
         }
         d->unk258 += d->unk25C;
-        func_80024EF0((Anim *)&d->anim1);
-        func_80024EF0((Anim *)&d->anim2);
-        d->unk25A = func_80043814(d->unk25A, 0x270, 0x80);
+        advanceAnim((Anim *)&d->anim1);
+        advanceAnim((Anim *)&d->anim2);
+        d->unk25A = stepAngleTowards(d->unk25A, 0x270, 0x80);
         func_80024EA0((Anim *)&d->anim1, 7, 0, 0xF6, 8);
     } else {
-        d->unk25C = func_800437C8(d->unk25C, 0, 8);
+        d->unk25C = stepTowards(d->unk25C, 0, 8);
         d->unk258 += d->unk25C;
-        d->unk25A = func_80043814(d->unk25A, -0x80, 0x80);
+        d->unk25A = stepAngleTowards(d->unk25A, -0x80, 0x80);
         func_80024EA0((Anim *)&d->anim1, 8, 0, 0, 8);
-        func_80024EF0((Anim *)&d->anim1);
+        advanceAnim((Anim *)&d->anim1);
     }
     if (moving) {
         u16 *fp = (u16 *)D_800A353C[((Anim *)&d->anim1)->id].p;
@@ -334,7 +334,7 @@ void func_800630D0(void) {
             }
         }
     }
-    d->unk2 = func_800437C8(d->unk2, 0x800, 0x40);
+    d->unk2 = stepTowards(d->unk2, 0x800, 0x40);
     delta = (s32)(((u16)d->unk0 - (u16)d->unk258 - d->unk2DE * 50) << 20) >> 20;
     if (delta != 0) {
         step = delta >> 3;
@@ -396,12 +396,12 @@ void func_800630D0(void) {
                 func_800620A8(&v, i + 0x41, d->unk25E[i], D_800A3344, -on);
             }
             if (d->unk2AC[i] != 0) {
-                d->unk2EA[i] = func_800437C8(d->unk2EA[i], func_80061A30(((Anim *)&d->anim0)->id) / 2, 0x300);
+                d->unk2EA[i] = stepTowards(d->unk2EA[i], func_80061A30(((Anim *)&d->anim0)->id) / 2, 0x300);
                 if (d->unk2EA[i] == func_80061A30(((Anim *)&d->anim0)->id) / 2) {
                     d->unk2AC[i] = 0;
                 }
             } else {
-                d->unk2EA[i] = func_800437C8(d->unk2EA[i], 0, 0x200);
+                d->unk2EA[i] = stepTowards(d->unk2EA[i], 0, 0x200);
             }
         }
     } while (i-- != 0);
@@ -430,10 +430,10 @@ void func_800630D0(void) {
         if (d->unk2DE != 0) {
             n = --d->unk2DE;
             func_80061FF4(d->unk2C6[n], d->unk218[n].unk0, d->unk218[n].unk2);
-            sound[0] = (s16)func_8001E9DC(3) + 0x29;
+            sound[0] = (s16)randRange(3) + 0x29;
             sound[1] = 0x3FFF;
             sound[2] = 0x400;
-            sound[3] = (s16)func_8001E9DC(0xC0) + 0x3A0;
+            sound[3] = (s16)randRange(0xC0) + 0x3A0;
             sound[4] = 0;
             sound[5] = 0;
             func_8004FB78(sound);
@@ -472,15 +472,15 @@ void func_80063C60(void) {
     p->unk0 += p->unk4;
     p->unk2 += p->unk6;
     if (p->unkC-- < 0) {
-        p->unkC = func_8001E9DC(0x20);
-        p->unkA = func_8001E9DC(0x80) - 0x40;
-        p->unk8 = func_8001E9DC(0xC4E);
+        p->unkC = randRange(0x20);
+        p->unkA = randRange(0x80) - 0x40;
+        p->unk8 = randRange(0xC4E);
     }
-    p->unk6 = func_800437C8(p->unk6, p->unkA, 1);
+    p->unk6 = stepTowards(p->unk6, p->unkA, 1);
     if (p->unk0 < p->unk8) {
-        p->unk4 = func_800437C8(p->unk4, 0x40, 2);
+        p->unk4 = stepTowards(p->unk4, 0x40, 2);
     } else {
-        p->unk4 = func_800437C8(p->unk4, -0x40, 2);
+        p->unk4 = stepTowards(p->unk4, -0x40, 2);
     }
 }
 
@@ -491,7 +491,7 @@ void func_80063D8C(void) {
     p->unk8 = 0x500;
     p->unk4 = 0;
     p->unk6 = 0x20;
-    p->unkC = func_8001E9DC(0x20);
+    p->unkC = randRange(0x20);
     D_800A317C->func = func_80063C60;
 }
 
@@ -508,21 +508,21 @@ void func_80063E0C(void) {
 
     *(s16 *)((u8 *)d + 0x320) = 3600;
     D_801F7D74 = D_800A317C;
-    func_80021264(func_80063D8C, 3, 0xE);
+    createTask(func_80063D8C, 3, 0xE);
     func_80024D00((Obj80024D00 *)&d->anim0);
     func_80024B28((Obj80024D00 *)&d->anim0, 1);
-    func_80024DA8(&d->anim0, 0x16, 0, 0, 8);
-    func_80024DA8(&d->anim0, 0x26, 0, 0, 8);
+    setAnim(&d->anim0, 0x16, 0, 0, 8);
+    setAnim(&d->anim0, 0x26, 0, 0, 8);
     i = 7;
     do {
         func_80024D00((Obj80024D00 *)&d->anims[i]);
         func_80024B28((Obj80024D00 *)&d->anims[i], 1);
-        func_80024DA8(&d->anims[i], 0x16, 0, 0xF6, 8);
-        func_80024DA8(&d->anim0, 0x26, 0, 0, 8);
+        setAnim(&d->anims[i], 0x16, 0, 0xF6, 8);
+        setAnim(&d->anim0, 0x26, 0, 0, 8);
     } while (i--);
     func_80024D00((Obj80024D00 *)&d->anim1);
     func_80024B28((Obj80024D00 *)&d->anim1, 0);
-    func_80024DA8(&d->anim1, 4, func_80024D64(4), 0xF6, 8);
+    setAnim(&d->anim1, 4, func_80024D64(4), 0xF6, 8);
     d->unk25A = -0x80;
     d->unk0 = 0x800;
     d->unk258 = 0x800;

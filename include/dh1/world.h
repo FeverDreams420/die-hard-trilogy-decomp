@@ -118,7 +118,7 @@ typedef struct {
     s16 unk1A;
     s16 unk1C;
     s16 unk1E;
-} Unk80043CC4;
+} PathNode;
 
 typedef struct {
     s16 unk0;

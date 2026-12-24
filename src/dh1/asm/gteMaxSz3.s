@@ -1,9 +1,9 @@
-/* func_800292FC: Return the largest of SZ1, SZ2, SZ3 >> 3 (ordering-table depth).
+/* gteMaxSz3: Return the largest of SZ1, SZ2, SZ3 >> 3 (ordering-table depth).
  *
  * Hand-written: the three mfc2 reads follow each other with no load-delay
  * nop, which GCC and ASPSX always put there.
  */
-glabel func_800292FC
+glabel gteMaxSz3
     mfc2       $v0, $17
     mfc2       $t1, $18
     mfc2       $t2, $19
@@ -20,4 +20,4 @@ glabel func_800292FC
   .L8002932C:
     jr         $ra
      sra       $v0, $v0, 3
-endlabel func_800292FC
+endlabel gteMaxSz3

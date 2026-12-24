@@ -16,12 +16,12 @@
 #include "dh1/vec.h"
 #include "dh1/world.h"
 
-extern void func_80053864(s32 x, s32 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
+extern void drawText(s32 x, s32 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
 extern int CdControlB(unsigned char com, unsigned char *param, unsigned char *result);
-void func_80021554(void);
+void removeCurrentTask(void);
 extern MATRIX *func_80023660(SVECTOR *r, MATRIX *m);
-extern int func_800296F8(s32 a, s32 b, s32 t);
-s16 func_80024EF0(Anim *anim);
+extern int lerp12(s32 a, s32 b, s32 t);
+s16 advanceAnim(Anim *anim);
 void func_80042538(Obj *o);
 extern s16 func_80043D68(s16 from, s16 to, s16 arg2);
 extern void func_8003E384(Unk80045164 *obj);
@@ -163,7 +163,7 @@ extern void func_80065F10(Unk80065B74 *leader, s16 circle);
 void func_80064088(void) {
     Unk80064088 *obj = (Unk80064088 *)D_800A317C->vals;
     Unk80056ADC *path = D_801F7D70->unk1C;
-    Unk8002A35C pos;
+    Vec3s pos;
     VECTOR unused;
     SVECTOR d;
     s32 sound[6];
@@ -171,8 +171,8 @@ void func_80064088(void) {
     s32 z;
     s16 tmp;
     Unk80064088_Route *route;
-    Unk8002A35C *target;
-    Unk80043CC4 *node;
+    Vec3s *target;
+    PathNode *node;
     s16 dist;
     s16 circle;
     s32 step;
@@ -185,11 +185,11 @@ void func_80064088(void) {
     D_800A61B0[9] = -1;
     route = &obj->route;
     if (D_801F7D50.unk0 == NULL) {
-        target = (Unk8002A35C *)D_801F7D44->vals;
+        target = (Vec3s *)D_801F7D44->vals;
     } else {
-        target = (Unk8002A35C *)D_801F7D50.unk0->vals;
+        target = (Vec3s *)D_801F7D50.unk0->vals;
     }
-    func_8002A270((Unk8002A35C *)obj, 4);
+    func_8002A270((Vec3s *)obj, 4);
     dist = 0;
     if (route->wait != 0) {
         route->wait--;
@@ -198,16 +198,16 @@ void func_80064088(void) {
     }
     switch (route->mode) {
     case 0:
-        tmp = func_80056B8C((Unk8002A35C *)obj, obj->unk10C);
+        tmp = func_80056B8C((Vec3s *)obj, obj->unk10C);
         if (tmp != -1) {
-            obj->unkEA = (s16)func_8001E9DC(20) + 40;
+            obj->unkEA = (s16)randRange(20) + 40;
             obj->unk10E = 10;
             route->mode = 3;
             route->unk12 = 5;
-            obj->unk22 = func_80028B04((Unk8002A35C *)&path->pos[tmp], (Unk8002A35C *)obj) & 0xFFF;
+            obj->unk22 = angleXZ((Vec3s *)&path->pos[tmp], (Vec3s *)obj) & 0xFFF;
         } else {
             dist = func_80043B6C(&pos, obj);
-            obj->unk22 = func_80028B04(&pos, (Unk8002A35C *)obj) & 0xFFF;
+            obj->unk22 = angleXZ(&pos, (Vec3s *)obj) & 0xFFF;
         }
         break;
     case 1:
@@ -218,13 +218,13 @@ void func_80064088(void) {
         pos.x = target->x + (d.vx << 10) / dist;
         pos.y = target->y + (d.vy << 10) / dist;
         pos.z = target->z + (d.vz << 10) / dist;
-        obj->unk22 = func_80028B04(&pos, (Unk8002A35C *)obj) & 0xFFF;
+        obj->unk22 = angleXZ(&pos, (Vec3s *)obj) & 0xFFF;
         break;
     case 2:
         pos.x = target->x;
         pos.y = target->y;
         pos.z = target->z;
-        obj->unk22 = func_80028B04(&pos, (Unk8002A35C *)obj) & 0xFFF;
+        obj->unk22 = angleXZ(&pos, (Vec3s *)obj) & 0xFFF;
         break;
     case 3:
         route->unk12 = 5;
@@ -245,10 +245,10 @@ void func_80064088(void) {
         circle = -(route->mode != 2);
     }
     func_80065F10((Unk80065B74 *)obj, circle);
-    obj->rot.vy = func_80043814(obj->rot.vy, obj->unk22, 0x80) & 0xFFF;
+    obj->rot.vy = stepAngleTowards(obj->rot.vy, obj->unk22, 0x80) & 0xFFF;
     if (route->mode != 2) {
         if ((dist > 0x600 && obj->unkEA == 0) || (obj->unkDA > 90 && obj->unkEA == 0)) {
-            obj->unkEA = (s16)func_8001E9DC(20) + 50;
+            obj->unkEA = (s16)randRange(20) + 50;
             obj->unkD4 = 0;
             obj->unkDA = 0;
             obj->unkE8++;
@@ -277,9 +277,9 @@ void func_80064088(void) {
             obj->unk8 = obj->x;
             obj->unkA = obj->y;
             obj->unkC = obj->z;
-            func_80024EF0(&obj->anim);
+            advanceAnim(&obj->anim);
             step = (dist << 12) / 1536;
-            step = func_800296F8(obj->anim.unk6 * 4, 1, step);
+            step = lerp12(obj->anim.unk6 * 4, 1, step);
             if (step < 0) {
                 step = 0;
             }
@@ -296,16 +296,16 @@ void func_80064088(void) {
             } else {
                 obj->unkD4 = 0;
                 obj->unkDA = 0;
-                obj->unkEA = (s16)func_8001E9DC(20) + 40;
+                obj->unkEA = (s16)randRange(20) + 40;
                 if (obj->unkD8 == obj->unkDC) {
                     switch (route->unk18) {
                     case 1:
-                        obj->unkDC = func_80043C60(obj->unkD8);
+                        obj->unkDC = randomPathNode(obj->unkD8);
                         break;
                     case 2:
                     case 5:
                         if (D_801F7D50.unk0 == NULL) {
-                            obj->unkDC = func_80043C60(obj->unkD8);
+                            obj->unkDC = randomPathNode(obj->unkD8);
                         } else {
                             obj->unkDC = func_80039458((Unk80045164 *)target);
                         }
@@ -328,14 +328,14 @@ void func_80064088(void) {
         obj->unkE2++;
     }
     if (obj->unkE2 < 0) {
-        obj->unkE2 = (s16)func_8001E9DC(10) + 10;
-        diff = func_80028B04(target, (Unk8002A35C *)obj);
+        obj->unkE2 = (s16)randRange(10) + 10;
+        diff = angleXZ(target, (Vec3s *)obj);
         tmp = diff;
         diff -= (u16)obj->rot.vy + (u16)obj->unk104;
         diff = (diff << 20) >> 20;
         tmp = diff;
         if (ABS(diff) < obj->unk10A) {
-            if (func_80042DD0((Unk8002A35C *)obj, target, 0)) {
+            if (func_80042DD0((Vec3s *)obj, target, 0)) {
                 switch (route->mode) {
                 case 0:
                     route->mode = 1;
@@ -345,7 +345,7 @@ void func_80064088(void) {
                     if (route->unk18 == 5) {
                         lim = 0x800;
                     }
-                    if (func_8002A35C(target, (Unk8002A35C *)obj) < lim) {
+                    if (distanceXZ(target, (Vec3s *)obj) < lim) {
                         route->mode = 2;
                     }
                     break;
@@ -354,7 +354,7 @@ void func_80064088(void) {
                     if (route->unk18 == 5) {
                         lim = 0xC00;
                     }
-                    if (func_8002A35C(target, (Unk8002A35C *)obj) > lim) {
+                    if (distanceXZ(target, (Vec3s *)obj) > lim) {
                         route->mode = 1;
                     } else if (route->unk16 == 0) {
                         D_800A317C->saved = D_800A317C->func;
@@ -367,17 +367,17 @@ void func_80064088(void) {
                 switch (route->unk18) {
                 case 1:
                     obj->unkD4 = 0;
-                    obj->unkEA = (s16)func_8001E9DC(20) + 40;
+                    obj->unkEA = (s16)randRange(20) + 40;
                     obj->unkDA = 0;
                     obj->unkD6 = func_80039458((Unk80045164 *)obj);
-                    obj->unkDC = func_80043C60(obj->unkD6);
+                    obj->unkDC = randomPathNode(obj->unkD6);
                     obj->unkD8 = func_80043770(obj->unkD6, obj->unkDC);
                     route->mode = 0;
                     break;
                 case 2:
                 case 5:
                     obj->unkD4 = 0;
-                    obj->unkEA = (s16)func_8001E9DC(20) + 40;
+                    obj->unkEA = (s16)randRange(20) + 40;
                     obj->unkDA = 0;
                     obj->unkD6 = func_80039458((Unk80045164 *)obj);
                     obj->unkDC = func_80039458((Unk80045164 *)target);
@@ -386,10 +386,10 @@ void func_80064088(void) {
                     break;
                 case 3:
                     obj->unkD4 = 0;
-                    obj->unkEA = (s16)func_8001E9DC(20) + 40;
+                    obj->unkEA = (s16)randRange(20) + 40;
                     obj->unkDA = 0;
                     obj->unkD6 = func_80039458((Unk80045164 *)obj);
-                    next = route->path[(s16)func_8001E9DC(route->count)];
+                    next = route->path[(s16)randRange(route->count)];
                     obj->unkDC = next;
                     obj->unkD8 = func_80043770(obj->unkD6, next);
                     route->mode = 0;
@@ -419,9 +419,9 @@ void func_80064088(void) {
     D_800A326C = z;
     if (z > 8 && z < D_800A2A22 + 0x200) {
         D_800A3104 = D_800A326C;
-        dist = func_800296F8(0xC00, 0x600, z * 4);
-        func_80053864(sxy[0], sxy[1], "BOSS", (s16)dist,
-                      (s16)func_800296F8(0x600, 0x300, D_800A326C * 4), D_800A2A3C, D_800A2A40);
+        dist = lerp12(0xC00, 0x600, z * 4);
+        drawText(sxy[0], sxy[1], "BOSS", (s16)dist,
+                      (s16)lerp12(0x600, 0x300, D_800A326C * 4), D_800A2A3C, D_800A2A40);
     }
     route->unk12 = 0;
     if (route->unk14 != 0) {
@@ -532,7 +532,7 @@ void func_80064D80(void) {
         sub->unk1C = 0;
         sub->unk1E = 1;
         sub->unk20 = 0;
-        obj->unkDC = func_80043C60(obj->unkD6);
+        obj->unkDC = randomPathNode(obj->unkD6);
         break;
     case 12:
         anim = 11;
@@ -544,7 +544,7 @@ void func_80064D80(void) {
         f4 = 3;
         f5 = 0;
         if (D_801F7D50.unk0 == NULL) {
-            obj->unkDC = func_80043C60(obj->unkD6);
+            obj->unkDC = randomPathNode(obj->unkD6);
         } else {
             obj->unkDC = func_80039458(tv);
         }
@@ -558,7 +558,7 @@ void func_80064D80(void) {
         sub->unk20 = 5;
         f4 = 2;
         f5 = 0;
-        obj->unkDC = func_80043C60(obj->unkD6);
+        obj->unkDC = randomPathNode(obj->unkD6);
         break;
     case 16:
         e = sub->unk0;
@@ -591,7 +591,7 @@ void func_80064D80(void) {
         sub->unk20 = 6;
         f2 = 10;
         f5 = 0;
-        obj->unkDC = func_80043C60(obj->unkD6);
+        obj->unkDC = randomPathNode(obj->unkD6);
         break;
     }
     func_80065B74((Unk80065B74 *)obj, anim, f2, f4, f5);
@@ -604,7 +604,7 @@ void func_80064D80(void) {
     sub->unk4 = 30;
     obj->unkAC = 140;
     obj->unkB4 = 140;
-    obj->unkE2 = func_8001E9DC(20) + 20;
+    obj->unkE2 = randRange(20) + 20;
     obj->unkE4 = 0;
     obj->unkD8 = func_80043770(obj->unkD6, obj->unkDC);
     D_800A328C = -1;
@@ -734,21 +734,21 @@ void func_80065110(void) {
     Unk80065110_Leader *leader = obj->sub.leader;
     Unk80065110_Sub *sub = &obj->sub;
     Unk80065110_LeaderSub *lsub;
-    Unk80043CC4 *node;
+    PathNode *node;
     SVECTOR unused;
     SVECTOR at;
-    Unk8002A35C pos;
+    Vec3s pos;
     s32 tmp;
     s32 dist;
     s16 step;
     s16 a;
 
     func_8003E384((Unk80045164 *)obj);
-    func_8002A270((Unk8002A35C *)obj, 4);
+    func_8002A270((Vec3s *)obj, 4);
     if (D_801F7D58 == NULL) {
-        obj->unkDC = func_80043C60(-1);
+        obj->unkDC = randomPathNode(-1);
         obj->unkD8 = func_80043770(obj->unkD6, obj->unkDC);
-        obj->unkE2 = func_8001E9DC(20) + 20;
+        obj->unkE2 = randRange(20) + 20;
         obj->unkE4 = 0;
         obj->unk28 = 7;
         obj->sub.unk0 = 0;
@@ -760,43 +760,43 @@ void func_80065110(void) {
         func_8003146C((Unk8003146C *)obj);
         obj->unk2 = func_80023E80(obj, &tmp, &tmp);
         func_80031320((Unk80045164 *)obj);
-        func_80024DA8(&obj->anim, D_8007C560[obj->unkF4], -1, 0x52, 4);
+        setAnim(&obj->anim, D_8007C560[obj->unkF4], -1, 0x52, 4);
         return;
     }
     lsub = &leader->sub;
     switch (obj->sub.state) {
     case 0:
-        obj->unk12 = func_80043814(obj->unk12, obj->sub.angle, 0x50) & 0xFFF;
+        obj->unk12 = stepAngleTowards(obj->unk12, obj->sub.angle, 0x50) & 0xFFF;
         if (leader->sub.unk12 == 0 && leader->sub.state != 2) {
-            func_80024DA8(&obj->anim, D_8007C560[obj->unkF4], 0, 0x52, 8);
+            setAnim(&obj->anim, D_8007C560[obj->unkF4], 0, 0x52, 8);
             obj->sub.state = 1;
         } else if (sub->unk1A != 0 && lsub->state == 2) {
-            func_80024DA8(&obj->anim, D_8007C560[obj->unkF4], 0, 0x52, 8);
+            setAnim(&obj->anim, D_8007C560[obj->unkF4], 0, 0x52, 8);
             sub->state = 1;
         }
-        func_80024EF0(&obj->anim);
+        advanceAnim(&obj->anim);
         break;
     case 1:
         pos.x = leader->x + ((D_800854C0[obj->sub.angle & 0xFFF] * obj->sub.radius) >> 12);
         pos.y = leader->y;
         pos.z = leader->z + ((D_800854C0[(obj->sub.angle + 0x400) & 0xFFF] * obj->sub.radius) >> 12);
-        dist = func_8002A35C((Unk8002A35C *)obj, &pos);
-        a = func_80028B04(&pos, (Unk8002A35C *)obj) & 0xFFF;
+        dist = distanceXZ((Vec3s *)obj, &pos);
+        a = angleXZ(&pos, (Vec3s *)obj) & 0xFFF;
         obj->unk22 = a;
-        obj->unk12 = func_80043814(obj->unk12, a, 0xA0) & 0xFFF;
+        obj->unk12 = stepAngleTowards(obj->unk12, a, 0xA0) & 0xFFF;
         if (obj->sub.radius + 0x200 < dist) {
             obj->unkD6 = func_80039458((Unk80045164 *)obj);
             obj->unkDC = leader->unkD8;
             obj->unkD8 = func_80043770(obj->unkD6, obj->unkDC);
             obj->unkD4 = 0;
-            obj->unkEA = func_8001E9DC(20) + 50;
+            obj->unkEA = randRange(20) + 50;
             obj->unkDA = 0;
-            obj->sub.unk4 = func_8001E9DC(20) + 90;
+            obj->sub.unk4 = randRange(20) + 90;
             obj->sub.unk1C = -1;
             obj->sub.state = 2;
             obj->sub.unkA = 0;
         }
-        obj->anim.unk6 = func_800296F8(0x84, 0x108, dist * 4);
+        obj->anim.unk6 = lerp12(0x84, 0x108, dist * 4);
         if (obj->anim.unk6 > 300) {
             obj->anim.unk6 = 300;
         }
@@ -810,7 +810,7 @@ void func_80065110(void) {
         obj->unk8 = obj->unk0;
         obj->unkA = obj->unk2;
         obj->unkC = obj->unk4;
-        func_80024EF0(&obj->anim);
+        advanceAnim(&obj->anim);
         if (leader->sub.state == 2) {
             if (obj->sub.unk1A != 0) {
                 if (dist < 0x200) {
@@ -819,7 +819,7 @@ void func_80065110(void) {
                     return;
                 }
             } else {
-                func_80024DA8(&obj->anim, D_8007C550[obj->unkF4], 0, 0x52, 8);
+                setAnim(&obj->anim, D_8007C550[obj->unkF4], 0, 0x52, 8);
                 obj->sub.state = 0;
             }
         }
@@ -828,11 +828,11 @@ void func_80065110(void) {
         pos.x = leader->x + ((D_800854C0[obj->sub.angle & 0xFFF] * obj->sub.radius) >> 12);
         pos.y = leader->y;
         pos.z = leader->z + ((D_800854C0[(obj->sub.angle + 0x400) & 0xFFF] * obj->sub.radius) >> 12);
-        func_8004379C(obj->unkD8, &at);
-        dist = func_8002A35C((Unk8002A35C *)obj, (Unk8002A35C *)&at);
-        a = func_80028B04((Unk8002A35C *)&at, (Unk8002A35C *)obj) & 0xFFF;
+        getPathNodePos(obj->unkD8, &at);
+        dist = distanceXZ((Vec3s *)obj, (Vec3s *)&at);
+        a = angleXZ((Vec3s *)&at, (Vec3s *)obj) & 0xFFF;
         obj->unk22 = a;
-        obj->unk12 = func_80043814(obj->unk12, a, 0xA0) & 0xFFF;
+        obj->unk12 = stepAngleTowards(obj->unk12, a, 0xA0) & 0xFFF;
         leader->sub.unk12++;
         if (obj->unkEA != 0) {
             obj->unkEA--;
@@ -842,18 +842,18 @@ void func_80065110(void) {
             obj->unkDC = leader->unkD8;
             obj->unkD8 = func_80043770(obj->unkD6, func_80043CC4(obj->unkD8));
             obj->unkD4 = 0;
-            obj->unkEA = func_8001E9DC(20) + 50;
+            obj->unkEA = randRange(20) + 50;
             obj->unkDA = 0;
-            sub->unk4 = func_8001E9DC(20) + 90;
+            sub->unk4 = randRange(20) + 90;
             if (++sub->unkA >= 2) {
-                func_80024DA8(&obj->anim, D_8007C550[obj->unkF4], 0, 0x52, 8);
+                setAnim(&obj->anim, D_8007C550[obj->unkF4], 0, 0x52, 8);
                 sub->state = 3;
-                sub->unkC = func_8001E9DC(30) + 15;
+                sub->unkC = randRange(30) + 15;
             }
             break;
         }
         if (obj->unk12 == obj->unk22) {
-            obj->anim.unk6 = func_800296F8(0x84, 0x108, dist * 4);
+            obj->anim.unk6 = lerp12(0x84, 0x108, dist * 4);
             if (obj->sub.unk6 < obj->anim.unk6) {
                 obj->anim.unk6 = obj->sub.unk6;
             }
@@ -867,8 +867,8 @@ void func_80065110(void) {
             obj->unk8 = obj->unk0;
             obj->unkA = obj->unk2;
             obj->unkC = obj->unk4;
-            func_80024EF0(&obj->anim);
-            step = func_800296F8(obj->anim.unk6 * 4, 1, (s16)((dist << 12) / 1536));
+            advanceAnim(&obj->anim);
+            step = lerp12(obj->anim.unk6 * 4, 1, (s16)((dist << 12) / 1536));
             if (step < 0) {
                 step = 0;
             }
@@ -876,12 +876,12 @@ void func_80065110(void) {
         } else {
             step = 0;
         }
-        if (func_8002A35C((Unk8002A35C *)obj, (Unk8002A35C *)leader) < 0x180) {
+        if (distanceXZ((Vec3s *)obj, (Vec3s *)leader) < 0x180) {
             sub->unk1C = 0;
             sub->state = 1;
             obj->unkDA = 0;
-            sub->unk4 = func_8001E9DC(20) + 90;
-            obj->unkEA = func_8001E9DC(20) + 50;
+            sub->unk4 = randRange(20) + 90;
+            obj->unkEA = randRange(20) + 50;
             if (sub->unk1E != 0) {
                 func_80065094((Unk80065094_Owner *)lsub, (Unk80065094_Obj *)obj);
             }
@@ -897,9 +897,9 @@ void func_80065110(void) {
                 obj->unkDA++;
             } else {
                 obj->unkD4 = 0;
-                obj->unkEA = func_8001E9DC(20) + 50;
+                obj->unkEA = randRange(20) + 50;
                 obj->unkDA = 0;
-                sub->unk4 = func_8001E9DC(20) + 90;
+                sub->unk4 = randRange(20) + 90;
                 obj->unkDC = func_80039458((Unk80045164 *)leader);
                 if (obj->unkD8 == obj->unkDC) {
                     sub->unk1C = 0;
@@ -914,11 +914,11 @@ void func_80065110(void) {
         }
         break;
     case 3:
-        func_80024EF0(&obj->anim);
+        advanceAnim(&obj->anim);
         if (--obj->sub.unkC == 0) {
             obj->sub.state = 2;
             obj->sub.unkA = 0;
-            func_80024DA8(&obj->anim, D_8007C560[obj->unkF4], 0, 0x52, 8);
+            setAnim(&obj->anim, D_8007C560[obj->unkF4], 0, 0x52, 8);
         }
         break;
     }
@@ -951,7 +951,7 @@ void func_80065B74(Unk80065B74 *parent, s16 anim, s16 f2, s16 f4, s16 f102) {
     s16 j;
 
     do {
-        t = func_80021264(func_80065110, 1, 0x164);
+        t = createTask(func_80065110, 1, 0x164);
         if (t == NULL) {
             return;
         }
@@ -966,8 +966,8 @@ void func_80065B74(Unk80065B74 *parent, s16 anim, s16 f2, s16 f4, s16 f102) {
         obj->unk130 = 0;
         obj->unk132 = 0;
         obj->unk116 = 1;
-        obj->unk118 = func_8001E9DC(20) + 90;
-        obj->unk11A = func_8001E9DC(40) + 280;
+        obj->unk118 = randRange(20) + 90;
+        obj->unk11A = randRange(40) + 280;
         obj->x = parent->x + ((D_800854C0[obj->angle & 0xFFF] * obj->radius) >> 12);
         obj->y = parent->y;
         obj->z = parent->z + ((D_800854C0[(obj->angle + 0x400) & 0xFFF] * obj->radius) >> 12);
@@ -986,7 +986,7 @@ void func_80065B74(Unk80065B74 *parent, s16 anim, s16 f2, s16 f4, s16 f102) {
         obj->unkC = obj->z;
         obj->unk112 = obj->unk12;
         obj->unk8 = obj->x;
-        obj->anim.time = (s16)func_8001E9DC(0x1000);
+        obj->anim.time = (s16)randRange(0x1000);
         obj->anim.unk6 = 0xA4;
         obj->anim.id = 0;
         obj->anim.unk16 = 0;
@@ -1028,8 +1028,8 @@ void func_80065B74(Unk80065B74 *parent, s16 anim, s16 f2, s16 f4, s16 f102) {
         obj->unkF8[1] = 100;
         obj->unkF8[2] = 100;
         func_80024D00((Obj80024D00 *)&obj->anim);
-        func_80024DA8(&obj->anim, 8, 0, 0xA4, 4);
-        func_80024DA8(&obj->anim, D_8007C560[obj->unkF4], 0, 0xA4, 4);
+        setAnim(&obj->anim, 8, 0, 0xA4, 4);
+        setAnim(&obj->anim, D_8007C560[obj->unkF4], 0, 0xA4, 4);
         func_80024B28((Obj80024D00 *)&obj->anim, anim);
         obj->unkDE = 0;
         obj->unkE0 = 0;
@@ -1037,7 +1037,7 @@ void func_80065B74(Unk80065B74 *parent, s16 anim, s16 f2, s16 f4, s16 f102) {
         obj->unk15C = 0;
         obj->unk15E = 0;
         obj->unk15A = 0;
-        obj->unkEA = func_8001E9DC(20) + 50;
+        obj->unkEA = randRange(20) + 50;
     } while (i--);
 }
 
@@ -1052,7 +1052,7 @@ void func_80065F10(Unk80065B74 *leader, s16 circle) {
     Unk80065B74 *e;
     Unk80065B74 *t;
     Unk80065B74 *m;
-    Unk8002A35C *player;
+    Vec3s *player;
     s16 angle;
     s16 ca;
     s16 step;
@@ -1072,11 +1072,11 @@ void func_80065F10(Unk80065B74 *leader, s16 circle) {
     Unk80065F10_Sub *sub = (Unk80065F10_Sub *)&leader->pad114;
 
     if (D_801F7D50.unk0 == NULL) {
-        player = (Unk8002A35C *)D_801F7D44->vals;
+        player = (Vec3s *)D_801F7D44->vals;
     } else {
-        player = (Unk8002A35C *)D_801F7D50.unk0->vals;
+        player = (Vec3s *)D_801F7D50.unk0->vals;
     }
-    angle = (0x800 - func_80028B04((Unk8002A35C *)leader, player)) & 0xFFF;
+    angle = (0x800 - angleXZ((Vec3s *)leader, player)) & 0xFFF;
     rot.vx = 0;
     rot.vy = 0;
     rot.vz = 0;
@@ -1116,7 +1116,7 @@ void func_80065F10(Unk80065B74 *leader, s16 circle) {
                 if (e->unk116 == 2) {
                     e->angle = ca;
                 } else {
-                    e->angle = func_80043814(e->angle, ca, 0xC0);
+                    e->angle = stepAngleTowards(e->angle, ca, 0xC0);
                     ca = (ca + 0x800) & 0xFFF;
                 }
             }
@@ -1149,17 +1149,17 @@ void func_80065F10(Unk80065B74 *leader, s16 circle) {
                 } else {
                     e->unk12E = 0;
                     if (circle && e->unk116 != 2) {
-                        e->radius = func_800437C8(e->radius, dist, 0x50);
+                        e->radius = stepTowards(e->radius, dist, 0x50);
                         if (n & 1) {
                             dist += 0x140;
                         }
                         n++;
                     } else if ((s16)func_800436E4((SVECTOR *)&((Unk80065B74 *)D_801D20CC[i])->unk94, 0x100) || alive < 4) {
-                        es->radius = func_800437C8(es->radius, 0x140, 0x50);
+                        es->radius = stepTowards(es->radius, 0x140, 0x50);
                     } else {
-                        es->radius = func_800437C8(es->radius, 0x200, 0x10);
+                        es->radius = stepTowards(es->radius, 0x200, 0x10);
                     }
-                    d = func_8002A35C(player, (Unk8002A35C *)D_801D20CC[i]);
+                    d = distanceXZ(player, (Vec3s *)D_801D20CC[i]);
                     if (d < best) {
                         best = d;
                         nearest = i;
@@ -1213,9 +1213,9 @@ void func_80066474(void) {
     SVECTOR unused[2];
 
     if (D_801F7D58 == NULL) {
-        obj->unkDC = func_80043C60(-1);
+        obj->unkDC = randomPathNode(-1);
         obj->unkD8 = func_80043770(obj->unkD6, obj->unkDC);
-        obj->unkE2 = func_8001E9DC(20) + 20;
+        obj->unkE2 = randRange(20) + 20;
         obj->unkE4 = 0;
         obj->unk28 = 7;
         obj->unk114 = 0;
@@ -1226,19 +1226,19 @@ void func_80066474(void) {
         other = (Unk80066474 *)D_801F7D58->vals;
         obj->unk128 = 0x180;
         obj->unk124 = other;
-        obj->unk12A = (s16)func_8001E9DC(5) * 819;
+        obj->unk12A = (s16)randRange(5) * 819;
         obj->unk12C = 0;
         obj->unkDC = other->unkD8;
         obj->unkD8 = func_80043770(obj->unkD6, obj->unkDC);
         obj->unkD4 = 0;
-        obj->unkEA = func_8001E9DC(20) + 50;
+        obj->unkEA = randRange(20) + 50;
         obj->unkDA = 0;
-        obj->unk118 = func_8001E9DC(20) + 90;
+        obj->unk118 = randRange(20) + 90;
         obj->unk130 = -1;
         obj->unk132 = -1;
         obj->unk116 = 1;
-        obj->unk11A = func_8001E9DC(40) + 280;
-        obj->unkE2 = func_8001E9DC(10) + 10;
+        obj->unk11A = randRange(40) + 280;
+        obj->unkE2 = randRange(10) + 10;
         D_800A317C->func = func_80065110;
     }
 }
@@ -1258,9 +1258,9 @@ void func_800665E8(void) {
     obj->unk12 = speed[0];
     obj->unkD8 = func_80043770(obj->unkD6, obj->unkDC);
     obj->unkDA = func_80043D68(obj->unkD6, obj->unkD8, obj->unkD2);
-    obj->unkE2 = func_8001E9DC(0x14) + 0x14;
+    obj->unkE2 = randRange(0x14) + 0x14;
     obj->unkE4 = 0;
-    func_80024DA8(obj->unk64, D_8007C550[obj->unkF4], 0, 0x52, 0);
+    setAnim(obj->unk64, D_8007C550[obj->unkF4], 0, 0x52, 0);
     D_800A317C->func = func_800666C4;
 }
 
@@ -1301,7 +1301,7 @@ void func_800666C4(void) {
     s16 i;
 
     func_8003E384((Unk80045164 *)obj);
-    func_8002A270((Unk8002A35C *)obj, 4);
+    func_8002A270((Vec3s *)obj, 4);
     func_80031200(obj);
     func_8003146C(obj);
     obj->unk2 = func_80023E80(obj, (s32 *)&tmp, (s32 *)&tmp);
@@ -1309,9 +1309,9 @@ void func_800666C4(void) {
 
     for (i = 0; i < 20; i++) {
         if (D_801C08F8[i] != 0) {
-            dist = func_8002A35C((Unk8002A35C *)obj, (Unk8002A35C *)D_801C08F8[i]);
+            dist = distanceXZ((Vec3s *)obj, (Vec3s *)D_801C08F8[i]);
             if (dist < best_dist) {
-                tmp = func_80028B04((Unk8002A35C *)D_801C08F8[i], (Unk8002A35C *)obj);
+                tmp = angleXZ((Vec3s *)D_801C08F8[i], (Vec3s *)obj);
                 tmp -= obj->unk12 + obj->unk104;
                 tmp = (tmp << 20) >> 20;
                 if (ABS(tmp) < obj->unk10A) {
@@ -1342,18 +1342,18 @@ void func_800666C4(void) {
             obj->unk108--;
         } else {
             if (obj->unk104 != obj->unk106) {
-                obj->unk104 = func_800437C8(obj->unk104, obj->unk106, 0x40);
+                obj->unk104 = stepTowards(obj->unk104, obj->unk106, 0x40);
             } else {
-                obj->unk106 = (func_8001E9DC(3) - 1) << 10;
-                obj->unk108 = func_8001E9DC(16) + 16;
+                obj->unk106 = (randRange(3) - 1) << 10;
+                obj->unk108 = randRange(16) + 16;
             }
             obj->unk80 = obj->unk104;
         }
         if (obj->unk10E == 0) {
-            tmp = func_80056B8C((Unk8002A35C *)obj, obj->unk10C);
+            tmp = func_80056B8C((Vec3s *)obj, obj->unk10C);
             if (tmp != -1) {
-                obj->unk10E = func_8001E9DC(10) + 10;
-                st->unk10 = func_80028B04((Unk8002A35C *)&pts->pos[tmp], (Unk8002A35C *)obj);
+                obj->unk10E = randRange(10) + 10;
+                st->unk10 = angleXZ((Vec3s *)&pts->pos[tmp], (Vec3s *)obj);
                 st->unk12 = 2;
                 obj->unk104 = 0;
                 obj->unk106 = 0;
@@ -1365,13 +1365,13 @@ void func_800666C4(void) {
         }
         break;
     case 1:
-        obj->unk12 = func_80043814(obj->unk12, st->unk0, 0x40);
+        obj->unk12 = stepAngleTowards(obj->unk12, st->unk0, 0x40);
         if (obj->unk12 == st->unk0) {
             st->unk12 = 0;
         }
         break;
     case 2:
-        obj->unk12 = func_80043814(obj->unk12, st->unk10, 0x80);
+        obj->unk12 = stepAngleTowards(obj->unk12, st->unk10, 0x80);
         if (obj->unk12 == st->unk10) {
             st->unk12 = 0;
         }
@@ -1389,7 +1389,7 @@ void func_800666C4(void) {
     if (obj->unk10E != 0) {
         obj->unk10E--;
     } else {
-        obj->unk10E = func_8001E9DC(4);
+        obj->unk10E = randRange(4);
     }
     func_80049064((Unk80045164 *)obj, -1);
 }
@@ -1459,9 +1459,9 @@ void func_80066C6C(Unk80066C6C *obj) {
     }
     obj->unk4 += obj->unkBC;
     if (obj->unk4 < obj->unkB8) {
-        obj->unkBC = func_800437C8(obj->unkBC, step, limit);
+        obj->unkBC = stepTowards(obj->unkBC, step, limit);
     } else {
-        obj->unkBC = func_800437C8(obj->unkBC, -step, limit);
+        obj->unkBC = stepTowards(obj->unkBC, -step, limit);
     }
 }
 
@@ -1541,44 +1541,44 @@ void func_80066D40(void) {
     m.scale.vy = 0x5FFF;
     m.scale.vz = 0x5FFF;
     if (obj->state == 3) {
-        func_8004379C(obj->path[obj->idx - 1], &tgt);
-        a = func_80028B04((Unk8002A35C *)&tgt, (Unk8002A35C *)&m.pos);
+        getPathNodePos(obj->path[obj->idx - 1], &tgt);
+        a = angleXZ((Vec3s *)&tgt, (Vec3s *)&m.pos);
     } else {
-        a = func_80028B04((Unk8002A35C *)&obj->target, (Unk8002A35C *)&m.pos);
+        a = angleXZ((Vec3s *)&obj->target, (Vec3s *)&m.pos);
     }
-    obj->ang.vy = func_80043814(obj->ang.vy, (s16)a, 0x10);
+    obj->ang.vy = stepAngleTowards(obj->ang.vy, (s16)a, 0x10);
     t = (((u16)obj->rot.vy - a) << 20) >> 20;
     t *= 0x10000;
     roll = -(t >> 18);
     d = abs(roll - obj->unk114);
     t >>= 16;
-    obj->unk116 = func_800437C8(obj->unk116, d >> 5, 2);
-    obj->unk114 = func_800437C8(obj->unk114, roll, obj->unk116);
-    d = func_800296F8(2, 0x40, abs(t));
+    obj->unk116 = stepTowards(obj->unk116, d >> 5, 2);
+    obj->unk114 = stepTowards(obj->unk114, roll, obj->unk116);
+    d = lerp12(2, 0x40, abs(t));
     heading = (a << 20) >> 20;
-    obj->unk112 = func_800437C8(obj->unk112, d, 4);
-    obj->rot.vy = func_80043814(obj->rot.vy, heading, obj->unk112);
-    dist = func_8002A35C((Unk8002A35C *)&obj->target, (Unk8002A35C *)&m.pos);
+    obj->unk112 = stepTowards(obj->unk112, d, 4);
+    obj->rot.vy = stepAngleTowards(obj->rot.vy, heading, obj->unk112);
+    dist = distanceXZ((Vec3s *)&obj->target, (Vec3s *)&m.pos);
     switch (obj->state) {
     case 0:
         if (obj->unk11E & 0x80) {
-            func_80053864(0xA0, (D_800A33C4 >> 1) - 0x20, "PART ONE", 0x600, 0x140, D_800A2A40, D_800A2A3C);
-            func_80053864(0xA0, D_800A33C4 >> 1, "DIE HARD", 0x800, 0x780, D_800A2A40, D_800A2A3C);
+            drawText(0xA0, (D_800A33C4 >> 1) - 0x20, "PART ONE", 0x600, 0x140, D_800A2A40, D_800A2A3C);
+            drawText(0xA0, D_800A33C4 >> 1, "DIE HARD", 0x800, 0x780, D_800A2A40, D_800A2A3C);
         } else {
-            func_80053864(0xA0, D_800A33C4 >> 1, "DIE HARD TRILOGY", 0x800, 0x780, D_800A2A40, D_800A2A3C);
+            drawText(0xA0, D_800A33C4 >> 1, "DIE HARD TRILOGY", 0x800, 0x780, D_800A2A40, D_800A2A3C);
         }
         obj->unk11E++;
         if (dist < 0x800) {
             if (++obj->idx == obj->count) {
                 obj->idx = 0;
             }
-            func_8004379C(obj->path[obj->idx], &obj->target);
+            getPathNodePos(obj->path[obj->idx], &obj->target);
             obj->unk11C--;
         }
         if (dist > 0xBE8) {
-            obj->vel.vz = func_800437C8(obj->vel.vz, 0x5DC0, 0x200);
+            obj->vel.vz = stepTowards(obj->vel.vz, 0x5DC0, 0x200);
         } else {
-            obj->vel.vz = func_800437C8(obj->vel.vz, 0x800, 0x200);
+            obj->vel.vz = stepTowards(obj->vel.vz, 0x800, 0x200);
         }
         func_80043E14(&obj->ang, &obj->vel, &base, &mv);
         obj->x += mv.vx;
@@ -1602,12 +1602,12 @@ void func_80066D40(void) {
                 obj->idx = k;
                 obj->state = 2;
             }
-            func_8004379C(obj->path[obj->idx], &obj->target);
+            getPathNodePos(obj->path[obj->idx], &obj->target);
         }
         if (dist > 0xBE8) {
-            obj->vel.vz = func_800437C8(obj->vel.vz, 0x5DC0, 0x200);
+            obj->vel.vz = stepTowards(obj->vel.vz, 0x5DC0, 0x200);
         } else {
-            obj->vel.vz = func_800437C8(obj->vel.vz, 0x800, 0x200);
+            obj->vel.vz = stepTowards(obj->vel.vz, 0x800, 0x200);
         }
         func_80043E14(&obj->ang, &obj->vel, &base, &mv);
         obj->x += mv.vx;
@@ -1618,7 +1618,7 @@ void func_80066D40(void) {
             obj->state = 3;
             obj->unk118 = 500;
         } else {
-            obj->vel.vz = func_800437C8(obj->vel.vz, 0x800, 0x100);
+            obj->vel.vz = stepTowards(obj->vel.vz, 0x800, 0x100);
             func_80043E14(&obj->ang, &obj->vel, &base, &mv);
             obj->x += mv.vx;
             obj->z += mv.vz;
@@ -1629,27 +1629,27 @@ void func_80066D40(void) {
             obj->unk118 = 0;
             obj->state = 4;
             obj->idx--;
-            func_8004379C(obj->path[obj->idx], &obj->target);
+            getPathNodePos(obj->path[obj->idx], &obj->target);
         }
-        obj->vel.vz = func_800437C8(obj->vel.vz, 0, 0x100);
-        obj->unk114 = func_800437C8(obj->unk114, 0, 8);
-        obj->x = func_800437C8(obj->x, obj->target.vx << 8, 0x100);
-        obj->x = func_800437C8(obj->z, obj->target.vz << 8, 0x100);
+        obj->vel.vz = stepTowards(obj->vel.vz, 0, 0x100);
+        obj->unk114 = stepTowards(obj->unk114, 0, 8);
+        obj->x = stepTowards(obj->x, obj->target.vx << 8, 0x100);
+        obj->x = stepTowards(obj->z, obj->target.vz << 8, 0x100);
         break;
     case 4:
         if (dist < 0x800) {
             if (--obj->idx < 0) {
                 func_80050358(obj->snd);
                 obj->unk13C = -1;
-                func_80021554();
+                removeCurrentTask();
                 return;
             }
-            func_8004379C(obj->path[obj->idx], &obj->target);
+            getPathNodePos(obj->path[obj->idx], &obj->target);
         }
         if (dist > 0xBE8) {
-            obj->vel.vz = func_800437C8(obj->vel.vz, 0x5DC0, 0x200);
+            obj->vel.vz = stepTowards(obj->vel.vz, 0x5DC0, 0x200);
         } else {
-            obj->vel.vz = func_800437C8(obj->vel.vz, 0x800, 0x200);
+            obj->vel.vz = stepTowards(obj->vel.vz, 0x800, 0x200);
         }
         func_80043E14(&obj->ang, &obj->vel, &base, &mv);
         obj->x += mv.vx;
@@ -1699,9 +1699,9 @@ void func_80066D40(void) {
             obj->unk128 = 0x800;
         }
         if (obj->state == 3) {
-            obj->unk130 = func_800437C8(obj->unk130, 0x400, 8);
+            obj->unk130 = stepTowards(obj->unk130, 0x400, 8);
         } else {
-            obj->unk130 = func_800437C8(obj->unk130, 0x800, 0x20);
+            obj->unk130 = stepTowards(obj->unk130, 0x800, 0x20);
         }
         func_80050288(obj->snd, obj->unk130);
         func_80050158(obj->snd, obj->unk128, obj->unk12C);
@@ -1821,7 +1821,7 @@ void func_80067670(Unk80067670_Arg *arg) {
     s16 j;
     s16 start;
 
-    task = func_80021264(func_80066D40, 1, 0x140);
+    task = createTask(func_80066D40, 1, 0x140);
     if (task == NULL) {
         return;
     }
@@ -1829,7 +1829,7 @@ void func_80067670(Unk80067670_Arg *arg) {
     task->unk29 = 0x80;
     task->unk2A = 0;
     d = (Unk80067670 *)task->data;
-    task = func_80021264(func_80067A28, 1, 0x164);
+    task = createTask(func_80067A28, 1, 0x164);
     if (task == NULL) {
         return;
     }
@@ -1850,15 +1850,15 @@ void func_80067670(Unk80067670_Arg *arg) {
     for (j = 0; j < ((s32 *)D_800A32EC)[i]; j++) {
         d->path[j] = *src++;
     }
-    func_8004379C(d->path[start], &v);
+    getPathNodePos(d->path[start], &v);
     d->unk0 = v.vx << 8;
     d->unk8 = v.vz << 8;
-    func_8004379C(d->path[start + 1], &d->unk10);
+    getPathNodePos(d->path[start + 1], &d->unk10);
     d->unkC4 = start + 1;
     d->unk20 = 0;
-    d->unk22 = func_80028B04((Unk8002A35C *)&d->unk10, (Unk8002A35C *)&v);
+    d->unk22 = angleXZ((Vec3s *)&d->unk10, (Vec3s *)&v);
     d->unk24 = 0;
-    func_8004379C(d->path[d->count - 1], &v);
+    getPathNodePos(d->path[d->count - 1], &v);
     d->unkB4 = (s16)func_80023E80(&v, &tmp, &tmp) << 8;
     d->unkB8 = d->unk4 = d->unkB4 + 0x80000;
     d->unkCC = 0;
@@ -2127,7 +2127,7 @@ void func_800680A4(void) {
     s16 draw;
     s16 text;
     s16 on;
-    Unk80052E88_Prim *p;
+    POLY_F4 *p;
     s16 h;
 
     if (D_800A350C->unk178E != 0 && D_800A32AC[0] != 0) {
@@ -2178,7 +2178,7 @@ void func_800680A4(void) {
     }
     text = on;
     if (text) {
-        func_80053864(160, 105, D_8007B574, 0xA28, 0x800, D_800A2A40, D_800A2A3C);
+        drawText(160, 105, D_8007B574, 0xA28, 0x800, D_800A2A40, D_800A2A3C);
     }
     if (hold) {
         func_80055EEC(data, 0, 0, 0);
@@ -2208,11 +2208,11 @@ void func_800683E4(void) {
     Unk800683E4 *data;
 
     if (D_800A2F0C != 13) {
-        func_80021698(15);
+        removeTasksByFlags(15);
     }
     D_800A30CC = 1;
     D_800A329C = 0;
-    data = (Unk800683E4 *)func_80021264(func_800680A4, 1, 0x4C)->data;
+    data = (Unk800683E4 *)createTask(func_800680A4, 1, 0x4C)->data;
     if (D_800A350C->players[D_800A350C->unk1780].unk4) {
         data->unk18 = D_80087B98;
     } else {
@@ -2379,7 +2379,7 @@ void func_800688DC(void) {
 
     if (*timer != 0) {
         (*timer)--;
-        func_80053864(160, D_800A33C4 >> 1, D_800A2C10, 0x800, 0x400, D_800A2A30, D_800A2A48);
+        drawText(160, D_800A33C4 >> 1, D_800A2C10, 0x800, 0x400, D_800A2A30, D_800A2A48);
     } else {
         if (D_800A34BC != 0) {
             func_80052DB8();
@@ -2436,7 +2436,7 @@ void func_80068BA4(void) {
 
     if (*timer != 0) {
         (*timer)--;
-        func_80053864(160, D_800A33C4 >> 1, D_800A2C10, 0x800, 0x400, D_800A2A30, D_800A2A48);
+        drawText(160, D_800A33C4 >> 1, D_800A2C10, 0x800, 0x400, D_800A2A30, D_800A2A48);
     } else {
         if (D_800A34BC != 0) {
             func_80052DB8();
@@ -2454,8 +2454,8 @@ void func_80068BA4(void) {
 void func_80068C80(void) {
     Unk8003BA6C_Task *task;
 
-    func_80021698(15);
-    task = func_80021264(func_80068BA4, 1, 4);
+    removeTasksByFlags(15);
+    task = createTask(func_80068BA4, 1, 4);
     if (task != NULL) {
         *(s32 *)task->data = 0x11;
     }
@@ -2466,7 +2466,7 @@ void func_80068CC8(void) {
 
     if (*timer != 0) {
         (*timer)--;
-        func_80053864(160, D_800A33C4 >> 1, D_800A2C10, 0x800, 0x400, D_800A2A30, D_800A2A48);
+        drawText(160, D_800A33C4 >> 1, D_800A2C10, 0x800, 0x400, D_800A2A30, D_800A2A48);
     } else {
         func_8001FDE4();
         DrawSync(0);
@@ -2481,8 +2481,8 @@ void func_80068CC8(void) {
 void func_80068D88(void) {
     Unk8003BA6C_Task *task;
 
-    func_80021698(15);
-    task = func_80021264(func_80068CC8, 1, 4);
+    removeTasksByFlags(15);
+    task = createTask(func_80068CC8, 1, 4);
     if (task != NULL) {
         *(s32 *)task->data = 0x11;
     }
@@ -2612,7 +2612,7 @@ void func_800692B4(void) {
         func_80054990(D_80087CA8, &arg);
     } else {
         D_800A2F44 = 3;
-        func_80021554();
+        removeCurrentTask();
     }
     func_80070FDC(0x100);
 }
@@ -2671,8 +2671,8 @@ void func_80069520(void) {
     D_800A2FC4.vy = d->unk2;
     D_800A2FC4.vx = 0;
     t = d->unkA;
-    v.vz = func_800296F8(-1200, -800, t);
-    v.vy = func_800296F8(-120, -40, t);
+    v.vz = lerp12(-1200, -800, t);
+    v.vy = lerp12(-120, -40, t);
     v.vz = -2000;
     v.vy = -50;
     v.vx = 0;
@@ -3117,8 +3117,8 @@ s32 func_8006A72C(Unk8006A72C *obj, s32 unused) {
         func_80055D9C();
         D_800A30A4 = (Unk8002CE64_Prim *)obj->buf[D_800A333C];
         D_800A3374 = obj->prims[D_800A333C];
-        func_80053864(160, 90, D_8007B668, 0x800, 0x400, D_800A2A5C, D_800A2A64);
-        func_80053864(160, 120, D_8007B674, 0x800, 0x400, D_800A2A5C, D_800A2A64);
+        drawText(160, 90, D_8007B668, 0x800, 0x400, D_800A2A5C, D_800A2A64);
+        drawText(160, 120, D_8007B674, 0x800, 0x400, D_800A2A5C, D_800A2A64);
     } while (i--);
     func_8001FDE4();
     func_80069A14();
@@ -3223,11 +3223,11 @@ long func_8006A920(s16 chan) {
 }
 
 void func_8006AB40(void) {
-    func_80021264(func_8006AB6C, 1, 0);
+    createTask(func_8006AB6C, 1, 0);
 }
 
 void func_8006AB6C(void) {
-    Unk8002A35C *player;
+    Vec3s *player;
     Unk80045164 *a;
     Unk80045164 *b;
     s16 i;
@@ -3237,7 +3237,7 @@ void func_8006AB6C(void) {
     if (D_801F7D50.unk0 == NULL) {
         return;
     }
-    player = (Unk8002A35C *)D_801F7D50.unk0->vals;
+    player = (Vec3s *)D_801F7D50.unk0->vals;
     for (i = 0; i < 0x80; i++) {
         a = D_801FBDC8[i];
         if (a == NULL) {
@@ -3247,7 +3247,7 @@ void func_8006AB6C(void) {
         hide:
             a->unk15C = 0;
         } else {
-            dist = func_8002A35C(player, &a->pos);
+            dist = distanceXZ(player, &a->pos);
             a->unk15C = -1;
             for (j = 0; j < 0x80; j++) {
                 b = D_801FBDC8[j];
@@ -3257,7 +3257,7 @@ void func_8006AB6C(void) {
                 if (b->unk28 == 0 || b->unk28 == 4) {
                     continue;
                 }
-                if (func_8002A35C(&b->pos, player) < dist && func_8002A35C(&b->pos, &a->pos) <= dist) {
+                if (distanceXZ(&b->pos, player) < dist && distanceXZ(&b->pos, &a->pos) <= dist) {
                     if (func_80043930((Unk80043930 *)a, (Unk80043930 *)player, (Unk80043930 *)b) < 0x400) {
                         goto hide;
                     }
