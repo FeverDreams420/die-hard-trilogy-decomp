@@ -7134,7 +7134,49 @@ void func_8003A130(void) {
     D_800B6504 = D_800936C4[D_800B640C].unk0;
 }
 
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_8003A1C8);
+typedef struct {
+    SVECTOR *v[4];
+    u16 tex;
+    u16 flags;
+    u8 pad14[8];
+} Unk8003A1C8_Face;
+
+void func_8003A6D8(SVECTOR **v);
+
+void func_8003A1C8(s32 *p) {
+    Unk8003A1C8_Face *f;
+    u16 d;
+
+    p += 2;
+    f = (Unk8003A1C8_Face *)p;
+    do {
+        if ((f->flags & 0x7F) == 12 || (f->flags & 0x7F) == 13) {
+            func_8003A6D8(f->v);
+            d = func_800288E0(f->v[0], f->v[1]);
+            f->v[0]->pad = d * 190;
+            f->v[0]->vx = (f->v[0]->vx + f->v[1]->vx + f->v[2]->vx + f->v[3]->vx) / 4;
+            f->v[0]->vy = (f->v[0]->vy + f->v[1]->vy + f->v[2]->vy + f->v[3]->vy) / 4;
+            f->v[0]->vz = (f->v[0]->vz + f->v[1]->vz + f->v[2]->vz + f->v[3]->vz) / 4;
+            if (f->v[0]->vx > 0) {
+                f->v[0]->vx -= 20;
+            } else {
+                f->v[0]->vx += 20;
+            }
+            f->v[1]->vx = f->v[0]->vx + 0x800;
+            f->v[1]->vy = f->v[0]->vy;
+            f->v[1]->vz = f->v[0]->vz;
+            f->v[1]->pad = 0;
+            f->v[2]->vx = f->v[0]->vx - 0x800;
+            f->v[2]->vy = f->v[0]->vy;
+            f->v[2]->vz = f->v[0]->vz;
+            f->v[2]->pad = 0;
+            f->v[3]->vx = f->v[0]->vx;
+            f->v[3]->vy = f->v[0]->vy;
+            f->v[3]->vz = f->v[0]->vz - 400;
+            f->v[3]->pad = 0;
+        }
+    } while ((f++->flags & 0x80) == 0);
+}
 
 extern s32 *D_800B6464;
 extern s32 D_800BA780[];
