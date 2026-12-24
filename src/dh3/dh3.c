@@ -7968,7 +7968,33 @@ s32 func_8003E25C(Unk8003E25C *p) {
     return 0;
 }
 
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_8003E35C);
+typedef struct {
+    u8 pad0[0x10];
+    VECTOR pos;
+    u8 pad20[0xA0];
+    VECTOR prev;
+} Unk8003E35C;
+
+s32 func_8003E35C(Unk8003CFE0_Obj *o) {
+    Unk8003E35C *p = (Unk8003E35C *)o;
+    s16 h, h2, d;
+
+    h = func_80028BF0(&p->pos);
+    h2 = func_80028BF0(&p->prev);
+    d = h - h2;
+    if (h > 3000 || d > 0x80) {
+        p->pos.vx = p->prev.vx;
+        p->pos.vy = p->prev.vy;
+        p->pos.vz = p->prev.vz;
+        p->pos.vy = h2;
+        return -1;
+    }
+    p->pos.vy = h;
+    p->prev.vx = p->pos.vx;
+    p->prev.vy = p->pos.vy;
+    p->prev.vz = p->pos.vz;
+    return 0;
+}
 
 typedef struct {
     u8 pad0[0x10];
