@@ -17741,7 +17741,39 @@ void func_800689B0(void) {
     func_800691E8(&D_8018CC68, (s32)func_8006889C);
 }
 
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_80068A3C);
+extern s32 D_801FA0C4[];
+extern s16 D_800B6374;
+extern s16 D_800B62DC;
+extern u32 D_800B621C;
+extern SpuVoiceAttr D_801F76E4;
+void func_80066B58(s32 left, s32 right, s16 voice);
+void SpuSetKey(long on_off, unsigned long voice_bit);
+
+void func_80068A3C(s16 voice) {
+    s32 ch = voice;
+    s16 snd = D_800B6374;
+    u32 bit;
+    s16 status;
+
+    if (snd != 0) {
+        if (snd != D_800B62DC) {
+            D_800B62DC = snd;
+            bit = 1 << ch;
+            status = SpuGetKeyStatus(bit);
+            if (status != 0 && status != 3) {
+                return;
+            }
+            SpuSetKey(0, bit);
+            D_800B621C |= bit;
+            func_80066B58(0x3FFF, 0xFB8, ch);
+            D_801F76E4.addr = D_801FA0C4[D_800B6374];
+            D_801F76E4.mask = 0x83;
+            D_801F76E4.voice = bit;
+            SpuSetVoiceAttr(&D_801F76E4);
+        }
+        D_800B6374 = 0;
+    }
+}
 
 void func_80068B34(s32 n) {
     u8 unused[8];
