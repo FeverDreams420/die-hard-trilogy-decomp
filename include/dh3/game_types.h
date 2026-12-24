@@ -141,6 +141,39 @@ typedef struct {
 } Unk8015EB3C;
 
 typedef struct {
+    u8 pad0[0x20];
+    SVECTOR rot;
+    u8 pad28[0x58];
+    VECTOR v80;
+    VECTOR v90;
+    s16 unkA0;
+    s16 unkA2;
+    s16 unkA4;
+    s16 padA6;
+    s16 unkA8;
+    s16 unkAA;
+    s16 unkAC;
+    s16 padAE[3];
+    s16 unkB4;
+    s16 padB6[3];
+    s16 unkBC;
+    s16 padBE;
+    VECTOR vC0[2];
+    u8 padE0[0x28];
+    SVECTOR unk108[2];
+    s16 unk118;
+    s16 unk11A;
+    s16 unk11C;
+    s16 pad11E;
+    u8 pad120[0xC];
+    u8 anim[2][0x30];
+    u8 pad18C[4];
+    s16 unk190;
+    u8 pad192[6];
+    VECTOR v198[2];
+} Unk80024150;
+
+typedef struct {
     s16 unk0;
     s16 unk2;
     s16 unk4;
