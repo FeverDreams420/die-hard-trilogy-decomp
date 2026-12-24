@@ -21351,7 +21351,36 @@ s32 func_80077424(SVECTOR *pos, Unk80077BB0 *d, s16 h) {
     return 0;
 }
 
-INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_800774D8);
+extern u16 D_800BD78E;
+
+void func_800774D8(s32 level) {
+    TILE *t = D_800B7140;
+    void *p;
+    s32 v = ((s16)level * 255) >> 12;
+    u8 c;
+
+    c = v;
+    if (v < 0) {
+        return;
+    }
+    if (v > 255) {
+        c = 255;
+    }
+    t->x0 = 0;
+    t->y0 = 60;
+    t->w = 319;
+    t->h = 140;
+    SetTile(t);
+    t->r0 = c;
+    t->g0 = 0;
+    t->b0 = 0;
+    SetSemiTrans(t, 1);
+    AddPrim(D_800B7018 + 1, t++);
+    p = t;
+    SetDrawMode(p, 1, 1, D_800BD78E, 0);
+    AddPrim(D_800B7018 + 1, p);
+    D_800B7140 = (void *)((u8 *)p + 12);
+}
 
 extern struct Task *func_80074950(void (*func)(void), s16 flags);
 extern void func_800775BC(void);
