@@ -4,6 +4,7 @@
 /* Types that several game files use. */
 
 #include "common.h"
+#include "psyq/libgpu.h"
 #include "psyq/libgte.h"
 
 typedef struct {
@@ -132,6 +133,11 @@ typedef struct {
     s16 unk4;
     u8 pad6[6];
 } Unk800B5F34;
+
+typedef struct {
+    DRAWENV draw;
+    DISPENV disp;
+} Unk801FA658;
 
 typedef struct {
     s32 x, y, z, pad;
