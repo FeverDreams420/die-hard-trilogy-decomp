@@ -1508,7 +1508,23 @@ s32 func_800259F8(VECTOR *v) {
 
 INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_80025A58);
 
-INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_80025AC0);
+s32 func_80025B40(s32 x);
+
+s16 func_80025AC0(s16 cur, s16 target) {
+    s16 d = target - cur;
+
+    if (d == 0) {
+        return target;
+    }
+    if (func_80025B40(d) < 8) {
+        if (d < 0) {
+            d = -8;
+        } else {
+            d = 8;
+        }
+    }
+    return (cur + (d >> 3));
+}
 
 s32 func_80025B40(s32 x) {
     if (x < 0) {
