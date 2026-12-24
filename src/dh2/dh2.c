@@ -8132,7 +8132,72 @@ void func_800466B4(DVECTOR *p) {
     }
 }
 
-INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_80046764);
+typedef struct {
+    u32 tag;
+    u8 r0, g0, b0, code;
+    s16 x0, y0;
+    u8 r1, g1, b1, pad1;
+    s16 x1, y1;
+    u8 r2, g2, b2, pad2;
+    s16 x2, y2;
+    u8 r3, g3, b3, pad3;
+    s16 x3, y3;
+} Unk80046764_G4;
+
+extern SVECTOR D_80096F48[];
+extern VECTOR D_80093A3C;
+extern SVECTOR D_800B72E8;
+extern SVECTOR D_800B6E90;
+extern s16 D_800B63B4;
+extern s16 D_800B63B6;
+extern s16 D_800B63B8;
+extern void SetPolyG4();
+
+void func_80046764(void) {
+    SVECTOR v[4];
+    Unk80046764_G4 *p = D_800B7140;
+    s16 i;
+
+    if ((u8 *)p - D_800B70A8 > 0xD7DB) {
+        return;
+    }
+    D_800B72E8.vy = D_800B6E90.vy;
+    D_800B72E8.vx = 0;
+    D_800B72E8.vz = 0;
+    PushMatrix();
+    func_80027444(&D_800B72E8, &D_801F9644);
+    i = 3;
+    do {
+        ApplyMatrix(&D_801F9644, &D_80096F48[i], &D_801C9980);
+        v[i].vx = D_801C9980.vx;
+        v[i].vy = D_801C9980.vy;
+        v[i].vz = D_801C9980.vz;
+    } while (i--);
+    func_80085EA0(&D_801F9644, &D_80093A3C);
+    SetRotMatrix(&D_80169F78);
+    SetTransMatrix(&D_801F9644);
+    RotTransPers4(&v[0], &v[1], &v[2], &v[3], (s32 *)&p->x0, (s32 *)&p->x1, (s32 *)&p->x3, (s32 *)&p->x2, &D_800B6A90, &D_800B7198);
+    PopMatrix();
+    func_800466B4((DVECTOR *)&p->x0);
+    func_800466B4((DVECTOR *)&p->x1);
+    func_800466B4((DVECTOR *)&p->x2);
+    func_800466B4((DVECTOR *)&p->x3);
+    p->r3 = D_800B63B4;
+    p->g3 = D_800B63B6;
+    p->b3 = D_800B63B8;
+    p->r2 = D_800B63B4;
+    p->g2 = D_800B63B6;
+    p->b2 = D_800B63B8;
+    p->r1 = 0x50;
+    p->g1 = 0x20;
+    p->b1 = 0x32;
+    p->r0 = 0x50;
+    p->g0 = 0x20;
+    p->b0 = 0x32;
+    SetPolyG4(p);
+    AddPrim(D_800B7018 + 0x3FE, p++);
+    D_800B7140 = p;
+}
 
 INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_800469A8);
 
