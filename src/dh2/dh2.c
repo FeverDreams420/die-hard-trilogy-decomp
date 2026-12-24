@@ -11011,7 +11011,7 @@ typedef struct {
     s16 unk246;
 } Unk80052E50;
 
-void func_8005C678(SVECTOR *a, SVECTOR *b, s32 c, struct Task *d);
+s32 func_8005C678(SVECTOR *a, SVECTOR *b, s32 c, struct Task *d);
 
 void func_80052E50(Unk80052E50 *o) {
     if (o->unk3F != 0) {
@@ -13180,9 +13180,153 @@ void func_8005C5C0(void) {
     func_80066B70(&D_8015EB3C, (s32)func_800669A0);
 }
 
-INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_8005C678);
+typedef struct {
+    u8 pad0[0x36A];
+    s16 unk36A;
+} Unk8005C678_T;
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/dh2", D_800B6660);
+typedef struct {
+    s16 unk0;
+    s16 unk2;
+    s16 unk4;
+    u8 pad6[0xA];
+    u8 unk10;
+    u8 pad11[0x3];
+    s16 unk14;
+    s16 unk16;
+    s16 unk18;
+    s16 unk1A;
+    u8 pad1C[0x18];
+    SVECTOR unk34;
+    s16 unk3C;
+    u8 unk3E;
+    u8 pad3F[0x1];
+    Unk8005BF98 unk40;
+    SVECTOR unk164;
+    SVECTOR unk16C;
+    s16 unk174;
+    s16 unk176;
+    u8 pad178[0x8];
+    s16 unk180;
+    s16 unk182;
+    s16 unk184;
+    s16 unk186;
+    s16 unk188;
+    s16 unk18A;
+    s16 unk18C;
+    s16 unk18E[3];
+    s16 unk194[3];
+    s16 unk19A;
+    s16 unk19C;
+    u8 pad19E[0x2];
+    struct Task *unk1A0;
+    s32 unk1A4;
+    s16 unk1A8;
+    s16 unk1AA;
+} Unk8005C678;
+extern struct Task *D_801F7540[];
+extern s16 D_800B6BF0;
+void func_8005C0AC(void);
+
+s32 func_8005C678(SVECTOR *a, SVECTOR *b, s32 c, struct Task *owner) {
+    SVECTOR unused;
+    SVECTOR v = { -512, 0, 0 };
+    Unk8005C678_T *t;
+    Unk8005C678 *p;
+    Unk8003BA6C_Task *task;
+    s16 type = c;
+    s32 d;
+    s32 i;
+
+    if ((u32)D_801F7540[2] < 8) {
+        return 0;
+    }
+    t = (Unk8005C678_T *)D_801F7540[2]->vals;
+    d = func_80025634(a, b);
+    if ((s16)c == -1 && d < 0x670) {
+        func_8003D51C(0x15);
+        return 0;
+    }
+    task = func_8007307C(func_8005C0AC, 3, 0x1AC);
+    if (task == NULL) {
+        return 0;
+    }
+    func_8005C5C0();
+    p = (Unk8005C678 *)task->data;
+    p->unk1AA = 0;
+    p->unk1A0 = owner;
+    if (owner != NULL) {
+        p->unk1A4 = owner->id;
+    }
+    if (type == -1) {
+        if (--D_800B6C58 == 0) {
+            func_80065D58(6);
+            D_800B6C58 = func_800754C8(3) + 3;
+        }
+    }
+    p->unk0 = a->vx;
+    p->unk2 = a->vy;
+    p->unk4 = a->vz;
+    p->unk3C = 4;
+    p->unk10 = 0;
+    p->unk14 = -200;
+    p->unk18 = 400;
+    p->unk16 = -200;
+    p->unk1A = 400;
+    p->unk34.vx = D_800B6E90.vx;
+    p->unk34.vy = D_800B6E90.vy;
+    p->unk34.vz = 0;
+    p->unk19C = type;
+    p->unk3E = 0;
+    if (type == -1) {
+        d /= 96;
+        t->unk36A++;
+        p->unk182 = func_800754C8(0x1770) - 0x800;
+        p->unk184 = func_800754C8(0x2000) - 0x1000;
+        p->unk186 = func_800754C8(0x2000) - 0x1000;
+    } else {
+        if (type == -2) {
+            d = func_80025634(a, b) / 96;
+        } else {
+            d = func_80025634(a, b) / 32;
+        }
+        p->unk1AA = -1;
+        D_800B6BF0++;
+        p->unk182 = func_800754C8(0xBB8) - 0x418;
+        p->unk184 = func_800754C8(0x1060) - 0x830;
+        p->unk186 = func_800754C8(0x1448) - 0x830;
+    }
+    if (d == 0) {
+        d = 4;
+    }
+    p->unk16C.vx = (b->vx - a->vx) / d;
+    p->unk16C.vy = (b->vy - a->vy) / d;
+    p->unk16C.vz = (b->vz - a->vz) / d;
+    p->unk164.vx = p->unk0;
+    p->unk164.vy = p->unk2;
+    p->unk164.vz = p->unk4;
+    p->unk18C = 0;
+    p->unk180 = d >> 1;
+    p->unk188 = (p->unk180 + 1) * (p->unk180 / 2);
+    p->unk174 = func_800754C8(0x80) - 0x40;
+    p->unk176 = func_800754C8(0x80) - 0x40;
+    p->unk1A8 = p->unk18A = d - 2;
+    p->unk40.unk120 = 0;
+    p->unk19A = 4;
+    i = 2;
+    do {
+        p->unk18E[i] = func_800754C8(0x1000);
+        if (type == -1) {
+            p->unk194[i] = func_800754C8(0x140) - 0xA0;
+        } else {
+            p->unk194[i] = func_800754C8(0x40) - 0x20;
+        }
+    } while (i--);
+    func_8005BF98(&p->unk40, -1);
+    return -1;
+}
+
+INCLUDE_SDATA("asm/dh2/nonmatchings/dh2", D_800B6668);
 
 s16 D_800B6670 = 0;
 s16 D_800B6672 = 0x1000;

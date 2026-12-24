@@ -603,6 +603,7 @@ D_800B65DC = 0x800B65DC; // in C, written by func_8004DB64
 D_800B65E4 = 0x800B65E4; // in C, written by func_8004DB64
 D_800B66A4 = 0x800B66A4; // in C, written by func_800618D0
 D_800B660C = 0x800B660C; // in C, written by func_8004F8B8
+D_800B6660 = 0x800B6660; // in C, written by func_8005C678
 D_800B668C = 0x800B668C; // in C, written by func_8005F2D8
 D_800B66B4 = 0x800B66B4; // in C, written by func_80062400
 D_800B66BC = 0x800B66BC; // in C, written by func_80062400
