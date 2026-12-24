@@ -4,6 +4,7 @@
 /* Types that several game files use. */
 
 #include "common.h"
+#include "psyq/libgte.h"
 
 typedef struct {
     s16 unk0;
@@ -18,6 +19,14 @@ typedef struct {
     s16 unk12;
     s16 unk14;
 } Unk800B6F00;
+
+typedef struct {
+    u8 pad0[0x38];
+    SVECTOR unk38;
+    u8 pad40[0x20];
+    SVECTOR unk60;
+    SVECTOR unk68;
+} Unk800B7398;
 
 typedef struct {
     s16 unk0;
@@ -44,6 +53,84 @@ typedef struct {
     s16 unk178C;
     s16 unk178E;
 } Unk800B7370;
+
+typedef struct {
+    s16 unk0;
+    s16 unk2;
+    s16 unk4;
+    u8 pad6[2];
+    s32 unk8;
+    s32 unkC;
+    s32 unk10;
+    u8 unk14;
+    u8 unk15;
+    s16 unk16;
+    u8 pad18[2];
+    s16 unk1A;
+    u16 unk1C;
+    s16 unk1E;
+    s16 unk20;
+    s16 unk22;
+    s16 unk24;
+    s16 unk26;
+    s16 unk28;
+    u8 unk2A;
+    u8 unk2B;
+} Unk80035384;
+
+typedef struct {
+    u8 pad0[0x1D4];
+    u16 unk1D4;
+    u16 unk1D6;
+    u16 unk1D8;
+    u8 pad1DA[0x12];
+    u16 unk1EC;
+    u16 unk1EE;
+    u16 unk1F0;
+} Unk8004FBEC;
+
+typedef struct {
+    SVECTOR pos;
+    u8 pad8[0x2C];
+    SVECTOR rot;
+    u8 pad3C[0x16C];
+    u8 anim[0x16];
+    u16 unk1BE;
+    u8 pad1C0[0x14];
+    SVECTOR spin;
+    u8 pad1DC[0x10];
+    SVECTOR vel;
+} Unk80053404;
+
+typedef struct {
+    u8 pad0[0x34];
+    u8 unk34[8];
+    u8 pad3C[2];
+    u8 unk3E;
+    u8 unk3F;
+    u8 pad40[0x168];
+    u8 unk1A8[0x62];
+    s16 unk20A;
+    s16 unk20C;
+    u8 pad20E[8];
+    s16 unk216;
+    u8 pad218[0x36];
+    s16 unk24E;
+    u8 pad250[0x2F];
+    u8 unk27F;
+    u8 unk280;
+    u8 unk281;
+    u8 pad282[7];
+    u8 unk289;
+    u8 pad28A;
+    u8 unk28B;
+    u8 pad28C[6];
+    u8 unk292;
+    u8 pad293[3];
+    u16 unk296;
+    u8 pad298[6];
+    s16 unk29E;
+} Unk80054100;
 
 typedef struct {
     u8 pad0[0x20];
