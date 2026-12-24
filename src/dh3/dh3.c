@@ -19246,7 +19246,50 @@ void func_8006E984(void) {
 
 INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_8006E9EC);
 
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_8006EC34);
+typedef struct {
+    u32 tag;
+    u8 r0, g0, b0, code;
+    s16 x0, y0;
+    u8 u0, v0;
+    u16 clut;
+    s16 x1, y1;
+    u8 u1, v1;
+    u16 tpage;
+    s16 x2, y2;
+    u8 u2, v2;
+    u16 pad1;
+} POLY_FT3;
+
+void func_8006EC34(s16 shade) {
+    TILE *t = D_800B63AC;
+    POLY_FT3 *f;
+
+    if (shade > 255) {
+        shade = 255;
+    }
+    if (shade < 0) {
+        shade = 0;
+    }
+    t->x0 = 0;
+    t->y0 = 0;
+    t->w = 320;
+    t->h = D_800B645C;
+    SetTile(t);
+    SetSemiTrans(t, 1);
+    SetShadeTex(t, 0);
+    t->r0 = shade;
+    t->g0 = shade;
+    t->b0 = shade;
+    AddPrim(D_800B62CC + 4, t++);
+    f = (POLY_FT3 *)t;
+    SetPolyFT3(f);
+    f->y0 = 0;
+    f->y1 = 0;
+    f->y2 = 0;
+    f->tpage = D_8018CDD4[0].tpage1;
+    AddPrim(D_800B62CC + 4, f);
+    D_800B63AC = f + 1;
+}
 
 typedef struct {
     u8 pad0[0xF8];
