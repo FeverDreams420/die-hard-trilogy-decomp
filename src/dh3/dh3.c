@@ -2264,7 +2264,69 @@ s32 func_80026780(s32 a, s32 b) {
 
 INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_80026790);
 
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_80026908);
+typedef struct {
+    u8 pad0[0xE];
+    s16 unkE;
+    VECTOR pos;
+    s16 unk20;
+    s16 unk22;
+    u8 pad24[0x2C];
+    VECTOR unk50;
+    s16 unk60;
+    s16 pad62;
+    VECTOR unk64[4];
+    s16 unkA4;
+    s16 padA6;
+    s16 unkA8;
+    u8 padAA[0xA];
+    VECTOR unkB4[6];
+    s16 pad114[2];
+    s16 unk118;
+    u8 pad11A[0x9A];
+    VECTOR unk1B4;
+    u8 pad1C4[0x18];
+    s16 unk1DC;
+} Unk80026908;
+
+extern s16 D_800B64E4;
+extern s16 D_800B61EC;
+extern s16 D_800B60FC;
+
+s32 func_80026908(Unk80026908 *p, s16 i) {
+    s16 v = ((u8)p->unk64[i].vx + 0x10) << 6;
+    s32 d;
+    s16 s;
+
+    if (v < 0x2000) {
+        p->unk64[i].vx = p->unkB4[i].vx;
+        p->unk50.vx = p->unk1B4.vx - v;
+        p->unk64[i].vx -= v;
+    }
+    if (p == (Unk80026908 *)D_800B659C) {
+        D_800B64E4 = -1;
+        D_800B61EC = 2;
+        func_8006772C();
+    }
+    func_80067394(&p->pos, p->unkE);
+    d = func_80026780(p->unk22, 0xC00);
+    if (i == 1 || i == 2) {
+        p->unkA4 = 0;
+        p->unk60 = 0;
+        return;
+    }
+    s = (s16)d < 0 ? -1 : 1;
+    if (p->unk1DC) {
+        p->unk60 = 0;
+        p->unk22 += (s16)(s * 2) * 64;
+    } else {
+        p->unk118 = (s16)(s * 2) * 32;
+        p->unk22 += (s16)(s * 2) * 64;
+        if (p->unkA4 >= -D_800B60FC) {
+            p->unkA4 = -D_800B60FC;
+        }
+    }
+    p->unk1DC = 10;
+}
 
 INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_80026A74);
 
