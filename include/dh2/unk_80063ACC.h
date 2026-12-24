@@ -42,13 +42,15 @@ typedef struct {
     s16 unk2C;
     u8 pad2E[6];
     s16 unk34;
-    u8 pad36[0xA];
+    u8 pad36[2];
+    u32 unk38;
+    u32 unk3C;
     s16 unk40;
     u8 pad42[2];
     s16 unk44;
     s16 unk46;
     s16 unk48;
-    u8 pad4A[2];
+    s16 unk4A;
     s16 unk4C;
 } Unk80063ACC;
 

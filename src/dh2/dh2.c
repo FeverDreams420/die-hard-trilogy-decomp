@@ -12723,32 +12723,20 @@ void func_800628E4(Unk800628E4 *obj, s16 idx, s16 arg2) {
     obj->unk1F4[idx] = arg2;
 }
 
-typedef struct {
-    u8 pad0[0x1EC];
-    s16 unk1EC;
-    s16 unk1EE;
-    u8 pad1F0[2];
-    s16 unk1F2;
-} Unk8005EA78;
-typedef struct {
-    u8 pad[0x1C];
-    Unk8005EA78 *data;
-} Unk8005EA78_Task;
-
 extern Unk8003BA6C_Task *func_8007307C(void (*fn)(), s16 flags, s16 size);
 extern void func_80062594();
 extern void func_800628E4();
 
-s32 func_80062A3C(s16 a, s16 b) {
-    Unk8005EA78_Task *task;
-    Unk8005EA78 *obj;
+Unk800628E4 *func_80062A3C(s16 a, s16 b) {
+    struct Task *task;
+    Unk800628E4 *obj;
     s16 i;
     s16 n;
 
-    task = (Unk8005EA78_Task *)func_8007307C(func_80062594, 9, 0x200);
+    task = (struct Task *)func_8007307C(func_80062594, 9, 0x200);
     i = 3;
     if (task != NULL) {
-        obj = task->data;
+        obj = (Unk800628E4 *)task->vals;
         obj->unk1F2 = a;
         while (1) {
             func_800628E4(obj, i, b);
@@ -12757,9 +12745,9 @@ s32 func_80062A3C(s16 a, s16 b) {
         }
         obj->unk1EE = 0;
         obj->unk1EC = 0;
-        return (s32)obj;
+        return obj;
     }
-    return 0;
+    return NULL;
 }
 
 void func_80062AD8(void) {
@@ -12781,7 +12769,7 @@ void func_80062B38(s32 b) {
     s16 i = 3;
 
     do {
-        d->unk4[i] = (Unk800628E4 *)func_80062A3C((s16)(i * 500 - 750), (s16)b);
+        d->unk4[i] = func_80062A3C((s16)(i * 500 - 750), (s16)b);
     } while (i--);
 }
 
@@ -12919,29 +12907,19 @@ typedef struct {
     u8 c[3];
 } Color3;
 
-typedef struct {
-    u8 pad0[0x2A];
-    s16 value;
-    u8 pad2C[0x1C];
-    s16 unk48;
-    s16 size;
-} Unk800634FC;
-
-extern Color4 D_800B66F4;
-extern Color4 D_800B66F8;
 extern Color3 D_800B66FC;
 extern char D_800B6700[];
 
-void func_800634FC(Unk800634FC *p) {
+void func_800634FC(Unk80063ACC *p) {
     Color4 top = D_800B66F4;
     Color4 bottom = D_800B66F8;
     Color3 unused = D_800B66FC;
     s32 w;
     s32 h;
 
-    if (p->size < 0x100) {
-        p->size += D_800B639E * 32;
-        if (p->size >= 0x100) {
+    if (p->unk4A < 0x100) {
+        p->unk4A += D_800B639E * 32;
+        if (p->unk4A >= 0x100) {
             func_80065C10(0x27);
             top.c[0] = 0xFF;
             top.c[1] = 0xFF;
@@ -12953,10 +12931,10 @@ void func_800634FC(Unk800634FC *p) {
     } else {
         p->unk48 = 0x100;
     }
-    w = 0x200000 / p->size;
-    h = 0xAF000 / p->size;
-    func_80076EF4(0xA0, 0x7F, p->value, w, h, top.c, bottom.c);
-    if (p->value == 100) {
+    w = 0x200000 / p->unk4A;
+    h = 0xAF000 / p->unk4A;
+    func_80076EF4(0xA0, 0x7F, p->unk2A, w, h, top.c, bottom.c);
+    if (p->unk2A == 100) {
         func_80076478(0x118, 0x7F, D_800B6700, w / 3, h / 2, top.c, bottom.c);
     } else {
         func_80076478(0x104, 0x7F, D_800B6700, w / 3, h / 2, top.c, bottom.c);
@@ -12977,17 +12955,7 @@ INCLUDE_SDATA("asm/dh2/nonmatchings/dh2", D_800B6710);
 
 INCLUDE_SDATA("asm/dh2/nonmatchings/dh2", D_800B6714);
 
-typedef struct {
-    u8 pad0[0x2A];
-    s16 unk2A;
-    u8 pad2C[0x1E];
-    s16 unk4A;
-} Unk80063748;
-
-extern Color4 D_800B66F4;
-extern Color4 D_800B66F8;
-
-void func_80063748(Unk80063748 *p) {
+void func_80063748(Unk80063ACC *p) {
     Color4 top = D_800B66F4;
     Color4 bottom = D_800B66F8;
 
@@ -12999,32 +12967,19 @@ void func_80063748(Unk80063748 *p) {
     }
 }
 
-typedef struct {
-    u8 pad0[0x38];
-    char *value;
-} Unk8006385C;
-
-extern Color4 D_800B6704;
-extern Color4 D_800B6708;
 extern char D_800B6374[];
 
-void func_8006385C(Unk8006385C *p) {
+void func_8006385C(Unk80063ACC *p) {
     Color4 top1 = D_800B6704;
     Color4 bottom1 = D_800B6708;
     Color4 top2 = D_800B66E4;
     Color4 bottom2 = D_800B66E8;
 
     func_80076478(80, 190, func_80078980(D_800B6374), 0xC00, 1280, top1.c, bottom1.c);
-    func_80076EF4(240, 188, p->value, 0xC00, 1280, top2.c, bottom2.c);
+    func_80076EF4(240, 188, p->unk38, 0xC00, 1280, top2.c, bottom2.c);
 }
 
-typedef struct {
-    u8 pad0[0x38];
-    u32 unk38;
-    u32 unk3C;
-} Unk8005F880;
-
-void func_80063954(Unk8005F880 *arg0) {
+void func_80063954(Unk80063ACC *arg0) {
     if (arg0->unk38 != 0) {
         if (arg0->unk38 < arg0->unk3C) {
             func_8003D590(arg0->unk38);
@@ -13036,17 +12991,7 @@ void func_80063954(Unk8005F880 *arg0) {
     }
 }
 
-typedef struct {
-    u8 pad0[0x2A];
-    s16 unk2A;
-    u8 pad2C[0xC];
-    u32 unk38;
-    u32 unk3C;
-    u8 pad40[6];
-    s16 unk46;
-} Unk8005F8F0;
-
-void func_800639C4(Unk8005F8F0 *obj) {
+void func_800639C4(Unk80063ACC *obj) {
     obj->unk38 = obj->unk2A * obj->unk46;
     obj->unk3C = obj->unk38 >> 5;
     if (obj->unk3C == 0) {
