@@ -306,7 +306,9 @@ INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_8001FAF4);
 
 INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B54F0);
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5500);
+SVECTOR D_800B54FC = { 0, 320, -800, 0 };
+
+INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5504);
 
 INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_80020B40);
 
@@ -681,7 +683,10 @@ typedef struct {
     u16 unk22;
     s16 unk24;
     u8 pad26[2];
-    u8 unk28[0x28];
+    u8 unk28[4];
+    s32 unk2C;
+    s32 unk30;
+    u8 pad34[0x1C];
     VECTOR unk50;
     s16 unk60;
     u8 pad62[0x42];
@@ -868,7 +873,39 @@ void func_8002276C(void) {
     D_801F80B0[0]->unk14 = 0;
 }
 
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_800229C4);
+typedef struct {
+    VECTOR pos;
+    SVECTOR rot;
+    u8 pad18[0x68];
+    SVECTOR aim;
+} Unk800229C4;
+
+extern VECTOR D_800915D4;
+
+void func_800229C4(Unk800229C4 *v, Unk800B659C *t) {
+    s32 a;
+
+    D_800B54FC.vz = -(D_800B659C->unk30 >> 12) - 600;
+    D_800B54FC.vy = (D_800B659C->unk2C >> 12) + 100;
+    v->aim.vy -= ((s16)((v->aim.vy - t->unk22) << 4) >> 4) / 8;
+    func_80028310(&v->aim, &D_800B54FC, &t->pos, &v->pos);
+    t->pos.vy += 200;
+    if (func_80022B38(&v->pos, &t->pos)) {
+        D_800915D4.vx = v->pos.vx;
+        D_800915D4.vy = v->pos.vy;
+        D_800915D4.vz = v->pos.vz;
+    } else {
+        v->pos.vx = D_800915D4.vx;
+        v->pos.vy = D_800915D4.vy;
+        v->pos.vz = D_800915D4.vz;
+    }
+    func_8002924C(&t->pos, &v->pos, &v->rot);
+    t->pos.vy -= 200;
+    a = func_80028648(&t->pos, &v->pos) & 0xFFF;
+    if (a != -1) {
+        v->rot.vy = -a;
+    }
+}
 
 INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_80022B38);
 
