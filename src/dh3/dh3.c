@@ -11800,7 +11800,9 @@ INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5888);
 
 INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5890);
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5898);
+s16 D_800B5898 = 0;
+
+s16 D_800B589A = 0;
 
 INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B589C);
 
@@ -17420,7 +17422,18 @@ void func_80067470(s16 voice) {
     func_80066B58(l, r, voice);
 }
 
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_800675D8);
+extern s16 D_800B5748;
+extern s16 D_800B59A8[];
+extern s16 D_800B59B0[];
+
+s32 func_800675D8(s16 a) {
+    s32 v = a;
+
+    v *= D_800B59A8[D_800B5748];
+    v >>= 12;
+    v += D_800B59B0[D_800B5748];
+    return (s16)v;
+}
 
 INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B59A8);
 
@@ -17686,7 +17699,7 @@ void func_8006899C(s32 n) {
     D_800B64CC = n;
 }
 
-void func_8006889C(void);
+void func_8006889C();
 
 void func_800689B0(void) {
     D_8018CC68.unk0 = 0x200;
@@ -17709,7 +17722,7 @@ void func_80068B34(s32 n) {
     D_800B6374 = n;
 }
 
-void func_80068A3C(void);
+void func_80068A3C();
 
 void func_80068B48(void) {
     D_8018CC68.unk0 = 0x200;
