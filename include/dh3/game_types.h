@@ -25,6 +25,47 @@ typedef struct {
 } Unk800B61A4;
 
 typedef struct {
+    u8 pad[0x14];
+    s32 unk14;
+    s32 unk18;
+} Unk80021854_Prim;
+
+typedef struct {
+    u8 pad0[8];
+    s16 unk8;
+    u8 padA[4];
+    s16 unkE;
+    VECTOR pos;
+    s16 unk20;
+    u16 unk22;
+    s16 unk24;
+    u8 pad26[2];
+    u8 unk28[4];
+    s32 unk2C;
+    s32 unk30;
+    u8 pad34[0x1C];
+    VECTOR unk50;
+    s16 unk60;
+    u8 pad62[0x42];
+    s16 unkA4;
+    s16 padA6;
+    s16 unkA8;
+    u8 padAA[0x4A];
+    s32 unkF4[4];
+    u8 pad104[0x20];
+    s16 unk124;
+    u8 pad126[0x26];
+    s16 unk14C;
+    u8 pad14E[0x26];
+    s16 unk174;
+    s16 unk176;
+    u8 pad178[0x1E];
+    s16 unk196;
+    u8 pad198[0x12];
+    s16 unk1AA;
+} Unk800B659C;
+
+typedef struct {
     u8 maps[8][0x2F0];
     s16 unk1780;
     u8 pad1782[2];
@@ -35,6 +76,24 @@ typedef struct {
     s16 unk178C;
     s16 unk178E;
 } Unk800B6614;
+
+typedef struct {
+    s16 unk0;
+    s16 unk2;
+    s16 unk4;
+    s16 unk6;
+    s16 unk8;
+    s16 unkA;
+    s16 unkC;
+    s16 unkE;
+    s16 unk10;
+    s16 unk12;
+    s16 unk14;
+    s16 unk16;
+    u8 unk18;
+    u8 unk19;
+    u8 unk1A;
+} Unk8015EB3C;
 
 typedef struct {
     u8 u0;
@@ -72,6 +131,11 @@ typedef struct Unk8003BA6C_Task {
     u8 unk29;
     u8 unk2A;
 } Unk8003BA6C_Task;
+
+typedef struct {
+    u8 pad0[4];
+    u8 unk4;
+} Unk800451B4Src;
 
 typedef struct {
     u8 pad[0xF0];
