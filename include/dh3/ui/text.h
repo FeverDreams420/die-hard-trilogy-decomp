@@ -5,7 +5,13 @@
 
 #include "common.h"
 
+extern u16 D_800972F4[];
+extern u16 D_800972F8;
+extern u16 D_800972FA;
+extern u16 D_800972FC;
 extern u16 D_80097300;
+extern u16 D_80097302;
+extern u16 D_80097306;
 extern u16 D_8009730A;
 extern u16 D_8009730E;
 extern u8 D_8009B5BC[];
