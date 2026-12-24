@@ -1,8 +1,8 @@
 #include "common.h"
 #include "psyq/libgte.h"
 #include "dh2/game_types.h"
-#include "dh2/game.h"
 #include "dh2/engine/system.h"
+#include "dh2/ui/results.h"
 
 extern Unk8003BA6C_Task *func_8007307C(void (*fn)(), s16 flags, s16 size);
 

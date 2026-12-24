@@ -5,6 +5,11 @@
 
 #include "common.h"
 #include "psyq/libgte.h"
+#include "task.h"
+
+typedef struct {
+    u8 c[4];
+} Color4;
 
 typedef struct {
     s16 unk0;
@@ -79,6 +84,26 @@ typedef struct {
 } Unk80035384;
 
 typedef struct {
+    s16 unk0;
+    s16 unk2;
+    s16 unk4;
+    s16 unk6;
+    s16 unk8;
+    s16 unkA;
+    s16 unkC;
+    s16 unkE;
+    s16 unk10;
+    s16 unk12;
+    s16 unk14;
+    s16 unk16;
+    struct Task *task;
+    s32 id;
+    s16 unk20;
+    s16 unk22;
+    s16 unk24;
+} Unk8015EB3C;
+
+typedef struct {
     u8 pad0[0x1D4];
     u16 unk1D4;
     u16 unk1D6;
@@ -136,6 +161,37 @@ typedef struct {
     u8 pad0[0x20];
     s32 unk20;
 } Unk800705A0_Src;
+
+typedef struct {
+    s16 x;
+    s16 y;
+    s16 z;
+    s16 pad6;
+    s16 size[32];
+    s16 rotA[32];
+    s16 life[32];
+    s16 velX[32];
+    s16 velY[32];
+    s16 velZ[32];
+    s16 rotB[32];
+    s16 spin[32];
+    s16 unk208;
+    s16 pad20A;
+    s16 unk20C;
+    s16 unk20E;
+} Unk80061F6C_Data;
+
+typedef struct {
+    u8 pad0[8];
+    s32 offset;
+    u8 padC[0x2C];
+} Unk8006704C_Entry;
+
+typedef struct {
+    s32 count;
+    s32 size;
+    Unk8006704C_Entry entries[1];
+} Unk8006704C;
 
 typedef struct {
     u8 pad0[0x1C];
