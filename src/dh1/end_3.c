@@ -263,9 +263,9 @@ void func_80064088(void) {
                 obj->unkEA--;
             }
             if (route->unk18 == 5) {
-                obj->anim.unk6 = 0x100;
+                obj->anim.speed = 0x100;
             } else {
-                obj->anim.unk6 = 0xA4;
+                obj->anim.speed = 0xA4;
             }
             obj->unk4C = 0;
             obj->unk4E = 0;
@@ -279,7 +279,7 @@ void func_80064088(void) {
             obj->unkC = obj->z;
             advanceAnim(&obj->anim);
             step = (dist << 12) / 1536;
-            step = lerp12(obj->anim.unk6 * 4, 1, step);
+            step = lerp12(obj->anim.speed * 4, 1, step);
             if (step < 0) {
                 step = 0;
             }
@@ -796,9 +796,9 @@ void func_80065110(void) {
             obj->sub.state = 2;
             obj->sub.unkA = 0;
         }
-        obj->anim.unk6 = lerp12(0x84, 0x108, dist * 4);
-        if (obj->anim.unk6 > 300) {
-            obj->anim.unk6 = 300;
+        obj->anim.speed = lerp12(0x84, 0x108, dist * 4);
+        if (obj->anim.speed > 300) {
+            obj->anim.speed = 300;
         }
         obj->unk4C = 0;
         obj->unk4E = 0;
@@ -853,9 +853,9 @@ void func_80065110(void) {
             break;
         }
         if (obj->unk12 == obj->unk22) {
-            obj->anim.unk6 = lerp12(0x84, 0x108, dist * 4);
-            if (obj->sub.unk6 < obj->anim.unk6) {
-                obj->anim.unk6 = obj->sub.unk6;
+            obj->anim.speed = lerp12(0x84, 0x108, dist * 4);
+            if (obj->sub.unk6 < obj->anim.speed) {
+                obj->anim.speed = obj->sub.unk6;
             }
             obj->unk4C = 0;
             obj->unk4E = 0;
@@ -868,7 +868,7 @@ void func_80065110(void) {
             obj->unkA = obj->unk2;
             obj->unkC = obj->unk4;
             advanceAnim(&obj->anim);
-            step = lerp12(obj->anim.unk6 * 4, 1, (s16)((dist << 12) / 1536));
+            step = lerp12(obj->anim.speed * 4, 1, (s16)((dist << 12) / 1536));
             if (step < 0) {
                 step = 0;
             }
@@ -987,9 +987,9 @@ void func_80065B74(Unk80065B74 *parent, s16 anim, s16 f2, s16 f4, s16 f102) {
         obj->unk112 = obj->unk12;
         obj->unk8 = obj->x;
         obj->anim.time = (s16)randRange(0x1000);
-        obj->anim.unk6 = 0xA4;
+        obj->anim.speed = 0xA4;
         obj->anim.id = 0;
-        obj->anim.unk16 = 0;
+        obj->anim.blendState = 0;
         obj->unk9C = 0;
         obj->unk9E = 0;
         obj->unkA0 = 0;

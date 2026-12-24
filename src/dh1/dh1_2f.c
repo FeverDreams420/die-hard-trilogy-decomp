@@ -1601,9 +1601,9 @@ void func_800572F4(Unk800572F4 *d) {
     part.anim.unk14 = 0;
     part.anim.id = 0;
     part.anim.time = 1;
-    part.anim.unk16 = 0;
+    part.anim.blendState = 0;
     part.unk2A = 0xDAC;
-    part.anim.unk1A = 0x1000;
+    part.anim.blendStep = 0x1000;
     part.anim.id = 4;
     part.unk2C = 100;
     part.anim.unk1E = 0;

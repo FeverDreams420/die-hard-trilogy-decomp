@@ -1405,14 +1405,14 @@ typedef struct {
     u16 prevId;
     u16 id;
     u8 pad4[2];
-    s16 unk6;
+    s16 speed;
     u32 prevTime;
     u32 time;
-    u32 unk10;
+    u32 blend;
     u16 unk14;
-    u16 unk16;
+    u16 blendState;
     s16 unk18;
-    u16 unk1A;
+    u16 blendStep;
     u16 unk1C;
     u16 unk1E;
     u16 unk20;
@@ -1425,11 +1425,11 @@ typedef struct {
     u8 unk2D;
 } Unk80024EA0_Anim;
 
-void setAnim(anim, id, time, arg3, blend)
+void setAnim(anim, id, time, speed, blend)
 Unk80024EA0_Anim *anim;
 s16 id;
 s16 time;
-s16 arg3;
+s16 speed;
 s16 blend;
 {
     if (anim->unk1E != 0) {
@@ -1443,18 +1443,18 @@ s16 blend;
     }
     anim->time = anim->time / D_800A353C[id].p[2] * D_800A353C[id].p[2];
     anim->id = id;
-    anim->unk6 = arg3;
+    anim->speed = speed;
     if (blend != 0) {
-        anim->unk16 = 1;
-        anim->unk1A = 0x1000 / blend;
+        anim->blendState = 1;
+        anim->blendStep = 0x1000 / blend;
     } else {
-        anim->unk16 = 0;
+        anim->blendState = 0;
     }
 }
 
-void func_80024EA0(Unk80024EA0_Anim *anim, s16 id, s16 time, s16 arg3, s16 blend) {
+void changeAnim(Unk80024EA0_Anim *anim, s16 id, s16 time, s16 speed, s16 blend) {
     if (anim->id != (u16)id) {
-        setAnim(anim, id, time, arg3, blend);
+        setAnim(anim, id, time, speed, blend);
     }
 }
 
@@ -1463,14 +1463,14 @@ s16 advanceAnim(Unk80024EA0_Anim *anim) {
     int *info;
     s32 t;
 
-    if (anim->unk16 == 2) {
-        anim->unk10 += anim->unk1A;
-        if (anim->unk10 >= 0x1000) {
-            anim->unk16 = 0;
+    if (anim->blendState == 2) {
+        anim->blend += anim->blendStep;
+        if (anim->blend >= 0x1000) {
+            anim->blendState = 0;
         }
     } else {
         info = D_800A353C[anim->id].p;
-        t = anim->unk6 + anim->time;
+        t = anim->speed + anim->time;
         if (t >= info[0]) {
             anim->time = t - info[0];
         } else if (t < 0) {
@@ -1480,7 +1480,7 @@ s16 advanceAnim(Unk80024EA0_Anim *anim) {
         }
         if (anim->unk14 & 1) {
             if (info[2] * 2 + anim->time >= info[0]) {
-                anim->unk6 = 0;
+                anim->speed = 0;
                 ret = -1;
             }
         }
@@ -1624,12 +1624,12 @@ s16 func_8002501C(SVECTOR *pos, SVECTOR *rot, s16 fade, u16 shadow, Unk80024EA0_
     pose = data->frame[frame].v;
     next = (u32)(frame + 1) % data->frames;
     D_800A2EFC = ((t % data->frameTime) * data->scale) >> 12;
-    if (anim->unk16 == 1) {
-        anim->unk16 = 2;
+    if (anim->blendState == 1) {
+        anim->blendState = 2;
         anim->unk18 = next;
-        anim->unk10 = 0;
+        anim->blend = 0;
     }
-    if (anim->unk16 == 2) {
+    if (anim->blendState == 2) {
         prev = (Unk8002501C_AnimData *)D_800A353C[anim->prevId].p;
         t = anim->prevTime % prev->period;
         frame = (t / prev->frameTime) % prev->frames;
@@ -1647,7 +1647,7 @@ s16 func_8002501C(SVECTOR *pos, SVECTOR *rot, s16 fade, u16 shadow, Unk80024EA0_
         gteMIMefunc(D_801FBFC8, prev->frame[next].v, 0x1A, D_800A2EFC);
         data = (Unk8002501C_AnimData *)D_800A353C[anim->id].p;
         pose = D_801FBFC8;
-        D_800A2EFC = anim->unk10;
+        D_800A2EFC = anim->blend;
         t = anim->time % data->period;
         next = (t / data->frameTime) % data->frames;
     }

@@ -2343,7 +2343,7 @@ void func_80039518(Unk80045EF4 *obj) {
 }
 
 void func_8003955C(Unk80045164 *obj) {
-    obj->anim.unk6 = 0xA4;
+    obj->anim.speed = 0xA4;
     advanceAnim(&obj->anim);
 }
 

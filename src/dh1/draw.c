@@ -2521,9 +2521,9 @@ void func_80031AB8(Unk80031AB8 *obj) {
     obj->y += obj->unk2E;
     if (obj->unk30 != 0) {
         if (obj->anim.time < e[10]) {
-            obj->anim.unk6 = 0xB8;
+            obj->anim.speed = 0xB8;
         } else {
-            obj->anim.unk6 = 0x2E;
+            obj->anim.speed = 0x2E;
         }
         if (obj->anim.time >= e[11]) {
             obj->anim.time = e[11];
@@ -2582,7 +2582,7 @@ s16 func_80031C58(Anim *anim) {
         to = info->frames[frame].v[26].vz;
     }
     a = lerp12(from, to, D_800A2EFC);
-    t = anim->time + anim->unk6;
+    t = anim->time + anim->speed;
     len = info->len;
     if (t > len) {
         wrap = info->frames[info->count - 1].v[26].vz;

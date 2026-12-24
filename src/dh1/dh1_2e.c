@@ -997,7 +997,7 @@ s16 func_80045EF4(Unk80045EF4 *obj, s32 speed) {
     s16 step;
 
     if (obj->unk12 == obj->unk22) {
-        obj->anim.unk6 = 0xA4;
+        obj->anim.speed = 0xA4;
         obj->unk4C = 0;
         obj->unk4E = 0;
         obj->unk50 = func_80031C58(&obj->anim);
@@ -1009,7 +1009,7 @@ s16 func_80045EF4(Unk80045EF4 *obj, s32 speed) {
         obj->prev.y = obj->pos.y;
         obj->prev.z = obj->pos.z;
         advanceAnim(&obj->anim);
-        step = lerp12(obj->anim.unk6 * 4, 1, (s16)((speed << 12) / 0x600));
+        step = lerp12(obj->anim.speed * 4, 1, (s16)((speed << 12) / 0x600));
         if (step < 0) {
             step = 0;
         }

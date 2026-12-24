@@ -13,14 +13,14 @@ typedef struct {
     u16 prevId;
     u16 id;
     u8 pad4[2];
-    s16 unk6;
+    s16 speed;
     u32 prevTime;
     u32 time;
-    u32 unk10;
+    u32 blend;
     u16 unk14;
-    u16 unk16;
+    u16 blendState;
     u8 pad18[2];
-    u16 unk1A;
+    u16 blendStep;
     u16 unk1C;
     u16 unk1E;
 } Anim;

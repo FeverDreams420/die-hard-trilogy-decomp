@@ -1024,6 +1024,7 @@ removeCurrentTask = 0x80021554; // type:func
 removeTasksByFlags = 0x80021698; // type:func
 lerpVec3 = 0x800241BC; // type:func
 setAnim = 0x80024DA8; // type:func
+changeAnim = 0x80024EA0; // type:func
 advanceAnim = 0x80024EF0; // type:func
 angleXZ = 0x80028B04; // type:func
 gteMaxSz3 = 0x800292FC; // type:func

@@ -323,7 +323,7 @@ void func_80039F98(void) {
         return;
     }
     target = (Vec3s *)D_801F7D50.unk0->vals;
-    obj->anim.unk6 = 0xA4;
+    obj->anim.speed = 0xA4;
     if (obj->unkBE != 0) {
         if (obj->unkBE < 0) {
             obj->unkBE = 0;
@@ -719,7 +719,7 @@ void func_8003A8A4(void) {
             obj->unkDA = func_80043D68(obj->unkD6, obj->unkD8, obj->unkD2);
         }
         if (obj->unk12 == obj->unk22 && sub->unk3E == 0) {
-            obj->anim.unk6 = 0xA4;
+            obj->anim.speed = 0xA4;
             obj->unk4C = 0;
             obj->unk4E = 0;
             obj->unk50 = func_80031C58(&obj->anim);
@@ -732,7 +732,7 @@ void func_8003A8A4(void) {
             obj->unkC = obj->unk4;
             advanceAnim(&obj->anim);
             step = (dist << 12) / 1536;
-            step = lerp12(obj->anim.unk6 * 4, 1, step);
+            step = lerp12(obj->anim.speed * 4, 1, step);
             if (step < 0) {
                 step = 0;
             }
@@ -778,7 +778,7 @@ void func_8003A8A4(void) {
         advanceAnim(&obj->anim);
         if (obj->anim.time >= 0x400) {
             obj->anim.time = 0x400;
-            obj->anim.unk6 = 0;
+            obj->anim.speed = 0;
             sub->state++;
         }
         break;
@@ -828,7 +828,7 @@ void func_8003A8A4(void) {
         sub->unk3A = 0;
         sub->count = 60;
         D_800A61B0[4] = -1;
-        obj->anim.unk6 = 0xA4;
+        obj->anim.speed = 0xA4;
         setAnim(&obj->anim, 0x23, 0, 0xF6, 3);
         if (sub->unk4 != 0) {
             D_800A61B0[sub->unk4] = -1;
@@ -1222,9 +1222,9 @@ void func_8003BC64(void) {
     part.anim.id = 0x1B;
     m = D_800A353C[part.anim.id].p;
     part.anim.time = ((u16 *)m)[11];
-    part.anim.unk16 = 0;
+    part.anim.blendState = 0;
     part.unk32 = 0xDAC;
-    part.anim.unk1A = 0x1000;
+    part.anim.blendStep = 0x1000;
     part.unk34 = 100;
     part.anim.unk1E = 0;
     part.anim.unk1C = 0;

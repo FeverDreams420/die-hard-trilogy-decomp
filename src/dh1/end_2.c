@@ -13,7 +13,7 @@
 
 extern void drawText(s32 x, s32 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
 extern int lerp12(s32 a, s32 b, s32 t);
-void func_80024EA0(Anim *anim, s16 id, s16 time, s16 arg3, s16 blend);
+void changeAnim(Anim *anim, s16 id, s16 time, s16 speed, s16 blend);
 s16 advanceAnim(Anim *anim);
 s16 func_8002501C(void *obj, void *model, s16 fade, s32 shadow, Anim *animp);
 extern struct Task *func_80021358(void (*fn)(), s16 flags, s16 size);
@@ -108,7 +108,7 @@ void func_80062A78(void) {
             D_800A3544.vy = angleXZ((Vec3s *)&p1, (Vec3s *)&p2);
         }
         if (distanceXZ((Vec3s *)&p1, (Vec3s *)&p2) > 10) {
-            func_80024EA0((Anim *)&v->anim[i], 7, func_80024D64(7), ((s16)randRange(0x14) + 0x52) * 3, 8);
+            changeAnim((Anim *)&v->anim[i], 7, func_80024D64(7), ((s16)randRange(0x14) + 0x52) * 3, 8);
         } else {
             D_800A3544.vy = rot.vy + 0x800;
             setAnim(&v->anim[i], 0, 0, 0, 8);
@@ -285,7 +285,7 @@ void func_800630D0(void) {
         advanceAnim((Anim *)&d->anim2);
         d->unk258 += d->unk25C;
         d->unk25A = stepAngleTowards(d->unk25A, 0xD90, 0x80);
-        func_80024EA0((Anim *)&d->anim1, 7, 0, 0xF6, 8);
+        changeAnim((Anim *)&d->anim1, 7, 0, 0xF6, 8);
     } else if (D_800A32AC[0] & 0x2000) {
         moving = -1;
         if (d->unk25C > -6) {
@@ -297,12 +297,12 @@ void func_800630D0(void) {
         advanceAnim((Anim *)&d->anim1);
         advanceAnim((Anim *)&d->anim2);
         d->unk25A = stepAngleTowards(d->unk25A, 0x270, 0x80);
-        func_80024EA0((Anim *)&d->anim1, 7, 0, 0xF6, 8);
+        changeAnim((Anim *)&d->anim1, 7, 0, 0xF6, 8);
     } else {
         d->unk25C = stepTowards(d->unk25C, 0, 8);
         d->unk258 += d->unk25C;
         d->unk25A = stepAngleTowards(d->unk25A, -0x80, 0x80);
-        func_80024EA0((Anim *)&d->anim1, 8, 0, 0, 8);
+        changeAnim((Anim *)&d->anim1, 8, 0, 0, 8);
         advanceAnim((Anim *)&d->anim1);
     }
     if (moving) {

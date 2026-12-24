@@ -22,7 +22,7 @@ void removeCurrentTask(void);
 extern MATRIX *func_80023660(SVECTOR *r, MATRIX *m);
 extern void *D_800A3154;
 extern int lerp12(s32 a, s32 b, s32 t);
-void func_80024EA0(Anim *anim, s16 id, s16 time, s16 arg3, s16 blend);
+void changeAnim(Anim *anim, s16 id, s16 time, s16 speed, s16 blend);
 s16 advanceAnim(Anim *anim);
 typedef struct {
     s32 vx;
@@ -2009,7 +2009,7 @@ void func_80061524(Unk80061844 *obj, s32 unused) {
 void func_80061544(Unk80061844 *obj) {
     s16 id = randRange(0x2E);
 
-    func_80024EA0(&obj->anim, id, 0, 0xF6, 0x10);
+    changeAnim(&obj->anim, id, 0, 0xF6, 0x10);
     func_80061524(obj, 0);
     obj->vel.vx = 0;
     obj->vel.vz = 0;
@@ -2044,7 +2044,7 @@ void func_800616AC(Unk80061844 *obj) {
     obj->model.rot.vz += obj->vel.vz;
     saved = obj->v1E8.vz;
     if (saved > 0) {
-        if (obj->anim.unk16 == 0) {
+        if (obj->anim.blendState == 0) {
             obj->v1E8.vz = func_80031C58(&obj->anim);
         }
         func_80043E14(&obj->model.rot, &obj->v1E8, (SVECTOR *)obj, (SVECTOR *)obj);
