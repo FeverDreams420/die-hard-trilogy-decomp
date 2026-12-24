@@ -212,6 +212,18 @@ typedef struct {
 } Unk8005D3DC;
 
 typedef struct {
+    SVECTOR *v[4];
+    u8 pad10[4];
+    s32 unk14;
+    s32 unk18;
+} Unk8005F7EC_Prim;
+
+typedef struct {
+    u8 pad0[8];
+    Unk8005F7EC_Prim prims[1];
+} Unk8005F7EC;
+
+typedef struct {
     s16 x;
     s16 y;
     s16 z;

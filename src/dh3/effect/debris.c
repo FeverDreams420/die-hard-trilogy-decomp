@@ -4,6 +4,7 @@
 #include "dh3/game.h"
 #include "dh3/effect/debris.h"
 #include "dh3/engine/system.h"
+#include "dh3/gfx/flat_poly.h"
 
 s32 func_80074910(s32);
 

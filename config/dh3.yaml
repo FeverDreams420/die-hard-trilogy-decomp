@@ -39,6 +39,7 @@ segments:
     subsegments:
       - [0x800, hasm, gun]                   # gun library (0x8001D500)
       - [0x1770, c, dh3]                     # (0x8001E470)
+      - [0x42A90, c, gfx/flat_poly]          # (0x8005F790)
       - [0x4337C, c, effect/debris]          # (0x8006007C)
       - [0x43CF8, c, ui/high_score]          # (0x800609F8)
       - [0x46F4C, c, ui/results]             # (0x80063C4C)
@@ -77,6 +78,7 @@ segments:
       - [0x80F7C, .data, movie]              # (0x8009DC7C)
       - [0x8109C, .data, engine/exe_load]    # (0x8009DD9C)
       - [0x987E4, .sdata, dh3]               # (0x800B54E4)
+      - [0x98C04, .sdata, gfx/flat_poly]     # (0x800B5904)
       - [0x98C08, .sdata, ui/high_score]     # (0x800B5908)
       - [0x98C50, .sdata, ui/results]        # (0x800B5950)
       - [0x98CD8, .sdata, game_6995C]        # (0x800B59D8)
