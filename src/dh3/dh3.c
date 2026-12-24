@@ -11954,7 +11954,34 @@ void func_80051424(void) {
     D_800B6614->unk1780 &= 7;
 }
 
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_80051500);
+extern volatile s32 D_800B6284[];
+extern u16 D_800972F4[];
+extern s16 D_801F7524;
+extern s16 D_801F7528;
+extern s16 D_800B5DC4;
+
+void func_80051500(void) {
+    if (D_800B5DC4 == 3) {
+        if (D_801F7524 > 0x80) {
+            if (D_800B5898 != 0) {
+                D_800B6284[0] |= D_800972F4[6];
+                *(volatile s32 *)D_800B64FC |= D_800972F4[6];
+            }
+            D_800B5898 = 0;
+        } else {
+            D_800B5898 = -1;
+        }
+        if (D_801F7528 > 0x80) {
+            if (D_800B589A != 0) {
+                D_800B6284[0] |= D_800972F4[6];
+                *(volatile s32 *)D_800B64FC |= D_800972F4[6];
+            }
+            D_800B589A = 0;
+        } else {
+            D_800B589A = -1;
+        }
+    }
+}
 
 extern s16 D_800B5DC4;
 extern u8 D_80091A28[];
@@ -19196,7 +19223,7 @@ typedef struct {
 extern Unk80093A14 D_80093A14[];
 extern volatile s32 D_800B6284[];
 extern u32 D_800B5FC4[];
-extern u16 D_800972F4;
+extern u16 D_800972F4[];
 extern u16 D_800972F6;
 extern u16 D_800972F8;
 extern u16 D_800972FA;
@@ -19227,7 +19254,7 @@ s32 func_8006E6F8(void) {
         hit = -1;
     }
     if (pad & 0xF000) {
-        if (pad & D_800972F4) {
+        if (pad & D_800972F4[0]) {
             func_8006E6B4('U');
         } else if (pad & D_800972F6) {
             func_8006E6B4('D');
