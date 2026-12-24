@@ -328,8 +328,6 @@ typedef struct {
 extern MATRIX D_801F832C;
 extern void (*D_80092330[])(Unk80021518_Face *f);
 
-extern MATRIX *func_8002CA84(SVECTOR *r, MATRIX *m);
-
 void func_80021518(Unk80021518_Face *f, s16 *screen, SVECTOR *rot, u16 scale, s16 flag) {
     VECTOR unused;
     VECTOR sc;
@@ -734,8 +732,6 @@ typedef struct {
     u8 pad10[0xC];
     SVECTOR rot;
 } Unk8002276C;
-
-extern SVECTOR D_800B6594;
 
 void func_8002276C(void) {
     SVECTOR v = { 0, 0, 0x1000 };
@@ -2737,8 +2733,6 @@ void func_800291C4(SVECTOR *from, SVECTOR *to, SVECTOR *out) {
     out->vx = func_800284CC(&D_800B5A74, &D_800B66BC) - 0x800;
     out->vz = 0;
 }
-
-extern VECTOR D_80091BA8;
 
 s32 func_80028648(VECTOR *a, VECTOR *b);
 
@@ -11460,8 +11454,6 @@ typedef struct {
     s16 unk52;
 } Unk80050780;
 
-extern s16 D_800B6126;
-
 void func_800687A8();
 void func_8005090C(void);
 
@@ -18509,69 +18501,6 @@ void func_8006DAF4(void) {
     D_800B604C->func = func_8006D988;
 }
 
-void func_8006DB6C(DVECTOR *p) {
-    s16 dx = 0xA0 - p->vx;
-    s16 dy = 0x78 - p->vy;
-
-    SquareRoot0(dx * dx + dy * dy);
-    if (p->vy < -0x100) {
-        p->vy = -0x100;
-    }
-    if (p->vx < -0x80) {
-        p->vx = -0x80;
-    }
-    if (p->vx > 0x280) {
-        p->vx = 0x280;
-    }
-}
-
-extern SVECTOR D_800939F4[];
-
-void func_8006DC1C(void) {
-    POLY_G4 *p;
-    SVECTOR v[4];
-    s16 i;
-
-    p = D_800B63AC;
-    D_800B6594.vy = D_800B6126;
-    D_800B6594.vx = 0;
-    D_800B6594.vz = 0;
-    i = 3;
-    PushMatrix();
-    func_8002CA84(&D_800B6594, &D_801FA428);
-    do {
-        ApplyMatrix(&D_801FA428, &D_800939F4[i], &D_801CA274);
-        v[i].vx = D_801CA274.vx;
-        v[i].vy = D_801CA274.vy;
-        v[i].vz = D_801CA274.vz;
-    } while (i--);
-    func_80084978(&D_801FA428, &D_80091BA8);
-    SetRotMatrix(&D_801981D4);
-    SetTransMatrix(&D_801FA428);
-    RotTransPers4(&v[0], &v[1], &v[2], &v[3], (s32 *)&p->x0, (s32 *)&p->x1, (s32 *)&p->x3, (s32 *)&p->x2,
-                  &D_800B5CFC, &D_800B642C);
-    PopMatrix();
-    func_8006DB6C((DVECTOR *)&p->x0);
-    func_8006DB6C((DVECTOR *)&p->x1);
-    func_8006DB6C((DVECTOR *)&p->x2);
-    func_8006DB6C((DVECTOR *)&p->x3);
-    p->r3 = 0;
-    p->g3 = 0;
-    p->b3 = 0;
-    p->r2 = 0;
-    p->g2 = 0;
-    p->b2 = 0;
-    p->r1 = 0x3E;
-    p->g1 = 0;
-    p->b1 = 0;
-    p->r0 = 0x3E;
-    p->g0 = 0;
-    p->b0 = 0;
-    SetPolyG4(p);
-    AddPrim(D_800B62CC + 0x3FF, p++);
-    D_800B63AC = p;
-}
-
 INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80087A40);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80087AC8);
@@ -18905,5 +18834,3 @@ INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80093960);
 INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80093970);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80093990);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_800939F4);

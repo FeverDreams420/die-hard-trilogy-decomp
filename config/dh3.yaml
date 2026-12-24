@@ -39,6 +39,7 @@ segments:
     subsegments:
       - [0x800, hasm, gun]                   # gun library (0x8001D500)
       - [0x1770, c, dh3]                     # (0x8001E470)
+      - [0x50E6C, c, gfx/backdrop]           # (0x8006DB6C)
       - [0x51104, c, game_6DE04]             # (0x8006DE04)
       - [0x515F4, c, ui/cheat]               # (0x8006E2F4)
       - [0x51C84, c, game_6E984]             # (0x8006E984)
@@ -57,6 +58,7 @@ segments:
       - [0x6A3D8, .rodata, psyq]             # PsyQ library strings (0x800870D8)
       - [0x6ACE0, data, gun]                 # pad library data (0x800879E0)
       - [0x6AD40, .data, dh3]                # (0x80087A40)
+      - [0x76CF4, .data, gfx/backdrop]       # (0x800939F4)
       - [0x76D14, .data, ui/cheat]           # (0x80093A14)
       - [0x76E54, .data, engine/memcard]     # (0x80093B54)
       - [0x77474, .data, engine/system]      # (0x80094174)
