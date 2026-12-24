@@ -14297,7 +14297,7 @@ typedef struct {
 } Unk8005E6F4;
 
 extern void func_8005E3EC();
-extern void func_80066168();
+extern void func_80066168(s16 voice);
 
 void func_8005E6F4(Unk80048064 *f) {
     struct Task *t = (struct Task *)func_8007307C(func_8005E3EC, 0x10, 0x180);
@@ -18256,7 +18256,7 @@ typedef struct {
     s16 unk8;
     s16 unkA;
     s16 unkC;
-    u8 padE[2];
+    s16 unkE;
     s16 unk10;
     char unk12[0x20];
     s16 unk32;
@@ -18285,7 +18285,53 @@ void func_8006E838(void) {
     }
 }
 
-INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_8006E960);
+extern char D_80093868[];
+extern char *D_80097BE4[];
+extern char *func_80078980(char *);
+extern char *func_8007891C(char *);
+extern char *strcpy(char *, const char *);
+
+void func_8006E960(void) {
+    struct Task *t;
+    Unk8006E838 *p;
+
+    t = func_80072F2C(func_8006E838, 0x34);
+    if (t != NULL) {
+        p = (Unk8006E838 *)t->vals;
+        p->unkE = D_800B7430 + 1;
+        if (p->unkE < 10) {
+            func_8007891C(func_80078980(D_80093868))[0] = p->unkE + '0';
+            func_8007891C(func_80078980(D_80093868))[1] = 0;
+        } else {
+            func_8007891C(func_80078980(D_80093868))[0] = p->unkE % 10 + '0';
+            func_8007891C(func_80078980(D_80093868))[1] = p->unkE / 10 + '0';
+        }
+        strcpy(p->unk12, func_80078980(D_80093868));
+        p->unk10 = 1800;
+        p->unkC = 10;
+        p->unk6 = 90;
+        p->unk4 = 600;
+        p->unk2 = 90;
+        p->unk0 = 0x100;
+        p->unk32 = 30;
+        p->unk8 = 400;
+        p->unkA = 0x1000;
+    }
+    t = func_80072F2C(func_8006E838, 0x34);
+    if (t != NULL) {
+        p = (Unk8006E838 *)t->vals;
+        strcpy(p->unk12, func_80078980(D_80097BE4[D_800B7430]));
+        p->unk10 = 1800;
+        p->unkC = 20;
+        p->unk6 = 140;
+        p->unk4 = -100;
+        p->unk2 = 140;
+        p->unk0 = 0x100;
+        p->unkA = 0x1000;
+        p->unk8 = 400;
+        p->unk32 = 20;
+    }
+}
 
 INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_8006EBA0);
 
