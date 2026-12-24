@@ -111,6 +111,11 @@ typedef struct {
 } Unk80031C00;
 
 typedef struct {
+    s32 unk0;
+    u8 pad4[8];
+} Unk800BD644;
+
+typedef struct {
     int *p;
     int pad[3];
 } Entry16;
