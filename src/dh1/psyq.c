@@ -397,17 +397,17 @@ void SetTile16(void *p) {
     setcode(p, 0x78);
 }
 
-void SetTile(void *p) {
+void SetTile(TILE *p) {
     setlen(p, 3);
     setcode(p, 0x60);
 }
 
-void SetLineF2(void *p) {
+void SetLineF2(LINE_F2 *p) {
     setlen(p, 3);
     setcode(p, 0x40);
 }
 
-void SetLineG2(void *p) {
+void SetLineG2(LINE_G2 *p) {
     setlen(p, 4);
     setcode(p, 0x50);
 }
@@ -537,7 +537,7 @@ int GetGraphDebug(void) {
 extern char D_8007B94C[];
 extern void *D_8008C4F8;
 
-void *DrawSyncCallback(void *func) {
+void *DrawSyncCallback(void (*func)()) {
     void *old;
 
     if (D_8008C4EC.debug >= 2) {
@@ -708,10 +708,10 @@ void SetTexWindow(u32 *p, void *tw) {
 u32 get_cs(s16 x, s16 y);
 u32 get_ce(s16 x, s16 y);
 
-void SetDrawArea(u32 *p, RECT *r) {
+void SetDrawArea(DR_AREA *p, RECT *r) {
     setlen(p, 2);
-    p[1] = get_cs(r->x, r->y);
-    p[2] = get_ce(r->x + r->w - 1, r->y + r->h - 1);
+    p->code[0] = get_cs(r->x, r->y);
+    p->code[1] = get_ce(r->x + r->w - 1, r->y + r->h - 1);
 }
 
 void SetDrawOffset(u32 *p, s16 *ofs) {
@@ -724,10 +724,10 @@ INCLUDE_ASM("asm/dh1/nonmatchings/psyq", SetPriority);
 
 u32 get_mode(int dfe, int dtd, u16 tpage);
 
-void SetDrawMode(u32 *p, int dfe, int dtd, int tpage, void *tw) {
+void SetDrawMode(DR_MODE *p, int dfe, int dtd, int tpage, RECT *tw) {
     setlen(p, 2);
-    p[1] = get_mode(dfe, dtd, tpage);
-    p[2] = get_tw(tw);
+    p->code[0] = get_mode(dfe, dtd, tpage);
+    p->code[1] = get_tw(tw);
 }
 
 INCLUDE_ASM("asm/dh1/nonmatchings/psyq", SetDrawEnv);
@@ -1098,7 +1098,7 @@ INCLUDE_ASM("asm/dh1/nonmatchings/psyq", CdComstr);
 
 INCLUDE_ASM("asm/dh1/nonmatchings/psyq", CdIntstr);
 
-int CdSync(int a, int b) {
+int CdSync(int a, u8 *b) {
     return CD_sync(a, b);
 }
 
@@ -1117,7 +1117,7 @@ void *CdSyncCallback(void *func) {
 
 extern void *D_80090B40;
 
-void *CdReadyCallback(void *func) {
+void *CdReadyCallback(void (*func)()) {
     void *old = D_80090B40;
 
     D_80090B40 = func;
@@ -1306,7 +1306,7 @@ int CdReadSync(int mode, u8 *result) {
 
 extern void *D_80090E50;
 
-void *CdReadCallback(void *func) {
+void *CdReadCallback(void (*func)()) {
     void *old = D_80090E50;
 
     D_80090E50 = func;
@@ -1345,7 +1345,7 @@ extern int D_801F97CC, D_800A7FE8, D_801C2054, D_801C1B84, D_800A7FD0;
 extern void *D_801C0948, *D_801C094C;
 extern s16 D_800A7FE4;
 
-void StSetStream(int mode, int start, int end, void *func1, void *func2) {
+void StSetStream(int mode, int start, int end, void (*func1)(), void (*func2)()) {
     func_800750D8(1, start, end);
     D_801F97CC = 0;
     D_801C0948 = func1;
@@ -1496,7 +1496,7 @@ int DecDCTBufSize(u32 *bs) {
 
 INCLUDE_ASM("asm/dh1/nonmatchings/psyq", DecDCTin);
 
-int DecDCTout(int a, int b) {
+int DecDCTout(u32 *a, int b) {
     return MDEC_out(a, b);
 }
 

@@ -78,4 +78,38 @@ typedef struct {
     s16 x1, y1;
 } LINE_G2;
 
+void AddPrim(void *ot, void *p);
+void AddPrims(void *ot, void *p0, void *p1);
+int ClearImage(RECT *rect, u8 r, u8 g, u8 b);
+u32 *ClearOTagR(u32 *ot, int n);
+void DrawOTag(u32 *p);
+void DrawPrim(void *p);
+int DrawSync(int mode);
+void *DrawSyncCallback(void (*func)());
+u16 GetClut(int x, int y);
+u16 GetTPage(int tp, int abr, int x, int y);
+u16 LoadClut(u32 *clut, int x, int y);
+u16 LoadTPage(u32 *pix, int tp, int abr, int x, int y, int w, int h);
+DISPENV *PutDispEnv(DISPENV *env);
+DRAWENV *PutDrawEnv(DRAWENV *env);
+int ResetGraph(int mode);
+DISPENV *SetDefDispEnv(DISPENV *env, int x, int y, int w, int h);
+void SetDispMask(int mask);
+void SetDrawArea(DR_AREA *p, RECT *r);
+void SetDrawEnv(DR_ENV *dr_env, DRAWENV *env);
+void SetDrawMode(DR_MODE *p, int dfe, int dtd, int tpage, RECT *tw);
+int SetGraphDebug(int level);
+void SetLineF2(LINE_F2 *p);
+void SetLineG2(LINE_G2 *p);
+void SetPolyF3(void *p);
+void SetPolyF4(void *p);
+void SetPolyFT3(void *p);
+void SetPolyFT4(void *p);
+void SetPolyG3(void *p);
+void SetPolyG4(void *p);
+void SetSemiTrans(void *p, int abe);
+void SetShadeTex(void *p, int tge);
+void SetTile(TILE *p);
+int StoreImage(RECT *rect, u32 *p);
+
 #endif /* LIBGPU_H */
