@@ -12217,7 +12217,68 @@ void func_800577F8(SVECTOR *pos, Unk800577F8_Face *f) {
     p->unk3C0 = (p->unk3C0 + 1) % 30;
 }
 
-INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_80057AB0);
+extern struct Task *D_801F7540[];
+
+void func_80057AB0(SVECTOR *pos, Unk800577F8_Face *f) {
+    SVECTOR c;
+    SVECTOR r;
+    SVECTOR d0;
+    SVECTOR d1;
+    SVECTOR d2;
+    SVECTOR d3;
+    SVECTOR *v[4];
+    SVECTOR unused;
+    Unk800577F8 *p = (Unk800577F8 *)D_801F7540[5]->vals;
+    s32 y;
+    s32 n;
+    s32 len;
+    s16 k;
+
+    if ((u32)D_801F7540[5] < 8) {
+        return;
+    }
+    if (D_800B7370->unk1788 == 0) {
+        return;
+    }
+    c.vx = (f->v[0]->vx + f->v[1]->vx + f->v[2]->vx + f->v[3]->vx) >> 2;
+    c.vy = (f->v[0]->vy + f->v[1]->vy + f->v[2]->vy + f->v[3]->vy) >> 2;
+    c.vz = (f->v[0]->vz + f->v[1]->vz + f->v[2]->vz + f->v[3]->vz) >> 2;
+    func_80024914(f->v[0], f->v[1], f->v[2], &D_800B73F8);
+    if (D_800B73F8.vy > 4000) {
+        return;
+    }
+    D_800B72E8.vx = c.vx;
+    D_800B72E8.vy = c.vy;
+    D_800B72E8.vz = c.vz;
+    func_8003EB60(&D_800B72E8);
+    y = D_800B72E8.vy;
+    v[0] = f->v[0];
+    v[1] = f->v[1];
+    v[2] = f->v[2];
+    v[3] = f->v[3];
+    func_800325FC(v);
+    n = func_80072734(0, 16, D_800B7370->unk1788);
+    len = func_80072734(80, 150, D_800B7370->unk1788);
+    while (--n != -1) {
+        r.vx = c.vx + func_800754C8(1200) - 600;
+        r.vy = c.vy + func_800754C8(1200) - 600;
+        r.vz = c.vz + func_800754C8(1200) - 600;
+        func_800576D8(&r, v[0], &d0);
+        func_800576D8(&r, v[1], &d1);
+        func_800576D8(&r, v[2], &d2);
+        func_800576D8(&r, v[3], &d3);
+        k = p->unk3C0;
+        func_80057734(&p->v0[k], pos, &d0, len);
+        func_80057734(&p->v1[k], pos, &d1, len);
+        func_80057734(&p->v2[k], pos, &d2, len);
+        func_80057734(&p->v3[k], pos, &d3, len);
+        p->v1[k].pad = y;
+        p->v0[k].pad = 180;
+        p->v2[k].pad = func_800754C8(5) + 1;
+        p->v3[k].pad = func_800754C8(3);
+        p->unk3C0 = (p->unk3C0 + 1) % 30;
+    }
+}
 
 typedef struct {
     SVECTOR pos;
