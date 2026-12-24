@@ -20,9 +20,9 @@ extern struct Task *func_80021358(void (*fn)(), s16 flags, s16 size);
 /* Not volatile here, unlike in end.c (docs/tu-map.md). */
 extern struct Task *D_801F7D74;
 
-INCLUDE_RODATA("asm/dh1/nonmatchings/end_2", D_8007B4AC);
+INCLUDE_RODATA("asm/dh1/nonmatchings/name_entry", D_8007B4AC);
 
-INCLUDE_RODATA("asm/dh1/nonmatchings/end_2", D_8007B4C0);
+INCLUDE_RODATA("asm/dh1/nonmatchings/name_entry", D_8007B4C0);
 
 typedef struct {
     s16 a;
@@ -129,9 +129,9 @@ void func_80062A78(void) {
     }
 }
 
-INCLUDE_SDATA("asm/dh1/nonmatchings/end_2", D_800A2BC4);
+INCLUDE_SDATA("asm/dh1/nonmatchings/name_entry", D_800A2BC4);
 
-INCLUDE_SDATA("asm/dh1/nonmatchings/end_2", D_800A2BCC);
+INCLUDE_SDATA("asm/dh1/nonmatchings/name_entry", D_800A2BCC);
 
 void func_80062F8C(s16 angle, s16 height) {
     D_800A34B4.vx = 0;
@@ -443,7 +443,7 @@ void func_800630D0(void) {
 
 s16 D_800A2BDC = 0;
 
-INCLUDE_SDATA("asm/dh1/nonmatchings/end_2", D_800A2BE0);
+INCLUDE_SDATA("asm/dh1/nonmatchings/name_entry", D_800A2BE0);
 
 typedef struct {
     s16 unk0;

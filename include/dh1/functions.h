@@ -159,7 +159,7 @@ extern void func_8003D280(void);
 extern void func_8003D8EC(Unk80045164 *obj, s16 arg1);
 extern void func_8003DB38(void);
 
-/* src/dh1/dh1_2b.c */
+/* src/dh1/level_load.c */
 extern void func_8003E1D0(void);
 extern void func_8003E3CC(void);
 extern void *getPackEntry(void *, s16);
@@ -182,7 +182,7 @@ extern void func_80040160(void);
 extern void func_800403C8(void);
 extern void func_80040620();
 
-/* src/dh1/dh1_2d.c */
+/* src/dh1/collision.c */
 extern void func_80041104();
 extern void func_800411E4(void);
 extern void func_8004121C(void);
@@ -364,7 +364,7 @@ extern void func_80061FF4(s32 arg0, s16 arg1, s16 arg2);
 extern void func_800620A8(SVECTOR *pos, s32 size, s32 scale, u16 arg3, s16 arg4);
 extern void func_800627B8(void);
 
-/* src/dh1/end_2.c */
+/* src/dh1/name_entry.c */
 extern void func_80062A78(void);
 extern void func_80062F8C(s16 a, s16 b);
 extern void func_800630D0(void);

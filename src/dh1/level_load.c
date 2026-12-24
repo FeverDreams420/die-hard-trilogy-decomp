@@ -16,13 +16,13 @@ extern void *D_800A3154;
 extern s16 func_80043D68(s16 from, s16 to, s16 arg2);
 extern void func_8003E384(Unk80045164 *obj);
 
-INCLUDE_RODATA("asm/dh1/nonmatchings/dh1_2b", D_8007ABFC);
+INCLUDE_RODATA("asm/dh1/nonmatchings/level_load", D_8007ABFC);
 
-INCLUDE_RODATA("asm/dh1/nonmatchings/dh1_2b", D_8007AC20);
+INCLUDE_RODATA("asm/dh1/nonmatchings/level_load", D_8007AC20);
 
-INCLUDE_RODATA("asm/dh1/nonmatchings/dh1_2b", D_8007AC34);
+INCLUDE_RODATA("asm/dh1/nonmatchings/level_load", D_8007AC34);
 
-INCLUDE_RODATA("asm/dh1/nonmatchings/dh1_2b", D_8007AC48);
+INCLUDE_RODATA("asm/dh1/nonmatchings/level_load", D_8007AC48);
 
 typedef struct {
     s16 x, y, z;

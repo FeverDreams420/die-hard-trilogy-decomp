@@ -62,10 +62,10 @@ Each file's stream references form one block in address order (the last referenc
 | File | Code | Stream (`.rodata`) | `.sdata` | Start evidence |
 | --- | --- | --- | --- | --- |
 | `src/dh1/dh1_2.c` | 0x80039858 | 0x8007A9E0 | 0x800A2AA8 | as above |
-| `src/dh1/dh1_2b.c` | 0x8003E1D0 | 0x8007ABFC | none | window 0x8003DB38..0x8003F9F8. 0x8003E3CC, 0x8003E414, 0x8003E490, 0x8003E4E8 and 0x8003E77C form a call chain ending in 0x8003F9F8 (the next jump table), and 0x8003E4E8's data (`D_8007AC20`) is 0 mod 8, so a cut between 0x8003E4E8 and 0x8003E77C would not fit; the earliest start is used. |
-| `src/dh1/dh1_2c.c` | 0x80040160 | 0x8007AC90 | none | window 0x8003F9F8..0x80040620. 0x80040010 is called by 0x8003F9F8, so it stays in `dh1_2b.c`. Three functions: 0x80040160, 0x800403C8, 0x80040620. |
-| `src/dh1/dh1_2d.c` | 0x80040C68 | 0x8007ACB4 | 0x800A2AB8 | window 0x80040620..0x8004161C; no calls narrow it, the earliest start is used. |
-| `src/dh1/dh1_2e.c` | 0x80043770 | 0x8007AD98 | 0x800A2ACC | window 0x80042570..0x80043EA8. 0x80042DD0, 0x800430AC, 0x80043308, 0x800433F4, 0x80043498 and 0x800436E4 call 0x80041C48, 0x80042570 or 0x8004161C, or each other, so they stay in `dh1_2d.c`; 0x80043770..0x80043E14 are small helpers called from everywhere. |
+| `src/dh1/level_load.c` | 0x8003E1D0 | 0x8007ABFC | none | window 0x8003DB38..0x8003F9F8. 0x8003E3CC, 0x8003E414, 0x8003E490, 0x8003E4E8 and 0x8003E77C form a call chain ending in 0x8003F9F8 (the next jump table), and 0x8003E4E8's data (`D_8007AC20`) is 0 mod 8, so a cut between 0x8003E4E8 and 0x8003E77C would not fit; the earliest start is used. |
+| `src/dh1/dh1_2c.c` | 0x80040160 | 0x8007AC90 | none | window 0x8003F9F8..0x80040620. 0x80040010 is called by 0x8003F9F8, so it stays in `level_load.c`. Three functions: 0x80040160, 0x800403C8, 0x80040620. |
+| `src/dh1/collision.c` | 0x80040C68 | 0x8007ACB4 | 0x800A2AB8 | window 0x80040620..0x8004161C; no calls narrow it, the earliest start is used. |
+| `src/dh1/dh1_2e.c` | 0x80043770 | 0x8007AD98 | 0x800A2ACC | window 0x80042570..0x80043EA8. 0x80042DD0, 0x800430AC, 0x80043308, 0x800433F4, 0x80043498 and 0x800436E4 call 0x80041C48, 0x80042570 or 0x8004161C, or each other, so they stay in `collision.c`; 0x80043770..0x80043E14 are small helpers called from everywhere. |
 | `src/dh1/dh1_2f.c` | 0x80053710 | 0x8007B04C | 0x800A2B24 | window 0x800532BC..0x800572F4, where only 0x80053464..0x800540F4 and 0x800562CC..0x800572F4 fit. 0x8005366C shares `D_800A2B1C` with 0x800531B0, so it stays in `dh1_2e.c`; 0x80053770 calls 0x80054C70 and 0x80053864 shares `D_800A2B24` with 0x80054990, so they start `dh1_2f.c`. |
 
 `gteMinSz4` returns a full word, and `draw.c` declares it `s32`. The drawing functions use the result as it is, while 0x8003072C and 0x80030EA4 narrow it themselves (`(s16)gteMinSz4()`), so both groups fit in one file and the note on them below places no boundary.
@@ -77,8 +77,16 @@ The end file is split into three (these rows replace the `end.c` row above):
 | File | Code | Stream (`.rodata`) | `.sdata` | Start evidence |
 | --- | --- | --- | --- | --- |
 | `src/dh1/end.c` (name provisional) | 0x8005CD64 | 0x8007B2A8 | 0x800A2B5C | the game / end boundary above |
-| `src/dh1/end_2.c` (name provisional) | 0x80062A78 | 0x8007B4AC | 0x800A2BC4 | 0x800630D0 matches only with `D_801F7D74` declared without `volatile`, while 0x80061AF0 needs it `volatile`, so they sat in different files. The cut lies after 0x800620A8, whose `D_8007B49C` comes just before 0x800630D0's `D_8007B4AC` in the stream. 0x80062A78 is called only by 0x800630D0, and its small data (`D_800A2BC4`, `D_800A2BCC`) sits right before 0x800630D0's (`D_800A2BD4`..`D_800A2BE0`), so it is placed with it. 0x800627B8 is also called from 0x8005EC74, 0x8005F98C and 0x80061174, and stays in `end.c` with 0x80062700, which only it calls. *Provisional* between 0x80062700 and 0x80062A78. |
+| `src/dh1/name_entry.c` (name provisional) | 0x80062A78 | 0x8007B4AC | 0x800A2BC4 | 0x800630D0 matches only with `D_801F7D74` declared without `volatile`, while 0x80061AF0 needs it `volatile`, so they sat in different files. The cut lies after 0x800620A8, whose `D_8007B49C` comes just before 0x800630D0's `D_8007B4AC` in the stream. 0x80062A78 is called only by 0x800630D0, and its small data (`D_800A2BC4`, `D_800A2BCC`) sits right before 0x800630D0's (`D_800A2BD4`..`D_800A2BE0`), so it is placed with it. 0x800627B8 is also called from 0x8005EC74, 0x8005F98C and 0x80061174, and stays in `end.c` with 0x80062700, which only it calls. *Provisional* between 0x80062700 and 0x80062A78. |
 | `src/dh1/end_3.c` (name provisional) | 0x80064088 | 0x8007B4D0 | 0x800A2BE8 | jump-table alignment changes between 0x8005F98C and 0x80064088. 0x80063E0C is the only caller of 0x800630D0 and stays with it. 0x80064088's jump table `D_8007B4D0` and its small item `D_800A2BE8` start this file's blocks. *Provisional* between 0x80063E0C and 0x80064088. |
+
+Three of these files are named after what they hold. Their names describe the contents; the original names are unknown, and their boundaries stay *provisional* as listed above:
+
+- `level_load.c`: reads a level's file from the CD with retries (0x8003E4E8, 0x8003E77C, started by 0x8003E85C from the level number `D_800A307C`), then unpacks its models, map grid and path nodes (0x8003E970, 0x8003EAE0, 0x8003EEA8). The first two functions, 0x8003E1D0 and 0x8003E384, handle a character, so the file probably starts after them.
+- `collision.c`: pushes overlapping objects apart (0x8004121C), loads the level's collision boxes and sorts them into a 32 x 32 grid (0x800418DC, 0x80041AB4), and tests positions and lines against them (0x80041C48, 0x80042570, 0x80042DD0). The four functions at its start draw flat quads and outlines.
+- `name_entry.c`: the high-score name entry, with its wheel of letters (0x80062A78, 0x800630D0) and its setup (0x80063E0C).
+
+The other numbered files mix several subjects (`dh1_2f.c` has text, menus and level objects; `dh1_3.c` has effects and the player's actions), so they keep their numbers.
 
 After the game stream, the data up to `$gp` belongs to the libraries and to the game's initialised tables:
 

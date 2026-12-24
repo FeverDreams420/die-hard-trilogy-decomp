@@ -2174,7 +2174,7 @@ typedef struct {
     s16 unk4A;
 } Unk80061AF0;
 
-/* volatile here but not in end_2.c: each form is needed to match
+/* volatile here but not in name_entry.c: each form is needed to match
  * (docs/tu-map.md). */
 extern struct Task *volatile D_801F7D74;
 
