@@ -9,6 +9,7 @@
 #include "psyq/stdio.h"
 #include "psyq/strings.h"
 #include "task.h"
+#include "dh3/engine/exe_load.h"
 
 extern struct Task *D_801F80B0[]; /* tasks other code looks up, by slot */
 
@@ -115,6 +116,7 @@ extern s32 *D_800B5D3C;
 extern s32 D_800B6544;
 extern s32 *D_800B62EC;
 extern s32 D_800B5D04;
+
 u32 func_80071BC8(void *data, s16 i);
 void func_8004FF54(void);
 
@@ -225,11 +227,13 @@ extern void func_8007F2B4(void);
 extern void func_8007F53C(void);
 extern long SetRCnt(unsigned long spec, unsigned short target, long mode);
 extern long StartRCnt(unsigned long spec);
+
 extern long D_800B617C;
 extern s32 D_800B5F64;
 extern s32 D_800B5F8C;
 extern s16 D_800B56A2;
 extern s16 D_800B6514;
+
 long func_80026230();
 
 void func_8001F39C(void) {
@@ -303,6 +307,7 @@ extern s32 D_800B642C;
 extern s32 D_800B61CC;
 extern s16 D_800B61F4;
 extern s16 D_800B66FC[2];
+
 extern MATRIX *func_80084978(MATRIX *m, VECTOR *v);
 
 s32 func_80020EEC(VECTOR *pos) {
@@ -354,6 +359,7 @@ extern MATRIX D_801F832C;
 extern MATRIX D_801FA428;
 extern s16 D_800B5A7C;
 extern void (*D_80092330[])(Unk80021518_Face *f);
+
 extern void func_80084EA8(s32 a, s32 b);
 extern MATRIX *func_8002CA84(SVECTOR *r, MATRIX *m);
 void func_80072E40(void);
@@ -440,6 +446,7 @@ typedef struct {
 extern VECTOR D_80086BD8;
 extern Unk800B61A4 *D_800B61A4;
 extern s32 D_800B56AC;
+
 extern MATRIX *func_8002C880(SVECTOR *r, MATRIX *m);
 extern void func_80038140(Unk80021854_Prim *p, s32 z);
 
@@ -501,6 +508,7 @@ typedef struct {
 } Unk80021FC4;
 
 extern SVECTOR D_800B6124;
+
 void func_80028310(SVECTOR *rot, SVECTOR *v, VECTOR *base, VECTOR *out);
 s32 func_80028BF0(void *p);
 s32 func_8002881C(s32 value, s32 target, s32 step);
@@ -642,6 +650,7 @@ typedef struct {
 } Unk800B659C;
 
 extern Unk800B659C *D_800B659C;
+
 void func_80023310(void);
 
 void func_80022360(void) {
@@ -711,7 +720,6 @@ typedef struct {
     u8 pad0[0x10];
     VECTOR pos;
 } Unk80022604;
-
 
 void func_80022604(void) {
     SVECTOR rot;
@@ -953,6 +961,7 @@ typedef struct {
 
 extern VECTOR D_801F83D4;
 extern VECTOR D_801F76D0;
+
 s32 func_80028B58(VECTOR *v);
 void func_8001F86C(void);
 void func_8006DE64(void);
@@ -1048,6 +1057,7 @@ typedef struct {
 extern Unk8015EB3C D_8018CC68;
 extern s16 D_800B6134;
 extern s16 D_800B631C;
+
 s32 func_800691E8();
 s32 func_80074910(s32);
 void func_8006738C(void);
@@ -1123,6 +1133,7 @@ INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5540);
 
 extern s16 D_800B5D74;
 extern s16 D_800B650C;
+
 void func_8002B5A8(void);
 void func_8005027C(void);
 
@@ -1137,6 +1148,7 @@ void func_80024088(void) {
 }
 
 extern s16 D_800B56AA;
+
 s16 func_8004C998(void);
 void func_80024088(void);
 extern void func_800728A4(void);
@@ -1217,6 +1229,7 @@ typedef struct {
 
 extern SVECTOR D_800B5548;
 extern SVECTOR D_800B5550;
+
 void func_8004C828(void);
 void func_80024100(void);
 
@@ -1418,6 +1431,7 @@ extern Unk800915F4 D_8009166C[];
 extern volatile s16 D_800B6694;
 extern Unk800B5F34 *D_800B5F34;
 extern u32 *D_800B62CC;
+
 extern void SetDrawOffset();
 
 void func_80024504(void) {
@@ -1624,6 +1638,7 @@ INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_80025158);
 extern s16 D_800B66DC;
 extern u8 D_800B61BC[];
 extern s16 D_800B5EFC[3];
+
 struct Task *func_80072374(void (*fn)(), s16 size);
 void func_80072DC8(struct Task *task);
 void func_80053644(void);
@@ -1704,6 +1719,7 @@ extern s16 D_800B5D5C;
 extern s16 D_800B5FB4;
 extern s16 D_800B62F4;
 extern s16 D_800B6504;
+
 void func_80065A84(void);
 void func_80024B5C(void);
 void func_80068DFC(void);
@@ -1744,6 +1760,7 @@ void func_80025764(void) {
 
 extern s16 D_800B5D4C;
 extern s16 D_800B658C;
+
 void func_80053B1C(void);
 void func_8002593C(void);
 
@@ -1769,6 +1786,7 @@ extern char D_800B568C[];
 extern u8 D_800B56D0[];
 extern u8 D_800B56EC[];
 extern s16 D_800B6554;
+
 extern void func_800279E4(s16 arg0);
 extern void func_800266C8(void);
 extern void func_80077B54(void);
@@ -1809,7 +1827,7 @@ void func_8002593C(void) {
 }
 
 extern RECT D_800B5578;
-extern void func_80077E44(void);
+
 extern int CdControlB(unsigned char com, unsigned char *param, unsigned char *result);
 void func_80070D00(void);
 void func_80070DC4(void);
@@ -1846,6 +1864,7 @@ extern s16 D_800B5CD8;
 extern s16 D_800B5EA4;
 extern s16 D_800B644C;
 extern u8 D_800B56D8[];
+
 extern void func_8007633C(s32 x, s32 y, s32 value, s32 a3, s32 a4, u8 *a5, u8 *a6);
 void func_80072A40(s16 mask);
 void func_80026710(s32 mask);
@@ -1940,6 +1959,7 @@ extern s16 D_800B645C;
 extern s16 D_800B636C;
 extern PackedFT4 *D_800B5E0C;
 extern struct Task *D_801F80AC[];
+
 extern void func_80084D78(s32 a);
 void func_80024730(void);
 void func_800292D8(void);
@@ -2299,6 +2319,7 @@ typedef struct {
 #define ABS(x) ((x) < 0 ? -(x) : (x))
 
 extern SVECTOR D_800B5588;
+
 MATRIX *func_8002C658(SVECTOR *r, MATRIX *m);
 extern int func_80071B7C(s32 a, s32 b, s32 t);
 
@@ -2813,6 +2834,7 @@ void func_800291C4(SVECTOR *from, SVECTOR *to, SVECTOR *out) {
 }
 
 extern VECTOR D_80091BA8;
+
 s32 func_80028648(VECTOR *a, VECTOR *b);
 
 void func_8002924C(VECTOR *from, VECTOR *to, SVECTOR *rot) {
@@ -2871,6 +2893,7 @@ typedef struct {
 } Unk8018CDD4;
 
 extern Unk8018CDD4 D_8018CDD4[];
+
 void *func_80071BB0(void *data, s16 i);
 
 void func_80029648(void) {
@@ -2918,6 +2941,7 @@ void func_80029648(void) {
 }
 
 extern s16 D_800B6604;
+
 void func_80029364(void);
 
 typedef struct {
@@ -2975,6 +2999,7 @@ void func_80029854(void) {
 }
 
 extern unsigned short D_801FADE0[16];
+
 void DpqColor(CVECTOR *in, s32 p, CVECTOR *out);
 
 void func_80029A7C(unsigned short *src, s16 depth, u8 r, u8 g, u8 b) {
@@ -3057,6 +3082,7 @@ INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_80029D54);
 
 extern u8 D_80091E0C[];
 extern u8 D_80091E20[];
+
 s32 func_80056B14(VECTOR *pos);
 
 void func_80029F84(VECTOR *p) {
@@ -3137,6 +3163,7 @@ typedef struct {
 extern u16 D_8009730A;
 extern u16 D_80097306;
 extern u16 D_80097300;
+
 void func_8006772C(void);
 s32 func_80028AF8(SVECTOR *v);
 
@@ -3434,6 +3461,7 @@ extern volatile s32 D_800B6224[];
 extern u16 D_80097304[];
 extern s16 D_800B61DC;
 extern s16 D_800B5F4C;
+
 s16 func_800210B8(void *a, VECTOR *pos, s16 *rot);
 s16 func_800564EC(s16 id, void *p);
 void func_8006A7A4();
@@ -3950,6 +3978,7 @@ extern s32 D_800B6014;
 extern s32 D_800B601C;
 extern s32 D_800B602C;
 extern s32 D_800B6034;
+
 extern void func_80083C88(s32 *sz0, s32 *sz1, s32 *sz2, s32 *sz3);
 extern u8 func_8002D98C(s32 z);
 
@@ -7226,6 +7255,7 @@ typedef struct {
 } Unk8003C6B8;
 
 struct Unk8003BA6C_Task;
+
 extern struct Unk8003BA6C_Task *func_800724C4(void (*fn)(), s16 flags, s16 size);
 void func_8003D9F8(void);
 void func_80048B74();
@@ -7353,7 +7383,9 @@ s16 func_8003C838(void *obj) {
 }
 
 s32 func_8003E35C();
+
 extern s16 D_800B6664;
+
 s32 func_80048D54(void *obj);
 s32 func_8003E25C();
 s16 func_8003C838(void *p);
@@ -7361,6 +7393,7 @@ void func_8003E624(void);
 void func_8003DC64(void);
 void func_8003CD1C(void);
 void func_8003E67C();
+
 extern s16 D_800B62A4;
 
 void func_8003CAF8(void) {
@@ -7959,6 +7992,7 @@ void func_8003E624(void) {
 }
 
 extern CVECTOR D_800B5800;
+
 void func_8003CFE0(void);
 void func_8003DFE0(void);
 
@@ -8082,6 +8116,7 @@ typedef struct {
 } Unk8003EAA4_Obj;
 
 extern Unk800B5804 D_800B5804;
+
 void func_8004896C(void *obj);
 void func_8003E92C(void);
 
@@ -8248,6 +8283,7 @@ typedef struct {
 } Unk8003F254;
 
 extern u8 D_80092400[];
+
 void func_8006B44C(void);
 void func_8003F0FC(void);
 
@@ -8305,6 +8341,7 @@ typedef struct {
     s16 unk0;
     s16 unk2;
 } Unk8003BA6C_Data;
+
 typedef struct Unk8003BA6C_Task {
     u8 pad[0x1C];
     Unk8003BA6C_Data *data;
@@ -8424,6 +8461,7 @@ typedef struct {
 INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_8003F6CC);
 
 extern s32 *D_800B6234;
+
 s32 func_80028258(s32 base, s32 size);
 
 void func_8003F7B4(void) {
@@ -8443,6 +8481,7 @@ extern s16 D_800B609C;
 extern s16 D_800BA628[];
 extern s32 *D_801F7540[];
 extern s32 D_8018C990[];
+
 s32 func_8003F6CC(Unk800B8540 *p, s32 *dst, s16 n);
 
 void func_8003F868(void) {
@@ -8606,7 +8645,6 @@ typedef struct {
     u8 pad38[0x2C];
 } Unk800401F0_Row;
 
-s16 func_8003FA90();
 typedef struct {
     u8 pad0[8];
     s16 unk8;
@@ -8739,6 +8777,7 @@ void func_8004090C(Unk80040450 *p) {
 }
 
 extern volatile s16 D_800B61AC;
+
 void func_800409F8(void) {
     s16 *d = (s16 *)D_800B604C->vals;
 
@@ -8765,6 +8804,7 @@ typedef struct {
 } Unk80041AE0_Ent;
 
 extern s16 D_800B6184;
+
 void func_80041D04(s16 x, s16 z, s32 a2, s32 n);
 s16 func_8003F5B0(void);
 
@@ -8986,6 +9026,7 @@ void func_8004206C(void) {
 
 extern s32 D_800B583C;
 extern s32 D_801FAB28[];
+
 s32 func_80071BE0(void *data, s16 i);
 void func_8003A1C8(s32 *p);
 
@@ -9069,6 +9110,7 @@ extern s16 D_801FACB8[];
 extern void *D_801FAB74;
 extern VECTOR D_801984F0[];
 extern s16 D_800B6294;
+
 void func_8005F7EC();
 
 void func_8004234C(void) {
@@ -9118,6 +9160,7 @@ typedef struct {
 } Unk80042538;
 
 extern s16 D_800B6C50[];
+
 void func_8004234C(void);
 
 void func_80042538(void *data) {
@@ -9222,6 +9265,7 @@ typedef struct {
 } Unk80043560;
 
 extern s32 D_800B5F0C;
+
 extern s32 GetRCnt(s32 spec);
 void func_80042F0C(void);
 
@@ -9467,6 +9511,7 @@ typedef struct {
 
 extern u8 D_800B56E8[];
 extern char D_800B5650[];
+
 void func_80068200(s16 id, void *pos);
 void func_8005FA0C(void *model, s32 x, s32 y, SVECTOR *rot, s32 scale, u8 *a, u8 *b);
 
@@ -9706,6 +9751,7 @@ void func_80045B60(void) {
 }
 
 extern s16 D_800B622C;
+
 typedef struct {
     u8 pad[0xF0];
     s16 unkF0;
@@ -10043,6 +10089,7 @@ typedef struct {
     u8 pad0[0x32];
     s16 unk32;
 } Unk80060200;
+
 extern void func_800472C4(void);
 
 typedef struct {
@@ -10246,6 +10293,7 @@ extern Unk80048360 D_80093078;
 extern Unk80048360 D_80093024;
 extern Unk80048360 D_80092F60;
 extern Unk80048360 D_800929B0;
+
 void func_800485EC();
 
 void func_800484A4(void) {
@@ -10284,6 +10332,7 @@ typedef struct {
 void func_80071F48();
 void func_8004FCD8(void);
 void func_80071CCC(void);
+
 extern void (*D_800B657C)(void);
 
 void func_800485EC(void) {
@@ -10775,6 +10824,7 @@ typedef struct {
 } Unk8004D07C;
 
 extern Unk801FA450 D_801FA450[];
+
 void func_80050758(void);
 void func_8004CF74(void);
 
@@ -10887,7 +10937,6 @@ void func_8004D4A4(VECTOR *pos) {
 }
 
 void func_8004CBB0(VECTOR *pos);
-void func_8004DCC4();
 void func_8004D2D0(void);
 
 void func_8004D554(void) {
@@ -11099,6 +11148,7 @@ void func_8004DD0C(s16 x, s16 z, void *arg) {
 }
 
 extern s32 *D_800B65AC;
+
 s32 func_8002826C(s32 size);
 
 void func_8004DE58(void) {
@@ -11116,6 +11166,7 @@ void func_8004DE58(void) {
 extern s16 D_800B648C;
 extern s16 D_800B63EC;
 extern VECTOR D_801FA448[];
+
 struct Task *func_80058418(s16 x, s16 z, u8 *obj, s32 type, s16 slot);
 void func_80059DC0();
 void func_800464FC();
@@ -11237,6 +11288,7 @@ void func_8004FB4C(void) {
 }
 
 extern s32 *D_800B6074;
+
 s32 func_80071B54(s32 arg);
 
 void func_8004FC6C(void) {
@@ -11250,9 +11302,12 @@ void func_8004FC6C(void) {
 extern s16 D_800B8520;
 extern s16 D_800B851E;
 extern s32 *D_800B65E4;
+
 void func_80029854(void);
+
 extern s16 D_800B6674;
 extern void (*D_800B657C)(void);
+
 void func_8004FEC0(void);
 
 void func_8004FCD8(void) {
@@ -11351,6 +11406,7 @@ extern s16 D_800B5CE8;
 extern s16 D_800B63BC;
 extern s16 D_800B611C;
 extern s16 D_800B649C;
+
 void func_80029648(void);
 void func_8003AD48(s32 *p);
 void func_8003A7D8(s32 *p);
@@ -11435,6 +11491,7 @@ typedef struct {
 
 extern s16 D_800B6424;
 extern s16 D_800B5F74;
+
 void func_80050688(void);
 s32 func_800691E8(Unk8015EB3C *arg0, s32 arg1);
 void func_80067DEC(s16 voice);
@@ -11564,7 +11621,6 @@ void func_80050688(void) {
     }
 }
 
-
 void func_80050730(void) {
     if (D_801F80B0[8] != NULL) {
         ((s16 *)D_801F80B0[8]->vals)[0x77] = -1;
@@ -11588,6 +11644,7 @@ typedef struct {
 } Unk80050780;
 
 extern s16 D_800B6126;
+
 void func_800687A8();
 void func_8005090C(void);
 
@@ -11686,7 +11743,9 @@ typedef struct {
     u8 pad15C[0x70];
     s16 unk1CC;
 } Unk80050DFC;
+
 extern VECTOR D_8018CD94[];
+
 void func_800689B0(void);
 void func_80068B48(void);
 void func_8006E2C4(void);
@@ -11937,7 +11996,6 @@ typedef struct {
     u8 *unk1C;
 } Unk80051864;
 
-void func_800517F0();
 extern u8 D_800931FC[];
 
 void func_80051834(Unk80051864 *obj) {
@@ -12127,6 +12185,7 @@ extern u8 D_800B56E4[];
 extern char D_80091A3C[];
 extern char D_80091A5C[];
 extern s32 D_800B5FC8;
+
 void func_80052824(void *p, s32 a, s32 b, s32 c);
 void func_80051F74(void *p, s32 a, s32 b);
 
@@ -12157,6 +12216,7 @@ typedef struct {
 
 extern u8 D_8009363C[];
 extern u8 D_800935B4[];
+
 void func_80051500(void);
 void func_80052C70(void);
 
@@ -12209,6 +12269,7 @@ extern u8 *D_800BA6FC;
 extern u8 *D_800BA700;
 extern u8 *D_800BA704;
 extern u8 *D_800BA708;
+
 void func_80052E70(void);
 
 void func_80053644(void) {
@@ -12611,10 +12672,12 @@ typedef struct {
     s16 unk120;
     s16 unk122;
 } Unk80055180_Ctl;
+
 extern s16 D_80093894[];
 extern s16 D_8009386C[];
 extern s16 D_800B56B4;
 extern s16 D_800B6454;
+
 void func_80057CE4(void);
 
 s32 func_80055180(u16 a, u16 x, u16 z, s16 k) {
@@ -12880,6 +12943,7 @@ typedef struct {
 } Unk800562F8;
 
 extern s32 D_800B5D94;
+
 s16 func_80056C24(Unk800562F8 *a, Unk800562F8 *b, s32 c);
 void func_80055A9C(Unk800562F8 *a, Unk800562F8 *b, s32 c, s32 d);
 
@@ -13403,8 +13467,6 @@ void func_80057F88(void) {
 
 INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_80058154);
 
-extern void func_80057F88();
-
 typedef struct {
     u8 pad0[8];
     s16 unk8;
@@ -13612,6 +13674,7 @@ typedef struct {
 } Unk80058F44_B;
 
 extern VECTOR D_800BA228[];
+
 void func_8005919C(void);
 
 void func_80058F44(s32 x, s32 z, s32 arg2, s16 model) {
@@ -14158,6 +14221,7 @@ typedef struct {
 extern Unk80091E04 D_80091E04;
 extern Unk800B5F34 D_80091738[];
 extern u8 D_800B5720[];
+
 void func_80066730();
 void func_8005D5A0();
 void func_8005B274();
@@ -14548,8 +14612,6 @@ typedef struct {
     u8 *unk98;
 } Unk8005CC44_Obj;
 
-void func_8005C8C4();
-
 void func_8005CC44(s16 x, s16 z, u8 *src, s16 d) {
     struct Task *t;
     Unk8005CC44_Obj *o;
@@ -14601,6 +14663,7 @@ typedef struct {
 
 extern s16 D_800B5EB4;
 extern void (*D_800B657C)(void);
+
 void func_800695DC(void);
 void func_8005CD78(void);
 
@@ -14762,6 +14825,7 @@ void func_8005D308(void) {
 
 extern s16 D_800B5F1C;
 extern u8 D_800B62BC[];
+
 s32 func_8005D1D4(s16 track);
 
 void func_8005D33C(void) {
@@ -15170,6 +15234,7 @@ INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_8005ECD0);
 INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B58FC);
 
 s16 D_800B5904 = 0;
+
 s16 D_800B5906 = 0x1000;
 
 typedef struct {
@@ -15452,6 +15517,7 @@ typedef struct {
 } Unk80060AB8_Owner;
 
 extern s16 D_800B638C;
+
 void func_80060F00(VECTOR *v, int a, int b, int c, int d);
 
 void func_80060AB8(void) {
@@ -15789,6 +15855,7 @@ typedef struct {
     s16 unkA;
     s16 unkC;
 } Unk80063C60;
+
 extern void func_80062B88(void);
 
 void func_80062C94(void) {
@@ -15973,6 +16040,7 @@ extern char D_80091AC8[];
 extern u8 D_800B56F4[];
 extern u16 D_8009730E;
 extern s32 D_800B6228;
+
 void func_800631A8(ScoreTable *t, s16 time);
 extern void func_80063B88(void);
 extern void func_80061E48(s16, s16);
@@ -16054,10 +16122,12 @@ typedef struct {
     s16 y;
     s16 z;
 } Unk8002A35C;
+
 typedef struct {
     SVECTOR rot;
     u8 pad8[0x16C];
 } Unk80061844_Model;
+
 typedef struct {
     Unk8002A35C pos;
     u8 pad6[0x26];
@@ -16249,13 +16319,13 @@ typedef struct {
     u8 pad268[2];
     s16 unk26A;
 } Unk8005EA78;
+
 typedef struct {
     u8 pad[0x1C];
     Unk8005EA78 *data;
 } Unk8005EA78_Task;
 
 extern void func_80063DC0();
-extern void func_800640A8();
 
 s32 func_8006420C(s16 a, s16 b) {
     Unk8005EA78_Task *task;
@@ -16849,8 +16919,6 @@ void func_80066030(void) {
     }
 }
 
-extern void func_80066030();
-
 void func_8006661C(VECTOR *pos) {
     Unk8003BA6C_Task *t = func_800724C4(func_80066030, 3, 0x218);
     Unk8006661C *d;
@@ -16944,8 +17012,6 @@ void func_80066C30(void) {
     SpuSetVoiceAttr(&D_801F76E4);
 }
 
-extern SpuVoiceAttr D_801F6CB0;
-
 void func_80066C7C(void) {
     s16 i = 23;
 
@@ -17038,7 +17104,6 @@ void func_80066E0C(s16 n) {
 }
 
 extern s16 D_800B5748;
-void func_80066E0C();
 
 void func_800670B8(void) {
     D_8018CC68.unk0 = 0;
@@ -17114,8 +17179,6 @@ s16 func_800672F8(s16 flag) {
 
 void func_8006738C(void) {
 }
-
-s16 func_800672F8();
 
 void func_80067394(void *p, s16 arg) {
     if (D_800B64E4 == 0) {
@@ -17366,8 +17429,6 @@ void func_8006862C(s16 arg0) {
     func_800691E8(&D_8018CC68, 0);
 }
 
-void func_80067DEC();
-
 void func_800686A0(s16 id, VECTOR *pos, s16 arg2) {
     u8 unused[8];
     s16 dist = func_80028A48(pos, &D_801981F4);
@@ -17412,6 +17473,7 @@ s16 id;
 extern s32 D_801FA0C4[];
 extern s16 D_800B6404;
 extern u32 D_800B621C;
+
 void func_80066B58(s32 left, s32 right, s16 voice);
 void SpuSetKey(long on_off, unsigned long voice_bit);
 
@@ -17447,8 +17509,6 @@ void func_8006899C(s32 n) {
 
     D_800B64CC = n;
 }
-
-void func_8006889C();
 
 void func_800689B0(void) {
     D_8018CC68.unk0 = 0x200;
@@ -17497,8 +17557,6 @@ void func_80068B34(s32 n) {
     D_800B6374 = n;
 }
 
-void func_80068A3C();
-
 void func_80068B48(void) {
     D_8018CC68.unk0 = 0x200;
     D_8018CC68.unk2 = 0;
@@ -17537,6 +17595,7 @@ void func_80068BD4(s16 voice) {
 extern s16 D_800B655C;
 extern s16 D_800B5EEC;
 extern u8 D_800B64BC;
+
 extern long SpuSetReverbVoice(long on_off, unsigned long voice_bit);
 
 void func_80068C70(void) {
@@ -17805,6 +17864,7 @@ typedef struct {
     s16 unkB6;
     s16 unkB8;
 } Unk80069F1C;
+
 extern s16 D_800B5730;
 extern s16 D_800B619C;
 
@@ -18504,6 +18564,7 @@ typedef struct {
 
 extern s16 D_800B5E6C;
 extern s16 D_800B5E7C;
+
 extern s32 func_80071B7C(s32 a, s32 b, s32 t);
 void func_8006CEE4(void);
 
@@ -18785,6 +18846,7 @@ extern u16 D_8009730C;
 extern char D_80086F34[];
 extern char D_80091A84[];
 extern char D_80091A90[];
+
 extern char *func_80077D64(char *s);
 
 void func_8006E128(void) {
@@ -19248,6 +19310,7 @@ void func_8006FFF4(void) {
 
 extern char D_80086F44[];
 extern char D_800B6A44[];
+
 int sprintf(char *buf, const char *fmt, ...);
 
 void func_8007005C(s32 arg0, s32 arg1) {
@@ -19290,6 +19353,7 @@ extern McClut D_80093CD4;
 extern McIcon D_80093B54;
 extern McIcon D_80093BD4;
 extern McIcon D_80093C54;
+
 extern s32 open(char *name, s32 mode);
 s32 func_8006FD94(u8 *data, s32 len, u8 *out);
 
@@ -19340,6 +19404,7 @@ s32 func_800700A4(s32 arg0, u8 *data, s32 size, s32 arg3) {
 
 extern s16 D_800B616C;
 extern s16 D_800B63E4;
+
 extern void func_800706F0(s32, s16);
 
 void func_800705B0(s32 arg0) {
@@ -19379,6 +19444,7 @@ typedef struct {
 } Unk80055074;
 
 extern u8 D_80093E44[];
+
 extern void func_8005D154(void);
 extern void func_8006FCD0(void);
 
@@ -19505,6 +19571,7 @@ extern RECT D_800B5A38;
 extern s32 *D_800B632C;
 extern s32 D_800B5CF4;
 extern s32 D_800B5E24;
+
 extern s32 func_80077128(s32 *buf, u32 size);
 
 s32 func_80070C34(void) {
@@ -19585,6 +19652,7 @@ void func_80070E6C(void) {
 INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_80070EBC);
 
 extern char D_80091B5C[];
+
 s32 func_80070C34(void);
 void func_80053AB0(void);
 void func_8003A130(void);
@@ -19691,6 +19759,7 @@ typedef struct {
     s32 unk8;
     s32 unkC;
 } PackEntry;
+
 typedef struct {
     s32 count;
     PackEntry entries[1];
@@ -19750,11 +19819,14 @@ extern volatile s16 D_800B6524;
 extern volatile s16 D_800B5FBC;
 extern void *D_800B6174;
 extern Entry18 *D_800B6584;
+
 void func_80071C6C(void);
+
 extern char D_80086FC4[];
 extern char D_80086FD8[];
 extern char D_80086FEC[];
 extern void (*D_800B657C)(void);
+
 void func_80071C58(void);
 
 void func_80071CCC(void) {
@@ -19838,6 +19910,7 @@ extern struct {
     s16 unkE;
     s32 left;
 } D_801DA42C;
+
 extern u8 D_801CA2C8[];
 extern u8 *D_801F7AAC[];
 extern u8 *D_801F7CAC[];
@@ -19845,12 +19918,14 @@ extern u8 *D_801F7EAC[];
 extern u8 D_801F792C[];
 extern u8 D_801F79AC[];
 extern u8 D_801F7A2C[];
+
 extern struct {
     s16 free[3];
     s16 pad6;
     u8 used[3][0x80];
     u8 *ptr[3][0x80];
 } D_801F7924;
+
 extern struct Task D_800B6D18[];
 extern struct Task *D_800B623C;
 extern s32 D_800B5D9C;
@@ -19933,6 +20008,7 @@ void func_80072040(void) {
 
 extern struct Task D_801F8874;
 extern void (*D_800B6054)();
+
 extern s16 func_8007374C(s16 size, struct Task *t);
 
 struct Task *func_80072374(void (*fn)(), s16 size) {
@@ -20524,378 +20600,6 @@ INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009AFF4);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009B5BC);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009DC7C);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009DD9C);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009DE74);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009DE78);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009DE7C);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009DE80);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009DE9C);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009E020);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009E024);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009E028);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009E02C);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009E030);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009E034);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009E038);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009E03C);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009E040);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009E044);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009E048);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009E04C);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009E050);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009E054);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009E058);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009E05C);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009E060);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009E064);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009E074);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009E078);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009E07C);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009E080);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009E084);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009E088);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009E08C);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009E090);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009E098);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009E09C);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009E0A0);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009E0A4);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009E0A8);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009E0D8);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009E0DC);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009E0E0);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009E4E0);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009E4E4);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009E4E8);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009E4EC);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009E4F0);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009E540);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009E7E8);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009E7EC);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009E7F0);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009E7F4);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009E7F8);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009E7FC);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009E800);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009E804);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009E808);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009E80C);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009E810);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009E814);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009E818);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009E898);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009E89C);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009E8A4);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009E8A8);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009E8AC);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009E8B0);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009E8B4);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009E8B8);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009E8BC);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009E93C);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009E95C);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009E9DC);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009EA5C);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009EADC);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009EB40);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009EB5C);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009EB60);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009EB64);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009EB68);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009EB6C);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009EB70);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009EB74);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009EB78);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009EB90);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009EB94);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009EB98);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009EB9C);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009EBA0);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009EBB4);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009EBBC);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009EBC0);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009EBC4);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009EBC8);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009EBCC);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009EBD0);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009EBD4);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009EBE4);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009EBFC);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009EC74);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009EC78);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009EC7C);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009EC8C);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009EC90);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009EC94);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009ECC0);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009ECC4);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009ECCC);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009FCF8);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009FD18);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009FD1C);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009FD20);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009FD24);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009FD28);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009FD2C);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009FD30);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009FD50);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009FD54);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009FD74);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009FD78);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009FD7C);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009FD80);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009FD84);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009FD88);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009FD8C);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009FDCC);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009FDD0);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009FDD4);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009FDD8);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009FDDC);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009FDE0);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009FDE4);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009FE40);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009FE44);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009FE48);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009FE4C);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009FE50);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009FE54);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009FE68);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009FE7C);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009FE84);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009FE88);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009FE8C);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009FE90);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009FEA4);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009FEA8);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009FEAC);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009FEB0);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009FEB4);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009FEB8);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009FEBC);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009FEC0);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009FEC4);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009FEC8);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009FECC);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009FED0);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009FED8);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009FEDC);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009FEE0);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009FEE4);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009FEE8);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009FEEC);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009FEF0);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009FEF4);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009FF00);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009FF04);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_800A0184);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_800A0204);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_800A0214);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_800A0394);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_800A4394);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_800A4398);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_800A43D8);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_800A4418);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_800A441C);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_800A449C);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_800A44A0);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_800A44A4);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_800A44A8);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_800A44AC);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_800A44B0);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_800A44CC);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_800A44D0);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_800A44D4);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_800A4CD8);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_800B4CD8);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_800B54D8);
-
 void func_80072A40(s16 mask) {
     struct Task *cur = D_800B604C;
 
@@ -20911,6 +20615,7 @@ void func_80072A40(s16 mask) {
 }
 
 extern s16 D_801DA432[3];
+
 extern void func_80072C70(struct Task *task);
 
 s16 func_80072AF4(s16 size) {
@@ -20965,6 +20670,7 @@ void func_80072C70(struct Task *task) {
 
 extern void func_80072040(void);
 extern void func_80073138(void);
+
 extern s16 D_800B5F3C;
 extern s16 D_800B5E3C;
 extern s32 D_800B651C;
@@ -21042,11 +20748,13 @@ void func_80072E78(void) {
 }
 
 extern void func_8007F59C(s32 mode);
+
 extern s16 D_800B6394;
 extern s16 D_800B62FC;
 extern s16 D_800B6314;
 extern s16 D_800B63CC;
 extern u8 D_8009B5BC[];
+
 extern s16 func_800754D4(void *data, s32 a1);
 extern void func_800783A4(void);
 extern void func_800757C4(void);
@@ -21103,6 +20811,7 @@ void func_80072F8C(void) {
 }
 
 extern s16 D_800B5FAC;
+
 extern void func_80073384(void);
 
 void func_80073138(void) {
@@ -21174,6 +20883,7 @@ extern void func_80075308(void);
 extern void func_80075270(void);
 extern void func_80073714(void);
 extern void InitPAD(u8 *bufA, s32 lenA, u8 *bufB, s32 lenB);
+
 extern u8 *D_800B5EBC;
 extern u8 *D_800B5EC0;
 extern s16 D_800B633C;
@@ -21229,6 +20939,7 @@ void func_80073384(void) {
 INCLUDE_RODATA("asm/dh3/nonmatchings/dh3", D_8008702C);
 
 void func_80074244(void);
+
 extern s16 D_800B5EC4;
 
 void func_80073580(void) {
@@ -21563,6 +21274,7 @@ extern SVECTOR D_800B5A50;
 extern SVECTOR D_800B5A58;
 extern SVECTOR D_800B5A60;
 extern CVECTOR D_800B5A68;
+
 void func_80074BF0(SVECTOR *rot, SVECTOR *v, SVECTOR *base, SVECTOR *out);
 void func_80074C84(void);
 
@@ -21722,8 +21434,6 @@ INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_800758C0);
 INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5A80);
 
 INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5A84);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5A8C);
 
 extern s16 D_800B6564;
 
@@ -22105,102 +21815,3 @@ s32 func_80077128(s32 *buf, u32 size) {
     }
     return sum;
 }
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5A94);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5A9C);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5AAC);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5AB4);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5AB8);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5ABC);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5AC0);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5AC4);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5ACC);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5AD0);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5AD4);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5AD8);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5ADC);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5AE0);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5AE4);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5AE8);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5AEC);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5AF0);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5B5C);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5B60);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5B64);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5B6C);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5B70);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5B74);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5B78);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5B7C);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5B84);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5B90);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5BAC);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5C0C);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5C6C);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5C70);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5C74);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5C78);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5C7C);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5C84);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5C8C);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5C94);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5C9C);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5CA4);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5CAC);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5CB4);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5CC0);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5CD0);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5CD8);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5CE0);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5CE8);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5CF0);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5CF4);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5CFC);

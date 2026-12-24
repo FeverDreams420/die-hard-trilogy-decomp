@@ -6,22 +6,11 @@
 #include "psyq/libspu.h"
 #include "psyq/stdio.h"
 #include "task.h"
+#include "dh3/engine/exe_load.h"
 
-INCLUDE_RODATA("asm/dh3/nonmatchings/movie", D_8008703C);
+INCLUDE_DATA("asm/dh3/nonmatchings/movie", D_8009DC7C);
 
-INCLUDE_RODATA("asm/dh3/nonmatchings/movie", D_80087048);
-
-INCLUDE_RODATA("asm/dh3/nonmatchings/movie", D_80087054);
-
-INCLUDE_RODATA("asm/dh3/nonmatchings/movie", D_8008706C);
-
-INCLUDE_RODATA("asm/dh3/nonmatchings/movie", D_80087088);
-
-INCLUDE_RODATA("asm/dh3/nonmatchings/movie", D_800870A0);
-
-INCLUDE_RODATA("asm/dh3/nonmatchings/movie", D_800870C0);
-
-INCLUDE_RODATA("asm/dh3/nonmatchings/movie", D_800870CC);
+INCLUDE_SDATA("asm/dh3/nonmatchings/movie", D_800B5A8C);
 
 typedef struct {
     RECT rect[2];
@@ -61,7 +50,6 @@ typedef struct {
 } Unk8005231C;
 
 extern void func_80077B54(void);
-extern void func_80077E44(void);
 extern s16 D_800B62FC;
 
 s16 func_80077164(Unk8005231C *movie) {
@@ -384,175 +372,4 @@ u8 *func_80077D8C(u8 *s) {
 
 char *func_80077DC8(char *arg0) {
     return arg0;
-}
-
-extern u16 D_8009DD9C[];
-
-u16 func_80077DD0(u16 bits, s16 idx) {
-    u16 *tbl = &D_8009DD9C[idx * 16];
-    u16 r = 0;
-    s16 i;
-
-    for (i = 0; i < 16; i++) {
-        if ((bits >> i) & 1) {
-            r |= tbl[i];
-        }
-    }
-    return r;
-}
-
-extern char D_8008703C[];
-extern u8 D_800B5F84[];
-
-void func_80077E44(void) {
-    printf(D_8008703C);
-    CdSync(0, D_800B5F84);
-    CdControl(0xA, 0, D_800B5F84);
-    CdSync(0, D_800B5F84);
-    CdInit();
-}
-
-extern char D_80087048[];
-
-s32 func_80077EA8(void) {
-    s16 frames;
-    s16 status;
-
-    frames = 0;
-retry:
-    status = CdReadSync(1, 0);
-    if (status == 0) {
-        return 1;
-    }
-    if (status == -1) {
-        return 0;
-    }
-    VSync(0);
-    if (++frames < 601) {
-        goto retry;
-    }
-    printf(D_80087048);
-    return 0;
-}
-
-typedef struct {
-    u32 pc0;
-    u32 gp0;
-    u32 t_addr;
-    u32 t_size;
-    u32 d_addr;
-    u32 d_size;
-    u32 b_addr;
-    u32 b_size;
-    u32 s_addr;
-    u32 s_size;
-    u32 sp, fp, gp, ret, base;
-} EXEC;
-
-typedef struct {
-    char key[8];
-    u32 text;
-    u32 data;
-    EXEC exec;
-    char title[60];
-} XF_HDR;
-
-extern XF_HDR D_801F834C;
-
-extern int CdControlB(unsigned char com, unsigned char *param, unsigned char *result);
-extern char D_80087054[];
-extern char D_8008706C[];
-extern char D_80087088[];
-extern char D_800870A0[];
-/* "Loaded\n", defined in the main game file's small data */
-extern char D_800B5A94[];
-
-typedef struct {
-    u8 data[sizeof(XF_HDR)];
-} Unk80077F2C;
-
-int func_80077F2C(void) {
-    CdlFILE file = *(CdlFILE *)0x80012804;
-    u32 *p;
-
-    printf(D_80087054, file.pos.minute, file.pos.second, file.pos.track, file.pos.sector);
-    if (CdControlB(2, (u8 *)&file.pos, 0) == 0) {
-        return 0;
-    }
-    if (CdRead(1, (u32 *)0x80013000, 0x80) == 0) {
-        return 0;
-    }
-    if ((s16)func_80077EA8() == 0) {
-        return 0;
-    }
-    *(Unk80077F2C *)&D_801F834C = *(Unk80077F2C *)0x80013000;
-    CdIntToPos(CdPosToInt(&file.pos) + 1, &file.pos);
-    if (D_801F834C.exec.t_addr != 0x80013000) {
-        return 0;
-    }
-    printf(D_8008706C, D_801F834C.exec.t_addr, D_801F834C.exec.s_addr);
-    for (p = (u32 *)D_801F834C.exec.t_addr; p < (u32 *)D_801F834C.exec.s_addr; p++) {
-        *p = 0;
-    }
-    printf(D_80087088);
-    if (CdControlB(2, (u8 *)&file.pos, 0) == 0) {
-        return 0;
-    }
-    printf(D_800870A0);
-    if (CdRead((D_801F834C.exec.t_size + 0x7FF) >> 11, (u32 *)D_801F834C.exec.t_addr, 0x80) == 0) {
-        return 0;
-    }
-    if ((s16)func_80077EA8() == 0) {
-        return 0;
-    }
-    printf(D_800B5A94);
-    return 1;
-}
-
-void func_800781B8(void) {
-    u8 result[8];
-
-    CdSync(0, result);
-    CdControl(10, 0, result);
-    CdSync(0, result);
-}
-
-extern char D_800870C0[];
-extern char D_800870CC[];
-extern int func_80077F2C(void);
-extern long Exec(EXEC *exec, long argc, char **argv);
-
-void func_800781F8(s16 next) {
-    s32 *index = (s32 *)0x80012800;
-    s32 i;
-
-    ResetCallback();
-    func_800781B8();
-    CdInit();
-    while (1) {
-        if (func_80077F2C()) {
-            printf(D_800870C0);
-            VSyncCallback(0);
-            for (i = 59; i != -1; i--) {
-                VSync(0);
-            }
-            func_80072E08();
-            func_800781B8();
-            ResetGraph(3);
-            PadStop();
-            D_801F834C.exec.s_addr = 0x8001D4F0;
-            D_801F834C.exec.s_size = 0;
-            *index = next;
-            func_8007F2B4();
-            Exec(&D_801F834C.exec, 0, 0);
-            printf(D_800870CC);
-        }
-        CdReset(0);
-    }
-}
-
-void func_800781F8(s16 arg0);
-
-void func_80078304(s16 arg0) {
-    func_800781F8(arg0);
 }
