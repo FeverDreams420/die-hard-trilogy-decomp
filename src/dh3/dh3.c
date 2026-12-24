@@ -22223,7 +22223,27 @@ typedef struct {
     s16 unk136;
 } Unk80076FF8;
 
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_8007686C);
+typedef struct {
+    u8 pad0[0x132];
+    s16 unk132;
+} Unk8007686C;
+
+extern s16 D_80094174[];
+
+s32 func_8007686C(SVECTOR *pos, Unk80076FF8 *d, s16 h) {
+    s16 dist = func_800767E0((Unk8002A35C *)pos, (Unk8002A35C *)d);
+    s16 t = D_80094174[(dist * 6 + 0x400) & 0xFFF];
+    Unk8007686C *vals = (Unk8007686C *)D_800B604C->vals;
+
+    if (dist > 200) {
+        return -1;
+    }
+    if (t < 0) {
+        t = 0;
+    }
+    pos->vy = d->y + ((vals->unk132 * h) >> 12);
+    return 0;
+}
 
 INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_80076920);
 
