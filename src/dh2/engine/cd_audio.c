@@ -6,6 +6,7 @@
 #include "dh2/game.h"
 #include "dh2/engine/cd_audio.h"
 #include "dh2/engine/system.h"
+#include "dh2/gfx/anim.h"
 #include "dh2/level/level_setup.h"
 #include "dh2/ui/results.h"
 

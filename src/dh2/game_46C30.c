@@ -21,6 +21,7 @@
 #include "dh2/game_3DE84.h"
 #include "dh2/game_46C30.h"
 #include "dh2/game_5E250.h"
+#include "dh2/gfx/anim.h"
 #include "dh2/gfx/flat_poly.h"
 #include "dh2/level/level_setup.h"
 #include "dh2/ui/menu.h"

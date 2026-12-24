@@ -6,7 +6,6 @@
 #include "common.h"
 #include "packed_prim.h"
 #include "psyq/libgte.h"
-#include "dh2/anim.h"
 #include "dh2/dh2.h"
 #include "dh2/vec.h"
 #include "dh2/game_types.h"
@@ -154,17 +153,6 @@ void func_800325FC(SVECTOR **v);
 void func_80033518(SVECTOR *v);
 void func_800336C0(void);
 void func_80033D4C(Unk8002A35C *pos);
-void func_80034A18(void);
-void func_80034DF4(void *anim, s16 arg);
-void func_80034FD8(void *anim, s16 arg);
-void func_800351A4(Unk80035384 *obj);
-void func_80035384(Unk80035384 *obj);
-int func_800353DC(int i);
-void func_80035448();
-void func_8003553C(Anim *anim, u16 id, s16 time, s16 arg3, s16 blend);
-s16 func_80035584(Anim *anim);
-s16 func_8003580C(Anim *a);
-s32 func_80035A18();
 extern void func_8007FD1C(void);
 extern void func_8007FFB4(void);
 void func_800863D0(s32 a, s32 b);

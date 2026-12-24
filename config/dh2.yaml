@@ -41,6 +41,7 @@ segments:
       - [0x800, hasm, gun]                     # gun library (0x8001D500)
       - [0x1770, c, map]                       # game code: credits, map paths (0x8001E470)
       - [0x67D8, c, dh2]                       # (0x800234D8)
+      - [0x174A4, c, gfx/anim]                 # (0x800341A4)
       - [0x1F174, c, level/level_setup]        # (0x8003BE74)
       - [0x20A50, c, engine/volume]            # (0x8003D750)
       - [0x20B58, c, engine/cd_audio]          # (0x8003D858)
@@ -65,6 +66,7 @@ segments:
       - [0x5C1E0, c, psyq]                     # PsyQ libraries from start (0x80078EE0)
       - [0x6B27C, .rodata, map]
       - [0x6B3E0, .rodata, dh2]                # (0x800880E0)
+      - [0x6B400, .rodata, gfx/anim]           # (0x80088100)
       - [0x6B454, .rodata, level/level_setup]  # (0x80088154)
       - [0x6B47C, .rodata, game_3DE84]         # (0x8008817C)
       - [0x6B708, .rodata, game_46C30]         # (0x80088408)
@@ -92,6 +94,7 @@ segments:
       - [0x8520C, .data, engine/exe_load]      # (0x800A1F0C)
       - [0x994E4, .sdata, map]                 # small data from $gp (0x800B61E4); tools/sdata_split.py
       - [0x9951C, .sdata, dh2]                 # (0x800B621C)
+      - [0x99738, .sdata, gfx/anim]            # (0x800B6438)
       - [0x9975C, .sdata, level/level_setup]   # (0x800B645C)
       - [0x99764, .sdata, game_3DE84]          # (0x800B6464)
       - [0x99874, .sdata, game_46C30]          # (0x800B6574)
