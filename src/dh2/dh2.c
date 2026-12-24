@@ -8869,7 +8869,82 @@ void func_8004AE48(void) {
     func_8007345C();
 }
 
-INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_8004B0B4);
+typedef struct {
+    u8 pad0[0x254];
+    s16 unk254;
+    s16 unk256;
+    s16 unk258;
+    u8 pad25A[2];
+    u8 unk25C[5];
+    u8 unk261[5];
+    s16 unk266;
+    s16 unk268;
+} Unk8004B0B4;
+
+extern struct Task *D_801F7540[];
+extern u16 D_80096F78[];
+extern s16 D_801F780A;
+extern s16 D_801F783A;
+extern s16 D_800B6E58;
+extern s16 D_800B6CC0;
+void func_80065564(void);
+void func_8006F110(s16 arg0);
+
+void func_8004B0B4(void) {
+    Unk8004B0B4 *p = (Unk8004B0B4 *)D_801F7540[2]->vals;
+    s16 *q = (s16 *)D_800B6DE0->vals;
+    s16 n = D_800B6CB0 - 1;
+    s16 y = 224;
+    s16 ang;
+
+    if (D_800B7370->unk178A != 0) {
+        y = 200;
+    }
+    if (D_801F7540[2] == NULL) {
+        return;
+    }
+    p->unk266 = -1;
+    if (n >= 0) {
+        p->unk25C[n]--;
+        ang = D_80096F78[p->unk261[n]];
+        if ((s16)func_800754C8(2)) {
+            p->unk254 = func_800754C8(4) + 4;
+            p->unk258 = func_800754C8(8) + 5;
+        } else {
+            p->unk254 = -func_800754C8(5) - 5;
+            p->unk258 = -func_800754C8(5) - 5;
+        }
+        p->unk258 = 0;
+        p->unk254 = 0;
+        if (p->unk25C[n] == 0) {
+            if (--D_800B6CB0 == 0 && p->unk268 == 1) {
+                D_800B6C60[0] = 2;
+                D_800B6C60[1] = 60;
+                func_80072F2C(func_80065564, 0);
+            }
+            func_8004AE3C(n * 33 + 28, y, ang);
+            func_8004AE3C(n * 33 + 28, y, ang);
+            p->unk256 = -10;
+            *q = 0;
+        } else {
+            func_8004AE3C(n * 33 + 28, y, ang);
+            p->unk266 = 0;
+            p->unk254 >>= 1;
+            p->unk258 >>= 1;
+        }
+    } else {
+        if (D_800B6F00->unk2 == 0 && D_800B6F00->unk0 == 0) {
+            func_8006F110(0x20);
+            func_8006F110(-0x20);
+            D_801F780A = 0;
+            D_801F783A = 0;
+            D_800B6E58 = 0;
+            D_800B6CC0 = 0;
+            D_800B6CB0 = -1;
+        }
+        p->unk266 = 0;
+    }
+}
 
 typedef struct {
     u8 pad0[0x368];
