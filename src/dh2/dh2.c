@@ -5833,20 +5833,6 @@ INCLUDE_RODATA("asm/dh2/nonmatchings/dh2", D_800881E0);
 
 INCLUDE_RODATA("asm/dh2/nonmatchings/dh2", D_800881EC);
 
-INCLUDE_RODATA("asm/dh2/nonmatchings/dh2", D_800881F8);
-
-INCLUDE_RODATA("asm/dh2/nonmatchings/dh2", D_80088218);
-
-INCLUDE_RODATA("asm/dh2/nonmatchings/dh2", D_8008822C);
-
-INCLUDE_RODATA("asm/dh2/nonmatchings/dh2", D_80088240);
-
-INCLUDE_RODATA("asm/dh2/nonmatchings/dh2", D_80088258);
-
-INCLUDE_RODATA("asm/dh2/nonmatchings/dh2", D_80088270);
-
-INCLUDE_RODATA("asm/dh2/nonmatchings/dh2", D_8008827C);
-
 void func_8003D10C(void) {
     s32 n = D_800B6A88 - D_800B7288;
     u16 count;
@@ -7061,7 +7047,121 @@ void func_80041228(void) {
     }
 }
 
-INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_80041558);
+typedef struct {
+    u8 pad0[0x10];
+    s16 unk10;
+    s16 unk12;
+    s16 unk14;
+    u8 pad16[0x2];
+    s16 unk18;
+    s16 unk1A;
+    s16 unk1C;
+} Unk80041558_P;
+
+typedef struct {
+    u8 pad0[0x4];
+    s16 unk4;
+    u8 pad6[0x6];
+    s16 unkC;
+    u8 padE[0x4];
+    s16 unk12;
+    s16 unk14;
+    u8 pad16[0x2];
+    s16 unk18;
+} Unk80041558_T;
+extern struct Task *D_801F7540[];
+extern u16 D_8009B46E;
+extern s16 D_800B63CC;
+extern s16 D_800B63CA;
+extern s16 D_800B63C4;
+void func_80041228(void);
+
+void func_80041558(void) {
+    Unk80041558_P *p = (Unk80041558_P *)D_800B6DE0->vals;
+    Unk80041558_T *t = (Unk80041558_T *)D_801F7540[4]->vals;
+    s32 held = D_8009B472 & *(volatile s32 *)&D_800B6D60;
+
+    if ((D_8009B46E & D_800B6FE8[0]) && D_800B63CC == 0) {
+        D_800B63D0 = D_800B63D0 == 0;
+        return;
+    }
+    if (held) {
+        func_80041228();
+        func_80041168();
+        D_800B63CA = 1;
+        return;
+    }
+    if (D_800B63CA == 1) {
+        if (D_800B7118 == 6) {
+            D_800B63C6 = 0;
+            D_800B7118 = 0;
+            return;
+        }
+        if (D_800B7118 == 4) {
+            t->unk14 = 1;
+            t->unk18 = 0;
+            t->unk12 = 0;
+            t->unk4 = 5;
+            D_800B63C6 = 0;
+            D_800B7118 = 0;
+            return;
+        }
+        if (D_800B7118 == 5) {
+            t->unk14 = 2;
+            t->unk18 = 0;
+            t->unk12 = 0;
+            t->unk4 = 7;
+            D_800B63C6 = 0;
+            D_800B7118 = 0;
+            return;
+        }
+        if (D_800B7118 == 3) {
+            D_800B7260 = D_800B71A8;
+            D_800B72A0 = 3;
+            D_800B63C6 = 0;
+            return;
+        }
+        D_800B63C6 = D_800B7118;
+        D_800B63C8 = 0;
+        if (D_800B7118 == 1) {
+            p->unk10 = D_800B73B8[0].vx;
+            p->unk12 = D_800B73B8[0].vy;
+            p->unk14 = D_800B73B8[0].vz;
+            p->unk18 = D_800B73B8[16].vx;
+            p->unk1A = D_800B73B8[16].vy;
+            p->unk1C = D_800B73B8[16].vz;
+        }
+        D_800B63CA = 0;
+        D_800B7118 = 0;
+        D_800B63C4 = 0;
+        if (D_800B63CC != 0) {
+            D_800B63C6 = 0;
+            D_800B63C8 = 0;
+            D_800B63CC = 0;
+        }
+    }
+    if (D_800B63C6 == 0) {
+        FntPrint("X TO GRAB\n[] FOR MENU\nPATH %d\n", D_800B6CF0);
+        return;
+    }
+    if (D_800B63CC != 0) {
+        if (D_800B63C6 == 2) {
+            FntPrint("HOLDING PROGRAM %d\n", t->unkC);
+            FntPrint("LINKED TO PATH %d\n", D_800B6E70[D_800B63C8].unk14);
+            D_800B6CF0 = D_800B6E70[D_800B63C8].unk14;
+            D_800B73B8 = D_800B71B8[D_800B6CF0].v;
+        }
+    } else {
+        FntPrint("X TO DROP\n[] TO CUT\n");
+        if (D_800B63C6 == 2) {
+            FntPrint("Program %d,\nPath %d\n", t->unkC, D_800B6CF0);
+        }
+    }
+}
+
+INCLUDE_RODATA("asm/dh2/nonmatchings/dh2", D_80088270);
+
+INCLUDE_RODATA("asm/dh2/nonmatchings/dh2", D_8008827C);
 
 extern struct Task *D_801F7540[];
 typedef struct {
