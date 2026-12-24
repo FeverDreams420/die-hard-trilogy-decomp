@@ -4,6 +4,7 @@
 /* Types that several game files use. */
 
 #include "common.h"
+#include "psyq/libgte.h"
 
 typedef struct {
     s16 unk0;
@@ -88,6 +89,14 @@ typedef struct {
     s16 pad3E;
     s16 unk40;
 } Unk800517F0;
+
+typedef struct {
+    SVECTOR *v[4];
+    u16 col;
+    u16 flags;
+    s32 unk14;
+    s32 unk18;
+} Unk8005D3DC;
 
 typedef struct {
     s16 x;

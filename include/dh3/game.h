@@ -4,6 +4,7 @@
 /* Variables that several game files use, and what src/dh3/dh3.c shares. */
 
 #include "common.h"
+#include "packed_prim.h"
 #include "psyq/libgte.h"
 #include "task.h"
 #include "dh3/game_types.h"
@@ -12,6 +13,7 @@ extern char D_80091A3C[];
 extern char D_80091A5C[];
 extern VECTOR D_80091BA8;
 extern SVECTOR D_80091DE4[];
+extern s16 D_800B56A2;
 extern u8 D_800B56D0[];
 extern u8 D_800B56D8[];
 extern u8 D_800B56E4[];
@@ -22,6 +24,7 @@ extern s16 D_800B5D0C;
 extern s16 D_800B5D4C;
 extern s16 D_800B5D64;
 extern s16 D_800B5DD4;
+extern PackedFT4 *D_800B5E0C;
 extern s16 D_800B5E5C;
 extern s16 D_800B5E64;
 extern s16 D_800B5E84;
@@ -44,6 +47,7 @@ extern s16 D_800B6164;
 extern Unk800B61A4 *D_800B61A4;
 extern volatile s16 D_800B61AC;
 extern s32 D_800B61CC;
+extern s16 D_800B61EC;
 extern volatile s32 D_800B6224[];
 extern volatile s32 D_800B6284[];
 extern s16 D_800B62A4;
@@ -76,6 +80,7 @@ extern u8 D_801DAA90[][4];
 extern u8 D_801DAC20[];
 extern u8 D_801E8C20[];
 extern struct Task *D_801F80AC[];
+extern struct Task *D_801F80B0[]; /* tasks other code looks up, by slot */
 
 extern struct {
     u8 pad[0x1C];
@@ -83,6 +88,7 @@ extern struct {
 } *D_801F8100;
 
 extern MATRIX D_801FA428;
+extern s32 D_801FAB28[];
 
 extern int CdControlB(unsigned char com, unsigned char *param, unsigned char *result);
 extern long StartPAD(void);

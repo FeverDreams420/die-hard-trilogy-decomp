@@ -39,6 +39,7 @@ segments:
     subsegments:
       - [0x800, hasm, gun]                   # gun library (0x8001D500)
       - [0x1770, c, dh3]                     # (0x8001E470)
+      - [0x4E724, c, game_6B424]             # (0x8006B424)
       - [0x50C08, c, effect/particle]        # (0x8006D908)
       - [0x50E6C, c, gfx/backdrop]           # (0x8006DB6C)
       - [0x51104, c, game_6DE04]             # (0x8006DE04)
@@ -67,6 +68,7 @@ segments:
       - [0x80F7C, .data, movie]              # (0x8009DC7C)
       - [0x8109C, .data, engine/exe_load]    # (0x8009DD9C)
       - [0x987E4, .sdata, dh3]               # (0x800B54E4)
+      - [0x98CE4, .sdata, game_6B424]        # (0x800B59E4)
       - [0x98D0C, .sdata, ui/cheat]          # (0x800B5A0C)
       - [0x98D20, .sdata, engine/memcard]    # (0x800B5A20)
       - [0x98D40, .sdata, engine/system]     # (0x800B5A40)

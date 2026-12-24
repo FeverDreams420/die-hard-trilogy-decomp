@@ -15,13 +15,12 @@
 #include "dh3/effect/particle.h"
 #include "dh3/engine/memcard.h"
 #include "dh3/engine/system.h"
+#include "dh3/game_6B424.h"
 #include "dh3/game_6DE04.h"
 #include "dh3/game_6E984.h"
 #include "dh3/ui/text.h"
 
 void func_80026710(s32);
-
-extern struct Task *D_801F80B0[]; /* tasks other code looks up, by slot */
 
 INCLUDE_RODATA("asm/dh3/nonmatchings/dh3", D_80086BD4);
 
@@ -212,7 +211,6 @@ extern long StartRCnt(unsigned long spec);
 
 extern long D_800B617C;
 extern s32 D_800B5F8C;
-extern s16 D_800B56A2;
 extern s16 D_800B6514;
 
 long func_80026230();
@@ -1863,7 +1861,6 @@ extern s16 D_800BA1E8[];
 extern s16 D_800B666C;
 extern FrameBuf D_801988EC[2];
 extern u32 *D_800B630C;
-extern PackedFT4 *D_800B5E0C;
 
 void func_80024730(void);
 void func_800292D8(void);
@@ -2003,7 +2000,6 @@ typedef struct {
 } Unk80026908;
 
 extern s16 D_800B64E4;
-extern s16 D_800B61EC;
 extern s16 D_800B60FC;
 
 s32 func_80026790(Unk80026908 *p, s16 i) {
@@ -7610,8 +7606,6 @@ void func_8003D9F8(void) {
 }
 
 void func_800686A0(s16 id, VECTOR *pos, s16 arg2);
-void func_8006CE0C(struct Task *parent, s32 arg1);
-void func_8006D474(void);
 void func_8003F464(VECTOR *pos);
 void func_80055868(void);
 void func_8003C648(void);
@@ -8135,7 +8129,6 @@ typedef struct {
 
 extern u8 D_80092400[];
 
-void func_8006B44C(void);
 void func_8003F0FC(void);
 
 void func_8003F254(s16 x, s16 z, u8 *owner, s16 kind) {
@@ -8726,11 +8719,9 @@ typedef struct {
 void func_8005C1BC(Unk8005C1BC_Src *src, s16 id, s16 a2, s16 a3);
 void func_80040A8C(void);
 void func_800401F0(void);
-void func_8006B48C(s16 id, s32 *box);
 void func_8002C234(s16 a, void *p);
 void func_80054C10(s16 i);
 void func_80054CE4(s16 i);
-void func_8006B444(void);
 
 void func_80041D04(x, z, a2, n)
     s16 x;
@@ -8857,7 +8848,6 @@ void func_8004206C(void) {
 }
 
 extern s32 D_800B583C;
-extern s32 D_801FAB28[];
 
 void func_8003A1C8(s32 *p);
 
@@ -10703,8 +10693,6 @@ typedef struct {
 void func_8006B2B4(VECTOR *pos, s16 c, s16 size);
 void func_8005FFCC(void *p);
 void func_8004CE18(void);
-void func_8006CD18(struct Task *t, s32 flag);
-void func_8006CB7C(struct Task *t, s32 flag);
 void func_80067F3C(void);
 void func_8004D07C(void);
 
@@ -10984,9 +10972,6 @@ extern VECTOR D_801FA448[];
 struct Task *func_80058418(s16 x, s16 z, u8 *obj, s32 type, s16 slot);
 void func_80059DC0();
 void func_800464FC();
-void func_8006B454(void);
-void func_8006B464(void);
-void func_8006B46C(void);
 
 void func_8004DF04(type, id, sub, x, z)
 s16 type;
@@ -12245,7 +12230,6 @@ void func_80054C10(s16 i) {
     D_8018CC68.unk8 = v;
 }
 
-void func_8006B42C(void);
 void func_80068BD4(s16);
 
 void func_80054CE4(s16 i) {
@@ -14610,14 +14594,6 @@ void func_8005D33C(void) {
         }
     }
 }
-
-typedef struct {
-    SVECTOR *v[4];
-    u16 col;
-    u16 flags;
-    s32 unk14;
-    s32 unk18;
-} Unk8005D3DC;
 
 void func_8005E0E8(VECTOR *a, VECTOR *b, VECTOR *c, VECTOR *d, s32 col, s32 e, s32 f);
 
@@ -17874,14 +17850,6 @@ INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_8006A7A4);
 
 INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B59E0);
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B59E4);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B59EC);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B59F4);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B59FC);
-
 INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_8006AB3C);
 
 typedef struct {
@@ -17974,452 +17942,6 @@ void func_8006B2B4(VECTOR *pos, s16 c, s16 size) {
             d->unk1D4 = 0x261;
         } while (i--);
     }
-}
-
-void func_8006B424(void) {
-}
-
-void func_8006B42C(void) {
-}
-
-void func_8006B434(void) {
-}
-
-void func_8006B43C(void) {
-}
-
-void func_8006B444(void) {
-}
-
-void func_8006B44C(void) {
-}
-
-void func_8006B454(void) {
-}
-
-void func_8006B45C(void) {
-}
-
-void func_8006B464(void) {
-}
-
-void func_8006B46C(void) {
-}
-
-void func_8006B474(void) {
-}
-
-void func_8006B47C(void) {
-}
-
-void func_8006B484(void) {
-}
-
-void func_8006B48C(s16 id, s32 *box) {
-    u8 *m = (u8 *)D_801FAB28[id];
-    Unk8005D3DC *q;
-    SVECTOR *v;
-    s32 t;
-
-    if (m == NULL) {
-        D_800B5EFC[0] = id;
-        func_80072374(func_8006B47C, 0);
-        return;
-    }
-    box[0] = 0;
-    box[1] = 0;
-    box[2] = 0;
-    for (q = (Unk8005D3DC *)(m + 8); q->unk14 != 0; q++) {
-        if ((q->flags & 0x7F) == 0xC || (q->flags & 0x7F) == 0xD) {
-            continue;
-        }
-        v = q->v[0];
-        if (v->pad != 0) {
-            t = v->vx < 0 ? -v->vx : v->vx;
-            if (box[0] < t) {
-                box[0] = t;
-            }
-            t = v->vz < 0 ? -v->vz : v->vz;
-            if (box[2] < t) {
-                box[2] = t;
-            }
-            t = v->vy < 0 ? -v->vy : v->vy;
-            if (box[1] < t) {
-                box[1] = t;
-            }
-        }
-        v = q->v[2];
-        if (v->pad != 0) {
-            t = v->vx < 0 ? -v->vx : v->vx;
-            if (box[0] < t) {
-                box[0] = t;
-            }
-            t = v->vz < 0 ? -v->vz : v->vz;
-            if (box[2] < t) {
-                box[2] = t;
-            }
-            t = v->vy < 0 ? -v->vy : v->vy;
-            if (box[1] < t) {
-                box[1] = t;
-            }
-        }
-    }
-    box[0] = (box[0] + 1) << 12;
-    box[2] = (box[2] + 1) << 12;
-    box[1] = (box[1] + 1) << 12;
-}
-
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_8006B670);
-
-typedef struct {
-    u8 pad0[0x10];
-    s32 x;
-    s32 y;
-    s32 z;
-} Unk8006CB7CParent;
-
-typedef struct {
-    s32 x;
-    s32 y;
-    s32 z;
-    u8 padC[0x184];
-    u8 unk190[16];
-    u8 pad1A0[0x10];
-    u8 unk1B0[16];
-    u8 pad1C0[0x10];
-    s16 unk1D0;
-    s16 unk1D2;
-    struct Task *parent;
-    s32 parentId;
-    s16 unk1DC;
-} Unk8006BCF8;
-
-void func_8006B670(void);
-
-void func_8006BCF8(struct Task *parent, s32 arg1) {
-    struct Task *t;
-    Unk8006BCF8 *p;
-    Unk8006CB7CParent *q;
-    s16 i;
-
-    t = func_80072768(parent, func_8006B670, 0x1E0);
-    i = 15;
-    if (t != NULL) {
-        p = (Unk8006BCF8 *)t->vals;
-        p->parent = parent;
-        p->parentId = parent->id;
-        p->unk1D2 = arg1;
-        t->flags = 0x31;
-        do {
-            p->unk190[i] = 0;
-            p->unk1B0[i] = func_80074910(0x1000);
-        } while (i--);
-        p->unk1D0 = 0;
-        p->unk1DC = 0;
-        q = (Unk8006CB7CParent *)parent->vals;
-        p->x = q->x;
-        p->y = q->y;
-        p->z = q->z;
-    }
-}
-
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_8006BDD0);
-
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_8006C3E8);
-
-typedef struct {
-    s32 x;
-    s32 y;
-    s32 z;
-    u8 padC[4];
-    s16 unk10;
-    s16 pad12;
-    s32 unk14;
-    s32 unk18;
-    s32 unk1C;
-    u8 pad20[0x204];
-    s16 unk224;
-    s16 unk226[16];
-    s16 unk246;
-    s16 unk248;
-    s16 pad24A;
-    s16 unk24C;
-    s16 unk24E;
-    s16 unk250;
-    u8 pad252[0x22];
-    struct Task *parent;
-    s32 parentId;
-} Unk8006CB7C;
-
-extern void func_8006BDD0(void);
-
-void func_8006CB7C(struct Task *parent, s32 arg1) {
-    struct Task *t;
-    Unk8006CB7C *p;
-    Unk8006CB7CParent *q;
-    s16 i;
-
-    t = func_80072768(parent, func_8006BDD0, 0x27C);
-    if (t != NULL) {
-        p = (Unk8006CB7C *)t->vals;
-        t->flags = 0x31;
-        p->parent = parent;
-        p->parentId = parent->id;
-        p->unk248 = arg1;
-        i = 15;
-        do {
-            p->unk226[i] = 0;
-        } while (i--);
-        p->unk246 = 0;
-        p->unk224 = 0;
-        p->unk10 = 0x263;
-        p->unk24C = 0;
-        p->unk24E = 8;
-        q = (Unk8006CB7CParent *)parent->vals;
-        p->x = q->x;
-        p->y = q->y;
-        p->z = q->z;
-    }
-}
-
-void func_8006CC48(struct Task *parent, s32 arg1) {
-    struct Task *t;
-    Unk8006CB7C *p;
-    Unk8006CB7CParent *q;
-    s16 i;
-
-    t = func_80072768(parent, func_8006BDD0, 0x27C);
-    if (t != NULL) {
-        p = (Unk8006CB7C *)t->vals;
-        t->flags = 0x31;
-        p->parent = parent;
-        p->parentId = parent->id;
-        p->unk248 = arg1;
-        i = 15;
-        do {
-            p->unk226[i] = 0;
-        } while (i--);
-        p->unk246 = 0;
-        p->unk224 = 0;
-        p->unk10 = 0x242;
-        p->unk24C = 0x20;
-        p->unk24E = 0x10;
-        q = (Unk8006CB7CParent *)parent->vals;
-        p->x = q->x;
-        p->y = q->y;
-        p->z = q->z;
-    }
-}
-
-void func_8006C3E8(void);
-
-void func_8006CD18(struct Task *parent, s32 arg1) {
-    struct Task *t;
-    Unk8006CB7C *p;
-    Unk8006CB7CParent *q;
-    s16 i;
-
-    if (D_800B66DC != 4 && D_800B66DC != 10) {
-        t = func_80072768(parent, func_8006C3E8, 0x27C);
-        if (t != NULL) {
-            p = (Unk8006CB7C *)t->vals;
-            t->flags = 0x31;
-            p->parent = parent;
-            p->parentId = parent->id;
-            p->unk248 = arg1;
-            i = 15;
-            do {
-                p->unk226[i] = 0;
-            } while (i--);
-            p->unk246 = 0;
-            p->unk224 = 0;
-            p->unk250 = 0;
-            p->unk10 = 0x28;
-            q = (Unk8006CB7CParent *)parent->vals;
-            p->x = q->x;
-            p->y = q->y;
-            p->z = q->z;
-            p->unk18 = p->y;
-            p->unk14 = p->x;
-            p->unk1C = p->z;
-        }
-    }
-}
-
-void func_8006CE0C(struct Task *parent, s32 arg1) {
-    struct Task *t;
-    Unk8006CB7C *p;
-    Unk8006CB7CParent *q;
-    s16 i;
-
-    t = func_80072768(parent, func_8006C3E8, 0x27C);
-    if (t != NULL) {
-        p = (Unk8006CB7C *)t->vals;
-        t->flags = 0x31;
-        p->parent = parent;
-        p->parentId = parent->id;
-        p->unk248 = arg1;
-        i = 15;
-        do {
-            p->unk226[i] = 0;
-        } while (i--);
-        p->unk246 = 0;
-        p->unk224 = 0;
-        p->unk250 = 0;
-        p->unk10 = 0x5528;
-        q = (Unk8006CB7CParent *)parent->vals;
-        p->x = q->x;
-        p->y = q->y;
-        p->z = q->z;
-        p->unk18 = p->y;
-        p->unk14 = p->x;
-        p->unk1C = p->z;
-    }
-}
-
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_8006CEE4);
-
-typedef struct {
-    s16 x0[20];
-    s16 x1[20];
-    s16 x2[20];
-    s16 x3[20];
-    s16 y0[20];
-    s16 y1[20];
-    s16 y2[20];
-    s16 y3[20];
-    u8 a0[20];
-    u8 a1[20];
-    u8 a2[20];
-    u8 a3[20];
-    u8 b0[20];
-    u8 b1[20];
-    u8 c0[20];
-    u8 c1[20];
-    s16 unk1E0[20];
-    u8 pad208[2];
-    s16 unk20A;
-    s16 unk20C;
-    s16 unk20E;
-} Unk8006D474;
-
-extern s16 D_800B5E6C;
-extern s16 D_800B5E7C;
-
-void func_8006CEE4(void);
-
-void func_8006D474(void) {
-    struct Task *t;
-    Unk8006D474 *p;
-    s16 i;
-    s16 r;
-    s16 k;
-    s32 x;
-    s32 y;
-
-    if ((s16)func_80074910(4) != 0) {
-        func_8006723C();
-    }
-    if (D_800B6614->unk1788 != 0) {
-        t = func_80072768(D_801F80B0[3], func_8006CEE4, 0x210);
-        D_800B61EC = 2;
-        if (t != NULL) {
-            t->flags = 0x11;
-            p = (Unk8006D474 *)t->vals;
-            i = 19;
-            do {
-                r = func_80074910(0x1000);
-                x = func_80071B7C(0x3C, 0x12C, r);
-                y = func_80074910(0x800) + 0x400;
-                k = func_80071B7C(0x2F8, 0x80, r);
-                p->x0[i] = x + (s16)(func_80074910(0x20) + 0x10);
-                p->x1[i] = x + (s16)(func_80074910(0x20) + 0x10);
-                p->x2[i] = x - (s16)(func_80074910(0x20) + 0x10);
-                p->x3[i] = x - (s16)(func_80074910(0x20) + 0x10);
-                p->y0[i] = y - func_80074910(k) - 0x20;
-                p->y1[i] = y + func_80074910(k) + 0x20;
-                p->y2[i] = y - func_80074910(k) - 0x40;
-                p->y3[i] = y + func_80074910(k) + 0x40;
-                p->a1[i] = p->a0[i] = D_800B5E6C > p->y0[i];
-                p->a2[i] = p->a0[i];
-                p->a3[i] = p->a0[i];
-                p->c0[i] = func_80074910(5);
-                p->c1[i] = func_80074910(5);
-                p->b0[i] = 0;
-                p->b1[i] = 0;
-                p->unk1E0[i] = 0;
-            } while (i--);
-            p->unk20E = 0;
-            p->unk20A = 0;
-            p->unk20C = D_800B5E7C;
-        }
-    }
-}
-
-typedef struct {
-    u32 uv0;
-    u32 uv1;
-    u16 uv2;
-    u16 uv3;
-} Unk8006D6A4_Tex;
-
-extern s16 D_800B60EC;
-extern s16 D_800B5ECC;
-extern Unk8006D6A4_Tex D_80192324;
-
-void func_8006D6A4(void) {
-    POLY_FT4 *p;
-    SVECTOR unused;
-    s32 c, s, cx, sy, x, y;
-    s32 a;
-
-    if ((u8 *)D_800B63AC - D_800B6334 > 0xD7D7U) {
-        return;
-    }
-    if (D_800B60EC == 0 && (D_800B5E6C == 0xC00 || D_800B5E6C == 0x400)) {
-        return;
-    }
-    if (D_800B60EC >= 4) {
-        D_800B5ECC = 0x5A;
-    }
-    if (D_800B5E7C > 0) {
-        D_800B5E6C += D_800B5ECC * D_800B56A2;
-        if (D_800B5E6C > 0xC00) {
-            D_800B5E7C = -1;
-            D_800B5E6C = 0xC00;
-            D_800B5ECC = 0x3C;
-        }
-    } else {
-        D_800B5E6C -= D_800B5ECC * D_800B56A2;
-        if (D_800B5E6C < 0x400) {
-            D_800B5E7C = 1;
-            D_800B5E6C = 0x400;
-            D_800B5ECC = 0x3C;
-        }
-    }
-    p = (POLY_FT4 *)D_800B5E0C;
-    a = D_800B5E6C * 2;
-    c = D_80094174[(D_800B5E6C + 0x400) & 0xFFF];
-    s = *(s16 *)((u8 *)D_80094174 + a);
-    *(u32 *)&p->u0 = D_80192324.uv0;
-    cx = (c * 8) >> 12;
-    x = ((s * 0xF0) >> 12) + 160;
-    p->x0 = cx + x;
-    y = ((c * 0xF0) >> 12) + 255;
-    sy = (s * 8) >> 12;
-    p->y0 = y - sy;
-    p->x1 = x - cx;
-    p->y1 = sy + y;
-    p->x2 = cx + 160;
-    p->y2 = 255 - sy;
-    p->x3 = 160 - cx;
-    p->y3 = sy + 255;
-    *(u32 *)&p->u1 = D_80192324.uv1;
-    *(u16 *)&p->u2 = D_80192324.uv2;
-    *(u16 *)&p->u3 = D_80192324.uv3;
-    D_800B5E0C = (PackedFT4 *)(p + 1);
-    AddPrim(D_800B62CC + 3, p);
-    D_800B60EC = 0;
 }
 
 INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80087A40);
