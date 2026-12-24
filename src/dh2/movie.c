@@ -1,7 +1,13 @@
 #include "common.h"
-#include "psyq/libspu.h"
+#include "psyq/libcd.h"
+#include "psyq/libetc.h"
 #include "psyq/libgpu.h"
+#include "psyq/libpress.h"
+#include "psyq/libspu.h"
+#include "psyq/stdio.h"
 #include "task.h"
+#include "dh2/dh2.h"
+#include "dh2/movie.h"
 
 INCLUDE_RODATA("asm/dh2/nonmatchings/movie", D_80088AC8);
 
@@ -56,10 +62,8 @@ typedef struct {
     s16 unk74;
 } Unk8005231C;
 
-extern int CdRead2(long mode);
 extern void func_8007870C(void);
 extern void func_800789FC(void);
-extern int CdControl(u8 com, u8 *param, u8 *result);
 extern s16 D_800B7050;
 
 s16 func_80077D1C(Unk8005231C *movie) {
@@ -106,11 +110,6 @@ s16 func_80077D1C(Unk8005231C *movie) {
     return -1;
 }
 
-extern void CdReadCallback(void (*func)());
-extern void DecDCTReset(s32 mode);
-extern void DecDCToutCallback(void (*func)());
-extern void StSetRing(u32 *ring_addr, u32 ring_size);
-extern void StSetStream(u32 mode, u32 start_frame, u32 end_frame, void (*func1)(), void (*func2)());
 extern s16 func_80077D1C(Unk8005231C *movie);
 
 s16 func_80077E28(void (*outFunc)(), void (*endFunc)(), Unk8005231C *movie) {
@@ -187,7 +186,6 @@ extern struct {
 } *D_801F7590;
 
 extern void LoadImage(RECT *rect, u32 *p);
-extern void DecDCTout(u32 *buf, s32 size);
 
 void func_80077FA8(void) {
     Unk8005231C *movie = (Unk8005231C *)D_801F7590->unk1C;
@@ -227,8 +225,6 @@ typedef struct {
 } StHEADER;
 
 extern s16 D_800B71F8;
-extern s32 StFreeRing(u32 *base);
-extern s32 StGetNext(u32 **addr, u32 **header);
 
 u32 *func_80078118(Unk8005231C *dec) {
     RECT rect;
@@ -274,8 +270,6 @@ typedef struct {
     s32 vlcid;
 } Unk800527E8;
 
-extern s32 DecDCTvlc(u32 *bs, u32 *buf);
-extern s32 StFreeRing(u32 *base);
 u32 *func_80078118(Unk8005231C *dec);
 
 s32 func_800782E8(Unk800527E8 *dec) {
@@ -317,8 +311,6 @@ s32 func_80078410(void) {
 
 INCLUDE_ASM("asm/dh2/nonmatchings/movie", func_80078430);
 
-extern void CdDataCallback(void (*func)());
-extern void CdReadyCallback(void (*func)());
 
 void func_8007870C(void) {
     u8 param[4];
@@ -334,12 +326,6 @@ void func_8007870C(void) {
 
 extern s16 D_800B6CB8;
 extern RECT D_800B67E8;
-extern void DecDCTin(u32 *buf, s32 mode);
-extern void DecDCTout(u32 *buf, s32 size);
-extern void DecDCTReset(s32 mode);
-extern void DecDCToutCallback(void (*func)());
-extern void CdDataCallback(void (*func)());
-extern void CdReadyCallback(void (*func)());
 extern s32 func_800782E8(Unk800527E8 *dec);
 extern void func_8007836C(void);
 extern void func_8007870C(void);
@@ -347,7 +333,6 @@ extern void func_800789FC(void);
 
 extern s16 D_800B72E0;
 
-extern struct Task *D_800B6DE0;
 
 void func_8007876C(void) {
     Unk8005231C *movie = (Unk8005231C *)D_800B6DE0->vals;
@@ -423,9 +408,6 @@ u16 func_80078988(u16 bits, s16 idx) {
 
 extern char D_80088AC8[];
 extern u8 D_800B6D00[];
-int CdSync(int mode, u8 *result);
-int CdControl(u8 com, u8 *param, u8 *result);
-int CdInit(void);
 
 void func_800789FC(void) {
     printf(D_80088AC8);
@@ -435,9 +417,7 @@ void func_800789FC(void) {
     CdInit();
 }
 
-extern int CdReadSync(int mode, u8 *result);
 extern char D_80088AD4[];
-extern int printf(const char *fmt, ...);
 
 s32 func_80078A60(void) {
     s16 frames;
@@ -484,20 +464,7 @@ typedef struct {
 
 extern XF_HDR D_801F7740;
 
-typedef struct {
-    u8 minute, second, sector, track;
-} CdlLOC;
-
-typedef struct {
-    CdlLOC pos;
-    u32 size;
-    char name[16];
-} CdlFILE;
-
 extern int CdControlB(unsigned char com, unsigned char *param, unsigned char *result);
-extern int CdRead(int sectors, u32 *buf, int mode);
-extern int CdPosToInt(CdlLOC *p);
-extern CdlLOC *CdIntToPos(int i, CdlLOC *p);
 extern char D_80088AE0[];
 extern char D_80088AF8[];
 extern char D_80088B14[];
@@ -547,8 +514,6 @@ int func_80078AE4(void) {
     return 1;
 }
 
-extern int CdControl(unsigned char com, unsigned char *param, unsigned char *result);
-extern int CdSync(int mode, unsigned char *result);
 
 void func_80078D70(void) {
     u8 result[8];
@@ -561,10 +526,7 @@ void func_80078D70(void) {
 extern char D_80088B4C[];
 extern char D_80088B58[];
 extern int func_80078AE4(void);
-extern int VSyncCallback(void (*f)(void));
 extern long Exec(EXEC *exec, long argc, char **argv);
-extern int CdReset(int mode);
-extern int VSync(int mode);
 
 void func_80078DB0(s16 next) {
     s32 *index = (s32 *)0x80012800;
