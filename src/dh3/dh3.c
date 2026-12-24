@@ -10,6 +10,8 @@
 #include "psyq/strings.h"
 #include "task.h"
 
+extern struct Task *D_801F80B0[]; /* tasks other code looks up, by slot */
+
 typedef struct {
     s32 unk0;
     s32 unk4;
@@ -498,7 +500,6 @@ typedef struct {
     s16 unk72;
 } Unk80021FC4;
 
-extern struct Task *D_801F80BC;
 extern SVECTOR D_800B6124;
 void func_80028310(SVECTOR *rot, SVECTOR *v, VECTOR *base, VECTOR *out);
 s32 func_80028BF0(void *p);
@@ -507,7 +508,7 @@ void func_8002924C(VECTOR *from, VECTOR *to, SVECTOR *rot);
 void func_800221C8(void);
 
 void func_80021FC4(void) {
-    Unk80021FC4_Src *src = (Unk80021FC4_Src *)D_801F80BC->vals;
+    Unk80021FC4_Src *src = (Unk80021FC4_Src *)D_801F80B0[3]->vals;
     Unk80021FC4 *p = (Unk80021FC4 *)D_800B604C->vals;
     VECTOR v;
 
@@ -543,7 +544,6 @@ typedef struct {
     s16 unk72;
 } Unk800220D0;
 
-extern struct Task *D_801F80B0[];
 void func_80021FC4(void);
 
 void func_800220D0(void) {
@@ -712,22 +712,21 @@ typedef struct {
     VECTOR pos;
 } Unk80022604;
 
-extern struct Task *volatile D_801F810C;
 
 void func_80022604(void) {
     SVECTOR rot;
     VECTOR v;
     Unk80022604 *p;
 
-    if (D_801F810C != NULL) {
-        p = (Unk80022604 *)D_801F810C->vals;
+    if (D_801F80B0[23] != NULL) {
+        p = (Unk80022604 *)D_801F80B0[23]->vals;
         D_801981F4.vy = p->pos.vy + 0x200;
         D_801981F4.vx = p->pos.vx + 0x100;
         D_801981F4.vz = p->pos.vz - 0x800;
         func_8002924C(&p->pos, &D_801981F4, &D_800B6124);
     }
-    if (D_801F80BC != NULL) {
-        ((Unk80022604_Obj *)D_801F80BC->vals)->unk196 = -1;
+    if (D_801F80B0[3] != NULL) {
+        ((Unk80022604_Obj *)D_801F80B0[3]->vals)->unk196 = -1;
     }
     func_800221C8();
     func_8001F86C();
@@ -1223,7 +1222,7 @@ void func_80024100(void);
 
 void func_80024150(void) {
     Unk80024150 *p = (Unk80024150 *)D_800B604C->vals;
-    Unk80024150_Q *q = (Unk80024150_Q *)D_801F80BC->vals;
+    Unk80024150_Q *q = (Unk80024150_Q *)D_801F80B0[3]->vals;
     Unk80024150_R *r = (Unk80024150_R *)D_801F80B0[0]->vals;
     SVECTOR a = D_800B5548;
     SVECTOR b = D_800B5550;
@@ -3604,7 +3603,7 @@ void func_8002C58C(void) {
 }
 
 void func_8002C640(void) {
-    s16 *d = (s16 *)D_801F80BC->vals;
+    s16 *d = (s16 *)D_801F80B0[3]->vals;
 
     d[0xB0] = 0;
 }
@@ -7093,7 +7092,7 @@ void func_8003B40C(s16 x, s16 z, u8 *obj) {
 
     D_801F76D0.vx = (x << 9) + 0x100;
     D_801F76D0.vz = (z << 9) + 0x100;
-    t = func_80072768(D_801F80BC, func_8003B178, 0x4C);
+    t = func_80072768(D_801F80B0[3], func_8003B178, 0x4C);
     if (t != NULL) {
         obj[4] = 0;
         p = (Unk8003B40C *)t->vals;
@@ -7754,7 +7753,7 @@ void func_8003DC64(void) {
         if (D_800B659C->unk196 != 0) {
             k = func_80071B7C(0, 0xF, D_800B6614->unk1788);
             if (k != 0) {
-                func_8006CE0C(D_801F80BC, k);
+                func_8006CE0C(D_801F80B0[3], k);
             }
         } else {
             func_8006D474();
@@ -9328,7 +9327,7 @@ void func_80044218(s16 x, s16 z, Unk80044218Src *src) {
     Unk80044218 *p;
 
     if (D_800B61A4->unk6 >= 0x400) {
-        t = func_80072768(D_801F80BC, func_80043EBC, 0x2B4);
+        t = func_80072768(D_801F80B0[3], func_80043EBC, 0x2B4);
         if (t != NULL) {
             t->flags = 0x31;
             t->cleanup = func_800441E4;
@@ -9569,7 +9568,7 @@ void func_800451B4(s32 x, s32 z, s32 c, s16 d) {
     struct Task *t;
     Unk800451B4 *p;
 
-    t = func_80072768(D_801F80BC, func_80044E80, 0xC4);
+    t = func_80072768(D_801F80B0[3], func_80044E80, 0xC4);
     if (t != NULL) {
         if (src != NULL) {
             src->unk4 = 0;
@@ -9803,7 +9802,7 @@ void func_80046084(s16 x, s16 z, Unk800451B4Src *src, s16 type) {
     Unk800451B4 *p;
     s16 kind = type;
 
-    t = func_80072768(D_801F80BC, func_80045410, 0xC4);
+    t = func_80072768(D_801F80B0[3], func_80045410, 0xC4);
     if (t != NULL) {
         if (src != NULL) {
             src->unk4 = 0;
@@ -9866,7 +9865,7 @@ void func_800461D0(s16 x, s16 z, u8 *obj, s16 d) {
         if (D_800B5D74 != 0) {
             func_8005CC44(x, z, obj, d);
         } else if (D_800B650C == D_800B6294 + 1 && func_8003F5B0() == 0) {
-            t = func_80072768(D_801F80BC, func_80045DAC, 0xC4);
+            t = func_80072768(D_801F80B0[3], func_80045DAC, 0xC4);
             if (t != NULL) {
                 obj[4] = 0;
                 p = (Unk800462E4 *)t->vals;
@@ -9906,7 +9905,7 @@ void func_800462E4(void) {
 
 void func_800463F0(s16 x, s16 z, u8 *obj, s16 type) {
     s16 ang = ((type >> 8) << 9) + 0x400;
-    struct Task *t = func_80072768(D_801F80BC, func_800462E4, 0xC4);
+    struct Task *t = func_80072768(D_801F80B0[3], func_800462E4, 0xC4);
     Unk800462E4 *p;
     s32 y;
 
@@ -10715,7 +10714,7 @@ void func_8004CE18(void) {
     tmp = v->unk8;
     v->unk8 = pl->unk8;
     pl->unk8 = tmp;
-    D_800B604C = D_801F80BC;
+    D_800B604C = D_801F80B0[3];
     func_8006B48C(pl->unk8 + 0x14, pl->unk28);
     func_8002C234(D_800B659C->unk8, D_800B659C);
     func_8002BFF4(D_801FAB78[D_800B659C->unk8], (void *)D_800B8730);
@@ -11404,7 +11403,7 @@ extern s16 D_800B635C;
 
 void func_8005017C(void) {
     Unk80021FC4 *p = (Unk80021FC4 *)D_800B604C->vals;
-    Unk80021FC4_Src *src = (Unk80021FC4_Src *)D_801F80BC->vals;
+    Unk80021FC4_Src *src = (Unk80021FC4_Src *)D_801F80B0[3]->vals;
     VECTOR unused;
     SVECTOR vel = D_800B5880;
 
@@ -11569,17 +11568,16 @@ void func_80050688(void) {
     }
 }
 
-extern struct Task *D_801F80D0;
 
 void func_80050730(void) {
-    if (D_801F80D0 != NULL) {
-        ((s16 *)D_801F80D0->vals)[0x77] = -1;
+    if (D_801F80B0[8] != NULL) {
+        ((s16 *)D_801F80B0[8]->vals)[0x77] = -1;
     }
 }
 
 void func_80050758(void) {
-    if (D_801F80D0 != NULL) {
-        ((s16 *)D_801F80D0->vals)[0x77] = 0;
+    if (D_801F80B0[8] != NULL) {
+        ((s16 *)D_801F80B0[8]->vals)[0x77] = 0;
     }
 }
 
@@ -12539,7 +12537,6 @@ typedef struct {
     s16 unk1C;
 } Unk80055018;
 
-extern struct Task *D_801F80DC;
 s16 func_80054EB0(VECTOR *pos, s16 angle);
 void func_80058154(void);
 extern s32 func_8005648C(s32 size, struct Task *t);
@@ -12547,8 +12544,8 @@ extern s32 func_8005648C(s32 size, struct Task *t);
 s16 func_80055018(u16 type, u16 x, u16 z) {
     char buf[200];
     VECTOR v;
-    Unk80055018 *d = (Unk80055018 *)D_801F80DC->vals;
-    VECTOR *pl = (VECTOR *)((u8 *)D_801F80BC->vals + 0x10);
+    Unk80055018 *d = (Unk80055018 *)D_801F80B0[11]->vals;
+    VECTOR *pl = (VECTOR *)((u8 *)D_801F80B0[3]->vals + 0x10);
     struct Task *t;
     VECTOR *q;
     s32 vx;
@@ -12570,7 +12567,7 @@ s16 func_80055018(u16 type, u16 x, u16 z) {
     if (func_80054EB0(&v, -1) != 0) {
         return 0;
     }
-    t = func_80072768(D_801F80BC, func_80058154, 0xC4);
+    t = func_80072768(D_801F80B0[3], func_80058154, 0xC4);
     if (t == NULL) {
         return 0;
     }
@@ -12761,7 +12758,7 @@ typedef struct {
 } Unk800555EC;
 
 void func_800555EC(void) {
-    Unk800555EC *p = (Unk800555EC *)D_801F80DC->vals;
+    Unk800555EC *p = (Unk800555EC *)D_801F80B0[11]->vals;
     s16 i;
 
     for (i = 0; i < 32; i++) {
@@ -12952,7 +12949,7 @@ typedef struct {
 
 s32 func_8005648C(s32 size, struct Task *t) {
     Unk8005648C_Node *node = (Unk8005648C_Node *)t;
-    Unk8005648C *p = (Unk8005648C *)D_801F80DC->vals;
+    Unk8005648C *p = (Unk8005648C *)D_801F80B0[11]->vals;
     s16 k;
 
     if ((s16)size < 0) {
@@ -12988,7 +12985,7 @@ typedef struct {
 extern void *D_800B6144;
 
 s16 func_800564EC(s16 id, void *p) {
-    Unk800564EC_Grid *g = (Unk800564EC_Grid *)D_801F80DC->vals;
+    Unk800564EC_Grid *g = (Unk800564EC_Grid *)D_801F80B0[11]->vals;
     Unk800564EC_Node *n;
     s16 hit = 0;
     u16 i = 0;
@@ -13453,7 +13450,7 @@ typedef struct {
 
 struct Task *func_80058418(s16 x, s16 z, u8 *obj, s32 type, s16 slot) {
     s16 ang = (((s16)type >> 8) << 9) + 0x400;
-    struct Task *t = func_80072768(D_801F80BC, func_80057F88, 0xC4);
+    struct Task *t = func_80072768(D_801F80B0[3], func_80057F88, 0xC4);
     Unk80058418 *p;
 
     if (t != NULL) {
@@ -13791,7 +13788,7 @@ s32 func_80059744(VECTOR *pos, s16 id) {
     Unk80059744 *p;
 
     func_800596B8();
-    t = func_80072768(D_801F80BC, func_8005940C, 0xC4);
+    t = func_80072768(D_801F80B0[3], func_8005940C, 0xC4);
     if (t != NULL) {
         p = (Unk80059744 *)t->vals;
         p->unk98 = 0;
@@ -13888,7 +13885,7 @@ s16 k;
     if (D_800B61DC != 0) {
         return;
     }
-    t = func_80072768(D_801F80BC, func_80059924, 0xC4);
+    t = func_80072768(D_801F80B0[3], func_80059924, 0xC4);
     if (t == NULL) {
         return;
     }
@@ -13987,17 +13984,16 @@ typedef struct {
     u16 unk8;
 } Unk8005A9C4;
 
-extern struct Task *volatile D_801F80E0;
 extern s16 D_800B618C;
 
 void func_8005A9C4(s16 tex, s32 n) {
     SPRT *s = D_800B63AC;
     Unk8005A9C4 *o;
 
-    if (D_801F80E0 == NULL) {
+    if (D_801F80B0[12] == NULL) {
         return;
     }
-    o = (Unk8005A9C4 *)D_801F80E0->vals;
+    o = (Unk8005A9C4 *)D_801F80B0[12]->vals;
     if (n == 0) {
         return;
     }
@@ -14373,7 +14369,7 @@ void func_8005C1BC(Unk8005C1BC_Src *src, s16 id, s16 a2, s16 a3) {
     d = &((Unk8005C1BC_Def *)D_800B6234)[id];
     k = d->unk5 % 10 * 3;
     c = d->unk4;
-    t = func_80072768(D_801F80BC, func_8005BCF8, 0x2A0);
+    t = func_80072768(D_801F80B0[3], func_8005BCF8, 0x2A0);
     if (t != NULL) {
         obj = (Unk8005C1BC_Obj *)t->vals;
         t->flags |= 0x21;
@@ -14447,10 +14443,10 @@ void func_8005C8C4(void) {
     Unk8005C8C4 *p = (Unk8005C8C4 *)D_800B604C->vals;
     Unk8005C8C4_Q *q;
 
-    if (D_801F80E0 == NULL) {
+    if (D_801F80B0[12] == NULL) {
         return;
     }
-    q = (Unk8005C8C4_Q *)D_801F80E0->vals;
+    q = (Unk8005C8C4_Q *)D_801F80B0[12]->vals;
     if ((s16)func_800210B8((void *)D_801FAB28[0], &p->pos, (s16 *)&p->rot)) {
         if (D_800B61DC == 0 && D_800B613C != 7) {
             func_800597F8();
@@ -14565,7 +14561,7 @@ void func_8005CC44(s16 x, s16 z, u8 *src, s16 d) {
     if (D_800B61DC != 0) {
         return;
     }
-    t = func_80072768(D_801F80BC, func_8005C8C4, 0xC4);
+    t = func_80072768(D_801F80B0[3], func_8005C8C4, 0xC4);
     if (t == NULL) {
         return;
     }
@@ -14931,7 +14927,7 @@ void func_8005D7AC(void);
 
 void func_8005D838(void) {
     Unk8005D838 *o = (Unk8005D838 *)D_800B604C->vals;
-    Unk8005D838_Q *q = (Unk8005D838_Q *)D_801F80BC->vals;
+    Unk8005D838_Q *q = (Unk8005D838_Q *)D_801F80B0[3]->vals;
     s16 dx;
     s16 dz;
     SVECTOR sv;
@@ -15000,7 +14996,7 @@ void func_8005D838(void);
 
 void func_8005DB00(s16 x, s16 z, u8 *obj, s32 type, s16 slot) {
     s16 ang = (((s16)type >> 8) << 9) + 0x400;
-    struct Task *t = func_80072768(D_801F80BC, func_8005D838, 0xC4);
+    struct Task *t = func_80072768(D_801F80B0[3], func_8005D838, 0xC4);
     Unk8005DB00 *p;
 
     if (t != NULL) {
@@ -15223,7 +15219,7 @@ void func_8005F694(s16 x, s16 z, Unk8005F694Src *src) {
     Unk8005F694 *p;
 
     if (D_800B61A4->unk6 >= 0x800) {
-        t = func_80072768(D_801F80BC, func_8005ECD0, 0xC4);
+        t = func_80072768(D_801F80B0[3], func_8005ECD0, 0xC4);
         if (t != NULL) {
             src->unk4 = 0;
             p = (Unk8005F694 *)t->vals;
@@ -15459,7 +15455,6 @@ typedef struct {
     u8 unk292[1];
 } Unk80060AB8_Owner;
 
-extern struct Task *volatile D_801F80F8;
 extern s16 D_800B638C;
 void func_80060F00(VECTOR *v, int a, int b, int c, int d);
 
@@ -15469,8 +15464,8 @@ void func_80060AB8(void) {
     Unk80060AB8_Owner *o;
     VECTOR v;
 
-    if (D_801F80F8 != NULL) {
-        o = (Unk80060AB8_Owner *)D_801F80F8->vals;
+    if (D_801F80B0[18] != NULL) {
+        o = (Unk80060AB8_Owner *)D_801F80B0[18]->vals;
         if (d->unk52-- > 0) {
             return;
         }
@@ -17229,7 +17224,7 @@ s16 voice;
     Unk801DA6D0 *e = &D_801DA6D0[voice];
     s32 p;
 
-    if (D_800B622C == 0 || D_801F80BC == NULL) {
+    if (D_800B622C == 0 || D_801F80B0[3] == NULL) {
         func_80068BD4(voice);
         return;
     }
@@ -18529,7 +18524,7 @@ void func_8006D474(void) {
         func_8006723C();
     }
     if (D_800B6614->unk1788 != 0) {
-        t = func_80072768(D_801F80BC, func_8006CEE4, 0x210);
+        t = func_80072768(D_801F80B0[3], func_8006CEE4, 0x210);
         D_800B61EC = 2;
         if (t != NULL) {
             t->flags = 0x11;

@@ -23,7 +23,7 @@ typedef struct {
     u8 unk288;
 } Unk80047968;
 
-/* Data of the task D_801F7548 (func_8004D31C, size 0x3B4). unk3C/unk5C and
+/* Data of the task D_801F7540[2] (func_8004D31C, size 0x3B4). unk3C/unk5C and
  * unk17C/unk1DC are lists of tasks with their ids, with unk38 and unk36 as
  * their counts; unk2CA is the count of unk2CC and unk35C. unk8C is the screen box and
  * unk14C the distance of each task in unk17C. */
@@ -82,7 +82,5 @@ typedef struct {
     u8 pad3AC[2];
     s16 unk3AE[3];
 } Unk801F7548;
-
-extern struct Task *volatile D_801F7548;
 
 #endif /* DH2_UNK_801F7548_H */

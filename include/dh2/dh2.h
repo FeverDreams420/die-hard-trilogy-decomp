@@ -30,6 +30,7 @@ extern s16 D_800B7430;
 extern MATRIX D_80169F78;
 extern FrameBuf D_8016A2F8[2];
 extern VECTOR D_801C9980;
+extern struct Task *D_801F7540[]; /* tasks other code looks up, by slot */
 extern MATRIX D_801F9644;
 extern volatile u8 D_801F9A56;
 extern s32 D_801F9A5C[];

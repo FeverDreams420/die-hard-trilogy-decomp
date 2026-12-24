@@ -738,7 +738,6 @@ typedef struct {
     s16 unk13A;
 } Unk80020AFC;
 
-extern struct Task *volatile D_801F7544;
 extern SVECTOR D_800B61F4;
 extern Unk800462F0_Mesh *D_800B71B8;
 void func_8003E550(Unk800462F0_Mesh *m, u32 t, s32 a, SVECTOR *pos, SVECTOR *ang);
@@ -780,7 +779,7 @@ void func_80020AFC(Unk80020AFC *p, SVECTOR *d) {
     u8 unused[8];
     SVECTOR v = D_800B61F4;
 
-    if (D_801F7544 == NULL) {
+    if (D_801F7540[1] == NULL) {
         return;
     }
     if (p->t > D_800B71B8[p->mesh].len) {
@@ -860,7 +859,7 @@ void func_800214A8(s32 arg);
 void func_80021624(s32 arg);
 
 void func_80021780(void) {
-    s32 p = ((Unk80021780 *)D_801F7544->vals)->unk16C;
+    s32 p = ((Unk80021780 *)D_801F7540[1]->vals)->unk16C;
 
     func_80021414(0, 0, 0);
     func_80021380(0, 0, 0);
@@ -899,7 +898,7 @@ typedef struct {
 extern Unk800B7318 *D_800B7318;
 
 void func_800217DC(void) {
-    Unk800217DC *p = (Unk800217DC *)D_801F7544->vals;
+    Unk800217DC *p = (Unk800217DC *)D_801F7540[1]->vals;
     s32 t = p->unk154;
     s32 n = D_800B7318->len;
     s32 d = -2;
@@ -950,7 +949,7 @@ typedef struct {
 } Unk800219EC;
 
 void func_800219EC(void) {
-    Unk800219EC *p = (Unk800219EC *)D_801F7544->vals;
+    Unk800219EC *p = (Unk800219EC *)D_801F7540[1]->vals;
     s32 buf;
 
     p->unk16C += func_80077398(&D_800B6E00, &p->unk162) * 5;
@@ -964,7 +963,7 @@ void func_800219EC(void) {
 }
 
 void func_80021A8C(void) {
-    Unk800219EC *p = (Unk800219EC *)D_801F7544->vals;
+    Unk800219EC *p = (Unk800219EC *)D_801F7540[1]->vals;
     s32 buf;
 
     p->unk16C += func_80077398(&D_800B6E00, &p->unk162) * 5;
@@ -978,7 +977,7 @@ void func_80021A8C(void) {
 }
 
 void func_80021B2C(void) {
-    Unk800219EC *p = (Unk800219EC *)D_801F7544->vals;
+    Unk800219EC *p = (Unk800219EC *)D_801F7540[1]->vals;
     s32 buf;
 
     p->unk16C += func_80077398(&D_800B6E00, &p->unk162) * 8;
@@ -1003,7 +1002,7 @@ typedef struct {
 s16 func_800754C8(s32 n);
 
 void func_80021BC8(void) {
-    Unk80021BC8 *p = (Unk80021BC8 *)D_801F7544->vals;
+    Unk80021BC8 *p = (Unk80021BC8 *)D_801F7540[1]->vals;
     u8 unused[8];
     s32 old;
     s32 y;
@@ -1037,7 +1036,7 @@ void func_80021BC8(void) {
 }
 
 void func_80021D70(void) {
-    Unk800219EC *p = (Unk800219EC *)D_801F7544->vals;
+    Unk800219EC *p = (Unk800219EC *)D_801F7540[1]->vals;
     s32 buf;
 
     p->unk16C += func_80077398(&D_800B6E00, &p->unk162) * 3;

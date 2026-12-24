@@ -4,7 +4,7 @@
 #include "psyq/libgte.h"
 #include "task.h"
 
-/* Data of the task D_801F7544. */
+/* Data of the task D_801F7540[1]. */
 typedef struct {
     SVECTOR unk0;
     SVECTOR unk8;
@@ -21,7 +21,5 @@ typedef struct {
     s16 unk18E;
     s16 unk190;
 } Unk801F7544;
-
-extern struct Task *volatile D_801F7544;
 
 #endif /* DH2_UNK_801F7544_H */
