@@ -13,6 +13,7 @@
 extern u8 D_8009348C[];
 extern char D_8009361C[];
 extern char D_8009380C[];
+extern VECTOR D_80093A3C;
 extern u8 *D_800B61FC;
 extern u8 D_800B6394[];
 extern s32 D_800B63A8;
