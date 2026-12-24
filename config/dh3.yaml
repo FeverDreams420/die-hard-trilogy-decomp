@@ -39,6 +39,7 @@ segments:
     subsegments:
       - [0x800, hasm, gun]                   # gun library (0x8001D500)
       - [0x1770, c, dh3]                     # (0x8001E470)
+      - [0x36DB0, c, engine/volume]          # (0x80053AB0)
       - [0x36EB8, c, game_53BB8]             # (0x80053BB8)
       - [0x40078, c, engine/cd_audio]        # (0x8005CD78)
       - [0x406DC, c, game_5D3DC]             # (0x8005D3DC)

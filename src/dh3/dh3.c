@@ -4,7 +4,6 @@
 #include "psyq/libetc.h"
 #include "psyq/libgpu.h"
 #include "psyq/libgte.h"
-#include "psyq/libspu.h"
 #include "task.h"
 #include "dh3/engine/exe_load.h"
 #include "dh3/game_types.h"
@@ -14,6 +13,7 @@
 #include "dh3/engine/cd_audio.h"
 #include "dh3/engine/memcard.h"
 #include "dh3/engine/system.h"
+#include "dh3/engine/volume.h"
 #include "dh3/game_53BB8.h"
 #include "dh3/game_5D3DC.h"
 #include "dh3/game_6995C.h"
@@ -1555,7 +1555,6 @@ void func_80025764(void) {
     }
 }
 
-void func_80053B1C(void);
 void func_8002593C(void);
 
 void func_800258A4(void) {
@@ -11734,46 +11733,6 @@ void func_80053A64(void) {
 }
 
 void func_80053AA8(void) {
-}
-
-void func_80053AB0(void) {
-    SpuCommonAttr attr;
-
-    attr.mvol.left = 0x3FFF;
-    attr.mvol.right = 0x3FFF;
-    attr.cd.volume.left = func_80071B7C(0, 0x3FFF, D_800B6614->unk1784);
-    attr.cd.volume.right = func_80071B7C(0, 0x3FFF, D_800B6614->unk1784);
-    attr.mask = 0xC3;
-    SpuSetCommonAttr(&attr);
-}
-
-void func_80053B1C(void) {
-    SpuCommonAttr attr;
-
-    attr.mvol.left = 0;
-    attr.mvol.right = 0;
-    attr.cd.volume.left = 0;
-    attr.cd.volume.right = 0;
-    attr.mask = 0xC3;
-    SpuSetCommonAttr(&attr);
-}
-
-void func_80053B54(void) {
-    SpuCommonAttr attr;
-
-    attr.cd.volume.left = 0;
-    attr.cd.volume.right = 0;
-    attr.mask = 0xC0;
-    SpuSetCommonAttr(&attr);
-}
-
-void func_80053B84(void) {
-    SpuCommonAttr attr;
-
-    attr.mvol.left = 0x3FFF;
-    attr.mvol.right = 0x3FFF;
-    attr.mask = 0x3;
-    SpuSetCommonAttr(&attr);
 }
 
 INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80087A40);

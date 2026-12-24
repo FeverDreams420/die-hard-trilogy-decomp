@@ -190,7 +190,6 @@ void func_8005119C(void);
 void func_80051500(void);
 void func_800517F0(Unk800517F0 *p);
 void func_80052DB4(void);
-void func_80053AB0(void);
 extern void func_80078304(s16 arg0);
 extern void func_8007B120(void);
 extern void func_8007F2B4(void);
