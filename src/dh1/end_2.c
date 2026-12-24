@@ -49,7 +49,7 @@ typedef struct {
 } Unk80062A78;
 
 void func_80062A78(void) {
-    Unk80062A78 *v = (Unk80062A78 *)D_800A317C->vals;
+    Unk80062A78 *v = (Unk80062A78 *)gCurTask->vals;
     SVECTOR rot;
     SVECTOR p1;
     SVECTOR off = D_800A2BC4;
@@ -75,8 +75,8 @@ void func_80062A78(void) {
     }
     r = func_8002501C(&D_800A34B4, &D_800A3544, dist, 0, &v->anim0);
     if (D_800A326C > 8 && r >= 8) {
-        u32 *ot = D_800A32E4 + D_800A326C;
-        if (ot >= D_800A32E4 && ot < D_800A32E4 + 0x9FF) {
+        u32 *ot = gCurOt + D_800A326C;
+        if (ot >= gCurOt && ot < gCurOt + 0x9FF) {
             AddPrims(ot, D_800A2FAC + 0x14, D_800A2FAC);
         }
     }
@@ -120,8 +120,8 @@ void func_80062A78(void) {
         func_80024B28((Obj80024D00 *)a, (v->unk2C6[i] - 0x41) % D_800A324C);
         r = func_8002501C(&p2, &D_800A3544, dist, 0, (Anim *)a);
         if (D_800A326C > 8 && r >= 8) {
-            u32 *ot = D_800A32E4 + D_800A326C;
-            if (ot >= D_800A32E4 && ot < D_800A32E4 + 0x9FF) {
+            u32 *ot = gCurOt + D_800A326C;
+            if (ot >= gCurOt && ot < gCurOt + 0x9FF) {
                 AddPrims(ot, D_800A2FAC + 0x14, D_800A2FAC);
             }
         }
@@ -210,18 +210,18 @@ void func_800630D0(void) {
     u32 *ot;
     struct Task **tp;
 
-    d = (Unk80063E0C *)D_800A317C->vals;
+    d = (Unk80063E0C *)gCurTask->vals;
     selAngle = 0;
     sel = -1;
     d->unk320 -= 2;
     if (d->unk320 < 0) {
         D_801F7D74 = NULL;
-        D_800A317C->func = func_800619C8;
+        gCurTask->func = func_800619C8;
         return;
     }
     drawNumber(0xA0, 0x40, d->unk320 / 90, 0x800, 0x400, D_800A2A3C, D_800A2A40);
     tp = &D_801F7D74;
-    *tp = D_800A317C;
+    *tp = gCurTask;
     if (D_800A343C[0] & 0x800) {
         if (d->unk2E0 == 1) {
             d->unk2E0 = 0;
@@ -232,7 +232,7 @@ void func_800630D0(void) {
             D_801F7D74 = NULL;
         } else if (d->unk2E0 == 2) {
             *tp = NULL;
-            D_800A317C->func = func_800619C8;
+            gCurTask->func = func_800619C8;
             return;
         } else {
             d->unk2E8 = -0x12C0;
@@ -265,7 +265,7 @@ void func_800630D0(void) {
         d->unk2E2 += 0x20;
         if (d->unk2E2 > 0x12C0) {
             D_801F7D74 = NULL;
-            D_800A317C->func = func_800619C8;
+            gCurTask->func = func_800619C8;
         }
     } else {
         drawText(0xA0, 0x1E, D_8007B4C0, 0x753, 0x400, D_800A2A30, D_800A2A3C);
@@ -388,8 +388,8 @@ void func_800630D0(void) {
             func_80024B28((Obj80024D00 *)&d->anim0, i % D_800A324C);
             r = func_8002501C(&v, &rot, z, 0, (Anim *)&d->anim0);
             if (D_800A326C >= 9 && r >= 8) {
-                ot = &D_800A32E4[D_800A326C];
-                if (ot >= D_800A32E4 && ot < &D_800A32E4[0x9FF]) {
+                ot = &gCurOt[D_800A326C];
+                if (ot >= gCurOt && ot < &gCurOt[0x9FF]) {
                     AddPrims(ot, D_800A2FAC + 0x14, D_800A2FAC);
                 }
                 on = sel == i;
@@ -456,7 +456,7 @@ typedef struct {
 } Unk80063C60;
 
 void func_80063C60(void) {
-    Unk80063C60 *p = (Unk80063C60 *)D_800A317C->vals;
+    Unk80063C60 *p = (Unk80063C60 *)gCurTask->vals;
     SVECTOR v;
     SVECTOR rot;
 
@@ -485,14 +485,14 @@ void func_80063C60(void) {
 }
 
 void func_80063D8C(void) {
-    Unk80063C60 *p = (Unk80063C60 *)D_800A317C->vals;
+    Unk80063C60 *p = (Unk80063C60 *)gCurTask->vals;
 
     p->unk0 = 0;
     p->unk8 = 0x500;
     p->unk4 = 0;
     p->unk6 = 0x20;
     p->unkC = randRange(0x20);
-    D_800A317C->func = func_80063C60;
+    gCurTask->func = func_80063C60;
 }
 
 void func_80063DEC(void) {
@@ -502,12 +502,12 @@ void func_80063DEC(void) {
 }
 
 void func_80063E0C(void) {
-    Unk80063E0C *d = (Unk80063E0C *)D_800A317C->vals;
+    Unk80063E0C *d = (Unk80063E0C *)gCurTask->vals;
     s16 i;
     s16 found;
 
     *(s16 *)((u8 *)d + 0x320) = 3600;
-    D_801F7D74 = D_800A317C;
+    D_801F7D74 = gCurTask;
     createTask(func_80063D8C, 3, 0xE);
     func_80024D00((Obj80024D00 *)&d->anim0);
     func_80024B28((Obj80024D00 *)&d->anim0, 1);
@@ -545,9 +545,9 @@ void func_80063E0C(void) {
             func_80061C90(i, i * 3);
         } while (i--);
         func_800630D0();
-        D_800A317C->func = func_800630D0;
+        gCurTask->func = func_800630D0;
     } else {
         func_800619C8();
-        D_800A317C->func = func_800619C8;
+        gCurTask->func = func_800619C8;
     }
 }

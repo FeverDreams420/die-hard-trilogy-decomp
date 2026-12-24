@@ -250,7 +250,7 @@ s32 func_8005D170(Unk8005B554 *obj) {
 extern void func_8005ABA8();
 
 void func_8005D1B4(void) {
-    Unk8005B554 *obj = (Unk8005B554 *)D_800A317C->vals;
+    Unk8005B554 *obj = (Unk8005B554 *)gCurTask->vals;
     s32 params[6];
     s16 sounds[7] = { 11, 11, 12, 13, 14, 12, 15 };
     s16 weapons[7] = { 0, 15, -1, 30, 30, -1, 30 };
@@ -371,7 +371,7 @@ void func_8005D1B4(void) {
 }
 
 void func_8005D610(void) {
-    Unk8005B554 *obj = (Unk8005B554 *)D_800A317C->vals;
+    Unk8005B554 *obj = (Unk8005B554 *)gCurTask->vals;
     s32 params[6];
 
     D_800A2E84 = 0;
@@ -393,7 +393,7 @@ void func_8005D610(void) {
     obj->unk114.unkC = 0;
     obj->unk114.unkE = 0;
     func_80031320((Unk80045164 *)obj);
-    D_800A317C->func = func_8005D1B4;
+    gCurTask->func = func_8005D1B4;
     D_800A3174 = -1;
     obj->unkC6 = -1;
     D_800A3574 = obj->unk62;
@@ -527,7 +527,7 @@ typedef struct {
 } Unk8005DB40;
 
 void func_8005DB40(void) {
-    Unk8005DB40 *self = (Unk8005DB40 *)D_800A317C->vals;
+    Unk8005DB40 *self = (Unk8005DB40 *)gCurTask->vals;
     Unk8005B554 *obj = (Unk8005B554 *)D_801F7D44->vals;
     Unk8005B554_114 *sub = &obj->unk114;
     s32 params[6];
@@ -547,7 +547,7 @@ void func_8005DB40(void) {
             setCdVolume((s16)lerp12(0, D_800A350C->unk1784 * 4, self->fade), 0);
         }
         if (self->timer == 0x2B2) {
-            func_80020380(0x12);
+            playCdTrack(0x12);
             setCdVolume(D_800A350C->unk1784 * 4, 0);
         }
         tmp = lerp12(0, 0xAF0, (0x1F - (self->timer & 0x1F)) << 7);
@@ -702,7 +702,7 @@ typedef struct {
 } Unk8005E478_Data;
 
 void func_8005E300(void) {
-    Unk8005E478_Data *d = (Unk8005E478_Data *)D_800A317C->vals;
+    Unk8005E478_Data *d = (Unk8005E478_Data *)gCurTask->vals;
     Vec3s v;
     s16 i;
     s16 a = d->unk22;
@@ -769,7 +769,7 @@ typedef struct {
 } Unk8005E91C;
 
 void func_8005E55C(void) {
-    Unk8005E91C *obj = (Unk8005E91C *)D_800A317C->vals;
+    Unk8005E91C *obj = (Unk8005E91C *)gCurTask->vals;
     SVECTOR offset = { 0, 0, -3200, 0 };
     SVECTOR zero = { 0, 0, 0, 0 };
     SVECTOR pos;
@@ -836,8 +836,8 @@ void func_8005E55C(void) {
             lerpVec3(&obj->out[i].vx, &obj->pos[i].vx, t, &pos.vx);
             z = func_8002501C(&pos, &obj->rot[i], fade, 0, (Anim *)&obj->anim[i]);
             if (D_800A326C > 8 && z > 7) {
-                ot = D_800A32E4 + D_800A326C;
-                if (ot >= D_800A32E4 && ot < D_800A32E4 + 0x9FF) {
+                ot = gCurOt + D_800A326C;
+                if (ot >= gCurOt && ot < gCurOt + 0x9FF) {
                     AddPrims(ot, D_800A2FAC + 0x14, D_800A2FAC);
                 }
             }
@@ -930,7 +930,7 @@ typedef struct {
 } Unk8005EB14;
 
 void func_8005EB14(void) {
-    Unk8005EB14 *obj = (Unk8005EB14 *)D_800A317C->vals;
+    Unk8005EB14 *obj = (Unk8005EB14 *)gCurTask->vals;
     Unk8005EB14_Item *item;
     s16 i;
     s16 j;
@@ -951,7 +951,7 @@ void func_8005EB14(void) {
 void func_8005EBF4(s16 arg0) {
     s16 v = 600;
     s16 i = 2;
-    Unk800A317CVals *vals = D_800A317C->vals;
+    Unk800A317CVals *vals = gCurTask->vals;
 
     do {
         vals->vals[i] = func_8005EA78(v, arg0);
@@ -965,7 +965,7 @@ typedef struct {
 } Unk8005EC74;
 
 void func_8005EC74(void) {
-    Unk8005EC74 *d = (Unk8005EC74 *)D_800A317C->vals;
+    Unk8005EC74 *d = (Unk8005EC74 *)gCurTask->vals;
 
     d->unk2 = stepTowards(d->unk2, 0xC00, 0x40);
     func_80062F8C(d->unk0, d->unk2);
@@ -977,7 +977,7 @@ void func_8005EC74(void) {
         if (D_800A346C == 1 || D_800A346C == 5) {
             removeTasksByFlags(8);
             D_800A3114 = 2;
-            D_800A317C->func = func_80063E0C;
+            gCurTask->func = func_80063E0C;
         } else {
             D_800A3114 = 0;
             D_800A2F54 = 7;
@@ -1308,7 +1308,7 @@ extern Color4 D_800A2BB4;
 extern Color4 D_800A2BB8;
 
 void func_8005F98C(void) {
-    Unk8005F98C *self = (Unk8005F98C *)D_800A317C->vals;
+    Unk8005F98C *self = (Unk8005F98C *)gCurTask->vals;
     Color4 c0 = D_800A2BB0;
     Color4 c1 = D_800A2BB4;
     Color4 c2 = D_800A2BB8;
@@ -1328,7 +1328,7 @@ void func_8005F98C(void) {
             D_801D2068.unk0[0] = self->unk50;
             D_801D2068.unk0[1] = 0;
             func_8005EB14();
-            D_800A317C->func = func_8005EC74;
+            gCurTask->func = func_8005EC74;
         }
     }
     switch (self->unk42) {
@@ -1462,7 +1462,7 @@ void func_8005F98C(void) {
                 self->unk48 = 0x10;
                 return;
             }
-            D_800A317C->func = func_8005EC74;
+            gCurTask->func = func_8005EC74;
         }
         break;
     }
@@ -1479,7 +1479,7 @@ INCLUDE_SDATA("asm/dh1/nonmatchings/end", D_800A2BB4);
 INCLUDE_SDATA("asm/dh1/nonmatchings/end", D_800A2BB8);
 
 void func_80060064(u8 shade) {
-    TILE *tile = D_800A3374;
+    TILE *tile = gNextPrim;
     DR_MODE *mode;
     u32 *ot;
 
@@ -1492,17 +1492,17 @@ void func_80060064(u8 shade) {
     tile->g0 = shade;
     tile->b0 = shade;
     SetSemiTrans(tile, 1);
-    ot = D_800A32E4 + 1;
-    if (ot >= D_800A32E4 && ot < D_800A32E4 + 0x9FF) {
+    ot = gCurOt + 1;
+    if (ot >= gCurOt && ot < gCurOt + 0x9FF) {
         AddPrim(ot, tile++);
     }
     mode = (DR_MODE *)tile;
     SetDrawMode(mode, 1, 1, GetTPage(0, 2, 0, 0), NULL);
-    ot = D_800A32E4 + 1;
-    if (ot >= D_800A32E4 && ot < D_800A32E4 + 0x9FF) {
+    ot = gCurOt + 1;
+    if (ot >= gCurOt && ot < gCurOt + 0x9FF) {
         AddPrim(ot, mode++);
     }
-    D_800A3374 = mode;
+    gNextPrim = mode;
 }
 
 typedef struct {
@@ -1511,7 +1511,7 @@ typedef struct {
 } Unk80060168;
 
 void func_80060168(void) {
-    Unk80060168 *obj = (Unk80060168 *)D_800A317C->vals;
+    Unk80060168 *obj = (Unk80060168 *)gCurTask->vals;
 
     func_80060064(obj->unk32);
     obj->unk32 -= 0x20;
@@ -1526,14 +1526,14 @@ typedef struct {
 } Unk80060200;
 
 void func_800601C4(void) {
-    ((Unk80060200 *)D_800A317C->vals)->unk32 = 0xFF;
-    D_800A317C->func = func_80060168;
+    ((Unk80060200 *)gCurTask->vals)->unk32 = 0xFF;
+    gCurTask->func = func_80060168;
     func_80060168();
 }
 
 void func_80060200(void) {
-    Unk80060200 *data = (Unk80060200 *)D_800A317C->vals;
-    TILE *tile = D_800A3374;
+    Unk80060200 *data = (Unk80060200 *)gCurTask->vals;
+    TILE *tile = gNextPrim;
     s16 w, h;
     u32 *ot;
 
@@ -1548,19 +1548,19 @@ void func_80060200(void) {
     tile->r0 = 0;
     tile->g0 = 0;
     tile->b0 = 0;
-    ot = D_800A32E4 + 1;
-    if (ot >= D_800A32E4 && ot < D_800A32E4 + 0x9FF) {
+    ot = gCurOt + 1;
+    if (ot >= gCurOt && ot < gCurOt + 0x9FF) {
         AddPrim(ot, tile++);
     }
-    D_800A3374 = tile;
+    gNextPrim = tile;
     if (data->unk32 > 0x1068) {
         D_800A3114 = 2;
     }
 }
 
 void func_80060348(void) {
-    ((Unk80060200 *)D_800A317C->vals)->unk32 = 0;
-    D_800A317C->func = func_80060200;
+    ((Unk80060200 *)gCurTask->vals)->unk32 = 0;
+    gCurTask->func = func_80060200;
 }
 
 typedef struct {
@@ -1591,7 +1591,7 @@ typedef struct {
 } Unk80060370;
 
 void func_80060370(void) {
-    Unk80060370 *obj = (Unk80060370 *)D_800A317C->vals;
+    Unk80060370 *obj = (Unk80060370 *)gCurTask->vals;
 
     D_800A2FEC = 0;
     createTask(func_8003E85C, 1, 0x2C);
@@ -1604,7 +1604,7 @@ void func_80060370(void) {
     if (D_800A346C == 2) {
         createTask(func_80063D8C, 3, 0xE);
         D_800A3114 = 2;
-        D_800A317C->func = func_800619C8;
+        gCurTask->func = func_800619C8;
         return;
     }
     obj->unk1C = 0;
@@ -1628,7 +1628,7 @@ void func_80060370(void) {
     obj->unk44 = obj->unk26;
     obj->unk42 = 4;
     func_8005EBF4(2);
-    D_800A317C->func = func_8005F98C;
+    gCurTask->func = func_8005F98C;
     func_8005F98C();
 }
 
@@ -1652,9 +1652,9 @@ typedef struct {
 } Obj8006057C;
 
 void func_8006057C(void) {
-    Unk8004A7E8_Prim *prim = D_800A3374;
-    Obj8006057C *obj = (Obj8006057C *)D_800A317C->vals;
-    s32 end = D_800AA8EC[D_800A333C].end;
+    Unk8004A7E8_Prim *prim = gNextPrim;
+    Obj8006057C *obj = (Obj8006057C *)gCurTask->vals;
+    s32 end = D_800AA8EC[gFrameIndex].end;
     Unk8004A7E8_Prim *p;
     Unk8004A7E8_Prim *q;
     u8 *tex;
@@ -1724,8 +1724,8 @@ void func_8006057C(void) {
                     p->g0 = shade;
                     p->b0 = shade;
                     setSemiTrans(p, 1);
-                    ot = D_800A32E4 + D_800A326C;
-                    if (ot >= D_800A32E4 && ot < D_800A32E4 + 0x9FF) {
+                    ot = gCurOt + D_800A326C;
+                    if (ot >= gCurOt && ot < gCurOt + 0x9FF) {
                         q = p++;
                         prim++;
                         AddPrim(ot, q);
@@ -1737,7 +1737,7 @@ void func_8006057C(void) {
                     obj->speed[i]--;
                 }
             } while (i--);
-            D_800A3374 = prim;
+            gNextPrim = prim;
             obj->pos.vx += obj->vx;
             obj->pos.vz += obj->vz;
         }
@@ -1775,7 +1775,7 @@ void func_80060A80(Vec3s *pos, s16 angle, s16 speed) {
     if (D_800A2F0C == 11) {
         t = func_80021358(func_8006057C, 3, 0x120);
     } else {
-        t = func_80021454(D_800A317C, func_8006057C, 3, 0x120);
+        t = func_80021454(gCurTask, func_8006057C, 3, 0x120);
     }
     if (t != NULL) {
         d = (Unk80060A80_Data *)t->vals;
@@ -1909,7 +1909,7 @@ typedef struct {
 } Unk80061174;
 
 void func_80061174(void) {
-    Unk80061174 *d = (Unk80061174 *)D_800A317C->vals;
+    Unk80061174 *d = (Unk80061174 *)gCurTask->vals;
     RECT unused = D_800A2BBC;
     u8 *p = D_800A350C->players[D_800A350C->unk1780].unk20;
     s16 y;
@@ -2078,7 +2078,7 @@ extern void func_800615A0(Unk80061844 *obj);
 extern void func_800616AC(Unk80061844 *obj);
 
 void func_80061844(void) {
-    Unk80061844 *obj = (Unk80061844 *)D_800A317C->vals;
+    Unk80061844 *obj = (Unk80061844 *)gCurTask->vals;
     s16 fade = 0xFFF;
     s16 dist = distanceXZ(&obj->pos, (Vec3s *)&D_800A2F04);
     s16 n;
@@ -2092,8 +2092,8 @@ void func_80061844(void) {
     }
     n = func_8002501C(obj, &obj->model, fade, 0, &obj->anim);
     if (D_800A326C > 8 && n >= 8) {
-        ot = D_800A32E4 + D_800A326C;
-        if (ot >= D_800A32E4 && ot < D_800A32E4 + 0x9FF) {
+        ot = gCurOt + D_800A326C;
+        if (ot >= gCurOt && ot < gCurOt + 0x9FF) {
             AddPrims(ot, D_800A2FAC + 0x14, D_800A2FAC);
         }
     }
@@ -2129,7 +2129,7 @@ typedef struct {
 } Unk800619C8;
 
 void func_800619C8(void) {
-    Unk800619C8 *d = (Unk800619C8 *)D_800A317C->vals;
+    Unk800619C8 *d = (Unk800619C8 *)gCurTask->vals;
 
     d->unk4 = 0x1000;
     d->unkA = 30;
@@ -2139,7 +2139,7 @@ void func_800619C8(void) {
     d->unk10 = 20;
     d->unk12 = 30;
     func_80061174();
-    D_800A317C->func = func_80061174;
+    gCurTask->func = func_80061174;
 }
 
 int func_80061A30(short i) {
@@ -2179,7 +2179,7 @@ typedef struct {
 extern struct Task *volatile D_801F7D74;
 
 void func_80061AF0(void) {
-    Unk80061AF0 *p = (Unk80061AF0 *)D_800A317C->vals;
+    Unk80061AF0 *p = (Unk80061AF0 *)gCurTask->vals;
     s16 fade = func_80061A58(&p->pos);
     Unk80061AF0_Owner *owner;
     SVECTOR pos;
@@ -2200,8 +2200,8 @@ void func_80061AF0(void) {
         SetTransMatrix(&D_801C0B64);
         n = func_8002501C(&pos, &p->rot, fade, 0, &p->anim);
         if (D_800A326C > 8 && n >= 8) {
-            ot = D_800A32E4 + D_800A326C;
-            if (ot >= D_800A32E4 && ot < D_800A32E4 + 0x9FF) {
+            ot = gCurOt + D_800A326C;
+            if (ot >= gCurOt && ot < gCurOt + 0x9FF) {
                 AddPrims(ot, D_800A2FAC + 0x14, D_800A2FAC);
             }
         }
@@ -2257,7 +2257,7 @@ typedef struct {
 } Unk80061E20;
 
 void func_80061E20(void) {
-    Unk80061E20 *obj = (Unk80061E20 *)D_800A317C->vals;
+    Unk80061E20 *obj = (Unk80061E20 *)gCurTask->vals;
     SVECTOR pos;
     u32 *ot;
     s16 vis;
@@ -2280,8 +2280,8 @@ void func_80061E20(void) {
     func_80024B28((Obj80024D00 *)obj, obj->unk42 % D_800A324C);
     vis = func_8002501C(&pos, &D_800A3544, 0xFFF, 0, &obj->anim);
     if (D_800A326C > 8 && vis >= 8) {
-        ot = D_800A32E4 + D_800A326C;
-        if (ot >= D_800A32E4 && ot < D_800A32E4 + 0x9FF) {
+        ot = gCurOt + D_800A326C;
+        if (ot >= gCurOt && ot < gCurOt + 0x9FF) {
             AddPrims(ot, D_800A2FAC + 0x14, D_800A2FAC);
         }
     }
@@ -2417,21 +2417,21 @@ s16 arg4;
         f = mesh->faces;
         while (arg1-- != 0) {
             if (f->tri != 0) {
-                g3 = D_800A3374;
+                g3 = gNextPrim;
                 RotTransPers3(f->v[2], f->v[1], f->v[0], &g3->xy0, &g3->xy1, &g3->xy2, (s32 *)&D_800A2EFC, &D_800A3394);
                 if (!(D_800A3394 & 0xFFFE0000)) {
                     *(u32 *)&g3->r0 = *(u32 *)grad[f->v[2]->pad];
                     *(u32 *)&g3->r1 = *(u32 *)grad[f->v[1]->pad];
                     *(u32 *)&g3->r2 = *(u32 *)grad[f->v[0]->pad];
                     SetPolyG3(g3);
-                    ot = &D_800A32E4[D_800A326C];
-                    if (ot >= D_800A32E4 && ot < D_800A32E4 + 0x9FF) {
+                    ot = &gCurOt[D_800A326C];
+                    if (ot >= gCurOt && ot < gCurOt + 0x9FF) {
                         AddPrim(ot, g3++);
                     }
-                    D_800A3374 = g3;
+                    gNextPrim = g3;
                 }
             } else {
-                p = D_800A3374;
+                p = gNextPrim;
                 RotTransPers4(f->v[3], f->v[2], f->v[1], f->v[0], &p->xy0, &p->xy1, &p->xy3, &p->xy2, &D_800A2EFC, &D_800A3394);
                 if (!(D_800A3394 & 0xFFFE0000)) {
                     *(u32 *)&p->r0 = *(u32 *)grad[f->v[3]->pad];
@@ -2439,11 +2439,11 @@ s16 arg4;
                     *(u32 *)&p->r2 = *(u32 *)grad[f->v[0]->pad];
                     *(u32 *)&p->r3 = *(u32 *)grad[f->v[1]->pad];
                     SetPolyG4(p);
-                    ot = &D_800A32E4[D_800A326C];
-                    if (ot >= D_800A32E4 && ot < D_800A32E4 + 0x9FF) {
+                    ot = &gCurOt[D_800A326C];
+                    if (ot >= gCurOt && ot < gCurOt + 0x9FF) {
                         AddPrim(ot, p++);
                     }
-                    D_800A3374 = p;
+                    gNextPrim = p;
                 }
             }
             f++;
@@ -2514,7 +2514,7 @@ void func_800627B8(void) {
     v[1].vy = 0;
     v[2].vy = 0;
     v[3].vy = 0;
-    p = D_800A3374;
+    p = gNextPrim;
     cx = (D_800A3554 / 640) * 640;
     cz = (D_800A3558 / 640) * 640;
     for (i = -6; i < 5; i++) {
@@ -2543,8 +2543,8 @@ void func_800627B8(void) {
             q->uv1 = ((Unk800627B8_Tex *)D_800A3154)->uv1;
             q->uv2 = ((Unk800627B8_Tex *)D_800A3154)->uv2;
             *(s16 *)&q->uv3 = ((Unk800627B8_Tex *)D_800A3154)->uv3;
-            ot = D_800A32E4 + 0x9FD;
-            if (ot >= D_800A32E4 && ot < D_800A32E4 + 0x9FF) {
+            ot = gCurOt + 0x9FD;
+            if (ot >= gCurOt && ot < gCurOt + 0x9FF) {
                 t = q;
                 q++;
                 p++;
@@ -2552,7 +2552,7 @@ void func_800627B8(void) {
             }
         }
     }
-    D_800A3374 = p;
+    gNextPrim = p;
 }
 
 INCLUDE_DATA("asm/dh1/nonmatchings/end", D_80085370);

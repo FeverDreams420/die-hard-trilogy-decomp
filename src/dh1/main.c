@@ -19,7 +19,7 @@ void main(void) {
     s16 i;
 
     ResetCallback();
-    func_800206CC();
+    flushICache();
     ResetGraph(0);
     SetGraphDebug(0);
     InitGeom();
@@ -121,44 +121,44 @@ s16 D_800A29F4 = 3;
 INCLUDE_SDATA("asm/dh1/nonmatchings/main", D_800A29F6);
 
 void func_8001E80C(void) {
-    SetDefDispEnv(&D_800A8078[0].disp, 0, 0, 0x140, D_800A33C4);
-    D_800A8078[0].draw.clip.x = 0;
-    D_800A8078[0].draw.clip.y = 0;
-    D_800A8078[0].draw.clip.w = 0x140;
-    D_800A8078[0].draw.ofs[0] = 0;
-    D_800A8078[0].draw.ofs[1] = 0;
-    D_800A8078[0].draw.tw.x = 0;
-    D_800A8078[0].draw.tw.y = 0;
-    D_800A8078[0].draw.tw.w = 0xFF;
-    D_800A8078[0].draw.tw.h = 0xFF;
-    D_800A8078[0].draw.dtd = 0xFF;
-    D_800A8078[0].draw.dfe = 0xFF;
-    D_800A8078[0].draw.isbg = 0xFF;
-    D_800A8078[0].draw.r0 = 0;
-    D_800A8078[0].draw.g0 = 0;
-    D_800A8078[0].draw.b0 = 0;
-    D_800A8078[0].prims = D_801D74C0;
-    D_800A8078[0].unk2874 = D_801E20A0;
-    D_800A8078[0].draw.clip.h = D_800A33C4;
-    SetDefDispEnv(&D_800A8078[1].disp, 0x140, 0, 0x140, D_800A33C4);
-    D_800A8078[1].draw.clip.x = 0x140;
-    D_800A8078[1].draw.clip.y = 0;
-    D_800A8078[1].draw.clip.w = 0x140;
-    D_800A8078[1].draw.ofs[0] = 0x140;
-    D_800A8078[1].draw.ofs[1] = 0;
-    D_800A8078[1].draw.tw.x = 0;
-    D_800A8078[1].draw.tw.y = 0;
-    D_800A8078[1].draw.tw.w = 0xFF;
-    D_800A8078[1].draw.tw.h = 0xFF;
-    D_800A8078[1].draw.dtd = 0xFF;
-    D_800A8078[1].draw.dfe = 0xFF;
-    D_800A8078[1].draw.isbg = 0xFF;
-    D_800A8078[1].draw.r0 = 0;
-    D_800A8078[1].draw.g0 = 0;
-    D_800A8078[1].draw.b0 = 0;
-    D_800A8078[1].prims = D_801E74C0;
-    D_800A8078[1].unk2874 = D_801F20A0;
-    D_800A8078[1].draw.clip.h = D_800A33C4;
+    SetDefDispEnv(&gFrameBuffers[0].disp, 0, 0, 0x140, D_800A33C4);
+    gFrameBuffers[0].draw.clip.x = 0;
+    gFrameBuffers[0].draw.clip.y = 0;
+    gFrameBuffers[0].draw.clip.w = 0x140;
+    gFrameBuffers[0].draw.ofs[0] = 0;
+    gFrameBuffers[0].draw.ofs[1] = 0;
+    gFrameBuffers[0].draw.tw.x = 0;
+    gFrameBuffers[0].draw.tw.y = 0;
+    gFrameBuffers[0].draw.tw.w = 0xFF;
+    gFrameBuffers[0].draw.tw.h = 0xFF;
+    gFrameBuffers[0].draw.dtd = 0xFF;
+    gFrameBuffers[0].draw.dfe = 0xFF;
+    gFrameBuffers[0].draw.isbg = 0xFF;
+    gFrameBuffers[0].draw.r0 = 0;
+    gFrameBuffers[0].draw.g0 = 0;
+    gFrameBuffers[0].draw.b0 = 0;
+    gFrameBuffers[0].prims = D_801D74C0;
+    gFrameBuffers[0].unk2874 = D_801E20A0;
+    gFrameBuffers[0].draw.clip.h = D_800A33C4;
+    SetDefDispEnv(&gFrameBuffers[1].disp, 0x140, 0, 0x140, D_800A33C4);
+    gFrameBuffers[1].draw.clip.x = 0x140;
+    gFrameBuffers[1].draw.clip.y = 0;
+    gFrameBuffers[1].draw.clip.w = 0x140;
+    gFrameBuffers[1].draw.ofs[0] = 0x140;
+    gFrameBuffers[1].draw.ofs[1] = 0;
+    gFrameBuffers[1].draw.tw.x = 0;
+    gFrameBuffers[1].draw.tw.y = 0;
+    gFrameBuffers[1].draw.tw.w = 0xFF;
+    gFrameBuffers[1].draw.tw.h = 0xFF;
+    gFrameBuffers[1].draw.dtd = 0xFF;
+    gFrameBuffers[1].draw.dfe = 0xFF;
+    gFrameBuffers[1].draw.isbg = 0xFF;
+    gFrameBuffers[1].draw.r0 = 0;
+    gFrameBuffers[1].draw.g0 = 0;
+    gFrameBuffers[1].draw.b0 = 0;
+    gFrameBuffers[1].prims = D_801E74C0;
+    gFrameBuffers[1].unk2874 = D_801F20A0;
+    gFrameBuffers[1].draw.clip.h = D_800A33C4;
 }
 
 s32 randRange(s32 n) {
@@ -181,7 +181,7 @@ void func_8001EA74(void) {
     s16 i;
 
     D_800A2F44 = 0;
-    D_801F7D24 = D_800A317C;
+    D_801F7D24 = gCurTask;
     func_80053770();
     func_80054C70(D_80087CA8, 0);
     func_800697C0();
@@ -198,11 +198,11 @@ void func_8001EA74(void) {
     createTask(func_8001EBD4, 1, 0x2C);
     D_800A2F0C = 13;
     D_800A2FEC = 0;
-    D_800A333C = 0;
+    gFrameIndex = 0;
     D_800A31F4 = 3;
     func_8001F37C();
-    *(s32 *)D_800A317C->vals = 0;
-    D_800A317C->func = func_8001F0F8;
+    *(s32 *)gCurTask->vals = 0;
+    gCurTask->func = func_8001F0F8;
 }
 
 void func_8001EBD4(void) {
@@ -211,7 +211,7 @@ void func_8001EBD4(void) {
     createTask(func_80069728, 4, 0x12);
     func_8003E77C(D_800A33E4, 0x87);
     D_800A34A4 = func_8001EC50;
-    D_800A317C->func = func_8003E4E8;
+    gCurTask->func = func_8003E4E8;
 }
 
 void func_8001EC50(void) {
@@ -221,21 +221,21 @@ void func_8001EC50(void) {
     func_800248D4();
     D_800A2FEC = 0;
     D_800A33F4 = D_800A307C;
-    D_800A317C->func = func_8003E85C;
+    gCurTask->func = func_8003E85C;
 }
 
 void func_8001ECC8(void) {
-    D_800A333C = 0;
+    gFrameIndex = 0;
     D_800A31F4 = 3;
-    D_801F7D24 = D_800A317C;
+    D_801F7D24 = gCurTask;
     func_8001F37C();
     func_800403C8();
     D_800A2F0C = 1;
     D_800A2FEC = 0;
     createTask(func_8003E85C, 1, 0x2C);
     D_800A33F4 = D_800A307C;
-    *(s32 *)D_800A317C->vals = 0;
-    D_800A317C->func = func_8001F0F8;
+    *(s32 *)gCurTask->vals = 0;
+    gCurTask->func = func_8001F0F8;
 }
 
 void func_8001ED6C(void) {
@@ -264,8 +264,8 @@ void func_8001ED6C(void) {
         D_800A2F74 = 0;
     }
     D_800A30EC = 0;
-    p0 = D_800A8078[0].unk2874;
-    p1 = D_800A8078[1].unk2874;
+    p0 = gFrameBuffers[0].unk2874;
+    p1 = gFrameBuffers[1].unk2874;
     for (D_800A301C = 0; D_800A301C < 500; D_800A301C++) {
         setPolyFT4(p0);
         setPolyFT4(p1);
@@ -308,7 +308,7 @@ void func_8001ED6C(void) {
     }
     D_800A2A26 = 0;
     D_800A3574 = 0;
-    func_8001FD58();
+    openVblankEvent();
     D_800A2FCC = 0;
     D_800A31F4 = 3;
     D_800A315C = 0;
@@ -330,9 +330,9 @@ void func_8001F0F8(void) {
     switch (D_800A2F0C) {
     case 1:
         func_8001F37C();
-        if (D_800A2FEC != 0 && *(s32 *)D_800A317C->vals == 0) {
+        if (D_800A2FEC != 0 && *(s32 *)gCurTask->vals == 0) {
             func_80052E18(3);
-            *(s32 *)D_800A317C->vals = -1;
+            *(s32 *)gCurTask->vals = -1;
         }
         break;
     case 6:
@@ -340,13 +340,13 @@ void func_8001F0F8(void) {
     case 8:
     case 12:
         func_80031070();
-        func_8001F778();
+        flipFrame();
         break;
     case 11:
         D_800A33A4 = 0;
         func_8001F37C();
         if (D_801C1F04[0] != 0 && D_800A307C == D_800A33F4 && (D_800A32AC[1] & 0x100)) {
-            *(s32 *)D_800A317C->vals = 0;
+            *(s32 *)gCurTask->vals = 0;
             func_80050738(D_800A339C);
             func_80052E18(4);
             D_801C1F04[0] = 0;
@@ -354,8 +354,8 @@ void func_8001F0F8(void) {
             D_800A2F74 = 0;
             D_800A33F4 = D_800A307C - 1;
         }
-        if (*(s32 *)D_800A317C->vals == 0 && D_800A356C == 2) {
-            *(s32 *)D_800A317C->vals = -1;
+        if (*(s32 *)gCurTask->vals == 0 && D_800A356C == 2) {
+            *(s32 *)gCurTask->vals = -1;
             func_80050738(D_800A339C);
             func_80052E18(7);
         }
@@ -408,33 +408,33 @@ void func_8001F37C(void) {
     while (D_800A31F4 < 2) {
     }
     D_800A31F4 = 0;
-    PutDispEnv(&D_800A8078[D_800A333C].disp);
-    ClearOTagR(D_800A8078[D_800A333C].ot, 0xA00);
-    cur = D_800A333C;
-    n = D_800A30A4 - (Unk8002CE64_Prim *)D_800A8078[cur].buf;
-    D_800A32E4 = D_800A8078[cur].ot;
+    PutDispEnv(&gFrameBuffers[gFrameIndex].disp);
+    ClearOTagR(gFrameBuffers[gFrameIndex].ot, 0xA00);
+    cur = gFrameIndex;
+    n = D_800A30A4 - (Unk8002CE64_Prim *)gFrameBuffers[cur].buf;
+    gCurOt = gFrameBuffers[cur].ot;
     if (D_800A33BC < n) {
         D_800A33BC = n;
     }
-    n = D_800A31C4 - (Unk8002CE64_Prim *)D_800A8078[cur].unk2874;
+    n = D_800A31C4 - (Unk8002CE64_Prim *)gFrameBuffers[cur].unk2874;
     if (D_800A33D4 < n) {
         D_800A33D4 = n;
     }
-    n = (u8 *)D_800A3374 - (u8 *)D_800A8078[cur].prims;
+    n = (u8 *)gNextPrim - (u8 *)gFrameBuffers[cur].prims;
     if (D_800A2F8C < n) {
         D_800A2F8C = n;
     }
-    D_800A333C = cur ^ 1;
-    PutDrawEnv(&D_800A8078[D_800A333C].draw);
-    DrawOTag(&D_800A8078[D_800A333C].ot[0x9FF]);
-    D_800A30A4 = (Unk8002CE64_Prim *)D_800A8078[D_800A333C].buf;
-    D_800A31C4 = D_800A8078[D_800A333C].unk2874;
-    D_800A3374 = D_800A8078[D_800A333C].prims;
+    gFrameIndex = cur ^ 1;
+    PutDrawEnv(&gFrameBuffers[gFrameIndex].draw);
+    DrawOTag(&gFrameBuffers[gFrameIndex].ot[0x9FF]);
+    D_800A30A4 = (Unk8002CE64_Prim *)gFrameBuffers[gFrameIndex].buf;
+    D_800A31C4 = gFrameBuffers[gFrameIndex].unk2874;
+    gNextPrim = gFrameBuffers[gFrameIndex].prims;
     func_8006B370(0xF2000001);
 }
 
-void func_8001F778(void) {
-    DrawOTag(&D_800A8078[D_800A333C].ot[0x9FF]);
+void flipFrame(void) {
+    DrawOTag(&gFrameBuffers[gFrameIndex].ot[0x9FF]);
     DrawSync(0);
     VSync(0);
     func_8004FB10();
@@ -442,20 +442,20 @@ void func_8001F778(void) {
         VSync(0);
     }
     func_8004FB10();
-    PutDispEnv(&D_800A8078[D_800A333C].disp);
-    ClearOTagR(D_800A8078[D_800A333C].ot, 0xA00);
-    D_800A32E4 = D_800A8078[D_800A333C].ot;
-    D_800A333C ^= 1;
-    PutDrawEnv(&D_800A8078[D_800A333C].draw);
-    D_800A30A4 = (Unk8002CE64_Prim *)D_800A8078[D_800A333C].buf;
-    D_800A31C4 = D_800A8078[D_800A333C].unk2874;
-    D_800A3374 = D_800A8078[D_800A333C].prims;
+    PutDispEnv(&gFrameBuffers[gFrameIndex].disp);
+    ClearOTagR(gFrameBuffers[gFrameIndex].ot, 0xA00);
+    gCurOt = gFrameBuffers[gFrameIndex].ot;
+    gFrameIndex ^= 1;
+    PutDrawEnv(&gFrameBuffers[gFrameIndex].draw);
+    D_800A30A4 = (Unk8002CE64_Prim *)gFrameBuffers[gFrameIndex].buf;
+    D_800A31C4 = gFrameBuffers[gFrameIndex].unk2874;
+    gNextPrim = gFrameBuffers[gFrameIndex].prims;
     func_8006B370(0xF2000001);
 }
 
 void func_8001F970(void) {
-    D_800A30A4 = (Unk8002CE64_Prim *)D_800A8078[0].buf;
-    D_800A31C4 = (Unk8002CE64_Prim *)D_800A8078[1].buf;
+    D_800A30A4 = (Unk8002CE64_Prim *)gFrameBuffers[0].buf;
+    D_800A31C4 = (Unk8002CE64_Prim *)gFrameBuffers[1].buf;
     for (D_800A301C = 0; D_800A301C < 0x47E; D_800A301C++) {
         setRGB0(D_800A30A4, 0x80, 0x80, 0x80);
         setRGB0(D_800A31C4, 0x80, 0x80, 0x80);
@@ -467,8 +467,8 @@ void func_8001F970(void) {
         D_800A31C4++;
     }
     D_800A301C = 0;
-    D_800A30A4 = D_800A8078[0].unk2874;
-    D_800A31C4 = D_800A8078[1].unk2874;
+    D_800A30A4 = gFrameBuffers[0].unk2874;
+    D_800A31C4 = gFrameBuffers[1].unk2874;
     for (; D_800A301C < 0x1F4; D_800A301C++) {
         setRGB0(D_800A30A4, 0x80, 0x80, 0x80);
         setRGB0(D_800A31C4, 0x80, 0x80, 0x80);
@@ -507,7 +507,7 @@ void func_8001FCB0(void) {
     }
 }
 
-void func_8001FD58(void) {
+void openVblankEvent(void) {
     if (D_800A31AC == 0) {
         func_8006B3C0();
         D_800A31AC = OpenEvent(0xF2000003, 2, 0x1000, func_8001FE30);
@@ -519,7 +519,7 @@ void func_8001FD58(void) {
     }
 }
 
-void func_8001FDE4(void) {
+void closeVblankEvent(void) {
     if (D_800A31AC != 0) {
         func_8006B3C0();
         CloseEvent(D_800A31AC);
@@ -544,18 +544,18 @@ void *func_8001FE84(s32 size) {
 void func_8001FEBC(void) {
     func_80050758();
     func_8004FB38();
-    func_8004FFE0(0x3FFF, 0);
+    setMasterVolume(0x3FFF, 0);
     D_800A32A4 = func_800504F0(0, getPackEntry(D_800A33E4, 2));
 }
 
 extern void drawText(s32 x, s32 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
 
 void func_8001FF14(void) {
-    void *prim = D_800A3374;
+    void *prim = gNextPrim;
     s16 n = D_800A29F2;
     u8 col[4] = {0xFF, 0xFF, 0xFF, 0};
 
-    D_800A3374 = prim;
+    gNextPrim = prim;
     if (D_800A343C[1] & 0x8000) {
         D_800A33F4 = --D_800A307C;
     }
@@ -622,11 +622,11 @@ int func_800201A0(void) {
     }
     CdControlB(0x11, 0, D_800A2E7C);
     if (D_800A2E7C[5] * 90 + D_800A2E7C[6] >= D_800A314C) {
-        func_80020380(D_800A3234 - 2);
+        playCdTrack(D_800A3234 - 2);
     }
 }
 
-void func_800202B4(void) {
+void stopCdAudio(void) {
     u8 result[8];
 
     if (D_800A3424 != 2) {
@@ -636,7 +636,7 @@ void func_800202B4(void) {
     }
 }
 
-void func_80020300(void) {
+void resumeCdAudio(void) {
     u8 result[8];
 
     if (D_800A3424 == 1) {
@@ -645,7 +645,7 @@ void func_80020300(void) {
     }
 }
 
-void func_80020340(void) {
+void pauseCdAudio(void) {
     u8 result[8];
 
     if (D_800A3424 == 0) {
@@ -654,7 +654,7 @@ void func_80020340(void) {
     }
 }
 
-s32 func_80020380(s16 track) {
+s32 playCdTrack(s16 track) {
     u8 unused[56];
 
     D_800A3424 = 0;
@@ -671,7 +671,7 @@ s32 func_80020380(s16 track) {
 }
 
 void func_80020468(void) {
-    func_80020380(D_800A307C % 3 + 15);
+    playCdTrack(D_800A307C % 3 + 15);
 }
 
 typedef struct {
@@ -683,7 +683,7 @@ typedef struct {
 
 extern int CdMix(CdlATV *vol);
 
-void func_800204C0(s32 vol) {
+void setCdMixVolume(s32 vol) {
     CdlATV atv;
 
     atv.val0 = vol;
@@ -712,8 +712,8 @@ void func_800204F0(void) {
         drawText(160, (D_800A33C4 >> 1) + 30, D_8007C268[D_800A307C].desc, 0xAF0, 0x600, D_800A2A3C, D_800A2A30);
         break;
     }
-    if (D_800A317C->unk14 != 0) {
-        D_800A317C->unk14--;
+    if (gCurTask->unk14 != 0) {
+        gCurTask->unk14--;
     } else {
         removeCurrentTask();
     }
@@ -723,7 +723,7 @@ INCLUDE_SDATA("asm/dh1/nonmatchings/main", D_800A2A0B);
 
 INCLUDE_RODATA("asm/dh1/nonmatchings/main", D_8007A83C);
 
-void func_800206CC(void) {
+void flushICache(void) {
     DrawSync(0);
     func_8006B3C0();
     FlushCache();
@@ -820,7 +820,7 @@ void func_800209B8(void) {
     setlen(&t, 2);
     setcode(&t, 0x70);
     DrawPrim(&t);
-    func_8001F778();
+    flipFrame();
     if (++D_800A3514 >= 100) {
         D_800A3514 = 0;
     }
@@ -855,7 +855,7 @@ void func_80020B90(void) {
 
 void func_80020D60(void) {
     D_800A3104 = 0x9FE;
-    if (D_800A333C == 0) {
+    if (gFrameIndex == 0) {
         func_80020E38(320, 0, 0, 320, 0, 320, D_800A33C4);
     } else {
         func_80020E38(0, 0, 0, 0, 0, 320, D_800A33C4);
@@ -865,7 +865,7 @@ void func_80020D60(void) {
 }
 
 void func_80020E38(s16 ofsx, s16 ofsy, u8 isbg, s16 x, s16 y, s16 w, s16 h) {
-    DR_ENV *prim = D_800A3374;
+    DR_ENV *prim = gNextPrim;
     DRAWENV env;
 
     env.clip.x = x;
@@ -885,9 +885,9 @@ void func_80020E38(s16 ofsx, s16 ofsy, u8 isbg, s16 x, s16 y, s16 w, s16 h) {
     env.g0 = 0;
     env.b0 = 0;
     SetDrawEnv(prim, &env);
-    addPrim(D_800A32E4 + 0x9FE, prim);
+    addPrim(gCurOt + 0x9FE, prim);
     prim++;
-    D_800A3374 = prim;
+    gNextPrim = prim;
 }
 
 /* Separate arrays here, one struct (Pools) in dh1.c: see docs/tu-map.md. */
@@ -954,11 +954,11 @@ void func_80020F08(void) {
     }
     D_801D20B4.left = left;
     D_800A2F7C = 0;
-    D_800A317C = D_800A61F0;
+    gCurTask = D_800A61F0;
     D_800A61F0[0].unk2E = 0;
     D_800A61F0[0].unk2F = 0;
     D_801F75A4[0] = 0xFF;
-    D_800A32C4 = &D_800A61F0[1];
+    gFreeTasks = &D_800A61F0[1];
     D_800A61F0[0].next = D_800A61F0;
     D_800A61F0[0].prev = D_800A61F0;
     D_801D20B4.total = D_801D20B4.count[0] + D_801D20B4.count[1] + D_801D20B4.count[2];

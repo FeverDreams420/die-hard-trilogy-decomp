@@ -247,7 +247,7 @@ extern Unk80034194_Pair D_8008073C[8][4];
 
 int abs(int);
 void func_80034194(void) {
-    Unk80033918 *d = (Unk80033918 *)D_800A317C->vals;
+    Unk80033918 *d = (Unk80033918 *)gCurTask->vals;
     VECTOR out;
     s16 sxy[2];
     s32 sound[6];
@@ -377,7 +377,7 @@ void func_80034194(void) {
             func_80036DE8((Vec3s *)&D_800A34B4, 0, 0, 4);
         }
     }
-    p = D_800A3374;
+    p = gNextPrim;
     for (i = 0; i < 32; i += 4) {
         if (d->unk2E8[i >> 2] == 0) {
             continue;
@@ -415,8 +415,8 @@ void func_80034194(void) {
             p->b0 = c;
             setlen(p, 9);
             setcode(p, 0x2C);
-            ot = D_800A32E4 + D_800A326C;
-            if (ot >= D_800A32E4 && ot < D_800A32E4 + 0x9FF) {
+            ot = gCurOt + D_800A326C;
+            if (ot >= gCurOt && ot < gCurOt + 0x9FF) {
                 AddPrim(ot, p);
             }
             p++;
@@ -451,13 +451,13 @@ void func_80034194(void) {
         p->b0 = size;
         setlen(p, 9);
         setcode(p, 0x2E);
-        ot = D_800A32E4 + D_800A326C;
-        if (ot >= D_800A32E4 && ot < D_800A32E4 + 0x9FF) {
+        ot = gCurOt + D_800A326C;
+        if (ot >= gCurOt && ot < gCurOt + 0x9FF) {
             AddPrim(ot, p);
         }
         p++;
     }
-    D_800A3374 = p;
+    gNextPrim = p;
     PopMatrix();
     if (d->unk34A == 1) {
         return;
@@ -701,7 +701,7 @@ typedef struct {
 extern void (*D_8007FFB4)(Unk800354B0_Tri *tri);
 
 void func_800354B0(void) {
-    Obj800354B0 *obj = (Obj800354B0 *)D_800A317C->vals;
+    Obj800354B0 *obj = (Obj800354B0 *)gCurTask->vals;
     Unk800354B0_Tri tri;
     s16 i;
 
@@ -1460,7 +1460,7 @@ extern void func_8003768C(SVECTOR *pos, s16 arg1);
 extern void func_8004ACD4(SVECTOR *pos);
 
 void func_800371CC(void) {
-    Unk800371CC *obj = (Unk800371CC *)D_800A317C->vals;
+    Unk800371CC *obj = (Unk800371CC *)gCurTask->vals;
     Unk80032344_Face *f;
     VECTOR v;
     SVECTOR rot;
@@ -1641,7 +1641,7 @@ typedef struct {
 extern Unk80037790_Dirs D_8007A974;
 
 void func_80037790(void) {
-    Unk80037790 *d = (Unk80037790 *)D_800A317C->vals;
+    Unk80037790 *d = (Unk80037790 *)gCurTask->vals;
     Unk800436E4_Probe probe;
     SVECTOR sv;
     VECTOR v;
@@ -2378,7 +2378,7 @@ s16 func_800395C0(s16 from, s16 to) {
 }
 
 void func_8003961C(void) {
-    Unk80045164 *obj = (Unk80045164 *)D_800A317C->vals;
+    Unk80045164 *obj = (Unk80045164 *)gCurTask->vals;
     s16 time;
     s16 done;
 
@@ -2396,8 +2396,8 @@ void func_8003961C(void) {
         obj->unk116--;
         if (obj->unk116 == 0) {
             func_8003D8EC(obj, -1);
-            D_800A317C->vals->vals[1] = 5;
-            D_800A317C->func = func_8003BAD8;
+            gCurTask->vals->vals[1] = 5;
+            gCurTask->func = func_8003BAD8;
         }
     }
     if (obj->unkD4 < 10) {
@@ -2410,8 +2410,8 @@ void func_8003961C(void) {
         obj->anim.time = time;
         func_8003D8EC(obj, -1);
         func_8003BE8C(obj);
-        D_800A317C->vals->vals[1] = 5;
-        D_800A317C->func = func_8003BAD8;
+        gCurTask->vals->vals[1] = 5;
+        gCurTask->func = func_8003BAD8;
     }
 }
 

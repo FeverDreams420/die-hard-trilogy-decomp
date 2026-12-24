@@ -21,7 +21,7 @@ the wording is a guess.
 
 | Code | Where | What the port does |
 | --- | --- | --- |
-| `else if (target == NULL) target = D_800A317C->vals;` when there are no dots to draw | DH1 `func_80029944` | Drop the `else if`. Nothing reads `target` afterwards. |
+| `else if (target == NULL) target = gCurTask->vals;` when there are no dots to draw | DH1 `func_80029944` | Drop the `else if`. Nothing reads `target` afterwards. |
 
 ## Fakes
 

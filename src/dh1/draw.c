@@ -58,7 +58,7 @@ extern s32 gteMinSz4(void);
 
 void func_8002B674(Unk8002DB90_Face *f) {
     Unk8002CE64_Prim *ft = D_800A31C4;
-    Unk8002B674_Prim *gt = D_800A3374;
+    Unk8002B674_Prim *gt = gNextPrim;
     Unk8002B674_Prim *gt2 = gt + 1;
     u16 *tex;
     VECTOR v;
@@ -155,14 +155,14 @@ void func_8002B674(Unk8002DB90_Face *f) {
                 setcode(gt2, 0x3C);
                 setSemiTrans(gt, 1);
                 setSemiTrans(gt2, 1);
-                if (D_800A32E4 + D_800A326C >= D_800A32E4 && D_800A32E4 + D_800A326C < D_800A32E4 + 0x9FF) {
-                    AddPrim(D_800A32E4 + D_800A326C, gt2);
+                if (gCurOt + D_800A326C >= gCurOt && gCurOt + D_800A326C < gCurOt + 0x9FF) {
+                    AddPrim(gCurOt + D_800A326C, gt2);
                 }
-                if (D_800A32E4 + D_800A326C >= D_800A32E4 && D_800A32E4 + D_800A326C < D_800A32E4 + 0x9FF) {
-                    AddPrim(D_800A32E4 + D_800A326C, gt);
+                if (gCurOt + D_800A326C >= gCurOt && gCurOt + D_800A326C < gCurOt + 0x9FF) {
+                    AddPrim(gCurOt + D_800A326C, gt);
                 }
                 gt2++;
-                D_800A3374 = gt2;
+                gNextPrim = gt2;
                 return;
             }
         }
@@ -172,16 +172,16 @@ void func_8002B674(Unk8002DB90_Face *f) {
         ft->uv2 = tex[4];
         ft->uv3 = tex[6];
         ft->clut = tex[f->clut + 14];
-        if (D_800A32E4 + D_800A326C >= D_800A32E4 && D_800A32E4 + D_800A326C < D_800A32E4 + 0x9FF) {
-            AddPrim(D_800A32E4 + D_800A326C, ft);
+        if (gCurOt + D_800A326C >= gCurOt && gCurOt + D_800A326C < gCurOt + 0x9FF) {
+            AddPrim(gCurOt + D_800A326C, ft);
         }
         D_800A31C4++;
     }
 }
 
 void func_8002BC04(Unk8002DB90_Face *f) {
-    Unk8002CE64_Prim *ft = D_800A3374;
-    Unk8002B674_Prim *gt = D_800A3374;
+    Unk8002CE64_Prim *ft = gNextPrim;
+    Unk8002B674_Prim *gt = gNextPrim;
     Unk8002B674_Prim *gt2 = gt + 1;
     u16 *tex;
     VECTOR v;
@@ -294,14 +294,14 @@ void func_8002BC04(Unk8002DB90_Face *f) {
                 setcode(gt2, 0x3C);
                 setSemiTrans(gt, 1);
                 setSemiTrans(gt2, 1);
-                if (D_800A32E4 + D_800A326C >= D_800A32E4 && D_800A32E4 + D_800A326C < D_800A32E4 + 0x9FF) {
-                    AddPrim(D_800A32E4 + D_800A326C, gt2);
+                if (gCurOt + D_800A326C >= gCurOt && gCurOt + D_800A326C < gCurOt + 0x9FF) {
+                    AddPrim(gCurOt + D_800A326C, gt2);
                 }
-                if (D_800A32E4 + D_800A326C >= D_800A32E4 && D_800A32E4 + D_800A326C < D_800A32E4 + 0x9FF) {
-                    AddPrim(D_800A32E4 + D_800A326C, gt);
+                if (gCurOt + D_800A326C >= gCurOt && gCurOt + D_800A326C < gCurOt + 0x9FF) {
+                    AddPrim(gCurOt + D_800A326C, gt);
                 }
                 gt2++;
-                D_800A3374 = gt2;
+                gNextPrim = gt2;
                 return;
             }
         }
@@ -313,17 +313,17 @@ void func_8002BC04(Unk8002DB90_Face *f) {
         ft->clut = tex[f->clut + 14];
         setlen(ft, 9);
         setcode(ft, 0x2F);
-        if (D_800A32E4 + D_800A326C >= D_800A32E4 && D_800A32E4 + D_800A326C < D_800A32E4 + 0x9FF) {
-            AddPrim(D_800A32E4 + D_800A326C, ft);
+        if (gCurOt + D_800A326C >= gCurOt && gCurOt + D_800A326C < gCurOt + 0x9FF) {
+            AddPrim(gCurOt + D_800A326C, ft);
         }
         ft++;
-        D_800A3374 = ft;
+        gNextPrim = ft;
     }
 }
 
 void func_8002C1D4(Unk8002DB90_Face *f) {
     Unk8002CE64_Prim *ft = D_800A31C4;
-    Unk8002B674_Prim *gt = D_800A3374;
+    Unk8002B674_Prim *gt = gNextPrim;
     Unk8002B674_Prim *gt2 = gt + 1;
     u16 *tex;
     VECTOR v;
@@ -421,14 +421,14 @@ void func_8002C1D4(Unk8002DB90_Face *f) {
                 setcode(gt2, 0x3C);
                 setSemiTrans(gt, 1);
                 setSemiTrans(gt2, 1);
-                if (D_800A32E4 + D_800A326C >= D_800A32E4 && D_800A32E4 + D_800A326C < D_800A32E4 + 0x9FF) {
-                    AddPrim(D_800A32E4 + D_800A326C, gt2);
+                if (gCurOt + D_800A326C >= gCurOt && gCurOt + D_800A326C < gCurOt + 0x9FF) {
+                    AddPrim(gCurOt + D_800A326C, gt2);
                 }
-                if (D_800A32E4 + D_800A326C >= D_800A32E4 && D_800A32E4 + D_800A326C < D_800A32E4 + 0x9FF) {
-                    AddPrim(D_800A32E4 + D_800A326C, gt);
+                if (gCurOt + D_800A326C >= gCurOt && gCurOt + D_800A326C < gCurOt + 0x9FF) {
+                    AddPrim(gCurOt + D_800A326C, gt);
                 }
                 gt2++;
-                D_800A3374 = gt2;
+                gNextPrim = gt2;
                 return;
             }
         }
@@ -438,16 +438,16 @@ void func_8002C1D4(Unk8002DB90_Face *f) {
         ft->uv2 = tex[4];
         ft->uv3 = tex[6];
         ft->clut = tex[f->clut + 14];
-        if (D_800A32E4 + D_800A326C >= D_800A32E4 && D_800A32E4 + D_800A326C < D_800A32E4 + 0x9FF) {
-            AddPrim(D_800A32E4 + D_800A326C, ft);
+        if (gCurOt + D_800A326C >= gCurOt && gCurOt + D_800A326C < gCurOt + 0x9FF) {
+            AddPrim(gCurOt + D_800A326C, ft);
         }
         D_800A31C4++;
     }
 }
 
 void func_8002C758(Unk8002DB90_Face *f) {
-    Unk8002CE64_Prim *ft = D_800A3374;
-    Unk8002B674_Prim *gt = D_800A3374;
+    Unk8002CE64_Prim *ft = gNextPrim;
+    Unk8002B674_Prim *gt = gNextPrim;
     Unk8002B674_Prim *gt2 = gt + 1;
     u16 *tex;
     VECTOR v;
@@ -561,14 +561,14 @@ void func_8002C758(Unk8002DB90_Face *f) {
                 setcode(gt2, 0x3C);
                 setSemiTrans(gt, 1);
                 setSemiTrans(gt2, 1);
-                if (D_800A32E4 + D_800A326C >= D_800A32E4 && D_800A32E4 + D_800A326C < D_800A32E4 + 0x9FF) {
-                    AddPrim(D_800A32E4 + D_800A326C, gt2);
+                if (gCurOt + D_800A326C >= gCurOt && gCurOt + D_800A326C < gCurOt + 0x9FF) {
+                    AddPrim(gCurOt + D_800A326C, gt2);
                 }
-                if (D_800A32E4 + D_800A326C >= D_800A32E4 && D_800A32E4 + D_800A326C < D_800A32E4 + 0x9FF) {
-                    AddPrim(D_800A32E4 + D_800A326C, gt);
+                if (gCurOt + D_800A326C >= gCurOt && gCurOt + D_800A326C < gCurOt + 0x9FF) {
+                    AddPrim(gCurOt + D_800A326C, gt);
                 }
                 gt2++;
-                D_800A3374 = gt2;
+                gNextPrim = gt2;
                 return;
             }
         }
@@ -580,11 +580,11 @@ void func_8002C758(Unk8002DB90_Face *f) {
         ft->clut = tex[f->clut + 14];
         setlen(ft, 9);
         setcode(ft, 0x2F);
-        if (D_800A32E4 + D_800A326C >= D_800A32E4 && D_800A32E4 + D_800A326C < D_800A32E4 + 0x9FF) {
-            AddPrim(D_800A32E4 + D_800A326C, ft);
+        if (gCurOt + D_800A326C >= gCurOt && gCurOt + D_800A326C < gCurOt + 0x9FF) {
+            AddPrim(gCurOt + D_800A326C, ft);
         }
         ft++;
-        D_800A3374 = ft;
+        gNextPrim = ft;
     }
 }
 
@@ -602,8 +602,8 @@ void func_8002CD18(Unk8002DB90_Face *f) {
         prim->uv2 = tex[4];
         prim->uv3 = tex[6];
         prim->clut = tex[f->clut + 14];
-        ot = D_800A32E4 + D_800A326C;
-        if (ot >= D_800A32E4 && ot < D_800A32E4 + 0x9FF) {
+        ot = gCurOt + D_800A326C;
+        if (ot >= gCurOt && ot < gCurOt + 0x9FF) {
             AddPrim(ot, prim);
         }
         D_800A31C4++;
@@ -625,8 +625,8 @@ void func_8002CE64(Unk8002DB90_Face *f) {
         prim->uv2 = tex[6];
         prim->clut = tex[f->clut + 14];
         prim->tpage = tex[3];
-        ot = D_800A32E4 + D_800A326C;
-        if (ot >= D_800A32E4 && ot < D_800A32E4 + 0x9FF) {
+        ot = gCurOt + D_800A326C;
+        if (ot >= gCurOt && ot < gCurOt + 0x9FF) {
             AddPrim(ot, prim);
         }
         D_800A31C4++;
@@ -649,8 +649,8 @@ typedef struct {
 } Unk8002CFBC_Prim;
 
 void func_8002CFBC(Unk8002DB90_Face *f) {
-    Unk80022D60_FT3 *ft = D_800A3374;
-    Unk8002CFBC_Prim *gt = D_800A3374;
+    Unk80022D60_FT3 *ft = gNextPrim;
+    Unk8002CFBC_Prim *gt = gNextPrim;
     Unk8002CFBC_Prim *gt2 = gt + 1;
     u16 *tex;
     VECTOR v;
@@ -729,14 +729,14 @@ void func_8002CFBC(Unk8002DB90_Face *f) {
                 setcode(gt2, 0x34);
                 setSemiTrans(gt, 1);
                 setSemiTrans(gt2, 1);
-                if (D_800A32E4 + D_800A326C >= D_800A32E4 && D_800A32E4 + D_800A326C < D_800A32E4 + 0x9FF) {
-                    AddPrim(D_800A32E4 + D_800A326C, gt2);
+                if (gCurOt + D_800A326C >= gCurOt && gCurOt + D_800A326C < gCurOt + 0x9FF) {
+                    AddPrim(gCurOt + D_800A326C, gt2);
                 }
-                if (D_800A32E4 + D_800A326C >= D_800A32E4 && D_800A32E4 + D_800A326C < D_800A32E4 + 0x9FF) {
-                    AddPrim(D_800A32E4 + D_800A326C, gt);
+                if (gCurOt + D_800A326C >= gCurOt && gCurOt + D_800A326C < gCurOt + 0x9FF) {
+                    AddPrim(gCurOt + D_800A326C, gt);
                 }
                 gt2++;
-                D_800A3374 = gt2;
+                gNextPrim = gt2;
                 return;
             }
         }
@@ -747,16 +747,16 @@ void func_8002CFBC(Unk8002DB90_Face *f) {
         ft->clut = tex[f->clut + 14];
         setlen(ft, 7);
         setcode(ft, 0x25);
-        if (D_800A32E4 + D_800A326C >= D_800A32E4 && D_800A32E4 + D_800A326C < D_800A32E4 + 0x9FF) {
-            AddPrim(D_800A32E4 + D_800A326C, ft);
+        if (gCurOt + D_800A326C >= gCurOt && gCurOt + D_800A326C < gCurOt + 0x9FF) {
+            AddPrim(gCurOt + D_800A326C, ft);
         }
         ft++;
-        D_800A3374 = ft;
+        gNextPrim = ft;
     }
 }
 
 void func_8002D46C(Unk8002DB90_Face *f) {
-    Unk80022D60_FT3 *prim = D_800A3374;
+    Unk80022D60_FT3 *prim = gNextPrim;
     u16 *tex;
     u32 *ot;
 
@@ -769,18 +769,18 @@ void func_8002D46C(Unk8002DB90_Face *f) {
         prim->clut = tex[f->clut + 14];
         setlen(prim, 7);
         setcode(prim, 0x27);
-        ot = D_800A32E4 + D_800A326C;
-        if (ot >= D_800A32E4 && ot < D_800A32E4 + 0x9FF) {
+        ot = gCurOt + D_800A326C;
+        if (ot >= gCurOt && ot < gCurOt + 0x9FF) {
             AddPrim(ot, prim);
         }
         prim++;
-        D_800A3374 = prim;
+        gNextPrim = prim;
     }
 }
 
 void func_8002D5B4(Unk8002DB90_Face *f) {
-    Unk80022D60_FT3 *ft = D_800A3374;
-    Unk8002CFBC_Prim *gt = D_800A3374;
+    Unk80022D60_FT3 *ft = gNextPrim;
+    Unk8002CFBC_Prim *gt = gNextPrim;
     Unk8002CFBC_Prim *gt2 = gt + 1;
     u16 *tex;
     VECTOR v;
@@ -860,14 +860,14 @@ void func_8002D5B4(Unk8002DB90_Face *f) {
                 setcode(gt2, 0x34);
                 setSemiTrans(gt, 1);
                 setSemiTrans(gt2, 1);
-                if (D_800A32E4 + D_800A326C >= D_800A32E4 && D_800A32E4 + D_800A326C < D_800A32E4 + 0x9FF) {
-                    AddPrim(D_800A32E4 + D_800A326C, gt2);
+                if (gCurOt + D_800A326C >= gCurOt && gCurOt + D_800A326C < gCurOt + 0x9FF) {
+                    AddPrim(gCurOt + D_800A326C, gt2);
                 }
-                if (D_800A32E4 + D_800A326C >= D_800A32E4 && D_800A32E4 + D_800A326C < D_800A32E4 + 0x9FF) {
-                    AddPrim(D_800A32E4 + D_800A326C, gt);
+                if (gCurOt + D_800A326C >= gCurOt && gCurOt + D_800A326C < gCurOt + 0x9FF) {
+                    AddPrim(gCurOt + D_800A326C, gt);
                 }
                 gt2++;
-                D_800A3374 = gt2;
+                gNextPrim = gt2;
                 return;
             }
         }
@@ -878,16 +878,16 @@ void func_8002D5B4(Unk8002DB90_Face *f) {
         ft->clut = tex[f->clut + 14];
         setlen(ft, 7);
         setcode(ft, 0x25);
-        if (D_800A32E4 + D_800A326C >= D_800A32E4 && D_800A32E4 + D_800A326C < D_800A32E4 + 0x9FF) {
-            AddPrim(D_800A32E4 + D_800A326C, ft);
+        if (gCurOt + D_800A326C >= gCurOt && gCurOt + D_800A326C < gCurOt + 0x9FF) {
+            AddPrim(gCurOt + D_800A326C, ft);
         }
         ft++;
-        D_800A3374 = ft;
+        gNextPrim = ft;
     }
 }
 
 void func_8002DA54(Unk8002DB90_Face *f) {
-    Unk80022D60_FT3 *prim = D_800A3374;
+    Unk80022D60_FT3 *prim = gNextPrim;
     u16 *tex;
     u32 *ot;
 
@@ -901,17 +901,17 @@ void func_8002DA54(Unk8002DB90_Face *f) {
         prim->clut = tex[f->clut + 14];
         setlen(prim, 7);
         setcode(prim, 0x27);
-        ot = D_800A32E4 + D_800A326C;
-        if (ot >= D_800A32E4 && ot < D_800A32E4 + 0x9FF) {
+        ot = gCurOt + D_800A326C;
+        if (ot >= gCurOt && ot < gCurOt + 0x9FF) {
             AddPrim(ot, prim);
         }
         prim++;
-        D_800A3374 = prim;
+        gNextPrim = prim;
     }
 }
 
 void func_8002DB90(Unk8002DB90_Face *f) {
-    Unk80022D60_FT3 *prim = D_800A3374;
+    Unk80022D60_FT3 *prim = gNextPrim;
     u16 *tex;
     u32 *ot;
 
@@ -925,12 +925,12 @@ void func_8002DB90(Unk8002DB90_Face *f) {
         prim->clut = tex[f->clut + 14];
         setlen(prim, 7);
         setcode(prim, 0x25);
-        ot = D_800A32E4 + D_800A326C;
-        if (ot >= D_800A32E4 && ot < D_800A32E4 + 0x9FF) {
+        ot = gCurOt + D_800A326C;
+        if (ot >= gCurOt && ot < gCurOt + 0x9FF) {
             AddPrim(ot, prim);
         }
         prim++;
-        D_800A3374 = prim;
+        gNextPrim = prim;
     }
 }
 
@@ -961,8 +961,8 @@ void func_8002DCCC(Unk8002DB90_Face *f) {
             prim->r0 = c;
             prim->g0 = c;
             prim->b0 = c;
-            ot = D_800A32E4 + D_800A326C;
-            if (ot >= D_800A32E4 && ot < D_800A32E4 + 0x9FF) {
+            ot = gCurOt + D_800A326C;
+            if (ot >= gCurOt && ot < gCurOt + 0x9FF) {
                 AddPrim(ot, prim);
             }
             D_800A30A4++;
@@ -971,7 +971,7 @@ void func_8002DCCC(Unk8002DB90_Face *f) {
 }
 
 void func_8002DE8C(Unk8002DB90_Face *f) {
-    Unk8002CE64_Prim *prim = D_800A3374;
+    Unk8002CE64_Prim *prim = gNextPrim;
     u16 *tex;
     u32 *ot;
     s32 z;
@@ -999,12 +999,12 @@ void func_8002DE8C(Unk8002DB90_Face *f) {
             prim->b0 = c;
             setlen(prim, 9);
             setcode(prim, 0x2E);
-            ot = D_800A32E4 + D_800A326C;
-            if (ot >= D_800A32E4 && ot < D_800A32E4 + 0x9FF) {
+            ot = gCurOt + D_800A326C;
+            if (ot >= gCurOt && ot < gCurOt + 0x9FF) {
                 AddPrim(ot, prim);
             }
             prim++;
-            D_800A3374 = prim;
+            gNextPrim = prim;
         }
     }
 }
@@ -1037,8 +1037,8 @@ void func_8002E050(Unk8002DB90_Face *f) {
             prim->r0 = c;
             prim->g0 = c;
             prim->b0 = c;
-            ot = D_800A32E4 + D_800A326C;
-            if (ot >= D_800A32E4 && ot < D_800A32E4 + 0x9FF) {
+            ot = gCurOt + D_800A326C;
+            if (ot >= gCurOt && ot < gCurOt + 0x9FF) {
                 AddPrim(ot, prim);
             }
             D_800A30A4++;
@@ -1047,7 +1047,7 @@ void func_8002E050(Unk8002DB90_Face *f) {
 }
 
 void func_8002E204(Unk8002DB90_Face *f) {
-    Unk8002CE64_Prim *prim = D_800A3374;
+    Unk8002CE64_Prim *prim = gNextPrim;
     u16 *tex;
     u32 *ot;
     s32 z;
@@ -1076,12 +1076,12 @@ void func_8002E204(Unk8002DB90_Face *f) {
             prim->b0 = c;
             setlen(prim, 9);
             setcode(prim, 0x2E);
-            ot = D_800A32E4 + D_800A326C;
-            if (ot >= D_800A32E4 && ot < D_800A32E4 + 0x9FF) {
+            ot = gCurOt + D_800A326C;
+            if (ot >= gCurOt && ot < gCurOt + 0x9FF) {
                 AddPrim(ot, prim);
             }
             prim++;
-            D_800A3374 = prim;
+            gNextPrim = prim;
         }
     }
 }
@@ -1114,8 +1114,8 @@ void func_8002E3BC(Unk8002DB90_Face *f) {
             prim->r0 = c;
             prim->g0 = c;
             prim->b0 = c;
-            ot = D_800A32E4 + D_800A326C;
-            if (ot >= D_800A32E4 && ot < D_800A32E4 + 0x9FF) {
+            ot = gCurOt + D_800A326C;
+            if (ot >= gCurOt && ot < gCurOt + 0x9FF) {
                 AddPrim(ot, prim);
             }
             D_800A30A4++;
@@ -1152,8 +1152,8 @@ void func_8002E570(Unk8002DB90_Face *f) {
             prim->r0 = c;
             prim->g0 = c;
             prim->b0 = c;
-            ot = D_800A32E4 + D_800A326C;
-            if (ot >= D_800A32E4 && ot < D_800A32E4 + 0x9FF) {
+            ot = gCurOt + D_800A326C;
+            if (ot >= gCurOt && ot < gCurOt + 0x9FF) {
                 AddPrim(ot, prim);
             }
             D_800A30A4++;
@@ -1162,7 +1162,7 @@ void func_8002E570(Unk8002DB90_Face *f) {
 }
 
 void func_8002E730(Unk8002DB90_Face *f) {
-    Unk80022D60_FT3 *prim = D_800A3374;
+    Unk80022D60_FT3 *prim = gNextPrim;
     u16 *tex;
     u32 *ot;
     s32 z;
@@ -1189,18 +1189,18 @@ void func_8002E730(Unk8002DB90_Face *f) {
             prim->b0 = c;
             setlen(prim, 7);
             setcode(prim, 0x24);
-            ot = D_800A32E4 + D_800A326C;
-            if (ot >= D_800A32E4 && ot < D_800A32E4 + 0x9FF) {
+            ot = gCurOt + D_800A326C;
+            if (ot >= gCurOt && ot < gCurOt + 0x9FF) {
                 AddPrim(ot, prim);
             }
             prim++;
-            D_800A3374 = prim;
+            gNextPrim = prim;
         }
     }
 }
 
 void func_8002E8D4(Unk8002DB90_Face *f) {
-    Unk80022D60_FT3 *prim = D_800A3374;
+    Unk80022D60_FT3 *prim = gNextPrim;
     u16 *tex;
     u32 *ot;
     s32 z;
@@ -1227,18 +1227,18 @@ void func_8002E8D4(Unk8002DB90_Face *f) {
             prim->b0 = c;
             setlen(prim, 7);
             setcode(prim, 0x26);
-            ot = D_800A32E4 + D_800A326C;
-            if (ot >= D_800A32E4 && ot < D_800A32E4 + 0x9FF) {
+            ot = gCurOt + D_800A326C;
+            if (ot >= gCurOt && ot < gCurOt + 0x9FF) {
                 AddPrim(ot, prim);
             }
             prim++;
-            D_800A3374 = prim;
+            gNextPrim = prim;
         }
     }
 }
 
 void func_8002EA78(Unk8002DB90_Face *f) {
-    Unk80022D60_FT3 *prim = D_800A3374;
+    Unk80022D60_FT3 *prim = gNextPrim;
     u16 *tex;
     u32 *ot;
     s32 z;
@@ -1266,18 +1266,18 @@ void func_8002EA78(Unk8002DB90_Face *f) {
             prim->b0 = c;
             setlen(prim, 7);
             setcode(prim, 0x24);
-            ot = D_800A32E4 + D_800A326C;
-            if (ot >= D_800A32E4 && ot < D_800A32E4 + 0x9FF) {
+            ot = gCurOt + D_800A326C;
+            if (ot >= gCurOt && ot < gCurOt + 0x9FF) {
                 AddPrim(ot, prim);
             }
             prim++;
-            D_800A3374 = prim;
+            gNextPrim = prim;
         }
     }
 }
 
 void func_8002EC10(Unk8002DB90_Face *f) {
-    Unk80022D60_FT3 *prim = D_800A3374;
+    Unk80022D60_FT3 *prim = gNextPrim;
     u16 *tex;
     u32 *ot;
     s32 z;
@@ -1305,18 +1305,18 @@ void func_8002EC10(Unk8002DB90_Face *f) {
             prim->b0 = c;
             setlen(prim, 7);
             setcode(prim, 0x26);
-            ot = D_800A32E4 + D_800A326C;
-            if (ot >= D_800A32E4 && ot < D_800A32E4 + 0x9FF) {
+            ot = gCurOt + D_800A326C;
+            if (ot >= gCurOt && ot < gCurOt + 0x9FF) {
                 AddPrim(ot, prim);
             }
             prim++;
-            D_800A3374 = prim;
+            gNextPrim = prim;
         }
     }
 }
 
 void func_8002EDA8(Unk8002DB90_Face *f) {
-    Unk80022D60_FT3 *prim = D_800A3374;
+    Unk80022D60_FT3 *prim = gNextPrim;
     u16 *tex;
     u32 *ot;
     s32 z;
@@ -1344,12 +1344,12 @@ void func_8002EDA8(Unk8002DB90_Face *f) {
             prim->b0 = c;
             setlen(prim, 7);
             setcode(prim, 0x24);
-            ot = D_800A32E4 + D_800A326C;
-            if (ot >= D_800A32E4 && ot < D_800A32E4 + 0x9FF) {
+            ot = gCurOt + D_800A326C;
+            if (ot >= gCurOt && ot < gCurOt + 0x9FF) {
                 AddPrim(ot, prim);
             }
             prim++;
-            D_800A3374 = prim;
+            gNextPrim = prim;
         }
     }
 }
@@ -1376,7 +1376,7 @@ typedef struct {
 
 void func_8002EF40(Unk8002DB90_Face *f) {
     Unk8002CE64_Prim *ft = D_800A31C4;
-    Unk8002EF40_Prim *gt = D_800A3374;
+    Unk8002EF40_Prim *gt = gNextPrim;
     Unk8002EF40_Prim *gt2 = gt + 1;
     u16 *tex;
     VECTOR v;
@@ -1475,14 +1475,14 @@ void func_8002EF40(Unk8002DB90_Face *f) {
                 setcode(gt2, 0x3C);
                 setSemiTrans(gt, 1);
                 setSemiTrans(gt2, 1);
-                if (D_800A32E4 + D_800A326C >= D_800A32E4 && D_800A32E4 + D_800A326C < D_800A32E4 + 0x9FF) {
-                    AddPrim(D_800A32E4 + D_800A326C, gt2);
+                if (gCurOt + D_800A326C >= gCurOt && gCurOt + D_800A326C < gCurOt + 0x9FF) {
+                    AddPrim(gCurOt + D_800A326C, gt2);
                 }
-                if (D_800A32E4 + D_800A326C >= D_800A32E4 && D_800A32E4 + D_800A326C < D_800A32E4 + 0x9FF) {
-                    AddPrim(D_800A32E4 + D_800A326C, gt);
+                if (gCurOt + D_800A326C >= gCurOt && gCurOt + D_800A326C < gCurOt + 0x9FF) {
+                    AddPrim(gCurOt + D_800A326C, gt);
                 }
                 gt2++;
-                D_800A3374 = gt2;
+                gNextPrim = gt2;
                 return;
             }
         }
@@ -1493,8 +1493,8 @@ void func_8002EF40(Unk8002DB90_Face *f) {
         ft->uv2 = tex[6];
         ft->clut = tex[f->clut + 14];
         ft->tpage = tex[3];
-        if (D_800A32E4 + D_800A326C >= D_800A32E4 && D_800A32E4 + D_800A326C < D_800A32E4 + 0x9FF) {
-            AddPrim(D_800A32E4 + D_800A326C, ft);
+        if (gCurOt + D_800A326C >= gCurOt && gCurOt + D_800A326C < gCurOt + 0x9FF) {
+            AddPrim(gCurOt + D_800A326C, ft);
         }
         D_800A31C4++;
     }
@@ -1528,8 +1528,8 @@ void func_8002F4F4(Unk8002DB90_Face *f) {
             prim->r0 = c;
             prim->g0 = c;
             prim->b0 = c;
-            ot = D_800A32E4 + D_800A326C;
-            if (ot >= D_800A32E4 && ot < D_800A32E4 + 0x9FF) {
+            ot = gCurOt + D_800A326C;
+            if (ot >= gCurOt && ot < gCurOt + 0x9FF) {
                 AddPrim(ot, prim);
             }
             D_800A30A4++;
@@ -1566,8 +1566,8 @@ void func_8002F6C0(Unk8002DB90_Face *f) {
             prim->g0 = c;
             prim->b0 = c;
             SetSemiTrans(prim, 1);
-            ot = D_800A32E4 + D_800A326C;
-            if (ot >= D_800A32E4 && ot < D_800A32E4 + 0x9FF) {
+            ot = gCurOt + D_800A326C;
+            if (ot >= gCurOt && ot < gCurOt + 0x9FF) {
                 AddPrim(ot, prim);
             }
             D_800A30A4++;
@@ -1622,8 +1622,8 @@ void func_8002F894(Unk8002DB90_Face *f) {
             prim->r0 = c;
             prim->g0 = c;
             prim->b0 = c;
-            ot = D_800A32E4 + D_800A326C;
-            if (ot >= D_800A32E4 && ot < D_800A32E4 + 0x9FF) {
+            ot = gCurOt + D_800A326C;
+            if (ot >= gCurOt && ot < gCurOt + 0x9FF) {
                 AddPrim(ot, prim);
             }
             D_800A30A4++;
@@ -1667,7 +1667,7 @@ void func_8002FB4C(Unk8002DB90_Face *f) {
     SVECTOR unused;
     Unk8002FB4C_Prim *prim;
 
-    prim = D_800A3374;
+    prim = gNextPrim;
     a = -angleXZ((Vec3s *)&D_800A3194, (Vec3s *)f->v[0]);
     r = f->v[1]->vx;
     dx = (D_800854C0[(a + 0x400) & 0xFFF] * r) >> 12;
@@ -1732,12 +1732,12 @@ void func_8002FB4C(Unk8002DB90_Face *f) {
         prim->g0 = cg;
         prim->b0 = cb;
         prim->code = (prim->code & 0xFE) | 2;
-        ot = D_800A32E4 + D_800A326C;
-        if (ot >= D_800A32E4 && ot < D_800A32E4 + 0x9FF) {
+        ot = gCurOt + D_800A326C;
+        if (ot >= gCurOt && ot < gCurOt + 0x9FF) {
             AddPrim(ot, prim);
         }
         prim++;
-        D_800A3374 = prim;
+        gNextPrim = prim;
     }
 }
 
@@ -1833,8 +1833,8 @@ void func_80030090(Unk80030090 *tri) {
 }
 
 void func_80030154(Unk8002DB90_Face *f) {
-    Unk8002CE64_Prim *ft = D_800A3374;
-    Unk8002B674_Prim *gt = D_800A3374;
+    Unk8002CE64_Prim *ft = gNextPrim;
+    Unk8002B674_Prim *gt = gNextPrim;
     Unk8002B674_Prim *gt2 = gt + 1;
     u16 *tex;
     VECTOR v;
@@ -1951,14 +1951,14 @@ void func_80030154(Unk8002DB90_Face *f) {
                 setcode(gt2, 0x3C);
                 setSemiTrans(gt, 1);
                 setSemiTrans(gt2, 1);
-                if (D_800A32E4 + D_800A326C >= D_800A32E4 && D_800A32E4 + D_800A326C < D_800A32E4 + 0x9FF) {
-                    AddPrim(D_800A32E4 + D_800A326C, gt2);
+                if (gCurOt + D_800A326C >= gCurOt && gCurOt + D_800A326C < gCurOt + 0x9FF) {
+                    AddPrim(gCurOt + D_800A326C, gt2);
                 }
-                if (D_800A32E4 + D_800A326C >= D_800A32E4 && D_800A32E4 + D_800A326C < D_800A32E4 + 0x9FF) {
-                    AddPrim(D_800A32E4 + D_800A326C, gt);
+                if (gCurOt + D_800A326C >= gCurOt && gCurOt + D_800A326C < gCurOt + 0x9FF) {
+                    AddPrim(gCurOt + D_800A326C, gt);
                 }
                 gt2++;
-                D_800A3374 = gt2;
+                gNextPrim = gt2;
                 return;
             }
         }
@@ -1970,16 +1970,16 @@ void func_80030154(Unk8002DB90_Face *f) {
         ft->clut = tex[f->clut + 14];
         setlen(ft, 9);
         setcode(ft, 0x2F);
-        if (D_800A32E4 + z >= D_800A32E4 && D_800A32E4 + z < D_800A32E4 + 0x9FF) {
-            AddPrim(D_800A32E4 + z, ft);
+        if (gCurOt + z >= gCurOt && gCurOt + z < gCurOt + 0x9FF) {
+            AddPrim(gCurOt + z, ft);
         }
         ft++;
-        D_800A3374 = ft;
+        gNextPrim = ft;
     }
 }
 
 void func_8003072C(Unk8002DB90_Face *f) {
-    Unk8002CE64_Prim *prim = D_800A3374;
+    Unk8002CE64_Prim *prim = gNextPrim;
     u16 *tex;
     u32 *ot;
     s32 mid;
@@ -2009,19 +2009,19 @@ void func_8003072C(Unk8002DB90_Face *f) {
             prim->b0 = c;
             setlen(prim, 9);
             setcode(prim, 0x2E);
-            ot = D_800A32E4 + mid;
-            if (ot >= D_800A32E4 && ot < D_800A32E4 + 0x9FF) {
+            ot = gCurOt + mid;
+            if (ot >= gCurOt && ot < gCurOt + 0x9FF) {
                 AddPrim(ot, prim);
             }
             prim++;
-            D_800A3374 = prim;
+            gNextPrim = prim;
         }
     }
 }
 
 void func_800308F8(Unk8002DB90_Face *f) {
     Unk8002CE64_Prim *ft = D_800A31C4;
-    Unk8002B674_Prim *gt = D_800A3374;
+    Unk8002B674_Prim *gt = gNextPrim;
     Unk8002B674_Prim *gt2 = gt + 1;
     u16 *tex;
     VECTOR v;
@@ -2121,14 +2121,14 @@ void func_800308F8(Unk8002DB90_Face *f) {
                 setcode(gt2, 0x3C);
                 setSemiTrans(gt, 1);
                 setSemiTrans(gt2, 1);
-                if (D_800A32E4 + D_800A326C >= D_800A32E4 && D_800A32E4 + D_800A326C < D_800A32E4 + 0x9FF) {
-                    AddPrim(D_800A32E4 + D_800A326C, gt2);
+                if (gCurOt + D_800A326C >= gCurOt && gCurOt + D_800A326C < gCurOt + 0x9FF) {
+                    AddPrim(gCurOt + D_800A326C, gt2);
                 }
-                if (D_800A32E4 + D_800A326C >= D_800A32E4 && D_800A32E4 + D_800A326C < D_800A32E4 + 0x9FF) {
-                    AddPrim(D_800A32E4 + D_800A326C, gt);
+                if (gCurOt + D_800A326C >= gCurOt && gCurOt + D_800A326C < gCurOt + 0x9FF) {
+                    AddPrim(gCurOt + D_800A326C, gt);
                 }
                 gt2++;
-                D_800A3374 = gt2;
+                gNextPrim = gt2;
                 return;
             }
         }
@@ -2138,8 +2138,8 @@ void func_800308F8(Unk8002DB90_Face *f) {
         ft->uv2 = tex[4];
         ft->uv3 = tex[6];
         ft->clut = tex[f->clut + 14];
-        if (D_800A32E4 + D_800A326C + 20 >= D_800A32E4 && D_800A32E4 + D_800A326C + 20 < D_800A32E4 + 0x9FF) {
-            AddPrim(D_800A32E4 + D_800A326C + 20, ft);
+        if (gCurOt + D_800A326C + 20 >= gCurOt && gCurOt + D_800A326C + 20 < gCurOt + 0x9FF) {
+            AddPrim(gCurOt + D_800A326C + 20, ft);
         }
         D_800A31C4++;
     }
@@ -2174,8 +2174,8 @@ void func_80030EA4(Unk8002DB90_Face *f) {
             prim->r0 = c;
             prim->g0 = c;
             prim->b0 = c;
-            ot = D_800A32E4 + mid + 20;
-            if (ot >= D_800A32E4 && ot < D_800A32E4 + 0x9FF) {
+            ot = gCurOt + mid + 20;
+            if (ot >= gCurOt && ot < gCurOt + 0x9FF) {
                 AddPrim(ot, prim);
             }
             D_800A30A4++;
@@ -2270,8 +2270,8 @@ void func_80031320(Unk80045164 *obj) {
         if (D_801C1F00 != 0) {
             func_80031ED0((SVECTOR *)obj, (SVECTOR *)&obj->model, obj->unk28);
         } else {
-            ot = D_800A32E4 + D_800A326C;
-            if (ot >= D_800A32E4 && ot < D_800A32E4 + 0x9FF) {
+            ot = gCurOt + D_800A326C;
+            if (ot >= gCurOt && ot < gCurOt + 0x9FF) {
                 AddPrims(ot, D_800A2FAC + 0x14, D_800A2FAC);
             }
         }
@@ -2606,7 +2606,7 @@ s16 func_80031C58(Anim *anim) {
 }
 
 void func_80031ED0(SVECTOR *pos, SVECTOR *rot, s16 color) {
-    LINE_F2 *line = D_800A3374;
+    LINE_F2 *line = gNextPrim;
     u32 *ot;
     s16 i;
     s16 c;
@@ -2659,13 +2659,13 @@ void func_80031ED0(SVECTOR *pos, SVECTOR *rot, s16 color) {
                 line->b0 = 0;
                 break;
             }
-            ot = D_800A32E4 + D_800A326C;
-            if (ot >= D_800A32E4 && ot < D_800A32E4 + 0x9FF) {
+            ot = gCurOt + D_800A326C;
+            if (ot >= gCurOt && ot < gCurOt + 0x9FF) {
                 AddPrim(ot, line++);
             }
         }
     }
-    D_800A3374 = line;
+    gNextPrim = line;
     PopMatrix();
 }
 
@@ -2981,9 +2981,9 @@ void func_800328C0(s32 a0, s32 a1, Unk800584A4 *src) {
     obj->unk80 = obj->unk4 - s;
     obj->unk86 = obj->unkA;
     func_80042538((Obj *)&obj->unk7C);
-    D_800A32E4 -= 25;
+    gCurOt -= 25;
     func_80032344((Unk80032344 *)obj, 1);
-    D_800A32E4 += 25;
+    gCurOt += 25;
 }
 
 typedef struct {
@@ -3156,7 +3156,7 @@ typedef struct {
 } Unk80032FD8_Mode;
 
 void func_80032FD8(void) {
-    Unk80032FD8 *e = (Unk80032FD8 *)D_800A317C->vals;
+    Unk80032FD8 *e = (Unk80032FD8 *)gCurTask->vals;
     Unk80032FD8_FT3 *ft;
     Unk80032FD8_F3 *f3;
     Unk80032FD8_Mode *mode;
@@ -3180,7 +3180,7 @@ void func_80032FD8(void) {
     SetRotMatrix(&D_801FB868);
     func_80070C9C(&D_801FB868, &D_801C1EC4);
     SetTransMatrix(&D_801FB868);
-    ft = D_800A3374;
+    ft = gNextPrim;
     D_800A326C = RotTransPers((SVECTOR *)&D_800A2A10, &ft->xy0, &D_800A2EFC, &D_800A3394) >> 1;
     gteMIMefunc(e->v, e->d, 48, 0x800);
     for (i = 0; i < 48; i++) {
@@ -3197,7 +3197,7 @@ void func_80032FD8(void) {
     } else {
         for (i = 0; i < 48; i += 3, j++) {
             if (e->hits[j] < 0x7B) {
-                ft = D_800A3374;
+                ft = gNextPrim;
                 RotTransPers3(&e->v[i], &e->v[i + 1], &e->v[i + 2], &ft->xy0, &ft->xy1, &ft->xy2, &D_800A2EFC, &D_800A3394);
                 *(s32 *)&ft->u1 = tpage;
                 ft->u0 = 0x40;
@@ -3208,14 +3208,14 @@ void func_80032FD8(void) {
                 ft->v2 = 0x1F;
                 setlen(ft, 7);
                 setcode(ft, 0x27);
-                ot = D_800A32E4 + D_800A326C;
+                ot = gCurOt + D_800A326C;
                 ft->clut = clut;
-                if (ot >= D_800A32E4 && ot < D_800A32E4 + 0x9FF) {
+                if (ot >= gCurOt && ot < gCurOt + 0x9FF) {
                     AddPrim(ot, ft++);
                 }
-                D_800A3374 = ft;
+                gNextPrim = ft;
             } else {
-                f3 = D_800A3374;
+                f3 = gNextPrim;
                 RotTransPers3(&e->v[i], &e->v[i + 1], &e->v[i + 2], &f3->xy0, &f3->xy1, &f3->xy2, &D_800A2EFC, &D_800A3394);
                 if ((e->frame >> 1) == j) {
                     f3->r0 = 0xFF;
@@ -3228,20 +3228,20 @@ void func_80032FD8(void) {
                 }
                 setlen(f3, 4);
                 setcode(f3, 0x22);
-                ot = D_800A32E4 + D_800A326C;
-                if (ot >= D_800A32E4 && ot < D_800A32E4 + 0x9FF) {
+                ot = gCurOt + D_800A326C;
+                if (ot >= gCurOt && ot < gCurOt + 0x9FF) {
                     AddPrim(ot, f3++);
                 }
-                D_800A3374 = f3;
+                gNextPrim = f3;
             }
         }
-        mode = D_800A3374;
+        mode = gNextPrim;
         SetDrawMode(mode, 1, 1, *(u16 *)((u8 *)D_800A3154.p + 6), 0);
-        ot = D_800A32E4 + D_800A326C;
-        if (ot >= D_800A32E4 && ot < D_800A32E4 + 0x9FF) {
+        ot = gCurOt + D_800A326C;
+        if (ot >= gCurOt && ot < gCurOt + 0x9FF) {
             AddPrim(ot, mode++);
         }
-        D_800A3374 = mode;
+        gNextPrim = mode;
         e->frame++;
     }
     PopMatrix();
@@ -3398,7 +3398,7 @@ void func_800335F0(Unk80033490 *obj, s16 speed) {
 }
 
 void func_80033820(void) {
-    Unk80033820 *data = (Unk80033820 *)D_800A317C->vals;
+    Unk80033820 *data = (Unk80033820 *)gCurTask->vals;
     Unk80033820_Obj *obj = data->obj;
     s16 *state = &obj->unk2C;
 

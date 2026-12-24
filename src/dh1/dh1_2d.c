@@ -35,7 +35,7 @@ typedef struct {
 } PolyF4Packed;
 
 void func_80040C68(SVECTOR **v, s16 shade) {
-    PolyF4Packed *prim = D_800A3374;
+    PolyF4Packed *prim = gNextPrim;
     u32 *ot;
 
     D_800A326C = RotTransPers4(v[3], v[2], v[1], v[0], &prim->xy0, &prim->xy1, &prim->xy3, &prim->xy2, &D_800A2EFC, &D_800A3394);
@@ -49,17 +49,17 @@ void func_80040C68(SVECTOR **v, s16 shade) {
         prim->b0 = shade;
         setlen(prim, 5);
         setcode(prim, 0x2A);
-        ot = D_800A32E4 + D_800A326C;
-        if (ot >= D_800A32E4 && ot < D_800A32E4 + 0x9FF) {
+        ot = gCurOt + D_800A326C;
+        if (ot >= gCurOt && ot < gCurOt + 0x9FF) {
             AddPrim(ot, prim);
         }
         prim++;
-        D_800A3374 = prim;
+        gNextPrim = prim;
     }
 }
 
 void func_80040D98(SVECTOR **v, u8 shade) {
-    POLY_F3 *prim = D_800A3374;
+    POLY_F3 *prim = gNextPrim;
     u32 *ot;
 
     if (RotNclip3(v[2], v[1], v[0], &prim->xy0, &prim->xy1, &prim->xy2, &D_800A2EFC, &D_800A326C, &D_800A3394) > 0) {
@@ -70,12 +70,12 @@ void func_80040D98(SVECTOR **v, u8 shade) {
             prim->b0 = shade;
             setlen(prim, 4);
             setcode(prim, 0x20);
-            ot = D_800A32E4 + D_800A326C;
-            if (ot >= D_800A32E4 && ot < D_800A32E4 + 0x9FF) {
+            ot = gCurOt + D_800A326C;
+            if (ot >= gCurOt && ot < gCurOt + 0x9FF) {
                 AddPrim(ot, prim);
             }
             prim++;
-            D_800A3374 = prim;
+            gNextPrim = prim;
         }
     }
 }
@@ -91,7 +91,7 @@ typedef struct {
 } LINE_F4;
 
 void func_80040E94(SVECTOR **v, s16 shade) {
-    LINE_F4 *prim = D_800A3374;
+    LINE_F4 *prim = gNextPrim;
     u32 *ot;
 
     D_800A326C = RotTransPers4(v[3], v[2], v[1], v[0], &prim->xy0, &prim->xy1, &prim->xy2, &prim->xy3, &D_800A2EFC, &D_800A3394);
@@ -110,12 +110,12 @@ void func_80040E94(SVECTOR **v, s16 shade) {
         setlen(prim, 6);
         setSemiTrans(prim, 1);
         prim->pad = 0x55555555;
-        ot = D_800A32E4 + D_800A326C;
-        if (ot >= D_800A32E4 && ot < D_800A32E4 + 0x9FF) {
+        ot = gCurOt + D_800A326C;
+        if (ot >= gCurOt && ot < gCurOt + 0x9FF) {
             AddPrim(ot, prim);
         }
         prim++;
-        D_800A3374 = prim;
+        gNextPrim = prim;
     }
 }
 
@@ -129,7 +129,7 @@ typedef struct {
 } LINE_F3;
 
 void func_80040FF4(SVECTOR **v, u8 shade) {
-    LINE_F3 *prim = D_800A3374;
+    LINE_F3 *prim = gNextPrim;
     u32 *ot;
 
     if (RotNclip3(v[2], v[1], v[0], &prim->xy0, &prim->xy1, &prim->xy2, &D_800A2EFC, &D_800A326C, &D_800A3394) > 0) {
@@ -142,12 +142,12 @@ void func_80040FF4(SVECTOR **v, u8 shade) {
             setlen(prim, 5);
             setcode(prim, 0x48);
             prim->pad = 0x55555555;
-            ot = D_800A32E4 + D_800A326C;
-            if (ot >= D_800A32E4 && ot < D_800A32E4 + 0x9FF) {
+            ot = gCurOt + D_800A326C;
+            if (ot >= gCurOt && ot < gCurOt + 0x9FF) {
                 AddPrim(ot, prim);
             }
             prim++;
-            D_800A3374 = prim;
+            gNextPrim = prim;
         }
     }
 }
@@ -162,7 +162,7 @@ typedef struct {
 void func_80041104(Unk80041104 *p) {
     Unk80041178List *list = D_801F7D28->list;
 
-    list->entries[list->count].id = D_800A317C->id;
+    list->entries[list->count].id = gCurTask->id;
     list->entries[list->count].obj = &p->sub;
     list->count++;
     p->sub.unk10 = 0;
@@ -176,7 +176,7 @@ void func_80041104(Unk80041104 *p) {
 void func_80041178(Unk80041178 *o) {
     Unk80041178List *list = D_801F7D28->list;
 
-    list->entries[list->count].id = D_800A317C->id;
+    list->entries[list->count].id = gCurTask->id;
     list->entries[list->count].obj = o;
     list->count++;
     o->unk2A = 0;
@@ -215,7 +215,7 @@ void func_8004121C(void) {
     s32 ang;
     s16 t;
 
-    list = (Unk80041178List *)D_800A317C->vals;
+    list = (Unk80041178List *)gCurTask->vals;
     if (list->count < 2) {
         list->count = 0;
         return;
@@ -284,7 +284,7 @@ void func_8004121C(void) {
 }
 
 void func_8004161C(SVECTOR *a, SVECTOR *b, s16 color) {
-    LINE_G2 *line = D_800A3374;
+    LINE_G2 *line = gNextPrim;
     SVECTOR d;
     s16 dx;
     s16 dz;
@@ -350,11 +350,11 @@ void func_8004161C(SVECTOR *a, SVECTOR *b, s16 color) {
     line->r1 = 0x40;
     line->g1 = 0x40;
     line->b1 = 0x40;
-    ot = D_800A32E4 + 12;
-    if (ot >= D_800A32E4 && ot < D_800A32E4 + 0x9FF) {
+    ot = gCurOt + 12;
+    if (ot >= gCurOt && ot < gCurOt + 0x9FF) {
         AddPrim(ot, line++);
     }
-    D_800A3374 = line;
+    gNextPrim = line;
 }
 
 void func_800418DC(void *file) {

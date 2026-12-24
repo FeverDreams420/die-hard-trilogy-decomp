@@ -109,7 +109,7 @@ void func_80058E74(void *arg0, void *arg1, Unk800584A4 *self) {
     func_80032344((Unk80032344 *)obj, 1);
     SetRotMatrix(&D_801FB868);
     SetTransMatrix(&D_801FB868);
-    prim = D_800A3374;
+    prim = gNextPrim;
     z = RotTransPers(&v, (s32 *)sxy, &D_800A2EFC, &D_800A3394) >> 1;
     D_800A326C = z - 20;
     if (D_800A326C > 8 && D_800A326C < 0x600) {
@@ -166,14 +166,14 @@ void func_80058E74(void *arg0, void *arg1, Unk800584A4 *self) {
             prim->b0 = b;
             prim->uv3 = u3;
             prim->code = (prim->code & ~1) | 2;
-            ot = &D_800A32E4[D_800A326C];
-            if (ot >= D_800A32E4 && ot < D_800A32E4 + 0x9FF) {
+            ot = &gCurOt[D_800A326C];
+            if (ot >= gCurOt && ot < gCurOt + 0x9FF) {
                 AddPrim(ot, prim);
             }
             prim++;
         }
     }
-    D_800A3374 = prim;
+    gNextPrim = prim;
     q->unk0 += 0x10;
     SetRotMatrix(&D_801C0B64);
     SetTransMatrix(&D_801C0B64);
@@ -473,7 +473,7 @@ typedef struct {
 } Unk8005A22C;
 
 void func_80059DB8(void) {
-    Unk8005A22C *d = (Unk8005A22C *)D_800A317C->vals;
+    Unk8005A22C *d = (Unk8005A22C *)gCurTask->vals;
     SVECTOR v[4];
     s32 sxy;
     Unk80059DB8_Prim *p;
@@ -505,7 +505,7 @@ void func_80059DB8(void) {
             }
         }
         D_800A326C = RotTransPers(&v[3], &sxy, &D_800A2EFC, &D_800A3394) >> 1;
-        p = D_800A3374;
+        p = gNextPrim;
         far = D_800A2A22 < D_800A326C ? -1 : 0;
         RotTransPers4(&v[3], &v[2], &v[1], &v[0], (s32 *)&p->x0, (s32 *)&p->x1, (s32 *)&p->x2, (s32 *)&p->x3,
                       &D_800A2EFC, &D_800A3394);
@@ -542,11 +542,11 @@ void func_80059DB8(void) {
                 p->b0 = c;
                 p->code |= 2;
             }
-            ot = D_800A32E4 + D_800A326C;
-            if (ot >= D_800A32E4 && ot < D_800A32E4 + 0x9FF) {
+            ot = gCurOt + D_800A326C;
+            if (ot >= gCurOt && ot < gCurOt + 0x9FF) {
                 AddPrim(ot, p++);
             }
-            D_800A3374 = p;
+            gNextPrim = p;
         }
     }
     if (d->unk104 != 0) {
@@ -663,7 +663,7 @@ void func_8005A42C(SVECTOR *pos, s32 arg1, s16 arg2) {
 }
 
 void func_8005A670(void) {
-    Unk8005A42C *d = (Unk8005A42C *)D_800A317C->vals;
+    Unk8005A42C *d = (Unk8005A42C *)gCurTask->vals;
     s16 sxy[2];
     Unk80059DB8_Prim *p;
     u8 *tex;
@@ -690,7 +690,7 @@ void func_8005A670(void) {
             d->vel[i].vx += d->out[i].vx;
             d->vel[i].vy += d->out[i].vy;
             d->vel[i].vz += d->out[i].vz;
-            p = D_800A3374;
+            p = gNextPrim;
             far = D_800A2A22 < D_800A326C ? -1 : 0;
             r = lerp12(D_800A33B4 * 10, d->unk148 * D_800A33B4, d->unk16A) / D_800A326C;
             d->angle[i] += d->unk128[i];
@@ -733,11 +733,11 @@ void func_8005A670(void) {
             }
             d->out[i].vy -= 4;
             if (D_800A326C > 8 && col > 0) {
-                ot = D_800A32E4 + D_800A326C;
-                if (ot >= D_800A32E4 && ot < D_800A32E4 + 0x9FF) {
+                ot = gCurOt + D_800A326C;
+                if (ot >= gCurOt && ot < gCurOt + 0x9FF) {
                     AddPrim(ot, p++);
                 }
-                D_800A3374 = p;
+                gNextPrim = p;
             }
         }
     }
@@ -844,7 +844,7 @@ void func_8005ABA8(Unk8005ABA8 *obj) {
     }
     obj->unkC0 = 0;
     if (obj->unk152 == 0) {
-        list->entries[list->count].id = D_800A317C->id;
+        list->entries[list->count].id = gCurTask->id;
         list->entries[list->count].obj = (Unk80041178 *)probe;
         list->count++;
     }

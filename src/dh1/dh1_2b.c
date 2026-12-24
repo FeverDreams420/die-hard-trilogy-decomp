@@ -57,7 +57,7 @@ typedef struct {
 } Unk8003E1D0;
 
 void func_8003E1D0(void) {
-    Unk8003E1D0 *obj = (Unk8003E1D0 *)D_800A317C->vals;
+    Unk8003E1D0 *obj = (Unk8003E1D0 *)gCurTask->vals;
     Unk8003E1D0_Model *m = &obj->model;
     s32 d, e;
 
@@ -91,7 +91,7 @@ void func_8003E1D0(void) {
         m->unk20 = D_801D70F0[38];
         obj->unkD4 = 0;
     }
-    D_800A317C->func = func_8003DB38;
+    gCurTask->func = func_8003DB38;
 }
 
 void func_8003E384(Unk80045164 *obj) {
@@ -150,7 +150,7 @@ void func_8003E490(void) {
     PadStop();
     StopPAD();
     func_80076F04();
-    func_800206CC();
+    flushICache();
     func_8006B188(1);
 }
 
@@ -176,9 +176,9 @@ void func_8003E4E8(void) {
     if (D_800A2F84 != 0) {
         D_800A2F84--;
         if (D_800A2F84 == 0) {
-            func_800206CC();
+            flushICache();
             D_800A2FA4 = 0;
-            D_800A317C->func = D_800A34A4;
+            gCurTask->func = D_800A34A4;
             return;
         }
     }
@@ -239,7 +239,7 @@ void func_8003E85C(void) {
     Unk8003E970 *data;
 
     D_800A2FFC = 0;
-    data = (Unk8003E970 *)D_800A317C->vals;
+    data = (Unk8003E970 *)gCurTask->vals;
     D_800A2F54 = 7;
     D_800A33E4 = D_800A310C;
     D_800A3154 = func_8001FE84(0x8400);
@@ -251,11 +251,11 @@ void func_8003E85C(void) {
     func_8003E77C(D_800A33E4, D_800A307C + 0x55);
     data->unk0 = 0;
     D_800A34A4 = func_8003F9F8;
-    D_800A317C->func = func_8003E4E8;
+    gCurTask->func = func_8003E4E8;
 }
 
 void func_8003E970(void) {
-    Unk8003E970 *data = (Unk8003E970 *)D_800A317C->vals;
+    Unk8003E970 *data = (Unk8003E970 *)gCurTask->vals;
     s16 *file = data->file;
     s16 end = *file;
     s16 done = 0;
@@ -272,7 +272,7 @@ void func_8003E970(void) {
     }
     data->next = end;
     if (done) {
-        D_800A317C->func = func_8003F9F8;
+        gCurTask->func = func_8003F9F8;
     }
 }
 
@@ -518,7 +518,7 @@ void func_8003F0E4(void) {
     u16 next;
     s16 done;
 
-    vals = (Unk8003F0E4_Vals *)D_800A317C->vals;
+    vals = (Unk8003F0E4_Vals *)gCurTask->vals;
     script = vals->script;
     D_800A301C = vals->index;
     left = 50;
@@ -642,7 +642,7 @@ void func_8003F0E4(void) {
     vals->script = script;
     vals->index = D_800A301C + 1;
     if (D_800A301C >= D_800A3074) {
-        D_800A317C->func = func_8003F9F8;
+        gCurTask->func = func_8003F9F8;
     }
 }
 
@@ -655,7 +655,7 @@ typedef struct {
 } Unk8003F9F8;
 
 void func_8003F9F8(void) {
-    Unk8003F9F8 *d = (Unk8003F9F8 *)D_800A317C->vals;
+    Unk8003F9F8 *d = (Unk8003F9F8 *)gCurTask->vals;
     s16 i;
 
     switch (d->step) {
@@ -674,12 +674,12 @@ void func_8003F9F8(void) {
         }
         d->unk2 = 0;
         d->unk24 = getPackEntry(D_800A33E4, 3);
-        D_800A317C->func = func_8003E970;
+        gCurTask->func = func_8003E970;
         break;
     case 3:
         func_8003E77C(D_800A33E4, D_800A307C + 0x6E);
         D_800A34A4 = func_8003F9F8;
-        D_800A317C->func = func_8003E4E8;
+        gCurTask->func = func_8003E4E8;
         break;
     case 4:
         func_8003EA9C(D_800A33E4);
@@ -705,7 +705,7 @@ void func_8003F9F8(void) {
         if (D_800A3074 != 0) {
             D_800A301C = 0;
             d->unk28 += 2;
-            D_800A317C->func = func_8003F0E4;
+            gCurTask->func = func_8003F0E4;
         }
         break;
     case 10:
@@ -739,7 +739,7 @@ void func_8003FCC8(void) {
 }
 
 void func_8003FD70(void) {
-    Unk8003FD70 *d = (Unk8003FD70 *)D_800A317C->vals;
+    Unk8003FD70 *d = (Unk8003FD70 *)gCurTask->vals;
     Unk8003FD70_Tex *e;
     u8 u, v;
     s16 i, j, k;
@@ -793,7 +793,7 @@ void func_8003FD70(void) {
     d->unk14 = e;
     d->unk2++;
     if (d->unk2 >= d->unk10) {
-        D_800A317C->func = func_8003F9F8;
+        gCurTask->func = func_8003F9F8;
     }
 }
 
@@ -820,7 +820,7 @@ typedef struct {
 } Unk80040010;
 
 void func_80040010(void *file) {
-    Unk80040010 *data = (Unk80040010 *)D_800A317C->vals;
+    Unk80040010 *data = (Unk80040010 *)gCurTask->vals;
     s16 i;
     s16 j;
 
@@ -836,7 +836,7 @@ void func_80040010(void *file) {
     data->unk2 = 0;
     data->unk6 = 0;
     data->unk14 = D_800A3154;
-    D_800A317C->func = func_80040160;
+    gCurTask->func = func_80040160;
     j = data->hdr->unkA << 4;
     for (i = 0; i < 16; i++) {
         if (data->map[j++] == 0xFFFF) {

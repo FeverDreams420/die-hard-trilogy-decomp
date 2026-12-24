@@ -1,6 +1,6 @@
 /* func_80029488: Draw one textured quad face f (POLY_FT4, code 0x2C, length 9) at
  * D_800A30A4: transform it with RotTransPers4_nom, link it into the
- * ordering table D_800A32E4 at the largest SZ >> 3, copy the four uv/clut/
+ * ordering table gCurOt at the largest SZ >> 3, copy the four uv/clut/
  * tpage words from D_800A3154 + f->tex and the colour word from D_800A2A34..
  *
  * Hand-written: it relies on RotTransPers4_nom leaving the first screen
@@ -49,8 +49,8 @@ glabel func_80029488
     addu       $v0, $t3, $zero
   .L80029510:
     sra        $v0, $v0, 3
-    lui        $v1, %hi(D_800A32E4)
-    lw         $v1, %lo(D_800A32E4)($v1)
+    lui        $v1, %hi(gCurOt)
+    lw         $v1, %lo(gCurOt)($v1)
     sll        $v0, $v0, 2
     addu       $v0, $v0, $v1
     lh         $t3, 0x10($t0)

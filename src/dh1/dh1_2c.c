@@ -14,7 +14,7 @@
 extern int lerp12(s32 a, s32 b, s32 t);
 
 void func_80040160(void) {
-    Unk8003FD70 *d = (Unk8003FD70 *)D_800A317C->vals;
+    Unk8003FD70 *d = (Unk8003FD70 *)gCurTask->vals;
     RECT rect;
     s16 levels[8] = {0xC00, 0x900, 0x600, 0, -0x200, -0x400, -0x600, -0x800};
     s16 n, i, j;
@@ -57,7 +57,7 @@ void func_80040160(void) {
     if (d->unk2 >= d->unk12) {
         d->unk2 = 0;
         SetFarColor(0x60, 0x60, 0x60);
-        D_800A317C->func = func_8003FD70;
+        gCurTask->func = func_8003FD70;
     }
 }
 
@@ -151,7 +151,7 @@ typedef struct {
 } Unk80040620;
 
 void func_80040620(void) {
-    Unk80040620 *obj = (Unk80040620 *)D_800A317C->vals;
+    Unk80040620 *obj = (Unk80040620 *)gCurTask->vals;
     u8 *item = D_800A3304 + 8;
     u32 *mode;
     u32 *ot;
@@ -249,14 +249,14 @@ void func_80040620(void) {
     SetRotMatrix(&D_801FB868);
     func_80070C9C(&D_801FB868, &D_801C1EC4);
     SetTransMatrix(&D_801FB868);
-    mode = D_800A3374;
+    mode = gNextPrim;
     SetDrawMode(mode, 1, 1, GetTPage(0, 1, 0, 0), 0);
-    ot = D_800A32E4 + 0x9FE;
-    if (ot >= D_800A32E4 && ot < D_800A32E4 + 0x9FF) {
+    ot = gCurOt + 0x9FE;
+    if (ot >= gCurOt && ot < gCurOt + 0x9FF) {
         AddPrim(ot, mode);
     }
     mode += 3;
-    D_800A3374 = mode;
+    gNextPrim = mode;
     do {
         t = *(u16 *)(item + 0x10) / 44U;
         if ((u8)t == obj->floor) {
