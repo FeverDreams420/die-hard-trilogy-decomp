@@ -9050,17 +9050,92 @@ void func_800401D0(void) {
     d[0xA7] = D_80097302;
 }
 
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_800401F0);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B580C);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5810);
-
 typedef struct {
     s16 unk0;
     s16 unk2;
     s32 unk4;
 } Unk800B6234;
+
+typedef struct {
+    u8 pad0[0x36];
+    s16 unk36;
+    u8 pad38[0x2C];
+} Unk800401F0_Row;
+
+extern u16 D_80097300;
+s16 func_8003FA90();
+typedef struct {
+    u8 pad0[8];
+    s16 unk8;
+    u8 padA[6];
+    VECTOR pos;
+    u8 pad20[0x40];
+    s16 unk60;
+    u8 pad62[0xEC];
+    u16 unk14E;
+    u8 pad150[0xA];
+    s16 unk15A;
+    s16 unk15C;
+    s16 unk15E;
+    u8 pad160[4];
+    void (*unk164)(void);
+    s16 pad168;
+    s16 unk16A;
+    u8 pad16C[0x5A];
+    s16 unk1C6;
+    u8 pad1C8[4];
+    s16 unk1CC;
+} Unk800401F0;
+
+void func_800401F0(void) {
+    Unk800401F0 *p = (Unk800401F0 *)D_800B604C->vals;
+    Unk800401F0_Row *row = (Unk800401F0_Row *)&D_80092480[p->unk8];
+    u8 c0[4] = { 0xFF, 0xFF, 0xFF, 0 };
+    u8 c1[4] = { 0x0, 0x0, 0xc8, 0x0 };
+    s16 a = func_8003FA90(p);
+    s32 d = func_80028A48(&p->pos, &D_801F76D0);
+
+    if (p->unk15C == ((Unk800B6234 *)D_800B6234)[p->unk15A].unk2 - 1) {
+        if (d < 0x80) {
+            p->unk164 = func_800401D0;
+            p->unk14E = 0;
+            p->unk16A = -1;
+        } else if (d < 4000) {
+            if (d < 0x200) {
+                p->unk14E = 0;
+                p->unk16A = -1;
+            }
+            a = func_80071B7C(0, row->unk36, d);
+            if (a < p->unk60) {
+                p->unk60 = a;
+            }
+        } else {
+            p->unk14E = 0;
+            p->unk16A = -1;
+        }
+    } else if (p->unk1C6 == 10) {
+        func_8003FC58(d, a);
+        p->unk14E = 0;
+    } else if ((s16)func_8003FC58(d, a) || p->unk60 < 0x400) {
+        p->unk14E |= D_80097300;
+    }
+    if (d < 0x5E8) {
+        p->unk15C++;
+        p->unk15E = 0;
+        p->unk1CC = 0;
+        if (p->unk15C == ((Unk800B6234 *)D_800B6234)[p->unk15A].unk2) {
+            p->unk15C--;
+            p->unk16A = -1;
+        }
+    } else {
+        if (++p->unk1CC > 300) {
+            if (p->unk15C != 0) {
+                p->unk15C--;
+            }
+            p->unk1CC = 0;
+        }
+    }
+}
 
 extern VECTOR D_801F76D0;
 extern u16 D_80097300;
