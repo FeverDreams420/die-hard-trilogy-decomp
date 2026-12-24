@@ -11474,7 +11474,71 @@ void func_80057734(SVECTOR *out, SVECTOR *base, SVECTOR *dir, s16 n) {
     out->vz = base->vz + ((dir->vz * k) >> 12);
 }
 
-INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_800577F8);
+typedef struct {
+    SVECTOR v0[30];
+    SVECTOR v1[30];
+    SVECTOR v2[30];
+    SVECTOR v3[30];
+    s16 unk3C0;
+} Unk800577F8;
+
+typedef struct {
+    SVECTOR *v[4];
+    u16 unk10;
+    u16 unk12;
+} Unk800577F8_Face;
+
+extern struct Task *D_801F7540[];
+
+void func_800577F8(SVECTOR *pos, Unk800577F8_Face *f) {
+    SVECTOR c;
+    SVECTOR d0;
+    SVECTOR d1;
+    SVECTOR d2;
+    SVECTOR d3;
+    Unk800577F8 *p = (Unk800577F8 *)D_801F7540[3]->vals;
+    s32 t;
+    s16 n;
+
+    if ((u32)D_801F7540[3] < 8) {
+        return;
+    }
+    if ((f->unk10 / 60U) >> 6 == 6) {
+        return;
+    }
+    t = f->unk12 & 0x3F;
+    if (t == 0x1C) {
+        return;
+    }
+    if (t == 0x1D) {
+        return;
+    }
+    if (t == 0x32) {
+        return;
+    }
+    if (t == 0x1E) {
+        return;
+    }
+    if (t == 0x2D) {
+        return;
+    }
+    c.vx = (f->v[0]->vx + f->v[1]->vx + f->v[2]->vx + f->v[3]->vx) >> 2;
+    c.vy = (f->v[0]->vy + f->v[1]->vy + f->v[2]->vy + f->v[3]->vy) >> 2;
+    c.vz = (f->v[0]->vz + f->v[1]->vz + f->v[2]->vz + f->v[3]->vz) >> 2;
+    func_800576D8(&c, f->v[0], &d0);
+    func_800576D8(&c, f->v[1], &d1);
+    func_800576D8(&c, f->v[2], &d2);
+    func_800576D8(&c, f->v[3], &d3);
+    n = p->unk3C0;
+    func_80057734(&p->v0[n], pos, &d0, 0x20);
+    func_80057734(&p->v1[n], pos, &d1, 0x20);
+    func_80057734(&p->v2[n], pos, &d2, 0x20);
+    func_80057734(&p->v3[n], pos, &d3, 0x20);
+    p->v0[n].pad = 0x30;
+    p->v1[n].pad = 0;
+    p->v2[n].pad = func_80025B40(p->unk3C0 - 4) % 30;
+    p->unk3C0 = (p->unk3C0 + 1) % 30;
+}
 
 INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_80057AB0);
 
