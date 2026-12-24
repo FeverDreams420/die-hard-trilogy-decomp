@@ -8,6 +8,7 @@
 #include "dh3/game.h"
 #include "dh3/engine/memcard.h"
 #include "dh3/engine/system.h"
+#include "dh3/ui/results.h"
 #include "dh3/ui/text.h"
 
 s32 func_80074910(s32);

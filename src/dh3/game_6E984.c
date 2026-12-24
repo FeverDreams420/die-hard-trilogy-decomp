@@ -5,6 +5,7 @@
 #include "dh3/game.h"
 #include "dh3/engine/system.h"
 #include "dh3/game_6E984.h"
+#include "dh3/ui/results.h"
 #include "dh3/ui/text.h"
 
 void func_8001F86C(void);

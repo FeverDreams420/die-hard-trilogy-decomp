@@ -5,6 +5,7 @@
 #include "dh3/game.h"
 #include "dh3/engine/system.h"
 #include "dh3/game_6995C.h"
+#include "dh3/ui/results.h"
 
 s32 func_80074910(s32);
 s32 func_80028648(VECTOR *a, VECTOR *b);

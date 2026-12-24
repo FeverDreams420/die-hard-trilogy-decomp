@@ -95,6 +95,8 @@ typedef struct {
     u8 unk1A;
 } Unk8015EB3C;
 
+#define ABS(x) ((x) < 0 ? -(x) : (x))
+
 typedef struct {
     u8 u0;
     u8 v0;
@@ -119,6 +121,14 @@ typedef struct {
 } Unk8018CDD4;
 
 typedef struct {
+    u16 unk0;
+    u16 unk2;
+    u8 pad4[4];
+    s16 unk8;
+    s16 unkA;
+} Unk800936C4;
+
+typedef struct {
     s16 unk0;
     s16 unk2;
 } Unk8003BA6C_Data;
@@ -141,6 +151,40 @@ typedef struct {
     u8 pad[0xF0];
     s16 unkF0;
 } Unk80077300;
+
+typedef struct {
+    s16 unk0;
+    s16 unk2;
+    s16 unk4;
+    u8 pad6[2];
+    s32 unk8;
+    s32 unkC;
+    s32 unk10;
+    s16 unk14;
+    s16 unk16;
+    u8 pad18[2];
+    s16 unk1A;
+    u16 unk1C;
+    u8 pad1E[0xA];
+    s16 unk28;
+    u8 unk2A;
+} Unk80048B74;
+
+typedef struct {
+    u16 prevId;
+    u16 id;
+    u8 pad4[2];
+    s16 unk6;
+    u32 prevTime;
+    u32 time;
+    u32 unk10;
+    u16 unk14;
+    u16 unk16;
+    u8 pad18[2];
+    u16 unk1A;
+    u16 unk1C;
+    u16 unk1E;
+} Anim;
 
 typedef struct {
     u8 pad0[0x1C];

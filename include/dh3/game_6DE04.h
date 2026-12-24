@@ -6,6 +6,7 @@
 #include "common.h"
 
 void func_8006DE04();
+void func_8006DE64(void);
 void func_8006E2C4(void);
 
 #endif /* DH3_GAME_6DE04_H */
