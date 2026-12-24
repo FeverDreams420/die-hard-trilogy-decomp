@@ -669,23 +669,6 @@ INCLUDE_ASM("asm/dh3/nonmatchings/psyq", v_wait);
 
 INCLUDE_ASM("asm/dh3/nonmatchings/psyq", ResetGraph);
 
-typedef struct {
-    u32 tag;
-    u32 code[15];
-} DR_ENV;
-
-typedef struct {
-    RECT clip;
-    s16 ofs[2];
-    RECT tw;
-    u16 tpage;
-    u8 dtd;
-    u8 dfe;
-    u8 isbg;
-    u8 r0, g0, b0;
-    DR_ENV dr_env;
-} DRAWENV;
-
 /* libgpu state at 0x8009FDD4, after the debug print function */
 typedef struct {
     u8 type;
