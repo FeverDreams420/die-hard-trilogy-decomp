@@ -15330,7 +15330,51 @@ void func_8006E838(void) {
     }
 }
 
-INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_8006E960);
+extern char D_80093868[];
+extern char *D_80097BE4[];
+extern char *func_8007891C(char *s);
+
+void func_8006E960(void) {
+    struct Task *t;
+    Unk8006E838 *p;
+
+    t = func_80072F2C(func_8006E838, sizeof(Unk8006E838));
+    if (t != NULL) {
+        p = (Unk8006E838 *)t->vals;
+        p->unkE = D_800B7430 + 1;
+        if (p->unkE < 10) {
+            func_8007891C(func_80078980(D_80093868))[0] = p->unkE + '0';
+            func_8007891C(func_80078980(D_80093868))[1] = '\0';
+        } else {
+            func_8007891C(func_80078980(D_80093868))[0] = p->unkE % 10 + '0';
+            func_8007891C(func_80078980(D_80093868))[1] = p->unkE / 10 + '0';
+        }
+        strcpy(p->unk12, func_80078980(D_80093868));
+        p->unk10 = 0x708;
+        p->unkC = 10;
+        p->unk6 = 0x5A;
+        p->unk4 = 0x258;
+        p->unk2 = 0x5A;
+        p->unk0 = 0x100;
+        p->unk32 = 30;
+        p->unk8 = 0x190;
+        p->unkA = 0x1000;
+    }
+    t = func_80072F2C(func_8006E838, sizeof(Unk8006E838));
+    if (t != NULL) {
+        p = (Unk8006E838 *)t->vals;
+        strcpy(p->unk12, func_80078980(D_80097BE4[D_800B7430]));
+        p->unk10 = 0x708;
+        p->unkC = 20;
+        p->unk6 = 0x8C;
+        p->unk4 = -0x64;
+        p->unk2 = 0x8C;
+        p->unk0 = 0x100;
+        p->unkA = 0x1000;
+        p->unk8 = 0x190;
+        p->unk32 = 20;
+    }
+}
 
 INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_8006EBA0);
 
