@@ -42,4 +42,6 @@ typedef struct {
     s16 x3, y3;
 } POLY_G4;
 
+void SetSprt(SPRT *p);
+
 #endif /* DH2_PRIM_H */
