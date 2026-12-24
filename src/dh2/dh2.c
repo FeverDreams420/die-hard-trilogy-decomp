@@ -6608,7 +6608,7 @@ extern s16 D_800B63C6;
 extern s16 D_800B7118;
 extern s16 D_800B6CF0;
 extern s32 D_800B6CC8;
-void func_800408FC(s32 mode, s32 i);
+void func_800408FC(s16 colour, s16 idx);
 
 void func_80040844(void) {
     s16 i;
@@ -6627,7 +6627,40 @@ void func_80040844(void) {
     } while (i--);
 }
 
-INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_800408FC);
+void func_800408FC(s16 colour, s16 idx) {
+    s16 sxy[2];
+    Unk800462F0_Mesh *mesh = &D_800B71B8[idx];
+    Unk800881B0 colours = D_800881B0;
+    LINE_G2 *prim = D_800B7140;
+    SVECTOR *pos;
+    s16 i;
+
+    for (i = 0; i < 15; i++) {
+        if (!(idx == D_800B6CF0 && i + 1 == D_800B63C8) && (mesh->unk108[i] == 0 || mesh->unk108[i + 1] == 0)) {
+            break;
+        }
+        func_8003E8A4(&mesh->v[i], &prim->x0);
+        func_8003E8A4(&mesh->v[i + 1], &prim->x1);
+        prim->r0 = colours.c[colour].c[0];
+        prim->g0 = colours.c[colour].c[1];
+        prim->b0 = colours.c[colour].c[2];
+        prim->r1 = colours.c[colour].c[0] >> 1;
+        prim->g1 = colours.c[colour].c[1] >> 1;
+        prim->b1 = colours.c[colour].c[2] >> 1;
+        SetLineG2(prim);
+        AddPrim(D_800B7018 + 20, prim++);
+        mesh->unk128[i] = 0;
+    }
+    D_800B7140 = prim;
+    pos = &mesh->v[i];
+    func_8003E8A4(pos, sxy);
+    if (D_800B63D0 != 0 && idx == D_800B6CF0) {
+        func_800405E4(sxy, 0xFF);
+        func_80040054(sxy, mesh->unk80[i].vy);
+    } else {
+        func_800405E4(sxy, 0x80);
+    }
+}
 
 typedef struct {
     s16 unk0;
@@ -15500,7 +15533,74 @@ void func_800702F0(Unk80070C08 *p) {
 
 INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_800705A0);
 
-INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_800707D8);
+void func_800707D8(void) {
+    Unk80070C08 *p = (Unk80070C08 *)D_800B6DE0->vals;
+    DVECTOR sxy;
+    s16 best = 0x2000;
+    s16 found = -1;
+    s16 i;
+    s32 dist;
+    s32 coord;
+
+    for (i = 0; i < p->unk88; i++) {
+        if (p->unkB4[i] == p->unkB0) {
+            found = i;
+            break;
+        }
+    }
+    if (found != -1) {
+        PushMatrix();
+        SetRotMatrix(&D_80169F78);
+        SetTransMatrix(&D_80169F78);
+        RotTransPers(&p->unk8[found], (s32 *)&sxy, &D_800B6A90, &D_800B7198);
+        PopMatrix();
+        if (sxy.vx < 0x20 || sxy.vx > D_800B70E8 - 0x20 || sxy.vy < 0x20 || sxy.vy > D_800B71C8 - 0x20) {
+            found = -1;
+        }
+    }
+    if (found == -1) {
+        p->unkB0 = -1;
+        for (i = 0; i < p->unk88; i++) {
+            if (p->unk8A[i] < best) {
+                best = p->unk8A[i];
+                found = i;
+            }
+        }
+    }
+    if (found != -1) {
+        p->unkB0 = p->unkB4[found];
+        p->unkF4.vx = (p->unk8 + found)->vx;
+        p->unkF4.vy = (p->unk8 + found)->vy;
+        p->unkF4.vz = (p->unk8 + found)->vz;
+        D_800B72E8.vx = (p->unk8 + found)->vx - p->unk0;
+        D_800B72E8.vy = (p->unk8 + found)->vy - p->unk2;
+        D_800B72E8.vz = (p->unk8 + found)->vz - p->unk4;
+        dist = func_80025998(&D_800B72E8);
+        if (dist < 0x140 || p->unkAA == 0) {
+            p->unk0 = (p->unk8 + found)->vx;
+            p->unk2 = (p->unk8 + found)->vy;
+            p->unk4 = (p->unk8 + found)->vz;
+        } else {
+            coord = p->unk0 + D_800B72E8.vx * 0x140 / dist;
+            p->unk0 = coord;
+            coord = p->unk2 + D_800B72E8.vy * 0x140 / dist;
+            p->unk2 = coord;
+            coord = p->unk4 + D_800B72E8.vz * 0x140 / dist;
+            p->unk4 = coord;
+        }
+        p->unkAA = func_80025570(p->unkAA, 0x1000, D_800B639E * 200);
+        p->unkAC = 0x10;
+    } else {
+        p->unkAA = 0;
+    }
+    if (p->unkAA != 0) {
+        func_800474F0(p, p->unkAA, 0x8FC, 0, p->unk8A[found]);
+        if (D_800B6B70 != 4) {
+            func_800702F0(p);
+        }
+    }
+    p->unk88 = 0;
+}
 
 void func_800707D8(void);
 

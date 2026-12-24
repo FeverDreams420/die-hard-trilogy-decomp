@@ -10,6 +10,11 @@ typedef struct {
     u8 c[4];
 } Color4;
 
+typedef struct {
+    Color4 c[6];
+} Unk800881B0;
+
+extern Unk800881B0 D_800881B0;
 extern char D_8009361C[];
 extern char D_8009380C[];
 extern char D_80093868[];

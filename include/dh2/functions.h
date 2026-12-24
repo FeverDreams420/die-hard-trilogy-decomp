@@ -15,6 +15,7 @@ typedef struct {
 } Unk8002A35C;
 
 void func_8001EB8C(void);
+void func_800474F0();
 void *func_8004F238();
 void func_80054C68(void);
 void func_80055A30(void);
