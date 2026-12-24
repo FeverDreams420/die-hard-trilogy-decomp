@@ -92,6 +92,7 @@ void func_800474F0(SVECTOR *pos, s16 a, s16 b, s16 c, s32 d);
 void func_8004D264(void);
 void func_8005D82C(s32 a, s16 x, s16 y, Unk8002A35C *pos, s32 scale, u8 *c0, u8 *c1, s32 otz);
 void func_800645F8(void);
+void func_800658EC(s16 id);
 void func_80066474(void);
 void func_800665B4(void);
 void func_80067138(void);
