@@ -8,11 +8,11 @@
 #include "dh1/object.h"
 
 extern u32 *gCurOt;
-extern PairOffsets D_800A2A88;
-extern s16 D_800A3224;
+extern PairOffsets gExplosiveModels;
+extern s16 gDrawOffscreen;
 
-void func_80031ED0(SVECTOR *pos, SVECTOR *rot, s16 color);
-void *func_8003219C(void *, void *);
-s32 func_80032344(ModelInst *obj, s16 mode);
+void drawSkeleton(SVECTOR *pos, SVECTOR *rot, s16 color);
+void *loadModel(void *, void *);
+s32 drawModel(ModelInst *obj, s16 mode);
 
 #endif /* DH1_OBJECT_SCENERY_H */

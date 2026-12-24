@@ -9,6 +9,6 @@
 extern SVECTOR gCameraPos;
 extern SVECTOR gCameraRot;
 
-void func_800403C8(void);
+void createFloorIntro(void);
 
 #endif /* DH1_LEVEL_FLOOR_INTRO_H */

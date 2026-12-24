@@ -29,12 +29,12 @@
 
 extern struct {
     u8 *model;
-} D_801D7130;
-extern u8 *D_801D71D8;
-void func_80034194(void);
-void func_800354B0();
+} gModel16;
+extern u8 *gModel58;
+void fallingPanelTask(void);
+void fallingFaceTask();
 
-INCLUDE_DATA("asm/dh1/nonmatchings/object/breakable", D_800806BC);
+INCLUDE_DATA("asm/dh1/nonmatchings/object/breakable", gBrokenPanelUvs);
 
 INCLUDE_DATA("asm/dh1/nonmatchings/object/breakable", D_800806C0);
 
@@ -42,8 +42,8 @@ INCLUDE_DATA("asm/dh1/nonmatchings/object/breakable", D_800806C4);
 
 INCLUDE_DATA("asm/dh1/nonmatchings/object/breakable", D_800806C8);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/object/breakable", D_8008073C);
-extern void *D_800A3154;
+INCLUDE_DATA("asm/dh1/nonmatchings/object/breakable", gBrokenPanelVerts);
+extern void *gTexInfo;
 
 /* A panel that tips over and breaks into eight quads on the floor. */
 typedef struct {
@@ -77,7 +77,7 @@ typedef struct {
     s16 stepZ;
 } FallingPanel;
 
-void func_80033918(LevelObject *obj, SVECTOR *push) {
+void breakWallPanel(LevelObject *obj, SVECTOR *push) {
     struct Task *task;
     FallingPanel *d;
     u8 *tex;
@@ -99,7 +99,7 @@ void func_80033918(LevelObject *obj, SVECTOR *push) {
     if (obj->active == 0) {
         return;
     }
-    task = createTask(func_80034194, 1, 0x354);
+    task = createTask(fallingPanelTask, 1, 0x354);
     if (task == NULL) {
         return;
     }
@@ -116,7 +116,7 @@ void func_80033918(LevelObject *obj, SVECTOR *push) {
     rowh = y >> 2;
     z1 = obj->part.panel.corner[2].vz;
     d->stepY = y >> 4;
-    base = (s32)D_800A3154;
+    base = (s32)gTexInfo;
     cx = (x0 + x1) / 2;
     cz = (z0 + z1) / 2;
     d->pos.vx = cx;
@@ -264,11 +264,11 @@ void func_80033918(LevelObject *obj, SVECTOR *push) {
     d->boxSize[2] = obj->box.d;
 }
 
-extern DVECTOR D_800806BC[8][4];
-extern DVECTOR D_8008073C[8][4];
+extern DVECTOR gBrokenPanelUvs[8][4];
+extern DVECTOR gBrokenPanelVerts[8][4];
 int abs(int);
 
-void func_80034194(void) {
+void fallingPanelTask(void) {
     FallingPanel *d = (FallingPanel *)gCurTask->vals;
     VECTOR out;
     s16 sxy[2];
@@ -310,18 +310,18 @@ void func_80034194(void) {
             if (hit) {
                 d->state++;
                 sound[0] = 0x1B;
-                sound[1] = func_80050974((SVECTOR *)d, 0x2000);
-                sound[2] = func_800508F0((SVECTOR *)d) * 4;
+                sound[1] = getSoundVolume((SVECTOR *)d, 0x2000);
+                sound[2] = getSoundPan((SVECTOR *)d) * 4;
                 sound[3] = 0x400;
                 sound[4] = 0;
                 sound[5] = 0;
-                func_8004FB78(sound);
-                func_80056ADC((SVECTOR *)d, 0x200);
+                playSound(sound);
+                addNoise((SVECTOR *)d, 0x200);
                 for (i = 0; i < 32; i += 4) {
-                    d->v[i].vx = D_8008073C[i >> 2][0].vx * d->stepX;
-                    d->v[i + 1].vx = D_8008073C[i >> 2][1].vx * d->stepX;
-                    d->v[i + 2].vx = D_8008073C[i >> 2][2].vx * d->stepX;
-                    d->v[i + 3].vx = D_8008073C[i >> 2][3].vx * d->stepX;
+                    d->v[i].vx = gBrokenPanelVerts[i >> 2][0].vx * d->stepX;
+                    d->v[i + 1].vx = gBrokenPanelVerts[i >> 2][1].vx * d->stepX;
+                    d->v[i + 2].vx = gBrokenPanelVerts[i >> 2][2].vx * d->stepX;
+                    d->v[i + 3].vx = gBrokenPanelVerts[i >> 2][3].vx * d->stepX;
                 }
             }
         } else {
@@ -341,17 +341,17 @@ void func_80034194(void) {
             if (hit) {
                 d->state++;
                 sound[0] = 0x1B;
-                sound[1] = func_80050974((SVECTOR *)d, 0x2000);
-                sound[2] = func_800508F0((SVECTOR *)d) * 4;
+                sound[1] = getSoundVolume((SVECTOR *)d, 0x2000);
+                sound[2] = getSoundPan((SVECTOR *)d) * 4;
                 sound[3] = 0x400;
                 sound[4] = 0;
                 sound[5] = 0;
-                func_8004FB78(sound);
+                playSound(sound);
                 for (i = 0; i < 32; i += 4) {
-                    d->v[i].vz = D_8008073C[i >> 2][0].vx * d->stepZ;
-                    d->v[i + 1].vz = D_8008073C[i >> 2][1].vx * d->stepZ;
-                    d->v[i + 2].vz = D_8008073C[i >> 2][2].vx * d->stepZ;
-                    d->v[i + 3].vz = D_8008073C[i >> 2][3].vx * d->stepZ;
+                    d->v[i].vz = gBrokenPanelVerts[i >> 2][0].vx * d->stepZ;
+                    d->v[i + 1].vz = gBrokenPanelVerts[i >> 2][1].vx * d->stepZ;
+                    d->v[i + 2].vz = gBrokenPanelVerts[i >> 2][2].vx * d->stepZ;
+                    d->v[i + 3].vz = gBrokenPanelVerts[i >> 2][3].vx * d->stepZ;
                 }
             }
         }
@@ -359,44 +359,44 @@ void func_80034194(void) {
             u = d->uv[0][0];
             v = d->uv[0][1];
             for (i = 0; i < 32; i += 4) {
-                d->v[i].vy = D_8008073C[i >> 2][0].vy * d->stepY;
-                d->v[i + 1].vy = D_8008073C[i >> 2][1].vy * d->stepY;
-                d->v[i + 2].vy = D_8008073C[i >> 2][2].vy * d->stepY;
-                d->v[i + 3].vy = D_8008073C[i >> 2][3].vy * d->stepY;
-                d->uv[i][0] = u + D_800806BC[i >> 2][0].vx;
-                d->uv[i][1] = v + D_800806BC[i >> 2][0].vy;
-                d->uv[i + 1][0] = u + D_800806BC[i >> 2][1].vx;
-                d->uv[i + 1][1] = v + D_800806BC[i >> 2][1].vy;
-                d->uv[i + 2][0] = u + D_800806BC[i >> 2][2].vx;
-                d->uv[i + 2][1] = v + D_800806BC[i >> 2][2].vy;
-                d->uv[i + 3][0] = u + D_800806BC[i >> 2][3].vx;
-                d->uv[i + 3][1] = v + D_800806BC[i >> 2][3].vy;
+                d->v[i].vy = gBrokenPanelVerts[i >> 2][0].vy * d->stepY;
+                d->v[i + 1].vy = gBrokenPanelVerts[i >> 2][1].vy * d->stepY;
+                d->v[i + 2].vy = gBrokenPanelVerts[i >> 2][2].vy * d->stepY;
+                d->v[i + 3].vy = gBrokenPanelVerts[i >> 2][3].vy * d->stepY;
+                d->uv[i][0] = u + gBrokenPanelUvs[i >> 2][0].vx;
+                d->uv[i][1] = v + gBrokenPanelUvs[i >> 2][0].vy;
+                d->uv[i + 1][0] = u + gBrokenPanelUvs[i >> 2][1].vx;
+                d->uv[i + 1][1] = v + gBrokenPanelUvs[i >> 2][1].vy;
+                d->uv[i + 2][0] = u + gBrokenPanelUvs[i >> 2][2].vx;
+                d->uv[i + 2][1] = v + gBrokenPanelUvs[i >> 2][2].vy;
+                d->uv[i + 3][0] = u + gBrokenPanelUvs[i >> 2][3].vx;
+                d->uv[i + 3][1] = v + gBrokenPanelUvs[i >> 2][3].vy;
                 d->puffLight[i >> 2] = 1;
             }
         }
     }
     PushMatrix();
-    LoadAverageShort12((SVECTOR *)d, &gCameraPos, 0x1000, -0x1000, &D_800A349C);
-    ApplyMatrix(&D_801C0B64, &D_800A349C, &D_801C1EC4);
-    RotMatrix(&d->rot, &D_801FB868);
-    ApplyMatrix(&D_801FB868, &d->v[1], &out);
-    MulMatrix2(&D_801C0B64, &D_801FB868);
-    SetRotMatrix(&D_801FB868);
-    func_80070C9C(&D_801FB868, &D_801C1EC4);
-    SetTransMatrix(&D_801FB868);
+    LoadAverageShort12((SVECTOR *)d, &gCameraPos, 0x1000, -0x1000, &gRelPos);
+    ApplyMatrix(&gViewMatrix, &gRelPos, &gTempVec);
+    RotMatrix(&d->rot, &gTempMatrix);
+    ApplyMatrix(&gTempMatrix, &d->v[1], &out);
+    MulMatrix2(&gViewMatrix, &gTempMatrix);
+    SetRotMatrix(&gTempMatrix);
+    TransMatrix(&gTempMatrix, &gTempVec);
+    SetTransMatrix(&gTempMatrix);
     if (d->state == 1) {
         a = abs(d->rot.vx);
         b = abs(d->rot.vz);
         sum = a + b;
         if (sum < 0x300) {
-            D_800A34B4.vx = out.vx + d->pos.vx;
+            gTempPos.vx = out.vx + d->pos.vx;
             if (sum < 0x100) {
-                D_800A34B4.vy = d->pos.vy - (0x100 - (a + b)) * 4;
+                gTempPos.vy = d->pos.vy - (0x100 - (a + b)) * 4;
             } else {
-                D_800A34B4.vy = d->pos.vy;
+                gTempPos.vy = d->pos.vy;
             }
-            D_800A34B4.vz = out.vz + d->pos.vz;
-            func_80036DE8(&D_800A34B4, 0, 0, 4);
+            gTempPos.vz = out.vz + d->pos.vz;
+            addBlastCell(&gTempPos, 0, 0, 4);
         }
     }
     p = gNextPrim;
@@ -404,15 +404,15 @@ void func_80034194(void) {
         if (d->shown[i >> 2] == 0) {
             continue;
         }
-        D_800A326C = RotTransPers4(&d->v[i], &d->v[i + 1], &d->v[i + 2], &d->v[i + 3],
+        gOtz = RotTransPers4(&d->v[i], &d->v[i + 1], &d->v[i + 2], &d->v[i + 3],
                                    (s32 *)&p->x0, (s32 *)&p->x1, (s32 *)&p->x2, (s32 *)&p->x3,
-                                   &D_800A2EFC, &D_800A3394);
-        D_800A326C = gteMaxSz4();
-        if (D_800A326C < 8 || D_800A326C >= 0x9FF) {
+                                   &gGteP, &gGteFlag);
+        gOtz = gteMaxSz4();
+        if (gOtz < 8 || gOtz >= 0x9FF) {
             continue;
         }
         tex = (u8 *)d->tex;
-        tex += (u32)D_800A3154;
+        tex += (u32)gTexInfo;
         *(u32 *)&p->u1 = *(u32 *)(tex + 4);
         p->u0 = d->uv[i][0];
         p->v0 = d->uv[i][1];
@@ -423,8 +423,8 @@ void func_80034194(void) {
         p->u3 = d->uv[i + 3][0];
         p->v3 = d->uv[i + 3][1];
         p->clut = ((u16 *)tex)[(d->clut >> 8) + 14];
-        if (D_800A326C > D_800A2A22) {
-            c = (0x100 - (D_800A326C - D_800A2A22)) >> 1;
+        if (gOtz > gFogStart) {
+            c = (0x100 - (gOtz - gFogStart)) >> 1;
             if (c > 0x80) {
                 c = 0x80;
             }
@@ -437,7 +437,7 @@ void func_80034194(void) {
             p->b0 = c;
             setlen(p, 9);
             setcode(p, 0x2C);
-            ot = gCurOt + D_800A326C;
+            ot = gCurOt + gOtz;
             if (ot >= gCurOt && ot < gCurOt + 0x9FF) {
                 AddPrim(ot, p);
             }
@@ -448,11 +448,11 @@ void func_80034194(void) {
         if (d->puffLight[i] <= 0x80) {
             continue;
         }
-        D_800A326C = RotTransPers(&d->puff[i], (s32 *)sxy, &D_800A2EFC, &D_800A3394) >> 1;
-        if (D_800A326C < 8 || D_800A326C >= 0x9FF) {
+        gOtz = RotTransPers(&d->puff[i], (s32 *)sxy, &gGteP, &gGteFlag) >> 1;
+        if (gOtz < 8 || gOtz >= 0x9FF) {
             continue;
         }
-        base = (u8 *)D_800A3154;
+        base = (u8 *)gTexInfo;
         *(u16 *)&p->u0 = *(u16 *)(base + 0xBDC);
         *(u32 *)&p->u1 = *(u32 *)(base + 0xBF0);
         *(u16 *)&p->u2 = *(u16 *)(base + 0xBE4);
@@ -460,20 +460,20 @@ void func_80034194(void) {
         p->clut = *(u16 *)(base + 0xBFE);
         size = (d->puffLight[i] - 0x80) >> 1;
         ofs = 0x28 - (size >> 1);
-        p->x0 = sxy[0] - ofs + (D_801C0B44[i] >> 4);
-        p->y0 = sxy[1] - ofs + (D_801C0B44[i + 1] >> 4);
-        p->x1 = sxy[0] + ofs + (D_801C0B44[i + 2] >> 4);
-        p->y1 = sxy[1] - ofs + (D_801C0B44[i + 3] >> 4);
-        p->x2 = sxy[0] - ofs + (D_801C0B44[i + 4] >> 4);
-        p->y2 = sxy[1] + ofs + (D_801C0B44[i + 5] >> 4);
-        p->x3 = sxy[0] + ofs + (D_801C0B44[i + 6] >> 4);
-        p->y3 = sxy[1] + ofs + (D_801C0B44[i + 7] >> 4);
+        p->x0 = sxy[0] - ofs + (gWobble[i] >> 4);
+        p->y0 = sxy[1] - ofs + (gWobble[i + 1] >> 4);
+        p->x1 = sxy[0] + ofs + (gWobble[i + 2] >> 4);
+        p->y1 = sxy[1] - ofs + (gWobble[i + 3] >> 4);
+        p->x2 = sxy[0] - ofs + (gWobble[i + 4] >> 4);
+        p->y2 = sxy[1] + ofs + (gWobble[i + 5] >> 4);
+        p->x3 = sxy[0] + ofs + (gWobble[i + 6] >> 4);
+        p->y3 = sxy[1] + ofs + (gWobble[i + 7] >> 4);
         p->r0 = size;
         p->g0 = size;
         p->b0 = size;
         setlen(p, 9);
         setcode(p, 0x2E);
-        ot = gCurOt + D_800A326C;
+        ot = gCurOt + gOtz;
         if (ot >= gCurOt && ot < gCurOt + 0x9FF) {
             AddPrim(ot, p);
         }
@@ -570,7 +570,7 @@ typedef struct {
     s16 state; /* 1 landed */
 } FallingFace;
 
-void func_8003516C(LevelObject *obj) {
+void shedFace(LevelObject *obj) {
     FallingFace *d;
     ShedFaces *faces;
     struct Task *task;
@@ -584,7 +584,7 @@ void func_8003516C(LevelObject *obj) {
     if (obj->part.shed.left == 0 || obj->part.shed.timer != 0) {
         return;
     }
-    task = createTask(func_800354B0, 1, 0x94);
+    task = createTask(fallingFaceTask, 1, 0x94);
     if (task == NULL) {
         return;
     }
@@ -654,26 +654,26 @@ void func_8003516C(LevelObject *obj) {
     d->state = 0;
 }
 
-void func_800354B0(void) {
+void fallingFaceTask(void) {
     FallingFace *obj = (FallingFace *)gCurTask->vals;
     ModelFace tri;
     s16 i;
 
     PushMatrix();
-    LoadAverageShort12(&obj->pos, &gCameraPos, 0x1000, -0x1000, &D_800A349C);
-    ApplyMatrix(&D_801C0B64, &D_800A349C, &D_801C1EC4);
-    RotMatrix(&obj->rot, &D_801FB868);
-    ScaleMatrix(&D_801FB868, &obj->scale);
-    MulMatrix2(&D_801C0B64, &D_801FB868);
-    SetRotMatrix(&D_801FB868);
-    func_80070C9C(&D_801FB868, &D_801C1EC4);
-    SetTransMatrix(&D_801FB868);
+    LoadAverageShort12(&obj->pos, &gCameraPos, 0x1000, -0x1000, &gRelPos);
+    ApplyMatrix(&gViewMatrix, &gRelPos, &gTempVec);
+    RotMatrix(&obj->rot, &gTempMatrix);
+    ScaleMatrix(&gTempMatrix, &obj->scale);
+    MulMatrix2(&gViewMatrix, &gTempMatrix);
+    SetRotMatrix(&gTempMatrix);
+    TransMatrix(&gTempMatrix, &gTempVec);
+    SetTransMatrix(&gTempMatrix);
     tri.v[0] = &obj->v[0];
     tri.v[1] = &obj->v[1];
     tri.v[2] = &obj->v[2];
     tri.tex = obj->tex;
     tri.flags = obj->flags;
-    D_8007FFB4(&tri);
+    gFarFaceFunc6(&tri);
     PopMatrix();
 
     if (obj->state != 1) {
@@ -748,8 +748,8 @@ void func_800354B0(void) {
     }
 }
 
-void func_800358F0(LevelObject *obj, s16 type, s32 dir) {
-    PairOffsets tbl = D_800A2A88;
+void initExplosive(LevelObject *obj, s16 type, s32 dir) {
+    PairOffsets tbl = gExplosiveModels;
     Explosive *s;
     LevelObject *b;
     s16 k;
@@ -780,8 +780,8 @@ void func_800358F0(LevelObject *obj, s16 type, s32 dir) {
     obj->scale.vx = b->scale.vx = 0x3000;
     obj->scale.vy = b->scale.vy = 0x3000;
     obj->scale.vz = b->scale.vz = 0x3000;
-    obj->model = D_801D70F0[tbl.v[k]];
-    b->model = D_801D70F0[59];
+    obj->model = gModels[tbl.v[k]];
+    b->model = gModels[59];
     obj->box.x = b->box.x = obj->pos.vx;
     obj->box.y = b->box.y = obj->pos.vy;
     obj->box.z = b->box.z = obj->pos.vz;
@@ -797,25 +797,25 @@ void func_800358F0(LevelObject *obj, s16 type, s32 dir) {
     b->box.h = 0x100;
     b->box.d = 0x180;
     b->box.y += obj->box.h;
-    if (D_800A2FFC == 0) {
-        D_800A301C++;
-        D_800A3074++;
+    if (gReuseLevel == 0) {
+        gLevelObjectIndex++;
+        gLevelObjectCount++;
     }
     r = obj->rot.vy;
-    sn = D_800854C0[r & 0xFFF];
-    cs = D_800854C0[(r + 0x400) & 0xFFF];
+    sn = gSinTable[r & 0xFFF];
+    cs = gSinTable[(r + 0x400) & 0xFFF];
     b->type = 0xFFFF;
     b->box.x -= (sn * 128) >> 12;
     b->box.z -= (cs * 128) >> 12;
 }
 
-void func_80035B38(void *arg0, void *arg1, GridCell *self) {
-    LevelObject *obj = &D_800A3564[self->object];
+void updateExplosive(s32 cellX, s32 cellZ, GridCell *self) {
+    LevelObject *obj = &gLevelObjects[self->object];
     Explosive *sub;
     LevelObject *b;
     s32 params[6];
-    PairOffsets ta = D_800A2A88;
-    PairOffsets tb = D_800A2A90;
+    PairOffsets ta = gExplosiveModels;
+    PairOffsets tb = gExplosiveWrecks;
     SVECTOR sv;
     SVECTOR *pos;
 
@@ -824,7 +824,7 @@ void func_80035B38(void *arg0, void *arg1, GridCell *self) {
     if (obj->active == 0) {
         return;
     }
-    func_80032344((ModelInst *)obj, 1);
+    drawModel((ModelInst *)obj, 1);
     if (obj->box.damage < 0) {
         obj->box.damage = 0;
     }
@@ -845,8 +845,8 @@ void func_80035B38(void *arg0, void *arg1, GridCell *self) {
         }
         obj->box.damage = 0;
         b->box.damage = 0;
-        func_80042538(&obj->box);
-        func_80042538(&b->box);
+        addDynamicCollider(&obj->box);
+        addDynamicCollider(&b->box);
         break;
     case 1:
     case 6:
@@ -856,57 +856,57 @@ void func_80035B38(void *arg0, void *arg1, GridCell *self) {
         } else {
             sub->state++;
         }
-        func_80042538(&obj->box);
-        func_80042538(&b->box);
+        addDynamicCollider(&obj->box);
+        addDynamicCollider(&b->box);
         break;
     case 2:
     case 7:
     case 12:
         (s16)randRange(0x40);
-        func_8004ACD4((SVECTOR *)obj);
+        createExplosion((SVECTOR *)obj);
         params[0] = (s16)randRange(3) + 16;
-        params[1] = func_80050974((SVECTOR *)obj, 0x3FFF);
+        params[1] = getSoundVolume((SVECTOR *)obj, 0x3FFF);
         if (params[1] < 0x2800) {
             params[1] = 0x2800;
         }
-        params[2] = func_800508F0((SVECTOR *)obj) * 4;
+        params[2] = getSoundPan((SVECTOR *)obj) * 4;
         params[3] = 0x400 - (s16)randRange(0x180);
         params[4] = 0;
         params[5] = 0;
-        func_8004FB78(params);
+        playSound(params);
         params[0] = 0x15;
-        params[1] = func_80050974((SVECTOR *)obj, 0x3FFF);
+        params[1] = getSoundVolume((SVECTOR *)obj, 0x3FFF);
         if (params[1] < 0x2800) {
             params[1] = 0x2800;
         }
-        params[2] = func_800508F0((SVECTOR *)obj) * 4;
+        params[2] = getSoundPan((SVECTOR *)obj) * 4;
         params[3] = 0x200;
         params[4] = 0;
         params[5] = 0;
-        func_8004FB78(params);
+        playSound(params);
         (s16)randRange(0x40);
         sub->timer = 4;
-        D_800A2A1A += 10;
-        func_8003768C((SVECTOR *)obj, 0);
-        func_80056ADC((SVECTOR *)obj, 0x1200);
+        gCameraShake += 10;
+        createBlast((SVECTOR *)obj, 0);
+        addNoise((SVECTOR *)obj, 0x1200);
         if (sub->state == 2) {
             if ((s16)randRange(20) < 16) {
-                func_8004F364((SVECTOR *)obj, obj);
+                createFire((SVECTOR *)obj, obj);
             } else {
-                func_8004FA1C((SVECTOR *)obj);
+                createPlume((SVECTOR *)obj);
             }
-            obj->model = D_801D70F0[tb.v[sub->type]];
-            func_8004DA48(obj, &obj->rot.vx, ta.v[sub->type], 0, 0x40, 0, 0x1000, 0x20, 0);
+            obj->model = gModels[tb.v[sub->type]];
+            createDebris(obj, &obj->rot.vx, ta.v[sub->type], 0, 0x40, 0, 0x1000, 0x20, 0);
             pos = &obj->rot;
-            func_8004DA48(obj, pos, ta.v[sub->type], 0, 0x80, 0, 0x1000, 0x18, 0);
-            func_8004DA48(obj, pos, ta.v[sub->type], 0, 0xC0, 0, 0x1000, 0x20, 0x200);
+            createDebris(obj, pos, ta.v[sub->type], 0, 0x80, 0, 0x1000, 0x18, 0);
+            createDebris(obj, pos, ta.v[sub->type], 0, 0xC0, 0, 0x1000, 0x20, 0x200);
         } else if (sub->state == 7) {
-            obj->model = D_801D723C[0];
-            func_8004DA48(obj, &obj->rot.vx, tb.v[sub->type], 0, 0x40, 0, 0x1000, 0x20, 0);
-            func_8004DA48(obj, &obj->rot.vx, tb.v[sub->type], 0, 0x80, 0, 0x1000, 0x18, 0);
-            func_8004DA48(obj, &obj->rot.vx, tb.v[sub->type], 0, 0xC0, 0, 0x1000, 0x20, 0x200);
+            obj->model = gMuzzleFlashModels[0];
+            createDebris(obj, &obj->rot.vx, tb.v[sub->type], 0, 0x40, 0, 0x1000, 0x20, 0);
+            createDebris(obj, &obj->rot.vx, tb.v[sub->type], 0, 0x80, 0, 0x1000, 0x18, 0);
+            createDebris(obj, &obj->rot.vx, tb.v[sub->type], 0, 0xC0, 0, 0x1000, 0x20, 0x200);
         } else {
-            func_8004DE24((ModelInst *)obj, 100);
+            shatterModel((ModelInst *)obj, 100);
             obj->active = 0;
         }
         sub->state++;
@@ -926,8 +926,8 @@ void func_80035B38(void *arg0, void *arg1, GridCell *self) {
     case 14:
         obj->box.damage = 0;
         b->box.damage = 0;
-        func_80042538(&obj->box);
-        func_80042538(&b->box);
+        addDynamicCollider(&obj->box);
+        addDynamicCollider(&b->box);
         if (sub->timer != 0) {
             sub->timer--;
         } else {
@@ -936,13 +936,13 @@ void func_80035B38(void *arg0, void *arg1, GridCell *self) {
         }
         return;
     case 15:
-        func_80042538(&obj->box);
-        func_80042538(&b->box);
+        addDynamicCollider(&obj->box);
+        addDynamicCollider(&b->box);
         break;
     }
 }
 
-void func_800360C8(LevelObject *obj, s32 unused, s32 angle) {
+void initBigExplosive(LevelObject *obj, s32 unused, s32 angle) {
     obj->pos.vy = 0x480;
     obj->rot.vx = 0;
     obj->rot.vy = angle << 9;
@@ -961,20 +961,20 @@ void func_800360C8(LevelObject *obj, s32 unused, s32 angle) {
     obj->box.x = obj->pos.vx;
     obj->box.y = obj->pos.vy;
     obj->box.z = obj->pos.vz;
-    obj->model = D_801D7130.model;
+    obj->model = gModel16.model;
     obj->part.explosive.state = 0;
     obj->part.explosive.damage = 0;
 }
 
-void func_8003614C(void *arg0, void *arg1, GridCell *self) {
-    LevelObject *obj = &D_800A3564[self->object];
+void updateBigExplosive(s32 cellX, s32 cellZ, GridCell *self) {
+    LevelObject *obj = &gLevelObjects[self->object];
     Explosive *st = &obj->part.explosive;
     s32 params[6];
 
     if (obj->active == 0) {
         return;
     }
-    func_80032344((ModelInst *)obj, 1);
+    drawModel((ModelInst *)obj, 1);
     if (obj->box.damage < 0) {
         obj->box.damage = 0;
     }
@@ -990,7 +990,7 @@ void func_8003614C(void *arg0, void *arg1, GridCell *self) {
             }
         }
         obj->box.damage = 0;
-        func_80042538(&obj->box);
+        addDynamicCollider(&obj->box);
         break;
     case 1:
     case 6:
@@ -1000,55 +1000,55 @@ void func_8003614C(void *arg0, void *arg1, GridCell *self) {
         } else {
             st->state++;
         }
-        func_80042538(&obj->box);
+        addDynamicCollider(&obj->box);
         break;
     case 2:
     case 7:
     case 12:
         randRange(0x40);
-        func_8004ACD4((SVECTOR *)obj);
+        createExplosion((SVECTOR *)obj);
         params[0] = (s16)randRange(3) + 16;
-        params[1] = func_80050974((SVECTOR *)obj, 0x3FFF);
+        params[1] = getSoundVolume((SVECTOR *)obj, 0x3FFF);
         if (params[1] < 0x2800) {
             params[1] = 0x2800;
         }
-        params[2] = func_800508F0((SVECTOR *)obj) * 4;
+        params[2] = getSoundPan((SVECTOR *)obj) * 4;
         params[3] = 0x400 - (s16)randRange(0x180);
         params[4] = 0;
         params[5] = 0;
-        func_8004FB78(params);
+        playSound(params);
         params[0] = 0x15;
-        params[1] = func_80050974((SVECTOR *)obj, 0x3FFF);
+        params[1] = getSoundVolume((SVECTOR *)obj, 0x3FFF);
         if (params[1] < 0x2800) {
             params[1] = 0x2800;
         }
-        params[2] = func_800508F0((SVECTOR *)obj) * 4;
+        params[2] = getSoundPan((SVECTOR *)obj) * 4;
         params[3] = 0x200;
         params[4] = 0;
         params[5] = 0;
-        func_8004FB78(params);
+        playSound(params);
         randRange(0x40);
         st->timer = 4;
-        D_800A2A1A += 10;
-        func_8003768C((SVECTOR *)obj, 0);
-        func_80056ADC((SVECTOR *)obj, 0x1200);
+        gCameraShake += 10;
+        createBlast((SVECTOR *)obj, 0);
+        addNoise((SVECTOR *)obj, 0x1200);
         if (st->state == 2) {
             if ((s16)randRange(20) < 16) {
-                func_8004F364((SVECTOR *)obj, obj);
+                createFire((SVECTOR *)obj, obj);
             } else {
-                func_8004FA1C((SVECTOR *)obj);
+                createPlume((SVECTOR *)obj);
             }
-            obj->model = D_801D7238;
-            func_8004DA48(obj, &obj->rot.vx, 0x10, 0, 0x40, 0, 0x2000, 0x20, 0);
-            func_8004DA48(obj, &obj->rot.vx, 0x10, 0, 0x80, 0, 0x2000, 0x18, 0);
-            func_8004DA48(obj, &obj->rot.vx, 0x10, 0, 0xC0, 0, 0x2000, 0x20, 0x200);
+            obj->model = gModel82;
+            createDebris(obj, &obj->rot.vx, 0x10, 0, 0x40, 0, 0x2000, 0x20, 0);
+            createDebris(obj, &obj->rot.vx, 0x10, 0, 0x80, 0, 0x2000, 0x18, 0);
+            createDebris(obj, &obj->rot.vx, 0x10, 0, 0xC0, 0, 0x2000, 0x20, 0x200);
         } else if (st->state == 7) {
-            obj->model = D_801D71D8;
-            func_8004DA48(obj, &obj->rot.vx, 0x52, 0, 0x40, 0, 0x2000, 0x20, 0);
-            func_8004DA48(obj, &obj->rot.vx, 0x52, 0, 0x80, 0, 0x2000, 0x18, 0);
-            func_8004DA48(obj, &obj->rot.vx, 0x52, 0, 0xC0, 0, 0x2000, 0x20, 0x200);
+            obj->model = gModel58;
+            createDebris(obj, &obj->rot.vx, 0x52, 0, 0x40, 0, 0x2000, 0x20, 0);
+            createDebris(obj, &obj->rot.vx, 0x52, 0, 0x80, 0, 0x2000, 0x18, 0);
+            createDebris(obj, &obj->rot.vx, 0x52, 0, 0xC0, 0, 0x2000, 0x20, 0x200);
         } else {
-            func_8004DE24((ModelInst *)obj, 100);
+            shatterModel((ModelInst *)obj, 100);
             obj->active = 0;
         }
         st->state++;
@@ -1067,7 +1067,7 @@ void func_8003614C(void *arg0, void *arg1, GridCell *self) {
     case 9:
     case 14:
         obj->box.damage = 0;
-        func_80042538(&obj->box);
+        addDynamicCollider(&obj->box);
         if (st->timer != 0) {
             st->timer--;
         } else {
@@ -1076,12 +1076,12 @@ void func_8003614C(void *arg0, void *arg1, GridCell *self) {
         }
         return;
     case 15:
-        func_80042538(&obj->box);
+        addDynamicCollider(&obj->box);
         break;
     }
 }
 
-void func_800365C0(LevelObject *p, s16 type) {
+void initProp(LevelObject *p, s16 type) {
     s16 idx;
 
     p->pos.vy = 0x400;
@@ -1097,11 +1097,11 @@ void func_800365C0(LevelObject *p, s16 type) {
     if (idx < 92 || idx > 102) {
         idx = 0;
     }
-    p->model = D_801D70F0[idx];
+    p->model = gModels[idx];
 }
 
-void func_80036644(void *arg0, void *arg1, GridCell *self) {
-    func_80032344((ModelInst *)&D_800A3564[self->object], 1);
+void drawProp(s32 cellX, s32 cellZ, GridCell *self) {
+    drawModel((ModelInst *)&gLevelObjects[self->object], 1);
 }
 
 typedef struct {
@@ -1112,7 +1112,7 @@ typedef struct {
     u16 f;
 } HeightCell;
 
-void func_80036688(LevelObject *obj) {
+void initStairs(LevelObject *obj) {
     HeightCell *cell;
     s16 col, row, h, i;
     s16 dh, n;
@@ -1120,39 +1120,39 @@ void func_80036688(LevelObject *obj) {
 
     obj->pos.vx &= ~0x1FF;
     obj->pos.vz &= ~0x1FF;
-    c = D_800A79F0.cells + D_800A79F0.w * (u16)obj->row;
+    c = gGrid.cells + gGrid.w * (u16)obj->row;
     c += (u16)obj->col;
     c->handler = NULL;
-    col = (obj->pos.vx >> 8) + D_800A79F0.x * 2;
-    row = (obj->pos.vz >> 8) + D_800A79F0.z * 2;
+    col = (obj->pos.vx >> 8) + gGrid.x * 2;
+    row = (obj->pos.vz >> 8) + gGrid.z * 2;
     dh = 0x100;
     h = 0xE80;
     n = 6;
     for (i = 0; i < n; i++) {
-        cell = (HeightCell *)D_800A2F5C + (col + D_800A79F0.heightsPerRow * (row - 1));
+        cell = (HeightCell *)gHeightCells + (col + gGrid.heightsPerRow * (row - 1));
         cell->h0 = cell->h3 = h;
         cell->h1 = cell->h2 = h + dh;
-        cell = (HeightCell *)D_800A2F5C + (col + D_800A79F0.heightsPerRow * row);
+        cell = (HeightCell *)gHeightCells + (col + gGrid.heightsPerRow * row);
         cell->h0 = cell->h3 = h;
         cell->h1 = cell->h2 = h + dh;
-        cell = (HeightCell *)D_800A2F5C + (col + D_800A79F0.heightsPerRow * (row + 1));
+        cell = (HeightCell *)gHeightCells + (col + gGrid.heightsPerRow * (row + 1));
         cell->h0 = cell->h3 = h;
         cell->h1 = cell->h2 = h + dh;
         col++;
         h += dh;
     }
     for (i = 0; i < 2; i++) {
-        cell = (HeightCell *)D_800A2F5C + (col + D_800A79F0.heightsPerRow * (row - 1));
+        cell = (HeightCell *)gHeightCells + (col + gGrid.heightsPerRow * (row - 1));
         cell->h0 = cell->h3 = cell->h1 = cell->h2 = h;
-        cell = (HeightCell *)D_800A2F5C + (col + D_800A79F0.heightsPerRow * row);
+        cell = (HeightCell *)gHeightCells + (col + gGrid.heightsPerRow * row);
         cell->h0 = cell->h3 = cell->h1 = cell->h2 = h;
-        cell = (HeightCell *)D_800A2F5C + (col + D_800A79F0.heightsPerRow * (row + 1));
+        cell = (HeightCell *)gHeightCells + (col + gGrid.heightsPerRow * (row + 1));
         cell->h0 = cell->h3 = cell->h1 = cell->h2 = h;
         col++;
     }
 }
 
-void func_80036918(LevelObject *p, s16 type, s16 flag) {
+void initPropShifted(LevelObject *p, s16 type, s16 flag) {
     s16 idx;
 
     p->rot.vx = 0;
@@ -1167,12 +1167,12 @@ void func_80036918(LevelObject *p, s16 type, s16 flag) {
     if (idx < 92 || idx > 102) {
         idx = 0;
     }
-    p->model = D_801D70F0[idx];
+    p->model = gModels[idx];
     if (flag) {
         p->pos.vx += 0x100;
     }
 }
 
-void func_800369B8(void *arg0, void *arg1, GridCell *self) {
-    func_80032344((ModelInst *)&D_800A3564[self->object], 1);
+void drawPropShifted(s32 cellX, s32 cellZ, GridCell *self) {
+    drawModel((ModelInst *)&gLevelObjects[self->object], 1);
 }

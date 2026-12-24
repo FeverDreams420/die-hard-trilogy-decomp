@@ -8,13 +8,13 @@
 #include "dh1/object/level_object.h"
 #include "dh1/ui/radar.h"
 
-void func_8006AB6C(void);
+void clearShotTask(void);
 
-void func_8006AB40(void) {
-    createTask(func_8006AB6C, 1, 0);
+void createClearShotTask(void) {
+    createTask(clearShotTask, 1, 0);
 }
 
-void func_8006AB6C(void) {
+void clearShotTask(void) {
     SVECTOR *player;
     Actor *a;
     Actor *b;
@@ -22,12 +22,12 @@ void func_8006AB6C(void) {
     s16 j;
     s32 dist;
 
-    if (D_801F7D50.task == NULL) {
+    if (gPlayerTask.task == NULL) {
         return;
     }
-    player = (SVECTOR *)D_801F7D50.task->vals;
+    player = (SVECTOR *)gPlayerTask.task->vals;
     for (i = 0; i < 0x80; i++) {
-        a = D_801FBDC8[i];
+        a = gActors[i];
         if (a == NULL) {
             continue;
         }
@@ -38,7 +38,7 @@ void func_8006AB6C(void) {
             dist = distanceXZ(player, &a->pos);
             a->clearShot = -1;
             for (j = 0; j < 0x80; j++) {
-                b = D_801FBDC8[j];
+                b = gActors[j];
                 if (b == NULL || j == i) {
                     continue;
                 }
@@ -46,7 +46,7 @@ void func_8006AB6C(void) {
                     continue;
                 }
                 if (distanceXZ(&b->pos, player) < dist && distanceXZ(&b->pos, &a->pos) <= dist) {
-                    if (func_80043930(&a->pos, player, &b->pos) < 0x400) {
+                    if (lineDistance(&a->pos, player, &b->pos) < 0x400) {
                         goto hide;
                     }
                 }

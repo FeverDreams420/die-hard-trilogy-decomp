@@ -31,51 +31,51 @@
 #include "dh1/ui/radar.h"
 #include "dh1/ui/title.h"
 
-void func_8003DB38(void);
-void func_8003E1D0(void);
-extern char D_8007AB0C[];
-extern char D_8007AB28[];
-extern void (*D_800807C4[])();
-extern SVECTOR D_800807D4[][8];
-extern void (*D_80080994[])();
-extern s16 D_800A2FD4;
-extern s16 D_800A318C;
-extern s16 D_800A31CC;
-extern s16 D_800A31FC;
+void walkInTask(void);
+void walkInStartTask(void);
+extern char gNoLiftTasksText[];
+extern char gNoTasksText[];
+extern void (*gSpawnFuncs[])();
+extern SVECTOR gFormations[][8];
+extern void (*gKindTasks[])();
+extern s16 gEnemiesKilled;
+extern s16 gFloorHostagesKilled;
+extern s16 gActorCount;
+extern s16 gHostageAimersLeft;
 extern s16 D_800A3324;
-extern s16 D_800A3504;
-extern struct Task *D_801F7D38;
-void func_8003BC64(void);
-void func_8003C1C4();
-s16 func_8003CB90();
+extern s16 gHostageAimersKilled;
+extern struct Task *gBodyListTask;
+void bodyListTask(void);
+void spawnerTask();
+s16 startSpawnGroup();
 
-INCLUDE_DATA("asm/dh1/nonmatchings/actor/spawn", D_800807C4);
+INCLUDE_DATA("asm/dh1/nonmatchings/actor/spawn", gSpawnFuncs);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/actor/spawn", D_800807D4);
+INCLUDE_DATA("asm/dh1/nonmatchings/actor/spawn", gFormations);
 
 INCLUDE_DATA("asm/dh1/nonmatchings/actor/spawn", D_800807D8);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/actor/spawn", D_80080994);
+INCLUDE_DATA("asm/dh1/nonmatchings/actor/spawn", gKindTasks);
 
 
 #ifdef NON_MATCHING
-s16 func_8002501C(void *obj, void *model, s16 fade, s32 shadow, Anim *animp);
+s16 drawCharacter(void *obj, void *model, s16 fade, s32 shadow, Anim *animp);
 #endif
 
-extern s16 func_8002501C(void *obj, void *model, s16 fade, s32 arg3, Anim *anim);
+extern s16 drawCharacter(void *obj, void *model, s16 fade, s32 shadow, Anim *anim);
 
-void func_8003BB9C(void) {
+void createBodyList(void) {
     struct Task *task;
     BodyList *data;
     s16 i;
 
-    task = createTask(func_8003BC64, 1, 0x108);
+    task = createTask(bodyListTask, 1, 0x108);
     if (task == NULL) {
         while (1) {
             VSync(0);
         }
     }
-    D_801F7D38 = task;
+    gBodyListTask = task;
     data = *(BodyList **)&task->vals;
     data->unk104 = 0;
     data->nextSerial = 1;
@@ -101,7 +101,7 @@ typedef struct {
     Anim anim;
 } BodyPose;
 
-void func_8003BC64(void) {
+void bodyListTask(void) {
     BodyList *obj = (BodyList *)gCurTask->vals;
     SVECTOR unused;
     BodyPose part;
@@ -109,7 +109,7 @@ void func_8003BC64(void) {
     s16 i;
 
     part.anim.id = 0x1B;
-    m = D_800A353C[part.anim.id].p;
+    m = gAnims[part.anim.id].p;
     part.anim.time = ((u16 *)m)[11];
     part.anim.blendState = 0;
     part.anim.unk2A = 0xDAC;
@@ -131,15 +131,15 @@ void func_8003BC64(void) {
         part.anim.overlayTex = obj->overlayTex[i];
         part.anim.bodyType = obj->bodyType[i];
         part.anim.id = obj->animId[i];
-        m = D_800A353C[part.anim.id].p;
+        m = gAnims[part.anim.id].p;
         part.anim.time = m[0] - m[2];
-        if (func_8002501C(&obj->pos[i], &part, 0xFFF, 0, &part.anim) >= 8 && D_800A326C > 8) {
-            if (D_801C1F00 != 0) {
-                func_80031ED0((SVECTOR *)&obj->pos[i], (SVECTOR *)&part, 0x14);
+        if (drawCharacter(&obj->pos[i], &part, 0xFFF, 0, &part.anim) >= 8 && gOtz > 8) {
+            if (gDrawSkeletons != 0) {
+                drawSkeleton((SVECTOR *)&obj->pos[i], (SVECTOR *)&part, 0x14);
             } else {
-                u32 *ot = gCurOt + D_800A326C;
+                u32 *ot = gCurOt + gOtz;
                 if (ot >= gCurOt && ot < gCurOt + 0x9FF) {
-                    AddPrims(ot, D_800A2FAC + 0x14, D_800A2FAC);
+                    AddPrims(ot, gBodyOt + 0x14, gBodyOt);
                 }
             }
         } else {
@@ -149,14 +149,14 @@ void func_8003BC64(void) {
     }
 }
 
-void func_8003BE8C(Actor *src) {
+void addBody(Actor *src) {
     BodyList *data;
     s16 slot;
     s16 best;
     s16 i;
 
     slot = 0;
-    data = D_801F7D38->vals;
+    data = gBodyListTask->vals;
     best = 0x7FFF;
     for (i = 0; i < 10; i++) {
         if (data->serial[i] < best) {
@@ -188,43 +188,43 @@ typedef struct {
     s16 last;
 } Spawner;
 
-void func_8003BFA8(void) {
-    SpawnTrigger *e = (SpawnTrigger *)D_800A3474;
+void createSpawner(void) {
+    SpawnTrigger *e = (SpawnTrigger *)gSpawnTriggers;
     struct Task *task;
     Spawner *d;
     s16 i;
     s16 last;
     s16 reset = 0;
 
-    task = createTask(func_8003C1C4, 1, 0x20);
-    D_801F7D3C[0] = task;
+    task = createTask(spawnerTask, 1, 0x20);
+    gLevelTasks[0] = task;
     d = (Spawner *)task->vals;
     d->time = 0;
-    if (D_800A329C != 0) {
+    if (gDemoMode != 0) {
         d->first = 1;
     } else {
         d->first = 0;
     }
     d->done = 0;
     for (i = 0; i < 0x80; i++) {
-        D_801FBDC8[i] = 0;
+        gActors[i] = 0;
     }
-    D_800A31CC = 0;
+    gActorCount = 0;
     gEnemiesLeft = 0;
-    D_800A2FD4 = 0;
+    gEnemiesKilled = 0;
     D_800A3324 = 0;
-    D_800A32F4 = 0;
-    D_800A318C = 0;
-    D_800A2EE8 = 0;
-    D_800A34AC = 0;
-    D_800A32DC = 0;
-    D_800A31FC = 0;
-    D_800A3504 = 0;
-    D_800A344C = 0;
-    D_800A30C4 = 0;
-    D_800A3274 = 0;
+    gHostagesLeft = 0;
+    gFloorHostagesKilled = 0;
+    gFloorHostagesFreed = 0;
+    gFloorHostages = 0;
+    gHostagesReached = 0;
+    gHostageAimersLeft = 0;
+    gHostageAimersKilled = 0;
+    gLiftsMoving = 0;
+    gFlybyActive = 0;
+    gLastEnemyTime = 0;
     last = 99;
-    for (i = 0; i < D_800A2F6C; e++, i++) {
+    for (i = 0; i < gSpawnTriggerCount; e++, i++) {
         if (e->type == 0) {
             if (e->arg < 30) {
                 last = i;
@@ -234,7 +234,7 @@ void func_8003BFA8(void) {
             }
         }
         if (e->entry == 4) {
-            if (D_800A2EF0 != 0) {
+            if (gBonusPlayed != 0) {
                 e->entry = 2;
                 reset = -1;
             } else {
@@ -245,16 +245,16 @@ void func_8003BFA8(void) {
     }
     d->last = last;
     if (reset) {
-        D_800A2EF0 = 0;
+        gBonusPlayed = 0;
     }
     for (i = 0; i < 20; i++) {
-        D_801C08F8[i] = 0;
+        gHostages[i] = 0;
     }
 }
 
-void func_8003C1C4(void) {
+void spawnerTask(void) {
     Spawner *d = (Spawner *)gCurTask->vals;
-    SpawnTrigger *e = (SpawnTrigger *)D_800A3474;
+    SpawnTrigger *e = (SpawnTrigger *)gSpawnTriggers;
     s16 none = 0;
     s16 busy;
     s16 fire;
@@ -266,23 +266,23 @@ void func_8003C1C4(void) {
     if (d->done != 0) {
         return;
     }
-    if (D_801C1EE0 == 0) {
+    if (gSpawnerOn == 0) {
         d->done = -1;
     }
-    if (D_800A329C != 0) {
+    if (gDemoMode != 0) {
         e++;
     }
     busy = 0;
-    for (i = d->first; i < D_800A2F6C; e++, i++) {
+    for (i = d->first; i < gSpawnTriggerCount; e++, i++) {
         fire = 0;
         slot = -1;
         if (d->last < i) {
-            if (!(((SpawnTrigger *)D_800A3474)[d->last].type & 0x80)) {
+            if (!(((SpawnTrigger *)gSpawnTriggers)[d->last].type & 0x80)) {
                 break;
             }
-            d->last = D_800A2F6C + 1;
+            d->last = gSpawnTriggerCount + 1;
         }
-        if (D_800A61B0[6] != 0 && e->type != 12) {
+        if (gEvents[6] != 0 && e->type != 12) {
             continue;
         }
         switch (e->type) {
@@ -299,180 +299,180 @@ void func_8003C1C4(void) {
         case 20:
             if ((u16)gEnemiesLeft <= e->arg) {
                 fire = -1;
-                D_800A61B0[11] = fire;
+                gEvents[11] = fire;
             }
             break;
         case 5:
-            if ((u16)D_800A2FD4 >= e->arg) {
+            if ((u16)gEnemiesKilled >= e->arg) {
                 fire = -1;
             }
             break;
         case 2:
-            if ((u16)D_800A32F4 <= e->arg && D_800A2F74 != 0) {
+            if ((u16)gHostagesLeft <= e->arg && gHostagesFreed != 0) {
                 fire = -1;
             }
             break;
         case 1:
-            if (D_800A61B0[0] != 0) {
+            if (gEvents[0] != 0) {
                 fire = -1;
             }
             slot = 0;
             break;
         case 3:
-            if (D_800A61B0[1] != 0) {
+            if (gEvents[1] != 0) {
                 fire = -1;
             }
             slot = 1;
             break;
         case 8:
-            if (D_800A61B0[4] != 0) {
+            if (gEvents[4] != 0) {
                 fire = -1;
             }
             slot = 4;
             break;
         case 6:
-            if (D_800A61B0[3] != 0) {
+            if (gEvents[3] != 0) {
                 fire = -1;
             }
             slot = 3;
             break;
         case 7:
-            if (D_800A61D0[e->arg] != 0) {
+            if (gPickupEvents[e->arg] != 0) {
                 for (n = 0; n < 8; n++) {
                     if (e->ids[n] == -1) {
                         break;
                     }
                 }
-                if (D_800A31CC + n < 21) {
+                if (gActorCount + n < 21) {
                     fire = -1;
                     slot = e->arg + 16;
                 }
             }
             break;
         case 9:
-            if (e->arg >= gEnemiesLeft + D_800A32F4) {
+            if (e->arg >= gEnemiesLeft + gHostagesLeft) {
                 fire = -1;
             }
             break;
         case 22:
-            if (e->arg >= gEnemiesLeft + D_800A32F4) {
+            if (e->arg >= gEnemiesLeft + gHostagesLeft) {
                 fire = -1;
-                D_800A61B0[12] = fire;
+                gEvents[12] = fire;
             }
             break;
         case 10:
-            if ((u16)D_800A2EE8 >= e->arg) {
+            if ((u16)gFloorHostagesFreed >= e->arg) {
                 fire = -1;
             }
             break;
         case 11:
-            if ((u16)D_800A61B0[5] == e->arg) {
+            if ((u16)gEvents[5] == e->arg) {
                 fire = -1;
             }
             slot = 5;
             break;
         case 12:
-            if (D_800A61B0[6] != 0) {
-                if (D_800A344C >= 3 || D_800A3084[e->node].liftBusy != 0) {
+            if (gEvents[6] != 0) {
+                if (gLiftsMoving >= 3 || gPathNodes[e->node].liftBusy != 0) {
                     busy = -1;
                     break;
                 }
                 d->done = -1;
                 fire = -1;
-                func_8005E260(e->node, e->arg);
+                startBombTimer(e->node, e->arg);
             }
             slot = 6;
             break;
         case 13:
-            if (D_800A61B0[8] != 0 && e->arg >= gEnemiesLeft + D_800A32F4) {
+            if (gEvents[8] != 0 && e->arg >= gEnemiesLeft + gHostagesLeft) {
                 fire = -1;
             }
             slot = 8;
             break;
         case 18:
-            if (D_800A61B0[9] != 0 && e->arg >= gEnemiesLeft + D_800A32F4) {
+            if (gEvents[9] != 0 && e->arg >= gEnemiesLeft + gHostagesLeft) {
                 fire = -1;
-                D_800A61B0[10] = fire;
+                gEvents[10] = fire;
             }
             slot = 9;
             break;
         case 19:
-            if (D_800A61B0[10] != 0) {
+            if (gEvents[10] != 0) {
                 fire = -1;
                 slot = 10;
             }
             break;
         case 21:
-            if (D_800A61B0[11] != 0) {
+            if (gEvents[11] != 0) {
                 fire = -1;
                 slot = 11;
             }
             break;
         case 23:
-            if (D_800A61B0[12] != 0) {
+            if (gEvents[12] != 0) {
                 fire = -1;
                 slot = 12;
             }
             break;
         case 14:
-            if (D_800A61B0[7] != 0) {
+            if (gEvents[7] != 0) {
                 fire = -1;
-                n = randRange(D_800A3464);
+                n = randRange(gSpecialNodeCount);
                 k = 0;
-                while (D_800A3084[n].type != 3 || D_800A3084[n].liftBusy != 0) {
-                    if (++n >= D_800A3464) {
+                while (gPathNodes[n].type != 3 || gPathNodes[n].liftBusy != 0) {
+                    if (++n >= gSpecialNodeCount) {
                         n = 0;
                     }
-                    if (++k == D_800A3464) {
+                    if (++k == gSpecialNodeCount) {
                         none = -1;
                         break;
                     }
                 }
-                e->node = D_800A7F98[n];
+                e->node = gSpecialNodes[n];
             }
             slot = 7;
             break;
         case 15:
-            if ((u16)D_800A31FC <= e->arg) {
+            if ((u16)gHostageAimersLeft <= e->arg) {
                 fire = -1;
             }
             break;
         case 16:
-            if ((u16)D_800A3504 >= e->arg) {
+            if ((u16)gHostageAimersKilled >= e->arg) {
                 fire = -1;
             }
             break;
         case 17:
-            if (D_800A329C != 0) {
+            if (gDemoMode != 0) {
                 fire = -1;
             }
             break;
         case 24:
-            if (D_800A328C == 0 && e->arg >= gEnemiesLeft + D_800A32F4) {
+            if (gBossAlive == 0 && e->arg >= gEnemiesLeft + gHostagesLeft) {
                 fire = -1;
-                D_800A61B0[13] = fire;
+                gEvents[13] = fire;
                 slot = 13;
             }
             break;
         case 25:
-            if (D_800A61B0[13] != 0) {
+            if (gEvents[13] != 0) {
                 fire = -1;
                 slot = 13;
             }
             break;
         case 26:
-            if (D_800A318C + D_800A2EE8 >= e->arg) {
+            if (gFloorHostagesKilled + gFloorHostagesFreed >= e->arg) {
                 fire = -1;
             }
             break;
         case 27:
-            if ((u16)D_800A32F4 <= e->arg && D_800A2F74 != 0) {
+            if ((u16)gHostagesLeft <= e->arg && gHostagesFreed != 0) {
                 fire = -1;
-                D_800A61B0[14] = fire;
+                gEvents[14] = fire;
             }
             break;
         case 28:
-            if (D_800A61B0[14] != 0) {
+            if (gEvents[14] != 0) {
                 fire = -1;
                 slot = 14;
             }
@@ -485,7 +485,7 @@ void func_8003C1C4(void) {
                             break;
                         }
                     }
-                    if (D_800A31CC + n < 21) {
+                    if (gActorCount + n < 21) {
                         fire = -1;
                     }
                 }
@@ -495,16 +495,16 @@ void func_8003C1C4(void) {
         if (fire != -1) {
             continue;
         }
-        if (func_8003CB90(e) != 0) {
+        if (startSpawnGroup(e) != 0) {
             if (e->once != 0) {
                 e->type |= 0x80;
             }
             if (slot != -1 && e->reset != 0) {
-                D_800A61B0[slot] = 0;
+                gEvents[slot] = 0;
             }
         } else if (e->once != 0) {
             if ((e->type == 0x13 || e->type == 0x15 || e->type == 0x17) && e->reset != 0) {
-                D_800A61B0[slot] = 0;
+                gEvents[slot] = 0;
             }
             e->type |= 0x40;
         }
@@ -514,23 +514,23 @@ void func_8003C1C4(void) {
         d->time = 0x3FFF;
     }
     for (i = 0; i < 16; i++) {
-        D_800A61B0[i] = 0;
+        gEvents[i] = 0;
     }
-    D_800A61B0[5] = -1;
+    gEvents[5] = -1;
     if (none != 0) {
-        D_800A61B0[7] = -1;
+        gEvents[7] = -1;
     }
     if (busy != 0) {
-        D_800A61B0[6] = -1;
+        gEvents[6] = -1;
     }
     if (gEnemiesLeft == 1) {
-        D_800A3274++;
+        gLastEnemyTime++;
     } else {
-        D_800A3274 = 0;
+        gLastEnemyTime = 0;
     }
 }
 
-s16 func_8003CB90(SpawnTrigger *g) {
+s16 startSpawnGroup(SpawnTrigger *g) {
     SVECTOR rot;
     s32 params[6];
     SVECTOR pos;
@@ -542,39 +542,39 @@ s16 func_8003CB90(SpawnTrigger *g) {
     s16 i;
 
     if (g->entry == 1 || g->entry == 2) {
-        if (D_800A344C >= 3) {
+        if (gLiftsMoving >= 3) {
             return 0;
         }
-        if (D_800A3084[g->node].liftBusy != 0) {
+        if (gPathNodes[g->node].liftBusy != 0) {
         fail:
             return 0;
         }
     }
-    if ((task = createTask(D_800807C4[g->entry], 1, 0x224)) == NULL) {
+    if ((task = createTask(gSpawnFuncs[g->entry], 1, 0x224)) == NULL) {
         goto fail;
     }
     d = (SpawnGroup *)task->vals;
     d->node = g->node;
-    node = &D_800A3084[d->node];
+    node = &gPathNodes[d->node];
     d->center.vx = node->x;
     d->center.vy = 0x800;
     d->center.vz = node->z;
-    d->center.vy = func_80023E80(d, &tmp, &tmp);
+    d->center.vy = getFloorHeight(d, &tmp, &tmp);
     d->isExit = 0;
     if (g->entry == 1 || g->entry == 2) {
         params[0] = 0x16;
-        params[1] = func_80050974((SVECTOR *)d, 0x3FFF);
-        params[2] = func_800508F0((SVECTOR *)d) * 4;
+        params[1] = getSoundVolume((SVECTOR *)d, 0x3FFF);
+        params[2] = getSoundPan((SVECTOR *)d) * 4;
         params[3] = 0x800;
         params[4] = 0;
         params[5] = 0;
-        d->voice = func_8004FB78(params);
+        d->voice = playSound(params);
     }
     for (i = 0; i < 8; i++) {
         id = g->ids[i];
-        if (D_800A2F14 != 0 && D_800A2F1C[id * 0x1C] == 4) {
-            if (D_800A2F74 != 0) {
-                D_800A2F74--;
+        if (gBonusLevel != 0 && gSpawnRecords[id * 0x1C] == 4) {
+            if (gHostagesFreed != 0) {
+                gHostagesFreed--;
             } else {
                 id = -1;
             }
@@ -583,15 +583,15 @@ s16 func_8003CB90(SpawnTrigger *g) {
             break;
         }
         d->ids[i] = id;
-        d->pos[i].vx = d->center.vx + D_800807D4[g->formation][i].vx;
+        d->pos[i].vx = d->center.vx + gFormations[g->formation][i].vx;
         d->pos[i].vy = d->center.vy;
-        d->pos[i].vz = d->center.vz + D_800807D4[g->formation][i].vz;
+        d->pos[i].vz = d->center.vz + gFormations[g->formation][i].vz;
         d->rot[i].vx = 0;
         d->rot[i].vy = g->dir;
         d->rot[i].vz = 0;
-        switch (D_800A2F1C[id * 0x1C]) {
+        switch (gSpawnRecords[id * 0x1C]) {
         case 18:
-            D_800A31FC++;
+            gHostageAimersLeft++;
         case 2:
         case 3:
         case 7:
@@ -600,14 +600,14 @@ s16 func_8003CB90(SpawnTrigger *g) {
         case 10:
         case 11:
             gEnemiesLeft++;
-            D_800A31CC++;
+            gActorCount++;
             break;
         case 1:
             gEnemiesLeft++;
-            D_800A32F4++;
-            D_800A2F2C++;
-            D_800A34AC++;
-            D_800A31CC += 2;
+            gHostagesLeft++;
+            gHostagesSeen++;
+            gFloorHostages++;
+            gActorCount += 2;
             break;
         case 6:
         case 12:
@@ -615,16 +615,16 @@ s16 func_8003CB90(SpawnTrigger *g) {
         case 16:
         case 17:
             gEnemiesLeft += 6;
-            D_800A31CC += 6;
+            gActorCount += 6;
             break;
         case 0:
-            D_800A31CC++;
+            gActorCount++;
             break;
         case 4:
-            D_800A32F4++;
-            D_800A2F2C++;
-            D_800A34AC++;
-            D_800A31CC++;
+            gHostagesLeft++;
+            gHostagesSeen++;
+            gFloorHostages++;
+            gActorCount++;
             break;
         case 5:
         case 13:
@@ -634,24 +634,24 @@ s16 func_8003CB90(SpawnTrigger *g) {
     }
     d->count = i;
     if (g->entry == 1 || g->entry == 2) {
-        D_800A3084[g->node].liftBusy = -1;
+        gPathNodes[g->node].liftBusy = -1;
         d->node = g->node;
         d->state = 0;
-        d->model = D_800A3084[g->node].liftModel;
-        d->body[0].pos.vx = D_800A3084[g->node].x;
-        d->floorY = D_800A3084[g->node].liftY;
+        d->model = gPathNodes[g->node].liftModel;
+        d->body[0].pos.vx = gPathNodes[g->node].x;
+        d->floorY = gPathNodes[g->node].liftY;
         d->body[0].pos.vy = d->floorY;
-        d->floorY = D_800A3084[g->node].liftY;
-        d->body[0].pos.vz = D_800A3084[g->node].z;
+        d->floorY = gPathNodes[g->node].liftY;
+        d->body[0].pos.vz = gPathNodes[g->node].z;
         d->body[0].rot.vx = 0;
-        d->body[0].rot.vy = D_800A3084[g->node].liftYaw;
+        d->body[0].rot.vy = gPathNodes[g->node].liftYaw;
         d->body[0].rot.vz = 0;
         d->body[0].scale.vx = 0x1000;
         d->body[0].scale.vy = 0x1000;
         d->body[0].scale.vz = 0x1000;
-        D_800A344C++;
-        d->body[0].model = D_801D70F0[18 + d->model];
-        d->doors = &D_800A3564[D_800A3084[g->node].object].part.lift;
+        gLiftsMoving++;
+        d->body[0].model = gModels[18 + d->model];
+        d->doors = &gLevelObjects[gPathNodes[g->node].object].part.lift;
         d->unk214 = 0;
         d->unk216 = 0;
         if (g->entry == 1) {
@@ -665,41 +665,41 @@ s16 func_8003CB90(SpawnTrigger *g) {
         }
         d->body[0].pos.vy = d->floorY + d->height;
         for (i = 0; i < d->count; i++) {
-            id = D_800A2F1C[d->ids[i] * 0x1C];
+            id = gSpawnRecords[d->ids[i] * 0x1C];
             if (id == 13 || id == 14) {
-                d->body[1].pos.vx = D_800A3084[g->node].x;
+                d->body[1].pos.vx = gPathNodes[g->node].x;
                 d->body[1].pos.vy = d->body[0].pos.vy;
-                d->body[1].pos.vz = D_800A3084[g->node].z;
+                d->body[1].pos.vz = gPathNodes[g->node].z;
                 d->body[1].rot.vx = 0;
-                d->body[1].rot.vy = D_800A3084[g->node].liftYaw;
+                d->body[1].rot.vy = gPathNodes[g->node].liftYaw;
                 d->body[1].rot.vz = 0;
                 d->body[1].scale.vx = 0x1000;
                 d->body[1].scale.vy = 0x1000;
                 d->body[1].scale.vz = 0x1000;
-                d->body[1].model = D_801D70F0[38];
+                d->body[1].model = gModels[38];
             }
             if (id == 14) {
                 d->isExit = -1;
-                d->body[1].model = D_801D70F0[77];
+                d->body[1].model = gModels[77];
             }
         }
     }
     return -1;
 }
 
-INCLUDE_RODATA("asm/dh1/nonmatchings/actor/spawn", D_8007AB0C);
+INCLUDE_RODATA("asm/dh1/nonmatchings/actor/spawn", gNoLiftTasksText);
 
-INCLUDE_RODATA("asm/dh1/nonmatchings/actor/spawn", D_8007AB28);
+INCLUDE_RODATA("asm/dh1/nonmatchings/actor/spawn", gNoTasksText);
 
 typedef struct {
     u8 v[5];
 } GuardModels;
-extern GuardModels D_800A2AB0;
+extern GuardModels gAimBlends;
 
-void func_8003D280(void) {
+void spawnGroup(void) {
     SpawnGroup *d = (SpawnGroup *)gCurTask->vals;
     SVECTOR sv;
-    GuardModels tbl = D_800A2AB0;
+    GuardModels tbl = gAimBlends;
     SpawnRecord *spawn;
     Actor *obj;
     struct Task *task;
@@ -711,22 +711,22 @@ void func_8003D280(void) {
     s16 *vals;
 
     for (i = 0; i < d->count; i++) {
-        spawn = (SpawnRecord *)(D_800A2F1C + d->ids[i] * 0x1C);
+        spawn = (SpawnRecord *)(gSpawnRecords + d->ids[i] * 0x1C);
         if (spawn->kind == 0x13) {
-            func_80067670(spawn);
+            createHelicopter(spawn);
             continue;
         }
-        if (D_800A3084[d->node].type == 3) {
-            task = createTask(func_8003E1D0, 1, 0x164);
+        if (gPathNodes[d->node].type == 3) {
+            task = createTask(walkInStartTask, 1, 0x164);
             if (task == NULL) {
-                printf(D_8007AB0C);
+                printf(gNoLiftTasksText);
                 return;
             }
-            task->saved = D_80080994[spawn->kind];
+            task->saved = gKindTasks[spawn->kind];
         } else {
-            task = createTask(D_80080994[spawn->kind], 1, 0x164);
+            task = createTask(gKindTasks[spawn->kind], 1, 0x164);
             if (task == NULL) {
-                printf(D_8007AB28);
+                printf(gNoTasksText);
                 return;
             }
         }
@@ -741,7 +741,7 @@ void func_8003D280(void) {
         obj->pos.vx = d->pos[i].vx;
         obj->pos.vy = d->pos[i].vy;
         obj->pos.vz = d->pos[i].vz;
-        obj->slot = func_8003D890(obj);
+        obj->slot = addActor(obj);
         if (obj->slot == -1) {
             self = gCurTask;
             gCurTask = task;
@@ -819,15 +819,15 @@ void func_8003D280(void) {
         obj->stunTimer = 0;
         obj->clearShot = 0;
         obj->unk15E = 0;
-        func_80024D00(&obj->anim);
+        initAnim(&obj->anim);
         setAnim(&obj->anim, 8, 0, 0xA4, 4);
-        setAnim(&obj->anim, D_8007C560[obj->weapon], 0, 0xA4, 4);
+        setAnim(&obj->anim, gWalkAnims[obj->weapon], 0, 0xA4, 4);
         if (spawn->look >= 4 && spawn->look < 9) {
             obj->female = 1;
         } else {
             obj->female = 0;
         }
-        e = &D_800A30B4[spawn->look];
+        e = &gLooks[spawn->look];
         obj->anim.headTex = e->headTex;
         obj->anim.shirtTex = e->shirtTex;
         obj->anim.legsTex = e->legsTex;
@@ -837,21 +837,21 @@ void func_8003D280(void) {
         obj->anim.unk2E = 0;
         switch (obj->kind) {
         case 0:
-            D_801F7D50.task = task;
-            obj->health = D_801D2068.status.health;
-            obj->weapon = D_801D2068.status.weapon;
-            obj->ammo = D_801D2068.status.ammo;
-            obj->armour = D_801D2068.status.armour;
-            obj->grenades[0] = D_801D2068.status.grenades[0];
-            obj->grenades[1] = D_801D2068.status.grenades[1];
-            obj->grenades[2] = D_801D2068.status.grenades[2];
+            gPlayerTask.task = task;
+            obj->health = gGameState.status.health;
+            obj->weapon = gGameState.status.weapon;
+            obj->ammo = gGameState.status.ammo;
+            obj->armour = gGameState.status.armour;
+            obj->grenades[0] = gGameState.status.grenades[0];
+            obj->grenades[1] = gGameState.status.grenades[1];
+            obj->grenades[2] = gGameState.status.grenades[2];
             break;
         case 6:
         case 12:
         case 15:
         case 16:
         case 17:
-            D_801F7D58 = task;
+            gBossTask = task;
             /* fallthrough */
         case 1:
         case 2:
@@ -871,91 +871,91 @@ void func_8003D280(void) {
     }
 }
 
-INCLUDE_RODATA("asm/dh1/nonmatchings/actor/spawn", D_8007AB8C);
+INCLUDE_RODATA("asm/dh1/nonmatchings/actor/spawn", gBossGuardLooks);
 
-INCLUDE_SDATA("asm/dh1/nonmatchings/actor/spawn", D_800A2AB0);
+INCLUDE_SDATA("asm/dh1/nonmatchings/actor/spawn", gAimBlends);
 
-s16 func_8003D890(Actor *obj) {
+s16 addActor(Actor *obj) {
     s16 i;
 
     for (i = 0; i < 0x80; i++) {
-        if (D_801FBDC8[i] == 0) {
-            D_801FBDC8[i] = obj;
+        if (gActors[i] == 0) {
+            gActors[i] = obj;
             return i;
         }
     }
     return -1;
 }
 
-void func_8003D8EC(Actor *obj, s16 arg1) {
+void removeActor(Actor *obj, s16 killed) {
     s32 params[6];
 
     if (obj->slot != -1) {
-        D_801FBDC8[obj->slot] = NULL;
+        gActors[obj->slot] = NULL;
     }
     switch (obj->kind) {
     case 13:
         break;
     case 4:
-        D_800A31CC--;
-        D_800A32F4--;
-        if (arg1) {
-            D_800A318C++;
+        gActorCount--;
+        gHostagesLeft--;
+        if (killed) {
+            gFloorHostagesKilled++;
         } else {
-            D_800A2EE8++;
+            gFloorHostagesFreed++;
         }
-        if (D_800A32F4 == 0 && D_800A2F14 != 0 && D_800A2F74 == 0) {
-            if (arg1) {
+        if (gHostagesLeft == 0 && gBonusLevel != 0 && gHostagesFreed == 0) {
+            if (killed) {
                 params[0] = 0x33;
                 params[1] = 0x3FFF;
                 params[2] = 0;
                 params[3] = 0x400;
                 params[4] = 0;
                 params[5] = 1;
-                params[3] = D_801C1EF6 + 0x400;
-                func_8004FB78(params);
+                params[3] = gCheatVoicePitch + 0x400;
+                playSound(params);
             }
-            D_800A61B0[6] = -1;
+            gEvents[6] = -1;
         }
         break;
     case 18:
-        D_800A31FC--;
-        D_800A3504++;
+        gHostageAimersLeft--;
+        gHostageAimersKilled++;
     default:
-        D_800A31CC--;
+        gActorCount--;
         gEnemiesLeft--;
-        D_800A2FD4++;
-        if (gEnemiesLeft == 0 && D_800A2F14 == 0) {
+        gEnemiesKilled++;
+        if (gEnemiesLeft == 0 && gBonusLevel == 0) {
             params[0] = 0x33;
             params[1] = 0x3FFF;
             params[2] = 0;
             params[3] = 0x400;
             params[4] = 0;
             params[5] = 1;
-            params[3] = D_801C1EF6 + 0x400;
-            func_8004FB78(params);
-            D_800A61B0[6] = -1;
+            params[3] = gCheatVoicePitch + 0x400;
+            playSound(params);
+            gEvents[6] = -1;
         }
         break;
     }
 }
 
-void func_8003DAE8(void) {
-    func_8003D280();
+void spawnNowTask(void) {
+    spawnGroup();
     removeCurrentTask();
 }
 
-void func_8003DB10(void) {
-    func_8003D280();
+void spawnNowTask2(void) {
+    spawnGroup();
     removeCurrentTask();
 }
 
 typedef struct {
     s16 v[20];
 } KindLooks;
-extern KindLooks D_8007AB8C;
+extern KindLooks gBossGuardLooks;
 
-void func_8003DB38(void) {
+void walkInTask(void) {
     s32 c;
     s32 sn;
     Actor *obj = (Actor *)gCurTask->vals;
@@ -963,7 +963,7 @@ void func_8003DB38(void) {
     SVECTOR *pt = sub;
     Anim part;
     SVECTOR pos;
-    KindLooks tbl = D_8007AB8C;
+    KindLooks tbl = gBossGuardLooks;
     CharacterLook *e;
     u32 *ot;
     s32 tmp;
@@ -972,13 +972,13 @@ void func_8003DB38(void) {
     s16 r;
     s16 j;
 
-    dist = func_80043B6C(&pos, obj);
+    dist = getPathPos(&pos, obj);
     a = angleXZ(&pos, &obj->pos) & 0xFFF;
     obj->targetRot.vy = a;
     obj->rot.vy = stepAngleTowards(obj->rot.vy, a, 0x80) & 0xFFF;
     if (obj->rot.vy == obj->targetRot.vy) {
-        obj->localVel.vx = func_800395C0(obj->pos.vx, pos.vx);
-        obj->localVel.vz = func_800395C0(obj->pos.vz, pos.vz);
+        obj->localVel.vx = easeStep(obj->pos.vx, pos.vx);
+        obj->localVel.vz = easeStep(obj->pos.vz, pos.vz);
         obj->localVel.vy = 0;
         obj->pos.vx += obj->localVel.vx;
         obj->pos.vz += obj->localVel.vz;
@@ -989,10 +989,10 @@ void func_8003DB38(void) {
         advanceAnim(&obj->anim);
         obj->pathPos += obj->stuckTime;
     }
-    func_80031200(obj);
+    updateActorCell(obj);
     obj->box.power = 0;
     obj->box.passive = 0;
-    func_80041C48(&obj->box);
+    collideStatic(&obj->box);
     if (obj->box.hit != 0) {
         obj->pos.vx += obj->box.push.vx;
         obj->pos.vy += obj->box.push.vy;
@@ -1008,14 +1008,14 @@ void func_8003DB38(void) {
     obj->box.y = obj->pos.vy;
     obj->box.z = obj->pos.vz;
     obj->box.rot.vy = -obj->rot.vy;
-    obj->pos.vy = func_80023E80(obj, &tmp, &tmp);
+    obj->pos.vy = getFloorHeight(obj, &tmp, &tmp);
     if (obj->kind == 13) {
         pt->vx = obj->pos.vx;
         pt->vy = obj->pos.vy;
         pt->vz = obj->pos.vz;
-        func_80032344((ModelInst *)pt, 1);
+        drawModel((ModelInst *)pt, 1);
     } else {
-        func_80031320(obj);
+        drawActor(obj);
     }
     switch (obj->kind) {
     case 6:
@@ -1023,8 +1023,8 @@ void func_8003DB38(void) {
     case 15:
     case 16:
     case 17:
-        func_80024A2C(&obj->anim, &part);
-        e = &D_800A30B4[tbl.v[obj->kind]];
+        copyAnim(&obj->anim, &part);
+        e = &gLooks[tbl.v[obj->kind]];
         part.headTex = e->headTex;
         part.shirtTex = e->shirtTex;
         part.legsTex = e->legsTex;
@@ -1032,22 +1032,22 @@ void func_8003DB38(void) {
         part.overlayTex = e->overlayTex;
         part.bodyType = e->bodyType;
         for (j = 0; j < 5; j++) {
-            s32 sx = (D_800854C0[(j << 9) & 0xFFF] * 3) >> 5;
-            s32 sz = (D_800854C0[((j << 9) + 0x400) & 0xFFF] * 3) >> 5;
+            s32 sx = (gSinTable[(j << 9) & 0xFFF] * 3) >> 5;
+            s32 sz = (gSinTable[((j << 9) + 0x400) & 0xFFF] * 3) >> 5;
             pos.vx = sx + obj->pos.vx;
             pos.vy = obj->pos.vy;
             pos.vz = sz + obj->pos.vz;
-            if (func_8002501C(&pos, &obj->rot, 0xFFF, 0, &part) == 9 && D_800A326C >= 9) {
-                ot = &gCurOt[D_800A326C];
+            if (drawCharacter(&pos, &obj->rot, 0xFFF, 0, &part) == 9 && gOtz >= 9) {
+                ot = &gCurOt[gOtz];
                 if (ot >= gCurOt && ot < gCurOt + 0x9FF) {
-                    AddPrims(ot, D_800A2FAC + 0x14, D_800A2FAC);
+                    AddPrims(ot, gBodyOt + 0x14, gBodyOt);
                 }
             }
         }
         break;
     case 1:
-        func_80024A2C(&obj->anim, &part);
-        e = &D_800A30B4[sub->vy];
+        copyAnim(&obj->anim, &part);
+        e = &gLooks[sub->vy];
         part.headTex = e->headTex;
         part.shirtTex = e->shirtTex;
         part.legsTex = e->legsTex;
@@ -1055,15 +1055,15 @@ void func_8003DB38(void) {
         part.overlayTex = e->overlayTex;
         part.bodyType = e->bodyType;
         r = obj->rot.vy;
-        sn = D_800854C0[r];
-        c = D_800854C0[(r + 0x400) & 0xFFF];
-        D_800A34B4.vx = (-(sn << 9) >> 12) + obj->pos.vx;
-        D_800A34B4.vy = obj->pos.vy;
-        D_800A34B4.vz = ((c << 9) >> 12) + obj->pos.vz;
-        if (func_8002501C(&D_800A34B4, &obj->rot, 0xFFF, 0, &part) == 9) {
-            ot = &gCurOt[D_800A326C];
+        sn = gSinTable[r];
+        c = gSinTable[(r + 0x400) & 0xFFF];
+        gTempPos.vx = (-(sn << 9) >> 12) + obj->pos.vx;
+        gTempPos.vy = obj->pos.vy;
+        gTempPos.vz = ((c << 9) >> 12) + obj->pos.vz;
+        if (drawCharacter(&gTempPos, &obj->rot, 0xFFF, 0, &part) == 9) {
+            ot = &gCurOt[gOtz];
             if (ot >= gCurOt && ot < gCurOt + 0x9FF) {
-                AddPrims(ot, D_800A2FAC + 0x14, D_800A2FAC);
+                AddPrims(ot, gBodyOt + 0x14, gBodyOt);
             }
         }
         break;
@@ -1075,8 +1075,8 @@ void func_8003DB38(void) {
         }
         obj->pathPos = 0;
         obj->fromNode = obj->toNode;
-        obj->toNode = func_80043770(obj->toNode, obj->goalNode);
-        obj->stuckTime = func_80043D68(obj->fromNode, obj->toNode, obj->pathSpeed);
+        obj->toNode = nextPathNode(obj->toNode, obj->goalNode);
+        obj->stuckTime = getPathStep(obj->fromNode, obj->toNode, obj->pathSpeed);
         obj->box.push.vx = 0;
         obj->box.push.vy = 0;
         obj->box.push.vz = 0;
@@ -1091,18 +1091,18 @@ void func_8003DB38(void) {
 }
 
 
-void func_8003E1D0(void) {
+void walkInStartTask(void) {
     Actor *obj = (Actor *)gCurTask->vals;
     ModelInst *m = &obj->plan.model;
     s32 d, e;
 
-    obj->toNode = obj->goalNode = func_80043CC4(obj->fromNode);
-    getPathNodePos(obj->fromNode, &D_800A34B4);
-    getPathNodePos(obj->toNode, &D_800A3544);
-    d = distanceXZ(&D_800A34B4, &D_800A3544);
-    e = distanceXZ(&obj->pos, &D_800A3544);
+    obj->toNode = obj->goalNode = randomLink(obj->fromNode);
+    getPathNodePos(obj->fromNode, &gTempPos);
+    getPathNodePos(obj->toNode, &gTempPos2);
+    d = distanceXZ(&gTempPos, &gTempPos2);
+    e = distanceXZ(&obj->pos, &gTempPos2);
     obj->pathPos = (d < e ? 0x200000 : 0x400000) / d;
-    obj->stuckTime = func_80043D68(obj->fromNode, obj->toNode, 0x40);
+    obj->stuckTime = getPathStep(obj->fromNode, obj->toNode, 0x40);
     obj->localVel.vx = 0;
     obj->localVel.vy = 0;
     obj->localVel.vz = 0;
@@ -1123,13 +1123,13 @@ void func_8003E1D0(void) {
         m->scale.vx = 0x1000;
         m->scale.vy = 0x1000;
         m->scale.vz = 0x1000;
-        m->data = D_801D70F0[38];
+        m->data = gModels[38];
         obj->pathPos = 0;
     }
-    gCurTask->func = func_8003DB38;
+    gCurTask->func = walkInTask;
 }
 
-void func_8003E384(Actor *obj) {
+void widenBox(Actor *obj) {
     obj->box.w = stepTowards(obj->box.w, 200, 2);
     obj->box.d = stepTowards(obj->box.d, 200, 2);
 }

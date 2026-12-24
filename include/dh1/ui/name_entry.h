@@ -41,15 +41,15 @@ typedef struct {
     s16 timer;
 } NameEntry;
 
-extern SVECTOR D_800A2F04;
-extern s16 D_800A3344;
-extern SVECTOR D_800A3544;
-extern s16 D_800A3554;
-extern s16 D_800A3558;
+extern SVECTOR gStageCenter;
+extern s16 gStageCenterDepth;
+extern SVECTOR gTempPos2;
+extern s16 gSpotX;
+extern s16 gSpotZ;
 
-void func_80062F8C(s16 a, s16 b);
-void func_80063D8C(void);
-void func_80063DEC(void);
-void func_80063E0C(void);
+void setOrbitCamera(s16 a, s16 b);
+void spotlightInitTask(void);
+void resetSpotlight(void);
+void nameEntryInitTask(void);
 
 #endif /* DH1_UI_NAME_ENTRY_H */

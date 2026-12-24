@@ -27,27 +27,27 @@
 #include "dh1/ui/text.h"
 #include "dh1/ui/title.h"
 
-void func_80044470(void);
-void func_8004475C(void);
-void func_80044B74(void);
-void func_8004525C(void);
-void func_80045478(void);
-void func_8004667C(void);
-void func_80046ED4(void);
-void func_800483C8(void);
-void func_800487B4(void);
-s16 func_80048BD4(Actor *obj);
-void func_800492F8(SVECTOR *pos);
-s32 func_800493D0();
-void func_80049744(Actor *obj);
+void enemyFirePistolTask(void);
+void enemyFireBurstTask(void);
+void enemyFireShotgunTask(void);
+void captorAimTask(void);
+void captorShootTask(void);
+void patrolTask(void);
+void lookoutTask(void);
+void investigateTask(void);
+void sentryTask(void);
+s16 enemyShoot(Actor *obj);
+void shoutAlert(SVECTOR *pos);
+s32 lookForPlayer();
+void huntIfLast(Actor *obj);
 int abs(int);
 
-s16 func_80043770(s16 x, s16 z) {
-    return D_800A340C[(x << 8) + z];
+s16 nextPathNode(s16 x, s16 z) {
+    return gPathTable[(x << 8) + z];
 }
 
 void getPathNodePos(short id, SVECTOR *out) {
-    PathNode *node = &D_800A3084[id];
+    PathNode *node = &gPathNodes[id];
 
     out->vx = node->x;
     out->vy = 0;
@@ -87,7 +87,7 @@ s16 stepAngleTowards(s32 from, s32 to, s32 step) {
     return r & 0xFFF;
 }
 
-s32 func_80043858(SVECTOR *p, SVECTOR *a, SVECTOR *b) {
+s32 projectOnSegment(SVECTOR *p, SVECTOR *a, SVECTOR *b) {
     s32 dot;
     s32 len;
 
@@ -105,7 +105,7 @@ s32 func_80043858(SVECTOR *p, SVECTOR *a, SVECTOR *b) {
     return (dot << 12) / len;
 }
 
-s32 func_80043930(SVECTOR *a, SVECTOR *b, SVECTOR *c) {
+s32 lineDistance(SVECTOR *a, SVECTOR *b, SVECTOR *c) {
     s32 ax = a->vx;
     s32 az = a->vz;
     s32 cross = (az - c->vz) * (b->vx - ax) - (ax - c->vx) * (b->vz - az);
@@ -116,19 +116,19 @@ s32 func_80043930(SVECTOR *a, SVECTOR *b, SVECTOR *c) {
     return SquareRoot0(cross);
 }
 
-s16 func_800439A4(s16 exclude) {
+s16 randomExitNode(s16 exclude) {
     s16 i = 0;
-    s16 idx = randRange(D_800A3464);
+    s16 idx = randRange(gSpecialNodeCount);
     s16 id;
 
     while (1) {
-        id = D_800A7F98[idx];
-        if (id != exclude && D_800A3084[id].type == 2) {
+        id = gSpecialNodes[idx];
+        if (id != exclude && gPathNodes[id].type == 2) {
             return id;
         }
-        idx = (idx + 1) % D_800A3464;
+        idx = (idx + 1) % gSpecialNodeCount;
         if (++i >= 51) {
-            return D_800A7F98[0];
+            return gSpecialNodes[0];
         }
     }
 }
@@ -141,11 +141,11 @@ s32 distance3D(SVECTOR *a, SVECTOR *b) {
     return SquareRoot0(dx * dx + dy * dy + dz * dz) << 4;
 }
 
-s32 func_80043B0C(SVECTOR *v) {
+s32 vecLength(SVECTOR *v) {
     return SquareRoot0(v->vx * v->vx + v->vy * v->vy + v->vz * v->vz);
 }
 
-s32 func_80043B6C(SVECTOR *out, Actor *obj) {
+s32 getPathPos(SVECTOR *out, Actor *obj) {
     SVECTOR b;
     SVECTOR a;
     s32 dist;
@@ -166,21 +166,21 @@ s16 randomPathNode(s16 exclude) {
 
     do {
         do {
-            idx = randRange(D_800A31DC);
+            idx = randRange(gPathNodeCount);
         } while (idx == exclude);
-    } while (D_800A3084[idx].type == 3);
+    } while (gPathNodes[idx].type == 3);
     return idx;
 }
 
-s16 func_80043CC4(s16 idx) {
+s16 randomLink(s16 idx) {
     PathNode *node;
     PathNode *nodes;
     s16 tries = 0;
     s16 dir = randRange(4);
     s16 next;
 
-    nodes = D_800A3084;
-    node = &D_800A3084[idx];
+    nodes = gPathNodes;
+    node = &gPathNodes[idx];
 retry:
     next = node->links[dir];
     if (next != -1 && nodes[next].type != 3) {
@@ -193,7 +193,7 @@ retry:
     return node->links[0];
 }
 
-short func_80043D68(short a, short b, short scale) {
+short getPathStep(short a, short b, short scale) {
     SVECTOR va;
     SVECTOR vb;
     int d;
@@ -204,17 +204,17 @@ short func_80043D68(short a, short b, short scale) {
     return d != 0 ? (scale << 12) / d : 0x1000;
 }
 
-void func_80043E14(SVECTOR *rot, SVECTOR *v, SVECTOR *base, SVECTOR *out) {
+void transformPoint(SVECTOR *rot, SVECTOR *v, SVECTOR *base, SVECTOR *out) {
     VECTOR tmp;
 
-    func_80023C7C(rot, &D_801FB868);
-    ApplyMatrix(&D_801FB868, v, &tmp);
+    rotMatrixXYZ(rot, &gTempMatrix);
+    ApplyMatrix(&gTempMatrix, v, &tmp);
     out->vx = base->vx + tmp.vx;
     out->vy = base->vy + tmp.vy;
     out->vz = base->vz + tmp.vz;
 }
 
-void func_80043EA8(void) {
+void enemyAimTask(void) {
     Actor *obj = (Actor *)gCurTask->vals;
     SVECTOR *target;
     u16 *info;
@@ -223,36 +223,36 @@ void func_80043EA8(void) {
     s32 ang;
     s32 d;
 
-    func_8003E384(obj);
-    func_8002A270(&obj->pos, 4);
+    widenBox(obj);
+    addRadarDot(&obj->pos, 4);
     if (obj->stunTimer == 0) {
         advanceAnim(&obj->anim);
     }
-    func_8003146C(obj);
-    obj->pos.vy = func_80023E80(obj, (s32 *)&tmp, (s32 *)&tmp);
-    func_80031320(obj);
-    if (obj->stunTimer == 0 && (s16)func_8004BF0C(&obj->pos) != 0) {
+    collideActor(obj);
+    obj->pos.vy = getFloorHeight(obj, (s32 *)&tmp, (s32 *)&tmp);
+    drawActor(obj);
+    if (obj->stunTimer == 0 && (s16)isInGas(&obj->pos) != 0) {
         if ((s16)randRange(2) != 0) {
             tmp = 0x2A;
         } else {
             tmp = 0x2B;
         }
         setAnim(&obj->anim, tmp, 0, 0x52, 8);
-        gCurTask->func = func_8004BFB8;
+        gCurTask->func = gassedTask;
         obj->unk15E = 0;
         return;
     }
-    info = (u16 *)D_800A353C[(u16)obj->anim.id].p;
-    func_80049064(obj, 0);
+    info = (u16 *)gAnims[(u16)obj->anim.id].p;
+    checkDamage(obj, 0);
     if (obj->stunTimer != 0) {
         obj->stunTimer--;
         return;
     }
-    if (D_801F7D50.task == NULL) {
+    if (gPlayerTask.task == NULL) {
         if (obj->kind == 8 || obj->kind == 0x12) {
-            setAnim(&obj->anim, D_8007C550[obj->weapon], 0, 0x52, 8);
+            setAnim(&obj->anim, gStandAnims[obj->weapon], 0, 0x52, 8);
         } else {
-            setAnim(&obj->anim, D_8007C560[obj->weapon], 0, 0x52, 8);
+            setAnim(&obj->anim, gWalkAnims[obj->weapon], 0, 0x52, 8);
         }
         if (obj->marker != NULL) {
             obj->marker->active = 0;
@@ -261,11 +261,11 @@ void func_80043EA8(void) {
         gCurTask->func = gCurTask->saved;
         return;
     }
-    target = (SVECTOR *)D_801F7D50.task->vals;
+    target = (SVECTOR *)gPlayerTask.task->vals;
     if (obj->kind == 0x12) {
-        target = (SVECTOR *)D_801C08F8[obj->plan.lookout.target];
+        target = (SVECTOR *)gHostages[obj->plan.lookout.target];
         if (target == NULL) {
-            setAnim(&obj->anim, D_8007C550[obj->weapon], 0, 0x52, 8);
+            setAnim(&obj->anim, gStandAnims[obj->weapon], 0, 0x52, 8);
             gCurTask->func = gCurTask->saved;
             return;
         }
@@ -276,11 +276,11 @@ void func_80043EA8(void) {
     ang = angleXZ(target, &obj->pos);
     if (info[10] < obj->anim.time) {
         d = abs(((s16)(ang - (obj->rot.vy + obj->headYaw)) << 20) >> 20);
-        if (d >= obj->sightAngle || (s16)func_80042DD0(obj, target, -1) == 0) {
+        if (d >= obj->sightAngle || (s16)hasLineOfSight(obj, target, -1) == 0) {
             if (obj->kind == 8 || obj->kind == 0x12) {
-                setAnim(&obj->anim, D_8007C550[obj->weapon], 0, 0x52, 8);
+                setAnim(&obj->anim, gStandAnims[obj->weapon], 0, 0x52, 8);
             } else {
-                setAnim(&obj->anim, D_8007C560[obj->weapon], 0, 0x52, 8);
+                setAnim(&obj->anim, gWalkAnims[obj->weapon], 0, 0x52, 8);
             }
             if (obj->marker != NULL) {
                 obj->marker->active = 0;
@@ -291,9 +291,9 @@ void func_80043EA8(void) {
         }
         if (obj->clearShot == 0) {
             if (obj->kind == 8 || obj->kind == 0x12) {
-                setAnim(&obj->anim, D_8007C550[obj->weapon], 0, 0x52, 8);
+                setAnim(&obj->anim, gStandAnims[obj->weapon], 0, 0x52, 8);
             } else {
-                setAnim(&obj->anim, D_8007C560[obj->weapon], 0, 0x52, 8);
+                setAnim(&obj->anim, gWalkAnims[obj->weapon], 0, 0x52, 8);
             }
             if (obj->marker != NULL) {
                 obj->marker->active = 0;
@@ -302,46 +302,46 @@ void func_80043EA8(void) {
             gCurTask->func = gCurTask->saved;
             return;
         }
-        if (D_800A304C != 0) {
-            D_800A304C--;
+        if (gAimShoutCount != 0) {
+            gAimShoutCount--;
         }
-        if (D_800A304C == 0) {
+        if (gAimShoutCount == 0) {
             params[0] = (s16)randRange(2) + 0x3B;
-            params[1] = func_80050974(&obj->pos, 0x3FFF);
-            params[2] = func_800508F0(&obj->pos) * 4;
+            params[1] = getSoundVolume(&obj->pos, 0x3FFF);
+            params[2] = getSoundPan(&obj->pos) * 4;
             params[3] = (s16)randRange(0x100) + 0x380;
             params[4] = 0;
             params[5] = 1;
-            params[3] += D_801C1EF0.voicePitch;
-            func_8004FB78(params);
-            D_800A304C = (s16)randRange(0x18);
+            params[3] += gCheats.voicePitch;
+            playSound(params);
+            gAimShoutCount = (s16)randRange(0x18);
         }
         switch (obj->weapon) {
         case 1:
-            gCurTask->func = func_80044470;
+            gCurTask->func = enemyFirePistolTask;
             break;
         case 3:
             obj->fireDelay = 0;
             obj->burst = 2;
-            gCurTask->func = func_8004475C;
+            gCurTask->func = enemyFireBurstTask;
             break;
         case 4:
             obj->fireDelay = 0;
             obj->burst = 5;
-            gCurTask->func = func_8004475C;
+            gCurTask->func = enemyFireBurstTask;
             break;
         case 6:
             obj->fireDelay = 0;
             obj->burst = 9;
-            gCurTask->func = func_8004475C;
+            gCurTask->func = enemyFireBurstTask;
             break;
         case 2:
         case 5:
-            gCurTask->func = func_80044B74;
+            gCurTask->func = enemyFireShotgunTask;
             break;
         }
     }
-    if ((s16)func_80042DD0(obj, target, -1) != 0) {
+    if ((s16)hasLineOfSight(obj, target, -1) != 0) {
         obj->rot.vy = stepAngleTowards(obj->rot.vy, (s16)ang, 0xA0);
         if (obj->marker != NULL) {
             obj->markerZoom = stepTowards(obj->markerZoom, 0xC0, 0x80);
@@ -353,33 +353,33 @@ void func_80043EA8(void) {
         obj->marker->active = 0;
     }
     if (obj->kind == 8 || obj->kind == 0x12) {
-        setAnim(&obj->anim, D_8007C550[obj->weapon], 0, 0x52, 8);
+        setAnim(&obj->anim, gStandAnims[obj->weapon], 0, 0x52, 8);
     } else {
-        setAnim(&obj->anim, D_8007C560[obj->weapon], 0, 0x52, 3);
+        setAnim(&obj->anim, gWalkAnims[obj->weapon], 0, 0x52, 3);
     }
     obj->unk15E = 0;
     gCurTask->func = gCurTask->saved;
 }
 
 
-void func_80044470(void) {
+void enemyFirePistolTask(void) {
     Actor *obj = (Actor *)gCurTask->vals;
     void *target;
     s16 tmp;
 
-    func_8003E384(obj);
-    func_8002A270(&obj->pos, 4);
+    widenBox(obj);
+    addRadarDot(&obj->pos, 4);
     if (obj->stunTimer == 0) {
         advanceAnim(&obj->anim);
     }
-    func_8003146C(obj);
-    obj->pos.vy = func_80023E80(obj, &tmp, &tmp);
-    func_80031320(obj);
-    if (D_801F7D50.task == NULL) {
+    collideActor(obj);
+    obj->pos.vy = getFloorHeight(obj, &tmp, &tmp);
+    drawActor(obj);
+    if (gPlayerTask.task == NULL) {
         if (obj->kind == 8 || obj->kind == 0x12) {
-            setAnim(&obj->anim, D_8007C550[obj->weapon], 0, 0x52, 8);
+            setAnim(&obj->anim, gStandAnims[obj->weapon], 0, 0x52, 8);
         } else {
-            setAnim(&obj->anim, D_8007C560[obj->weapon], 0, 0x52, 8);
+            setAnim(&obj->anim, gWalkAnims[obj->weapon], 0, 0x52, 8);
         }
         if (obj->marker != NULL) {
             obj->marker->active = 0;
@@ -388,44 +388,44 @@ void func_80044470(void) {
         gCurTask->func = gCurTask->saved;
         return;
     }
-    target = D_801F7D50.task->vals;
-    if (obj->stunTimer == 0 && (s16)func_8004BF0C(&obj->pos) != 0) {
+    target = gPlayerTask.task->vals;
+    if (obj->stunTimer == 0 && (s16)isInGas(&obj->pos) != 0) {
         if ((s16)randRange(2) != 0) {
             tmp = 0x2A;
         } else {
             tmp = 0x2B;
         }
         setAnim(&obj->anim, tmp, 0, 0x52, 8);
-        gCurTask->func = func_8004BFB8;
+        gCurTask->func = gassedTask;
         return;
     }
-    func_80049064(obj, 0);
+    checkDamage(obj, 0);
     if (obj->stunTimer != 0) {
         obj->stunTimer--;
         return;
     }
     obj->fireDelay = 0;
-    obj->shotFired = func_80048BD4(obj);
+    obj->shotFired = enemyShoot(obj);
     if (obj->kind == 0x12) {
-        target = (void *)D_801C08F8[obj->plan.lookout.target];
+        target = (void *)gHostages[obj->plan.lookout.target];
         if (target == NULL) {
-            setAnim(&obj->anim, D_8007C550[obj->weapon], 0, 0x52, 8);
+            setAnim(&obj->anim, gStandAnims[obj->weapon], 0, 0x52, 8);
             gCurTask->func = gCurTask->saved;
             return;
         }
     }
-    if (func_80042DD0(obj, target, -1) != 0) {
-        setAnim(&obj->anim, D_8007C580[obj->weapon], 0, 0x28, 3);
+    if (hasLineOfSight(obj, target, -1) != 0) {
+        setAnim(&obj->anim, gAimAnims[obj->weapon], 0, 0x28, 3);
         if (obj->marker != NULL) {
             obj->marker->active = -1;
         }
-        gCurTask->func = func_80043EA8;
+        gCurTask->func = enemyAimTask;
         return;
     }
     if (obj->kind == 8 || obj->kind == 0x12) {
-        setAnim(&obj->anim, D_8007C550[obj->weapon], 0, 0x52, 8);
+        setAnim(&obj->anim, gStandAnims[obj->weapon], 0, 0x52, 8);
     } else {
-        setAnim(&obj->anim, D_8007C560[obj->weapon], 0, 0x52, 8);
+        setAnim(&obj->anim, gWalkAnims[obj->weapon], 0, 0x52, 8);
     }
     if (obj->marker != NULL) {
         obj->marker->active = 0;
@@ -434,7 +434,7 @@ void func_80044470(void) {
     gCurTask->func = gCurTask->saved;
 }
 
-void func_8004475C(void) {
+void enemyFireBurstTask(void) {
     Actor *obj = (Actor *)gCurTask->vals;
     SVECTOR *target;
     u16 *anim;
@@ -442,19 +442,19 @@ void func_8004475C(void) {
     s16 tmp;
     s16 id;
 
-    func_8003E384(obj);
-    func_8002A270(&obj->pos, 4);
+    widenBox(obj);
+    addRadarDot(&obj->pos, 4);
     if (obj->stunTimer == 0) {
         advanceAnim(&obj->anim);
     }
-    func_8003146C(obj);
-    obj->pos.vy = func_80023E80(obj, &tmp, &tmp);
-    func_80031320(obj);
-    if (D_801F7D50.task == NULL) {
+    collideActor(obj);
+    obj->pos.vy = getFloorHeight(obj, &tmp, &tmp);
+    drawActor(obj);
+    if (gPlayerTask.task == NULL) {
         if (obj->kind == 8 || obj->kind == 0x12) {
-            setAnim(&obj->anim, D_8007C550[obj->weapon], 0, 0x52, 8);
+            setAnim(&obj->anim, gStandAnims[obj->weapon], 0, 0x52, 8);
         } else {
-            setAnim(&obj->anim, D_8007C560[obj->weapon], 0, 0x52, 8);
+            setAnim(&obj->anim, gWalkAnims[obj->weapon], 0, 0x52, 8);
         }
         if (obj->marker != NULL) {
             obj->marker->active = 0;
@@ -463,36 +463,36 @@ void func_8004475C(void) {
         gCurTask->func = gCurTask->saved;
         return;
     }
-    target = (SVECTOR *)D_801F7D50.task->vals;
-    if (obj->stunTimer == 0 && (s16)func_8004BF0C(&obj->pos) != 0) {
+    target = (SVECTOR *)gPlayerTask.task->vals;
+    if (obj->stunTimer == 0 && (s16)isInGas(&obj->pos) != 0) {
         if ((s16)randRange(2) != 0) {
             tmp = 0x2A;
         } else {
             tmp = 0x2B;
         }
         setAnim(&obj->anim, tmp, 0, 0x52, 8);
-        gCurTask->func = func_8004BFB8;
+        gCurTask->func = gassedTask;
         return;
     }
-    anim = (u16 *)D_800A353C[obj->anim.id].p;
-    func_80049064(obj, 0);
+    anim = (u16 *)gAnims[obj->anim.id].p;
+    checkDamage(obj, 0);
     if (obj->stunTimer != 0) {
         obj->stunTimer--;
         return;
     }
-    obj->shotFired = func_80048BD4(obj);
+    obj->shotFired = enemyShoot(obj);
     if (obj->shotFired != 0) {
         if (obj->kind == 0x12) {
-            target = (SVECTOR *)D_801C08F8[obj->plan.lookout.target];
+            target = (SVECTOR *)gHostages[obj->plan.lookout.target];
             if (target == NULL) {
-                setAnim(&obj->anim, D_8007C550[obj->weapon], 0, 0x52, 8);
+                setAnim(&obj->anim, gStandAnims[obj->weapon], 0, 0x52, 8);
                 gCurTask->func = gCurTask->saved;
                 return;
             }
         }
         obj->rot.vy = stepAngleTowards(obj->rot.vy, (s16)angleXZ(target, &obj->pos), 0xA0);
         if (obj->burst != 0) {
-            setAnim(&obj->anim, D_8007C580[obj->weapon], anim[10] - 600, 0x28, 0);
+            setAnim(&obj->anim, gAimAnims[obj->weapon], anim[10] - 600, 0x28, 0);
             if (obj->marker != NULL) {
                 obj->marker->active = -1;
             }
@@ -506,18 +506,18 @@ void func_8004475C(void) {
         } else {
             speed = 0x50;
         }
-        if ((s16)func_80042DD0(obj, target, -1) != 0) {
-            setAnim(&obj->anim, D_8007C580[obj->weapon], 0, speed, 4);
+        if ((s16)hasLineOfSight(obj, target, -1) != 0) {
+            setAnim(&obj->anim, gAimAnims[obj->weapon], 0, speed, 4);
             if (obj->marker != NULL) {
                 obj->marker->active = -1;
             }
-            gCurTask->func = func_80043EA8;
+            gCurTask->func = enemyAimTask;
             return;
         }
         if (obj->kind == 8 || obj->kind == 0x12) {
-            setAnim(&obj->anim, D_8007C550[obj->weapon], 0, 0x52, 8);
+            setAnim(&obj->anim, gStandAnims[obj->weapon], 0, 0x52, 8);
         } else {
-            setAnim(&obj->anim, D_8007C560[obj->weapon], 0, 0x52, 8);
+            setAnim(&obj->anim, gWalkAnims[obj->weapon], 0, 0x52, 8);
         }
         if (obj->marker != NULL) {
             obj->marker->active = 0;
@@ -533,24 +533,24 @@ void func_8004475C(void) {
     }
 }
 
-void func_80044B74(void) {
+void enemyFireShotgunTask(void) {
     Actor *obj = (Actor *)gCurTask->vals;
     void *target;
     s16 tmp;
 
-    func_8003E384(obj);
-    func_8002A270(&obj->pos, 4);
+    widenBox(obj);
+    addRadarDot(&obj->pos, 4);
     if (obj->stunTimer == 0) {
         advanceAnim(&obj->anim);
     }
-    func_8003146C(obj);
-    obj->pos.vy = func_80023E80(obj, &tmp, &tmp);
-    func_80031320(obj);
-    if (D_801F7D50.task == NULL) {
+    collideActor(obj);
+    obj->pos.vy = getFloorHeight(obj, &tmp, &tmp);
+    drawActor(obj);
+    if (gPlayerTask.task == NULL) {
         if (obj->kind == 8 || obj->kind == 0x12) {
-            setAnim(&obj->anim, D_8007C550[obj->weapon], 0, 0x52, 8);
+            setAnim(&obj->anim, gStandAnims[obj->weapon], 0, 0x52, 8);
         } else {
-            setAnim(&obj->anim, D_8007C560[obj->weapon], 0, 0x52, 8);
+            setAnim(&obj->anim, gWalkAnims[obj->weapon], 0, 0x52, 8);
         }
         if (obj->marker != NULL) {
             obj->marker->active = 0;
@@ -559,44 +559,44 @@ void func_80044B74(void) {
         gCurTask->func = gCurTask->saved;
         return;
     }
-    target = D_801F7D50.task->vals;
-    if (obj->stunTimer == 0 && (s16)func_8004BF0C(&obj->pos) != 0) {
+    target = gPlayerTask.task->vals;
+    if (obj->stunTimer == 0 && (s16)isInGas(&obj->pos) != 0) {
         if ((s16)randRange(2) != 0) {
             tmp = 0x2A;
         } else {
             tmp = 0x2B;
         }
         setAnim(&obj->anim, tmp, 0, 0x52, 8);
-        gCurTask->func = func_8004BFB8;
+        gCurTask->func = gassedTask;
         return;
     }
-    func_80049064(obj, 0);
+    checkDamage(obj, 0);
     if (obj->stunTimer != 0) {
         obj->stunTimer--;
         return;
     }
     obj->fireDelay = 0;
-    obj->shotFired = func_80048BD4(obj);
+    obj->shotFired = enemyShoot(obj);
     if (obj->kind == 0x12) {
-        target = (void *)D_801C08F8[obj->plan.lookout.target];
+        target = (void *)gHostages[obj->plan.lookout.target];
         if (target == NULL) {
-            setAnim(&obj->anim, D_8007C550[obj->weapon], 0, 0x52, 8);
+            setAnim(&obj->anim, gStandAnims[obj->weapon], 0, 0x52, 8);
             gCurTask->func = gCurTask->saved;
             return;
         }
     }
-    if (func_80042DD0(obj, target, -1) != 0) {
-        setAnim(&obj->anim, D_8007C580[obj->weapon], 0, 0xA0, 3);
+    if (hasLineOfSight(obj, target, -1) != 0) {
+        setAnim(&obj->anim, gAimAnims[obj->weapon], 0, 0xA0, 3);
         if (obj->marker != NULL) {
             obj->marker->active = -1;
         }
-        gCurTask->func = func_80043EA8;
+        gCurTask->func = enemyAimTask;
         return;
     }
     if (obj->kind == 8 || obj->kind == 0x12) {
-        setAnim(&obj->anim, D_8007C550[obj->weapon], 0, 0x52, 8);
+        setAnim(&obj->anim, gStandAnims[obj->weapon], 0, 0x52, 8);
     } else {
-        setAnim(&obj->anim, D_8007C560[obj->weapon], 0, 0x52, 8);
+        setAnim(&obj->anim, gWalkAnims[obj->weapon], 0, 0x52, 8);
     }
     if (obj->marker != NULL) {
         obj->marker->active = 0;
@@ -604,7 +604,7 @@ void func_80044B74(void) {
     gCurTask->func = gCurTask->saved;
 }
 
-void func_80044E9C(void) {
+void enemyStartAimTask(void) {
     Actor *obj = (Actor *)gCurTask->vals;
     SVECTOR *target;
     struct Task *task;
@@ -614,16 +614,16 @@ void func_80044E9C(void) {
     s16 anim;
     s16 speed;
 
-    func_8003E384(obj);
-    func_8002A270(&obj->pos, 4);
-    func_8003146C(obj);
-    obj->pos.vy = func_80023E80(obj, &tmp, &tmp);
-    func_80031320(obj);
-    if (D_801F7D50.task == NULL) {
+    widenBox(obj);
+    addRadarDot(&obj->pos, 4);
+    collideActor(obj);
+    obj->pos.vy = getFloorHeight(obj, &tmp, &tmp);
+    drawActor(obj);
+    if (gPlayerTask.task == NULL) {
         if (obj->kind == 8 || obj->kind == 0x12) {
-            setAnim(&obj->anim, D_8007C550[obj->weapon], 0, 0x52, 8);
+            setAnim(&obj->anim, gStandAnims[obj->weapon], 0, 0x52, 8);
         } else {
-            setAnim(&obj->anim, D_8007C560[obj->weapon], 0, 0x52, 8);
+            setAnim(&obj->anim, gWalkAnims[obj->weapon], 0, 0x52, 8);
         }
         if (obj->marker != NULL) {
             obj->marker->active = 0;
@@ -632,21 +632,21 @@ void func_80044E9C(void) {
         gCurTask->func = gCurTask->saved;
         return;
     }
-    target = (SVECTOR *)D_801F7D50.task->vals;
-    if (obj->stunTimer == 0 && (s16)func_8004BF0C(&obj->pos) != 0) {
+    target = (SVECTOR *)gPlayerTask.task->vals;
+    if (obj->stunTimer == 0 && (s16)isInGas(&obj->pos) != 0) {
         if ((s16)randRange(2) == 0) {
             tmp = 0x2B;
         } else {
             tmp = 0x2A;
         }
         setAnim(&obj->anim, tmp, 0, 0x52, 8);
-        gCurTask->func = func_8004BFB8;
+        gCurTask->func = gassedTask;
         obj->unk15E = 0;
         return;
     }
     obj->seesPlayer = 0;
     obj->shotFired = 0;
-    anim = D_8007C580[obj->weapon];
+    anim = gAimAnims[obj->weapon];
     switch (obj->weapon) {
     case 3:
         speed = 0xF6;
@@ -664,11 +664,11 @@ void func_80044E9C(void) {
     }
     setAnim(&obj->anim, anim, 0, speed, obj->aimBlend);
     if (obj->kind == 0x12) {
-        gCurTask->func = func_80043EA8;
+        gCurTask->func = enemyAimTask;
         obj->marker = NULL;
         return;
     }
-    if (D_801C1EF0.aimMarkers != 0 && (task = createTask(func_8002A40C, 1, 0x20)) != NULL) {
+    if (gCheats.aimMarkers != 0 && (task = createTask(aimMarkerOpenTask, 1, 0x20)) != NULL) {
         sub = (AimMarker *)task->vals;
         obj->marker = sub;
         sub->target = obj;
@@ -684,66 +684,66 @@ void func_80044E9C(void) {
     } else {
         obj->marker = NULL;
     }
-    gCurTask->func = func_80043EA8;
+    gCurTask->func = enemyAimTask;
 }
 
-INCLUDE_RODATA("asm/dh1/nonmatchings/actor/enemy", D_8007ADC8);
+INCLUDE_RODATA("asm/dh1/nonmatchings/actor/enemy", gWeaponRanges);
 
-void func_80045164(void) {
+void captorStartShootTask(void) {
     Actor *obj = (Actor *)gCurTask->vals;
     s16 tmp;
 
-    func_8003E384(obj);
-    func_8002A270(&obj->pos, 4);
-    func_8003146C(obj);
-    obj->pos.vy = func_80023E80(obj, &tmp, &tmp);
-    func_80031320(obj);
+    widenBox(obj);
+    addRadarDot(&obj->pos, 4);
+    collideActor(obj);
+    obj->pos.vy = getFloorHeight(obj, &tmp, &tmp);
+    drawActor(obj);
     obj->burst = randRange(4) + 1;
     obj->shotFired = 0;
-    gCurTask->func = func_8004525C;
-    if (obj->stunTimer == 0 && (s16)func_8004BF0C(&obj->pos) != 0) {
+    gCurTask->func = captorAimTask;
+    if (obj->stunTimer == 0 && (s16)isInGas(&obj->pos) != 0) {
         if ((s16)randRange(2) != 0) {
             tmp = 0x2A;
         } else {
             tmp = 0x2B;
         }
         setAnim(&obj->anim, tmp, 0, 0x52, 8);
-        gCurTask->func = func_8004BFB8;
+        gCurTask->func = gassedTask;
     }
 }
 
-void func_8004525C(void) {
+void captorAimTask(void) {
     Actor *obj = (Actor *)gCurTask->vals;
     SVECTOR *target;
     u16 *anim;
     s16 angle;
     s16 tmp;
 
-    func_8003E384(obj);
-    func_8002A270(&obj->pos, 4);
+    widenBox(obj);
+    addRadarDot(&obj->pos, 4);
     if (obj->stunTimer == 0) {
         advanceAnim(&obj->anim);
     }
-    func_8003146C(obj);
-    obj->pos.vy = func_80023E80(obj, &tmp, &tmp);
-    func_80031320(obj);
+    collideActor(obj);
+    obj->pos.vy = getFloorHeight(obj, &tmp, &tmp);
+    drawActor(obj);
     if (obj->plan.captive.partner == NULL) {
         gCurTask->func = gCurTask->saved;
         return;
     }
     target = (SVECTOR *)obj->plan.captive.partner->vals;
-    if (obj->stunTimer == 0 && (s16)func_8004BF0C(&obj->pos) != 0) {
+    if (obj->stunTimer == 0 && (s16)isInGas(&obj->pos) != 0) {
         if ((s16)randRange(2) != 0) {
             tmp = 0x2A;
         } else {
             tmp = 0x2B;
         }
         setAnim(&obj->anim, tmp, 0, 0x52, 8);
-        gCurTask->func = func_8004BFB8;
+        gCurTask->func = gassedTask;
         return;
     }
-    anim = (u16 *)D_800A353C[obj->anim.id].p;
-    func_80049064(obj, 0);
+    anim = (u16 *)gAnims[obj->anim.id].p;
+    checkDamage(obj, 0);
     if (obj->stunTimer != 0) {
         obj->stunTimer--;
         return;
@@ -754,42 +754,42 @@ void func_8004525C(void) {
     angle = angleXZ(target, &obj->pos) - 0x400;
     obj->targetRot.vy = angle & 0xFFF;
     if (obj->rot.vy == obj->targetRot.vy && obj->anim.time >= anim[11]) {
-        if (func_80042DD0(obj, target, -1) == 0) {
+        if (hasLineOfSight(obj, target, -1) == 0) {
             setAnim(&obj->anim, 0xF, 0, 0xA4, 3);
             gCurTask->func = gCurTask->saved;
         } else {
-            gCurTask->func = func_80045478;
+            gCurTask->func = captorShootTask;
         }
         return;
     }
     obj->rot.vy = stepAngleTowards(obj->rot.vy, angle, 0xA0);
 }
 
-void func_80045478(void) {
+void captorShootTask(void) {
     Actor *obj = (Actor *)gCurTask->vals;
     s32 params[6];
     s16 tmp;
 
-    func_8003E384(obj);
+    widenBox(obj);
     obj->rot.vy = stepAngleTowards(obj->rot.vy, obj->targetRot.vy, 0xA0);
-    func_8002A270(&obj->pos, 4);
+    addRadarDot(&obj->pos, 4);
     if (obj->stunTimer == 0) {
         advanceAnim(&obj->anim);
     }
-    func_8003146C(obj);
-    obj->pos.vy = func_80023E80(obj, &tmp, &tmp);
-    func_80031320(obj);
-    if (obj->stunTimer == 0 && (s16)func_8004BF0C(&obj->pos) != 0) {
+    collideActor(obj);
+    obj->pos.vy = getFloorHeight(obj, &tmp, &tmp);
+    drawActor(obj);
+    if (obj->stunTimer == 0 && (s16)isInGas(&obj->pos) != 0) {
         if ((s16)randRange(2) != 0) {
             tmp = 0x2A;
         } else {
             tmp = 0x2B;
         }
         setAnim(&obj->anim, tmp, 0, 0x52, 8);
-        gCurTask->func = func_8004BFB8;
+        gCurTask->func = gassedTask;
         return;
     }
-    func_80049064(obj, 0);
+    checkDamage(obj, 0);
     if (obj->stunTimer != 0) {
         obj->stunTimer--;
         return;
@@ -797,17 +797,17 @@ void func_80045478(void) {
     obj->fireDelay = 2;
     obj->shotFired = -1;
     obj->fired = -1;
-    func_80056ADC(&obj->pos, 0x800);
+    addNoise(&obj->pos, 0x800);
     obj->rot.vy += 0x400;
-    func_800369FC(obj, 1, 0, 0, 0);
+    fireShot(obj, 1, 0, 0, 0);
     obj->rot.vy -= 0x400;
     params[0] = 6;
-    params[1] = func_80050974(&obj->pos, 0x3FFF);
-    params[2] = func_800508F0(&obj->pos) * 4;
+    params[1] = getSoundVolume(&obj->pos, 0x3FFF);
+    params[2] = getSoundPan(&obj->pos) * 4;
     params[3] = 0x400;
     params[4] = 0;
     params[5] = 0;
-    func_8004FB78(params);
+    playSound(params);
     setAnim(&obj->anim, 0xF, 0, 0xA4, 3);
     gCurTask->func = gCurTask->saved;
 }
@@ -815,41 +815,41 @@ void func_80045478(void) {
 typedef struct {
     s16 v[8];
 } RangeTable;
-extern RangeTable D_8007ADC8;
+extern RangeTable gWeaponRanges;
 
-void func_8004566C(void) {
+void chaseTask(void) {
     Actor *obj = (Actor *)gCurTask->vals;
     SVECTOR *player;
     SVECTOR pos;
     VECTOR unused;
     SVECTOR d;
-    RangeTable ranges = D_8007ADC8;
+    RangeTable ranges = gWeaponRanges;
     PatrolPlan *route;
     s32 diff;
     s16 tmp;
     s16 dist;
     s16 a;
 
-    func_8003E384(obj);
-    func_8002A270(&obj->pos, 4);
+    widenBox(obj);
+    addRadarDot(&obj->pos, 4);
     route = (PatrolPlan *)&obj->plan.args[0];
-    if (D_801F7D50.task == NULL) {
-        func_80031200(obj);
-        func_8003146C(obj);
-        obj->pos.vy = func_80023E80(obj, (s32 *)&tmp, (s32 *)&tmp);
-        func_80031320(obj);
+    if (gPlayerTask.task == NULL) {
+        updateActorCell(obj);
+        collideActor(obj);
+        obj->pos.vy = getFloorHeight(obj, (s32 *)&tmp, (s32 *)&tmp);
+        drawActor(obj);
         obj->seesPlayer = 0;
         obj->pathTimer = randRange(20) + 40;
         switch (obj->kind) {
         case 7:
         case 11:
-            gCurTask->func = func_80046030;
+            gCurTask->func = wanderTask;
             break;
         case 8:
-            gCurTask->func = func_80046ED4;
+            gCurTask->func = lookoutTask;
             break;
         case 2:
-            gCurTask->func = func_80047F7C;
+            gCurTask->func = huntTask;
             break;
         case 9:
             obj->routeIndex = randRange(4) + (s16)(obj->routeIndex - 2);
@@ -861,43 +861,43 @@ void func_8004566C(void) {
             }
             obj->goalNode = route->path[obj->routeIndex];
             obj->pathPos = 0;
-            obj->fromNode = func_80039458(obj);
-            obj->toNode = func_80043770(obj->fromNode, obj->goalNode);
+            obj->fromNode = getActorNode(obj);
+            obj->toNode = nextPathNode(obj->fromNode, obj->goalNode);
             obj->stuckTime = 0;
-            gCurTask->func = func_8004667C;
+            gCurTask->func = patrolTask;
             break;
         case 10:
-            gCurTask->func = func_80065110;
+            gCurTask->func = guardTask;
             break;
         }
         return;
     }
-    player = (SVECTOR *)D_801F7D50.task->vals;
+    player = (SVECTOR *)gPlayerTask.task->vals;
     if (obj->seesPlayer != 0) {
         d.vx = obj->pos.vx - player->vx;
         d.vy = obj->pos.vy - player->vy;
         d.vz = obj->pos.vz - player->vz;
-        dist = func_80043B0C(&d);
+        dist = vecLength(&d);
         if (dist < ranges.v[obj->weapon]) {
             obj->stuckTime = 0;
-            func_80031200(obj);
-            func_8003146C(obj);
-            obj->pos.vy = func_80023E80(obj, (s32 *)&tmp, (s32 *)&tmp);
-            func_80031320(obj);
+            updateActorCell(obj);
+            collideActor(obj);
+            obj->pos.vy = getFloorHeight(obj, (s32 *)&tmp, (s32 *)&tmp);
+            drawActor(obj);
             gCurTask->saved = gCurTask->func;
-            gCurTask->func = func_80044E9C;
+            gCurTask->func = enemyStartAimTask;
             return;
         }
         pos.vx = player->vx + (d.vx << 11) / dist;
         pos.vy = player->vy + (d.vy << 11) / dist;
         pos.vz = player->vz + (d.vz << 11) / dist;
     } else {
-        dist = func_80043B6C(&pos, obj);
+        dist = getPathPos(&pos, obj);
     }
     a = angleXZ(&pos, &obj->pos) & 0xFFF;
     obj->targetRot.vy = a;
     obj->rot.vy = stepAngleTowards(obj->rot.vy, a, 0x80) & 0xFFF;
-    func_80045EF4(obj, dist);
+    walkAlongPath(obj, dist);
     if (obj->pathTimer != 0) {
         obj->pathTimer--;
     }
@@ -905,9 +905,9 @@ void func_8004566C(void) {
         obj->pathTimer = randRange(20) + 40;
         obj->pathPos = 0;
         obj->stuckTime = 0;
-        obj->goalNode = func_80039458((Actor *)player);
-        obj->fromNode = func_80039458(obj);
-        obj->toNode = func_80043770(obj->fromNode, obj->goalNode);
+        obj->goalNode = getActorNode((Actor *)player);
+        obj->fromNode = getActorNode(obj);
+        obj->toNode = nextPathNode(obj->fromNode, obj->goalNode);
     }
     if (obj->pathPos >= 0x1000 && obj->seesPlayer == 0) {
         if (dist > 0x140) {
@@ -915,29 +915,29 @@ void func_8004566C(void) {
             obj->stuckTime++;
         } else {
             obj->pathPos = 0;
-            obj->goalNode = func_80039458((Actor *)player);
+            obj->goalNode = getActorNode((Actor *)player);
             obj->fromNode = obj->toNode;
-            obj->toNode = func_80043770(obj->toNode, obj->goalNode);
+            obj->toNode = nextPathNode(obj->toNode, obj->goalNode);
         }
     }
     if (--obj->lookTimer < 0) {
         obj->lookTimer = randRange(10) + 10;
         a = angleXZ(player, &obj->pos) - (obj->rot.vy + obj->headYaw);
         diff = (a << 20) >> 20;
-        if (obj->sightAngle > ABS(diff) && (s16)func_80042DD0(obj, player, 0) != 0) {
+        if (obj->sightAngle > ABS(diff) && (s16)hasLineOfSight(obj, player, 0) != 0) {
             obj->seesPlayer = -1;
         } else {
             obj->pathTimer = randRange(20) + 40;
             switch (obj->kind) {
             case 7:
             case 11:
-                gCurTask->func = func_80046030;
+                gCurTask->func = wanderTask;
                 break;
             case 8:
-                gCurTask->func = func_80046ED4;
+                gCurTask->func = lookoutTask;
                 break;
             case 2:
-                gCurTask->func = func_80047F7C;
+                gCurTask->func = huntTask;
                 break;
             case 9:
                 obj->routeIndex = randRange(4) + (s16)(obj->routeIndex - 2);
@@ -949,22 +949,22 @@ void func_8004566C(void) {
                 }
                 obj->goalNode = route->path[obj->routeIndex];
                 obj->pathPos = 0;
-                obj->fromNode = func_80039458(obj);
-                obj->toNode = func_80043770(obj->fromNode, obj->goalNode);
+                obj->fromNode = getActorNode(obj);
+                obj->toNode = nextPathNode(obj->fromNode, obj->goalNode);
                 obj->stuckTime = 0;
-                gCurTask->func = func_8004667C;
+                gCurTask->func = patrolTask;
                 break;
             case 10:
-                gCurTask->func = func_80065110;
+                gCurTask->func = guardTask;
                 break;
             }
         }
     }
-    func_80031200(obj);
-    func_8003146C(obj);
-    obj->pos.vy = func_80023E80(obj, (s32 *)&tmp, (s32 *)&tmp);
-    func_80031320(obj);
-    if (obj->stunTimer == 0 && (s16)func_8004BF0C(&obj->pos) != 0) {
+    updateActorCell(obj);
+    collideActor(obj);
+    obj->pos.vy = getFloorHeight(obj, (s32 *)&tmp, (s32 *)&tmp);
+    drawActor(obj);
+    if (obj->stunTimer == 0 && (s16)isInGas(&obj->pos) != 0) {
         if ((s16)randRange(2) != 0) {
             tmp = 0x2A;
         } else {
@@ -972,7 +972,7 @@ void func_8004566C(void) {
         }
         setAnim(&obj->anim, tmp, 0, 0x52, 8);
         gCurTask->saved = gCurTask->func;
-        gCurTask->func = func_8004BFB8;
+        gCurTask->func = gassedTask;
         return;
     }
     if (obj->box.damage != 0) {
@@ -980,32 +980,32 @@ void func_8004566C(void) {
             obj->stunTimer = 200;
             obj->box.damage = 0;
             gCurTask->saved = gCurTask->func;
-            gCurTask->func = func_8003B850;
+            gCurTask->func = stunnedTask;
             return;
         }
         obj->health -= obj->box.damage;
         if (obj->health <= 0) {
-            if (D_800A7A20[obj->box.attacker].owner == D_800A336C) {
-                func_80049820(5000);
+            if (gShots[obj->box.attacker].owner == gPlayerSlot) {
+                addScore(5000);
             } else {
-                func_80049820(5);
+                addScore(5);
             }
-            D_800A61B0[2] = -1;
-            gCurTask->func = func_80039858;
+            gEvents[2] = -1;
+            gCurTask->func = dieTask;
         }
         obj->box.damage = 0;
     }
 }
 
-s16 func_80045EF4(Actor *obj, s32 speed) {
+s16 walkAlongPath(Actor *obj, s32 speed) {
     s16 step;
 
     if (obj->rot.vy == obj->targetRot.vy) {
         obj->anim.speed = 0xA4;
         obj->localVel.vx = 0;
         obj->localVel.vy = 0;
-        obj->localVel.vz = func_80031C58(&obj->anim);
-        func_80039518(obj);
+        obj->localVel.vz = animStepDistance(&obj->anim);
+        updateVelocity(obj);
         obj->pos.vx += obj->vel.vx;
         obj->pos.vy += obj->vel.vy;
         obj->pos.vz += obj->vel.vz;
@@ -1024,9 +1024,9 @@ s16 func_80045EF4(Actor *obj, s32 speed) {
     return step;
 }
 
-void func_80046030(void) {
+void wanderTask(void) {
     Actor *obj = (Actor *)gCurTask->vals;
-    NoiseList *path = D_801F7D70->vals;
+    NoiseList *path = gNoiseTask->vals;
     PathNode *node;
     SVECTOR *p;
     SVECTOR pos;
@@ -1041,11 +1041,11 @@ void func_80046030(void) {
     s16 z;
     s32 dist;
 
-    func_8003E384(obj);
-    func_8002A270(&obj->pos, 4);
+    widenBox(obj);
+    addRadarDot(&obj->pos, 4);
     route = (PatrolPlan *)&obj->plan.args[0];
     step = 0;
-    if (D_800A3084[obj->toNode].id != 0) {
+    if (gPathNodes[obj->toNode].id != 0) {
         getPathNodePos(obj->fromNode, &from);
         getPathNodePos(obj->toNode, &to);
         pos.vx = lerp12(from.vx, to.vx, obj->pathPos);
@@ -1053,19 +1053,19 @@ void func_80046030(void) {
         pos.vz = lerp12(from.vz, to.vz, obj->pathPos);
         dist = distanceXZ(&pos, &obj->pos);
     } else {
-        dist = func_80043B6C(&pos, obj);
+        dist = getPathPos(&pos, obj);
     }
     if (route->route == 0) {
         a = angleXZ(&pos, &obj->pos) & 0xFFF;
         obj->targetRot.vy = a;
         obj->rot.vy = stepAngleTowards(obj->rot.vy, a, 0x80) & 0xFFF;
-        func_8004916C(obj, dist);
-        step = func_80045EF4(obj, dist);
+        checkStuck(obj, dist);
+        step = walkAlongPath(obj, dist);
     } else {
         advanceAnim(&obj->anim);
     }
     if (obj->pathPos >= 0x1000) {
-        node = &D_800A3084[obj->toNode];
+        node = &gPathNodes[obj->toNode];
         if (node->id != 0 && node->type == 0 && dist > 0x80) {
             obj->pathPos -= step;
             obj->stuckTime++;
@@ -1080,10 +1080,10 @@ void func_80046030(void) {
                 obj->goalNode = randomPathNode(obj->toNode);
             }
             obj->fromNode = obj->toNode;
-            obj->toNode = func_80043770(obj->toNode, obj->goalNode);
+            obj->toNode = nextPathNode(obj->toNode, obj->goalNode);
         }
     }
-    if (obj->stunTimer == 0 && (s16)func_8004BF0C(&obj->pos) != 0) {
+    if (obj->stunTimer == 0 && (s16)isInGas(&obj->pos) != 0) {
         if ((s16)randRange(2) != 0) {
             tmp = 0x2A;
         } else {
@@ -1091,71 +1091,71 @@ void func_80046030(void) {
         }
         setAnim(&obj->anim, tmp, 0, 0x52, 8);
         gCurTask->saved = gCurTask->func;
-        gCurTask->func = func_8004BFB8;
+        gCurTask->func = gassedTask;
         return;
     }
-    tmp = func_80056B8C(&obj->pos, obj->hearRange);
-    if (tmp != -1 && D_801F7D50.task != NULL) {
-        if ((s16)func_80042DD0(obj, D_801F7D50.task->vals, 0) != 0) {
+    tmp = findNoise(&obj->pos, obj->hearRange);
+    if (tmp != -1 && gPlayerTask.task != NULL) {
+        if ((s16)hasLineOfSight(obj, gPlayerTask.task->vals, 0) != 0) {
             if (route->route != 0) {
                 route->route = 0;
-                setAnim(&obj->anim, D_8007C560[obj->weapon], 0, 0x52, 4);
+                setAnim(&obj->anim, gWalkAnims[obj->weapon], 0, 0x52, 4);
             }
-            func_800492F8(&obj->pos);
+            shoutAlert(&obj->pos);
             obj->seesPlayer = -1;
-            gCurTask->func = func_8004566C;
+            gCurTask->func = chaseTask;
         } else {
             p = &path->pos[tmp];
-            x = (p->vx >> 9) + D_800A79F0.x;
-            z = (p->vz >> 9) + D_800A79F0.z;
-            obj->goalNode = D_800A31B4[z * 64 + x];
+            x = (p->vx >> 9) + gGrid.x;
+            z = (p->vz >> 9) + gGrid.z;
+            obj->goalNode = gCellNodes[z * 64 + x];
             obj->pathTimer = randRange(20) + 40;
             obj->pathPos = 0;
             obj->stuckTime = 0;
             if (route->route != 0) {
                 route->route = 0;
-                setAnim(&obj->anim, D_8007C560[obj->weapon], 0, 0x52, 4);
+                setAnim(&obj->anim, gWalkAnims[obj->weapon], 0, 0x52, 4);
             }
             obj->noticeTimer = 10;
-            gCurTask->func = func_800483C8;
+            gCurTask->func = investigateTask;
         }
     }
-    if ((s16)func_800493D0(obj) != 0 && route->route != 0) {
+    if ((s16)lookForPlayer(obj) != 0 && route->route != 0) {
         route->route = 0;
-        setAnim(&obj->anim, D_8007C560[obj->weapon], 0, 0x52, 8);
+        setAnim(&obj->anim, gWalkAnims[obj->weapon], 0, 0x52, 8);
     }
-    func_80031200(obj);
-    func_8003146C(obj);
-    obj->pos.vy = func_80023E80(obj, (s32 *)&tmp, (s32 *)&tmp);
-    func_80031320(obj);
+    updateActorCell(obj);
+    collideActor(obj);
+    obj->pos.vy = getFloorHeight(obj, (s32 *)&tmp, (s32 *)&tmp);
+    drawActor(obj);
     if (obj->box.damage != 0) {
         if (obj->box.damage < 0) {
             obj->stunTimer = 200;
             obj->box.damage = 0;
             gCurTask->saved = gCurTask->func;
-            gCurTask->func = func_8003B850;
+            gCurTask->func = stunnedTask;
             return;
         }
         obj->health -= obj->box.damage;
         if (obj->health <= 0) {
-            gCurTask->func = func_80039858;
-            D_800A61B0[2] = -1;
+            gCurTask->func = dieTask;
+            gEvents[2] = -1;
             if (obj->kind == 11) {
-                D_800A61B0[3] = -1;
+                gEvents[3] = -1;
             }
         }
         obj->box.damage = 0;
     }
-    func_80049744(obj);
+    huntIfLast(obj);
 }
 
-void func_80046598(void) {
+void wanderInitTask(void) {
     Actor *obj = (Actor *)gCurTask->vals;
     SVECTOR unused[2];
 
     obj->rot.vy = obj->startYaw = obj->plan.args[1] << 9;
     obj->goalNode = randomPathNode(-1);
-    obj->toNode = func_80043770(obj->fromNode, obj->goalNode);
+    obj->toNode = nextPathNode(obj->fromNode, obj->goalNode);
     obj->lookTimer = randRange(0x14) + 0x14;
     obj->seesPlayer = 0;
     if (obj->plan.args[0] != 0) {
@@ -1163,17 +1163,17 @@ void func_80046598(void) {
             setAnim(&obj->anim, 0x28, 0, 0xF6, 0);
             obj->kind = 7;
         } else {
-            setAnim(&obj->anim, D_8007C550[obj->weapon], 0, 0x52, 0);
+            setAnim(&obj->anim, gStandAnims[obj->weapon], 0, 0x52, 0);
         }
     }
-    gCurTask->func = func_80046030;
+    gCurTask->func = wanderTask;
 }
 
-void func_8004667C(void) {
+void patrolTask(void) {
     Actor *obj = (Actor *)gCurTask->vals;
     s16 *sub;
     PatrolPlan *rt;
-    NoiseList *path = D_801F7D70->vals;
+    NoiseList *path = gNoiseTask->vals;
     PathNode *node;
     s16 tmp;
     SVECTOR pos;
@@ -1194,9 +1194,9 @@ void func_8004667C(void) {
     rt = (PatrolPlan *)&obj->plan.args[0];
     sub = (s16 *)rt;
     step = 0;
-    func_8003E384(obj);
-    func_8002A270(&obj->pos, 4);
-    dist = func_80043B6C(&pos, obj);
+    widenBox(obj);
+    addRadarDot(&obj->pos, 4);
+    dist = getPathPos(&pos, obj);
     if (obj->plan.args[6] != 0) {
         obj->plan.args[6]--;
         obj->rot.vy = stepAngleTowards(obj->rot.vy, obj->targetRot.vy, 0x80) & 0xFFF;
@@ -1204,11 +1204,11 @@ void func_8004667C(void) {
         a = angleXZ(&pos, &obj->pos) & 0xFFF;
         obj->targetRot.vy = a;
         obj->rot.vy = stepAngleTowards(obj->rot.vy, a, 0x80) & 0xFFF;
-        func_8004916C(obj, dist);
-        step = func_80045EF4(obj, dist);
+        checkStuck(obj, dist);
+        step = walkAlongPath(obj, dist);
     }
     if (obj->pathPos >= 0x1000) {
-        node = &D_800A3084[obj->toNode];
+        node = &gPathNodes[obj->toNode];
         if (node->id != 0 && node->type == 0 && dist > 0x80) {
             obj->pathPos -= step;
             obj->stuckTime++;
@@ -1246,7 +1246,7 @@ void func_8004667C(void) {
                         obj->kind = 7;
                         sub[0] = 0;
                         sub[1] = 0;
-                        gCurTask->func = func_80046030;
+                        gCurTask->func = wanderTask;
                         break;
                     case 1:
                         obj->kind = 8;
@@ -1254,38 +1254,38 @@ void func_8004667C(void) {
                         sub[1] = 0;
                         sub[8] = 0;
                         sub[9] = 1;
-                        setAnim(&obj->anim, D_8007C550[obj->weapon], 0, 0x52, 8);
-                        gCurTask->func = func_80046ED4;
+                        setAnim(&obj->anim, gStandAnims[obj->weapon], 0, 0x52, 8);
+                        gCurTask->func = lookoutTask;
                         break;
                     case 2:
                         obj->kind = 11;
-                        gCurTask->func = func_80046030;
+                        gCurTask->func = wanderTask;
                         break;
                     case 3:
                         obj->kind = 6;
-                        gCurTask->func = func_80064088;
+                        gCurTask->func = bossTask;
                         break;
                     case 5:
                         obj->kind = 2;
                         sub[0] = rt->nextArg * 30;
                         sub[2] = 0;
-                        gCurTask->func = func_80047F7C;
+                        gCurTask->func = huntTask;
                         break;
                     case 6:
                         obj->kind = 3;
                         sub[0] = rt->nextArg * 30;
                         sub[9] = 0;
                         sub[31] = obj->rot.vy;
-                        gCurTask->func = func_800487B4;
+                        gCurTask->func = sentryTask;
                         break;
                     case 7:
                         off = (u16)rt->nextArg * 2;
                         len = (u16)rt->nextArg * 2 + 1;
-                        src = D_800A32EC;
-                        src += ((s32 *)D_800A32EC)[off];
-                        tbl = (s32 *)D_800A32EC;
+                        src = gRoutes;
+                        src += ((s32 *)gRoutes)[off];
+                        tbl = (s32 *)gRoutes;
                         rt->count = tbl[len];
-                        for (i = 0; i < ((s32 *)D_800A32EC)[len]; i++) {
+                        for (i = 0; i < ((s32 *)gRoutes)[len]; i++) {
                             rt->path[i] = *src++;
                         }
                         d = rt->path[0];
@@ -1301,17 +1301,17 @@ void func_8004667C(void) {
                         sub[0] = 0;
                         sub[9] = 0;
                         sub[10] = 0;
-                        gCurTask->func = func_800666C4;
+                        gCurTask->func = hostageAimerTask;
                         break;
                     }
                 }
             }
             obj->fromNode = obj->toNode;
-            obj->toNode = func_80043770(obj->toNode, obj->goalNode);
+            obj->toNode = nextPathNode(obj->toNode, obj->goalNode);
             obj->pathTimer = randRange(20) + 40;
         }
     }
-    if (obj->stunTimer == 0 && (s16)func_8004BF0C(&obj->pos) != 0) {
+    if (obj->stunTimer == 0 && (s16)isInGas(&obj->pos) != 0) {
         if ((s16)randRange(2) != 0) {
             tmp = 0x2A;
         } else {
@@ -1319,21 +1319,21 @@ void func_8004667C(void) {
         }
         setAnim(&obj->anim, tmp, 0, 0x52, 8);
         gCurTask->saved = gCurTask->func;
-        gCurTask->func = func_8004BFB8;
+        gCurTask->func = gassedTask;
         return;
     }
     if (obj->noticeTimer == 0) {
-        tmp = func_80056B8C(&obj->pos, obj->hearRange);
-        if (tmp != -1 && D_801F7D50.task != NULL) {
-            void *player = D_801F7D50.task->vals;
+        tmp = findNoise(&obj->pos, obj->hearRange);
+        if (tmp != -1 && gPlayerTask.task != NULL) {
+            void *player = gPlayerTask.task->vals;
 
             obj->noticeTimer = randRange(3) + 5;
             obj->pathTimer = randRange(20) + 40;
-            if ((s16)func_80042DD0(obj, player, 0) != 0) {
-                func_800492F8(&obj->pos);
+            if ((s16)hasLineOfSight(obj, player, 0) != 0) {
+                shoutAlert(&obj->pos);
                 obj->seesPlayer = -1;
                 tmp = -1;
-                gCurTask->func = func_8004566C;
+                gCurTask->func = chaseTask;
             } else {
                 rt->wait = 20;
                 u = randRange(10) + 20;
@@ -1344,28 +1344,28 @@ void func_8004667C(void) {
     } else {
         obj->noticeTimer--;
     }
-    func_800493D0(obj);
-    func_80031200(obj);
-    func_8003146C(obj);
-    obj->pos.vy = func_80023E80(obj, (s32 *)&tmp, (s32 *)&tmp);
-    func_80031320(obj);
-    func_80049064(obj, -1);
-    func_80049744(obj);
+    lookForPlayer(obj);
+    updateActorCell(obj);
+    collideActor(obj);
+    obj->pos.vy = getFloorHeight(obj, (s32 *)&tmp, (s32 *)&tmp);
+    drawActor(obj);
+    checkDamage(obj, -1);
+    huntIfLast(obj);
 }
 
-void func_80046D2C(void) {
+void patrolInitTask(void) {
     Actor *obj = (Actor *)gCurTask->vals;
     PatrolPlan *path = &obj->plan.patrol;
     s16 off = (u16)path->route * 2;
     s16 len = (u16)path->route * 2 + 1;
-    u8 *src = D_800A32EC;
+    u8 *src = gRoutes;
     s32 *tbl = (s32 *)src;
     s16 i;
     s16 next;
 
     src += tbl[off];
     path->count = tbl[len];
-    for (i = 0; i < ((s32 *)D_800A32EC)[len]; i++) {
+    for (i = 0; i < ((s32 *)gRoutes)[len]; i++) {
         path->path[i] = *src++;
     }
     if (path->wait == -1) {
@@ -1387,42 +1387,42 @@ void func_80046D2C(void) {
     obj->fromNode = path->path[path->cur];
     obj->goalNode = path->path[next];
     obj->routeIndex = next;
-    obj->toNode = func_80043770(obj->fromNode, obj->goalNode);
+    obj->toNode = nextPathNode(obj->fromNode, obj->goalNode);
     obj->lookTimer = randRange(20) + 20;
     obj->seesPlayer = 0;
-    gCurTask->func = func_8004667C;
+    gCurTask->func = patrolTask;
 }
 
-void func_80046ED4(void) {
+void lookoutTask(void) {
     Actor *obj = (Actor *)gCurTask->vals;
-    SVECTOR *pts = ((NoiseList *)D_801F7D70->vals)->pos;
+    SVECTOR *pts = ((NoiseList *)gNoiseTask->vals)->pos;
     LookoutPlan *th;
     SVECTOR *target;
     struct Task *t;
     s16 tmp;
 
-    func_8003E384(obj);
-    func_8002A270(&obj->pos, 4);
-    func_80031200(obj);
-    func_8003146C(obj);
-    obj->pos.vy = func_80023E80(obj, &tmp, &tmp);
-    func_80031320(obj);
+    widenBox(obj);
+    addRadarDot(&obj->pos, 4);
+    updateActorCell(obj);
+    collideActor(obj);
+    obj->pos.vy = getFloorHeight(obj, &tmp, &tmp);
+    drawActor(obj);
     th = &obj->plan.lookout;
-    if ((s16)func_800493D0(obj) != 0) {
+    if ((s16)lookForPlayer(obj) != 0) {
         obj->headYaw = 0;
         obj->lookTimer = 5;
         obj->headTarget = 0;
         obj->headTimer = 100;
         th->state = 1;
         obj->anim.headTurn = obj->headYaw;
-        gCurTask->func = func_80046ED4;
+        gCurTask->func = lookoutTask;
         t = gCurTask;
         gCurTask->saved = t->func;
-        gCurTask->func = func_80044E9C;
+        gCurTask->func = enemyStartAimTask;
         return;
     }
     advanceAnim(&obj->anim);
-    if (obj->stunTimer == 0 && (s16)func_8004BF0C(&obj->pos) != 0) {
+    if (obj->stunTimer == 0 && (s16)isInGas(&obj->pos) != 0) {
         if ((s16)randRange(2) != 0) {
             tmp = 0x2A;
         } else {
@@ -1430,7 +1430,7 @@ void func_80046ED4(void) {
         }
         setAnim(&obj->anim, tmp, 0, 0x52, 8);
         gCurTask->saved = gCurTask->func;
-        gCurTask->func = func_8004BFB8;
+        gCurTask->func = gassedTask;
         return;
     }
     switch (th->state) {
@@ -1447,10 +1447,10 @@ void func_80046ED4(void) {
             obj->anim.headTurn = obj->headYaw;
         }
         if (obj->noticeTimer == 0) {
-            tmp = func_80056B8C(&obj->pos, obj->hearRange);
-            if (tmp != -1 && D_801F7D50.task != NULL) {
-                target = (SVECTOR *)D_801F7D50.task->vals;
-                if ((s16)func_80042DD0(obj, target, 0) != 0) {
+            tmp = findNoise(&obj->pos, obj->hearRange);
+            if (tmp != -1 && gPlayerTask.task != NULL) {
+                target = (SVECTOR *)gPlayerTask.task->vals;
+                if ((s16)hasLineOfSight(obj, target, 0) != 0) {
                     th->angle = angleXZ(target, &obj->pos);
                     obj->noticeTimer = 30;
                 } else {
@@ -1485,11 +1485,11 @@ void func_80046ED4(void) {
     } else {
         obj->noticeTimer = randRange(4);
     }
-    func_80049064(obj, -1);
-    func_80049744(obj);
+    checkDamage(obj, -1);
+    huntIfLast(obj);
 }
 
-void func_80047258(void) {
+void lookoutInitTask(void) {
     Actor *obj = (Actor *)gCurTask->vals;
     SVECTOR unused[2];
 
@@ -1500,11 +1500,11 @@ void func_80047258(void) {
     } else {
         obj->plan.args[1] = 0;
     }
-    obj->toNode = func_80043770(obj->fromNode, obj->goalNode);
+    obj->toNode = nextPathNode(obj->fromNode, obj->goalNode);
     obj->lookTimer = randRange(0x14) + 0x14;
     obj->seesPlayer = 0;
-    setAnim(&obj->anim, D_8007C550[obj->weapon], 0, 0x52, 0);
-    gCurTask->func = func_80046ED4;
+    setAnim(&obj->anim, gStandAnims[obj->weapon], 0, 0x52, 0);
+    gCurTask->func = lookoutTask;
 }
 
 void func_80047314(void) {
@@ -1513,9 +1513,9 @@ void func_80047314(void) {
 
     obj->rot.vy = obj->startYaw = obj->plan.args[1] << 9;
     obj->goalNode = randomPathNode(-1);
-    obj->toNode = func_80043770(obj->fromNode, obj->goalNode);
+    obj->toNode = nextPathNode(obj->fromNode, obj->goalNode);
     obj->pathPos = 0;
-    obj->stuckTime = func_80043D68(obj->fromNode, obj->toNode, obj->pathSpeed);
+    obj->stuckTime = getPathStep(obj->fromNode, obj->toNode, obj->pathSpeed);
     obj->offsetX = 0;
     obj->offsetZ = 0;
     obj->localVel.vx = 0;
@@ -1529,7 +1529,7 @@ void func_80047314(void) {
     removeCurrentTask();
 }
 
-s32 func_800473CC(SVECTOR *out, Actor *obj, SVECTOR *target) {
+s32 getFollowPos(SVECTOR *out, Actor *obj, SVECTOR *target) {
     s32 dist;
     s32 t;
 
@@ -1543,7 +1543,7 @@ s32 func_800473CC(SVECTOR *out, Actor *obj, SVECTOR *target) {
     return dist;
 }
 
-void func_800474AC(void) {
+void captorTask(void) {
     Actor *obj = (Actor *)gCurTask->vals;
     Actor *lead;
     CaptivePlan *sub;
@@ -1558,20 +1558,20 @@ void func_800474AC(void) {
     s16 color;
 
     sub = &obj->plan.captive;
-    func_8003E384(obj);
+    widenBox(obj);
     if (obj->plan.captive.partner != NULL) {
         lead = (Actor *)obj->plan.captive.partner->vals;
         lsub = &lead->plan.captive;
         lsub->stop = 0;
         switch (sub->state) {
         case 0:
-            func_8002A270(&obj->pos, 3);
+            addRadarDot(&obj->pos, 3);
             if (distance3D(&obj->pos, &lead->pos) < 0x180) {
                 obj->pathPos = 0x200;
             } else {
                 obj->pathPos = 0x400;
             }
-            func_800473CC(&pos, obj, &lead->pos);
+            getFollowPos(&pos, obj, &lead->pos);
             a = angleXZ(&pos, &obj->pos) & 0xFFF;
             obj->targetRot.vy = a;
             obj->rot.vy = stepAngleTowards(obj->rot.vy, a, 0x80) & 0xFFF;
@@ -1582,8 +1582,8 @@ void func_800474AC(void) {
                 lsub->stop = -1;
             }
             if (obj->rot.vy == obj->targetRot.vy) {
-                obj->localVel.vx = func_800395C0(obj->pos.vx, pos.vx);
-                obj->localVel.vz = func_800395C0(obj->pos.vz, pos.vz);
+                obj->localVel.vx = easeStep(obj->pos.vx, pos.vx);
+                obj->localVel.vz = easeStep(obj->pos.vz, pos.vz);
                 obj->localVel.vy = 0;
                 obj->pos.vx += obj->localVel.vx;
                 obj->pos.vz += obj->localVel.vz;
@@ -1621,7 +1621,7 @@ void func_800474AC(void) {
                 color = 4;
             }
             if (mask & sub->event) {
-                func_8002A270(&obj->pos, color);
+                addRadarDot(&obj->pos, color);
             } else {
                 color = -1;
             }
@@ -1637,23 +1637,23 @@ void func_800474AC(void) {
                 sub->state++;
                 break;
             }
-            func_80031200(obj);
-            func_8003146C(obj);
-            obj->pos.vy = func_80023E80(obj, (s32 *)&tmp, (s32 *)&tmp);
-            func_80031320(obj);
+            updateActorCell(obj);
+            collideActor(obj);
+            obj->pos.vy = getFloorHeight(obj, (s32 *)&tmp, (s32 *)&tmp);
+            drawActor(obj);
             gCurTask->saved = gCurTask->func;
-            gCurTask->func = func_80045164;
+            gCurTask->func = captorStartShootTask;
             return;
         case 4:
-            func_8002A270(&obj->pos, 3);
+            addRadarDot(&obj->pos, 3);
             if (--sub->event < 0) {
                 sub->route = 0;
                 sub->look = 0;
                 sub->event = 0;
                 obj->pathPos = 0x1000;
                 obj->kind = 7;
-                setAnim(&obj->anim, D_8007C560[obj->weapon], 0, 0xA4, 3);
-                gCurTask->func = func_80046030;
+                setAnim(&obj->anim, gWalkAnims[obj->weapon], 0, 0xA4, 3);
+                gCurTask->func = wanderTask;
             }
             break;
         case 5:
@@ -1677,11 +1677,11 @@ void func_800474AC(void) {
             break;
         }
     }
-    func_80031200(obj);
-    func_8003146C(obj);
-    obj->pos.vy = func_80023E80(obj, (s32 *)&tmp, (s32 *)&tmp);
-    func_80031320(obj);
-    if (obj->stunTimer == 0 && (s16)func_8004BF0C(&obj->pos) != 0) {
+    updateActorCell(obj);
+    collideActor(obj);
+    obj->pos.vy = getFloorHeight(obj, (s32 *)&tmp, (s32 *)&tmp);
+    drawActor(obj);
+    if (obj->stunTimer == 0 && (s16)isInGas(&obj->pos) != 0) {
         if ((s16)randRange(2) != 0) {
             tmp = 0x2A;
         } else {
@@ -1694,7 +1694,7 @@ void func_800474AC(void) {
             lead->plan.captive.stop = -1;
         }
         gCurTask->saved = gCurTask->func;
-        gCurTask->func = func_8004BFB8;
+        gCurTask->func = gassedTask;
         return;
     }
     if (sub->partner == NULL) {
@@ -1703,8 +1703,8 @@ void func_800474AC(void) {
         sub->event = 0;
         obj->pathPos = 0x1000;
         obj->kind = 7;
-        setAnim(&obj->anim, D_8007C560[obj->weapon], 0, 0xA4, 3);
-        gCurTask->func = func_80046030;
+        setAnim(&obj->anim, gWalkAnims[obj->weapon], 0, 0xA4, 3);
+        gCurTask->func = wanderTask;
     }
     if (obj->box.damage != 0) {
         if (obj->box.damage < 0) {
@@ -1715,30 +1715,30 @@ void func_800474AC(void) {
                 lead->box.damage = 0;
             }
             gCurTask->saved = gCurTask->func;
-            gCurTask->func = func_8003B850;
+            gCurTask->func = stunnedTask;
             return;
         }
         obj->health -= obj->box.damage;
         if (obj->health <= 0) {
-            if (D_800A7A20[obj->box.attacker].owner == D_800A336C) {
+            if (gShots[obj->box.attacker].owner == gPlayerSlot) {
                 params[0] = 0x36;
                 params[1] = 0x3FFF;
                 params[2] = 0;
                 params[3] = 0x400;
                 params[4] = 0;
                 params[5] = 1;
-                params[3] += D_801C1EF0.voicePitch;
-                func_8004FB78(params);
+                params[3] += gCheats.voicePitch;
+                playSound(params);
             }
-            D_800A61B0[2] = -1;
-            gCurTask->func = func_80039858;
+            gEvents[2] = -1;
+            gCurTask->func = dieTask;
             return;
         }
         obj->box.damage = 0;
     }
 }
 
-void func_80047B68(void) {
+void captorInitTask(void) {
     s16 ox;
     s16 oz;
     s16 n;
@@ -1758,7 +1758,7 @@ void func_80047B68(void) {
     s16 dir;
     s16 i;
 
-    task = createTask(func_8003A8A4, 1, sizeof(Actor));
+    task = createTask(captiveTask, 1, sizeof(Actor));
     if (task == NULL) {
         removeCurrentTask();
         return;
@@ -1774,10 +1774,10 @@ void func_80047B68(void) {
         n = sub->route;
         ofs = n << 1;
         cnt = ofs + 1;
-        path = D_800A32EC;
-        path += ((s32 *)D_800A32EC)[ofs];
-        sub->count = ((s32 *)D_800A32EC)[cnt];
-        for (i = 0; i < ((s32 *)D_800A32EC)[cnt]; i++) {
+        path = gRoutes;
+        path += ((s32 *)gRoutes)[ofs];
+        sub->count = ((s32 *)gRoutes)[cnt];
+        for (i = 0; i < ((s32 *)gRoutes)[cnt]; i++) {
             sub->path[i] = *path++;
         }
         obj->fromNode = sub->path[0];
@@ -1787,7 +1787,7 @@ void func_80047B68(void) {
     getPathNodePos(obj->fromNode, &obj->pos);
     sub->event *= 30;
     obj->pathPos = 0x400;
-    obj->toNode = func_80043770(obj->fromNode, obj->goalNode);
+    obj->toNode = nextPathNode(obj->fromNode, obj->goalNode);
     obj->lookTimer = randRange(10) + 10;
     obj->seesPlayer = 0;
 
@@ -1820,18 +1820,18 @@ void func_80047B68(void) {
     child->pos.vz += oz;
     child->box.x += ox;
     child->box.z += oz;
-    child->slot = func_8003D890(child);
+    child->slot = addActor(child);
     child->drop = 0;
     child->weapon = 0;
     child->box.owner = child->slot;
-    tex = &D_800A30B4[sub->look];
+    tex = &gLooks[sub->look];
     child->anim.headTex = tex->headTex;
     child->anim.shirtTex = tex->shirtTex;
     child->anim.legsTex = tex->legsTex;
     child->anim.shoesTex = tex->shoesTex;
     child->anim.overlayTex = tex->overlayTex;
     child->anim.bodyType = tex->bodyType;
-    csub->slot = func_8003A430(child);
+    csub->slot = addHostage(child);
     if (sub->betrays >= 0) {
         sub->betrays += 16;
         csub->event = sub->betrays;
@@ -1839,12 +1839,12 @@ void func_80047B68(void) {
         sub->betrays = 0;
         csub->event = 0;
     }
-    gCurTask->func = func_800474AC;
+    gCurTask->func = captorTask;
 }
 
-extern void func_8004916C(Actor *obj, s32 dist);
+extern void checkStuck(Actor *obj, s32 dist);
 
-void func_80047F7C(void) {
+void huntTask(void) {
     Actor *obj = (Actor *)gCurTask->vals;
     s32 step = 0;
     s32 dist;
@@ -1856,21 +1856,21 @@ void func_80047F7C(void) {
     s16 a;
     struct Task *task;
 
-    func_8003E384(obj);
-    func_8002A270(&obj->pos, 4);
+    widenBox(obj);
+    addRadarDot(&obj->pos, 4);
     t = (HuntPlan *)&obj->plan.args[0];
-    dist = func_80043B6C(&pos, obj);
+    dist = getPathPos(&pos, obj);
     if (t->waiting == 0) {
         a = angleXZ(&pos, &obj->pos) & 0xFFF;
         obj->targetRot.vy = a;
         obj->rot.vy = stepAngleTowards(obj->rot.vy, a, 0x80) & 0xFFF;
-        func_8004916C(obj, dist);
-        step = func_80045EF4(obj, dist);
+        checkStuck(obj, dist);
+        step = walkAlongPath(obj, dist);
     } else {
         advanceAnim(&obj->anim);
     }
     if (obj->pathPos >= 0x1000) {
-        node = &D_800A3084[obj->toNode];
+        node = &gPathNodes[obj->toNode];
         if (node->id != 0 && node->type == 0 && dist > 0x80) {
             obj->pathPos -= step;
             obj->stuckTime++;
@@ -1879,8 +1879,8 @@ void func_80047F7C(void) {
             obj->stuckTime++;
         } else {
             obj->pathPos = 0;
-            if ((task = D_801F7D50.task) != NULL) {
-                obj->goalNode = func_80039458((Actor *)task->vals);
+            if ((task = gPlayerTask.task) != NULL) {
+                obj->goalNode = getActorNode((Actor *)task->vals);
                 if (obj->goalNode == obj->toNode) {
                     obj->goalNode = randomPathNode(obj->goalNode);
                 }
@@ -1888,33 +1888,33 @@ void func_80047F7C(void) {
                 obj->goalNode = randomPathNode(obj->toNode);
             }
             obj->fromNode = obj->toNode;
-            obj->toNode = func_80043770(obj->toNode, obj->goalNode);
-            obj->stuckTime = func_80043D68(obj->fromNode, obj->toNode, obj->pathSpeed);
+            obj->toNode = nextPathNode(obj->toNode, obj->goalNode);
+            obj->stuckTime = getPathStep(obj->fromNode, obj->toNode, obj->pathSpeed);
         }
     }
-    if ((s16)func_800493D0(obj) != 0 && t->waiting != 0) {
+    if ((s16)lookForPlayer(obj) != 0 && t->waiting != 0) {
         t->waiting = 0;
-        setAnim(&obj->anim, D_8007C560[obj->weapon], 0, 0x52, 8);
+        setAnim(&obj->anim, gWalkAnims[obj->weapon], 0, 0x52, 8);
     }
     if (t->waiting == 0) {
         if (--t->timer <= 0) {
             t->timer = 0;
             t->unk2 = 0;
             t->waiting = 0;
-            gCurTask->func = func_80046030;
+            gCurTask->func = wanderTask;
         }
     } else {
-        tmp = func_80056B8C(&obj->pos, obj->hearRange);
+        tmp = findNoise(&obj->pos, obj->hearRange);
         if (tmp != -1) {
             t->waiting = 0;
-            setAnim(&obj->anim, D_8007C560[obj->weapon], 0, 0x52, 8);
+            setAnim(&obj->anim, gWalkAnims[obj->weapon], 0, 0x52, 8);
         }
     }
-    func_80031200(obj);
-    func_8003146C(obj);
-    obj->pos.vy = func_80023E80(obj, &tmp, &tmp);
-    func_80031320(obj);
-    if (obj->stunTimer == 0 && (s16)func_8004BF0C(&obj->pos) != 0) {
+    updateActorCell(obj);
+    collideActor(obj);
+    obj->pos.vy = getFloorHeight(obj, &tmp, &tmp);
+    drawActor(obj);
+    if (obj->stunTimer == 0 && (s16)isInGas(&obj->pos) != 0) {
         if ((s16)randRange(2) != 0) {
             tmp = 0x2A;
         } else {
@@ -1922,32 +1922,32 @@ void func_80047F7C(void) {
         }
         setAnim(&obj->anim, tmp, 0, 0x52, 8);
         gCurTask->saved = gCurTask->func;
-        gCurTask->func = func_8004BFB8;
+        gCurTask->func = gassedTask;
         return;
     }
-    func_80049064(obj, -1);
+    checkDamage(obj, -1);
 }
 
-void func_800482FC(void) {
+void huntInitTask(void) {
     Actor *obj = (Actor *)gCurTask->vals;
 
     obj->plan.args[1] = 0;
     obj->plan.args[0] *= 30;
     if (obj->plan.args[2] > 0) {
-        setAnim(&obj->anim, D_8007C550[obj->weapon], 0, 0x52, 0);
+        setAnim(&obj->anim, gStandAnims[obj->weapon], 0, 0x52, 0);
     } else {
         obj->plan.args[2] = 0;
     }
     obj->goalNode = randomPathNode(obj->fromNode);
-    obj->toNode = func_80043770(obj->fromNode, obj->goalNode);
+    obj->toNode = nextPathNode(obj->fromNode, obj->goalNode);
     obj->lookTimer = randRange(0x14) + 0x14;
     obj->seesPlayer = 0;
-    gCurTask->func = func_80047F7C;
+    gCurTask->func = huntTask;
 }
 
-void func_800483C8(void) {
+void investigateTask(void) {
     Actor *obj = (Actor *)gCurTask->vals;
-    SVECTOR *pts = ((NoiseList *)D_801F7D70->vals)->pos;
+    SVECTOR *pts = ((NoiseList *)gNoiseTask->vals)->pos;
     PathNode *node;
     SVECTOR *target;
     SVECTOR *p;
@@ -1960,16 +1960,16 @@ void func_800483C8(void) {
     s16 z;
     s16 tmp;
 
-    func_8003E384(obj);
-    func_8002A270(&obj->pos, 4);
-    dist = func_80043B6C(&pos, obj);
+    widenBox(obj);
+    addRadarDot(&obj->pos, 4);
+    dist = getPathPos(&pos, obj);
     a = angleXZ(&pos, &obj->pos) & 0xFFF;
     obj->targetRot.vy = a;
     obj->rot.vy = stepAngleTowards(obj->rot.vy, a, 0x80) & 0xFFF;
-    func_8004916C(obj, dist);
-    step = func_80045EF4(obj, dist);
+    checkStuck(obj, dist);
+    step = walkAlongPath(obj, dist);
     if (obj->pathPos >= 0x1000) {
-        node = &D_800A3084[obj->toNode];
+        node = &gPathNodes[obj->toNode];
         if (node->id != 0 && node->type == 0 && dist > 0x80) {
             obj->pathPos -= step;
             obj->stuckTime++;
@@ -1983,47 +1983,47 @@ void func_800483C8(void) {
                 if (obj->kind == 7) {
                     obj->goalNode = randomPathNode(obj->toNode);
                     obj->pathPos = 0;
-                    gCurTask->func = func_80046030;
+                    gCurTask->func = wanderTask;
                 }
             }
             obj->fromNode = obj->toNode;
-            obj->toNode = func_80043770(obj->toNode, obj->goalNode);
+            obj->toNode = nextPathNode(obj->toNode, obj->goalNode);
         }
     }
     if (obj->noticeTimer != 0) {
         obj->noticeTimer--;
     } else {
-        tmp = func_80056B8C(&obj->pos, obj->hearRange);
+        tmp = findNoise(&obj->pos, obj->hearRange);
         if (tmp != -1) {
             p = &pts[tmp];
-            x = (p->vx >> 9) + D_800A79F0.x;
-            z = (p->vz >> 9) + D_800A79F0.z;
-            obj->goalNode = D_800A31B4[z * 64 + x];
+            x = (p->vx >> 9) + gGrid.x;
+            z = (p->vz >> 9) + gGrid.z;
+            obj->goalNode = gCellNodes[z * 64 + x];
             obj->pathPos = 0;
             obj->fromNode = obj->toNode;
-            obj->toNode = func_80043770(obj->toNode, obj->goalNode);
+            obj->toNode = nextPathNode(obj->toNode, obj->goalNode);
         }
         obj->noticeTimer = randRange(10) + 10;
     }
     obj->lookTimer--;
-    if (D_801F7D50.task == NULL) {
+    if (gPlayerTask.task == NULL) {
         obj->lookTimer = 1;
     }
     if (obj->lookTimer < 0) {
-        target = (SVECTOR *)D_801F7D50.task->vals;
+        target = (SVECTOR *)gPlayerTask.task->vals;
         obj->lookTimer = randRange(10) + 10;
         tmp = angleXZ(target, &obj->pos);
         tmp = (s16)((tmp - (obj->rot.vy + obj->headYaw)) << 4) >> 4;
-        if (ABS(tmp) < obj->sightAngle && (s16)func_80042DD0(obj, target, 0) != 0) {
+        if (ABS(tmp) < obj->sightAngle && (s16)hasLineOfSight(obj, target, 0) != 0) {
             obj->seesPlayer = -1;
-            gCurTask->func = func_8004566C;
+            gCurTask->func = chaseTask;
         }
     }
-    func_80031200(obj);
-    func_8003146C(obj);
-    obj->pos.vy = func_80023E80(obj, &tmp, &tmp);
-    func_80031320(obj);
-    if (obj->stunTimer == 0 && (s16)func_8004BF0C(&obj->pos) != 0) {
+    updateActorCell(obj);
+    collideActor(obj);
+    obj->pos.vy = getFloorHeight(obj, &tmp, &tmp);
+    drawActor(obj);
+    if (obj->stunTimer == 0 && (s16)isInGas(&obj->pos) != 0) {
         if ((s16)randRange(2) != 0) {
             tmp = 0x2A;
         } else {
@@ -2031,26 +2031,26 @@ void func_800483C8(void) {
         }
         setAnim(&obj->anim, tmp, 0, 0x52, 8);
         gCurTask->saved = gCurTask->func;
-        gCurTask->func = func_8004BFB8;
+        gCurTask->func = gassedTask;
         return;
     }
-    func_80049064(obj, -1);
+    checkDamage(obj, -1);
 }
 
-void func_800487B4(void) {
+void sentryTask(void) {
     Actor *obj = (Actor *)gCurTask->vals;
-    SVECTOR *pts = ((NoiseList *)D_801F7D70->vals)->pos;
+    SVECTOR *pts = ((NoiseList *)gNoiseTask->vals)->pos;
     SentryPlan *sub;
     s16 tmp;
 
-    func_8003E384(obj);
-    func_8002A270(&obj->pos, 4);
-    func_80031200(obj);
-    func_8003146C(obj);
-    obj->pos.vy = func_80023E80(obj, &tmp, &tmp);
-    func_80031320(obj);
+    widenBox(obj);
+    addRadarDot(&obj->pos, 4);
+    updateActorCell(obj);
+    collideActor(obj);
+    obj->pos.vy = getFloorHeight(obj, &tmp, &tmp);
+    drawActor(obj);
     sub = &obj->plan.sentry;
-    if (obj->stunTimer == 0 && (s16)func_8004BF0C(&obj->pos) != 0) {
+    if (obj->stunTimer == 0 && (s16)isInGas(&obj->pos) != 0) {
         if ((s16)randRange(2) != 0) {
             tmp = 0x2A;
         } else {
@@ -2058,19 +2058,19 @@ void func_800487B4(void) {
         }
         setAnim(&obj->anim, tmp, 0, 0x52, 8);
         gCurTask->saved = gCurTask->func;
-        gCurTask->func = func_8004BFB8;
+        gCurTask->func = gassedTask;
         return;
     }
-    if ((s16)func_800493D0(obj) != 0) {
+    if ((s16)lookForPlayer(obj) != 0) {
         obj->headYaw = 0;
         obj->lookTimer = 5;
         obj->headTarget = 0;
         obj->headTimer = 100;
         obj->anim.headTurn = obj->headYaw;
         sub->state = 1;
-        gCurTask->func = func_800487B4;
+        gCurTask->func = sentryTask;
         gCurTask->saved = gCurTask->func;
-        gCurTask->func = func_80044E9C;
+        gCurTask->func = enemyStartAimTask;
         return;
     }
     switch (sub->state) {
@@ -2087,7 +2087,7 @@ void func_800487B4(void) {
             obj->anim.headTurn = obj->headYaw;
         }
         if (obj->noticeTimer == 0) {
-            tmp = func_80056B8C(&obj->pos, obj->hearRange);
+            tmp = findNoise(&obj->pos, obj->hearRange);
             if (tmp != -1) {
                 obj->noticeTimer = 100;
                 sub->angle = angleXZ(&pts[tmp], &obj->pos);
@@ -2128,25 +2128,25 @@ void func_800487B4(void) {
         }
         obj->headYaw = 0;
         obj->anim.headTurn = 0;
-        gCurTask->func = func_80046030;
+        gCurTask->func = wanderTask;
     }
-    func_80049064(obj, -1);
-    func_80049744(obj);
+    checkDamage(obj, -1);
+    huntIfLast(obj);
 }
 
-void func_80048B50(void) {
+void sentryInitTask(void) {
     Actor *obj = (Actor *)gCurTask->vals;
 
     obj->plan.lookout.state = 0;
     obj->plan.sentry.heading = obj->rot.vy;
     obj->plan.args[0] *= 30;
-    obj->toNode = func_80043770(obj->fromNode, obj->goalNode);
+    obj->toNode = nextPathNode(obj->fromNode, obj->goalNode);
     obj->lookTimer = randRange(0x14) + 0x14;
     obj->seesPlayer = 0;
-    gCurTask->func = func_800487B4;
+    gCurTask->func = sentryTask;
 }
 
-s16 func_80048BD4(Actor *obj) {
+s16 enemyShoot(Actor *obj) {
     SVECTOR out;
     s32 params[6];
     SVECTOR unused;
@@ -2156,101 +2156,101 @@ s16 func_80048BD4(Actor *obj) {
     if (obj->fireDelay != 0) {
         return 0;
     }
-    if (D_801F7D50.task == NULL) {
+    if (gPlayerTask.task == NULL) {
         angle = 0;
     } else {
-        target = (SVECTOR *)D_801F7D50.task->vals;
-        D_800A34B4.vx = target->vx;
-        D_800A34B4.vy = target->vy;
-        D_800A34B4.vz = target->vz;
-        func_80028E14(&D_800A34B4, &obj->pos, &out);
+        target = (SVECTOR *)gPlayerTask.task->vals;
+        gTempPos.vx = target->vx;
+        gTempPos.vy = target->vy;
+        gTempPos.vz = target->vz;
+        lookAtAngles(&gTempPos, &obj->pos, &out);
         angle = -out.vx;
     }
     obj->fired = -1;
     switch (obj->weapon) {
     case 1:
         params[0] = 6;
-        params[1] = func_80050974(&obj->pos, 0x3FFF);
-        params[2] = func_800508F0(&obj->pos) * 4;
+        params[1] = getSoundVolume(&obj->pos, 0x3FFF);
+        params[2] = getSoundPan(&obj->pos) * 4;
         params[3] = 0x400;
         params[4] = 0;
         params[5] = 0;
-        func_8004FB78(params);
-        func_80056ADC(&obj->pos, 0x800);
-        func_800369FC(obj, 1, 0, 0, angle);
+        playSound(params);
+        addNoise(&obj->pos, 0x800);
+        fireShot(obj, 1, 0, 0, angle);
         return -1;
     case 3:
         params[0] = 8;
-        params[1] = func_80050974(&obj->pos, 0x3FFF);
-        params[2] = func_800508F0(&obj->pos) * 4;
+        params[1] = getSoundVolume(&obj->pos, 0x3FFF);
+        params[2] = getSoundPan(&obj->pos) * 4;
         params[3] = 0x400;
         params[4] = 0;
         params[5] = 0;
-        func_8004FB78(params);
-        func_80056ADC(&obj->pos, 0xA00);
-        func_800369FC(obj, 1, 0, 0, angle);
+        playSound(params);
+        addNoise(&obj->pos, 0xA00);
+        fireShot(obj, 1, 0, 0, angle);
         obj->fireDelay = 1;
         return -1;
     case 2:
         params[0] = 7;
-        params[1] = func_80050974(&obj->pos, 0x3FFF);
-        params[2] = func_800508F0(&obj->pos) * 4;
+        params[1] = getSoundVolume(&obj->pos, 0x3FFF);
+        params[2] = getSoundPan(&obj->pos) * 4;
         params[3] = 0x400;
         params[4] = 0;
         params[5] = 0;
-        func_8004FB78(params);
-        func_80056ADC(&obj->pos, 0xA00);
-        func_800369FC(obj, 1, 0x40, 0, angle);
-        func_800369FC(obj, 1, 0x40, 0, angle);
-        func_800369FC(obj, 1, 0x40, 0, angle);
-        func_800369FC(obj, 1, 0x40, 0, angle);
-        func_800369FC(obj, 1, 0x40, 0, angle);
-        func_800369FC(obj, 1, 0x40, 0, angle);
-        func_800369FC(obj, 1, 0x40, 0, angle);
-        func_800369FC(obj, 1, 0x40, 0, angle);
+        playSound(params);
+        addNoise(&obj->pos, 0xA00);
+        fireShot(obj, 1, 0x40, 0, angle);
+        fireShot(obj, 1, 0x40, 0, angle);
+        fireShot(obj, 1, 0x40, 0, angle);
+        fireShot(obj, 1, 0x40, 0, angle);
+        fireShot(obj, 1, 0x40, 0, angle);
+        fireShot(obj, 1, 0x40, 0, angle);
+        fireShot(obj, 1, 0x40, 0, angle);
+        fireShot(obj, 1, 0x40, 0, angle);
         obj->fireDelay = 10;
         return -1;
     case 4:
         params[0] = 9;
-        params[1] = func_80050974(&obj->pos, 0x3FFF);
-        params[2] = func_800508F0(&obj->pos) * 4;
+        params[1] = getSoundVolume(&obj->pos, 0x3FFF);
+        params[2] = getSoundPan(&obj->pos) * 4;
         params[3] = 0x400;
         params[4] = 0;
         params[5] = 0;
-        func_8004FB78(params);
-        func_80056ADC(&obj->pos, 0xC00);
-        func_800369FC(obj, 2, 0, 0, angle);
+        playSound(params);
+        addNoise(&obj->pos, 0xC00);
+        fireShot(obj, 2, 0, 0, angle);
         obj->fireDelay = 2;
         return -1;
     case 5:
         params[0] = 7;
-        params[1] = func_80050974(&obj->pos, 0x3FFF);
-        params[2] = func_800508F0(&obj->pos) * 4;
+        params[1] = getSoundVolume(&obj->pos, 0x3FFF);
+        params[2] = getSoundPan(&obj->pos) * 4;
         params[3] = 0x400;
         params[4] = 0;
         params[5] = 0;
-        func_8004FB78(params);
-        func_80056ADC(&obj->pos, 0xC00);
-        func_800369FC(obj, 3, 0, -1, angle);
+        playSound(params);
+        addNoise(&obj->pos, 0xC00);
+        fireShot(obj, 3, 0, -1, angle);
         obj->fireDelay = 30;
         return -1;
     case 6:
         params[0] = 10;
-        params[1] = func_80050974(&obj->pos, 0x3FFF);
-        params[2] = func_800508F0(&obj->pos) * 4;
+        params[1] = getSoundVolume(&obj->pos, 0x3FFF);
+        params[2] = getSoundPan(&obj->pos) * 4;
         params[3] = 0x400;
         params[4] = 0;
         params[5] = 0;
-        func_8004FB78(params);
-        func_80056ADC(&obj->pos, 0xE00);
-        func_800369FC(obj, 3, 0, 0, angle);
+        playSound(params);
+        addNoise(&obj->pos, 0xE00);
+        fireShot(obj, 3, 0, 0, angle);
         obj->fireDelay = 4;
         return -1;
     }
     return -1;
 }
 
-void func_80049064(Actor *obj, s16 flag) {
+void checkDamage(Actor *obj, s16 flag) {
     s16 hit = obj->box.damage;
     void (*prev)(void);
 
@@ -2262,20 +2262,20 @@ void func_80049064(Actor *obj, s16 flag) {
         if (flag != 0) {
             obj->box.damage = 0;
             prev = gCurTask->func;
-            gCurTask->func = func_8003B850;
+            gCurTask->func = stunnedTask;
             gCurTask->saved = prev;
             return;
         }
     } else {
         obj->health -= hit;
         if (obj->health <= 0) {
-            if (D_800A7A20[obj->box.attacker].owner == D_800A336C) {
-                func_80049820(5000);
+            if (gShots[obj->box.attacker].owner == gPlayerSlot) {
+                addScore(5000);
             } else {
-                func_80049820(5);
+                addScore(5);
             }
-            D_800A61B0[2] = -1;
-            gCurTask->func = func_80039858;
+            gEvents[2] = -1;
+            gCurTask->func = dieTask;
             return;
         }
         if (obj->stunTimer != 0) {
@@ -2285,7 +2285,7 @@ void func_80049064(Actor *obj, s16 flag) {
     obj->box.damage = 0;
 }
 
-void func_8004916C(Actor *obj, s32 dist) {
+void checkStuck(Actor *obj, s32 dist) {
     s16 prev;
 
     if (obj->pathTimer != 0) {
@@ -2297,15 +2297,15 @@ void func_8004916C(Actor *obj, s32 dist) {
         obj->stuckTime = 0;
         obj->stuckLimit = randRange(0x14) + 0x5A;
         prev = obj->fromNode;
-        obj->fromNode = func_80039458(obj);
-        obj->toNode = func_80043770(obj->fromNode, func_80043CC4(obj->fromNode));
+        obj->fromNode = getActorNode(obj);
+        obj->toNode = nextPathNode(obj->fromNode, randomLink(obj->fromNode));
         if (prev == obj->lastNode && obj->fromNode == prev) {
             if (++obj->stuckCount >= 2) {
-                setAnim(&obj->anim, D_8007C550[obj->weapon], 0, 0x52, 8);
+                setAnim(&obj->anim, gStandAnims[obj->weapon], 0, 0x52, 8);
                 obj->stuckCount = randRange(0x3C) + 0xF;
                 obj->box.w = 100;
                 gCurTask->saved = gCurTask->func;
-                gCurTask->func = func_800495F8;
+                gCurTask->func = restTask;
                 return;
             }
         }
@@ -2313,28 +2313,28 @@ void func_8004916C(Actor *obj, s32 dist) {
     }
 }
 
-void func_800492F8(SVECTOR *pos) {
+void shoutAlert(SVECTOR *pos) {
     s32 params[6];
 
-    if (D_800A322C == 0 || --D_800A322C == 0) {
+    if (gAlertShoutCount == 0 || --gAlertShoutCount == 0) {
         params[0] = (s16)randRange(2) + 0x39;
-        params[1] = func_80050974(pos, 0x3FFF);
-        params[2] = func_800508F0(pos) * 4;
+        params[1] = getSoundVolume(pos, 0x3FFF);
+        params[2] = getSoundPan(pos) * 4;
         params[3] = (s16)randRange(0x100) + 0x380;
-        params[3] += D_801C1EF6;
+        params[3] += gCheatVoicePitch;
         params[4] = 0;
         params[5] = 1;
-        func_8004FB78(params);
-        D_800A322C = randRange(4);
+        playSound(params);
+        gAlertShoutCount = randRange(4);
     }
 }
 
-s32 func_800493D0(Actor *obj) {
+s32 lookForPlayer(Actor *obj) {
     SVECTOR *target;
     s32 angle;
 
-    if (D_801F7D50.task != NULL) {
-        target = (SVECTOR *)D_801F7D50.task->vals;
+    if (gPlayerTask.task != NULL) {
+        target = (SVECTOR *)gPlayerTask.task->vals;
         if (--obj->lookTimer >= 0) {
             return 0;
         }
@@ -2343,92 +2343,92 @@ s32 func_800493D0(Actor *obj) {
             return 0;
         }
         if (obj->kind == 0x12) {
-            target = (SVECTOR *)D_801C08F8[obj->plan.lookout.target];
+            target = (SVECTOR *)gHostages[obj->plan.lookout.target];
         }
         angle = (angleXZ(target, &obj->pos) - ((u16)obj->rot.vy + (u16)obj->headYaw)) << 20 >> 20;
         if (ABS(angle) < obj->sightAngle) {
-            if (func_80042DD0(obj, target, 0) == 0) {
+            if (hasLineOfSight(obj, target, 0) == 0) {
                 return 0;
             }
-            func_800492F8(&obj->pos);
+            shoutAlert(&obj->pos);
             obj->seesPlayer = -1;
-            gCurTask->func = func_8004566C;
+            gCurTask->func = chaseTask;
             return -1;
         }
     }
     return 0;
 }
 
-s32 func_80049510(Actor *self) {
-    ColliderList *list = D_801F7D28->list;
+s32 isShotBlocked(Actor *self) {
+    ColliderList *list = gCollisionTask->list;
     SVECTOR *ref;
     Collider *obj;
     s16 i;
 
-    if (D_801F7D50.task == NULL) {
+    if (gPlayerTask.task == NULL) {
         return 0;
     }
-    ref = (SVECTOR *)D_801F7D50.task->vals;
+    ref = (SVECTOR *)gPlayerTask.task->vals;
     distanceXZ(ref, &self->pos);
     for (i = 0; i < list->count; i++) {
         obj = list->entries[i].obj;
-        if (((u8 *)obj)[0x37] != self->slot && func_80043930(&self->pos, ref, (SVECTOR *)obj) < 0x400) {
+        if (((u8 *)obj)[0x37] != self->slot && lineDistance(&self->pos, ref, (SVECTOR *)obj) < 0x400) {
             return -1;
         }
     }
     return 0;
 }
 
-void func_800495F8(void) {
+void restTask(void) {
     Actor *obj = (Actor *)gCurTask->vals;
     Anim *anim;
     s32 tmp;
 
-    func_8003E384(obj);
-    obj->pos.vy = func_80023E80(obj, &tmp, &tmp);
-    func_80031200(obj);
-    func_8003146C(obj);
-    obj->pos.vy = func_80023E80(obj, &tmp, &tmp);
-    func_8002A270(&obj->pos, obj->kind != 4 ? 4 : 0);
+    widenBox(obj);
+    obj->pos.vy = getFloorHeight(obj, &tmp, &tmp);
+    updateActorCell(obj);
+    collideActor(obj);
+    obj->pos.vy = getFloorHeight(obj, &tmp, &tmp);
+    addRadarDot(&obj->pos, obj->kind != 4 ? 4 : 0);
     anim = &obj->anim;
     advanceAnim(anim);
-    func_80031320(obj);
-    if (obj->stunTimer == 0 && (s16)func_8004BF0C(&obj->pos) != 0) {
+    drawActor(obj);
+    if (obj->stunTimer == 0 && (s16)isInGas(&obj->pos) != 0) {
         obj->stuckCount = 0;
-        setAnim(anim, D_8007C560[obj->weapon], 0, 0x52, 8);
+        setAnim(anim, gWalkAnims[obj->weapon], 0, 0x52, 8);
         obj->box.w = 200;
         gCurTask->func = gCurTask->saved;
     } else if (obj->box.damage != 0) {
         obj->stuckCount = 0;
-        setAnim(&obj->anim, D_8007C560[obj->weapon], 0, 0x52, 8);
+        setAnim(&obj->anim, gWalkAnims[obj->weapon], 0, 0x52, 8);
         obj->box.w = 200;
         gCurTask->func = gCurTask->saved;
     } else if (--obj->stuckCount == 0) {
-        setAnim(&obj->anim, D_8007C560[obj->weapon], 0, 0x52, 8);
+        setAnim(&obj->anim, gWalkAnims[obj->weapon], 0, 0x52, 8);
         obj->box.w = 200;
         gCurTask->func = gCurTask->saved;
     }
 }
 
-void func_80049744(Actor *obj) {
-    if (D_800A3274 >= 600) {
+void huntIfLast(Actor *obj) {
+    if (gLastEnemyTime >= 600) {
         obj->kind = 2;
         obj->plan.args[0] = 0x7D00;
         obj->plan.args[1] = 0;
         obj->plan.args[2] = 0;
-        if ((u16)obj->anim.id != (u16)D_8007C560[obj->weapon]) {
-            setAnim(&obj->anim, D_8007C560[obj->weapon], 0, 0x52, 8);
+        if ((u16)obj->anim.id != (u16)gWalkAnims[obj->weapon]) {
+            setAnim(&obj->anim, gWalkAnims[obj->weapon], 0, 0x52, 8);
         }
         obj->goalNode = randomPathNode(obj->fromNode);
-        obj->toNode = func_80043770(obj->fromNode, obj->goalNode);
+        obj->toNode = nextPathNode(obj->fromNode, obj->goalNode);
         obj->lookTimer = randRange(0x14) + 0x14;
         obj->seesPlayer = 0;
         obj->headYaw = 0;
         obj->anim.headTurn = 0;
-        gCurTask->func = func_80047F7C;
+        gCurTask->func = huntTask;
     }
 }
 
-void func_80049820(u32 arg0) {
-    D_801D2068.pendingScore += arg0;
+void addScore(u32 points) {
+    gGameState.pendingScore += points;
 }

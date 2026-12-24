@@ -14,24 +14,24 @@
 #include "dh1/ui/menu.h"
 #include "dh1/ui/text.h"
 
-extern s16 D_800A3494;
-extern char D_801C1B8C[];
-extern s8 D_801FC098[];
-extern u8 D_801FC0B8;
+extern s16 gTextSemi;
+extern char gNumberText[];
+extern s8 gLetterWidths[];
+extern u8 gSpaceWidth;
 
-INCLUDE_DATA("asm/dh1/nonmatchings/ui/text", D_80080F24);
+INCLUDE_DATA("asm/dh1/nonmatchings/ui/text", gFont);
 
-extern void *D_800A3154;
+extern void *gTexInfo;
 
-void func_80053770(void) {
+void initFont(void) {
     s16 i;
 
-    for (i = 0; i < D_80080F24[0]; i++) {
-        D_801FC098[i] = (func_80054C70(getPackEntry(D_80080F24, i), -1) << 5) / 200;
+    for (i = 0; i < gFont[0]; i++) {
+        gLetterWidths[i] = (initLetterMesh(getPackEntry(gFont, i), -1) << 5) / 200;
     }
     i = 9;
     do {
-        D_801FC098[i] = 30;
+        gLetterWidths[i] = 30;
     } while (i--);
 }
 
@@ -62,7 +62,7 @@ s16 drawText(x, y, text, sx, sy, top, bottom)
     s16 i;
     s16 d;
 
-    rot = D_800A2B24;
+    rot = gTextRot;
     k = 7;
     do {
         t = k * 0x249;
@@ -71,7 +71,7 @@ s16 drawText(x, y, text, sx, sy, top, bottom)
         grad[k][2] = lerp12(bottom[2], top[2], t);
     } while (k-- != 0);
     w = 0;
-    if (D_800A3354 == 0) {
+    if (gTextLeftAlign == 0) {
         for (i = 0; text[i] != 0; i++) {
             d = text[i];
             if (d == ' ') {
@@ -79,9 +79,9 @@ s16 drawText(x, y, text, sx, sy, top, bottom)
             } else {
                 if (d >= 0x20) {
                     if (d < 0x3A) {
-                        w += (u8)D_801FC098[d - 0x30] * sx;
+                        w += (u8)gLetterWidths[d - 0x30] * sx;
                     } else {
-                        w += (u8)D_801FC098[d - 0x37] * sx;
+                        w += (u8)gLetterWidths[d - 0x37] * sx;
                     }
                 }
                 w += 0x1000;
@@ -89,33 +89,33 @@ s16 drawText(x, y, text, sx, sy, top, bottom)
         }
     }
     w >>= 12;
-    D_801C1EC4.vx = x - (D_800A3334 >> 1) - w / 2;
-    D_800A3354 = 0;
-    D_801C1EC4.vy = y - (D_800A33C4 >> 1);
+    gTempVec.vx = x - (gScreenWidth >> 1) - w / 2;
+    gTextLeftAlign = 0;
+    gTempVec.vy = y - (gScreenHeight >> 1);
     w = 0;
-    D_801C1EC4.vz = 0x100;
+    gTempVec.vz = 0x100;
     PushMatrix();
-    func_80070FDC(0x100);
-    func_80070FBC(D_800A3334 >> 1, D_800A33C4 >> 1);
+    SetGeomScreen(0x100);
+    SetGeomOffset(gScreenWidth >> 1, gScreenHeight >> 1);
     scale.vx = (sx * 600) >> 12;
     scale.vy = (sy * 0x555) >> 12;
     scale.vz = 0x1000;
-    func_80070C9C(&D_801FB868, &D_801C1EC4);
-    func_8002384C(&rot, &D_801FB868);
-    ScaleMatrix(&D_801FB868, &scale);
-    SetRotMatrix(&D_801FB868);
-    D_800A326C = RotTransPers(&D_800A2A10, &xy, (s32 *)&D_800A3394, &D_800A3394);
+    TransMatrix(&gTempMatrix, &gTempVec);
+    setViewRotation(&rot, &gTempMatrix);
+    ScaleMatrix(&gTempMatrix, &scale);
+    SetRotMatrix(&gTempMatrix);
+    gOtz = RotTransPers(&gZeroVec, &xy, (s32 *)&gGteFlag, &gGteFlag);
     for (i = 0; text[i] != 0; i++) {
         c = text[i];
         if (c == ' ') {
-            D_801FB868.t[0] = ((w + 0x800) >> 12) + D_801C1EC4.vx + ((D_801FC0B8 * sx + 0x1000) >> 13);
+            gTempMatrix.t[0] = ((w + 0x800) >> 12) + gTempVec.vx + ((gSpaceWidth * sx + 0x1000) >> 13);
             w += sx * 3 * 8;
             continue;
         }
         if (c < 0x20) {
-            D_801FB868.t[1] -= dy = (sy * 0x50) >> 12;
-            SetTransMatrix(&D_801FB868);
-            D_801FB868.t[1] += dy;
+            gTempMatrix.t[1] -= dy = (sy * 0x50) >> 12;
+            SetTransMatrix(&gTempMatrix);
+            gTempMatrix.t[1] += dy;
             c += 0x32;
         } else {
             if (c < 0x3A) {
@@ -123,27 +123,27 @@ s16 drawText(x, y, text, sx, sy, top, bottom)
             } else {
                 c -= 0x37;
             }
-            D_801FB868.t[0] = ((w + 0x800) >> 12) + D_801C1EC4.vx + (((u8)D_801FC098[c] * sx + 0x1000) >> 13);
-            SetTransMatrix(&D_801FB868);
-            w += (u8)D_801FC098[c] * sx;
+            gTempMatrix.t[0] = ((w + 0x800) >> 12) + gTempVec.vx + (((u8)gLetterWidths[c] * sx + 0x1000) >> 13);
+            SetTransMatrix(&gTempMatrix);
+            w += (u8)gLetterWidths[c] * sx;
             w += 0x17A0;
         }
-        mesh = getPackEntry(D_80080F24, c);
+        mesh = getPackEntry(gFont, c);
         k = (u16)mesh->nfaces;
         f = mesh->faces;
         while (k-- != 0) {
             if (f->tri != 0) {
                 g3 = gNextPrim;
-                D_800A326C = RotTransPers3(f->v[2], f->v[1], f->v[0], &g3->xy0, &g3->xy1, &g3->xy2, (s32 *)&D_800A2EFC, &D_800A3394);
-                if (D_800A326C < 0x20 || !(D_800A3394 & 0xFFFE0000)) {
+                gOtz = RotTransPers3(f->v[2], f->v[1], f->v[0], &g3->xy0, &g3->xy1, &g3->xy2, (s32 *)&gGteP, &gGteFlag);
+                if (gOtz < 0x20 || !(gGteFlag & 0xFFFE0000)) {
                     *(u32 *)&g3->r0 = *(u32 *)grad[f->v[2]->pad];
                     *(u32 *)&g3->r1 = *(u32 *)grad[f->v[1]->pad];
                     *(u32 *)&g3->r2 = *(u32 *)grad[f->v[0]->pad];
                     SetPolyG3(g3);
-                    if (D_800A3494 != 0) {
+                    if (gTextSemi != 0) {
                         SetSemiTrans(g3, 1);
                     }
-                    ot = &gCurOt[D_800A3104];
+                    ot = &gCurOt[gTextOt];
                     if (ot >= gCurOt && ot < gCurOt + 0x9FF) {
                         AddPrim(ot, g3++);
                     }
@@ -151,17 +151,17 @@ s16 drawText(x, y, text, sx, sy, top, bottom)
                 }
             } else {
                 p = gNextPrim;
-                D_800A326C = RotTransPers4(f->v[3], f->v[2], f->v[1], f->v[0], &p->xy0, &p->xy1, &p->xy3, &p->xy2, &D_800A2EFC, &D_800A3394);
-                if (D_800A326C < 0x20 || !(D_800A3394 & 0xFFFE0000)) {
+                gOtz = RotTransPers4(f->v[3], f->v[2], f->v[1], f->v[0], &p->xy0, &p->xy1, &p->xy3, &p->xy2, &gGteP, &gGteFlag);
+                if (gOtz < 0x20 || !(gGteFlag & 0xFFFE0000)) {
                     *(u32 *)&p->r0 = *(u32 *)grad[f->v[3]->pad];
                     *(u32 *)&p->r1 = *(u32 *)grad[f->v[2]->pad];
                     *(u32 *)&p->r2 = *(u32 *)grad[f->v[0]->pad];
                     *(u32 *)&p->r3 = *(u32 *)grad[f->v[1]->pad];
                     SetPolyG4(p);
-                    if (D_800A3494 != 0) {
+                    if (gTextSemi != 0) {
                         SetSemiTrans(p, 1);
                     }
-                    ot = &gCurOt[D_800A3104];
+                    ot = &gCurOt[gTextOt];
                     if (ot >= gCurOt && ot < gCurOt + 0x9FF) {
                         AddPrim(ot, p++);
                     }
@@ -171,31 +171,31 @@ s16 drawText(x, y, text, sx, sy, top, bottom)
             f++;
         }
     }
-    if (D_800A3494 != 0) {
+    if (gTextSemi != 0) {
         u16 *tp;
         u32 *ot;
 
         ft = gNextPrim;
-        D_800A3494 = 0;
+        gTextSemi = 0;
         SetPolyFT3(ft);
-        tp = D_800A3154;
+        tp = gTexInfo;
         ft->y0 = 0;
         ft->y1 = 0;
         ft->y2 = 0;
         ft->tpage = tp[3];
-        ot = &gCurOt[D_800A3104];
+        ot = &gCurOt[gTextOt];
         if (ot >= gCurOt && ot < gCurOt + 0x9FF) {
             AddPrim(ot, ft++);
         }
         gNextPrim = ft;
     }
     PopMatrix();
-    func_80070FDC(D_800A33B4);
-    D_800A3104 = 1;
+    SetGeomScreen(gProjDist);
+    gTextOt = 1;
     return w >> 12;
 }
 
-void func_800540F4(short x, short y, char *str, int d, int a, u8 *c0, u8 *c1) {
+void drawDigits(short x, short y, char *str, int d, int a, u8 *c0, u8 *c1) {
     u8 digits[10][2] = {
         {0x14, 0}, {0x24, 0}, {0x35, 0}, {0x45, 0}, {0x56, 0},
         {0x66, 0}, {0x77, 0}, {0x87, 0}, {0x98, 0}, {0xA8, 0},
@@ -211,7 +211,7 @@ void func_800540F4(short x, short y, char *str, int d, int a, u8 *c0, u8 *c1) {
     short c;
 
     len = 0;
-    if (D_800A3354 == 0) {
+    if (gTextLeftAlign == 0) {
         for (i = 0; str[i] != 0; i++) {
             if (str[i] == ' ') {
                 len++;
@@ -226,7 +226,7 @@ void func_800540F4(short x, short y, char *str, int d, int a, u8 *c0, u8 *c1) {
     h = lerp12(0, 0x1B000, a);
     y -= h >> 12;
     px = x << 12;
-    if (D_800A3354 == 0) {
+    if (gTextLeftAlign == 0) {
         px -= (w * len) >> 1;
     }
     w = lerp12(0, 0x11000, d);
@@ -258,10 +258,10 @@ void func_800540F4(short x, short y, char *str, int d, int a, u8 *c0, u8 *c1) {
             p->r3 = c1[0];
             p->g3 = c1[1];
             p->b3 = c1[2];
-            if (D_800A3494 != 0) {
+            if (gTextSemi != 0) {
                 SetSemiTrans(p, 1);
             }
-            ot = gCurOt + D_800A3104;
+            ot = gCurOt + gTextOt;
             if (ot >= gCurOt && ot < gCurOt + 0x9FF) {
                 AddPrim(ot, p++);
             }
@@ -269,28 +269,28 @@ void func_800540F4(short x, short y, char *str, int d, int a, u8 *c0, u8 *c1) {
         }
     }
     gNextPrim = p;
-    D_800A3104 = 1;
+    gTextOt = 1;
 }
 
-void func_800544A8(s16 x, s16 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6) {
-    D_800A3494 = -1;
-    drawText(x, y, text, a3, a4, a5, a6);
+void drawTextSemi(s16 x, s16 y, char *text, s32 scaleX, s32 scaleY, u8 *top, u8 *bottom) {
+    gTextSemi = -1;
+    drawText(x, y, text, scaleX, scaleY, top, bottom);
 }
 
-void func_800544F8(short x, short y, unsigned int value, int d, int a, u8 *b, u8 *c, short len) {
+void drawPaddedNumber(short x, short y, unsigned int value, int d, int a, u8 *b, u8 *c, short len) {
     short i, j;
 
     i = len - 1;
     if (len != 0) {
         do {
-            D_801C1B8C[i] = value % 10 + '0';
+            gNumberText[i] = value % 10 + '0';
             value /= 10;
             j = i;
             i--;
         } while (j != 0);
     }
-    D_801C1B8C[len] = 0;
-    drawText(x, y, D_801C1B8C, d, a, b, c);
+    gNumberText[len] = 0;
+    drawText(x, y, gNumberText, d, a, b, c);
 }
 
 void drawNumber(short x, short y, int value, int d, int a, u8 *b, u8 *c) {
@@ -299,62 +299,62 @@ void drawNumber(short x, short y, int value, int d, int a, u8 *b, u8 *c) {
     value = ABS(value);
     i = 9;
     do {
-        D_801C1B8C[i] = value % 10 + '0';
+        gNumberText[i] = value % 10 + '0';
         value /= 10;
         j = i;
         i--;
     } while (j != 0);
     for (i = 0; i < 10; i++) {
-        if (D_801C1B8C[i] != '0') {
-            drawText(x, y, &D_801C1B8C[i], d, a, b, c);
+        if (gNumberText[i] != '0') {
+            drawText(x, y, &gNumberText[i], d, a, b, c);
             return;
         }
     }
-    drawText(x, y, &D_801C1B8C[9], d, a, b, c);
+    drawText(x, y, &gNumberText[9], d, a, b, c);
 }
 
-void func_800546EC(short x, short y, unsigned int value, int d, int a, int b, int c, short len) {
+void drawPaddedDigits(short x, short y, unsigned int value, int d, int a, int b, int c, short len) {
     short i, j;
 
     i = len - 1;
     if (len != 0) {
         do {
-            D_801C1B8C[i] = value % 10 + '0';
+            gNumberText[i] = value % 10 + '0';
             value /= 10;
             j = i;
             i--;
         } while (j != 0);
     }
-    D_801C1B8C[len] = 0;
-    func_800540F4(x, y, D_801C1B8C, d, a, b, c);
+    gNumberText[len] = 0;
+    drawDigits(x, y, gNumberText, d, a, b, c);
 }
 
-void func_800547B0(short x, short y, int value, int d, int a, int b, int c) {
+void drawDigitNumber(short x, short y, int value, int d, int a, int b, int c) {
     short i, j;
 
     value = ABS(value);
     i = 9;
     do {
-        D_801C1B8C[i] = value % 10 + '0';
+        gNumberText[i] = value % 10 + '0';
         value /= 10;
         j = i;
         i--;
     } while (j != 0);
     for (i = 0; i < 10; i++) {
-        if (D_801C1B8C[i] != '0') {
-            func_800540F4(x, y, &D_801C1B8C[i], d, a, b, c);
+        if (gNumberText[i] != '0') {
+            drawDigits(x, y, &gNumberText[i], d, a, b, c);
             return;
         }
     }
-    func_800540F4(x, y, &D_801C1B8C[9], d, a, b, c);
+    drawDigits(x, y, &gNumberText[9], d, a, b, c);
 }
 
-void func_800548E0(short x, short y, unsigned int value, int d, int a, u8 *b, u8 *c, short len) {
-    D_800A3494 = -1;
-    func_800544F8(x, y, value, d, a, b, c, len);
+void drawPaddedNumberSemi(short x, short y, unsigned int value, int d, int a, u8 *b, u8 *c, short len) {
+    gTextSemi = -1;
+    drawPaddedNumber(x, y, value, d, a, b, c, len);
 }
 
-void func_80054940(s16 x, s16 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6) {
-    D_800A3494 = -1;
-    drawNumber(x, y, text, a3, a4, a5, a6);
+void drawNumberSemi(s16 x, s16 y, char *text, s32 scaleX, s32 scaleY, u8 *top, u8 *bottom) {
+    gTextSemi = -1;
+    drawNumber(x, y, text, scaleX, scaleY, top, bottom);
 }

@@ -5,9 +5,9 @@
 
 #include "common.h"
 
-void func_800509D0(void);
-void func_80051778(s16 id, s16 flag);
-void func_80051960(void);
-void func_8005217C();
+void createItemList(void);
+void setHudModel(s16 id, s16 flag);
+void createHudModels(void);
+void addHealth();
 
 #endif /* DH1_OBJECT_WEAPON_H */

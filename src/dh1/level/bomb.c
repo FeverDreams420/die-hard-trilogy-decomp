@@ -26,10 +26,10 @@
 #include "dh1/ui/text.h"
 #include "dh1/ui/title.h"
 
-extern char D_800A2B5C[];
-void func_8005E478(SVECTOR *pos);
+extern char gLevelText[];
+void createBlastRing(SVECTOR *pos);
 
-void func_8005D9D4(s16 value, char *out) {
+void formatNumber(s16 value, char *out) {
     char buf[20];
     s16 div = 10000;
     char *p = buf;
@@ -70,9 +70,9 @@ typedef struct {
     s16 fade;
 } BombTimer;
 
-void func_8005DB40(void) {
+void bombTimerTask(void) {
     BombTimer *self = (BombTimer *)gCurTask->vals;
-    Actor *obj = (Actor *)D_801F7D44->vals;
+    Actor *obj = (Actor *)gCameraTask->vals;
     PlayerPlan *sub = &obj->plan.player;
     s32 params[6];
     s16 tmp;
@@ -88,23 +88,23 @@ void func_8005DB40(void) {
             if (self->fade < 0) {
                 self->fade = 0;
             }
-            setCdVolume((s16)lerp12(0, D_800A350C->musicVolume * 4, self->fade), 0);
+            setCdVolume((s16)lerp12(0, gSaveData->musicVolume * 4, self->fade), 0);
         }
         if (self->timer == 0x2B2) {
             playCdTrack(0x12);
-            setCdVolume(D_800A350C->musicVolume * 4, 0);
+            setCdVolume(gSaveData->musicVolume * 4, 0);
         }
         tmp = lerp12(0, 0xAF0, (0x1F - (self->timer & 0x1F)) << 7);
         lerp12(0, 0xA00, (0x1F - (self->timer & 0x1F)) << 7);
         w = lerp12(0x4000, 0x600, (self->timer / 30) << 7);
         h = lerp12(0x1E00, 0x280, (self->timer / 30) << 7);
-        func_800544A8(0xA0, D_800A33C4 - 0x20, "BOMB TRIGGERED", 0x600, 0x280, D_800A2A3C, D_800A2A30);
-        func_80054940(0xA0, D_800A33C4 >> 1, (char *)(self->timer / 30 + 1), w, h, D_800A2A30, D_800A2A48);
+        drawTextSemi(0xA0, gScreenHeight - 0x20, "BOMB TRIGGERED", 0x600, 0x280, gColorRed, gColorWhite);
+        drawNumberSemi(0xA0, gScreenHeight >> 1, (char *)(self->timer / 30 + 1), w, h, gColorWhite, gColorBlue);
         t = self->timer;
         if (t != 0) {
             self->timer = t - 1;
-            if (D_800A32CC != 0) {
-                if (D_801D2068.status.lives >= 0) {
+            if (gLevelDone != 0) {
+                if (gGameState.status.lives >= 0) {
                     self->state = 2;
                     self->timer = 150;
                 } else {
@@ -113,9 +113,9 @@ void func_8005DB40(void) {
             }
             return;
         }
-        D_800A3174 = 0;
+        gCameraFollows = 0;
         getPathNodePos(self->node, &obj->pos);
-        obj->pos.vy = func_80023E80(obj, (s32 *)&tmp, (s32 *)&tmp);
+        obj->pos.vy = getFloorHeight(obj, (s32 *)&tmp, (s32 *)&tmp);
         obj->rot.vx = 0;
         obj->rot.vy = angleXZ(&obj->pos, &gCameraPos);
         obj->rot.vz = 0;
@@ -125,14 +125,14 @@ void func_8005DB40(void) {
         sub->unk22 = 0x80;
         self->state = 1;
         self->timer = 30;
-        D_800A32CC = -1;
+        gLevelDone = -1;
         obj->pos.vy += 0x400;
-        func_8005E478(&obj->pos);
+        createBlastRing(&obj->pos);
         obj->pos.vy -= 0x400;
         return;
     case 1:
-        D_800A2A1A = 0x14;
-        drawText(0xA0, D_800A33C4 >> 1, "TOO LATE", 0x800, 0x400, D_800A2A3C, D_800A2A30);
+        gCameraShake = 0x14;
+        drawText(0xA0, gScreenHeight >> 1, "TOO LATE", 0x800, 0x400, gColorRed, gColorWhite);
         if (self->timer != 0) {
             if ((--self->timer & 7) == 0) {
                 r = (s16)(randRange(3) - 1);
@@ -142,73 +142,73 @@ void func_8005DB40(void) {
                 params[3] = 0x400;
                 params[4] = 0;
                 params[5] = 0;
-                func_8004FB78(params);
+                playSound(params);
             }
             return;
         }
         removeCurrentTask();
-        D_800A34C4 = -1;
-        D_801D2068.status.lives--;
-        if (D_801F7D50.task != NULL) {
-            obj = (Actor *)D_801F7D50.task->vals;
-            D_801D2068.status.weapon = obj->weapon;
-            D_801D2068.status.ammo = obj->ammo;
-            D_801D2068.status.health = obj->health;
-            D_801D2068.status.armour = obj->armour;
-            D_801D2068.status.grenades[0] = obj->grenades[0];
-            D_801D2068.status.grenades[1] = obj->grenades[1];
-            D_801D2068.status.grenades[2] = obj->grenades[2];
+        gFloorFailed = -1;
+        gGameState.status.lives--;
+        if (gPlayerTask.task != NULL) {
+            obj = (Actor *)gPlayerTask.task->vals;
+            gGameState.status.weapon = obj->weapon;
+            gGameState.status.ammo = obj->ammo;
+            gGameState.status.health = obj->health;
+            gGameState.status.armour = obj->armour;
+            gGameState.status.grenades[0] = obj->grenades[0];
+            gGameState.status.grenades[1] = obj->grenades[1];
+            gGameState.status.grenades[2] = obj->grenades[2];
         }
-        func_80050738(D_800A339C);
-        *(s32 *)((struct Task *)D_801F7D24)->vals = 0;
-        func_80052E18(4);
-        switch (D_800A307C) {
+        freeSounds(gLevelSoundMem);
+        *(s32 *)((struct Task *)gMainTask)->vals = 0;
+        startTransition(4);
+        switch (gLevel) {
         case 3:
         case 8:
         case 13:
         case 18:
         case 22:
-            D_800A2F2C = 0;
-            D_800A2F74 = 0;
-            D_800A307C++;
+            gHostagesSeen = 0;
+            gHostagesFreed = 0;
+            gLevel++;
             break;
         default:
-            D_800A2F2C -= D_800A34AC;
-            D_800A2F74 -= D_800A2EE8;
+            gHostagesSeen -= gFloorHostages;
+            gHostagesFreed -= gFloorHostagesFreed;
             break;
         }
         break;
     case 2:
-        drawText(0xA0, (D_800A33C4 >> 1) - 0x10, D_800A2B5C, 0x800, 0x400, D_800A2A38, D_800A2A30);
-        drawText(0xA0, (D_800A33C4 >> 1) + 0x10, "COMPLETE", 0x800, 0x400, D_800A2A38, D_800A2A30);
+        drawText(0xA0, (gScreenHeight >> 1) - 0x10, gLevelText, 0x800, 0x400, gColorGreen, gColorWhite);
+        drawText(0xA0, (gScreenHeight >> 1) + 0x10, "COMPLETE", 0x800, 0x400, gColorGreen, gColorWhite);
         if (self->timer != 0) {
             self->timer--;
             return;
         }
         removeCurrentTask();
-        *(s32 *)((struct Task *)D_801F7D24)->vals = 0;
-        D_800A307C++;
-        func_80050738(D_800A339C);
-        if (D_800A307C >= 0x18) {
-            D_800A346C = 5;
-            D_800A319C = -1;
-            D_800A307C = 0x17;
-            func_80052E18(5);
+        *(s32 *)((struct Task *)gMainTask)->vals = 0;
+        gLevel++;
+        freeSounds(gLevelSoundMem);
+        if (gLevel >= 0x18) {
+            gEndReason = 5;
+            gGameComplete = -1;
+            gLevel = 0x17;
+            startTransition(5);
             return;
         }
-        func_80052E18(4);
+        startTransition(4);
         break;
     }
 }
 
-INCLUDE_SDATA("asm/dh1/nonmatchings/level/bomb", D_800A2B5C);
+INCLUDE_SDATA("asm/dh1/nonmatchings/level/bomb", gLevelText);
 
-void func_8005E260(s16 arg0, s16 seconds) {
+void startBombTimer(s16 node, s16 seconds) {
     struct Task *task;
     BombTimer *data;
 
-    if (D_800A329C == 0) {
-        task = createTask(func_8005DB40, 1, 8);
+    if (gDemoMode == 0) {
+        task = createTask(bombTimerTask, 1, 8);
         if (task != NULL) {
             task->r = 0;
             task->g = 0x80;
@@ -216,9 +216,9 @@ void func_8005E260(s16 arg0, s16 seconds) {
             data = (BombTimer *)task->vals;
             data->state = 0;
             data->timer = seconds * 30 - 1;
-            data->node = arg0;
+            data->node = node;
             data->fade = 0x1000;
-            D_800A32CC = 0;
+            gLevelDone = 0;
         }
     }
 }
@@ -234,7 +234,7 @@ typedef struct {
     s16 maxRadius;
 } BlastRing;
 
-void func_8005E300(void) {
+void blastRingTask(void) {
     BlastRing *d = (BlastRing *)gCurTask->vals;
     SVECTOR v;
     s16 i;
@@ -244,11 +244,11 @@ void func_8005E300(void) {
 
     for (i = 0; i < 12; i++, a += 0x55) {
         if (d->delay[i] == 0) {
-            r = d->radius; dx = D_800854C0[a & 0xFFF] * r; dz = D_800854C0[(u16)(a + 0x400) & 0xFFF] * r;
+            r = d->radius; dx = gSinTable[a & 0xFFF] * r; dz = gSinTable[(u16)(a + 0x400) & 0xFFF] * r;
             v.vx = (dx >> 12) + d->x;
             v.vy = d->y + 0x200;
             v.vz = (dz >> 12) + d->z;
-            func_80060A80(&v, a, 0xC0);
+            createSmokePuff(&v, a, 0xC0);
             d->delay[i] = 6;
         } else {
             d->delay[i]--;
@@ -263,13 +263,13 @@ void func_8005E300(void) {
     }
 }
 
-void func_8005E478(SVECTOR *pos) {
-    SVECTOR *from = (SVECTOR *)D_801F7D44->vals;
+void createBlastRing(SVECTOR *pos) {
+    SVECTOR *from = (SVECTOR *)gCameraTask->vals;
     struct Task *task;
     BlastRing *data;
     s16 i;
 
-    task = createTask(func_8005E300, 1, 0x304);
+    task = createTask(blastRingTask, 1, 0x304);
     if (task != NULL) {
         data = task->vals;
         data->x = pos->vx;

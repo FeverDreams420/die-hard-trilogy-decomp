@@ -6,9 +6,9 @@
 #include "common.h"
 #include "dh1/state.h"
 
-extern GameState D_801D2068;
+extern GameState gGameState;
 
-void func_8004983C(void);
-void func_800498B0(void);
+void scoreTask(void);
+void createHud(void);
 
 #endif /* DH1_UI_HUD_H */

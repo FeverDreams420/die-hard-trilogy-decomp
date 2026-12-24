@@ -5,32 +5,32 @@
 #include "dh1/ui/menu.h"
 #include "dh1/ui/title.h"
 
-extern u8 D_800A7FF0[];
+extern u8 gCheatKeys[];
 
-u8 D_800A2C08 = 0;
+u8 gCheatKeyPos = 0;
 
-void func_80067D08(s16 i) {
-    D_801C1ED4[i] = -1;
+void setSwitch(s16 i) {
+    gSwitches[i] = -1;
 }
 
-void func_80067D28(s16 i) {
-    D_801C1ED4[i] = D_801C1ED4[i] == 0;
+void toggleSwitch(s16 i) {
+    gSwitches[i] = gSwitches[i] == 0;
 }
 
-void func_80067D50(void) {
-    s16 *p = &D_8007C582;
+void toggleAltAnims(void) {
+    s16 *p = &gPistolAimAnim;
 
     if (*p == 11) {
         *p = 0x2E;
-        D_8007C552 = 0x29;
+        gPistolStandAnim = 0x29;
     } else {
         *p = 11;
-        D_8007C552 = 0;
+        gPistolStandAnim = 0;
     }
 }
 
-void func_80067D98(void) {
-    s16 *p = &D_801C1EF6;
+void nextVoicePitch(void) {
+    s16 *p = &gCheatVoicePitch;
 
     if (*p == 0) {
         *p = 0x400;
@@ -41,8 +41,8 @@ void func_80067D98(void) {
     }
 }
 
-void func_80067DD8(void) {
-    s16 *p = &D_801C1EF8;
+void nextCheatWeapon(void) {
+    s16 *p = &gCheatWeapon;
     s16 v = ++*p;
 
     if (v >= 7) {
@@ -52,49 +52,49 @@ void func_80067DD8(void) {
     }
 }
 
-void func_80067E20(void) {
+void clearCheatKeys(void) {
     s16 i;
 
     for (i = 0; i < 16; i++) {
-        D_800A7FF0[i] = 0;
+        gCheatKeys[i] = 0;
     }
-    D_800A2C08 = 0;
+    gCheatKeyPos = 0;
 }
 
-void func_80067E60(u8 c) {
-    D_800A2C08 = (D_800A2C08 + 1) % 16;
-    D_800A7FF0[D_800A2C08] = c;
+void addCheatKey(u8 c) {
+    gCheatKeyPos = (gCheatKeyPos + 1) % 16;
+    gCheatKeys[gCheatKeyPos] = c;
 }
 
-s32 func_80067EA0(void) {
+s32 readCheatKeys(void) {
     s16 pad = gPadPressed[0];
     s16 hit = 0;
     s16 i, j, k;
 
-    if (!(D_800A32AC[0] & 2)) {
+    if (!(gPadMapped[0] & 2)) {
         return 0;
     }
     if (pad & 0xF0) {
         if (pad & 0x10) {
-            func_80067E60('A');
+            addCheatKey('A');
         } else if (pad & 0x80) {
-            func_80067E60('E');
+            addCheatKey('E');
         } else if (pad & 0x20) {
-            func_80067E60('O');
+            addCheatKey('O');
         } else if (pad & 0x40) {
-            func_80067E60('X');
+            addCheatKey('X');
         }
         hit = -1;
     }
     if (pad & 0xF000) {
         if (pad & 0x1000) {
-            func_80067E60('U');
+            addCheatKey('U');
         } else if (pad & 0x4000) {
-            func_80067E60('D');
+            addCheatKey('D');
         } else if (pad & 0x8000) {
-            func_80067E60('L');
+            addCheatKey('L');
         } else if (pad & 0x2000) {
-            func_80067E60('R');
+            addCheatKey('R');
         }
         hit = -1;
     }
@@ -103,16 +103,16 @@ s32 func_80067EA0(void) {
     }
     i = 0;
     while (1) {
-        k = D_800A2C08;
-        if (D_80085388[i].code[0] == 0) {
+        k = gCheatKeyPos;
+        if (gCheatCodes[i].code[0] == 0) {
             return 0;
         }
         for (j = 0; j < 16; j++) {
-            if (D_80085388[i].code[j] == 0) {
-                D_80085388[i].func(D_80085388[i].arg);
+            if (gCheatCodes[i].code[j] == 0) {
+                gCheatCodes[i].func(gCheatCodes[i].arg);
                 return -1;
             }
-            if (D_80085388[i].code[j] != D_800A7FF0[k]) {
+            if (gCheatCodes[i].code[j] != gCheatKeys[k]) {
                 break;
             }
             k = (k - 1) % 16;

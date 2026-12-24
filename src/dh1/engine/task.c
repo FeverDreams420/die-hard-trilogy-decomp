@@ -8,7 +8,7 @@
 extern s16 D_800A3294;
 extern s16 D_800A32BC;
 extern s16 D_800A33CC;
-s32 func_8002186C(s16);
+s32 allocTaskMem(s16);
 
 typedef struct {
     s16 free[3];
@@ -19,7 +19,7 @@ typedef struct {
 
 /* One struct here, separate arrays in main.c: each form is needed to match
  * (docs/tu-map.md). */
-extern Pools D_801F759C;
+extern Pools gPools;
 
 struct Task *createTask(void (*fn)(), s16 flags, s16 size) {
     struct Task *t;
@@ -28,7 +28,7 @@ struct Task *createTask(void (*fn)(), s16 flags, s16 size) {
     if (gFreeTasks == NULL) {
         return NULL;
     }
-    if ((s16)func_8002186C(size) == 0) {
+    if ((s16)allocTaskMem(size) == 0) {
         return NULL;
     }
     t = gFreeTasks;
@@ -38,11 +38,11 @@ struct Task *createTask(void (*fn)(), s16 flags, s16 size) {
     t->next = gCurTask->next;
     gCurTask->next = t;
     t->prev = gCurTask;
-    t->args[0] = D_800A305C[0];
-    t->args[1] = D_800A305C[1];
-    t->args[2] = D_800A305C[2];
+    t->args[0] = gTaskArgs[0];
+    t->args[1] = gTaskArgs[1];
+    t->args[2] = gTaskArgs[2];
     gFreeTasks = next;
-    t->id = D_800A2F7C++;
+    t->id = gNextTaskId++;
     t->r = 0xFF;
     t->g = 0xFF;
     t->b = 0xFF;
@@ -51,15 +51,15 @@ struct Task *createTask(void (*fn)(), s16 flags, s16 size) {
     return t;
 }
 
-struct Task *func_80021358(void (*fn)(), s16 flags, s16 size) {
-    struct Task *anchor = D_801F7D6C;
+struct Task *createTaskBeforePause(void (*fn)(), s16 flags, s16 size) {
+    struct Task *anchor = gPauseTask;
     struct Task *t;
     struct Task *next;
 
     if (gFreeTasks == NULL) {
         return NULL;
     }
-    if ((s16)func_8002186C(size) == 0) {
+    if ((s16)allocTaskMem(size) == 0) {
         return NULL;
     }
     t = gFreeTasks;
@@ -69,11 +69,11 @@ struct Task *func_80021358(void (*fn)(), s16 flags, s16 size) {
     t->prev = anchor->prev;
     t->next = anchor;
     anchor->prev = t;
-    t->args[0] = D_800A305C[0];
-    t->args[1] = D_800A305C[1];
-    t->args[2] = D_800A305C[2];
+    t->args[0] = gTaskArgs[0];
+    t->args[1] = gTaskArgs[1];
+    t->args[2] = gTaskArgs[2];
     gFreeTasks = next;
-    t->id = D_800A2F7C++;
+    t->id = gNextTaskId++;
     t->flags = flags;
     t->cleanup = NULL;
     t->r = 0x80;
@@ -82,14 +82,14 @@ struct Task *func_80021358(void (*fn)(), s16 flags, s16 size) {
     return t;
 }
 
-struct Task *func_80021454(struct Task *parent, void (*fn)(), s16 flags, s16 size) {
+struct Task *createTaskAfter(struct Task *parent, void (*fn)(), s16 flags, s16 size) {
     struct Task *t;
     struct Task *next;
 
     if (gFreeTasks == NULL) {
         return NULL;
     }
-    if ((s16)func_8002186C(size) == 0) {
+    if ((s16)allocTaskMem(size) == 0) {
         return NULL;
     }
     t = gFreeTasks;
@@ -99,11 +99,11 @@ struct Task *func_80021454(struct Task *parent, void (*fn)(), s16 flags, s16 siz
     t->next = parent->next;
     parent->next = t;
     t->prev = parent;
-    t->args[0] = D_800A305C[0];
-    t->args[1] = D_800A305C[1];
-    t->args[2] = D_800A305C[2];
+    t->args[0] = gTaskArgs[0];
+    t->args[1] = gTaskArgs[1];
+    t->args[2] = gTaskArgs[2];
     gFreeTasks = next;
-    t->id = D_800A2F7C++;
+    t->id = gNextTaskId++;
     t->flags = flags;
     t->cleanup = NULL;
     t->r = 0;
@@ -121,16 +121,16 @@ void removeCurrentTask(void) {
         break;
     case 0:
     case 1:
-        D_801F759C.used[0][gCurTask->slot] = 0;
-        D_801F759C.free[0]++;
+        gPools.used[0][gCurTask->slot] = 0;
+        gPools.free[0]++;
         break;
     case 2:
-        D_801F759C.used[1][gCurTask->slot] = 0;
-        D_801F759C.free[1]++;
+        gPools.used[1][gCurTask->slot] = 0;
+        gPools.free[1]++;
         break;
     case 3:
-        D_801F759C.used[2][gCurTask->slot] = 0;
-        D_801F759C.free[2]++;
+        gPools.used[2][gCurTask->slot] = 0;
+        gPools.free[2]++;
         break;
     }
     gCurTask->pool = 0xFF;
@@ -160,8 +160,8 @@ void removeTasksByFlags(s16 mask) {
     gCurTask = cur;
 }
 
-void func_8002174C(void) {
-    func_80020F08();
+void runTasks(void) {
+    initTasks();
     gCurTask->r = 0xFF;
     gCurTask->g = 0xFF;
     gCurTask->b = 0;
@@ -171,7 +171,7 @@ void func_8002174C(void) {
     D_800A3294 = 0;
     D_800A33CC = 0;
     D_800A32BC = 0;
-    gCurTask->func = func_8001EA74;
+    gCurTask->func = titleInitTask;
     for (;;) {
         gCurTask->func();
         D_800A3014 += 5;
@@ -179,7 +179,7 @@ void func_8002174C(void) {
     }
 }
 
-void func_8002182C(struct Task *task) {
+void runTask(struct Task *task) {
     struct Task *saved = gCurTask;
 
     gCurTask = task;
@@ -187,7 +187,7 @@ void func_8002182C(struct Task *task) {
     gCurTask = saved;
 }
 
-s32 func_8002186C(s16 size) {
+s32 allocTaskMem(s16 size) {
     struct Task *t = gFreeTasks;
     s16 i;
 
@@ -197,55 +197,55 @@ s32 func_8002186C(s16 size) {
         t->slot = 0xFF;
         return -1;
     }
-    if (size <= D_801D20B4.size[2] && D_801F759C.free[2] != 0) {
-        for (i = 0; i < D_801D20B4.count[2]; i++) {
-            if (D_801F759C.used[2][i] == 0) {
-                D_801F759C.used[2][i] = 0xFF;
-                D_801F759C.free[2]--;
-                t->vals = D_801F759C.ptr[2][i];
+    if (size <= gPoolInfo.size[2] && gPools.free[2] != 0) {
+        for (i = 0; i < gPoolInfo.count[2]; i++) {
+            if (gPools.used[2][i] == 0) {
+                gPools.used[2][i] = 0xFF;
+                gPools.free[2]--;
+                t->vals = gPools.ptr[2][i];
                 t->pool = 3;
                 t->slot = i;
-                if (D_800A31EC < size) {
-                    D_800A31EC = size;
+                if (gPool2MaxSize < size) {
+                    gPool2MaxSize = size;
                 }
-                if (size < D_800A332C) {
-                    D_800A332C = size;
+                if (size < gPool2MinSize) {
+                    gPool2MinSize = size;
                 }
                 return -1;
             }
         }
     }
-    if (size <= D_801D20B4.size[1] && D_801F759C.free[1] != 0) {
-        for (i = 0; i < D_801D20B4.count[1]; i++) {
-            if (D_801F759C.used[1][i] == 0) {
-                D_801F759C.used[1][i] = 0xFF;
-                D_801F759C.free[1]--;
-                t->vals = D_801F759C.ptr[1][i];
+    if (size <= gPoolInfo.size[1] && gPools.free[1] != 0) {
+        for (i = 0; i < gPoolInfo.count[1]; i++) {
+            if (gPools.used[1][i] == 0) {
+                gPools.used[1][i] = 0xFF;
+                gPools.free[1]--;
+                t->vals = gPools.ptr[1][i];
                 t->pool = 2;
                 t->slot = i;
-                if (D_800A3314 < size) {
-                    D_800A3314 = size;
+                if (gPool1MaxSize < size) {
+                    gPool1MaxSize = size;
                 }
-                if (size < D_800A3484) {
-                    D_800A3484 = size;
+                if (size < gPool1MinSize) {
+                    gPool1MinSize = size;
                 }
                 return -1;
             }
         }
     }
-    if (size <= D_801D20B4.size[0] && D_801F759C.free[0] != 0) {
-        for (i = D_801D20B4.count[0] - 1; i > 0; i--) {
-            if (D_801F759C.used[0][i] == 0) {
-                D_801F759C.used[0][i] = 0xFF;
-                D_801F759C.free[0]--;
-                t->vals = D_801F759C.ptr[0][i];
+    if (size <= gPoolInfo.size[0] && gPools.free[0] != 0) {
+        for (i = gPoolInfo.count[0] - 1; i > 0; i--) {
+            if (gPools.used[0][i] == 0) {
+                gPools.used[0][i] = 0xFF;
+                gPools.free[0]--;
+                t->vals = gPools.ptr[0][i];
                 t->pool = 1;
                 t->slot = i;
-                if (D_800A31BC < size) {
-                    D_800A31BC = size;
+                if (gPool0MaxSize < size) {
+                    gPool0MaxSize = size;
                 }
-                if (size < D_800A330C) {
-                    D_800A330C = size;
+                if (size < gPool0MinSize) {
+                    gPool0MinSize = size;
                 }
                 return -1;
             }

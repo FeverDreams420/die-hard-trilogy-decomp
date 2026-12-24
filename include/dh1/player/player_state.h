@@ -6,10 +6,10 @@
 #include "common.h"
 #include "dh1/state.h"
 
-extern s16 D_800A2E84;
-extern s16 D_800A336C;
-extern Cheats D_801C1EF0;
+extern s16 gPlayerAnimDone;
+extern s16 gPlayerSlot;
+extern Cheats gCheats;
 
-s16 func_8005D780();
+s16 getPlayerFloor();
 
 #endif /* DH1_PLAYER_PLAYER_STATE_H */

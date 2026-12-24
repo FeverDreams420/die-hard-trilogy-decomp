@@ -22,58 +22,58 @@
 #include "dh1/ui/text.h"
 #include "dh1/ui/title.h"
 
-extern VECTOR D_8007B060;
-extern char D_8007B070[];
-extern char D_8007B090[];
-extern u8 D_80084B64[];
-extern u8 D_80084C74[];
-extern u8 D_80084D84[];
-extern s32 D_80084DD0[];
-extern u8 D_80084E94[];
-extern u8 D_80084FA4[];
-extern u8 D_800850B4[];
-extern char D_800A2B2C[];
-extern char D_800A2B30[];
-extern s32 D_800A8034[];
-extern u8 *D_800A8038;
-extern u8 *D_800A8040;
-extern u8 *D_800A8044;
-extern u8 *D_800A8048;
-extern u8 *D_800A804C;
-extern u8 *D_800A8050;
+extern VECTOR gMeshScale;
+extern char gChangeHelpText[];
+extern char gSelectHelpText[];
+extern u8 gPauseMenu[];
+extern u8 gQuitMenu[];
+extern u8 gOptionsMenu[];
+extern s32 gOptionValues[];
+extern u8 gChooseMenu[];
+extern u8 gGetALifeMenu[];
+extern u8 gSaveMenu[];
+extern char gOnText[];
+extern char gOffText[];
+extern s32 gMenuPages[];
+extern u8 *gMenuPage1;
+extern u8 *gMenuPage3;
+extern u8 *gMenuPage4;
+extern u8 *gMenuPage5;
+extern u8 *gMenuPage6;
+extern u8 *gMenuPage7;
 
-INCLUDE_DATA("asm/dh1/nonmatchings/ui/menu", D_80084B64);
+INCLUDE_DATA("asm/dh1/nonmatchings/ui/menu", gPauseMenu);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/ui/menu", D_80084C74);
+INCLUDE_DATA("asm/dh1/nonmatchings/ui/menu", gQuitMenu);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/ui/menu", D_80084D84);
+INCLUDE_DATA("asm/dh1/nonmatchings/ui/menu", gOptionsMenu);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/ui/menu", D_80084DD0);
+INCLUDE_DATA("asm/dh1/nonmatchings/ui/menu", gOptionValues);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/ui/menu", D_80084E94);
+INCLUDE_DATA("asm/dh1/nonmatchings/ui/menu", gChooseMenu);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/ui/menu", D_80084FA4);
+INCLUDE_DATA("asm/dh1/nonmatchings/ui/menu", gGetALifeMenu);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/ui/menu", D_800850B4);
+INCLUDE_DATA("asm/dh1/nonmatchings/ui/menu", gSaveMenu);
 
 
-INCLUDE_SDATA("asm/dh1/nonmatchings/ui/menu", D_800A2B24);
+INCLUDE_SDATA("asm/dh1/nonmatchings/ui/menu", gTextRot);
 
-INCLUDE_SDATA("asm/dh1/nonmatchings/ui/menu", D_800A2B2C);
+INCLUDE_SDATA("asm/dh1/nonmatchings/ui/menu", gOnText);
 
-INCLUDE_SDATA("asm/dh1/nonmatchings/ui/menu", D_800A2B30);
+INCLUDE_SDATA("asm/dh1/nonmatchings/ui/menu", gOffText);
 
-INCLUDE_RODATA("asm/dh1/nonmatchings/ui/menu", D_8007B060);
+INCLUDE_RODATA("asm/dh1/nonmatchings/ui/menu", gMeshScale);
 
-INCLUDE_RODATA("asm/dh1/nonmatchings/ui/menu", D_8007B070);
+INCLUDE_RODATA("asm/dh1/nonmatchings/ui/menu", gChangeHelpText);
 
-INCLUDE_RODATA("asm/dh1/nonmatchings/ui/menu", D_8007B090);
+INCLUDE_RODATA("asm/dh1/nonmatchings/ui/menu", gSelectHelpText);
 
-s32 func_80054990(void *data, ModelPos *arg) {
+s32 drawBlackMesh(void *data, ModelPos *arg) {
     LetterMesh *m = (LetterMesh *)data;
     SVECTOR unused;
-    SVECTOR rot = D_800A2B24;
-    VECTOR scale = D_8007B060;
+    SVECTOR rot = gTextRot;
+    VECTOR scale = gMeshScale;
     LetterFace *f;
     u32 *ot;
     s16 n;
@@ -81,23 +81,23 @@ s32 func_80054990(void *data, ModelPos *arg) {
     if (m == NULL) {
         return 0;
     }
-    D_801C1EC4.vx = arg->x - 0xA0;
-    D_801C1EC4.vy = arg->y - 0xB4;
-    D_801C1EC4.vz = arg->z;
+    gTempVec.vx = arg->x - 0xA0;
+    gTempVec.vy = arg->y - 0xB4;
+    gTempVec.vz = arg->z;
     PushMatrix();
-    func_80070C9C(&D_801FB868, &D_801C1EC4);
-    SetTransMatrix(&D_801FB868);
-    func_8002384C(&rot, &D_801FB868);
-    ScaleMatrix(&D_801FB868, &scale);
-    SetRotMatrix(&D_801FB868);
+    TransMatrix(&gTempMatrix, &gTempVec);
+    SetTransMatrix(&gTempMatrix);
+    setViewRotation(&rot, &gTempMatrix);
+    ScaleMatrix(&gTempMatrix, &scale);
+    SetRotMatrix(&gTempMatrix);
     f = m->faces;
     n = (u16)m->nfaces;
     while (n--) {
         if (f->tri != 0) {
             PackedF3 *p = gNextPrim;
 
-            D_800A326C = RotTransPers3(f->v[2], f->v[1], f->v[0], &p->xy0, &p->xy1, &p->xy2, &D_800A2EFC, &D_800A3394);
-            if (!(D_800A3394 & ~0x1FFF)) {
+            gOtz = RotTransPers3(f->v[2], f->v[1], f->v[0], &p->xy0, &p->xy1, &p->xy2, &gGteP, &gGteFlag);
+            if (!(gGteFlag & ~0x1FFF)) {
                 SetPolyF3(p);
                 p->b0 = p->g0 = p->r0 = 0;
                 ot = gCurOt;
@@ -109,8 +109,8 @@ s32 func_80054990(void *data, ModelPos *arg) {
         } else {
             PackedF4 *p = gNextPrim;
 
-            D_800A326C = RotTransPers4(f->v[3], f->v[2], f->v[1], f->v[0], &p->xy0, &p->xy1, &p->xy3, &p->xy2, &D_800A2EFC, &D_800A3394);
-            if (!(D_800A3394 & ~0x1FFF)) {
+            gOtz = RotTransPers4(f->v[3], f->v[2], f->v[1], f->v[0], &p->xy0, &p->xy1, &p->xy3, &p->xy2, &gGteP, &gGteFlag);
+            if (!(gGteFlag & ~0x1FFF)) {
                 SetPolyF4(p);
                 p->b0 = p->g0 = p->r0 = 0;
                 ot = gCurOt;
@@ -126,7 +126,7 @@ s32 func_80054990(void *data, ModelPos *arg) {
     return -1;
 }
 
-s16 func_80054C70(LetterMesh *m, s32 center) {
+s16 initLetterMesh(LetterMesh *m, s32 center) {
     s16 minx = 0x4000;
     s16 minz = 0x4000;
     s16 maxx = -0x4000;
@@ -194,17 +194,17 @@ s16 func_80054C70(LetterMesh *m, s32 center) {
     return width;
 }
 
-void func_80054F48(void) {
+void changePlayer(void) {
     if ((gPadPressed[0] & 0x2000) || (gPadPressed[0] & 0x40)) {
-        D_800A350C->currentPlayer++;
+        gSaveData->currentPlayer++;
     }
     if (gPadPressed[0] & 0x8000) {
-        D_800A350C->currentPlayer--;
+        gSaveData->currentPlayer--;
     }
-    D_800A350C->currentPlayer &= 7;
+    gSaveData->currentPlayer &= 7;
 }
 
-void func_80054FEC(MenuScreen *obj) {
+void resetMenu(MenuScreen *obj) {
     s16 i;
 
     obj->unk3A = 0;
@@ -217,34 +217,34 @@ void func_80054FEC(MenuScreen *obj) {
     obj->zoom = 0;
 }
 
-void func_8005503C(MenuScreen *obj) {
-    D_801C1ED6 = 0;
-    obj->page = (s32)D_80084B64;
-    func_80054FEC(obj);
+void openPauseMenu(MenuScreen *obj) {
+    gDrawStaticBoxes = 0;
+    obj->page = (s32)gPauseMenu;
+    resetMenu(obj);
 }
 
-void func_8005506C(MenuScreen *obj) {
+void closeMenu(MenuScreen *obj) {
     obj->open = 0;
 }
 
-void func_80055074(MenuScreen *obj, s16 i) {
-    obj->page = D_800A8034[i];
-    func_80054FEC(obj);
+void openMenuPage(MenuScreen *obj, s16 i) {
+    obj->page = gMenuPages[i];
+    resetMenu(obj);
 }
 
-void func_800550A8(MenuScreen *obj) {
+void fadeOutMenu(MenuScreen *obj) {
     obj->closing = -1;
 }
 
-void func_800550B4(MenuScreen *obj, s32 unused) {
+void quitFromMenu(MenuScreen *obj, s32 unused) {
     obj->closing = -1;
-    D_800A356C = 2;
+    gPauseResult = 2;
 }
 
 void func_800550D0(void) {
 }
 
-void func_800550D8(s16 t, s32 y) {
+void drawSlider(s16 t, s32 y) {
     s16 top = y - 8;
     s16 bottom = y + 8;
     POLY_G4 *p = gNextPrim;
@@ -299,20 +299,20 @@ void func_800550D8(s16 t, s32 y) {
     gNextPrim = p;
 }
 
-void func_80055298(MenuScreen *obj) {
+void updateSlider(MenuScreen *obj) {
     MenuPage *t = obj->page;
     u16 state = t->items[obj->cursor].arg;
     s32 params[6];
 
-    if (D_800A32AC[0] & 0x2000) {
+    if (gPadMapped[0] & 0x2000) {
         t->items[obj->cursor].value = stepTowards((s16)t->items[obj->cursor].value, 0x1000, 0x80);
     }
-    if (D_800A32AC[0] & 0x8000) {
+    if (gPadMapped[0] & 0x8000) {
         t->items[obj->cursor].value = stepTowards((s16)t->items[obj->cursor].value, 0, 0x80);
     }
     switch ((s16)state) {
     case 0:
-        setCdVolume(D_800A350C->musicVolume * 4, 0);
+        setCdVolume(gSaveData->musicVolume * 4, 0);
         obj->cdVolumeSet = -1;
         break;
     case 1:
@@ -323,13 +323,13 @@ void func_80055298(MenuScreen *obj) {
             params[3] = 0x400;
             params[4] = 0;
             params[5] = 0;
-            func_8004FB78(params);
+            playSound(params);
         }
         break;
     }
 }
 
-s16 func_8005543C(MenuScreen *menu, s32 shadow) {
+s16 drawMenu(MenuScreen *menu, s32 shadow) {
     s16 sh = shadow;
     MenuPage *def = menu->page;
     u8 c0[4];
@@ -349,10 +349,10 @@ s16 func_8005543C(MenuScreen *menu, s32 shadow) {
 
     x = def->x;
     y = def->y;
-    sc = (D_800854C0[menu->zoom] * 7) >> 4;
-    drawText(D_800A3334 >> 1, y, def->title, sc, 0x600, D_800A2A5C, D_800A2A64);
+    sc = (gSinTable[menu->zoom] * 7) >> 4;
+    drawText(gScreenWidth >> 1, y, def->title, sc, 0x600, gMenuSelectedTop, gMenuSelectedBottom);
     y += 0x2C;
-    scale = D_800854C0;
+    scale = gSinTable;
     for (i = 0; i < 5; i++) {
         if (&def->items[i] == NULL || def->items[i].name[0] == 0) {
             break;
@@ -361,13 +361,13 @@ s16 func_8005543C(MenuScreen *menu, s32 shadow) {
         case 2:
             menu->selected[i] = 1;
         case 1:
-            a = D_800A2A5C;
-            b = D_800A2A64;
+            a = gMenuSelectedTop;
+            b = gMenuSelectedBottom;
             break;
         case 0:
         default:
-            b = D_800A2A60;
-            a = D_800A2A60;
+            b = gMenuUnselected;
+            a = gMenuUnselected;
             break;
         }
         c0[0] = lerp12(a[0], 0xFF, menu->flash[i]);
@@ -384,55 +384,55 @@ s16 func_8005543C(MenuScreen *menu, s32 shadow) {
         sc = (scale[menu->zoom] * def->scaleX) >> 12;
         switch ((u16)def->items[i].key) {
         case 0xFFFD:
-            D_800A3354 = def->leftAlign;
+            gTextLeftAlign = def->leftAlign;
             h = def->scaleY;
             drawText(x, y, def->items[i].name, sc, h, c0, c1);
-            func_800544A8(x + 4, y + 2, def->items[i].name, sc, h, D_800A2A58, D_800A2A58);
-            drawNumber(x + 0x78, y, D_800A350C->currentPlayer + 1, sc, h, c0, c1);
-            func_80054940(x + 0x7C, y + 2, (char *)(D_800A350C->currentPlayer + 1), sc, h, D_800A2A58, D_800A2A58);
+            drawTextSemi(x + 4, y + 2, def->items[i].name, sc, h, gColorBlack, gColorBlack);
+            drawNumber(x + 0x78, y, gSaveData->currentPlayer + 1, sc, h, c0, c1);
+            drawNumberSemi(x + 0x7C, y + 2, (char *)(gSaveData->currentPlayer + 1), sc, h, gColorBlack, gColorBlack);
             break;
         case 0xFFFE:
             drawText(0xA0, y, def->items[i].name, sc, def->scaleY, c0, c1);
-            cur = &D_801C1ED4[10];
-            drawNumber(0xFE, y, *cur, sc, def->scaleY, D_800A2A4C, D_800A2A54);
+            cur = &gSwitches[10];
+            drawNumber(0xFE, y, *cur, sc, def->scaleY, gColorYellow, gColorPeach);
             if (menu->selected[i] == 1) {
                 if (*gPadPressed & 0x2000) {
-                    D_801C1ED4[def->items[i].arg]++;
+                    gSwitches[def->items[i].arg]++;
                 }
                 if (*gPadPressed & 0x8000) {
-                    D_801C1ED4[def->items[i].arg]--;
+                    gSwitches[def->items[i].arg]--;
                 }
                 if (*gPadPressed & 0x40) {
-                    params[0] = D_801C1ED4[def->items[i].arg];
+                    params[0] = gSwitches[def->items[i].arg];
                     params[1] = 0x3FFF;
                     params[2] = 0;
-                    params[3] = D_801C1EEC;
+                    params[3] = gSoundTestPitch;
                     params[4] = 0;
                     params[5] = 0;
-                    func_8004FB78(params);
+                    playSound(params);
                 }
             }
             break;
         case 0xFFFF:
-            D_800A3354 = def->leftAlign;
+            gTextLeftAlign = def->leftAlign;
             drawText(x, y, def->items[i].name, sc, def->scaleY, c0, c1);
-            D_800A3354 = def->leftAlign;
-            func_800544A8(x + 4, y + 2, def->items[i].name, sc, def->scaleY, D_800A2A58, D_800A2A58);
-            if (D_801C1ED4[def->items[i].arg] != 0) {
-                drawText(0xFE, y, D_800A2B2C, sc, def->scaleY, D_800A2A30, D_800A2A48);
-                func_800544A8(0x102, y + 2, D_800A2B2C, sc, def->scaleY, D_800A2A58, D_800A2A58);
+            gTextLeftAlign = def->leftAlign;
+            drawTextSemi(x + 4, y + 2, def->items[i].name, sc, def->scaleY, gColorBlack, gColorBlack);
+            if (gSwitches[def->items[i].arg] != 0) {
+                drawText(0xFE, y, gOnText, sc, def->scaleY, gColorWhite, gColorBlue);
+                drawTextSemi(0x102, y + 2, gOnText, sc, def->scaleY, gColorBlack, gColorBlack);
             } else {
-                drawText(0xFE, y, D_800A2B30, sc, def->scaleY, D_800A2A30, D_800A2A3C);
-                func_800544A8(0x102, y + 2, D_800A2B30, sc, def->scaleY, D_800A2A58, D_800A2A58);
+                drawText(0xFE, y, gOffText, sc, def->scaleY, gColorWhite, gColorRed);
+                drawTextSemi(0x102, y + 2, gOffText, sc, def->scaleY, gColorBlack, gColorBlack);
             }
             if (menu->selected[i] == 1) {
                 on = 0;
                 if (*gPadPressed & 0x2000) {
-                    D_801C1ED4[def->items[i].arg] = -1;
+                    gSwitches[def->items[i].arg] = -1;
                     on = -1;
                 }
                 if (*gPadPressed & 0x8000) {
-                    D_801C1ED4[def->items[i].arg] = 0;
+                    gSwitches[def->items[i].arg] = 0;
                     on = -1;
                 }
                 if (on != 0) {
@@ -442,25 +442,25 @@ s16 func_8005543C(MenuScreen *menu, s32 shadow) {
                     params[3] = 0x400;
                     params[4] = 0;
                     params[5] = 0;
-                    func_8004FB78(params);
+                    playSound(params);
                 }
             }
             break;
         case 0:
-            D_800A3354 = -1;
+            gTextLeftAlign = -1;
             drawText(x, y, def->items[i].name, sc, def->scaleY, c0, c1);
             if (sh != 0) {
-                D_800A3354 = -1;
-                func_800544A8(x + 4, y + 2, def->items[i].name, sc, def->scaleY, D_800A2A58, D_800A2A58);
+                gTextLeftAlign = -1;
+                drawTextSemi(x + 4, y + 2, def->items[i].name, sc, def->scaleY, gColorBlack, gColorBlack);
             }
-            func_800550D8(def->items[i].value, y);
+            drawSlider(def->items[i].value, y);
             break;
         default:
-            D_800A3354 = def->leftAlign;
+            gTextLeftAlign = def->leftAlign;
             drawText(x, y, def->items[i].name, sc, def->scaleY, c0, c1);
             if (sh != 0) {
-                D_800A3354 = def->leftAlign;
-                func_800544A8(x + 4, y + 2, def->items[i].name, sc, def->scaleY, D_800A2A58, D_800A2A58);
+                gTextLeftAlign = def->leftAlign;
+                drawTextSemi(x + 4, y + 2, def->items[i].name, sc, def->scaleY, gColorBlack, gColorBlack);
             }
             break;
         }
@@ -482,20 +482,20 @@ s16 func_8005543C(MenuScreen *menu, s32 shadow) {
     return y;
 }
 
-void func_80055D9C(void) {
-    func_800207DC();
-    func_8002076C();
-    D_800A32AC[0] = gPadHeld[0];
+void flipMenuFrame(void) {
+    readPads();
+    latchPadEvents();
+    gPadMapped[0] = gPadHeld[0];
     DrawOTag(gCurOt + 0x9FF);
     DrawSync(0);
     VSync(0);
-    while (D_800A31F4 < 3) {
-        if (func_8006B350(0xF2000001) > 0x400) {
+    while (gVblankCount < 3) {
+        if (GetRCnt(0xF2000001) > 0x400) {
             break;
         }
     }
-    func_8006B370(0xF2000001);
-    D_800A31F4 = 0;
+    ResetRCnt(0xF2000001);
+    gVblankCount = 0;
     PutDispEnv(&gFrameBuffers[gFrameIndex].disp);
     ClearOTagR(gCurOt, 3);
     gFrameIndex ^= 1;
@@ -506,13 +506,13 @@ void func_80055EE0(void) {
     u8 unused[24];
 }
 
-void func_80055EEC(MenuScreen *obj, s16 show, s16 y, s16 canBack) {
+void updateMenu(MenuScreen *obj, s16 show, s16 y, s16 canBack) {
     MenuPage *m = obj->page;
     MenuItem *item = &m->items[obj->cursor];
     s32 params[6];
 
     if (item->key == 0) {
-        func_80055298(obj);
+        updateSlider(obj);
     }
     if (gPadPressed[0] & 0x4000) {
         obj->selected[obj->cursor] = 0;
@@ -528,7 +528,7 @@ void func_80055EEC(MenuScreen *obj, s16 show, s16 y, s16 canBack) {
         params[3] = 0x400;
         params[4] = 0;
         params[5] = 0;
-        func_8004FB78(params);
+        playSound(params);
     }
     if (gPadPressed[0] & 0x1000) {
         obj->selected[obj->cursor] = 0;
@@ -549,7 +549,7 @@ void func_80055EEC(MenuScreen *obj, s16 show, s16 y, s16 canBack) {
         params[3] = 0x400;
         params[4] = 0;
         params[5] = 0;
-        func_8004FB78(params);
+        playSound(params);
     }
     if ((s16)gPadPressed[0] & item->key) {
         if (item->key != 0xFFFF) {
@@ -559,27 +559,27 @@ void func_80055EEC(MenuScreen *obj, s16 show, s16 y, s16 canBack) {
             params[3] = 0x800;
             params[4] = 0;
             params[5] = 0;
-            func_8004FB78(params);
+            playSound(params);
         }
         item->func(obj, item->arg);
     }
     if (gPadPressed[0] & 0x10) {
-        if (m != (MenuPage *)D_80084B64 && canBack && m->back) {
-            func_80055074(obj, m->back);
+        if (m != (MenuPage *)gPauseMenu && canBack && m->back) {
+            openMenuPage(obj, m->back);
         }
     }
     if (show) {
         if (item->key == 0 || item->key > 0xFFF0) {
-            drawText(160, y, D_8007B070, 0x400, 0x200, D_800A2A54, D_800A2A40);
-            func_800544A8(164, y + 2, D_8007B070, 0x400, 0x200, D_800A2A58, D_800A2A58);
+            drawText(160, y, gChangeHelpText, 0x400, 0x200, gColorPeach, gColorDarkRed);
+            drawTextSemi(164, y + 2, gChangeHelpText, 0x400, 0x200, gColorBlack, gColorBlack);
         } else {
-            drawText(160, y, D_8007B090, 0x400, 0x200, D_800A2A54, D_800A2A40);
-            func_800544A8(164, y + 2, D_8007B090, 0x400, 0x200, D_800A2A58, D_800A2A58);
+            drawText(160, y, gSelectHelpText, 0x400, 0x200, gColorPeach, gColorDarkRed);
+            drawTextSemi(164, y + 2, gSelectHelpText, 0x400, 0x200, gColorBlack, gColorBlack);
         }
     }
 }
 
-void func_800562CC(void) {
+void pauseTask(void) {
     MenuScreen *d = (MenuScreen *)gCurTask->vals;
     u8 c0[4] = {0xFF, 0xC0, 0x80, 0x00};
     u8 c1[4] = {0x80, 0x00, 0x00, 0x00};
@@ -590,15 +590,15 @@ void func_800562CC(void) {
     s16 y;
     u16 frame;
 
-    if (D_800A347C != 0 || D_800A2F0C != 11 || D_800A329C != 0) {
+    if (gTransitionActive != 0 || gGameMode != 11 || gDemoMode != 0) {
         return;
     }
-    if (D_800A2F9C[0] != 0) {
-        if (D_800A32AC[0] & 0x100) {
-            if (D_800A32AC[0] & 0x800) {
+    if (gPadConnected[0] != 0) {
+        if (gPadMapped[0] & 0x100) {
+            if (gPadMapped[0] & 0x800) {
                 d->holdTimer += 2;
                 if ((s16)(d->holdTimer - 1) > 60) {
-                    func_800550B4(d, 0);
+                    quitFromMenu(d, 0);
                 }
                 return;
             }
@@ -614,7 +614,7 @@ void func_800562CC(void) {
     setCdVolume(0, 0);
     frame = gFrameIndex;
     d->cdVolumeSet = 0;
-    d->page = D_80084B64;
+    d->page = gPauseMenu;
     DrawSync(0);
     VSync(0);
     ClearOTagR(gCurOt, 10);
@@ -632,65 +632,65 @@ void func_800562CC(void) {
     d->bufs[1] = gFrameBuffers[cur].buf + 0x59D8;
     d->closing = 0;
     d->open = -1;
-    func_80054FEC(d);
-    func_80067E20();
-    D_800A323C = 0;
+    resetMenu(d);
+    clearCheatKeys();
+    gCardOverwrite = 0;
     while (d->open != 0 || gFrameIndex == (s16)frame) {
-        func_80055D9C();
-        func_800201A0();
-        D_800A30A4 = d->bufs[gFrameIndex];
-        D_800A31C4 = d->sprites[gFrameIndex];
+        flipMenuFrame();
+        updateCdAudio();
+        gNextShadedFT4 = d->bufs[gFrameIndex];
+        gNextRawFT4 = d->sprites[gFrameIndex];
         gNextPrim = d->prims[gFrameIndex];
-        D_80084DD0[0] = D_800A350C->musicVolume;
-        D_80084DD0[12] = D_800A350C->soundVolume;
-        D_80084DD0[36] = D_800A350C->gore;
-        y = func_8005543C(d, -1);
+        gOptionValues[0] = gSaveData->musicVolume;
+        gOptionValues[12] = gSaveData->soundVolume;
+        gOptionValues[36] = gSaveData->gore;
+        y = drawMenu(d, -1);
         if (d->closing == 0) {
-            func_80055EEC(d, -1, y, -1);
+            updateMenu(d, -1, y, -1);
         }
-        D_800A350C->musicVolume = D_80084DD0[0];
-        D_800A350C->soundVolume = D_80084DD0[12];
-        D_800A350C->gore = D_80084DD0[36];
+        gSaveData->musicVolume = gOptionValues[0];
+        gSaveData->soundVolume = gOptionValues[12];
+        gSaveData->gore = gOptionValues[36];
         if (d->cdVolumeSet == 0) {
             setCdVolume(0, 0);
         }
         d->cdVolumeSet = 0;
-        if (D_800A2F0C == 9) {
+        if (gGameMode == 9) {
             d->open = 0;
         }
         if (gPadPressed[0] & 0x800) {
             d->closing = -1;
         }
-        if ((s16)func_80067EA0() != 0) {
+        if ((s16)readCheatKeys() != 0) {
             d->closing = -1;
         }
     }
-    func_80055D9C();
+    flipMenuFrame();
     DrawOTag(gCurOt + 0x9FF);
-    D_800A31C4 = gFrameBuffers[(s16)(frame ^ 1)].sprites;
+    gNextRawFT4 = gFrameBuffers[(s16)(frame ^ 1)].sprites;
     for (i = 0; i < 500; i++) {
-        SetPolyFT4(D_800A31C4);
-        D_800A31C4->code |= 1;
-        D_800A31C4++;
+        SetPolyFT4(gNextRawFT4);
+        gNextRawFT4->code |= 1;
+        gNextRawFT4++;
     }
-    D_800A30A4 = (PackedFT4 *)gFrameBuffers[gFrameIndex].buf;
-    D_800A31C4 = gFrameBuffers[gFrameIndex].sprites;
+    gNextShadedFT4 = (PackedFT4 *)gFrameBuffers[gFrameIndex].buf;
+    gNextRawFT4 = gFrameBuffers[gFrameIndex].sprites;
     gNextPrim = gFrameBuffers[gFrameIndex].prims;
-    setCdVolume(D_800A350C->musicVolume * 4, 0);
+    setCdVolume(gSaveData->musicVolume * 4, 0);
     restoreVoiceVolumes(0);
     resumeCdAudio();
     for (k = 0; k < 2; k++) {
-        D_800A32AC[k] = 0;
+        gPadMapped[k] = 0;
         gPadPressed[k] = 0;
-        D_800A30F4[k] = 0;
+        gPadPressedBuf[k] = 0;
         gPadReleased[k] = 0;
-        D_800A31A4[k] = 0;
+        gPadReleasedBuf[k] = 0;
         gPadHeld[k] = 0;
         gPadPrev[k] = 0;
     }
 }
 
-void func_80056918(void) {
+void pauseInitTask(void) {
     MenuScreen *d;
 
     d = (MenuScreen *)gCurTask->vals;
@@ -700,12 +700,12 @@ void func_80056918(void) {
     d->unk30 = -1;
     d->holdTimer = 0;
     D_800A33AC = 0;
-    D_800A356C = 0;
-    D_800A8038 = D_80084B64;
-    D_800A8040 = D_80084C74;
-    D_800A8044 = D_80084D84;
-    D_800A8048 = D_80084E94;
-    D_800A804C = D_80084FA4;
-    D_800A8050 = D_800850B4;
-    gCurTask->func = func_800562CC;
+    gPauseResult = 0;
+    gMenuPage1 = gPauseMenu;
+    gMenuPage3 = gQuitMenu;
+    gMenuPage4 = gOptionsMenu;
+    gMenuPage5 = gChooseMenu;
+    gMenuPage6 = gGetALifeMenu;
+    gMenuPage7 = gSaveMenu;
+    gCurTask->func = pauseTask;
 }

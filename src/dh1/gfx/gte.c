@@ -14,7 +14,7 @@
  * config/dh1.yaml).
  */
 
-extern void *D_800A3154;
+extern void *gTexInfo;
 
 s32 gteMaxSz3(void) {
     s32 z, z1, z2;
@@ -31,7 +31,7 @@ s32 gteMaxSz3(void) {
     return z >> 3;
 }
 
-s32 func_80029334(void) {
+s32 gteMinSz3(void) {
     s32 z, z1, z2;
 
     gte_read_sz1(z);
@@ -46,7 +46,7 @@ s32 func_80029334(void) {
     return z >> 3;
 }
 
-s32 func_8002936C(void) {
+s32 gteMaxSz3Fine(void) {
     s32 z, z1, z2;
 
     gte_read_sz1(z);
@@ -99,7 +99,7 @@ s32 gteMinSz4(void) {
     return z >> 3;
 }
 
-s32 func_8002943C(void) {
+s32 gteMaxSz4Fine(void) {
     s32 z, z1, z2, z3;
 
     gte_read_sz0(z);
@@ -118,7 +118,7 @@ s32 func_8002943C(void) {
     return z >> 2;
 }
 
-void func_80029488(Face *f) {
+void drawQuadFast(Face *f) {
     PackedFT4 *p;
     u32 *ot;
     u32 *tex;
@@ -130,7 +130,7 @@ void func_80029488(Face *f) {
     gte_read_sxy0(xy0);
     gte_ldv0(f->v[0]);
     gte_rtps();
-    p = D_800A30A4;
+    p = gNextShadedFT4;
     p->xy0 = xy0;
     gte_read_sxy0(p->xy1);
     gte_read_sxy1(p->xy3);
@@ -149,10 +149,10 @@ void func_80029488(Face *f) {
         z = z3;
     }
     ot = gCurOt + (z >> 3);
-    tex = (u32 *)((u8 *)D_800A3154 + (s16)f->tex);
+    tex = (u32 *)((u8 *)gTexInfo + (s16)f->tex);
     p->tag = *ot;
     *ot = (u32)p;
-    *(u32 *)&p->r0 = *(u32 *)D_800A2A34;
+    *(u32 *)&p->r0 = *(u32 *)gColorGrey;
     ((u8 *)ot)[3] = 9;
     setlen(p, 9);
     setcode(p, 0x2C);
@@ -160,10 +160,10 @@ void func_80029488(Face *f) {
     *(u32 *)&p->uv1 = tex[1];
     *(u32 *)&p->uv2 = tex[2];
     *(u32 *)&p->uv3 = tex[3];
-    D_800A30A4 = p + 1;
+    gNextShadedFT4 = p + 1;
 }
 
-void func_800295B8(Face *f) {
+void drawQuadFastCull(Face *f) {
     PackedFT4 *p;
     u32 *ot;
     u32 *tex;
@@ -175,10 +175,10 @@ void func_800295B8(Face *f) {
     gte_read_sxy0(xy0);
     gte_ldv0(f->v[0]);
     gte_rtps();
-    if (func_800711DC() <= 0) {
+    if (gteNclip() <= 0) {
         return;
     }
-    p = D_800A30A4;
+    p = gNextShadedFT4;
     p->xy0 = xy0;
     gte_read_sxy0(p->xy1);
     gte_read_sxy1(p->xy3);
@@ -197,10 +197,10 @@ void func_800295B8(Face *f) {
         z = z3;
     }
     ot = gCurOt + (z >> 3);
-    tex = (u32 *)((u8 *)D_800A3154 + (s16)f->tex);
+    tex = (u32 *)((u8 *)gTexInfo + (s16)f->tex);
     p->tag = *ot;
     *ot = (u32)p;
-    *(u32 *)&p->r0 = *(u32 *)D_800A2A34;
+    *(u32 *)&p->r0 = *(u32 *)gColorGrey;
     ((u8 *)ot)[3] = 9;
     setlen(p, 9);
     setcode(p, 0x2C);
@@ -208,7 +208,7 @@ void func_800295B8(Face *f) {
     *(u32 *)&p->uv1 = tex[1];
     *(u32 *)&p->uv2 = tex[2];
     *(u32 *)&p->uv3 = tex[3];
-    D_800A30A4 = p + 1;
+    gNextShadedFT4 = p + 1;
 }
 
 int lerp12(s32 a, s32 b, s32 t) {

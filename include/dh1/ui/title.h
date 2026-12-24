@@ -5,32 +5,32 @@
 
 #include "common.h"
 
-extern char D_80087CA8[];
-extern u8 D_800896A8[];
-extern u16 D_8008A708[][16];
-extern u8 *D_800A2C0C;
-extern s16 D_800A2EF0;
-extern s16 D_800A2F14;
-extern s16 D_800A2F44;
-extern s16 D_800A2FFC;
-extern s16 D_800A30CC;
-extern s16 D_800A329C;
-extern s16 D_800A34FC;
-extern s16 D_801C1ED8;
-extern s16 D_801C1EDA;
-extern s16 D_801C1EDC;
-extern s16 D_801C1EDE;
-extern s16 D_801C1EF2;
-extern s16 D_801C1EF4;
-extern s16 D_801C1EF6;
-extern s16 D_801C1EF8;
-extern s16 D_801C1EFC;
-extern s16 D_801C1EFE;
-extern s16 D_801C1F00;
+extern char gLogoMesh[];
+extern u8 gTitlePixels[];
+extern u16 gTitleCluts[][16];
+extern u8 *gCdFiles;
+extern s16 gBonusPlayed;
+extern s16 gBonusLevel;
+extern s16 gLogoState;
+extern s16 gReuseLevel;
+extern s16 gMovieFramesLeft;
+extern s16 gDemoMode;
+extern s16 gSwirlsDone;
+extern s16 gDrawDynamicBoxes;
+extern s16 gDrawActorBoxes;
+extern s16 gDrawBlastBoxes;
+extern s16 gDrawPathNodes;
+extern s16 gCheatFat;
+extern s16 gCheatSpinBodies;
+extern s16 gCheatVoicePitch;
+extern s16 gCheatWeapon;
+extern s16 gCheatNoisyObjects;
+extern s16 gCheatAltPad;
+extern s16 gDrawSkeletons;
 
-void func_800683E4(void);
-void func_800689BC(void);
-void func_80069728();
-void func_800697C0(void);
+void createTitle(void);
+void resetLevel(void);
+void logoInitTask();
+void initTitleTextures(void);
 
 #endif /* DH1_UI_TITLE_H */

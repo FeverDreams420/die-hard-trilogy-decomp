@@ -8,29 +8,29 @@
 #include "dh1/level/level_load.h"
 #include "dh1/main.h"
 
-extern char D_8007B684[];
-extern char D_8007B690[];
-extern char D_8007B6A8[];
-extern char D_8007B6C4[];
-extern char D_8007B6DC[];
-extern char D_8007B6FC[];
-extern char D_8007B708[];
+extern char gCdTimeoutText[];
+extern char gFilePosText[];
+extern char gExeAddrText[];
+extern char gReloadingText[];
+extern char gReadingText[];
+extern char gExecutingText[];
+extern char gBackAgainText[];
 
-INCLUDE_RODATA("asm/dh1/nonmatchings/engine/exe_load", D_8007B684);
+INCLUDE_RODATA("asm/dh1/nonmatchings/engine/exe_load", gCdTimeoutText);
 
-INCLUDE_RODATA("asm/dh1/nonmatchings/engine/exe_load", D_8007B690);
+INCLUDE_RODATA("asm/dh1/nonmatchings/engine/exe_load", gFilePosText);
 
-INCLUDE_RODATA("asm/dh1/nonmatchings/engine/exe_load", D_8007B6A8);
+INCLUDE_RODATA("asm/dh1/nonmatchings/engine/exe_load", gExeAddrText);
 
-INCLUDE_RODATA("asm/dh1/nonmatchings/engine/exe_load", D_8007B6C4);
+INCLUDE_RODATA("asm/dh1/nonmatchings/engine/exe_load", gReloadingText);
 
-INCLUDE_RODATA("asm/dh1/nonmatchings/engine/exe_load", D_8007B6DC);
+INCLUDE_RODATA("asm/dh1/nonmatchings/engine/exe_load", gReadingText);
 
-INCLUDE_RODATA("asm/dh1/nonmatchings/engine/exe_load", D_8007B6FC);
+INCLUDE_RODATA("asm/dh1/nonmatchings/engine/exe_load", gExecutingText);
 
-INCLUDE_RODATA("asm/dh1/nonmatchings/engine/exe_load", D_8007B708);
+INCLUDE_RODATA("asm/dh1/nonmatchings/engine/exe_load", gBackAgainText);
 
-s32 func_8006AD2C(void) {
+s32 waitCdRead(void) {
     s16 frames;
     s16 status;
 
@@ -47,7 +47,7 @@ retry:
     if (++frames < 601) {
         goto retry;
     }
-    printf(D_8007B684);
+    printf(gCdTimeoutText);
     return 0;
 }
 
@@ -72,51 +72,51 @@ typedef struct {
     EXEC exec;
     char title[60];
 } XF_HDR;
-extern XF_HDR D_801F7F24;
+extern XF_HDR gNextExeHeader;
 
 typedef struct {
     u8 data[sizeof(XF_HDR)];
 } ExeHeader;
 
-int func_8006ADB0(void) {
+int loadNextExe(void) {
     CdlFILE file = *(CdlFILE *)0x80012804;
     u32 *p;
 
-    printf(D_8007B690, file.pos.minute, file.pos.second, file.pos.track, file.pos.sector);
+    printf(gFilePosText, file.pos.minute, file.pos.second, file.pos.track, file.pos.sector);
     if (CdControlB(2, (u8 *)&file.pos, 0) == 0) {
         return 0;
     }
     if (CdRead(1, (u32 *)0x80013000, 0x80) == 0) {
         return 0;
     }
-    if ((s16)func_8006AD2C() == 0) {
+    if ((s16)waitCdRead() == 0) {
         return 0;
     }
-    *(ExeHeader *)&D_801F7F24 = *(ExeHeader *)0x80013000;
+    *(ExeHeader *)&gNextExeHeader = *(ExeHeader *)0x80013000;
     CdIntToPos(CdPosToInt(&file.pos) + 1, &file.pos);
-    if (D_801F7F24.exec.t_addr != 0x80013000) {
+    if (gNextExeHeader.exec.t_addr != 0x80013000) {
         return 0;
     }
-    printf(D_8007B6A8, D_801F7F24.exec.t_addr, D_801F7F24.exec.s_addr);
-    for (p = (u32 *)D_801F7F24.exec.t_addr; p < (u32 *)D_801F7F24.exec.s_addr; p++) {
+    printf(gExeAddrText, gNextExeHeader.exec.t_addr, gNextExeHeader.exec.s_addr);
+    for (p = (u32 *)gNextExeHeader.exec.t_addr; p < (u32 *)gNextExeHeader.exec.s_addr; p++) {
         *p = 0;
     }
-    printf(D_8007B6C4);
+    printf(gReloadingText);
     if (CdControlB(2, (u8 *)&file.pos, 0) == 0) {
         return 0;
     }
-    printf(D_8007B6DC);
-    if (CdRead((D_801F7F24.exec.t_size + 0x7FF) >> 11, (u32 *)D_801F7F24.exec.t_addr, 0x80) == 0) {
+    printf(gReadingText);
+    if (CdRead((gNextExeHeader.exec.t_size + 0x7FF) >> 11, (u32 *)gNextExeHeader.exec.t_addr, 0x80) == 0) {
         return 0;
     }
-    if ((s16)func_8006AD2C() == 0) {
+    if ((s16)waitCdRead() == 0) {
         return 0;
     }
     printf("Loaded\n");
     return 1;
 }
 
-void func_8006B03C(void) {
+void resetCd(void) {
     u8 result[8];
 
     CdSync(0, result);
@@ -126,37 +126,37 @@ void func_8006B03C(void) {
 
 extern long Exec(EXEC *exec, long argc, char **argv);
 
-void func_8006B07C(s16 next) {
+void runNextExe(s16 next) {
     s32 *index = (s32 *)0x80012800;
     s16 i;
 
     ResetCallback();
-    func_8003E3CC();
+    resetCdDrive();
     while (1) {
-        if (func_8006ADB0()) {
-            printf(D_8007B6FC);
+        if (loadNextExe()) {
+            printf(gExecutingText);
             VSyncCallback(0);
             for (i = 0; i < 60; i++) {
                 VSync(0);
             }
             flushICache();
-            func_8006B03C();
+            resetCd();
             ResetGraph(3);
             PadStop();
-            D_801F7F24.exec.s_addr = 0x8001D4F0;
-            D_801F7F24.exec.s_size = 0;
+            gNextExeHeader.exec.s_addr = 0x8001D4F0;
+            gNextExeHeader.exec.s_size = 0;
             *index = next;
-            func_8006B3C0();
-            Exec(&D_801F7F24.exec, 0, 0);
-            printf(D_8007B708);
+            EnterCriticalSection();
+            Exec(&gNextExeHeader.exec, 0, 0);
+            printf(gBackAgainText);
         }
         CdReset(0);
     }
 }
 
-void func_8006B188(s16 arg0) {
-    func_8006B3E0(0x801FFF00);
-    func_8006B07C(arg0);
+void startNextExe(s16 next) {
+    SetSp(0x801FFF00);
+    runNextExe(next);
 }
 
 /* The small data of the libraries (PsyQ, then the pad library) follows the game's. */

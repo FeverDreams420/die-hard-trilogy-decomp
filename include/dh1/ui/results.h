@@ -60,10 +60,10 @@ typedef struct {
     s32 finalScore;
 } ResultsScreen;
 
-extern s16 D_800A3114;
+extern s16 gScoreScreenOn;
 
-void func_8005F92C(void);
-void func_80060370();
-void func_80060A80(SVECTOR *, s16, s16);
+void drawSkipHelp(void);
+void resultsInitTask();
+void createSmokePuff(SVECTOR *, s16, s16);
 
 #endif /* DH1_UI_RESULTS_H */

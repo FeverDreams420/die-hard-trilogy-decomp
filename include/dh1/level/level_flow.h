@@ -5,12 +5,12 @@
 
 #include "common.h"
 
-extern s16 D_800A2F0C;
-extern s16 D_800A335C;
-extern s16 D_800A346C;
-extern s16 D_800A347C;
-extern u8 D_801C1B9E;
+extern s16 gGameMode;
+extern s16 gRestoreScreen;
+extern s16 gEndReason;
+extern s16 gTransitionActive;
+extern u8 gPlayerSavePercent;
 
-void func_80052E18(s32 arg0);
+void startTransition(s32 next);
 
 #endif /* DH1_LEVEL_LEVEL_FLOW_H */

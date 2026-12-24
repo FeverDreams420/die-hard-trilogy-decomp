@@ -27,24 +27,24 @@
 extern struct {
     s16 model;
     s16 pad;
-} D_80080E30[];
-extern s16 D_80080E32[];
-extern s16 D_80080E68[];
-extern s16 D_80080E78[];
-extern s16 D_800A320C;
-extern void *D_801F7D5C;
-extern void *D_801F7D60;
-extern u16 D_801F9EE6;
-void func_80050A98(void);
-void func_80051AC0(void);
-void func_80051DF8(Face *f, SVECTOR *rot, VECTOR *scale);
+} gItemTypes[];
+extern s16 gItemScores[];
+extern s16 gWeaponHudModels[];
+extern s16 gWeaponHudSizes[];
+extern s16 gItemSerial;
+extern void *gItemsTask;
+extern void *gHudModelsTask;
+extern u16 gSound52Pitch;
+void itemsTask(void);
+void hudModelsTask(void);
+void drawHudModel(Face *f, SVECTOR *rot, VECTOR *scale);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/object/weapon", D_80080E30);
+INCLUDE_DATA("asm/dh1/nonmatchings/object/weapon", gItemTypes);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/object/weapon", D_80080E68);
+INCLUDE_DATA("asm/dh1/nonmatchings/object/weapon", gWeaponHudModels);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/object/weapon", D_80080E78);
-extern void *D_800A3154;
+INCLUDE_DATA("asm/dh1/nonmatchings/object/weapon", gWeaponHudSizes);
+extern void *gTexInfo;
 
 /* Items lying in the level, up to twenty. */
 typedef struct {
@@ -61,14 +61,14 @@ typedef struct {
     s16 frame[20];
 } DroppedItems;
 
-void func_800509D0(void) {
+void createItemList(void) {
     struct Task *task;
     DroppedItems *data;
     s16 i;
 
-    task = createTask(func_80050A98, 1, 0x284);
+    task = createTask(itemsTask, 1, 0x284);
     if (task != NULL) {
-        D_801F7D5C = task;
+        gItemsTask = task;
         data = task->vals;
         data->count = 0;
         data->ready = -1;
@@ -87,13 +87,13 @@ void func_800509D0(void) {
             data->timer[i] = 0;
             data->frame[i] = 0;
         }
-        D_800A320C = 0;
+        gItemSerial = 0;
     }
 }
 
-extern void (*D_8008009C[])();
+extern void (*gSemiFaceFuncs[])();
 
-void func_80050A98(void) {
+void itemsTask(void) {
     DroppedItems *d = (DroppedItems *)gCurTask->vals;
     Actor *p;
     ModelFace *f;
@@ -135,17 +135,17 @@ void func_80050A98(void) {
         case 2:
             d->scale[i] = 0x1000;
             d->rot[i].vy += 0x20;
-            d->pos[i].vy = d->pos[i].pad + D_801C0B44[i & 0xF];
+            d->pos[i].vy = d->pos[i].pad + gWobble[i & 0xF];
             d->timer[i]--;
             draw = -1;
-            if (d->ready == 0 || D_801F7D50.task == NULL) {
+            if (d->ready == 0 || gPlayerTask.task == NULL) {
                 break;
             }
-            p = (Actor *)D_801F7D50.task->vals;
+            p = (Actor *)gPlayerTask.task->vals;
             if (distanceXZ(&p->pos, &d->pos[i]) < 0x180 && p->pos.vy - d->pos[i].pad < 0x200) {
                 kind = d->type[i];
                 big = 0;
-                func_80049820(D_80080E32[kind * 2]);
+                addScore(gItemScores[kind * 2]);
                 d->state[i] = 3;
                 d->timer[i] = 3;
                 d->scale[i] = 0x100;
@@ -154,12 +154,12 @@ void func_80050A98(void) {
                 switch (kind) {
                 case 0:
                     p->weapon = 3;
-                    func_80051778(3, -1);
+                    setHudModel(3, -1);
                     snd = 0xD;
                     break;
                 case 1:
                     p->weapon = 4;
-                    func_80051778(4, -1);
+                    setHudModel(4, -1);
                     snd = 0xE;
                     break;
                 case 2:
@@ -170,12 +170,12 @@ void func_80050A98(void) {
                     big = -1;
                     break;
                 case 3:
-                    func_8005217C(p, 3);
+                    addHealth(p, 3);
                     snd = 0x25;
                     big = -1;
                     break;
                 case 4:
-                    func_8005217C(p, 12);
+                    addHealth(p, 12);
                     snd = 0x25;
                     big = -1;
                     break;
@@ -199,39 +199,39 @@ void func_80050A98(void) {
                     big = -1;
                     break;
                 case 8:
-                    func_8005217C(p, 1);
+                    addHealth(p, 1);
                     snd = 0x34;
                     pitch = -1;
-                    if (D_801F9EE6 == 0x400) {
+                    if (gSound52Pitch == 0x400) {
                         big = -1;
                     }
                     break;
                 case 9:
                 case 10:
-                    func_8005217C(p, 1);
+                    addHealth(p, 1);
                     snd = 0x20;
                     break;
                 case 11:
                     p->weapon = 2;
-                    func_80051778(2, -1);
+                    setHudModel(2, -1);
                     snd = 0xC;
                     break;
                 case 12:
                     p->weapon = 6;
-                    func_80051778(6, -1);
+                    setHudModel(6, -1);
                     params[0] = 0x26;
                     params[1] = 0x3FFF;
                     params[2] = 0;
                     params[3] = 0x400;
                     params[4] = 0;
                     params[5] = 1;
-                    params[3] += D_801C1EF0.voicePitch;
-                    func_8004FB78(params);
+                    params[3] += gCheats.voicePitch;
+                    playSound(params);
                     snd = 0xF;
                     break;
                 case 13:
                     p->weapon = 5;
-                    func_80051778(5, -1);
+                    setHudModel(5, -1);
                     snd = 0xC;
                     break;
                 default:
@@ -245,8 +245,8 @@ void func_80050A98(void) {
                     params[3] = 0x400;
                     params[4] = 0;
                     params[5] = 1;
-                    params[3] += D_801C1EF0.voicePitch;
-                    func_8004FB78(params);
+                    params[3] += gCheats.voicePitch;
+                    playSound(params);
                 } else {
                     params[1] = vol;
                     params[0] = snd;
@@ -254,7 +254,7 @@ void func_80050A98(void) {
                     params[4] = 0;
                     params[5] = 0;
                     params[3] = pitch;
-                    func_8004FB78(params);
+                    playSound(params);
                 }
             } else if (d->timer[i] <= 0) {
                 d->state[i] = 6;
@@ -262,11 +262,11 @@ void func_80050A98(void) {
             }
             break;
         case 3:
-            if (D_801F7D50.task == NULL) {
+            if (gPlayerTask.task == NULL) {
                 d->state[i] = 0;
                 break;
             }
-            p = (Actor *)D_801F7D50.task->vals;
+            p = (Actor *)gPlayerTask.task->vals;
             d->pos[i].vx = p->pos.vx;
             d->pos[i].vy = p->pos.vy + ((gCameraPos.vy - p->pos.vy) >> 1);
             d->pos[i].vz = p->pos.vz;
@@ -280,11 +280,11 @@ void func_80050A98(void) {
             }
             break;
         case 4:
-            if (D_801F7D50.task == NULL) {
+            if (gPlayerTask.task == NULL) {
                 d->state[i] = 0;
                 break;
             }
-            p = (Actor *)D_801F7D50.task->vals;
+            p = (Actor *)gPlayerTask.task->vals;
             d->pos[i].vx = p->pos.vx;
             d->pos[i].vy = p->pos.vy + ((gCameraPos.vy - p->pos.vy) >> 1);
             d->pos[i].vz = p->pos.vz;
@@ -296,11 +296,11 @@ void func_80050A98(void) {
             }
             break;
         case 5:
-            if (D_801F7D50.task == NULL) {
+            if (gPlayerTask.task == NULL) {
                 d->state[i] = 0;
                 break;
             }
-            p = (Actor *)D_801F7D50.task->vals;
+            p = (Actor *)gPlayerTask.task->vals;
             d->pos[i].vx = p->pos.vx;
             d->pos[i].vy = p->pos.vy + ((gCameraPos.vy - p->pos.vy) >> 1);
             d->pos[i].vz = p->pos.vz;
@@ -326,18 +326,18 @@ void func_80050A98(void) {
         scale.vx = scale.vy = scale.vz = d->scale[i];
         f = ((Model *)d->model[i])->faces;
         if (draw != 0 && (d->timer[i] > 100 || (d->timer[i] < 100 && (d->timer[i] & 4)))) {
-            func_8002A270(&d->pos[i], 2);
+            addRadarDot(&d->pos[i], 2);
         }
-        LoadAverageShort12(&d->pos[i], &gCameraPos, 0x1000, -0x1000, &D_800A349C);
-        ApplyMatrix(&D_801C0B64, &D_800A349C, &D_801C1EC4);
-        RotMatrix(&d->rot[i], &D_801FB868);
-        ScaleMatrix(&D_801FB868, &scale);
-        MulMatrix2(&D_801C0B64, &D_801FB868);
-        SetRotMatrix(&D_801FB868);
-        func_80070C9C(&D_801FB868, &D_801C1EC4);
-        SetTransMatrix(&D_801FB868);
-        D_800A326C = RotTransPers(&D_800A2A10, (s32 *)xy, (s32 *)&D_800A2EFC, &D_800A3394) * 4;
-        if (D_800A326C < 0x80 || (u16)(xy[0] + 0x50) >= 0x1E1 || (u16)(xy[1] + 0x50) >= 0x1E1) {
+        LoadAverageShort12(&d->pos[i], &gCameraPos, 0x1000, -0x1000, &gRelPos);
+        ApplyMatrix(&gViewMatrix, &gRelPos, &gTempVec);
+        RotMatrix(&d->rot[i], &gTempMatrix);
+        ScaleMatrix(&gTempMatrix, &scale);
+        MulMatrix2(&gViewMatrix, &gTempMatrix);
+        SetRotMatrix(&gTempMatrix);
+        TransMatrix(&gTempMatrix, &gTempVec);
+        SetTransMatrix(&gTempMatrix);
+        gOtz = RotTransPers(&gZeroVec, (s32 *)xy, (s32 *)&gGteP, &gGteFlag) * 4;
+        if (gOtz < 0x80 || (u16)(xy[0] + 0x50) >= 0x1E1 || (u16)(xy[1] + 0x50) >= 0x1E1) {
             continue;
         }
         glow = d->timer[i] & 0xF;
@@ -347,17 +347,17 @@ void func_80050A98(void) {
         glow <<= 8;
         if ((u16)(d->state[i] - 3) < 3) {
             do {
-                D_8008009C[f->flags & 0x1F](f);
+                gSemiFaceFuncs[f->flags & 0x1F](f);
             } while (!((f++)->flags & 0x80));
         } else if (!(d->frame[i] & 1)) {
-            limit = (s32)D_800AA8EC + 0x478;
+            limit = (s32)gPrimLimits + 0x478;
             limit += gFrameIndex * sizeof(FrameLimit);
             do {
-                if ((s32)D_800A30A4 >= limit) {
+                if ((s32)gNextShadedFT4 >= limit) {
                     break;
                 }
                 f->flags = glow | (u8)f->flags;
-                D_8007FF9C[f->flags & 0x1F](f);
+                gFarFaceFuncs[f->flags & 0x1F](f);
                 f->flags = (u8)f->flags | 0x300;
             } while (!((f++)->flags & 0x80));
         }
@@ -365,8 +365,8 @@ void func_80050A98(void) {
     PopMatrix();
 }
 
-void func_800514D8(SVECTOR *pos, SVECTOR *rot, s16 type) {
-    DroppedItems *list = (DroppedItems *)((struct Task *)D_801F7D5C)->vals;
+void dropItem(SVECTOR *pos, SVECTOR *rot, s16 type) {
+    DroppedItems *list = (DroppedItems *)((struct Task *)gItemsTask)->vals;
     s16 t1[5] = { 0, 1, 0xB, 0xD, 0xC };
     s16 t2[3] = { 2, 6, 7 };
     s16 t3[3] = { 8, 9, 0xA };
@@ -404,13 +404,13 @@ void func_800514D8(SVECTOR *pos, SVECTOR *rot, s16 type) {
     list->pos[i].vx = pos->vx;
     list->pos[i].vy = pos->vy + 0x100;
     list->pos[i].vz = pos->vz;
-    serial = D_800A320C;
+    serial = gItemSerial;
     list->pos[i].pad = pos->vy + 0x100;
     list->rot[i].vx = rot->vx;
     list->rot[i].vy = rot->vy;
     list->rot[i].vz = rot->vz;
-    D_800A320C = serial + 1;
-    list->model[i] = D_801D70F0[D_80080E30[v].model];
+    gItemSerial = serial + 1;
+    list->model[i] = gModels[gItemTypes[v].model];
     list->type[i] = v;
     list->scale[i] = 0x80;
     list->bounce[i] = 100;
@@ -419,11 +419,11 @@ void func_800514D8(SVECTOR *pos, SVECTOR *rot, s16 type) {
     list->frame[i] = serial;
 }
 
-INCLUDE_SDATA("asm/dh1/nonmatchings/object/weapon", D_800A2AF8);
+INCLUDE_SDATA("asm/dh1/nonmatchings/object/weapon", gAmmoColor);
 
-INCLUDE_SDATA("asm/dh1/nonmatchings/object/weapon", D_800A2AFC);
+INCLUDE_SDATA("asm/dh1/nonmatchings/object/weapon", gGrenadeHudModels);
 
-INCLUDE_SDATA("asm/dh1/nonmatchings/object/weapon", D_800A2B04);
+INCLUDE_SDATA("asm/dh1/nonmatchings/object/weapon", gGrenadeHudSizes);
 
 typedef struct {
     s16 state; /* 1 shrinks, 2 grows with the new model */
@@ -440,26 +440,26 @@ typedef struct {
     HudModel part[2];
 } HudModels;
 
-void func_80051778(s16 id, s16 flag) {
-    HudModels *c = (HudModels *)((struct Task *)D_801F7D60)->vals;
+void setHudModel(s16 id, s16 flag) {
+    HudModels *c = (HudModels *)((struct Task *)gHudModelsTask)->vals;
     Actor *obj;
     s16 *p;
 
-    if (D_801F7D50.task == NULL) {
+    if (gPlayerTask.task == NULL) {
         return;
     }
-    obj = (Actor *)D_801F7D50.task->vals;
+    obj = (Actor *)gPlayerTask.task->vals;
     p = obj->plan.args;
     if (flag) {
         if (c->part[0].wanted != id) {
             if (obj->state == 12) {
-                setAnim(&obj->anim, D_8007C550[id], -1, 0x52, 3);
+                setAnim(&obj->anim, gStandAnims[id], -1, 0x52, 3);
             } else if (obj->state == 1) {
-                setAnim(&obj->anim, D_8007C590[id], -1, -0x15E, 3);
+                setAnim(&obj->anim, gStepAnims[id], -1, -0x15E, 3);
             } else if (obj->state == 2) {
-                setAnim(&obj->anim, D_8007C590[id], -1, 0x15E, 3);
+                setAnim(&obj->anim, gStepAnims[id], -1, 0x15E, 3);
             } else if (obj->state != 5 && obj->state != 6) {
-                setAnim(&obj->anim, D_8007C570[id], -1, 0x52, 3);
+                setAnim(&obj->anim, gRunAnims[id], -1, 0x52, 3);
             }
             c->part[0].wanted = id;
             c->part[0].state = 1;
@@ -479,25 +479,25 @@ void func_80051778(s16 id, s16 flag) {
     }
 }
 
-void func_80051960(void) {
+void createHudModels(void) {
     struct Task *task;
     HudModels *data;
 
-    task = createTask(func_80051AC0, 1, 0x48);
+    task = createTask(hudModelsTask, 1, 0x48);
     if (task != NULL) {
-        D_801F7D60 = task;
+        gHudModelsTask = task;
         data = *(HudModels **)&task->vals;
         data->part[0].state = 0;
-        data->part[0].size = D_80080E78[D_801D2068.status.weapon];
-        data->part[0].shown = D_801D2068.status.weapon;
-        data->part[0].wanted = D_801D2068.status.weapon;
-        data->part[0].scale.vx = D_80080E78[D_801D2068.status.weapon];
-        data->part[0].scale.vy = D_80080E78[D_801D2068.status.weapon];
-        data->part[0].scale.vz = D_80080E78[D_801D2068.status.weapon];
+        data->part[0].size = gWeaponHudSizes[gGameState.status.weapon];
+        data->part[0].shown = gGameState.status.weapon;
+        data->part[0].wanted = gGameState.status.weapon;
+        data->part[0].scale.vx = gWeaponHudSizes[gGameState.status.weapon];
+        data->part[0].scale.vy = gWeaponHudSizes[gGameState.status.weapon];
+        data->part[0].scale.vz = gWeaponHudSizes[gGameState.status.weapon];
         data->part[0].rot.vx = 0x800;
         data->part[0].rot.vy = 0;
         data->part[0].rot.vz = 0;
-        data->part[0].model = D_801D70F0[D_80080E68[D_801D2068.status.weapon]];
+        data->part[0].model = gModels[gWeaponHudModels[gGameState.status.weapon]];
         data->part[1].state = 0;
         data->part[1].size = 0x2000;
         data->part[1].shown = 0;
@@ -508,43 +508,43 @@ void func_80051960(void) {
         data->part[1].rot.vx = 0x800;
         data->part[1].rot.vy = 0;
         data->part[1].rot.vz = -0x200;
-        data->part[1].model = D_801D70F0[30];
+        data->part[1].model = gModels[30];
     }
 }
 
 typedef struct {
     s16 v[3];
 } HudOffset;
-extern CVECTOR D_800A2AF8;
-extern HudOffset D_800A2AFC;
-extern HudOffset D_800A2B04;
+extern CVECTOR gAmmoColor;
+extern HudOffset gGrenadeHudModels;
+extern HudOffset gGrenadeHudSizes;
 
-void func_80051AC0(void) {
+void hudModelsTask(void) {
     HudModels *d = (HudModels *)gCurTask->vals;
-    CVECTOR c = D_800A2AF8;
-    HudOffset start = D_800A2AFC;
-    HudOffset end = D_800A2B04;
+    CVECTOR c = gAmmoColor;
+    HudOffset start = gGrenadeHudModels;
+    HudOffset end = gGrenadeHudSizes;
     Actor *o;
     s16 h;
 
-    if (D_801F7D50.task == NULL) {
+    if (gPlayerTask.task == NULL) {
         return;
     }
-    o = (Actor *)D_801F7D50.task->vals;
+    o = (Actor *)gPlayerTask.task->vals;
     switch (d->part[0].state) {
     case 1:
         d->part[0].size -= 0x400;
         if (d->part[0].size < 0x400) {
             d->part[0].size = 0x200;
             d->part[0].state++;
-            d->part[0].model = D_801D70F0[D_80080E68[d->part[0].wanted]];
+            d->part[0].model = gModels[gWeaponHudModels[d->part[0].wanted]];
             d->part[0].shown = d->part[0].wanted;
         }
         break;
     case 2:
         d->part[0].size += 0x400;
-        if (D_80080E78[d->part[0].wanted] < d->part[0].size) {
-            d->part[0].size = D_80080E78[d->part[0].wanted];
+        if (gWeaponHudSizes[d->part[0].wanted] < d->part[0].size) {
+            d->part[0].size = gWeaponHudSizes[d->part[0].wanted];
             d->part[0].state = 0;
         }
         break;
@@ -556,7 +556,7 @@ void func_80051AC0(void) {
         if (d->part[1].size < 0x400) {
             d->part[1].size = 0x200;
             d->part[1].state++;
-            d->part[1].model = D_801D70F0[start.v[d->part[1].wanted]];
+            d->part[1].model = gModels[start.v[d->part[1].wanted]];
             d->part[1].shown = d->part[1].wanted;
         }
         break;
@@ -569,21 +569,21 @@ void func_80051AC0(void) {
         break;
     }
     d->part[1].scale.vx = d->part[1].scale.vy = d->part[1].scale.vz = d->part[1].size;
-    func_800547B0(0x5E, 0x20, o->grenades[o->grenadeType], 0x300, 0x140, (int)&c, (int)&c);
-    func_800547B0(0xE6, 0x20, o->ammo, 0x300, 0x140, (int)&c, (int)&c);
+    drawDigitNumber(0x5E, 0x20, o->grenades[o->grenadeType], 0x300, 0x140, (int)&c, (int)&c);
+    drawDigitNumber(0xE6, 0x20, o->ammo, 0x300, 0x140, (int)&c, (int)&c);
     PushMatrix();
-    func_80070FBC(0xE6, 0x22);
-    func_80051DF8((Face *)(d->part[0].model + 8), &d->part[0].rot, &d->part[0].scale);
-    func_80070FBC(0x5E, 0x22);
-    func_80051DF8((Face *)(d->part[1].model + 8), &d->part[1].rot, &d->part[1].scale);
+    SetGeomOffset(0xE6, 0x22);
+    drawHudModel((Face *)(d->part[0].model + 8), &d->part[0].rot, &d->part[0].scale);
+    SetGeomOffset(0x5E, 0x22);
+    drawHudModel((Face *)(d->part[1].model + 8), &d->part[1].rot, &d->part[1].scale);
     PopMatrix();
-    h = D_800A33C4;
-    func_80070FBC(0xA0, h >> 1);
+    h = gScreenHeight;
+    SetGeomOffset(0xA0, h >> 1);
     d->part[0].rot.vy += 0x20;
     d->part[1].rot.vy -= 0x20;
 }
 
-void func_80051DF8(Face *f, SVECTOR *rot, VECTOR *scale) {
+void drawHudModel(Face *f, SVECTOR *rot, VECTOR *scale) {
     VECTOR pos;
     PackedFT4 *p;
     PackedFT3Tp *ft;
@@ -593,11 +593,11 @@ void func_80051DF8(Face *f, SVECTOR *rot, VECTOR *scale) {
     pos.vx = 0;
     pos.vy = 0;
     pos.vz = 0x1000;
-    RotMatrix(rot, &D_801FB868);
-    ScaleMatrix(&D_801FB868, scale);
-    SetRotMatrix(&D_801FB868);
-    func_80070C9C(&D_801FB868, &pos);
-    SetTransMatrix(&D_801FB868);
+    RotMatrix(rot, &gTempMatrix);
+    ScaleMatrix(&gTempMatrix, scale);
+    SetRotMatrix(&gTempMatrix);
+    TransMatrix(&gTempMatrix, &pos);
+    SetTransMatrix(&gTempMatrix);
     do {
         mirror = 0;
         switch (*(u16 *)&f->type & 0x1F) {
@@ -628,9 +628,9 @@ void func_80051DF8(Face *f, SVECTOR *rot, VECTOR *scale) {
         case 31:
             p = gNextPrim;
             if (RotNclip4(f->v[3], f->v[2], f->v[1], f->v[0], &p->xy0, &p->xy1, &p->xy3, &p->xy2,
-                          &D_800A2EFC, &D_800A326C, &D_800A3394) > 0) {
+                          &gGteP, &gOtz, &gGteFlag) > 0) {
                 if (mirror == -1) {
-                    tex = (u16 *)((u8 *)D_800A3154 + f->tex);
+                    tex = (u16 *)((u8 *)gTexInfo + f->tex);
                     p->uv1 = tex[0];
                     p->uv0 = tex[2];
                     p->uv3 = tex[4];
@@ -638,7 +638,7 @@ void func_80051DF8(Face *f, SVECTOR *rot, VECTOR *scale) {
                     p->clut = tex[f->clut + 14];
                     p->tpage = tex[3];
                 } else {
-                    tex = (u16 *)((u8 *)D_800A3154 + f->tex);
+                    tex = (u16 *)((u8 *)gTexInfo + f->tex);
                     p->uv0 = tex[0];
                     *(u32 *)&p->uv1 = *(u32 *)(tex + 2);
                     p->uv2 = tex[4];
@@ -662,8 +662,8 @@ void func_80051DF8(Face *f, SVECTOR *rot, VECTOR *scale) {
         case 23:
             ft = gNextPrim;
             if (RotNclip3(f->v[2], f->v[1], f->v[0], &ft->xy0, &ft->xy1, &ft->xy2,
-                          &D_800A2EFC, &D_800A326C, &D_800A3394) > 0) {
-                tex = (u16 *)((u8 *)D_800A3154 + f->tex);
+                          &gGteP, &gOtz, &gGteFlag) > 0) {
+                tex = (u16 *)((u8 *)gTexInfo + f->tex);
                 ft->uv0 = tex[0];
                 ft->uv1 = *(u32 *)(tex + 2);
                 ft->uv2 = tex[4];
@@ -679,7 +679,7 @@ void func_80051DF8(Face *f, SVECTOR *rot, VECTOR *scale) {
     } while (!(*(u16 *)&(f++)->type & 0x80));
 }
 
-void func_8005217C(obj, n)
+void addHealth(obj, n)
 Actor *obj;
 s16 n;
 
@@ -688,18 +688,18 @@ s16 n;
 
     obj->health += n;
     if (obj->health >= 12) {
-        D_801D2068.healthLost[0] = 0;
-        D_801D2068.healthLost[1] = 0;
-        D_801D2068.healthLost[2] = 0;
-        D_801D2068.healthLost[3] = 0;
+        gGameState.healthLost[0] = 0;
+        gGameState.healthLost[1] = 0;
+        gGameState.healthLost[2] = 0;
+        gGameState.healthLost[3] = 0;
         obj->health = 12;
         return;
     }
     if (n != 0) {
         i = 3;
         do {
-            if (D_801D2068.healthLost[i] != 0) {
-                D_801D2068.healthLost[i]--;
+            if (gGameState.healthLost[i] != 0) {
+                gGameState.healthLost[i]--;
                 n--;
             } else if (--i < 0) {
                 break;

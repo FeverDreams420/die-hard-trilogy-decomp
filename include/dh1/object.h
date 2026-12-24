@@ -11,7 +11,7 @@
 #include "dh1/world.h"
 
 /* Animation state and look of one animated character. The last part picks its
- * body: texture offsets for each body part, filled from a D_800A30B4 entry. */
+ * body: texture offsets for each body part, filled from a gLooks entry. */
 typedef struct {
     u16 prevId;
     u16 id;
@@ -39,7 +39,7 @@ typedef struct {
 
 struct Actor;
 
-/* A model at a place, as func_80032344 draws it. */
+/* A model at a place, as drawModel draws it. */
 typedef struct {
     SVECTOR pos;
     SVECTOR rot;
@@ -61,12 +61,12 @@ typedef struct {
     s16 dx;
     s16 dy;
     s16 size;
-    s16 slot; /* in D_8007C4FC */
+    s16 slot; /* in gAimSlots */
 } AimMarker;
 
 /* Below: what an actor is doing. Each kind of actor uses Actor.plan its own way,
  * starting from the eight values in its spawn record. Events are indexes into
- * D_800A61B0. */
+ * gEvents. */
 
 /* A dead actor. */
 typedef struct {
@@ -96,7 +96,7 @@ typedef struct {
     u8 pad4[0xC];
     s16 angle; /* of the last noise */
     s16 state;
-    s16 target; /* kind 18: the hostage it aims at, in D_801C08F8 */
+    s16 target; /* kind 18: the hostage it aims at, in gHostages */
 } LookoutPlan;
 
 /* Kind 3: a lookout that starts to wander when timer runs out. */
@@ -119,13 +119,13 @@ typedef struct {
 /* Kinds 1 and 4: a captor and its hostage, or a hostage alone. */
 typedef struct {
     s16 route; /* -1 for none */
-    s16 look; /* captor: index of its hostage in D_800A30B4; hostage alone: pose */
+    s16 look; /* captor: index of its hostage in gLooks; hostage alone: pose */
     s16 event; /* hostage: set when freed; captor: frames until it shoots */
     s16 betrays; /* captor: event set by its hostage; hostage: nonzero turns on the player */
     s16 shoutTimer; /* captor: route its hostage takes once freed */
     u8 padA[2];
     s16 leaves; /* leaves the level at the end of its route */
-    s16 slot; /* in D_801C08F8 */
+    s16 slot; /* in gHostages */
     struct Task *partner;
     s16 count;
     s16 state;
@@ -171,7 +171,7 @@ typedef struct {
     s16 dead;
     s16 nearest; /* the one closest to the player */
     s16 away;
-    s16 needsPlace; /* not in D_801D20CC yet */
+    s16 needsPlace; /* not in gGuards yet */
 } GuardPlan;
 
 /* The player. */
@@ -216,7 +216,7 @@ typedef struct Actor {
     s16 swayY;
     s16 swayXStep;
     s16 swayYStep;
-    s16 slot; /* in D_801FBDC8 */
+    s16 slot; /* in gActors */
     Anim anim;
     Collider box;
     s16 snapYaw;
@@ -282,7 +282,7 @@ typedef struct Actor {
 /* Types 0 to 0x2F: a wall panel, drawn as one quad. */
 typedef struct {
     SVECTOR *v[4];
-    s16 tex; /* offset from D_800A3154 */
+    s16 tex; /* offset from gTexInfo */
     s16 clut; /* in the high byte */
     SVECTOR corner[4];
     s16 paired; /* the next object is its other half */
@@ -375,10 +375,10 @@ typedef struct {
 typedef struct {
     s16 item;
     s16 model;
-    s16 event; /* index into D_800A61D0, 0 for none */
+    s16 event; /* index into gPickupEvents, 0 for none */
 } Pickup;
 
-/* An object placed in the level: the entries of D_800A3564. */
+/* An object placed in the level: the entries of gLevelObjects. */
 typedef struct LevelObject {
     SVECTOR pos;
     SVECTOR rot;
@@ -404,23 +404,23 @@ typedef struct LevelObject {
     Collider box;
 } LevelObject;
 
-/* A character to spawn, in D_800A2F1C. */
+/* A character to spawn, in gSpawnRecords. */
 typedef struct {
     u8 kind;
-    u8 look; /* in D_800A30B4 */
+    u8 look; /* in gLooks */
     u8 armour; /* in steps of 5 */
     u8 weapon; /* plus one */
     u8 drop;
     u8 pathSpeed;
     u8 health; /* minus one */
     u8 pad7[2];
-    u8 aimBlend; /* index into D_800A2AB0 */
+    u8 aimBlend; /* index into gAimBlends */
     u8 grenadeType; /* plus one */
     u8 grenades;
     s16 args[8]; /* for Actor.plan */
 } SpawnRecord;
 
-/* Spawns a group of characters once its condition holds: D_800A3474. */
+/* Spawns a group of characters once its condition holds: gSpawnTriggers. */
 typedef struct {
     s16 type; /* the condition; 0x40 waits for room, 0x80 is done */
     u16 arg;
@@ -430,7 +430,7 @@ typedef struct {
     s16 reset;
     s16 dir;
     s16 formation;
-    s16 ids[8]; /* in D_800A2F1C, -1 for none */
+    s16 ids[8]; /* in gSpawnRecords, -1 for none */
 } SpawnTrigger;
 
 /* A group on its way into the level, with its lift if it takes one. */
@@ -483,14 +483,14 @@ typedef struct {
     s16 count;
 } NoiseList;
 
-/* Something in flight, or one cell of a blast: D_800A7A20. */
+/* Something in flight, or one cell of a blast: gShots. */
 typedef struct {
     SVECTOR pos;
     SVECTOR vel; /* blast: vx and vz are the cell's place in it */
     s16 timer;
     s16 active;
     s16 yaw;
-    s16 owner; /* slot in D_801FBDC8 */
+    s16 owner; /* slot in gActors */
     s16 kind; /* 0 bullet, 1 blast, 2 explodes on impact */
     s16 damage;
 } Shot;

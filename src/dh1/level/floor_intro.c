@@ -18,16 +18,16 @@
 #include "dh1/ui/text.h"
 #include "dh1/ui/title.h"
 
-extern u16 D_80080B8C[];
-extern void (*D_80080BB8[])(u8 *item, u8 c);
-extern void (*D_80080C38[])(u8 *item, u8 c);
-void func_80040620();
+extern u16 gIntroFloorHeights[];
+extern void (*gIntroWireFuncs[])(u8 *item, u8 c);
+extern void (*gIntroFlatFuncs[])(u8 *item, u8 c);
+void floorIntroTask();
 
-INCLUDE_DATA("asm/dh1/nonmatchings/level/floor_intro", D_80080B8C);
+INCLUDE_DATA("asm/dh1/nonmatchings/level/floor_intro", gIntroFloorHeights);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/level/floor_intro", D_80080BB8);
+INCLUDE_DATA("asm/dh1/nonmatchings/level/floor_intro", gIntroWireFuncs);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/level/floor_intro", D_80080C38);
+INCLUDE_DATA("asm/dh1/nonmatchings/level/floor_intro", gIntroFlatFuncs);
 
 /* The building shown before a floor, with the floor marker moving to target. */
 typedef struct {
@@ -48,8 +48,8 @@ typedef struct {
     s16 maxTilt;
 } FloorIntro;
 
-void func_800403C8(void) {
-    FloorIntro *d = (FloorIntro *)createTask(func_80040620, 2, 0x38)->vals;
+void createFloorIntro(void) {
+    FloorIntro *d = (FloorIntro *)createTask(floorIntroTask, 2, 0x38)->vals;
 
     d->pos.vx = 0;
     d->pos.vy = 0x56;
@@ -66,47 +66,47 @@ void func_800403C8(void) {
     d->state = 0;
     d->camSpeed = 0;
     d->tiltSpeed = 0;
-    if (D_800A307C == 0) {
+    if (gLevel == 0) {
         d->floor = 10;
     } else {
-        d->floor = D_8007C268[D_800A307C - 1].progress;
+        d->floor = gLevelInfo[gLevel - 1].progress;
     }
-    if (D_800A2F14 != 0) {
+    if (gBonusLevel != 0) {
         d->target = 21;
     } else {
-        d->target = D_8007C268[D_800A307C].progress;
+        d->target = gLevelInfo[gLevel].progress;
     }
     d->timer = 10;
     d->blink = 0;
     gCameraPos.vx = 0x800;
-    gCameraPos.vy = 0x137C - D_80080B8C[d->target] * 2;
+    gCameraPos.vy = 0x137C - gIntroFloorHeights[d->target] * 2;
     if (d->target >= 10) {
-        gCameraPos.vy = D_80080B8C[d->target] * 2 - 0x800;
+        gCameraPos.vy = gIntroFloorHeights[d->target] * 2 - 0x800;
     } else {
-        gCameraPos.vy = D_80080B8C[d->target] * 2 + 0x800;
+        gCameraPos.vy = gIntroFloorHeights[d->target] * 2 + 0x800;
     }
     gCameraPos.vz = 0;
-    D_800A34B4.vx = 0;
-    D_800A34B4.vy = D_80080B8C[d->target] * 2;
-    D_800A34B4.vz = 0;
-    func_80028E14(&D_800A34B4, &gCameraPos, &D_800A3544);
+    gTempPos.vx = 0;
+    gTempPos.vy = gIntroFloorHeights[d->target] * 2;
+    gTempPos.vz = 0;
+    lookAtAngles(&gTempPos, &gCameraPos, &gTempPos2);
     gCameraPos.vx = 0;
     gCameraPos.vz = -7000;
-    D_800A2A20 = 0x1800;
-    d->maxTilt = D_800A3544.vx;
+    gViewScale = 0x1800;
+    d->maxTilt = gTempPos2.vx;
     gCameraRot.vx = 0;
     gCameraRot.vy = 0;
     gCameraRot.vz = 0;
     gCameraRot.vy = 0;
     gCameraRot.vz = 0;
-    func_80021BE4();
+    updateViewMatrix();
     gCameraRot.vy = -gCameraRot.vy;
     gCameraRot.vz = -gCameraRot.vz;
 }
 
-void func_80040620(void) {
+void floorIntroTask(void) {
     FloorIntro *obj = (FloorIntro *)gCurTask->vals;
-    u8 *item = D_800A3304 + 8;
+    u8 *item = gBuildingModel + 8;
     u32 *mode;
     u32 *ot;
     u32 flags;
@@ -191,18 +191,18 @@ void func_80040620(void) {
     }
     gCameraRot.vy = -gCameraRot.vy;
     gCameraRot.vz = -gCameraRot.vz;
-    func_80021BE4();
+    updateViewMatrix();
     gCameraRot.vy = -gCameraRot.vy;
     gCameraRot.vz = -gCameraRot.vz;
     PushMatrix();
-    LoadAverageShort12(&obj->pos, &gCameraPos, 0x1000, -0x1000, &D_800A349C);
-    ApplyMatrix(&D_801C0B64, &D_800A349C, &D_801C1EC4);
-    RotMatrix(&obj->rot, &D_801FB868);
-    ScaleMatrix(&D_801FB868, &obj->scale);
-    MulMatrix2(&D_801C0B64, &D_801FB868);
-    SetRotMatrix(&D_801FB868);
-    func_80070C9C(&D_801FB868, &D_801C1EC4);
-    SetTransMatrix(&D_801FB868);
+    LoadAverageShort12(&obj->pos, &gCameraPos, 0x1000, -0x1000, &gRelPos);
+    ApplyMatrix(&gViewMatrix, &gRelPos, &gTempVec);
+    RotMatrix(&obj->rot, &gTempMatrix);
+    ScaleMatrix(&gTempMatrix, &obj->scale);
+    MulMatrix2(&gViewMatrix, &gTempMatrix);
+    SetRotMatrix(&gTempMatrix);
+    TransMatrix(&gTempMatrix, &gTempVec);
+    SetTransMatrix(&gTempMatrix);
     mode = gNextPrim;
     SetDrawMode(mode, 1, 1, GetTPage(0, 1, 0, 0), 0);
     ot = gCurOt + 0x9FE;
@@ -219,9 +219,9 @@ void func_80040620(void) {
             } else {
                 c = 0x40;
             }
-            D_80080C38[*(u16 *)(item + 0x12) & 0x1F](item, (u8)c);
+            gIntroFlatFuncs[*(u16 *)(item + 0x12) & 0x1F](item, (u8)c);
         } else {
-            D_80080BB8[*(u16 *)(item + 0x12) & 0x1F](item, (u8)(t * 2));
+            gIntroWireFuncs[*(u16 *)(item + 0x12) & 0x1F](item, (u8)(t * 2));
         }
         flags = *(u16 *)(item + 0x12);
         item += 0x14;

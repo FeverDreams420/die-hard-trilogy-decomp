@@ -4647,7 +4647,7 @@ typedef struct {
 
 extern Entry16 *D_800B73F0;
 
-// NON_MATCHING: registers only: the original keeps prev (anim + offset after the join in loop 3) in a0, ours in v0; same as DH1 func_80024240, 4 lines
+// NON_MATCHING: registers only: the original keeps prev (anim + offset after the join in loop 3) in a0, ours in v0; same as DH1 orientAnim, 4 lines
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_800341A4);
 #else

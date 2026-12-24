@@ -17,25 +17,25 @@
 #include "dh1/ui/radar.h"
 #include "dh1/ui/title.h"
 
-extern s16 D_800A3120;
-extern SVECTOR D_800A34F4;
+extern s16 gCameraTargetRoll;
+extern SVECTOR gCameraOffset;
 
-void func_80021BE4(void) {
-    if (D_800A2A1A != 0) {
-        D_800A2A1A--;
+void updateViewMatrix(void) {
+    if (gCameraShake != 0) {
+        gCameraShake--;
         gCameraPos.vx = randRange(0x50) + (s16)(gCameraPos.vx - 0x28);
         gCameraPos.vy = randRange(0x50) + (s16)(gCameraPos.vy - 0x28);
         gCameraPos.vz = randRange(0x50) + (s16)(gCameraPos.vz - 0x28);
     }
-    D_800A349C.vx = -gCameraPos.vx;
-    D_800A349C.vy = -gCameraPos.vy;
-    D_800A349C.vz = -gCameraPos.vz;
-    func_8002384C(&gCameraRot, &D_801C0B64);
-    func_800223C8(&D_801C0B64, D_800A2A20);
-    ApplyMatrix(&D_801C0B64, &D_800A349C, &D_801C1EC4);
-    func_80070C9C(&D_801C0B64, &D_801C1EC4);
-    SetRotMatrix(&D_801C0B64);
-    SetTransMatrix(&D_801C0B64);
+    gRelPos.vx = -gCameraPos.vx;
+    gRelPos.vy = -gCameraPos.vy;
+    gRelPos.vz = -gCameraPos.vz;
+    setViewRotation(&gCameraRot, &gViewMatrix);
+    scaleMatrixDepth(&gViewMatrix, gViewScale);
+    ApplyMatrix(&gViewMatrix, &gRelPos, &gTempVec);
+    TransMatrix(&gViewMatrix, &gTempVec);
+    SetRotMatrix(&gViewMatrix);
+    SetTransMatrix(&gViewMatrix);
 }
 
 typedef struct {
@@ -61,8 +61,8 @@ typedef struct {
     CameraState cam;
 } CameraObj;
 
-void func_80021D44(void) {
-    CameraObj *target = (CameraObj *)D_801FBDC8[D_800A3574];
+void cameraTask(void) {
+    CameraObj *target = (CameraObj *)gActors[gCameraTarget];
     CameraObj *obj = (CameraObj *)gCurTask->vals;
     CameraState *cam = &obj->cam;
     s16 rx;
@@ -71,15 +71,15 @@ void func_80021D44(void) {
     SVECTOR sv;
     SVECTOR sv2;
 
-    if (D_800A3174 == 0) {
+    if (gCameraFollows == 0) {
         target = obj;
         target->cam.unk20 = 0;
     }
     while (target == NULL) {
-        if (++D_800A3574 >= 0x80) {
-            D_800A3574 = 0;
+        if (++gCameraTarget >= 0x80) {
+            gCameraTarget = 0;
         }
-        target = (CameraObj *)D_801FBDC8[D_800A3574];
+        target = (CameraObj *)gActors[gCameraTarget];
     }
     obj->pos.vx = target->pos.vx;
     obj->pos.vy = target->pos.vy;
@@ -91,9 +91,9 @@ void func_80021D44(void) {
     obj->unk4E = target->unk4E;
     obj->forwardSpeed = target->forwardSpeed;
 
-    p3120 = &D_800A3120;
+    p3120 = &gCameraTargetRoll;
     *p3120 = -target->rot.vz;
-    cam->targetRot.vx = D_800A311C;
+    cam->targetRot.vx = gCameraTargetPitch;
     cam->targetRot.vy = target->rot.vy & 0xFFF;
     if (cam->targetRot.vy - cam->rot.vy >= 0x800) {
         cam->rot.vy += 0x1000;
@@ -104,8 +104,8 @@ void func_80021D44(void) {
     cam->rot.vx = lerp12(cam->rot.vx, cam->targetRot.vx, cam->blend);
     cam->rot.vy = lerp12(cam->rot.vy, cam->targetRot.vy, cam->blend);
     cam->rot.vz = lerp12(cam->rot.vz, cam->targetRot.vz, cam->blend);
-    p2f64 = &D_800A2F64;
-    *p2f64 = lerp12((*p2f64), D_800A311C, 0x80);
+    p2f64 = &gCameraPitch;
+    *p2f64 = lerp12((*p2f64), gCameraTargetPitch, 0x80);
     gCameraRot.vz = lerp12(gCameraRot.vz, (*p3120), 0x200);
     gCameraRot.vy = cam->rot.vy;
     gCameraRot.vy %= 0x1000;
@@ -114,11 +114,11 @@ void func_80021D44(void) {
         cam->unk20 -= 0x1000;
     }
 
-    func_80023660(&gCameraRot, &D_801C0B64);
-    ApplyMatrix(&D_801C0B64, &D_800A34F4, &D_801C1EC4);
-    cam->targetPos.vx = target->pos.vx + D_801C1EC4.vx;
-    cam->targetPos.vy = target->pos.vy + D_801C1EC4.vy + D_800A2A18 + (0x200 - (*p2f64) * 8);
-    cam->targetPos.vz = target->pos.vz + D_801C1EC4.vz;
+    rotMatrixYZX(&gCameraRot, &gViewMatrix);
+    ApplyMatrix(&gViewMatrix, &gCameraOffset, &gTempVec);
+    cam->targetPos.vx = target->pos.vx + gTempVec.vx;
+    cam->targetPos.vy = target->pos.vy + gTempVec.vy + gCameraHeight + (0x200 - (*p2f64) * 8);
+    cam->targetPos.vz = target->pos.vz + gTempVec.vz;
     gCameraPos.vx = lerp12(gCameraPos.vx, cam->targetPos.vx, cam->blend);
     gCameraPos.vy = lerp12(gCameraPos.vy, cam->targetPos.vy, cam->blend);
     gCameraPos.vz = lerp12(gCameraPos.vz, cam->targetPos.vz, cam->blend);
@@ -127,31 +127,31 @@ void func_80021D44(void) {
     gCameraRot.vx = -rx;
     gCameraRot.vy = -gCameraRot.vy;
     gCameraRot.vx += (*p2f64) * 2;
-    func_80021BE4();
-    D_800A3264 = 499;
+    updateViewMatrix();
+    gNearFadeZ = 499;
     gCameraRot.vx = -gCameraRot.vx;
     gCameraRot.vy = -gCameraRot.vy;
     gCameraRot.vx = rx;
 
-    if (D_801C1EDE != 0) {
-        func_80043498(func_80039458(target), 0);
+    if (gDrawPathNodes != 0) {
+        drawPathNode(getActorNode(target), 0);
     }
 }
 
 
-void func_8002214C(void) {
+void createCamera(void) {
     CameraObj *p;
     s32 i;
     s32 tmp;
 
-    D_801F7D3C[2] = createTask(func_80021D44, 1, 0x24);
-    i = D_800A329C != 0;
-    p = (CameraObj *)D_801F7D3C[2]->vals;
-    getPathNodePos(((SpawnTrigger *)D_800A3474)[i].node, &p->pos);
+    gLevelTasks[2] = createTask(cameraTask, 1, 0x24);
+    i = gDemoMode != 0;
+    p = (CameraObj *)gLevelTasks[2]->vals;
+    getPathNodePos(((SpawnTrigger *)gSpawnTriggers)[i].node, &p->pos);
     p->pos.vy = 0x800;
-    p->pos.vy = func_80023E80(p, &tmp, &tmp);
+    p->pos.vy = getFloorHeight(p, &tmp, &tmp);
     p->rot.vx = 0;
-    p->rot.vy = ((SpawnTrigger *)D_800A3474)[i].dir;
+    p->rot.vy = ((SpawnTrigger *)gSpawnTriggers)[i].dir;
     p->rot.vz = 0;
     p->sideSpeed = 0;
     p->unk4E = 0;
@@ -173,28 +173,28 @@ void func_8002214C(void) {
     gCameraRot.vx = 0x140;
     gCameraRot.vy = 0;
     gCameraRot.vz = 0;
-    ((SVECTOR *)&D_800A311C)->vx = 0;
-    ((SVECTOR *)&D_800A311C)->vy = 0;
-    ((SVECTOR *)&D_800A311C)->vz = 0;
-    ((SVECTOR *)&D_800A2F64)->vx = 0;
-    ((SVECTOR *)&D_800A2F64)->vy = 0;
-    ((SVECTOR *)&D_800A2F64)->vz = 0;
-    D_800A2A18 = 800;
-    D_800A34F4.vx = 0;
-    D_800A34F4.vy = 0;
-    D_800A34F4.vz = -0x900;
-    D_800A3174 = 0;
-    func_80023660(&gCameraRot, &D_801C0B64);
-    ApplyMatrix(&D_801C0B64, &D_800A34F4, &D_801C1EC4);
-    gCameraPos.vx = p->pos.vx + D_801C1EC4.vx;
-    gCameraPos.vy = p->pos.vy + D_801C1EC4.vy + 800;
-    gCameraPos.vz = p->pos.vz + D_801C1EC4.vz;
+    ((SVECTOR *)&gCameraTargetPitch)->vx = 0;
+    ((SVECTOR *)&gCameraTargetPitch)->vy = 0;
+    ((SVECTOR *)&gCameraTargetPitch)->vz = 0;
+    ((SVECTOR *)&gCameraPitch)->vx = 0;
+    ((SVECTOR *)&gCameraPitch)->vy = 0;
+    ((SVECTOR *)&gCameraPitch)->vz = 0;
+    gCameraHeight = 800;
+    gCameraOffset.vx = 0;
+    gCameraOffset.vy = 0;
+    gCameraOffset.vz = -0x900;
+    gCameraFollows = 0;
+    rotMatrixYZX(&gCameraRot, &gViewMatrix);
+    ApplyMatrix(&gViewMatrix, &gCameraOffset, &gTempVec);
+    gCameraPos.vx = p->pos.vx + gTempVec.vx;
+    gCameraPos.vy = p->pos.vy + gTempVec.vy + 800;
+    gCameraPos.vz = p->pos.vz + gTempVec.vz;
     gCameraRot.vx = -gCameraRot.vx;
     gCameraRot.vy = -gCameraRot.vy;
-    func_80021BE4();
-    D_800A3264 = 500;
-    D_800A2A20 = 0x1800;
-    D_800A2A22 = 0x480;
+    updateViewMatrix();
+    gNearFadeZ = 500;
+    gViewScale = 0x1800;
+    gFogStart = 0x480;
     gCameraRot.vx = -gCameraRot.vx;
     gCameraRot.vy = -gCameraRot.vy;
 }

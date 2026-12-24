@@ -6,13 +6,13 @@
 #include "common.h"
 #include "dh1/state.h"
 
-extern s16 D_800A2F64;
-extern s16 D_800A3174;
-extern s32 D_800A3264;
-extern s16 D_800A3574;
-extern struct Task *D_801F7D3C[];
+extern s16 gCameraPitch;
+extern s16 gCameraFollows;
+extern s32 gNearFadeZ;
+extern s16 gCameraTarget;
+extern struct Task *gLevelTasks[];
 
-void func_80021BE4(void);
-void func_8002214C(void);
+void updateViewMatrix(void);
+void createCamera(void);
 
 #endif /* DH1_GFX_CAMERA_H */

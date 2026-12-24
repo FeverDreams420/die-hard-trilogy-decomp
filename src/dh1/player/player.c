@@ -21,7 +21,7 @@
 #include "dh1/ui/menu.h"
 #include "dh1/ui/title.h"
 
-void func_8005ABA8(Actor *obj) {
+void movePlayer(Actor *obj) {
     ColliderList *list;
     Collider *probe;
     s32 a;
@@ -31,12 +31,12 @@ void func_8005ABA8(Actor *obj) {
     SVECTOR unused[3];
     char nl[2] = "\r\n";
 
-    list = D_801F7D28->list;
-    func_80039518(obj);
+    list = gCollisionTask->list;
+    updateVelocity(obj);
     obj->pos.vx += obj->vel.vx;
     obj->pos.vz += obj->vel.vz;
     obj->rot.vy += obj->turnRate;
-    func_80031200(obj);
+    updateActorCell(obj);
     obj->box.floor = -1;
     obj->box.power = 0;
     obj->box.passive = 0;
@@ -44,8 +44,8 @@ void func_8005ABA8(Actor *obj) {
     obj->box.x = obj->pos.vx;
     obj->box.y = obj->pos.vy;
     obj->box.z = obj->pos.vz;
-    func_80042570(probe);
-    func_80041C48(probe);
+    collideDynamic(probe);
+    collideStatic(probe);
     if (obj->box.hit != 0) {
         obj->pos.vx += obj->box.push.vx;
         obj->pos.vz += obj->box.push.vz;
@@ -57,9 +57,9 @@ void func_8005ABA8(Actor *obj) {
         list->count++;
     }
     obj->box.rot.vy = -obj->rot.vy;
-    ground = func_8005D780(obj);
+    ground = getPlayerFloor(obj);
     floor = obj->box.floor;
-    func_80023E80(obj, &a, &a);
+    getFloorHeight(obj, &a, &a);
     if (floor == -1) {
         floor = ground;
     } else if (floor < ground) {
@@ -105,11 +105,11 @@ void func_8005ABA8(Actor *obj) {
                 obj->box.h = 0x380;
                 obj->state = 0;
                 if (obj->localVel.vz < 0) {
-                    setAnim(&obj->anim, D_8007C570[obj->weapon], 0, -200, 3);
+                    setAnim(&obj->anim, gRunAnims[obj->weapon], 0, -200, 3);
                 } else if (obj->localVel.vz > 0) {
-                    setAnim(&obj->anim, D_8007C570[obj->weapon], 0, 200, 3);
+                    setAnim(&obj->anim, gRunAnims[obj->weapon], 0, 200, 3);
                 } else {
-                    setAnim(&obj->anim, D_8007C550[obj->weapon], 0, 0, 3);
+                    setAnim(&obj->anim, gStandAnims[obj->weapon], 0, 0, 3);
                     obj->state = 0xC;
                 }
                 obj->fallSpeed = 0;
@@ -118,7 +118,7 @@ void func_8005ABA8(Actor *obj) {
             }
         }
         if (landed == 0) {
-            if (D_801C1EF2 != 0) {
+            if (gCheatFat != 0) {
                 obj->fallSpeed = stepTowards(obj->fallSpeed, -0x100, 8);
             } else {
                 obj->fallSpeed = stepTowards(obj->fallSpeed, -0x100, 0x18);
@@ -133,15 +133,15 @@ void func_8005ABA8(Actor *obj) {
     obj->box.push.vz = 0;
     obj->box.hit = 0;
     if (obj->pos.vy < 0) {
-        obj->pos.vy = func_80023E80(obj, &a, &a);
+        obj->pos.vy = getFloorHeight(obj, &a, &a);
         if (obj->state == 8) {
             obj->state = 0;
             if (obj->localVel.vz < 0) {
-                setAnim(&obj->anim, D_8007C570[obj->weapon], 0, -200, 3);
+                setAnim(&obj->anim, gRunAnims[obj->weapon], 0, -200, 3);
             } else if (obj->localVel.vz > 0) {
-                setAnim(&obj->anim, D_8007C570[obj->weapon], 0, 200, 3);
+                setAnim(&obj->anim, gRunAnims[obj->weapon], 0, 200, 3);
             } else {
-                setAnim(&obj->anim, D_8007C550[obj->weapon], 0, 0, 3);
+                setAnim(&obj->anim, gStandAnims[obj->weapon], 0, 0, 3);
                 obj->state = 0xC;
             }
             obj->fallSpeed = 0;
@@ -154,7 +154,7 @@ void func_8005ABA8(Actor *obj) {
     obj->prevPos.vz = obj->pos.vz;
 }
 
-void func_8005B0F0(Actor *obj) {
+void playerTurnLeft(Actor *obj) {
     if (obj->turnRate > -0x20) {
         obj->turnRate = stepTowards(obj->turnRate, -0x20, 8);
     } else {
@@ -162,7 +162,7 @@ void func_8005B0F0(Actor *obj) {
     }
 }
 
-void func_8005B144(Actor *obj) {
+void playerTurnRight(Actor *obj) {
     if (obj->turnRate < 0x20) {
         obj->turnRate = stepTowards(obj->turnRate, 0x20, 8);
     } else {
@@ -170,27 +170,27 @@ void func_8005B144(Actor *obj) {
     }
 }
 
-void func_8005B198(Actor *obj) {
+void playerStopTurn(Actor *obj) {
     obj->turnRate = stepTowards(obj->turnRate, 0, 0x10);
 }
 
-void func_8005B1CC(Actor *obj) {
+void playerRunForward(Actor *obj) {
     obj->anim.speed = stepTowards(obj->anim.speed, 200, 24);
-    obj->localVel.vz = func_80031C58(&obj->anim) << 1;
+    obj->localVel.vz = animStepDistance(&obj->anim) << 1;
 }
 
-void func_8005B210(Actor *obj) {
+void playerRunBack(Actor *obj) {
     obj->anim.speed = stepTowards(obj->anim.speed, -200, 24);
-    obj->localVel.vz = func_80031C58(&obj->anim);
+    obj->localVel.vz = animStepDistance(&obj->anim);
 }
 
-void func_8005B250(Actor *obj) {
+void playerSlowDown(Actor *obj) {
     PlayerPlan *p = &obj->plan.player;
 
     if (obj->anim.speed != 0) {
         obj->anim.speed = stepTowards(obj->anim.speed, 0, 24);
     }
-    obj->localVel.vz = func_80031C58(&obj->anim);
+    obj->localVel.vz = animStepDistance(&obj->anim);
     if (obj->localVel.vx > 0) {
         obj->localVel.vx -= 8;
         if (obj->localVel.vx < 0) {
@@ -203,19 +203,19 @@ void func_8005B250(Actor *obj) {
         }
     }
     if (obj->anim.speed == 0 && (p->reloadTimer != 0 || obj->fireDelay == 0)) {
-        setAnim(&obj->anim, D_8007C550[obj->weapon], 0, 0, 8);
+        setAnim(&obj->anim, gStandAnims[obj->weapon], 0, 0, 8);
         obj->state = 12;
     }
 }
 
-void func_8005B34C(Actor *obj) {
+void playerStartJump(Actor *obj) {
     if (obj->state == 9) {
         return;
     }
     if (obj->state == 0) {
-        if (D_800A32AC[0] & 0x1000) {
+        if (gPadMapped[0] & 0x1000) {
             obj->localVel.vz = 100;
-        } else if (D_800A32AC[0] & 0x4000) {
+        } else if (gPadMapped[0] & 0x4000) {
             obj->localVel.vz = -50;
         } else {
             obj->localVel.vz = 0;
@@ -226,26 +226,26 @@ void func_8005B34C(Actor *obj) {
     if (obj->localVel.vz == 0) {
         setAnim(&obj->anim, 0x13, 0, 0xB8, 1);
     } else {
-        setAnim(&obj->anim, 0x12, ((u16 *)D_800A353C[18].p)[10], 0xB8, 8);
+        setAnim(&obj->anim, 0x12, ((u16 *)gAnims[18].p)[10], 0xB8, 8);
     }
 }
 
-void func_8005B428(Actor *obj) {
+void playerStartStepLeft(Actor *obj) {
     obj->state = 1;
-    setAnim(&obj->anim, D_8007C590[obj->weapon], 0, -350, 3);
+    setAnim(&obj->anim, gStepAnims[obj->weapon], 0, -350, 3);
     obj->localVel.vx = 0x30;
     obj->localVel.vz = 0;
 }
 
-void func_8005B488(Actor *obj) {
+void playerStartStepRight(Actor *obj) {
     obj->state = 2;
-    setAnim(&obj->anim, D_8007C590[obj->weapon], 0, 350, 3);
+    setAnim(&obj->anim, gStepAnims[obj->weapon], 0, 350, 3);
     obj->localVel.vx = -0x30;
     obj->localVel.vz = 0;
 }
 
-void func_8005B4E8(Actor *obj) {
-    D_800A2E84 = 0;
+void playerStartRollLeft(Actor *obj) {
+    gPlayerAnimDone = 0;
     obj->state = 5;
     setAnim(&obj->anim, 0x14, 2000, 500, 3);
     obj->localVel.vx = 0x60;
@@ -254,8 +254,8 @@ void func_8005B4E8(Actor *obj) {
     obj->anim.flags |= 1;
 }
 
-void func_8005B554(Actor *obj) {
-    D_800A2E84 = 0;
+void playerStartRollRight(Actor *obj) {
+    gPlayerAnimDone = 0;
     obj->state = 6;
     setAnim(&obj->anim, 0x15, 2000, 500, 3);
     obj->localVel.vx = -0x60;
@@ -264,7 +264,7 @@ void func_8005B554(Actor *obj) {
     obj->anim.flags |= 1;
 }
 
-void func_8005B5C0(Actor *obj) {
+void playerStartThrow(Actor *obj) {
     s32 params[6];
 
     if (obj->grenades[obj->grenadeType] != 0) {
@@ -281,14 +281,14 @@ void func_8005B5C0(Actor *obj) {
             params[3] = 0x400;
             params[4] = 0;
             params[5] = 1;
-            params[3] += D_801C1EF6;
-            func_8004FB78(params);
+            params[3] += gCheatVoicePitch;
+            playSound(params);
             obj->plan.player.throwVoiceCount = randRange(3) + 3;
         }
     }
 }
 
-void func_8005B6AC(Actor *obj) {
+void playerShoot(Actor *obj) {
     PlayerPlan *st = &obj->plan.player;
     s32 params[6];
     SVECTOR unused;
@@ -303,32 +303,32 @@ void func_8005B6AC(Actor *obj) {
         return;
     }
     aim = 0;
-    if (D_800A3534 != NULL) {
-        func_80028E14(&obj->pos, D_800A3534, &D_800A34B4);
-        aim = D_800A34B4.vx;
-        if (ABS(D_800A34B4.vx) > 0x180) {
+    if (gAimTarget != NULL) {
+        lookAtAngles(&obj->pos, gAimTarget, &gTempPos);
+        aim = gTempPos.vx;
+        if (ABS(gTempPos.vx) > 0x180) {
             aim = 0;
         }
     }
     switch (obj->weapon) {
     case 1:
         if (obj->fireDelay != 0) {
-            if (!(*D_800A32AC & 0x40)) {
+            if (!(*gPadMapped & 0x40)) {
                 obj->fireDelay = 0;
             }
             if (obj->fireDelay > 10) {
                 obj->fireDelay = 10;
             }
-        } else if (*D_800A32AC & 0x40) {
+        } else if (*gPadMapped & 0x40) {
             params[0] = 6;
             params[1] = 0x3FFF;
             params[2] = 0;
             params[3] = 0x400;
             params[4] = 0;
             params[5] = 0;
-            func_8004FB78(params);
-            func_80056ADC(&obj->pos, 0x800);
-            func_800369FC(obj, 1, 0, 0, aim);
+            playSound(params);
+            addNoise(&obj->pos, 0x800);
+            fireShot(obj, 1, 0, 0, aim);
             fired = -1;
             obj->fireDelay = 10;
             obj->fired = -1;
@@ -341,23 +341,23 @@ void func_8005B6AC(Actor *obj) {
         break;
     case 2:
         if (obj->fireDelay == 0) {
-            if (*D_800A32AC & 0x40) {
+            if (*gPadMapped & 0x40) {
                 params[0] = 7;
                 params[1] = 0x3FFF;
                 params[2] = 0;
                 params[3] = 0x400;
                 params[4] = 0;
                 params[5] = 0;
-                func_8004FB78(params);
-                func_80056ADC(&obj->pos, 0xA00);
-                func_800369FC(obj, 1, 0x40, 0, aim);
-                func_800369FC(obj, 1, 0x40, 0, aim);
-                func_800369FC(obj, 1, 0x40, 0, aim);
-                func_800369FC(obj, 1, 0x40, 0, aim);
-                func_800369FC(obj, 1, 0x40, 0, aim);
-                func_800369FC(obj, 1, 0x40, 0, aim);
-                func_800369FC(obj, 1, 0x40, 0, aim);
-                func_800369FC(obj, 1, 0x40, 0, aim);
+                playSound(params);
+                addNoise(&obj->pos, 0xA00);
+                fireShot(obj, 1, 0x40, 0, aim);
+                fireShot(obj, 1, 0x40, 0, aim);
+                fireShot(obj, 1, 0x40, 0, aim);
+                fireShot(obj, 1, 0x40, 0, aim);
+                fireShot(obj, 1, 0x40, 0, aim);
+                fireShot(obj, 1, 0x40, 0, aim);
+                fireShot(obj, 1, 0x40, 0, aim);
+                fireShot(obj, 1, 0x40, 0, aim);
                 fired = -1;
                 obj->fired = -1;
                 obj->fireDelay = 0x1E;
@@ -367,21 +367,21 @@ void func_8005B6AC(Actor *obj) {
                     st->reloading = -1;
                 }
             }
-        } else if (!(*D_800A32AC & 0x40)) {
+        } else if (!(*gPadMapped & 0x40)) {
             obj->fireDelay = 0;
         }
         break;
     case 3:
-        if (obj->fireDelay == 0 && (*D_800A32AC & 0x40)) {
+        if (obj->fireDelay == 0 && (*gPadMapped & 0x40)) {
             params[0] = 8;
             params[1] = 0x3FFF;
             params[2] = 0;
             params[3] = 0x400;
             params[4] = 0;
             params[5] = 0;
-            func_8004FB78(params);
-            func_80056ADC(&obj->pos, 0xA00);
-            func_800369FC(obj, 1, 0, 0, aim);
+            playSound(params);
+            addNoise(&obj->pos, 0xA00);
+            fireShot(obj, 1, 0, 0, aim);
             fired = -1;
             obj->fired = -1;
             obj->fireDelay = 2;
@@ -393,16 +393,16 @@ void func_8005B6AC(Actor *obj) {
         }
         break;
     case 4:
-        if (obj->fireDelay == 0 && (*D_800A32AC & 0x40)) {
+        if (obj->fireDelay == 0 && (*gPadMapped & 0x40)) {
             params[0] = 9;
             params[1] = 0x3FFF;
             params[2] = 0;
             params[3] = 0x400;
             params[4] = 0;
             params[5] = 0;
-            func_8004FB78(params);
-            func_80056ADC(&obj->pos, 0xC00);
-            func_800369FC(obj, 2, 0, 0, aim);
+            playSound(params);
+            addNoise(&obj->pos, 0xC00);
+            fireShot(obj, 2, 0, 0, aim);
             fired = -1;
             obj->fired = -1;
             obj->fireDelay = 3;
@@ -415,19 +415,19 @@ void func_8005B6AC(Actor *obj) {
         break;
     case 5:
         if (obj->fireDelay != 0) {
-            if (!(*D_800A32AC & 0x40)) {
+            if (!(*gPadMapped & 0x40)) {
                 obj->fireDelay = 0;
             }
-        } else if (*D_800A32AC & 0x40) {
+        } else if (*gPadMapped & 0x40) {
             params[0] = 7;
             params[1] = 0x3FFF;
             params[2] = 0;
             params[3] = 0x400;
             params[4] = 0;
             params[5] = 0;
-            func_8004FB78(params);
-            func_80056ADC(&obj->pos, 0xC00);
-            func_800369FC(obj, 10, 0, -1, aim);
+            playSound(params);
+            addNoise(&obj->pos, 0xC00);
+            fireShot(obj, 10, 0, -1, aim);
             fired = -1;
             obj->fired = -1;
             obj->fireDelay = 0x1E;
@@ -439,16 +439,16 @@ void func_8005B6AC(Actor *obj) {
         }
         break;
     case 6:
-        if (obj->fireDelay == 0 && (*D_800A32AC & 0x40)) {
+        if (obj->fireDelay == 0 && (*gPadMapped & 0x40)) {
             params[0] = 10;
             params[1] = 0x3FFF;
             params[2] = 0;
             params[3] = 0x400;
             params[4] = 0;
             params[5] = 0;
-            func_8004FB78(params);
-            func_80056ADC(&obj->pos, 0xE00);
-            func_800369FC(obj, 3, 0, 0, aim);
+            playSound(params);
+            addNoise(&obj->pos, 0xE00);
+            fireShot(obj, 3, 0, 0, aim);
             fired = -1;
             obj->fired = -1;
             obj->fireDelay = 4;
@@ -461,23 +461,23 @@ void func_8005B6AC(Actor *obj) {
         break;
     }
     if (fired != 0 && obj->weapon != 1 && obj->ammo <= 0 && st->reloadTimer == 0) {
-        func_80051778(1, -1);
+        setHudModel(1, -1);
         obj->weapon = 1;
         obj->ammo = 0xF;
         st->canReload = 0;
         st->reloadTimer = 10;
         st->reloading = -1;
     }
-    if (D_801C1EF8 != 0) {
+    if (gCheatWeapon != 0) {
         obj->ammo = 999;
     }
     if (*gPadPressed & 0x80) {
-        func_8005B5C0(obj);
+        playerStartThrow(obj);
     }
 }
 
-void func_8005BD54(Actor *obj) {
-    u16 *e = (u16 *)D_800A353C[obj->anim.id].p;
+void playerStepLeft(Actor *obj) {
+    u16 *e = (u16 *)gAnims[obj->anim.id].p;
     s32 params[6];
 
     switch (obj->plan.player.footstep) {
@@ -489,8 +489,8 @@ void func_8005BD54(Actor *obj) {
             params[3] = 0x400;
             params[4] = 0;
             params[5] = 0;
-            func_8004FB78(params);
-            func_80056ADC(&obj->pos, 1);
+            playSound(params);
+            addNoise(&obj->pos, 1);
             obj->plan.player.footstep = 1;
         }
         break;
@@ -502,40 +502,40 @@ void func_8005BD54(Actor *obj) {
             params[3] = 0x400;
             params[4] = 0;
             params[5] = 0;
-            func_8004FB78(params);
-            func_80056ADC(&obj->pos, 1);
+            playSound(params);
+            addNoise(&obj->pos, 1);
             obj->plan.player.footstep = 0;
         }
         break;
     }
-    func_8005B6AC(obj);
+    playerShoot(obj);
     if (obj->state == 7) {
         return;
     }
     if (gPadPressed[0] & 0x10) {
-        func_8005B34C(obj);
-    } else if (D_800A32AC[0] & 2) {
-        func_8005B554(obj);
-    } else if (D_800A32AC[0] & 1) {
-        func_8005B4E8(obj);
-    } else if (!(D_800A32AC[0] & 4) && (D_800A32AC[0] & 8)) {
-        func_8005B488(obj);
-    } else if (!(D_800A32AC[0] & 4)) {
-        setAnim(&obj->anim, D_8007C550[obj->weapon], 0, 0, 8);
+        playerStartJump(obj);
+    } else if (gPadMapped[0] & 2) {
+        playerStartRollRight(obj);
+    } else if (gPadMapped[0] & 1) {
+        playerStartRollLeft(obj);
+    } else if (!(gPadMapped[0] & 4) && (gPadMapped[0] & 8)) {
+        playerStartStepRight(obj);
+    } else if (!(gPadMapped[0] & 4)) {
+        setAnim(&obj->anim, gStandAnims[obj->weapon], 0, 0, 8);
         obj->state = 12;
         obj->localVel.vx = 0;
     }
-    if (D_800A32AC[0] & 0x8000) {
-        func_8005B0F0(obj);
-    } else if (D_800A32AC[0] & 0x2000) {
-        func_8005B144(obj);
+    if (gPadMapped[0] & 0x8000) {
+        playerTurnLeft(obj);
+    } else if (gPadMapped[0] & 0x2000) {
+        playerTurnRight(obj);
     } else {
-        func_8005B198(obj);
+        playerStopTurn(obj);
     }
 }
 
-void func_8005BFCC(Actor *obj) {
-    u16 *e = (u16 *)D_800A353C[obj->anim.id].p;
+void playerStepRight(Actor *obj) {
+    u16 *e = (u16 *)gAnims[obj->anim.id].p;
     s32 params[6];
 
     switch (obj->plan.player.footstep) {
@@ -547,8 +547,8 @@ void func_8005BFCC(Actor *obj) {
             params[3] = 0x400;
             params[4] = 0;
             params[5] = 0;
-            func_8004FB78(params);
-            func_80056ADC(&obj->pos, 1);
+            playSound(params);
+            addNoise(&obj->pos, 1);
             obj->plan.player.footstep = 1;
         }
         break;
@@ -560,70 +560,70 @@ void func_8005BFCC(Actor *obj) {
             params[3] = 0x400;
             params[4] = 0;
             params[5] = 0;
-            func_8004FB78(params);
-            func_80056ADC(&obj->pos, 1);
+            playSound(params);
+            addNoise(&obj->pos, 1);
             obj->plan.player.footstep = 0;
         }
         break;
     }
-    func_8005B6AC(obj);
+    playerShoot(obj);
     if (obj->state == 7) {
         return;
     }
     if (gPadPressed[0] & 0x10) {
-        func_8005B34C(obj);
-    } else if (D_800A32AC[0] & 1) {
-        func_8005B4E8(obj);
-    } else if (D_800A32AC[0] & 2) {
-        func_8005B554(obj);
-    } else if (!(D_800A32AC[0] & 8) && (D_800A32AC[0] & 4)) {
-        func_8005B428(obj);
-    } else if (!(D_800A32AC[0] & 8)) {
-        setAnim(&obj->anim, D_8007C550[obj->weapon], 0, 0, 8);
+        playerStartJump(obj);
+    } else if (gPadMapped[0] & 1) {
+        playerStartRollLeft(obj);
+    } else if (gPadMapped[0] & 2) {
+        playerStartRollRight(obj);
+    } else if (!(gPadMapped[0] & 8) && (gPadMapped[0] & 4)) {
+        playerStartStepLeft(obj);
+    } else if (!(gPadMapped[0] & 8)) {
+        setAnim(&obj->anim, gStandAnims[obj->weapon], 0, 0, 8);
         obj->state = 12;
         obj->localVel.vx = 0;
     }
-    if (D_800A32AC[0] & 0x8000) {
-        func_8005B0F0(obj);
-    } else if (D_800A32AC[0] & 0x2000) {
-        func_8005B144(obj);
+    if (gPadMapped[0] & 0x8000) {
+        playerTurnLeft(obj);
+    } else if (gPadMapped[0] & 0x2000) {
+        playerTurnRight(obj);
     } else {
-        func_8005B198(obj);
+        playerStopTurn(obj);
     }
 }
 
-void func_8005C244(Actor *obj) {
-    if (D_800A2E84 != 0) {
-        setAnim(&obj->anim, D_8007C570[obj->weapon], 0, 0, 0);
+void playerRollLeft(Actor *obj) {
+    if (gPlayerAnimDone != 0) {
+        setAnim(&obj->anim, gRunAnims[obj->weapon], 0, 0, 0);
         obj->state = 0;
         obj->localVel.vx = 0;
         obj->box.h = 0x380;
         obj->anim.flags &= ~1;
     }
-    if (D_800A32AC[0] & 0x8000) {
-        func_8005B0F0(obj);
+    if (gPadMapped[0] & 0x8000) {
+        playerTurnLeft(obj);
     } else {
-        func_8005B198(obj);
+        playerStopTurn(obj);
     }
 }
 
-void func_8005C2E8(Actor *obj) {
-    if (D_800A2E84 != 0) {
-        setAnim(&obj->anim, D_8007C570[obj->weapon], 0, 0, 0);
+void playerRollRight(Actor *obj) {
+    if (gPlayerAnimDone != 0) {
+        setAnim(&obj->anim, gRunAnims[obj->weapon], 0, 0, 0);
         obj->state = 0;
         obj->localVel.vx = 0;
         obj->box.h = 0x380;
         obj->anim.flags &= ~1;
     }
-    if (D_800A32AC[0] & 0x2000) {
-        func_8005B144(obj);
+    if (gPadMapped[0] & 0x2000) {
+        playerTurnRight(obj);
     } else {
-        func_8005B198(obj);
+        playerStopTurn(obj);
     }
 }
 
-void func_8005C38C(Actor *obj) {
-    u16 *e = (u16 *)D_800A353C[obj->anim.id].p;
+void playerRun(Actor *obj) {
+    u16 *e = (u16 *)gAnims[obj->anim.id].p;
     s32 params[6];
 
     switch (obj->plan.player.footstep) {
@@ -635,8 +635,8 @@ void func_8005C38C(Actor *obj) {
             params[3] = 0x400;
             params[4] = 0;
             params[5] = 0;
-            func_8004FB78(params);
-            func_80056ADC(&obj->pos, 1);
+            playSound(params);
+            addNoise(&obj->pos, 1);
             obj->plan.player.footstep = 1;
         }
         break;
@@ -648,51 +648,51 @@ void func_8005C38C(Actor *obj) {
             params[3] = 0x400;
             params[4] = 0;
             params[5] = 0;
-            func_8004FB78(params);
-            func_80056ADC(&obj->pos, 1);
+            playSound(params);
+            addNoise(&obj->pos, 1);
             obj->plan.player.footstep = 0;
         }
         break;
     }
-    func_8005B6AC(obj);
+    playerShoot(obj);
     if (obj->state == 7) {
         return;
     }
     if (gPadPressed[0] & 0x10) {
-        func_8005B34C(obj);
-    } else if (D_800A32AC[0] & 1) {
-        func_8005B4E8(obj);
-    } else if (D_800A32AC[0] & 2) {
-        func_8005B554(obj);
-    } else if (D_800A32AC[0] & 0x1000) {
-        func_8005B1CC(obj);
-        D_800A311C = 0x80;
-    } else if (D_800A32AC[0] & 0x4000) {
-        func_8005B210(obj);
-        D_800A311C = -0x40;
-    } else if (!(D_800A32AC[0] & 8) && (D_800A32AC[0] & 4)) {
-        func_8005B428(obj);
-    } else if (!(D_800A32AC[0] & 4) && (D_800A32AC[0] & 8)) {
-        func_8005B488(obj);
+        playerStartJump(obj);
+    } else if (gPadMapped[0] & 1) {
+        playerStartRollLeft(obj);
+    } else if (gPadMapped[0] & 2) {
+        playerStartRollRight(obj);
+    } else if (gPadMapped[0] & 0x1000) {
+        playerRunForward(obj);
+        gCameraTargetPitch = 0x80;
+    } else if (gPadMapped[0] & 0x4000) {
+        playerRunBack(obj);
+        gCameraTargetPitch = -0x40;
+    } else if (!(gPadMapped[0] & 8) && (gPadMapped[0] & 4)) {
+        playerStartStepLeft(obj);
+    } else if (!(gPadMapped[0] & 4) && (gPadMapped[0] & 8)) {
+        playerStartStepRight(obj);
     } else {
-        func_8005B250(obj);
+        playerSlowDown(obj);
     }
-    if (D_800A32AC[0] & 0x8000) {
-        func_8005B0F0(obj);
-    } else if (D_800A32AC[0] & 0x2000) {
-        func_8005B144(obj);
+    if (gPadMapped[0] & 0x8000) {
+        playerTurnLeft(obj);
+    } else if (gPadMapped[0] & 0x2000) {
+        playerTurnRight(obj);
     } else {
-        func_8005B198(obj);
+        playerStopTurn(obj);
     }
 }
 
-void func_8005C658(Actor *obj) {
-    if (D_800A32AC[0] & 0x8000) {
-        func_8005B0F0(obj);
-    } else if (D_800A32AC[0] & 0x2000) {
-        func_8005B144(obj);
+void playerJump(Actor *obj) {
+    if (gPadMapped[0] & 0x8000) {
+        playerTurnLeft(obj);
+    } else if (gPadMapped[0] & 0x2000) {
+        playerTurnRight(obj);
     } else {
-        func_8005B198(obj);
+        playerStopTurn(obj);
     }
     obj->fallSpeed = stepTowards(obj->fallSpeed, -500, 24);
     if (obj->fallSpeed <= 0) {
@@ -700,19 +700,19 @@ void func_8005C658(Actor *obj) {
     }
 }
 
-void func_8005C6F0(Actor *obj) {
+void playerFall(Actor *obj) {
     s16 y = obj->box.floor;
     s16 h;
     s32 tmp;
 
-    h = func_80023E80(obj, &tmp, &tmp);
+    h = getFloorHeight(obj, &tmp, &tmp);
     if (y == -1) {
         y = h;
     } else if (y < h) {
         y = h;
     }
     if (y >= obj->pos.vy) {
-        setAnim(&obj->anim, D_8007C570[obj->weapon], 0, 200, 3);
+        setAnim(&obj->anim, gRunAnims[obj->weapon], 0, 200, 3);
         obj->state = 0;
         obj->fallSpeed = 0;
         obj->pos.vy = y;
@@ -723,27 +723,27 @@ void func_8005C6F0(Actor *obj) {
     obj->box.floor = -1;
 }
 
-void func_8005C7C4(Actor *obj) {
-    int *info = D_800A353C[obj->anim.id].p;
+void playerThrow(Actor *obj) {
+    int *info = gAnims[obj->anim.id].p;
 
     obj->rot.vy = obj->throwYaw;
     if (obj->throwTimer != 0) {
         if (obj->anim.time >= ((u16 *)info)[10]) {
-            func_80036FAC(obj, obj->grenadeType);
+            throwGrenade(obj, obj->grenadeType);
             obj->grenades[obj->grenadeType]--;
             if (obj->grenades[obj->grenadeType] == 0) {
-                func_8005C8D0(obj);
+                nextGrenadeType(obj);
             }
             obj->throwTimer = 0;
         }
     } else if (obj->anim.speed + obj->anim.time >= info[0]) {
         obj->rot.vy = obj->throwYaw;
-        setAnim(&obj->anim, D_8007C570[obj->weapon], 0, 0, 0);
+        setAnim(&obj->anim, gRunAnims[obj->weapon], 0, 0, 0);
         obj->state = 0;
     }
 }
 
-void func_8005C8D0(Actor *p) {
+void nextGrenadeType(Actor *p) {
     if (++p->grenadeType >= 3) {
         p->grenadeType = 0;
     }
@@ -763,89 +763,89 @@ void func_8005C8D0(Actor *p) {
             }
             break;
     }
-    func_80051778(p->grenadeType, 0);
+    setHudModel(p->grenadeType, 0);
 }
 
-void func_8005C978(Actor *obj) {
+void playerHurt(Actor *obj) {
     PlayerPlan *p = &obj->plan.player;
 
     if (obj->anim.time > 0x400) {
         if (obj->localVel.vz != 0) {
-            setAnim(&obj->anim, D_8007C570[obj->weapon], 0, 0, 0);
+            setAnim(&obj->anim, gRunAnims[obj->weapon], 0, 0, 0);
             obj->state = 0;
         } else {
-            setAnim(&obj->anim, D_8007C550[obj->weapon], 0, 0, 0);
+            setAnim(&obj->anim, gStandAnims[obj->weapon], 0, 0, 0);
             obj->state = 12;
         }
         obj->localVel.vx = 0;
         obj->anim.flags &= ~1;
         p->safeTimer = 20;
     }
-    func_8005B198(obj);
+    playerStopTurn(obj);
 }
 
 void func_8005CA3C(Actor *obj) {
 }
 
-void func_8005CA44(Actor *obj) {
-    if (D_800A2E84 != 0) {
+void playerDying(Actor *obj) {
+    if (gPlayerAnimDone != 0) {
         obj->anim.time = obj->anim.prevTime;
         obj->state = 11;
         obj->anim.speed = 0;
         obj->plan.player.deathTimer = 60;
-        D_801F7D50.task = NULL;
+        gPlayerTask.task = NULL;
     }
     obj->anim.prevTime = obj->anim.time;
-    func_8005B198(obj);
+    playerStopTurn(obj);
 }
 
-void func_8005CA98(Actor *obj) {
+void playerDead(Actor *obj) {
     if (obj->plan.player.deathTimer != 0) {
         obj->plan.player.deathTimer--;
     } else {
-        D_800A32CC = -1;
-        func_80050738(D_800A339C);
-        func_80052E18(4);
+        gLevelDone = -1;
+        freeSounds(gLevelSoundMem);
+        startTransition(4);
         obj->plan.player.deathTimer = 0xFF;
     }
 }
 
-void func_8005CB00(Actor *obj) {
+void playerStand(Actor *obj) {
     PlayerPlan *p = &obj->plan.player;
 
     if (gPadPressed[0] & 0x80) {
-        func_8005B5C0(obj);
+        playerStartThrow(obj);
         return;
     }
     if (gPadPressed[0] & 0x10) {
-        func_8005B34C(obj);
-    } else if (D_800A32AC[0] & 1) {
-        func_8005B4E8(obj);
-    } else if (D_800A32AC[0] & 2) {
-        func_8005B554(obj);
-    } else if (D_800A32AC[0] & 0x1000) {
-        setAnim(&obj->anim, D_8007C570[obj->weapon], 0, 24, 8);
+        playerStartJump(obj);
+    } else if (gPadMapped[0] & 1) {
+        playerStartRollLeft(obj);
+    } else if (gPadMapped[0] & 2) {
+        playerStartRollRight(obj);
+    } else if (gPadMapped[0] & 0x1000) {
+        setAnim(&obj->anim, gRunAnims[obj->weapon], 0, 24, 8);
         obj->state = 0;
-    } else if (D_800A32AC[0] & 0x4000) {
-        setAnim(&obj->anim, D_8007C570[obj->weapon], 0, -24, 8);
+    } else if (gPadMapped[0] & 0x4000) {
+        setAnim(&obj->anim, gRunAnims[obj->weapon], 0, -24, 8);
         obj->state = 0;
-    } else if (!(D_800A32AC[0] & 8) && (D_800A32AC[0] & 4)) {
-        func_8005B428(obj);
-    } else if (!(D_800A32AC[0] & 4) && (D_800A32AC[0] & 8)) {
-        func_8005B488(obj);
-    } else if ((D_800A32AC[0] & 0x40) && p->reloadTimer == 0) {
-        setAnim(&obj->anim, D_8007C570[obj->weapon], 0, 0, 0);
+    } else if (!(gPadMapped[0] & 8) && (gPadMapped[0] & 4)) {
+        playerStartStepLeft(obj);
+    } else if (!(gPadMapped[0] & 4) && (gPadMapped[0] & 8)) {
+        playerStartStepRight(obj);
+    } else if ((gPadMapped[0] & 0x40) && p->reloadTimer == 0) {
+        setAnim(&obj->anim, gRunAnims[obj->weapon], 0, 0, 0);
         obj->state = 0;
         obj->fireDelay = 0;
-        func_8005B6AC(obj);
+        playerShoot(obj);
     }
-    if (D_800A32AC[0] & 0x8000) {
-        func_8005B0F0(obj);
+    if (gPadMapped[0] & 0x8000) {
+        playerTurnLeft(obj);
         return;
     }
-    if (D_800A32AC[0] & 0x2000) {
-        func_8005B144(obj);
+    if (gPadMapped[0] & 0x2000) {
+        playerTurnRight(obj);
         return;
     }
-    func_8005B198(obj);
+    playerStopTurn(obj);
 }

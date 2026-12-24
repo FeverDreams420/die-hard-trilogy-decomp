@@ -10,28 +10,28 @@
 #include "dh1/vec.h"
 
 extern struct Task *gCurTask;
-extern s16 D_800A304C;
-extern s16 D_800A322C;
+extern s16 gAimShoutCount;
+extern s16 gAlertShoutCount;
 
-s16 func_80043770(s16 x, s16 z);
+s16 nextPathNode(s16 x, s16 z);
 void getPathNodePos(short id, SVECTOR *out);
 s32 stepTowards(s32 value, s32 target, s32 step);
 s16 stepAngleTowards(s32 from, s32 to, s32 step);
-s32 func_80043930(SVECTOR *a, SVECTOR *b, SVECTOR *c);
-s16 func_800439A4(s16 exclude);
+s32 lineDistance(SVECTOR *a, SVECTOR *b, SVECTOR *c);
+s16 randomExitNode(s16 exclude);
 s32 distance3D(SVECTOR *a, SVECTOR *b);
-s32 func_80043B0C(SVECTOR *v);
-s32 func_80043B6C();
+s32 vecLength(SVECTOR *v);
+s32 getPathPos();
 s16 randomPathNode(s16 exclude);
-s16 func_80043CC4(s16 id);
-void func_80043E14(SVECTOR *rot, SVECTOR *v, SVECTOR *base, SVECTOR *out);
-void func_80044E9C(void);
-s16 func_80045EF4();
-void func_80046030(void);
-void func_80047F7C(void);
-void func_80049064(Actor *obj, s16 flag);
-void func_800495F8(void);
-s16 func_80043D68(s16 from, s16 to, s16 arg2);
-void func_80049820(u32);
+s16 randomLink(s16 id);
+void transformPoint(SVECTOR *rot, SVECTOR *v, SVECTOR *base, SVECTOR *out);
+void enemyStartAimTask(void);
+s16 walkAlongPath();
+void wanderTask(void);
+void huntTask(void);
+void checkDamage(Actor *obj, s16 flag);
+void restTask(void);
+s16 getPathStep(s16 from, s16 to, s16 speed);
+void addScore(u32);
 
 #endif /* DH1_ACTOR_ENEMY_H */

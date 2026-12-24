@@ -25,22 +25,22 @@
 #include "dh1/ui/text.h"
 #include "dh1/ui/title.h"
 
-extern char D_8007B034[];
-extern char D_8007B040[];
-extern void (*D_80080EF4[])(void);
+extern char gGameOverText[];
+extern char gWellDoneText[];
+extern void (*gTransitionFuncs[])(void);
 extern RECT D_800A2B14;
-extern RECT D_800A2B1C;
-void func_80052E88(void);
-void func_800534E0(void);
-void func_80053538();
+extern RECT gOffscreenRect;
+void transitionTask(void);
+void loseGame(void);
+void endMessageTask();
 
-INCLUDE_DATA("asm/dh1/nonmatchings/level/level_flow", D_80080EF4);
+INCLUDE_DATA("asm/dh1/nonmatchings/level/level_flow", gTransitionFuncs);
 
 INCLUDE_SDATA("asm/dh1/nonmatchings/level/level_flow", D_800A2B14);
 
-INCLUDE_SDATA("asm/dh1/nonmatchings/level/level_flow", D_800A2B1C);
+INCLUDE_SDATA("asm/dh1/nonmatchings/level/level_flow", gOffscreenRect);
 
-/* Fades to white, runs D_80080EF4[next], then fades back. */
+/* Fades to white, runs gTransitionFuncs[next], then fades back. */
 typedef struct {
     s16 state;
     s16 alpha;
@@ -50,17 +50,17 @@ typedef struct {
     s16 timer;
 } ScreenTransition;
 
-void func_80052E18(s32 arg0) {
+void startTransition(s32 next) {
     struct Task *task;
     ScreenTransition *d;
 
-    task = createTask(func_80052E88, 4, 0x12);
+    task = createTask(transitionTask, 4, 0x12);
     if (task != NULL) {
         d = (ScreenTransition *)task->vals;
-        D_800A347C = -1;
+        gTransitionActive = -1;
         d->state = 0;
         d->alpha = 0;
-        d->next = arg0;
+        d->next = next;
         d->rect.x = 0x280;
         d->rect.y = 0;
         d->rect.w = 0x140;
@@ -68,7 +68,7 @@ void func_80052E18(s32 arg0) {
     }
 }
 
-void func_80052E88(void) {
+void transitionTask(void) {
     ScreenTransition *d = (ScreenTransition *)gCurTask->vals;
     RECT unused = D_800A2B14;
     POLY_F4 *p;
@@ -80,7 +80,7 @@ void func_80052E88(void) {
             d->alpha = 0xFF;
         }
         if (d->alpha > 0x100) {
-            D_800A327C = 0;
+            gRadarOn = 0;
             d->alpha = 0xFF;
             d->timer = 2;
             d->state++;
@@ -93,27 +93,27 @@ void func_80052E88(void) {
             break;
         }
         pauseCdAudio();
-        if (D_800A335C != 0) {
+        if (gRestoreScreen != 0) {
             DrawSync(0);
-            StoreImage(&d->rect, (u32 *)D_800A30B4);
+            StoreImage(&d->rect, (u32 *)gLooks);
             DrawSync(0);
-            D_800A335C = 0;
-            D_800A33E4 = D_800A3094;
+            gRestoreScreen = 0;
+            gLoadPtr = gMovieSavedLoadPtr;
         }
-        if (D_800A2FFC != 0) {
-            func_800689BC();
-            D_800A2FFC = 0;
+        if (gReuseLevel != 0) {
+            resetLevel();
+            gReuseLevel = 0;
         }
-        D_80080EF4[d->next]();
+        gTransitionFuncs[d->next]();
         d->state++;
         muteAllVoices();
-        func_80050844();
+        stopAllVoices();
         break;
     case 2:
         d->alpha -= 16;
         if (d->alpha < 0) {
             d->alpha = 0;
-            D_800A347C = 0;
+            gTransitionActive = 0;
             removeCurrentTask();
         }
         setMasterVolume(0x4000 - (d->alpha << 6), 0);
@@ -125,9 +125,9 @@ void func_80052E88(void) {
     p->x1 = 320;
     p->y1 = 0;
     p->x2 = 0;
-    p->y2 = D_800A33C4;
+    p->y2 = gScreenHeight;
     p->x3 = 320;
-    p->y3 = D_800A33C4;
+    p->y3 = gScreenHeight;
     p->r0 = d->alpha;
     p->g0 = d->alpha;
     p->b0 = d->alpha;
@@ -140,51 +140,51 @@ void func_80052E88(void) {
     gNextPrim = (DR_MODE *)p + 1;
 }
 
-void func_800531B0(void) {
-    RECT rect = D_800A2B1C;
+void enterLevel(void) {
+    RECT rect = gOffscreenRect;
 
-    D_800A3514 = 0;
+    gLoadProgress = 0;
     removeTasksByFlags(0xF);
     SetDispMask(0);
     DrawSync(0);
     VSync(0);
-    ClearOTagR(D_800A80E8, 0xA00);
-    ClearOTagR(D_800B5D10, 0xA00);
+    ClearOTagR(gOt0, 0xA00);
+    ClearOTagR(gOt1, 0xA00);
     ClearImage(&rect, 0, 0, 0);
     DrawSync(0);
     VSync(0);
     SetDispMask(1);
     flipFrame();
-    if (D_801D2068.status.lives < 0) {
-        D_800A315C = -1;
+    if (gGameState.status.lives < 0) {
+        gNewGame = -1;
     }
-    func_8001ED6C();
-    D_800A2F0C = 11;
-    func_80020468();
-    D_800A3514 = 0;
-    *(s32 *)((struct Task *)D_801F7D24)->vals = 0;
+    initLevel();
+    gGameMode = 11;
+    playLevelMusic();
+    gLoadProgress = 0;
+    *(s32 *)((struct Task *)gMainTask)->vals = 0;
 }
 
-void func_800532BC(void) {
+void leaveLevel(void) {
     s16 r;
     struct Task *task;
 
     removeTasksByFlags(0xF);
     closeVblankEvent();
-    D_800A2F14 = 0;
-    switch (D_800A307C) {
+    gBonusLevel = 0;
+    switch (gLevel) {
     case 3:
     case 8:
     case 13:
     case 18:
     case 22:
-        if (D_800A2F74 == 0) {
-            D_800A2EF0 = 0;
-            D_800A307C++;
+        if (gHostagesFreed == 0) {
+            gBonusPlayed = 0;
+            gLevel++;
             r = 0;
         } else {
-            D_800A2F14 = -1;
-            D_800A2EF0 = -1;
+            gBonusLevel = -1;
+            gBonusPlayed = -1;
             r = 0;
         }
         break;
@@ -193,110 +193,110 @@ void func_800532BC(void) {
     case 14:
     case 19:
     case 23:
-        r = -(D_800A2EF0 != 0);
+        r = -(gBonusPlayed != 0);
         break;
     default:
         r = 0;
         break;
     }
-    if (D_801D2068.status.lives >= 0) {
-        if (D_800A34C4 == 0) {
-            D_800A346C = 0;
+    if (gGameState.status.lives >= 0) {
+        if (gFloorFailed == 0) {
+            gEndReason = 0;
         } else {
-            D_800A346C = 4;
+            gEndReason = 4;
         }
     } else {
-        D_800A346C = 1;
+        gEndReason = 1;
     }
-    if (D_800A346C != 1) {
+    if (gEndReason != 1) {
         if (r == 0) {
-            func_800403C8();
-            D_800A2F0C = 1;
-            D_800A2FEC = 0;
-            createTask(func_8003E85C, 1, 0x2C);
+            createFloorIntro();
+            gGameMode = 1;
+            gLoadDone = 0;
+            createTask(loadLevelTask, 1, 0x2C);
         } else {
-            task = createTask(func_80060370, 1, 0x324);
+            task = createTask(resultsInitTask, 1, 0x324);
             if (task != NULL) {
-                D_800A2F0C = 6;
+                gGameMode = 6;
                 ((ResultsScreen *)task->vals)->camAngle = 0;
             }
         }
     } else {
-        func_800534E0();
+        loseGame();
     }
 }
 
-INCLUDE_RODATA("asm/dh1/nonmatchings/level/level_flow", D_8007B034);
+INCLUDE_RODATA("asm/dh1/nonmatchings/level/level_flow", gGameOverText);
 
-INCLUDE_RODATA("asm/dh1/nonmatchings/level/level_flow", D_8007B040);
+INCLUDE_RODATA("asm/dh1/nonmatchings/level/level_flow", gWellDoneText);
 
 typedef struct {
     s16 timer;
     s16 gameOver;
 } EndMessage;
 
-void func_80053464(void) {
+void winGame(void) {
     EndMessage *data;
 
     removeTasksByFlags(3);
-    data = createTask(func_80053538, 1, 4)->vals;
-    D_800A2F0C = 7;
-    func_8006A4C4();
-    D_801C1B9E = 100;
-    func_8006A6A8();
+    data = createTask(endMessageTask, 1, 4)->vals;
+    gGameMode = 7;
+    updatePlayerSave();
+    gPlayerSavePercent = 100;
+    storePlayerSave();
     data->timer = 16;
     data->gameOver = 0;
-    func_80052930(1, -1);
+    playMovie(1, -1);
 }
 
-void func_800534E0(void) {
+void loseGame(void) {
     struct Task *task;
     EndMessage *data;
 
-    task = createTask(func_80053538, 1, 4);
-    D_800A2F0C = 8;
+    task = createTask(endMessageTask, 1, 4);
+    gGameMode = 8;
     data = task->vals;
     data->timer = 0x10;
     data->gameOver = 1;
-    func_80052930(2, -1);
+    playMovie(2, -1);
 }
 
-void func_80053538(void) {
+void endMessageTask(void) {
     EndMessage *d = (EndMessage *)gCurTask->vals;
 
     if (d->gameOver != 0) {
-        drawText(160, D_800A33C4 >> 1, D_8007B034, 0x800, 0x400, D_800A2A3C, D_800A2A40);
+        drawText(160, gScreenHeight >> 1, gGameOverText, 0x800, 0x400, gColorRed, gColorDarkRed);
     } else {
-        drawText(160, D_800A33C4 >> 1, D_8007B040, 0x800, 0x400, D_800A2A3C, D_800A2A40);
+        drawText(160, gScreenHeight >> 1, gWellDoneText, 0x800, 0x400, gColorRed, gColorDarkRed);
     }
     if (d->timer != 0) {
         d->timer--;
-    } else if (D_800A33EC != 0 || (d->gameOver != 0 && ((D_800A32AC[0] & 0x40) || (D_800A32AC[0] & 0x800)))) {
-        D_800A30CC = 15;
-        func_80052E18(10);
+    } else if (gMovieDone != 0 || (d->gameOver != 0 && ((gPadMapped[0] & 0x40) || (gPadMapped[0] & 0x800)))) {
+        gMovieFramesLeft = 15;
+        startTransition(10);
         d->timer = -1;
     }
 }
 
-void func_8005366C(void) {
-    RECT rect = D_800A2B1C;
+void showResults(void) {
+    RECT rect = gOffscreenRect;
     struct Task *task;
 
     removeTasksByFlags(3);
-    task = createTask(func_80060370, 1, 0x324);
+    task = createTask(resultsInitTask, 1, 0x324);
     if (task != NULL) {
-        D_800A2F0C = 6;
+        gGameMode = 6;
         ((ResultsScreen *)task->vals)->camAngle = 0;
         ClearImage(&rect, 0, 0, 0);
         DrawSync(0);
-        func_80020D60();
+        renderDigits();
     }
 }
 
-void func_80053710(void) {
+void showHighScores(void) {
     removeTasksByFlags(0xF);
-    createTask(func_800619C8, 1, 0x16);
-    createTask(func_80063D8C, 3, 0xE);
-    D_800A3114 = 2;
-    D_800A2F0C = 6;
+    createTask(highScoreInitTask, 1, 0x16);
+    createTask(spotlightInitTask, 3, 0xE);
+    gScoreScreenOn = 2;
+    gGameMode = 6;
 }

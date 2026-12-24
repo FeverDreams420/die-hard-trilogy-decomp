@@ -5,8 +5,8 @@
 
 #include "common.h"
 
-extern s16 D_800A32CC;
+extern s16 gLevelDone;
 
-void func_8005E260(s16 arg0, s16 seconds);
+void startBombTimer(s16 node, s16 seconds);
 
 #endif /* DH1_LEVEL_BOMB_H */

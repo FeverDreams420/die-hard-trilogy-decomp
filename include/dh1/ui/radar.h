@@ -7,16 +7,16 @@
 #include "psyq/libgte.h"
 #include "dh1/vec.h"
 
-extern s16 D_800A2FE4;
-extern s16 D_800A2FF4;
-extern s16 D_800A327C;
-extern SVECTOR D_800A349C;
-extern MATRIX D_801C0B64;
+extern s16 gScreenCenterX;
+extern s16 gScreenCenterY;
+extern s16 gRadarOn;
+extern SVECTOR gRelPos;
+extern MATRIX gViewMatrix;
 
-void func_8002A194(void);
-void func_8002A270(SVECTOR *pos, s16 color);
+void createRadar(void);
+void addRadarDot(SVECTOR *pos, s16 color);
 s32 distanceXZ(SVECTOR *a, SVECTOR *b);
-s32 func_8002A3C4(SVECTOR *a, SVECTOR *b);
-void func_8002A40C(void);
+s32 manhattanXZ(SVECTOR *a, SVECTOR *b);
+void aimMarkerOpenTask(void);
 
 #endif /* DH1_UI_RADAR_H */

@@ -62,7 +62,7 @@ typedef struct {
 /* One face of a model or of the map. */
 typedef struct {
     SVECTOR *v[4]; /* v[3] is -1 for a triangle */
-    u16 tex; /* offset from D_800A3154 */
+    u16 tex; /* offset from gTexInfo */
     u8 type; /* 0x1F: how it is drawn, 0x80: the last one */
     s8 clut;
 } Face;
@@ -75,7 +75,7 @@ typedef struct {
     u16 flags;
 } ModelFace;
 
-/* A model as the game loads it: func_8003219C puts the vertices after the faces. */
+/* A model as the game loads it: loadModel puts the vertices after the faces. */
 typedef struct {
     SVECTOR *verts;
     s16 nverts;

@@ -34,32 +34,32 @@
 
 extern struct {
     u8 *model;
-} D_801D7184;
-extern u16 D_8008523C[];
-void func_80056A64(void);
+} gModel37;
+extern u16 gShakeAngles[];
+void noiseTask(void);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/object/level_object", D_800851C4);
+INCLUDE_DATA("asm/dh1/nonmatchings/object/level_object", gShedDefs);
 
 INCLUDE_DATA("asm/dh1/nonmatchings/object/level_object", D_800851C8);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/object/level_object", D_8008523C);
-s16 func_8002501C(void *obj, void *model, s16 fade, s32 shadow, Anim *animp);
-void func_8004DA48();
-void func_800514D8(SVECTOR *pos, SVECTOR *rot, s16 type);
+INCLUDE_DATA("asm/dh1/nonmatchings/object/level_object", gShakeAngles);
+s16 drawCharacter(void *obj, void *model, s16 fade, s32 shadow, Anim *animp);
+void createDebris();
+void dropItem(SVECTOR *pos, SVECTOR *rot, s16 type);
 
-INCLUDE_RODATA("asm/dh1/nonmatchings/object/level_object", D_8007B0A4);
+INCLUDE_RODATA("asm/dh1/nonmatchings/object/level_object", gLiftDoorOffsets);
 
-INCLUDE_RODATA("asm/dh1/nonmatchings/object/level_object", D_8007B0B4);
+INCLUDE_RODATA("asm/dh1/nonmatchings/object/level_object", gBossGuardLooks2);
 
-void func_800569DC(void) {
+void createNoiseList(void) {
     struct Task *task;
     NoiseList *p;
     s16 i;
 
-    task = createTask(func_80056A64, 1, 0xF2);
+    task = createTask(noiseTask, 1, 0xF2);
     if (task != NULL) {
-        D_801F7D70 = task;
-        p = D_801F7D70->vals;
+        gNoiseTask = task;
+        p = gNoiseTask->vals;
         for (i = 0; i < 20; i++) {
             p->pos[i].vx = 0;
             p->pos[i].vy = 0;
@@ -71,7 +71,7 @@ void func_800569DC(void) {
     }
 }
 
-void func_80056A64(void) {
+void noiseTask(void) {
     NoiseList *d = (NoiseList *)gCurTask->vals;
     s16 i;
     int unused[4];
@@ -85,8 +85,8 @@ void func_80056A64(void) {
     }
 }
 
-void func_80056ADC(SVECTOR *v, s16 arg1) {
-    NoiseList *p = D_801F7D70->vals;
+void addNoise(SVECTOR *v, s16 loudness) {
+    NoiseList *p = gNoiseTask->vals;
     s16 i;
 
     if (p->count == 20) {
@@ -97,7 +97,7 @@ void func_80056ADC(SVECTOR *v, s16 arg1) {
             p->pos[i].vx = v->vx;
             p->pos[i].vy = v->vy;
             p->pos[i].vz = v->vz;
-            p->loudness[i] = arg1;
+            p->loudness[i] = loudness;
             p->timer[i] = 3;
             p->count++;
             return;
@@ -105,8 +105,8 @@ void func_80056ADC(SVECTOR *v, s16 arg1) {
     }
 }
 
-s16 func_80056B8C(SVECTOR *from, s16 range) {
-    NoiseList *p = D_801F7D70->vals;
+s16 findNoise(SVECTOR *from, s16 range) {
+    NoiseList *p = gNoiseTask->vals;
     s32 best;
     s16 found;
     s16 i;
@@ -134,11 +134,11 @@ typedef struct {
     s16 v[4][2];
 } CellSteps;
 
-extern CellSteps D_8007B0A4;
+extern CellSteps gLiftDoorOffsets;
 
-void func_80056C94(LevelObject *p, s16 arg1, u16 flags) {
-    CellSteps off = D_8007B0A4;
-    s16 open = arg1 - 0x3C;
+void initLift(LevelObject *p, s16 type, u16 flags) {
+    CellSteps off = gLiftDoorOffsets;
+    s16 open = type - 0x3C;
     LevelObject *q;
     LiftDoors *w;
     s16 dx, dz, a, b;
@@ -178,18 +178,18 @@ void func_80056C94(LevelObject *p, s16 arg1, u16 flags) {
     q->box.h = 0x800;
     q->box.d = b;
     q->box.rot.vy = 0;
-    for (i = 0; i < D_800A31DC; i++) {
-        if (D_800A3084[i].type == 3 && D_800A3084[i].id == (s16)(flags & 0xF)) {
-            D_800A3084[i].liftYaw = p->rot.vy;
+    for (i = 0; i < gPathNodeCount; i++) {
+        if (gPathNodes[i].type == 3 && gPathNodes[i].id == (s16)(flags & 0xF)) {
+            gPathNodes[i].liftYaw = p->rot.vy;
             if (open) {
-                D_800A3084[i].liftModel = 1;
+                gPathNodes[i].liftModel = 1;
             } else {
-                D_800A3084[i].liftModel = 0;
+                gPathNodes[i].liftModel = 0;
             }
-            D_800A3084[i].x = p->pos.vx;
-            D_800A3084[i].liftY = p->pos.vy;
-            D_800A3084[i].z = p->pos.vz;
-            D_800A3084[i].object = p - D_800A3564;
+            gPathNodes[i].x = p->pos.vx;
+            gPathNodes[i].liftY = p->pos.vy;
+            gPathNodes[i].z = p->pos.vz;
+            gPathNodes[i].object = p - gLevelObjects;
             break;
         }
     }
@@ -211,14 +211,14 @@ void func_80056C94(LevelObject *p, s16 arg1, u16 flags) {
     w->corner[6].vz = w->corner[7].vz = p->pos.vz + off.v[(side - 1) & 3][1];
     w->corner[4].vy = w->corner[6].vy = p->pos.vy + 0x500;
     w->corner[5].vy = w->corner[7].vy = p->pos.vy;
-    if (D_800A2FFC == 0) {
-        D_800A301C++;
-        D_800A3074++;
+    if (gReuseLevel == 0) {
+        gLevelObjectIndex++;
+        gLevelObjectCount++;
     }
 }
 
-void func_8005704C(void *arg0, void *arg1, GridCell *self) {
-    LevelObject *obj = &D_800A3564[self->object];
+void updateLiftDoors(s32 cellX, s32 cellZ, GridCell *self) {
+    LevelObject *obj = &gLevelObjects[self->object];
     LiftDoors *wall = &obj->part.lift;
     SVECTOR a;
     SVECTOR b;
@@ -228,8 +228,8 @@ void func_8005704C(void *arg0, void *arg1, GridCell *self) {
     s16 dz;
 
     if (obj->part.lift.passable == 0) {
-        func_80042538(&obj->box);
-        func_80042538(&obj[1].box);
+        addDynamicCollider(&obj->box);
+        addDynamicCollider(&obj[1].box);
     }
     f.v[1] = &b;
     f.v[2] = &a;
@@ -265,18 +265,18 @@ void func_8005704C(void *arg0, void *arg1, GridCell *self) {
     f.v[0] = &wall->corner[1];
     f.v[3] = &wall->corner[0];
     if (self->distant == 0) {
-        func_800308F8((Face *)&f);
+        drawNearPanel((Face *)&f);
     } else {
-        func_80030EA4((Face *)&f);
+        drawFarPanel((Face *)&f);
     }
     a.vx = b.vx = wall->corner[2].vx - dx;
     a.vz = b.vz = wall->corner[2].vz - dz;
     f.v[0] = &wall->corner[3];
     f.v[3] = &wall->corner[2];
     if (self->distant == 0) {
-        func_800308F8((Face *)&f);
+        drawNearPanel((Face *)&f);
     } else {
-        func_80030EA4((Face *)&f);
+        drawFarPanel((Face *)&f);
     }
     if (wall->bothSides != 0) {
         a.vx = b.vx = wall->corner[4].vx - dx;
@@ -284,18 +284,18 @@ void func_8005704C(void *arg0, void *arg1, GridCell *self) {
         f.v[0] = &wall->corner[5];
         f.v[3] = &wall->corner[4];
         if (self->distant == 0) {
-            func_800308F8((Face *)&f);
+            drawNearPanel((Face *)&f);
         } else {
-            func_80030EA4((Face *)&f);
+            drawFarPanel((Face *)&f);
         }
         a.vx = b.vx = dx + wall->corner[6].vx;
         a.vz = b.vz = dz + wall->corner[6].vz;
         f.v[0] = &wall->corner[7];
         f.v[3] = &wall->corner[6];
         if (self->distant == 0) {
-            func_800308F8((Face *)&f);
+            drawNearPanel((Face *)&f);
         } else {
-            func_80030EA4((Face *)&f);
+            drawFarPanel((Face *)&f);
         }
     }
 }
@@ -303,13 +303,13 @@ void func_8005704C(void *arg0, void *arg1, GridCell *self) {
 typedef struct {
     s16 v[21];
 } KindLooks;
-extern KindLooks D_8007B0B4;
+extern KindLooks gBossGuardLooks2;
 
-void func_800572F4(SpawnGroup *d) {
+void drawLiftGroup(SpawnGroup *d) {
     s32 c;
     Anim part;
     SVECTOR pos;
-    KindLooks tbl = D_8007B0B4;
+    KindLooks tbl = gBossGuardLooks2;
     SpawnRecord *spawn;
     CharacterLook *e;
     u32 *ot;
@@ -331,8 +331,8 @@ void func_800572F4(SpawnGroup *d) {
     part.noBlend = 0;
     part.headTurn = 0;
     for (i = 0; i < d->count; i++) {
-        spawn = (SpawnRecord *)(D_800A2F1C + d->ids[i] * 0x1C);
-        e = &D_800A30B4[spawn->look];
+        spawn = (SpawnRecord *)(gSpawnRecords + d->ids[i] * 0x1C);
+        e = &gLooks[spawn->look];
         a = spawn->weapon - 1;
         if (a < 0) {
             a = 0;
@@ -344,18 +344,18 @@ void func_800572F4(SpawnGroup *d) {
         part.overlayTex = e->overlayTex;
         part.bodyType = e->bodyType;
         part.unk2E = 0;
-        part.id = D_8007C550[a];
+        part.id = gStandAnims[a];
         d->pos[i].vy = d->body[0].pos.vy;
         if (spawn->kind == 13 || spawn->kind == 14) {
             d->body[1].pos.vy = d->body[0].pos.vy;
-            func_80032344((ModelInst *)&d->body[1], 1);
-        } else if (func_8002501C(&d->pos[i], &d->rot[i], 0xFFF, 0, &part) == 9 && D_800A326C >= 9) {
-            if (D_801C1F00 != 0) {
-                func_80031ED0(&d->pos[i], &d->rot[i], spawn->kind);
+            drawModel((ModelInst *)&d->body[1], 1);
+        } else if (drawCharacter(&d->pos[i], &d->rot[i], 0xFFF, 0, &part) == 9 && gOtz >= 9) {
+            if (gDrawSkeletons != 0) {
+                drawSkeleton(&d->pos[i], &d->rot[i], spawn->kind);
             } else {
-                ot = &gCurOt[D_800A326C];
+                ot = &gCurOt[gOtz];
                 if (ot >= gCurOt && ot < gCurOt + 0x9FF) {
-                    AddPrims(ot, D_800A2FAC + 0x14, D_800A2FAC);
+                    AddPrims(ot, gBodyOt + 0x14, gBodyOt);
                 }
             }
         }
@@ -365,7 +365,7 @@ void func_800572F4(SpawnGroup *d) {
         case 15:
         case 16:
         case 17:
-            e = &D_800A30B4[tbl.v[spawn->kind]];
+            e = &gLooks[tbl.v[spawn->kind]];
             part.headTex = e->headTex;
             part.shirtTex = e->shirtTex;
             part.legsTex = e->legsTex;
@@ -373,20 +373,20 @@ void func_800572F4(SpawnGroup *d) {
             part.overlayTex = e->overlayTex;
             part.bodyType = e->bodyType;
             for (j = 0; j < 5; j++) {
-                c = D_800854C0[((j << 9) + 0x400) & 0xFFF];
-                pos.vx = ((D_800854C0[(j << 9) & 0xFFF] * 3) >> 5) + d->pos[0].vx;
+                c = gSinTable[((j << 9) + 0x400) & 0xFFF];
+                pos.vx = ((gSinTable[(j << 9) & 0xFFF] * 3) >> 5) + d->pos[0].vx;
                 pos.vy = d->body[0].pos.vy;
                 pos.vz = ((c * 3) >> 5) + d->pos[0].vz;
-                if (func_8002501C(&pos, &d->rot[0], 0xFFF, 0, &part) == 9) {
-                    ot = &gCurOt[D_800A326C];
+                if (drawCharacter(&pos, &d->rot[0], 0xFFF, 0, &part) == 9) {
+                    ot = &gCurOt[gOtz];
                     if (ot >= gCurOt && ot < gCurOt + 0x9FF) {
-                        AddPrims(ot, D_800A2FAC + 0x14, D_800A2FAC);
+                        AddPrims(ot, gBodyOt + 0x14, gBodyOt);
                     }
                 }
             }
             break;
         case 1:
-            e = &D_800A30B4[spawn->args[1]];
+            e = &gLooks[spawn->args[1]];
             part.headTex = e->headTex;
             part.shirtTex = e->shirtTex;
             part.legsTex = e->legsTex;
@@ -394,15 +394,15 @@ void func_800572F4(SpawnGroup *d) {
             part.overlayTex = e->overlayTex;
             part.bodyType = e->bodyType;
             r = d->rot[i].vy;
-            sn = D_800854C0[r];
-            cs = D_800854C0[(r + 0x400) & 0xFFF];
+            sn = gSinTable[r];
+            cs = gSinTable[(r + 0x400) & 0xFFF];
             pos.vx = (-(sn << 9) >> 12) + d->pos[i].vx;
             pos.vy = d->body[0].pos.vy;
             pos.vz = ((cs << 9) >> 12) + d->pos[i].vz;
-            if (func_8002501C(&pos, &d->rot[0], 0xFFF, 0, &part) == 9) {
-                ot = &gCurOt[D_800A326C];
+            if (drawCharacter(&pos, &d->rot[0], 0xFFF, 0, &part) == 9) {
+                ot = &gCurOt[gOtz];
                 if (ot >= gCurOt && ot < gCurOt + 0x9FF) {
-                    AddPrims(ot, D_800A2FAC + 0x14, D_800A2FAC);
+                    AddPrims(ot, gBodyOt + 0x14, gBodyOt);
                 }
             }
             break;
@@ -410,25 +410,25 @@ void func_800572F4(SpawnGroup *d) {
     }
 }
 
-void func_80057918(SpawnGroup *p, s16 color) {
+void addExitDots(SpawnGroup *p, s16 color) {
     SVECTOR v;
     s16 a;
     s16 r;
     s32 dx, dz;
 
-    func_8002A270(&p->center, color);
+    addRadarDot(&p->center, color);
     for (a = 0; a < 0x1000; a += 0x80) {
         r = p->radius;
-        dx = D_800854C0[a & 0xFFF] * r;
-        dz = D_800854C0[(a + 0x400) & 0xFFF] * r;
+        dx = gSinTable[a & 0xFFF] * r;
+        dz = gSinTable[(a + 0x400) & 0xFFF] * r;
         v.vx = (dx >> 12) + p->center.vx;
         v.vy = p->center.vy;
         v.vz = p->center.vz - (dz >> 12);
-        func_8002A270(&v, (p->radius >> 7) + 7);
+        addRadarDot(&v, (p->radius >> 7) + 7);
     }
 }
 
-void func_80057A10(void) {
+void liftTask(void) {
     SpawnGroup *d = (SpawnGroup *)gCurTask->vals;
     Actor *player;
     struct Task *self;
@@ -442,62 +442,62 @@ void func_80057A10(void) {
     s16 i;
 
     PushMatrix();
-    SetRotMatrix(&D_801C0B64);
-    SetTransMatrix(&D_801C0B64);
-    D_800A326C = RotTransPers((SVECTOR *)d, &xy, (s32 *)&D_800A2EFC, &D_800A3394) >> 1;
+    SetRotMatrix(&gViewMatrix);
+    SetTransMatrix(&gViewMatrix);
+    gOtz = RotTransPers((SVECTOR *)d, &xy, (s32 *)&gGteP, &gGteFlag) >> 1;
     gCurOt -= 30;
-    if (D_800A326C > D_800A2A22) {
-        func_80032344((ModelInst *)&d->body[0], 1);
+    if (gOtz > gFogStart) {
+        drawModel((ModelInst *)&d->body[0], 1);
     } else {
-        func_80032344((ModelInst *)&d->body[0], 0);
+        drawModel((ModelInst *)&d->body[0], 0);
     }
     gCurOt += 30;
     PopMatrix();
     d->radius = (d->radius + 0x80) & 0x7FF;
     switch (d->state) {
     case 0:
-        func_800572F4(d);
+        drawLiftGroup(d);
         d->body[0].pos.vy = d->floorY + d->height;
         d->height += d->speed;
         vol = lerp12(0x400, 0x480, d->height < 0 ? -d->height : d->height);
-        vpan = func_800508F0(&d->body[0].pos);
-        pan = func_80050974(&d->body[0].pos, 0x3FFF);
+        vpan = getSoundPan(&d->body[0].pos);
+        pan = getSoundVolume(&d->body[0].pos, 0x3FFF);
         setVoicePitch(d->voice, vol);
-        func_80050158(d->voice, pan, vpan);
+        setVoiceVolume(d->voice, pan, vpan);
         if (d->height == 0) {
             d->state++;
             d->doors->width = 0x1F;
             stopVoice(d->voice);
             params[0] = 0x17;
-            params[1] = func_80050974(&d->body[0].pos, 0x3FFF);
-            params[2] = func_800508F0(&d->body[0].pos) * 4;
+            params[1] = getSoundVolume(&d->body[0].pos, 0x3FFF);
+            params[2] = getSoundPan(&d->body[0].pos) * 4;
             params[3] = 0x400;
             params[4] = 0;
             params[5] = 0;
-            d->voice = func_8004FB78(params);
+            d->voice = playSound(params);
             params[0] = 0x18;
-            params[1] = func_80050974(&d->body[0].pos, 0x3FFF);
-            params[2] = func_800508F0(&d->body[0].pos) * 4;
+            params[1] = getSoundVolume(&d->body[0].pos, 0x3FFF);
+            params[2] = getSoundPan(&d->body[0].pos) * 4;
             params[3] = 0x400;
             params[4] = 0;
             params[5] = 0;
-            d->voice = func_8004FB78(params);
+            d->voice = playSound(params);
         }
         if (d->isExit != 0) {
-            func_80057918(d, 6);
+            addExitDots(d, 6);
         }
         break;
     case 1:
-        func_800572F4(d);
+        drawLiftGroup(d);
         d->body[0].pos.vy = d->floorY;
         d->doors->width--;
         d->height++;
         if (d->isExit != 0) {
-            func_80057918(d, 6);
+            addExitDots(d, 6);
         }
         if (d->height == 0x20) {
             if (d->isExit == 0) {
-                func_8003D280();
+                spawnGroup();
             } else {
                 d->doors->passable = -1;
             }
@@ -506,7 +506,7 @@ void func_80057A10(void) {
             d->doors->width = 0;
             big = 0;
             for (i = 0; i < d->count; i++) {
-                switch (D_800A2F1C[d->ids[i] * 0x1C]) {
+                switch (gSpawnRecords[d->ids[i] * 0x1C]) {
                 case 0:
                 case 4:
                 case 13:
@@ -530,13 +530,13 @@ void func_80057A10(void) {
             } else {
                 break;
             }
-            params[1] = func_80050974((SVECTOR *)d, 0x3FFF);
-            params[2] = func_800508F0((SVECTOR *)d) * 4;
+            params[1] = getSoundVolume((SVECTOR *)d, 0x3FFF);
+            params[2] = getSoundPan((SVECTOR *)d) * 4;
             params[3] = (s16)randRange(0x100) + 0x380;
             params[4] = 0;
             params[5] = 1;
-            params[3] += D_801C1EF0.voicePitch;
-            func_8004FB78(params);
+            params[3] += gCheats.voicePitch;
+            playSound(params);
         }
         break;
     case 2:
@@ -545,20 +545,20 @@ void func_80057A10(void) {
                 d->height = 0;
                 d->state++;
                 params[0] = 0x18;
-                params[1] = func_80050974(&d->body[0].pos, 0x3FFF);
-                params[2] = func_800508F0(&d->body[0].pos) * 4;
+                params[1] = getSoundVolume(&d->body[0].pos, 0x3FFF);
+                params[2] = getSoundPan(&d->body[0].pos) * 4;
                 params[3] = 0x400;
                 params[4] = 0;
                 params[5] = 0;
-                d->voice = func_8004FB78(params);
+                d->voice = playSound(params);
             }
             break;
         }
-        func_80057918(d, 4);
-        func_800572F4(d);
-        if (D_800A32CC == 0) {
-            if (D_801F7D50.task != NULL) {
-                player = (Actor *)D_801F7D50.task->vals;
+        addExitDots(d, 4);
+        drawLiftGroup(d);
+        if (gLevelDone == 0) {
+            if (gPlayerTask.task != NULL) {
+                player = (Actor *)gPlayerTask.task->vals;
                 xy = distanceXZ(&player->pos, (SVECTOR *)d);
                 if ((u32)xy < 0x200) {
                     params[0] = 0x28;
@@ -567,8 +567,8 @@ void func_80057A10(void) {
                     params[3] = 0x400;
                     params[4] = 0;
                     params[5] = 1;
-                    params[3] += D_801C1EF0.voicePitch;
-                    d->voice = func_8004FB78(params);
+                    params[3] += gCheats.voicePitch;
+                    d->voice = playSound(params);
                     d->height = 0;
                     d->ids[1] = 0;
                     d->state++;
@@ -579,76 +579,76 @@ void func_80057A10(void) {
                     d->rot[1].vx = 0;
                     d->rot[1].vy = player->rot.vy;
                     d->rot[1].vz = 0;
-                    D_801D2068.status.weapon = player->weapon;
-                    D_801D2068.status.health = player->health;
-                    D_801D2068.status.ammo = player->ammo;
-                    D_801D2068.status.armour = player->armour;
-                    D_801D2068.status.grenades[0] = player->grenades[0];
-                    D_801D2068.status.grenades[1] = player->grenades[1];
+                    gGameState.status.weapon = player->weapon;
+                    gGameState.status.health = player->health;
+                    gGameState.status.ammo = player->ammo;
+                    gGameState.status.armour = player->armour;
+                    gGameState.status.grenades[0] = player->grenades[0];
+                    gGameState.status.grenades[1] = player->grenades[1];
                     self = gCurTask;
-                    D_801D2068.status.grenades[2] = player->grenades[2];
-                    gCurTask = D_801F7D50.task;
+                    gGameState.status.grenades[2] = player->grenades[2];
+                    gCurTask = gPlayerTask.task;
                     removeCurrentTask();
                     gCurTask = self;
-                    D_801F7D50.task = NULL;
-                    D_800A3174 = 0;
-                    D_800A32CC = -1;
+                    gPlayerTask.task = NULL;
+                    gCameraFollows = 0;
+                    gLevelDone = -1;
                 }
             }
         } else if ((++d->height & 0xF) == 3) {
             d->center.vy += 0x400;
-            func_80060A80((SVECTOR *)d, 0, 0);
+            createSmokePuff((SVECTOR *)d, 0, 0);
             d->center.vy -= 0x400;
         }
         break;
     case 3:
         if (d->isExit != 0) {
-            func_800572F4(d);
+            drawLiftGroup(d);
         }
         d->doors->width++;
         if (++d->height == 0x20) {
             d->state++;
             d->doors->width = 0x1F;
             params[0] = 0x16;
-            params[1] = func_80050974(&d->body[0].pos, 0x3FFF);
-            params[2] = func_800508F0(&d->body[0].pos) * 4;
+            params[1] = getSoundVolume(&d->body[0].pos, 0x3FFF);
+            params[2] = getSoundPan(&d->body[0].pos) * 4;
             params[3] = 0x200;
             params[4] = 0;
             params[5] = 0;
-            d->voice = func_8004FB78(params);
+            d->voice = playSound(params);
         }
         break;
     case 4:
         vol = lerp12(0x400, 0x480, d->height < 0 ? -d->height : d->height);
-        vpan = func_800508F0(&d->body[0].pos);
-        pan = func_80050974(&d->body[0].pos, 0x3FFF);
+        vpan = getSoundPan(&d->body[0].pos);
+        pan = getSoundVolume(&d->body[0].pos, 0x3FFF);
         setVoicePitch(d->voice, vol);
-        func_80050158(d->voice, pan, vpan);
+        setVoiceVolume(d->voice, pan, vpan);
         if (d->isExit != 0) {
-            func_800572F4(d);
+            drawLiftGroup(d);
         }
         d->body[0].pos.vy = d->floorY + d->height;
         d->height -= d->speed;
         if (d->height == d->startHeight) {
             stopVoice(d->voice);
             d->state = 0;
-            D_800A3084[d->node].liftBusy = 0;
+            gPathNodes[d->node].liftBusy = 0;
             removeCurrentTask();
-            D_800A344C--;
+            gLiftsMoving--;
         }
         break;
     }
 }
 
-INCLUDE_RODATA("asm/dh1/nonmatchings/object/level_object", D_8007B18C);
+INCLUDE_RODATA("asm/dh1/nonmatchings/object/level_object", gPickupModels);
 
 typedef struct {
     s16 v[5];
 } ModelIds;
-extern ModelIds D_8007B18C;
+extern ModelIds gPickupModels;
 
-void func_800582A0(LevelObject *obj, s16 type, s16 arg2) {
-    ModelIds models = D_8007B18C;
+void initPickup(LevelObject *obj, s16 type, s16 flags) {
+    ModelIds models = gPickupModels;
 
     obj->rot.vx = 0;
     obj->rot.vy = randRange(0x1000);
@@ -663,28 +663,28 @@ void func_800582A0(LevelObject *obj, s16 type, s16 arg2) {
     obj->box.y = obj->pos.vy;
     obj->box.z = obj->pos.vz;
     obj->box.rot.vy = obj->rot.vy;
-    obj->model = D_801D70F0[models.v[type - 66]];
-    obj->part.pickup.item = arg2 & 0x1F;
-    obj->part.pickup.event = arg2 >> 5;
+    obj->model = gModels[models.v[type - 66]];
+    obj->part.pickup.item = flags & 0x1F;
+    obj->part.pickup.event = flags >> 5;
     obj->part.pickup.model = models.v[type - 66];
 }
 
-extern void func_800514D8();
+extern void dropItem();
 
-void func_800583AC(void *arg0, void *arg1, GridCell *self) {
-    LevelObject *obj = &D_800A3564[self->object];
+void updatePickup(s32 cellX, s32 cellZ, GridCell *self) {
+    LevelObject *obj = &gLevelObjects[self->object];
     SVECTOR *target;
 
     if (obj->active != 0) {
         obj->box.rot.vy = obj->rot.vy = (obj->rot.vy + 0x10) & 0xFFF;
-        func_80032344((ModelInst *)obj, 1);
-        if (D_801F7D50.task != NULL) {
-            target = (SVECTOR *)D_801F7D50.task->vals;
+        drawModel((ModelInst *)obj, 1);
+        if (gPlayerTask.task != NULL) {
+            target = (SVECTOR *)gPlayerTask.task->vals;
             if (distanceXZ((SVECTOR *)obj, target) < 0x180 && target->vy - obj->pos.vy < 0x200) {
-                func_8004DE24((ModelInst *)obj, 0x50);
-                func_800514D8(obj, &obj->rot.vx, obj->part.pickup.item);
+                shatterModel((ModelInst *)obj, 0x50);
+                dropItem(obj, &obj->rot.vx, obj->part.pickup.item);
                 if (obj->part.pickup.event != 0) {
-                    D_800A61D0[obj->part.pickup.event] = -1;
+                    gPickupEvents[obj->part.pickup.event] = -1;
                 }
                 obj->active = 0;
             }
@@ -692,7 +692,7 @@ void func_800583AC(void *arg0, void *arg1, GridCell *self) {
     }
 }
 
-void func_800584A4(LevelObject *obj) {
+void initDebrisSource(LevelObject *obj) {
     obj->rot.vx = 0;
     obj->pos.vx = (obj->pos.vx & ~0x1FF) + 0x100;
     obj->pos.vz = (obj->pos.vz & ~0x1FF) + 0x100;
@@ -701,32 +701,32 @@ void func_800584A4(LevelObject *obj) {
     obj->scale.vx = 0x1000;
     obj->scale.vy = 0x1000;
     obj->scale.vz = 0x1000;
-    obj->model = D_801D7184.model;
+    obj->model = gModel37.model;
     obj->part.timer = 1;
 }
 
-void func_80058520(void *arg0, void *arg1, GridCell *self) {
-    LevelObject *obj = &D_800A3564[self->object];
+void updateDebrisSource(s32 cellX, s32 cellZ, GridCell *self) {
+    LevelObject *obj = &gLevelObjects[self->object];
 
     if (--obj->part.timer <= 0) {
         obj->rot.vy += 0x20;
-        func_8004DA48(obj, &obj->rot.vx, 0x25, 0, 0x40, 0, 0x1000, 0x10, (s16)randRange(0x200));
+        createDebris(obj, &obj->rot.vx, 0x25, 0, 0x40, 0, 0x1000, 0x10, (s16)randRange(0x200));
         obj->part.timer = 10;
     }
 }
 
-void func_800585D4(void) {
+void placePickupTask(void) {
     Actor *src = (Actor *)gCurTask->vals;
     LevelObject *obj;
     GridCell *cell;
     s16 gx, gz;
 
-    gx = (src->pos.vx >> 9) + D_800A79F0.x;
-    gz = (src->pos.vz >> 9) + D_800A79F0.z;
-    cell = D_800A79F0.cells + D_800A79F0.w * gz + gx;
-    cell->handler = func_800583AC;
-    cell->object = D_800A3074;
-    obj = &D_800A3564[D_800A3074];
+    gx = (src->pos.vx >> 9) + gGrid.x;
+    gz = (src->pos.vz >> 9) + gGrid.z;
+    cell = gGrid.cells + gGrid.w * gz + gx;
+    cell->handler = updatePickup;
+    cell->object = gLevelObjectCount;
+    obj = &gLevelObjects[gLevelObjectCount];
     obj->active = -1;
     obj->pos.vx = src->pos.vx;
     obj->pos.vy = src->pos.vy;
@@ -737,7 +737,7 @@ void func_800585D4(void) {
     obj->scale.vx = 0x1000;
     obj->scale.vy = 0x1000;
     obj->scale.vz = 0x1000;
-    obj->model = D_801D70F0[38];
+    obj->model = gModels[38];
     obj->box.x = obj->pos.vx;
     obj->box.y = obj->pos.vy;
     obj->box.w = 0x100;
@@ -749,12 +749,12 @@ void func_800585D4(void) {
     obj->box.z = obj->pos.vz;
     obj->box.rot.vy = obj->rot.vy;
     obj->part.pickup.item = src->drop;
-    D_800A3074++;
-    func_8003D8EC(src, -1);
+    gLevelObjectCount++;
+    removeActor(src, -1);
     removeCurrentTask();
 }
 
-void func_80058788(void) {
+void removePlacedPickups(void) {
     s16 i;
     s16 count;
     LevelObject *obj;
@@ -763,19 +763,19 @@ void func_80058788(void) {
     s16 row;
 
     count = 0;
-    for (i = 0; i < D_800A3074; i++) {
-        obj = &D_800A3564[i];
+    for (i = 0; i < gLevelObjectCount; i++) {
+        obj = &gLevelObjects[i];
         if (obj->type == 0xFF00) {
-            col = (obj->pos.vx >> 9) + D_800A79F0.x;
-            row = (obj->pos.vz >> 9) + D_800A79F0.z;
+            col = (obj->pos.vx >> 9) + gGrid.x;
+            row = (obj->pos.vz >> 9) + gGrid.z;
             count++;
-            cell = D_800A79F0.cells + D_800A79F0.w * row + col;
+            cell = gGrid.cells + gGrid.w * row + col;
             cell->handler = 0;
             cell->object = 0;
             obj->active = 0;
         }
     }
-    D_800A3074 -= count;
+    gLevelObjectCount -= count;
 }
 
 typedef struct {
@@ -785,12 +785,12 @@ typedef struct {
     s16 height;
 } ShedDef;
 
-extern ShedDef D_800851C4[];
+extern ShedDef gShedDefs[];
 
-void func_80058898(LevelObject *obj, s16 type) {
+void initShedObject(LevelObject *obj, s16 type) {
     s16 idx = type - 72;
-    s16 model = D_800851C4[idx].model;
-    s16 animModel = D_800851C4[idx].shedModel;
+    s16 model = gShedDefs[idx].model;
+    s16 animModel = gShedDefs[idx].shedModel;
     ShedFaces *anim;
     s16 i;
 
@@ -800,20 +800,20 @@ void func_80058898(LevelObject *obj, s16 type) {
     obj->scale.vz = 0x1000;
     obj->scale.vy = 0x1000;
     obj->scale.vx = 0x1000;
-    obj->model = D_801D70F0[model];
+    obj->model = gModels[model];
     obj->box.x = obj->pos.vx;
     obj->box.y = obj->pos.vy;
     obj->box.w = 0x80;
     obj->box.z = obj->pos.vz;
-    obj->box.h = D_800851C4[idx].height;
+    obj->box.h = gShedDefs[idx].height;
     obj->box.d = 0x80;
     obj->box.damage = 0;
     obj->part.shed.timer = 0;
     obj->part.shed.shake = 0;
     anim = &obj->part.shed;
     if (animModel != -1) {
-        anim->model = D_801D70F0[animModel];
-        anim->left = anim->count = D_800851C4[idx].frames;
+        anim->model = gModels[animModel];
+        anim->left = anim->count = gShedDefs[idx].frames;
         anim->hasFaces = -1;
         for (i = 0; i < anim->count; i++) {
             anim->used[i] = 1;
@@ -826,8 +826,8 @@ void func_80058898(LevelObject *obj, s16 type) {
     }
 }
 
-void func_800589E8(void *arg0, void *arg1, GridCell *self) {
-    LevelObject *obj = &D_800A3564[self->object];
+void updateShedObject(s32 cellX, s32 cellZ, GridCell *self) {
+    LevelObject *obj = &gLevelObjects[self->object];
     ShedFaces *faces = &(obj)->part.shed;
     ModelFace *f;
     s32 params[6];
@@ -837,23 +837,23 @@ void func_800589E8(void *arg0, void *arg1, GridCell *self) {
         return;
     }
     if (obj->box.damage != 0) {
-        func_8003516C(obj);
-        if (D_801C1EFC != 0) {
+        shedFace(obj);
+        if (gCheatNoisyObjects != 0) {
             params[0] = 0x2B;
-            params[1] = func_80050974((SVECTOR *)obj, 0x3FFF);
-            params[2] = func_800508F0((SVECTOR *)obj) * 4;
+            params[1] = getSoundVolume((SVECTOR *)obj, 0x3FFF);
+            params[2] = getSoundPan((SVECTOR *)obj) * 4;
             params[3] = 0x500;
             params[4] = 0;
             params[5] = 0;
-            func_8004FB78(params);
+            playSound(params);
         }
     }
     obj->box.damage = 0;
     obj->box.rot.vy = obj->rot.vy;
-    func_80042538(&obj->box);
-    func_80032344((ModelInst *)obj, 1);
+    addDynamicCollider(&obj->box);
+    drawModel((ModelInst *)obj, 1);
     if (faces->shake != 0) {
-        obj->rot.vx = D_8008523C[faces->shake];
+        obj->rot.vx = gShakeAngles[faces->shake];
         obj->rot.vy += 0x10;
         faces->shake--;
     }
@@ -863,19 +863,19 @@ void func_800589E8(void *arg0, void *arg1, GridCell *self) {
     if (faces->timer != 0) {
         faces->timer--;
     }
-    SetRotMatrix(&D_801FB868);
-    SetTransMatrix(&D_801FB868);
+    SetRotMatrix(&gTempMatrix);
+    SetTransMatrix(&gTempMatrix);
     f = ((Model *)faces->model)->faces;
     for (i = 0; i < faces->count; i++, f++) {
         if (faces->used[i] != 0) {
-            D_8007FF9C[f->flags & 0x1F](f);
+            gFarFaceFuncs[f->flags & 0x1F](f);
         }
     }
-    SetRotMatrix(&D_801C0B64);
-    SetTransMatrix(&D_801C0B64);
+    SetRotMatrix(&gViewMatrix);
+    SetTransMatrix(&gViewMatrix);
 }
 
-void func_80058C04(LevelObject *obj, s16 type, s16 flags) {
+void initLamp(LevelObject *obj, s16 type, s16 flags) {
     s16 idx;
     s16 on;
     s16 dir;
@@ -886,14 +886,14 @@ void func_80058C04(LevelObject *obj, s16 type, s16 flags) {
     dir = (flags & 0xC0) << 4;
     idx = type - 0x30;
     glow = &obj->part.lamp;
-    obj->pos.vy += D_80080A18[D_800A307C];
+    obj->pos.vy += gLevelFloorY[gLevel];
     obj->rot.vz = 0;
     obj->rot.vy = 0;
     obj->rot.vx = 0;
     obj->scale.vz = 0x1000;
     obj->scale.vy = 0x1000;
     obj->scale.vx = 0x1000;
-    obj->model = D_801D70F0[idx];
+    obj->model = gModels[idx];
     obj->box.x = obj->pos.vx;
     obj->box.y = obj->pos.vy - 0x180;
     obj->box.z = obj->pos.vz;
@@ -950,7 +950,7 @@ void func_80058C04(LevelObject *obj, s16 type, s16 flags) {
         glow->g = 0x40;
         glow->b = 0x10;
         glow->size = 0x4000;
-        obj->model = D_801D70F0[62];
+        obj->model = gModels[62];
         obj->rot.vy = dir;
         glow->state = 999;
         break;
@@ -959,7 +959,7 @@ void func_80058C04(LevelObject *obj, s16 type, s16 flags) {
         glow->g = 0x40;
         glow->b = 0x10;
         glow->size = 0x4000;
-        obj->model = D_801D70F0[63];
+        obj->model = gModels[63];
         obj->rot.vy = dir;
         glow->state = 999;
         break;
@@ -968,24 +968,24 @@ void func_80058C04(LevelObject *obj, s16 type, s16 flags) {
         glow->g = 0x10;
         glow->b = 0x10;
         glow->size = 0x4000;
-        obj->model = D_801D70F0[64];
+        obj->model = gModels[64];
         obj->rot.vy = dir;
         glow->state = 999;
         break;
     }
 }
 
-extern u8 *D_801D7084[];
-extern u8 *D_801D70B8[];
+extern u8 *gSpinnerModels[];
+extern u8 *gSolidPropModels[];
 
-INCLUDE_DATA("asm/dh1/nonmatchings/object/level_object", D_80085250);
+INCLUDE_DATA("asm/dh1/nonmatchings/object/level_object", gTableTips);
 
 INCLUDE_DATA("asm/dh1/nonmatchings/object/level_object", D_80085254);
 
-extern void *D_800A3154;
+extern void *gTexInfo;
 
-void func_80058E74(void *arg0, void *arg1, GridCell *self) {
-    LevelObject *obj = &D_800A3564[self->object];
+void updateLamp(s32 cellX, s32 cellZ, GridCell *self) {
+    LevelObject *obj = &gLevelObjects[self->object];
     Lamp *q = (Lamp *)&obj->part.lamp.phase;
     HalfUvFT4Tp *prim;
     SVECTOR v;
@@ -1043,26 +1043,26 @@ void func_80058E74(void *arg0, void *arg1, GridCell *self) {
         v.vy = 0;
         break;
     }
-    func_80032344((ModelInst *)obj, 1);
-    SetRotMatrix(&D_801FB868);
-    SetTransMatrix(&D_801FB868);
+    drawModel((ModelInst *)obj, 1);
+    SetRotMatrix(&gTempMatrix);
+    SetTransMatrix(&gTempMatrix);
     prim = gNextPrim;
-    z = RotTransPers(&v, (s32 *)sxy, &D_800A2EFC, &D_800A3394) >> 1;
-    D_800A326C = z - 20;
-    if (D_800A326C > 8 && D_800A326C < 0x600) {
+    z = RotTransPers(&v, (s32 *)sxy, &gGteP, &gGteFlag) >> 1;
+    gOtz = z - 20;
+    if (gOtz > 8 && gOtz < 0x600) {
         r = q->r;
         g = q->g;
         b = q->b;
         if (q->flicker != 0) {
             k = randRange(0x200);
             m = (u16)q->size - 0x100;
-            size = (s16)(k + m) / D_800A326C;
+            size = (s16)(k + m) / gOtz;
             g = lerp12(0x10, 0x40, (s16)randRange(0x1000));
         } else {
-            size = q->size / D_800A326C;
+            size = q->size / gOtz;
         }
-        if (D_800A326C > D_800A2A22) {
-            c = (0x100 - (D_800A326C - D_800A2A22)) >> 1;
+        if (gOtz > gFogStart) {
+            c = (0x100 - (gOtz - gFogStart)) >> 1;
             if (c > 0x80) {
                 c = 0x80;
             }
@@ -1081,8 +1081,8 @@ void func_80058E74(void *arg0, void *arg1, GridCell *self) {
             p.vx = sxy[0];
             p.vz = sxy[1];
             a = -angleXZ(&v, &p) + 0x200;
-            sn = (size * D_800854C0[a & 0xFFF]) >> 12;
-            cs = (size * D_800854C0[(a + 0x400) & 0xFFF]) >> 12;
+            sn = (size * gSinTable[a & 0xFFF]) >> 12;
+            cs = (size * gSinTable[(a + 0x400) & 0xFFF]) >> 12;
             prim->x0 = sxy[0] - cs;
             prim->y0 = sn + sxy[1];
             prim->x1 = sn + sxy[0];
@@ -1091,7 +1091,7 @@ void func_80058E74(void *arg0, void *arg1, GridCell *self) {
             prim->y2 = sxy[1] - cs;
             prim->x3 = cs + sxy[0];
             prim->y3 = sxy[1] - sn;
-            tex = (u8 *)D_800A3154 + 0xC34;
+            tex = (u8 *)gTexInfo + 0xC34;
             *(u32 *)&prim->uv0 = *(u32 *)(tex + 0);
             prim->uvt1 = *(u32 *)(tex + 0x14);
             prim->uv2 = *(u16 *)(tex + 8);
@@ -1103,7 +1103,7 @@ void func_80058E74(void *arg0, void *arg1, GridCell *self) {
             prim->b0 = b;
             prim->uv3 = u3;
             prim->code = (prim->code & ~1) | 2;
-            ot = &gCurOt[D_800A326C];
+            ot = &gCurOt[gOtz];
             if (ot >= gCurOt && ot < gCurOt + 0x9FF) {
                 AddPrim(ot, prim);
             }
@@ -1112,17 +1112,17 @@ void func_80058E74(void *arg0, void *arg1, GridCell *self) {
     }
     gNextPrim = prim;
     q->phase += 0x10;
-    SetRotMatrix(&D_801C0B64);
-    SetTransMatrix(&D_801C0B64);
+    SetRotMatrix(&gViewMatrix);
+    SetTransMatrix(&gViewMatrix);
 }
 
-void func_8005942C(LevelObject *obj, s16 idx, s32 angle) {
+void initSpinner(LevelObject *obj, s16 idx, s32 angle) {
     s16 speed;
     s32 off;
 
     angle *= 64;
     obj->pos.vy = angle;
-    off = D_80080A18[D_800A307C];
+    off = gLevelFloorY[gLevel];
     obj->rot.vz = 0;
     obj->rot.vy = 0;
     obj->rot.vx = 0;
@@ -1130,7 +1130,7 @@ void func_8005942C(LevelObject *obj, s16 idx, s32 angle) {
     obj->scale.vy = 0x1000;
     obj->scale.vx = 0x1000;
     obj->pos.vy = angle + off;
-    obj->model = D_801D7084[idx];
+    obj->model = gSpinnerModels[idx];
     speed = randRange(16) + 48;
     if ((s16)randRange(2)) {
         speed = -speed;
@@ -1138,14 +1138,14 @@ void func_8005942C(LevelObject *obj, s16 idx, s32 angle) {
     obj->part.spin = speed;
 }
 
-void func_800594E4(void *arg0, void *arg1, GridCell *self) {
-    LevelObject *obj = &D_800A3564[self->object];
+void updateSpinner(s32 cellX, s32 cellZ, GridCell *self) {
+    LevelObject *obj = &gLevelObjects[self->object];
 
     obj->rot.vy = (obj->rot.vy + obj->part.spin) & 0xFFF;
-    func_80032344((ModelInst *)obj, 1);
+    drawModel((ModelInst *)obj, 1);
 }
 
-void func_80059540(LevelObject *obj, s16 idx, s16 arg) {
+void initTable(LevelObject *obj, s16 idx, s16 arg) {
     s16 models[5] = { 0x0C, 0x4E, 0x4F, 0x50, 0x51 };
     s16 angle = arg & 7;
 
@@ -1163,7 +1163,7 @@ void func_80059540(LevelObject *obj, s16 idx, s16 arg) {
     obj->box.y = obj->pos.vy;
     obj->box.z = obj->pos.vz;
     obj->box.rot.vy = obj->rot.vy;
-    obj->model = D_801D70F0[models[arg >> 3]];
+    obj->model = gModels[models[arg >> 3]];
     obj->part.table.model = models[arg >> 3];
     obj->part.table.state = 0;
     obj->part.table.homeY = obj->pos.vy;
@@ -1177,10 +1177,10 @@ void func_80059540(LevelObject *obj, s16 idx, s16 arg) {
 typedef struct {
     s16 dx, dz, ang;
 } TableTip;
-extern TableTip D_80085250[][4];
+extern TableTip gTableTips[][4];
 
-void func_8005963C(void *arg0, void *arg1, GridCell *self) {
-    LevelObject *obj = &D_800A3564[self->object];
+void updateTable(s32 cellX, s32 cellZ, GridCell *self) {
+    LevelObject *obj = &gLevelObjects[self->object];
     Table *sub = &obj->part.table;
     s32 params[6];
     SVECTOR unused;
@@ -1194,7 +1194,7 @@ void func_8005963C(void *arg0, void *arg1, GridCell *self) {
     obj->box.push.vx = 0;
     obj->box.push.vy = 0;
     obj->box.push.vz = 0;
-    func_80032344((ModelInst *)obj, 1);
+    drawModel((ModelInst *)obj, 1);
     if (obj->box.damage < 0) {
         obj->box.damage = 0;
     }
@@ -1204,23 +1204,23 @@ void func_8005963C(void *arg0, void *arg1, GridCell *self) {
             break;
         }
         if (obj->box.damage >= 3) {
-            func_8004ACD4((SVECTOR *)obj);
+            createExplosion((SVECTOR *)obj);
             params[0] = (s16)randRange(2) + 16;
-            params[1] = func_80050974((SVECTOR *)obj, 0x3FFF);
-            params[2] = func_800508F0((SVECTOR *)obj) * 4;
+            params[1] = getSoundVolume((SVECTOR *)obj, 0x3FFF);
+            params[2] = getSoundPan((SVECTOR *)obj) * 4;
             params[3] = -1;
             params[4] = 0;
             params[5] = 0;
-            func_8004FB78(params);
-            D_800A2A1A += 10;
-            func_80056ADC((SVECTOR *)obj, 0x1200);
+            playSound(params);
+            gCameraShake += 10;
+            addNoise((SVECTOR *)obj, 0x1200);
             if (sub->wrecked != 0) {
-                func_8004DE24((ModelInst *)obj, 100);
+                shatterModel((ModelInst *)obj, 100);
                 obj->active = 0;
                 break;
             }
-            func_8004DA48(obj, &obj->rot.vx, sub->model, 0, 0x40, 0, 0x1000, 0x20, 0);
-            obj->model = D_801D7184.model;
+            createDebris(obj, &obj->rot.vx, sub->model, 0, 0x40, 0, 0x1000, 0x20, 0);
+            obj->model = gModel37.model;
             obj->scale.vz = 0x4000;
             obj->scale.vy = 0x4000;
             obj->scale.vx = 0x4000;
@@ -1232,18 +1232,18 @@ void func_8005963C(void *arg0, void *arg1, GridCell *self) {
         sub->progress = 0x80;
         sub->speed = 0x80;
         sub->state++;
-        x = D_800A7A20[obj->box.attacker].vel.vx;
+        x = gShots[obj->box.attacker].vel.vx;
         a = x < 0;
         i = a;
-        if (D_800A7A20[obj->box.attacker].vel.vz < 0) {
+        if (gShots[obj->box.attacker].vel.vz < 0) {
             i = a | 2;
         }
-        sub->tippedX = sub->homeX + D_80085250[sub->dir & 3][i].dx;
-        sub->tippedZ = sub->homeZ + D_80085250[sub->dir & 3][i].dz;
+        sub->tippedX = sub->homeX + gTableTips[sub->dir & 3][i].dx;
+        sub->tippedZ = sub->homeZ + gTableTips[sub->dir & 3][i].dz;
         if (sub->dir >= 4) {
-            sub->tilt = -D_80085250[sub->dir & 3][i].ang;
+            sub->tilt = -gTableTips[sub->dir & 3][i].ang;
         } else {
-            sub->tilt = D_80085250[sub->dir & 3][i].ang;
+            sub->tilt = gTableTips[sub->dir & 3][i].ang;
         }
         obj->rot.vz = lerp12(0, sub->tilt, sub->progress);
         a = sub->homeY;
@@ -1275,35 +1275,35 @@ void func_8005963C(void *arg0, void *arg1, GridCell *self) {
         break;
     case 2:
         if (obj->box.damage >= 3) {
-            func_8004ACD4((SVECTOR *)obj);
+            createExplosion((SVECTOR *)obj);
             params[0] = (s16)randRange(2) + 16;
-            params[1] = func_80050974((SVECTOR *)obj, 0x3FFF);
-            params[2] = func_800508F0((SVECTOR *)obj) * 4;
+            params[1] = getSoundVolume((SVECTOR *)obj, 0x3FFF);
+            params[2] = getSoundPan((SVECTOR *)obj) * 4;
             params[3] = -1;
             params[4] = 0;
             params[5] = 0;
-            func_8004FB78(params);
-            D_800A2A1A += 10;
-            func_80056ADC((SVECTOR *)obj, 0x1200);
+            playSound(params);
+            gCameraShake += 10;
+            addNoise((SVECTOR *)obj, 0x1200);
             if (sub->wrecked == 0) {
-                func_8004DA48(obj, &obj->rot.vx, sub->model, 0, 0x40, 0, 0x1000, 0x20, 0);
+                createDebris(obj, &obj->rot.vx, sub->model, 0, 0x40, 0, 0x1000, 0x20, 0);
                 obj->scale.vz = 0x4000;
                 obj->scale.vy = 0x4000;
                 obj->scale.vx = 0x4000;
-                obj->model = D_801D7184.model;
+                obj->model = gModel37.model;
                 obj->part.table.wrecked = 1;
             } else {
-                func_8004DE24((ModelInst *)obj, 100);
+                shatterModel((ModelInst *)obj, 100);
                 obj->active = 0;
             }
         }
         obj->box.damage = 0;
         break;
     }
-    func_80042538(&obj->box);
+    addDynamicCollider(&obj->box);
 }
 
-void func_80059BC4(LevelObject *obj, s16 idx, s32 angle) {
+void initSolidProp(LevelObject *obj, s16 idx, s32 angle) {
     s16 scale[5] = { 0x1800, 0x1000, 0x1000, 0x1000, 0x1800 };
     SVECTOR ofs[5] = {
         { 0x280, 0x80, 0x80, 0 },
@@ -1325,13 +1325,13 @@ void func_80059BC4(LevelObject *obj, s16 idx, s32 angle) {
     obj->box.damage = 0;
     obj->box.rot.vy = obj->rot.vy;
     obj->scale.vx = obj->scale.vy = obj->scale.vz = scale[idx - 0x5D];
-    obj->model = D_801D70B8[idx];
+    obj->model = gSolidPropModels[idx];
 }
 
-void func_80059D64(void *arg0, void *arg1, GridCell *self) {
-    LevelObject *obj = &D_800A3564[self->object];
+void updateSolidProp(s32 cellX, s32 cellZ, GridCell *self) {
+    LevelObject *obj = &gLevelObjects[self->object];
 
-    func_80032344((ModelInst *)obj, 1);
-    func_80042538(&obj->box);
+    drawModel((ModelInst *)obj, 1);
+    addDynamicCollider(&obj->box);
 }
 

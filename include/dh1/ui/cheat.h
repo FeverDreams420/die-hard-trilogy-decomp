@@ -5,9 +5,9 @@
 
 #include "common.h"
 
-extern s16 D_801C1ED4[];
+extern s16 gSwitches[];
 
-void func_80067E20(void);
-s32 func_80067EA0(void);
+void clearCheatKeys(void);
+s32 readCheatKeys(void);
 
 #endif /* DH1_UI_CHEAT_H */

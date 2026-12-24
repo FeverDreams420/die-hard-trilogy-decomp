@@ -46,9 +46,15 @@ nl = "\r\n" if "\r\n" in text else "\n"
 lines = text.split(nl)
 
 ADDR = re.compile(r"(?:func|D|jtbl)_([0-9A-F]{8})$")
+symtext = open(f"config/symbol_addrs.{exe}.txt").read()
+named = {n: int(a, 16) for n, a in re.findall(r"^(\w+) = (0x[0-9A-Fa-f]+);", symtext, re.M)}
+# data symbols: address names, and the variables that have a real name
+DATA_NAME = "|".join(["D_[0-9A-F]{8}", *sorted((n for n in named if re.match(r"g[A-Z]", n)), key=len, reverse=True)])
 
 
 def addr_of(name):
+    if name in named:
+        return named[name]
     m = ADDR.search(name)
     return int(m.group(1), 16) if m else None
 
@@ -118,7 +124,7 @@ while i < len(lines):
     flat = " ".join(block)
     kind, name = "other", None
     fm = re.match(r"^(?!extern\b|typedef\b)[^=;{]*?\b(\w+)\s*\([^;]*?\)[^;=]*\{", flat)
-    dm = re.match(r"^(?!extern\b|typedef\b)[^(=]*?\b(D_[0-9A-F]{8})\b[^=]*=", flat)
+    dm = re.match(rf"^(?!extern\b|typedef\b)[^(=]*?\b({DATA_NAME})\b[^=]*=", flat)
     if dm:
         kind, name = "cdata", dm.group(1)
     elif fm and seen_brace:
@@ -161,13 +167,13 @@ for k, l in enumerate(gl):
 
 # .sdata data written by C functions, from the symbol file tags
 c_sdata = {}
-for name, fn in re.findall(r"^(D_[0-9A-F]{8}) = [^;]*; //[^\n]*\bin C, written by (\w+)", open(f"config/symbol_addrs.{exe}.txt").read(), re.M):
+for name, fn in re.findall(rf"^({DATA_NAME}) = [^;]*; //[^\n]*\bin C, written by (\w+)", symtext, re.M):
     c_sdata[fn] = min(c_sdata.get(fn, 1 << 40), addr_of(name))
 
 # which INCLUDE_ASM functions reach each symbol with a lui pair, and which
 # symbols the C code names (those are variables, not strings)
 hi_users = {}
-SYM = re.compile(r"\b(D_[0-9A-F]{8})\b")
+SYM = re.compile(rf"\b({DATA_NAME})\b")
 c_names = set(SYM.findall(" ".join(l for s in stmts if s["kind"] not in DATA for l in s["lines"])))
 for s in stmts:
     if s["kind"] == "asm":
@@ -202,7 +208,7 @@ for idx, s in enumerate(stmts):
         if jt:
             anchors.append((idx, min(jt), s["name"], False, "rodata"))
         # a short string: a .sdata item only this function reaches, with a lui pair
-        lc = [a for d in re.findall(r"%hi\((D_[0-9A-F]{8})\)", t)
+        lc = [a for d in re.findall(rf"%hi\(({DATA_NAME})\)", t)
               if SDATA <= (a := addr_of(d)) < SDATA_END and hi_users.get(d) == {s["name"]}]
         if lc:
             anchors.append((idx, min(lc), s["name"], False, "sdata"))

@@ -24,17 +24,17 @@ Open it with `wsl -d Ubuntu-24.04 --cd /mnt/c/src/die-hard-trilogy-decomp`, then
 | Check that the toolchain is installed | `bash tools/check-env.sh` |
 | Rerun splat for every EXE in the Makefile | `make split` |
 | Rebuild and compare with the disc | `make check` (prints `OK` and the SHA-1, or the first differing byte) |
-| Show a function's assembly | `bash tools/match.sh asm dh1 func_8004A7C4` |
-| Draft C for it with m2c | `bash tools/match.sh m2c dh1 func_8004A7C4` |
-| Does my C for it match? (one line) | `bash tools/match.sh score dh1 func_8004A7C4` |
-| Side-by-side diff, once | `bash tools/match.sh diff dh1 func_8004A7C4` |
+| Show a function's assembly | `bash tools/match.sh asm dh1 stretchY` |
+| Draft C for it with m2c | `bash tools/match.sh m2c dh1 stretchY` |
+| Does my C for it match? (one line) | `bash tools/match.sh score dh1 stretchY` |
+| Side-by-side diff, once | `bash tools/match.sh diff dh1 stretchY` |
 | Build the NON_MATCHING C versions into `build/nm/` | `make nonmatching` |
-| Diff a function's NON_MATCHING C (see `docs/non-matching.md`) | `bash tools/match.sh nmdiff dh1 func_8004A7C4` |
+| Diff a function's NON_MATCHING C (see `docs/non-matching.md`) | `bash tools/match.sh nmdiff dh1 stretchY` |
 | Rank an EXE's NON_MATCHING functions, closest first (about 2–3 minutes) | `bash tools/rank.sh dh1` (full list in `build/rank_dh1.txt`) |
 | Still-asm functions with a twin elsewhere: C to copy, or a DH2/DH3 pair to match once | `python3 tools/twins.py` (full list in `build/twins.txt`) |
 | Phase 4 compiler matrix over `src/bakeoff/` | `.venv/bin/python tools/bakeoff.py` |
 | One leaf under one setting, next to the original | `.venv/bin/python tools/bakeoff.py --show src/bakeoff/dh1_8004A7C4.c gcc-2.7.2-psx -O2 -G8 2.56` |
-| Live diff that rebuilds when you save the C file (`q` quits) | `bash tools/match.sh watch dh1 func_8004A7C4` |
+| Live diff that rebuilds when you save the C file (`q` quits) | `bash tools/match.sh watch dh1 stretchY` |
 
 ## Reading the `docs/phase2/` lists
 

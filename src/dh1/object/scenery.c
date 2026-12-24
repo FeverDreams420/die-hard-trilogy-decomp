@@ -26,29 +26,29 @@
 #include "dh1/ui/radar.h"
 #include "dh1/ui/text.h"
 
-extern u8 *D_801D7030[];
-void func_80032A68(LevelObject *obj);
-void func_80032FD8(void);
-void func_80033820(void);
+extern u8 *gDoorModels[];
+void breakGlass(LevelObject *obj);
+void glassShardsTask(void);
+void doorSwingTask(void);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/object/scenery", D_80080594);
+INCLUDE_DATA("asm/dh1/nonmatchings/object/scenery", gShardTris);
 
 INCLUDE_DATA("asm/dh1/nonmatchings/object/scenery", D_80080598);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/object/scenery", D_80080614);
+INCLUDE_DATA("asm/dh1/nonmatchings/object/scenery", gDoorPlaces);
 
 INCLUDE_DATA("asm/dh1/nonmatchings/object/scenery", D_80080618);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/object/scenery", D_8008065C);
+INCLUDE_DATA("asm/dh1/nonmatchings/object/scenery", gDoorStarts);
 
 INCLUDE_DATA("asm/dh1/nonmatchings/object/scenery", D_80080660);
 /* This file reads the texture base as a struct field; the other files declare
  * it as a plain pointer. Each form is needed to match (docs/tu-map.md). */
-extern TexBase D_800A3154;
+extern TexBase gTexInfo;
 
-INCLUDE_SDATA("asm/dh1/nonmatchings/object/scenery", D_800A2A88);
+INCLUDE_SDATA("asm/dh1/nonmatchings/object/scenery", gExplosiveModels);
 
-void func_80031ED0(SVECTOR *pos, SVECTOR *rot, s16 color) {
+void drawSkeleton(SVECTOR *pos, SVECTOR *rot, s16 color) {
     LINE_F2 *line = gNextPrim;
     u32 *ot;
     s16 i;
@@ -57,20 +57,20 @@ void func_80031ED0(SVECTOR *pos, SVECTOR *rot, s16 color) {
 
     PushMatrix();
     rot->vy = -rot->vy + 0x800;
-    LoadAverageShort12(pos, &gCameraPos, 0x1000, -0x1000, &D_800A349C);
-    ApplyMatrix(&D_801C0B64, &D_800A349C, &D_801C1EC4);
-    RotMatrix(rot, &D_801FB868);
-    MulMatrix2(&D_801C0B64, &D_801FB868);
-    SetRotMatrix(&D_801FB868);
-    func_80070C9C(&D_801FB868, &D_801C1EC4);
-    SetTransMatrix(&D_801FB868);
+    LoadAverageShort12(pos, &gCameraPos, 0x1000, -0x1000, &gRelPos);
+    ApplyMatrix(&gViewMatrix, &gRelPos, &gTempVec);
+    RotMatrix(rot, &gTempMatrix);
+    MulMatrix2(&gViewMatrix, &gTempMatrix);
+    SetRotMatrix(&gTempMatrix);
+    TransMatrix(&gTempMatrix, &gTempVec);
+    SetTransMatrix(&gTempMatrix);
     rot->vy -= 0x800;
     rot->vy = -rot->vy;
     for (i = 0; i < 26; i += 2) {
-        D_800A326C = RotTransPers(D_800A351C + i, (s32 *)&line->x0, &D_800A2EFC, &D_800A3394) >> 1;
-        D_800A326C = ((RotTransPers(D_800A351C + (i + 1), (s32 *)&line->x1, &D_800A2EFC, &D_800A3394) >> 1) + D_800A326C) >> 1;
-        if (D_800A326C > D_800A2A22) {
-            c = (0x100 - (D_800A326C - D_800A2A22)) >> 1;
+        gOtz = RotTransPers(gJoints + i, (s32 *)&line->x0, &gGteP, &gGteFlag) >> 1;
+        gOtz = ((RotTransPers(gJoints + (i + 1), (s32 *)&line->x1, &gGteP, &gGteFlag) >> 1) + gOtz) >> 1;
+        if (gOtz > gFogStart) {
+            c = (0x100 - (gOtz - gFogStart)) >> 1;
             if (c > 0x7F) {
                 c = 0x7F;
             }
@@ -102,7 +102,7 @@ void func_80031ED0(SVECTOR *pos, SVECTOR *rot, s16 color) {
                 line->b0 = 0;
                 break;
             }
-            ot = gCurOt + D_800A326C;
+            ot = gCurOt + gOtz;
             if (ot >= gCurOt && ot < gCurOt + 0x9FF) {
                 AddPrim(ot, line++);
             }
@@ -112,7 +112,7 @@ void func_80031ED0(SVECTOR *pos, SVECTOR *rot, s16 color) {
     PopMatrix();
 }
 
-void *func_8003219C(void *src, void *dst) {
+void *loadModel(void *src, void *dst) {
     ModelFile *m = src;
     Model *out = dst;
     ModelFace *f;
@@ -146,36 +146,36 @@ void *func_8003219C(void *src, void *dst) {
         }
         f->flags |= 0x300;
         f->tex *= 44;
-        D_801D72F0[f->flags & 0x1F]++;
+        gFaceTypeCounts[f->flags & 0x1F]++;
         f++;
         sf++;
     }
     sv = (SVECTOR *)sf;
     while (nv--) {
         *v = *sv;
-        v->pad = angleXZ(v, &D_800A2A10);
+        v->pad = angleXZ(v, &gZeroVec);
         v++;
         sv++;
     }
     return v;
 }
 
-s32 func_80032344(ModelInst *obj, s16 mode) {
+s32 drawModel(ModelInst *obj, s16 mode) {
     ModelFace *f = ((Model *)obj->data)->faces;
     s16 xy[2];
 
     PushMatrix();
-    LoadAverageShort12(&obj->pos, &gCameraPos, 0x1000, -0x1000, &D_800A349C);
-    ApplyMatrix(&D_801C0B64, &D_800A349C, &D_801C1EC4);
-    RotMatrix(&obj->rot, &D_801FB868);
-    ScaleMatrix(&D_801FB868, &obj->scale);
-    MulMatrix2(&D_801C0B64, &D_801FB868);
-    SetRotMatrix(&D_801FB868);
-    func_80070C9C(&D_801FB868, &D_801C1EC4);
-    SetTransMatrix(&D_801FB868);
-    if (mode != 2 || D_800A3224 == 0) {
-        D_800A326C = RotTransPers(&D_800A2A10, (s32 *)xy, &D_800A2EFC, &D_800A3394) >> 1;
-        if ((u32)(D_800A326C - 0x20) >= 0x960 || (u16)(xy[0] + 0x8C) >= 0x259 || (u16)(xy[1] + 0x50) >= 0x245) {
+    LoadAverageShort12(&obj->pos, &gCameraPos, 0x1000, -0x1000, &gRelPos);
+    ApplyMatrix(&gViewMatrix, &gRelPos, &gTempVec);
+    RotMatrix(&obj->rot, &gTempMatrix);
+    ScaleMatrix(&gTempMatrix, &obj->scale);
+    MulMatrix2(&gViewMatrix, &gTempMatrix);
+    SetRotMatrix(&gTempMatrix);
+    TransMatrix(&gTempMatrix, &gTempVec);
+    SetTransMatrix(&gTempMatrix);
+    if (mode != 2 || gDrawOffscreen == 0) {
+        gOtz = RotTransPers(&gZeroVec, (s32 *)xy, &gGteP, &gGteFlag) >> 1;
+        if ((u32)(gOtz - 0x20) >= 0x960 || (u16)(xy[0] + 0x8C) >= 0x259 || (u16)(xy[1] + 0x50) >= 0x245) {
             PopMatrix();
             return 0;
         }
@@ -183,27 +183,27 @@ s32 func_80032344(ModelInst *obj, s16 mode) {
     switch (mode) {
     case 0:
         do {
-            D_8008001C[f->flags & 0x1F](f);
+            gNearFaceFuncs[f->flags & 0x1F](f);
         } while (!((f++)->flags & 0x80));
         break;
     case 1:
         do {
-            D_8007FF9C[f->flags & 0x1F](f);
+            gFarFaceFuncs[f->flags & 0x1F](f);
         } while (!((f++)->flags & 0x80));
         break;
     case 2:
         do {
-            func_80022D60(f);
+            drawFaceByMode(f);
         } while (!((f++)->flags & 0x80));
         break;
     }
-    D_800A3224 = 0;
+    gDrawOffscreen = 0;
     PopMatrix();
     return -1;
 }
 
-void func_800325DC(void *arg0, void *arg1, GridCell *self) {
-    LevelObject *obj = &D_800A3564[self->object];
+void updateGlassPanel(s32 cellX, s32 cellZ, GridCell *self) {
+    LevelObject *obj = &gLevelObjects[self->object];
     WallPanel *part = &obj->part.panel;
     WallPanel *first = part;
     s16 limit;
@@ -225,16 +225,16 @@ void func_800325DC(void *arg0, void *arg1, GridCell *self) {
         if (obj->box.damage < 0) {
             obj->box.damage = 0;
         } else if (obj->box.damage >= limit) {
-            func_80032A68(obj);
+            breakGlass(obj);
             hit = -1;
         }
         if (hit == 0) {
-            func_80042538(&obj->box);
+            addDynamicCollider(&obj->box);
         }
         if (self->distant == 0) {
-            func_80030154((Face *)part);
+            drawNearPanelSemi((Face *)part);
         } else {
-            func_8003072C((Face *)part);
+            drawFarPanelSemi((Face *)part);
         }
     }
     obj++;
@@ -243,23 +243,23 @@ void func_800325DC(void *arg0, void *arg1, GridCell *self) {
         if (obj->box.damage < 0) {
             obj->box.damage = 0;
         } else if (obj->box.damage >= limit) {
-            func_80032A68(obj);
+            breakGlass(obj);
             hit = -1;
         }
         part = &obj->part.panel;
         if (hit == 0) {
-            func_80042538(&obj->box);
+            addDynamicCollider(&obj->box);
         }
         if (self->distant == 0) {
-            func_80030154((Face *)part);
+            drawNearPanelSemi((Face *)part);
         } else {
-            func_8003072C((Face *)part);
+            drawFarPanelSemi((Face *)part);
         }
     }
 }
 
-void func_80032770(void *arg0, void *arg1, GridCell *self) {
-    LevelObject *obj = &D_800A3564[self->object];
+void updateWallPanel(s32 cellX, s32 cellZ, GridCell *self) {
+    LevelObject *obj = &gLevelObjects[self->object];
     WallPanel *part = &obj->part.panel;
     WallPanel *first = part;
     s16 limit;
@@ -283,31 +283,31 @@ void func_80032770(void *arg0, void *arg1, GridCell *self) {
     if (obj->box.damage < 0) {
         obj->box.damage = 0;
     } else if (obj->box.damage >= limit) {
-        func_80033918(obj, &D_800A7A20[obj->box.attacker].vel);
+        breakWallPanel(obj, &gShots[obj->box.attacker].vel);
         hit = -1;
     }
     if (hit == 0) {
-        func_80042538(&obj->box);
+        addDynamicCollider(&obj->box);
     }
     if (self->distant == 0) {
-        func_800308F8((Face *)part);
+        drawNearPanel((Face *)part);
     } else {
-        func_80030EA4((Face *)part);
+        drawFarPanel((Face *)part);
     }
     if (first->paired == -1) {
         part = &obj[1].part.panel;
         if (self->distant == 0) {
-            func_800308F8((Face *)part);
+            drawNearPanel((Face *)part);
         } else {
-            func_80030EA4((Face *)part);
+            drawFarPanel((Face *)part);
         }
     }
 }
 
-void func_800335F0(LevelObject *obj, s16 speed);
+void pushDoor(LevelObject *obj, s16 speed);
 
-void func_800328C0(s32 a0, s32 a1, LevelObject *src) {
-    LevelObject *obj = &D_800A3564[src->rot.vy];
+void updateDoor(s32 cellX, s32 cellZ, LevelObject *src) {
+    LevelObject *obj = &gLevelObjects[src->rot.vy];
     s32 params[6];
     SVECTOR unused;
     s32 s;
@@ -320,27 +320,27 @@ void func_800328C0(s32 a0, s32 a1, LevelObject *src) {
         obj->box.damage = 0;
     }
     if (obj->box.hit != 0 && obj->box.damage == 0) {
-        func_800335F0(obj, 0x59);
+        pushDoor(obj, 0x59);
     }
-    s = (D_800854C0[obj->rot.vy & 0xFFF] * 16) >> 8;
-    c = (D_800854C0[(obj->rot.vy + 0x400) & 0xFFF] * 16) >> 8;
+    s = (gSinTable[obj->rot.vy & 0xFFF] * 16) >> 8;
+    c = (gSinTable[(obj->rot.vy + 0x400) & 0xFFF] * 16) >> 8;
     if (obj->box.damage >= 16) {
         params[0] = 0x1E;
-        params[1] = func_80050974((SVECTOR *)obj, 0x3FFF);
-        params[2] = func_800508F0((SVECTOR *)obj) * 4;
+        params[1] = getSoundVolume((SVECTOR *)obj, 0x3FFF);
+        params[2] = getSoundPan((SVECTOR *)obj) * 4;
         params[3] = 0x200;
         params[4] = 0;
         params[5] = 0;
-        func_8004FB78(params);
-        func_8004DE24((ModelInst *)obj, 0x10);
+        playSound(params);
+        shatterModel((ModelInst *)obj, 0x10);
         obj->active = 0;
     }
     obj->box.x = obj->pos.vx + c;
     obj->box.z = obj->pos.vz - s;
     obj->box.rot.vy = obj->rot.vy;
-    func_80042538(&obj->box);
+    addDynamicCollider(&obj->box);
     gCurOt -= 25;
-    func_80032344((ModelInst *)obj, 1);
+    drawModel((ModelInst *)obj, 1);
     gCurOt += 25;
 }
 
@@ -359,9 +359,9 @@ typedef struct {
     u8 hit;
     u8 pad;
 } ShardTri;
-extern ShardTri D_80080594[];
+extern ShardTri gShardTris[];
 
-void func_80032A68(LevelObject *obj) {
+void breakGlass(LevelObject *obj) {
     struct Task *task;
     GlassShards *e;
     SVECTOR v[15];
@@ -376,18 +376,18 @@ void func_80032A68(LevelObject *obj) {
     if (obj->active == 0) {
         return;
     }
-    task = createTask(func_80032FD8, 1, 0x31C);
+    task = createTask(glassShardsTask, 1, 0x31C);
     if (task == NULL) {
         return;
     }
     params[0] = 0x1C;
-    params[1] = func_80050974((SVECTOR *)obj, 0x3FFF);
-    params[2] = func_800508F0((SVECTOR *)obj) * 4;
+    params[1] = getSoundVolume((SVECTOR *)obj, 0x3FFF);
+    params[2] = getSoundPan((SVECTOR *)obj) * 4;
     params[3] = 0x400;
     params[4] = 0;
     params[5] = 0;
-    func_8004FB78(params);
-    func_80056ADC((SVECTOR *)obj, 0x200);
+    playSound(params);
+    addNoise((SVECTOR *)obj, 0x200);
     obj->active = 0;
     obj->box.damage = 0;
     k = 0;
@@ -426,16 +426,16 @@ void func_80032A68(LevelObject *obj) {
     k = 0;
     i = 0;
     do {
-        e->color[i] = D_80080594[i].hit;
-        e->v[k].vx = v[D_80080594[i].a].vx;
-        e->v[k].vy = v[D_80080594[i].a].vy;
-        e->v[k++].vz = v[D_80080594[i].a].vz;
-        e->v[k].vx = v[D_80080594[i].b].vx;
-        e->v[k].vy = v[D_80080594[i].b].vy;
-        e->v[k++].vz = v[D_80080594[i].b].vz;
-        e->v[k].vx = v[D_80080594[i].c].vx;
-        e->v[k].vy = v[D_80080594[i].c].vy;
-        e->v[k++].vz = v[D_80080594[i].c].vz;
+        e->color[i] = gShardTris[i].hit;
+        e->v[k].vx = v[gShardTris[i].a].vx;
+        e->v[k].vy = v[gShardTris[i].a].vy;
+        e->v[k++].vz = v[gShardTris[i].a].vz;
+        e->v[k].vx = v[gShardTris[i].b].vx;
+        e->v[k].vy = v[gShardTris[i].b].vy;
+        e->v[k++].vz = v[gShardTris[i].b].vz;
+        e->v[k].vx = v[gShardTris[i].c].vx;
+        e->v[k].vy = v[gShardTris[i].c].vy;
+        e->v[k++].vz = v[gShardTris[i].c].vz;
         i++;
     } while (i < 16);
     k = 0;
@@ -500,7 +500,7 @@ typedef struct {
     u16 pad;
 } BytesUvFT3;
 
-void func_80032FD8(void) {
+void glassShardsTask(void) {
     GlassShards *e = (GlassShards *)gCurTask->vals;
     BytesUvFT3 *ft;
     PackedF3 *f3;
@@ -515,18 +515,18 @@ void func_80032FD8(void) {
         removeCurrentTask();
         return;
     }
-    tpage = *(s32 *)((u8 *)D_800A3154.p + 0xB5C);
-    clut = *(u16 *)((u8 *)D_800A3154.p + 0xB7A);
+    tpage = *(s32 *)((u8 *)gTexInfo.p + 0xB5C);
+    clut = *(u16 *)((u8 *)gTexInfo.p + 0xB7A);
     PushMatrix();
-    LoadAverageShort12(&e->pos, &gCameraPos, 0x1000, -0x1000, &D_800A349C);
-    ApplyMatrix(&D_801C0B64, &D_800A349C, &D_801C1EC4);
-    RotMatrix(&D_800A2A10, &D_801FB868);
-    MulMatrix2(&D_801C0B64, &D_801FB868);
-    SetRotMatrix(&D_801FB868);
-    func_80070C9C(&D_801FB868, &D_801C1EC4);
-    SetTransMatrix(&D_801FB868);
+    LoadAverageShort12(&e->pos, &gCameraPos, 0x1000, -0x1000, &gRelPos);
+    ApplyMatrix(&gViewMatrix, &gRelPos, &gTempVec);
+    RotMatrix(&gZeroVec, &gTempMatrix);
+    MulMatrix2(&gViewMatrix, &gTempMatrix);
+    SetRotMatrix(&gTempMatrix);
+    TransMatrix(&gTempMatrix, &gTempVec);
+    SetTransMatrix(&gTempMatrix);
     ft = gNextPrim;
-    D_800A326C = RotTransPers(&D_800A2A10, &ft->xy0, &D_800A2EFC, &D_800A3394) >> 1;
+    gOtz = RotTransPers(&gZeroVec, &ft->xy0, &gGteP, &gGteFlag) >> 1;
     gteMIMefunc(e->v, e->vel, 48, 0x800);
     for (i = 0; i < 48; i++) {
         e->vel[i].vy -= 0x10;
@@ -537,13 +537,13 @@ void func_80032FD8(void) {
         }
     }
     j = 0;
-    if ((u32)D_800A326C >= 0x9FF) {
+    if ((u32)gOtz >= 0x9FF) {
         e->frame++;
     } else {
         for (i = 0; i < 48; i += 3, j++) {
             if (e->color[j] < 0x7B) {
                 ft = gNextPrim;
-                RotTransPers3(&e->v[i], &e->v[i + 1], &e->v[i + 2], &ft->xy0, &ft->xy1, &ft->xy2, &D_800A2EFC, &D_800A3394);
+                RotTransPers3(&e->v[i], &e->v[i + 1], &e->v[i + 2], &ft->xy0, &ft->xy1, &ft->xy2, &gGteP, &gGteFlag);
                 *(s32 *)&ft->u1 = tpage;
                 ft->u0 = 0x40;
                 ft->v0 = 0;
@@ -553,7 +553,7 @@ void func_80032FD8(void) {
                 ft->v2 = 0x1F;
                 setlen(ft, 7);
                 setcode(ft, 0x27);
-                ot = gCurOt + D_800A326C;
+                ot = gCurOt + gOtz;
                 ft->clut = clut;
                 if (ot >= gCurOt && ot < gCurOt + 0x9FF) {
                     AddPrim(ot, ft++);
@@ -561,7 +561,7 @@ void func_80032FD8(void) {
                 gNextPrim = ft;
             } else {
                 f3 = gNextPrim;
-                RotTransPers3(&e->v[i], &e->v[i + 1], &e->v[i + 2], &f3->xy0, &f3->xy1, &f3->xy2, &D_800A2EFC, &D_800A3394);
+                RotTransPers3(&e->v[i], &e->v[i + 1], &e->v[i + 2], &f3->xy0, &f3->xy1, &f3->xy2, &gGteP, &gGteFlag);
                 if ((e->frame >> 1) == j) {
                     f3->r0 = 0xFF;
                     f3->g0 = 0xFF;
@@ -573,7 +573,7 @@ void func_80032FD8(void) {
                 }
                 setlen(f3, 4);
                 setcode(f3, 0x22);
-                ot = gCurOt + D_800A326C;
+                ot = gCurOt + gOtz;
                 if (ot >= gCurOt && ot < gCurOt + 0x9FF) {
                     AddPrim(ot, f3++);
                 }
@@ -581,8 +581,8 @@ void func_80032FD8(void) {
             }
         }
         mode = gNextPrim;
-        SetDrawMode(mode, 1, 1, *(u16 *)((u8 *)D_800A3154.p + 6), 0);
-        ot = gCurOt + D_800A326C;
+        SetDrawMode(mode, 1, 1, *(u16 *)((u8 *)gTexInfo.p + 6), 0);
+        ot = gCurOt + gOtz;
         if (ot >= gCurOt && ot < gCurOt + 0x9FF) {
             AddPrim(ot, mode++);
         }
@@ -603,23 +603,23 @@ typedef struct {
     s16 dir;
     s16 state;
 } DoorStart;
-extern DoorPlace D_80080614[];
-extern DoorStart D_8008065C[];
+extern DoorPlace gDoorPlaces[];
+extern DoorStart gDoorStarts[];
 
-void func_80033490(LevelObject *obj, s16 model, s16 kind) {
-    obj->pos.vx = (obj->pos.vx & ~0x1FF) + D_80080614[kind >> 4].x;
-    obj->pos.vz = (obj->pos.vz & ~0x1FF) + D_80080614[kind >> 4].z;
+void initDoor(LevelObject *obj, s16 model, s16 kind) {
+    obj->pos.vx = (obj->pos.vx & ~0x1FF) + gDoorPlaces[kind >> 4].x;
+    obj->pos.vz = (obj->pos.vz & ~0x1FF) + gDoorPlaces[kind >> 4].z;
     obj->rot.vx = 0;
-    obj->rot.vy = obj->part.door.startYaw = D_80080614[kind >> 4].angle;
+    obj->rot.vy = obj->part.door.startYaw = gDoorPlaces[kind >> 4].angle;
     obj->rot.vz = 0;
     obj->scale.vx = 0x1000;
     obj->scale.vy = 0x1000;
     obj->scale.vz = 0x1000;
-    obj->model = D_801D7030[model];
+    obj->model = gDoorModels[model];
     kind &= 0xF;
-    obj->part.door.angle = obj->part.door.startAngle = D_8008065C[kind].angle;
-    obj->part.door.dir = obj->part.door.startDir = D_8008065C[kind].dir;
-    obj->part.door.state = obj->part.door.startState = D_8008065C[kind].state;
+    obj->part.door.angle = obj->part.door.startAngle = gDoorStarts[kind].angle;
+    obj->part.door.dir = obj->part.door.startDir = gDoorStarts[kind].dir;
+    obj->part.door.state = obj->part.door.startState = gDoorStarts[kind].state;
     obj->part.door.unk6 = 0;
     obj->part.door.v[0] = &obj->part.door.corner[0];
     obj->part.door.v[1] = &obj->part.door.corner[1];
@@ -648,8 +648,8 @@ typedef struct {
     LevelObject *obj;
 } DoorSwing;
 
-void func_800335F0(LevelObject *obj, s16 speed) {
-    ColliderList *list = D_801F7D28->list;
+void pushDoor(LevelObject *obj, s16 speed) {
+    ColliderList *list = gCollisionTask->list;
     struct Task *task;
     DoorSwing *data;
     SVECTOR *target;
@@ -666,13 +666,13 @@ void func_800335F0(LevelObject *obj, s16 speed) {
         return;
     }
     params[0] = 0x1D;
-    params[1] = func_80050974((SVECTOR *)obj, 0x3FFF);
-    params[2] = func_800508F0((SVECTOR *)obj) * 4;
+    params[1] = getSoundVolume((SVECTOR *)obj, 0x3FFF);
+    params[2] = getSoundPan((SVECTOR *)obj) * 4;
     params[3] = 0x580;
     params[4] = 0;
     params[5] = 0;
-    func_8004FB78(params);
-    task = createTask(func_80033820, 1, 0xC);
+    playSound(params);
+    task = createTask(doorSwingTask, 1, 0xC);
     if (task == NULL) {
         return;
     }
@@ -732,7 +732,7 @@ void func_800335F0(LevelObject *obj, s16 speed) {
     }
 }
 
-void func_80033820(void) {
+void doorSwingTask(void) {
     DoorSwing *data = (DoorSwing *)gCurTask->vals;
     LevelObject *obj = data->obj;
     s16 *state = &obj->part.door.state;

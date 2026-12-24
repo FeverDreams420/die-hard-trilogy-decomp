@@ -10,17 +10,17 @@
 
 extern volatile u16 gPadReleased[];
 extern volatile u16 gPadPressed[];
-extern SVECTOR D_800A2B24;
-extern volatile u16 D_800A32AC[];
-extern s16 D_800A3354;
-extern SaveData *D_800A350C;
-extern s16 D_800A356C;
-extern s16 D_801C1ED6;
+extern SVECTOR gTextRot;
+extern volatile u16 gPadMapped[];
+extern s16 gTextLeftAlign;
+extern SaveData *gSaveData;
+extern s16 gPauseResult;
+extern s16 gDrawStaticBoxes;
 
-s32 func_80054990(void *data, ModelPos *arg);
-void func_80054FEC(MenuScreen *obj);
-void func_80055D9C(void);
-void func_80055EEC(MenuScreen *obj, s16 show, s16 y, s16 canBack);
-void func_80056918(void);
+s32 drawBlackMesh(void *data, ModelPos *arg);
+void resetMenu(MenuScreen *obj);
+void flipMenuFrame(void);
+void updateMenu(MenuScreen *obj, s16 show, s16 y, s16 canBack);
+void pauseInitTask(void);
 
 #endif /* DH1_UI_MENU_H */

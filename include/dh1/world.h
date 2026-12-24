@@ -12,7 +12,7 @@ typedef struct {
     void (*handler)(); /* updates and draws the level object in the cell */
     u8 distant;
     u8 pad9;
-    s16 object; /* in D_800A3564 */
+    s16 object; /* in gLevelObjects */
 } GridCell;
 
 typedef struct {
@@ -55,7 +55,7 @@ typedef struct {
     s16 damage; /* received; negative when stunned */
     s16 hit;
     s16 turn; /* added to rot.vy when pushed */
-    s16 cell; /* map cell, from func_80031200 */
+    s16 cell; /* map cell, from updateActorCell */
     s16 floor;
     s16 power; /* damage it does to what it touches */
     u8 attacker; /* slot of the last actor to damage it */
@@ -89,10 +89,10 @@ typedef struct {
     s16 liftY;
     s16 liftBusy;
     s16 type; /* 2 exit, 3 lift */
-    s16 id; /* of an exit or a lift: D_800A7F98 */
+    s16 id; /* of an exit or a lift: gSpecialNodes */
     s16 mark;
     s16 from;
-    s16 object; /* the lift's doors, in D_800A3564 */
+    s16 object; /* the lift's doors, in gLevelObjects */
 } PathNode;
 
 /* The look of a character: texture offsets for Anim. */
@@ -123,7 +123,7 @@ typedef struct {
     u16 cluts[8];
 } TexInfo;
 
-/* Progress of the task that loads a level (func_8003F9F8). */
+/* Progress of the task that loads a level (loadLevelStepTask). */
 typedef struct {
     s16 step;
     s16 index;

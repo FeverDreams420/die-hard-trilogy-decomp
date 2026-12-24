@@ -32,21 +32,21 @@
 #include "dh1/ui/text.h"
 #include "dh1/ui/title.h"
 
-extern VECTOR D_8007B564;
-extern SVECTOR D_800A2BF0;
+extern VECTOR gRotorScale;
+extern SVECTOR gRotorOffset;
 extern SVECTOR D_800A2BF8;
 extern SVECTOR D_800A2C00;
-extern s16 D_800A34F8;
-extern u8 *D_801D7228;
-extern struct Task *D_801F7D78;
-void func_80067A28();
-s32 func_80067A30();
+extern s16 gCameraOffsetZ;
+extern u8 *gModel78;
+extern struct Task *gHelicopterActorTask;
+void helicopterActorTask();
+s32 drawRotor();
 
-extern void func_80065F10(Actor *leader, s16 circle);
+extern void updateGuards(Actor *leader, s16 circle);
 
-void func_80064088(void) {
+void bossTask(void) {
     Actor *obj = (Actor *)gCurTask->vals;
-    NoiseList *path = D_801F7D70->vals;
+    NoiseList *path = gNoiseTask->vals;
     SVECTOR pos;
     VECTOR unused;
     SVECTOR d;
@@ -64,16 +64,16 @@ void func_80064088(void) {
     s32 diff;
     s16 next;
 
-    func_8003E384(obj);
+    widenBox(obj);
     step = 0;
-    D_800A61B0[9] = -1;
+    gEvents[9] = -1;
     route = &obj->plan.boss;
-    if (D_801F7D50.task == NULL) {
-        target = (SVECTOR *)D_801F7D44->vals;
+    if (gPlayerTask.task == NULL) {
+        target = (SVECTOR *)gCameraTask->vals;
     } else {
-        target = (SVECTOR *)D_801F7D50.task->vals;
+        target = (SVECTOR *)gPlayerTask.task->vals;
     }
-    func_8002A270(&obj->pos, 4);
+    addRadarDot(&obj->pos, 4);
     dist = 0;
     if (route->wait != 0) {
         route->wait--;
@@ -82,7 +82,7 @@ void func_80064088(void) {
     }
     switch (route->state) {
     case 0:
-        tmp = func_80056B8C(&obj->pos, obj->hearRange);
+        tmp = findNoise(&obj->pos, obj->hearRange);
         if (tmp != -1) {
             obj->pathTimer = (s16)randRange(20) + 40;
             obj->noticeTimer = 10;
@@ -90,7 +90,7 @@ void func_80064088(void) {
             route->absent = 5;
             obj->targetRot.vy = angleXZ(&path->pos[tmp], &obj->pos) & 0xFFF;
         } else {
-            dist = func_80043B6C(&pos, obj);
+            dist = getPathPos(&pos, obj);
             obj->targetRot.vy = angleXZ(&pos, &obj->pos) & 0xFFF;
         }
         break;
@@ -98,7 +98,7 @@ void func_80064088(void) {
         d.vx = obj->pos.vx - target->vx;
         d.vy = obj->pos.vy - target->vy;
         d.vz = obj->pos.vz - target->vz;
-        dist = func_80043B0C(&d);
+        dist = vecLength(&d);
         pos.vx = target->vx + (d.vx << 10) / dist;
         pos.vy = target->vy + (d.vy << 10) / dist;
         pos.vz = target->vz + (d.vz << 10) / dist;
@@ -123,12 +123,12 @@ void func_80064088(void) {
         obj->pathTimer = 0;
         break;
     }
-    node = &D_800A3084[obj->toNode];
+    node = &gPathNodes[obj->toNode];
     circle = 0;
     if (node->id != 0 && node->type == 0) {
         circle = -(route->state != 2);
     }
-    func_80065F10(obj, circle);
+    updateGuards(obj, circle);
     obj->rot.vy = stepAngleTowards(obj->rot.vy, obj->targetRot.vy, 0x80) & 0xFFF;
     if (route->state != 2) {
         if ((dist > 0x600 && obj->pathTimer == 0) || (obj->stuckTime > 90 && obj->pathTimer == 0)) {
@@ -136,8 +136,8 @@ void func_80064088(void) {
             obj->pathPos = 0;
             obj->stuckTime = 0;
             obj->stuckCount++;
-            obj->fromNode = func_80039458(obj);
-            obj->toNode = func_80043770(obj->fromNode, obj->goalNode);
+            obj->fromNode = getActorNode(obj);
+            obj->toNode = nextPathNode(obj->fromNode, obj->goalNode);
         }
         if (route->guards >> 1 >= route->absent) {
             route->absent = 0;
@@ -153,8 +153,8 @@ void func_80064088(void) {
             }
             obj->localVel.vx = 0;
             obj->localVel.vy = 0;
-            obj->localVel.vz = func_80031C58(&obj->anim);
-            func_80039518(obj);
+            obj->localVel.vz = animStepDistance(&obj->anim);
+            updateVelocity(obj);
             obj->pos.vx += obj->vel.vx;
             obj->pos.vy += obj->vel.vy;
             obj->pos.vz += obj->vel.vz;
@@ -170,7 +170,7 @@ void func_80064088(void) {
             obj->pathPos += step;
         }
         if (obj->pathPos >= 0x1000) {
-            node = &D_800A3084[obj->toNode];
+            node = &gPathNodes[obj->toNode];
             if (node->id != 0 && node->type == 0 && dist > 0x80) {
                 obj->pathPos -= step;
                 obj->stuckTime++;
@@ -188,10 +188,10 @@ void func_80064088(void) {
                         break;
                     case 2:
                     case 5:
-                        if (D_801F7D50.task == NULL) {
+                        if (gPlayerTask.task == NULL) {
                             obj->goalNode = randomPathNode(obj->toNode);
                         } else {
-                            obj->goalNode = func_80039458((Actor *)target);
+                            obj->goalNode = getActorNode((Actor *)target);
                         }
                         break;
                     case 3:
@@ -203,12 +203,12 @@ void func_80064088(void) {
                     }
                 }
                 obj->fromNode = obj->toNode;
-                obj->toNode = func_80043770(obj->toNode, obj->goalNode);
+                obj->toNode = nextPathNode(obj->toNode, obj->goalNode);
             }
         }
     }
     obj->lookTimer--;
-    if (D_801F7D50.task == NULL) {
+    if (gPlayerTask.task == NULL) {
         obj->lookTimer++;
     }
     if (obj->lookTimer < 0) {
@@ -219,7 +219,7 @@ void func_80064088(void) {
         diff = (diff << 20) >> 20;
         tmp = diff;
         if (ABS(diff) < obj->sightAngle) {
-            if (func_80042DD0(&obj->pos, target, 0)) {
+            if (hasLineOfSight(&obj->pos, target, 0)) {
                 switch (route->state) {
                 case 0:
                     route->state = 1;
@@ -242,7 +242,7 @@ void func_80064088(void) {
                         route->state = 1;
                     } else if (route->guards == 0) {
                         gCurTask->saved = gCurTask->func;
-                        gCurTask->func = func_80044E9C;
+                        gCurTask->func = enemyStartAimTask;
                         return;
                     }
                     break;
@@ -253,9 +253,9 @@ void func_80064088(void) {
                     obj->pathPos = 0;
                     obj->pathTimer = (s16)randRange(20) + 40;
                     obj->stuckTime = 0;
-                    obj->fromNode = func_80039458(obj);
+                    obj->fromNode = getActorNode(obj);
                     obj->goalNode = randomPathNode(obj->fromNode);
-                    obj->toNode = func_80043770(obj->fromNode, obj->goalNode);
+                    obj->toNode = nextPathNode(obj->fromNode, obj->goalNode);
                     route->state = 0;
                     break;
                 case 2:
@@ -263,49 +263,49 @@ void func_80064088(void) {
                     obj->pathPos = 0;
                     obj->pathTimer = (s16)randRange(20) + 40;
                     obj->stuckTime = 0;
-                    obj->fromNode = func_80039458(obj);
-                    obj->goalNode = func_80039458((Actor *)target);
-                    obj->toNode = func_80043770(obj->fromNode, obj->goalNode);
+                    obj->fromNode = getActorNode(obj);
+                    obj->goalNode = getActorNode((Actor *)target);
+                    obj->toNode = nextPathNode(obj->fromNode, obj->goalNode);
                     route->state = 0;
                     break;
                 case 3:
                     obj->pathPos = 0;
                     obj->pathTimer = (s16)randRange(20) + 40;
                     obj->stuckTime = 0;
-                    obj->fromNode = func_80039458(obj);
+                    obj->fromNode = getActorNode(obj);
                     next = route->path[(s16)randRange(route->count)];
                     obj->goalNode = next;
-                    obj->toNode = func_80043770(obj->fromNode, next);
+                    obj->toNode = nextPathNode(obj->fromNode, next);
                     route->state = 0;
                     break;
                 }
             }
         }
     }
-    func_80031200(obj);
+    updateActorCell(obj);
     if (route->state == 2 || route->guards == 0) {
-        func_8003146C(obj);
+        collideActor(obj);
     } else {
-        func_80031500(obj);
+        collideActorAndSlow(obj);
     }
-    obj->pos.vy = func_80023E80(obj, (s32 *)&tmp, (s32 *)&tmp);
-    func_80031320(obj);
-    LoadAverageShort12(&obj->pos, &gCameraPos, 0x1000, -0x1000, &D_800A349C);
-    ApplyMatrix(&D_801C0B64, &D_800A349C, &D_801C1EC4);
-    RotMatrix(&obj->rot, &D_801FB868);
-    SetRotMatrix(&D_801FB868);
-    func_80070C9C(&D_801FB868, &D_801C1EC4);
-    SetTransMatrix(&D_801FB868);
-    D_800A34B4.vx = 0;
-    D_800A34B4.vy = -0x600;
-    D_800A34B4.vz = 0;
-    z = RotTransPers(&D_800A34B4, (s32 *)sxy, &D_800A2EFC, &D_800A3394) >> 1;
-    D_800A326C = z;
-    if (z > 8 && z < D_800A2A22 + 0x200) {
-        D_800A3104 = D_800A326C;
+    obj->pos.vy = getFloorHeight(obj, (s32 *)&tmp, (s32 *)&tmp);
+    drawActor(obj);
+    LoadAverageShort12(&obj->pos, &gCameraPos, 0x1000, -0x1000, &gRelPos);
+    ApplyMatrix(&gViewMatrix, &gRelPos, &gTempVec);
+    RotMatrix(&obj->rot, &gTempMatrix);
+    SetRotMatrix(&gTempMatrix);
+    TransMatrix(&gTempMatrix, &gTempVec);
+    SetTransMatrix(&gTempMatrix);
+    gTempPos.vx = 0;
+    gTempPos.vy = -0x600;
+    gTempPos.vz = 0;
+    z = RotTransPers(&gTempPos, (s32 *)sxy, &gGteP, &gGteFlag) >> 1;
+    gOtz = z;
+    if (z > 8 && z < gFogStart + 0x200) {
+        gTextOt = gOtz;
         dist = lerp12(0xC00, 0x600, z * 4);
         drawText(sxy[0], sxy[1], "BOSS", (s16)dist,
-                      (s16)lerp12(0x600, 0x300, D_800A326C * 4), D_800A2A3C, D_800A2A40);
+                      (s16)lerp12(0x600, 0x300, gOtz * 4), gColorRed, gColorDarkRed);
     }
     route->absent = 0;
     if (route->lost != 0) {
@@ -324,10 +324,10 @@ void func_80064088(void) {
             route->orders = route->lossOrders;
             break;
         case 4:
-            D_800A61B0[8] = -1;
+            gEvents[8] = -1;
             break;
         case 6:
-            D_800A61B0[7] = -1;
+            gEvents[7] = -1;
             break;
         }
         route->lost--;
@@ -341,21 +341,21 @@ void func_80064088(void) {
             sound[3] = 0x400;
             sound[4] = 0;
             sound[5] = 1;
-            sound[3] = D_801C1EF6 + 0x400;
-            func_8004FB78(sound);
-            func_80049820(100000);
-            D_800A328C = 0;
-            *(void (**)())&gCurTask->func = func_80039858;
-            D_801F7D58 = NULL;
-            D_800A61B0[2] = -1;
+            sound[3] = gCheatVoicePitch + 0x400;
+            playSound(sound);
+            addScore(100000);
+            gBossAlive = 0;
+            *(void (**)())&gCurTask->func = dieTask;
+            gBossTask = NULL;
+            gEvents[2] = -1;
         }
     }
     obj->box.damage = 0;
 }
 
-extern void func_80065B74(Actor *parent, s16 anim, s16 f2, s16 f4, s16 f102);
+extern void createGuards(Actor *parent, s16 anim, s16 f2, s16 f4, s16 f102);
 
-void func_80064D80(void) {
+void bossInitTask(void) {
     Actor *obj = (Actor *)gCurTask->vals;
     BossPlan *sub = &obj->plan.boss;
     Actor *tv;
@@ -368,10 +368,10 @@ void func_80064D80(void) {
     f2 = 4;
     f4 = 1;
     f5 = 0;
-    if (D_801F7D50.task == NULL) {
-        tv = (Actor *)D_801F7D44->vals;
+    if (gPlayerTask.task == NULL) {
+        tv = (Actor *)gCameraTask->vals;
     } else {
-        tv = (Actor *)D_801F7D50.task->vals;
+        tv = (Actor *)gPlayerTask.task->vals;
     }
     switch (obj->kind) {
     case 6:
@@ -390,10 +390,10 @@ void func_80064D80(void) {
         sub->lossOrders = 1;
         f4 = 3;
         f5 = 0;
-        if (D_801F7D50.task == NULL) {
+        if (gPlayerTask.task == NULL) {
             obj->goalNode = randomPathNode(obj->fromNode);
         } else {
-            obj->goalNode = func_80039458(tv);
+            obj->goalNode = getActorNode(tv);
         }
         break;
     case 15:
@@ -411,11 +411,11 @@ void func_80064D80(void) {
         e = sub->route;
         cnt = (e << 1) + 1;
         n = e << 1;
-        src = D_800A32EC;
-        src += ((s32 *)D_800A32EC)[n];
-        hdr = (s32 *)D_800A32EC;
+        src = gRoutes;
+        src += ((s32 *)gRoutes)[n];
+        hdr = (s32 *)gRoutes;
         sub->count = hdr[cnt];
-        for (i = 0; i < ((s32 *)D_800A32EC)[cnt]; i++) {
+        for (i = 0; i < ((s32 *)gRoutes)[cnt]; i++) {
             sub->path[i] = *src++;
         }
         anim = 13;
@@ -441,7 +441,7 @@ void func_80064D80(void) {
         obj->goalNode = randomPathNode(obj->fromNode);
         break;
     }
-    func_80065B74(obj, anim, f2, f4, f5);
+    createGuards(obj, anim, f2, f4, f5);
     sub->guards = 5;
     sub->lost = 0;
     sub->state = 0;
@@ -453,24 +453,24 @@ void func_80064D80(void) {
     obj->box.d = 140;
     obj->lookTimer = randRange(20) + 20;
     obj->seesPlayer = 0;
-    obj->toNode = func_80043770(obj->fromNode, obj->goalNode);
-    D_800A328C = -1;
-    func_80065F10(obj, 0);
-    gCurTask->func = func_80064088;
+    obj->toNode = nextPathNode(obj->fromNode, obj->goalNode);
+    gBossAlive = -1;
+    updateGuards(obj, 0);
+    gCurTask->func = bossTask;
 }
 
-extern Actor *D_801D20CC[];
+extern Actor *gGuards[];
 
-void func_80065094(BossPlan *owner, Actor *obj) {
+void placeGuard(BossPlan *owner, Actor *obj) {
     GuardPlan *sub = &obj->plan.guard;
     s16 i = 4;
     s16 n;
 
     while (1) {
-        if (D_801D20CC[i] == NULL) {
+        if (gGuards[i] == NULL) {
             sub->needsPlace = 0;
             sub->angle = i * 0x333;
-            D_801D20CC[i] = obj;
+            gGuards[i] = obj;
             owner->guards++;
             return;
         }
@@ -479,7 +479,7 @@ void func_80065094(BossPlan *owner, Actor *obj) {
     }
 }
 
-void func_80065110(void) {
+void guardTask(void) {
     Actor *obj = (Actor *)gCurTask->vals;
     Actor *leader = obj->plan.guard.leader;
     GuardPlan *sub = &obj->plan.guard;
@@ -493,24 +493,24 @@ void func_80065110(void) {
     s16 step;
     s16 a;
 
-    func_8003E384(obj);
-    func_8002A270(&obj->pos, 4);
-    if (D_801F7D58 == NULL) {
+    widenBox(obj);
+    addRadarDot(&obj->pos, 4);
+    if (gBossTask == NULL) {
         obj->goalNode = randomPathNode(-1);
-        obj->toNode = func_80043770(obj->fromNode, obj->goalNode);
+        obj->toNode = nextPathNode(obj->fromNode, obj->goalNode);
         obj->lookTimer = randRange(20) + 20;
         obj->seesPlayer = 0;
         obj->kind = 7;
         obj->plan.guard.unk0 = 0;
         obj->plan.guard.state = 0;
         obj->plan.guard.stuckLimit = 0;
-        gCurTask->func = func_80046030;
-        obj->pos.vy = func_80023E80(obj, &tmp, &tmp);
-        func_80031200(obj);
-        func_8003146C(obj);
-        obj->pos.vy = func_80023E80(obj, &tmp, &tmp);
-        func_80031320(obj);
-        setAnim(&obj->anim, D_8007C560[obj->weapon], -1, 0x52, 4);
+        gCurTask->func = wanderTask;
+        obj->pos.vy = getFloorHeight(obj, &tmp, &tmp);
+        updateActorCell(obj);
+        collideActor(obj);
+        obj->pos.vy = getFloorHeight(obj, &tmp, &tmp);
+        drawActor(obj);
+        setAnim(&obj->anim, gWalkAnims[obj->weapon], -1, 0x52, 4);
         return;
     }
     lsub = &leader->plan.boss;
@@ -518,26 +518,26 @@ void func_80065110(void) {
     case 0:
         obj->rot.vy = stepAngleTowards(obj->rot.vy, obj->plan.guard.angle, 0x50) & 0xFFF;
         if (leader->plan.boss.absent == 0 && leader->plan.boss.state != 2) {
-            setAnim(&obj->anim, D_8007C560[obj->weapon], 0, 0x52, 8);
+            setAnim(&obj->anim, gWalkAnims[obj->weapon], 0, 0x52, 8);
             obj->plan.guard.state = 1;
         } else if (sub->nearest != 0 && lsub->state == 2) {
-            setAnim(&obj->anim, D_8007C560[obj->weapon], 0, 0x52, 8);
+            setAnim(&obj->anim, gWalkAnims[obj->weapon], 0, 0x52, 8);
             sub->state = 1;
         }
         advanceAnim(&obj->anim);
         break;
     case 1:
-        pos.vx = leader->pos.vx + ((D_800854C0[obj->plan.guard.angle & 0xFFF] * obj->plan.guard.radius) >> 12);
+        pos.vx = leader->pos.vx + ((gSinTable[obj->plan.guard.angle & 0xFFF] * obj->plan.guard.radius) >> 12);
         pos.vy = leader->pos.vy;
-        pos.vz = leader->pos.vz + ((D_800854C0[(obj->plan.guard.angle + 0x400) & 0xFFF] * obj->plan.guard.radius) >> 12);
+        pos.vz = leader->pos.vz + ((gSinTable[(obj->plan.guard.angle + 0x400) & 0xFFF] * obj->plan.guard.radius) >> 12);
         dist = distanceXZ(&obj->pos, &pos);
         a = angleXZ(&pos, &obj->pos) & 0xFFF;
         obj->targetRot.vy = a;
         obj->rot.vy = stepAngleTowards(obj->rot.vy, a, 0xA0) & 0xFFF;
         if (obj->plan.guard.radius + 0x200 < dist) {
-            obj->fromNode = func_80039458(obj);
+            obj->fromNode = getActorNode(obj);
             obj->goalNode = leader->toNode;
-            obj->toNode = func_80043770(obj->fromNode, obj->goalNode);
+            obj->toNode = nextPathNode(obj->fromNode, obj->goalNode);
             obj->pathPos = 0;
             obj->pathTimer = randRange(20) + 50;
             obj->stuckTime = 0;
@@ -552,8 +552,8 @@ void func_80065110(void) {
         }
         obj->localVel.vx = 0;
         obj->localVel.vy = 0;
-        obj->localVel.vz = func_80031C58(&obj->anim);
-        func_80039518(obj);
+        obj->localVel.vz = animStepDistance(&obj->anim);
+        updateVelocity(obj);
         obj->pos.vx += obj->vel.vx;
         obj->pos.vy += obj->vel.vy;
         obj->pos.vz += obj->vel.vz;
@@ -565,19 +565,19 @@ void func_80065110(void) {
             if (obj->plan.guard.nearest != 0) {
                 if (dist < 0x200) {
                     gCurTask->saved = gCurTask->func;
-                    gCurTask->func = func_80044E9C;
+                    gCurTask->func = enemyStartAimTask;
                     return;
                 }
             } else {
-                setAnim(&obj->anim, D_8007C550[obj->weapon], 0, 0x52, 8);
+                setAnim(&obj->anim, gStandAnims[obj->weapon], 0, 0x52, 8);
                 obj->plan.guard.state = 0;
             }
         }
         break;
     case 2:
-        pos.vx = leader->pos.vx + ((D_800854C0[obj->plan.guard.angle & 0xFFF] * obj->plan.guard.radius) >> 12);
+        pos.vx = leader->pos.vx + ((gSinTable[obj->plan.guard.angle & 0xFFF] * obj->plan.guard.radius) >> 12);
         pos.vy = leader->pos.vy;
-        pos.vz = leader->pos.vz + ((D_800854C0[(obj->plan.guard.angle + 0x400) & 0xFFF] * obj->plan.guard.radius) >> 12);
+        pos.vz = leader->pos.vz + ((gSinTable[(obj->plan.guard.angle + 0x400) & 0xFFF] * obj->plan.guard.radius) >> 12);
         getPathNodePos(obj->toNode, &at);
         dist = distanceXZ(&obj->pos, &at);
         a = angleXZ(&at, &obj->pos) & 0xFFF;
@@ -588,15 +588,15 @@ void func_80065110(void) {
             obj->pathTimer--;
         }
         if ((dist > 0x600 && obj->pathTimer == 0) || obj->stuckTime > obj->plan.guard.stuckLimit) {
-            obj->fromNode = func_80039458(obj);
+            obj->fromNode = getActorNode(obj);
             obj->goalNode = leader->toNode;
-            obj->toNode = func_80043770(obj->fromNode, func_80043CC4(obj->toNode));
+            obj->toNode = nextPathNode(obj->fromNode, randomLink(obj->toNode));
             obj->pathPos = 0;
             obj->pathTimer = randRange(20) + 50;
             obj->stuckTime = 0;
             sub->stuckLimit = randRange(20) + 90;
             if (++sub->stuckCount >= 2) {
-                setAnim(&obj->anim, D_8007C550[obj->weapon], 0, 0x52, 8);
+                setAnim(&obj->anim, gStandAnims[obj->weapon], 0, 0x52, 8);
                 sub->state = 3;
                 sub->restTimer = randRange(30) + 15;
             }
@@ -609,8 +609,8 @@ void func_80065110(void) {
             }
             obj->localVel.vx = 0;
             obj->localVel.vy = 0;
-            obj->localVel.vz = func_80031C58(&obj->anim);
-            func_80039518(obj);
+            obj->localVel.vz = animStepDistance(&obj->anim);
+            updateVelocity(obj);
             obj->pos.vx += obj->vel.vx;
             obj->pos.vy += obj->vel.vy;
             obj->pos.vz += obj->vel.vz;
@@ -633,11 +633,11 @@ void func_80065110(void) {
             sub->stuckLimit = randRange(20) + 90;
             obj->pathTimer = randRange(20) + 50;
             if (sub->needsPlace != 0) {
-                func_80065094(lsub, obj);
+                placeGuard(lsub, obj);
             }
         }
         if (obj->pathPos >= 0x1000) {
-            node = &D_800A3084[obj->toNode];
+            node = &gPathNodes[obj->toNode];
             if (node->id != 0 && node->type == 0 && dist > 0x80) {
                 obj->pathPos -= step;
                 obj->stuckTime++;
@@ -650,16 +650,16 @@ void func_80065110(void) {
                 obj->pathTimer = randRange(20) + 50;
                 obj->stuckTime = 0;
                 sub->stuckLimit = randRange(20) + 90;
-                obj->goalNode = func_80039458(leader);
+                obj->goalNode = getActorNode(leader);
                 if (obj->toNode == obj->goalNode) {
                     sub->away = 0;
                     sub->state = 1;
                     if (sub->needsPlace != 0) {
-                        func_80065094(lsub, obj);
+                        placeGuard(lsub, obj);
                     }
                 }
                 obj->fromNode = obj->toNode;
-                obj->toNode = func_80043770(obj->toNode, obj->goalNode);
+                obj->toNode = nextPathNode(obj->toNode, obj->goalNode);
             }
         }
         break;
@@ -668,47 +668,47 @@ void func_80065110(void) {
         if (--obj->plan.guard.restTimer == 0) {
             obj->plan.guard.state = 2;
             obj->plan.guard.stuckCount = 0;
-            setAnim(&obj->anim, D_8007C560[obj->weapon], 0, 0x52, 8);
+            setAnim(&obj->anim, gWalkAnims[obj->weapon], 0, 0x52, 8);
         }
         break;
     }
-    obj->pos.vy = func_80023E80(obj, &tmp, &tmp);
-    func_80031200(obj);
-    func_8003146C(obj);
-    obj->pos.vy = func_80023E80(obj, &tmp, &tmp);
-    func_80031320(obj);
+    obj->pos.vy = getFloorHeight(obj, &tmp, &tmp);
+    updateActorCell(obj);
+    collideActor(obj);
+    obj->pos.vy = getFloorHeight(obj, &tmp, &tmp);
+    drawActor(obj);
     if (obj->box.damage != 0) {
         if (obj->box.damage < 0) {
             obj->stunTimer = 200;
             obj->box.damage = 0;
             gCurTask->saved = gCurTask->func;
-            gCurTask->func = func_8003B850;
+            gCurTask->func = stunnedTask;
             return;
         }
         obj->health -= obj->box.damage;
         if (obj->health <= 0) {
-            gCurTask->func = func_80039858;
-            D_800A61B0[2] = -1;
+            gCurTask->func = dieTask;
+            gEvents[2] = -1;
         }
         obj->box.damage = 0;
     }
 }
 
-void func_80065B74(Actor *parent, s16 anim, s16 f2, s16 f4, s16 f102) {
+void createGuards(Actor *parent, s16 anim, s16 f2, s16 f4, s16 f102) {
     Actor *obj;
     struct Task *t;
     s16 i = 4;
     s16 j;
 
     do {
-        t = createTask(func_80065110, 1, 0x164);
+        t = createTask(guardTask, 1, 0x164);
         if (t == NULL) {
             return;
         }
         obj = (Actor *)t->vals;
         obj->kind = 10;
-        obj->slot = func_8003D890(obj);
-        D_801D20CC[i] = obj;
+        obj->slot = addActor(obj);
+        gGuards[i] = obj;
         obj->plan.guard.leader = parent;
         obj->plan.guard.radius = 0x180;
         obj->plan.guard.angle = i * 0x333;
@@ -718,9 +718,9 @@ void func_80065B74(Actor *parent, s16 anim, s16 f2, s16 f4, s16 f102) {
         obj->plan.guard.state = 1;
         obj->plan.guard.stuckLimit = randRange(20) + 90;
         obj->plan.guard.maxSpeed = randRange(40) + 280;
-        obj->pos.vx = parent->pos.vx + ((D_800854C0[obj->plan.guard.angle & 0xFFF] * obj->plan.guard.radius) >> 12);
+        obj->pos.vx = parent->pos.vx + ((gSinTable[obj->plan.guard.angle & 0xFFF] * obj->plan.guard.radius) >> 12);
         obj->pos.vy = parent->pos.vy;
-        obj->pos.vz = parent->pos.vz + ((D_800854C0[(obj->plan.guard.angle + 0x400) & 0xFFF] * obj->plan.guard.radius) >> 12);
+        obj->pos.vz = parent->pos.vz + ((gSinTable[(obj->plan.guard.angle + 0x400) & 0xFFF] * obj->plan.guard.radius) >> 12);
         obj->rot.vx = 0;
         obj->rot.vy = parent->rot.vy;
         obj->rot.vz = 0;
@@ -777,10 +777,10 @@ void func_80065B74(Actor *parent, s16 anim, s16 f2, s16 f4, s16 f102) {
         obj->grenades[0] = 100;
         obj->grenades[1] = 100;
         obj->grenades[2] = 100;
-        func_80024D00(&obj->anim);
+        initAnim(&obj->anim);
         setAnim(&obj->anim, 8, 0, 0xA4, 4);
-        setAnim(&obj->anim, D_8007C560[obj->weapon], 0, 0xA4, 4);
-        func_80024B28(&obj->anim, anim);
+        setAnim(&obj->anim, gWalkAnims[obj->weapon], 0, 0xA4, 4);
+        setAnimLook(&obj->anim, anim);
         obj->offsetX = 0;
         obj->offsetZ = 0;
         obj->stuckCount = -1;
@@ -791,7 +791,7 @@ void func_80065B74(Actor *parent, s16 anim, s16 f2, s16 f4, s16 f102) {
     } while (i--);
 }
 
-void func_80065F10(Actor *leader, s16 circle) {
+void updateGuards(Actor *leader, s16 circle) {
     Actor *e;
     Actor *t;
     Actor *m;
@@ -814,10 +814,10 @@ void func_80065F10(Actor *leader, s16 circle) {
     VECTOR unused;
     BossPlan *sub = &leader->plan.boss;
 
-    if (D_801F7D50.task == NULL) {
-        player = (SVECTOR *)D_801F7D44->vals;
+    if (gPlayerTask.task == NULL) {
+        player = (SVECTOR *)gCameraTask->vals;
     } else {
-        player = (SVECTOR *)D_801F7D50.task->vals;
+        player = (SVECTOR *)gPlayerTask.task->vals;
     }
     angle = (0x800 - angleXZ(&leader->pos, player)) & 0xFFF;
     rot.vx = 0;
@@ -831,13 +831,13 @@ void func_80065F10(Actor *leader, s16 circle) {
     pos.vz = leader->pos.vz;
     alive = 0;
     for (i = 0; i < 5; i++) {
-        m = D_801D20CC[i];
+        m = gGuards[i];
         if (m != NULL && m->plan.guard.dead == 0) {
             if (m->health <= 0) {
                 m->plan.guard.dead = -1;
                 sub->lost++;
                 sub->guards--;
-                D_801D20CC[i] = NULL;
+                gGuards[i] = NULL;
             } else if (m->plan.guard.state != 2) {
                 alive++;
             }
@@ -854,7 +854,7 @@ void func_80065F10(Actor *leader, s16 circle) {
     if (circle) {
         ca = -leader->rot.vy & 0xFFF;
         for (i = 0; i < 5; i++) {
-            e = D_801D20CC[i];
+            e = gGuards[i];
             if (e != NULL) {
                 if (e->plan.guard.state == 2) {
                     e->plan.guard.angle = ca;
@@ -866,7 +866,7 @@ void func_80065F10(Actor *leader, s16 circle) {
         }
     } else {
         for (i = 0; i < 5; i++) {
-            m = D_801D20CC[i];
+            m = gGuards[i];
             if (m != NULL) {
                 if (m->plan.guard.state == 2) {
                     m->plan.guard.angle = 0;
@@ -883,7 +883,7 @@ void func_80065F10(Actor *leader, s16 circle) {
     dist = 400;
     i = 4;
     do {
-        e = D_801D20CC[i];
+        e = gGuards[i];
         if (e != NULL) {
             es = &e->plan.guard;
             if (e->plan.guard.dead == 0) {
@@ -897,12 +897,12 @@ void func_80065F10(Actor *leader, s16 circle) {
                             dist += 0x140;
                         }
                         n++;
-                    } else if ((s16)func_800436E4((SVECTOR *)&(D_801D20CC[i])->box.x, 0x100) || alive < 4) {
+                    } else if ((s16)isBlocked((SVECTOR *)&(gGuards[i])->box.x, 0x100) || alive < 4) {
                         es->radius = stepTowards(es->radius, 0x140, 0x50);
                     } else {
                         es->radius = stepTowards(es->radius, 0x200, 0x10);
                     }
-                    d = distanceXZ(player, (SVECTOR *)D_801D20CC[i]);
+                    d = distanceXZ(player, (SVECTOR *)gGuards[i]);
                     if (d < best) {
                         best = d;
                         nearest = i;
@@ -911,39 +911,39 @@ void func_80065F10(Actor *leader, s16 circle) {
     }
         }
     } while (i--);
-    (D_801D20CC[nearest])->plan.guard.nearest = -1;
+    (gGuards[nearest])->plan.guard.nearest = -1;
     for (i = 0; i < 5; i++) {
-        t = D_801D20CC[i];
+        t = gGuards[i];
         if (t != NULL && t->plan.guard.dead == 0 && t->plan.guard.state != 2) {
-            pos.vx = leader->pos.vx + ((D_800854C0[t->plan.guard.angle & 0xFFF] * t->plan.guard.radius) >> 12);
-            pos.vz = leader->pos.vz + ((D_800854C0[(t->plan.guard.angle + 0x400) & 0xFFF] * t->plan.guard.radius) >> 12);
+            pos.vx = leader->pos.vx + ((gSinTable[t->plan.guard.angle & 0xFFF] * t->plan.guard.radius) >> 12);
+            pos.vz = leader->pos.vz + ((gSinTable[(t->plan.guard.angle + 0x400) & 0xFFF] * t->plan.guard.radius) >> 12);
         }
     }
 }
 
-void func_80066474(void) {
+void guardInitTask(void) {
     Actor *obj = (Actor *)gCurTask->vals;
     Actor *other;
     SVECTOR unused[2];
 
-    if (D_801F7D58 == NULL) {
+    if (gBossTask == NULL) {
         obj->goalNode = randomPathNode(-1);
-        obj->toNode = func_80043770(obj->fromNode, obj->goalNode);
+        obj->toNode = nextPathNode(obj->fromNode, obj->goalNode);
         obj->lookTimer = randRange(20) + 20;
         obj->seesPlayer = 0;
         obj->kind = 7;
         obj->plan.guard.unk0 = 0;
         obj->plan.guard.state = 0;
         obj->plan.guard.stuckLimit = 0;
-        gCurTask->func = func_80046030;
+        gCurTask->func = wanderTask;
     } else {
-        other = (Actor *)D_801F7D58->vals;
+        other = (Actor *)gBossTask->vals;
         obj->plan.guard.radius = 0x180;
         obj->plan.guard.leader = other;
         obj->plan.guard.angle = (s16)randRange(5) * 819;
         obj->plan.guard.dead = 0;
         obj->goalNode = other->toNode;
-        obj->toNode = func_80043770(obj->fromNode, obj->goalNode);
+        obj->toNode = nextPathNode(obj->fromNode, obj->goalNode);
         obj->pathPos = 0;
         obj->pathTimer = randRange(20) + 50;
         obj->stuckTime = 0;
@@ -953,11 +953,11 @@ void func_80066474(void) {
         obj->plan.guard.state = 1;
         obj->plan.guard.maxSpeed = randRange(40) + 280;
         obj->lookTimer = randRange(10) + 10;
-        gCurTask->func = func_80065110;
+        gCurTask->func = guardTask;
     }
 }
 
-void func_800665E8(void) {
+void hostageAimerInitTask(void) {
     Actor *obj = (Actor *)gCurTask->vals;
     s16 *speed = &obj->plan.args[0];
     SVECTOR unused[2];
@@ -970,17 +970,17 @@ void func_800665E8(void) {
     speed[0] <<= 9;
     speed[9] = 0;
     obj->rot.vy = speed[0];
-    obj->toNode = func_80043770(obj->fromNode, obj->goalNode);
-    obj->stuckTime = func_80043D68(obj->fromNode, obj->toNode, obj->pathSpeed);
+    obj->toNode = nextPathNode(obj->fromNode, obj->goalNode);
+    obj->stuckTime = getPathStep(obj->fromNode, obj->toNode, obj->pathSpeed);
     obj->lookTimer = randRange(0x14) + 0x14;
     obj->seesPlayer = 0;
-    setAnim(&obj->anim, D_8007C550[obj->weapon], 0, 0x52, 0);
-    gCurTask->func = func_800666C4;
+    setAnim(&obj->anim, gStandAnims[obj->weapon], 0, 0x52, 0);
+    gCurTask->func = hostageAimerTask;
 }
 
-void func_800666C4(void) {
+void hostageAimerTask(void) {
     Actor *obj = (Actor *)gCurTask->vals;
-    NoiseList *pts = D_801F7D70->vals;
+    NoiseList *pts = gNoiseTask->vals;
     LookoutPlan *st = &obj->plan.lookout;
     s32 best_dist = 0x1000;
     s16 best = -1;
@@ -988,22 +988,22 @@ void func_800666C4(void) {
     s16 tmp;
     s16 i;
 
-    func_8003E384(obj);
-    func_8002A270(&obj->pos, 4);
-    func_80031200(obj);
-    func_8003146C(obj);
-    obj->pos.vy = func_80023E80(obj, (s32 *)&tmp, (s32 *)&tmp);
-    func_80031320(obj);
+    widenBox(obj);
+    addRadarDot(&obj->pos, 4);
+    updateActorCell(obj);
+    collideActor(obj);
+    obj->pos.vy = getFloorHeight(obj, (s32 *)&tmp, (s32 *)&tmp);
+    drawActor(obj);
 
     for (i = 0; i < 20; i++) {
-        if (D_801C08F8[i] != 0) {
-            dist = distanceXZ(&obj->pos, (SVECTOR *)D_801C08F8[i]);
+        if (gHostages[i] != 0) {
+            dist = distanceXZ(&obj->pos, (SVECTOR *)gHostages[i]);
             if (dist < best_dist) {
-                tmp = angleXZ((SVECTOR *)D_801C08F8[i], &obj->pos);
+                tmp = angleXZ((SVECTOR *)gHostages[i], &obj->pos);
                 tmp -= obj->rot.vy + obj->headYaw;
                 tmp = (tmp << 20) >> 20;
                 if (ABS(tmp) < obj->sightAngle) {
-                    tmp = func_80042DD0(obj, D_801C08F8[i], 0);
+                    tmp = hasLineOfSight(obj, gHostages[i], 0);
                     if (tmp != 0) {
                         best = i;
                         best_dist = dist;
@@ -1038,7 +1038,7 @@ void func_800666C4(void) {
             obj->anim.headTurn = obj->headYaw;
         }
         if (obj->noticeTimer == 0) {
-            tmp = func_80056B8C(&obj->pos, obj->hearRange);
+            tmp = findNoise(&obj->pos, obj->hearRange);
             if (tmp != -1) {
                 obj->noticeTimer = randRange(10) + 10;
                 st->angle = angleXZ(&pts->pos[tmp], &obj->pos);
@@ -1065,9 +1065,9 @@ void func_800666C4(void) {
         }
         break;
     case 3:
-        if (D_801C08F8[st->target] != 0) {
+        if (gHostages[st->target] != 0) {
             gCurTask->saved = gCurTask->func;
-            gCurTask->func = func_80044E9C;
+            gCurTask->func = enemyStartAimTask;
             return;
         }
         st->state = 1;
@@ -1079,34 +1079,34 @@ void func_800666C4(void) {
     } else {
         obj->noticeTimer = randRange(4);
     }
-    func_80049064(obj, -1);
+    checkDamage(obj, -1);
 }
 
-void func_80066AB0(SVECTOR *rot, SVECTOR *v, SVECTOR *base, SVECTOR *out) {
+void transformPointZYX(SVECTOR *rot, SVECTOR *v, SVECTOR *base, SVECTOR *out) {
     VECTOR tmp;
 
-    func_80023450(rot, &D_801FB868);
-    ApplyMatrix(&D_801FB868, v, &tmp);
+    rotMatrixZYX(rot, &gTempMatrix);
+    ApplyMatrix(&gTempMatrix, v, &tmp);
     out->vx = base->vx + tmp.vx;
     out->vy = base->vy + tmp.vy;
     out->vz = base->vz + tmp.vz;
 }
 
-void func_80066B44(SVECTOR *rot, SVECTOR *v, SVECTOR *base, SVECTOR *out) {
+void transformPointYZX(SVECTOR *rot, SVECTOR *v, SVECTOR *base, SVECTOR *out) {
     VECTOR tmp;
 
-    func_80023660(rot, &D_801FB868);
-    ApplyMatrix(&D_801FB868, v, &tmp);
+    rotMatrixYZX(rot, &gTempMatrix);
+    ApplyMatrix(&gTempMatrix, v, &tmp);
     out->vx = base->vx + tmp.vx;
     out->vy = base->vy + tmp.vy;
     out->vz = base->vz + tmp.vz;
 }
 
-void func_80066BD8(SVECTOR *rot, SVECTOR *v, SVECTOR *base, SVECTOR *out) {
+void transformPointRot(SVECTOR *rot, SVECTOR *v, SVECTOR *base, SVECTOR *out) {
     VECTOR tmp;
 
-    RotMatrix(rot, &D_801FB868);
-    ApplyMatrix(&D_801FB868, v, &tmp);
+    RotMatrix(rot, &gTempMatrix);
+    ApplyMatrix(&gTempMatrix, v, &tmp);
     out->vx = base->vx + tmp.vx;
     out->vy = base->vy + tmp.vy;
     out->vz = base->vz + tmp.vz;
@@ -1120,7 +1120,7 @@ typedef struct {
     SVECTOR heading;
     SVECTOR vel;
     u8 pad38[8];
-    Actor *actor; /* stands in for it in D_801FBDC8 */
+    Actor *actor; /* stands in for it in gActors */
     Collider body;
     Collider tail;
     s32 hoverY;
@@ -1142,11 +1142,11 @@ typedef struct {
     u16 textTimer;
     s16 canSkip;
     u8 pad122[2];
-    s32 params[6]; /* its sound, for func_8004FB78 */
+    s32 params[6]; /* its sound, for playSound */
     s16 hidden;
 } Helicopter;
 
-void func_80066C6C(Helicopter *obj) {
+void updateHelicopterHeight(Helicopter *obj) {
     s32 step;
     s32 limit;
 
@@ -1178,10 +1178,10 @@ void func_80066C6C(Helicopter *obj) {
 
 int abs(int);
 
-void func_80066D40(void) {
+void helicopterTask(void) {
     Helicopter *obj = (Helicopter *)gCurTask->vals;
     Actor *model = obj->actor;
-    SVECTOR off = D_800A2BF0;
+    SVECTOR off = gRotorOffset;
     SVECTOR unused = D_800A2BF8;
     SVECTOR base = D_800A2C00;
     SVECTOR mv;
@@ -1232,10 +1232,10 @@ void func_80066D40(void) {
     switch (obj->state) {
     case 0:
         if (obj->textTimer & 0x80) {
-            drawText(0xA0, (D_800A33C4 >> 1) - 0x20, "PART ONE", 0x600, 0x140, D_800A2A40, D_800A2A3C);
-            drawText(0xA0, D_800A33C4 >> 1, "DIE HARD", 0x800, 0x780, D_800A2A40, D_800A2A3C);
+            drawText(0xA0, (gScreenHeight >> 1) - 0x20, "PART ONE", 0x600, 0x140, gColorDarkRed, gColorRed);
+            drawText(0xA0, gScreenHeight >> 1, "DIE HARD", 0x800, 0x780, gColorDarkRed, gColorRed);
         } else {
-            drawText(0xA0, D_800A33C4 >> 1, "DIE HARD TRILOGY", 0x800, 0x780, D_800A2A40, D_800A2A3C);
+            drawText(0xA0, gScreenHeight >> 1, "DIE HARD TRILOGY", 0x800, 0x780, gColorDarkRed, gColorRed);
         }
         obj->textTimer++;
         if (dist < 0x800) {
@@ -1250,17 +1250,17 @@ void func_80066D40(void) {
         } else {
             obj->vel.vz = stepTowards(obj->vel.vz, 0x800, 0x200);
         }
-        func_80043E14(&obj->heading, &obj->vel, &base, &mv);
+        transformPoint(&obj->heading, &obj->vel, &base, &mv);
         obj->pos.vx += mv.vx;
         obj->pos.vz += mv.vz;
         if (obj->canSkip != 0) {
             if (obj->pointsLeft == 0) {
-                func_80052E18(8);
+                startTransition(8);
                 obj->canSkip = 0;
             }
-            if (*D_800A32AC != 0 && D_800A347C == 0) {
-                D_800A350C->attractMode = 0;
-                func_80052E18(7);
+            if (*gPadMapped != 0 && gTransitionActive == 0) {
+                gSaveData->attractMode = 0;
+                startTransition(7);
                 obj->canSkip = 0;
             }
         }
@@ -1279,7 +1279,7 @@ void func_80066D40(void) {
         } else {
             obj->vel.vz = stepTowards(obj->vel.vz, 0x800, 0x200);
         }
-        func_80043E14(&obj->heading, &obj->vel, &base, &mv);
+        transformPoint(&obj->heading, &obj->vel, &base, &mv);
         obj->pos.vx += mv.vx;
         obj->pos.vz += mv.vz;
         break;
@@ -1289,13 +1289,13 @@ void func_80066D40(void) {
             obj->unk118 = 500;
         } else {
             obj->vel.vz = stepTowards(obj->vel.vz, 0x800, 0x100);
-            func_80043E14(&obj->heading, &obj->vel, &base, &mv);
+            transformPoint(&obj->heading, &obj->vel, &base, &mv);
             obj->pos.vx += mv.vx;
             obj->pos.vz += mv.vz;
         }
         break;
     case 3:
-        if (D_800A2F74 == 0 && D_800A32F4 == 0) {
+        if (gHostagesFreed == 0 && gHostagesLeft == 0) {
             obj->unk118 = 0;
             obj->state = 4;
             obj->pathIndex--;
@@ -1321,12 +1321,12 @@ void func_80066D40(void) {
         } else {
             obj->vel.vz = stepTowards(obj->vel.vz, 0x800, 0x200);
         }
-        func_80043E14(&obj->heading, &obj->vel, &base, &mv);
+        transformPoint(&obj->heading, &obj->vel, &base, &mv);
         obj->pos.vx += mv.vx;
         obj->pos.vz += mv.vz;
         break;
     }
-    m.data = D_801D7228;
+    m.data = gModel78;
     model->pos.vx = m.pos.vx;
     model->pos.vy = m.pos.vy;
     model->pos.vz = m.pos.vz;
@@ -1335,36 +1335,36 @@ void func_80066D40(void) {
     model->rot.vz = m.rot.vz;
     m.rot.vy = -m.rot.vy;
     if (obj->hidden == 0) {
-        D_800A2F14 = -1;
-        D_800A3224 = -1;
+        gBonusLevel = -1;
+        gDrawOffscreen = -1;
         m.pos.vy += 0x700;
-        func_80032344(&m, 2);
+        drawModel(&m, 2);
         m.pos.vy -= 0x700;
     }
     m.rot.vy = -m.rot.vy;
-    func_80066B44(&m.rot, &off, &m.pos, &out);
+    transformPointYZX(&m.rot, &off, &m.pos, &out);
     m.rot.vx = 0;
     if (obj->hidden == 0) {
-        func_80067A30(D_801D7238, &out, &m.rot);
+        drawRotor(gModel82, &out, &m.rot);
     }
-    func_80066C6C(obj);
+    updateHelicopterHeight(obj);
     n = -obj->rot.vy;
     obj->body.rot.vy = obj->tail.rot.vy = n;
-    sn = (D_800854C0[n & 0xFFF] * 128) >> 12;
-    cs = (D_800854C0[(n + 0x400) & 0xFFF] * 128) >> 12;
+    sn = (gSinTable[n & 0xFFF] * 128) >> 12;
+    cs = (gSinTable[(n + 0x400) & 0xFFF] * 128) >> 12;
     obj->body.x = m.pos.vx + sn;
     obj->body.y = m.pos.vy + 0x100;
     obj->body.z = m.pos.vz + cs;
-    func_80042538(&obj->body);
-    sn = (D_800854C0[obj->tail.rot.vy & 0xFFF] * 5) >> 3;
-    cs = (D_800854C0[(obj->tail.rot.vy + 0x400) & 0xFFF] * 5) >> 3;
+    addDynamicCollider(&obj->body);
+    sn = (gSinTable[obj->tail.rot.vy & 0xFFF] * 5) >> 3;
+    cs = (gSinTable[(obj->tail.rot.vy + 0x400) & 0xFFF] * 5) >> 3;
     obj->tail.x = m.pos.vx - sn;
     obj->tail.y = m.pos.vy + 0x348;
     obj->tail.z = m.pos.vz - cs;
-    func_80042538(&obj->tail);
+    addDynamicCollider(&obj->tail);
     if (obj->hidden == 0) {
-        obj->params[1] = func_80050974(&m.pos, 0x2000);
-        obj->params[2] = func_800508F0(&m.pos);
+        obj->params[1] = getSoundVolume(&m.pos, 0x2000);
+        obj->params[2] = getSoundPan(&m.pos);
         if (obj->params[1] < 0x800) {
             obj->params[1] = 0x800;
         }
@@ -1374,13 +1374,13 @@ void func_80066D40(void) {
             obj->params[3] = stepTowards(obj->params[3], 0x800, 0x20);
         }
         setVoicePitch(obj->voice, obj->params[3]);
-        func_80050158(obj->voice, obj->params[1], obj->params[2]);
+        setVoiceVolume(obj->voice, obj->params[1], obj->params[2]);
     }
 }
 
-INCLUDE_RODATA("asm/dh1/nonmatchings/actor/boss", D_8007B564);
+INCLUDE_RODATA("asm/dh1/nonmatchings/actor/boss", gRotorScale);
 
-INCLUDE_SDATA("asm/dh1/nonmatchings/actor/boss", D_800A2BF0);
+INCLUDE_SDATA("asm/dh1/nonmatchings/actor/boss", gRotorOffset);
 
 INCLUDE_SDATA("asm/dh1/nonmatchings/actor/boss", D_800A2BF8);
 
@@ -1391,8 +1391,8 @@ typedef struct {
     u16 route;
 } HelicopterSpawn;
 
-void func_80067670(HelicopterSpawn *arg) {
-    PlayerPlan *ps = &((Actor *)D_801F7D44->vals)->plan.player;
+void createHelicopter(HelicopterSpawn *arg) {
+    PlayerPlan *ps = &((Actor *)gCameraTask->vals)->plan.player;
     struct Task *task;
     Helicopter *d;
     Actor *e;
@@ -1403,7 +1403,7 @@ void func_80067670(HelicopterSpawn *arg) {
     s16 j;
     s16 start;
 
-    task = createTask(func_80066D40, 1, 0x140);
+    task = createTask(helicopterTask, 1, 0x140);
     if (task == NULL) {
         return;
     }
@@ -1411,25 +1411,25 @@ void func_80067670(HelicopterSpawn *arg) {
     task->g = 0x80;
     task->b = 0;
     d = (Helicopter *)task->vals;
-    task = createTask(func_80067A28, 1, 0x164);
+    task = createTask(helicopterActorTask, 1, 0x164);
     if (task == NULL) {
         return;
     }
-    D_801F7D78 = task;
+    gHelicopterActorTask = task;
     e = *(Actor **)&task->vals;
     e->kind = -1;
-    e->slot = func_8003D890(e);
+    e->slot = addActor(e);
     d->actor = e;
     i = arg->route * 2;
-    src = D_800A32EC;
-    src += ((s32 *)D_800A32EC)[i++];
-    d->count = ((s32 *)D_800A32EC)[i];
-    if (D_800A329C != 0) {
+    src = gRoutes;
+    src += ((s32 *)gRoutes)[i++];
+    d->count = ((s32 *)gRoutes)[i];
+    if (gDemoMode != 0) {
         start = 0;
     } else {
         start = d->count - 3;
     }
-    for (j = 0; j < ((s32 *)D_800A32EC)[i]; j++) {
+    for (j = 0; j < ((s32 *)gRoutes)[i]; j++) {
         d->path[j] = *src++;
     }
     getPathNodePos(d->path[start], &v);
@@ -1441,7 +1441,7 @@ void func_80067670(HelicopterSpawn *arg) {
     d->rot.vy = angleXZ(&d->target, &v);
     d->rot.vz = 0;
     getPathNodePos(d->path[d->count - 1], &v);
-    d->hoverY = (s16)func_80023E80(&v, &tmp, &tmp) << 8;
+    d->hoverY = (s16)getFloorHeight(&v, &tmp, &tmp) << 8;
     d->topY = d->pos.vy = d->hoverY + 0x80000;
     d->unkCC = 0;
     d->climb = 0;
@@ -1456,17 +1456,17 @@ void func_80067670(HelicopterSpawn *arg) {
     d->roll = 0;
     d->rollRate = 0;
     d->hidden = 0;
-    if (D_800A329C != 0 && D_800A30C4 == 0) {
+    if (gDemoMode != 0 && gFlybyActive == 0) {
         d->state = 0;
         d->pointsLeft = 0x708;
         d->textTimer = 0;
         d->canSkip = -1;
         d->hidden = -1;
         d->pointsLeft = d->count + 2;
-        D_800A3174 = -1;
-        D_800A30C4 = -1;
-        D_800A34F8 = 0x600;
-        D_800A3574 = e->slot;
+        gCameraFollows = -1;
+        gFlybyActive = -1;
+        gCameraOffsetZ = 0x600;
+        gCameraTarget = e->slot;
         ps->unk22 = 0x100;
     } else {
         d->state = 1;
@@ -1500,57 +1500,57 @@ void func_80067670(HelicopterSpawn *arg) {
         d->params[3] = 0x400;
         d->params[4] = 0;
         d->params[5] = 0;
-        d->voice = func_8004FB78(d->params);
+        d->voice = playSound(d->params);
     }
 }
 
-void func_80067A28(void) {
+void helicopterActorTask(void) {
 }
 
-extern Collider D_800A8000;
-extern void (*D_8008009C[])(ModelFace *);
+extern Collider gRotorBox;
+extern void (*gSemiFaceFuncs[])(ModelFace *);
 
-s32 func_80067A30(ModelFace *p, SVECTOR *pos, SVECTOR *ang) {
+s32 drawRotor(ModelFace *p, SVECTOR *pos, SVECTOR *ang) {
     s16 sxy[2];
-    VECTOR scale = D_8007B564;
+    VECTOR scale = gRotorScale;
     MATRIX m;
     SVECTOR rot;
     s16 z;
 
     PushMatrix();
-    D_800A349C.vx = pos->vx - gCameraPos.vx;
-    D_800A349C.vy = pos->vy - gCameraPos.vy;
-    D_800A349C.vz = pos->vz - gCameraPos.vz;
-    ApplyMatrix(&D_801C0B64, &D_800A349C, &D_801C1EC4);
+    gRelPos.vx = pos->vx - gCameraPos.vx;
+    gRelPos.vy = pos->vy - gCameraPos.vy;
+    gRelPos.vz = pos->vz - gCameraPos.vz;
+    ApplyMatrix(&gViewMatrix, &gRelPos, &gTempVec);
     rot.vx = 0;
     rot.vz = 0;
-    rot.vy = D_800A30DC * 500;
-    D_800A8000.x = pos->vx;
-    D_800A8000.y = pos->vy - 0x40;
-    D_800A8000.z = pos->vz;
-    D_800A8000.rot.vx = 0;
-    D_800A8000.rot.vy = -rot.vy;
-    D_800A8000.rot.vz = 0;
-    D_800A8000.w = 0x800;
-    D_800A8000.h = 0x80;
-    D_800A8000.d = 0x800;
-    func_80042538(&D_800A8000);
-    func_80023660(ang, &m);
-    MulMatrix2(&D_801C0B64, &m);
-    func_8002384C(&rot, &D_801FB868);
-    MulMatrix2(&m, &D_801FB868);
-    ScaleMatrix(&D_801FB868, &scale);
-    SetRotMatrix(&D_801FB868);
-    func_80070C9C(&D_801FB868, &D_801C1EC4);
-    SetTransMatrix(&D_801FB868);
-    z = RotTransPers(&D_800A2A10, (s32 *)sxy, &D_800A2EFC, &D_800A3394) >> 1;
-    if ((D_800A3394 & ~0x1FFF) || z < 0x20 || z >= 0x980 || sxy[0] < -0x50 || sxy[0] > 0x190 || sxy[1] < -0x50 || sxy[1] > 0x190) {
+    rot.vy = gFrameCount * 500;
+    gRotorBox.x = pos->vx;
+    gRotorBox.y = pos->vy - 0x40;
+    gRotorBox.z = pos->vz;
+    gRotorBox.rot.vx = 0;
+    gRotorBox.rot.vy = -rot.vy;
+    gRotorBox.rot.vz = 0;
+    gRotorBox.w = 0x800;
+    gRotorBox.h = 0x80;
+    gRotorBox.d = 0x800;
+    addDynamicCollider(&gRotorBox);
+    rotMatrixYZX(ang, &m);
+    MulMatrix2(&gViewMatrix, &m);
+    setViewRotation(&rot, &gTempMatrix);
+    MulMatrix2(&m, &gTempMatrix);
+    ScaleMatrix(&gTempMatrix, &scale);
+    SetRotMatrix(&gTempMatrix);
+    TransMatrix(&gTempMatrix, &gTempVec);
+    SetTransMatrix(&gTempMatrix);
+    z = RotTransPers(&gZeroVec, (s32 *)sxy, &gGteP, &gGteFlag) >> 1;
+    if ((gGteFlag & ~0x1FFF) || z < 0x20 || z >= 0x980 || sxy[0] < -0x50 || sxy[0] > 0x190 || sxy[1] < -0x50 || sxy[1] > 0x190) {
         PopMatrix();
         return -1;
     }
     p = (ModelFace *)((u8 *)p + 8);
     do {
-        D_8008009C[p->flags & 0x1F](p);
+        gSemiFaceFuncs[p->flags & 0x1F](p);
     } while (!(p++->flags & 0x80));
     PopMatrix();
     return 0;

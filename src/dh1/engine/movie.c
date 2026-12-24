@@ -17,10 +17,10 @@
 #include "dh1/ui/menu.h"
 #include "dh1/ui/title.h"
 
-extern RECT D_800A2B0C;
-void func_80052C14(void);
+extern RECT gMovieSaveRect;
+void movieTask(void);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/engine/movie", D_80080E88);
+INCLUDE_DATA("asm/dh1/nonmatchings/engine/movie", gMovies);
 
 typedef struct {
     RECT rect[2];
@@ -60,7 +60,7 @@ typedef struct {
     s16 imgIndex;
 } Movie;
 
-s16 func_80052234(Movie *movie) {
+s16 startMovieCd(Movie *movie) {
     u8 result[8];
     s16 fail = -1;
     s16 i = 59;
@@ -70,14 +70,14 @@ s16 func_80052234(Movie *movie) {
             fail = 0;
             break;
         }
-        if (CdControl(0x15, D_800A2C0C + 0xCA8, 0) == 0) {
-            func_8003E3CC();
+        if (CdControl(0x15, gCdFiles + 0xCA8, 0) == 0) {
+            resetCdDrive();
         }
     } while (i--);
 
     if (fail) {
-        func_80052DB8();
-        func_8003E3CC();
+        stopMovie();
+        resetCdDrive();
         return 0;
     }
 
@@ -91,24 +91,24 @@ s16 func_80052234(Movie *movie) {
     } while (i--);
 
     if (fail) {
-        func_80052DB8();
-        func_8003E3CC();
+        stopMovie();
+        resetCdDrive();
         return 0;
     }
     return -1;
 }
 
-s16 func_8005231C(void (*outFunc)(), void (*endFunc)(), Movie *movie) {
+s16 startMovieStream(void (*outFunc)(), void (*endFunc)(), Movie *movie) {
     movie->ended = 0;
     CdReadCallback(0);
     DecDCTReset(0);
     DecDCToutCallback(outFunc);
     StSetRing(movie->ring, 0x23);
     StSetStream(movie->info->mode, movie->info->start, movie->info->end, 0, endFunc);
-    return func_80052234(movie);
+    return startMovieCd(movie);
 }
 
-void func_800523AC(Movie *movie) {
+void initMovieRects(Movie *movie) {
     MovieInfo *info = movie->info;
 
     movie->streamMode = info->mode;
@@ -140,9 +140,9 @@ void func_800523AC(Movie *movie) {
 extern struct {
     u8 pad[0x1C];
     Movie *unk1C;
-} *D_801F7D64;
-void func_80052488(void) {
-    Movie *movie = D_801F7D64->unk1C;
+} *gMovieTask;
+void movieSliceDone(void) {
+    Movie *movie = gMovieTask->unk1C;
     int rem;
 
     LoadImage(&movie->slice, movie->imgBuf[movie->imgIndex]);
@@ -178,7 +178,7 @@ typedef struct {
     u32 headv;
 } StHEADER;
 
-u32 *func_800525F8(Movie *dec) {
+u32 *nextMovieFrame(Movie *dec) {
     RECT rect;
     u32 *addr;
     StHEADER *sector;
@@ -203,7 +203,7 @@ u32 *func_800525F8(Movie *dec) {
         dec->ended = 1;
     }
     if (sector->frameCount >= dec->info->end - 20) {
-        D_800A33EC = -1;
+        gMovieDone = -1;
     }
     dec->frame = sector->frameCount;
     if (dec->width != sector->width || dec->height != sector->height) {
@@ -220,14 +220,14 @@ u32 *func_800525F8(Movie *dec) {
     return addr;
 }
 
-u32 *func_800525F8(Movie *dec);
+u32 *nextMovieFrame(Movie *dec);
 
-s32 func_800527E8(Movie *dec) {
+s32 decodeMovieFrame(Movie *dec) {
     u32 *frame;
     s32 tries;
 
     for (tries = 100; tries != 0;) {
-        frame = func_800525F8(dec);
+        frame = nextMovieFrame(dec);
         tries--;
         if (frame != NULL) {
             dec->vlcIndex ^= 1;
@@ -239,8 +239,8 @@ s32 func_800527E8(Movie *dec) {
     return -1;
 }
 
-void func_8005286C(void) {
-    Movie *p = D_801F7D64->unk1C;
+void waitMovieFrame(void) {
+    Movie *p = gMovieTask->unk1C;
     volatile s32 timeout = 60000;
 
     while (p->frameDone == 0) {
@@ -254,53 +254,53 @@ void func_8005286C(void) {
     p->frameDone = 0;
 }
 
-s32 func_80052910(void) {
-    D_801F7D64->unk1C->ended = -1;
+s32 movieEnded(void) {
+    gMovieTask->unk1C->ended = -1;
     return 0;
 }
 
-extern MovieInfo D_80080E88[];
+extern MovieInfo gMovies[];
 
 #define MOVIE_WAIT 0 /* debug: wait for the decoder after setting unk60 */
 
-void func_80052930(s16 id, s16 arg1) {
-    RECT rect = D_800A2B0C;
+void playMovie(s16 id, s16 unk6E) {
+    RECT rect = gMovieSaveRect;
     SVECTOR unused[3];
     Movie *movie;
     struct Task *task;
     s16 i;
 
-    D_800A34BC = 0;
-    D_800A33EC = -1;
-    task = createTask(func_80052C14, 1, 0x78);
+    gMoviePlaying = 0;
+    gMovieDone = -1;
+    task = createTask(movieTask, 1, 0x78);
     if (task == NULL) {
         return;
     }
-    D_801F7D3C[10] = task;
+    gLevelTasks[10] = task;
     movie = (Movie *)task->vals;
-    D_800A30CC = 0;
-    LoadImage(&rect, (u32 *)D_800A30B4);
+    gMovieFramesLeft = 0;
+    LoadImage(&rect, (u32 *)gLooks);
     DrawSync(0);
-    movie->info = &D_80080E88[id];
+    movie->info = &gMovies[id];
     movie->firstSlice = 1;
     movie->started = 0;
     movie->width = 0;
     movie->height = 0;
-    D_800A335C = -1;
-    D_800A3094 = D_800A33E4;
-    D_800A33E4 = D_800A30B4;
-    movie->loc[0] = ((CdFileEntry *)D_800A2C0C)[movie->info->file].loc[0];
-    movie->loc[1] = ((CdFileEntry *)D_800A2C0C)[movie->info->file].loc[1];
-    movie->loc[2] = ((CdFileEntry *)D_800A2C0C)[movie->info->file].loc[2];
-    movie->size = ((CdFileEntry *)D_800A2C0C)[movie->info->file].size;
+    gRestoreScreen = -1;
+    gMovieSavedLoadPtr = gLoadPtr;
+    gLoadPtr = gLooks;
+    movie->loc[0] = ((CdFileEntry *)gCdFiles)[movie->info->file].loc[0];
+    movie->loc[1] = ((CdFileEntry *)gCdFiles)[movie->info->file].loc[1];
+    movie->loc[2] = ((CdFileEntry *)gCdFiles)[movie->info->file].loc[2];
+    movie->size = ((CdFileEntry *)gCdFiles)[movie->info->file].size;
     for (i = 0; i < 2; i++) {
-        if ((movie->vlcBuf[i] = func_8001FE84(0x9400)) == NULL ||
-            (movie->imgBuf[i] = func_8001FE84(movie->info->rect[0].h << 5)) == NULL) {
+        if ((movie->vlcBuf[i] = allocLevelMem(0x9400)) == NULL ||
+            (movie->imgBuf[i] = allocLevelMem(movie->info->rect[0].h << 5)) == NULL) {
             goto nomem;
         }
     }
-    if ((movie->ring = func_8001FE84(0x11800)) != NULL) {
-        func_800523AC(movie);
+    if ((movie->ring = allocLevelMem(0x11800)) != NULL) {
+        initMovieRects(movie);
         movie->mode = movie->info->mode != 0;
         // A compiled-out debug wait for the decoder. jump leaves the loop in place (its
         // label is still used by its own back branch); flow removes it as unreachable but
@@ -312,43 +312,43 @@ void func_80052930(s16 id, s16 arg1) {
         }
         movie->mode = 0;
         movie->decoding = 0;
-        movie->unk6E = arg1;
-        if (func_8005231C(func_80052488, func_80052910, movie) == 0 ||
-            (movie->frame = 0, movie->sectors = 0, setCdVolume(0x3FFF, 0), func_800527E8(movie) == -1)) {
-            D_800A34BC = 0;
-            D_800A33EC = -1;
+        movie->unk6E = unk6E;
+        if (startMovieStream(movieSliceDone, movieEnded, movie) == 0 ||
+            (movie->frame = 0, movie->sectors = 0, setCdVolume(0x3FFF, 0), decodeMovieFrame(movie) == -1)) {
+            gMoviePlaying = 0;
+            gMovieDone = -1;
             return;
         }
     } else {
     nomem:
-        D_800A30CC = 1;
+        gMovieFramesLeft = 1;
         return;
     }
-    D_800A34BC = -1;
-    D_800A33EC = 0;
+    gMoviePlaying = -1;
+    gMovieDone = 0;
 }
 
-INCLUDE_SDATA("asm/dh1/nonmatchings/engine/movie", D_800A2B0C);
+INCLUDE_SDATA("asm/dh1/nonmatchings/engine/movie", gMovieSaveRect);
 
-void func_80052C14(void) {
+void movieTask(void) {
     Movie *movie = (Movie *)gCurTask->vals;
     s16 ok;
     u8 param[8];
 
-    if (D_800A34BC != 0) {
+    if (gMoviePlaying != 0) {
         ok = -1;
-        D_800A34BC = ok;
-        if (D_800A30CC != 0) {
-            ok = --D_800A30CC != 0 ? -1 : 0;
+        gMoviePlaying = ok;
+        if (gMovieFramesLeft != 0) {
+            ok = --gMovieFramesLeft != 0 ? -1 : 0;
         }
         if (movie->ended == 0 && ok) {
             DecDCTin(movie->vlcBuf[movie->vlcIndex], movie->mode);
             DecDCTout(movie->imgBuf[movie->imgIndex], ((movie->slice.w - 1) / 16 + 1) * (((movie->slice.h - 1) / 16 + 1) << 8) >> 1);
-            if (func_800527E8(movie) == -1) {
-                func_80052DB8();
-                func_8003E3CC();
+            if (decodeMovieFrame(movie) == -1) {
+                stopMovie();
+                resetCdDrive();
             } else {
-                func_8005286C();
+                waitMovieFrame();
                 movie->unk3C = 0;
                 return;
             }
@@ -356,18 +356,18 @@ void func_80052C14(void) {
             param[0] = 0x80;
             CdControlB(0xE, param, 0);
             DecDCToutCallback(0);
-            func_80074D48();
+            StUnSetRing();
             CdDataCallback(0);
             CdReadyCallback(0);
             CdControlB(9, 0, 0);
-            setCdVolume(D_800A350C->musicVolume * 4, 0);
+            setCdVolume(gSaveData->musicVolume * 4, 0);
         }
-        D_800A34BC = 0;
+        gMoviePlaying = 0;
     }
     removeCurrentTask();
 }
 
-void func_80052DB8(void) {
+void stopMovie(void) {
     u8 param[4];
 
     DecDCTReset(0);

@@ -7,20 +7,20 @@
 #include "dh1/object.h"
 
 extern s16 gEnemiesLeft;
-extern s16 D_800A2EE8;
-extern s16 D_800A3274;
-extern s16 D_800A32F4;
-extern s16 D_800A344C;
-extern s16 D_800A34AC;
-extern s16 D_800A61B0[];
-extern Actor *D_801FBDC8[];
+extern s16 gFloorHostagesFreed;
+extern s16 gLastEnemyTime;
+extern s16 gHostagesLeft;
+extern s16 gLiftsMoving;
+extern s16 gFloorHostages;
+extern s16 gEvents[];
+extern Actor *gActors[];
 
-void func_8003BB9C(void);
-void func_8003BE8C();
-void func_8003BFA8(void);
-void func_8003D280(void);
-s16 func_8003D890(Actor *obj);
-void func_8003D8EC(Actor *obj, s16 arg1);
-void func_8003E384(Actor *obj);
+void createBodyList(void);
+void addBody();
+void createSpawner(void);
+void spawnGroup(void);
+s16 addActor(Actor *obj);
+void removeActor(Actor *obj, s16 killed);
+void widenBox(Actor *obj);
 
 #endif /* DH1_ACTOR_SPAWN_H */

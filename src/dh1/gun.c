@@ -67,8 +67,8 @@ extern s16 D_800A2E0C[];
 extern u32 NEWGUN_OBJ_19C[];
 extern u32 NEWGUN_OBJ_328[];
 
-extern void func_8006B3C0(void); /* EnterCriticalSection */
-extern void func_8006B3D0(void); /* ExitCriticalSection */
+extern void EnterCriticalSection(void);
+extern void ExitCriticalSection(void);
 extern void FlushCache(void);
 extern s32 printf(const char *fmt, ...);
 extern void bzero(void *p, s32 n);
@@ -277,16 +277,16 @@ s32 GUN_OBJ_6E4(void) {
 }
 
 void ResetGun(void) {
-    func_8006B3C0();
+    EnterCriticalSection();
     StopGun();
     D_8007C234[1] &= ~0x400;
     D_8007C234[0] &= ~0x400;
     _ExitGun();
-    func_8006B3D0();
+    ExitCriticalSection();
 }
 
 void InitGun(u8 *buf0, u8 *buf1, s32 max) {
-    func_8006B3C0();
+    EnterCriticalSection();
     StopGun();
     D_800A2D60 = read_gun_h();
     D_800A2D5C = read_gun_v();
@@ -310,7 +310,7 @@ void InitGun(u8 *buf0, u8 *buf1, s32 max) {
     *D_8007C240 = 1000;
     *D_8007C23C = 0;
     *D_8007C23C = 0x43;
-    func_8006B3D0();
+    ExitCriticalSection();
 }
 
 void StartGun(void) {
@@ -383,22 +383,22 @@ s32 GUN_OBJ_0(s32 x);
 
 s32 StartPAD(void) {
     GUN_OBJ_18();
-    func_8006B3C0();
+    EnterCriticalSection();
     SysDeqIntRP(1, &D_800A2CB4);
     SysEnqIntRP(1, &D_800A2CB4);
     D_8007C234[0] = ~1;
     D_8007C234[1] |= 1;
     GUN_OBJ_0(0);
     ChangeClearRCnt(3, 0);
-    func_8006B3D0();
+    ExitCriticalSection();
     return 1;
 }
 
 void StopPAD(void) {
-    func_8006B3C0();
+    EnterCriticalSection();
     ChangeClearRCnt(3, 1);
     SysDeqIntRP(1, &D_800A2CB4);
-    func_8006B3D0();
+    ExitCriticalSection();
 }
 
 void GUN_OBJ_BAC(void) {
@@ -418,7 +418,7 @@ void _InitGun(s32 mode, s32 max) {
 
     D_800A2E70 = mode;
     D_800A2E78 = max;
-    func_8006B3C0();
+    EnterCriticalSection();
     handler = BIOS_EXCEPTION_HANDLER;
     for (i = 0; i < 4; i++) {
         handler[0x20 + i] = ((u32 *)NEWGUN_OBJ_188)[i];
@@ -439,7 +439,7 @@ void _ExitGun(void) {
     u32 *handler;
     s32 i;
 
-    func_8006B3C0();
+    EnterCriticalSection();
     handler = BIOS_EXCEPTION_HANDLER;
     for (i = 0; i < 3; i++) {
         handler[0x20 + i] = NEWGUN_OBJ_19C[i];
@@ -451,7 +451,7 @@ void _ExitGun(void) {
         }
     }
     FlushCache();
-    func_8006B3D0();
+    ExitCriticalSection();
 }
 
 s32 _check_gun_flag(void) {

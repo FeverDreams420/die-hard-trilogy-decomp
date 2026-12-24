@@ -5,6 +5,6 @@
 
 #include "common.h"
 
-void func_8006B188(s16);
+void startNextExe(s16);
 
 #endif /* DH1_ENGINE_EXE_LOAD_H */

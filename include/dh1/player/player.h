@@ -6,21 +6,21 @@
 #include "common.h"
 #include "dh1/object.h"
 
-extern s16 D_800A311C;
+extern s16 gCameraTargetPitch;
 
-void func_8005ABA8(Actor *obj);
-void func_8005BD54(Actor *obj);
-void func_8005BFCC(Actor *obj);
-void func_8005C244(Actor *obj);
-void func_8005C2E8(Actor *obj);
-void func_8005C38C(Actor *obj);
-void func_8005C658(Actor *obj);
-void func_8005C7C4(Actor *obj);
-void func_8005C8D0(Actor *p);
-void func_8005C978(Actor *obj);
+void movePlayer(Actor *obj);
+void playerStepLeft(Actor *obj);
+void playerStepRight(Actor *obj);
+void playerRollLeft(Actor *obj);
+void playerRollRight(Actor *obj);
+void playerRun(Actor *obj);
+void playerJump(Actor *obj);
+void playerThrow(Actor *obj);
+void nextGrenadeType(Actor *p);
+void playerHurt(Actor *obj);
 void func_8005CA3C(Actor *obj);
-void func_8005CA44(Actor *obj);
-void func_8005CA98(Actor *obj);
-void func_8005CB00(Actor *obj);
+void playerDying(Actor *obj);
+void playerDead(Actor *obj);
+void playerStand(Actor *obj);
 
 #endif /* DH1_PLAYER_PLAYER_H */

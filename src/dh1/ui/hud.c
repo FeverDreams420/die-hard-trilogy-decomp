@@ -17,30 +17,30 @@
 #include "dh1/ui/hud.h"
 #include "dh1/ui/text.h"
 
-extern s16 D_80080CD8[];
-extern s16 D_80080D38[][4];
-extern u8 D_800A2ACC[];
-extern u8 D_800A2AD0[];
-void func_80049C9C();
+extern s16 gHistoryAngles[];
+extern s16 gHealthQuarters[][4];
+extern u8 gLivesColorTop[];
+extern u8 gLivesColorBottom[];
+void hudTask();
 
-INCLUDE_DATA("asm/dh1/nonmatchings/ui/hud", D_80080CD8);
+INCLUDE_DATA("asm/dh1/nonmatchings/ui/hud", gHistoryAngles);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/ui/hud", D_80080D38);
-extern void *D_800A3154;
+INCLUDE_DATA("asm/dh1/nonmatchings/ui/hud", gHealthQuarters);
+extern void *gTexInfo;
 
-void func_8004983C(void) {
+void scoreTask(void) {
     s32 step;
 
-    if (D_801D2068.pendingScore != 0) {
-        step = D_801D2068.pendingScore / 2;
+    if (gGameState.pendingScore != 0) {
+        step = gGameState.pendingScore / 2;
         if (step == 0) {
-            step = D_801D2068.pendingScore > 0 ? 1 : -1;
+            step = gGameState.pendingScore > 0 ? 1 : -1;
         }
-        D_801D2068.score += step;
-        D_801D2068.pendingScore -= step;
-        if (D_801D2068.score < 0) {
-            D_801D2068.score = 0;
-            D_801D2068.pendingScore = 0;
+        gGameState.score += step;
+        gGameState.pendingScore -= step;
+        if (gGameState.score < 0) {
+            gGameState.score = 0;
+            gGameState.pendingScore = 0;
         }
     }
 }
@@ -50,32 +50,32 @@ typedef struct {
     s16 lowHealthBlink;
 } HudData;
 
-void func_800498B0(void) {
+void createHud(void) {
     HudData *data;
 
-    data = (HudData *)createTask(func_80049C9C, 1, 0x48)->vals;
-    if (D_800A315C != 0) {
-        D_801D2068.score = 0;
-        D_801D2068.healthLost[0] = 0;
-        D_801D2068.healthLost[1] = 0;
-        D_801D2068.healthLost[2] = 0;
-        D_801D2068.healthLost[3] = 0;
-        D_801D2068.status.health = 12;
-        D_801D2068.status.weapon = 1;
-        D_801D2068.status.ammo = 15;
-        D_801D2068.status.armour = 0;
-        D_801D2068.status.lives = 2;
-        D_801D2068.status.grenades[0] = 2;
-        D_801D2068.status.grenades[1] = 0;
-        D_801D2068.status.grenades[2] = 0;
+    data = (HudData *)createTask(hudTask, 1, 0x48)->vals;
+    if (gNewGame != 0) {
+        gGameState.score = 0;
+        gGameState.healthLost[0] = 0;
+        gGameState.healthLost[1] = 0;
+        gGameState.healthLost[2] = 0;
+        gGameState.healthLost[3] = 0;
+        gGameState.status.health = 12;
+        gGameState.status.weapon = 1;
+        gGameState.status.ammo = 15;
+        gGameState.status.armour = 0;
+        gGameState.status.lives = 2;
+        gGameState.status.grenades[0] = 2;
+        gGameState.status.grenades[1] = 0;
+        gGameState.status.grenades[2] = 0;
     }
-    D_801D2068.status.pulse = 0;
-    D_801D2068.status.pulseStep = 0x40;
-    D_801D2068.pendingScore = 0;
-    D_801D2068.history.count = 0;
-    D_801D2068.history.idx = 0;
-    D_801D2068.history.unk4 = 0;
-    D_801D2068.status.lifeLostBlink = 0;
+    gGameState.status.pulse = 0;
+    gGameState.status.pulseStep = 0x40;
+    gGameState.pendingScore = 0;
+    gGameState.history.count = 0;
+    gGameState.history.idx = 0;
+    gGameState.history.unk4 = 0;
+    gGameState.status.lifeLostBlink = 0;
     data->lowHealthBlink = 15;
 }
 
@@ -88,7 +88,7 @@ typedef struct {
     s16 x1, y1;
 } GouraudLine;
 
-void func_800499A4(u8 *c0, u8 *c1) {
+void drawTimesSign(u8 *c0, u8 *c1) {
     GouraudLine *p = gNextPrim;
     u32 *ot;
     s16 y = 0x25;
@@ -105,7 +105,7 @@ void func_800499A4(u8 *c0, u8 *c1) {
     p->b1 = c1[2];
     p->len = 4;
     p->code = 0x50;
-    ot = gCurOt + D_800A3104;
+    ot = gCurOt + gTextOt;
     if (ot >= gCurOt && ot < gCurOt + 0x9FF) {
         AddPrim(ot, p++);
     }
@@ -121,7 +121,7 @@ void func_800499A4(u8 *c0, u8 *c1) {
     p->b1 = c1[2];
     p->len = 4;
     p->code = 0x50;
-    ot = gCurOt + D_800A3104;
+    ot = gCurOt + gTextOt;
     if (ot >= gCurOt && ot < gCurOt + 0x9FF) {
         AddPrim(ot, p++);
     }
@@ -137,7 +137,7 @@ void func_800499A4(u8 *c0, u8 *c1) {
     p->b1 = c1[2];
     p->len = 4;
     p->code = 0x50;
-    ot = gCurOt + D_800A3104;
+    ot = gCurOt + gTextOt;
     if (ot >= gCurOt && ot < gCurOt + 0x9FF) {
         AddPrim(ot, p++);
     }
@@ -153,7 +153,7 @@ void func_800499A4(u8 *c0, u8 *c1) {
     p->b1 = c1[2];
     p->len = 4;
     p->code = 0x50;
-    ot = gCurOt + D_800A3104;
+    ot = gCurOt + gTextOt;
     if (ot >= gCurOt && ot < gCurOt + 0x9FF) {
         AddPrim(ot, p++);
     }
@@ -169,15 +169,15 @@ typedef struct {
     u8 pad8[0x24];
 } TexEntry;
 
-#define TEX ((TexEntry *)D_800A3154)
+#define TEX ((TexEntry *)gTexInfo)
 
 #define HUD_STEP 0 /* debug: hold each frame until a pad button is pressed */
 
-INCLUDE_SDATA("asm/dh1/nonmatchings/ui/hud", D_800A2ACC);
+INCLUDE_SDATA("asm/dh1/nonmatchings/ui/hud", gLivesColorTop);
 
-INCLUDE_SDATA("asm/dh1/nonmatchings/ui/hud", D_800A2AD0);
+INCLUDE_SDATA("asm/dh1/nonmatchings/ui/hud", gLivesColorBottom);
 
-void func_80049C9C(void) {
+void hudTask(void) {
     HudData *data = (HudData *)gCurTask->vals;
     s16 pos[4][2] = { { 10, 10 }, { 26, 10 }, { 10, 26 }, { 26, 26 } };
     s16 uv[4][2] = { { 0x60, 0x80 }, { 0x70, 0x80 }, { 0x60, 0x90 }, { 0x70, 0x90 } };
@@ -192,35 +192,35 @@ void func_80049C9C(void) {
     s32 s, c, a, k;
     SVECTOR unused;
 
-    if (D_801F7D50.task == NULL) {
+    if (gPlayerTask.task == NULL) {
         return;
     }
-    player = (Actor *)D_801F7D50.task->vals;
-    D_801D2068.status.pulse += D_801D2068.status.pulseStep;
-    if (D_801D2068.status.pulse >= 0xFFF) {
-        D_801D2068.status.pulse = 0xFFF;
-        D_801D2068.status.pulseStep = -D_801D2068.status.pulseStep;
+    player = (Actor *)gPlayerTask.task->vals;
+    gGameState.status.pulse += gGameState.status.pulseStep;
+    if (gGameState.status.pulse >= 0xFFF) {
+        gGameState.status.pulse = 0xFFF;
+        gGameState.status.pulseStep = -gGameState.status.pulseStep;
     }
-    if (D_801D2068.status.pulse <= 0) {
-        D_801D2068.status.pulse = 0;
-        D_801D2068.status.pulseStep = -D_801D2068.status.pulseStep;
+    if (gGameState.status.pulse <= 0) {
+        gGameState.status.pulse = 0;
+        gGameState.status.pulseStep = -gGameState.status.pulseStep;
     }
-    if (D_800A315C != 0) {
+    if (gNewGame != 0) {
         return;
     }
-    func_800499A4(D_800A2ACC, D_800A2AD0);
+    drawTimesSign(gLivesColorTop, gLivesColorBottom);
     k = 0;
-    if (D_801D2068.status.lives >= 0) {
-        k = D_801D2068.status.lives;
+    if (gGameState.status.lives >= 0) {
+        k = gGameState.status.lives;
     }
-    func_800547B0(0x3C, 0x22, k, 0x600, 0x300, (int)D_800A2ACC, (int)D_800A2AD0);
+    drawDigitNumber(0x3C, 0x22, k, 0x600, 0x300, (int)gLivesColorTop, (int)gLivesColorBottom);
     while (HUD_STEP && PadRead(0) == 0) {
     }
-    if (D_801D2068.status.lifeLostBlink != 0) {
-        D_801D2068.status.lifeLostBlink--;
+    if (gGameState.status.lifeLostBlink != 0) {
+        gGameState.status.lifeLostBlink--;
     }
     p = gNextPrim;
-    if (player->armour != 0 || D_801D2068.status.armour != 0) {
+    if (player->armour != 0 || gGameState.status.armour != 0) {
         p->u0 = p->u2 = 0xC0;
         p->u1 = p->u3 = 0xE0;
         p->v0 = p->v1 = 0x20;
@@ -239,11 +239,11 @@ void func_80049C9C(void) {
             g = 0;
         }
         b = 0;
-        if (D_801D2068.status.armour != 0) {
-            r = lerp12(r, 0xFF, D_801D2068.status.armour << 9);
-            g = lerp12(g, 0xFF, D_801D2068.status.armour << 9);
-            b = D_801D2068.status.armour << 5;
-            D_801D2068.status.armour--;
+        if (gGameState.status.armour != 0) {
+            r = lerp12(r, 0xFF, gGameState.status.armour << 9);
+            g = lerp12(g, 0xFF, gGameState.status.armour << 9);
+            b = gGameState.status.armour << 5;
+            gGameState.status.armour--;
         }
         p->r0 = r;
         p->g0 = g;
@@ -256,7 +256,7 @@ void func_80049C9C(void) {
         for (i = 0; i < 4; i++) {
             r = pos[i][0];
             b = uv[i][0];
-            n = D_80080D38[player->health][i];
+            n = gHealthQuarters[player->health][i];
             g = pos[i][1] + 8;
             v = uv[i][1];
             p->x0 = p->x2 = r;
@@ -283,7 +283,7 @@ void func_80049C9C(void) {
     }
     gNextPrim = p;
 
-    func_800547B0(0x124, 0x22, gEnemiesLeft, 0x600, 0x280, (int)D_800A2A30, (int)D_800A2A3C);
+    drawDigitNumber(0x124, 0x22, gEnemiesLeft, 0x600, 0x280, (int)gColorWhite, (int)gColorRed);
     p = gNextPrim;
     p->u0 = p->u2 = 0;
     p->u1 = p->u3 = 0x20;
@@ -315,29 +315,29 @@ void func_80049C9C(void) {
     p++;
     gNextPrim = p;
 
-    c0[0] = lerp12(0xC0, 0x10, D_801D2068.status.pulse);
-    c0[1] = lerp12(0xC0, 0x10, D_801D2068.status.pulse);
-    c0[2] = lerp12(0xFF, 0xC0, D_801D2068.status.pulse);
-    c1[0] = lerp12(0x10, 0xC0, D_801D2068.status.pulse);
-    c1[1] = lerp12(0x10, 0xC0, D_801D2068.status.pulse);
-    c1[2] = lerp12(0xC0, 0xFF, D_801D2068.status.pulse);
-    func_800546EC(0xA0, 0x22, D_801D2068.score, 0x600, 0x4B0, (int)c0, (int)c1, 8);
+    c0[0] = lerp12(0xC0, 0x10, gGameState.status.pulse);
+    c0[1] = lerp12(0xC0, 0x10, gGameState.status.pulse);
+    c0[2] = lerp12(0xFF, 0xC0, gGameState.status.pulse);
+    c1[0] = lerp12(0x10, 0xC0, gGameState.status.pulse);
+    c1[1] = lerp12(0x10, 0xC0, gGameState.status.pulse);
+    c1[2] = lerp12(0xC0, 0xFF, gGameState.status.pulse);
+    drawPaddedDigits(0xA0, 0x22, gGameState.score, 0x600, 0x4B0, (int)c0, (int)c1, 8);
 
     p = gNextPrim;
-    if (D_801D2068.history.count == 0) {
+    if (gGameState.history.count == 0) {
         return;
     }
-    i = D_801D2068.history.count;
+    i = gGameState.history.count;
     if (i >= 6) {
         i = 5;
     }
-    idx = D_801D2068.history.idx;
+    idx = gGameState.history.idx;
     if (i != 0) {
         do {
-            a = D_80080CD8[idx];
-            s = (D_800854C0[(a + 0x200) & 0xFFF] * 5) >> 10;
-            c = (D_800854C0[(a + 0x600) & 0xFFF] * 5) >> 10;
-            if (D_801D2068.history.log[idx][1] != 0) {
+            a = gHistoryAngles[idx];
+            s = (gSinTable[(a + 0x200) & 0xFFF] * 5) >> 10;
+            c = (gSinTable[(a + 0x600) & 0xFFF] * 5) >> 10;
+            if (gGameState.history.log[idx][1] != 0) {
                 p->u1 = p->u3 = 0x40;
                 p->u0 = p->u2 = 0x60;
                 p->v0 = p->v1 = 0x80;
@@ -365,7 +365,7 @@ void func_80049C9C(void) {
             p->y2 = 0x22 + s;
             p->y1 = 0x22 - s;
             p->y0 = 0x22 - c;
-            n = D_801D2068.history.log[idx][0] % 11;
+            n = gGameState.history.log[idx][0] % 11;
             u = (n & 7) << 5;
             p->u1 = p->u3 = u;
             p->u0 = p->u2 = u | 0x1F;

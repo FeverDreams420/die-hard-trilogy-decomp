@@ -20,10 +20,10 @@
 #include "dh1/ui/text.h"
 #include "dh1/ui/title.h"
 
-extern u16 D_800852B0[][16];
-extern SVECTOR D_800A2B50;
-void func_8005A670();
-extern void *D_800A3154;
+extern u16 gButtonMaps[][16];
+extern SVECTOR gBloodSprayVel;
+void bloodSprayTask();
+extern void *gTexInfo;
 
 /* Four quads on the floor that spread out from a body, then shrink away. */
 typedef struct {
@@ -34,9 +34,9 @@ typedef struct {
     s16 shrinking;
 } BloodPool;
 
-INCLUDE_DATA("asm/dh1/nonmatchings/effect/particle", D_800852B0);
+INCLUDE_DATA("asm/dh1/nonmatchings/effect/particle", gButtonMaps);
 
-void func_80059DB8(void) {
+void bloodPoolTask(void) {
     BloodPool *d = (BloodPool *)gCurTask->vals;
     SVECTOR v[4];
     s32 sxy;
@@ -51,9 +51,9 @@ void func_80059DB8(void) {
     s16 i;
     s16 j;
 
-    SetRotMatrix(&D_801C0B64);
-    SetTransMatrix(&D_801C0B64);
-    n = lerp12(0, 4, D_800A350C->gore);
+    SetRotMatrix(&gViewMatrix);
+    SetTransMatrix(&gViewMatrix);
+    n = lerp12(0, 4, gSaveData->gore);
     scale = d->size;
     if (d->size > 0x1000) {
         scale = 0x1000;
@@ -68,20 +68,20 @@ void func_80059DB8(void) {
                 d->vel[j][i].vz %= 0x100;
             }
         }
-        D_800A326C = RotTransPers(&v[3], &sxy, &D_800A2EFC, &D_800A3394) >> 1;
+        gOtz = RotTransPers(&v[3], &sxy, &gGteP, &gGteFlag) >> 1;
         p = gNextPrim;
-        far = D_800A2A22 < D_800A326C ? -1 : 0;
+        far = gFogStart < gOtz ? -1 : 0;
         RotTransPers4(&v[3], &v[2], &v[1], &v[0], (s32 *)&p->x0, (s32 *)&p->x1, (s32 *)&p->x2, (s32 *)&p->x3,
-                      &D_800A2EFC, &D_800A3394);
-        if ((D_800A3394 & ~0x1FFF) || p->x0 < -60 || p->x0 > 400) {
+                      &gGteP, &gGteFlag);
+        if ((gGteFlag & ~0x1FFF) || p->x0 < -60 || p->x0 > 400) {
             continue;
         }
-        D_800A326C = gteMaxSz4() - 32;
-        if (D_800A326C < 32 || D_800A326C >= 32 + 0x9DE) {
+        gOtz = gteMaxSz4() - 32;
+        if (gOtz < 32 || gOtz >= 32 + 0x9DE) {
             continue;
         }
-        if (D_800A326C > D_800A2A22) {
-            c = (0x100 - (D_800A326C - D_800A2A22)) >> 1;
+        if (gOtz > gFogStart) {
+            c = (0x100 - (gOtz - gFogStart)) >> 1;
             if (c > 0x80) {
                 c = 0x80;
             }
@@ -89,7 +89,7 @@ void func_80059DB8(void) {
             c = 0x80;
         }
         if (c > 0) {
-            tex = D_800A3154;
+            tex = gTexInfo;
             p->uv0 = *(u16 *)(tex + 0x1B8);
             p->uvt1 = *(u32 *)(tex + 0x1BC);
             p->uv2 = *(u16 *)(tex + 0x1C0);
@@ -106,7 +106,7 @@ void func_80059DB8(void) {
                 p->b0 = c;
                 p->code |= 2;
             }
-            ot = gCurOt + D_800A326C;
+            ot = gCurOt + gOtz;
             if (ot >= gCurOt && ot < gCurOt + 0x9FF) {
                 AddPrim(ot, p++);
             }
@@ -131,7 +131,7 @@ void func_80059DB8(void) {
     }
 }
 
-void func_8005A22C(SVECTOR *pos, s16 arg1) {
+void createBloodPool(SVECTOR *pos, s16 size) {
     s16 dx[4] = {-1, 1, -1, 1};
     s16 dz[4] = {-1, -1, 1, 1};
     struct Task *t;
@@ -139,26 +139,26 @@ void func_8005A22C(SVECTOR *pos, s16 arg1) {
     s16 i;
     s16 j;
 
-    if (D_800A350C->gore == 0) {
+    if (gSaveData->gore == 0) {
         return;
     }
-    t = createTask(func_80059DB8, 3, 0x106);
+    t = createTask(bloodPoolTask, 3, 0x106);
     if (t == NULL) {
         return;
     }
     p = (BloodPool *)t->vals;
     for (i = 0; i < 4; i++) {
-        D_800A34B4.vx = pos->vx + randRange(0x100) - 0x80;
-        D_800A34B4.vz = pos->vz + randRange(0x100) - 0x80;
+        gTempPos.vx = pos->vx + randRange(0x100) - 0x80;
+        gTempPos.vz = pos->vz + randRange(0x100) - 0x80;
         for (j = 0; j < 4; j++) {
             p->vel[j][i].vx = ((s16)randRange(0x80) + 0x80) * dx[j];
             p->vel[j][i].vz = ((s16)randRange(0x80) + 0x80) * dz[j];
-            p->pos[j][i].vx = D_800A34B4.vx;
+            p->pos[j][i].vx = gTempPos.vx;
             p->pos[j][i].vy = pos->vy;
-            p->pos[j][i].vz = D_800A34B4.vz;
+            p->pos[j][i].vz = gTempPos.vz;
         }
     }
-    p->size = arg1;
+    p->size = size;
     p->unk100 = 0x4000;
     p->shrinking = 0;
 }
@@ -176,22 +176,22 @@ typedef struct {
     s16 count;
 } ParticleBurst;
 
-INCLUDE_SDATA("asm/dh1/nonmatchings/effect/particle", D_800A2B50);
+INCLUDE_SDATA("asm/dh1/nonmatchings/effect/particle", gBloodSprayVel);
 
-void func_8005A42C(SVECTOR *pos, s32 arg1, s16 arg2) {
+void createBloodSpray(SVECTOR *pos, s32 height, s16 amount) {
     s32 y;
-    SVECTOR v = D_800A2B50;
+    SVECTOR v = gBloodSprayVel;
     ParticleBurst *d;
     struct Task *task;
     s16 n;
     s16 i;
 
-    y = arg1;
-    n = lerp12(0, arg2, D_800A350C->gore);
+    y = height;
+    n = lerp12(0, amount, gSaveData->gore);
     if (n == 0) {
         return;
     }
-    task = createTask(func_8005A670, 3, 0x16E);
+    task = createTask(bloodSprayTask, 3, 0x16E);
     if (task == NULL) {
         return;
     }
@@ -206,10 +206,10 @@ void func_8005A42C(SVECTOR *pos, s32 arg1, s16 arg2) {
     i = 15;
     PushMatrix();
     do {
-        D_800A34B4.vx = randRange(0x1000);
-        D_800A34B4.vy = randRange(0x1000);
-        D_800A34B4.vz = randRange(0x1000);
-        func_80043E14(&D_800A34B4, &v, &D_800A2A10, &d->vel[i]);
+        gTempPos.vx = randRange(0x1000);
+        gTempPos.vy = randRange(0x1000);
+        gTempPos.vz = randRange(0x1000);
+        transformPoint(&gTempPos, &v, &gZeroVec, &d->vel[i]);
         d->vel[i].vx >>= 1;
         d->vel[i].vz >>= 1;
         d->offset[i].vx = randRange(15) - 7;
@@ -226,7 +226,7 @@ void func_8005A42C(SVECTOR *pos, s32 arg1, s16 arg2) {
     PopMatrix();
 }
 
-void func_8005A670(void) {
+void bloodSprayTask(void) {
     ParticleBurst *d = (ParticleBurst *)gCurTask->vals;
     s16 sxy[2];
     HalfUvFT4Tp *p;
@@ -240,26 +240,26 @@ void func_8005A670(void) {
     s16 i;
 
     PushMatrix();
-    D_800A349C.vx = d->pos.vx - gCameraPos.vx;
-    D_800A349C.vy = d->pos.vy - gCameraPos.vy;
-    D_800A349C.vz = d->pos.vz - gCameraPos.vz;
-    ApplyMatrix(&D_801C0B64, &D_800A349C, &D_801C1EC4);
-    SetRotMatrix(&D_801C0B64);
-    func_80070C9C(&D_801FB868, &D_801C1EC4);
-    SetTransMatrix(&D_801FB868);
+    gRelPos.vx = d->pos.vx - gCameraPos.vx;
+    gRelPos.vy = d->pos.vy - gCameraPos.vy;
+    gRelPos.vz = d->pos.vz - gCameraPos.vz;
+    ApplyMatrix(&gViewMatrix, &gRelPos, &gTempVec);
+    SetRotMatrix(&gViewMatrix);
+    TransMatrix(&gTempMatrix, &gTempVec);
+    SetTransMatrix(&gTempMatrix);
     i = d->count;
     while (i-- != 0) {
-        D_800A326C = RotTransPers(&d->offset[i], (s32 *)sxy, &D_800A2EFC, &D_800A3394) >> 1;
-        if (!(D_800A3394 & ~0x1FFF)) {
+        gOtz = RotTransPers(&d->offset[i], (s32 *)sxy, &gGteP, &gGteFlag) >> 1;
+        if (!(gGteFlag & ~0x1FFF)) {
             d->offset[i].vx += d->vel[i].vx;
             d->offset[i].vy += d->vel[i].vy;
             d->offset[i].vz += d->vel[i].vz;
             p = gNextPrim;
-            far = D_800A2A22 < D_800A326C ? -1 : 0;
-            r = lerp12(D_800A33B4 * 10, d->size * D_800A33B4, d->life) / D_800A326C;
+            far = gFogStart < gOtz ? -1 : 0;
+            r = lerp12(gProjDist * 10, d->size * gProjDist, d->life) / gOtz;
             d->angle[i] += d->spin[i];
-            s = (D_800854C0[d->angle[i] & 0xFFF] * (s16)r) >> 12;
-            c = (D_800854C0[(d->angle[i] + 0x400) & 0xFFF] * (s16)r) >> 12;
+            s = (gSinTable[d->angle[i] & 0xFFF] * (s16)r) >> 12;
+            c = (gSinTable[(d->angle[i] + 0x400) & 0xFFF] * (s16)r) >> 12;
             p->x1 = sxy[0] - s;
             p->y1 = c + sxy[1];
             p->x2 = s + sxy[0];
@@ -268,15 +268,15 @@ void func_8005A670(void) {
             p->y3 = sxy[1] - s;
             p->x0 = c + sxy[0];
             p->y0 = s + sxy[1];
-            if (D_800A326C > D_800A2A22) {
-                col = (0x100 - (D_800A326C - D_800A2A22)) >> 1;
+            if (gOtz > gFogStart) {
+                col = (0x100 - (gOtz - gFogStart)) >> 1;
                 if (col > 0x80) {
                     col = 0x80;
                 }
             } else {
                 col = 0x80;
             }
-            tex = (u8 *)D_800A3154 + d->tex[i] * 0x2C;
+            tex = (u8 *)gTexInfo + d->tex[i] * 0x2C;
             p->uv0 = *(u16 *)(tex + 0);
             p->uvt1 = *(u32 *)(tex + 4);
             p->uv2 = *(u16 *)(tex + 8);
@@ -296,8 +296,8 @@ void func_8005A670(void) {
                 d->offset[i].vy = 0;
             }
             d->vel[i].vy -= 4;
-            if (D_800A326C > 8 && col > 0) {
-                ot = gCurOt + D_800A326C;
+            if (gOtz > 8 && col > 0) {
+                ot = gCurOt + gOtz;
                 if (ot >= gCurOt && ot < gCurOt + 0x9FF) {
                     AddPrim(ot, p++);
                 }
@@ -312,7 +312,7 @@ void func_8005A670(void) {
     }
 }
 
-u16 func_8005AB1C(buttons, config)
+u16 remapButtons(buttons, config)
 u16 buttons;
 s16 config;
 
@@ -321,10 +321,10 @@ s16 config;
     u16 out;
     s16 i;
 
-    if (D_801C1EFE != 0) {
+    if (gCheatAltPad != 0) {
         config += 3;
     }
-    map = D_800852B0[config];
+    map = gButtonMaps[config];
     out = 0;
     for (i = 0; i < 16; i++) {
         if ((buttons >> i) & 1) {

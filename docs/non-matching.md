@@ -5,9 +5,9 @@ Matching a large function byte for byte is slow. The logic usually comes out qui
 ```c
 // NON_MATCHING: register allocation in the loop (12 lines)
 #ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh1/nonmatchings/dh1", func_8004D650);
+INCLUDE_ASM("asm/dh1/nonmatchings/dh1", debrisTask);
 #else
-void func_8004D650(void) {
+void debrisTask(void) {
     ...
 }
 #endif
@@ -37,7 +37,7 @@ Some code was never compiled C, so no C can match it. No assembly is kept in git
 
 The segment is a separate object, so C on both sides of it is in two files.
 
-The port still needs C. It goes in `src/<exe>/<name>.c`, the segment's name. The matching build leaves that file out; `make nonmatching` builds it and links it in place of the `hasm` object. It follows the same rules as any `NON_MATCHING` block, so it has to behave like the assembly, odd parts included. For example, `func_80029488` uses its texture offset unscaled because the original never reads the `mult` result.
+The port still needs C. It goes in `src/<exe>/<name>.c`, the segment's name. The matching build leaves that file out; `make nonmatching` builds it and links it in place of the `hasm` object. It follows the same rules as any `NON_MATCHING` block, so it has to behave like the assembly, odd parts included. For example, `drawQuadFast` uses its texture offset unscaled because the original never reads the `mult` result.
 
 `python3 tools/progress.py` counts `hasm` functions as matched, because there is nothing to decompile in them, and lists them on a line of their own.
 

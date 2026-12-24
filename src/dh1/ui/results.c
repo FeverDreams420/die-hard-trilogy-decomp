@@ -25,25 +25,25 @@
 #include "dh1/ui/results.h"
 #include "dh1/ui/text.h"
 
-extern char D_8007B41C[];
-extern char D_8007B42C[];
-extern SVECTOR D_800A2B74;
-extern char D_800A2B8C[];
-extern char D_800A2B9C[];
-extern char D_800A2BA8[];
-extern void *D_800A3154;
+extern char gHostagesSavedText[];
+extern char gSkipHelpText[];
+extern SVECTOR gResultsWalkIn;
+extern char gMultiplierText[];
+extern char gPercentText[];
+extern char gBonusText[];
+extern void *gTexInfo;
 
 #ifdef NON_MATCHING
-s16 func_8002501C(void *obj, void *model, s16 fade, s32 shadow, Anim *animp);
+s16 drawCharacter(void *obj, void *model, s16 fade, s32 shadow, Anim *animp);
 #endif
 
-extern s16 func_8002501C(void *obj, void *model, s16 fade, s32 arg3, Anim *anim);
+extern s16 drawCharacter(void *obj, void *model, s16 fade, s32 shadow, Anim *anim);
 
-INCLUDE_RODATA("asm/dh1/nonmatchings/ui/results", D_8007B41C);
+INCLUDE_RODATA("asm/dh1/nonmatchings/ui/results", gHostagesSavedText);
 
-INCLUDE_RODATA("asm/dh1/nonmatchings/ui/results", D_8007B42C);
+INCLUDE_RODATA("asm/dh1/nonmatchings/ui/results", gSkipHelpText);
 
-void func_8005E55C(void) {
+void resultsRowTask(void) {
     ResultsRow *obj = (ResultsRow *)gCurTask->vals;
     SVECTOR offset = { 0, 0, -3200, 0 };
     SVECTOR zero = { 0, 0, 0, 0 };
@@ -109,11 +109,11 @@ void func_8005E55C(void) {
                 break;
             }
             lerpVec3(&obj->start[i].vx, &obj->pos[i].vx, t, &pos.vx);
-            z = func_8002501C(&pos, &obj->rot[i], fade, 0, &obj->anim[i]);
-            if (D_800A326C > 8 && z > 7) {
-                ot = gCurOt + D_800A326C;
+            z = drawCharacter(&pos, &obj->rot[i], fade, 0, &obj->anim[i]);
+            if (gOtz > 8 && z > 7) {
+                ot = gCurOt + gOtz;
                 if (ot >= gCurOt && ot < gCurOt + 0x9FF) {
-                    AddPrims(ot, D_800A2FAC + 0x14, D_800A2FAC);
+                    AddPrims(ot, gBodyOt + 0x14, gBodyOt);
                 }
             }
         }
@@ -123,18 +123,18 @@ void func_8005E55C(void) {
     }
 }
 
-INCLUDE_SDATA("asm/dh1/nonmatchings/ui/results", D_800A2B74);
+INCLUDE_SDATA("asm/dh1/nonmatchings/ui/results", gResultsWalkIn);
 
-INCLUDE_SDATA("asm/dh1/nonmatchings/ui/results", D_800A2B7C);
+INCLUDE_SDATA("asm/dh1/nonmatchings/ui/results", gMultiplierTop);
 
-INCLUDE_SDATA("asm/dh1/nonmatchings/ui/results", D_800A2B80);
+INCLUDE_SDATA("asm/dh1/nonmatchings/ui/results", gMultiplierBottom);
 
-INCLUDE_SDATA("asm/dh1/nonmatchings/ui/results", D_800A2B84);
+INCLUDE_SDATA("asm/dh1/nonmatchings/ui/results", gMultiplierTop2);
 
-INCLUDE_SDATA("asm/dh1/nonmatchings/ui/results", D_800A2B88);
+INCLUDE_SDATA("asm/dh1/nonmatchings/ui/results", gMultiplierBottom2);
 
-void func_8005E91C(ResultsRow *obj, s16 idx, s16 arg2) {
-    SVECTOR v = D_800A2B74;
+void initResultsMan(ResultsRow *obj, s16 idx, s16 look) {
+    SVECTOR v = gResultsWalkIn;
 
     obj->pos[idx].vx = idx * 600 - 2100;
     obj->pos[idx].vy = 0;
@@ -145,30 +145,30 @@ void func_8005E91C(ResultsRow *obj, s16 idx, s16 arg2) {
     obj->state[idx] = 0;
     obj->walk[idx] = randRange(0x800);
     obj->unk1F8[idx] = 0;
-    func_80043E14(&obj->rot[idx], &v, &obj->pos[idx], &obj->start[idx]);
-    func_80024D00(&obj->anim[idx]);
-    func_80024B28(&obj->anim[idx], arg2);
-    setAnim(&obj->anim[idx], 7, func_80024D64(7), 0xF6, 8);
+    transformPoint(&obj->rot[idx], &v, &obj->pos[idx], &obj->start[idx]);
+    initAnim(&obj->anim[idx]);
+    setAnimLook(&obj->anim[idx], look);
+    setAnim(&obj->anim[idx], 7, randomAnimTime(7), 0xF6, 8);
     obj->anim[idx].headTurn = 0;
     obj->anim[idx].flags = 0;
-    obj->kind[idx] = arg2;
+    obj->kind[idx] = look;
 }
 
-extern void func_8005E91C();
+extern void initResultsMan();
 
-s32 func_8005EA78(s16 a, s16 b) {
+s32 createResultsRow(s16 a, s16 b) {
     struct Task *task;
     ResultsRow *obj;
     s16 i;
     s16 n;
 
-    task = createTask(func_8005E55C, 9, 0x218);
+    task = createTask(resultsRowTask, 9, 0x218);
     i = 5;
     if (task != NULL) {
         obj = task->vals;
         obj->z = a;
         while (1) {
-            func_8005E91C(obj, i, b);
+            initResultsMan(obj, i, b);
             n = i--;
             if (n == 0) break;
         }
@@ -179,7 +179,7 @@ s32 func_8005EA78(s16 a, s16 b) {
     return 0;
 }
 
-void func_8005EB14(void) {
+void dismissResultsRows(void) {
     ResultsScreen *obj = (ResultsScreen *)gCurTask->vals;
     ResultsRow *item;
     s16 i;
@@ -192,41 +192,41 @@ void func_8005EB14(void) {
         do {
             if (item->state[j] == 2) {
                 item->state[j] = 4;
-                setAnim(&item->anim[j], 7, func_80024D64(7), 0xF6, 8);
+                setAnim(&item->anim[j], 7, randomAnimTime(7), 0xF6, 8);
             }
         } while (j-- != 0);
     } while (i-- != 0);
 }
 
-void func_8005EBF4(s16 arg0) {
+void createResultsRows(s16 look) {
     s16 v = 600;
     s16 i = 2;
     ResultsScreen *obj = gCurTask->vals;
 
     do {
-        obj->rows[i] = (ResultsRow *)func_8005EA78(v, arg0);
+        obj->rows[i] = (ResultsRow *)createResultsRow(v, look);
         v -= 600;
     } while (i--);
 }
 
-void func_8005EC74(void) {
+void resultsEndTask(void) {
     ResultsScreen *d = (ResultsScreen *)gCurTask->vals;
 
     d->camHeight = stepTowards(d->camHeight, 0xC00, 0x40);
-    func_80062F8C(d->camAngle, d->camHeight);
+    setOrbitCamera(d->camAngle, d->camHeight);
     d->camAngle += 8;
-    func_800627B8();
-    func_8004983C();
-    func_800544F8(160, 34, D_801D2068.score, 0x600, 1200, D_800A2A48, D_800A2A30, 8);
-    if (D_800A2F54 == 6) {
-        if (D_800A346C == 1 || D_800A346C == 5) {
+    drawSpotlitFloor();
+    scoreTask();
+    drawPaddedNumber(160, 34, gGameState.score, 0x600, 1200, gColorBlue, gColorWhite, 8);
+    if (gLoadState == 6) {
+        if (gEndReason == 1 || gEndReason == 5) {
             removeTasksByFlags(8);
-            D_800A3114 = 2;
-            gCurTask->func = func_80063E0C;
+            gScoreScreenOn = 2;
+            gCurTask->func = nameEntryInitTask;
         } else {
-            D_800A3114 = 0;
-            D_800A2F54 = 7;
-            func_80052E18(3);
+            gScoreScreenOn = 0;
+            gLoadState = 7;
+            startTransition(3);
         }
     }
 }
@@ -234,29 +234,29 @@ void func_8005EC74(void) {
 void func_8005ED94(void) {
 }
 
-extern Color4 D_800A2B7C;
-extern Color4 D_800A2B80;
-extern Color4 D_800A2B84;
-extern Color4 D_800A2B88;
+extern Color4 gMultiplierTop;
+extern Color4 gMultiplierBottom;
+extern Color4 gMultiplierTop2;
+extern Color4 gMultiplierBottom2;
 
-void func_8005ED9C(ResultsScreen *p) {
-    Color4 top = D_800A2B7C;
-    Color4 bottom = D_800A2B80;
-    Color4 top2 = D_800A2B84;
-    Color4 bottom2 = D_800A2B88;
+void drawMultiplier(ResultsScreen *p) {
+    Color4 top = gMultiplierTop;
+    Color4 bottom = gMultiplierBottom;
+    Color4 top2 = gMultiplierTop2;
+    Color4 bottom2 = gMultiplierBottom2;
     s16 w;
     s16 h;
     s32 n;
 
     n = p->perPercent / 100;
     if (n < 10) {
-        D_800A2B8C[1] = n + '0';
-        D_800A2B8C[4] = '\0';
+        gMultiplierText[1] = n + '0';
+        gMultiplierText[4] = '\0';
     } else {
-        D_800A2B8C[1] = p->perPercent / 1000 + '0';
-        D_800A2B8C[2] = p->perPercent / 100 % 10 + '0';
-        D_800A2B8C[4] = '0';
-        D_800A2B8C[5] = '\0';
+        gMultiplierText[1] = p->perPercent / 1000 + '0';
+        gMultiplierText[2] = p->perPercent / 100 % 10 + '0';
+        gMultiplierText[4] = '0';
+        gMultiplierText[5] = '\0';
     }
     if (p->multiplierZoom < 0x100) {
         p->multiplierZoom += 20;
@@ -268,31 +268,31 @@ void func_8005ED9C(ResultsScreen *p) {
             bottom.c[1] = 0xFF;
             bottom.c[2] = 0xFF;
             p->multiplierZoom = 0x100;
-            drawText(160, 96, D_800A2B8C, 0xEA6, 600, top.c, bottom.c);
+            drawText(160, 96, gMultiplierText, 0xEA6, 600, top.c, bottom.c);
         }
     } else {
         p->multiplierZoom = 0x100;
-        drawText(160, 96, D_800A2B8C, 0xEA6, 600, top2.c, bottom2.c);
+        drawText(160, 96, gMultiplierText, 0xEA6, 600, top2.c, bottom2.c);
     }
     w = 0x75300 / p->multiplierZoom;
     h = 0x38400 / p->multiplierZoom;
     if (p->tally == 1) {
-        drawText(160, 72, D_8007B41C, w, h, top.c, bottom.c);
+        drawText(160, 72, gHostagesSavedText, w, h, top.c, bottom.c);
         p->percentLeft = 100 - p->count;
     }
 }
 
-char D_800A2B8C[8] = "X100";
+char gMultiplierText[8] = "X100";
 
-INCLUDE_SDATA("asm/dh1/nonmatchings/ui/results", D_800A2B94);
+INCLUDE_SDATA("asm/dh1/nonmatchings/ui/results", gPercentTop);
 
-INCLUDE_SDATA("asm/dh1/nonmatchings/ui/results", D_800A2B98);
+INCLUDE_SDATA("asm/dh1/nonmatchings/ui/results", gPercentBottom);
 
-void func_8005F098(ResultsScreen *p) {
-    Color4 top = D_800A2B7C;
-    Color4 bottom = D_800A2B80;
-    Color4 unused0 = D_800A2B84;
-    Color4 unused1 = D_800A2B88;
+void drawMultiplierLeaving(ResultsScreen *p) {
+    Color4 top = gMultiplierTop;
+    Color4 bottom = gMultiplierBottom;
+    Color4 unused0 = gMultiplierTop2;
+    Color4 unused1 = gMultiplierBottom2;
     s16 w;
     s16 h;
 
@@ -301,12 +301,12 @@ void func_8005F098(ResultsScreen *p) {
         w = 0x75300 / p->multiplierZoom;
         h = 0x38400 / p->multiplierZoom;
         if (p->prevTally == 1) {
-            drawText(160, 72, D_8007B41C, w, h, top.c, bottom.c);
+            drawText(160, 72, gHostagesSavedText, w, h, top.c, bottom.c);
         }
     }
 }
 
-void func_8005F1F0(ResultsScreen *obj) {
+void knockDownMan(ResultsScreen *obj) {
     ResultsRow *sub;
     s32 params[6];
     s16 n;
@@ -325,14 +325,14 @@ void func_8005F1F0(ResultsScreen *obj) {
             params[3] = 0x400;
             params[4] = 0;
             params[5] = 0;
-            func_8004FB78(params);
+            playSound(params);
             params[0] = 0x11;
             params[1] = 0x17D0;
             params[2] = ((s16)randRange(5) << 10) - 0x800;
             params[3] = 0x400;
             params[4] = 0;
             params[5] = 0;
-            func_8004FB78(params);
+            playSound(params);
             sub->state[idx] = 3;
             sub->unk1F8[idx] = 0x800;
             sub->vel[idx].vx = randRange(0x40) - 0x20;
@@ -340,19 +340,19 @@ void func_8005F1F0(ResultsScreen *obj) {
             sub->vel[idx].vy = 0xC0;
             setAnim(&sub->anim[idx], 0x1C, 0, 0xF6, 8);
             sub->anim[idx].flags = 1;
-            func_80060A80(&sub->pos[idx], 0, 0);
+            createSmokePuff(&sub->pos[idx], 0, 0);
         }
         obj->unk40 = 0;
         obj->count++;
     }
 }
 
-extern Color4 D_800A2B94;
-extern Color4 D_800A2B98;
+extern Color4 gPercentTop;
+extern Color4 gPercentBottom;
 
-void func_8005F438(ResultsScreen *p) {
-    Color4 top = D_800A2B94;
-    Color4 bottom = D_800A2B98;
+void drawPercent(ResultsScreen *p) {
+    Color4 top = gPercentTop;
+    Color4 bottom = gPercentBottom;
     s32 params[6];
     s32 w;
     s32 h;
@@ -374,7 +374,7 @@ void func_8005F438(ResultsScreen *p) {
             params[3] = 0x400;
             params[4] = 0;
             params[5] = 0;
-            func_8004FB78(params);
+            playSound(params);
         }
     } else {
         p->multiplierZoom = 0x100;
@@ -383,23 +383,23 @@ void func_8005F438(ResultsScreen *p) {
     h = 0xAF000 / p->percentZoom;
     drawNumber(0xA0, 0x8C, p->percentLeft, w, h, top.c, bottom.c);
     if (p->percentLeft == 100) {
-        drawText(0x104, 0x8C, D_800A2B9C, w / 3, h / 2, top.c, bottom.c);
+        drawText(0x104, 0x8C, gPercentText, w / 3, h / 2, top.c, bottom.c);
     } else {
-        drawText(0xF0, 0x8C, D_800A2B9C, w / 3, h / 2, top.c, bottom.c);
+        drawText(0xF0, 0x8C, gPercentText, w / 3, h / 2, top.c, bottom.c);
     }
 }
 
-INCLUDE_SDATA("asm/dh1/nonmatchings/ui/results", D_800A2B9C);
+INCLUDE_SDATA("asm/dh1/nonmatchings/ui/results", gPercentText);
 
-INCLUDE_SDATA("asm/dh1/nonmatchings/ui/results", D_800A2BA0);
+INCLUDE_SDATA("asm/dh1/nonmatchings/ui/results", gBonusTop);
 
-INCLUDE_SDATA("asm/dh1/nonmatchings/ui/results", D_800A2BA4);
+INCLUDE_SDATA("asm/dh1/nonmatchings/ui/results", gBonusBottom);
 
-INCLUDE_SDATA("asm/dh1/nonmatchings/ui/results", D_800A2BA8);
+INCLUDE_SDATA("asm/dh1/nonmatchings/ui/results", gBonusText);
 
-void func_8005F688(ResultsScreen *p) {
-    Color4 top = D_800A2B94;
-    Color4 bottom = D_800A2B98;
+void drawPercentLeaving(ResultsScreen *p) {
+    Color4 top = gPercentTop;
+    Color4 bottom = gPercentBottom;
 
     if (p->percentZoom >= 0x30) {
         p->percentZoom -= 0x10;
@@ -409,32 +409,32 @@ void func_8005F688(ResultsScreen *p) {
     }
 }
 
-extern Color4 D_800A2BA0;
-extern Color4 D_800A2BA4;
+extern Color4 gBonusTop;
+extern Color4 gBonusBottom;
 
-void func_8005F790(ResultsScreen *p) {
-    Color4 top1 = D_800A2BA0;
-    Color4 bottom1 = D_800A2BA4;
-    Color4 top2 = D_800A2B84;
-    Color4 bottom2 = D_800A2B88;
+void drawBonus(ResultsScreen *p) {
+    Color4 top1 = gBonusTop;
+    Color4 bottom1 = gBonusBottom;
+    Color4 top2 = gMultiplierTop2;
+    Color4 bottom2 = gMultiplierBottom2;
 
-    drawText(83, 198, D_800A2BA8, 0xC00, 1200, top1.c, bottom1.c);
+    drawText(83, 198, gBonusText, 0xC00, 1200, top1.c, bottom1.c);
     drawNumber(237, 198, p->bonus, 0xC00, 1200, top2.c, bottom2.c);
 }
 
-void func_8005F880(ResultsScreen *arg0) {
-    if (arg0->bonus != 0) {
-        if (arg0->bonus < arg0->bonusStep) {
-            func_80049820(arg0->bonus);
-            arg0->bonus = 0;
+void countBonus(ResultsScreen *screen) {
+    if (screen->bonus != 0) {
+        if (screen->bonus < screen->bonusStep) {
+            addScore(screen->bonus);
+            screen->bonus = 0;
         } else {
-            func_80049820(arg0->bonusStep);
-            arg0->bonus -= arg0->bonusStep;
+            addScore(screen->bonusStep);
+            screen->bonus -= screen->bonusStep;
         }
     }
 }
 
-void func_8005F8F0(ResultsScreen *obj) {
+void setBonus(ResultsScreen *obj) {
     obj->bonus = obj->percentLeft * obj->perPercent;
     obj->bonusStep = obj->bonus >> 6;
     if (obj->bonusStep == 0) {
@@ -442,54 +442,54 @@ void func_8005F8F0(ResultsScreen *obj) {
     }
 }
 
-void func_8005F92C(void) {
-    if (D_800A30DC & 8) {
-        drawText(160, 226, D_8007B42C, 0x320, 0x12C, D_800A2A3C, D_800A2A30);
+void drawSkipHelp(void) {
+    if (gFrameCount & 8) {
+        drawText(160, 226, gSkipHelpText, 0x320, 0x12C, gColorRed, gColorWhite);
     }
 }
 
-extern Color4 D_800A2BB0;
-extern Color4 D_800A2BB4;
-extern Color4 D_800A2BB8;
+extern Color4 gGameOverTop;
+extern Color4 gGameOverBottom;
+extern Color4 gCompletionBottom;
 
-void func_8005F98C(void) {
+void resultsTask(void) {
     ResultsScreen *self = (ResultsScreen *)gCurTask->vals;
-    Color4 c0 = D_800A2BB0;
-    Color4 c1 = D_800A2BB4;
-    Color4 c2 = D_800A2BB8;
-    Color4 c3 = D_800A2B80;
-    Color4 c4 = D_800A2B94;
-    Color4 c5 = D_800A2B98;
+    Color4 c0 = gGameOverTop;
+    Color4 c1 = gGameOverBottom;
+    Color4 c2 = gCompletionBottom;
+    Color4 c3 = gMultiplierBottom;
+    Color4 c4 = gPercentTop;
+    Color4 c5 = gPercentBottom;
     s32 params[6];
     s16 s;
-    func_80062F8C(self->camAngle, self->camHeight);
+    setOrbitCamera(self->camAngle, self->camHeight);
     self->camAngle += 8;
-    func_800627B8();
-    func_8004983C();
-    func_800544F8(0xA0, 0x22, D_801D2068.score, 0x600, 0x4B0, D_800A2A48, D_800A2A30, 8);
-    if (D_800A2F54 == 6) {
-        func_8005F92C();
+    drawSpotlitFloor();
+    scoreTask();
+    drawPaddedNumber(0xA0, 0x22, gGameState.score, 0x600, 0x4B0, gColorBlue, gColorWhite, 8);
+    if (gLoadState == 6) {
+        drawSkipHelp();
         if (*gPadPressed & 0x800) {
-            D_801D2068.score = self->finalScore;
-            D_801D2068.pendingScore = 0;
-            func_8005EB14();
-            gCurTask->func = func_8005EC74;
+            gGameState.score = self->finalScore;
+            gGameState.pendingScore = 0;
+            dismissResultsRows();
+            gCurTask->func = resultsEndTask;
         }
     }
     switch (self->state) {
     case 4:
         self->multiplierZoom = 0x10;
-        s = D_800854C0[((self->timer << 5) + 0x400) & 0xFFF];
+        s = gSinTable[((self->timer << 5) + 0x400) & 0xFFF];
         s = abs(s);
         c4.c[0] = lerp12(0xC8, c4.c[0], s);
         c4.c[1] = lerp12(0, c4.c[1], s);
         c4.c[2] = lerp12(0, c4.c[2], s);
-        s = D_800854C0[((self->timer << 5) + 0x800) & 0xFFF];
+        s = gSinTable[((self->timer << 5) + 0x800) & 0xFFF];
         s = abs(s);
         c5.c[0] = lerp12(0xC8, c5.c[0], s);
         c5.c[1] = lerp12(0, c5.c[1], s);
         c5.c[2] = lerp12(0, c5.c[2], s);
-        switch (D_800A346C) {
+        switch (gEndReason) {
         case 5:
             drawText(0xA0, 0x44, "GAME COMPLETION", 0x5DC, 0x3E8, c3.c, c2.c);
             goto draw;
@@ -497,7 +497,7 @@ void func_8005F98C(void) {
         case 4:
             drawText(0xA0, 0x44, "LEVEL COMPLETION", 0x5DC, 0x3E8, c3.c, c2.c);
         draw:
-            drawText(0xA0, 0x78, D_800A2BA8, 0x1388, 0x960, c4.c, c5.c);
+            drawText(0xA0, 0x78, gBonusText, 0x1388, 0x960, c4.c, c5.c);
             break;
         default:
             drawText(0xA0, 0x78, "GAME OVER", 0x753, 0x7D0, c0.c, c1.c);
@@ -512,7 +512,7 @@ void func_8005F98C(void) {
         }
         break;
     case 0:
-        func_8005ED9C(self);
+        drawMultiplier(self);
         self->camHeight = stepTowards(self->camHeight, 0x400, 0x40);
         if (self->timer-- < 0) {
             self->state = 5;
@@ -521,8 +521,8 @@ void func_8005F98C(void) {
         }
         break;
     case 5:
-        func_8005ED9C(self);
-        func_8005F438(self);
+        drawMultiplier(self);
+        drawPercent(self);
         self->camHeight = stepTowards(self->camHeight, 0x400, 0x40);
         if (self->timer-- < 0) {
             self->knockDelay = 1;
@@ -532,23 +532,23 @@ void func_8005F98C(void) {
     case 1:
         self->knockDelay--;
         self->camHeight = stepTowards(self->camHeight, 0x400, 0x40);
-        func_8005F1F0(self);
-        func_8005ED9C(self);
-        func_8005F438(self);
-        func_8005F8F0(self);
-        func_8005F790(self);
+        knockDownMan(self);
+        drawMultiplier(self);
+        drawPercent(self);
+        setBonus(self);
+        drawBonus(self);
         if (self->count == self->target) {
             self->state = 2;
             self->timer = 10;
         }
         break;
     case 2:
-        func_8005ED9C(self);
-        func_8005F438(self);
-        func_8005F790(self);
+        drawMultiplier(self);
+        drawPercent(self);
+        drawBonus(self);
         self->camHeight = stepTowards(self->camHeight, 0x400, 0x40);
         if (self->timer-- < 0) {
-            func_8005EB14();
+            dismissResultsRows();
             self->knockDelay = 1;
             self->state = 3;
             self->timer = 10;
@@ -556,13 +556,13 @@ void func_8005F98C(void) {
             self->prevTally = self->tally;
             switch (self->tally) {
             case 0:
-                func_8005EBF4(2);
+                createResultsRows(2);
                 self->tally = 1;
                 self->target = self->killPercent;
                 break;
             case 1:
                 if (self->percent2 != 0) {
-                    func_8005EBF4(0);
+                    createResultsRows(0);
                     self->tally = 2;
                     self->target = self->percent2;
                 } else {
@@ -576,8 +576,8 @@ void func_8005F98C(void) {
         }
         break;
     case 3:
-        func_8005F098(self);
-        func_8005F688(self);
+        drawMultiplierLeaving(self);
+        drawPercentLeaving(self);
         if (self->tally == 3) {
             self->camHeight = stepTowards(self->camHeight, 0xC00, 0x40);
         }
@@ -588,9 +588,9 @@ void func_8005F98C(void) {
             params[3] = 0x400;
             params[4] = 0;
             params[5] = 0;
-            func_8004FB78(params);
-            func_8005F880(self);
-            func_8005F790(self);
+            playSound(params);
+            countBonus(self);
+            drawBonus(self);
             return;
         }
         if (self->timer-- < 0) {
@@ -601,25 +601,25 @@ void func_8005F98C(void) {
                 params[3] = 0x400;
                 params[4] = 0;
                 params[5] = 0;
-                func_8004FB78(params);
+                playSound(params);
                 self->state = 0;
                 self->timer = 10;
                 self->multiplierZoom = 0x10;
                 return;
             }
-            gCurTask->func = func_8005EC74;
+            gCurTask->func = resultsEndTask;
         }
         break;
     }
 }
 
-INCLUDE_SDATA("asm/dh1/nonmatchings/ui/results", D_800A2BB0);
+INCLUDE_SDATA("asm/dh1/nonmatchings/ui/results", gGameOverTop);
 
-INCLUDE_SDATA("asm/dh1/nonmatchings/ui/results", D_800A2BB4);
+INCLUDE_SDATA("asm/dh1/nonmatchings/ui/results", gGameOverBottom);
 
-INCLUDE_SDATA("asm/dh1/nonmatchings/ui/results", D_800A2BB8);
+INCLUDE_SDATA("asm/dh1/nonmatchings/ui/results", gCompletionBottom);
 
-void func_80060064(u8 shade) {
+void drawWhiteFade(u8 shade) {
     TILE *tile = gNextPrim;
     DR_MODE *mode;
     u32 *ot;
@@ -651,35 +651,35 @@ typedef struct {
     s16 level;
 } ScreenFade;
 
-void func_80060168(void) {
+void fadeInTask(void) {
     ScreenFade *obj = (ScreenFade *)gCurTask->vals;
 
-    func_80060064(obj->level);
+    drawWhiteFade(obj->level);
     obj->level -= 0x20;
     if (obj->level < 0) {
         removeCurrentTask();
     }
 }
 
-void func_800601C4(void) {
+void fadeInInitTask(void) {
     ((ScreenFade *)gCurTask->vals)->level = 0xFF;
-    gCurTask->func = func_80060168;
-    func_80060168();
+    gCurTask->func = fadeInTask;
+    fadeInTask();
 }
 
-void func_80060200(void) {
+void wipeTask(void) {
     ScreenFade *data = (ScreenFade *)gCurTask->vals;
     TILE *tile = gNextPrim;
     s16 w, h;
     u32 *ot;
 
     data->level += 0x100;
-    w = lerp12(0, D_800A3334 / 2, data->level);
-    h = lerp12(0, D_800A33C4 / 2, data->level);
+    w = lerp12(0, gScreenWidth / 2, data->level);
+    h = lerp12(0, gScreenHeight / 2, data->level);
     tile->w = w * 2;
     tile->h = h * 2;
-    tile->x0 = D_800A3334 / 2 - w;
-    tile->y0 = D_800A33C4 / 2 - h;
+    tile->x0 = gScreenWidth / 2 - w;
+    tile->y0 = gScreenHeight / 2 - h;
     SetTile(tile);
     tile->r0 = 0;
     tile->g0 = 0;
@@ -690,44 +690,44 @@ void func_80060200(void) {
     }
     gNextPrim = tile;
     if (data->level > 0x1068) {
-        D_800A3114 = 2;
+        gScoreScreenOn = 2;
     }
 }
 
-void func_80060348(void) {
+void wipeInitTask(void) {
     ((ScreenFade *)gCurTask->vals)->level = 0;
-    gCurTask->func = func_80060200;
+    gCurTask->func = wipeTask;
 }
 
-void func_80060370(void) {
+void resultsInitTask(void) {
     ResultsScreen *obj = (ResultsScreen *)gCurTask->vals;
 
-    D_800A2FEC = 0;
-    createTask(func_8003E85C, 1, 0x2C);
-    D_800A30EC = -1;
-    D_800A305C[0] = 0;
-    D_800A305C[1] = 0;
-    func_80063DEC();
+    gLoadDone = 0;
+    createTask(loadLevelTask, 1, 0x2C);
+    gFadeCharacters = -1;
+    gTaskArgs[0] = 0;
+    gTaskArgs[1] = 0;
+    resetSpotlight();
     obj->camHeight = 8000;
     obj->camAngle = 0;
-    if (D_800A346C == 2) {
-        createTask(func_80063D8C, 3, 0xE);
-        D_800A3114 = 2;
-        gCurTask->func = func_800619C8;
+    if (gEndReason == 2) {
+        createTask(spotlightInitTask, 3, 0xE);
+        gScoreScreenOn = 2;
+        gCurTask->func = highScoreInitTask;
         return;
     }
     obj->knocked = 0;
     obj->timer = 50;
-    if (D_800A34AC != 0) {
-        obj->killPercent = 100 - (D_800A2EE8 * 100) / D_800A34AC;
+    if (gFloorHostages != 0) {
+        obj->killPercent = 100 - (gFloorHostagesFreed * 100) / gFloorHostages;
     } else {
         obj->killPercent = 100;
     }
     obj->percent2 = 0;
     obj->unk40 = -1;
     obj->bonus = 0;
-    obj->perPercent = ((s16)D_8007C268[D_800A307C].progress + 1) * 100;
-    obj->finalScore = D_801D2068.score + D_801D2068.pendingScore;
+    obj->perPercent = ((s16)gLevelInfo[gLevel].progress + 1) * 100;
+    obj->finalScore = gGameState.score + gGameState.pendingScore;
     obj->finalScore += (100 - obj->killPercent) * obj->perPercent;
     obj->count = 0;
     obj->tally = 1;
@@ -736,9 +736,9 @@ void func_80060370(void) {
     obj->slot = -1;
     obj->target = obj->killPercent;
     obj->state = 4;
-    func_8005EBF4(2);
-    gCurTask->func = func_8005F98C;
-    func_8005F98C();
+    createResultsRows(2);
+    gCurTask->func = resultsTask;
+    resultsTask();
 }
 
 /* Sixteen smoke sprites that spread out from pos. */
@@ -762,10 +762,10 @@ typedef struct {
     s16 pad11E;
 } SmokePuff;
 
-void func_8006057C(void) {
+void smokePuffTask(void) {
     HalfUvFT4ClutTp *prim = gNextPrim;
     SmokePuff *obj = (SmokePuff *)gCurTask->vals;
-    s32 end = D_800AA8EC[gFrameIndex].end;
+    s32 end = gPrimLimits[gFrameIndex].end;
     HalfUvFT4ClutTp *p;
     HalfUvFT4ClutTp *q;
     u8 *tex;
@@ -783,11 +783,11 @@ void func_8006057C(void) {
     s16 i;
 
     obj->unk10C += 0x20;
-    SetRotMatrix(&D_801C0B64);
+    SetRotMatrix(&gViewMatrix);
     end -= 0x320;
-    SetTransMatrix(&D_801C0B64);
-    otz = RotTransPers(&obj->pos, (s32 *)sxy, &D_800A2EFC, &D_800A3394) >> 1;
-    D_800A326C = otz;
+    SetTransMatrix(&gViewMatrix);
+    otz = RotTransPers(&obj->pos, (s32 *)sxy, &gGteP, &gGteFlag) >> 1;
+    gOtz = otz;
     z = otz;
     if (sxy[0] >= -100 && sxy[0] <= 420) {
         obj->time += 0x20;
@@ -795,8 +795,8 @@ void func_8006057C(void) {
             removeCurrentTask();
             return;
         }
-        if (D_800A326C > 0x40 && D_800A326C < 0x9FF && !(D_800A3394 & 0xFFFFE000)) {
-            D_800A326C -= 0x40;
+        if (gOtz > 0x40 && gOtz < 0x9FF && !(gGteFlag & 0xFFFFE000)) {
+            gOtz -= 0x40;
             shade = 0x80;
             if (obj->time > 0x180) {
                 shade = (u32)(0x280 - obj->time) >> 1;
@@ -804,16 +804,16 @@ void func_8006057C(void) {
             i = 15;
             p = prim;
             do {
-                size = (obj->size[i] * D_800A33B4) / z;
-                x = (D_800854C0[obj->angle[i] & 0xFFF] * obj->dist[i] * 4) >> 16;
-                y = (D_800854C0[(obj->angle[i] + 0x400) & 0xFFF] * obj->dist[i] * 4) >> 16;
-                x = (x * D_800A33B4) / D_800A326C;
-                y = (y * D_800A33B4) / D_800A326C;
+                size = (obj->size[i] * gProjDist) / z;
+                x = (gSinTable[obj->angle[i] & 0xFFF] * obj->dist[i] * 4) >> 16;
+                y = (gSinTable[(obj->angle[i] + 0x400) & 0xFFF] * obj->dist[i] * 4) >> 16;
+                x = (x * gProjDist) / gOtz;
+                y = (y * gProjDist) / gOtz;
                 p->x0 = x + sxy[0];
                 p->y0 = y + sxy[1];
                 a = obj->rot[i];
-                s = (D_800854C0[a & 0xFFF] * size) >> 12;
-                c = (D_800854C0[(a + 0x400) & 0xFFF] * size) >> 12;
+                s = (gSinTable[a & 0xFFF] * size) >> 12;
+                c = (gSinTable[(a + 0x400) & 0xFFF] * size) >> 12;
                 obj->rot[i] = a + obj->spin[i];
                 if ((s32)prim < end) {
                     p->x1 = s + p->x0;
@@ -824,7 +824,7 @@ void func_8006057C(void) {
                     p->y3 = p->y0 - s;
                     p->x0 = p->x0 - c;
                     p->y0 = s + p->y0;
-                    tex = D_800A3154;
+                    tex = gTexInfo;
                     p->uvc0 = *(u32 *)(tex + 0xCE4);
                     p->uvt1 = *(u32 *)(tex + 0xCF8);
                     p->uv2 = *(u16 *)(tex + 0xCEC);
@@ -835,7 +835,7 @@ void func_8006057C(void) {
                     p->g0 = shade;
                     p->b0 = shade;
                     setSemiTrans(p, 1);
-                    ot = gCurOt + D_800A326C;
+                    ot = gCurOt + gOtz;
                     if (ot >= gCurOt && ot < gCurOt + 0x9FF) {
                         q = p++;
                         prim++;
@@ -855,22 +855,22 @@ void func_8006057C(void) {
     }
 }
 
-void func_80060A80(SVECTOR *pos, s16 angle, s16 speed) {
+void createSmokePuff(SVECTOR *pos, s16 angle, s16 speed) {
     struct Task *t;
     SmokePuff *d;
     s16 i;
 
-    if (D_800A2F0C == 11) {
-        t = func_80021358(func_8006057C, 3, 0x120);
+    if (gGameMode == 11) {
+        t = createTaskBeforePause(smokePuffTask, 3, 0x120);
     } else {
-        t = func_80021454(gCurTask, func_8006057C, 3, 0x120);
+        t = createTaskAfter(gCurTask, smokePuffTask, 3, 0x120);
     }
     if (t != NULL) {
         d = (SmokePuff *)t->vals;
         d->time = 0;
         d->unk10C = 0x140;
-        d->vx = (D_800854C0[angle & 0xFFF] * speed) >> 12;
-        d->vz = (D_800854C0[(u16)(angle + 0x400) & 0xFFF] * speed) >> 12;
+        d->vx = (gSinTable[angle & 0xFFF] * speed) >> 12;
+        d->vz = (gSinTable[(u16)(angle + 0x400) & 0xFFF] * speed) >> 12;
         d->pos.vx = pos->vx;
         d->pos.vy = pos->vy;
         d->pos.vz = pos->vz;

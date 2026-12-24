@@ -6,13 +6,13 @@
 #include "common.h"
 #include "dh1/object.h"
 
-extern s32 D_800A2FBC;
+extern s32 gAimTargetDist;
 
-void func_80031070(void);
-void func_80031200(Actor *p);
-void func_80031320(Actor *obj);
-void func_8003146C(Actor *obj);
-void func_80031500(Actor *obj);
-s16 func_80031C58(Anim *anim);
+void padTask(void);
+void updateActorCell(Actor *p);
+void drawActor(Actor *obj);
+void collideActor(Actor *obj);
+void collideActorAndSlow(Actor *obj);
+s16 animStepDistance(Anim *anim);
 
 #endif /* DH1_ACTOR_CHARACTER_H */

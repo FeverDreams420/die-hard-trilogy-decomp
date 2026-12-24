@@ -19,7 +19,7 @@ the file, but a function may still reach one through `$gp`. Declare it in C
 without a value (`static u8 D_800A2E7C[8];`), so GCC emits `.lcomm` (or
 `.comm`) and maspsx writes `%gp_rel` for it under -G8. maspsx then defines it
 at the end of the file as a label in .sbss or .bss; `post` removes those
-labels for named addresses (`D_XXXXXXXX`), so each reference resolves to the
+labels for named variables (`D_XXXXXXXX` or `gName`), so each reference resolves to the
 address in build/<exe>.undefined_syms_auto.txt instead.
 
 DH1 and DH2 are the exception: their loads from compiler constants go
@@ -34,7 +34,7 @@ usage: python sdata.py pre split|rodata [lc-gp]  (stdin to stdout)
 import re
 import sys
 
-NAMED_ADDRESS = re.compile(r"D_[0-9A-F]{8}$")
+NAMED_ADDRESS = re.compile(r"(?:D_[0-9A-F]{8}|g[A-Z]\w*)$")
 
 
 def pre(lines, mode, lc_gp=False):

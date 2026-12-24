@@ -5,11 +5,11 @@
 
 #include "common.h"
 
-extern char D_8008B36C[];
-extern s16 D_800A323C;
+extern char gExtraLifeText[];
+extern s16 gCardOverwrite;
 
-void func_8006A468(void);
-void func_8006A4C4(void);
-void func_8006A6A8(void);
+void loadPlayerSave(void);
+void updatePlayerSave(void);
+void storePlayerSave(void);
 
 #endif /* DH1_ENGINE_MEMCARD_H */

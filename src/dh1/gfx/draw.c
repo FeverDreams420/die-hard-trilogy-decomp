@@ -19,7 +19,7 @@
 
 /* This file reads the texture base as a struct field; the other files declare
  * it as a plain pointer. Each form is needed to match (docs/tu-map.md). */
-extern TexBase D_800A3154;
+extern TexBase gTexInfo;
 
 typedef struct {
     u32 tag;
@@ -40,8 +40,8 @@ typedef struct {
     u16 pad3;
 } PackedGT4Tp;
 
-void func_8002B674(Face *f) {
-    PackedFT4 *ft = D_800A31C4;
+void drawNearQuad(Face *f) {
+    PackedFT4 *ft = gNextRawFT4;
     PackedGT4Tp *gt = gNextPrim;
     PackedGT4Tp *gt2 = gt + 1;
     u16 *tex;
@@ -49,27 +49,27 @@ void func_8002B674(Face *f) {
     s32 sz0, sz1, sz2, sz3;
     s32 c0, c1, c2, c3;
 
-    if (RotNclip4(f->v[3], f->v[2], f->v[1], f->v[0], &ft->xy0, &ft->xy1, &ft->xy3, &ft->xy2, &D_800A2EFC, &D_800A326C, &D_800A3394) > 0 && !(D_800A3394 & 0xFFFFE000)) {
-        D_800A326C = gteMaxSz4();
+    if (RotNclip4(f->v[3], f->v[2], f->v[1], f->v[0], &ft->xy0, &ft->xy1, &ft->xy3, &ft->xy2, &gGteP, &gOtz, &gGteFlag) > 0 && !(gGteFlag & 0xFFFFE000)) {
+        gOtz = gteMaxSz4();
         sz0 = gteMinSz4();
-        if (sz0 < D_800A3264) {
-            func_80070F7C(&sz0, &sz1, &sz2, &sz3);
+        if (sz0 < gNearFadeZ) {
+            ReadSZfifo4(&sz0, &sz1, &sz2, &sz3);
             sz0 >>= 3;
             sz1 >>= 3;
             sz2 >>= 3;
             sz3 >>= 3;
-            RotTrans(f->v[3], &v, &D_800A3394);
+            RotTrans(f->v[3], &v, &gGteFlag);
             c0 = abs(v.vx) >> 3;
-            RotTrans(f->v[2], &v, &D_800A3394);
+            RotTrans(f->v[2], &v, &gGteFlag);
             c1 = abs(v.vx) >> 3;
-            RotTrans(f->v[1], &v, &D_800A3394);
+            RotTrans(f->v[1], &v, &gGteFlag);
             c3 = abs(v.vx) >> 3;
-            RotTrans(f->v[0], &v, &D_800A3394);
+            RotTrans(f->v[0], &v, &gGteFlag);
             c2 = abs(v.vx) >> 3;
-            sz0 = 0x80 - (D_800A3264 - sz0) * 2;
-            sz1 = 0x80 - (D_800A3264 - sz1) * 2;
-            sz2 = 0x80 - (D_800A3264 - sz2) * 2;
-            sz3 = 0x80 - (D_800A3264 - sz3) * 2;
+            sz0 = 0x80 - (gNearFadeZ - sz0) * 2;
+            sz1 = 0x80 - (gNearFadeZ - sz1) * 2;
+            sz2 = 0x80 - (gNearFadeZ - sz2) * 2;
+            sz3 = 0x80 - (gNearFadeZ - sz3) * 2;
             c0 += sz0;
             c1 += sz1;
             c2 += sz3;
@@ -98,7 +98,7 @@ void func_8002B674(Face *f) {
                 return;
             }
             if (c0 + c1 + c2 + c3 < 0x200) {
-                tex = (u16 *)((u8 *)D_800A3154.p + f->tex);
+                tex = (u16 *)((u8 *)gTexInfo.p + f->tex);
                 gt->xy3 = ft->xy3;
                 gt->xy2 = ft->xy2;
                 gt->xy1 = ft->xy1;
@@ -139,31 +139,31 @@ void func_8002B674(Face *f) {
                 setcode(gt2, 0x3C);
                 setSemiTrans(gt, 1);
                 setSemiTrans(gt2, 1);
-                if (gCurOt + D_800A326C >= gCurOt && gCurOt + D_800A326C < gCurOt + 0x9FF) {
-                    AddPrim(gCurOt + D_800A326C, gt2);
+                if (gCurOt + gOtz >= gCurOt && gCurOt + gOtz < gCurOt + 0x9FF) {
+                    AddPrim(gCurOt + gOtz, gt2);
                 }
-                if (gCurOt + D_800A326C >= gCurOt && gCurOt + D_800A326C < gCurOt + 0x9FF) {
-                    AddPrim(gCurOt + D_800A326C, gt);
+                if (gCurOt + gOtz >= gCurOt && gCurOt + gOtz < gCurOt + 0x9FF) {
+                    AddPrim(gCurOt + gOtz, gt);
                 }
                 gt2++;
                 gNextPrim = gt2;
                 return;
             }
         }
-        tex = (u16 *)((u8 *)D_800A3154.p + f->tex);
+        tex = (u16 *)((u8 *)gTexInfo.p + f->tex);
         ft->uv0 = tex[0];
         *(u32 *)&ft->uv1 = *(u32 *)(tex + 2);
         ft->uv2 = tex[4];
         ft->uv3 = tex[6];
         ft->clut = tex[f->clut + 14];
-        if (gCurOt + D_800A326C >= gCurOt && gCurOt + D_800A326C < gCurOt + 0x9FF) {
-            AddPrim(gCurOt + D_800A326C, ft);
+        if (gCurOt + gOtz >= gCurOt && gCurOt + gOtz < gCurOt + 0x9FF) {
+            AddPrim(gCurOt + gOtz, ft);
         }
-        D_800A31C4++;
+        gNextRawFT4++;
     }
 }
 
-void func_8002BC04(Face *f) {
+void drawNearQuadSemi(Face *f) {
     PackedFT4 *ft = gNextPrim;
     PackedGT4Tp *gt = gNextPrim;
     PackedGT4Tp *gt2 = gt + 1;
@@ -172,27 +172,27 @@ void func_8002BC04(Face *f) {
     s32 sz0, sz1, sz2, sz3;
     s32 c0, c1, c2, c3;
 
-    if (RotNclip4(f->v[3], f->v[2], f->v[1], f->v[0], &ft->xy0, &ft->xy1, &ft->xy3, &ft->xy2, &D_800A2EFC, &D_800A326C, &D_800A3394) > 0 && !(D_800A3394 & 0xFFFFE000)) {
-        D_800A326C = gteMaxSz4();
+    if (RotNclip4(f->v[3], f->v[2], f->v[1], f->v[0], &ft->xy0, &ft->xy1, &ft->xy3, &ft->xy2, &gGteP, &gOtz, &gGteFlag) > 0 && !(gGteFlag & 0xFFFFE000)) {
+        gOtz = gteMaxSz4();
         sz0 = gteMinSz4();
-        if (sz0 < D_800A3264) {
-            func_80070F7C(&sz0, &sz1, &sz2, &sz3);
+        if (sz0 < gNearFadeZ) {
+            ReadSZfifo4(&sz0, &sz1, &sz2, &sz3);
             sz0 >>= 3;
             sz1 >>= 3;
             sz2 >>= 3;
             sz3 >>= 3;
-            RotTrans(f->v[3], &v, &D_800A3394);
+            RotTrans(f->v[3], &v, &gGteFlag);
             c0 = abs(v.vx) >> 3;
-            RotTrans(f->v[2], &v, &D_800A3394);
+            RotTrans(f->v[2], &v, &gGteFlag);
             c1 = abs(v.vx) >> 3;
-            RotTrans(f->v[1], &v, &D_800A3394);
+            RotTrans(f->v[1], &v, &gGteFlag);
             c3 = abs(v.vx) >> 3;
-            RotTrans(f->v[0], &v, &D_800A3394);
+            RotTrans(f->v[0], &v, &gGteFlag);
             c2 = abs(v.vx) >> 3;
-            sz0 = 0x80 - (D_800A3264 - sz0) * 2;
-            sz1 = 0x80 - (D_800A3264 - sz1) * 2;
-            sz2 = 0x80 - (D_800A3264 - sz2) * 2;
-            sz3 = 0x80 - (D_800A3264 - sz3) * 2;
+            sz0 = 0x80 - (gNearFadeZ - sz0) * 2;
+            sz1 = 0x80 - (gNearFadeZ - sz1) * 2;
+            sz2 = 0x80 - (gNearFadeZ - sz2) * 2;
+            sz3 = 0x80 - (gNearFadeZ - sz3) * 2;
             c0 += sz0;
             c1 += sz1;
             c2 += sz3;
@@ -221,7 +221,7 @@ void func_8002BC04(Face *f) {
                 return;
             }
             if (c0 + c1 + c2 + c3 < 0x100) {
-                tex = (u16 *)((u8 *)D_800A3154.p + f->tex);
+                tex = (u16 *)((u8 *)gTexInfo.p + f->tex);
                 gt->xy3 = ft->xy3;
                 gt->xy2 = ft->xy2;
                 gt->xy1 = ft->xy1;
@@ -278,18 +278,18 @@ void func_8002BC04(Face *f) {
                 setcode(gt2, 0x3C);
                 setSemiTrans(gt, 1);
                 setSemiTrans(gt2, 1);
-                if (gCurOt + D_800A326C >= gCurOt && gCurOt + D_800A326C < gCurOt + 0x9FF) {
-                    AddPrim(gCurOt + D_800A326C, gt2);
+                if (gCurOt + gOtz >= gCurOt && gCurOt + gOtz < gCurOt + 0x9FF) {
+                    AddPrim(gCurOt + gOtz, gt2);
                 }
-                if (gCurOt + D_800A326C >= gCurOt && gCurOt + D_800A326C < gCurOt + 0x9FF) {
-                    AddPrim(gCurOt + D_800A326C, gt);
+                if (gCurOt + gOtz >= gCurOt && gCurOt + gOtz < gCurOt + 0x9FF) {
+                    AddPrim(gCurOt + gOtz, gt);
                 }
                 gt2++;
                 gNextPrim = gt2;
                 return;
             }
         }
-        tex = (u16 *)((u8 *)D_800A3154.p + f->tex);
+        tex = (u16 *)((u8 *)gTexInfo.p + f->tex);
         ft->uv0 = tex[0];
         *(u32 *)&ft->uv1 = *(u32 *)(tex + 2);
         ft->uv2 = tex[4];
@@ -297,16 +297,16 @@ void func_8002BC04(Face *f) {
         ft->clut = tex[f->clut + 14];
         setlen(ft, 9);
         setcode(ft, 0x2F);
-        if (gCurOt + D_800A326C >= gCurOt && gCurOt + D_800A326C < gCurOt + 0x9FF) {
-            AddPrim(gCurOt + D_800A326C, ft);
+        if (gCurOt + gOtz >= gCurOt && gCurOt + gOtz < gCurOt + 0x9FF) {
+            AddPrim(gCurOt + gOtz, ft);
         }
         ft++;
         gNextPrim = ft;
     }
 }
 
-void func_8002C1D4(Face *f) {
-    PackedFT4 *ft = D_800A31C4;
+void drawNearQuadTwoSided(Face *f) {
+    PackedFT4 *ft = gNextRawFT4;
     PackedGT4Tp *gt = gNextPrim;
     PackedGT4Tp *gt2 = gt + 1;
     u16 *tex;
@@ -314,28 +314,28 @@ void func_8002C1D4(Face *f) {
     s32 sz0, sz1, sz2, sz3;
     s32 c0, c1, c2, c3;
 
-    D_800A326C = RotTransPers4(f->v[3], f->v[2], f->v[1], f->v[0], &ft->xy0, &ft->xy1, &ft->xy3, &ft->xy2, &D_800A2EFC, &D_800A3394);
-    if (!(D_800A3394 & 0xFFFFE000)) {
-        D_800A326C = gteMaxSz4();
+    gOtz = RotTransPers4(f->v[3], f->v[2], f->v[1], f->v[0], &ft->xy0, &ft->xy1, &ft->xy3, &ft->xy2, &gGteP, &gGteFlag);
+    if (!(gGteFlag & 0xFFFFE000)) {
+        gOtz = gteMaxSz4();
         sz0 = gteMinSz4();
-        if (sz0 < D_800A3264) {
-            func_80070F7C(&sz0, &sz1, &sz2, &sz3);
+        if (sz0 < gNearFadeZ) {
+            ReadSZfifo4(&sz0, &sz1, &sz2, &sz3);
             sz0 >>= 3;
             sz1 >>= 3;
             sz2 >>= 3;
             sz3 >>= 3;
-            RotTrans(f->v[3], &v, &D_800A3394);
+            RotTrans(f->v[3], &v, &gGteFlag);
             c0 = abs(v.vx) >> 3;
-            RotTrans(f->v[2], &v, &D_800A3394);
+            RotTrans(f->v[2], &v, &gGteFlag);
             c1 = abs(v.vx) >> 3;
-            RotTrans(f->v[1], &v, &D_800A3394);
+            RotTrans(f->v[1], &v, &gGteFlag);
             c3 = abs(v.vx) >> 3;
-            RotTrans(f->v[0], &v, &D_800A3394);
+            RotTrans(f->v[0], &v, &gGteFlag);
             c2 = abs(v.vx) >> 3;
-            sz0 = 0x80 - (D_800A3264 - sz0) * 2;
-            sz1 = 0x80 - (D_800A3264 - sz1) * 2;
-            sz2 = 0x80 - (D_800A3264 - sz2) * 2;
-            sz3 = 0x80 - (D_800A3264 - sz3) * 2;
+            sz0 = 0x80 - (gNearFadeZ - sz0) * 2;
+            sz1 = 0x80 - (gNearFadeZ - sz1) * 2;
+            sz2 = 0x80 - (gNearFadeZ - sz2) * 2;
+            sz3 = 0x80 - (gNearFadeZ - sz3) * 2;
             c0 += sz0;
             c1 += sz1;
             c2 += sz3;
@@ -364,7 +364,7 @@ void func_8002C1D4(Face *f) {
                 return;
             }
             if (c0 + c1 + c2 + c3 < 0x200) {
-                tex = (u16 *)((u8 *)D_800A3154.p + f->tex);
+                tex = (u16 *)((u8 *)gTexInfo.p + f->tex);
                 gt->xy3 = ft->xy3;
                 gt->xy2 = ft->xy2;
                 gt->xy1 = ft->xy1;
@@ -405,31 +405,31 @@ void func_8002C1D4(Face *f) {
                 setcode(gt2, 0x3C);
                 setSemiTrans(gt, 1);
                 setSemiTrans(gt2, 1);
-                if (gCurOt + D_800A326C >= gCurOt && gCurOt + D_800A326C < gCurOt + 0x9FF) {
-                    AddPrim(gCurOt + D_800A326C, gt2);
+                if (gCurOt + gOtz >= gCurOt && gCurOt + gOtz < gCurOt + 0x9FF) {
+                    AddPrim(gCurOt + gOtz, gt2);
                 }
-                if (gCurOt + D_800A326C >= gCurOt && gCurOt + D_800A326C < gCurOt + 0x9FF) {
-                    AddPrim(gCurOt + D_800A326C, gt);
+                if (gCurOt + gOtz >= gCurOt && gCurOt + gOtz < gCurOt + 0x9FF) {
+                    AddPrim(gCurOt + gOtz, gt);
                 }
                 gt2++;
                 gNextPrim = gt2;
                 return;
             }
         }
-        tex = (u16 *)((u8 *)D_800A3154.p + f->tex);
+        tex = (u16 *)((u8 *)gTexInfo.p + f->tex);
         ft->uv0 = tex[0];
         *(u32 *)&ft->uv1 = *(u32 *)(tex + 2);
         ft->uv2 = tex[4];
         ft->uv3 = tex[6];
         ft->clut = tex[f->clut + 14];
-        if (gCurOt + D_800A326C >= gCurOt && gCurOt + D_800A326C < gCurOt + 0x9FF) {
-            AddPrim(gCurOt + D_800A326C, ft);
+        if (gCurOt + gOtz >= gCurOt && gCurOt + gOtz < gCurOt + 0x9FF) {
+            AddPrim(gCurOt + gOtz, ft);
         }
-        D_800A31C4++;
+        gNextRawFT4++;
     }
 }
 
-void func_8002C758(Face *f) {
+void drawNearQuadSemiTwoSided(Face *f) {
     PackedFT4 *ft = gNextPrim;
     PackedGT4Tp *gt = gNextPrim;
     PackedGT4Tp *gt2 = gt + 1;
@@ -438,28 +438,28 @@ void func_8002C758(Face *f) {
     s32 sz0, sz1, sz2, sz3;
     s32 c0, c1, c2, c3;
 
-    D_800A326C = RotTransPers4(f->v[3], f->v[2], f->v[1], f->v[0], &ft->xy0, &ft->xy1, &ft->xy3, &ft->xy2, &D_800A2EFC, &D_800A3394);
-    if (!(D_800A3394 & 0xFFFFE000)) {
-        D_800A326C = gteMaxSz4();
+    gOtz = RotTransPers4(f->v[3], f->v[2], f->v[1], f->v[0], &ft->xy0, &ft->xy1, &ft->xy3, &ft->xy2, &gGteP, &gGteFlag);
+    if (!(gGteFlag & 0xFFFFE000)) {
+        gOtz = gteMaxSz4();
         sz0 = gteMinSz4();
-        if (sz0 < D_800A3264) {
-            func_80070F7C(&sz0, &sz1, &sz2, &sz3);
+        if (sz0 < gNearFadeZ) {
+            ReadSZfifo4(&sz0, &sz1, &sz2, &sz3);
             sz0 >>= 3;
             sz1 >>= 3;
             sz2 >>= 3;
             sz3 >>= 3;
-            RotTrans(f->v[3], &v, &D_800A3394);
+            RotTrans(f->v[3], &v, &gGteFlag);
             c0 = abs(v.vx) >> 3;
-            RotTrans(f->v[2], &v, &D_800A3394);
+            RotTrans(f->v[2], &v, &gGteFlag);
             c1 = abs(v.vx) >> 3;
-            RotTrans(f->v[1], &v, &D_800A3394);
+            RotTrans(f->v[1], &v, &gGteFlag);
             c3 = abs(v.vx) >> 3;
-            RotTrans(f->v[0], &v, &D_800A3394);
+            RotTrans(f->v[0], &v, &gGteFlag);
             c2 = abs(v.vx) >> 3;
-            sz0 = 0x80 - (D_800A3264 - sz0) * 2;
-            sz1 = 0x80 - (D_800A3264 - sz1) * 2;
-            sz2 = 0x80 - (D_800A3264 - sz2) * 2;
-            sz3 = 0x80 - (D_800A3264 - sz3) * 2;
+            sz0 = 0x80 - (gNearFadeZ - sz0) * 2;
+            sz1 = 0x80 - (gNearFadeZ - sz1) * 2;
+            sz2 = 0x80 - (gNearFadeZ - sz2) * 2;
+            sz3 = 0x80 - (gNearFadeZ - sz3) * 2;
             c0 += sz0;
             c1 += sz1;
             c2 += sz3;
@@ -488,7 +488,7 @@ void func_8002C758(Face *f) {
                 return;
             }
             if (c0 + c1 + c2 + c3 < 0x100) {
-                tex = (u16 *)((u8 *)D_800A3154.p + f->tex);
+                tex = (u16 *)((u8 *)gTexInfo.p + f->tex);
                 gt->xy3 = ft->xy3;
                 gt->xy2 = ft->xy2;
                 gt->xy1 = ft->xy1;
@@ -545,18 +545,18 @@ void func_8002C758(Face *f) {
                 setcode(gt2, 0x3C);
                 setSemiTrans(gt, 1);
                 setSemiTrans(gt2, 1);
-                if (gCurOt + D_800A326C >= gCurOt && gCurOt + D_800A326C < gCurOt + 0x9FF) {
-                    AddPrim(gCurOt + D_800A326C, gt2);
+                if (gCurOt + gOtz >= gCurOt && gCurOt + gOtz < gCurOt + 0x9FF) {
+                    AddPrim(gCurOt + gOtz, gt2);
                 }
-                if (gCurOt + D_800A326C >= gCurOt && gCurOt + D_800A326C < gCurOt + 0x9FF) {
-                    AddPrim(gCurOt + D_800A326C, gt);
+                if (gCurOt + gOtz >= gCurOt && gCurOt + gOtz < gCurOt + 0x9FF) {
+                    AddPrim(gCurOt + gOtz, gt);
                 }
                 gt2++;
                 gNextPrim = gt2;
                 return;
             }
         }
-        tex = (u16 *)((u8 *)D_800A3154.p + f->tex);
+        tex = (u16 *)((u8 *)gTexInfo.p + f->tex);
         ft->uv0 = tex[0];
         *(u32 *)&ft->uv1 = *(u32 *)(tex + 2);
         ft->uv2 = tex[4];
@@ -564,56 +564,56 @@ void func_8002C758(Face *f) {
         ft->clut = tex[f->clut + 14];
         setlen(ft, 9);
         setcode(ft, 0x2F);
-        if (gCurOt + D_800A326C >= gCurOt && gCurOt + D_800A326C < gCurOt + 0x9FF) {
-            AddPrim(gCurOt + D_800A326C, ft);
+        if (gCurOt + gOtz >= gCurOt && gCurOt + gOtz < gCurOt + 0x9FF) {
+            AddPrim(gCurOt + gOtz, ft);
         }
         ft++;
         gNextPrim = ft;
     }
 }
 
-void func_8002CD18(Face *f) {
-    PackedFT4 *prim = D_800A31C4;
+void drawRawQuadTwoSided(Face *f) {
+    PackedFT4 *prim = gNextRawFT4;
     u16 *tex;
     u32 *ot;
 
-    D_800A326C = RotTransPers4(f->v[3], f->v[2], f->v[1], f->v[0], &prim->xy0, &prim->xy1, &prim->xy3, &prim->xy2, &D_800A2EFC, &D_800A3394);
-    if (!(D_800A3394 & 0xFFFFE000)) {
-        D_800A326C = gteMaxSz4();
-        tex = (u16 *)((u8 *)D_800A3154.p + f->tex);
+    gOtz = RotTransPers4(f->v[3], f->v[2], f->v[1], f->v[0], &prim->xy0, &prim->xy1, &prim->xy3, &prim->xy2, &gGteP, &gGteFlag);
+    if (!(gGteFlag & 0xFFFFE000)) {
+        gOtz = gteMaxSz4();
+        tex = (u16 *)((u8 *)gTexInfo.p + f->tex);
         prim->uv0 = tex[0];
         *(u32 *)&prim->uv1 = *(u32 *)(tex + 2);
         prim->uv2 = tex[4];
         prim->uv3 = tex[6];
         prim->clut = tex[f->clut + 14];
-        ot = gCurOt + D_800A326C;
+        ot = gCurOt + gOtz;
         if (ot >= gCurOt && ot < gCurOt + 0x9FF) {
             AddPrim(ot, prim);
         }
-        D_800A31C4++;
+        gNextRawFT4++;
     }
 }
 
-void func_8002CE64(Face *f) {
-    PackedFT4 *prim = D_800A31C4;
+void drawRawMirrorQuadTwoSided(Face *f) {
+    PackedFT4 *prim = gNextRawFT4;
     u16 *tex;
     u32 *ot;
 
-    D_800A326C = RotTransPers4(f->v[3], f->v[2], f->v[1], f->v[0], &prim->xy0, &prim->xy1, &prim->xy3, &prim->xy2, &D_800A2EFC, &D_800A3394);
-    if (!(D_800A3394 & 0xFFFFE000)) {
-        D_800A326C = gteMaxSz4();
-        tex = (u16 *)((u8 *)D_800A3154.p + f->tex);
+    gOtz = RotTransPers4(f->v[3], f->v[2], f->v[1], f->v[0], &prim->xy0, &prim->xy1, &prim->xy3, &prim->xy2, &gGteP, &gGteFlag);
+    if (!(gGteFlag & 0xFFFFE000)) {
+        gOtz = gteMaxSz4();
+        tex = (u16 *)((u8 *)gTexInfo.p + f->tex);
         prim->uv1 = tex[0];
         prim->uv0 = tex[2];
         prim->uv3 = tex[4];
         prim->uv2 = tex[6];
         prim->clut = tex[f->clut + 14];
         prim->tpage = tex[3];
-        ot = gCurOt + D_800A326C;
+        ot = gCurOt + gOtz;
         if (ot >= gCurOt && ot < gCurOt + 0x9FF) {
             AddPrim(ot, prim);
         }
-        D_800A31C4++;
+        gNextRawFT4++;
     }
 }
 
@@ -632,7 +632,7 @@ typedef struct {
     u16 pad;
 } PackedGT3Tp;
 
-void func_8002CFBC(Face *f) {
+void drawNearTri(Face *f) {
     PackedFT3Tp *ft = gNextPrim;
     PackedGT3Tp *gt = gNextPrim;
     PackedGT3Tp *gt2 = gt + 1;
@@ -641,23 +641,23 @@ void func_8002CFBC(Face *f) {
     s32 sz0, sz1, sz2;
     s32 c0, c1, c2;
 
-    if (RotNclip3(f->v[2], f->v[1], f->v[0], &ft->xy0, &ft->xy1, &ft->xy2, &D_800A2EFC, &D_800A326C, &D_800A3394) > 0 && !(D_800A3394 & 0xFFFFE000)) {
-        D_800A326C = gteMaxSz3();
-        sz0 = func_80029334();
-        if (sz0 < D_800A3264) {
-            func_80070F5C(&sz0, &sz1, &sz2);
+    if (RotNclip3(f->v[2], f->v[1], f->v[0], &ft->xy0, &ft->xy1, &ft->xy2, &gGteP, &gOtz, &gGteFlag) > 0 && !(gGteFlag & 0xFFFFE000)) {
+        gOtz = gteMaxSz3();
+        sz0 = gteMinSz3();
+        if (sz0 < gNearFadeZ) {
+            ReadSZfifo3(&sz0, &sz1, &sz2);
             sz0 >>= 3;
             sz1 >>= 3;
             sz2 >>= 3;
-            RotTrans(f->v[2], &v, &D_800A3394);
+            RotTrans(f->v[2], &v, &gGteFlag);
             c0 = abs(v.vx) >> 3;
-            RotTrans(f->v[1], &v, &D_800A3394);
+            RotTrans(f->v[1], &v, &gGteFlag);
             c1 = abs(v.vx) >> 3;
-            RotTrans(f->v[0], &v, &D_800A3394);
+            RotTrans(f->v[0], &v, &gGteFlag);
             c2 = abs(v.vx) >> 3;
-            sz0 = 0x80 - (D_800A3264 - sz0) * 2;
-            sz1 = 0x80 - (D_800A3264 - sz1) * 2;
-            sz2 = 0x80 - (D_800A3264 - sz2) * 2;
+            sz0 = 0x80 - (gNearFadeZ - sz0) * 2;
+            sz1 = 0x80 - (gNearFadeZ - sz1) * 2;
+            sz2 = 0x80 - (gNearFadeZ - sz2) * 2;
             c0 += sz0;
             c1 += sz1;
             c2 += sz2;
@@ -680,7 +680,7 @@ void func_8002CFBC(Face *f) {
                 return;
             }
             if (c0 + c1 + c2 < 0x180) {
-                tex = (u16 *)((u8 *)D_800A3154.p + f->tex);
+                tex = (u16 *)((u8 *)gTexInfo.p + f->tex);
                 gt->xy2 = ft->xy2;
                 gt->xy1 = ft->xy1;
                 gt->xy0 = ft->xy0;
@@ -713,47 +713,47 @@ void func_8002CFBC(Face *f) {
                 setcode(gt2, 0x34);
                 setSemiTrans(gt, 1);
                 setSemiTrans(gt2, 1);
-                if (gCurOt + D_800A326C >= gCurOt && gCurOt + D_800A326C < gCurOt + 0x9FF) {
-                    AddPrim(gCurOt + D_800A326C, gt2);
+                if (gCurOt + gOtz >= gCurOt && gCurOt + gOtz < gCurOt + 0x9FF) {
+                    AddPrim(gCurOt + gOtz, gt2);
                 }
-                if (gCurOt + D_800A326C >= gCurOt && gCurOt + D_800A326C < gCurOt + 0x9FF) {
-                    AddPrim(gCurOt + D_800A326C, gt);
+                if (gCurOt + gOtz >= gCurOt && gCurOt + gOtz < gCurOt + 0x9FF) {
+                    AddPrim(gCurOt + gOtz, gt);
                 }
                 gt2++;
                 gNextPrim = gt2;
                 return;
             }
         }
-        tex = (u16 *)((u8 *)D_800A3154.p + f->tex);
+        tex = (u16 *)((u8 *)gTexInfo.p + f->tex);
         ft->uv0 = tex[0];
         ft->uv1 = *(u32 *)(tex + 2);
         ft->uv2 = tex[4];
         ft->clut = tex[f->clut + 14];
         setlen(ft, 7);
         setcode(ft, 0x25);
-        if (gCurOt + D_800A326C >= gCurOt && gCurOt + D_800A326C < gCurOt + 0x9FF) {
-            AddPrim(gCurOt + D_800A326C, ft);
+        if (gCurOt + gOtz >= gCurOt && gCurOt + gOtz < gCurOt + 0x9FF) {
+            AddPrim(gCurOt + gOtz, ft);
         }
         ft++;
         gNextPrim = ft;
     }
 }
 
-void func_8002D46C(Face *f) {
+void drawRawTriSemi(Face *f) {
     PackedFT3Tp *prim = gNextPrim;
     u16 *tex;
     u32 *ot;
 
-    if (RotNclip3(f->v[2], f->v[1], f->v[0], &prim->xy0, &prim->xy1, &prim->xy2, &D_800A2EFC, &D_800A326C, &D_800A3394) > 0 && !(D_800A3394 & 0xFFFFE000)) {
-        D_800A326C = gteMaxSz3();
-        tex = (u16 *)((u8 *)D_800A3154.p + f->tex);
+    if (RotNclip3(f->v[2], f->v[1], f->v[0], &prim->xy0, &prim->xy1, &prim->xy2, &gGteP, &gOtz, &gGteFlag) > 0 && !(gGteFlag & 0xFFFFE000)) {
+        gOtz = gteMaxSz3();
+        tex = (u16 *)((u8 *)gTexInfo.p + f->tex);
         prim->uv0 = tex[0];
         prim->uv1 = *(u32 *)(tex + 2);
         prim->uv2 = tex[4];
         prim->clut = tex[f->clut + 14];
         setlen(prim, 7);
         setcode(prim, 0x27);
-        ot = gCurOt + D_800A326C;
+        ot = gCurOt + gOtz;
         if (ot >= gCurOt && ot < gCurOt + 0x9FF) {
             AddPrim(ot, prim);
         }
@@ -762,7 +762,7 @@ void func_8002D46C(Face *f) {
     }
 }
 
-void func_8002D5B4(Face *f) {
+void drawNearTriTwoSided(Face *f) {
     PackedFT3Tp *ft = gNextPrim;
     PackedGT3Tp *gt = gNextPrim;
     PackedGT3Tp *gt2 = gt + 1;
@@ -771,24 +771,24 @@ void func_8002D5B4(Face *f) {
     s32 sz0, sz1, sz2;
     s32 c0, c1, c2;
 
-    D_800A326C = RotTransPers3(f->v[2], f->v[1], f->v[0], &ft->xy0, &ft->xy1, &ft->xy2, &D_800A2EFC, &D_800A3394);
-    if (!(D_800A3394 & 0xFFFFE000)) {
-        D_800A326C = gteMaxSz3();
-        sz0 = func_80029334();
-        if (sz0 < D_800A3264) {
-            func_80070F5C(&sz0, &sz1, &sz2);
+    gOtz = RotTransPers3(f->v[2], f->v[1], f->v[0], &ft->xy0, &ft->xy1, &ft->xy2, &gGteP, &gGteFlag);
+    if (!(gGteFlag & 0xFFFFE000)) {
+        gOtz = gteMaxSz3();
+        sz0 = gteMinSz3();
+        if (sz0 < gNearFadeZ) {
+            ReadSZfifo3(&sz0, &sz1, &sz2);
             sz0 >>= 3;
             sz1 >>= 3;
             sz2 >>= 3;
-            RotTrans(f->v[2], &v, &D_800A3394);
+            RotTrans(f->v[2], &v, &gGteFlag);
             c0 = abs(v.vx) >> 3;
-            RotTrans(f->v[1], &v, &D_800A3394);
+            RotTrans(f->v[1], &v, &gGteFlag);
             c1 = abs(v.vx) >> 3;
-            RotTrans(f->v[0], &v, &D_800A3394);
+            RotTrans(f->v[0], &v, &gGteFlag);
             c2 = abs(v.vx) >> 3;
-            sz0 = 0x80 - (D_800A3264 - sz0) * 2;
-            sz1 = 0x80 - (D_800A3264 - sz1) * 2;
-            sz2 = 0x80 - (D_800A3264 - sz2) * 2;
+            sz0 = 0x80 - (gNearFadeZ - sz0) * 2;
+            sz1 = 0x80 - (gNearFadeZ - sz1) * 2;
+            sz2 = 0x80 - (gNearFadeZ - sz2) * 2;
             c0 += sz0;
             c1 += sz1;
             c2 += sz2;
@@ -811,7 +811,7 @@ void func_8002D5B4(Face *f) {
                 return;
             }
             if (c0 + c1 + c2 < 0x180) {
-                tex = (u16 *)((u8 *)D_800A3154.p + f->tex);
+                tex = (u16 *)((u8 *)gTexInfo.p + f->tex);
                 gt->xy2 = ft->xy2;
                 gt->xy1 = ft->xy1;
                 gt->xy0 = ft->xy0;
@@ -844,48 +844,48 @@ void func_8002D5B4(Face *f) {
                 setcode(gt2, 0x34);
                 setSemiTrans(gt, 1);
                 setSemiTrans(gt2, 1);
-                if (gCurOt + D_800A326C >= gCurOt && gCurOt + D_800A326C < gCurOt + 0x9FF) {
-                    AddPrim(gCurOt + D_800A326C, gt2);
+                if (gCurOt + gOtz >= gCurOt && gCurOt + gOtz < gCurOt + 0x9FF) {
+                    AddPrim(gCurOt + gOtz, gt2);
                 }
-                if (gCurOt + D_800A326C >= gCurOt && gCurOt + D_800A326C < gCurOt + 0x9FF) {
-                    AddPrim(gCurOt + D_800A326C, gt);
+                if (gCurOt + gOtz >= gCurOt && gCurOt + gOtz < gCurOt + 0x9FF) {
+                    AddPrim(gCurOt + gOtz, gt);
                 }
                 gt2++;
                 gNextPrim = gt2;
                 return;
             }
         }
-        tex = (u16 *)((u8 *)D_800A3154.p + f->tex);
+        tex = (u16 *)((u8 *)gTexInfo.p + f->tex);
         ft->uv0 = tex[0];
         ft->uv1 = *(u32 *)(tex + 2);
         ft->uv2 = tex[4];
         ft->clut = tex[f->clut + 14];
         setlen(ft, 7);
         setcode(ft, 0x25);
-        if (gCurOt + D_800A326C >= gCurOt && gCurOt + D_800A326C < gCurOt + 0x9FF) {
-            AddPrim(gCurOt + D_800A326C, ft);
+        if (gCurOt + gOtz >= gCurOt && gCurOt + gOtz < gCurOt + 0x9FF) {
+            AddPrim(gCurOt + gOtz, ft);
         }
         ft++;
         gNextPrim = ft;
     }
 }
 
-void func_8002DA54(Face *f) {
+void drawRawTriSemiTwoSided(Face *f) {
     PackedFT3Tp *prim = gNextPrim;
     u16 *tex;
     u32 *ot;
 
-    D_800A326C = RotTransPers3(f->v[2], f->v[1], f->v[0], &prim->xy0, &prim->xy1, &prim->xy2, &D_800A2EFC, &D_800A3394);
-    if (!(D_800A3394 & 0xFFFFE000)) {
-        D_800A326C = gteMaxSz3();
-        tex = (u16 *)((u8 *)D_800A3154.p + f->tex);
+    gOtz = RotTransPers3(f->v[2], f->v[1], f->v[0], &prim->xy0, &prim->xy1, &prim->xy2, &gGteP, &gGteFlag);
+    if (!(gGteFlag & 0xFFFFE000)) {
+        gOtz = gteMaxSz3();
+        tex = (u16 *)((u8 *)gTexInfo.p + f->tex);
         prim->uv0 = tex[0];
         prim->uv1 = *(u32 *)(tex + 2);
         prim->uv2 = tex[4];
         prim->clut = tex[f->clut + 14];
         setlen(prim, 7);
         setcode(prim, 0x27);
-        ot = gCurOt + D_800A326C;
+        ot = gCurOt + gOtz;
         if (ot >= gCurOt && ot < gCurOt + 0x9FF) {
             AddPrim(ot, prim);
         }
@@ -894,22 +894,22 @@ void func_8002DA54(Face *f) {
     }
 }
 
-void func_8002DB90(Face *f) {
+void drawRawTriTwoSided(Face *f) {
     PackedFT3Tp *prim = gNextPrim;
     u16 *tex;
     u32 *ot;
 
-    D_800A326C = RotTransPers3(f->v[2], f->v[1], f->v[0], &prim->xy0, &prim->xy1, &prim->xy2, &D_800A2EFC, &D_800A3394);
-    if (!(D_800A3394 & 0xFFFFE000)) {
-        D_800A326C = gteMaxSz3();
-        tex = (u16 *)((u8 *)D_800A3154.p + f->tex);
+    gOtz = RotTransPers3(f->v[2], f->v[1], f->v[0], &prim->xy0, &prim->xy1, &prim->xy2, &gGteP, &gGteFlag);
+    if (!(gGteFlag & 0xFFFFE000)) {
+        gOtz = gteMaxSz3();
+        tex = (u16 *)((u8 *)gTexInfo.p + f->tex);
         prim->uv0 = tex[0];
         prim->uv1 = *(u32 *)(tex + 2);
         prim->uv2 = tex[4];
         prim->clut = tex[f->clut + 14];
         setlen(prim, 7);
         setcode(prim, 0x25);
-        ot = gCurOt + D_800A326C;
+        ot = gCurOt + gOtz;
         if (ot >= gCurOt && ot < gCurOt + 0x9FF) {
             AddPrim(ot, prim);
         }
@@ -918,17 +918,17 @@ void func_8002DB90(Face *f) {
     }
 }
 
-void func_8002DCCC(Face *f) {
-    PackedFT4 *prim = D_800A30A4;
+void drawFarQuad(Face *f) {
+    PackedFT4 *prim = gNextShadedFT4;
     u16 *tex;
     u32 *ot;
     s32 z;
     s16 c;
 
-    if (RotNclip4(f->v[3], f->v[2], f->v[1], f->v[0], &prim->xy0, &prim->xy1, &prim->xy3, &prim->xy2, &D_800A2EFC, &D_800A326C, &D_800A3394) > 0 && !(D_800A3394 & 0xFFFFE000)) {
-        D_800A326C = z = gteMaxSz4();
-        if (z > D_800A2A22) {
-            c = (0x100 - (z - D_800A2A22)) >> 1;
+    if (RotNclip4(f->v[3], f->v[2], f->v[1], f->v[0], &prim->xy0, &prim->xy1, &prim->xy3, &prim->xy2, &gGteP, &gOtz, &gGteFlag) > 0 && !(gGteFlag & 0xFFFFE000)) {
+        gOtz = z = gteMaxSz4();
+        if (z > gFogStart) {
+            c = (0x100 - (z - gFogStart)) >> 1;
             if (c > 0x80) {
                 c = 0x80;
             }
@@ -936,7 +936,7 @@ void func_8002DCCC(Face *f) {
             c = 0x80;
         }
         if (c > 0) {
-            tex = (u16 *)((u8 *)D_800A3154.p + f->tex);
+            tex = (u16 *)((u8 *)gTexInfo.p + f->tex);
             prim->uv0 = tex[0];
             *(u32 *)&prim->uv1 = *(u32 *)(tex + 2);
             prim->uv2 = tex[4];
@@ -945,26 +945,26 @@ void func_8002DCCC(Face *f) {
             prim->r0 = c;
             prim->g0 = c;
             prim->b0 = c;
-            ot = gCurOt + D_800A326C;
+            ot = gCurOt + gOtz;
             if (ot >= gCurOt && ot < gCurOt + 0x9FF) {
                 AddPrim(ot, prim);
             }
-            D_800A30A4++;
+            gNextShadedFT4++;
         }
     }
 }
 
-void func_8002DE8C(Face *f) {
+void drawFarQuadSemi(Face *f) {
     PackedFT4 *prim = gNextPrim;
     u16 *tex;
     u32 *ot;
     s32 z;
     s16 c;
 
-    if (RotNclip4(f->v[3], f->v[2], f->v[1], f->v[0], &prim->xy0, &prim->xy1, &prim->xy3, &prim->xy2, &D_800A2EFC, &D_800A326C, &D_800A3394) > 0 && !(D_800A3394 & 0xFFFFE000)) {
-        D_800A326C = z = gteMaxSz4();
-        if (z > D_800A2A22) {
-            c = (0x100 - (z - D_800A2A22)) >> 1;
+    if (RotNclip4(f->v[3], f->v[2], f->v[1], f->v[0], &prim->xy0, &prim->xy1, &prim->xy3, &prim->xy2, &gGteP, &gOtz, &gGteFlag) > 0 && !(gGteFlag & 0xFFFFE000)) {
+        gOtz = z = gteMaxSz4();
+        if (z > gFogStart) {
+            c = (0x100 - (z - gFogStart)) >> 1;
             if (c > 0x80) {
                 c = 0x80;
             }
@@ -972,7 +972,7 @@ void func_8002DE8C(Face *f) {
             c = 0x80;
         }
         if (c > 0) {
-            tex = (u16 *)((u8 *)D_800A3154.p + f->tex);
+            tex = (u16 *)((u8 *)gTexInfo.p + f->tex);
             prim->uv0 = tex[0];
             *(u32 *)&prim->uv1 = *(u32 *)(tex + 2);
             prim->uv2 = tex[4];
@@ -983,7 +983,7 @@ void func_8002DE8C(Face *f) {
             prim->b0 = c;
             setlen(prim, 9);
             setcode(prim, 0x2E);
-            ot = gCurOt + D_800A326C;
+            ot = gCurOt + gOtz;
             if (ot >= gCurOt && ot < gCurOt + 0x9FF) {
                 AddPrim(ot, prim);
             }
@@ -993,18 +993,18 @@ void func_8002DE8C(Face *f) {
     }
 }
 
-void func_8002E050(Face *f) {
-    PackedFT4 *prim = D_800A30A4;
+void drawFarQuadTwoSided(Face *f) {
+    PackedFT4 *prim = gNextShadedFT4;
     u16 *tex;
     u32 *ot;
     s32 z;
     s16 c;
 
-    D_800A326C = RotTransPers4(f->v[3], f->v[2], f->v[1], f->v[0], &prim->xy0, &prim->xy1, &prim->xy3, &prim->xy2, &D_800A2EFC, &D_800A3394);
-    if (!(D_800A3394 & 0xFFFFE000)) {
-        D_800A326C = z = gteMaxSz4();
-        if (z > D_800A2A22) {
-            c = (0x100 - (z - D_800A2A22)) >> 1;
+    gOtz = RotTransPers4(f->v[3], f->v[2], f->v[1], f->v[0], &prim->xy0, &prim->xy1, &prim->xy3, &prim->xy2, &gGteP, &gGteFlag);
+    if (!(gGteFlag & 0xFFFFE000)) {
+        gOtz = z = gteMaxSz4();
+        if (z > gFogStart) {
+            c = (0x100 - (z - gFogStart)) >> 1;
             if (c > 0x80) {
                 c = 0x80;
             }
@@ -1012,7 +1012,7 @@ void func_8002E050(Face *f) {
             c = 0x80;
         }
         if (c > 0) {
-            tex = (u16 *)((u8 *)D_800A3154.p + f->tex);
+            tex = (u16 *)((u8 *)gTexInfo.p + f->tex);
             prim->uv0 = tex[0];
             *(u32 *)&prim->uv1 = *(u32 *)(tex + 2);
             prim->uv2 = tex[4];
@@ -1021,27 +1021,27 @@ void func_8002E050(Face *f) {
             prim->r0 = c;
             prim->g0 = c;
             prim->b0 = c;
-            ot = gCurOt + D_800A326C;
+            ot = gCurOt + gOtz;
             if (ot >= gCurOt && ot < gCurOt + 0x9FF) {
                 AddPrim(ot, prim);
             }
-            D_800A30A4++;
+            gNextShadedFT4++;
         }
     }
 }
 
-void func_8002E204(Face *f) {
+void drawFarQuadSemiTwoSided(Face *f) {
     PackedFT4 *prim = gNextPrim;
     u16 *tex;
     u32 *ot;
     s32 z;
     s16 c;
 
-    D_800A326C = RotTransPers4(f->v[3], f->v[2], f->v[1], f->v[0], &prim->xy0, &prim->xy1, &prim->xy3, &prim->xy2, &D_800A2EFC, &D_800A3394);
-    if (!(D_800A3394 & 0xFFFFE000)) {
-        D_800A326C = z = gteMaxSz4();
-        if (z > D_800A2A22) {
-            c = (0x100 - (z - D_800A2A22)) >> 1;
+    gOtz = RotTransPers4(f->v[3], f->v[2], f->v[1], f->v[0], &prim->xy0, &prim->xy1, &prim->xy3, &prim->xy2, &gGteP, &gGteFlag);
+    if (!(gGteFlag & 0xFFFFE000)) {
+        gOtz = z = gteMaxSz4();
+        if (z > gFogStart) {
+            c = (0x100 - (z - gFogStart)) >> 1;
             if (c > 0x80) {
                 c = 0x80;
             }
@@ -1049,7 +1049,7 @@ void func_8002E204(Face *f) {
             c = 0x80;
         }
         if (c > 0) {
-            tex = (u16 *)((u8 *)D_800A3154.p + f->tex);
+            tex = (u16 *)((u8 *)gTexInfo.p + f->tex);
             prim->uv0 = tex[0];
             *(u32 *)&prim->uv1 = *(u32 *)(tex + 2);
             prim->uv2 = tex[4];
@@ -1060,7 +1060,7 @@ void func_8002E204(Face *f) {
             prim->b0 = c;
             setlen(prim, 9);
             setcode(prim, 0x2E);
-            ot = gCurOt + D_800A326C;
+            ot = gCurOt + gOtz;
             if (ot >= gCurOt && ot < gCurOt + 0x9FF) {
                 AddPrim(ot, prim);
             }
@@ -1070,18 +1070,18 @@ void func_8002E204(Face *f) {
     }
 }
 
-void func_8002E3BC(Face *f) {
-    PackedFT4 *prim = D_800A30A4;
+void drawFarQuadTwoSided2(Face *f) {
+    PackedFT4 *prim = gNextShadedFT4;
     u16 *tex;
     u32 *ot;
     s32 z;
     s16 c;
 
-    D_800A326C = RotTransPers4(f->v[3], f->v[2], f->v[1], f->v[0], &prim->xy0, &prim->xy1, &prim->xy3, &prim->xy2, &D_800A2EFC, &D_800A3394);
-    if (!(D_800A3394 & 0xFFFFE000)) {
-        D_800A326C = z = gteMaxSz4();
-        if (z > D_800A2A22) {
-            c = (0x100 - (z - D_800A2A22)) >> 1;
+    gOtz = RotTransPers4(f->v[3], f->v[2], f->v[1], f->v[0], &prim->xy0, &prim->xy1, &prim->xy3, &prim->xy2, &gGteP, &gGteFlag);
+    if (!(gGteFlag & 0xFFFFE000)) {
+        gOtz = z = gteMaxSz4();
+        if (z > gFogStart) {
+            c = (0x100 - (z - gFogStart)) >> 1;
             if (c > 0x80) {
                 c = 0x80;
             }
@@ -1089,7 +1089,7 @@ void func_8002E3BC(Face *f) {
             c = 0x80;
         }
         if (c > 0) {
-            tex = (u16 *)((u8 *)D_800A3154.p + f->tex);
+            tex = (u16 *)((u8 *)gTexInfo.p + f->tex);
             prim->uv0 = tex[0];
             *(u32 *)&prim->uv1 = *(u32 *)(tex + 2);
             prim->uv2 = tex[4];
@@ -1098,27 +1098,27 @@ void func_8002E3BC(Face *f) {
             prim->r0 = c;
             prim->g0 = c;
             prim->b0 = c;
-            ot = gCurOt + D_800A326C;
+            ot = gCurOt + gOtz;
             if (ot >= gCurOt && ot < gCurOt + 0x9FF) {
                 AddPrim(ot, prim);
             }
-            D_800A30A4++;
+            gNextShadedFT4++;
         }
     }
 }
 
-void func_8002E570(Face *f) {
-    PackedFT4 *prim = D_800A30A4;
+void drawFarMirrorQuadTwoSided(Face *f) {
+    PackedFT4 *prim = gNextShadedFT4;
     u16 *tex;
     u32 *ot;
     s32 z;
     s16 c;
 
-    D_800A326C = RotTransPers4(f->v[3], f->v[2], f->v[1], f->v[0], &prim->xy0, &prim->xy1, &prim->xy3, &prim->xy2, &D_800A2EFC, &D_800A3394);
-    if (!(D_800A3394 & 0xFFFFE000)) {
-        D_800A326C = z = gteMaxSz4();
-        if (z > D_800A2A22) {
-            c = (0x100 - (z - D_800A2A22)) >> 1;
+    gOtz = RotTransPers4(f->v[3], f->v[2], f->v[1], f->v[0], &prim->xy0, &prim->xy1, &prim->xy3, &prim->xy2, &gGteP, &gGteFlag);
+    if (!(gGteFlag & 0xFFFFE000)) {
+        gOtz = z = gteMaxSz4();
+        if (z > gFogStart) {
+            c = (0x100 - (z - gFogStart)) >> 1;
             if (c > 0x80) {
                 c = 0x80;
             }
@@ -1126,7 +1126,7 @@ void func_8002E570(Face *f) {
             c = 0x80;
         }
         if (c > 0) {
-            tex = (u16 *)((u8 *)D_800A3154.p + f->tex);
+            tex = (u16 *)((u8 *)gTexInfo.p + f->tex);
             prim->uv1 = tex[0];
             prim->uv0 = tex[2];
             prim->uv3 = tex[4];
@@ -1136,26 +1136,26 @@ void func_8002E570(Face *f) {
             prim->r0 = c;
             prim->g0 = c;
             prim->b0 = c;
-            ot = gCurOt + D_800A326C;
+            ot = gCurOt + gOtz;
             if (ot >= gCurOt && ot < gCurOt + 0x9FF) {
                 AddPrim(ot, prim);
             }
-            D_800A30A4++;
+            gNextShadedFT4++;
         }
     }
 }
 
-void func_8002E730(Face *f) {
+void drawFarTri(Face *f) {
     PackedFT3Tp *prim = gNextPrim;
     u16 *tex;
     u32 *ot;
     s32 z;
     s16 c;
 
-    if (RotNclip3(f->v[2], f->v[1], f->v[0], &prim->xy0, &prim->xy1, &prim->xy2, &D_800A2EFC, &D_800A326C, &D_800A3394) > 0 && !(D_800A3394 & 0xFFFFE000)) {
-        D_800A326C = z = gteMaxSz3();
-        if (z > D_800A2A22) {
-            c = (0x100 - (z - D_800A2A22)) >> 1;
+    if (RotNclip3(f->v[2], f->v[1], f->v[0], &prim->xy0, &prim->xy1, &prim->xy2, &gGteP, &gOtz, &gGteFlag) > 0 && !(gGteFlag & 0xFFFFE000)) {
+        gOtz = z = gteMaxSz3();
+        if (z > gFogStart) {
+            c = (0x100 - (z - gFogStart)) >> 1;
             if (c > 0x80) {
                 c = 0x80;
             }
@@ -1163,7 +1163,7 @@ void func_8002E730(Face *f) {
             c = 0x80;
         }
         if (c > 0) {
-            tex = (u16 *)((u8 *)D_800A3154.p + f->tex);
+            tex = (u16 *)((u8 *)gTexInfo.p + f->tex);
             prim->uv0 = tex[0];
             prim->uv1 = *(u32 *)(tex + 2);
             prim->uv2 = tex[4];
@@ -1173,7 +1173,7 @@ void func_8002E730(Face *f) {
             prim->b0 = c;
             setlen(prim, 7);
             setcode(prim, 0x24);
-            ot = gCurOt + D_800A326C;
+            ot = gCurOt + gOtz;
             if (ot >= gCurOt && ot < gCurOt + 0x9FF) {
                 AddPrim(ot, prim);
             }
@@ -1183,17 +1183,17 @@ void func_8002E730(Face *f) {
     }
 }
 
-void func_8002E8D4(Face *f) {
+void drawFarTriSemi(Face *f) {
     PackedFT3Tp *prim = gNextPrim;
     u16 *tex;
     u32 *ot;
     s32 z;
     s16 c;
 
-    if (RotNclip3(f->v[2], f->v[1], f->v[0], &prim->xy0, &prim->xy1, &prim->xy2, &D_800A2EFC, &D_800A326C, &D_800A3394) > 0 && !(D_800A3394 & 0xFFFFE000)) {
-        D_800A326C = z = gteMaxSz3();
-        if (z > D_800A2A22) {
-            c = (0x100 - (z - D_800A2A22)) >> 1;
+    if (RotNclip3(f->v[2], f->v[1], f->v[0], &prim->xy0, &prim->xy1, &prim->xy2, &gGteP, &gOtz, &gGteFlag) > 0 && !(gGteFlag & 0xFFFFE000)) {
+        gOtz = z = gteMaxSz3();
+        if (z > gFogStart) {
+            c = (0x100 - (z - gFogStart)) >> 1;
             if (c > 0x80) {
                 c = 0x80;
             }
@@ -1201,7 +1201,7 @@ void func_8002E8D4(Face *f) {
             c = 0x80;
         }
         if (c > 0) {
-            tex = (u16 *)((u8 *)D_800A3154.p + f->tex);
+            tex = (u16 *)((u8 *)gTexInfo.p + f->tex);
             prim->uv0 = tex[0];
             prim->uv1 = *(u32 *)(tex + 2);
             prim->uv2 = tex[4];
@@ -1211,7 +1211,7 @@ void func_8002E8D4(Face *f) {
             prim->b0 = c;
             setlen(prim, 7);
             setcode(prim, 0x26);
-            ot = gCurOt + D_800A326C;
+            ot = gCurOt + gOtz;
             if (ot >= gCurOt && ot < gCurOt + 0x9FF) {
                 AddPrim(ot, prim);
             }
@@ -1221,18 +1221,18 @@ void func_8002E8D4(Face *f) {
     }
 }
 
-void func_8002EA78(Face *f) {
+void drawFarTriTwoSided(Face *f) {
     PackedFT3Tp *prim = gNextPrim;
     u16 *tex;
     u32 *ot;
     s32 z;
     s16 c;
 
-    D_800A326C = RotTransPers3(f->v[2], f->v[1], f->v[0], &prim->xy0, &prim->xy1, &prim->xy2, &D_800A2EFC, &D_800A3394);
-    if (!(D_800A3394 & 0xFFFFE000)) {
-        D_800A326C = z = gteMaxSz3();
-        if (z > D_800A2A22) {
-            c = (0x100 - (z - D_800A2A22)) >> 1;
+    gOtz = RotTransPers3(f->v[2], f->v[1], f->v[0], &prim->xy0, &prim->xy1, &prim->xy2, &gGteP, &gGteFlag);
+    if (!(gGteFlag & 0xFFFFE000)) {
+        gOtz = z = gteMaxSz3();
+        if (z > gFogStart) {
+            c = (0x100 - (z - gFogStart)) >> 1;
             if (c > 0x80) {
                 c = 0x80;
             }
@@ -1240,7 +1240,7 @@ void func_8002EA78(Face *f) {
             c = 0x80;
         }
         if (c > 0) {
-            tex = (u16 *)((u8 *)D_800A3154.p + f->tex);
+            tex = (u16 *)((u8 *)gTexInfo.p + f->tex);
             prim->uv0 = tex[0];
             prim->uv1 = *(u32 *)(tex + 2);
             prim->uv2 = tex[4];
@@ -1250,7 +1250,7 @@ void func_8002EA78(Face *f) {
             prim->b0 = c;
             setlen(prim, 7);
             setcode(prim, 0x24);
-            ot = gCurOt + D_800A326C;
+            ot = gCurOt + gOtz;
             if (ot >= gCurOt && ot < gCurOt + 0x9FF) {
                 AddPrim(ot, prim);
             }
@@ -1260,18 +1260,18 @@ void func_8002EA78(Face *f) {
     }
 }
 
-void func_8002EC10(Face *f) {
+void drawFarTriSemiTwoSided(Face *f) {
     PackedFT3Tp *prim = gNextPrim;
     u16 *tex;
     u32 *ot;
     s32 z;
     s16 c;
 
-    D_800A326C = RotTransPers3(f->v[2], f->v[1], f->v[0], &prim->xy0, &prim->xy1, &prim->xy2, &D_800A2EFC, &D_800A3394);
-    if (!(D_800A3394 & 0xFFFFE000)) {
-        D_800A326C = z = gteMaxSz3();
-        if (z > D_800A2A22) {
-            c = (0x100 - (z - D_800A2A22)) >> 1;
+    gOtz = RotTransPers3(f->v[2], f->v[1], f->v[0], &prim->xy0, &prim->xy1, &prim->xy2, &gGteP, &gGteFlag);
+    if (!(gGteFlag & 0xFFFFE000)) {
+        gOtz = z = gteMaxSz3();
+        if (z > gFogStart) {
+            c = (0x100 - (z - gFogStart)) >> 1;
             if (c > 0x80) {
                 c = 0x80;
             }
@@ -1279,7 +1279,7 @@ void func_8002EC10(Face *f) {
             c = 0x80;
         }
         if (c > 0) {
-            tex = (u16 *)((u8 *)D_800A3154.p + f->tex);
+            tex = (u16 *)((u8 *)gTexInfo.p + f->tex);
             prim->uv0 = tex[0];
             prim->uv1 = *(u32 *)(tex + 2);
             prim->uv2 = tex[4];
@@ -1289,7 +1289,7 @@ void func_8002EC10(Face *f) {
             prim->b0 = c;
             setlen(prim, 7);
             setcode(prim, 0x26);
-            ot = gCurOt + D_800A326C;
+            ot = gCurOt + gOtz;
             if (ot >= gCurOt && ot < gCurOt + 0x9FF) {
                 AddPrim(ot, prim);
             }
@@ -1299,18 +1299,18 @@ void func_8002EC10(Face *f) {
     }
 }
 
-void func_8002EDA8(Face *f) {
+void drawFarTriTwoSided2(Face *f) {
     PackedFT3Tp *prim = gNextPrim;
     u16 *tex;
     u32 *ot;
     s32 z;
     s16 c;
 
-    D_800A326C = RotTransPers3(f->v[2], f->v[1], f->v[0], &prim->xy0, &prim->xy1, &prim->xy2, &D_800A2EFC, &D_800A3394);
-    if (!(D_800A3394 & 0xFFFFE000)) {
-        D_800A326C = z = gteMaxSz3();
-        if (z > D_800A2A22) {
-            c = (0x100 - (z - D_800A2A22)) >> 1;
+    gOtz = RotTransPers3(f->v[2], f->v[1], f->v[0], &prim->xy0, &prim->xy1, &prim->xy2, &gGteP, &gGteFlag);
+    if (!(gGteFlag & 0xFFFFE000)) {
+        gOtz = z = gteMaxSz3();
+        if (z > gFogStart) {
+            c = (0x100 - (z - gFogStart)) >> 1;
             if (c > 0x80) {
                 c = 0x80;
             }
@@ -1318,7 +1318,7 @@ void func_8002EDA8(Face *f) {
             c = 0x80;
         }
         if (c > 0) {
-            tex = (u16 *)((u8 *)D_800A3154.p + f->tex);
+            tex = (u16 *)((u8 *)gTexInfo.p + f->tex);
             prim->uv0 = tex[0];
             prim->uv1 = *(u32 *)(tex + 2);
             prim->uv2 = tex[4];
@@ -1328,7 +1328,7 @@ void func_8002EDA8(Face *f) {
             prim->b0 = c;
             setlen(prim, 7);
             setcode(prim, 0x24);
-            ot = gCurOt + D_800A326C;
+            ot = gCurOt + gOtz;
             if (ot >= gCurOt && ot < gCurOt + 0x9FF) {
                 AddPrim(ot, prim);
             }
@@ -1338,8 +1338,8 @@ void func_8002EDA8(Face *f) {
     }
 }
 
-void func_8002EF40(Face *f) {
-    PackedFT4 *ft = D_800A31C4;
+void drawNearMirrorQuad(Face *f) {
+    PackedFT4 *ft = gNextRawFT4;
     PackedGT4 *gt = gNextPrim;
     PackedGT4 *gt2 = gt + 1;
     u16 *tex;
@@ -1347,27 +1347,27 @@ void func_8002EF40(Face *f) {
     s32 sz0, sz1, sz2, sz3;
     s32 c0, c1, c2, c3;
 
-    if (RotNclip4(f->v[3], f->v[2], f->v[1], f->v[0], &ft->xy0, &ft->xy1, &ft->xy3, &ft->xy2, &D_800A2EFC, &D_800A326C, &D_800A3394) > 0 && !(D_800A3394 & 0xFFFFE000)) {
-        D_800A326C = gteMaxSz4();
+    if (RotNclip4(f->v[3], f->v[2], f->v[1], f->v[0], &ft->xy0, &ft->xy1, &ft->xy3, &ft->xy2, &gGteP, &gOtz, &gGteFlag) > 0 && !(gGteFlag & 0xFFFFE000)) {
+        gOtz = gteMaxSz4();
         sz0 = gteMinSz4();
-        if (sz0 < D_800A3264) {
-            func_80070F7C(&sz0, &sz1, &sz2, &sz3);
+        if (sz0 < gNearFadeZ) {
+            ReadSZfifo4(&sz0, &sz1, &sz2, &sz3);
             sz0 >>= 3;
             sz1 >>= 3;
             sz2 >>= 3;
             sz3 >>= 3;
-            RotTrans(f->v[3], &v, &D_800A3394);
+            RotTrans(f->v[3], &v, &gGteFlag);
             c0 = abs(v.vx) >> 3;
-            RotTrans(f->v[2], &v, &D_800A3394);
+            RotTrans(f->v[2], &v, &gGteFlag);
             c1 = abs(v.vx) >> 3;
-            RotTrans(f->v[1], &v, &D_800A3394);
+            RotTrans(f->v[1], &v, &gGteFlag);
             c3 = abs(v.vx) >> 3;
-            RotTrans(f->v[0], &v, &D_800A3394);
+            RotTrans(f->v[0], &v, &gGteFlag);
             c2 = abs(v.vx) >> 3;
-            sz0 = 0x80 - (D_800A3264 - sz0) * 2;
-            sz1 = 0x80 - (D_800A3264 - sz1) * 2;
-            sz2 = 0x80 - (D_800A3264 - sz2) * 2;
-            sz3 = 0x80 - (D_800A3264 - sz3) * 2;
+            sz0 = 0x80 - (gNearFadeZ - sz0) * 2;
+            sz1 = 0x80 - (gNearFadeZ - sz1) * 2;
+            sz2 = 0x80 - (gNearFadeZ - sz2) * 2;
+            sz3 = 0x80 - (gNearFadeZ - sz3) * 2;
             c0 += sz0;
             c1 += sz1;
             c2 += sz3;
@@ -1396,7 +1396,7 @@ void func_8002EF40(Face *f) {
                 return;
             }
             if (c0 + c1 + c2 + c3 < 0x200) {
-                tex = (u16 *)((u8 *)D_800A3154.p + f->tex);
+                tex = (u16 *)((u8 *)gTexInfo.p + f->tex);
                 gt->xy3 = ft->xy3;
                 gt->xy2 = ft->xy2;
                 gt->xy1 = ft->xy1;
@@ -1439,42 +1439,42 @@ void func_8002EF40(Face *f) {
                 setcode(gt2, 0x3C);
                 setSemiTrans(gt, 1);
                 setSemiTrans(gt2, 1);
-                if (gCurOt + D_800A326C >= gCurOt && gCurOt + D_800A326C < gCurOt + 0x9FF) {
-                    AddPrim(gCurOt + D_800A326C, gt2);
+                if (gCurOt + gOtz >= gCurOt && gCurOt + gOtz < gCurOt + 0x9FF) {
+                    AddPrim(gCurOt + gOtz, gt2);
                 }
-                if (gCurOt + D_800A326C >= gCurOt && gCurOt + D_800A326C < gCurOt + 0x9FF) {
-                    AddPrim(gCurOt + D_800A326C, gt);
+                if (gCurOt + gOtz >= gCurOt && gCurOt + gOtz < gCurOt + 0x9FF) {
+                    AddPrim(gCurOt + gOtz, gt);
                 }
                 gt2++;
                 gNextPrim = gt2;
                 return;
             }
         }
-        tex = (u16 *)((u8 *)D_800A3154.p + f->tex);
+        tex = (u16 *)((u8 *)gTexInfo.p + f->tex);
         ft->uv1 = tex[0];
         ft->uv0 = tex[2];
         ft->uv3 = tex[4];
         ft->uv2 = tex[6];
         ft->clut = tex[f->clut + 14];
         ft->tpage = tex[3];
-        if (gCurOt + D_800A326C >= gCurOt && gCurOt + D_800A326C < gCurOt + 0x9FF) {
-            AddPrim(gCurOt + D_800A326C, ft);
+        if (gCurOt + gOtz >= gCurOt && gCurOt + gOtz < gCurOt + 0x9FF) {
+            AddPrim(gCurOt + gOtz, ft);
         }
-        D_800A31C4++;
+        gNextRawFT4++;
     }
 }
 
-void func_8002F4F4(Face *f) {
-    PackedFT4 *prim = D_800A30A4;
+void drawFarMirrorQuad(Face *f) {
+    PackedFT4 *prim = gNextShadedFT4;
     u16 *tex;
     u32 *ot;
     s32 z;
     s16 c;
 
-    if (RotNclip4(f->v[3], f->v[2], f->v[1], f->v[0], &prim->xy0, &prim->xy1, &prim->xy3, &prim->xy2, &D_800A2EFC, &D_800A326C, &D_800A3394) > 0 && !(D_800A3394 & 0xFFFFE000)) {
-        D_800A326C = z = gteMaxSz4();
-        if (z > D_800A2A22) {
-            c = (0x100 - (z - D_800A2A22)) >> 1;
+    if (RotNclip4(f->v[3], f->v[2], f->v[1], f->v[0], &prim->xy0, &prim->xy1, &prim->xy3, &prim->xy2, &gGteP, &gOtz, &gGteFlag) > 0 && !(gGteFlag & 0xFFFFE000)) {
+        gOtz = z = gteMaxSz4();
+        if (z > gFogStart) {
+            c = (0x100 - (z - gFogStart)) >> 1;
             if (c > 0x80) {
                 c = 0x80;
             }
@@ -1482,7 +1482,7 @@ void func_8002F4F4(Face *f) {
             c = 0x80;
         }
         if (c > 0) {
-            tex = (u16 *)((u8 *)D_800A3154.p + f->tex);
+            tex = (u16 *)((u8 *)gTexInfo.p + f->tex);
             prim->uv1 = tex[0];
             prim->uv0 = tex[2];
             prim->uv3 = tex[4];
@@ -1492,26 +1492,26 @@ void func_8002F4F4(Face *f) {
             prim->r0 = c;
             prim->g0 = c;
             prim->b0 = c;
-            ot = gCurOt + D_800A326C;
+            ot = gCurOt + gOtz;
             if (ot >= gCurOt && ot < gCurOt + 0x9FF) {
                 AddPrim(ot, prim);
             }
-            D_800A30A4++;
+            gNextShadedFT4++;
         }
     }
 }
 
-void func_8002F6C0(Face *f) {
-    PackedFT4 *prim = D_800A30A4;
+void drawFarMirrorQuadSemi(Face *f) {
+    PackedFT4 *prim = gNextShadedFT4;
     u16 *tex;
     u32 *ot;
     s32 z;
     s16 c;
 
-    if (RotNclip4(f->v[3], f->v[2], f->v[1], f->v[0], &prim->xy0, &prim->xy1, &prim->xy3, &prim->xy2, &D_800A2EFC, &D_800A326C, &D_800A3394) > 0 && !(D_800A3394 & 0xFFFFE000)) {
-        D_800A326C = z = gteMaxSz4();
-        if (z > D_800A2A22) {
-            c = (0x100 - (z - D_800A2A22)) >> 1;
+    if (RotNclip4(f->v[3], f->v[2], f->v[1], f->v[0], &prim->xy0, &prim->xy1, &prim->xy3, &prim->xy2, &gGteP, &gOtz, &gGteFlag) > 0 && !(gGteFlag & 0xFFFFE000)) {
+        gOtz = z = gteMaxSz4();
+        if (z > gFogStart) {
+            c = (0x100 - (z - gFogStart)) >> 1;
             if (c > 0x80) {
                 c = 0x80;
             }
@@ -1519,7 +1519,7 @@ void func_8002F6C0(Face *f) {
             c = 0x80;
         }
         if (c > 0) {
-            tex = (u16 *)((u8 *)D_800A3154.p + f->tex);
+            tex = (u16 *)((u8 *)gTexInfo.p + f->tex);
             prim->uv1 = tex[0];
             prim->uv0 = tex[2];
             prim->uv3 = tex[4];
@@ -1530,17 +1530,17 @@ void func_8002F6C0(Face *f) {
             prim->g0 = c;
             prim->b0 = c;
             SetSemiTrans(prim, 1);
-            ot = gCurOt + D_800A326C;
+            ot = gCurOt + gOtz;
             if (ot >= gCurOt && ot < gCurOt + 0x9FF) {
                 AddPrim(ot, prim);
             }
-            D_800A30A4++;
+            gNextShadedFT4++;
         }
     }
 }
 
-void func_8002F894(Face *f) {
-    PackedFT4 *prim = D_800A30A4;
+void drawBillboard(Face *f) {
+    PackedFT4 *prim = gNextShadedFT4;
     u16 *tex;
     u32 *ot;
     s32 z;
@@ -1557,19 +1557,19 @@ void func_8002F894(Face *f) {
 
     a = -angleXZ(&gCameraPos, f->v[0]);
     r = f->v[1]->vx;
-    dx = (D_800854C0[(a + 0x400) & 0xFFF] * r) >> 12;
-    dz = (D_800854C0[a & 0xFFF] * r) >> 12;
+    dx = (gSinTable[(a + 0x400) & 0xFFF] * r) >> 12;
+    dz = (gSinTable[a & 0xFFF] * r) >> 12;
     p0.vx = p3.vx = f->v[0]->vx - dx;
     p0.vz = p3.vz = f->v[0]->vz + dz;
     p1.vx = p2.vx = f->v[0]->vx + dx;
     p1.vz = p2.vz = f->v[0]->vz - dz;
     p0.vy = p1.vy = f->v[2]->vy;
     p2.vy = p3.vy = f->v[0]->vy;
-    D_800A326C = RotTransPers4(&p0, &p1, &p2, &p3, &prim->xy0, &prim->xy1, &prim->xy3, &prim->xy2, &D_800A2EFC, &D_800A3394);
-    if (!(D_800A3394 & 0xFFFFE000)) {
-        D_800A326C = z = gteMaxSz4();
-        if (z > D_800A2A22) {
-            c = (0x100 - (z - D_800A2A22)) >> 1;
+    gOtz = RotTransPers4(&p0, &p1, &p2, &p3, &prim->xy0, &prim->xy1, &prim->xy3, &prim->xy2, &gGteP, &gGteFlag);
+    if (!(gGteFlag & 0xFFFFE000)) {
+        gOtz = z = gteMaxSz4();
+        if (z > gFogStart) {
+            c = (0x100 - (z - gFogStart)) >> 1;
             if (c > 0x80) {
                 c = 0x80;
             }
@@ -1577,7 +1577,7 @@ void func_8002F894(Face *f) {
             c = 0x80;
         }
         if (c > 0) {
-            tex = (u16 *)((u8 *)D_800A3154.p + f->tex);
+            tex = (u16 *)((u8 *)gTexInfo.p + f->tex);
             prim->uv0 = tex[0];
             *(u32 *)&prim->uv1 = *(u32 *)(tex + 2);
             prim->uv2 = tex[4];
@@ -1586,11 +1586,11 @@ void func_8002F894(Face *f) {
             prim->r0 = c;
             prim->g0 = c;
             prim->b0 = c;
-            ot = gCurOt + D_800A326C;
+            ot = gCurOt + gOtz;
             if (ot >= gCurOt && ot < gCurOt + 0x9FF) {
                 AddPrim(ot, prim);
             }
-            D_800A30A4++;
+            gNextShadedFT4++;
         }
     }
 }
@@ -1611,7 +1611,7 @@ typedef struct {
     u16 pad3;
 } PackedFT4Tp;
 
-void func_8002FB4C(Face *f) {
+void drawGlowBillboard(Face *f) {
     u16 *tex;
     u32 *ot;
     s32 z;
@@ -1634,18 +1634,18 @@ void func_8002FB4C(Face *f) {
     prim = gNextPrim;
     a = -angleXZ(&gCameraPos, f->v[0]);
     r = f->v[1]->vx;
-    dx = (D_800854C0[(a + 0x400) & 0xFFF] * r) >> 12;
-    dz = (D_800854C0[a & 0xFFF] * r) >> 12;
+    dx = (gSinTable[(a + 0x400) & 0xFFF] * r) >> 12;
+    dz = (gSinTable[a & 0xFFF] * r) >> 12;
     p0.vx = p3.vx = f->v[0]->vx - dx;
     p0.vz = p3.vz = f->v[0]->vz + dz;
     p1.vx = p2.vx = f->v[0]->vx + dx;
     p1.vz = p2.vz = f->v[0]->vz - dz;
     p0.vy = p1.vy = f->v[2]->vy;
     p2.vy = p3.vy = f->v[0]->vy;
-    D_800A326C = RotTransPers4(&p0, &p1, &p2, &p3, &prim->xy0, &prim->xy1, &prim->xy3, &prim->xy2, &D_800A2EFC, &D_800A3394);
-    D_800A326C = z = gteMaxSz4();
-    if (z > D_800A2A22) {
-        c = (0x100 - (z - D_800A2A22)) >> 1;
+    gOtz = RotTransPers4(&p0, &p1, &p2, &p3, &prim->xy0, &prim->xy1, &prim->xy3, &prim->xy2, &gGteP, &gGteFlag);
+    gOtz = z = gteMaxSz4();
+    if (z > gFogStart) {
+        c = (0x100 - (z - gFogStart)) >> 1;
         if (c > 0x80) {
             c = 0x80;
         }
@@ -1685,7 +1685,7 @@ void func_8002FB4C(Face *f) {
         cr = lerp12(0, cr, t);
         cg = lerp12(0, cg, t);
         cb = lerp12(0, cb, t);
-        tex = (u16 *)((u8 *)D_800A3154.p + 0xC34);
+        tex = (u16 *)((u8 *)gTexInfo.p + 0xC34);
         prim->uv0 = *(s32 *)&tex[0];
         prim->uv1 = *(s32 *)&tex[10];
         *(u16 *)&prim->u2 = tex[4];
@@ -1696,7 +1696,7 @@ void func_8002FB4C(Face *f) {
         prim->g0 = cg;
         prim->b0 = cb;
         prim->code = (prim->code & 0xFE) | 2;
-        ot = gCurOt + D_800A326C;
+        ot = gCurOt + gOtz;
         if (ot >= gCurOt && ot < gCurOt + 0x9FF) {
             AddPrim(ot, prim);
         }
@@ -1705,17 +1705,17 @@ void func_8002FB4C(Face *f) {
     }
 }
 
-void func_8002FEB8(void) {
+void drawNothing(void) {
 }
 
-void func_8002FEC0(Face *quad) {
+void drawQuadByHeight(Face *quad) {
     SVECTOR *ref;
     s16 max;
 
-    if (D_801F7D50.task == NULL) {
-        ref = (SVECTOR *)D_801F7D44->vals;
+    if (gPlayerTask.task == NULL) {
+        ref = (SVECTOR *)gCameraTask->vals;
     } else {
-        ref = (SVECTOR *)D_801F7D50.task->vals;
+        ref = (SVECTOR *)gPlayerTask.task->vals;
     }
     max = quad->v[0]->vy;
     if (max < quad->v[1]->vy) {
@@ -1728,20 +1728,20 @@ void func_8002FEC0(Face *quad) {
         max = quad->v[3]->vy;
     }
     if (max - ref->vy > 0x200) {
-        func_8002B674(quad);
+        drawNearQuad(quad);
     } else {
-        func_8002E3BC(quad);
+        drawFarQuadTwoSided2(quad);
     }
 }
 
-void func_8002FFA8(Face *quad) {
+void drawMirrorQuadByHeight(Face *quad) {
     SVECTOR *ref;
     s16 max;
 
-    if (D_801F7D50.task == NULL) {
-        ref = (SVECTOR *)D_801F7D44->vals;
+    if (gPlayerTask.task == NULL) {
+        ref = (SVECTOR *)gCameraTask->vals;
     } else {
-        ref = (SVECTOR *)D_801F7D50.task->vals;
+        ref = (SVECTOR *)gPlayerTask.task->vals;
     }
     max = quad->v[0]->vy;
     if (max < quad->v[1]->vy) {
@@ -1754,20 +1754,20 @@ void func_8002FFA8(Face *quad) {
         max = quad->v[3]->vy;
     }
     if (max - ref->vy > 0x200) {
-        func_8002EF40(quad);
+        drawNearMirrorQuad(quad);
     } else {
-        func_8002E570(quad);
+        drawFarMirrorQuadTwoSided(quad);
     }
 }
 
-void func_80030090(Face *tri) {
+void drawTriByHeight(Face *tri) {
     SVECTOR *ref;
     s16 max;
 
-    if (D_801F7D50.task == NULL) {
-        ref = (SVECTOR *)D_801F7D44->vals;
+    if (gPlayerTask.task == NULL) {
+        ref = (SVECTOR *)gCameraTask->vals;
     } else {
-        ref = (SVECTOR *)D_801F7D50.task->vals;
+        ref = (SVECTOR *)gPlayerTask.task->vals;
     }
     max = tri->v[0]->vy;
     if (max < tri->v[1]->vy) {
@@ -1777,13 +1777,13 @@ void func_80030090(Face *tri) {
         max = tri->v[2]->vy;
     }
     if (max - ref->vy > 0x200) {
-        func_8002CFBC(tri);
+        drawNearTri(tri);
     } else {
-        func_8002EDA8(tri);
+        drawFarTriTwoSided2(tri);
     }
 }
 
-void func_80030154(Face *f) {
+void drawNearPanelSemi(Face *f) {
     PackedFT4 *ft = gNextPrim;
     PackedGT4Tp *gt = gNextPrim;
     PackedGT4Tp *gt2 = gt + 1;
@@ -1793,30 +1793,30 @@ void func_80030154(Face *f) {
     s32 c0, c1, c2, c3;
     s32 z;
 
-    D_800A326C = RotTransPers4(f->v[3], f->v[2], f->v[1], f->v[0], &ft->xy0, &ft->xy1, &ft->xy3, &ft->xy2, &D_800A2EFC, &D_800A3394);
-    if (!(D_800A3394 & 0xFFFFE000)) {
-        D_800A326C = gteMaxSz4();
+    gOtz = RotTransPers4(f->v[3], f->v[2], f->v[1], f->v[0], &ft->xy0, &ft->xy1, &ft->xy3, &ft->xy2, &gGteP, &gGteFlag);
+    if (!(gGteFlag & 0xFFFFE000)) {
+        gOtz = gteMaxSz4();
         sz0 = gteMinSz4();
-        z = (sz0 + D_800A326C) >> 1;
+        z = (sz0 + gOtz) >> 1;
         sz0 = gteMinSz4();
-        if (sz0 < D_800A3264) {
-            func_80070F7C(&sz0, &sz1, &sz2, &sz3);
+        if (sz0 < gNearFadeZ) {
+            ReadSZfifo4(&sz0, &sz1, &sz2, &sz3);
             sz0 >>= 3;
             sz1 >>= 3;
             sz2 >>= 3;
             sz3 >>= 3;
-            RotTrans(f->v[3], &v, &D_800A3394);
+            RotTrans(f->v[3], &v, &gGteFlag);
             c0 = abs(v.vx) >> 3;
-            RotTrans(f->v[2], &v, &D_800A3394);
+            RotTrans(f->v[2], &v, &gGteFlag);
             c1 = abs(v.vx) >> 3;
-            RotTrans(f->v[1], &v, &D_800A3394);
+            RotTrans(f->v[1], &v, &gGteFlag);
             c3 = abs(v.vx) >> 3;
-            RotTrans(f->v[0], &v, &D_800A3394);
+            RotTrans(f->v[0], &v, &gGteFlag);
             c2 = abs(v.vx) >> 3;
-            sz0 = 0x80 - (D_800A3264 - sz0) * 2;
-            sz1 = 0x80 - (D_800A3264 - sz1) * 2;
-            sz2 = 0x80 - (D_800A3264 - sz2) * 2;
-            sz3 = 0x80 - (D_800A3264 - sz3) * 2;
+            sz0 = 0x80 - (gNearFadeZ - sz0) * 2;
+            sz1 = 0x80 - (gNearFadeZ - sz1) * 2;
+            sz2 = 0x80 - (gNearFadeZ - sz2) * 2;
+            sz3 = 0x80 - (gNearFadeZ - sz3) * 2;
             c0 += sz0;
             c1 += sz1;
             c2 += sz3;
@@ -1845,7 +1845,7 @@ void func_80030154(Face *f) {
                 return;
             }
             if (c0 + c1 + c2 + c3 < 0x100) {
-                tex = (u16 *)((u8 *)D_800A3154.p + f->tex);
+                tex = (u16 *)((u8 *)gTexInfo.p + f->tex);
                 gt->xy3 = ft->xy3;
                 gt->xy2 = ft->xy2;
                 gt->xy1 = ft->xy1;
@@ -1902,18 +1902,18 @@ void func_80030154(Face *f) {
                 setcode(gt2, 0x3C);
                 setSemiTrans(gt, 1);
                 setSemiTrans(gt2, 1);
-                if (gCurOt + D_800A326C >= gCurOt && gCurOt + D_800A326C < gCurOt + 0x9FF) {
-                    AddPrim(gCurOt + D_800A326C, gt2);
+                if (gCurOt + gOtz >= gCurOt && gCurOt + gOtz < gCurOt + 0x9FF) {
+                    AddPrim(gCurOt + gOtz, gt2);
                 }
-                if (gCurOt + D_800A326C >= gCurOt && gCurOt + D_800A326C < gCurOt + 0x9FF) {
-                    AddPrim(gCurOt + D_800A326C, gt);
+                if (gCurOt + gOtz >= gCurOt && gCurOt + gOtz < gCurOt + 0x9FF) {
+                    AddPrim(gCurOt + gOtz, gt);
                 }
                 gt2++;
                 gNextPrim = gt2;
                 return;
             }
         }
-        tex = (u16 *)((u8 *)D_800A3154.p + f->tex);
+        tex = (u16 *)((u8 *)gTexInfo.p + f->tex);
         ft->uv0 = tex[0];
         *(u32 *)&ft->uv1 = *(u32 *)(tex + 2);
         ft->uv2 = tex[4];
@@ -1929,19 +1929,19 @@ void func_80030154(Face *f) {
     }
 }
 
-void func_8003072C(Face *f) {
+void drawFarPanelSemi(Face *f) {
     PackedFT4 *prim = gNextPrim;
     u16 *tex;
     u32 *ot;
     s32 mid;
     s16 c;
 
-    D_800A326C = RotTransPers4(f->v[3], f->v[2], f->v[1], f->v[0], &prim->xy0, &prim->xy1, &prim->xy3, &prim->xy2, &D_800A2EFC, &D_800A3394);
-    if (!(D_800A3394 & 0xFFFFE000)) {
-        D_800A326C = gteMaxSz4();
-        mid = ((s16)gteMinSz4() + D_800A326C) >> 1;
-        if (D_800A326C > D_800A2A22) {
-            c = (0x100 - (D_800A326C - D_800A2A22)) >> 1;
+    gOtz = RotTransPers4(f->v[3], f->v[2], f->v[1], f->v[0], &prim->xy0, &prim->xy1, &prim->xy3, &prim->xy2, &gGteP, &gGteFlag);
+    if (!(gGteFlag & 0xFFFFE000)) {
+        gOtz = gteMaxSz4();
+        mid = ((s16)gteMinSz4() + gOtz) >> 1;
+        if (gOtz > gFogStart) {
+            c = (0x100 - (gOtz - gFogStart)) >> 1;
             if (c > 0x80) {
                 c = 0x80;
             }
@@ -1949,7 +1949,7 @@ void func_8003072C(Face *f) {
             c = 0x80;
         }
         if (c > 0) {
-            tex = (u16 *)((u8 *)D_800A3154.p + f->tex);
+            tex = (u16 *)((u8 *)gTexInfo.p + f->tex);
             prim->uv0 = tex[0];
             *(u32 *)&prim->uv1 = *(u32 *)(tex + 2);
             prim->uv2 = tex[4];
@@ -1970,8 +1970,8 @@ void func_8003072C(Face *f) {
     }
 }
 
-void func_800308F8(Face *f) {
-    PackedFT4 *ft = D_800A31C4;
+void drawNearPanel(Face *f) {
+    PackedFT4 *ft = gNextRawFT4;
     PackedGT4Tp *gt = gNextPrim;
     PackedGT4Tp *gt2 = gt + 1;
     u16 *tex;
@@ -1979,30 +1979,30 @@ void func_800308F8(Face *f) {
     s32 sz0, sz1, sz2, sz3;
     s32 c0, c1, c2, c3;
 
-    D_800A326C = RotTransPers4(f->v[3], f->v[2], f->v[1], f->v[0], &ft->xy0, &ft->xy1, &ft->xy3, &ft->xy2, &D_800A2EFC, &D_800A3394);
-    if (!(D_800A3394 & 0xFFFFE000)) {
-        D_800A326C = gteMaxSz4();
+    gOtz = RotTransPers4(f->v[3], f->v[2], f->v[1], f->v[0], &ft->xy0, &ft->xy1, &ft->xy3, &ft->xy2, &gGteP, &gGteFlag);
+    if (!(gGteFlag & 0xFFFFE000)) {
+        gOtz = gteMaxSz4();
         sz0 = gteMinSz4();
-        D_800A326C = (sz0 + D_800A326C) >> 1;
+        gOtz = (sz0 + gOtz) >> 1;
         sz0 = gteMinSz4();
-        if (sz0 < D_800A3264) {
-            func_80070F7C(&sz0, &sz1, &sz2, &sz3);
+        if (sz0 < gNearFadeZ) {
+            ReadSZfifo4(&sz0, &sz1, &sz2, &sz3);
             sz0 >>= 3;
             sz1 >>= 3;
             sz2 >>= 3;
             sz3 >>= 3;
-            RotTrans(f->v[3], &v, &D_800A3394);
+            RotTrans(f->v[3], &v, &gGteFlag);
             c0 = abs(v.vx) >> 3;
-            RotTrans(f->v[2], &v, &D_800A3394);
+            RotTrans(f->v[2], &v, &gGteFlag);
             c1 = abs(v.vx) >> 3;
-            RotTrans(f->v[1], &v, &D_800A3394);
+            RotTrans(f->v[1], &v, &gGteFlag);
             c3 = abs(v.vx) >> 3;
-            RotTrans(f->v[0], &v, &D_800A3394);
+            RotTrans(f->v[0], &v, &gGteFlag);
             c2 = abs(v.vx) >> 3;
-            sz0 = 0x80 - (D_800A3264 - sz0) * 2;
-            sz1 = 0x80 - (D_800A3264 - sz1) * 2;
-            sz2 = 0x80 - (D_800A3264 - sz2) * 2;
-            sz3 = 0x80 - (D_800A3264 - sz3) * 2;
+            sz0 = 0x80 - (gNearFadeZ - sz0) * 2;
+            sz1 = 0x80 - (gNearFadeZ - sz1) * 2;
+            sz2 = 0x80 - (gNearFadeZ - sz2) * 2;
+            sz3 = 0x80 - (gNearFadeZ - sz3) * 2;
             c0 += sz0;
             c1 += sz1;
             c2 += sz3;
@@ -2031,7 +2031,7 @@ void func_800308F8(Face *f) {
                 return;
             }
             if (c0 + c1 + c2 + c3 < 0x200) {
-                tex = (u16 *)((u8 *)D_800A3154.p + f->tex);
+                tex = (u16 *)((u8 *)gTexInfo.p + f->tex);
                 gt->xy3 = ft->xy3;
                 gt->xy2 = ft->xy2;
                 gt->xy1 = ft->xy1;
@@ -2072,43 +2072,43 @@ void func_800308F8(Face *f) {
                 setcode(gt2, 0x3C);
                 setSemiTrans(gt, 1);
                 setSemiTrans(gt2, 1);
-                if (gCurOt + D_800A326C >= gCurOt && gCurOt + D_800A326C < gCurOt + 0x9FF) {
-                    AddPrim(gCurOt + D_800A326C, gt2);
+                if (gCurOt + gOtz >= gCurOt && gCurOt + gOtz < gCurOt + 0x9FF) {
+                    AddPrim(gCurOt + gOtz, gt2);
                 }
-                if (gCurOt + D_800A326C >= gCurOt && gCurOt + D_800A326C < gCurOt + 0x9FF) {
-                    AddPrim(gCurOt + D_800A326C, gt);
+                if (gCurOt + gOtz >= gCurOt && gCurOt + gOtz < gCurOt + 0x9FF) {
+                    AddPrim(gCurOt + gOtz, gt);
                 }
                 gt2++;
                 gNextPrim = gt2;
                 return;
             }
         }
-        tex = (u16 *)((u8 *)D_800A3154.p + f->tex);
+        tex = (u16 *)((u8 *)gTexInfo.p + f->tex);
         ft->uv0 = tex[0];
         *(u32 *)&ft->uv1 = *(u32 *)(tex + 2);
         ft->uv2 = tex[4];
         ft->uv3 = tex[6];
         ft->clut = tex[f->clut + 14];
-        if (gCurOt + D_800A326C + 20 >= gCurOt && gCurOt + D_800A326C + 20 < gCurOt + 0x9FF) {
-            AddPrim(gCurOt + D_800A326C + 20, ft);
+        if (gCurOt + gOtz + 20 >= gCurOt && gCurOt + gOtz + 20 < gCurOt + 0x9FF) {
+            AddPrim(gCurOt + gOtz + 20, ft);
         }
-        D_800A31C4++;
+        gNextRawFT4++;
     }
 }
 
-void func_80030EA4(Face *f) {
-    PackedFT4 *prim = D_800A30A4;
+void drawFarPanel(Face *f) {
+    PackedFT4 *prim = gNextShadedFT4;
     u16 *tex;
     u32 *ot;
     s32 mid;
     s16 c;
 
-    D_800A326C = RotTransPers4(f->v[3], f->v[2], f->v[1], f->v[0], &prim->xy0, &prim->xy1, &prim->xy3, &prim->xy2, &D_800A2EFC, &D_800A3394);
-    if (!(D_800A3394 & 0xFFFFE000)) {
-        D_800A326C = gteMaxSz4();
-        mid = ((s16)gteMinSz4() + D_800A326C) >> 1;
-        if (D_800A326C > D_800A2A22) {
-            c = (0x100 - (D_800A326C - D_800A2A22)) >> 1;
+    gOtz = RotTransPers4(f->v[3], f->v[2], f->v[1], f->v[0], &prim->xy0, &prim->xy1, &prim->xy3, &prim->xy2, &gGteP, &gGteFlag);
+    if (!(gGteFlag & 0xFFFFE000)) {
+        gOtz = gteMaxSz4();
+        mid = ((s16)gteMinSz4() + gOtz) >> 1;
+        if (gOtz > gFogStart) {
+            c = (0x100 - (gOtz - gFogStart)) >> 1;
             if (c > 0x80) {
                 c = 0x80;
             }
@@ -2116,7 +2116,7 @@ void func_80030EA4(Face *f) {
             c = 0x80;
         }
         if (c > 0) {
-            tex = (u16 *)((u8 *)D_800A3154.p + f->tex);
+            tex = (u16 *)((u8 *)gTexInfo.p + f->tex);
             prim->uv0 = tex[0];
             *(u32 *)&prim->uv1 = *(u32 *)(tex + 2);
             prim->uv2 = tex[4];
@@ -2129,7 +2129,7 @@ void func_80030EA4(Face *f) {
             if (ot >= gCurOt && ot < gCurOt + 0x9FF) {
                 AddPrim(ot, prim);
             }
-            D_800A30A4++;
+            gNextShadedFT4++;
         }
     }
 }

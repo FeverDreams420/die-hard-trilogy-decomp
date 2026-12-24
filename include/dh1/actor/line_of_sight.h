@@ -5,6 +5,6 @@
 
 #include "common.h"
 
-void func_8006AB40(void);
+void createClearShotTask(void);
 
 #endif /* DH1_ACTOR_LINE_OF_SIGHT_H */

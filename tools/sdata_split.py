@@ -3,7 +3,8 @@
 splat links a `.sdata` or `.data` subsegment from its C file and writes no
 assembly for it, so the items the C files still pull in with INCLUDE_SDATA
 or INCLUDE_DATA come from here, into asm/<exe>/nonmatchings/<file>/. Item
-starts are those lines and the D_ variables defined in C; every other known
+starts are those lines and the variables defined in C (`D_XXXXXXXX`, or a
+name from config/symbol_addrs.<exe>.txt); every other known
 symbol inside an item gets its own label, as splat does for rodata. A word
 that holds the address of a function or data item linked from elsewhere is
 written as that symbol, so the tables keep pointing at the right place if
@@ -32,20 +33,25 @@ if not sections:
 target = re.search(r"target_path:\s*(\S+)", cfg).group(1)
 data = open(target, "rb").read()
 
+# data symbols: address names, and the variables that have a real name
+symtext = open(f"config/symbol_addrs.{exe}.txt").read()
+var_addr = {n: int(a, 16) for n, a in re.findall(r"^(g[A-Z]\w*) = (0x[0-9A-Fa-f]+);", symtext, re.M)}
+DATA_NAME = "|".join(["D_[0-9A-F]{8}", *sorted(var_addr, key=len, reverse=True)])
+addr = lambda s: var_addr[s] if s in var_addr else int(s[2:], 16)
+
 src = "".join(open(f).read() for f in glob.glob(f"src/{exe}/**/*.c", recursive=True))
 INCLUDE = {".sdata": "INCLUDE_SDATA", ".data": "INCLUDE_DATA"}
 # top-level definitions only: a type at column 0, then the name, then "="
-c_defs = set(re.findall(r"^(?!extern\b|return\b)[A-Za-z_][\w \t*]*?[\s*](D_[0-9A-F]{8})\b[^=\n;(]*=", src, re.M))
+c_defs = set(re.findall(rf"^(?!extern\b|return\b)[A-Za-z_][\w \t*]*?[\s*]({DATA_NAME})\b[^=\n;(]*=", src, re.M))
 c_globals = {d for d in c_defs if not re.search(rf"^static\b[^=\n;(]*\b{d}\b", src, re.M)}
 
 # Data that matched C functions write themselves (`$LC` strings): tagged
 # "// in C" in config/symbol_addrs.<exe>.txt. An item stops where one starts.
-symtext = open(f"config/symbol_addrs.{exe}.txt").read()
-c_owned = set(re.findall(r"^(D_[0-9A-F]{8}) = [^;]*; //[^\n]*\bin C, written by\b", symtext, re.M))
+c_owned = set(re.findall(rf"^({DATA_NAME}) = [^;]*; //[^\n]*\bin C, written by\b", symtext, re.M))
 c_defs |= c_owned
 
 # symbols the remaining asm uses get their own label inside an item
-known = set(re.findall(r"\b(D_[0-9A-F]{8})\b", src)) | c_defs
+known = set(re.findall(rf"\b({DATA_NAME})\b", src)) | c_defs
 asm_funcs = set(re.findall(r'INCLUDE_ASM\("[^"]*", (\w+)\);', src))
 rodata = set(re.findall(r'INCLUDE_RODATA\("[^"]*", (\w+)\);', src))
 asm_labels = set()  # labels the linked asm defines
@@ -54,15 +60,14 @@ for f in glob.glob(f"asm/{exe}/nonmatchings/**/*.s", recursive=True):
     name = f.replace("\\", "/").rsplit("/", 1)[1][:-2]
     if name in asm_funcs or name in rodata:
         t = open(f).read()
-        asm_refs |= set(re.findall(r"\b(D_[0-9A-F]{8})\b", t))
+        asm_refs |= set(re.findall(rf"\b({DATA_NAME})\b", t))
         known |= asm_refs
         asm_labels |= set(re.findall(r"^\s*[dg]label (\w+)\s*$", t, re.M))
 try:
     for line in open(f"build/{exe}.undefined_syms_auto.txt"):
-        known |= set(re.findall(r"^(D_[0-9A-F]{8})\b", line))
+        known |= set(re.findall(rf"^({DATA_NAME})\b", line))
 except FileNotFoundError:
     pass
-addr = lambda s: int(s[2:], 16)
 
 # addresses that a pointer word can name: functions and data defined somewhere in the link
 named = {}
@@ -73,7 +78,7 @@ linked = asm_labels | asm_funcs | c_globals | (c_funcs - {f for f in c_funcs if 
 sym_at = {}
 # the labels this script writes are linked too
 for sect, file, start, end in sections:
-    includes = set(re.findall(rf'{INCLUDE[sect]}\("[^"]*", (D_[0-9A-F]{{8}})\);', src))
+    includes = set(re.findall(rf'{INCLUDE[sect]}\("[^"]*", ({DATA_NAME})\);', src))
     starts = sorted((s for s in includes | c_defs if start <= addr(s) < end), key=addr)
     for k, s in enumerate(starts):
         b = addr(starts[k + 1]) if k + 1 < len(starts) else end
@@ -106,7 +111,7 @@ def body(a, b):
 
 
 for sect, file, start, end in sections:
-    includes = set(re.findall(rf'{INCLUDE[sect]}\("[^"]*", (D_[0-9A-F]{{8}})\);', src))
+    includes = set(re.findall(rf'{INCLUDE[sect]}\("[^"]*", ({DATA_NAME})\);', src))
     starts = sorted((s for s in includes | c_defs if start <= addr(s) < end), key=addr)
     assert starts and addr(starts[0]) == start, f"no item at the {sect} start {start:08X} ({file})"
     inner = sorted((s for s in known | includes if start <= addr(s) < end), key=addr)

@@ -5,11 +5,11 @@
 
 #include "common.h"
 
-extern void *D_800A3094;
-extern s16 D_800A33EC;
-extern s16 D_800A34BC;
+extern void *gMovieSavedLoadPtr;
+extern s16 gMovieDone;
+extern s16 gMoviePlaying;
 
-void func_80052930(s16 id, s16 arg1);
-void func_80052DB8(void);
+void playMovie(s16 id, s16 unk6E);
+void stopMovie(void);
 
 #endif /* DH1_ENGINE_MOVIE_H */

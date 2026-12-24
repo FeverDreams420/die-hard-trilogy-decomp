@@ -31,43 +31,43 @@
 #include "dh1/ui/text.h"
 #include "dh1/ui/title.h"
 
-extern char D_8007B574[];
-extern u8 D_80087A88[];
-extern u8 D_80087B98[];
-extern u16 D_8008A808[];
-extern char D_800A2C10[];
+extern char gDieHardText[];
+extern u8 gTitleMenu[];
+extern u8 gTitleMenuContinue[];
+extern u16 gTitleClutRows[];
+extern char gLoadingText[];
 extern SVECTOR D_800A2C18;
 extern SVECTOR D_800A2C20;
 extern SVECTOR D_800A2C28;
 extern SVECTOR D_800A2C30;
 extern s16 D_801C1EE4;
 extern s16 D_801C1EE6;
-extern s16 D_801C1EE8;
+extern s16 gSoundTestId;
 extern s16 D_801C1EEA;
-extern s16 D_801C1EFA;
+extern s16 gCheatGrenades;
 extern s16 D_801C1F02;
 extern s16 D_801F97BC;
-void func_800688DC(void);
-void func_80068DD0(void);
+void exitGameTask(void);
+void clearSwitches(void);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/ui/title", D_80087A88);
+INCLUDE_DATA("asm/dh1/nonmatchings/ui/title", gTitleMenu);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/ui/title", D_80087B98);
+INCLUDE_DATA("asm/dh1/nonmatchings/ui/title", gTitleMenuContinue);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/ui/title", D_80087CA8);
+INCLUDE_DATA("asm/dh1/nonmatchings/ui/title", gLogoMesh);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/ui/title", D_800896A8);
+INCLUDE_DATA("asm/dh1/nonmatchings/ui/title", gTitlePixels);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/ui/title", D_8008A708);
+INCLUDE_DATA("asm/dh1/nonmatchings/ui/title", gTitleCluts);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/ui/title", D_8008A808);
-s16 func_8005543C(void *arg, s32 shadow);
+INCLUDE_DATA("asm/dh1/nonmatchings/ui/title", gTitleClutRows);
+s16 drawMenu(void *arg, s32 shadow);
 
-INCLUDE_RODATA("asm/dh1/nonmatchings/ui/title", D_8007B574);
+INCLUDE_RODATA("asm/dh1/nonmatchings/ui/title", gDieHardText);
 
-INCLUDE_SDATA("asm/dh1/nonmatchings/ui/title", D_800A2C0C);
+INCLUDE_SDATA("asm/dh1/nonmatchings/ui/title", gCdFiles);
 
-INCLUDE_SDATA("asm/dh1/nonmatchings/ui/title", D_800A2C10);
+INCLUDE_SDATA("asm/dh1/nonmatchings/ui/title", gLoadingText);
 
 INCLUDE_SDATA("asm/dh1/nonmatchings/ui/title", D_800A2C18);
 
@@ -79,7 +79,7 @@ INCLUDE_SDATA("asm/dh1/nonmatchings/ui/title", D_800A2C30);
 
 INCLUDE_SDATA("asm/dh1/nonmatchings/ui/title", D_800A2C38);
 
-void func_800680A4(void) {
+void titleTask(void) {
     MenuScreen *data = (MenuScreen *)gCurTask->vals;
     u16 c = 0;
     s16 hold;
@@ -89,15 +89,15 @@ void func_800680A4(void) {
     POLY_F4 *p;
     s16 h;
 
-    if (D_800A350C->attractMode != 0 && D_800A32AC[0] != 0) {
-        D_800A350C->attractMode = 0;
+    if (gSaveData->attractMode != 0 && gPadMapped[0] != 0) {
+        gSaveData->attractMode = 0;
     }
     hold = 0;
     draw = 0;
     on = -1;
     switch (data->state) {
     case 0:
-        if (D_800A34FC == 3) {
+        if (gSwirlsDone == 3) {
             data->state++;
             data->fade = 0xFF;
             data->unk42 = 0;
@@ -106,7 +106,7 @@ void func_800680A4(void) {
         c = 0xFF;
         break;
     case 1:
-        func_80052930(0, -1);
+        playMovie(0, -1);
         c = 0xFF;
         draw = on;
         data->state++;
@@ -121,13 +121,13 @@ void func_800680A4(void) {
         c = data->fade;
         break;
     case 3:
-        if (D_800A33EC != 0 || data->timer == 0) {
-            D_800A30CC = 15;
-            D_800A329C = on;
-            if (D_800A303C != 0) {
-                D_800A2FFC = on;
+        if (gMovieDone != 0 || data->timer == 0) {
+            gMovieFramesLeft = 15;
+            gDemoMode = on;
+            if (gLevelUsed != 0) {
+                gReuseLevel = on;
             }
-            func_80052E18(3);
+            startTransition(3);
             data->state++;
         } else {
             data->timer--;
@@ -137,15 +137,15 @@ void func_800680A4(void) {
     }
     text = on;
     if (text) {
-        drawText(160, 105, D_8007B574, 0xA28, 0x800, D_800A2A40, D_800A2A3C);
+        drawText(160, 105, gDieHardText, 0xA28, 0x800, gColorDarkRed, gColorRed);
     }
     if (hold) {
-        func_80055EEC(data, 0, 0, 0);
+        updateMenu(data, 0, 0, 0);
     }
-    func_8005543C(data, 0);
+    drawMenu(data, 0);
     if (draw) {
         p = gNextPrim;
-        h = D_800A33C4;
+        h = gScreenHeight;
         p->r0 = c;
         p->g0 = c;
         p->b0 = c;
@@ -163,25 +163,25 @@ void func_800680A4(void) {
     }
 }
 
-void func_800683E4(void) {
+void createTitle(void) {
     MenuScreen *data;
 
-    if (D_800A2F0C != 13) {
+    if (gGameMode != 13) {
         removeTasksByFlags(15);
     }
-    D_800A30CC = 1;
-    D_800A329C = 0;
-    data = (MenuScreen *)createTask(func_800680A4, 1, 0x4C)->vals;
-    if (D_800A350C->players[D_800A350C->currentPlayer].level) {
-        data->page = D_80087B98;
+    gMovieFramesLeft = 1;
+    gDemoMode = 0;
+    data = (MenuScreen *)createTask(titleTask, 1, 0x4C)->vals;
+    if (gSaveData->players[gSaveData->currentPlayer].level) {
+        data->page = gTitleMenuContinue;
     } else {
-        data->page = D_80087A88;
+        data->page = gTitleMenu;
     }
-    func_80054FEC(data);
+    resetMenu(data);
     D_801F97BC = 0;
     data->timer = 600;
-    if (D_800A2F0C == 13) {
-        D_800A34FC = 0;
+    if (gGameMode == 13) {
+        gSwirlsDone = 0;
         data->state = 0;
         if (gFrameIndex) {
             data->unk48 = 10;
@@ -192,261 +192,261 @@ void func_800683E4(void) {
         data->state = 2;
         data->unk48 = 2;
         data->fade = 0xFF;
-        func_80052930(0, -1);
-        if (!D_800A34BC) {
+        playMovie(0, -1);
+        if (!gMoviePlaying) {
             data->timer = 0;
         }
     }
-    D_800A2F0C = 12;
+    gGameMode = 12;
     data->closing = 0;
-    D_801D2068.status.lives = 0;
+    gGameState.status.lives = 0;
 }
 
-void func_80068540(void) {
+void startNewGame(void) {
     MenuScreen *d = (MenuScreen *)gCurTask->vals;
 
-    D_800A315C = -1;
-    D_800A2EF0 = 0;
-    D_800A2F14 = 0;
+    gNewGame = -1;
+    gBonusPlayed = 0;
+    gBonusLevel = 0;
     d->state = 5;
-    if (D_800A307C == 0) {
-        if (D_800A303C != 0) {
-            D_800A2FFC = -1;
+    if (gLevel == 0) {
+        if (gLevelUsed != 0) {
+            gReuseLevel = -1;
         }
-        func_80052E18(3);
+        startTransition(3);
     } else {
-        D_800A307C = 0;
-        func_80052E18(4);
-        D_800A33F4 = D_800A307C - 1;
+        gLevel = 0;
+        startTransition(4);
+        gLoadedLevel = gLevel - 1;
     }
-    D_800A30CC = 15;
-    func_80068DD0();
+    gMovieFramesLeft = 15;
+    clearSwitches();
 }
 
-void func_800685FC(void) {
-    struct Player *p = &D_800A350C->players[D_800A350C->currentPlayer];
+void continueGame(void) {
+    struct Player *p = &gSaveData->players[gSaveData->currentPlayer];
 
-    D_800A315C = 0;
+    gNewGame = 0;
     ((MenuScreen *)gCurTask->vals)->state = 5;
-    switch (D_800A307C) {
+    switch (gLevel) {
     case 3:
     case 8:
     case 13:
     case 18:
     case 22:
-        D_800A2EF0 = -1;
-        D_800A2F14 = -1;
+        gBonusPlayed = -1;
+        gBonusLevel = -1;
         break;
     default:
-        D_800A2EF0 = 0;
-        D_800A2F14 = 0;
+        gBonusPlayed = 0;
+        gBonusLevel = 0;
         break;
     }
-    if (D_800A307C == p->level) {
-        if (D_800A303C != 0) {
-            D_800A2FFC = -1;
+    if (gLevel == p->level) {
+        if (gLevelUsed != 0) {
+            gReuseLevel = -1;
         }
-        func_80052E18(3);
+        startTransition(3);
     } else {
-        D_800A307C = p->level;
-        func_80052E18(4);
-        D_800A33F4 = D_800A307C - 1;
+        gLevel = p->level;
+        startTransition(4);
+        gLoadedLevel = gLevel - 1;
     }
-    D_801D2068.score = p->scoreLow + ((p->scoreHigh & 0xFFF) << 16);
-    D_801D2068.healthLost[0] = 0;
-    D_801D2068.healthLost[1] = 0;
-    D_801D2068.healthLost[2] = 0;
-    D_801D2068.healthLost[3] = 0;
-    D_801D2068.status.health = 12;
-    D_801D2068.status.weapon = p->weapon & 7;
-    if (D_801D2068.status.weapon == 1) {
-        D_801D2068.status.ammo = 15;
+    gGameState.score = p->scoreLow + ((p->scoreHigh & 0xFFF) << 16);
+    gGameState.healthLost[0] = 0;
+    gGameState.healthLost[1] = 0;
+    gGameState.healthLost[2] = 0;
+    gGameState.healthLost[3] = 0;
+    gGameState.status.health = 12;
+    gGameState.status.weapon = p->weapon & 7;
+    if (gGameState.status.weapon == 1) {
+        gGameState.status.ammo = 15;
     } else {
-        D_801D2068.status.ammo = 30;
+        gGameState.status.ammo = 30;
     }
-    D_801D2068.status.armour = p->armour & 7;
-    D_801D2068.status.lives = p->lives & 7;
-    D_801D2068.status.grenades[0] = p->lives >> 3;
-    D_801D2068.status.grenades[1] = p->weapon >> 3;
-    D_801D2068.status.grenades[2] = p->armour >> 3;
-    D_800A2F2C = p->hostagesSeen;
-    D_800A2F74 = p->hostagesFreed;
-    D_801D2068.status.ammo = p->ammo;
-    D_800A30CC = 15;
+    gGameState.status.armour = p->armour & 7;
+    gGameState.status.lives = p->lives & 7;
+    gGameState.status.grenades[0] = p->lives >> 3;
+    gGameState.status.grenades[1] = p->weapon >> 3;
+    gGameState.status.grenades[2] = p->armour >> 3;
+    gHostagesSeen = p->hostagesSeen;
+    gHostagesFreed = p->hostagesFreed;
+    gGameState.status.ammo = p->ammo;
+    gMovieFramesLeft = 15;
     if (p->scoreHigh & 0x8000) {
-        D_801D2068.status.lives += 8;
+        gGameState.status.lives += 8;
     }
     if (p->scoreHigh & 0x4000) {
-        D_801D2068.status.grenades[0] += 0x20;
+        gGameState.status.grenades[0] += 0x20;
     }
     if (p->scoreHigh & 0x2000) {
-        D_801D2068.status.grenades[1] += 0x20;
+        gGameState.status.grenades[1] += 0x20;
     }
     if (p->scoreHigh & 0x1000) {
-        D_801D2068.status.grenades[2] += 0x20;
+        gGameState.status.grenades[2] += 0x20;
     }
-    func_80068DD0();
+    clearSwitches();
 }
 
-void func_800688B4(void) {
+void exitGame(void) {
     ((MenuScreen *)gCurTask->vals)->state = 5;
-    gCurTask->func = func_800688DC;
+    gCurTask->func = exitGameTask;
 }
 
-void func_800688DC(void) {
+void exitGameTask(void) {
     s16 *timer = &((MenuScreen *)gCurTask->vals)->state;
 
     if (*timer != 0) {
         (*timer)--;
-        drawText(160, D_800A33C4 >> 1, D_800A2C10, 0x800, 0x400, D_800A2A30, D_800A2A48);
+        drawText(160, gScreenHeight >> 1, gLoadingText, 0x800, 0x400, gColorWhite, gColorBlue);
     } else {
-        if (D_800A34BC != 0) {
-            func_80052DB8();
+        if (gMoviePlaying != 0) {
+            stopMovie();
         }
         closeVblankEvent();
         DrawSync(0);
         VSync(0);
         StopPAD();
-        func_80076F04();
+        SpuQuit();
         flushICache();
-        func_8006B188(1);
+        startNextExe(1);
     }
 }
 
-extern void (*D_8008008C[])(LevelObject *, s32, s32);
+extern void (*gObjectInitFuncs[])(LevelObject *, s32, s32);
 
-void func_800689BC(void) {
-    SpawnTrigger *e = (SpawnTrigger *)D_800A3474;
+void resetLevel(void) {
+    SpawnTrigger *e = (SpawnTrigger *)gSpawnTriggers;
     LevelObject *p;
     s16 v;
     s32 hi;
     s32 lo;
     s16 i;
 
-    for (i = 0; i < D_800A2F6C; e++, i++) {
+    for (i = 0; i < gSpawnTriggerCount; e++, i++) {
         if ((e->type &= 0x3F) == 0 && e->arg != 1) {
             e->arg /= 30;
         }
     }
-    for (i = 0; i < D_800A31DC; i++) {
-        D_800A3084[i].liftYaw = 0;
-        D_800A3084[i].liftModel = 0;
-        D_800A3084[i].liftY = 0;
-        D_800A3084[i].liftBusy = 0;
+    for (i = 0; i < gPathNodeCount; i++) {
+        gPathNodes[i].liftYaw = 0;
+        gPathNodes[i].liftModel = 0;
+        gPathNodes[i].liftY = 0;
+        gPathNodes[i].liftBusy = 0;
     }
-    func_80058788();
-    for (i = 0; i < D_800A3074; i++) {
-        p = &D_800A3564[i];
+    removePlacedPickups();
+    for (i = 0; i < gLevelObjectCount; i++) {
+        p = &gLevelObjects[i];
         v = p->type;
         if (v != -1) {
             hi = (v >> 8) & 0xFF;
             lo = v & 0xFF;
             if (hi >= 0x30) {
-                D_8008008C[hi](p, hi, lo);
+                gObjectInitFuncs[hi](p, hi, lo);
             }
-            D_800A3564[i].active = -1;
-            D_800A3564[i].box.damage = 0;
+            gLevelObjects[i].active = -1;
+            gLevelObjects[i].box.damage = 0;
         }
     }
 }
 
-void func_80068BA4(void) {
+void runExe1Task(void) {
     s32 *timer = (s32 *)gCurTask->vals;
 
     if (*timer != 0) {
         (*timer)--;
-        drawText(160, D_800A33C4 >> 1, D_800A2C10, 0x800, 0x400, D_800A2A30, D_800A2A48);
+        drawText(160, gScreenHeight >> 1, gLoadingText, 0x800, 0x400, gColorWhite, gColorBlue);
     } else {
-        if (D_800A34BC != 0) {
-            func_80052DB8();
+        if (gMoviePlaying != 0) {
+            stopMovie();
         }
         closeVblankEvent();
         DrawSync(0);
         VSync(0);
         StopPAD();
-        func_80076F04();
+        SpuQuit();
         flushICache();
-        func_8006B188(1);
+        startNextExe(1);
     }
 }
 
-void func_80068C80(void) {
+void runExe1(void) {
     struct Task *task;
 
     removeTasksByFlags(15);
-    task = createTask(func_80068BA4, 1, 4);
+    task = createTask(runExe1Task, 1, 4);
     if (task != NULL) {
         *(s32 *)task->vals = 0x11;
     }
 }
 
-void func_80068CC8(void) {
+void runExe5Task(void) {
     s32 *timer = (s32 *)gCurTask->vals;
 
     if (*timer != 0) {
         (*timer)--;
-        drawText(160, D_800A33C4 >> 1, D_800A2C10, 0x800, 0x400, D_800A2A30, D_800A2A48);
+        drawText(160, gScreenHeight >> 1, gLoadingText, 0x800, 0x400, gColorWhite, gColorBlue);
     } else {
         closeVblankEvent();
         DrawSync(0);
         VSync(0);
         StopPAD();
-        func_80076F04();
+        SpuQuit();
         flushICache();
-        func_8006B188(5);
+        startNextExe(5);
     }
 }
 
-void func_80068D88(void) {
+void runExe5(void) {
     struct Task *task;
 
     removeTasksByFlags(15);
-    task = createTask(func_80068CC8, 1, 4);
+    task = createTask(runExe5Task, 1, 4);
     if (task != NULL) {
         *(s32 *)task->vals = 0x11;
     }
 }
 
-void func_80068DD0(void) {
-    D_801C1ED4[0] = 0;
-    D_801C1ED6 = 0;
-    D_801C1ED8 = 0;
-    D_801C1EDA = 0;
-    D_801C1EDC = 0;
-    D_801C1EDE = 0;
+void clearSwitches(void) {
+    gSwitches[0] = 0;
+    gDrawStaticBoxes = 0;
+    gDrawDynamicBoxes = 0;
+    gDrawActorBoxes = 0;
+    gDrawBlastBoxes = 0;
+    gDrawPathNodes = 0;
     D_801C1EE4 = 0;
     D_801C1EE6 = 0;
-    D_801C1EE8 = 0;
+    gSoundTestId = 0;
     D_801C1EEA = 0;
-    D_801C1EEC = 0;
-    D_801C1EEE = 0;
-    D_801C1EF2 = 0;
-    D_801C1EF4 = 0;
-    D_801C1EF6 = 0;
-    D_801C1EF8 = 0;
-    D_801C1EFA = 0;
-    D_801C1EFC = 0;
-    D_801C1EFE = 0;
-    D_801C1F00 = 0;
+    gSoundTestPitch = 0;
+    gFrameStep = 0;
+    gCheatFat = 0;
+    gCheatSpinBodies = 0;
+    gCheatVoicePitch = 0;
+    gCheatWeapon = 0;
+    gCheatGrenades = 0;
+    gCheatNoisyObjects = 0;
+    gCheatAltPad = 0;
+    gDrawSkeletons = 0;
     D_801C1F02 = 0;
 }
 
-MATRIX *func_80068E80(SVECTOR *rot, MATRIX *m) {
+MATRIX *setViewRotation3(SVECTOR *rot, MATRIX *m) {
     u16 ax, ay, az;
     s16 cx, sx, cy, sy, cz, sz;
     s32 sxsy, sxcy;
 
     ax = rot->vx;
     ay = rot->vy;
-    sx = D_800854C0[ax & 0xFFF];
-    sy = D_800854C0[ay & 0xFFF];
+    sx = gSinTable[ax & 0xFFF];
+    sy = gSinTable[ay & 0xFFF];
     sxsy = sx * sy;
-    cy = D_800854C0[(ay + 0x400) & 0xFFF];
+    cy = gSinTable[(ay + 0x400) & 0xFFF];
     sxcy = sx * cy;
     az = rot->vz;
-    cz = D_800854C0[(az + 0x400) & 0xFFF];
-    sz = D_800854C0[az & 0xFFF];
-    cx = D_800854C0[(ax + 0x400) & 0xFFF];
+    cz = gSinTable[(az + 0x400) & 0xFFF];
+    sz = gSinTable[az & 0xFFF];
+    cx = gSinTable[(ax + 0x400) & 0xFFF];
     m->m[0][0] = -((cy * cz + (s16)(sxsy >> 12) * sz) >> 12);
     m->m[0][1] = -((-cx * sz) >> 12);
     m->m[0][2] = -((-sy * cz + (s16)(sxcy >> 12) * sz) >> 12);
@@ -459,39 +459,39 @@ MATRIX *func_80068E80(SVECTOR *rot, MATRIX *m) {
     return m;
 }
 
-void func_80069098(SVECTOR *rot, SVECTOR *v, SVECTOR *base, SVECTOR *out) {
+void transformPointView(SVECTOR *rot, SVECTOR *v, SVECTOR *base, SVECTOR *out) {
     VECTOR tmp;
 
-    func_80068E80(rot, &D_801FB868);
-    ApplyMatrix(&D_801FB868, v, &tmp);
+    setViewRotation3(rot, &gTempMatrix);
+    ApplyMatrix(&gTempMatrix, v, &tmp);
     out->vx = base->vx + tmp.vx;
     out->vy = base->vy + tmp.vy;
     out->vz = base->vz + tmp.vz;
 }
 
-void func_8006912C(void) {
-    D_800A349C.vx = -gCameraPos.vx;
-    D_800A349C.vy = -gCameraPos.vy;
-    D_800A349C.vz = -gCameraPos.vz;
-    func_80068E80(&gCameraRot, &D_801C0B64);
-    ApplyMatrix(&D_801C0B64, &D_800A349C, &D_801C1EC4);
-    func_80070C9C(&D_801C0B64, &D_801C1EC4);
-    SetRotMatrix(&D_801C0B64);
-    SetTransMatrix(&D_801C0B64);
+void updateLogoCamera(void) {
+    gRelPos.vx = -gCameraPos.vx;
+    gRelPos.vy = -gCameraPos.vy;
+    gRelPos.vz = -gCameraPos.vz;
+    setViewRotation3(&gCameraRot, &gViewMatrix);
+    ApplyMatrix(&gViewMatrix, &gRelPos, &gTempVec);
+    TransMatrix(&gViewMatrix, &gTempVec);
+    SetRotMatrix(&gViewMatrix);
+    SetTransMatrix(&gViewMatrix);
 }
 
 typedef struct {
     s16 clipX;
     u8 pad[0xDC26];
 } FrameClip;
-extern FrameClip D_800A8094[];
+extern FrameClip gFrameClips[];
 
-void func_800691F0(s16 top, s32 bottom) {
+void setDrawAreaRows(s16 top, s32 bottom) {
     DR_AREA *prim = gNextPrim;
     RECT r;
     u32 *ot;
 
-    r.x = D_800A8094[(s16)(gFrameIndex ^ 1)].clipX;
+    r.x = gFrameClips[(s16)(gFrameIndex ^ 1)].clipX;
     r.y = top;
     r.w = 320;
     r.h = bottom - top;
@@ -514,29 +514,29 @@ typedef struct {
     s16 fade;
 } LogoScene;
 
-void func_800692B4(void) {
+void logoFlyTask(void) {
     LogoScene *d = (LogoScene *)gCurTask->vals;
     ModelPos arg;
 
-    func_80070FDC(0x200);
+    SetGeomScreen(0x200);
     arg.x = 0x302;
     arg.y = 0x4C4;
     arg.z = d->z;
     if (d->fade < 0x1000) {
         d->fade += 0x100;
-        func_8004C19C(0x1000 - d->fade);
+        drawScreenTint(0x1000 - d->fade);
     }
     if (d->z > 0) {
         d->z -= 0x400;
-        func_80054990(D_80087CA8, &arg);
+        drawBlackMesh(gLogoMesh, &arg);
     } else {
-        D_800A2F44 = 3;
+        gLogoState = 3;
         removeCurrentTask();
     }
-    func_80070FDC(0x100);
+    SetGeomScreen(0x100);
 }
 
-void func_8006937C(void) {
+void logoFadeTask(void) {
     LogoScene *d = (LogoScene *)gCurTask->vals;
     SVECTOR rot = D_800A2C18;
     SVECTOR v = D_800A2C20;
@@ -545,32 +545,32 @@ void func_8006937C(void) {
     SVECTOR unused;
     SVECTOR end = D_800A2C30;
 
-    func_80070FDC(0x200);
+    SetGeomScreen(0x200);
     gCameraRot.vz = 0;
     gCameraRot.vy = d->camYaw;
     gCameraRot.vx = 0;
     v.vz = -1000;
     v.vy = -40;
     v.vx = 0;
-    func_80069098(&gCameraRot, &v, &base, &gCameraPos);
-    func_8006912C();
+    transformPointView(&gCameraRot, &v, &base, &gCameraPos);
+    updateLogoCamera();
     arg.x = 0x302;
     arg.y = 0x4C4;
     arg.z = d->z;
-    func_80054990(D_80087CA8, &arg);
+    drawBlackMesh(gLogoMesh, &arg);
     d->fade -= 0x200;
-    func_8004C19C(0x1000 - d->fade);
+    drawScreenTint(0x1000 - d->fade);
     if (d->fade < 0) {
-        D_800A2F44 = 2;
-        gCurTask->func = func_800692B4;
-        func_80070FDC(0x100);
+        gLogoState = 2;
+        gCurTask->func = logoFlyTask;
+        SetGeomScreen(0x100);
     }
-    func_80070FDC(0x100);
+    SetGeomScreen(0x100);
 }
 
 extern CVECTOR D_800A2C38;
 
-void func_80069520(void) {
+void logoTask(void) {
     LogoScene *d = (LogoScene *)gCurTask->vals;
     SVECTOR rot = D_800A2C18;
     SVECTOR v = D_800A2C20;
@@ -581,7 +581,7 @@ void func_80069520(void) {
     CVECTOR col = D_800A2C38;
     s16 t;
 
-    func_80070FDC(0x200);
+    SetGeomScreen(0x200);
     gCameraRot.vz = 0;
     gCameraRot.vy = d->camYaw;
     gCameraRot.vx = 0;
@@ -596,24 +596,24 @@ void func_80069520(void) {
     } else if (d->progress < 0x1000) {
         d->progress += 0x40;
     }
-    func_80069098(&gCameraRot, &v, &base, &gCameraPos);
-    func_8006912C();
-    if (D_800A2F44 == 1) {
+    transformPointView(&gCameraRot, &v, &base, &gCameraPos);
+    updateLogoCamera();
+    if (gLogoState == 1) {
         d->fade = 0x1000;
-        gCurTask->func = func_8006937C;
+        gCurTask->func = logoFadeTask;
     }
     arg.x = 0x302;
     arg.y = 0x4C4;
     arg.z = d->z;
-    func_80054990(D_80087CA8, &arg);
-    func_80070FDC(0x100);
+    drawBlackMesh(gLogoMesh, &arg);
+    SetGeomScreen(0x100);
 }
 
 typedef struct {
     char str[8];
 } LogoName;
 
-void func_80069728(void) {
+void logoInitTask(void) {
     LogoScene *v = (LogoScene *)gCurTask->vals;
     LogoName name = { "d" };
 
@@ -621,10 +621,10 @@ void func_80069728(void) {
     v->progress = 0;
     v->delay = 10;
     v->fade = 0;
-    func_8004C97C((s16 *)name.str);
-    func_8004C97C((s16 *)name.str);
-    func_8004C97C((s16 *)name.str);
-    gCurTask->func = func_80069520;
+    createSwirl((s16 *)name.str);
+    createSwirl((s16 *)name.str);
+    createSwirl((s16 *)name.str);
+    gCurTask->func = logoTask;
 }
 
 typedef struct {
@@ -643,31 +643,31 @@ typedef struct {
     u16 tpage3;
     u8 unk28[0x14]; /* only written */
 } EnvMapTex;
-extern EnvMapTex D_801C0964[8];
+extern EnvMapTex gTitleTextures[8];
 
-void func_800697C0(void) {
-    u16 *clut = D_8008A808;
+void initTitleTextures(void) {
+    u16 *clut = gTitleClutRows;
     s16 i;
 
     for (i = 0; i < 8; i++) {
         s16 u = (i & 7) << 5;
         s16 v = ((i >> 3) & 7) << 5;
 
-        D_801C0964[i].u0 = u;
-        D_801C0964[i].v0 = v;
-        D_801C0964[i].u1 = u + 0x1F;
-        D_801C0964[i].v1 = v;
-        D_801C0964[i].u4 = u + 0x1F;
-        D_801C0964[i].v4 = v;
-        D_801C0964[i].u5 = u + 0x1F;
-        D_801C0964[i].v5 = v;
-        D_801C0964[i].u2 = u;
-        D_801C0964[i].v2 = v | 0x1F;
-        D_801C0964[i].u3 = u + 0x1F;
-        D_801C0964[i].v3 = v | 0x1F;
-        D_801C0964[i].tpage = GetTPage(0, 0, 0x2C0, 0);
-        D_801C0964[i].tpage2 = GetTPage(0, 2, 0x2C0, 0);
-        D_801C0964[i].tpage3 = GetTPage(0, 1, 0x2C0, 0);
-        D_801C0964[i].clut = GetClut(0x300, *clut++);
+        gTitleTextures[i].u0 = u;
+        gTitleTextures[i].v0 = v;
+        gTitleTextures[i].u1 = u + 0x1F;
+        gTitleTextures[i].v1 = v;
+        gTitleTextures[i].u4 = u + 0x1F;
+        gTitleTextures[i].v4 = v;
+        gTitleTextures[i].u5 = u + 0x1F;
+        gTitleTextures[i].v5 = v;
+        gTitleTextures[i].u2 = u;
+        gTitleTextures[i].v2 = v | 0x1F;
+        gTitleTextures[i].u3 = u + 0x1F;
+        gTitleTextures[i].v3 = v | 0x1F;
+        gTitleTextures[i].tpage = GetTPage(0, 0, 0x2C0, 0);
+        gTitleTextures[i].tpage2 = GetTPage(0, 2, 0x2C0, 0);
+        gTitleTextures[i].tpage3 = GetTPage(0, 1, 0x2C0, 0);
+        gTitleTextures[i].clut = GetClut(0x300, *clut++);
     }
 }

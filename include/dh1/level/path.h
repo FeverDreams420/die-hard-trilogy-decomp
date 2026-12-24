@@ -7,16 +7,16 @@
 #include "dh1/object.h"
 #include "dh1/world.h"
 
-extern PathNode *D_800A3084;
-extern u8 *D_800A340C;
-extern s16 D_800A3464;
-extern s16 D_800A7F98[];
+extern PathNode *gPathNodes;
+extern u8 *gPathTable;
+extern s16 gSpecialNodeCount;
+extern s16 gSpecialNodes[];
 
-void func_800390B8(void);
-s16 func_80039458(Actor *obj);
-void func_80039518(Actor *obj);
-void func_80039584(Actor *obj);
-s16 func_800395C0(s16 a, s16 b);
-void func_8003961C(void);
+void buildPathTable(void);
+s16 getActorNode(Actor *obj);
+void updateVelocity(Actor *obj);
+void updateActor(Actor *obj);
+s16 easeStep(s16 a, s16 b);
+void deathTask(void);
 
 #endif /* DH1_LEVEL_PATH_H */
