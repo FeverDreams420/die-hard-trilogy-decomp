@@ -167,8 +167,6 @@ void func_8003D51C(s16 arg0);
 void func_8003D570(s32 arg);
 void func_8003D590(s32 delta);
 void func_8003D5C8(void);
-void func_8003D750(void);
-void func_8003D824(void);
 extern void func_8007FD1C(void);
 extern void func_8007FFB4(void);
 void func_800863D0(s32 a, s32 b);

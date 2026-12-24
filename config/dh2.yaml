@@ -41,6 +41,7 @@ segments:
       - [0x800, hasm, gun]                   # gun library (0x8001D500)
       - [0x1770, c, map]                     # game code: credits, map paths (0x8001E470)
       - [0x67D8, c, dh2]                     # (0x800234D8)
+      - [0x20A50, c, engine/volume]          # (0x8003D750)
       - [0x20B58, c, engine/cd_audio]        # (0x8003D858)
       - [0x21184, c, game_3DE84]             # (0x8003DE84)
       - [0x299B4, c, gfx/backdrop]           # (0x800466B4)
