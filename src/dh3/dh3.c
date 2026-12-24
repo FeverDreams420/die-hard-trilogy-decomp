@@ -2262,8 +2262,6 @@ s32 func_80026780(s32 a, s32 b) {
     return (a - b) << 20 >> 20;
 }
 
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_80026790);
-
 typedef struct {
     u8 pad0[0xE];
     s16 unkE;
@@ -2291,6 +2289,44 @@ typedef struct {
 extern s16 D_800B64E4;
 extern s16 D_800B61EC;
 extern s16 D_800B60FC;
+
+s32 func_80026790(Unk80026908 *p, s16 i) {
+    s16 v = ((u8)p->unk64[i].vz + 0x10) << 6;
+    s32 d;
+    s16 s;
+
+    if (v < 0x2000) {
+        p->unk64[i].vz = p->unkB4[i].vz;
+        p->unk50.vz = p->unk1B4.vz - v;
+        p->unk64[i].vz -= v;
+    }
+    if (p == (Unk80026908 *)D_800B659C) {
+        D_800B64E4 = -1;
+        D_800B61EC = 2;
+        func_8006772C();
+    }
+    func_80067394(&p->pos, p->unkE);
+    d = func_80026780(p->unk22, 0);
+    if (i == 1 || i == 2) {
+        p->unkA8 = 0;
+        p->unk60 = 0;
+        return;
+    }
+    s = (s16)d < 0 ? -1 : 1;
+    if (p->unk1DC) {
+        p->unk60 = 0;
+        p->unk22 += (s16)(s * 2) * 64;
+    } else {
+        s32 t = s;
+
+        if (p->unkA8 >= -D_800B60FC) {
+            p->unkA8 = -D_800B60FC;
+        }
+        p->unk118 = (s16)(t * 2) * 32;
+        p->unk22 += (s16)(t * 2) * 64;
+    }
+    p->unk1DC = 10;
+}
 
 s32 func_80026908(Unk80026908 *p, s16 i) {
     s16 v = ((u8)p->unk64[i].vx + 0x10) << 6;
