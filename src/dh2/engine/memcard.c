@@ -9,6 +9,7 @@
 #include "dh2/movie.h"
 #include "dh2/game_types.h"
 #include "dh2/game.h"
+#include "dh2/engine/cd_audio.h"
 #include "dh2/engine/memcard.h"
 #include "dh2/engine/system.h"
 #include "dh2/game_46C30.h"
