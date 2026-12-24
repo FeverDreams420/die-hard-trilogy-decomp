@@ -8679,9 +8679,177 @@ void func_80041CD0(void) {
     func_8004DCC4(((Unk80041CD0 *)D_800B604C->vals)->unk1A0);
 }
 
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_80041D04);
+typedef struct {
+    u8 pad0[4];
+    u8 unk4;
+} Unk8005C1BC_Src;
 
-INCLUDE_RODATA("asm/dh3/nonmatchings/dh3", jtbl_80086CBC);
+typedef struct {
+    u8 pad0[0x8];
+    s16 unk8;
+    u8 padA[0x2];
+    s16 unkC;
+    s16 unkE;
+    u8 pad10[0x18];
+    s32 unk28;
+    u8 pad2C[0x122];
+    s16 unk14E;
+    u8 pad150[0xA];
+    s16 unk15A;
+    u8 pad15C[0x8];
+    void (*unk164)();
+    s16 unk168;
+    u8 pad16A[0x2E];
+    s16 unk198;
+    s16 unk19A;
+    s16 unk19C;
+    u8 pad19E[0x2];
+    Unk8005C1BC_Src *unk1A0;
+    u8 pad1A4[0x20];
+    s16 unk1C4;
+    s16 unk1C6;
+    s16 unk1C8;
+    s16 unk1CA;
+    s16 unk1CC;
+    u8 pad1CE[0x12];
+    s16 unk1E0;
+    u8 pad1E2[0x1A];
+    s16 unk1FC;
+} Unk80041D04;
+
+typedef struct {
+    s16 unk0;
+    s16 unk2;
+    u8 unk4;
+    s8 unk5;
+    u8 pad6[2];
+} Unk80041D04_E;
+
+extern struct Task *D_801F80B0[];
+void func_8005C1BC(Unk8005C1BC_Src *src, s16 id, s16 a2, s16 a3);
+void func_80040A8C(void);
+void func_800401F0(void);
+void func_8006B48C(s16 id, s32 *box);
+void func_8002C234(s16 a, void *p);
+void func_80054C10(s16 i);
+void func_80054CE4(s16 i);
+void func_8006B444(void);
+
+void func_80041D04(x, z, a2, n)
+    s16 x;
+    s16 z;
+    s32 a2;
+    s16 n;
+{
+    Unk8005C1BC_Src *src = (Unk8005C1BC_Src *)a2;
+    struct Task *task;
+    Unk80041D04 *p;
+    s16 kind;
+    s16 type;
+    s16 sub;
+    SVECTOR unused;
+
+    n--;
+    type = ((Unk80041D04_E *)D_800B6234)[n].unk5 / 10;
+    sub = ((Unk80041D04_E *)D_800B6234)[n].unk5 % 10;
+    kind = ((Unk80041D04_E *)D_800B6234)[n].unk4;
+    if (type == 4) {
+        func_8005C1BC(src, n, 0, 2);
+        return;
+    }
+    if (type == 5) {
+        func_8005C1BC(src, n, 0x700, 4);
+        return;
+    }
+    if (type == 7) {
+        func_8005C1BC(src, n, 0, 4);
+        return;
+    }
+    task = func_80072768(D_801F80B0[3], func_80040A8C, 0x218);
+    if (task == NULL) {
+        return;
+    }
+    p = (Unk80041D04 *)task->vals;
+    task->flags |= 0x20;
+    if (src != NULL) {
+        src->unk4 = 0;
+    }
+    p->unk1A0 = src;
+    p->unk15A = n;
+    p->unk1C4 = kind;
+    p->unk8 = sub;
+    p->unk1C6 = type;
+    p->unk14E = 0;
+    p->unk19A = 0;
+    p->unk1CC = 0;
+    func_8003F9A0((Unk80040450 *)p);
+    func_8006B48C(p->unk1C4, &p->unk28);
+    func_8002C234(p->unk8, p);
+    p->unkE = 3;
+    p->unk1CA = 0;
+    p->unkC = 0;
+    p->unk164 = func_800401F0;
+    D_800B604C->unk2C = 0;
+    func_80054C10(p->unk1C4);
+    p->unk1FC = func_800691E8(&D_8018CC68, func_8006738C);
+    switch (p->unk1C6) {
+    case 0:
+        p->unk19C = 0;
+        p->unk164 = func_800401F0;
+        p->unk168 = 0;
+        break;
+    case 1:
+        func_8003F63C((s32)task, p->unk15A);
+        p->unk19C = p->unk198 = func_80071B7C(4, 9, D_800B640C << 8);
+        p->unk1C8 = 2;
+        p->unk164 = func_80040450;
+        p->unk168 = 0;
+        if (D_800B66DC == 10) {
+            p->unk19C = p->unk198 = 5;
+            p->unk1E0 = 0;
+            p->unk1C6 = 10;
+            p->unkE = 4;
+            task->flags = 0x21;
+        }
+        break;
+    case 2:
+        p->unk19C = p->unk198 = 1;
+        p->unk1C8 = 1000;
+        p->unk164 = func_800401F0;
+        p->unk168 = 0;
+        break;
+    case 3:
+        p->unk19C = 0;
+        p->unk164 = func_800401F0;
+        p->unk168 = 0;
+        break;
+    case 6:
+        p->unk19C = 0;
+        p->unk164 = func_800401F0;
+        p->unk168 = 0;
+        p->unkE = 4;
+        break;
+    case 8:
+        func_8003F63C((s32)task, p->unk15A);
+        p->unk198 = func_80071B7C(4, 9, D_800B640C << 8);
+        p->unk19C = 0;
+        p->unk1C8 = 2;
+        p->unk164 = func_8003FBDC;
+        p->unk168 = 0;
+        break;
+    case 9:
+        func_8003F63C((s32)task, p->unk15A);
+        p->unk19C = p->unk198 = func_80071B7C(4, 9, D_800B640C << 8);
+        p->unk1C8 = 2;
+        p->unk164 = func_800401F0;
+        p->unk168 = 0;
+        break;
+    default:
+        func_80054CE4(p->unk1FC);
+        func_8006B444();
+        break;
+    }
+}
 
 void func_8004206C(void) {
     if ((s16)func_80074910(2)) {
@@ -13750,11 +13918,6 @@ typedef struct {
     s8 unk5;
     u8 pad6[2];
 } Unk8005C1BC_Def;
-
-typedef struct {
-    u8 pad0[4];
-    u8 unk4;
-} Unk8005C1BC_Src;
 
 typedef struct {
     u8 pad0[0x232];
