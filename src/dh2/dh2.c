@@ -1506,7 +1506,26 @@ s32 func_800259F8(VECTOR *v) {
     return SquareRoot0(v->vx * v->vx + v->vy * v->vy + v->vz * v->vz);
 }
 
-INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_80025A58);
+s16 func_80025A58(s16 cur, s16 target) {
+    s16 s;
+
+    target -= cur;
+    s = target & 0xFFF;
+    if (s > 0x800) {
+        s = 0x1000 - s;
+    }
+    if (s != 0) {
+        s >>= 3;
+        if (s == 0) {
+            s = 1;
+        }
+        if (target & 0x800) {
+            return cur - s;
+        }
+        return cur + s;
+    }
+    return cur;
+}
 
 s32 func_80025B40(s32 x);
 
