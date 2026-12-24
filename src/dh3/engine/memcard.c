@@ -6,6 +6,7 @@
 #include "task.h"
 #include "dh3/game_types.h"
 #include "dh3/game.h"
+#include "dh3/engine/cd_audio.h"
 #include "dh3/engine/memcard.h"
 #include "dh3/engine/system.h"
 #include "dh3/ui/results.h"
