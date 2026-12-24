@@ -8136,7 +8136,69 @@ INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_80046764);
 
 INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_800469A8);
 
-INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_80046C30);
+typedef struct {
+    u32 tag;
+    u32 code[2];
+} DR_MODE;
+
+typedef struct {
+    u32 tag;
+    u8 r0, g0, b0, code;
+    s16 x0, y0;
+    u8 u0, v0;
+    u16 clut;
+    s16 w, h;
+} Unk80046C30_Sprt;
+
+extern void SetSprt();
+extern void SetDrawMode();
+
+void func_80046C30(pos, id, z, shade)
+SVECTOR *pos;
+s16 id;
+s16 z;
+s16 shade;
+{
+    Unk80046C30_Sprt *p = D_800B7140;
+    DR_MODE *m;
+    s16 c = shade;
+
+    if ((u8 *)p - D_800B70A8 > 0xD807) {
+        return;
+    }
+    p->x0 = pos->vx - 16;
+    p->y0 = pos->vy - 16;
+    p->h = p->w = 32;
+    p->u0 = D_8015EB78[id].u0;
+    p->v0 = D_8015EB78[id].v0;
+    SetSprt(p);
+    if (shade < 0) {
+        p->clut = D_8015EB78[id].clut2;
+        SetSemiTrans(p, 1);
+        SetShadeTex(p, 0);
+        p->r0 = -c;
+        p->g0 = -c;
+        p->b0 = -c;
+    } else if (shade == 0xFF) {
+        p->clut = D_8015EB78[id].clut2;
+        SetShadeTex(p, 1);
+    } else {
+        p->clut = D_8015EB78[id].clut;
+        SetShadeTex(p, 0);
+        p->r0 = c;
+        p->g0 = c;
+        p->b0 = c;
+    }
+    AddPrim(D_800B7018 + z, p++);
+    m = (DR_MODE *)p;
+    if (c < 0) {
+        SetDrawMode(m, 1, 1, D_8015EB78[id].tpage2, 0);
+    } else {
+        SetDrawMode(m, 1, 1, D_8015EB78[id].tpage0, 0);
+    }
+    AddPrim(D_800B7018 + z, m++);
+    D_800B7140 = m;
+}
 
 INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_80046E68);
 
