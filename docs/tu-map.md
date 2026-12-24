@@ -173,14 +173,61 @@ Each file has its own `c`, `.rodata`, `.data` and `.sdata` subsegments in `confi
 
 | File | Code | Strings | Tables | Small data |
 | --- | --- | --- | --- | --- |
-| `src/dh2/map.c` (*provisional*) | 0x8001E470 | 0x80087F7C | 0x80089568 (the credits tables, and those only its code uses) | 0x800B61E4, with `D_800B61FC` |
+| `src/dh2/map.c` (*provisional*) | 0x8001E470 | 0x80087F7C | 0x80089568 | 0x800B61E4 |
 | `src/dh2/dh2.c` | 0x800234D8 | 0x800880E0 | 0x80089804 | 0x800B621C |
-| `src/dh2/movie.c` | 0x80077D1C | 0x80088AC8 | none | none |
+| `src/dh2/gfx/anim.c` | 0x800341A4 | 0x80088100 | none | 0x800B6438 |
+| `src/dh2/level/level_setup.c` | 0x8003BE74 | 0x80088154 | none | 0x800B645C |
+| `src/dh2/engine/volume.c` | 0x8003D750 | none | none | none |
+| `src/dh2/engine/cd_audio.c` | 0x8003D858 | none | none | none |
+| `src/dh2/game_3DE84.c` | 0x8003DE84 | 0x8008817C | none | 0x800B6464 |
+| `src/dh2/gfx/backdrop.c` | 0x800466B4 | none | 0x80096F48 | none |
+| `src/dh2/game_46C30.c` | 0x80046C30 | 0x80088408 | 0x80096F78 | 0x800B6574 |
+| `src/dh2/effect/particle.c` | 0x8005D24C | none | none | none |
+| `src/dh2/gfx/flat_poly.c` | 0x8005D510 | none | none | 0x800B6670 |
+| `src/dh2/game_5E250.c` | 0x8005E250 | 0x800888F4 | 0x800971B0 | 0x800B668C |
+| `src/dh2/ui/results.c` | 0x80062400 | 0x800889A0 | 0x800973AC | 0x800B66B4 |
+| `src/dh2/ui/high_score.c` | 0x80067200 | none | 0x8009748C | 0x800B6718 |
+| `src/dh2/effect/debris.c` | 0x8006A538 | none | none | none |
+| `src/dh2/ui/cheat.c` | 0x8006AF40 | none | 0x800974B4 | 0x800B6768 |
+| `src/dh2/effect/sprite.c` | 0x8006B2C4 | none | none | none |
+| `src/dh2/game_6BAC0.c` | 0x8006BAC0 | none | none | none |
+| `src/dh2/ui/menu.c` | 0x8006C298 | none | 0x80097540 | 0x800B676C |
+| `src/dh2/engine/memcard.c` | 0x80070C98 | 0x800889D0 | 0x80097C24 | 0x800B677C |
+| `src/dh2/engine/system.c` | 0x8007270C | 0x80088A2C | 0x800982E4 | 0x800B679C |
+| `src/dh2/ui/text.c` | 0x8007583C | 0x80088AB8 | 0x8009B444 | 0x800B67A4 |
+| `src/dh2/movie.c` | 0x80077D1C | none | 0x800A1DEC | 0x800B67E8 |
+| `src/dh2/engine/exe_load.c` | 0x80078988 | 0x80088AC8 | 0x800A1F0C | 0x800B67F0 |
 | `src/dh3/dh3.c` | 0x8001E470 | 0x80086BD4 | 0x80087A40 | 0x800B54E4 |
-| `src/dh3/movie.c` | 0x80077164 | 0x8008703C | none | none |
+| `src/dh3/gfx/anim.c` | 0x80047CAC | 0x80086D00 | none | 0x800B586C |
+| `src/dh3/game_4C828.c` | 0x8004C828 | 0x80086D58 | none | none |
+| `src/dh3/level/level_setup.c` | 0x8004ED7C | 0x80086D8C | none | 0x800B5880 |
+| `src/dh3/ui/menu.c` | 0x80051410 | 0x80086DD8 | none | 0x800B5898 |
+| `src/dh3/engine/volume.c` | 0x80053AB0 | none | none | none |
+| `src/dh3/game_53BB8.c` | 0x80053BB8 | 0x80086ECC | 0x8009386C | 0x800B58C0 |
+| `src/dh3/engine/cd_audio.c` | 0x8005CD78 | none | none | none |
+| `src/dh3/game_5D3DC.c` | 0x8005D3DC | none | 0x80093950 | 0x800B58F8 |
+| `src/dh3/gfx/flat_poly.c` | 0x8005F790 | none | none | 0x800B5904 |
+| `src/dh3/effect/debris.c` | 0x8006007C | none | none | none |
+| `src/dh3/ui/high_score.c` | 0x800609F8 | 0x80086EDC | 0x80093960 | 0x800B5908 |
+| `src/dh3/ui/results.c` | 0x80063C4C | 0x80086F04 | 0x80093970 | 0x800B5950 |
+| `src/dh3/game_6995C.c` | 0x8006995C | none | none | 0x800B59D8 |
+| `src/dh3/effect/sprite.c` | 0x8006AB3C | none | none | none |
+| `src/dh3/game_6B424.c` | 0x8006B424 | none | none | 0x800B59E4 |
+| `src/dh3/effect/particle.c` | 0x8006D908 | none | none | none |
+| `src/dh3/gfx/backdrop.c` | 0x8006DB6C | none | 0x800939F4 | none |
+| `src/dh3/game_6DE04.c` | 0x8006DE04 | 0x80086F34 | none | none |
+| `src/dh3/ui/cheat.c` | 0x8006E2F4 | none | 0x80093A14 | 0x800B5A0C |
+| `src/dh3/game_6E984.c` | 0x8006E984 | none | none | none |
+| `src/dh3/engine/memcard.c` | 0x8006FBB0 | 0x80086F44 | 0x80093B54 | 0x800B5A20 |
+| `src/dh3/engine/system.c` | 0x80071B54 | 0x80086FA0 | 0x80094174 | 0x800B5A40 |
+| `src/dh3/ui/text.c` | 0x80074C84 | 0x8008702C | 0x800972D4 | 0x800B5A48 |
+| `src/dh3/movie.c` | 0x80077164 | none | 0x8009DC7C | 0x800B5A8C |
+| `src/dh3/engine/exe_load.c` | 0x80077DD0 | 0x8008703C | 0x8009DD9C | 0x800B5A94 |
 
-- **The movie file** (MDEC movie playback, then the loader for the next EXE) never uses `$gp`. The small items only it uses, `D_800B67E8` and the `"Loaded\n"` string `D_800B67F0` (DH3: `D_800B5A8C`, `D_800B5A94`), lie inside the main file's small data, so the main file defines them and the movie code names them through `extern`s.
-- **The map file's small data** ends before `D_800B621C`, the first item whose users all lie after 0x8002318C. A short string written by 0x80023920 (`D_800B637C`) is in the main file's small data, which agrees.
+- **Tables** before 0x80096F48 (DH2) and 0x8009386C (DH3) are mixed, so `dh2.c` and `dh3.c` keep all of them, including some that only a later file uses.
+- **Small data** used by several files, and the zero-filled variables at its end, can't be placed by the order alone. The zero-filled ones that a file reaches through `$gp` are `static` in that file (`D_800B69E0` in DH2's `engine/cd_audio.c`), and their bytes come from the last file with small data.
+- **The map file's small data** ends before `D_800B621C`, the first item whose users all lie after 0x8002318C. A short string written by 0x80023920 (`D_800B637C`) is in `dh2.c`'s small data, which agrees.
+- **DH2 and DH3 declarations**: a file with functions that other files call has a header in `include/<exe>/`, in the same folder as in `src/<exe>/`. Variables that several files use are in `game.h`, with what `dh2.c` or `dh3.c` shares, and shared types are in `game_types.h`. A function that a file calls before declaring it was called without a prototype in the original, so it stays declared in that file.
 - **DH1 declarations**: each file has a header in `include/dh1/`, in the same folder as in `src/dh1/`, with the functions it defines and the variables it owns that other files use. What only one file uses is declared in that file. PsyQ functions are in `include/psyq/`, by library. The owner of an initialised variable comes from the section layout above; for the uninitialised ones (from 0x800A2E84) nothing in the binary shows it, so it is *provisional*: the file that writes the variable most. A name stays declared in its `.c` files when they declare it differently or call it without a prototype.
 - **Types** used by more than one file go in `include/` (`include/task.h` for `struct Task`, shared by DH2 and DH3). Declarations only one file needs stay in it.
 
