@@ -8259,6 +8259,19 @@ INCLUDE_SDATA("asm/dh2/nonmatchings/dh2", D_800B6590);
 
 INCLUDE_SDATA("asm/dh2/nonmatchings/dh2", D_800B6598);
 
+typedef struct {
+    s16 x;
+    s16 y;
+    s16 z;
+    u8 pad6[0x2E];
+    SVECTOR unk34;
+    s16 unk3C;
+    u8 pad3E[0x1A6];
+    s16 dx;
+    s16 dy;
+    s16 dz;
+} Unk8004EB78;
+
 INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_80048880);
 
 INCLUDE_SDATA("asm/dh2/nonmatchings/dh2", D_800B65A0);
@@ -8781,7 +8794,7 @@ void func_8004A8EC(Unk8005A018 *p) {
 
 INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_8004AA38);
 
-void func_8004AE3C(void) {
+void func_8004AE3C() {
     u8 unused[16];
 }
 
@@ -9249,19 +9262,6 @@ s32 func_8004E6D8(SVECTOR *a, SVECTOR *b, SVECTOR *c) {
 }
 
 INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_8004E720);
-
-typedef struct {
-    s16 x;
-    s16 y;
-    s16 z;
-    u8 pad6[0x2E];
-    SVECTOR unk34;
-    s16 unk3C;
-    u8 pad3E[0x1A6];
-    s16 dx;
-    s16 dy;
-    s16 dz;
-} Unk8004EB78;
 
 typedef struct {
     u8 pad0[0x10];
@@ -11273,7 +11273,92 @@ void func_80058E28(SVECTOR *pos) {
     }
 }
 
-INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_80058E94);
+typedef struct {
+    u8 pad0[0x20];
+    s32 unk20;
+} Unk800705A0_Src;
+
+typedef struct {
+    s16 x, y, z;
+    u8 pad6[0xD];
+    u8 unk13;
+    s16 unk14;
+    s16 unk16;
+    s16 unk18;
+    s16 unk1A;
+    u8 pad1C[0x18];
+    SVECTOR rot;
+    s16 unk3C;
+    u8 pad3E[2];
+    s32 unk40;
+    s16 unk44;
+    u8 pad46[0x10];
+    s16 dx, dy, dz;
+    u8 pad5C[2];
+    s16 rx, ry;
+    u8 pad62[0x1C6];
+    s16 unk228;
+    s16 unk22A;
+} Unk80058E94;
+
+typedef struct {
+    u8 pad0[0x15C];
+    s16 unk15C;
+    u8 pad15E[0x10A];
+    s16 unk268;
+} Unk80058E94_T;
+
+extern struct Task *D_801F7540[];
+void func_800705A0(SVECTOR *pos, s32 b, s32 c, s32 d, s16 id, Unk800705A0_Src *src);
+
+void func_80058E94(void) {
+    Unk80058E94 *p = (Unk80058E94 *)D_800B6DE0->vals;
+    Unk80058E94_T *t;
+    SVECTOR v;
+    s16 n;
+
+    if ((u32)D_801F7540[2] < 8 || (u32)D_801F7540[1] < 8) {
+        return;
+    }
+    t = (Unk80058E94_T *)D_801F7540[2]->vals;
+    ((Unk80058E94_T *)D_801F7540[1]->vals)->unk15C = 10;
+    v.vx = p->x;
+    v.vz = p->z;
+    v.vy = p->y + ((p->unk44 * p->unk22A) >> 12);
+    if (func_8004FAC4()) {
+        func_8003D570(5000);
+        func_8003E210(&v, &p->rot, p->unk3C, 0, 0, 0);
+        func_8003E210(&v, &p->rot, p->unk3C, 0, 0, 0);
+        D_800B6BF0--;
+        func_8007345C();
+        return;
+    }
+    SetRotMatrix(&D_80169F78);
+    SetTransMatrix(&D_80169F78);
+    p->unk14 = -200;
+    p->unk18 = 400;
+    p->unk16 = -200;
+    p->unk1A = 400;
+    func_800705A0(&v, 0x1000, 0x200, 0, -1, (Unk800705A0_Src *)D_800B6DE0);
+    func_8001F90C((void *)D_801F9A5C[p->unk3C], &v, &p->rot, -1);
+    func_80048DEC();
+    n = D_800B639E;
+    while (n--) {
+        p->unk44 += p->unk228;
+        p->unk228--;
+        p->x += p->dx;
+        p->y += p->dy;
+        p->z += p->dz;
+        p->rot.vx += p->rx;
+        p->rot.vy += p->ry;
+        if (--p->unk40 == 0) {
+            t->unk268 = p->unk13;
+            D_800B6BF0--;
+            func_8007345C();
+            return;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_80059118);
 
@@ -15995,11 +16080,6 @@ typedef struct {
     s32 unkB0;
     s32 unkB4[1];
 } Unk800705A0;
-
-typedef struct {
-    u8 pad0[0x20];
-    s32 unk20;
-} Unk800705A0_Src;
 
 extern MATRIX D_80169F78;
 extern VECTOR D_801F6C7C;
