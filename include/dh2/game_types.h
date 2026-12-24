@@ -34,6 +34,32 @@ typedef struct {
 } Unk800B7398;
 
 typedef struct {
+    s16 x, y, z;
+    u8 pad6[2];
+    s32 unk8;
+    s32 unkC;
+    s16 unk10;
+    s16 unk12;
+    s16 unk14;
+    s16 unk16;
+    s16 unk18;
+    s16 unk1A;
+} Unk800462F0_Obj;
+
+typedef struct {
+    SVECTOR v[16];
+    SVECTOR unk80[16];
+    s32 unk100;
+    u8 pad104[4];
+    s16 unk108[16];
+    s16 unk128[16];
+    s32 unk148[16];
+    s16 unk188[16];
+    s16 unk1A8;
+    u8 pad1AA[2];
+} Unk800462F0_Mesh;
+
+typedef struct {
     s16 unk0;
     s16 unk2;
 } Unk8003BA6C_Data;
@@ -74,6 +100,22 @@ typedef struct {
 } Unk8002B728_Face;
 
 typedef struct {
+    u8 pad0[0x16];
+    s16 unk16;
+    u8 pad18[2];
+    s16 unk1A;
+    u8 pad1C[0x10];
+    SVECTOR box;
+    u8 pad34[8];
+    s16 unk3C;
+} Unk80031C00;
+
+typedef struct {
+    int *p;
+    int pad[3];
+} Entry16;
+
+typedef struct {
     s16 unk0;
     s16 unk2;
     s16 unk4;
@@ -96,6 +138,26 @@ typedef struct {
     u8 unk2A;
     u8 unk2B;
 } Unk80035384;
+
+typedef struct {
+    s16 unk0;
+    s16 unk2;
+    s16 unk4;
+    u16 unk6;
+    u8 pad8[2];
+    s16 unkA;
+    u8 padC[0x10];
+    s16 unk1C;
+    s16 unk1E;
+    s16 unk20;
+    s16 unk22;
+    s16 unk24;
+    s16 unk26;
+    s16 unk28;
+    s16 unk2A;
+    s16 unk2C;
+    s16 unk2E;
+} Unk8005A018;
 
 typedef struct {
     SVECTOR *v[4];
