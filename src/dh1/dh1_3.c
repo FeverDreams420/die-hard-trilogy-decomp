@@ -853,11 +853,11 @@ void func_8005ABA8(PlayerObj *obj) {
                 obj->unkB0 = 0x380;
                 obj->state = 0;
                 if (obj->unk50 < 0) {
-                    setAnim(&obj->anim, D_8007C570[obj->unkF4], 0, -200, 3);
+                    setAnim(&obj->anim, D_8007C570[obj->weapon], 0, -200, 3);
                 } else if (obj->unk50 > 0) {
-                    setAnim(&obj->anim, D_8007C570[obj->unkF4], 0, 200, 3);
+                    setAnim(&obj->anim, D_8007C570[obj->weapon], 0, 200, 3);
                 } else {
-                    setAnim(&obj->anim, D_8007C550[obj->unkF4], 0, 0, 3);
+                    setAnim(&obj->anim, D_8007C550[obj->weapon], 0, 0, 3);
                     obj->state = 0xC;
                 }
                 obj->unk2E = 0;
@@ -885,11 +885,11 @@ void func_8005ABA8(PlayerObj *obj) {
         if (obj->state == 8) {
             obj->state = 0;
             if (obj->unk50 < 0) {
-                setAnim(&obj->anim, D_8007C570[obj->unkF4], 0, -200, 3);
+                setAnim(&obj->anim, D_8007C570[obj->weapon], 0, -200, 3);
             } else if (obj->unk50 > 0) {
-                setAnim(&obj->anim, D_8007C570[obj->unkF4], 0, 200, 3);
+                setAnim(&obj->anim, D_8007C570[obj->weapon], 0, 200, 3);
             } else {
-                setAnim(&obj->anim, D_8007C550[obj->unkF4], 0, 0, 3);
+                setAnim(&obj->anim, D_8007C550[obj->weapon], 0, 0, 3);
                 obj->state = 0xC;
             }
             obj->unk2E = 0;
@@ -951,7 +951,7 @@ void func_8005B250(PlayerObj *obj) {
         }
     }
     if (obj->anim.speed == 0 && (p->unkC != 0 || obj->fireDelay == 0)) {
-        setAnim(&obj->anim, D_8007C550[obj->unkF4], 0, 0, 8);
+        setAnim(&obj->anim, D_8007C550[obj->weapon], 0, 0, 8);
         obj->state = 12;
     }
 }
@@ -980,14 +980,14 @@ void func_8005B34C(PlayerObj *obj) {
 
 void func_8005B428(PlayerObj *obj) {
     obj->state = 1;
-    setAnim(&obj->anim, D_8007C590[obj->unkF4], 0, -350, 3);
+    setAnim(&obj->anim, D_8007C590[obj->weapon], 0, -350, 3);
     obj->unk4C = 0x30;
     obj->unk50 = 0;
 }
 
 void func_8005B488(PlayerObj *obj) {
     obj->state = 2;
-    setAnim(&obj->anim, D_8007C590[obj->unkF4], 0, 350, 3);
+    setAnim(&obj->anim, D_8007C590[obj->weapon], 0, 350, 3);
     obj->unk4C = -0x30;
     obj->unk50 = 0;
 }
@@ -1058,7 +1058,7 @@ void func_8005B6AC(PlayerObj *obj) {
             aim = 0;
         }
     }
-    switch (obj->unkF4) {
+    switch (obj->weapon) {
     case 1:
         if (obj->fireDelay != 0) {
             if (!(*D_800A32AC & 0x40)) {
@@ -1208,9 +1208,9 @@ void func_8005B6AC(PlayerObj *obj) {
         }
         break;
     }
-    if (fired != 0 && obj->unkF4 != 1 && obj->ammo <= 0 && st->unkC == 0) {
+    if (fired != 0 && obj->weapon != 1 && obj->ammo <= 0 && st->unkC == 0) {
         func_80051778(1, -1);
-        obj->unkF4 = 1;
+        obj->weapon = 1;
         obj->ammo = 0xF;
         st->unkA = 0;
         st->unkC = 10;
@@ -1269,7 +1269,7 @@ void func_8005BD54(PlayerObj *obj) {
     } else if (!(D_800A32AC[0] & 4) && (D_800A32AC[0] & 8)) {
         func_8005B488(obj);
     } else if (!(D_800A32AC[0] & 4)) {
-        setAnim(&obj->anim, D_8007C550[obj->unkF4], 0, 0, 8);
+        setAnim(&obj->anim, D_8007C550[obj->weapon], 0, 0, 8);
         obj->state = 12;
         obj->unk4C = 0;
     }
@@ -1327,7 +1327,7 @@ void func_8005BFCC(PlayerObj *obj) {
     } else if (!(D_800A32AC[0] & 8) && (D_800A32AC[0] & 4)) {
         func_8005B428(obj);
     } else if (!(D_800A32AC[0] & 8)) {
-        setAnim(&obj->anim, D_8007C550[obj->unkF4], 0, 0, 8);
+        setAnim(&obj->anim, D_8007C550[obj->weapon], 0, 0, 8);
         obj->state = 12;
         obj->unk4C = 0;
     }
@@ -1342,7 +1342,7 @@ void func_8005BFCC(PlayerObj *obj) {
 
 void func_8005C244(PlayerObj *obj) {
     if (D_800A2E84 != 0) {
-        setAnim(&obj->anim, D_8007C570[obj->unkF4], 0, 0, 0);
+        setAnim(&obj->anim, D_8007C570[obj->weapon], 0, 0, 0);
         obj->state = 0;
         obj->unk4C = 0;
         obj->unkB0 = 0x380;
@@ -1357,7 +1357,7 @@ void func_8005C244(PlayerObj *obj) {
 
 void func_8005C2E8(PlayerObj *obj) {
     if (D_800A2E84 != 0) {
-        setAnim(&obj->anim, D_8007C570[obj->unkF4], 0, 0, 0);
+        setAnim(&obj->anim, D_8007C570[obj->weapon], 0, 0, 0);
         obj->state = 0;
         obj->unk4C = 0;
         obj->unkB0 = 0x380;
@@ -1460,7 +1460,7 @@ void func_8005C6F0(PlayerObj *obj) {
         y = h;
     }
     if (y >= obj->y) {
-        setAnim(&obj->anim, D_8007C570[obj->unkF4], 0, 200, 3);
+        setAnim(&obj->anim, D_8007C570[obj->weapon], 0, 200, 3);
         obj->state = 0;
         obj->unk2E = 0;
         obj->y = y;
@@ -1486,7 +1486,7 @@ void func_8005C7C4(PlayerObj *obj) {
         }
     } else if (obj->anim.speed + obj->anim.time >= info[0]) {
         obj->yaw = obj->unk34;
-        setAnim(&obj->anim, D_8007C570[obj->unkF4], 0, 0, 0);
+        setAnim(&obj->anim, D_8007C570[obj->weapon], 0, 0, 0);
         obj->state = 0;
     }
 }
@@ -1519,10 +1519,10 @@ void func_8005C978(PlayerObj *obj) {
 
     if (obj->anim.time > 0x400) {
         if (obj->unk50 != 0) {
-            setAnim(&obj->anim, D_8007C570[obj->unkF4], 0, 0, 0);
+            setAnim(&obj->anim, D_8007C570[obj->weapon], 0, 0, 0);
             obj->state = 0;
         } else {
-            setAnim(&obj->anim, D_8007C550[obj->unkF4], 0, 0, 0);
+            setAnim(&obj->anim, D_8007C550[obj->weapon], 0, 0, 0);
             obj->state = 12;
         }
         obj->unk4C = 0;
@@ -1572,17 +1572,17 @@ void func_8005CB00(PlayerObj *obj) {
     } else if (D_800A32AC[0] & 2) {
         func_8005B554(obj);
     } else if (D_800A32AC[0] & 0x1000) {
-        setAnim(&obj->anim, D_8007C570[obj->unkF4], 0, 24, 8);
+        setAnim(&obj->anim, D_8007C570[obj->weapon], 0, 24, 8);
         obj->state = 0;
     } else if (D_800A32AC[0] & 0x4000) {
-        setAnim(&obj->anim, D_8007C570[obj->unkF4], 0, -24, 8);
+        setAnim(&obj->anim, D_8007C570[obj->weapon], 0, -24, 8);
         obj->state = 0;
     } else if (!(D_800A32AC[0] & 8) && (D_800A32AC[0] & 4)) {
         func_8005B428(obj);
     } else if (!(D_800A32AC[0] & 4) && (D_800A32AC[0] & 8)) {
         func_8005B488(obj);
     } else if ((D_800A32AC[0] & 0x40) && p->unkC == 0) {
-        setAnim(&obj->anim, D_8007C570[obj->unkF4], 0, 0, 0);
+        setAnim(&obj->anim, D_8007C570[obj->weapon], 0, 0, 0);
         obj->state = 0;
         obj->fireDelay = 0;
         func_8005B6AC(obj);

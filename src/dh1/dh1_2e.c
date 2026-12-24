@@ -5639,12 +5639,12 @@ void func_80050A98(void) {
                 d->unk2 = 0;
                 switch (kind) {
                 case 0:
-                    p->unkF4 = 3;
+                    p->weapon = 3;
                     func_80051778(3, -1);
                     snd = 0xD;
                     break;
                 case 1:
-                    p->unkF4 = 4;
+                    p->weapon = 4;
                     func_80051778(4, -1);
                     snd = 0xE;
                     break;
@@ -5698,12 +5698,12 @@ void func_80050A98(void) {
                     snd = 0x20;
                     break;
                 case 11:
-                    p->unkF4 = 2;
+                    p->weapon = 2;
                     func_80051778(2, -1);
                     snd = 0xC;
                     break;
                 case 12:
-                    p->unkF4 = 6;
+                    p->weapon = 6;
                     func_80051778(6, -1);
                     params[0] = 0x26;
                     params[1] = 0x3FFF;
@@ -5716,7 +5716,7 @@ void func_80050A98(void) {
                     snd = 0xF;
                     break;
                 case 13:
-                    p->unkF4 = 5;
+                    p->weapon = 5;
                     func_80051778(5, -1);
                     snd = 0xC;
                     break;

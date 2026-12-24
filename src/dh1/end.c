@@ -297,7 +297,7 @@ void func_8005D1B4(void) {
             if (st->unkE != 0) {
                 st->unkC = 15;
                 st->unkE = 0;
-                params[0] = sounds[obj->unkF4];
+                params[0] = sounds[obj->weapon];
                 params[1] = 0x3FFF;
                 params[2] = 0;
                 params[3] = 0x400;
@@ -305,15 +305,15 @@ void func_8005D1B4(void) {
                 params[5] = 0;
                 func_8004FB78(params);
             }
-            if (st->unkC == 0 && st->unkE == 0 && weapons[obj->unkF4] != -1) {
-                obj->ammo = weapons[obj->unkF4];
+            if (st->unkC == 0 && st->unkE == 0 && weapons[obj->weapon] != -1) {
+                obj->ammo = weapons[obj->weapon];
             }
         }
     }
-    if (D_801C1EF0.unk8 != 0 && obj->unkF4 != D_801C1EF0.unk8) {
+    if (D_801C1EF0.unk8 != 0 && obj->weapon != D_801C1EF0.unk8) {
         func_80051778(D_801C1EF0.unk8, -1);
         obj->ammo = 999;
-        obj->unkF4 = D_801C1EF0.unk8;
+        obj->weapon = D_801C1EF0.unk8;
         if (D_801C1EF0.unk8 == 1) {
             D_801C1EF0.unk8 = 0;
         }
@@ -339,7 +339,7 @@ void func_8005D610(void) {
     obj->unk4C = 0;
     obj->unk4E = 0;
     obj->unk50 = 0;
-    setAnim(&obj->anim, D_8007C570[obj->unkF4], 0, 200, 3);
+    setAnim(&obj->anim, D_8007C570[obj->weapon], 0, 200, 3);
     obj->damage = 0;
     obj->unk30 = 0;
     obj->unk2E = 0;
@@ -563,7 +563,7 @@ void func_8005DB40(void) {
         D_801D2068.unk2E.lives--;
         if (D_801F7D50.unk0 != NULL) {
             obj = (PlayerObj *)D_801F7D50.unk0->vals;
-            D_801D2068.unk2E.unk8 = obj->unkF4;
+            D_801D2068.unk2E.unk8 = obj->weapon;
             D_801D2068.unk2E.unkA = obj->ammo;
             D_801D2068.unk2E.unkC = obj->health;
             D_801D2068.unk2E.unk0 = obj->unk100;

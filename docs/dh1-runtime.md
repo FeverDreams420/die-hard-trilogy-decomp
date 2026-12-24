@@ -16,6 +16,7 @@ To reproduce: start a new game, wait for the lift to open (`D_801F7D50.unk0` is 
 | `health` | 0xF2 | get shot | 12 -> 9 -> 6 -> 3, then death and back to 12 | `func_8005217C` adds to it and caps it at 12; zero or less kills |
 | `health` (enemy) | 0xF2 | shoot an enemy | 2 -> 1 -> -2, the task then switches to its death function | same test in the enemy functions |
 | `fireDelay` | 0xF0 | press Cross | 0 -> 10 on the shot, counting down (9 -> 7 with an empty clip), back to 0 once Cross is released | firing needs it to be 0 (`func_8005B6AC`) |
+| `weapon` (player) | 0xF4 | walk over the weapon at -10480, -13344 | 1 -> 5, with `ammo` 15 -> 30 and the HUD icon changing from pistol to shotgun | `func_80050A98` sets it to 5 for this pickup (kind 13); it also indexes the weapon animation tables |
 | `ammo` | 0xF6 | press Cross | one less per shot, the same number as on the HUD; 0 -> 15 on reload | `--ammo` per shot, set to 15 when empty |
 | `grenades[0]` | 0xF8 | press Square | 2 -> 1 -> 0, the same number as on the HUD | `grenades[unkFE]--` on a throw; the other two types were not seen in play |
 
@@ -40,9 +41,12 @@ To reproduce: start a new game, wait for the lift to open (`D_801F7D50.unk0` is 
 | `gCameraRot` | 0x800A2FC4 | hold Right | `vy` 3399 -> 3505 -> 3607, trailing the player's `yaw` | builds the view matrix (`func_80021BE4`) |
 | `gEnemiesLeft` | 0x800A3054 | kill enemies | 14 -> 13 -> 12, the same number as on the HUD's card | counted up for each enemy spawned, drawn by the HUD |
 
+The high-score name entry was also reached: its wheel of letters runs `func_800630D0`, which is in `name_entry.c`.
+
 ## Not confirmed, left as `unk`
 
-- `PlayerObj.unkF4` looks like the weapon number (it indexes the weapon animation tables), and `unk100` like armour. Neither changed.
+- `PlayerObj.unk100` looks like armour (pickup kind 5 sets it to 5), but no such pickup was found.
+- `EnemyObj.unkF4` indexes the same weapon tables as the player's `weapon`, but was not seen to change.
 - `PlayerObj.unkFE` picks the grenade type in the code, but it stayed 0.
 - `Unk801D2096.unk8`, `unkA`, `unkC` and `unk10`..`unk14` are where the code saves the weapon, ammo, health and grenades between levels. They held the starting values throughout, since no level was finished.
 - `D_800A307C` indexes the level table and was 0 in the first level. No second level was loaded to see it change.

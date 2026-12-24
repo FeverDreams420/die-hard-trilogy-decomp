@@ -611,7 +611,7 @@ typedef struct {
     u8 padD0[0x20];
     s16 fireDelay;
     s16 health;
-    s16 unkF4;
+    s16 weapon;
     s16 ammo;
     s16 grenades[3];
     s16 unkFE;

@@ -1863,7 +1863,7 @@ void func_80057A10(void) {
                     d->rot[1].vx = 0;
                     d->rot[1].vy = player->yaw;
                     d->rot[1].vz = 0;
-                    D_801D2068.unk2E.unk8 = player->unkF4;
+                    D_801D2068.unk2E.unk8 = player->weapon;
                     D_801D2068.unk2E.unkC = player->health;
                     D_801D2068.unk2E.unkA = player->ammo;
                     D_801D2068.unk2E.unk0 = player->unk100;
