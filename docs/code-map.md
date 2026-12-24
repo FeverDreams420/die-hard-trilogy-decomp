@@ -92,7 +92,7 @@ All four values match the static trace, so the boot chain is confirmed at runtim
 | --- | --- |
 | `D1/LOADONCE.BIN`, `D1/CON1/CONCAT1.*`, `D1/CON2/CONCAT2.*` | Die Hard level archives. They start with a count and an offset table (`LOADONCE.BIN`: 4 entries, first at 0x44). |
 | `D2/DATA/*`, `D2/MAPS/*WRLD.BIN` | Die Harder level data, maps, motion, sound |
-| `D3/DATA/*`, `D3/MAPS/*WRLD.BIN` | Die Hard with a Vengeance level data, maps, sound |
+| `D3/DATA/*`, `D3/MAPS/*WRLD.BIN` | Die Hard with a Vengeance level data, maps, sound. `DH64DATA.BIN` is an unused 2D sprite sheet: see [dh64.md](dh64.md) |
 | `SEL/LOADGRAF.BIN`, `SEL/LOADSFX.BIN`, `SEL/LOADSLID.BIN` | Menu/loader graphics, sound, slides (same count + offset table style) |
 | `MOVIES/*.STR` | FMV (Mode 2 Form 2 sectors, extracted raw) |
 
