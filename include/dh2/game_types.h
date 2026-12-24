@@ -60,6 +60,12 @@ typedef struct {
 } Unk800B7370;
 
 typedef struct {
+    SVECTOR *v[4];
+    u16 tex;
+    u16 clut;
+} Unk8002B728_Face;
+
+typedef struct {
     s16 unk0;
     s16 unk2;
     s16 unk4;
@@ -82,6 +88,15 @@ typedef struct {
     u8 unk2A;
     u8 unk2B;
 } Unk80035384;
+
+typedef struct {
+    SVECTOR *v[4];
+} Unk8004D4A0;
+
+typedef struct {
+    u8 pad0[0x12];
+    u16 type;
+} Unk80048064;
 
 typedef struct {
     s16 unk0;
@@ -156,6 +171,11 @@ typedef struct {
     u8 pad298[6];
     s16 unk29E;
 } Unk80054100;
+
+typedef struct {
+    u8 pad0[8];
+    s16 unk8;
+} Unk80058DC4;
 
 typedef struct {
     u8 pad0[0x20];
