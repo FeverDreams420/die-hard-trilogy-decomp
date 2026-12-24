@@ -39,6 +39,7 @@ segments:
     subsegments:
       - [0x800, hasm, gun]                   # gun library (0x8001D500)
       - [0x1770, c, dh3]                     # (0x8001E470)
+      - [0x406DC, c, game_5D3DC]             # (0x8005D3DC)
       - [0x42A90, c, gfx/flat_poly]          # (0x8005F790)
       - [0x4337C, c, effect/debris]          # (0x8006007C)
       - [0x43CF8, c, ui/high_score]          # (0x800609F8)
@@ -68,6 +69,7 @@ segments:
       - [0x6A3D8, .rodata, psyq]             # PsyQ library strings (0x800870D8)
       - [0x6ACE0, data, gun]                 # pad library data (0x800879E0)
       - [0x6AD40, .data, dh3]                # (0x80087A40)
+      - [0x76C50, .data, game_5D3DC]         # (0x80093950)
       - [0x76C60, .data, ui/high_score]      # (0x80093960)
       - [0x76C70, .data, ui/results]         # (0x80093970)
       - [0x76CF4, .data, gfx/backdrop]       # (0x800939F4)
@@ -78,6 +80,7 @@ segments:
       - [0x80F7C, .data, movie]              # (0x8009DC7C)
       - [0x8109C, .data, engine/exe_load]    # (0x8009DD9C)
       - [0x987E4, .sdata, dh3]               # (0x800B54E4)
+      - [0x98BF8, .sdata, game_5D3DC]        # (0x800B58F8)
       - [0x98C04, .sdata, gfx/flat_poly]     # (0x800B5904)
       - [0x98C08, .sdata, ui/high_score]     # (0x800B5908)
       - [0x98C50, .sdata, ui/results]        # (0x800B5950)
