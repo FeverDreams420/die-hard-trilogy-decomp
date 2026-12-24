@@ -9519,7 +9519,109 @@ void func_8004B990(void) {
 
 INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_8004BA84);
 
-INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_8004BD7C);
+typedef struct {
+    u8 pad0[0x8];
+    SVECTOR unk8;
+    u8 pad10[0x24];
+    s16 unk34;
+    u8 pad36[0x336];
+    s16 unk36C;
+    s16 unk36E;
+    u8 pad370[0x20];
+    s16 unk390;
+    s16 unk392;
+    s16 unk394;
+    s16 unk396;
+} Unk8004BD7C;
+
+typedef struct {
+    u8 pad0[0xAA];
+    s16 unkAA;
+} Unk8004BD7C_T;
+
+extern struct Task *D_801F7540[];
+
+void func_8004BD7C(Unk8004BD7C *q) {
+    SVECTOR a;
+    SVECTOR b;
+    SVECTOR mid;
+    SVECTOR sc;
+    SVECTOR e;
+    Unk8003BA6C_Data *s = (Unk8003BA6C_Data *)D_801F7540[1]->vals;
+    Unk8004BD7C_T *t = (Unk8004BD7C_T *)D_801F7540[22]->vals;
+    s16 dx;
+    s16 dy;
+    s16 k;
+
+    if ((u32)D_801F7540[22] < 8 || (u32)D_801F7540[1] < 8) {
+        return;
+    }
+    mid.vx = D_800B70E8 >> 1;
+    mid.vy = D_800B71C8 >> 1;
+    mid.vz = 0;
+    if (D_800B6B70 == 4) {
+        if (t->unkAA != 0) {
+            func_8003E8A4((SVECTOR *)t, &sc.vx);
+            if ((D_800B7198 & ~0x1FFF) || D_800B6F30 < 0x20) {
+                sc.vx = mid.vx;
+                sc.vy = mid.vy;
+            }
+        } else {
+            sc.vx = mid.vx;
+            sc.vy = mid.vy;
+        }
+        dx = (sc.vx - q->unk390) / 8;
+        dy = (sc.vy - q->unk392) / 8;
+        if (dx > 12) {
+            dx = 12;
+        }
+        if (dx < -12) {
+            dx = -12;
+        }
+        if (dy > 12) {
+            dy = 12;
+        }
+        if (dy < -12) {
+            dy = -12;
+        }
+        q->unk390 += dx;
+        q->unk392 += dy;
+        e.vx = q->unk390;
+        e.vy = q->unk392;
+        a.vx = e.vx - mid.vx;
+        a.vy = e.vy - mid.vy;
+        a.vz = 0x100;
+        func_80024B8C((Unk8002A35C *)&a, &D_800B67D0, (Unk8002A35C *)&b);
+        D_800B6E90.vy = s->unk2 - b.vy;
+        D_800B6E90.vx = s->unk0 - b.vx;
+        a.vx = -((q->unk394 - mid.vx) << 12) / 6560;
+        a.vy = -q->unk396 + mid.vy;
+        a.vz = q->unk34;
+        func_80026E04(&D_800B6E90, &D_801F9644);
+        ApplyMatrix(&D_801F9644, &a, &D_801C9980);
+        D_800B72E8.vx = D_801C9980.vx;
+        D_800B72E8.vy = D_801C9980.vy;
+        D_800B72E8.vz = D_801C9980.vz;
+        func_80024B8C((Unk8002A35C *)&D_800B72E8, &D_800B67D0, (Unk8002A35C *)&q->unk8);
+    } else {
+        k = q->unk34 * 4;
+        D_800B72E8.vx = (((q->unk36C - mid.vx) * k) >> 12) + mid.vx;
+        D_800B72E8.vy = (((q->unk36E - mid.vy) * k) >> 12) + mid.vy;
+        D_800B72E8.vz = 0x100;
+        func_80024B8C((Unk8002A35C *)&D_800B72E8, (Unk8002A35C *)&mid, (Unk8002A35C *)&D_800B73F8);
+        D_800B6E90.vy = s->unk2 - D_800B73F8.vy;
+        D_800B6E90.vx = s->unk0 - D_800B73F8.vx;
+        a.vx = -((q->unk36C - mid.vx) << 12) / 6560;
+        a.vy = -q->unk36E + mid.vy;
+        a.vz = q->unk34;
+        func_80026E04(&D_800B6E90, &D_801F9644);
+        ApplyMatrix(&D_801F9644, &a, &D_801C9980);
+        D_800B72E8.vx = D_801C9980.vx;
+        D_800B72E8.vy = D_801C9980.vy;
+        D_800B72E8.vz = D_801C9980.vz;
+        func_80024B8C((Unk8002A35C *)&D_800B72E8, &D_800B67D0, (Unk8002A35C *)&q->unk8);
+    }
+}
 
 INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_8004C16C);
 
