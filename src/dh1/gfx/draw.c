@@ -1,4 +1,5 @@
 #include "common.h"
+#include "packed_prim.h"
 #include "psyq/libgpu.h"
 #include "psyq/libgte.h"
 #include "dh1/prim.h"
@@ -41,7 +42,7 @@ typedef struct {
 } Unk8002B674_Prim;
 
 void func_8002B674(Unk8002DB90_Face *f) {
-    Unk8002CE64_Prim *ft = D_800A31C4;
+    PackedFT4 *ft = D_800A31C4;
     Unk8002B674_Prim *gt = gNextPrim;
     Unk8002B674_Prim *gt2 = gt + 1;
     u16 *tex;
@@ -164,7 +165,7 @@ void func_8002B674(Unk8002DB90_Face *f) {
 }
 
 void func_8002BC04(Unk8002DB90_Face *f) {
-    Unk8002CE64_Prim *ft = gNextPrim;
+    PackedFT4 *ft = gNextPrim;
     Unk8002B674_Prim *gt = gNextPrim;
     Unk8002B674_Prim *gt2 = gt + 1;
     u16 *tex;
@@ -306,7 +307,7 @@ void func_8002BC04(Unk8002DB90_Face *f) {
 }
 
 void func_8002C1D4(Unk8002DB90_Face *f) {
-    Unk8002CE64_Prim *ft = D_800A31C4;
+    PackedFT4 *ft = D_800A31C4;
     Unk8002B674_Prim *gt = gNextPrim;
     Unk8002B674_Prim *gt2 = gt + 1;
     u16 *tex;
@@ -430,7 +431,7 @@ void func_8002C1D4(Unk8002DB90_Face *f) {
 }
 
 void func_8002C758(Unk8002DB90_Face *f) {
-    Unk8002CE64_Prim *ft = gNextPrim;
+    PackedFT4 *ft = gNextPrim;
     Unk8002B674_Prim *gt = gNextPrim;
     Unk8002B674_Prim *gt2 = gt + 1;
     u16 *tex;
@@ -573,7 +574,7 @@ void func_8002C758(Unk8002DB90_Face *f) {
 }
 
 void func_8002CD18(Unk8002DB90_Face *f) {
-    Unk8002CE64_Prim *prim = D_800A31C4;
+    PackedFT4 *prim = D_800A31C4;
     u16 *tex;
     u32 *ot;
 
@@ -595,7 +596,7 @@ void func_8002CD18(Unk8002DB90_Face *f) {
 }
 
 void func_8002CE64(Unk8002DB90_Face *f) {
-    Unk8002CE64_Prim *prim = D_800A31C4;
+    PackedFT4 *prim = D_800A31C4;
     u16 *tex;
     u32 *ot;
 
@@ -919,7 +920,7 @@ void func_8002DB90(Unk8002DB90_Face *f) {
 }
 
 void func_8002DCCC(Unk8002DB90_Face *f) {
-    Unk8002CE64_Prim *prim = D_800A30A4;
+    PackedFT4 *prim = D_800A30A4;
     u16 *tex;
     u32 *ot;
     s32 z;
@@ -955,7 +956,7 @@ void func_8002DCCC(Unk8002DB90_Face *f) {
 }
 
 void func_8002DE8C(Unk8002DB90_Face *f) {
-    Unk8002CE64_Prim *prim = gNextPrim;
+    PackedFT4 *prim = gNextPrim;
     u16 *tex;
     u32 *ot;
     s32 z;
@@ -994,7 +995,7 @@ void func_8002DE8C(Unk8002DB90_Face *f) {
 }
 
 void func_8002E050(Unk8002DB90_Face *f) {
-    Unk8002CE64_Prim *prim = D_800A30A4;
+    PackedFT4 *prim = D_800A30A4;
     u16 *tex;
     u32 *ot;
     s32 z;
@@ -1031,7 +1032,7 @@ void func_8002E050(Unk8002DB90_Face *f) {
 }
 
 void func_8002E204(Unk8002DB90_Face *f) {
-    Unk8002CE64_Prim *prim = gNextPrim;
+    PackedFT4 *prim = gNextPrim;
     u16 *tex;
     u32 *ot;
     s32 z;
@@ -1071,7 +1072,7 @@ void func_8002E204(Unk8002DB90_Face *f) {
 }
 
 void func_8002E3BC(Unk8002DB90_Face *f) {
-    Unk8002CE64_Prim *prim = D_800A30A4;
+    PackedFT4 *prim = D_800A30A4;
     u16 *tex;
     u32 *ot;
     s32 z;
@@ -1108,7 +1109,7 @@ void func_8002E3BC(Unk8002DB90_Face *f) {
 }
 
 void func_8002E570(Unk8002DB90_Face *f) {
-    Unk8002CE64_Prim *prim = D_800A30A4;
+    PackedFT4 *prim = D_800A30A4;
     u16 *tex;
     u32 *ot;
     s32 z;
@@ -1338,30 +1339,10 @@ void func_8002EDA8(Unk8002DB90_Face *f) {
     }
 }
 
-typedef struct {
-    u32 tag;
-    u8 r0, g0, b0, code;
-    s32 xy0;
-    u16 uv0;
-    u16 clut;
-    u8 r1, g1, b1, p1;
-    s32 xy1;
-    u16 uv1;
-    u16 tpage;
-    u8 r2, g2, b2, p2;
-    s32 xy2;
-    u16 uv2;
-    u16 pad2;
-    u8 r3, g3, b3, p3;
-    s32 xy3;
-    u16 uv3;
-    u16 pad3;
-} Unk8002EF40_Prim;
-
 void func_8002EF40(Unk8002DB90_Face *f) {
-    Unk8002CE64_Prim *ft = D_800A31C4;
-    Unk8002EF40_Prim *gt = gNextPrim;
-    Unk8002EF40_Prim *gt2 = gt + 1;
+    PackedFT4 *ft = D_800A31C4;
+    PackedGT4 *gt = gNextPrim;
+    PackedGT4 *gt2 = gt + 1;
     u16 *tex;
     VECTOR v;
     s32 sz0, sz1, sz2, sz3;
@@ -1485,7 +1466,7 @@ void func_8002EF40(Unk8002DB90_Face *f) {
 }
 
 void func_8002F4F4(Unk8002DB90_Face *f) {
-    Unk8002CE64_Prim *prim = D_800A30A4;
+    PackedFT4 *prim = D_800A30A4;
     u16 *tex;
     u32 *ot;
     s32 z;
@@ -1522,7 +1503,7 @@ void func_8002F4F4(Unk8002DB90_Face *f) {
 }
 
 void func_8002F6C0(Unk8002DB90_Face *f) {
-    Unk8002CE64_Prim *prim = D_800A30A4;
+    PackedFT4 *prim = D_800A30A4;
     u16 *tex;
     u32 *ot;
     s32 z;
@@ -1560,7 +1541,7 @@ void func_8002F6C0(Unk8002DB90_Face *f) {
 }
 
 void func_8002F894(Unk8002DB90_Face *f) {
-    Unk8002CE64_Prim *prim = D_800A30A4;
+    PackedFT4 *prim = D_800A30A4;
     u16 *tex;
     u32 *ot;
     s32 z;
@@ -1817,7 +1798,7 @@ void func_80030090(Unk80030090 *tri) {
 }
 
 void func_80030154(Unk8002DB90_Face *f) {
-    Unk8002CE64_Prim *ft = gNextPrim;
+    PackedFT4 *ft = gNextPrim;
     Unk8002B674_Prim *gt = gNextPrim;
     Unk8002B674_Prim *gt2 = gt + 1;
     u16 *tex;
@@ -1963,7 +1944,7 @@ void func_80030154(Unk8002DB90_Face *f) {
 }
 
 void func_8003072C(Unk8002DB90_Face *f) {
-    Unk8002CE64_Prim *prim = gNextPrim;
+    PackedFT4 *prim = gNextPrim;
     u16 *tex;
     u32 *ot;
     s32 mid;
@@ -2004,7 +1985,7 @@ void func_8003072C(Unk8002DB90_Face *f) {
 }
 
 void func_800308F8(Unk8002DB90_Face *f) {
-    Unk8002CE64_Prim *ft = D_800A31C4;
+    PackedFT4 *ft = D_800A31C4;
     Unk8002B674_Prim *gt = gNextPrim;
     Unk8002B674_Prim *gt2 = gt + 1;
     u16 *tex;
@@ -2130,7 +2111,7 @@ void func_800308F8(Unk8002DB90_Face *f) {
 }
 
 void func_80030EA4(Unk8002DB90_Face *f) {
-    Unk8002CE64_Prim *prim = D_800A30A4;
+    PackedFT4 *prim = D_800A30A4;
     u16 *tex;
     u32 *ot;
     s32 mid;

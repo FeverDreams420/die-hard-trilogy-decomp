@@ -33,19 +33,6 @@ typedef struct {
 } Unk800B7398;
 
 typedef struct {
-    s16 x, y, z;
-    u8 pad6[2];
-    s32 unk8;
-    s32 unkC;
-    s16 unk10;
-    s16 unk12;
-    s16 unk14;
-    s16 unk16;
-    s16 unk18;
-    s16 unk1A;
-} Unk800462F0_Obj;
-
-typedef struct {
     SVECTOR v[16];
     u8 pad80[0x80];
     u32 len;
@@ -53,19 +40,6 @@ typedef struct {
     s16 unk108[16];
     u8 pad128[0x84];
 } Unk800462F0_Mesh;
-
-typedef struct {
-    s16 unk0;
-    s16 unk2;
-} Unk8003BA6C_Data;
-typedef struct {
-    u8 pad[0x1C];
-    Unk8003BA6C_Data *data;
-    u8 pad20[8];
-    u8 unk28;
-    u8 unk29;
-    u8 unk2A;
-} Unk8003BA6C_Task;
 
 INCLUDE_RODATA("asm/dh2/nonmatchings/map", D_80087F7C);
 
@@ -95,12 +69,6 @@ PathNode *D_800B61FC = D_8009348C;
 INCLUDE_SDATA("asm/dh2/nonmatchings/map", D_800B6200);
 
 INCLUDE_SDATA("asm/dh2/nonmatchings/map", D_800B6214);
-
-typedef struct {
-    s32 unk0;
-    s32 unk4;
-    u8 unk8[0x10];
-} Entry18;
 
 typedef struct {
     char text[32];
@@ -1417,20 +1385,6 @@ typedef struct {
     u32 tag;
     u32 code[2];
 } DR_OFFSET;
-
-typedef struct {
-    u32 tag;
-    u8 r0, g0, b0, code;
-    s16 x0, y0;
-    u8 u0, v0;
-    u16 clut;
-    s16 x1, y1;
-    u8 u1, v1;
-    u16 tpage;
-    s16 x2, y2;
-    u8 u2, v2;
-    u16 pad;
-} POLY_FT3;
 
 extern u16 D_8015EB9E;
 extern TILE D_800934EC;

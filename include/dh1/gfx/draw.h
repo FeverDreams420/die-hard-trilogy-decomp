@@ -7,7 +7,7 @@
 #include "dh1/prim.h"
 
 extern void *gNextPrim;
-extern Unk8002CE64_Prim *D_800A30A4;
+extern PackedFT4 *D_800A30A4;
 extern s32 D_800A326C;
 extern s32 D_800A3394;
 

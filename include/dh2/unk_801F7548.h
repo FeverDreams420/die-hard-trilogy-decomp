@@ -2,7 +2,6 @@
 #define DH2_UNK_801F7548_H
 
 #include "psyq/libgte.h"
-#include "dh2/prim.h"
 #include "task.h"
 
 typedef struct {

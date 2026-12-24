@@ -482,7 +482,7 @@ s32 func_8006A72C(Unk8006A72C *obj, s32 unused) {
 
     do {
         func_80055D9C();
-        D_800A30A4 = (Unk8002CE64_Prim *)obj->buf[gFrameIndex];
+        D_800A30A4 = (PackedFT4 *)obj->buf[gFrameIndex];
         gNextPrim = obj->prims[gFrameIndex];
         drawText(160, 90, D_8007B668, 0x800, 0x400, D_800A2A5C, D_800A2A64);
         drawText(160, 120, D_8007B674, 0x800, 0x400, D_800A2A5C, D_800A2A64);

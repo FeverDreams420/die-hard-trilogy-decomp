@@ -120,7 +120,7 @@ s32 func_8002943C(void) {
 }
 
 void func_80029488(Unk80022D60_Face *f) {
-    Unk8002CE64_Prim *p;
+    PackedFT4 *p;
     u32 *ot;
     u32 *tex;
     s32 xy0;
@@ -165,7 +165,7 @@ void func_80029488(Unk80022D60_Face *f) {
 }
 
 void func_800295B8(Unk80022D60_Face *f) {
-    Unk8002CE64_Prim *p;
+    PackedFT4 *p;
     u32 *ot;
     u32 *tex;
     s32 xy0;

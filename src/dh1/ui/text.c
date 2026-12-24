@@ -1,4 +1,5 @@
 #include "common.h"
+#include "packed_prim.h"
 #include "psyq/libgpu.h"
 #include "psyq/libgte.h"
 #include "dh1/prim.h"
@@ -50,42 +51,6 @@ typedef struct {
     Unk80053864_Face faces[1];
 } Unk80053864_Mesh;
 
-typedef struct {
-    u32 tag;
-    u8 r0, g0, b0, code;
-    s32 xy0;
-    u8 r1, g1, b1, pad1;
-    s32 xy1;
-    u8 r2, g2, b2, pad2;
-    s32 xy2;
-} Unk80053864_G3;
-
-typedef struct {
-    u32 tag;
-    u8 r0, g0, b0, code;
-    s32 xy0;
-    u8 r1, g1, b1, pad1;
-    s32 xy1;
-    u8 r2, g2, b2, pad2;
-    s32 xy2;
-    u8 r3, g3, b3, pad3;
-    s32 xy3;
-} Unk80053864_Prim;
-
-typedef struct {
-    u32 tag;
-    u8 r0, g0, b0, code;
-    s16 x0, y0;
-    u8 u0, v0;
-    u16 clut;
-    s16 x1, y1;
-    u8 u1, v1;
-    u16 tpage;
-    s16 x2, y2;
-    u8 u2, v2;
-    u16 pad1E;
-} Unk80053864_FT3;
-
 s16 drawText(x, y, text, sx, sy, top, bottom)
     s16 x;
     s16 y;
@@ -101,9 +66,9 @@ s16 drawText(x, y, text, sx, sy, top, bottom)
     s32 xy;
     Unk80053864_Mesh *mesh;
     Unk80053864_Face *f;
-    Unk80053864_G3 *g3;
-    Unk80053864_Prim *p;
-    Unk80053864_FT3 *ft;
+    PackedG3 *g3;
+    PackedG4 *p;
+    POLY_FT3 *ft;
     u32 *ot;
     s16 c;
     s32 w;

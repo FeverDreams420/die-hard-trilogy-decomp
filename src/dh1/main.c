@@ -325,8 +325,8 @@ void func_8001ECC8(void) {
 }
 
 void func_8001ED6C(void) {
-    Unk8002CE64_Prim *p0;
-    Unk8002CE64_Prim *p1;
+    PackedFT4 *p0;
+    PackedFT4 *p1;
     s16 i;
 
     D_800A3414 = 0;
@@ -497,12 +497,12 @@ void func_8001F37C(void) {
     PutDispEnv(&gFrameBuffers[gFrameIndex].disp);
     ClearOTagR(gFrameBuffers[gFrameIndex].ot, 0xA00);
     cur = gFrameIndex;
-    n = D_800A30A4 - (Unk8002CE64_Prim *)gFrameBuffers[cur].buf;
+    n = D_800A30A4 - (PackedFT4 *)gFrameBuffers[cur].buf;
     gCurOt = gFrameBuffers[cur].ot;
     if (D_800A33BC < n) {
         D_800A33BC = n;
     }
-    n = D_800A31C4 - (Unk8002CE64_Prim *)gFrameBuffers[cur].unk2874;
+    n = D_800A31C4 - (PackedFT4 *)gFrameBuffers[cur].unk2874;
     if (D_800A33D4 < n) {
         D_800A33D4 = n;
     }
@@ -513,7 +513,7 @@ void func_8001F37C(void) {
     gFrameIndex = cur ^ 1;
     PutDrawEnv(&gFrameBuffers[gFrameIndex].draw);
     DrawOTag(&gFrameBuffers[gFrameIndex].ot[0x9FF]);
-    D_800A30A4 = (Unk8002CE64_Prim *)gFrameBuffers[gFrameIndex].buf;
+    D_800A30A4 = (PackedFT4 *)gFrameBuffers[gFrameIndex].buf;
     D_800A31C4 = gFrameBuffers[gFrameIndex].unk2874;
     gNextPrim = gFrameBuffers[gFrameIndex].prims;
     func_8006B370(0xF2000001);
@@ -533,15 +533,15 @@ void flipFrame(void) {
     gCurOt = gFrameBuffers[gFrameIndex].ot;
     gFrameIndex ^= 1;
     PutDrawEnv(&gFrameBuffers[gFrameIndex].draw);
-    D_800A30A4 = (Unk8002CE64_Prim *)gFrameBuffers[gFrameIndex].buf;
+    D_800A30A4 = (PackedFT4 *)gFrameBuffers[gFrameIndex].buf;
     D_800A31C4 = gFrameBuffers[gFrameIndex].unk2874;
     gNextPrim = gFrameBuffers[gFrameIndex].prims;
     func_8006B370(0xF2000001);
 }
 
 void func_8001F970(void) {
-    D_800A30A4 = (Unk8002CE64_Prim *)gFrameBuffers[0].buf;
-    D_800A31C4 = (Unk8002CE64_Prim *)gFrameBuffers[1].buf;
+    D_800A30A4 = (PackedFT4 *)gFrameBuffers[0].buf;
+    D_800A31C4 = (PackedFT4 *)gFrameBuffers[1].buf;
     for (D_800A301C = 0; D_800A301C < 0x47E; D_800A301C++) {
         setRGB0(D_800A30A4, 0x80, 0x80, 0x80);
         setRGB0(D_800A31C4, 0x80, 0x80, 0x80);
@@ -873,15 +873,10 @@ typedef struct {
     u8 *c[10];
 } Unk8007C394;
 
-typedef struct {
-    u32 tag;
-    u8 r0, g0, b0, code;
-    s16 x0, y0;
-} Unk800209B8_Tile;
 extern Unk8007C394 D_8007C394;
 
 void func_800209B8(void) {
-    Unk800209B8_Tile t;
+    TILE_1 t;
     Unk8007C394 cols = D_8007C394;
     s16 tens = D_800A3514 / 10;
     s16 ones = D_800A3514 % 10;
@@ -909,7 +904,7 @@ void func_800209B8(void) {
 }
 
 void func_80020B90(void) {
-    Unk800209B8_Tile t;
+    TILE_1 t;
     Unk8007C394 cols = D_8007C394;
     s16 tens = D_800A3514 / 10;
     s16 ones = D_800A3514 % 10;

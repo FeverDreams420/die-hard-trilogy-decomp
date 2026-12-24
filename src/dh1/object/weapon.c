@@ -648,7 +648,7 @@ void func_80051AC0(void) {
 
 void func_80051DF8(Unk80022D60_Face *f, SVECTOR *rot, VECTOR *scale) {
     VECTOR pos;
-    Unk8002CE64_Prim *p;
+    PackedFT4 *p;
     Unk80022D60_FT3 *ft;
     u16 *tex;
     s16 mirror;

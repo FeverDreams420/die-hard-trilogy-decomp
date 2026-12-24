@@ -1,4 +1,5 @@
 #include "common.h"
+#include "packed_prim.h"
 #include "psyq/libgpu.h"
 #include "psyq/libgte.h"
 #include "dh1/object.h"
@@ -582,24 +583,11 @@ typedef struct {
     u16 pad;
 } Unk80032FD8_FT3;
 
-typedef struct {
-    u32 tag;
-    u8 r0, g0, b0, code;
-    s32 xy0;
-    s32 xy1;
-    s32 xy2;
-} Unk80032FD8_F3;
-
-typedef struct {
-    u32 tag;
-    u32 code[2];
-} Unk80032FD8_Mode;
-
 void func_80032FD8(void) {
     Unk80032FD8 *e = (Unk80032FD8 *)gCurTask->vals;
     Unk80032FD8_FT3 *ft;
-    Unk80032FD8_F3 *f3;
-    Unk80032FD8_Mode *mode;
+    PackedF3 *f3;
+    DR_MODE *mode;
     u32 *ot;
     s32 tpage;
     u16 clut;

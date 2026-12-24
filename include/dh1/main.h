@@ -30,7 +30,7 @@ extern volatile u16 D_800A30F4[];
 extern s16 D_800A315C;
 extern s16 D_800A319C;
 extern volatile u16 D_800A31A4[];
-extern Unk8002CE64_Prim *D_800A31C4;
+extern PackedFT4 *D_800A31C4;
 extern volatile s32 D_800A31F4;
 extern u8 *D_800A3304;
 extern s16 D_800A3334;

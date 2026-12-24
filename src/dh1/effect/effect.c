@@ -1,4 +1,5 @@
 #include "common.h"
+#include "packed_prim.h"
 #include "psyq/libgpu.h"
 #include "psyq/libgte.h"
 #include "task.h"
@@ -78,26 +79,13 @@ typedef struct {
     s16 unk13C[12];
 } Unk8004ACD4;
 
-typedef struct {
-    u32 tag;
-    u8 r0, g0, b0, code;
-    s16 x0, y0;
-    u16 uv0, clut;
-    s16 x1, y1;
-    u16 uv1, tpage;
-    s16 x2, y2;
-    u16 uv2, pad1E;
-    s16 x3, y3;
-    u16 uv3, pad26;
-} Unk8004A7E8_FT4;
-
 void func_8004A7E8(void) {
     s32 end = (s32)gFrameBuffers[gFrameIndex].unk2874;
     Unk8004ACD4 *d = (Unk8004ACD4 *)gCurTask->vals;
     SVECTOR unused;
     s16 sxy[2];
     s16 done;
-    Unk8004A7E8_FT4 *prim;
+    HalfUvFT4 *prim;
     u16 *tex;
     u32 *ot;
     s32 z;
@@ -215,24 +203,11 @@ void func_8004ACD4(SVECTOR *pos) {
     d->unk60 = 0xFF;
 }
 
-typedef struct {
-    u32 tag;
-    u8 r0, g0, b0, code;
-    s16 x0, y0;
-    u16 uv0, clut;
-    s16 x1, y1;
-    u16 uv1, tpage;
-    s16 x2, y2;
-    u16 uv2, pad1E;
-    s16 x3, y3;
-    u16 uv3, pad26;
-} Unk8004AF54_Prim;
-
 void func_8004AF54(void) {
     Unk8004ACD4 *d = (Unk8004ACD4 *)gCurTask->vals;
     SVECTOR unused;
     s16 sxy[2];
-    Unk8004AF54_Prim *prim;
+    HalfUvFT4 *prim;
     u16 *tex;
     u32 *ot;
     s32 z;
@@ -1233,9 +1208,9 @@ typedef struct {
 void func_8004D650(void) {
     Unk8004D650 *d = (Unk8004D650 *)gCurTask->vals;
     s32 unused[4] = { 0x2000, 0x2000, 0x2000, 0 };
-    Unk8002CE64_Prim *prim;
-    Unk8002CE64_Prim *p;
-    Unk8002CE64_Prim *t;
+    PackedFT4 *prim;
+    PackedFT4 *p;
+    PackedFT4 *t;
     s32 limit;
     Unk8004D650_Piece *e;
     SVECTOR *v;
@@ -2028,7 +2003,7 @@ s16 func_8004F498(Unk8004FA1C *obj, s16 dstep, s16 step, s16 y) {
 
 void func_8004F634(void) {
     Unk8004FA1C *obj = (Unk8004FA1C *)gCurTask->vals;
-    Unk8002CE64_Prim *prim = gNextPrim;
+    PackedFT4 *prim = gNextPrim;
     s32 params[6];
     s16 vol;
     s16 pan;

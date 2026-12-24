@@ -1,4 +1,5 @@
 #include "common.h"
+#include "packed_prim.h"
 #include "psyq/libgpu.h"
 #include "psyq/libgte.h"
 #include "psyq/strings.h"
@@ -571,28 +572,6 @@ typedef struct {
     Unk800620A8_Face faces[1];
 } Unk800620A8_Mesh;
 
-typedef struct {
-    u32 tag;
-    u8 r0, g0, b0, code;
-    s32 xy0;
-    u8 r1, g1, b1, pad1;
-    s32 xy1;
-    u8 r2, g2, b2, pad2;
-    s32 xy2;
-    u8 r3, g3, b3, pad3;
-    s32 xy3;
-} Unk800620A8_Prim;
-
-typedef struct {
-    u32 tag;
-    u8 r0, g0, b0, code;
-    s32 xy0;
-    u8 r1, g1, b1, pad1;
-    s32 xy1;
-    u8 r2, g2, b2, pad2;
-    s32 xy2;
-} Unk800620A8_Tri;
-
 void func_800620A8(pos, arg1, arg2, arg3, arg4)
 SVECTOR *pos;
 s16 arg1;
@@ -610,8 +589,8 @@ s16 arg4;
     VECTOR scale = D_8007B49C;
     Unk800620A8_Mesh *mesh;
     Unk800620A8_Face *f;
-    Unk800620A8_Tri *g3;
-    Unk800620A8_Prim *p;
+    PackedG3 *g3;
+    PackedG4 *p;
     u8 *from;
     u8 *to;
     u32 *ot;

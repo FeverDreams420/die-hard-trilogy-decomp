@@ -1,4 +1,5 @@
 #include "common.h"
+#include "packed_prim.h"
 #include "psyq/libapi.h"
 #include "psyq/libcd.h"
 #include "psyq/libetc.h"
@@ -1906,23 +1907,6 @@ void func_80025E18(void) {
 }
 
 typedef struct {
-    u32 tag;
-    u8 r0, g0, b0, code;
-    s32 xy0;
-    u16 uv0;
-    u16 clut;
-    s32 xy1;
-    u16 uv1;
-    u16 tpage;
-    s32 xy2;
-    u16 uv2;
-    u16 pad1;
-    s32 xy3;
-    u16 uv3;
-    u16 pad2;
-} Unk80030328_Prim;
-
-typedef struct {
     u32 ot[0x400];
     u32 ot2[7];
     u8 *prim;
@@ -1955,7 +1939,7 @@ extern u8 D_801E8C20[];
 extern u32 *D_800B630C;
 extern s16 D_800B645C;
 extern s16 D_800B636C;
-extern Unk80030328_Prim *D_800B5E0C;
+extern PackedFT4 *D_800B5E0C;
 extern struct Task *D_801F80AC[];
 extern void func_80084D78(s32 a);
 void func_80024730(void);
@@ -2008,7 +1992,7 @@ void func_80025E50(void) {
     D_800B630C = D_801988EC[D_800B666C].ot2;
     ClearOTagR(D_800B62CC, 0x400);
     ClearOTagR(D_800B630C, 5);
-    D_800B5E0C = (Unk80030328_Prim *)D_801988EC[D_800B666C].data;
+    D_800B5E0C = (PackedFT4 *)D_801988EC[D_800B666C].data;
     D_800B5E5C = D_800B636C >> 1;
     D_800B5E64 = D_800B645C >> 1;
     D_800B63AC = D_801988EC[D_800B666C].prim;
@@ -3049,23 +3033,6 @@ void func_80029BB8(unsigned short *src) {
     }
 }
 
-typedef struct {
-    u32 tag;
-    u8 r0, g0, b0, code;
-    s16 x0, y0;
-    u8 u0, v0;
-    u16 clut;
-    s16 x1, y1;
-    u8 u1, v1;
-    u16 tpage;
-    s16 x2, y2;
-    u8 u2, v2;
-    u16 pad1;
-    s16 x3, y3;
-    u8 u3, v3;
-    u16 pad2;
-} POLY_FT4;
-
 void func_80029C08(void) {
     POLY_FT4 *p;
     Unk8018CDD4 *t;
@@ -3085,7 +3052,7 @@ void func_80029C08(void) {
             *(u32 *)&p->u1 = *(u32 *)&t->u1;
             *(u16 *)&p->u2 = *(u16 *)&t->u2;
             *(u16 *)&p->u3 = *(u16 *)&t->u3;
-            D_800B5E0C = (Unk80030328_Prim *)(p + 1);
+            D_800B5E0C = (PackedFT4 *)(p + 1);
             AddPrim(D_800B62CC + 5, p);
         }
     }
@@ -3822,7 +3789,7 @@ void func_8002CFF8(s16 *pos, s16 tex, s16 z, s16 size, s16 ang) {
     *(u32 *)&p->u1 = *(u32 *)&t->u1;
     *(u16 *)&p->u2 = *(u16 *)&t->u2;
     *(u16 *)&p->u3 = *(u16 *)&t->u3;
-    D_800B5E0C = (Unk80030328_Prim *)(p + 1);
+    D_800B5E0C = (PackedFT4 *)(p + 1);
     AddPrim(D_800B62CC + z, p);
 }
 
@@ -3863,22 +3830,8 @@ typedef struct {
     u16 clut;
 } Unk80030328_Face;
 
-typedef struct {
-    u32 tag;
-    u8 r0, g0, b0, code;
-    s32 xy0;
-    u16 uv0;
-    u16 clut;
-    s32 xy1;
-    u16 uv1;
-    u16 tpage;
-    s32 xy2;
-    u16 uv2;
-    u16 pad1;
-} Unk800307C0_Prim;
-
 Unk80030328_Face *func_8002D358(u8 n, Unk80030328_Face *f) {
-    Unk80030328_Prim *prim;
+    PackedFT4 *prim;
     u16 *tex;
 
     while (n--) {
@@ -3899,7 +3852,7 @@ Unk80030328_Face *func_8002D358(u8 n, Unk80030328_Face *f) {
 }
 
 Unk80030328_Face *func_8002D4A8(u8 n, Unk80030328_Face *f) {
-    Unk80030328_Prim *prim;
+    PackedFT4 *prim;
     u16 *tex;
 
     while (n--) {
@@ -3919,7 +3872,7 @@ Unk80030328_Face *func_8002D4A8(u8 n, Unk80030328_Face *f) {
 }
 
 void func_8002D5DC(Unk80030328_Face *f) {
-    Unk80030328_Prim *prim;
+    PackedFT4 *prim;
     u16 *tex;
 
     if (RotNclip4(f->v[3], f->v[2], f->v[1], f->v[0], &D_800B5E0C->xy0, &D_800B5E0C->xy1, &D_800B5E0C->xy3, &D_800B5E0C->xy2, &D_800B5CFC, &D_800B61CC, &D_800B642C) > 0) {
@@ -3936,7 +3889,7 @@ void func_8002D5DC(Unk80030328_Face *f) {
 }
 
 void func_8002D6F0(Unk80030328_Face *f) {
-    Unk80030328_Prim *prim;
+    PackedFT4 *prim;
     u16 *tex;
 
     if (RotNclip4(f->v[3], f->v[2], f->v[1], f->v[0], &D_800B5E0C->xy0, &D_800B5E0C->xy1, &D_800B5E0C->xy3, &D_800B5E0C->xy2, &D_800B5CFC, &D_800B61CC, &D_800B642C) > 0 && !(D_800B642C & ~0x1FFF)) {
@@ -3957,7 +3910,7 @@ void func_8002D6F0(Unk80030328_Face *f) {
 }
 
 void func_8002D84C(Unk80030328_Face *f) {
-    Unk80030328_Prim *prim;
+    PackedFT4 *prim;
     u16 *tex;
 
     D_800B61CC = RotTransPers4(f->v[3], f->v[2], f->v[1], f->v[0], &D_800B5E0C->xy0, &D_800B5E0C->xy1, &D_800B5E0C->xy3, &D_800B5E0C->xy2, &D_800B5CFC, &D_800B642C);
@@ -3993,18 +3946,6 @@ u8 func_8002D98C(s32 z) {
     }
     return 0;
 }
-
-typedef struct {
-    u32 tag;
-    u8 r0, g0, b0, code;
-    s16 x0, y0;
-    u8 r1, g1, b1, pad1;
-    s16 x1, y1;
-    u8 r2, g2, b2, pad2;
-    s16 x2, y2;
-    u8 r3, g3, b3, pad3;
-    s16 x3, y3;
-} POLY_G4;
 
 typedef struct {
     SVECTOR *v[4];
@@ -4069,7 +4010,7 @@ void func_8002DA20(Unk8002DA20_Face *f) {
 }
 
 void func_8002DC70(Unk80030328_Face *f) {
-    Unk80030328_Prim *prim;
+    PackedFT4 *prim;
     u16 *tex;
 
     if (RotNclip4(f->v[3], f->v[2], f->v[1], f->v[0], &D_800B5E0C->xy0, &D_800B5E0C->xy1, &D_800B5E0C->xy3, &D_800B5E0C->xy2, &D_800B5CFC, &D_800B61CC, &D_800B642C) > 0) {
@@ -4087,7 +4028,7 @@ void func_8002DC70(Unk80030328_Face *f) {
 }
 
 void func_8002DD90(Unk80030328_Face *f) {
-    Unk80030328_Prim *prim;
+    PackedFT4 *prim;
     u16 *tex;
 
     if (RotNclip4(f->v[0], f->v[1], f->v[2], f->v[3], &D_800B5E0C->xy2, &D_800B5E0C->xy3, &D_800B5E0C->xy1, &D_800B5E0C->xy0, &D_800B5CFC, &D_800B61CC, &D_800B642C) > 0) {
@@ -4105,7 +4046,7 @@ void func_8002DD90(Unk80030328_Face *f) {
 }
 
 void func_8002DEB0(Unk80030328_Face *f) {
-    Unk80030328_Prim *prim;
+    PackedFT4 *prim;
     u16 *tex;
 
     D_800B61CC = RotTransPers4(f->v[3], f->v[2], f->v[1], f->v[0], &D_800B5E0C->xy0, &D_800B5E0C->xy1, &D_800B5E0C->xy3, &D_800B5E0C->xy2, &D_800B5CFC, &D_800B642C);
@@ -4123,7 +4064,7 @@ void func_8002DEB0(Unk80030328_Face *f) {
 INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_8002DFB4);
 
 void func_8002E174(Unk80030328_Face *f) {
-    Unk80030328_Prim *prim;
+    PackedFT4 *prim;
     u16 *tex;
 
     RotTransPers4(f->v[3], f->v[2], f->v[1], f->v[0], &D_800B5E0C->xy0, &D_800B5E0C->xy1, &D_800B5E0C->xy3, &D_800B5E0C->xy2, &D_800B5CFC, &D_800B642C);
@@ -4139,7 +4080,7 @@ void func_8002E174(Unk80030328_Face *f) {
 }
 
 void func_8002E26C(Unk80030328_Face *f) {
-    Unk80030328_Prim *prim;
+    PackedFT4 *prim;
     u16 *tex;
 
     if (RotNclip4(f->v[3], f->v[2], f->v[1], f->v[0], &D_800B5E0C->xy0, &D_800B5E0C->xy1, &D_800B5E0C->xy3, &D_800B5E0C->xy2, &D_800B5CFC, &D_800B61CC, &D_800B642C) > 0) {
@@ -4155,7 +4096,7 @@ void func_8002E26C(Unk80030328_Face *f) {
 }
 
 void func_8002E368(Unk80030328_Face *f) {
-    Unk800307C0_Prim *prim = D_800B63AC;
+    PackedFT3 *prim = D_800B63AC;
     u16 *tex;
 
     if (RotNclip3(f->v[2], f->v[1], f->v[0], &prim->xy0, &prim->xy1, &prim->xy2, &D_800B5CFC, &D_800B61CC, &D_800B642C) > 0) {
@@ -4171,7 +4112,7 @@ void func_8002E368(Unk80030328_Face *f) {
 }
 
 void func_8002E454(Unk80030328_Face *f) {
-    Unk80030328_Prim *prim;
+    PackedFT4 *prim;
     u16 *tex;
 
     RotTransPers4(f->v[3], f->v[2], f->v[1], f->v[0], &D_800B5E0C->xy0, &D_800B5E0C->xy1, &D_800B5E0C->xy3, &D_800B5E0C->xy2, &D_800B5CFC, &D_800B642C);
@@ -4187,7 +4128,7 @@ void func_8002E454(Unk80030328_Face *f) {
 }
 
 void func_8002E54C(Unk80030328_Face *f) {
-    Unk80030328_Prim *prim;
+    PackedFT4 *prim;
     u16 *tex;
 
     RotTransPers4(f->v[3], f->v[2], f->v[1], f->v[0], &D_800B5E0C->xy0, &D_800B5E0C->xy1, &D_800B5E0C->xy3, &D_800B5E0C->xy2, &D_800B5CFC, &D_800B642C);
@@ -4203,7 +4144,7 @@ void func_8002E54C(Unk80030328_Face *f) {
 }
 
 void func_8002E644(Unk80030328_Face *f) {
-    Unk80030328_Prim *prim;
+    PackedFT4 *prim;
     u16 *tex;
 
     if (RotNclip4(f->v[3], f->v[2], f->v[1], f->v[0], &D_800B5E0C->xy0, &D_800B5E0C->xy1, &D_800B5E0C->xy3, &D_800B5E0C->xy2, &D_800B5CFC, &D_800B61CC, &D_800B642C) > 0) {
@@ -4220,8 +4161,8 @@ void func_8002E644(Unk80030328_Face *f) {
 }
 
 void func_8002E750(Unk80030328_Face *f) {
-    Unk800307C0_Prim *prim = D_800B63AC;
-    Unk800307C0_Prim *start = prim;
+    PackedFT3 *prim = D_800B63AC;
+    PackedFT3 *start = prim;
     u16 *tex;
 
     if ((u8 *)prim - D_800B6334 > 0xD7DFU) {
@@ -4241,8 +4182,8 @@ void func_8002E750(Unk80030328_Face *f) {
 }
 
 void func_8002E864(Unk80030328_Face *f) {
-    Unk800307C0_Prim *prim = D_800B63AC;
-    Unk800307C0_Prim *start = prim;
+    PackedFT3 *prim = D_800B63AC;
+    PackedFT3 *start = prim;
     u16 *tex;
 
     if ((u8 *)prim - D_800B6334 > 0xD7DFU) {
@@ -4263,8 +4204,8 @@ void func_8002E864(Unk80030328_Face *f) {
 }
 
 void func_8002E988(Unk80030328_Face *f) {
-    Unk800307C0_Prim *prim = D_800B63AC;
-    Unk800307C0_Prim *start = prim;
+    PackedFT3 *prim = D_800B63AC;
+    PackedFT3 *start = prim;
     u16 *tex;
 
     if ((u8 *)prim - D_800B6334 > 0xD7DFU) {
@@ -4285,8 +4226,8 @@ void func_8002E988(Unk80030328_Face *f) {
 }
 
 void func_8002EAAC(Unk80030328_Face *f) {
-    Unk800307C0_Prim *prim = D_800B63AC;
-    Unk800307C0_Prim *start = prim;
+    PackedFT3 *prim = D_800B63AC;
+    PackedFT3 *start = prim;
     u16 *tex;
 
     if ((u8 *)prim - D_800B6334 > 0xD7DFU) {
@@ -4307,7 +4248,7 @@ void func_8002EAAC(Unk80030328_Face *f) {
 }
 
 void func_8002EBD0(Unk80030328_Face *f) {
-    Unk80030328_Prim *prim;
+    PackedFT4 *prim;
     u16 *tex;
 
     D_800B61CC = RotTransPers4(f->v[0], f->v[1], f->v[2], f->v[3], &D_800B5E0C->xy2, &D_800B5E0C->xy3, &D_800B5E0C->xy1, &D_800B5E0C->xy0, &D_800B5CFC, &D_800B642C);
@@ -4323,10 +4264,6 @@ void func_8002EBD0(Unk80030328_Face *f) {
 }
 
 extern s32 D_800B64F4;
-typedef struct {
-    s16 vx, vy;
-} DVECTOR;
-
 extern DVECTOR D_800B5710;
 extern DVECTOR D_800B5714;
 
@@ -4394,7 +4331,7 @@ void func_8002EDE4(Unk80030328_Face *f) {
     p->uv1 = *(u32 *)&tex[2];
     p->uv2 = tex[4];
     p->uv3 = tex[5];
-    D_800B5E0C = (Unk80030328_Prim *)(p + 1);
+    D_800B5E0C = (PackedFT4 *)(p + 1);
     AddPrim(D_800B62CC + 0x3FC, p);
 }
 
@@ -4403,7 +4340,7 @@ INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_8002F038);
 INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_8002F748);
 
 void func_8002F9B0(Unk80030328_Face *f) {
-    Unk80030328_Prim *prim;
+    PackedFT4 *prim;
     u16 *tex;
 
     D_800B61CC = RotTransPers4(f->v[3], f->v[2], f->v[1], f->v[0], &D_800B5E0C->xy0, &D_800B5E0C->xy1, &D_800B5E0C->xy3, &D_800B5E0C->xy2, &D_800B5CFC, &D_800B642C);
@@ -4419,7 +4356,7 @@ void func_8002F9B0(Unk80030328_Face *f) {
 }
 
 void func_8002FAB0(Unk80030328_Face *f) {
-    Unk80030328_Prim *prim;
+    PackedFT4 *prim;
     u16 *tex;
 
     RotTransPers4(f->v[3], f->v[2], f->v[1], f->v[0], &D_800B5E0C->xy0, &D_800B5E0C->xy1, &D_800B5E0C->xy3, &D_800B5E0C->xy2, &D_800B5CFC, &D_800B642C);
@@ -4435,7 +4372,7 @@ void func_8002FAB0(Unk80030328_Face *f) {
 }
 
 void func_8002FBA8(Unk80030328_Face *f) {
-    Unk80030328_Prim *prim;
+    PackedFT4 *prim;
     u16 *tex;
 
     D_800B61CC = RotTransPers4(f->v[3], f->v[2], f->v[1], f->v[0], &D_800B5E0C->xy0, &D_800B5E0C->xy1, &D_800B5E0C->xy3, &D_800B5E0C->xy2, &D_800B5CFC, &D_800B642C);
@@ -4451,8 +4388,8 @@ void func_8002FBA8(Unk80030328_Face *f) {
 }
 
 void func_8002FCA8(Unk80030328_Face *f) {
-    Unk800307C0_Prim *prim = D_800B63AC;
-    Unk800307C0_Prim *start = prim;
+    PackedFT3 *prim = D_800B63AC;
+    PackedFT3 *start = prim;
     u16 *tex;
 
     if ((u8 *)prim - D_800B6334 > 0xD7DFU) {
@@ -4472,7 +4409,7 @@ void func_8002FCA8(Unk80030328_Face *f) {
 }
 
 void func_8002FDBC(Unk80030328_Face *f) {
-    Unk80030328_Prim *prim;
+    PackedFT4 *prim;
     u16 *tex;
 
     RotTransPers4(f->v[3], f->v[2], f->v[1], f->v[0], &D_800B5E0C->xy0, &D_800B5E0C->xy1, &D_800B5E0C->xy3, &D_800B5E0C->xy2, &D_800B5CFC, &D_800B642C);
@@ -4488,8 +4425,8 @@ void func_8002FDBC(Unk80030328_Face *f) {
 }
 
 void func_8002FEB4(Unk80030328_Face *f) {
-    Unk800307C0_Prim *prim = D_800B63AC;
-    Unk800307C0_Prim *start = prim;
+    PackedFT3 *prim = D_800B63AC;
+    PackedFT3 *start = prim;
     u16 *tex;
 
     if ((u8 *)prim - D_800B6334 > 0xD7DFU) {
@@ -4510,8 +4447,8 @@ void func_8002FEB4(Unk80030328_Face *f) {
 }
 
 void func_8002FFD8(Unk80030328_Face *f) {
-    Unk800307C0_Prim *prim = D_800B63AC;
-    Unk800307C0_Prim *start = prim;
+    PackedFT3 *prim = D_800B63AC;
+    PackedFT3 *start = prim;
     u16 *tex;
 
     if ((u8 *)prim - D_800B6334 > 0xD7DFU) {
@@ -4532,8 +4469,8 @@ void func_8002FFD8(Unk80030328_Face *f) {
 }
 
 void func_800300FC(Unk80030328_Face *f) {
-    Unk800307C0_Prim *prim = D_800B63AC;
-    Unk800307C0_Prim *start = prim;
+    PackedFT3 *prim = D_800B63AC;
+    PackedFT3 *start = prim;
     u16 *tex;
 
     if ((u8 *)prim - D_800B6334 > 0xD7DFU) {
@@ -4554,7 +4491,7 @@ void func_800300FC(Unk80030328_Face *f) {
 }
 
 void func_80030220(Unk80030328_Face *f) {
-    Unk80030328_Prim *prim;
+    PackedFT4 *prim;
     u16 *tex;
 
     D_800B61CC = RotTransPers4(f->v[3], f->v[2], f->v[1], f->v[0], &D_800B5E0C->xy0, &D_800B5E0C->xy1, &D_800B5E0C->xy3, &D_800B5E0C->xy2, &D_800B5CFC, &D_800B642C);
@@ -4571,8 +4508,8 @@ void func_80030220(Unk80030328_Face *f) {
 }
 
 void func_80030328(Unk80030328_Face *f) {
-    Unk80030328_Prim *prim = D_800B63AC;
-    Unk80030328_Prim *q = D_800B5E0C;
+    PackedFT4 *prim = D_800B63AC;
+    PackedFT4 *q = D_800B5E0C;
     u16 *tex;
 
     D_800B61CC = RotTransPers4(f->v[3], f->v[2], f->v[1], f->v[0], &q->xy0, &q->xy1, &q->xy3, &q->xy2, &D_800B5CFC, &D_800B642C);
@@ -4590,8 +4527,8 @@ void func_80030328(Unk80030328_Face *f) {
 }
 
 void func_80030464(Unk80030328_Face *f) {
-    Unk80030328_Prim *prim = D_800B63AC;
-    Unk80030328_Prim *q = D_800B5E0C;
+    PackedFT4 *prim = D_800B63AC;
+    PackedFT4 *q = D_800B5E0C;
     u16 *tex;
 
     if (RotNclip4(f->v[3], f->v[2], f->v[1], f->v[0], &q->xy0, &q->xy1, &q->xy3, &q->xy2, &D_800B5CFC, &D_800B61CC, &D_800B642C) > 0) {
@@ -4610,7 +4547,7 @@ void func_80030464(Unk80030328_Face *f) {
 }
 
 void func_800305A8(Unk80030328_Face *f) {
-    Unk800307C0_Prim *prim = D_800B63AC;
+    PackedFT3 *prim = D_800B63AC;
     u16 *tex;
 
     D_800B61CC = RotTransPers3(f->v[2], f->v[1], f->v[0], &prim->xy0, &prim->xy1, &prim->xy2, &D_800B5CFC, &D_800B642C);
@@ -4626,7 +4563,7 @@ void func_800305A8(Unk80030328_Face *f) {
 }
 
 void func_800306B0(Unk80030328_Face *f) {
-    Unk800307C0_Prim *prim = D_800B63AC;
+    PackedFT3 *prim = D_800B63AC;
     u16 *tex;
 
     if (RotNclip3(f->v[2], f->v[1], f->v[0], &prim->xy0, &prim->xy1, &prim->xy2, &D_800B5CFC, &D_800B61CC, &D_800B642C) > 0) {
@@ -4643,7 +4580,7 @@ void func_800306B0(Unk80030328_Face *f) {
 }
 
 void func_800307C0(Unk80030328_Face *f) {
-    Unk800307C0_Prim *prim = D_800B63AC;
+    PackedFT3 *prim = D_800B63AC;
     u16 *tex;
 
     D_800B61CC = RotTransPers3(f->v[2], f->v[1], f->v[0], &prim->xy0, &prim->xy1, &prim->xy2, &D_800B5CFC, &D_800B642C);
@@ -4660,7 +4597,7 @@ void func_800307C0(Unk80030328_Face *f) {
 }
 
 void func_800308D4(Unk80030328_Face *f) {
-    Unk800307C0_Prim *prim = D_800B63AC;
+    PackedFT3 *prim = D_800B63AC;
     u16 *tex;
 
     if (RotNclip3(f->v[2], f->v[1], f->v[0], &prim->xy0, &prim->xy1, &prim->xy2, &D_800B5CFC, &D_800B61CC, &D_800B642C) > 0) {
@@ -4678,7 +4615,7 @@ void func_800308D4(Unk80030328_Face *f) {
 }
 
 void func_800309F0(Unk80030328_Face *f) {
-    Unk800307C0_Prim *prim = D_800B63AC;
+    PackedFT3 *prim = D_800B63AC;
     u16 *tex;
 
     if (RotNclip3(f->v[2], f->v[1], f->v[0], &prim->xy0, &prim->xy1, &prim->xy2, &D_800B5CFC, &D_800B61CC, &D_800B642C) > 0) {
@@ -4695,7 +4632,7 @@ void func_800309F0(Unk80030328_Face *f) {
 }
 
 void func_80030B00(Unk80030328_Face *f) {
-    Unk800307C0_Prim *prim = D_800B63AC;
+    PackedFT3 *prim = D_800B63AC;
     u16 *tex;
 
     D_800B61CC = RotTransPers3(f->v[0], f->v[1], f->v[2], &prim->xy0, &prim->xy1, &prim->xy2, &D_800B5CFC, &D_800B642C);
@@ -4711,8 +4648,8 @@ void func_80030B00(Unk80030328_Face *f) {
 }
 
 void func_80030C0C(Unk80030328_Face *f) {
-    Unk80030328_Prim *prim = D_800B63AC;
-    Unk80030328_Prim *q = D_800B5E0C;
+    PackedFT4 *prim = D_800B63AC;
+    PackedFT4 *q = D_800B5E0C;
     u16 *tex;
 
     D_800B61CC = RotTransPers4(f->v[0], f->v[1], f->v[2], f->v[3], &q->xy2, &q->xy3, &q->xy1, &q->xy0, &D_800B5CFC, &D_800B642C);
@@ -4729,8 +4666,8 @@ void func_80030C0C(Unk80030328_Face *f) {
 }
 
 void func_80030D40(Unk80030328_Face *f) {
-    Unk80030328_Prim *prim = D_800B63AC;
-    Unk80030328_Prim *q = D_800B5E0C;
+    PackedFT4 *prim = D_800B63AC;
+    PackedFT4 *q = D_800B5E0C;
     u16 *tex;
 
     if (RotNclip4(f->v[0], f->v[1], f->v[2], f->v[3], &q->xy2, &q->xy3, &q->xy1, &q->xy0, &D_800B5CFC, &D_800B61CC, &D_800B642C) > 0) {
@@ -4748,8 +4685,8 @@ void func_80030D40(Unk80030328_Face *f) {
 }
 
 void func_80030E78(Unk80030328_Face *f) {
-    Unk80030328_Prim *prim = D_800B63AC;
-    Unk80030328_Prim *q = D_800B5E0C;
+    PackedFT4 *prim = D_800B63AC;
+    PackedFT4 *q = D_800B5E0C;
     u16 *tex;
 
     D_800B61CC = RotTransPers4(f->v[0], f->v[1], f->v[2], f->v[3], &q->xy2, &q->xy3, &q->xy1, &q->xy0, &D_800B5CFC, &D_800B642C);
@@ -4767,8 +4704,8 @@ void func_80030E78(Unk80030328_Face *f) {
 }
 
 void func_80030FB4(Unk80030328_Face *f) {
-    Unk80030328_Prim *prim = D_800B63AC;
-    Unk80030328_Prim *q = D_800B5E0C;
+    PackedFT4 *prim = D_800B63AC;
+    PackedFT4 *q = D_800B5E0C;
     u16 *tex;
 
     if (RotNclip4(f->v[0], f->v[1], f->v[2], f->v[3], &q->xy2, &q->xy3, &q->xy1, &q->xy0, &D_800B5CFC, &D_800B61CC, &D_800B642C) > 0) {
@@ -4787,7 +4724,7 @@ void func_80030FB4(Unk80030328_Face *f) {
 }
 
 void func_800310F8(Unk80030328_Face *f) {
-    Unk800307C0_Prim *prim = D_800B63AC;
+    PackedFT3 *prim = D_800B63AC;
     u16 *tex;
 
     D_800B61CC = RotTransPers3(f->v[0], f->v[1], f->v[2], &prim->xy0, &prim->xy1, &prim->xy2, &D_800B5CFC, &D_800B642C);
@@ -4803,7 +4740,7 @@ void func_800310F8(Unk80030328_Face *f) {
 }
 
 void func_80031200(Unk80030328_Face *f) {
-    Unk800307C0_Prim *prim = D_800B63AC;
+    PackedFT3 *prim = D_800B63AC;
     u16 *tex;
 
     if (RotNclip3(f->v[0], f->v[1], f->v[2], &prim->xy0, &prim->xy1, &prim->xy2, &D_800B5CFC, &D_800B61CC, &D_800B642C) > 0) {
@@ -4820,7 +4757,7 @@ void func_80031200(Unk80030328_Face *f) {
 }
 
 void func_80031310(Unk80030328_Face *f) {
-    Unk800307C0_Prim *prim = D_800B63AC;
+    PackedFT3 *prim = D_800B63AC;
     u16 *tex;
 
     D_800B61CC = RotTransPers3(f->v[0], f->v[1], f->v[2], &prim->xy0, &prim->xy1, &prim->xy2, &D_800B5CFC, &D_800B642C);
@@ -4837,7 +4774,7 @@ void func_80031310(Unk80030328_Face *f) {
 }
 
 void func_80031424(Unk80030328_Face *f) {
-    Unk800307C0_Prim *prim = D_800B63AC;
+    PackedFT3 *prim = D_800B63AC;
     u16 *tex;
 
     if (RotNclip3(f->v[0], f->v[1], f->v[2], &prim->xy0, &prim->xy1, &prim->xy2, &D_800B5CFC, &D_800B61CC, &D_800B642C) > 0) {
@@ -4862,7 +4799,7 @@ extern s16 D_800B5696;
 extern s16 D_800B5694;
 
 void func_80031548(Unk80030328_Face *f) {
-    Unk80030328_Prim *prim;
+    PackedFT4 *prim;
     u16 *tex;
 
     if (RotNclip4(f->v[3], f->v[2], f->v[1], f->v[0], &D_800B5E0C->xy0, &D_800B5E0C->xy1, &D_800B5E0C->xy3, &D_800B5E0C->xy2, &D_800B5CFC, &D_800B61CC, &D_800B642C) > 0) {
@@ -4879,7 +4816,7 @@ void func_80031548(Unk80030328_Face *f) {
 }
 
 void func_80031674(Unk80030328_Face *f) {
-    Unk80030328_Prim *prim;
+    PackedFT4 *prim;
     u16 *tex;
 
     if (RotNclip4(f->v[3], f->v[2], f->v[1], f->v[0], &D_800B5E0C->xy0, &D_800B5E0C->xy1, &D_800B5E0C->xy3, &D_800B5E0C->xy2, &D_800B5CFC, &D_800B61CC, &D_800B642C) > 0) {
@@ -4896,7 +4833,7 @@ void func_80031674(Unk80030328_Face *f) {
 }
 
 void func_800317A8(Unk80030328_Face *f) {
-    Unk80030328_Prim *prim;
+    PackedFT4 *prim;
     u16 *tex;
 
     if (RotNclip4(f->v[3], f->v[2], f->v[1], f->v[0], &D_800B5E0C->xy0, &D_800B5E0C->xy1, &D_800B5E0C->xy3, &D_800B5E0C->xy2, &D_800B5CFC, &D_800B61CC, &D_800B642C) > 0) {
@@ -4913,7 +4850,7 @@ void func_800317A8(Unk80030328_Face *f) {
 }
 
 void func_800318D4(Unk80030328_Face *f) {
-    Unk80030328_Prim *prim;
+    PackedFT4 *prim;
     u16 *tex;
 
     if (RotNclip4(f->v[3], f->v[2], f->v[1], f->v[0], &D_800B5E0C->xy0, &D_800B5E0C->xy1, &D_800B5E0C->xy3, &D_800B5E0C->xy2, &D_800B5CFC, &D_800B61CC, &D_800B642C) > 0) {
@@ -4938,7 +4875,7 @@ INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_80032070);
 INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_80032354);
 
 Unk80030328_Face *func_80032638(u8 n, Unk80030328_Face *f) {
-    Unk80030328_Prim *prim;
+    PackedFT4 *prim;
     u16 *tex;
 
     while (n--) {
@@ -4959,7 +4896,7 @@ Unk80030328_Face *func_80032638(u8 n, Unk80030328_Face *f) {
 }
 
 Unk80030328_Face *func_800327CC(u8 n, Unk80030328_Face *f) {
-    Unk80030328_Prim *prim;
+    PackedFT4 *prim;
     u16 *tex;
 
     while (n--) {
@@ -4983,7 +4920,7 @@ Unk80030328_Face *func_800327CC(u8 n, Unk80030328_Face *f) {
 }
 
 void func_8003295C(Unk80030328_Face *f) {
-    Unk80030328_Prim *prim;
+    PackedFT4 *prim;
     u16 *tex;
 
     if (RotNclip4(f->v[3], f->v[2], f->v[1], f->v[0], &D_800B5E0C->xy0, &D_800B5E0C->xy1, &D_800B5E0C->xy3, &D_800B5E0C->xy2, &D_800B5CFC, &D_800B61CC, &D_800B642C) > 0 && D_800B61CC >= 0x20 && D_800B61CC < 0x1771 && !(D_800B642C & ~0x1FFF)) {
@@ -5003,7 +4940,7 @@ void func_80032AB8(void) {
 }
 
 void func_80032AC0(Unk80030328_Face *f) {
-    Unk80030328_Prim *prim;
+    PackedFT4 *prim;
     u16 *tex;
 
     if (RotNclip4(f->v[3], f->v[2], f->v[1], f->v[0], &D_800B5E0C->xy0, &D_800B5E0C->xy1, &D_800B5E0C->xy3, &D_800B5E0C->xy2, &D_800B5CFC, &D_800B61CC, &D_800B642C) > 0 && D_800B61CC >= 0x20 && D_800B61CC < 0x1771 && !(D_800B642C & ~0x1FFF)) {
@@ -5021,7 +4958,7 @@ void func_80032AC0(Unk80030328_Face *f) {
 }
 
 void func_80032C28(Unk80030328_Face *f) {
-    Unk80030328_Prim *prim;
+    PackedFT4 *prim;
     u16 *tex;
 
     D_800B61CC = RotTransPers4(f->v[3], f->v[2], f->v[1], f->v[0], &D_800B5E0C->xy0, &D_800B5E0C->xy1, &D_800B5E0C->xy3, &D_800B5E0C->xy2, &D_800B5CFC, &D_800B642C);
@@ -5039,7 +4976,7 @@ void func_80032C28(Unk80030328_Face *f) {
 }
 
 void func_80032D70(Unk80030328_Face *f) {
-    Unk80030328_Prim *prim;
+    PackedFT4 *prim;
     u16 *tex;
 
     D_800B61CC = RotTransPers4(f->v[3], f->v[2], f->v[1], f->v[0], &D_800B5E0C->xy0, &D_800B5E0C->xy1, &D_800B5E0C->xy3, &D_800B5E0C->xy2, &D_800B5CFC, &D_800B642C) + 0x12C;
@@ -5057,7 +4994,7 @@ void func_80032D70(Unk80030328_Face *f) {
 }
 
 void func_80032EB8(Unk80030328_Face *f) {
-    Unk80030328_Prim *prim;
+    PackedFT4 *prim;
     u16 *tex;
 
     D_800B61CC = RotTransPers4(f->v[3], f->v[2], f->v[1], f->v[0], &D_800B5E0C->xy0, &D_800B5E0C->xy1, &D_800B5E0C->xy3, &D_800B5E0C->xy2, &D_800B5CFC, &D_800B642C) + 0x12C;
@@ -5076,8 +5013,8 @@ void func_80032EB8(Unk80030328_Face *f) {
 }
 
 void func_8003300C(Unk80030328_Face *f) {
-    Unk800307C0_Prim *prim = D_800B63AC;
-    Unk800307C0_Prim *start = prim;
+    PackedFT3 *prim = D_800B63AC;
+    PackedFT3 *start = prim;
     u16 *tex;
 
     if ((u8 *)prim - D_800B6334 > 0xD7DFU) {
@@ -5098,8 +5035,8 @@ void func_8003300C(Unk80030328_Face *f) {
 }
 
 void func_80033190(Unk80030328_Face *f) {
-    Unk800307C0_Prim *prim = D_800B63AC;
-    Unk800307C0_Prim *start = prim;
+    PackedFT3 *prim = D_800B63AC;
+    PackedFT3 *start = prim;
     u16 *tex;
 
     if ((u8 *)prim - D_800B6334 > 0xD7DFU) {
@@ -5121,8 +5058,8 @@ void func_80033190(Unk80030328_Face *f) {
 }
 
 void func_80033300(Unk80030328_Face *f) {
-    Unk800307C0_Prim *prim = D_800B63AC;
-    Unk800307C0_Prim *start = prim;
+    PackedFT3 *prim = D_800B63AC;
+    PackedFT3 *start = prim;
     u16 *tex;
 
     if ((u8 *)prim - D_800B6334 > 0xD7DFU) {
@@ -5143,27 +5080,13 @@ void func_80033300(Unk80030328_Face *f) {
     }
 }
 
-typedef struct {
-    u32 tag;
-    u8 r0, g0, b0, code;
-    s16 x0, y0;
-    u16 uv0;
-    u16 clut;
-    s16 x1, y1;
-    u16 uv1;
-    u16 tpage;
-    s16 x2, y2;
-    u16 uv2;
-    u16 pad1;
-} Unk80036008_Prim;
-
 void func_800358C0(s32 *xy, VECTOR *v);
-s16 func_8004ED7C(Unk80030328_Prim *p);
+s16 func_8004ED7C(PackedFT4 *p);
 void func_80035540(POLY_FT4 *p, POLY_FT4 *q);
 
 void func_80033470(Unk80030328_Face *f) {
-    Unk80030328_Prim *prim;
-    Unk80036008_Prim *t;
+    PackedFT4 *prim;
+    HalfUvFT3 *t;
     u16 *tex;
     VECTOR v0;
     VECTOR v1;
@@ -5222,8 +5145,8 @@ void func_80033470(Unk80030328_Face *f) {
 }
 
 void func_800337E4(Unk80030328_Face *f) {
-    Unk80030328_Prim *prim;
-    Unk80036008_Prim *t;
+    PackedFT4 *prim;
+    HalfUvFT3 *t;
     u16 *tex;
     VECTOR v0;
     VECTOR v1;
@@ -5281,8 +5204,8 @@ void func_800337E4(Unk80030328_Face *f) {
 }
 
 void func_80033B50(Unk80030328_Face *f) {
-    Unk80030328_Prim *prim;
-    Unk80036008_Prim *t;
+    PackedFT4 *prim;
+    HalfUvFT3 *t;
     u16 *tex;
     VECTOR v0;
     VECTOR v1;
@@ -5342,8 +5265,8 @@ void func_80033B50(Unk80030328_Face *f) {
 }
 
 void func_80033ECC(Unk80030328_Face *f) {
-    Unk80030328_Prim *prim;
-    Unk80036008_Prim *t;
+    PackedFT4 *prim;
+    HalfUvFT3 *t;
     u16 *tex;
     VECTOR v0;
     VECTOR v1;
@@ -5401,31 +5324,11 @@ void func_80033ECC(Unk80030328_Face *f) {
     }
 }
 
-typedef struct {
-    u32 tag;
-    u8 r0, g0, b0, code;
-    s32 xy0;
-    u16 uv0;
-    u16 clut;
-    u8 r1, g1, b1, p1;
-    s32 xy1;
-    u16 uv1;
-    u16 tpage;
-    u8 r2, g2, b2, p2;
-    s32 xy2;
-    u16 uv2;
-    u16 pad2;
-    u8 r3, g3, b3, p3;
-    s32 xy3;
-    u16 uv3;
-    u16 pad3;
-} Unk80034240_Prim;
-
 extern void SetPolyGT4(void *p);
 
 void func_80034240(Unk80030328_Face *f) {
-    Unk80034240_Prim *prim = D_800B63AC;
-    Unk80034240_Prim *start = prim;
+    PackedGT4 *prim = D_800B63AC;
+    PackedGT4 *start = prim;
     u16 *tex;
 
     if ((u8 *)prim - D_800B6334 > 0xD7CBU) {
@@ -5463,7 +5366,7 @@ void func_80034240(Unk80030328_Face *f) {
 }
 
 void func_80034414(Unk80030328_Face *f) {
-    Unk80036008_Prim *prim = D_800B63AC;
+    HalfUvFT3 *prim = D_800B63AC;
     u16 *tex;
     VECTOR v0;
     VECTOR v1;
@@ -5541,7 +5444,7 @@ void func_80034414(Unk80030328_Face *f) {
 }
 
 void func_80034768(Unk80030328_Face *f) {
-    Unk80036008_Prim *prim = D_800B63AC;
+    HalfUvFT3 *prim = D_800B63AC;
     u16 *tex;
     VECTOR v0;
     VECTOR v1;
@@ -5621,7 +5524,7 @@ void func_80034768(Unk80030328_Face *f) {
 }
 
 void func_80034AC8(Unk80030328_Face *f) {
-    Unk80036008_Prim *prim = D_800B63AC;
+    HalfUvFT3 *prim = D_800B63AC;
     u16 *tex;
     VECTOR v0;
     VECTOR v1;
@@ -5702,8 +5605,8 @@ void func_80034AC8(Unk80030328_Face *f) {
 s32 func_800857A8(s32 xy0, s32 xy1, s32 xy2);
 
 void func_80034E24(Unk80030328_Face *f) {
-    Unk80030328_Prim *prim;
-    Unk80036008_Prim *t;
+    PackedFT4 *prim;
+    HalfUvFT3 *t;
     u16 *tex;
     VECTOR v0;
     VECTOR v1;
@@ -5767,8 +5670,8 @@ void func_80034E24(Unk80030328_Face *f) {
 }
 
 void func_800351E8(Unk80030328_Face *f) {
-    Unk80030328_Prim *prim;
-    Unk80036008_Prim *t;
+    PackedFT4 *prim;
+    HalfUvFT3 *t;
     u16 *tex;
     VECTOR v0;
     VECTOR v1;
@@ -5905,7 +5808,7 @@ void func_800358C0(s32 *xy, VECTOR *v) {
 }
 
 void func_800359E4(Unk80030328_Face *f) {
-    Unk80036008_Prim *prim = D_800B63AC;
+    HalfUvFT3 *prim = D_800B63AC;
     u16 *tex;
     VECTOR v0;
     VECTOR v1;
@@ -5980,7 +5883,7 @@ void func_800359E4(Unk80030328_Face *f) {
 }
 
 void func_80035CF0(Unk80030328_Face *f) {
-    Unk80036008_Prim *prim = D_800B63AC;
+    HalfUvFT3 *prim = D_800B63AC;
     u16 *tex;
     VECTOR v0;
     VECTOR v1;
@@ -6057,7 +5960,7 @@ void func_80035CF0(Unk80030328_Face *f) {
 }
 
 void func_80036008(Unk80030328_Face *f) {
-    Unk80036008_Prim *prim = D_800B63AC;
+    HalfUvFT3 *prim = D_800B63AC;
     u16 *tex;
     VECTOR v0;
     VECTOR v1;
@@ -6128,7 +6031,7 @@ void func_80036008(Unk80030328_Face *f) {
 }
 
 void func_800362D4(Unk80030328_Face *f) {
-    Unk80036008_Prim *prim = D_800B63AC;
+    HalfUvFT3 *prim = D_800B63AC;
     u16 *tex;
     VECTOR v0;
     VECTOR v1;
@@ -6199,7 +6102,7 @@ void func_800362D4(Unk80030328_Face *f) {
 }
 
 void func_800365A0(Unk80030328_Face *f) {
-    Unk80030328_Prim *prim;
+    PackedFT4 *prim;
     u16 *tex;
     VECTOR v0;
     VECTOR v1;
@@ -6238,7 +6141,7 @@ void func_800365A0(Unk80030328_Face *f) {
 }
 
 void func_80036810(Unk80030328_Face *f) {
-    Unk80030328_Prim *prim;
+    PackedFT4 *prim;
     u16 *tex;
     VECTOR v0;
     VECTOR v1;
@@ -6277,7 +6180,7 @@ void func_80036810(Unk80030328_Face *f) {
 }
 
 void func_80036A80(Unk80030328_Face *f) {
-    Unk80030328_Prim *prim;
+    PackedFT4 *prim;
     u16 *tex;
     VECTOR v0;
     VECTOR v1;
@@ -6317,8 +6220,8 @@ void func_80036A80(Unk80030328_Face *f) {
 }
 
 void func_80036CFC(Unk80030328_Face *f) {
-    Unk80030328_Prim *prim;
-    Unk80036008_Prim *t;
+    PackedFT4 *prim;
+    HalfUvFT3 *t;
     u16 *tex;
     VECTOR v0;
     VECTOR v1;
@@ -6376,8 +6279,8 @@ void func_80036CFC(Unk80030328_Face *f) {
 }
 
 void func_80037048(Unk80030328_Face *f) {
-    Unk80030328_Prim *prim;
-    Unk80036008_Prim *t;
+    PackedFT4 *prim;
+    HalfUvFT3 *t;
     u16 *tex;
     VECTOR v0;
     VECTOR v1;
@@ -6436,8 +6339,8 @@ void func_80037048(Unk80030328_Face *f) {
 }
 
 void func_800373A0(Unk80030328_Face *f) {
-    Unk80030328_Prim *prim;
-    Unk80036008_Prim *t;
+    PackedFT4 *prim;
+    HalfUvFT3 *t;
     u16 *tex;
     VECTOR v0;
     VECTOR v1;
@@ -6498,7 +6401,7 @@ void func_800373A0(Unk80030328_Face *f) {
 }
 
 void func_80037714(Unk80030328_Face *f) {
-    Unk80030328_Prim *prim;
+    PackedFT4 *prim;
     u16 *tex;
     VECTOR v0;
     VECTOR v1;
@@ -6537,8 +6440,8 @@ void func_80037714(Unk80030328_Face *f) {
 }
 
 void func_80037984(Unk80030328_Face *f) {
-    Unk80030328_Prim *prim;
-    Unk80036008_Prim *t;
+    PackedFT4 *prim;
+    HalfUvFT3 *t;
     u16 *tex;
     VECTOR v0;
     VECTOR v1;
@@ -6597,7 +6500,7 @@ void func_80037984(Unk80030328_Face *f) {
 
 void func_80037CD0(Unk80030328_Face *f) {
     VECTOR v[4];
-    Unk80030328_Prim *p;
+    PackedFT4 *p;
 
     if (f->v[3] == (SVECTOR *)-1) {
         return;
@@ -6628,7 +6531,7 @@ void func_80037CD0(Unk80030328_Face *f) {
     AddPrim(D_800B62CC + (D_800B61CC >> 3), p);
 }
 
-void func_80037E70(Unk80030328_Face *f, Unk800307C0_Prim *prim) {
+void func_80037E70(Unk80030328_Face *f, PackedFT3 *prim) {
     VECTOR a;
     VECTOR b;
     VECTOR c;
@@ -6690,7 +6593,7 @@ INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_80038140);
 extern void func_80037CD0(Unk80030328_Face *f);
 
 void func_800382A8(Unk80030328_Face *f) {
-    Unk80030328_Prim *prim;
+    PackedFT4 *prim;
     u16 *tex;
 
     D_800B61CC = RotTransPers4(f->v[3], f->v[2], f->v[1], f->v[0], &D_800B5E0C->xy0, &D_800B5E0C->xy1, &D_800B5E0C->xy3, &D_800B5E0C->xy2, &D_800B5CFC, &D_800B642C);
@@ -6712,7 +6615,7 @@ void func_800382A8(Unk80030328_Face *f) {
 }
 
 void func_800383E8(Unk80030328_Face *f) {
-    Unk80030328_Prim *prim;
+    PackedFT4 *prim;
     u16 *tex;
 
     if (RotNclip4(f->v[3], f->v[2], f->v[1], f->v[0], &D_800B5E0C->xy0, &D_800B5E0C->xy1, &D_800B5E0C->xy3, &D_800B5E0C->xy2, &D_800B5CFC, &D_800B61CC, &D_800B642C) > 0) {
@@ -6742,7 +6645,7 @@ void func_800383E8(Unk80030328_Face *f) {
 }
 
 void func_800385AC(Unk80030328_Face *f) {
-    Unk80030328_Prim *prim;
+    PackedFT4 *prim;
     u16 *tex;
 
     if (RotNclip4(f->v[3], f->v[2], f->v[1], f->v[0], &D_800B5E0C->xy1, &D_800B5E0C->xy0, &D_800B5E0C->xy2, &D_800B5E0C->xy3, &D_800B5CFC, &D_800B61CC, &D_800B642C) > 0) {
@@ -6787,10 +6690,10 @@ INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B57B0);
 INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B57B8);
 
 extern void func_80083C68(s32 *sz0, s32 *sz1, s32 *sz2);
-extern void func_80037E70(Unk80030328_Face *f, Unk800307C0_Prim *prim);
+extern void func_80037E70(Unk80030328_Face *f, PackedFT3 *prim);
 
 void func_80038E58(Unk80030328_Face *f) {
-    Unk800307C0_Prim *prim = D_800B63AC;
+    PackedFT3 *prim = D_800B63AC;
     u16 *tex;
 
     D_800B61CC = RotTransPers3(f->v[2], f->v[1], f->v[0], &prim->xy0, &prim->xy1, &prim->xy2, &D_800B5CFC, &D_800B642C);
@@ -6815,7 +6718,7 @@ void func_80038E58(Unk80030328_Face *f) {
 }
 
 void func_8003900C(Unk80030328_Face *f) {
-    Unk800307C0_Prim *prim = D_800B63AC;
+    PackedFT3 *prim = D_800B63AC;
     u16 *tex;
 
     if (RotNclip3(f->v[2], f->v[1], f->v[0], &prim->xy0, &prim->xy1, &prim->xy2, &D_800B5CFC, &D_800B61CC, &D_800B642C) > 0) {
@@ -14080,22 +13983,12 @@ void func_8005A7A4(VECTOR *to, VECTOR *from, s16 t) {
 }
 
 typedef struct {
-    u32 tag;
-    u8 r0, g0, b0, code;
-    s16 x0, y0;
-    u8 u0, v0;
-    u16 clut;
-    s16 w, h;
-} SPRT;
-
-typedef struct {
     u8 pad0[8];
     u16 unk8;
 } Unk8005A9C4;
 
 extern struct Task *volatile D_801F80E0;
 extern s16 D_800B618C;
-extern void SetSprt(SPRT *p);
 
 void func_8005A9C4(s16 tex, s32 n) {
     SPRT *s = D_800B63AC;
@@ -18732,7 +18625,7 @@ void func_8006D6A4(void) {
     *(u32 *)&p->u1 = D_80192324.uv1;
     *(u16 *)&p->u2 = D_80192324.uv2;
     *(u16 *)&p->u3 = D_80192324.uv3;
-    D_800B5E0C = (Unk80030328_Prim *)(p + 1);
+    D_800B5E0C = (PackedFT4 *)(p + 1);
     AddPrim(D_800B62CC + 3, p);
     D_800B60EC = 0;
 }
@@ -19104,20 +18997,6 @@ void func_8006E984(void) {
 }
 
 INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_8006E9EC);
-
-typedef struct {
-    u32 tag;
-    u8 r0, g0, b0, code;
-    s16 x0, y0;
-    u8 u0, v0;
-    u16 clut;
-    s16 x1, y1;
-    u8 u1, v1;
-    u16 tpage;
-    s16 x2, y2;
-    u8 u2, v2;
-    u16 pad1;
-} POLY_FT3;
 
 void func_8006EC34(s16 shade) {
     TILE *t = D_800B63AC;
@@ -21616,14 +21495,9 @@ typedef struct {
     s16 x, y, w, h;
 } Unk80074D48_Rect;
 
-typedef struct {
-    u32 tag;
-    u32 code[2];
-} Unk80074D48_Area;
-
 void func_80074D48(s32 top, s32 bottom) {
     Unk80074D48_Rect r;
-    Unk80074D48_Area *area = D_800B63AC;
+    DR_AREA *area = D_800B63AC;
 
     r.w = 320;
     r.h = bottom - top;
@@ -21898,23 +21772,6 @@ void func_800764D4(short x, short y, s32 value, s32 a3, s32 a4, u8 *a5, u8 *a6) 
 }
 
 typedef struct {
-    u32 tag;
-    u8 r0, g0, b0, code;
-    s32 xy0;
-    s32 xy1;
-    s32 xy2;
-} Unk80076524_F3;
-
-typedef struct {
-    u32 tag;
-    u8 r0, g0, b0, code;
-    s32 xy0;
-    s32 xy1;
-    s32 xy2;
-    s32 xy3;
-} Unk80076524_F4;
-
-typedef struct {
     SVECTOR *v[4];
     u16 unk10;
     u16 tri;
@@ -21954,7 +21811,7 @@ s32 func_80076524(u8 *data, Unk80074DC4_Arg *arg) {
     n = m->count;
     while (n--) {
         if (f->tri != 0) {
-            Unk80076524_F3 *p = D_800B63AC;
+            PackedF3 *p = D_800B63AC;
 
             D_800B61CC = RotTransPers3(f->v[2], f->v[1], f->v[0], &p->xy0, &p->xy1, &p->xy2, &D_800B5CFC, &D_800B642C);
             if (!(D_800B642C & ~0x1FFF)) {
@@ -21965,7 +21822,7 @@ s32 func_80076524(u8 *data, Unk80074DC4_Arg *arg) {
                 D_800B63AC = p;
             }
         } else {
-            Unk80076524_F4 *p = D_800B63AC;
+            PackedF4 *p = D_800B63AC;
 
             D_800B61CC = RotTransPers4(f->v[3], f->v[2], f->v[1], f->v[0], &p->xy0, &p->xy1, &p->xy3, &p->xy2, &D_800B5CFC, &D_800B642C);
             if (!(D_800B642C & ~0x1FFF)) {

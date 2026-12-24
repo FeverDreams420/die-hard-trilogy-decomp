@@ -1,4 +1,5 @@
 #include "common.h"
+#include "packed_prim.h"
 #include "psyq/libgpu.h"
 #include "psyq/libgte.h"
 #include "dh1/object.h"
@@ -30,26 +31,9 @@ INCLUDE_DATA("asm/dh1/nonmatchings/level/collision", D_80080CB8);
 void func_80042538(Obj *o);
 int abs(int);
 
-typedef struct {
-    u32 tag;
-    u8 r0, g0, b0, code;
-    s32 xy0;
-    s32 xy1;
-    s32 xy2;
-} POLY_F3;
-
 /* POLY_F4 with each x/y pair written as one word. */
-typedef struct {
-    u32 tag;
-    u8 r0, g0, b0, code;
-    s32 xy0;
-    s32 xy1;
-    s32 xy2;
-    s32 xy3;
-} PolyF4Packed;
-
 void func_80040C68(SVECTOR **v, s16 shade) {
-    PolyF4Packed *prim = gNextPrim;
+    PackedF4 *prim = gNextPrim;
     u32 *ot;
 
     D_800A326C = RotTransPers4(v[3], v[2], v[1], v[0], &prim->xy0, &prim->xy1, &prim->xy3, &prim->xy2, &D_800A2EFC, &D_800A3394);
@@ -73,7 +57,7 @@ void func_80040C68(SVECTOR **v, s16 shade) {
 }
 
 void func_80040D98(SVECTOR **v, u8 shade) {
-    POLY_F3 *prim = gNextPrim;
+    PackedF3 *prim = gNextPrim;
     u32 *ot;
 
     if (RotNclip3(v[2], v[1], v[0], &prim->xy0, &prim->xy1, &prim->xy2, &D_800A2EFC, &D_800A326C, &D_800A3394) > 0) {

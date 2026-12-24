@@ -1,4 +1,5 @@
 #include "common.h"
+#include "packed_prim.h"
 #include "psyq/libetc.h"
 #include "psyq/libgpu.h"
 #include "psyq/libgte.h"
@@ -72,23 +73,6 @@ INCLUDE_RODATA("asm/dh1/nonmatchings/ui/menu", D_8007B070);
 INCLUDE_RODATA("asm/dh1/nonmatchings/ui/menu", D_8007B090);
 
 typedef struct {
-    u32 tag;
-    u8 r0, g0, b0, code;
-    s32 xy0;
-    s32 xy1;
-    s32 xy2;
-} Unk80054990_F3;
-
-typedef struct {
-    u32 tag;
-    u8 r0, g0, b0, code;
-    s32 xy0;
-    s32 xy1;
-    s32 xy2;
-    s32 xy3;
-} Unk80054990_F4;
-
-typedef struct {
     SVECTOR *v[4];
     u16 unk10;
     s16 tri;
@@ -126,7 +110,7 @@ s32 func_80054990(void *data, Unk800692B4_Arg *arg) {
     n = m->count;
     while (n--) {
         if (f->tri != 0) {
-            Unk80054990_F3 *p = gNextPrim;
+            PackedF3 *p = gNextPrim;
 
             D_800A326C = RotTransPers3(f->v[2], f->v[1], f->v[0], &p->xy0, &p->xy1, &p->xy2, &D_800A2EFC, &D_800A3394);
             if (!(D_800A3394 & ~0x1FFF)) {
@@ -139,7 +123,7 @@ s32 func_80054990(void *data, Unk800692B4_Arg *arg) {
                 gNextPrim = p;
             }
         } else {
-            Unk80054990_F4 *p = gNextPrim;
+            PackedF4 *p = gNextPrim;
 
             D_800A326C = RotTransPers4(f->v[3], f->v[2], f->v[1], f->v[0], &p->xy0, &p->xy1, &p->xy3, &p->xy2, &D_800A2EFC, &D_800A3394);
             if (!(D_800A3394 & ~0x1FFF)) {
@@ -308,22 +292,10 @@ void func_800550B4(Unk8005506C *obj, s32 unused) {
 void func_800550D0(void) {
 }
 
-typedef struct {
-    u32 tag;
-    u8 r0, g0, b0, code;
-    s16 x0, y0;
-    u8 r1, g1, b1, pad1;
-    s16 x1, y1;
-    u8 r2, g2, b2, pad2;
-    s16 x2, y2;
-    u8 r3, g3, b3, pad3;
-    s16 x3, y3;
-} Unk800550D8_Prim;
-
 void func_800550D8(s16 t, s32 y) {
     s16 top = y - 8;
     s16 bottom = y + 8;
-    Unk800550D8_Prim *p = gNextPrim;
+    POLY_G4 *p = gNextPrim;
     s32 y2 = y;
     u32 *ot;
     s16 c;
@@ -814,7 +786,7 @@ void func_800562CC(void) {
         D_800A31C4->code |= 1;
         D_800A31C4++;
     }
-    D_800A30A4 = (Unk8002CE64_Prim *)gFrameBuffers[gFrameIndex].buf;
+    D_800A30A4 = (PackedFT4 *)gFrameBuffers[gFrameIndex].buf;
     D_800A31C4 = gFrameBuffers[gFrameIndex].unk2874;
     gNextPrim = gFrameBuffers[gFrameIndex].prims;
     setCdVolume(D_800A350C->unk1784 * 4, 0);

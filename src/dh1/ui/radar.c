@@ -1,4 +1,5 @@
 #include "common.h"
+#include "packed_prim.h"
 #include "psyq/libgpu.h"
 #include "psyq/libgte.h"
 #include "task.h"
@@ -88,13 +89,6 @@ void func_800297F8(SVECTOR *pos) {
 }
 
 typedef struct {
-    u32 tag;
-    u8 r0, g0, b0, code;
-    s16 x0, y0;
-    s16 x1, y1;
-} Unk80029944_Line;
-
-typedef struct {
     s16 count;
     s16 pad2;
     SVECTOR quad[4];
@@ -106,7 +100,7 @@ void func_80029944(void) {
     void *target = D_801FBDC8[D_800A3574];
     Unk80029944 *d = (Unk80029944 *)gCurTask->vals;
     struct Task *t = D_801F7D50.unk0;
-    Unk80029944_Line *l;
+    LINE_F2 *l;
     POLY_FT4 *p;
     TILE *tile;
     u8 *tex;
@@ -383,19 +377,6 @@ s32 func_8002A3C4(Vec3s *a, Vec3s *b) {
 }
 
 typedef struct {
-    u32 tag;
-    u8 r0, g0, b0, code;
-    s16 x0, y0;
-    u16 uv0, clut;
-    s16 x1, y1;
-    u16 uv1, tpage;
-    s16 x2, y2;
-    u16 uv2, pad1;
-    s16 x3, y3;
-    u16 uv3, pad2;
-} Unk8002B4C0_Prim;
-
-typedef struct {
     Vec3s *pos;
     u8 pad4[8];
     s16 timer;
@@ -412,7 +393,7 @@ typedef struct {
 
 void func_8002A40C(void) {
     Unk8002B4C0 *obj = (Unk8002B4C0 *)gCurTask->vals;
-    Unk8002B4C0_Prim *prim = gNextPrim;
+    HalfUvFT4 *prim = gNextPrim;
     Vec3s *pos = obj->pos;
     SVECTOR v;
     u16 *tex;
@@ -505,54 +486,15 @@ typedef struct {
     s16 view;
 } Unk8002A7BC;
 
-typedef struct {
-    u32 tag;
-    u8 r0, g0, b0, code;
-    s16 x0, y0;
-    u8 r1, g1, b1, pad1;
-    s16 x1, y1;
-    u8 r2, g2, b2, pad2;
-    s16 x2, y2;
-} Unk8002A7BC_G3;
-
-typedef struct {
-    u32 tag;
-    u8 r0, g0, b0, code;
-    s16 x0, y0;
-    s16 x1, y1;
-} Unk8002A7BC_Line;
-
-typedef struct {
-    u32 tag;
-    u8 r0, g0, b0, code;
-    s16 x0, y0;
-    u8 u0, v0;
-    u16 clut;
-    s16 x1, y1;
-    u8 u1, v1;
-    u16 tpage;
-    s16 x2, y2;
-    u8 u2, v2;
-    u16 pad1E;
-    s16 x3, y3;
-    u8 u3, v3;
-    u16 pad26;
-} Unk8002A7BC_FT4;
-
-typedef struct {
-    u32 tag;
-    u32 code[2];
-} Unk8002A7BC_Env;
-
 void func_8002A7BC(void) {
     Unk8002A7BC *d = (Unk8002A7BC *)gCurTask->vals;
     Unk8002A7BC_Shooter *s = d->shooter;
     u8 *t = d->target;
-    Unk8002A7BC_G3 *g;
-    Unk8002A7BC_Env *area;
-    Unk8002A7BC_Line *l;
-    Unk8002A7BC_FT4 *p;
-    Unk8002A7BC_Env *mode;
+    POLY_G3 *g;
+    DR_MODE *area;
+    LINE_F2 *l;
+    POLY_FT4 *p;
+    DR_MODE *mode;
     u8 *tex;
     u8 *tex2;
     u16 tpage;
@@ -604,7 +546,7 @@ void func_8002A7BC(void) {
     if (gFrameIndex == 0) {
         r.x = 0x140;
     }
-    area = (Unk8002A7BC_Env *)g;
+    area = (DR_MODE *)g;
     SetDrawArea((DR_AREA *)area, &r);
     addPrim(gCurOt + 5, area);
     area++;
@@ -669,7 +611,7 @@ void func_8002A7BC(void) {
     addPrim(gCurOt + 5, l);
     l++;
     gNextPrim = l;
-    p = (Unk8002A7BC_FT4 *)gNextPrim;
+    p = (POLY_FT4 *)gNextPrim;
     p->x0 = p->x2 = d->x - d->size;
     p->y0 = p->y1 = d->y - d->size;
     p->x1 = p->x3 = d->x + d->size;
@@ -753,7 +695,7 @@ void func_8002A7BC(void) {
     setlen(p, 9);
     setcode(p, 0x2E);
     addPrim(gCurOt + 5, p);
-    mode = (Unk8002A7BC_Env *)(p + 1);
+    mode = (DR_MODE *)(p + 1);
     tpage = *(u16 *)((u8 *)D_800A3154 + 6);
     gNextPrim = mode;
     SetDrawMode((DR_MODE *)mode, 1, 1, tpage, NULL);
@@ -785,7 +727,7 @@ void func_8002A7BC(void) {
 
 void func_8002B4C0(void) {
     Unk8002B4C0 *obj = (Unk8002B4C0 *)gCurTask->vals;
-    Unk8002B4C0_Prim *prim = gNextPrim;
+    HalfUvFT4 *prim = gNextPrim;
     u16 *tex;
 
     prim->x0 = prim->x2 = obj->x - obj->size;

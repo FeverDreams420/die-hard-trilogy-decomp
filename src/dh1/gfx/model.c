@@ -277,7 +277,7 @@ extern void *D_800A3154;
 
 void func_80022D60(Unk80022D60_Face *f) {
     Unk80022D60_FT3 *ft;
-    Unk8002CE64_Prim *p;
+    PackedFT4 *p;
     u16 *tex;
     u32 *ot;
     u16 t;
@@ -1947,7 +1947,7 @@ s16 func_8002501C(SVECTOR *pos, SVECTOR *rot, s16 fade, u16 shadow, Unk80024EA0_
             gNextPrim = sh;
         }
     }
-    D_800A30A4 = (Unk8002CE64_Prim *)p;
+    D_800A30A4 = (PackedFT4 *)p;
     D_800A326C = depth - 30;
     return ret;
 }
@@ -2066,7 +2066,7 @@ void func_80028F00(Vec32 *from, Vec32 *to, Vec16 *angle) {
 }
 
 void func_80028F80(Unk8002DB90_Face *f) {
-    Unk8002CE64_Prim *prim = gNextPrim;
+    PackedFT4 *prim = gNextPrim;
     u16 *tex;
     u32 *ot;
 
