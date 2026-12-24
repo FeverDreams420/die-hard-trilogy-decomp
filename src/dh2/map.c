@@ -1202,7 +1202,7 @@ extern Unk8002A35C D_800B67D0;
 extern SVECTOR D_800B7158;
 extern SVECTOR D_800B6ED8;
 void func_80020E50(void *);
-void func_8002090C(void *);
+void func_8002090C(void *, Unk8002A35C *);
 void func_80021EDC(void);
 
 typedef struct {
@@ -1230,7 +1230,47 @@ typedef struct {
     s16 unk190;
 } Unk8002225C;
 
-INCLUDE_ASM("asm/dh2/nonmatchings/map", func_8002225C);
+extern s16 D_800B6C90;
+extern s16 D_800B6F98;
+
+void func_8002225C(void) {
+    Unk8002225C *p = (Unk8002225C *)D_800B6DE0->vals;
+
+    p->unk188 = 400;
+    p->unk170 = 0;
+    p->unk172 = 0;
+    p->unk174 = func_800754C8(50);
+    p->unk190 = 0;
+    p->unk160 = 0;
+    if (D_800B6AA0 == 5) {
+        p->unk178 = 0x7F;
+        p->unk160 = func_800754C8(3);
+    } else {
+        p->unk178 = 0;
+    }
+    D_800B6C90 = 0;
+    p->unk154 = 0;
+    p->unk184 = 100;
+    p->unk14A = 0;
+    p->unk144 = 0;
+    p->unk17A = 0;
+    p->unk186 = 0;
+    D_800B6F98 = 0;
+    func_80020E50(p);
+    p->unk148 = D_800B6C90;
+    D_800B7158.vx = D_800B67D0.x;
+    D_800B7158.vy = D_800B67D0.y;
+    D_800B7158.vz = D_800B67D0.z;
+    D_800B6ED8.vx = D_800B67D0.x;
+    D_800B6ED8.vy = D_800B67D0.y;
+    D_800B6ED8.vz = D_800B67D0.z;
+    func_8002090C(p->unk10, &D_800B67D0);
+    if (D_800B6DE0->func == D_800B7350) {
+        TRAP();
+    } else {
+        D_800B6DE0->func = func_80021EDC;
+    }
+}
 
 extern s16 D_800B72E0;
 extern s32 *D_800B7088;
