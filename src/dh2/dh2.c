@@ -5696,7 +5696,37 @@ void func_8003D1F8(s16 arg) {
     func_800234D8();
 }
 
-INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_8003D2B4);
+extern char *D_800967C8[];
+extern s16 D_800B7188;
+
+/* Colour component `n` steps per frame round the sine table, 0..0xFE. */
+#define PULSE(n) ((D_800982E4[(D_800B6CC8 * (n)) & 0xFFF] * 0x7F >> 12) + 0x7F)
+
+void func_8003D2B4(void) {
+    u8 c0[4];
+    u8 c1[4];
+    s16 scale;
+
+    c0[0] = PULSE(32);
+    c0[1] = PULSE(38);
+    c0[2] = PULSE(12);
+    c1[0] = PULSE(20);
+    c1[1] = PULSE(10);
+    c1[2] = PULSE(36);
+    if (D_800B6DE0->unk16 < 0x10) {
+        scale = func_80072734(0x4000, 0x800, D_800B6DE0->unk16 << 8);
+    } else {
+        scale = 0x800;
+    }
+    if (D_800B6DE0->unk16 <= 0x20 || (D_800B6CC8 & 8)) {
+        func_80076478(D_800B70E8 / 2, 0x46, func_80078980(D_800967C8[D_800B6DE0->unk14]), scale, 0x400, c0, c1);
+    }
+    D_800B6DE0->unk16 += D_800B639E;
+    if (D_800B6DE0->unk16 > 0x48) {
+        D_800B7188 = 0;
+        func_8007345C();
+    }
+}
 
 extern s16 D_800B6C60[3];
 extern s16 D_800B7188;
