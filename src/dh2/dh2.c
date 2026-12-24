@@ -10456,7 +10456,41 @@ void func_8004F9B4(void) {
     }
 }
 
-INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_8004FA04);
+typedef struct {
+    u8 pad0[0x208];
+    s16 unk208;
+    s16 unk20A;
+    u8 pad20C[0x42];
+    s16 unk24E;
+    u16 unk250;
+    u8 pad252[0xC];
+    s16 unk25E;
+    s16 unk260;
+} Unk8004FA04;
+
+extern s16 D_800B6B00;
+void func_80051048();
+
+s32 func_8004FA04(void) {
+    Unk8004FA04 *d = (Unk8004FA04 *)D_800B6DE0->vals;
+
+    if (D_800B6B00 == 0) {
+        return;
+    }
+    if (d->unk24E == 0) {
+        return;
+    }
+    if ((d->unk250 & 0xF) + 1 != D_800B6B00) {
+        return;
+    }
+    if (d->unk25E == -1) {
+        return;
+    }
+    d->unk20A = d->unk25E;
+    d->unk208 = d->unk260;
+    d->unk25E = -1;
+    func_80051048(d);
+}
 
 typedef struct {
     u8 pad0[0x10];
@@ -11486,7 +11520,7 @@ void func_80053544(Unk80054100 *p) {
 }
 
 extern s32 func_8004FAC4(void);
-extern void func_8004FA04(void);
+extern s32 func_8004FA04(void);
 void func_80051048();
 
 void func_800536A8(Unk800536A8 *p) {
