@@ -54,8 +54,8 @@ CASFLAGS := $(ASFLAGS) -O1
 # 0x80044844 copies "GROUP" with lw/lh, DH1 0x800204F0 a 7-byte string);
 # the other files keep -fno-builtin until one of them shows the same.
 BUILTIN  := -fno-builtin
-$(patsubst %,$(BUILD)/%.o,$(filter-out %/gun.c %/psyq.c,$(shell find src/dh1 -name '*.c'))) \
-$(BUILD)/src/dh2/dh2.c.o $(BUILD)/src/dh3/dh3.c.o: BUILTIN :=
+$(patsubst %,$(BUILD)/%.o,$(filter-out %/gun.c %/psyq.c $(foreach e,dh2 dh3,$(addprefix src/$(e)/,map.c movie.c engine/exe_load.c)), \
+	$(shell find src/dh1 src/dh2 src/dh3 -name '*.c'))): BUILTIN :=
 ASPSX_VER := 2.34
 # DH2 and DH3 expand symbol+register loads and stores as lui/addiu/addu/op 0(at)
 # (for example lhu in 0x80065328 of DH2), the ASPSX 2.21 form; DH1 has only the
@@ -153,8 +153,8 @@ nonmatching:
 	$(MAKE) BUILD=build/nm EXTRA_CPPFLAGS=-DNON_MATCHING $(foreach e,$(EXES),build/nm/$(FILE_$(e)))
 
 # m2c context for an EXE (tools/match.sh m2c passes it): the types and globals
-# of src/<exe>/<exe>.c, or of the headers in include/<exe>/ for an EXE that is
-# split into many files, with prototypes from cc1 -aux-info for every function
+# of the headers in include/<exe>/ (DH1), or of the C files split off
+# src/<exe>/<exe>.c, which still share one set of types, with prototypes from cc1 -aux-info for every function
 # in the EXE's C files except the PsyQ ones. See tools/m2ctx.py.
 define ctx_rule
 build/ctx_$(1).c: tools/m2ctx.py $(shell find src/$(1) include -name '*.[ch]')
@@ -162,7 +162,7 @@ build/ctx_$(1).c: tools/m2ctx.py $(shell find src/$(1) include -name '*.[ch]')
 	@rm -f $$@.aux; for f in $(filter-out %/psyq.c,$(shell find src/$(1) -name '*.c')); do \
 		$(CPP) $(CPPFLAGS) $$$$f | $(CC1) -quiet -w -aux-info $$@.aux1 -o /dev/null && cat $$@.aux1 >> $$@.aux || exit 1; \
 	done
-	$(if $(wildcard src/$(1)/$(1).c),cat src/$(1)/$(1).c,(cd include && find $(1) -name '*.h' | sort | sed 's/.*/#include "&"/')) \
+	$(if $(wildcard src/$(1)/$(1).c),cat $(filter-out %/gun.c %/psyq.c %/map.c %/movie.c %/engine/exe_load.c,$(shell find src/$(1) -name '*.c' | sort)),(cd include && find $(1) -name '*.h' | sort | sed 's/.*/#include "&"/')) \
 		| $(CPP) -P $(CPPFLAGS) -DM2CTX -DNON_MATCHING -Iinclude - | $(PYTHON) tools/m2ctx.py - $$@.aux > $$@
 	@rm -f $$@.aux $$@.aux1
 endef
