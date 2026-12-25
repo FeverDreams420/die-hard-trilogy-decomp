@@ -14,7 +14,7 @@
  * config/dh1.yaml).
  */
 
-extern void *gTexInfo;
+extern PackedTex *gTexInfo;
 
 s32 gteMaxSz3(void) {
     s32 z, z1, z2;
@@ -121,7 +121,7 @@ s32 gteMaxSz4Fine(void) {
 void drawQuadFast(Face *f) {
     PackedFT4 *p;
     u32 *ot;
-    u32 *tex;
+    PackedTex *tex;
     s32 xy0;
     s32 z, z1, z2, z3;
 
@@ -149,24 +149,24 @@ void drawQuadFast(Face *f) {
         z = z3;
     }
     ot = gCurOt + (z >> 3);
-    tex = (u32 *)((u8 *)gTexInfo + (s16)f->tex);
+    tex = TEX_AT(gTexInfo, (s16)f->tex);
     p->tag = *ot;
     *ot = (u32)p;
     *(u32 *)&p->r0 = *(u32 *)gColorGrey;
     ((u8 *)ot)[3] = 9;
     setlen(p, 9);
     setcode(p, 0x2C);
-    *(u32 *)&p->uv0 = tex[0];
-    *(u32 *)&p->uv1 = tex[1];
-    *(u32 *)&p->uv2 = tex[2];
-    *(u32 *)&p->uv3 = tex[3];
+    *(u32 *)&p->uv0 = *(u32 *)&tex->uv0;
+    *(u32 *)&p->uv1 = *(u32 *)&tex->uv1;
+    *(u32 *)&p->uv2 = *(u32 *)&tex->uv2;
+    *(u32 *)&p->uv3 = *(u32 *)&tex->uv3;
     gNextShadedFT4 = p + 1;
 }
 
 void drawQuadFastCull(Face *f) {
     PackedFT4 *p;
     u32 *ot;
-    u32 *tex;
+    PackedTex *tex;
     s32 xy0;
     s32 z, z1, z2, z3;
 
@@ -197,17 +197,17 @@ void drawQuadFastCull(Face *f) {
         z = z3;
     }
     ot = gCurOt + (z >> 3);
-    tex = (u32 *)((u8 *)gTexInfo + (s16)f->tex);
+    tex = TEX_AT(gTexInfo, (s16)f->tex);
     p->tag = *ot;
     *ot = (u32)p;
     *(u32 *)&p->r0 = *(u32 *)gColorGrey;
     ((u8 *)ot)[3] = 9;
     setlen(p, 9);
     setcode(p, 0x2C);
-    *(u32 *)&p->uv0 = tex[0];
-    *(u32 *)&p->uv1 = tex[1];
-    *(u32 *)&p->uv2 = tex[2];
-    *(u32 *)&p->uv3 = tex[3];
+    *(u32 *)&p->uv0 = *(u32 *)&tex->uv0;
+    *(u32 *)&p->uv1 = *(u32 *)&tex->uv1;
+    *(u32 *)&p->uv2 = *(u32 *)&tex->uv2;
+    *(u32 *)&p->uv3 = *(u32 *)&tex->uv3;
     gNextShadedFT4 = p + 1;
 }
 

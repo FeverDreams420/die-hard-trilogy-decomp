@@ -37,7 +37,7 @@ extern SVECTOR gFacingTri[];
 extern RECT gHighScoreUnusedRect;
 extern s16 gUnusedHighScore;
 void createScoreWalker();
-extern void *gTexInfo;
+extern PackedTex *gTexInfo;
 
 #ifdef NON_MATCHING
 s16 drawCharacter(void *obj, void *model, s16 fade, s32 shadow, Anim *animp);
@@ -686,17 +686,6 @@ typedef struct {
     u16 pad3;
 } FloorPrim;
 
-typedef struct {
-    u8 pad0[0x2C];
-    s32 uv0;
-    u8 pad30[4];
-    u16 uv2;
-    u8 pad36[2];
-    u16 uv3;
-    u8 pad3A[6];
-    s32 uv1;
-} FloorTex;
-
 void drawSpotlitFloor(void) {
     SVECTOR v[4];
     FloorPrim *p;
@@ -741,10 +730,10 @@ void drawSpotlitFloor(void) {
             getFloorColor(&p->r1, v[1].vx, v[1].vz);
             getFloorColor(&p->r2, v[2].vx, v[2].vz);
             getFloorColor(&p->r3, v[3].vx, v[3].vz);
-            q->uv0 = ((FloorTex *)gTexInfo)->uv0;
-            q->uv1 = ((FloorTex *)gTexInfo)->uv1;
-            q->uv2 = ((FloorTex *)gTexInfo)->uv2;
-            *(s16 *)&q->uv3 = ((FloorTex *)gTexInfo)->uv3;
+            q->uv0 = *(s32 *)&gTexInfo[TEX_FLOOR].uv0;
+            q->uv1 = *(s32 *)&gTexInfo[TEX_FLOOR].uv5;
+            q->uv2 = gTexInfo[TEX_FLOOR].uv2;
+            *(s16 *)&q->uv3 = gTexInfo[TEX_FLOOR].uv3;
             ot = gCurOt + 0x9FD;
             if (ot >= gCurOt && ot < gCurOt + 0x9FF) {
                 t = q;

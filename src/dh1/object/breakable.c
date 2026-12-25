@@ -37,7 +37,7 @@ void fallingFaceTask();
 INCLUDE_DATA("asm/dh1/nonmatchings/object/breakable", gBrokenPanelUvs);
 
 INCLUDE_DATA("asm/dh1/nonmatchings/object/breakable", gBrokenPanelVerts);
-extern void *gTexInfo;
+extern PackedTex *gTexInfo;
 
 /* A panel that tips over and breaks into eight quads on the floor. */
 typedef struct {
@@ -74,7 +74,7 @@ typedef struct {
 void breakWallPanel(LevelObject *obj, SVECTOR *push) {
     struct Task *task;
     FallingPanel *d;
-    u8 *tex;
+    TexInfo *tex;
     s32 base;
     s16 x0, z0, x1, z1;
     s16 cx, cz;
@@ -125,9 +125,9 @@ void breakWallPanel(LevelObject *obj, SVECTOR *push) {
     z0 -= cz;
     vstep = 8;
     d->tipSpeed = 4;
-    tex = (u8 *)(d->tex + base);
-    u0 = tex[0];
-    v0 = tex[1];
+    tex = (TexInfo *)(d->tex + base);
+    u0 = tex->u0;
+    v0 = tex->v0;
     x1 -= cx;
     z1 -= cz;
     r0 = (s16)randRange(10) + 30;
@@ -268,8 +268,8 @@ void fallingPanelTask(void) {
     s16 sxy[2];
     s32 sound[6];
     POLY_FT4 *p;
-    u8 *tex;
-    u8 *base;
+    PackedTex *tex;
+    PackedTex *base;
     u32 *ot;
     s16 i;
     s16 hit;
@@ -405,9 +405,8 @@ void fallingPanelTask(void) {
         if (gOtz < 8 || gOtz >= 0x9FF) {
             continue;
         }
-        tex = (u8 *)d->tex;
-        tex += (u32)gTexInfo;
-        *(u32 *)&p->u1 = *(u32 *)(tex + 4);
+        tex = (PackedTex *)((u32)d->tex + (u32)gTexInfo);
+        *(u32 *)&p->u1 = *(u32 *)&tex->uv1;
         p->u0 = d->uv[i][0];
         p->v0 = d->uv[i][1];
         p->u1 = d->uv[i + 1][0];
@@ -416,7 +415,7 @@ void fallingPanelTask(void) {
         p->v2 = d->uv[i + 2][1];
         p->u3 = d->uv[i + 3][0];
         p->v3 = d->uv[i + 3][1];
-        p->clut = ((u16 *)tex)[(d->clut >> 8) + 14];
+        p->clut = tex->cluts[d->clut >> 8];
         if (gOtz > gFogStart) {
             c = (0x100 - (gOtz - gFogStart)) >> 1;
             if (c > 0x80) {
@@ -446,12 +445,12 @@ void fallingPanelTask(void) {
         if (gOtz < 8 || gOtz >= 0x9FF) {
             continue;
         }
-        base = (u8 *)gTexInfo;
-        *(u16 *)&p->u0 = *(u16 *)(base + 0xBDC);
-        *(u32 *)&p->u1 = *(u32 *)(base + 0xBF0);
-        *(u16 *)&p->u2 = *(u16 *)(base + 0xBE4);
-        *(u16 *)&p->u3 = *(u16 *)(base + 0xBE8);
-        p->clut = *(u16 *)(base + 0xBFE);
+        base = gTexInfo;
+        *(u16 *)&p->u0 = base[TEX_PUFF].uv0;
+        *(u32 *)&p->u1 = *(u32 *)&base[TEX_PUFF].uv5;
+        *(u16 *)&p->u2 = base[TEX_PUFF].uv2;
+        *(u16 *)&p->u3 = base[TEX_PUFF].uv3;
+        p->clut = base[TEX_PUFF].cluts[3];
         size = (d->puffLight[i] - 0x80) >> 1;
         ofs = 0x28 - (size >> 1);
         p->x0 = sxy[0] - ofs + (gWobble[i] >> 4);

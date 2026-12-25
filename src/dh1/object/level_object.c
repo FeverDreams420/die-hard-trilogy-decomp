@@ -231,7 +231,7 @@ void updateLiftDoors(s32 cellX, s32 cellZ, GridCell *self) {
     }
     f.v[1] = &b;
     f.v[2] = &a;
-    f.tex = 0xE18;
+    f.tex = TEX_LIFT_FRAME * sizeof(PackedTex);
     f.flags = 0x300;
     a.vy = wall->corner[0].vy;
     b.vy = wall->corner[1].vy;
@@ -978,7 +978,7 @@ extern u8 *gSolidPropModels[];
 
 INCLUDE_DATA("asm/dh1/nonmatchings/object/level_object", gTableTips);
 
-extern void *gTexInfo;
+extern PackedTex *gTexInfo;
 
 void updateLamp(s32 cellX, s32 cellZ, GridCell *self) {
     LevelObject *obj = &gLevelObjects[self->object];
@@ -987,7 +987,7 @@ void updateLamp(s32 cellX, s32 cellZ, GridCell *self) {
     SVECTOR v;
     SVECTOR p;
     s16 sxy[2];
-    u8 *tex;
+    PackedTex *tex;
     u32 *ot;
     s32 z;
     s32 cs;
@@ -1087,11 +1087,11 @@ void updateLamp(s32 cellX, s32 cellZ, GridCell *self) {
             prim->y2 = sxy[1] - cs;
             prim->x3 = cs + sxy[0];
             prim->y3 = sxy[1] - sn;
-            tex = (u8 *)gTexInfo + 0xC34;
-            *(u32 *)&prim->uv0 = *(u32 *)(tex + 0);
-            prim->uvt1 = *(u32 *)(tex + 0x14);
-            prim->uv2 = *(u16 *)(tex + 8);
-            u3 = *(u16 *)(tex + 0xC);
+            tex = &gTexInfo[TEX_GLOW];
+            *(u32 *)&prim->uv0 = *(u32 *)&tex->uv0;
+            prim->uvt1 = *(u32 *)&tex->uv5;
+            prim->uv2 = tex->uv2;
+            u3 = tex->uv3;
             prim->code = 0x2C;
             setlen(prim, 9);
             prim->r0 = r;

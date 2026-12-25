@@ -54,7 +54,7 @@ INCLUDE_DATA("asm/dh1/nonmatchings/level/level_load", gPanelBoxes);
 
 INCLUDE_DATA("asm/dh1/nonmatchings/level/level_load", gPanelBoxes2);
 
-extern void *gTexInfo;
+extern PackedTex *gTexInfo;
 
 INCLUDE_RODATA("asm/dh1/nonmatchings/level/level_load", gReloadLoaderText);
 

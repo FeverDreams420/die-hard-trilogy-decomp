@@ -19,8 +19,8 @@
 #include "dh1/ui/title.h"
 
 extern u16 gIntroFloorHeights[];
-extern void (*gIntroWireFuncs[])(u8 *item, u8 c);
-extern void (*gIntroFlatFuncs[])(u8 *item, u8 c);
+extern void (*gIntroWireFuncs[])(ModelFace *item, u8 c);
+extern void (*gIntroFlatFuncs[])(ModelFace *item, u8 c);
 void floorIntroTask();
 
 INCLUDE_DATA("asm/dh1/nonmatchings/level/floor_intro", gIntroFloorHeights);
@@ -106,7 +106,7 @@ void createFloorIntro(void) {
 
 void floorIntroTask(void) {
     FloorIntro *obj = (FloorIntro *)gCurTask->vals;
-    u8 *item = gBuildingModel + 8;
+    ModelFace *item = ((Model *)gBuildingModel)->faces;
     u32 *mode;
     u32 *ot;
     u32 flags;
@@ -212,19 +212,19 @@ void floorIntroTask(void) {
     mode += 3;
     gNextPrim = mode;
     do {
-        t = *(u16 *)(item + 0x10) / 44U;
+        t = item->tex / 44U;
         if ((u8)t == obj->floor) {
             if ((u8)t == obj->target && (obj->blink & 8)) {
                 c = 0x80;
             } else {
                 c = 0x40;
             }
-            gIntroFlatFuncs[*(u16 *)(item + 0x12) & 0x1F](item, (u8)c);
+            gIntroFlatFuncs[item->flags & 0x1F](item, (u8)c);
         } else {
-            gIntroWireFuncs[*(u16 *)(item + 0x12) & 0x1F](item, (u8)(t * 2));
+            gIntroWireFuncs[item->flags & 0x1F](item, (u8)(t * 2));
         }
-        flags = *(u16 *)(item + 0x12);
-        item += 0x14;
+        flags = item->flags;
+        item++;
     } while (!(flags & 0x80));
     PopMatrix();
     if (obj->timer != 0) {

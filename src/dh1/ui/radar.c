@@ -29,7 +29,7 @@ s16 drawCharacter(SVECTOR *pos, SVECTOR *rot, s16 fade, u16 shadow, Anim *anim);
 extern struct Task *gRadarTask;
 void aimMarkerTask(void);
 void aimMarkerCloseTask(void);
-extern void *gTexInfo;
+extern PackedTex *gTexInfo;
 
 void addDrawEnvFront(s16 ofsx, s16 ofsy, u8 isbg, s16 x, s16 y, s16 w, s16 h) {
     DR_ENV *prim = gNextPrim;
@@ -102,7 +102,7 @@ void radarTask(void) {
     LINE_F2 *l;
     POLY_FT4 *p;
     TILE *tile;
-    u8 *tex;
+    PackedTex *tex;
     SVECTOR unused;
     s16 i;
 
@@ -186,7 +186,7 @@ void radarTask(void) {
     p = gNextPrim;
     tex = gTexInfo;
     p->clut = GetClut(0x280, 0xFF);
-    *(u32 *)&p->u1 = *(u32 *)(tex + 0xB4);
+    *(u32 *)&p->u1 = *(u32 *)&tex[4].uv1;
     p->u0 = 0x80;
     p->v0 = 0;
     p->u1 = 0xC0;
@@ -250,8 +250,8 @@ void radarTask(void) {
     p = (POLY_FT4 *)tile;
     gOtz = RotTransPers4(&d->corner[0], &d->corner[1], &d->corner[3], &d->corner[2], (s32 *)&p->x0, (s32 *)&p->x1,
                                (s32 *)&p->x3, (s32 *)&p->x2, &gGteP, &gGteFlag);
-    *(u32 *)&p->u0 = *(u32 *)((u8 *)gTexInfo + 0x4200);
-    *(u32 *)&p->u1 = *(u32 *)((u8 *)gTexInfo + 0x4204);
+    *(u32 *)&p->u0 = *(u32 *)&gTexInfo[TEX_RADAR].uv0;
+    *(u32 *)&p->u1 = *(u32 *)&gTexInfo[TEX_RADAR].uv1;
     p->u1 += 0x60;
     setlen(p, 9);
     setcode(p, 0x2D);
@@ -261,8 +261,8 @@ void radarTask(void) {
     p->u3 = p->u1;
     addPrim(gCurOt + 1, p);
     p++;
-    *(u32 *)&p->u0 = *(u32 *)((u8 *)gTexInfo + 0x4200);
-    *(u32 *)&p->u1 = *(u32 *)((u8 *)gTexInfo + 0x4204);
+    *(u32 *)&p->u0 = *(u32 *)&gTexInfo[TEX_RADAR].uv0;
+    *(u32 *)&p->u1 = *(u32 *)&gTexInfo[TEX_RADAR].uv1;
     p->u3 = 1;
     p->u2 = 1;
     p->u0 = 1;
@@ -347,7 +347,7 @@ void aimMarkerOpenTask(void) {
     HalfUvFT4 *prim = gNextPrim;
     SVECTOR *pos = obj->target;
     SVECTOR v;
-    u16 *tex;
+    PackedTex *tex;
     s16 found;
     s16 i;
 
@@ -385,12 +385,12 @@ void aimMarkerOpenTask(void) {
     prim->y2 = obj->y + obj->size;
     prim->x3 = obj->x + obj->size;
     prim->y3 = obj->y + obj->size;
-    tex = (u16 *)gTexInfo;
-    prim->uv0 = tex[0x84];
-    *(u32 *)&prim->uv1 = *(u32 *)(tex + 0x86);
-    prim->uv2 = tex[0x88];
-    prim->uv3 = tex[0x8A];
-    prim->clut = tex[0x95];
+    tex = gTexInfo;
+    prim->uv0 = tex[TEX_AIM_RING].uv0;
+    *(u32 *)&prim->uv1 = *(u32 *)&tex[TEX_AIM_RING].uv1;
+    prim->uv2 = tex[TEX_AIM_RING].uv2;
+    prim->uv3 = tex[TEX_AIM_RING].uv3;
+    prim->clut = tex[TEX_AIM_RING].cluts[3];
     prim->r0 = obj->r;
     prim->g0 = obj->g;
     prim->b0 = obj->b;
@@ -413,14 +413,14 @@ void aimMarkerOpenTask(void) {
 void aimMarkerTask(void) {
     AimMarker *d = (AimMarker *)gCurTask->vals;
     Actor *s = d->target;
-    u8 *t = d->victim;
+    Actor *t = d->victim;
     POLY_G3 *g;
     DR_MODE *area;
     LINE_F2 *l;
     POLY_FT4 *p;
     DR_MODE *mode;
-    u8 *tex;
-    u8 *tex2;
+    PackedTex *tex;
+    PackedTex *tex2;
     u16 tpage;
     RECT r;
     SVECTOR rot;
@@ -441,7 +441,7 @@ void aimMarkerTask(void) {
     dy = (((gSinTable[s->swayY & 0xFFF] * 128) >> 12) * s->markerZoom) / 4096;
     s->swayX = (s->swayX + s->swayXStep) & 0xFFF;
     s->swayY = (s->swayY + s->swayYStep) & 0xFFF;
-    rot.vy = *(s16 *)(t + 0x12) - s->rot.vy;
+    rot.vy = t->rot.vy - s->rot.vy;
     g = gNextPrim;
     g->x0 = d->x + (gSinTable[(rot.vy + 0xC0) & 0xFFF] >> 8);
     g->y0 = d->y + (gSinTable[(rot.vy + 0x4C0) & 0xFFF] >> 8);
@@ -541,15 +541,15 @@ void aimMarkerTask(void) {
     p->x1 = p->x3 = d->x + d->size;
     p->y2 = p->y3 = d->y + d->size;
     tex = gTexInfo;
-    *(u16 *)&p->u0 = *(u16 *)(tex + 0x108);
-    *(u32 *)&p->u1 = *(u32 *)(tex + 0x10C);
-    *(u16 *)&p->u2 = *(u16 *)(tex + 0x110);
-    *(u16 *)&p->u3 = *(u16 *)(tex + 0x114);
+    *(u16 *)&p->u0 = *(u16 *)&tex[TEX_AIM_RING].uv0;
+    *(u32 *)&p->u1 = *(u32 *)&tex[TEX_AIM_RING].uv1;
+    *(u16 *)&p->u2 = *(u16 *)&tex[TEX_AIM_RING].uv2;
+    *(u16 *)&p->u3 = *(u16 *)&tex[TEX_AIM_RING].uv3;
     p->u1++;
     p->u3++;
     p->v2++;
     p->v3++;
-    p->clut = *(u16 *)(tex + 0x12A);
+    p->clut = *(u16 *)&tex[TEX_AIM_RING].cluts[3];
     p->r0 = 0x20;
     p->g0 = 0x20;
     p->b0 = 0xFF;
@@ -561,7 +561,7 @@ void aimMarkerTask(void) {
     gRelPos.vx = -s->pos.vx;
     gRelPos.vy = -(s->pos.vy + 0x28A);
     gRelPos.vz = -s->pos.vz;
-    lookAtAngles((SVECTOR *)t, &s->pos, &rot);
+    lookAtAngles(&t->pos, &s->pos, &rot);
     rot.vx += dx;
     rot.vy += dy;
     setViewRotation(&rot, &gViewMatrix);
@@ -577,11 +577,11 @@ void aimMarkerTask(void) {
     gCameraPos.vx = s->pos.vx;
     gCameraPos.vy = s->pos.vy + 0x28A;
     gCameraPos.vz = s->pos.vz;
-    gCameraRot.vy = dy + angleXZ((SVECTOR *)t, &s->pos);
+    gCameraRot.vy = dy + angleXZ(&t->pos, &s->pos);
     gScreenCenterX = gAimSlotX[d->slot * 3];
     gScreenCenterY = gAimSlotY[d->slot * 3];
     SetGeomOffset(gScreenCenterX, gScreenCenterY);
-    if (drawCharacter((SVECTOR *)t, (SVECTOR *)(t + 0x10), 0xFFF, 0, (Anim *)(t + 0x64)) > 6 && gOtz > 8) {
+    if (drawCharacter(&t->pos, &t->rot, 0xFFF, 0, &t->anim) > 6 && gOtz > 8) {
         ot = gCurOt + 5;
         if (ot >= gCurOt && ot < gCurOt + 0x9FF) {
             AddPrims(ot, gBodyOt + 0x14, gBodyOt);
@@ -604,15 +604,15 @@ void aimMarkerTask(void) {
     p->x1 = p->x3 = d->x + d->size;
     p->y2 = p->y3 = d->y + d->size;
     tex2 = gTexInfo;
-    *(u16 *)&p->u0 = *(u16 *)(tex2 + 0x268);
-    *(u32 *)&p->u1 = *(u32 *)(tex2 + 0x26C);
-    *(u16 *)&p->u2 = *(u16 *)(tex2 + 0x270);
-    *(u16 *)&p->u3 = *(u16 *)(tex2 + 0x274);
+    *(u16 *)&p->u0 = *(u16 *)&tex2[TEX_AIM_VIEW].uv0;
+    *(u32 *)&p->u1 = *(u32 *)&tex2[TEX_AIM_VIEW].uv1;
+    *(u16 *)&p->u2 = *(u16 *)&tex2[TEX_AIM_VIEW].uv2;
+    *(u16 *)&p->u3 = *(u16 *)&tex2[TEX_AIM_VIEW].uv3;
     p->v2++;
     p->u1++;
     p->u3++;
     p->v3++;
-    p->clut = *(u16 *)(tex2 + 0x28A);
+    p->clut = *(u16 *)&tex2[TEX_AIM_VIEW].cluts[3];
     p->r0 = 0x40;
     p->g0 = 0x40;
     p->b0 = 0x40;
@@ -620,7 +620,7 @@ void aimMarkerTask(void) {
     setcode(p, 0x2E);
     addPrim(gCurOt + 5, p);
     mode = (DR_MODE *)(p + 1);
-    tpage = *(u16 *)((u8 *)gTexInfo + 6);
+    tpage = *(u16 *)&gTexInfo[0].tpage;
     gNextPrim = mode;
     SetDrawMode(mode, 1, 1, tpage, NULL);
     gNextPrim = mode + 1;
@@ -652,18 +652,18 @@ void aimMarkerTask(void) {
 void aimMarkerCloseTask(void) {
     AimMarker *obj = (AimMarker *)gCurTask->vals;
     HalfUvFT4 *prim = gNextPrim;
-    u16 *tex;
+    PackedTex *tex;
 
     prim->x0 = prim->x2 = obj->x - obj->size;
     prim->y0 = prim->y1 = obj->y - obj->size;
     prim->x1 = prim->x3 = obj->x + obj->size;
     prim->y2 = prim->y3 = obj->y + obj->size;
-    tex = (u16 *)gTexInfo;
-    prim->uv0 = tex[0x84];
-    *(u32 *)&prim->uv1 = *(u32 *)(tex + 0x86);
-    prim->uv2 = tex[0x88];
-    prim->uv3 = tex[0x8A];
-    prim->clut = tex[0x95];
+    tex = gTexInfo;
+    prim->uv0 = *(u16 *)&tex[TEX_AIM_RING].uv0;
+    *(u32 *)&prim->uv1 = *(u32 *)&tex[TEX_AIM_RING].uv1;
+    prim->uv2 = *(u16 *)&tex[TEX_AIM_RING].uv2;
+    prim->uv3 = *(u16 *)&tex[TEX_AIM_RING].uv3;
+    prim->clut = *(u16 *)&tex[TEX_AIM_RING].cluts[3];
     prim->r0 = obj->r;
     prim->g0 = obj->g;
     prim->b0 = obj->b;

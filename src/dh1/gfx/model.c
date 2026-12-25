@@ -272,12 +272,12 @@ void drawMapTask(void) {
     }
 }
 
-extern void *gTexInfo;
+extern PackedTex *gTexInfo;
 
 void drawFaceByMode(Face *f) {
     PackedFT3Tp *ft;
     PackedFT4 *p;
-    u16 *tex;
+    PackedTex *tex;
     u32 *ot;
     u16 t;
     s16 c;
@@ -309,11 +309,11 @@ void drawFaceByMode(Face *f) {
             c = 0x80;
         }
         if (c > 0) {
-            tex = (u16 *)((u8 *)gTexInfo + f->tex);
-            ft->uv0 = tex[0];
-            ft->uv1 = *(u32 *)(tex + 2);
-            ft->uv2 = tex[4];
-            ft->clut = tex[f->clut + 14];
+            tex = TEX_AT(gTexInfo, f->tex);
+            ft->uv0 = tex->uv0;
+            ft->uv1 = *(u32 *)&tex->uv1;
+            ft->uv2 = tex->uv2;
+            ft->clut = tex->cluts[f->clut];
             ft->r0 = c;
             ft->g0 = c;
             ft->b0 = c;
@@ -349,20 +349,20 @@ void drawFaceByMode(Face *f) {
             c = 0x80;
         }
         if (c > 0) {
-            tex = (u16 *)((u8 *)gTexInfo + f->tex);
+            tex = TEX_AT(gTexInfo, f->tex);
             if (t & 8) {
-                p->uv1 = tex[0];
-                p->uv0 = tex[2];
-                p->uv3 = tex[4];
-                p->uv2 = tex[6];
-                p->tpage = tex[3];
+                p->uv1 = tex->uv0;
+                p->uv0 = tex->uv1;
+                p->uv3 = tex->uv2;
+                p->uv2 = tex->uv3;
+                p->tpage = tex->tpage;
             } else {
-                p->uv0 = tex[0];
-                *(u32 *)&p->uv1 = *(u32 *)(tex + 2);
-                p->uv2 = tex[4];
-                p->uv3 = tex[6];
+                p->uv0 = tex->uv0;
+                *(u32 *)&p->uv1 = *(u32 *)&tex->uv1;
+                p->uv2 = tex->uv2;
+                p->uv3 = tex->uv3;
             }
-            p->clut = tex[f->clut + 14];
+            p->clut = tex->cluts[f->clut];
             p->r0 = c;
             p->g0 = c;
             p->b0 = c;
@@ -1058,8 +1058,8 @@ s16 drawCharacter(SVECTOR *pos, SVECTOR *rot, s16 fade, u16 shadow, Anim *anim) 
     POLY_FT4 *q;
     POLY_FT4 *sh;
     s32 *z;
-    u8 *tex;
-    u8 *tex2;
+    PackedTex *tex;
+    PackedTex *tex2;
     u32 *ot;
     u32 t;
     VECTOR *vp;
@@ -1311,16 +1311,16 @@ s16 drawCharacter(SVECTOR *pos, SVECTOR *rot, s16 fade, u16 shadow, Anim *anim) 
             p->y2 = m + c.vy;
             p->x3 = c.vx + kx;
             p->y3 = c.vy - m;
-            tex = (u8 *)gTexInfo + anim->shirtTex;
-            *(u32 *)&q->u0 = *(u32 *)tex;
-            *(u32 *)&q->u1 = *(u32 *)(tex + 0x14);
-            *(u16 *)&q->u2 = *(u16 *)(tex + 8);
-            *(u16 *)&q->u3 = *(u16 *)(tex + 0xC);
-            tex2 = (u8 *)gTexInfo + anim->legsTex;
-            *(u32 *)&p->u0 = *(u32 *)(tex2 + 0x58);
-            *(u32 *)&p->u1 = *(u32 *)(tex2 + 0x6C);
-            *(u16 *)&p->u2 = *(u16 *)(tex2 + 0x60);
-            *(u16 *)&p->u3 = *(u16 *)(tex2 + 0x64);
+            tex = TEX_AT(gTexInfo, anim->shirtTex);
+            *(u32 *)&q->u0 = *(u32 *)&tex->uv0;
+            *(u32 *)&q->u1 = *(u32 *)&tex->uv5;
+            *(u16 *)&q->u2 = tex->uv2;
+            *(u16 *)&q->u3 = tex->uv3;
+            tex2 = TEX_AT(gTexInfo, anim->legsTex);
+            *(u32 *)&p->u0 = *(u32 *)&tex2[2].uv0;
+            *(u32 *)&p->u1 = *(u32 *)&tex2[2].uv5;
+            *(u16 *)&p->u2 = tex2[2].uv2;
+            *(u16 *)&p->u3 = tex2[2].uv3;
             *(u32 *)&q->r0 = *(u32 *)col;
             SetPolyFT4(q);
             *(u32 *)&p->r0 = *(u32 *)col;
@@ -1347,11 +1347,11 @@ s16 drawCharacter(SVECTOR *pos, SVECTOR *rot, s16 fade, u16 shadow, Anim *anim) 
                     p->y2 = lerp12(q->y2, q->y3, t0);
                     p->x3 = lerp12(q->x2, q->x3, t1);
                     p->y3 = lerp12(q->y2, q->y3, t1);
-                    tex = (u8 *)gTexInfo + anim->overlayTex;
-                    *(u32 *)&p->u0 = *(u32 *)tex;
-                    *(u32 *)&p->u1 = *(u32 *)(tex + 0x14);
-                    *(u16 *)&p->u2 = *(u16 *)(tex + 8);
-                    *(u16 *)&p->u3 = *(u16 *)(tex + 0xC);
+                    tex = TEX_AT(gTexInfo, anim->overlayTex);
+                    *(u32 *)&p->u0 = *(u32 *)&tex->uv0;
+                    *(u32 *)&p->u1 = *(u32 *)&tex->uv5;
+                    *(u16 *)&p->u2 = tex->uv2;
+                    *(u16 *)&p->u3 = tex->uv3;
                     *(u32 *)&p->r0 = *(u32 *)col;
                     SetPolyFT4(p);
                     AddPrim(gBodyOt + 8, p++);
@@ -1392,11 +1392,11 @@ s16 drawCharacter(SVECTOR *pos, SVECTOR *rot, s16 fade, u16 shadow, Anim *anim) 
             p->x1 = ax + ey;
             p->x3 = bx + ey;
             p->x2 = bx - ey;
-            tex = (u8 *)gTexInfo + bone->tex + anim->legsTex;
-            *(u32 *)&p->u0 = *(u32 *)tex;
-            *(u32 *)&p->u1 = *(u32 *)(tex + 0x14);
-            *(u16 *)&p->u2 = *(u16 *)(tex + 8);
-            *(u16 *)&p->u3 = *(u16 *)(tex + 0xC);
+            tex = TEX_AT(TEX_AT(gTexInfo, bone->tex), anim->legsTex);
+            *(u32 *)&p->u0 = *(u32 *)&tex->uv0;
+            *(u32 *)&p->u1 = *(u32 *)&tex->uv5;
+            *(u16 *)&p->u2 = tex->uv2;
+            *(u16 *)&p->u3 = tex->uv3;
             *(u32 *)&p->r0 = *(u32 *)col;
             setlen(p, 9);
             setcode(p, 0x2C);
@@ -1438,11 +1438,11 @@ s16 drawCharacter(SVECTOR *pos, SVECTOR *rot, s16 fade, u16 shadow, Anim *anim) 
             m = (ey * 0x1CB) >> 9;
             p->x3 = bx + m;
             p->x2 = bx - m;
-            tex = (u8 *)gTexInfo + bone->tex + anim->legsTex;
-            *(u32 *)&p->u0 = *(u32 *)tex;
-            *(u32 *)&p->u1 = *(u32 *)(tex + 0x14);
-            *(u16 *)&p->u2 = *(u16 *)(tex + 8);
-            *(u16 *)&p->u3 = *(u16 *)(tex + 0xC);
+            tex = TEX_AT(TEX_AT(gTexInfo, bone->tex), anim->legsTex);
+            *(u32 *)&p->u0 = *(u32 *)&tex->uv0;
+            *(u32 *)&p->u1 = *(u32 *)&tex->uv5;
+            *(u16 *)&p->u2 = tex->uv2;
+            *(u16 *)&p->u3 = tex->uv3;
             *(u32 *)&p->r0 = *(u32 *)col;
             SetPolyFT4(p);
             gOtz = b.vz;
@@ -1491,11 +1491,11 @@ s16 drawCharacter(SVECTOR *pos, SVECTOR *rot, s16 fade, u16 shadow, Anim *anim) 
             ox3 = -ey + ex;
             p->x3 = gTempPos.vx + ox3;
             p->y3 = ey + (ex + gTempPos.vy);
-            tex = (u8 *)gTexInfo + bone->tex + anim->shirtTex;
-            *(u32 *)&p->u0 = *(u32 *)tex;
-            *(u32 *)&p->u1 = *(u32 *)(tex + 0x14);
-            *(u16 *)&p->u2 = *(u16 *)(tex + 8);
-            *(u16 *)&p->u3 = *(u16 *)(tex + 0xC);
+            tex = TEX_AT(TEX_AT(gTexInfo, bone->tex), anim->shirtTex);
+            *(u32 *)&p->u0 = *(u32 *)&tex->uv0;
+            *(u32 *)&p->u1 = *(u32 *)&tex->uv5;
+            *(u16 *)&p->u2 = tex->uv2;
+            *(u16 *)&p->u3 = tex->uv3;
             *(u32 *)&p->r0 = *(u32 *)col;
             SetPolyFT4(p);
             if (gElbowPos.vz < gHandPos1.vz) {
@@ -1549,11 +1549,11 @@ s16 drawCharacter(SVECTOR *pos, SVECTOR *rot, s16 fade, u16 shadow, Anim *anim) 
             ox3 = -ey + ex;
             p->x3 = gTempPos.vx + ox3;
             p->y3 = ey + (ex + gTempPos.vy);
-            tex = (u8 *)gTexInfo + bone->tex + anim->shirtTex;
-            *(u32 *)&p->u0 = *(u32 *)tex;
-            *(u32 *)&p->u1 = *(u32 *)(tex + 0x14);
-            *(u16 *)&p->u2 = *(u16 *)(tex + 8);
-            *(u16 *)&p->u3 = *(u16 *)(tex + 0xC);
+            tex = TEX_AT(TEX_AT(gTexInfo, bone->tex), anim->shirtTex);
+            *(u32 *)&p->u0 = *(u32 *)&tex->uv0;
+            *(u32 *)&p->u1 = *(u32 *)&tex->uv5;
+            *(u16 *)&p->u2 = tex->uv2;
+            *(u16 *)&p->u3 = tex->uv3;
             *(u32 *)&p->r0 = *(u32 *)col;
             SetPolyFT4(p);
             if (gElbowPos.vz < gHandPos2.vz) {
@@ -1606,11 +1606,11 @@ s16 drawCharacter(SVECTOR *pos, SVECTOR *rot, s16 fade, u16 shadow, Anim *anim) 
             p->y3 = by - k;
             p->x2 = bx - m;
             p->y2 = k + by;
-            tex = (u8 *)gTexInfo + anim->shoesTex;
-            *(u32 *)&p->u0 = *(u32 *)tex;
-            *(u32 *)&p->u1 = *(u32 *)(tex + 0x14);
-            *(u16 *)&p->u2 = *(u16 *)(tex + 8);
-            *(u16 *)&p->u3 = *(u16 *)(tex + 0xC);
+            tex = TEX_AT(gTexInfo, anim->shoesTex);
+            *(u32 *)&p->u0 = *(u32 *)&tex->uv0;
+            *(u32 *)&p->u1 = *(u32 *)&tex->uv5;
+            *(u16 *)&p->u2 = tex->uv2;
+            *(u16 *)&p->u3 = tex->uv3;
             *(u32 *)&p->r0 = *(u32 *)col;
             SetPolyFT4(p);
             AddPrim((u32 *)gBodyOt + gOtz, p++);
@@ -1653,11 +1653,11 @@ s16 drawCharacter(SVECTOR *pos, SVECTOR *rot, s16 fade, u16 shadow, Anim *anim) 
                 p->x3 = bx - m;
                 p->x0 = bx + m;
             }
-            tex = (u8 *)gTexInfo + headTex + anim->headTex;
-            *(u32 *)&p->u0 = *(u32 *)tex;
-            *(u32 *)&p->u1 = *(u32 *)(tex + 0x14);
-            *(u16 *)&p->u2 = *(u16 *)(tex + 8);
-            *(u16 *)&p->u3 = *(u16 *)(tex + 0xC);
+            tex = TEX_AT(TEX_AT(gTexInfo, headTex), anim->headTex);
+            *(u32 *)&p->u0 = *(u32 *)&tex->uv0;
+            *(u32 *)&p->u1 = *(u32 *)&tex->uv5;
+            *(u16 *)&p->u2 = tex->uv2;
+            *(u16 *)&p->u3 = tex->uv3;
             *(u32 *)&p->r0 = *(u32 *)col;
             SetPolyFT4(p);
             if (mirror != 0) {
@@ -1714,11 +1714,11 @@ s16 drawCharacter(SVECTOR *pos, SVECTOR *rot, s16 fade, u16 shadow, Anim *anim) 
             ox3 = k - m;
             p->x3 = bx + ox3;
             p->y3 = m + (by + k);
-            tex = (u8 *)gTexInfo + bone->tex + anim->shirtTex;
-            *(u32 *)&p->u0 = *(u32 *)tex;
-            *(u32 *)&p->u1 = *(u32 *)(tex + 0x14);
-            *(u16 *)&p->u2 = *(u16 *)(tex + 8);
-            *(u16 *)&p->u3 = *(u16 *)(tex + 0xC);
+            tex = TEX_AT(TEX_AT(gTexInfo, bone->tex), anim->shirtTex);
+            *(u32 *)&p->u0 = *(u32 *)&tex->uv0;
+            *(u32 *)&p->u1 = *(u32 *)&tex->uv5;
+            *(u16 *)&p->u2 = tex->uv2;
+            *(u16 *)&p->u3 = tex->uv3;
             *(u32 *)&p->r0 = *(u32 *)col;
             SetPolyFT4(p);
             gOtz = (s16)averageDepth(a.vz, b.vz);
@@ -1770,11 +1770,11 @@ s16 drawCharacter(SVECTOR *pos, SVECTOR *rot, s16 fade, u16 shadow, Anim *anim) 
             m = (ey * 0x465) >> 9;
             p->x3 = bx + m;
             p->x2 = bx - m;
-            tex = (u8 *)gTexInfo + bone->tex + anim->legsTex;
-            *(u32 *)&p->u0 = *(u32 *)tex;
-            *(u32 *)&p->u1 = *(u32 *)(tex + 0x14);
-            *(u16 *)&p->u2 = *(u16 *)(tex + 8);
-            *(u16 *)&p->u3 = *(u16 *)(tex + 0xC);
+            tex = TEX_AT(TEX_AT(gTexInfo, bone->tex), anim->legsTex);
+            *(u32 *)&p->u0 = *(u32 *)&tex->uv0;
+            *(u32 *)&p->u1 = *(u32 *)&tex->uv5;
+            *(u16 *)&p->u2 = tex->uv2;
+            *(u16 *)&p->u3 = tex->uv3;
             *(u32 *)&p->r0 = *(u32 *)col;
             SetPolyFT4(p);
             gOtz = a.vz;
@@ -1820,11 +1820,11 @@ s16 drawCharacter(SVECTOR *pos, SVECTOR *rot, s16 fade, u16 shadow, Anim *anim) 
             m = (ey * 0x177) >> 8;
             p->x3 = bx + m;
             p->x2 = bx - m;
-            tex = (u8 *)gTexInfo + anim->legsTex;
-            *(u32 *)&p->u0 = *(u32 *)(tex + 0x2C);
-            *(u32 *)&p->u1 = *(u32 *)(tex + 0x40);
-            *(u16 *)&p->u2 = *(u16 *)(tex + 0x34);
-            *(u16 *)&p->u3 = *(u16 *)(tex + 0x38);
+            tex = TEX_AT(gTexInfo, anim->legsTex);
+            *(u32 *)&p->u0 = *(u32 *)&tex[1].uv0;
+            *(u32 *)&p->u1 = *(u32 *)&tex[1].uv5;
+            *(u16 *)&p->u2 = tex[1].uv2;
+            *(u16 *)&p->u3 = tex[1].uv3;
             *(u32 *)&p->r0 = *(u32 *)col;
             SetPolyFT4(p);
             gOtz = a.vz;
@@ -1882,10 +1882,10 @@ s16 drawCharacter(SVECTOR *pos, SVECTOR *rot, s16 fade, u16 shadow, Anim *anim) 
             ox3 = -ey + ex;
             sh->x3 = bx + ox3;
             sh->y3 = ey + (by + ex);
-            *(u32 *)&sh->u0 = *(u32 *)((u8 *)gTexInfo + 0xC08);
-            *(u32 *)&sh->u1 = *(u32 *)((u8 *)gTexInfo + 0xC18);
-            *(u16 *)&sh->u2 = *(u16 *)((u8 *)gTexInfo + 0xC10);
-            *(u16 *)&sh->u3 = *(u16 *)((u8 *)gTexInfo + 0xC14);
+            *(u32 *)&sh->u0 = *(u32 *)&gTexInfo[TEX_SHADOW].uv0;
+            *(u32 *)&sh->u1 = *(u32 *)&gTexInfo[TEX_SHADOW].uv4;
+            *(u16 *)&sh->u2 = gTexInfo[TEX_SHADOW].uv2;
+            *(u16 *)&sh->u3 = gTexInfo[TEX_SHADOW].uv3;
             *(u32 *)&sh->r0 = *(u32 *)&shcol;
             SetPolyFT4(sh);
             SetSemiTrans(sh, 1);
@@ -2019,18 +2019,18 @@ void lookAtAngles32(VECTOR *from, VECTOR *to, SVECTOR *angle) {
 
 void drawFlashFace(Face *f) {
     PackedFT4 *prim = gNextPrim;
-    u16 *tex;
+    PackedTex *tex;
     u32 *ot;
 
     gOtz = RotTransPers4(f->v[3], f->v[2], f->v[1], f->v[0], &prim->xy0, &prim->xy1, &prim->xy3, &prim->xy2, &gGteP, &gGteFlag);
     gOtz = gteMaxSz4();
     if (gOtz < 0x9FF) {
-        tex = (u16 *)((u8 *)gTexInfo + f->tex);
-        prim->uv0 = tex[0];
-        *(u32 *)&prim->uv1 = *(u32 *)(tex + 10);
-        prim->uv2 = tex[4];
-        prim->uv3 = tex[6];
-        prim->clut = tex[f->clut + 14];
+        tex = TEX_AT(gTexInfo, f->tex);
+        prim->uv0 = tex->uv0;
+        *(u32 *)&prim->uv1 = *(u32 *)&tex->uv5;
+        prim->uv2 = tex->uv2;
+        prim->uv3 = tex->uv3;
+        prim->clut = tex->cluts[f->clut];
         setlen(prim, 9);
         setcode(prim, 0x2F);
         ot = gCurOt + gOtz;

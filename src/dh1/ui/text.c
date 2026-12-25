@@ -21,7 +21,7 @@ extern u8 gSpaceWidth;
 
 INCLUDE_DATA("asm/dh1/nonmatchings/ui/text", gFont);
 
-extern void *gTexInfo;
+extern PackedTex *gTexInfo;
 
 void initFont(void) {
     s16 i;
@@ -172,7 +172,7 @@ s16 drawText(x, y, text, sx, sy, top, bottom)
         }
     }
     if (gTextSemi != 0) {
-        u16 *tp;
+        PackedTex *tp;
         u32 *ot;
 
         ft = gNextPrim;
@@ -182,7 +182,7 @@ s16 drawText(x, y, text, sx, sy, top, bottom)
         ft->y0 = 0;
         ft->y1 = 0;
         ft->y2 = 0;
-        ft->tpage = tp[3];
+        ft->tpage = tp->tpage;
         ot = &gCurOt[gTextOt];
         if (ot >= gCurOt && ot < gCurOt + 0x9FF) {
             AddPrim(ot, ft++);

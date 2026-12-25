@@ -123,6 +123,47 @@ typedef struct {
     u16 cluts[8];
 } TexInfo;
 
+/* The same entry as the drawing code reads it: a corner as one halfword, or a
+ * corner and the clut or page after it as one word. Entries are 44 bytes and
+ * faces hold the byte offset of theirs. */
+typedef struct {
+    u16 uv0;
+    u16 clut;
+    u16 uv1;
+    u16 tpage;
+    u16 uv2;
+    u16 padA;
+    u16 uv3;
+    u16 padE;
+    u16 uv4; /* uv1 again, with the page for blend mode 2 */
+    u16 tpage2;
+    u16 uv5; /* uv1 again, with the page for blend mode 1 */
+    u16 tpage1;
+    u16 clut2;
+    u16 pad1A;
+    u16 cluts[8];
+} PackedTex;
+
+/* The entries the code picks by number, by what is drawn with them. */
+enum {
+    TEX_FLOOR = 1, /* under the spotlight */
+    TEX_PLUME = 3,
+    TEX_AIM_RING = 6,
+    TEX_BLOOD = 10,
+    TEX_AIM_VIEW = 14,
+    TEX_GAS = 15,
+    TEX_GLASS = 66,
+    TEX_PUFF = 69, /* dust, smoke and fire */
+    TEX_SHADOW = 70,
+    TEX_GLOW = 71,
+    TEX_SMOKE = 75,
+    TEX_LIFT_FRAME = 82,
+    TEX_RADAR = 384
+};
+
+#define TEX ((TexInfo *)gTexInfo)
+#define TEX_AT(base, offset) ((PackedTex *)((u8 *)(base) + (offset)))
+
 /* Progress of the task that loads a level (loadLevelStepTask). */
 typedef struct {
     s16 step;
@@ -144,7 +185,7 @@ typedef struct {
 } LevelLoader;
 
 typedef struct {
-    void *p;
+    PackedTex *p;
 } TexBase;
 
 /* One wall piece: its corners relative to the cell, and the code of the piece chained after it. */

@@ -44,7 +44,7 @@ void drawNearQuad(Face *f) {
     PackedFT4 *ft = gNextRawFT4;
     PackedGT4Tp *gt = gNextPrim;
     PackedGT4Tp *gt2 = gt + 1;
-    u16 *tex;
+    PackedTex *tex;
     VECTOR v;
     s32 sz0, sz1, sz2, sz3;
     s32 c0, c1, c2, c3;
@@ -98,16 +98,16 @@ void drawNearQuad(Face *f) {
                 return;
             }
             if (c0 + c1 + c2 + c3 < 0x200) {
-                tex = (u16 *)((u8 *)gTexInfo.p + f->tex);
+                tex = TEX_AT(gTexInfo.p, f->tex);
                 gt->xy3 = ft->xy3;
                 gt->xy2 = ft->xy2;
                 gt->xy1 = ft->xy1;
                 gt->xy0 = ft->xy0;
-                gt->uv0 = tex[0];
-                gt->uv1 = *(u32 *)(tex + 8);
-                gt->uv2 = tex[4];
-                gt->uv3 = tex[6];
-                gt->clut = tex[12];
+                gt->uv0 = tex->uv0;
+                gt->uv1 = *(u32 *)&tex->uv4;
+                gt->uv2 = tex->uv2;
+                gt->uv3 = tex->uv3;
+                gt->clut = tex->clut2;
                 gt->r0 = c0;
                 gt->g0 = c0;
                 gt->b0 = c0;
@@ -125,14 +125,14 @@ void drawNearQuad(Face *f) {
                 *(u32 *)&gt2->uv0 = *(u32 *)&gt->uv0;
                 *(u32 *)&gt2->r1 = *(u32 *)&gt->r1;
                 gt2->xy1 = gt->xy1;
-                gt2->uv1 = *(u32 *)(tex + 10);
+                gt2->uv1 = *(u32 *)&tex->uv5;
                 *(u32 *)&gt2->r2 = *(u32 *)&gt->r2;
                 gt2->xy2 = gt->xy2;
                 *(u32 *)&gt2->uv2 = *(u32 *)&gt->uv2;
                 *(u32 *)&gt2->r3 = *(u32 *)&gt->r3;
                 gt2->xy3 = gt->xy3;
                 *(u32 *)&gt2->uv3 = *(u32 *)&gt->uv3;
-                gt2->clut = tex[f->clut + 14];
+                gt2->clut = tex->cluts[f->clut];
                 setlen(gt, 12);
                 setcode(gt, 0x3C);
                 setlen(gt2, 12);
@@ -150,12 +150,12 @@ void drawNearQuad(Face *f) {
                 return;
             }
         }
-        tex = (u16 *)((u8 *)gTexInfo.p + f->tex);
-        ft->uv0 = tex[0];
-        *(u32 *)&ft->uv1 = *(u32 *)(tex + 2);
-        ft->uv2 = tex[4];
-        ft->uv3 = tex[6];
-        ft->clut = tex[f->clut + 14];
+        tex = TEX_AT(gTexInfo.p, f->tex);
+        ft->uv0 = tex->uv0;
+        *(u32 *)&ft->uv1 = *(u32 *)&tex->uv1;
+        ft->uv2 = tex->uv2;
+        ft->uv3 = tex->uv3;
+        ft->clut = tex->cluts[f->clut];
         if (gCurOt + gOtz >= gCurOt && gCurOt + gOtz < gCurOt + 0x9FF) {
             AddPrim(gCurOt + gOtz, ft);
         }
@@ -167,7 +167,7 @@ void drawNearQuadSemi(Face *f) {
     PackedFT4 *ft = gNextPrim;
     PackedGT4Tp *gt = gNextPrim;
     PackedGT4Tp *gt2 = gt + 1;
-    u16 *tex;
+    PackedTex *tex;
     VECTOR v;
     s32 sz0, sz1, sz2, sz3;
     s32 c0, c1, c2, c3;
@@ -221,29 +221,29 @@ void drawNearQuadSemi(Face *f) {
                 return;
             }
             if (c0 + c1 + c2 + c3 < 0x100) {
-                tex = (u16 *)((u8 *)gTexInfo.p + f->tex);
+                tex = TEX_AT(gTexInfo.p, f->tex);
                 gt->xy3 = ft->xy3;
                 gt->xy2 = ft->xy2;
                 gt->xy1 = ft->xy1;
                 gt->xy0 = ft->xy0;
-                gt->uv0 = tex[0];
-                gt->uv1 = *(u32 *)(tex + 8);
-                gt->uv2 = tex[4];
-                gt->uv3 = tex[6];
-                gt->clut = tex[12];
+                gt->uv0 = tex->uv0;
+                gt->uv1 = *(u32 *)&tex->uv4;
+                gt->uv2 = tex->uv2;
+                gt->uv3 = tex->uv3;
+                gt->clut = tex->clut2;
                 *(u32 *)&gt2->r0 = *(u32 *)&gt->r0;
                 gt2->xy0 = gt->xy0;
                 *(u32 *)&gt2->uv0 = *(u32 *)&gt->uv0;
                 *(u32 *)&gt2->r1 = *(u32 *)&gt->r1;
                 gt2->xy1 = gt->xy1;
-                gt2->uv1 = *(u32 *)(tex + 10);
+                gt2->uv1 = *(u32 *)&tex->uv5;
                 *(u32 *)&gt2->r2 = *(u32 *)&gt->r2;
                 gt2->xy2 = gt->xy2;
                 *(u32 *)&gt2->uv2 = *(u32 *)&gt->uv2;
                 *(u32 *)&gt2->r3 = *(u32 *)&gt->r3;
                 gt2->xy3 = gt->xy3;
                 *(u32 *)&gt2->uv3 = *(u32 *)&gt->uv3;
-                gt2->clut = tex[f->clut + 14];
+                gt2->clut = tex->cluts[f->clut];
                 gt2->r0 = c0;
                 gt2->g0 = c0;
                 gt2->b0 = c0;
@@ -289,12 +289,12 @@ void drawNearQuadSemi(Face *f) {
                 return;
             }
         }
-        tex = (u16 *)((u8 *)gTexInfo.p + f->tex);
-        ft->uv0 = tex[0];
-        *(u32 *)&ft->uv1 = *(u32 *)(tex + 2);
-        ft->uv2 = tex[4];
-        ft->uv3 = tex[6];
-        ft->clut = tex[f->clut + 14];
+        tex = TEX_AT(gTexInfo.p, f->tex);
+        ft->uv0 = tex->uv0;
+        *(u32 *)&ft->uv1 = *(u32 *)&tex->uv1;
+        ft->uv2 = tex->uv2;
+        ft->uv3 = tex->uv3;
+        ft->clut = tex->cluts[f->clut];
         setlen(ft, 9);
         setcode(ft, 0x2F);
         if (gCurOt + gOtz >= gCurOt && gCurOt + gOtz < gCurOt + 0x9FF) {
@@ -309,7 +309,7 @@ void drawNearQuadTwoSided(Face *f) {
     PackedFT4 *ft = gNextRawFT4;
     PackedGT4Tp *gt = gNextPrim;
     PackedGT4Tp *gt2 = gt + 1;
-    u16 *tex;
+    PackedTex *tex;
     VECTOR v;
     s32 sz0, sz1, sz2, sz3;
     s32 c0, c1, c2, c3;
@@ -364,16 +364,16 @@ void drawNearQuadTwoSided(Face *f) {
                 return;
             }
             if (c0 + c1 + c2 + c3 < 0x200) {
-                tex = (u16 *)((u8 *)gTexInfo.p + f->tex);
+                tex = TEX_AT(gTexInfo.p, f->tex);
                 gt->xy3 = ft->xy3;
                 gt->xy2 = ft->xy2;
                 gt->xy1 = ft->xy1;
                 gt->xy0 = ft->xy0;
-                gt->uv0 = tex[0];
-                gt->uv1 = *(u32 *)(tex + 8);
-                gt->uv2 = tex[4];
-                gt->uv3 = tex[6];
-                gt->clut = tex[12];
+                gt->uv0 = tex->uv0;
+                gt->uv1 = *(u32 *)&tex->uv4;
+                gt->uv2 = tex->uv2;
+                gt->uv3 = tex->uv3;
+                gt->clut = tex->clut2;
                 gt->r0 = c0;
                 gt->g0 = c0;
                 gt->b0 = c0;
@@ -391,14 +391,14 @@ void drawNearQuadTwoSided(Face *f) {
                 *(u32 *)&gt2->uv0 = *(u32 *)&gt->uv0;
                 *(u32 *)&gt2->r1 = *(u32 *)&gt->r1;
                 gt2->xy1 = gt->xy1;
-                gt2->uv1 = *(u32 *)(tex + 10);
+                gt2->uv1 = *(u32 *)&tex->uv5;
                 *(u32 *)&gt2->r2 = *(u32 *)&gt->r2;
                 gt2->xy2 = gt->xy2;
                 *(u32 *)&gt2->uv2 = *(u32 *)&gt->uv2;
                 *(u32 *)&gt2->r3 = *(u32 *)&gt->r3;
                 gt2->xy3 = gt->xy3;
                 *(u32 *)&gt2->uv3 = *(u32 *)&gt->uv3;
-                gt2->clut = tex[f->clut + 14];
+                gt2->clut = tex->cluts[f->clut];
                 setlen(gt, 12);
                 setcode(gt, 0x3C);
                 setlen(gt2, 12);
@@ -416,12 +416,12 @@ void drawNearQuadTwoSided(Face *f) {
                 return;
             }
         }
-        tex = (u16 *)((u8 *)gTexInfo.p + f->tex);
-        ft->uv0 = tex[0];
-        *(u32 *)&ft->uv1 = *(u32 *)(tex + 2);
-        ft->uv2 = tex[4];
-        ft->uv3 = tex[6];
-        ft->clut = tex[f->clut + 14];
+        tex = TEX_AT(gTexInfo.p, f->tex);
+        ft->uv0 = tex->uv0;
+        *(u32 *)&ft->uv1 = *(u32 *)&tex->uv1;
+        ft->uv2 = tex->uv2;
+        ft->uv3 = tex->uv3;
+        ft->clut = tex->cluts[f->clut];
         if (gCurOt + gOtz >= gCurOt && gCurOt + gOtz < gCurOt + 0x9FF) {
             AddPrim(gCurOt + gOtz, ft);
         }
@@ -433,7 +433,7 @@ void drawNearQuadSemiTwoSided(Face *f) {
     PackedFT4 *ft = gNextPrim;
     PackedGT4Tp *gt = gNextPrim;
     PackedGT4Tp *gt2 = gt + 1;
-    u16 *tex;
+    PackedTex *tex;
     VECTOR v;
     s32 sz0, sz1, sz2, sz3;
     s32 c0, c1, c2, c3;
@@ -488,29 +488,29 @@ void drawNearQuadSemiTwoSided(Face *f) {
                 return;
             }
             if (c0 + c1 + c2 + c3 < 0x100) {
-                tex = (u16 *)((u8 *)gTexInfo.p + f->tex);
+                tex = TEX_AT(gTexInfo.p, f->tex);
                 gt->xy3 = ft->xy3;
                 gt->xy2 = ft->xy2;
                 gt->xy1 = ft->xy1;
                 gt->xy0 = ft->xy0;
-                gt->uv0 = tex[0];
-                gt->uv1 = *(u32 *)(tex + 8);
-                gt->uv2 = tex[4];
-                gt->uv3 = tex[6];
-                gt->clut = tex[12];
+                gt->uv0 = tex->uv0;
+                gt->uv1 = *(u32 *)&tex->uv4;
+                gt->uv2 = tex->uv2;
+                gt->uv3 = tex->uv3;
+                gt->clut = tex->clut2;
                 *(u32 *)&gt2->r0 = *(u32 *)&gt->r0;
                 gt2->xy0 = gt->xy0;
                 *(u32 *)&gt2->uv0 = *(u32 *)&gt->uv0;
                 *(u32 *)&gt2->r1 = *(u32 *)&gt->r1;
                 gt2->xy1 = gt->xy1;
-                gt2->uv1 = *(u32 *)(tex + 10);
+                gt2->uv1 = *(u32 *)&tex->uv5;
                 *(u32 *)&gt2->r2 = *(u32 *)&gt->r2;
                 gt2->xy2 = gt->xy2;
                 *(u32 *)&gt2->uv2 = *(u32 *)&gt->uv2;
                 *(u32 *)&gt2->r3 = *(u32 *)&gt->r3;
                 gt2->xy3 = gt->xy3;
                 *(u32 *)&gt2->uv3 = *(u32 *)&gt->uv3;
-                gt2->clut = tex[f->clut + 14];
+                gt2->clut = tex->cluts[f->clut];
                 gt2->r0 = c0;
                 gt2->g0 = c0;
                 gt2->b0 = c0;
@@ -556,12 +556,12 @@ void drawNearQuadSemiTwoSided(Face *f) {
                 return;
             }
         }
-        tex = (u16 *)((u8 *)gTexInfo.p + f->tex);
-        ft->uv0 = tex[0];
-        *(u32 *)&ft->uv1 = *(u32 *)(tex + 2);
-        ft->uv2 = tex[4];
-        ft->uv3 = tex[6];
-        ft->clut = tex[f->clut + 14];
+        tex = TEX_AT(gTexInfo.p, f->tex);
+        ft->uv0 = tex->uv0;
+        *(u32 *)&ft->uv1 = *(u32 *)&tex->uv1;
+        ft->uv2 = tex->uv2;
+        ft->uv3 = tex->uv3;
+        ft->clut = tex->cluts[f->clut];
         setlen(ft, 9);
         setcode(ft, 0x2F);
         if (gCurOt + gOtz >= gCurOt && gCurOt + gOtz < gCurOt + 0x9FF) {
@@ -574,18 +574,18 @@ void drawNearQuadSemiTwoSided(Face *f) {
 
 void drawRawQuadTwoSided(Face *f) {
     PackedFT4 *prim = gNextRawFT4;
-    u16 *tex;
+    PackedTex *tex;
     u32 *ot;
 
     gOtz = RotTransPers4(f->v[3], f->v[2], f->v[1], f->v[0], &prim->xy0, &prim->xy1, &prim->xy3, &prim->xy2, &gGteP, &gGteFlag);
     if (!(gGteFlag & 0xFFFFE000)) {
         gOtz = gteMaxSz4();
-        tex = (u16 *)((u8 *)gTexInfo.p + f->tex);
-        prim->uv0 = tex[0];
-        *(u32 *)&prim->uv1 = *(u32 *)(tex + 2);
-        prim->uv2 = tex[4];
-        prim->uv3 = tex[6];
-        prim->clut = tex[f->clut + 14];
+        tex = TEX_AT(gTexInfo.p, f->tex);
+        prim->uv0 = *(u16 *)&tex->uv0;
+        *(u32 *)&prim->uv1 = *(u32 *)&tex->uv1;
+        prim->uv2 = tex->uv2;
+        prim->uv3 = tex->uv3;
+        prim->clut = tex->cluts[f->clut];
         ot = gCurOt + gOtz;
         if (ot >= gCurOt && ot < gCurOt + 0x9FF) {
             AddPrim(ot, prim);
@@ -596,19 +596,19 @@ void drawRawQuadTwoSided(Face *f) {
 
 void drawRawMirrorQuadTwoSided(Face *f) {
     PackedFT4 *prim = gNextRawFT4;
-    u16 *tex;
+    PackedTex *tex;
     u32 *ot;
 
     gOtz = RotTransPers4(f->v[3], f->v[2], f->v[1], f->v[0], &prim->xy0, &prim->xy1, &prim->xy3, &prim->xy2, &gGteP, &gGteFlag);
     if (!(gGteFlag & 0xFFFFE000)) {
         gOtz = gteMaxSz4();
-        tex = (u16 *)((u8 *)gTexInfo.p + f->tex);
-        prim->uv1 = tex[0];
-        prim->uv0 = tex[2];
-        prim->uv3 = tex[4];
-        prim->uv2 = tex[6];
-        prim->clut = tex[f->clut + 14];
-        prim->tpage = tex[3];
+        tex = TEX_AT(gTexInfo.p, f->tex);
+        prim->uv1 = *(u16 *)&tex->uv0;
+        prim->uv0 = tex->uv1;
+        prim->uv3 = tex->uv2;
+        prim->uv2 = tex->uv3;
+        prim->clut = tex->cluts[f->clut];
+        prim->tpage = tex->tpage;
         ot = gCurOt + gOtz;
         if (ot >= gCurOt && ot < gCurOt + 0x9FF) {
             AddPrim(ot, prim);
@@ -636,7 +636,7 @@ void drawNearTri(Face *f) {
     PackedFT3Tp *ft = gNextPrim;
     PackedGT3Tp *gt = gNextPrim;
     PackedGT3Tp *gt2 = gt + 1;
-    u16 *tex;
+    PackedTex *tex;
     VECTOR v;
     s32 sz0, sz1, sz2;
     s32 c0, c1, c2;
@@ -680,14 +680,14 @@ void drawNearTri(Face *f) {
                 return;
             }
             if (c0 + c1 + c2 < 0x180) {
-                tex = (u16 *)((u8 *)gTexInfo.p + f->tex);
+                tex = TEX_AT(gTexInfo.p, f->tex);
                 gt->xy2 = ft->xy2;
                 gt->xy1 = ft->xy1;
                 gt->xy0 = ft->xy0;
-                gt->uv0 = tex[0];
-                gt->uv1 = *(u32 *)(tex + 8);
-                gt->uv2 = tex[4];
-                gt->clut = tex[12];
+                gt->uv0 = tex->uv0;
+                gt->uv1 = *(u32 *)&tex->uv4;
+                gt->uv2 = tex->uv2;
+                gt->clut = tex->clut2;
                 gt->r0 = c0;
                 gt->g0 = c0;
                 gt->b0 = c0;
@@ -702,11 +702,11 @@ void drawNearTri(Face *f) {
                 *(u32 *)&gt2->uv0 = *(u32 *)&gt->uv0;
                 *(u32 *)&gt2->r1 = *(u32 *)&gt->r1;
                 gt2->xy1 = gt->xy1;
-                gt2->uv1 = *(u32 *)(tex + 10);
+                gt2->uv1 = *(u32 *)&tex->uv5;
                 *(u32 *)&gt2->r2 = *(u32 *)&gt->r2;
                 gt2->xy2 = gt->xy2;
                 *(u32 *)&gt2->uv2 = *(u32 *)&gt->uv2;
-                gt2->clut = tex[f->clut + 14];
+                gt2->clut = tex->cluts[f->clut];
                 setlen(gt, 9);
                 setcode(gt, 0x34);
                 setlen(gt2, 9);
@@ -724,11 +724,11 @@ void drawNearTri(Face *f) {
                 return;
             }
         }
-        tex = (u16 *)((u8 *)gTexInfo.p + f->tex);
-        ft->uv0 = tex[0];
-        ft->uv1 = *(u32 *)(tex + 2);
-        ft->uv2 = tex[4];
-        ft->clut = tex[f->clut + 14];
+        tex = TEX_AT(gTexInfo.p, f->tex);
+        ft->uv0 = tex->uv0;
+        ft->uv1 = *(u32 *)&tex->uv1;
+        ft->uv2 = tex->uv2;
+        ft->clut = tex->cluts[f->clut];
         setlen(ft, 7);
         setcode(ft, 0x25);
         if (gCurOt + gOtz >= gCurOt && gCurOt + gOtz < gCurOt + 0x9FF) {
@@ -741,16 +741,16 @@ void drawNearTri(Face *f) {
 
 void drawRawTriSemi(Face *f) {
     PackedFT3Tp *prim = gNextPrim;
-    u16 *tex;
+    PackedTex *tex;
     u32 *ot;
 
     if (RotNclip3(f->v[2], f->v[1], f->v[0], &prim->xy0, &prim->xy1, &prim->xy2, &gGteP, &gOtz, &gGteFlag) > 0 && !(gGteFlag & 0xFFFFE000)) {
         gOtz = gteMaxSz3();
-        tex = (u16 *)((u8 *)gTexInfo.p + f->tex);
-        prim->uv0 = tex[0];
-        prim->uv1 = *(u32 *)(tex + 2);
-        prim->uv2 = tex[4];
-        prim->clut = tex[f->clut + 14];
+        tex = TEX_AT(gTexInfo.p, f->tex);
+        prim->uv0 = *(u16 *)&tex->uv0;
+        prim->uv1 = *(u32 *)&tex->uv1;
+        prim->uv2 = tex->uv2;
+        prim->clut = tex->cluts[f->clut];
         setlen(prim, 7);
         setcode(prim, 0x27);
         ot = gCurOt + gOtz;
@@ -766,7 +766,7 @@ void drawNearTriTwoSided(Face *f) {
     PackedFT3Tp *ft = gNextPrim;
     PackedGT3Tp *gt = gNextPrim;
     PackedGT3Tp *gt2 = gt + 1;
-    u16 *tex;
+    PackedTex *tex;
     VECTOR v;
     s32 sz0, sz1, sz2;
     s32 c0, c1, c2;
@@ -811,14 +811,14 @@ void drawNearTriTwoSided(Face *f) {
                 return;
             }
             if (c0 + c1 + c2 < 0x180) {
-                tex = (u16 *)((u8 *)gTexInfo.p + f->tex);
+                tex = TEX_AT(gTexInfo.p, f->tex);
                 gt->xy2 = ft->xy2;
                 gt->xy1 = ft->xy1;
                 gt->xy0 = ft->xy0;
-                gt->uv0 = tex[0];
-                gt->uv1 = *(u32 *)(tex + 8);
-                gt->uv2 = tex[4];
-                gt->clut = tex[12];
+                gt->uv0 = tex->uv0;
+                gt->uv1 = *(u32 *)&tex->uv4;
+                gt->uv2 = tex->uv2;
+                gt->clut = tex->clut2;
                 gt->r0 = c0;
                 gt->g0 = c0;
                 gt->b0 = c0;
@@ -833,11 +833,11 @@ void drawNearTriTwoSided(Face *f) {
                 *(u32 *)&gt2->uv0 = *(u32 *)&gt->uv0;
                 *(u32 *)&gt2->r1 = *(u32 *)&gt->r1;
                 gt2->xy1 = gt->xy1;
-                gt2->uv1 = *(u32 *)(tex + 10);
+                gt2->uv1 = *(u32 *)&tex->uv5;
                 *(u32 *)&gt2->r2 = *(u32 *)&gt->r2;
                 gt2->xy2 = gt->xy2;
                 *(u32 *)&gt2->uv2 = *(u32 *)&gt->uv2;
-                gt2->clut = tex[f->clut + 14];
+                gt2->clut = tex->cluts[f->clut];
                 setlen(gt, 9);
                 setcode(gt, 0x34);
                 setlen(gt2, 9);
@@ -855,11 +855,11 @@ void drawNearTriTwoSided(Face *f) {
                 return;
             }
         }
-        tex = (u16 *)((u8 *)gTexInfo.p + f->tex);
-        ft->uv0 = tex[0];
-        ft->uv1 = *(u32 *)(tex + 2);
-        ft->uv2 = tex[4];
-        ft->clut = tex[f->clut + 14];
+        tex = TEX_AT(gTexInfo.p, f->tex);
+        ft->uv0 = tex->uv0;
+        ft->uv1 = *(u32 *)&tex->uv1;
+        ft->uv2 = tex->uv2;
+        ft->clut = tex->cluts[f->clut];
         setlen(ft, 7);
         setcode(ft, 0x25);
         if (gCurOt + gOtz >= gCurOt && gCurOt + gOtz < gCurOt + 0x9FF) {
@@ -872,17 +872,17 @@ void drawNearTriTwoSided(Face *f) {
 
 void drawRawTriSemiTwoSided(Face *f) {
     PackedFT3Tp *prim = gNextPrim;
-    u16 *tex;
+    PackedTex *tex;
     u32 *ot;
 
     gOtz = RotTransPers3(f->v[2], f->v[1], f->v[0], &prim->xy0, &prim->xy1, &prim->xy2, &gGteP, &gGteFlag);
     if (!(gGteFlag & 0xFFFFE000)) {
         gOtz = gteMaxSz3();
-        tex = (u16 *)((u8 *)gTexInfo.p + f->tex);
-        prim->uv0 = tex[0];
-        prim->uv1 = *(u32 *)(tex + 2);
-        prim->uv2 = tex[4];
-        prim->clut = tex[f->clut + 14];
+        tex = TEX_AT(gTexInfo.p, f->tex);
+        prim->uv0 = *(u16 *)&tex->uv0;
+        prim->uv1 = *(u32 *)&tex->uv1;
+        prim->uv2 = tex->uv2;
+        prim->clut = tex->cluts[f->clut];
         setlen(prim, 7);
         setcode(prim, 0x27);
         ot = gCurOt + gOtz;
@@ -896,17 +896,17 @@ void drawRawTriSemiTwoSided(Face *f) {
 
 void drawRawTriTwoSided(Face *f) {
     PackedFT3Tp *prim = gNextPrim;
-    u16 *tex;
+    PackedTex *tex;
     u32 *ot;
 
     gOtz = RotTransPers3(f->v[2], f->v[1], f->v[0], &prim->xy0, &prim->xy1, &prim->xy2, &gGteP, &gGteFlag);
     if (!(gGteFlag & 0xFFFFE000)) {
         gOtz = gteMaxSz3();
-        tex = (u16 *)((u8 *)gTexInfo.p + f->tex);
-        prim->uv0 = tex[0];
-        prim->uv1 = *(u32 *)(tex + 2);
-        prim->uv2 = tex[4];
-        prim->clut = tex[f->clut + 14];
+        tex = TEX_AT(gTexInfo.p, f->tex);
+        prim->uv0 = *(u16 *)&tex->uv0;
+        prim->uv1 = *(u32 *)&tex->uv1;
+        prim->uv2 = tex->uv2;
+        prim->clut = tex->cluts[f->clut];
         setlen(prim, 7);
         setcode(prim, 0x25);
         ot = gCurOt + gOtz;
@@ -920,7 +920,7 @@ void drawRawTriTwoSided(Face *f) {
 
 void drawFarQuad(Face *f) {
     PackedFT4 *prim = gNextShadedFT4;
-    u16 *tex;
+    PackedTex *tex;
     u32 *ot;
     s32 z;
     s16 c;
@@ -936,12 +936,12 @@ void drawFarQuad(Face *f) {
             c = 0x80;
         }
         if (c > 0) {
-            tex = (u16 *)((u8 *)gTexInfo.p + f->tex);
-            prim->uv0 = tex[0];
-            *(u32 *)&prim->uv1 = *(u32 *)(tex + 2);
-            prim->uv2 = tex[4];
-            prim->uv3 = tex[6];
-            prim->clut = tex[f->clut + 14];
+            tex = TEX_AT(gTexInfo.p, f->tex);
+            prim->uv0 = tex->uv0;
+            *(u32 *)&prim->uv1 = *(u32 *)&tex->uv1;
+            prim->uv2 = tex->uv2;
+            prim->uv3 = tex->uv3;
+            prim->clut = tex->cluts[f->clut];
             prim->r0 = c;
             prim->g0 = c;
             prim->b0 = c;
@@ -956,7 +956,7 @@ void drawFarQuad(Face *f) {
 
 void drawFarQuadSemi(Face *f) {
     PackedFT4 *prim = gNextPrim;
-    u16 *tex;
+    PackedTex *tex;
     u32 *ot;
     s32 z;
     s16 c;
@@ -972,12 +972,12 @@ void drawFarQuadSemi(Face *f) {
             c = 0x80;
         }
         if (c > 0) {
-            tex = (u16 *)((u8 *)gTexInfo.p + f->tex);
-            prim->uv0 = tex[0];
-            *(u32 *)&prim->uv1 = *(u32 *)(tex + 2);
-            prim->uv2 = tex[4];
-            prim->uv3 = tex[6];
-            prim->clut = tex[f->clut + 14];
+            tex = TEX_AT(gTexInfo.p, f->tex);
+            prim->uv0 = tex->uv0;
+            *(u32 *)&prim->uv1 = *(u32 *)&tex->uv1;
+            prim->uv2 = tex->uv2;
+            prim->uv3 = tex->uv3;
+            prim->clut = tex->cluts[f->clut];
             prim->r0 = c;
             prim->g0 = c;
             prim->b0 = c;
@@ -995,7 +995,7 @@ void drawFarQuadSemi(Face *f) {
 
 void drawFarQuadTwoSided(Face *f) {
     PackedFT4 *prim = gNextShadedFT4;
-    u16 *tex;
+    PackedTex *tex;
     u32 *ot;
     s32 z;
     s16 c;
@@ -1012,12 +1012,12 @@ void drawFarQuadTwoSided(Face *f) {
             c = 0x80;
         }
         if (c > 0) {
-            tex = (u16 *)((u8 *)gTexInfo.p + f->tex);
-            prim->uv0 = tex[0];
-            *(u32 *)&prim->uv1 = *(u32 *)(tex + 2);
-            prim->uv2 = tex[4];
-            prim->uv3 = tex[6];
-            prim->clut = tex[f->clut + 14];
+            tex = TEX_AT(gTexInfo.p, f->tex);
+            prim->uv0 = tex->uv0;
+            *(u32 *)&prim->uv1 = *(u32 *)&tex->uv1;
+            prim->uv2 = tex->uv2;
+            prim->uv3 = tex->uv3;
+            prim->clut = tex->cluts[f->clut];
             prim->r0 = c;
             prim->g0 = c;
             prim->b0 = c;
@@ -1032,7 +1032,7 @@ void drawFarQuadTwoSided(Face *f) {
 
 void drawFarQuadSemiTwoSided(Face *f) {
     PackedFT4 *prim = gNextPrim;
-    u16 *tex;
+    PackedTex *tex;
     u32 *ot;
     s32 z;
     s16 c;
@@ -1049,12 +1049,12 @@ void drawFarQuadSemiTwoSided(Face *f) {
             c = 0x80;
         }
         if (c > 0) {
-            tex = (u16 *)((u8 *)gTexInfo.p + f->tex);
-            prim->uv0 = tex[0];
-            *(u32 *)&prim->uv1 = *(u32 *)(tex + 2);
-            prim->uv2 = tex[4];
-            prim->uv3 = tex[6];
-            prim->clut = tex[f->clut + 14];
+            tex = TEX_AT(gTexInfo.p, f->tex);
+            prim->uv0 = tex->uv0;
+            *(u32 *)&prim->uv1 = *(u32 *)&tex->uv1;
+            prim->uv2 = tex->uv2;
+            prim->uv3 = tex->uv3;
+            prim->clut = tex->cluts[f->clut];
             prim->r0 = c;
             prim->g0 = c;
             prim->b0 = c;
@@ -1072,7 +1072,7 @@ void drawFarQuadSemiTwoSided(Face *f) {
 
 void drawFarQuadTwoSided2(Face *f) {
     PackedFT4 *prim = gNextShadedFT4;
-    u16 *tex;
+    PackedTex *tex;
     u32 *ot;
     s32 z;
     s16 c;
@@ -1089,12 +1089,12 @@ void drawFarQuadTwoSided2(Face *f) {
             c = 0x80;
         }
         if (c > 0) {
-            tex = (u16 *)((u8 *)gTexInfo.p + f->tex);
-            prim->uv0 = tex[0];
-            *(u32 *)&prim->uv1 = *(u32 *)(tex + 2);
-            prim->uv2 = tex[4];
-            prim->uv3 = tex[6];
-            prim->clut = tex[f->clut + 14];
+            tex = TEX_AT(gTexInfo.p, f->tex);
+            prim->uv0 = tex->uv0;
+            *(u32 *)&prim->uv1 = *(u32 *)&tex->uv1;
+            prim->uv2 = tex->uv2;
+            prim->uv3 = tex->uv3;
+            prim->clut = tex->cluts[f->clut];
             prim->r0 = c;
             prim->g0 = c;
             prim->b0 = c;
@@ -1109,7 +1109,7 @@ void drawFarQuadTwoSided2(Face *f) {
 
 void drawFarMirrorQuadTwoSided(Face *f) {
     PackedFT4 *prim = gNextShadedFT4;
-    u16 *tex;
+    PackedTex *tex;
     u32 *ot;
     s32 z;
     s16 c;
@@ -1126,13 +1126,13 @@ void drawFarMirrorQuadTwoSided(Face *f) {
             c = 0x80;
         }
         if (c > 0) {
-            tex = (u16 *)((u8 *)gTexInfo.p + f->tex);
-            prim->uv1 = tex[0];
-            prim->uv0 = tex[2];
-            prim->uv3 = tex[4];
-            prim->uv2 = tex[6];
-            prim->clut = tex[f->clut + 14];
-            prim->tpage = tex[3];
+            tex = TEX_AT(gTexInfo.p, f->tex);
+            prim->uv1 = tex->uv0;
+            prim->uv0 = tex->uv1;
+            prim->uv3 = tex->uv2;
+            prim->uv2 = tex->uv3;
+            prim->clut = tex->cluts[f->clut];
+            prim->tpage = tex->tpage;
             prim->r0 = c;
             prim->g0 = c;
             prim->b0 = c;
@@ -1147,7 +1147,7 @@ void drawFarMirrorQuadTwoSided(Face *f) {
 
 void drawFarTri(Face *f) {
     PackedFT3Tp *prim = gNextPrim;
-    u16 *tex;
+    PackedTex *tex;
     u32 *ot;
     s32 z;
     s16 c;
@@ -1163,11 +1163,11 @@ void drawFarTri(Face *f) {
             c = 0x80;
         }
         if (c > 0) {
-            tex = (u16 *)((u8 *)gTexInfo.p + f->tex);
-            prim->uv0 = tex[0];
-            prim->uv1 = *(u32 *)(tex + 2);
-            prim->uv2 = tex[4];
-            prim->clut = tex[f->clut + 14];
+            tex = TEX_AT(gTexInfo.p, f->tex);
+            prim->uv0 = tex->uv0;
+            prim->uv1 = *(u32 *)&tex->uv1;
+            prim->uv2 = tex->uv2;
+            prim->clut = tex->cluts[f->clut];
             prim->r0 = c;
             prim->g0 = c;
             prim->b0 = c;
@@ -1185,7 +1185,7 @@ void drawFarTri(Face *f) {
 
 void drawFarTriSemi(Face *f) {
     PackedFT3Tp *prim = gNextPrim;
-    u16 *tex;
+    PackedTex *tex;
     u32 *ot;
     s32 z;
     s16 c;
@@ -1201,11 +1201,11 @@ void drawFarTriSemi(Face *f) {
             c = 0x80;
         }
         if (c > 0) {
-            tex = (u16 *)((u8 *)gTexInfo.p + f->tex);
-            prim->uv0 = tex[0];
-            prim->uv1 = *(u32 *)(tex + 2);
-            prim->uv2 = tex[4];
-            prim->clut = tex[f->clut + 14];
+            tex = TEX_AT(gTexInfo.p, f->tex);
+            prim->uv0 = tex->uv0;
+            prim->uv1 = *(u32 *)&tex->uv1;
+            prim->uv2 = tex->uv2;
+            prim->clut = tex->cluts[f->clut];
             prim->r0 = c;
             prim->g0 = c;
             prim->b0 = c;
@@ -1223,7 +1223,7 @@ void drawFarTriSemi(Face *f) {
 
 void drawFarTriTwoSided(Face *f) {
     PackedFT3Tp *prim = gNextPrim;
-    u16 *tex;
+    PackedTex *tex;
     u32 *ot;
     s32 z;
     s16 c;
@@ -1240,11 +1240,11 @@ void drawFarTriTwoSided(Face *f) {
             c = 0x80;
         }
         if (c > 0) {
-            tex = (u16 *)((u8 *)gTexInfo.p + f->tex);
-            prim->uv0 = tex[0];
-            prim->uv1 = *(u32 *)(tex + 2);
-            prim->uv2 = tex[4];
-            prim->clut = tex[f->clut + 14];
+            tex = TEX_AT(gTexInfo.p, f->tex);
+            prim->uv0 = tex->uv0;
+            prim->uv1 = *(u32 *)&tex->uv1;
+            prim->uv2 = tex->uv2;
+            prim->clut = tex->cluts[f->clut];
             prim->r0 = c;
             prim->g0 = c;
             prim->b0 = c;
@@ -1262,7 +1262,7 @@ void drawFarTriTwoSided(Face *f) {
 
 void drawFarTriSemiTwoSided(Face *f) {
     PackedFT3Tp *prim = gNextPrim;
-    u16 *tex;
+    PackedTex *tex;
     u32 *ot;
     s32 z;
     s16 c;
@@ -1279,11 +1279,11 @@ void drawFarTriSemiTwoSided(Face *f) {
             c = 0x80;
         }
         if (c > 0) {
-            tex = (u16 *)((u8 *)gTexInfo.p + f->tex);
-            prim->uv0 = tex[0];
-            prim->uv1 = *(u32 *)(tex + 2);
-            prim->uv2 = tex[4];
-            prim->clut = tex[f->clut + 14];
+            tex = TEX_AT(gTexInfo.p, f->tex);
+            prim->uv0 = tex->uv0;
+            prim->uv1 = *(u32 *)&tex->uv1;
+            prim->uv2 = tex->uv2;
+            prim->clut = tex->cluts[f->clut];
             prim->r0 = c;
             prim->g0 = c;
             prim->b0 = c;
@@ -1301,7 +1301,7 @@ void drawFarTriSemiTwoSided(Face *f) {
 
 void drawFarTriTwoSided2(Face *f) {
     PackedFT3Tp *prim = gNextPrim;
-    u16 *tex;
+    PackedTex *tex;
     u32 *ot;
     s32 z;
     s16 c;
@@ -1318,11 +1318,11 @@ void drawFarTriTwoSided2(Face *f) {
             c = 0x80;
         }
         if (c > 0) {
-            tex = (u16 *)((u8 *)gTexInfo.p + f->tex);
-            prim->uv0 = tex[0];
-            prim->uv1 = *(u32 *)(tex + 2);
-            prim->uv2 = tex[4];
-            prim->clut = tex[f->clut + 14];
+            tex = TEX_AT(gTexInfo.p, f->tex);
+            prim->uv0 = tex->uv0;
+            prim->uv1 = *(u32 *)&tex->uv1;
+            prim->uv2 = tex->uv2;
+            prim->clut = tex->cluts[f->clut];
             prim->r0 = c;
             prim->g0 = c;
             prim->b0 = c;
@@ -1342,7 +1342,7 @@ void drawNearMirrorQuad(Face *f) {
     PackedFT4 *ft = gNextRawFT4;
     PackedGT4 *gt = gNextPrim;
     PackedGT4 *gt2 = gt + 1;
-    u16 *tex;
+    PackedTex *tex;
     VECTOR v;
     s32 sz0, sz1, sz2, sz3;
     s32 c0, c1, c2, c3;
@@ -1396,17 +1396,17 @@ void drawNearMirrorQuad(Face *f) {
                 return;
             }
             if (c0 + c1 + c2 + c3 < 0x200) {
-                tex = (u16 *)((u8 *)gTexInfo.p + f->tex);
+                tex = TEX_AT(gTexInfo.p, f->tex);
                 gt->xy3 = ft->xy3;
                 gt->xy2 = ft->xy2;
                 gt->xy1 = ft->xy1;
                 gt->xy0 = ft->xy0;
-                gt->uv1 = tex[0];
-                gt->uv0 = tex[2];
-                gt->uv3 = tex[4];
-                gt->uv2 = tex[6];
-                gt->tpage = tex[9];
-                gt->clut = tex[12];
+                gt->uv1 = tex->uv0;
+                gt->uv0 = tex->uv1;
+                gt->uv3 = tex->uv2;
+                gt->uv2 = tex->uv3;
+                gt->tpage = tex->tpage2;
+                gt->clut = tex->clut2;
                 gt->r0 = c0;
                 gt->g0 = c0;
                 gt->b0 = c0;
@@ -1431,8 +1431,8 @@ void drawNearMirrorQuad(Face *f) {
                 *(u32 *)&gt2->r3 = *(u32 *)&gt->r3;
                 gt2->xy3 = gt->xy3;
                 *(u32 *)&gt2->uv3 = *(u32 *)&gt->uv3;
-                gt2->tpage = tex[11];
-                gt2->clut = tex[f->clut + 14];
+                gt2->tpage = tex->tpage1;
+                gt2->clut = tex->cluts[f->clut];
                 setlen(gt, 12);
                 setcode(gt, 0x3C);
                 setlen(gt2, 12);
@@ -1450,13 +1450,13 @@ void drawNearMirrorQuad(Face *f) {
                 return;
             }
         }
-        tex = (u16 *)((u8 *)gTexInfo.p + f->tex);
-        ft->uv1 = tex[0];
-        ft->uv0 = tex[2];
-        ft->uv3 = tex[4];
-        ft->uv2 = tex[6];
-        ft->clut = tex[f->clut + 14];
-        ft->tpage = tex[3];
+        tex = TEX_AT(gTexInfo.p, f->tex);
+        ft->uv1 = tex->uv0;
+        ft->uv0 = tex->uv1;
+        ft->uv3 = tex->uv2;
+        ft->uv2 = tex->uv3;
+        ft->clut = tex->cluts[f->clut];
+        ft->tpage = tex->tpage;
         if (gCurOt + gOtz >= gCurOt && gCurOt + gOtz < gCurOt + 0x9FF) {
             AddPrim(gCurOt + gOtz, ft);
         }
@@ -1466,7 +1466,7 @@ void drawNearMirrorQuad(Face *f) {
 
 void drawFarMirrorQuad(Face *f) {
     PackedFT4 *prim = gNextShadedFT4;
-    u16 *tex;
+    PackedTex *tex;
     u32 *ot;
     s32 z;
     s16 c;
@@ -1482,13 +1482,13 @@ void drawFarMirrorQuad(Face *f) {
             c = 0x80;
         }
         if (c > 0) {
-            tex = (u16 *)((u8 *)gTexInfo.p + f->tex);
-            prim->uv1 = tex[0];
-            prim->uv0 = tex[2];
-            prim->uv3 = tex[4];
-            prim->uv2 = tex[6];
-            prim->clut = tex[f->clut + 14];
-            prim->tpage = tex[3];
+            tex = TEX_AT(gTexInfo.p, f->tex);
+            prim->uv1 = tex->uv0;
+            prim->uv0 = tex->uv1;
+            prim->uv3 = tex->uv2;
+            prim->uv2 = tex->uv3;
+            prim->clut = tex->cluts[f->clut];
+            prim->tpage = tex->tpage;
             prim->r0 = c;
             prim->g0 = c;
             prim->b0 = c;
@@ -1503,7 +1503,7 @@ void drawFarMirrorQuad(Face *f) {
 
 void drawFarMirrorQuadSemi(Face *f) {
     PackedFT4 *prim = gNextShadedFT4;
-    u16 *tex;
+    PackedTex *tex;
     u32 *ot;
     s32 z;
     s16 c;
@@ -1519,13 +1519,13 @@ void drawFarMirrorQuadSemi(Face *f) {
             c = 0x80;
         }
         if (c > 0) {
-            tex = (u16 *)((u8 *)gTexInfo.p + f->tex);
-            prim->uv1 = tex[0];
-            prim->uv0 = tex[2];
-            prim->uv3 = tex[4];
-            prim->uv2 = tex[6];
-            prim->clut = tex[f->clut + 14];
-            prim->tpage = tex[3];
+            tex = TEX_AT(gTexInfo.p, f->tex);
+            prim->uv1 = tex->uv0;
+            prim->uv0 = tex->uv1;
+            prim->uv3 = tex->uv2;
+            prim->uv2 = tex->uv3;
+            prim->clut = tex->cluts[f->clut];
+            prim->tpage = tex->tpage;
             prim->r0 = c;
             prim->g0 = c;
             prim->b0 = c;
@@ -1541,7 +1541,7 @@ void drawFarMirrorQuadSemi(Face *f) {
 
 void drawBillboard(Face *f) {
     PackedFT4 *prim = gNextShadedFT4;
-    u16 *tex;
+    PackedTex *tex;
     u32 *ot;
     s32 z;
     s16 c;
@@ -1577,12 +1577,12 @@ void drawBillboard(Face *f) {
             c = 0x80;
         }
         if (c > 0) {
-            tex = (u16 *)((u8 *)gTexInfo.p + f->tex);
-            prim->uv0 = tex[0];
-            *(u32 *)&prim->uv1 = *(u32 *)(tex + 2);
-            prim->uv2 = tex[4];
-            prim->uv3 = tex[6];
-            prim->clut = tex[f->clut + 14];
+            tex = TEX_AT(gTexInfo.p, f->tex);
+            prim->uv0 = tex->uv0;
+            *(u32 *)&prim->uv1 = *(u32 *)&tex->uv1;
+            prim->uv2 = tex->uv2;
+            prim->uv3 = tex->uv3;
+            prim->clut = tex->cluts[f->clut];
             prim->r0 = c;
             prim->g0 = c;
             prim->b0 = c;
@@ -1612,7 +1612,7 @@ typedef struct {
 } PackedFT4Tp;
 
 void drawGlowBillboard(Face *f) {
-    u16 *tex;
+    PackedTex *tex;
     u32 *ot;
     s32 z;
     s16 c;
@@ -1685,11 +1685,11 @@ void drawGlowBillboard(Face *f) {
         cr = lerp12(0, cr, t);
         cg = lerp12(0, cg, t);
         cb = lerp12(0, cb, t);
-        tex = (u16 *)((u8 *)gTexInfo.p + 0xC34);
-        prim->uv0 = *(s32 *)&tex[0];
-        prim->uv1 = *(s32 *)&tex[10];
-        *(u16 *)&prim->u2 = tex[4];
-        *(u16 *)&prim->u3 = tex[6];
+        tex = &gTexInfo.p[TEX_GLOW];
+        prim->uv0 = *(s32 *)&tex->uv0;
+        prim->uv1 = *(s32 *)&tex->uv5;
+        *(u16 *)&prim->u2 = tex->uv2;
+        *(u16 *)&prim->u3 = tex->uv3;
         prim->code = 0x2C;
         prim->len = 9;
         prim->r0 = cr;
@@ -1787,7 +1787,7 @@ void drawNearPanelSemi(Face *f) {
     PackedFT4 *ft = gNextPrim;
     PackedGT4Tp *gt = gNextPrim;
     PackedGT4Tp *gt2 = gt + 1;
-    u16 *tex;
+    PackedTex *tex;
     VECTOR v;
     s32 sz0, sz1, sz2, sz3;
     s32 c0, c1, c2, c3;
@@ -1845,29 +1845,29 @@ void drawNearPanelSemi(Face *f) {
                 return;
             }
             if (c0 + c1 + c2 + c3 < 0x100) {
-                tex = (u16 *)((u8 *)gTexInfo.p + f->tex);
+                tex = TEX_AT(gTexInfo.p, f->tex);
                 gt->xy3 = ft->xy3;
                 gt->xy2 = ft->xy2;
                 gt->xy1 = ft->xy1;
                 gt->xy0 = ft->xy0;
-                gt->uv0 = tex[0];
-                gt->uv1 = *(u32 *)(tex + 8);
-                gt->uv2 = tex[4];
-                gt->uv3 = tex[6];
-                gt->clut = tex[12];
+                gt->uv0 = tex->uv0;
+                gt->uv1 = *(u32 *)&tex->uv4;
+                gt->uv2 = tex->uv2;
+                gt->uv3 = tex->uv3;
+                gt->clut = tex->clut2;
                 *(u32 *)&gt2->r0 = *(u32 *)&gt->r0;
                 gt2->xy0 = gt->xy0;
                 *(u32 *)&gt2->uv0 = *(u32 *)&gt->uv0;
                 *(u32 *)&gt2->r1 = *(u32 *)&gt->r1;
                 gt2->xy1 = gt->xy1;
-                gt2->uv1 = *(u32 *)(tex + 10);
+                gt2->uv1 = *(u32 *)&tex->uv5;
                 *(u32 *)&gt2->r2 = *(u32 *)&gt->r2;
                 gt2->xy2 = gt->xy2;
                 *(u32 *)&gt2->uv2 = *(u32 *)&gt->uv2;
                 *(u32 *)&gt2->r3 = *(u32 *)&gt->r3;
                 gt2->xy3 = gt->xy3;
                 *(u32 *)&gt2->uv3 = *(u32 *)&gt->uv3;
-                gt2->clut = tex[f->clut + 14];
+                gt2->clut = tex->cluts[f->clut];
                 gt2->r0 = c0;
                 gt2->g0 = c0;
                 gt2->b0 = c0;
@@ -1913,12 +1913,12 @@ void drawNearPanelSemi(Face *f) {
                 return;
             }
         }
-        tex = (u16 *)((u8 *)gTexInfo.p + f->tex);
-        ft->uv0 = tex[0];
-        *(u32 *)&ft->uv1 = *(u32 *)(tex + 2);
-        ft->uv2 = tex[4];
-        ft->uv3 = tex[6];
-        ft->clut = tex[f->clut + 14];
+        tex = TEX_AT(gTexInfo.p, f->tex);
+        ft->uv0 = tex->uv0;
+        *(u32 *)&ft->uv1 = *(u32 *)&tex->uv1;
+        ft->uv2 = tex->uv2;
+        ft->uv3 = tex->uv3;
+        ft->clut = tex->cluts[f->clut];
         setlen(ft, 9);
         setcode(ft, 0x2F);
         if (gCurOt + z >= gCurOt && gCurOt + z < gCurOt + 0x9FF) {
@@ -1931,7 +1931,7 @@ void drawNearPanelSemi(Face *f) {
 
 void drawFarPanelSemi(Face *f) {
     PackedFT4 *prim = gNextPrim;
-    u16 *tex;
+    PackedTex *tex;
     u32 *ot;
     s32 mid;
     s16 c;
@@ -1949,12 +1949,12 @@ void drawFarPanelSemi(Face *f) {
             c = 0x80;
         }
         if (c > 0) {
-            tex = (u16 *)((u8 *)gTexInfo.p + f->tex);
-            prim->uv0 = tex[0];
-            *(u32 *)&prim->uv1 = *(u32 *)(tex + 2);
-            prim->uv2 = tex[4];
-            prim->uv3 = tex[6];
-            prim->clut = tex[f->clut + 14];
+            tex = TEX_AT(gTexInfo.p, f->tex);
+            prim->uv0 = tex->uv0;
+            *(u32 *)&prim->uv1 = *(u32 *)&tex->uv1;
+            prim->uv2 = tex->uv2;
+            prim->uv3 = tex->uv3;
+            prim->clut = tex->cluts[f->clut];
             prim->r0 = c;
             prim->g0 = c;
             prim->b0 = c;
@@ -1974,7 +1974,7 @@ void drawNearPanel(Face *f) {
     PackedFT4 *ft = gNextRawFT4;
     PackedGT4Tp *gt = gNextPrim;
     PackedGT4Tp *gt2 = gt + 1;
-    u16 *tex;
+    PackedTex *tex;
     VECTOR v;
     s32 sz0, sz1, sz2, sz3;
     s32 c0, c1, c2, c3;
@@ -2031,16 +2031,16 @@ void drawNearPanel(Face *f) {
                 return;
             }
             if (c0 + c1 + c2 + c3 < 0x200) {
-                tex = (u16 *)((u8 *)gTexInfo.p + f->tex);
+                tex = TEX_AT(gTexInfo.p, f->tex);
                 gt->xy3 = ft->xy3;
                 gt->xy2 = ft->xy2;
                 gt->xy1 = ft->xy1;
                 gt->xy0 = ft->xy0;
-                gt->uv0 = tex[0];
-                gt->uv1 = *(u32 *)(tex + 8);
-                gt->uv2 = tex[4];
-                gt->uv3 = tex[6];
-                gt->clut = tex[12];
+                gt->uv0 = tex->uv0;
+                gt->uv1 = *(u32 *)&tex->uv4;
+                gt->uv2 = tex->uv2;
+                gt->uv3 = tex->uv3;
+                gt->clut = tex->clut2;
                 gt->r0 = c0;
                 gt->g0 = c0;
                 gt->b0 = c0;
@@ -2058,14 +2058,14 @@ void drawNearPanel(Face *f) {
                 *(u32 *)&gt2->uv0 = *(u32 *)&gt->uv0;
                 *(u32 *)&gt2->r1 = *(u32 *)&gt->r1;
                 gt2->xy1 = gt->xy1;
-                gt2->uv1 = *(u32 *)(tex + 10);
+                gt2->uv1 = *(u32 *)&tex->uv5;
                 *(u32 *)&gt2->r2 = *(u32 *)&gt->r2;
                 gt2->xy2 = gt->xy2;
                 *(u32 *)&gt2->uv2 = *(u32 *)&gt->uv2;
                 *(u32 *)&gt2->r3 = *(u32 *)&gt->r3;
                 gt2->xy3 = gt->xy3;
                 *(u32 *)&gt2->uv3 = *(u32 *)&gt->uv3;
-                gt2->clut = tex[f->clut + 14];
+                gt2->clut = tex->cluts[f->clut];
                 setlen(gt, 12);
                 setcode(gt, 0x3C);
                 setlen(gt2, 12);
@@ -2083,12 +2083,12 @@ void drawNearPanel(Face *f) {
                 return;
             }
         }
-        tex = (u16 *)((u8 *)gTexInfo.p + f->tex);
-        ft->uv0 = tex[0];
-        *(u32 *)&ft->uv1 = *(u32 *)(tex + 2);
-        ft->uv2 = tex[4];
-        ft->uv3 = tex[6];
-        ft->clut = tex[f->clut + 14];
+        tex = TEX_AT(gTexInfo.p, f->tex);
+        ft->uv0 = tex->uv0;
+        *(u32 *)&ft->uv1 = *(u32 *)&tex->uv1;
+        ft->uv2 = tex->uv2;
+        ft->uv3 = tex->uv3;
+        ft->clut = tex->cluts[f->clut];
         if (gCurOt + gOtz + 20 >= gCurOt && gCurOt + gOtz + 20 < gCurOt + 0x9FF) {
             AddPrim(gCurOt + gOtz + 20, ft);
         }
@@ -2098,7 +2098,7 @@ void drawNearPanel(Face *f) {
 
 void drawFarPanel(Face *f) {
     PackedFT4 *prim = gNextShadedFT4;
-    u16 *tex;
+    PackedTex *tex;
     u32 *ot;
     s32 mid;
     s16 c;
@@ -2116,12 +2116,12 @@ void drawFarPanel(Face *f) {
             c = 0x80;
         }
         if (c > 0) {
-            tex = (u16 *)((u8 *)gTexInfo.p + f->tex);
-            prim->uv0 = tex[0];
-            *(u32 *)&prim->uv1 = *(u32 *)(tex + 2);
-            prim->uv2 = tex[4];
-            prim->uv3 = tex[6];
-            prim->clut = tex[f->clut + 14];
+            tex = TEX_AT(gTexInfo.p, f->tex);
+            prim->uv0 = tex->uv0;
+            *(u32 *)&prim->uv1 = *(u32 *)&tex->uv1;
+            prim->uv2 = tex->uv2;
+            prim->uv3 = tex->uv3;
+            prim->clut = tex->cluts[f->clut];
             prim->r0 = c;
             prim->g0 = c;
             prim->b0 = c;

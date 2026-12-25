@@ -26,7 +26,7 @@ void hudTask();
 INCLUDE_DATA("asm/dh1/nonmatchings/ui/hud", gHistoryAngles);
 
 INCLUDE_DATA("asm/dh1/nonmatchings/ui/hud", gHealthQuarters);
-extern void *gTexInfo;
+extern PackedTex *gTexInfo;
 
 void scoreTask(void) {
     s32 step;
@@ -159,8 +159,6 @@ void drawTimesSign(u8 *c0, u8 *c1) {
     }
     gNextPrim = p;
 }
-
-#define TEX ((TexInfo *)gTexInfo)
 
 #define HUD_STEP 0 /* debug: hold each frame until a pad button is pressed */
 

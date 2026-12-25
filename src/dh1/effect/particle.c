@@ -23,7 +23,7 @@
 extern u16 gButtonMaps[][16];
 extern SVECTOR gBloodSprayVel;
 void bloodSprayTask();
-extern void *gTexInfo;
+extern PackedTex *gTexInfo;
 
 /* Four quads on the floor that spread out from a body, then shrink away. */
 typedef struct {
@@ -41,7 +41,7 @@ void bloodPoolTask(void) {
     SVECTOR v[4];
     s32 sxy;
     HalfUvFT4Tp *p;
-    u8 *tex;
+    PackedTex *tex;
     u32 *ot;
     s16 visible = 0;
     s16 scale;
@@ -90,11 +90,11 @@ void bloodPoolTask(void) {
         }
         if (c > 0) {
             tex = gTexInfo;
-            p->uv0 = *(u16 *)(tex + 0x1B8);
-            p->uvt1 = *(u32 *)(tex + 0x1BC);
-            p->uv2 = *(u16 *)(tex + 0x1C0);
-            p->uv3 = *(u16 *)(tex + 0x1C4);
-            p->clut = *(u16 *)(tex + 0x1DA);
+            p->uv0 = tex[TEX_BLOOD].uv0;
+            p->uvt1 = *(u32 *)&tex[TEX_BLOOD].uv1;
+            p->uv2 = tex[TEX_BLOOD].uv2;
+            p->uv3 = tex[TEX_BLOOD].uv3;
+            p->clut = tex[TEX_BLOOD].cluts[3];
             visible = -1;
             if (!far) {
                 SetPolyFT4(p);
@@ -230,7 +230,7 @@ void bloodSprayTask(void) {
     ParticleBurst *d = (ParticleBurst *)gCurTask->vals;
     s16 sxy[2];
     HalfUvFT4Tp *p;
-    u8 *tex;
+    PackedTex *tex;
     u32 *ot;
     s32 r;
     s32 s;
@@ -276,12 +276,12 @@ void bloodSprayTask(void) {
             } else {
                 col = 0x80;
             }
-            tex = (u8 *)gTexInfo + d->tex[i] * 0x2C;
-            p->uv0 = *(u16 *)(tex + 0);
-            p->uvt1 = *(u32 *)(tex + 4);
-            p->uv2 = *(u16 *)(tex + 8);
-            p->uv3 = *(u16 *)(tex + 0xC);
-            p->clut = *(u16 *)(tex + 0x22);
+            tex = &gTexInfo[d->tex[i]];
+            p->uv0 = tex->uv0;
+            p->uvt1 = *(u32 *)&tex->uv1;
+            p->uv2 = tex->uv2;
+            p->uv3 = tex->uv3;
+            p->clut = tex->cluts[3];
             if (!far) {
                 SetPolyFT4(p);
                 p->code |= 3;

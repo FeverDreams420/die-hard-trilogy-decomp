@@ -510,8 +510,8 @@ void glassShardsTask(void) {
         removeCurrentTask();
         return;
     }
-    tpage = *(s32 *)((u8 *)gTexInfo.p + 0xB5C);
-    clut = *(u16 *)((u8 *)gTexInfo.p + 0xB7A);
+    tpage = *(s32 *)&gTexInfo.p[TEX_GLASS].uv1;
+    clut = gTexInfo.p[TEX_GLASS].cluts[3];
     PushMatrix();
     LoadAverageShort12(&e->pos, &gCameraPos, 0x1000, -0x1000, &gRelPos);
     ApplyMatrix(&gViewMatrix, &gRelPos, &gTempVec);
@@ -576,7 +576,7 @@ void glassShardsTask(void) {
             }
         }
         mode = gNextPrim;
-        SetDrawMode(mode, 1, 1, *(u16 *)((u8 *)gTexInfo.p + 6), 0);
+        SetDrawMode(mode, 1, 1, gTexInfo.p[0].tpage, 0);
         ot = gCurOt + gOtz;
         if (ot >= gCurOt && ot < gCurOt + 0x9FF) {
             AddPrim(ot, mode++);

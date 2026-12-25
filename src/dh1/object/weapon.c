@@ -44,7 +44,7 @@ INCLUDE_DATA("asm/dh1/nonmatchings/object/weapon", gItemTypes);
 INCLUDE_DATA("asm/dh1/nonmatchings/object/weapon", gWeaponHudModels);
 
 INCLUDE_DATA("asm/dh1/nonmatchings/object/weapon", gWeaponHudSizes);
-extern void *gTexInfo;
+extern PackedTex *gTexInfo;
 
 /* Items lying in the level, up to twenty. */
 typedef struct {
@@ -587,7 +587,7 @@ void drawHudModel(Face *f, SVECTOR *rot, VECTOR *scale) {
     VECTOR pos;
     PackedFT4 *p;
     PackedFT3Tp *ft;
-    u16 *tex;
+    PackedTex *tex;
     s16 mirror;
 
     pos.vx = 0;
@@ -630,20 +630,20 @@ void drawHudModel(Face *f, SVECTOR *rot, VECTOR *scale) {
             if (RotNclip4(f->v[3], f->v[2], f->v[1], f->v[0], &p->xy0, &p->xy1, &p->xy3, &p->xy2,
                           &gGteP, &gOtz, &gGteFlag) > 0) {
                 if (mirror == -1) {
-                    tex = (u16 *)((u8 *)gTexInfo + f->tex);
-                    p->uv1 = tex[0];
-                    p->uv0 = tex[2];
-                    p->uv3 = tex[4];
-                    p->uv2 = tex[6];
-                    p->clut = tex[f->clut + 14];
-                    p->tpage = tex[3];
+                    tex = TEX_AT(gTexInfo, f->tex);
+                    p->uv1 = tex->uv0;
+                    p->uv0 = tex->uv1;
+                    p->uv3 = tex->uv2;
+                    p->uv2 = tex->uv3;
+                    p->clut = tex->cluts[f->clut];
+                    p->tpage = tex->tpage;
                 } else {
-                    tex = (u16 *)((u8 *)gTexInfo + f->tex);
-                    p->uv0 = tex[0];
-                    *(u32 *)&p->uv1 = *(u32 *)(tex + 2);
-                    p->uv2 = tex[4];
-                    p->uv3 = tex[6];
-                    p->clut = tex[f->clut + 14];
+                    tex = TEX_AT(gTexInfo, f->tex);
+                    p->uv0 = tex->uv0;
+                    *(u32 *)&p->uv1 = *(u32 *)&tex->uv1;
+                    p->uv2 = tex->uv2;
+                    p->uv3 = tex->uv3;
+                    p->clut = tex->cluts[f->clut];
                 }
                 setlen(p, 9);
                 setcode(p, 0x2D);
@@ -663,11 +663,11 @@ void drawHudModel(Face *f, SVECTOR *rot, VECTOR *scale) {
             ft = gNextPrim;
             if (RotNclip3(f->v[2], f->v[1], f->v[0], &ft->xy0, &ft->xy1, &ft->xy2,
                           &gGteP, &gOtz, &gGteFlag) > 0) {
-                tex = (u16 *)((u8 *)gTexInfo + f->tex);
-                ft->uv0 = tex[0];
-                ft->uv1 = *(u32 *)(tex + 2);
-                ft->uv2 = tex[4];
-                ft->clut = tex[f->clut + 14];
+                tex = TEX_AT(gTexInfo, f->tex);
+                ft->uv0 = tex->uv0;
+                ft->uv1 = *(u32 *)&tex->uv1;
+                ft->uv2 = tex->uv2;
+                ft->clut = tex->cluts[f->clut];
                 setlen(ft, 7);
                 setcode(ft, 0x25);
                 addPrim(gCurOt + 2, ft);

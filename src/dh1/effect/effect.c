@@ -45,7 +45,7 @@ void removeGasCloud(s16 i);
 void shardsTask();
 
 INCLUDE_DATA("asm/dh1/nonmatchings/effect/effect", gShardQuads);
-extern void *gTexInfo;
+extern PackedTex *gTexInfo;
 int abs(int);
 
 int stretchY(int a, int b, int c) {
@@ -81,7 +81,7 @@ void explosionTask(void) {
     s16 sxy[2];
     s16 done;
     HalfUvFT4 *prim;
-    u16 *tex;
+    PackedTex *tex;
     u32 *ot;
     s32 z;
     s32 dx;
@@ -124,11 +124,11 @@ void explosionTask(void) {
                     prim->x1 = sxy[0] + dx;
                     prim->x2 = sxy[0] - dx;
                     prim->x3 = sxy[0] + dz;
-                    tex = (u16 *)((u8 *)gTexInfo + 0xCE4);
-                    *(u32 *)&prim->uv0 = *(u32 *)tex;
-                    *(u32 *)&prim->uv1 = *(u32 *)(tex + 10);
-                    prim->uv2 = tex[4];
-                    prim->uv3 = tex[6];
+                    tex = &gTexInfo[TEX_SMOKE];
+                    *(u32 *)&prim->uv0 = *(u32 *)&tex->uv0;
+                    *(u32 *)&prim->uv1 = *(u32 *)&tex->uv5;
+                    prim->uv2 = tex->uv2;
+                    prim->uv3 = tex->uv3;
                     SetPolyFT4(prim);
                     SetShadeTex(prim, 1);
                     SetSemiTrans(prim, 1);
@@ -203,7 +203,7 @@ void gasBurstTask(void) {
     SVECTOR unused;
     s16 sxy[2];
     HalfUvFT4 *prim;
-    u16 *tex;
+    PackedTex *tex;
     u32 *ot;
     s32 z;
     s32 dx;
@@ -246,11 +246,11 @@ void gasBurstTask(void) {
                 prim->x1 = sxy[0] + dx;
                 prim->x2 = sxy[0] - dx;
                 prim->x3 = sxy[0] + dz;
-                tex = (u16 *)((u8 *)gTexInfo + 0xBDC);
-                *(u32 *)&prim->uv0 = *(u32 *)tex;
-                *(u32 *)&prim->uv1 = *(u32 *)(tex + 10);
-                prim->uv2 = tex[4];
-                prim->uv3 = tex[6];
+                tex = &gTexInfo[TEX_PUFF];
+                *(u32 *)&prim->uv0 = *(u32 *)&tex->uv0;
+                *(u32 *)&prim->uv1 = *(u32 *)&tex->uv5;
+                prim->uv2 = tex->uv2;
+                prim->uv3 = tex->uv3;
                 SetPolyFT4(prim);
                 SetSemiTrans(prim, 1);
                 if (d->life[i] < 0x20) {
@@ -352,7 +352,7 @@ void gasCloudTask(void) {
     VECTOR unused;
     SVECTOR unused2;
     s16 sxy[2];
-    u8 *tex;
+    PackedTex *tex;
     u32 *ot;
     s32 z;
     s32 cs;
@@ -441,11 +441,11 @@ void gasCloudTask(void) {
                 prim->y2 = sxy[1] - cs;
                 prim->x3 = cs + sxy[0];
                 prim->y3 = sxy[1] - sn;
-                tex = (u8 *)gTexInfo + 0x294;
-                *(u32 *)&prim->uv0 = *(u32 *)(tex + 0);
-                prim->uvt1 = *(u32 *)(tex + 0x14);
-                prim->uv2 = *(u16 *)(tex + 8);
-                prim->uv3 = *(u16 *)(tex + 0xC);
+                tex = &gTexInfo[TEX_GAS];
+                *(u32 *)&prim->uv0 = *(u32 *)&tex->uv0;
+                prim->uvt1 = *(u32 *)&tex->uv5;
+                prim->uv2 = tex->uv2;
+                prim->uv3 = tex->uv3;
                 setlen(prim, 9);
                 prim->code = 0x2C;
                 c = p->life;
@@ -1012,7 +1012,7 @@ void sparksTask(void) {
         }
     } while (i--);
     p = prim;
-    SetDrawMode(p, 1, 1, *(u16 *)((u8 *)gTexInfo + 0x16), 0);
+    SetDrawMode(p, 1, 1, gTexInfo[0].tpage1, 0);
     ot = gCurOt + gOtz;
     if (ot >= gCurOt && ot < gCurOt + 0x9FF) {
         p = (LINE_G2 *)((u8 *)prim + 0xC);
@@ -1142,7 +1142,7 @@ void debrisTask(void) {
     s32 limit;
     BurstFace *e;
     SVECTOR *v;
-    u16 *tex;
+    PackedTex *tex;
     u32 *ot;
     s32 x;
     s32 z;
@@ -1169,11 +1169,11 @@ void debrisTask(void) {
         if ((s32)prim < limit) {
             gOtz = gteMaxSz4();
             if ((gGteFlag & 0xFFFFE000) == 0 && gOtz > 0x20 && gOtz < 0x9FF) {
-                tex = (u16 *)((u8 *)gTexInfo + d->tex[i]);
-                *(u32 *)&p->uv0 = *(u32 *)tex;
-                *(u32 *)&p->uv1 = *(u32 *)(tex + 10);
-                p->uv2 = tex[4];
-                *(s16 *)&p->uv3 = tex[6];
+                tex = TEX_AT(gTexInfo, d->tex[i]);
+                *(u32 *)&p->uv0 = *(u32 *)&tex->uv0;
+                *(u32 *)&p->uv1 = *(u32 *)&tex->uv5;
+                p->uv2 = tex->uv2;
+                *(s16 *)&p->uv3 = tex->uv3;
                 if (gOtz > gFogStart) {
                     c = (0x100 - (gOtz - gFogStart)) >> 1;
                     if (c > 0x80) {
@@ -1583,32 +1583,32 @@ s16 vy;
     case 0xE:
     case 0xF:
     case 0x11:
-        uv[2][0] = ((u8 *)gTexInfo + idx * 0x2C)[0];
-        uv[2][1] = ((u8 *)gTexInfo + idx * 0x2C)[1];
-        uv[0][0] = ((u8 *)gTexInfo + idx * 0x2C)[4];
-        uv[0][1] = ((u8 *)gTexInfo + idx * 0x2C)[5];
-        uv[6][0] = ((u8 *)gTexInfo + idx * 0x2C)[0xC];
-        uv[6][1] = ((u8 *)gTexInfo + idx * 0x2C)[0xD];
-        uv[8][0] = ((u8 *)gTexInfo + idx * 0x2C)[8];
-        uv[8][1] = ((u8 *)gTexInfo + idx * 0x2C)[9];
+        uv[2][0] = TEX[idx].u0;
+        uv[2][1] = TEX[idx].v0;
+        uv[0][0] = TEX[idx].u1;
+        uv[0][1] = TEX[idx].v1;
+        uv[6][0] = TEX[idx].u3;
+        uv[6][1] = TEX[idx].v3;
+        uv[8][0] = TEX[idx].u2;
+        uv[8][1] = TEX[idx].v2;
         break;
     default:
-        uv[0][0] = ((u8 *)gTexInfo + idx * 0x2C)[0];
-        uv[0][1] = ((u8 *)gTexInfo + idx * 0x2C)[1];
-        uv[2][0] = ((u8 *)gTexInfo + idx * 0x2C)[4];
-        uv[2][1] = ((u8 *)gTexInfo + idx * 0x2C)[5];
-        uv[8][0] = ((u8 *)gTexInfo + idx * 0x2C)[0xC];
-        uv[8][1] = ((u8 *)gTexInfo + idx * 0x2C)[0xD];
-        uv[6][0] = ((u8 *)gTexInfo + idx * 0x2C)[8];
-        uv[6][1] = ((u8 *)gTexInfo + idx * 0x2C)[9];
+        uv[0][0] = TEX[idx].u0;
+        uv[0][1] = TEX[idx].v0;
+        uv[2][0] = TEX[idx].u1;
+        uv[2][1] = TEX[idx].v1;
+        uv[8][0] = TEX[idx].u3;
+        uv[8][1] = TEX[idx].v3;
+        uv[6][0] = TEX[idx].u2;
+        uv[6][1] = TEX[idx].v2;
         break;
     }
-    lerpUv(((u8 *)gTexInfo + idx * 0x2C), ((u8 *)gTexInfo + idx * 0x2C) + 4, t[0], uv[1]);
-    lerpUv(((u8 *)gTexInfo + idx * 0x2C), ((u8 *)gTexInfo + idx * 0x2C) + 8, t[1], uv[3]);
-    lerpUv(((u8 *)gTexInfo + idx * 0x2C) + 4, ((u8 *)gTexInfo + idx * 0x2C) + 0xC, t[2], uv[5]);
-    lerpUv(((u8 *)gTexInfo + idx * 0x2C) + 8, ((u8 *)gTexInfo + idx * 0x2C) + 0xC, t[3], uv[7]);
-    lerpUv(((u8 *)gTexInfo + idx * 0x2C), ((u8 *)gTexInfo + idx * 0x2C) + 0xC, t[4], (u8 *)&gTempPos);
-    lerpUv(((u8 *)gTexInfo + idx * 0x2C) + 4, ((u8 *)gTexInfo + idx * 0x2C) + 8, t[5], (u8 *)&gTempPos2);
+    lerpUv(&TEX[idx].u0, &TEX[idx].u1, t[0], uv[1]);
+    lerpUv(&TEX[idx].u0, &TEX[idx].u2, t[1], uv[3]);
+    lerpUv(&TEX[idx].u1, &TEX[idx].u3, t[2], uv[5]);
+    lerpUv(&TEX[idx].u2, &TEX[idx].u3, t[3], uv[7]);
+    lerpUv(&TEX[idx].u0, &TEX[idx].u3, t[4], (u8 *)&gTempPos);
+    lerpUv(&TEX[idx].u1, &TEX[idx].u2, t[5], (u8 *)&gTempPos2);
     lerpUv((u8 *)&gTempPos, (u8 *)&gTempPos2, t[6], uv[4]);
     i = 3;
     do {
@@ -1641,8 +1641,8 @@ s16 vy;
             deb->piece[i].uv[j][0] = uv[n][0];
             deb->piece[i].uv[j][1] = uv[n][1];
         } while (j--);
-        deb->piece[i].tpage = *(u16 *)((u8 *)gTexInfo + idx * 0x2C + 6);
-        deb->piece[i].clut = ((u16 *)((u8 *)gTexInfo + idx * 0x2C + 0x1C))[((s8 *)&q->flags)[1]];
+        deb->piece[i].tpage = gTexInfo[idx].tpage;
+        deb->piece[i].clut = gTexInfo[idx].cluts[((s8 *)&q->flags)[1]];
         deb->piece[i].rot.vx = 0;
         deb->piece[i].rot.vy = 0;
         deb->piece[i].rot.vz = 0;
@@ -1705,7 +1705,7 @@ void fireTask(void) {
     s32 zz = obj->pos.vz - gCameraPos.vz;
     s16 sxy[2];
     VECTOR v;
-    u8 *tex;
+    PackedTex *tex;
     u32 *ot;
     s32 ax;
     s32 x;
@@ -1750,11 +1750,11 @@ void fireTask(void) {
                             prim->y3 = sxy[1] + r + (obj->wobble[(i & 7) + 5] >> 4);
                             prim->x2 = sxy[0] - r + (obj->wobble[(i & 7) + 6] >> 4);
                             prim->y2 = sxy[1] + r + (obj->wobble[(i & 7) + 7] >> 4);
-                            tex = (u8 *)gTexInfo + 0xBDC;
-                            *(u32 *)&prim->uv0 = *(u32 *)(tex + 0);
-                            prim->uvt1 = *(u32 *)(tex + 0x10);
-                            prim->uv2 = *(u16 *)(tex + 8);
-                            prim->uv3 = *(u16 *)(tex + 0xC);
+                            tex = &gTexInfo[TEX_PUFF];
+                            *(u32 *)&prim->uv0 = *(u32 *)&tex->uv0;
+                            prim->uvt1 = *(u32 *)&tex->uv4;
+                            prim->uv2 = tex->uv2;
+                            prim->uv3 = tex->uv3;
                             setlen(prim, 9);
                             prim->code = 0x2E;
                             c = obj->age[i];
@@ -1901,7 +1901,7 @@ void plumeTask(void) {
     s16 pan;
     s16 i;
     s16 j;
-    u16 *tex;
+    PackedTex *tex;
     u32 *ot;
     s32 z;
 
@@ -1929,23 +1929,23 @@ void plumeTask(void) {
     SetRotMatrix(&gViewMatrix);
     SetTransMatrix(&gViewMatrix);
     i = 0x1F - ((gFrameCount * 2) & 0x1F);
-    ((u8 *)gTexInfo)[0x85] = i;
-    ((u8 *)gTexInfo)[0x95] = i;
-    ((u8 *)gTexInfo)[0x99] = i;
-    ((u8 *)gTexInfo)[0x89] = i;
-    ((u8 *)gTexInfo)[0x8D] = i + 0x1F;
-    ((u8 *)gTexInfo)[0x91] = i + 0x1F;
+    TEX[TEX_PLUME].v0 = i;
+    TEX[TEX_PLUME].v4 = i;
+    TEX[TEX_PLUME].v5 = i;
+    TEX[TEX_PLUME].v1 = i;
+    TEX[TEX_PLUME].v2 = i + 0x1F;
+    TEX[TEX_PLUME].v3 = i + 0x1F;
     i = 3;
     do {
         j = 8;
         while (j--) {
             gOtz = z = RotTransPers4(&obj->v[j][i], &obj->v[j + 1][i], &obj->v[j + 1][i + 1], &obj->v[j][i + 1], &prim->xy0, &prim->xy1, &prim->xy3, &prim->xy2, &gGteP, &gGteFlag);
             if ((z > 0x20 & !(gGteFlag & 0xFFFFE000)) && z < 0xBE8) {
-                tex = (u16 *)((u8 *)gTexInfo + 0x84);
-                *(u32 *)&prim->uv0 = *(u32 *)tex;
-                *(u32 *)&prim->uv1 = *(u32 *)(tex + 10);
-                prim->uv2 = tex[4];
-                *(s16 *)&prim->uv3 = tex[6];
+                tex = &gTexInfo[TEX_PLUME];
+                *(u32 *)&prim->uv0 = *(u32 *)&tex->uv0;
+                *(u32 *)&prim->uv1 = *(u32 *)&tex->uv5;
+                prim->uv2 = tex->uv2;
+                *(s16 *)&prim->uv3 = tex->uv3;
                 setlen(prim, 9);
                 setcode(prim, 0x2C);
                 prim->r0 = 0x20;

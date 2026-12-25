@@ -31,7 +31,7 @@ extern SVECTOR gResultsWalkIn;
 extern char gMultiplierText[];
 extern char gPercentText[];
 extern char gBonusText[];
-extern void *gTexInfo;
+extern PackedTex *gTexInfo;
 
 #ifdef NON_MATCHING
 s16 drawCharacter(void *obj, void *model, s16 fade, s32 shadow, Anim *animp);
@@ -768,7 +768,7 @@ void smokePuffTask(void) {
     s32 end = gPrimLimits[gFrameIndex].end;
     HalfUvFT4ClutTp *p;
     HalfUvFT4ClutTp *q;
-    u8 *tex;
+    PackedTex *tex;
     u32 *ot;
     s16 sxy[2];
     s32 otz;
@@ -825,10 +825,10 @@ void smokePuffTask(void) {
                     p->x0 = p->x0 - c;
                     p->y0 = s + p->y0;
                     tex = gTexInfo;
-                    p->uvc0 = *(u32 *)(tex + 0xCE4);
-                    p->uvt1 = *(u32 *)(tex + 0xCF8);
-                    p->uv2 = *(u16 *)(tex + 0xCEC);
-                    *(s16 *)&p->uv3 = *(u16 *)(tex + 0xCF0);
+                    p->uvc0 = *(u32 *)&tex[TEX_SMOKE].uv0;
+                    p->uvt1 = *(u32 *)&tex[TEX_SMOKE].uv5;
+                    p->uv2 = tex[TEX_SMOKE].uv2;
+                    *(s16 *)&p->uv3 = tex[TEX_SMOKE].uv3;
                     setcode(p, 0x2C);
                     setlen(p, 9);
                     p->r0 = shade;
