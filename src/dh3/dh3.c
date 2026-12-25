@@ -3932,10 +3932,6 @@ void func_8002AA48(s16 idx) {
 
 INCLUDE_RODATA("asm/dh3/nonmatchings/dh3", D_80086C78);
 
-INCLUDE_RODATA("asm/dh3/nonmatchings/dh3", D_80086C84);
-
-INCLUDE_RODATA("asm/dh3/nonmatchings/dh3", D_80086CAC);
-
 void func_8002AC8C(void) {
 }
 
@@ -8450,7 +8446,61 @@ void func_8003B540(s16 *angle, s16 *speed) {
     }
 }
 
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_8003B5CC);
+typedef struct {
+    SVECTOR rot;
+    SVECTOR top[16];
+    SVECTOR bottom[16];
+} Unk8003B5CC;
+
+extern SVECTOR D_800923E0;
+extern SVECTOR D_800923E8;
+extern s16 D_800923C4[];
+extern s16 D_800B611C;
+void func_8003C014(void);
+
+void func_8003B5CC(void) {
+    Unk8003B5CC *p = (Unk8003B5CC *)D_800B604C->vals;
+    SVECTOR uv[5] = {{0, 0, 0, 0}, {128, 0, 4, 0}, {0, 64, 16, 0}, {128, 64, 20, 0}, {0, 128, 32, 0}};
+    s16 i;
+    s16 j;
+
+    D_800923E8.vy = D_800923E0.vy + D_800923C4[D_800B611C];
+    p->rot.vx = 0;
+    p->rot.vz = 0;
+    i = 15;
+    do {
+        p->rot.vy = i << 8;
+        func_8002CA84(&p->rot, &D_801FA428);
+        ApplyMatrix(&D_801FA428, &D_800923E0, &D_801CA274);
+        p->bottom[i].vx = D_801CA274.vx;
+        p->bottom[i].vy = D_801CA274.vy;
+        p->bottom[i].vz = D_801CA274.vz;
+        ApplyMatrix(&D_801FA428, &D_800923E8, &D_801CA274);
+        p->top[i].vx = D_801CA274.vx;
+        p->top[i].vy = D_801CA274.vy;
+        p->top[i].vz = D_801CA274.vz;
+    } while (i--);
+    D_800B604C->func = func_8003C014;
+    j = 0;
+    do {
+        D_8018CDD4[j + 512].u0 = uv[j].vx;
+        D_8018CDD4[j + 512].v0 = uv[j].vy;
+        D_8018CDD4[j + 512].u1 = uv[j].vx + 127;
+        D_8018CDD4[j + 512].v1 = uv[j].vy;
+        D_8018CDD4[j + 512].u1b = uv[j].vx + 127;
+        D_8018CDD4[j + 512].v1b = uv[j].vy;
+        D_8018CDD4[j + 512].u1c = uv[j].vx + 127;
+        D_8018CDD4[j + 512].v1c = uv[j].vy;
+        D_8018CDD4[j + 512].u2 = uv[j].vx;
+        D_8018CDD4[j + 512].v2 = uv[j].vy + 31;
+        D_8018CDD4[j + 512].u3 = uv[j].vx + 127;
+        D_8018CDD4[j + 512].v3 = uv[j].vy + 31;
+        D_8018CDD4[j + 512].clut = D_8018CDD4[uv[j].vz + 512].clut;
+        j++;
+    } while (j < 4);
+}
+
+INCLUDE_RODATA("asm/dh3/nonmatchings/dh3", D_80086CAC);
 
 typedef struct {
     u8 r0, g0, b0, pad3;
