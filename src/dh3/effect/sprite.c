@@ -1,5 +1,6 @@
 #include "common.h"
 #include "psyq/libgte.h"
+#include "psyq/libgpu.h"
 #include "task.h"
 #include "dh3/game.h"
 #include "dh3/effect/sprite.h"
@@ -7,8 +8,6 @@
 
 s32 func_80074910(s32);
 void func_8006B170();
-
-INCLUDE_ASM("asm/dh3/nonmatchings/effect/sprite", func_8006AB3C);
 
 typedef struct {
     u8 pad0[0x80];
@@ -31,6 +30,8 @@ typedef struct {
     s16 unk1DA;
     s16 unk1DC;
 } Unk8006B170;
+
+INCLUDE_ASM("asm/dh3/nonmatchings/effect/sprite", func_8006AB3C);
 
 void func_8006AB3C();
 
