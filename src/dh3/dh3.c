@@ -37,7 +37,64 @@ INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B54E4);
 
 INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B54E8);
 
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_8001E470);
+extern s16 D_800B5D84;
+extern s16 D_800B666C;
+extern s16 D_800B631C;
+extern s16 D_800B5DFC;
+extern Unk800B615C *D_800B615C;
+extern s16 D_800B60F4;
+extern s16 D_800B5F04;
+extern s16 D_800B5EB4;
+extern s16 D_800B624C;
+extern s16 D_800B61C4;
+extern s16 D_800B65CC;
+extern s16 D_800B5728;
+extern s32 D_800B6644;
+extern s16 D_800B64D4;
+extern s16 D_800B6394;
+extern s16 D_800B634C;
+void func_80025E18(void);
+
+void func_8001E470(void) {
+    SVECTOR unused;
+
+    D_800B5D84 = -1;
+    SsUtReverbOff();
+    D_800B666C = 0;
+    SetRCnt(0xF2000001, 0x2000, 0x2000);
+    StartRCnt(0xF2000001);
+    SetRCnt(0xF2000000, 0x2000, 0x2000);
+    StartRCnt(0xF2000000);
+    func_80068C70();
+    func_80053A64();
+    func_8006A728();
+    SetFogFar(0x10400, 0xFF);
+    D_800B6614 = (Unk800B6614 *)0x80011000;
+    D_800B61A4 = (Unk800B61A4 *)&D_800B6614->maps[D_800B6614->unk1780][0x2D0];
+    func_8006FBB0();
+    func_80053AA8();
+    D_800B631C = 0;
+    D_800B5DFC = 0;
+    D_800B5D0C = 2;
+    D_800B615C = (Unk800B615C *)0x80013000;
+    D_800B60F4 = 0;
+    D_800B5F04 = 0;
+    D_800B5EB4 = 0;
+    D_800B624C = 0;
+    func_8003A130();
+    D_800B66DC = D_800B6504;
+    StartPAD();
+    D_800B5FFC = 3;
+    D_800B61C4 = -1;
+    D_800B65CC = func_80074910(6);
+    D_800B5728 = 0;
+    D_800B6554 = 0;
+    D_800B634C = D_800B6614->maps[D_800B6614->unk1780][0x19] + 3;
+    D_800B6644 = 3;
+    D_800B64D4 = 1;
+    D_800B6394 = 0;
+    D_800B604C->func = func_80025E18;
+}
 
 s32 func_8001E664(void) {
     return 0;
