@@ -674,8 +674,6 @@ void func_80060AEC(SVECTOR *pos, SVECTOR *vel, struct Task *owner, s32 arg3, s16
     }
 }
 
-INCLUDE_ASM("asm/dh2/nonmatchings/game_5E250", func_80060CFC);
-
 typedef struct {
     SVECTOR pts[20];
     SVECTOR vel[20];
@@ -688,6 +686,8 @@ typedef struct {
     s32 unk1E4;
     s32 unk1E8;
 } Unk80061130;
+
+INCLUDE_ASM("asm/dh2/nonmatchings/game_5E250", func_80060CFC);
 
 extern SVECTOR D_800B669C;
 

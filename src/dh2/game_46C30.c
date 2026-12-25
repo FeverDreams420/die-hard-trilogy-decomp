@@ -4102,8 +4102,6 @@ INCLUDE_ASM("asm/dh2/nonmatchings/game_46C30", func_80054F04);
 
 INCLUDE_ASM("asm/dh2/nonmatchings/game_46C30", func_80055298);
 
-INCLUDE_ASM("asm/dh2/nonmatchings/game_46C30", func_80055A30);
-
 typedef struct {
     SVECTOR pos;
     SVECTOR dir;
@@ -4117,6 +4115,8 @@ typedef struct {
     u16 tex;
     u8 u0, v0;
 } Unk80055ED4;
+
+INCLUDE_ASM("asm/dh2/nonmatchings/game_46C30", func_80055A30);
 
 void func_80055ED4(SVECTOR *pos, SVECTOR *dir, u16 type) {
     struct Task *t = (struct Task *)func_8007307C(func_80055A30, 0x10, 0x29A);

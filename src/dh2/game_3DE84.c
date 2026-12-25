@@ -7,6 +7,7 @@
 #include "dh2/dh2.h"
 #include "dh2/map.h"
 #include "dh2/psyq.h"
+#include "dh2/texture.h"
 #include "dh2/unk_801F7550.h"
 #include "dh2/vec.h"
 #include "dh2/game_types.h"
@@ -42,8 +43,6 @@ static s16 D_800B69F0;
 
 INCLUDE_RODATA("asm/dh2/nonmatchings/game_3DE84", D_8008817C);
 
-INCLUDE_ASM("asm/dh2/nonmatchings/game_3DE84", func_8003DE84);
-
 typedef struct {
     SVECTOR *v[4];
     u16 tex;
@@ -72,6 +71,8 @@ typedef struct {
     Unk8003E210_Model *model;
     s16 timer;
 } Unk8003E210;
+
+INCLUDE_ASM("asm/dh2/nonmatchings/game_3DE84", func_8003DE84);
 
 extern void func_8003DE84(void);
 extern Unk8003BA6C_Task *func_8007307C(void (*fn)(), s16 flags, s16 size);
