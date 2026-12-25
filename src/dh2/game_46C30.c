@@ -4321,7 +4321,85 @@ void func_80054C68(void) {
     }
 }
 
-INCLUDE_ASM("asm/dh2/nonmatchings/game_46C30", func_80054F04);
+typedef struct {
+    SVECTOR pts[54];
+    SVECTOR vel[54];
+    s16 floor;
+    u8 pad362[2];
+    u8 state[18];
+    u16 unk376;
+} Unk80054F04;
+
+extern void gteMIMefunc(SVECTOR *a, SVECTOR *b, s32 n, s32 p);
+
+void func_80054F04(void) {
+    Unk80054F04 *d = (Unk80054F04 *)D_800B6DE0->vals;
+    POLY_FT3 *prim = D_800B7140;
+    POLY_F3 *f3;
+    s16 alive = 0;
+    s16 i;
+    s16 n;
+    s32 otz;
+
+    if ((u8 *)prim - D_800B70A8 > 0xD5BF) {
+        func_8007345C();
+        return;
+    }
+    SetRotMatrix(&D_80169F78);
+    SetTransMatrix(&D_80169F78);
+    gteMIMefunc(d->pts, d->vel, 54, D_800B639E << 10);
+    for (i = 0; i < 54; i++) {
+        d->vel[i].vy -= D_800B639E * 3;
+        if (d->pts[i].vy < d->floor) {
+            d->state[i / 3] = 0xFF;
+        }
+    }
+    n = 0;
+    for (i = 0; i < 54; i += 3) {
+        if (d->state[n] == 0) {
+            prim = D_800B7140;
+            otz = RotTransPers3(&d->pts[i], &d->pts[i + 1], &d->pts[i + 2], (s32 *)&prim->x0, (s32 *)&prim->x1, (s32 *)&prim->x2, &D_800B6A90, &D_800B7198);
+            D_800B6F30 = otz;
+            if (otz < 0x20 || (D_800B7198 & ~0x1FFF)) {
+                continue;
+            }
+            *(u32 *)&prim->u0 = *(u32 *)&D_8015EB78[384].u0;
+            *(u32 *)&prim->u1 = ((TexWords *)D_8015EB78)[384].uv1;
+            *(u16 *)&prim->u2 = ((TexWords *)D_8015EB78)[384].uv2;
+            SetPolyFT3(prim);
+            prim->code |= 3;
+            alive = -1;
+            AddPrim(D_800B7018 + (D_800B6F30 >> 3), prim++);
+            D_800B7140 = prim;
+        } else if (d->state[n] == 1) {
+            f3 = D_800B7140;
+            otz = RotTransPers3(&d->pts[i], &d->pts[i + 1], &d->pts[i + 2], (s32 *)&f3->x0, (s32 *)&f3->x1, (s32 *)&f3->x2, &D_800B6A90, &D_800B7198);
+            D_800B6F30 = otz;
+            if (otz < 0x20 || (D_800B7198 & ~0x1FFF)) {
+                continue;
+            }
+            if (d->unk376 >> 1 == n) {
+                f3->r0 = 0xFF;
+                f3->g0 = 0xFF;
+                f3->b0 = 0xFF;
+            } else {
+                f3->r0 = 0x4D;
+                f3->g0 = 0x57;
+                f3->b0 = 0x80;
+            }
+            SetPolyF3(f3);
+            f3->code |= 2;
+            AddPrim(D_800B7018 + (D_800B6F30 >> 3), f3++);
+            alive = -1;
+            D_800B7140 = f3;
+        }
+        n++;
+    }
+    d->unk376++;
+    if (alive == 0) {
+        func_8007345C();
+    }
+}
 
 INCLUDE_ASM("asm/dh2/nonmatchings/game_46C30", func_80055298);
 
