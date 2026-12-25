@@ -112,7 +112,162 @@ void func_8006B48C(s16 id, s32 *box) {
     box[1] = (box[1] + 1) << 12;
 }
 
-INCLUDE_ASM("asm/dh3/nonmatchings/game_6B424", func_8006B670);
+typedef struct {
+    s32 uv0;
+    s32 uv1;
+    u16 uv2;
+    u16 uv3;
+    s32 uv1b;
+    s32 uv1c;
+    s32 pad14[5];
+} Unk8006B670_Tex;
+
+typedef struct {
+    s32 x;
+    s32 y;
+    s32 z;
+    s32 padC;
+    SVECTOR v[32];
+    s16 size[32];
+    s16 shrink[32];
+    u8 life[32];
+    u8 ang[32];
+    s16 stop;
+    s16 timer;
+    struct Task *parent;
+    s32 parentId;
+    s16 next;
+} Unk8006B670;
+
+typedef struct {
+    u8 pad0[0x10];
+    VECTOR pos;
+    SVECTOR rot;
+} Unk8006B670_Parent;
+
+extern s16 D_800B605C;
+extern s16 D_800B61DC;
+extern s16 D_800B66F4;
+extern s32 D_800B61CC;
+extern s16 D_80094174[];
+
+void func_8006B670(void) {
+    Unk8006B670 *p = (Unk8006B670 *)D_800B604C->vals;
+    POLY_FT4 *prim = D_800B63AC;
+    s16 done = -1;
+    s16 draw = -1;
+    Unk8006B670_Parent *q;
+    VECTOR pos;
+    s16 i;
+    s16 j;
+    s16 n;
+    s16 c;
+    s16 r;
+    s16 a;
+    s16 b;
+    s32 z;
+
+    if (D_800B61DC != 0) {
+        D_800B605C = 0;
+        D_801FA648.vx = 0;
+        D_801FA648.vz = 0;
+        func_800728A4();
+        return;
+    }
+    if (p->timer > 0) {
+        p->timer = func_8002881C(p->timer, 0, D_800B56A2);
+    }
+    if (p->parent->id != p->parentId || p->timer == 0) {
+        p->stop = done;
+    }
+    if (p->parent == D_801F80B0[3] && *(s16 *)((u8 *)D_800B659C + 0x196) == 0) {
+        draw = 0;
+    }
+    if (p->stop == 0) {
+        q = (Unk8006B670_Parent *)p->parent->vals;
+        D_801FA648.vx = q->pos.vx;
+        D_801FA648.vy = q->pos.vy;
+        D_801FA648.vz = q->pos.vz;
+        D_800B605C = 0x400;
+        D_800B66F4 = 2;
+    }
+    i = 2;
+    do {
+        if (p->stop == 0) {
+            n = p->next;
+            D_800B6594.vy = func_80074910(200);
+            D_800B6594.vx = func_80074910(100) - 50;
+            D_800B6594.vz = func_80074910(250) - 300;
+            func_80028310(&q->rot, &D_800B6594, &q->pos, &pos);
+            p->v[n].vx = pos.vx - p->x;
+            p->v[n].vy = pos.vy - p->y;
+            p->v[n].vz = pos.vz - p->z;
+            p->life[n] = 8;
+            r = func_80074910(32) + 48;
+            p->size[n] = r;
+            p->shrink[n] = r / 12;
+            p->next = (p->next + 1) % 32;
+            done = 0;
+        }
+    } while (i--);
+    PushMatrix();
+    D_800B6574.vx = p->x - D_801981F4.vx;
+    D_800B6574.vy = p->y - D_801981F4.vy;
+    D_800B6574.vz = p->z - D_801981F4.vz;
+    ApplyMatrix(&D_801981D4, &D_800B6574, &D_801CA274);
+    SetRotMatrix(&D_801981D4);
+    func_80084978(&D_801981D4, &D_801CA274);
+    SetTransMatrix(&D_801981D4);
+    if ((u8 *)D_800B63AC - D_800B6334 > 0xD2FFU) {
+        draw = 0;
+    }
+    if (draw != 0) {
+        j = 31;
+        do {
+            if (p->life[j] != 0) {
+                p->life[j]--;
+                p->size[j] -= p->shrink[j];
+                p->ang[j] += 0x80;
+                done = 0;
+                if (p->life[j] >= 5) {
+                    c = (13 - p->life[j]) * 60;
+                } else {
+                    c = p->life[j] * 30;
+                }
+                z = D_800B61CC = RotTransPers(&p->v[j], (s32 *)&prim->x0, &D_800B5CFC, &D_800B642C);
+                if (!(D_800B642C & ~0x1FFF) && z > 100 && z < 6000) {
+                    *(u32 *)&prim->u0 = ((Unk8006B670_Tex *)D_8018CDD4)[629].uv0;
+                    *(u32 *)&prim->u1 = ((Unk8006B670_Tex *)D_8018CDD4)[629].uv1c;
+                    *(u16 *)&prim->u2 = ((Unk8006B670_Tex *)D_8018CDD4)[629].uv2;
+                    *(u16 *)&prim->u3 = ((Unk8006B670_Tex *)D_8018CDD4)[629].uv3;
+                    r = (p->size[j] << 8) / z;
+                    a = r * D_80094174[p->ang[j]] >> 12;
+                    b = r * D_80094174[p->ang[j] | 0x400] >> 12;
+                    prim->x1 = a + prim->x0;
+                    prim->y1 = prim->y0 + b / 2;
+                    prim->x2 = prim->x0 - a;
+                    prim->y2 = prim->y0 - b / 2;
+                    prim->y3 = prim->y0 - a / 2;
+                    prim->y0 = prim->y0 + a / 2;
+                    prim->x3 = b + prim->x0;
+                    prim->x0 = prim->x0 - b;
+                    SetPolyFT4(prim);
+                    SetShadeTex(prim, 0);
+                    SetSemiTrans(prim, 1);
+                    prim->r0 = c;
+                    prim->g0 = c;
+                    prim->b0 = c;
+                    AddPrim(D_800B62CC + ((D_800B61CC - 100) >> 3), prim++);
+                }
+            }
+        } while (j--);
+        D_800B63AC = prim;
+    }
+    PopMatrix();
+    if (done != 0) {
+        func_800728A4();
+    }
+}
 
 typedef struct {
     u8 pad0[0x10];
