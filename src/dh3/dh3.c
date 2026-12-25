@@ -9112,7 +9112,116 @@ typedef struct {
     u16 unkFC;
 } Unk80042D10;
 
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_80042644);
+extern SVECTOR D_80092408[];
+
+void func_80042644(void) {
+    s16 sxy[2];
+    Unk80042D10 *d = (Unk80042D10 *)D_800B604C->vals;
+    POLY_FT4 *prim = D_800B63AC;
+    u16 *tex;
+    s32 z;
+    s32 dx;
+    s32 dz;
+    s32 r;
+    s16 c;
+    s16 i;
+
+    dx = d->pos.vx - D_801981F4.vx;
+    dz = d->pos.vz - D_801981F4.vz;
+    if (D_800B613C == 7) {
+        return;
+    }
+    PushMatrix();
+    D_800B6574.vx = dx;
+    D_800B6574.vy = d->pos.vy - D_801981F4.vy;
+    D_800B6574.vz = dz;
+    ApplyMatrix(&D_801981D4, &D_800B6574, &D_801CA274);
+    SetRotMatrix(&D_801981D4);
+    func_80084978(&D_801981D4, &D_801CA274);
+    SetTransMatrix(&D_801981D4);
+    RotTransPers4(&D_80092408[0], &D_80092408[1], &D_80092408[2], &D_80092408[3], &D_800B5E0C->xy0, &D_800B5E0C->xy1, &D_800B5E0C->xy2, &D_800B5E0C->xy3, &D_800B5CFC, &D_800B642C);
+    tex = (u16 *)((u8 *)D_8018CDD4 + d->unkFC);
+    *(u32 *)&D_800B5E0C->uv0 = *(u32 *)tex;
+    *(u32 *)&D_800B5E0C->uv1 = *(u32 *)(tex + 2);
+    *(s16 *)&D_800B5E0C->uv2 = tex[4];
+    *(s16 *)&D_800B5E0C->uv3 = tex[5];
+    if ((D_800B642C & ~0x1FFF) || (u32)((u8 *)D_800B63AC - D_800B6334) > 0xD737) {
+        PopMatrix();
+        if (D_800B604C->unk2C++ > 2) {
+            func_8004DCC4((s32)d->owner);
+            func_800728A4();
+        }
+        return;
+    }
+    D_800B604C->unk2C = 0;
+    AddPrim(D_800B62CC + 0x3FA, D_800B5E0C++);
+    i = 4;
+    while (i--) {
+        if (d->unk94[i] < 0x60) {
+            d->v[i].vy += 4 + (d->unk94[i] >> 3);
+            d->v[i].vz += d->unk94[i] >> 4;
+            d->v[i].vx += d->unk94[i] >> 4;
+            z = RotTransPers(&d->v[i], (s32 *)sxy, &D_800B5CFC, &D_800B642C) * 4;
+            if (z > 0x50 && (u16)(sxy[1] + 0x1F) < 0x11F) {
+                r = (d->unk94[i] * 3 + 0x10) * 256 / z;
+                if (r < 8) {
+                    prim->x0 = sxy[0] - r;
+                    prim->y0 = sxy[1] - r;
+                    prim->x1 = sxy[0] + r;
+                    prim->y1 = sxy[1] - r;
+                    prim->x3 = sxy[0] + r;
+                    prim->y3 = sxy[1] + r;
+                    prim->x2 = sxy[0] - r;
+                    prim->y2 = sxy[1] + r;
+                } else {
+                    prim->x0 = sxy[0] - r + (d->unkB4[(i & 7) + 0] >> 4);
+                    prim->y0 = sxy[1] - r + (d->unkB4[(i & 7) + 1] >> 4);
+                    prim->x1 = sxy[0] + r + (d->unkB4[(i & 7) + 2] >> 4);
+                    prim->y1 = sxy[1] - r + (d->unkB4[(i & 7) + 3] >> 4);
+                    prim->x3 = sxy[0] + r + (d->unkB4[(i & 7) + 4] >> 4);
+                    prim->y3 = sxy[1] + r + (d->unkB4[(i & 7) + 5] >> 4);
+                    prim->x2 = sxy[0] - r + (d->unkB4[(i & 7) + 6] >> 4);
+                    prim->y2 = sxy[1] + r + (d->unkB4[(i & 7) + 7] >> 4);
+                }
+                *(u32 *)&prim->u0 = ((TexWords *)D_8018CDD4)[588].uv0;
+                *(u32 *)&prim->u1 = ((TexWords *)D_8018CDD4)[588].uv1c;
+                *(u16 *)&prim->u2 = ((TexWords *)D_8018CDD4)[588].uv2;
+                *(u16 *)&prim->u3 = ((TexWords *)D_8018CDD4)[588].uv3;
+                SetPolyFT4(prim);
+                SetSemiTrans(prim, 1);
+                if (d->unk94[i] < 0x20) {
+                    c = d->unk94[i] << 2;
+                } else {
+                    c = 0x200 - (d->unk94[i] << 9) / 96;
+                }
+                if (c > 0x80) {
+                    c = 0x80;
+                }
+                SetShadeTex(prim, 0);
+                c >>= 1;
+                prim->r0 = c;
+                prim->g0 = c;
+                prim->b0 = c;
+                SetSemiTrans(prim, 1);
+                AddPrim(D_800B62CC + ((z - 0x50) >> 5), prim++);
+            }
+            d->unk94[i] += 2;
+        }
+    }
+    D_800B63AC = prim;
+    func_80050D40(d->unkB4, d->unkD4);
+    if (d->unkF6-- < 0) {
+        z = (s16)func_80074910(4);
+        if (d->unk94[z] == 0x60) {
+            d->unkF6 = 0;
+            d->unk94[z] = 0;
+            d->v[z].vx = func_80074910(0x40) - 0x20;
+            d->v[z].vy = 0x40;
+            d->v[z].vz = func_80074910(0x40) - 0x20;
+        }
+    }
+    PopMatrix();
+}
 
 void func_80046CFC(s16 x, s16 z, u8 *owner);
 void func_80042644(void);
