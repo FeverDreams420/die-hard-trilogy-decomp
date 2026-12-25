@@ -509,7 +509,281 @@ void func_8006861C(s16 y, s16 unused) {
     func_8002069C();
 }
 
-INCLUDE_ASM("asm/dh2/nonmatchings/ui/high_score", func_8006871C);
+typedef struct {
+    s16 next;
+    u32 score;
+    char name[12];
+} ScoreEntry;
+
+typedef struct {
+    ScoreEntry e[10];
+    s16 free;
+    s16 head;
+    s16 last;
+} ScoreTable;
+
+typedef struct {
+    Anim anim;
+    u8 pad20[0xC];
+} NameAnim;
+
+typedef struct {
+    s16 camAngle;
+    s16 camHeight;
+    u32 score;
+    NameAnim letterAnim;
+    NameAnim playerAnim;
+    NameAnim anim2;
+    u8 pad8C[0x160];
+    struct {
+        s16 dist;
+        s16 angle;
+        u8 pad4[4];
+    } picked[8];
+    s16 playerAngle;
+    s16 playerTurn;
+    s16 turnSpeed;
+    s16 letterScale[26];
+    u8 taken[26];
+    u8 nodding[26];
+    char name[8];
+    s16 pickedFacing[8];
+    s16 length;
+    s16 state;
+    s16 wheelRadius;
+    s16 letterCount;
+    s16 introTimer;
+    s16 pickedRadius;
+    s16 letterTime[26];
+    s16 camHeightTarget;
+    s16 timer;
+    s16 unk2F6;
+} Unk8006871C;
+
+extern SVECTOR D_800B6750;
+extern char D_800B6758[];
+extern char D_80093694[];
+extern char D_800938FC[];
+extern char D_80093A04[];
+extern struct Task *volatile D_801F758C;
+extern s16 D_800B6DC8;
+extern s16 D_800B6A74;
+extern s16 D_8009748C[];
+void func_8006A474(void);
+void func_800673DC(s32 a, s16 b);
+s16 func_8006DE18(void);
+s16 func_80069864(ScoreTable *t, u32 score, char *name);
+
+void func_8006871C(void) {
+    SVECTOR rot;
+    SVECTOR pos = D_800B6750;
+    SVECTOR v;
+    SVECTOR selPos;
+    s16 selAngle;
+    ScoreTable *table;
+    Unk8006871C *d;
+    s16 sel;
+    s16 i;
+    s16 scale;
+    s16 z;
+    s16 n;
+    s16 delta;
+    s16 step;
+    struct Task **tp;
+
+    d = (Unk8006871C *)D_800B6DE0->vals;
+    table = (ScoreTable *)&D_800B7370->maps[D_800B7370->unk1780][0xF0];
+    D_800B6DC8 = func_8006DE18();
+    selAngle = 0;
+    sel = -1;
+    if (d->unk2F6 == 0 && (D_800B6B70 == 4 || D_800B6B70 == 2)) {
+        func_80076478(0x100, 0xD2, func_80078980(D_80093694), 0x400, 0x200, D_800B63E8, D_800B63E0);
+    }
+    if (((volatile s32 *)&D_800B6D60)[D_800B6DC8] != 0) {
+        d->unk2F6 = -1;
+    }
+    d->timer -= D_800B639E;
+    if (d->timer < 0) {
+        D_801F758C = NULL;
+        if (D_800B6DE0->func == D_800B7350) {
+            TRAP();
+        } else {
+            D_800B6DE0->func = func_8006A474;
+        }
+        return;
+    }
+    tp = (struct Task **)&D_801F758C;
+    *tp = D_800B6DE0;
+    if ((s16)func_800622D4()) {
+        if (d->state == 1) {
+            d->state = 0;
+            i = 25;
+            do {
+                d->taken[i] = 0;
+            } while (i--);
+            D_801F758C = NULL;
+        } else if (d->state == 2) {
+            *tp = NULL;
+            if (D_800B6DE0->func == D_800B7350) {
+                TRAP();
+            } else {
+                D_800B6DE0->func = func_8006A474;
+            }
+            return;
+        } else if (d->state == 0) {
+            d->pickedRadius = -0x12C0;
+            d->state = 2;
+            func_80035448(&d->letterAnim.anim, 7, func_800353DC(7), 0x52, 8);
+            func_80065D58(1);
+            if (d->length != 0) {
+                d->name[d->length] = '\0';
+                func_80069864(table, d->score, d->name);
+            } else {
+                func_80069864(table, d->score, D_800B6758);
+            }
+        }
+    }
+    if (d->state == 1) {
+        func_80076478(0x100, 0x78, func_80078980(D_800938FC), 0xBB8, 0x708, D_800B63E0, D_800B63E8);
+        if (d->introTimer-- < 0) {
+            d->state = 0;
+            func_80035448(&d->letterAnim.anim, 0x19, 0, 0, 8);
+            func_80035448(&d->letterAnim.anim, 0x43, 0, 0, 8);
+        }
+    } else if (d->state == 2) {
+        d->wheelRadius += 0x20;
+        if (d->wheelRadius > 0x12C0) {
+            D_801F758C = NULL;
+            if (D_800B6DE0->func == D_800B7350) {
+                TRAP();
+            } else {
+                D_800B6DE0->func = func_8006A474;
+            }
+        }
+    } else {
+        func_80076478(0x100, 0x1E, func_80078980(D_80093A04), 0xBB8, 0x400, D_800B63E0, D_800B63E8);
+        func_80076EF4(0x100, 0x3C, d->timer / 90, 0x800, 0x400, D_800B63E8, D_800B63F0);
+    }
+    func_8003580C(&d->letterAnim.anim);
+    rot.vx = 0;
+    rot.vz = 0;
+    D_800B639E = 2;
+    if (D_8009B468[0] & ((volatile s32 *)&D_800B6D60)[D_800B6DC8]) {
+        if (d->turnSpeed < 6) {
+            d->turnSpeed = 6;
+        } else {
+            d->turnSpeed = func_80025570(d->turnSpeed, 0x20, 4);
+        }
+        func_8003580C(&d->playerAnim.anim);
+        func_8003580C(&d->anim2.anim);
+        d->playerAngle += d->turnSpeed;
+        d->playerTurn = func_800255BC(d->playerTurn, 0xD90, 0x80);
+        func_8003553C(&d->playerAnim.anim, 0xE, 0, 0x52, 8);
+    } else if (D_8009B46A & ((volatile s32 *)&D_800B6D60)[D_800B6DC8]) {
+        if (d->turnSpeed > -6) {
+            d->turnSpeed = -6;
+        } else {
+            d->turnSpeed = func_80025570(d->turnSpeed, -0x20, 4);
+        }
+        d->playerAngle += d->turnSpeed;
+        func_8003580C(&d->playerAnim.anim);
+        func_8003580C(&d->anim2.anim);
+        d->playerTurn = func_800255BC(d->playerTurn, 0x270, 0x80);
+        func_8003553C(&d->playerAnim.anim, 0xE, 0, 0x52, 8);
+    } else {
+        d->turnSpeed = func_80025570(d->turnSpeed, 0, 8);
+        d->playerAngle += d->turnSpeed;
+        d->playerTurn = func_800255BC(d->playerTurn, -0x80, 0x80);
+        func_8003553C(&d->playerAnim.anim, 0xC, 0, 0, 8);
+        func_8003580C(&d->playerAnim.anim);
+    }
+    d->camHeight = func_80025570(d->camHeight, d->camHeightTarget + (s16)(abs(d->turnSpeed) * 50), 0x40);
+    if (D_8009B464 & ((volatile s32 *)&D_800B6D60)[D_800B6DC8]) {
+        d->camHeightTarget = func_80025570(d->camHeightTarget, 0x2000, 0x40);
+    } else if (D_8009B466 & ((volatile s32 *)&D_800B6D60)[D_800B6DC8]) {
+        d->camHeightTarget = func_80025570(d->camHeightTarget, 0x80, 0x40);
+    }
+    delta = (s32)(((u16)d->camAngle - (u16)d->playerAngle - d->length * 50) << 20) >> 20;
+    if (delta != 0) {
+        step = delta >> 3;
+        if (step == 0) {
+            step = delta < 0 ? -1 : 0;
+            if (delta >= 2) {
+                step = 1;
+            }
+        }
+        d->camAngle -= step;
+    }
+    func_8006861C(d->camAngle, d->camHeight);
+    D_800B7108 = RotTransPers(&D_800B63D4, (s32 *)&v, &D_800B6A90, &D_800B7198);
+    func_80067E08();
+    func_80068104();
+    pos.vz = d->wheelRadius;
+    pos.vy = 0;
+    if (d->wheelRadius > 0x10C0) {
+        scale = 0x1000 - (d->wheelRadius - 0x10C0) * 8;
+        if (scale > 0x1000) {
+            scale = 0x1000;
+        }
+    } else {
+        scale = 0x1000;
+    }
+    i = 25;
+    do {
+        if (d->taken[i] == 0) {
+            rot.vy = -i * 157;
+            func_80024F70(&rot, &pos, &D_800B63D4, &v);
+            z = func_80067200(&v);
+            if (z < 0xC00) {
+                z = 0xC00;
+            }
+            z = (z * scale) >> 12;
+            if (d->state == 0) {
+                d->letterAnim.anim.time = d->letterTime[i];
+            }
+            func_80034FD8(&d->letterAnim.anim, i);
+            func_80035A18(&v, &rot, z, 0, &d->letterAnim.anim);
+            if (abs((s32)(((u16)rot.vy - (u16)d->playerAngle + 0x800) << 20) >> 20) < 0x4E) {
+                sel = i;
+                d->nodding[sel] = 0xFF;
+                selAngle = rot.vy;
+                selPos.vx = v.vx;
+                selPos.vy = v.vy;
+                selPos.vz = v.vz;
+            }
+            func_800676BC(&v, i + 0x41, d->letterScale[i], D_800B7108, sel == i);
+            if (d->nodding[i] != 0) {
+                if ((s16)(d->letterTime[i] = func_80025570(d->letterTime[i], (u32)func_80035420(d->letterAnim.anim.id) / 2, 0x300)) == (u32)func_80035420(d->letterAnim.anim.id) / 2) {
+                    d->nodding[i] = 0;
+                }
+            } else {
+                d->letterTime[i] = func_80025570(d->letterTime[i], 0, 0x200);
+            }
+        }
+    } while (i--);
+    if ((D_8009B470 & D_800B6FE8[D_800B6DC8]) && d->state == 0 && sel != -1 && d->length != 8) {
+        rot.vy = -sel * 157;
+        func_80024F70(&rot, &pos, &D_800B63D4, &v);
+        D_800B6A74 = (D_800B6A74 + (s16)func_800754C8(2) + 1) % 7;
+        func_80065E44(D_800B6A74 + 0x43, &v);
+        d->name[d->length] = sel + 'A';
+        d->pickedFacing[d->length] = selAngle;
+        d->taken[sel] = 0xFF;
+        d->nodding[sel] = 0;
+        d->letterTime[sel] = 0;
+        d->picked[d->length].angle = selAngle + 0x800;
+        d->picked[d->length].dist = -0x500;
+        func_800673DC(sel, 0);
+        d->length++;
+    }
+    if ((D_8009B46E & D_800B6FE8[D_800B6DC8]) || (D_8009B46C & D_800B6FE8[D_800B6DC8]) || (D_8009B472 & D_800B6FE8[D_800B6DC8])) {
+        if (d->length != 0) {
+            func_80065D58(D_8009748C[D_800B7430]);
+            n = --d->length;
+            func_8006762C(d->name[n], d->picked[n].dist, d->picked[n].angle);
+        }
+    }
+}
 
 INCLUDE_SDATA("asm/dh2/nonmatchings/ui/high_score", D_800B6750);
 
@@ -586,19 +860,6 @@ void func_800694F8(void) {
     D_800B741A = 0;
     D_800B741C = 0;
 }
-
-typedef struct {
-    s16 next;
-    u32 score;
-    char name[12];
-} ScoreEntry;
-
-typedef struct {
-    ScoreEntry e[10];
-    s16 free;
-    s16 head;
-    s16 last;
-} ScoreTable;
 
 typedef struct {
     s16 unk0;

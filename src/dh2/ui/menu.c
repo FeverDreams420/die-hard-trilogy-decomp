@@ -120,7 +120,7 @@ void func_8006C714(Unk8006C714 *obj) {
     obj->unk3E = 0;
 }
 
-void func_8006C71C(Unk8006C714 *obj) {
+void func_8006C71C(Unk8006C714 *obj, s32 unused) {
     D_800B6AA0 = 2;
     obj->unk3E = 0;
 }
@@ -306,7 +306,7 @@ INCLUDE_ASM("asm/dh2/nonmatchings/ui/menu", func_8006D80C);
 
 s16 func_8006DE18(void);
 void func_8006D80C(void *p, s32 a, s32 b, s32 c);
-void func_8006CD80(void *p, s32 a);
+s32 func_8006CD80(void *p, s32 a);
 
 void func_8006DC08(void) {
     void *p = D_800B6DE0->vals;
@@ -387,11 +387,19 @@ s16 func_8006DE18(void) {
     return 1;
 }
 
+typedef struct {
+    u8 pad0[0x20];
+    struct {
+        s32 value;
+        u8 pad4[0x10];
+    } items[5];
+} MenuPage;
+
 INCLUDE_ASM("asm/dh2/nonmatchings/ui/menu", func_8006DF98);
 
-extern u8 D_800977B0[];
+extern MenuPage D_800977B0;
 extern u8 D_80097678[];
-extern u8 D_80097714[];
+extern MenuPage D_80097714;
 extern u8 D_8009784C[];
 extern u8 D_800978E8[];
 extern u8 D_80097984[];
@@ -417,9 +425,9 @@ void func_8006E740(void) {
     p->unk18 = -1;
     p->unk42 = 0;
     D_800BDA74[0] = D_800975DC;
-    D_800BDA74[1] = D_800977B0;
+    D_800BDA74[1] = (u8 *)&D_800977B0;
     D_800BDA74[2] = D_80097678;
-    D_800BDA74[3] = D_80097714;
+    D_800BDA74[3] = (u8 *)&D_80097714;
     D_800BDA74[4] = D_8009784C;
     D_800BDA74[5] = D_800978E8;
     D_800BDA74[6] = D_80097984;
