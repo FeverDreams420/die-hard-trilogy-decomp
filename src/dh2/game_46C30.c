@@ -5930,7 +5930,85 @@ INCLUDE_SDATA("asm/dh2/nonmatchings/game_46C30", D_800B6650);
 
 INCLUDE_SDATA("asm/dh2/nonmatchings/game_46C30", D_800B6658);
 
-INCLUDE_ASM("asm/dh2/nonmatchings/game_46C30", func_8005B9F0);
+typedef struct {
+    SVECTOR v[24];
+    s16 angle[24];
+    s16 spin[24];
+    s16 unk120;
+    s16 unk122;
+} Unk8005B9F0;
+
+s32 func_8005B9F0(Unk8005B9F0 *d) {
+    s16 c = 0;
+    s16 alive = 0;
+    POLY_FT4 *prim = (POLY_FT4 *)D_800B7140;
+    s16 i;
+    s16 size;
+    s16 t;
+    s32 s;
+    s32 cs;
+
+    if ((u8 *)prim - D_800B70A8 > 0xD43F) {
+        return 0;
+    }
+    SetRotMatrix(&D_80169F78);
+    SetTransMatrix(&D_80169F78);
+    i = 23;
+    do {
+        if (d->v[i].pad > 0) {
+            d->v[i].pad -= 4;
+            D_800B6F30 = RotTransPers(&d->v[i], (s32 *)&prim->x0, &D_800B6A90, &D_800B7198);
+            if (D_800B6F30 >= 0x80 && !(D_800B7198 & ~0x1FFF)) {
+                SetPolyFT4(prim);
+                if (d->v[i].pad > 0x40 && (i & 1) && D_800B6F30 > 0x80 && d->unk122 != 0) {
+                    prim->r0 = c;
+                    prim->g0 = c / 2;
+                    prim->b0 = c / 2;
+                    SetShadeTex(prim, 1);
+                    t = d->v[i].pad - 0x40;
+                    if (t > 0x30) {
+                        t += func_800754C8(0x30);
+                    }
+                    size = t * D_800B71C0 / D_800B6F30;
+                    *(u32 *)&prim->u0 = ((TexWords *)D_8015EB78)[68].uv0;
+                    *(u32 *)&prim->u1 = ((TexWords *)D_8015EB78)[68].uv1c;
+                    *(u16 *)&prim->u2 = ((TexWords *)D_8015EB78)[68].uv2;
+                    *(u16 *)&prim->u3 = ((TexWords *)D_8015EB78)[68].uv3;
+                } else {
+                    size = D_800B71C0 * 32 / D_800B6F30;
+                    c = d->v[i].pad;
+                    SetShadeTex(prim, 0);
+                    prim->r0 = c;
+                    prim->g0 = c;
+                    prim->b0 = c;
+                    *(u32 *)&prim->u0 = ((TexWords *)D_8015EB78)[9].uv0;
+                    *(u32 *)&prim->u1 = ((TexWords *)D_8015EB78)[9].uv1c;
+                    *(u16 *)&prim->u2 = ((TexWords *)D_8015EB78)[9].uv2;
+                    *(u16 *)&prim->u3 = ((TexWords *)D_8015EB78)[9].uv3;
+                }
+                if (size > 0x40) {
+                    size = 0x40;
+                }
+                s = (D_800982E4[d->angle[i] & 0xFFF] * size) >> 12;
+                cs = (D_800982E4[(d->angle[i] + 0x400) & 0xFFF] * size) >> 12;
+                d->angle[i] += d->spin[i];
+                prim->x1 = s + prim->x0;
+                prim->y1 = cs + prim->y0;
+                prim->x2 = prim->x0 - s;
+                prim->y2 = prim->y0 - cs;
+                prim->x3 = cs + prim->x0;
+                prim->y3 = prim->y0 - s;
+                prim->x0 = prim->x0 - cs;
+                prim->y0 = s + prim->y0;
+                SetSemiTrans(prim, 1);
+                AddPrim(D_800B7018 + ((D_800B6F30 - 0x80) >> 3), prim++);
+                alive = -1;
+            }
+        }
+    } while (i--);
+    D_800B7140 = (PackedFT4 *)prim;
+    return alive;
+}
 
 typedef struct {
     u8 pad0[0x40];
