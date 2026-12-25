@@ -9526,7 +9526,66 @@ void func_80043DCC(Unk8003F464 *p) {
     } while (i--);
 }
 
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_80043EBC);
+extern void *D_800B6144;
+void func_80043AF4(void);
+void func_80043DCC(Unk8003F464 *p);
+
+void func_80043EBC(void) {
+    Unk80043AF4 *d = (Unk80043AF4 *)D_800B604C->vals;
+    s16 vx;
+    s16 vz;
+
+    if (func_800210B8((void *)D_800B664C, &d->pos, d->rot) == 0) {
+        if (D_800B604C->unk2C++ > 2) {
+            func_8004DCC4(d->owner);
+            D_800B604C->func = func_80054D3C;
+        }
+        return;
+    }
+    D_800B604C->unk2C = 0;
+    func_800564EC(D_800B61F4, d);
+    if (D_800B6144 != NULL) {
+        if (D_800B61A4->unk0 == 5 && D_800B6144 == D_800B659C) {
+            func_80068500(10);
+            func_80068500(11);
+            func_8006862C(5);
+        } else {
+            func_80068200(10, &d->pos);
+        }
+        vx = (((Unk800B659C *)D_800B6144)->unkA4 >> 5) * 375 >> 8;
+        vz = (((Unk800B659C *)D_800B6144)->unkA8 >> 5) * 375 >> 8;
+        d->velX = vx;
+        d->velY = 0x32;
+        d->velZ = vz;
+        func_80043DCC((Unk8003F464 *)d);
+        d->unk58 = func_80074910(400) - 200;
+        d->unk5A = func_80074910(400) - 200;
+        d->unk5C = func_80074910(400) - 200;
+        D_800B604C->func = func_80043AF4;
+    }
+    if (D_800B5DD4 != 0 && func_80028A48(&d->start, &D_801981F4) > D_800B5DD4) {
+        func_8004DCC4(d->owner);
+        d->owner = 0;
+        d->velX = D_800B5D54.vx;
+        d->velY = 0x32;
+        d->velZ = D_800B5D54.vz;
+        func_80043DCC((Unk8003F464 *)d);
+        d->unk58 = func_80074910(400) - 200;
+        d->unk5A = func_80074910(400) - 200;
+        d->unk5C = func_80074910(400) - 200;
+        D_800B604C->func = func_80043AF4;
+    }
+    if (D_800B605C != 0 && func_80028A48(&d->start, &D_801FA648) < D_800B605C) {
+        d->velX = 0;
+        d->velY = 0x32;
+        d->velZ = 0;
+        func_80043DCC((Unk8003F464 *)d);
+        d->unk58 = func_80074910(400) - 200;
+        d->unk5A = func_80074910(400) - 200;
+        d->unk5C = func_80074910(400) - 200;
+        D_800B604C->func = func_80043AF4;
+    }
+}
 
 typedef struct {
     u8 pad0[0x270];
