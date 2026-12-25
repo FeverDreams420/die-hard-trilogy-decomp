@@ -3070,7 +3070,80 @@ void func_800521B8(Unk800521B8 *obj) {
     obj->unk1D8 = func_800754C8(0x80) - 0x40;
 }
 
-INCLUDE_ASM("asm/dh2/nonmatchings/game_46C30", func_80052208);
+int abs(int);
+
+typedef struct {
+    SVECTOR pos;
+    u8 pad8[8];
+    u8 unk10;
+    u8 pad11[0x23];
+    SVECTOR ang;
+    s16 model;
+    u8 pad3E[0x196];
+    s16 spinX;
+    s16 spinY;
+    s16 spinZ;
+    u8 pad1DA[0x12];
+    s16 velX;
+    s16 velY;
+    s16 velZ;
+    u8 pad1F2[0x50];
+    s16 unk242;
+} Unk80052208;
+
+extern void func_80053D44();
+void func_8006B95C(SVECTOR *pos);
+void func_8006007C(SVECTOR *pos);
+
+void func_80052208(void) {
+    Unk80052208 *d = (Unk80052208 *)D_800B6DE0->vals;
+    s16 i;
+
+    func_80053D44(d);
+    func_8001F90C((void *)D_801F9A5C[d->model], &d->pos, &d->ang, -1);
+    d->ang.vx += d->spinX * D_800B639E;
+    d->ang.vy += d->spinY * D_800B639E;
+    d->ang.vz += d->spinZ * D_800B639E;
+    d->pos.vx += d->velX * D_800B639E;
+    d->pos.vy += d->velY * D_800B639E;
+    d->pos.vz += d->velZ * D_800B639E;
+    d->velY -= D_800B639E * 2;
+    D_800B72E8.vx = d->pos.vx;
+    D_800B72E8.vy = d->pos.vy;
+    D_800B72E8.vz = d->pos.vz;
+    func_8003EB60(&D_800B72E8);
+    if (d->pos.vy < D_800B72E8.vy) {
+        d->pos.vy = D_800B72E8.vy;
+        d->velY = abs(d->velY) / 2;
+        func_800521B8((Unk800521B8 *)d);
+        if (d->velY < 0x10) {
+            func_8007345C();
+            return;
+        }
+    }
+    if (d->unk10 == 2) {
+        func_800521B8((Unk800521B8 *)d);
+        func_8003D570(d->unk242 * 1000);
+        d->unk242 <<= 1;
+        if (d->unk242 == 0x40) {
+            func_8006B95C(&d->pos);
+            func_8007345C();
+            return;
+        }
+        d->velX = 0;
+        d->velY = func_800754C8(8) + 0x10;
+        d->velZ = 0;
+        i = 1;
+        do {
+            D_800B72E8.vx = func_800754C8(0x1000);
+            D_800B72E8.vy = func_800754C8(0x1000);
+            D_800B72E8.vz = func_800754C8(0x1000);
+            func_80056E74(&d->pos, &D_800B72E8, 0);
+        } while (i--);
+        func_8006007C(&d->pos);
+        d->unk10 = 0;
+    }
+}
 
 typedef struct {
     s16 x;
