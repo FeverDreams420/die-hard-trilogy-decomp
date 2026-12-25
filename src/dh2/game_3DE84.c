@@ -1893,20 +1893,6 @@ void func_80043368(void) {
     }
 }
 
-INCLUDE_RODATA("asm/dh2/nonmatchings/game_3DE84", D_800882C4);
-
-INCLUDE_RODATA("asm/dh2/nonmatchings/game_3DE84", D_800882D4);
-
-INCLUDE_RODATA("asm/dh2/nonmatchings/game_3DE84", D_800882E4);
-
-INCLUDE_RODATA("asm/dh2/nonmatchings/game_3DE84", D_800882F4);
-
-INCLUDE_RODATA("asm/dh2/nonmatchings/game_3DE84", D_80088304);
-
-INCLUDE_RODATA("asm/dh2/nonmatchings/game_3DE84", D_80088310);
-
-INCLUDE_RODATA("asm/dh2/nonmatchings/game_3DE84", D_8008831C);
-
 typedef struct {
     char name[0x10];
     char lines[10][18];
@@ -1957,43 +1943,294 @@ void func_800435FC(s32 id, s16 row, s16 len) {
     }
 }
 
-INCLUDE_ASM("asm/dh2/nonmatchings/game_3DE84", func_800436BC);
+typedef struct {
+    u8 pad0[0xA];
+    s16 top;
+    s16 row;
+} Unk800436BC;
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/game_3DE84", D_800B64E0);
+typedef struct {
+    s16 code[0x20];
+    s16 arg[0x20];
+    s16 name[0x20];
+} CamScript;
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/game_3DE84", D_800B64E8);
+extern s32 D_80094BB0[];
+extern char D_80094CFC[][52];
+extern char D_80094E00[][16];
+extern char D_80094E60[][16];
+extern char D_80095310[][16];
+extern char D_80095DC8[][12];
+extern char D_80095E34[][16];
+extern char D_80095E84[][16];
+extern char D_80095F78[][32];
+extern char D_800960F8[][18];
+extern char D_80096728[][20];
+extern char D_80096828[][16];
+extern char D_800969C0[][24];
+extern char D_80096A80[][20];
+extern char D_80096CBB[][26];
+extern char *D_800967C8[];
+extern s16 D_800B6A98;
+extern s16 D_800B6B10;
+extern struct Task *D_801F7550;
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/game_3DE84", D_800B64EC);
+void func_800436BC(void) {
+    Unk800436BC *d = (Unk800436BC *)D_801F7550->vals;
+    s16 row = d->row;
+    s16 n;
+    s16 code;
+    s16 val;
+    s16 prev;
+    s16 k;
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/game_3DE84", D_800B64F0);
-
-INCLUDE_SDATA("asm/dh2/nonmatchings/game_3DE84", D_800B64F4);
-
-INCLUDE_SDATA("asm/dh2/nonmatchings/game_3DE84", D_800B64F8);
-
-INCLUDE_SDATA("asm/dh2/nonmatchings/game_3DE84", D_800B64FC);
-
-INCLUDE_SDATA("asm/dh2/nonmatchings/game_3DE84", D_800B6504);
-
-INCLUDE_SDATA("asm/dh2/nonmatchings/game_3DE84", D_800B6508);
-
-INCLUDE_SDATA("asm/dh2/nonmatchings/game_3DE84", D_800B6510);
-
-INCLUDE_SDATA("asm/dh2/nonmatchings/game_3DE84", D_800B6518);
-
-INCLUDE_SDATA("asm/dh2/nonmatchings/game_3DE84", D_800B6520);
-
-INCLUDE_SDATA("asm/dh2/nonmatchings/game_3DE84", D_800B6528);
-
-INCLUDE_SDATA("asm/dh2/nonmatchings/game_3DE84", D_800B652C);
-
-INCLUDE_SDATA("asm/dh2/nonmatchings/game_3DE84", D_800B6534);
-
-INCLUDE_SDATA("asm/dh2/nonmatchings/game_3DE84", D_800B653C);
-
-INCLUDE_SDATA("asm/dh2/nonmatchings/game_3DE84", D_800B6544);
-
-INCLUDE_SDATA("asm/dh2/nonmatchings/game_3DE84", D_800B654C);
+    if (row == 0) {
+        FntPrint(D_800B63B0, "CAMERA PROGRAM ");
+        FntPrint(D_800B63B0, "FINAL");
+        FntPrint(D_800B63B0, "\n\n");
+    } else if (row == 0x7F) {
+        FntPrint(D_800B63B0, "DEMO PROGRAM\n\n");
+    } else {
+        if (row < 100) {
+            FntPrint(D_800B63B0, "0");
+        }
+        if (row < 10) {
+            FntPrint(D_800B63B0, "0");
+        }
+        FntPrint(D_800B63B0, "%d ", row);
+        func_800435FC(D_800B63B0, d->row, 16);
+        FntPrint(D_800B63B0, "\n\n");
+    }
+    n = 0;
+    do {
+        code = ((CamScript *)D_800B7100)[d->row].code[n + d->top];
+        val = ((CamScript *)D_800B7100)[d->row].arg[n + d->top];
+        if ((s16)(n + (s16)(d->top + 1)) < 10) {
+            FntPrint(D_800B63B0, " %d", n + 1 + d->top);
+        } else {
+            FntPrint(D_800B63B0, "%d", n + 1 + d->top);
+        }
+        if (code == 0) {
+            FntPrint(D_800B63B0, " END OF CODE\n");
+            break;
+        }
+        if (prev == 8 || prev == 9 || prev == 0x14 || prev == 0x2C) {
+            FntPrint(D_800B63B0, " ->%s", D_80094E60[code]);
+        } else {
+            FntPrint(D_800B63B0, "%s", D_80094E60[code]);
+        }
+        if (code == 0x32) {
+            if (val > 10) {
+                val = 10;
+            }
+            if (val < 0) {
+                val = 0;
+            }
+            FntPrint(D_800B63B0, " %d PERCENT\n", val * 10);
+            ((CamScript *)D_800B7100)[d->row].arg[n + d->top] = val;
+        } else if (code == 0x39) {
+            k = val % 5;
+            FntPrint(D_800B63B0, " %s\n", D_80094CFC[k]);
+            ((CamScript *)D_800B7100)[d->row].arg[n + d->top] = k;
+        } else if (code == 0x16) {
+            FntPrint(D_800B63B0, " %s\n", D_80095310[val]);
+        } else if (code == 0x1A) {
+            if (val == 0) {
+                val = 13;
+            }
+            val = (val - 1) % 13;
+            FntPrint(D_800B63B0, " %d\n", D_80094BB0[val]);
+            val++;
+            ((CamScript *)D_800B7100)[d->row].arg[n + d->top] = val;
+        } else if (code == 0x3B) {
+            if (val == 0) {
+                val = 4;
+            }
+            val = val % 5;
+            FntPrint(D_800B63B0, " %s\n", D_80095E34[val]);
+            ((CamScript *)D_800B7100)[d->row].arg[n + d->top] = val;
+        } else if (code == 0x3A) {
+            if (val == 0) {
+                val = 8;
+            }
+            if (val == 9) {
+                val = 1;
+            }
+            FntPrint(D_800B63B0, " %s\n", D_80095DC8[val]);
+            ((CamScript *)D_800B7100)[d->row].arg[n + d->top] = val;
+        } else if (code == 0x3C) {
+            if (val == 0) {
+                val = 1;
+            }
+            FntPrint(D_800B63B0, " %d secs\n", 4800 / (val * 5));
+            ((CamScript *)D_800B7100)[d->row].arg[n + d->top] = val;
+        } else if (code == 0x2D) {
+            if (val == 0) {
+                val = 6;
+            }
+            val = (val - 1) % 6;
+            FntPrint(D_800B63B0, " %s\n", D_80094E00[val]);
+            val++;
+            ((CamScript *)D_800B7100)[d->row].arg[n + d->top] = val;
+        } else if (code == 0x2C) {
+            if (val == 0) {
+                val = 3;
+            }
+            val = (val - 1) % 3;
+            FntPrint(D_800B63B0, " %d\n", val + 1);
+            val++;
+            ((CamScript *)D_800B7100)[d->row].arg[n + d->top] = val;
+        } else if (code == 0x5) {
+            if (val == 0) {
+                val = 10;
+            }
+            val = (val - 1) % 10;
+            FntPrint(D_800B63B0, " %s\n", D_80095F78[val]);
+            val++;
+            ((CamScript *)D_800B7100)[d->row].arg[n + d->top] = val;
+        } else if (code == 0x2A) {
+            if (val == 0) {
+                val = 24;
+            }
+            k = (val - 1) % 2;
+            if (k) {
+                FntPrint(D_800B63B0, " Off\n");
+            } else {
+                FntPrint(D_800B63B0, " On\n");
+            }
+            ((CamScript *)D_800B7100)[d->row].arg[n + d->top] = k + 1;
+        } else if (code == 0x28) {
+            if (val == 0) {
+                val = 24;
+            }
+            val = (val - 1) % 24;
+            FntPrint(D_800B63B0, " %s\n", D_80096CBB[val]);
+            val++;
+            ((CamScript *)D_800B7100)[d->row].arg[n + d->top] = val;
+        } else if (code == 0x31 || code == 0x34 || code == 0x38) {
+            FntPrint(D_800B63B0, "\n");
+        } else if (code == 0x17 || code == 0x19) {
+            if (val == 0) {
+                val = 88;
+            }
+            val = (val - 1) % 88;
+            FntPrint(D_800B63B0, " %s\n", D_800960F8[val]);
+            val++;
+            ((CamScript *)D_800B7100)[d->row].arg[n + d->top] = val;
+        } else if (code == 0xC || code == 0x22) {
+            if (val == 0) {
+                val = 8;
+            }
+            val = (val - 1) % 8;
+            FntPrint(D_800B63B0, " %s\n", D_800969C0[val]);
+            val++;
+            ((CamScript *)D_800B7100)[d->row].arg[n + d->top] = val;
+        } else if (code == 0x23) {
+            if (val == 0) {
+                val = 24;
+            }
+            val = (val - 1) % 24;
+            FntPrint(D_800B63B0, " %s\n", D_800967C8[val]);
+            val++;
+            ((CamScript *)D_800B7100)[d->row].arg[n + d->top] = val;
+        } else if (code == 0x1) {
+            if (val == 0) {
+                val = 28;
+            }
+            val = (val - 1) % 28;
+            FntPrint(D_800B63B0, " %s\n", D_80096A80[val]);
+            val++;
+            ((CamScript *)D_800B7100)[d->row].arg[n + d->top] = val;
+        } else if (code == 0x21) {
+            if (val == 0) {
+                val = 8;
+            }
+            val = (val - 1) % 8;
+            FntPrint(D_800B63B0, " %s\n", D_80096728[val]);
+            val++;
+            ((CamScript *)D_800B7100)[d->row].arg[n + d->top] = val;
+        } else if (code == 0x24 || code == 0x25 || code == 0x26) {
+            FntPrint(D_800B63B0, " %d\n", (val - 1) * 10);
+        } else if (code == 0x42 || code == 0x43) {
+            FntPrint(D_800B63B0, " %d\n", val * 128);
+        } else if (code == 0x46) {
+            FntPrint(D_800B63B0, " %d\n", val * 100);
+        } else if (code == 0x1F || code == 0x20) {
+            if (val == 0) {
+                val = 14;
+            }
+            val = (val - 1) % 14;
+            FntPrint(D_800B63B0, " %s\n", D_80095E84[val]);
+            val++;
+            ((CamScript *)D_800B7100)[d->row].arg[n + d->top] = val;
+        } else if (code == 0x15) {
+            if (val == 0) {
+                val = 12;
+            }
+            val = (val - 1) % 12;
+            FntPrint(D_800B63B0, " %s\n", D_80096828[val]);
+            val++;
+            ((CamScript *)D_800B7100)[d->row].arg[n + d->top] = val;
+        } else if (code == 0xA) {
+            if (val == -1) {
+                val = 19;
+            }
+            k = val % 20;
+            if (k == 19) {
+                FntPrint(D_800B63B0, " WON\n");
+            } else if (k == 18) {
+                FntPrint(D_800B63B0, " DEBUG\n");
+            } else {
+                FntPrint(D_800B63B0, " %d\n", k);
+            }
+            ((CamScript *)D_800B7100)[d->row].arg[n + d->top] = k;
+        } else if (code == 0x2) {
+            k = val & 0xF;
+            FntPrint(D_800B63B0, "%dx%d\n", (val & 3) + 1, (k >> 2) + 1);
+            ((CamScript *)D_800B7100)[d->row].arg[n + d->top] = k;
+        } else if (code == 0x7 || code == 0x2E) {
+            if (val <= 0) {
+                val = 1;
+            }
+            FntPrint(D_800B63B0, " %d\n", val - 1);
+        } else if (code == 0x6 || code == 0x30) {
+            if (val <= 0) {
+                val = 0x80;
+            }
+            FntPrint(D_800B63B0, " %d (", val - 1);
+            func_800435FC(D_800B63B0, val - 1, 8);
+            FntPrint(D_800B63B0, ")\n");
+        } else if (code == 0xD || code == 0x3D) {
+            if (val <= 0) {
+                val = 0x80;
+            }
+            FntPrint(D_800B63B0, " %d (", val);
+            func_800435FC(D_800B63B0, val, 8);
+            FntPrint(D_800B63B0, ")\n");
+        } else if (code == 0x10) {
+            if (val > 0) {
+                FntPrint(D_800B63B0, " TO FLOOR\n");
+            } else {
+                FntPrint(D_800B63B0, " MOVE %d\n", val * 10);
+            }
+        } else if (code == 0xF || code == 0x36) {
+            FntPrint(D_800B63B0, "\n");
+        } else {
+            FntPrint(D_800B63B0, " %d\n", val);
+        }
+        prev = code;
+        if (code == 0) {
+            break;
+        }
+        n++;
+    } while (n < 8);
+    D_800B6B10 = n;
+    n = 0;
+    while (((CamScript *)D_800B7100)[d->row].code[n] != 0) {
+        n++;
+    }
+    D_800B6A98 = n;
+}
 
 typedef struct {
     u8 pad0[4];
