@@ -2090,7 +2090,100 @@ void func_8005C1BC(Unk8005C1BC_Src *src, s16 id, s16 a2, s16 a3) {
     }
 }
 
-INCLUDE_ASM("asm/dh3/nonmatchings/game_53BB8", func_8005C2CC);
+typedef struct {
+    u8 pad0[0xE];
+    s16 unkE;
+    u8 pad10[0x18];
+    s32 unk28[4];
+    s16 unk38;
+    s16 unk3A;
+    s16 unk3C;
+    u8 pad3E[0x1A];
+} Unk8005C2CC_Part;
+
+typedef struct {
+    Unk8005C2CC_Part parts[6];
+    u8 pad210[4];
+    s16 unk214;
+    s16 pad216;
+    VECTOR unk218;
+    SVECTOR unk228;
+    s16 unk230;
+    s16 unk232;
+    s32 unk234;
+    s16 unk238;
+    s16 unk23A;
+    s16 unk23C;
+    s16 unk23E;
+    s16 unk240;
+    u8 pad242[0xA];
+    s16 unk24C[5];
+    s16 unk256[5];
+    s16 unk260[16];
+    u8 unk280[12];
+    s16 unk28C;
+    u8 pad28E[6];
+    s16 unk294;
+    s16 unk296;
+    s16 unk298;
+    s16 unk29A;
+    s16 unk29C;
+} Unk8005C2CC;
+
+int abs(int);
+s32 func_80028648(VECTOR *a, VECTOR *b);
+
+void func_8005C2CC(Unk8005C1BC_Obj *obj, s32 arg) {
+    Unk8005C2CC *o = (Unk8005C2CC *)obj;
+    VECTOR v;
+    s16 i;
+
+    i = o->unk29C;
+    while (i--) {
+        o->parts[i].unkE = 4;
+        func_8006B48C(o->unk294, o->parts[i].unk28);
+        o->parts[i].unk38 = 0;
+        o->parts[i].unk3A = 0;
+        o->parts[i].unk3C = 0;
+        func_80054C10(o->unk294);
+        if (i == 0 || i == o->unk29C - 1) {
+            o->unk260[i] = func_800691E8(&D_8018CC68, (s32)func_8006738C);
+        } else {
+            o->unk260[i] = -1;
+        }
+    }
+    o->unk214 = arg;
+    o->unk29A = 0xB4;
+    o->unk23A = 0x540;
+    o->unk230 = arg;
+    o->unk28C = o->unk214 / 32;
+    o->unk23C = 0;
+    if (o->unk28C == 0) {
+        o->unk28C = 1;
+    }
+    o->unk23E = -(o->parts[0].unk28[2] >> 12) * 2;
+    if (o->unk29C == 6) {
+        o->unk23E -= 200;
+    }
+    if (D_800B66DC == 12) {
+        o->unk23E -= 200;
+    }
+    o->unk234 = abs(o->unk23E) * (o->unk29C + 1);
+    i = o->unk29C;
+    while (i--) {
+        o->unk24C[i] = func_80074910(200) - 100;
+        o->unk256[i] = func_80074910(16) - 8;
+        o->unk280[i] = func_80074910(4);
+    }
+    func_8005AE34(o->unk234, &o->unk218, o->unk232);
+    func_8005AE34(o->unk23A + o->unk234, &v, o->unk232);
+    o->unk228.vx = 0;
+    o->unk228.vy = func_80028648(&v, &o->unk218);
+    o->unk228.vz = 0;
+    o->unk298 = 0;
+    o->unk238 = func_80074910(200) + 400;
+    o->unk240 = 3;
+}
 
 INCLUDE_ASM("asm/dh3/nonmatchings/game_53BB8", func_8005C544);
 
