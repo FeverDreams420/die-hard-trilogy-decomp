@@ -1863,7 +1863,7 @@ void FntLoad(int tx, int ty) {
     D_800BBE10 = LoadClut2(D_800A41EC, tx, ty + 0x80);
     D_800BBE0C = LoadTPage(D_800A41EC + 0x80, 0, 0, tx, ty, 0x80, 0x20);
     D_800A41E4 = 0;
-    memset_80087628(D_800A4064, 0, 0x180);
+    memset(D_800A4064, 0, 0x180);
 }
 
 INCLUDE_ASM("asm/dh2/nonmatchings/psyq", FntOpen);
@@ -2324,7 +2324,7 @@ INCLUDE_ASM("asm/dh2/nonmatchings/psyq", DecDCTvlc);
 
 INCLUDE_ASM("asm/dh2/nonmatchings/psyq", bzero);
 
-INCLUDE_ASM("asm/dh2/nonmatchings/psyq", memset_80087628);
+INCLUDE_ASM("asm/dh2/nonmatchings/psyq", memset);
 
 INCLUDE_ASM("asm/dh2/nonmatchings/psyq", memcpy);
 
