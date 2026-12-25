@@ -8892,7 +8892,93 @@ func_80040450(void) {
     }
 }
 
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_80040534);
+typedef struct {
+    POLY_G4 bar;
+    TILE back;
+    DR_MODE mode0;
+    DR_MODE mode1;
+} Unk80040534;
+
+extern CVECTOR D_800B5814;
+extern CVECTOR D_800B5818;
+extern char D_800B581C[];
+extern char D_800B5824[];
+extern char D_80086CAC[];
+extern char D_80091B8C[];
+extern char D_800918A4[];
+extern char D_80091B98[];
+
+void func_80040534(s16 value, s16 max, s32 unused, s16 kind) {
+    CVECTOR bottom = D_800B5814;
+    CVECTOR top = D_800B5818;
+    s16 y = 0xD8;
+    s16 w;
+    DR_MODE *mode;
+    Unk80040534 *p;
+
+    if (D_800B6614->unk178A != 0) {
+        y = 0xC8;
+    }
+    if (D_800B61A4->unk1A != 0) {
+        func_800758C0(0xA0, y - 12, D_800B581C, 0x800, 0x200, (u8 *)&top, (u8 *)&bottom);
+    } else if (D_800B61A4->unkE != 0) {
+        if (kind == 1) {
+            func_800758C0(0xA0, y - 12, D_800B5824, 0x600, 0x200, (u8 *)&top, (u8 *)&bottom);
+        } else {
+            func_800758C0(0xA0, y - 12, D_80086CAC, 0x800, 0x200, (u8 *)&top, (u8 *)&bottom);
+        }
+    } else {
+        if (kind == 1) {
+            func_800758C0(0xA0, y - 12, func_80077DC8(D_80091B8C), 0x600, 0x200, (u8 *)&top, (u8 *)&bottom);
+        }
+        if (kind == 2) {
+            func_800758C0(0xA0, y - 12, func_80077DC8(D_800918A4), 0x600, 0x200, (u8 *)&top, (u8 *)&bottom);
+        }
+        if (kind == 10) {
+            func_800758C0(0xA0, y - 12, func_80077DC8(D_80091B98), 0x600, 0x200, (u8 *)&top, (u8 *)&bottom);
+        }
+    }
+    p = (Unk80040534 *)D_800B63AC;
+    if ((u32)((u8 *)p - D_800B6334) > 0xD803) {
+        return;
+    }
+    w = value * 160 / max;
+    p->bar.x2 = p->bar.x0 = 0x50;
+    p->bar.x3 = p->bar.x1 = p->bar.x0 + w;
+    p->bar.y1 = p->bar.y0 = y;
+    p->bar.y2 = p->bar.y3 = y + 12;
+    p->bar.r0 = 0xFF;
+    p->bar.g0 = 0x40;
+    p->bar.b0 = 0x40;
+    p->bar.r1 = 0xFF;
+    p->bar.g1 = 0x40;
+    p->bar.b1 = 0x40;
+    p->bar.r2 = 0x80;
+    p->bar.g2 = 0;
+    p->bar.b2 = 0;
+    p->bar.r3 = 0x80;
+    p->bar.g3 = 0;
+    p->bar.b3 = 0;
+    SetPolyG4(&p->bar);
+    SetSemiTrans(&p->bar, 1);
+    AddPrim(D_800B62CC + 1, &p->bar);
+    p->back.x0 = 0x4E;
+    p->back.y0 = y - 2;
+    p->back.w = 0xA4;
+    p->back.h = 0x10;
+    p->back.r0 = 0;
+    p->back.g0 = 0;
+    p->back.b0 = 0;
+    SetTile(&p->back);
+    SetSemiTrans(&p->back, 1);
+    AddPrim(D_800B62CC + 2, &p->back);
+    SetDrawMode(&p->mode0, 1, 1, D_8018CDD4[0].tpage0, NULL);
+    AddPrim(D_800B62CC + 2, &p->mode0);
+    mode = &p->mode1;
+    SetDrawMode(mode, 1, 1, D_8018CDD4[0].tpage0, NULL);
+    AddPrim(D_800B62CC + 1, mode++);
+    D_800B63AC = (void *)mode;
+}
 
 INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5814);
 
