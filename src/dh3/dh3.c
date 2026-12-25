@@ -549,7 +549,49 @@ void func_8001F86C(void) {
     SetTransMatrix(&D_801981D4);
 }
 
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_8001F9C0);
+extern SVECTOR D_800B54E8;
+extern s16 D_800B56A0;
+extern SVECTOR D_800B6594;
+extern SVECTOR D_800B6124;
+extern SVECTOR D_800B5A74;
+extern SVECTOR D_800B66BC;
+extern VECTOR D_801981F4;
+extern SVECTOR D_800B5EAC;
+extern MATRIX D_801981D4;
+extern s16 D_800B6354;
+void func_8002827C(SVECTOR *rot, SVECTOR *v, SVECTOR *base, SVECTOR *out);
+void func_8002228C(void);
+void func_8001F490(void);
+extern void func_80084D78(s32 a);
+extern void SetFogNear(s32 a, s32 h);
+extern void SetRotMatrix(MATRIX *m);
+extern void SetTransMatrix(MATRIX *m);
+
+void func_8001F9C0(void) {
+    SVECTOR v = D_800B54E8;
+    s16 x;
+    s16 y;
+    s16 z;
+
+    D_800B56A0 = 0;
+    D_800B6594.vx = 0;
+    D_800B6594.vz = 0;
+    D_800B6594.vy = -D_800B6124.vy;
+    func_8002827C(&D_800B6594, &v, &D_800B5A74, &D_800B66BC);
+    x = ((D_800B66BC.vx + 0x3000) & 0x7000) | (D_801981F4.vx & 0xFFF);
+    y = D_801981F4.vy;
+    z = ((D_800B66BC.vz + 0x3000) & 0x7000) | (D_801981F4.vz & 0xFFF);
+    D_800B5EAC.vx = x;
+    D_800B5EAC.vy = y;
+    D_800B5EAC.vz = z;
+    func_8002228C();
+    func_8001F490();
+    func_80084D78(0x100);
+    SetFogNear(0x7D00, 0x100);
+    SetRotMatrix(&D_801981D4);
+    SetTransMatrix(&D_801981D4);
+    D_800B6354 = 0;
+}
 
 typedef struct {
     SVECTOR *v[4];
