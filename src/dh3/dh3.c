@@ -7148,7 +7148,87 @@ void func_8003A6D8(SVECTOR **v) {
     func_8003A660(1, (s32 *)v);
 }
 
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_8003A7D8);
+typedef struct {
+    s32 v[4];
+    u16 tex;
+    u16 clut;
+} Unk8003A7D8_Face;
+
+extern u16 D_800B851E;
+extern u16 D_800B8520;
+
+void func_8003A7D8(s32 *p) {
+    s16 min = 0x4000;
+    Unk8003A7D8_Face *f;
+    Unk8003A7D8_Face *base;
+    s32 faces = p[3];
+    s32 verts = p[4];
+    SVECTOR *v;
+    s32 i;
+    s32 n;
+    s16 k;
+    s16 t;
+    u16 c;
+
+    p += 5;
+    base = (Unk8003A7D8_Face *)p;
+    v = (SVECTOR *)(base + faces);
+    D_800B6104 = (s32 **)(v + verts);
+    for (i = 0, f = base; i < faces; i++, f++) {
+        n = f->v[0];
+        f->v[0] = (s32)&v[n];
+        n = f->v[1];
+        f->v[1] = (s32)&v[n];
+        n = f->v[2];
+        f->v[2] = (s32)&v[n];
+        if (f->v[3] == -1) {
+            f->v[3] = f->v[2];
+        } else {
+            n = f->v[3];
+            f->v[3] = (s32)&v[n];
+        }
+        if ((f->clut & 0x3F) == 0x19) {
+            func_8003AA90((void *)f);
+        }
+        if ((f->clut & 0x3F) == 0x18) {
+            func_8003ABF0((void *)f);
+        }
+        f->tex *= 40;
+        c = f->clut;
+        t = c >> 8;
+        if (t == 0) {
+            t = 8;
+        }
+        if (D_800B5D74 != 0) {
+            t += 4;
+        }
+        t = (t + 1) / 2;
+        if (t > 7) {
+            t = 7;
+        }
+        f->clut = ((7 - t) << 8) | (c & 0xFF);
+    }
+    k = D_800B851E * D_800B8520;
+    while (k--) {
+        if ((s32)D_800B6104[k] != -1) {
+            D_800B6104[k] = (s32 *)&(base)[(s32)D_800B6104[k]];
+        }
+    }
+    v = (SVECTOR *)(base + faces);
+    i = verts;
+    while (i--) {
+        if (v->vy < min) {
+            min = v->vy;
+        }
+        v++;
+    }
+    v = (SVECTOR *)(base + faces);
+    i = verts;
+    while (i--) {
+        v->vy -= min;
+        v++;
+    }
+}
 
 typedef struct {
     s16 v[6];
