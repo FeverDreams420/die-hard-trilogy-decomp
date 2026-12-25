@@ -4757,7 +4757,67 @@ INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_80031A00);
 
 INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_80031D38);
 
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_80032070);
+typedef struct {
+    u32 uv0;
+    u32 uv1;
+    u16 uv2;
+    u16 uv3;
+    u32 uv1b;
+    u32 uv1c;
+    u8 pad14[0x14];
+} TexWords;
+
+extern s16 D_800B5DE4;
+
+void func_80032070(Unk80030328_Face *f) {
+    POLY_FT4 *p = (POLY_FT4 *)D_800B63AC;
+    PackedFT4 *prim;
+    u16 *tex;
+    s16 x;
+    s16 y;
+    s16 size;
+
+    if (RotNclip4(f->v[3], f->v[2], f->v[1], f->v[0], &D_800B5E0C->xy0, &D_800B5E0C->xy1, &D_800B5E0C->xy3, &D_800B5E0C->xy2, &D_800B5CFC, &D_800B61CC, &D_800B642C) > 0) {
+        prim = D_800B5E0C;
+        tex = (u16 *)((u8 *)D_8018CDD4 + f->tex);
+        *(u32 *)&prim->uv0 = *(u32 *)tex;
+        *(u32 *)&prim->uv1 = *(u32 *)(tex + 2);
+        *(s16 *)&prim->uv2 = tex[4];
+        *(s16 *)&prim->uv3 = tex[5];
+        if (!(D_800B642C & ~0x1FFF) && D_800B61CC >= 0x20) {
+            x = (((POLY_FT4 *)prim)->x0 + ((POLY_FT4 *)prim)->x1 + ((POLY_FT4 *)prim)->x2 + ((POLY_FT4 *)prim)->x3) >> 2;
+            y = (((POLY_FT4 *)prim)->y0 + ((POLY_FT4 *)prim)->y1 + ((POLY_FT4 *)prim)->y2 + ((POLY_FT4 *)prim)->y3) >> 2;
+            if (D_800B61CC > 0x40) {
+                D_800B5E0C = prim + 1;
+                AddPrim(D_800B62CC + ((D_800B61CC - 0x40) >> 3), prim);
+            } else {
+                D_800B5E0C = prim + 1;
+                AddPrim(D_800B62CC + 3, prim);
+            }
+            if (D_800B5DE4 != 0) {
+                size = 0x4000 / D_800B61CC;
+                if (size < 2) {
+                    size = 2;
+                }
+                p->x0 = p->x2 = x - size;
+                p->x1 = p->x3 = x + size;
+                p->y0 = p->y1 = y - size;
+                *(u32 *)&p->u0 = ((TexWords *)D_8018CDD4)[581].uv0;
+                p->y2 = p->y3 = y + size;
+                *(u32 *)&p->u1 = ((TexWords *)D_8018CDD4)[581].uv1c;
+                *(u16 *)&p->u2 = ((TexWords *)D_8018CDD4)[581].uv2;
+                *(u16 *)&p->u3 = ((TexWords *)D_8018CDD4)[581].uv3;
+                SetPolyFT4(p);
+                SetSemiTrans(p, 1);
+                D_800B61CC -= 0x100;
+                if (D_800B61CC > 8) {
+                    AddPrim(D_800B62CC + (D_800B61CC >> 3), p++);
+                    D_800B63AC = p;
+                }
+            }
+        }
+    }
+}
 
 INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_80032354);
 
