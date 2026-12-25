@@ -505,7 +505,7 @@ void func_80047B48(s16 *pt) {
     }
 }
 
-void func_80055298(s32 *obj, s32 x0, s32 x1, s32 z0, s32 z1);
+void func_80055298();
 
 void func_80047E50(s32 *obj) {
     s16 i;
@@ -5346,7 +5346,172 @@ void func_80054F04(void) {
     }
 }
 
-INCLUDE_ASM("asm/dh2/nonmatchings/game_46C30", func_80055298);
+typedef struct {
+    SVECTOR pts[54];
+    SVECTOR vel[54];
+    s16 floor;
+    s16 unk362;
+    u8 state[18];
+    s16 unk376;
+} Unk80055298;
+
+void func_80055298(v, y0, y1, x0, x1)
+    SVECTOR **v;
+    s16 y0;
+    s16 y1;
+    s16 x0;
+    s16 x1;
+{
+    SVECTOR q[16];
+    SVECTOR a;
+    SVECTOR b;
+    SVECTOR c;
+    struct Task *t = (struct Task *)func_8007307C(func_80054F04, 16, 0x378);
+    Unk80055298 *p;
+    s16 x;
+    s16 y;
+    s16 u;
+    s16 n;
+    s16 i;
+    s16 vx;
+    s16 vy;
+    s16 vz;
+
+    if (t == NULL) {
+        return;
+    }
+    p = (Unk80055298 *)t->vals;
+    n = 0;
+    p->floor = 0;
+    p->unk376 = 0;
+    for (x = x0; x <= x1; x += (x1 - x0) / 3) {
+        u = x + func_800754C8(0x200) - 0x100;
+        if (u > x1) {
+            u = x1;
+        }
+        if (u < x0) {
+            u = x0;
+        }
+        a.vx = func_80072734(v[0]->vx, v[1]->vx, u);
+        a.vy = func_80072734(v[0]->vy, v[1]->vy, u);
+        a.vz = func_80072734(v[0]->vz, v[1]->vz, u);
+        u = x + func_800754C8(0x200) - 0x100;
+        if (u > x1) {
+            u = x1;
+        }
+        if (u < x0) {
+            u = x0;
+        }
+        b.vx = func_80072734(v[3]->vx, v[2]->vx, u);
+        b.vy = func_80072734(v[3]->vy, v[2]->vy, u);
+        b.vz = func_80072734(v[3]->vz, v[2]->vz, u);
+        for (y = y0; y <= y1; y += (y1 - y0) / 3) {
+            u = y + func_800754C8(0x200) - 0x100;
+            if (u > y1) {
+                u = y1;
+            }
+            if (u < y0) {
+                u = y0;
+            }
+            q[n].vx = func_80072734(a.vx, b.vx, u);
+            q[n].vy = func_80072734(a.vy, b.vy, u);
+            q[n++].vz = func_80072734(a.vz, b.vz, u);
+        }
+    }
+    n = 0;
+    for (i = 0; i < 11; i++) {
+        if (i == 3 || i == 7 || i == 11) {
+            continue;
+        }
+        if (func_800754C8(2)) {
+            (&p->pts[n])[0].vx = (&q[i])[0].vx;
+            (&p->pts[n])[0].vy = (&q[i])[0].vy;
+            (&p->pts[n])[0].vz = (&q[i])[0].vz;
+            (&p->pts[n])[1].vx = (&q[i])[1].vx;
+            (&p->pts[n])[1].vy = (&q[i])[1].vy;
+            (&p->pts[n])[1].vz = (&q[i])[1].vz;
+            (&p->pts[n])[2].vx = (&q[i])[4].vx;
+            (&p->pts[n])[2].vy = (&q[i])[4].vy;
+            (&p->pts[n])[2].vz = (&q[i])[4].vz;
+            (&p->pts[n])[3].vx = (&q[i])[4].vx;
+            (&p->pts[n])[3].vy = (&q[i])[4].vy;
+            (&p->pts[n])[3].vz = (&q[i])[4].vz;
+            (&p->pts[n])[4].vx = (&q[i])[1].vx;
+            (&p->pts[n])[4].vy = (&q[i])[1].vy;
+            (&p->pts[n])[4].vz = (&q[i])[1].vz;
+            (&p->pts[n])[5].vx = (&q[i])[5].vx;
+            (&p->pts[n])[5].vy = (&q[i])[5].vy;
+            (&p->pts[n])[5].vz = (&q[i])[5].vz;
+        } else {
+            (&p->pts[n])[0].vx = (&q[i])[0].vx;
+            (&p->pts[n])[0].vy = (&q[i])[0].vy;
+            (&p->pts[n])[0].vz = (&q[i])[0].vz;
+            (&p->pts[n])[1].vx = (&q[i])[4].vx;
+            (&p->pts[n])[1].vy = (&q[i])[4].vy;
+            (&p->pts[n])[1].vz = (&q[i])[4].vz;
+            (&p->pts[n])[2].vx = (&q[i])[5].vx;
+            (&p->pts[n])[2].vy = (&q[i])[5].vy;
+            (&p->pts[n])[2].vz = (&q[i])[5].vz;
+            (&p->pts[n])[3].vx = (&q[i])[0].vx;
+            (&p->pts[n])[3].vy = (&q[i])[0].vy;
+            (&p->pts[n])[3].vz = (&q[i])[0].vz;
+            (&p->pts[n])[4].vx = (&q[i])[1].vx;
+            (&p->pts[n])[4].vy = (&q[i])[1].vy;
+            (&p->pts[n])[4].vz = (&q[i])[1].vz;
+            (&p->pts[n])[5].vx = (&q[i])[5].vx;
+            (&p->pts[n])[5].vy = (&q[i])[5].vy;
+            (&p->pts[n])[5].vz = (&q[i])[5].vz;
+        }
+        n += 6;
+    }
+    n = 0;
+    for (i = 0; i < 18; i++) {
+        p->state[i] = func_800754C8(2);
+        vy = func_800754C8(0x80) - 0x40;
+        p->vel[n].vx = vx = func_800754C8(10) - 5;
+        p->vel[n].vy = vy;
+        vz = func_800754C8(10) - 5;
+        p->vel[n].vz = vz;
+        p->vel[n + 1].vx = func_800754C8(10) - 5;
+        p->vel[n + 1].vy = vy;
+        p->vel[n + 1].vz = func_800754C8(10) - 5;
+        p->vel[n + 2].vx = func_800754C8(10) - 5;
+        p->vel[n + 2].vy = vy;
+        p->vel[n + 2].vz = func_800754C8(10) - 5;
+        if (vx < 0) {
+            if (p->vel[n + 1].vx > 0) {
+                p->vel[n + 1].vx = -p->vel[n + 1].vx;
+            }
+            if (p->vel[n + 2].vx > 0) {
+                p->vel[n + 2].vx = -p->vel[n + 2].vx;
+            }
+        } else {
+            if (p->vel[n + 1].vx < 0) {
+                p->vel[n + 1].vx = -p->vel[n + 1].vx;
+            }
+            if (p->vel[n + 2].vx < 0) {
+                p->vel[n + 2].vx = -p->vel[n + 2].vx;
+            }
+        }
+        if (vz < 0) {
+            if (p->vel[n + 1].vz > 0) {
+                p->vel[n + 1].vz = -p->vel[n + 1].vz;
+            }
+            if (p->vel[n + 2].vz > 0) {
+                p->vel[n + 2].vz = -p->vel[n + 2].vz;
+            }
+        } else {
+            if (p->vel[n + 1].vz < 0) {
+                p->vel[n + 1].vz = -p->vel[n + 1].vz;
+            }
+            if (p->vel[n + 2].vz < 0) {
+                p->vel[n + 2].vz = -p->vel[n + 2].vz;
+            }
+        }
+        n += 3;
+    }
+    p->unk362 = 24;
+}
 
 typedef struct {
     SVECTOR pos;
