@@ -9,6 +9,7 @@
 #include "dh2/map.h"
 #include "dh2/movie.h"
 #include "dh2/psyq.h"
+#include "dh2/texture.h"
 #include "dh2/vec.h"
 #include "dh2/game_types.h"
 #include "dh2/game.h"
@@ -294,7 +295,70 @@ void func_80067CF8(u8 *col, s16 x, s16 y) {
     col[2] = 255 - d;
 }
 
-INCLUDE_ASM("asm/dh2/nonmatchings/ui/high_score", func_80067E08);
+typedef struct {
+    s32 uv0;
+    s32 uv1;
+    u16 uv2;
+    u16 unkA;
+    u16 uv3;
+    u16 unkE;
+    u8 pad10[0x14];
+    s32 uv5;
+    u8 pad28[0x14];
+} TexWords;
+
+void func_80067E08(void) {
+    SVECTOR v[4];
+    POLY_GT4 *p;
+    POLY_GT4 *q;
+    s32 cx;
+    s32 cz;
+    s16 i;
+    s16 j;
+    s16 x0;
+    s16 x1;
+    s16 z0;
+    s16 z1;
+
+    v[0].vy = 0;
+    v[1].vy = 0;
+    v[2].vy = 0;
+    v[3].vy = 0;
+    p = (POLY_GT4 *)D_800B7140;
+    cx = (D_800B7418 / 426) * 426;
+    cz = (D_800B741C / 426) * 426;
+    for (i = -6; i < 5; i++) {
+        x0 = cx + i * 426;
+        v[0].vx = x0;
+        x1 = cx + (i + 1) * 426;
+        v[1].vx = x1;
+        v[2].vx = x0;
+        v[3].vx = x1;
+        q = p;
+        for (j = -6; j < 5; j++) {
+            z0 = cz + j * 426;
+            v[0].vz = z0;
+            v[1].vz = z0;
+            z1 = cz + (j + 1) * 426;
+            v[2].vz = z1;
+            v[3].vz = z1;
+            RotTransPers4(&v[0], &v[1], &v[2], &v[3], (s32 *)&p->x0, (s32 *)&p->x1, (s32 *)&p->x2, (s32 *)&p->x3, &D_800B6A90, &D_800B7198);
+            SetPolyGT4(p);
+            SetShadeTex(p, 0);
+            func_80067CF8(&p->r0, v[0].vx, v[0].vz);
+            func_80067CF8(&p->r1, v[1].vx, v[1].vz);
+            func_80067CF8(&p->r2, v[2].vx, v[2].vz);
+            func_80067CF8(&p->r3, v[3].vx, v[3].vz);
+            *(s32 *)&q->u0 = ((TexWords *)D_8015EB78)[52].uv0;
+            *(s32 *)&q->u1 = ((TexWords *)D_8015EB78)[52].uv5;
+            *(u16 *)&q->u2 = ((TexWords *)D_8015EB78)[52].uv2;
+            *(u16 *)&q->u3 = ((TexWords *)D_8015EB78)[52].uv3;
+            p++;
+            AddPrim(D_800B7018 + 0x3FE, q++);
+        }
+    }
+    D_800B7140 = (void *)p;
+}
 
 typedef struct {
     u8 pad0[0x2C];
