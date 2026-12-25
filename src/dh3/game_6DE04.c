@@ -26,7 +26,67 @@ void func_8006DE2C(s32 delta) {
     }
 }
 
-INCLUDE_ASM("asm/dh3/nonmatchings/game_6DE04", func_8006DE64);
+extern u8 D_800B63FC;
+extern u8 D_800B63FD;
+extern u8 D_800B63FE;
+extern s32 D_800B6228;
+extern s16 D_800B6254[];
+extern u16 D_800972F4;
+extern u16 D_800972F6;
+extern u16 D_800972F8;
+extern u16 D_800972FA;
+extern u16 D_800972FC;
+extern u8 D_800B56DC[];
+extern s32 func_8002881C(s32 value, s32 target, s32 step);
+extern void func_80076270(short x, short y, unsigned int value, int d, int a, u8 *b, u8 *c, short len);
+
+void func_8006DE64(void) {
+    u8 dark[4];
+    s32 step;
+
+    dark[0] = D_800B63FC >> 1;
+    dark[1] = D_800B63FD >> 1;
+    dark[2] = D_800B63FE >> 1;
+    if (D_800B5D0C != 5) {
+        if (D_800972FC & *(volatile s32 *)&D_800B6228) {
+            if (D_800972FA & *(volatile s32 *)&D_800B6228) {
+                if (D_800B6254[0] < 0xED8) {
+                    D_800B6254[0] += 0x80;
+                }
+            }
+            if (D_800972F8 & *(volatile s32 *)&D_800B6228) {
+                if (D_800B6254[0] > 0x320) {
+                    D_800B6254[0] -= 0x80;
+                }
+            }
+            if (D_800972F4 & *(volatile s32 *)&D_800B6228) {
+                if (D_800B6254[1] < 0xC80) {
+                    D_800B6254[1] += 0x80;
+                }
+            }
+            if (D_800972F6 & *(volatile s32 *)&D_800B6228) {
+                if (D_800B6254[1] > 0x320) {
+                    D_800B6254[1] -= 0x80;
+                }
+            }
+        }
+        func_80076270(0xA0, (D_800B6254[1] * 5 >> 9) + 10, D_800B5CD0, D_800B6254[0], D_800B6254[1], D_800B56D0, D_800B56DC, 10);
+        func_80076270(0xA0, (D_800B6254[1] * 5 >> 9) + 13, D_800B5CD0, D_800B6254[0], D_800B6254[1], dark, dark, 10);
+        if (D_800B5EDC != 0) {
+            step = D_800B5EDC / 2;
+            if (step == 0) {
+                step = D_800B5EDC > 0 ? 1 : -1;
+            }
+            D_800B6274 = func_8002881C(D_800B6274, 0, 200);
+            if (step + D_800B5CD0 < 0) {
+                D_800B5CD0 = 0;
+            } else {
+                D_800B5CD0 = step + D_800B5CD0;
+            }
+            D_800B5EDC -= step;
+        }
+    }
+}
 
 extern u16 D_8009730C;
 extern char D_80086F34[];
