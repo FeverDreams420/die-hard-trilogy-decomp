@@ -2715,7 +2715,44 @@ void func_80029C08(void) {
     }
 }
 
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_80029D54);
+void func_80029D54(void) {
+    s16 *page = (s16 *)D_800B604C->vals;
+    POLY_FT4 *p;
+    Unk8018CDD4 *t;
+    s16 idx;
+    s32 k;
+    s16 y;
+    s16 x;
+
+    *page = func_80028CEC(*page % 12);
+    k = *page << 6;
+    idx = k;
+    for (y = 0; y < 8; y++) {
+        for (x = 0; x < 8; x++) {
+            p = (POLY_FT4 *)D_800B5E0C;
+            p->x0 = p->x2 = x * 17 + 16;
+            p->x1 = p->x3 = x * 17 + 32;
+            p->y0 = p->y1 = y * 17 + 16;
+            p->y2 = p->y3 = y * 17 + 32;
+            t = &D_8018CDD4[idx++];
+            *(u32 *)&p->u0 = *(u32 *)&t->u0;
+            *(u32 *)&p->u1 = *(u32 *)&t->u1;
+            *(u16 *)&p->u2 = *(u16 *)&t->u2;
+            *(u16 *)&p->u3 = *(u16 *)&t->u3;
+            D_800B5E0C = (PackedFT4 *)(p + 1);
+            AddPrim(D_800B62CC + 5, p);
+        }
+    }
+    if (D_800972FA & ((volatile s32 *)D_800B64FC)[1]) {
+        (*page)++;
+    }
+    if (D_800972F8 & ((volatile s32 *)D_800B64FC)[1]) {
+        (*page)--;
+    }
+    if (!(D_80097300 & ((volatile s32 *)D_800B6224)[1])) {
+        func_800728A4();
+    }
+}
 
 extern u8 D_80091E0C[];
 extern u8 D_80091E20[];
