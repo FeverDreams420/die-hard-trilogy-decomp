@@ -196,7 +196,45 @@ void func_8003E210(SVECTOR *pos, SVECTOR *rot, s16 model, s16 vx, s16 vy, s16 vz
 }
 #endif
 
-INCLUDE_ASM("asm/dh2/nonmatchings/game_3DE84", func_8003E550);
+s32 func_8003E550(SVECTOR *a, u32 t, s32 unused, SVECTOR *pos, SVECTOR *rot) {
+    s16 i;
+    SVECTOR *p;
+    SVECTOR *q;
+    SVECTOR *r0;
+    SVECTOR *r1;
+    u32 span;
+    s32 elapsed;
+    s32 frac;
+
+    if (*(u32 *)&a[32] < t) {
+        return 0;
+    }
+    for (i = 1; ; i++) {
+        if (((s16 *)a)[i + 0x84] == 0) {
+            return 0;
+        }
+        if (((u32 *)a)[i + 0x52] >= t) {
+            span = ((u32 *)a)[i + 0x52] - ((u32 *)a)[i + 0x51];
+            elapsed = t - ((u32 *)a)[i + 0x51];
+            p = &a[i - 1];
+            q = &a[i];
+            if (span != 0) {
+                frac = (elapsed << 12) / (s32)span;
+            } else {
+                frac = 0;
+            }
+            pos->vx = func_80072734(p->vx, q->vx, frac);
+            pos->vy = func_80072734(p->vy, q->vy, frac);
+            pos->vz = func_80072734(p->vz, q->vz, frac);
+            r0 = &a[i + 15];
+            r1 = &a[i + 16];
+            rot->vx = func_80024F08(r0->vx, r1->vx, frac);
+            rot->vy = func_80024F08(r0->vy, r1->vy, frac);
+            rot->vz = func_80024F08(r0->vz, r1->vz, frac);
+            return i;
+        }
+    }
+}
 
 void func_8003E6F4(Unk8004D4A0 *f, SVECTOR *out) {
     if (f->v[3] != (SVECTOR *)-1) {
@@ -874,7 +912,7 @@ typedef struct {
 } Unk80040BA4_Vals;
 
 void func_8003E9A4();
-void func_8003E550(SVECTOR *a, s32 b, s32 c, SVECTOR *d, SVECTOR *e);
+s32 func_8003E550(SVECTOR *a, u32 t, s32 unused, SVECTOR *pos, SVECTOR *rot);
 void func_80040248();
 
 void func_80040BA4(void) {
