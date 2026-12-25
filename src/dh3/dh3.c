@@ -3968,7 +3968,35 @@ void func_8002DEB0(Unk80030328_Face *f) {
     AddPrim(D_800B62CC + (D_800B61CC >> 3), prim);
 }
 
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_8002DFB4);
+extern s32 func_800857A8(s32 sxy0, s32 sxy1, s32 sxy2);
+extern s32 D_800B61CC;
+
+void func_8002DFB4(Unk80030328_Face *f) {
+    u16 *tex;
+
+    D_800B61CC = RotTransPers4(f->v[3], f->v[2], f->v[1], f->v[0], &D_800B5E0C->xy0, &D_800B5E0C->xy1, &D_800B5E0C->xy3, &D_800B5E0C->xy2, &D_800B5CFC, &D_800B642C);
+    if (func_800857A8(*(u32 *)&D_800B5E0C->xy0, *(u32 *)&D_800B5E0C->xy1, *(u32 *)&D_800B5E0C->xy2) < 0) {
+        tex = (u16 *)((u8 *)D_8018CDD4 + f->tex);
+        D_800B5E0C->uv1 = tex[0];
+        D_800B5E0C->uv0 = tex[2];
+        *(s16 *)&D_800B5E0C->uv3 = tex[4];
+        *(s16 *)&D_800B5E0C->uv2 = tex[5];
+        D_800B5E0C->tpage = tex[3];
+        D_800B5E0C->clut = tex[(f->clut >> 8) + 12];
+    } else {
+        tex = (u16 *)((u8 *)D_8018CDD4 + f->tex);
+        D_800B5E0C->uv0 = tex[0];
+        *(u32 *)&D_800B5E0C->uv1 = *(u32 *)(tex + 8);
+        *(s16 *)&D_800B5E0C->uv2 = tex[4];
+        *(s16 *)&D_800B5E0C->uv3 = tex[5];
+        D_800B5E0C->clut = tex[(f->clut >> 8) + 12];
+    }
+    D_800B61CC -= 0x80;
+    if (D_800B61CC < 0x58) {
+        D_800B61CC = 0x58;
+    }
+    AddPrim(D_800B62CC + (D_800B61CC >> 3), D_800B5E0C++);
+}
 
 void func_8002E174(Unk80030328_Face *f) {
     PackedFT4 *prim;
