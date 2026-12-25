@@ -862,7 +862,7 @@ void func_80055654(void) {
 }
 
 void func_80056B08();
-void func_8005676C(s32 a, s32 b);
+void func_8005676C();
 
 void func_800556D8(void) {
     Unk80055654 *p = (Unk80055654 *)D_800B604C->vals;
@@ -911,7 +911,59 @@ void func_80055868(void) {
     } while (i--);
 }
 
+// NON_MATCHING: a load lands after the prologue instead of before it
+#ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh3/nonmatchings/game_53BB8", func_800558FC);
+#else
+typedef struct {
+    u8 pad0[0xE];
+    s16 unkE;
+    u8 pad10[0x40];
+    s32 unk50;
+    s32 unk54;
+    s32 unk58;
+    s32 pad5C;
+    s16 unk60;
+    u8 pad62[0x42];
+    s16 unkA4;
+    s16 padA6;
+    s16 unkA8;
+} Unk800558FC;
+
+extern VECTOR D_800BA208;
+extern VECTOR D_800BA1A4;
+extern void *D_800B6144;
+extern s16 D_800B63BC;
+extern s16 D_800B5D74;
+void func_8006772C(void);
+
+void func_800558FC(Unk800558FC *p, s16 back) {
+    D_800B6144 = p;
+    if (p == (Unk800558FC *)D_800B659C) {
+        D_800B64E4 = -1;
+        D_800B63BC++;
+        func_80055868();
+        D_800B61EC = 2;
+        func_8006772C();
+    }
+    if (p->unkE != 4) {
+        if (D_800B5D74 != 0) {
+            p->unk60 = D_800B659C->unk60 * 475 >> 9;
+        }
+        if (back) {
+            p->unk50 -= D_800BA208.vx << 7;
+            p->unk58 -= D_800BA208.vz << 7;
+            p->unkA4 -= D_800BA1A4.vx << 5;
+            p->unkA8 -= D_800BA1A4.vz << 5;
+        } else {
+            p->unk50 += D_800BA208.vx << 7;
+            p->unk58 += D_800BA208.vz << 7;
+            p->unkA4 += D_800BA1A4.vx << 5;
+            p->unkA8 += D_800BA1A4.vz << 5;
+        }
+    }
+}
+#endif
 
 typedef struct {
     u8 pad0[0xA];
@@ -1288,7 +1340,62 @@ s16 k;
     return 0;
 }
 
+// NON_MATCHING: register choice, 34 instructions
+#ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh3/nonmatchings/game_53BB8", func_8005676C);
+#else
+typedef struct {
+    s16 angle;
+    u16 dx;
+    u16 dz;
+} Unk80087B04;
+
+extern Unk80087B04 D_80087B04[];
+extern s16 D_80091254[];
+
+void func_8005676C(forward, a, b)
+s16 forward;
+s16 a;
+s16 b;
+{
+    s16 cellX = D_801981F4.vx >> 9;
+    s16 cellZ = D_801981F4.vz >> 9;
+    s16 lo = (D_800B6126 & 0xFFF) - 0x80;
+    s16 hi = (D_800B6126 & 0xFFF) + 0x80;
+    s16 k;
+    s16 x;
+    s16 z;
+    s16 *tbl;
+
+    if (lo < 0) {
+        lo += 0x1000;
+        hi += 0x1000;
+    }
+    if (forward) {
+        tbl = D_80091254;
+        k = tbl[lo / 128];
+        while (D_80087B04[k].angle < lo) {
+            k++;
+        }
+        for (; hi >= D_80087B04[k].angle; k++) {
+            x = cellX + D_80087B04[k].dx;
+            z = cellZ + D_80087B04[k].dz;
+            func_80056690(x, z, a, b, 0);
+        }
+    } else {
+        tbl = D_80091254;
+        k = tbl[lo / 128];
+        while (D_80087B04[k].angle < hi) {
+            k++;
+        }
+        for (; lo < D_80087B04[k].angle; k--) {
+            x = cellX + D_80087B04[k].dx;
+            z = cellZ + D_80087B04[k].dz;
+            func_80056690(x, z, a, b, 0);
+        }
+    }
+}
+#endif
 
 void func_80056B08(void) {
     u8 unused[24];
@@ -3290,7 +3397,77 @@ s32 func_8005AE34(s32 t, VECTOR *out, s16 idx) {
     return 0;
 }
 
+// NON_MATCHING: a sum lands in a different register
+#ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh3/nonmatchings/game_53BB8", func_8005AF8C);
+#else
+typedef struct {
+    s32 x;
+    s32 z;
+} Unk8005AF8C_Point;
+
+extern s16 D_800B618C;
+extern VECTOR D_801F83D4;
+s32 func_80028E80(VECTOR *p, VECTOR *a, VECTOR *b);
+s32 func_80028F4C(VECTOR *a, VECTOR *b, VECTOR *p);
+
+s32 func_8005AF8C(pos, track)
+VECTOR *pos;
+s16 track;
+{
+    s32 best = 0x8000;
+    s16 found = -1;
+    s32 i = D_800BA628[track];
+    s32 *dist = D_801F7540[track];
+    Unk8005AF8C_Point *path = (Unk8005AF8C_Point *)D_800B8540[track];
+    s16 before = -1;
+    s16 after = -1;
+    s32 d;
+    s32 near;
+    s32 dx;
+    s32 dz;
+
+    while (--i != -1) {
+        dx = func_80028CEC(path[i].x - pos->vx);
+        dz = func_80028CEC(path[i].z - pos->vz);
+        if (dx + dz < best) {
+            best = dx + dz;
+            found = i;
+        }
+    }
+    if (found == -1) {
+        return 0;
+    }
+    if (found != 0) {
+        D_801F76D0.vx = path[found].x;
+        D_801F76D0.vz = path[found].z;
+        D_801F83D4.vx = path[found - 1].x;
+        D_801F83D4.vz = path[found - 1].z;
+        before = func_80028F4C(&D_801F76D0, &D_801F83D4, pos);
+    }
+    if (found < D_800BA628[D_800B618C] - 1) {
+        D_801F76D0.vx = path[found].x;
+        D_801F76D0.vz = path[found].z;
+        D_801F83D4.vx = path[found + 1].x;
+        D_801F83D4.vz = path[found + 1].z;
+        after = func_80028F4C(&D_801F76D0, &D_801F83D4, pos);
+    }
+    if (before == -1 && after == -1) {
+        return 0;
+    }
+    if (after == -1) {
+        found--;
+    } else if (before != -1 && before < after) {
+        found--;
+    }
+    D_801F76D0.vx = path[found].x;
+    D_801F76D0.vz = path[found].z;
+    D_801F83D4.vx = path[found + 1].x;
+    D_801F83D4.vz = path[found + 1].z;
+    d = func_80028E80(&D_801F76D0, &D_801F83D4, pos);
+    return (((dist[found + 1] - dist[found]) * (s16)d) >> 12) + dist[found];
+}
+#endif
 
 typedef struct {
     u8 pad0[0x10];

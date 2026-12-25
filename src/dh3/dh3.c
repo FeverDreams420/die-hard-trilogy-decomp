@@ -1219,7 +1219,7 @@ void func_80021704(s16 idx, s32 draw, VECTOR *pos) {
 
 extern VECTOR D_80086BD8;
 
-extern void func_80038140(Unk80021854_Prim *p, s32 z);
+extern void func_80038140(Unk80021854_Prim *p, s16 z);
 
 s32 func_80021854(Unk80021854_Prim *p, VECTOR *pos, SVECTOR *ang) {
     s16 sxy[2];
@@ -5474,7 +5474,83 @@ void func_8002BFF4(Unk8002BFF4_Model *src, Unk8002BFF4_Model *dst) {
     }
 }
 
+// NON_MATCHING: register choice, 12 instructions
+#ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_8002C118);
+#else
+extern struct Task *D_801F80BC;
+typedef struct {
+    u8 pad0[8];
+    s16 unk8;
+    u8 padA[6];
+    VECTOR pos;
+    s16 unk20;
+    s16 unk22;
+    s16 unk24;
+    u8 pad26[2];
+    s32 unk28[4];
+    s16 unk38;
+    s16 unk3A;
+    s16 unk3C;
+    u8 pad3E[0x11A];
+    s16 unk158;
+    u8 pad15A[2];
+    s16 unk15C;
+    u8 pad15E[0xC];
+    s16 unk16A;
+    u8 pad16C[0x10];
+    VECTOR unk17C;
+    s16 unk18C;
+    u8 pad18E[6];
+    s16 unk194;
+    u8 pad196[0x30];
+    s16 unk1C6;
+} Unk8002C118;
+
+extern s16 D_800B60EC;
+extern s16 D_800B5E7C;
+extern s16 D_800B5E6C;
+extern s16 D_800B5ECC;
+extern Unk801984F4 D_801984F4[];
+extern void *D_801FAB78[];
+extern u8 D_800B8730[];
+void func_8002BFF4();
+void func_8002B5A8(void);
+void func_8006B48C(s16 id, s32 *box);
+void func_8002C234(s16 a, void *p);
+
+void func_8002C118(void) {
+    Unk8002C118 *p = (Unk8002C118 *)D_800B604C->vals;
+    Unk800B659C *pl;
+    s16 ang;
+
+    pl = (Unk800B659C *)D_801F80BC->vals;
+    p->unk194 = D_800B604C->args[0];
+    p->unk3C = 0;
+    p->unk38 = 0;
+    p->unk3A = 0;
+    p->unk16A = 0;
+    p->unk158 = 1;
+    D_800B60EC = 0;
+    D_800B5E7C = 1;
+    D_800B5E6C = 0x400;
+    D_800B5ECC = 0x3C;
+    D_800B659C = pl;
+    p->unk22 = ang = D_801984F4[0].unk0;
+    func_8003F57C();
+    func_8006B48C(0x16, p->unk28);
+    func_8002C234(2, p);
+    p->unk15C = 0;
+    p->unk1C6 = -1;
+    p->unk17C.vx = p->pos.vx;
+    p->unk17C.vy = p->pos.vy;
+    p->unk17C.vz = p->pos.vz;
+    p->unk18C = p->unk22;
+    func_8002BFF4(D_801FAB78[p->unk8], (void *)D_800B8730);
+    func_8002B5A8();
+    D_800B604C->func = func_8002B5A8;
+}
+#endif
 
 typedef struct {
     u8 pad0[8];
@@ -9029,7 +9105,44 @@ void func_80037FC8(Unk80030328_Face *f) {
     }
 }
 
+// NON_MATCHING: one store lands before the call arguments instead of after them
+#ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_80038140);
+#else
+void func_80038140(Unk80021854_Prim *q, s16 z) {
+    PackedFT4 *prim = D_800B63AC;
+    SVECTOR **f = (SVECTOR **)q;
+    u16 *tex;
+    u8 c;
+    u32 uv;
+
+    RotTransPers4(f[3], f[2], f[1], f[0], &prim->xy0, &prim->xy1, &prim->xy3, &prim->xy2, &D_800B5CFC, &D_800B642C);
+    tex = (u16 *)((u8 *)D_8018CDD4 + *(u16 *)&f[4]);
+    *(u32 *)&prim->uv0 = *(u32 *)tex;
+    SetPolyFT4(prim);
+    if (D_800B640C < 12) {
+        uv = *(u32 *)(tex + 6);
+        c = 0x20;
+    } else {
+        uv = *(u32 *)(tex + 2);
+        c = 0x40;
+    }
+    prim->r0 = c;
+    prim->g0 = c;
+    prim->b0 = c;
+    *(u32 *)&prim->uv1 = uv;
+    SetShadeTex(prim, 0);
+    prim->uv2 = tex[4];
+    prim->uv3 = tex[6];
+    SetSemiTrans(prim, 1);
+    if (D_800B642C & ~0x1FFF) {
+        func_80037CD0((Unk80030328_Face *)q);
+        return;
+    }
+    AddPrim(D_800B62CC + z, prim++);
+    D_800B63AC = prim;
+}
+#endif
 
 extern void func_80037CD0(Unk80030328_Face *f);
 
@@ -9471,7 +9584,35 @@ void func_80039654(s32 size, s32 x, s32 y, s32 col) {
     D_800B63AC = prim;
 }
 
+// NON_MATCHING: register choice, 17 instructions
+#ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_800398E0);
+#else
+extern s16 D_800B57A8[];
+extern u16 D_800B57B0[];
+extern u16 D_800B57B8[];
+
+void func_800398E0(s32 size, s32 x, s32 y) {
+    s16 i = 3;
+    POLY_FT4 *p;
+    u16 *tex;
+
+    do {
+        p = (POLY_FT4 *)D_800B5E0C;
+        p->x2 = p->x0 = x + size * D_800B57B0[i];
+        p->y1 = p->y0 = y + size * D_800B57B8[i];
+        p->x3 = p->x1 = x + size + size * D_800B57B0[i];
+        p->y3 = p->y2 = y + size + size * D_800B57B8[i];
+        tex = (u16 *)&D_8018CDD4[D_800B57A8[i]];
+        *(u32 *)&p->u0 = *(u32 *)tex;
+        *(u32 *)&p->u1 = *(u32 *)(tex + 8);
+        *(u16 *)&p->u2 = tex[4];
+        *(u16 *)&p->u3 = tex[5];
+        D_800B5E0C = (PackedFT4 *)(p + 1);
+        AddPrim(D_800B62CC + 2, p);
+    } while (i--);
+}
+#endif
 
 extern s16 D_800923A8[];
 
@@ -9491,7 +9632,7 @@ typedef struct {
 } Unk80039A78;
 
 void func_80039654(s32 size, s32 x, s32 y, s32 col);
-void func_800398E0(s16 x, s16 y, s16 z);
+void func_800398E0(s32 size, s32 x, s32 y);
 
 s32 func_80039A78(s16 ang, s16 alpha) {
     Unk80039A78 *p = (Unk80039A78 *)D_800B604C->vals;
@@ -9919,7 +10060,164 @@ void func_8003ABF0(Unk8003ABF0_Obj *o) {
     o->unk10 = (q < 0 ? -q : q) % 6 + 314;
 }
 
+// NON_MATCHING: a counter lands in a different register
+#ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_8003AD48);
+#else
+typedef struct {
+    s32 v[4];
+    u16 tex;
+    u16 clut;
+} Unk8003AD48_Face;
+
+typedef struct {
+    s32 faces;
+    u8 unk4;
+    u8 pad5[7];
+} Unk8003AD48_Cell;
+
+typedef struct {
+    Unk8003AD48_Cell cells[64];
+    u8 pad300[0xA00];
+} Unk8003AD48_Block;
+
+typedef struct {
+    s32 block;
+    u8 pad4[2];
+    u8 unk6;
+    u8 unk7;
+} Unk8003AD48_Map;
+
+typedef struct {
+    s16 unk0;
+    s16 halfW;
+    s16 halfH;
+    u16 w;
+    u16 h;
+    s16 sizeX;
+    s16 sizeZ;
+    s16 padE;
+    s32 numFaces;
+    s32 numVerts;
+    Unk8003AD48_Block *blocks;
+    Unk8003AD48_Face *faces;
+    s32 unk20;
+    SVECTOR *verts;
+} Unk800B8518;
+
+extern Unk800B8518 D_800B8518;
+
+void func_8003AD48(s32 *p) {
+    s16 w;
+    s16 h;
+    s32 size;
+    s32 row;
+    s16 i;
+    s16 m;
+    s32 idx;
+    u16 c;
+    s16 j;
+    s32 k;
+    s16 n;
+    s16 rows;
+    Unk8003AD48_Cell *cell;
+    Unk8003AD48_Face *f;
+    SVECTOR *verts;
+
+    w = p[1];
+    D_800B8518.w = w;
+    h = p[2];
+    D_800B8518.h = h;
+    row = sizeof(Unk8003AD48_Block) * D_800B8518.h;
+    size = D_800B8518.w * row;
+    D_800B8518.numFaces = p[3];
+    D_800B8518.numVerts = p[4];
+    D_800B8518.unk0 = 1;
+    p += 5;
+    D_800B8518.faces = (Unk8003AD48_Face *)p;
+    p = (s32 *)((Unk8003AD48_Face *)p + D_800B8518.numFaces);
+    D_800B8518.blocks = (Unk8003AD48_Block *)p;
+    D_800B8518.halfH = D_800B8518.h >> 1;
+    D_800B8518.halfW = D_800B8518.w >> 1;
+    D_800B8518.sizeX = w << 9;
+    D_800B8518.sizeZ = h << 9;
+    size += (s32)p;
+    D_800B8518.verts = (SVECTOR *)size;
+    i = w * h;
+    while (i--) {
+        cell = D_800B8518.blocks[i].cells;
+        f = D_800B8518.faces;
+        k = 63;
+        do {
+            cell->unk4 = 0;
+            idx = cell->faces;
+            if (idx == -1) {
+                cell->faces = 0;
+            } else {
+                cell->faces = (s32)&f[idx];
+            }
+            cell++;
+        } while (k--);
+    }
+    f = D_800B8518.faces;
+    verts = D_800B8518.verts;
+    for (k = 0; k < D_800B8518.numFaces; k++, f++) {
+        idx = f->v[0];
+        f->v[0] = (s32)&verts[idx];
+        idx = f->v[1];
+        f->v[1] = (s32)&verts[idx];
+        idx = f->v[2];
+        f->v[2] = (s32)&verts[idx];
+        if (f->v[3] == -1) {
+            f->v[3] = f->v[2];
+        } else {
+            f->v[3] = (s32)&verts[f->v[3]];
+        }
+        if ((f->clut & 0x3F) == 7) {
+            s32 d = D_800B5D74;
+
+            if (d & 1) {
+            func_8003A6D8((SVECTOR **)f);
+        }
+        }
+        if ((f->clut & 0x3F) == 0x19) {
+            func_8003AA90((void *)f);
+        }
+        f->tex *= 40;
+        c = f->clut;
+        n = c >> 8;
+        if (n == 0) {
+            n = 8;
+        }
+        if (D_800B5D74 != 0) {
+            n += 4;
+        }
+        n = (n + 1) / 2;
+        if (n >= 8) {
+            n = 7;
+        }
+        f->clut = ((7 - n) << 8) | (c & 0xFF);
+    }
+    D_800B62C4 = (Unk800B62C4 *)((u8 *)(D_800B8518.numVerts + D_800B8518.verts) + 4);
+    rows = (D_800B8518.numVerts + D_800B8518.verts)->vy;
+    m = 0x7F;
+    do {
+        j = 0x3F;
+        do {
+            if (m < rows) {
+                idx = ((Unk8003AD48_Map *)D_800B62C4)[(j & 0x3F) + ((m & 0x7F) << 6)].block;
+                ((Unk8003AD48_Map *)D_800B62C4)[(j & 0x3F) + ((m & 0x7F) << 6)].unk6 = idx;
+                ((Unk8003AD48_Map *)D_800B62C4)[(j & 0x3F) + ((m & 0x7F) << 6)].block = (s32)&D_800B8518.blocks[idx];
+                ((Unk8003AD48_Map *)D_800B62C4)[(j & 0x3F) + ((m & 0x7F) << 6)].unk7 = 0xFF;
+            } else {
+                ((Unk8003AD48_Map *)D_800B62C4)[(j & 0x3F) + ((m & 0x7F) << 6)].unk6 = 0;
+                ((Unk8003AD48_Map *)D_800B62C4)[(j & 0x3F) + ((m & 0x7F) << 6)].block = 0;
+                ((Unk8003AD48_Map *)D_800B62C4)[(j & 0x3F) + ((m & 0x7F) << 6)].unk7 = 0;
+            }
+        } while (j--);
+    } while (m--);
+}
+#endif
 
 typedef struct {
     VECTOR base;
@@ -11801,7 +12099,164 @@ void func_8003FBDC(void) {
     }
 }
 
+// NON_MATCHING: register choice, 8 instructions
+#ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_8003FC58);
+#else
+typedef struct {
+    u8 pad0[8];
+    s16 type;
+    u8 padA[6];
+    VECTOR pos;
+    s16 unk20;
+    s16 unk22;
+    u8 pad24[0x2C];
+    VECTOR unk50;
+    s16 speed;
+    u8 pad62[0x42];
+    s16 unkA4;
+    s16 padA6;
+    s16 unkA8;
+    u8 padAA[0xA2];
+    s16 unk14C;
+    u8 pad14E[0x4C];
+    s16 unk19A;
+    u8 pad19C[0x2A];
+    s16 unk1C6;
+    u8 pad1C8[0x18];
+    s16 unk1E0;
+} Unk8003FC58;
+
+s32 func_8003FC58(s32 d, s16 a) {
+    Unk8003FC58 *p = (Unk8003FC58 *)D_800B604C->vals;
+    s32 dist;
+    Unk80092480 *c = &D_80092480[D_800B659C->unk8];
+    s16 ang;
+    s16 turn;
+    s32 v;
+    s16 half;
+    s32 r;
+
+    turn = a;
+    ang = abs(((func_80028648(&p->pos, &((Unk8003FC58 *)D_800B659C)->pos) - (u16)p->unk22) << 20) >> 20);
+    if (p->unk1C6 == 6) {
+        if (ang < 0x400) {
+            v = p->speed + func_80071B7C(0x5F4, -0x400, func_80028A48(&p->pos, &((Unk8003FC58 *)D_800B659C)->pos));
+            if (v < 0x5F4) {
+                v = 0x5F4;
+            }
+            if (a > 0x200) {
+                p->speed = 0x80;
+            } else if (a > 0x100) {
+                p->speed = 400;
+            } else {
+                p->speed = func_8002881C(p->speed, v, 0x80);
+            }
+        } else {
+            v = p->speed + 0x7E8;
+            if (a > 0x400) {
+                v = 0x640;
+            }
+            p->speed = func_8002881C(p->speed, v, 0x80);
+        }
+        return 0;
+    }
+    if (p->unk1C6 == 10 && p->unk1E0 == 700) {
+        if (((Unk8003FC58 *)D_800B659C)->unk14C > 8) {
+            r = func_80028A48(&p->pos, &((Unk8003FC58 *)D_800B659C)->pos);
+            v = ((Unk8003FC58 *)D_800B659C)->speed;
+            if (r < 0x100) {
+                p->speed = v;
+                p->unkA4 = ((Unk8003FC58 *)D_800B659C)->unkA4;
+                p->unkA8 = ((Unk8003FC58 *)D_800B659C)->unkA8;
+                p->unk50.vx = func_8002881C(p->unk50.vx, ((Unk8003FC58 *)D_800B659C)->unk50.vx, 0x200);
+                p->unk50.vz = func_8002881C(p->unk50.vz, ((Unk8003FC58 *)D_800B659C)->unk50.vz, 0x200);
+            } else if (ang > 0x400) {
+                func_8002881C(p->speed, v + 0x400, 0x200);
+                p->speed = v + 0x100;
+            } else {
+                p->speed = func_8002881C(p->speed, 0x100, 0x100);
+            }
+        } else {
+            v = func_80028A48(&p->pos, &((Unk8003FC58 *)D_800B659C)->pos);
+            if (v > 24000) {
+                p->speed = func_8002881C(p->speed, 8, 0x20);
+            } else if (ang < 0x400) {
+                v = p->speed + func_80071B7C(0x4C8, -0x400, v);
+                if (v < 0x5F4) {
+                    v = 0x5F4;
+                }
+                if (a > 0x200) {
+                    p->speed = 0x80;
+                } else if (a > 0x100) {
+                    p->speed = 400;
+                } else {
+                    p->speed = func_8002881C(p->speed, v, 0x80);
+                }
+            } else {
+                v = p->speed + 0x7E8;
+                if (a > 0x400) {
+                    v = 0x640;
+                }
+                p->speed = func_8002881C(p->speed, v, 0x80);
+            }
+        }
+        return 0;
+    }
+    if (p->unk1C6 == 1) {
+        if (ang > 0x400) {
+            v = ((Unk8003FC58 *)D_800B659C)->speed + 0x400;
+            if (turn > 0x200) {
+                v = 0x80;
+            }
+            p->speed = v;
+            if (ang > 0x5F4) {
+                if (abs(((u16)((Unk8003FC58 *)D_800B659C)->unk22 - (u16)p->unk22) << 20 >> 20) < 0x400) {
+                    p->unk19A = 0x400;
+                }
+            }
+            return -1;
+        }
+        v = func_80028A48(&p->pos, &((Unk8003FC58 *)D_800B659C)->pos);
+        half = *(s16 *)((u8 *)c + 0x36) * 0x800 >> 12;
+        if (v > 0x4000) {
+            p->speed = half;
+        } else if (v > 0x1000) {
+            if (ang < 0x400 && half < p->speed) {
+                p->speed = half;
+            }
+        } else {
+            if (p->unk19A != 0) {
+                v = ((Unk8003FC58 *)D_800B659C)->speed - 0x100;
+                v += abs(D_80094174[(D_800B5F64 * 4) & 0xFFF] * 0x200 >> 12);
+            } else {
+                v = ((Unk8003FC58 *)D_800B659C)->speed - 700;
+                v += abs(D_80094174[(D_800B5F64 * 4) & 0xFFF] * 700 >> 12);
+                if (v < half) {
+                    v = half;
+                }
+            }
+            if (v > *(s16 *)((u8 *)c + 0x36) + 0x100) {
+                v = *(s16 *)((u8 *)c + 0x36) + 0x100;
+            }
+            if (dist < 0x1000 && turn > 0x200) {
+                p->speed = func_8002881C(p->speed, 0x80, 0x40);
+            } else if (turn > 0x200) {
+                p->speed = 0x80;
+            } else if (turn > 0x100) {
+                p->speed = 400;
+            } else {
+                p->speed = func_8002881C(p->speed, v, 0x80);
+            }
+        }
+    }
+    r = 0;
+    if (dist <= 0x400 || turn <= 0x400) {
+        r = 1;
+    }
+    return r;
+}
+#endif
 
 s32 func_800401A8(s16 a, s16 b) {
     return a < 0x200 && b > 0x400;

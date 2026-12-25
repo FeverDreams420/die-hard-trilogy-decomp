@@ -91,7 +91,68 @@ typedef struct {
     u8 pad28[0x14];
 } TexWords;
 
+// NON_MATCHING: register choice, 3 instructions
+#ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh2/nonmatchings/game_5E250", func_8005E3EC);
+#else
+void func_8005E3EC(void) {
+    Unk8005E6F4 *d = (Unk8005E6F4 *)D_800B6DE0->vals;
+    POLY_FT4 *prim = D_800B7140;
+    s16 alive = 0;
+    s16 i;
+    s16 j;
+    s32 otz;
+
+    if ((u8 *)prim - D_800B70A8 > 0xD2FF) {
+        func_8007345C();
+        return;
+    }
+    if (d->unk176 != 0) {
+        if (func_8005E250((Unk8005E250 *)d, d->unk178, 0, d->unk17A) < d->unk17C) {
+            d->unk176 = 0;
+        } else {
+            d->unk178 += D_800B639E * 8;
+        }
+    }
+    SetRotMatrix(&D_80169F78);
+    SetTransMatrix(&D_80169F78);
+    j = 0x3E;
+    j -= D_800B6CC8 & 0x1F;
+    D_8015EB78[15].v0 = j;
+    D_8015EB78[15].v1b = j;
+    D_8015EB78[15].v1c = j;
+    D_8015EB78[15].v1 = j;
+    D_8015EB78[15].v3 = D_8015EB78[15].v2 = j + 0x1F;
+    j = 3;
+    do {
+        i = 7;
+        do {
+            otz = RotTransPers4(&d->pts[i][j], &d->pts[i + 1][j], &d->pts[i + 1][j + 1], &d->pts[i][j + 1], (s32 *)&prim->x0, (s32 *)&prim->x1, (s32 *)&prim->x3, (s32 *)&prim->x2, &D_800B6A90, &D_800B7198);
+            D_800B6F30 = otz;
+            if (otz > 0x20 && !(D_800B7198 & ~0x1FFF) && otz < 0xBE8) {
+                *(u32 *)&prim->u0 = ((TexWords *)D_8015EB78)[15].uv0;
+                *(u32 *)&prim->u1 = ((TexWords *)D_8015EB78)[15].uv1c;
+                *(u16 *)&prim->u2 = ((TexWords *)D_8015EB78)[15].uv2;
+                *(u16 *)&prim->u3 = ((TexWords *)D_8015EB78)[15].uv3;
+                SetPolyFT4(prim);
+                alive = -1;
+                SetShadeTex(prim, 0);
+                prim->r0 = 0x20;
+                prim->g0 = 0x20;
+                prim->b0 = 0x20;
+                SetSemiTrans(prim, 1);
+                AddPrim(D_800B7018 + (D_800B6F30 >> 3), prim++);
+            }
+        } while (i--);
+    } while (j--);
+    D_800B7140 = prim;
+    if (alive != 0) {
+        d->unk17E = 0;
+    } else if (d->unk17E++ > 60) {
+        func_8007345C();
+    }
+}
+#endif
 
 extern void func_8005E3EC();
 

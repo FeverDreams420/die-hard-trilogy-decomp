@@ -1146,7 +1146,70 @@ typedef struct {
     s32 unk24;
 } Unk801DA6D0;
 
+// NON_MATCHING: one constant is loaded early
+#ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh3/nonmatchings/ui/results", func_80066730);
+#else
+extern SpuVoiceAttr D_801F76E4;
+extern s16 D_801F76F8;
+extern s16 D_80094174[];
+extern Unk801DA6D0 D_801DA6D0[];
+
+void func_80066730(pos, ang, voice)
+VECTOR *pos;
+s32 ang;
+s16 voice;
+{
+    Unk801DA6D0 *e = &D_801DA6D0[voice];
+    SVECTOR v;
+    VECTOR out;
+    SVECTOR r;
+    s16 a;
+    s32 range;
+    s32 dist;
+    s16 vol;
+    s16 t;
+    s16 *yaw;
+    s32 off;
+
+    if (voice == -1) {
+        return;
+    }
+    yaw = &D_800B6126;
+    range = 6000;
+    a = (*yaw + func_80028648(&D_801981F4, pos)) & 0xFFF;
+    dist = func_80028A48(pos, &D_801981F4);
+    if (dist > range) {
+        func_80066B58(0, 0, voice);
+        D_801F76E4.mask = 3;
+        D_801F76E4.voice = 1 << voice;
+        SpuSetVoiceAttr(&D_801F76E4);
+        return;
+    }
+    vol = func_80071B7C(e->fade.d.vol, 0, (dist << 12) / range);
+    e->unk0 = (D_80094174[a] + 0x1000) >> 1;
+    func_80066B58((vol * (u16)e->unk0) >> 12, (vol * (0x1000 - (u16)e->unk0)) >> 12, voice);
+    D_801F76E4.mask = 3;
+    v.vx = 0;
+    v.vy = 0;
+    r.vx = 0;
+    r.vy = a;
+    r.vz = 0;
+    t = abs(((ang + (u16)*yaw) << 20) >> 20);
+    v.vz = -t >> 3;
+    func_8002CCB4(&r, &D_801FA428);
+    ApplyMatrix(&D_801FA428, &v, &out);
+    if (out.vx < 0) {
+        off = out.vz / 4 + 0x640;
+    } else {
+        off = out.vz + 0x640;
+    }
+    D_801F76E4.pitch = off + (u16)e->unk16;
+    D_801F76E4.voice = 1 << voice;
+    D_801F76E4.mask |= 0x10;
+    SpuSetVoiceAttr(&D_801F76E4);
+}
+#endif
 
 void func_800669C0(Unk800B659C *obj, s16 side) {
     s16 l;

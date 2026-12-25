@@ -307,7 +307,68 @@ void func_800706A8(Unk80055074 *obj) {
     func_8005D154();
 }
 
+// NON_MATCHING: register choice, 10 instructions
+#ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh3/nonmatchings/engine/memcard", func_800706F0);
+#else
+extern u8 D_80093DBC[];
+extern u8 D_80094064[];
+extern u8 D_800940EC[];
+extern u8 D_80093ECC[];
+long func_8006FF3C(s16 chan);
+long func_80070A14(s16 chan);
+s32 func_80070608(s16 slot);
+
+void func_800706F0(s32 menu, s16 mode) {
+    Unk80055074 *obj;
+    s16 card0;
+    s16 card1;
+    s16 port;
+
+    func_8001F444();
+    func_8005D194();
+    func_8006FE34();
+    obj = (Unk80055074 *)menu;
+    card0 = func_8006FF3C(0);
+    card1 = func_8006FF3C(0x10);
+    D_800B63E4 = mode;
+    if (mode == 1) {
+        card1 = 0;
+    } else if (mode == 2) {
+        card0 = 0;
+    }
+    if (card0 && card1) {
+        func_8006FFF4();
+        obj->unk1C = (s32)D_80093DBC;
+    } else if (!card0 && !card1) {
+        func_8006FFF4();
+        obj->unk1C = (s32)D_80093ECC;
+    } else {
+        port = card0 ? 0 : 0x10;
+        if ((s16)func_80070A14(port) == 0) {
+            func_8006FFF4();
+            obj->unk1C = (s32)D_80094064;
+        } else if (D_800B616C == 0 && (s16)func_80070608(port) != 0) {
+            func_8006FFF4();
+            obj->unk1C = (s32)D_800940EC;
+        } else {
+            D_800B616C = 0;
+            func_8006FCD0();
+            func_8007005C((s32)"BASLUS-00119DIEHARDT", port);
+            port = func_800700A4((s32)"BASLUS-00119DIEHARDT", (u8 *)D_800B6614, 0x1800, port);
+            func_8006FFF4();
+            if (port != 0) {
+                obj->unk1C = (s32)D_80093E44;
+            } else {
+                obj->unk1C = (s32)D_80093ECC;
+            }
+        }
+    }
+    func_800517F0(obj);
+    func_8001F39C();
+    func_8005D154();
+}
+#endif
 
 s32 func_800708F0(Unk800517F0 *obj, s32 arg1);
 

@@ -649,9 +649,69 @@ void func_8004816C(void) {
     }
 }
 
+// NON_MATCHING: register choice, 6 instructions
+#ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh2/nonmatchings/game_46C30", func_800482BC);
+#else
+extern s16 D_800B7280;
+void func_80058338();
 
+s16 func_800482BC(u16 a, Unk80047F84 *obj) {
+    s32 low = a & 0x3F;
+    s16 r;
+    s32 t;
+
+    switch (a >> 6) {
+    case 4:
+        if (low < 0x20) {
+            D_800B7280 = -1;
+            return a | 0x20;
+        }
+        break;
+    case 5:
+        if (low < 0x20) {
+            D_800B7280 = -1;
+            return a | 0x20;
+        }
+        break;
+    case 6:
+        if (low < 0x20) {
+            D_800B7280 = -1;
+            return a | 0x20;
+        }
+        break;
+    case 7:
+        if (low < 0x20) {
+            D_800B7280 = -1;
+            func_80058338((void *)obj);
+            return a | 0x20;
+        }
+        break;
+    case 8:
+        if (low < 0x10) {
+            D_800B7280 = -1;
+            r = func_800754C8(3);
+            return a + r * 16 + 0x10;
+        }
+        break;
+    case 9:
+        if (low < 0x30) {
+            t = a += 0x10;
+            if ((t & 0x30) == 0x30) {
+                D_800B7280 = -1;
+                return a;
+            }
+        }
+        break;
+    }
+    D_800B7280 = 0;
+    return a;
+}
+#endif
+
+#ifndef NON_MATCHING
 INCLUDE_RODATA("asm/dh2/nonmatchings/game_46C30", jtbl_80088488);
+#endif
 
 INCLUDE_RODATA("asm/dh2/nonmatchings/game_46C30", D_800884A0);
 
@@ -4954,7 +5014,68 @@ void func_8005371C(Unk8005371C *p) {
     }
 }
 
+// NON_MATCHING: a constant is loaded one instruction early
+#ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh2/nonmatchings/game_46C30", func_80053794);
+#else
+typedef struct {
+    u8 pad0[0x1AA];
+    u16 unk1AA;
+    u8 pad1AC[8];
+    u32 unk1B4;
+    u8 pad1B8[6];
+    u16 unk1BE;
+    u8 pad1C0[0x48];
+    s16 unk208;
+    s16 unk20A;
+    u8 pad20C[0x3A];
+    s16 unk246;
+    u8 pad248[0xA];
+    s16 unk252[3];
+    s16 unk258[3];
+    u8 pad25E[4];
+    u8 unk262[3];
+    u8 pad265[0x27];
+    u16 unk28C;
+    u8 pad28E[2];
+    u8 unk290;
+} Unk80053794_Obj;
+
+extern u16 D_801F9784[];
+
+void func_80053794(Unk80053794_Obj *o) {
+    s16 i;
+    s16 k;
+    s16 saved;
+
+    if (o->unk1BE != 0) {
+        return;
+    }
+    i = 2;
+    do {
+        k = i;
+        if (o->unk262[k] == 0 && o->unk252[k] != -1 &&
+            ((u16 *)D_800B73F0[o->unk1AA].p)[k + 9] < o->unk1B4) {
+            saved = o->unk20A;
+            o->unk262[k] = -1;
+            func_8004FDC4((Unk80051048_Obj *)o, o->unk252[k], o->unk258[k]);
+            o->unk20A = saved;
+            if (k == 2) {
+                if (o->unk290 == 0) {
+                    o->unk290 = 2;
+                    D_801F9784[o->unk208] = o->unk28C;
+                }
+                if (--o->unk246 > 0) {
+                    o->unk262[2] = 0;
+                    o->unk1B4 -= 1000;
+                } else {
+                    o->unk252[2] = -1;
+                }
+            }
+        }
+    } while (i--);
+}
+#endif
 
 void func_80053544(Unk80054100 *obj);
 
@@ -7140,7 +7261,101 @@ INCLUDE_SDATA("asm/dh2/nonmatchings/game_46C30", D_800B6644);
 
 INCLUDE_SDATA("asm/dh2/nonmatchings/game_46C30", D_800B664C);
 
+// NON_MATCHING: register choice and order, 11 instructions
+#ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh2/nonmatchings/game_46C30", func_800589F4);
+#else
+typedef struct {
+    s16 dist;
+    u16 dx;
+    u16 dz;
+} Unk80089804;
+
+typedef struct {
+    s16 pad0;
+    u16 x;
+    u16 z;
+    u16 w;
+    u16 h;
+    u8 pad0A[0xE];
+    Unk800BD644 *cells;
+} Unk800BD62C;
+
+extern Unk80089804 D_80089804[];
+extern s16 D_80092AD4[][32];
+extern Unk800BD62C D_800BD62C;
+void func_80032E50(s32 *p);
+
+void func_800589F4(Unk80058DC4 *obj, s32 a, s32 b) {
+    SVECTOR v;
+    s16 range;
+    s16 n = b;
+    u16 x = D_800BD62C.x + (((SVECTOR *)obj)->vx >> 9);
+    u16 z = D_800BD62C.z + (((SVECTOR *)obj)->vz >> 9);
+    u16 x2;
+    u16 z2;
+    u16 r;
+    s16 t;
+    s16 i;
+    s16 k;
+    Unk8002B728_Face *f;
+    Unk800BD644 *row;
+
+    range = a;
+    if (x < D_800BD62C.w && z < D_800BD62C.h) {
+        row = D_800BD62C.cells + D_800BD62C.w * z;
+        row += x;
+        f = (Unk8002B728_Face *)row->unk0;
+        if (f != NULL) {
+            do {
+                func_8003E6F4((Unk8004D4A0 *)f, &v);
+                if (func_80025634(&v, (SVECTOR *)obj) <= range) {
+                    t = f->tex / 60U;
+            r = (u16)func_800482BC(t, (void *)f) * 60;
+                    func_80032E50((s32 *)f);
+                    if (D_800B7280 != 0) {
+                        func_80048064(f, &v);
+                        f->tex = r;
+                        if (--n <= 0) {
+                            return;
+                        }
+                    }
+                    f->tex = r;
+                }
+            } while (!((f++)->clut & 0x80));
+        }
+    }
+    for (i = 0; i < 2; i++) {
+        for (k = D_80092AD4[i][0]; D_80089804[k].dist < 0x1000; k++) {
+            z2 = z + D_80089804[k].dz;
+            x2 = x + D_80089804[k].dx;
+            if (x2 < D_800BD62C.w && z2 < D_800BD62C.h) {
+                row = D_800BD62C.cells + D_800BD62C.w * z2;
+                row += x2;
+                f = (Unk8002B728_Face *)row->unk0;
+                if (f != NULL) {
+                    do {
+                        func_8003E6F4((Unk8004D4A0 *)f, &v);
+                        if (func_80025634(&v, (SVECTOR *)obj) <= range) {
+                            t = f->tex / 60U;
+            r = (u16)func_800482BC(t, (void *)f) * 60;
+                            func_80032E50((s32 *)f);
+                            if (D_800B7280 != 0) {
+                                func_80048064(f, &v);
+                                f->tex = r;
+                                if (--n <= 0) {
+                                    return;
+                                }
+                            }
+                            f->tex = r;
+                        }
+                    } while (!((f++)->clut & 0x80));
+                }
+            }
+        }
+    }
+}
+#endif
 
 void func_80058DC4(void) {
     Unk80058DC4 *obj = (Unk80058DC4 *)D_800B6DE0->vals;
@@ -7612,7 +7827,28 @@ void func_80059F20(void) {
     D_800B6CC0++;
 }
 
+// NON_MATCHING: the original keeps the limit 5 in a register
+#ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh2/nonmatchings/game_46C30", func_80059F58);
+#else
+typedef struct {
+    u8 pad0[0x25C];
+    u8 unk25C[5];
+    u8 unk261[5];
+} Unk80059F58;
+
+void func_80059F58(void) {
+    Unk80059F58 *p = (Unk80059F58 *)D_801F7540[2]->vals;
+    s16 i = D_800B6CB0;
+
+    func_8003D570(10000);
+    if (D_800B6CB0 < 5) {
+        p->unk25C[i] = 1;
+        p->unk261[i] = 1;
+        D_800B6CB0++;
+    }
+}
+#endif
 
 void func_80059FE0(void) {
     func_8003D570(2000);
@@ -7944,7 +8180,89 @@ void func_8005A9B0(void) {
     }
 }
 
+// NON_MATCHING: register choice, 11 instructions
+#ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh2/nonmatchings/game_46C30", func_8005AA2C);
+#else
+extern s32 D_801F7548;
+typedef struct {
+    SVECTOR pos;
+    u8 pad8[4];
+    s32 unkC;
+    u8 pad10[0x24];
+    s16 unk34;
+    s16 unk36;
+    s16 unk38;
+    u8 pad3A[2];
+    s16 unk3C;
+    u8 unk3E;
+    u8 unk3F;
+    s16 unk40;
+    u8 pad42[2];
+    s16 unk44;
+    u8 pad46[0x1D8];
+    s16 unk21E;
+    s16 unk220;
+    u8 pad222[0x22];
+    s16 unk244;
+    u8 pad246[0x3B];
+    u8 unk281;
+    u8 pad282[4];
+    u8 unk286;
+    u8 pad287;
+    u8 unk288;
+    u8 unk289;
+    u8 pad28A[0xC];
+    s16 unk296;
+    u8 pad298[4];
+    s16 unk29C;
+} Unk8005AA2C;
+
+extern Unk80096A8C D_80096A8C[];
+
+void func_8005AA2C(SVECTOR *pos, s16 type) {
+    Unk8005AA2C *o;
+    struct Task *t;
+
+    if ((u32)D_801F7548 < 8) {
+        return;
+    }
+    do {
+        if (D_80096A8C[type].unk6 == 5 && D_800B6CB0 > 5) {
+            return;
+        }
+    } while (0);
+        if (D_80096A8C[type].unk2 == 2 && D_801F780C != 1) {
+            return;
+        }
+    t = (struct Task *)func_8007307C(func_8005A4CC, 3, 0x2A0);
+    if (t == NULL) {
+        return;
+    }
+    o = (Unk8005AA2C *)t->vals;
+    o->pos.vx = pos->vx;
+    o->pos.vy = pos->vy;
+    o->pos.vz = pos->vz;
+    o->unk21E = type;
+    o->unkC = 0x12345678;
+    o->unk3E = 0;
+    o->unk36 = 0;
+    o->unk34 = 0;
+    o->unk38 = 0;
+    o->unk220 = 2;
+    o->unk244 = 1;
+    o->unk3C = D_80096A8C[o->unk21E].unk0;
+    o->unk288 = 0xFF;
+    o->unk29C = 0;
+    o->unk286 = 0;
+    o->unk289 = 0xFF;
+    o->unk3F = 0;
+    o->unk281 = 0;
+    o->unk296 = 0;
+    func_80031C00(o);
+    o->unk44 = 0;
+}
+#endif
 
 typedef struct {
     s16 ids[10];

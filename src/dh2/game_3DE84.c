@@ -261,7 +261,42 @@ void func_8003E8A4(SVECTOR *pos, s16 *sxy) {
     PopMatrix();
 }
 
+// NON_MATCHING: one load lands before the clamp instead of after it
+#ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh2/nonmatchings/game_3DE84", func_8003E9A4);
+#else
+typedef struct {
+    u8 c[4];
+} Unk8003E9A4_Color;
+
+extern Unk8003E9A4_Color D_800B6464;
+int abs(int);
+
+void func_8003E9A4(SVECTOR *obj, s16 value) {
+    s16 pos[2];
+    Unk8003E9A4_Color col = D_800B6464;
+    u8 *p;
+    s32 v;
+
+    func_8003E8A4(obj, pos);
+    p = col.c;
+    value = abs(value);
+    v = value;
+    if (pos[0] < 0) {
+        pos[0] = 0;
+    }
+    if (pos[0] > D_800B70E8 - 20) {
+        pos[0] = D_800B70E8 - 20;
+    }
+    if (pos[1] < 0) {
+        pos[1] = 0;
+    }
+    if (pos[1] > 200) {
+        pos[1] = 200;
+    }
+    func_80076EF4(pos[0], pos[1], v, 1500, 500, p, p);
+}
+#endif
 
 INCLUDE_SDATA("asm/dh2/nonmatchings/game_3DE84", D_800B6464);
 
