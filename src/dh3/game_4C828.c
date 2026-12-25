@@ -647,4 +647,260 @@ void func_8004E1B0(void) {
     } while (i--);
 }
 
-INCLUDE_ASM("asm/dh3/nonmatchings/game_4C828", func_8004E1E4);
+typedef struct {
+    s32 x0;
+    s32 z0;
+    s32 x1;
+    s32 z1;
+} Unk8002AD34;
+
+typedef struct {
+    s32 x;
+    s32 z;
+} Unk8004E1E4_Point;
+
+typedef struct {
+    u8 pad0[0x8C];
+    s32 unk8C;
+    Unk8004E1E4_Point unk90[1];
+} Unk8004E1E4;
+
+typedef struct {
+    u8 pad0[4];
+    u8 unk4;
+    u8 pad5[7];
+} Unk8004E1E4_Cell;
+
+extern Unk8002AD34 D_801F7724[];
+extern Unk8002AD34 D_8018C780[];
+extern s16 D_800B6414;
+extern s16 D_800B5F74;
+extern s16 D_800B6024;
+extern s16 D_800B64C4;
+extern s16 D_800B653C;
+extern u16 D_801F82AC[];
+extern VECTOR D_8018CD94[];
+extern VECTOR D_801CA284;
+extern VECTOR D_800B86D0[];
+void func_800452A4();
+void func_80046084();
+void func_80045CB4();
+void func_8006A638();
+void func_80041AE0();
+void func_80042D10();
+void func_80044218();
+void func_8003B40C();
+void func_80044C38();
+void func_8005F694();
+void func_80046CFC();
+void func_8003EEE4();
+void func_800461D0();
+
+void func_8004E1E4(void) {
+    s32 *data = D_800B65AC;
+    s32 *start;
+    Unk8004E1E4 *obj = NULL;
+    s32 n;
+    s32 k;
+    s16 i;
+    s16 cell;
+    s32 x;
+    s32 z;
+    s32 type;
+    s32 idx;
+    Unk8004E1E4_Cell *c;
+
+    D_800B6414 = 0;
+    D_800B5F74 = 0;
+    if (D_801F80B0[12] != NULL) {
+        obj = (Unk8004E1E4 *)D_801F80B0[12]->vals;
+        obj->unk8C = 0;
+    }
+    n = *data++;
+    if (n > 0x6D6) {
+        n = 0x6D6;
+    }
+    D_800B648C = 0;
+    start = data;
+    D_800B63EC = 0;
+    D_800B6294 = 0;
+    D_801984F0[0].pad = -1;
+    i = 31;
+    do {
+        D_801F7724[i].x0 = -1;
+        D_801F7724[i].x1 = -1;
+        D_8018C780[i].x0 = -1;
+        D_8018C780[i].x1 = -1;
+    } while (i--);
+    D_800B6024 = 0;
+    D_800B64C4 = 0;
+    cell = 63;
+    do {
+        data = start;
+        D_801F82AC[cell] = D_800B648C;
+        k = n;
+        while (k--) {
+            x = *data++;
+            z = *data++;
+            type = *data++;
+            if (cell != ((z >> 6) & 0x38) + ((x >> 9) & 7)) {
+                continue;
+            }
+            idx = ((x >> 12) & 0x3F) + ((z >> 6) & 0x1FC0);
+            c = &((Unk8004E1E4_Cell *)D_800B62C4[idx].block)[((z >> 6) & 0x38)];
+            c += ((x >> 9) & 7);
+            c->unk4 = 0xFF;
+            D_800B615C[D_800B648C].unk4 = idx;
+            if (type >= 10000) {
+                func_8004DF04(type / 1000 % 10, type / 100 % 10, type % 100, x, z);
+                continue;
+            }
+            if (type < 100) {
+                if (type < 10) {
+                    if (D_800B5D74 != 0) {
+                        D_8018CD94[type].vx = x;
+                        D_8018CD94[type].vz = z;
+                        D_8018CD94[type].vy = (s16)func_80028BF0(&D_8018CD94[type]);
+                    }
+                    D_801984F0[0].vx = x;
+                    D_801984F0[0].vz = z;
+                    D_801984F0[0].vy = (s16)func_80028BF0(&D_801984F0[type]);
+                    if (D_800B650C == 1) {
+                        D_800B653C = 2;
+                        D_801CA284.vx = x;
+                        D_801CA284.vz = z;
+                        D_801CA284.vy = (s16)func_80028BF0(&D_801CA284);
+                        D_800B6134 = type * 1024 + 0x800;
+                    }
+                }
+            }
+            if (type >= 200 && type < 300) {
+                D_800B615C[D_800B648C].unk6 = ((type - 200) << 8) + 0x400;
+                D_800B615C[D_800B648C].func = func_800464FC;
+                D_800B648C++;
+            }
+            if (type > 700 && type < 750) {
+                D_800B615C[D_800B648C].unk6 = type - 700;
+                D_800B615C[D_800B648C].func = func_800452A4;
+                D_800B648C++;
+            }
+            if (type >= 750 && type < 756) {
+                D_800B615C[D_800B648C].unk6 = type - 750;
+                D_800B615C[D_800B648C].func = func_80046084;
+                D_800B648C++;
+            }
+            if (type == 756) {
+                D_800B615C[D_800B648C].func = func_80045CB4;
+                D_800B648C++;
+            }
+            if (type == 800) {
+                D_800B615C[D_800B648C].func = func_8006A638;
+                D_800B648C++;
+            }
+            if (type > 800 && type < 900) {
+                D_800B615C[D_800B648C].unk6 = ((type - 800) << 8) + 3;
+                D_800B615C[D_800B648C].func = func_80046084;
+                D_800B648C++;
+            }
+            if (type > 900 && type < 1000) {
+                D_800B615C[D_800B648C].unk6 = type - 900;
+                D_800B615C[D_800B648C].func = func_80041AE0;
+                D_800B648C++;
+            }
+            if (type == 400) {
+                D_800B615C[D_800B648C].func = func_80042D10;
+                D_800B648C++;
+            }
+            if (type == 401) {
+                D_800B615C[D_800B648C].func = func_80044218;
+                D_800B648C++;
+            }
+            if (type == 402) {
+                D_800B615C[D_800B648C].func = func_80043560;
+                D_800B648C++;
+            }
+            if (type == 403) {
+                if (D_800B61A4->unk1A != 0) {
+                    D_800B615C[D_800B648C].func = func_8003B40C;
+                    D_800B648C++;
+                } else {
+                    D_800B615C[D_800B648C].func = func_80044C38;
+                    D_800B648C++;
+                }
+            }
+            if (type == 404) {
+                D_800B615C[D_800B648C].func = func_8005F694;
+                D_800B648C++;
+            }
+            if (type == 405) {
+                D_800B615C[D_800B648C].func = func_80046CFC;
+                D_800B648C++;
+            }
+            if (type == 406) {
+                D_800B615C[D_800B648C].unk6 = 6;
+                D_800B615C[D_800B648C].func = func_80046084;
+                D_800B648C++;
+            }
+            if (type >= 500 && type < 599) {
+                D_800B615C[D_800B648C].unk6 = type - 500;
+                D_800B615C[D_800B648C].func = func_8003EEE4;
+                D_800B648C++;
+                D_800B615C[D_800B648C].unk6 = ((type - 500) << 8) + 0x12;
+                D_800B615C[D_800B648C].func = func_8005DB00;
+                D_800B648C++;
+            }
+            if (type >= 600 && type < 699) {
+                D_800B615C[D_800B648C].unk6 = type - 500;
+                D_800B615C[D_800B648C].func = func_8003EEE4;
+                D_800B648C++;
+                D_800B615C[D_800B648C].unk6 = ((type - 500) << 8) + 0x11;
+                D_800B615C[D_800B648C].func = func_8005DB00;
+                D_800B648C++;
+            }
+            if (type >= 2000 && type < 2900) {
+                type -= 2000;
+                if (type % 10 == 0) {
+                    D_8018C780[type / 10].x0 = x;
+                    D_8018C780[type / 10].z0 = z;
+                } else {
+                    D_8018C780[type / 10].x1 = x;
+                    D_8018C780[type / 10].z1 = z;
+                }
+                if (D_800B64C4 < type / 10 + 1) {
+                    D_800B64C4 = type / 10 + 1;
+                }
+            } else if (type >= 3000 && type < 3900) {
+                type -= 3000;
+                if (type / 10 > 32) {
+                    D_800B6414 = -1;
+                    continue;
+                }
+                if (type % 10 == 0) {
+                    D_801F7724[type / 10].x0 = x;
+                    D_801F7724[type / 10].z0 = z;
+                } else {
+                    D_801F7724[type / 10].x1 = x;
+                    D_801F7724[type / 10].z1 = z;
+                }
+                if (D_800B6024 < type / 10 + 1) {
+                    D_800B6024 = type / 10 + 1;
+                }
+            } else {
+                if (type >= 1000 && type < 1100 && obj != NULL) {
+                    obj->unk90[obj->unk8C].z = z;
+                    obj->unk90[obj->unk8C].x = x;
+                    obj->unk8C++;
+                }
+                if (type >= 4000 && type < 4004) {
+                    D_800B615C[D_800B648C].unk6 = type - 4000;
+                    D_800B615C[D_800B648C].func = func_800461D0;
+                    D_800B648C++;
+                    D_800B86D0[type - 4000].vx = x;
+                    D_800B86D0[type - 4000].vz = z;
+                }
+            }
+        }
+        D_800B615C[D_800B648C].func = NULL;
+        D_800B648C++;
+    } while (cell--);
+}
