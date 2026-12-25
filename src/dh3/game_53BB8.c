@@ -1695,7 +1695,69 @@ void func_8005923C(void) {
     }
 }
 
-INCLUDE_ASM("asm/dh3/nonmatchings/game_53BB8", func_8005940C);
+typedef struct {
+    u8 pad0[8];
+    s16 unk8;
+    s16 padA[3];
+    VECTOR pos;
+    SVECTOR rot;
+    s32 unk28;
+    s32 unk2C;
+    u8 pad30[0x58];
+    s16 unk88;
+    s16 unk8A;
+    u8 pad8C[0x10];
+    s16 unk9C;
+} Unk8005940C;
+
+extern VECTOR D_801CA284;
+extern s16 D_800B653C;
+
+void func_8005940C(void) {
+    Unk8005940C *p = (Unk8005940C *)D_800B604C->vals;
+    s16 y;
+
+    func_800210B8((void *)D_801FAB28[p->unk8], &p->pos, &p->rot.vx);
+    p->rot.vx += D_800B56A2 * 20;
+    p->rot.vy += D_800B56A2 * 8;
+    p->rot.vz += D_800B56A2 * 3;
+    p->pos.vy += p->unk8A * D_800B56A2;
+    p->unk8A -= D_800B56A2;
+    y = func_80028BF0(&p->pos) + (p->unk2C >> 12);
+    if (y < D_800B659C->pos.vy) {
+        y = D_800B659C->pos.vy;
+    }
+    if (p->pos.vy < y && p->unk8A < 0x14) {
+        p->pos.vy = (s16)func_80028BF0(&p->pos);
+        func_8006DE04(100000);
+        func_80059F74(800, 100, &p->pos);
+        func_80059F74(800, 50, &p->pos);
+        func_800606D8(&p->pos);
+        func_800606D8(&p->pos);
+        func_8006B2B4(&p->pos, 240, 50);
+        func_8006B2B4(&p->pos, 200, 30);
+        func_80058F44(p->pos.vx, p->pos.vz, 0, p->unk8);
+        p->unk88 = 0;
+        if (*(s32 *)&D_801984F4[D_800B650C] != 0) {
+            func_8003C6B8(&p->pos);
+            func_8003C6B8(&p->pos);
+            if (func_8003F5B0() == 0) {
+                D_801CA284.vx = p->pos.vx;
+                D_801CA284.vz = p->pos.vz;
+                D_801CA284.vy = (s16)func_80028BF0(&D_801CA284);
+                D_800B6134 = D_800B659C->unk22;
+                D_800B653C = D_800B659C->unk8;
+                p->unk9C = -1;
+                D_800B604C->func = func_80058C44;
+            } else {
+                func_800728A4();
+            }
+        } else {
+            p->unk9C = -1;
+            D_800B604C->func = func_80058C44;
+        }
+    }
+}
 
 typedef struct {
     u8 pad0[0x24];
