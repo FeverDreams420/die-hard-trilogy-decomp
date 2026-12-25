@@ -1029,7 +1029,7 @@ extern s32 GetRCnt(s32 spec);
 
 extern s32 D_800B6C70;
 
-s32 func_800754C8(s32 range) {
+s16 func_800754C8(s32 range) {
     s32 r;
 
     r = D_800B6C70 = GetRCnt(0xF2000000) * 39 + (s16)range + D_800B6CC8 + D_800B6C70;

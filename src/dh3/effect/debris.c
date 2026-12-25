@@ -6,7 +6,7 @@
 #include "dh3/engine/system.h"
 #include "dh3/gfx/flat_poly.h"
 
-s32 func_80074910(s32);
+s16 func_80074910(s32);
 
 int func_8006007C(int a, int b, int c) {
     int t;

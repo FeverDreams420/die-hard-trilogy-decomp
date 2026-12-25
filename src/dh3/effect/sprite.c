@@ -6,7 +6,7 @@
 #include "dh3/effect/sprite.h"
 #include "dh3/engine/system.h"
 
-s32 func_80074910(s32);
+s16 func_80074910(s32);
 void func_8006B170();
 
 typedef struct {

@@ -5,7 +5,7 @@
 #include "dh3/game.h"
 #include "dh3/effect/particle.h"
 
-s32 func_80074910(s32);
+s16 func_80074910(s32);
 
 typedef struct {
     u8 pad0[8];

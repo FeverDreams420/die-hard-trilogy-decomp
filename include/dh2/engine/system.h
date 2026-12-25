@@ -26,7 +26,7 @@ void func_800739C0(void);
 void func_800739F8(void);
 void func_80073D10(void);
 void func_80074AE4(void);
-s32 func_800754C8(s32);
+s16 func_800754C8(s32);
 extern MATRIX *func_80075578(SVECTOR *r, MATRIX *m);
 void func_800757A8(SVECTOR *rot, SVECTOR *v, SVECTOR *base, SVECTOR *out);
 

@@ -7,7 +7,7 @@
 #include "dh3/engine/system.h"
 #include "dh3/ui/text.h"
 
-s32 func_80074910(s32);
+s16 func_80074910(s32);
 
 u8 D_800B5A0C = 0;
 

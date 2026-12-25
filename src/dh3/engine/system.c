@@ -18,7 +18,7 @@ typedef struct {
     u8 unk8[0x10];
 } Entry18;
 
-s32 func_80074910(s32);
+s16 func_80074910(s32);
 extern void StopPAD(void);
 void func_80072A40(s16 mask);
 void *func_80071BB0(void *data, s16 i);
@@ -1008,7 +1008,7 @@ INCLUDE_ASM("asm/dh3/nonmatchings/engine/system", func_80074244);
 
 INCLUDE_SDATA("asm/dh3/nonmatchings/engine/system", D_800B5A44);
 
-s32 func_80074910(s32 range) {
+s16 func_80074910(s32 range) {
     s32 r;
 
     r = D_800B5F0C = GetRCnt(0xF2000000) * 39 + (s16)range + D_800B5F64 + D_800B5F0C;

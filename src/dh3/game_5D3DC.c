@@ -12,7 +12,7 @@
 #include "dh3/ui/results.h"
 #include "dh3/ui/text.h"
 
-s32 func_80074910(s32);
+s16 func_80074910(s32);
 s32 func_80028A48(VECTOR *a, VECTOR *b);
 void func_8004DCC4(s32 arg);
 

@@ -11,7 +11,7 @@
 #include "dh3/level/level_setup.h"
 #include "dh3/ui/results.h"
 
-s32 func_80074910(s32);
+s16 func_80074910(s32);
 s32 func_8002826C(s32 size);
 
 void func_8005CD78(void) {

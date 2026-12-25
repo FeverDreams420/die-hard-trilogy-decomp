@@ -14,7 +14,7 @@
 #include "dh3/ui/results.h"
 #include "dh3/ui/text.h"
 
-s32 func_80074910(s32);
+s16 func_80074910(s32);
 extern void StopPAD(void);
 extern char *func_80077DC8(char *);
 extern s16 func_800758C0(s32 x, s32 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);

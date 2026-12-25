@@ -929,7 +929,7 @@ typedef struct {
 
 extern s16 D_800B631C;
 
-s32 func_80074910(s32);
+s16 func_80074910(s32);
 void func_8002391C(void);
 void func_8002827C(SVECTOR *rot, SVECTOR *v, SVECTOR *base, SVECTOR *out);
 

@@ -11,7 +11,7 @@
 #include "dh3/level/level_setup.h"
 #include "dh3/ui/results.h"
 
-s32 func_80074910(s32);
+s16 func_80074910(s32);
 void func_80072A40(s16 mask);
 void *func_80071BB0(void *data, s16 i);
 s32 func_80028A48(VECTOR *a, VECTOR *b);
