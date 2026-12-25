@@ -72,8 +72,8 @@ typedef struct {
 
 void bombTimerTask(void) {
     BombTimer *self = (BombTimer *)gCurTask->vals;
-    Actor *obj = (Actor *)gCameraTask->vals;
-    PlayerPlan *sub = &obj->plan.player;
+    Actor *obj = (Actor *)gCameraTask->vals; /* the camera, later the player */
+    CameraState *cam = &((CameraObj *)obj)->cam;
     s32 params[6];
     s16 tmp;
     s16 w;
@@ -122,7 +122,7 @@ void bombTimerTask(void) {
         obj->localVel.vx = 0;
         obj->localVel.vy = 0;
         obj->localVel.vz = 0;
-        sub->unk22 = 0x80;
+        cam->blend = 0x80;
         self->state = 1;
         self->timer = 30;
         gLevelDone = -1;

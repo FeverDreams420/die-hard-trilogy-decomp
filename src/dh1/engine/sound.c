@@ -355,7 +355,7 @@ int getVoice(int handle) {
 
 /* One sound of a bank file. */
 typedef struct {
-    s32 unk0; /* only written */
+    s32 unk0; /* never read */
     s32 length;
     s32 offset;
     s32 flags;

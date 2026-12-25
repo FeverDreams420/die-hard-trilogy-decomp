@@ -784,7 +784,7 @@ void playerHurt(Actor *obj) {
     playerStopTurn(obj);
 }
 
-void func_8005CA3C(Actor *obj) {
+void playerState3(Actor *obj) {
 }
 
 void playerDying(Actor *obj) {

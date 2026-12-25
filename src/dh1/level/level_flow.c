@@ -28,7 +28,7 @@
 extern char gGameOverText[];
 extern char gWellDoneText[];
 extern void (*gTransitionFuncs[])(void);
-extern RECT D_800A2B14;
+extern RECT gTransitionUnusedRect;
 extern RECT gOffscreenRect;
 void transitionTask(void);
 void loseGame(void);
@@ -36,7 +36,7 @@ void endMessageTask();
 
 INCLUDE_DATA("asm/dh1/nonmatchings/level/level_flow", gTransitionFuncs);
 
-INCLUDE_SDATA("asm/dh1/nonmatchings/level/level_flow", D_800A2B14);
+INCLUDE_SDATA("asm/dh1/nonmatchings/level/level_flow", gTransitionUnusedRect);
 
 INCLUDE_SDATA("asm/dh1/nonmatchings/level/level_flow", gOffscreenRect);
 
@@ -70,7 +70,7 @@ void startTransition(s32 next) {
 
 void transitionTask(void) {
     ScreenTransition *d = (ScreenTransition *)gCurTask->vals;
-    RECT unused = D_800A2B14;
+    RECT unused = gTransitionUnusedRect;
     POLY_F4 *p;
 
     switch (d->state) {

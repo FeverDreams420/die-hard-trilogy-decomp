@@ -1344,7 +1344,7 @@ void shatterModel(ModelInst *obj, s16 vy) {
 typedef struct {
     s16 count;
     s16 unk2; /* only written */
-    s16 unk4;
+    s16 unk4; /* only written */
     s16 active[64];
 } ShardList;
 
@@ -1511,7 +1511,7 @@ void shardsTask(void) {
     gNextPrim = prim;
 }
 
-extern Color4 D_800A2ADC;
+extern Color4 gShatterUnusedColor;
 
 void shatterFace(q, floor, vy)
 ModelFace *q;
@@ -1523,7 +1523,7 @@ s16 vy;
     SVECTOR pts[9];
     u8 uv[9][2];
     u16 t[7];
-    Color4 unused = D_800A2ADC;
+    Color4 unused = gShatterUnusedColor;
     ShardSet *deb;
     SVECTOR *pt;
     u16 idx;
@@ -1656,7 +1656,7 @@ s16 vy;
     } while (i--);
 }
 
-INCLUDE_SDATA("asm/dh1/nonmatchings/effect/effect", D_800A2ADC);
+INCLUDE_SDATA("asm/dh1/nonmatchings/effect/effect", gShatterUnusedColor);
 
 void updateWobble(s16 *angle, s16 *speed) {
     s16 i = 15;

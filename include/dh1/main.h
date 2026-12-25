@@ -15,11 +15,12 @@ extern FrameBuffer gFrameBuffers[2];
 extern volatile u16 gPadHeld[];
 extern LevelInfo gLevelInfo[];
 extern s16 gHostagesSeen;
-extern s16 D_800A2F34;
+/* gUnused*: written, never read. */
+extern s16 gUnusedInit1;
 extern s16 gHostagesFreed;
 extern volatile u16 gPadConnected[];
 extern s16 gLoadDone;
-extern u16 D_800A3014;
+extern u16 gTaskBarPos;
 extern s32 gLevelObjectIndex;
 extern s16 gLevelUsed;
 extern s16 gTaskArgs[3];
@@ -34,11 +35,11 @@ extern PackedFT4 *gNextRawFT4;
 extern volatile s32 gVblankCount;
 extern u8 *gBuildingModel;
 extern s16 gScreenWidth;
-extern s16 D_800A33AC;
+extern s16 gUnusedPause;
 extern s16 gScreenHeight;
 extern s16 gLoadedLevel;
-extern s16 D_800A3414;
-extern s16 D_800A3454;
+extern s16 gUnusedInit0;
+extern s16 gUnusedInit2;
 extern s16 gFloorFailed;
 extern s16 gLoadProgress;
 extern SVECTOR *gAimTarget;
@@ -53,7 +54,7 @@ extern struct {
     s16 count[3];
     s16 size[3];
     s16 total;
-    s16 unk8;
+    s16 unk8; /* only written */
     s32 left;
 } gPoolInfo;
 extern void *gMainTask;

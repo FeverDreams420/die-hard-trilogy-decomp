@@ -33,15 +33,10 @@ void doorSwingTask(void);
 
 INCLUDE_DATA("asm/dh1/nonmatchings/object/scenery", gShardTris);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/object/scenery", D_80080598);
-
 INCLUDE_DATA("asm/dh1/nonmatchings/object/scenery", gDoorPlaces);
-
-INCLUDE_DATA("asm/dh1/nonmatchings/object/scenery", D_80080618);
 
 INCLUDE_DATA("asm/dh1/nonmatchings/object/scenery", gDoorStarts);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/object/scenery", D_80080660);
 /* This file reads the texture base as a struct field; the other files declare
  * it as a plain pointer. Each form is needed to match (docs/tu-map.md). */
 extern TexBase gTexInfo;

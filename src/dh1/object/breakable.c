@@ -36,12 +36,6 @@ void fallingFaceTask();
 
 INCLUDE_DATA("asm/dh1/nonmatchings/object/breakable", gBrokenPanelUvs);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/object/breakable", D_800806C0);
-
-INCLUDE_DATA("asm/dh1/nonmatchings/object/breakable", D_800806C4);
-
-INCLUDE_DATA("asm/dh1/nonmatchings/object/breakable", D_800806C8);
-
 INCLUDE_DATA("asm/dh1/nonmatchings/object/breakable", gBrokenPanelVerts);
 extern void *gTexInfo;
 

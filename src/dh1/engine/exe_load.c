@@ -162,34 +162,21 @@ void startNextExe(s16 next) {
 /* The small data of the libraries (PsyQ, then the pad library) follows the game's. */
 INCLUDE_SDATA("asm/dh1/nonmatchings/engine/exe_load", D_800A2C9C);
 
-INCLUDE_SDATA("asm/dh1/nonmatchings/engine/exe_load", D_800A2CAC);
+INCLUDE_SDATA("asm/dh1/nonmatchings/engine/exe_load", gPadSlot);
 
-INCLUDE_SDATA("asm/dh1/nonmatchings/engine/exe_load", D_800A2CB4);
+INCLUDE_SDATA("asm/dh1/nonmatchings/engine/exe_load", gPadIntRP);
 
-INCLUDE_SDATA("asm/dh1/nonmatchings/engine/exe_load", D_800A2CB8);
+INCLUDE_SDATA("asm/dh1/nonmatchings/engine/exe_load", gPadEnabled);
 
-INCLUDE_SDATA("asm/dh1/nonmatchings/engine/exe_load", D_800A2CBC);
+INCLUDE_SDATA("asm/dh1/nonmatchings/engine/exe_load", gPadUnusedReset);
 
-INCLUDE_SDATA("asm/dh1/nonmatchings/engine/exe_load", D_800A2CC0);
+INCLUDE_SDATA("asm/dh1/nonmatchings/engine/exe_load", gPadUnusedInit);
 
-INCLUDE_SDATA("asm/dh1/nonmatchings/engine/exe_load", D_800A2CC4);
+INCLUDE_SDATA("asm/dh1/nonmatchings/engine/exe_load", gPadRecvBuf);
 
-INCLUDE_SDATA("asm/dh1/nonmatchings/engine/exe_load", D_800A2CCC);
+INCLUDE_SDATA("asm/dh1/nonmatchings/engine/exe_load", gPadSendBuf);
 
-INCLUDE_SDATA("asm/dh1/nonmatchings/engine/exe_load", D_800A2CD0);
+INCLUDE_SDATA("asm/dh1/nonmatchings/engine/exe_load", gPadRecvSize);
 
-INCLUDE_SDATA("asm/dh1/nonmatchings/engine/exe_load", D_800A2CD4);
+INCLUDE_SDATA("asm/dh1/nonmatchings/engine/exe_load", gPadSendSize);
 
-INCLUDE_SDATA("asm/dh1/nonmatchings/engine/exe_load", D_800A2CD8);
-
-INCLUDE_SDATA("asm/dh1/nonmatchings/engine/exe_load", D_800A2CDC);
-
-INCLUDE_SDATA("asm/dh1/nonmatchings/engine/exe_load", D_800A2CE0);
-
-INCLUDE_SDATA("asm/dh1/nonmatchings/engine/exe_load", D_800A2CE4);
-
-INCLUDE_SDATA("asm/dh1/nonmatchings/engine/exe_load", D_800A2CE8);
-
-INCLUDE_SDATA("asm/dh1/nonmatchings/engine/exe_load", D_800A2CEC);
-
-INCLUDE_SDATA("asm/dh1/nonmatchings/engine/exe_load", D_800A2CF0);

@@ -34,7 +34,7 @@ extern u8 gHeadFrames[];
 extern u8 gHeadMirror[];
 extern s16 gCameraRotY;
 extern s16 gFacesDrawn;
-extern s16 D_800A342C;
+extern s16 gUnusedRay;
 extern SVECTOR gTempPos3;
 extern u8 gJointMem[];
 extern SVECTOR gBlendJoints[];
@@ -85,7 +85,7 @@ void scaleMatrixDepth(MATRIX *m, s16 scale) {
     m->m[2][2] = (m->m[2][2] * scale) >> 12;
 }
 
-s32 func_80022424(void) {
+s32 missingFilePixels(void) {
     return 0;
 }
 
@@ -98,7 +98,7 @@ s32 loadFileWithBar(u32 *buf, char *name) {
     if (CdSearchFile(&file, name) == NULL) {
         for (i = 0; i < 201; i++) {
             VSync(0);
-            LoadTPage(func_80022424, 0, 0, 0xFA, i & 0xFF, 0x100, 0x100);
+            LoadTPage(missingFilePixels, 0, 0, 0xFA, i & 0xFF, 0x100, 0x100);
         }
         return 0;
     }
@@ -209,7 +209,7 @@ void drawMapTask(void) {
         while (gGridSteps[k].ang < lo) {
             k++;
         }
-        D_800A342C = 0;
+        gUnusedRay = 0;
         j = k - 1;
         if (j < gGridStepIndex[ray][0]) {
             j = gGridStepIndex[ray][31];
@@ -810,12 +810,12 @@ void adjustAnimJoints(s16 idx) {
 typedef struct {
     SVECTOR *v[3];
     s16 width;
-    s16 unkE;
+    s16 unkE; /* only copied */
     s16 wobble;
     u16 tex;
     s16 tex2;
-    s16 unk16; /* only written */
-    s16 unk18;
+    s16 unk16; /* only copied */
+    s16 unk18; /* only copied */
     s16 type;
 } Bone;
 
@@ -2111,8 +2111,6 @@ INCLUDE_DATA("asm/dh1/nonmatchings/gfx/model", gFaceModes);
 
 INCLUDE_DATA("asm/dh1/nonmatchings/gfx/model", gGridSteps);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/gfx/model", D_8007C734);
-
 INCLUDE_DATA("asm/dh1/nonmatchings/gfx/model", gGridStepIndex);
 
 INCLUDE_DATA("asm/dh1/nonmatchings/gfx/model", gBonesType2);
@@ -2129,8 +2127,6 @@ INCLUDE_DATA("asm/dh1/nonmatchings/gfx/model", gFarFaceFuncs);
 
 INCLUDE_DATA("asm/dh1/nonmatchings/gfx/model", gFarFaceFunc6);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/gfx/model", D_80080000);
-
 INCLUDE_DATA("asm/dh1/nonmatchings/gfx/model", gNearFaceFuncs);
 
 INCLUDE_DATA("asm/dh1/nonmatchings/gfx/model", gObjectInitFuncs);
@@ -2143,15 +2139,7 @@ INCLUDE_DATA("asm/dh1/nonmatchings/gfx/model", gObjectUpdateFuncs);
 
 INCLUDE_DATA("asm/dh1/nonmatchings/gfx/model", gPanelShapes);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/gfx/model", D_80080420);
-
-INCLUDE_DATA("asm/dh1/nonmatchings/gfx/model", D_80080424);
-
 INCLUDE_DATA("asm/dh1/nonmatchings/gfx/model", gPanelShapes2);
-
-INCLUDE_DATA("asm/dh1/nonmatchings/gfx/model", D_800804C0);
-
-INCLUDE_DATA("asm/dh1/nonmatchings/gfx/model", D_800804C4);
 
 INCLUDE_DATA("asm/dh1/nonmatchings/gfx/model", gPanelTextures);
 

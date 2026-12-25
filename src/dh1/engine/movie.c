@@ -41,7 +41,7 @@ typedef struct {
     s32 vlcIndex;
     s32 rectIndex;
     s32 frameDone;
-    s32 unk3C; /* only written */
+    s32 firstFrame; /* only written */
     s32 streamMode;
     s32 frames;
     s32 size;
@@ -54,7 +54,7 @@ typedef struct {
     MovieInfo *info;
     s32 pad68;
     s16 decoding;
-    s16 unk6E; /* only written */
+    s16 unusedArg; /* always -1; only written */
     s16 frame;
     u16 sectors;
     s16 imgIndex;
@@ -115,7 +115,7 @@ void initMovieRects(Movie *movie) {
     movie->rectIndex = movie->vlcIndex = gFrameIndex;
     movie->imgIndex = 0;
     movie->frameDone = 0;
-    movie->unk3C = -1;
+    movie->firstFrame = -1;
     movie->rect[0].x = info->rect[0].x;
     movie->rect[0].y = info->rect[0].y;
     movie->rect[0].w = info->rect[0].w;
@@ -137,12 +137,9 @@ void initMovieRects(Movie *movie) {
     }
 }
 
-extern struct {
-    u8 pad[0x1C];
-    Movie *unk1C;
-} *gMovieTask;
+extern struct Task *gMovieTask;
 void movieSliceDone(void) {
-    Movie *movie = gMovieTask->unk1C;
+    Movie *movie = (Movie *)gMovieTask->vals;
     int rem;
 
     LoadImage(&movie->slice, movie->imgBuf[movie->imgIndex]);
@@ -240,7 +237,7 @@ s32 decodeMovieFrame(Movie *dec) {
 }
 
 void waitMovieFrame(void) {
-    Movie *p = gMovieTask->unk1C;
+    Movie *p = (Movie *)gMovieTask->vals;
     volatile s32 timeout = 60000;
 
     while (p->frameDone == 0) {
@@ -255,15 +252,15 @@ void waitMovieFrame(void) {
 }
 
 s32 movieEnded(void) {
-    gMovieTask->unk1C->ended = -1;
+    ((Movie *)gMovieTask->vals)->ended = -1;
     return 0;
 }
 
 extern MovieInfo gMovies[];
 
-#define MOVIE_WAIT 0 /* debug: wait for the decoder after setting unk60 */
+#define MOVIE_WAIT 0 /* debug: wait for the decoder after setting mode */
 
-void playMovie(s16 id, s16 unk6E) {
+void playMovie(s16 id, s16 unusedArg) {
     RECT rect = gMovieSaveRect;
     SVECTOR unused[3];
     Movie *movie;
@@ -304,7 +301,7 @@ void playMovie(s16 id, s16 unk6E) {
         movie->mode = movie->info->mode != 0;
         // A compiled-out debug wait for the decoder. jump leaves the loop in place (its
         // label is still used by its own back branch); flow removes it as unreachable but
-        // keeps the block boundary, so it does not delete the first unk60 store as dead,
+        // keeps the block boundary, so it does not delete the first mode store as dead,
         // and sched does not move the call setup above it.
         if (MOVIE_WAIT) {
             while (movie->decoding) {
@@ -312,7 +309,7 @@ void playMovie(s16 id, s16 unk6E) {
         }
         movie->mode = 0;
         movie->decoding = 0;
-        movie->unk6E = unk6E;
+        movie->unusedArg = unusedArg;
         if (startMovieStream(movieSliceDone, movieEnded, movie) == 0 ||
             (movie->frame = 0, movie->sectors = 0, setCdVolume(0x3FFF, 0), decodeMovieFrame(movie) == -1)) {
             gMoviePlaying = 0;
@@ -349,7 +346,7 @@ void movieTask(void) {
                 resetCdDrive();
             } else {
                 waitMovieFrame();
-                movie->unk3C = 0;
+                movie->firstFrame = 0;
                 return;
             }
         } else {

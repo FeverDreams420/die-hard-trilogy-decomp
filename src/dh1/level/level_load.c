@@ -52,15 +52,8 @@ INCLUDE_DATA("asm/dh1/nonmatchings/level/level_load", gLevelFloorY);
 
 INCLUDE_DATA("asm/dh1/nonmatchings/level/level_load", gPanelBoxes);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/level/level_load", D_80080A50);
-
-INCLUDE_DATA("asm/dh1/nonmatchings/level/level_load", D_80080A54);
-
 INCLUDE_DATA("asm/dh1/nonmatchings/level/level_load", gPanelBoxes2);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/level/level_load", D_80080AF0);
-
-INCLUDE_DATA("asm/dh1/nonmatchings/level/level_load", D_80080AF4);
 extern void *gTexInfo;
 
 INCLUDE_RODATA("asm/dh1/nonmatchings/level/level_load", gReloadLoaderText);
@@ -82,9 +75,9 @@ void resetCdDrive(void) {
 
 typedef struct {
     s32 offset;
-    s32 unk4;
-    s32 unk8;
-    s32 unkC;
+    s32 size;
+    s32 unused0; /* zero in the files */
+    s32 unused1; /* zero in the files */
 } PackEntry;
 
 typedef struct {
@@ -98,18 +91,18 @@ void *getPackEntry(void *data, s16 i) {
 }
 
 u32 getPackEntrySize(void *data, s16 i) {
-    return ((Pack *)data)->entries[i].unk4;
+    return ((Pack *)data)->entries[i].size;
 }
 
-s32 func_8003E444(void *data, s16 i) {
-    return ((Pack *)data)->entries[i].unk8;
+s32 getPackEntryUnused0(void *data, s16 i) {
+    return ((Pack *)data)->entries[i].unused0;
 }
 
-s32 func_8003E45C(void *data, s16 i) {
-    return ((Pack *)data)->entries[i].unkC;
+s32 getPackEntryUnused1(void *data, s16 i) {
+    return ((Pack *)data)->entries[i].unused1;
 }
 
-void func_8003E474(void) {
+void cdInitStub(void) {
 }
 
 void cdReadDone(void) {

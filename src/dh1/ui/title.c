@@ -36,17 +36,17 @@ extern u8 gTitleMenu[];
 extern u8 gTitleMenuContinue[];
 extern u16 gTitleClutRows[];
 extern char gLoadingText[];
-extern SVECTOR D_800A2C18;
-extern SVECTOR D_800A2C20;
-extern SVECTOR D_800A2C28;
-extern SVECTOR D_800A2C30;
-extern s16 D_801C1EE4;
-extern s16 D_801C1EE6;
+extern SVECTOR gLogoUnusedRot;
+extern SVECTOR gLogoViewOffset;
+extern SVECTOR gLogoViewOrigin;
+extern SVECTOR gLogoUnusedEnd;
+extern s16 gUnusedSwitch8;
+extern s16 gUnusedSwitch9;
 extern s16 gSoundTestId;
-extern s16 D_801C1EEA;
+extern s16 gUnusedSwitch11;
 extern s16 gCheatGrenades;
-extern s16 D_801C1F02;
-extern s16 D_801F97BC;
+extern s16 gUnusedSwitch23;
+extern s16 gUnusedTitle;
 void exitGameTask(void);
 void clearSwitches(void);
 
@@ -69,15 +69,15 @@ INCLUDE_SDATA("asm/dh1/nonmatchings/ui/title", gCdFiles);
 
 INCLUDE_SDATA("asm/dh1/nonmatchings/ui/title", gLoadingText);
 
-INCLUDE_SDATA("asm/dh1/nonmatchings/ui/title", D_800A2C18);
+INCLUDE_SDATA("asm/dh1/nonmatchings/ui/title", gLogoUnusedRot);
 
-INCLUDE_SDATA("asm/dh1/nonmatchings/ui/title", D_800A2C20);
+INCLUDE_SDATA("asm/dh1/nonmatchings/ui/title", gLogoViewOffset);
 
-INCLUDE_SDATA("asm/dh1/nonmatchings/ui/title", D_800A2C28);
+INCLUDE_SDATA("asm/dh1/nonmatchings/ui/title", gLogoViewOrigin);
 
-INCLUDE_SDATA("asm/dh1/nonmatchings/ui/title", D_800A2C30);
+INCLUDE_SDATA("asm/dh1/nonmatchings/ui/title", gLogoUnusedEnd);
 
-INCLUDE_SDATA("asm/dh1/nonmatchings/ui/title", D_800A2C38);
+INCLUDE_SDATA("asm/dh1/nonmatchings/ui/title", gLogoUnusedColor);
 
 void titleTask(void) {
     MenuScreen *data = (MenuScreen *)gCurTask->vals;
@@ -178,7 +178,7 @@ void createTitle(void) {
         data->page = gTitleMenu;
     }
     resetMenu(data);
-    D_801F97BC = 0;
+    gUnusedTitle = 0;
     data->timer = 600;
     if (gGameMode == 13) {
         gSwirlsDone = 0;
@@ -414,10 +414,10 @@ void clearSwitches(void) {
     gDrawActorBoxes = 0;
     gDrawBlastBoxes = 0;
     gDrawPathNodes = 0;
-    D_801C1EE4 = 0;
-    D_801C1EE6 = 0;
+    gUnusedSwitch8 = 0;
+    gUnusedSwitch9 = 0;
     gSoundTestId = 0;
-    D_801C1EEA = 0;
+    gUnusedSwitch11 = 0;
     gSoundTestPitch = 0;
     gFrameStep = 0;
     gCheatFat = 0;
@@ -428,7 +428,7 @@ void clearSwitches(void) {
     gCheatNoisyObjects = 0;
     gCheatAltPad = 0;
     gDrawSkeletons = 0;
-    D_801C1F02 = 0;
+    gUnusedSwitch23 = 0;
 }
 
 MATRIX *setViewRotation3(SVECTOR *rot, MATRIX *m) {
@@ -538,12 +538,12 @@ void logoFlyTask(void) {
 
 void logoFadeTask(void) {
     LogoScene *d = (LogoScene *)gCurTask->vals;
-    SVECTOR rot = D_800A2C18;
-    SVECTOR v = D_800A2C20;
-    SVECTOR base = D_800A2C28;
+    SVECTOR rot = gLogoUnusedRot;
+    SVECTOR v = gLogoViewOffset;
+    SVECTOR base = gLogoViewOrigin;
     ModelPos arg;
     SVECTOR unused;
-    SVECTOR end = D_800A2C30;
+    SVECTOR end = gLogoUnusedEnd;
 
     SetGeomScreen(0x200);
     gCameraRot.vz = 0;
@@ -568,17 +568,17 @@ void logoFadeTask(void) {
     SetGeomScreen(0x100);
 }
 
-extern CVECTOR D_800A2C38;
+extern CVECTOR gLogoUnusedColor;
 
 void logoTask(void) {
     LogoScene *d = (LogoScene *)gCurTask->vals;
-    SVECTOR rot = D_800A2C18;
-    SVECTOR v = D_800A2C20;
-    SVECTOR base = D_800A2C28;
+    SVECTOR rot = gLogoUnusedRot;
+    SVECTOR v = gLogoViewOffset;
+    SVECTOR base = gLogoViewOrigin;
     ModelPos arg;
     SVECTOR unused;
-    SVECTOR end = D_800A2C30;
-    CVECTOR col = D_800A2C38;
+    SVECTOR end = gLogoUnusedEnd;
+    CVECTOR col = gLogoUnusedColor;
     s16 t;
 
     SetGeomScreen(0x200);
@@ -641,7 +641,7 @@ typedef struct {
     u16 tpage2;
     u8 u5, v5;
     u16 tpage3;
-    u8 unk28[0x14]; /* only written */
+    u8 pad28[0x14];
 } EnvMapTex;
 extern EnvMapTex gTitleTextures[8];
 

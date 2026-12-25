@@ -38,29 +38,6 @@ void updateViewMatrix(void) {
     SetTransMatrix(&gViewMatrix);
 }
 
-typedef struct {
-    SVECTOR pos;
-    SVECTOR rot;
-    SVECTOR targetPos;
-    SVECTOR targetRot;
-    s16 unk20;
-    s16 blend; /* 0x1000 jumps straight to the target */
-} CameraState;
-
-/* The camera's task data. It starts like a character's object, because it
- * copies the position, rotation and speed of the character it follows. */
-typedef struct {
-    SVECTOR pos;
-    u8 pad8[8];
-    SVECTOR rot;
-    u8 pad18[0x34];
-    s16 sideSpeed;
-    s16 unk4E; /* only written */
-    s16 forwardSpeed;
-    u8 pad52[0xC2];
-    CameraState cam;
-} CameraObj;
-
 void cameraTask(void) {
     CameraObj *target = (CameraObj *)gActors[gCameraTarget];
     CameraObj *obj = (CameraObj *)gCurTask->vals;
@@ -73,7 +50,7 @@ void cameraTask(void) {
 
     if (gCameraFollows == 0) {
         target = obj;
-        target->cam.unk20 = 0;
+        target->cam.phase = 0;
     }
     while (target == NULL) {
         if (++gCameraTarget >= 0x80) {
@@ -87,9 +64,9 @@ void cameraTask(void) {
     obj->rot.vx = target->rot.vx;
     obj->rot.vy = target->rot.vy;
     obj->rot.vz = target->rot.vz;
-    obj->sideSpeed = target->sideSpeed;
-    obj->unk4E = target->unk4E;
-    obj->forwardSpeed = target->forwardSpeed;
+    obj->localVel.vx = target->localVel.vx;
+    obj->localVel.vy = target->localVel.vy;
+    obj->localVel.vz = target->localVel.vz;
 
     p3120 = &gCameraTargetRoll;
     *p3120 = -target->rot.vz;
@@ -109,9 +86,9 @@ void cameraTask(void) {
     gCameraRot.vz = lerp12(gCameraRot.vz, (*p3120), 0x200);
     gCameraRot.vy = cam->rot.vy;
     gCameraRot.vy %= 0x1000;
-    cam->unk20 += 8;
-    if (cam->unk20 >= 0x800) {
-        cam->unk20 -= 0x1000;
+    cam->phase += 8;
+    if (cam->phase >= 0x800) {
+        cam->phase -= 0x1000;
     }
 
     rotMatrixYZX(&gCameraRot, &gViewMatrix);
@@ -153,9 +130,9 @@ void createCamera(void) {
     p->rot.vx = 0;
     p->rot.vy = ((SpawnTrigger *)gSpawnTriggers)[i].dir;
     p->rot.vz = 0;
-    p->sideSpeed = 0;
-    p->unk4E = 0;
-    p->forwardSpeed = 0;
+    p->localVel.vx = 0;
+    p->localVel.vy = 0;
+    p->localVel.vz = 0;
     p->cam.pos.vx = p->pos.vx;
     p->cam.pos.vy = p->pos.vy;
     p->cam.pos.vz = p->pos.vz;
@@ -168,7 +145,7 @@ void createCamera(void) {
     p->cam.targetRot.vx = 0;
     p->cam.targetRot.vy = 0;
     p->cam.targetRot.vz = 0;
-    p->cam.unk20 = 0;
+    p->cam.phase = 0;
     p->cam.blend = 0x400;
     gCameraRot.vx = 0x140;
     gCameraRot.vy = 0;

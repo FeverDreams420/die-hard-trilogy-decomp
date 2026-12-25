@@ -160,16 +160,7 @@ void drawTimesSign(u8 *c0, u8 *c1) {
     gNextPrim = p;
 }
 
-/* A texture entry: 44 bytes, clut at +2 and tpage at +6. */
-typedef struct {
-    u16 unk0; /* only written */
-    u16 clut;
-    u16 unk4;
-    u16 tpage;
-    u8 pad8[0x24];
-} TexEntry;
-
-#define TEX ((TexEntry *)gTexInfo)
+#define TEX ((TexInfo *)gTexInfo)
 
 #define HUD_STEP 0 /* debug: hold each frame until a pad button is pressed */
 

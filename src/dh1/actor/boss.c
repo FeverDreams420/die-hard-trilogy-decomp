@@ -34,8 +34,8 @@
 
 extern VECTOR gRotorScale;
 extern SVECTOR gRotorOffset;
-extern SVECTOR D_800A2BF8;
-extern SVECTOR D_800A2C00;
+extern SVECTOR gHelicopterUnusedVec;
+extern SVECTOR gHelicopterOrigin;
 extern s16 gCameraOffsetZ;
 extern u8 *gModel78;
 extern struct Task *gHelicopterActorTask;
@@ -724,9 +724,9 @@ void createGuards(Actor *parent, s16 anim, s16 f2, s16 f4, s16 f102) {
         obj->rot.vx = 0;
         obj->rot.vy = parent->rot.vy;
         obj->rot.vz = 0;
-        obj->unk18.vx = 0;
-        obj->unk18.vy = 0;
-        obj->unk18.vz = 0;
+        obj->rotVel.vx = 0;
+        obj->rotVel.vy = 0;
+        obj->rotVel.vz = 0;
         obj->localVel.vx = 0;
         obj->localVel.vy = 0;
         obj->localVel.vz = 0;
@@ -1115,7 +1115,7 @@ void transformPointRot(SVECTOR *rot, SVECTOR *v, SVECTOR *base, SVECTOR *out) {
 typedef struct {
     VECTOR pos; /* in 1/256 units */
     SVECTOR target;
-    SVECTOR unk18;
+    SVECTOR boxRot; /* copied to body and tail, but never set */
     SVECTOR rot;
     SVECTOR heading;
     SVECTOR vel;
@@ -1136,7 +1136,7 @@ typedef struct {
     s16 turnRate;
     s16 roll;
     s16 rollRate;
-    s16 unk118; /* only written */
+    s16 waitTimer; /* only written */
     s16 state; /* 0 title screen, 1 flies in, 2 lands, 3 waits, 4 flies off */
     s16 pointsLeft; /* title screen: path points before the next screen */
     u16 textTimer;
@@ -1182,8 +1182,8 @@ void helicopterTask(void) {
     Helicopter *obj = (Helicopter *)gCurTask->vals;
     Actor *model = obj->actor;
     SVECTOR off = gRotorOffset;
-    SVECTOR unused = D_800A2BF8;
-    SVECTOR base = D_800A2C00;
+    SVECTOR unused = gHelicopterUnusedVec;
+    SVECTOR base = gHelicopterOrigin;
     SVECTOR mv;
     SVECTOR tgt;
     SVECTOR out;
@@ -1286,7 +1286,7 @@ void helicopterTask(void) {
     case 2:
         if (dist < 0x80) {
             obj->state = 3;
-            obj->unk118 = 500;
+            obj->waitTimer = 500;
         } else {
             obj->vel.vz = stepTowards(obj->vel.vz, 0x800, 0x100);
             transformPoint(&obj->heading, &obj->vel, &base, &mv);
@@ -1296,7 +1296,7 @@ void helicopterTask(void) {
         break;
     case 3:
         if (gHostagesFreed == 0 && gHostagesLeft == 0) {
-            obj->unk118 = 0;
+            obj->waitTimer = 0;
             obj->state = 4;
             obj->pathIndex--;
             getPathNodePos(obj->path[obj->pathIndex], &obj->target);
@@ -1382,9 +1382,9 @@ INCLUDE_RODATA("asm/dh1/nonmatchings/actor/boss", gRotorScale);
 
 INCLUDE_SDATA("asm/dh1/nonmatchings/actor/boss", gRotorOffset);
 
-INCLUDE_SDATA("asm/dh1/nonmatchings/actor/boss", D_800A2BF8);
+INCLUDE_SDATA("asm/dh1/nonmatchings/actor/boss", gHelicopterUnusedVec);
 
-INCLUDE_SDATA("asm/dh1/nonmatchings/actor/boss", D_800A2C00);
+INCLUDE_SDATA("asm/dh1/nonmatchings/actor/boss", gHelicopterOrigin);
 
 typedef struct {
     u8 pad0[0xC];
@@ -1392,7 +1392,7 @@ typedef struct {
 } HelicopterSpawn;
 
 void createHelicopter(HelicopterSpawn *arg) {
-    PlayerPlan *ps = &((Actor *)gCameraTask->vals)->plan.player;
+    CameraState *cam = &((CameraObj *)gCameraTask->vals)->cam;
     struct Task *task;
     Helicopter *d;
     Actor *e;
@@ -1467,7 +1467,7 @@ void createHelicopter(HelicopterSpawn *arg) {
         gFlybyActive = -1;
         gCameraOffsetZ = 0x600;
         gCameraTarget = e->slot;
-        ps->unk22 = 0x100;
+        cam->blend = 0x100;
     } else {
         d->state = 1;
     }
@@ -1475,7 +1475,7 @@ void createHelicopter(HelicopterSpawn *arg) {
     d->body.y = d->pos.vy + 0x100;
     d->body.z = d->pos.vz;
     d->body.rot.vx = 0;
-    d->body.rot.vy = d->unk18.vy;
+    d->body.rot.vy = d->boxRot.vy;
     d->body.rot.vz = 0;
     d->body.damage = 0;
     d->body.hit = 0;
@@ -1486,7 +1486,7 @@ void createHelicopter(HelicopterSpawn *arg) {
     d->tail.y = d->pos.vy + 0x100;
     d->tail.z = d->pos.vz;
     d->tail.rot.vx = 0;
-    d->tail.rot.vy = d->unk18.vy;
+    d->tail.rot.vy = d->boxRot.vy;
     d->tail.rot.vz = 0;
     d->tail.damage = 0;
     d->tail.hit = 0;

@@ -42,7 +42,7 @@ extern s16 gEnemiesKilled;
 extern s16 gFloorHostagesKilled;
 extern s16 gActorCount;
 extern s16 gHostageAimersLeft;
-extern s16 D_800A3324;
+extern s16 gUnusedSpawner;
 extern s16 gHostageAimersKilled;
 extern struct Task *gBodyListTask;
 void bodyListTask(void);
@@ -52,8 +52,6 @@ s16 startSpawnGroup();
 INCLUDE_DATA("asm/dh1/nonmatchings/actor/spawn", gSpawnFuncs);
 
 INCLUDE_DATA("asm/dh1/nonmatchings/actor/spawn", gFormations);
-
-INCLUDE_DATA("asm/dh1/nonmatchings/actor/spawn", D_800807D8);
 
 INCLUDE_DATA("asm/dh1/nonmatchings/actor/spawn", gKindTasks);
 
@@ -212,7 +210,7 @@ void createSpawner(void) {
     gActorCount = 0;
     gEnemiesLeft = 0;
     gEnemiesKilled = 0;
-    D_800A3324 = 0;
+    gUnusedSpawner = 0;
     gHostagesLeft = 0;
     gFloorHostagesKilled = 0;
     gFloorHostagesFreed = 0;
@@ -753,9 +751,9 @@ void spawnGroup(void) {
         obj->rot.vx = 0;
         obj->rot.vy = d->rot[i].vy;
         obj->rot.vz = 0;
-        obj->unk18.vx = 0;
-        obj->unk18.vy = 0;
-        obj->unk18.vz = 0;
+        obj->rotVel.vx = 0;
+        obj->rotVel.vy = 0;
+        obj->rotVel.vz = 0;
         obj->localVel.vx = 0;
         obj->localVel.vy = 0;
         obj->localVel.vz = 0;

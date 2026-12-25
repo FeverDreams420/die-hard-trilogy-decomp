@@ -15,7 +15,7 @@
 typedef struct {
     u16 prevId;
     u16 id;
-    s16 unk4;
+    s16 unk4; /* only written */
     s16 speed;
     u32 prevTime;
     u32 time;
@@ -140,7 +140,7 @@ typedef struct {
 typedef struct {
     u16 route;
     s16 unk2; /* only written */
-    s16 unk4;
+    s16 unk4; /* only written */
     u8 pad6[8];
     s16 wait;
     s16 state; /* 0 travels, 1 closes in, 2 attacks, 3 turns to a noise */
@@ -185,9 +185,7 @@ typedef struct {
     s16 canReload;
     s16 reloadTimer;
     s16 reloading;
-    u8 pad10[0x12];
-    s16 unk22; /* only written */
-    u8 pad24[0x1A];
+    u8 pad10[0x2E];
     s16 blinkTimer; /* after losing a life: blinks, enemies ignore it */
 } PlayerPlan;
 
@@ -197,7 +195,7 @@ typedef struct Actor {
     SVECTOR pos;
     SVECTOR prevPos;
     SVECTOR rot;
-    SVECTOR unk18;
+    SVECTOR rotVel; /* guess: only cleared */
     SVECTOR targetRot;
     s16 kind;
     u8 pad2A[2];
@@ -305,7 +303,7 @@ typedef struct {
     s16 state; /* 1 swings, 5 stays open */
     s16 dir;
     s16 angle;
-    s16 unk6;
+    s16 unk6; /* only written */
     s16 startState;
     s16 startDir;
     s16 startAngle;

@@ -28,16 +28,16 @@ extern volatile u16 gPad2Mapped;
 s16 drawCharacter(void *obj, void *model, s16 fade, s32 shadow, Anim *animp);
 #endif
 
-INCLUDE_SDATA("asm/dh1/nonmatchings/actor/character", D_800A2A80);
+INCLUDE_SDATA("asm/dh1/nonmatchings/actor/character", gPadTaskUnusedVec);
 
 typedef struct {
     s16 v[3];
 } Offset3;
-extern Offset3 D_800A2A80;
+extern Offset3 gPadTaskUnusedVec;
 
 void padTask(void) {
     s16 config = 0;
-    Offset3 unused = D_800A2A80;
+    Offset3 unused = gPadTaskUnusedVec;
 
     if (gGameMode == 11) {
         config = gSaveData->players[gSaveData->currentPlayer].padConfig;

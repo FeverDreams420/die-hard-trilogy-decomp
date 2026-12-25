@@ -49,7 +49,7 @@ extern s16 gRadarFixed;
 extern s16 gViewScale;
 extern s16 gFogStart;
 extern u16 gActionActive;
-extern s16 D_800A2A26;
+extern s16 gUnusedLevelStart;
 extern u8 gColorWhite[];
 extern u8 gColorGrey[];
 extern u8 gColorGreen[];

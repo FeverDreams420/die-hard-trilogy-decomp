@@ -241,7 +241,7 @@ void quitFromMenu(MenuScreen *obj, s32 unused) {
     gPauseResult = 2;
 }
 
-void func_800550D0(void) {
+void menuStub(void) {
 }
 
 void drawSlider(s16 t, s32 y) {
@@ -502,7 +502,7 @@ void flipMenuFrame(void) {
     PutDrawEnv(&gFrameBuffers[gFrameIndex].draw);
 }
 
-void func_80055EE0(void) {
+void menuFrameStub(void) {
     u8 unused[24];
 }
 
@@ -699,7 +699,7 @@ void pauseInitTask(void) {
     gCurTask->b = 0xFF;
     d->unk30 = -1;
     d->holdTimer = 0;
-    D_800A33AC = 0;
+    gUnusedPause = 0;
     gPauseResult = 0;
     gMenuPage1 = gPauseMenu;
     gMenuPage3 = gQuitMenu;

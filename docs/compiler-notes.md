@@ -311,7 +311,7 @@ Patterns that turned a near-miss into a match. Each names the DH1 function where
 | `j join` with the value set in the delay slot, store at the join | Identical stores in both branches (`if (c) p->f = 2; else p->f = -2;`); GCC cross-jumps the tails. A preset variable gives `li` before the branch instead (0x8003516C, 0x800403C8) |
 | A field compared and then used is reloaded (`lh` twice) | Put a store to the same struct between them in the source (`obj->a = 1; n = obj->b * 18;`); the scheduler moves the store down (0x8005F1F0) |
 | `lhu` + `sll 16`/`sra 16` on a global, or two reloads after `x--` | The global is `volatile`; `x--;` as a statement then `if (x == 0)` gives the double reload (0x8003E4E8) |
-| `lwl`/`lwr` copy of 8 bytes into a local | `RECT r = D_800A2B14;` / `SVECTOR v = gBloodSprayVel;` from a `.data` global (2-byte alignment); from rodata (0x8007..., 0x8008...) it is an initializer and needs the rodata split (0x80052E88, 0x8005A42C) |
+| `lwl`/`lwr` copy of 8 bytes into a local | `RECT r = gTransitionUnusedRect;` / `SVECTOR v = gBloodSprayVel;` from a `.data` global (2-byte alignment); from rodata (0x8007..., 0x8008...) it is an initializer and needs the rodata split (0x80052E88, 0x8005A42C) |
 | Parameter copied to its saved register late, after other stores | Copy it into a local just before first use (`file = arg1;`) (0x8003E77C, 0x8005A42C) |
 | `(u16)v >> 8` as `sll 16`/`srl 24` from the sign-extended value | `s16 v = p->f; hi = (v >> 8) & 0xFF;` (0x800689BC) |
 | Store order wrong in a block of independent stores | Try every order of the few statements involved; a small script finds it in minutes (0x8006937C, 0x80052E88) |
@@ -473,7 +473,7 @@ Patterns that turned a near-miss into a match. Each names the DH1 function where
 | `addu v1,v0,v1` operand order with a `- 2` folded the wrong way | `randRange(4) + (s16)(obj->unkE6 - 2)` stops GCC reassociating the constant (0x8004566C) |
 | Fields of `obj+0x114` (or `+0x2C`) read through a saved register | A sub-struct pointer set at the top, `route = &obj->plan.patrol;`; keep the fields the original reads off `obj` as `obj->...` (0x8004566C, 0x80046030, 0x8003614C, 0x8005B6AC) |
 | Two `func_80042538` calls where ours has three | Each case ends `f(...); break;` and the shared case comes last in the `switch`, so GCC cross-jumps the tails (0x8003614C) |
-| `move a0,s0` in an empty callee's delay slot | The callee takes the object: `void func_8005CA3C(Actor *obj) {}` (0x8005D1B4) |
+| `move a0,s0` in an empty callee's delay slot | The callee takes the object: `void playerState3(Actor *obj) {}` (0x8005D1B4) |
 | `step = (a << 12) / b` result in a saved register, then moved to `a2` | `step = ...; step = lerp12(x, 1, step);`, one `s32` variable (0x8003A8A4) |
 | A 16-byte gap between two stack locals | The first one is a `VECTOR` (passed with a cast) or an unused `VECTOR` follows it (0x8003B04C, 0x8004566C) |
 | A function whose table comes from C after a C-owned initializer lands 4 bytes early | The original pads the table to 8 bytes; needs the file split (NON_MATCHING 0x8005D1B4) |

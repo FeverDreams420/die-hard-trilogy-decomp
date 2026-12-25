@@ -18,7 +18,7 @@ typedef struct {
     Anim anim[6];
     s16 walk[6];
     s16 state[6];
-    s16 unk1F8[6]; /* only written */
+    s16 knockPhase[6]; /* only written */
     s16 unk204; /* only written */
     s16 unk206; /* only written */
     u8 pad208[2];

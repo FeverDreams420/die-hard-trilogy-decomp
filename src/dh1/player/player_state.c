@@ -21,11 +21,11 @@
 #include "dh1/ui/menu.h"
 #include "dh1/ui/title.h"
 
-extern s32 D_800A2EE0;
-extern s32 D_800A3034;
+extern s32 gUnusedPlayer0;
+extern s32 gUnusedPlayer1;
 void createBloodPool(SVECTOR *pos, s16 size);
 
-void func_8005CD64(Actor *obj) {
+void playerStartPressed(Actor *obj) {
 }
 
 void damagePlayer(Actor *obj) {
@@ -184,7 +184,7 @@ void playerTask(void) {
         nextGrenadeType(obj);
     }
     if (gPadPressed[0] & 0x800) {
-        func_8005CD64(obj);
+        playerStartPressed(obj);
     }
     switch (obj->state) {
     case 0:
@@ -197,7 +197,7 @@ void playerTask(void) {
         playerStepRight(obj);
         break;
     case 3:
-        func_8005CA3C(obj);
+        playerState3(obj);
         break;
     case 4:
         playerJump(obj);
@@ -288,8 +288,8 @@ void playerInitTask(void) {
     s32 params[6];
 
     gPlayerAnimDone = 0;
-    D_800A2EE0 = 0;
-    D_800A3034 = 0;
+    gUnusedPlayer0 = 0;
+    gUnusedPlayer1 = 0;
     obj->plan.player.safeTimer = 0;
     obj->state = 0;
     obj->anim.speed = 0;

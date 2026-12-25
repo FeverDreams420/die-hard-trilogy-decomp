@@ -33,7 +33,7 @@ extern unsigned short gTempPalette[16];
 
 void resetCdDrive(void);
 void *getPackEntry(void *, s16);
-void func_8003E474(void);
+void cdInitStub(void);
 void loadFileTask(void);
 void startFileLoad(void *, s32);
 void loadLevelTask(void);

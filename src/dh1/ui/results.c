@@ -88,7 +88,7 @@ void resultsRowTask(void) {
                 obj->rot[i].vx = stepTowards(obj->rot[i].vx, -0x400, 0x10);
                 obj->rot[i].vy = stepAngleTowards(obj->rot[i].vy, 0, 0x10);
                 obj->rot[i].vz += 0x40;
-                obj->unk1F8[i] += 0x20;
+                obj->knockPhase[i] += 0x20;
                 t = 0x1000;
                 obj->vel[i].vy -= 6;
                 if (obj->pos[i].vy < 0) {
@@ -144,7 +144,7 @@ void initResultsMan(ResultsRow *obj, s16 idx, s16 look) {
     obj->rot[idx].vz = 0;
     obj->state[idx] = 0;
     obj->walk[idx] = randRange(0x800);
-    obj->unk1F8[idx] = 0;
+    obj->knockPhase[idx] = 0;
     transformPoint(&obj->rot[idx], &v, &obj->pos[idx], &obj->start[idx]);
     initAnim(&obj->anim[idx]);
     setAnimLook(&obj->anim[idx], look);
@@ -231,7 +231,7 @@ void resultsEndTask(void) {
     }
 }
 
-void func_8005ED94(void) {
+void resultsStub(void) {
 }
 
 extern Color4 gMultiplierTop;
@@ -334,7 +334,7 @@ void knockDownMan(ResultsScreen *obj) {
             params[5] = 0;
             playSound(params);
             sub->state[idx] = 3;
-            sub->unk1F8[idx] = 0x800;
+            sub->knockPhase[idx] = 0x800;
             sub->vel[idx].vx = randRange(0x40) - 0x20;
             sub->vel[idx].vz = randRange(0x40) - 0x20;
             sub->vel[idx].vy = 0xC0;
@@ -747,14 +747,14 @@ typedef struct {
     s16 dist[16];
     s16 angle[16];
     s16 speed[16];
-    s16 unk68[16]; /* only written */
+    s16 drift[16]; /* only written */
     s16 size[16];
     s16 grow[16];
     s16 rot[16];
     s16 spin[16];
     s16 time;
     s16 pad10A;
-    s16 unk10C; /* only written */
+    s16 time2; /* like time; only written */
     u8 pad10E[0xA];
     s16 vx;
     s16 pad11A;
@@ -782,7 +782,7 @@ void smokePuffTask(void) {
     s32 y;
     s16 i;
 
-    obj->unk10C += 0x20;
+    obj->time2 += 0x20;
     SetRotMatrix(&gViewMatrix);
     end -= 0x320;
     SetTransMatrix(&gViewMatrix);
@@ -868,7 +868,7 @@ void createSmokePuff(SVECTOR *pos, s16 angle, s16 speed) {
     if (t != NULL) {
         d = (SmokePuff *)t->vals;
         d->time = 0;
-        d->unk10C = 0x140;
+        d->time2 = 0x140;
         d->vx = (gSinTable[angle & 0xFFF] * speed) >> 12;
         d->vz = (gSinTable[(u16)(angle + 0x400) & 0xFFF] * speed) >> 12;
         d->pos.vx = pos->vx;
@@ -881,7 +881,7 @@ void createSmokePuff(SVECTOR *pos, s16 angle, s16 speed) {
             d->rot[i] = randRange(0x1000);
             d->spin[i] = randRange(0x40) - 0x20;
             d->speed[i] = randRange(4) + 6;
-            d->unk68[i] = randRange(0x40) - 0x20;
+            d->drift[i] = randRange(0x40) - 0x20;
             d->size[i] = randRange(0x30) + 0x20;
             d->grow[i] = randRange(2) + 1;
         } while (i--);

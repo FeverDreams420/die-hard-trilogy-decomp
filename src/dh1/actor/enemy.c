@@ -1507,7 +1507,7 @@ void lookoutInitTask(void) {
     gCurTask->func = lookoutTask;
 }
 
-void func_80047314(void) {
+void resetLookout(void) {
     Actor *obj = (Actor *)gCurTask->vals;
     SVECTOR unused[2];
 

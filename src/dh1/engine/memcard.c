@@ -83,39 +83,39 @@ INCLUDE_DATA("asm/dh1/nonmatchings/engine/memcard", gCardUnformattedMenu);
 
 INCLUDE_DATA("asm/dh1/nonmatchings/engine/memcard", gOverwriteMenu);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/engine/memcard", D_8008B288);
+INCLUDE_DATA("asm/dh1/nonmatchings/engine/memcard", gReceptionText);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/engine/memcard", D_8008B294);
+INCLUDE_DATA("asm/dh1/nonmatchings/engine/memcard", gConstruction1Text);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/engine/memcard", D_8008B2A4);
+INCLUDE_DATA("asm/dh1/nonmatchings/engine/memcard", gConstruction2Text);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/engine/memcard", D_8008B2B4);
+INCLUDE_DATA("asm/dh1/nonmatchings/engine/memcard", gConstruction3Text);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/engine/memcard", D_8008B2C4);
+INCLUDE_DATA("asm/dh1/nonmatchings/engine/memcard", gOffice1Text);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/engine/memcard", D_8008B2D0);
+INCLUDE_DATA("asm/dh1/nonmatchings/engine/memcard", gOffice2Text);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/engine/memcard", D_8008B2DC);
+INCLUDE_DATA("asm/dh1/nonmatchings/engine/memcard", gOffice3Text);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/engine/memcard", D_8008B2E8);
+INCLUDE_DATA("asm/dh1/nonmatchings/engine/memcard", gOffice4Text);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/engine/memcard", D_8008B2F4);
+INCLUDE_DATA("asm/dh1/nonmatchings/engine/memcard", gMaintenance1Text);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/engine/memcard", D_8008B304);
+INCLUDE_DATA("asm/dh1/nonmatchings/engine/memcard", gMaintenance2Text);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/engine/memcard", D_8008B314);
+INCLUDE_DATA("asm/dh1/nonmatchings/engine/memcard", gMaintenance3Text);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/engine/memcard", D_8008B324);
+INCLUDE_DATA("asm/dh1/nonmatchings/engine/memcard", gComputers1Text);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/engine/memcard", D_8008B330);
+INCLUDE_DATA("asm/dh1/nonmatchings/engine/memcard", gComputers2Text);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/engine/memcard", D_8008B33C);
+INCLUDE_DATA("asm/dh1/nonmatchings/engine/memcard", gComputers3Text);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/engine/memcard", D_8008B348);
+INCLUDE_DATA("asm/dh1/nonmatchings/engine/memcard", gExecutive1Text);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/engine/memcard", D_8008B354);
+INCLUDE_DATA("asm/dh1/nonmatchings/engine/memcard", gExecutive2Text);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/engine/memcard", D_8008B360);
+INCLUDE_DATA("asm/dh1/nonmatchings/engine/memcard", gBallroomText);
 
 INCLUDE_DATA("asm/dh1/nonmatchings/engine/memcard", gExtraLifeText);
 
@@ -527,21 +527,21 @@ INCLUDE_SDATA("asm/dh1/nonmatchings/engine/memcard", gCardDevice0);
 
 INCLUDE_SDATA("asm/dh1/nonmatchings/engine/memcard", gCardDevice1);
 
-INCLUDE_SDATA("asm/dh1/nonmatchings/engine/memcard", D_800A2C54);
+INCLUDE_SDATA("asm/dh1/nonmatchings/engine/memcard", gGarageText);
 
-INCLUDE_SDATA("asm/dh1/nonmatchings/engine/memcard", D_800A2C5C);
+INCLUDE_SDATA("asm/dh1/nonmatchings/engine/memcard", gBonus1Text);
 
-INCLUDE_SDATA("asm/dh1/nonmatchings/engine/memcard", D_800A2C64);
+INCLUDE_SDATA("asm/dh1/nonmatchings/engine/memcard", gBonus2Text);
 
-INCLUDE_SDATA("asm/dh1/nonmatchings/engine/memcard", D_800A2C6C);
+INCLUDE_SDATA("asm/dh1/nonmatchings/engine/memcard", gBonus3Text);
 
-INCLUDE_SDATA("asm/dh1/nonmatchings/engine/memcard", D_800A2C74);
+INCLUDE_SDATA("asm/dh1/nonmatchings/engine/memcard", gBonus4Text);
 
-INCLUDE_SDATA("asm/dh1/nonmatchings/engine/memcard", D_800A2C7C);
+INCLUDE_SDATA("asm/dh1/nonmatchings/engine/memcard", gBonus5Text);
 
-INCLUDE_SDATA("asm/dh1/nonmatchings/engine/memcard", D_800A2C84);
+INCLUDE_SDATA("asm/dh1/nonmatchings/engine/memcard", gVaultText);
 
-INCLUDE_SDATA("asm/dh1/nonmatchings/engine/memcard", D_800A2C8C);
+INCLUDE_SDATA("asm/dh1/nonmatchings/engine/memcard", gSecretText);
 
 long isCardFormatted(s16 chan) {
     unsigned char buf[128];

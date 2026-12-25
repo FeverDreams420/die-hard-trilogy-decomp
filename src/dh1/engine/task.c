@@ -5,9 +5,9 @@
 #include "dh1/engine/task.h"
 #include "dh1/main.h"
 
-extern s16 D_800A3294;
-extern s16 D_800A32BC;
-extern s16 D_800A33CC;
+extern s16 gUnusedBoot0;
+extern s16 gUnusedBoot2;
+extern s16 gUnusedBoot1;
 s32 allocTaskMem(s16);
 
 typedef struct {
@@ -165,16 +165,16 @@ void runTasks(void) {
     gCurTask->r = 0xFF;
     gCurTask->g = 0xFF;
     gCurTask->b = 0;
-    D_800A3414 = 0;
-    D_800A2F34 = 0;
-    D_800A3454 = 0;
-    D_800A3294 = 0;
-    D_800A33CC = 0;
-    D_800A32BC = 0;
+    gUnusedInit0 = 0;
+    gUnusedInit1 = 0;
+    gUnusedInit2 = 0;
+    gUnusedBoot0 = 0;
+    gUnusedBoot1 = 0;
+    gUnusedBoot2 = 0;
     gCurTask->func = titleInitTask;
     for (;;) {
         gCurTask->func();
-        D_800A3014 += 5;
+        gTaskBarPos += 5;
         gCurTask = gCurTask->next;
     }
 }

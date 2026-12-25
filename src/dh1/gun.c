@@ -24,46 +24,46 @@ typedef struct GunIntRP {
     struct GunIntRP *next;
     s32 (*func2)(void);
     s32 (*func1)(void);
-    s32 unk;
+    s32 unused;
 } GunIntRP;
 
-extern volatile SioPort *D_8007C230;
-extern volatile u32 *D_8007C234; /* [0]: I_STAT, [1]: I_MASK */
-extern volatile u32 *D_8007C23C; /* timer 0 mode */
-extern volatile u32 *D_8007C240; /* timer 0 target */
-extern volatile u32 *D_8007C244; /* timer 1 count */
-extern volatile u16 *D_8007C250; /* 0x1F802030 */
-extern char *D_8007C208;
-extern char D_8007C254[];
+extern volatile SioPort *gPadSio;
+extern volatile u32 *gPadIrq; /* [0]: I_STAT, [1]: I_MASK */
+extern volatile u32 *gPadTimer0Mode; /* timer 0 mode */
+extern volatile u32 *gPadTimer0Target; /* timer 0 target */
+extern volatile u32 *gPadTimer1Count; /* timer 1 count */
+extern volatile u16 *gPadIoIrq; /* 0x1F802030 */
+extern char *gPadVersion;
+extern char gPadVersionFormat[];
 
-extern GunIntRP D_800A2CB4;
-extern s32 D_800A2CAC;
-extern s32 D_800A2CC4;    /* pads are read in the interrupt */
-extern s32 D_800A2CCC;
-extern s32 D_800A2CD0;
-extern u8 *D_800A2CD4[2]; /* receive buffer of each port */
-extern u8 *D_800A2CDC[2]; /* send buffer of each port */
-extern s32 D_800A2CE4[2]; /* receive buffer sizes */
-extern s32 D_800A2CEC[2]; /* send buffer sizes */
-extern s16 *D_800A2D5C;   /* line counts, from read_gun_v */
-extern s16 *D_800A2D60;   /* dot counts, from read_gun_h */
-extern u16 D_800A2D64;    /* timer 1 count at the last read */
-extern s16 D_800A2D66;
-extern u8 *D_800A2D6C[2];
-extern s8 *D_800A2D74[2]; /* sample count of each gun */
-extern s8 D_800A2D7C;     /* selected gun */
-extern s8 D_800A2D7D;
-extern s8 D_800A2D7E;     /* sampling on */
-extern u8 D_800A2D84[];
-extern u8 D_800A2D8A[];
-extern s32 D_800A2D90;    /* machine type from check_machine */
-extern s16 *D_800A321C[2]; /* (line, dot) pairs of each gun */
-extern s32 D_800A2E6C;
-extern s32 D_800A2E70;
-extern s32 D_800A2E78;
-extern s32 D_800A2EF8;
-extern s16 D_800A2DAC[];
-extern s16 D_800A2E0C[];
+extern GunIntRP gPadIntRP;
+extern s32 gPadSlot;
+extern s32 gPadEnabled;    /* pads are read in the interrupt */
+extern s32 gPadUnusedReset;
+extern s32 gPadUnusedInit;
+extern u8 *gPadRecvBuf[2]; /* receive buffer of each port */
+extern u8 *gPadSendBuf[2]; /* send buffer of each port */
+extern s32 gPadRecvSize[2]; /* receive buffer sizes */
+extern s32 gPadSendSize[2]; /* send buffer sizes */
+extern s16 *gGunLines;   /* line counts, from read_gun_v */
+extern s16 *gGunDots;   /* dot counts, from read_gun_h */
+extern u16 gGunLineBase;    /* timer 1 count at the last read */
+extern s16 gGunUnusedInit;
+extern u8 *gGunBuf[2];
+extern s8 *gGunCount[2]; /* sample count of each gun */
+extern s8 gGunSelected;     /* selected gun */
+extern s8 gGunSampled;
+extern s8 gGunEnabled;     /* sampling on */
+extern u8 gGunSend0[];
+extern u8 gGunSend1[];
+extern s32 gGunMachine;    /* machine type from check_machine */
+extern s16 *gGunPos[2]; /* (line, dot) pairs of each gun */
+extern s32 gGunSampleCount;
+extern s32 gGunMode;
+extern s32 gGunMaxSamples;
+extern s32 gPadClearVblank;
+extern s16 gGunDotSamples[];
+extern s16 gGunLineSamples[];
 extern u32 NEWGUN_OBJ_19C[];
 extern u32 NEWGUN_OBJ_328[];
 
@@ -99,14 +99,14 @@ s32 check_machine(void);
 #define BIOS_EXCEPTION_HANDLER (((u32 **)0x674)[6])
 
 s32 GUN_OBJ_0(s32 x) {
-    s32 old = D_800A2EF8;
+    s32 old = gPadClearVblank;
 
-    D_800A2EF8 = x;
+    gPadClearVblank = x;
     return old;
 }
 
 void GUN_OBJ_18(void) {
-    volatile SioPort *sio = D_8007C230;
+    volatile SioPort *sio = gPadSio;
 
     sio->ctrl = 0x40; /* reset */
     sio->baud = 0x88;
@@ -118,7 +118,7 @@ void GUN_OBJ_18(void) {
     sio->ctrl = 0x2002;
     GUN_OBJ_8C(10);
     sio->ctrl = 0;
-    D_800A2CCC = 0;
+    gPadUnusedReset = 0;
 }
 
 void GUN_OBJ_8C(volatile s32 n) {
@@ -153,12 +153,12 @@ s32 GUN_OBJ_C8(s32 port) {
     s8 n;
 
     timeout = 0;
-    recvp = &D_800A2CD4[port];
+    recvp = &gPadRecvBuf[port];
     (*recvp)[0] = 0xFF;
     mask = 0;
     slot = (port == 0) ? 0 : 0x2000;
-    sio = D_8007C230;
-    sendp = &D_800A2CDC[port];
+    sio = gPadSio;
+    sendp = &gPadSendBuf[port];
     sio->ctrl = slot | 2;
     send = *sendp;
     recv = *recvp + 1;
@@ -169,12 +169,12 @@ s32 GUN_OBJ_C8(s32 port) {
     send++;
     GUN_OBJ_8C(40);
     sio->ctrl = slot | 0x1003;
-    D_800A2CAC = slot;
+    gPadSlot = slot;
     while (!(sio->stat & 1)) {
     }
     sio->data = 0x01;
     GUN_OBJ_8C(20);
-    istat = D_8007C234;
+    istat = gPadIrq;
     GUN_START_RECV();
     while (!(sio->stat & 2)) {
     }
@@ -232,7 +232,7 @@ s32 GUN_OBJ_C8(s32 port) {
 
 fail:
     (*recvp)[0] = 0xFF;
-    sio->ctrl = (sendp == &D_800A2CDC[0]) ? 0x2002 : 2;
+    sio->ctrl = (sendp == &gPadSendBuf[0]) ? 0x2002 : 2;
     GUN_OBJ_8C(10);
     sio->ctrl = 0;
     return 0xFFFF;
@@ -247,31 +247,31 @@ void GUN_OBJ_5D0(s32 port) {
     s32 i;
 
     n = _check_gun_flag();
-    *D_800A2D74[port] = n;
+    *gGunCount[port] = n;
     if (n != 0) {
-        for (i = 0; i < *D_800A2D74[port]; i++) {
-            D_800A321C[port][i * 2] = D_800A2D5C[i] - D_800A2D64;
-            D_800A321C[port][i * 2 + 1] = D_800A2D60[i];
+        for (i = 0; i < *gGunCount[port]; i++) {
+            gGunPos[port][i * 2] = gGunLines[i] - gGunLineBase;
+            gGunPos[port][i * 2 + 1] = gGunDots[i];
         }
         _clear_gun_flag();
     }
-    D_800A2D7D = D_800A2D7C;
-    D_8007C234[0] = ~0x400;
-    D_8007C234[1] |= 0x400;
-    D_800A2D64 = *D_8007C244;
+    gGunSampled = gGunSelected;
+    gPadIrq[0] = ~0x400;
+    gPadIrq[1] |= 0x400;
+    gGunLineBase = *gPadTimer1Count;
 }
 
-// The interrupt handler (func2 of D_800A2CB4).
+// The interrupt handler (func2 of gPadIntRP).
 s32 GUN_OBJ_6E4(void) {
-    if (D_800A2CC4) {
+    if (gPadEnabled) {
         GUN_OBJ_C8(0);
         GUN_OBJ_C8(1);
-        if (D_800A2D7E) {
-            GUN_OBJ_5D0(D_800A2D7D);
+        if (gGunEnabled) {
+            GUN_OBJ_5D0(gGunSampled);
         }
     }
-    if (D_800A2EF8) {
-        D_8007C234[0] = ~1;
+    if (gPadClearVblank) {
+        gPadIrq[0] = ~1;
     }
     return 0;
 }
@@ -279,8 +279,8 @@ s32 GUN_OBJ_6E4(void) {
 void ResetGun(void) {
     EnterCriticalSection();
     StopGun();
-    D_8007C234[1] &= ~0x400;
-    D_8007C234[0] &= ~0x400;
+    gPadIrq[1] &= ~0x400;
+    gPadIrq[0] &= ~0x400;
     _ExitGun();
     ExitCriticalSection();
 }
@@ -288,56 +288,56 @@ void ResetGun(void) {
 void InitGun(u8 *buf0, u8 *buf1, s32 max) {
     EnterCriticalSection();
     StopGun();
-    D_800A2D60 = read_gun_h();
-    D_800A2D5C = read_gun_v();
-    D_8007C234[1] &= ~0x400;
-    D_8007C234[0] &= ~0x400;
-    D_800A321C[0] = (s16 *)(buf0 + 2);
-    D_800A321C[1] = (s16 *)(buf1 + 2);
-    D_800A2D6C[0] = buf0;
-    D_800A2D6C[1] = buf1;
-    D_800A2D74[0] = (s8 *)(buf0 + 1);
-    D_800A2D74[1] = (s8 *)(buf1 + 1);
+    gGunDots = read_gun_h();
+    gGunLines = read_gun_v();
+    gPadIrq[1] &= ~0x400;
+    gPadIrq[0] &= ~0x400;
+    gGunPos[0] = (s16 *)(buf0 + 2);
+    gGunPos[1] = (s16 *)(buf1 + 2);
+    gGunBuf[0] = buf0;
+    gGunBuf[1] = buf1;
+    gGunCount[0] = (s8 *)(buf0 + 1);
+    gGunCount[1] = (s8 *)(buf1 + 1);
     _clear_gun_flag();
-    D_800A2D64 = 0;
-    D_800A2D66 = 0;
-    D_800A2D7D = 0;
-    D_800A2D7C = 0;
-    SendPAD(D_800A2D84, 6, D_800A2D8A, 6);
-    D_800A2D90 = check_machine();
-    _InitGun(D_800A2D90, max);
+    gGunLineBase = 0;
+    gGunUnusedInit = 0;
+    gGunSampled = 0;
+    gGunSelected = 0;
+    SendPAD(gGunSend0, 6, gGunSend1, 6);
+    gGunMachine = check_machine();
+    _InitGun(gGunMachine, max);
     StartGun();
-    *D_8007C240 = 1000;
-    *D_8007C23C = 0;
-    *D_8007C23C = 0x43;
+    *gPadTimer0Target = 1000;
+    *gPadTimer0Mode = 0;
+    *gPadTimer0Mode = 0x43;
     ExitCriticalSection();
 }
 
 void StartGun(void) {
-    D_800A2D7E = 1;
+    gGunEnabled = 1;
 }
 
 void StopGun(void) {
-    D_800A2D7E = 0;
+    gGunEnabled = 0;
 }
 
 void SelectGun(s32 port, u8 on) {
-    D_800A2CDC[port][0] = 1;
-    D_800A2CDC[port][1] = on << 4;
+    gPadSendBuf[port][0] = 1;
+    gPadSendBuf[port][1] = on << 4;
     if (on) {
-        D_800A2CDC[~port & 1][1] = 0;
-        D_800A2D7C = port;
+        gPadSendBuf[~port & 1][1] = 0;
+        gGunSelected = port;
     }
 }
 
-// Tells the BIOS whether the interrupt is ours (func1 of D_800A2CB4).
+// Tells the BIOS whether the interrupt is ours (func1 of gPadIntRP).
 s32 GUN_OBJ_970(void) {
-    if (!(D_8007C234[1] & 1) || !(D_8007C234[0] & 1)) {
+    if (!(gPadIrq[1] & 1) || !(gPadIrq[0] & 1)) {
         return 0;
     }
-    if (D_800A2D90 == 2) {
-        D_8007C250[0] = 2;
-        D_8007C250[1] |= 2;
+    if (gGunMachine == 2) {
+        gPadIoIrq[0] = 2;
+        gPadIoIrq[1] |= 2;
     }
     return 1;
 }
@@ -346,23 +346,23 @@ s32 GUN_OBJ_6E4(void);
 s32 GUN_OBJ_970(void);
 
 void GUN_OBJ_9EC(void) {
-    D_800A2CB4.func2 = GUN_OBJ_6E4;
-    D_800A2CB4.func1 = GUN_OBJ_970;
-    D_800A2CB4.next = NULL;
-    D_800A2CB4.unk = 0;
+    gPadIntRP.func2 = GUN_OBJ_6E4;
+    gPadIntRP.func1 = GUN_OBJ_970;
+    gPadIntRP.next = NULL;
+    gPadIntRP.unused = 0;
 }
 
 void GUN_OBJ_9EC(void);
 
 s32 InitPAD(u8 *buf0, s32 len0, u8 *buf1, s32 len1) {
-    printf(D_8007C254, D_8007C208);
-    D_800A2CD0 = 0;
+    printf(gPadVersionFormat, gPadVersion);
+    gPadUnusedInit = 0;
     GUN_OBJ_BBC();
     SendPAD(NULL, 0, NULL, 0);
-    D_800A2CD4[0] = buf0;
-    D_800A2CD4[1] = buf1;
-    D_800A2CE4[0] = len0;
-    D_800A2CE4[1] = len1;
+    gPadRecvBuf[0] = buf0;
+    gPadRecvBuf[1] = buf1;
+    gPadRecvSize[0] = len0;
+    gPadRecvSize[1] = len1;
     bzero(buf0, len0);
     bzero(buf1, len1);
     GUN_OBJ_9EC();
@@ -371,10 +371,10 @@ s32 InitPAD(u8 *buf0, s32 len0, u8 *buf1, s32 len1) {
 }
 
 s32 SendPAD(u8 *buf0, s32 len0, u8 *buf1, s32 len1) {
-    D_800A2CDC[0] = buf0;
-    D_800A2CDC[1] = buf1;
-    D_800A2CEC[0] = len0;
-    D_800A2CEC[1] = len1;
+    gPadSendBuf[0] = buf0;
+    gPadSendBuf[1] = buf1;
+    gPadSendSize[0] = len0;
+    gPadSendSize[1] = len1;
     return 1;
 }
 
@@ -384,10 +384,10 @@ s32 GUN_OBJ_0(s32 x);
 s32 StartPAD(void) {
     GUN_OBJ_18();
     EnterCriticalSection();
-    SysDeqIntRP(1, &D_800A2CB4);
-    SysEnqIntRP(1, &D_800A2CB4);
-    D_8007C234[0] = ~1;
-    D_8007C234[1] |= 1;
+    SysDeqIntRP(1, &gPadIntRP);
+    SysEnqIntRP(1, &gPadIntRP);
+    gPadIrq[0] = ~1;
+    gPadIrq[1] |= 1;
     GUN_OBJ_0(0);
     ChangeClearRCnt(3, 0);
     ExitCriticalSection();
@@ -397,27 +397,27 @@ s32 StartPAD(void) {
 void StopPAD(void) {
     EnterCriticalSection();
     ChangeClearRCnt(3, 1);
-    SysDeqIntRP(1, &D_800A2CB4);
+    SysDeqIntRP(1, &gPadIntRP);
     ExitCriticalSection();
 }
 
 void GUN_OBJ_BAC(void) {
-    D_800A2CC4 = 1;
+    gPadEnabled = 1;
 }
 
 void GUN_OBJ_BBC(void) {
-    D_800A2CC4 = 0;
+    gPadEnabled = 0;
 }
 
 // Hooks the lightpen code into the exception handling: NEWGUN_OBJ_188 goes into the BIOS
 // handler at +0x80, and the vector at 0x80000080 is saved and replaced by NEWGUN_OBJ_2EC.
-// The original keeps its return address in D_800A2E74 and stays in the critical section.
+// The original keeps its return address in gGunSavedRa and stays in the critical section.
 void _InitGun(s32 mode, s32 max) {
     u32 *handler;
     s32 i;
 
-    D_800A2E70 = mode;
-    D_800A2E78 = max;
+    gGunMode = mode;
+    gGunMaxSamples = max;
     EnterCriticalSection();
     handler = BIOS_EXCEPTION_HANDLER;
     for (i = 0; i < 4; i++) {
@@ -455,11 +455,11 @@ void _ExitGun(void) {
 }
 
 s32 _check_gun_flag(void) {
-    return D_800A2E6C;
+    return gGunSampleCount;
 }
 
 void _clear_gun_flag(void) {
-    D_800A2E6C = 0;
+    gGunSampleCount = 0;
 }
 
 // The original is never called: _InitGun copies its four words into the BIOS exception handler.
@@ -477,30 +477,30 @@ u32 NEWGUN_OBJ_19C[3];
 u32 NEWGUN_OBJ_1A8;
 
 s16 *read_gun_v(void) {
-    return D_800A2E0C;
+    return gGunLineSamples;
 }
 
 s16 *read_gun_h(void) {
-    return D_800A2DAC;
+    return gGunDotSamples;
 }
 
-void func_8001E294(void) {
+void gunStub(void) {
 }
 
 // After taking a sample the original returns from the exception itself instead of returning
 // to the BIOS handler.
-extern s32 D_800A2E70;       /* mode passed to _InitGun */
-extern s32 D_800A2E78;       /* samples wanted, passed to _InitGun */
-extern s32 D_800A2E6C;       /* samples taken */
-extern s16 D_800A2DAC[];     /* dot count of each sample */
-extern s16 D_800A2E0C[];     /* line count of each sample */
+extern s32 gGunMode;       /* mode passed to _InitGun */
+extern s32 gGunMaxSamples;       /* samples wanted, passed to _InitGun */
+extern s32 gGunSampleCount;       /* samples taken */
+extern s16 gGunDotSamples[];     /* dot count of each sample */
+extern s16 gGunLineSamples[];     /* line count of each sample */
 extern s32 NEWGUN_OBJ_338[]; /* [0]: dot count latched by NEWGUN_OBJ_2FC */
 
 void NEWGUN_OBJ_1CC(void) {
     s32 n;
     s16 line;
 
-    if (D_800A2E70 != 1) {
+    if (gGunMode != 1) {
         if (!(*(volatile u32 *)0x1F802030 & 2)) {
             return;
         }
@@ -513,14 +513,14 @@ void NEWGUN_OBJ_1CC(void) {
     if (!(*(volatile u32 *)0x1F801074 & 0x400)) { /* I_MASK */
         return;
     }
-    n = D_800A2E6C;
-    D_800A2DAC[n] = NEWGUN_OBJ_338[0];
+    n = gGunSampleCount;
+    gGunDotSamples[n] = NEWGUN_OBJ_338[0];
     do {
         line = *(volatile s16 *)0x1F801110; /* timer 1 count */
     } while (line != *(volatile s16 *)0x1F801110);
-    D_800A2E0C[n] = line;
-    D_800A2E6C = n + 1;
-    if (D_800A2E6C >= D_800A2E78) {
+    gGunLineSamples[n] = line;
+    gGunSampleCount = n + 1;
+    if (gGunSampleCount >= gGunMaxSamples) {
         *(volatile u32 *)0x1F801074 &= ~0x400;
     }
     *(volatile u32 *)0x1F801070 = ~0x400;

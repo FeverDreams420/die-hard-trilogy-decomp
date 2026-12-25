@@ -33,7 +33,7 @@ typedef struct {
     s16 length;
     s16 state;
     s16 wheelRadius;
-    s16 unk2E4; /* only written */
+    s16 letterCount; /* only written */
     s16 introTimer;
     s16 pickedRadius;
     s16 letterTime[26];

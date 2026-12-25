@@ -127,7 +127,7 @@ typedef struct {
 typedef struct {
     s16 step;
     s16 index;
-    s16 unk4;
+    s16 pad4;
     s16 texIndex;
     s16 pageX;
     s16 pageY;

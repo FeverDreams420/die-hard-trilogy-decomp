@@ -40,8 +40,6 @@ void noiseTask(void);
 
 INCLUDE_DATA("asm/dh1/nonmatchings/object/level_object", gShedDefs);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/object/level_object", D_800851C8);
-
 INCLUDE_DATA("asm/dh1/nonmatchings/object/level_object", gShakeAngles);
 s16 drawCharacter(void *obj, void *model, s16 fade, s32 shadow, Anim *animp);
 void createDebris();
@@ -979,8 +977,6 @@ extern u8 *gSpinnerModels[];
 extern u8 *gSolidPropModels[];
 
 INCLUDE_DATA("asm/dh1/nonmatchings/object/level_object", gTableTips);
-
-INCLUDE_DATA("asm/dh1/nonmatchings/object/level_object", D_80085254);
 
 extern void *gTexInfo;
 

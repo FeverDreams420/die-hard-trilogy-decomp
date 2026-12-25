@@ -18,7 +18,7 @@ void playerJump(Actor *obj);
 void playerThrow(Actor *obj);
 void nextGrenadeType(Actor *p);
 void playerHurt(Actor *obj);
-void func_8005CA3C(Actor *obj);
+void playerState3(Actor *obj);
 void playerDying(Actor *obj);
 void playerDead(Actor *obj);
 void playerStand(Actor *obj);

@@ -32,11 +32,6 @@ void shotTask();
 s32 shotHitsStatic(SVECTOR *pos, SVECTOR *d);
 s32 shotHitsDynamic(SVECTOR *pos, SVECTOR *d, s16 kind, s16 damage);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/object/item", D_80080740);
-
-INCLUDE_DATA("asm/dh1/nonmatchings/object/item", D_80080744);
-
-INCLUDE_DATA("asm/dh1/nonmatchings/object/item", D_80080748);
 int abs(int);
 
 INCLUDE_SDATA("asm/dh1/nonmatchings/object/item", gExplosiveWrecks);

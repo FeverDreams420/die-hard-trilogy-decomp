@@ -46,19 +46,19 @@ extern char gBonusLevelText[];
 extern char gRescueText[];
 extern char gDigitsText[];
 extern s32 gMaxPrimBytes;
-extern s32 D_800A2FCC;
+extern s32 gUnusedVblank;
 extern s16 gCdNextTrack;
 extern u32 gCdTrackEnd;
 extern long gVblankEvent;
 extern s16 gCdTrack;
 extern s32 gCommonSoundMem;
 extern u8 *gPadBuffers[];
-extern s16 D_800A33A4;
+extern s16 gUnusedFrame;
 extern s16 gMaxShadedFT4s;
 extern s16 gMaxRawFT4s;
 extern s16 gCdTrackCount;
 extern s16 gCdAudioState;
-extern s16 D_800A3444;
+extern s16 gUnusedStart;
 extern struct Task gTasks[];
 extern s32 gLastTaskNext;
 extern u8 gLevelBuffer[];
@@ -132,7 +132,7 @@ void main(void) {
     VSync(0);
     CdInit();
     CdSetDebug(0);
-    func_8003E474();
+    cdInitStub();
     initCdAudio();
     initFrameBuffers();
     ClearOTagR(gOt0, 0xA00);
@@ -146,7 +146,7 @@ void main(void) {
     StartPAD();
     gSaveData = (SaveData *)0x80011000;
     loadPlayerSave();
-    D_800A3444 = 1;
+    gUnusedStart = 1;
     stage = gSaveData->players[gSaveData->currentPlayer].level;
     gLoadedLevel = -1;
     gGameState.status.lives = 1;
@@ -154,7 +154,7 @@ void main(void) {
     gMoviePlaying = 0;
     gRestoreScreen = 0;
     gLevelDone = 0;
-    D_800A33AC = 0;
+    gUnusedPause = 0;
     gHostagesFreed = 0;
     gHostagesSeen = 0;
     gFadeCharacters = 0;
@@ -201,10 +201,10 @@ u16 gRandSeed0 = 0xF676;
 
 u16 gRandSeed1 = 0x8770;
 s16 gMaxFrameTime = 0;
-s16 D_800A29F2 = 0;
-s16 D_800A29F4 = 3;
+s16 gLevelSelectRow = 0;
+s16 gLevelSelectColumn = 3;
 
-INCLUDE_SDATA("asm/dh1/nonmatchings/main", D_800A29F6);
+INCLUDE_SDATA("asm/dh1/nonmatchings/main", gMainPadding0);
 
 void initFrameBuffers(void) {
     SetDefDispEnv(&gFrameBuffers[0].disp, 0, 0, 0x140, gScreenHeight);
@@ -328,9 +328,9 @@ void initLevel(void) {
     PackedFT4 *p1;
     s16 i;
 
-    D_800A3414 = 0;
-    D_800A2F34 = 0;
-    D_800A3454 = 0;
+    gUnusedInit0 = 0;
+    gUnusedInit1 = 0;
+    gUnusedInit2 = 0;
     gGameComplete = 0;
     gFloorFailed = 0;
     gAlertShoutCount = randRange(2);
@@ -391,10 +391,10 @@ void initLevel(void) {
     for (i = 0; i < 4; i++) {
         gAimSlots[i].used = 0;
     }
-    D_800A2A26 = 0;
+    gUnusedLevelStart = 0;
     gCameraTarget = 0;
     openVblankEvent();
-    D_800A2FCC = 0;
+    gUnusedVblank = 0;
     gVblankCount = 3;
     gNewGame = 0;
     gLoadedLevel = gLevel;
@@ -407,7 +407,7 @@ void initLevel(void) {
 }
 
 void gameTask(void) {
-    D_800A3014 = 12;
+    gTaskBarPos = 12;
     gFrameCount++;
     if (gLevelSelectOn[0] != 0 && (gPadMapped[1] & 0x800)) {
         updateLevelSelect();
@@ -428,7 +428,7 @@ void gameTask(void) {
         flipFrame();
         break;
     case 11:
-        D_800A33A4 = 0;
+        gUnusedFrame = 0;
         drawFrame();
         if (gLevelSelectOn[0] != 0 && gLevel == gLoadedLevel && (gPadMapped[1] & 0x100)) {
             *(s32 *)gCurTask->vals = 0;
@@ -636,7 +636,7 @@ void loadSoundBank(void) {
 
 void updateLevelSelect(void) {
     void *prim = gNextPrim;
-    s16 n = D_800A29F2;
+    s16 n = gLevelSelectRow;
     u8 col[4] = {0xFF, 0xFF, 0xFF, 0};
 
     gNextPrim = prim;
@@ -647,22 +647,22 @@ void updateLevelSelect(void) {
         gLoadedLevel = ++gLevel;
     }
     if (gPadPressed[1] & 0x1000) {
-        D_800A29F2 = n - 1;
+        gLevelSelectRow = n - 1;
     }
     if (gPadPressed[1] & 0x4000) {
-        D_800A29F2++;
+        gLevelSelectRow++;
     }
-    if (D_800A29F4 < 0) {
-        D_800A29F4 = 0;
+    if (gLevelSelectColumn < 0) {
+        gLevelSelectColumn = 0;
     }
-    if (D_800A29F4 >= 8) {
-        D_800A29F4 = 7;
+    if (gLevelSelectColumn >= 8) {
+        gLevelSelectColumn = 7;
     }
-    if (D_800A29F2 < 0) {
-        D_800A29F2 = 11;
+    if (gLevelSelectRow < 0) {
+        gLevelSelectRow = 11;
     }
-    if (D_800A29F2 >= 12) {
-        D_800A29F2 = 0;
+    if (gLevelSelectRow >= 12) {
+        gLevelSelectRow = 0;
     }
     if (gLevel < 0) {
         gLevel = 23;
@@ -800,7 +800,7 @@ void levelNameTask(void) {
     }
 }
 
-INCLUDE_SDATA("asm/dh1/nonmatchings/main", D_800A2A0B);
+INCLUDE_SDATA("asm/dh1/nonmatchings/main", gMainPadding1);
 
 INCLUDE_RODATA("asm/dh1/nonmatchings/main", gDigitsText);
 
@@ -1050,7 +1050,5 @@ void initTasks(void) {
 }
 
 INCLUDE_DATA("asm/dh1/nonmatchings/main", gLevelInfo);
-
-INCLUDE_DATA("asm/dh1/nonmatchings/main", D_8007C270);
 
 INCLUDE_DATA("asm/dh1/nonmatchings/main", gDigitColors);

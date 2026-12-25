@@ -28,8 +28,8 @@
 
 extern char gDidWellText[];
 extern char gEnterNameText[];
-extern SVECTOR D_800A2BC4;
-extern SVECTOR D_800A2BCC;
+extern SVECTOR gPickedLettersOffset;
+extern SVECTOR gPickedLettersUnusedVec;
 extern s16 gNameEntryFootstep;
 extern char gDefaultName[];
 extern s16 gSpotY;
@@ -46,8 +46,8 @@ void drawPickedLetters(void) {
     NameEntry *v = (NameEntry *)gCurTask->vals;
     SVECTOR rot;
     SVECTOR p1;
-    SVECTOR off = D_800A2BC4;
-    SVECTOR unused = D_800A2BCC;
+    SVECTOR off = gPickedLettersOffset;
+    SVECTOR unused = gPickedLettersUnusedVec;
     SVECTOR p2;
     s16 fade;
     s16 dist;
@@ -123,9 +123,9 @@ void drawPickedLetters(void) {
     }
 }
 
-INCLUDE_SDATA("asm/dh1/nonmatchings/ui/name_entry", D_800A2BC4);
+INCLUDE_SDATA("asm/dh1/nonmatchings/ui/name_entry", gPickedLettersOffset);
 
-INCLUDE_SDATA("asm/dh1/nonmatchings/ui/name_entry", D_800A2BCC);
+INCLUDE_SDATA("asm/dh1/nonmatchings/ui/name_entry", gPickedLettersUnusedVec);
 
 void setOrbitCamera(s16 angle, s16 height) {
     gTempPos.vx = 0;
@@ -494,7 +494,7 @@ void nameEntryInitTask(void) {
     d->wheelRadius = 0x780;
     d->turnSpeed = 0;
     d->state = 1;
-    d->unk2E4 = 26;
+    d->letterCount = 26;
     d->introTimer = 60;
     found = insertScore((ScoreTable *)((u8 *)&gSaveData->players[gSaveData->currentPlayer] + 0x20), d->score, NULL);
     if (found) {

@@ -34,8 +34,8 @@
 extern char gHardestScoresText[];
 extern VECTOR gLetterScale;
 extern SVECTOR gFacingTri[];
-extern RECT D_800A2BBC;
-extern s16 D_800A30E4;
+extern RECT gHighScoreUnusedRect;
+extern s16 gUnusedHighScore;
 void createScoreWalker();
 extern void *gTexInfo;
 
@@ -160,7 +160,7 @@ typedef struct {
 
 void highScoreTask(void) {
     HighScoreScreen *d = (HighScoreScreen *)gCurTask->vals;
-    RECT unused = D_800A2BBC;
+    RECT unused = gHighScoreUnusedRect;
     u8 *p = gSaveData->players[gSaveData->currentPlayer].scores;
     s16 y;
     s32 dy;
@@ -221,11 +221,11 @@ void highScoreTask(void) {
             startTransition(7);
         }
         freeSounds(gLevelSoundMem);
-        D_800A30E4 = -1;
+        gUnusedHighScore = -1;
     }
 }
 
-INCLUDE_SDATA("asm/dh1/nonmatchings/ui/high_score", D_800A2BBC);
+INCLUDE_SDATA("asm/dh1/nonmatchings/ui/high_score", gHighScoreUnusedRect);
 
 typedef struct {
     SVECTOR rot;
@@ -760,10 +760,6 @@ void drawSpotlitFloor(void) {
 INCLUDE_DATA("asm/dh1/nonmatchings/ui/high_score", gFacingTri);
 
 INCLUDE_DATA("asm/dh1/nonmatchings/ui/high_score", gCheatCodes);
-
-INCLUDE_DATA("asm/dh1/nonmatchings/ui/high_score", D_80085398);
-
-INCLUDE_DATA("asm/dh1/nonmatchings/ui/high_score", D_8008539C);
 
 INCLUDE_DATA("asm/dh1/nonmatchings/ui/high_score", gSinTable);
 
