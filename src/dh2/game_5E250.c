@@ -810,9 +810,10 @@ typedef struct {
     s32 unk3C;
 } Unk80060AEC;
 
+void func_800601E4();
+
 // NON_MATCHING: 14 lines, registers only
 #ifndef NON_MATCHING
-void func_800601E4();
 INCLUDE_ASM("asm/dh2/nonmatchings/game_5E250", func_800601E4);
 #else
 typedef struct {
