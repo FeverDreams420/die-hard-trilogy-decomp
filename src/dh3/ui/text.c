@@ -366,13 +366,186 @@ void func_800757C4(void) {
     } while (i--);
 }
 
-INCLUDE_ASM("asm/dh3/nonmatchings/ui/text", func_800758C0);
+extern s16 D_800B5A7C;
+extern s16 D_800B5A7E;
+extern s16 D_800B5A80;
+extern SVECTOR D_800B5A84;
+extern s16 D_800B6564;
+
+s16 func_800758C0(x, y, text, sx, sy, top, bottom)
+    s16 x;
+    s16 y;
+    char *text;
+    s32 sx;
+    s32 sy;
+    u8 *top;
+    u8 *bottom;
+{
+    u8 grad[8][4];
+    VECTOR scale;
+    SVECTOR rot;
+    s32 xy;
+    Unk800754D4 *mesh;
+    Unk800754D4_Face *f;
+    PackedG3 *g3;
+    PackedG4 *p;
+    POLY_FT3 *ft;
+    s16 c;
+    s32 w;
+    s32 dy;
+    s32 t;
+    s16 k;
+    s16 i;
+    s16 d;
+    s16 z;
+
+    rot = D_800B5A84;
+    if (D_800B5A80 == 0x800) {
+        sy = (sy * 0xC00) >> 12;
+    }
+    sx = (sx * D_800B5A80) >> 12;
+    D_800B5A80 = 0x1000;
+    if (D_800B6564 != 0 && D_800B6614->unk1782 != 0) {
+        D_800B5A7E = 0;
+        D_800B6564 = 0;
+        return;
+    }
+    k = 7;
+    do {
+        t = k * 0x249;
+        grad[k][0] = func_80071B7C(bottom[0], top[0], t);
+        grad[k][1] = func_80071B7C(bottom[1], top[1], t);
+        grad[k][2] = func_80071B7C(bottom[2], top[2], t);
+    } while (k-- != 0);
+    w = 0;
+    if (D_800B5A7E == 0) {
+        for (i = 0; text[i] != 0; i++) {
+            d = text[i];
+            if (d == ' ') {
+                w += sx * 24;
+            } else {
+                if (d >= 0x20) {
+                    if (d < 0x3A) {
+                        w += (u8)D_801FADA0[d - 0x30] * sx;
+                    } else {
+                        w += (u8)D_801FADA0[d - 0x37] * sx;
+                    }
+                }
+                w += 0x1000;
+            }
+        }
+    }
+    w >>= 12;
+    D_801CA274.vx = x - (D_800B636C >> 1) - w / 2;
+    D_800B5A7E = 0;
+    D_801CA274.vy = y - (D_800B645C >> 1);
+    w = 0;
+    D_801CA274.vz = 0x100;
+    PushMatrix();
+    func_80084D78(0x100);
+    func_80084EA8(D_800B636C >> 1, D_800B645C >> 1);
+    scale.vx = (sx * 600) >> 12;
+    scale.vy = (sy * 0x555) >> 12;
+    scale.vz = 0x1000;
+    func_80084978(&D_801FA428, &D_801CA274);
+    func_800749C0(&rot, &D_801FA428);
+    ScaleMatrix(&D_801FA428, &scale);
+    SetRotMatrix(&D_801FA428);
+    D_800B61CC = RotTransPers((SVECTOR *)&D_800B5A74, &xy, (s32 *)&D_800B642C, &D_800B642C);
+    for (i = 0; text[i] != 0; i++) {
+        c = text[i];
+        if (c == ' ') {
+            D_801FA428.t[0] = ((w + 0x800) >> 12) + D_801CA274.vx + (((u8)D_801FADA0[0x20] * sx + 0x1000) >> 13);
+            w += sx * 3 * 8;
+            continue;
+        }
+        if (c < 0x20) {
+            D_801FA428.t[1] -= dy = (sy * 0x50) >> 12;
+            SetTransMatrix(&D_801FA428);
+            D_801FA428.t[1] += dy;
+            c += 0x32;
+        } else {
+            if (c < 0x3A) {
+                c -= 0x30;
+            } else {
+                c -= 0x37;
+            }
+            D_801FA428.t[0] = ((w + 0x800) >> 12) + D_801CA274.vx + (((u8)D_801FADA0[c] * sx + 0x1000) >> 13);
+            SetTransMatrix(&D_801FA428);
+            w += (u8)D_801FADA0[c] * sx;
+            w += 0x17A0;
+        }
+        mesh = func_80071BB0(D_8009731C, c);
+        if ((u8 *)D_800B63AC - D_800B6334 >= 0xD800 - mesh->nfaces * 36) {
+            D_800B6564 = 0;
+            break;
+        }
+        k = (u16)mesh->nfaces;
+        f = mesh->faces;
+        while (k-- != 0) {
+            if (f->unk12 != 0) {
+                g3 = D_800B63AC;
+                D_800B61CC = RotTransPers3(f->v[2], f->v[1], f->v[0], &g3->xy0, &g3->xy1, &g3->xy2, (s32 *)&D_800B5CFC, &D_800B642C);
+                if (D_800B61CC < 0x20 || !(D_800B642C & 0xFFFE0000)) {
+                    *(u32 *)&g3->r0 = *(u32 *)grad[f->v[2]->pad];
+                    *(u32 *)&g3->r1 = *(u32 *)grad[f->v[1]->pad];
+                    *(u32 *)&g3->r2 = *(u32 *)grad[f->v[0]->pad];
+                    SetPolyG3(g3);
+                    if (D_800B6564 != 0) {
+                        SetSemiTrans(g3, 1);
+                    }
+                    z = D_800B5A7C;
+                    if ((u16)z > 0x400) {
+                        TRAP();
+                    }
+                    AddPrim(D_800B62CC + z, g3++);
+                    D_800B63AC = g3;
+                }
+            } else {
+                p = D_800B63AC;
+                D_800B61CC = RotTransPers4(f->v[3], f->v[2], f->v[1], f->v[0], &p->xy0, &p->xy1, &p->xy3, &p->xy2, &D_800B5CFC, &D_800B642C);
+                if (D_800B61CC < 0x20 || !(D_800B642C & 0xFFFE0000)) {
+                    *(u32 *)&p->r0 = *(u32 *)grad[f->v[3]->pad];
+                    *(u32 *)&p->r1 = *(u32 *)grad[f->v[2]->pad];
+                    *(u32 *)&p->r2 = *(u32 *)grad[f->v[0]->pad];
+                    *(u32 *)&p->r3 = *(u32 *)grad[f->v[1]->pad];
+                    SetPolyG4(p);
+                    if (D_800B6564 != 0) {
+                        SetSemiTrans(p, 1);
+                    }
+                    z = D_800B5A7C;
+                    if ((u16)z > 0x400) {
+                        TRAP();
+                    }
+                    AddPrim(D_800B62CC + z, p++);
+                    D_800B63AC = p;
+                }
+            }
+            f++;
+        }
+    }
+    if (D_800B6564 != 0) {
+    
+        ft = D_800B63AC;
+        D_800B6564 = 0;
+        SetPolyFT3(ft);
+        ft->y0 = 0;
+        ft->y1 = 0;
+        ft->y2 = 0;
+        ft->tpage = D_8018CDD4[0].tpage0;
+        AddPrim(D_800B62CC + D_800B5A7C, ft++);
+        D_800B63AC = ft;
+    }
+    PopMatrix();
+    func_80084D78(D_800B644C);
+    D_800B5A7C = 1;
+    func_80072E40();
+    return w >> 12;
+}
 
 INCLUDE_SDATA("asm/dh3/nonmatchings/ui/text", D_800B5A80);
 
 INCLUDE_SDATA("asm/dh3/nonmatchings/ui/text", D_800B5A84);
-
-extern s16 D_800B6564;
 
 void func_80076220(s16 x, s16 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6) {
     D_800B6564 = -1;
@@ -447,7 +620,6 @@ typedef struct {
     Unk80076524_Face face[1];
 } Unk80076524_Model;
 
-extern SVECTOR D_800B5A84;
 extern VECTOR D_8008702C;
 
 s32 func_80076524(u8 *data, Unk80074DC4_Arg *arg) {
