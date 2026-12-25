@@ -445,7 +445,45 @@ void func_8003EE98(char *name) {
     func_8001EA84();
 }
 
+// NON_MATCHING: the second copy's source pointer lands in a different register
+#ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh2/nonmatchings/game_3DE84", func_8003F134);
+#else
+typedef struct {
+    u8 data[0x6000];
+} Unk8003F134_A;
+
+typedef struct {
+    u8 data[0x1C00];
+} Unk8003F134_B;
+
+s32 func_8005FBB0(char *name, u8 *dst, s16 slot);
+void func_8001EB30(void);
+void func_8001EA84(void);
+extern s32 D_800B7360;
+
+void func_8003F134(char *name) {
+    u8 *buf = D_8016B314;
+    s32 n;
+    u8 *src;
+
+    func_8001EB30();
+    DrawSync(0);
+    DrawSync(0);
+    VSync(0);
+    func_8005FBB0(name, buf, 0);
+    n = D_800B7360;
+    n -= 0x7C00;
+    memcpy(D_800B71B8, buf, n);
+    *(Unk8003F134_A *)D_800B7100 = *(Unk8003F134_A *)(buf + n);
+    n += 0x6000;
+    src = buf + n;
+    *(Unk8003F134_B *)D_800B6E70 = *(Unk8003F134_B *)src;
+    ClearOTagR(D_8016A2F8[0].ot, 0x400);
+    ClearOTagR(D_8016A2F8[1].ot, 0x400);
+    func_8001EA84();
+}
+#endif
 
 typedef struct {
     u8 ft4[0x960][0x28];

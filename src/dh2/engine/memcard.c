@@ -304,7 +304,73 @@ void func_80071778(Unk80071778 *obj) {
     func_8003DDA0();
 }
 
+// NON_MATCHING: register choice and argument order, 10 instructions
+#ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh2/nonmatchings/engine/memcard", func_800717CC);
+#else
+extern u8 D_80097EA0[];
+extern u8 D_800981AC[];
+extern u8 D_80098248[];
+extern u8 D_80097FD8[];
+long func_80070FFC(s16 chan);
+long func_80071B54(s16 chan);
+
+void func_800717CC(s32 menu, s16 mode) {
+    s16 card0;
+    s16 card1;
+    s16 port;
+    s16 slot;
+    s16 ok;
+
+    if (D_800B6B70 == 4) {
+        D_800B70B8 = 2;
+        func_80022B58();
+    }
+    func_8001EB30();
+    func_8003DDE0();
+    func_80070EF4();
+    card0 = func_80070FFC(0);
+    card1 = func_80070FFC(0x10);
+    D_800B7170 = mode;
+    if (mode == 1) {
+        card1 = 0;
+    } else if (mode == 2) {
+        card0 = 0;
+    }
+    if (card0 && card1) {
+        func_800710B4();
+        ((Unk80071778 *)menu)->unk1C = (s32)D_80097EA0;
+    } else if (!card0 && !card1) {
+        func_800710B4();
+        ((Unk80071778 *)menu)->unk1C = (s32)D_80097FD8;
+    } else {
+        port = card0 ? 0 : 0x10;
+        slot = port;
+        if ((s16)func_80071B54(port) == 0) {
+            func_800710B4();
+            ((Unk80071778 *)menu)->unk1C = (s32)D_800981AC;
+        } else if (D_800B6EB8 == 0 && (s16)func_800716D8(port) != 0) {
+            func_800710B4();
+            ((Unk80071778 *)menu)->unk1C = (s32)D_80098248;
+        } else {
+            D_800B6EB8 = 0;
+            func_80070D90();
+            func_8007112C((s32)"BASLUS-00119DIEHARDT", slot);
+            ok = func_80071174((s32)"BASLUS-00119DIEHARDT", (u8 *)D_800B7370, 0x1800, slot);
+            func_800710B4();
+            if ((s16)ok != 0) {
+                ((Unk80071778 *)menu)->unk1C = (s32)D_80097F3C;
+            } else {
+                ((Unk80071778 *)menu)->unk1C = (s32)D_80097FD8;
+            }
+        }
+    }
+    func_8006C64C((Unk80071778 *)menu);
+    func_8001EA84();
+    D_800B70B8 = 1;
+    func_8003DDA0();
+}
+#endif
 
 extern s32 func_80071A08(Unk8006C64C *, s32);
 

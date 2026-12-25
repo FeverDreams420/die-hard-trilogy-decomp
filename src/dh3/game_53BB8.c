@@ -3397,7 +3397,7 @@ s32 func_8005AE34(s32 t, VECTOR *out, s16 idx) {
     return 0;
 }
 
-// NON_MATCHING: a sum lands in a different register
+// NON_MATCHING: operand order of one add
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh3/nonmatchings/game_53BB8", func_8005AF8C);
 #else
@@ -3430,8 +3430,8 @@ s16 track;
     while (--i != -1) {
         dx = func_80028CEC(path[i].x - pos->vx);
         dz = func_80028CEC(path[i].z - pos->vz);
-        if (dx + dz < best) {
-            best = dx + dz;
+        if (dz + dx < best) {
+            best = dz + dx;
             found = i;
         }
     }

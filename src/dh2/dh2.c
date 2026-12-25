@@ -4910,7 +4910,181 @@ void func_800325FC(SVECTOR **v) {
     func_80032584(1, (s32 *)v);
 }
 
+// NON_MATCHING: order of two stores
+#ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_800326FC);
+#else
+typedef struct {
+    SVECTOR *v[4];
+    u16 shade;
+    u16 flags;
+} MapFace;
+
+typedef struct {
+    MapFace *faces;
+    u8 unk4;
+    u8 pad5[7];
+} MapFaceCell;
+
+typedef struct {
+    s16 unk0;
+    u16 x;
+    u16 z;
+    u16 w;
+    u16 h;
+    u16 width;
+    u16 depth;
+    u8 padE[2];
+    s32 nfaces;
+    s32 nverts;
+    MapFaceCell *cells;
+    MapFace *faces;
+    u8 pad20[4];
+    SVECTOR *verts;
+} FaceGrid;
+
+typedef struct {
+    u8 pad0[4];
+    u16 w;
+    u8 pad6[2];
+    u16 h;
+    u8 padA[2];
+    s32 nfaces;
+    s32 nverts;
+    MapFace faces[1];
+} MapHdr;
+
+extern FaceGrid D_800BD62C;
+extern s16 D_800B6EE0;
+extern s16 D_800B6EE8;
+extern s16 D_800B6EF0;
+
+void func_800326FC(MapHdr *hdr) {
+    MapFace *f;
+    MapFaceCell *c;
+    SVECTOR *v;
+    MapFaceCell *vc;
+    s32 i;
+    s32 j;
+    s16 k;
+    s32 minX;
+    s32 maxX;
+    s32 minZ;
+    s32 maxZ;
+    s16 minY;
+    u16 t;
+    s32 nv;
+    u16 w;
+    u16 h;
+
+    w = hdr->w;
+    D_800BD62C.w = w;
+    h = hdr->h;
+    D_800BD62C.h = h;
+    D_800BD62C.nfaces = hdr->nfaces;
+    nv = hdr->nverts;
+    D_800BD62C.unk0 = 1;
+    D_800BD62C.faces = hdr->faces;
+    f = D_800BD62C.faces;
+    D_800BD62C.cells = (MapFaceCell *)&f[D_800BD62C.nfaces];
+    vc = &D_800BD62C.cells[D_800BD62C.w * D_800BD62C.h];
+    D_800BD62C.z = D_800BD62C.h >> 1;
+    D_800BD62C.width = w << 9;
+    D_800BD62C.depth = h << 9;
+    D_800BD62C.x = D_800BD62C.w >> 1;
+    D_800BD62C.nverts = nv;
+    D_800BD62C.verts = (SVECTOR *)vc;
+    c = D_800BD62C.cells;
+    minX = 0x7FFF;
+    maxX = -0x7FFF;
+    minZ = 0x7FFF;
+    maxZ = -0x7FFF;
+    minY = 0x4000;
+    i = D_800BD62C.nverts;
+    v = D_800BD62C.verts;
+    while (i--) {
+        if (v->vy < minY) {
+            minY = v->vy;
+        }
+        if (v->vx < minX) {
+            minX = v->vx;
+        }
+        if (v->vx > maxX) {
+            maxX = v->vx;
+        }
+        if (v->vz < minZ) {
+            minZ = v->vz;
+        }
+        if (v->vz > maxZ) {
+            maxZ = v->vz;
+        }
+        v++;
+    }
+    D_800B6EE0 = (minX + maxX) / 2;
+    D_800B6EF0 = (minZ + maxZ) / 2;
+    D_800B6EE8 = 0;
+    minX = 0;
+    minZ = 0;
+    i = D_800BD62C.nverts;
+    v = D_800BD62C.verts;
+    while (i--) {
+        v->vx -= minX;
+        v->vz -= minZ;
+        v->pad = v->vy -= minY;
+        v++;
+    }
+    i = D_800BD62C.w * D_800BD62C.h;
+    v = D_800BD62C.verts;
+    while (i--) {
+        c->unk4 = 0;
+        if ((s32)c->faces == -1) {
+            c->faces = NULL;
+        } else {
+            c->faces = &f[(s32)c->faces];
+        }
+        c++;
+    }
+    for (i = 0; i < D_800BD62C.nfaces; i++, f++) {
+        j = (s32)f->v[0];
+        f->v[0] = &v[j];
+        j = (s32)f->v[1];
+        f->v[1] = &v[j];
+        j = (s32)f->v[2];
+        f->v[2] = &v[j];
+        if ((s32)f->v[3] == -1) {
+            f->v[3] = f->v[2];
+        } else {
+            f->v[3] = &v[(s32)f->v[3]];
+        }
+        if (f->shade == 0) {
+            if (D_800B7430 >= 3) {
+                func_800754C8(0x20);
+            }
+            f->shade = 0x40;
+        }
+        f->shade *= 60;
+        t = f->flags;
+        k = t >> 8;
+        if (k == 0) {
+            k = 8;
+        }
+        k /= 2;
+        if (k > 7) {
+            k = 7;
+        }
+        f->flags = ((7 - k) << 8) | (t & 0xFF);
+        if ((f->flags & 0x7F) == 30) {
+            func_800325FC(f->v);
+            f->v[0]->vx = (f->v[0]->vx + f->v[1]->vx) >> 1;
+            f->v[0]->vy = (f->v[0]->vy + f->v[1]->vy) >> 1;
+            f->v[0]->vz = (f->v[0]->vz + f->v[1]->vz) >> 1;
+            f->v[3]->vx = (f->v[2]->vx + f->v[3]->vx) >> 1;
+            f->v[3]->vy = (f->v[2]->vy + f->v[3]->vy) >> 1;
+            f->v[3]->vz = (f->v[2]->vz + f->v[3]->vz) >> 1;
+        }
+    }
+}
+#endif
 
 void func_80032BAC(SVECTOR **v, SVECTOR *out) {
     s16 ox;
