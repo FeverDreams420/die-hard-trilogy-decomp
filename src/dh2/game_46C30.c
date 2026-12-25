@@ -2019,7 +2019,82 @@ void func_8004D31C(void) {
     D_8015EB3C.unk8 = 52;
 }
 
-INCLUDE_ASM("asm/dh2/nonmatchings/game_46C30", func_8004D810);
+typedef struct {
+    SVECTOR base[4][4];
+    SVECTOR ofs[4][4];
+    s16 unk100;
+    s16 unk102;
+    s16 unk104;
+} Unk8004D810;
+
+extern s32 D_800B6DA0;
+extern s32 D_800B6DA8;
+extern s32 D_800B6DB0;
+extern s32 D_800B6DB8;
+void func_800851B0(s32 *a, s32 *b, s32 *c, s32 *d);
+
+void func_8004D810(void) {
+    Unk8004D810 *d = (Unk8004D810 *)D_800B6DE0->vals;
+    POLY_FT4 *prim = D_800B7140;
+    SVECTOR v[4];
+    s16 alive = 0;
+    s16 i;
+    s16 j;
+    s16 k;
+
+    if ((u8 *)prim - D_800B70A8 > 0xD75F) {
+        func_8007345C();
+        return;
+    }
+    SetRotMatrix(&D_80169F78);
+    SetTransMatrix(&D_80169F78);
+    i = 3;
+    do {
+        j = 3;
+        do {
+            k = d->unk102;
+            if (k > 0x1000) {
+                k = 0x1000;
+            }
+            v[j].vx = d->base[j][i].vx + (d->ofs[j][i].vx * k >> 12);
+            v[j].vz = d->base[j][i].vz + (d->ofs[j][i].vz * k >> 12);
+            v[j].vy = d->base[j][i].vy;
+        } while (j--);
+        RotTransPers4(&v[3], &v[2], &v[1], &v[0], (s32 *)&prim->x0, (s32 *)&prim->x1, (s32 *)&prim->x2, (s32 *)&prim->x3, &D_800B6A90, &D_800B7198);
+        if (prim->x0 >= -0x3C && prim->x0 <= 0x190) {
+            func_800851B0(&D_800B6DA0, &D_800B6DA8, &D_800B6DB0, &D_800B6DB8);
+            D_800B6F30 = ((D_800B6DA0 + D_800B6DA8 + D_800B6DB0 + D_800B6DB8) >> 4) - 0x40;
+            if ((s16)func_80024664(0x100) == 0) {
+                *(u32 *)&prim->u0 = *(u32 *)&D_8015EB78[6].u0;
+                *(u32 *)&prim->u1 = ((TexWords *)D_8015EB78)[6].uv1;
+                *(u16 *)&prim->u2 = ((TexWords *)D_8015EB78)[6].uv2;
+                *(u16 *)&prim->u3 = ((TexWords *)D_8015EB78)[6].uv3;
+                alive = -1;
+                SetPolyFT4(prim);
+                SetSemiTrans(prim, 1);
+                SetShadeTex(prim, 1);
+                AddPrim(D_800B7018 + (D_800B6F30 >> 3), prim++);
+            }
+        }
+    } while (i--);
+    D_800B7140 = prim;
+    if (d->unk104 != 0) {
+        d->unk102 = func_80025570(d->unk102, 0, D_800B639E * 4);
+        if (d->unk102 == 0) {
+            func_8007345C();
+            return;
+        }
+    } else {
+        d->unk102 = func_80025570(d->unk102, 0x1000, D_800B639E * 25);
+        if (d->unk102 == 0x1000) {
+            d->unk104 = -1;
+            d->unk102 = 0x2000;
+        }
+    }
+    if (alive == 0) {
+        func_8007345C();
+    }
+}
 
 typedef struct {
     SVECTOR pos[4][4];
