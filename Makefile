@@ -90,6 +90,7 @@ SDATA_POST      = $(PYTHON) tools/sdata.py post $(SDATA_MODE)
 # (<func>=<before>+<after> also pads after it).
 JTBL_PAD_dh1 := dieTask=4 canHurtPlayer=4 playerTask=4 dropItem=4+4 liftTask=0+4/0 itemsTask=0+4/0 bossInitTask=4 helicopterTask=4 resultsTask=4 patrolTask=0+4 drawLiftGroup=4+4 startSpawnGroup=4 \
 	levelNameTask=4 spawnGroup=4 walkInTask=4 initLamp=4 continueGame=4
+JTBL_PAD_dh2 := func_8004FDC4=0+4/0/0/0/0
 JTBL_ALIGN = $(PYTHON) tools/jtbl_align.py $(JTBL_PAD_$(word 2,$(subst /, ,$<)))
 MASPSX   = $(PYTHON) tools/maspsx/maspsx.py --expand-div --aspsx-version=$(ASPSX_VER) $(GFLAG)
 
