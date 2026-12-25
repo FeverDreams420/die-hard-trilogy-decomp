@@ -177,7 +177,8 @@ typedef struct {
     s16 unk0;
     s16 unk2;
     s16 unk4;
-    u8 pad6[6];
+    s16 unk6;
+    void (*unk8)(void);
 } Unk800B5F34;
 
 typedef struct {

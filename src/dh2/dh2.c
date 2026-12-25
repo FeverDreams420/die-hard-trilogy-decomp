@@ -124,8 +124,6 @@ MATRIX *func_80027674(SVECTOR *rot, MATRIX *m);
 
 INCLUDE_RODATA("asm/dh2/nonmatchings/dh2", D_800880E0);
 
-INCLUDE_RODATA("asm/dh2/nonmatchings/dh2", D_800880F4);
-
 extern s16 D_800BD994[];
 extern s16 D_80169F98[];
 
@@ -1256,7 +1254,47 @@ void func_80026B68(unsigned short *src) {
     }
 }
 
-INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_80026BB8);
+extern s32 D_800B6FB4;
+
+void func_80026BB8(void) {
+    s16 *page = (s16 *)D_800B6DE0->vals;
+    POLY_FT4 *p;
+    u32 *src;
+    s16 idx;
+    s16 y;
+    s16 x;
+    s32 k;
+
+    *page = func_80025B40(*page % 12);
+    k = *page << 6;
+    idx = k;
+    FntPrint("TEXTURE %d\n", *page);
+    for (y = 0; y < 8; y++) {
+        for (x = 0; x < 8; x++) {
+            p = (POLY_FT4 *)D_800B6B90;
+            p->x0 = p->x2 = x * 24 + 16;
+            p->x1 = p->x3 = x * 24 + 41;
+            p->y0 = p->y1 = y * 24 + 16;
+            p->y2 = p->y3 = y * 24 + 41;
+            src = (u32 *)&D_8015EB78[idx++];
+            *(u32 *)&p->u0 = *src++;
+            *(u32 *)&p->u1 = *src++;
+            *(u32 *)&p->u2 = *src++;
+            *(u32 *)&p->u3 = *src++;
+            D_800B6B90 = (void *)(p + 1);
+            AddPrim(D_800B7018 + 5, p);
+        }
+    }
+    if (D_8009B468[1] & *(volatile s32 *)&D_800B725C) {
+        (*page)++;
+    }
+    if (D_8009B468[0] & *(volatile s32 *)&D_800B725C) {
+        (*page)--;
+    }
+    if (!(D_8009B468[4] & *(volatile s32 *)&D_800B6FB4)) {
+        func_8007345C();
+    }
+}
 
 MATRIX *func_80026E04(SVECTOR *r, MATRIX *m) {
     s16 cx, sx, cy, sy, cz, sz;
