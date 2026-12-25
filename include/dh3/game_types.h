@@ -113,7 +113,7 @@ typedef struct {
 typedef struct {
     u8 maps[8][0x2F0];
     s16 unk1780;
-    u8 pad1782[2];
+    s16 unk1782;
     s16 unk1784;
     s16 unk1786;
     s16 unk1788;

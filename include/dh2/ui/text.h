@@ -10,7 +10,7 @@
 typedef struct {
     SVECTOR *v[4];
     u16 unk10;
-    s16 unk12;
+    u16 unk12;
 } Unk8007608C_Face;
 
 typedef struct {
@@ -37,7 +37,7 @@ extern void func_80075E28(void);
 extern void func_80075EC0(void);
 extern s16 func_8007608C(Unk8007608C *m, s32 center);
 extern void func_8007637C(void);
-extern void func_80076478(s32 x, s32 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
+extern s16 func_80076478(s32 x, s32 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
 void func_80076E28(short x, short y, unsigned int value, int d, int a, u8 *b, u8 *c, short len);
 extern void func_80076EF4(s32 x, s32 y, s32 value, s32 a3, s32 a4, u8 *a5, u8 *a6);
 s32 func_80077398(Unk8002A35C *a, Unk8002A35C *b);

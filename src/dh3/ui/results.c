@@ -21,7 +21,7 @@ typedef struct {
 
 s32 func_80074910(s32);
 extern char *func_80077DC8(char *);
-extern void func_800758C0(s32 x, s32 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
+extern s16 func_800758C0(s32 x, s32 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
 void func_80072A40(s16 mask);
 void func_80026710(s32 mask);
 s32 func_80028648(VECTOR *a, VECTOR *b);

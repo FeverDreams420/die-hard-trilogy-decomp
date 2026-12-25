@@ -10,7 +10,7 @@
 #include "dh3/ui/text.h"
 
 extern char *func_80077DC8(char *);
-extern void func_800758C0(s32 x, s32 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
+extern s16 func_800758C0(s32 x, s32 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
 
 INCLUDE_RODATA("asm/dh3/nonmatchings/ui/menu", D_80086DD8);
 

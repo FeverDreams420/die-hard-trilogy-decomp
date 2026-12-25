@@ -80,7 +80,7 @@ typedef struct {
 
 /* s16 here, s32 in dh2.c: the calls differ. */
 s16 func_80072734(s16 a, s16 b, s32 t);
-extern void func_80076478(s32 x, s32 y, const char *text, s32 a3, s32 a4, u8 *c0, u8 *c1);
+extern s16 func_80076478(s32 x, s32 y, const char *text, s32 a3, s32 a4, u8 *c0, u8 *c1);
 
 INCLUDE_ASM("asm/dh2/nonmatchings/map", func_8001E470);
 

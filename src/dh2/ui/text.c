@@ -5,6 +5,7 @@
 #include "task.h"
 #include "dh2/dh2.h"
 #include "dh2/psyq.h"
+#include "dh2/texture.h"
 #include "dh2/vec.h"
 #include "dh2/game.h"
 #include "dh2/engine/system.h"
@@ -369,13 +370,186 @@ void func_8007637C(void) {
     } while (i--);
 }
 
-INCLUDE_ASM("asm/dh2/nonmatchings/ui/text", func_80076478);
+extern s16 D_800B67D8;
+extern s16 D_800B67DA;
+extern s16 D_800B67DC;
+extern SVECTOR D_800B67E0;
+extern s16 D_800B72B0;
+
+s16 func_80076478(x, y, text, sx, sy, top, bottom)
+    s16 x;
+    s16 y;
+    char *text;
+    s32 sx;
+    s32 sy;
+    u8 *top;
+    u8 *bottom;
+{
+    u8 grad[8][4];
+    VECTOR scale;
+    SVECTOR rot;
+    s32 xy;
+    Unk8007608C *mesh;
+    Unk8007608C_Face *f;
+    PackedG3 *g3;
+    PackedG4 *p;
+    POLY_FT3 *ft;
+    s16 c;
+    s32 w;
+    s32 dy;
+    s32 t;
+    s16 k;
+    s16 i;
+    s16 d;
+    s16 z;
+
+    rot = D_800B67E0;
+    if (D_800B67DC == 0x800) {
+        sy = (sy * 0xC00) >> 12;
+    }
+    sx = (sx * D_800B67DC) >> 12;
+    D_800B67DC = 0x1000;
+    if (D_800B72B0 != 0 && D_800B7370->unk1782 != 0) {
+        D_800B67DA = 0;
+        D_800B72B0 = 0;
+        return;
+    }
+    k = 7;
+    do {
+        t = k * 0x249;
+        grad[k][0] = func_80072734(bottom[0], top[0], t);
+        grad[k][1] = func_80072734(bottom[1], top[1], t);
+        grad[k][2] = func_80072734(bottom[2], top[2], t);
+    } while (k-- != 0);
+    w = 0;
+    if (D_800B67DA == 0) {
+        for (i = 0; text[i] != 0; i++) {
+            d = text[i];
+            if (d == ' ') {
+                w += sx * 24;
+            } else {
+                if (d >= 0x20) {
+                    if (d < 0x3A) {
+                        w += (u8)D_801F9D8C[d - 0x30] * sx;
+                    } else {
+                        w += (u8)D_801F9D8C[d - 0x37] * sx;
+                    }
+                }
+                w += 0x1000;
+            }
+        }
+    }
+    w >>= 12;
+    D_801C9980.vx = x - (D_800B70E8 >> 1) - w / 2;
+    D_800B67DA = 0;
+    D_801C9980.vy = y - (D_800B71C8 >> 1);
+    w = 0;
+    D_801C9980.vz = 0x100;
+    PushMatrix();
+    func_800862A0(0x100);
+    func_800863D0(D_800B70E8 >> 1, D_800B71C8 >> 1);
+    scale.vx = (sx * 600) >> 12;
+    scale.vy = (sy * 0x555) >> 12;
+    scale.vz = 0x1000;
+    func_80085EA0(&D_801F9644, &D_801C9980);
+    func_80075578(&rot, &D_801F9644);
+    ScaleMatrix(&D_801F9644, &scale);
+    SetRotMatrix(&D_801F9644);
+    D_800B6F30 = RotTransPers((SVECTOR *)&D_800B67D0, &xy, (s32 *)&D_800B7198, &D_800B7198);
+    for (i = 0; text[i] != 0; i++) {
+        c = text[i];
+        if (c == ' ') {
+            D_801F9644.t[0] = ((w + 0x800) >> 12) + D_801C9980.vx + (((u8)D_801F9D8C[0x20] * sx + 0x1000) >> 13);
+            w += sx * 3 * 8;
+            continue;
+        }
+        if (c < 0x20) {
+            D_801F9644.t[1] -= dy = (sy * 0x50) >> 12;
+            SetTransMatrix(&D_801F9644);
+            D_801F9644.t[1] += dy;
+            c += 0x32;
+        } else {
+            if (c < 0x3A) {
+                c -= 0x30;
+            } else {
+                c -= 0x37;
+            }
+            D_801F9644.t[0] = ((w + 0x800) >> 12) + D_801C9980.vx + (((u8)D_801F9D8C[c] * sx + 0x1000) >> 13);
+            SetTransMatrix(&D_801F9644);
+            w += (u8)D_801F9D8C[c] * sx;
+            w += 0x17A0;
+        }
+        mesh = func_80072768(D_8009B48C, c);
+        if ((u8 *)D_800B7140 - D_800B70A8 >= 0xD800 - mesh->nfaces * 36) {
+            D_800B72B0 = 0;
+            break;
+        }
+        k = (u16)mesh->nfaces;
+        f = mesh->faces;
+        while (k-- != 0) {
+            if (f->unk12 != 0) {
+                g3 = D_800B7140;
+                D_800B6F30 = RotTransPers3(f->v[2], f->v[1], f->v[0], &g3->xy0, &g3->xy1, &g3->xy2, (s32 *)&D_800B6A90, &D_800B7198);
+                if (D_800B6F30 < 0x20 || !(D_800B7198 & 0xFFFE0000)) {
+                    *(u32 *)&g3->r0 = *(u32 *)grad[f->v[2]->pad];
+                    *(u32 *)&g3->r1 = *(u32 *)grad[f->v[1]->pad];
+                    *(u32 *)&g3->r2 = *(u32 *)grad[f->v[0]->pad];
+                    SetPolyG3(g3);
+                    if (D_800B72B0 != 0) {
+                        SetSemiTrans(g3, 1);
+                    }
+                    z = D_800B67D8;
+                    if ((u16)z > 0x400) {
+                        TRAP();
+                    }
+                    AddPrim(D_800B7018 + z, g3++);
+                    D_800B7140 = g3;
+                }
+            } else {
+                p = D_800B7140;
+                D_800B6F30 = RotTransPers4(f->v[3], f->v[2], f->v[1], f->v[0], &p->xy0, &p->xy1, &p->xy3, &p->xy2, &D_800B6A90, &D_800B7198);
+                if (D_800B6F30 < 0x20 || !(D_800B7198 & 0xFFFE0000)) {
+                    *(u32 *)&p->r0 = *(u32 *)grad[f->v[3]->pad];
+                    *(u32 *)&p->r1 = *(u32 *)grad[f->v[2]->pad];
+                    *(u32 *)&p->r2 = *(u32 *)grad[f->v[0]->pad];
+                    *(u32 *)&p->r3 = *(u32 *)grad[f->v[1]->pad];
+                    SetPolyG4(p);
+                    if (D_800B72B0 != 0) {
+                        SetSemiTrans(p, 1);
+                    }
+                    z = D_800B67D8;
+                    if ((u16)z > 0x400) {
+                        TRAP();
+                    }
+                    AddPrim(D_800B7018 + z, p++);
+                    D_800B7140 = p;
+                }
+            }
+            f++;
+        }
+    }
+    if (D_800B72B0 != 0) {
+    
+        ft = D_800B7140;
+        D_800B72B0 = 0;
+        SetPolyFT3(ft);
+        ft->y0 = 0;
+        ft->y1 = 0;
+        ft->y2 = 0;
+        ft->tpage = D_8015EB78[0].tpage0;
+        AddPrim(D_800B7018 + D_800B67D8, ft++);
+        D_800B7140 = ft;
+    }
+    PopMatrix();
+    func_800862A0(D_800B71C0);
+    D_800B67D8 = 1;
+    func_800739F8();
+    return w >> 12;
+}
 
 INCLUDE_SDATA("asm/dh2/nonmatchings/ui/text", D_800B67DC);
 
 INCLUDE_SDATA("asm/dh2/nonmatchings/ui/text", D_800B67E0);
-
-extern s16 D_800B72B0;
 
 void func_80076DD8(s16 x, s16 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6) {
     D_800B72B0 = -1;
@@ -450,7 +624,6 @@ typedef struct {
     Unk800770DC_Face face[1];
 } Unk800770DC_Model;
 
-extern SVECTOR D_800B67E0;
 extern VECTOR D_80088AB8;
 
 s32 func_800770DC(u8 *data, Unk8007597C_Arg *arg) {

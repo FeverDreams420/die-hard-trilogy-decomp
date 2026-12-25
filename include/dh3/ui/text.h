@@ -10,7 +10,7 @@
 typedef struct {
     SVECTOR *v[4];
     u16 unk10;
-    s16 unk12;
+    u16 unk12;
 } Unk800754D4_Face;
 
 typedef struct {
