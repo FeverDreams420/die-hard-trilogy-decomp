@@ -9550,7 +9550,68 @@ void func_80043560(s16 x, s16 z, u8 *owner, s32 unused) {
     d->unkF6 = 0;
 }
 
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_80043704);
+s32 func_80043704(void *obj) {
+    Unk8003F464 *d = obj;
+    s16 alive = 0;
+    s16 i;
+    s32 otz;
+    SVECTOR unused;
+    s32 s;
+    s32 c;
+
+    if ((u32)((u8 *)D_800B5E0C - D_800B5D6C) >= 0x5C80) {
+        return 0;
+    }
+    PushMatrix();
+    D_800B6574.vx = d->unk60 - D_801981F4.vx;
+    D_800B6574.vy = d->unk64 - D_801981F4.vy;
+    D_800B6574.vz = d->unk68 - D_801981F4.vz;
+    ApplyMatrix(&D_801981D4, &D_800B6574, &D_801CA274);
+    SetRotMatrix(&D_801981D4);
+    func_80084978(&D_801981D4, &D_801CA274);
+    i = 32;
+    SetTransMatrix(&D_801981D4);
+    gteMIMefunc(d->unk70, d->unk170, 32, 0x1000);
+    while (i--) {
+        d->unk170[i].vy--;
+        if (d->unk70[i].vy < 0) {
+            d->unk170[i].vy = -d->unk170[i].vy >> 1;
+            d->unk70[i].vy = 0x20;
+            d->unk170[i].vx = d->unk170[i].vx >> 2;
+            d->unk170[i].vz = d->unk170[i].vz >> 2;
+            if (d->unk170[i].vy < 8) {
+                d->unk70[i].vy = 0;
+                d->unk170[i].vy = 0;
+            }
+        }
+        if (d->unk70[i].vy != 0) {
+            otz = RotTransPers(&d->unk70[i], (s32 *)&D_800B5E0C->xy0, &D_800B5CFC, &D_800B642C);
+            D_800B61CC = otz;
+            if (otz >= 0x20 && otz <= 6000 && !(D_800B642C & ~0x1FFF)) {
+                s = (D_80094174[(d->unk70[i].vx * 8) & 0xFFF] >> 1) / otz;
+                c = (D_80094174[(d->unk70[i].vx * 8 + 0x400) & 0xFFF] >> 1) / otz;
+                ((POLY_FT4 *)D_800B5E0C)->x1 = s + ((POLY_FT4 *)D_800B5E0C)->x0;
+                ((POLY_FT4 *)D_800B5E0C)->y1 = c + ((POLY_FT4 *)D_800B5E0C)->y0;
+                ((POLY_FT4 *)D_800B5E0C)->x2 = ((POLY_FT4 *)D_800B5E0C)->x0 - s;
+                ((POLY_FT4 *)D_800B5E0C)->y2 = ((POLY_FT4 *)D_800B5E0C)->y0 - c;
+                ((POLY_FT4 *)D_800B5E0C)->x3 = c + ((POLY_FT4 *)D_800B5E0C)->x0;
+                ((POLY_FT4 *)D_800B5E0C)->y3 = ((POLY_FT4 *)D_800B5E0C)->y0 - s;
+                ((POLY_FT4 *)D_800B5E0C)->x0 = ((POLY_FT4 *)D_800B5E0C)->x0 - c;
+                ((POLY_FT4 *)D_800B5E0C)->y0 = s + ((POLY_FT4 *)D_800B5E0C)->y0;
+                ((POLY_FT4 *)D_800B5E0C)->tpage = D_8018CDD4[579].tpage0;
+                ((POLY_FT4 *)D_800B5E0C)->clut = D_8018CDD4[579].clut;
+                ((POLY_FT4 *)D_800B5E0C)->u0 = ((POLY_FT4 *)D_800B5E0C)->u2 = ((i & 3) * 8) | 0x60;
+                ((POLY_FT4 *)D_800B5E0C)->u1 = ((POLY_FT4 *)D_800B5E0C)->u3 = ((i & 3) * 8) | 0x67;
+                ((POLY_FT4 *)D_800B5E0C)->v0 = ((POLY_FT4 *)D_800B5E0C)->v1 = (i >> 2) * 8;
+                ((POLY_FT4 *)D_800B5E0C)->v2 = ((POLY_FT4 *)D_800B5E0C)->v3 = ((i >> 2) * 8) | 7;
+                alive = -1;
+                AddPrim(D_800B62CC + (D_800B61CC >> 3), D_800B5E0C++);
+            }
+        }
+    }
+    PopMatrix();
+    return alive;
+}
 
 extern void *D_800B6144;
 typedef struct {
