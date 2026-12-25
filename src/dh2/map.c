@@ -1340,7 +1340,21 @@ void func_80022454(void) {
     u8 unused[16];
 }
 
-INCLUDE_ASM("asm/dh2/nonmatchings/map", func_80022460);
+void func_80022460(void) {
+    s16 i;
+    s16 j;
+    POLY_FT4 *p;
+
+    i = 1;
+    do {
+        j = 2399;
+        do {
+            p = &((POLY_FT4 *)D_8016A2F8[i].data)[j];
+            SetPolyFT4(p);
+            SetShadeTex(p, 1);
+        } while (j--);
+    } while (i--);
+}
 
 typedef struct {
     RECT r;
