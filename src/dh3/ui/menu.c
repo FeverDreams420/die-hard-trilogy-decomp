@@ -383,7 +383,141 @@ void func_80051E7C(Unk80051E7C *s) {
     }
 }
 
-INCLUDE_ASM("asm/dh3/nonmatchings/ui/menu", func_80051F74);
+typedef struct {
+    char *text;
+    s32 kind;
+    s32 unk8;
+    s32 unkC;
+    s32 unk10;
+} Unk80051F74_Item;
+
+typedef struct {
+    s16 x;
+    s16 y;
+    s16 scale;
+    s16 step;
+    char *title;
+    s16 clut;
+    s16 padE;
+    Unk80051F74_Item item[1];
+} Unk80051F74_Page;
+
+typedef struct {
+    u8 pad0[0x1C];
+    Unk80051F74_Page *page;
+    s16 fade[6];
+    s16 state[6];
+    s16 unk38;
+    s16 pad3A;
+    s16 ang;
+} Unk80051F74;
+
+extern u8 D_800B5704[];
+extern u8 D_800B5708[];
+extern u8 D_800B570C[];
+extern u8 D_800B56F8[];
+extern s16 D_80094174[];
+extern s16 D_800B5A7E;
+extern u8 *func_80077D64(u8 *s);
+
+s16 func_80051F74(Unk80051F74 *m, s16 shadow) {
+    Unk80051F74_Page *d = m->page;
+    CVECTOR a;
+    CVECTOR b;
+    s16 i = 0;
+    s16 x = d->x;
+    s16 y = d->y;
+    s16 h;
+    s16 scale;
+    s16 *sin;
+    s16 *tab;
+    s16 size;
+    u8 *top;
+    u8 *bottom;
+
+    size = D_80094174[m->ang] * 7 >> 4;
+    func_800758C0(D_800B636C >> 1, y, func_80077DC8(d->title), size, 0x600, D_800B5704, D_800B570C);
+    tab = D_80094174;
+    if (shadow) {
+        D_800B5A7C = 2;
+        func_80076220((D_800B636C >> 1) + 6, y + 3, func_80077DC8(d->title), size, 0x600, D_800B56F8, D_800B56F8);
+    }
+    y += 44;
+    sin = tab;
+    while (d->item[i].text != NULL) {
+        switch (m->state[i]) {
+        case 0:
+            top = bottom = D_800B5708;
+            break;
+        case 2:
+            m->state[i] = 1;
+        case 1:
+            top = D_800B5704;
+            bottom = D_800B570C;
+            break;
+        }
+        a.r = func_80071B7C(top[0], 255, m->fade[i]);
+        a.g = func_80071B7C(top[1], 255, m->fade[i]);
+        a.b = func_80071B7C(top[2], 255, m->fade[i]);
+        b.r = func_80071B7C(bottom[0], 255, m->fade[i]);
+        b.g = func_80071B7C(bottom[1], 255, m->fade[i]);
+        b.b = func_80071B7C(bottom[2], 255, m->fade[i]);
+        if (m->fade[i] > 0) {
+            m->fade[i] -= 0x400;
+        } else {
+            m->fade[i] = 0;
+        }
+        if (d->item[i].kind == -2) {
+            h = d->step;
+            D_800B5A7E = -1;
+            func_800758C0(x, y, func_80077DC8(d->item[i].text), 0x600, h, (u8 *)&a, (u8 *)&b);
+            if (shadow) {
+                D_800B5A7C = 2;
+                D_800B5A7E = -1;
+                func_80076220(x + 6, y + 3, func_80077DC8(d->item[i].text), 0x600, h, D_800B56F8, D_800B56F8);
+            }
+            func_800518E8(m->unk38, y);
+        } else if (d->item[i].kind == -1) {
+            scale = sin[m->ang] * d->scale >> 12;
+            h = d->step;
+            *func_80077D64(func_80077DC8(d->item[i].text)) = D_800B6614->unk1780 + 0x31;
+            func_800758C0(x, y, func_80077DC8(d->item[i].text), scale, h, (u8 *)&a, (u8 *)&b);
+            if (shadow) {
+                D_800B5A7C = 2;
+                func_80076220(x + 6, y + 3, func_80077DC8(d->item[i].text), scale, h, D_800B56F8, D_800B56F8);
+            }
+        } else if (d->item[i].kind == 0) {
+            scale = sin[m->ang] * d->scale >> 12;
+            h = d->step;
+            D_800B5A7E = -1;
+            func_800758C0(x, y, func_80077DC8(d->item[i].text), scale, h, (u8 *)&a, (u8 *)&b);
+            if (shadow) {
+                D_800B5A7C = 2;
+                D_800B5A7E = -1;
+                func_80076220(x + 6, y + 3, func_80077DC8(d->item[i].text), scale, h, D_800B56F8, D_800B56F8);
+            }
+            func_80051C14(d->item[i].unk10, y);
+        } else {
+            scale = sin[m->ang] * d->scale >> 12;
+            h = d->step;
+            D_800B5A7E = d->clut;
+            func_800758C0(x, y, func_80077DC8(d->item[i].text), scale, h, (u8 *)&a, (u8 *)&b);
+            if (shadow) {
+                D_800B5A7C = 2;
+                D_800B5A7E = d->clut;
+                func_80076220(x + 6, y + 3, func_80077DC8(d->item[i].text), scale, h, D_800B56F8, D_800B56F8);
+            }
+        }
+        i++;
+        y += (d->step * 15 >> 9) + 1;
+    }
+    if (m->ang < 0x400) {
+        m->ang += 0x100;
+    } else {
+        m->ang = 0x400;
+    }
+    return y;
+}
 
 void func_80052638(void) {
     s16 buf;
@@ -511,7 +645,7 @@ s32 c;
 
 extern s32 D_800B5FC8;
 
-s32 func_80051F74(void *p, s32 a, s32 b);
+s16 func_80051F74();
 
 void func_80052C70(void) {
     void *p = D_800B604C->vals;
