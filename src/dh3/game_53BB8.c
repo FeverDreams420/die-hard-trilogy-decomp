@@ -669,7 +669,12 @@ extern s16 D_800B56B4;
 
 void func_80057CE4(void);
 
-s32 func_80055180(u16 a, u16 x, u16 z, s16 k) {
+s32 func_80055180(a, x, z, k)
+u16 a;
+u16 x;
+u16 z;
+s16 k;
+{
     u8 unused[200];
     VECTOR pos;
     Unk80055180_Ctl *ctl = (Unk80055180_Ctl *)D_801F80B0[11]->vals;
@@ -1087,7 +1092,32 @@ s16 func_800564EC(s16 id, void *p) {
     }
 }
 
-INCLUDE_ASM("asm/dh3/nonmatchings/game_53BB8", func_80056690);
+extern s16 D_800938BC[];
+extern s16 D_800938C4[];
+
+u16 func_80056B74();
+
+s32 func_80056690(x, z, arg2, arg3, k)
+s32 x;
+s32 z;
+s32 arg2;
+s32 arg3;
+s16 k;
+{
+    s16 i;
+    s16 tx;
+    s16 tz;
+
+    i = 4;
+    while (i--) {
+        tx = x * 2 + D_800938BC[i];
+        tz = z * 2 + D_800938C4[i];
+        if ((s16)func_80055180(func_80056B74(tx, tz), tx, tz, k)) {
+            return -1;
+        }
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/dh3/nonmatchings/game_53BB8", func_8005676C);
 
