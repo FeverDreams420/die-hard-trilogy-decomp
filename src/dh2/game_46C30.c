@@ -4355,7 +4355,7 @@ typedef struct {
     s16 unk242;
 } Unk80052208;
 
-extern void func_80053D44();
+extern void func_80053D44(void *o);
 void func_8006B95C(SVECTOR *pos);
 void func_8006007C(SVECTOR *pos);
 
@@ -5145,7 +5145,28 @@ void func_80053B58(Unk80053B58 *o) {
     }
 }
 
-INCLUDE_ASM("asm/dh2/nonmatchings/game_46C30", func_80053D44);
+typedef struct {
+    u8 pad0[0x14];
+    s16 unk14;
+    s16 pad16;
+    s16 unk18;
+    u8 pad1A[0x12];
+    s16 unk2C;
+    s16 pad2E;
+    s16 unk30;
+    u8 pad32[4];
+    s16 unk36;
+} Unk80053D44;
+
+void func_80053D44(void *o) {
+    Unk80053D44 *p = o;
+    s16 ang = p->unk36 - func_80025254(p, &D_800B6E00);
+
+    p->unk18 = abs(p->unk30 * D_800982E4[ang & 0xFFF] >> 12);
+    p->unk18 += abs(p->unk2C * D_800982E4[(ang + 0x400) & 0xFFF] >> 12);
+    p->unk14 = -p->unk18;
+    p->unk18 *= 2;
+}
 
 typedef struct {
     s16 x;
@@ -5524,7 +5545,6 @@ typedef struct {
 } Unk80054784;
 
 extern u8 func_8001FB8C(s32 a, SVECTOR *b, SVECTOR *c, s32 d);
-extern void func_80053D44(Unk80054784 *p);
 
 void func_80054784(Unk80054784 *p) {
     p->unk3E = 0xFF;
