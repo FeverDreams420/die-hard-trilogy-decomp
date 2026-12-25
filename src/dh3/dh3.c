@@ -521,7 +521,113 @@ s32 func_80020EEC(VECTOR *pos) {
     return 0;
 }
 
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_800210B8);
+extern MATRIX D_801F832C;
+extern MATRIX D_8018CB20;
+extern SVECTOR D_800B56C0;
+extern VECTOR D_80087AE4;
+extern VECTOR D_80087AF4;
+extern s16 D_800B669C;
+extern s32 D_801FAB9C;
+
+typedef struct Unk800210B8_Face {
+    u8 pad0[0x14];
+    void (*fn)(struct Unk800210B8_Face *);
+    s32 unk18;
+} Unk800210B8_Face;
+
+typedef struct {
+    SVECTOR *verts;
+    s16 nvert;
+    s16 nface;
+    Unk800210B8_Face faces[1];
+} Unk800210B8_Model;
+
+s16 func_800210B8(void *a, VECTOR *pos, s16 *rot) {
+    u8 unused[8];
+    SVECTOR r;
+    SVECTOR r2;
+    s32 dx;
+    s32 dz;
+
+    if (a == NULL) {
+        func_8006B47C();
+        D_800B61F4 = -1;
+        return 0;
+    }
+    if ((u32)((u8 *)D_800B63AC - D_800B6334) >= 0xD800 - (s16)(((Unk800210B8_Model *)a)->nface + 20) * 40) {
+        D_800B61F4 = -1;
+        return 0;
+    }
+    dx = pos->vx - D_801981F4.vx;
+    dz = pos->vz - D_801981F4.vz;
+    if (ABS(dx) > 0x4000 || ABS(dz) > 0x4000) {
+        D_800B61F4 = -1;
+        return 0;
+    }
+    D_800B6574.vx = dx;
+    D_800B6574.vy = pos->vy - D_801981F4.vy;
+    D_800B6574.vz = dz;
+    PushMatrix();
+    ApplyMatrix(&D_801981D4, &D_800B6574, &D_801CA274);
+    if (D_800B61A4->unk1A != 0) {
+        r2.vx = rot[0];
+        r2.vy = rot[1];
+        r2.vz = rot[2];
+        r2.vy += D_800B5F64 * 24;
+        func_8002C880(&r2, &D_801F832C);
+        a = (void *)D_801FAB9C;
+    } else {
+        func_8002C880((SVECTOR *)rot, &D_801F832C);
+        if (rot[2] != 0) {
+            func_8002C880((SVECTOR *)rot, &D_8018CB20);
+        } else {
+            r.vy = (-func_80028648(&D_801981F4, pos) - D_800B6126) & 0xFFF;
+            if (r.vy > 0x800) {
+                if (r.vy > 0x900) {
+                    r.vy = 0x900;
+                }
+            } else if (r.vy < 0x700) {
+                r.vy = 0x700;
+            }
+            r.vx = rot[0];
+            r.vy = rot[1] + r.vy;
+            r.vz = rot[2];
+            func_8002C880(&r, &D_8018CB20);
+        }
+    }
+    MulMatrix0(&D_801981D4, &D_801F832C, &D_801FA428);
+    MulMatrix2(&D_801981D4, &D_8018CB20);
+    D_801F76D0.vx = pos->vx >> 4;
+    D_801F76D0.vz = pos->vz >> 4;
+    func_80084978(&D_801F832C, &D_801F76D0);
+    if (D_800B61A4->unkA != 0) {
+        ScaleMatrix(&D_801FA428, &D_80087AF4);
+    } else {
+        ScaleMatrix(&D_801FA428, &D_80087AE4);
+    }
+    SetRotMatrix(&D_801FA428);
+    func_80084978(&D_801FA428, &D_801CA274);
+    SetTransMatrix(&D_801FA428);
+    RotTrans(&D_800B5A74, &D_801F76D0, &D_800B5CFC);
+    if (D_801F76D0.vz < -0x1000 || D_801F76D0.vz + 0x1000 > 0x8000) {
+        PopMatrix();
+        D_800B61F4 = -1;
+        return 0;
+    }
+    RotTransPers(&D_800B56C0, (s32 *)D_800B66FC, &D_800B5CFC, &D_800B642C);
+    D_800B61F4 = D_801F76D0.vz >> 2;
+    if (D_800B61F4 < 0) {
+        D_800B61F4 = 0;
+    }
+    a = ((Unk800210B8_Model *)a)->faces;
+    D_800B669C = 0;
+    while (((Unk800210B8_Face *)a)->fn != NULL) {
+        ((Unk800210B8_Face *)a)->fn(a);
+        a = (Unk800210B8_Face *)a + 1;
+    }
+    PopMatrix();
+    return D_800B61F4;
+}
 
 typedef struct {
     SVECTOR *v[4];
