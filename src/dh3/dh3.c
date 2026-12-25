@@ -7031,7 +7031,142 @@ INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_80039654);
 
 INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_800398E0);
 
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_80039A78);
+extern s16 D_800923A8[];
+
+typedef struct {
+    SVECTOR v[4];
+    u16 unk20;
+    u16 unk22;
+    u8 pad24[8];
+    u16 unk2C;
+    s16 unk2E;
+    s16 unk30;
+    s16 unk32;
+    u8 pad34[0xBE];
+    s16 unkF2;
+    s16 unkF4;
+    u16 unkF6;
+} Unk80039A78;
+
+void func_80039654(s16 x, s16 y, s16 z, s16 c);
+void func_800398E0(s16 x, s16 y, s16 z);
+
+s32 func_80039A78(s16 ang, s16 alpha) {
+    Unk80039A78 *p = (Unk80039A78 *)D_800B604C->vals;
+    VECTOR t;
+    SVECTOR r;
+    POLY_FT4 *prim;
+    s16 x;
+    s16 y;
+    s16 z;
+    s16 h;
+    s16 c;
+    s32 a;
+    s16 d;
+
+    if (D_800B613C == 7 || (u8 *)D_800B63AC - D_800B6334 > 0xD66FU) {
+        return 0;
+    }
+    p->unk32 = 1;
+    x = func_80071B7C(p->unk2C, 0x1E0, p->unkF2);
+    y = func_80071B7C(p->unk2E, 0xA0, p->unkF2);
+    z = func_80071B7C(p->unk30, 0x15C, p->unkF2);
+    prim = D_800B63AC;
+    h = x * 2 / 3;
+    p->v[0].vx = -x >> 5;
+    p->v[0].vy = -h;
+    p->v[0].vz = 0;
+    p->v[1].vx = x >> 5;
+    p->v[1].vy = -h;
+    p->v[1].vz = 0;
+    p->v[2].vx = x >> 5;
+    p->v[2].vy = h >> 3;
+    p->v[2].vz = 0;
+    p->v[3].vx = -x >> 5;
+    p->v[3].vy = h >> 3;
+    p->v[3].vz = 0;
+    t.vx = y - D_800B5E5C;
+    t.vy = z - (D_800B5E64 + D_800B6364);
+    t.vz = 0x100;
+    func_80084978(&D_801FA428, &t);
+    c = func_80071B7C(0x80, alpha, p->unkF2);
+    r.vx = 0;
+    r.vy = 0;
+    r.vz = (ang << 12) / (p->unk20 * p->unk22);
+    r.vz = r.vz / p->unk22;
+    r.vz = r.vz * p->unk22;
+    RotMatrix(&r, &D_801FA428);
+    SetRotMatrix(&D_801FA428);
+    SetTransMatrix(&D_801FA428);
+    RotTransPers4(&p->v[0], &p->v[1], &p->v[2], &p->v[3], (s32 *)&prim->x0, (s32 *)&prim->x1, (s32 *)&prim->x3, (s32 *)&prim->x2, &D_800B5CFC, &D_800B642C);
+    SetPolyFT4(prim);
+    if (p->unkF2 != 0 && D_800923A8[D_800B66DC] != 0) {
+        *(u32 *)&prim->u0 = *(u32 *)&D_8018CDD4[583].u0;
+        *(u32 *)&prim->u1 = *(u32 *)&D_8018CDD4[583].u1;
+        *(u16 *)&prim->u2 = *(u16 *)&D_8018CDD4[583].u2;
+        *(u16 *)&prim->u3 = *(u16 *)&D_8018CDD4[583].u3;
+    } else {
+        *(u32 *)&prim->u0 = *(u32 *)&D_8018CDD4[583].u0;
+        *(u32 *)&prim->u1 = *(u32 *)&D_8018CDD4[583].u1b;
+        *(u16 *)&prim->u2 = *(u16 *)&D_8018CDD4[583].u2;
+        *(u16 *)&prim->u3 = *(u16 *)&D_8018CDD4[583].u3;
+    }
+    SetShadeTex(prim, 0);
+    SetSemiTrans(prim, 1);
+    prim->r0 = c;
+    prim->g0 = c;
+    prim->b0 = c;
+    AddPrim(D_800B62CC + 2, prim++);
+    p->v[0].vx = -x >> 7;
+    p->v[1].vx = x >> 7;
+    p->v[2].vx = x >> 7;
+    p->v[3].vx = -x >> 7;
+    r.vx = 0;
+    r.vy = 0;
+    a = (ang % p->unk20 << 12) / p->unk20;
+    d = ((p->unkF6 - a) << 20) >> 22;
+    p->unkF6 = (a - d) & 0xFFF;
+    if (p->unkF2 != 0x1000) {
+        p->unkF6 = a;
+        p->unkF4 = 0;
+    }
+    r.vz = p->unkF6;
+    RotMatrix(&r, &D_801FA428);
+    SetRotMatrix(&D_801FA428);
+    SetTransMatrix(&D_801FA428);
+    RotTransPers4(&p->v[0], &p->v[1], &p->v[2], &p->v[3], (s32 *)&prim->x0, (s32 *)&prim->x1, (s32 *)&prim->x3, (s32 *)&prim->x2, &D_800B5CFC, &D_800B642C);
+    SetPolyFT4(prim);
+    if (p->unkF2 != 0 && D_800923A8[D_800B66DC] != 0) {
+        *(u32 *)&prim->u0 = *(u32 *)&D_8018CDD4[583].u0;
+        *(u32 *)&prim->u1 = *(u32 *)&D_8018CDD4[583].u1;
+        *(u16 *)&prim->u2 = *(u16 *)&D_8018CDD4[583].u2;
+        *(u16 *)&prim->u3 = *(u16 *)&D_8018CDD4[583].u3;
+    } else {
+        *(u32 *)&prim->u0 = *(u32 *)&D_8018CDD4[583].u0;
+        *(u32 *)&prim->u1 = *(u32 *)&D_8018CDD4[583].u1b;
+        *(u16 *)&prim->u2 = *(u16 *)&D_8018CDD4[583].u2;
+        *(u16 *)&prim->u3 = *(u16 *)&D_8018CDD4[583].u3;
+    }
+    SetShadeTex(prim, 0);
+    SetSemiTrans(prim, 1);
+    prim->r0 = c;
+    prim->g0 = c;
+    prim->b0 = c;
+    AddPrim(D_800B62CC + 2, prim++);
+    D_800B63AC = prim;
+    y -= x;
+    z -= x;
+    c = func_80071B7C(0x80, -0x40, p->unkF2);
+    if (c < 0) {
+        c = 0;
+    }
+    if (p->unkF2 == 0) {
+        func_800398E0(x, y, z);
+    } else if (p->unkF2 != 0x1000) {
+        func_80039654(x, y, z, c);
+    }
+    return -(ang == 0);
+}
 
 void func_8003A130(void) {
     Unk800B6614 *p = D_800B6614;
