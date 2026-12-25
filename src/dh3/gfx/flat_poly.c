@@ -116,7 +116,51 @@ void func_8005FA0C(Unk8005F7EC_Prim *p, s32 x, s32 y, SVECTOR *rot, s32 size, u8
     PopMatrix();
 }
 
-INCLUDE_ASM("asm/dh3/nonmatchings/gfx/flat_poly", func_8005FD10);
+extern s16 D_800B5A7C;
+
+void func_8005FD10(Unk8005F7EC_Prim *p, s16 x, s16 y, s16 z, SVECTOR *rot, u8 *col) {
+    VECTOR scale;
+    POLY_F3 *f3;
+    POLY_F4 *f4;
+    DR_MODE *mode;
+
+    if ((u32)((u8 *)D_800B63AC - D_800B6334) < 0xD800 - ((Unk8005F7EC *)p)->count * 24) {
+        D_801CA274.vx = x - 0xA0;
+        D_801CA274.vy = y - 0x78;
+        D_801CA274.vz = z;
+        func_80084978(&D_801FA428, &D_801CA274);
+        p = ((Unk8005F7EC *)p)->prims;
+        SetTransMatrix(&D_801FA428);
+        func_8002C880(rot, &D_801FA428);
+        SetRotMatrix(&D_801FA428);
+        for (; p->unk14 != 0; p++) {
+            if (p->pad12 & 2) {
+                f3 = D_800B63AC;
+                RotTransPers3(p->v[2], p->v[1], p->v[0], (s32 *)&f3->x0, (s32 *)&f3->x1, (s32 *)&f3->x2, &D_800B5CFC, &D_800B642C);
+                f3->r0 = col[0];
+                f3->g0 = col[1];
+                f3->b0 = col[2];
+                SetPolyF3(f3);
+                AddPrim(D_800B62CC + D_800B5A7C, f3++);
+                D_800B63AC = f3;
+            } else {
+                f4 = D_800B63AC;
+                RotTransPers4(p->v[3], p->v[2], p->v[1], p->v[0], (s32 *)&f4->x0, (s32 *)&f4->x1, (s32 *)&f4->x3, (s32 *)&f4->x2, &D_800B5CFC, &D_800B642C);
+                f4->r0 = col[0];
+                f4->g0 = col[1];
+                f4->b0 = col[2];
+                SetPolyF4(f4);
+                AddPrim(D_800B62CC + D_800B5A7C, f4++);
+                D_800B63AC = f4;
+            }
+        }
+        mode = D_800B63AC;
+        SetDrawMode(mode, 1, 1, D_8018CDD4[16].tpage1, 0);
+        AddPrim(D_800B62CC + D_800B5A7C, mode++);
+        D_800B63AC = mode;
+        D_800B5A7C = 0;
+    }
+}
 
 void func_8005FFCC(void *p) {
     func_80067394(p, 2);
