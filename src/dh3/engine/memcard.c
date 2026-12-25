@@ -470,7 +470,79 @@ void func_80070E6C(void) {
     func_80077878(7, D_800BA780);
 }
 
-INCLUDE_ASM("asm/dh3/nonmatchings/engine/memcard", func_80070EBC);
+extern s16 D_800B5728;
+void func_80065C54(void);
+void func_80025158(void);
+void func_80025764(void);
+void func_80025DA0(void);
+
+void func_80070EBC(void) {
+    func_800279E4(0x140);
+    D_800B5F64++;
+    D_800B5F8C++;
+    D_800B604C->args[0]++;
+    func_800266C8();
+    if (D_800B5D0C == 3 || D_800B5D0C == 5) {
+        if (D_800B658C != 0) {
+            return;
+        }
+        func_80053AB0();
+        func_80026710(0xF);
+        func_80053B1C();
+        func_8006F9EC();
+        D_800B644C = 0x100;
+        if (D_800B5D0C == 3) {
+            D_800B5F8C = 0;
+        }
+        if (D_800B632C != NULL && (s16)func_80070C34() == 0) {
+            D_800B66DC = -1;
+        }
+        D_800B5F54 = -1;
+        func_80072A40(0x14);
+        D_800B62F4 = 0;
+        DrawSync(0);
+        func_800279E4(0x140);
+        D_800B5E5C = D_800B636C >> 1;
+        D_800B5E64 = D_800B645C >> 1;
+        func_80072E40();
+        D_800B5F34 = D_80091708;
+        D_800B6694 = 0;
+        if (D_800B6504 != D_800B66DC) {
+            D_800B604C->func = func_80025DA0;
+        } else {
+            func_80026158();
+            func_8004FFE4(D_800B6504);
+            func_80072DC8(func_80072374(func_80065A84, 0x58));
+            func_8005D2B0();
+            func_80053AB0();
+            D_800B6364 = 0x18;
+            func_8001F39C();
+            D_800B604C->func = func_80025158;
+        }
+    } else if (D_800B5D0C == 9) {
+        func_800258A4();
+    } else {
+        if (D_800B658C != 0) {
+            return;
+        }
+        if (D_800B640C != 0) {
+            if (D_800B632C != NULL && (s16)func_80070C34() == 0) {
+                D_800B66DC = -1;
+            }
+            D_800B5FB4 = 2;
+            D_800B5728 = -1;
+            D_800B6554 = 2;
+            func_80072374(func_80065C54, 1000);
+            D_800B604C->func = func_80025764;
+        } else {
+            D_800B5D0C = 5;
+        }
+        D_800B5CD0 = 0;
+        D_800B5EDC = 0;
+        D_800B5F4C = 2;
+        D_800B5F8C = 0;
+    }
+}
 
 extern char D_80091B5C[];
 
