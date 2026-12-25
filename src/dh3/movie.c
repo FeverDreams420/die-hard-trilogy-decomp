@@ -295,7 +295,93 @@ s32 func_80077858(void) {
     return 0;
 }
 
-INCLUDE_ASM("asm/dh3/nonmatchings/movie", func_80077878);
+#define MOVIE_WAIT 0 /* debug: wait for the decoder after setting unk60 */
+
+typedef struct {
+    u8 loc[4];
+    s32 size;
+    u8 pad8[0x10];
+} MovieFile;
+
+extern MovieFile *D_800B5A40;
+extern u32 *D_800B632C;
+extern u32 *D_800B5CF4;
+extern s16 D_800B63A4;
+extern s16 D_800B658C;
+extern s16 D_800B5F54;
+extern RECT D_800B5A8C;
+extern Unk8005231C_Info D_8009DC7C[];
+extern u32 *func_80077128(u32 *a, s32 b);
+extern struct Task *func_800724C4(void (*fn)(), s16 flags, s16 size);
+extern s32 func_80077730(Unk800527E8 *dec);
+void func_80077B54(void);
+void func_80077BB4(void);
+
+void func_80077878(s16 id, u32 *image) {
+    RECT rect = D_800B5A8C;
+    u8 unused[0x20];
+    Unk8005231C *movie;
+    s16 i;
+
+    D_800B62FC = 0;
+    movie = (Unk8005231C *)func_800724C4(func_80077BB4, 1, 0x84);
+    if (movie == NULL) {
+        return;
+    }
+    VSync(0);
+    VSync(0);
+    D_801F80FC = (void *)movie;
+    movie = (Unk8005231C *)((struct Task *)movie)->vals;
+    D_800B5F54 = 0;
+    if (image != NULL) {
+        D_800B632C = image;
+        D_800B5CF4 = func_80077128(image, 0x28000);
+        LoadImage(&rect, image);
+        DrawSync(0);
+    }
+    movie->info = &D_8009DC7C[id];
+    movie->unk50 = 1;
+    movie->unk54 = 0;
+    movie->unk58 = 0;
+    movie->unk5C = 0;
+    D_800B63A4 = -1;
+    image = D_800B632C;
+    movie->loc[0] = D_800B5A40[movie->info->file].loc[0];
+    movie->loc[1] = D_800B5A40[movie->info->file].loc[1];
+    movie->loc[2] = D_800B5A40[movie->info->file].loc[2];
+    movie->unk48 = D_800B5A40[movie->info->file].size;
+    for (i = 0; i < 2; i++) {
+        movie->vlcbuf[i] = image;
+        image += 0x9400 / 4;
+        movie->imgbuf[i] = image;
+        image = (u32 *)((u8 *)image + (movie->info->rect[0].h << 5));
+    }
+    movie->ring = image;
+    func_80077300(movie);
+    movie->unk60 = movie->info->mode != 0;
+    if (MOVIE_WAIT) {
+        while (movie->unk4C) {
+        }
+    }
+    movie->unk60 = 0;
+    movie->unk6C = 0;
+    if (func_80077270(func_800773F0, func_80077858, movie) == 0) {
+        D_800B62FC = -1;
+        D_800B658C = 0;
+        func_80077B54();
+        return;
+    }
+    movie->unk70 = 0;
+    movie->unk72 = 0;
+    if (func_80077730((Unk800527E8 *)movie) == -1) {
+        D_800B658C = 0;
+        D_800B62FC = -1;
+        func_80077B54();
+        return;
+    }
+    D_800B658C = -1;
+    D_800B646C = 0;
+}
 
 void func_80077B54(void) {
     u8 param[4];
