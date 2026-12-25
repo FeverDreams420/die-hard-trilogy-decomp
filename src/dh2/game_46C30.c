@@ -3037,7 +3037,43 @@ void func_80052E50(Unk80052E50 *o) {
     }
 }
 
-INCLUDE_ASM("asm/dh2/nonmatchings/game_46C30", func_80053014);
+void func_80053014(Unk80052E50 *o) {
+    u8 type = o->unk13;
+
+    if (o->unk3F != 0) {
+        func_80027898(&D_800B6C98, &D_801F9644);
+        ApplyMatrix(&D_801F9644, &D_800B7398->unk38, &D_801F6C7C);
+    } else {
+        func_80024F70(&o->rot, &o->ofs, &D_800B67D0, &D_800B72E8);
+        D_801F6C7C.vx = D_800B72E8.vx;
+        D_801F6C7C.vy = D_800B72E8.vy;
+        D_801F6C7C.vz = D_800B72E8.vz;
+    }
+    D_800B7408.vx = D_800B6E00.vx;
+    D_800B7408.vy = D_800B6E00.vy;
+    D_800B7408.vz = D_800B6E00.vz;
+    if (o->unk246 != 1) {
+        type = 0;
+        if ((s16)func_800754C8(2)) {
+            D_800B7408.vx += o->unk246 * 32;
+        } else {
+            D_800B7408.vx -= o->unk246 * 32;
+        }
+        D_800B7408.vy += 0x80 - func_800754C8(0x100);
+    }
+    D_800B73F8.vx = D_801F6C7C.vx + o->pos.vx;
+    D_800B73F8.vy = D_801F6C7C.vy + o->pos.vy;
+    D_800B73F8.vz = D_801F6C7C.vz + o->pos.vz;
+    D_800B72E8.vx = D_800B7408.vx - D_800B73F8.vx;
+    D_800B72E8.vy = D_800B7408.vy - D_800B73F8.vy;
+    D_800B72E8.vz = D_800B7408.vz - D_800B73F8.vz;
+    func_80025860(&D_800B72E8);
+    D_800B72E8.vx = (D_800B72E8.vx * 5) >> 8;
+    D_800B72E8.vy = (D_800B72E8.vy * 5) >> 8;
+    D_800B72E8.vz = (D_800B72E8.vz * 5) >> 8;
+    func_80065E44(0x1E, o);
+    func_80060AEC(&D_800B73F8, &D_800B72E8, NULL, 0, -1, type, D_800B6DE0);
+}
 
 typedef struct {
     u8 pad0[0x13];
