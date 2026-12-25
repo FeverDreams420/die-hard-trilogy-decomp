@@ -1310,7 +1310,139 @@ void func_80024A84(void) {
     func_80072E40();
 }
 
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_80024B5C);
+typedef struct {
+    u32 ot[0x400];
+    u32 ot2[7];
+    u8 *prim;
+    u8 data[0x13884];
+} FrameBuf;
+
+extern FrameBuf D_801988EC[2];
+
+extern s16 D_800B571A;
+extern s16 D_800B662C;
+extern s16 D_800B6304;
+extern s16 D_800B6184;
+extern s32 D_800B6500;
+extern s32 D_800B6228;
+extern u16 D_8009730E;
+extern u16 D_8009730A;
+extern u16 D_80097306;
+extern s16 D_800B61C4;
+extern volatile s16 D_800B61B4;
+extern s16 D_800B5DFC;
+extern s16 D_800B5D74;
+extern s16 D_800B5718;
+extern s16 D_800B666C;
+extern s32 D_800B56AC;
+extern s32 D_800B56A4;
+extern s32 D_800B56BC;
+extern u32 *D_800B630C;
+extern u8 *D_800B5D6C;
+extern void *D_800B63AC;
+extern Unk800B5F34 D_800916E4[];
+void func_80053A3C(void);
+void func_80073F2C(void);
+void func_8006FA00(void);
+
+void func_80024B5C(void) {
+    u8 unused[8];
+    s16 next;
+    s32 i;
+    s16 max;
+    Unk800B5F34 *t;
+
+    D_800B662C = 32;
+    D_800B6304 = 50;
+    D_800B6184 = 50;
+    if (D_800B571A != 0 && (D_8009730E & *(volatile s32 *)&D_800B6500) && D_800B5FB4 == 0) {
+        func_80053A3C();
+    }
+    DrawSync(0);
+    ResetRCnt(0xF2000001);
+    func_80073F2C();
+    if (D_800B5D0C == 5) {
+        if (func_80024428() != 0) {
+            D_800B5D0C = 2;
+            D_800B61C4 = -1;
+            D_800B6614->unk178E = 0;
+        }
+        func_8006FA00();
+    }
+    next = D_800B5F34[D_800B6694].unk0;
+    D_800B6694 += 1;
+    if (D_800B5F34[D_800B6694].unk0 == -1) {
+        D_800B6694 = 0;
+    }
+    if (next != D_800B5F34[D_800B6694].unk0) {
+        if (D_800B6514 != 0) {
+            if (D_800B61B4 == 0) {
+                VSync(0);
+            }
+            D_800B66B4 = next;
+            D_800B61B4 = 0;
+        } else {
+            D_800B66B4 = next;
+            func_80026230();
+        }
+        if (D_800B6694 == 0 && D_800B5DFC != 3) {
+            if (D_800B5FB4 == 2) {
+                D_800B5F34 = D_800916E4;
+            } else if (D_800B5D74 != 0 && D_800B5FB4 == 0) {
+                t = D_800B572C;
+                D_800B572C = D_80091708;
+                D_800B5F34 = t;
+                if (D_801F80B0[22] != NULL && ((s16 *)D_801F80B0[22]->vals)[0x22] != 0) {
+                    D_800B572C = D_80091708;
+                    D_800B5F34 = D_80091708;
+                }
+            } else {
+                D_800B5F34 = D_80091708;
+            }
+        }
+    }
+    PutDrawEnv(&D_801FA658[D_800B5F34[D_800B6694].unk2].draw);
+    i = D_800B6694 + 1;
+    if (D_800B5F34[i].unk0 == -1) {
+        i = 0;
+    }
+    D_800B613C = D_800B5F34[i].unk6;
+    if (D_800B5F34[D_800B6694].unk8 != NULL) {
+        D_800B5F34[D_800B6694].unk8();
+    }
+    func_80024A84();
+    DrawOTag(D_800B62CC + 0x3FF);
+    if (D_8009730A & *(volatile s32 *)&D_800B6228) {
+        D_800B5718 += 0x80;
+    }
+    if (D_80097306 & *(volatile s32 *)&D_800B6228) {
+        D_800B5718 -= 0x80;
+        if (D_800B5718 <= 0) {
+            D_800B5718 = 0x80;
+        }
+    }
+    D_800B666C = (D_800B666C + 1) & 1;
+    D_800B56AC++;
+    D_800B62CC = D_801988EC[D_800B666C].ot;
+    D_800B630C = D_801988EC[D_800B666C].ot2;
+    D_800B5D6C = D_800B5E0C = D_801988EC[D_800B666C].data;
+    D_800B6334 = D_800B63AC = D_801988EC[D_800B666C].prim;
+    ClearOTagR(D_800B62CC, 0x400);
+    ClearOTagR(D_800B630C, 5);
+    D_800B56BC = D_800B56A2;
+    D_800B56A2 = D_800B5F64 - D_800B56A4;
+    D_800B56A4 = D_800B5F64;
+    max = *(s16 *)&D_800B5FFC;
+    if (D_800B56A2 > max) {
+        D_800B56A2 = max;
+    }
+    if (D_800B56A2 < 0) {
+        D_800B56A2 = 1;
+    }
+    if (D_801F80B0[22] != NULL && ((s16 *)D_801F80B0[22]->vals)[0x21] == 0) {
+        D_800B56A2 = 0;
+    }
+}
 
 INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B56BC);
 
@@ -1702,13 +1834,6 @@ void func_80025E18(void) {
 }
 
 typedef struct {
-    u32 ot[0x400];
-    u32 ot2[7];
-    u8 *prim;
-    u8 data[0x13884];
-} FrameBuf;
-
-typedef struct {
     u16 unk0;
     u8 pad2[10];
 } Unk800936C8;
@@ -1725,7 +1850,6 @@ extern s32 D_800B56A4;
 extern s16 D_800B56B0;
 extern s32 D_800B6500;
 extern s16 D_800BA1E8[];
-extern FrameBuf D_801988EC[2];
 extern u32 *D_800B630C;
 
 void func_80024730(void);
