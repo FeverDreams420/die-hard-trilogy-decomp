@@ -9178,7 +9178,51 @@ void func_800391F4(Unk800391F4 *f) {
     }
 }
 
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_80039654);
+extern s16 D_800B57A8[];
+extern u16 D_800B57B0[];
+extern u16 D_800B57B8[];
+
+void func_80039654(s32 size, s32 x, s32 y, s32 col) {
+    POLY_FT4 *prim = D_800B63AC;
+    Unk8018CDD4 *tex;
+    s16 i = 1;
+    s16 j;
+
+    do {
+        j = 3;
+        do {
+            prim->x2 = prim->x0 = x + size * D_800B57B0[j];
+            prim->y1 = prim->y0 = y + size * D_800B57B8[j];
+            prim->x3 = prim->x1 = x + size + size * D_800B57B0[j];
+            prim->y3 = prim->y2 = y + size + size * D_800B57B8[j];
+            if (i != 0) {
+                tex = &D_8018CDD4[D_800B57A8[j]];
+                *(u32 *)&prim->u0 = *(u32 *)&tex->u0;
+                *(u32 *)&prim->u1 = *(u32 *)&tex->u1c;
+                *(u16 *)&prim->u2 = *(u16 *)&tex->u2;
+                *(u16 *)&prim->u3 = *(u16 *)&tex->u3;
+                prim->r0 = col;
+                prim->g0 = col;
+                prim->b0 = col;
+            } else {
+                tex = &D_8018CDD4[D_800B57A8[j]];
+                *(u32 *)&prim->u0 = *(u32 *)&tex->u0;
+                *(u32 *)&prim->u1 = *(u32 *)&tex->u1b;
+                *(u16 *)&prim->u2 = *(u16 *)&tex->u2;
+                *(u16 *)&prim->u3 = *(u16 *)&tex->u3;
+                prim->clut = D_8018CDD4[D_800B57A8[j]].clut2;
+                prim->r0 = col;
+                prim->g0 = col;
+                prim->b0 = col;
+            }
+            SetPolyFT4(prim);
+            SetShadeTex(prim, 0);
+            SetSemiTrans(prim, 1);
+            AddPrim(D_800B62CC + 2, prim++);
+        } while (j--);
+    } while (i--);
+    D_800B63AC = prim;
+}
 
 INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_800398E0);
 
@@ -9199,7 +9243,7 @@ typedef struct {
     u16 unkF6;
 } Unk80039A78;
 
-void func_80039654(s16 x, s16 y, s16 z, s16 c);
+void func_80039654(s32 size, s32 x, s32 y, s32 col);
 void func_800398E0(s16 x, s16 y, s16 z);
 
 s32 func_80039A78(s16 ang, s16 alpha) {
