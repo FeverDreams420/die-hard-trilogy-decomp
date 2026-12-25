@@ -589,6 +589,7 @@ D_8009B344 = 0x8009B344; // force_not_migration:True
 D_8009B484 = 0x8009B484; // force_not_migration:True
 D_800A1DEC = 0x800A1DEC; // force_not_migration:True
 D_800B637C = 0x800B637C; // in C, written by func_80023920
+D_800B6694 = 0x800B6694; // in C, written by func_8005F604
 D_800B6468 = 0x800B6468; // in C, written by func_80040054
 D_800B6470 = 0x800B6470; // in C, written by func_80040054
 D_800B6478 = 0x800B6478; // in C, written by func_80040248

@@ -25,28 +25,6 @@ void func_8005F2D8(s16 port);
 
 INCLUDE_RODATA("asm/dh2/nonmatchings/game_5E250", D_800888F4);
 
-INCLUDE_RODATA("asm/dh2/nonmatchings/game_5E250", D_8008890C);
-
-INCLUDE_RODATA("asm/dh2/nonmatchings/game_5E250", D_80088918);
-
-INCLUDE_RODATA("asm/dh2/nonmatchings/game_5E250", D_80088924);
-
-INCLUDE_RODATA("asm/dh2/nonmatchings/game_5E250", D_80088930);
-
-INCLUDE_RODATA("asm/dh2/nonmatchings/game_5E250", D_8008893C);
-
-INCLUDE_RODATA("asm/dh2/nonmatchings/game_5E250", D_80088948);
-
-INCLUDE_RODATA("asm/dh2/nonmatchings/game_5E250", D_80088954);
-
-INCLUDE_RODATA("asm/dh2/nonmatchings/game_5E250", D_80088964);
-
-INCLUDE_RODATA("asm/dh2/nonmatchings/game_5E250", D_80088970);
-
-INCLUDE_RODATA("asm/dh2/nonmatchings/game_5E250", D_80088984);
-
-INCLUDE_RODATA("asm/dh2/nonmatchings/game_5E250", D_80088990);
-
 typedef struct {
     SVECTOR pos;
     u8 pad8[4];
@@ -500,19 +478,111 @@ char *func_8005F4E4(s16 n) {
     return NULL;
 }
 
-INCLUDE_ASM("asm/dh2/nonmatchings/game_5E250", func_8005F604);
-
-INCLUDE_SDATA("asm/dh2/nonmatchings/game_5E250", D_800B6694);
+/* First 0x200 bytes of a save: what the memory card screen shows. */
+typedef struct {
+    char magic[2];
+    u8 type;
+    u8 blocks;
+    char title[64];
+    u8 pad44[28];
+    u8 clut[32];
+    u8 icon[3][128];
+} SaveFile;
 
 typedef struct {
     s32 size;
     u8 sum[0xFC];
 } SaveHeader;
 
-extern u8 D_801F90A8[];
-extern s32 D_800B7360;
+extern SaveFile D_801F90A8;
+extern u8 D_800971B0[];
+extern u8 D_800971D0[];
+extern u8 D_80097250[];
+extern u8 D_800972D0[];
 
-s16 func_8005F440(u8 *p, s32 n, u8 *out);
+s32 func_8005F604(char *name, u8 *data, s32 size, s16 slot) {
+    char path[128];
+    SaveHeader hdr;
+    u8 *src = data;
+    char *dir;
+    s32 fd;
+    s32 n;
+    u32 len;
+    SaveFile *f;
+
+    dir = func_8005F4E4(slot);
+    if (dir == NULL) {
+        return 1;
+    }
+    strcpy(path, dir);
+    strcat(path, D_800B6690);
+    strcat(path, name);
+    printf("SAVING %s\n", path);
+    func_8005F3B0(name, slot);
+    f = &D_801F90A8;
+    f->magic[0] = 'S';
+    f->magic[1] = 'C';
+    f->type = 0x13;
+    strcpy(f->title, "DH2 LEV ");
+    strcat(f->title, name);
+    memcpy(f->clut, D_800971B0, 32);
+    memcpy(f->icon[0], D_800972D0, 128);
+    memcpy(f->icon[1], D_800971D0, 128);
+    memcpy(f->icon[2], D_80097250, 128);
+    printf("Length %d\n", size + 0x300);
+    len = size + 0x300;
+    len = len / 0x2000 * 0x2000;
+    printf("Rounded %d\n", len + 0x2000);
+    len = (len + 0x2000) / 0x2000;
+    f->blocks = len;
+    printf("slots %d\n", len);
+    hdr.size = size;
+    func_8005F440(src, size, hdr.sum);
+    fd = open(path, 2);
+    if (fd >= 0) {
+        close(fd);
+        printf("read only\n");
+        return 4;
+    }
+    fd = open(path, (f->blocks << 16) | 0x200);
+    if (fd == -1) {
+        printf("can't create\n");
+        return 2;
+    }
+    close(fd);
+    fd = open(path, 2);
+    if (fd == -1) {
+        return 3;
+    }
+    n = write(fd, f, 0x200);
+    printf("written %d\n", n);
+    if (n != 0x200) {
+        close(fd);
+        func_8005F3B0(name, slot);
+        return 9;
+    }
+    n = write(fd, &hdr, 0x100);
+    printf("and %d\n", n);
+    if (n != 0x100) {
+        close(fd);
+        printf("Miswriten header\n");
+        func_8005F3B0(name, slot);
+        return 11;
+    }
+    size = (size / 128) * 128 + 0x80;
+    n = write(fd, src, size);
+    printf("then %d\n", n);
+    if (n != size) {
+        close(fd);
+        printf("Miswriten 1st\n");
+        func_8005F3B0(name, slot);
+        return 10;
+    }
+    close(fd);
+    return 0;
+}
+
+extern s32 D_800B7360;
 
 s32 func_8005FBB0(char *name, u8 *dst, s16 slot) {
     char path[128];
@@ -535,7 +605,7 @@ s32 func_8005FBB0(char *name, u8 *dst, s16 slot) {
     if (fd < 0) {
         return 3;
     }
-    D_800B72F0 = read(fd, D_801F90A8, 0x200);
+    D_800B72F0 = read(fd, &D_801F90A8, 0x200);
     if (D_800B72F0 != 0x200) {
         close(fd);
         return 6;
