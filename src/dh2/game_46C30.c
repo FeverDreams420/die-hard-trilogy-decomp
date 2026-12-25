@@ -4157,6 +4157,19 @@ void func_80055ED4(SVECTOR *pos, SVECTOR *dir, u16 type) {
     }
 }
 
+typedef struct {
+    u32 uv0;
+    u32 uv1;
+    u16 uv2;
+    u16 unkA;
+    u16 uv3;
+    u16 unkE;
+    u8 pad10[0x10];
+    u32 uv1b;
+    u32 uv1c;
+    u8 pad28[0x14];
+} TexWords;
+
 INCLUDE_ASM("asm/dh2/nonmatchings/game_46C30", func_80056178);
 
 typedef struct {
@@ -4406,18 +4419,6 @@ extern s32 D_800B6DA8;
 extern s32 D_800B6DB0;
 extern s32 D_800B6DB8;
 typedef struct {
-    u32 uv0;
-    u32 uv1;
-    u16 uv2;
-    u16 padA;
-    u16 uv3;
-    u16 padE;
-    u8 pad10[0x10];
-    u32 uv1b;
-    u8 pad24[0x18];
-} TexWords;
-
-typedef struct {
     SVECTOR a[30];
     SVECTOR b[30];
     SVECTOR c[30];
@@ -4507,7 +4508,69 @@ void func_80057220(void) {
     }
 }
 
-INCLUDE_ASM("asm/dh2/nonmatchings/game_46C30", func_80057298);
+void func_80057298(void) {
+    s16 i;
+    s16 floor;
+    PackedFT4 *prim = D_800B7140;
+    Unk80056F14 *p = (Unk80056F14 *)D_800B6DE0->vals;
+
+    if ((u8 *)prim - D_800B70A8 > 0xD34F) {
+        return;
+    }
+    SetRotMatrix(&D_80169F78);
+    SetTransMatrix(&D_80169F78);
+    i = 30;
+    while (i--) {
+        if (p->a[i].pad != 0) {
+            RotTransPers4(&p->d[i], &p->c[i], &p->b[i], &p->a[i], &prim->xy0, &prim->xy1, &prim->xy3, &prim->xy2, &D_800B6A90, &D_800B7198);
+            if (!(D_800B7198 & ~0x1FFF)) {
+                *(u32 *)&prim->uv0 = ((TexWords *)D_8015EB78)[5].uv0;
+                *(u32 *)&prim->uv1 = ((TexWords *)D_8015EB78)[5].uv1b;
+                prim->uv2 = ((TexWords *)D_8015EB78)[5].uv2;
+                prim->uv3 = ((TexWords *)D_8015EB78)[5].uv3;
+                SetPolyFT4(prim);
+                SetShadeTex(prim, 0);
+                if (p->a[i].pad < 48) {
+                    prim->b0 = prim->g0 = p->a[i].pad << 1;
+                    prim->r0 = 0;
+                } else {
+                    prim->r0 = 0;
+                    prim->b0 = prim->g0 = 128;
+                }
+                floor = p->b[i].pad;
+                if (p->a[i].vy > floor) {
+                    p->a[i].vy -= p->c[i].pad * D_800B639E;
+                }
+                if (p->b[i].vy > floor) {
+                    p->b[i].vy -= p->c[i].pad * D_800B639E;
+                }
+                if (p->d[i].vy > floor) {
+                    p->d[i].vy -= p->d[i].pad * D_800B639E;
+                }
+                if (p->c[i].vy > floor) {
+                    p->c[i].vy -= p->d[i].pad * D_800B639E;
+                }
+                SetSemiTrans(prim, 1);
+                func_800851B0(&D_800B6DA0, &D_800B6DA8, &D_800B6DB0, &D_800B6DB8);
+                if (D_800B6DA8 < D_800B6DA0) {
+                    D_800B6DA0 = D_800B6DA8;
+                }
+                if (D_800B6DB0 < D_800B6DA0) {
+                    D_800B6DA0 = D_800B6DB0;
+                }
+                if (D_800B6DB8 < D_800B6DA0) {
+                    D_800B6DA0 = D_800B6DB8;
+                }
+                D_800B6F30 = D_800B6DA0 >> 2;
+                if (D_800B6F30 > 0x80 && D_800B6F30 < 6000) {
+                    AddPrim(D_800B7018 + ((D_800B6F30 - 0x80) >> 3), prim++);
+                }
+                p->a[i].pad--;
+            }
+        }
+    }
+    D_800B7140 = prim;
+}
 
 void func_80057298(void);
 
@@ -5089,7 +5152,7 @@ typedef struct {
     s16 unk12C;
 } Unk80059394;
 
-extern void func_8005B9F0(Unk80059394 *p);
+extern s32 func_8005B9F0();
 
 void func_80059394(void) {
     Unk80059394 *p = (Unk80059394 *)D_800B6DE0->vals;
