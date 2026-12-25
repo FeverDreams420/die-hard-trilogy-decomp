@@ -609,7 +609,7 @@ void initDoor(LevelObject *obj, s16 model, s16 kind) {
     obj->part.door.angle = obj->part.door.startAngle = gDoorStarts[kind].angle;
     obj->part.door.dir = obj->part.door.startDir = gDoorStarts[kind].dir;
     obj->part.door.state = obj->part.door.startState = gDoorStarts[kind].state;
-    obj->part.door.unk6 = 0;
+    obj->part.door.yaw = 0;
     obj->part.door.v[0] = &obj->part.door.corner[0];
     obj->part.door.v[1] = &obj->part.door.corner[1];
     obj->part.door.v[2] = &obj->part.door.corner[2];

@@ -68,7 +68,7 @@ int stretchY(int a, int b, int c) {
 /* A burst of twelve puffs: an explosion, or a gas grenade's green cloud. */
 typedef struct {
     SVECTOR pos[12];
-    s16 unk60; /* only written */
+    s16 unk60; /* only set to 0xFF */
     s16 pad62;
     s32 size[12];
     s32 stretch[12]; /* upwards */
@@ -635,21 +635,20 @@ void gassedTask(void) {
 typedef struct {
     SVECTOR pos;
     u8 pad8[0x20];
-    s16 unk28[16]; /* only written */
+    s16 unk28[16]; /* only set to random angles */
     s16 angle[16];
     s16 spin[16];
     s16 phase[16];
     s16 growth;
-    s16 unkAA; /* only written */
+    s16 unkAA; /* only set to 30 */
     s16 fade[16];
-    s16 unkCC[16]; /* only written */
-    s16 padEC[16];
+    s16 padCC[32];
     s16 orbit[16];
-    s16 unk12C; /* only written */
-    s16 unk12E; /* only written */
+    s16 unk12C; /* only cleared */
+    s16 unk12E; /* only set to 32, the radius swirlTask turns the puffs at */
     s16 spacing;
     s16 height;
-    s16 unk134; /* only written */
+    s16 unk134; /* only set to 30 */
     s16 screenDist;
 } Swirl;
 
@@ -1349,8 +1348,8 @@ void shatterModel(ModelInst *obj, s16 vy) {
 /* Which entries of gShards are in use. */
 typedef struct {
     s16 count;
-    s16 unk2; /* only written */
-    s16 unk4; /* only written */
+    s16 unk2; /* only cleared */
+    s16 unk4; /* only cleared */
     s16 active[64];
 } ShardList;
 

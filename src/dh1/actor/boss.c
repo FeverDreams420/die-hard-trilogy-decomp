@@ -497,9 +497,9 @@ void guardTask(void) {
         obj->lookTimer = randRange(20) + 20;
         obj->seesPlayer = 0;
         obj->kind = 7;
-        obj->plan.guard.unk0 = 0;
-        obj->plan.guard.state = 0;
-        obj->plan.guard.stuckLimit = 0;
+        obj->plan.args[0] = 0;
+        obj->plan.args[1] = 0;
+        obj->plan.args[2] = 0;
         gCurTask->func = wanderTask;
         obj->pos.vy = getFloorHeight(obj, &tmp, &tmp);
         updateActorCell(obj);
@@ -781,7 +781,7 @@ void createGuards(Actor *parent, s16 anim, s16 f2, s16 f4, s16 f102) {
         obj->offsetZ = 0;
         obj->stuckCount = -1;
         obj->clearShot = 0;
-        obj->unk15E = 0;
+        obj->waiting = 0;
         obj->female = 0;
         obj->pathTimer = randRange(20) + 50;
     } while (i--);
@@ -928,9 +928,9 @@ void guardInitTask(void) {
         obj->lookTimer = randRange(20) + 20;
         obj->seesPlayer = 0;
         obj->kind = 7;
-        obj->plan.guard.unk0 = 0;
-        obj->plan.guard.state = 0;
-        obj->plan.guard.stuckLimit = 0;
+        obj->plan.args[0] = 0;
+        obj->plan.args[1] = 0;
+        obj->plan.args[2] = 0;
         gCurTask->func = wanderTask;
     } else {
         other = (Actor *)gBossTask->vals;
@@ -1125,8 +1125,8 @@ typedef struct {
     s32 voice;
     s16 pathIndex;
     u8 padC6[6];
-    s16 unkCC; /* only written */
-    s16 unkCE; /* only written */
+    s16 unkCC; /* only cleared */
+    s16 unkCE; /* only set to 0xC00 */
     s16 path[32];
     s16 count;
     s16 turnRate;

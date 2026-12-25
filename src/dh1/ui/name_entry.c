@@ -471,7 +471,7 @@ void nameEntryInitTask(void) {
     d->camAngle = 0x800;
     d->playerAngle = 0x800;
     d->pickedRadius = -0xA8C;
-    d->unk31E = 0x5D0;
+    d->camHeightTarget = 0x5D0;
     d->score = gGameState.score;
     d->length = 0;
     d->wheelRadius = 0x780;

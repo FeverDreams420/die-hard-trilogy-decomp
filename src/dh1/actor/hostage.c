@@ -281,7 +281,7 @@ void hostageWaitTask(void) {
         if (sub->event != 0) {
             gEvents[sub->event] = -1;
         }
-        obj->unk15E = 0;
+        obj->waiting = 0;
         if (sub->betrays != 0) {
             obj->seesPlayer = 0;
             obj->fromNode = getActorNode(obj);
@@ -390,7 +390,7 @@ void hostageInitTask(void) {
     }
     if (sub->route == -1) {
         obj->controls = gHostageControls;
-        obj->unk15E = -1;
+        obj->waiting = -1;
         getPathNodePos(obj->fromNode, &obj->pos);
         switch (sub->look) {
         case 0:

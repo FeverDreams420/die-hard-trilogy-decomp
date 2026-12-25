@@ -145,7 +145,7 @@ typedef struct {
     VECTOR scale;
     u8 *model;
     s16 vy;
-    s16 unk2E; /* only written */
+    s16 unk2E; /* only cleared */
     s16 timer;
     s16 kind; /* 0 frag, 1 and 2 gas */
     s16 bounces;

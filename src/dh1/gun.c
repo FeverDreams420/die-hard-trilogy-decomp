@@ -32,7 +32,7 @@ extern volatile u32 *gPadIrq; /* [0]: I_STAT, [1]: I_MASK */
 extern volatile u32 *gPadTimer0Mode; /* timer 0 mode */
 extern volatile u32 *gPadTimer0Target; /* timer 0 target */
 extern volatile u32 *gPadTimer1Count; /* timer 1 count */
-extern volatile u16 *gPadIoIrq; /* 0x1F802030 */
+extern volatile u16 *gPadIrq10Flags; /* 0x1F802030 */
 extern char *gPadVersion;
 extern char gPadVersionFormat[];
 
@@ -336,8 +336,8 @@ s32 GUN_OBJ_970(void) {
         return 0;
     }
     if (gGunMachine == 2) {
-        gPadIoIrq[0] = 2;
-        gPadIoIrq[1] |= 2;
+        gPadIrq10Flags[0] = 2;
+        gPadIrq10Flags[1] |= 2;
     }
     return 1;
 }

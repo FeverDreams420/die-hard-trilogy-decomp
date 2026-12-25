@@ -16,7 +16,7 @@ typedef struct {
 } GridCell;
 
 typedef struct {
-    s16 unk0; /* only written */
+    s16 unk0; /* only set to 1 */
     u16 x;
     u16 z;
     u16 w;

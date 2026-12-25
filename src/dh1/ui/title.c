@@ -522,7 +522,7 @@ void setDrawAreaRows(s16 top, s32 bottom) {
 
 /* The logo flying past the camera before the title screen. */
 typedef struct {
-    s16 unk0; /* only written */
+    u8 pad0[2];
     s16 camYaw;
     u8 pad4[6];
     s16 progress;

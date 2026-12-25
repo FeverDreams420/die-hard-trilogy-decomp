@@ -1116,7 +1116,7 @@ s16 drawCharacter(SVECTOR *pos, SVECTOR *rot, s16 fade, u16 shadow, Anim *anim) 
     gNextPrim = (u32 *)gNextPrim + 7;
     ClearOTagR((u32 *)gBodyOt, 6);
     p = (POLY_FT4 *)gNextShadedFT4;
-    if (gFadeCharacters == 0) {
+    if (gNoCharacterFog == 0) {
         if ((a.vz >> 3) > gFogStart) {
             fade = 0x100 - ((a.vz >> 3) - gFogStart);
             if (fade > 0x80) {

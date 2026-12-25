@@ -42,19 +42,19 @@ typedef struct {
     MenuPage *page;
     s16 flash[5];
     s16 selected[5];
-    s16 unk30; /* only written */
+    s16 unk30; /* only set to -1, by the pause menu */
     s16 cursor;
     s16 open;
     s16 zoom;
     s16 holdTimer;
-    s16 unk3A; /* only written */
+    s16 unk3A; /* only cleared */
     s16 state;
     s16 closing;
     s16 fade;
-    s16 unk42; /* only written */
+    s16 unk42; /* only cleared, on the title screen */
     s16 timer;
     s16 cdVolumeSet;
-    s16 unk48; /* only written */
+    s16 unk48; /* only set, by createTitle: 2, or 10 and 11 by frame buffer */
 } MenuScreen;
 
 typedef struct {

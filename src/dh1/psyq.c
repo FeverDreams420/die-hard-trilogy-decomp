@@ -1242,10 +1242,10 @@ int CD_getsector(u32 *madr, int size) {
     return 0;
 }
 
-extern int gLibCdTestParams;
+extern int gLibCdTestParmNum;
 
 void CD_set_test_parmnum(int n) {
-    gLibCdTestParams = n;
+    gLibCdTestParmNum = n;
 }
 
 INCLUDE_ASM("asm/dh1/nonmatchings/psyq", callback);
@@ -2040,7 +2040,7 @@ INCLUDE_DATA("asm/dh1/nonmatchings/psyq", D_80090D00);
 
 INCLUDE_DATA("asm/dh1/nonmatchings/psyq", D_80090D80);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/psyq", gLibCdTestParams);
+INCLUDE_DATA("asm/dh1/nonmatchings/psyq", gLibCdTestParmNum);
 
 INCLUDE_DATA("asm/dh1/nonmatchings/psyq", gCdReg0);
 

@@ -577,7 +577,7 @@ typedef struct {
     s16 wobbleStep[4];
     u16 tex;
     u16 flags;
-    s16 unk8C; /* only written */
+    s16 unk8C; /* only set to 10 */
     s16 timer;
     s16 state; /* 1 landed */
 } FallingFace;

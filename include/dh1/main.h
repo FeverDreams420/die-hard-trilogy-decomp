@@ -26,7 +26,7 @@ extern s16 gLevelUsed;
 extern s16 gTaskArgs[3];
 extern s16 gLevel;
 extern s32 gFrameCount;
-extern s16 gFadeCharacters;
+extern s16 gNoCharacterFog;
 extern volatile u16 gPadPressedBuf[];
 extern s16 gNewGame;
 extern s16 gGameComplete;
@@ -54,7 +54,7 @@ extern struct {
     s16 count[3];
     s16 size[3];
     s16 total;
-    s16 unk8; /* only written */
+    s16 unk8; /* only set to 5; 32 in DH2 */
     s32 left;
 } gPoolInfo;
 extern void *gMainTask;

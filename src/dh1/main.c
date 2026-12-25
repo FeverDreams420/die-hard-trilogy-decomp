@@ -154,7 +154,7 @@ void main(void) {
     gUnusedPause = 0;
     gHostagesFreed = 0;
     gHostagesSeen = 0;
-    gFadeCharacters = 0;
+    gNoCharacterFog = 0;
     gTextOt = 1;
     gVblankEvent = 0;
     gSwirlsDone = 0;
@@ -199,7 +199,7 @@ u16 gRandSeed0 = 0xF676;
 u16 gRandSeed1 = 0x8770;
 s16 gMaxFrameTime = 0;
 s16 gLevelSelectRow = 0;
-s16 gLevelSelectColumn = 3;
+s16 gUnusedLevelSelect = 3;
 
 void initFrameBuffers(void) {
     SetDefDispEnv(&gFrameBuffers[0].disp, 0, 0, 0x140, gScreenHeight);
@@ -343,7 +343,7 @@ void initLevel(void) {
         gHostagesSeen = 0;
         gHostagesFreed = 0;
     }
-    gFadeCharacters = 0;
+    gNoCharacterFog = 0;
     p0 = gFrameBuffers[0].sprites;
     p1 = gFrameBuffers[1].sprites;
     for (gLevelObjectIndex = 0; gLevelObjectIndex < 500; gLevelObjectIndex++) {
@@ -643,11 +643,11 @@ void updateLevelSelect(void) {
     if (gPadPressed[1] & 0x4000) {
         gLevelSelectRow++;
     }
-    if (gLevelSelectColumn < 0) {
-        gLevelSelectColumn = 0;
+    if (gUnusedLevelSelect < 0) {
+        gUnusedLevelSelect = 0;
     }
-    if (gLevelSelectColumn >= 8) {
-        gLevelSelectColumn = 7;
+    if (gUnusedLevelSelect >= 8) {
+        gUnusedLevelSelect = 7;
     }
     if (gLevelSelectRow < 0) {
         gLevelSelectRow = 11;

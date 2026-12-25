@@ -19,8 +19,8 @@ typedef struct {
     s16 walk[6];
     s16 state[6];
     s16 knockPhase[6]; /* only written */
-    s16 unk204; /* only written */
-    s16 unk206; /* only written */
+    s16 unk204; /* only cleared */
+    s16 unk206; /* only cleared */
     u8 pad208[2];
     s16 z;
     s16 kind[6];
@@ -42,14 +42,14 @@ typedef struct {
     s16 percent2; /* second tally; always 0 */
     s16 percentLeft;
     s16 tally;
-    s16 unk2E; /* only written */
+    s16 unk2E; /* only set to 1, with tally */
     s16 timer;
     u8 pad32[2];
     s16 slot;
     u8 pad36[2];
     u32 bonus;
     u32 bonusStep;
-    s16 unk40; /* only written */
+    s16 noneKnocked; /* only written: -1 until the first one falls */
     s16 state;
     s16 target;
     s16 perPercent;

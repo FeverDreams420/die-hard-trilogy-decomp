@@ -64,7 +64,7 @@ typedef struct {
 typedef struct {
     s16 count;
     s16 idx;
-    s16 unk4; /* only written */
+    s16 unk4; /* only cleared */
     s16 log[5][2];
 } History;
 
@@ -78,7 +78,7 @@ typedef struct {
 } GameState;
 
 typedef struct {
-    s16 unk0; /* only written */
+    s16 unk0; /* only cleared */
     s16 timer;
 } ExtraLifeText;
 

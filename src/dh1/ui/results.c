@@ -315,7 +315,7 @@ void knockDownMan(ResultsScreen *obj) {
             sub->anim[idx].flags = 1;
             createSmokePuff(&sub->pos[idx], 0, 0);
         }
-        obj->unk40 = 0;
+        obj->noneKnocked = 0;
         obj->count++;
     }
 }
@@ -656,7 +656,7 @@ void resultsInitTask(void) {
 
     gLoadDone = 0;
     createTask(loadLevelTask, 1, 0x2C);
-    gFadeCharacters = -1;
+    gNoCharacterFog = -1;
     gTaskArgs[0] = 0;
     gTaskArgs[1] = 0;
     resetSpotlight();
@@ -676,7 +676,7 @@ void resultsInitTask(void) {
         obj->killPercent = 100;
     }
     obj->percent2 = 0;
-    obj->unk40 = -1;
+    obj->noneKnocked = -1;
     obj->bonus = 0;
     obj->perPercent = ((s16)gLevelInfo[gLevel].progress + 1) * 100;
     obj->finalScore = gGameState.score + gGameState.pendingScore;

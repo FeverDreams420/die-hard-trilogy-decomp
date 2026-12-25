@@ -239,7 +239,7 @@ void enemyAimTask(void) {
         }
         setAnim(&obj->anim, tmp, 0, 0x52, 8);
         gCurTask->func = gassedTask;
-        obj->unk15E = 0;
+        obj->waiting = 0;
         return;
     }
     info = (u16 *)gAnims[(u16)obj->anim.id].p;
@@ -257,7 +257,7 @@ void enemyAimTask(void) {
         if (obj->marker != NULL) {
             obj->marker->active = 0;
         }
-        obj->unk15E = 0;
+        obj->waiting = 0;
         gCurTask->func = gCurTask->saved;
         return;
     }
@@ -285,7 +285,7 @@ void enemyAimTask(void) {
             if (obj->marker != NULL) {
                 obj->marker->active = 0;
             }
-            obj->unk15E = 0;
+            obj->waiting = 0;
             gCurTask->func = gCurTask->saved;
             return;
         }
@@ -298,7 +298,7 @@ void enemyAimTask(void) {
             if (obj->marker != NULL) {
                 obj->marker->active = 0;
             }
-            obj->unk15E = 0;
+            obj->waiting = 0;
             gCurTask->func = gCurTask->saved;
             return;
         }
@@ -357,7 +357,7 @@ void enemyAimTask(void) {
     } else {
         setAnim(&obj->anim, gWalkAnims[obj->weapon], 0, 0x52, 3);
     }
-    obj->unk15E = 0;
+    obj->waiting = 0;
     gCurTask->func = gCurTask->saved;
 }
 
@@ -384,7 +384,7 @@ void enemyFirePistolTask(void) {
         if (obj->marker != NULL) {
             obj->marker->active = 0;
         }
-        obj->unk15E = 0;
+        obj->waiting = 0;
         gCurTask->func = gCurTask->saved;
         return;
     }
@@ -430,7 +430,7 @@ void enemyFirePistolTask(void) {
     if (obj->marker != NULL) {
         obj->marker->active = 0;
     }
-    obj->unk15E = 0;
+    obj->waiting = 0;
     gCurTask->func = gCurTask->saved;
 }
 
@@ -459,7 +459,7 @@ void enemyFireBurstTask(void) {
         if (obj->marker != NULL) {
             obj->marker->active = 0;
         }
-        obj->unk15E = 0;
+        obj->waiting = 0;
         gCurTask->func = gCurTask->saved;
         return;
     }
@@ -555,7 +555,7 @@ void enemyFireShotgunTask(void) {
         if (obj->marker != NULL) {
             obj->marker->active = 0;
         }
-        obj->unk15E = 0;
+        obj->waiting = 0;
         gCurTask->func = gCurTask->saved;
         return;
     }
@@ -628,7 +628,7 @@ void enemyStartAimTask(void) {
         if (obj->marker != NULL) {
             obj->marker->active = 0;
         }
-        obj->unk15E = 0;
+        obj->waiting = 0;
         gCurTask->func = gCurTask->saved;
         return;
     }
@@ -641,7 +641,7 @@ void enemyStartAimTask(void) {
         }
         setAnim(&obj->anim, tmp, 0, 0x52, 8);
         gCurTask->func = gassedTask;
-        obj->unk15E = 0;
+        obj->waiting = 0;
         return;
     }
     obj->seesPlayer = 0;
@@ -1504,7 +1504,7 @@ void lookoutInitTask(void) {
     gCurTask->func = lookoutTask;
 }
 
-void resetLookout(void) {
+void unusedWanderInitTask(void) {
     Actor *obj = (Actor *)gCurTask->vals;
     SVECTOR unused[2];
 

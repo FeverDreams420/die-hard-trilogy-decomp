@@ -23,7 +23,7 @@ typedef struct {
 typedef struct {
     u16 prevId;
     u16 id;
-    s16 unk4; /* only written */
+    s16 unk4; /* only cleared, and copied */
     s16 speed;
     u32 prevTime;
     u32 time;
@@ -39,10 +39,10 @@ typedef struct {
     u16 legsTex;
     u16 shoesTex;
     u16 overlayTex;
-    s16 unk2A; /* only written */
+    s16 unk2A; /* only set to 3500, here and in DH3 */
     u8 limbWidth;
     u8 bodyType;
-    s16 unk2E; /* only written */
+    s16 unk2E; /* only cleared, with the look */
 } Anim;
 
 struct Actor;
@@ -120,7 +120,7 @@ typedef struct {
 /* Kind 2: goes for the player until timer runs out. */
 typedef struct {
     s16 timer;
-    s16 unk2; /* only written */
+    s16 unk2; /* only cleared; wanderInitTask reads a heading here */
     s16 waiting; /* stands still until it notices the player */
 } HuntPlan;
 
@@ -147,8 +147,8 @@ typedef struct {
 /* Kinds 6, 12 and 15 to 17: a boss. */
 typedef struct {
     u16 route;
-    s16 unk2; /* only written */
-    s16 unk4; /* only written */
+    s16 unk2; /* only cleared */
+    s16 unk4; /* only set to 30 */
     u8 pad6[8];
     s16 wait;
     s16 state; /* 0 travels, 1 closes in, 2 attacks, 3 turns to a noise */
@@ -165,7 +165,7 @@ typedef struct {
 
 /* Kind 10: a bodyguard, which keeps its place around a boss. */
 typedef struct {
-    s16 unk0; /* only written */
+    u8 pad0[2];
     s16 state;
     s16 stuckLimit;
     s16 maxSpeed;
@@ -203,7 +203,7 @@ typedef struct Actor {
     SVECTOR pos;
     SVECTOR prevPos;
     SVECTOR rot;
-    SVECTOR rotVel; /* guess: only cleared */
+    SVECTOR rotVel; /* only cleared */
     SVECTOR targetRot;
     s16 kind;
     u8 pad2A[2];
@@ -278,7 +278,7 @@ typedef struct Actor {
     s16 stunTimer;
     s16 female;
     s16 clearShot; /* no other enemy in the way */
-    s16 unk15E; /* only written */
+    s16 waiting; /* only written: -1 for a hostage until the player reaches it */
     s16 stuckLimit;
     s16 lastNode;
 } Actor;
@@ -297,7 +297,7 @@ typedef struct {
 
 /* The sliding doors of a lift. */
 typedef struct {
-    s16 unk0; /* only written */
+    u8 pad0[2];
     s16 side;
     u8 pad4[4];
     s16 bothSides; /* has a second pair of doors behind */
@@ -311,7 +311,7 @@ typedef struct {
     s16 state; /* 1 swings, 5 stays open */
     s16 dir;
     s16 angle;
-    s16 unk6; /* only written */
+    s16 yaw; /* only cleared */
     s16 startState;
     s16 startDir;
     s16 startAngle;
@@ -455,8 +455,8 @@ typedef struct {
     u8 padA6[2];
     LiftDoors *doors;
     LevelObject body[2]; /* the lift and what it carries */
-    s16 unk214; /* only written */
-    s16 unk216; /* only written */
+    s16 unk214; /* only cleared */
+    s16 unk216; /* only cleared */
     s16 speed;
     s16 startHeight;
     s16 isExit;
@@ -477,7 +477,7 @@ typedef struct {
     s16 serial[10]; /* the lowest is replaced first */
     u8 animId[10];
     u8 active[10];
-    s16 unk104; /* only written */
+    s16 unk104; /* only cleared */
     s16 nextSerial;
 } BodyList;
 

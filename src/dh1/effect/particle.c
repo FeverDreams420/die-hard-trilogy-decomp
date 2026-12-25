@@ -28,7 +28,7 @@ extern PackedTex *gTexInfo;
 typedef struct {
     SVECTOR pos[4][4];
     SVECTOR vel[4][4];
-    s16 unk100; /* only written */
+    s16 unk100; /* only set to 0x4000 */
     s16 size;
     s16 shrinking;
 } BloodPool;

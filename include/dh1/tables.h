@@ -27,12 +27,12 @@ typedef struct {
 typedef struct {
     SVECTOR *v[3];
     s16 width;
-    s16 unkE; /* only copied */
+    s16 unkE; /* never used. A length: DH2 scales it with width and wobble. 40 on arms, 12 on feet */
     s16 wobble;
     u16 tex;
     s16 tex2;
-    s16 unk16; /* only copied */
-    s16 unk18; /* only copied */
+    s16 unk16; /* never used; 0 to 3, together with unk18 */
+    s16 unk18; /* never used; 1 to 4 */
     s16 type;
 } Bone;
 

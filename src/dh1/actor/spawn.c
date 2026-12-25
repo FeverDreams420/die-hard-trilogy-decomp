@@ -902,7 +902,7 @@ void spawnGroup(void) {
         obj->burst = 3;
         obj->stunTimer = 0;
         obj->clearShot = 0;
-        obj->unk15E = 0;
+        obj->waiting = 0;
         initAnim(&obj->anim);
         setAnim(&obj->anim, 8, 0, 0xA4, 4);
         setAnim(&obj->anim, gWalkAnims[obj->weapon], 0, 0xA4, 4);

@@ -702,7 +702,8 @@ gPadIrq = 0x8007C234; // force_not_migration:True
 gPadTimer0Mode = 0x8007C23C; // force_not_migration:True
 gPadTimer0Target = 0x8007C240; // force_not_migration:True
 gPadTimer1Count = 0x8007C244; // force_not_migration:True
-gPadIoIrq = 0x8007C250; // force_not_migration:True guess
+// gPadIrq10Flags: points at 0x1F802030, the second IRQ10 controller of the DTL-H2000 board
+gPadIrq10Flags = 0x8007C250; // force_not_migration:True
 gLevelInfo = 0x8007C268; // force_not_migration:True
 gZeroVec32 = 0x8007C3BC; // force_not_migration:True
 gStandAnims = 0x8007C550; // force_not_migration:True
@@ -845,16 +846,19 @@ D_80090C00 = 0x80090C00; // force_not_migration:True
 D_80090C80 = 0x80090C80; // force_not_migration:True
 D_80090D00 = 0x80090D00; // force_not_migration:True
 D_80090D80 = 0x80090D80; // force_not_migration:True
-gLibCdTestParams = 0x80090DE4; // force_not_migration:True guess
+// gLibCdTestParmNum: set by CD_set_test_parmnum
+gLibCdTestParmNum = 0x80090DE4; // force_not_migration:True
 gCdReg0 = 0x80090E00; // force_not_migration:True
 gCdReg1 = 0x80090E04; // force_not_migration:True
 gCdReg2 = 0x80090E08; // force_not_migration:True
 gCdReg3 = 0x80090E0C; // force_not_migration:True
-gCdComDelay = 0x80090E10; // force_not_migration:True guess
+// gCdComDelay: points at 0x1F801020, COM_DELAY
+gCdComDelay = 0x80090E10; // force_not_migration:True
 gCdSpuRegs = 0x80090E14; // force_not_migration:True
 D_80090E18 = 0x80090E18; // force_not_migration:True
 D_80090E1C = 0x80090E1C; // force_not_migration:True
-gCdBusDelay = 0x80090E34; // force_not_migration:True guess
+// gCdBusDelay: points at 0x1F801018, the CD-ROM bus timing
+gCdBusDelay = 0x80090E34; // force_not_migration:True
 gCdDmaEnable = 0x80090E38; // force_not_migration:True
 gCdDmaAddr = 0x80090E3C; // force_not_migration:True
 gCdDmaCount = 0x80090E40; // force_not_migration:True
@@ -1001,7 +1005,7 @@ gCameraPos = 0x800A3194;
 gPadPressed = 0x800A343C;
 gPadReleased = 0x800A34CC;
 
-// Game functions named from what their code does. "guess" marks the names with weaker evidence.
+// Game functions named from what their code does.
 initFrameBuffers = 0x8001E80C; // type:func
 titleInitTask = 0x8001EA74; // type:func
 titleLoadTask = 0x8001EBD4; // type:func
@@ -1050,8 +1054,10 @@ setViewRotation = 0x8002384C; // type:func
 setViewRotation2 = 0x80023A64; // type:func
 rotMatrixXYZ = 0x80023C7C; // type:func
 getFloorHeight = 0x80023E80; // type:func
-orientAnim = 0x80024240; // type:func guess
-adjustAnimJoints = 0x800245B8; // type:func guess
+// orientAnim: turns an animation to face forward, scales it by 1.5 and works out its travel
+orientAnim = 0x80024240; // type:func
+// adjustAnimJoints: moves the arm and leg joints closer together or apart
+adjustAnimJoints = 0x800245B8; // type:func
 initBones = 0x800247D4; // type:func
 initAnims = 0x800248D4; // type:func
 copyAnim = 0x80024A2C; // type:func
@@ -1185,7 +1191,8 @@ hostageWaitTask = 0x80039F98; // type:func
 addHostage = 0x8003A430; // type:func
 hostageInitTask = 0x8003A48C; // type:func
 logHostage = 0x8003A790; // type:func
-captiveTask = 0x8003A8A4; // type:func guess
+// captiveTask: the hostage created by captorInitTask
+captiveTask = 0x8003A8A4; // type:func
 hostageRouteTask = 0x8003B04C; // type:func
 stunnedTask = 0x8003B850; // type:func
 extraLifeTextTask = 0x8003B9B0; // type:func
@@ -1285,7 +1292,8 @@ checkStuck = 0x8004916C; // type:func
 shoutAlert = 0x800492F8; // type:func
 lookForPlayer = 0x800493D0; // type:func
 isShotBlocked = 0x80049510; // type:func
-restTask = 0x800495F8; // type:func guess
+// restTask: stands still for a while after getting stuck twice at one node
+restTask = 0x800495F8; // type:func
 huntIfLast = 0x80049744; // type:func
 addScore = 0x80049820; // type:func
 scoreTask = 0x8004983C; // type:func
@@ -1680,7 +1688,8 @@ gSpawnRecords = 0x800A2F1C;
 gHostagesSeen = 0x800A2F2C;
 gDynamicColliderCount = 0x800A2F3C;
 gLogoState = 0x800A2F44;
-gLoadState = 0x800A2F54; // guess
+// gLoadState: 7 while a level loads, 6 once it is loaded
+gLoadState = 0x800A2F54;
 gHeightCells = 0x800A2F5C;
 gCameraPitch = 0x800A2F64;
 gSpawnTriggerCount = 0x800A2F6C;
@@ -1699,12 +1708,14 @@ gColliderLists = 0x800A2FDC;
 gScreenCenterX = 0x800A2FE4;
 gLoadDone = 0x800A2FEC;
 gScreenCenterY = 0x800A2FF4;
-gReuseLevel = 0x800A2FFC; // guess
+// gReuseLevel: restart the loaded level with resetLevel instead of loading it
+gReuseLevel = 0x800A2FFC;
 gHeightFile = 0x800A3004;
 gStaticColliders = 0x800A300C;
 gLevelObjectIndex = 0x800A301C;
 gCdNextTrack = 0x800A3024;
-gLevelUsed = 0x800A303C; // guess
+// gLevelUsed: -1 once initLevel ran on the loaded level, 0 when it is fresh
+gLevelUsed = 0x800A303C;
 gAimShoutCount = 0x800A304C;
 gTaskArgs = 0x800A305C;
 gLevelObjectCount = 0x800A3074;
@@ -1719,7 +1730,8 @@ gFlybyActive = 0x800A30C4;
 gMovieFramesLeft = 0x800A30CC;
 gShotCount = 0x800A30D4;
 gFrameCount = 0x800A30DC;
-gFadeCharacters = 0x800A30EC; // guess
+// gNoCharacterFog: drawCharacter takes the brightness from its argument, not from the distance
+gNoCharacterFog = 0x800A30EC;
 gPadPressedBuf = 0x800A30F4;
 gTextOt = 0x800A3104;
 gLevelMem = 0x800A310C;
@@ -1745,10 +1757,12 @@ gPathMark = 0x800A31D4;
 gPathNodeCount = 0x800A31DC;
 gPool2MaxSize = 0x800A31EC;
 gVblankCount = 0x800A31F4;
-gHostageAimersLeft = 0x800A31FC; // guess
+// gHostageAimersLeft: actors of kind 18
+gHostageAimersLeft = 0x800A31FC;
 gItemSerial = 0x800A320C;
 gFacesDrawn = 0x800A3214;
-gDrawOffscreen = 0x800A3224; // guess
+// gDrawOffscreen: the next drawModel in mode 2 skips the test for being on screen
+gDrawOffscreen = 0x800A3224;
 gAlertShoutCount = 0x800A322C;
 gCdTrack = 0x800A3234;
 gCardOverwrite = 0x800A323C;
@@ -1766,7 +1780,8 @@ gPadMapped = 0x800A32AC;
 gPad2Mapped = 0x800A32AE;
 gColliderGrid = 0x800A32B4;
 gLevelDone = 0x800A32CC;
-gHostagesReached = 0x800A32DC; // guess
+// gHostagesReached: by the player, in this level
+gHostagesReached = 0x800A32DC;
 gRoutes = 0x800A32EC;
 gHostagesLeft = 0x800A32F4;
 gStaticColliderCount = 0x800A32FC;
@@ -1814,7 +1829,8 @@ gCdRetries = 0x800A34E4;
 gCameraOffset = 0x800A34F4;
 gCameraOffsetZ = 0x800A34F8;
 gSwirlsDone = 0x800A34FC;
-gHostageAimersKilled = 0x800A3504; // guess
+// gHostageAimersKilled: actors of kind 18
+gHostageAimersKilled = 0x800A3504;
 gSaveData = 0x800A350C;
 gLoadProgress = 0x800A3514;
 gJoints = 0x800A351C;
@@ -1976,11 +1992,13 @@ gUnusedInit2 = 0x800A3454;
 gUnusedBoot0 = 0x800A3294;
 gUnusedBoot1 = 0x800A33CC;
 gUnusedBoot2 = 0x800A32BC;
-gTaskBarPos = 0x800A3014; // guess
+// gTaskBarPos: 12 at the start of a frame and 5 more after each task; nothing else reads it
+gTaskBarPos = 0x800A3014;
 gUnusedPause = 0x800A33AC;
 gUnusedFrame = 0x800A33A4;
 gUnusedStart = 0x800A3444;
-gUnusedVblank = 0x800A2FCC; // guess
+// gUnusedVblank: only cleared
+gUnusedVblank = 0x800A2FCC;
 gUnusedLevelStart = 0x800A2A26;
 gUnusedRay = 0x800A342C;
 gUnusedSpawner = 0x800A3324;
@@ -1992,8 +2010,10 @@ gUnusedSwitch8 = 0x801C1EE4;
 gUnusedSwitch9 = 0x801C1EE6;
 gUnusedSwitch11 = 0x801C1EEA;
 gUnusedSwitch23 = 0x801C1F02;
-gLevelSelectRow = 0x800A29F2; // guess
-gLevelSelectColumn = 0x800A29F4; // guess
+// gLevelSelectRow: moved by up and down, 0 to 11; nothing uses it
+gLevelSelectRow = 0x800A29F2;
+// gUnusedLevelSelect: only kept within 0 to 7
+gUnusedLevelSelect = 0x800A29F4;
 gUnusedMain = 0x800A2A0C;
 D_800A2BF8 = 0x800A2BF8; // in C, written by helicopterTask
 D_800A2C00 = 0x800A2C00; // in C, written by helicopterTask
@@ -2045,8 +2065,10 @@ gGunSavedRa = 0x800A2E74;
 gGunMaxSamples = 0x800A2E78;
 gGunDotSamples = 0x800A2DAC;
 gGunLineSamples = 0x800A2E0C;
-missingFilePixels = 0x80022424; // type:func guess
-resetLookout = 0x80047314; // type:func guess
+// missingFilePixels: loadFileWithBar uploads its code as an image when a file is missing
+missingFilePixels = 0x80022424; // type:func
+// unusedWanderInitTask: wanderInitTask, but it removes its task; never called
+unusedWanderInitTask = 0x80047314; // type:func
 getPackEntryUnused0 = 0x8003E444; // type:func
 getPackEntryUnused1 = 0x8003E45C; // type:func
 cdInitStub = 0x8003E474; // type:func
@@ -2074,8 +2096,10 @@ gStreamSector = 0x800A7FE4;
 gStreamRgb24 = 0x800A7FE8;
 gStreamReadyCallback = 0x801C0948;
 gStreamEndCallback = 0x801C094C;
-gStreamSkipped = 0x801C0950; // guess
-gStreamNextChannel = 0x801C1B84; // guess
+// gStreamSkipped: 1 when a sector was skipped because the MDEC output DMA (0x1F801098) was busy, in 24-bit mode
+gStreamSkipped = 0x801C0950;
+// gStreamNextChannel: copied to gStreamChannel at the end of the stream
+gStreamNextChannel = 0x801C1B84;
 gStreamStartFrame = 0x801C1B88;
 gStreamChannel = 0x801C2054;
 gPadInitMode = 0x801D20B0;
@@ -2083,7 +2107,8 @@ gStreamFramePending = 0x801D20EC;
 gStreamWriteIndex = 0x801F97AC;
 gStreamFrameIndex = 0x801F97B0;
 gStreamReadIndex = 0x801F97B8;
-gStreamFromMemory = 0x801F97CC; // guess
+// gStreamFromMemory: StCdInterrupt copies sectors from memory instead of the CD
+gStreamFromMemory = 0x801F97CC;
 gStreamEndFrame = 0x801F97D0;
 gStreamWaitStart = 0x801FB85C;
 gStreamRing = 0x801FB864;

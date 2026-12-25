@@ -37,7 +37,7 @@ typedef struct {
     s16 introTimer;
     s16 pickedRadius;
     s16 letterTime[26];
-    s16 unk31E; /* only written */
+    s16 camHeightTarget; /* only written: nameEntryTask uses 0x800. DH3 moves camHeight towards it. */
     s16 timer;
 } NameEntry;
 
