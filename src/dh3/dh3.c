@@ -877,7 +877,108 @@ s32 func_80021854(Unk80021854_Prim *p, VECTOR *pos, SVECTOR *ang) {
     return 0;
 }
 
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_80021AFC);
+typedef struct {
+    u8 pad0[0x10];
+    VECTOR pos;
+    SVECTOR rot;
+    VECTOR size;
+} Unk80021AFC;
+
+extern u16 D_800B5730;
+extern s16 D_800B5D74;
+extern s32 D_800B6014;
+extern s32 D_800B601C;
+extern s32 D_800B602C;
+extern s32 D_800B6034;
+extern void func_80083C88(s32 *sz0, s32 *sz1, s32 *sz2, s32 *sz3);
+
+void func_80021AFC(void *p) {
+    POLY_FT4 *prim = D_800B63AC;
+    POLY_FT4 *next = prim + 1;
+    SVECTOR a;
+    SVECTOR b;
+    SVECTOR v[4];
+    u16 *tex;
+    s16 h;
+    s16 c;
+    s16 scale;
+    s32 z;
+
+    if (D_800B61A4->unk1A != 0 || D_800B61A4->unk6 < 0x400 || D_800B5D74 != 0 || (u8 *)prim - D_800B6334 > 0xD7FDU) {
+        D_800B5730 = 0x5578;
+        return;
+    }
+    a.vx = ((Unk80021AFC *)p)->size.vx >> 12;
+    a.vz = ((Unk80021AFC *)p)->size.vz >> 12;
+    a.vy = 0;
+    b.vx = ((Unk80021AFC *)p)->size.vx >> 12;
+    b.vz = ((Unk80021AFC *)p)->size.vz >> 12;
+    h = ((Unk80021AFC *)p)->pos.vy - func_80028BF0(&((Unk80021AFC *)p)->pos);
+    if (h > 0x800) {
+        D_800B5730 = 0x5578;
+        return;
+    }
+    c = func_80071B7C(200, 0, h * 2);
+    scale = func_80071B7C(0x10CC, 0x400, h * 2);
+    b.vx = b.vx * scale >> 12;
+    b.vz = b.vz * scale >> 12;
+    v[3].vx = v[2].vx = -b.vx;
+    v[1].vx = v[0].vx = b.vx;
+    v[0].vy = v[2].vy = 0;
+    v[1].vy = v[3].vy = 0;
+    v[0].vz = v[2].vz = -b.vz;
+    v[1].vz = v[3].vz = b.vz;
+    D_800B6574.vx = ((Unk80021AFC *)p)->pos.vx - D_801981F4.vx;
+    D_800B6574.vy = func_80028BF0(&((Unk80021AFC *)p)->pos) - D_801981F4.vy;
+    D_800B6574.vz = ((Unk80021AFC *)p)->pos.vz - D_801981F4.vz;
+    D_800B6594.vx = 0;
+    D_800B6594.vz = 0;
+    D_800B6594.vy = ((Unk80021AFC *)p)->rot.vy;
+    PushMatrix();
+    func_8002C880(&D_800B6594, &D_801FA428);
+    ApplyMatrix(&D_801981D4, &D_800B6574, &D_801CA274);
+    MulMatrix2(&D_801981D4, &D_801FA428);
+    SetRotMatrix(&D_801FA428);
+    func_80084978(&D_801FA428, &D_801CA274);
+    SetTransMatrix(&D_801FA428);
+    z = D_800B61CC = RotTransPers4(&v[0], &v[1], &v[2], &v[3], (s32 *)&prim->x0, (s32 *)&prim->x1, (s32 *)&next->x0, (s32 *)&next->x1, &D_800B5CFC, &D_800B642C);
+    if ((D_800B642C & ~0x1FFF) || z > 0x800) {
+        PopMatrix();
+        D_800B5730 = 0x5578;
+        return;
+    }
+    prim->x2 = next->x2 = (u32)(prim->x0 + next->x0) >> 1;
+    prim->y2 = next->y2 = (u32)(prim->y0 + next->y0) >> 1;
+    prim->x3 = next->x3 = (u32)(prim->x1 + next->x1) >> 1;
+    prim->y3 = next->y3 = (u32)(prim->y1 + next->y1) >> 1;
+    func_80083C88(&D_800B6014, &D_800B601C, &D_800B602C, &D_800B6034);
+    tex = (u16 *)((u8 *)D_8018CDD4 + D_800B5730);
+    *(u32 *)&prim->u0 = ((u32 *)tex)[0];
+    *(u32 *)&prim->u1 = ((u32 *)tex)[3];
+    *(u16 *)&prim->u2 = tex[4];
+    *(u16 *)&prim->u3 = tex[5];
+    *(u32 *)&next->u0 = ((u32 *)tex)[0];
+    *(u32 *)&next->u1 = ((u32 *)tex)[3];
+    *(u16 *)&next->u2 = tex[4];
+    *(u16 *)&next->u3 = tex[5];
+    SetPolyFT4(prim);
+    SetPolyFT4(next);
+    SetShadeTex(prim, 0);
+    SetShadeTex(next, 0);
+    prim->r0 = c;
+    prim->g0 = c;
+    prim->b0 = c;
+    next->r0 = c;
+    next->g0 = c;
+    next->b0 = c;
+    SetSemiTrans(prim, 1);
+    SetSemiTrans(next, 1);
+    AddPrim(D_800B62CC + 0x3FA, prim);
+    AddPrim(D_800B62CC + 0x3FA, next++);
+    D_800B5730 = 0x5578;
+    D_800B63AC = next;
+    PopMatrix();
+}
 
 void func_80021FC4(void) {
     Unk80021FC4_Src *src = (Unk80021FC4_Src *)D_801F80B0[3]->vals;
