@@ -1623,7 +1623,69 @@ void func_8004BD7C(Unk8004BD7C *q) {
     }
 }
 
-INCLUDE_ASM("asm/dh2/nonmatchings/game_46C30", func_8004C16C);
+void func_8004C16C(void) {
+    LINE_F2 *line;
+    LINE_F2 *start;
+    POLY_FT4 *prim;
+    s16 h = func_80072734(8, 0x14, D_800B6DE0->args[2]);
+    s16 w = h * 6560 >> 12;
+    s16 r = func_80072734(0xFF, 0, D_800B6DE0->args[2]);
+    s16 g = func_80072734(0x40, 0, D_800B6DE0->args[2]);
+
+    func_80072734(0, 0x400, D_800B6DE0->args[2]);
+    line = D_800B7140;
+    start = line;
+    if ((u8 *)line - D_800B70A8 > 0xD787) {
+        return;
+    }
+    if (D_800B6DE0->args[2] == 0) {
+        line->x0 = D_800B6DE0->args[0] - 6;
+        line->y0 = D_800B6DE0->args[1];
+        line->x1 = D_800B6DE0->args[0] + 6;
+        line->y1 = D_800B6DE0->args[1];
+        SetLineF2(line);
+        line->r0 = 0xFF;
+        line->g0 = 0;
+        line->b0 = 0;
+        line++;
+        AddPrim(D_800B7018, start);
+        line->x0 = D_800B6DE0->args[0];
+        line->y0 = D_800B6DE0->args[1] - 4;
+        line->x1 = D_800B6DE0->args[0];
+        line->y1 = D_800B6DE0->args[1] + 4;
+        SetLineF2(line);
+        line->r0 = 0xFF;
+        line->g0 = 0;
+        line->b0 = 0;
+        AddPrim(D_800B7018, line++);
+        D_800B7140 = line;
+    }
+    prim = D_800B7140;
+    prim->x1 = D_800B6DE0->args[0] - w;
+    prim->y1 = D_800B6DE0->args[1] + h;
+    prim->x2 = D_800B6DE0->args[0] + w;
+    prim->y2 = D_800B6DE0->args[1] - h;
+    prim->x3 = D_800B6DE0->args[0] - w;
+    prim->y3 = D_800B6DE0->args[1] - h;
+    prim->x0 = D_800B6DE0->args[0] + w;
+    prim->y0 = D_800B6DE0->args[1] + h;
+    *(u32 *)&prim->u0 = *(u32 *)&D_8015EB78[53].u0;
+    *(u32 *)&prim->u1 = ((TexWords *)D_8015EB78)[53].uv1c;
+    *(u16 *)&prim->u2 = ((TexWords *)D_8015EB78)[53].uv2;
+    *(u16 *)&prim->u3 = ((TexWords *)D_8015EB78)[53].uv3;
+    SetPolyFT4(prim);
+    SetShadeTex(prim, 0);
+    SetSemiTrans(prim, 1);
+    prim->r0 = r;
+    prim->g0 = g;
+    prim->b0 = 0;
+    AddPrim(D_800B7018, prim++);
+    D_800B7140 = prim;
+    D_800B6DE0->args[2] += 0x300;
+    if (D_800B6DE0->args[2] >= 0x1000) {
+        func_8007345C();
+    }
+}
 
 extern s16 D_800B71E0;
 extern s16 D_801F6C60[2];
