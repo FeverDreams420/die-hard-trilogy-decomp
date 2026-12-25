@@ -563,7 +563,63 @@ s32 func_8005FBB0(char *name, u8 *dst, s16 slot) {
     return 0;
 }
 
-INCLUDE_ASM("asm/dh2/nonmatchings/game_5E250", func_8005FD68);
+typedef struct {
+    SVECTOR pos;
+    s16 velX;
+    s16 velY;
+    s16 velZ;
+    s16 padE;
+    s16 ang;
+    s16 spin;
+    u16 life;
+} Unk8005FD68;
+
+void func_8005FD68(void) {
+    Unk8005FD68 *d = (Unk8005FD68 *)D_800B6DE0->vals;
+    POLY_FT4 *q;
+    s32 otz;
+    s16 r;
+    s32 s;
+    s32 c;
+
+    if ((u8 *)D_800B6B90 - (u8 *)D_800B6B28 <= 0x162D7) {
+        SetRotMatrix(&D_80169F78);
+        SetTransMatrix(&D_80169F78);
+        otz = RotTransPers(&d->pos, (s32 *)&D_800B6B90->xy0, &D_800B6A90, &D_800B7198);
+        D_800B6F30 = otz;
+        if (otz >= 0x108 && otz <= 6000 && !(D_800B7198 & ~0x1FFF)) {
+            r = D_800B71C0 * 12 / otz;
+            if (r < 3) {
+                r = 3;
+            }
+            s = D_800982E4[d->ang & 0xFFF] * r >> 12;
+            c = D_800982E4[(d->ang + 0x400) & 0xFFF] * r >> 12;
+            q = (POLY_FT4 *)D_800B6B90;
+            *(u32 *)&q->u0 = *(u32 *)&D_8015EB78[8].u0;
+            q->x1 = s + q->x0;
+            q->y1 = c + q->y0;
+            q->x2 = q->x0 - s;
+            q->y2 = q->y0 - c;
+            q->x3 = c + q->x0;
+            q->y3 = q->y0 - s;
+            q->x0 = q->x0 - c;
+            q->y0 = s + q->y0;
+            *(u32 *)&q->u1 = ((TexWords *)D_8015EB78)[8].uv1c;
+            *(u16 *)&q->u2 = ((TexWords *)D_8015EB78)[8].uv2;
+            *(u16 *)&q->u3 = ((TexWords *)D_8015EB78)[8].uv3;
+            AddPrim(D_800B7018 + (otz >> 3) - 32, D_800B6B90++);
+            d->pos.vx += d->velX * D_800B639E;
+            d->pos.vy += d->velY * D_800B639E;
+            d->pos.vz += d->velZ * D_800B639E;
+            d->velY -= D_800B639E;
+            d->ang += d->spin * D_800B639E;
+            if (d->life-- != 0) {
+                return;
+            }
+        }
+    }
+    func_8007345C();
+}
 
 typedef struct {
     s16 x, y, z;

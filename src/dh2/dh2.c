@@ -383,7 +383,7 @@ extern s16 D_800B63BA;
 extern s16 D_800B6B20;
 extern s16 D_800B6B58;
 extern s16 D_800B6B60;
-extern s16 D_800B7208;
+extern u16 D_800B7208;
 extern s16 D_800B7150;
 extern s32 D_800B63A0;
 extern s16 D_800BD974[];
@@ -2036,7 +2036,7 @@ void func_80029C74(Unk8002B728_Face *f) {
     AddPrim(D_800B7018 + ((D_800B6F30 + 0x200) >> 3), prim);
 }
 
-extern u8 D_800B73E0;
+extern s16 D_800B73E0;
 
 void func_80029D84(Unk8002B728_Face *f) {
     POLY_FT4 *prim;

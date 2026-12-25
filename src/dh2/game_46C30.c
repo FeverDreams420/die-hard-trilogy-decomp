@@ -1063,6 +1063,19 @@ void func_800496B0(s16 *pos, s16 tex, s16 z, s16 size, s16 ang) {
     D_800B7140 = p;
 }
 
+typedef struct {
+    u32 uv0;
+    u32 uv1;
+    u16 uv2;
+    u16 unkA;
+    u16 uv3;
+    u16 unkE;
+    u8 pad10[0x10];
+    u32 uv1b;
+    u32 uv1c;
+    u8 pad28[0x14];
+} TexWords;
+
 INCLUDE_ASM("asm/dh2/nonmatchings/game_46C30", func_80049888);
 
 typedef struct {
@@ -4223,19 +4236,6 @@ void func_80055ED4(SVECTOR *pos, SVECTOR *dir, u16 type) {
         } while (i--);
     }
 }
-
-typedef struct {
-    u32 uv0;
-    u32 uv1;
-    u16 uv2;
-    u16 unkA;
-    u16 uv3;
-    u16 unkE;
-    u8 pad10[0x10];
-    u32 uv1b;
-    u32 uv1c;
-    u8 pad28[0x14];
-} TexWords;
 
 typedef struct {
     SVECTOR v[8];
