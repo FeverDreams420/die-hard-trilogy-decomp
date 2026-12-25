@@ -10528,7 +10528,83 @@ void func_80046CFC(s16 x, s16 z, u8 *owner) {
     } while (i--);
 }
 
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_80046E98);
+typedef struct {
+    SVECTOR pos[16];
+    SVECTOR vel[16];
+    s16 life[16];
+    s16 spin[16];
+} Unk80046E98;
+
+typedef struct {
+    u16 uv0;
+    u16 clut;
+    u16 uv1;
+    u16 tpage;
+    u16 uv2;
+    u16 uv3;
+    u8 padC[0x1C];
+} Unk80046E98_Tex;
+
+extern SVECTOR D_800B5854;
+extern s16 D_800B61DC;
+
+void func_80046E98(void) {
+    Unk80046E98 *d = (Unk80046E98 *)D_800B604C->vals;
+    POLY_FT4 *start = (POLY_FT4 *)D_800B63AC;
+    POLY_FT4 *prim;
+    s16 xy[4];
+    SVECTOR base = D_800B5854;
+    s16 n = 1;
+    s16 i;
+
+    if (D_800B61A4->unk12 != 0) {
+        n = 16;
+    }
+    if ((u32)((u8 *)start - D_800B6334) < 0xD800 - n * 40) {
+        i = n;
+        while (i--) {
+            d->vel[i].vy += d->life[i];
+            func_8002827C(&d->vel[i], &base, (SVECTOR *)&D_80091BA8, &d->pos[i]);
+            d->pos[i].vy = d->spin[i];
+            if (D_800B61DC != 0) {
+                d->spin[i] = func_8002881C(d->spin[i], 0, 150);
+            }
+        }
+        SetRotMatrix((MATRIX *)&D_801981D4);
+        func_80084978(&D_801FA428, &D_80091BA8);
+        SetTransMatrix(&D_801FA428);
+        prim = start;
+        i = n;
+        while (i--) {
+            RotTransPers(&d->pos[i], (s32 *)xy, &D_800B5CFC, &D_800B642C);
+            if ((D_800B642C & ~0x1FFF) == 0) {
+                prim->x0 = prim->x2 = xy[0] - 16;
+                prim->x1 = prim->x3 = xy[0] + 15;
+                prim->y0 = prim->y1 = xy[1] - 16;
+                prim->y2 = prim->y3 = xy[1] + 15;
+                if (d->life[i] > 0) {
+                    *(u32 *)&prim->u0 = ((TexWords *)D_8018CDD4)[636].uv0;
+                    *(u32 *)&prim->u1 = ((TexWords *)D_8018CDD4)[636].uv1;
+                    *(u16 *)&prim->u2 = ((TexWords *)D_8018CDD4)[636].uv2;
+                    *(u16 *)&prim->u3 = ((TexWords *)D_8018CDD4)[636].uv3;
+                } else {
+                    *(u16 *)&prim->u1 = ((Unk80046E98_Tex *)D_8018CDD4)[636].uv0;
+                    *(u16 *)&prim->u0 = ((Unk80046E98_Tex *)D_8018CDD4)[636].uv1;
+                    *(u16 *)&prim->u3 = ((Unk80046E98_Tex *)D_8018CDD4)[636].uv2;
+                    *(u16 *)&prim->u2 = ((Unk80046E98_Tex *)D_8018CDD4)[636].uv3;
+                    prim->tpage = ((Unk80046E98_Tex *)D_8018CDD4)[636].tpage;
+                    prim->clut = ((Unk80046E98_Tex *)D_8018CDD4)[636].clut;
+                }
+                SetPolyFT4(start);
+                SetSemiTrans(start, 1);
+                SetShadeTex(start, 1);
+                AddPrim(D_800B62CC + 1021, prim++);
+                start++;
+            }
+        }
+        D_800B63AC = (u8 *)start;
+    }
+}
 
 INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5854);
 
