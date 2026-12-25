@@ -454,7 +454,194 @@ void func_8006BDD0(void) {
     }
 }
 
-INCLUDE_ASM("asm/dh3/nonmatchings/game_6B424", func_8006C3E8);
+typedef struct {
+    s32 x;
+    s32 y;
+    s32 z;
+    s32 padC;
+    u16 tex;
+    u8 pad12[2];
+    VECTOR last;
+    SVECTOR a[16][2];
+    SVECTOR b[16][2];
+    s16 cur;
+    s16 life[16];
+    s16 stop;
+    s16 timer;
+    u8 pad24A[6];
+    s16 idle;
+    u8 pad252[0x22];
+    struct Task *parent;
+    s32 parentId;
+} Unk8006C3E8;
+
+typedef struct {
+    u8 pad0[0x10];
+    VECTOR pos;
+    SVECTOR rot;
+} Unk8006C3E8_Parent;
+
+extern s32 D_800B61CC;
+extern SVECTOR D_800B59E4;
+extern SVECTOR D_800B59EC;
+extern SVECTOR D_800B59F4;
+extern SVECTOR D_800B59FC;
+
+void func_8006C3E8(void) {
+    Unk8006C3E8 *p = (Unk8006C3E8 *)D_800B604C->vals;
+    POLY_FT4 *prim = D_800B63AC;
+    Unk8006C3E8_Parent *q = (Unk8006C3E8_Parent *)p->parent->vals;
+    VECTOR pos;
+    s16 i;
+    s16 next;
+    s16 done = -1;
+    s16 cur;
+    s16 j;
+    s16 x;
+    s16 z;
+    s32 otz;
+    u16 flags;
+    u16 *tex;
+    POLY_GT4 *gt;
+
+    if ((u8 *)prim - D_800B6334 > 0xD2FFU) {
+        func_800728A4();
+        return;
+    }
+    if (p->timer > 0) {
+        p->timer--;
+    }
+    if (p->parent->id != p->parentId || p->timer == 0) {
+        p->stop = done;
+    }
+    cur = p->cur;
+    if (p->stop == 0) {
+        func_80028310(&q->rot, &D_800B59E4, &q->pos, &pos);
+        p->b[cur][0].vx = pos.vx - p->x;
+        p->b[cur][0].vz = pos.vz - p->z;
+        p->b[cur][0].vy = func_80028BF0(&pos) - p->y;
+        func_80028310(&q->rot, &D_800B59F4, &q->pos, &pos);
+        p->a[cur][0].vx = pos.vx - p->x;
+        p->a[cur][0].vz = pos.vz - p->z;
+        p->a[cur][0].vy = func_80028BF0(&pos) - p->y;
+        func_80028310(&q->rot, &D_800B59EC, &q->pos, &pos);
+        p->b[cur][1].vx = pos.vx - p->x;
+        p->b[cur][1].vz = pos.vz - p->z;
+        p->b[cur][1].vy = func_80028BF0(&pos) - p->y;
+        func_80028310(&q->rot, &D_800B59FC, &q->pos, &pos);
+        p->a[cur][1].vx = pos.vx - p->x;
+        p->a[cur][1].vz = pos.vz - p->z;
+        p->a[cur][1].vy = func_80028BF0(&pos) - p->y;
+        if (D_800B66DC == 9 || D_800B66DC == 3) {
+            x = p->b[cur][1].vx;
+            z = p->b[cur][1].vz;
+            flags = (D_800B62C4[((x >> 12) & 0x3F) + ((z >> 6) & 0x1FC0)].block->cells + (((x & 0xFFF) >> 8) + ((z & 0xFFF) >> 8) * 16))->unk8;
+            if ((flags & 0xF000) != 0xD000) {
+                p->stop = -1;
+            }
+        }
+        p->life[cur] = 56;
+        otz = func_80028A48(&pos, &p->last);
+        done = 0;
+        if (otz > 0x40) {
+            p->cur++;
+            p->last.vx = pos.vx;
+            p->last.vy = pos.vy;
+            p->last.vz = pos.vz;
+            p->life[p->cur + 1] = 0;
+            if (p->cur == 14) {
+                p->stop = -1;
+            }
+        }
+    }
+    PushMatrix();
+    D_800B6574.vx = p->x - D_801981F4.vx;
+    D_800B6574.vy = p->y - D_801981F4.vy;
+    D_800B6574.vz = p->z - D_801981F4.vz;
+    ApplyMatrix(&D_801981D4, &D_800B6574, &D_801CA274);
+    SetRotMatrix(&D_801981D4);
+    func_80084978(&D_801981D4, &D_801CA274);
+    SetTransMatrix(&D_801981D4);
+    i = 15;
+    do {
+        next = (cur + 15) % 16;
+        if (p->life[cur] != 0 && p->life[next] != 0) {
+            j = 1;
+            do {
+                if (cur == 1 || cur == 13) {
+                    gt = (POLY_GT4 *)prim;
+                    otz = RotTransPers4(&p->a[next][j], &p->a[cur][j], &p->b[next][j], &p->b[cur][j], (s32 *)&gt->x0, (s32 *)&gt->x1, (s32 *)&gt->x2, (s32 *)&gt->x3, &D_800B5CFC, &D_800B642C);
+                    D_800B61CC = otz;
+                    if (!(D_800B642C & ~0x1FFF) && otz > 0x40 && otz < 0x1770) {
+                        tex = (u16 *)((u8 *)D_8018CDD4 + p->tex);
+                        *(u32 *)&gt->u0 = ((u32 *)tex)[0];
+                        *(u32 *)&gt->u1 = ((u32 *)tex)[3];
+                        *(u16 *)&gt->u2 = tex[4];
+                        *(u16 *)&gt->u3 = tex[5];
+                        done = 0;
+                        SetPolyGT4(gt);
+                        if (cur == 1) {
+                            gt->r0 = 0;
+                            gt->g0 = 0;
+                            gt->b0 = 0;
+                            gt->r2 = 0;
+                            gt->g2 = 0;
+                            gt->b2 = 0;
+                            gt->r1 = 0x80;
+                            gt->g1 = 0x80;
+                            gt->b1 = 0x80;
+                            gt->r3 = 0x80;
+                            gt->g3 = 0x80;
+                            gt->b3 = 0x80;
+                        } else {
+                            gt->r0 = 0x80;
+                            gt->g0 = 0x80;
+                            gt->b0 = 0x80;
+                            gt->r2 = 0x80;
+                            gt->g2 = 0x80;
+                            gt->b2 = 0x80;
+                            gt->r1 = 0;
+                            gt->g1 = 0;
+                            gt->b1 = 0;
+                            gt->r3 = 0;
+                            gt->g3 = 0;
+                            gt->b3 = 0;
+                        }
+                        SetSemiTrans(gt, 1);
+                        SetShadeTex(gt, 0);
+                        AddPrim(D_800B62CC + 0x3F9, gt++);
+                        prim = (POLY_FT4 *)gt;
+                    }
+                } else {
+                    otz = RotTransPers4(&p->a[next][j], &p->a[cur][j], &p->b[next][j], &p->b[cur][j], (s32 *)&prim->x0, (s32 *)&prim->x1, (s32 *)&prim->x2, (s32 *)&prim->x3, &D_800B5CFC, &D_800B642C);
+                    D_800B61CC = otz;
+                    if (!(D_800B642C & ~0x1FFF) && otz > 0x40 && otz < 0x1770) {
+                        tex = (u16 *)((u8 *)D_8018CDD4 + p->tex);
+                        *(u32 *)&prim->u0 = ((u32 *)tex)[0];
+                        *(u32 *)&prim->u1 = ((u32 *)tex)[3];
+                        *(u16 *)&prim->u2 = tex[4];
+                        *(u16 *)&prim->u3 = tex[5];
+                        done = 0;
+                        SetPolyFT4(prim);
+                        SetShadeTex(prim, 1);
+                        SetSemiTrans(prim, 1);
+                        AddPrim(D_800B62CC + 0x3F9, prim++);
+                    }
+                }
+            } while (j--);
+        }
+        cur = next;
+    } while (i--);
+    D_800B63AC = prim;
+    PopMatrix();
+    if (done != 0) {
+        if (p->idle++ >= 31) {
+            func_800728A4();
+        }
+    } else {
+        p->idle = 0;
+    }
+}
 
 typedef struct {
     s32 x;
