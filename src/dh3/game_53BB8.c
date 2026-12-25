@@ -267,7 +267,100 @@ Unk8005420C *p;
     }
 }
 
-INCLUDE_ASM("asm/dh3/nonmatchings/game_53BB8", func_800545F8);
+typedef struct {
+    u8 pad0[0x20];
+    s16 limit[3];
+    u8 pad26[0x10];
+    s16 unk36;
+    s16 unk38;
+    s16 unk3A;
+    s16 unk3C;
+    s16 unk3E;
+    u8 pad40[8];
+    s16 unk48;
+    u8 pad4A[0x1A];
+} Unk800545F8_Stats;
+
+typedef struct {
+    u8 pad0[8];
+    s16 type;
+    u8 padA[0x56];
+    s16 unk60;
+    u8 pad62[0xB4];
+    s16 level;
+    u8 pad118[0x36];
+    u16 unk14E;
+    u8 pad150[0x8C];
+    s16 unk1DC;
+} Unk800545F8;
+
+extern s16 D_801F7524[];
+extern u16 D_800972F6;
+extern u16 D_800972F8;
+extern u16 D_800972FA;
+
+extern s16 D_800B5DC4;
+
+void func_800545F8(p)
+Unk800545F8 *p;
+{
+    Unk800545F8_Stats *c = (Unk800545F8_Stats *)&D_80092480[p->type];
+    s32 max = c->unk36;
+    s16 brake = p->unk14E & D_80097302;
+    s16 mode;
+    s32 top;
+
+    mode = (p == (Unk800545F8 *)D_800B659C && D_800B5D0C != 5) ? (s32)*(u16 *)&D_800B5DC4 : 1;
+    if (mode == 3) {
+        D_801F7524[0] -= 0x40;
+        D_801F7524[2] -= 0x40;
+        if (D_801F7524[0] < 0) {
+            D_801F7524[0] = 0;
+        }
+        if (D_801F7524[2] < 0) {
+            D_801F7524[2] = 0;
+        }
+        if (D_801F7524[2] > 100) {
+            D_801F7524[2] = 100;
+        }
+        if (D_801F7524[0] > 100) {
+            D_801F7524[0] = 100;
+        }
+        D_801F7524[0] = D_801F7524[0] * 255 / 100;
+        D_801F7524[2] = D_801F7524[2] * 255 / 100;
+        p->unk60 = func_8002881C(p->unk60, 0, (s16)(D_801F7524[2] * c->unk3C >> 8));
+        if (D_800972F6 & D_800B6224[0]) {
+            if (p->unk1DC != 0 && p->unk60 > 0) {
+                p->unk60 = 0;
+            }
+            p->unk60 = func_8002881C(p->unk60, -c->unk38, c->unk3A);
+        } else {
+            top = max * 16;
+            p->unk60 = func_8002881C(p->unk60, (s16)(D_801F7524[0] * top >> 12), c->limit[p->level]);
+        }
+    } else if (mode == 1) {
+        if ((p->unk14E & D_800972F6) && p->unk60 > 0) {
+            brake = -1;
+        }
+        if (p->unk14E & D_80097300) {
+            p->unk60 = func_8002881C(p->unk60, max, c->limit[p->level]);
+        } else if (brake != 0) {
+            if (p->unk1DC != 0 && p->unk60 > 0) {
+                p->unk60 = 0;
+            }
+            p->unk60 = func_8002881C(p->unk60, 0, c->unk3C);
+        } else if (p->unk14E & D_800972F4[0]) {
+            p->unk60 = func_8002881C(p->unk60, c->unk48, c->unk3A);
+        } else if (p->unk14E & D_800972F6) {
+            if (p->unk1DC != 0 && p->unk60 > 0) {
+                p->unk60 = 0;
+            }
+            p->unk60 = func_8002881C(p->unk60, -c->unk38, c->unk3A);
+        } else if (!(p->unk14E & D_800972F8) && !(p->unk14E & D_800972FA)) {
+            p->unk60 = func_8002881C(p->unk60, 0, c->unk3E * 4);
+        }
+    }
+}
 
 typedef struct {
     u8 pad0[8];
