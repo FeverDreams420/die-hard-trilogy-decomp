@@ -907,7 +907,34 @@ void func_800658EC(s16 id) {
     func_80066B70(&D_8015EB3C, (s32)func_800669A0);
 }
 
-INCLUDE_ASM("asm/dh2/nonmatchings/ui/results", func_800659E0);
+extern s16 D_800973EC[][10];
+
+void func_800659E0(s16 id, struct Task *task) {
+    s16 i;
+
+    for (i = 0; i < 10; i++) {
+        if (D_800973EC[D_800B7430][i] == id) {
+            func_80065D58(D_800973EC[D_800B7430][i]);
+            return;
+        }
+    }
+    if (id == 0x37) {
+        func_80066058(0x37, task->vals);
+        return;
+    }
+    D_8015EB3C.unk2 = 0;
+    D_8015EB3C.unk4 = 0;
+    if (D_800B7430 == 0 && id == 0x14) {
+        D_8015EB3C.unk6 = 0x800;
+    } else {
+        D_8015EB3C.unk6 = 0x400;
+    }
+    D_8015EB3C.unk8 = id;
+    D_8015EB3C.task = task;
+    D_8015EB3C.id = task->id;
+    D_8015EB3C.unk24 = 1;
+    func_80066B70(&D_8015EB3C, (s32)func_80066168);
+}
 
 extern s16 D_800973EC[][10];
 
