@@ -99,7 +99,33 @@ void func_80060AB8(void) {
     func_800728A4();
 }
 
-INCLUDE_ASM("asm/dh3/nonmatchings/ui/high_score", func_80060C38);
+extern VECTOR D_80091BB8;
+void func_80048830(void *anim, s16 idx);
+
+void func_80060C38(s32 a, s16 b) {
+    s16 n;
+    struct Task *t = func_80072374(func_80060AB8, 0x54);
+
+    n = a;
+    if (t != NULL) {
+        Unk80060AB8 *d = (Unk80060AB8 *)t->vals;
+
+        func_80048B74(d);
+        func_80048C14(d, 6, 0, 0x52, 8);
+        func_80048830(d, (s16)a);
+        d->unk52 = b;
+        d->unk48 = -0x30;
+        d->unk4A = n;
+        d->unk4C = D_801981F4.vy + 0x80;
+        D_800B6594.vz = 800;
+        D_800B6594.vy = 0;
+        D_800B6594.vx = 0;
+        d->rot.vx = 0;
+        d->rot.vz = 0;
+        d->rot.vy = -(s16)a * 157;
+        func_80028310(&d->rot, &D_800B6594, &D_80091BB8, &d->pos);
+    }
+}
 
 typedef struct {
     u8 pad0[0x4A];
