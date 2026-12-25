@@ -702,7 +702,21 @@ void func_80024C0C(VECTOR *from, VECTOR *to, SVECTOR *rot) {
     rot->vz = 0;
 }
 
-INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_80024C98);
+extern VECTOR D_8009351C[];
+
+void func_80024C98(MATRIX *m) {
+    s32 k = 0;
+
+    m->m[0][0] = (m->m[0][0] * D_8009351C[k].vx) >> 12;
+    m->m[0][1] = (m->m[0][1] * D_8009351C[k].vx) >> 12;
+    m->m[0][2] = (m->m[0][2] * D_8009351C[k].vx) >> 12;
+    m->m[1][0] = (m->m[1][0] * D_8009351C[k].vy) >> 12;
+    m->m[1][1] = (m->m[1][1] * D_8009351C[k].vy) >> 12;
+    m->m[1][2] = (m->m[1][2] * D_8009351C[k].vy) >> 12;
+    m->m[2][0] = (m->m[2][0] * D_8009351C[k].vz) >> 12;
+    m->m[2][1] = (m->m[2][1] * D_8009351C[k].vz) >> 12;
+    m->m[2][2] = (m->m[2][2] * D_8009351C[k].vz) >> 12;
+}
 
 void func_80024DE4(MATRIX *m, s16 scale) {
     m->m[2][0] = (m->m[2][0] * scale) >> 12;
