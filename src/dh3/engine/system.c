@@ -1048,7 +1048,83 @@ struct Task *func_80073D98(void (*fn)(), s16 flags) {
     return t;
 }
 
-INCLUDE_ASM("asm/dh3/nonmatchings/engine/system", func_80073F2C);
+typedef struct {
+    s32 x;
+    s32 y;
+} GunSum;
+
+extern volatile s32 D_800B63B4[];
+extern volatile s32 D_800B65B4[];
+extern volatile s32 D_800B5F7C[];
+extern volatile s32 D_800B60DC[];
+extern volatile s32 D_800B6224[];
+extern DVECTOR D_801F7520[];
+extern DVECTOR D_801F7530[];
+extern DVECTOR D_8018CB40[];
+extern GunSum D_8018CB50;
+extern s16 D_800B634C;
+extern s16 D_800B5DC4;
+extern s16 D_800B5D8C;
+u16 func_80077DD0(u16 bits, s16 idx);
+
+void func_80073F2C(void) {
+    s16 i = 2;
+
+    while (i--) {
+        volatile s32 *press = D_800B5F7C;
+        s16 *mode = &D_800B5DC4;
+        DVECTOR *pos = &D_801F7520[1];
+        GunSum *sum = &D_8018CB50;
+
+        D_800B6284[i] = press[i];
+        D_800B63B4[i] = D_800B60DC[i];
+        if (mode[i] == 3) {
+            D_800B65B4[i] = D_800B63B4[i];
+            ((volatile s32 *)D_800B64FC)[i] = D_800B6284[i];
+        } else {
+            D_800B65B4[i] = func_80077DD0(D_800B63B4[i], D_800B634C);
+            ((volatile s32 *)D_800B64FC)[i] = func_80077DD0(D_800B6284[i], D_800B634C);
+        }
+        press[i] = 0;
+        D_800B60DC[i] = 0;
+        if (mode[i] == 2) {
+            u16 x;
+            u16 y;
+
+            x = D_801F7530[i].vx;
+            y = D_801F7530[i].vy;
+            D_801F7530[i].vx = 0;
+            D_801F7530[i].vy = 0;
+            D_8018CB40[i].vx = x;
+            D_8018CB40[i].vy = y;
+        } else if (mode[i] == 4) {
+            s32 x;
+            s32 y;
+
+            if (D_800B5D8C != 0) {
+                x = sum->x / D_800B5D8C;
+                y = sum->y / D_800B5D8C;
+                sum->x = 0;
+                sum->y = 0;
+                D_800B5D8C = 0;
+                D_800B6634 = -1;
+                pos->vx = x;
+                pos->vy = y;
+            } else {
+                D_800B6634 = 0;
+            }
+        }
+    }
+    if ((&D_800B5DC4)[0] == 0) {
+        (&D_800B5DC4)[1] = 0;
+        D_800B6224[1] = 0;
+        ((volatile s32 *)D_800B64FC)[1] = 0;
+        D_800B65B4[1] = 0;
+        D_800B6284[1] = 0;
+        ((volatile s32 *)&D_800B5FC4)[1] = 0;
+        D_800B63B4[1] = 0;
+    }
+}
 
 typedef struct {
     u8 status;
@@ -1080,10 +1156,6 @@ extern u16 D_8009730E;
 extern u16 D_80097300;
 extern u16 D_80097314;
 extern s16 D_800B634C;
-extern struct {
-    s32 x;
-    s32 y;
-} D_8018CB50;
 u16 func_80077DD0(u16 bits, s16 idx);
 
 void func_80074244(void) {
