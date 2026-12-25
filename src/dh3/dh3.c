@@ -2758,7 +2758,126 @@ s32 func_80026BDC(Unk80026908 *p, s16 i) {
     p->unk1DC = 10;
 }
 
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_80026D44);
+typedef struct {
+    u8 pad0[8];
+    s16 unk8;
+    u8 padA[6];
+    VECTOR pos;
+    SVECTOR rot;
+    u8 pad28[0x28];
+    VECTOR unk50;
+    s16 unk60;
+    s16 pad62;
+    VECTOR unk64[4];
+    SVECTOR vel;
+    SVECTOR unkAC;
+    VECTOR unkB4[4];
+    u8 padF4[0x6A];
+    s16 unk15E;
+} Unk80026D44;
+
+typedef struct {
+    SVECTOR v[4];
+    u8 pad20[0x44];
+} Unk80026D44_Stats;
+
+extern s16 D_800B60FC;
+
+void func_80026D44(Unk80026D44 *p) {
+    s16 wall[4];
+    Unk80026D44_Stats *c = (Unk80026D44_Stats *)&D_80092480[p->unk8];
+    s16 n = 0;
+    s16 again = -1;
+    s16 moved = 0;
+    s16 i;
+    s16 hit;
+    u16 a;
+    u16 b;
+
+    if (D_800B66DC != 12) {
+        D_800B60FC = 0x200;
+    } else {
+        D_800B60FC = 0;
+    }
+    i = 3;
+    do {
+        wall[i] = 0;
+    } while (i--);
+    while (again && n++ < 8) {
+        again = 0;
+        p->pos.vx = p->unk50.vx >> 5;
+        p->pos.vy = p->unk50.vy >> 5;
+        p->pos.vz = p->unk50.vz >> 5;
+        i = 4;
+        while (i-- && !again) {
+            func_80028310(&p->rot, &c->v[i], &p->pos, &p->unk64[i]);
+            hit = 0;
+            if ((p->unkB4[i].vx ^ p->unk64[i].vx) & 0x100) {
+                if (func_80028CEC(p->unkB4[i].vy - (s16)func_80028BF0(&p->unkB4[i])) < 0x200) {
+                    a = (D_800B62C4[((p->unkB4[i].vx >> 12) & 0x3F) + ((p->unkB4[i].vz >> 6) & 0x1FC0)].block->cells + (((u32)(p->unkB4[i].vx & 0xFFF) >> 8) + ((p->unkB4[i].vz & 0xFFF) >> 8) * 16))->unk8;
+                } else {
+                    a = 0;
+                }
+                if (func_80028CEC(p->unk64[i].vy - (s16)func_80028BF0(&p->unk64[i])) < 0x200) {
+                    b = (D_800B62C4[((p->unk64[i].vx >> 12) & 0x3F) + ((p->unk64[i].vz >> 6) & 0x1FC0)].block->cells + (((u32)(p->unk64[i].vx & 0xFFF) >> 8) + ((p->unk64[i].vz & 0xFFF) >> 8) * 16))->unk8;
+                } else {
+                    b = 0;
+                }
+                if (p->unk64[i].vx > p->unkB4[i].vx) {
+                    if ((a & 0x20) || (b & 0x80)) {
+                        func_80026908((Unk80026908 *)p, i);
+                        again = -1;
+                        moved = -1;
+                        hit = -1;
+                    }
+                } else {
+                    if ((a & 0x80) || (b & 0x20)) {
+                        func_80026BDC((Unk80026908 *)p, i);
+                        again = -1;
+                        moved = -1;
+                        hit = -1;
+                    }
+                }
+            }
+            if ((p->unkB4[i].vz ^ p->unk64[i].vz) & 0x100) {
+                if (func_80028CEC(p->unkB4[i].vy - (s16)func_80028BF0(&p->unkB4[i])) < 0x200) {
+                    a = (D_800B62C4[((p->unkB4[i].vx >> 12) & 0x3F) + ((p->unkB4[i].vz >> 6) & 0x1FC0)].block->cells + (((u32)(p->unkB4[i].vx & 0xFFF) >> 8) + ((p->unkB4[i].vz & 0xFFF) >> 8) * 16))->unk8;
+                } else {
+                    a = 0;
+                }
+                if (func_80028CEC(p->unk64[i].vy - (s16)func_80028BF0(&p->unk64[i])) < 0x200) {
+                    b = (D_800B62C4[((p->unk64[i].vx >> 12) & 0x3F) + ((p->unk64[i].vz >> 6) & 0x1FC0)].block->cells + (((u32)(p->unk64[i].vx & 0xFFF) >> 8) + ((p->unk64[i].vz & 0xFFF) >> 8) * 16))->unk8;
+                } else {
+                    b = 0;
+                }
+                if ((p->unkB4[i].vz ^ p->unk64[i].vz) & 0x100) {
+                    if ((a & 0x40) || (b & 0x10)) {
+                        func_80026790((Unk80026908 *)p, i);
+                        again = -1;
+                        moved = -1;
+                        hit = -1;
+                    }
+                } else {
+                    if ((a & 0x10) || (b & 0x40)) {
+                        func_80026A74((Unk80026908 *)p, i);
+                        again = -1;
+                        moved = -1;
+                        hit = -1;
+                    }
+                }
+            }
+            if (hit) {
+                wall[i] = -1;
+            }
+        }
+    }
+    if (moved && p == (Unk80026D44 *)D_800B659C) {
+        p->unk15E++;
+        if (func_80074910(3)) {
+            func_800672BC();
+        }
+    }
+}
 
 typedef struct {
     s32 x;
