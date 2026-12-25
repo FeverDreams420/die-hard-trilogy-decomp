@@ -687,7 +687,76 @@ typedef struct {
     s32 unk1E8;
 } Unk80061130;
 
-INCLUDE_ASM("asm/dh2/nonmatchings/game_5E250", func_80060CFC);
+void func_80060CFC(void) {
+    s16 sxy[2];
+    Unk80061130 *d = (Unk80061130 *)D_800B6DE0->vals;
+    POLY_FT4 *prim;
+    POLY_FT4 *p;
+    s32 otz;
+    s16 size;
+    s32 s;
+    s32 c;
+    s16 i;
+
+    if ((u8 *)D_800B7140 - D_800B70A8 > 0xD4DF) {
+        func_8007345C();
+        return;
+    }
+    SetRotMatrix(&D_80169F78);
+    SetTransMatrix(&D_80169F78);
+    func_80048B34(d, 0x100, 0x100, 0x400, 1);
+    prim = D_800B7140;
+    i = 20;
+    while (i--) {
+        d->unk194[i] -= d->unk1BC[i] * D_800B639E;
+        if (d->unk194[i] >= 0) {
+            otz = RotTransPers(&d->pts[i], (s32 *)sxy, &D_800B6A90, &D_800B7198);
+            D_800B6F30 = otz;
+            if (!(D_800B7198 & 0xFFFE000) && otz > 8) {
+                size = d->unk168[i] * D_800B71C0 / otz;
+                s = (D_800982E4[(d->unk140[i] + 0x9CA) & 0xFFF] * size) >> 12;
+                c = (D_800982E4[(d->unk140[i] + 0xDCA) & 0xFFF] * size) >> 12;
+                p = (POLY_FT4 *)D_800B6B90;
+                p->x1 = sxy[0] - s;
+                p->y1 = c + sxy[1];
+                p->x2 = s + sxy[0];
+                p->y2 = sxy[1] - c;
+                p->x3 = sxy[0] - c;
+                p->y3 = sxy[1] - s;
+                p->x0 = c + sxy[0];
+                p->y0 = s + sxy[1];
+                *(u32 *)&p->u0 = *(u32 *)&D_8015EB78[9].u0;
+                *(u32 *)&p->u1 = ((TexWords *)D_8015EB78)[9].uv1c;
+                *(u16 *)&p->u2 = ((TexWords *)D_8015EB78)[9].uv2;
+                *(u16 *)&p->u3 = ((TexWords *)D_8015EB78)[9].uv3;
+                AddPrim(D_800B7018 + (otz >> 3), D_800B6B90++);
+            }
+            d->pts[i].vx += d->vel[i].vx * D_800B639E;
+            d->pts[i].vy += d->vel[i].vy * D_800B639E;
+            d->pts[i].vz += d->vel[i].vz * D_800B639E;
+            D_800B7140 = prim;
+            d->unk168[i] = func_80025570(d->unk168[i], 0x20, 2);
+        }
+    }
+    d->unk192 -= 0x20;
+    if (d->unk190 == -1) {
+        if (d->unk192 < 0) {
+            func_8007345C();
+        }
+    } else {
+        d->unk190 -= D_800B639E * 400;
+        if (d->unk190 < 0) {
+            if (d->unk1E4 != 0) {
+                ((u8 *)d->unk1E4)[0x10] = 2;
+                ((u8 *)d->unk1E4)[0x11] = 2;
+            } else if (d->unk1E8 != 0) {
+                func_80048414((void *)d->unk1E8);
+            }
+            d->unk190 = -1;
+            d->unk192 = 0x80;
+        }
+    }
+}
 
 extern SVECTOR D_800B669C;
 
