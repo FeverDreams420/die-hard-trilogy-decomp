@@ -1884,7 +1884,66 @@ typedef struct {
     u8 pad28[0x14];
 } TexWords;
 
-INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_80028978);
+void func_80028978(Unk8002B728_Face *f) {
+    u32 pos = (u16)f->v[0]->vx + (u16)f->v[0]->vz;
+    s16 phase = (D_800B6CC8 >> 3) & 7;
+    POLY_FT4 *prim = D_800B7140;
+    POLY_FT4 *start = prim;
+    s32 cell;
+    s16 c;
+    s16 cx;
+    s16 cy;
+    s16 w;
+    POLY_FT4 *q;
+    u16 *tex;
+    Unk8015EB78 *e;
+
+    if ((u8 *)prim - D_800B70A8 > 0xD75F) {
+        return;
+    }
+    cell = (pos >> 10) & 7;
+    c = 0x81 - ((D_800B6CC8 & 7) << 4);
+    if (RotNclip4(f->v[3], f->v[2], f->v[1], f->v[0], &D_800B6B90->xy0, &D_800B6B90->xy1, &D_800B6B90->xy3, &D_800B6B90->xy2, &D_800B6A90, &D_800B6F30, &D_800B7198) > 0 && !(D_800B7198 & ~0x1FFF) && D_800B6F30 >= 0x80 && D_800B6F30 <= 6000) {
+        q = (POLY_FT4 *)D_800B6B90;
+        e = D_8015EB78;
+        tex = (u16 *)(f->tex + (s32)e);
+        *(u16 *)&q->u0 = tex[0];
+        *(u32 *)&q->u1 = *(u32 *)(tex + 18);
+        *(u16 *)&q->u2 = tex[4];
+        *(u16 *)&q->u3 = tex[6];
+        q->clut = tex[D_801F635C[(D_800B6F30 >> 7) + (f->clut & 0x700)]];
+        cx = (q->x0 + q->x1 + q->x2 + q->x3) >> 2;
+        cy = (q->y0 + q->y1 + q->y2 + q->y3) >> 2;
+        AddPrim(D_800B7018 + (D_800B6F30 >> 3), D_800B6B90++);
+        if (phase == cell) {
+            w = D_800B71C0 * 128 / D_800B6F30;
+            if (w < 2) {
+                w = 2;
+            }
+            prim->x0 = prim->x2 = cx - w;
+            prim->x1 = prim->x3 = w + cx;
+            prim->y0 = prim->y1 = cy - w;
+            prim->y2 = prim->y3 = w + cy;
+            tex = (u16 *)&D_8015EB78[68];
+            *(u32 *)&prim->u0 = *(u32 *)&tex[0];
+            *(u32 *)&prim->u1 = *(u32 *)(tex + 18);
+            *(u16 *)&prim->u2 = tex[4];
+            *(u16 *)&prim->u3 = tex[6];
+            SetPolyFT4(prim);
+            SetSemiTrans(prim, 1);
+            SetShadeTex(prim, 0);
+            prim->r0 = c;
+            prim->g0 = c;
+            prim->b0 = c;
+            D_800B6F30 -= 0x100;
+            prim++;
+            if (D_800B6F30 > 8) {
+                AddPrim(D_800B7018 + (D_800B6F30 >> 3), start);
+                D_800B7140 = prim;
+            }
+        }
+    }
+}
 
 void func_80028CF0(Unk8002B728_Face *f) {
     PackedFT4 *prim;
