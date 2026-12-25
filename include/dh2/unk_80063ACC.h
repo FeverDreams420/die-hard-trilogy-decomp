@@ -37,12 +37,12 @@ typedef struct {
     s16 unk1E;
     u8 pad20[2];
     s16 unk22;
-    u8 pad24[2];
+    s16 unk24;
     s16 unk26;
     s16 unk28;
     s16 unk2A;
     s16 unk2C;
-    u8 pad2E[2];
+    s16 unk2E;
     s16 unk30;
     u8 pad32[2];
     s16 unk34;
