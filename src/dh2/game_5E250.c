@@ -1125,7 +1125,120 @@ void func_80061130(SVECTOR *pos, SVECTOR *rot, s32 a, s32 b, s16 c) {
 
 INCLUDE_SDATA("asm/dh2/nonmatchings/game_5E250", D_800B669C);
 
-INCLUDE_ASM("asm/dh2/nonmatchings/game_5E250", func_80061314);
+typedef struct {
+    SVECTOR pos;
+    SVECTOR vel;
+    SVECTOR pts[32];
+    s16 ang[32];
+    s16 spin[32];
+    s16 life[32];
+    s16 n;
+    s16 turn;
+    s16 active;
+    u8 pad1D6[10];
+    s16 fade;
+    s16 unk1E2;
+} Unk80061314;
+
+void func_80061F6C(Unk8002A35C *pos, s16 arg1);
+
+void func_80061314(void) {
+    Unk80061314 *d = (Unk80061314 *)D_800B6DE0->vals;
+    POLY_FT4 *prim;
+    POLY_FT4 *p;
+    VECTOR unused;
+    SVECTOR a;
+    SVECTOR b;
+    s16 done = -1;
+    s16 i;
+    s32 old;
+    s16 shade;
+    s16 z;
+    s16 near;
+    s16 far;
+    s32 dx;
+    s32 dy;
+    s32 dx2;
+    s32 dy2;
+
+    SetRotMatrix(&D_80169F78);
+    SetTransMatrix(&D_80169F78);
+    i = 0;
+    if (d->active != 0) {
+        func_80048B34(d, 0x80, 0x80, 0x200, 1);
+        d->pos.vx += (d->vel.vx << 1) * D_800B639E;
+        d->pos.vy += (d->vel.vy << 1) * D_800B639E;
+        d->pos.vz += (d->vel.vz << 1) * D_800B639E;
+        if (d->n < 31) {
+            (d->pts + d->n)->vx = d->pos.vx;
+            (d->pts + d->n)->vy = d->pos.vy;
+            (d->pts + d->n)->vz = d->pos.vz;
+            d->ang[d->n] = d->turn;
+            d->spin[d->n] = func_800754C8(0x30) + 0x10;
+            d->life[d->n] = 0x80;
+            d->turn += 0x100;
+            d->n++;
+        }
+    }
+    prim = (POLY_FT4 *)D_800B7140;
+    p = prim;
+    for (i = 0; i < d->n - 1; i++) {
+        if (d->life[i] >= 0) {
+            shade = d->life[i] / 2;
+            d->life[i] -= D_800B639E * 4;
+            D_800B6F30 = RotTransPers(&d->pts[i], (s32 *)&a, &D_800B6A90, &D_800B7198);
+            z = RotTransPers(&d->pts[i + 1], (s32 *)&b, &D_800B6A90, &D_800B7198);
+            if ((u8 *)D_800B7140 - D_800B70A8 <= 0xD7D7 && !(D_800B7198 & 0xFFFE000) && D_800B6F30 > 8) {
+                SetPolyFT4(prim);
+                SetSemiTrans(prim, 1);
+                p->r0 = shade;
+                p->g0 = shade;
+                p->b0 = shade;
+                near = (D_800B71C0 << 4) / D_800B6F30;
+                dx = D_800982E4[(d->ang[i] + 0x9CA) & 0xFFF] * near >> 12;
+                dy = D_800982E4[(d->ang[i] + 0xDCA) & 0xFFF] * near >> 12;
+                far = (D_800B71C0 << 3) / z;
+                p->x1 = a.vx - dx;
+                p->y1 = a.vy - dy;
+                p->x3 = dx + a.vx;
+                p->y3 = dy + a.vy;
+                dx2 = D_800982E4[(d->ang[i + 1] + 0x9CA) & 0xFFF] * far >> 12;
+                dy2 = D_800982E4[(d->ang[i + 1] + 0xDCA) & 0xFFF] * far >> 12;
+                p->x0 = b.vx - dx2;
+                p->y0 = b.vy - dy2;
+                p->x2 = dx2 + b.vx;
+                p->y2 = dy2 + b.vy;
+                *(u32 *)&p->u0 = *(u32 *)&D_8015EB78[51].u0;
+                *(u32 *)&p->u1 = ((TexWords *)D_8015EB78)[51].uv1c;
+                *(u16 *)&p->u2 = ((TexWords *)D_8015EB78)[51].uv2;
+                *(u16 *)&p->u3 = ((TexWords *)D_8015EB78)[51].uv3;
+                done = 0;
+                prim++;
+                AddPrim(D_800B7018 + (D_800B6F30 >> 3), p++);
+            }
+            d->ang[i] += d->spin[i];
+        }
+    }
+    D_800B7140 = prim;
+    d->fade -= 0x20;
+    old = d->unk1E2;
+    if (old == -1) {
+        if (d->fade < 0) {
+            d->active = 0;
+            if (done != 0) {
+                func_8007345C();
+            }
+        }
+    } else {
+        d->unk1E2 -= D_800B639E * 200;
+        if (d->unk1E2 < D_800B639E * 200) {
+            func_80061F6C((Unk8002A35C *)d, -1);
+            d->unk1E2 = -1;
+            d->fade = 0;
+            d->active = 0;
+        }
+    }
+}
 
 typedef struct {
     SVECTOR pos;
