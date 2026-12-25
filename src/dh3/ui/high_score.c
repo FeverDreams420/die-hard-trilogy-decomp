@@ -1198,10 +1198,6 @@ void func_800639C0(Unk80061844 *obj) {
     func_80063924(p);
 }
 
-// NON_MATCHING: an address is kept in a saved register instead of computed twice
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh3/nonmatchings/ui/high_score", func_80063AA8);
-#else
 typedef struct {
     u8 pad0[0x34];
     u8 unk34[8];
@@ -1213,6 +1209,7 @@ void func_80063AA8(void) {
     Unk80063AA8 *p = (Unk80063AA8 *)D_800B604C->vals;
     s16 scale = 0x1000;
     s16 d = func_80028A48((Unk8002A35C *)p, (Unk8002A35C *)&D_80091BB8);
+    s32 done;
 
     if (d > 0x9F0) {
         scale = 0x1000 - (d - 0x9F0) * 16;
@@ -1222,14 +1219,14 @@ void func_80063AA8(void) {
     }
     func_80048E70(p, p->unk34, scale, 0, p->unk144);
     func_80029168((void *)p);
-    if (func_80048D54(p->unk144)) {
+    done = func_80048D54(p->unk144) != 0;
+    if (done) {
         func_80063924((Unk800639C0 *)p);
     }
     if (d > 0xAF1) {
         func_800639C0((Unk80061844 *)p);
     }
 }
-#endif
 
 extern void func_800639C0(Unk80061844 *obj);
 extern void func_80063AA8(void);
