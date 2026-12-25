@@ -285,9 +285,68 @@ extern char D_80091AD8[];
 extern char D_80091AE8[];
 extern char D_80091AF8[];
 
-INCLUDE_ASM("asm/dh3/nonmatchings/ui/results", func_80064480);
+typedef struct {
+    u8 pad0[0x22];
+    s16 unk22;
+    u8 pad24[6];
+    s16 unk2A;
+    s16 unk2C;
+    u8 pad2E[0x18];
+    s16 unk46;
+    s16 unk48;
+} Unk80064480;
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/ui/results", D_800B5978);
+void func_80064480(Unk80064480 *p) {
+    Color4 top1 = D_800B5968;
+    Color4 bottom1 = D_800B596C;
+    Color4 top2 = D_800B5970;
+    Color4 bottom2 = D_800B5974;
+    char text[6] = "X100";
+    s32 w;
+    s32 h;
+
+    if (p->unk46 / 100 < 10) {
+        text[1] = p->unk46 / 100 + '0';
+        text[4] = 0;
+    } else {
+        text[1] = p->unk46 / 1000 + '0';
+        text[2] = p->unk46 / 100 % 10 + '0';
+        text[5] = 0;
+        text[4] = '0';
+    }
+    if (p->unk48 < 0x100) {
+        p->unk48 += D_800B56A2 * 20;
+        if (p->unk48 >= 0x100) {
+            top1.c[0] = 0xFF;
+            top1.c[1] = 0xFF;
+            top1.c[2] = 0xFF;
+            bottom1.c[0] = 0xFF;
+            bottom1.c[1] = 0xFF;
+            bottom1.c[2] = 0xFF;
+            p->unk48 = 0x100;
+            func_800758C0(0xA0, 0x4C, text, 0xEA6, 600, top1.c, bottom1.c);
+        }
+    } else {
+        p->unk48 = 0x100;
+        func_800758C0(0xA0, 0x4C, text, 0xEA6, 600, top2.c, bottom2.c);
+    }
+    w = 0xBB800 / p->unk48;
+    h = 0x38400 / p->unk48;
+    switch (p->unk2C) {
+    case 0:
+        func_800758C0(0xA0, 0x34, func_80077DC8(D_80091AD8), ((s16)w * 5) >> 3, (s16)h, top1.c, bottom1.c);
+        p->unk2A = p->unk22;
+        break;
+    case 1:
+        func_800758C0(0xA0, 0x34, func_80077DC8(D_80091AE8), ((s16)w * 5) >> 3, (s16)h, top1.c, bottom1.c);
+        p->unk2A = 100 - p->unk22;
+        break;
+    case 2:
+        func_800758C0(0xA0, 0x34, func_80077DC8(D_80091AF8), ((s16)w * 5) >> 3, (s16)h, top1.c, bottom1.c);
+        p->unk2A = 100 - p->unk22;
+        break;
+    }
+}
 
 INCLUDE_SDATA("asm/dh3/nonmatchings/ui/results", D_800B5980);
 

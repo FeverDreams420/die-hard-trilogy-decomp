@@ -1578,7 +1578,7 @@ INCLUDE_ASM("asm/dh3/nonmatchings/psyq", DecDCTvlc);
 
 INCLUDE_ASM("asm/dh3/nonmatchings/psyq", bzero);
 
-INCLUDE_ASM("asm/dh3/nonmatchings/psyq", memset_80086290);
+INCLUDE_ASM("asm/dh3/nonmatchings/psyq", memset);
 
 INCLUDE_ASM("asm/dh3/nonmatchings/psyq", memcpy);
 
