@@ -311,8 +311,6 @@ void func_8001ED4C(void) {
     D_800B70D0 = 1;
 }
 
-INCLUDE_ASM("asm/dh2/nonmatchings/map", func_8001ED90);
-
 typedef struct {
     u8 pad0[0x12];
     u16 flags;
@@ -337,6 +335,146 @@ extern MapGrid D_800BD62C;
 extern void (*D_80093A58[])(MapObj *o);
 extern u8 *D_800B6B90;
 extern u8 *D_800B6B28;
+
+typedef struct {
+    s16 ang;
+    s16 dx;
+    s16 dz;
+} RingCell;
+
+typedef void (*MapObjFunc)(MapObj *o);
+
+extern RingCell D_80089804[];
+extern s16 D_80092AD4[][32];
+extern s16 D_8009357C[];
+extern s16 D_800897F4[];
+extern u16 D_800897A4[];
+extern MapObjFunc D_80093B80[];
+extern MapObjFunc D_80093C3C[];
+extern MapObjFunc D_80093CF4[];
+extern s32 D_800B6FC8;
+extern s32 func_80080004(void);
+extern void func_80080014(s32 sp);
+
+#define DRAW_CELL(cx, cz, tbl)                                    \
+    if ((cx) < D_800BD62C.w && (cz) < D_800BD62C.h) {             \
+        row = D_800BD62C.cells + D_800BD62C.w * (cz);             \
+        row += (cx);                                              \
+        o = row->objs;                                            \
+        if (o != NULL) {                                          \
+            do {                                                  \
+                (tbl)[o->flags & 0x3F](o);                        \
+            } while (!((o++)->flags & 0x80));                     \
+        }                                                         \
+    }
+
+void func_8001ED90(void) {
+    MapObjFunc *near;
+    MapObjFunc *far;
+    s16 rings;
+    u16 x;
+    u16 z;
+    u16 cx;
+    u16 cz;
+    s16 lo;
+    s16 hi;
+    s16 k;
+    s16 ring;
+    s16 a;
+    MapCell *row;
+    MapObj *o;
+
+    if (D_800B6B90 - D_800B6B28 > 0x14EFF) {
+        return;
+    }
+    D_800B6FC8 = func_80080004();
+    func_80080014(0x1F800350);
+    SetFogNear(0x7D00, 0x100);
+    if (D_800B7430 == 7) {
+        rings = 31;
+        near = D_80093B80;
+        far = D_80093C3C;
+    } else if (D_8009357C[D_800B7430] != 0) {
+        rings = D_800897F4[D_800B7430];
+        near = D_80093B80;
+        far = D_80093C3C;
+    } else {
+        rings = 25;
+        near = D_80093CF4;
+        far = D_80093A58;
+    }
+    SetRotMatrix(&D_80169F78);
+    SetTransMatrix(&D_80169F78);
+    x = D_800BD62C.x + (D_800B6E00.vx >> 9);
+    z = D_800BD62C.y + (D_800B6E00.vz >> 9);
+    DRAW_CELL(x, z, near);
+
+    a = D_800B6E90.vy & 0xFFF;
+    lo = a - 0x708;
+    hi = a + 0x708;
+    if (lo < 0) {
+        lo += 0x1000;
+        hi += 0x1000;
+    }
+    k = D_80092AD4[0][lo / 128];
+    while (D_80089804[k].ang < lo) {
+        k++;
+    }
+    while (D_80089804[k].ang <= hi) {
+        if (D_800B6B90 - D_800B6B28 > 0x14EFF) {
+            func_80080014(D_800B6FC8);
+            return;
+        }
+        cx = x + D_80089804[k].dx;
+        cz = z + D_80089804[k++].dz;
+        DRAW_CELL(cx, cz, near);
+    }
+
+    a = D_800B6E90.vy & 0xFFF;
+    lo = a - 0x37A;
+    hi = a + 0x37A;
+    if (lo < 0) {
+        lo += 0x1000;
+        hi += 0x1000;
+    }
+    k = D_80092AD4[1][lo / 128];
+    while (D_80089804[k].ang < lo) {
+        k++;
+    }
+    while (D_80089804[k].ang <= hi) {
+        if (D_800B6B90 - D_800B6B28 > 0x14EFF) {
+            func_80080014(D_800B6FC8);
+            return;
+        }
+        cx = x + D_80089804[k].dx;
+        cz = z + D_80089804[k++].dz;
+        DRAW_CELL(cx, cz, near);
+    }
+
+    for (ring = 2; ring < rings; ring++) {
+        a = D_800B6E90.vy & 0xFFF;
+        hi = a + D_800897A4[ring];
+        lo = a - D_800897A4[ring];
+        if (lo < 0) {
+            lo += 0x1000;
+            hi += 0x1000;
+        }
+        k = D_80092AD4[ring][lo / 128];
+        while (D_80089804[k].ang < lo) {
+            k++;
+        }
+        while (D_80089804[k].ang <= hi) {
+            if (D_800B6B90 - D_800B6B28 > 0x14EFF) {
+                func_80080014(D_800B6FC8);
+                return;
+            }
+            cx = x + D_80089804[k].dx;
+            cz = z + D_80089804[k++].dz;
+            DRAW_CELL(cx, cz, far);
+        }
+    }
+    func_80080014(D_800B6FC8);
+}
 
 void func_8001F744(void) {
     s16 i;
