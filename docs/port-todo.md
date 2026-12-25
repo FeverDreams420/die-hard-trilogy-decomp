@@ -22,6 +22,7 @@ the wording is a guess.
 | Code | Where | What the port does |
 | --- | --- | --- |
 | `else if (target == NULL) target = gCurTask->vals;` when there are no dots to draw | DH1 `radarTask` | Drop the `else if`. Nothing reads `target` afterwards. |
+| Two identical arms on `D_800B72A0 == 4` | DH2 `func_800645F8` | Keep one arm. The original has a join there, but the condition is a guess. |
 
 ## Fakes
 
