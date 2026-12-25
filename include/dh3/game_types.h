@@ -32,7 +32,9 @@ typedef struct {
     s16 unk38;
     u8 pad3A[0xA];
     s16 step;
-    u8 pad46[0x1E];
+    u8 pad46[0x10];
+    s16 unk56;
+    u8 pad58[0xC];
 } Unk80092480;
 
 typedef struct {

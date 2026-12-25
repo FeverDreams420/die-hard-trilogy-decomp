@@ -1678,9 +1678,157 @@ s16 func_80022B38(VECTOR *a, VECTOR *b) {
     return -1;
 }
 
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_80022C50);
+typedef struct {
+    u8 pad0[8];
+    s16 unk8;
+    u8 padA[6];
+    VECTOR pos;
+    SVECTOR rot;
+    u8 pad28[8];
+    s32 unk30;
+    u8 pad34[0x78];
+    SVECTOR unkAC;
+    u8 padB4[0xE2];
+    s16 unk196;
+} Unk80022C50_T;
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5518);
+typedef struct {
+    VECTOR pos;
+    SVECTOR rot;
+    u8 pad18[0x60];
+    s16 unk78;
+    s16 unk7A;
+    s16 unk7C;
+} Unk80022C50;
+
+extern VECTOR D_801F76D0;
+extern s16 D_800B613C;
+extern s16 D_800B5FE4;
+extern u16 D_800B60A4;
+extern s16 D_800B66DC;
+extern s32 D_801F80E4;
+extern s32 D_800B6228;
+s32 func_80028868(s32 value, s32 target, s32 step);
+void func_8001F9C0(void);
+void func_8001F86C(void);
+void func_8006DE64(void);
+
+void func_80022C50(void) {
+    Unk80022C50_T *t = (Unk80022C50_T *)((struct Task *)D_801F80E4)->vals;
+    Unk80022C50 *v = (Unk80022C50 *)D_800B604C->vals;
+    Unk80092480 *row = &D_80092480[t->unk8];
+    SVECTOR a = { 0, 0, -1400, 0 };
+    SVECTOR b;
+    SVECTOR c;
+    SVECTOR d;
+    s16 n;
+    s16 ang;
+
+    c.vx = 0;
+    c.vy = 400;
+    c.vz = 0x400;
+    b.vx = 0;
+    b.vy = 0x5F0;
+    b.vz = 0x1010;
+    if (D_800B613C == 7) {
+        t->unk196 = -1;
+        D_801981F4.vx = t->pos.vx;
+        D_801981F4.vy = t->pos.vy + 2400;
+        D_801981F4.vz = t->pos.vz;
+        D_800B6124.vx = -0x400;
+        D_800B6124.vz = 0;
+        D_800B6124.vy = -D_800B659C->unk22;
+        func_800221C8();
+        func_8001F9C0();
+        return;
+    }
+    func_80028310(&t->rot, &a, &t->pos, &D_801F76D0);
+    t->unk196 = -1;
+    if (D_800B61A4->unk0 == 6) {
+        func_800229C4((Unk800229C4 *)v, (Unk800B659C *)t);
+        D_800B60A4 = v->rot.vy;
+    } else if (D_800B61A4->unk0 == 7) {
+        n = 7;
+        do {
+            D_800B6594.vx = 0;
+            D_800B6594.vz = 0;
+            D_800B5FE4 += D_800B56A2;
+            D_800B6594.vy = D_800B5FE4 * 4;
+            func_80028310(&D_800B6594, &c, &t->pos, &v->pos);
+            if (func_80022B38(&v->pos, &D_800B659C->pos)) {
+                break;
+            }
+            D_800B5FE4 = func_80074910(0x1000);
+            if (n == 0) {
+                D_800B61A4->unk0 = 5;
+            }
+        } while (n--);
+        func_8002924C(&t->pos, &v->pos, &v->rot);
+        if (*(volatile s32 *)&D_800B6228 & D_800972F4[3]) {
+            c.vz += 0x10;
+        }
+        if (*(volatile s32 *)&D_800B6228 & D_800972F4[2]) {
+            c.vz -= 0x10;
+        }
+        if (*(volatile s32 *)&D_800B6228 & D_800972F4[0]) {
+            c.vy += 0x10;
+        }
+        if (*(volatile s32 *)&D_800B6228 & D_800972F4[1]) {
+            c.vy -= 0x10;
+        }
+        D_800B60A4 = v->rot.vy;
+    } else if (D_800B61A4->unk0 == 8) {
+        ang = v->unk7C - 0x800;
+        ang -= D_800B659C->unk22;
+        ang = (s16)(ang << 4) >> 4;
+        if (ABS(ang) > 0x200) {
+            v->unk7C = D_800B659C->unk22 + 0x800;
+        }
+        if ((s16)((v->unk78 - v->unk7C) << 4) >> 4 > 0) {
+            v->unk7A -= 2;
+        } else {
+            v->unk7A += 2;
+        }
+        if (v->unk7A > 0x20) {
+            v->unk7A = 0x20;
+        }
+        if (v->unk7A < -0x20) {
+            v->unk7A = -0x20;
+        }
+        v->unk78 += v->unk7A;
+        v->unk78 = func_80028868(v->unk78, v->unk7C, 8);
+        D_800B6594.vx = 0;
+        D_800B6594.vy = v->unk78;
+        D_800B6594.vz = 0;
+        func_80028310(&D_800B6594, &b, &t->pos, &v->pos);
+        func_8002924C(&t->pos, &v->pos, &v->rot);
+        D_800B60A4 = v->rot.vy;
+    } else if (D_800B61A4->unk0 == 5) {
+        t->unk196 = 0;
+        d.vx = 0;
+        d.vz = (t->unk30 >> 12) - 300;
+        if (D_800B66DC == 12) {
+            d.vy = 300;
+        } else {
+            d.vy = row->unk56;
+        }
+        func_80028310(&t->unkAC, &d, &t->pos, &v->pos);
+        v->rot.vz = -t->unkAC.vz;
+        v->rot.vx = -t->unkAC.vx;
+        D_800B60A4 = v->rot.vy = -t->rot.vy;
+    }
+    D_801981F4.vx = v->pos.vx;
+    D_801981F4.vy = v->pos.vy;
+    D_801981F4.vz = v->pos.vz;
+    D_800B6124.vx = v->rot.vx;
+    D_800B6124.vy = v->rot.vy;
+    D_800B6124.vz = v->rot.vz;
+    func_800221C8();
+    if (D_800B613C != 5) {
+        func_8001F86C();
+        func_8006DE64();
+    }
+}
 
 void func_800231A8(void) {
     Unk800B61A4 *p = D_800B61A4;

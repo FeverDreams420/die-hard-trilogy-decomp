@@ -989,3 +989,4 @@ D_800B5780 = 0x800B5780; // in C, read by func_8002B5A8
 D_800B5788 = 0x800B5788; // in C, read by func_8002B5A8
 D_800B5790 = 0x800B5790;
 D_800B5834 = 0x800B5834; // in C, written by func_80040A8C
+D_800B5518 = 0x800B5518; // in C, written by func_80022C50
