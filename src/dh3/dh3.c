@@ -369,7 +369,129 @@ SVECTOR D_800B54FC = { 0, 320, -800, 0 };
 
 INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5504);
 
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_80020B40);
+typedef struct {
+    SVECTOR *v[4];
+    u16 tex;
+    u16 clut;
+} Unk80030328_Face;
+
+typedef struct {
+    Unk80030328_Face *faces;
+    u8 unk4;
+    u8 unk5;
+    u8 unk6;
+    u8 unk7;
+    s32 pad8;
+} Unk80020B40_Cell;
+
+typedef struct {
+    Unk80020B40_Cell *cells;
+    u8 pad4[2];
+    u8 unk6;
+    u8 unk7;
+} Unk80020B40_Block;
+
+typedef struct {
+    MATRIX m;
+} Unk801F83E4;
+
+extern SVECTOR D_800B54E8;
+extern s16 D_800B56A0;
+extern Unk80030328_Face *(*D_800920A0[])();
+extern Unk80030328_Face *(*D_80091F08[])();
+extern u8 D_80087A40[];
+extern u8 *D_800B64A4;
+extern Unk80020B40_Block *D_800B6474;
+extern s16 D_800B6094;
+extern s16 D_800B606C;
+extern MATRIX D_801F83E4[];
+Unk80030328_Face *func_80032638(u8 n, Unk80030328_Face *f);
+Unk80030328_Face *func_8002D358(u8 n, Unk80030328_Face *f);
+Unk80030328_Face *func_8002D4A8(u8 n, Unk80030328_Face *f);
+void func_8002228C(void);
+void func_8001F490(void);
+void func_8004DD0C(s16 x, s16 z, void *arg);
+
+void func_80020B40(void) {
+    SVECTOR v = D_800B54E8;
+    u16 cellX;
+    u16 cellZ;
+    s16 ox;
+    s16 oz;
+    s32 baseX;
+    s32 baseZ;
+    s16 i;
+    s16 j;
+    u16 x;
+    u16 z;
+    s32 px;
+    s32 pz;
+    Unk80020B40_Cell *cell;
+    Unk80030328_Face *f;
+    Unk80030328_Face *(**draw)();
+    Unk80030328_Face *(*drawAll)();
+
+    D_800B56A0 = 0;
+    D_800B6594.vx = 0;
+    D_800B6594.vz = 0;
+    D_800B6594.vy = -D_800B6126;
+    func_8002827C(&D_800B6594, &v, &D_800B5A74, &D_800B66BC);
+    D_800B5EAC.vx = ((D_800B66BC.vx + 0x3000) & 0x7000) + (D_801981F4.vx & 0xFFF);
+    D_800B5EAC.vz = ((D_800B66BC.vz + 0x3000) & 0x7000) + (D_801981F4.vz & 0xFFF);
+    D_800B5EAC.vy = D_801981F4.vy;
+    ox = D_800B5EAC.vx >> 9;
+    oz = D_800B5EAC.vz >> 9;
+    func_8002228C();
+    func_8001F490();
+    func_80084D78(0x100);
+    SetFogNear(0x7D00, 0x100);
+    if (D_800B5D74 != 0) {
+        draw = D_800920A0;
+        drawAll = func_80032638;
+    } else {
+        draw = D_80091F08;
+        drawAll = func_8002D358;
+    }
+    D_800B64A4 = D_80087A40;
+    SetRotMatrix(&D_801981D4);
+    SetTransMatrix(&D_801981D4);
+    cellX = D_801981F4.vx >> 9;
+    cellZ = D_801981F4.vz >> 9;
+    for (i = -9; i < 9; i++) {
+        baseX = ox;
+        baseZ = oz;
+        x = cellX + i;
+        for (j = -9; j < 9; j++) {
+            z = cellZ + j;
+            D_800B6474 = &((Unk80020B40_Block *)D_800B62C4)[((x >> 3) & 0x3F) + ((z & 0x3F8) << 3)];
+            D_800B6094 = D_800B6474->unk6;
+            px = (baseX + i) >> 3;
+            pz = (baseZ + j) >> 3;
+            cell = &D_800B6474->cells[((z & 7) << 3) | (x & 7)];
+            D_800B606C = ((z & 7) << 3) + (x & 7);
+            if (D_800B6474->unk7 != 0) {
+                SetTransMatrix(&D_801F83E4[px + pz * 6]);
+                if (cell->unk4 != 0) {
+                    func_8004DD0C(x, z, cell);
+                }
+                f = cell->faces;
+                if (f != NULL) {
+                    if (cell->unk5 != 0) {
+                        f = func_8002D4A8(cell->unk5, f);
+                    }
+                    if (cell->unk6 != 0) {
+                        f = drawAll(cell->unk6, f);
+                    }
+                    if (cell->unk7 != 0) {
+                        do {
+                            draw[f->clut & 0x1F](f);
+                        } while (!((f++)->clut & 0x80));
+                    }
+                }
+            }
+        }
+    }
+}
 
 extern s16 D_800B66FC[2];
 
@@ -3804,12 +3926,6 @@ void func_8002D190(s16 *pos, s16 tex, s16 z, s16 size, s16 ang) {
     AddPrim(D_800B62CC + z, prim);
     D_800B63AC = p;
 }
-
-typedef struct {
-    SVECTOR *v[4];
-    u16 tex;
-    u16 clut;
-} Unk80030328_Face;
 
 Unk80030328_Face *func_8002D358(u8 n, Unk80030328_Face *f) {
     PackedFT4 *prim;
