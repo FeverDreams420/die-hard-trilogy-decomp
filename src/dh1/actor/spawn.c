@@ -691,13 +691,13 @@ INCLUDE_RODATA("asm/dh1/nonmatchings/actor/spawn", gNoTasksText);
 
 typedef struct {
     u8 v[5];
-} GuardModels;
-extern GuardModels gAimBlends;
+} AimBlends;
+extern AimBlends gAimBlends;
 
 void spawnGroup(void) {
     SpawnGroup *d = (SpawnGroup *)gCurTask->vals;
     SVECTOR sv;
-    GuardModels tbl = gAimBlends;
+    AimBlends tbl = gAimBlends;
     SpawnRecord *spawn;
     Actor *obj;
     struct Task *task;
