@@ -8,6 +8,6 @@
 #include "dh2/game_types.h"
 
 void func_8005D608(Unk8005D608 *m);
-void func_8005D82C(s32 a, s16 x, s16 y, Unk8002A35C *pos, s32 scale, u8 *c0, u8 *c1, s32 otz);
+void func_8005D82C();
 
 #endif /* DH2_GFX_FLAT_POLY_H */
