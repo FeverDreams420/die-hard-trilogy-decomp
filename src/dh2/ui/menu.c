@@ -250,6 +250,14 @@ void func_8006C9F4(s16 t, s32 y) {
     D_800B7140 = p;
 }
 
+typedef struct {
+    u8 pad0[0x20];
+    struct {
+        s32 value;
+        u8 pad4[0x10];
+    } items[5];
+} MenuPage;
+
 INCLUDE_ASM("asm/dh2/nonmatchings/ui/menu", func_8006CB88);
 
 INCLUDE_ASM("asm/dh2/nonmatchings/ui/menu", func_8006CD80);
@@ -386,14 +394,6 @@ s16 func_8006DE18(void) {
     }
     return 1;
 }
-
-typedef struct {
-    u8 pad0[0x20];
-    struct {
-        s32 value;
-        u8 pad4[0x10];
-    } items[5];
-} MenuPage;
 
 typedef struct {
     u8 *prims[2];

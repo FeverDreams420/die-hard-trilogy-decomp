@@ -108,6 +108,8 @@ typedef struct {
     s16 unk196;
     u8 pad198[0x12];
     s16 unk1AA;
+    u8 pad1AC[0x36];
+    s16 unk1E2;
 } Unk800B659C;
 
 typedef struct {

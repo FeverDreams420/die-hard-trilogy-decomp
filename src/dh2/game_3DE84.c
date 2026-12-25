@@ -571,13 +571,72 @@ void func_80040054(s16 *pt, s16 angle) {
     D_800B7140 = p;
 }
 
-INCLUDE_ASM("asm/dh2/nonmatchings/game_3DE84", func_80040248);
+void func_80040248(s16 *pt, s16 angle) {
+    SVECTOR a = {0, 0, -12, 0};
+    SVECTOR b = {4, 0, -4, 0};
+    SVECTOR c = {-4, 0, -4, 0};
+    LINE_G2 *p;
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/game_3DE84", D_800B6478);
-
-INCLUDE_SDATA("asm/dh2/nonmatchings/game_3DE84", D_800B6480);
-
-INCLUDE_SDATA("asm/dh2/nonmatchings/game_3DE84", D_800B6488);
+    D_800B73F8.vy = angle;
+    D_800B73F8.vx = 0;
+    D_800B73F8.vz = 0;
+    p = D_800B7140;
+    func_80024F70(&D_800B73F8, &a, (SVECTOR *)&D_800B67D0, &D_800B72E8);
+    func_80024F70(&D_800B73F8, &c, (SVECTOR *)&D_800B67D0, &D_800B7408);
+    func_80024F70(&D_800B73F8, &b, (SVECTOR *)&D_800B67D0, &D_800B73F8);
+    p->x0 = pt[0] + D_800B72E8.vx;
+    p->y0 = pt[1] - D_800B72E8.vz;
+    p->x1 = pt[0] - D_800B72E8.vx;
+    p->y1 = pt[1] + D_800B72E8.vz;
+    p->r0 = 100;
+    p->g0 = 100;
+    p->b0 = 255;
+    p->r1 = 255;
+    p->g1 = 255;
+    p->b1 = 255;
+    SetLineG2(p);
+    AddPrim(D_800B7018 + 0x11, p);
+    p++;
+    p->x0 = pt[0] - D_800B72E8.vz / 2;
+    p->y0 = pt[1] - D_800B72E8.vx / 2;
+    p->x1 = pt[0] + D_800B72E8.vz / 2;
+    p->y1 = pt[1] + D_800B72E8.vx / 2;
+    p->r0 = 200;
+    p->g0 = 200;
+    p->b0 = 255;
+    p->r1 = 200;
+    p->g1 = 200;
+    p->b1 = 255;
+    SetLineG2(p);
+    AddPrim(D_800B7018 + 0x11, p);
+    p++;
+    p->x1 = pt[0] - D_800B72E8.vx;
+    p->y1 = pt[1] + D_800B72E8.vz;
+    p->x0 = pt[0] - D_800B73F8.vx;
+    p->y0 = pt[1] + D_800B73F8.vz;
+    p->r0 = 100;
+    p->g0 = 100;
+    p->b0 = 255;
+    p->r1 = 255;
+    p->g1 = 255;
+    p->b1 = 255;
+    SetLineG2(p);
+    AddPrim(D_800B7018 + 0x11, p);
+    p++;
+    p->x1 = pt[0] - D_800B72E8.vx;
+    p->y1 = pt[1] + D_800B72E8.vz;
+    p->x0 = pt[0] - D_800B7408.vx;
+    p->y0 = pt[1] + D_800B7408.vz;
+    p->r0 = 100;
+    p->g0 = 100;
+    p->b0 = 255;
+    p->r1 = 255;
+    p->g1 = 255;
+    p->b1 = 255;
+    SetLineG2(p);
+    AddPrim(D_800B7018 + 0x11, p++);
+    D_800B7140 = p;
+}
 
 INCLUDE_SDATA("asm/dh2/nonmatchings/game_3DE84", D_800B6490);
 
