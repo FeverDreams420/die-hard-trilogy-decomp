@@ -59,7 +59,73 @@ void func_80062400(void) {
     } while (i--);
 }
 
-INCLUDE_ASM("asm/dh2/nonmatchings/ui/results", func_80062594);
+extern SVECTOR D_800B66C4;
+extern SVECTOR D_800B66CC;
+
+void func_80062594(void) {
+    Unk800628E4 *obj = (Unk800628E4 *)D_800B6DE0->vals;
+    SVECTOR offset = D_800B66C4;
+    SVECTOR zero = D_800B66CC;
+    SVECTOR pos;
+    s16 alive;
+    s16 i;
+    s16 fade;
+    s16 t;
+
+    fade = 0;
+    t = 0;
+    alive = 0;
+    i = 4;
+    while (i--) {
+        if (obj->state[i] != 5) {
+            alive = -1;
+            switch (obj->state[i]) {
+            case 0:
+                t = obj->unk1C8[i] += 100;
+                fade = func_80072734(0, 0xFE5, (s16)t);
+                if (obj->unk1C8[i] > 0x1000) {
+                    obj->state[i] = 2;
+                    if (obj->unk1F4[i] == 0x16) {
+                        func_80035448(&obj->anim[i].anim, 0x39, 0, 0x52, 8);
+                    } else if (obj->unk1F4[i] == 0x15) {
+                        func_80035448(&obj->anim[i].anim, 0x22, 0, 0x52, 8);
+                    } else if (obj->unk1F4[i] == 0x17) {
+                        func_80035448(&obj->anim[i].anim, 0x38, 0, 0x52, 8);
+                    }
+                }
+                break;
+            case 2:
+                t = 0x1000;
+                fade = 0x1000;
+                break;
+            case 3:
+                t = 0x1000;
+                if (obj->unk30[i].vy != 0) {
+                    obj->rot[i].vx += 0;
+                    obj->rot[i].vy += 90;
+                    obj->rot[i].vz += 70;
+                    obj->pos[i].vx += obj->unk30[i].vx;
+                    obj->pos[i].vy += obj->unk30[i].vy;
+                    obj->pos[i].vz += obj->unk30[i].vz;
+                }
+                fade = 0x1000;
+                break;
+            case 4:
+                t = obj->unk1C8[i] += 100;
+                func_80072734(0x1000, 0, (s16)t * 2 - 0x2000);
+                fade = 0;
+                obj->state[i] = 5;
+                break;
+            }
+            func_80025D44(&obj->out[i].vx, &obj->pos[i].vx, t, &pos.vx);
+            func_80035A18(&pos, &obj->rot[i], fade, 0, &obj->anim[i].anim);
+            func_8003580C(&obj->anim[i].anim);
+        }
+    }
+    if (alive == 0) {
+        func_8007345C();
+    }
+}
 
 INCLUDE_SDATA("asm/dh2/nonmatchings/ui/results", D_800B66C4);
 
