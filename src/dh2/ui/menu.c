@@ -263,7 +263,35 @@ typedef struct {
     } items[5];
 } MenuPage;
 
-INCLUDE_ASM("asm/dh2/nonmatchings/ui/menu", func_8006CB88);
+typedef struct {
+    u8 pad0[0x1C];
+    MenuPage *page;
+    u8 pad20[0x1C];
+    s16 selected;
+} Unk8006CB88;
+
+extern u16 D_8009B480;
+extern u16 D_8009B486;
+
+void func_8006CB88(Unk8006CB88 *d) {
+    MenuPage *page = d->page;
+
+    if ((D_800B6B70 == 2 && (D_8009B480 & ((volatile s32 *)&D_800B6D60)[0])) || (D_800B6B70 == 4 && (D_8009B486 & D_800B6FE8[0]))) {
+        page->items[d->selected].value = func_80025570((s16)page->items[d->selected].value, 0x107F, 0x80);
+        if (page->items[d->selected].value == 0x107F) {
+            page->items[d->selected].value = 0;
+        }
+        func_8003D6D4();
+    }
+    if (D_8009B46A & ((volatile s32 *)&D_800B6D60)[D_800B6DC8]) {
+        page->items[d->selected].value = func_80025570((s16)page->items[d->selected].value, 0x1000, 0x80);
+        func_8003D6D4();
+    }
+    if (D_8009B468[0] & ((volatile s32 *)&D_800B6D60)[D_800B6DC8]) {
+        page->items[d->selected].value = func_80025570((s16)page->items[d->selected].value, 0, 0x80);
+        func_8003D6D4();
+    }
+}
 
 INCLUDE_ASM("asm/dh2/nonmatchings/ui/menu", func_8006CD80);
 
