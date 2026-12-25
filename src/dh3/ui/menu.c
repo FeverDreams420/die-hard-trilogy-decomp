@@ -12,12 +12,6 @@
 extern char *func_80077DC8(char *);
 extern s16 func_800758C0(s32 x, s32 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
 
-INCLUDE_RODATA("asm/dh3/nonmatchings/ui/menu", D_80086DD8);
-
-INCLUDE_RODATA("asm/dh3/nonmatchings/ui/menu", D_80086EA8);
-
-INCLUDE_RODATA("asm/dh3/nonmatchings/ui/menu", D_80086EB8);
-
 s16 D_800B5898 = 0;
 
 s16 D_800B589A = 0;
@@ -710,7 +704,55 @@ void func_80053644(void) {
     D_800B604C->func = func_80052E70;
 }
 
-INCLUDE_ASM("asm/dh3/nonmatchings/ui/menu", func_80053718);
+typedef struct {
+    char text[16];
+} Unk80053718_Name;
+
+extern u8 D_800B56D4[];
+extern u8 D_800B56E8[];
+extern s32 D_800B6288;
+
+void func_80053718(void) {
+    Unk80053718_Name names[13] = {
+        { "HARLEM" },
+        { "WALL STREET" },
+        { "CHINA TOWN" },
+        { "PARK" },
+        { "QUAY" },
+        { "SUBWAY" },
+        { "HARLEM" },
+        { "WALL STREET" },
+        { "CHINA TOWN" },
+        { "PARK" },
+        { "QUAY" },
+        { "SUBWAY" },
+        { "AQUADUCT" },
+    };
+
+    func_800758C0(0xA0, 0x50, "X TO LOAD LEVEL", 2000, 1000, D_800B56E8, D_800B56D8);
+    func_8007633C(0xA0, 0x6E, D_800B640C + 1, 2000, 1000, D_800B56E8, D_800B56D8);
+    func_800758C0(0xA0, 0x8C, names[(s16)D_800936C4[D_800B640C].unk0].text, 3000, 1000, D_800B56E8, D_800B56D8);
+    if (D_800972FA & *(volatile s32 *)&D_800B6288) {
+        D_800B640C = (D_800B640C + 1) % 16;
+    }
+    if (D_800972F8 & *(volatile s32 *)&D_800B6288) {
+        D_800B640C = (D_800B640C + 15) % 16;
+    }
+    if (D_80097300 & *(volatile s32 *)&D_800B6288) {
+        D_800B66DC = -1;
+        D_800B6504 = D_800936C4[D_800B640C].unk0;
+        func_800728A4();
+        D_800B6554 = 3;
+    }
+    if (D_8009730C & *(volatile s32 *)&D_800B6288) {
+        func_800728A4();
+    }
+    func_800758C0(0xA0, 0x28, "A TO TOGGLE CLOCK", 1400, 1000, D_800B56D4, D_800B56D4);
+    if (D_800972FC & *(volatile s32 *)&D_800B6288) {
+        D_800B61A4->unk4 = D_800B61A4->unk4 == 0;
+        func_800728A4();
+    }
+}
 
 void func_80053718(void);
 
