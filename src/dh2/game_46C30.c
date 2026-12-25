@@ -1250,7 +1250,92 @@ typedef struct {
     u8 pad28[0x14];
 } TexWords;
 
+// NON_MATCHING: order of the frame byte load and registers of the scaled sines
+#ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh2/nonmatchings/game_46C30", func_80049888);
+#else
+typedef struct {
+    s32 x;
+    s32 y;
+    u8 pad8[8];
+    s32 velX;
+    s32 velY;
+    u8 pad18[8];
+    s16 ang;
+    s16 spin;
+    s16 frame;
+    s16 step;
+    s16 unk28;
+} Unk80049888;
+
+void func_80049888(void) {
+    Unk80049888 *d = (Unk80049888 *)D_800B6DE0->vals;
+    POLY_FT4 *prim = D_800B7140;
+    SVECTOR p;
+    s16 c = D_800982E4[(d->ang + 0xDCA) & 0xFFF] * 3 >> 11;
+    s16 s = D_800982E4[(d->ang + 0x9CA) & 0xFFF] * 3 >> 11;
+    s16 s2 = s * 2;
+    s16 c2 = c * 2;
+    s16 f;
+    s32 n;
+    s16 v;
+    TexWords *t;
+
+    if ((u8 *)prim - D_800B70A8 > 0xD7D7) {
+        func_8007345C();
+        return;
+    }
+    p.vx = d->x >> 8;
+    p.vy = d->y >> 8;
+    v = d->frame >> 8;
+    n = v / 2 + 0x20;
+    d->frame += d->step;
+    if (d->frame < 0) {
+        d->frame += 0x1100;
+    } else if (d->frame >= 0x1100) {
+        d->frame -= 0x1100;
+    }
+    f = v;
+    prim->x0 = p.vx - s - c2;
+    prim->y0 = s2 + (p.vy - c);
+    prim->x1 = s + p.vx - c2;
+    prim->y1 = s2 + (c + p.vy);
+    prim->x2 = c2 + (p.vx - s);
+    prim->y2 = p.vy - c - s2;
+    prim->x3 = c2 + (s + p.vx);
+    prim->y3 = c + p.vy - s2;
+    t = &((TexWords *)D_8015EB78)[n];
+    *(u32 *)&prim->u0 = t->uv0;
+    *(u32 *)&prim->u1 = t->uv1c;
+    *(u16 *)&prim->u2 = t->uv2;
+    *(u16 *)&prim->u3 = t->uv3;
+    SetPolyFT4(prim);
+    if (d->unk28 != 0) {
+        SetShadeTex(prim, 0);
+        prim->r0 = 0xA0;
+        prim->g0 = 0x74;
+        prim->b0 = 0x74;
+    } else {
+        SetShadeTex(prim, 1);
+    }
+    if (f & 1) {
+        prim->u0 += 0x10;
+        prim->u2 += 0x10;
+    } else {
+        prim->u1 += 0xF0;
+        prim->u3 += 0xF0;
+    }
+    AddPrim(D_800B7018 + 5, prim++);
+    D_800B7140 = prim;
+    d->x += D_800B639E * d->velX;
+    d->y += D_800B639E * d->velY;
+    d->ang += d->spin;
+    d->velY += D_800B639E * 96;
+    if (d->y > 0xDC00) {
+        func_8007345C();
+    }
+}
+#endif
 
 typedef struct {
     s16 unk0;
