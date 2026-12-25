@@ -1479,7 +1479,81 @@ MATRIX *func_80027898(SVECTOR *r, MATRIX *m) {
     return m;
 }
 
-INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_80027AB4);
+void func_80027AB4(Unk8002B728_Face *f) {
+    SVECTOR s0;
+    SVECTOR s1;
+    VECTOR a;
+    VECTOR b;
+    s32 half;
+    s32 x;
+    s32 dx;
+    s32 dy;
+    s32 len;
+    s32 nx;
+    s32 ny;
+    POLY_FT4 *prim;
+    u16 *tex;
+
+    RotTrans(f->v[0], &a, &D_800B7198);
+    RotTrans(f->v[3], &b, &D_800B7198);
+    half = func_80025634(f->v[0], f->v[1]) >> 1;
+    if (D_800B7198 & ~0x1FFF) {
+        return;
+    }
+    if (a.vz < 0x80 || b.vz < 0x80) {
+        return;
+    }
+    if (a.vz < func_80025B40(a.vx / 2)) {
+        return;
+    }
+    x = D_800B71C0 * a.vx / a.vz + D_800B6BD8;
+    if (x > 0x3C0) {
+        return;
+    }
+    if (x < -0x140) {
+        return;
+    }
+    s0.vx = x;
+    x = D_800B71C0 * a.vy / a.vz + D_800B6BE0;
+    s0.vy = x;
+    x = D_800B71C0 * b.vx / b.vz + D_800B6BD8;
+    s1.vx = x;
+    if (x > 0x3C0) {
+        return;
+    }
+    if (x < -0x140) {
+        return;
+    }
+    x = D_800B71C0 * b.vy / b.vz + D_800B6BE0;
+    s1.vy = x;
+    dx = b.vx - a.vx;
+    dy = b.vy - a.vy;
+    D_800B6F30 = a.vz >> 2;
+    len = SquareRoot0(dx * dx + dy * dy);
+    if (len == 0 || D_800B6F30 == 0) {
+        return;
+    }
+    nx = dx * D_800B71C0 * half / (len * D_800B6F30);
+    ny = dy * D_800B71C0 * half / (len * D_800B6F30);
+    prim = (POLY_FT4 *)D_800B6B90;
+    prim->x0 = s1.vx + ny;
+    prim->y0 = s1.vy - nx;
+    prim->x1 = s1.vx - ny;
+    prim->y1 = s1.vy + nx;
+    prim->x2 = s0.vx + ny;
+    prim->y2 = s0.vy - nx;
+    prim->x3 = s0.vx - ny;
+    prim->y3 = s0.vy + nx;
+    tex = (u16 *)((u8 *)D_8015EB78 + f->tex);
+    *(u32 *)&prim->u0 = *(u32 *)tex;
+    *(u32 *)&prim->u1 = *(u32 *)(tex + 18);
+    *(u16 *)&prim->u2 = tex[4];
+    *(u16 *)&prim->u3 = tex[6];
+    if (D_800B6F30 < 0x58) {
+        D_800B6F30 = 0x58;
+    }
+    AddPrim(D_800B7018 + (D_800B6F30 >> 3), D_800B6B90++);
+}
 
 Unk8002B728_Face *func_80027F18(u8 n, Unk8002B728_Face *f) {
     PackedFT4 *prim;
