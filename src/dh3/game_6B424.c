@@ -166,7 +166,138 @@ void func_8006BCF8(struct Task *parent, s32 arg1) {
     }
 }
 
-INCLUDE_ASM("asm/dh3/nonmatchings/game_6B424", func_8006BDD0);
+typedef struct {
+    s32 x;
+    s32 y;
+    s32 z;
+    s32 padC;
+    u16 tex;
+    u8 pad12[0x12];
+    SVECTOR a[16][2];
+    SVECTOR b[16][2];
+    s16 cur;
+    s16 life[16];
+    s16 stop;
+    s16 timer;
+    s16 pad24A;
+    s16 yoff;
+    u8 speed;
+    u8 pad24F[3];
+    u8 vel[16][2];
+    u8 pad272[2];
+    struct Task *parent;
+    s32 parentId;
+} Unk8006BDD0;
+
+typedef struct {
+    u8 pad0[0x10];
+    VECTOR pos;
+    SVECTOR rot;
+} Unk8006BDD0_Parent;
+
+extern s16 D_800B61DC;
+extern s32 D_800B61CC;
+extern SVECTOR D_800B59E4;
+extern SVECTOR D_800B59EC;
+extern SVECTOR D_800B59F4;
+extern SVECTOR D_800B59FC;
+
+void func_8006BDD0(void) {
+    Unk8006BDD0 *p = (Unk8006BDD0 *)D_800B604C->vals;
+    POLY_FT4 *prim = D_800B63AC;
+    VECTOR pos;
+    s16 next;
+    s16 done = -1;
+    u16 tex = p->tex * 40;
+    Unk8006BDD0_Parent *q = (Unk8006BDD0_Parent *)p->parent->vals;
+    u8 *t;
+    s16 cur;
+    s16 i;
+    s16 j;
+    s16 c;
+    s32 z;
+
+    if ((u8 *)prim - D_800B6334 > 0xD2FFU || D_800B61DC != 0) {
+        func_800728A4();
+        return;
+    }
+    if (p->timer > 0) {
+        p->timer--;
+    }
+    if (p->parent->id != p->parentId || p->timer == 0) {
+        p->stop = done;
+    }
+    cur = p->cur;
+    if (p->stop == 0) {
+        func_80028310(&q->rot, &D_800B59E4, &q->pos, &pos);
+        p->b[cur][0].vx = pos.vx - p->x;
+        p->b[cur][0].vy = pos.vy - p->y;
+        p->b[cur][0].vz = pos.vz - p->z;
+        func_80028310(&q->rot, &D_800B59F4, &q->pos, &pos);
+        p->a[cur][0].vx = pos.vx - p->x;
+        p->a[cur][0].vy = pos.vy - p->y + p->yoff;
+        p->a[cur][0].vz = pos.vz - p->z;
+        func_80028310(&q->rot, &D_800B59EC, &q->pos, &pos);
+        p->b[cur][1].vx = pos.vx - p->x;
+        p->b[cur][1].vy = pos.vy - p->y;
+        p->b[cur][1].vz = pos.vz - p->z;
+        func_80028310(&q->rot, &D_800B59FC, &q->pos, &pos);
+        p->a[cur][1].vx = pos.vx - p->x;
+        p->a[cur][1].vy = pos.vy - p->y + p->yoff;
+        p->a[cur][1].vz = pos.vz - p->z;
+        p->life[cur] = 14;
+        p->vel[cur][0] = p->speed + func_80074910(16);
+        p->vel[cur][1] = p->speed + func_80074910(16);
+        p->cur = (p->cur + 1) % 16;
+        done = 0;
+    }
+    PushMatrix();
+    D_800B6574.vx = p->x - D_801981F4.vx;
+    D_800B6574.vy = p->y - D_801981F4.vy;
+    D_800B6574.vz = p->z - D_801981F4.vz;
+    ApplyMatrix(&D_801981D4, &D_800B6574, &D_801CA274);
+    SetRotMatrix(&D_801981D4);
+    func_80084978(&D_801981D4, &D_801CA274);
+    SetTransMatrix(&D_801981D4);
+    i = 15;
+    do {
+        p->a[i][0].vy += p->vel[i][0];
+        p->a[i][1].vy += p->vel[i][1];
+    } while (i--);
+    i = 15;
+    do {
+        next = (cur + 15) % 16;
+        if (p->life[cur] != 0 && p->life[next] != 0) {
+            j = 1;
+            done = 0;
+            do {
+                p->life[cur]--;
+                c = (p->life[cur] << 7) / 14;
+                z = D_800B61CC = RotTransPers4(&p->a[next][j], &p->a[cur][j], &p->b[next][j], &p->b[cur][j], (s32 *)&prim->x0, (s32 *)&prim->x1, (s32 *)&prim->x2, (s32 *)&prim->x3, &D_800B5CFC, &D_800B642C);
+                if (!(D_800B642C & ~0x1FFF) && z > 0x40 && z < 0x1770) {
+                    t = (u8 *)D_8018CDD4 + tex;
+                    *(u32 *)&prim->u0 = ((u32 *)t)[0];
+                    *(u32 *)&prim->u1 = ((u32 *)t)[4];
+                    *(u16 *)&prim->u2 = ((u16 *)t)[4];
+                    *(u16 *)&prim->u3 = ((u16 *)t)[5];
+                    SetPolyFT4(prim);
+                    SetShadeTex(prim, 0);
+                    SetSemiTrans(prim, 1);
+                    prim->r0 = c;
+                    prim->g0 = c;
+                    prim->b0 = c;
+                    AddPrim(D_800B62CC + ((D_800B61CC - 0x40) >> 3), prim++);
+                }
+            } while (j--);
+        }
+        cur = next;
+    } while (i--);
+    D_800B63AC = prim;
+    PopMatrix();
+    if (done != 0) {
+        func_800728A4();
+    }
+}
 
 INCLUDE_ASM("asm/dh3/nonmatchings/game_6B424", func_8006C3E8);
 
