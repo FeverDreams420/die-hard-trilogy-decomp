@@ -590,9 +590,179 @@ void func_8005EBB8(VECTOR *pos) {
     }
 }
 
-INCLUDE_ASM("asm/dh3/nonmatchings/game_5D3DC", func_8005ECD0);
+typedef struct {
+    s32 uv0;
+    s32 uv1;
+    u16 uv2;
+    u16 uv3;
+    s32 pad[7];
+} Unk8005ECD0_Tex;
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/game_5D3DC", D_800B58FC);
+typedef struct {
+    u8 pad0[0x10];
+    VECTOR pos;
+    u8 pad20[0x68];
+    s16 unk88;
+    u8 pad8A[4];
+    s16 unk8E;
+    u8 pad90[8];
+    s32 unk98;
+    u8 pad9C[0x1A];
+    s16 unkB6;
+    u8 unkB8;
+    u8 padB9[9];
+    s16 unkC2;
+} Unk8005ECD0;
+
+extern s16 D_80094174[];
+
+void func_8005ECD0(void) {
+    Unk8005ECD0 *p = (Unk8005ECD0 *)D_800B604C->vals;
+    SVECTOR p0;
+    SVECTOR p1;
+    SVECTOR v = {0, 0x200, 0, 0};
+    VECTOR t0;
+    VECTOR t1;
+    s16 dx;
+    s16 dy;
+    s16 len;
+    s16 w;
+    s16 h;
+    s32 u;
+    s32 t;
+    s32 x;
+    s32 y;
+    Unk8005ECD0_Tex *tex;
+
+    if ((u8 *)D_800B5E0C - D_800B5D6C > 0x12407U) {
+        func_8004DCC4(p->unk98);
+        func_800728A4();
+        return;
+    }
+    if (p->unk8E != 0) {
+        v.vx = D_80094174[(D_800B5F64 << 7) & 0xFFF] * p->unk8E >> 12;
+        v.vz = D_80094174[((D_800B5F64 << 7) + 0x400) & 0xFFF] * p->unk8E >> 12;
+        p->unk8E = func_8002881C(p->unk8E, 0, 6);
+    } else {
+        v.vx = 0;
+        v.vz = 0;
+    }
+    PushMatrix();
+    D_800B6574.vx = p->pos.vx - D_801981F4.vx;
+    D_800B6574.vy = p->pos.vy - D_801981F4.vy;
+    D_800B6574.vz = p->pos.vz - D_801981F4.vz;
+    ApplyMatrix(&D_801981D4, &D_800B6574, &D_801CA274);
+    SetRotMatrix(&D_801981D4);
+    func_80084978(&D_801FA428, &D_801CA274);
+    SetTransMatrix(&D_801FA428);
+    RotTrans(&D_800B5A74, &t0, &D_800B642C);
+    RotTrans(&v, &t1, &D_800B642C);
+    if ((D_800B642C & ~0x1FFF) || t0.vz < 8 || t1.vz < 8 || t0.vz < func_80028CEC(t0.vx)) {
+        func_8004DCC4(p->unk98);
+        PopMatrix();
+        D_800B604C->func = func_80054D3C;
+        return;
+    }
+    D_800B61CC = RotTransPers(&D_800B5A74, (s32 *)&p0, &D_800B5CFC, &D_800B642C);
+    RotTransPers(&v, (s32 *)&p1, &D_800B5CFC, &D_800B642C);
+    dx = t1.vx - t0.vx;
+    dy = t1.vy - t0.vy;
+    len = SquareRoot0(dx * dx + dy * dy);
+    if (len != 0 && D_800B61CC >= 0x30 && D_800B61CC <= 0x2000) {
+        w = (dx << 13) / (len * D_800B61CC);
+        h = (dy << 13) / (len * D_800B61CC);
+        ((POLY_FT4 *)D_800B5E0C)->x3 = p0.vx - (h >> 1);
+        ((POLY_FT4 *)D_800B5E0C)->y3 = w + p0.vy;
+        ((POLY_FT4 *)D_800B5E0C)->x2 = p0.vx + (h >> 1);
+        ((POLY_FT4 *)D_800B5E0C)->y2 = p0.vy - w;
+        ((POLY_FT4 *)D_800B5E0C)->x0 = w + p1.vx + (h >> 1);
+        ((POLY_FT4 *)D_800B5E0C)->y0 = h + p1.vy - w;
+        ((POLY_FT4 *)D_800B5E0C)->x1 = w + p1.vx - (h >> 1);
+        ((POLY_FT4 *)D_800B5E0C)->y1 = w + (h + p1.vy);
+        tex = (Unk8005ECD0_Tex *)&D_8018CDD4[113];
+        *(u32 *)&((POLY_FT4 *)D_800B5E0C)->u0 = tex->uv0;
+        *(u32 *)&((POLY_FT4 *)D_800B5E0C)->u1 = tex->uv1;
+        *(u16 *)&((POLY_FT4 *)D_800B5E0C)->u2 = tex->uv2;
+        *(u16 *)&((POLY_FT4 *)D_800B5E0C)->u3 = tex->uv3;
+        AddPrim(D_800B62CC + ((D_800B61CC - 0x20) >> 3), D_800B5E0C++);
+        x = dx * 58000 / (len * D_800B61CC);
+        y = dy * 58000 / (len * D_800B61CC);
+        u = (dx << 14) / (len * D_800B61CC);
+        t = (dy << 14) / (len * D_800B61CC);
+        p0.vx = x + p0.vx;
+        p0.vy = y + p0.vy;
+        p1.vx = x + p1.vx;
+        p1.vy = y + p1.vy;
+        p0.vx += -u - t;
+        p0.vy += u - t;
+        p1.vx += -u - t;
+        p1.vy += u - t;
+        ((POLY_FT4 *)D_800B5E0C)->x3 = p0.vx - t - u;
+        ((POLY_FT4 *)D_800B5E0C)->y3 = u + p0.vy - t;
+        ((POLY_FT4 *)D_800B5E0C)->x1 = u + p1.vx - t;
+        ((POLY_FT4 *)D_800B5E0C)->y1 = u + (t + p1.vy);
+        ((POLY_FT4 *)D_800B5E0C)->x2 = t + (p0.vx - u);
+        ((POLY_FT4 *)D_800B5E0C)->y2 = p0.vy - t - u;
+        ((POLY_FT4 *)D_800B5E0C)->x0 = t + (u + p1.vx);
+        ((POLY_FT4 *)D_800B5E0C)->y0 = t + p1.vy - u;
+        tex += 8;
+        *(u32 *)&((POLY_FT4 *)D_800B5E0C)->u0 = tex->uv0;
+        *(u32 *)&((POLY_FT4 *)D_800B5E0C)->u1 = tex->uv1;
+        *(u16 *)&((POLY_FT4 *)D_800B5E0C)->u2 = tex->uv2;
+        *(u16 *)&((POLY_FT4 *)D_800B5E0C)->u3 = tex->uv3;
+        AddPrim(D_800B62CC + ((D_800B61CC >> 3) - 4), D_800B5E0C++);
+        p0.vx += t * 2;
+        p0.vy -= u * 2;
+        p1.vx += t * 2;
+        p1.vy -= u * 2;
+        ((POLY_FT4 *)D_800B5E0C)->x3 = p0.vx - t - u;
+        ((POLY_FT4 *)D_800B5E0C)->y3 = u + p0.vy - t;
+        ((POLY_FT4 *)D_800B5E0C)->x1 = u + p1.vx - t;
+        ((POLY_FT4 *)D_800B5E0C)->y1 = u + (t + p1.vy);
+        ((POLY_FT4 *)D_800B5E0C)->x2 = t + (p0.vx - u);
+        ((POLY_FT4 *)D_800B5E0C)->y2 = p0.vy - t - u;
+        ((POLY_FT4 *)D_800B5E0C)->x0 = t + (u + p1.vx);
+        ((POLY_FT4 *)D_800B5E0C)->y0 = t + p1.vy - u;
+        tex--;
+        *(u32 *)&((POLY_FT4 *)D_800B5E0C)->u0 = tex->uv0;
+        *(u32 *)&((POLY_FT4 *)D_800B5E0C)->u1 = tex->uv1;
+        *(u16 *)&((POLY_FT4 *)D_800B5E0C)->u2 = tex->uv2;
+        *(u16 *)&((POLY_FT4 *)D_800B5E0C)->u3 = tex->uv3;
+        AddPrim(D_800B62CC + ((D_800B61CC >> 3) - 4), D_800B5E0C++);
+        p->unkC2 = func_8002881C(p->unkC2, 0, D_800B56A2);
+        p->unkB8 = func_8002881C(p->unkB8, 0, D_800B56A2);
+        if (p->unkC2 == 0) {
+            func_800564EC(D_800B61CC, p);
+        } else {
+            p->unkC2--;
+        }
+        if (D_800B64E4 != 0) {
+            if (p->unkB8 != 0) {
+                p->unkB6++;
+                if (p->unkB6 >= 4) {
+                    p->unkC2 = 0x78;
+                    p->unk8E = 0x200;
+                } else {
+                    p->unk8E = 0x20;
+                }
+            } else {
+                p->unkB6 = 0;
+                p->unk8E = 0x20;
+            }
+            func_80068200(50, &p->pos);
+            func_80068200(5, &p->pos);
+            p->unkB8 = 12;
+            if (p->unk88 == 0) {
+                func_8005EBB8(&p->pos);
+                p->unk88 = 0x3C;
+            }
+        }
+        if (p->unk88 != 0) {
+            p->unk88--;
+        }
+    }
+    PopMatrix();
+}
 
 typedef struct {
     u8 pad0[4];
