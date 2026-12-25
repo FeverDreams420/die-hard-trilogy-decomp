@@ -85,21 +85,35 @@ s16 func_8005E250(Unk8005E250 *obj, s16 dstep, s16 step, s16 y) {
     return prev;
 }
 
-INCLUDE_ASM("asm/dh2/nonmatchings/game_5E250", func_8005E3EC);
-
 typedef struct {
     s16 x;
     s16 y;
     s16 z;
     s16 pad6;
     s16 unk8;
-    u8 padA[0x16C];
+    u8 padA[2];
+    SVECTOR pts[9][5];
+    u8 pad174[2];
     s16 unk176;
     s16 unk178;
     s16 unk17A;
     s16 unk17C;
     s16 unk17E;
 } Unk8005E6F4;
+
+typedef struct {
+    u32 uv0;
+    u32 uv1;
+    u16 uv2;
+    u16 unkA;
+    u16 uv3;
+    u16 unkE;
+    u8 pad10[0x14];
+    u32 uv1c;
+    u8 pad28[0x14];
+} TexWords;
+
+INCLUDE_ASM("asm/dh2/nonmatchings/game_5E250", func_8005E3EC);
 
 extern void func_8005E3EC();
 
@@ -143,18 +157,6 @@ int func_8005E828(int a, int b, int c) {
     }
     return a + t;
 }
-
-typedef struct {
-    u32 uv0;
-    u32 uv1;
-    u16 uv2;
-    u16 unkA;
-    u16 uv3;
-    u16 unkE;
-    u8 pad10[0x14];
-    u32 uv1c;
-    u8 pad28[0x14];
-} TexWords;
 
 typedef struct {
     SVECTOR pos;
