@@ -1202,7 +1202,97 @@ void func_8002625C(void) {
     }
 }
 
-INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_80026464);
+extern s16 D_80093594[];
+extern s16 D_800B7348;
+extern void *func_80072768(void *data, s16 i);
+extern u32 func_80072780(void *data, s16 i);
+void func_80025EC4(void);
+
+typedef struct {
+    s16 unk0;
+    s16 unk2;
+    s16 unk4;
+} Unk80026464;
+
+void func_80026464(void) {
+    u16 k = 0;
+    u16 x0 = 0x300;
+    s16 y0 = 0x100;
+    Unk8015EB78 *t = D_8015EB78;
+    u16 *src = func_80072768(D_800B6BC8, 7);
+    Unk80026464 *w = D_800B6DE0->vals;
+    u16 j;
+    u16 m;
+    u16 px;
+    u16 py;
+    s16 d;
+    s16 i;
+    s16 x;
+    s16 y;
+    s16 n;
+    u16 u;
+    u16 v;
+    struct Task *task;
+
+    m = 0x2FF;
+    do {
+        u = (m & 7) << 5;
+        v = ((m >> 3) & 7) << 5;
+        D_8015EB78[m].u0 = u;
+        D_8015EB78[m].v0 = v;
+        D_8015EB78[m].u1 = u + 0x1F;
+        D_8015EB78[m].v1 = v;
+        D_8015EB78[m].u2 = u;
+        D_8015EB78[m].v2 = v + 0x1F;
+        D_8015EB78[m].u3 = u + 0x1F;
+        D_8015EB78[m].v3 = v + 0x1F;
+    } while (m--);
+    D_800B7348 = func_80072780(D_800B6BC8, 7) >> 7;
+    func_80072768(D_800B6BC8, 0);
+    for (i = 0; i < D_800B7348; i++) {
+        px = (D_800B7348 - 1 - i) * 0x40 + 0x400;
+        if (px >= 0x400) {
+            px -= 0x400;
+            py = 0x100;
+        } else {
+            py = 0;
+        }
+        for (j = 0; j < 0x40; j++) {
+            x = x0 + 0x10 + D_80093594[D_800B7430] * 16;
+            y = y0 + src[k];
+            if (y >= 0x200) {
+                d = y0 - 0x200;
+                y += d;
+                x = 0x300;
+            }
+            t->cx = x / 16;
+            t->cy = y;
+            t->clut1 = GetClut(x, y);
+            n = 0;
+            for (x = 0x10; x < 0x90; x += 0x10) {
+                y = y0 + src[k];
+                if (y >= 0x200) {
+                    d = y0 - 0x200;
+                    y = x + (y + d) - 0x10;
+                    t->cluts[n++] = GetClut(x0, y);
+                } else {
+                    t->cluts[n++] = GetClut(x0 + x, y);
+                }
+            }
+            k++;
+            t++;
+        }
+    }
+    w->unk4 = 0;
+    w->unk2 = D_800B7348;
+    task = D_800B6DE0;
+    task->saved = task->func;
+    if (task->func == D_800B7350) {
+        TRAP();
+    } else {
+        task->func = func_80025EC4;
+    }
+}
 
 extern void DpqColor(CVECTOR *v0, long p, CVECTOR *v1);
 
