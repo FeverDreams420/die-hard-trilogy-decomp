@@ -11329,7 +11329,75 @@ s16 func_8004667C(Unk8004667C *p, s16 i) {
 
 INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B584C);
 
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_8004699C);
+typedef struct {
+    SVECTOR verts[9];
+    VECTOR pos[3];
+    VECTOR prev[3];
+    SVECTOR rot[3];
+    SVECTOR vel[3];
+    s32 id;
+} Unk8004699C;
+
+s16 func_8004667C();
+void func_8004DCC4(s32 arg);
+
+void func_8004699C(void) {
+    Unk8004699C *p = (Unk8004699C *)D_800B604C->vals;
+    s16 alive = 0;
+    s16 i;
+    s16 j;
+    s16 k;
+    s16 n;
+    s16 alive2;
+    s16 y;
+
+    if ((u32)((u8 *)D_800B5E0C - D_800B5D6C) > 0xA77F) {
+        func_8004DCC4(p->id);
+        func_800728A4();
+        return;
+    }
+    k = 2;
+    do {
+        j = 2;
+        do {
+            n = k + j * 3;
+            y = D_80094174[(k * 500 + j * 630 + (u16)D_800B5F64 * 16) & 0xFFE] >> 6;
+            p->verts[n].vx = k * 64 - 64;
+            p->verts[n].vz = j * 64 - 64;
+            p->verts[n].vy = y;
+        } while (j--);
+    } while (k--);
+    gteMIMefunc(p->rot, p->vel, 3, 0x1F400);
+    i = 2;
+    do {
+        p->pos[i].vx += p->vel[i].vx >> 2;
+        p->pos[i].vy += p->vel[i].vy >> 2;
+        p->pos[i].vz += p->vel[i].vz >> 2;
+        alive |= func_8004667C(p, i);
+        if (p->pos[i].vy < (s16)func_80028BF0(&p->pos[i]) + 0x40) {
+            p->vel[i].vy = func_80074910(0x20);
+            p->pos[i].vx = p->prev[i].vx;
+            p->pos[i].vz = p->prev[i].vz;
+            p->vel[i].vz = -p->vel[i].vz >> 1;
+            p->vel[i].vx = -p->vel[i].vx >> 1;
+        }
+        p->prev[i].vx = p->pos[i].vx;
+        p->prev[i].vy = p->pos[i].vy;
+        p->prev[i].vz = p->pos[i].vz;
+    } while (i--);
+    p->vel[func_80074910(3)].vy--;
+    i = func_80074910(3);
+    p->vel[i].vx = func_80074910(5) - 2 + p->vel[i].vx;
+    p->vel[i].vz = func_80074910(5) - 2 + p->vel[i].vz;
+    if (alive == 0) {
+        if (D_800B604C->unk2C++ > 2) {
+            func_8004DCC4(p->id);
+            func_800728A4();
+        }
+    } else {
+        D_800B604C->unk2C = 0;
+    }
+}
 
 typedef struct {
     u8 pad0[0xD8];
