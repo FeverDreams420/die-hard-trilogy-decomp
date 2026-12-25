@@ -10613,7 +10613,67 @@ void func_8003D580(void) {
     D_800B604C->func = func_8003D180;
 }
 
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_8003D688);
+typedef struct {
+    s32 x;
+    s32 y;
+    s32 z;
+} Unk8003D688_Pos;
+
+typedef struct {
+    u8 pad0[0x10];
+    Unk8003D688_Pos pos;
+    u8 pad1C[0x54];
+    void *unk70;
+    u8 pad74[0x44];
+    s16 unkB8;
+    u8 padBA[6];
+    Unk8003D688_Pos unkC0;
+} Unk8003D688_Obj;
+
+typedef struct {
+    u8 pad0[8];
+    u16 unk8;
+} Unk8003D688_Cell;
+
+typedef struct {
+    u8 pad0[4];
+    u8 unk4;
+} Unk8003D688_Src;
+
+extern u16 D_800B851A[];
+extern u16 D_800B851C;
+extern u16 D_800B8526;
+extern s32 D_800B5F0C;
+extern Unk8003D688_Cell *D_800B5D7C;
+void func_8003D580(void);
+
+void func_8003D688(s32 x, s32 z, Unk8003D688_Src *src) {
+    struct Task *t;
+    Unk8003D688_Obj *o;
+    s16 gx;
+    s16 gz;
+    s32 f;
+
+    f = (u16)D_800B5F0C & 0x1FF;
+    gx = ((x - D_800B851A[0]) << 9) + f;
+    gz = ((z - D_800B851C) << 9) + f;
+    if ((D_800B5D7C[(gx >> 8) + (D_800B851A[0] << 1) + D_800B8526 * ((gz >> 8) + (D_800B851C << 1))].unk8 & 0xF000) == 0x1000) {
+        t = (struct Task *)func_800724C4(func_8003D580, 0x31, 0xD0);
+        if (t != NULL) {
+            o = (Unk8003D688_Obj *)t->vals;
+            o->unk70 = src;
+            o->pos.x = gx;
+            o->pos.z = gz;
+            o->pos.y = (s16)func_80028BF0(&o->pos) + 0x80;
+            o->unkC0.x = o->pos.x;
+            o->unkC0.y = o->pos.y;
+            o->unkC0.z = o->pos.z;
+            src->unk4 = 0;
+            o->unkB8 = -1;
+            func_8003D55C((Unk8003D55C *)o);
+        }
+    }
+}
 
 void func_8003D7E4(void) {
     Unk8003D7E4 *p = (Unk8003D7E4 *)D_800B604C->vals;
