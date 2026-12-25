@@ -1627,7 +1627,54 @@ void func_80028F60(Unk8002B728_Face *f) {
     AddPrim(D_800B7018 + (D_800B6F30 >> 3), prim);
 }
 
-INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_80029064);
+void func_80029064(Unk8002B728_Face *f) {
+    PackedFT4 *prim = D_800B7140;
+    u16 *tex;
+
+    if ((u8 *)prim - D_800B70A8 > 0xD75F) {
+        return;
+    }
+    RotTransPers4(f->v[3], f->v[2], f->v[1], f->v[0], &prim->xy0, &prim->xy1, &prim->xy3, &prim->xy2, &D_800B6A90, &D_800B7198);
+    if (!(D_800B7198 & ~0x1FFF)) {
+        func_800851B0(&D_800B6DA0, &D_800B6DA8, &D_800B6DB0, &D_800B6DB8);
+        tex = (u16 *)((u8 *)D_8015EB78 + f->tex);
+        prim->uv0 = tex[0];
+        *(u32 *)&prim->uv1 = *(u32 *)(tex + 2);
+        prim->uv2 = tex[4];
+        prim->uv3 = tex[6];
+        prim->clut = tex[(f->clut >> 8) + 22];
+        SetPolyFT4(prim);
+        SetShadeTex(prim, 1);
+        SetSemiTrans(prim, 1);
+        if (func_80086B40(prim->xy0, prim->xy1, prim->xy3) < 0) {
+            if (D_800B6DA8 > D_800B6DA0) {
+                D_800B6DA0 = D_800B6DA8;
+            }
+            if (D_800B6DB0 > D_800B6DA0) {
+                D_800B6DA0 = D_800B6DB0;
+            }
+            if (D_800B6DB8 > D_800B6DA0) {
+                D_800B6DA0 = D_800B6DB8;
+            }
+            D_800B6F30 = (D_800B6DA0 >> 2) + 0x40;
+        } else {
+            if (D_800B6DA8 < D_800B6DA0) {
+                D_800B6DA0 = D_800B6DA8;
+            }
+            if (D_800B6DB0 < D_800B6DA0) {
+                D_800B6DA0 = D_800B6DB0;
+            }
+            if (D_800B6DB8 < D_800B6DA0) {
+                D_800B6DA0 = D_800B6DB8;
+            }
+            D_800B6F30 = D_800B6DA0 >> 2;
+        }
+        if (D_800B6F30 > 0 && D_800B6F30 < 0x1771) {
+            AddPrim(D_800B7018 + (D_800B6F30 >> 3), prim++);
+            D_800B7140 = prim;
+        }
+    }
+}
 
 void func_80029334(Unk8002B728_Face *f) {
     PackedFT4 *prim = D_800B7140;
