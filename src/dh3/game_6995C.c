@@ -362,6 +362,66 @@ void func_8006A728(void) {
     } while (i--);
 }
 
-INCLUDE_ASM("asm/dh3/nonmatchings/game_6995C", func_8006A7A4);
+extern CVECTOR D_800B59E0;
+
+void func_8006A7A4(pos)
+VECTOR *pos;
+{
+    SVECTOR v;
+    CVECTOR unused = D_800B59E0;
+    TILE_1 *start;
+    TILE_1 *prim;
+    s16 y;
+    s16 h;
+    s16 t;
+    s16 i;
+
+    if ((u32)((u8 *)D_800B63AC - D_800B6334) > 0xD1FF) {
+        return;
+    }
+    PushMatrix();
+    y = func_80028BF0(pos);
+    D_800B6574.vx = pos->vx - D_801981F4.vx;
+    D_800B6574.vz = pos->vz - D_801981F4.vz;
+    D_800B6574.vy = y - D_801981F4.vy;
+    ApplyMatrix(&D_801981D4, &D_800B6574, &D_801CA274);
+    SetRotMatrix(&D_801981D4);
+    func_80084978(&D_801981D4, &D_801CA274);
+    SetTransMatrix(&D_801981D4);
+    h = pos->vy - y;
+    if (h >= 0 && h <= 0x1400) {
+        t = (h - 0x400) * 4;
+        if (t < 0) {
+            t = 0;
+        }
+        if (t > 0x1000) {
+            t = 0x1000;
+        }
+        i = func_80071B7C(0x80, 0, t);
+        start = (TILE_1 *)D_800B63AC;
+        prim = start;
+        while (i--) {
+            v.vx = D_80094174[D_8018CB68[i] & 0xFFF] * D_8018CC90[i] >> 12;
+            v.vz = D_80094174[(D_8018CB68[i] + 0x400) & 0xFFF] * D_8018CC90[i] >> 12;
+            v.vy = abs(D_80094174[(D_8018CC90[i] * 8) & 0xFF8] * D_8018CC90[i]) >> 16;
+            D_800B61CC = RotTransPers(&v, (s32 *)&start->x0, &D_800B5CFC, &D_800B642C);
+            if (D_800B61CC > 8 && !(D_800B642C & ~0x1FFF)) {
+                prim->r0 = i + 0x40;
+                prim->g0 = i + 0x40;
+                prim->b0 = i + 0x20;
+                SetTile1(start);
+                AddPrim(D_800B62CC + (D_800B61CC >> 3), prim++);
+                start++;
+            }
+            D_8018CC90[i] += 0x20;
+            if (D_8018CC90[i] > 0x400) {
+                D_8018CC90[i] = func_80074910(0x200) + 0x100;
+                D_8018CB68[i] = func_80074910(0xFFF);
+            }
+        }
+        D_800B63AC = (void *)start;
+    }
+    PopMatrix();
+}
 
 INCLUDE_SDATA("asm/dh3/nonmatchings/game_6995C", D_800B59E0);
