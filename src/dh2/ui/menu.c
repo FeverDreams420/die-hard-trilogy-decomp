@@ -71,7 +71,32 @@ void func_8006C4D8(void) {
     D_800B6D08 = 0;
 }
 
-INCLUDE_ASM("asm/dh2/nonmatchings/ui/menu", func_8006C53C);
+typedef struct {
+    u8 pad0[0xD];
+    u8 unkD;
+    u8 unkE;
+    u8 padF[3];
+    u16 unk12;
+    u16 unk14;
+    u8 pad16[0x2F0 - 0x16];
+} Unk8006C53C_Map;
+
+typedef struct {
+    Unk8006C53C_Map maps[8];
+    s16 unk1780;
+} Unk8006C53C;
+
+void func_8006C53C(void) {
+    D_800B6AA0 = 3;
+    D_800B6CB8 = 1;
+    func_8004D264();
+    D_800B6CB0 = ((Unk8006C53C *)D_800B7370)->maps[D_800B7370->unk1780].unkD;
+    D_800B7260 = ((Unk8006C53C *)D_800B7370)->maps[D_800B7370->unk1780].unkE;
+    D_800B6A6C = ((Unk8006C53C *)D_800B7370)->maps[D_800B7370->unk1780].unk12;
+    D_800B6A6C += ((Unk8006C53C *)D_800B7370)->maps[D_800B7370->unk1780].unk14 << 16;
+    D_800B6C48 = 0;
+    D_800B6D08 = 0;
+}
 
 void func_8006C638(s32 arg0, s32 arg1) {
     D_800B6AA0 = 9;
