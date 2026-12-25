@@ -911,8 +911,6 @@ void func_8006F110(s16 arg0) {
     }
 }
 
-INCLUDE_ASM("asm/dh2/nonmatchings/ui/menu", func_8006F258);
-
 typedef struct {
     s16 x;
     s16 y;
@@ -932,8 +930,92 @@ typedef struct {
     s16 unkBC;
 } Unk8006F9B0_Data;
 
+void func_8006F258(void) {
+    Unk8006F9B0_Data *p = (Unk8006F9B0_Data *)D_800B6DE0->vals;
+    POLY_GT4 *quad = D_800B7140;
+    DVECTOR sxy;
+    s32 w;
+    s32 h;
+    s32 wx;
+    s32 wy;
+    s16 d;
+    s16 c;
+    s16 i;
+    s16 j;
+    s16 n;
+    s16 k;
+    s16 m;
+    Unk8015EB78 *tex;
+
+    if ((u8 *)quad - D_800B70A8 < 0xD590) {
+        if (p->unkBA-- > 0) {
+            return;
+        }
+        p->y += p->unk8.vy;
+        p->x += p->unk8.vx;
+        p->z += p->unk8.vz;
+        p->y -= 8;
+        SetRotMatrix(&D_80169F78);
+        SetTransMatrix(&D_80169F78);
+        D_800B6F30 = RotTransPers((SVECTOR *)p, (s32 *)&sxy, &D_800B6A90, &D_800B7198) * 4;
+        d = func_80077398((SVECTOR *)p, &D_800B6E00);
+        quad = D_800B7140;
+        if (d >= 0x100 && d <= 0x4000 && D_800B6F30 >= 0x100 && !(D_800B7198 & 0xFFFFE000)) {
+            goto draw;
+        }
+    }
+    func_8007345C();
+    return;
+draw:
+    w = p->unkB0 * D_800B71C0 / D_800B6F30;
+    h = p->unkB2 * D_800B71C0 / D_800B6F30;
+    wx = p->unkB4 * D_800B71C0 / D_800B6F30;
+    wy = p->unkB6 * D_800B71C0 / D_800B6F30;
+    c = p->unkB8;
+    D_800B6F30 >>= 2;
+    if (D_800B6F30 < 0x400) {
+        c = (u32)(c * (d - 0x800)) >> 10;
+    }
+    i = 3;
+    do {
+        j = 2;
+        do {
+            n = i + j * 5;
+            quad->x0 = i * w + (D_800982E4[p->rot[n] & 0xFFF] * wx >> 12) + sxy.vx;
+            quad->y0 = j * h + (D_800982E4[(p->rot[n] + 0x400) & 0xFFF] * wy >> 12) + sxy.vy;
+            quad->b0 = quad->g0 = quad->r0 = (u32)(p->bright[n] * c) >> 12;
+            k = n + 1;
+            quad->x1 = (i + 1) * w + (D_800982E4[p->rot[k] & 0xFFF] * wx >> 12) + sxy.vx;
+            quad->y1 = j * h + (D_800982E4[(p->rot[k] + 0x400) & 0xFFF] * wy >> 12) + sxy.vy;
+            quad->b1 = quad->g1 = quad->r1 = (u32)(p->bright[k] * c) >> 12;
+            k = n + 5;
+            quad->x2 = i * w + (D_800982E4[p->rot[k] & 0xFFF] * wx >> 12) + sxy.vx;
+            quad->y2 = (j + 1) * h + (D_800982E4[(p->rot[k] + 0x400) & 0xFFF] * wy >> 12) + sxy.vy;
+            quad->b2 = quad->g2 = quad->r2 = (u32)(p->bright[k] * c) >> 12;
+            k = n + 6;
+            quad->x3 = (i + 1) * w + (D_800982E4[p->rot[k] & 0xFFF] * wx >> 12) + sxy.vx;
+            quad->y3 = (j + 1) * h + (D_800982E4[(p->rot[k] + 0x400) & 0xFFF] * wy >> 12) + sxy.vy;
+            quad->b3 = quad->g3 = quad->r3 = (u32)(p->bright[k] * c) >> 12;
+            k = i + j * 4;
+            tex = (Unk8015EB78 *)(p->unk88[k] + (s32)D_8015EB78);
+            *(u32 *)&quad->u0 = *(u32 *)&tex->u0;
+            *(u32 *)&quad->u1 = *(u32 *)&tex->u1c;
+            *(u16 *)&quad->u2 = *(u16 *)&tex->u2;
+            *(u16 *)&quad->u3 = *(u16 *)&tex->u3;
+            SetPolyGT4(quad);
+            quad->code |= 2;
+            AddPrim(D_800B7018 + (D_800B6F30 >> 3), quad++);
+        } while (j--);
+    } while (i--);
+    m = 19;
+    do {
+        p->rot[m] += p->spin[m];
+    } while (m--);
+    p->unkB8 = func_80025570(p->unkB8, 0x1000, 0x80);
+    D_800B7140 = quad;
+}
+
 extern struct Task *func_8007307C(void (*fn)(), s16 flags, s16 size);
-void func_8006F258(void);
 
 void func_8006F9B0(SVECTOR *pos, SVECTOR *rot) {
     struct Task *t;
