@@ -283,7 +283,77 @@ void func_80075EC0(void) {
     }
 }
 
-INCLUDE_ASM("asm/dh2/nonmatchings/ui/text", func_8007608C);
+extern s32 D_800B73B0;
+
+s16 func_8007608C(Unk8007608C *m, s32 center) {
+    s16 minx = 0x4000;
+    s16 minz = 0x4000;
+    s16 maxx = -0x4000;
+    s16 maxz = -0x4000;
+    s16 maxy = -0x4000;
+    s16 miny = 0x4000;
+    s32 n = m->nfaces;
+    Unk8007608C_Face *f = m->faces;
+    SVECTOR *verts;
+    SVECTOR *v;
+    s16 width;
+    s32 s;
+    s32 idx;
+    s32 k;
+
+    D_800B73B0 = n;
+    verts = (SVECTOR *)&m->faces[n];
+    while (n--) {
+        idx = (s32)f->v[0];
+        f->v[0] = &verts[idx];
+        idx = (s32)f->v[1];
+        f->v[1] = &verts[idx];
+        idx = (s32)f->v[2];
+        f->v[2] = &verts[idx];
+        idx = (s32)f->v[3];
+        if (idx != -1) {
+            f->v[3] = &verts[idx];
+            f->unk12 = 0;
+        } else {
+            f->v[3] = (SVECTOR *)idx;
+            f->unk12 = 1;
+        }
+        f->unk10 *= 60;
+        f++;
+    }
+    center = (s16)center;
+    if (!center) {
+        return 0;
+    }
+    k = m->nverts;
+    while (k--) {
+        if (verts[k].vx < minx) minx = verts[k].vx;
+        if (verts[k].vx > maxx) maxx = verts[k].vx;
+        if (verts[k].vz < minz) minz = verts[k].vz;
+        if (verts[k].vz > maxz) maxz = verts[k].vz;
+        if (verts[k].vy < miny) miny = verts[k].vy;
+        if (verts[k].vy > maxy) maxy = verts[k].vy;
+    }
+    k = m->nverts;
+    width = maxx - minx;
+    minx = (minx + maxx) >> 1;
+    minz = (minz + maxz) >> 1;
+    while (k--) {
+        verts[k].vx -= minx;
+        verts[k].vz -= minz;
+    }
+    k = m->nverts;
+    maxx = (miny + maxy) >> 1;
+    while (k--) {
+        v = &verts[k];
+        s = ((v->vy - miny) * 8) / (maxy - miny);
+        if (s < 0) s = 0;
+        if (s > 7) s = 7;
+        v->pad = s;
+        v->vy -= maxx;
+    }
+    return width;
+}
 
 extern s8 D_801F9D8C[];
 

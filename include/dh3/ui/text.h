@@ -6,6 +6,20 @@
 #include "common.h"
 #include "psyq/libgte.h"
 
+/* Model as loaded: the faces, then the SVECTORs that v[] indexes. */
+typedef struct {
+    SVECTOR *v[4];
+    u16 unk10;
+    s16 unk12;
+} Unk800754D4_Face;
+
+typedef struct {
+    u8 pad0[0xC];
+    s32 nfaces;
+    s32 nverts;
+    Unk800754D4_Face faces[1];
+} Unk800754D4;
+
 extern u16 D_800972F4[];
 extern u16 D_800972F8;
 extern u16 D_800972FA;
@@ -22,7 +36,7 @@ extern s16 D_800B5A7C;
 
 extern void func_80075270(void);
 extern void func_80075308(void);
-extern s16 func_800754D4(void *data, s32 a1);
+extern s16 func_800754D4(Unk800754D4 *m, s32 center);
 extern void func_800757C4(void);
 extern void func_80076270(short x, short y, unsigned int value, int d, int a, u8 *b, u8 *c, short len);
 extern void func_8007633C(s32 x, s32 y, s32 value, s32 a3, s32 a4, u8 *a5, u8 *a6);

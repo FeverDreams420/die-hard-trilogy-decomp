@@ -698,7 +698,7 @@ void func_80072F8C(void) {
     rect.w = 0x3FF;
     rect.h = 0x100;
     ClearImage(&rect, 0, 0, 0);
-    func_800754D4(D_8009B5BC, 0);
+    func_800754D4((Unk800754D4 *)D_8009B5BC, 0);
     func_800757C4();
     D_800B5D0C = 0;
     VSync(0);
