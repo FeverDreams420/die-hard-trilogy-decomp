@@ -1540,7 +1540,29 @@ void func_800229C4(Unk800229C4 *v, Unk800B659C *t) {
     }
 }
 
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_80022B38);
+extern VECTOR D_801F76D0;
+
+s16 func_80022B38(VECTOR *a, VECTOR *b) {
+    SVECTOR d;
+    s16 n;
+
+    d.vx = (b->vx - a->vx) >> 3;
+    d.vy = (b->vy - a->vy) >> 3;
+    d.vz = (b->vz - a->vz) >> 3;
+    n = 9;
+    D_801F76D0.vx = a->vx - d.vx;
+    D_801F76D0.vy = a->vy - d.vy;
+    D_801F76D0.vz = a->vz - d.vz;
+    while (n--) {
+        if (D_801F76D0.vy < (s16)func_80028BF0(&D_801F76D0)) {
+            return 0;
+        }
+        D_801F76D0.vx += d.vx;
+        D_801F76D0.vy += d.vy;
+        D_801F76D0.vz += d.vz;
+    }
+    return -1;
+}
 
 INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_80022C50);
 
