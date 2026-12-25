@@ -114,7 +114,12 @@ void func_8006C6C4(Unk8006C714 *obj) {
     D_800B6CE0 = -1;
 }
 
-INCLUDE_ASM("asm/dh2/nonmatchings/ui/menu", func_8006C6DC);
+extern u8 *D_800BDA70[];
+
+void func_8006C6DC(Unk8006C64C *obj, s16 i) {
+    obj->unk1C = D_800BDA70[i];
+    func_8006C64C(obj);
+}
 
 void func_8006C714(Unk8006C714 *obj) {
     obj->unk3E = 0;
