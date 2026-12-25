@@ -1017,7 +1017,53 @@ void func_80074658(void) {
     D_801F6DB8.free[0] = D_801D9B18.count[0] - D_801F6DB8.free[0];
 }
 
-INCLUDE_ASM("asm/dh2/nonmatchings/engine/system", func_80074950);
+struct Task *func_80074950(void (*fn)(), s16 flags) {
+    struct Task *t;
+    struct Task *next;
+    s16 found;
+    s16 i;
+
+    if (D_800B6FB8 == NULL) {
+        return NULL;
+    }
+    t = D_800B6FB8;
+    if (D_801F6DB8.free[0] == 0) {
+        return NULL;
+    }
+    found = 0;
+    for (i = 1; i < D_801D9B18.unkE; i++) {
+        if (D_801F6DC0[i] == 0) {
+            D_801F6DC0[i] = 0xFF;
+            D_801F6DB8.free[0]--;
+            t->vals = D_801F6DB8.ptr[0][i];
+            t->pool = 0;
+            t->slot = i;
+            found = -1;
+            break;
+        }
+    }
+    if (found == 0) {
+        return NULL;
+    }
+    next = D_800B6FB8->next;
+    t->func = fn;
+    t->saved = fn;
+    D_800B6DE0->next->prev = t;
+    t->next = D_800B6DE0->next;
+    D_800B6DE0->next = t;
+    t->prev = D_800B6DE0;
+    t->args[0] = D_800B6C60[0];
+    t->args[1] = D_800B6C60[1];
+    t->args[2] = D_800B6C60[2];
+    D_800B6FB8 = next;
+    t->id = D_800B6B48++;
+    t->r = 0xFF;
+    t->g = 0xFF;
+    t->b = 0xFF;
+    t->flags = flags;
+    t->cleanup = NULL;
+    return t;
+}
 
 INCLUDE_ASM("asm/dh2/nonmatchings/engine/system", func_80074AE4);
 
