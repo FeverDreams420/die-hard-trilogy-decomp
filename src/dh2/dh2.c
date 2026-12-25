@@ -549,7 +549,50 @@ void func_800242D4(void) {
     DrawPrim(&D_800934EC);
 }
 
-INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_80024314);
+extern s32 D_800B7410;
+extern s32 D_801C9540;
+extern s16 D_800B6CD0;
+extern s16 D_800B6E20;
+extern s16 D_800B73E0;
+extern DISPENV D_800932D4[];
+extern DISPENV D_800933B0[];
+s32 func_80080004(void);
+void func_80080014();
+void func_80074DFC(void);
+
+long func_80024314(void) {
+    s32 n;
+    s32 v;
+
+    D_800B7410 = func_80080004();
+    func_80080014(&D_801C9540);
+    D_800B6F80 = D_800B7400;
+    if (D_800B7370->unk178A != 0) {
+        v = D_800982E4[(D_800B6CC8 * 1024) & 0xFFF] * D_800B6434 >> 24;
+        D_800932D4[D_800B6F80].screen.x = v + 4;
+        v = D_800982E4[(D_800B6CC8 * 1324) & 0xFFF] * D_800B6434 >> 24;
+        D_800932D4[D_800B6F80].screen.y = v + 8;
+        PutDispEnv(&D_800932D4[D_800B6F80]);
+    } else {
+        v = D_800982E4[(D_800B6CC8 * 1024) & 0xFFF] * D_800B6434 >> 24;
+        D_800933B0[D_800B6F80].screen.x = v + 4;
+        v = D_800982E4[(D_800B6CC8 * 1324) & 0xFFF] * D_800B6434 >> 24;
+        D_800933B0[D_800B6F80].screen.y = v + 0x12;
+        PutDispEnv(&D_800933B0[D_800B6F80]);
+    }
+    if (D_800B7208 == 0) {
+        D_800B6434 = func_80025570(D_800B6434, 0, 400);
+        D_800B6CC8++;
+        D_800B6D08++;
+    }
+    D_800B6CD0 = 0;
+    n = D_800B6CC8 >> 2;
+    D_800B6E20 = (n & 3) * 60;
+    D_800B73E0 = 0x1F - (n & 0x1F);
+    func_80074DFC();
+    func_8002370C();
+    func_80080014(D_800B7410);
+}
 
 s32 func_80024664(s16 n) {
     if (D_800B7198 & 0xFFFFE000) {
