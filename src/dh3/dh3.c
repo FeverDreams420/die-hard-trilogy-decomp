@@ -1380,7 +1380,82 @@ INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5764);
 
 INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B576C);
 
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_80025158);
+extern RECT D_800B5568;
+extern s16 D_800B66F4;
+extern s16 D_800B605C;
+extern u16 D_80097308;
+extern u16 D_800972F6;
+extern s16 D_800B63D4;
+extern s16 D_800B56AA;
+extern s16 D_800B5694;
+extern s16 D_800B5696;
+extern s16 D_800B5E94;
+extern s16 D_800B65A4;
+extern s16 D_800B655C;
+extern s16 D_800B5728;
+extern u8 D_801985DA;
+void func_80065C2C(void);
+void func_80070EBC(void);
+void func_800711C0(void);
+void func_80071308(void);
+void func_80026158(void);
+
+void func_80025158(void) {
+    RECT r = D_800B5568;
+
+    if (D_800B66F4 != 0 && --D_800B66F4 == 0) {
+        D_800B605C = 0;
+    }
+    func_8005D33C();
+    if (D_800B5D0C == 9) {
+        func_800258A4();
+        return;
+    }
+    if ((!(D_80097308 & *(volatile s32 *)D_800B6224) && !(D_80097304[0] & *(volatile s32 *)D_800B6224) &&
+         !(D_800972F6 & *(volatile s32 *)D_800B6224)) ||
+        (D_800B659C->unk1AA == 0 && D_800B659C->unk196 == 0)) {
+        D_800B63D4 = 0;
+    }
+    func_80051500();
+    D_800B56AA = func_80024428();
+    D_800B5EFC[0] = 100;
+    if (D_800B5F64 & 0x400) {
+        D_800B5694 = 0;
+        D_800B5696 = 1;
+    } else {
+        D_800B5694 = 1;
+        D_800B5696 = 0;
+    }
+    D_800B5E94 = 12;
+    D_800B65A4 = 0;
+    func_80024B5C();
+    if (D_800B655C == 0 && D_800B613C != 7) {
+        func_80068DFC();
+    }
+    func_80084D78(0x100);
+    if (D_800B5D0C == 2) {
+        func_80070D34();
+        func_80070DC4();
+        D_800B604C->func = func_80070EBC;
+    } else if (D_800B5D0C == 4) {
+        func_80070E1C();
+        D_800B604C->func = func_800711C0;
+    } else if (D_800B5D0C == 11) {
+        func_8006FC14();
+        D_801985DA = 100;
+        func_8006FCD0();
+        func_80070E6C();
+        D_800B604C->func = func_80071308;
+    } else {
+        if (D_800B6504 != D_800B66DC && D_800B5FB4 == 0 && func_80072374(func_80065C2C, 0x58) != NULL) {
+            D_800B5FB4 = 1;
+        }
+        if (D_800B5FB4 == 2) {
+            D_800B5728 = -1;
+            D_800B604C->func = func_80026158;
+        }
+    }
+}
 
 extern u8 D_800B61BC[];
 
