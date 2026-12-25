@@ -6113,7 +6113,34 @@ void func_8005A1A0(s16 a, s16 b) {
     }
 }
 
-INCLUDE_ASM("asm/dh2/nonmatchings/game_46C30", func_8005A1FC);
+typedef struct {
+    SVECTOR pos;
+    u8 pad8[0x2C];
+    SVECTOR rot;
+    s16 unk3C;
+    s16 pad3E[3];
+    s16 unk44;
+    u8 pad46[0x1DA];
+    s16 unk220;
+} Unk8005A1FC;
+
+void func_8005A1FC(void) {
+    Unk8005A1FC *d = (Unk8005A1FC *)D_800B6DE0->vals;
+    SVECTOR v;
+
+    v.vy = d->pos.vy + d->unk44 + 0x100;
+    v.vx = d->pos.vx;
+    v.vz = d->pos.vz;
+    d->unk220 = 0;
+    d->unk44 += D_800B639E * 64;
+    d->rot.vy += D_800B639E * 32;
+    d->rot.vx += D_800B639E * 35;
+    d->rot.vz += D_800B639E * 39;
+    func_8001F90C((void *)D_801F9A5C[d->unk3C], &v, &d->rot, 0);
+    if (d->unk44 > 0x1000) {
+        func_8007345C();
+    }
+}
 
 typedef struct {
     s16 unk0;
