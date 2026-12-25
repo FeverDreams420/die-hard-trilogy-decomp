@@ -10467,7 +10467,61 @@ void func_800463F0(s16 x, s16 z, u8 *obj, s16 type) {
 
 INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_800464FC);
 
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_8004667C);
+typedef struct {
+    SVECTOR verts[9];
+    VECTOR pos[3];
+    VECTOR prev[3];
+    SVECTOR rot[3];
+    SVECTOR vel[3];
+    s32 id;
+} Unk8004667C;
+
+extern u16 D_800B584C[];
+
+s16 func_8004667C(Unk8004667C *p, s16 i) {
+    s16 xy[4];
+    SVECTOR *rot = &p->rot[i];
+    u16 n;
+    s16 row;
+    s16 col;
+    u16 *tex;
+
+    if ((u32)((u8 *)D_800B5E0C - D_800B5D6C) > 0x10B7F) {
+        return 0;
+    }
+    D_800B6574.vx = p->pos[i].vx - D_801981F4.vx;
+    D_800B6574.vy = p->pos[i].vy - D_801981F4.vy;
+    D_800B6574.vz = p->pos[i].vz - D_801981F4.vz;
+    PushMatrix();
+    ApplyMatrix(&D_801981D4, &D_800B6574, &D_801CA274);
+    func_8002C880(rot, &D_801FA428);
+    MulMatrix2(&D_801981D4, &D_801FA428);
+    SetRotMatrix(&D_801FA428);
+    func_80084978(&D_801FA428, &D_801CA274);
+    SetTransMatrix(&D_801FA428);
+    D_800B61CC = RotTransPers(&D_800B5A74, (s32 *)xy, &D_800B5CFC, &D_800B642C);
+    if (D_800B61CC < 8 || D_800B61CC > 6000 || (D_800B642C & ~0x1FFF) || xy[0] < -0x50 || xy[0] > 0x190) {
+        PopMatrix();
+        return 0;
+    }
+    n = 0;
+    for (row = 0; row < 2; row++) {
+        col = 1;
+        do {
+            RotTransPers4(&p->verts[(s16)(col + row * 3) + 3], &p->verts[(s16)(col + row * 3) + 4], &p->verts[(s16)(col + row * 3) + 1], &p->verts[(s16)(col + row * 3)],
+                          &D_800B5E0C->xy0, &D_800B5E0C->xy1, &D_800B5E0C->xy3, &D_800B5E0C->xy2, &D_800B5CFC, &D_800B642C);
+            tex = (u16 *)(D_800B584C[n] + (s32)D_8018CDD4);
+            *(u32 *)&((POLY_FT4 *)D_800B5E0C)->u0 = *(u32 *)&tex[0];
+            *(u32 *)&((POLY_FT4 *)D_800B5E0C)->u1 = *(u32 *)&tex[2];
+            *(u16 *)&((POLY_FT4 *)D_800B5E0C)->u2 = tex[4];
+            *(u16 *)&((POLY_FT4 *)D_800B5E0C)->u3 = tex[5];
+            n++;
+            AddPrim(D_800B62CC + (D_800B61CC >> 3), D_800B5E0C++);
+        } while (col--);
+    }
+    PopMatrix();
+    return -1;
+}
 
 INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B584C);
 
