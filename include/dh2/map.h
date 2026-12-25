@@ -9,7 +9,7 @@
 void func_8001EA84(void);
 void func_8001EB30(void);
 void func_8001EB8C(void);
-u8 func_8001F90C(void *a, SVECTOR *b, SVECTOR *c, s32 d);
+s16 func_8001F90C(void *a, SVECTOR *b, SVECTOR *c, s32 d);
 void func_8002069C(void);
 
 #endif /* DH2_MAP_H */

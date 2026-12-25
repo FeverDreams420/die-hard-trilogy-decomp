@@ -4474,7 +4474,153 @@ kill:
     func_8007345C();
 }
 
-INCLUDE_ASM("asm/dh2/nonmatchings/game_46C30", func_80058338);
+typedef struct {
+    SVECTOR pos;
+    SVECTOR v[4];
+    u8 uv[4][2];
+    u16 tpage;
+    u16 clut;
+    SVECTOR rot;
+    s16 drx;
+    s16 dry;
+    s16 drz;
+    s16 pad42;
+    s16 vx;
+    s16 vy;
+    s16 vz;
+    s16 pad4A;
+    s16 bounces;
+    s16 floor;
+} Unk80058338_Piece;
+
+typedef struct {
+    Unk80058338_Piece piece[4];
+    u16 frame;
+} Unk80058338;
+
+typedef struct {
+    SVECTOR *v[4];
+    u16 tex;
+    u16 flags;
+} Unk80058338_Face;
+
+typedef struct {
+    u8 c[4];
+} Unk80058338_Color;
+
+extern Unk80058338_Color D_800B6640;
+extern u8 D_80096FB4[4][4];
+extern void func_80025DC8(u8 *a, u8 *b, s16 t, u8 *out);
+
+void func_80058338(Unk80058338_Face *q) {
+    SVECTOR pts[9];
+    u8 uv[9][2];
+    u16 t[7];
+    Unk80058338_Color unused = D_800B6640;
+    Unk80058338 *d;
+    struct Task *task;
+    u16 idx;
+    s16 i;
+    s16 j;
+    s16 n;
+
+    if (q->v[3] == (SVECTOR *)-1) {
+        return;
+    }
+    if (q->v[3] == q->v[2]) {
+        return;
+    }
+    func_80065F3C(0x3D, q->v[0]);
+    task = (struct Task *)func_8007307C(func_80057E50, 0x10, 0x142);
+    if (task == NULL) {
+        return;
+    }
+    d = (Unk80058338 *)task->vals;
+    i = 6;
+    do {
+        t[i] = func_800754C8(0x800) + 0x400;
+    } while (i--);
+    pts[0].vx = q->v[3]->vx;
+    pts[0].vy = q->v[3]->vy;
+    pts[0].vz = q->v[3]->vz;
+    pts[2].vx = q->v[2]->vx;
+    pts[2].vy = q->v[2]->vy;
+    pts[2].vz = q->v[2]->vz;
+    pts[8].vx = q->v[1]->vx;
+    pts[8].vy = q->v[1]->vy;
+    pts[8].vz = q->v[1]->vz;
+    pts[6].vx = q->v[0]->vx;
+    pts[6].vy = q->v[0]->vy;
+    pts[6].vz = q->v[0]->vz;
+    func_80025D44(&pts[0].vx, &pts[2].vx, t[0], &pts[1].vx);
+    func_80025D44(&pts[0].vx, &pts[6].vx, t[1], &pts[3].vx);
+    func_80025D44(&pts[2].vx, &pts[8].vx, t[2], &pts[5].vx);
+    func_80025D44(&pts[6].vx, &pts[8].vx, t[3], &pts[7].vx);
+    func_80025D44(&pts[0].vx, &pts[8].vx, t[4], &D_800B72E8.vx);
+    func_80025D44(&pts[2].vx, &pts[6].vx, t[5], &D_800B73F8.vx);
+    func_80025D44(&D_800B72E8.vx, &D_800B73F8.vx, t[6], &pts[4].vx);
+    idx = q->tex / 60U;
+    uv[0][0] = D_8015EB78[idx].u0;
+    uv[0][1] = D_8015EB78[idx].v0;
+    uv[2][0] = D_8015EB78[idx].u1;
+    uv[2][1] = D_8015EB78[idx].v1;
+    uv[8][0] = D_8015EB78[idx].u3;
+    uv[8][1] = D_8015EB78[idx].v3;
+    uv[6][0] = D_8015EB78[idx].u2;
+    uv[6][1] = D_8015EB78[idx].v2;
+    func_80025DC8(&D_8015EB78[idx].u0, &D_8015EB78[idx].u1, t[0], uv[1]);
+    func_80025DC8(&D_8015EB78[idx].u0, &D_8015EB78[idx].u2, t[1], uv[3]);
+    func_80025DC8(&D_8015EB78[idx].u1, &D_8015EB78[idx].u3, t[2], uv[5]);
+    func_80025DC8(&D_8015EB78[idx].u2, &D_8015EB78[idx].u3, t[3], uv[7]);
+    func_80025DC8(&D_8015EB78[idx].u0, &D_8015EB78[idx].u3, t[4], (u8 *)&D_800B72E8);
+    func_80025DC8(&D_8015EB78[idx].u1, &D_8015EB78[idx].u2, t[5], (u8 *)&D_800B73F8);
+    func_80025DC8((u8 *)&D_800B72E8, (u8 *)&D_800B73F8, t[6], uv[4]);
+    i = 3;
+    do {
+        D_801F6C7C.vx = 0;
+        D_801F6C7C.vy = 0;
+        D_801F6C7C.vz = 0;
+        j = 3;
+        do {
+            n = D_80096FB4[i][j];
+            D_801F6C7C.vx += pts[n].vx;
+            D_801F6C7C.vy += pts[n].vy;
+            D_801F6C7C.vz += pts[n].vz;
+        } while (j--);
+        D_801F6C7C.vx >>= 2;
+        D_801F6C7C.vy >>= 2;
+        D_801F6C7C.vz >>= 2;
+        (d->piece + i)->pos.vx = D_801F6C7C.vx;
+        (d->piece + i)->pos.vy = D_801F6C7C.vy;
+        (d->piece + i)->pos.vz = D_801F6C7C.vz;
+        D_800B72E8.vx = D_801F6C7C.vx;
+        D_800B72E8.vy = D_801F6C7C.vy;
+        D_800B72E8.vz = D_801F6C7C.vz;
+        func_8003EB60(&D_800B72E8);
+        d->piece[i].floor = D_800B72E8.vy;
+        j = 3;
+        do {
+            n = D_80096FB4[i][j];
+            d->piece[i].v[j].vx = pts[n].vx - d->piece[i].pos.vx;
+            d->piece[i].v[j].vy = pts[n].vy - d->piece[i].pos.vy;
+            d->piece[i].v[j].vz = pts[n].vz - d->piece[i].pos.vz;
+            d->piece[i].uv[j][0] = uv[n][0];
+            d->piece[i].uv[j][1] = uv[n][1];
+        } while (j--);
+        d->piece[i].tpage = D_8015EB78[idx].tpage0;
+        d->piece[i].clut = D_8015EB78[idx].cluts[q->flags >> 8];
+        d->piece[i].rot.vx = 0;
+        d->piece[i].rot.vy = 0;
+        d->piece[i].rot.vz = 0;
+        d->piece[i].drx = func_800754C8(0x20) - 0x10;
+        d->piece[i].dry = func_800754C8(0x20) - 0x10;
+        d->piece[i].drz = func_800754C8(0x20) - 0x10;
+        d->piece[i].vx = 0;
+        d->piece[i].vy = -func_800754C8(0x10);
+        d->piece[i].vz = 0;
+        d->piece[i].bounces = 0;
+    } while (i--);
+}
 
 INCLUDE_SDATA("asm/dh2/nonmatchings/game_46C30", D_800B6640);
 

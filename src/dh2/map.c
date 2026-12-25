@@ -392,7 +392,7 @@ typedef struct {
     Unk8001F90C_Part parts[1];
 } Unk8001F90C;
 
-u8 func_8001F90C(void *p, SVECTOR *pos, SVECTOR *ang, s32 flag) {
+s16 func_8001F90C(void *p, SVECTOR *pos, SVECTOR *ang, s32 flag) {
     u8 unused[8];
     s32 dx;
     s32 dz;
