@@ -7346,7 +7346,58 @@ void func_8003B978(u8 *top, u8 *bottom) {
 
 INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_8003BB68);
 
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_8003C014);
+typedef struct {
+    u32 uv0;
+    u32 uv1;
+    u16 uv2;
+    u16 uv3;
+    u8 padC[0x1C];
+} Unk8003C014_Tex;
+
+typedef struct {
+    u8 pad0[8];
+    SVECTOR top[16];
+    SVECTOR bottom[16];
+} Unk8003C014;
+
+extern s16 D_800B611C;
+void func_8003BB68(void);
+
+void func_8003C014(void) {
+    Unk8003C014 *d = (Unk8003C014 *)D_800B604C->vals;
+    PackedFT4 *prim;
+    PackedFT4 *start;
+    s16 i;
+    s16 k;
+
+    if ((u32)((u8 *)D_800B63AC - D_800B6334) > 0xD733) {
+        return;
+    }
+    func_8003BB68();
+    if (D_800B5D74 != 0) {
+        return;
+    }
+    i = 4;
+    prim = D_800B63AC;
+    k = ((D_800B6126 - 500) & 0xFFF) >> 8;
+    start = prim;
+    do {
+        RotTransPers4(&d->top[k], &d->top[(k + 1) & 0xF], &d->bottom[(k + 1) & 0xF], &d->bottom[k], &prim->xy1, &prim->xy0, &prim->xy2, &prim->xy3, &D_800B5CFC, &D_800B642C);
+        *(u32 *)&start->uv0 = ((Unk8003C014_Tex *)D_8018CDD4)[512].uv0;
+        *(u32 *)&start->uv1 = ((Unk8003C014_Tex *)D_8018CDD4)[512].uv1;
+        *(u16 *)&start->uv2 = ((Unk8003C014_Tex *)D_8018CDD4)[512].uv2;
+        *(u16 *)&start->uv3 = ((Unk8003C014_Tex *)D_8018CDD4)[512].uv3;
+        SetPolyFT4(prim);
+        SetShadeTex(prim, 1);
+        k = (k + 1) % 16;
+        AddPrim(D_800B62CC + 0x3FE, start++);
+        prim++;
+    } while (i--);
+    D_800B63AC = prim;
+    if (D_800B611C == 1 || D_800B611C == 4 || D_800B61A4->unk1A != 0) {
+        func_8003C214();
+    }
+}
 
 INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_8003C214);
 
