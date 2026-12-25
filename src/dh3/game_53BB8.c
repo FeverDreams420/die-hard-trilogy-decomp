@@ -1514,7 +1514,74 @@ struct Task *func_80058418(s16 x, s16 z, u8 *obj, s32 type, s16 slot) {
 
 INCLUDE_ASM("asm/dh3/nonmatchings/game_53BB8", func_800585A4);
 
-INCLUDE_ASM("asm/dh3/nonmatchings/game_53BB8", func_80058724);
+extern CVECTOR D_800B58D8;
+extern s16 D_8009390C[];
+extern s16 D_80093918[];
+
+void func_80058724(xy, size)
+s16 *xy;
+s16 size;
+{
+    CVECTOR col = D_800B58D8;
+    s32 shade;
+    s32 dx;
+    s32 dy;
+    s32 dist;
+    s32 r;
+    s32 s;
+    s32 d;
+    s32 i;
+    s32 py;
+    s32 cx;
+    s32 cy;
+
+    if (xy[0] < -0x20) {
+        return;
+    }
+    if (xy[0] > 0x160) {
+        return;
+    }
+    if (xy[0] < 0x20) {
+        shade = (xy[0] + 0x20) * 4;
+    } else if (xy[0] > 0x120) {
+        shade = (0x160 - xy[0]) * 4;
+    } else {
+        shade = 0x100;
+    }
+    dx = xy[0] - 160;
+    dy = xy[1] - 120;
+    dist = SquareRoot0(dx * dx + dy * dy);
+    if (dist == 0) {
+        return;
+    }
+    cx = 160;
+    cy = 120;
+    i = 5;
+    do {
+        py = dy * 3;
+        r = func_80028CEC(dx * 2 + py + D_8009390C[i]) % 400 - 200;
+        xy[0] = cx + dx * r / dist;
+        xy[1] = cy + dy * r / dist;
+        s = func_80028CEC((r - dist) * D_80094174[(r * 9 + D_8009390C[i]) & 0xFFF]) >> 13;
+        if (s < 16) {
+            s = 16;
+        }
+        d = 16;
+        if (s > 16) {
+            d = s;
+        }
+        shade = shade * size / d;
+        col.r = (D_80094174[(r * 10 + D_8009390C[i]) & 0xFFF] >> 5) + 32;
+        col.g = (D_80094174[(r * 17 + D_8009390C[i]) & 0xFFF] >> 5) + 32;
+        col.b = (D_80094174[(r * 29 + D_8009390C[i]) & 0xFFF] >> 5) + 32;
+        if (shade > size * 2) {
+            shade = size * 2;
+        }
+        if (s != 0) {
+            func_800585A4(xy, 4, D_80093918[i], shade, s, &col);
+        }
+    } while (i--);
+}
 
 INCLUDE_SDATA("asm/dh3/nonmatchings/game_53BB8", D_800B58D8);
 
