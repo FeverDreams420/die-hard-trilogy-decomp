@@ -94,7 +94,35 @@ void func_80051638(void) {
     D_800B6504 = D_800936C4[0].unk0;
 }
 
-INCLUDE_ASM("asm/dh3/nonmatchings/ui/menu", func_800516A0);
+typedef struct {
+    u8 pad0[0x17];
+    u8 unk17;
+    u8 unk18;
+    u8 pad19;
+    u8 unk1A;
+    u8 pad1B;
+    u16 unk1C;
+    u16 unk1E;
+    u8 pad20[0x2D0];
+} Unk800516A0_Map;
+
+typedef struct {
+    Unk800516A0_Map maps[8];
+} Unk800516A0;
+
+void func_800516A0(void) {
+    D_800B5D0C = 3;
+    D_800B5F54 = 1;
+    D_800B61C4 = 0;
+    D_800B61AC = ((Unk800516A0 *)D_800B6614)->maps[D_800B6614->unk1780].unk1A;
+    D_800B5EDC = 0;
+    D_800B5CD0 = ((Unk800516A0 *)D_800B6614)->maps[D_800B6614->unk1780].unk1C;
+    D_800B5CD0 += ((Unk800516A0 *)D_800B6614)->maps[D_800B6614->unk1780].unk1E << 16;
+    D_800B5F4C = ((Unk800516A0 *)D_800B6614)->maps[D_800B6614->unk1780].unk17;
+    D_800B5F8C = 0;
+    D_800B640C = ((Unk800516A0 *)D_800B6614)->maps[D_800B6614->unk1780].unk18;
+    D_800B6504 = D_800936C4[D_800B640C].unk0;
+}
 
 void func_800517DC(void) {
     D_800B5D0C = 9;
