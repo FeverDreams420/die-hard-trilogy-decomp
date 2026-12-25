@@ -4401,7 +4401,80 @@ void func_80056E74(SVECTOR *a, SVECTOR *b, s16 c) {
     }
 }
 
-INCLUDE_ASM("asm/dh2/nonmatchings/game_46C30", func_80056F14);
+extern s32 D_800B6DA0;
+extern s32 D_800B6DA8;
+extern s32 D_800B6DB0;
+extern s32 D_800B6DB8;
+typedef struct {
+    u32 uv0;
+    u32 uv1;
+    u16 uv2;
+    u16 padA;
+    u16 uv3;
+    u16 padE;
+    u8 pad10[0x10];
+    u32 uv1b;
+    u8 pad24[0x18];
+} TexWords;
+
+typedef struct {
+    SVECTOR a[30];
+    SVECTOR b[30];
+    SVECTOR c[30];
+    SVECTOR d[30];
+    s16 unk3C0;
+} Unk80056F14;
+
+void func_80056F14(void) {
+    s16 i;
+    PackedFT4 *prim = D_800B7140;
+    Unk80056F14 *p = (Unk80056F14 *)D_800B6DE0->vals;
+
+    if ((u8 *)prim - D_800B70A8 > 0xD34F) {
+        return;
+    }
+    SetRotMatrix(&D_80169F78);
+    SetTransMatrix(&D_80169F78);
+    i = 30;
+    while (i--) {
+        if (p->a[i].pad != 0) {
+            if (RotNclip4(&p->d[i], &p->c[i], &p->b[i], &p->a[i], &prim->xy0, &prim->xy1, &prim->xy3, &prim->xy2, &D_800B6A90, &D_800B6F30, &D_800B7198) > 0 && !(D_800B7198 & ~0x1FFF)) {
+                *(u32 *)&prim->uv0 = ((TexWords *)D_8015EB78)[10].uv0;
+                *(u32 *)&prim->uv1 = ((TexWords *)D_8015EB78)[10].uv1b;
+                prim->uv2 = ((TexWords *)D_8015EB78)[10].uv2;
+                prim->uv3 = ((TexWords *)D_8015EB78)[10].uv3;
+                SetPolyFT4(prim);
+                SetShadeTex(prim, 0);
+                if (p->b[i].pad != 0) {
+                    p->a[i].pad--;
+                } else if (p->unk3C0 == p->c[i].pad) {
+                    p->b[i].pad = -1;
+                }
+                if (p->a[i].pad < 48) {
+                    prim->b0 = prim->g0 = prim->r0 = p->a[i].pad << 1;
+                } else {
+                    prim->b0 = prim->g0 = prim->r0 = 96;
+                }
+                SetSemiTrans(prim, 1);
+                func_800851B0(&D_800B6DA0, &D_800B6DA8, &D_800B6DB0, &D_800B6DB8);
+                if (D_800B6DA8 < D_800B6DA0) {
+                    D_800B6DA0 = D_800B6DA8;
+                }
+                if (D_800B6DB0 < D_800B6DA0) {
+                    D_800B6DA0 = D_800B6DB0;
+                }
+                if (D_800B6DB8 < D_800B6DA0) {
+                    D_800B6DA0 = D_800B6DB8;
+                }
+                D_800B6F30 = D_800B6DA0 >> 2;
+                if (D_800B6F30 > 0x100 && D_800B6F30 < 6000) {
+                    AddPrim(D_800B7018 + ((D_800B6F30 - 0x30) >> 3), prim++);
+                }
+            }
+        }
+    }
+    D_800B7140 = prim;
+}
 
 void func_80056F14(void);
 
