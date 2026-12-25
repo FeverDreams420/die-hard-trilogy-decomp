@@ -4506,7 +4506,156 @@ void func_8002BFF4(Unk8002BFF4_Model *src, Unk8002BFF4_Model *dst) {
 
 INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_8002C118);
 
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_8002C234);
+typedef struct {
+    u8 pad0[8];
+    s16 type;
+    u8 padA[4];
+    s16 unkE;
+    VECTOR pos;
+    SVECTOR rot;
+    VECTOR size;
+    u8 pad38[0x18];
+    VECTOR unk50;
+    s16 unk60;
+    s16 unk62;
+    VECTOR unk64[4];
+    SVECTOR vel;
+    SVECTOR unkAC;
+    VECTOR unkB4[4];
+    s32 unkF4[4];
+    s32 unk104[4];
+    s16 unk114;
+    s16 unk116;
+    s16 unk118;
+    s16 unk11A[4];
+    s16 unk122;
+    s16 unk124;
+    u8 pad126[6];
+    SVECTOR unk12C[4];
+    u8 pad14C[0x14];
+    s16 unk160;
+    u8 pad162[0x10];
+    s16 unk172;
+    s16 unk174;
+    s16 unk176;
+    s16 unk178;
+    s16 unk17A;
+    u8 pad17C[0x12];
+    s16 unk18E;
+    s16 unk190;
+    s16 unk192;
+    u8 pad194[0x16];
+    s16 unk1AA;
+    u8 pad1AC[0x30];
+    s16 unk1DC;
+    s16 unk1DE;
+    s16 pad1E0;
+    s16 unk1E2;
+    u8 pad1E4[0x1A];
+    s16 unk1FE;
+    s16 pad200;
+    s16 unk202;
+} Unk8002C234;
+
+typedef struct {
+    SVECTOR v[4];
+    u8 pad20[0x44];
+} Unk8002C234_Stats;
+
+typedef struct {
+    s16 unk0;
+    s16 unk2;
+} Unk80091E70;
+
+extern Unk80091E70 D_80091E70[];
+extern s16 D_800B63BC;
+extern s16 D_800B5734;
+extern s16 D_800B5736;
+extern s16 D_800B5738;
+extern s16 D_800B573C;
+extern s16 D_800B65BC;
+void func_80027744();
+
+void func_8002C234(s16 type, void *p) {
+    Unk8002C234_Stats *c = (Unk8002C234_Stats *)&D_80092480[type];
+    s16 i;
+    s16 floor;
+    s16 ang;
+
+    if (p == D_800B659C) {
+        D_800B63BC = 0;
+        D_800B5734 = 0;
+        D_800B5736 = 0;
+        D_800B5738 = 450;
+        D_800B573C = 0;
+        D_800B65BC = 0;
+        if (D_800B61A4->unk0 == 7) {
+            D_800B61A4->unk0 = 6;
+        }
+    }
+    floor = D_80091E70[type].unk0;
+    ang = ((Unk8002C234 *)p)->rot.vy;
+    ((Unk8002C234 *)p)->unk1DC = 0;
+    ((Unk8002C234 *)p)->unk1DE = 0;
+    ((Unk8002C234 *)p)->vel.vx = 0;
+    ((Unk8002C234 *)p)->vel.vy = 0;
+    ((Unk8002C234 *)p)->vel.vz = 0;
+    ((Unk8002C234 *)p)->unk1AA = 0;
+    ((Unk8002C234 *)p)->rot.vx = 0;
+    ((Unk8002C234 *)p)->rot.vz = 0;
+    ((Unk8002C234 *)p)->unkAC.vx = 0;
+    ((Unk8002C234 *)p)->unkAC.vz = 0;
+    ((Unk8002C234 *)p)->unk172 = 0;
+    ((Unk8002C234 *)p)->unk1E2 = -1;
+    ((Unk8002C234 *)p)->unk176 = 0;
+    ((Unk8002C234 *)p)->unk174 = 0;
+    ((Unk8002C234 *)p)->unk178 = 0;
+    ((Unk8002C234 *)p)->unk17A = 0;
+    ((Unk8002C234 *)p)->unk62 = 0;
+    ((Unk8002C234 *)p)->unk116 = 0;
+    ((Unk8002C234 *)p)->unk60 = 0;
+    ((Unk8002C234 *)p)->unk118 = 0;
+    ((Unk8002C234 *)p)->unk18E = 0;
+    ((Unk8002C234 *)p)->unk114 = 0;
+    ((Unk8002C234 *)p)->type = type;
+    ((Unk8002C234 *)p)->unk122 = 0;
+    ((Unk8002C234 *)p)->unk160 = 0;
+    ((Unk8002C234 *)p)->unk190 = 0;
+    ((Unk8002C234 *)p)->unk192 = 0;
+    ((Unk8002C234 *)p)->unk1FE = 8;
+    ((Unk8002C234 *)p)->unk124 = 0;
+    ((Unk8002C234 *)p)->unkE = floor;
+    ((Unk8002C234 *)p)->unkAC.vy = ang;
+    ((Unk8002C234 *)p)->unk202 = 0;
+    ((Unk8002C234 *)p)->pos.vx = ((Unk8002C234 *)p)->unk50.vx >> 5;
+    ((Unk8002C234 *)p)->pos.vz = ((Unk8002C234 *)p)->unk50.vz >> 5;
+    ((Unk8002C234 *)p)->unk50.vy = (s16)func_80028BF0(&((Unk8002C234 *)p)->pos) << 5;
+    ((Unk8002C234 *)p)->pos.vy = ((Unk8002C234 *)p)->unk50.vy >> 5;
+    c->v[0].vx = -((Unk8002C234 *)p)->size.vx >> 12;
+    c->v[1].vx = -((Unk8002C234 *)p)->size.vx >> 12;
+    c->v[2].vx = ((Unk8002C234 *)p)->size.vx >> 12;
+    c->v[3].vx = ((Unk8002C234 *)p)->size.vx >> 12;
+    c->v[0].vz = ((Unk8002C234 *)p)->size.vz >> 12;
+    c->v[1].vz = -((Unk8002C234 *)p)->size.vz >> 12;
+    c->v[2].vz = -((Unk8002C234 *)p)->size.vz >> 12;
+    c->v[3].vz = ((Unk8002C234 *)p)->size.vz >> 12;
+    PushMatrix();
+    i = 0;
+    do {
+        func_80028310(&((Unk8002C234 *)p)->rot, &c->v[i], &((Unk8002C234 *)p)->pos, &((Unk8002C234 *)p)->unk64[i]);
+        ((Unk8002C234 *)p)->unkB4[i].vx = ((Unk8002C234 *)p)->unk64[i].vx;
+        ((Unk8002C234 *)p)->unkB4[i].vz = ((Unk8002C234 *)p)->unk64[i].vz;
+        ((Unk8002C234 *)p)->unk64[i].vy = ((Unk8002C234 *)p)->unkB4[i].vy = (s16)func_80028BF0(&((Unk8002C234 *)p)->unk64[i]);
+        ((Unk8002C234 *)p)->unkF4[i] = 0;
+        ((Unk8002C234 *)p)->unk104[i] = ((Unk8002C234 *)p)->unk64[i].vy << 5;
+        ((Unk8002C234 *)p)->unk12C[i].vx = D_80092480[((Unk8002C234 *)p)->type].pts[i].vx;
+        ((Unk8002C234 *)p)->unk12C[i].vz = D_80092480[((Unk8002C234 *)p)->type].pts[i].vz;
+        ((Unk8002C234 *)p)->unk11A[i] = 0;
+        i++;
+    } while (i < 4);
+    PopMatrix();
+    func_80027744(p);
+}
 
 typedef struct {
     u8 pad0[0x10];
