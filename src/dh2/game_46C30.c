@@ -3406,7 +3406,189 @@ void func_80051048() {
     }
 }
 
-INCLUDE_ASM("asm/dh2/nonmatchings/game_46C30", func_800511BC);
+typedef struct {
+    u8 unk0;
+    u8 unk1;
+} Unk801F9A56;
+
+typedef struct {
+    SVECTOR pos;
+    s32 unk8;
+    s32 magic;
+    u8 unk10;
+    u8 pad11;
+    u8 unk12;
+    u8 pad13[0x21];
+    SVECTOR rot;
+    u8 pad3C[4];
+    s32 unk40;
+    s16 floor;
+    u8 pad46[0x162];
+    u8 anim[2];
+    u16 unk1AA;
+    u8 pad1AC[8];
+    u32 unk1B4;
+    u8 pad1B8[0x1B];
+    u8 unk1D3;
+    u8 pad1D4[0x18];
+    SVECTOR unk1EC;
+    u8 pad1F4[0x14];
+    s16 unk208;
+    u8 pad20A[0x1E];
+    s16 unk228;
+    u8 pad22A[6];
+    s16 unk230;
+    u8 pad232[0x10];
+    s16 unk242;
+    u8 pad244[0xC];
+    s16 unk250;
+    u8 pad252[0x2D];
+    u8 unk27F;
+    u8 pad280[0xB];
+    u8 unk28B;
+    u8 pad28C[0xE];
+    s16 unk29A;
+    u8 pad29C[2];
+    s16 unk29E;
+} Unk800511BC;
+
+extern s16 D_800B641C;
+extern SVECTOR D_800B6614;
+extern SVECTOR D_800B661C;
+void func_8004DD70();
+void func_8004DB64();
+
+void func_800511BC(void) {
+    Unk800511BC *p = (Unk800511BC *)D_800B6DE0->vals;
+    SVECTOR a = D_800B6614;
+    SVECTOR b = D_800B661C;
+    VECTOR out;
+    u16 visible = 0xFFFF;
+    u16 n;
+    s32 *e;
+
+    if (p->magic != 0x12345678) {
+        func_8005415C(p);
+        func_8007345C();
+        return;
+    }
+    if (((Unk801F9A56 *)&D_801F9A56)->unk0) {
+        if (D_800B6CC8 & 0x40) {
+            func_8003EA90(&p->pos, 0x100 - p->unk242, D_800B63E0);
+        } else {
+            func_8003EA90(&p->pos, p->unk208, D_800B63E8);
+        }
+    }
+    if (p->unk1AA >= 0x58) {
+        D_800B641C = p->unk1AA;
+        func_8005415C(p);
+        func_8007345C();
+        return;
+    }
+    if (p->unk29A != 0) {
+        if (p->unk29A < 0 || p->unk29A > 130) {
+            func_8007345C();
+            return;
+        }
+        p->unk29A--;
+        if (p->unk29A < 20 && (p->unk29A & 1)) {
+            visible = 0;
+        }
+        if (p->unk29A == 0) {
+            func_8007345C();
+            return;
+        }
+    }
+    func_80027898(&p->rot, &D_801F9644);
+    ApplyMatrix(&D_801F9644, &p->unk1EC, &out);
+    p->pos.vx += D_800B639E * out.vx;
+    p->pos.vy += D_800B639E * out.vy;
+    p->pos.vz += D_800B639E * out.vz;
+    if (p->unk250 == 0) {
+        p->unk40 -= D_800B639E;
+        if (p->unk40-- < 0) {
+            p->unk40 = 120;
+            func_80024F70(&p->rot, &b, &p->pos, &D_800B72E8);
+            func_8004DD70(&D_800B72E8, 200, 0x200);
+            e = (s32 *)D_800B73F0[p->unk1AA].p;
+            n = (func_800754C8(140) * *e >> 12) + (*e * 3000 >> 12);
+            if (n < p->unk1B4 && n != 0) {
+                func_80035448(&p->anim, 0x42, n, 0x52, 1);
+            }
+        }
+    }
+    if (p->pos.vy > p->floor) {
+        p->pos.vy += p->unk228 * D_800B639E;
+        p->unk228 -= D_800B639E * 2;
+        if (p->unk230 != 0) {
+            p->rot.vz = (p->pos.vy - p->floor) * 2;
+        }
+        if (p->unk28B != 0) {
+            if (visible) {
+                p->unk27F = func_80035A18(p, &p->rot, p->unk29E, p->pos.vy - p->floor + 1, p->anim);
+            } else {
+                p->unk27F = 6;
+            }
+        } else {
+            if (visible) {
+                p->unk27F = func_80035A18(p, &p->rot, p->unk29E, 0, p->anim);
+            } else {
+                p->unk27F = 6;
+            }
+        }
+    } else {
+        p->unk228 = abs(p->unk228) >> 2;
+        if (p->unk228 < 8) {
+            p->unk228 = 0;
+        }
+        p->rot.vz = 0;
+        p->pos.vy = p->floor;
+        if (p->unk230 == 0) {
+            func_80024F70(&p->rot, &a, &p->pos, &D_800B72E8);
+            func_8004DB64(&D_800B72E8);
+            p->unk230 = -1;
+        }
+        if (visible) {
+            p->unk27F = func_80035A18(p, &p->rot, p->unk29E, p->unk28B, p->anim);
+        } else {
+            p->unk27F = 6;
+        }
+    }
+    if (p->unk27F < 4) {
+        func_8007345C();
+        return;
+    }
+    if ((s16)func_8004FAC4()) {
+        p->unk10 = 0;
+        if (p->unk1D3 == 5) {
+            func_8004DD70(p, 200, 0x1000);
+            func_8004DD70(p, 200, 0x1000);
+        }
+        e = (s32 *)D_800B73F0[p->unk1AA].p;
+        n = (func_800754C8(200) * *e >> 12) + (*e * 2000 >> 12);
+        if (n < p->unk1B4 && n != 0) {
+            func_80035448(&p->anim, 0x42, n, 0x52, 1);
+        }
+        p->unk250 = 1;
+        if (p->pos.vy == p->floor) {
+            if (p->unk12 != 0) {
+                p->unk228 = func_800754C8(10) + 0x30;
+                p->pos.vy++;
+                func_80024F70(&p->rot, &b, &p->pos, &D_800B72E8);
+                func_8004DD70(&D_800B72E8, 200, 0x1000);
+            } else {
+                p->unk228 = func_800754C8(15);
+                p->pos.vy++;
+                func_80024F70(&p->rot, &b, &p->pos, &D_800B72E8);
+                func_8004DD70(&D_800B72E8, 200, 0x800);
+            }
+        }
+    }
+    if ((s16)func_8003580C((Anim *)p->anim)) {
+        p->unk28B = 0;
+    }
+    p->unk1EC.vz = func_80025570(p->unk1EC.vz, 0, D_800B639E * 2);
+}
 
 INCLUDE_SDATA("asm/dh2/nonmatchings/game_46C30", D_800B6614);
 
