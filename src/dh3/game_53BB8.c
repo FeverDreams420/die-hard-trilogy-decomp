@@ -1238,7 +1238,124 @@ void func_80057F88(void) {
     func_80054D5C((Unk80054D5C *)p);
 }
 
-INCLUDE_ASM("asm/dh3/nonmatchings/game_53BB8", func_80058154);
+typedef struct {
+    u8 pad0[8];
+    s16 unk8;
+    s16 padA[2];
+    s16 unkE;
+    VECTOR pos;
+    SVECTOR rot;
+    s32 unk28[4];
+    s16 unk38;
+    s16 unk3A;
+    s16 unk3C;
+    u8 pad3E[0x1A];
+    u16 unk58;
+    s16 unk5A;
+    s16 pad5C;
+    s16 unk5E;
+    s16 unk60;
+    s16 unk62;
+    s16 pad64[2];
+    s16 unk68;
+    s16 unk6A;
+    s16 pad6C;
+    s16 unk6E;
+    s16 unk70;
+    s16 unk72;
+    s16 unk74;
+    s16 unk76;
+    VECTOR prev;
+    s16 unk88;
+    s16 pad8A[2];
+    s16 unk8E;
+    s16 unk90;
+    s16 unk92;
+    s16 pad94[2];
+    s32 unk98;
+    s16 pad9C;
+    s16 unk9E;
+    s16 unkA0;
+    s16 unkA2;
+    s16 unkA4;
+    s16 unkA6;
+    s16 unkA8;
+    s16 unkAA;
+    s16 padAC;
+    s16 unkAE;
+    s16 padB0[2];
+    s16 unkB4;
+    s16 unkB6;
+    u8 unkB8;
+    u8 padB9;
+    s16 unkBA;
+    s16 unkBC;
+    s16 padBE[2];
+    s16 unkC2;
+} Unk80058154;
+
+int abs(int);
+extern s32 D_801FAB28[];
+u16 func_80056BCC(s32 x, s32 z);
+void func_80057F88(void);
+
+void func_80058154(void) {
+    Unk80058154 *p = (Unk80058154 *)D_800B604C->vals;
+    s16 a;
+
+    p->unkC2 = 0;
+    p->unk98 = 0;
+    p->rot.vx = 0;
+    p->rot.vz = 0;
+    p->unkE = 0;
+    p->unk72 = 0;
+    p->unk74 = 0;
+    p->unk70 = 0;
+    p->unk88 = 0;
+    p->unk8 = func_80074910(10) + 30;
+    p->unkBC = -1;
+    func_8006B48C(p->unk8, p->unk28);
+    p->unk3A = 0;
+    p->unk38 = 0;
+    p->unk3C = 0;
+    p->unk58 = 0;
+    p->unkAE = p->pos.vy = (s16)func_80028BF0(&p->pos);
+    p->unk8E = 0;
+    p->unk90 = 0;
+    p->unk92 = 0;
+    p->prev.vx = p->pos.vx;
+    p->prev.vz = p->pos.vz;
+    p->prev.vy = p->pos.vy;
+    p->rot.vy = D_8009386C[func_80056BCC(p->pos.vx + 0x200, p->pos.vz) >> 12];
+    if (p->rot.vy == 0) {
+        p->rot.vy = D_8009386C[func_80056BCC(p->pos.vx - 0x200, p->pos.vz) >> 12];
+        if (p->rot.vy == 0) {
+            p->rot.vy = D_8009386C[func_80056BCC(p->pos.vx, p->pos.vz - 0x200) >> 12];
+            if (p->rot.vy == 0) {
+                p->rot.vy = D_8009386C[func_80056BCC(p->pos.vx, p->pos.vz + 0x200) >> 12];
+                if (p->rot.vy == 0) {
+                    p->rot.vy = func_80074910(0x1000);
+                }
+            }
+        }
+    }
+    if (D_800B5EE4 == 2) {
+        p->rot.vy = func_80074910(0x200) - 0x100 + p->rot.vy;
+        p->pos.vx += (s16)func_80074910(0x800) - 0x400;
+        p->pos.vz += (s16)func_80074910(0x800) - 0x400;
+    } else {
+        p->rot.vy = func_80074910(0x80) - 0x40 + p->rot.vy;
+    }
+    a = abs(((s16)(p->rot.vy - D_800B659C->unk22) << 20) >> 20);
+    if (a > 0x200 && a < 0x600) {
+        D_800B5E84--;
+        D_800B604C->func = func_80054D3C;
+        return;
+    }
+    func_800210B8((void *)D_801FAB28[p->unk8], &p->pos, &p->rot.vx);
+    func_80021AFC(p);
+    D_800B604C->func = func_80057F88;
+}
 
 typedef struct {
     u8 pad0[8];
