@@ -3273,7 +3273,84 @@ void func_800292D8(void) {
     } while (i--);
 }
 
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_80029364);
+typedef struct {
+    s16 unk0;
+    s16 unk2;
+    s16 unk4;
+} Unk80029364;
+
+extern RECT D_800B5590;
+extern s16 D_80091798[];
+extern s16 D_800917F0[];
+extern s16 D_800B625C;
+extern s16 D_800B647C;
+extern s16 D_800B667C;
+extern s16 D_800B5D74;
+extern unsigned short D_801FADE0[16];
+s32 func_80028258(s32 base, s32 size);
+void func_80029A7C(unsigned short *src, s16 depth, u8 r, u8 g, u8 b, s32 unused);
+void func_80029BB8(unsigned short *src);
+int LoadImage(RECT *rect, u32 *p);
+u16 LoadTPage(u32 *pix, int tp, int abr, int x, int y, int w, int h);
+
+void func_80029364(void) {
+    Unk80029364 *p = (Unk80029364 *)D_800B604C->vals;
+    RECT rect = D_800B5590;
+    s16 baseX = 0x2C0;
+    s16 baseY = 0x100;
+    s16 *pal;
+    unsigned short *src;
+    s16 x;
+    s16 y;
+    s32 py;
+    s16 i;
+
+    if (D_800B5D74 != 0) {
+        pal = D_800917F0;
+    } else {
+        pal = D_80091798;
+        D_800B625C = 0;
+        D_800B667C = 0;
+        D_800B647C = 0;
+    }
+    DrawSync(0);
+    if (p->unk4 < func_80071BC8(D_800B5E4C, 5) >> 5) {
+        i = 9;
+        do {
+            src = (unsigned short *)func_80028258((s32)func_80071BB0(D_800B5E4C, 5), p->unk4 << 5);
+            func_80029BB8(src);
+            x = 0;
+            y = 0x20;
+            rect.x = baseX + ((p->unk4 >> 4) & 0xF0);
+            rect.y = baseY + (p->unk4 & 0xFF);
+            LoadImage(&rect, (u32 *)D_801FADE0);
+            do {
+                if (pal[x] < 0) {
+                    func_80029A7C(src, -pal[x], 0xFF, 0xFF, 0xFF, 0);
+                } else {
+                    func_80029A7C(src, pal[x], D_800B625C, D_800B667C, D_800B647C, 0);
+                }
+                rect.x = baseX + y + ((p->unk4 >> 4) & 0xF0);
+                rect.y = baseY + (p->unk4 & 0xFF);
+                LoadImage(&rect, (u32 *)D_801FADE0);
+                x++;
+                y += 0x20;
+            } while (y < 0x120);
+            p->unk4++;
+        } while (i--);
+    } else if (p->unk2 != 0) {
+        p->unk2--;
+        x = p->unk2 * 64 + 0x3C0;
+        py = 0;
+        if (x >= 0x400) {
+            x -= 0x400;
+            py = 0x100;
+        }
+        LoadTPage((u32 *)func_80028258((s32)func_80071BB0(D_800B5E4C, 0), p->unk2 << 15), 0, 0, x, py, 0x100, 0x100);
+    } else {
+        D_800B604C->func = D_800B604C->saved;
+    }
+}
 
 void *func_80071BB0(void *data, s16 i);
 
@@ -3383,7 +3460,7 @@ extern unsigned short D_801FADE0[16];
 
 void DpqColor(CVECTOR *in, s32 p, CVECTOR *out);
 
-void func_80029A7C(unsigned short *src, s16 depth, u8 r, u8 g, u8 b) {
+void func_80029A7C(unsigned short *src, s16 depth, u8 r, u8 g, u8 b, s32 unused) {
     unsigned short *dst;
     unsigned short i;
     s32 semi;
