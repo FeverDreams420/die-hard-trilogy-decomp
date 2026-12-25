@@ -9434,7 +9434,82 @@ void func_80043560(s16 x, s16 z, u8 *owner, s32 unused) {
 
 INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_80043704);
 
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_80043AF4);
+extern void *D_800B6144;
+typedef struct {
+    u8 pad0[0xE];
+    s16 unkE;
+    VECTOR pos;
+    s16 rot[3];
+    u8 pad26[0x2A];
+    s16 velX;
+    s16 velY;
+    s16 velZ;
+    u8 pad56[2];
+    s16 unk58;
+    s16 unk5A;
+    s16 unk5C;
+    u8 pad5E[2];
+    VECTOR start;
+    u8 pad70[0x200];
+    s32 owner;
+} Unk80043AF4;
+
+void func_80043AF4(void) {
+    Unk80043AF4 *d = (Unk80043AF4 *)D_800B604C->vals;
+    s16 hit = func_80043704(d);
+
+    if (func_800210B8((void *)D_800B664C, &d->pos, d->rot) == 0) {
+        if (hit == 0 && func_80028A48(&d->pos, &D_801981F4) > 0x5FA) {
+            if (D_800B604C->unk2C++ > 2) {
+                D_800B604C->func = func_80054D3C;
+            }
+            return;
+        }
+    } else {
+        D_800B604C->unk2C = 0;
+    }
+    d->pos.vx += d->velX;
+    d->pos.vy += d->velY;
+    d->pos.vz += d->velZ;
+    d->rot[0] = ((u16)d->pos.vy - (u16)d->start.vy) * 8;
+    d->rot[1] = (u16)d->pos.vx * 8;
+    d->rot[2] = 0;
+    d->velY -= 2;
+    if (d->velY < 0 && d->pos.vy <= d->start.vy) {
+        d->pos.vy = d->start.vy;
+        d->velY = -d->velY >> 1;
+        d->velZ = -d->velZ >> 1;
+        d->velX = -d->velX >> 1;
+        if (d->velY < 8) {
+            d->rot[0] = 0;
+            d->velY = 0;
+        }
+        func_800564EC(D_800B61F4, d);
+        if (D_800B6144 != NULL) {
+            if (D_800B61A4->unk0 == 5 && D_800B6144 == D_800B659C) {
+                func_80068500(10);
+                func_80068500(11);
+                func_8006862C(5);
+            } else {
+                func_80068200(10, &d->pos);
+            }
+            d->velX = 0;
+            d->velY = 0x32;
+            d->velZ = 0;
+            d->unk58 = func_80074910(400) - 200;
+            d->unk5A = func_80074910(400) - 200;
+            d->unk5C = func_80074910(400) - 200;
+        }
+        if (D_800B605C != 0 && func_80028A48(&d->start, &D_801FA648) < D_800B605C) {
+            d->velX = 0;
+            d->velY = 0x32;
+            d->velZ = 0;
+            d->unk58 = func_80074910(400) - 200;
+            d->unk5A = func_80074910(400) - 200;
+            d->unk5C = func_80074910(400) - 200;
+        }
+    }
+}
 
 void func_80043DCC(Unk8003F464 *p) {
     s16 i = 31;
