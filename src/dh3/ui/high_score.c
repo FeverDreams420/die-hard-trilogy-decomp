@@ -905,7 +905,91 @@ void func_80062CF4(void) {
     D_801FAE04.vz = 0;
 }
 
-INCLUDE_ASM("asm/dh3/nonmatchings/ui/high_score", func_80062D14);
+typedef struct {
+    s16 unk0;
+    s16 pad2;
+    s32 unk4;
+    u8 anim0[0x30];
+    u8 anim1[0x60];
+    u8 anims[8][0x30];
+    u8 pad218[0x40];
+    s16 unk258;
+    s16 unk25A;
+    s16 unk25C;
+    u8 pad25E[0x34];
+    u8 unk292[0x1A];
+    u8 unk2AC[0x1A];
+    u8 pad2C6[0x18];
+    s16 unk2DE;
+    s16 unk2E0;
+    s16 unk2E2;
+    s16 unk2E4;
+    s16 unk2E6;
+    s16 unk2E8;
+    s16 unk2EA[0x1A];
+    s16 unk31E;
+    s16 unk320;
+} Unk80062D14;
+
+void func_80062C94(void);
+void func_80060C38();
+void func_80062048(void);
+void func_80063BC8(void);
+s16 func_80063018();
+int func_80048BD0(int i);
+extern struct Task *D_801F80B0[];
+extern Unk800B5F34 *D_800B5F34;
+extern s32 D_800B5CD0;
+
+void func_80062D14(void) {
+    struct Task *t = D_800B604C;
+    Unk80062D14 *p = (Unk80062D14 *)t->vals;
+    s16 i;
+
+    p->unk320 = 0xE10;
+    D_801F80B0[18] = t;
+    func_800724C4(func_80062C94, 3, 0xE);
+    func_80029648();
+    func_80048B74(p->anim0);
+    func_80048830(p->anim0, 1);
+    func_80048C14(p->anim0, 0x11, 0, 0, 8);
+    i = 7;
+    do {
+        func_80048B74(p->anims[i]);
+        func_80048C14(p->anims[i], 1, 0, 0x52, 8);
+        func_80048830(p->anims[i], 1);
+        func_80048C14(p->anim0, 0x11, 0, 0, 8);
+    } while (i--);
+    func_80048B74(p->anim1);
+    func_80048830(p->anim1, 0);
+    func_80048C14(p->anim1, 1, func_80048BD0(1), 0x52, 8);
+    p->unk258 = p->unk0;
+    p->unk4 = D_800B5CD0;
+    p->unk25A = -0x80;
+    p->unk2E8 = -0x47E;
+    p->unk31E = 0x5D0;
+    D_800B5F34 = D_80091708;
+    p->unk2DE = 0;
+    p->unk2E2 = 0x320;
+    p->unk25C = 0;
+    p->unk2E0 = 1;
+    p->unk2E4 = 0x1A;
+    p->unk2E6 = 0x3C;
+    if ((s16)func_80063018(&D_800B6614->maps[D_800B6614->unk1780][0x1C0], p->unk4, 0)) {
+        i = 25;
+        do {
+            p->unk292[i] = 0xFF;
+            p->unk2EA[i] = 0;
+            p->unk2AC[i] = 0;
+            func_80060C38(i, i * 3);
+        } while (i--);
+        func_80062048();
+        D_800B604C->func = func_80062048;
+    } else {
+        func_80063BC8();
+        D_800B604C->func = func_80063BC8;
+    }
+}
 
 typedef struct {
     u16 unk0;
