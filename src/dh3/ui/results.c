@@ -764,7 +764,103 @@ void func_80065C2C(void) {
     D_800B604C->func = func_80065AC0;
 }
 
-INCLUDE_ASM("asm/dh3/nonmatchings/ui/results", func_80065C54);
+extern Unk800B5F34 D_800916E4[];
+extern s16 D_800B5728;
+void func_80065178(void);
+void func_80062C94(void);
+void func_80063BC8(void);
+extern s16 D_800B64EC;
+extern s16 D_800B5CE8;
+extern s16 D_800B649C;
+extern s16 D_800B6664;
+extern s16 D_800B63BC;
+extern s16 D_800B64B4;
+
+void func_80065C54(void) {
+    Unk80065178 *p = (Unk80065178 *)D_800B604C->vals;
+
+    D_800B6364 = 0;
+    D_800B5728 = -1;
+    func_800279E4(0x140);
+    D_800B5E5C = D_800B636C >> 1;
+    D_800B5E64 = D_800B645C >> 1;
+    func_80072E40();
+    func_80026710(10);
+    func_80072A40(1);
+    func_80068C70();
+    func_80025E50();
+    D_800B6694 = 0;
+    D_800B5F34 = D_800916E4;
+    DrawSync(0);
+    VSync(0);
+    func_80062CF4();
+    p->unk2 = 0x1000;
+    p->unk0 = 0;
+    if (D_800B6554 == 2) {
+        D_800B5D0C = 8;
+        func_800724C4(func_80062C94, 3, 0xE);
+        D_800B604C->func = func_80063BC8;
+        return;
+    }
+    func_80063C4C();
+    if (D_800B6554 == 1 || D_800B6554 == 4) {
+        D_800B5D0C = 2;
+    }
+    p->unk1C = 0;
+    p->unk30 = 70;
+    if (D_800B64EC != 0) {
+        p->unk24 = D_800B5CE8 * 100 / D_800B64EC;
+    } else {
+        p->unk24 = 0;
+    }
+    if (p->unk24 < 0) {
+        p->unk24 = 0;
+    }
+    if (p->unk24 > 100) {
+        p->unk24 = 100;
+    }
+    if (D_800B649C != 0) {
+        p->unk26 = (D_800B649C - D_800B6664) * 100 / D_800B649C;
+    } else {
+        p->unk26 = 0;
+    }
+    if (p->unk26 < 0) {
+        p->unk26 = 0;
+    }
+    if (p->unk26 > 100) {
+        p->unk26 = 100;
+    }
+    p->unk26 = 100 - p->unk26;
+    p->unk28 = D_800B63BC;
+    if (p->unk28 > 100) {
+        p->unk28 = 100;
+    }
+    if (p->unk28 < 0) {
+        p->unk28 = 0;
+    }
+    p->unk40 = -1;
+    p->unk38 = 0;
+    p->unk46 = (D_800B64B4 + 1) * 100;
+    D_800B5CD0 += D_800B5EDC;
+    D_800B5EDC = 0;
+    if (D_800B5CD0 < 0) {
+        D_800B5CD0 = 0;
+    }
+    p->unk50 = D_800B5CD0;
+    p->unk50 += p->unk24 * p->unk46;
+    p->unk50 += (100 - p->unk26) * p->unk46;
+    p->unk50 += (100 - p->unk28) * p->unk46;
+    p->unk22 = 0;
+    p->unk2C = 0;
+    p->unk2E = 0;
+    p->unk2A = -1;
+    p->unk34 = -1;
+    p->unk44 = p->unk24;
+    p->unk42 = 4;
+    func_80064308(0);
+    D_800B604C->func = func_80065178;
+    func_80065178();
+}
 
 typedef struct {
     s32 x;
