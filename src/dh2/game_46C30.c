@@ -102,7 +102,31 @@ s16 shade;
     D_800B7140 = m;
 }
 
-INCLUDE_ASM("asm/dh2/nonmatchings/game_46C30", func_80046E68);
+void func_80046E68(s16 *xy, s16 idx, s16 z, u8 *col) {
+    SPRT *p = D_800B7140;
+    SPRT *start = p;
+
+    if ((u8 *)p - D_800B70A8 > 0xD807) {
+        return;
+    }
+    p->x0 = xy[0] - 16;
+    p->y0 = xy[1] - 16;
+    p->w = 32;
+    p->h = 32;
+    p->u0 = D_8015EB78[idx].u0;
+    p->v0 = D_8015EB78[idx].v0;
+    SetSprt(p);
+    p->clut = D_8015EB78[idx].clut;
+    SetShadeTex(p, 0);
+    p->r0 = col[0];
+    p->g0 = col[1];
+    p->b0 = col[2];
+    p++;
+    AddPrim(D_800B7018 + z, start);
+    SetDrawMode(p, 1, 1, D_8015EB78[idx].tpage0, NULL);
+    AddPrim(D_800B7018 + z, p);
+    D_800B7140 = (u8 *)p + 0xC;
+}
 
 INCLUDE_ASM("asm/dh2/nonmatchings/game_46C30", func_80046FE0);
 
