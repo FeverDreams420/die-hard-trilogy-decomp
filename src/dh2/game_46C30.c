@@ -128,7 +128,58 @@ void func_80046E68(s16 *xy, s16 idx, s16 z, u8 *col) {
     D_800B7140 = (u8 *)p + 0xC;
 }
 
-INCLUDE_ASM("asm/dh2/nonmatchings/game_46C30", func_80046FE0);
+void func_80046FE0(box, r, g, b)
+    s16 *box;
+    u8 r;
+    u8 g;
+    u8 b;
+{
+    LINE_F2 *p = D_800B7140;
+    LINE_F2 *first = p;
+
+    if ((u8 *)p - D_800B70A8 < 0xD7C0) {
+        p->x0 = box[0];
+        p->y0 = box[1];
+        p->x1 = box[2];
+        p->y1 = box[1];
+        SetLineF2(p);
+        p->r0 = r;
+        p->g0 = g;
+        p->b0 = b;
+        p++;
+        AddPrim(D_800B7018 + 5, first);
+        p->x0 = box[2];
+        p->y0 = box[1];
+        p->x1 = box[2];
+        p->y1 = box[3];
+        SetLineF2(p);
+        p->r0 = r;
+        p->g0 = g;
+        p->b0 = b;
+        AddPrim(D_800B7018 + 5, p);
+        p++;
+        p->x0 = box[2];
+        p->y0 = box[3];
+        p->x1 = box[0];
+        p->y1 = box[3];
+        SetLineF2(p);
+        p->r0 = r;
+        p->g0 = g;
+        p->b0 = b;
+        AddPrim(D_800B7018 + 5, p);
+        p++;
+        p->x0 = box[0];
+        p->y0 = box[3];
+        p->x1 = box[0];
+        p->y1 = box[1];
+        SetLineF2(p);
+        p->r0 = r;
+        p->g0 = g;
+        p->b0 = b;
+        AddPrim(D_800B7018 + 5, p++);
+        D_800B7140 = p;
+    }
+}
 
 extern s16 D_800B6574;
 extern s16 D_800B6C80;
