@@ -13,7 +13,73 @@ s32 func_80028648(VECTOR *a, VECTOR *b);
 s32 func_80028A48(VECTOR *a, VECTOR *b);
 void func_8004DCC4(s32 arg);
 
-INCLUDE_ASM("asm/dh3/nonmatchings/game_6995C", func_8006995C);
+typedef struct {
+    u8 pad0[0x6C];
+    VECTOR unk6C;
+    u8 pad7C[4];
+    s32 unk80;
+    u8 pad84[0x2C];
+    s16 unkB0;
+    s16 padB2;
+    s16 unkB4;
+    s16 unkB6;
+} Unk8006995C_Cam;
+
+typedef struct {
+    u8 pad0[0x10];
+    VECTOR pos;
+} Unk8006995C_Obj;
+
+typedef struct {
+    u8 pad0[0x6C];
+    s16 unk6C;
+} Unk8006995C;
+
+extern char D_80091B80[];
+extern u8 D_800B56D4[];
+extern s16 func_800758C0(s32 x, s32 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
+extern char *func_80077DC8(char *);
+void func_8001F86C(void);
+
+void func_8006995C(void) {
+    Unk8006995C_Obj *o = (Unk8006995C_Obj *)D_801F80B0[20]->vals;
+    Unk8006995C *d = (Unk8006995C *)D_800B604C->vals;
+    Unk8006995C_Cam *c;
+    VECTOR mid;
+    s32 y;
+
+    D_800B659C->unk196 = -1;
+    if (D_801F80B0[9] == NULL) {
+        D_800B604C->func = D_800B604C->saved;
+        return;
+    }
+    y = 0xE6;
+    if (D_800B6614->unk178A != 0) {
+        y = 0xD0;
+    }
+    func_800758C0(200, y, func_80077DC8(D_80091B80), 0x708, 0x320, D_800B56D4, D_800B56D4);
+    c = (Unk8006995C_Cam *)D_801F80B0[9]->vals;
+    c->unkB0 = 0x1000;
+    c->unk80 += D_800B56A2 * 2;
+    D_801981F4.vx = c->unk6C.vx;
+    D_801981F4.vy = c->unk6C.vy;
+    D_801981F4.vz = c->unk6C.vz;
+    mid.vx = (o->pos.vx + D_800B659C->pos.vx) >> 1;
+    mid.vy = (o->pos.vy + D_800B659C->pos.vy) >> 1;
+    mid.vz = (o->pos.vz + D_800B659C->pos.vz) >> 1;
+    func_8002924C(&mid, &D_801981F4, &D_800B6124);
+    d->unk6C += D_800B56A2;
+    func_800221C8();
+    func_8001F86C();
+    if (d->unk6C > 0xB4) {
+        c->unkB4 = -1;
+        c->unkB6 = -1;
+        D_800B659C->unk1AA = 0;
+        D_800B604C->func = D_800B604C->saved;
+    } else {
+        c->unkB4 = 0;
+    }
+}
 
 typedef struct {
     u8 pad0[0x10];
