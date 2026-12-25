@@ -71,7 +71,7 @@ extern s16 D_800B613C;
 extern Unk800B615C *D_800B615C;
 extern s16 D_800B6164;
 extern Unk800B61A4 *D_800B61A4;
-extern volatile s16 D_800B61AC;
+extern s16 D_800B61AC;
 extern s32 D_800B61CC;
 extern s16 D_800B61DC;
 extern s16 D_800B61EC;
