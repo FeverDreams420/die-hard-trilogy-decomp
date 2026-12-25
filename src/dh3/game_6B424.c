@@ -606,7 +606,108 @@ void func_8006CE0C(struct Task *parent, s32 arg1) {
     }
 }
 
-INCLUDE_ASM("asm/dh3/nonmatchings/game_6B424", func_8006CEE4);
+typedef struct {
+    s32 uv0;
+    s32 uv1;
+    u16 uv2;
+    u16 uv3;
+    s32 uv1b;
+    s32 uv1c;
+    s32 pad14[5];
+} Unk8006CEE4_Tex;
+
+typedef struct {
+    s16 r[4][20];
+    s16 ang[4][20];
+    u8 dir[4][20];
+    u8 y2[20];
+    u8 y3[20];
+    u8 dy2[20];
+    u8 dy3[20];
+    u8 pad1E0[0x2A];
+    s16 frame;
+    s16 lap;
+    s16 lapFrames;
+} Unk8006CEE4;
+
+typedef struct {
+    u8 pad0[0x196];
+    s16 unk196;
+    u8 pad198[0x12];
+    s16 unk1AA;
+} Unk8006CEE4_Car;
+
+extern s16 D_800B5E6C;
+extern s16 D_800B5E7C;
+extern s16 D_800B60EC;
+extern s16 D_80094174[];
+
+void func_8006CEE4(void) {
+    Unk8006CEE4 *p = (Unk8006CEE4 *)D_800B604C->vals;
+    POLY_FT4 *prim = D_800B63AC;
+    s16 i;
+    s16 n;
+    u8 dir;
+
+    if ((u8 *)prim - D_800B6334 > 0xD4DFU || ((Unk8006CEE4_Car *)D_800B659C)->unk1AA != 0 || ((Unk8006CEE4_Car *)D_800B659C)->unk196 != 0) {
+        func_800728A4();
+        return;
+    }
+    p->frame++;
+    D_800B60EC++;
+    n = func_80071B7C(0, 20, D_800B6614->unk1788);
+    i = p->frame * 4;
+    if (n < i) {
+        i = n;
+    }
+    while (i--) {
+        dir = p->dir[0][i];
+        if (D_800B5E6C > p->ang[0][i] ? dir != 1 : dir != 0) {
+            p->ang[0][i] = D_800B5E6C;
+        }
+        dir = p->dir[1][i];
+        if (D_800B5E6C > p->ang[1][i] ? dir != 1 : dir != 0) {
+            p->ang[1][i] = D_800B5E6C;
+        }
+        dir = p->dir[2][i];
+        if (D_800B5E6C > p->ang[2][i] ? dir != 1 : dir != 0) {
+            p->ang[2][i] = D_800B5E6C;
+        }
+        dir = p->dir[3][i];
+        if (D_800B5E6C > p->ang[3][i] ? dir != 1 : dir != 0) {
+            p->ang[3][i] = D_800B5E6C;
+        }
+        prim->x0 = (D_80094174[p->ang[0][i]] * p->r[0][i] >> 12) + 160;
+        prim->y0 = (D_80094174[(p->ang[0][i] + 0x400) & 0xFFF] * p->r[0][i] >> 12) + 255;
+        prim->x1 = (D_80094174[p->ang[1][i]] * p->r[1][i] >> 12) + 160;
+        prim->y1 = (D_80094174[(p->ang[1][i] + 0x400) & 0xFFF] * p->r[1][i] >> 12) + 255;
+        prim->x2 = (D_80094174[p->ang[2][i]] * p->r[2][i] >> 12) + 160;
+        prim->y2 = (D_80094174[(p->ang[2][i] + 0x400) & 0xFFF] * p->r[2][i] >> 12) + (p->y2[i] + 255);
+        prim->x3 = (D_80094174[p->ang[3][i]] * p->r[3][i] >> 12) + 160;
+        prim->y3 = (D_80094174[(p->ang[3][i] + 0x400) & 0xFFF] * p->r[3][i] >> 12) + (p->y3[i] + 255);
+        *(u32 *)&prim->u0 = ((Unk8006CEE4_Tex *)D_8018CDD4)[545].uv0;
+        *(u32 *)&prim->u1 = ((Unk8006CEE4_Tex *)D_8018CDD4)[545].uv1b;
+        *(u16 *)&prim->u2 = ((Unk8006CEE4_Tex *)D_8018CDD4)[545].uv2;
+        *(u16 *)&prim->u3 = ((Unk8006CEE4_Tex *)D_8018CDD4)[545].uv3;
+        SetPolyFT4(prim);
+        SetSemiTrans(prim, 1);
+        SetShadeTex(prim, 0);
+        prim->r0 = 0x40;
+        prim->g0 = 0x40;
+        prim->b0 = 0x40;
+        AddPrim(D_800B62CC + 3, prim++);
+        p->y2[i] += p->dy2[i];
+        p->y3[i] += p->dy3[i];
+    }
+    D_800B63AC = prim;
+    if (p->lap != D_800B5E7C) {
+        p->lapFrames++;
+        p->lap = D_800B5E7C;
+        if (p->lapFrames == 2) {
+            func_800728A4();
+        }
+    }
+}
 
 typedef struct {
     s16 x0[20];
