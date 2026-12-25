@@ -149,10 +149,6 @@ void func_8006762C(s16 a, s16 b, s16 c) {
     }
 }
 
-// NON_MATCHING: registers only: the original keeps arg1 in s4 and spills arg3 and arg4 to the stack; ours spills arg1 and keeps arg4 in s8 (3 extra lines)
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh2/nonmatchings/ui/high_score", func_800676BC);
-#else
 typedef struct {
     SVECTOR *v[4];
     u8 pad10[2];
@@ -175,10 +171,10 @@ extern s32 D_8009B48C[];
 
 void func_800676BC(pos, arg1, arg2, arg3, arg4)
     SVECTOR *pos;
-    s32 arg1;
+    s16 arg1;
     s32 arg2;
-    s16 arg3;
-    u16 arg4;
+    u16 arg3;
+    s16 arg4;
 {
     SVECTOR unused[5];
     SVECTOR ang;
@@ -188,11 +184,12 @@ void func_800676BC(pos, arg1, arg2, arg3, arg4)
     u8 grad[8][4];
     Unk800676BC_Mesh *mesh;
     Unk800676BC_Face *f;
+    PackedG3 *g3;
     PackedG4 *p;
     s32 z;
     s16 id;
-    s16 n;
     s16 k;
+    s32 t;
 
     func_80027898(&D_800B6C98, &D_801F9644);
     ApplyMatrix(&D_801F9644, &D_800B7398->unk38, &a);
@@ -229,7 +226,7 @@ void func_800676BC(pos, arg1, arg2, arg3, arg4)
     } while (k-- != 0);
     z = RotTransPers((SVECTOR *)&D_800B67D0, (s32 *)&D_800B72E8, &D_800B6A90, &D_800B7198);
     D_800B6F30 = z;
-    if (z < arg3) {
+    if (z < (s16)arg3) {
         D_800B6F30 = z - 0x60;
     } else {
         D_800B6F30 = z + 0x80;
@@ -237,20 +234,19 @@ void func_800676BC(pos, arg1, arg2, arg3, arg4)
     D_800B6F30 >>= 3;
     if ((u32)D_800B6F30 <= 0x400 && (u16)(id = arg1 - 0x37) < 0x24) {
         mesh = func_80072768(D_8009B48C, id);
-        n = mesh->count;
+        arg1 = mesh->count;
         f = mesh->faces;
-        while (n-- != 0) {
+        while (arg1-- != 0) {
             if (f->tri != 0) {
-                p = D_800B7140;
-                RotTransPers3(f->v[2], f->v[1], f->v[0], &p->xy0, &p->xy1, &p->xy2, &D_800B6A90, &D_800B7198);
+                g3 = D_800B7140;
+                RotTransPers3(f->v[2], f->v[1], f->v[0], &g3->xy0, &g3->xy1, &g3->xy2, &D_800B6A90, &D_800B7198);
                 if (!(D_800B7198 & 0xFFFE0000)) {
-                    *(u32 *)&p->r0 = *(u32 *)grad[f->v[2]->pad];
-                    *(u32 *)&p->r1 = *(u32 *)grad[f->v[1]->pad];
-                    *(u32 *)&p->r2 = *(u32 *)grad[f->v[0]->pad];
-                    SetPolyG3(p);
-                    AddPrim(D_800B7018 + D_800B6F30, p);
-                    p = (PackedG4 *)((u8 *)p + 0x1C);
-                    D_800B7140 = p;
+                    *(u32 *)&g3->r0 = *(u32 *)grad[f->v[2]->pad];
+                    *(u32 *)&g3->r1 = *(u32 *)grad[f->v[1]->pad];
+                    *(u32 *)&g3->r2 = *(u32 *)grad[f->v[0]->pad];
+                    SetPolyG3(g3);
+                    AddPrim(D_800B7018 + D_800B6F30, g3++);
+                    D_800B7140 = g3;
                 }
             } else {
                 p = D_800B7140;
@@ -261,8 +257,7 @@ void func_800676BC(pos, arg1, arg2, arg3, arg4)
                     *(u32 *)&p->r2 = *(u32 *)grad[f->v[0]->pad];
                     *(u32 *)&p->r3 = *(u32 *)grad[f->v[1]->pad];
                     SetPolyG4(p);
-                    AddPrim(D_800B7018 + D_800B6F30, p);
-                    p++;
+                    AddPrim(D_800B7018 + D_800B6F30, p++);
                     D_800B7140 = p;
                 }
             }
@@ -270,7 +265,6 @@ void func_800676BC(pos, arg1, arg2, arg3, arg4)
         }
     }
 }
-#endif
 
 INCLUDE_SDATA("asm/dh2/nonmatchings/ui/high_score", D_800B6718);
 
