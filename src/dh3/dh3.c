@@ -7554,7 +7554,89 @@ void func_8003C014(void) {
     }
 }
 
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_8003C214);
+extern s16 D_800B6084;
+
+void func_8003C214(void) {
+    s16 scroll = (u32)((-D_800B6126 & 0xFFF) * 5) >> 4;
+    s16 off = scroll % 160;
+    POLY_GT4 *start = (POLY_GT4 *)D_800B63AC;
+    POLY_GT4 *prim;
+    s16 i;
+    u32 *tex;
+
+    if ((u32)((u8 *)start - D_800B6334) > 0xD6C7) {
+        return;
+    }
+    prim = start;
+    i = 2;
+    do {
+        prim->x2 = prim->x0 = i * 160 - off;
+        prim->x3 = prim->x1 = (i + 1) * 160 - off;
+        prim->y0 = prim->y1 = 0;
+        prim->y2 = prim->y3 = D_800B6084 + 0x50;
+        tex = (u32 *)&D_8018CDD4[632];
+        *(u32 *)&prim->u0 = tex[0];
+        *(u32 *)&prim->u1 = ((TexWords *)D_8018CDD4)[632].uv1b;
+        *(u16 *)&prim->u2 = ((TexWords *)D_8018CDD4)[632].uv2;
+        *(u16 *)&prim->u3 = ((TexWords *)D_8018CDD4)[632].uv3;
+        prim->u2 = prim->u0 = 0;
+        prim->u3 = prim->u1 = 0x3F;
+        prim->v1 = prim->v0 = 0xC0;
+        prim->v3 = prim->v2 = 0xFF;
+        prim->r0 = 0x64;
+        prim->g0 = 0x64;
+        prim->b0 = 0x64;
+        prim->r1 = 0x64;
+        prim->g1 = 0x64;
+        prim->b1 = 0x64;
+        prim->r2 = 0;
+        prim->g2 = 0;
+        prim->b2 = 0;
+        prim->r3 = 0;
+        prim->g3 = 0;
+        prim->b3 = 0;
+        SetPolyGT4(start);
+        SetSemiTrans(start, 1);
+        AddPrim(D_800B62CC + 1022, prim++);
+        start++;
+    } while (i--);
+    scroll = (u32)((-D_800B6126 & 0xFFF) * 5) >> 4;
+    off = abs(scroll + D_800B5F64 / 4) % 160;
+    prim = start;
+    i = 2;
+    do {
+        prim->x2 = prim->x0 = i * 160 - off;
+        prim->x3 = prim->x1 = (i + 1) * 160 - off;
+        prim->y0 = prim->y1 = 0;
+        prim->y2 = prim->y3 = D_800B6084 + 0x5A;
+        tex = (u32 *)&D_8018CDD4[632];
+        *(u32 *)&prim->u0 = tex[0];
+        *(u32 *)&prim->u1 = ((TexWords *)D_8018CDD4)[632].uv1c;
+        *(u16 *)&prim->u2 = ((TexWords *)D_8018CDD4)[632].uv2;
+        *(u16 *)&prim->u3 = ((TexWords *)D_8018CDD4)[632].uv3;
+        prim->u2 = prim->u0 = 0;
+        prim->u3 = prim->u1 = 0x3F;
+        prim->v3 = prim->v2 = 0xC0;
+        prim->v1 = prim->v0 = 0xFF;
+        prim->r0 = 0x3C;
+        prim->g0 = 0x3C;
+        prim->b0 = 0x3C;
+        prim->r1 = 0x3C;
+        prim->g1 = 0x3C;
+        prim->b1 = 0x3C;
+        prim->r2 = 0;
+        prim->g2 = 0;
+        prim->b2 = 0;
+        prim->r3 = 0;
+        prim->g3 = 0;
+        prim->b3 = 0;
+        SetPolyGT4(start);
+        SetSemiTrans(start, 1);
+        AddPrim(D_800B62CC + 1022, prim++);
+        start++;
+    } while (i--);
+    D_800B63AC = (void *)start;
+}
 
 typedef struct {
     u8 pad0[0x10];
