@@ -16,7 +16,7 @@ s16 func_80074910(s32);
 s32 func_80028A48(VECTOR *a, VECTOR *b);
 void func_8004DCC4(s32 arg);
 
-void func_8005E0E8(VECTOR *a, VECTOR *b, VECTOR *c, VECTOR *d, s32 col, s32 e, s32 f);
+void func_8005E0E8();
 
 void func_8005D3DC(VECTOR *pos, SVECTOR *rot, s32 idx, s32 arg3) {
     Unk8005D3DC *q;
@@ -255,10 +255,7 @@ void func_8005DB00(s16 x, s16 z, u8 *obj, s32 type, s16 slot) {
 typedef struct {
     VECTOR pos;
     SVECTOR v[4];
-    u8 u0, v0;
-    u8 u1, v1;
-    u8 u3, v3;
-    u8 u2, v2;
+    u8 uv[4][2];
     u16 tpage;
     u16 clut;
     SVECTOR rot;
@@ -268,7 +265,8 @@ typedef struct {
     s16 pad52;
     s16 bounces;
     s16 floor;
-    s32 pad58;
+    s16 col;
+    s16 pad5A;
 } Unk8005DC4C_Piece;
 
 typedef struct {
@@ -307,14 +305,14 @@ void func_8005DC4C(void) {
             SetTransMatrix(&D_801FA428);
             D_800B61CC = RotTransPers4(&p->v[0], &p->v[1], &p->v[2], &p->v[3], &D_800B5E0C->xy0, &D_800B5E0C->xy1, &D_800B5E0C->xy3, &D_800B5E0C->xy2, &D_800B5CFC, &D_800B642C) - 0x20;
             if (D_800B61CC > 0xC8 && D_800B61CC < 0x1770 && !(D_800B642C & ~0x1FFF)) {
-                ((POLY_FT4 *)D_800B5E0C)->u0 = p->u0;
-                ((POLY_FT4 *)D_800B5E0C)->v0 = p->v0;
-                ((POLY_FT4 *)D_800B5E0C)->u1 = p->u1;
-                ((POLY_FT4 *)D_800B5E0C)->v1 = p->v1;
-                ((POLY_FT4 *)D_800B5E0C)->u3 = p->u3;
-                ((POLY_FT4 *)D_800B5E0C)->v3 = p->v3;
-                ((POLY_FT4 *)D_800B5E0C)->u2 = p->u2;
-                ((POLY_FT4 *)D_800B5E0C)->v2 = p->v2;
+                ((POLY_FT4 *)D_800B5E0C)->u0 = p->uv[0][0];
+                ((POLY_FT4 *)D_800B5E0C)->v0 = p->uv[0][1];
+                ((POLY_FT4 *)D_800B5E0C)->u1 = p->uv[1][0];
+                ((POLY_FT4 *)D_800B5E0C)->v1 = p->uv[1][1];
+                ((POLY_FT4 *)D_800B5E0C)->u3 = p->uv[2][0];
+                ((POLY_FT4 *)D_800B5E0C)->v3 = p->uv[2][1];
+                ((POLY_FT4 *)D_800B5E0C)->u2 = p->uv[3][0];
+                ((POLY_FT4 *)D_800B5E0C)->v2 = p->uv[3][1];
                 D_800B5E0C->clut = p->clut;
                 visible = -1;
                 D_800B5E0C->tpage = p->tpage;
@@ -349,7 +347,124 @@ kill:
     func_800728A4();
 }
 
-INCLUDE_ASM("asm/dh3/nonmatchings/game_5D3DC", func_8005E0E8);
+typedef struct {
+    u8 k[4];
+} Unk800B58F8;
+
+extern Unk800B58F8 D_800B58F8;
+extern u8 D_80093950[4][4];
+void func_80027A18(u8 *a, u8 *b, s16 t, u8 *out);
+extern SVECTOR D_800B66BC;
+extern VECTOR D_801F83D4;
+
+void func_8005E0E8(a, b, c, d, col, vel, timer)
+VECTOR *a;
+VECTOR *b;
+VECTOR *c;
+VECTOR *d;
+u16 col;
+SVECTOR *vel;
+s16 timer;
+{
+    VECTOR pt[9];
+    u8 uv[9][2];
+    u16 t[7];
+    Unk800B58F8 unused = D_800B58F8;
+    u16 n;
+    struct Task *task;
+    Unk8005DC4C *p;
+    s16 i;
+    s16 j;
+    u8 k;
+
+    task = func_800724C4(func_8005DC4C, 0x10, sizeof(Unk8005DC4C));
+    if (task == NULL) {
+        return;
+    }
+    p = (Unk8005DC4C *)task->vals;
+    p->timer = timer;
+    i = 6;
+    do {
+        t[i] = func_80074910(0x800) + 0x400;
+    } while (i--);
+    pt[0].vx = d->vx;
+    pt[0].vy = d->vy;
+    pt[0].vz = d->vz;
+    pt[2].vx = c->vx;
+    pt[2].vy = c->vy;
+    pt[2].vz = c->vz;
+    pt[8].vx = b->vx;
+    pt[8].vy = b->vy;
+    pt[8].vz = b->vz;
+    pt[6].vx = a->vx;
+    pt[6].vy = a->vy;
+    pt[6].vz = a->vz;
+    func_800290E4(&pt[0], &pt[2], t[0], &pt[1]);
+    func_800290E4(&pt[0], &pt[6], t[1], &pt[3]);
+    func_800290E4(&pt[2], &pt[8], t[2], &pt[5]);
+    func_800290E4(&pt[6], &pt[8], t[3], &pt[7]);
+    func_800290E4(&pt[0], &pt[8], t[4], &D_801F76D0);
+    func_800290E4(&pt[2], &pt[6], t[5], &D_801F83D4);
+    func_800290E4(&D_801F76D0, &D_801F83D4, t[6], &pt[4]);
+    n = col / sizeof(Unk8018CDD4);
+    uv[0][0] = D_8018CDD4[n].u0;
+    uv[0][1] = D_8018CDD4[n].v0;
+    uv[2][0] = D_8018CDD4[n].u1;
+    uv[2][1] = D_8018CDD4[n].v1;
+    uv[8][0] = D_8018CDD4[n].u3;
+    uv[8][1] = D_8018CDD4[n].v3;
+    uv[6][0] = D_8018CDD4[n].u2;
+    uv[6][1] = D_8018CDD4[n].v2;
+    func_80027A18(&D_8018CDD4[n].u0, &D_8018CDD4[n].u1, t[0], uv[1]);
+    func_80027A18(&D_8018CDD4[n].u0, &D_8018CDD4[n].u2, t[1], uv[3]);
+    func_80027A18(&D_8018CDD4[n].u1, &D_8018CDD4[n].u3, t[2], uv[5]);
+    func_80027A18(&D_8018CDD4[n].u2, &D_8018CDD4[n].u3, t[3], uv[7]);
+    func_80027A18(&D_8018CDD4[n].u0, &D_8018CDD4[n].u3, t[4], (u8 *)&D_800B6594);
+    func_80027A18(&D_8018CDD4[n].u1, &D_8018CDD4[n].u2, t[5], (u8 *)&D_800B66BC);
+    func_80027A18((u8 *)&D_800B6594, (u8 *)&D_800B66BC, t[6], uv[4]);
+    i = 3;
+    do {
+        D_801F76D0.vx = 0;
+        D_801F76D0.vy = 0;
+        D_801F76D0.vz = 0;
+        j = 3;
+        do {
+            k = D_80093950[i][j];
+            D_801F76D0.vx += pt[k].vx;
+            D_801F76D0.vy += pt[k].vy;
+            D_801F76D0.vz += pt[k].vz;
+        } while (j--);
+        D_801F76D0.vx /= 4;
+        D_801F76D0.vy /= 4;
+        D_801F76D0.vz /= 4;
+        ((Unk8005DC4C_Piece *)p)[i].pos.vx = D_801F76D0.vx;
+        ((Unk8005DC4C_Piece *)p)[i].pos.vy = D_801F76D0.vy;
+        ((Unk8005DC4C_Piece *)p)[i].pos.vz = D_801F76D0.vz;
+        ((Unk8005DC4C_Piece *)p)[i].floor = func_80028BF0(&D_801F76D0);
+        j = 3;
+        do {
+            k = D_80093950[i][j];
+            p->piece[i].v[j].vx = pt[k].vx - p->piece[i].pos.vx;
+            p->piece[i].v[j].vy = pt[k].vy - p->piece[i].pos.vy;
+            p->piece[i].v[j].vz = pt[k].vz - p->piece[i].pos.vz;
+            p->piece[i].uv[j][0] = uv[k][0];
+            p->piece[i].uv[j][1] = uv[k][1];
+        } while (j--);
+        p->piece[i].col = col;
+        p->piece[i].tpage = D_8018CDD4[n].tpage0;
+        p->piece[i].clut = D_8018CDD4[n].clut;
+        p->piece[i].rot.vx = 0;
+        p->piece[i].rot.vy = 0;
+        p->piece[i].rot.vz = 0;
+        p->piece[i].drx = func_80074910(0x80) - 0x40;
+        p->piece[i].dry = func_80074910(0x100) - 0x80;
+        p->piece[i].drz = func_80074910(0x80) - 0x40;
+        p->piece[i].vx = vel->vx - func_80074910(0x18);
+        p->piece[i].vy = vel->vy + func_80074910(0x20);
+        p->piece[i].vz = vel->vz - func_80074910(0x18);
+        p->piece[i].bounces = 0;
+    } while (i--);
+}
 
 INCLUDE_SDATA("asm/dh3/nonmatchings/game_5D3DC", D_800B58F8);
 
