@@ -30,7 +30,64 @@ void func_8006E984(void) {
     func_8001F86C();
 }
 
-INCLUDE_ASM("asm/dh3/nonmatchings/game_6E984", func_8006E9EC);
+typedef struct {
+    SVECTOR *v[4];
+    u16 tex;
+    u16 flags;
+} Unk8006E9EC_Face;
+
+typedef struct {
+    Unk8006E9EC_Face *faces;
+    s32 unk4;
+    s32 unk8;
+} Unk8006E9EC_Cell;
+
+extern Unk800B62C4 *D_800B6474;
+void func_8005E0E8(VECTOR *a, VECTOR *b, VECTOR *c, VECTOR *d, s32 col, SVECTOR *e, s32 f);
+
+void func_8006E9EC(VECTOR *pos, SVECTOR *ofs) {
+    Unk8006E9EC_Cell *cell;
+    Unk8006E9EC_Face *f;
+    VECTOR a;
+    VECTOR b;
+    VECTOR c;
+    VECTOR d;
+    s32 x = pos->vx >> 9;
+    s32 z = pos->vz >> 9;
+    s16 n;
+
+    D_800B6474 = &D_800B62C4[(((u32)x >> 3) & 0x3F) + ((z & 0x3F8) << 3)];
+    cell = &((Unk8006E9EC_Cell *)D_800B6474->block)[(z & 7) * 8 + (x & 7)];
+    if (D_800B6474->pad7 == 0) {
+        return;
+    }
+    f = cell->faces;
+    if (f == NULL) {
+        return;
+    }
+    n = 0;
+    do {
+        n++;
+    } while (!(f++->flags & 0x80));
+    if (n < 2) {
+        return;
+    }
+    n = func_80074910(n);
+    f = &cell->faces[n];
+    a.vx = f->v[0]->vx + (pos->vx & ~0xFFF);
+    a.vy = f->v[0]->vy + (pos->vy & ~0xFFF);
+    a.vz = f->v[0]->vz + (pos->vz & ~0xFFF);
+    b.vx = f->v[1]->vx + (pos->vx & ~0xFFF);
+    b.vy = f->v[1]->vy + (pos->vy & ~0xFFF);
+    b.vz = f->v[1]->vz + (pos->vz & ~0xFFF);
+    c.vx = f->v[2]->vx + (pos->vx & ~0xFFF);
+    c.vy = f->v[2]->vy + (pos->vy & ~0xFFF);
+    c.vz = f->v[2]->vz + (pos->vz & ~0xFFF);
+    d.vx = f->v[3]->vx + (pos->vx & ~0xFFF);
+    d.vy = f->v[3]->vy + (pos->vy & ~0xFFF);
+    d.vz = f->v[3]->vz + (pos->vz & ~0xFFF);
+    func_8005E0E8(&a, &b, &c, &d, f->tex, ofs, -0x10);
+}
 
 void func_8006EC34(s16 shade) {
     TILE *t = D_800B63AC;
