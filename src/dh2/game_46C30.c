@@ -2380,7 +2380,55 @@ s32 func_8004E6D8(SVECTOR *a, SVECTOR *b, SVECTOR *c) {
     return (by - a->vy) * (c->vx - bx) > (bx - a->vx) * (c->vy - by);
 }
 
-INCLUDE_ASM("asm/dh2/nonmatchings/game_46C30", func_8004E720);
+void func_8004E720(SVECTOR *a, SVECTOR *b, SVECTOR *c, DVECTOR *out0, DVECTOR *out1, DVECTOR *out2, DVECTOR *out3) {
+    SVECTOR p0;
+    SVECTOR p1;
+    VECTOR va;
+    VECTOR vb;
+    s32 x0, y0, x1, y1;
+    s32 wx, wy;
+    s16 dx;
+    s16 dy;
+    s16 len;
+    s16 d;
+
+    RotTrans(a, &va, &D_800B7198);
+    d = func_80025634(a, b) >> 2;
+    if ((D_800B7198 & -0x2000) || va.vz < 8 || func_80025B40(va.vx) > va.vz) {
+        D_800B7198 = -0x2000;
+        return;
+    }
+    RotTrans(c, &vb, &D_800B7198);
+    if ((D_800B7198 & -0x2000) || vb.vz < 8 || func_80025B40(vb.vx) > vb.vz) {
+        D_800B7198 = -0x2000;
+        return;
+    }
+    x0 = D_800B71C0 * va.vx / va.vz;
+    y0 = D_800B71C0 * va.vy / va.vz;
+    x1 = D_800B71C0 * vb.vx / vb.vz;
+    y1 = D_800B71C0 * vb.vy / vb.vz;
+    dx = vb.vx - va.vx;
+    dy = vb.vy - va.vy;
+    D_800B6F30 = va.vz >> 2;
+    p0.vx = x0 + D_800B70E8 / 2;
+    p0.vy = y0 + D_800B71C8 / 2;
+    p1.vx = x1 + D_800B70E8 / 2;
+    p1.vy = y1 + D_800B71C8 / 2;
+    len = SquareRoot0(dx * dx + dy * dy);
+    if (len == 0) {
+        return;
+    }
+    wx = dx * D_800B71C0 * d / (len * D_800B6F30);
+    wy = dy * D_800B71C0 * d / (len * D_800B6F30);
+    out0->vx = wy + p1.vx;
+    out0->vy = p1.vy - wx;
+    out1->vx = p1.vx - wy;
+    out1->vy = wx + p1.vy;
+    out2->vx = p0.vx - wy;
+    out2->vy = wx + p0.vy;
+    out3->vx = wy + p0.vx;
+    out3->vy = p0.vy - wx;
+}
 
 extern SVECTOR D_801F6C8C[4];
 extern u16 D_800B6D20;
