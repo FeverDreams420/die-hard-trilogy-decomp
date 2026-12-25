@@ -1,4 +1,6 @@
 #include "common.h"
+#include "psyq/libgpu.h"
+#include "psyq/libgte.h"
 #include "task.h"
 #include "dh2/dh2.h"
 #include "dh2/unk_801F7548.h"
@@ -7,10 +9,6 @@
 
 extern Unk8003BA6C_Task *func_8007307C(void (*fn)(), s16 flags, s16 size);
 
-INCLUDE_ASM("asm/dh2/nonmatchings/game_6BAC0", func_8006BAC0);
-
-INCLUDE_ASM("asm/dh2/nonmatchings/game_6BAC0", func_8006BC98);
-
 typedef struct {
     s16 unk0;
     s16 unk2;
@@ -18,6 +16,26 @@ typedef struct {
     s16 unk6;
     s16 unk8;
 } Unk8006C1B4;
+
+s16 func_8006BAC0(u8 *uv, s16 x, s16 y, s16 u) {
+    Unk8006C1B4 *p = (Unk8006C1B4 *)D_800B6DE0->vals;
+    s16 dx = x - p->unk6;
+    s16 dy = y - p->unk8;
+    s32 xx = dx * dx;
+    s32 yy = dy * dy;
+    s16 d = SquareRoot0(xx + yy);
+    s16 k;
+
+    if (d == 0) {
+        return 0;
+    }
+    k = (d * 18 + p->unk0) & 0xFFF;
+    uv[0] = dx * (s16)((d * 4096 - D_800982E4[k] * 8) >> 12) / d - u + p->unk6;
+    uv[1] = dy * (s16)((d * 4096 - D_800982E4[k] * 5) >> 12) / d + p->unk8;
+    return SquareRoot0(xx + (yy * 8000 >> 12));
+}
+
+INCLUDE_ASM("asm/dh2/nonmatchings/game_6BAC0", func_8006BC98);
 
 void func_8006BC98(void);
 
