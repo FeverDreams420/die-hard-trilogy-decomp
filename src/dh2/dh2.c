@@ -1805,7 +1805,67 @@ void func_80029334(Unk8002B728_Face *f) {
     }
 }
 
-INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_80029558);
+extern void SetPolyGT4(void *p);
+
+void func_80029558(Unk8002B728_Face *f) {
+    POLY_GT4 *prim = (POLY_GT4 *)D_800B7140;
+    u16 *tex;
+    s16 c;
+
+    if ((u8 *)prim - D_800B70A8 > 0xD7D7) {
+        if (RotNclip4(f->v[3], f->v[2], f->v[1], f->v[0], &prim->x0, &prim->x1, &prim->x3, &prim->x2, &D_800B6A90, &D_800B6F30, &D_800B7198) > 0 && !(D_800B7198 & ~0x1FFF) && D_800B6F30 >= 0x80 && D_800B6F30 <= 6000) {
+            tex = (u16 *)((u8 *)D_8015EB78 + f->tex);
+            *(u16 *)&prim->u0 = tex[0];
+            *(u32 *)&prim->u1 = *(u32 *)(tex + 2);
+            *(u16 *)&prim->u2 = tex[4];
+            *(u16 *)&prim->u3 = tex[6];
+            prim->clut = tex[(f->clut >> 8) + 22];
+            SetPolyGT4(prim);
+            c = f->v[0]->pad;
+            if (c < 0x80) {
+                prim->r2 = (D_800982E4[(D_800B6CC8 << 6) & 0xFFF] >> 7) + 0x40;
+                prim->g2 = c;
+                prim->b2 = c;
+            } else {
+                prim->r2 = c;
+                prim->g2 = c;
+                prim->b2 = c;
+            }
+            c = f->v[1]->pad;
+            if (c < 0x80) {
+                prim->r3 = (D_800982E4[(D_800B6CC8 << 5) & 0xFFF] >> 7) + 0x40;
+                prim->g3 = c;
+                prim->b3 = c;
+            } else {
+                prim->r3 = c;
+                prim->g3 = c;
+                prim->b3 = c;
+            }
+            c = f->v[2]->pad;
+            if (c < 0x80) {
+                prim->r1 = (D_800982E4[(D_800B6CC8 << 4) & 0xFFF] >> 7) + 0x40;
+                prim->g1 = c;
+                prim->b1 = c;
+            } else {
+                prim->r1 = c;
+                prim->g1 = c;
+                prim->b1 = c;
+            }
+            c = f->v[3]->pad;
+            if (c < 0x80) {
+                prim->r0 = (D_800982E4[(D_800B6CC8 << 3) & 0xFFF] >> 7) + 0x40;
+                prim->g0 = c;
+                prim->b0 = c;
+            } else {
+                prim->r0 = c;
+                prim->g0 = c;
+                prim->b0 = c;
+            }
+            AddPrim(D_800B7018 + (D_800B6F30 >> 3), prim++);
+            D_800B7140 = (PackedFT4 *)prim;
+        }
+    }
+}
 
 void func_80029868(Unk8002B728_Face *f) {
     PackedFT4 *prim;
@@ -2599,7 +2659,6 @@ void func_8002DF34(Unk8002B728_Face *f) {
     }
 }
 
-extern void SetPolyGT4(void *p);
 
 void func_8002E2A8(Unk8002B728_Face *f) {
     PackedGT4 *prim = D_800B7140;
