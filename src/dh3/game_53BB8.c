@@ -1005,7 +1005,79 @@ void func_8005727C(Unk8005727C_Obj *o) {
                 ((D_80094174[o->unk20 & 0x7FF] * (o->unk30 >> 12)) >> 12);
 }
 
-INCLUDE_ASM("asm/dh3/nonmatchings/game_53BB8", func_80057400);
+typedef struct {
+    u8 pad0[0x10];
+    VECTOR pos;
+    s16 rotX;
+    s16 rotY;
+    u8 pad24[8];
+    s32 unk2C;
+    u8 pad30[0x20];
+    s16 velX;
+    s16 unk52;
+    s16 velZ;
+    u8 pad56[0x1E];
+    s16 unk74;
+    u8 pad76[0x12];
+    s16 unk88;
+    s16 velY;
+    s16 spin;
+    u8 pad8E[0x2E];
+    s16 unkBC;
+} Unk80057400;
+
+void func_80057400(void) {
+    Unk80057400 *p = (Unk80057400 *)D_800B604C->vals;
+    VECTOR unused;
+
+    p->unk88++;
+    func_80057064((void *)p);
+    func_800576E8(p);
+    p->pos.vy += p->velY * D_800B56A2;
+    p->velY -= D_800B56A2 * 2;
+    if (p->velY < 0 && p->pos.vy < (s16)func_80028BF0(&p->pos) + (p->unk2C >> 12)) {
+        p->pos.vy = (s16)func_80028BF0(&p->pos) + 200;
+        p->velY = -p->velY / 2;
+        if (p->spin == 0) {
+            p->unk74 = 0x40;
+            p->velY = 0x100;
+            p->rotX = 0x800;
+            func_80054CE4(p->unkBC);
+            p->unkBC = -1;
+            D_800B6454--;
+            D_800B604C->func = func_800570F4;
+        } else {
+            p->velX = 0;
+            p->velZ = 0;
+            p->rotX = 0x800;
+            p->spin = -p->spin / 4;
+        }
+    }
+    if (func_80028A48(&p->pos, &D_801981F4) > 0x3000) {
+        if (D_800B604C->unk2C++ > 2) {
+            func_80054CE4(p->unkBC);
+            p->unkBC = -1;
+            D_800B6454--;
+            D_800B604C->func = func_80054D3C;
+        }
+        return;
+    }
+    D_800B604C->unk2C = 0;
+    if ((s16)func_80056F30()) {
+        func_8005648C(D_800B61F4, (void *)p);
+        func_80054CE4(p->unkBC);
+        p->unkBC = -1;
+        D_800B6454--;
+        return;
+    }
+    if (func_800564EC(D_800B61F4, p)) {
+        func_800570A8(p);
+    }
+    p->pos.vx += p->velX * D_800B56A2;
+    p->pos.vz += p->velZ * D_800B56A2;
+    p->rotY += 0x40;
+    p->rotX -= p->spin;
+}
 
 typedef struct {
     u8 pad0[0x10];
