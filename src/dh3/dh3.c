@@ -466,7 +466,56 @@ void func_8001F490(void) {
     }
 }
 
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_8001F55C);
+typedef struct {
+    s16 ang;
+    s16 dx;
+    s16 dz;
+} RingCell;
+
+extern RingCell D_80087B04[];
+extern s16 D_80090DD4[][32];
+extern u16 D_80087AC8[];
+
+void func_8001F55C(void) {
+    s32 cellX = D_801981F4.vx >> 12;
+    s32 cellZ = D_801981F4.vz >> 12;
+    s16 count = func_80071B7C(0, 7, D_800B61A4->unk6);
+    s16 i;
+    s16 lo;
+    s16 hi;
+    s16 k;
+    Unk800B62C4 *cell;
+    s32 x;
+    s32 z;
+
+    D_801F76D0.vx = D_801981F4.vx & ~0xFFF;
+    D_801F76D0.vy = 0;
+    D_801F76D0.vz = D_801981F4.vz & ~0xFFF;
+    for (i = 1; i < count; i++) {
+        hi = (D_800B6126 & 0xFFF) + D_80087AC8[i];
+        lo = (D_800B6126 & 0xFFF) - D_80087AC8[i];
+        if (lo < 0) {
+            lo += 0x1000;
+            hi += 0x1000;
+        }
+        k = D_80090DD4[i][lo / 128];
+        while (D_80087B04[k].ang < lo) {
+            k++;
+        }
+        for (; D_80087B04[k].ang <= hi; k++) {
+            if ((u32)((u8 *)D_800B5E0C - D_800B5D6C) > 0x122EF) {
+                return;
+            }
+            x = cellX + D_80087B04[k].dx;
+            z = cellZ + D_80087B04[k].dz;
+            D_801F76D0.vx = (D_801981F4.vx & ~0xFFF) + (D_80087B04[k].dx << 12);
+            D_801F76D0.vz = (D_801981F4.vz & ~0xFFF) + (D_80087B04[k].dz << 12);
+            D_801F76D0.vy = 0;
+            cell = &D_800B62C4[(x & 0x3F) + ((z & 0x7F) << 6)];
+            func_80021704(cell->unk6, (s32)cell->block, &D_801F76D0, i);
+        }
+    }
+}
 
 extern SVECTOR D_800B6124;
 extern s16 D_800B56A0;
@@ -549,14 +598,7 @@ void func_8004DD0C(s16 x, s16 z, void *arg);
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_8001FAF4);
 #else
-typedef struct {
-    s16 ang;
-    s16 dx;
-    s16 dz;
-} RingCell;
 
-extern RingCell D_80087B04[];
-extern s16 D_80090DD4[][32];
 extern Unk80030328_Face *(*D_80091FDC[])();
 extern Unk80030328_Face *(*D_80092164[])();
 extern s32 D_800B6244;
