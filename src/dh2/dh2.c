@@ -122,8 +122,6 @@ void func_80031FB4();
 void func_80031F90();
 MATRIX *func_80027674(SVECTOR *rot, MATRIX *m);
 
-INCLUDE_RODATA("asm/dh2/nonmatchings/dh2", D_800880E0);
-
 extern s16 D_800BD994[];
 extern s16 D_80169F98[];
 
@@ -1155,7 +1153,92 @@ void func_80025E38(void) {
     } while (i--);
 }
 
-INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_80025EC4);
+typedef struct {
+    s16 unk0;
+    s16 pages;
+    s16 row;
+} Unk80025EC4;
+
+extern RECT D_800B6230;
+extern s16 D_8009357C[];
+extern s16 D_800935AC[];
+extern s16 D_800935BC[];
+extern unsigned short D_801F9DCC[];
+extern s16 D_800B7348;
+void func_800269D8(unsigned short *src, s16 t, u8 r, u8 g, u8 b, s16 flag);
+
+void func_80025EC4(void) {
+    Unk80025EC4 *d = (Unk80025EC4 *)D_800B6DE0->vals;
+    s16 unused[10] = {32, 33, 34, 35, 40, 41, 32, 42, 52};
+    void *rows = func_80072768(D_800B6BC8, 7);
+    RECT r = D_800B6230;
+    s16 *fade = D_800935AC;
+    s16 x0 = 0x300;
+    s16 y0 = 0x100;
+    s16 i;
+    s16 j;
+    s16 x;
+    s16 y;
+    s16 flag;
+    s16 t;
+    unsigned short *data;
+
+    if (D_8009357C[D_800B7430] != 0) {
+        fade = D_800935BC;
+    }
+    DrawSync(0);
+    if (d->row < func_80072780(D_800B6BC8, 6) >> 5) {
+        i = 14;
+        do {
+            data = (unsigned short *)func_80024F4C((s32)func_80072768(D_800B6BC8, 6), d->row << 5);
+            if (d->row >= func_80072780(D_800B6BC8, 6) >> 5) {
+                return;
+            }
+            j = 0;
+            flag = 0;
+            for (x = 16; x < 0x90; x += 16) {
+                if (fade[j] < 0) {
+                    func_800269D8(data, -fade[j], 0xFF, 0xFF, 0xFF, flag);
+                } else {
+                    func_800269D8(data, fade[j], D_800B63B4, D_800B63B6, D_800B63B8, flag);
+                }
+                r.x = x0 + x;
+                r.y = y = y0 + d->row;
+                if (y >= 0x200) {
+                    r.x = x0;
+                    t = y0 - 0x200;
+                    r.y = y + t + x - 16;
+                }
+                LoadImage(&r, (unsigned long *)D_801F9DCC);
+                j++;
+            }
+            d->row++;
+        } while (i--);
+    } else if (d->pages != 0) {
+        s16 px;
+        s16 py;
+        unsigned long *img;
+
+        px = (D_800B7348 - d->pages--) * 0x40 + 0x400;
+        if (px >= 0x400) {
+            px -= 0x400;
+            py = 0x100;
+        } else {
+            py = 0;
+        }
+        img = (unsigned long *)func_80024F4C((s32)func_80072768(D_800B6BC8, 0), d->pages << 15);
+        DrawSync(0);
+        LoadTPage(img, 0, 0, px, py, 0x100, 0x100);
+        DrawSync(0);
+    } else {
+        func_80072768(D_800B6BC8, 0);
+        if (D_800B6DE0->func == D_800B7350) {
+            TRAP();
+        } else {
+            D_800B6DE0->func = D_800B6DE0->saved;
+        }
+    }
+}
 
 void func_8002625C(void) {
     Unk8015EB78 *t;
