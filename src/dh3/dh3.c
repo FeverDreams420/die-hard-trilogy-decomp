@@ -3990,7 +3990,22 @@ s16 func_80028BB8(VECTOR *v) {
     return D_800B62C4[((v->vx >> 12) & 0x3F) + ((v->vz >> 6) & 0x1FC0)].unk6;
 }
 
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_80028BF0);
+s32 func_80028BF0(void *p) {
+    VECTOR *v = p;
+    s32 px = v->vx;
+    s32 pz = v->vz;
+    s32 x = (px & 0xFFF) >> 8;
+    s32 z = (pz & 0xFFF) >> 8;
+    Unk800B62C4_Cell *c = &D_800B62C4[((px >> 12) & 0x3F) + ((pz >> 6) & 0x1FC0)].block->cells[x + z * 16];
+    s16 a;
+    s16 b;
+
+    x = px & 0xFF;
+    z = pz & 0xFF;
+    a = ((0x100 - x) * c->h0 + x * c->h1) >> 8;
+    b = ((0x100 - x) * c->h3 + x * c->h2) >> 8;
+    return (s16)(((0x100 - z) * a + z * b) >> 8);
+}
 
 s32 func_80028CEC(s32 x) {
     if (x < 0) {
