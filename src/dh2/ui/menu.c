@@ -293,7 +293,157 @@ void func_8006CB88(Unk8006CB88 *d) {
     }
 }
 
-INCLUDE_ASM("asm/dh2/nonmatchings/ui/menu", func_8006CD80);
+typedef struct {
+    s16 x;
+    s16 y;
+    s16 sx;
+    s16 sy;
+    char *title;
+    s16 unkC;
+    struct {
+        char *text;
+        s32 type;
+        s32 unk8;
+        s32 unkC;
+        s32 value;
+    } items[5];
+} Unk8006CD80_Page;
+
+typedef struct {
+    u8 pad0[0x1C];
+    Unk8006CD80_Page *page;
+    s16 flash[7];
+    s16 state[7];
+    u8 pad3C[4];
+    s16 scale;
+} Unk8006CD80;
+
+extern Color4 D_800B676C;
+extern Color4 D_800B6770;
+extern Color4 D_800B6774;
+extern s16 D_800B67D8;
+extern s16 D_800B67DA;
+extern u8 D_800B6404[];
+extern char D_800B6384[];
+extern s16 func_80076478(s32 x, s32 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
+void func_80076DD8(s16 x, s16 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
+
+s32 func_8006CD80(t, shadow)
+    Unk8006CD80 *t;
+    s16 shadow;
+{
+    Unk8006CD80_Page *page = t->page;
+    s16 y = page->y;
+    s16 x = page->x;
+    Color4 a = D_800B676C;
+    Color4 b = D_800B6770;
+    Color4 c = D_800B6774;
+    Color4 l0;
+    Color4 l1;
+    s16 i;
+    u8 *c0;
+    u8 *c1;
+    s16 sx;
+    s16 sy;
+
+    i = 0;
+    sx = D_800982E4[t->scale] * 3 >> 2;
+    func_80076478(D_800B70E8 >> 1, y, func_80078980(page->title), sx, 0x600, a.c, c.c);
+    if (shadow) {
+        D_800B67D8 = 2;
+        func_80076DD8((D_800B70E8 >> 1) + 6, y + 3, func_80078980(page->title), sx, 0x600, D_800B6404, D_800B6404);
+    }
+    y += 0x2C;
+    while (page->items[i].text != NULL) {
+        switch (t->state[i]) {
+        case 0:
+            c0 = c1 = b.c;
+            break;
+        case 2:
+            t->state[i] = 1;
+        case 1:
+            c0 = a.c;
+            c1 = c.c;
+            break;
+        }
+        l0.c[0] = func_80072734(c0[0], 0xFF, t->flash[i]);
+        l0.c[1] = func_80072734(c0[1], 0xFF, t->flash[i]);
+        l0.c[2] = func_80072734(c0[2], 0xFF, t->flash[i]);
+        l1.c[0] = func_80072734(c1[0], 0xFF, t->flash[i]);
+        l1.c[1] = func_80072734(c1[1], 0xFF, t->flash[i]);
+        l1.c[2] = func_80072734(c1[2], 0xFF, t->flash[i]);
+        if (t->flash[i] > 0) {
+            t->flash[i] -= 0x400;
+        } else {
+            t->flash[i] = 0;
+        }
+        if (page->items[i].type == -3) {
+            sx = D_800982E4[t->scale] * page->sx >> 12;
+            sy = page->sy;
+            D_800B67DA = page->unkC;
+            func_80076478(x, y, func_80078980(page->items[i].text), sx, sy, l0.c, l1.c);
+            D_800B67DA = page->unkC;
+            func_80076478(0x128, y, func_80078980(D_800B6384), sx, sy, l0.c, l1.c);
+            if (shadow) {
+                D_800B67D8 = 2;
+                D_800B67DA = page->unkC;
+                func_80076DD8(x + 6, y + 3, func_80078980(page->items[i].text), sx, sy, D_800B6404, D_800B6404);
+                D_800B67D8 = 2;
+                D_800B67DA = page->unkC;
+                func_80076DD8(0x128, y + 3, func_80078980(D_800B6384), sx, sy, D_800B6404, D_800B6404);
+            }
+        } else if (page->items[i].type == -1) {
+            sx = D_800982E4[t->scale] * page->sx >> 12;
+            sy = page->sy;
+            *func_8007891C(func_80078980(page->items[i].text)) = D_800B7370->unk1780 + '1';
+            func_80076478(x, y, func_80078980(page->items[i].text), sx, sy, l0.c, l1.c);
+            if (shadow) {
+                D_800B67D8 = 2;
+                func_80076DD8(x + 6, y + 3, func_80078980(page->items[i].text), sx, sy, D_800B6404, D_800B6404);
+            }
+        } else if (page->items[i].type == -2) {
+            sx = D_800982E4[t->scale] * page->sx >> 12;
+            sy = page->sy;
+            D_800B67DA = -1;
+            func_80076478(x, y, func_80078980(page->items[i].text), sx, sy, l0.c, l1.c);
+            if (shadow) {
+                D_800B67D8 = 2;
+                D_800B67DA = -1;
+                func_80076DD8(x + 6, y + 3, func_80078980(page->items[i].text), sx, sy, D_800B6404, D_800B6404);
+            }
+            func_8006C9F4(page->items[i].value, y);
+        } else if (page->items[i].type == 0) {
+            sx = D_800982E4[t->scale] * page->sx >> 12;
+            sy = page->sy;
+            D_800B67DA = -1;
+            func_80076478(x, y, func_80078980(page->items[i].text), sx, sy, l0.c, l1.c);
+            if (shadow) {
+                D_800B67D8 = 2;
+                D_800B67DA = -1;
+                func_80076DD8(x + 6, y + 3, func_80078980(page->items[i].text), sx, sy, D_800B6404, D_800B6404);
+            }
+            func_8006C730(page->items[i].value, y);
+        } else {
+            sx = D_800982E4[t->scale] * page->sx >> 12;
+            sy = page->sy;
+            D_800B67DA = page->unkC;
+            func_80076478(x, y, func_80078980(page->items[i].text), sx, sy, l0.c, l1.c);
+            if (shadow) {
+                D_800B67D8 = 2;
+                D_800B67DA = page->unkC;
+                func_80076DD8(x + 6, y + 3, func_80078980(page->items[i].text), sx, sy, D_800B6404, D_800B6404);
+            }
+        }
+        i++;
+        y += (page->sy * 15 >> 9) + 1;
+    }
+    if (t->scale < 0x400) {
+        t->scale += 0x100;
+    } else {
+        t->scale = 0x400;
+    }
+    return y;
+}
 
 typedef struct {
     s16 buf;
@@ -428,7 +578,7 @@ s16 c;
 }
 
 s16 func_8006DE18(void);
-s32 func_8006CD80(void *p, s32 a);
+
 
 void func_8006DC08(void) {
     void *p = D_800B6DE0->vals;
