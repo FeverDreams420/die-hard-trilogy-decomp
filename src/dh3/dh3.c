@@ -8086,7 +8086,89 @@ void func_8003B978(u8 *top, u8 *bottom) {
     D_800B5EF4 = func_8002881C(D_800B5EF4, 0x1000, D_800B56A2);
 }
 
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_8003BB68);
+typedef struct {
+    SVECTOR rot;
+    u8 pad8[0x200];
+    SVECTOR v[2];
+} Unk8003BB68;
+
+extern u8 D_800B60BC[];
+extern u8 D_800B63FC[];
+extern SVECTOR D_800923F0[];
+extern s16 D_800B6084;
+
+void func_8003BB68(void) {
+    Unk8003BB68 *d = (Unk8003BB68 *)D_800B604C->vals;
+    POLY_G4 *prim = D_800B63AC;
+    DVECTOR a;
+    DVECTOR b;
+    s16 i;
+    s32 first;
+    s32 dx;
+
+    func_8003B978(D_800B63FC, D_800B60BC);
+    D_800B61BC[0] = (D_800B63FC[0] + D_800B60BC[0]) >> 1;
+    D_800B61BC[1] = (D_800B63FC[1] + D_800B60BC[1]) >> 1;
+    D_800B61BC[2] = (D_800B63FC[2] + D_800B60BC[2]) >> 1;
+    d->rot.vy = D_800B6126;
+    func_8002CA84(&d->rot, &D_801FA428);
+    i = 1;
+    first = 0;
+    do {
+        ApplyMatrix(&D_801FA428, &D_800923F0[i + first], &D_801CA274);
+        d->v[i].vx = D_801CA274.vx;
+        d->v[i].vy = D_801CA274.vy;
+        d->v[i].vz = D_801CA274.vz;
+    } while (i--);
+    func_80084978(&D_801FA428, &D_80091BA8);
+    SetRotMatrix(&D_801981D4);
+    SetTransMatrix(&D_801FA428);
+    RotTransPers(&d->v[0], (s32 *)&a, &D_800B5CFC, &D_800B642C);
+    RotTransPers(&d->v[1], (s32 *)&b, &D_800B5CFC, &D_800B642C);
+    dx = b.vx - a.vx;
+    if (ABS(dx) < 40) {
+        prim->y1 = prim->y0 = D_800B645C;
+    } else {
+        prim->y0 = -a.vx * (b.vy - a.vy) / dx + a.vy;
+        prim->y1 = (D_800B636C - a.vx) * (b.vy - a.vy) / (b.vx - a.vx) + a.vy;
+    }
+    prim->x0 = 0;
+    prim->x1 = D_800B636C;
+    prim->x2 = 0;
+    prim->y2 = 0;
+    prim->x3 = D_800B636C;
+    prim->y3 = 0;
+    D_800B6084 = (prim->y1 + prim->y2) >> 1;
+    D_800B5CFC = prim->y1 * 34;
+    if (D_800B5CFC > 0x1000) {
+        D_800B5CFC = 0x1000;
+    }
+    if (D_800B5CFC < 0) {
+        D_800B5CFC = 0;
+    }
+    prim->r3 = func_80071B7C(D_800B60BC[0], D_800B63FC[0], D_800B5CFC);
+    prim->g3 = func_80071B7C(D_800B60BC[1], D_800B63FC[1], D_800B5CFC);
+    prim->b3 = func_80071B7C(D_800B60BC[2], D_800B63FC[2], D_800B5CFC);
+    D_800B5CFC = prim->y0 * 34;
+    if (D_800B5CFC > 0x1000) {
+        D_800B5CFC = 0x1000;
+    }
+    if (D_800B5CFC < 0) {
+        D_800B5CFC = 0;
+    }
+    prim->r2 = func_80071B7C(D_800B60BC[0], D_800B63FC[0], D_800B5CFC);
+    prim->g2 = func_80071B7C(D_800B60BC[1], D_800B63FC[1], D_800B5CFC);
+    prim->b2 = func_80071B7C(D_800B60BC[2], D_800B63FC[2], D_800B5CFC);
+    prim->r1 = D_800B60BC[0];
+    prim->g1 = D_800B60BC[1];
+    prim->b1 = D_800B60BC[2];
+    prim->r0 = D_800B60BC[0];
+    prim->g0 = D_800B60BC[1];
+    prim->b0 = D_800B60BC[2];
+    SetPolyG4(prim);
+    AddPrim(D_800B62CC + 0x3FF, prim++);
+    D_800B63AC = prim;
+}
 
 typedef struct {
     u32 uv0;
