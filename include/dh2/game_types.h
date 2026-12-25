@@ -194,7 +194,9 @@ typedef struct {
 } Unk8015EB3C;
 
 typedef struct {
-    u8 pad0[8];
+    u8 pad0[4];
+    s16 count;
+    u8 pad6[2];
     Unk80020030_Prim prims[1];
 } Unk8005D608;
 

@@ -4838,10 +4838,6 @@ void func_800318D4(Unk80030328_Face *f) {
     }
 }
 
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_80031A00);
-
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_80031D38);
-
 typedef struct {
     u32 uv0;
     u32 uv1;
@@ -4851,6 +4847,10 @@ typedef struct {
     u32 uv1c;
     u8 pad14[0x14];
 } TexWords;
+
+INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_80031A00);
+
+INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_80031D38);
 
 extern s16 D_800B5DE4;
 

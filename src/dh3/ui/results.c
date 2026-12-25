@@ -64,8 +64,6 @@ INCLUDE_SDATA("asm/dh3/nonmatchings/ui/results", D_800B5970);
 
 INCLUDE_SDATA("asm/dh3/nonmatchings/ui/results", D_800B5974);
 
-INCLUDE_ASM("asm/dh3/nonmatchings/ui/results", func_80063DC0);
-
 typedef struct {
     u8 pad0[0x30];
 } Unk800640A8_Anim;
@@ -85,6 +83,65 @@ typedef struct {
     s16 unk26A;
     s16 unk26C[6];
 } Unk800640A8;
+
+void func_80063DC0(void) {
+    Unk800640A8 *d = (Unk800640A8 *)D_800B604C->vals;
+    s16 scale = 0;
+    s16 t = 0;
+    s16 alive = 0;
+    s16 i = 3;
+    VECTOR v;
+
+    do {
+        if (d->state[i] != 5) {
+            alive = -1;
+            switch (d->state[i]) {
+            case 0:
+                t = d->unk240[i] += 0x50;
+                scale = func_80071B7C(0, 0xFE5, t);
+                if (d->unk240[i] > 0x1000) {
+                    d->state[i] = 2;
+                    if (d->unk26C[i] == 0) {
+                        func_80048C14(&d->anim[i], 14, 0, 0x52, 8);
+                    } else if (d->unk26C[i] == 1) {
+                        func_80048C14(&d->anim[i], 16, 0, 0x52, 8);
+                    } else if (d->unk26C[i] == 2) {
+                        func_80048C14(&d->anim[i], 15, 0, 0x52, 8);
+                    }
+                }
+                break;
+            case 2:
+                t = 0x1000;
+                scale = 0x1000;
+                break;
+            case 3:
+                t = 0x1000;
+                if (d->unk60[i].vy != 0) {
+                    d->rot[i].vx += 0;
+                    d->rot[i].vy += 0x5A;
+                    d->rot[i].vz += 0x46;
+                    d->pos[i].vx += d->unk60[i].vx;
+                    d->pos[i].vy += d->unk60[i].vy;
+                    d->pos[i].vz += d->unk60[i].vz;
+                }
+                scale = 0x1000;
+                break;
+            case 4:
+                t = d->unk240[i] += 0x50;
+                func_80071B7C(0x1000, 0, t * 2 - 0x2000);
+                scale = 0;
+                d->state[i] = 5;
+                break;
+            }
+            func_800290E4(&d->out[i], &d->pos[i], t, &v);
+            func_80048E70(&v, &d->rot[i], scale, 1, &d->anim[i]);
+            func_80048D54(&d->anim[i]);
+        }
+    } while (i--);
+    if (alive == 0) {
+        func_800728A4();
+    }
+}
 
 extern SVECTOR D_800B5960;
 
@@ -1009,6 +1066,27 @@ void func_8006661C(VECTOR *pos) {
     }
 }
 
+typedef struct {
+    s16 unk0;
+    s16 unk2;
+    s16 unk4;
+    s16 unk6;
+    s16 unk8;
+    s16 padA;
+    u32 unkC;
+    union {
+        s32 any;
+        struct {
+            s16 pan;
+            s16 vol;
+        } d;
+    } fade;
+    s16 bend;
+    s16 unk16;
+    u8 pad18[0xC];
+    s32 unk24;
+} Unk801DA6D0;
+
 INCLUDE_ASM("asm/dh3/nonmatchings/ui/results", func_80066730);
 
 void func_800669C0(Unk800B659C *obj, s16 side) {
@@ -1107,27 +1185,6 @@ void func_80066D18(s16 id) {
     D_8018CC68.unk8 = id;
     func_800691E8(&D_8018CC68, (s32)func_8006902C);
 }
-
-typedef struct {
-    s16 unk0;
-    s16 unk2;
-    s16 unk4;
-    s16 unk6;
-    s16 unk8;
-    s16 padA;
-    u32 unkC;
-    union {
-        s32 any;
-        struct {
-            s16 pan;
-            s16 vol;
-        } d;
-    } fade;
-    s16 bend;
-    s16 unk16;
-    u8 pad18[0xC];
-    s32 unk24;
-} Unk801DA6D0;
 
 extern Unk801DA6D0 D_801DA6D0[];
 

@@ -430,13 +430,16 @@ typedef struct {
 
 typedef struct {
     SVECTOR *v[4];
-    u8 pad10[4];
+    u8 pad10[2];
+    u16 pad12;
     s32 unk14;
     s32 unk18;
 } Unk8005F7EC_Prim;
 
 typedef struct {
-    u8 pad0[8];
+    u8 pad0[4];
+    s16 count;
+    u8 pad6[2];
     Unk8005F7EC_Prim prims[1];
 } Unk8005F7EC;
 
