@@ -3951,7 +3951,44 @@ void func_8002EDE4(Unk80030328_Face *f) {
 
 INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_8002F038);
 
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_8002F748);
+void func_8002F748(Unk80030328_Face *f) {
+    u8 unused[8];
+    s16 sxy[2];
+    Unk8002EDE4_Prim *p;
+    u16 *tex;
+    s32 x, y, a, b;
+
+    D_800B61CC = RotTransPers(f->v[0], (s32 *)sxy, &D_800B5CFC, &D_800B642C);
+    if (D_800B61CC <= 0x40) {
+        return;
+    }
+    D_800B61CC -= 0x40;
+    if (D_800B64F4 != D_800B56AC) {
+        func_8002ECD4();
+    }
+    x = (D_800B5714.vx << 4) / D_800B61CC;
+    y = (D_800B5714.vy << 4) / D_800B61CC;
+    p = (Unk8002EDE4_Prim *)D_800B5E0C;
+    p->x2 = sxy[0] - x;
+    p->y2 = sxy[1] - y;
+    p->x3 = x + sxy[0];
+    p->y3 = y + sxy[1];
+    a = (D_800B5710.vx << 4) / D_800B61CC;
+    b = (D_800B5710.vy << 4) / D_800B61CC;
+    sxy[0] -= a;
+    sxy[1] -= b;
+    p->x0 = sxy[0] - x;
+    p->y0 = sxy[1] - y;
+    p->x1 = x + sxy[0];
+    p->y1 = y + sxy[1];
+    tex = (u16 *)((u8 *)D_8018CDD4 + f->tex);
+    p->uv0 = *(u32 *)&tex[0];
+    p->uv1 = *(u32 *)&tex[2];
+    p->uv2 = tex[4];
+    p->uv3 = tex[5];
+    D_800B5E0C = (PackedFT4 *)(p + 1);
+    AddPrim(D_800B62CC + (D_800B61CC >> 3), p);
+}
 
 void func_8002F9B0(Unk80030328_Face *f) {
     PackedFT4 *prim;
