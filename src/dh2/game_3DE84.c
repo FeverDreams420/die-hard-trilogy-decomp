@@ -1487,7 +1487,196 @@ s16 n;
     m->unk128[k] = 0;
 }
 
-INCLUDE_ASM("asm/dh2/nonmatchings/game_3DE84", func_80042AD8);
+extern s32 D_800B63B0;
+extern s32 D_800B6B68;
+extern s16 D_800B6EA0;
+extern s16 D_800B63CC;
+extern s32 D_800B6A6C;
+extern s32 D_800B6C48;
+extern u16 D_8009B46E;
+extern u16 D_8009B472;
+extern u16 D_8009B476;
+extern u16 D_8009B47A;
+extern u16 D_8009B47C;
+extern u16 D_8009B47E;
+extern u16 D_8009B480;
+void func_800462B4(void);
+void func_8001F744(void);
+void func_800419C0(void);
+void func_8001ED90();
+void FntFlush();
+
+typedef struct {
+    SVECTOR unk0;
+    u8 pad8[8];
+    SVECTOR pos;
+    SVECTOR rot;
+    u8 pad20[2];
+    s16 unk22;
+    s16 unk24;
+    s16 unk26;
+} Unk80042AD8;
+
+void func_80042AD8(void) {
+    Unk80042AD8 *p = (Unk80042AD8 *)D_800B6DE0->vals;
+    struct Task *t;
+    s16 *hud = (s16 *)D_801F7540[4]->vals;
+    s16 start;
+
+    if (D_8009B47C & D_800B6FE8[0]) {
+        p->unk26 = p->unk26 == 0;
+    }
+    if (D_800B63AC == 0) {
+        ResetGraph(1);
+        FntLoad(0, 0x100);
+        FntOpen(0x18, 0x18, 0x64, 0x40, 1, 200);
+        D_800B63AC = FntOpen(0x14, 0x78, 0x64, 0x58, 1, 0xA0);
+        D_800B63B0 = FntOpen(D_800B70E8 - 0x140, 0x78, 0xF0, 0x58, 1, 0xA0);
+    }
+    FntFlush(D_800B6B68);
+    if ((D_8009B472 & *(volatile s32 *)&D_800B6D60) && (D_8009B46E & *(volatile s32 *)&D_800B6D60) && (D_8009B472 & D_800B6D64) && (D_8009B46E & D_800B6FEC)) {
+        func_800462B4();
+    }
+    if (*hud == 0) {
+        if (D_8009B476 & *(volatile s32 *)&D_800B6D64) {
+            p->unk0.vy += 0x40;
+        }
+        if (D_8009B47A & *(volatile s32 *)&D_800B6D64) {
+            p->unk0.vy -= 0x40;
+        }
+    }
+    if (*hud != 0) {
+        if (!(*(volatile s32 *)&D_800B6D64 & 0xF0F0)) {
+            p->unk22 = 5;
+        } else if (p->unk22-- < 0) {
+            p->unk22 = 0;
+            *(volatile s32 *)&D_800B6D64 = 0;
+        }
+    }
+    func_80042728();
+    if (D_800B63D0 != 0) {
+        func_8003F7D4(D_800B7368, 240000, 0, 0, 0xA0);
+    } else {
+        func_8003F7D4(D_800B7368, ((Unk800462F0_Mesh *)D_800B73B8)->unk100, 0, 0xA0, 0);
+    }
+    if (D_800B63C6 == 1) {
+        func_8003FF64();
+    }
+    if (p->unk26 != 0) {
+        if (D_800B6EA0 == 1) {
+            D_800B6EA0 = 2;
+        } else {
+            D_800B6EA0 = 1;
+        }
+    }
+    if (D_800B6EA0 != 1) {
+        func_80041558();
+    } else {
+        func_80041558();
+        func_8004110C();
+    }
+    func_8003FC9C();
+    if ((D_8009B46E & D_800B6FE8[0]) && (D_8009B470 & *(volatile s32 *)&D_800B6D60) && D_800B63CC != 0) {
+        if (D_800B63C6 == 2) {
+            D_800B63CC = 0;
+            D_800B63C6 = 0;
+            D_800B6E70[D_800B63C8].unk16 = 0;
+        }
+        if (D_800B63C6 == 1) {
+            func_80042908(D_800B6CF0, D_800B63C8);
+            D_800B63CC = 0;
+            D_800B63C6 = 0;
+            D_800B63C8 = 0;
+        }
+    }
+    if (D_8009B470 & D_800B6FE8[0]) {
+        if (D_800B63C6 == 0) {
+            func_8003FA60();
+            func_8003F6D0();
+            D_800B63CC = -1;
+        } else if (D_800B63C6 == 1) {
+            if (D_800B63C8 < 15) {
+                ((Unk800462F0_Mesh *)D_800B73B8)->unk108[D_800B63C8] = 1;
+                D_800B63C8++;
+                if (((Unk800462F0_Mesh *)D_800B73B8)->unk108[D_800B63C8] != 0) {
+                    p->pos.vx = D_800B73B8[D_800B63C8].vx;
+                    p->pos.vy = D_800B73B8[D_800B63C8].vy;
+                    p->pos.vz = D_800B73B8[D_800B63C8].vz;
+                    p->rot.vx = D_800B73B8[D_800B63C8 + 16].vx;
+                    p->rot.vy = D_800B73B8[D_800B63C8 + 16].vy;
+                    p->rot.vz = D_800B73B8[D_800B63C8 + 16].vz;
+                } else {
+                    func_8003EB60(&p->pos);
+                    D_800B73B8[D_800B63C8].vx = p->pos.vx;
+                    D_800B73B8[D_800B63C8].vy = p->pos.vy;
+                    D_800B73B8[D_800B63C8].vz = p->pos.vz;
+                    D_800B73B8[D_800B63C8 + 16].vx = p->rot.vx;
+                    D_800B73B8[D_800B63C8 + 16].vy = p->rot.vy;
+                    D_800B73B8[D_800B63C8 + 16].vz = p->rot.vz;
+                }
+            }
+        } else if (D_800B63C6 == 2) {
+            func_800418C4();
+        }
+    }
+    if (!(D_8009B470 & *(volatile s32 *)&D_800B6D60) && D_800B63CC != 0) {
+        D_800B63CC = 0;
+        D_800B63C6 = 0;
+        D_800B63C8 = 0;
+    }
+    func_80041DD8();
+    func_80042548();
+    if (D_800B6B70 == 2) {
+        start = D_8009B480 & D_800B6FE8[0];
+    } else if (D_800B6B70 == 1) {
+        start = D_8009B47E & D_800B6FE8[0];
+    } else {
+        start = 0;
+    }
+    if (start) {
+        D_800B6AA0 = 3;
+        func_8007307C(func_8001EC38, 3, 4);
+        D_801F7540[2] = (struct Task *)func_8007307C(func_8004D31C, 3, 0x3B4);
+        t = D_800B6DE0;
+        *hud = 0;
+        D_800B6FE8[0] = 0;
+        D_800B7258[0] = 0;
+        D_800B6A6C = 0;
+        D_800B6C48 = 0;
+        if (t->func == D_800B7350) {
+            TRAP();
+        } else {
+            t->func = func_8004265C;
+        }
+    }
+    if (p->unk26 == 0) {
+        D_800B6E90.vy = 0;
+        D_800B6E90.vx = -0x400;
+        D_800B6E90.vz = 0;
+        D_800B6E00.vx = p->unk0.vx;
+        D_800B6E00.vy = p->unk0.vy;
+        D_800B6E00.vz = p->unk0.vz;
+        func_8002069C();
+        func_8001F744();
+        func_800419C0();
+    } else {
+        if ((D_8009B46C & *(volatile s32 *)&D_800B6D60) && D_800B63D0 != 0) {
+            func_8003E550(D_800B73B8, D_800B7368, 1, &D_800B6E00, &D_800B6E90);
+        } else {
+            D_800B6E90.vx = p->rot.vx;
+            D_800B6E90.vy = p->rot.vy;
+            D_800B6E90.vz = p->rot.vz;
+            D_800B6E00.vx = p->pos.vx;
+            D_800B6E00.vy = p->pos.vy;
+            D_800B6E00.vz = p->pos.vz;
+        }
+        D_800B6E00.vy += 0x100;
+        func_8002069C();
+        func_8001ED90();
+    }
+    func_80040844();
+    func_80040BA4();
+}
 
 extern char D_800968E8[][24];
 
