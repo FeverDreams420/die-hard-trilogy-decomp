@@ -415,7 +415,27 @@ long func_80071B54(s16 chan) {
     return -1;
 }
 
-INCLUDE_ASM("asm/dh2/nonmatchings/engine/memcard", func_80071D74);
+s32 func_80071D74(s32 unused, s32 slot) {
+    s32 fd = open(func_800716B4(slot), 1);
+
+    if (fd == -1) {
+        return 0;
+    }
+    if (read(fd, &D_800B74F8, 0x200) != 0x200) {
+        close(fd);
+        return 0;
+    }
+    if (read(fd, &D_800B76F8, 0x100) != 0x100) {
+        close(fd);
+        return 0;
+    }
+    if (read(fd, D_800BDB04, D_800B76F8.size) != D_800B76F8.size) {
+        close(fd);
+        return 0;
+    }
+    close(fd);
+    return 0;
+}
 
 extern RECT D_800B678C;
 extern RECT D_800B6794;
