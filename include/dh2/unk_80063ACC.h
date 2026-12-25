@@ -37,21 +37,28 @@ typedef struct {
     s16 unk1E;
     u8 pad20[2];
     s16 unk22;
-    u8 pad24[6];
+    u8 pad24[2];
+    s16 unk26;
+    s16 unk28;
     s16 unk2A;
     s16 unk2C;
-    u8 pad2E[6];
+    u8 pad2E[2];
+    s16 unk30;
+    u8 pad32[2];
     s16 unk34;
     u8 pad36[2];
     u32 unk38;
     u32 unk3C;
     s16 unk40;
-    u8 pad42[2];
+    s16 unk42;
     s16 unk44;
     s16 unk46;
     s16 unk48;
     s16 unk4A;
     s16 unk4C;
+    u8 pad4E[2];
+    s32 unk50;
+    u32 unk54;
 } Unk80063ACC;
 
 #endif /* DH2_UNK_80063ACC_H */

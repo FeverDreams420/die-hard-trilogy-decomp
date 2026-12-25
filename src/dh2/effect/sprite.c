@@ -1,12 +1,14 @@
 #include "common.h"
 #include "psyq/libgte.h"
+#include "psyq/libgpu.h"
+#include "dh2/dh2.h"
 #include "dh2/game_types.h"
+#include "dh2/game.h"
+#include "dh2/texture.h"
 #include "dh2/engine/system.h"
 #include "dh2/ui/results.h"
 
 extern Unk8003BA6C_Task *func_8007307C(void (*fn)(), s16 flags, s16 size);
-
-INCLUDE_ASM("asm/dh2/nonmatchings/effect/sprite", func_8006B2C4);
 
 typedef struct {
     u8 pad0[0x60];
@@ -27,6 +29,8 @@ typedef struct {
     s16 unk162;
     s16 unk164;
 } Unk8006B800;
+
+INCLUDE_ASM("asm/dh2/nonmatchings/effect/sprite", func_8006B2C4);
 
 void func_8006B2C4(void);
 

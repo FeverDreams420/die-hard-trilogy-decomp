@@ -2066,7 +2066,82 @@ void func_8004DD70(SVECTOR *pos, s32 arg1, s16 arg2) {
     } while (i--);
 }
 
-INCLUDE_ASM("asm/dh2/nonmatchings/game_46C30", func_8004DFC0);
+typedef struct {
+    SVECTOR pos;
+    SVECTOR p[16];
+    SVECTOR vel[16];
+    s16 angle[16];
+    s16 spin[16];
+    s16 size;
+    u8 tex[32];
+    s16 life;
+    s16 count;
+} Unk8004DFC0;
+
+void func_8004DFC0(void) {
+    Unk8004DFC0 *d = (Unk8004DFC0 *)D_800B6DE0->vals;
+    POLY_FT4 *p = (POLY_FT4 *)D_800B7140;
+    s16 sxy[2];
+    Unk8015EB78 *tex;
+    s32 r;
+    s32 s;
+    s32 c;
+    s16 i;
+
+    if ((u8 *)p - D_800B70A8 < 0xD800 - d->count * 40) {
+        PushMatrix();
+        D_800B72C0.vx = d->pos.vx - D_800B6E00.vx;
+        D_800B72C0.vy = d->pos.vy - D_800B6E00.vy;
+        D_800B72C0.vz = d->pos.vz - D_800B6E00.vz;
+        ApplyMatrix(&D_80169F78, &D_800B72C0, &D_801C9980);
+        SetRotMatrix(&D_80169F78);
+        func_80085EA0(&D_801F9644, &D_801C9980);
+        SetTransMatrix(&D_801F9644);
+        i = d->count;
+        while (i-- != 0) {
+            D_800B6F30 = RotTransPers(&d->p[i], (s32 *)sxy, &D_800B6A90, &D_800B7198);
+            if ((s16)func_80024664(0x100) == 0) {
+                d->p[i].vx += d->vel[i].vx;
+                d->p[i].vy += d->vel[i].vy;
+                d->p[i].vz += d->vel[i].vz;
+                r = d->size * D_800B71C0 / D_800B6F30;
+                d->angle[i] += d->spin[i];
+                s = (D_800982E4[d->angle[i] & 0xFFF] * (s16)r) >> 12;
+                c = (D_800982E4[(d->angle[i] + 0x400) & 0xFFF] * (s16)r) >> 12;
+                p->x1 = sxy[0] - s;
+                p->y1 = c + sxy[1];
+                p->x2 = s + sxy[0];
+                p->y2 = sxy[1] - c;
+                p->x3 = sxy[0] - c;
+                p->y3 = sxy[1] - s;
+                p->x0 = c + sxy[0];
+                p->y0 = s + sxy[1];
+                tex = &D_8015EB78[d->tex[i]];
+                *(u32 *)&p->u0 = *(u32 *)&tex->u0;
+                *(u32 *)&p->u1 = *(u32 *)&tex->u1;
+                *(u16 *)&p->u2 = *(u16 *)&tex->u2;
+                *(u16 *)&p->u3 = *(u16 *)&tex->u3;
+                SetPolyFT4(p);
+                SetSemiTrans(p, 1);
+                SetShadeTex(p, 1);
+                if (d->p[i].vy < 0) {
+                    d->p[i].vy = 0;
+                }
+                d->vel[i].vy -= 4;
+                p->r0 = 0xFF;
+                p->g0 = 0;
+                p->b0 = 0;
+                AddPrim(D_800B7018 + (D_800B6F30 >> 3), p++);
+            }
+        }
+        D_800B7140 = p;
+        PopMatrix();
+        if (--d->life > 0) {
+            return;
+        }
+    }
+    func_8007345C();
+}
 
 s32 func_8004E3E4(SVECTOR *a, SVECTOR *p, SVECTOR *b, VECTOR *q, VECTOR *r) {
     s32 qpx = q->vx - p->vx;

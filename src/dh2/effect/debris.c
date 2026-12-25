@@ -1,8 +1,10 @@
 #include "common.h"
 #include "psyq/libgte.h"
+#include "psyq/libgpu.h"
 #include "dh2/dh2.h"
 #include "dh2/game_types.h"
 #include "dh2/game.h"
+#include "dh2/texture.h"
 #include "dh2/engine/system.h"
 #include "dh2/ui/results.h"
 
