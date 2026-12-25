@@ -400,7 +400,32 @@ void func_80076E28(short x, short y, unsigned int value, int d, int a, u8 *b, u8
     func_80076478(x, y, D_80169FC0, d, a, b, c);
 }
 
-INCLUDE_ASM("asm/dh2/nonmatchings/ui/text", func_80076EF4);
+void func_80076EF4(x, y, value, d, a, b, c)
+short x, y;
+s32 value;
+s32 d;
+s32 a;
+u8 *b;
+u8 *c;
+{
+    short i, j;
+
+    value = ABS(value);
+    i = 9;
+    do {
+        D_80169FC0[i] = value % 10 + '0';
+        value /= 10;
+        j = i;
+        i--;
+    } while (j != 0);
+    for (i = 0; i < 10; i++) {
+        if (D_80169FC0[i] != '0') {
+            func_80076478(x, y, &D_80169FC0[i], d, a, b, c);
+            return;
+        }
+    }
+    func_80076478(x, y, &D_80169FC0[9], d, a, b, c);
+}
 
 void func_8007702C(short x, short y, unsigned int value, int d, int a, u8 *b, u8 *c, short len) {
     D_800B72B0 = -1;
