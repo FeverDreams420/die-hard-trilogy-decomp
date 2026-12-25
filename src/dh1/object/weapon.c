@@ -24,11 +24,11 @@
 #include "dh1/ui/radar.h"
 #include "dh1/ui/text.h"
 
-extern struct {
+typedef struct {
     s16 model;
-    s16 pad;
-} gItemTypes[];
-extern s16 gItemScores[];
+    s16 score;
+} ItemType;
+extern ItemType gItemTypes[];
 extern s16 gWeaponHudModels[];
 extern s16 gWeaponHudSizes[];
 extern s16 gItemSerial;
@@ -39,11 +39,27 @@ void itemsTask(void);
 void hudModelsTask(void);
 void drawHudModel(Face *f, SVECTOR *rot, VECTOR *scale);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/object/weapon", gItemTypes);
+ItemType gItemTypes[14] = {
+    {31, 1000},
+    {24, 2000},
+    {30, 4000},
+    {28, 3000},
+    {29, 3000},
+    {27, 3000},
+    {25, 3000},
+    {26, 4000},
+    {76, 8000},
+    {74, 4000},
+    {75, 4000},
+    {23, 4000},
+    {65, 4000},
+    {66, 4000},
+};
 
-INCLUDE_DATA("asm/dh1/nonmatchings/object/weapon", gWeaponHudModels);
+s16 gWeaponHudModels[8] = {0, 17, 23, 31, 24, 66, 65, 0};
 
-INCLUDE_DATA("asm/dh1/nonmatchings/object/weapon", gWeaponHudSizes);
+s16 gWeaponHudSizes[8] = {0, 8192, 4096, 4096, 4096, 4096, 4096, 0};
+
 extern PackedTex *gTexInfo;
 
 /* Items lying in the level, up to twenty. */
@@ -145,7 +161,7 @@ void itemsTask(void) {
             if (distanceXZ(&p->pos, &d->pos[i]) < 0x180 && p->pos.vy - d->pos[i].pad < 0x200) {
                 kind = d->type[i];
                 big = 0;
-                addScore(gItemScores[kind * 2]);
+                addScore(gItemTypes[kind].score);
                 d->state[i] = 3;
                 d->timer[i] = 3;
                 d->scale[i] = 0x100;
@@ -419,12 +435,6 @@ void dropItem(SVECTOR *pos, SVECTOR *rot, s16 type) {
     list->frame[i] = serial;
 }
 
-INCLUDE_SDATA("asm/dh1/nonmatchings/object/weapon", gAmmoColor);
-
-INCLUDE_SDATA("asm/dh1/nonmatchings/object/weapon", gGrenadeHudModels);
-
-INCLUDE_SDATA("asm/dh1/nonmatchings/object/weapon", gGrenadeHudSizes);
-
 typedef struct {
     s16 state; /* 1 shrinks, 2 grows with the new model */
     s16 size;
@@ -515,15 +525,12 @@ void createHudModels(void) {
 typedef struct {
     s16 v[3];
 } HudOffset;
-extern CVECTOR gAmmoColor;
-extern HudOffset gGrenadeHudModels;
-extern HudOffset gGrenadeHudSizes;
 
 void hudModelsTask(void) {
     HudModels *d = (HudModels *)gCurTask->vals;
-    CVECTOR c = gAmmoColor;
-    HudOffset start = gGrenadeHudModels;
-    HudOffset end = gGrenadeHudSizes;
+    CVECTOR c = {255, 128, 64, 0};
+    HudOffset start = {{30, 25, 26}};
+    HudOffset end = {{8192, 6144, 8192}};
     Actor *o;
     s16 h;
 

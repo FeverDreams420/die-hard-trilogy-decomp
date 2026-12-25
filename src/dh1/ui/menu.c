@@ -22,58 +22,118 @@
 #include "dh1/ui/text.h"
 #include "dh1/ui/title.h"
 
-extern VECTOR gMeshScale;
-extern char gChangeHelpText[];
-extern char gSelectHelpText[];
-extern u8 gPauseMenu[];
-extern u8 gQuitMenu[];
-extern u8 gOptionsMenu[];
-extern s32 gOptionValues[];
-extern u8 gChooseMenu[];
-extern u8 gGetALifeMenu[];
-extern u8 gSaveMenu[];
-extern char gOnText[];
-extern char gOffText[];
-extern s32 gMenuPages[];
-extern u8 *gMenuPage1;
-extern u8 *gMenuPage3;
-extern u8 *gMenuPage4;
-extern u8 *gMenuPage5;
-extern u8 *gMenuPage6;
-extern u8 *gMenuPage7;
+extern MenuPage gPauseMenu;
+extern MenuPage gQuitMenu;
+extern MenuPage gOptionsMenu;
+extern MenuPage gChooseMenu;
+extern MenuPage gGetALifeMenu;
+extern MenuPage gSaveMenu;
+extern MenuPage *gMenuPages[];
+extern MenuPage *gMenuPage1;
+extern MenuPage *gMenuPage3;
+extern MenuPage *gMenuPage4;
+extern MenuPage *gMenuPage5;
+extern MenuPage *gMenuPage6;
+extern MenuPage *gMenuPage7;
 
-INCLUDE_DATA("asm/dh1/nonmatchings/ui/menu", gPauseMenu);
+void fadeOutMenu(MenuScreen *obj);
+void openMenuPage(MenuScreen *obj, s16 i);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/ui/menu", gQuitMenu);
+MenuPage gPauseMenu = {
+    160,
+    58,
+    2048,
+    1024,
+    "PAUSE MODE",
+    0,
+    0,
+    {
+        {"CONTINUE", 64, {0, 0}, fadeOutMenu, 0, 0},
+        {"QUIT", 64, {0, 0}, openMenuPage, 3, 0},
+        {"OPTIONS", 64, {0, 0}, openMenuPage, 4, 0},
+    },
+};
 
-INCLUDE_DATA("asm/dh1/nonmatchings/ui/menu", gOptionsMenu);
+void quitFromMenu(MenuScreen *obj, s32 unused);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/ui/menu", gOptionValues);
+MenuPage gQuitMenu = {
+    160,
+    58,
+    2048,
+    1024,
+    "QUIT GAME",
+    0,
+    1,
+    {
+        {"NO", 64, {0, 0}, fadeOutMenu, 0, 0},
+        {"YES", 64, {0, 0}, quitFromMenu, 0, 0},
+        {"NOT REALLY SURE", 64, {0, 0}, openMenuPage, 5, 0},
+    },
+};
 
-INCLUDE_DATA("asm/dh1/nonmatchings/ui/menu", gChooseMenu);
+void menuStub(void);
+void updateSlider(MenuScreen *obj);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/ui/menu", gGetALifeMenu);
+MenuPage gOptionsMenu = {
+    60,
+    50,
+    2048,
+    768,
+    "OPTIONS",
+    -1,
+    1,
+    {
+        {"MUSIC", 0, {0, 0}, updateSlider, 0, 0},
+        {"SOUND", 0, {0, 0}, updateSlider, 1, 0},
+        {"SAVE TO SLOT", 64, {0, 0}, openMenuPage, 7, 0},
+        {"BLOOD", 0, {0, 0}, updateSlider, 3, 0},
+        {"TARGETS", 65535, {0, 0}, menuStub, 14, 0},
+    },
+};
 
-INCLUDE_DATA("asm/dh1/nonmatchings/ui/menu", gSaveMenu);
+MenuPage gChooseMenu = {
+    160,
+    58,
+    2048,
+    1024,
+    "CHOOSE",
+    0,
+    3,
+    {
+        {"MAYBE", 64, {0, 0}, openMenuPage, 1, 0},
+        {"ASK A FRIEND", 64, {0, 0}, openMenuPage, 6, 0},
+        {"TRY AGAIN", 64, {0, 0}, openMenuPage, 3, 0},
+    },
+};
+
+MenuPage gGetALifeMenu = {160, 80, 2048, 1024, "GET A LIFE", 0, 5, {{" ", 320, {0, 0}, fadeOutMenu, 0, 0}}};
+
+void changePlayer(void);
+void saveGame(s32 menu, s16 mode);
+
+MenuPage gSaveMenu = {
+    160,
+    58,
+    2048,
+    1024,
+    "SAVE GAME",
+    0,
+    4,
+    {
+        {"NO", 320, {0, 0}, fadeOutMenu, 0, 0},
+        {"YES", 320, {0, 0}, saveGame, 0, 0},
+        {"USE SLOT", 65533, {0, 0}, changePlayer, 0, 0},
+    },
+};
 
 
-INCLUDE_SDATA("asm/dh1/nonmatchings/ui/menu", gTextRot);
-
-INCLUDE_SDATA("asm/dh1/nonmatchings/ui/menu", gOnText);
-
-INCLUDE_SDATA("asm/dh1/nonmatchings/ui/menu", gOffText);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/ui/menu", gMeshScale);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/ui/menu", gChangeHelpText);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/ui/menu", gSelectHelpText);
+SVECTOR gTextRot = {0, 2048, 0};
 
 s32 drawBlackMesh(void *data, ModelPos *arg) {
     LetterMesh *m = (LetterMesh *)data;
     SVECTOR unused;
     SVECTOR rot = gTextRot;
-    VECTOR scale = gMeshScale;
+    VECTOR scale = {32000, 32000, 32000};
     LetterFace *f;
     u32 *ot;
     s16 n;
@@ -219,7 +279,7 @@ void resetMenu(MenuScreen *obj) {
 
 void openPauseMenu(MenuScreen *obj) {
     gDrawStaticBoxes = 0;
-    obj->page = (s32)gPauseMenu;
+    obj->page = (s32)&gPauseMenu;
     resetMenu(obj);
 }
 
@@ -419,11 +479,11 @@ s16 drawMenu(MenuScreen *menu, s32 shadow) {
             gTextLeftAlign = def->leftAlign;
             drawTextSemi(x + 4, y + 2, def->items[i].name, sc, def->scaleY, gColorBlack, gColorBlack);
             if (gSwitches[def->items[i].arg] != 0) {
-                drawText(0xFE, y, gOnText, sc, def->scaleY, gColorWhite, gColorBlue);
-                drawTextSemi(0x102, y + 2, gOnText, sc, def->scaleY, gColorBlack, gColorBlack);
+                drawText(0xFE, y, "ON", sc, def->scaleY, gColorWhite, gColorBlue);
+                drawTextSemi(0x102, y + 2, "ON", sc, def->scaleY, gColorBlack, gColorBlack);
             } else {
-                drawText(0xFE, y, gOffText, sc, def->scaleY, gColorWhite, gColorRed);
-                drawTextSemi(0x102, y + 2, gOffText, sc, def->scaleY, gColorBlack, gColorBlack);
+                drawText(0xFE, y, "OFF", sc, def->scaleY, gColorWhite, gColorRed);
+                drawTextSemi(0x102, y + 2, "OFF", sc, def->scaleY, gColorBlack, gColorBlack);
             }
             if (menu->selected[i] == 1) {
                 on = 0;
@@ -564,17 +624,17 @@ void updateMenu(MenuScreen *obj, s16 show, s16 y, s16 canBack) {
         item->func(obj, item->arg);
     }
     if (gPadPressed[0] & 0x10) {
-        if (m != (MenuPage *)gPauseMenu && canBack && m->back) {
+        if (m != &gPauseMenu && canBack && m->back) {
             openMenuPage(obj, m->back);
         }
     }
     if (show) {
         if (item->key == 0 || item->key > 0xFFF0) {
-            drawText(160, y, gChangeHelpText, 0x400, 0x200, gColorPeach, gColorDarkRed);
-            drawTextSemi(164, y + 2, gChangeHelpText, 0x400, 0x200, gColorBlack, gColorBlack);
+            drawText(160, y, "USE LEFT AND RIGHT TO CHANGE", 0x400, 0x200, gColorPeach, gColorDarkRed);
+            drawTextSemi(164, y + 2, "USE LEFT AND RIGHT TO CHANGE", 0x400, 0x200, gColorBlack, gColorBlack);
         } else {
-            drawText(160, y, gSelectHelpText, 0x400, 0x200, gColorPeach, gColorDarkRed);
-            drawTextSemi(164, y + 2, gSelectHelpText, 0x400, 0x200, gColorBlack, gColorBlack);
+            drawText(160, y, "PRESS X TO SELECT", 0x400, 0x200, gColorPeach, gColorDarkRed);
+            drawTextSemi(164, y + 2, "PRESS X TO SELECT", 0x400, 0x200, gColorBlack, gColorBlack);
         }
     }
 }
@@ -614,7 +674,7 @@ void pauseTask(void) {
     setCdVolume(0, 0);
     frame = gFrameIndex;
     d->cdVolumeSet = 0;
-    d->page = gPauseMenu;
+    d->page = &gPauseMenu;
     DrawSync(0);
     VSync(0);
     ClearOTagR(gCurOt, 10);
@@ -641,16 +701,16 @@ void pauseTask(void) {
         gNextShadedFT4 = d->bufs[gFrameIndex];
         gNextRawFT4 = d->sprites[gFrameIndex];
         gNextPrim = d->prims[gFrameIndex];
-        gOptionValues[0] = gSaveData->musicVolume;
-        gOptionValues[12] = gSaveData->soundVolume;
-        gOptionValues[36] = gSaveData->gore;
+        gOptionsMenu.items[0].value = gSaveData->musicVolume;
+        gOptionsMenu.items[1].value = gSaveData->soundVolume;
+        gOptionsMenu.items[3].value = gSaveData->gore;
         y = drawMenu(d, -1);
         if (d->closing == 0) {
             updateMenu(d, -1, y, -1);
         }
-        gSaveData->musicVolume = gOptionValues[0];
-        gSaveData->soundVolume = gOptionValues[12];
-        gSaveData->gore = gOptionValues[36];
+        gSaveData->musicVolume = gOptionsMenu.items[0].value;
+        gSaveData->soundVolume = gOptionsMenu.items[1].value;
+        gSaveData->gore = gOptionsMenu.items[3].value;
         if (d->cdVolumeSet == 0) {
             setCdVolume(0, 0);
         }
@@ -701,11 +761,11 @@ void pauseInitTask(void) {
     d->holdTimer = 0;
     gUnusedPause = 0;
     gPauseResult = 0;
-    gMenuPage1 = gPauseMenu;
-    gMenuPage3 = gQuitMenu;
-    gMenuPage4 = gOptionsMenu;
-    gMenuPage5 = gChooseMenu;
-    gMenuPage6 = gGetALifeMenu;
-    gMenuPage7 = gSaveMenu;
+    gMenuPage1 = &gPauseMenu;
+    gMenuPage3 = &gQuitMenu;
+    gMenuPage4 = &gOptionsMenu;
+    gMenuPage5 = &gChooseMenu;
+    gMenuPage6 = &gGetALifeMenu;
+    gMenuPage7 = &gSaveMenu;
     gCurTask->func = pauseTask;
 }

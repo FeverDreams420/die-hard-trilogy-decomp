@@ -33,8 +33,6 @@
 
 void walkInTask(void);
 void walkInStartTask(void);
-extern char gNoLiftTasksText[];
-extern char gNoTasksText[];
 extern void (*gSpawnFuncs[])();
 extern SVECTOR gFormations[][8];
 extern void (*gKindTasks[])();
@@ -49,11 +47,104 @@ void bodyListTask(void);
 void spawnerTask();
 s16 startSpawnGroup();
 
-INCLUDE_DATA("asm/dh1/nonmatchings/actor/spawn", gSpawnFuncs);
+void liftTask(void);
+void spawnNowTask(void);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/actor/spawn", gFormations);
+void (*gSpawnFuncs[4])() = {spawnNowTask, liftTask, liftTask, spawnNowTask};
 
-INCLUDE_DATA("asm/dh1/nonmatchings/actor/spawn", gKindTasks);
+SVECTOR gFormations[7][8] = {
+    {
+        {0, 0, 0},
+        {-512, 0, 0},
+        {512, 0, 0},
+        {-256, 0, -256},
+        {0, 0, 512},
+        {-256, 0, 256},
+        {256, 0, 256},
+        {256, 0, -256},
+    },
+    {
+        {0, 0, 0},
+        {0, 0, 256},
+        {-256, 0, 0},
+        {256, 0, 0},
+        {0, 0, -256},
+        {-512, 0, 0},
+        {512, 0, 0},
+        {0, 0, -512},
+    },
+    {
+        {0, 0, 0},
+        {-256, 0, 0},
+        {256, 0, 0},
+        {-512, 0, 0},
+        {512, 0, 0},
+        {-768, 0, 0},
+        {768, 0, 0},
+        {0, 0, -512},
+    },
+    {
+        {0, 0, 0},
+        {0, 0, -256},
+        {0, 0, 256},
+        {0, 0, -512},
+        {0, 0, 512},
+        {0, 0, -768},
+        {0, 0, 768},
+        {512, 0, 0},
+    },
+    {
+        {0, 0, -512},
+        {-256, 0, -256},
+        {256, 0, -256},
+        {-512, 0, 0},
+        {512, 0, 0},
+        {-768, 0, 256},
+        {-768, 0, 256},
+        {0, 0, 256},
+    },
+    {
+        {0, 0, 0},
+        {0, 0, 768},
+        {768, 0, 0},
+        {-768, 0, 256},
+        {-768, 0, 256},
+        {-512, 0, 512},
+        {512, 0, 512},
+        {0, 0, 768},
+    },
+    {
+        {0, 0, 0},
+        {256, 0, -256},
+        {-256, 0, 256},
+        {512, 0, -256},
+        {-256, 0, 512},
+        {256, 0, -512},
+        {-512, 0, 256},
+        {-256, 0, -256},
+    },
+};
+
+void bossInitTask(void);
+void captorInitTask(void);
+void guardInitTask(void);
+void hostageAimerInitTask(void);
+void hostageInitTask(void);
+void huntInitTask(void);
+void lookoutInitTask(void);
+void patrolInitTask(void);
+void placePickupTask(void);
+void playerInitTask(void);
+void sentryInitTask(void);
+void wanderInitTask(void);
+
+void (*gKindTasks[20])() = {
+    playerInitTask, captorInitTask, huntInitTask, sentryInitTask, hostageInitTask,
+    wanderInitTask, bossInitTask, wanderInitTask,
+    lookoutInitTask, patrolInitTask, guardInitTask, wanderInitTask, bossInitTask,
+    placePickupTask, placePickupTask, bossInitTask,
+    bossInitTask, bossInitTask, hostageAimerInitTask, createHelicopter,
+};
 
 
 #ifdef NON_MATCHING
@@ -685,19 +776,14 @@ s16 startSpawnGroup(SpawnTrigger *g) {
     return -1;
 }
 
-INCLUDE_RODATA("asm/dh1/nonmatchings/actor/spawn", gNoLiftTasksText);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/actor/spawn", gNoTasksText);
-
 typedef struct {
     u8 v[5];
 } AimBlends;
-extern AimBlends gAimBlends;
 
 void spawnGroup(void) {
     SpawnGroup *d = (SpawnGroup *)gCurTask->vals;
     SVECTOR sv;
-    AimBlends tbl = gAimBlends;
+    AimBlends tbl = {{30, 24, 18, 12, 6}};
     SpawnRecord *spawn;
     Actor *obj;
     struct Task *task;
@@ -717,14 +803,14 @@ void spawnGroup(void) {
         if (gPathNodes[d->node].type == 3) {
             task = createTask(walkInStartTask, 1, 0x164);
             if (task == NULL) {
-                printf(gNoLiftTasksText);
+                printf("Not enough tasks( Lift ).\n");
                 return;
             }
             task->saved = gKindTasks[spawn->kind];
         } else {
             task = createTask(gKindTasks[spawn->kind], 1, 0x164);
             if (task == NULL) {
-                printf(gNoTasksText);
+                printf("Not enough tasks.\n");
                 return;
             }
         }
@@ -869,10 +955,6 @@ void spawnGroup(void) {
     }
 }
 
-INCLUDE_RODATA("asm/dh1/nonmatchings/actor/spawn", gBossGuardLooks);
-
-INCLUDE_SDATA("asm/dh1/nonmatchings/actor/spawn", gAimBlends);
-
 s16 addActor(Actor *obj) {
     s16 i;
 
@@ -951,7 +1033,6 @@ void spawnNowTask2(void) {
 typedef struct {
     s16 v[20];
 } KindLooks;
-extern KindLooks gBossGuardLooks;
 
 void walkInTask(void) {
     s32 c;
@@ -961,7 +1042,7 @@ void walkInTask(void) {
     SVECTOR *pt = sub;
     Anim part;
     SVECTOR pos;
-    KindLooks tbl = gBossGuardLooks;
+    KindLooks tbl = {{0, 0, 0, 0, 0, 0, 10, 0, 0, 0, 0, 0, 11, 0, 0, 12, 13, 14}};
     CharacterLook *e;
     u32 *ot;
     s32 tmp;

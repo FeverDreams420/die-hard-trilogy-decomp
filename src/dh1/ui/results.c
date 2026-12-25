@@ -25,12 +25,7 @@
 #include "dh1/ui/results.h"
 #include "dh1/ui/text.h"
 
-extern char gHostagesSavedText[];
-extern char gSkipHelpText[];
-extern SVECTOR gResultsWalkIn;
 extern char gMultiplierText[];
-extern char gPercentText[];
-extern char gBonusText[];
 extern PackedTex *gTexInfo;
 
 #ifdef NON_MATCHING
@@ -38,10 +33,6 @@ s16 drawCharacter(void *obj, void *model, s16 fade, s32 shadow, Anim *animp);
 #endif
 
 extern s16 drawCharacter(void *obj, void *model, s16 fade, s32 shadow, Anim *anim);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/ui/results", gHostagesSavedText);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/ui/results", gSkipHelpText);
 
 void resultsRowTask(void) {
     ResultsRow *obj = (ResultsRow *)gCurTask->vals;
@@ -123,18 +114,8 @@ void resultsRowTask(void) {
     }
 }
 
-INCLUDE_SDATA("asm/dh1/nonmatchings/ui/results", gResultsWalkIn);
-
-INCLUDE_SDATA("asm/dh1/nonmatchings/ui/results", gMultiplierTop);
-
-INCLUDE_SDATA("asm/dh1/nonmatchings/ui/results", gMultiplierBottom);
-
-INCLUDE_SDATA("asm/dh1/nonmatchings/ui/results", gMultiplierTop2);
-
-INCLUDE_SDATA("asm/dh1/nonmatchings/ui/results", gMultiplierBottom2);
-
 void initResultsMan(ResultsRow *obj, s16 idx, s16 look) {
-    SVECTOR v = gResultsWalkIn;
+    SVECTOR v = {0, 0, -4096};
 
     obj->pos[idx].vx = idx * 600 - 2100;
     obj->pos[idx].vy = 0;
@@ -234,16 +215,12 @@ void resultsEndTask(void) {
 void resultsStub(void) {
 }
 
-extern Color4 gMultiplierTop;
-extern Color4 gMultiplierBottom;
-extern Color4 gMultiplierTop2;
-extern Color4 gMultiplierBottom2;
 
 void drawMultiplier(ResultsScreen *p) {
-    Color4 top = gMultiplierTop;
-    Color4 bottom = gMultiplierBottom;
-    Color4 top2 = gMultiplierTop2;
-    Color4 bottom2 = gMultiplierBottom2;
+    Color4 top = {{240, 40, 0, 0}};
+    Color4 bottom = {{200, 0, 0, 0}};
+    Color4 top2 = {{250, 175, 50, 0}};
+    Color4 bottom2 = {{250, 225, 150, 0}};
     s16 w;
     s16 h;
     s32 n;
@@ -277,22 +254,18 @@ void drawMultiplier(ResultsScreen *p) {
     w = 0x75300 / p->multiplierZoom;
     h = 0x38400 / p->multiplierZoom;
     if (p->tally == 1) {
-        drawText(160, 72, gHostagesSavedText, w, h, top.c, bottom.c);
+        drawText(160, 72, "HOSTAGES SAVED", w, h, top.c, bottom.c);
         p->percentLeft = 100 - p->count;
     }
 }
 
 char gMultiplierText[8] = "X100";
 
-INCLUDE_SDATA("asm/dh1/nonmatchings/ui/results", gPercentTop);
-
-INCLUDE_SDATA("asm/dh1/nonmatchings/ui/results", gPercentBottom);
-
 void drawMultiplierLeaving(ResultsScreen *p) {
-    Color4 top = gMultiplierTop;
-    Color4 bottom = gMultiplierBottom;
-    Color4 unused0 = gMultiplierTop2;
-    Color4 unused1 = gMultiplierBottom2;
+    Color4 top = {{240, 40, 0, 0}};
+    Color4 bottom = {{200, 0, 0, 0}};
+    Color4 unused0 = {{250, 175, 50, 0}};
+    Color4 unused1 = {{250, 225, 150, 0}};
     s16 w;
     s16 h;
 
@@ -301,7 +274,7 @@ void drawMultiplierLeaving(ResultsScreen *p) {
         w = 0x75300 / p->multiplierZoom;
         h = 0x38400 / p->multiplierZoom;
         if (p->prevTally == 1) {
-            drawText(160, 72, gHostagesSavedText, w, h, top.c, bottom.c);
+            drawText(160, 72, "HOSTAGES SAVED", w, h, top.c, bottom.c);
         }
     }
 }
@@ -347,12 +320,10 @@ void knockDownMan(ResultsScreen *obj) {
     }
 }
 
-extern Color4 gPercentTop;
-extern Color4 gPercentBottom;
 
 void drawPercent(ResultsScreen *p) {
-    Color4 top = gPercentTop;
-    Color4 bottom = gPercentBottom;
+    Color4 top = {{255, 0, 0, 0}};
+    Color4 bottom = {{200, 150, 100, 0}};
     s32 params[6];
     s32 w;
     s32 h;
@@ -383,23 +354,15 @@ void drawPercent(ResultsScreen *p) {
     h = 0xAF000 / p->percentZoom;
     drawNumber(0xA0, 0x8C, p->percentLeft, w, h, top.c, bottom.c);
     if (p->percentLeft == 100) {
-        drawText(0x104, 0x8C, gPercentText, w / 3, h / 2, top.c, bottom.c);
+        drawText(0x104, 0x8C, "c", w / 3, h / 2, top.c, bottom.c);
     } else {
-        drawText(0xF0, 0x8C, gPercentText, w / 3, h / 2, top.c, bottom.c);
+        drawText(0xF0, 0x8C, "c", w / 3, h / 2, top.c, bottom.c);
     }
 }
 
-INCLUDE_SDATA("asm/dh1/nonmatchings/ui/results", gPercentText);
-
-INCLUDE_SDATA("asm/dh1/nonmatchings/ui/results", gBonusTop);
-
-INCLUDE_SDATA("asm/dh1/nonmatchings/ui/results", gBonusBottom);
-
-INCLUDE_SDATA("asm/dh1/nonmatchings/ui/results", gBonusText);
-
 void drawPercentLeaving(ResultsScreen *p) {
-    Color4 top = gPercentTop;
-    Color4 bottom = gPercentBottom;
+    Color4 top = {{255, 0, 0, 0}};
+    Color4 bottom = {{200, 150, 100, 0}};
 
     if (p->percentZoom >= 0x30) {
         p->percentZoom -= 0x10;
@@ -409,16 +372,14 @@ void drawPercentLeaving(ResultsScreen *p) {
     }
 }
 
-extern Color4 gBonusTop;
-extern Color4 gBonusBottom;
 
 void drawBonus(ResultsScreen *p) {
-    Color4 top1 = gBonusTop;
-    Color4 bottom1 = gBonusBottom;
-    Color4 top2 = gMultiplierTop2;
-    Color4 bottom2 = gMultiplierBottom2;
+    Color4 top1 = {{200, 200, 255, 0}};
+    Color4 bottom1 = {{0, 0, 120, 0}};
+    Color4 top2 = {{250, 175, 50, 0}};
+    Color4 bottom2 = {{250, 225, 150, 0}};
 
-    drawText(83, 198, gBonusText, 0xC00, 1200, top1.c, bottom1.c);
+    drawText(83, 198, "BONUS", 0xC00, 1200, top1.c, bottom1.c);
     drawNumber(237, 198, p->bonus, 0xC00, 1200, top2.c, bottom2.c);
 }
 
@@ -444,22 +405,19 @@ void setBonus(ResultsScreen *obj) {
 
 void drawSkipHelp(void) {
     if (gFrameCount & 8) {
-        drawText(160, 226, gSkipHelpText, 0x320, 0x12C, gColorRed, gColorWhite);
+        drawText(160, 226, "PRESS START TO SKIP", 0x320, 0x12C, gColorRed, gColorWhite);
     }
 }
 
-extern Color4 gGameOverTop;
-extern Color4 gGameOverBottom;
-extern Color4 gCompletionBottom;
 
 void resultsTask(void) {
     ResultsScreen *self = (ResultsScreen *)gCurTask->vals;
-    Color4 c0 = gGameOverTop;
-    Color4 c1 = gGameOverBottom;
-    Color4 c2 = gCompletionBottom;
-    Color4 c3 = gMultiplierBottom;
-    Color4 c4 = gPercentTop;
-    Color4 c5 = gPercentBottom;
+    Color4 c0 = {{255, 255, 255, 0}};
+    Color4 c1 = {{0, 0, 200, 0}};
+    Color4 c2 = {{230, 50, 50, 0}};
+    Color4 c3 = {{200, 0, 0, 0}};
+    Color4 c4 = {{255, 0, 0, 0}};
+    Color4 c5 = {{200, 150, 100, 0}};
     s32 params[6];
     s16 s;
     setOrbitCamera(self->camAngle, self->camHeight);
@@ -497,7 +455,7 @@ void resultsTask(void) {
         case 4:
             drawText(0xA0, 0x44, "LEVEL COMPLETION", 0x5DC, 0x3E8, c3.c, c2.c);
         draw:
-            drawText(0xA0, 0x78, gBonusText, 0x1388, 0x960, c4.c, c5.c);
+            drawText(0xA0, 0x78, "BONUS", 0x1388, 0x960, c4.c, c5.c);
             break;
         default:
             drawText(0xA0, 0x78, "GAME OVER", 0x753, 0x7D0, c0.c, c1.c);
@@ -612,12 +570,6 @@ void resultsTask(void) {
         break;
     }
 }
-
-INCLUDE_SDATA("asm/dh1/nonmatchings/ui/results", gGameOverTop);
-
-INCLUDE_SDATA("asm/dh1/nonmatchings/ui/results", gGameOverBottom);
-
-INCLUDE_SDATA("asm/dh1/nonmatchings/ui/results", gCompletionBottom);
 
 void drawWhiteFade(u8 shade) {
     TILE *tile = gNextPrim;

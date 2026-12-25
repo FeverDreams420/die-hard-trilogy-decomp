@@ -23,9 +23,28 @@ extern u8 gLivesColorTop[];
 extern u8 gLivesColorBottom[];
 void hudTask();
 
-INCLUDE_DATA("asm/dh1/nonmatchings/ui/hud", gHistoryAngles);
+s16 gHistoryAngles[48] = {
+    768, 0, 512, -768, -512, 0, 12, 19, 19, 12, 5, 5, 15, 20, 18, 10,
+    5, 6, 18, 20, 15, 6, 4, 9, 3, 8, 16, 20, 16, 8, 4, 11,
+    19, 19, 13, 5, 5, 13, 19, 18, 11, 4, 0, 8, 16, 24, 16, 8,
+};
 
-INCLUDE_DATA("asm/dh1/nonmatchings/ui/hud", gHealthQuarters);
+s16 gHealthQuarters[13][4] = {
+    {3, 3, 3, 3},
+    {2, 3, 3, 3},
+    {1, 3, 3, 3},
+    {0, 3, 3, 3},
+    {0, 3, 2, 3},
+    {0, 3, 1, 3},
+    {0, 3, 0, 3},
+    {0, 3, 0, 2},
+    {0, 3, 0, 1},
+    {0, 3, 0, 0},
+    {0, 2, 0, 0},
+    {0, 1, 0, 0},
+    {0, 0, 0, 0},
+};
+
 extern PackedTex *gTexInfo;
 
 void scoreTask(void) {
@@ -162,9 +181,9 @@ void drawTimesSign(u8 *c0, u8 *c1) {
 
 #define HUD_STEP 0 /* debug: hold each frame until a pad button is pressed */
 
-INCLUDE_SDATA("asm/dh1/nonmatchings/ui/hud", gLivesColorTop);
+u8 gLivesColorTop[4] = {255, 255, 100, 0};
 
-INCLUDE_SDATA("asm/dh1/nonmatchings/ui/hud", gLivesColorBottom);
+u8 gLivesColorBottom[4] = {30, 50, 115, 0};
 
 void hudTask(void) {
     HudData *data = (HudData *)gCurTask->vals;

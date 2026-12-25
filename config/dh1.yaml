@@ -112,7 +112,7 @@ segments:
       - [0x5EA14, .rodata, psyq]  # PsyQ library strings (0x8007B714)
       - [0x5F508, data, gun]  # pad library data (0x8007C208)
       - [0x5F568, .data, main]                # (0x8007C268)
-      - [0x5F6BC, .data, gfx/model]           # (0x8007C3BC)
+      - [0x5F6BC, .data, tables]              # (0x8007C3BC)
       - [0x63894, .data, object/scenery]      # (0x80080594)
       - [0x639BC, .data, object/breakable]    # (0x800806BC)
       - [0x63ABC, .data, actor/hostage]       # (0x800807BC)
@@ -136,7 +136,8 @@ segments:
       - [0x6E678, .data, psyq]  # PsyQ library data (0x8008B378)
       # small data from $gp (0x800A29EC); tools/sdata_split.py
       - [0x85CEC, .sdata, main]               # (0x800A29EC)
-      - [0x85D10, .sdata, gfx/model]          # (0x800A2A10)
+      - [0x85D10, .sdata, tables]             # (0x800A2A10)
+      - [0x85D6C, .sdata, gfx/model]          # (0x800A2A6C)
       - [0x85D80, .sdata, actor/character]    # (0x800A2A80)
       - [0x85D88, .sdata, object/scenery]     # (0x800A2A88)
       - [0x85D90, .sdata, object/item]        # (0x800A2A90)

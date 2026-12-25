@@ -687,8 +687,6 @@ void enemyStartAimTask(void) {
     gCurTask->func = enemyAimTask;
 }
 
-INCLUDE_RODATA("asm/dh1/nonmatchings/actor/enemy", gWeaponRanges);
-
 void captorStartShootTask(void) {
     Actor *obj = (Actor *)gCurTask->vals;
     s16 tmp;
@@ -815,7 +813,6 @@ void captorShootTask(void) {
 typedef struct {
     s16 v[8];
 } RangeTable;
-extern RangeTable gWeaponRanges;
 
 void chaseTask(void) {
     Actor *obj = (Actor *)gCurTask->vals;
@@ -823,7 +820,7 @@ void chaseTask(void) {
     SVECTOR pos;
     VECTOR unused;
     SVECTOR d;
-    RangeTable ranges = gWeaponRanges;
+    RangeTable ranges = {{512, 3072, 3584, 4096, 4608, 5120, 5632, 6144}};
     PatrolPlan *route;
     s32 diff;
     s16 tmp;

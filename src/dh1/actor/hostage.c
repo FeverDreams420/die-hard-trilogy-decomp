@@ -27,12 +27,15 @@
 #include "dh1/ui/text.h"
 #include "dh1/ui/title.h"
 
-extern char gHostageEscapedText[];
-extern u8 gHostageControls[];
+extern Control gHostageControls[];
 void hostageRouteTask(void);
 void giveExtraLife(void);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/actor/hostage", gHostageControls);
+void advanceAnimFixed(Actor *obj);
+
+Control gHostageControls[] = {
+    {0, advanceAnimFixed},
+};
 
 
 void dieTask(void) {
@@ -127,8 +130,6 @@ void dieTask(void) {
         obj->plan.dead.spinTimer = 0;
     }
 }
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/actor/hostage", gHostageEscapedText);
 
 extern void logHostage(struct Actor *obj, s16 type);
 
@@ -340,8 +341,6 @@ void hostageWaitTask(void) {
         sub->shoutTimer = randRange(0x100) + 0x80;
     }
 }
-
-INCLUDE_SDATA("asm/dh1/nonmatchings/actor/hostage", gExtraLifeColors);
 
 s16 addHostage(void *obj) {
     s16 i;
@@ -881,11 +880,10 @@ typedef struct {
     u8 top[4];
     u8 bottom[4];
 } TextColors;
-extern TextColors gExtraLifeColors;
 
 void extraLifeTextTask(void) {
     ExtraLifeText *data = (ExtraLifeText *)gCurTask->vals;
-    TextColors colors = gExtraLifeColors;
+    TextColors colors = {{255, 32, 32, 0}, {255, 255, 32, 0}};
 
     if (data->timer & 8) {
         drawText(160, gScreenHeight - 30, gExtraLifeText, 0x600, 0x3C0, colors.top, colors.bottom);
@@ -925,7 +923,7 @@ void delayedRemoveTask(void) {
 
 void hostageTextTask(void) {
     if (gHostageTextTimer != 0) {
-        drawText(160, gScreenHeight - 50, gHostageEscapedText, 0x300, 0x200, gColorWhite, gColorGreen);
+        drawText(160, gScreenHeight - 50, "HOSTAGE ESCAPED", 0x300, 0x200, gColorWhite, gColorGreen);
         gHostageTextTimer--;
     }
 }

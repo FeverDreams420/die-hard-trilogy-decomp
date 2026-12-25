@@ -17,10 +17,7 @@
 #include "dh1/ui/menu.h"
 #include "dh1/ui/title.h"
 
-extern RECT gMovieSaveRect;
 void movieTask(void);
-
-INCLUDE_DATA("asm/dh1/nonmatchings/engine/movie", gMovies);
 
 typedef struct {
     RECT rect[2];
@@ -261,7 +258,7 @@ extern MovieInfo gMovies[];
 #define MOVIE_WAIT 0 /* debug: wait for the decoder after setting mode */
 
 void playMovie(s16 id, s16 unusedArg) {
-    RECT rect = gMovieSaveRect;
+    RECT rect = {640, 0, 320, 256};
     SVECTOR unused[3];
     Movie *movie;
     struct Task *task;
@@ -325,8 +322,6 @@ void playMovie(s16 id, s16 unusedArg) {
     gMovieDone = 0;
 }
 
-INCLUDE_SDATA("asm/dh1/nonmatchings/engine/movie", gMovieSaveRect);
-
 void movieTask(void) {
     Movie *movie = (Movie *)gCurTask->vals;
     s16 ok;
@@ -375,3 +370,9 @@ void stopMovie(void) {
     CdReadyCallback(0);
     CdControlB(9, 0, 0);
 }
+
+MovieInfo gMovies[3] = {
+    {{{0, 0, 320, 240}, {320, 0, 320, 240}}, 72, {0}, 0, 369, 0},
+    {{{0, 0, 320, 240}, {320, 0, 320, 240}}, 73, {0}, 0, 470, 0},
+    {{{0, 0, 320, 240}, {320, 0, 320, 240}}, 74, {0}, 0, 428, 0},
+};

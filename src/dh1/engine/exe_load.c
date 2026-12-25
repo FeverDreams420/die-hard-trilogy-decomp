@@ -8,27 +8,6 @@
 #include "dh1/level/level_load.h"
 #include "dh1/main.h"
 
-extern char gCdTimeoutText[];
-extern char gFilePosText[];
-extern char gExeAddrText[];
-extern char gReloadingText[];
-extern char gReadingText[];
-extern char gExecutingText[];
-extern char gBackAgainText[];
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/engine/exe_load", gCdTimeoutText);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/engine/exe_load", gFilePosText);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/engine/exe_load", gExeAddrText);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/engine/exe_load", gReloadingText);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/engine/exe_load", gReadingText);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/engine/exe_load", gExecutingText);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/engine/exe_load", gBackAgainText);
 
 s32 waitCdRead(void) {
     s16 frames;
@@ -47,7 +26,7 @@ retry:
     if (++frames < 601) {
         goto retry;
     }
-    printf(gCdTimeoutText);
+    printf("Time Out\n");
     return 0;
 }
 
@@ -82,7 +61,7 @@ int loadNextExe(void) {
     CdlFILE file = *(CdlFILE *)0x80012804;
     u32 *p;
 
-    printf(gFilePosText, file.pos.minute, file.pos.second, file.pos.track, file.pos.sector);
+    printf("File at %d,%d,%d,%d\n", file.pos.minute, file.pos.second, file.pos.track, file.pos.sector);
     if (CdControlB(2, (u8 *)&file.pos, 0) == 0) {
         return 0;
     }
@@ -97,15 +76,15 @@ int loadNextExe(void) {
     if (gNextExeHeader.exec.t_addr != 0x80013000) {
         return 0;
     }
-    printf(gExeAddrText, gNextExeHeader.exec.t_addr, gNextExeHeader.exec.s_addr);
+    printf("T addr: %x, clear to %x.\n", gNextExeHeader.exec.t_addr, gNextExeHeader.exec.s_addr);
     for (p = (u32 *)gNextExeHeader.exec.t_addr; p < (u32 *)gNextExeHeader.exec.s_addr; p++) {
         *p = 0;
     }
-    printf(gReloadingText);
+    printf("Reloading whole file.\n");
     if (CdControlB(2, (u8 *)&file.pos, 0) == 0) {
         return 0;
     }
-    printf(gReadingText);
+    printf("About to read whole file ... \n");
     if (CdRead((gNextExeHeader.exec.t_size + 0x7FF) >> 11, (u32 *)gNextExeHeader.exec.t_addr, 0x80) == 0) {
         return 0;
     }
@@ -134,7 +113,7 @@ void runNextExe(s16 next) {
     resetCdDrive();
     while (1) {
         if (loadNextExe()) {
-            printf(gExecutingText);
+            printf("Executing\n");
             VSyncCallback(0);
             for (i = 0; i < 60; i++) {
                 VSync(0);
@@ -148,7 +127,7 @@ void runNextExe(s16 next) {
             *index = next;
             EnterCriticalSection();
             Exec(&gNextExeHeader.exec, 0, 0);
-            printf(gBackAgainText);
+            printf("Back again\n");
         }
         CdReset(0);
     }
@@ -179,4 +158,3 @@ INCLUDE_SDATA("asm/dh1/nonmatchings/engine/exe_load", gPadSendBuf);
 INCLUDE_SDATA("asm/dh1/nonmatchings/engine/exe_load", gPadRecvSize);
 
 INCLUDE_SDATA("asm/dh1/nonmatchings/engine/exe_load", gPadSendSize);
-

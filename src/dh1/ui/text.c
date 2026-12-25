@@ -19,7 +19,9 @@ extern char gNumberText[];
 extern s8 gLetterWidths[];
 extern u8 gSpaceWidth;
 
-INCLUDE_DATA("asm/dh1/nonmatchings/ui/text", gFont);
+s32 gFont[3856] = {
+#include "dh1/assets/gFont.inc"
+};
 
 extern PackedTex *gTexInfo;
 

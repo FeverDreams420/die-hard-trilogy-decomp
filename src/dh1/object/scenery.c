@@ -31,17 +31,11 @@ void breakGlass(LevelObject *obj);
 void glassShardsTask(void);
 void doorSwingTask(void);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/object/scenery", gShardTris);
-
-INCLUDE_DATA("asm/dh1/nonmatchings/object/scenery", gDoorPlaces);
-
-INCLUDE_DATA("asm/dh1/nonmatchings/object/scenery", gDoorStarts);
-
 /* This file reads the texture base as a struct field; the other files declare
  * it as a plain pointer. Each form is needed to match (docs/tu-map.md). */
 extern TexBase gTexInfo;
 
-INCLUDE_SDATA("asm/dh1/nonmatchings/object/scenery", gExplosiveModels);
+PairOffsets gExplosiveModels = {{13, 14, 15, 60}};
 
 void drawSkeleton(SVECTOR *pos, SVECTOR *rot, s16 color) {
     LINE_F2 *line = gNextPrim;
@@ -756,3 +750,56 @@ void doorSwingTask(void) {
         *state = 5;
     }
 }
+
+ShardTri gShardTris[16] = {
+    {0, 1, 4, 122},
+    {0, 3, 4, 127},
+    {1, 2, 4, 122},
+    {2, 5, 4, 127},
+    {6, 3, 4, 122},
+    {6, 7, 4, 127},
+    {8, 5, 4, 122},
+    {7, 8, 4, 127},
+    {6, 7, 10, 122},
+    {12, 13, 10, 127},
+    {7, 8, 10, 122},
+    {13, 14, 10, 127},
+    {6, 9, 10, 122},
+    {12, 9, 10, 127},
+    {8, 11, 10, 122},
+    {14, 11, 10, 127},
+};
+
+DoorPlace gDoorPlaces[12] = {
+    {0, 0, 0},
+    {0, 255, 0},
+    {0, 511, 0},
+    {0, 0, 3072},
+    {255, 0, 3072},
+    {511, 0, 3072},
+    {511, 0, 2048},
+    {511, 255, 2048},
+    {511, 511, 2048},
+    {0, 511, 1024},
+    {255, 511, 1024},
+    {511, 511, 1024},
+};
+
+DoorStart gDoorStarts[16] = {
+    {1024, 0, 3},
+    {1024, 0, 2},
+    {1024, 1, 3},
+    {1024, 1, 2},
+    {2048, 0, 3},
+    {2048, 0, 2},
+    {2048, 1, 3},
+    {2048, 1, 2},
+    {1024, 0, 3},
+    {1024, 0, 2},
+    {1024, 1, 3},
+    {1024, 1, 2},
+    {2048, 0, 3},
+    {2048, 0, 2},
+    {2048, 1, 3},
+    {2048, 1, 2},
+};

@@ -44,7 +44,13 @@ s16 addGasCloud(void *item);
 void removeGasCloud(s16 i);
 void shardsTask();
 
-INCLUDE_DATA("asm/dh1/nonmatchings/effect/effect", gShardQuads);
+u8 gShardQuads[4][4] = {
+    {0, 1, 4, 3},
+    {1, 2, 5, 4},
+    {3, 4, 7, 6},
+    {4, 5, 8, 7},
+};
+
 extern PackedTex *gTexInfo;
 int abs(int);
 
@@ -1511,7 +1517,6 @@ void shardsTask(void) {
     gNextPrim = prim;
 }
 
-extern Color4 gShatterUnusedColor;
 
 void shatterFace(q, floor, vy)
 ModelFace *q;
@@ -1523,7 +1528,7 @@ s16 vy;
     SVECTOR pts[9];
     u8 uv[9][2];
     u16 t[7];
-    Color4 unused = gShatterUnusedColor;
+    Color4 unused = {{3, 1, 7, 6}};
     ShardSet *deb;
     SVECTOR *pt;
     u16 idx;
@@ -1655,8 +1660,6 @@ s16 vy;
         deb->piece[i].bounces = 0;
     } while (i--);
 }
-
-INCLUDE_SDATA("asm/dh1/nonmatchings/effect/effect", gShatterUnusedColor);
 
 void updateWobble(s16 *angle, s16 *speed) {
     s16 i = 15;

@@ -32,10 +32,6 @@
 #include "dh1/ui/text.h"
 #include "dh1/ui/title.h"
 
-extern VECTOR gRotorScale;
-extern SVECTOR gRotorOffset;
-extern SVECTOR gHelicopterUnusedVec;
-extern SVECTOR gHelicopterOrigin;
 extern s16 gCameraOffsetZ;
 extern u8 *gModel78;
 extern struct Task *gHelicopterActorTask;
@@ -1181,9 +1177,9 @@ int abs(int);
 void helicopterTask(void) {
     Helicopter *obj = (Helicopter *)gCurTask->vals;
     Actor *model = obj->actor;
-    SVECTOR off = gRotorOffset;
-    SVECTOR unused = gHelicopterUnusedVec;
-    SVECTOR base = gHelicopterOrigin;
+    SVECTOR off = {0, 1792, 0};
+    SVECTOR unused = {80, 624, -3000};
+    SVECTOR base = {0, 0, 0};
     SVECTOR mv;
     SVECTOR tgt;
     SVECTOR out;
@@ -1378,14 +1374,6 @@ void helicopterTask(void) {
     }
 }
 
-INCLUDE_RODATA("asm/dh1/nonmatchings/actor/boss", gRotorScale);
-
-INCLUDE_SDATA("asm/dh1/nonmatchings/actor/boss", gRotorOffset);
-
-INCLUDE_SDATA("asm/dh1/nonmatchings/actor/boss", gHelicopterUnusedVec);
-
-INCLUDE_SDATA("asm/dh1/nonmatchings/actor/boss", gHelicopterOrigin);
-
 typedef struct {
     u8 pad0[0xC];
     u16 route;
@@ -1512,7 +1500,7 @@ extern void (*gSemiFaceFuncs[])(ModelFace *);
 
 s32 drawRotor(ModelFace *p, SVECTOR *pos, SVECTOR *ang) {
     s16 sxy[2];
-    VECTOR scale = gRotorScale;
+    VECTOR scale = {4096, 4096, 4096};
     MATRIX m;
     SVECTOR rot;
     s16 z;

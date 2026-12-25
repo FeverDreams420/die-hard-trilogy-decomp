@@ -18,14 +18,14 @@ void toggleSwitch(s16 i) {
 }
 
 void toggleAltAnims(void) {
-    s16 *p = &gPistolAimAnim;
+    s16 *p = &gAimAnims[1];
 
     if (*p == 11) {
         *p = 0x2E;
-        gPistolStandAnim = 0x29;
+        gStandAnims[1] = 0x29;
     } else {
         *p = 11;
-        gPistolStandAnim = 0;
+        gStandAnims[1] = 0;
     }
 }
 

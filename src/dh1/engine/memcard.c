@@ -18,25 +18,15 @@
 #include "dh1/ui/menu.h"
 #include "dh1/ui/text.h"
 
-extern char gCardFileFormatText[];
-extern char gSaveNameUs0[];
-extern char gSaveNameEu0[];
-extern char gSaveNameUs1[];
-extern char gSaveNameEu1[];
-extern u8 gSaveFileName[];
-extern char gPleaseWaitText[];
-extern char gNowFormattingText[];
 extern char gSaveTitle[];
-extern u8 gFormatCardMenu[];
-extern u8 gChooseCardMenu[];
-extern u8 gSavedMenu[];
-extern u8 gSaveFailedMenu[];
-extern u8 gFormatFailedMenu[];
-extern u8 gCardFormattedMenu[];
-extern u8 gCardUnformattedMenu[];
-extern u8 gOverwriteMenu[];
-extern char gCardDevice0[];
-extern char gCardDevice1[];
+extern MenuPage gFormatCardMenu;
+extern MenuPage gChooseCardMenu;
+extern MenuPage gSavedMenu;
+extern MenuPage gSaveFailedMenu;
+extern MenuPage gFormatFailedMenu;
+extern MenuPage gCardFormattedMenu;
+extern MenuPage gCardUnformattedMenu;
+extern MenuPage gOverwriteMenu;
 extern long gCardEventEnd;
 extern long gCardEventError;
 extern long gCardEventTimeout;
@@ -56,84 +46,6 @@ extern u16 gSaveAmmo;
 void saveGame(s32, s16);
 s32 formatCard();
 long isCardFormatted(s16 chan);
-
-INCLUDE_DATA("asm/dh1/nonmatchings/engine/memcard", gSaveTitle);
-
-INCLUDE_DATA("asm/dh1/nonmatchings/engine/memcard", gSaveIcon0);
-
-INCLUDE_DATA("asm/dh1/nonmatchings/engine/memcard", gSaveIcon1);
-
-INCLUDE_DATA("asm/dh1/nonmatchings/engine/memcard", gSaveIcon2);
-
-INCLUDE_DATA("asm/dh1/nonmatchings/engine/memcard", gSaveClut);
-
-INCLUDE_DATA("asm/dh1/nonmatchings/engine/memcard", gFormatCardMenu);
-
-INCLUDE_DATA("asm/dh1/nonmatchings/engine/memcard", gChooseCardMenu);
-
-INCLUDE_DATA("asm/dh1/nonmatchings/engine/memcard", gSavedMenu);
-
-INCLUDE_DATA("asm/dh1/nonmatchings/engine/memcard", gSaveFailedMenu);
-
-INCLUDE_DATA("asm/dh1/nonmatchings/engine/memcard", gFormatFailedMenu);
-
-INCLUDE_DATA("asm/dh1/nonmatchings/engine/memcard", gCardFormattedMenu);
-
-INCLUDE_DATA("asm/dh1/nonmatchings/engine/memcard", gCardUnformattedMenu);
-
-INCLUDE_DATA("asm/dh1/nonmatchings/engine/memcard", gOverwriteMenu);
-
-INCLUDE_DATA("asm/dh1/nonmatchings/engine/memcard", gReceptionText);
-
-INCLUDE_DATA("asm/dh1/nonmatchings/engine/memcard", gConstruction1Text);
-
-INCLUDE_DATA("asm/dh1/nonmatchings/engine/memcard", gConstruction2Text);
-
-INCLUDE_DATA("asm/dh1/nonmatchings/engine/memcard", gConstruction3Text);
-
-INCLUDE_DATA("asm/dh1/nonmatchings/engine/memcard", gOffice1Text);
-
-INCLUDE_DATA("asm/dh1/nonmatchings/engine/memcard", gOffice2Text);
-
-INCLUDE_DATA("asm/dh1/nonmatchings/engine/memcard", gOffice3Text);
-
-INCLUDE_DATA("asm/dh1/nonmatchings/engine/memcard", gOffice4Text);
-
-INCLUDE_DATA("asm/dh1/nonmatchings/engine/memcard", gMaintenance1Text);
-
-INCLUDE_DATA("asm/dh1/nonmatchings/engine/memcard", gMaintenance2Text);
-
-INCLUDE_DATA("asm/dh1/nonmatchings/engine/memcard", gMaintenance3Text);
-
-INCLUDE_DATA("asm/dh1/nonmatchings/engine/memcard", gComputers1Text);
-
-INCLUDE_DATA("asm/dh1/nonmatchings/engine/memcard", gComputers2Text);
-
-INCLUDE_DATA("asm/dh1/nonmatchings/engine/memcard", gComputers3Text);
-
-INCLUDE_DATA("asm/dh1/nonmatchings/engine/memcard", gExecutive1Text);
-
-INCLUDE_DATA("asm/dh1/nonmatchings/engine/memcard", gExecutive2Text);
-
-INCLUDE_DATA("asm/dh1/nonmatchings/engine/memcard", gBallroomText);
-
-INCLUDE_DATA("asm/dh1/nonmatchings/engine/memcard", gExtraLifeText);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/engine/memcard", gCardFileFormatText);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/engine/memcard", gSaveNameUs0);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/engine/memcard", gSaveNameEu0);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/engine/memcard", gSaveNameUs1);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/engine/memcard", gSaveNameEu1);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/engine/memcard", gSaveFileName);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/engine/memcard", gPleaseWaitText);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/engine/memcard", gNowFormattingText);
 
 u8 getChecksum(u8 *data, s32 len) {
     s32 sum = 5;
@@ -209,7 +121,7 @@ void closeCardEvents(void) {
 }
 
 void deleteCardFile(s32 name, s32 chan) {
-    sprintf(gCardFileName, gCardFileFormatText, chan, name);
+    sprintf(gCardFileName, "bu%02X:%s", chan, name);
     delete(gCardFileName);
 }
 
@@ -265,7 +177,7 @@ s32 writeCardFile(s32 name, u8 *data, s32 size, s32 chan) {
     gCardHeader.blocks = n / 0x2000 + ((n & 0x1FFF) != 0);
     gCardData.size = size;
     getBlockChecksums(data, size, gCardData.sum);
-    sprintf(gCardFileName, gCardFileFormatText, chan, name);
+    sprintf(gCardFileName, "bu%02X:%s", chan, name);
     fd = open(gCardFileName, 2);
     if (fd >= 0) {
         close(fd);
@@ -302,14 +214,14 @@ void overwriteSave(s32 menu) {
 char *getSaveFileName(s16 slot) {
     if (slot == 0) {
         if (gSaveData->usRelease != 0) {
-            return gSaveNameUs0;
+            return "bu00:BASLUS-00119DIEHARDT";
         }
-        return gSaveNameEu0;
+        return "bu00:BASLES-00445DIEHARDT";
     }
     if (gSaveData->usRelease != 0) {
-        return gSaveNameUs1;
+        return "bu10:BASLUS-00119DIEHARDT";
     }
-    return gSaveNameEu1;
+    return "bu10:BASLES-00445DIEHARDT";
 }
 
 s32 hasSaveFile(s16 slot) {
@@ -336,7 +248,7 @@ s32 hasSaveFile(s16 slot) {
 
 void saveToMemory(MenuScreen *obj) {
     storePlayerSave();
-    obj->page = (s32)gSavedMenu;
+    obj->page = (s32)&gSavedMenu;
     resetMenu(obj);
     openVblankEvent();
     resumeCdAudio();
@@ -363,28 +275,28 @@ void saveGame(s32 menu, s16 mode) {
     }
     if (card0 && card1) {
         closeCardEvents();
-        obj->page = (s32)gChooseCardMenu;
+        obj->page = (s32)&gChooseCardMenu;
     } else if (!card0 && !card1) {
         closeCardEvents();
-        obj->page = (s32)gSaveFailedMenu;
+        obj->page = (s32)&gSaveFailedMenu;
     } else {
         port = (card0 == 0) << 4;
         if ((s16)isCardFormatted(port) == 0) {
             closeCardEvents();
-            obj->page = (s32)gCardUnformattedMenu;
+            obj->page = (s32)&gCardUnformattedMenu;
         } else if (gCardOverwrite == 0 && (s16)hasSaveFile(port) != 0) {
             closeCardEvents();
-            obj->page = (s32)gOverwriteMenu;
+            obj->page = (s32)&gOverwriteMenu;
         } else {
             gCardOverwrite = 0;
             storePlayerSave();
-            deleteCardFile((s32)gSaveFileName, port);
-            ok = writeCardFile((s32)gSaveFileName, (u8 *)gSaveData, 0x1800, port);
+            deleteCardFile((s32)"BASLUS-00119DIEHARDT", port);
+            ok = writeCardFile((s32)"BASLUS-00119DIEHARDT", (u8 *)gSaveData, 0x1800, port);
             closeCardEvents();
             if (ok != 0) {
-                obj->page = (s32)gSavedMenu;
+                obj->page = (s32)&gSavedMenu;
             } else {
-                obj->page = (s32)gSaveFailedMenu;
+                obj->page = (s32)&gSaveFailedMenu;
             }
         }
     }
@@ -484,8 +396,8 @@ s32 formatCard(CardPrompt *obj, s32 unused) {
         flipMenuFrame();
         gNextShadedFT4 = (PackedFT4 *)obj->buf[gFrameIndex];
         gNextPrim = obj->prims[gFrameIndex];
-        drawText(160, 90, gPleaseWaitText, 0x800, 0x400, gMenuSelectedTop, gMenuSelectedBottom);
-        drawText(160, 120, gNowFormattingText, 0x800, 0x400, gMenuSelectedTop, gMenuSelectedBottom);
+        drawText(160, 90, "PLEASE WAIT", 0x800, 0x400, gMenuSelectedTop, gMenuSelectedBottom);
+        drawText(160, 120, "NOW FORMATTING", 0x800, 0x400, gMenuSelectedTop, gMenuSelectedBottom);
     } while (i--);
     closeVblankEvent();
     openCardEvents();
@@ -501,47 +413,43 @@ s32 formatCard(CardPrompt *obj, s32 unused) {
     }
     if (card0 && card1) {
         closeCardEvents();
-        SET_MENU(obj, gFormatCardMenu);
+        SET_MENU(obj, &gFormatCardMenu);
         openVblankEvent();
         return 0;
     }
     if (card0) {
-        r = format(gCardDevice0);
+        r = format("bu00:");
     } else {
-        r = format(gCardDevice1);
+        r = format("bu10:");
     }
     if (r) {
-        SET_MENU(obj, gCardFormattedMenu);
+        SET_MENU(obj, &gCardFormattedMenu);
         openVblankEvent();
         closeCardEvents();
         return -1;
     }
 fail:
     closeCardEvents();
-    SET_MENU(obj, gFormatFailedMenu);
+    SET_MENU(obj, &gFormatFailedMenu);
     openVblankEvent();
     return 0;
 }
 
-INCLUDE_SDATA("asm/dh1/nonmatchings/engine/memcard", gCardDevice0);
+char gGarageText[] = "GARAGE";
 
-INCLUDE_SDATA("asm/dh1/nonmatchings/engine/memcard", gCardDevice1);
+char gBonus1Text[] = "BONUS 1";
 
-INCLUDE_SDATA("asm/dh1/nonmatchings/engine/memcard", gGarageText);
+char gBonus2Text[] = "BONUS 2";
 
-INCLUDE_SDATA("asm/dh1/nonmatchings/engine/memcard", gBonus1Text);
+char gBonus3Text[] = "BONUS 3";
 
-INCLUDE_SDATA("asm/dh1/nonmatchings/engine/memcard", gBonus2Text);
+char gBonus4Text[] = "BONUS 4";
 
-INCLUDE_SDATA("asm/dh1/nonmatchings/engine/memcard", gBonus3Text);
+char gBonus5Text[] = "BONUS 5";
 
-INCLUDE_SDATA("asm/dh1/nonmatchings/engine/memcard", gBonus4Text);
+char gVaultText[] = "VAULT";
 
-INCLUDE_SDATA("asm/dh1/nonmatchings/engine/memcard", gBonus5Text);
-
-INCLUDE_SDATA("asm/dh1/nonmatchings/engine/memcard", gVaultText);
-
-INCLUDE_SDATA("asm/dh1/nonmatchings/engine/memcard", gSecretText);
+char gSecretText[] = "SECRET";
 
 long isCardFormatted(s16 chan) {
     unsigned char buf[128];
@@ -588,3 +496,184 @@ long isCardFormatted(s16 chan) {
     }
     return -1;
 }
+
+/* "DieHardTrilogy" in full-width Shift-JIS, as the memory card screen shows it */
+char gSaveTitle[] = "\202c\202\211\202\205\201@\202g\202\201\202\222\202\204\201@\202s\202\222\202\211\202\214\202\217\202\207\202\231\201@\201@\201@\201@\201@\201@\201@\201@\201@\201@\201@\201@\201@\201@\201@";
+
+McIcon gSaveIcon0 = {
+#include "dh1/assets/gSaveIcon0.inc"
+};
+
+McIcon gSaveIcon1 = {
+#include "dh1/assets/gSaveIcon1.inc"
+};
+
+McIcon gSaveIcon2 = {
+#include "dh1/assets/gSaveIcon2.inc"
+};
+
+McClut gSaveClut = {
+#include "dh1/assets/gSaveClut.inc"
+};
+
+void openMenuPage(MenuScreen *obj, s16 i);
+void startCardFormat(s32 menu, s16 slot);
+
+MenuPage gFormatCardMenu = {
+    160,
+    50,
+    2048,
+    1024,
+    "FORMAT WHICH CARD",
+    0,
+    7,
+    {
+        {"LEFT", 64, {0, 0}, startCardFormat, 1, 0},
+        {"RIGHT", 64, {0, 0}, startCardFormat, 2, 0},
+        {"OPTIONS", 64, {0, 0}, openMenuPage, 4, 0},
+    },
+};
+
+MenuPage gChooseCardMenu = {
+    160,
+    50,
+    2048,
+    1024,
+    "CHOOSE A CARD",
+    0,
+    7,
+    {
+        {"LEFT", 64, {0, 0}, saveGame, 1, 0},
+        {"RIGHT", 64, {0, 0}, saveGame, 2, 0},
+        {"OPTIONS", 64, {0, 0}, openMenuPage, 4, 0},
+    },
+};
+
+void fadeOutMenu(MenuScreen *obj);
+
+MenuPage gSavedMenu = {
+    160,
+    50,
+    2048,
+    1024,
+    "SAVED OK",
+    0,
+    0,
+    {
+        {"CONTINUE", 64, {0, 0}, fadeOutMenu, 0, 0},
+        {"EXIT", 64, {0, 0}, openMenuPage, 3, 0},
+        {"OPTIONS", 64, {0, 0}, openMenuPage, 4, 0},
+    },
+};
+
+void saveToMemory(MenuScreen *obj);
+
+MenuPage gSaveFailedMenu = {
+    160,
+    50,
+    2048,
+    1024,
+    "SAVE FAILED",
+    0,
+    7,
+    {
+        {"SAVE TO MEMORY", 64, {0, 0}, saveToMemory, 0, 0},
+        {"TRY AGAIN", 64, {0, 0}, saveGame, 0, 0},
+        {"OPTIONS", 64, {0, 0}, openMenuPage, 4, 0},
+    },
+};
+
+MenuPage gFormatFailedMenu = {
+    160,
+    60,
+    2048,
+    1024,
+    "FORMAT FAILED",
+    0,
+    7,
+    {
+        {"TRY AGAIN", 64, {0, 0}, formatCard, 0, 0},
+        {"OPTIONS", 64, {0, 0}, openMenuPage, 4, 0},
+    },
+};
+
+MenuPage gCardFormattedMenu = {
+    160,
+    60,
+    2048,
+    1024,
+    "CARD FORMATTED",
+    0,
+    7,
+    {
+        {"CONTINUE SAVE", 64, {0, 0}, saveGame, 0, 0},
+        {"OPTIONS", 64, {0, 0}, openMenuPage, 4, 0},
+    },
+};
+
+MenuPage gCardUnformattedMenu = {
+    160,
+    50,
+    2048,
+    1024,
+    "CARD UNFORMATTED",
+    0,
+    7,
+    {
+        {"GIVE UP", 64, {0, 0}, fadeOutMenu, 0, 0},
+        {"FORMAT CARD", 64, {0, 0}, formatCard, 0, 0},
+        {"OPTIONS", 64, {0, 0}, openMenuPage, 4, 0},
+    },
+};
+
+void overwriteSave(s32 menu);
+
+MenuPage gOverwriteMenu = {
+    160,
+    60,
+    2048,
+    1024,
+    "OVERWRITE OLD GAME",
+    0,
+    7,
+    {
+        {"OVERWRITE", 64, {0, 0}, overwriteSave, 0, 0},
+        {"GIVE UP", 64, {0, 0}, openMenuPage, 4, 0},
+    },
+};
+
+char gReceptionText[] = "RECEPTION";
+
+char gConstruction1Text[] = "CONSTRUCTION 1";
+
+char gConstruction2Text[] = "CONSTRUCTION 2";
+
+char gConstruction3Text[] = "CONSTRUCTION 3";
+
+char gOffice1Text[] = "OFFICE 1";
+
+char gOffice2Text[] = "OFFICE 2";
+
+char gOffice3Text[] = "OFFICE 3";
+
+char gOffice4Text[] = "OFFICE 4";
+
+char gMaintenance1Text[] = "MAINTENANCE 1";
+
+char gMaintenance2Text[] = "MAINTENANCE 2";
+
+char gMaintenance3Text[] = "MAINTENANCE 3";
+
+char gComputers1Text[] = "COMPUTERS 1";
+
+char gComputers2Text[] = "COMPUTERS 2";
+
+char gComputers3Text[] = "COMPUTERS 3";
+
+char gExecutive1Text[] = "EXECUTIVE 1";
+
+char gExecutive2Text[] = "EXECUTIVE 2";
+
+char gBallroomText[] = "BALLROOM";
+
+char gExtraLifeText[] = "EXTRA LIFE";

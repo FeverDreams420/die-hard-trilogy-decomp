@@ -14,7 +14,12 @@ extern u16 gSoundPriorities[];
 extern u16 gSoundClock;
 extern char gSpuMallocTable[];
 
-INCLUDE_DATA("asm/dh1/nonmatchings/engine/sound", gSoundPriorities);
+u16 gSoundPriorities[64] = {
+    0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0,
+    5, 5, 5, 5, 20, 19, 18, 1, 1, 5, 20, 4, 4, 4, 5, 0,
+    0, 0, 0, 10, 10, 10, 10, 0, 10, 10, 10, 10, 10, 10, 10, 10,
+    10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 50, 0,
+};
 
 u16 gNextVoiceId = 0;
 

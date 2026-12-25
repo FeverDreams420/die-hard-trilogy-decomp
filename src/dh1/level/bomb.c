@@ -26,7 +26,6 @@
 #include "dh1/ui/text.h"
 #include "dh1/ui/title.h"
 
-extern char gLevelText[];
 void createBlastRing(SVECTOR *pos);
 
 void formatNumber(s16 value, char *out) {
@@ -179,7 +178,7 @@ void bombTimerTask(void) {
         }
         break;
     case 2:
-        drawText(0xA0, (gScreenHeight >> 1) - 0x10, gLevelText, 0x800, 0x400, gColorGreen, gColorWhite);
+        drawText(0xA0, (gScreenHeight >> 1) - 0x10, "LEVEL", 0x800, 0x400, gColorGreen, gColorWhite);
         drawText(0xA0, (gScreenHeight >> 1) + 0x10, "COMPLETE", 0x800, 0x400, gColorGreen, gColorWhite);
         if (self->timer != 0) {
             self->timer--;
@@ -200,8 +199,6 @@ void bombTimerTask(void) {
         break;
     }
 }
-
-INCLUDE_SDATA("asm/dh1/nonmatchings/level/bomb", gLevelText);
 
 void startBombTimer(s16 node, s16 seconds) {
     struct Task *task;

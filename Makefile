@@ -44,7 +44,7 @@ LDFLAGS := -EL --no-check-sections -nostdlib
 CPP      := cpp
 CC1      := tools/gcc-2.5.7-psx/cc1
 GFLAG    := -G8
-CPPFLAGS := -nostdinc -Iinclude -undef -Dmips -D__mips__ -D__OPTIMIZE__ -Dpsx -D__psx__ \
+CPPFLAGS := -nostdinc -Iinclude -Iasm -undef -Dmips -D__mips__ -D__OPTIMIZE__ -Dpsx -D__psx__ \
 	-D_MIPSEL -D_LANGUAGE_C -DLANGUAGE_C $(EXTRA_CPPFLAGS)
 CFLAGS   := -quiet -O2 $(GFLAG) -w -fpeephole -ffunction-cse -fpcc-struct-return \
 	-fcommon -msoft-float
@@ -88,7 +88,8 @@ SDATA_POST      = $(PYTHON) tools/sdata.py post $(SDATA_MODE)
 # the INCLUDE_RODATA symbol before the table, except after a function's own
 # initializer data: JTBL_PAD_<exe> lists <func>=<bytes> of padding before its table
 # (<func>=<before>+<after> also pads after it).
-JTBL_PAD_dh1 := dieTask=4 canHurtPlayer=4 playerTask=4 dropItem=4+4 liftTask=0+4/0 itemsTask=0+4/0 bossInitTask=4 helicopterTask=4 resultsTask=4 patrolTask=0+4 drawLiftGroup=0+4 startSpawnGroup=4
+JTBL_PAD_dh1 := dieTask=4 canHurtPlayer=4 playerTask=4 dropItem=4+4 liftTask=0+4/0 itemsTask=0+4/0 bossInitTask=4 helicopterTask=4 resultsTask=4 patrolTask=0+4 drawLiftGroup=4+4 startSpawnGroup=4 \
+	levelNameTask=4 spawnGroup=4 walkInTask=4 initLamp=4 continueGame=4
 JTBL_ALIGN = $(PYTHON) tools/jtbl_align.py $(JTBL_PAD_$(word 2,$(subst /, ,$<)))
 MASPSX   = $(PYTHON) tools/maspsx/maspsx.py --expand-div --aspsx-version=$(ASPSX_VER) $(GFLAG)
 
@@ -111,7 +112,7 @@ all: $(foreach e,$(EXES),build/$(FILE_$(e)))
 # under its old name in it: remove those files first.
 split:
 	@rm -f $(foreach e,$(EXES),$(patsubst %,asm/$(e)/%.s,$(call hasm_of,$(e))))
-	@for e in $(EXES); do $(PYTHON) -m splat split config/$$e.yaml && $(PYTHON) tools/sdata_split.py $$e || exit 1; done
+	@for e in $(EXES); do $(PYTHON) -m splat split config/$$e.yaml && $(PYTHON) tools/sdata_split.py $$e && $(PYTHON) tools/assets.py $$e || exit 1; done
 
 $(BUILD)/%.s.o: %.s
 	@mkdir -p $(dir $@)

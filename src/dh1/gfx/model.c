@@ -23,13 +23,6 @@
 #include "dh1/ui/text.h"
 #include "dh1/ui/title.h"
 
-extern s16 gRayWidths[];
-extern u16 gFaceModes[];
-extern s16 gGridStepIndex[][32];
-extern u8 gBonesType2[];
-extern u8 gShadowBones[];
-extern u8 gBones[];
-extern u8 gBonesType4[];
 extern u8 gHeadFrames[];
 extern u8 gHeadMirror[];
 extern s16 gCameraRotY;
@@ -38,46 +31,6 @@ extern s16 gUnusedRay;
 extern SVECTOR gTempPos3;
 extern u8 gJointMem[];
 extern SVECTOR gBlendJoints[];
-
-INCLUDE_SDATA("asm/dh1/nonmatchings/gfx/model", gZeroVec);
-
-INCLUDE_SDATA("asm/dh1/nonmatchings/gfx/model", gCameraHeight);
-
-INCLUDE_SDATA("asm/dh1/nonmatchings/gfx/model", gRadarDist);
-
-INCLUDE_SDATA("asm/dh1/nonmatchings/gfx/model", gViewScale);
-
-INCLUDE_SDATA("asm/dh1/nonmatchings/gfx/model", gActionActive);
-
-INCLUDE_SDATA("asm/dh1/nonmatchings/gfx/model", gColorWhite);
-
-INCLUDE_SDATA("asm/dh1/nonmatchings/gfx/model", gColorGrey);
-
-INCLUDE_SDATA("asm/dh1/nonmatchings/gfx/model", gColorGreen);
-
-INCLUDE_SDATA("asm/dh1/nonmatchings/gfx/model", gColorRed);
-
-INCLUDE_SDATA("asm/dh1/nonmatchings/gfx/model", gColorDarkRed);
-
-INCLUDE_SDATA("asm/dh1/nonmatchings/gfx/model", gColorBrown);
-
-INCLUDE_SDATA("asm/dh1/nonmatchings/gfx/model", gColorBlue);
-
-INCLUDE_SDATA("asm/dh1/nonmatchings/gfx/model", gColorYellow);
-
-INCLUDE_SDATA("asm/dh1/nonmatchings/gfx/model", gColorOrange);
-
-INCLUDE_SDATA("asm/dh1/nonmatchings/gfx/model", gColorPeach);
-
-INCLUDE_SDATA("asm/dh1/nonmatchings/gfx/model", gColorBlack);
-
-INCLUDE_SDATA("asm/dh1/nonmatchings/gfx/model", gMenuSelectedTop);
-
-INCLUDE_SDATA("asm/dh1/nonmatchings/gfx/model", gMenuUnselected);
-
-INCLUDE_SDATA("asm/dh1/nonmatchings/gfx/model", gMenuSelectedBottom);
-
-INCLUDE_SDATA("asm/dh1/nonmatchings/gfx/model", gCdPollTimer);
 
 void scaleMatrixDepth(MATRIX *m, s16 scale) {
     m->m[2][0] = (m->m[2][0] * scale) >> 12;
@@ -149,17 +102,10 @@ void *align4(void *p) {
 }
 
 typedef struct {
-    s16 ang;
-    s16 dx;
-    s16 dz;
-} GridStep;
-
-typedef struct {
     ModelFace *faces;
     s16 mode;
 } VisibleCell;
 extern VisibleCell gVisibleCells[];
-extern GridStep gGridSteps[];
 
 void drawMapTask(void) {
     GridCell *cell;
@@ -383,7 +329,6 @@ void drawFaceByMode(Face *f) {
         }
     }
 }
-
 
 void tintPalette(unsigned short *src, s16 t, u8 r, u8 g, u8 b, s32 unused) {
     unsigned short *dst;
@@ -806,21 +751,7 @@ void adjustAnimJoints(s16 idx) {
     }
 }
 
-/* A limb, drawn as a textured strip between two joints. */
-typedef struct {
-    SVECTOR *v[3];
-    s16 width;
-    s16 unkE; /* only copied */
-    s16 wobble;
-    u16 tex;
-    s16 tex2;
-    s16 unk16; /* only copied */
-    s16 unk18; /* only copied */
-    s16 type;
-} Bone;
-
-void initBones(u8 *data) {
-    Bone *tris = (Bone *)data;
+void initBones(Bone *tris) {
     s16 i;
     s32 c, e, f;
     s32 t;
@@ -1224,13 +1155,13 @@ s16 drawCharacter(SVECTOR *pos, SVECTOR *rot, s16 fade, u16 shadow, Anim *anim) 
     center.vy = gScreenCenterY;
     sn = gSinTable[(rot->vy + 0x400) & 0xFFF];
     cs = gSinTable[(rot->vy + 0x800) & 0xFFF];
-    bone = (Bone *)gBones;
+    bone = gBones;
     vp = &gElbowPos;
     if (anim->bodyType == 2) {
-        bone = (Bone *)gBonesType2;
+        bone = gBonesType2;
     }
     if (anim->bodyType == 4) {
-        bone = (Bone *)gBonesType4;
+        bone = gBonesType4;
     }
     shift = 16;
     gOtz = 0;
@@ -1838,7 +1769,7 @@ s16 drawCharacter(SVECTOR *pos, SVECTOR *rot, s16 fade, u16 shadow, Anim *anim) 
         }
     }
     if (shadow != 0) {
-        for (bone = (Bone *)gShadowBones; bone->v[0] != (SVECTOR *)-1; bone++) {
+        for (bone = gShadowBones; bone->v[0] != (SVECTOR *)-1; bone++) {
             s32 ox0, ox1, ox2, ox3;
 
             h = shadow + bone->v[0]->vy;
@@ -1904,11 +1835,11 @@ s16 drawCharacter(SVECTOR *pos, SVECTOR *rot, s16 fade, u16 shadow, Anim *anim) 
     return ret;
 }
 
-INCLUDE_SDATA("asm/dh1/nonmatchings/gfx/model", gHeadFrames);
+u8 gHeadFrames[8] = {0, 1, 2, 3, 4, 3, 2, 1};
 
-INCLUDE_SDATA("asm/dh1/nonmatchings/gfx/model", gHeadMirror);
+u8 gHeadMirror[8] = {1, 1, 1, 1, 0, 0, 0, 0};
 
-INCLUDE_SDATA("asm/dh1/nonmatchings/gfx/model", gShadowColor);
+CVECTOR gShadowColor = {8, 8, 8, 0};
 
 s32 angleXZ(SVECTOR *a, SVECTOR *b) {
     s32 dx = a->vx - b->vx;
@@ -2005,8 +1936,6 @@ s32 distanceXZ32(VECTOR *a, VECTOR *b) {
     return SquareRoot0(sum + dz * dz);
 }
 
-extern VECTOR gZeroVec32;
-
 void lookAtAngles32(VECTOR *from, VECTOR *to, SVECTOR *angle) {
     VECTOR d;
 
@@ -2082,65 +2011,3 @@ s16 drawHeldWeapon(s16 idx, s16 mode) {
     }
     return mode;
 }
-
-INCLUDE_DATA("asm/dh1/nonmatchings/gfx/model", gZeroVec32);
-
-INCLUDE_DATA("asm/dh1/nonmatchings/gfx/model", gRayWidths);
-
-INCLUDE_DATA("asm/dh1/nonmatchings/gfx/model", gActions);
-
-INCLUDE_DATA("asm/dh1/nonmatchings/gfx/model", gActionTurnRight);
-
-INCLUDE_DATA("asm/dh1/nonmatchings/gfx/model", gBlastInnerCell);
-
-INCLUDE_DATA("asm/dh1/nonmatchings/gfx/model", gAimSlots);
-
-INCLUDE_DATA("asm/dh1/nonmatchings/gfx/model", gAimSlotY);
-
-INCLUDE_DATA("asm/dh1/nonmatchings/gfx/model", gStandAnims);
-
-INCLUDE_DATA("asm/dh1/nonmatchings/gfx/model", gWalkAnims);
-
-INCLUDE_DATA("asm/dh1/nonmatchings/gfx/model", gRunAnims);
-
-INCLUDE_DATA("asm/dh1/nonmatchings/gfx/model", gAimAnims);
-
-INCLUDE_DATA("asm/dh1/nonmatchings/gfx/model", gStepAnims);
-
-INCLUDE_DATA("asm/dh1/nonmatchings/gfx/model", gFaceModes);
-
-INCLUDE_DATA("asm/dh1/nonmatchings/gfx/model", gGridSteps);
-
-INCLUDE_DATA("asm/dh1/nonmatchings/gfx/model", gGridStepIndex);
-
-INCLUDE_DATA("asm/dh1/nonmatchings/gfx/model", gBonesType2);
-
-INCLUDE_DATA("asm/dh1/nonmatchings/gfx/model", gShadowBones);
-
-INCLUDE_DATA("asm/dh1/nonmatchings/gfx/model", gBones);
-
-INCLUDE_DATA("asm/dh1/nonmatchings/gfx/model", gBonesType4);
-
-INCLUDE_DATA("asm/dh1/nonmatchings/gfx/model", gRadarColors);
-
-INCLUDE_DATA("asm/dh1/nonmatchings/gfx/model", gFarFaceFuncs);
-
-INCLUDE_DATA("asm/dh1/nonmatchings/gfx/model", gFarFaceFunc6);
-
-INCLUDE_DATA("asm/dh1/nonmatchings/gfx/model", gNearFaceFuncs);
-
-INCLUDE_DATA("asm/dh1/nonmatchings/gfx/model", gObjectInitFuncs);
-
-INCLUDE_DATA("asm/dh1/nonmatchings/gfx/model", gSemiFaceFuncs);
-
-INCLUDE_DATA("asm/dh1/nonmatchings/gfx/model", gDefaultControls);
-
-INCLUDE_DATA("asm/dh1/nonmatchings/gfx/model", gObjectUpdateFuncs);
-
-INCLUDE_DATA("asm/dh1/nonmatchings/gfx/model", gPanelShapes);
-
-INCLUDE_DATA("asm/dh1/nonmatchings/gfx/model", gPanelShapes2);
-
-INCLUDE_DATA("asm/dh1/nonmatchings/gfx/model", gPanelTextures);
-
-INCLUDE_DATA("asm/dh1/nonmatchings/gfx/model", gPanelHeights);

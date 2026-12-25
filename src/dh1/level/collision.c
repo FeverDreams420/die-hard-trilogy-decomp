@@ -27,7 +27,10 @@ extern s16 gSightSteps[];
 extern s16 gStaticColliderCount;
 void collisionTask(void);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/level/collision", gSightSteps);
+s16 gSightSteps[16] = {
+    2048, 1024, 3072, 512, 1536, 2560, 3584, 256, 768, 1280, 1792, 2304, 2816, 3328, 3840, 0,
+};
+
 int abs(int);
 
 /* POLY_F4 with each x/y pair written as one word. */

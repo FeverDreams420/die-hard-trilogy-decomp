@@ -25,20 +25,23 @@
 #include "dh1/ui/text.h"
 #include "dh1/ui/title.h"
 
-extern char gGameOverText[];
-extern char gWellDoneText[];
 extern void (*gTransitionFuncs[])(void);
-extern RECT gTransitionUnusedRect;
-extern RECT gOffscreenRect;
 void transitionTask(void);
 void loseGame(void);
 void endMessageTask();
 
-INCLUDE_DATA("asm/dh1/nonmatchings/level/level_flow", gTransitionFuncs);
+void enterLevel(void);
+void leaveLevel(void);
+void runExe1(void);
+void runExe5(void);
+void showHighScores(void);
+void showResults(void);
+void winGame(void);
 
-INCLUDE_SDATA("asm/dh1/nonmatchings/level/level_flow", gTransitionUnusedRect);
-
-INCLUDE_SDATA("asm/dh1/nonmatchings/level/level_flow", gOffscreenRect);
+void (*gTransitionFuncs[12])(void) = {
+    NULL, NULL, NULL, enterLevel, leaveLevel, winGame, loseGame, createTitle,
+    showHighScores, runExe1, showResults, runExe5,
+};
 
 /* Fades to white, runs gTransitionFuncs[next], then fades back. */
 typedef struct {
@@ -70,7 +73,7 @@ void startTransition(s32 next) {
 
 void transitionTask(void) {
     ScreenTransition *d = (ScreenTransition *)gCurTask->vals;
-    RECT unused = gTransitionUnusedRect;
+    RECT unused = {256, 177, 384, 79};
     POLY_F4 *p;
 
     switch (d->state) {
@@ -141,7 +144,7 @@ void transitionTask(void) {
 }
 
 void enterLevel(void) {
-    RECT rect = gOffscreenRect;
+    RECT rect = {640, 0, 320, 256};
 
     gLoadProgress = 0;
     removeTasksByFlags(0xF);
@@ -226,10 +229,6 @@ void leaveLevel(void) {
     }
 }
 
-INCLUDE_RODATA("asm/dh1/nonmatchings/level/level_flow", gGameOverText);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/level/level_flow", gWellDoneText);
-
 typedef struct {
     s16 timer;
     s16 gameOver;
@@ -265,9 +264,9 @@ void endMessageTask(void) {
     EndMessage *d = (EndMessage *)gCurTask->vals;
 
     if (d->gameOver != 0) {
-        drawText(160, gScreenHeight >> 1, gGameOverText, 0x800, 0x400, gColorRed, gColorDarkRed);
+        drawText(160, gScreenHeight >> 1, "GAME OVER", 0x800, 0x400, gColorRed, gColorDarkRed);
     } else {
-        drawText(160, gScreenHeight >> 1, gWellDoneText, 0x800, 0x400, gColorRed, gColorDarkRed);
+        drawText(160, gScreenHeight >> 1, "WELL DONE", 0x800, 0x400, gColorRed, gColorDarkRed);
     }
     if (d->timer != 0) {
         d->timer--;
@@ -279,7 +278,7 @@ void endMessageTask(void) {
 }
 
 void showResults(void) {
-    RECT rect = gOffscreenRect;
+    RECT rect = {640, 0, 320, 256};
     struct Task *task;
 
     removeTasksByFlags(3);

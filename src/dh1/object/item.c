@@ -34,9 +34,7 @@ s32 shotHitsDynamic(SVECTOR *pos, SVECTOR *d, s16 kind, s16 damage);
 
 int abs(int);
 
-INCLUDE_SDATA("asm/dh1/nonmatchings/object/item", gExplosiveWrecks);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/object/item", gBlastDirs);
+PairOffsets gExplosiveWrecks = {{20, 21, 22, 61}};
 
 void fireShot(Actor *obj, s16 damage, s16 spread, s16 flag, s16 pitch) {
     SVECTOR v;
@@ -380,14 +378,13 @@ void createBlast(SVECTOR *pos, s16 stun) {
 typedef struct {
     s16 d[4][2];
 } CellSteps;
-extern CellSteps gBlastDirs;
 
 void blastTask(void) {
     Blast *d = (Blast *)gCurTask->vals;
     Collider probe;
     SVECTOR sv;
     VECTOR v;
-    CellSteps dirs = gBlastDirs;
+    CellSteps dirs = {{{1, 0}, {0, 1}, {-1, 0}, {0, -1}}};
     s16 dir;
     s16 len;
     s16 dx;

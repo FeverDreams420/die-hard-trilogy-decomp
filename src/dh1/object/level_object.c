@@ -38,16 +38,9 @@ extern struct {
 extern u16 gShakeAngles[];
 void noiseTask(void);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/object/level_object", gShedDefs);
-
-INCLUDE_DATA("asm/dh1/nonmatchings/object/level_object", gShakeAngles);
 s16 drawCharacter(void *obj, void *model, s16 fade, s32 shadow, Anim *animp);
 void createDebris();
 void dropItem(SVECTOR *pos, SVECTOR *rot, s16 type);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/object/level_object", gLiftDoorOffsets);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/object/level_object", gBossGuardLooks2);
 
 void createNoiseList(void) {
     struct Task *task;
@@ -132,10 +125,9 @@ typedef struct {
     s16 v[4][2];
 } CellSteps;
 
-extern CellSteps gLiftDoorOffsets;
 
 void initLift(LevelObject *p, s16 type, u16 flags) {
-    CellSteps off = gLiftDoorOffsets;
+    CellSteps off = {{{512, -512}, {1024, 1024}, {-512, 512}, {-1024, -1024}}};
     s16 open = type - 0x3C;
     LevelObject *q;
     LiftDoors *w;
@@ -301,13 +293,12 @@ void updateLiftDoors(s32 cellX, s32 cellZ, GridCell *self) {
 typedef struct {
     s16 v[21];
 } KindLooks;
-extern KindLooks gBossGuardLooks2;
 
 void drawLiftGroup(SpawnGroup *d) {
     s32 c;
     Anim part;
     SVECTOR pos;
-    KindLooks tbl = gBossGuardLooks2;
+    KindLooks tbl = {{0, 0, 0, 0, 0, 0, 10, 0, 0, 0, 0, 0, 11, 0, 0, 12, 13, 14}};
     SpawnRecord *spawn;
     CharacterLook *e;
     u32 *ot;
@@ -638,15 +629,12 @@ void liftTask(void) {
     }
 }
 
-INCLUDE_RODATA("asm/dh1/nonmatchings/object/level_object", gPickupModels);
-
 typedef struct {
     s16 v[5];
 } ModelIds;
-extern ModelIds gPickupModels;
 
 void initPickup(LevelObject *obj, s16 type, s16 flags) {
-    ModelIds models = gPickupModels;
+    ModelIds models = {{32, 33, 34, 35, 36}};
 
     obj->rot.vx = 0;
     obj->rot.vy = randRange(0x1000);
@@ -975,8 +963,6 @@ void initLamp(LevelObject *obj, s16 type, s16 flags) {
 
 extern u8 *gSpinnerModels[];
 extern u8 *gSolidPropModels[];
-
-INCLUDE_DATA("asm/dh1/nonmatchings/object/level_object", gTableTips);
 
 extern PackedTex *gTexInfo;
 
@@ -1331,3 +1317,31 @@ void updateSolidProp(s32 cellX, s32 cellZ, GridCell *self) {
     addDynamicCollider(&obj->box);
 }
 
+ShedDef gShedDefs[15] = {
+    {51, -1, 0, 128},
+    {52, -1, 0, 1024},
+    {53, -1, 0, 128},
+    {54, -1, 0, 128},
+    {39, 40, 5, 256},
+    {41, 42, 4, 2048},
+    {55, -1, 0, 1024},
+    {56, -1, 0, 512},
+    {43, 44, 10, 768},
+    {45, 46, 8, 1536},
+    {57, -1, 0, 256},
+    {47, 48, 4, 1024},
+    {58, -1, 0, 128},
+    {49, 50, 9, 1024},
+    {59, -1, 0, 2048},
+};
+
+u16 gShakeAngles[10] = {
+    0, 65520, 0, 20, 0, 65512, 0, 28, 0, 65504,
+};
+
+TableTip gTableTips[4][4] = {
+    {{200, 0, -1024}, {-200, 0, 1024}, {200, 0, -1024}, {-200, 0, 1024}},
+    {{-141, 141, 1024}, {-141, 141, 1024}, {141, -141, -1024}, {141, -141, -1024}},
+    {{0, 200, 1024}, {0, 200, 1024}, {0, -200, -1024}, {0, -200, -1024}},
+    {{141, 141, 1024}, {141, 141, 1024}, {-141, -141, -1024}, {-141, -141, -1024}},
+};

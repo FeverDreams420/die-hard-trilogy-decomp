@@ -1,0 +1,9 @@
+// Images and meshes inside DH1.EXE, extracted by tools/assets.py: name, type, count
+gFont s32 3856          // letter meshes
+gLogoMesh u8 6656       // title logo
+gTitlePixels u8 4192    // title texture
+gTitleCluts u16 128     // its palettes
+gSaveIcon0 u8 128       // memory card icon, three frames
+gSaveIcon1 u8 128
+gSaveIcon2 u8 128
+gSaveClut u8 32

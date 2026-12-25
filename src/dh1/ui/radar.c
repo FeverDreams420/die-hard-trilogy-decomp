@@ -57,11 +57,9 @@ void addDrawEnvFront(s16 ofsx, s16 ofsy, u8 isbg, s16 x, s16 y, s16 w, s16 h) {
     gNextPrim = prim;
 }
 
-INCLUDE_RODATA("asm/dh1/nonmatchings/ui/radar", gRadarScale);
-
 void setRadarView(SVECTOR *pos) {
     SVECTOR rot;
-    VECTOR scale = gRadarScale;
+    VECTOR scale = {-1024, 0, 1024};
 
     if (gRadarFixed == 0) {
         rot.vx = 0x400;
@@ -578,8 +576,8 @@ void aimMarkerTask(void) {
     gCameraPos.vy = s->pos.vy + 0x28A;
     gCameraPos.vz = s->pos.vz;
     gCameraRot.vy = dy + angleXZ(&t->pos, &s->pos);
-    gScreenCenterX = gAimSlotX[d->slot * 3];
-    gScreenCenterY = gAimSlotY[d->slot * 3];
+    gScreenCenterX = gAimSlots[d->slot].x;
+    gScreenCenterY = gAimSlots[d->slot].y;
     SetGeomOffset(gScreenCenterX, gScreenCenterY);
     if (drawCharacter(&t->pos, &t->rot, 0xFFF, 0, &t->anim) > 6 && gOtz > 8) {
         ot = gCurOt + 5;
@@ -594,8 +592,8 @@ void aimMarkerTask(void) {
     gCameraPos.vx = rot.vx;
     gCameraPos.vy = rot.vy;
     gCameraPos.vz = rot.vz;
-    r.x += gAimSlotX[d->slot * 3] - d->size;
-    r.y += gAimSlotY[d->slot * 3] - d->size;
+    r.x += gAimSlots[d->slot].x - d->size;
+    r.y += gAimSlots[d->slot].y - d->size;
     r.w = 0x22;
     r.h = 0x22;
     p = gNextPrim;

@@ -98,9 +98,10 @@ The files between those boundaries still held several subjects each, so they are
 | File in `src/dh1/` | Contents | Code | `.rodata` | `.data` | `.sdata` | Start |
 | --- | --- | --- | --- | --- | --- | --- |
 | `main.c` | Start-up, main loop, frame, pads and CD audio | 0x8001E470 | 0x8007A6E4 | 0x8007C268 | 0x800A29EC | evidence |
+| `tables.c` | Tables, settings and text colours shared by many files |  |  | 0x8007C3BC | 0x800A2A10 | provisional |
 | `engine/task.c` | Task list and its memory pools | 0x80021264 | 0x8007A848 |  |  | evidence |
 | `gfx/camera.c` | The camera | 0x80021BE4 |  |  |  | subject |
-| `gfx/model.c` | Map cells and models: palettes, matrices, animated characters | 0x800223C8 | 0x8007A85C | 0x8007C3BC | 0x800A2A10 | subject |
+| `gfx/model.c` | Map cells and models: palettes, matrices, animated characters | 0x800223C8 | 0x8007A85C |  | 0x800A2A6C | subject |
 | `gfx/gte.c` | GTE helpers, hand-written assembly in the original | 0x800292FC |  |  |  | evidence |
 | `ui/radar.c` | Radar and aiming markers | 0x80029728 | 0x8007A8CC |  |  | evidence |
 | `gfx/draw.c` | Textured and lit polygons | 0x8002B674 |  |  |  | evidence |
@@ -140,9 +141,9 @@ The files between those boundaries still held several subjects each, so they are
 
 `.rodata` and `.sdata` cuts follow the items each file's own code emits. The `.data` cuts follow use: from 0x80080594 each file's tables form one block, in link order. Three blocks are *provisional*:
 
-- 0x8007C3BC..0x80080594 and 0x800A2A10..0x800A2A80 are in `gfx/model.c`, but many files use them (animation tables, handler tables, text colours). They may have been a file of tables.
+- 0x8007C3BC..0x80080594 and 0x800A2A10..0x800A2A6C are in `tables.c`, a file with no code, because many files use them (animation tables, handler tables, text colours). They can't be defined in `gfx/model.c`: `drawMapTask` and `drawFaceByMode` reach `gFogStart` (0x800A2A22) through `lui`/`%lo`, and a small variable defined in the same file would be reached through `$gp`. Where the cut before `gfx/model.c`'s own small data falls (0x800A2A6C, `gHeadFrames`) follows use.
 - `ui/high_score.c` holds the sine and arcsine tables (0x800854C0, 0x800874C0), which are used everywhere.
-- `ui/title.c` holds 0x800896A8 and 0x8008A708, used by `main.c`, and `engine/memcard.c` the strings from 0x8008B288, used by `main.c`'s table `D_8007C270`.
+- `ui/title.c` holds 0x800896A8 and 0x8008A708, used by `main.c`, and `engine/memcard.c` the strings from 0x8008B288, used by `main.c`'s table `gLevelInfo`.
 
 The libraries' data follows: PsyQ's strings and jump tables at 0x8007B714 (`psyq.c`), the pad library's data at 0x8007C208 (`gun`, a `data` segment), PsyQ's data at 0x8008B378 (`psyq.c`). Their small data (PsyQ's from 0x800A2C9C, the pad library's from 0x800A2CAC) stays at the end of `engine/exe_load.c`: in `.sdata` the pad items come after PsyQ's, while in `.data` the pad block comes first, so one link order can't place both.
 

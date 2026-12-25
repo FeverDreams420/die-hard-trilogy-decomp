@@ -10,6 +10,14 @@
 #include "dh1/vec.h"
 #include "dh1/world.h"
 
+/* The slots of gActions, and what a character does while one is active. */
+enum { ACTION_FORWARD = 1, ACTION_LEFT = 3, ACTION_RIGHT = 4, ACTION_FIRE = 5, ACTION_JUMP = 6, ACTION_BACKWARD = 15 };
+
+typedef struct {
+    s32 action;
+    void (*func)();
+} Control;
+
 /* Animation state and look of one animated character. The last part picks its
  * body: texture offsets for each body part, filled from a gLooks entry. */
 typedef struct {
@@ -205,7 +213,7 @@ typedef struct Actor {
     s16 throwTimer;
     s16 throwYaw;
     u8 pad36[2];
-    u8 *controls;
+    Control *controls;
     VECTOR vel; /* localVel turned by rot */
     SVECTOR localVel;
     AimMarker *marker;

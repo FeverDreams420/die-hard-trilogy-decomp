@@ -21,7 +21,6 @@
 #include "dh1/ui/title.h"
 
 extern u16 gButtonMaps[][16];
-extern SVECTOR gBloodSprayVel;
 void bloodSprayTask();
 extern PackedTex *gTexInfo;
 
@@ -34,7 +33,14 @@ typedef struct {
     s16 shrinking;
 } BloodPool;
 
-INCLUDE_DATA("asm/dh1/nonmatchings/effect/particle", gButtonMaps);
+u16 gButtonMaps[6][16] = {
+    {1, 2, 4, 8, 16, 32, 64, 128, 256, 0, 0, 2048, 4096, 8192, 16384, 32768},
+    {4, 8, 1, 2, 32, 128, 64, 16, 256, 0, 0, 2048, 4096, 8192, 16384, 32768},
+    {4, 8, 1, 2, 64, 16, 32, 128, 256, 0, 0, 2048, 4096, 8192, 16384, 32768},
+    {2, 1, 8, 4, 64, 128, 16, 32, 256, 0, 0, 2048, 16384, 32768, 4096, 8192},
+    {4, 8, 1, 2, 128, 32, 16384, 16, 256, 0, 0, 2048, 64, 32768, 4096, 8192},
+    {1, 2, 4, 8, 16, 32, 64, 128, 256, 0, 0, 2048, 4096, 8192, 16384, 32768},
+};
 
 void bloodPoolTask(void) {
     BloodPool *d = (BloodPool *)gCurTask->vals;
@@ -176,11 +182,9 @@ typedef struct {
     s16 count;
 } ParticleBurst;
 
-INCLUDE_SDATA("asm/dh1/nonmatchings/effect/particle", gBloodSprayVel);
-
 void createBloodSpray(SVECTOR *pos, s32 height, s16 amount) {
     s32 y;
-    SVECTOR v = gBloodSprayVel;
+    SVECTOR v = {0, 0, 52};
     ParticleBurst *d;
     struct Task *task;
     s16 n;

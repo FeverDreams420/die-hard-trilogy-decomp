@@ -42,9 +42,6 @@
 #include "dh1/ui/text.h"
 #include "dh1/ui/title.h"
 
-extern char gBonusLevelText[];
-extern char gRescueText[];
-extern char gDigitsText[];
 extern s32 gMaxPrimBytes;
 extern s32 gUnusedVblank;
 extern s16 gCdNextTrack;
@@ -203,8 +200,6 @@ u16 gRandSeed1 = 0x8770;
 s16 gMaxFrameTime = 0;
 s16 gLevelSelectRow = 0;
 s16 gLevelSelectColumn = 3;
-
-INCLUDE_SDATA("asm/dh1/nonmatchings/main", gMainPadding0);
 
 void initFrameBuffers(void) {
     SetDefDispEnv(&gFrameBuffers[0].disp, 0, 0, 0x140, gScreenHeight);
@@ -456,10 +451,6 @@ void gameTask(void) {
         break;
     }
 }
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/main", gBonusLevelText);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/main", gRescueText);
 
 void drawFrame(void) {
     s16 i;
@@ -783,8 +774,8 @@ void levelNameTask(void) {
     case 13:
     case 18:
     case 22:
-        drawText(160, (gScreenHeight >> 1) - 30, gBonusLevelText, 0x600, 0x600, gColorRed, gColorWhite);
-        drawText(160, (gScreenHeight >> 1) + 30, gRescueText, 0x600, 0x600, gColorRed, gColorWhite);
+        drawText(160, (gScreenHeight >> 1) - 30, "BONUS LEVEL", 0x600, 0x600, gColorRed, gColorWhite);
+        drawText(160, (gScreenHeight >> 1) + 30, "RESCUE THE HOSTAGES", 0x600, 0x600, gColorRed, gColorWhite);
         break;
     default:
         strcpy(text, "LEVEL ");
@@ -800,9 +791,8 @@ void levelNameTask(void) {
     }
 }
 
-INCLUDE_SDATA("asm/dh1/nonmatchings/main", gMainPadding1);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/main", gDigitsText);
+/* never read */
+s32 gUnusedMain = 0;
 
 void flushICache(void) {
     DrawSync(0);
@@ -867,15 +857,74 @@ void readPads(void) {
     }
 }
 
+extern char gBallroomText[];
+extern char gBonus1Text[];
+extern char gBonus2Text[];
+extern char gBonus3Text[];
+extern char gBonus4Text[];
+extern char gBonus5Text[];
+extern char gComputers1Text[];
+extern char gComputers2Text[];
+extern char gComputers3Text[];
+extern char gConstruction1Text[];
+extern char gConstruction2Text[];
+extern char gConstruction3Text[];
+extern char gExecutive1Text[];
+extern char gExecutive2Text[];
+extern char gGarageText[];
+extern char gMaintenance1Text[];
+extern char gMaintenance2Text[];
+extern char gMaintenance3Text[];
+extern char gOffice1Text[];
+extern char gOffice2Text[];
+extern char gOffice3Text[];
+extern char gOffice4Text[];
+extern char gReceptionText[];
+extern char gSecretText[];
+extern char gVaultText[];
+
+/* progress, number, description; the last one is the secret level */
+LevelInfo gLevelInfo[25] = {
+    {0, "1", gGarageText},
+    {1, "2", gReceptionText},
+    {2, "3", gConstruction1Text},
+    {2, "B1", gBonus1Text},
+    {3, "4", gOffice1Text},
+    {4, "5", gMaintenance1Text},
+    {5, "6", gComputers1Text},
+    {6, "7", gExecutive1Text},
+    {6, "B2", gBonus2Text},
+    {7, "8", gConstruction2Text},
+    {8, "9", gOffice2Text},
+    {9, "10", gBallroomText},
+    {10, "11", gMaintenance2Text},
+    {10, "B3", gBonus3Text},
+    {11, "12", gOffice3Text},
+    {12, "13", gConstruction3Text},
+    {13, "14", gVaultText},
+    {14, "15", gComputers2Text},
+    {14, "B4", gBonus4Text},
+    {15, "16", gExecutive2Text},
+    {16, "17", gOffice4Text},
+    {17, "18", gMaintenance3Text},
+    {17, "B5", gBonus5Text},
+    {18, "19", gComputers3Text},
+    {0, "666", gSecretText},
+};
+
 typedef struct {
     u8 *c[10];
 } DigitColors;
 
-extern DigitColors gDigitColors;
 
 void drawLoadProgressFlip(void) {
     TILE_1 t;
-    DigitColors cols = gDigitColors;
+    DigitColors cols = {
+        {
+            gColorWhite, gColorGrey, gColorGreen, gColorRed, gColorDarkRed, gColorBrown,
+            gColorBlue, gColorYellow, gColorOrange, gColorPeach,
+        },
+    };
     s16 tens = gLoadProgress / 10;
     s16 ones = gLoadProgress % 10;
 
@@ -903,7 +952,12 @@ void drawLoadProgressFlip(void) {
 
 void drawLoadProgress(void) {
     TILE_1 t;
-    DigitColors cols = gDigitColors;
+    DigitColors cols = {
+        {
+            gColorWhite, gColorGrey, gColorGreen, gColorRed, gColorDarkRed, gColorBrown,
+            gColorBlue, gColorYellow, gColorOrange, gColorPeach,
+        },
+    };
     s16 tens = gLoadProgress / 10;
     s16 ones = gLoadProgress % 10;
 
@@ -935,7 +989,7 @@ void renderDigits(void) {
     } else {
         addDrawEnvBack(0, 0, 0, 0, 0, 320, gScreenHeight);
     }
-    drawText(100, 56, gDigitsText, 0x800, 0x800, gColorGrey, gColorGrey);
+    drawText(100, 56, "0123456789", 0x800, 0x800, gColorGrey, gColorGrey);
     addDrawEnvBack(640, 0, 0, 640, 0, 320, 120);
 }
 
@@ -1048,7 +1102,3 @@ void initTasks(void) {
     }
     gLastTaskNext = 0;
 }
-
-INCLUDE_DATA("asm/dh1/nonmatchings/main", gLevelInfo);
-
-INCLUDE_DATA("asm/dh1/nonmatchings/main", gDigitColors);

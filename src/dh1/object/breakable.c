@@ -34,9 +34,28 @@ extern u8 *gModel58;
 void fallingPanelTask(void);
 void fallingFaceTask();
 
-INCLUDE_DATA("asm/dh1/nonmatchings/object/breakable", gBrokenPanelUvs);
+DVECTOR gBrokenPanelUvs[8][4] = {
+    {{0, 0}, {16, 0}, {0, 8}, {16, 8}},
+    {{16, 0}, {31, 0}, {16, 8}, {31, 8}},
+    {{0, 8}, {16, 8}, {0, 16}, {16, 16}},
+    {{16, 8}, {31, 8}, {16, 16}, {31, 16}},
+    {{0, 16}, {16, 16}, {0, 24}, {16, 24}},
+    {{16, 16}, {31, 16}, {16, 24}, {31, 24}},
+    {{0, 24}, {16, 24}, {0, 31}, {16, 31}},
+    {{16, 24}, {31, 24}, {16, 31}, {31, 31}},
+};
 
-INCLUDE_DATA("asm/dh1/nonmatchings/object/breakable", gBrokenPanelVerts);
+DVECTOR gBrokenPanelVerts[8][4] = {
+    {{-10, 16}, {0, 16}, {-16, 14}, {3, 12}},
+    {{8, 16}, {16, 13}, {0, 14}, {3, 12}},
+    {{-11, 12}, {0, 11}, {-16, 9}, {7, 8}},
+    {{0, 11}, {14, 12}, {2, 8}, {16, 9}},
+    {{-16, 7}, {-4, 8}, {-16, 6}, {0, 4}},
+    {{0, 7}, {9, 8}, {3, 4}, {16, 5}},
+    {{-14, 4}, {-5, 4}, {-16, 0}, {0, 1}},
+    {{0, 3}, {16, 4}, {0, 2}, {14, 0}},
+};
+
 extern PackedTex *gTexInfo;
 
 /* A panel that tips over and breaks into eight quads on the floor. */
@@ -666,7 +685,7 @@ void fallingFaceTask(void) {
     tri.v[2] = &obj->v[2];
     tri.tex = obj->tex;
     tri.flags = obj->flags;
-    gFarFaceFunc6(&tri);
+    gFarFaceFuncs[6](&tri);
     PopMatrix();
 
     if (obj->state != 1) {

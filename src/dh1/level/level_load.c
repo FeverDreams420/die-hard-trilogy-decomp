@@ -27,10 +27,6 @@ void loadTexturesTask(void);
 void loadPalettesTask(void);
 
 long SpuIsTransferCompleted(long flag);
-extern char gReloadLoaderText[];
-extern char gCdSyncParamText[];
-extern char gCdSyncReturnText[];
-extern char gFileTimeoutText[];
 extern s16 gMaxLevelObjects[];
 extern volatile s16 gCdDoneDelay;
 extern volatile s16 gCdFirstLoad;
@@ -46,23 +42,7 @@ extern volatile s16 gCdRetries;
 void loadLevelStepTask();
 void startTextureLoad(void *file);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/level/level_load", gMaxLevelObjects);
-
-INCLUDE_DATA("asm/dh1/nonmatchings/level/level_load", gLevelFloorY);
-
-INCLUDE_DATA("asm/dh1/nonmatchings/level/level_load", gPanelBoxes);
-
-INCLUDE_DATA("asm/dh1/nonmatchings/level/level_load", gPanelBoxes2);
-
 extern PackedTex *gTexInfo;
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/level/level_load", gReloadLoaderText);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/level/level_load", gCdSyncParamText);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/level/level_load", gCdSyncReturnText);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/level/level_load", gFileTimeoutText);
 
 void resetCdDrive(void) {
     u8 result[8];
@@ -110,7 +90,7 @@ void cdReadDone(void) {
 }
 
 void reloadLoader(void) {
-    printf(gReloadLoaderText);
+    printf("Multiple fails, reloading loader\n");
     ResetGraph(3);
     PadStop();
     StopPAD();
@@ -127,8 +107,8 @@ void loadFileTask(void) {
 
     if (gCdSeekWait != 0) {
         r = CdSync(1, result);
-        printf(gCdSyncParamText, result[0]);
-        printf(gCdSyncReturnText, r);
+        printf("CD Sync Param %d\n", result[0]);
+        printf("CD Sync Return %d\n", r);
         if (r == 5) {
             gCdWaitFrames = 601;
         } else if (r == 2) {
@@ -149,7 +129,7 @@ void loadFileTask(void) {
     }
     gCdWaitFrames++;
     if (gCdWaitFrames >= 601) {
-        printf(gFileTimeoutText);
+        printf("File search time out...\n ");
         gCdRetries++;
         if (gCdRetries >= 4) {
             reloadLoader();
@@ -420,8 +400,8 @@ typedef struct {
 } PanelBox;
 
 /* LevelObject from 0x2C: a vertical quad, four corner pointers and the corners. */
-extern PanelBox gPanelBoxes[], gPanelBoxes2[];
-extern void (*gObjectInitFuncs[])(LevelObject *obj, s32 type, s32 variant);
+extern PanelBox gPanelBoxes[];
+extern PanelBox gPanelBoxes2[];
 
 #define OBJ gLevelObjects[gLevelObjectIndex]
 
@@ -553,7 +533,7 @@ void loadObjectsTask(void) {
                     }
                 } while (!done);
             } else {
-                gObjectInitFuncs[type](&OBJ, type, variant);
+                gObjectInitFuncs[type - 0x30](&OBJ, type, variant);
                 // FAKE: unused result; keeps variant live across the call above (s0)
                 if (variant != bits) {
                     type = 0;
@@ -791,3 +771,52 @@ void loadPalettesTask(void) {
         gCurTask->func = loadTexturesTask;
     }
 }
+
+/* per level */
+s16 gMaxLevelObjects[25] = {
+    200, 100, 500, 100, 500, 200, 550, 500, 100, 600, 500, 300, 200, 100, 500, 500,
+    400, 550, 100, 400, 500, 200, 100, 550, 200,
+};
+
+u16 gLevelFloorY[25] = {
+    0, 512, 0, 1024, 1024, 1024, 0, 0, 1024, 0, 1024, 1024, 1024, 1024, 1024, 0,
+    1024, 0, 1024, 0, 1024, 1024, 1024, 0, 0,
+};
+
+PanelBox gPanelBoxes[16] = {
+    {256, 256, 64, 256, 0},
+    {256, 128, 64, 128, 0},
+    {256, 384, 64, 128, 0},
+    {256, 256, 256, 64, 0},
+    {128, 256, 128, 64, 0},
+    {384, 256, 128, 64, 0},
+    {256, 256, 362, 64, 3584},
+    {128, 128, 181, 64, 3584},
+    {384, 384, 181, 64, 3584},
+    {256, 256, 362, 64, 512},
+    {384, 128, 181, 64, 512},
+    {128, 384, 181, 64, 512},
+    {256, 256, 64, 256, 0},
+    {256, 256, 64, 256, 0},
+    {256, 256, 256, 64, 0},
+    {384, 256, 384, 64, 0},
+};
+
+PanelBox gPanelBoxes2[16] = {
+    {128, 384, 181, 64, 512},
+    {512, 256, 512, 64, 0},
+    {128, 256, 384, 64, 0},
+    {0, 256, 512, 64, 0},
+    {128, 384, 181, 64, 512},
+    {384, 384, 181, 64, 3584},
+    {384, 128, 181, 64, 512},
+    {128, 128, 181, 64, 3584},
+    {128, 384, 181, 64, 512},
+    {384, 384, 181, 64, 3584},
+    {384, 128, 181, 64, 512},
+    {128, 128, 181, 64, 3584},
+    {256, 128, 64, 384, 0},
+    {256, 0, 64, 512, 0},
+    {256, 384, 64, 384, 0},
+    {256, 512, 64, 512, 0},
+};

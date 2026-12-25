@@ -42,7 +42,9 @@ addr = lambda s: var_addr[s] if s in var_addr else int(s[2:], 16)
 src = "".join(open(f).read() for f in glob.glob(f"src/{exe}/**/*.c", recursive=True))
 INCLUDE = {".sdata": "INCLUDE_SDATA", ".data": "INCLUDE_DATA"}
 # top-level definitions only: a type at column 0, then the name, then "="
+# (or an array of function pointers, `type (*name[])(args) =`)
 c_defs = set(re.findall(rf"^(?!extern\b|return\b)[A-Za-z_][\w \t*]*?[\s*]({DATA_NAME})\b[^=\n;(]*=", src, re.M))
+c_defs |= set(re.findall(rf"^(?!extern\b|return\b)[A-Za-z_][\w \t*]*\(\*({DATA_NAME})\b[^=\n;(]*\)\([^=\n;]*\)\s*=", src, re.M))
 c_globals = {d for d in c_defs if not re.search(rf"^static\b[^=\n;(]*\b{d}\b", src, re.M)}
 
 # Data that matched C functions write themselves (`$LC` strings): tagged

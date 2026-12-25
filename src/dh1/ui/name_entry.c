@@ -26,28 +26,18 @@
 #include "dh1/ui/text.h"
 #include "dh1/ui/title.h"
 
-extern char gDidWellText[];
-extern char gEnterNameText[];
-extern SVECTOR gPickedLettersOffset;
-extern SVECTOR gPickedLettersUnusedVec;
-extern s16 gNameEntryFootstep;
-extern char gDefaultName[];
 extern s16 gSpotY;
 s16 drawCharacter(void *obj, void *model, s16 fade, s32 shadow, Anim *animp);
 
 /* Not volatile here, unlike in high_score.c (docs/tu-map.md). */
 extern struct Task *gNameEntryTask;
 
-INCLUDE_RODATA("asm/dh1/nonmatchings/ui/name_entry", gDidWellText);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/ui/name_entry", gEnterNameText);
-
 void drawPickedLetters(void) {
     NameEntry *v = (NameEntry *)gCurTask->vals;
     SVECTOR rot;
     SVECTOR p1;
-    SVECTOR off = gPickedLettersOffset;
-    SVECTOR unused = gPickedLettersUnusedVec;
+    SVECTOR off = {0, 0, -2700};
+    SVECTOR unused = {0, 0, 40};
     SVECTOR p2;
     s16 fade;
     s16 dist;
@@ -123,10 +113,6 @@ void drawPickedLetters(void) {
     }
 }
 
-INCLUDE_SDATA("asm/dh1/nonmatchings/ui/name_entry", gPickedLettersOffset);
-
-INCLUDE_SDATA("asm/dh1/nonmatchings/ui/name_entry", gPickedLettersUnusedVec);
-
 void setOrbitCamera(s16 angle, s16 height) {
     gTempPos.vx = 0;
     gTempPos.vz = 0;
@@ -170,6 +156,7 @@ void nameEntryTask(void) {
     s16 step;
     u32 *ot;
     struct Task **tp;
+    static s16 footstep = 0;
 
     d = (NameEntry *)gCurTask->vals;
     selAngle = 0;
@@ -203,7 +190,7 @@ void nameEntryTask(void) {
                 d->name[d->length] = '\0';
                 insertScore((ScoreTable *)&gSaveData->players[gSaveData->currentPlayer].scores, d->score, d->name);
             } else {
-                insertScore((ScoreTable *)&gSaveData->players[gSaveData->currentPlayer].scores, d->score, gDefaultName);
+                insertScore((ScoreTable *)&gSaveData->players[gSaveData->currentPlayer].scores, d->score, "M[CLANE");
             }
             sound[0] = 0x28;
             sound[1] = 0x3FFF;
@@ -216,7 +203,7 @@ void nameEntryTask(void) {
         }
     }
     if (d->state == 1) {
-        drawText(0xA0, 0x78, gDidWellText, 0x753, 0x708, gColorWhite, gColorRed);
+        drawText(0xA0, 0x78, "M[CLANE DID WELL", 0x753, 0x708, gColorWhite, gColorRed);
         if (d->introTimer-- < 0) {
             d->state = 0;
             setAnim(&d->letterAnim, 0x16, 0, 0, 8);
@@ -229,7 +216,7 @@ void nameEntryTask(void) {
             gCurTask->func = highScoreInitTask;
         }
     } else {
-        drawText(0xA0, 0x1E, gEnterNameText, 0x753, 0x400, gColorWhite, gColorRed);
+        drawText(0xA0, 0x1E, "ENTER YOUR NAME", 0x753, 0x400, gColorWhite, gColorRed);
     }
     advanceAnim(&d->letterAnim);
     rot.vx = 0;
@@ -269,7 +256,7 @@ void nameEntryTask(void) {
     if (moving) {
         u16 *fp = (u16 *)gAnims[(&d->playerAnim)->id].p;
 
-        switch (gNameEntryFootstep) {
+        switch (footstep) {
         case 0:
             if (fp[10] < (&d->playerAnim)->time) {
                 sound[0] = 0x21;
@@ -279,7 +266,7 @@ void nameEntryTask(void) {
                 sound[4] = 0;
                 sound[5] = 0;
                 playSound(sound);
-                gNameEntryFootstep = 1;
+                footstep = 1;
             }
             break;
         case 1:
@@ -291,7 +278,7 @@ void nameEntryTask(void) {
                 sound[4] = 0;
                 sound[5] = 0;
                 playSound(sound);
-                gNameEntryFootstep = 0;
+                footstep = 0;
             }
         }
     }
@@ -401,10 +388,6 @@ void nameEntryTask(void) {
         }
     }
 }
-
-s16 gNameEntryFootstep = 0;
-
-INCLUDE_SDATA("asm/dh1/nonmatchings/ui/name_entry", gDefaultName);
 
 typedef struct {
     s16 dist;

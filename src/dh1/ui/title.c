@@ -31,15 +31,9 @@
 #include "dh1/ui/text.h"
 #include "dh1/ui/title.h"
 
-extern char gDieHardText[];
-extern u8 gTitleMenu[];
-extern u8 gTitleMenuContinue[];
+extern MenuPage gTitleMenu;
+extern MenuPage gTitleMenuContinue;
 extern u16 gTitleClutRows[];
-extern char gLoadingText[];
-extern SVECTOR gLogoUnusedRot;
-extern SVECTOR gLogoViewOffset;
-extern SVECTOR gLogoViewOrigin;
-extern SVECTOR gLogoUnusedEnd;
 extern s16 gUnusedSwitch8;
 extern s16 gUnusedSwitch9;
 extern s16 gSoundTestId;
@@ -50,34 +44,59 @@ extern s16 gUnusedTitle;
 void exitGameTask(void);
 void clearSwitches(void);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/ui/title", gTitleMenu);
+void exitGame(void);
+void startNewGame(void);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/ui/title", gTitleMenuContinue);
+MenuPage gTitleMenu = {
+    160,
+    130,
+    1536,
+    512,
+    "",
+    0,
+    0,
+    {
+        {"NEW GAME", 2112, {0, 0}, startNewGame, 0, 0},
+        {"EXIT", 2112, {0, 0}, exitGame, 0, 0},
+    },
+};
 
-INCLUDE_DATA("asm/dh1/nonmatchings/ui/title", gLogoMesh);
+void continueGame(void);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/ui/title", gTitlePixels);
+MenuPage gTitleMenuContinue = {
+    160,
+    114,
+    1536,
+    512,
+    "",
+    0,
+    0,
+    {
+        {"CONTINUE GAME", 2112, {0, 0}, continueGame, 0, 0},
+        {"NEW GAME", 2112, {0, 0}, startNewGame, 0, 0},
+        {"EXIT", 2112, {0, 0}, exitGame, 0, 0},
+    },
+};
 
-INCLUDE_DATA("asm/dh1/nonmatchings/ui/title", gTitleCluts);
+char gLogoMesh[6656] = {
+#include "dh1/assets/gLogoMesh.inc"
+};
 
-INCLUDE_DATA("asm/dh1/nonmatchings/ui/title", gTitleClutRows);
+u8 gTitlePixels[4192] = {
+#include "dh1/assets/gTitlePixels.inc"
+};
+
+u16 gTitleCluts[8][16] = {
+#include "dh1/assets/gTitleCluts.inc"
+};
+
+u16 gTitleClutRows[16] = {
+    0, 0, 1, 0, 2, 2, 3, 4, 5, 6, 7, 8, 8, 8, 9, 3,
+};
+
 s16 drawMenu(void *arg, s32 shadow);
 
-INCLUDE_RODATA("asm/dh1/nonmatchings/ui/title", gDieHardText);
-
-INCLUDE_SDATA("asm/dh1/nonmatchings/ui/title", gCdFiles);
-
-INCLUDE_SDATA("asm/dh1/nonmatchings/ui/title", gLoadingText);
-
-INCLUDE_SDATA("asm/dh1/nonmatchings/ui/title", gLogoUnusedRot);
-
-INCLUDE_SDATA("asm/dh1/nonmatchings/ui/title", gLogoViewOffset);
-
-INCLUDE_SDATA("asm/dh1/nonmatchings/ui/title", gLogoViewOrigin);
-
-INCLUDE_SDATA("asm/dh1/nonmatchings/ui/title", gLogoUnusedEnd);
-
-INCLUDE_SDATA("asm/dh1/nonmatchings/ui/title", gLogoUnusedColor);
+u8 *gCdFiles = (u8 *)0x80010000;
 
 void titleTask(void) {
     MenuScreen *data = (MenuScreen *)gCurTask->vals;
@@ -137,7 +156,7 @@ void titleTask(void) {
     }
     text = on;
     if (text) {
-        drawText(160, 105, gDieHardText, 0xA28, 0x800, gColorDarkRed, gColorRed);
+        drawText(160, 105, "DIE HARD", 0xA28, 0x800, gColorDarkRed, gColorRed);
     }
     if (hold) {
         updateMenu(data, 0, 0, 0);
@@ -173,9 +192,9 @@ void createTitle(void) {
     gDemoMode = 0;
     data = (MenuScreen *)createTask(titleTask, 1, 0x4C)->vals;
     if (gSaveData->players[gSaveData->currentPlayer].level) {
-        data->page = gTitleMenuContinue;
+        data->page = &gTitleMenuContinue;
     } else {
-        data->page = gTitleMenu;
+        data->page = &gTitleMenu;
     }
     resetMenu(data);
     gUnusedTitle = 0;
@@ -298,7 +317,7 @@ void exitGameTask(void) {
 
     if (*timer != 0) {
         (*timer)--;
-        drawText(160, gScreenHeight >> 1, gLoadingText, 0x800, 0x400, gColorWhite, gColorBlue);
+        drawText(160, gScreenHeight >> 1, "LOADING", 0x800, 0x400, gColorWhite, gColorBlue);
     } else {
         if (gMoviePlaying != 0) {
             stopMovie();
@@ -312,8 +331,6 @@ void exitGameTask(void) {
         startNextExe(1);
     }
 }
-
-extern void (*gObjectInitFuncs[])(LevelObject *, s32, s32);
 
 void resetLevel(void) {
     SpawnTrigger *e = (SpawnTrigger *)gSpawnTriggers;
@@ -342,7 +359,7 @@ void resetLevel(void) {
             hi = (v >> 8) & 0xFF;
             lo = v & 0xFF;
             if (hi >= 0x30) {
-                gObjectInitFuncs[hi](p, hi, lo);
+                gObjectInitFuncs[hi - 0x30](p, hi, lo);
             }
             gLevelObjects[i].active = -1;
             gLevelObjects[i].box.damage = 0;
@@ -355,7 +372,7 @@ void runExe1Task(void) {
 
     if (*timer != 0) {
         (*timer)--;
-        drawText(160, gScreenHeight >> 1, gLoadingText, 0x800, 0x400, gColorWhite, gColorBlue);
+        drawText(160, gScreenHeight >> 1, "LOADING", 0x800, 0x400, gColorWhite, gColorBlue);
     } else {
         if (gMoviePlaying != 0) {
             stopMovie();
@@ -385,7 +402,7 @@ void runExe5Task(void) {
 
     if (*timer != 0) {
         (*timer)--;
-        drawText(160, gScreenHeight >> 1, gLoadingText, 0x800, 0x400, gColorWhite, gColorBlue);
+        drawText(160, gScreenHeight >> 1, "LOADING", 0x800, 0x400, gColorWhite, gColorBlue);
     } else {
         closeVblankEvent();
         DrawSync(0);
@@ -538,12 +555,12 @@ void logoFlyTask(void) {
 
 void logoFadeTask(void) {
     LogoScene *d = (LogoScene *)gCurTask->vals;
-    SVECTOR rot = gLogoUnusedRot;
-    SVECTOR v = gLogoViewOffset;
-    SVECTOR base = gLogoViewOrigin;
+    SVECTOR rot = {0, 100, 0};
+    SVECTOR v = {0, 0, -1600};
+    SVECTOR base = {0, 160, 0};
     ModelPos arg;
     SVECTOR unused;
-    SVECTOR end = gLogoUnusedEnd;
+    SVECTOR end = {-700, 0, 0};
 
     SetGeomScreen(0x200);
     gCameraRot.vz = 0;
@@ -568,17 +585,16 @@ void logoFadeTask(void) {
     SetGeomScreen(0x100);
 }
 
-extern CVECTOR gLogoUnusedColor;
 
 void logoTask(void) {
     LogoScene *d = (LogoScene *)gCurTask->vals;
-    SVECTOR rot = gLogoUnusedRot;
-    SVECTOR v = gLogoViewOffset;
-    SVECTOR base = gLogoViewOrigin;
+    SVECTOR rot = {0, 100, 0};
+    SVECTOR v = {0, 0, -1600};
+    SVECTOR base = {0, 160, 0};
     ModelPos arg;
     SVECTOR unused;
-    SVECTOR end = gLogoUnusedEnd;
-    CVECTOR col = gLogoUnusedColor;
+    SVECTOR end = {-700, 0, 0};
+    CVECTOR col = {255, 255, 255, 0};
     s16 t;
 
     SetGeomScreen(0x200);

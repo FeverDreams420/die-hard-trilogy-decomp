@@ -23,11 +23,38 @@ extern void (*gIntroWireFuncs[])(ModelFace *item, u8 c);
 extern void (*gIntroFlatFuncs[])(ModelFace *item, u8 c);
 void floorIntroTask();
 
-INCLUDE_DATA("asm/dh1/nonmatchings/level/floor_intro", gIntroFloorHeights);
+u16 gIntroFloorHeights[22] = {
+    58, 174, 290, 406, 519, 632, 745, 858, 971, 1084, 1197, 1310, 1423, 1536, 1649, 1762,
+    1875, 1988, 2100, 2212, 2324, 2436,
+};
 
-INCLUDE_DATA("asm/dh1/nonmatchings/level/floor_intro", gIntroWireFuncs);
+void drawWireQuad(SVECTOR **v, s16 shade);
+void drawWireTri(SVECTOR **v, u8 shade);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/level/floor_intro", gIntroFlatFuncs);
+void (*gIntroWireFuncs[32])(ModelFace *item, u8 c) = {
+    drawWireQuad, drawWireQuad, drawWireTri, drawWireTri, drawWireQuad, drawWireQuad,
+    drawWireTri, drawWireTri,
+    drawWireQuad, drawWireQuad, drawWireQuad, drawWireQuad, drawWireQuad, drawWireQuad,
+    drawWireQuad, drawWireQuad,
+    drawWireQuad, drawWireQuad, drawWireTri, drawWireTri, drawWireQuad, drawWireQuad,
+    drawWireTri, drawWireTri,
+    drawWireQuad, drawWireQuad, drawWireQuad, drawWireQuad, drawWireQuad, drawWireQuad,
+    drawWireQuad, drawWireQuad,
+};
+
+void drawFlatQuadSemi(SVECTOR **v, s16 shade);
+void drawFlatTri(SVECTOR **v, u8 shade);
+
+void (*gIntroFlatFuncs[32])(ModelFace *item, u8 c) = {
+    drawFlatQuadSemi, drawFlatQuadSemi, drawFlatTri, drawFlatTri, drawFlatQuadSemi,
+    drawFlatQuadSemi, drawFlatTri, drawFlatTri,
+    drawFlatQuadSemi, drawFlatQuadSemi, drawFlatQuadSemi, drawFlatQuadSemi, drawFlatQuadSemi,
+    drawFlatQuadSemi, drawFlatQuadSemi, drawFlatQuadSemi,
+    drawFlatQuadSemi, drawFlatQuadSemi, drawFlatTri, drawFlatTri, drawFlatQuadSemi,
+    drawFlatQuadSemi, drawFlatTri, drawFlatTri,
+    drawFlatQuadSemi, drawFlatQuadSemi, drawFlatQuadSemi, drawFlatQuadSemi, drawFlatQuadSemi,
+    drawFlatQuadSemi, drawFlatQuadSemi, drawFlatQuadSemi,
+};
 
 /* The building shown before a floor, with the floor marker moving to target. */
 typedef struct {

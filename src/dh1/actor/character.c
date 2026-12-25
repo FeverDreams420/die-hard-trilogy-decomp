@@ -28,16 +28,13 @@ extern volatile u16 gPad2Mapped;
 s16 drawCharacter(void *obj, void *model, s16 fade, s32 shadow, Anim *animp);
 #endif
 
-INCLUDE_SDATA("asm/dh1/nonmatchings/actor/character", gPadTaskUnusedVec);
-
 typedef struct {
     s16 v[3];
 } Offset3;
-extern Offset3 gPadTaskUnusedVec;
 
 void padTask(void) {
     s16 config = 0;
-    Offset3 unused = gPadTaskUnusedVec;
+    Offset3 unused = {{30, 25, 26}};
 
     if (gGameMode == 11) {
         config = gSaveData->players[gSaveData->currentPlayer].padConfig;
@@ -311,7 +308,7 @@ void applyGravity(Actor *obj) {
     s32 tmp;
     s16 floor;
 
-    if (gActionTurnLeft != gActionActive && gActionTurnRight != gActionActive) {
+    if (gActions[ACTION_LEFT] != gActionActive && gActions[ACTION_RIGHT] != gActionActive) {
         obj->turnRate = stepTowards(obj->turnRate, 0, 0x10);
     }
     obj->rot.vy += obj->turnRate;
