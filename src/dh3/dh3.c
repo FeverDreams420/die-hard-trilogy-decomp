@@ -472,14 +472,6 @@ INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_8001F86C);
 
 INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_8001F9C0);
 
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_8001FAF4);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B54F0);
-
-SVECTOR D_800B54FC = { 0, 320, -800, 0 };
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5504);
-
 typedef struct {
     SVECTOR *v[4];
     u16 tex;
@@ -510,8 +502,8 @@ extern SVECTOR D_800B54E8;
 extern s16 D_800B56A0;
 extern Unk80030328_Face *(*D_800920A0[])();
 extern Unk80030328_Face *(*D_80091F08[])();
-extern u8 D_80087A40[];
-extern u8 *D_800B64A4;
+extern u16 D_80087A40[];
+extern u16 *D_800B64A4;
 extern Unk80020B40_Block *D_800B6474;
 extern s16 D_800B6094;
 extern s16 D_800B606C;
@@ -522,6 +514,286 @@ Unk80030328_Face *func_8002D4A8(u8 n, Unk80030328_Face *f);
 void func_8002228C(void);
 void func_8001F490(void);
 void func_8004DD0C(s16 x, s16 z, void *arg);
+
+// NON_MATCHING: registers only: ox/oz are spilled to the stack and cellX/cellZ kept in s7/s8, the original does the reverse
+#ifndef NON_MATCHING
+INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_8001FAF4);
+#else
+typedef struct {
+    s16 ang;
+    s16 dx;
+    s16 dz;
+} RingCell;
+
+extern RingCell D_80087B04[];
+extern s16 D_80090DD4[][32];
+extern Unk80030328_Face *(*D_80091FDC[])();
+extern Unk80030328_Face *(*D_80092164[])();
+extern s32 D_800B6244;
+extern s16 D_800B6354;
+extern u8 D_800B54F0[];
+Unk80030328_Face *func_800327CC(u8 n, Unk80030328_Face *f);
+void func_80020B40(void);
+void func_8001F55C(void);
+s32 func_8007F57C(void);
+void func_8007F58C();
+
+void func_8001FAF4(void) {
+    Unk80030328_Face *(**draw)();
+    u16 cellX;
+    u16 cellZ;
+    Unk80030328_Face *(*drawAll)();
+    s16 ox;
+    s16 oz;
+    u16 x;
+    u16 z;
+    s16 lo;
+    s16 hi;
+    s16 k;
+    s16 ring;
+    s16 a;
+    s32 px;
+    s32 pz;
+    Unk80020B40_Cell *cell;
+    Unk80030328_Face *f;
+    Unk80030328_Face *(**near)();
+
+    if ((u32)((u8 *)D_800B5E0C - D_800B5D6C) > 0xFC7F) {
+        return;
+    }
+    D_800B6244 = func_8007F57C();
+    func_8007F58C(0x1F800350);
+    if (D_800B6354 == 0) {
+        func_80020B40();
+    } else {
+        D_800B604C->r = (D_800B5F64 & 3) * 0x40;
+        D_800B56A0 = 0;
+        D_800B6594.vx = 0;
+        D_800B6594.vz = 0;
+        D_800B6594.vy = -D_800B6126;
+        func_8002827C(&D_800B6594, (SVECTOR *)D_800B54F0, &D_800B5A74, &D_800B66BC);
+        D_800B5EAC.vx = ((D_800B66BC.vx + 0x3000) & 0x7000) + (D_801981F4.vx & 0xFFF);
+        D_800B5EAC.vz = ((D_800B66BC.vz + 0x3000) & 0x7000) + (D_801981F4.vz & 0xFFF);
+        D_800B5EAC.vy = D_801981F4.vy;
+        ox = D_800B5EAC.vx >> 9;
+        oz = D_800B5EAC.vz >> 9;
+        func_8002228C();
+        func_8001F490();
+        func_80084D78(0x100);
+        SetFogNear(0x7D00, 0x100);
+        if (D_800B5D74 != 0) {
+            near = D_80091FDC;
+            draw = D_800920A0;
+            drawAll = func_80032638;
+        } else {
+            near = D_80092164;
+            draw = D_80091F08;
+            drawAll = func_8002D358;
+        }
+        D_800B64A4 = D_80087A40;
+        SetRotMatrix(&D_801981D4);
+        SetTransMatrix(&D_801981D4);
+        cellX = D_801981F4.vx >> 9;
+        cellZ = D_801981F4.vz >> 9;
+        if (*(s16 *)D_800B61A4 != 8) {
+            x = cellX;
+            z = cellZ;
+            SetTransMatrix(&D_801F83E4[(ox >> 3) + (oz >> 3) * 6]);
+            D_800B6474 = &((Unk80020B40_Block *)D_800B62C4)[((x >> 3) & 0x3F) + ((z & 0x3F8) << 3)];
+            cell = &D_800B6474->cells[((z & 7) << 3) + (x & 7)];
+            if (D_800B6474->unk7 != 0) {
+                if (cell->unk4 != 0) {
+                    func_8004DD0C(x, z, cell);
+                }
+                f = cell->faces;
+                if (f != NULL) {
+                    do {
+                        near[f->clut & 0x3F](f);
+                    } while (!((f++)->clut & 0x80));
+                }
+            }
+        }
+        if (*(s16 *)D_800B61A4 != 8) {
+            a = D_800B6126 & 0xFFF;
+            lo = a - 0x708;
+            hi = a + 0x708;
+            if (lo < 0) {
+                lo += 0x1000;
+                hi += 0x1000;
+            }
+            k = D_80090DD4[0][lo / 128];
+            while (D_80087B04[k].ang < lo) {
+                k++;
+            }
+            while (D_80087B04[k].ang <= hi) {
+                x = cellX + D_80087B04[k].dx;
+                z = cellZ + D_80087B04[k].dz;
+                SetTransMatrix(&D_801F83E4[((ox + D_80087B04[k].dx) >> 3) + ((oz + D_80087B04[k++].dz) >> 3) * 6]);
+                D_800B6474 = &((Unk80020B40_Block *)D_800B62C4)[((x >> 3) & 0x3F) + ((z & 0x3F8) << 3)];
+                cell = &D_800B6474->cells[((z & 7) << 3) + (x & 7)];
+                if (D_800B6474->unk7 != 0) {
+                    if (cell->unk4 != 0) {
+                        func_8004DD0C(x, z, cell);
+                    }
+                    f = cell->faces;
+                    if (f != NULL) {
+                        do {
+                            near[f->clut & 0x3F](f);
+                        } while (!((f++)->clut & 0x80));
+                    }
+                }
+            }
+        }
+        a = D_800B6126 & 0xFFF;
+        lo = a - 0x37A;
+        hi = a + 0x37A;
+        if (lo < 0) {
+            lo += 0x1000;
+            hi += 0x1000;
+        }
+        k = D_80090DD4[1][lo / 128];
+        while (D_80087B04[k].ang < lo) {
+            k++;
+        }
+        while (D_80087B04[k].ang <= hi) {
+            x = cellX + D_80087B04[k].dx;
+            z = cellZ + D_80087B04[k].dz;
+            SetTransMatrix(&D_801F83E4[((ox + D_80087B04[k].dx) >> 3) + ((oz + D_80087B04[k++].dz) >> 3) * 6]);
+            D_800B6474 = &((Unk80020B40_Block *)D_800B62C4)[((x >> 3) & 0x3F) + ((z & 0x3F8) << 3)];
+            cell = &D_800B6474->cells[((z & 7) << 3) + (x & 7)];
+            if (D_800B6474->unk7 != 0) {
+                if (cell->unk4 != 0) {
+                    func_8004DD0C(x, z, cell);
+                }
+                f = cell->faces;
+                if (f != NULL) {
+                    do {
+                        near[f->clut & 0x3F](f);
+                    } while (!((f++)->clut & 0x80));
+                }
+            }
+        }
+        if (D_800B5D74 == 0) {
+            for (ring = 2; ring < 18; ring++) {
+                a = D_800B6126 & 0xFFF;
+                hi = a + D_800B64A4[ring];
+                lo = a - D_800B64A4[ring];
+                if (lo < 0) {
+                    lo += 0x1000;
+                    hi += 0x1000;
+                }
+                k = D_80090DD4[ring][lo / 128];
+                while (D_80087B04[k].ang < lo) {
+                    k++;
+                }
+                while (D_80087B04[k].ang <= hi) {
+                    s16 dx;
+                    s32 px;
+                    s32 pz;
+
+                    dx = D_80087B04[k].dx;
+                    x = cellX + dx;
+                    z = cellZ + D_80087B04[k].dz;
+                    D_800B6474 = &((Unk80020B40_Block *)D_800B62C4)[((x >> 3) & 0x3F) + ((z & 0x3F8) << 3)];
+                    cell = &D_800B6474->cells[((z & 7) << 3) | (x & 7)];
+                    D_800B6094 = D_800B6474->unk6;
+                    D_800B606C = ((z & 7) << 3) + (x & 7);
+                    px = (ox + dx) >> 3;
+                    pz = (oz + D_80087B04[k++].dz) >> 3;
+                    if (D_800B6474->unk7 != 0) {
+                        SetTransMatrix(&D_801F83E4[px + pz * 6]);
+                        if (cell->unk4 != 0) {
+                            func_8004DD0C(x, z, cell);
+                        }
+                        if ((u32)((u8 *)D_800B5E0C - D_800B5D6C) > 0xFC7F) {
+                            break;
+                        }
+                        f = cell->faces;
+                        if (f != NULL) {
+                            if (cell->unk5 != 0) {
+                                f = func_8002D4A8(cell->unk5, f);
+                            }
+                            if (cell->unk6 != 0) {
+                                f = drawAll(cell->unk6, f);
+                            }
+                            if (cell->unk7 != 0) {
+                                do {
+                                    draw[f->clut & 0x3F](f);
+                                } while (!((f++)->clut & 0x80));
+                            }
+                        }
+                    }
+                }
+            }
+        } else {
+            for (ring = 2; ring < 18; ring++) {
+                if ((u32)((u8 *)D_800B5E0C - D_800B5D6C) > 0xFC7F) {
+                    break;
+                }
+                a = D_800B6126 & 0xFFF;
+                hi = a + D_800B64A4[ring];
+                lo = a - D_800B64A4[ring];
+                if (lo < 0) {
+                    lo += 0x1000;
+                    hi += 0x1000;
+                }
+                k = D_80090DD4[ring][lo / 128];
+                while (D_80087B04[k].ang < lo) {
+                    k++;
+                }
+                while (D_80087B04[k].ang <= hi) {
+                    s16 dx;
+                    s32 px;
+                    s32 pz;
+
+                    dx = D_80087B04[k].dx;
+                    x = cellX + dx;
+                    z = cellZ + D_80087B04[k].dz;
+                    D_800B6474 = &((Unk80020B40_Block *)D_800B62C4)[((x >> 3) & 0x3F) + ((z & 0x3F8) << 3)];
+                    cell = &D_800B6474->cells[((z & 7) << 3) | (x & 7)];
+                    D_800B6094 = D_800B6474->unk6;
+                    D_800B606C = ((z & 7) << 3) + (x & 7);
+                    px = (ox + dx) >> 3;
+                    pz = (oz + D_80087B04[k++].dz) >> 3;
+                    if (D_800B6474->unk7 != 0) {
+                        SetTransMatrix(&D_801F83E4[px + pz * 6]);
+                        if (cell->unk4 != 0) {
+                            func_8004DD0C(x, z, cell);
+                        }
+                        if ((u32)((u8 *)D_800B5E0C - D_800B5D6C) > 0xFC7F) {
+                            break;
+                        }
+                        f = cell->faces;
+                        if (f != NULL) {
+                            if (cell->unk5 != 0) {
+                                f = func_800327CC(cell->unk5, f);
+                            }
+                            if (cell->unk6 != 0) {
+                                f = func_80032638(cell->unk6, f);
+                            }
+                            if (cell->unk7 != 0) {
+                                do {
+                                    draw[f->clut & 0x3F](f);
+                                } while (!((f++)->clut & 0x80));
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        if (D_800B5D74 == 0) {
+            func_8001F55C();
+        }
+    }
+    func_8007F58C(D_800B6244);
+}
+#endif
+
+INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B54F0);
+
+SVECTOR D_800B54FC = { 0, 320, -800, 0 };
+
+INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5504);
 
 void func_80020B40(void) {
     SVECTOR v = D_800B54E8;
@@ -12727,7 +12999,201 @@ void func_80044218(s16 x, s16 z, Unk80044218Src *src) {
     }
 }
 
+// NON_MATCHING: one delay slot: the original copies the branch target's move, ours takes the li after the branch
+#ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_80044314);
+#else
+extern s16 D_80091DD8[];
+extern SVECTOR D_800B5840;
+extern s32 D_800B56AC;
+extern s16 D_800B605C;
+extern s32 D_800B61CC;
+extern s32 func_80028A48(VECTOR *a, VECTOR *b);
+void func_80047CD4();
+
+typedef struct {
+    VECTOR pos;
+    SVECTOR pts[8];
+    SVECTOR rot[8];
+    s32 owner;
+    s16 unk94[8];
+    s16 unkA4[8];
+    s16 unkB4[8];
+    s16 unkC4[8];
+    s16 unkD4[8];
+    s16 unkE4[8];
+} Unk80044314;
+
+typedef struct {
+    u8 pad0[0x10];
+    VECTOR pos;
+} Unk80044314_T;
+
+void func_80044314(void) {
+    Unk80044314_T *t = (Unk80044314_T *)D_801F80B0[3]->vals;
+    Unk80044314 *p = (Unk80044314 *)D_800B604C->vals;
+    DVECTOR sxy;
+    SVECTOR v = { 0, 0, 0x10 };
+    s16 drawn = 0;
+    u16 i;
+    u16 dist;
+    s16 c;
+    u16 tile;
+    TexWords *tex;
+    s32 size;
+    POLY_FT4 *prim;
+
+    if ((u32)((u8 *)D_800B63AC - D_800B6334) > 0xD57F) {
+        goto kill;
+    }
+    if (D_800B613C == 7) {
+        return;
+    }
+    PushMatrix();
+    D_800B6574.vx = p->pos.vx - D_801981F4.vx;
+    D_800B6574.vy = p->pos.vy - D_801981F4.vy;
+    D_800B6574.vz = p->pos.vz - D_801981F4.vz;
+    ApplyMatrix(&D_801981D4, &D_800B6574, &D_801CA274);
+    SetRotMatrix(&D_801981D4);
+    func_80084978(&D_801981D4, &D_801CA274);
+    SetTransMatrix(&D_801981D4);
+    prim = D_800B63AC;
+    i = 7;
+    do {
+        if (p->unkE4[i] != 2) {
+            D_800B61CC = RotTransPers(&p->pts[i], (s32 *)&sxy, &D_800B5CFC, &D_800B642C) * 4;
+            if (!(D_800B642C & 0xFFFFE000) && D_800B61CC > 0x40 && D_800B61CC < 0x8000) {
+                size = 0x5000 / D_800B61CC;
+                prim->x2 = prim->x0 = sxy.vx - size;
+                prim->y1 = prim->y0 = sxy.vy - size;
+                prim->x3 = prim->x1 = sxy.vx + size;
+                prim->y2 = prim->y3 = sxy.vy + size;
+                if (p->unkE4[i] == 0) {
+                    tile = 0x25A;
+                    if (p->unkD4[i]-- < 5) {
+                        tile = 0x25B;
+                    }
+                    if (p->unkD4[i] == 0) {
+                        p->unkD4[i] = func_80074910(20) + 10;
+                        if (p->unkD4[i] == 10) {
+                            p->unkC4[i] = 100;
+                            p->unkA4[i] = func_80074910(16) + 0x30;
+                            p->unkB4[i] = 1;
+                        }
+                    }
+                    if (p->unkB4[i] != 0) {
+                        tile = ((i + (D_800B56AC >> 1)) & 3) + 0x25C;
+                    }
+                } else {
+                    tile = func_80074910(4) + 0x25C;
+                }
+                if (D_800B61A4->unkE != 0) {
+                    tile = 0x272;
+                }
+                tex = (TexWords *)&D_8018CDD4[tile];
+                *(u32 *)&prim->u0 = *(u32 *)tex;
+                *(u32 *)&prim->u1 = *(u32 *)((u8 *)tex + 0xC);
+                *(u16 *)&prim->u2 = tex->uv2;
+                *(u16 *)&prim->u3 = tex->uv3;
+                SetPolyFT4(prim);
+                SetShadeTex(prim, 1);
+                if (p->unkE4[i] != 0) {
+                    func_80047CD4(p->unkB4[i] >> 4, prim);
+                    AddPrim(D_800B62CC + ((D_800B61CC - 0x40) >> 5), prim++);
+                    size = size * (func_80074910(0x400) + 0xDAC) >> 12;
+                    prim->x2 = prim->x0 = sxy.vx - size;
+                    prim->y1 = prim->y0 = sxy.vy - size;
+                    prim->x3 = prim->x1 = sxy.vx + size;
+                    prim->y2 = prim->y3 = sxy.vy + size;
+                    func_80047CD4(func_80074910(4), prim);
+                    tex = (TexWords *)&D_8018CDD4[D_80091DD8[func_80074910(5)]];
+                    *(u32 *)&prim->u0 = *(u32 *)tex;
+                    *(u32 *)&prim->u1 = *(u32 *)((u8 *)tex + 0x10);
+                    *(u16 *)&prim->u2 = tex->uv2;
+                    *(u16 *)&prim->u3 = tex->uv3;
+                    SetPolyFT4(prim);
+                    c = func_80074910(0x30) + 0x80;
+                    prim->r0 = c;
+                    prim->g0 = c;
+                    prim->b0 = c;
+                    SetSemiTrans(prim, 1);
+                    AddPrim(D_800B62CC + (((D_800B61CC - 0x40) >> 5) - 1), prim++);
+                } else {
+                    AddPrim(D_800B62CC + ((D_800B61CC - 0x40) >> 5), prim++);
+                }
+                drawn = -1;
+            }
+        }
+    } while (i--);
+    D_800B63AC = prim;
+    PopMatrix();
+    if (drawn == 0) {
+        if (D_800B604C->unk2C++ < 3) {
+            return;
+        }
+    kill:
+        func_8004DCC4(p->owner);
+        func_800728A4();
+        return;
+    }
+    D_800B604C->unk2C = 0;
+    i = 7;
+    do {
+        D_801F76D0.vx = p->pts[i].vx + p->pos.vx;
+        D_801F76D0.vz = p->pts[i].vz + p->pos.vz;
+        p->pts[i].vy = p->unkB4[i] + func_80028BF0(&D_801F76D0);
+        if (p->unkE4[i] != 0) {
+            p->pts[i].vx += func_80074910(0x20) - 0x10;
+            p->pts[i].vz += func_80074910(0x20) - 0x10;
+            if (p->unkE4[i] == 1) {
+                p->unkB4[i] += p->unkA4[i] * D_800B56A2;
+                if (p->unkA4[i] > -0x40) {
+                    p->unkA4[i] -= D_800B56A2;
+                }
+                if (p->unkB4[i] < 0) {
+                    p->unkB4[i] = 0;
+                    p->unkE4[i] = 2;
+                }
+            }
+        } else {
+            if (D_800B605C != 0 && func_80028A48(&D_801F76D0, &D_801FA648) < D_800B605C) {
+                p->unkD4[i] = 0x400;
+                p->unkE4[i] = 1;
+                p->unkA4[i] = func_80074910(0x20) + 0x20;
+                p->owner = 0;
+            }
+            if (D_800B5DD4 != 0 && func_80028A48(&D_801F76D0, &D_801981F4) > D_800B5DD4) {
+                func_8004DCC4(p->owner);
+                p->owner = 0;
+                p->unkD4[i] = 0x400;
+                p->unkE4[i] = 1;
+                p->unkA4[i] = func_80074910(0x20) + 0x20;
+                p->owner = 0;
+            }
+            dist = func_80028A48(&t->pos, &D_801F76D0);
+            if (p->unkB4[i] == 0) {
+                if (dist < 0x4B0) {
+                    p->unkC4[i] = 100;
+                    p->unkA4[i] = func_80074910(16) + 0x30;
+                    p->unkB4[i] = 4;
+                }
+            } else {
+                p->rot[i].vy += 0x20;
+                func_8002827C(&p->rot[i], &v, &p->pts[i], &p->pts[i]);
+                if (p->unkC4[i]-- > 0) {
+                    p->unkB4[i] += p->unkA4[i];
+                    p->unkA4[i] -= 3;
+                    if (p->unkA4[i] < 0) {
+                        p->unkA4[i] = 0;
+                    }
+                } else {
+                    p->unkB4[i] = func_8002881C(p->unkB4[i], 0, 8);
+                }
+            }
+        }
+    } while (i--);
+}
+#endif
 
 INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5840);
 

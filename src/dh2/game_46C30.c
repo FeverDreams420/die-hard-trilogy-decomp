@@ -8056,7 +8056,193 @@ void func_8005ABB8(Unk8005ABB8 *o) {
     }
 }
 
+// NON_MATCHING: 26 lines, registers only
+#ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh2/nonmatchings/game_46C30", func_8005AFD0);
+#else
+typedef struct {
+    SVECTOR pos;
+    u8 pad8[8];
+    u8 unk10;
+    u8 pad11[9];
+    s16 unk1A;
+    s16 unk1C;
+    s16 unk1E;
+    s16 unk20;
+    s16 unk22;
+    SVECTOR unk24;
+    u8 pad2C[0x22];
+    s16 unk4E;
+    u8 pad50[0x1BA];
+    s16 unk20A;
+    u8 pad20C[0xC];
+    s16 unk218;
+    u8 pad21A[4];
+    s16 unk21E;
+    u8 pad220[0xE];
+    s16 unk22E;
+    u8 pad230[0x3E];
+    u8 unk26E[16];
+} Unk8005AFD0;
+
+typedef struct {
+    s16 x0;
+    s16 y0;
+    s16 x1;
+    s16 y1;
+} Unk8005AFD0_Box;
+
+typedef struct {
+    u8 pad0[0x36];
+    s16 count;
+    u8 pad38[0x54];
+    Unk8005AFD0_Box box[24];
+    s16 depth[24];
+    struct Task *task[24];
+    s32 id[24];
+} Unk8005AFD0_Hud;
+
+extern DVECTOR D_800B7480[][5];
+extern SVECTOR D_800B72C0;
+extern SVECTOR D_800B6650;
+extern SVECTOR D_800B6658;
+extern s32 func_80025B40(s32 x);
+
+void func_8005AFD0(Unk8005AFD0 *o) {
+    SVECTOR p[4];
+    SVECTOR top = D_800B6650;
+    SVECTOR bottom = D_800B6658;
+    VECTOR t0;
+    VECTOR t1;
+    Unk8005AFD0_Hud *hud = (Unk8005AFD0_Hud *)D_801F7540[2]->vals;
+    Unk8005AFD0_Box *box;
+    POLY_FT4 *prim;
+    Unk8015EB78 *tex;
+    s16 nx;
+    s16 ny;
+    s16 base;
+    s32 i;
+    s32 j;
+    s32 k;
+    s32 n;
+    s32 x0;
+    s32 y0;
+    s32 x1;
+    s32 y1;
+    s32 dx;
+    s32 dy;
+    s32 len;
+    s32 px;
+    s32 py;
+
+    if ((u32)D_801F7540[2] < 8) {
+        return;
+    }
+    nx = (o->unk21E & 3) + 1;
+    ny = (o->unk21E >> 2) + 1;
+    if (o->unk4E != 0) {
+        k = D_800B6CC8 << 7;
+        top.vx = D_800982E4[k & 0xFFF] * o->unk4E >> 12;
+        top.vz = D_800982E4[(k + 0x400) & 0xFFF] * o->unk4E >> 12;
+        o->unk4E = func_80025570(o->unk4E, 0, 2);
+    }
+    PushMatrix();
+    D_800B72C0.vx = o->pos.vx - D_800B6E00.vx;
+    D_800B72C0.vy = o->pos.vy - D_800B6E00.vy;
+    D_800B72C0.vz = o->pos.vz - D_800B6E00.vz;
+    ApplyMatrix(&D_80169F78, &D_800B72C0, &D_801C9980);
+    SetRotMatrix(&D_80169F78);
+    func_80085EA0(&D_801F9644, &D_801C9980);
+    SetTransMatrix(&D_801F9644);
+    RotTrans(&bottom, &t0, &D_800B7198);
+    RotTrans(&top, &t1, &D_800B7198);
+    if ((D_800B7198 & 0xFFFFE000) || t0.vz < 8 || func_80025B40(t0.vx) > t0.vz) {
+        PopMatrix();
+        func_8007345C();
+        return;
+    }
+    x0 = D_800B71C0 * t0.vx / t0.vz;
+    y0 = D_800B71C0 * t0.vy / t0.vz;
+    x1 = D_800B71C0 * t1.vx / t1.vz;
+    y1 = D_800B71C0 * t1.vy / t1.vz;
+    dx = t0.vx - t1.vx;
+    dy = t0.vy - t1.vy;
+    D_800B6F30 = t0.vz >> 2;
+    p[0].vx = x0 + D_800B70E8 / 2;
+    p[0].vy = y0 + D_800B71C8 / 2;
+    p[1].vx = x1 + D_800B70E8 / 2;
+    p[1].vy = y1 + D_800B71C8 / 2;
+    len = SquareRoot0(dx * dx + dy * dy);
+    dx *= D_800B71C0;
+    dy *= D_800B71C0;
+    if (len == 0) {
+        return;
+    }
+    py = dx * 64;
+    px = dy * 96;
+    p[0].vx = -((nx * px >> 1) / (len * D_800B6F30)) + p[0].vx;
+    p[0].vy += (nx * py >> 1) / (len * D_800B6F30);
+    i = nx + 1;
+    while (i--) {
+        j = ny + 1;
+        while (j--) {
+            D_800B7480[i][j].vx = p[0].vx - (j * py + -i * px) / (len * D_800B6F30);
+            D_800B7480[i][j].vy = p[0].vy - (j * px + i * py) / (len * D_800B6F30);
+        }
+    }
+    n = 0;
+    base = o->unk22E + 0x1BF;
+    j = ny;
+    while (j--) {
+        i = nx;
+        while (i--) {
+            prim = (POLY_FT4 *)D_800B6B90;
+            prim->x2 = D_800B7480[i][j].vx;
+            prim->y2 = D_800B7480[i][j].vy;
+            prim->x3 = D_800B7480[i + 1][j].vx;
+            prim->y3 = D_800B7480[i + 1][j].vy;
+            prim->x0 = D_800B7480[i][j + 1].vx;
+            prim->y0 = D_800B7480[i][j + 1].vy;
+            prim->x1 = D_800B7480[i + 1][j + 1].vx;
+            prim->y1 = D_800B7480[i + 1][j + 1].vy;
+            tex = &D_8015EB78[o->unk26E[n] + base + i + (ny - j - 1) * 8];
+            *(u32 *)&prim->u0 = *(u32 *)&tex->u0;
+            *(u32 *)&prim->u1 = *(u32 *)&tex->u1c;
+            *(u16 *)&prim->u2 = *(u16 *)&tex->u2;
+            *(u16 *)&prim->u3 = *(u16 *)&tex->u3;
+            D_800B6B90 = (PackedFT4 *)(prim + 1);
+            AddPrim(D_800B7018 + (D_800B6F30 >> 3), prim);
+            n++;
+        }
+    }
+    if (hud->count < 24) {
+        hud->task[hud->count] = D_800B6DE0;
+        hud->id[hud->count] = D_800B6DE0->id;
+        hud->depth[hud->count] = t0.vz;
+        box = &hud->box[hud->count++];
+        box->x0 = D_800B7480[0][ny].vx;
+        box->y0 = D_800B7480[0][ny].vy;
+        box->x1 = D_800B7480[nx][0].vx;
+        box->y1 = D_800B7480[nx][0].vy;
+        o->unk1C = (box->x0 + box->x1) >> 1;
+        o->unk1E = (box->y0 + box->y1) >> 1;
+        o->unk20 = t0.vz;
+        o->unk24.vx = o->pos.vx;
+        o->unk24.vy = o->pos.vy + (o->unk1A >> 1);
+        o->unk24.vz = o->pos.vz;
+    }
+    if (o->unk10 == 2) {
+        o->unk4E = func_80025570(o->unk4E, 0x60, 0x20);
+        o->unk26E[func_800754C8(nx * ny)] = 0x20;
+        o->unk10 = 0;
+        if (o->unk218 != -1) {
+            o->unk20A = o->unk218;
+            func_80051048();
+        }
+    }
+    PopMatrix();
+}
+#endif
 
 INCLUDE_SDATA("asm/dh2/nonmatchings/game_46C30", D_800B6650);
 

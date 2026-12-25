@@ -732,8 +732,6 @@ void func_80060130(SVECTOR *pos) {
     func_8006007C(&D_800B72E8);
 }
 
-INCLUDE_ASM("asm/dh2/nonmatchings/game_5E250", func_800601E4);
-
 typedef struct {
     SVECTOR unk0;
     SVECTOR unk8;
@@ -751,7 +749,203 @@ typedef struct {
     s32 unk3C;
 } Unk80060AEC;
 
+// NON_MATCHING: 14 lines, registers only
+#ifndef NON_MATCHING
 void func_800601E4();
+INCLUDE_ASM("asm/dh2/nonmatchings/game_5E250", func_800601E4);
+#else
+typedef struct {
+    u32 uv0;
+    u16 u1;
+    u16 tpage0;
+    u16 u2;
+    u16 unkA;
+    u16 u3;
+    u16 unkE;
+    u8 pad10[0x14];
+    u32 uv1c;
+    u8 pad28[0x14];
+} TexWords5E250;
+
+typedef struct {
+    u8 pad0[0x10];
+    u8 unk10;
+    u8 unk11;
+    u8 unk12;
+} Unk80060AEC_Hit;
+
+typedef struct {
+    u8 pad0[0x268];
+    s16 unk268;
+} Unk80060AEC_Target;
+
+void func_800601E4(void) {
+    Unk80060AEC *d = (Unk80060AEC *)D_800B6DE0->vals;
+    Unk80060AEC_Target *h = (Unk80060AEC_Target *)D_801F7540[2]->vals;
+    SVECTOR a;
+    SVECTOR b;
+    POLY_FT4 *prim;
+    POLY_FT4 *prev;
+    s32 col;
+    s16 s;
+    s16 ang;
+
+    if (D_801F7540[2] == NULL) {
+        return;
+    }
+    if ((u8 *)D_800B7140 - D_800B70A8 > 0xD787) {
+        goto kill;
+    }
+    func_80048B34(d, 0x80, 0x80, 0x200, 1);
+    prim = D_800B7140;
+    col = 200;
+    SetRotMatrix(&D_80169F78);
+    SetTransMatrix(&D_80169F78);
+    if (d->unk20 != 0) {
+        d->unk20--;
+        D_800B6F30 = RotTransPers(&d->unk18, (s32 *)&prim->x0, &D_800B6A90, &D_800B7198);
+        if (!(D_800B7198 & 0xFFFFE000) && D_800B6F30 > 8 && D_800B6F30 < 0x1770) {
+            s32 sn;
+            s32 cs;
+
+            SetPolyFT4(prim);
+            prim->r0 = col;
+            prim->g0 = col;
+            prim->b0 = col;
+            SetShadeTex(prim, 1);
+            s = (func_800754C8(0x20) + 0x20) * D_800B71C0 / D_800B6F30;
+            *(u32 *)&prim->u0 = *(u32 *)&D_8015EB78[70].u0;
+            *(u32 *)&prim->u1 = ((TexWords5E250 *)D_8015EB78)[70].uv1c;
+            *(u16 *)&prim->u2 = ((TexWords5E250 *)D_8015EB78)[70].u2;
+            *(u16 *)&prim->u3 = ((TexWords5E250 *)D_8015EB78)[70].u3;
+            if (s > 0x40) {
+                s = 0x40;
+            }
+            ang = func_800754C8(0x1000);
+            sn = D_800982E4[ang & 0xFFF] * s >> 12;
+            cs = D_800982E4[(ang + 0x400) & 0xFFF] * s >> 12;
+            prim->x1 = sn + prim->x0;
+            prim->y1 = cs + prim->y0;
+            prim->x2 = prim->x0 - sn;
+            prim->y2 = prim->y0 - cs;
+            prim->x3 = cs + prim->x0;
+            prim->y3 = prim->y0 - sn;
+            prim->x0 = prim->x0 - cs;
+            prim->y0 = sn + prim->y0;
+            SetSemiTrans(prim, 1);
+            AddPrim(D_800B7018 + (D_800B6F30 >> 3), prim++);
+        }
+    }
+    func_80025D44((s16 *)&d->unk0, (s16 *)&d->unk8, 0x200, (s16 *)&b);
+    func_80025D44((s16 *)&d->unk0, (s16 *)&d->unk8, 0x200, (s16 *)&a);
+    b.vy += 0x10;
+    a.vy -= 0x10;
+    D_800B6F30 = RotTransPers4(&d->unk0, &b, &a, &d->unk8, (s32 *)&prim->x0, (s32 *)&prim->x1, (s32 *)&prim->x2, (s32 *)&prim->x3, &D_800B6A90, &D_800B7198);
+    if (!(D_800B7198 & 0xFFFFE000) && D_800B6F30 > 8 && D_800B6F30 < 0x1770) {
+        SetPolyFT4(prim);
+        SetSemiTrans(prim, 1);
+        prim->r0 = col;
+        prim->g0 = col;
+        prim->b0 = col;
+        *(u32 *)&prim->u0 = *(u32 *)&D_8015EB78[7].u0;
+        *(u32 *)&prim->u1 = ((TexWords5E250 *)D_8015EB78)[7].uv1c;
+        *(u16 *)&prim->u2 = ((TexWords5E250 *)D_8015EB78)[7].u2;
+        *(u16 *)&prim->u3 = ((TexWords5E250 *)D_8015EB78)[7].u3;
+        prev = prim;
+        prim++;
+        AddPrim(D_800B7018 + (D_800B6F30 >> 3), prev);
+        if (d->unk26 != -1) {
+            s32 sn;
+            s32 cs;
+            s32 mx;
+            s32 my;
+
+            s = D_800B71C0 * 8 / D_800B6F30;
+            if (s > 0x40) {
+                s = 0x40;
+            }
+            prim->r0 = col;
+            prim->g0 = col;
+            prim->b0 = col;
+            SetPolyFT4(prim);
+            SetSemiTrans(prim, 1);
+            *(u32 *)&prim->u0 = *(u32 *)&D_8015EB78[7].u0;
+            *(u32 *)&prim->u1 = ((TexWords5E250 *)D_8015EB78)[7].uv1c;
+            *(u16 *)&prim->u2 = ((TexWords5E250 *)D_8015EB78)[7].u2;
+            *(u16 *)&prim->u3 = ((TexWords5E250 *)D_8015EB78)[7].u3;
+            ang = func_800754C8(0x1000);
+            sn = D_800982E4[ang] * s >> 12;
+            cs = D_800982E4[(ang + 0x400) & 0xFFF] * s >> 12;
+            mx = (prev->x1 + prev->x2) >> 1;
+            my = (prev->y1 + prev->y2) >> 1;
+            prim->x1 = mx + sn;
+            prim->y1 = my + cs;
+            prim->x2 = mx - sn;
+            prim->y2 = my - cs;
+            prim->x3 = mx + cs;
+            prim->y3 = my - sn;
+            prim->x0 = mx - cs;
+            prim->y0 = my + sn;
+            SetSemiTrans(prim, 1);
+            AddPrim(D_800B7018 + (D_800B6F30 >> 3), prim++);
+        }
+    }
+    D_800B7140 = prim;
+    d->unk0.vx += (d->unk10.vx << 1) * D_800B639E;
+    d->unk0.vy += (d->unk10.vy << 1) * D_800B639E;
+    d->unk0.vz += (d->unk10.vz << 1) * D_800B639E;
+    d->unk8.vx += (d->unk10.vx << 1) * D_800B639E;
+    d->unk8.vy += (d->unk10.vy << 1) * D_800B639E;
+    d->unk8.vz += (d->unk10.vz << 1) * D_800B639E;
+    if (d->unk26 > 0) {
+        if (func_80077398(&d->unk0, &D_800B6E00) < 0x100 || d->unk22-- < 0) {
+            h->unk268 = d->unk26;
+            goto kill;
+        }
+    } else {
+        d->unk22 -= 0x20;
+    }
+    if (d->unk24 == -1) {
+        if (d->unk22 >= 0) {
+            return;
+        }
+    } else {
+        d->unk24 -= D_800B639E * 160;
+        if (d->unk24 >= 0) {
+            return;
+        }
+        if (d->unk28 != NULL) {
+            if (d->unk2C->id == d->unk30) {
+                ((Unk80060AEC_Hit *)d->unk28)->unk10 = 2;
+                ((Unk80060AEC_Hit *)d->unk28)->unk12 = 0;
+                ((Unk80060AEC_Hit *)d->unk28)->unk11 = 2;
+            }
+            func_8007345C();
+            return;
+        }
+        if (d->unk34 != 0) {
+            func_80048414(d->unk34);
+            d->unk8.vx = d->unk0.vx;
+            d->unk8.vy = d->unk0.vy;
+            d->unk8.vz = d->unk0.vz;
+            d->unk10.vx = -(d->unk10.vx * func_800754C8(0x1770)) >> 12;
+            d->unk10.vy = -(d->unk10.vy * func_800754C8(0x1770)) >> 12;
+            d->unk10.vz = -(d->unk10.vz * func_800754C8(0x1770)) >> 12;
+            d->unk34 = 0;
+            d->unk28 = NULL;
+            d->unk26 = 0;
+            d->unk24 = -1;
+            d->unk22 = 0x100;
+            d->unk0.vx += d->unk10.vx * 8;
+            d->unk0.vy += d->unk10.vy * 8;
+            d->unk0.vz += d->unk10.vz * 8;
+            return;
+        }
+    }
+kill:
+    func_8007345C();
+}
+#endif
 
 void func_80060AEC(SVECTOR *pos, SVECTOR *vel, struct Task *owner, s32 arg3, s16 arg4, s16 arg5, struct Task *arg6) {
     struct Task *t = (struct Task *)func_8007307C(func_800601E4, 3, 0x40);
