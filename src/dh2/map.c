@@ -81,7 +81,52 @@ typedef struct {
 s16 func_80072734(s16 a, s16 b, s32 t);
 extern s16 func_80076478(s32 x, s32 y, const char *text, s32 a3, s32 a4, u8 *c0, u8 *c1);
 
-INCLUDE_ASM("asm/dh2/nonmatchings/map", func_8001E470);
+void func_8001E470(const CreditLine *lines, s16 t) {
+    u8 c0[8];
+    u8 c1[8];
+    s16 y = 0x32;
+    s16 i;
+    const CreditLine *l;
+    s16 sx;
+    s16 sy;
+    s16 v;
+    s32 f;
+
+    for (i = 0; lines[i].text[0] != 0; i++) {
+        l = &lines[i];
+        sx = l->unk28;
+        sy = l->unk2A;
+        v = i * 1096 - t * 20;
+        if (v < -0x400) {
+            v = -0x400;
+        }
+        if (v > 0xC00) {
+            v = 0xC00;
+        }
+        f = D_800982E4[v & 0xFFC];
+        f += 0x1000;
+        f >>= 1;
+        c0[0] = func_80072734(l->r, 0xFF, f);
+        c0[1] = func_80072734(l->g, 0xFF, f);
+        c0[2] = func_80072734(l->b, 0xFF, f);
+        v = (i + 1) * 1096 - t * 20;
+        if (v < -0x400) {
+            v = -0x400;
+        }
+        if (v > 0xC00) {
+            v = 0xC00;
+        }
+        f = D_800982E4[v & 0xFFC];
+        f += 0x1000;
+        f >>= 1;
+        c1[0] = func_80072734(l->r2, 0xFF, f);
+        c1[1] = func_80072734(l->g2, 0xC0, f);
+        c1[2] = func_80072734(l->b2, 0x40, f);
+        func_80076478(0xA0, y, l->text, sx, sy, c0, c1);
+        sy = lines[i + 1].unk2A;
+        y += sy * 15 >> 9;
+    }
+}
 
 extern CreditLine D_80089568[];
 
