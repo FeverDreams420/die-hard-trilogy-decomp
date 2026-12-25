@@ -2175,7 +2175,52 @@ struct Task *func_80058418(s16 x, s16 z, u8 *obj, s32 type, s16 slot) {
     return t;
 }
 
-INCLUDE_ASM("asm/dh3/nonmatchings/game_53BB8", func_800585A4);
+typedef struct {
+    u32 tag;
+    u8 r0, g0, b0, code;
+    s16 x0, y0;
+    u32 uv0clut;
+    s16 x1, y1;
+    u32 uv1tpage;
+    s16 x2, y2;
+    u16 uv2;
+    u16 pad1;
+    s16 x3, y3;
+    u16 uv3;
+    u16 pad2;
+} Unk800585A4_Prim;
+
+typedef struct {
+    u32 uv0clut;
+    u8 pad4[4];
+    u16 uv2;
+    u16 uv3;
+    u8 padC[4];
+    u32 uv1tpage;
+    u8 pad14[0x14];
+} Unk800585A4_Tex;
+
+void func_800585A4(s16 *xy, s16 z, s16 tex, s16 shade, s32 size, u8 *col) {
+    POLY_FT4 *p = D_800B63AC;
+    Unk8018CDD4 *e = &D_8018CDD4[tex];
+
+    p->x2 = p->x0 = xy[0] - size;
+    p->x1 = p->x3 = xy[0] + size;
+    p->y0 = p->y1 = xy[1] - size;
+    p->y2 = p->y3 = xy[1] + size;
+    *(u32 *)&p->u0 = *(u32 *)&e->u0;
+    *(u32 *)&p->u1 = *(u32 *)&e->u1c;
+    *(u16 *)&p->u2 = *(u16 *)&e->u2;
+    *(u16 *)&p->u3 = *(u16 *)&e->u3;
+    SetPolyFT4(p);
+    SetShadeTex(p, 0);
+    SetSemiTrans(p, 1);
+    p->r0 = (col[0] * shade) >> 8;
+    p->g0 = (col[1] * shade) >> 8;
+    p->b0 = (col[2] * shade) >> 8;
+    AddPrim(D_800B62CC + z, p++);
+    D_800B63AC = p;
+}
 
 extern CVECTOR D_800B58D8;
 extern s16 D_8009390C[];
@@ -2248,7 +2293,6 @@ s16 size;
 
 INCLUDE_SDATA("asm/dh3/nonmatchings/game_53BB8", D_800B58D8);
 
-extern void func_800585A4(s16 *sxy, s32 a, s32 b, s32 c, s32 d, CVECTOR *col);
 extern void func_80058724(s16 *sxy, s32 a);
 
 void func_80058AEC(void) {
