@@ -3223,7 +3223,117 @@ void func_8005BBA8(s16 idx) {
     }
 }
 
-INCLUDE_ASM("asm/dh3/nonmatchings/game_53BB8", func_8005BCF8);
+typedef struct {
+    u8 pad0[0x10];
+    VECTOR pos;
+    SVECTOR rot;
+    u8 pad28[0x30];
+} Unk8005BCF8_Part;
+
+typedef struct {
+    Unk8005BCF8_Part part[3];
+    u8 pad108[0x10C];
+    s16 speed;
+    u8 pad216[2];
+    VECTOR unk218;
+    u8 pad228[8];
+    s16 unk230;
+    s16 track;
+    s32 dist;
+    u8 pad238[2];
+    s16 unk23A;
+    u8 pad23C[2];
+    s16 unk23E;
+    u8 pad240[0xC];
+    s16 unk24C[5];
+    s16 unk256[5];
+    s16 sound[5];
+    u8 pad26A[0x22];
+    s16 unk28C;
+    s16 unk28E;
+    s32 unk290;
+    s16 model;
+    s16 unk296;
+    s16 unk298;
+    s16 unk29A;
+    s16 count;
+} Unk8005BCF8;
+
+void func_8005BCF8(void) {
+    Unk8005BCF8 *p = (Unk8005BCF8 *)D_800B604C->vals;
+    VECTOR a;
+    VECTOR b;
+    s16 hit[5];
+    s32 nearest = 0x4000;
+    s32 d;
+    s16 i;
+
+    p->unk28E = -1;
+    if (D_8018C990[p->track] - 0x830 < p->dist) {
+        p->speed = 0;
+    } else if (D_8018C990[p->track] - 0x1000 < p->dist) {
+        p->unk230 = 0;
+    }
+    i = p->count;
+    while (i--) {
+        d = i * p->unk23E + p->dist;
+        func_8005AE34(d, &p->unk218, p->track);
+        if (func_80028A48(&p->unk218, &D_800B659C->pos) < nearest) {
+            nearest = func_80028A48(&p->unk218, &D_800B659C->pos);
+        }
+        func_8005AE34(d + p->unk23A, &a, p->track);
+        func_8005AE34(d - p->unk23A, &b, p->track);
+        if (p->unk296 != 0) {
+            a.vy = b.vy = p->unk296;
+        } else {
+            a.vy = (s16)func_80028BF0(&a);
+            b.vy = (s16)func_80028BF0(&b);
+        }
+        p->part[i].pos.vx = (a.vx + b.vx) >> 1;
+        p->part[i].pos.vz = (a.vz + b.vz) >> 1;
+        p->part[i].pos.vy = (a.vy + b.vy) >> 1;
+        func_8002924C(&a, &b, &p->part[i].rot);
+        p->part[i].rot.vy = -p->part[i].rot.vy;
+        p->part[i].rot.vx = -p->part[i].rot.vx;
+        p->part[i].rot.vz = p->unk24C[i];
+        if (i != 0) {
+            hit[i] = func_800210B8((void *)D_801FAB28[p->model + 1], &p->part[i].pos, &p->part[i].rot.vx);
+        } else {
+            hit[0] = func_800210B8((void *)D_801FAB28[p->model], &p->part[0].pos, &p->part[0].rot.vx);
+        }
+        func_80066730(&p->part[i].pos, p->part[i].rot.vy, p->sound[i]);
+        if (p->unk296 == 0 && hit[i] != 0 && func_800564EC(D_800B61F4, &p->part[i]) != 0 && D_800B64E4 != 0) {
+            func_80067394(&p->part[i].pos, 4);
+        }
+        func_8005BBA8(i);
+    }
+    p->dist += p->speed * D_800B56A2;
+    p->speed = func_8002881C(p->speed, p->unk230, p->unk28C);
+    i = p->count;
+    while (i--) {
+        if (hit[i] != 0) {
+            p->unk298 = -1;
+            p->unk29A = 60;
+            return;
+        }
+        if (func_80028A48(&p->part[i].pos, &D_800B659C->pos) < 0x1000) {
+            p->unk298 = -1;
+            p->unk29A = 60;
+        }
+    }
+    p->unk29A -= D_800B56A2;
+    if (p->unk29A < 0) {
+        i = p->count;
+        while (i--) {
+            if (p->sound[i] != -1) {
+                func_80054CE4(p->sound[i]);
+                p->sound[i] = -1;
+            }
+        }
+        func_8004DCC4(p->unk290);
+        D_800B604C->func = func_80054D3C;
+    }
+}
 
 typedef struct {
     u8 pad0[4];
