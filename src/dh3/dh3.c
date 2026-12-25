@@ -8342,7 +8342,58 @@ void func_8003EE60(s16 a, s16 b, s16 c, s16 d, s16 e) {
     func_8005DB00(a, b, 0, (d << 8) | 0x12, e);
 }
 
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_8003EEE4);
+typedef struct {
+    u8 pad0[0x10];
+    VECTOR pos;
+    SVECTOR rot;
+    u8 pad28[0x48];
+    u8 *owner;
+    s16 unk74;
+    u8 pad76[2];
+    u8 unk78[0x3E];
+    s16 unkB6;
+    s16 unkB8;
+    s16 unkBA;
+    u8 padBC[4];
+    VECTOR home;
+} Unk8003EEE4;
+
+void func_8003EEE4(s16 a, s16 b, u8 *c, s16 d, s16 e) {
+    SVECTOR off = D_800B57F8;
+    struct Task *t = (struct Task *)func_800724C4(func_8003EC04, 0x31, 0xD0);
+    Unk8003EEE4 *p;
+
+    if (t != NULL) {
+        p = (Unk8003EEE4 *)t->vals;
+        p->owner = c;
+        p->unkB8 = e;
+        if (e != -1) {
+            p->unkBA = D_800B615C[e].unk4;
+            D_800B615C[e].unk4 = -1;
+        }
+        p->pos.vx = (a << 9) + 0x100;
+        p->pos.vz = (b << 9) + 0x100;
+        p->pos.vy = (s16)func_80028BF0(&p->pos);
+        p->rot.vx = 0;
+        p->rot.vz = 0;
+        p->rot.vy = (d << 16) >> 7;
+        p->unkB6 = 0;
+        p->home.vx = p->pos.vx;
+        p->home.vy = p->pos.vy;
+        p->home.vz = p->pos.vz;
+        PushMatrix();
+        func_80028310(&p->rot, &off, &p->pos, &p->pos);
+        PopMatrix();
+        p->unk74 = 0;
+        if (c != NULL) {
+            c[4] = 0;
+        }
+        func_80048B74(p->unk78);
+        func_80048830(p->unk78, 3);
+        *(s16 *)&p->unk78[0x1E] = D_800928CC[(a + b) % 16].unk0 * 40;
+        func_80048C14(p->unk78, (s16)func_80074910(2) + 1, 0, 0x54, 4);
+    }
+}
 
 typedef struct {
     u8 pad0[0x10];
