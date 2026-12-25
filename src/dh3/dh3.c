@@ -5279,7 +5279,122 @@ void func_8002EDE4(Unk80030328_Face *f) {
     AddPrim(D_800B62CC + 0x3FC, p);
 }
 
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_8002F038);
+void func_8002ECD4(void);
+void func_80055868(void);
+
+typedef struct {
+    u8 pad0[0x118];
+    s16 unk118;
+    u8 pad11A[0xC2];
+    s16 unk1DC;
+} Unk8002F038_Car;
+
+void func_8002F038(Unk80030328_Face *f) {
+    u16 tile = f->tex;
+    SVECTOR unused;
+    DVECTOR pt;
+    VECTOR unused2;
+    POLY_FT4 *prim;
+    u16 *tex;
+    s32 w;
+    s32 h;
+    s32 w2;
+    s32 h2;
+
+    D_800B61CC = RotTransPers(f->v[0], (s32 *)&pt, &D_800B5CFC, &D_800B642C);
+    if (D_800B61CC < 0x80 && pt.vx > 0 && pt.vx < 0x140) {
+        if (((Unk8002F038_Car *)D_800B659C)->unk1DC == 0) {
+            ((Unk8002F038_Car *)D_800B659C)->unk1DC = 8;
+            func_80055868();
+            ((Unk8002F038_Car *)D_800B659C)->unk118 = func_80074910(0x40) - 0x20;
+        }
+    }
+    if (D_800B61CC == 0) {
+        return;
+    }
+    if (D_800B64F4 != D_800B56AC) {
+        func_8002ECD4();
+    }
+    if (D_800B61CC > 0x720) {
+        w = D_800B5714.vx;
+        w <<= 6;
+        w /= D_800B61CC;
+        h = D_800B5714.vy;
+        h <<= 6;
+        h /= D_800B61CC;
+        ((POLY_FT4 *)D_800B5E0C)->x2 = pt.vx - w;
+        ((POLY_FT4 *)D_800B5E0C)->y2 = pt.vy - h;
+        ((POLY_FT4 *)D_800B5E0C)->x3 = w + pt.vx;
+        ((POLY_FT4 *)D_800B5E0C)->y3 = h + pt.vy;
+        pt.vx -= (D_800B5710.vx << 6) / D_800B61CC;
+        pt.vy -= (D_800B5710.vy << 6) / D_800B61CC;
+        ((POLY_FT4 *)D_800B5E0C)->x0 = pt.vx - w;
+        ((POLY_FT4 *)D_800B5E0C)->y0 = pt.vy - h;
+        ((POLY_FT4 *)D_800B5E0C)->x1 = w + pt.vx;
+        ((POLY_FT4 *)D_800B5E0C)->y1 = h + pt.vy;
+        tex = (u16 *)((u8 *)&D_8018CDD4[4] + tile);
+        *(u32 *)&((POLY_FT4 *)D_800B5E0C)->u0 = ((u32 *)tex)[0];
+        *(u32 *)&((POLY_FT4 *)D_800B5E0C)->u1 = ((u32 *)tex)[1];
+        *(u16 *)&((POLY_FT4 *)D_800B5E0C)->u2 = tex[4];
+        *(u16 *)&((POLY_FT4 *)D_800B5E0C)->u3 = tex[5];
+        AddPrim(D_800B62CC + (D_800B61CC >> 3), D_800B5E0C++);
+    } else {
+        w2 = D_800B5714.vx;
+        w2 <<= 6;
+        w2 /= D_800B61CC;
+        h2 = D_800B5714.vy;
+        h2 <<= 6;
+        h2 /= D_800B61CC;
+        prim = (POLY_FT4 *)D_800B5E0C;
+        prim[3].x3 = w2 + pt.vx;
+        prim[3].y3 = h2 + pt.vy;
+        prim[2].x3 = prim[3].x2 = pt.vx;
+        prim[2].y3 = prim[3].y2 = pt.vy;
+        prim[2].x2 = pt.vx - w2;
+        prim[2].y2 = pt.vy - h2;
+        pt.vx -= (D_800B5710.vx << 5) / D_800B61CC;
+        pt.vy -= (D_800B5710.vy << 5) / D_800B61CC;
+        prim[1].x3 = prim[3].x1 = w2 + pt.vx;
+        prim[1].y3 = prim[3].y1 = pt.vy + h2;
+        prim[0].x3 = prim[1].x2 = prim[2].x1 = prim[3].x0 = pt.vx;
+        prim[0].y3 = prim[1].y2 = prim[2].y1 = prim[3].y0 = pt.vy;
+        prim[0].x2 = prim[2].x0 = pt.vx - w2;
+        prim[0].y2 = prim[2].y0 = pt.vy - h2;
+        pt.vx -= (D_800B5710.vx << 5) / D_800B61CC;
+        pt.vy -= (D_800B5710.vy << 5) / D_800B61CC;
+        prim[1].x1 = w2 + pt.vx;
+        prim[1].y1 = h2 + pt.vy;
+        prim[0].x1 = prim[1].x0 = pt.vx;
+        prim[0].y1 = prim[1].y0 = pt.vy;
+        prim[0].x0 = pt.vx - w2;
+        prim[0].y0 = pt.vy - h2;
+        tex = (u16 *)((u8 *)D_8018CDD4 + tile);
+        *(u32 *)&prim[0].u0 = ((u32 *)tex)[0];
+        *(u32 *)&prim[0].u1 = ((u32 *)tex)[1];
+        *(u16 *)&prim[0].u2 = tex[4];
+        *(u16 *)&prim[0].u3 = tex[5];
+        tex = (u16 *)((u8 *)&D_8018CDD4[1] + tile);
+        *(u32 *)&prim[1].u0 = ((u32 *)tex)[0];
+        *(u32 *)&prim[1].u1 = ((u32 *)tex)[1];
+        *(u16 *)&prim[1].u2 = tex[4];
+        *(u16 *)&prim[1].u3 = tex[5];
+        tex = (u16 *)((u8 *)&D_8018CDD4[2] + tile);
+        *(u32 *)&prim[2].u0 = ((u32 *)tex)[0];
+        *(u32 *)&prim[2].u1 = ((u32 *)tex)[1];
+        *(u16 *)&prim[2].u2 = tex[4];
+        *(u16 *)&prim[2].u3 = tex[5];
+        tex = (u16 *)((u8 *)&D_8018CDD4[3] + tile);
+        *(u32 *)&prim[3].u0 = ((u32 *)tex)[0];
+        *(u32 *)&prim[3].u1 = ((u32 *)tex)[1];
+        *(u16 *)&prim[3].u2 = tex[4];
+        *(u16 *)&prim[3].u3 = tex[5];
+        AddPrim(D_800B62CC + (D_800B61CC >> 3), &prim[0]);
+        AddPrim(D_800B62CC + (D_800B61CC >> 3), &prim[1]);
+        AddPrim(D_800B62CC + (D_800B61CC >> 3), &prim[2]);
+        AddPrim(D_800B62CC + (D_800B61CC >> 3), &prim[3]);
+        D_800B5E0C = (PackedFT4 *)(prim + 4);
+    }
+}
 
 void func_8002F748(Unk80030328_Face *f) {
     u8 unused[8];
