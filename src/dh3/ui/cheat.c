@@ -92,7 +92,25 @@ void func_8006E5B0(void) {
     D_800B61A4->unkE = D_800B61A4->unkE == 0;
 }
 
-INCLUDE_ASM("asm/dh3/nonmatchings/ui/cheat", func_8006E5D0);
+void func_8006E5D0(void) {
+    s16 i;
+    s16 u;
+    s16 v;
+
+    i = 0x2FF;
+    do {
+        u = (i & 7) << 5;
+        v = ((i >> 3) & 7) << 5;
+        D_8018CDD4[i].u0 = u;
+        D_8018CDD4[i].v0 = v;
+        D_8018CDD4[i].u1c = D_8018CDD4[i].u1b = D_8018CDD4[i].u1 = u + 1;
+        D_8018CDD4[i].v1c = D_8018CDD4[i].v1b = D_8018CDD4[i].v1 = v;
+        D_8018CDD4[i].u2 = u;
+        D_8018CDD4[i].v2 = v + 1;
+        D_8018CDD4[i].u3 = u + 1;
+        D_8018CDD4[i].v3 = v + 1;
+    } while (i--);
+}
 
 extern u8 D_800B5A0C;
 extern u8 D_800BA1F8[];
