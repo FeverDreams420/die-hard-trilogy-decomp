@@ -24,7 +24,242 @@ INCLUDE_SDATA("asm/dh2/nonmatchings/level/level_setup", D_800B645C);
 
 INCLUDE_SDATA("asm/dh2/nonmatchings/level/level_setup", D_800B6460);
 
-INCLUDE_ASM("asm/dh2/nonmatchings/level/level_setup", func_8003BE74);
+s16 func_8003BE74(POLY_FT4 *p) {
+    s32 d;
+    s32 n;
+    s32 dx;
+    s32 dv;
+    s32 sx;
+    s32 sv;
+    s32 den;
+
+    if (p->y0 < 0 && p->y1 < 0 && p->y2 < 0 && p->y3 < 0) {
+        return 2;
+    }
+    if (p->y0 < 0 && p->y1 < 0) {
+        if (p->y2 < 0) {
+            d = p->y3 - p->y2;
+            if (d != 0) {
+                d = (p->y2 << 16) / d;
+                p->u2 -= d >> 11;
+                p->x2 = p->x2 - ((p->x3 - p->x2) * d >> 16) - 1;
+            }
+            d = p->y3 - p->y1;
+            if (d != 0) {
+                d = (p->y1 << 16) / d;
+                p->v1 -= d >> 11;
+                p->x1 = p->x1 - ((p->x3 - p->x1) * d >> 16) + 1;
+            }
+            p->y1 = 0;
+            p->y2 = 0;
+            p->x0 = p->x3;
+            p->y0 = p->y3;
+            p->u0 = p->u3;
+            p->v0 = p->v3;
+            return 1;
+        }
+        if (p->y3 < 0) {
+            d = p->y2 - p->y3;
+            if (d != 0) {
+                d = (p->y3 << 16) / d;
+                p->u3 += d >> 11;
+                p->x3 = p->x3 - ((p->x2 - p->x3) * d >> 16) + 1;
+            }
+            d = p->y2 - p->y0;
+            if (d != 0) {
+                d = (p->y0 << 16) / d;
+                p->v0 -= d >> 11;
+                p->x0 = p->x0 - ((p->x2 - p->x0) * d >> 16) - 1;
+            }
+            p->y3 = 0;
+            p->y0 = 0;
+            p->x1 = p->x3;
+            p->y1 = p->y3;
+            p->u1 = p->u3;
+            p->v1 = p->v3;
+            return 1;
+        }
+        d = p->y2 - p->y0;
+        if (d != 0) {
+            d = (p->y0 << 16) / d;
+            p->x0 = p->x0 - ((p->x2 - p->x0) * d >> 16) - 1;
+            if (p->v0 < 0xE0) {
+                p->v0 -= d >> 11;
+            } else {
+                p->v0 -= d >> 11;
+                if (p->v0 < 0x20) {
+                    p->v0 = 0xFF;
+                }
+            }
+        }
+        d = p->y3 - p->y1;
+        if (d != 0) {
+            d = (p->y1 << 16) / d;
+            p->x1 = p->x1 - ((p->x3 - p->x1) * d >> 16) + 1;
+            if (p->v1 < 0xE0) {
+                p->v1 -= d >> 11;
+            } else {
+                p->v1 -= d >> 11;
+                if (p->v1 < 0x20) {
+                    p->v1 = 0xFF;
+                }
+            }
+        }
+        p->y1 = 0;
+        p->y0 = 0;
+        if (p->y2 > 240 && p->y3 > 240) {
+            n = p->y2 - 240;
+            dx = (p->x0 - p->x2) << 16;
+            den = p->y0 - p->y2;
+            dv = (p->v0 - p->v2) << 16;
+            if (den != 0) {
+                sx = dx / den;
+                sv = dv / den;
+            } else {
+                sx = 0;
+                sv = 0;
+            }
+            p->x2 -= sx * n >> 16;
+            p->y2 = 240;
+            p->v2 -= sv * n >> 16;
+            n = p->y3 - 240;
+            dx = (p->x1 - p->x3) << 16;
+            den = p->y1 - p->y3;
+            dv = (p->v1 - p->v3) << 16;
+            if (den != 0) {
+                sx = dx / den;
+                sv = dv / den;
+            } else {
+                sx = 0;
+                sv = 0;
+            }
+            p->x3 -= sx * n >> 16;
+            p->y3 = 240;
+            p->v3 -= sv * n >> 16;
+            return 0;
+        }
+        return 0;
+    }
+    if (p->y2 < 0 && p->y3 < 0) {
+        if (p->y0 < 0) {
+            d = p->y1 - p->y0;
+            if (d != 0) {
+                d = (p->y0 << 16) / d;
+                p->u0 -= d >> 11;
+                p->x0 = p->x0 - ((p->x1 - p->x0) * d >> 16) + 1;
+            }
+            d = p->y1 - p->y3;
+            if (d != 0) {
+                d = (p->y3 << 16) / d;
+                p->v3 += d >> 11;
+                p->x3 = p->x3 - ((p->x1 - p->x3) * d >> 16) - 1;
+            }
+            p->y3 = 0;
+            p->y0 = 0;
+            p->x2 = p->x3;
+            p->y2 = p->y3;
+            p->u2 = p->u3;
+            p->v2 = p->v3;
+            return 1;
+        }
+        if (p->y1 < 0) {
+            d = p->y0 - p->y1;
+            if (d != 0) {
+                d = (p->y1 << 16) / d;
+                p->u1 += d >> 11;
+                p->x1 = p->x1 - ((p->x0 - p->x1) * d >> 16) - 1;
+            }
+            d = p->y0 - p->y2;
+            if (d != 0) {
+                d = (p->y2 << 16) / d;
+                p->v2 += d >> 11;
+                p->x2 = p->x2 - ((p->x0 - p->x2) * d >> 16) + 1;
+            }
+            p->y2 = 0;
+            p->y1 = 0;
+            return 1;
+        }
+        d = p->y0 - p->y2;
+        if (d != 0) {
+            d = (p->y2 << 16) / d;
+            p->v2 += d >> 11;
+            p->x2 = p->x2 - ((p->x0 - p->x2) * d >> 16) + 1;
+        }
+        d = p->y1 - p->y3;
+        if (d != 0) {
+            d = (p->y3 << 16) / d;
+            p->v3 += d >> 11;
+            p->x3 = p->x3 - ((p->x1 - p->x3) * d >> 16) - 1;
+        }
+        p->y3 = 0;
+        p->y2 = 0;
+        if (p->y0 > 240 && p->y1 > 240) {
+            n = p->y0 - 240;
+            dx = (p->x2 - p->x0) << 12;
+            den = p->y2 - p->y0;
+            dv = (p->v2 - p->v0) << 12;
+            if (den != 0) {
+                sx = dx / den;
+                sv = dv / den;
+            } else {
+                sx = 0;
+                sv = 0;
+            }
+            p->x0 -= sx * n / 4096;
+            p->y0 = 240;
+            p->v0 -= sv * n / 4096;
+            n = p->y1 - 240;
+            dx = (p->x3 - p->x1) << 12;
+            den = p->y3 - p->y1;
+            dv = (p->v3 - p->v1) << 12;
+            if (den != 0) {
+                sx = dx / den;
+                sv = dv / den;
+            } else {
+                sx = 0;
+                sv = 0;
+            }
+            p->x1 -= sx * n / 4096;
+            p->y1 = 240;
+            p->v1 -= sv * n / 4096;
+        }
+        return 0;
+    }
+    if (p->y1 < 0 && p->y3 < 0) {
+        d = p->y0 - p->y1;
+        if (d != 0) {
+            d = (p->y1 << 16) / d;
+            p->u1 += d >> 11;
+            p->x1 = p->x1 - ((p->x0 - p->x1) * d >> 16) - 1;
+        }
+        d = p->y2 - p->y3;
+        if (d != 0) {
+            d = (p->y3 << 16) / d;
+            p->u3 += d >> 11;
+            p->x3 = p->x3 - ((p->x2 - p->x3) * d >> 16) + 1;
+        }
+        p->y3 = 0;
+        p->y1 = 0;
+        return 0;
+    }
+    if (p->y0 < 0 && p->y2 < 0) {
+        d = p->y1 - p->y0;
+        if (d != 0) {
+            d = (p->y0 << 16) / d;
+            p->u0 -= d >> 11;
+            p->x0 = p->x0 - ((p->x1 - p->x0) * d >> 16) + 1;
+        }
+        d = p->y3 - p->y2;
+        if (d != 0) {
+            d = (p->y2 << 16) / d;
+            p->u2 -= d >> 11;
+            p->x2 = p->x2 - ((p->x3 - p->x2) * d >> 16) - 1;
+        }
+        p->y0 = 0;
+        p->y2 = 0;
+    }
+    return 0;
+}
 
 extern s32 *D_800B6DF0;
 
