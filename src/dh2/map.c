@@ -373,15 +373,81 @@ void func_8001F744(void) {
     }
 }
 
-INCLUDE_ASM("asm/dh2/nonmatchings/map", func_8001F90C);
-
-extern SVECTOR D_800B72C0;
 extern Unk8002A35C D_800B67D0;
 extern VECTOR D_801F6C7C;
 extern s16 D_800B6F58;
 extern MATRIX *func_8002702C(SVECTOR *r, MATRIX *m);
 s32 func_80025B40(s32 x);
 void func_80048E64(void);
+extern SVECTOR D_800B72C0;
+
+typedef struct Unk8001F90C_Part {
+    u8 pad0[0x14];
+    void (*func)(struct Unk8001F90C_Part *part);
+    u8 pad18[4];
+} Unk8001F90C_Part;
+
+typedef struct {
+    u8 pad0[8];
+    Unk8001F90C_Part parts[1];
+} Unk8001F90C;
+
+u8 func_8001F90C(void *p, SVECTOR *pos, SVECTOR *ang, s32 flag) {
+    u8 unused[8];
+    s32 dx;
+    s32 dz;
+
+    if (p == NULL) {
+        return 2;
+    }
+    dx = pos->vx - D_800B6E00.vx;
+    dz = pos->vz - D_800B6E00.vz;
+    if (dx < -0x7FFF || dx > 0x7FFF) {
+        return 3;
+    }
+    if (dz < -0x7FFF || dz > 0x7FFF) {
+        return 3;
+    }
+    D_800B72C0.vx = dx;
+    D_800B72C0.vy = pos->vy - D_800B6E00.vy;
+    D_800B72C0.vz = dz;
+    PushMatrix();
+    ApplyMatrix(&D_80169F78, &D_800B72C0, &D_801C9980);
+    func_8002702C(ang, &D_801F9644);
+    MulMatrix2(&D_80169F78, &D_801F9644);
+    SetRotMatrix(&D_801F9644);
+    func_80085EA0(&D_801F9644, &D_801C9980);
+    SetTransMatrix(&D_801F9644);
+    RotTrans((SVECTOR *)&D_800B67D0, &D_801F6C7C, &D_800B6A90);
+    if (D_801F6C7C.vz < -0x1000) {
+        PopMatrix();
+        return 1;
+    }
+    if (D_801F6C7C.vz > 0x7FFF) {
+        PopMatrix();
+        return 3;
+    }
+    if (func_80025B40(D_801F6C7C.vx) > D_801F6C7C.vz * 2) {
+        PopMatrix();
+        return 2;
+    }
+    if ((s16)flag) {
+        func_80048E64();
+    }
+    D_800B6F58 = D_801F6C7C.vz >> 2;
+    if (D_800B6F58 < 0) {
+        D_800B6F58 = 0;
+    }
+    if (D_800B6B90 - D_800B6B28 <= 0x1599F) {
+        p = ((Unk8001F90C *)p)->parts;
+        while (((Unk8001F90C_Part *)p)->func != NULL) {
+            ((Unk8001F90C_Part *)p)->func(p);
+            p = (Unk8001F90C_Part *)p + 1;
+        }
+    }
+    PopMatrix();
+    return 6;
+}
 
 s32 func_8001FB8C(void *p, SVECTOR *pos, SVECTOR *ang, s16 flag) {
     u8 unused[8];
