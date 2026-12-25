@@ -172,7 +172,83 @@ void func_8001E83C(void) {
 
 INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_8001E8D8);
 
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_8001EECC);
+typedef struct {
+    u8 pad0[8];
+    s16 type;
+    u8 padA[6];
+    VECTOR pos;
+    SVECTOR rot;
+    u8 pad28[0x28];
+    VECTOR world;
+    u8 pad60[4];
+    VECTOR probe[4];
+} Unk8001EECC;
+
+typedef struct {
+    u16 x0;
+    u16 z0;
+    u16 x1;
+    u16 z1;
+    s32 length;
+    s32 unkC;
+} Unk8001EECC_Edge;
+
+s32 func_80028CEC(s32 x);
+
+s16 func_8001EECC(s16 id, Unk8001EECC *p, s16 i) {
+    VECTOR a;
+    VECTOR b;
+    s32 x0 = ((Unk8001EECC_Edge *)D_800B6344)[id].x0;
+    s32 z0 = ((Unk8001EECC_Edge *)D_800B6344)[id].z0;
+    s32 x1 = ((Unk8001EECC_Edge *)D_800B6344)[id].x1;
+    s32 z1 = ((Unk8001EECC_Edge *)D_800B6344)[id].z1;
+    s32 fx = p->probe[i].vx & 0xFFF;
+    s32 fz = p->probe[i].vz & 0xFFF;
+    s32 dist;
+    s32 length;
+    s32 px;
+    s32 pz;
+    s16 diff;
+    s16 turn;
+    s32 step;
+
+    a.vx = x0 + (p->probe[i].vx & ~0xFFF);
+    a.vz = z0 + (p->probe[i].vz & ~0xFFF);
+    a.vy = (s16)func_80028BF0(&a);
+    b.vx = x1 + (p->probe[i].vx & ~0xFFF);
+    b.vz = z1 + (p->probe[i].vz & ~0xFFF);
+    b.vy = (s16)func_80028BF0(&b);
+    if ((z0 - fz) * (x1 - x0) < (x0 - fx) * (z1 - z0)) {
+        dist = ((z0 - fz) * (z0 - z1) - (x0 - fx) * (x1 - x0)) >> 12;
+        length = ((Unk8001EECC_Edge *)D_800B6344)[id].length;
+        if (dist <= length && dist >= 0) {
+            px = x0 + dist * (x1 - x0) / length - fx;
+            pz = z0 + dist * (z1 - z0) / length - fz;
+            p->world.vx = ((px * 4100 >> 12) + p->pos.vx) << 5;
+            p->world.vz = ((pz * 4100 >> 12) + p->pos.vz) << 5;
+            D_800B6594.vx = x0;
+            D_800B6594.vz = z0;
+            D_800B66BC.vx = x1;
+            D_800B66BC.vz = z1;
+            dist = func_800284CC(&D_800B6594, &D_800B66BC);
+            diff = (s32)(((u16)p->rot.vy - dist) << 20) >> 20;
+            if (i == 0 || i == 3) {
+                turn = 0x80;
+            } else {
+                turn = -0x80;
+            }
+            if (func_80028CEC(diff) > 0x400) {
+                step = turn + 0x800;
+                p->rot.vy = func_80028868(p->rot.vy, dist + step, 0x80);
+            } else {
+                p->rot.vy = func_80028868(p->rot.vy, dist + turn, 0x80);
+            }
+            func_80067394(&p->pos, *(s16 *)&p->padA[4]);
+            return -1;
+        }
+    }
+    return 0;
+}
 
 // NON_MATCHING: scheduling: the in-cell offset is computed before the map index, and the probe-loop branch takes its delay slot from the join, 9 lines
 #ifndef NON_MATCHING
@@ -193,7 +269,6 @@ typedef struct {
 extern s16 D_800B5D74;
 extern SVECTOR D_800B6594;
 void func_80028310(SVECTOR *rot, SVECTOR *v, VECTOR *base, VECTOR *out);
-s16 func_8001EECC(s32 id, Unk8001F1DC *p, s16 i);
 
 void func_8001F1DC(Unk8001F1DC *p) {
     Unk80092480 *m = &D_80092480[p->type];
@@ -219,7 +294,7 @@ void func_8001F1DC(Unk8001F1DC *p) {
                 c = *(D_800B608C + D_800B62C4[((p->probe[i].vx >> 12) & 0x3F) + ((p->probe[i].vz >> 6) & 0x1FC0)].unk6 * 256
                                + (((p->probe[i].vx & 0xFFF) >> 8) + ((p->probe[i].vz & 0xFFF) >> 8) * 16));
                 if (c != 0) {
-                    hit = func_8001EECC(c - 1, p, i);
+                    hit = func_8001EECC(c - 1, (Unk8001EECC *)p, i);
                 }
             } while (i-- != 0 && hit == 0);
         } while (hit != 0 && n++ < 8);
