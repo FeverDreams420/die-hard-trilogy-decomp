@@ -589,10 +589,6 @@ void func_80076920(s32 level) {
 extern struct Task *func_80073D98(void (*func)(void), s16 flags);
 extern void func_80076A04(void);
 
-// NON_MATCHING: scheduling only: p++ before AddPrim is placed after the ordering-table load instead of right after the a1 copy
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh3/nonmatchings/ui/text", func_80076A04);
-#else
 extern s32 func_8007686C(SVECTOR *pos, Unk80076FF8 *d, s16 phase);
 extern u32 D_800BA048;
 extern u32 D_800BA06C;
@@ -602,6 +598,7 @@ extern u32 D_800B9F94;
 extern u32 D_800B9FB4;
 extern u16 D_800B9F9C;
 extern u16 D_800B9FA0;
+int abs(int);
 
 void func_80076A04(void) {
     Unk80076FF8 *d = (Unk80076FF8 *)D_800B604C->vals;
@@ -612,7 +609,6 @@ void func_80076A04(void) {
     VECTOR unused3;
     VECTOR unused4;
     POLY_FT4 *prim;
-    POLY_FT4 *p;
     s32 ox;
     s32 oz;
     s32 cx;
@@ -640,7 +636,6 @@ void func_80076A04(void) {
         SetTransMatrix(&D_801981D4);
         do {
             col = 5;
-            p = prim;
             do {
                 n = (k + 1) & 0xF;
                 k = n;
@@ -662,14 +657,14 @@ void func_80076A04(void) {
                             size = func_80071B7C(0x18, 0x38, d->unk88[n]) * D_800B644C / D_800B61CC;
                             sn = (D_80094174[a & 0xFFF] * size) >> 12;
                             cs = (D_80094174[(a + 0x400) & 0xFFF] * size) >> 12;
-                            p->y0 = sn + sxy[1];
-                            p->y1 = cs + sxy[1];
-                            p->y2 = sxy[1] - cs;
-                            p->y3 = sxy[1] - sn;
-                            p->x0 = sxy[0] - cs;
-                            p->x1 = sn + sxy[0];
-                            p->x2 = sxy[0] - sn;
-                            p->x3 = cs + sxy[0];
+                            prim->y0 = sn + sxy[1];
+                            prim->y1 = cs + sxy[1];
+                            prim->y2 = sxy[1] - cs;
+                            prim->y3 = sxy[1] - sn;
+                            prim->x0 = sxy[0] - cs;
+                            prim->x1 = sn + sxy[0];
+                            prim->x2 = sxy[0] - sn;
+                            prim->x3 = cs + sxy[0];
                             if (D_800B61CC >= 0x20 && !(D_800B642C & 0xFFFE0000)) {
                                 SetPolyFT4(prim);
                                 SetShadeTex(prim, 0);
@@ -681,27 +676,29 @@ void func_80076A04(void) {
                                     c = func_80071B7C(m, 0, ph);
                                 }
                                 if (c > 0) {
-                                    *(u32 *)&p->u0 = D_800BA048;
-                                    *(u32 *)&p->u1 = D_800BA06C;
-                                    *(u16 *)&p->u2 = D_800BA050;
-                                    *(u16 *)&p->u3 = D_800BA054;
+                                    *(u32 *)&prim->u0 = D_800BA048;
+                                    *(u32 *)&prim->u1 = D_800BA06C;
+                                    *(u16 *)&prim->u2 = D_800BA050;
+                                    *(u16 *)&prim->u3 = D_800BA054;
                                     SetSemiTrans(prim, 1);
+                                    prim->r0 = c;
+                                    prim->g0 = c;
+                                    prim->b0 = c;
                                 } else {
-                                    *(u32 *)&p->u0 = D_800B9F94;
-                                    *(u32 *)&p->u1 = D_800B9FB4;
-                                    c = (c < 0 ? -c : c) / 2;
-                                    *(u16 *)&p->u2 = D_800B9F9C;
-                                    *(u16 *)&p->u3 = D_800B9FA0;
+                                    *(u32 *)&prim->u0 = D_800B9F94;
+                                    *(u32 *)&prim->u1 = D_800B9FB4;
+                                    c = abs(c) / 2;
+                                    *(u16 *)&prim->u2 = D_800B9F9C;
+                                    *(u16 *)&prim->u3 = D_800B9FA0;
                                     SetSemiTrans(prim, 1);
+                                    prim->r0 = c;
+                                    prim->g0 = c;
+                                    prim->b0 = c;
                                 }
-                                p->r0 = c;
-                                p->g0 = c;
-                                p->b0 = c;
-                                prim++;
                                 if ((D_800B61CC >> 6) > 0xFA) {
                                     TRAP();
                                 }
-                                AddPrim(D_800B62CC + (D_800B61CC >> 6), p++);
+                                AddPrim(D_800B62CC + (D_800B61CC >> 6), prim++);
                             }
                         }
                     }
@@ -732,7 +729,6 @@ void func_80076A04(void) {
     }
     func_800728A4();
 }
-#endif
 
 void func_80076FF8(SVECTOR *pos) {
     struct Task *t = func_80073D98(func_80076A04, 5);
