@@ -81,7 +81,279 @@ void func_8006ED28(void) {
     }
 }
 
-INCLUDE_ASM("asm/dh3/nonmatchings/game_6E984", func_8006ED8C);
+typedef struct {
+    SVECTOR lo[10];
+    SVECTOR hi[10];
+    u8 unkA0[10];
+    u8 unkAA[10];
+    s16 unkB4[10];
+    s16 unkC8[10];
+    s16 unkDC[10];
+    s16 unkF0;
+    s16 unkF2;
+    s16 unkF4;
+    s16 unkF6;
+    s16 unkF8;
+    s16 unkFA;
+    s16 unkFC;
+} Unk8006ED8C;
+
+extern s16 D_80094174[];
+extern s32 D_800B61CC;
+void func_8006E9EC(VECTOR *pos, SVECTOR *ofs);
+
+void func_8006ED8C(void) {
+    Unk8006ED8C *p = (Unk8006ED8C *)D_800B604C->vals;
+    s16 flag = D_800B66DC == 12;
+    POLY_GT4 *prim = D_800B63AC;
+    SVECTOR rot;
+    SVECTOR vec;
+    s16 i;
+    s16 y;
+    s16 d;
+    s16 k;
+    s16 r;
+
+    D_800B5D54.vx = 0;
+    D_800B5D54.vy = 0x20;
+    D_800B5D54.vz = -0x40;
+    vec.vx = 0;
+    vec.vy = 0;
+    vec.vz = p->unkF0 - 2000;
+    if (p->unkF6 == 0) {
+        if (p->unkF0 > 2000) {
+            D_800B5DD4 = p->unkF0 - 2000;
+        } else {
+            D_800B5DD4 = 0;
+        }
+        rot.vy = -D_800B6126;
+        rot.vx = D_800B6124.vx;
+        rot.vz = D_800B6124.vz;
+        func_8002827C(&rot, &D_800B5D54, &D_800B5A74, &D_800B5D54);
+        if (vec.vz > 0 && vec.vz < 0x2000 && D_800B5D74 == 0) {
+            k = 2;
+            do {
+                r = func_80074910(5) + 5;
+                rot.vx = 0;
+                rot.vz = 0;
+                rot.vy = r * 160 - D_800B6126 - 800;
+                func_8002CCB4(&rot, &D_801FA428);
+                ApplyMatrix(&D_801FA428, &vec, &D_801CA274);
+                D_801F76D0.vx = D_801981F4.vx + D_801CA274.vx;
+                D_801F76D0.vy = D_801981F4.vy + D_801CA274.vy;
+                D_801F76D0.vz = D_801981F4.vz + D_801CA274.vz;
+                func_8006E9EC(&D_801F76D0, &D_800B5D54);
+            } while (k--);
+        }
+    }
+    i = 9;
+    do {
+        p->unkA0[i] = func_80074910(0xFF);
+        p->unkFA += p->unkFC;
+        y = D_80094174[p->unkFA & 0xFFF] >> 6;
+        rot.vx = 0;
+        rot.vz = 0;
+        rot.vy = y + (-D_800B6126 + p->unkB4[i]);
+        func_8002CCB4(&rot, &D_801FA428);
+        vec.vz = p->unkF0 + 0x1000;
+        ApplyMatrix(&D_801FA428, &vec, &D_801CA274);
+        (i + p->hi)->vx = D_801CA274.vx;
+        (i + p->hi)->vy = D_801CA274.vy;
+        (i + p->hi)->vz = D_801CA274.vz;
+        p->lo[i].vx = D_801CA274.vx;
+        p->lo[i].vy = D_801CA274.vy;
+        p->lo[i].vz = D_801CA274.vz;
+        D_801CA274.vx += D_801981F4.vx;
+        D_801CA274.vz += D_801981F4.vz;
+        if (D_800B66DC == 12) {
+            y = -0x100 - D_801981F4.vy;
+        } else {
+            y = func_80028BF0(&D_801CA274) - D_801981F4.vy;
+        }
+        p->lo[i].vy = func_8002881C(p->lo[i].vy, y, D_800B56A2 << 6);
+        if (p->lo[i].vy > p->hi[i].vy) {
+            p->lo[i].vy = 0;
+        }
+        if (p->unkF2 != 0) {
+            p->unkC8[i] += p->unkDC[i];
+            p->hi[i].vy = ((D_80094174[p->unkC8[i] & 0xFFF] + 0x1000) >> 3) + p->unkF2;
+        } else {
+            p->hi[i].vy = 0x20;
+        }
+    } while (i--);
+    if ((u32)((u8 *)D_800B63AC - D_800B6334) <= 0xD5F7) {
+        func_80084978(&D_801FA428, &D_80091BA8);
+        SetRotMatrix(&D_801981D4);
+        SetTransMatrix(&D_801FA428);
+        D_800B61CC = RotTransPers(&p->hi[i], (s32 *)&D_800B6594, &D_800B5CFC, &D_800B642C) >> 3;
+        i = 8;
+        do {
+            RotTransPers4(&p->hi[i], &p->hi[i + 1], &p->lo[i], &p->lo[i + 1], (s32 *)&prim->x0, (s32 *)&prim->x1, (s32 *)&prim->x2, (s32 *)&prim->x3, &D_800B5CFC, &D_800B642C);
+            if ((D_800B642C & ~0x1FFF) || D_800B61CC <= 0) {
+                continue;
+            }
+            if (prim->y0 < -0x80) {
+                prim->y0 = -0x80;
+            }
+            if (prim->y1 < -0x80) {
+                prim->y1 = -0x80;
+            }
+            if (prim->y3 > 320) {
+                prim->y3 = 320;
+            }
+            if (prim->y2 > 320) {
+                prim->y2 = 320;
+            }
+            SetPolyGT4(prim);
+            switch (p->unkF6) {
+            case 0:
+                prim->r0 = 0;
+                prim->g0 = 0;
+                prim->b0 = 0;
+                prim->r1 = 0;
+                prim->g1 = 0;
+                prim->b1 = 0;
+                if (flag) {
+                    prim->r2 = 0;
+                    prim->g2 = 0x3C;
+                    prim->b2 = p->unkA0[i];
+                    prim->r3 = 0;
+                    prim->g3 = 0x3C;
+                    prim->b3 = p->unkA0[i + 1];
+                } else {
+                    prim->r2 = 0x82;
+                    prim->g2 = 0x82;
+                    prim->b2 = 0x82;
+                    prim->r3 = 0x82;
+                    prim->g3 = 0x82;
+                    prim->b3 = 0x82;
+                }
+                break;
+            case 1:
+                prim->r0 = 0;
+                prim->g0 = 0;
+                prim->b0 = 0;
+                prim->r1 = 0;
+                prim->g1 = 0;
+                prim->b1 = 0;
+                if (flag) {
+                    prim->r2 = 0;
+                    prim->g2 = 0;
+                    prim->b2 = 0x78;
+                    prim->r3 = 0;
+                    prim->g3 = 0;
+                    prim->b3 = 0x78;
+                } else {
+                    prim->r2 = 0x78;
+                    prim->g2 = 0x78;
+                    prim->b2 = 0x78;
+                    prim->r3 = 0x78;
+                    prim->g3 = 0x78;
+                    prim->b3 = 0x78;
+                }
+                break;
+            case 2:
+                if (flag) {
+                    prim->r0 = 0x10;
+                    prim->g0 = 0x10;
+                    prim->b0 = 0x28;
+                    prim->r1 = 0x10;
+                    prim->g1 = 0x10;
+                    prim->b1 = 0x28;
+                    prim->r2 = 0x20;
+                    prim->g2 = (p->unkA0[i] >> 1) + 0x20;
+                    prim->b2 = 0x40;
+                    prim->r3 = 0x20;
+                    prim->g3 = (p->unkA0[i + 1] >> 1) + 0x20;
+                    prim->b3 = 0x40;
+                } else {
+                    prim->r0 = 0x20;
+                    prim->g0 = 0x20;
+                    prim->b0 = 0x20;
+                    prim->r1 = 0x20;
+                    prim->g1 = 0x20;
+                    prim->b1 = 0x20;
+                    prim->r2 = 0x78;
+                    prim->g2 = 0x78;
+                    prim->b2 = 0x78;
+                    prim->r3 = 0x78;
+                    prim->g3 = 0x78;
+                    prim->b3 = 0x78;
+                }
+                break;
+            case 3:
+                if (flag) {
+                    prim->r0 = 0;
+                    prim->g0 = 0x1E;
+                    prim->b0 = (p->unkA0[i] >> 1) + 0x20;
+                    prim->r1 = 0;
+                    prim->g1 = 0x1E;
+                    prim->b1 = (p->unkA0[i + 1] >> 1) + 0x20;
+                    prim->r2 = 0;
+                    prim->g2 = 0;
+                    prim->b2 = (p->unkA0[i] >> 1) + 0x32;
+                    prim->r3 = 0;
+                    prim->g3 = 0;
+                    prim->b3 = (p->unkA0[i + 1] >> 1) + 0x32;
+                } else {
+                    prim->r0 = 0x78;
+                    prim->g0 = 0x78;
+                    prim->b0 = 0x78;
+                    prim->r1 = 0x78;
+                    prim->g1 = 0x78;
+                    prim->b1 = 0x78;
+                    prim->r2 = 0xFF;
+                    prim->g2 = 0xFF;
+                    prim->b2 = 0xFF;
+                    prim->r3 = 0xFF;
+                    prim->g3 = 0xFF;
+                    prim->b3 = 0xFF;
+                }
+                break;
+            }
+            if (flag) {
+                if (p->unkF6 != 3) {
+                    SetSemiTrans(prim, 1);
+                }
+                *(u32 *)&prim->u0 = *(u32 *)&D_8018CDD4[577].u0;
+                *(u32 *)&prim->u1 = *(u32 *)&D_8018CDD4[577].u1c;
+                *(u16 *)&prim->u2 = *(u16 *)&D_8018CDD4[577].u2;
+                *(u16 *)&prim->u3 = *(u16 *)&D_8018CDD4[577].u3;
+            } else {
+                SetSemiTrans(prim, 1);
+                *(u32 *)&prim->u0 = *(u32 *)&D_8018CDD4[611].u0;
+                *(u32 *)&prim->u1 = *(u32 *)&D_8018CDD4[611].u1c;
+                *(u16 *)&prim->u2 = *(u16 *)&D_8018CDD4[611].u2;
+                *(u16 *)&prim->u3 = *(u16 *)&D_8018CDD4[611].u3;
+            }
+            prim->code &= 0xFE;
+            AddPrim(D_800B62CC + D_800B61CC, prim++);
+        } while (i--);
+        D_800B63AC = prim;
+    }
+    d = 0x3100 - p->unkF0;
+    if (d > 0) {
+        if (d > 0x3000) {
+            d = 0x3000;
+        }
+        D_800B5732 = d * 0x3FFF / 0x3000;
+    }
+    p->unkF0 -= D_800B56A2 * 100;
+    p->unkF2 = func_8002881C(p->unkF2, p->unkF4, D_800B56A2 * 24);
+    if (p->unkF6 == 0) {
+        if (p->unkF0 < 0x100) {
+            func_8006E984();
+            func_8006EC34(0xFF);
+            p->unkF8 = 0xFF;
+            D_800B604C->func = func_8006ED28;
+        } else if (p->unkF0 < 0x8E8) {
+            func_8006EC34(0xFF - (p->unkF0 - 0x100) * 255 / 0x7E8);
+        }
+    } else if (p->unkF0 < 0x800) {
+        D_800B5732 = 0;
+        func_800728A4();
+    }
+}
 
 typedef struct {
     u8 pad0[0xAA];
