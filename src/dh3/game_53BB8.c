@@ -1781,7 +1781,88 @@ void func_8005A034(void) {
 
 INCLUDE_ASM("asm/dh3/nonmatchings/game_53BB8", func_8005A03C);
 
-INCLUDE_ASM("asm/dh3/nonmatchings/game_53BB8", func_8005A520);
+typedef struct {
+    u8 pad0[0xC];
+    s16 unkC;
+    s16 unkE;
+    VECTOR pos;
+    s16 unk20;
+    s16 unk22;
+    u8 pad24[0x2C];
+    VECTOR unk50;
+    s16 unk60;
+    u8 pad62[0x42];
+    s16 unkA4;
+    s16 padA6;
+    s16 unkA8;
+    s16 padAA;
+    s16 unkAC;
+    s16 unkAE;
+    s16 unkB0;
+    u8 padB2[0x66];
+    s16 unk118;
+    u8 pad11A[0x32];
+    s16 unk14C;
+    u16 unk14E;
+    s16 unk150;
+    s16 unk152;
+    u8 pad154[0x1C];
+    s16 unk170;
+    u8 pad172[0x38];
+    s16 unk1AA;
+} Unk8005A520;
+
+void func_8002AC94();
+void func_80026D44();
+void func_800272DC();
+void func_8002A340();
+void func_8001F1DC();
+void func_8002A81C(void);
+
+void func_8005A520(void) {
+    Unk8005A520 *p = (Unk8005A520 *)D_800B604C->vals;
+    s16 save = p->unkB0;
+    s32 speed;
+
+    p->unkC = (p->unk60 >> 5) * 16 + 0x200;
+    p->unkB0 = save - p->unk118;
+    p->pos.vy += D_80094174[p->unkB0 & 0x7FF] * 35 >> 10;
+    func_8002AC94(p);
+    func_800210B8(D_800B8730, &p->pos, &p->unkAC);
+    func_80021AFC(p);
+    p->unkB0 = save;
+    speed = p->unk170;
+    p->unk152 = (D_800B62C4[((p->pos.vx >> 12) & 0x1F) + ((p->pos.vz >> 7) & 0x1FE0)].block->cells + (((p->pos.vx & 0xFFF) >> 8) + ((p->pos.vz & 0xFFF) >> 8) * 16))->unk8;
+    p->unk14C = 0;
+    if (speed > 0x1000) {
+        speed = 0x1000;
+    }
+    p->unk50.vx += p->unkA4 * speed * D_800B56A2 >> 13;
+    p->unk50.vz += p->unkA8 * speed * D_800B56A2 >> 13;
+    p->unk22 += p->unk118;
+    if ((s16)(p->unk22 - p->unk14E) << 20 > 0) {
+        if (p->unk118 > -0x40) {
+            p->unk118 -= 4;
+        }
+    } else {
+        if (p->unk118 < 0x40) {
+            p->unk118 += 4;
+        }
+    }
+    p->unk22 = func_80028868(p->unk22, p->unk14E, 8);
+    p->unk170 += D_800B56A2 * 45;
+    if (p->unk1AA == 0) {
+        D_800B604C->func = D_800B604C->saved;
+    } else {
+        func_80026D44(p);
+        func_8001F1DC(p);
+        func_800272DC(p);
+        func_8002A340();
+        p->unk14C = 0;
+        func_8002A81C();
+        func_80027744((void *)p);
+    }
+}
 
 void func_8005A7A4(VECTOR *to, VECTOR *from, s16 t) {
     s16 sxy[2];
