@@ -24,7 +24,133 @@ void func_8004DCC4(s32 arg);
 
 INCLUDE_SDATA("asm/dh3/nonmatchings/game_53BB8", D_800B58C0);
 
-INCLUDE_ASM("asm/dh3/nonmatchings/game_53BB8", func_80053BB8);
+typedef struct {
+    u8 pad0[0x32];
+    s16 unk32;
+    s16 unk34;
+    s16 unk36;
+    u8 pad38[4];
+    s16 unk3C;
+    u8 pad3E[0x26];
+} Unk80053BB8_Stats;
+
+typedef struct {
+    u8 pad0[8];
+    s16 type;
+    u8 padA[0x16];
+    SVECTOR rot;
+    u8 pad28[0x38];
+    s16 unk60;
+    u8 pad62[0x42];
+    SVECTOR vel;
+    u8 padAC[0x78];
+    s16 unk124;
+    u8 pad126[0x26];
+    s16 unk14C;
+    u16 unk14E;
+    u8 pad150[0x76];
+    s16 unk1C6;
+    u8 pad1C8[0x16];
+    s16 unk1DE;
+} Unk80053BB8;
+
+extern s16 D_800B5DC4;
+extern s16 D_801F7528;
+extern u16 D_800972F6;
+void func_8006CC48(struct Task *parent, s32 arg1);
+MATRIX *func_8002C658(SVECTOR *r, MATRIX *m);
+
+void func_80053BB8(p)
+Unk80053BB8 *p;
+{
+    Unk80053BB8_Stats *c = (Unk80053BB8_Stats *)&D_80092480[p->type];
+    s32 max = c->unk36;
+    s16 brake = p->unk14E & D_80097302;
+    s16 mode;
+    s16 slow;
+    s16 accel;
+    s16 speed;
+    s16 grip;
+    s16 step;
+    s32 top;
+
+    mode = p == (Unk80053BB8 *)D_800B659C && D_800B5D0C != 5 ? (s32)*(u16 *)&D_800B5DC4 : 1;
+    slow = func_80071B7C(c->unk3C, c->unk3C >> 1, 0);
+    accel = func_80071B7C(c->unk34, c->unk34 >> 1, 0);
+    if ((p->unk14E & D_800972F6) && p->unk60 > 0) {
+        brake = -1;
+    }
+    D_800B6594.vx = 0;
+    D_800B6594.vz = 0;
+    D_800B6594.vy = -p->rot.vy;
+    func_8002C658(&p->rot, &D_801FA428);
+    ApplyMatrix(&D_801FA428, &p->vel, &D_801F76D0);
+    speed = (func_80028AF8(&p->vel) << 12) / max;
+    grip = func_80071B7C(c->unk32, c->unk32 * 381 >> 9, speed);
+    if (p->unk124 != 0) {
+        grip = grip * 125 >> 6;
+    }
+    if (mode == 1 && !(D_80097300 & D_800B6224[0])) {
+        grip = grip * 375 >> 9;
+    }
+    if (D_800B5D0C == 5) {
+        grip = 200;
+    }
+    D_800B66BC.vx = func_8002881C(D_801F76D0.vx, 0, grip);
+    if (p->unk14C < 8 && ABS(D_801F76D0.vx) > 0x100 && p->unk1DE == 0 && p->unk1C6 != 10) {
+        func_800669C0((Unk800B659C *)p, D_801F76D0.vx);
+        func_8006CD18(D_800B604C, 0xF);
+        func_8006CC48(D_800B604C, 0x10);
+        p->unk1DE = 0x20;
+    }
+    if (mode == 3) {
+        top = c->unk3C * 10;
+        mode = D_801F7528 * top >> 12;
+        if (speed > 4000 && D_801F7528 > 200 && p->unk1DE == 0) {
+            func_800669C0((Unk800B659C *)p, D_801F76D0.vx);
+            func_8006CD18(D_800B604C, 0xF);
+            func_8006CC48(D_800B604C, 0x10);
+            p->unk1DE = 0x20;
+        }
+        step = func_80028CEC(p->unk60 * 16) / accel;
+        if (step < 16) {
+            step = 16;
+        }
+        D_801F76D0.vz = func_8002881C(D_801F76D0.vz, 0, mode);
+        if (p->unk124 != 0) {
+            D_800B66BC.vz = func_8002881C(D_801F76D0.vz, p->unk60 * 125 >> 6, step * 125 >> 6);
+        } else {
+            D_800B66BC.vz = func_8002881C(D_801F76D0.vz, p->unk60, step);
+        }
+    } else if (mode == 1) {
+        if (brake != 0) {
+            D_800B66BC.vz = func_8002881C(D_801F76D0.vz, 0, slow);
+            if (speed > 4000 && p->unk1DE == 0) {
+                func_800669C0((Unk800B659C *)p, D_801F76D0.vx);
+                func_8006CD18(D_800B604C, 0xF);
+                func_8006CC48(D_800B604C, 0x10);
+                p->unk1DE = 0x20;
+            }
+        } else {
+            step = func_80028CEC(p->unk60 * 16) / accel;
+            if (step < 16) {
+                step = 16;
+            }
+            if (p->unk124 != 0) {
+                D_800B66BC.vz = func_8002881C(D_801F76D0.vz, p->unk60 * 125 >> 6, step * 125 >> 6);
+            } else {
+                D_800B66BC.vz = func_8002881C(D_801F76D0.vz, p->unk60, step);
+            }
+        }
+    }
+    D_800B6594.vx = 0;
+    D_800B6594.vz = 0;
+    D_800B6594.vy = p->rot.vy;
+    func_8002CCB4(&p->rot, &D_801FA428);
+    ApplyMatrix(&D_801FA428, &D_800B66BC, &D_801F76D0);
+    p->vel.vz = D_801F76D0.vz;
+    p->vel.vx = D_801F76D0.vx;
+}
 
 INCLUDE_ASM("asm/dh3/nonmatchings/game_53BB8", func_8005420C);
 
