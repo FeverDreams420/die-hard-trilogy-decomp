@@ -2726,10 +2726,108 @@ void func_80059F74(s16 a, s16 b, VECTOR *pos) {
     }
 }
 
-void func_8005A034(void) {
+void func_8005A034() {
 }
 
-INCLUDE_ASM("asm/dh3/nonmatchings/game_53BB8", func_8005A03C);
+typedef struct {
+    s16 in;
+    s16 out;
+    s32 x;
+    s32 y;
+    s32 z;
+    u8 pad10[4];
+    s16 col;
+    u8 pad16[2];
+    s16 speed;
+} Unk8005A03C;
+
+extern s32 D_800B61CC;
+extern s16 D_80094174[];
+
+void func_8005A03C(void) {
+    Unk8005A03C *p = (Unk8005A03C *)D_800B604C->vals;
+    POLY_FT4 *prim = D_800B63AC;
+    SVECTOR v[4];
+    s16 i;
+    s16 a;
+    s16 h;
+    s16 c;
+
+    if ((u8 *)prim - D_800B6334 > 0xD2FFU) {
+        func_800728A4();
+        return;
+    }
+    PushMatrix();
+    D_800B6574.vx = p->x - D_801981F4.vx;
+    D_800B6574.vy = p->y - D_801981F4.vy;
+    D_800B6574.vz = p->z - D_801981F4.vz;
+    ApplyMatrix(&D_801981D4, &D_800B6574, &D_801CA274);
+    h = 50;
+    i = 31;
+    SetRotMatrix(&D_801981D4);
+    func_80084978(&D_801981D4, &D_801CA274);
+    SetTransMatrix(&D_801981D4);
+    c = p->col;
+    a = (p->in << 1) & 0xFFF;
+    do {
+        v[0].vy = h;
+        v[1].vy = h;
+        v[2].vy = h;
+        v[3].vy = h;
+        v[2].vx = D_80094174[a] * p->out >> 12;
+        v[3].vx = D_80094174[(a + 0x80) & 0xFFF] * p->out >> 12;
+        v[0].vx = D_80094174[a] * p->in >> 12;
+        v[1].vx = D_80094174[(a + 0x80) & 0xFFF] * p->in >> 12;
+        v[2].vz = D_80094174[(a + 0x400) & 0xFFF] * p->out >> 12;
+        v[3].vz = D_80094174[(a + 0x480) & 0xFFF] * p->out >> 12;
+        v[0].vz = D_80094174[(a + 0x400) & 0xFFF] * p->in >> 12;
+        v[1].vz = D_80094174[(a + 0x480) & 0xFFF] * p->in >> 12;
+        D_800B61CC = RotTransPers4(&v[0], &v[1], &v[2], &v[3], (s32 *)&prim->x2, (s32 *)&prim->x3, (s32 *)&prim->x0, (s32 *)&prim->x1, &D_800B5CFC, &D_800B642C);
+        if (!(D_800B642C & ~0x1FFF)) {
+            if (prim->y2 > 500) {
+                prim->y2 = 500;
+            }
+            if (prim->y3 > 500) {
+                prim->y3 = 500;
+            }
+            if (prim->x2 < -100) {
+                prim->x2 = -100;
+            }
+            if (prim->x3 < -100) {
+                prim->x3 = -100;
+            }
+            if (prim->x2 > 400) {
+                prim->x2 = 400;
+            }
+            if (prim->x3 > 400) {
+                prim->x3 = 400;
+            }
+            *(u32 *)&prim->u0 = *(u32 *)&D_8018CDD4[611].u0;
+            *(u32 *)&prim->u1 = *(u32 *)&D_8018CDD4[611].u1c;
+            *(u16 *)&prim->u2 = *(u16 *)&D_8018CDD4[611].u2;
+            *(u16 *)&prim->u3 = *(u16 *)&D_8018CDD4[611].u3;
+            prim->r0 = c;
+            prim->g0 = c;
+            prim->b0 = c;
+            SetPolyFT4(prim);
+            SetSemiTrans(prim, 1);
+            if (D_800B61CC > 0x82 && D_800B61CC < 0x1770) {
+                D_800B61CC -= 0x80;
+                AddPrim(D_800B62CC + (D_800B61CC >> 3), prim++);
+            }
+        }
+        a = (a + 0x80) & 0xFFF;
+    } while (i--);
+    PopMatrix();
+    p->in += p->speed * D_800B56A2;
+    p->out += p->speed * D_800B56A2;
+    func_8005A034(p);
+    D_800B63AC = prim;
+    p->col -= D_800B56A2 * 3;
+    if (p->col <= 0) {
+        func_800728A4();
+    }
+}
 
 typedef struct {
     u8 pad0[0xC];
