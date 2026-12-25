@@ -45,7 +45,6 @@ INCLUDE_RODATA("asm/dh2/nonmatchings/map", D_80087F7C);
 
 INCLUDE_RODATA("asm/dh2/nonmatchings/map", D_80087F80);
 
-INCLUDE_RODATA("asm/dh2/nonmatchings/map", D_80087F90);
 
 INCLUDE_SDATA("asm/dh2/nonmatchings/map", D_800B61E4);
 
@@ -1018,9 +1017,242 @@ void func_80020AFC(Unk80020AFC *p, SVECTOR *d) {
     func_80024B8C((Unk8002A35C *)&p->rot, &D_800B67D0, (Unk8002A35C *)&p->ang);
 }
 
-INCLUDE_ASM("asm/dh2/nonmatchings/map", func_80020E50);
+typedef struct {
+    s16 unk0;
+    s16 y0;
+    u8 pad4[6];
+    s16 y1;
+    u8 padC[6];
+    s16 unk12;
+    u8 pad14[0xEC];
+    s32 len;
+    u8 pad104[0xA4];
+    s16 kind;
+} Unk800B7318;
 
-INCLUDE_RODATA("asm/dh2/nonmatchings/map", jtbl_80087FA0);
+typedef struct {
+    u8 pad0[0x150];
+    s16 unk150;
+    u8 pad152[2];
+    u32 unk154;
+    u8 pad158[6];
+    s16 unk15E;
+    s16 unk160;
+    u8 pad162[0x14];
+    s16 unk176;
+    s16 unk178;
+    s16 unk17A;
+    u8 pad17C[8];
+    s16 unk184;
+} Unk80020E50;
+
+typedef struct {
+    s16 op[32];
+    s16 arg[64];
+} Unk80020E50_Script;
+
+typedef struct {
+    u8 pad0[0x100];
+    s32 unk100;
+    u8 pad104[0xA8];
+} Unk80020E50_Mesh;
+
+typedef struct {
+    u8 pad0[8];
+    u32 unk8;
+    u8 padC[6];
+    s16 unk12;
+    s16 unk14;
+    s16 unk16;
+    s16 unk18;
+    s16 unk1A;
+} Unk80020E50_Obj;
+
+extern Unk80020E50_Obj *D_800B6E70;
+extern SVECTOR D_800B6E90;
+extern u8 *D_800B7100;
+extern u8 D_800B63E8[];
+extern u8 D_800B63E0[];
+typedef struct {
+    u8 pad0[0x1C];
+    s16 unk1C;
+    s16 unk1E;
+    s16 unk20;
+    s16 unk22;
+    s16 unk24;
+    s16 unk26;
+    s16 unk28;
+    s16 unk2A;
+    s16 unk2C;
+    s16 unk2E;
+} Unk801F77E8;
+
+extern Unk801F77E8 D_801F77E8[2];
+extern Unk801F77E8 D_801F7818;
+extern s16 D_800B73E8;
+extern s16 D_800B7290;
+extern s16 D_800B7390;
+extern s16 D_800B6C80;
+extern s16 D_800B6F98;
+extern u8 D_801F9A44[];
+extern s16 D_800B641A;
+extern s16 D_800B6418;
+extern s16 D_800B6C90;
+extern Unk800B7318 *D_800B7318;
+void func_8003D51C(s16 arg0);
+void func_80065B0C();
+
+void func_80020E50(Unk80020E50 *p) {
+    s16 n = 0;
+    s16 more;
+    s16 op;
+    s16 arg;
+    s16 i;
+    s32 v;
+    Unk80020E50_Script *t;
+    Unk801F77E8 *s;
+
+    if (D_801F7540[2] == NULL) {
+        return;
+    }
+    do {
+        n++;
+        t = (Unk80020E50_Script *)D_800B7100 + p->unk178;
+        op = t->op[p->unk160];
+        arg = t->arg[p->unk160];
+        more = 0;
+        if (n > 16) {
+            func_80076478(0x140, 0x78, "CAMERA CRASHED", 2000, 2000, D_800B63E8, D_800B63E0);
+            p->unk160 = 0;
+            return;
+        }
+        switch (op) {
+        case 60:
+            p->unk184 = arg * 5;
+            p->unk160++;
+            more = -1;
+            continue;
+        case 39:
+            func_80065B0C(arg, &D_800B6E00);
+            break;
+        case 58:
+            if (arg == 2) {
+                s = &D_801F7818;
+            } else {
+                D_800B73E8 = arg;
+                s = &D_801F77E8[0];
+            }
+            s->unk2E = D_800B7290;
+            s->unk2C = arg;
+            s->unk22 = -1;
+            s->unk20 = 0;
+            s->unk1C = 0;
+            v = 1;
+            s->unk1E = v;
+            break;
+        case 59:
+            D_801F77E8[0].unk2E = arg;
+            D_801F77E8[0].unk1E = 1;
+            D_801F77E8[0].unk1C = 0;
+            D_801F77E8[0].unk2C = D_800B73E8;
+            D_800B7290 = arg;
+            p->unk160++;
+            more = -1;
+            continue;
+        case 31:
+            if (arg == 13) {
+                D_800B7390 = -1;
+            }
+            if (arg == 7) {
+                D_800B6C80 = 0;
+            }
+            break;
+        case 32:
+            if (arg == 13) {
+                D_800B7390 = 0;
+            }
+            if (arg == 7) {
+                D_800B6C80 = -1;
+            }
+            break;
+        case 50:
+            v = arg;
+            p->unk17A = v * 10;
+            break;
+        case 55:
+            D_800B6F98 = arg;
+            p->unk160++;
+            more = -1;
+            continue;
+        case 10:
+            D_801F9A44[arg] = 0xFF;
+            break;
+        case 6:
+            p->unk178 = arg - 1;
+            p->unk160 = 0;
+            more = -1;
+            continue;
+        case 66:
+            D_800B641A = arg << 7;
+            p->unk160++;
+            more = -1;
+            continue;
+        case 35:
+            func_8003D51C(arg - 1);
+            break;
+        case 67:
+            D_800B6418 = arg << 7;
+            p->unk160++;
+            more = -1;
+            continue;
+        case 7:
+            D_800B7318 = (Unk800B7318 *)&((Unk80020E50_Mesh *)D_800B71B8)[arg - 1];
+            p->unk154 = p->unk17A * ((Unk80020E50_Mesh *)D_800B7318)->unk100 / 100;
+            p->unk17A = 0;
+            D_800B6C90 = arg - 1;
+            i = 0xFF;
+            do {
+                if (D_800B6E70[i].unk14 == D_800B6C90 && D_800B6E70[i].unk8 < p->unk154 && D_800B6E70[i].unk12 == 0) {
+                    D_800B6E70[i].unk18 = -1;
+                }
+            } while (i--);
+            p->unk150 = 0;
+            p->unk15E = 0;
+            p->unk160++;
+            p->unk176 = D_800B6E90.vy;
+            i = 0xFF;
+            do {
+                if (D_800B6E70[i].unk14 == D_800B6C90 && D_800B6E70[i].unk8 >= p->unk154) {
+                    D_800B6E70[i].unk18 = 0;
+                }
+            } while (i--);
+            continue;
+        case 11:
+            p->unk160 = arg - 1;
+            more = -1;
+            continue;
+        case 8:
+            if (D_801F9A44[arg] == 0) {
+                p->unk160 += 2;
+                more = -1;
+                continue;
+            }
+            break;
+        case 9:
+            if (D_801F9A44[arg] != 0) {
+                p->unk160 += 2;
+                more = -1;
+                continue;
+            }
+            break;
+        default:
+            continue;
+        }
+        p->unk160++;
+        more = -1;
+    } while (more != 0);
+}
+
 
 extern SVECTOR D_800B7158;
 
@@ -1070,19 +1302,6 @@ void func_80021780(void) {
     func_800214A8(p);
     func_80021624(p);
 }
-
-typedef struct {
-    s16 unk0;
-    s16 y0;
-    u8 pad4[6];
-    s16 y1;
-    u8 padC[6];
-    s16 unk12;
-    u8 pad14[0xEC];
-    s32 len;
-    u8 pad104[0xA4];
-    s16 kind;
-} Unk800B7318;
 
 typedef struct {
     u8 pad0[0x24];
@@ -1315,7 +1534,7 @@ extern s16 D_800B6BF0;
 extern u8 D_800B63E4[];
 void func_800645A8(void);
 void func_80076EF4();
-void func_80020E50(void *);
+void func_80020E50();
 
 void func_80021EDC(void) {
     Unk80021EDC *p = (Unk80021EDC *)D_800B6DE0->vals;
