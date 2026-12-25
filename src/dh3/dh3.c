@@ -4850,7 +4850,22 @@ void func_8002B08C(void) {
     }
 }
 
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_8002B3BC);
+typedef struct {
+    u8 pad0[0x114];
+    s16 unk114;
+    s16 pad116;
+    s16 unk118;
+} Unk8002B3BC;
+
+void func_8002B3BC(void) {
+    u8 unused[1];
+    Unk8002B3BC *p = (Unk8002B3BC *)D_800B659C;
+    s16 v = p->unk118;
+
+    if (abs(v) < 0x80) {
+        p->unk118 = v + p->unk114;
+    }
+}
 
 void func_8002B404(s16 y, s16 value) {
     TILE *t = D_800B63AC;
