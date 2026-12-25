@@ -5432,7 +5432,55 @@ void func_80059978(Unk80059978 *p, s16 i) {
     p->v[i].pad = func_800754C8(16) + 16;
 }
 
-INCLUDE_ASM("asm/dh2/nonmatchings/game_46C30", func_80059A68);
+typedef struct {
+    SVECTOR pos;
+    SVECTOR v[120];
+} Unk80059A68;
+
+void SetTile1(void *p);
+
+void func_80059A68(void) {
+    s16 sxy[2];
+    Unk80059A68 *d = (Unk80059A68 *)D_800B6DE0->vals;
+    TILE_1 *prim = (TILE_1 *)D_800B7140;
+    s16 i;
+    s16 alive = 0;
+
+    if ((u8 *)prim - D_800B70A8 > 0xD25F) {
+        func_8007345C();
+        return;
+    }
+    D_800B72C0.vx = d->pos.vx - D_800B6E00.vx;
+    D_800B72C0.vy = d->pos.vy - D_800B6E00.vy;
+    D_800B72C0.vz = d->pos.vz - D_800B6E00.vz;
+    ApplyMatrix(&D_80169F78, &D_800B72C0, &D_801C9980);
+    SetRotMatrix(&D_80169F78);
+    func_80085EA0(&D_801F9644, &D_801C9980);
+    SetTransMatrix(&D_801F9644);
+    RotTransPers((SVECTOR *)&D_800B67D0, (s32 *)sxy, &D_800B6A90, &D_800B7198);
+    i = 120;
+    while (i--) {
+        D_800B6F30 = RotTransPers(&d->v[i], (s32 *)&prim->x0, &D_800B6A90, &D_800B7198);
+        if (D_800B6F30 > 0x20 && !(D_800B7198 & ~0x1FFF)) {
+            SetTile1(prim);
+            prim->r0 = i + 60;
+            prim->g0 = i + 60;
+            prim->b0 = 255;
+            AddPrim(D_800B7018 + (D_800B6F30 >> 3), prim++);
+            alive = -1;
+            d->v[i].vy -= d->v[i].pad;
+            d->v[i].vx += (D_800982E4[(d->v[i].vz * 4) & 0xFFF] * 32) >> 12;
+            d->v[i].vz += (D_800982E4[(d->v[i].vx * 5) & 0xFFF] * 32) >> 12;
+            if (d->v[i].vy < 0) {
+                func_80059978(d, i);
+            }
+        }
+    }
+    D_800B7140 = (PackedFT4 *)prim;
+    if (alive == 0) {
+        func_8007345C();
+    }
+}
 
 typedef struct {
     SVECTOR pos;
