@@ -1489,7 +1489,139 @@ void func_800577E4(void) {
     t->func = func_80057400;
 }
 
-INCLUDE_ASM("asm/dh3/nonmatchings/game_53BB8", func_80057818);
+typedef struct {
+    u8 pad0[0xE];
+    s16 unkE;
+    VECTOR pos;
+    SVECTOR rot;
+    u8 pad28[0x14];
+    s16 unk3C;
+    u8 pad3E[0x12];
+    s16 unk50;
+    s16 pad52;
+    s16 unk54;
+    u8 pad56[8];
+    s16 unk5E;
+    u8 pad60[8];
+    s16 unk68;
+    u8 pad6A[8];
+    s16 unk72;
+    s16 unk74;
+    s16 unk76;
+    VECTOR prev;
+    s16 unk88;
+    u8 pad8A[0xE];
+    s32 unk98;
+    u8 pad9C[0x12];
+    s16 unkAE;
+    u8 padB0[4];
+    s16 unkB4;
+    s16 unkB6;
+    s16 padB8;
+    s16 unkBA;
+    s16 unkBC;
+} Unk80057818;
+
+typedef struct {
+    u8 pad0[0x60];
+    u16 unk60;
+} Unk80057818_Car;
+
+extern SVECTOR D_800B58C8;
+extern SVECTOR D_800B58D0;
+extern s16 D_80094174[];
+void func_80057F88(void);
+void func_800576E8();
+
+void func_80057818(void) {
+    Unk80057818 *p = (Unk80057818 *)D_800B604C->vals;
+    VECTOR unused;
+    SVECTOR v;
+    VECTOR pt;
+    s16 speed;
+
+    func_80057064(p);
+    func_80066730(&p->pos, p->rot.vy, p->unkBC);
+    if (p->unk5E != -1) {
+        p->rot.vy = func_80028868(p->rot.vy, p->unk5E, D_800B56A2 * 32);
+        if (p->rot.vy == p->unk5E) {
+            p->unk5E = -1;
+        }
+    } else {
+        func_80028310(&p->rot, &D_800B58C8, &p->pos, &pt);
+        if (abs((s16)func_80028BF0(&pt) - p->unkAE) > 200) {
+            p->unk5E = p->rot.vy - 0x400;
+        }
+    }
+    func_80028310(&p->rot, &D_800B58D0, &p->pos, &pt);
+    if (abs((s16)func_80028BF0(&pt) - p->unkAE) > 200) {
+        p->unkBA = 60;
+    }
+    if (p->unk72 != 0) {
+        p->unk76 = 0;
+        p->unk3C = 0;
+        p->unk68 = 0;
+        p->unk72--;
+        p->pos.vx += p->unk50 * p->unk72 >> 5;
+        p->pos.vz += p->unk54 * p->unk72 >> 5;
+        p->rot.vy += p->unk74 * p->unk72 >> 5;
+        if (p->unk72 == 0) {
+            func_80054CE4(p->unkBC);
+            p->unkBC = -1;
+            p->unk98 = 0;
+            p->unkE = 0;
+            D_800B6454--;
+            D_800B5E84++;
+            D_800B604C->func = func_80057F88;
+        }
+    } else if (p->unkBA != 0) {
+        p->unkBA--;
+        p->prev.vx = p->pos.vx;
+        p->prev.vz = p->pos.vz;
+        v.vx = 0;
+        v.vy = 0;
+        v.vz = -(D_800B56A2 * 8);
+        func_80028310(&p->rot, &v, &p->pos, &p->pos);
+    } else {
+        v.vx = 0;
+        v.vy = 0;
+        speed = ((Unk80057818_Car *)D_800B659C)->unk60;
+        if (speed < 0x640) {
+            v.vz = (D_80094174[p->unkB4] * 5 >> 12) + 0x12;
+        } else {
+            v.vz = (speed >> 5) + (D_80094174[p->unkB4] * 5 >> 12) - 0x20;
+        }
+        p->unkB4 = (p->unkB4 + p->unkB6) & 0xFFF;
+        p->prev.vx = p->pos.vx;
+        p->prev.vz = p->pos.vz;
+        v.vz *= D_800B56A2;
+        func_80028310(&p->rot, &v, &p->pos, &p->pos);
+    }
+    func_800576E8(p);
+    p->unk88++;
+    func_8005727C(p);
+    if (func_80028A48(&p->pos, &D_801981F4) > 15000) {
+        if (D_800B604C->unk2C++ > 2) {
+            func_80054CE4(p->unkBC);
+            p->unkBC = -1;
+            D_800B6454--;
+            D_800B604C->func = func_80054D3C;
+        }
+    } else {
+        D_800B604C->unk2C = 0;
+        if ((s16)func_80056F30() != 0) {
+            func_80054CE4(p->unkBC);
+            p->unkBC = -1;
+            D_800B6454--;
+            func_8005648C(0xD80, (struct Task *)p);
+        } else {
+            if (func_800564EC(D_800B61F4, p) != 0) {
+                func_800570A8(p);
+            }
+            func_80054D5C(p);
+        }
+    }
+}
 
 INCLUDE_SDATA("asm/dh3/nonmatchings/game_53BB8", D_800B58C8);
 
