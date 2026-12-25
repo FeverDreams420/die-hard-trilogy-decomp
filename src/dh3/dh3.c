@@ -170,7 +170,118 @@ void func_8001E83C(void) {
     D_800B604C->func = func_8004FF54;
 }
 
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_8001E8D8);
+typedef struct {
+    u16 x0;
+    u16 y0;
+    u16 x1;
+    u16 y1;
+    s32 len;
+    s32 padC;
+} Unk8001E8D8;
+
+extern s16 D_800B5E44;
+s32 SquareRoot0(s32 a);
+
+void func_8001E8D8(void) {
+    Unk8001E8D8 *e;
+    s32 x0;
+    s32 y0;
+    s32 t;
+    s32 by;
+    s16 i;
+    s16 k;
+    s32 dx;
+    s32 dy;
+    s32 x;
+    s32 y;
+    s32 cx;
+    s32 cy;
+    s32 bx;
+    s32 len;
+    s32 v;
+    s16 cell;
+
+    if (D_800B5D74 == 0) {
+        return;
+    }
+    D_800B608C = (u8 *)D_800B6464;
+    D_800B6464 = (s32 *)((u8 *)D_800B6464 + 0x4600);
+    k = 0x45FF;
+    do {
+        D_800B608C[k] = 0;
+    } while (k--);
+    D_800B5E44 = *(u16 *)D_800B6344;
+    D_800B6344++;
+    i = D_800B5E44;
+    while (i--) {
+        e = &((Unk8001E8D8 *)D_800B6344)[i];
+        x0 = e->x0;
+        dx = e->x1 - x0;
+        bx = x0 + dx / 2;
+        cx = bx / 0x1300;
+        y0 = e->y0;
+        dy = e->y1 - y0;
+        by = y0 + dy / 2;
+        cy = by / 0x1300;
+        bx = x0 / 0x1300;
+        by = y0 / 0x1300;
+        cell = cx + cy * 10;
+        e->len = (dx * dx + dy * dy) >> 9;
+        bx *= 0x1300;
+        by *= 0x1300;
+        len = SquareRoot0(dx * dx + dy * dy);
+        if (len != 0) {
+            for (t = 0; t <= len; t += 32) {
+                x = x0 + dx * t / len;
+                y = y0 + dy * t / len;
+                func_8001E674(x, y, i, 0, 0, cell);
+                func_8001E674(x, y, i, 0x100, 0, cell);
+                func_8001E674(x, y, i, -0x100, 0, cell);
+                func_8001E674(x, y, i, 0, 0x100, cell);
+                func_8001E674(x, y, i, 0, -0x100, cell);
+            }
+        }
+        v = ((Unk8001E8D8 *)D_800B6344)[i].x0 - bx - 0x100;
+        if (v < 0) {
+            ((Unk8001E8D8 *)D_800B6344)[i].x0 = 0;
+        } else {
+            ((Unk8001E8D8 *)D_800B6344)[i].x0 = v;
+        }
+        v = ((Unk8001E8D8 *)D_800B6344)[i].x1 - bx - 0x100;
+        if (v < 0) {
+            ((Unk8001E8D8 *)D_800B6344)[i].x1 = 0;
+        } else {
+            ((Unk8001E8D8 *)D_800B6344)[i].x1 = v;
+        }
+        v = ((Unk8001E8D8 *)D_800B6344)[i].y0 - by - 0x100;
+        if (v < 0) {
+            ((Unk8001E8D8 *)D_800B6344)[i].y0 = 0;
+        } else {
+            ((Unk8001E8D8 *)D_800B6344)[i].y0 = v;
+        }
+        v = ((Unk8001E8D8 *)D_800B6344)[i].y1 - by - 0x100;
+        if (v < 0) {
+            ((Unk8001E8D8 *)D_800B6344)[i].y1 = 0;
+        } else {
+            ((Unk8001E8D8 *)D_800B6344)[i].y1 = v;
+        }
+        if (((Unk8001E8D8 *)D_800B6344)[i].x0 > 0xFFF) {
+            ((Unk8001E8D8 *)D_800B6344)[i].x0 = 0xFFF;
+        }
+        if (((Unk8001E8D8 *)D_800B6344)[i].x1 > 0xFFF) {
+            ((Unk8001E8D8 *)D_800B6344)[i].x1 = 0xFFF;
+        }
+        if (((Unk8001E8D8 *)D_800B6344)[i].y0 > 0xFFF) {
+            ((Unk8001E8D8 *)D_800B6344)[i].y0 = 0xFFF;
+        }
+        if (((Unk8001E8D8 *)D_800B6344)[i].y1 > 0xFFF) {
+            ((Unk8001E8D8 *)D_800B6344)[i].y1 = 0xFFF;
+        }
+        dx = ((Unk8001E8D8 *)D_800B6344)[i].x1 - ((Unk8001E8D8 *)D_800B6344)[i].x0;
+        dy = ((Unk8001E8D8 *)D_800B6344)[i].y1 - ((Unk8001E8D8 *)D_800B6344)[i].y0;
+        ((Unk8001E8D8 *)D_800B6344)[i].len = (dx * dx + dy * dy) >> 12;
+    }
+}
 
 typedef struct {
     u8 pad0[8];
