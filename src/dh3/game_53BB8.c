@@ -2568,7 +2568,67 @@ void func_8005C2CC(Unk8005C1BC_Obj *obj, s32 arg) {
     o->unk240 = 3;
 }
 
-INCLUDE_ASM("asm/dh3/nonmatchings/game_53BB8", func_8005C544);
+typedef struct {
+    SVECTOR pos[32];
+    SVECTOR vel[32];
+    s16 life[32];
+    u8 pad240[8];
+    VECTOR origin;
+} Unk8005C544;
+
+void func_8005C544(void) {
+    TILE *start = (TILE *)D_800B63AC;
+    Unk8005C544 *d = (Unk8005C544 *)D_800B604C->vals;
+    TILE *prim;
+    SVECTOR push;
+    s16 i;
+    s16 weight;
+
+    PushMatrix();
+    i = 32;
+    D_800B6574.vx = d->origin.vx - D_801981F4.vx;
+    D_800B6574.vy = d->origin.vy - D_801981F4.vy;
+    D_800B6574.vz = d->origin.vz - D_801981F4.vz;
+    prim = start;
+    ApplyMatrix(&D_801981D4, &D_800B6574, &D_801CA274);
+    SetRotMatrix(&D_801981D4);
+    func_80084978(&D_801981D4, &D_801CA274);
+    SetTransMatrix(&D_801981D4);
+    gteMIMefunc(d->pos, d->vel, 32, 0x1000);
+    while (i--) {
+        if (d->life[i] != 0) {
+            D_800B61CC = RotTransPers(&d->pos[i], (s32 *)&start->x0, &D_800B5CFC, &D_800B642C);
+            d->vel[i].vy -= 2;
+            push.vx = D_80094174[(d->pos[i].vz * 8) & 0xFF8] >> 7;
+            push.vy = D_80094174[(d->pos[i].vx * 16) & 0xFF0] >> 6;
+            push.vz = D_80094174[(d->pos[i].vy * 8) & 0xFF8] >> 7;
+            d->life[i] += 0x40;
+            weight = 0x1000 - d->life[i];
+            if (weight < 0) {
+                weight = 0;
+            }
+            LoadAverageShort12(&d->pos[i], &push, 0x1000, weight, &d->pos[i]);
+            if (d->pos[i].vy < 0) {
+                d->pos[i].vy = 0;
+                d->vel[i].vy = -d->vel[i].vy >> 1;
+            }
+            if (D_800B61CC < 0x20 || (D_800B642C & ~0x1FFF)) {
+                d->life[i] = 0;
+            } else {
+                prim->h = ((i >> 1) & 1) + 1;
+                prim->w = (i & 1) + 1;
+                SetTile(start);
+                prim->r0 = i << 3;
+                prim->g0 = i << 3;
+                prim->b0 = i << 3;
+                AddPrim(D_800B62CC + (D_800B61CC >> 3), prim++);
+                start++;
+            }
+        }
+    }
+    D_800B63AC = (void *)start;
+    PopMatrix();
+}
 
 typedef struct {
     u8 pad0[0x200];
