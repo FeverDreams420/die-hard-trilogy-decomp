@@ -186,7 +186,66 @@ void func_800616B8(u8 *rgb, s16 x, s16 z) {
     rgb[2] = 255 - dist;
 }
 
-INCLUDE_ASM("asm/dh3/nonmatchings/ui/high_score", func_80061784);
+typedef struct {
+    s32 uv0;
+    s32 uv1;
+    u16 uv2;
+    u16 uv3;
+    u8 padC[0x1C];
+} TexWords;
+
+void func_80061784(void) {
+    SVECTOR v[4];
+    POLY_GT4 *p;
+    POLY_GT4 *q;
+    s32 cx;
+    s32 cz;
+    s16 i;
+    s16 j;
+    s16 x0;
+    s16 x1;
+    s16 z0;
+    s16 z1;
+
+    v[0].vy = 0;
+    v[1].vy = 0;
+    v[2].vy = 0;
+    v[3].vy = 0;
+    p = (POLY_GT4 *)D_800B63AC;
+    cx = (s16)(D_801FAE04.vx / 266) * 266;
+    cz = (s16)(D_801FAE04.vz / 266) * 266;
+    for (i = -6; i < 5; i++) {
+        x0 = cx + i * 266;
+        v[0].vx = x0;
+        x1 = cx + (i + 1) * 266;
+        v[1].vx = x1;
+        v[2].vx = x0;
+        v[3].vx = x1;
+        q = p;
+        for (j = -6; j < 5; j++) {
+            z0 = cz + j * 266;
+            v[0].vz = z0;
+            v[1].vz = z0;
+            z1 = cz + (j + 1) * 266;
+            v[2].vz = z1;
+            v[3].vz = z1;
+            RotTransPers4(&v[0], &v[1], &v[2], &v[3], (s32 *)&p->x0, (s32 *)&p->x1, (s32 *)&p->x2, (s32 *)&p->x3, &D_800B5CFC, &D_800B642C);
+            SetPolyGT4(p);
+            SetShadeTex(p, 0);
+            func_800616B8(&p->r0, v[0].vx, v[0].vz);
+            func_800616B8(&p->r1, v[1].vx, v[1].vz);
+            func_800616B8(&p->r2, v[2].vx, v[2].vz);
+            func_800616B8(&p->r3, v[3].vx, v[3].vz);
+            *(s32 *)&q->u0 = ((TexWords *)D_8018CDD4)[532].uv0;
+            *(s32 *)&q->u1 = ((TexWords *)D_8018CDD4)[532].uv1;
+            *(u16 *)&q->u2 = ((TexWords *)D_8018CDD4)[532].uv2;
+            *(u16 *)&q->u3 = ((TexWords *)D_8018CDD4)[532].uv3;
+            p++;
+            AddPrim(D_800B62CC + 0x3FE, q++);
+        }
+    }
+    D_800B63AC = (void *)p;
+}
 
 typedef struct {
     u8 pad0[0x30];
