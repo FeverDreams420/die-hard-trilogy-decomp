@@ -2583,7 +2583,116 @@ s32 func_8004EB78(Unk8004EB78 *o) {
     return 0;
 }
 
-INCLUDE_ASM("asm/dh2/nonmatchings/game_46C30", func_8004ED08);
+typedef struct {
+    SVECTOR *v[4];
+    u16 tex;
+    u16 code;
+    u8 pad14[8];
+} Unk8004ED08_Face;
+
+typedef struct {
+    u8 pad0[6];
+    u16 count;
+    Unk8004ED08_Face faces[1];
+} Unk8004ED08_Model;
+
+s16 func_8004ED08(from, pos, rot, id)
+void *from;
+SVECTOR *pos;
+SVECTOR *rot;
+s16 id;
+{
+    DVECTOR p[4];
+    s32 best = 65000;
+    Unk8004ED08_Face *hit = NULL;
+    Unk8004ED08_Model *m;
+    Unk8004ED08_Face *f;
+    s16 n;
+    s16 side;
+    s16 dist;
+
+    D_800B72C0.vx = pos->vx - D_800B6E00.vx;
+    D_800B72C0.vy = pos->vy - D_800B6E00.vy;
+    D_800B72C0.vz = pos->vz - D_800B6E00.vz;
+    PushMatrix();
+    ApplyMatrix(&D_80169F78, &D_800B72C0, &D_801C9980);
+    func_8002702C(rot, &D_801F9644);
+    MulMatrix2(&D_80169F78, &D_801F9644);
+    SetRotMatrix(&D_801F9644);
+    func_80085EA0(&D_801F9644, &D_801C9980);
+    SetTransMatrix(&D_801F9644);
+    RotTrans((SVECTOR *)&D_800B67D0, &D_801F6C7C, &D_800B6A90);
+    if (D_801F6C7C.vz < -0x1000) {
+        PopMatrix();
+        return 0;
+    }
+    if (D_801F6C7C.vz > 0x4000) {
+        PopMatrix();
+        return 0;
+    }
+    m = (Unk8004ED08_Model *)D_801F9A5C[id];
+    if (m == NULL) {
+        return 0;
+    }
+    n = m->count;
+    f = m->faces;
+    while (n--) {
+        if (f->v[3] != (SVECTOR *)-1) {
+            RotTransPers4(f->v[0], f->v[1], f->v[2], f->v[3], (s32 *)&p[0], (s32 *)&p[1], (s32 *)&p[2], (s32 *)&p[3], &D_800B6A90, &D_800B7198);
+            if (!(D_800B7198 & -0x2000)) {
+                side = func_8004E6D8(from, (SVECTOR *)&p[0], (SVECTOR *)&p[1]);
+                if (side == func_8004E6D8(from, (SVECTOR *)&p[1], (SVECTOR *)&p[2]) && side == func_8004E6D8(from, (SVECTOR *)&p[2], (SVECTOR *)&p[3]) && side == func_8004E6D8(from, (SVECTOR *)&p[3], (SVECTOR *)&p[0])) {
+                    RotTransSV(f->v[0], &D_800B72E8, &D_800B7198);
+                    dist = func_80025634(&D_800B72E8, &D_800B6E00);
+                    if (dist < best) {
+                        best = dist;
+                        hit = f;
+                    }
+                }
+            }
+        } else {
+            D_800B6F30 = RotTransPers3(f->v[0], f->v[1], f->v[2], (s32 *)&p[0], (s32 *)&p[1], (s32 *)&p[2], &D_800B6A90, &D_800B7198);
+            if (!(D_800B7198 & -0x2000)) {
+                side = func_8004E6D8(from, (SVECTOR *)&p[0], (SVECTOR *)&p[1]);
+                if (side == func_8004E6D8(from, (SVECTOR *)&p[1], (SVECTOR *)&p[2]) && side == func_8004E6D8(from, (SVECTOR *)&p[2], (SVECTOR *)&p[0])) {
+                    RotTransSV(f->v[0], &D_800B72E8, &D_800B7198);
+                    dist = func_80025634(&D_800B72E8, &D_800B6E00);
+                    if (dist < best) {
+                        best = dist;
+                        hit = f;
+                    }
+                }
+            }
+        }
+        f++;
+    }
+    if (best == 65000) {
+        PopMatrix();
+        return 0;
+    }
+    func_8002702C(rot, &D_801F9644);
+    ApplyMatrix(&D_801F9644, hit->v[0], &D_801F6C7C);
+    D_801F6C8C[0].vx = D_801F6C7C.vx;
+    D_801F6C8C[0].vy = D_801F6C7C.vy;
+    D_801F6C8C[0].vz = D_801F6C7C.vz;
+    ApplyMatrix(&D_801F9644, hit->v[1], &D_801F6C7C);
+    D_801F6C8C[1].vx = D_801F6C7C.vx;
+    D_801F6C8C[1].vy = D_801F6C7C.vy;
+    D_801F6C8C[1].vz = D_801F6C7C.vz;
+    ApplyMatrix(&D_801F9644, hit->v[2], &D_801F6C7C);
+    D_801F6C8C[2].vx = D_801F6C7C.vx;
+    D_801F6C8C[2].vy = D_801F6C7C.vy;
+    D_801F6C8C[2].vz = D_801F6C7C.vz;
+    if (hit->v[3] != (SVECTOR *)-1) {
+        ApplyMatrix(&D_801F9644, hit->v[3], &D_801F6C7C);
+        D_801F6C8C[3].vx = D_801F6C7C.vx;
+        D_801F6C8C[3].vy = D_801F6C7C.vy;
+        D_801F6C8C[3].vz = D_801F6C7C.vz;
+    }
+    D_800B6D20 = hit->tex;
+    PopMatrix();
+    return best;
+}
 
 typedef struct {
     SVECTOR *v[4];
