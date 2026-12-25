@@ -468,7 +468,87 @@ s16 timer;
 
 INCLUDE_SDATA("asm/dh3/nonmatchings/game_5D3DC", D_800B58F8);
 
-INCLUDE_ASM("asm/dh3/nonmatchings/game_5D3DC", func_8005E75C);
+extern s32 D_800B61CC;
+extern u8 *D_800B5D6C;
+extern s16 D_80094174[];
+
+typedef struct {
+    SVECTOR pos[16];
+    s16 ang[16];
+    s16 spin[16];
+    s16 floor;
+    s16 dz[16];
+    s16 dx[16];
+    u8 pad102[2];
+    s32 x;
+    s32 y;
+    s32 z;
+} Unk8005E75C;
+
+void func_8005E75C(void) {
+    Unk8005E75C *p = (Unk8005E75C *)D_800B604C->vals;
+    s16 alive = 0;
+    s16 i;
+    s32 a;
+    s32 b;
+    s32 z;
+    s32 t;
+    u8 unused[8];
+
+    if ((u8 *)D_800B5E0C - D_800B5D6C > 0x121FFU) {
+        func_800728A4();
+        return;
+    }
+    PushMatrix();
+    D_800B6574.vx = p->x - D_801981F4.vx;
+    D_800B6574.vy = p->y - D_801981F4.vy;
+    D_800B6574.vz = p->z - D_801981F4.vz;
+    ApplyMatrix(&D_801981D4, &D_800B6574, &D_801CA274);
+    SetRotMatrix(&D_801981D4);
+    func_80084978(&D_801FA428, &D_801CA274);
+    SetTransMatrix(&D_801FA428);
+    i = 16;
+    while (i--) {
+        if (p->pos[i].vy >= p->floor) {
+            p->pos[i].vy -= 4;
+            p->ang[i] += p->spin[i] + func_80074910(8);
+            if (p->ang[i] > 0) {
+                p->spin[i] -= 6;
+            } else {
+                p->spin[i] += 6;
+            }
+            p->pos[i].vy += D_80094174[p->ang[i] & 0xFFF] * 8 >> 12;
+            t = D_80094174[p->ang[i] & 0xFFF];
+            p->pos[i].vx += t * p->dx[i] >> 12;
+            p->pos[i].vz += t * p->dz[i] >> 12;
+            z = D_800B61CC = RotTransPers(&p->pos[i], (s32 *)&D_800B5E0C->xy0, &D_800B5CFC, &D_800B642C);
+            if ((u32)(z - 0x20) <= 0x1750 && !(D_800B642C & ~0x1FFF)) {
+                a = (D_80094174[(p->ang[i] + 0x200) & 0xFFF] >> 2) / z;
+                b = (D_80094174[(p->ang[i] + 0x600) & 0xFFF] >> 2) / z;
+                ((POLY_FT4 *)D_800B5E0C)->x1 = a + ((POLY_FT4 *)D_800B5E0C)->x0;
+                ((POLY_FT4 *)D_800B5E0C)->y1 = b + ((POLY_FT4 *)D_800B5E0C)->y0;
+                ((POLY_FT4 *)D_800B5E0C)->x2 = ((POLY_FT4 *)D_800B5E0C)->x0 - a;
+                ((POLY_FT4 *)D_800B5E0C)->y2 = ((POLY_FT4 *)D_800B5E0C)->y0 - b;
+                ((POLY_FT4 *)D_800B5E0C)->x3 = b + ((POLY_FT4 *)D_800B5E0C)->x0;
+                ((POLY_FT4 *)D_800B5E0C)->y3 = ((POLY_FT4 *)D_800B5E0C)->y0 - a;
+                ((POLY_FT4 *)D_800B5E0C)->x0 -= b;
+                ((POLY_FT4 *)D_800B5E0C)->y0 = a + ((POLY_FT4 *)D_800B5E0C)->y0;
+                ((POLY_FT4 *)D_800B5E0C)->tpage = D_8018CDD4[121].tpage0;
+                ((POLY_FT4 *)D_800B5E0C)->clut = D_8018CDD4[121].clut;
+                ((POLY_FT4 *)D_800B5E0C)->u0 = ((POLY_FT4 *)D_800B5E0C)->u2 = 0x20;
+                ((POLY_FT4 *)D_800B5E0C)->u1 = ((POLY_FT4 *)D_800B5E0C)->u3 = 0x27;
+                ((POLY_FT4 *)D_800B5E0C)->v0 = ((POLY_FT4 *)D_800B5E0C)->v1 = 0xE0;
+                ((POLY_FT4 *)D_800B5E0C)->v2 = ((POLY_FT4 *)D_800B5E0C)->v3 = 0xE7;
+                alive = -1;
+                AddPrim(D_800B62CC + (D_800B61CC >> 3), D_800B5E0C++);
+            }
+        }
+    }
+    PopMatrix();
+    if (alive == 0) {
+        func_800728A4();
+    }
+}
 
 typedef struct {
     SVECTOR vel[16];
