@@ -125,7 +125,55 @@ void func_8006C71C(Unk8006C714 *obj) {
     obj->unk3E = 0;
 }
 
-INCLUDE_ASM("asm/dh2/nonmatchings/ui/menu", func_8006C730);
+void func_8006C730(s16 t, s32 y) {
+    POLY_G4 *p = D_800B7140;
+    POLY_G4 *prim = p;
+    s16 c;
+
+    if ((u8 *)p - D_800B70A8 > 0xD7B7) {
+        return;
+    }
+    p->x0 = p->x2 = 0x128;
+    p->x1 = p->x3 = 0x1B4;
+    p->y0 = p->y1 = y - 8;
+    p->y2 = p->y3 = y + 8;
+    p->r0 = 100;
+    p->g0 = 0;
+    p->b0 = 0;
+    p->r2 = 100;
+    p->g2 = 0;
+    p->b2 = 0;
+    p->r3 = 160;
+    p->g3 = 60;
+    p->b3 = 30;
+    p->r1 = 160;
+    p->g1 = 60;
+    p->b1 = 30;
+    SetPolyG4(p);
+    p++;
+    AddPrim(D_800B7018 + 2, prim);
+    p->x0 = p->x2 = func_80072734(0x128, 0x1A0, t);
+    p->x1 = p->x3 = func_80072734(0x12C, 0x1B4, t);
+    p->y0 = p->y1 = y - 9;
+    p->y2 = p->y3 = y + 9;
+    c = func_80072734(0x78, 0xFF, t);
+    p->r0 = c;
+    p->g0 = c;
+    p->b0 = c;
+    p->r1 = c;
+    p->g1 = c;
+    p->b1 = c;
+    c >>= 1;
+    p->r2 = c;
+    p->g2 = c;
+    p->b2 = c;
+    p->r3 = c;
+    p->g3 = c;
+    p->b3 = c;
+    SetPolyG4(p);
+    AddPrim(D_800B7018 + 1, p++);
+    D_800B7140 = p;
+}
 
 void func_8006C8E4(void *p, void *q, s16 ang) {
     u8 *a = p;
