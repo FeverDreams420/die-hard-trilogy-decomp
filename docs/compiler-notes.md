@@ -703,6 +703,28 @@ Patterns that turned a near-miss into a match. Each names the DH1 function where
 - **Merged branch tails:** a value in `v0` across an `if`/`else` means each branch had its own copy of the stores (DH2 0x800226B0).
 - **Byte clamp:** `c = t; if (t < 0) return; if (t > 255) c = 255;` with `u8 c` puts the copy in the delay slot (DH2 0x800774D8).
 
+### DH2 and DH3 batch, Dec 25, 2026
+
+- **Leftovers of a dead branch.** Address or `mult` arithmetic whose result is never used, with the final load missing, is the condition of an `if` whose body sets a variable that nothing reads: GCC drops the assignment, then the branch and its compare, and keeps the rest. DH3 0x80048E70 has two: `page = D_800B6694 + 1; if (D_800B5F34[page].unk0 == -1) { page = 0; }` and a clamp `if (w < 2) { w = 2; }` on a `w` that is not used afterwards. The branch also splits the block for the scheduler, so instructions don't move across it.
+- **Texture words read through a struct with `u32`/`u16` members** (`((TexWords *)D)[7].uv1c`) stay below the stores to the primitive; `*(u32 *)&D[7].u1c` lets GCC lift the loads above them. A first word that is lifted alone was read through its own symbol (DH2 0x80035A18, 0x8002BF28).
+- **Repeat an expression instead of naming it:** `a.vx - WIDE(fy)` and `a.vx + WIDE(fy)` give a shared value in `v0`; an `s32` local moves it to a saved register and an `s16` local swaps the `addu` operands (DH2 0x80035A18).
+- **Store order x, z, y** when the original computes z before it stores a simple y (DH3 0x80022C50, DH2 0x80035A18).
+- **Split a multiply-and-shift:** `w2 = f(); w2 = (w2 * K) >> 12;` builds the product in one register after a `move`; the one-line form uses two (DH2 0x80035A18).
+- **One variable for several jobs:** a single function-level local reused across `switch` cases or for the random grey value fixes the register it lives in (DH2 0x80020E50, DH3 0x80048E70, DH3 0x8006E9EC). The opposite also happens: a separate pointer local for each use (DH2 0x8003E550), a separate result for each division (DH3 0x8004ED7C, DH2 0x8003BE74).
+- **Register priority** grows with the number of uses and falls with the live range. Statements repeated in both arms of an `if` add uses (DH2 0x800419C0, DH3 0x8005AF8C). Two identical arms can also stop values being shared across the join (DH2 0x800645F8).
+- **Print arguments:** `n + 1 + d->top` and `d->top + n + 1` associate differently (DH2 0x800436BC).
+- **`switch` with shared tails:** set the result first in each case (`ret = -1;`), and write `if (dist > x) A = b - 1; else A++;` the way round that makes the shared part last (DH2 0x8004FDC4). Several jump tables in one function need one padding entry each in `JTBL_PAD_<exe>`.
+- **Pointers set at the top of the loop body,** one local per table, keep their loads together (DH2 0x80074AE4, DH3 0x80073F2C). `s16 *mode = &D_X;` right after `while (i--) {` is the same thing for one global (DH2 0x80074DFC, DH3 0x80074244).
+- **`done = f() != 0; if (done) {`** keeps the `sltu` that `if (f())` drops (DH3 0x80063AA8).
+- **Statement order before `volatile`:** a reload that looks like a volatile read is often a store through a changing address between the two reads (DH3 0x80062D14, 0x8001FAF4).
+- **Copy fields into locals first:** `s16 x, y, z` or `s32 px = v->vx, pz = v->vz;` before the stores or the calls (DH3 0x8001F9C0, 0x80028BF0). `s16 sx` is reused for the next value where the original keeps one register (DH2 0x8006CD80).
+- **Loop bounds** come from the stored `s16` copies, not from the parameters (DH2 0x8005AFD0). `n = 9; while (n--)` and `i = 31; while (i--)` give the count-down form with the test on the old value (DH3 0x80022B38, DH2 0x800454AC).
+- **Early exit inside a loop:** repeat the clean-up and `return` instead of `break` (DH2 0x8001ED90); `close(fd); return 0;` is repeated for each failure (DH2 0x80071D74).
+- **Real struct fields and member arrays** fix the operand order that casts and byte offsets don't (DH2 0x8006C53C, DH3 0x8001F86C). `D[0] << 1` and `D[0] * 2` also differ (DH3 0x8003D688).
+- **`u16 t = f->flags;`** with `t >> 8` and `t & 0xFF` gives one load; two field reads give two (DH2 0x800326FC).
+- **`lh` from a `u16` field** is an `(s16)` cast on the field; `s32 d = D_x; if (d & 1)` keeps the `lh` of an `s16` global (DH3 0x8003AD48).
+- **Colour stores** `p->b0 = p->g0 = p->r0 = x;` store right to left (DH2 0x8006F258).
+
 ## PsyQ library settings
 
 The library code linked into DH1, DH2 and DH3 was built with a different compiler from the game code. A bake-off on 14 DH2 library leaves (`src/bakeoff/dh2_8007D0EC.c` to `dh2_80087F04.c`: the primitive helpers, `GetClut`, `SetPriority`, `SetDefDispEnv`, `DumpClut`, `CdPosToInt`, `CdIntToPos`, `memmove`) gives:
