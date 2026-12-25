@@ -2806,7 +2806,79 @@ void func_8002BDF4(Unk8002B728_Face *f) {
     }
 }
 
-INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_8002BF28);
+void func_8002BF28(Unk8002B728_Face *f) {
+    POLY_FT4 *prim = D_800B7140;
+    POLY_FT4 *q;
+    u16 *tex;
+    u16 cx;
+    u16 cy;
+    s32 size;
+    s16 i;
+    s32 phase;
+    s32 a;
+    s32 r;
+    s32 t;
+    s16 ang;
+    s32 s;
+    s32 c;
+    s16 y;
+    s32 b;
+
+    if ((u8 *)prim - D_800B70A8 > 0xD7D7) {
+        return;
+    }
+    if (RotNclip4(f->v[3], f->v[2], f->v[1], f->v[0], &D_800B6B90->xy0, &D_800B6B90->xy1, &D_800B6B90->xy3, &D_800B6B90->xy2, &D_800B6A90, &D_800B6F30, &D_800B7198) > 0) {
+        tex = (u16 *)(f->tex + (s32)D_8015EB78);
+        q = (POLY_FT4 *)D_800B6B90;
+        *(u16 *)&q->u0 = tex[0];
+        *(u32 *)&q->u1 = *(u32 *)(tex + 18);
+        *(u16 *)&q->u2 = tex[4];
+        cx = (q->x0 + q->x1 + q->x2 + q->x3) >> 2;
+        *(u16 *)&q->u3 = tex[6];
+        cy = (q->y0 + q->y1 + q->y2 + q->y3) >> 2;
+        q->clut = tex[(f->clut >> 8) + 22];
+        AddPrim(D_800B7018 + (D_800B6F30 >> 3), D_800B6B90++);
+        size = (s16)(0x4000 / D_800B6F30);
+        phase = D_800B6CC8 * 40;
+        i = 2;
+        do {
+            a = phase & 0xFFF;
+            t = size * a;
+            r = t >> 12;
+            ang = D_800982E4[a] / 16 + (u16)(s32)f->v[0];
+            t = D_800982E4[ang & 0xFFF];
+            s = (t * r) >> 12;
+            c = (D_800982E4[(ang + 0x400) & 0xFFF] * r) >> 12;
+            y = cy - (r >> 1);
+            prim->x1 = cx + s;
+            prim->x2 = cx - s;
+            prim->y3 = y - s;
+            prim->y0 = y + s;
+            prim->y1 = y + c;
+            prim->y2 = y - c;
+            prim->x3 = cx + c;
+            prim->x0 = cx - c;
+            tex = (u16 *)&D_8015EB78[9];
+            *(u32 *)&prim->u0 = *(u32 *)tex;
+            *(u32 *)&prim->u1 = ((TexWords *)D_8015EB78)[9].uv1c;
+            *(u16 *)&prim->u2 = ((TexWords *)D_8015EB78)[9].uv2;
+            *(u16 *)&prim->u3 = ((TexWords *)D_8015EB78)[9].uv3;
+            b = ((0x1000 - a) * 255) >> 12;
+            SetPolyFT4(prim);
+            SetSemiTrans(prim, 1);
+            SetShadeTex(prim, 0);
+            prim->r0 = b;
+            prim->g0 = b;
+            prim->b0 = b;
+            D_800B6F30 -= 0x40;
+            if (D_800B6F30 > 8) {
+                AddPrim(D_800B7018 + (D_800B6F30 >> 3), prim++);
+                D_800B7140 = prim;
+            }
+            phase += 0x555;
+        } while (i--);
+    }
+}
 
 INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_8002C2E8);
 
