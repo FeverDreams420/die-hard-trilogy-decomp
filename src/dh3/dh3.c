@@ -2525,7 +2525,143 @@ void func_800272A0(Unk800272A0 *p) {
     }
 }
 
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_800272DC);
+typedef struct {
+    u8 pad0[8];
+    s16 unk8;
+    u8 padA[6];
+    VECTOR pos;
+    SVECTOR rot;
+    u8 pad28[0x28];
+    VECTOR unk50;
+    s16 unk60;
+    s16 pad62;
+    VECTOR unk64[4];
+    SVECTOR vel;
+    SVECTOR unkAC;
+    u8 padB4[0x50];
+    s32 unk104[4];
+    u8 pad114[0x38];
+    s16 unk14C;
+    u8 pad14E[0x10];
+    s16 unk15E;
+    u8 pad160[0x7C];
+    s16 unk1DC;
+    u8 pad1DE[0x26];
+    Unk800272A0Pos unk204;
+    u8 pad210[4];
+    s16 unk214;
+} Unk800272DC;
+
+typedef struct {
+    SVECTOR v[4];
+    u8 pad20[0x44];
+} Unk800272DC_Stats;
+
+extern s16 D_800B63BC;
+extern SVECTOR D_800B5580;
+void func_8002C640(void);
+void func_8002AA48(s16 idx);
+
+void func_800272DC(Unk800272DC *p) {
+    VECTOR unused;
+    s16 wall[4];
+    s16 again = -1;
+    s16 moved = 0;
+    s16 n = 0;
+    s32 i;
+    s16 hit;
+    u16 flags;
+    Unk800272DC_Stats *c;
+
+    p->rot.vz = 0;
+    p->rot.vx = 0;
+    c = (Unk800272DC_Stats *)&D_80092480[p->unk8];
+    i = 3;
+    do {
+        wall[i] = 0;
+    } while (i--);
+    while (again && n++ < 16) {
+        again = 0;
+        p->pos.vx = p->unk50.vx >> 5;
+        p->pos.vy = p->unk50.vy >> 5;
+        p->pos.vz = p->unk50.vz >> 5;
+        i = 3;
+        do {
+            func_80028310(&p->rot, &c->v[i], &p->pos, &p->unk64[i]);
+            p->unk64[i].vy = p->unk104[i] >> 5;
+            hit = 0;
+            if ((s16)func_80028BF0(&p->unk64[i]) - p->unk64[i].vy > 0x30) {
+                if (p == (Unk800272DC *)D_800B659C) {
+                    D_800B63BC++;
+                    func_8002C640();
+                    func_8002AA48(i);
+                }
+                flags = (D_800B62C4[((p->unk64[i].vx >> 12) & 0x3F) + ((p->unk64[i].vz >> 6) & 0x1FC0)].block->cells + (((u32)(p->unk64[i].vx & 0xFFF) >> 8) + ((p->unk64[i].vz & 0xFFF) >> 8) * 16))->unk8;
+                if (flags & 2) {
+                    func_80026BDC((Unk80026908 *)p, i);
+                    again = -1;
+                    moved = -1;
+                    hit = -1;
+                }
+                if (flags & 8) {
+                    func_80026908((Unk80026908 *)p, i);
+                    again = -1;
+                    moved = -1;
+                    hit = -1;
+                }
+                if (flags & 4) {
+                    func_80026A74((Unk80026908 *)p, i);
+                    again = -1;
+                    moved = -1;
+                    hit = -1;
+                }
+                if (flags & 1) {
+                    func_80026790((Unk80026908 *)p, i);
+                    again = -1;
+                    moved = -1;
+                    hit = -1;
+                }
+            }
+            if (hit) {
+                wall[i] = -1;
+            }
+        } while (i--);
+    }
+    if (wall[0] && wall[3]) {
+        func_800272A0((Unk800272A0 *)p);
+    }
+    if (wall[2] && wall[1]) {
+        func_800272A0((Unk800272A0 *)p);
+    }
+    if (wall[3] && wall[2]) {
+        func_800272A0((Unk800272A0 *)p);
+    }
+    if (wall[0] && wall[1]) {
+        func_800272A0((Unk800272A0 *)p);
+    }
+    if (moved) {
+        p->unk15E++;
+    } else if (D_800B66DC == 5) {
+        if (p->unk1DC == 0 && p->unk14C < 8) {
+            p->unk204.x = p->unk50.vx;
+            p->unk204.y = p->unk50.vy;
+            p->unk204.z = p->unk50.vz;
+            p->unk214 = p->rot.vy;
+        }
+    } else if (p->unk1DC == 0 && p->unk14C < 8 && ABS(p->unkAC.vx) < 0x40 && ABS(p->unkAC.vz) < 0x40) {
+        p->unk204.x = p->unk50.vx;
+        p->unk204.y = p->unk50.vy;
+        p->unk204.z = p->unk50.vz;
+        p->unk214 = p->rot.vy;
+    }
+    if (n == 16) {
+        p->rot.vx = 0;
+        p->rot.vz = 0;
+        p->unkAC.vx = 0;
+        p->unkAC.vz = 0;
+        func_80028310(&p->rot, &D_800B5580, &p->unk50, &p->unk50);
+    }
+}
 
 void func_80027744(Unk80027744 *p) {
     s32 i;
