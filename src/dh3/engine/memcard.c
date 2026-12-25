@@ -43,7 +43,30 @@ void func_8006FBB0(void) {
     } while (i-- != 0);
 }
 
-INCLUDE_ASM("asm/dh3/nonmatchings/engine/memcard", func_8006FC14);
+extern s16 D_800B5F4C;
+extern s16 D_800B640C;
+extern s32 D_800B5CD0;
+extern u8 D_801985DA;
+extern u8 D_801985DB;
+extern u8 D_801985DC;
+extern u8 D_801985DE;
+extern s16 D_801985E0;
+extern s16 D_801985E2;
+void func_8006FBB0(void);
+
+void func_8006FC14(void) {
+    func_8006FBB0();
+    D_801985DB = D_800B5F4C;
+    D_801985E0 = D_800B5CD0;
+    D_801985E2 = D_800B5CD0 >> 16;
+    D_801985DC = D_800B640C;
+    D_801985DA = D_800B640C * 100 / 16;
+    if (D_800B61AC > 100) {
+        D_801985DE = 100;
+    } else {
+        D_801985DE = D_800B61AC;
+    }
+}
 
 void func_8006FCD0(void) {
     u8 *src = D_801985C4;
