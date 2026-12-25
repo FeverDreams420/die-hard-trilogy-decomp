@@ -913,7 +913,103 @@ void func_8006F110(s16 arg0) {
 
 INCLUDE_ASM("asm/dh2/nonmatchings/ui/menu", func_8006F258);
 
-INCLUDE_ASM("asm/dh2/nonmatchings/ui/menu", func_8006F9B0);
+typedef struct {
+    s16 x;
+    s16 y;
+    s16 z;
+    s16 pad6;
+    SVECTOR unk8;
+    s16 rot[20];
+    s16 spin[20];
+    s16 bright[20];
+    s16 unk88[20];
+    s16 unkB0;
+    s16 unkB2;
+    s16 unkB4;
+    s16 unkB6;
+    s16 unkB8;
+    s16 unkBA;
+    s16 unkBC;
+} Unk8006F9B0_Data;
+
+extern struct Task *func_8007307C(void (*fn)(), s16 flags, s16 size);
+void func_8006F258(void);
+
+void func_8006F9B0(SVECTOR *pos, SVECTOR *rot) {
+    struct Task *t;
+    Unk8006F9B0_Data *d;
+    SVECTOR v;
+    s16 i;
+    s16 j;
+    s16 n;
+    s16 r;
+    s16 c;
+
+    t = func_8007307C(func_8006F258, 0x10, 0xBE);
+    if (t == NULL) {
+        return;
+    }
+    d = (Unk8006F9B0_Data *)t->vals;
+    d->x = pos->vx;
+    d->y = pos->vy;
+    d->z = pos->vz;
+    r = func_800754C8(2024);
+    c = d->x - 0x400;
+    d->x = r + c;
+    r = func_800754C8(2024);
+    c = d->z - 0x400;
+    d->z = r + c;
+    r = func_800754C8(2024);
+    c = d->y - 0x400;
+    d->y = r + c;
+    if ((s16)func_800754C8(2) != 0) {
+        d->y = D_800B6E00.vy + 5024;
+    } else {
+        d->y = D_800B6E00.vy - 0x200;
+    }
+    r = func_800754C8(0x100);
+    c = d->y - 0x80;
+    d->y = r + c;
+    v.vx = 0;
+    v.vy = 0;
+    v.vz = func_800754C8(0x10) + 200;
+    func_80024F70(rot, &v, &D_800B67D0, &d->unk8);
+    i = 19;
+    do {
+        d->unk88[i] = 0x2F1C;
+        d->bright[i] = 0;
+    } while (i--);
+    for (j = 1; j < 4; j++) {
+        for (i = 1; i < 3; i++) {
+            n = j + i * 5;
+            d->bright[n] = func_800754C8(0x60) + 0x20;
+        }
+    }
+    for (j = 1; j < 3; j++) {
+        d->unk88[j] = 0x2D3C;
+        d->unk88[j + 8] = 0x30FC;
+    }
+    for (i = 1; i < 2; i++) {
+        d->unk88[i * 4] = 0x2EE0;
+        d->unk88[i * 4 + 3] = 0x2F58;
+    }
+    d->unk88[0] = 0x2D00;
+    d->unk88[3] = 0x2D78;
+    d->unk88[8] = 0x30C0;
+    d->unk88[11] = 0x3138;
+    d->unkB0 = func_800754C8(1200) + 800;
+    d->unkB2 = d->unkB0 * ((s16)func_800754C8(2024) + 0x418) >> 12;
+    d->unkB4 = d->unkB0 / 3;
+    d->unkB6 = d->unkB2 / 3;
+    d->unkBA = func_800754C8(20);
+    d->unkB8 = 0;
+    d->unkBC = func_800754C8(2);
+    i = 19;
+    do {
+        d->rot[i] = func_800754C8(0x1000);
+        d->spin[i] = func_800754C8(0x10) - 8;
+    } while (i--);
+}
 
 s16 func_8006FD28(SVECTOR *v) {
     return 0x1000 - (SquareRoot0((v->vx * v->vx + v->vz * v->vz) >> 4) << 14) / 16000;
