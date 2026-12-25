@@ -2373,7 +2373,7 @@ s32 func_8004E3E4(SVECTOR *a, SVECTOR *p, SVECTOR *b, VECTOR *q, VECTOR *r) {
     return (num << 12) / den;
 }
 
-s32 func_8004E6D8(SVECTOR *a, SVECTOR *b, SVECTOR *c) {
+s16 func_8004E6D8(SVECTOR *a, SVECTOR *b, SVECTOR *c) {
     s32 bx = b->vx;
     s32 by = b->vy;
 
@@ -2471,7 +2471,122 @@ s32 func_8004EB78(Unk8004EB78 *o) {
 
 INCLUDE_ASM("asm/dh2/nonmatchings/game_46C30", func_8004ED08);
 
-INCLUDE_ASM("asm/dh2/nonmatchings/game_46C30", func_8004F238);
+typedef struct {
+    SVECTOR *v[4];
+    u16 tex;
+    u16 code;
+} Unk8004F238_Face;
+
+typedef struct {
+    Unk8004F238_Face *faces;
+    u8 pad4[6];
+    s16 mark;
+} Unk8004F238_Cell;
+
+extern u16 D_800BD62E;
+extern u16 D_800BD630;
+extern DVECTOR D_80096F90[];
+
+s32 func_8004F238(SVECTOR *from, VECTOR *to) {
+    SVECTOR c;
+    DVECTOR p[4];
+    VECTOR pos;
+    SVECTOR dir;
+    s32 i;
+    s16 k;
+    s16 mark = D_800B6CC8;
+    Unk8004F238_Face *found = NULL;
+    Unk801F7548 *w;
+    Unk8004F238_Face *f;
+    Unk8004F238_Cell *cell;
+    u16 x;
+    u16 z;
+    u16 code;
+    u16 tex;
+    s16 side;
+    s32 best;
+    s32 dist;
+
+    if ((u32)D_801F7540[2] < 8) {
+        return;
+    }
+    w = (Unk801F7548 *)D_801F7540[2]->vals;
+    SetRotMatrix(&D_80169F78);
+    SetTransMatrix(&D_80169F78);
+    best = 0x4000;
+    pos.vx = from->vx;
+    pos.vy = from->vy;
+    pos.vz = from->vz;
+    dir.vx = ((SVECTOR *)to)->vx;
+    dir.vy = ((SVECTOR *)to)->vy;
+    dir.vz = ((SVECTOR *)to)->vz;
+    func_80025860(&dir);
+    i = 0x1F;
+    do {
+        k = 8;
+        do {
+            x = ((pos.vx >> 9) + D_800BD62E) + D_80096F90[k].vx;
+            z = ((pos.vz >> 9) + D_800BD630) + D_80096F90[k].vy;
+            if (x < D_800BD632 && z < D_800BD634) {
+                cell = (Unk8004F238_Cell *)D_800BD644 + D_800BD632 * z + x;
+                if (cell->mark != mark) {
+                    f = cell->faces;
+                    cell->mark = mark;
+                    if (f != NULL) {
+                        do {
+                            tex = f->tex / 60u;
+                            if ((tex >> 6) == 6 && (tex & 0x20)) {
+                                continue;
+                            }
+                            code = f->code & 0x7F;
+                            if (code > 0x2C) {
+                                continue;
+                            }
+                            if (f->v[3] != (SVECTOR *)-1) {
+                                if (code == 11) {
+                                    func_8004E720(f->v[0], f->v[1], f->v[3], &p[0], &p[1], &p[2], &p[3]);
+                                } else {
+                                    RotTransPers4(f->v[0], f->v[1], f->v[2], f->v[3], (s32 *)&p[0], (s32 *)&p[1], (s32 *)&p[2], (s32 *)&p[3], &D_800B6A90, &D_800B7198);
+                                }
+                                if (!(D_800B7198 & -0x2000)) {
+                                    side = func_8004E6D8((SVECTOR *)w->pad18, (SVECTOR *)&p[0], (SVECTOR *)&p[1]);
+                                    if (side == func_8004E6D8((SVECTOR *)w->pad18, (SVECTOR *)&p[1], (SVECTOR *)&p[2]) && side == func_8004E6D8((SVECTOR *)w->pad18, (SVECTOR *)&p[2], (SVECTOR *)&p[3]) && side == func_8004E6D8((SVECTOR *)w->pad18, (SVECTOR *)&p[3], (SVECTOR *)&p[0])) {
+                                        func_8003E6F4((Unk8004D4A0 *)f, &c);
+                                        dist = func_80025634(from, &c);
+                                        if (dist < best) {
+                                            best = dist;
+                                            found = f;
+                                        }
+                                    }
+                                }
+                            } else {
+                                RotTransPers3(f->v[0], f->v[1], f->v[2], (s32 *)&p[0], (s32 *)&p[1], (s32 *)&p[2], &D_800B6A90, &D_800B7198);
+                                if (!(D_800B7198 & -0x2000)) {
+                                    side = func_8004E6D8((SVECTOR *)w->pad18, (SVECTOR *)&p[0], (SVECTOR *)&p[1]);
+                                    if (side == func_8004E6D8((SVECTOR *)w->pad18, (SVECTOR *)&p[1], (SVECTOR *)&p[2]) && side == func_8004E6D8((SVECTOR *)w->pad18, (SVECTOR *)&p[2], (SVECTOR *)&p[0])) {
+                                        func_8003E6F4((Unk8004D4A0 *)f, &c);
+                                        dist = func_80025634(from, &c);
+                                        if (dist < best) {
+                                            best = dist;
+                                            found = f;
+                                        }
+                                    }
+                                }
+                            }
+                        } while (!((f++)->code & 0x80));
+                    }
+                }
+            }
+        } while (k--);
+        if (found != NULL) {
+            break;
+        }
+        pos.vx += dir.vx >> 3;
+        pos.vy += dir.vy >> 3;
+        pos.vz += dir.vz >> 3;
+    } while (i--);
+    return (s32)found;
+}
 
 typedef struct {
     u8 pad0[0x14];
