@@ -1015,7 +1015,89 @@ s16 func_8006FD28(SVECTOR *v) {
     return 0x1000 - (SquareRoot0((v->vx * v->vx + v->vz * v->vz) >> 4) << 14) / 16000;
 }
 
-INCLUDE_ASM("asm/dh2/nonmatchings/ui/menu", func_8006FDB8);
+typedef struct {
+    SVECTOR pos[32];
+    u8 colour[32];
+    u8 dx[32];
+    u8 dz[32];
+    u8 count;
+    s16 offset;
+} Unk8006FDB8;
+
+typedef struct {
+    u8 r;
+    u8 g;
+    u8 b;
+    u8 pad;
+} Unk80097C04;
+
+extern Unk80097C04 D_80097C04[];
+
+void func_8006FDB8(void) {
+    Unk8006FDB8 *p = (Unk8006FDB8 *)D_800B6DE0->vals;
+    s16 i;
+    TILE_1 *prim = D_800B7140;
+    s16 c;
+    s16 k;
+
+    if ((u8 *)prim - D_800B70A8 > 0xD67F) {
+        return;
+    }
+    SetRotMatrix(&D_80169F78);
+    SetTransMatrix(&D_80169F78);
+    p->offset = (p->offset + 0x30) % 10000;
+    i = 31;
+    do {
+        RotTransPers(&p->pos[i], (s32 *)&prim->x0, &D_800B6A90, &D_800B7198);
+        c = func_8006FD28(&p->pos[i]);
+        if (c < 0) {
+            p->pos[i].vz = -(p->pos[i].vz * 975 >> 10);
+            p->pos[i].vx = -(p->pos[i].vx * 975 >> 10);
+        } else {
+            prim->r0 = D_80097C04[p->colour[i] & 7].r * c >> 12;
+            prim->g0 = D_80097C04[p->colour[i] & 7].g * c >> 12;
+            prim->b0 = D_80097C04[p->colour[i] & 7].b * c >> 12;
+            SetTile1(prim);
+            AddPrim(D_800B7018 + 0x3FF, prim++);
+            p->pos[i].vx += p->dx[i];
+            p->pos[i].vz += p->dz[i];
+        }
+    } while (i--);
+    D_800B7140 = prim;
+    i = func_800754C8(32);
+    p->colour[i] = func_800754C8(6) + 2;
+    p->pos[i].vx = func_800754C8(16000) * 2 - 16000;
+    p->pos[i].vy = -4000;
+    p->pos[i].vz = func_800754C8(16000) * 2 - 16000;
+    k = func_800754C8(4);
+    p->dx[i] = 0;
+    p->dz[i] = 0x30;
+    if (k == 0) {
+        if (p->count & 1) {
+            p->colour[i] = 0;
+            p->pos[i].vx = p->pos[i].vx / 10000 * 10000 + 0x80;
+            p->dz[i] -= func_800754C8(4) + 16;
+        } else {
+            p->colour[i] = 1;
+            p->pos[i].vx = p->pos[i].vx / 10000 * 10000 - 0x80;
+            p->dz[i] += func_800754C8(4) + 16;
+        }
+        p->count++;
+    } else if (k == 1) {
+        if (p->count & 1) {
+            p->colour[i] = 0;
+            k = (p->pos[i].vz - p->offset) / 10000;
+            p->pos[i].vz = k * 10000 + p->offset + 0x80;
+            p->dx[i] = func_800754C8(3) + 16;
+        } else {
+            p->colour[i] = 1;
+            k = (p->pos[i].vz - p->offset) / 10000;
+            p->pos[i].vz = k * 10000 + p->offset - 0x80;
+            p->dx[i] = -16 - func_800754C8(4);
+        }
+        p->count++;
+    }
+}
 
 typedef struct {
     u8 pad0[0xF4];
