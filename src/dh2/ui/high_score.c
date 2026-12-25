@@ -88,7 +88,32 @@ void func_80067298(void) {
     func_8007345C();
 }
 
-INCLUDE_ASM("asm/dh2/nonmatchings/ui/high_score", func_800673DC);
+extern SVECTOR D_800B63D4;
+
+void func_800673DC(s32 a, s16 b) {
+    struct Task *t = func_80072F2C(func_80067298, 0x48);
+    s16 n;
+
+    n = a;
+    if (t != NULL) {
+        Unk80067298 *d = (Unk80067298 *)t->vals;
+
+        func_80035384(d);
+        func_80035448(d, 0x19, 0, 0x52, 8);
+        func_80034FD8(d, (s16)a);
+        d->unk46 = b;
+        d->unk3C = -0x30;
+        d->unk3E = n;
+        d->unk40 = D_800B6E00.vy + 0x80;
+        D_800B72E8.vz = 0x500;
+        D_800B72E8.vy = 0;
+        D_800B72E8.vx = 0;
+        d->rot.vx = 0;
+        d->rot.vz = 0;
+        d->rot.vy = -(s16)a * 157;
+        func_80024F70(&d->rot, &D_800B72E8, &D_800B63D4, &d->pos);
+    }
+}
 
 extern SVECTOR D_800B63D4;
 
