@@ -2223,7 +2223,91 @@ void func_8002A3CC(Unk8002B728_Face *f) {
 
 INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_8002A86C);
 
-INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_8002ACD0);
+void func_8002ACD0(Unk8002B728_Face *f) {
+    POLY_G4 *prim = D_800B7140;
+    POLY_G4 *start = prim;
+    u16 *tex;
+    s16 c;
+    s16 c2;
+    s16 w;
+
+    if ((u8 *)prim - D_800B70A8 > 0xD76F) {
+        return;
+    }
+    if (RotNclip4(f->v[3], f->v[2], f->v[1], f->v[0], &D_800B6B90->xy0, &D_800B6B90->xy1, &D_800B6B90->xy3, &D_800B6B90->xy2, &D_800B6A90, &D_800B6F30, &D_800B7198) > 0 && !(D_800B7198 & ~0x1FFF)) {
+        if (D_800B6F30 > 6000) {
+            return;
+        }
+        if (D_800B6F30 < 0x100) {
+            return;
+        }
+        tex = (u16 *)((u8 *)D_8015EB78 + f->tex);
+        D_800B6B90->uv0 = tex[0];
+        *(u32 *)&D_800B6B90->uv1 = *(u32 *)(tex + 18);
+        D_800B6B90->uv2 = tex[4];
+        D_800B6B90->uv3 = tex[6];
+        D_800B6B90->clut = tex[(f->clut >> 8) + 22];
+        if ((s16)func_800754C8(2) == 0) {
+            c = func_800754C8(0x40) + 0x14;
+            c2 = func_800754C8(0xA) + 0xA;
+            D_800B72E8.vx = (((POLY_FT4 *)D_800B6B90)->x0 + ((POLY_FT4 *)D_800B6B90)->x3) >> 1;
+            D_800B72E8.vy = (((POLY_FT4 *)D_800B6B90)->y0 + ((POLY_FT4 *)D_800B6B90)->y3) >> 1;
+            w = D_800B71C0 * 48 / D_800B6F30;
+            D_800B72E8.vy += w;
+            prim->x0 = D_800B72E8.vx - (w >> 1);
+            prim->x1 = D_800B72E8.vx;
+            prim->x2 = D_800B72E8.vx - (w << 1);
+            prim->x3 = D_800B72E8.vx;
+            prim->y0 = D_800B72E8.vy - w;
+            prim->y1 = D_800B72E8.vy - w;
+            prim->y2 = D_800B72E8.vy + (w << 2);
+            prim->y3 = D_800B72E8.vy + (w << 2);
+            SetPolyG4(prim);
+            SetSemiTrans(prim, 1);
+            prim->r0 = 0;
+            prim->g0 = 0;
+            prim->b0 = 0;
+            prim->r1 = c;
+            prim->g1 = c;
+            prim->b1 = c2;
+            prim->r2 = 0;
+            prim->g2 = 0;
+            prim->b2 = 0;
+            prim->r3 = 0;
+            prim->g3 = 0;
+            prim->b3 = 0;
+            prim++;
+            AddPrim(D_800B7018 + (D_800B6F30 >> 3) - 32, start);
+            prim->x0 = D_800B72E8.vx + (w >> 1);
+            prim->x1 = D_800B72E8.vx;
+            prim->x2 = D_800B72E8.vx + (w << 1);
+            prim->x3 = D_800B72E8.vx;
+            prim->y0 = D_800B72E8.vy - w;
+            prim->y1 = D_800B72E8.vy - w;
+            prim->y2 = D_800B72E8.vy + (w << 2);
+            prim->y3 = D_800B72E8.vy + (w << 2);
+            SetPolyG4(prim);
+            SetSemiTrans(prim, 1);
+            prim->r0 = 0;
+            prim->g0 = 0;
+            prim->b0 = 0;
+            prim->r1 = c;
+            prim->g1 = c;
+            prim->b1 = c2;
+            prim->r2 = 0;
+            prim->g2 = 0;
+            prim->b2 = 0;
+            prim->r3 = 0;
+            prim->g3 = 0;
+            prim->b3 = 0;
+            AddPrim(D_800B7018 + (D_800B6F30 >> 3) - 32, prim++);
+            SetDrawMode((DR_MODE *)prim, 1, 1, D_8015EB78[0].tpage1, 0);
+            AddPrim(D_800B7018 + (D_800B6F30 >> 3) - 32, prim);
+            D_800B7140 = (u8 *)prim + sizeof(DR_MODE);
+        }
+        AddPrim(D_800B7018 + (D_800B6F30 >> 3), D_800B6B90++);
+    }
+}
 
 INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_8002B188);
 
