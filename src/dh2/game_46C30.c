@@ -3495,7 +3495,103 @@ void func_80053B58(Unk80053B58 *o) {
 
 INCLUDE_ASM("asm/dh2/nonmatchings/game_46C30", func_80053D44);
 
-INCLUDE_ASM("asm/dh2/nonmatchings/game_46C30", func_80053E20);
+typedef struct {
+    s16 x;
+    s16 y;
+    s16 z;
+    u8 pad6[0xA];
+    u8 unk10;
+    u8 pad11[0x23];
+    SVECTOR rot;
+    s16 unk3C;
+    u8 unk3E;
+    u8 pad3F;
+    s32 unk40;
+    u8 pad44[0x24];
+    s16 unk68;
+    s16 unk6A;
+    s16 unk6C;
+    u8 pad6E[0x1A];
+    s16 unk88;
+    s16 unk8A;
+    s16 unk8C;
+    u8 pad8E[0x10E];
+    s32 unk19C;
+    s16 unk1A0;
+    u8 pad1A2[0x3A];
+    u8 unk1DC[8];
+    u8 unk1E4[0x24];
+    s16 unk208;
+    s16 unk20A;
+    u8 pad20C[0xA];
+    s16 unk216;
+    s16 unk218;
+    s16 unk21A;
+    u8 pad21C[0x2E];
+    s16 unk24A;
+    u8 pad24C[2];
+    s16 unk24E;
+    u8 pad250[0x31];
+    u8 unk281;
+    u8 pad282[0x10];
+    u8 unk292;
+    u8 unk293;
+    u8 pad294[2];
+    s16 unk296;
+} Unk80053E20;
+
+void func_80053E20(Unk80053E20 *o) {
+    s16 r;
+
+    o->unk3E = 0xFF;
+    o->unk19C = o->unk40;
+    func_80020AFC(&o->unk68, o->unk1DC);
+    o->x = o->unk68;
+    o->y = o->unk6A;
+    o->z = o->unk6C;
+    D_800B72E8.vy = -o->unk8A;
+    D_800B72E8.vx = -o->unk88;
+    D_800B72E8.vz = -o->unk8C;
+    o->rot.vx = D_800B72E8.vx;
+    o->rot.vy = D_800B72E8.vy;
+    o->rot.vz = D_800B72E8.vz;
+    func_80024F70(&o->rot, (SVECTOR *)o->unk1E4, (SVECTOR *)o, (SVECTOR *)o);
+    func_80053D44(o);
+    if (o->unk3C != -1 && D_801F9A5C[o->unk3C] != 0) {
+        if (o->unk292 != 0) {
+            r = func_8001FB8C(D_801F9A5C[o->unk3C], (SVECTOR *)o, &D_800B72E8, -1);
+        } else {
+            if (o->unk293 != 0) {
+                func_8004F7DC((SVECTOR *)o, &o->rot);
+            }
+            r = func_8001F90C(D_801F9A5C[o->unk3C], (SVECTOR *)o, &D_800B72E8, -1);
+        }
+        if ((s16)func_8004FAC4()) {
+            o->unk10 = 0;
+            if (o->unk218 != -1) {
+                o->unk208 = o->unk21A;
+                o->unk20A = o->unk218;
+                o->unk218 = -1;
+                func_80051048();
+            }
+        }
+        o->unk40 += o->unk24A * D_800B639E;
+        if (D_800B71B8[o->unk1A0].unk100 < o->unk40) {
+            if (r != 6) {
+                if (D_800B7430 == 7 && (o->unk292 != 0 || o->unk281 == 2)) {
+                    o->unk24E = -1;
+                    o->unk296 = 0;
+                } else {
+                    o->unk216 = 2;
+                    return;
+                }
+            }
+            o->unk20A++;
+            func_80051048();
+        }
+        func_8004FA04();
+    }
+}
 
 typedef struct {
     u8 pad0[0x36];
