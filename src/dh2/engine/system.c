@@ -1021,7 +1021,156 @@ INCLUDE_ASM("asm/dh2/nonmatchings/engine/system", func_80074950);
 
 INCLUDE_ASM("asm/dh2/nonmatchings/engine/system", func_80074AE4);
 
-INCLUDE_ASM("asm/dh2/nonmatchings/engine/system", func_80074DFC);
+typedef struct {
+    u8 status;
+    u8 id;
+    u16 buttons;
+    u8 unk4;
+    u8 count;
+    struct {
+        u16 y;
+        u16 x;
+    } pos[1];
+} GunPacket;
+
+typedef struct {
+    u8 b[4];
+} Unk800B67A0;
+
+extern Unk800B67A0 D_800B67A0;
+extern volatile s32 D_800B6FB0[];
+extern volatile s32 D_800B6DC0[];
+extern volatile s32 D_800B6CF8[];
+extern volatile s32 D_800B6E30[];
+extern DVECTOR D_801F6C5C[];
+extern DVECTOR D_801F6C6C[];
+extern s16 D_800B73A0;
+extern s16 D_800B70B8;
+extern u16 D_8009B47E;
+extern u16 D_8009B470;
+extern u16 D_8009B484;
+extern s16 D_800B70C8;
+extern struct {
+    s32 x;
+    s32 y;
+} D_8015EB14;
+u16 func_80078988(u16 bits, s16 idx);
+
+void func_80074DFC(void) {
+    Unk800B67A0 unused = D_800B67A0;
+    s16 i = 2;
+    s16 n;
+    u32 x;
+    u32 y;
+    s32 dx;
+    GunPacket *gun;
+
+    while (i--) {
+        s16 *mode = &D_800B6B70;
+
+        if ((&D_800B6C40)[i][0] != 0) {
+            D_800B6FB0[i] = 0;
+            ((volatile s32 *)&D_800B6D60)[i] = 0;
+            mode[i] = 0;
+        } else if ((&D_800B6C40)[i][1] == 0x31) {
+            if (D_800B73A0 == 3) {
+                D_800B6FB0[i] = 0;
+                ((volatile s32 *)&D_800B6D60)[i] = 0;
+            } else {
+                if (mode[i] != 4) {
+                    D_800B70B8 = 1;
+                    mode[i] = 4;
+                    D_800B7068 = -1;
+                } else {
+                    gun = (GunPacket *)(&D_800B6C40)[i];
+                    D_800B6DC0[i] = ((volatile s32 *)&D_800B6D60)[i];
+                    ((volatile s32 *)&D_800B6D60)[i] = (u16)~gun->buttons;
+                    D_800B6CF8[i] |= ~D_800B6DC0[i] & ((volatile s32 *)&D_800B6D60)[i];
+                    D_800B6E30[i] |= ~((volatile s32 *)&D_800B6D60)[i] & D_800B6DC0[i];
+                    D_800B6FB0[i] = ((volatile s32 *)&D_800B6D60)[i];
+                    if (gun->count != 0) {
+                        x = 0;
+                        y = 0;
+                        n = gun->count;
+                        while (n--) {
+                            x += gun->pos[n].x;
+                            y += gun->pos[n].y;
+                        }
+                        x /= gun->count;
+                        y /= gun->count;
+                        x -= 140;
+                        x = (x << 9) / 1650;
+                        if (D_800B7370->unk178A != 0) {
+                            y -= 16;
+                        } else {
+                            y -= 54;
+                        }
+                        D_8015EB14.x += x;
+                        D_8015EB14.y += y;
+                        D_800B6B30++;
+                    }
+                }
+            }
+        } else if ((&D_800B6C40)[i][1] == 0x41) {
+            if (mode[i] != 1) {
+                D_800B7068 = -1;
+                D_8009B484 = D_8009B47E + D_8009B470;
+            }
+            D_800B6DC0[i] = ((volatile s32 *)&D_800B6D60)[i];
+            ((volatile s32 *)&D_800B6D60)[i] = ((&D_800B6C40)[i][3] + ((&D_800B6C40)[i][2] << 8)) ^ 0xFFFF;
+            D_800B6CF8[i] |= ~D_800B6DC0[i] & ((volatile s32 *)&D_800B6D60)[i];
+            D_800B6E30[i] |= ~((volatile s32 *)&D_800B6D60)[i] & D_800B6DC0[i];
+            mode[i] = 1;
+            D_800B6FB0[i] = func_80078988(((volatile s32 *)&D_800B6D60)[i], D_800B70C8);
+        } else if ((&D_800B6C40)[i][1] == 0x12) {
+            if (D_800B73A0 == 3) {
+                D_800B6FB0[i] = 0;
+                ((volatile s32 *)&D_800B6D60)[i] = 0;
+            } else {
+                if (mode[i] != 2) {
+                    D_800B70B8 = 2;
+                    D_801F6C5C[i].vx = 0x100;
+                    D_801F6C5C[i].vy = 0x78;
+                    D_800B7068 = -1;
+                }
+                mode[i] = 2;
+                D_800B6DC0[i] = ((volatile s32 *)&D_800B6D60)[i];
+                ((volatile s32 *)&D_800B6D60)[i] = (u8)~(&D_800B6C40)[i][3];
+                D_800B6CF8[i] |= ~D_800B6DC0[i] & ((volatile s32 *)&D_800B6D60)[i];
+                D_800B6E30[i] |= ~((volatile s32 *)&D_800B6D60)[i] & D_800B6DC0[i];
+                D_800B6FB0[i] = ((volatile s32 *)&D_800B6D60)[i];
+                dx = (s8)(&D_800B6C40)[i][4];
+                D_801F6C6C[i].vx += dx;
+                D_801F6C5C[i].vx += dx;
+                dx = (s8)(&D_800B6C40)[i][5];
+                D_801F6C6C[i].vy += dx;
+                D_801F6C5C[i].vy += dx;
+            }
+        } else if ((&D_800B6C40)[i][1] == 0x23) {
+            if (D_800B73A0 == 2) {
+                D_800B6FB0[i] = 0;
+                ((volatile s32 *)&D_800B6D60)[i] = 0;
+            } else {
+                if (mode[i] != 3) {
+                    D_800B7068 = -1;
+                }
+                D_800B6DC0[i] = ((volatile s32 *)&D_800B6D60)[i];
+                ((volatile s32 *)&D_800B6D60)[i] = ((&D_800B6C40)[i][3] + ((&D_800B6C40)[i][2] << 8)) ^ 0xFFFF;
+                D_800B6CF8[i] |= ~D_800B6DC0[i] & ((volatile s32 *)&D_800B6D60)[i];
+                D_800B6E30[i] |= ~((volatile s32 *)&D_800B6D60)[i] & D_800B6DC0[i];
+                D_800B6FB0[i] = ((volatile s32 *)&D_800B6D60)[i];
+                mode[i] = 3;
+                D_801F6C5C[0].vx = D_801F6C6C[0].vx = (&D_800B6C40)[i][4];
+                D_801F6C5C[1].vx = D_801F6C6C[1].vx = (&D_800B6C40)[i][5];
+                D_801F6C5C[2].vx = D_801F6C6C[2].vx = (&D_800B6C40)[i][6];
+            }
+        } else {
+            D_800B6FB0[i] = 0;
+            ((volatile s32 *)&D_800B6D60)[i] = 0;
+            mode[i] = 0;
+        }
+    }
+}
 
 INCLUDE_SDATA("asm/dh2/nonmatchings/engine/system", D_800B67A0);
 
