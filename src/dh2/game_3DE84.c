@@ -41,7 +41,6 @@ static s16 D_800B69E8;
 
 static s16 D_800B69F0;
 
-INCLUDE_RODATA("asm/dh2/nonmatchings/game_3DE84", D_8008817C);
 
 typedef struct {
     SVECTOR *v[4];
@@ -72,7 +71,64 @@ typedef struct {
     s16 timer;
 } Unk8003E210;
 
-INCLUDE_ASM("asm/dh2/nonmatchings/game_3DE84", func_8003DE84);
+void func_8003DE84(void) {
+    Unk8003E210 *d = (Unk8003E210 *)D_800B6DE0->vals;
+    VECTOR scale = {0x2000, 0x2000, 0x2000, 0};
+    PackedFT4 *prim;
+    u16 *tex;
+    SVECTOR *v;
+    Unk8003E210_Piece *p;
+    s16 i;
+    s16 j;
+
+    if ((u8 *)D_800B6B90 - D_800B6B28 > 0x15FDF) {
+        func_8007345C();
+        return;
+    }
+    PushMatrix();
+    D_800B72C0.vx = d->pos.vx - D_800B6E00.vx;
+    D_800B72C0.vy = d->pos.vy - D_800B6E00.vy;
+    D_800B72C0.vz = d->pos.vz - D_800B6E00.vz;
+    SetRotMatrix(&D_80169F78);
+    SetTransMatrix(&D_80169F78);
+    p = d->pieces;
+    for (i = 0; i < 20; i++) {
+        if (p->v[0].vy != -0x3FDC) {
+            D_800B6F30 = RotTransPers4(&p->v[0], &p->v[1], &p->v[2], &p->v[3], &D_800B6B90->xy0, &D_800B6B90->xy1, &D_800B6B90->xy3, &D_800B6B90->xy2, &D_800B6A90, &D_800B7198);
+            if ((s16)func_80024664(0x100) == 0) {
+                tex = (u16 *)((u8 *)D_8015EB78 + d->tex[i]);
+                *(u32 *)&D_800B6B90->uv0 = *(u32 *)tex;
+                *(u32 *)&D_800B6B90->uv1 = *(u32 *)(tex + 18);
+                *(s16 *)&D_800B6B90->uv2 = tex[4];
+                *(s16 *)&D_800B6B90->uv3 = tex[6];
+                AddPrim(D_800B7018 + (D_800B6F30 >> 3), D_800B6B90++);
+            }
+            D_800B72E8.vx = p->v[0].vx;
+            D_800B72E8.vy = p->v[0].vy;
+            D_800B72E8.vz = p->v[0].vz;
+            func_80025860(&D_800B72E8);
+            j = 3;
+            do {
+                v = &p->v[j];
+                v->vx += d->vel[i].vx * D_800B639E;
+                v->vy += v->pad * D_800B639E;
+                v->vz += d->vel[i].vz * D_800B639E;
+                v->pad -= D_800B639E;
+                if (v->vy < d->unk348) {
+                    v->pad = func_80025B40(v->pad) >> 1;
+                    v->vy = d->unk348;
+                    p->v[0].vy = -0x3FDC;
+                }
+            } while (j--);
+            p++;
+        }
+    }
+    PopMatrix();
+    d->timer++;
+    if (d->timer > 100) {
+        func_8007345C();
+    }
+}
 
 extern void func_8003DE84(void);
 extern Unk8003BA6C_Task *func_8007307C(void (*fn)(), s16 flags, s16 size);
