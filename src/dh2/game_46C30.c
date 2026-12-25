@@ -1381,7 +1381,166 @@ s16 func_8004A0A8(s16 hit, Unk80049E04_Src *o) {
     return 0;
 }
 
-INCLUDE_ASM("asm/dh2/nonmatchings/game_46C30", func_8004A1D4);
+typedef struct {
+    u8 pad0[0x18];
+    s16 x;
+    s16 y;
+    s32 fx;
+    s32 fy;
+    u8 pad24[0x10];
+    s16 unk34;
+    u8 pad36[0x336];
+    s16 unk36C;
+    s16 unk36E;
+    s16 unk370;
+    s16 unk372;
+    s16 unk374;
+    s16 unk376;
+    s16 unk378;
+    s16 unk37A;
+    u8 pad37C[0xE];
+    s16 unk38A;
+    u8 pad38C[8];
+    s16 unk394;
+    s16 unk396;
+} Unk8004A1D4;
+
+extern volatile s32 D_800B6FB0[];
+extern SVECTOR D_800B65A8;
+extern Color4 D_800B65B0;
+extern Color4 D_800B65B4;
+extern Color4 D_800B65B8;
+extern DVECTOR D_801F6C5C[];
+extern DVECTOR D_8015EB24;
+extern s16 D_800B641A;
+extern s16 D_800B6418;
+extern u8 D_800B6F18[];
+extern u8 D_800B6F20[];
+extern s32 D_801F9A84;
+extern s32 D_801F9A8C;
+extern s16 D_800B71C0;
+extern s16 D_800B7250;
+extern u16 D_8009B474;
+extern u16 D_8009B478;
+
+typedef struct {
+    s16 mode;
+} ModeView;
+
+void func_8004A1D4(void) {
+    Unk8004A1D4 *p = (Unk8004A1D4 *)D_800B6DE0->vals;
+    SVECTOR unused = D_800B65A8;
+    s16 sxy[4];
+    Color4 c0 = D_800B65B0;
+    Color4 c1 = D_800B65B4;
+    Color4 c2 = D_800B65B8;
+    s32 k;
+    s32 dx;
+    s32 dy;
+    s16 *mode;
+    u16 z;
+    s16 step;
+    s16 sx;
+    s16 sy;
+
+    if (D_801F7540[1] == NULL) {
+        return;
+    }
+    mode = &D_800B6B70;
+    if (*mode == 4) {
+        p->unk378 = p->x = p->unk394;
+        p->unk37A = p->y = p->unk396;
+        p->fx = p->x << 8;
+        p->fy = p->y << 8;
+        p->unk394 = D_801F6C5C[1].vx;
+        p->unk396 = D_801F6C5C[1].vy;
+        return;
+    }
+    PushMatrix();
+    k = 0x1000 - (p->unk34 - 0x100) * 4;
+    p->x = ((p->unk36C - D_800B70E8 / 2) * k >> 12) + D_800B70E8 / 2;
+    p->y = ((p->unk36E - D_800B71C8 / 2) * k >> 12) + D_800B71C8 / 2;
+    dx = (p->x << 8) - p->fx;
+    dy = (p->y << 8) - p->fy;
+    if (*mode == 4) {
+        p->fx = p->x << 8;
+        p->fy = p->y << 8;
+    } else {
+        p->fx += dx * D_800B641A >> 12;
+        p->fy += dy * D_800B641A >> 12;
+    }
+    p->unk374 = p->unk378;
+    p->unk376 = p->unk37A;
+    p->unk378 = sxy[0] = (u32)p->fx >> 8;
+    p->unk37A = sxy[1] = (u32)p->fy >> 8;
+    z = D_800B71C0;
+    D_800B7250 = 0;
+    D_800B72E8.vx = 0;
+    D_800B72E8.vy = 0;
+    D_800B72E8.vz = z * 4;
+    if (D_800B6C20 != 0) {
+        func_8005D82C(D_801F9A84, sxy[0], sxy[1], &D_800B72E8, (s16)z * 2, D_800B63E0, D_800B63E0, 2);
+    } else {
+        func_8005D82C(D_801F9A84, sxy[0], sxy[1], &D_800B72E8, (s16)z * 2, D_800B6F20, D_800B6F18, 2);
+    }
+    D_800B72E8.vz = 0x200;
+    if (p->unk38A != 0) {
+        if (D_800B6CC8 & 8) {
+            func_8005D82C(D_801F9A8C, sxy[0], sxy[1], &D_800B72E8, 800, c1.c, c1.c, 2);
+        } else {
+            func_8005D82C(D_801F9A8C, sxy[0], sxy[1], &D_800B72E8, 800, c2.c, c2.c, 2);
+        }
+    }
+    k = ((p->unk34 - 0x100) << 12) / 0x300;
+    step = func_80072734(D_800B6418, 0x80, k) * (D_800B639E << 4) >> 12;
+    sx = step;
+    sy = sx;
+    if ((D_8009B474 & D_800B6FB0[0]) || (D_8009B478 & D_800B6FB0[0])) {
+        sx = (u32)(step * func_80072734(0x200, 0x2000, D_800B6F00->unkA)) >> 12;
+        sy = (u32)(step * func_80072734(0x200, 0x2000, D_800B6F00->unkA)) >> 12;
+    }
+    if (sx <= 0) {
+        sx = 1;
+    }
+    if (sy <= 0) {
+        sy = 1;
+    }
+    p->unk370 = p->unk36C;
+    p->unk372 = p->unk36E;
+    if (((ModeView *)&D_800B6B70)->mode == 2) {
+        k = ((p->unk34 - 0x100) << 12) / 0x300;
+        k = func_80072734(0x1000, 0x400, k);
+        k = k * func_80072734(0x200, 0x2000, D_800B6F00->unk4) >> 12;
+        p->unk36C += D_8015EB24.vx * k >> 12;
+        p->unk36E += D_8015EB24.vy * k >> 12;
+        if (p->unk36C < 8) {
+            p->unk36C = 8;
+        }
+        if (p->unk36C > 0x1F8) {
+            p->unk36C = 0x1F8;
+        }
+        if (p->unk36E < 8) {
+            p->unk36E = 8;
+        }
+        if (p->unk36E > 0xE8) {
+            p->unk36E = 0xE8;
+        }
+    } else if (((ModeView *)&D_800B6B70)->mode == 1) {
+        if ((D_8009B466 & D_800B6FB0[0]) && p->unk36E < 0xE8) {
+            p->unk36E += sy;
+        }
+        if ((D_8009B464 & D_800B6FB0[0]) && p->unk36E > 8) {
+            p->unk36E -= sy;
+        }
+        if ((D_8009B468[0] & D_800B6FB0[0]) && p->unk36C > 8) {
+            p->unk36C -= sx;
+        }
+        if ((D_8009B46A & D_800B6FB0[0]) && p->unk36C < 0x1F8) {
+            p->unk36C += sx;
+        }
+    }
+    PopMatrix();
+}
 
 INCLUDE_SDATA("asm/dh2/nonmatchings/game_46C30", D_800B65A8);
 
