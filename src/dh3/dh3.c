@@ -13891,7 +13891,94 @@ void func_800463F0(s16 x, s16 z, u8 *obj, s16 type) {
     }
 }
 
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_800464FC);
+extern struct Task *D_801F80BC;
+typedef struct {
+    u8 pad0[4];
+    u8 unk4;
+} Unk800464FC_Src;
+
+typedef struct {
+    u8 pad0[8];
+    s16 unk8;
+    u8 padA[2];
+    s16 unkC;
+    s16 unkE;
+    VECTOR pos;
+    s16 unk20;
+    s16 unk22;
+    s16 unk24;
+    u8 pad26[2];
+    u8 unk28[0x10];
+    s16 unk38;
+    u8 pad3A[2];
+    s16 unk3C;
+    u8 pad3E[0x1A];
+    s16 unk58;
+    u8 pad5A[0x16];
+    s16 unk70;
+    s16 unk72;
+    s16 unk74;
+    u8 pad76[2];
+    VECTOR unk78;
+    s16 unk88;
+    u8 pad8A[4];
+    s16 unk8E;
+    s16 unk90;
+    s16 unk92;
+    u8 pad94[4];
+    Unk800464FC_Src *unk98;
+    u8 pad9C[0x12];
+    s16 unkAE;
+    u8 padB0[0xC];
+    s16 unkBC;
+} Unk800464FC_Obj;
+
+void func_80057F88();
+
+void func_800464FC(s16 x, s16 z, Unk800464FC_Src *src, s16 b) {
+    struct Task *t;
+    Unk800464FC_Obj *o;
+    s16 r;
+    s16 h;
+
+    r = ((b >> 8) << 9) + 0x400;
+    D_801F76D0.vx = (x << 9) + 0x100;
+    D_801F76D0.vz = (z << 9) + 0x100;
+    if (func_80028A48(&D_801981F4, &D_801F76D0) < 0x2000) {
+        return;
+    }
+    t = func_80072768(D_801F80BC, func_80057F88, 0xC4);
+    if (t == NULL) {
+        return;
+    }
+    src->unk4 = 0;
+    o = (Unk800464FC_Obj *)t->vals;
+    t->flags = 0x21;
+    o->unk98 = src;
+    o->unk78.vx = o->pos.vx = D_801F76D0.vx;
+    o->unk78.vz = o->pos.vz = D_801F76D0.vz;
+    o->unk78.vy = o->pos.vy = (s16)func_80028BF0(&o->pos);
+    o->unk22 = r;
+    o->unk20 = 0;
+    o->unk24 = 0;
+    o->unk58 = 0;
+    h = func_80028BF0(&o->pos);
+    o->unk8 = b & 0xFF;
+    o->unkAE = o->pos.vy = h;
+    o->unk38 = 0;
+    o->unk3C = 0;
+    o->unk70 = 0;
+    o->unk88 = 0;
+    o->unkC = 0;
+    o->unkE = 1;
+    o->unk72 = 0;
+    o->unk74 = 0;
+    o->unk8E = 0;
+    o->unk90 = 0;
+    o->unk92 = 0;
+    o->unkBC = -1;
+    func_8006B48C(o->unk8, o->unk28);
+}
 
 typedef struct {
     SVECTOR verts[9];
