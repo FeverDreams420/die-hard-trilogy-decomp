@@ -35,7 +35,61 @@ s16 func_8006BAC0(u8 *uv, s16 x, s16 y, s16 u) {
     return SquareRoot0(xx + (yy * 8000 >> 12));
 }
 
-INCLUDE_ASM("asm/dh2/nonmatchings/game_6BAC0", func_8006BC98);
+extern s16 D_800B7308;
+
+void func_8006BC98(void) {
+    s16 phase = 0;
+    s16 tpage;
+    s16 done = -1;
+    Unk8006C1B4 *p = (Unk8006C1B4 *)D_800B6DE0->vals;
+    POLY_FT4 *prim = D_800B7140;
+    s16 x;
+    s16 y;
+    s16 u;
+    s16 d;
+
+    if ((u8 *)prim - D_800B70A8 > 0xAAFF) {
+        func_8007345C();
+        return;
+    }
+    for (x = D_800B70E8 - D_800B70E8 / 24; x >= 0; x -= D_800B70E8 / 24) {
+        u = (x - 32) / 64 * 64;
+        if (D_800B7308 != 0) {
+            tpage = GetTPage(2, 0, u + 512, 0);
+        } else {
+            tpage = GetTPage(2, 0, u, 0);
+        }
+        phase = (phase + D_800B71C8 / 12) % (D_800B71C8 / 12 * 2);
+        for (y = D_800B71C8 - D_800B71C8 / 12 + phase; y >= 0; y -= D_800B71C8 / 12) {
+            prim->x0 = prim->x3 = x;
+            prim->y1 = prim->y2 = y;
+            prim->tpage = tpage;
+            prim->x1 = x + D_800B70E8 / 24;
+            prim->x2 = x - D_800B70E8 / 24;
+            prim->y0 = y - D_800B71C8 / 12;
+            prim->y3 = y + D_800B71C8 / 12;
+            func_8006BAC0(&prim->u0, x, y - D_800B71C8 / 12, u);
+            func_8006BAC0(&prim->u2, x - D_800B70E8 / 24, y, u);
+            func_8006BAC0(&prim->u1, x + D_800B70E8 / 24, y, u);
+            d = func_8006BAC0(&prim->u3, x, y + D_800B71C8 / 12, u);
+            SetPolyFT4(prim);
+            if (d < p->unk4 + 32) {
+                SetSemiTrans(prim, 1);
+            }
+            if (d >= p->unk4) {
+                SetShadeTex(prim, 1);
+                done = 0;
+                AddPrim(D_800B7018 + 8, prim++);
+            }
+        }
+    }
+    p->unk0 -= D_800B639E * 240;
+    p->unk4 += D_800B639E * 12;
+    D_800B7140 = prim;
+    if (done != 0) {
+        func_8007345C();
+    }
+}
 
 void func_8006BC98(void);
 
