@@ -1553,7 +1553,93 @@ void func_800669A0(s16 v) {
     func_800666F0(v);
 }
 
-INCLUDE_ASM("asm/dh2/nonmatchings/ui/results", func_80066B70);
+extern s32 D_801F93B8[];
+typedef struct {
+    s16 unk0;
+    s16 unk2;
+    s16 unk4;
+    s16 unk6;
+    s16 unk8;
+    s16 padA;
+    s32 unkC;
+    s16 unk10;
+    s16 unk12;
+    s16 unk14;
+    s16 unk16;
+    s32 unk18;
+    s32 unk1C;
+    s16 unk20;
+    s16 unk22;
+    s16 unk24;
+    s16 unk26;
+    s32 unk28;
+} Unk80066B70;
+
+void func_80066B70(Unk8015EB3C *e, s32 arg1) {
+    Unk80066B70 *p;
+    s16 found = 0;
+    s16 i;
+    s32 bit;
+    u32 old;
+
+    if (D_800B6C30 == 0 || D_800B72A8 != 0) {
+        return;
+    }
+    i = 23;
+    do {
+        D_800B6C50 = (D_800B6C50 + 1) % 24;
+        if (D_801D9DAC[D_800B6C50].unk28 == 0) {
+            found = -1;
+            break;
+        }
+    } while (i--);
+    if (found == 0) {
+        return;
+    }
+    SpuSetKey(0, 1 << D_800B6C50);
+    D_801F6CB0.voice = 1 << D_800B6C50;
+    D_801F6CB0.mask = 0xFF93;
+    D_801F6CB0.volmode.left = D_801F6CB0.volmode.right = 1;
+    func_8006548C((s16)((e->unk4 * e->unk0) >> 12), (s16)((e->unk4 * (0x1000 - e->unk0)) >> 12), i);
+    if ((u16)e->unk8 >= 0x4D) {
+        return;
+    }
+    D_801F6CB0.pitch = e->unk6;
+    D_801F6CB0.addr = D_801F93B8[(u16)e->unk8];
+    bit = 1 << D_800B6C50;
+    old = D_800B6FA8;
+    D_800B6FA8 = old | bit;
+    D_801F6CB0.a_mode = 1;
+    D_801F6CB0.s_mode = 1;
+    D_801F6CB0.r_mode = 3;
+    D_801F6CB0.ar = 0x20;
+    D_801F6CB0.dr = 0;
+    D_801F6CB0.sr = 0;
+    D_801F6CB0.rr = 2;
+    D_801F6CB0.sl = 15;
+    D_801F6CB0.voice = bit;
+    SpuSetVoiceAttr(&D_801F6CB0);
+    if (arg1 == 0) {
+        D_801D9DAC[D_800B6C50].unk28 = 0;
+    } else {
+        p = (Unk80066B70 *)&D_801D9DAC[D_800B6C50];
+        p->unk0 = e->unk0;
+        p->unk2 = e->unk2;
+        p->unk4 = e->unk4;
+        p->unk6 = e->unk6;
+        p->unk8 = e->unk8;
+        p->unk10 = e->unk10;
+        p->unk12 = e->unk12;
+        p->unk14 = e->unk14;
+        p->unkC = 0;
+        p->unk18 = (s32)e->task;
+        p->unk1C = e->id;
+        p->unk20 = e->unk20;
+        p->unk22 = 0x1000;
+        p->unk24 = e->unk24;
+        D_801D9DAC[D_800B6C50].unk28 = arg1;
+    }
+}
 
 void func_80066ECC(s32 vol, s32 pan) {
     SpuCommonAttr attr;
