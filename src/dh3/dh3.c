@@ -3122,7 +3122,7 @@ s32 func_80028B58(VECTOR *v) {
     return SquareRoot0(v->vx * v->vx + v->vy * v->vy + v->vz * v->vz);
 }
 
-u8 func_80028BB8(VECTOR *v) {
+s16 func_80028BB8(VECTOR *v) {
     return D_800B62C4[((v->vx >> 12) & 0x3F) + ((v->vz >> 6) & 0x1FC0)].unk6;
 }
 
@@ -3692,7 +3692,130 @@ void func_8002A1D0(void) {
     }
 }
 
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_8002A340);
+typedef struct {
+    u8 pad0[8];
+    s16 unk8;
+    u8 padA[6];
+    VECTOR pos;
+    SVECTOR rot;
+    u8 pad28[0x28];
+    VECTOR unk50;
+    s16 unk60;
+    s16 unk62;
+    VECTOR unk64[4];
+    SVECTOR vel;
+    SVECTOR unkAC;
+    u8 padB4[0x40];
+    s32 unkF4[4];
+    s32 unk104[4];
+    u8 pad114[0x38];
+    s16 unk14C;
+} Unk8002A340;
+
+typedef struct {
+    SVECTOR v[4];
+    u8 pad20[0x44];
+} Unk8002A340_Stats;
+
+extern s16 D_80091E54[];
+extern s16 D_800B6304;
+extern SVECTOR D_800B66C4;
+extern SVECTOR D_800B5A74;
+
+s16 func_8002A340(void) {
+    Unk8002A340 *p = (Unk8002A340 *)D_800B604C->vals;
+    Unk8002A340_Stats *c = (Unk8002A340_Stats *)&D_80092480[p->unk8];
+    s16 gravity = 0x20;
+    VECTOR unused[2];
+    SVECTOR unused2;
+    s16 i;
+    s16 j;
+    s16 a;
+    s32 h;
+
+    if (D_800B66DC == 12) {
+        gravity = 0x40;
+    }
+    p->pos.vx = p->unk50.vx >> 5;
+    p->pos.vy = p->unk50.vy >> 5;
+    p->pos.vz = p->unk50.vz >> 5;
+    func_80028310(&p->rot, &c->v[0], &p->pos, &p->unk64[0]);
+    func_80028310(&p->rot, &c->v[1], &p->pos, &p->unk64[1]);
+    func_80028310(&p->rot, &c->v[2], &p->pos, &p->unk64[2]);
+    func_80028310(&p->rot, &c->v[3], &p->pos, &p->unk64[3]);
+    p->unk14C++;
+    i = 0;
+    do {
+        p->unk104[i] -= p->unkF4[i];
+        p->unk64[i].vy = p->unk104[i] >> 5;
+        if ((s16)func_80028BB8(&p->unk64[i])) {
+            h = (s16)func_80028BF0(&p->unk64[i]) << 5;
+        } else {
+            h = p->unk50.vy;
+        }
+        if (h >= p->unk104[i]) {
+            if (p->unk14C >= 9) {
+                func_80068200(func_80074910(2) + 10, &p->pos);
+            }
+            p->unk14C = 0;
+            p->unkF4[i] = (p->unk104[i] - h) >> 1;
+            p->unk104[i] = h;
+            if (p->unkF4[i] > -0x200) {
+                p->unkF4[i] = 0;
+            }
+            D_800B6304 += 0x10;
+            if (p->unkF4[i] < -0x800) {
+                if (D_80091E54[D_800B66DC] != 0) {
+                    p->unkF4[i] = 0;
+                    p->unk104[i] = p->unk64[i].vy << 5;
+                    func_80029F84(&p->pos);
+                    p->unk50.vx = p->pos.vx << 5;
+                    p->unk50.vz = p->pos.vz << 5;
+                }
+            }
+            if (p->unkF4[i] < -0x400) {
+                p->unkF4[i] = -0x400;
+            }
+        }
+        p->unkF4[i] += gravity;
+        p->unk64[i].vy = p->unk104[i] >> 5;
+        i++;
+    } while (i < 4);
+    if (p->unk60 < 0x50) {
+        p->unk62 = 0;
+    }
+    D_800B66C4.vx = (c->v[1].vz - c->v[0].vz) << 4;
+    D_800B66C4.vy = 0;
+    D_800B66C4.vz = (p->unk64[1].vy - p->unk64[0].vy) << 4;
+    a = func_800284CC(&D_800B66C4, &D_800B5A74);
+    if (a != -1) {
+        p->unkAC.vx = (0x400 - a) & 0xFFF;
+    }
+    D_800B66C4.vz = (c->v[0].vx - c->v[2].vx) << 4;
+    D_800B66C4.vy = 0;
+    D_800B66C4.vx = (p->unk64[2].vy - p->unk64[1].vy) << 4;
+    a = func_800284CC(&D_800B66C4, &D_800B5A74);
+    if (a != -1) {
+        p->unkAC.vz = (a + 0x800) & 0xFFF;
+    }
+    p->pos.vy = (p->unk64[0].vy + p->unk64[1].vy + p->unk64[2].vy + p->unk64[3].vy + 2) >> 2;
+    p->unk50.vy = p->pos.vy << 5;
+    h = (s16)func_80028BF0(&p->pos);
+    if (p->pos.vy < h && h - p->pos.vy > 0x200) {
+        if (D_80091E54[D_800B66DC] != 0) {
+            func_80029F84(&p->pos);
+            p->unk50.vx = p->pos.vx << 5;
+            p->unk50.vz = p->pos.vz << 5;
+        }
+        j = 3;
+        do {
+            p->unk104[j] = (p->unk64[j].vy = p->pos.vy) << 5;
+            p->unkF4[j] = 0;
+        } while (j--);
+    }
+    p->unkAC.vy = p->rot.vy;
+    return p->unk14C;
+}
 
 typedef struct {
     u8 pad0[0x60];
