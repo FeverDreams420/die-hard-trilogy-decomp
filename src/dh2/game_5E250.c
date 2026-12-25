@@ -144,7 +144,119 @@ int func_8005E828(int a, int b, int c) {
     return a + t;
 }
 
-INCLUDE_ASM("asm/dh2/nonmatchings/game_5E250", func_8005E84C);
+typedef struct {
+    u32 uv0;
+    u32 uv1;
+    u16 uv2;
+    u16 unkA;
+    u16 uv3;
+    u16 unkE;
+    u8 pad10[0x14];
+    u32 uv1c;
+    u8 pad28[0x14];
+} TexWords;
+
+typedef struct {
+    SVECTOR pos;
+    SVECTOR p[12];
+    s32 unk68;
+    s32 size[12];
+    s32 stretch[12];
+    s16 stretchSpeed[12];
+    s16 angle[12];
+    s16 spin[12];
+    s16 life[12];
+    s16 unk12C[24];
+    s16 decay[12];
+    s16 fade;
+} Unk8005E84C;
+
+void func_8005E84C(void) {
+    Unk8005E84C *d = (Unk8005E84C *)D_800B6DE0->vals;
+    SVECTOR unused;
+    s16 sxy[2];
+    POLY_FT4 *p;
+    s32 dx;
+    s32 dz;
+    s32 sx;
+    s32 sz;
+    s32 dist;
+    s32 a;
+    s16 done = -1;
+    s16 r;
+    s16 i;
+    u8 c;
+
+    if ((u8 *)D_800B7140 - D_800B70A8 > 0xD61F) {
+        goto kill;
+    }
+    PushMatrix();
+    SetRotMatrix(&D_80169F78);
+    SetTransMatrix(&D_80169F78);
+    p = (POLY_FT4 *)D_800B7140;
+    i = 11;
+    do {
+        D_800B6F30 = RotTransPers(&d->p[i], (s32 *)sxy, &D_800B6A90, &D_800B7198);
+        if (D_800B6F30 >= 0x20 && sxy[1] >= -100 && sxy[1] <= 300 && sxy[0] >= -160 && sxy[0] <= 480) {
+            d->life[i] -= d->decay[i];
+            if (d->life[i] < 0) {
+                r = func_800754C8(0x1000);
+                d->stretchSpeed[i] = func_80072734(3000, 0x100, r);
+                d->stretch[i] = func_80072734(0x4000, 0x1000, r);
+                d->decay[i] = func_80072734(20, 4, r);
+                d->life[i] = func_800754C8(0x40) + 0x40;
+                d->angle[i] = 0xB00 - func_800754C8(0x200);
+                d->spin[i] = func_800754C8(0x10) - 8;
+                d->size[i] = func_80072734(40, 80, r);
+                a = i * 341;
+                dist = func_80072734(0, 200, r);
+                d->p[i].vx = d->pos.vx + ((D_800982E4[a] * dist) >> 12);
+                d->p[i].vy = d->pos.vy;
+                d->p[i].vz = d->pos.vz + ((D_800982E4[(a + 0x400) & 0xFFF] * dist) >> 12);
+            }
+            d->stretch[i] += d->stretchSpeed[i];
+            d->angle[i] += d->spin[i];
+            sx = D_800982E4[d->angle[i] & 0xFFF] * d->size[i];
+            sz = D_800982E4[(d->angle[i] + 0x400) & 0xFFF] * d->size[i];
+            dx = (sx >> 12) * D_800B71C0 / D_800B6F30;
+            dz = (sz >> 12) * D_800B71C0 / D_800B6F30;
+            p->y0 = func_8005E828(sxy[1], dx, d->stretch[i]);
+            p->y1 = func_8005E828(sxy[1], dz, d->stretch[i]);
+            p->y2 = func_8005E828(sxy[1], -dz, d->stretch[i]);
+            p->y3 = func_8005E828(sxy[1], -dx, d->stretch[i]);
+            p->x0 = sxy[0] - dz;
+            p->x1 = sxy[0] + dx;
+            p->x2 = sxy[0] - dx;
+            p->x3 = sxy[0] + dz;
+            *(u32 *)&p->u0 = *(u32 *)&D_8015EB78[21].u0;
+            *(u32 *)&p->u1 = ((TexWords *)D_8015EB78)[21].uv1c;
+            *(u16 *)&p->u2 = ((TexWords *)D_8015EB78)[21].uv2;
+            *(u16 *)&p->u3 = ((TexWords *)D_8015EB78)[21].uv3;
+            SetPolyFT4(p);
+            SetShadeTex(p, 1);
+            SetSemiTrans(p, 1);
+            c = (d->life[i] * d->fade) >> 12;
+            SetShadeTex(p, 0);
+            p->r0 = c;
+            p->g0 = c;
+            p->b0 = c;
+            done = 0;
+            if (D_800B6F30 > 0x40) {
+                AddPrim(D_800B7018 + ((D_800B6F30 - 0x40) >> 3), p++);
+            }
+        }
+    } while (i--);
+    D_800B7140 = p;
+    PopMatrix();
+    d->fade -= D_800B639E * 16;
+    if (d->fade < 0) {
+        done = -1;
+    }
+    if (done) {
+    kill:
+        func_8007345C();
+    }
+}
 
 typedef struct {
     SVECTOR origin;
