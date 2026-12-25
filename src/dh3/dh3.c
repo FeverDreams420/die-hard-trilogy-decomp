@@ -4909,7 +4909,66 @@ void func_80031A00(Unk80030328_Face *f) {
     }
 }
 
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_80031D38);
+void func_80031D38(Unk80030328_Face *f) {
+    POLY_FT4 *prim = D_800B63AC;
+    u16 *tex;
+    Unk8018CDD4 *e;
+    POLY_FT4 *q;
+    s16 cx;
+    s32 cy;
+    s32 dy;
+    s16 y;
+    s16 w;
+
+    if ((u32)((u8 *)prim - D_800B6334) <= 0xD7D7 && RotNclip4(f->v[3], f->v[2], f->v[1], f->v[0], &D_800B5E0C->xy0, &D_800B5E0C->xy1, &D_800B5E0C->xy3, &D_800B5E0C->xy2, &D_800B5CFC, &D_800B61CC, &D_800B642C) > 0) {
+        e = &D_8018CDD4[D_800B5696];
+        tex = (u16 *)(f->tex + (s32)e);
+        q = (POLY_FT4 *)D_800B5E0C;
+        *(u16 *)&q->u0 = tex[0];
+        *(u32 *)&q->u1 = *(u32 *)(tex + 8);
+        *(u16 *)&q->u2 = tex[4];
+        *(u16 *)&q->u3 = tex[5];
+        q->clut = tex[(f->clut >> 8) + 12];
+        cx = (q->x0 + q->x1 + q->x2 + q->x3) >> 2;
+        cy = (q->y0 + q->y1 + q->y2 + q->y3) >> 2;
+        dy = ((q->y0 - q->y2) * 3) >> 3;
+        AddPrim(D_800B62CC + (D_800B61CC >> 3), D_800B5E0C++);
+        if (D_800B5694 != 0) {
+            y = cy + dy;
+        } else {
+            y = cy - dy;
+        }
+        w = 0x8000 / D_800B61CC;
+        if (w < 0x10) {
+            w = 0x10;
+        }
+        prim->x0 = prim->x2 = cx - w;
+        prim->x1 = prim->x3 = cx + w;
+        prim->y0 = prim->y1 = y - w;
+        prim->y2 = prim->y3 = y + w;
+        tex = (u16 *)&D_8018CDD4[582];
+        *(u16 *)&prim->u0 = tex[0];
+        *(u32 *)&prim->u1 = *(u32 *)(tex + 8);
+        *(u16 *)&prim->u2 = tex[4];
+        *(u16 *)&prim->u3 = tex[5];
+        prim->clut = tex[(f->clut >> 8) + 12];
+        SetPolyFT4(prim);
+        SetSemiTrans(prim, 1);
+        if (D_800B5696 != 0) {
+            prim->r0 = 0;
+            prim->g0 = 0x40;
+        } else {
+            prim->r0 = 0x40;
+            prim->g0 = 0;
+        }
+        prim->b0 = 0;
+        D_800B61CC -= 0x80;
+        if (D_800B61CC > 8) {
+            AddPrim(D_800B62CC + (D_800B61CC >> 3), prim++);
+            D_800B63AC = prim;
+        }
+    }
+}
 
 extern s16 D_800B5DE4;
 
