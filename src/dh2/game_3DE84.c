@@ -282,7 +282,71 @@ Unk8002B728_Face *func_8003EB60(SVECTOR *p) {
     return best;
 }
 
-INCLUDE_ASM("asm/dh2/nonmatchings/game_3DE84", func_8003ECAC);
+typedef struct {
+    u8 pad0[0x18];
+    s16 unk18;
+} Unk8003ECAC;
+
+extern u8 *D_8016B314;
+extern s32 D_800B7360;
+extern u8 *D_800B7100;
+s32 func_8005FBB0(char *name, u8 *dst, s16 slot);
+void func_8001EB30(void);
+void func_8001EA84(void);
+
+void func_8003ECAC(char *name) {
+    Unk8003ECAC *d = (Unk8003ECAC *)D_801F7540[4]->vals;
+    u8 *buf = D_8016B314;
+    u8 *p;
+    s32 n;
+    s32 i;
+
+    func_8001EB30();
+    DrawSync(0);
+    DrawSync(0);
+    VSync(0);
+    func_8005FBB0(name, buf, 0);
+    n = D_800B7360 - 0x7C00;
+    p = (u8 *)D_800B71B8;
+    i = n;
+    while (i--) {
+        if (p[i] != buf[i]) {
+            d->unk18 = 2;
+            ClearOTagR(D_8016A2F8[0].ot, 0x400);
+            ClearOTagR(D_8016A2F8[1].ot, 0x400);
+            func_8001EA84();
+            return;
+        }
+    }
+    buf += n;
+    p = D_800B7100;
+    i = 0x6000;
+    while (i--) {
+        if (p[i] != buf[i]) {
+            d->unk18 = 2;
+            ClearOTagR(D_8016A2F8[0].ot, 0x400);
+            ClearOTagR(D_8016A2F8[1].ot, 0x400);
+            func_8001EA84();
+            return;
+        }
+    }
+    buf += 0x6000;
+    p = (u8 *)D_800B6E70;
+    i = 0x1C00;
+    while (i--) {
+        if (p[i] != buf[i]) {
+            d->unk18 = 2;
+            ClearOTagR(D_8016A2F8[0].ot, 0x400);
+            ClearOTagR(D_8016A2F8[1].ot, 0x400);
+            func_8001EA84();
+            return;
+        }
+    }
+    ClearOTagR(D_8016A2F8[0].ot, 0x400);
+    ClearOTagR(D_8016A2F8[1].ot, 0x400);
+    d->unk18 = 1;
+    func_8001EA84();
+}
 
 void func_8003EE98(char *name) {
     u8 *buf = D_8016A2F8[0].prim;
