@@ -11400,7 +11400,22 @@ void func_8003F63C(s32 id, s16 val) {
     } while (i--);
 }
 
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_8003F6CC);
+typedef struct {
+    s32 x, z;
+} PathPoint;
+
+s32 func_8003F6CC(PathPoint *p, s32 *dst, s16 n) {
+    s32 sum = 0;
+    s32 i;
+
+    for (i = 0; i < n - 1; i++) {
+        dst[i] = sum;
+        sum += SquareRoot0((p->x - p[1].x) * (p->x - p[1].x) + (p->z - p[1].z) * (p->z - p[1].z));
+        p++;
+    }
+    dst[i] = sum;
+    return sum;
+}
 
 s32 func_80028258(s32 base, s32 size);
 
@@ -11418,7 +11433,7 @@ void func_8003F7B4(void) {
 
 extern s16 D_800B609C;
 
-s32 func_8003F6CC(Unk800B8540 *p, s32 *dst, s16 n);
+s32 func_8003F6CC(PathPoint *p, s32 *dst, s16 n);
 
 void func_8003F868(void) {
     s32 cnt;
@@ -11441,7 +11456,7 @@ void func_8003F868(void) {
             return;
         }
         D_801F7540[i] = D_800B6464;
-        D_8018C990[i] = func_8003F6CC(D_800B8540[i], D_800B6464, D_800BA628[i]);
+        D_8018C990[i] = func_8003F6CC((PathPoint *)D_800B8540[i], D_800B6464, D_800BA628[i]);
         D_800B6464 = (s32 *)func_80028258((s32)D_800B6464, D_800BA628[i] * 8);
     } while (i--);
 }
