@@ -308,7 +308,7 @@ extern long StartRCnt(unsigned long spec);
 extern long D_800B617C;
 extern s16 D_800B6514;
 
-long func_80026230();
+void func_80026230();
 
 void func_8001F39C(void) {
     if (D_800B6514 == 0) {
@@ -2291,7 +2291,56 @@ void func_80026158(void) {
     }
 }
 
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_80026230);
+extern s16 D_800B5F1C;
+extern s16 D_800B5F6C;
+extern s16 D_800B60B4;
+extern s16 D_800B60C4;
+extern s16 D_800B60CC;
+extern s16 D_800B60D4;
+extern s16 D_800B62AC;
+extern s16 D_800B66A4;
+extern s16 D_8009178C[];
+extern s32 GetRCnt(s32 spec);
+void func_80074244(void);
+
+void func_80026230(void) {
+    s32 v;
+
+    D_800B5F1C--;
+    if (D_800B61FC != D_800B66B4) {
+        D_800B61FC = D_800B66B4;
+        D_800B61B4++;
+    }
+    if (D_800B6614->unk178A != 0) {
+        v = D_80094174[(D_800B5F64 << 10) & 0xFFF] * D_800B5732 >> 24;
+        D_800915F4[D_800B61FC].ofs[0] = v + 4;
+        v = D_80094174[(D_800B5F64 * 1324) & 0xFFF] * D_800B5732 >> 25;
+        D_800915F4[D_800B61FC].ofs[1] = v + 8;
+        PutDispEnv(&D_800915F4[D_800B61FC]);
+    } else {
+        v = D_80094174[(D_800B5F64 << 10) & 0xFFF] * D_800B5732 >> 24;
+        D_8009166C[D_800B61FC].ofs[0] = v + 4;
+        v = D_80094174[(D_800B5F64 * 1324) & 0xFFF] * D_800B5732 >> 25;
+        D_8009166C[D_800B61FC].ofs[1] = v + 18;
+        PutDispEnv(&D_8009166C[D_800B61FC]);
+    }
+    D_800B5F8C++;
+    if (*(u16 *)&D_800B6484 == 0) {
+        D_800B5732 = func_8002881C(D_800B5732, 0, 0x200);
+        D_800B5F64++;
+    }
+    D_800B5F6C = 0;
+    D_800B60B4 = (D_800B5F64 >> 2) & 1;
+    D_800B60CC = (D_800B5F64 >> 3) & 3;
+    D_800B60C4 = (D_800B5F64 >> 2) % 3;
+    D_800B60D4 = (D_800B5F64 >> 2) % 5;
+    D_800B62AC = D_8009178C[(D_800B5F64 >> 2) % 6] * 40;
+    D_800B5F0C += GetRCnt(0xF2000000);
+    D_800BA1E8[D_800B5F0C & 7] ^= 0x28;
+    D_800B66A4 = 0x1F - ((D_800B5F64 >> 1) & 0x1F);
+    func_80074244();
+    func_800266C8();
+}
 
 extern s16 D_800B624C;
 
