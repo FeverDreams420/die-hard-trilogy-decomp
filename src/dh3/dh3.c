@@ -91,7 +91,7 @@ void func_8001E470(void) {
     StartPAD();
     D_800B5FFC = 3;
     D_800B61C4 = -1;
-    D_800B65CC = func_80074910(6);
+    D_800B65CC = randRange(6);
     D_800B5728 = 0;
     D_800B6554 = 0;
     D_800B634C = D_800B6614->maps[D_800B6614->unk1780][0x19] + 3;
@@ -344,7 +344,7 @@ s16 func_8001EECC(s16 id, Unk8001EECC *p, s16 i) {
             D_800B6594.vz = z0;
             D_800B66BC.vx = x1;
             D_800B66BC.vz = z1;
-            dist = func_800284CC(&D_800B6594, &D_800B66BC);
+            dist = angleXZ(&D_800B6594, &D_800B66BC);
             diff = (s32)(((u16)p->rot.vy - dist) << 20) >> 20;
             if (i == 0 || i == 3) {
                 turn = 0x80;
@@ -411,12 +411,12 @@ extern long StartRCnt(unsigned long spec);
 extern long D_800B617C;
 extern s16 D_800B6514;
 
-void func_80026230();
+void vblankHandler();
 
-void func_8001F39C(void) {
+void openVblankEvent(void) {
     if (D_800B6514 == 0) {
         func_8007F2B4();
-        D_800B617C = OpenEvent(0xF2000003, 2, 0x1000, func_80026230);
+        D_800B617C = OpenEvent(0xF2000003, 2, 0x1000, vblankHandler);
         EnableEvent(D_800B617C);
         SetRCnt(0xF2000003, 1, 0x1000);
         StartRCnt(0xF2000003);
@@ -428,7 +428,7 @@ void func_8001F39C(void) {
     }
 }
 
-void func_8001F444(void) {
+void closeVblankEvent(void) {
     if (D_800B6514 != 0) {
         func_8007F2B4();
         CloseEvent(D_800B617C);
@@ -471,7 +471,7 @@ extern u16 D_80087AC8[];
 void func_8001F55C(void) {
     s32 cellX = D_801981F4.vx >> 12;
     s32 cellZ = D_801981F4.vz >> 12;
-    s16 count = func_80071B7C(0, 7, D_800B61A4->unk6);
+    s16 count = lerp12(0, 7, D_800B61A4->unk6);
     s16 i;
     s16 lo;
     s16 hi;
@@ -1058,7 +1058,7 @@ s16 func_800210B8(void *a, VECTOR *pos, s16 *rot) {
         if (rot[2] != 0) {
             rotMatrixYZX((SVECTOR *)rot, &D_8018CB20);
         } else {
-            r.vy = (-func_80028648(&D_801981F4, pos) - D_800B6126) & 0xFFF;
+            r.vy = (-angleXZ32(&D_801981F4, pos) - D_800B6126) & 0xFFF;
             if (r.vy > 0x800) {
                 if (r.vy > 0x900) {
                     r.vy = 0x900;
@@ -1278,8 +1278,8 @@ void func_80021AFC(void *p) {
         D_800B5730 = 0x5578;
         return;
     }
-    c = func_80071B7C(200, 0, h * 2);
-    scale = func_80071B7C(0x10CC, 0x400, h * 2);
+    c = lerp12(200, 0, h * 2);
+    scale = lerp12(0x10CC, 0x400, h * 2);
     b.vx = b.vx * scale >> 12;
     b.vz = b.vz * scale >> 12;
     v[3].vx = v[2].vx = -b.vx;
@@ -1353,8 +1353,8 @@ void func_80021FC4(void) {
     p->rot.vy += D_800B56A2 * 3;
     D_801981F4.vy = (s16)func_80028BF0(&D_801981F4) + p->unk72;
     p->unk72 = stepTowards(p->unk72, 0x200, D_800B56A2 * 10);
-    func_8002924C(&v, &D_801981F4, &D_800B6124);
-    func_800221C8();
+    lookAtAngles32(&v, &D_801981F4, &D_800B6124);
+    updateViewMatrix();
     func_8001F86C();
 }
 
@@ -1387,7 +1387,7 @@ void func_800220D0(void) {
     p->unk6A = 0x20;
     p->unk1C = 0;
     p->unk20 = 0;
-    p->unk1E = func_80074910(0x1000);
+    p->unk1E = randRange(0x1000);
     p->unk70 = 0;
     p->unk72 = 0x3FF;
     p->unk24 = 0;
@@ -1407,10 +1407,10 @@ void func_80022160(void) {
     D_800B6124.vx = 0;
     D_800B6124.vy = 0;
     D_800B6124.vz = 0;
-    func_800221C8();
+    updateViewMatrix();
 }
 
-void func_800221C8(void) {
+void updateViewMatrix(void) {
     u8 unused[32];
 
     D_800B6574.vx = -D_801981F4.vx;
@@ -1443,15 +1443,15 @@ void func_80022360(void) {
     if ((D_800B604C->args[0] += D_800B56A2) >= 0x79) {
         D_801F80B0[0]->func = func_80023310;
     } else {
-        func_8002924C(&D_800B659C->pos, pos, &D_800B6124);
+        lookAtAngles32(&D_800B659C->pos, pos, &D_800B6124);
         D_801981F4.vx = pos->vx;
         D_801981F4.vy = pos->vy;
         D_801981F4.vz = pos->vz;
-        func_800221C8();
+        updateViewMatrix();
         func_8001F86C();
         D_800B659C->unk196 = -1;
     }
-    if (func_80028A48(&D_800B659C->pos, &D_801981F4) < 0x100) {
+    if (distanceXZ32(&D_800B659C->pos, &D_801981F4) < 0x100) {
         D_800B604C->args[0] = 200;
     }
 }
@@ -1486,9 +1486,9 @@ void func_800224B4(void) {
         return;
     }
     v->rot.vy += D_800B56A2 * 16;
-    func_8002924C(&D_800B659C->pos, &D_801981F4, &D_800B6124);
+    lookAtAngles32(&D_800B659C->pos, &D_801981F4, &D_800B6124);
     D_800B659C->unk196 = -1;
-    func_800221C8();
+    updateViewMatrix();
     func_8001F86C();
     if ((D_800B604C->args[0] += D_800B56A2) >= 0x47) {
         D_800B604C->func = func_80022360;
@@ -1515,12 +1515,12 @@ void func_80022604(void) {
         D_801981F4.vy = p->pos.vy + 0x200;
         D_801981F4.vx = p->pos.vx + 0x100;
         D_801981F4.vz = p->pos.vz - 0x800;
-        func_8002924C(&p->pos, &D_801981F4, &D_800B6124);
+        lookAtAngles32(&p->pos, &D_801981F4, &D_800B6124);
     }
     if (D_801F80B0[3] != NULL) {
         ((Unk80022604_Obj *)D_801F80B0[3]->vals)->unk196 = -1;
     }
-    func_800221C8();
+    updateViewMatrix();
     func_8001F86C();
 }
 
@@ -1545,9 +1545,9 @@ void func_800226B4(void) {
     v.vy = 0x140;
     func_80028310(&p->rot, &v, &t->pos, &D_801981F4);
     p->rot.vy += D_800B56A2 * 16;
-    func_8002924C(&t->pos, &D_801981F4, &D_800B6124);
+    lookAtAngles32(&t->pos, &D_801981F4, &D_800B6124);
     D_800B659C->unk196 = -1;
-    func_800221C8();
+    updateViewMatrix();
     func_8001F86C();
 }
 
@@ -1573,7 +1573,7 @@ void func_8002276C(void) {
     D_800B6594.vy = *(s16 *)((u8 *)D_800B659C + 0x1E2);
     D_800B6594.vz = 0;
     func_80028310(&D_800B6594, &v, &D_800B659C->pos, &a);
-    v.vx = func_80074910(0x1000) - 0x800;
+    v.vx = randRange(0x1000) - 0x800;
     func_80028310(&D_800B6594, &v, &D_800B659C->pos, &b);
     a.vy = (s16)func_80028BF0(&a) + 0x80;
     b.vy = (s16)func_80028BF0(&b) + 0x80;
@@ -1618,9 +1618,9 @@ void func_800229C4(Unk800229C4 *v, Unk800B659C *t) {
         v->pos.vy = D_800915D4.vy;
         v->pos.vz = D_800915D4.vz;
     }
-    func_8002924C(&t->pos, &v->pos, &v->rot);
+    lookAtAngles32(&t->pos, &v->pos, &v->rot);
     t->pos.vy -= 200;
-    a = func_80028648(&t->pos, &v->pos) & 0xFFF;
+    a = angleXZ32(&t->pos, &v->pos) & 0xFFF;
     if (a != -1) {
         v->rot.vy = -a;
     }
@@ -1681,7 +1681,7 @@ extern s16 D_800B66DC;
 extern s32 D_801F80E4;
 void func_8001F9C0(void);
 void func_8001F86C(void);
-void func_8006DE64(void);
+void scoreTask(void);
 
 void func_80022C50(void) {
     Unk80022C50_T *t = (Unk80022C50_T *)((struct Task *)D_801F80E4)->vals;
@@ -1708,7 +1708,7 @@ void func_80022C50(void) {
         D_800B6124.vx = -0x400;
         D_800B6124.vz = 0;
         D_800B6124.vy = -D_800B659C->unk22;
-        func_800221C8();
+        updateViewMatrix();
         func_8001F9C0();
         return;
     }
@@ -1728,12 +1728,12 @@ void func_80022C50(void) {
             if (func_80022B38(&v->pos, &D_800B659C->pos)) {
                 break;
             }
-            D_800B5FE4 = func_80074910(0x1000);
+            D_800B5FE4 = randRange(0x1000);
             if (n == 0) {
                 D_800B61A4->unk0 = 5;
             }
         } while (n--);
-        func_8002924C(&t->pos, &v->pos, &v->rot);
+        lookAtAngles32(&t->pos, &v->pos, &v->rot);
         if (*(volatile s32 *)&D_800B6228 & D_800972F4[3]) {
             c.vz += 0x10;
         }
@@ -1771,7 +1771,7 @@ void func_80022C50(void) {
         D_800B6594.vy = v->unk78;
         D_800B6594.vz = 0;
         func_80028310(&D_800B6594, &b, &t->pos, &v->pos);
-        func_8002924C(&t->pos, &v->pos, &v->rot);
+        lookAtAngles32(&t->pos, &v->pos, &v->rot);
         D_800B60A4 = v->rot.vy;
     } else if (D_800B61A4->unk0 == 5) {
         t->unk196 = 0;
@@ -1793,10 +1793,10 @@ void func_80022C50(void) {
     D_800B6124.vx = v->rot.vx;
     D_800B6124.vy = v->rot.vy;
     D_800B6124.vz = v->rot.vz;
-    func_800221C8();
+    updateViewMatrix();
     if (D_800B613C != 5) {
         func_8001F86C();
-        func_8006DE64();
+        scoreTask();
     }
 }
 
@@ -1837,7 +1837,7 @@ void func_800231EC(void) {
             if (D_800B6614->unk178A != 0) {
                 y = 0xD0;
             }
-            func_800758C0(0xF0, y, func_80077DC8(D_800915D0[D_800B61A4->unk0]), 0x708, 0x320, D_800B56D4, D_800B56D4);
+            drawText(0xF0, y, func_80077DC8(D_800915D0[D_800B61A4->unk0]), 0x708, 0x320, D_800B56D4, D_800B56D4);
         }
         if (D_800972FC & ((volatile s32 *)D_800B64FC)[0]) {
             func_800231A8();
@@ -1875,7 +1875,7 @@ void func_80023310(void) {
     d->unk18 = func_80022C50;
     d->unk66 = 0;
     func_800231EC();
-    func_800221C8();
+    updateViewMatrix();
     D_800B604C->func = func_800231EC;
 }
 
@@ -1931,10 +1931,10 @@ void func_80023374(void) {
     D_801F76D0.vx = t->pos.vx;
     D_801F76D0.vy = t->pos.vy;
     D_801F76D0.vz = t->pos.vz;
-    func_8002924C(&D_801F76D0, &D_801981F4, &D_800B6124);
-    func_800221C8();
+    lookAtAngles32(&D_801F76D0, &D_801981F4, &D_800B6124);
+    updateViewMatrix();
     func_8001F86C();
-    func_8006DE64();
+    scoreTask();
 }
 
 typedef struct {
@@ -1970,7 +1970,7 @@ typedef struct {
 
 extern s16 D_800B631C;
 
-s16 func_80074910(s32);
+s16 randRange(s32);
 void func_8002391C(void);
 
 void func_80023694(void) {
@@ -2010,9 +2010,9 @@ void func_80023694(void) {
     p->unkAE = 0;
     p->unkAC = 0x400;
     D_801981F4.vy = t->pos.vy + 0x100;
-    p->unk98.vx = func_80074910(0xFFF);
-    p->unk98.vy = func_80074910(0xFFF);
-    p->unk98.vz = func_80074910(0xFFF);
+    p->unk98.vx = randRange(0xFFF);
+    p->unk98.vy = randRange(0xFFF);
+    p->unk98.vz = randRange(0xFFF);
     p->unkA0 = 0;
     p->unk98.pad = 0;
     p->unkA8 = ((s16)func_80028BF0(&t->pos) + 400) << 8;
@@ -2105,7 +2105,7 @@ void func_8002391C(void) {
     D_801F76D0.vx = p->unk68.vx >> 8;
     D_801F76D0.vy = p->unk68.vy >> 8;
     D_801F76D0.vz = p->unk68.vz >> 8;
-    if (func_80028A48(&t->pos, &D_801F76D0) < 2400 && D_800B631C == 0) {
+    if (distanceXZ32(&t->pos, &D_801F76D0) < 2400 && D_800B631C == 0) {
         p->unkA0 = -1;
     }
     if (p->unk68.vy == p->unkA8 && p->unk98.pad == 0 && p->unk88.vz == 0) {
@@ -2129,9 +2129,9 @@ void func_8002391C(void) {
             p->unk90.vx = stepTowards(p->unk90.vx, D_800B6594.vx, 0x300);
             p->unk68.vx += p->unk90.vx * 2;
             p->unk68.vz += p->unk90.vz * 2;
-            if (hidden && func_80028A48(&pos, &D_801981F4) > 0x2000) {
+            if (hidden && distanceXZ32(&pos, &D_801981F4) > 0x2000) {
                 func_80054CE4(p->unkBA);
-                func_800728A4();
+                removeCurrentTask();
                 return;
             }
         }
@@ -2158,7 +2158,7 @@ void func_8002391C(void) {
     if (D_800B56AA != 0 && p->unk98.pad == 0) {
         func_80054CE4(p->unkBA);
         func_80024088();
-        func_800728A4();
+        removeCurrentTask();
     }
 }
 
@@ -2179,7 +2179,7 @@ void func_80024088(void);
 void func_80024100(void) {
     if (func_8004C998() != 0 || D_800B56AA != 0) {
         func_80024088();
-        func_800728A4();
+        removeCurrentTask();
     }
 }
 
@@ -2254,14 +2254,14 @@ void func_80024150(void) {
     func_80028310(&p->rot, &b, &p->v80, &p->vC0[1]);
     func_80028310(&p->rot, &a, &p->v90, &p->v198[0]);
     func_80028310(&p->rot, &b, &p->v90, &p->v198[1]);
-    p->unk108[0].vy = func_80028648(&p->v198[0], &p->vC0[0]);
-    p->unk108[1].vy = func_80028648(&p->v198[1], &p->vC0[1]);
+    p->unk108[0].vy = angleXZ32(&p->v198[0], &p->vC0[0]);
+    p->unk108[1].vy = angleXZ32(&p->v198[1], &p->vC0[1]);
     p->unk190 = 0x78;
     i = 1;
     do {
-        func_80048B74(p->anim[i]);
-        func_80048C14(p->anim[i], 0, 0, 0x54, 4);
-        func_80048830(p->anim[i], i);
+        initAnim(p->anim[i]);
+        setAnim(p->anim[i], 0, 0, 0x54, 4);
+        setAnimLook(p->anim[i], i);
     } while (i--);
     D_801F80B0[0]->func = func_8004C828;
     r->unk6A = 0x20;
@@ -2270,7 +2270,7 @@ void func_80024150(void) {
     r->unk90 = D_800B659C->pos.vz;
     r->unk1C = 0;
     r->unk20 = 0;
-    r->unk1E = func_80028648(&p->v90, &p->v80);
+    r->unk1E = angleXZ32(&p->v90, &p->v80);
     r->unk24 = 0;
     r->unk26 = 0;
     r->unk28 = -0x400;
@@ -2601,7 +2601,7 @@ void func_80024B5C(void) {
             D_800B61B4 = 0;
         } else {
             D_800B66B4 = next;
-            func_80026230();
+            vblankHandler();
         }
         if (D_800B6694 == 0 && D_800B5DFC != 3) {
             if (D_800B5FB4 == 2) {
@@ -2881,7 +2881,7 @@ void func_80025764(void) {
         D_800B62F4 = 0;
         DrawSync(0);
         VSync(0);
-        func_8001F39C();
+        openVblankEvent();
         D_800B5728 = 0;
         func_80026158();
         func_80072374(fadeInInitTask, 0x58);
@@ -2891,7 +2891,7 @@ void func_80025764(void) {
             D_800B604C->func = func_80070EBC;
         } else {
             func_8004FFE4(D_800B6504);
-            func_8001F39C();
+            openVblankEvent();
             D_800B604C->func = func_80025158;
         }
     }
@@ -2908,7 +2908,7 @@ void func_800258A4(void) {
         D_800B5D0C = 2;
         func_80026710(2);
         DrawSync(0);
-        func_8001F444();
+        closeVblankEvent();
         StopPAD();
         removeTasksByFlags(1);
         func_80073158();
@@ -2922,7 +2922,7 @@ extern char D_800B568C[];
 extern void stopMovie(void);
 extern void StopPAD(void);
 extern char *func_80077DC8(char *);
-extern s16 func_800758C0(s32 x, s32 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
+extern s16 drawText(s32 x, s32 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
 
 void func_8002593C(void) {
     RECT r = D_800B5570;
@@ -2933,7 +2933,7 @@ void func_8002593C(void) {
         if (D_800B658C != 0) {
             stopMovie();
         }
-        func_8001F444();
+        closeVblankEvent();
         DrawSync(0);
         VSync(0);
         ResetGraph(3);
@@ -2948,7 +2948,7 @@ void func_8002593C(void) {
             func_80078304(1);
         }
     } else {
-        func_800758C0(160, 120, func_80077DC8(D_800B568C), 0x800, 0x400, D_800B56D0, D_800B56EC);
+        drawText(160, 120, func_80077DC8(D_800B568C), 0x800, 0x400, D_800B56D0, D_800B56EC);
     }
 }
 
@@ -2960,7 +2960,7 @@ void func_80025A98(void) {
 
     if (D_800B5D4C == 2) {
         D_800B5D0C = 2;
-        func_80077E44();
+        resetCdDrive();
         CdControlB(8, 0, 0);
         i = 0x13;
         do {
@@ -2994,8 +2994,8 @@ void func_80025B8C(void) {
     func_80024B5C();
     func_800266C8();
     func_80068DFC();
-    func_800758C0(160, 120, func_80077DC8(D_800B568C), 0x800, 0x400, D_800B56D0, D_800B56D8);
-    func_8007633C(160, 160, 100 - D_800B5CD8 / 10, 0x800, 0x400, D_800B56D0, D_800B56D8);
+    drawText(160, 120, func_80077DC8(D_800B568C), 0x800, 0x400, D_800B56D0, D_800B56D8);
+    drawNumber(160, 160, 100 - D_800B5CD8 / 10, 0x800, 0x400, D_800B56D0, D_800B56D8);
     D_800B5CD8 = stepTowards(D_800B5CD8, 1000, 2);
     if (D_800B5CD8 < D_800B5EA4 * 10) {
         D_800B5CD8 = stepTowards(D_800B5CD8, D_800B5EA4 * 10, 20);
@@ -3013,7 +3013,7 @@ void func_80025B8C(void) {
         func_8004FFE4(D_800B6504);
         D_800B5F34 = D_80091708;
         runTask(func_80072374(fadeInInitTask, 0x58));
-        func_8001F39C();
+        openVblankEvent();
         func_80026710(10);
         D_800B604C->func = func_80025158;
     }
@@ -3074,7 +3074,7 @@ void func_80025E50(void) {
         D_800B647C = 90;
     }
     DrawSync(0);
-    func_8001F444();
+    closeVblankEvent();
     ResetGraph(3);
     removeTasksByFlags(1);
     D_800B6484 = 0;
@@ -3118,7 +3118,7 @@ void func_80025E50(void) {
     D_801F80AC[0] = D_800B604C;
 }
 
-void func_80065C54(void);
+void resultsInitTask(void);
 void func_80025764(void);
 
 void func_80026158(void) {
@@ -3127,10 +3127,10 @@ void func_80026158(void) {
         D_800B66DC = D_800B6504;
         D_800B5D5C = 7;
         func_80072374(func_8005CF28, 0x10)->flags = 0;
-        func_80072374(func_80065C54, 1000);
+        func_80072374(resultsInitTask, 1000);
         D_800B604C->func = func_80025764;
     } else if (D_800B5FB4 == 2) {
-        func_80072374(func_80065C54, 1000);
+        func_80072374(resultsInitTask, 1000);
         D_800B604C->func = func_80025764;
     } else {
         D_800B604C->func = func_80025158;
@@ -3149,7 +3149,7 @@ extern s16 D_8009178C[];
 extern s32 GetRCnt(s32 spec);
 void func_80074244(void);
 
-void func_80026230(void) {
+void vblankHandler(void) {
     s32 v;
 
     D_800B5F1C--;
@@ -3489,7 +3489,7 @@ void func_80026D44(Unk80026D44 *p) {
     }
     if (moved && p == (Unk80026D44 *)D_800B659C) {
         p->unk15E++;
-        if (func_80074910(3)) {
+        if (randRange(3)) {
             func_800672BC();
         }
     }
@@ -3657,9 +3657,9 @@ void func_80027794(Unk80027794 *p) {
         if (d > 0x80 && ABS(D_801F76D0.vz) < 0x200) {
             t = (d - 0x80) * 4;
             if (D_800B66DC == 4 || D_800B66DC == 10) {
-                r = func_80071B7C(0, 0x200, t);
+                r = lerp12(0, 0x200, t);
             } else {
-                r = func_80071B7C(0, 0x100, t);
+                r = lerp12(0, 0x100, t);
             }
             if (p->unkAC & 0x800) {
                 D_800B5588.vz = -r;
@@ -3674,7 +3674,7 @@ void func_80027794(Unk80027794 *p) {
                 if (t > 0x1000) {
                     t = 0x1000;
                 }
-                r = func_80071B7C(0, 0x180, t);
+                r = lerp12(0, 0x180, t);
                 if (p->unkB0 & 0x800) {
                     D_800B5588.vx = r;
                 } else {

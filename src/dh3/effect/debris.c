@@ -7,7 +7,7 @@
 #include "dh3/gfx/flat_poly.h"
 #include "dh3/gfx/transform.h"
 
-s16 func_80074910(s32);
+s16 randRange(s32);
 
 int stretchY(int a, int b, int c) {
     int t;
@@ -124,7 +124,7 @@ void func_800600A0(void) {
     D_800B63AC = p;
     PopMatrix();
     if (done) {
-        func_800728A4();
+        removeCurrentTask();
     }
 }
 
@@ -154,7 +154,7 @@ void func_800606D8(VECTOR *pos) {
     s16 r;
     s16 ang;
 
-    task = func_800724C4(func_800600A0, 3, 0x174);
+    task = createTask(func_800600A0, 3, 0x174);
     if (task == NULL) {
         return;
     }
@@ -165,38 +165,38 @@ void func_800606D8(VECTOR *pos) {
     i = 11;
     do {
         if (i < 4) {
-            t = func_80074910(0x400);
+            t = randRange(0x400);
         } else {
-            t = func_80074910(3000) + 0x400;
+            t = randRange(3000) + 0x400;
         }
         ang = i * 0x155;
-        r = func_80071B7C(0, 600, t);
-        d->unkA4[i] = func_80071B7C(0x1000, 0x1000, t);
+        r = lerp12(0, 600, t);
+        d->unkA4[i] = lerp12(0x1000, 0x1000, t);
         if (t < 0x800) {
-            d->unk74[i] = func_80071B7C(60, 200, t);
+            d->unk74[i] = lerp12(60, 200, t);
             d->unk14C[i] = 0;
-            d->unkD4[i] = func_80071B7C(1000, 800, t) * 2;
-            d->unk104[i] = func_80074910(8) + 16;
+            d->unkD4[i] = lerp12(1000, 800, t) * 2;
+            d->unk104[i] = randRange(8) + 16;
             d->unk164[i] = 0xFF;
             d->pos[i].vy = pos->vy;
         } else {
-            d->unk74[i] = func_80071B7C(300, 300, t);
+            d->unk74[i] = lerp12(300, 300, t);
             d->unkA4[i] = 0x800;
-            d->unkD4[i] = func_80071B7C(4, 8, t) * 2;
-            d->unk14C[i] = func_80071B7C(0x12, 0x18, t) * 2;
-            d->unk104[i] = func_80074910(8) + 32;
+            d->unkD4[i] = lerp12(4, 8, t) * 2;
+            d->unk14C[i] = lerp12(0x12, 0x18, t) * 2;
+            d->unk104[i] = randRange(8) + 32;
             d->unk164[i] = 0;
             d->pos[i].vy = pos->vy + 220;
         }
-        d->unk11C[i] = func_80071B7C(0x50, 0x50, t);
+        d->unk11C[i] = lerp12(0x50, 0x50, t);
         d->base.vx = pos->vx;
         d->base.vy = pos->vy;
         d->base.vz = pos->vz;
         d->pos[i].vx = (D_80094174[ang] * r) >> 12;
         d->pos[i].vz = (D_80094174[(ang + 0x400) & 0xFFF] * r) >> 12;
         d->pos[i].vy = 0;
-        d->unkEC[i] = func_80074910(800) + 100;
-        if ((s16)func_80074910(2)) {
+        d->unkEC[i] = randRange(800) + 100;
+        if ((s16)randRange(2)) {
             d->unk104[i] = -d->unk104[i];
         }
     } while (i--);

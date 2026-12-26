@@ -13,7 +13,7 @@
 #include "dh3/level/level_setup.h"
 #include "dh3/ui/results.h"
 
-s16 func_80074910(s32);
+s16 randRange(s32);
 
 void func_8005CD78(void) {
     D_800B6674 = 3;
@@ -90,13 +90,13 @@ void func_8005CF28(void) {
     p->unk0 = 0;
     p->unkC = 0;
     if (D_800B65CC == 1 && D_800B640C == 0) {
-        D_800B65CC = (D_800B65CC + (s16)func_80074910(2) + 1) % 5;
+        D_800B65CC = (D_800B65CC + (s16)randRange(2) + 1) % 5;
     }
     if (D_800936C4[D_800B640C].unkA != 0) {
         D_800B65CC = 5;
     }
     func_80071F48(D_800B6464, D_800B65CC + 12);
-    n = (D_800B65CC + (s16)func_80074910(2) + 1) % 5;
+    n = (D_800B65CC + (s16)randRange(2) + 1) % 5;
     D_800B5EB4 = 0;
     D_800B657C = func_8005CDB0;
     D_800B604C->func = loadFileTask;

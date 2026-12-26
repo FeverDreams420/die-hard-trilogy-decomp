@@ -52,7 +52,7 @@ typedef struct {
 extern void stopMovie(void);
 extern s16 D_800B62FC;
 
-s16 func_80077164(Unk8005231C *movie) {
+s16 startMovieCd(Unk8005231C *movie) {
     s16 fail = -1;
     s16 i = 59;
 
@@ -64,7 +64,7 @@ s16 func_80077164(Unk8005231C *movie) {
     } while (i--);
 
     if (fail) {
-        func_80077E44();
+        resetCdDrive();
         i = 59;
         do {
             if (CdControl(0x15, movie->loc, 0) != 0) {
@@ -90,13 +90,13 @@ s16 func_80077164(Unk8005231C *movie) {
     if (fail) {
     fail:
         stopMovie();
-        func_80077E44();
+        resetCdDrive();
         return 0;
     }
     return -1;
 }
 
-extern s16 func_80077164(Unk8005231C *movie);
+extern s16 startMovieCd(Unk8005231C *movie);
 
 s16 startMovieStream(void (*outFunc)(), void (*endFunc)(), Unk8005231C *movie) {
     movie->unk4C = 0;
@@ -105,7 +105,7 @@ s16 startMovieStream(void (*outFunc)(), void (*endFunc)(), Unk8005231C *movie) {
     DecDCToutCallback(outFunc);
     StSetRing(movie->ring, 0x23);
     StSetStream(movie->info->mode, movie->info->start, movie->info->end, 0, endFunc);
-    return func_80077164(movie);
+    return startMovieCd(movie);
 }
 
 typedef struct {
@@ -312,10 +312,10 @@ extern s16 D_800B5F54;
 extern RECT D_800B5A8C;
 extern Unk8005231C_Info D_8009DC7C[];
 extern u32 *func_80077128(u32 *a, s32 b);
-extern struct Task *func_800724C4(void (*fn)(), s16 flags, s16 size);
+extern struct Task *createTask(void (*fn)(), s16 flags, s16 size);
 extern s32 decodeMovieFrame(Unk800527E8 *dec);
 void stopMovie(void);
-void func_80077BB4(void);
+void movieTask(void);
 
 void func_80077878(s16 id, u32 *image) {
     RECT rect = D_800B5A8C;
@@ -324,7 +324,7 @@ void func_80077878(s16 id, u32 *image) {
     s16 i;
 
     D_800B62FC = 0;
-    movie = (Unk8005231C *)func_800724C4(func_80077BB4, 1, 0x84);
+    movie = (Unk8005231C *)createTask(movieTask, 1, 0x84);
     if (movie == NULL) {
         return;
     }
@@ -403,7 +403,7 @@ extern void waitMovieFrame(void);
 extern struct Task *D_800B604C;
 extern s16 D_800B658C;
 
-void func_80077BB4(void) {
+void movieTask(void) {
     Unk8005231C *movie = (Unk8005231C *)D_800B604C->vals;
     RECT rect = D_800B5A8C;
     u8 param[8];
@@ -420,7 +420,7 @@ void func_80077BB4(void) {
             DecDCTout(movie->imgbuf[movie->unk74], ((movie->slice.w - 1) / 16 + 1) * (((movie->slice.h - 1) / 16 + 1) << 8) >> 1);
             if (decodeMovieFrame((Unk800527E8 *)movie) == -1) {
                 stopMovie();
-                func_80077E44();
+                resetCdDrive();
             } else {
                 waitMovieFrame();
                 movie->unk3C = 0;
@@ -437,7 +437,7 @@ void func_80077BB4(void) {
         }
         D_800B658C = 0;
     }
-    func_800728A4();
+    removeCurrentTask();
 }
 
 u8 *func_80077D64(u8 *s) {

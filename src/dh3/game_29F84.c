@@ -30,7 +30,7 @@ extern VECTOR D_801F76D0;
 extern s16 D_800B613C;
 extern s16 D_800B66DC;
 void func_80023310(void);
-s16 func_80074910(s32);
+s16 randRange(s32);
 extern s16 D_80094174[];
 extern s16 D_800B5DE4;
 extern s16 D_800B5DEC;
@@ -226,7 +226,7 @@ s16 func_8002A340(void) {
         }
         if (h >= p->unk104[i]) {
             if (p->unk14C >= 9) {
-                func_80068200(func_80074910(2) + 10, &p->pos);
+                func_80068200(randRange(2) + 10, &p->pos);
             }
             p->unk14C = 0;
             p->unkF4[i] = (p->unk104[i] - h) >> 1;
@@ -258,14 +258,14 @@ s16 func_8002A340(void) {
     D_800B66C4.vx = (c->v[1].vz - c->v[0].vz) << 4;
     D_800B66C4.vy = 0;
     D_800B66C4.vz = (p->unk64[1].vy - p->unk64[0].vy) << 4;
-    a = func_800284CC(&D_800B66C4, &D_800B5A74);
+    a = angleXZ(&D_800B66C4, &D_800B5A74);
     if (a != -1) {
         p->unkAC.vx = (0x400 - a) & 0xFFF;
     }
     D_800B66C4.vz = (c->v[0].vx - c->v[2].vx) << 4;
     D_800B66C4.vy = 0;
     D_800B66C4.vx = (p->unk64[2].vy - p->unk64[1].vy) << 4;
-    a = func_800284CC(&D_800B66C4, &D_800B5A74);
+    a = angleXZ(&D_800B66C4, &D_800B5A74);
     if (a != -1) {
         p->unkAC.vz = (a + 0x800) & 0xFFF;
     }
@@ -387,8 +387,8 @@ void func_8002AA48(s16 idx) {
         p->unk12C[idx].vz -= dz * 32;
         while (n--) {
             if (dx * v->vx > 0 && dz * v->vz > 0) {
-                rot.vy = func_80074910(60) - 30;
-                rot.vx = func_80074910(32) - 16;
+                rot.vy = randRange(60) - 30;
+                rot.vx = randRange(32) - 16;
                 rot.vz = 0;
                 rotMatrixXYZ(&rot, &D_801FA428);
                 ApplyMatrix(&D_801FA428, v, &D_801F76D0);
@@ -450,7 +450,7 @@ s16 func_8002AD34(s32 x, s32 z) {
     while (i--) {
         if (D_801F7724[i].x0 < x && x < D_801F7724[i].x1 && D_801F7724[i].z0 < z && z < D_801F7724[i].z1) {
             if (D_800B571A != 0) {
-                func_8007633C(0x122, 0x28, i, 0x7D0, 0x7D0, D_800B56D4, D_800B56D4);
+                drawNumber(0x122, 0x28, i, 0x7D0, 0x7D0, D_800B56D4, D_800B56D4);
             }
             return 1;
         }
@@ -459,7 +459,7 @@ s16 func_8002AD34(s32 x, s32 z) {
     while (i--) {
         if (D_8018C780[i].x0 < x && x < D_8018C780[i].x1 && D_8018C780[i].z0 < z && z < D_8018C780[i].z1) {
             if (D_800B571A != 0) {
-                func_8007633C(0x122, 0x28, i, 0x7D0, 0x7D0, D_800B56D4, D_800B56D4);
+                drawNumber(0x122, 0x28, i, 0x7D0, 0x7D0, D_800B56D4, D_800B56D4);
             }
             return 2;
         }
@@ -527,7 +527,7 @@ void func_8002B08C(void) {
     p->unk24 = 0;
     v.vx = p->pos.vx;
     v.vz = p->pos.vz;
-    v.vy = func_80071B7C(p->pos.vy + 0x800, p->pos.vy, p->unk170);
+    v.vy = lerp12(p->pos.vy + 0x800, p->pos.vy, p->unk170);
     func_8002AC94((Unk8002AC94 *)p, (D_80097304[2] & D_800B6224[0]) || (D_80097304[0] & D_800B6224[0]));
     func_8006A7A4(&v);
     if (func_800210B8(D_800B8730, &p->pos, &p->unk20)) {
@@ -543,7 +543,7 @@ void func_8002B08C(void) {
     p->pos.vx = p->unk50.vx >> 5;
     p->pos.vz = p->unk50.vz >> 5;
     p->unk170 = stepTowards(p->unk170, 0, D_800B56A2 << 6);
-    func_8002AF48(func_80071B7C(4, 2, p->unk170));
+    func_8002AF48(lerp12(4, 2, p->unk170));
     p->unk196 = -1;
     p->unk1CC += D_800B56A2;
     if (p->unk1CC > 240 && D_800B61DC == 0) {
@@ -614,7 +614,7 @@ void func_8002B404(s16 y, s16 value) {
     SetTile(t);
     AddPrim(D_800B62CC, t++);
     D_800B63AC = t;
-    func_8007633C(0xD6, y + 6, value, 0x400, 0x200, D_800B56D0, D_800B56D4);
+    drawNumber(0xD6, y + 6, value, 0x400, 0x200, D_800B56D0, D_800B56D4);
 }
 
 typedef struct {
@@ -738,7 +738,7 @@ void func_8002B5A8(void) {
             t = p->unk124;
             if (t != 0) {
                 rot = t << 7;
-                size = func_80071B7C(0, 20, (t << 12) / 300);
+                size = lerp12(0, 20, (t << 12) / 300);
             } else {
                 rot = 0;
                 size = 20;
@@ -755,7 +755,7 @@ void func_8002B5A8(void) {
         }
         if (D_800B61AC != 0) {
             D_800B5A7C = 2;
-            func_8007633C(D_800B5788[0] + 0x1C, D_800B5788[1], D_800B61AC, 0x400, 0x400, D_800B56D8, D_800B56E8);
+            drawNumber(D_800B5788[0] + 0x1C, D_800B5788[1], D_800B61AC, 0x400, 0x400, D_800B56D8, D_800B56E8);
             if ((D_800972FE & *(volatile s32 *)D_800B64FC) && p->unk124 == 0) {
                 func_8004206C();
                 ((Unk8002B5A8 *)D_800B659C)->unk116 = 1;
@@ -799,9 +799,9 @@ void func_8002B5A8(void) {
     }
     func_8006D6A4();
     if (D_800B571A != 0) {
-        func_8007633C(100, 180, p->pos.vx / 4096, 0x400, 0x200, D_800B56D0, D_800B56D8);
-        func_8007633C(160, 180, p->pos.vz / 4096, 0x400, 0x200, D_800B56D0, D_800B56D8);
-        func_8007633C(220, 180, D_800B5718, 0x400, 0x200, D_800B56D4, D_800B56D8);
+        drawNumber(100, 180, p->pos.vx / 4096, 0x400, 0x200, D_800B56D0, D_800B56D8);
+        drawNumber(160, 180, p->pos.vz / 4096, 0x400, 0x200, D_800B56D0, D_800B56D8);
+        drawNumber(220, 180, D_800B5718, 0x400, 0x200, D_800B56D4, D_800B56D8);
     }
     if (p->unk124 != 0) {
         p->unk124 -= D_800B56A2;

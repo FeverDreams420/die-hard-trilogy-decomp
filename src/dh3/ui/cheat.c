@@ -10,7 +10,7 @@
 #include "dh3/level/level_end.h"
 #include "dh3/ui/text.h"
 
-s16 func_80074910(s32);
+s16 randRange(s32);
 
 u8 D_800B5A0C = 0;
 
@@ -23,7 +23,7 @@ void func_8006E2F4(void) {
     if (D_800B61A4->unk1A) {
         D_800B66DC = -1;
         D_800B6504 = D_800936DC;
-        func_800728A4();
+        removeCurrentTask();
         D_800B6554 = 3;
     }
 }
@@ -78,9 +78,9 @@ void func_8006E510(void) {
 }
 
 void func_8006E530(void) {
-    D_80091DE4[0].vx = func_80074910(0x2000) + 0x1000;
-    D_80091DE4[0].vy = func_80074910(0x3000);
-    D_80091DE4[0].vz = func_80074910(0x2000);
+    D_80091DE4[0].vx = randRange(0x2000) + 0x1000;
+    D_80091DE4[0].vy = randRange(0x3000);
+    D_80091DE4[0].vz = randRange(0x2000);
 }
 
 void func_8006E57C(void) {
@@ -131,7 +131,7 @@ typedef struct {
 extern Unk80093A14 D_80093A14[];
 extern u16 D_800972F6;
 
-s32 func_8006E6F8(void) {
+s32 readCheatKeys(void) {
     s16 pad = D_800B6284[0];
     s16 hit = 0;
     s16 i, j, k;

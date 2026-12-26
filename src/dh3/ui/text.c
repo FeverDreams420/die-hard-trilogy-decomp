@@ -8,8 +8,8 @@
 #include "dh3/engine/system.h"
 #include "dh3/ui/text.h"
 
-s16 func_80074910(s32);
-extern s16 func_800758C0(s32 x, s32 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
+s16 randRange(s32);
+extern s16 drawText(s32 x, s32 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
 void *getPackEntry(void *data, s16 i);
 
 INCLUDE_RODATA("asm/dh3/nonmatchings/ui/text", D_8008702C);
@@ -133,7 +133,7 @@ void logoFlyTask(void) {
         drawBlackMesh(D_8009B5BC, &arg);
     } else {
         D_800B5D4C = 3;
-        func_800728A4();
+        removeCurrentTask();
     }
 }
 
@@ -174,7 +174,7 @@ void logoFadeTask(void) {
     }
 }
 
-void func_80075008(void) {
+void logoTask(void) {
     Unk80074DC4 *d = (Unk80074DC4 *)D_800B604C->vals;
     SVECTOR a = D_800B5A48;
     SVECTOR v = D_800B5A50;
@@ -189,8 +189,8 @@ void func_80075008(void) {
     D_800B6124.vy = d->unk2;
     D_800B6124.vx = 0;
     t = d->unkA;
-    v.vz = func_80071B7C(-1000, -1000, t);
-    v.vy = func_80071B7C(-120, -40, t);
+    v.vz = lerp12(-1000, -1000, t);
+    v.vy = lerp12(-120, -40, t);
     v.vz = -2000;
     v.vy = -50;
     v.vx = 0;
@@ -232,7 +232,7 @@ typedef struct {
     s16 unk10;
 } Unk80075270;
 
-extern void func_80075008(void);
+extern void logoTask(void);
 
 void logoInitTask(void) {
     Unk80075270 *p = (Unk80075270 *)D_800B604C->vals;
@@ -245,7 +245,7 @@ void logoInitTask(void) {
     createSwirl(&pos);
     createSwirl(&pos);
     createSwirl(&pos);
-    D_800B604C->func = func_80075008;
+    D_800B604C->func = logoTask;
 }
 
 INCLUDE_SDATA("asm/dh3/nonmatchings/ui/text", D_800B5A74);
@@ -372,7 +372,7 @@ extern s16 D_800B5A80;
 extern SVECTOR D_800B5A84;
 extern s16 D_800B6564;
 
-s16 func_800758C0(x, y, text, sx, sy, top, bottom)
+s16 drawText(x, y, text, sx, sy, top, bottom)
     s16 x;
     s16 y;
     char *text;
@@ -413,9 +413,9 @@ s16 func_800758C0(x, y, text, sx, sy, top, bottom)
     k = 7;
     do {
         t = k * 0x249;
-        grad[k][0] = func_80071B7C(bottom[0], top[0], t);
-        grad[k][1] = func_80071B7C(bottom[1], top[1], t);
-        grad[k][2] = func_80071B7C(bottom[2], top[2], t);
+        grad[k][0] = lerp12(bottom[0], top[0], t);
+        grad[k][1] = lerp12(bottom[1], top[1], t);
+        grad[k][2] = lerp12(bottom[2], top[2], t);
     } while (k-- != 0);
     w = 0;
     if (D_800B5A7E == 0) {
@@ -549,7 +549,7 @@ INCLUDE_SDATA("asm/dh3/nonmatchings/ui/text", D_800B5A84);
 
 void drawTextSemi(s16 x, s16 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6) {
     D_800B6564 = -1;
-    func_800758C0(x, y, text, a3, a4, a5, a6);
+    drawText(x, y, text, a3, a4, a5, a6);
 }
 
 extern char D_801985B4[];
@@ -567,10 +567,10 @@ void drawPaddedNumber(short x, short y, unsigned int value, int d, int a, u8 *b,
         } while (j != 0);
     }
     D_801985B4[len] = 0;
-    func_800758C0(x, y, D_801985B4, d, a, b, c);
+    drawText(x, y, D_801985B4, d, a, b, c);
 }
 
-void func_8007633C(x, y, value, d, a, b, c)
+void drawNumber(x, y, value, d, a, b, c)
 short x, y;
 s32 value;
 s32 d;
@@ -590,11 +590,11 @@ u8 *c;
     } while (j != 0);
     for (i = 0; i < 10; i++) {
         if (D_801985B4[i] != '0') {
-            func_800758C0(x, y, &D_801985B4[i], d, a, b, c);
+            drawText(x, y, &D_801985B4[i], d, a, b, c);
             return;
         }
     }
-    func_800758C0(x, y, &D_801985B4[9], d, a, b, c);
+    drawText(x, y, &D_801985B4[9], d, a, b, c);
 }
 
 void drawPaddedNumberSemi(short x, short y, unsigned int value, int d, int a, u8 *b, u8 *c, short len) {
@@ -604,7 +604,7 @@ void drawPaddedNumberSemi(short x, short y, unsigned int value, int d, int a, u8
 
 void drawNumberSemi(short x, short y, s32 value, s32 a3, s32 a4, u8 *a5, u8 *a6) {
     D_800B6564 = -1;
-    func_8007633C(x, y, value, a3, a4, a5, a6);
+    drawNumber(x, y, value, a3, a4, a5, a6);
 }
 
 typedef struct {
@@ -673,7 +673,7 @@ s32 drawBlackMesh(u8 *data, Unk80074DC4_Arg *arg) {
     PopMatrix();
 }
 
-s32 func_800767E0(Unk8002A35C *a, Unk8002A35C *b) {
+s32 distanceXZ(Unk8002A35C *a, Unk8002A35C *b) {
     s32 dx = a->x - b->x;
     s32 dz = a->z - b->z;
 
@@ -712,8 +712,8 @@ typedef struct {
     s16 unk132;
 } Unk8007686C;
 
-s32 func_8007686C(SVECTOR *pos, Unk80076FF8 *d, s16 h) {
-    s16 dist = func_800767E0((Unk8002A35C *)pos, (Unk8002A35C *)d);
+s32 placeSwirlPuff(SVECTOR *pos, Unk80076FF8 *d, s16 h) {
+    s16 dist = distanceXZ((Unk8002A35C *)pos, (Unk8002A35C *)d);
     s16 t = D_80094174[(dist * 6 + 0x400) & 0xFFF];
     Unk8007686C *vals = (Unk8007686C *)D_800B604C->vals;
 
@@ -759,9 +759,9 @@ void func_80076920(s32 level) {
 }
 
 extern struct Task *func_80073D98(void (*func)(void), s16 flags);
-extern void func_80076A04(void);
+extern void swirlTask(void);
 
-extern s32 func_8007686C(SVECTOR *pos, Unk80076FF8 *d, s16 phase);
+extern s32 placeSwirlPuff(SVECTOR *pos, Unk80076FF8 *d, s16 phase);
 extern u32 D_800BA048;
 extern u32 D_800BA06C;
 extern u16 D_800BA050;
@@ -772,7 +772,7 @@ extern u16 D_800B9F9C;
 extern u16 D_800B9FA0;
 int abs(int);
 
-void func_80076A04(void) {
+void swirlTask(void) {
     Unk80076FF8 *d = (Unk80076FF8 *)D_800B604C->vals;
     VECTOR unused;
     SVECTOR unused2;
@@ -819,14 +819,14 @@ void func_80076A04(void) {
                     pos.vx = ox + (cx * 16 + d->x);
                     cz = col - 3;
                     pos.vz = oz + (cz * 16 + d->z);
-                    if ((s16)func_8007686C(&pos, d, d->unk88[n]) == 0) {
+                    if ((s16)placeSwirlPuff(&pos, d, d->unk88[n]) == 0) {
                         pos.vx = ox + (cx * d->unk130 + d->x);
                         pos.vz = oz + (cz * d->unk130 + d->z);
                         D_800B61CC = RotTransPers(&pos, (s32 *)sxy, &D_800B5CFC, &D_800B642C);
                         if (D_800B61CC >= 8) {
                             a = d->unk48[n];
-                            func_80071B7C(0x10, 0x20, d->unk88[n]);
-                            size = func_80071B7C(0x18, 0x38, d->unk88[n]) * D_800B644C / D_800B61CC;
+                            lerp12(0x10, 0x20, d->unk88[n]);
+                            size = lerp12(0x18, 0x38, d->unk88[n]) * D_800B644C / D_800B61CC;
                             sn = (D_80094174[a & 0xFFF] * size) >> 12;
                             cs = (D_80094174[(a + 0x400) & 0xFFF] * size) >> 12;
                             prim->y0 = sn + sxy[1];
@@ -843,9 +843,9 @@ void func_80076A04(void) {
                                 ph = d->unk88[n];
                                 m = (D_80094174[d->unkAC[n]] * 0xFF) >> 12;
                                 if (ph < 0x100) {
-                                    c = func_80071B7C(0, m, ph * 16);
+                                    c = lerp12(0, m, ph * 16);
                                 } else {
-                                    c = func_80071B7C(m, 0, ph);
+                                    c = lerp12(m, 0, ph);
                                 }
                                 if (c > 0) {
                                     *(u32 *)&prim->u0 = D_800BA048;
@@ -891,7 +891,7 @@ void func_80076A04(void) {
         D_800B63AC = prim;
         PopMatrix();
         d->unk130 = 0xAA;
-        d->unk132 = func_80071B7C(-100, 400, d->unkA8);
+        d->unk132 = lerp12(-100, 400, d->unkA8);
         if (d->unkA8 < 0xFFF) {
             d->unkA8 += 0x10;
         }
@@ -899,11 +899,11 @@ void func_80076A04(void) {
             return;
         }
     }
-    func_800728A4();
+    removeCurrentTask();
 }
 
 void createSwirl(SVECTOR *pos) {
-    struct Task *t = func_80073D98(func_80076A04, 5);
+    struct Task *t = func_80073D98(swirlTask, 5);
     Unk80076FF8 *d;
     s16 i;
 
@@ -914,18 +914,18 @@ void createSwirl(SVECTOR *pos) {
         d->z = pos->vz;
         i = 15;
         do {
-            func_80074910(0x1000);
-            d->unk28[i] = func_80074910(0x1000);
+            randRange(0x1000);
+            d->unk28[i] = randRange(0x1000);
             d->unk12C = 0;
             d->unk12E = 32;
         } while (i--);
         i = 15;
         do {
-            d->unk48[i] = func_80074910(0x1000);
-            d->unkAC[i] = func_80074910(0x1000);
-            d->unk10C[i] = func_80074910(0x1000);
-            d->unk68[i] = func_80074910(0x80) - 0x40;
-            d->unk88[i] = func_80074910(0x1000);
+            d->unk48[i] = randRange(0x1000);
+            d->unkAC[i] = randRange(0x1000);
+            d->unk10C[i] = randRange(0x1000);
+            d->unk68[i] = randRange(0x80) - 0x40;
+            d->unk88[i] = randRange(0x1000);
         } while (i--);
         d->unkA8 = 0;
         d->unkAA = 30;

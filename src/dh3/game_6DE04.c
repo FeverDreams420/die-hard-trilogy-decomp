@@ -7,7 +7,7 @@
 #include "dh3/gfx/transform.h"
 
 extern char *func_80077DC8(char *);
-extern s16 func_800758C0(s32 x, s32 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
+extern s16 drawText(s32 x, s32 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
 
 INCLUDE_RODATA("asm/dh3/nonmatchings/game_6DE04", D_80086F34);
 
@@ -39,7 +39,7 @@ extern u16 D_800972FC;
 extern u8 D_800B56DC[];
 extern void drawPaddedNumber(short x, short y, unsigned int value, int d, int a, u8 *b, u8 *c, short len);
 
-void func_8006DE64(void) {
+void scoreTask(void) {
     u8 dark[4];
     s32 step;
 
@@ -99,7 +99,7 @@ void func_8006E128(void) {
     s16 y = 100;
 
     if (t->args[0]++ > 0x32 || (D_8009730C & ((volatile s32 *)D_800B64FC)[0]) || D_800B5D0C == 5) {
-        func_800728A4();
+        removeCurrentTask();
         return;
     }
     if (D_800B613C == 7) {
@@ -109,14 +109,14 @@ void func_8006E128(void) {
         y = 140;
     }
     if (D_800B61A4->unk2 != 0) {
-        func_800758C0(0xA0, y, D_80086F34, 0x800, 0x400, D_800B56D8, D_800B56E4);
+        drawText(0xA0, y, D_80086F34, 0x800, 0x400, D_800B56D8, D_800B56E4);
     } else {
     
         if (D_800B5F4C >= 2) {
             func_80077D64(func_80077DC8(D_80091A90))[0] = D_800B5F4C + '0';
-            func_800758C0(0xA0, y, func_80077DC8(D_80091A90), 0x800, 0x400, D_800B56D8, D_800B56E4);
+            drawText(0xA0, y, func_80077DC8(D_80091A90), 0x800, 0x400, D_800B56D8, D_800B56E4);
         } else {
-            func_800758C0(0xA0, y, func_80077DC8(D_80091A84), 0x800, 0x400, D_800B56D8, D_800B56E4);
+            drawText(0xA0, y, func_80077DC8(D_80091A84), 0x800, 0x400, D_800B56D8, D_800B56E4);
         }
     }
 }

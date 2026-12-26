@@ -27,7 +27,7 @@ extern VECTOR D_801F76D0;
 extern s16 D_800B613C;
 extern s16 D_800B66DC;
 extern VECTOR D_801F83D4;
-s16 func_80074910(s32);
+s16 randRange(s32);
 extern s32 D_800B56AC;
 extern s16 D_800B5DE4;
 extern s16 D_800B5DEC;
@@ -598,7 +598,7 @@ void func_8002F038(Unk80030328_Face *f) {
         if (((Unk8002F038_Car *)D_800B659C)->unk1DC == 0) {
             ((Unk8002F038_Car *)D_800B659C)->unk1DC = 8;
             func_80055868();
-            ((Unk8002F038_Car *)D_800B659C)->unk118 = func_80074910(0x40) - 0x20;
+            ((Unk8002F038_Car *)D_800B659C)->unk118 = randRange(0x40) - 0x20;
         }
     }
     if (D_800B61CC == 0) {
@@ -3742,9 +3742,9 @@ s32 func_80039A78(s16 ang, s16 alpha) {
         return 0;
     }
     p->unk32 = 1;
-    x = func_80071B7C(p->unk2C, 0x1E0, p->unkF2);
-    y = func_80071B7C(p->unk2E, 0xA0, p->unkF2);
-    z = func_80071B7C(p->unk30, 0x15C, p->unkF2);
+    x = lerp12(p->unk2C, 0x1E0, p->unkF2);
+    y = lerp12(p->unk2E, 0xA0, p->unkF2);
+    z = lerp12(p->unk30, 0x15C, p->unkF2);
     prim = D_800B63AC;
     h = x * 2 / 3;
     p->v[0].vx = -x >> 5;
@@ -3763,7 +3763,7 @@ s32 func_80039A78(s16 ang, s16 alpha) {
     t.vy = z - (D_800B5E64 + D_800B6364);
     t.vz = 0x100;
     func_80084978(&D_801FA428, &t);
-    c = func_80071B7C(0x80, alpha, p->unkF2);
+    c = lerp12(0x80, alpha, p->unkF2);
     r.vx = 0;
     r.vy = 0;
     r.vz = (ang << 12) / (p->unk20 * p->unk22);
@@ -3830,7 +3830,7 @@ s32 func_80039A78(s16 ang, s16 alpha) {
     D_800B63AC = prim;
     y -= x;
     z -= x;
-    c = func_80071B7C(0x80, -0x40, p->unkF2);
+    c = lerp12(0x80, -0x40, p->unkF2);
     if (c < 0) {
         c = 0;
     }

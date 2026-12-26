@@ -9,7 +9,7 @@
 #include "dh3/gfx/matrix.h"
 #include "dh3/ui/text.h"
 
-s16 func_80074910(s32);
+s16 randRange(s32);
 extern s16 D_80094174[];
 extern u8 *D_800B5D6C;
 extern void *D_800B63AC;
@@ -152,8 +152,8 @@ void func_8002CED0(void) {
             e->unk2 -= 2;
         }
     } while (i--);
-    n = func_80074910(0x80);
-    tbl[n] = func_80074910(D_800B8528);
+    n = randRange(0x80);
+    tbl[n] = randRange(D_800B8528);
 }
 
 void func_8002CED0(void);
@@ -163,7 +163,7 @@ void func_8002CF80(void) {
     s16 i = 0x7F;
 
     do {
-        d[i] = func_80074910(D_800B8528);
+        d[i] = randRange(D_800B8528);
     } while (i--);
     D_800B604C->func = func_8002CED0;
 }

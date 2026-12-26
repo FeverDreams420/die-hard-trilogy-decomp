@@ -7,10 +7,10 @@
 #include "dh3/engine/memcard.h"
 #include "dh3/ui/menu.h"
 
-s16 func_80074910(s32);
+s16 randRange(s32);
 extern void StopPAD(void);
 extern char *func_80077DC8(char *);
-extern s16 func_800758C0(s32 x, s32 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
+extern s16 drawText(s32 x, s32 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
 void removeTasksByFlags(s16 mask);
 void func_80026710(s32 mask);
 void func_80026158(void);
@@ -201,7 +201,7 @@ extern McIcon D_80093C54;
 extern s32 open(char *name, s32 mode);
 s32 getBlockChecksums(u8 *data, s32 len, u8 *out);
 
-s32 func_800700A4(s32 arg0, u8 *data, s32 size, s32 arg3) {
+s32 writeCardFile(s32 arg0, u8 *data, s32 size, s32 arg3) {
     s32 n;
     s32 fd;
 
@@ -304,7 +304,7 @@ void saveToMemory(Unk80055074 *obj) {
     func_8006FCD0();
     obj->unk1C = (s32)D_80093E44;
     func_800517F0(obj);
-    func_8001F39C();
+    openVblankEvent();
     resumeCdAudio();
 }
 
@@ -329,7 +329,7 @@ void saveGame(s32 menu, s16 mode) {
     u16 port;
     s32 slot;
 
-    func_8001F444();
+    closeVblankEvent();
     pauseCdAudio();
     openCardEvents();
     obj = (Unk80055074 *)menu;
@@ -362,7 +362,7 @@ void saveGame(s32 menu, s16 mode) {
             D_800B616C = 0;
             func_8006FCD0();
             deleteCardFile((s32)"BASLUS-00119DIEHARDT", slot);
-            ok = func_800700A4((s32)"BASLUS-00119DIEHARDT", (u8 *)D_800B6614, 0x1800, slot);
+            ok = writeCardFile((s32)"BASLUS-00119DIEHARDT", (u8 *)D_800B6614, 0x1800, slot);
             closeCardEvents();
             if ((s16)ok != 0) {
                 obj->unk1C = (s32)D_80093E44;
@@ -372,7 +372,7 @@ void saveGame(s32 menu, s16 mode) {
         }
     }
     func_800517F0(obj);
-    func_8001F39C();
+    openVblankEvent();
     resumeCdAudio();
 }
 #endif
@@ -393,7 +393,7 @@ s32 func_800708F0(Unk800517F0 *obj, s32 arg1) {
     s16 a;
     s16 b;
 
-    func_8001F444();
+    closeVblankEvent();
     openCardEvents();
     a = isCardPresent(0);
     b = isCardPresent(0x10);
@@ -406,14 +406,14 @@ s32 func_800708F0(Unk800517F0 *obj, s32 arg1) {
         closeCardEvents();
         obj->menu = D_80093F54;
         func_800517F0(obj);
-        func_8001F39C();
+        openVblankEvent();
         return 0;
     }
     if (a != 0 && b != 0) {
         closeCardEvents();
         obj->menu = D_80093D34;
         func_800517F0(obj);
-        func_8001F39C();
+        openVblankEvent();
         return 0;
     }
     if (a != 0) {
@@ -423,7 +423,7 @@ s32 func_800708F0(Unk800517F0 *obj, s32 arg1) {
     }
     obj->menu = D_80093FDC;
     func_800517F0(obj);
-    func_8001F39C();
+    openVblankEvent();
     closeCardEvents();
     return -1;
 }

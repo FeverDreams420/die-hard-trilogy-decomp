@@ -6,7 +6,7 @@
 #include "dh3/effect/particle.h"
 #include "dh3/gfx/transform.h"
 
-s16 func_80074910(s32);
+s16 randRange(s32);
 
 typedef struct {
     u8 pad0[8];
@@ -17,9 +17,9 @@ typedef struct {
 void func_8006D908(s16 i) {
     Unk8006D988 *v = (Unk8006D988 *)D_800B604C->vals;
 
-    v->pts[i].vy = func_80074910(300);
-    v->pts[i].vx = func_80074910(0x800) - 0x400;
-    v->pts[i].vz = func_80074910(0x800) - 0x400;
+    v->pts[i].vy = randRange(300);
+    v->pts[i].vx = randRange(0x800) - 0x400;
+    v->pts[i].vz = randRange(0x800) - 0x400;
     normalizeVec(&v->pts[i]);
 }
 
@@ -49,9 +49,9 @@ void func_8006D988(void) {
             func_8006D908(i);
         } else {
             SetTile1(prim);
-            t->r0 = func_80074910(0x40);
-            t->g0 = func_80074910(0x40);
-            t->b0 = func_80074910(0x40);
+            t->r0 = randRange(0x40);
+            t->g0 = randRange(0x40);
+            t->b0 = randRange(0x40);
             AddPrim(D_800B62CC + 0x3FE, t++);
             prim++;
         }
@@ -59,7 +59,7 @@ void func_8006D988(void) {
     D_800B63AC = prim;
     if (--v->unk108 < 0) {
         v->unk108 = 20;
-        func_8006D908((s16)func_80074910(0x20));
+        func_8006D908((s16)randRange(0x20));
     }
 }
 

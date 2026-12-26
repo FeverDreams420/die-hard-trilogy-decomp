@@ -13,9 +13,9 @@
 #include "dh3/ui/results.h"
 #include "dh3/ui/text.h"
 
-s16 func_80074910(s32);
+s16 randRange(s32);
 extern char *func_80077DC8(char *);
-extern s16 func_800758C0(s32 x, s32 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
+extern s16 drawText(s32 x, s32 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
 void removeTasksByFlags(s16 mask);
 void func_80026710(s32 mask);
 void func_80026158(void);
@@ -67,7 +67,7 @@ void func_80073158(void);
 void func_80070D34(void) {
     func_80026710(10);
     DrawSync(0);
-    func_8001F444();
+    closeVblankEvent();
     removeTasksByFlags(1);
     func_80073158();
     func_80068C70();
@@ -105,7 +105,7 @@ void func_80070E6C(void) {
 }
 
 extern s16 D_800B5728;
-void func_80065C54(void);
+void resultsInitTask(void);
 void func_80025158(void);
 void func_80025764(void);
 void func_80025DA0(void);
@@ -150,7 +150,7 @@ void func_80070EBC(void) {
             func_8005D2B0();
             func_80053AB0();
             D_800B6364 = 0x18;
-            func_8001F39C();
+            openVblankEvent();
             D_800B604C->func = func_80025158;
         }
     } else if (D_800B5D0C == 9) {
@@ -166,7 +166,7 @@ void func_80070EBC(void) {
             D_800B5FB4 = 2;
             D_800B5728 = -1;
             D_800B6554 = 2;
-            func_80072374(func_80065C54, 1000);
+            func_80072374(resultsInitTask, 1000);
             D_800B604C->func = func_80025764;
         } else {
             D_800B5D0C = 5;
@@ -183,7 +183,7 @@ s32 func_80070C34(void);
 void func_800711C0(void) {
     func_800279E4(0x140);
     func_800266C8();
-    func_800758C0(0xA0, 0x78, func_80077DC8(D_80091B5C), 0x800, 0x400, D_800B56D8, D_800B56E4);
+    drawText(0xA0, 0x78, func_80077DC8(D_80091B5C), 0x800, 0x400, D_800B56D8, D_800B56E4);
     func_80051500();
     if ((D_8009730E & ((volatile s32 *)D_800B64FC)[0]) || (D_80097300 & ((volatile s32 *)D_800B64FC)[0])) {
         D_800B5F54 = 1;
@@ -208,7 +208,7 @@ extern char D_80091B38[];
 void func_80071308(void) {
     func_800279E4(320);
     func_800266C8();
-    func_800758C0(160, 120, D_80091B38, 0x800, 0x400, D_800B56D8, D_800B56E4);
+    drawText(160, 120, D_80091B38, 0x800, 0x400, D_800B56D8, D_800B56E4);
     if (D_800B658C == 0) {
         if (D_800B632C != NULL && !(s16)func_80070C34()) {
             D_800B66DC = -1;
@@ -257,7 +257,7 @@ extern s16 D_80094174[];
 extern void *D_801FAB4C;
 extern u8 D_800B8730[];
 void func_80021518();
-s16 func_80074910(s32 n);
+s16 randRange(s32 n);
 
 void func_800713F4(void) {
     Unk800713F4 *p = (Unk800713F4 *)D_800B604C->vals;
@@ -301,17 +301,17 @@ void func_800713F4(void) {
     }
     if (D_800B61EC != 0) {
         if (p->dlen == 0) {
-            p->dlen = func_80074910(10) + 8;
+            p->dlen = randRange(10) + 8;
         }
-        p->unkA = func_80074910(20) + 50;
-        p->spin = func_80074910(0x100) - 0x80;
-        d = func_80074910(0x80);
+        p->unkA = randRange(20) + 50;
+        p->spin = randRange(0x100) - 0x80;
+        d = randRange(0x80);
         n = p->vel - 0x40;
         p->vel = d + n;
         D_800B61EC--;
     }
     h = 0x48 - p->len;
-    w = func_80071B7C(0x18, 0, (h << 12) / 0x48);
+    w = lerp12(0x18, 0, (h << 12) / 0x48);
     p->len += p->dlen;
     if (p->len <= 0) {
         p->len = 0;
@@ -335,10 +335,10 @@ void func_800713F4(void) {
         amt = w * p->amp;
         t0 = (n << 11) / 12;
         t1 = ((n + 1) << 11) / 12;
-        line->x0 = func_80071B7C(a.vx, b.vx, t0 * 2) + (D_80094174[t0 & 0xFFF] * amt >> 12);
-        line->y0 = func_80071B7C(a.vy, b.vy, t0 * 2);
-        line->x1 = func_80071B7C(a.vx, b.vx, t1 * 2) + (D_80094174[t1 & 0xFFF] * amt >> 12);
-        line->y1 = func_80071B7C(a.vy, b.vy, t1 * 2);
+        line->x0 = lerp12(a.vx, b.vx, t0 * 2) + (D_80094174[t0 & 0xFFF] * amt >> 12);
+        line->y0 = lerp12(a.vy, b.vy, t0 * 2);
+        line->x1 = lerp12(a.vx, b.vx, t1 * 2) + (D_80094174[t1 & 0xFFF] * amt >> 12);
+        line->y1 = lerp12(a.vy, b.vy, t1 * 2);
         SetLineF2(line);
         line->r0 = 200;
         line->g0 = 120;
@@ -386,16 +386,16 @@ void func_80071A98(void) {
     Unk80071A98 *p = (Unk80071A98 *)D_800B604C->vals;
 
     p->unk10 = 1;
-    p->unkC = func_80074910(0x1000);
-    p->unkE = func_80074910(20) - 10;
-    p->unkA = func_80074910(40);
-    p->unk18 = func_80074910(0x1000) - 0x800;
+    p->unkC = randRange(0x1000);
+    p->unkE = randRange(20) - 10;
+    p->unkA = randRange(40);
+    p->unk18 = randRange(0x1000) - 0x800;
     p->unk16 = 0;
     p->unk1A = 0;
-    p->unk1E = func_80074910(0x100) - 0x80;
+    p->unk1E = randRange(0x100) - 0x80;
     p->unk12 = D_800B604C->args[2];
     p->unk2 = 0;
-    p->unk4 = func_80074910(0x20);
+    p->unk4 = randRange(0x20);
     p->unk6 = 0;
     p->unk8 = 0;
     D_800B604C->func = func_800713F4;

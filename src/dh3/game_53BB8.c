@@ -21,7 +21,7 @@
 #include "dh3/ui/results.h"
 #include "dh3/ui/text.h"
 
-s16 func_80074910(s32);
+s16 randRange(s32);
 void removeTasksByFlags(s16 mask);
 void func_8004DCC4(s32 arg);
 
@@ -77,8 +77,8 @@ Unk80053BB8 *p;
     s32 top;
 
     mode = p == (Unk80053BB8 *)D_800B659C && D_800B5D0C != 5 ? (s32)*(u16 *)&D_800B5DC4 : 1;
-    slow = func_80071B7C(c->unk3C, c->unk3C >> 1, 0);
-    accel = func_80071B7C(c->unk34, c->unk34 >> 1, 0);
+    slow = lerp12(c->unk3C, c->unk3C >> 1, 0);
+    accel = lerp12(c->unk34, c->unk34 >> 1, 0);
     if ((p->unk14E & D_800972F6) && p->unk60 > 0) {
         brake = -1;
     }
@@ -88,7 +88,7 @@ Unk80053BB8 *p;
     rotMatrixZYX(&p->rot, &D_801FA428);
     ApplyMatrix(&D_801FA428, &p->vel, &D_801F76D0);
     speed = (vecLength(&p->vel) << 12) / max;
-    grip = func_80071B7C(c->unk32, c->unk32 * 381 >> 9, speed);
+    grip = lerp12(c->unk32, c->unk32 * 381 >> 9, speed);
     if (p->unk124 != 0) {
         grip = grip * 125 >> 6;
     }
@@ -204,8 +204,8 @@ Unk8005420C *p;
     } else {
         a = c->unk42 * 2;
     }
-    turn = func_80071B7C(c->unk40, c->unk40 >> 1, p->unk160);
-    back = func_80071B7C(0, p->unk192, p->unk160);
+    turn = lerp12(c->unk40, c->unk40 >> 1, p->unk160);
+    back = lerp12(0, p->unk192, p->unk160);
     if (mode == 3) {
         x = (D_801F7520 << 20) >> 16;
         if (D_800B61A4->unk1C < x) {
@@ -430,7 +430,7 @@ void func_80054B08() {
     d = vecLength(&p->vel);
     if (d >= 0x40) {
         if (d < 0x400) {
-            p->unk22 += (p->unk114 * (s16)func_80071B7C(0x800, 0x400, d * 4)) >> 12;
+            p->unk22 += (p->unk114 * (s16)lerp12(0x800, 0x400, d * 4)) >> 12;
         } else {
             p->unk22 += p->unk114 >> 2;
         }
@@ -474,7 +474,7 @@ void func_80054CE4(s16 i) {
 }
 
 void func_80054D3C(void) {
-    func_800728A4();
+    removeCurrentTask();
 }
 
 typedef struct {
@@ -494,20 +494,20 @@ typedef struct {
 void func_80057400(void);
 
 void func_80054D5C(Unk80054D5C *p) {
-    if (D_800B605C != 0 && func_80028A48(&p->pos, &D_801FA648) < D_800B605C) {
+    if (D_800B605C != 0 && distanceXZ32(&p->pos, &D_801FA648) < D_800B605C) {
         func_800606D8(&p->pos);
         p->unk72 = 0x60;
-        p->unk8A = func_80074910(0x20) + 0x40;
+        p->unk8A = randRange(0x20) + 0x40;
         p->unk8C = 0x40;
-        p->unk50 = func_80074910(0x10) - 8;
-        p->unk54 = func_80074910(0x10) - 8;
+        p->unk50 = randRange(0x10) - 8;
+        p->unk54 = randRange(0x10) - 8;
         func_8003C6B8(&p->pos);
         D_800B604C->flags = 0x21;
         D_800B604C->func = func_80057400;
     }
-    if (D_800B5DD4 != 0 && func_80028A48(&p->pos, &D_801981F4) > D_800B5DD4) {
+    if (D_800B5DD4 != 0 && distanceXZ32(&p->pos, &D_801981F4) > D_800B5DD4) {
         p->unk72 = 0x60;
-        p->unk8A = func_80074910(0x20) + 0x40;
+        p->unk8A = randRange(0x20) + 0x40;
         p->unk8C = 0x40;
         p->unk50 = D_800B5D54.vx;
         p->unk54 = D_800B5D54.vz;
@@ -562,7 +562,7 @@ s16 func_80054EB0(VECTOR *pos, s16 angle) {
             if (D_800B5EE4 == 2) {
                 lim = 0x400;
             }
-            if (func_80028A48(&o->pos, pos) < lim) {
+            if (distanceXZ32(&o->pos, pos) < lim) {
                 d2 = o->unk22 == angle;
                 if (d2 < 0x200) {
                     return -1;
@@ -616,7 +616,7 @@ s16 func_80055018(u16 type, u16 x, u16 z) {
     if (func_80054EB0(&v, -1) != 0) {
         return 0;
     }
-    t = func_80072768(D_801F80B0[3], func_80058154, 0xC4);
+    t = createTaskAfter(D_801F80B0[3], func_80058154, 0xC4);
     if (t == NULL) {
         return 0;
     }
@@ -628,7 +628,7 @@ s16 func_80055018(u16 type, u16 x, u16 z) {
     func_8005648C(0x100, t);
     d->unkC = pl->vx;
     d->unk14 = pl->vz;
-    d->unk1C = func_80074910(100) + 0x200;
+    d->unk1C = randRange(100) + 0x200;
     D_800B5E84++;
     return -1;
 }
@@ -692,7 +692,7 @@ s16 k;
         if (t == 14) {
             Unk80055180 *p;
 
-            if (D_800B62A4 < func_80071B7C(0, 15, D_800B61A4->unk6)) {
+            if (D_800B62A4 < lerp12(0, 15, D_800B61A4->unk6)) {
                 if (k != 0) {
                     return 0;
                 }
@@ -705,7 +705,7 @@ s16 k;
                 if (D_801F80B0[20] != NULL) {
                     return -1;
                 }
-                task = func_80072768(D_801F80B0[3], func_8003D580, 0xD0);
+                task = createTaskAfter(D_801F80B0[3], func_8003D580, 0xD0);
                 if (task != NULL) {
                     D_800B56B4 = 1;
                     task->flags = 0x31;
@@ -766,20 +766,20 @@ s16 k;
                             return 0;
                         }
                     }
-                    task = func_80072768(D_801F80B0[3], func_80057CE4, 0xC4);
+                    task = createTaskAfter(D_801F80B0[3], func_80057CE4, 0xC4);
                 } else {
-                    task = func_80072768(D_801F80B0[3], func_80058154, 0xC4);
+                    task = createTaskAfter(D_801F80B0[3], func_80058154, 0xC4);
                 }
                 if (task != NULL) {
                     q = (Unk80055180_Q *)task->vals;
                     task->flags = 0x21;
                     func_8006B48C(0x14, &q->unk28);
-                    n = func_80074910(0x100);
+                    n = randRange(0x100);
                     c = x << 8;
                     n = (s16)n + 0x40;
                     c += n;
                     q->unk10.vx = c;
-                    n = func_80074910(0x100);
+                    n = randRange(0x100);
                     c = z << 8;
                     n = (s16)n + 0x40;
                     c += n;
@@ -908,7 +908,7 @@ void func_80055868(void) {
     D_800B659C->unk174 = D_800B659C->unk176 = 0xA00;
     do {
         if (D_800B659C->unkF4[i] == 0) {
-            D_800B659C->unkF4[i] = -(s16)func_80074910(0x4B);
+            D_800B659C->unkF4[i] = -(s16)randRange(0x4B);
         }
     } while (i--);
 }
@@ -1016,7 +1016,7 @@ void func_80055A9C(a, b, arg2, amount)
     SVECTOR n;
     s32 d;
 
-    d = func_80028A48(&a->pos, &b->pos) * 2;
+    d = distanceXZ32(&a->pos, &b->pos) * 2;
     if (d == 0) {
         d = 2;
     }
@@ -1054,7 +1054,7 @@ void func_80055A9C(a, b, arg2, amount)
             a->unkA4 = -D_800BA1A4.vx * 2;
             a->unkA8 = -D_800BA1A4.vz * 2;
             a->unk60 = 0;
-            a->unk118 = func_80074910(d / 16);
+            a->unk118 = randRange(d / 16);
         }
     }
     if (b->state >= 2) {
@@ -1067,7 +1067,7 @@ void func_80055A9C(a, b, arg2, amount)
             b->unkA4 = D_800BA1A4.vx * 2;
             b->unkA8 = D_800BA1A4.vz * 2;
             b->unk60 = 0;
-            b->unk118 = func_80074910(d / 16);
+            b->unk118 = randRange(d / 16);
         }
     }
     if (a->state == 0) {
@@ -1087,9 +1087,9 @@ void func_80055A9C(a, b, arg2, amount)
             }
         }
         a->unk74 = a->unkA >> 2;
-        a->unk92 = func_80074910(200) - 100;
+        a->unk92 = randRange(200) - 100;
         if (a->unk8E == 0) {
-            a->unk8E = -func_80074910(0x40) + 0x20;
+            a->unk8E = -randRange(0x40) + 0x20;
         }
     } else if (a->state == 1) {
         a->pos.vx -= D_800BA208.vx;
@@ -1119,9 +1119,9 @@ void func_80055A9C(a, b, arg2, amount)
             }
         }
         b->unk74 = b->unkA >> 2;
-        b->unk92 = func_80074910(200) - 100;
+        b->unk92 = randRange(200) - 100;
         if (b->unk8E == 0) {
-            b->unk8E = -func_80074910(0x40) + 0x20;
+            b->unk8E = -randRange(0x40) + 0x20;
         }
     } else if (b->state == 1) {
         b->pos.vx += D_800BA208.vx;
@@ -1182,7 +1182,7 @@ s32 func_800562F8(Unk800562F8 *a, Unk800562F8 *b) {
         }
         return (ang << 20) >> 20;
     }
-    ang = ((s16)(func_80028648(&b->pos, &a->pos) - a->unk22) << 20) >> 20;
+    ang = ((s16)(angleXZ32(&b->pos, &a->pos) - a->unk22) << 20) >> 20;
     rel = ang;
     if (a->unkC < D_800B5D94) {
         return 0;
@@ -1424,11 +1424,11 @@ s16 func_80056C24(Unk800562F8 *a, Unk800562F8 *b, s32 c) {
     u32 ra, rb, r, sum;
     VECTOR unused;
 
-    D_800B5D94 = func_80028A48(&a->pos, &b->pos);
+    D_800B5D94 = distanceXZ32(&a->pos, &b->pos);
     if (D_800B5D94 > 0xC00) {
         return 0;
     }
-    D_800B62D4 = func_80028648(&a->pos, &b->pos);
+    D_800B62D4 = angleXZ32(&a->pos, &b->pos);
     d = D_800B62D4 - a->unk22;
     s = D_80094174[d & 0x7FF];
     ra = s != 0 ? a->unk28 / s : 0x200;
@@ -1502,7 +1502,7 @@ s32 func_80056F30(void) {
         if (p->unk88 < 20) {
             return 0;
         }
-        if ((s16)func_80028A48(&p->pos, &D_801981F4) <= 0x800 && p->unk70 <= 60) {
+        if ((s16)distanceXZ32(&p->pos, &D_801981F4) <= 0x800 && p->unk70 <= 60) {
             return 0;
         }
         if (p->unk70 <= 30) {
@@ -1532,7 +1532,7 @@ void func_80057064(Unk80057064 *obj) {
 void func_800570A8(Unk800570A8 *obj) {
     if (obj->unkC2 == 0) {
         func_80067394(obj->unk10, obj->unkE);
-        obj->unkC2 = func_80074910(30) + 30;
+        obj->unkC2 = randRange(30) + 30;
     }
 }
 
@@ -1689,7 +1689,7 @@ void func_80057400(void) {
             p->spin = -p->spin / 4;
         }
     }
-    if (func_80028A48(&p->pos, &D_801981F4) > 0x3000) {
+    if (distanceXZ32(&p->pos, &D_801981F4) > 0x3000) {
         if (D_800B604C->unk2C++ > 2) {
             func_80054CE4(p->unkBC);
             p->unkBC = -1;
@@ -1874,7 +1874,7 @@ void func_80057818(void) {
     func_800576E8(p);
     p->unk88++;
     func_8005727C(p);
-    if (func_80028A48(&p->pos, &D_801981F4) > 15000) {
+    if (distanceXZ32(&p->pos, &D_801981F4) > 15000) {
         if (D_800B604C->unk2C++ > 2) {
             func_80054CE4(p->unkBC);
             p->unkBC = -1;
@@ -1966,8 +1966,8 @@ void func_80057CE4(void) {
 
     p->unkBA = 0;
     p->unk5E = -1;
-    p->unkB4 = func_80074910(0x1000);
-    p->unkB6 = func_80074910(0x40) + 0x20;
+    p->unkB4 = randRange(0x1000);
+    p->unkB6 = randRange(0x40) + 0x20;
     p->unkAE = p->pos.vy = (s16)func_80028BF0(&p->pos);
     p->unk98 = 0;
     p->unk5A = D_800B604C->args[1];
@@ -1975,9 +1975,9 @@ void func_80057CE4(void) {
     p->rot.vx = 0;
     p->rot.vz = 0;
     if (D_800B5EE4 == 2) {
-        p->rot.vy = func_80074910(0x200) - 0x100 + p->rot.vy;
-        p->pos.vx += (s16)func_80074910(0x800) - 0x400;
-        p->pos.vz += (s16)func_80074910(0x800) - 0x400;
+        p->rot.vy = randRange(0x200) - 0x100 + p->rot.vy;
+        p->pos.vx += (s16)randRange(0x800) - 0x400;
+        p->pos.vz += (s16)randRange(0x800) - 0x400;
     }
     p->prev.vx = p->pos.vx;
     p->prev.vz = p->pos.vz;
@@ -2004,7 +2004,7 @@ void func_80057CE4(void) {
     p->unk6A = 0;
     p->unk68 = 0;
     p->unk6E = 0;
-    p->unk8 = func_80074910(10) + 30;
+    p->unk8 = randRange(10) + 30;
     p->unk70 = 0;
     p->unk72 = 0;
     p->unk74 = 0;
@@ -2014,8 +2014,8 @@ void func_80057CE4(void) {
     p->unk90 = 0;
     p->unk92 = 0;
     func_8006B48C(p->unk8, p->unk28);
-    p->unk9E = func_80074910(0x40);
-    p->unkA4 = func_80074910(0x40);
+    p->unk9E = randRange(0x40);
+    p->unkA4 = randRange(0x40);
     p->unkA0 = 6;
     p->unkA6 = 7;
     p->unkA2 = 1;
@@ -2152,7 +2152,7 @@ void func_80058154(void) {
     p->unk74 = 0;
     p->unk70 = 0;
     p->unk88 = 0;
-    p->unk8 = func_80074910(10) + 30;
+    p->unk8 = randRange(10) + 30;
     p->unkBC = -1;
     func_8006B48C(p->unk8, p->unk28);
     p->unk3A = 0;
@@ -2174,17 +2174,17 @@ void func_80058154(void) {
             if (p->rot.vy == 0) {
                 p->rot.vy = D_8009386C[func_80056BCC(p->pos.vx, p->pos.vz + 0x200) >> 12];
                 if (p->rot.vy == 0) {
-                    p->rot.vy = func_80074910(0x1000);
+                    p->rot.vy = randRange(0x1000);
                 }
             }
         }
     }
     if (D_800B5EE4 == 2) {
-        p->rot.vy = func_80074910(0x200) - 0x100 + p->rot.vy;
-        p->pos.vx += (s16)func_80074910(0x800) - 0x400;
-        p->pos.vz += (s16)func_80074910(0x800) - 0x400;
+        p->rot.vy = randRange(0x200) - 0x100 + p->rot.vy;
+        p->pos.vx += (s16)randRange(0x800) - 0x400;
+        p->pos.vz += (s16)randRange(0x800) - 0x400;
     } else {
-        p->rot.vy = func_80074910(0x80) - 0x40 + p->rot.vy;
+        p->rot.vy = randRange(0x80) - 0x40 + p->rot.vy;
     }
     a = abs(((s16)(p->rot.vy - D_800B659C->unk22) << 20) >> 20);
     if (a > 0x200 && a < 0x600) {
@@ -2238,7 +2238,7 @@ typedef struct {
 
 struct Task *func_80058418(s16 x, s16 z, u8 *obj, s32 type, s16 slot) {
     s16 ang = (((s16)type >> 8) << 9) + 0x400;
-    struct Task *t = func_80072768(D_801F80B0[3], func_80057F88, 0xC4);
+    struct Task *t = createTaskAfter(D_801F80B0[3], func_80057F88, 0xC4);
     Unk80058418 *p;
 
     if (t != NULL) {
@@ -2444,7 +2444,7 @@ void func_80058C44(void) {
         p->unk9C = 0;
     }
     if (p->unk88 > 0xF0) {
-        func_800728A4();
+        removeCurrentTask();
     }
 }
 
@@ -2469,7 +2469,7 @@ void func_80058D48(void) {
 
     if (func_80028CEC(dx) > 0x4000 || func_80028CEC(dz) > 0x4000 || o->timer-- < 0) {
         if (D_800B604C->unk2C++ >= 3) {
-            func_800728A4();
+            removeCurrentTask();
         }
         return;
     }
@@ -2483,13 +2483,13 @@ void func_80058D48(void) {
     if (o->pos2.vy < (s16)func_80028BF0(&o->pos2)) {
         i = 3;
         do {
-            sv.vy = func_80074910(0x40);
-            sv.vx = func_80074910(0x80) - 0x40;
-            sv.vz = func_80074910(0x80) - 0x40;
+            sv.vy = randRange(0x40);
+            sv.vx = randRange(0x80) - 0x40;
+            sv.vz = randRange(0x80) - 0x40;
             func_8005D3DC(&o->pos2, &o->rot, o->model, &sv);
         } while (i--);
         func_80068200(10, &o->pos2);
-        func_800728A4();
+        removeCurrentTask();
     }
 }
 
@@ -2533,26 +2533,26 @@ void func_80058F44(s32 x, s32 z, s32 arg2, s16 model) {
         o->rot.vy = 0;
         o->rot.vz = 0;
         o->drot.vx = 0x40;
-        o->drot.vy = func_80074910(0x40);
+        o->drot.vy = randRange(0x40);
         o->drot.vz = 0x80;
         o->vel = 0xA4;
         for (i = 9; i != -1; i--) {
-            o->unk10[i].vx = func_80074910(100);
-            o->unk10[i].vz = func_80074910(100);
-            o->unk10[i].vy = func_80074910(100);
-            func_80074910(4);
-            o->unkB0[i][0] = func_80074910(0x40);
-            o->unkB0[i][1] = func_80074910(0x20);
-            o->unkB0[i][2] = func_80074910(0x20);
-            o->unk60[i].vx = func_80074910(50) - 80;
-            o->unk60[i].vy = func_80074910(160) + 100;
-            o->unk60[i].vz = func_80074910(80);
+            o->unk10[i].vx = randRange(100);
+            o->unk10[i].vz = randRange(100);
+            o->unk10[i].vy = randRange(100);
+            randRange(4);
+            o->unkB0[i][0] = randRange(0x40);
+            o->unkB0[i][1] = randRange(0x20);
+            o->unkB0[i][2] = randRange(0x20);
+            o->unk60[i].vx = randRange(50) - 80;
+            o->unk60[i].vy = randRange(160) + 100;
+            o->unk60[i].vz = randRange(80);
         }
         o->timer = 0xA0;
         for (i = 63; i != -1; i--) {
             D_800BA228[i].vx = 0x1000;
             D_800BA228[i].vz = 0x1000;
-            D_800BA228[i].vy = (s16)func_80074910(2000) + 3000;
+            D_800BA228[i].vy = (s16)randRange(2000) + 3000;
         }
     }
     t = func_80072374(func_8005919C, 0x68);
@@ -2586,14 +2586,14 @@ void func_8005919C(void) {
 
     i = 15;
     do {
-        p->unk8[i] = func_80074910(180);
+        p->unk8[i] = randRange(180);
         p->unk28[i] = 0;
     } while (i--);
     p->unk52 = 25;
     p->unk48 = 0x2000;
     p->unk4C = 0x200;
     p->unk64 = 0x400;
-    p->unk66 = func_80074910(0x1000);
+    p->unk66 = randRange(0x1000);
     D_800B604C->func = func_8005923C;
 }
 
@@ -2630,7 +2630,7 @@ void func_8005923C(void) {
     p->unk64 -= 0x19;
     if (p->unk64 < 0x10) {
         if (D_800B604C->unk2C++ >= 3) {
-            func_800728A4();
+            removeCurrentTask();
         }
         PopMatrix();
         return;
@@ -2701,7 +2701,7 @@ void func_8005940C(void) {
                 p->unk9C = -1;
                 D_800B604C->func = func_80058C44;
             } else {
-                func_800728A4();
+                removeCurrentTask();
             }
         } else {
             p->unk9C = -1;
@@ -2744,7 +2744,7 @@ s32 func_80059744(VECTOR *pos, s16 id) {
     Unk80059744 *p;
 
     func_800596B8();
-    t = func_80072768(D_801F80B0[3], func_8005940C, 0xC4);
+    t = createTaskAfter(D_801F80B0[3], func_8005940C, 0xC4);
     if (t != NULL) {
         p = (Unk80059744 *)t->vals;
         p->unk98 = 0;
@@ -2862,10 +2862,10 @@ void func_80059924(void) {
         }
     }
     if ((s16)func_800210B8((void *)D_801FAB28[p->unk8], &p->pos, &p->rot.vx) == 0) {
-        if (func_80028A48(&p->pos, &D_801981F4) > 0x5FA) {
+        if (distanceXZ32(&p->pos, &D_801981F4) > 0x5FA) {
             if (D_800B604C->unk2C++ >= 3) {
                 func_8004DCC4((s32)p->unk98);
-                func_800728A4();
+                removeCurrentTask();
             }
             return;
         }
@@ -2882,7 +2882,7 @@ void func_80059924(void) {
         func_800606D8(&p->pos);
         func_8006B2B4(&p->pos, 240, 50);
         func_8006B2B4(&p->pos, 200, 30);
-        func_800728A4();
+        removeCurrentTask();
         return;
     }
     if (D_800B64E4 == 0) {
@@ -2909,17 +2909,17 @@ void func_80059924(void) {
         D_800B6134 = D_800B659C->unk22;
         D_800B653C = D_800B659C->unk8;
         D_800B604C->func = func_8005940C;
-        func_80028A48(&p->unk78, &q->pos);
+        distanceXZ32(&p->unk78, &q->pos);
         q->unk14E = (q->unk22 + 0x200) & 0xC00;
         q->unk118 = -0x40;
         q->unkA4.vx = D_80094174[-q->unk14E & 0xFFF] * 25 >> 5;
         q->unkA4.vz = D_80094174[(-q->unk14E + 0x400) & 0xFFF] * 25 >> 5;
         q->unk174 = q->unk176 = 0xA00;
         q->unk170 = -0xC18;
-        q->unkF8 = -func_80074910(0x80) - 300;
-        q->unk100 = -func_80074910(0x80) - 800;
-        q->unkF4 = -func_80074910(0x80) - 800;
-        q->unkFC = -func_80074910(0x80) - 300;
+        q->unkF8 = -randRange(0x80) - 300;
+        q->unk100 = -randRange(0x80) - 800;
+        q->unkF4 = -randRange(0x80) - 800;
+        q->unkFC = -randRange(0x80) - 300;
         if (D_801F80B0[9] != NULL) {
             D_801F80B0[3]->saved = D_801F80B0[3]->func;
             D_801F80B0[3]->func = func_8005A520;
@@ -2976,7 +2976,7 @@ s16 k;
     if (D_800B61DC != 0) {
         return;
     }
-    t = func_80072768(D_801F80B0[3], func_80059924, 0xC4);
+    t = createTaskAfter(D_801F80B0[3], func_80059924, 0xC4);
     if (t == NULL) {
         return;
     }
@@ -3003,10 +3003,10 @@ s16 k;
     p->unk3C = 0;
     D_801F8100 = t;
     func_8003EAA4(&p->pos);
-    if ((s16)func_80074910(2)) {
-        D_800B64CC = func_80074910(2) + 24;
+    if ((s16)randRange(2)) {
+        D_800B64CC = randRange(2) + 24;
     } else {
-        D_800B6374 = func_80074910(2) + 26;
+        D_800B6374 = randRange(2) + 26;
     }
 }
 
@@ -3025,7 +3025,7 @@ typedef struct {
 void func_8005A03C();
 
 void func_80059F74(s16 a, s16 b, VECTOR *pos) {
-    Unk8003BA6C_Task *t = func_800724C4(func_8005A03C, 0x10, 0x1C);
+    Unk8003BA6C_Task *t = createTask(func_8005A03C, 0x10, 0x1C);
     Unk80059F74 *d;
 
     if (t != NULL) {
@@ -3069,7 +3069,7 @@ void func_8005A03C(void) {
     s16 c;
 
     if ((u8 *)prim - D_800B6334 > 0xD2FFU) {
-        func_800728A4();
+        removeCurrentTask();
         return;
     }
     PushMatrix();
@@ -3140,7 +3140,7 @@ void func_8005A03C(void) {
     D_800B63AC = prim;
     p->col -= D_800B56A2 * 3;
     if (p->col <= 0) {
-        func_800728A4();
+        removeCurrentTask();
     }
 }
 
@@ -3231,9 +3231,9 @@ void func_8005A7A4(VECTOR *to, VECTOR *from, s16 t) {
     SVECTOR rot;
 
     PushMatrix();
-    D_800B6574.vx = func_80071B7C(from->vx, to->vx, t) - D_801981F4.vx;
-    D_800B6574.vy = func_80071B7C(from->vy, to->vy, t) - D_801981F4.vy;
-    D_800B6574.vz = func_80071B7C(from->vz, to->vz, t) - D_801981F4.vz;
+    D_800B6574.vx = lerp12(from->vx, to->vx, t) - D_801981F4.vx;
+    D_800B6574.vy = lerp12(from->vy, to->vy, t) - D_801981F4.vy;
+    D_800B6574.vz = lerp12(from->vz, to->vz, t) - D_801981F4.vz;
     ApplyMatrix(&D_801981D4, &D_800B6574, &D_801CA274);
     SetRotMatrix(&D_801981D4);
     func_80084978(&D_801981D4, &D_801CA274);
@@ -3351,7 +3351,7 @@ void func_8005AD38(void) {
 
     D_800B618C = n * 3;
     ((s16 *)D_800B604C->vals)[0x114 / 2] = 0;
-    D_801F80B0[21] = func_80072768(D_801F80B0[3], func_8005BA74, 0x218);
+    D_801F80B0[21] = createTaskAfter(D_801F80B0[3], func_8005BA74, 0x218);
     D_800B5DFC = 5;
     if (D_800B66DC == 12) {
         D_800B650C = D_800B618C / 3 + 1;
@@ -3383,8 +3383,8 @@ s32 func_8005AE34(s32 t, VECTOR *out, s16 idx) {
             if (f < 0) {
                 f = 0;
             }
-            out->vx = func_80071B7C(k[n].a, k[n + 1].a, f);
-            out->vz = func_80071B7C(k[n].b, k[n + 1].b, f);
+            out->vx = lerp12(k[n].a, k[n + 1].a, f);
+            out->vz = lerp12(k[n].b, k[n + 1].b, f);
             return -1;
         }
     }
@@ -3456,7 +3456,7 @@ s16 track;
     D_801F76D0.vz = path[found].z;
     D_801F83D4.vx = path[found + 1].x;
     D_801F83D4.vz = path[found + 1].z;
-    d = func_80028E80(&D_801F76D0, &D_801F83D4, pos);
+    d = projectOnSegment(&D_801F76D0, &D_801F83D4, pos);
     return (((dist[found + 1] - dist[found]) * (s16)d) >> 12) + dist[found];
 }
 #endif
@@ -3526,16 +3526,16 @@ void func_8005B274(void) {
     p->unk170--;
     p->unk14E = 0;
     if (p->unk170 < 0) {
-        p->unk170 = func_80074910(200) + 600;
+        p->unk170 = randRange(200) + 600;
         do {
-            r = func_80074910(2);
+            r = randRange(2);
             t = D_800B618C + 1;
             k = r + t;
         } while (k == p->unk15A);
         n = func_8005AF8C(&p->pos, k);
         if (n != 0) {
             func_8005AE34(n, &pt, k);
-            if (func_80028A48(&pt, &p->pos) < 0x800) {
+            if (distanceXZ32(&pt, &p->pos) < 0x800) {
                 p->unk15A = k;
             }
         }
@@ -3543,7 +3543,7 @@ void func_8005B274(void) {
     n = func_8005AF8C(&p->pos, p->unk15A);
     if (n != 0) {
         func_8005AE34(n + 0x5F4, &pt, p->unk15A);
-        d = (((u16)p->rot.vy - func_80028648(&pt, &p->pos)) << 20) >> 20;
+        d = (((u16)p->rot.vy - angleXZ32(&pt, &p->pos)) << 20) >> 20;
         turn = d >> 4;
         if (turn == 0) {
             if (d > 0) {
@@ -3554,11 +3554,11 @@ void func_8005B274(void) {
         }
         p->rot.vy -= turn;
         func_80028310(&q->rot, &v, &q->pos, &D_801F76D0);
-        if (func_80028A48(&pt, &D_801F76D0) < 0x200) {
+        if (distanceXZ32(&pt, &D_801F76D0) < 0x200) {
             p->unk170 = -1;
         }
         func_80028310(&p->rot, &v, &p->pos, &D_801F76D0);
-        if (func_80028A48(&q->pos, &D_801F76D0) < 0x200) {
+        if (distanceXZ32(&q->pos, &D_801F76D0) < 0x200) {
             p->unk170 = -1;
         }
     }
@@ -3593,7 +3593,7 @@ void func_8005B274(void) {
             p->unk60 = stepTowards(p->unk60, limit + 0x400, 0x40);
         }
         if (p->unk1D8 < 0) {
-            p->unk1D8 = func_80074910(40) + 90;
+            p->unk1D8 = randRange(40) + 90;
             p->unk1DA = 0;
         }
     } else {
@@ -3609,7 +3609,7 @@ void func_8005B274(void) {
         }
         func_8006F970(p->unk1D8);
         if (p->unk1D8 < 0) {
-            p->unk1D8 = func_80074910(20) + 30;
+            p->unk1D8 = randRange(20) + 30;
             p->unk1DA = -1;
         }
     }
@@ -3626,7 +3626,7 @@ void func_8005B274(void) {
         p->unk50.vx = p->pos.vx << 5;
         p->unk50.vy = p->pos.vy << 5;
         p->unk50.vz = p->pos.vz << 5;
-        p->rot.vy = func_80028648(&pt, &p->pos);
+        p->rot.vy = angleXZ32(&pt, &p->pos);
     }
     p->unk1F8 = stepTowards(p->unk1F8, n, 0x80);
 }
@@ -3698,13 +3698,13 @@ void func_8005B7B0(void) {
         D_800B604C->func = func_80054D3C;
         return;
     }
-    d = func_80028A48(&D_800B659C->pos, &p->pos) * 2;
+    d = distanceXZ32(&D_800B659C->pos, &p->pos) * 2;
     if (d < 6000) {
         if (d > 0x1000) {
             d = 0x1000;
         }
-        D_80091E04.unk0 = func_80071B7C(625, 128, d);
-        D_80091E04.unk2 = func_80071B7C(625, 128, d);
+        D_80091E04.unk0 = lerp12(625, 128, d);
+        D_80091E04.unk2 = lerp12(625, 128, d);
     }
     D_800B572C = D_80091738;
     p->pos.vy = (s16)func_80028BF0(&p->pos);
@@ -3715,11 +3715,11 @@ void func_8005B7B0(void) {
         if (func_8005AF8C(&p->pos, D_800B618C) - t->unk4 > 0) {
             if (p->unk1E4 != 0) {
                 p->unk1D8 = stepTowards(p->unk1D8, 160, 40);
-                p->unk118 = func_80074910(600) - 300;
+                p->unk118 = randRange(600) - 300;
             } else {
                 p->unk1D8 = 60;
                 p->unk1E4 = -1;
-                p->unk118 = func_80074910(400) - 200;
+                p->unk118 = randRange(400) - 200;
             }
         }
         func_8005D5A0(&p->pos, &p->rot, 30, D_800B5720);
@@ -3781,7 +3781,7 @@ void func_8005BA74(void) {
     p->unk8 = 2;
     p->unk20 = 0;
     p->unk24 = 0;
-    p->unk22 = func_80028648(&v, &p->unk50);
+    p->unk22 = angleXZ32(&v, &p->unk50);
     p->unk8 = 2;
     p->unk170 = 100;
     p->unk38 = 0;
@@ -3817,10 +3817,10 @@ void func_8005BBA8(s16 idx) {
     p->unk24C[idx] += p->unk256[idx];
     if (p->unk24C[idx] > 100) {
         p->unk24C[idx] = 100;
-        p->unk256[idx] = -func_80074910(6) - 4;
+        p->unk256[idx] = -randRange(6) - 4;
     } else if (p->unk24C[idx] < -100) {
         p->unk24C[idx] = -100;
-        p->unk256[idx] = func_80074910(6) - 4;
+        p->unk256[idx] = randRange(6) - 4;
     }
     if (p->unk24C[idx] > 0) {
         p->unk256[idx]--;
@@ -3829,8 +3829,8 @@ void func_8005BBA8(s16 idx) {
     }
     if (p->unk240 != 3 || p->unk214 < 0x20) {
         p->unk24C[idx] = stepTowards(p->unk24C[idx], 0, 2);
-    } else if ((s16)func_80074910(10) == 0) {
-        p->unk256[idx] = func_80074910(16) - 8;
+    } else if ((s16)randRange(10) == 0) {
+        p->unk256[idx] = randRange(16) - 8;
     }
 }
 
@@ -3889,8 +3889,8 @@ void func_8005BCF8(void) {
     while (i--) {
         d = i * p->unk23E + p->dist;
         func_8005AE34(d, &p->unk218, p->track);
-        if (func_80028A48(&p->unk218, &D_800B659C->pos) < nearest) {
-            nearest = func_80028A48(&p->unk218, &D_800B659C->pos);
+        if (distanceXZ32(&p->unk218, &D_800B659C->pos) < nearest) {
+            nearest = distanceXZ32(&p->unk218, &D_800B659C->pos);
         }
         func_8005AE34(d + p->unk23A, &a, p->track);
         func_8005AE34(d - p->unk23A, &b, p->track);
@@ -3903,7 +3903,7 @@ void func_8005BCF8(void) {
         p->part[i].pos.vx = (a.vx + b.vx) >> 1;
         p->part[i].pos.vz = (a.vz + b.vz) >> 1;
         p->part[i].pos.vy = (a.vy + b.vy) >> 1;
-        func_8002924C(&a, &b, &p->part[i].rot);
+        lookAtAngles32(&a, &b, &p->part[i].rot);
         p->part[i].rot.vy = -p->part[i].rot.vy;
         p->part[i].rot.vx = -p->part[i].rot.vx;
         p->part[i].rot.vz = p->unk24C[i];
@@ -3927,7 +3927,7 @@ void func_8005BCF8(void) {
             p->unk29A = 60;
             return;
         }
-        if (func_80028A48(&p->part[i].pos, &D_800B659C->pos) < 0x1000) {
+        if (distanceXZ32(&p->part[i].pos, &D_800B659C->pos) < 0x1000) {
             p->unk298 = -1;
             p->unk29A = 60;
         }
@@ -3983,7 +3983,7 @@ void func_8005C1BC(Unk8005C1BC_Src *src, s16 id, s16 a2, s16 a3) {
     d = &((Unk8005C1BC_Def *)D_800B6234)[id];
     k = d->unk5 % 10 * 3;
     c = d->unk4;
-    t = func_80072768(D_801F80B0[3], func_8005BCF8, 0x2A0);
+    t = createTaskAfter(D_801F80B0[3], func_8005BCF8, 0x2A0);
     if (t != NULL) {
         obj = (Unk8005C1BC_Obj *)t->vals;
         t->flags |= 0x21;
@@ -4082,17 +4082,17 @@ void func_8005C2CC(Unk8005C1BC_Obj *obj, s32 arg) {
     o->unk234 = abs(o->unk23E) * (o->unk29C + 1);
     i = o->unk29C;
     while (i--) {
-        o->unk24C[i] = func_80074910(200) - 100;
-        o->unk256[i] = func_80074910(16) - 8;
-        o->unk280[i] = func_80074910(4);
+        o->unk24C[i] = randRange(200) - 100;
+        o->unk256[i] = randRange(16) - 8;
+        o->unk280[i] = randRange(4);
     }
     func_8005AE34(o->unk234, &o->unk218, o->unk232);
     func_8005AE34(o->unk23A + o->unk234, &v, o->unk232);
     o->unk228.vx = 0;
-    o->unk228.vy = func_80028648(&v, &o->unk218);
+    o->unk228.vy = angleXZ32(&v, &o->unk218);
     o->unk228.vz = 0;
     o->unk298 = 0;
-    o->unk238 = func_80074910(200) + 400;
+    o->unk238 = randRange(200) + 400;
     o->unk240 = 3;
 }
 
@@ -4320,7 +4320,7 @@ void func_8005CC44(s16 x, s16 z, u8 *src, s16 d) {
     if (D_800B61DC != 0) {
         return;
     }
-    t = func_80072768(D_801F80B0[3], func_8005C8C4, 0xC4);
+    t = createTaskAfter(D_801F80B0[3], func_8005C8C4, 0xC4);
     if (t == NULL) {
         return;
     }
@@ -4341,10 +4341,10 @@ void func_8005CC44(s16 x, s16 z, u8 *src, s16 d) {
     func_8006B48C(0, &o->unk28);
     o->unk28 = 0x12C000;
     o->unk30 = 0x12C000;
-    if ((s16)func_80074910(2) != 0) {
-        D_800B64CC = func_80074910(2) + 0x18;
+    if ((s16)randRange(2) != 0) {
+        D_800B64CC = randRange(2) + 0x18;
     } else {
-        D_800B6374 = func_80074910(2) + 0x1A;
+        D_800B6374 = randRange(2) + 0x1A;
     }
 }
 

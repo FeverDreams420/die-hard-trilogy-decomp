@@ -11,7 +11,7 @@
 #include "dh3/ui/results.h"
 #include "dh3/ui/text.h"
 
-s32 func_80074910(s32);
+s32 randRange(s32);
 extern SpuVoiceAttr D_801F76E4;
 extern s16 D_801F76F8;
 extern s16 D_80094174[];
@@ -75,16 +75,16 @@ void func_80066D18(s16 id) {
     s32 unused[2];
 
     D_8018CC68.unk0 = 0x800;
-    D_8018CC68.unk10 = func_80074910(0x40) + 0x40;
+    D_8018CC68.unk10 = randRange(0x40) + 0x40;
     D_8018CC68.unk2 = 5;
     D_8018CC68.unk4 = 3000;
     D_8018CC68.unk12 = 100;
     D_8018CC68.unk6 = 0x400;
-    D_8018CC68.unk14 = -func_80074910(3) - 3;
+    D_8018CC68.unk14 = -randRange(3) - 3;
     D_8018CC68.unk8 = id;
     func_800691E8(&D_8018CC68, (s32)func_8006902C);
-    D_8018CC68.unk10 = -func_80074910(0x40) - 0x40;
-    D_8018CC68.unk14 = -func_80074910(3) - 3;
+    D_8018CC68.unk10 = -randRange(0x40) - 0x40;
+    D_8018CC68.unk14 = -randRange(3) - 3;
     D_8018CC68.unk8 = id;
     func_800691E8(&D_8018CC68, (s32)func_8006902C);
 }
@@ -110,12 +110,12 @@ void func_80066E0C(s16 n) {
         p->unk4 = 0;
     }
     if (D_800B659C->unk196 != 0) {
-        d = func_80028A48(&D_800B659C->pos, &D_801981F4);
+        d = distanceXZ32(&D_800B659C->pos, &D_801981F4);
         if (d > 0x2000) {
             d = 0x2000;
         }
-        p->unk0 = (D_80094174[((u16)D_800B6126 + func_80028648(&D_801981F4, &D_800B659C->pos)) & 0xFFF] + 0x1000) >> 1;
-        v = func_80071B7C(p->unk4, 0, d / 3);
+        p->unk0 = (D_80094174[((u16)D_800B6126 + angleXZ32(&D_801981F4, &D_800B659C->pos)) & 0xFFF] + 0x1000) >> 1;
+        v = lerp12(p->unk4, 0, d / 3);
     } else {
         p->unk0 = p->fade.d.pan;
         v = p->unk4;
@@ -168,24 +168,24 @@ void func_800670B8(void) {
 }
 
 void func_80067210(void) {
-    D_800B6374 = func_80074910(4) + 0x24;
+    D_800B6374 = randRange(4) + 0x24;
 }
 
 void func_8006723C(void) {
-    D_800B6374 = func_80074910(4) + 0x20;
+    D_800B6374 = randRange(4) + 0x20;
 }
 
 void func_80067268(void) {
     if (D_800B604C->args[0]-- < 0) {
-        D_800B6374 = func_80074910(4) + 0x20;
-        func_800728A4();
+        D_800B6374 = randRange(4) + 0x20;
+        removeCurrentTask();
     }
 }
 
 void func_80067268(void);
 
 void func_800672BC(void) {
-    D_800B5EFC[0] = func_80074910(20) + 30;
+    D_800B5EFC[0] = randRange(20) + 30;
     func_80072374(func_80067268, 0);
 }
 
@@ -195,7 +195,7 @@ s16 func_800672F8(s16 flag) {
     s32 r;
 
     if (flag) {
-        D_800B5D2C = func_80074910(2) + (s16)(D_800B5D2C + 1);
+        D_800B5D2C = randRange(2) + (s16)(D_800B5D2C + 1);
     }
     r = D_800B5D2C % 6;
     return (r < 0 ? -r : r) + 10;
@@ -227,12 +227,12 @@ void func_80067470(s16 voice) {
     s16 r;
 
     if (D_800B659C->unk196 != 0) {
-        d = func_80028A48(&D_800B659C->pos, &D_801981F4);
+        d = distanceXZ32(&D_800B659C->pos, &D_801981F4);
         if (d > 0x2000) {
             return;
         }
-        D_800B5D34 = (D_80094174[((u16)D_800B6126 + func_80028648(&D_800B659C->pos, &D_801981F4)) & 0xFFF] + 0x1000) >> 1;
-        v = func_80071B7C(e->unk4, 0, d / 2);
+        D_800B5D34 = (D_80094174[((u16)D_800B6126 + angleXZ32(&D_800B659C->pos, &D_801981F4)) & 0xFFF] + 0x1000) >> 1;
+        v = lerp12(e->unk4, 0, d / 2);
         l = (v * D_800B5D34) >> 12;
         r = (v * (0x1000 - D_800B5D34)) >> 12;
     } else {
@@ -337,7 +337,7 @@ s16 voice;
             if (D_800B5736 == 3) {
                 D_800B59A6--;
                 if (D_800B59A6 < 0) {
-                    D_800B59A6 = func_80074910(120) + 200;
+                    D_800B59A6 = randRange(120) + 200;
                     D_800B65BC = 0;
                 }
             } else if (D_80093970[D_800B5748][D_800B5736] < D_800B65BC) {
@@ -404,7 +404,7 @@ s16 voice;
     }
     e->unk4 = (D_800B573A * e->fade.d.vol) >> 12;
     func_80067470(voice);
-    p = func_800675D8((s16)(func_80074910(8) + (D_800B5738 + e->unk16)));
+    p = func_800675D8((s16)(randRange(8) + (D_800B5738 + e->unk16)));
     if (D_800B659C->unk124 != 0) {
         p += D_800B659C->unk124 * 15;
     } else if (D_800B659C->unk14C > 8) {
@@ -503,17 +503,17 @@ extern s16 D_800B63DC;
 
 void func_80068200(s16 id, void *pos) {
     u8 unused[8];
-    s32 dist = func_80028A48(pos, &D_801981F4);
+    s32 dist = distanceXZ32(pos, &D_801981F4);
 
     if (dist < 0x2001) {
-        s32 ang = func_80028648(&D_801981F4, pos);
+        s32 ang = angleXZ32(&D_801981F4, pos);
 
         D_800B5D34 = (D_80094174[((u16)D_800B6126 + ang) & 0xFFF] + 0x1000) >> 1;
-        D_800B63DC = func_80071B7C(0x3FFF, 0, dist / 2);
+        D_800B63DC = lerp12(0x3FFF, 0, dist / 2);
         D_8018CC68.unk0 = D_800B5D34;
         D_8018CC68.unk2 = 0;
         D_8018CC68.unk4 = D_800B63DC;
-        D_8018CC68.unk6 = func_80074910(0x100) + 0x400;
+        D_8018CC68.unk6 = randRange(0x100) + 0x400;
         D_8018CC68.unk8 = id;
         func_800691E8(&D_8018CC68, 0);
     }
@@ -521,13 +521,13 @@ void func_80068200(s16 id, void *pos) {
 
 void func_80068304(s16 id, VECTOR *pos) {
     u8 unused[8];
-    s32 dist = func_80028A48(pos, &D_801981F4);
+    s32 dist = distanceXZ32(pos, &D_801981F4);
 
     if (dist < 0x2001) {
-        s32 ang = func_80028648(&D_801981F4, pos);
+        s32 ang = angleXZ32(&D_801981F4, pos);
 
         D_800B5D34 = (D_80094174[((u16)D_800B6126 + ang) & 0xFFF] + 0x1000) >> 1;
-        D_800B63DC = func_80071B7C(0x3FFF, 0, dist / 2);
+        D_800B63DC = lerp12(0x3FFF, 0, dist / 2);
         D_8018CC68.unk0 = D_800B5D34;
         D_8018CC68.unk2 = 0;
         D_8018CC68.unk4 = D_800B63DC;
@@ -539,17 +539,17 @@ void func_80068304(s16 id, VECTOR *pos) {
 
 void func_800683FC(s16 id, void *pos) {
     u8 unused[8];
-    s32 dist = func_80028A48(pos, &D_801981F4);
+    s32 dist = distanceXZ32(pos, &D_801981F4);
 
     if (dist < 0x2001) {
-        s32 ang = func_80028648(&D_801981F4, pos);
+        s32 ang = angleXZ32(&D_801981F4, pos);
 
         D_800B5D34 = (D_80094174[((u16)D_800B6126 + ang) & 0xFFF] + 0x1000) >> 1;
-        D_800B63DC = func_80071B7C(0x3FFF, 0, dist / 2);
+        D_800B63DC = lerp12(0x3FFF, 0, dist / 2);
         D_8018CC68.unk0 = D_800B5D34;
         D_8018CC68.unk2 = 0;
         D_8018CC68.unk4 = D_800B63DC;
-        D_8018CC68.unk6 = func_80074910(0x100) + 0x400;
+        D_8018CC68.unk6 = randRange(0x100) + 0x400;
         D_8018CC68.unk8 = id;
         func_800691E8(&D_8018CC68, 0);
     }
@@ -562,13 +562,13 @@ void func_80068500(s32 id) {
     D_8018CC68.unk0 = 0;
     D_8018CC68.unk2 = 10;
     D_8018CC68.unk4 = 0x3FFF;
-    D_8018CC68.unk6 = func_80074910(100) + 0x400;
+    D_8018CC68.unk6 = randRange(100) + 0x400;
     D_8018CC68.unk8 = id;
     func_800691E8(&D_8018CC68, 0);
     D_8018CC68.unk0 = 0x1000;
     D_8018CC68.unk2 = 0;
     D_8018CC68.unk4 = 0x3FFF;
-    d = func_80074910(0x20) - 0x10;
+    d = randRange(0x20) - 0x10;
     D_8018CC68.unk6 += d;
     func_800691E8(&D_8018CC68, 0);
 }
@@ -579,7 +579,7 @@ void func_800685C0(s16 arg0, s16 arg1, s16 arg2) {
     D_8018CC68.unk0 = arg2;
     D_8018CC68.unk2 = 0;
     D_8018CC68.unk4 = arg1;
-    D_8018CC68.unk6 = func_80074910(100) + 0x400;
+    D_8018CC68.unk6 = randRange(100) + 0x400;
     D_8018CC68.unk8 = arg0;
     func_800691E8(&D_8018CC68, 0);
 }
@@ -590,24 +590,24 @@ void func_8006862C(s16 arg0) {
     D_8018CC68.unk0 = 0x800;
     D_8018CC68.unk2 = 0;
     D_8018CC68.unk4 = 0x3FFF;
-    D_8018CC68.unk6 = func_80074910(0x80) + 0x400;
+    D_8018CC68.unk6 = randRange(0x80) + 0x400;
     D_8018CC68.unk8 = arg0;
     func_800691E8(&D_8018CC68, 0);
 }
 
 void func_800686A0(s16 id, VECTOR *pos, s16 arg2) {
     u8 unused[8];
-    s16 dist = func_80028A48(pos, &D_801981F4);
+    s16 dist = distanceXZ32(pos, &D_801981F4);
 
     if (dist < 0x2001) {
-        s32 ang = func_80028648(&D_801981F4, pos);
+        s32 ang = angleXZ32(&D_801981F4, pos);
         s16 pan = (D_80094174[((u16)D_800B6126 + ang) & 0xFFF] + 0x1000) >> 1;
-        s16 vol = func_80071B7C(0x3FFF, 0, dist / 2);
+        s16 vol = lerp12(0x3FFF, 0, dist / 2);
 
         D_8018CC68.unk0 = pan;
         D_8018CC68.unk2 = 0;
         D_8018CC68.unk4 = vol;
-        D_8018CC68.unk6 = func_80074910(0x200) + 0x300;
+        D_8018CC68.unk6 = randRange(0x200) + 0x300;
         D_8018CC68.unk8 = id;
         D_8018CC68.unk16 = arg2;
         func_800691E8(&D_8018CC68, (s32)func_80067DEC);
@@ -624,7 +624,7 @@ s16 id;
         D_8018CC68.unk0 = (i << 12) / 3;
         D_8018CC68.unk2 = 0;
         D_8018CC68.unk4 = 0x3FFF;
-        D_8018CC68.unk6 = func_80074910(0x200) + 0x300;
+        D_8018CC68.unk6 = randRange(0x200) + 0x300;
         D_8018CC68.unk8 = id;
         func_800691E8(&D_8018CC68, 0);
     } while (i--);
@@ -1001,8 +1001,8 @@ void func_800695DC(void) {
     c.mvol.right = 0x3FFF;
     c.mvolx.left = 0x3FFF;
     c.mvolx.right = 0x3FFF;
-    c.cd.volume.left = func_80071B7C(0, 0x3FFF, D_800B6614->unk1784);
-    c.cd.volume.right = func_80071B7C(0, 0x3FFF, D_800B6614->unk1784);
+    c.cd.volume.left = lerp12(0, 0x3FFF, D_800B6614->unk1784);
+    c.cd.volume.right = lerp12(0, 0x3FFF, D_800B6614->unk1784);
     c.cd.reverb = 0;
     c.cd.mix = 1;
     SpuSetCommonAttr(&c);
@@ -1094,7 +1094,7 @@ void func_800698F0(void) {
     D_8018CC68.unk2 = 0;
     D_8018CC68.unk4 = 0x3000;
     D_8018CC68.unk6 = 0x400;
-    D_8018CC68.unk8 = func_80074910(20) + 20;
+    D_8018CC68.unk8 = randRange(20) + 20;
     func_800691E8(&D_8018CC68, 0);
 }
 

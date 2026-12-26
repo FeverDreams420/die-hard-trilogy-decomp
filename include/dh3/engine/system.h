@@ -11,17 +11,17 @@
 extern s16 D_80094174[];
 
 s32 func_80071B54(s32 arg);
-extern int func_80071B7C(s32 a, s32 b, s32 t);
-extern s32 func_80071B7C(s32 a, s32 b, s32 t);
+extern int lerp12(s32 a, s32 b, s32 t);
+extern s32 lerp12(s32 a, s32 b, s32 t);
 u32 getPackEntrySize(void *data, s16 i);
 s32 getPackEntryUnused0(void *data, s16 i);
 void loadFileTask(void);
 void func_80071F48();
 struct Task *func_80072374(void (*fn)(), s16 size);
-extern struct Unk8003BA6C_Task *func_800724C4(void (*fn)(), s16 flags, s16 size);
-extern Unk8003BA6C_Task *func_800724C4(void (*fn)(), s16 flags, s16 size);
-struct Task *func_80072768(struct Task *parent, void (*fn)(), s16 size);
-extern void func_800728A4(void);
+extern struct Unk8003BA6C_Task *createTask(void (*fn)(), s16 flags, s16 size);
+extern Unk8003BA6C_Task *createTask(void (*fn)(), s16 flags, s16 size);
+struct Task *createTaskAfter(struct Task *parent, void (*fn)(), s16 size);
+extern void removeCurrentTask(void);
 void runTask(struct Task *task);
 extern void flushICache(void);
 void func_80072E40(void);

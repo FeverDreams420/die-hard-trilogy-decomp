@@ -510,7 +510,7 @@ u16 func_80077DD0(u16 bits, s16 idx) {
 extern char D_8008703C[];
 extern u8 D_800B5F84[];
 
-void func_80077E44(void) {
+void resetCdDrive(void) {
     printf(D_8008703C);
     CdSync(0, D_800B5F84);
     CdControl(0xA, 0, D_800B5F84);
@@ -627,7 +627,7 @@ extern char D_800870CC[];
 extern int loadNextExe(void);
 extern long Exec(EXEC *exec, long argc, char **argv);
 
-void func_800781F8(s16 next) {
+void runNextExe(s16 next) {
     s32 *index = (s32 *)0x80012800;
     s32 i;
 
@@ -656,8 +656,8 @@ void func_800781F8(s16 next) {
     }
 }
 
-void func_800781F8(s16 arg0);
+void runNextExe(s16 arg0);
 
 void func_80078304(s16 arg0) {
-    func_800781F8(arg0);
+    runNextExe(arg0);
 }

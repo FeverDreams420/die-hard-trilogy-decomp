@@ -6,7 +6,7 @@
 #include "dh3/effect/sprite.h"
 #include "dh3/engine/system.h"
 
-s16 func_80074910(s32);
+s16 randRange(s32);
 void func_8006B170();
 
 typedef struct {
@@ -66,7 +66,7 @@ void func_8006AB3C(void) {
         return;
     }
     if ((u32)((u8 *)D_800B63AC - (u8 *)D_800B6334) > 0xD57F) {
-        func_800728A4();
+        removeCurrentTask();
         return;
     }
     PushMatrix();
@@ -90,7 +90,7 @@ void func_8006AB3C(void) {
     if (D_800B642C & ~0x1FFF) {
         D_800B605C = 0;
         PopMatrix();
-        func_800728A4();
+        removeCurrentTask();
         return;
     }
     i = 16;
@@ -146,7 +146,7 @@ void func_8006AB3C(void) {
     D_800B63AC = p;
     PopMatrix();
     if (done) {
-        func_800728A4();
+        removeCurrentTask();
         D_800B605C = 0;
     }
 }
@@ -154,7 +154,7 @@ void func_8006AB3C(void) {
 void func_8006AB3C();
 
 void func_8006B170(SVECTOR *pos) {
-    struct Task *t = func_80072768(D_801F80B0[0], func_8006AB3C, 0x1E0);
+    struct Task *t = createTaskAfter(D_801F80B0[0], func_8006AB3C, 0x1E0);
     Unk8006B170 *d;
     s16 i;
     s16 r;
@@ -169,18 +169,18 @@ void func_8006B170(SVECTOR *pos) {
         d->unk88 = pos->vz;
         i = 15;
         do {
-            r = func_80074910(0x1000);
-            x = func_80071B7C(0x32, 0x32, r);
+            r = randRange(0x1000);
+            x = lerp12(0x32, 0x32, r);
             j = i;
             d->unk94[j] = x;
             d->unk174[j] = 1;
             d->unk1DA = 0xC;
             d->unkF4[j] = 0x100;
-            d->unk154[j] = func_80071B7C(6, 10, r);
+            d->unk154[j] = lerp12(6, 10, r);
             d->unkD4[j] = j << 8;
             d->unk114[j] = 0xF0;
-            d->unk194[j] = func_80074910(0x1000);
-            d->unk1B4[j] = func_80074910(10) + 10;
+            d->unk194[j] = randRange(0x1000);
+            d->unk1B4[j] = randRange(10) + 10;
             d->unk1D4 = 9;
             d->unk1DC = 2;
         } while (i--);
@@ -188,7 +188,7 @@ void func_8006B170(SVECTOR *pos) {
 }
 
 void func_8006B2B4(VECTOR *pos, s16 c, s16 size) {
-    struct Task *t = func_80072768(D_801F80B0[0], func_8006AB3C, 0x1E0);
+    struct Task *t = createTaskAfter(D_801F80B0[0], func_8006AB3C, 0x1E0);
     Unk8006B170 *d;
     s16 i;
     s16 r;
@@ -203,19 +203,19 @@ void func_8006B2B4(VECTOR *pos, s16 c, s16 size) {
         d->unk88 = pos->vz;
         i = 15;
         do {
-            r = func_80074910(0x1000);
-            x = func_80071B7C(1, 2, r);
+            r = randRange(0x1000);
+            x = lerp12(1, 2, r);
             j = i;
             d->unk174[j] = x;
             d->unk1DA = size / 2;
             d->unkF4[j] = 0xA0;
-            d->unk1B4[j] = func_80074910(10) + 10;
+            d->unk1B4[j] = randRange(10) + 10;
             d->unk1DC = 6;
-            d->unk94[j] = func_80071B7C(0x28, 0x28, r);
-            d->unk154[j] = func_80071B7C(0xF, 0x1E, r);
+            d->unk94[j] = lerp12(0x28, 0x28, r);
+            d->unk154[j] = lerp12(0xF, 0x1E, r);
             d->unkD4[j] = j << 8;
             d->unk114[j] = c;
-            d->unk194[j] = func_80074910(0x1000);
+            d->unk194[j] = randRange(0x1000);
             d->unk1D4 = 0x261;
         } while (i--);
     }

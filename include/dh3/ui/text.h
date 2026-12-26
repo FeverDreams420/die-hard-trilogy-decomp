@@ -39,7 +39,7 @@ extern void initTitleTextures(void);
 extern s16 initLetterMesh(Unk800754D4 *m, s32 center);
 extern void initFont(void);
 extern void drawPaddedNumber(short x, short y, unsigned int value, int d, int a, u8 *b, u8 *c, short len);
-extern void func_8007633C(s32 x, s32 y, s32 value, s32 a3, s32 a4, u8 *a5, u8 *a6);
+extern void drawNumber(s32 x, s32 y, s32 value, s32 a3, s32 a4, u8 *a5, u8 *a6);
 extern s32 func_80077128(s32 *buf, u32 size);
 
 #endif /* DH3_UI_TEXT_H */

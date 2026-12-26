@@ -15,7 +15,7 @@
 #include "dh3/ui/results.h"
 #include "dh3/ui/text.h"
 
-s16 func_80074910(s32);
+s16 randRange(s32);
 void func_8004DCC4(s32 arg);
 
 void func_8005E0E8();
@@ -90,7 +90,7 @@ void func_8005D5A0(VECTOR *pos, SVECTOR *rot, s32 idx, s32 arg3) {
     }
     i = 4;
     while (i--) {
-        q = &base[(s16)func_80074910(n)];
+        q = &base[(s16)randRange(n)];
         if ((q->flags & 0x1F) == 0xC) {
             continue;
         }
@@ -124,10 +124,10 @@ extern void func_8004DC84(s16 i, s32 v);
 void func_8005D7AC(void) {
     Unk8005D7AC *p = (Unk8005D7AC *)D_800B604C->vals;
 
-    if ((s16)func_80020EEC(&p->unk10) == 0 && func_80028A48(&p->unk10, &D_801981F4) > 0x2000) {
+    if ((s16)func_80020EEC(&p->unk10) == 0 && distanceXZ32(&p->unk10, &D_801981F4) > 0x2000) {
         func_8004DCC4(p->unk98);
         func_8004DC84(p->unkBE, p->unkC0);
-        func_800728A4();
+        removeCurrentTask();
     }
 }
 
@@ -173,17 +173,17 @@ void func_8005D838(void) {
     dx = ((q->unkA4 >> 5) * 1025) >> 10;
     dz = ((q->unkA8 >> 5) * 1025) >> 10;
     if (o->model >= 100) {
-        func_8007633C(100, 0x6A, o->pos.vx / 4096, 0x400, 0x400, D_800B56D8, D_800B56D0);
-        func_8007633C(200, 0x6A, o->pos.vz / 4096, 0x400, 0x400, D_800B56D8, D_800B56D0);
-    } else if (D_800B5DD4 != 0 && func_80028A48(&o->pos, &D_801981F4) > D_800B5DD4) {
+        drawNumber(100, 0x6A, o->pos.vx / 4096, 0x400, 0x400, D_800B56D8, D_800B56D0);
+        drawNumber(200, 0x6A, o->pos.vz / 4096, 0x400, 0x400, D_800B56D8, D_800B56D0);
+    } else if (D_800B5DD4 != 0 && distanceXZ32(&o->pos, &D_801981F4) > D_800B5DD4) {
         D_800B64E4 = -1;
-        dx = func_80074910(0x20) - 0x10;
-        dz = func_80074910(0x20) - 0x10;
+        dx = randRange(0x20) - 0x10;
+        dz = randRange(0x20) - 0x10;
     }
     if (D_800B64E4 == 0) {
         return;
     }
-    if ((s16)func_80074910(4)) {
+    if ((s16)randRange(4)) {
         func_800672BC();
     }
     if (D_800B61A4->unk0 == 5) {
@@ -224,7 +224,7 @@ void func_8005D838(void);
 
 void func_8005DB00(s16 x, s16 z, u8 *obj, s32 type, s16 slot) {
     s16 ang = (((s16)type >> 8) << 9) + 0x400;
-    struct Task *t = func_80072768(D_801F80B0[3], func_8005D838, 0xC4);
+    struct Task *t = createTaskAfter(D_801F80B0[3], func_8005D838, 0xC4);
     Unk8005DB00 *p;
 
     if (t != NULL) {
@@ -330,9 +330,9 @@ void func_8005DC4C(void) {
             p->vx >>= 1;
             p->vz >>= 1;
             p->pos.vy = p->floor;
-            p->drx = func_80074910(0x100) - 0x80;
-            p->dry = func_80074910(0x100) - 0x80;
-            p->drz = func_80074910(0x100) - 0x80;
+            p->drx = randRange(0x100) - 0x80;
+            p->dry = randRange(0x100) - 0x80;
+            p->drz = randRange(0x100) - 0x80;
             p->bounces++;
         }
         p->vy -= D_800B56A2 * 2;
@@ -346,7 +346,7 @@ void func_8005DC4C(void) {
         return;
     }
 kill:
-    func_800728A4();
+    removeCurrentTask();
 }
 
 typedef struct {
@@ -378,7 +378,7 @@ s16 timer;
     s16 j;
     u8 k;
 
-    task = func_800724C4(func_8005DC4C, 0x10, sizeof(Unk8005DC4C));
+    task = createTask(func_8005DC4C, 0x10, sizeof(Unk8005DC4C));
     if (task == NULL) {
         return;
     }
@@ -386,7 +386,7 @@ s16 timer;
     p->timer = timer;
     i = 6;
     do {
-        t[i] = func_80074910(0x800) + 0x400;
+        t[i] = randRange(0x800) + 0x400;
     } while (i--);
     pt[0].vx = d->vx;
     pt[0].vy = d->vy;
@@ -457,12 +457,12 @@ s16 timer;
         p->piece[i].rot.vx = 0;
         p->piece[i].rot.vy = 0;
         p->piece[i].rot.vz = 0;
-        p->piece[i].drx = func_80074910(0x80) - 0x40;
-        p->piece[i].dry = func_80074910(0x100) - 0x80;
-        p->piece[i].drz = func_80074910(0x80) - 0x40;
-        p->piece[i].vx = vel->vx - func_80074910(0x18);
-        p->piece[i].vy = vel->vy + func_80074910(0x20);
-        p->piece[i].vz = vel->vz - func_80074910(0x18);
+        p->piece[i].drx = randRange(0x80) - 0x40;
+        p->piece[i].dry = randRange(0x100) - 0x80;
+        p->piece[i].drz = randRange(0x80) - 0x40;
+        p->piece[i].vx = vel->vx - randRange(0x18);
+        p->piece[i].vy = vel->vy + randRange(0x20);
+        p->piece[i].vz = vel->vz - randRange(0x18);
         p->piece[i].bounces = 0;
     } while (i--);
 }
@@ -497,7 +497,7 @@ void func_8005E75C(void) {
     u8 unused[8];
 
     if ((u8 *)D_800B5E0C - D_800B5D6C > 0x121FFU) {
-        func_800728A4();
+        removeCurrentTask();
         return;
     }
     PushMatrix();
@@ -512,7 +512,7 @@ void func_8005E75C(void) {
     while (i--) {
         if (p->pos[i].vy >= p->floor) {
             p->pos[i].vy -= 4;
-            p->ang[i] += p->spin[i] + func_80074910(8);
+            p->ang[i] += p->spin[i] + randRange(8);
             if (p->ang[i] > 0) {
                 p->spin[i] -= 6;
             } else {
@@ -547,7 +547,7 @@ void func_8005E75C(void) {
     }
     PopMatrix();
     if (alive == 0) {
-        func_800728A4();
+        removeCurrentTask();
     }
 }
 
@@ -580,13 +580,13 @@ void func_8005EBB8(VECTOR *pos) {
         d->unkC0 = -0x300;
         i = 15;
         do {
-            d->vel[i].vx = func_80074910(0x200) - 0x100;
-            d->vel[i].vy = func_80074910(100) - 50;
-            d->vel[i].vz = func_80074910(0x200) - 0x100;
-            d->ang[i] = func_80074910(0x1000) - 0x800;
+            d->vel[i].vx = randRange(0x200) - 0x100;
+            d->vel[i].vy = randRange(100) - 50;
+            d->vel[i].vz = randRange(0x200) - 0x100;
+            d->ang[i] = randRange(0x1000) - 0x800;
             d->unkA0[i] = 0;
-            d->unkC2[i] = func_80074910(20) - 10;
-            d->unkE2[i] = func_80074910(20) - 10;
+            d->unkC2[i] = randRange(20) - 10;
+            d->unkE2[i] = randRange(20) - 10;
         } while (i--);
     }
 }
@@ -637,7 +637,7 @@ void func_8005ECD0(void) {
 
     if ((u8 *)D_800B5E0C - D_800B5D6C > 0x12407U) {
         func_8004DCC4(p->unk98);
-        func_800728A4();
+        removeCurrentTask();
         return;
     }
     if (p->unk8E != 0) {
@@ -808,7 +808,7 @@ void func_8005F694(s16 x, s16 z, Unk8005F694Src *src) {
     Unk8005F694 *p;
 
     if (D_800B61A4->unk6 >= 0x800) {
-        t = func_80072768(D_801F80B0[3], func_8005ECD0, 0xC4);
+        t = createTaskAfter(D_801F80B0[3], func_8005ECD0, 0xC4);
         if (t != NULL) {
             src->unk4 = 0;
             p = (Unk8005F694 *)t->vals;
