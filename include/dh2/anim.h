@@ -7,17 +7,17 @@ typedef struct {
     u16 prevId;
     u16 id;
     u8 pad4[2];
-    u16 unk6;
+    u16 speed;
     u32 prevTime;
     u32 time;
-    u32 unk10;
-    u8 unk14;
+    u32 blend;
+    u8 flags;
     u8 unk15;
-    u16 unk16;
+    u16 blendState;
     u8 pad18[2];
-    u16 unk1A;
-    u16 unk1C;
-    u16 unk1E;
+    u16 blendStep;
+    u16 noBlend;
+    u16 headTex;
 } Anim;
 
 #endif /* DH2_ANIM_H */

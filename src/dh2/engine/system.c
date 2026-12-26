@@ -15,8 +15,8 @@
 #include "dh2/ui/text.h"
 
 typedef struct {
-    s32 unk0;
-    s32 unk4;
+    s32 loc;
+    s32 size;
     u8 unk8[0x10];
 } Entry18;
 
@@ -45,7 +45,7 @@ extern Entry18 *gCdFiles;
 s32 func_8007270C(n)
 s16 n;
 {
-    return gCdFiles[n].unk4;
+    return gCdFiles[n].size;
 }
 
 s32 lerp12(s32 a, s32 b, s32 t) {
@@ -54,9 +54,9 @@ s32 lerp12(s32 a, s32 b, s32 t) {
 
 typedef struct {
     s32 offset;
-    s32 unk4;
-    s32 unk8;
-    s32 unkC;
+    s32 size;
+    s32 unused0;
+    s32 unused1;
 } PackEntry;
 
 typedef struct {
@@ -70,15 +70,15 @@ void *getPackEntry(void *data, s16 i) {
 }
 
 u32 getPackEntrySize(void *data, s16 i) {
-    return ((Pack *)data)->entries[i].unk4;
+    return ((Pack *)data)->entries[i].size;
 }
 
 s32 getPackEntryUnused0(void *data, s16 i) {
-    return ((Pack *)data)->entries[i].unk8;
+    return ((Pack *)data)->entries[i].unused0;
 }
 
 s32 getPackEntryUnused1(void *data, s16 i) {
-    return ((Pack *)data)->entries[i].unkC;
+    return ((Pack *)data)->entries[i].unused1;
 }
 
 extern s16 gCdTrackCount;
@@ -143,7 +143,7 @@ void loadFileTask(void) {
         } else if (status == 2) {
             ResetCallback();
             CdReadCallback(cdReadDone);
-            CdRead(((u32)gCdFiles[gCdFileIndex].unk4 + 0x7FF) >> 11, gCdDest, 0x80);
+            CdRead(((u32)gCdFiles[gCdFileIndex].size + 0x7FF) >> 11, gCdDest, 0x80);
             gCdSeekWait = 0;
         }
     }
@@ -196,7 +196,7 @@ s16 track;
     }
     gCdFileIndex = track;
     gCdDest = buf;
-    if (gCdFiles[track].unk4 == 0) {
+    if (gCdFiles[track].size == 0) {
         reloadLoader();
     }
     D_800B72D0 = &gCdFiles[track];
@@ -640,7 +640,7 @@ void func_80073A30(void) {
     VSync(0);
     SetDispMask(0);
     InitGeom();
-    if (gSaveData->unk178A != 0) {
+    if (gSaveData->usRelease != 0) {
         D_800B6BE0 = 0x78;
     } else {
         D_800B6BE0 = 0x80;
@@ -693,7 +693,7 @@ void func_80073B44(void) {
     VSync(0);
     SetDispMask(0);
     InitGeom();
-    if (gSaveData->unk178A != 0) {
+    if (gSaveData->usRelease != 0) {
         D_800B6BD8 = 0xA0;
         D_800B6BE0 = 0x78;
         func_80080024(0);
@@ -760,7 +760,7 @@ void func_80073D10(void) {
     db = *(Unk80074138 **)((u8 *)t + 0x1C);
     db->prim[0] = (u32 *)D_801DA35C;
     db->prim[1] = (u32 *)D_801E835C;
-    if (gSaveData->unk178A != 0) {
+    if (gSaveData->usRelease != 0) {
         SetDefDispEnv(&db->disp[0], 0, 0, 0x13A, 0xF0);
         SetDefDrawEnv(&db->draw[0], 0x140, 0, 0x140, 0xF0);
         SetDefDispEnv(&db->disp[1], 0x140, 0, 0x13A, 0xF0);
@@ -1216,7 +1216,7 @@ void func_80074DFC(void) {
                         y /= gun->count;
                         x -= 140;
                         x = (x << 9) / 1650;
-                        if (gSaveData->unk178A != 0) {
+                        if (gSaveData->usRelease != 0) {
                             y -= 16;
                         } else {
                             y -= 54;

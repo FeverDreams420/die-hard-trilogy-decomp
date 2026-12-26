@@ -178,14 +178,14 @@ void func_8001E844(void) {
 
 typedef struct {
     u8 maps[8][0x2F0];
-    s16 unk1780;
+    s16 currentPlayer;
     u8 pad1782[2];
-    s16 unk1784;
-    s16 unk1786;
-    s16 unk1788;
-    s16 unk178A;
-    s16 unk178C;
-    s16 unk178E;
+    s16 musicVolume;
+    s16 soundVolume;
+    s16 gore;
+    s16 usRelease;
+    s16 mono;
+    s16 attractMode;
 } Unk800B7370;
 
 void func_80066474(void);
@@ -234,7 +234,7 @@ void func_8001E890(void) {
     D_800B7030 = 0;
     gSaveData = (Unk800B7370 *)0x80011000;
     func_80070C98();
-    gOptions = (Unk800B6F00 *)&gSaveData->maps[gSaveData->unk1780][0x2B0];
+    gOptions = (Unk800B6F00 *)&gSaveData->maps[gSaveData->currentPlayer][0x2B0];
     func_8003D6D4();
     D_800B6AA0 = 2;
     D_800B6CE0 = 0;
@@ -253,7 +253,7 @@ void func_8001E890(void) {
     func_80031B9C();
     D_800B6E48 = -1;
     D_800B7430 = D_800B7260;
-    D_800B70C8 = gSaveData->maps[gSaveData->unk1780][0xF];
+    D_800B70C8 = gSaveData->maps[gSaveData->currentPlayer][0xF];
     D_800B73A0 = 2;
     D_800B67DE = 0;
     D_800B7110 = 0;
@@ -1776,14 +1776,14 @@ void func_80022528(void) {
         return;
     }
     p = gNextPrim;
-    if (gSaveData->unk178A != 0) {
+    if (gSaveData->usRelease != 0) {
         SetDrawArea(p, &D_800932D4[D_800B61FC[D_800B73D8].unk0].r);
     } else {
         SetDrawArea(p, &D_800933B0[D_800B61FC[D_800B73D8].unk0].r);
     }
     AddPrim(D_800B7018, p);
     p += 0xC;
-    if (gSaveData->unk178A != 0) {
+    if (gSaveData->usRelease != 0) {
         SetDrawOffset(p, (u16 *)&D_800932D4[D_800B61FC[D_800B73D8].unk0]);
     } else {
         SetDrawOffset(p, (u16 *)&D_800933B0[D_800B61FC[D_800B73D8].unk0]);
@@ -1814,7 +1814,7 @@ void func_800226B0(void) {
     s16 i;
     RECT r[4] = { { 0, 0, 512, -1 }, { 512, 0, 512, -1 }, { 0, 0, 320, -1 }, { 320, 0, 320, -1 } };
 
-    if (gSaveData->unk178A != 0) {
+    if (gSaveData->usRelease != 0) {
         r[3].h = r[2].h = r[1].h = r[0].h = 240;
     } else {
         r[3].h = r[2].h = r[1].h = r[0].h = 256;
@@ -1877,7 +1877,7 @@ void func_80022A10(void) {
     POLY_FT3 tp;
 
     VSync(0);
-    if (gSaveData->unk178A != 0) {
+    if (gSaveData->usRelease != 0) {
         SetDrawArea(&area, &D_800932D4[D_800B61FC[D_800B73D8].unk0].r);
         SetDrawOffset(&ofs, (u16 *)&D_800932D4[D_800B61FC[D_800B73D8].unk0]);
     } else {

@@ -18,10 +18,10 @@ void func_80031FB4();
 void func_80031F90();
 
 void func_80031B9C(void) {
-    if (gSaveData->unk178E != 0) {
+    if (gSaveData->attractMode != 0) {
         D_800B7260 = 0;
     } else {
-        D_800B7260 = gSaveData->maps[gSaveData->unk1780][0xE];
+        D_800B7260 = gSaveData->maps[gSaveData->currentPlayer][0xE];
     }
 }
 

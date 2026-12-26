@@ -139,15 +139,15 @@ typedef struct {
     SVECTOR pos[12];
     s16 unk60;
     s16 pad62;
-    s32 unk64[12];
-    s32 unk94[12];
-    s16 unkC4[12];
-    s16 unkDC[12];
-    s16 unkF4[12];
-    s16 unk10C[12];
+    s32 size[12];
+    s32 stretch[12];
+    s16 stretchSpeed[12];
+    s16 angle[12];
+    s16 spin[12];
+    s16 life[12];
     s16 unk124[12];
-    s16 unk13C[12];
-    u8 unk154[12];
+    s16 rise[12];
+    u8 type[12];
 } Unk8006AC48;
 
 extern void explosionTask();
@@ -175,29 +175,29 @@ void createExplosion(SVECTOR *pos) {
         }
         ang = i * 0x155;
         r = lerp12(0, 400, t);
-        d->unk94[i] = lerp12(0x1000, 0x1000, t);
+        d->stretch[i] = lerp12(0x1000, 0x1000, t);
         if (t < 0x800) {
-            d->unk64[i] = lerp12(30, 150, t);
-            d->unk13C[i] = 0;
-            d->unkC4[i] = lerp12(0x5A8, 1000, t);
-            d->unkF4[i] = randRange(8) + 16;
-            d->unk154[i] = 0xFF;
+            d->size[i] = lerp12(30, 150, t);
+            d->rise[i] = 0;
+            d->stretchSpeed[i] = lerp12(0x5A8, 1000, t);
+            d->spin[i] = randRange(8) + 16;
+            d->type[i] = 0xFF;
             d->pos[i].vy = pos->vy;
         } else {
-            d->unk64[i] = lerp12(200, 200, t);
-            d->unk94[i] = 0x800;
-            d->unkC4[i] = lerp12(4, 8, t);
-            d->unk13C[i] = lerp12(0x28, 0x30, t);
-            d->unkF4[i] = randRange(8) + 32;
-            d->unk154[i] = 0;
+            d->size[i] = lerp12(200, 200, t);
+            d->stretch[i] = 0x800;
+            d->stretchSpeed[i] = lerp12(4, 8, t);
+            d->rise[i] = lerp12(0x28, 0x30, t);
+            d->spin[i] = randRange(8) + 32;
+            d->type[i] = 0;
             d->pos[i].vy = pos->vy + 120;
         }
-        d->unk10C[i] = lerp12(0x30, 0x30, t);
+        d->life[i] = lerp12(0x30, 0x30, t);
         d->pos[i].vx = pos->vx + ((gSinTable[ang] * r) >> 12);
         d->pos[i].vz = pos->vz + ((gSinTable[(ang + 0x400) & 0xFFF] * r) >> 12);
-        d->unkDC[i] = randRange(800) + 100;
+        d->angle[i] = randRange(800) + 100;
         if ((s16)randRange(2)) {
-            d->unkF4[i] = -d->unkF4[i];
+            d->spin[i] = -d->spin[i];
         }
     } while (i--);
     d->unk60 = 0xFF;

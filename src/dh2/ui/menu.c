@@ -53,13 +53,13 @@ void func_8006C298(void) {
 void changePlayer(void) {
     if ((D_8009B468[1] & gPadPressed[D_800B6DC8]) || (D_8009B468[4] & gPadPressed[D_800B6DC8])) {
         func_80067138();
-        gSaveData->unk1780++;
+        gSaveData->currentPlayer++;
     }
     if (D_8009B468[0] & gPadPressed[D_800B6DC8]) {
         func_80067138();
-        gSaveData->unk1780--;
+        gSaveData->currentPlayer--;
     }
-    gSaveData->unk1780 &= 7;
+    gSaveData->currentPlayer &= 7;
 }
 
 void func_8006C4D8(void) {
@@ -92,10 +92,10 @@ void func_8006C53C(void) {
     D_800B6AA0 = 3;
     gMovieFramesLeft = 1;
     func_8004D264();
-    D_800B6CB0 = ((Unk8006C53C *)gSaveData)->maps[gSaveData->unk1780].unkD;
-    D_800B7260 = ((Unk8006C53C *)gSaveData)->maps[gSaveData->unk1780].unkE;
-    gScore = ((Unk8006C53C *)gSaveData)->maps[gSaveData->unk1780].unk12;
-    gScore += ((Unk8006C53C *)gSaveData)->maps[gSaveData->unk1780].unk14 << 16;
+    D_800B6CB0 = ((Unk8006C53C *)gSaveData)->maps[gSaveData->currentPlayer].unkD;
+    D_800B7260 = ((Unk8006C53C *)gSaveData)->maps[gSaveData->currentPlayer].unkE;
+    gScore = ((Unk8006C53C *)gSaveData)->maps[gSaveData->currentPlayer].unk12;
+    gScore += ((Unk8006C53C *)gSaveData)->maps[gSaveData->currentPlayer].unk14 << 16;
     gPendingScore = 0;
     D_800B6D08 = 0;
 }
@@ -110,24 +110,24 @@ void resetMenu(Unk8006C64C *p) {
     p->unk44 = 0;
     i = 4;
     do {
-        p->unk2E[i] = 0;
-        p->unk20[i] = 0x1000;
+        p->selected[i] = 0;
+        p->flash[i] = 0x1000;
     } while (i--);
-    p->unk3C = 0;
-    p->unk2E[0] = 2;
-    p->unk40 = 0;
+    p->cursor = 0;
+    p->selected[0] = 2;
+    p->zoom = 0;
 }
 
 typedef struct {
     u8 pad0[0x1C];
-    u8 *unk1C;
+    u8 *page;
 } Unk8006C690;
 
 extern u8 gPauseMenu[];
 
 void openPauseMenu(Unk8006C690 *obj) {
     gOptions->unk0 = 0;
-    obj->unk1C = gPauseMenu;
+    obj->page = gPauseMenu;
     resetMenu(obj);
 }
 
@@ -144,7 +144,7 @@ void func_8006C6C4(Unk8006C714 *obj) {
 extern u8 *gMenuPages[];
 
 void openMenuPage(Unk8006C64C *obj, s16 i) {
-    obj->unk1C = gMenuPages[i];
+    obj->page = gMenuPages[i];
     resetMenu(obj);
 }
 
@@ -422,7 +422,7 @@ s32 func_8006CD80(t, shadow)
         } else if (page->items[i].type == -1) {
             sx = gSinTable[t->scale] * page->sx >> 12;
             sy = page->sy;
-            *func_8007891C(func_80078980(page->items[i].text)) = gSaveData->unk1780 + '1';
+            *func_8007891C(func_80078980(page->items[i].text)) = gSaveData->currentPlayer + '1';
             drawText(x, y, func_80078980(page->items[i].text), sx, sy, l0.c, l1.c);
             if (shadow) {
                 gTextOt = 2;
@@ -617,7 +617,7 @@ void func_8006DC08(void) {
         func_8006D80C(p, 0, 0, 0);
         func_8006CD80(p, 0);
         if (*(volatile s32 *)&D_800B6D60 != 0 || D_800B6D64 != 0) {
-            gSaveData->unk178E = 0;
+            gSaveData->attractMode = 0;
         }
     }
 }
@@ -639,7 +639,7 @@ void func_8006DD40(void) {
 
     func_8003D824();
     func_80066474();
-    if (gSaveData->maps[gSaveData->unk1780][0xE] != 0) {
+    if (gSaveData->maps[gSaveData->currentPlayer][0xE] != 0) {
         p->unk1C = D_80097ABC;
     } else {
         p->unk1C = D_80097A20;
@@ -779,18 +779,18 @@ void func_8006DF98(void) {
         func_8003DBC4();
         D_800B6B28 = (u8 *)(D_800B6B90 = (PackedFT4 *)d->sprites[D_800B73C0]);
         D_800B70A8 = gNextPrim = d->prims[D_800B73C0];
-        D_80097714.items[0].value = gSaveData->unk1784;
-        D_80097714.items[1].value = gSaveData->unk1786;
-        D_80097714.items[3].value = gSaveData->unk1788;
+        D_80097714.items[0].value = gSaveData->musicVolume;
+        D_80097714.items[1].value = gSaveData->soundVolume;
+        D_80097714.items[3].value = gSaveData->gore;
         D_800977B0.items[3].value = gOptions->unk12;
         D_800977B0.items[0].value = gOptions->unk6;
         D_800977B0.items[1].value = gOptions->unk4;
         D_800977B0.items[2].value = gOptions->unkA;
         y = func_8006CD80(d, -1);
         func_8006D80C(d, -1, y, -1);
-        gSaveData->unk1784 = D_80097714.items[0].value;
-        gSaveData->unk1786 = D_80097714.items[1].value;
-        gSaveData->unk1788 = D_80097714.items[3].value;
+        gSaveData->musicVolume = D_80097714.items[0].value;
+        gSaveData->soundVolume = D_80097714.items[1].value;
+        gSaveData->gore = D_80097714.items[3].value;
         gOptions->unk12 = D_800977B0.items[3].value;
         gOptions->unk6 = D_800977B0.items[0].value;
         gOptions->unk4 = D_800977B0.items[1].value;

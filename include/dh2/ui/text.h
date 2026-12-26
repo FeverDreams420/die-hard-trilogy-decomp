@@ -9,8 +9,8 @@
 /* Model as loaded: the faces, then the SVECTORs that v[] indexes. */
 typedef struct {
     SVECTOR *v[4];
-    u16 unk10;
-    u16 unk12;
+    u16 unused;
+    u16 tri;
 } Unk8007608C_Face;
 
 typedef struct {

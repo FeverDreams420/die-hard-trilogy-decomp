@@ -105,12 +105,12 @@ extern u16 gTitleClutRows[];
 
 typedef struct {
     s16 unk0;
-    s16 unk2;
+    s16 camYaw;
     u8 pad4[6];
-    s16 unkA;
-    s16 unkC;
-    s16 unkE;
-    s16 unk10;
+    s16 progress;
+    s16 z;
+    s16 delay;
+    s16 fade;
 } Unk8007597C;
 
 typedef struct {
@@ -128,13 +128,13 @@ void logoFlyTask(void) {
 
     arg.x = 0x302;
     arg.y = 0x4C4;
-    arg.val = d->unkC;
-    if (d->unk10 < 0x1000) {
-        d->unk10 += 0x199;
-        func_800774D8(0x1000 - d->unk10);
+    arg.val = d->z;
+    if (d->fade < 0x1000) {
+        d->fade += 0x199;
+        func_800774D8(0x1000 - d->fade);
     }
-    if (d->unkC > 0) {
-        d->unkC -= 0x400;
+    if (d->z > 0) {
+        d->z -= 0x400;
         drawBlackMesh(gLogoMesh, &arg);
     } else {
         gLogoState = 3;
@@ -158,7 +158,7 @@ void logoFadeTask(void) {
     SVECTOR e = D_800B67BC;
 
     gCameraRot.vz = 0;
-    gCameraRot.vy = d->unk2;
+    gCameraRot.vy = d->camYaw;
     gCameraRot.vx = 0;
     v.vz = -1000;
     v.vy = -40;
@@ -167,11 +167,11 @@ void logoFadeTask(void) {
     updateLogoCamera();
     arg.x = 0x302;
     arg.y = 0x4C4;
-    arg.val = d->unkC;
+    arg.val = d->z;
     drawBlackMesh(gLogoMesh, &arg);
-    d->unk10 -= 0x200;
-    func_800774D8(0x1000 - d->unk10);
-    if (d->unk10 < 0) {
+    d->fade -= 0x200;
+    func_800774D8(0x1000 - d->fade);
+    if (d->fade < 0) {
         gLogoState = 2;
         gCurTask->func = logoFlyTask;
     }
@@ -189,50 +189,50 @@ void logoTask(void) {
     s16 t;
 
     gCameraRot.vz = 0;
-    gCameraRot.vy = d->unk2;
+    gCameraRot.vy = d->camYaw;
     gCameraRot.vx = 0;
-    t = d->unkA;
+    t = d->progress;
     v.vz = lerp12(-1000, -1000, t);
     v.vy = lerp12(-120, -40, t);
     v.vz = -2000;
     v.vy = -50;
     v.vx = 0;
-    if (d->unkE != 0) {
-        d->unkE--;
-    } else if (d->unkA < 0x1000) {
-        d->unkA += 0x40;
+    if (d->delay != 0) {
+        d->delay--;
+    } else if (d->progress < 0x1000) {
+        d->progress += 0x40;
     }
     transformPointView(&gCameraRot, &v, &base, &gLogoCameraPos);
     updateLogoCamera();
     arg.x = 0x302;
     arg.y = 0x4C4;
-    arg.val = d->unkC;
+    arg.val = d->z;
     drawBlackMesh(gLogoMesh, &arg);
     if (gLogoState == 1) {
-        d->unk10 = 0x1000;
+        d->fade = 0x1000;
         gCurTask->func = logoFadeTask;
     }
-    if (d->unk10 != 0) {
-        d->unk10 -= 0x3E;
-        func_800774D8(0x1000 - d->unk10);
-        if (d->unk10 < 0) {
+    if (d->fade != 0) {
+        d->fade -= 0x3E;
+        func_800774D8(0x1000 - d->fade);
+        if (d->fade < 0) {
             gCurTask->func = logoFlyTask;
             return;
         }
-        if (d->unk10 >= 0x7D) {
+        if (d->fade >= 0x7D) {
             func_80075900(0x60, 0xA8);
         }
-    } else if (d->unkC >= 0xC80) {
+    } else if (d->z >= 0xC80) {
         func_80075900(0x60, 0xA8);
     }
 }
 
 typedef struct {
     u8 pad0[0xA];
-    s16 unkA;
-    s16 unkC;
-    s16 unkE;
-    s16 unk10;
+    s16 progress;
+    s16 z;
+    s16 delay;
+    s16 fade;
 } Unk80075E28;
 
 extern void logoTask(void);
@@ -241,10 +241,10 @@ void logoInitTask(void) {
     Unk80075E28 *p = (Unk80075E28 *)gCurTask->vals;
     SVECTOR pos = {100, 0, 0};
 
-    p->unkC = 0x7210;
-    p->unkA = 0;
-    p->unkE = 10;
-    p->unk10 = 0;
+    p->z = 0x7210;
+    p->progress = 0;
+    p->delay = 10;
+    p->fade = 0;
     createSwirl(&pos);
     createSwirl(&pos);
     createSwirl(&pos);
@@ -314,12 +314,12 @@ s16 initLetterMesh(Unk8007608C *m, s32 center) {
         idx = (s32)f->v[3];
         if (idx != -1) {
             f->v[3] = &verts[idx];
-            f->unk12 = 0;
+            f->tri = 0;
         } else {
             f->v[3] = (SVECTOR *)idx;
-            f->unk12 = 1;
+            f->tri = 1;
         }
-        f->unk10 *= 60;
+        f->unused *= 60;
         f++;
     }
     center = (s16)center;
@@ -487,7 +487,7 @@ s16 drawText(x, y, text, sx, sy, top, bottom)
         k = (u16)mesh->nfaces;
         f = mesh->faces;
         while (k-- != 0) {
-            if (f->unk12 != 0) {
+            if (f->tri != 0) {
                 g3 = gNextPrim;
                 gOtz = RotTransPers3(f->v[2], f->v[1], f->v[0], &g3->xy0, &g3->xy1, &g3->xy2, (s32 *)&gGteP, &gGteFlag);
                 if (gOtz < 0x20 || !(gGteFlag & 0xFFFE0000)) {
@@ -613,7 +613,7 @@ void drawNumberSemi(s16 x, s16 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6) {
 
 typedef struct {
     SVECTOR *v[4];
-    u16 unk10;
+    u16 unused;
     u16 tri;
 } Unk800770DC_Face;
 
@@ -694,26 +694,26 @@ typedef struct {
     s16 x, y, z;
     u8 pad6[0x22];
     s16 unk28[16];
-    s16 unk48[16];
-    s16 unk68[16];
-    s16 unk88[16];
-    s16 unkA8;
+    s16 angle[16];
+    s16 spin[16];
+    s16 phase[16];
+    s16 growth;
     s16 unkAA;
-    s16 unkAC[16];
+    s16 fade[16];
     s16 unkCC[16];
     s16 unkEC[16];
-    s16 unk10C[16];
+    s16 orbit[16];
     s16 unk12C;
     s16 unk12E;
-    s16 unk130;
-    s16 unk132;
+    s16 spacing;
+    s16 height;
     s16 unk134;
-    s16 unk136;
+    s16 screenDist;
 } Unk80077BB0;
 
 typedef struct {
     u8 pad0[0x132];
-    s16 unk132;
+    s16 height;
 } Unk80077424;
 
 s32 placeSwirlPuff(SVECTOR *pos, Unk80077BB0 *d, s16 h) {
@@ -727,7 +727,7 @@ s32 placeSwirlPuff(SVECTOR *pos, Unk80077BB0 *d, s16 h) {
     if (t < 0) {
         t = 0;
     }
-    pos->vy = d->y + ((vals->unk132 * h) >> 12);
+    pos->vy = d->y + ((vals->height * h) >> 12);
     return 0;
 }
 
@@ -805,7 +805,7 @@ void swirlTask(void) {
     if ((u8 *)gNextPrim - D_800B70A8 <= 0xD25F) {
         k = 0;
         row = 5;
-        func_800862A0(gProjDist = d->unk136);
+        func_800862A0(gProjDist = d->screenDist);
         prim = gNextPrim;
         PushMatrix();
         SetRotMatrix(&gViewMatrix);
@@ -815,22 +815,22 @@ void swirlTask(void) {
             do {
                 n = (k + 1) & 0xF;
                 k = n;
-                if (d->unk88[n] != -1) {
-                    a = d->unk10C[n];
+                if (d->phase[n] != -1) {
+                    a = d->orbit[n];
                     ox = (gSinTable[a] * 15) >> 10;
                     oz = (gSinTable[(a + 0x400) & 0xFFF] * 15) >> 10;
                     cx = row - 3;
                     pos.vx = ox + (cx * 16 + d->x);
                     cz = col - 3;
                     pos.vz = oz + (cz * 16 + d->z);
-                    if ((s16)placeSwirlPuff(&pos, d, d->unk88[n]) == 0) {
-                        pos.vx = ox + (cx * d->unk130 + d->x);
-                        pos.vz = oz + (cz * d->unk130 + d->z);
+                    if ((s16)placeSwirlPuff(&pos, d, d->phase[n]) == 0) {
+                        pos.vx = ox + (cx * d->spacing + d->x);
+                        pos.vz = oz + (cz * d->spacing + d->z);
                         gOtz = RotTransPers(&pos, (s32 *)sxy, &gGteP, &gGteFlag);
                         if (gOtz >= 8) {
-                            a = d->unk48[n];
-                            lerp12(0x10, 0x20, d->unk88[n]);
-                            size = lerp12(0x18, 0x38, d->unk88[n]) * gProjDist / gOtz;
+                            a = d->angle[n];
+                            lerp12(0x10, 0x20, d->phase[n]);
+                            size = lerp12(0x18, 0x38, d->phase[n]) * gProjDist / gOtz;
                             sn = (gSinTable[a & 0xFFF] * size) >> 12;
                             cs = (gSinTable[(a + 0x400) & 0xFFF] * size) >> 12;
                             prim->y0 = sn + sxy[1];
@@ -844,8 +844,8 @@ void swirlTask(void) {
                             if (gOtz >= 0x20 && !(gGteFlag & 0xFFFE0000)) {
                                 SetPolyFT4(prim);
                                 SetShadeTex(prim, 0);
-                                ph = d->unk88[n];
-                                m = (gSinTable[d->unkAC[n]] * 0xFF) >> 12;
+                                ph = d->phase[n];
+                                m = (gSinTable[d->fade[n]] * 0xFF) >> 12;
                                 if (ph < 0x100) {
                                     c = lerp12(0, m, ph * 16);
                                 } else {
@@ -883,21 +883,21 @@ void swirlTask(void) {
         } while (row-- != 0);
         i = 15;
         do {
-            d->unk10C[i] = (d->unk10C[i] + 0x30) & 0xFFF;
-            d->unk48[i] = (d->unk48[i] + d->unk68[i]) & 0xFFF;
-            if (d->unk88[i] != -1) {
-                d->unk88[i] += 0x82;
+            d->orbit[i] = (d->orbit[i] + 0x30) & 0xFFF;
+            d->angle[i] = (d->angle[i] + d->spin[i]) & 0xFFF;
+            if (d->phase[i] != -1) {
+                d->phase[i] += 0x82;
             }
-            if (d->unk88[i] > 0x1000) {
-                d->unk88[i] = 0;
+            if (d->phase[i] > 0x1000) {
+                d->phase[i] = 0;
             }
         } while (i-- != 0);
         gNextPrim = prim;
         PopMatrix();
-        d->unk130 = 0xAA;
-        d->unk132 = lerp12(-100, 400, d->unkA8);
-        if (d->unkA8 < 0xFFF) {
-            d->unkA8 += 0x10;
+        d->spacing = 0xAA;
+        d->height = lerp12(-100, 400, d->growth);
+        if (d->growth < 0xFFF) {
+            d->growth += 0x10;
         }
         if (gLogoState == 0) {
             return;
@@ -925,18 +925,18 @@ void createSwirl(SVECTOR *pos) {
         } while (i--);
         i = 15;
         do {
-            d->unk48[i] = randRange(0x1000);
-            d->unkAC[i] = randRange(0x1000);
-            d->unk10C[i] = randRange(0x1000);
-            d->unk68[i] = randRange(0x80) - 0x40;
-            d->unk88[i] = randRange(0x1000);
+            d->angle[i] = randRange(0x1000);
+            d->fade[i] = randRange(0x1000);
+            d->orbit[i] = randRange(0x1000);
+            d->spin[i] = randRange(0x80) - 0x40;
+            d->phase[i] = randRange(0x1000);
         } while (i--);
-        d->unkA8 = 0;
+        d->growth = 0;
         d->unkAA = 30;
-        d->unk130 = 16;
-        d->unk132 = 128;
+        d->spacing = 16;
+        d->height = 128;
         d->unk134 = 30;
-        d->unk136 = 0x200;
+        d->screenDist = 0x200;
     }
 }
 

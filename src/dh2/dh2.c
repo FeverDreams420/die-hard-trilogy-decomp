@@ -563,7 +563,7 @@ long vblankHandler(void) {
     D_800B7410 = func_80080004();
     func_80080014(&D_801C9540);
     D_800B6F80 = D_800B7400;
-    if (gSaveData->unk178A != 0) {
+    if (gSaveData->usRelease != 0) {
         v = gSinTable[(gFrameCount * 1024) & 0xFFF] * D_800B6434 >> 24;
         D_800932D4[D_800B6F80].screen.x = v + 4;
         v = gSinTable[(gFrameCount * 1324) & 0xFFF] * D_800B6434 >> 24;
@@ -605,7 +605,7 @@ s32 func_80024664(s16 n) {
 
 void func_800246A8(s16 arg0) {
     gScreenWidth = arg0;
-    if (gSaveData->unk178A == 0) {
+    if (gSaveData->usRelease == 0) {
         gScreenHeight = 0x100;
     } else {
         gScreenHeight = 0xF0;

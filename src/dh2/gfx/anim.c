@@ -287,56 +287,56 @@ void func_80034C88(SVECTOR *pos, SVECTOR *vel, s32 count, s32 scale) {
 }
 
 typedef struct {
-    s16 unk0;
-    s16 unk2;
+    s16 prevId;
+    s16 id;
     s16 unk4;
-    s16 unk6;
-    s32 unk8;
-    s32 unkC;
-    s32 unk10;
-    u8 unk14;
+    s16 speed;
+    s32 prevTime;
+    s32 time;
+    s32 blend;
+    u8 flags;
     u8 unk15;
-    s16 unk16;
-    s16 unk18;
-    s16 unk1A;
-    s16 unk1C;
-    s16 unk1E;
-    s16 unk20;
-    s16 unk22;
-    s16 unk24;
-    s16 unk26;
-    s16 unk28;
-    u8 unk2A;
+    s16 blendState;
+    s16 nextFrame;
+    s16 blendStep;
+    s16 noBlend;
+    s16 headTex;
+    s16 shirtTex;
+    s16 legsTex;
+    s16 shoesTex;
+    s16 overlayTex;
+    s16 height;
+    u8 limbWidth;
 } Unk80034D1C;
 
 void copyAnim(Unk80034D1C *src, Unk80034D1C *dst) {
-    dst->unk0 = src->unk0;
-    dst->unk2 = src->unk2;
+    dst->prevId = src->prevId;
+    dst->id = src->id;
     dst->unk4 = src->unk4;
-    dst->unk6 = src->unk6;
-    dst->unk8 = src->unk8;
-    dst->unkC = src->unkC;
-    dst->unk10 = src->unk10;
-    dst->unk14 = src->unk14;
-    dst->unk16 = src->unk16;
-    dst->unk18 = src->unk18;
-    dst->unk1A = src->unk1A;
-    dst->unk1E = src->unk1E;
-    dst->unk20 = src->unk20;
-    dst->unk22 = src->unk22;
-    dst->unk24 = src->unk24;
-    dst->unk26 = src->unk26;
-    dst->unk2A = src->unk2A;
+    dst->speed = src->speed;
+    dst->prevTime = src->prevTime;
+    dst->time = src->time;
+    dst->blend = src->blend;
+    dst->flags = src->flags;
+    dst->blendState = src->blendState;
+    dst->nextFrame = src->nextFrame;
+    dst->blendStep = src->blendStep;
+    dst->headTex = src->headTex;
+    dst->shirtTex = src->shirtTex;
+    dst->legsTex = src->legsTex;
+    dst->shoesTex = src->shoesTex;
+    dst->overlayTex = src->overlayTex;
+    dst->limbWidth = src->limbWidth;
     dst->unk15 = src->unk15;
 }
 
 typedef struct {
-    u16 unk0;
-    u16 unk2;
-    u16 unk4;
-    u16 unk6;
-    u16 unk8;
-    u8 unkA;
+    u16 headTex;
+    u16 shirtTex;
+    u16 legsTex;
+    u16 shoesTex;
+    u16 overlayTex;
+    u8 bodyType;
     u8 padB[0xF];
 } Unk80096CB0;
 
@@ -344,13 +344,13 @@ typedef struct {
     u8 pad0[0x15];
     u8 unk15;
     u8 pad16[8];
-    s16 unk1E;
-    s16 unk20;
-    s16 unk22;
-    s16 unk24;
-    s16 unk26;
+    s16 headTex;
+    s16 shirtTex;
+    s16 legsTex;
+    s16 shoesTex;
+    s16 overlayTex;
     u8 pad28[3];
-    u8 unk2B;
+    u8 bodyType;
 } Unk80034DF4;
 
 extern Unk80096CB0 gLooks[];
@@ -363,24 +363,24 @@ void setAnimLook(void *anim, s16 arg) {
     int v;
     int j;
 
-    if (gSaveData->unk1788 < 0x400) {
+    if (gSaveData->gore < 0x400) {
         i = arg % 21;
     } else {
         i = arg % 24;
     }
-    p->unk2B = gLooks[i].unkA;
-    if (gLooks[i].unk0 != 0) {
-        p->unk1E = gLooks[i].unk0 * 60;
+    p->bodyType = gLooks[i].bodyType;
+    if (gLooks[i].headTex != 0) {
+        p->headTex = gLooks[i].headTex * 60;
     } else {
         j = (D_800B6438 + 1) % 6;
         v = D_80093A4C[j];
         D_800B6438 = j;
-        p->unk1E = v * 60;
+        p->headTex = v * 60;
     }
-    p->unk20 = gLooks[i].unk2 * 60;
-    p->unk22 = gLooks[i].unk4 * 60;
-    p->unk24 = gLooks[i].unk6 * 60;
-    p->unk26 = gLooks[i].unk8 * 60;
+    p->shirtTex = gLooks[i].shirtTex * 60;
+    p->legsTex = gLooks[i].legsTex * 60;
+    p->shoesTex = gLooks[i].shoesTex * 60;
+    p->overlayTex = gLooks[i].overlayTex * 60;
     p->unk15 = 0;
 }
 
@@ -389,53 +389,53 @@ void func_80034FD8(void *anim, s16 arg) {
     s16 i;
     int v;
 
-    if (gSaveData->unk1788 < 0x400) {
+    if (gSaveData->gore < 0x400) {
         i = arg % 21;
     } else {
         i = arg % 24;
     }
-    p->unk2B = gLooks[i].unkA;
-    if (gLooks[i].unk0 == 0) {
-        p->unk1E = D_80093A4C[i % 6] * 60;
+    p->bodyType = gLooks[i].bodyType;
+    if (gLooks[i].headTex == 0) {
+        p->headTex = D_80093A4C[i % 6] * 60;
     } else {
-        p->unk1E = gLooks[i].unk0 * 60;
+        p->headTex = gLooks[i].headTex * 60;
     }
-    p->unk20 = gLooks[i].unk2 * 60;
-    p->unk22 = gLooks[i].unk4 * 60;
-    p->unk24 = gLooks[i].unk6 * 60;
-    p->unk26 = gLooks[i].unk8 * 60;
+    p->shirtTex = gLooks[i].shirtTex * 60;
+    p->legsTex = gLooks[i].legsTex * 60;
+    p->shoesTex = gLooks[i].shoesTex * 60;
+    p->overlayTex = gLooks[i].overlayTex * 60;
     p->unk15 = 0;
 }
 
 void setRandomLook(Unk80035384 *obj) {
     s16 r = randRange(0x12);
 
-    if (gLooks[r].unk0 != 0) {
-        obj->unk1E = gLooks[r].unk0 * 60;
+    if (gLooks[r].headTex != 0) {
+        obj->headTex = gLooks[r].headTex * 60;
     } else {
         D_800B6438 = (D_800B6438 + 1) % 6;
-        obj->unk1E = D_80093A4C[D_800B6438] * 60;
+        obj->headTex = D_80093A4C[D_800B6438] * 60;
     }
-    obj->unk20 = gLooks[(s16)randRange(0x15)].unk2 * 60;
+    obj->shirtTex = gLooks[(s16)randRange(0x15)].shirtTex * 60;
     r = randRange(0x12);
-    obj->unk2B = gLooks[r].unkA;
-    obj->unk22 = gLooks[r].unk4 * 60;
-    obj->unk26 = gLooks[r].unk8 * 60;
-    obj->unk24 = gLooks[(s16)randRange(0x15)].unk6 * 60;
+    obj->bodyType = gLooks[r].bodyType;
+    obj->legsTex = gLooks[r].legsTex * 60;
+    obj->overlayTex = gLooks[r].overlayTex * 60;
+    obj->shoesTex = gLooks[(s16)randRange(0x15)].shoesTex * 60;
     obj->unk15 = 0;
 }
 
 void initAnim(Unk80035384 *obj) {
-    obj->unk14 = 0;
-    obj->unk16 = 0;
-    obj->unkC = 0;
-    obj->unk8 = 0;
-    obj->unk10 = 0;
-    obj->unk1A = obj->unk28 = 0x1000;
-    obj->unk0 = obj->unk2 = 0;
+    obj->flags = 0;
+    obj->blendState = 0;
+    obj->time = 0;
+    obj->prevTime = 0;
+    obj->blend = 0;
+    obj->blendStep = obj->height = 0x1000;
+    obj->prevId = obj->id = 0;
     obj->unk4 = 0;
-    obj->unk2A = 0x40;
-    obj->unk1C = 0xFFFF;
+    obj->limbWidth = 0x40;
+    obj->noBlend = 0xFFFF;
     setRandomLook(obj);
 }
 
@@ -454,9 +454,9 @@ s16 time;
 s16 arg3;
 s16 blend;
 {
-    if (anim->unk1C != 0) {
+    if (anim->noBlend != 0) {
         blend = 0;
-        anim->unk1C = 0;
+        anim->noBlend = 0;
     }
     anim->prevId = anim->id;
     anim->prevTime = anim->time;
@@ -465,12 +465,12 @@ s16 blend;
     }
     anim->time = anim->time / gAnims[id].p[2] * gAnims[id].p[2];
     anim->id = id;
-    anim->unk6 = arg3;
+    anim->speed = arg3;
     if (blend != 0) {
-        anim->unk16 = 1;
-        anim->unk1A = 0x1000 / blend;
+        anim->blendState = 1;
+        anim->blendStep = 0x1000 / blend;
     } else {
-        anim->unk16 = 0;
+        anim->blendState = 0;
     }
 }
 
@@ -514,7 +514,7 @@ s16 animStepDistance(Anim *anim) {
         to = info->frames[frame].v[26].vz;
     }
     a = lerp12(from, to, gGteP);
-    t = anim->time + anim->unk6 * gFrameStep;
+    t = anim->time + anim->speed * gFrameStep;
     if (t > info->len) {
         wrap = info->frames[info->count - 1].v[26].vz;
         t = t - info->len;
@@ -552,20 +552,20 @@ s16 advanceAnim(Anim *a) {
         return 0;
     }
     info = (AnimInfo *)gAnims[a->id].p;
-    if (a->unk16 == 2) {
-        a->unk10 += a->unk1A * gFrameStep;
-        if (a->unk10 >= 0x1000) {
-            a->unk16 = 0;
-            a->unk10 = 0x1000;
+    if (a->blendState == 2) {
+        a->blend += a->blendStep * gFrameStep;
+        if (a->blend >= 0x1000) {
+            a->blendState = 0;
+            a->blend = 0x1000;
         }
     }
-    spd = a->unk6;
+    spd = a->speed;
     t = spd * gFrameStep + a->time;
-    if (a->unk14 & 1) {
+    if (a->flags & 1) {
         if (spd == 0) {
             ret = -1;
         } else if (t + info->step * 2 >= info->len) {
-            a->unk6 = 0;
+            a->speed = 0;
             ret = -1;
         }
     }
@@ -660,12 +660,12 @@ typedef struct {
     u32 prevTime;
     u32 time;
     s32 blend;
-    u8 unk14;
+    u8 flags;
     u8 unk15;
     u16 state;
     u16 next;
     u16 blendSpeed;
-    u16 unk1C;
+    u16 noBlend;
     u16 headTex;
     u16 shirtTex;
     u16 legsTex;
@@ -763,7 +763,7 @@ Unk80035A18_Anim *anim;
     s16 h;
 
     n = 0;
-    if (anim->unk1C != 0) {
+    if (anim->noBlend != 0) {
         return 6;
     }
     z = (s32 *)gJoints;

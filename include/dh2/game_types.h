@@ -75,14 +75,14 @@ typedef struct {
 
 typedef struct {
     u8 maps[8][0x2F0];
-    s16 unk1780;
+    s16 currentPlayer;
     s16 unk1782;
-    s16 unk1784;
-    s16 unk1786;
-    s16 unk1788;
-    s16 unk178A;
-    s16 unk178C;
-    s16 unk178E;
+    s16 musicVolume;
+    s16 soundVolume;
+    s16 gore;
+    s16 usRelease;
+    s16 mono;
+    s16 attractMode;
 } Unk800B7370;
 
 typedef struct {
@@ -121,27 +121,27 @@ typedef struct {
 } Entry16;
 
 typedef struct {
-    s16 unk0;
-    s16 unk2;
+    s16 prevId;
+    s16 id;
     s16 unk4;
     u8 pad6[2];
-    s32 unk8;
-    s32 unkC;
-    s32 unk10;
-    u8 unk14;
+    s32 prevTime;
+    s32 time;
+    s32 blend;
+    u8 flags;
     u8 unk15;
-    s16 unk16;
+    s16 blendState;
     u8 pad18[2];
-    s16 unk1A;
-    u16 unk1C;
-    s16 unk1E;
-    s16 unk20;
-    s16 unk22;
-    s16 unk24;
-    s16 unk26;
-    s16 unk28;
-    u8 unk2A;
-    u8 unk2B;
+    s16 blendStep;
+    u16 noBlend;
+    s16 headTex;
+    s16 shirtTex;
+    s16 legsTex;
+    s16 shoesTex;
+    s16 overlayTex;
+    s16 height;
+    u8 limbWidth;
+    u8 bodyType;
 } Unk80035384;
 
 typedef struct {
@@ -226,12 +226,12 @@ typedef struct {
 
 typedef struct {
     u8 pad0[0x34];
-    u8 unk34[8];
+    u8 rot[8];
     u8 pad3C[2];
     u8 unk3E;
     u8 unk3F;
     u8 pad40[0x168];
-    u8 unk1A8[0x62];
+    u8 anim[0x62];
     s16 unk20A;
     s16 unk20C;
     u8 pad20E[8];
@@ -297,12 +297,12 @@ typedef struct {
 
 typedef struct {
     u8 pad0[0x1C];
-    void *unk1C;
-    s16 unk20[7];
-    s16 unk2E[7];
-    s16 unk3C;
+    void *page;
+    s16 flash[7];
+    s16 selected[7];
+    s16 cursor;
     s16 pad3E;
-    s16 unk40;
+    s16 zoom;
     s16 pad42;
     s16 unk44;
 } Unk8006C64C;

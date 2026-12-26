@@ -79,15 +79,15 @@ void resultsRowTask(void) {
             alive = -1;
             switch (obj->state[i]) {
             case 0:
-                t = obj->unk1C8[i] += 100;
+                t = obj->walk[i] += 100;
                 fade = lerp12(0, 0xFE5, (s16)t);
-                if (obj->unk1C8[i] > 0x1000) {
+                if (obj->walk[i] > 0x1000) {
                     obj->state[i] = 2;
-                    if (obj->unk1F4[i] == 0x16) {
+                    if (obj->kind[i] == 0x16) {
                         setAnim(&obj->anim[i].anim, 0x39, 0, 0x52, 8);
-                    } else if (obj->unk1F4[i] == 0x15) {
+                    } else if (obj->kind[i] == 0x15) {
                         setAnim(&obj->anim[i].anim, 0x22, 0, 0x52, 8);
-                    } else if (obj->unk1F4[i] == 0x17) {
+                    } else if (obj->kind[i] == 0x17) {
                         setAnim(&obj->anim[i].anim, 0x38, 0, 0x52, 8);
                     }
                 }
@@ -98,18 +98,18 @@ void resultsRowTask(void) {
                 break;
             case 3:
                 t = 0x1000;
-                if (obj->unk30[i].vy != 0) {
+                if (obj->vel[i].vy != 0) {
                     obj->rot[i].vx += 0;
                     obj->rot[i].vy += 90;
                     obj->rot[i].vz += 70;
-                    obj->pos[i].vx += obj->unk30[i].vx;
-                    obj->pos[i].vy += obj->unk30[i].vy;
-                    obj->pos[i].vz += obj->unk30[i].vz;
+                    obj->pos[i].vx += obj->vel[i].vx;
+                    obj->pos[i].vy += obj->vel[i].vy;
+                    obj->pos[i].vz += obj->vel[i].vz;
                 }
                 fade = 0x1000;
                 break;
             case 4:
-                t = obj->unk1C8[i] += 100;
+                t = obj->walk[i] += 100;
                 lerp12(0x1000, 0, (s16)t * 2 - 0x2000);
                 fade = 0;
                 obj->state[i] = 5;
@@ -148,18 +148,18 @@ void initResultsMan(Unk800628E4 *obj, s16 idx, s16 arg2) {
 
     obj->pos[idx].vx = idx * 500 - 750;
     obj->pos[idx].vy = 0;
-    obj->pos[idx].vz = obj->unk1F2;
+    obj->pos[idx].vz = obj->z;
     obj->rot[idx].vx = 0;
     obj->rot[idx].vy = randRange(0x1000);
     obj->rot[idx].vz = 0;
     obj->state[idx] = 0;
-    obj->unk1C8[idx] = randRange(0x800);
-    obj->unk1E0[idx] = 0;
+    obj->walk[idx] = randRange(0x800);
+    obj->knockPhase[idx] = 0;
     transformPoint(&obj->rot[idx], &v, &obj->pos[idx], &obj->out[idx]);
     initAnim(&obj->anim[idx]);
     setAnimLook(&obj->anim[idx], arg2);
     setAnim(&obj->anim[idx], 14, randomAnimTime(14), 0xA4, 8);
-    obj->unk1F4[idx] = arg2;
+    obj->kind[idx] = arg2;
 }
 
 extern void resultsRowTask();
@@ -174,7 +174,7 @@ Unk800628E4 *createResultsRow(s16 a, s16 b) {
     i = 3;
     if (task != NULL) {
         obj = (Unk800628E4 *)task->vals;
-        obj->unk1F2 = a;
+        obj->z = a;
         while (1) {
             initResultsMan(obj, i, b);
             n = i--;
@@ -193,7 +193,7 @@ void dismissResultsRows(void) {
 
     i = 3;
     do {
-        Unk800628E4 *o = d->unk4[i];
+        Unk800628E4 *o = d->rows[i];
         j = 3;
         do {
             o->state[j] = 5;
@@ -206,21 +206,21 @@ void createResultsRows(s32 b) {
     s16 i = 3;
 
     do {
-        d->unk4[i] = createResultsRow((s16)(i * 500 - 750), (s16)b);
+        d->rows[i] = createResultsRow((s16)(i * 500 - 750), (s16)b);
     } while (i--);
 }
 
 typedef struct {
-    s16 unk0;
-    s16 unk2;
+    s16 camAngle;
+    s16 camHeight;
 } Unk80062BD0;
 
 void resultsEndTask(void) {
     Unk80062BD0 *p = (Unk80062BD0 *)gCurTask->vals;
 
-    setOrbitCamera(p->unk0, p->unk2);
-    p->unk0 += 8;
-    p->unk2 += 0x40;
+    setOrbitCamera(p->camAngle, p->camHeight);
+    p->camAngle += 8;
+    p->camHeight += 0x40;
     drawSpotlitFloor();
     scoreTask();
     if (gLoadState == 6) {
@@ -255,37 +255,37 @@ void drawMultiplier(Unk80063ACC *p) {
     s32 w;
     s32 h;
 
-    gMultiplierText[1] = p->unk46 / 100 + '0';
-    if (p->unk48 < 0x100) {
-        p->unk48 += gFrameStep * 20;
-        if (p->unk48 >= 0x100) {
+    gMultiplierText[1] = p->perPercent / 100 + '0';
+    if (p->multiplierZoom < 0x100) {
+        p->multiplierZoom += gFrameStep * 20;
+        if (p->multiplierZoom >= 0x100) {
             top1.c[0] = 0xFF;
             top1.c[1] = 0xFF;
             top1.c[2] = 0xFF;
             bottom1.c[0] = 0xFF;
             bottom1.c[1] = 0xFF;
             bottom1.c[2] = 0xFF;
-            p->unk48 = 0x100;
+            p->multiplierZoom = 0x100;
             drawText(0xA0, 0x4C, gMultiplierText, 0x1000, 600, top1.c, bottom1.c);
         }
     } else {
-        p->unk48 = 0x100;
+        p->multiplierZoom = 0x100;
         drawText(0xA0, 0x4C, gMultiplierText, 0x1000, 600, top2.c, bottom2.c);
     }
-    w = 0x80000 / p->unk48;
-    h = 0x38400 / p->unk48;
-    switch (p->unk2C) {
+    w = 0x80000 / p->multiplierZoom;
+    h = 0x38400 / p->multiplierZoom;
+    switch (p->tally) {
     case 0:
         drawText(0xA0, 0x34, func_80078980(D_8009396C), (s16)w, (s16)h, top1.c, bottom1.c);
-        p->unk2A = p->unk22;
+        p->percentLeft = p->count;
         break;
     case 1:
         drawText(0xA0, 0x34, func_80078980(D_80093980), (s16)w, (s16)h, top1.c, bottom1.c);
-        p->unk2A = 100 - p->unk22;
+        p->percentLeft = 100 - p->count;
         break;
     case 2:
         drawText(0xA0, 0x34, func_80078980(D_80093990), (s16)w, (s16)h, top1.c, bottom1.c);
-        p->unk2A = 100 - p->unk22;
+        p->percentLeft = 100 - p->count;
         break;
     }
 }
@@ -305,14 +305,14 @@ void drawMultiplierLeaving(Unk80063ACC *p) {
     u8 *t1 = top1.c;
     u8 *b1 = bottom1.c;
 
-    if (p->unk48 > 0x300) {
+    if (p->multiplierZoom > 0x300) {
         return;
     }
-    n = p->unk48 + gFrameStep * 32;
+    n = p->multiplierZoom + gFrameStep * 32;
     w = 0x80000 / n;
     h = 0x38400 / n;
-    p->unk48 = n;
-    switch (p->unk4C) {
+    p->multiplierZoom = n;
+    switch (p->prevTally) {
     case 0:
         drawText(0xA0, 0x34, func_80078980(D_8009396C), (s16)w, (s16)h, t1, b1);
         break;
@@ -342,25 +342,25 @@ typedef struct {
     u8 pad50[0x70];
     Unk800631EC_Anim anim[4];
     u8 pad170[0x64];
-    s16 unk1D4[4];
+    s16 state[4];
     u8 pad1DC[4];
-    s16 unk1E0[4];
+    s16 knockPhase[4];
 } Unk800631EC_Part;
 
 typedef struct {
     u8 pad0[4];
     Unk800631EC_Part *part[4];
     u8 pad14[8];
-    s16 unk1C;
-    s16 unk1E;
+    s16 knocked;
+    s16 knockDelay;
     s16 pad20;
-    s16 unk22;
+    s16 count;
     u8 pad24[0x10];
-    s16 unk34;
+    s16 slot;
     u8 pad36[0xA];
-    s16 unk40;
+    s16 noneKnocked;
     s16 pad42;
-    s16 unk44;
+    s16 target;
 } Unk800631EC;
 
 void func_800651C8(SVECTOR *pos);
@@ -370,15 +370,15 @@ void knockDownMan(Unk800631EC *o) {
     s16 k;
     s16 i;
 
-    if (o->unk1E >= 0) {
+    if (o->knockDelay >= 0) {
         return;
     }
-    if (o->unk22 == o->unk44) {
+    if (o->count == o->target) {
         return;
     }
-    o->unk1E = 1;
-    k = (o->unk22 * 16) / 100;
-    o->unk1C = k;
+    o->knockDelay = 1;
+    k = (o->count * 16) / 100;
+    o->knocked = k;
     i = k / 4;
     if (i < 0) {
         i = 0;
@@ -388,7 +388,7 @@ void knockDownMan(Unk800631EC *o) {
     }
     q = o->part[i];
     i = k % 4;
-    if (o->unk34 != i) {
+    if (o->slot != i) {
         switch ((s16)randRange(3)) {
         case 0:
             func_800653C4(0x3E, 0x17D0, (s16)randRange(0xFFF));
@@ -400,9 +400,9 @@ void knockDownMan(Unk800631EC *o) {
         D_800B6A74 = (D_800B6A74 + (s16)randRange(2) + 1) % 7;
         func_800653C4(D_800B6A74 + 0x43, 0x17D0, (s16)randRange(0xFFF));
     }
-    o->unk34 = i;
-    q->unk1D4[i] = 3;
-    q->unk1E0[i] = 0;
+    o->slot = i;
+    q->state[i] = 3;
+    q->knockPhase[i] = 0;
     q->vel[i].vx = randRange(0x20) - 0x10;
     q->vel[i].vz = randRange(0x20) - 0x10;
     q->vel[i].vy = 0;
@@ -410,8 +410,8 @@ void knockDownMan(Unk800631EC *o) {
     q->anim[i].unk14 = 1;
     D_800B6D28++;
     func_800651C8(&q->pos[i]);
-    o->unk40 = 0;
-    o->unk22++;
+    o->noneKnocked = 0;
+    o->count++;
 }
 
 typedef struct {
@@ -428,9 +428,9 @@ void drawPercent(Unk80063ACC *p) {
     s32 w;
     s32 h;
 
-    if (p->unk4A < 0x100) {
-        p->unk4A += gFrameStep * 32;
-        if (p->unk4A >= 0x100) {
+    if (p->percentZoom < 0x100) {
+        p->percentZoom += gFrameStep * 32;
+        if (p->percentZoom >= 0x100) {
             func_80065C10(0x27);
             top.c[0] = 0xFF;
             top.c[1] = 0xFF;
@@ -440,12 +440,12 @@ void drawPercent(Unk80063ACC *p) {
             bottom.c[2] = 0xFF;
         }
     } else {
-        p->unk48 = 0x100;
+        p->multiplierZoom = 0x100;
     }
-    w = 0x200000 / p->unk4A;
-    h = 0xAF000 / p->unk4A;
-    drawNumber(0xA0, 0x7F, p->unk2A, w, h, top.c, bottom.c);
-    if (p->unk2A == 100) {
+    w = 0x200000 / p->percentZoom;
+    h = 0xAF000 / p->percentZoom;
+    drawNumber(0xA0, 0x7F, p->percentLeft, w, h, top.c, bottom.c);
+    if (p->percentLeft == 100) {
         drawText(0x118, 0x7F, D_800B6700, w / 3, h / 2, top.c, bottom.c);
     } else {
         drawText(0x104, 0x7F, D_800B6700, w / 3, h / 2, top.c, bottom.c);
@@ -470,10 +470,10 @@ void drawPercentLeaving(Unk80063ACC *p) {
     Color4 top = D_800B66F4;
     Color4 bottom = D_800B66F8;
 
-    if (p->unk4A >= 0x30) {
-        p->unk4A -= gFrameStep * 32;
-        if (p->unk4A >= 0x30) {
-            drawNumber(160, 127, p->unk2A, 0x300000 / p->unk4A, 0xAF000 / p->unk4A, top.c, bottom.c);
+    if (p->percentZoom >= 0x30) {
+        p->percentZoom -= gFrameStep * 32;
+        if (p->percentZoom >= 0x30) {
+            drawNumber(160, 127, p->percentLeft, 0x300000 / p->percentZoom, 0xAF000 / p->percentZoom, top.c, bottom.c);
         }
     }
 }
@@ -487,26 +487,26 @@ void drawBonus(Unk80063ACC *p) {
     Color4 bottom2 = D_800B66E8;
 
     drawText(80, 190, func_80078980(D_800B6374), 0xC00, 1280, top1.c, bottom1.c);
-    drawNumber(240, 188, p->unk38, 0xC00, 1280, top2.c, bottom2.c);
+    drawNumber(240, 188, p->bonus, 0xC00, 1280, top2.c, bottom2.c);
 }
 
 void countBonus(Unk80063ACC *arg0) {
-    if (arg0->unk38 != 0) {
-        if (arg0->unk38 < arg0->unk3C) {
-            func_8003D590(arg0->unk38);
-            arg0->unk38 = 0;
+    if (arg0->bonus != 0) {
+        if (arg0->bonus < arg0->bonusStep) {
+            func_8003D590(arg0->bonus);
+            arg0->bonus = 0;
         } else {
-            func_8003D590(arg0->unk3C);
-            arg0->unk38 -= arg0->unk3C;
+            func_8003D590(arg0->bonusStep);
+            arg0->bonus -= arg0->bonusStep;
         }
     }
 }
 
 void setBonus(Unk80063ACC *obj) {
-    obj->unk38 = obj->unk2A * obj->unk46;
-    obj->unk3C = obj->unk38 >> 5;
-    if (obj->unk3C == 0) {
-        obj->unk3C = 1;
+    obj->bonus = obj->percentLeft * obj->perPercent;
+    obj->bonusStep = obj->bonus >> 5;
+    if (obj->bonusStep == 0) {
+        obj->bonusStep = 1;
     }
 }
 
@@ -540,15 +540,15 @@ void resultsTask(void) {
     s16 s;
 
     gFrameStep = 1;
-    setOrbitCamera(p->unk0, p->unk2);
-    p->unk0 += 8;
+    setOrbitCamera(p->camAngle, p->camHeight);
+    p->camAngle += 8;
     drawSpotlitFloor();
     scoreTask();
     if (gLoadState == 6) {
         drawSkipHelp();
         if ((s16)func_800622D4()) {
             gPendingScore = 0;
-            gScore = p->unk50;
+            gScore = p->finalScore;
             dismissResultsRows();
             if (gCurTask->func == D_800B7350) {
                 TRAP();
@@ -557,16 +557,16 @@ void resultsTask(void) {
             }
         }
     }
-    switch (p->unk42) {
+    switch (p->state) {
     case 4:
-        p->unk48 = 0x10;
+        p->multiplierZoom = 0x10;
         if (gEndReason == 4) {
-            s = gSinTable[((p->unk30 << 4) + 0x400) & 0xFFF];
+            s = gSinTable[((p->timer << 4) + 0x400) & 0xFFF];
             s = abs(s);
             c4.c[0] = lerp12(200, c4.c[0], s);
             c4.c[1] = lerp12(0, c4.c[1], s);
             c4.c[2] = lerp12(0, c4.c[2], s);
-            s = gSinTable[((p->unk30 << 4) + 0x800) & 0xFFF];
+            s = gSinTable[((p->timer << 4) + 0x800) & 0xFFF];
             s = abs(s);
             c5.c[0] = lerp12(200, c5.c[0], s);
             c5.c[1] = lerp12(0, c5.c[1], s);
@@ -574,12 +574,12 @@ void resultsTask(void) {
             drawText(0xA0, 0x44, func_80078980(D_800939B4), 0x600, 1000, c3.c, c2.c);
             drawText(0xA0, 0x78, func_80078980(D_800B6278), 0x1400, 0x960, c4.c, c5.c);
         } else if (gEndReason == 0) {
-            s = gSinTable[((p->unk30 << 4) + 0x400) & 0xFFF];
+            s = gSinTable[((p->timer << 4) + 0x400) & 0xFFF];
             s = abs(s);
             c4.c[0] = lerp12(200, c4.c[0], s);
             c4.c[1] = lerp12(0, c4.c[1], s);
             c4.c[2] = lerp12(0, c4.c[2], s);
-            s = gSinTable[((p->unk30 << 4) + 0x800) & 0xFFF];
+            s = gSinTable[((p->timer << 4) + 0x800) & 0xFFF];
             s = abs(s);
             c5.c[0] = lerp12(200, c5.c[0], s);
             c5.c[1] = lerp12(0, c5.c[1], s);
@@ -589,72 +589,72 @@ void resultsTask(void) {
         } else {
             drawText(0xA0, 0x78, func_80078980(D_800939D8), 0x800, 0x7D0, c0.c, c1.c);
         }
-        p->unk2 = stepTowards(p->unk2, 0x400, 0x40);
-        if (p->unk30-- < 0 && D_800B6C30 != 0) {
-            p->unk1E = 1;
-            p->unk42 = 0;
-            p->unk30 = 10;
-            p->unk48 = 0x10;
+        p->camHeight = stepTowards(p->camHeight, 0x400, 0x40);
+        if (p->timer-- < 0 && D_800B6C30 != 0) {
+            p->knockDelay = 1;
+            p->state = 0;
+            p->timer = 10;
+            p->multiplierZoom = 0x10;
             func_8005C5C0();
         }
         break;
     case 0:
         drawMultiplier(p);
-        p->unk2 = stepTowards(p->unk2, 0x400, 0x40);
-        if (p->unk30-- < 0) {
-            p->unk42 = 5;
-            p->unk30 = 14;
-            p->unk4A = 0x30;
+        p->camHeight = stepTowards(p->camHeight, 0x400, 0x40);
+        if (p->timer-- < 0) {
+            p->state = 5;
+            p->timer = 14;
+            p->percentZoom = 0x30;
         }
         break;
     case 5:
         drawMultiplier(p);
         drawPercent(p);
-        p->unk2 = stepTowards(p->unk2, 0x400, 0x40);
-        if (p->unk30-- < 0) {
-            p->unk1E = 1;
-            p->unk42 = 1;
+        p->camHeight = stepTowards(p->camHeight, 0x400, 0x40);
+        if (p->timer-- < 0) {
+            p->knockDelay = 1;
+            p->state = 1;
         }
         break;
     case 1:
-        p->unk1E--;
-        p->unk2 = stepTowards(p->unk2, 0x400, 0x40);
+        p->knockDelay--;
+        p->camHeight = stepTowards(p->camHeight, 0x400, 0x40);
         knockDownMan(p);
         drawMultiplier(p);
         drawPercent(p);
         setBonus(p);
         drawBonus(p);
-        if (p->unk22 == p->unk44) {
-            p->unk42 = 2;
-            p->unk30 = 10;
+        if (p->count == p->target) {
+            p->state = 2;
+            p->timer = 10;
         }
         break;
     case 2:
         drawMultiplier(p);
         drawPercent(p);
         drawBonus(p);
-        p->unk2 = stepTowards(p->unk2, 0x400, 0x40);
-        if (p->unk30-- < 0) {
+        p->camHeight = stepTowards(p->camHeight, 0x400, 0x40);
+        if (p->timer-- < 0) {
             dismissResultsRows();
-            p->unk1E = 1;
-            p->unk42 = 3;
-            p->unk30 = 10;
-            p->unk22 = 0;
-            p->unk54 = p->unk38;
-            p->unk4C = p->unk2C;
-            switch (p->unk2C) {
+            p->knockDelay = 1;
+            p->state = 3;
+            p->timer = 10;
+            p->count = 0;
+            p->fullBonus = p->bonus;
+            p->prevTally = p->tally;
+            switch (p->tally) {
             case 0:
                 createResultsRows(0x15);
-                p->unk2C = 1;
-                p->unk44 = p->unk26;
+                p->tally = 1;
+                p->target = p->innocentPercent;
                 break;
             case 1:
                 createResultsRows(0x17);
-                p->unk2C = 2;
-                p->unk44 = p->unk28;
+                p->tally = 2;
+                p->target = p->healthPercent;
                 break;
             case 2:
-                p->unk2C = 3;
+                p->tally = 3;
                 break;
             }
         }
@@ -662,21 +662,21 @@ void resultsTask(void) {
     case 3:
         drawMultiplierLeaving(p);
         drawPercentLeaving(p);
-        if (p->unk2C == 3) {
-            p->unk2 = stepTowards(p->unk2, 5000, 0x40);
+        if (p->tally == 3) {
+            p->camHeight = stepTowards(p->camHeight, 5000, 0x40);
         }
-        if (p->unk38 != 0 && p->unk54 != 0) {
-            func_800653C4(0x25, 0x1000, (u32)(p->unk38 * 0xFFF) / p->unk54);
+        if (p->bonus != 0 && p->fullBonus != 0) {
+            func_800653C4(0x25, 0x1000, (u32)(p->bonus * 0xFFF) / p->fullBonus);
             countBonus(p);
             drawBonus(p);
             return;
         }
-        if (p->unk30-- < 0) {
-            if (p->unk2C != 3) {
+        if (p->timer-- < 0) {
+            if (p->tally != 3) {
                 func_8005C5C0();
-                p->unk42 = 0;
-                p->unk30 = 10;
-                p->unk48 = 0x10;
+                p->state = 0;
+                p->timer = 10;
+                p->multiplierZoom = 0x10;
                 return;
             }
             if (gCurTask->func == D_800B7350) {
@@ -713,7 +713,7 @@ void drawWhiteFade(u8 shade) {
 
 typedef struct {
     u8 pad0[0x32];
-    s16 unk32;
+    s16 level;
 } Unk80060168;
 
 extern void drawWhiteFade(u8 shade);
@@ -721,9 +721,9 @@ extern void drawWhiteFade(u8 shade);
 void fadeInTask(void) {
     Unk80060168 *obj = (Unk80060168 *)gCurTask->vals;
 
-    drawWhiteFade(obj->unk32);
-    obj->unk32 -= 0x20;
-    if (obj->unk32 < 0) {
+    drawWhiteFade(obj->level);
+    obj->level -= 0x20;
+    if (obj->level < 0) {
         removeCurrentTask();
     }
 }
@@ -732,13 +732,13 @@ void fadeInTask(void);
 
 typedef struct {
     u8 pad0[0x32];
-    s16 unk32;
+    s16 level;
 } Unk800643F0;
 
 void fadeInInitTask(void) {
     struct Task *t = gCurTask;
 
-    ((Unk800643F0 *)t->vals)->unk32 = 0xFF;
+    ((Unk800643F0 *)t->vals)->level = 0xFF;
     if (t->func == D_800B7350) {
         TRAP();
     } else {
@@ -749,7 +749,7 @@ void fadeInInitTask(void) {
 
 typedef struct {
     u8 pad0[0x32];
-    s16 unk32;
+    s16 level;
 } Unk80064454;
 
 void wipeTask(void) {
@@ -760,9 +760,9 @@ void wipeTask(void) {
     if ((u8 *)tile - D_800B70A8 > 0xD7EF) {
         return;
     }
-    data->unk32 = stepTowards(data->unk32, 0x1068, 0x100);
-    w = lerp12(0, gScreenWidth / 2, data->unk32);
-    h = lerp12(0, gScreenHeight / 2, data->unk32);
+    data->level = stepTowards(data->level, 0x1068, 0x100);
+    w = lerp12(0, gScreenWidth / 2, data->level);
+    h = lerp12(0, gScreenHeight / 2, data->level);
     tile->w = w * 2;
     tile->h = h * 2;
     tile->x0 = gScreenWidth / 2 - w;
@@ -773,7 +773,7 @@ void wipeTask(void) {
     tile->b0 = 0;
     AddPrim(D_800B7018, tile);
     gNextPrim = tile + 1;
-    if (data->unk32 == 0x1068) {
+    if (data->level == 0x1068) {
         gScoreScreenOn = 2;
         stopCdAudio();
     }
@@ -783,13 +783,13 @@ void wipeTask(void);
 
 typedef struct {
     u8 pad0[0x32];
-    s16 unk32;
+    s16 level;
 } Unk800645A8;
 
 void wipeInitTask(void) {
     struct Task *t = gCurTask;
 
-    ((Unk800645A8 *)t->vals)->unk32 = 0;
+    ((Unk800645A8 *)t->vals)->level = 0;
     if (t->func == D_800B7350) {
         TRAP();
     } else {
@@ -832,8 +832,8 @@ void resultsInitTask(void) {
     DrawSync(0);
     VSync(0);
     resetSpotlight();
-    d->unk2 = 8000;
-    d->unk0 = 0;
+    d->camHeight = 8000;
+    d->camAngle = 0;
     if (gEndReason == 2) {
         func_80023754(10);
         D_800B61FC = D_8009348C;
@@ -855,81 +855,81 @@ void resultsInitTask(void) {
     if (gEndReason == 1 || gEndReason == 4) {
         D_800B6AA0 = 2;
     }
-    d->unk1C = 0;
-    d->unk30 = 70;
+    d->knocked = 0;
+    d->timer = 70;
     if (D_800B6E98 != 0) {
         if (gEndReason == 4) {
-            d->unk24 = D_800B6B88 * 100 / D_800B6E98;
+            d->killPercent = D_800B6B88 * 100 / D_800B6E98;
         } else {
-            d->unk24 = D_800B6B88 * 100 / D_800973AC[D_800B7220];
-            if (d->unk24 >= 96) {
-                d->unk24 = 95;
+            d->killPercent = D_800B6B88 * 100 / D_800973AC[D_800B7220];
+            if (d->killPercent >= 96) {
+                d->killPercent = 95;
             }
-            if (d->unk24 == 0 && D_800B6B88 != 0) {
-                d->unk24 = 1;
+            if (d->killPercent == 0 && D_800B6B88 != 0) {
+                d->killPercent = 1;
             }
         }
     } else {
-        d->unk24 = 0;
+        d->killPercent = 0;
     }
-    if (d->unk24 < 0) {
-        d->unk24 = 0;
+    if (d->killPercent < 0) {
+        d->killPercent = 0;
     }
-    if (d->unk24 > 100) {
-        d->unk24 = 100;
+    if (d->killPercent > 100) {
+        d->killPercent = 100;
     }
     if (D_800B70F0 != 0) {
         if (gEndReason == 4) {
-            d->unk26 = D_800B6DF8 * 100 / D_800B70F0;
+            d->innocentPercent = D_800B6DF8 * 100 / D_800B70F0;
         } else if (D_800973CC[D_800B7220] != 0) {
-            d->unk26 = 100 - D_800B6DF8 * 100 / D_800973CC[D_800B7220];
-            if (d->unk26 >= 96) {
-                d->unk26 = 95;
+            d->innocentPercent = 100 - D_800B6DF8 * 100 / D_800973CC[D_800B7220];
+            if (d->innocentPercent >= 96) {
+                d->innocentPercent = 95;
             }
-            if (d->unk26 == 0 && D_800B6DF8 != 0) {
-                d->unk26 = 1;
+            if (d->innocentPercent == 0 && D_800B6DF8 != 0) {
+                d->innocentPercent = 1;
             }
         } else {
-            d->unk26 = 0;
+            d->innocentPercent = 0;
         }
     } else {
-        d->unk26 = 100;
+        d->innocentPercent = 100;
     }
-    if (d->unk26 < 0) {
-        d->unk26 = 0;
+    if (d->innocentPercent < 0) {
+        d->innocentPercent = 0;
     }
-    if (d->unk26 > 100) {
-        d->unk26 = 100;
+    if (d->innocentPercent > 100) {
+        d->innocentPercent = 100;
     }
     if (gEndReason == 4) {
-        d->unk28 = D_800B6CB0 * 20;
+        d->healthPercent = D_800B6CB0 * 20;
     } else {
-        d->unk28 = D_800B6CB0 * 20;
+        d->healthPercent = D_800B6CB0 * 20;
     }
-    if (d->unk28 > 100) {
-        d->unk28 = 100;
+    if (d->healthPercent > 100) {
+        d->healthPercent = 100;
     }
-    if (d->unk28 < 0) {
-        d->unk28 = 0;
+    if (d->healthPercent < 0) {
+        d->healthPercent = 0;
     }
-    d->unk28 = 100 - d->unk28;
-    d->unk46 = (D_800B7220 + 1) * 100;
+    d->healthPercent = 100 - d->healthPercent;
+    d->perPercent = (D_800B7220 + 1) * 100;
     gScore += gPendingScore;
     gPendingScore = 0;
     if (gScore < 0) {
         gScore = 0;
     }
-    d->unk22 = 0;
-    d->unk2C = 0;
+    d->count = 0;
+    d->tally = 0;
     d->unk2E = 0;
-    d->unk44 = d->unk24;
-    d->unk50 = gScore;
-    d->unk50 += d->unk24 * d->unk46;
-    d->unk50 += (100 - d->unk26) * d->unk46;
-    d->unk50 += (100 - d->unk28) * d->unk46;
-    d->unk2A = -1;
-    d->unk34 = -1;
-    d->unk42 = 4;
+    d->target = d->killPercent;
+    d->finalScore = gScore;
+    d->finalScore += d->killPercent * d->perPercent;
+    d->finalScore += (100 - d->innocentPercent) * d->perPercent;
+    d->finalScore += (100 - d->healthPercent) * d->perPercent;
+    d->percentLeft = -1;
+    d->slot = -1;
+    d->state = 4;
     createResultsRows(0x16);
     if (gCurTask->func == D_800B7350) {
         TRAP();

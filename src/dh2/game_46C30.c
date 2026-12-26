@@ -1957,7 +1957,7 @@ void func_8004B0B4(void) {
     s16 y = 224;
     s16 ang;
 
-    if (gSaveData->unk178A != 0) {
+    if (gSaveData->usRelease != 0) {
         y = 200;
     }
     if (gTaskPtrs[2] == NULL) {
@@ -2159,7 +2159,7 @@ void func_8004B990(void) {
     s16 i;
 
     y = 0xE0;
-    if (gSaveData->unk178A != 0) {
+    if (gSaveData->usRelease != 0) {
         y = 0xC8;
     }
     if (D_800B6CB0 != -1) {
@@ -2195,7 +2195,7 @@ void func_8004BA84(Unk8004BA84 *p) {
     s16 h;
     s16 t;
 
-    if (gSaveData->unk178A != 0) {
+    if (gSaveData->usRelease != 0) {
         y = 0xB4;
     }
     if (D_800B6CB0 == -1) {
@@ -2727,7 +2727,7 @@ void func_8004D00C(void) {
     }
     if ((s16)func_800622D4() || func_80046658()) {
         D_800B6AA0 = 2;
-        gSaveData->unk178E = 0;
+        gSaveData->attractMode = 0;
         removeCurrentTask();
         return;
     }
@@ -2977,8 +2977,8 @@ typedef struct {
     SVECTOR base[4][4];
     SVECTOR ofs[4][4];
     s16 unk100;
-    s16 unk102;
-    s16 unk104;
+    s16 size;
+    s16 shrinking;
 } Unk8004D810;
 
 extern s32 D_800B6DA0;
@@ -3006,7 +3006,7 @@ void bloodPoolTask(void) {
     do {
         j = 3;
         do {
-            k = d->unk102;
+            k = d->size;
             if (k > 0x1000) {
                 k = 0x1000;
             }
@@ -3032,17 +3032,17 @@ void bloodPoolTask(void) {
         }
     } while (i--);
     gNextPrim = prim;
-    if (d->unk104 != 0) {
-        d->unk102 = stepTowards(d->unk102, 0, gFrameStep * 4);
-        if (d->unk102 == 0) {
+    if (d->shrinking != 0) {
+        d->size = stepTowards(d->size, 0, gFrameStep * 4);
+        if (d->size == 0) {
             removeCurrentTask();
             return;
         }
     } else {
-        d->unk102 = stepTowards(d->unk102, 0x1000, gFrameStep * 25);
-        if (d->unk102 == 0x1000) {
-            d->unk104 = -1;
-            d->unk102 = 0x2000;
+        d->size = stepTowards(d->size, 0x1000, gFrameStep * 25);
+        if (d->size == 0x1000) {
+            d->shrinking = -1;
+            d->size = 0x2000;
         }
     }
     if (alive == 0) {
@@ -3054,8 +3054,8 @@ typedef struct {
     SVECTOR pos[4][4];
     SVECTOR vel[4][4];
     s16 unk100;
-    s16 unk102;
-    s16 unk104;
+    s16 size;
+    s16 shrinking;
 } Unk8004DB64;
 
 void bloodPoolTask(void);
@@ -3068,7 +3068,7 @@ void createBloodPool(SVECTOR *pos) {
     s16 i;
     s16 j;
 
-    if (gSaveData->unk1788 < 0x800) {
+    if (gSaveData->gore < 0x800) {
         return;
     }
     if (D_800B7430 == 7) {
@@ -3092,9 +3092,9 @@ void createBloodPool(SVECTOR *pos) {
             p->pos[j][i].vz = gTempVec2.vz;
         } while (j--);
     } while (i--);
-    p->unk102 = 0;
+    p->size = 0;
     p->unk100 = 0x4000;
-    p->unk104 = 0;
+    p->shrinking = 0;
 }
 
 INCLUDE_SDATA("asm/dh2/nonmatchings/game_46C30", D_800B65EC);
@@ -3110,12 +3110,12 @@ typedef struct {
     SVECTOR vel[16];
     SVECTOR out[16];
     s16 angle[16];
-    s16 unk128[16];
-    s16 unk148;
-    u8 unk14A[16];
+    s16 spin[16];
+    s16 size;
+    u8 tex[16];
     u8 pad15A[0x10];
-    s16 unk16A;
-    s16 unk16C;
+    s16 life;
+    s16 count;
 } Unk8004DD70;
 
 extern SVECTOR D_800B65EC;
@@ -3131,21 +3131,21 @@ void createBloodSpray(SVECTOR *pos, s32 arg1, s16 arg2) {
     s16 i;
 
     y = arg1;
-    if (gSaveData->unk1788 == 0) {
+    if (gSaveData->gore == 0) {
         return;
     }
     if (gTaskPtrs[2] == NULL) {
         return;
     }
-    n = (arg2 * gSaveData->unk1788) >> 12;
+    n = (arg2 * gSaveData->gore) >> 12;
     task = createTask(bloodSprayTask, 0x10, 0x16E);
     if (task == NULL) {
         return;
     }
     d = (Unk8004DD70 *)task->data;
-    d->unk16C = lerp12(4, 0x10, n);
-    d->unk148 = lerp12(20, 80, n);
-    d->unk16A = 10;
+    d->count = lerp12(4, 0x10, n);
+    d->size = lerp12(20, 80, n);
+    d->life = 10;
     d->pos.vx = pos->vx;
     d->pos.vy = pos->vy;
     d->pos.vz = pos->vz;
@@ -3161,11 +3161,11 @@ void createBloodSpray(SVECTOR *pos, s32 arg1, s16 arg2) {
         d->vel[i].vy = randRange(10) - 5 + y;
         d->vel[i].vz = randRange(10) - 5;
         d->angle[i] = randRange(0x1000);
-        d->unk128[i] = lerp12((s16)(randRange(0x200) - 0x100), 0, n);
+        d->spin[i] = lerp12((s16)(randRange(0x200) - 0x100), 0, n);
         if ((s16)randRange(2)) {
-            d->unk14A[i] = 1;
+            d->tex[i] = 1;
         } else {
-            d->unk14A[i] = 4;
+            d->tex[i] = 4;
         }
     } while (i--);
 }
@@ -4007,7 +4007,7 @@ extern Unk80095F78 D_80095F78[];
 extern s32 D_80094BB0[];
 extern s16 D_800B6F98;
 typedef struct {
-    s16 unk0;
+    s16 anim;
     s16 unk2;
     u8 pad4[0xE];
 } Unk80096104;
@@ -4571,7 +4571,7 @@ s16 func_8004FDC4(Unk80051048_Obj *o, s16 a, s16 b) {
         o->unk3F = 0xFF;
         o->unk246 = o->unk248;
         func_8004F6F4((Unk8004F6F4 *)o);
-        changeAnim((Anim *)o->anim, D_80096104[b - 1].unk0, 0, 0x52, 0x10);
+        changeAnim((Anim *)o->anim, D_80096104[b - 1].anim, 0, 0x52, 0x10);
         func_8004FBEC((Unk8004FBEC *)o, D_80096104[b - 1].unk2);
         o->unk20A++;
         ret = -1;
@@ -4583,7 +4583,7 @@ s16 func_8004FDC4(Unk80051048_Obj *o, s16 a, s16 b) {
         o->unk3F = 0xFF;
         o->unk246 = o->unk248;
         func_8004F6F4((Unk8004F6F4 *)o);
-        changeAnim((Anim *)o->anim, D_80096104[b - 1].unk0, 0, 0x52, 8);
+        changeAnim((Anim *)o->anim, D_80096104[b - 1].anim, 0, 0x52, 8);
         func_8004FBEC((Unk8004FBEC *)o, D_80096104[b - 1].unk2);
         D_800B6D90 = 1;
         break;
@@ -4907,7 +4907,7 @@ void func_800511BC(void);
 void func_80051820(void) {
     Unk80051B9C *p = (Unk80051B9C *)gCurTask->vals;
 
-    if (gSaveData->unk1788 > 0xC00 && p->unk12 == 0xFF && (s16)randRange(8) == 0) {
+    if (gSaveData->gore > 0xC00 && p->unk12 == 0xFF && (s16)randRange(8) == 0) {
         p->unk1D3 = 6;
     }
     if (p->unk3F != 0xFF) {
@@ -4946,7 +4946,7 @@ void func_80051820(void) {
     p->unk226 = 0;
     D_800B6D28++;
     p->anim.unk15 = 0xFF;
-    p->anim.unk14 = 1;
+    p->anim.flags = 1;
     p->unk250 = randRange(5);
     p->unk1D4 = 0;
     p->unk1D6 = 0;
@@ -4958,7 +4958,7 @@ void func_80051820(void) {
     p->unk1A = 100;
     p->unk200 = 0;
     p->unk204 = -1;
-    if (gSaveData->unk1788 != 0) {
+    if (gSaveData->gore != 0) {
         p->unk29A = 120;
     } else {
         p->unk29A = 40;
@@ -5018,7 +5018,7 @@ void func_80051B9C(void) {
     p->unk220 = 0;
     p->unk226 = 0;
     D_800B6D28++;
-    p->anim.unk14 = 1;
+    p->anim.flags = 1;
     p->unk250 = randRange(5);
     p->unk1D4 = 0;
     p->unk1D6 = 0;
@@ -5030,7 +5030,7 @@ void func_80051B9C(void) {
     p->unk1A = 150;
     p->unk200 = 0;
     p->unk204 = -1;
-    if (gSaveData->unk1788 != 0) {
+    if (gSaveData->gore != 0) {
         p->unk29A = 120;
     } else {
         p->unk29A = 40;
@@ -5866,7 +5866,7 @@ void func_800538F4(Unk80054100 *p) {
     if (p->unk3F != 0) {
         p->unk3E = 0;
         func_800536A8((Unk800536A8 *)p);
-        p->unk27F = drawCharacter(p, p->unk34, p->unk29E, p->unk28B, p->unk1A8);
+        p->unk27F = drawCharacter(p, p->rot, p->unk29E, p->unk28B, p->anim);
         if (p->unk27F >= 4) {
             if (p->unk289 == 1) {
                 func_80051DD0(p);
@@ -6704,13 +6704,13 @@ s16 slot;
         advanceAnim((Anim *)&p->unk1A8);
         setRandomLook(&p->unk1A8);
         if (gOptions->unkC != 0) {
-            p->unk1A8.unk2A = randRange(0x40) + 100;
+            p->unk1A8.limbWidth = randRange(0x40) + 100;
             if ((s16)randRange(2)) {
-                p->unk1A8.unk28 = 0x800;
+                p->unk1A8.height = 0x800;
             } else {
-                p->unk1A8.unk28 = 0x2000;
+                p->unk1A8.height = 0x2000;
             }
-            p->unk1A8.unk28 = randRange(0x2000) + 0x800;
+            p->unk1A8.height = randRange(0x2000) + 0x800;
         }
         return (s32)task;
     }
@@ -7281,12 +7281,12 @@ typedef struct {
     SVECTOR origin;
     u8 pad108[8];
     SVECTOR dir;
-    u8 unk118[16];
-    s16 unk128;
-    s16 unk12A;
-    s16 unk12C;
-    s16 unk12E;
-    s16 unk130;
+    u8 brightness[16];
+    s16 timer;
+    s16 visible;
+    s16 floorY;
+    s16 endless;
+    s16 burstTime;
 } Unk8005673C;
 
 void initSpark(s16 i) {
@@ -7301,7 +7301,7 @@ void initSpark(s16 i) {
     d->vel[i].vz = randRange(16) + (s16)(d->vel[i].vz - 8);
     d->vel[i].vx = randRange(16) + (s16)(d->vel[i].vx - 8);
     d->vel[i].vy = randRange(16) + (s16)(d->vel[i].vy - 8);
-    d->unk118[i] = 0xFF;
+    d->brightness[i] = 0xFF;
 }
 
 void splitSpark(s16 i) {
@@ -7310,7 +7310,7 @@ void splitSpark(s16 i) {
     s16 dx, dy, dz;
 
     j = randRange(0x10);
-    if (d->unk118[i] != 0) {
+    if (d->brightness[i] != 0) {
         d->pos[j].vx = d->pos[i].vx;
         d->pos[j].vy = d->pos[i].vy;
         d->pos[j].vz = d->pos[i].vz;
@@ -7323,7 +7323,7 @@ void splitSpark(s16 i) {
         d->vel[i].vx -= dx;
         d->vel[i].vy -= dy;
         d->vel[i].vz -= dz;
-        d->unk118[j] = d->unk118[i];
+        d->brightness[j] = d->brightness[i];
     }
 }
 
@@ -7342,7 +7342,7 @@ void sparksTask(void) {
         return;
     }
     PushMatrix();
-    d->unk12A = 0;
+    d->visible = 0;
     gRelPos.vx = d->origin.vx - gCameraPos.vx;
     gRelPos.vy = d->origin.vy - gCameraPos.vy;
     gRelPos.vz = d->origin.vz - gCameraPos.vz;
@@ -7360,18 +7360,18 @@ void sparksTask(void) {
     i = 15;
     p = prim;
     do {
-        if (d->unk118[i] != 0) {
-            b = d->unk118[i];
+        if (d->brightness[i] != 0) {
+            b = d->brightness[i];
             b -= 8;
             if (b < 0) {
-                d->unk118[i] = 0;
+                d->brightness[i] = 0;
             } else {
-                d->unk118[i] = b;
+                d->brightness[i] = b;
                 RotTransPers(&d->pos[i], (s32 *)&prim->x0, &gGteP, &gGteFlag);
                 if (!(gGteFlag & ~0x1FFF)) {
                     LoadAverageShort12(&d->pos[i], &d->vel[i], 0x1000, b * 16, &d->pos[i]);
                     d->vel[i].vy -= 2;
-                    if (d->pos[i].vy < d->unk12C) {
+                    if (d->pos[i].vy < d->floorY) {
                         d->vel[i].vy = randRange(0x20);
                     }
                     RotTransPers(&d->pos[i], (s32 *)&prim->x1, &gGteP, &gGteFlag);
@@ -7388,7 +7388,7 @@ void sparksTask(void) {
                         p++;
                         prim++;
                         AddPrim(D_800B7018 + (gOtz >> 3), t);
-                        d->unk12A = -1;
+                        d->visible = -1;
                     }
                 }
             }
@@ -7399,18 +7399,18 @@ void sparksTask(void) {
     gNextPrim = (u8 *)prim + 0xC;
     splitSpark((s16)randRange(0x10));
     splitSpark((s16)randRange(0x10));
-    if (d->unk128 != 0) {
-        if (--d->unk128 == 0) {
-            d->unk128 = randRange(40) + 1;
-            d->unk130 = randRange(10) + 1;
+    if (d->timer != 0) {
+        if (--d->timer == 0) {
+            d->timer = randRange(40) + 1;
+            d->burstTime = randRange(10) + 1;
         }
     }
-    if (d->unk128 < d->unk130 && d->unk12E != 0) {
+    if (d->timer < d->burstTime && d->endless != 0) {
         initSpark((s16)randRange(0x10));
         initSpark((s16)randRange(0x10));
     }
     PopMatrix();
-    if (d->unk12A == 0 && d->unk12E == 0) {
+    if (d->visible == 0 && d->endless == 0) {
         removeCurrentTask();
     }
 }
@@ -7420,11 +7420,11 @@ void sparksTask(void);
 
 typedef struct {
     u8 pad0[0x128];
-    s16 unk128;
-    s16 unk12A;
-    s16 unk12C;
+    s16 timer;
+    s16 visible;
+    s16 floorY;
     s16 pad12E;
-    s16 unk130;
+    s16 burstTime;
 } Unk80056DD4;
 
 void sparksInitTask(void) {
@@ -7434,10 +7434,10 @@ void sparksInitTask(void) {
     do {
         initSpark(i);
     } while (i--);
-    p->unk128 = 1;
-    p->unk12A = 0;
-    p->unk12C = -0x400;
-    p->unk130 = 1;
+    p->timer = 1;
+    p->visible = 0;
+    p->floorY = -0x400;
+    p->burstTime = 1;
     if (gCurTask->func == D_800B7350) {
         TRAP();
     } else {
@@ -7747,7 +7747,7 @@ void func_80057AB0(SVECTOR *pos, Unk800577F8_Face *f) {
     if ((u32)gTaskPtrs[5] < 8) {
         return;
     }
-    if (gSaveData->unk1788 == 0) {
+    if (gSaveData->gore == 0) {
         return;
     }
     c.vx = (f->v[0]->vx + f->v[1]->vx + f->v[2]->vx + f->v[3]->vx) >> 2;
@@ -7767,8 +7767,8 @@ void func_80057AB0(SVECTOR *pos, Unk800577F8_Face *f) {
     v[2] = f->v[2];
     v[3] = f->v[3];
     func_800325FC(v);
-    n = lerp12(0, 16, gSaveData->unk1788);
-    len = lerp12(80, 150, gSaveData->unk1788);
+    n = lerp12(0, 16, gSaveData->gore);
+    len = lerp12(80, 150, gSaveData->gore);
     while (--n != -1) {
         r.vx = c.vx + randRange(1200) - 600;
         r.vy = c.vy + randRange(1200) - 600;
@@ -9112,7 +9112,7 @@ void func_8005ABB8(Unk8005ABB8 *o) {
     w = D_8009700C[o->unk24].unk18;
     o->unk8 = D_8009700C[o->unk24].unk1C;
     o->unkA = D_8009700C[o->unk24].unk1E;
-    if (gSaveData->unk178A == 0) {
+    if (gSaveData->usRelease == 0) {
         o->unkA += 0x18;
     }
     xy[0] = o->unk8 + 4;
