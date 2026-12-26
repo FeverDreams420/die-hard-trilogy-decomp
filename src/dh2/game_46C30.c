@@ -649,10 +649,6 @@ void func_8004816C(void) {
     }
 }
 
-// NON_MATCHING: register choice, 6 instructions
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh2/nonmatchings/game_46C30", func_800482BC);
-#else
 extern s16 D_800B7280;
 void func_80058338();
 
@@ -696,21 +692,20 @@ s16 func_800482BC(u16 a, Unk80047F84 *obj) {
         break;
     case 9:
         if (low < 0x30) {
-            t = a += 0x10;
-            if ((t & 0x30) == 0x30) {
+            a += 0x10;
+            if ((a & 0x30) == 0x30) {
                 D_800B7280 = -1;
-                return a;
+                goto done;
             }
         }
         break;
     }
     D_800B7280 = 0;
+done:
     return a;
 }
-#endif
 
 #ifndef NON_MATCHING
-INCLUDE_RODATA("asm/dh2/nonmatchings/game_46C30", jtbl_80088488);
 #endif
 
 INCLUDE_RODATA("asm/dh2/nonmatchings/game_46C30", D_800884A0);
