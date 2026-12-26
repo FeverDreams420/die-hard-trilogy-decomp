@@ -13885,12 +13885,7 @@ void func_80044218(s16 x, s16 z, Unk80044218Src *src) {
     }
 }
 
-// NON_MATCHING: one delay slot: the original copies the branch target's move, ours takes the li after the branch
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_80044314);
-#else
 extern s16 D_80091DD8[];
-extern SVECTOR D_800B5840;
 extern s32 D_800B56AC;
 extern s16 D_800B605C;
 extern s32 D_800B61CC;
@@ -13944,8 +13939,8 @@ void func_80044314(void) {
     func_80084978(&D_801981D4, &D_801CA274);
     SetTransMatrix(&D_801981D4);
     prim = D_800B63AC;
-    i = 7;
-    do {
+    i = 8;
+    while (i--) {
         if (p->unkE4[i] != 2) {
             D_800B61CC = RotTransPers(&p->pts[i], (s32 *)&sxy, &D_800B5CFC, &D_800B642C) * 4;
             if (!(D_800B642C & 0xFFFFE000) && D_800B61CC > 0x40 && D_800B61CC < 0x8000) {
@@ -14010,7 +14005,7 @@ void func_80044314(void) {
                 drawn = -1;
             }
         }
-    } while (i--);
+    }
     D_800B63AC = prim;
     PopMatrix();
     if (drawn == 0) {
@@ -14079,9 +14074,6 @@ void func_80044314(void) {
         }
     } while (i--);
 }
-#endif
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5840);
 
 INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5848);
 
