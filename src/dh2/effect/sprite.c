@@ -5,6 +5,7 @@
 #include "dh2/game_types.h"
 #include "dh2/game.h"
 #include "dh2/texture.h"
+#include "dh2/engine/sound.h"
 #include "dh2/engine/system.h"
 #include "dh2/ui/results.h"
 

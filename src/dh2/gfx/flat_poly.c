@@ -5,6 +5,8 @@
 #include "dh2/game.h"
 #include "dh2/texture.h"
 #include "dh2/gfx/flat_poly.h"
+#include "dh2/gfx/matrix.h"
+#include "dh2/gfx/transform.h"
 
 s16 D_800B6670 = 0;
 

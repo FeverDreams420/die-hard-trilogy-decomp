@@ -7,6 +7,8 @@
 #include "dh2/game.h"
 #include "dh2/engine/system.h"
 #include "dh2/gfx/anim.h"
+#include "dh2/gfx/matrix.h"
+#include "dh2/gfx/transform.h"
 #include "dh2/level/level_setup.h"
 
 extern u8 D_801F9664[];
@@ -701,7 +703,6 @@ extern VECTOR D_800BD758;
 extern VECTOR D_8015EB68;
 extern VECTOR D_801D99B4;
 extern MATRIX D_801F77C8;
-extern s32 func_800253D0(VECTOR *a, VECTOR *b);
 extern void func_80048E64(void);
 extern u32 D_8015ECE0;
 extern u32 D_8015FB2C;
@@ -2004,7 +2005,6 @@ end:
     return ret;
 }
 #endif
-
 
 INCLUDE_SDATA("asm/dh2/nonmatchings/gfx/anim", D_800B6444);
 

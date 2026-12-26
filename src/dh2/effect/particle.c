@@ -6,6 +6,7 @@
 #include "dh2/game.h"
 #include "dh2/effect/particle.h"
 #include "dh2/engine/system.h"
+#include "dh2/gfx/transform.h"
 
 typedef struct {
     SVECTOR origin;

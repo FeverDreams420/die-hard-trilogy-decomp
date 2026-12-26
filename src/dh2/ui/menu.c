@@ -13,10 +13,12 @@
 #include "dh2/vec.h"
 #include "dh2/game_types.h"
 #include "dh2/game.h"
+#include "dh2/engine/sound.h"
 #include "dh2/engine/system.h"
 #include "dh2/engine/volume.h"
 #include "dh2/game_46C30.h"
 #include "dh2/gfx/flat_poly.h"
+#include "dh2/gfx/transform.h"
 #include "dh2/ui/menu.h"
 #include "dh2/ui/results.h"
 #include "dh2/ui/text.h"
@@ -604,7 +606,6 @@ s16 c;
 
 s16 func_8006DE18(void);
 
-
 void func_8006DC08(void) {
     void *p = D_800B6DE0->vals;
 
@@ -713,9 +714,6 @@ extern volatile s32 D_800B7148[];
 void func_8003DBC4(void);
 void func_8003DD54(void);
 void func_8003D7F4(void);
-void func_800652DC(void);
-void func_80065328(void);
-void func_80067194(void);
 void func_8006D640(void);
 
 void func_8006DF98(void) {

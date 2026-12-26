@@ -5,6 +5,8 @@
 #include "dh2/game_types.h"
 #include "dh2/game.h"
 #include "dh2/texture.h"
+#include "dh2/effect/effect.h"
+#include "dh2/engine/sound.h"
 #include "dh2/engine/system.h"
 #include "dh2/ui/results.h"
 
@@ -36,8 +38,6 @@ typedef struct {
     s16 rise[12];
     u8 type[12];
 } Unk8006A538;
-
-s16 func_80032F1C(s16 v, s16 a, s16 b);
 
 void func_8006A538(void) {
     Unk8006A538 *d = (Unk8006A538 *)D_800B6DE0->vals;

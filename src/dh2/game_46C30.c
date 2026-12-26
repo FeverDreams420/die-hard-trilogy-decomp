@@ -15,14 +15,19 @@
 #include "dh2/vec.h"
 #include "dh2/game_types.h"
 #include "dh2/game.h"
+#include "dh2/effect/effect.h"
 #include "dh2/effect/particle.h"
 #include "dh2/engine/cd_audio.h"
+#include "dh2/engine/sound.h"
 #include "dh2/engine/system.h"
 #include "dh2/game_3DE84.h"
 #include "dh2/game_46C30.h"
 #include "dh2/game_5E250.h"
 #include "dh2/gfx/anim.h"
 #include "dh2/gfx/flat_poly.h"
+#include "dh2/gfx/matrix.h"
+#include "dh2/gfx/mesh.h"
+#include "dh2/gfx/transform.h"
 #include "dh2/level/level_setup.h"
 #include "dh2/ui/menu.h"
 #include "dh2/ui/results.h"
@@ -2490,7 +2495,6 @@ extern s16 D_800B7390;
 extern s16 D_800B641A;
 extern s16 D_800B6418;
 extern volatile s32 D_800B6FB0[];
-extern s16 func_80032EEC(s32 v, s16 dir, s32 step);
 void func_800471B4(void);
 void func_8003D5C8(void);
 void func_8006C1B4(void);
@@ -7922,7 +7926,6 @@ typedef struct {
 
 extern Unk80058338_Color D_800B6640;
 extern u8 D_80096FB4[4][4];
-extern void func_80025DC8(u8 *a, u8 *b, s16 t, u8 *out);
 
 void func_80058338(Unk80058338_Face *q) {
     SVECTOR pts[9];
@@ -8063,7 +8066,6 @@ typedef struct {
 extern Unk80089804 D_80089804[];
 extern s16 D_80092AD4[][32];
 extern Unk800BD62C D_800BD62C;
-void func_80032E50(s32 *p);
 
 void func_800589F4(Unk80058DC4 *obj, s32 a, s32 b) {
     SVECTOR v;
@@ -9223,7 +9225,6 @@ extern DVECTOR D_800B7480[][5];
 extern SVECTOR D_800B72C0;
 extern SVECTOR D_800B6650;
 extern SVECTOR D_800B6658;
-extern s32 func_80025B40(s32 x);
 
 void func_8005AFD0(Unk8005AFD0 *o) {
     SVECTOR p[4];

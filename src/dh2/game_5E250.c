@@ -12,10 +12,13 @@
 #include "dh2/vec.h"
 #include "dh2/game_types.h"
 #include "dh2/game.h"
+#include "dh2/engine/sound.h"
 #include "dh2/engine/system.h"
 #include "dh2/game_3DE84.h"
 #include "dh2/game_46C30.h"
 #include "dh2/game_5E250.h"
+#include "dh2/gfx/matrix.h"
+#include "dh2/gfx/transform.h"
 #include "dh2/ui/results.h"
 #include "dh2/ui/text.h"
 

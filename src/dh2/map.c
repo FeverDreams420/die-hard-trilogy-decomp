@@ -11,6 +11,9 @@
 #include "dh2/psyq.h"
 #include "dh2/vec.h"
 
+MATRIX *func_80027444(SVECTOR *r, MATRIX *m);
+s32 func_80025570(s32 value, s32 target, s32 step);
+
 typedef struct {
     s16 unk0;
     s16 unk2;
@@ -44,7 +47,6 @@ typedef struct {
 INCLUDE_RODATA("asm/dh2/nonmatchings/map", D_80087F7C);
 
 INCLUDE_RODATA("asm/dh2/nonmatchings/map", D_80087F80);
-
 
 INCLUDE_SDATA("asm/dh2/nonmatchings/map", D_800B61E4);
 
@@ -1297,7 +1299,6 @@ void func_80020E50(Unk80020E50 *p) {
         more = -1;
     } while (more != 0);
 }
-
 
 extern SVECTOR D_800B7158;
 

@@ -5,6 +5,7 @@
 #include "dh2/psyq.h"
 #include "dh2/game.h"
 #include "dh2/gfx/backdrop.h"
+#include "dh2/gfx/matrix.h"
 
 extern SVECTOR D_80096F48[4];
 extern SVECTOR D_80096F68[2];
