@@ -560,9 +560,9 @@ typedef struct {
     s32 timeLeft;
     u8 pad28[2];
     s16 unk2A;
-    s16 unk2C;
-    s16 unk2E;
-    s16 unk30;
+    s16 dialSize;
+    s16 dialX;
+    s16 dialY;
     u8 pad32[0xC2];
     s16 unkF4;
     u8 padF6[2];
@@ -580,12 +580,12 @@ void resetBombTimer(void) {
         p->unk22 = 16;
         p->timeLeft = gBombTimes[gBombIndex] << 6;
         p->unk2A = -1;
-        p->unk2C = 32;
-        p->unk2E = 42;
+        p->dialSize = 32;
+        p->dialX = 42;
         if (gSaveData->usRelease == 0) {
-            p->unk30 = 0xD4;
+            p->dialY = 0xD4;
         } else {
-            p->unk30 = 0xB8;
+            p->dialY = 0xB8;
         }
         p->unkF4 = 0;
         p->unkF8 = 0;

@@ -879,34 +879,34 @@ void pauseInitTask(void) {
 }
 
 typedef struct {
-    s16 unk0;
-    s16 unk2;
-    s16 unk4;
-    s16 unk6;
-    s16 unk8;
-    s16 unkA;
-    s16 unkC;
+    s16 endX;
+    s16 endY;
+    s16 startX;
+    s16 startY;
+    s16 speed;
+    s16 progress;
+    s16 delay;
     s16 unkE;
-    s16 unk10;
-    char unk12[0x20];
-    s16 unk32;
+    s16 height;
+    char text[0x20];
+    s16 holdTime;
 } Unk8006E838;
 
 void flyTextTask(void) {
     Unk8006E838 *p = (Unk8006E838 *)gCurTask->vals;
     SVECTOR v;
 
-    if (p->unkC != 0) {
-        p->unkC--;
+    if (p->delay != 0) {
+        p->delay--;
         return;
     }
-    v.vx = lerp12(p->unk0, p->unk4, p->unkA);
-    v.vy = lerp12(p->unk2, p->unk6, p->unkA);
-    drawText(v.vx, v.vy, p->unk12, 4000, p->unk10, gColorPeach, gColorRed);
-    p->unkA -= p->unk8;
-    if (p->unkA <= 0) {
-        p->unkA = 0;
-        if (--p->unk32 < 0 || (gMaskLeft[4] & gPadPressed[gMenuPad])) {
+    v.vx = lerp12(p->endX, p->startX, p->progress);
+    v.vy = lerp12(p->endY, p->startY, p->progress);
+    drawText(v.vx, v.vy, p->text, 4000, p->height, gColorPeach, gColorRed);
+    p->progress -= p->speed;
+    if (p->progress <= 0) {
+        p->progress = 0;
+        if (--p->holdTime < 0 || (gMaskLeft[4] & gPadPressed[gMenuPad])) {
             removeCurrentTask();
         }
     }
@@ -927,30 +927,30 @@ void showLevelTitle(void) {
             skipToDigit(getText(gTextLevelTitle))[0] = p->unkE % 10 + '0';
             skipToDigit(getText(gTextLevelTitle))[1] = p->unkE / 10 + '0';
         }
-        strcpy(p->unk12, getText(gTextLevelTitle));
-        p->unk10 = 1800;
-        p->unkC = 10;
-        p->unk6 = 90;
-        p->unk4 = 600;
-        p->unk2 = 90;
-        p->unk0 = 0x100;
-        p->unk32 = 30;
-        p->unk8 = 400;
-        p->unkA = 0x1000;
+        strcpy(p->text, getText(gTextLevelTitle));
+        p->height = 1800;
+        p->delay = 10;
+        p->startY = 90;
+        p->startX = 600;
+        p->endY = 90;
+        p->endX = 0x100;
+        p->holdTime = 30;
+        p->speed = 400;
+        p->progress = 0x1000;
     }
     t = createPlainTask(flyTextTask, 0x34);
     if (t != NULL) {
         p = (Unk8006E838 *)t->vals;
-        strcpy(p->unk12, getText(D_80097BE4[gLoadedLevel]));
-        p->unk10 = 1800;
-        p->unkC = 20;
-        p->unk6 = 140;
-        p->unk4 = -100;
-        p->unk2 = 140;
-        p->unk0 = 0x100;
-        p->unkA = 0x1000;
-        p->unk8 = 400;
-        p->unk32 = 20;
+        strcpy(p->text, getText(D_80097BE4[gLoadedLevel]));
+        p->height = 1800;
+        p->delay = 20;
+        p->startY = 140;
+        p->startX = -100;
+        p->endY = 140;
+        p->endX = 0x100;
+        p->progress = 0x1000;
+        p->speed = 400;
+        p->holdTime = 20;
     }
 }
 
@@ -959,8 +959,8 @@ void deathStarTask(void) {
     s16 cy = gScreenHeight / 2;
     POLY_G3 *tri = gNextPrim;
     Unk8006EBA0 *p = (Unk8006EBA0 *)gCurTask->vals;
-    s16 angle = p->unkA0;
-    s16 level = p->unkA4;
+    s16 angle = p->angle;
+    s16 level = p->level;
     POLY_G4 *quad;
     s16 i;
     s16 next;
@@ -969,32 +969,32 @@ void deathStarTask(void) {
     s32 turned;
 
     if ((u8 *)tri - gPrimStart > 0xD38B) {
-        p->unkA4 = -1;
+        p->level = -1;
     }
-    if (p->unkA4 < 0 || (gMaskStart & gPadPressedMapped[0])) {
+    if (p->level < 0 || (gMaskStart & gPadPressedMapped[0])) {
         gGameMode = 4;
         removeCurrentTask();
         return;
     }
-    if (p->unkA6-- > 0) {
+    if (p->delay-- > 0) {
         return;
     }
-    p->unkA0 += p->unkA2;
+    p->angle += p->spin;
     i = 15;
     do {
         quad = (POLY_G4 *)(tri + 1);
         next = (i + 1) % 16;
         tri->x0 = cx;
         tri->y0 = cy;
-        quad->x2 = tri->x1 = cx + (gSinTable[(p->unk0[next] + angle) & 0xFFF] * p->unk20[next] >> 12);
+        quad->x2 = tri->x1 = cx + (gSinTable[(p->angles[next] + angle) & 0xFFF] * p->innerRadii[next] >> 12);
         turned = angle + 0x400;
-        quad->y2 = tri->y1 = cy + (gSinTable[(p->unk0[next] + turned) & 0xFFF] * p->unk20[next] >> 12);
-        quad->x3 = tri->x2 = cx + (gSinTable[(p->unk0[i] + angle) & 0xFFF] * p->unk20[i] >> 12);
-        quad->y3 = tri->y2 = cy + (gSinTable[(p->unk0[i] + turned) & 0xFFF] * p->unk20[i] >> 12);
-        quad->x0 = cx + (gSinTable[(p->unk0[next] + angle) & 0xFFF] * p->unk40[next] >> 12);
-        quad->y0 = cy + (gSinTable[(p->unk0[next] + turned) & 0xFFF] * p->unk40[next] >> 12);
-        quad->x1 = cx + (gSinTable[(p->unk0[i] + angle) & 0xFFF] * p->unk40[i] >> 12);
-        quad->y1 = cy + (gSinTable[(p->unk0[i] + turned) & 0xFFF] * p->unk40[i] >> 12);
+        quad->y2 = tri->y1 = cy + (gSinTable[(p->angles[next] + turned) & 0xFFF] * p->innerRadii[next] >> 12);
+        quad->x3 = tri->x2 = cx + (gSinTable[(p->angles[i] + angle) & 0xFFF] * p->innerRadii[i] >> 12);
+        quad->y3 = tri->y2 = cy + (gSinTable[(p->angles[i] + turned) & 0xFFF] * p->innerRadii[i] >> 12);
+        quad->x0 = cx + (gSinTable[(p->angles[next] + angle) & 0xFFF] * p->outerRadii[next] >> 12);
+        quad->y0 = cy + (gSinTable[(p->angles[next] + turned) & 0xFFF] * p->outerRadii[next] >> 12);
+        quad->x1 = cx + (gSinTable[(p->angles[i] + angle) & 0xFFF] * p->outerRadii[i] >> 12);
+        quad->y1 = cy + (gSinTable[(p->angles[i] + turned) & 0xFFF] * p->outerRadii[i] >> 12);
         tri->r0 = 0xFF;
         tri->g0 = 0xFF;
         tri->b0 = 0xFF;
@@ -1032,17 +1032,17 @@ void deathStarTask(void) {
     } while (i--);
     i = 15;
     do {
-        if (p->unk20[i] < 0x140) {
-            p->unk20[i] += p->unk60[i];
+        if (p->innerRadii[i] < 0x140) {
+            p->innerRadii[i] += p->unk60[i];
         }
-        if (p->unk40[i] < 0x280) {
-            p->unk40[i] += p->unk80[i];
+        if (p->outerRadii[i] < 0x280) {
+            p->outerRadii[i] += p->unk80[i];
         }
     } while (i--);
     SetDrawMode(tri, 1, 1, gTexInfo[0].tpage1, 0);
     AddPrim(gCurOt, tri);
     gNextPrim = (DR_MODE *)tri + 1;
-    p->unkA4 -= 0x40;
+    p->level -= 0x40;
 }
 
 void startDeathEffect(s16 arg0) {
@@ -1059,20 +1059,20 @@ void startDeathEffect(s16 arg0) {
             d = (Unk8006EBA0 *)t->vals;
             i = 15;
             do {
-                d->unk20[i] = 0;
+                d->innerRadii[i] = 0;
                 d->unk60[i] = randRange(5) + 2;
-                d->unk40[i] = 0;
+                d->outerRadii[i] = 0;
                 d->unk80[i] = randRange(8) + 8;
             } while (i--);
             i = 15;
             do {
                 j = i;
-                d->unk0[j] = j << 8;
+                d->angles[j] = j << 8;
             } while (i--);
-            d->unkA4 = 0x1000;
-            d->unkA6 = 0x10;
-            d->unkA0 = randRange(0x1000);
-            d->unkA2 = arg0;
+            d->level = 0x1000;
+            d->delay = 0x10;
+            d->angle = randRange(0x1000);
+            d->spin = arg0;
             v->dropSpeed = 0x60;
             v->rollSpeed = 0x30;
             if ((s16)randRange(2) != 0) {
@@ -1362,8 +1362,8 @@ typedef struct {
 
 typedef struct {
     u8 pad0[0x378];
-    s16 unk378;
-    s16 unk37A;
+    s16 crosshairX;
+    s16 crosshairY;
 } Unk800702F0_T;
 
 void drawThreatArrow(Unk800702F0 *o) {
@@ -1389,8 +1389,8 @@ void drawThreatArrow(Unk800702F0 *o) {
     if (++o->unkFC < 15) {
         return;
     }
-    gTempPos.vx = t->unk378;
-    gTempPos.vz = t->unk37A;
+    gTempPos.vx = t->crosshairX;
+    gTempPos.vz = t->crosshairY;
     gTempPos.vy = 0;
     r.vz = angleXZ((Unk8002A35C *)&d, (Unk8002A35C *)&gTempPos);
     r.vx = 0;
@@ -1403,8 +1403,8 @@ void drawThreatArrow(Unk800702F0 *o) {
     }
     normalizeVec(&d);
     k = gProjDist / 12;
-    sxy.vx = t->unk378 + ((((d.vx * k) >> 12) * 0x19A0) >> 12);
-    sxy.vy = t->unk37A + ((d.vz * k) >> 12);
+    sxy.vx = t->crosshairX + ((((d.vx * k) >> 12) * 0x19A0) >> 12);
+    sxy.vy = t->crosshairY + ((d.vz * k) >> 12);
     drawFlatMeshGradient(D_801F9A90, sxy.vx, sxy.vy, &r, ((gFrameCount * 8) & 0xFF) | 0x100, gColorWhite, gColorRed, 1);
 }
 

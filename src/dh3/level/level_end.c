@@ -231,8 +231,8 @@ typedef struct {
     s16 len;
     s16 dlen;
     s16 unkA;
-    s16 unkC;
-    s16 unkE;
+    s16 swayAngle;
+    s16 swaySpeed;
     s16 amp;
     s16 unk12;
     s16 unk14;
@@ -286,7 +286,7 @@ void hangingDiceTask(void) {
     if (((Unk800713F4_Car *)gPlayerCar)->unk196 != 0 || (u8 *)gNextPrim - gPrimStart > 0xD73FU) {
         return;
     }
-    p->unkC += p->unkE;
+    p->swayAngle += p->swaySpeed;
     n = gFrameStep;
     while (n--) {
         p->ang += p->vel;
@@ -368,8 +368,8 @@ typedef struct {
     s16 unk6;
     s16 unk8;
     s16 unkA;
-    s16 unkC;
-    s16 unkE;
+    s16 swayAngle;
+    s16 swaySpeed;
     s16 unk10;
     s16 unk12;
     s16 unk14;
@@ -386,8 +386,8 @@ void hangingDiceInitTask(void) {
     Unk80071A98 *p = (Unk80071A98 *)gCurTask->vals;
 
     p->unk10 = 1;
-    p->unkC = randRange(0x1000);
-    p->unkE = randRange(20) - 10;
+    p->swayAngle = randRange(0x1000);
+    p->swaySpeed = randRange(20) - 10;
     p->unkA = randRange(40);
     p->unk18 = randRange(0x1000) - 0x800;
     p->unk16 = 0;

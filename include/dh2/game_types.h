@@ -146,11 +146,11 @@ typedef struct {
 
 typedef struct {
     s16 slide;
-    s16 unk2;
-    s16 unk4;
+    s16 alpha;
+    s16 clipY;
     u16 ammo;
     u8 pad8[2];
-    s16 unkA;
+    s16 hudY;
     u8 padC[0x10];
     s16 reloads;
     s16 slotState;
@@ -256,7 +256,7 @@ typedef struct {
 
 typedef struct {
     u8 pad0[8];
-    s16 unk8;
+    s16 time;
 } Unk80058DC4;
 
 typedef struct {

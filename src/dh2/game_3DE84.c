@@ -1157,25 +1157,25 @@ void updateEditMenu(void) {
 
 typedef struct {
     u8 pad0[0x10];
-    s16 unk10;
-    s16 unk12;
-    s16 unk14;
+    s16 startPosX;
+    s16 startPosY;
+    s16 startPosZ;
     u8 pad16[0x2];
-    s16 unk18;
-    s16 unk1A;
-    s16 unk1C;
+    s16 startRotX;
+    s16 startRotY;
+    s16 startRotZ;
 } Unk80041558_P;
 
 typedef struct {
     u8 pad0[0x4];
-    s16 unk4;
+    s16 menuRow;
     u8 pad6[0x6];
-    s16 unkC;
+    s16 route;
     u8 padE[0x4];
-    s16 unk12;
-    s16 unk14;
+    s16 levelPart;
+    s16 mode;
     u8 pad16[0x2];
-    s16 unk18;
+    s16 verifyState;
 } Unk80041558_T;
 
 extern s16 gEditHolding;
@@ -1206,19 +1206,19 @@ void updateEditMode(void) {
             return;
         }
         if (gEditMenuRow == 4) {
-            t->unk14 = 1;
-            t->unk18 = 0;
-            t->unk12 = 0;
-            t->unk4 = 5;
+            t->mode = 1;
+            t->verifyState = 0;
+            t->levelPart = 0;
+            t->menuRow = 5;
             gEditMode = 0;
             gEditMenuRow = 0;
             return;
         }
         if (gEditMenuRow == 5) {
-            t->unk14 = 2;
-            t->unk18 = 0;
-            t->unk12 = 0;
-            t->unk4 = 7;
+            t->mode = 2;
+            t->verifyState = 0;
+            t->levelPart = 0;
+            t->menuRow = 7;
             gEditMode = 0;
             gEditMenuRow = 0;
             return;
@@ -1232,12 +1232,12 @@ void updateEditMode(void) {
         gEditMode = gEditMenuRow;
         gEditSpawn = 0;
         if (gEditMenuRow == 1) {
-            p->unk10 = gEditPathPoints[0].vx;
-            p->unk12 = gEditPathPoints[0].vy;
-            p->unk14 = gEditPathPoints[0].vz;
-            p->unk18 = gEditPathPoints[16].vx;
-            p->unk1A = gEditPathPoints[16].vy;
-            p->unk1C = gEditPathPoints[16].vz;
+            p->startPosX = gEditPathPoints[0].vx;
+            p->startPosY = gEditPathPoints[0].vy;
+            p->startPosZ = gEditPathPoints[0].vz;
+            p->startRotX = gEditPathPoints[16].vx;
+            p->startRotY = gEditPathPoints[16].vy;
+            p->startRotZ = gEditPathPoints[16].vz;
         }
         gEditMenuOpen = 0;
         gEditMenuRow = 0;
@@ -1254,7 +1254,7 @@ void updateEditMode(void) {
     }
     if (gEditHolding != 0) {
         if (gEditMode == 2) {
-            FntPrint("HOLDING PROGRAM %d\n", t->unkC);
+            FntPrint("HOLDING PROGRAM %d\n", t->route);
             FntPrint("LINKED TO PATH %d\n", gSpawns[gEditSpawn].path);
             gEditPath = gSpawns[gEditSpawn].path;
             gEditPathPoints = gCameraPaths[gEditPath].v;
@@ -1262,7 +1262,7 @@ void updateEditMode(void) {
     } else {
         FntPrint("X TO DROP\n[] TO CUT\n");
         if (gEditMode == 2) {
-            FntPrint("Program %d,\nPath %d\n", t->unkC, gEditPath);
+            FntPrint("Program %d,\nPath %d\n", t->route, gEditPath);
         }
     }
 }
@@ -2270,10 +2270,10 @@ typedef struct {
     s16 menuRow;
     u8 pad6[0xA];
     s16 level;
-    u8 unk12;
+    u8 levelPart;
     u8 pad13[3];
     s16 file;
-    s16 unk18;
+    s16 verifyState;
     u8 pad1A[2];
     s16 unk1C;
     s16 unk1E;
@@ -2284,16 +2284,16 @@ void printCardMenu(void) {
     char name[8];
 
     strcpy(name, gLevelNames[p->level]);
-    name[4] = p->unk12 + '1';
+    name[4] = p->levelPart + '1';
     name[5] = '\0';
     FntPrint(gDebugFont2, "CARD \n\n");
     FntPrint(gDebugFont2, D_800881E0, gCardFiles[p->file]);
     FntPrint(gDebugFont2, "SAVE %s\n", name);
-    if (p->unk18 == 0) {
+    if (p->verifyState == 0) {
         FntPrint(gDebugFont2, "VERIFY %s\n", name);
-    } else if (p->unk18 == 1) {
+    } else if (p->verifyState == 1) {
         FntPrint(gDebugFont2, "VERIFIED OK\n", name);
-    } else if (p->unk18 == 2) {
+    } else if (p->verifyState == 2) {
         FntPrint(gDebugFont2, "VERIFY FAIL\n", name);
     }
     FntPrint(gDebugFont2, "UPDATE DIR\n");
@@ -2307,16 +2307,16 @@ void printGroupMenu(void) {
     char name[8];
 
     strcpy(name, "GROUP");
-    name[5] = p->unk12 + 'A';
+    name[5] = p->levelPart + 'A';
     name[6] = '\0';
     FntPrint(gDebugFont2, "GROUPS\n\n");
     FntPrint(gDebugFont2, D_800881E0, gCardFiles[p->file]);
     FntPrint(gDebugFont2, "SAVE %s\n", name);
-    if (p->unk18 == 0) {
+    if (p->verifyState == 0) {
         FntPrint(gDebugFont2, "VRFY %s\n", name);
-    } else if (p->unk18 == 1) {
+    } else if (p->verifyState == 1) {
         FntPrint(gDebugFont2, "VERIFIED OK\n", name);
-    } else if (p->unk18 == 2) {
+    } else if (p->verifyState == 2) {
         FntPrint(gDebugFont2, "VERIFY FAIL\n", name);
     }
     FntPrint(gDebugFont2, "UPDATE DIR\n");
@@ -2355,7 +2355,7 @@ typedef struct {
     s16 route;
     u8 padE[2];
     s16 level;
-    s16 unk12;
+    s16 levelPart;
     s16 mode;
     s16 file;
     u8 pad18[4];
@@ -2368,7 +2368,7 @@ void updateCardMenu(void) {
     char name[8];
 
     strcpy(name, gLevelNames[p->level]);
-    name[4] = p->unk12 + '1';
+    name[4] = p->levelPart + '1';
     name[5] = '\0';
     printCardMenu();
     printCardFiles();
@@ -2381,10 +2381,10 @@ void updateCardMenu(void) {
                 p->file--;
             }
         } else {
-            p->unk12++;
-            if (p->unk12 == 4) {
+            p->levelPart++;
+            if (p->levelPart == 4) {
                 p->level++;
-                p->unk12 = 0;
+                p->levelPart = 0;
                 if (p->level == 8) {
                     p->level = 0;
                 }
@@ -2397,10 +2397,10 @@ void updateCardMenu(void) {
                 p->file--;
             }
         } else {
-            p->unk12--;
-            if (p->unk12 < 0) {
+            p->levelPart--;
+            if (p->levelPart < 0) {
                 p->level--;
-                p->unk12 = 0;
+                p->levelPart = 0;
                 if (p->level == -1) {
                     p->level = 7;
                 }
@@ -2460,7 +2460,7 @@ void updateGroupMenu(void) {
     char name[8];
 
     strcpy(name, "GROUP");
-    name[5] = p->unk12 + 'A';
+    name[5] = p->levelPart + 'A';
     name[6] = '\0';
     printGroupMenu();
     if (p->menuRow != 5 && p->menuRow != 6) {
@@ -2493,9 +2493,9 @@ void updateGroupMenu(void) {
                 p->file--;
             }
         } else {
-            p->unk12++;
-            if (p->unk12 == 26) {
-                p->unk12 = 0;
+            p->levelPart++;
+            if (p->levelPart == 26) {
+                p->levelPart = 0;
             }
         }
     }
@@ -2513,9 +2513,9 @@ void updateGroupMenu(void) {
                 p->file--;
             }
         } else {
-            p->unk12--;
-            if (p->unk12 < 0) {
-                p->unk12 = 25;
+            p->levelPart--;
+            if (p->levelPart < 0) {
+                p->levelPart = 25;
             }
         }
     }

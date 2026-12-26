@@ -75,10 +75,10 @@ typedef struct {
     u8 padA[2];
     SVECTOR pts[9][5];
     u8 pad174[2];
-    s16 unk176;
-    s16 unk178;
-    s16 unk17A;
-    s16 unk17C;
+    s16 growing;
+    s16 height;
+    s16 topY;
+    s16 floorY;
     s16 unk17E;
 } Unk8005E6F4;
 
@@ -110,11 +110,11 @@ void plumeTask(void) {
         removeCurrentTask();
         return;
     }
-    if (d->unk176 != 0) {
-        if (shapePlume((Unk8005E250 *)d, d->unk178, 0, d->unk17A) < d->unk17C) {
-            d->unk176 = 0;
+    if (d->growing != 0) {
+        if (shapePlume((Unk8005E250 *)d, d->height, 0, d->topY) < d->floorY) {
+            d->growing = 0;
         } else {
-            d->unk178 += gFrameStep * 8;
+            d->height += gFrameStep * 8;
         }
     }
     SetRotMatrix(&gViewMatrix);
@@ -172,12 +172,12 @@ void createPlume(Unk80048064 *f) {
     d->y = gTempPos.vy;
     d->z = gTempPos.vz;
     d->unk17E = 0;
-    d->unk17A = d->y;
+    d->topY = d->y;
     findFloorFace(&gTempPos);
-    d->unk17C = gTempPos.vy;
-    d->unk176 = -1;
-    d->unk178 = 0x40;
-    shapePlume((Unk8005E250 *)d, 0x40, 0x40, d->unk17A);
+    d->floorY = gTempPos.vy;
+    d->growing = -1;
+    d->height = 0x40;
+    shapePlume((Unk8005E250 *)d, 0x40, 0x40, d->topY);
     d->unk8 = 0;
     gSoundReq.pitchExtra = 0;
     gSoundReq.volume = 0;
@@ -1064,14 +1064,14 @@ void createBullet(SVECTOR *pos, SVECTOR *vel, struct Task *owner, s32 arg3, s16 
 typedef struct {
     SVECTOR pts[20];
     SVECTOR vel[20];
-    s16 unk140[20];
-    s16 unk168[20];
+    s16 angles[20];
+    s16 sizes[20];
     s16 unk190;
-    s16 unk192;
-    s16 unk194[20];
-    s16 unk1BC[20];
-    s32 unk1E4;
-    s32 unk1E8;
+    s16 brightness;
+    s16 lives[20];
+    s16 decay[20];
+    s32 owner;
+    s32 target;
 } Unk80061130;
 
 void smokeShotTask(void) {
@@ -1095,14 +1095,14 @@ void smokeShotTask(void) {
     prim = gNextPrim;
     i = 20;
     while (i--) {
-        d->unk194[i] -= d->unk1BC[i] * gFrameStep;
-        if (d->unk194[i] >= 0) {
+        d->lives[i] -= d->decay[i] * gFrameStep;
+        if (d->lives[i] >= 0) {
             otz = RotTransPers(&d->pts[i], (s32 *)sxy, &gGteP, &gGteFlag);
             gOtz = otz;
             if (!(gGteFlag & 0xFFFE000) && otz > 8) {
-                size = d->unk168[i] * gProjDist / otz;
-                s = (gSinTable[(d->unk140[i] + 0x9CA) & 0xFFF] * size) >> 12;
-                c = (gSinTable[(d->unk140[i] + 0xDCA) & 0xFFF] * size) >> 12;
+                size = d->sizes[i] * gProjDist / otz;
+                s = (gSinTable[(d->angles[i] + 0x9CA) & 0xFFF] * size) >> 12;
+                c = (gSinTable[(d->angles[i] + 0xDCA) & 0xFFF] * size) >> 12;
                 p = (POLY_FT4 *)gNextRawFT4;
                 p->x1 = sxy[0] - s;
                 p->y1 = c + sxy[1];
@@ -1122,25 +1122,25 @@ void smokeShotTask(void) {
             d->pts[i].vy += d->vel[i].vy * gFrameStep;
             d->pts[i].vz += d->vel[i].vz * gFrameStep;
             gNextPrim = prim;
-            d->unk168[i] = stepTowards(d->unk168[i], 0x20, 2);
+            d->sizes[i] = stepTowards(d->sizes[i], 0x20, 2);
         }
     }
-    d->unk192 -= 0x20;
+    d->brightness -= 0x20;
     if (d->unk190 == -1) {
-        if (d->unk192 < 0) {
+        if (d->brightness < 0) {
             removeCurrentTask();
         }
     } else {
         d->unk190 -= gFrameStep * 400;
         if (d->unk190 < 0) {
-            if (d->unk1E4 != 0) {
-                ((u8 *)d->unk1E4)[0x10] = 2;
-                ((u8 *)d->unk1E4)[0x11] = 2;
-            } else if (d->unk1E8 != 0) {
-                shootFace((void *)d->unk1E8);
+            if (d->owner != 0) {
+                ((u8 *)d->owner)[0x10] = 2;
+                ((u8 *)d->owner)[0x11] = 2;
+            } else if (d->target != 0) {
+                shootFace((void *)d->target);
             }
             d->unk190 = -1;
-            d->unk192 = 0x80;
+            d->brightness = 0x80;
         }
     }
 }
@@ -1163,9 +1163,9 @@ void createSmokeShot(SVECTOR *pos, SVECTOR *rot, s32 a, s32 b, s16 c) {
         return;
     }
     p = (Unk80061130 *)t->vals;
-    p->unk192 = 0xFF;
-    p->unk1E4 = a;
-    p->unk1E8 = b;
+    p->brightness = 0xFF;
+    p->owner = a;
+    p->target = b;
     p->unk190 = c;
     transformPointZYX(rot, &v, (SVECTOR *)&gZeroVec, &dir);
     i = 19;
@@ -1181,10 +1181,10 @@ void createSmokeShot(SVECTOR *pos, SVECTOR *rot, s32 a, s32 b, s16 c) {
         p->vel[i].vx = (dir.vx * k) >> 12;
         p->vel[i].vy = (dir.vy * k) >> 12;
         p->vel[i].vz = (dir.vz * k) >> 12;
-        p->unk194[i] = c;
-        p->unk1BC[i] = (k * 25) >> 8;
-        p->unk140[i] = randRange(0x1000);
-        p->unk168[i] = 8;
+        p->lives[i] = c;
+        p->decay[i] = (k * 25) >> 8;
+        p->angles[i] = randRange(0x1000);
+        p->sizes[i] = 8;
     } while (i--);
 }
 

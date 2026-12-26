@@ -13,14 +13,14 @@ typedef struct {
     s16 unk0;
     s16 unk2;
     s16 unk4;
-    s16 unk6;
-    s16 unk8;
+    s16 centerX;
+    s16 centerY;
 } Unk8006C1B4;
 
 s16 getRippleUv(u8 *uv, s16 x, s16 y, s16 u) {
     Unk8006C1B4 *p = (Unk8006C1B4 *)gCurTask->vals;
-    s16 dx = x - p->unk6;
-    s16 dy = y - p->unk8;
+    s16 dx = x - p->centerX;
+    s16 dy = y - p->centerY;
     s32 xx = dx * dx;
     s32 yy = dy * dy;
     s16 d = SquareRoot0(xx + yy);
@@ -30,8 +30,8 @@ s16 getRippleUv(u8 *uv, s16 x, s16 y, s16 u) {
         return 0;
     }
     k = (d * 18 + p->unk0) & 0xFFF;
-    uv[0] = dx * (s16)((d * 4096 - gSinTable[k] * 8) >> 12) / d - u + p->unk6;
-    uv[1] = dy * (s16)((d * 4096 - gSinTable[k] * 5) >> 12) / d + p->unk8;
+    uv[0] = dx * (s16)((d * 4096 - gSinTable[k] * 8) >> 12) / d - u + p->centerX;
+    uv[1] = dy * (s16)((d * 4096 - gSinTable[k] * 5) >> 12) / d + p->centerY;
     return SquareRoot0(xx + (yy * 8000 >> 12));
 }
 
@@ -105,11 +105,11 @@ void createRipple(void) {
             p->unk0 = 0;
             p->unk2 = 0x80;
             p->unk4 = 0;
-            p->unk6 = src->unk378.vx;
-            p->unk8 = src->unk378.vy;
-            if (p->unk6 > gScreenWidth || p->unk6 < 0 || p->unk8 < 0 || p->unk8 > gScreenHeight) {
-                p->unk6 = gScreenWidth >> 1;
-                p->unk8 = gScreenHeight >> 1;
+            p->centerX = src->unk378.vx;
+            p->centerY = src->unk378.vy;
+            if (p->centerX > gScreenWidth || p->centerX < 0 || p->centerY < 0 || p->centerY > gScreenHeight) {
+                p->centerX = gScreenWidth >> 1;
+                p->centerY = gScreenHeight >> 1;
             }
         }
     }

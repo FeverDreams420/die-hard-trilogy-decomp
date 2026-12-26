@@ -131,13 +131,13 @@ void debrisTask(void) {
 typedef struct {
     VECTOR base;
     SVECTOR pos[12];
-    s16 unk70;
+    s16 brightness;
     s16 pad72;
-    s32 unk74[12];
+    s32 sizes[12];
     s32 unkA4[12];
     s16 unkD4[12];
     s16 unkEC[12];
-    s16 unk104[12];
+    s16 spins[12];
     s16 unk11C[12];
     s16 unk134[12];
     s16 unk14C[12];
@@ -173,18 +173,18 @@ void createDebris(VECTOR *pos) {
         r = lerp12(0, 600, t);
         d->unkA4[i] = lerp12(0x1000, 0x1000, t);
         if (t < 0x800) {
-            d->unk74[i] = lerp12(60, 200, t);
+            d->sizes[i] = lerp12(60, 200, t);
             d->unk14C[i] = 0;
             d->unkD4[i] = lerp12(1000, 800, t) * 2;
-            d->unk104[i] = randRange(8) + 16;
+            d->spins[i] = randRange(8) + 16;
             d->unk164[i] = 0xFF;
             d->pos[i].vy = pos->vy;
         } else {
-            d->unk74[i] = lerp12(300, 300, t);
+            d->sizes[i] = lerp12(300, 300, t);
             d->unkA4[i] = 0x800;
             d->unkD4[i] = lerp12(4, 8, t) * 2;
             d->unk14C[i] = lerp12(0x12, 0x18, t) * 2;
-            d->unk104[i] = randRange(8) + 32;
+            d->spins[i] = randRange(8) + 32;
             d->unk164[i] = 0;
             d->pos[i].vy = pos->vy + 220;
         }
@@ -197,8 +197,8 @@ void createDebris(VECTOR *pos) {
         d->pos[i].vy = 0;
         d->unkEC[i] = randRange(800) + 100;
         if ((s16)randRange(2)) {
-            d->unk104[i] = -d->unk104[i];
+            d->spins[i] = -d->spins[i];
         }
     } while (i--);
-    d->unk70 = 0xFF;
+    d->brightness = 0xFF;
 }

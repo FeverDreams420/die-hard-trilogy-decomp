@@ -1360,15 +1360,15 @@ void orbitCameraTask(void) {
 
 typedef struct {
     u8 pad0[0x1C];
-    s16 unk1C;
-    s16 unk1E;
-    s16 unk20;
+    s16 orbitRotX;
+    s16 orbitRotY;
+    s16 orbitRotZ;
     s16 pad22;
-    s16 unk24;
-    s16 unk26;
-    s16 unk28;
+    s16 orbitOfsX;
+    s16 orbitOfsY;
+    s16 orbitOfsZ;
     s16 pad2A;
-    struct Task *unk2C;
+    struct Task *target;
     u8 pad30[0x3A];
     s16 unk6A;
     s16 pad6C;
@@ -1385,16 +1385,16 @@ void startOrbitCamera(void) {
     gTaskPtrs1[0]->saved = gTaskPtrs1[0]->func;
     gTaskPtrs1[0]->func = orbitCameraTask;
     p->unk6A = 0x20;
-    p->unk1C = 0;
-    p->unk20 = 0;
-    p->unk1E = randRange(0x1000);
+    p->orbitRotX = 0;
+    p->orbitRotZ = 0;
+    p->orbitRotY = randRange(0x1000);
     p->unk70 = 0;
     p->camHeight = 0x3FF;
-    p->unk24 = 0;
-    p->unk26 = 0;
-    p->unk28 = -0x400;
+    p->orbitOfsX = 0;
+    p->orbitOfsY = 0;
+    p->orbitOfsZ = -0x400;
     p->unk6E = 0x3C;
-    p->unk2C = gCurTask;
+    p->target = gCurTask;
 }
 
 void resetCamera(void) {
@@ -1668,9 +1668,9 @@ typedef struct {
     VECTOR pos;
     SVECTOR rot;
     u8 pad18[0x60];
-    s16 unk78;
-    s16 unk7A;
-    s16 unk7C;
+    s16 orbitYaw;
+    s16 orbitTurn;
+    s16 orbitTarget;
 } Unk80022C50;
 
 extern VECTOR gTempVec2;
@@ -1748,27 +1748,27 @@ void updatePlayerCamera(void) {
         }
         gPlayerCameraYaw = v->rot.vy;
     } else if (gOptions->unk0 == 8) {
-        ang = v->unk7C - 0x800;
+        ang = v->orbitTarget - 0x800;
         ang -= gPlayerCar->rotY;
         ang = (s16)(ang << 4) >> 4;
         if (ABS(ang) > 0x200) {
-            v->unk7C = gPlayerCar->rotY + 0x800;
+            v->orbitTarget = gPlayerCar->rotY + 0x800;
         }
-        if ((s16)((v->unk78 - v->unk7C) << 4) >> 4 > 0) {
-            v->unk7A -= 2;
+        if ((s16)((v->orbitYaw - v->orbitTarget) << 4) >> 4 > 0) {
+            v->orbitTurn -= 2;
         } else {
-            v->unk7A += 2;
+            v->orbitTurn += 2;
         }
-        if (v->unk7A > 0x20) {
-            v->unk7A = 0x20;
+        if (v->orbitTurn > 0x20) {
+            v->orbitTurn = 0x20;
         }
-        if (v->unk7A < -0x20) {
-            v->unk7A = -0x20;
+        if (v->orbitTurn < -0x20) {
+            v->orbitTurn = -0x20;
         }
-        v->unk78 += v->unk7A;
-        v->unk78 = stepAngleTowards(v->unk78, v->unk7C, 8);
+        v->orbitYaw += v->orbitTurn;
+        v->orbitYaw = stepAngleTowards(v->orbitYaw, v->orbitTarget, 8);
         gTempPos.vx = 0;
-        gTempPos.vy = v->unk78;
+        gTempPos.vy = v->orbitYaw;
         gTempPos.vz = 0;
         transformPoint32(&gTempPos, &b, &t->pos, &v->pos);
         lookAtAngles32(&t->pos, &v->pos, &v->rot);
@@ -1939,23 +1939,23 @@ void introCameraTask(void) {
 
 typedef struct {
     u8 pad0[0x10];
-    VECTOR unk10;
-    SVECTOR unk20;
+    VECTOR rotorPos;
+    SVECTOR rotorRot;
     s32 sizeX;
     s32 sizeY;
     s32 sizeZ;
     u8 pad34[0x34];
     VECTOR posFx;
-    SVECTOR unk78;
-    SVECTOR unk80;
-    SVECTOR unk88;
+    SVECTOR rot;
+    SVECTOR moveRot;
+    SVECTOR moveVel;
     SVECTOR vel;
     SVECTOR swayAngles;
-    s16 unkA0;
+    s16 slowing;
     s16 unkA2;
     s16 unkA4;
     s16 padA6;
-    s32 unkA8;
+    s32 landY;
     s16 camHeight;
     s16 time;
     SVECTOR heading;
@@ -1986,19 +1986,19 @@ void introHeliInitTask(void) {
     }
     p->heading.vz = 0;
     p->heading.vx = 0;
-    p->unk78.vx = 0x100;
-    p->unk78.vz = 0;
-    p->unk80.vx = 0;
-    p->unk80.vz = 0;
-    p->unk88.vx = 0;
-    p->unk88.vy = 0;
-    p->unk88.vz = 0x7800;
+    p->rot.vx = 0x100;
+    p->rot.vz = 0;
+    p->moveRot.vx = 0;
+    p->moveRot.vz = 0;
+    p->moveVel.vx = 0;
+    p->moveVel.vy = 0;
+    p->moveVel.vz = 0x7800;
     p->vel.vx = 0;
     p->vel.vy = 0;
     p->vel.vz = 0x7800;
-    p->unk78.vy = p->heading.vy + 0x800;
-    p->unk80.vy = p->heading.vy + 0x800;
-    transformPoint(&p->unk80, &p->vel, &gZeroVec, &p->vel);
+    p->rot.vy = p->heading.vy + 0x800;
+    p->moveRot.vy = p->heading.vy + 0x800;
+    transformPoint(&p->moveRot, &p->vel, &gZeroVec, &p->vel);
     transformPoint32(&p->heading, &v, &t->pos, &gTempVec2);
     p->posFx.vx = gTempVec2.vx << 8;
     p->posFx.vz = gTempVec2.vz << 8;
@@ -2013,9 +2013,9 @@ void introHeliInitTask(void) {
     p->swayAngles.vx = randRange(0xFFF);
     p->swayAngles.vy = randRange(0xFFF);
     p->swayAngles.vz = randRange(0xFFF);
-    p->unkA0 = 0;
+    p->slowing = 0;
     p->swayAngles.pad = 0;
-    p->unkA8 = ((s16)getGroundHeight(&t->pos) + 400) << 8;
+    p->landY = ((s16)getGroundHeight(&t->pos) + 400) << 8;
     p->unkA2 = 0;
     p->unkA4 = 0;
     p->sizeX = 0x12C000;
@@ -2062,9 +2062,9 @@ void introHeliTask(void) {
     s16 step;
     Unk8002391C_Child *q;
 
-    gTempPos.vx = p->unk78.vx + (gSinTable[p->swayAngles.vx] >> 6);
-    gTempPos.vy = p->unk78.vy + (gSinTable[p->swayAngles.vy] >> 6);
-    gTempPos.vz = p->unk78.vz + (gSinTable[p->swayAngles.vz] >> 6);
+    gTempPos.vx = p->rot.vx + (gSinTable[p->swayAngles.vx] >> 6);
+    gTempPos.vy = p->rot.vy + (gSinTable[p->swayAngles.vy] >> 6);
+    gTempPos.vz = p->rot.vz + (gSinTable[p->swayAngles.vz] >> 6);
     pos.vx = (gSinTable[p->swayAngles.vy] + p->posFx.vx) >> 8;
     pos.vy = (gSinTable[p->swayAngles.vz] + p->posFx.vy) >> 8;
     pos.vz = (gSinTable[p->swayAngles.vx] + p->posFx.vz) >> 8;
@@ -2080,12 +2080,12 @@ void introHeliTask(void) {
         transformPointYZX32(&gTempPos, &a, &pos, &out);
         drawDotColumn(&out);
         drawFlatMesh((Unk80021854_Prim *)gRotorModel, &out, &gTempPos);
-        p->unk10.vx = out.vx;
-        p->unk10.vy = out.vy;
-        p->unk10.vz = out.vz;
-        p->unk20.vx = gTempPos.vx;
-        p->unk20.vy = gTempPos.vy;
-        p->unk20.vz = gTempPos.vz;
+        p->rotorPos.vx = out.vx;
+        p->rotorPos.vy = out.vy;
+        p->rotorPos.vz = out.vz;
+        p->rotorRot.vx = gTempPos.vx;
+        p->rotorRot.vy = gTempPos.vy;
+        p->rotorRot.vz = gTempPos.vz;
         gShadowTex = 0x6388;
         drawCarShadow(p);
     }
@@ -2095,36 +2095,36 @@ void introHeliTask(void) {
     p->swayAngles.vx = (p->swayAngles.vx + 30) & 0xFFF;
     p->swayAngles.vy = (p->swayAngles.vy + 36) & 0xFFF;
     p->swayAngles.vz = (p->swayAngles.vz + 50) & 0xFFF;
-    transformPoint(&p->unk80, &p->unk88, &gZeroVec, &gTempPos);
+    transformPoint(&p->moveRot, &p->moveVel, &gZeroVec, &gTempPos);
     transformPoint(&p->heading, &v, &gZeroVec, &v);
     p->vel.vx = stepTowards(p->vel.vx, gTempPos.vx, absInt(v.vx));
     p->vel.vz = stepTowards(p->vel.vz, gTempPos.vz, absInt(v.vz));
-    p->posFx.vy = stepTowards(p->posFx.vy, p->unkA8, 400);
+    p->posFx.vy = stepTowards(p->posFx.vy, p->landY, 400);
     p->posFx.vx += p->vel.vx;
     p->posFx.vz += p->vel.vz;
     gTempVec2.vx = p->posFx.vx >> 8;
     gTempVec2.vy = p->posFx.vy >> 8;
     gTempVec2.vz = p->posFx.vz >> 8;
     if (distanceXZ32(&t->pos, &gTempVec2) < 2400 && D_800B631C == 0) {
-        p->unkA0 = -1;
+        p->slowing = -1;
     }
-    if (p->posFx.vy == p->unkA8 && p->swayAngles.pad == 0 && p->unk88.vz == 0) {
+    if (p->posFx.vy == p->landY && p->swayAngles.pad == 0 && p->moveVel.vz == 0) {
         p->swayAngles.pad = 1;
         q = (Unk8002391C_Child *)createPlainTask(walkersInitTask, 0x1C0)->vals;
         q->pos.vx = p->posFx.vx >> 8;
         q->pos.vy = p->posFx.vy >> 8;
         q->pos.vz = p->posFx.vz >> 8;
-        q->ang.vy = p->unk78.vy;
+        q->ang.vy = p->rot.vy;
         q->ang.vx = 0;
         q->ang.vz = 0;
         gTaskPtrs1[9] = NULL;
     }
     if (p->swayAngles.pad != 0) {
         if (p->swayAngles.pad++ > 20) {
-            p->unk78.vx = stepAngleTowards(p->unk78.vx, 0x80, 12);
+            p->rot.vx = stepAngleTowards(p->rot.vx, 0x80, 12);
             p->unkA4 = stepTowards(p->unkA4, 0x1000, 0x100);
-            p->posFx.vy = stepTowards(p->posFx.vy, p->unkA8 + 0x80000, p->unkA4);
-            transformPoint(&p->unk78, &b, &gZeroVec, &gTempPos);
+            p->posFx.vy = stepTowards(p->posFx.vy, p->landY + 0x80000, p->unkA4);
+            transformPoint(&p->rot, &b, &gZeroVec, &gTempPos);
             p->vel.vz = stepTowards(p->vel.vz, gTempPos.vz, 0x300);
             p->vel.vx = stepTowards(p->vel.vx, gTempPos.vx, 0x300);
             p->posFx.vx += p->vel.vx * 2;
@@ -2139,20 +2139,20 @@ void introHeliTask(void) {
         gCameraPos.vx = p->posFx.vx >> 8;
         gCameraPos.vy = p->posFx.vy >> 8;
         gCameraPos.vz = p->posFx.vz >> 8;
-        if (p->unkA0 != 0) {
-            if (absInt((s16)(p->unk80.vy - p->heading.vy) << 20 >> 20) > 0x80) {
+        if (p->slowing != 0) {
+            if (absInt((s16)(p->moveRot.vy - p->heading.vy) << 20 >> 20) > 0x80) {
                 p->unkA2 = stepTowards(p->unkA2, 0x20, 2);
             } else {
                 p->unkA2 = stepTowards(p->unkA2, 0, 2);
             }
-            p->unk80.vy = stepAngleTowards(p->unk80.vy, p->heading.vy, p->unkA2);
-            p->unk78.vy = stepAngleTowards(p->unk78.vy, p->heading.vy, p->unkA2);
-            p->unk78.vx = stepAngleTowards(p->unk78.vx, 0, 1);
-            p->posFx.vy = stepTowards(p->posFx.vy, p->unkA8, 0x80);
-            p->unk88.vz = stepTowards(p->unk88.vz, 0, 0x100);
-            p->unk88.vx = stepTowards(p->unk88.vx, 0, 0x100);
+            p->moveRot.vy = stepAngleTowards(p->moveRot.vy, p->heading.vy, p->unkA2);
+            p->rot.vy = stepAngleTowards(p->rot.vy, p->heading.vy, p->unkA2);
+            p->rot.vx = stepAngleTowards(p->rot.vx, 0, 1);
+            p->posFx.vy = stepTowards(p->posFx.vy, p->landY, 0x80);
+            p->moveVel.vz = stepTowards(p->moveVel.vz, 0, 0x100);
+            p->moveVel.vx = stepTowards(p->moveVel.vx, 0, 0x100);
         } else {
-            p->posFx.vy = stepTowards(p->posFx.vy, p->unkA8 + 0x10000, 0x12C0);
+            p->posFx.vy = stepTowards(p->posFx.vy, p->landY + 0x10000, 0x12C0);
         }
     }
     if (gAnyPressed != 0 && p->swayAngles.pad == 0) {
@@ -2191,15 +2191,15 @@ typedef struct {
 
 typedef struct {
     u8 pad0[0x1C];
-    s16 unk1C;
-    s16 unk1E;
-    s16 unk20;
+    s16 orbitRotX;
+    s16 orbitRotY;
+    s16 orbitRotZ;
     s16 pad22;
-    s16 unk24;
-    s16 unk26;
-    s16 unk28;
+    s16 orbitOfsX;
+    s16 orbitOfsY;
+    s16 orbitOfsZ;
     s16 pad2A;
-    struct Task *unk2C;
+    struct Task *target;
     u8 pad30[0x3A];
     s16 unk6A;
     s16 pad6C;
@@ -2207,14 +2207,14 @@ typedef struct {
     s16 unk70;
     s16 camHeight;
     s16 pad74[2];
-    s16 unk78;
-    s16 unk7A;
-    s16 unk7C;
+    s16 orbitYaw;
+    s16 orbitTurn;
+    s16 orbitTarget;
     s16 pad7E;
     u8 pad80[8];
-    s32 unk88;
-    s32 unk8C;
-    s32 unk90;
+    s32 targetPosX;
+    s32 targetPosY;
+    s32 targetPosZ;
 } Unk80024150_R;
 
 extern SVECTOR D_800B5548;
@@ -2265,22 +2265,22 @@ void walkersInitTask(void) {
     } while (i--);
     gTaskPtrs1[0]->func = swapCameraTask;
     r->unk6A = 0x20;
-    r->unk88 = gPlayerCar->pos.vx;
-    r->unk8C = gPlayerCar->pos.vy;
-    r->unk90 = gPlayerCar->pos.vz;
-    r->unk1C = 0;
-    r->unk20 = 0;
-    r->unk1E = angleXZ32(&p->v90, &p->v80);
-    r->unk24 = 0;
-    r->unk26 = 0;
-    r->unk28 = -0x400;
+    r->targetPosX = gPlayerCar->pos.vx;
+    r->targetPosY = gPlayerCar->pos.vy;
+    r->targetPosZ = gPlayerCar->pos.vz;
+    r->orbitRotX = 0;
+    r->orbitRotZ = 0;
+    r->orbitRotY = angleXZ32(&p->v90, &p->v80);
+    r->orbitOfsX = 0;
+    r->orbitOfsY = 0;
+    r->orbitOfsZ = -0x400;
     r->unk6E = 0x3C;
     r->unk70 = 5;
     r->camHeight = 0xC8;
-    r->unk78 = 0;
-    r->unk7A = 0;
-    r->unk7C = 0;
-    r->unk2C = gCurTask;
+    r->orbitYaw = 0;
+    r->orbitTurn = 0;
+    r->orbitTarget = 0;
+    r->target = gCurTask;
     gCurTask->func = walkersTask;
 }
 
@@ -3222,7 +3222,7 @@ s32 angleDiff(s32 a, s32 b) {
 
 typedef struct {
     u8 pad0[0xE];
-    s16 unkE;
+    s16 state;
     VECTOR pos;
     s16 rotX;
     s16 rotY;
@@ -3241,7 +3241,7 @@ typedef struct {
     u8 pad11A[0x9A];
     VECTOR prevPosFx;
     u8 pad1C4[0x18];
-    s16 unk1DC;
+    s16 wallHitTimer;
 } Unk80026908;
 
 extern s16 gWallBounce;
@@ -3261,7 +3261,7 @@ s32 hitWallLowZ(Unk80026908 *p, s16 i) {
         gDiceKicks = 2;
         startSkidSound();
     }
-    playCrashSound(&p->pos, p->unkE);
+    playCrashSound(&p->pos, p->state);
     d = angleDiff(p->rotY, 0);
     if (i == 1 || i == 2) {
         p->velZ = 0;
@@ -3269,7 +3269,7 @@ s32 hitWallLowZ(Unk80026908 *p, s16 i) {
         return;
     }
     s = (s16)d < 0 ? -1 : 1;
-    if (p->unk1DC) {
+    if (p->wallHitTimer) {
         p->speed = 0;
         p->rotY += (s16)(s * 2) * 64;
     } else {
@@ -3281,7 +3281,7 @@ s32 hitWallLowZ(Unk80026908 *p, s16 i) {
         p->spin = (s16)(t * 2) * 32;
         p->rotY += (s16)(t * 2) * 64;
     }
-    p->unk1DC = 10;
+    p->wallHitTimer = 10;
 }
 
 s32 hitWallLowX(Unk80026908 *p, s16 i) {
@@ -3299,7 +3299,7 @@ s32 hitWallLowX(Unk80026908 *p, s16 i) {
         gDiceKicks = 2;
         startSkidSound();
     }
-    playCrashSound(&p->pos, p->unkE);
+    playCrashSound(&p->pos, p->state);
     d = angleDiff(p->rotY, 0xC00);
     if (i == 1 || i == 2) {
         p->velX = 0;
@@ -3307,7 +3307,7 @@ s32 hitWallLowX(Unk80026908 *p, s16 i) {
         return;
     }
     s = (s16)d < 0 ? -1 : 1;
-    if (p->unk1DC) {
+    if (p->wallHitTimer) {
         p->speed = 0;
         p->rotY += (s16)(s * 2) * 64;
     } else {
@@ -3317,7 +3317,7 @@ s32 hitWallLowX(Unk80026908 *p, s16 i) {
             p->velX = -gWallBounce;
         }
     }
-    p->unk1DC = 10;
+    p->wallHitTimer = 10;
 }
 
 s32 hitWallHighZ(Unk80026908 *p, s16 i) {
@@ -3335,7 +3335,7 @@ s32 hitWallHighZ(Unk80026908 *p, s16 i) {
         gDiceKicks = 2;
         startSkidSound();
     }
-    playCrashSound(&p->pos, p->unkE);
+    playCrashSound(&p->pos, p->state);
     d = angleDiff(p->rotY, 0x800);
     if (i == 1 || i == 2) {
         p->velZ = 0;
@@ -3343,7 +3343,7 @@ s32 hitWallHighZ(Unk80026908 *p, s16 i) {
         return;
     }
     s = (s16)d < 0 ? -1 : 1;
-    if (p->unk1DC) {
+    if (p->wallHitTimer) {
         p->speed = 0;
         p->rotY += (s16)(s * 2) * 64;
     } else {
@@ -3353,7 +3353,7 @@ s32 hitWallHighZ(Unk80026908 *p, s16 i) {
             p->velZ = gWallBounce;
         }
     }
-    p->unk1DC = 10;
+    p->wallHitTimer = 10;
 }
 
 s32 hitWallHighX(Unk80026908 *p, s16 i) {
@@ -3371,7 +3371,7 @@ s32 hitWallHighX(Unk80026908 *p, s16 i) {
         gDiceKicks = 2;
         startSkidSound();
     }
-    playCrashSound(&p->pos, p->unkE);
+    playCrashSound(&p->pos, p->state);
     d = angleDiff(p->rotY, 0x400);
     if (i == 1 || i == 2) {
         p->velX = 0;
@@ -3379,7 +3379,7 @@ s32 hitWallHighX(Unk80026908 *p, s16 i) {
         return;
     }
     s = (s16)d < 0 ? -1 : 1;
-    if (p->unk1DC) {
+    if (p->wallHitTimer) {
         p->speed = 0;
         p->rotY += (s16)(s * 2) * 64;
     } else {
@@ -3389,7 +3389,7 @@ s32 hitWallHighX(Unk80026908 *p, s16 i) {
             p->velX = gWallBounce;
         }
     }
-    p->unk1DC = 10;
+    p->wallHitTimer = 10;
 }
 
 typedef struct {
@@ -3603,16 +3603,16 @@ void collideCarGround(Unk800272DC *p) {
     if (moved) {
         p->unk15E++;
     } else if (gLoadedLevel == 5) {
-        if (p->unk1DC == 0 && p->airTime < 8) {
-            p->unk204.x = p->posFx.vx;
-            p->unk204.y = p->posFx.vy;
-            p->unk204.z = p->posFx.vz;
+        if (p->wallHitTimer == 0 && p->airTime < 8) {
+            p->prevCornerY.x = p->posFx.vx;
+            p->prevCornerY.y = p->posFx.vy;
+            p->prevCornerY.z = p->posFx.vz;
             p->unk214 = p->rot.vy;
         }
-    } else if (p->unk1DC == 0 && p->airTime < 8 && ABS(p->tilt.vx) < 0x40 && ABS(p->tilt.vz) < 0x40) {
-        p->unk204.x = p->posFx.vx;
-        p->unk204.y = p->posFx.vy;
-        p->unk204.z = p->posFx.vz;
+    } else if (p->wallHitTimer == 0 && p->airTime < 8 && ABS(p->tilt.vx) < 0x40 && ABS(p->tilt.vz) < 0x40) {
+        p->prevCornerY.x = p->posFx.vx;
+        p->prevCornerY.y = p->posFx.vy;
+        p->prevCornerY.z = p->posFx.vz;
         p->unk214 = p->rot.vy;
     }
     if (n == 16) {

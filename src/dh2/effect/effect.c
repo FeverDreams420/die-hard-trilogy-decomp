@@ -51,8 +51,8 @@ typedef struct {
     s16 unkA[12];
     s16 unk22[12];
     s16 unk3A[12];
-    s16 unk52[12];
-    s16 unk6A[12];
+    s16 angles[12];
+    s16 spins[12];
     s16 unk82[12];
     s16 unk9A[12];
     s16 padB2[2];
@@ -113,9 +113,9 @@ void fireballTask(void) {
                 break;
             }
             if (d->unk82[i] > 0) {
-                d->unk52[i] += d->unk6A[i];
-                s = (gSinTable[d->unk52[i] & 0xFFF] * d->unkA[i]) >> 12;
-                c = (gSinTable[(d->unk52[i] + 0x400) & 0xFFF] * d->unkA[i]) >> 12;
+                d->angles[i] += d->spins[i];
+                s = (gSinTable[d->angles[i] & 0xFFF] * d->unkA[i]) >> 12;
+                c = (gSinTable[(d->angles[i] + 0x400) & 0xFFF] * d->unkA[i]) >> 12;
                 s = s * gProjDist / z;
                 c = c * gProjDist / z;
                 dead = 0;
@@ -207,8 +207,8 @@ void createFireball(SVECTOR *v) {
         p->unkA[i] = randRange(0x40) + 0x40;
         p->unk22[i] = lerp12(0x2000, 0x3000, r);
         p->unk9A[i] = lerp12(3, 12, r);
-        p->unk52[i] = randRange(0x1000);
-        p->unk6A[i] = randRange(16) - 8;
+        p->angles[i] = randRange(0x1000);
+        p->spins[i] = randRange(16) - 8;
         p->unk3A[i] = lerp12(0x40, 0xC0, r);
         p->unk82[i] = lerp12(0x40, 0x10, r);
     } while (i--);

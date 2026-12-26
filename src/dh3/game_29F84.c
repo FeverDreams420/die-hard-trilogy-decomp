@@ -622,7 +622,7 @@ typedef struct {
     s16 type;
     s16 unkA;
     s16 unkC;
-    s16 unkE;
+    s16 state;
     VECTOR pos;
     s16 rotX;
     s16 rotY;
@@ -654,7 +654,7 @@ typedef struct {
     s16 padPressed;
     s16 cell;
     u8 pad154[0x16];
-    s16 unk16A;
+    s16 slowing;
     u8 pad16C[4];
     s16 slide;
     u8 pad172[0x24];
@@ -666,7 +666,7 @@ typedef struct {
     u8 pad1B2[0x1A];
     s16 sinkTime;
     u8 pad1CE[0xE];
-    s16 unk1DC;
+    s16 wallHitTimer;
     s16 unk1DE;
     u8 pad1E0[2];
     s16 velYaw;
@@ -809,7 +809,7 @@ void carTask(void) {
             p->turbo = 0;
         }
     }
-    p->unk1DC = stepTowards(p->unk1DC, 0, 1);
+    p->wallHitTimer = stepTowards(p->wallHitTimer, 0, 1);
     p->unk1DE = stepTowards(p->unk1DE, 0, 1);
     p->unk1AC = p->velX;
     p->unk1AE = p->velY;
@@ -854,7 +854,7 @@ void carTask(void) {
             p->padHeld = 0;
             p->padPressed = 0;
             followPath();
-            if (p->unk16A != 0 && gScoreScreenOn != 1 && createPlainTask(wipeInitTask, 0x58) != NULL) {
+            if (p->slowing != 0 && gScoreScreenOn != 1 && createPlainTask(wipeInitTask, 0x58) != NULL) {
                 gScoreScreenOn = 1;
                 gEndReason = 2;
             }
@@ -908,15 +908,15 @@ typedef struct {
     s16 rotZ;
     u8 pad26[2];
     s32 unk28[4];
-    s16 unk38;
-    s16 unk3A;
-    s16 unk3C;
+    s16 localVelX;
+    s16 localVelY;
+    s16 localVelZ;
     u8 pad3E[0x11A];
     s16 unk158;
     u8 pad15A[2];
     s16 pathPoint;
     u8 pad15E[0xC];
-    s16 unk16A;
+    s16 slowing;
     u8 pad16C[0x10];
     VECTOR unk17C;
     s16 unk18C;
@@ -942,10 +942,10 @@ void initPlayerCar(void) {
 
     pl = (Unk800B659C *)gPlayerCarTask->vals;
     p->unk194 = gCurTask->args[0];
-    p->unk3C = 0;
-    p->unk38 = 0;
-    p->unk3A = 0;
-    p->unk16A = 0;
+    p->localVelZ = 0;
+    p->localVelX = 0;
+    p->localVelY = 0;
+    p->slowing = 0;
     gWiperAngle = 0x400;
     gWiperDir = 1;
     gBloodOnScreen = 0;

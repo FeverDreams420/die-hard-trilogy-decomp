@@ -282,7 +282,7 @@ typedef struct {
     u8 pad0[8];
     s16 type;
     u8 padA[4];
-    s16 unkE;
+    s16 state;
     VECTOR pos;
     s16 rotX;
     s16 rotY;
@@ -470,7 +470,7 @@ s16 k;
         p->rotZ = 0;
         p->mapObj = (s32)obj;
         p->spawner = k;
-        p->unkE = -1;
+        p->state = -1;
         p->unk120 = 0;
         p->spawner = k;
         p->from.vx = p->pos.vx;

@@ -7,15 +7,15 @@
  * the screen: angle of each corner, inner and outer radius, and how fast each
  * radius grows. unkA0 turns the ring by unkA2 a frame and unkA4 fades it. */
 typedef struct {
-    s16 unk0[16];
-    s16 unk20[16];
-    s16 unk40[16];
+    s16 angles[16];
+    s16 innerRadii[16];
+    s16 outerRadii[16];
     s16 unk60[16];
     s16 unk80[16];
-    s16 unkA0;
-    s16 unkA2;
-    s16 unkA4;
-    s16 unkA6;
+    s16 angle;
+    s16 spin;
+    s16 level;
+    s16 delay;
 } Unk8006EBA0;
 
 #endif /* DH2_UNK_8006EBA0_H */

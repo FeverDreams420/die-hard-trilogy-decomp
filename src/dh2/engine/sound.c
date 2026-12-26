@@ -368,8 +368,8 @@ typedef struct {
     struct Task *task;
     s32 id;
     s16 fadeTime;
-    s16 unk22;
-    s16 unk24;
+    s16 fadeLevel;
+    s16 fadeStep;
     s16 pad26;
     s32 callback;
 } Unk80066168;
@@ -393,7 +393,7 @@ void voiceFollowTask(s16 voice) {
 
     if (p->id != -1) {
         if (t->id != p->id) {
-            p->unk24 = 60;
+            p->fadeStep = 60;
             p->id = -1;
         } else {
             Unk80066168_Obj *o = (Unk80066168_Obj *)t->vals;
@@ -410,10 +410,10 @@ void voiceFollowTask(s16 voice) {
             p->volume = lerp12(0x3FFF, 0x2710, dist / 4);
         }
     }
-    vol = p->volume * p->unk22 >> 12;
-    p->unk22 = stepTowards(p->unk22, 0, p->unk24 * gFrameStep);
+    vol = p->volume * p->fadeLevel >> 12;
+    p->fadeLevel = stepTowards(p->fadeLevel, 0, p->fadeStep * gFrameStep);
     status = SpuGetKeyStatus(1 << voice);
-    if ((status == 0 || status == 3 || p->unk22 == 0) && p->state >= 11) {
+    if ((status == 0 || status == 3 || p->fadeLevel == 0) && p->state >= 11) {
         stopVoice(voice);
         return;
     }

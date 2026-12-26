@@ -15,20 +15,20 @@ typedef struct {
     u8 pad0[0x60];
     SVECTOR pos;
     u8 pad68[4];
-    s32 unk6C[12];
-    s16 unk9C[12];
-    s16 unkB4[12];
-    s16 unkCC[12];
+    s32 sizes[12];
+    s16 angles[12];
+    s16 lives[12];
+    s16 radii[12];
     s16 unkE4[12];
     s16 unkFC[12];
-    s16 unk114[12];
-    s16 unk12C[12];
-    s16 unk144[12];
-    s16 unk15C;
+    s16 growth[12];
+    s16 rots[12];
+    s16 spins[12];
+    s16 tex;
     s16 unk15E;
     s16 unk160;
-    s16 unk162;
-    s16 unk164;
+    s16 spread;
+    s16 rise;
 } Unk8006B800;
 
 void blastRingTask(void) {
@@ -58,13 +58,13 @@ void blastRingTask(void) {
     SetRotMatrix(&gViewMatrix);
     SetTransMatrix(&gViewMatrix);
     p = (POLY_FT4 *)gNextPrim;
-    d->pos.vy += d->unk164;
+    d->pos.vy += d->rise;
     RotTransPers(&d->pos, (s32 *)center, &gGteP, &gGteFlag);
     do {
-        if (d->unkB4[i] > 0) {
-            d->unkB4[i] -= 4;
-            r = d->unkCC[i] += d->unk162;
-            a = d->unk9C[i];
+        if (d->lives[i] > 0) {
+            d->lives[i] -= 4;
+            r = d->radii[i] += d->spread;
+            a = d->angles[i];
             v.vx = d->pos.vx + ((gSinTable[a] * r) >> 12);
             v.vz = d->pos.vz + ((gSinTable[(a + 0x400) & 0xFFF] * r) >> 12);
             v.vy = d->pos.vy;
@@ -80,10 +80,10 @@ void blastRingTask(void) {
                 } else if (turn < -0x80) {
                     turn = -0x80;
                 }
-                d->unk12C[i] += turn;
-                d->unk6C[i] += d->unk114[i];
-                s = (gSinTable[d->unk12C[i] & 0xFFF] * d->unk6C[i]) >> 12;
-                c = (gSinTable[(d->unk12C[i] + 0x400) & 0xFFF] * d->unk6C[i]) >> 12;
+                d->rots[i] += turn;
+                d->sizes[i] += d->growth[i];
+                s = (gSinTable[d->rots[i] & 0xFFF] * d->sizes[i]) >> 12;
+                c = (gSinTable[(d->rots[i] + 0x400) & 0xFFF] * d->sizes[i]) >> 12;
                 dx = s * gProjDist / z;
                 dz = c * gProjDist / z;
                 p->y0 = sxy[1] + dx / 3;
@@ -94,7 +94,7 @@ void blastRingTask(void) {
                 p->x1 = sxy[0] + dx * 2;
                 p->x2 = sxy[0] - dx * 2;
                 p->x3 = sxy[0] + dz * 2;
-                tex = &gTexInfo[d->unk15C];
+                tex = &gTexInfo[d->tex];
                 *(u32 *)&p->u0 = *(u32 *)&tex->u0;
                 *(u32 *)&p->u1 = ((u32 *)tex)[9];
                 *(u16 *)&p->u2 = *(u16 *)&tex->u2;
@@ -104,7 +104,7 @@ void blastRingTask(void) {
                 SetShadeTex(p, 1);
                 SetSemiTrans(p, 1);
                 SetShadeTex(p, 0);
-                turn = d->unkB4[i];
+                turn = d->lives[i];
                 p->r0 = turn;
                 p->g0 = turn;
                 p->b0 = turn;
@@ -140,17 +140,17 @@ void createSmokeRing(SVECTOR *pos) {
             r = randRange(0x1000);
             x = lerp12(0x32, 0x32, r);
             j = i;
-            d->unk6C[j] = x;
-            d->unk114[j] = lerp12(2, 2, r);
+            d->sizes[j] = x;
+            d->growth[j] = lerp12(2, 2, r);
             d->unkFC[j] = lerp12(6, 10, r);
-            d->unk9C[j] = j * 341;
-            d->unkCC[j] = 0xF0;
-            d->unkB4[j] = 0x80;
-            d->unk12C[j] = randRange(0x1000);
-            d->unk144[j] = randRange(10) + 10;
-            d->unk15C = 9;
-            d->unk162 = 0x1E;
-            d->unk164 = 2;
+            d->angles[j] = j * 341;
+            d->radii[j] = 0xF0;
+            d->lives[j] = 0x80;
+            d->rots[j] = randRange(0x1000);
+            d->spins[j] = randRange(10) + 10;
+            d->tex = 9;
+            d->spread = 0x1E;
+            d->rise = 2;
         } while (i--);
     }
 }
@@ -174,17 +174,17 @@ void createBlastRing(SVECTOR *pos) {
             r = randRange(0x1000);
             x = lerp12(6, 8, r);
             j = i;
-            d->unk114[j] = x;
-            d->unk164 = 6;
-            d->unk6C[j] = lerp12(0x28, 0x28, r);
+            d->growth[j] = x;
+            d->rise = 6;
+            d->sizes[j] = lerp12(0x28, 0x28, r);
             d->unkFC[j] = lerp12(0xF, 0x1E, r);
-            d->unk9C[j] = j * 341;
-            d->unkCC[j] = 0xF0;
-            d->unkB4[j] = 0x80;
-            d->unk12C[j] = randRange(0x1000);
-            d->unk144[j] = randRange(10) + 10;
-            d->unk15C = 7;
-            d->unk162 = 0x28;
+            d->angles[j] = j * 341;
+            d->radii[j] = 0xF0;
+            d->lives[j] = 0x80;
+            d->rots[j] = randRange(0x1000);
+            d->spins[j] = randRange(10) + 10;
+            d->tex = 7;
+            d->spread = 0x28;
         } while (i--);
     }
 }

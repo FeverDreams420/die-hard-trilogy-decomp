@@ -22,8 +22,8 @@ typedef struct {
     s16 unk134[16];
     s16 unk154[16];
     s16 growth[16];
-    s16 unk194[16];
-    s16 unk1B4[16];
+    s16 rots[16];
+    s16 spins[16];
     s16 tex;
     s16 unk1D6;
     s16 unk1D8;
@@ -113,9 +113,9 @@ void blastRingTask(void) {
                 } else if (turn < -0x40) {
                     turn = -0x40;
                 }
-                d->unk194[i] += turn * gFrameStep;
-                s = (gSinTable[d->unk194[i] & 0xFFF] * d->sizes[i]) >> 12;
-                c = (gSinTable[(d->unk194[i] + 0x400) & 0xFFF] * d->sizes[i]) >> 12;
+                d->rots[i] += turn * gFrameStep;
+                s = (gSinTable[d->rots[i] & 0xFFF] * d->sizes[i]) >> 12;
+                c = (gSinTable[(d->rots[i] + 0x400) & 0xFFF] * d->sizes[i]) >> 12;
                 dx = s * gProjDist / gOtz;
                 dz = c * gProjDist / gOtz;
                 p->y0 = sxy[1] + dx;
@@ -179,8 +179,8 @@ void createSmokeRing(SVECTOR *pos) {
             d->unk154[j] = lerp12(6, 10, r);
             d->angles[j] = j << 8;
             d->radii[j] = 0xF0;
-            d->unk194[j] = randRange(0x1000);
-            d->unk1B4[j] = randRange(10) + 10;
+            d->rots[j] = randRange(0x1000);
+            d->spins[j] = randRange(10) + 10;
             d->tex = 9;
             d->rise = 2;
         } while (i--);
@@ -209,13 +209,13 @@ void createBlastRing(VECTOR *pos, s16 c, s16 size) {
             d->growth[j] = x;
             d->spread = size / 2;
             d->lives[j] = 0xA0;
-            d->unk1B4[j] = randRange(10) + 10;
+            d->spins[j] = randRange(10) + 10;
             d->rise = 6;
             d->sizes[j] = lerp12(0x28, 0x28, r);
             d->unk154[j] = lerp12(0xF, 0x1E, r);
             d->angles[j] = j << 8;
             d->radii[j] = c;
-            d->unk194[j] = randRange(0x1000);
+            d->rots[j] = randRange(0x1000);
             d->tex = 0x261;
         } while (i--);
     }

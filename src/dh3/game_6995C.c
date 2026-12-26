@@ -82,7 +82,7 @@ void heliIntroTask(void) {
 
 typedef struct {
     u8 pad0[0x10];
-    VECTOR unk10;
+    VECTOR rotorPos;
     u8 pad20[0x2];
     s16 unk22;
     u8 pad24[0x34];
@@ -136,9 +136,9 @@ void heliLeaveTask(void) {
         transformPointYZX32(&rot, &off, c, &v);
         drawDotColumn(&v);
         drawFlatMesh((Unk80021854_Prim *)gCarModels[21], &v, &gTempPos);
-        p->unk10.vx = v.vx;
-        p->unk10.vy = v.vy;
-        p->unk10.vz = v.vz;
+        p->rotorPos.vx = v.vx;
+        p->rotorPos.vy = v.vy;
+        p->rotorPos.vz = v.vz;
         gShadowTex = 0x6388;
         p->unk22 = rot.vy;
         drawCarShadow(p);
@@ -181,9 +181,9 @@ void heliTask(void) {
             transformPointYZX32(&rot, &off, c, &v);
             drawDotColumn(&v);
             drawFlatMesh((Unk80021854_Prim *)gCarModels[21], &v, &gTempPos);
-            p->unk10.vx = v.vx;
-            p->unk10.vy = v.vy;
-            p->unk10.vz = v.vz;
+            p->rotorPos.vx = v.vx;
+            p->rotorPos.vy = v.vy;
+            p->rotorPos.vz = v.vz;
             gShadowTex = 0x6388;
             p->unk22 = rot.vy;
             drawCarShadow(p);
@@ -310,10 +310,10 @@ typedef struct {
     s32 sizeZ;
     u8 pad34[0x24];
     Unk800451B4Src *mapObj;
-    VECTOR unk5C;
+    VECTOR from;
     u8 pad6C[0x40];
     s16 time;
-    s16 unkAE;
+    s16 groundY;
     s16 progress;
     s16 padB2;
     s16 unkB4;
@@ -337,10 +337,10 @@ void createHeli(s16 x, s16 z, Unk800451B4Src *src) {
             p->mapObj = src;
             p->sizeX = 0x12C000;
             p->sizeZ = 0x2BC000;
-            p->unk5C.vx = x << 9;
-            p->unk5C.vz = z << 9;
-            p->unkAE = getGroundHeight(&p->unk5C);
-            p->unk5C.vy = (s16)getGroundHeight(&p->unk5C) + 0xFD0;
+            p->from.vx = x << 9;
+            p->from.vz = z << 9;
+            p->groundY = getGroundHeight(&p->from);
+            p->from.vy = (s16)getGroundHeight(&p->from) + 0xFD0;
             p->time = 0;
             p->unkB4 = -1;
             p->unkB6 = 0;

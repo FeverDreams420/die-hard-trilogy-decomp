@@ -3712,10 +3712,10 @@ typedef struct {
     u16 unk20;
     u16 unk22;
     u8 pad24[8];
-    u16 unk2C;
-    s16 unk2E;
-    s16 unk30;
-    s16 unk32;
+    u16 dialSize;
+    s16 dialX;
+    s16 dialY;
+    s16 drawn;
     u8 pad34[0xBE];
     s16 zoom;
     s16 unkF4;
@@ -3741,10 +3741,10 @@ s32 drawBombTimer(s16 ang, s16 alpha) {
     if (gDrawView == 7 || (u8 *)gNextPrim - gPrimStart > 0xD66FU) {
         return 0;
     }
-    p->unk32 = 1;
-    x = lerp12(p->unk2C, 0x1E0, p->zoom);
-    y = lerp12(p->unk2E, 0xA0, p->zoom);
-    z = lerp12(p->unk30, 0x15C, p->zoom);
+    p->drawn = 1;
+    x = lerp12(p->dialSize, 0x1E0, p->zoom);
+    y = lerp12(p->dialX, 0xA0, p->zoom);
+    z = lerp12(p->dialY, 0x15C, p->zoom);
     prim = gNextPrim;
     h = x * 2 / 3;
     p->v[0].vx = -x >> 5;
