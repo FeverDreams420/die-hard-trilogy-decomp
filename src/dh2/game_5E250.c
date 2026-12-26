@@ -194,7 +194,7 @@ int stretchY(int a, int b, int c) {
 typedef struct {
     SVECTOR pos;
     SVECTOR p[12];
-    s32 unk68;
+    s16 brightness;
     s32 size[12];
     s32 stretch[12];
     s16 stretchSpeed[12];
@@ -293,27 +293,11 @@ void smokeColumnTask(void) {
     }
 }
 
-/* SmokeColumn as some functions read it: field types differ from SmokeColumn. */
-typedef struct {
-    SVECTOR origin;
-    SVECTOR pos[12];
-    s16 brightness;
-    s32 sizes[12];
-    s32 unk9C[12];
-    s16 unkCC[12];
-    s16 unkE4[12];
-    s16 spins[12];
-    s16 growth[12];
-    u8 pad12C[0x30];
-    s16 unk15C[12];
-    s16 unk174;
-} SmokeColumnInit;
-
 void smokeColumnTask();
 
 void createSmokeColumn(SVECTOR *pos) {
     TaskData *task;
-    SmokeColumnInit *d;
+    SmokeColumn *d;
     s16 i;
     s16 t;
     s16 r;
@@ -324,31 +308,31 @@ void createSmokeColumn(SVECTOR *pos) {
         return;
     }
     i = 11;
-    d = (SmokeColumnInit *)task->data;
-    d->origin.vx = pos->vx;
-    d->origin.vy = pos->vy;
-    d->origin.vz = pos->vz;
-    d->unk174 = 0x1000;
+    d = (SmokeColumn *)task->data;
+    d->pos.vx = pos->vx;
+    d->pos.vy = pos->vy;
+    d->pos.vz = pos->vz;
+    d->fade = 0x1000;
     do {
         if (i < 4) {
             t = randRange(0x400);
         } else {
             t = randRange(3000) + 0x400;
         }
-        d->unk9C[i] = lerp12(0x1000, 0x1000, t);
-        d->unkCC[i] = lerp12(1500, 0x200, t);
-        d->unk15C[i] = lerp12(0x20, 8, t);
-        d->sizes[i] = lerp12(80, 120, t);
+        d->stretch[i] = lerp12(0x1000, 0x1000, t);
+        d->stretchSpeed[i] = lerp12(1500, 0x200, t);
+        d->decay[i] = lerp12(0x20, 8, t);
+        d->size[i] = lerp12(80, 120, t);
         ang = i * 0x155;
         r = lerp12(0, 500, t);
-        d->pos[i].vx = pos->vx + ((gSinTable[ang] * r) >> 12);
-        d->pos[i].vy = pos->vy;
-        d->pos[i].vz = pos->vz + ((gSinTable[(ang + 0x400) & 0xFFF] * r) >> 12);
-        d->unkE4[i] = randRange(800) + 100;
-        d->spins[i] = randRange(8) + 16;
-        d->growth[i] = 10;
+        d->p[i].vx = pos->vx + ((gSinTable[ang] * r) >> 12);
+        d->p[i].vy = pos->vy;
+        d->p[i].vz = pos->vz + ((gSinTable[(ang + 0x400) & 0xFFF] * r) >> 12);
+        d->angle[i] = randRange(800) + 100;
+        d->spin[i] = randRange(8) + 16;
+        d->life[i] = 10;
         if ((s16)randRange(2)) {
-            d->spins[i] = -d->spins[i];
+            d->spin[i] = -d->spin[i];
         }
     } while (i--);
     d->brightness = 0xFF;

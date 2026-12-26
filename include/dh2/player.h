@@ -6,6 +6,13 @@
 #include "dh2/game_types.h"
 
 typedef struct {
+    s16 x0;
+    s16 y0;
+    s16 x1;
+    s16 y1;
+} TargetBox;
+
+typedef struct {
     s16 posX, posY, posZ, unk6, unk8, unkA;
 } BlastEntry;
 
@@ -33,7 +40,7 @@ typedef struct {
     struct Task *marks[8];
     s32 markIds[8];
     u8 pad7C[0x10];
-    s16 targetBoxes[24][4];
+    TargetBox targetBoxes[24];
     s16 targetDepths[24];
     struct Task *targets[24];
     s32 targetIds[24];
@@ -69,7 +76,7 @@ typedef struct {
     s16 unk37C;
     s16 unk37E;
     u8 pad380[2];
-    s16 shieldTimer;
+    u16 shieldTimer;
     s32 messageY;
     s16 reloadZoom;
     s16 onTarget;
@@ -79,7 +86,7 @@ typedef struct {
     s16 viewY;
     s16 gunX;
     s16 gunY;
-    u8 pad398[4];
+    DVECTOR aimScreen;
     s16 gunWait[4];
     struct Task *targetTask;
     struct Task *target2Task;

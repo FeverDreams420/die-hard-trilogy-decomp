@@ -15,10 +15,10 @@ typedef struct {
     s16 route;
     s16 menuPage;
     s16 level;
-    s16 unk12;
+    s16 levelPart;
     s16 mode;
     s16 file;
-    s16 unk18;
+    s16 verifyState;
     s16 nameCol;
     s16 firstRoute;
     s16 lastRoute;

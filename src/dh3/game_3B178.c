@@ -64,7 +64,7 @@ extern s16 drawText(s32 x, s32 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
 extern s32 GetRCnt(s32 spec);
 void collideCarWalls(Car *p);
 void collideCarGround(Car *p);
-void saveCarCorners(CarCorners *p);
+void saveCarCorners(Car *p);
 void *getPackEntry(void *data, s16 i);
 s16 updateSuspension(void);
 void updateSiren(Car *p, s16 on);
@@ -491,48 +491,6 @@ void cloudsTask(void) {
     gNextPrim = (void *)start;
 }
 
-typedef struct {
-    u8 pad0[0xC];
-    s16 unkC;
-    s16 state;
-    VECTOR pos;
-    SVECTOR rot;
-    s32 size;
-    u8 pad2C[4];
-    s32 unk30;
-    u8 pad34[4];
-    s16 localVelX;
-    u8 pad3A[2];
-    s16 localVelZ;
-    u8 pad3E[0x12];
-    s16 targetRot;
-    s16 targetYaw;
-    u8 pad54[0xC];
-    s16 flingX;
-    s16 flingY;
-    s16 flingZ;
-    u8 pad66[6];
-    s16 timer;
-    u8 *owner;
-    s16 offscreenTime;
-    u8 pad76[2];
-    u8 anim[0x14];
-    s16 animFlags;
-    u8 pad8E[8];
-    s16 headTex;
-    u8 pad98[0xB];
-    u8 bodyType;
-    u8 padA4[0xC];
-    s16 crossTime;
-    s16 blasted;
-    s16 groundY;
-    s16 carriesItems;
-    s16 spawner;
-    s16 spawnerObj;
-    s16 avoidDir;
-    VECTOR home;
-} Citizen;
-
 s32 isHitByPlayer(Citizen *obj) {
     return -(distanceXZ32(&gPlayerCar->pos, &obj->pos) < 350);
 }
@@ -894,24 +852,6 @@ void citizenInitTask(void) {
 }
 
 typedef struct {
-    s32 x;
-    s32 y;
-    s32 z;
-} CitizenPos;
-
-/* Citizen as some functions read it: field types differ from Citizen. */
-typedef struct {
-    u8 pad0[0x10];
-    CitizenPos pos;
-    u8 pad1C[0x54];
-    void *mapObj;
-    u8 pad74[0x44];
-    s16 spawner;
-    u8 padBA[6];
-    CitizenPos home;
-} CitizenRoad;
-
-typedef struct {
     u8 pad0[8];
     u16 unk8;
 } CitizenCell;
@@ -929,7 +869,7 @@ extern CitizenCell *D_800B5D7C;
 
 void createRoadCitizen(s32 x, s32 z, CitizenSrc *src) {
     struct Task *t;
-    CitizenRoad *o;
+    Citizen *o;
     s16 gx;
     s16 gz;
     s32 f;
@@ -940,17 +880,17 @@ void createRoadCitizen(s32 x, s32 z, CitizenSrc *src) {
     if ((D_800B5D7C[(gx >> 8) + (gMapOriginX[0] << 1) + D_800B8526 * ((gz >> 8) + (gMapOriginZ << 1))].unk8 & 0xF000) == 0x1000) {
         t = (struct Task *)createTask(citizenInitTask, 0x31, 0xD0);
         if (t != NULL) {
-            o = (CitizenRoad *)t->vals;
-            o->mapObj = src;
-            o->pos.x = gx;
-            o->pos.z = gz;
-            o->pos.y = (s16)getGroundHeight(&o->pos) + 0x80;
-            o->home.x = o->pos.x;
-            o->home.y = o->pos.y;
-            o->home.z = o->pos.z;
+            o = (Citizen *)t->vals;
+            o->owner = (u8 *)src;
+            o->pos.vx = gx;
+            o->pos.vz = gz;
+            o->pos.vy = (s16)getGroundHeight(&o->pos) + 0x80;
+            o->home.vx = o->pos.vx;
+            o->home.vy = o->pos.vy;
+            o->home.vz = o->pos.vz;
             src->hasSpawner = 0;
             o->spawner = -1;
-            setCitizenSize((Citizen *)o);
+            setCitizenSize(o);
         }
     }
 }
@@ -2312,7 +2252,7 @@ void enemyCarTask(void) {
             }
             updateSuspension();
         }
-        saveCarCorners((CarCorners *)p);
+        saveCarCorners(p);
     }
     if (p->enemyKind == 10) {
         p->pos.vy = (s16)getGroundHeight(&gStartPos) + p->height;

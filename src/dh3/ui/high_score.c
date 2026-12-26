@@ -984,7 +984,6 @@ typedef struct {
     u16 padE;
 } AnimStep;
 
-/* ScoreWalker as some functions read it: field types differ from ScoreWalker. */
 typedef struct {
     u8 pad0[0x34];
     SVECTOR rot;
@@ -1000,11 +999,11 @@ typedef struct {
     u16 velZ;
     u8 pad192[0xE];
     s32 carrier;
-} ScoreWalkerState;
+} ScoreWalker;
 
 extern AnimStep gAnimSteps[];
 
-void setAnimStep(ScoreWalkerState *p, s16 i) {
+void setAnimStep(ScoreWalker *p, s16 i) {
     p->velX = gAnimSteps[i].velX;
     p->velY = gAnimSteps[i].velY;
     p->velZ = gAnimSteps[i].velZ;
@@ -1201,26 +1200,6 @@ void highScoreTask(void) {
 }
 
 typedef struct {
-    SVECTOR rot;
-    u8 pad8[0x16C];
-} WalkerModel;
-
-typedef struct {
-    Point3 pos;
-    u8 pad6[0x26];
-    WalkerModel model;
-    Anim anim;
-    u8 pad1C0[0x10];
-    SVECTOR vel;
-    SVECTOR unk1D8;
-    SVECTOR v1E0;
-    SVECTOR v1E8;
-    u8 pad1F0[0xC];
-    struct Task *unk1FC;
-    s32 unk200;
-} ScoreWalker;
-
-typedef struct {
     s16 anim;
     s16 unk2;
     u8 pad4[0x18];
@@ -1228,7 +1207,7 @@ typedef struct {
 
 extern WalkerAnim gWalkerAnims[];
 
-void nextWalkerAnim(ScoreWalkerState *p) {
+void nextWalkerAnim(ScoreWalker *p) {
     s16 r = randRange(5);
 
     changeAnim(&p->anim, gWalkerAnims[r].anim, 0, 0x52, 0x10);
@@ -1237,9 +1216,7 @@ void nextWalkerAnim(ScoreWalkerState *p) {
     p->spinZ = 0;
 }
 
-void initScoreWalker(ScoreWalker *obj) {
-    ScoreWalkerState *p = (ScoreWalkerState *)obj;
-
+void initScoreWalker(ScoreWalker *p) {
     gTempPos.vx = 0;
     gTempPos.vz = 0;
     gTempPos.vy = randRange(0x1000);
@@ -1258,7 +1235,7 @@ void initScoreWalker(ScoreWalker *obj) {
 }
 
 void scoreWalkerTask(void) {
-    ScoreWalkerState *p = (ScoreWalkerState *)gCurTask->vals;
+    ScoreWalker *p = (ScoreWalker *)gCurTask->vals;
     s16 scale = 0x1000;
     s16 d = distanceXZ32((Point3 *)p, (Point3 *)&gStageCenter);
     s32 done;
@@ -1276,7 +1253,7 @@ void scoreWalkerTask(void) {
         nextWalkerAnim(p);
     }
     if (d > 0xAF1) {
-        initScoreWalker((ScoreWalker *)p);
+        initScoreWalker(p);
     }
 }
 

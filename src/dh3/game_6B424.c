@@ -763,20 +763,20 @@ typedef struct {
     s32 pad14[5];
 } BloodTex;
 
-/* WindscreenBlood as some functions read it: field types differ from WindscreenBlood. */
 typedef struct {
-    s16 r[4][20];
+    s16 r[4][20]; /* the four corners of each drop: distance and angle from the wiper pivot */
     s16 ang[4][20];
     u8 dir[4][20];
     u8 y2[20];
     u8 y3[20];
     u8 dy2[20];
     u8 dy3[20];
-    u8 pad1E0[0x2A];
+    s16 unk1E0[20];
+    u8 pad208[2];
     s16 frame;
     s16 lap;
     s16 lapFrames;
-} WindscreenDrips;
+} WindscreenBlood;
 
 extern s16 gWiperAngle;
 extern s16 gWiperDir;
@@ -784,7 +784,7 @@ extern s16 gBloodOnScreen;
 extern s16 gSinTable[];
 
 void windscreenBloodTask(void) {
-    WindscreenDrips *p = (WindscreenDrips *)gCurTask->vals;
+    WindscreenBlood *p = (WindscreenBlood *)gCurTask->vals;
     POLY_FT4 *prim = gNextPrim;
     s16 i;
     s16 n;
@@ -850,30 +850,6 @@ void windscreenBloodTask(void) {
     }
 }
 
-typedef struct {
-    s16 x0[20];
-    s16 x1[20];
-    s16 x2[20];
-    s16 x3[20];
-    s16 y0[20];
-    s16 y1[20];
-    s16 y2[20];
-    s16 y3[20];
-    u8 a0[20];
-    u8 a1[20];
-    u8 a2[20];
-    u8 a3[20];
-    u8 b0[20];
-    u8 b1[20];
-    u8 c0[20];
-    u8 c1[20];
-    s16 unk1E0[20];
-    u8 pad208[2];
-    s16 unk20A;
-    s16 wiperDir;
-    s16 unk20E;
-} WindscreenBlood;
-
 extern s16 gWiperAngle;
 extern s16 gWiperDir;
 
@@ -903,26 +879,26 @@ void createWindscreenBlood(void) {
                 x = lerp12(0x3C, 0x12C, r);
                 y = randRange(0x800) + 0x400;
                 k = lerp12(0x2F8, 0x80, r);
-                p->x0[i] = x + (s16)(randRange(0x20) + 0x10);
-                p->x1[i] = x + (s16)(randRange(0x20) + 0x10);
-                p->x2[i] = x - (s16)(randRange(0x20) + 0x10);
-                p->x3[i] = x - (s16)(randRange(0x20) + 0x10);
-                p->y0[i] = y - randRange(k) - 0x20;
-                p->y1[i] = y + randRange(k) + 0x20;
-                p->y2[i] = y - randRange(k) - 0x40;
-                p->y3[i] = y + randRange(k) + 0x40;
-                p->a1[i] = p->a0[i] = gWiperAngle > p->y0[i];
-                p->a2[i] = p->a0[i];
-                p->a3[i] = p->a0[i];
-                p->c0[i] = randRange(5);
-                p->c1[i] = randRange(5);
-                p->b0[i] = 0;
-                p->b1[i] = 0;
+                p->r[0][i] = x + (s16)(randRange(0x20) + 0x10);
+                p->r[1][i] = x + (s16)(randRange(0x20) + 0x10);
+                p->r[2][i] = x - (s16)(randRange(0x20) + 0x10);
+                p->r[3][i] = x - (s16)(randRange(0x20) + 0x10);
+                p->ang[0][i] = y - randRange(k) - 0x20;
+                p->ang[1][i] = y + randRange(k) + 0x20;
+                p->ang[2][i] = y - randRange(k) - 0x40;
+                p->ang[3][i] = y + randRange(k) + 0x40;
+                p->dir[1][i] = p->dir[0][i] = gWiperAngle > p->ang[0][i];
+                p->dir[2][i] = p->dir[0][i];
+                p->dir[3][i] = p->dir[0][i];
+                p->dy2[i] = randRange(5);
+                p->dy3[i] = randRange(5);
+                p->y2[i] = 0;
+                p->y3[i] = 0;
                 p->unk1E0[i] = 0;
             } while (i--);
-            p->unk20E = 0;
-            p->unk20A = 0;
-            p->wiperDir = gWiperDir;
+            p->lapFrames = 0;
+            p->frame = 0;
+            p->lap = gWiperDir;
         }
     }
 }

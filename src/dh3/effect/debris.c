@@ -30,11 +30,11 @@ typedef struct {
     u8 pad14[0x14];
 } TexWords;
 
-/* DebrisBurst as some functions read it: field types differ from DebrisBurst. */
 typedef struct {
     VECTOR pos;
     SVECTOR p[12];
-    s32 unk70;
+    s16 brightness;
+    s16 pad72;
     s32 size[12];
     s32 stretch[12];
     s16 stretchSpeed[12];
@@ -44,10 +44,10 @@ typedef struct {
     s16 unk134[12];
     s16 rise[12];
     u8 type[12];
-} DebrisParticles;
+} DebrisBurst;
 
 void debrisTask(void) {
-    DebrisParticles *d = (DebrisParticles *)gCurTask->vals;
+    DebrisBurst *d = (DebrisBurst *)gCurTask->vals;
     SVECTOR unused;
     s16 sxy[2];
     POLY_FT4 *p;
@@ -129,22 +129,6 @@ void debrisTask(void) {
     }
 }
 
-typedef struct {
-    VECTOR base;
-    SVECTOR pos[12];
-    s16 brightness;
-    s16 pad72;
-    s32 sizes[12];
-    s32 unkA4[12];
-    s16 unkD4[12];
-    s16 unkEC[12];
-    s16 spins[12];
-    s16 unk11C[12];
-    s16 unk134[12];
-    s16 unk14C[12];
-    u8 unk164[12];
-} DebrisBurst;
-
 extern void debrisTask();
 
 void createDebris(VECTOR *pos) {
@@ -172,33 +156,33 @@ void createDebris(VECTOR *pos) {
         }
         ang = i * 0x155;
         r = lerp12(0, 600, t);
-        d->unkA4[i] = lerp12(0x1000, 0x1000, t);
+        d->stretch[i] = lerp12(0x1000, 0x1000, t);
         if (t < 0x800) {
-            d->sizes[i] = lerp12(60, 200, t);
-            d->unk14C[i] = 0;
-            d->unkD4[i] = lerp12(1000, 800, t) * 2;
-            d->spins[i] = randRange(8) + 16;
-            d->unk164[i] = 0xFF;
-            d->pos[i].vy = pos->vy;
+            d->size[i] = lerp12(60, 200, t);
+            d->rise[i] = 0;
+            d->stretchSpeed[i] = lerp12(1000, 800, t) * 2;
+            d->spin[i] = randRange(8) + 16;
+            d->type[i] = 0xFF;
+            d->p[i].vy = pos->vy;
         } else {
-            d->sizes[i] = lerp12(300, 300, t);
-            d->unkA4[i] = 0x800;
-            d->unkD4[i] = lerp12(4, 8, t) * 2;
-            d->unk14C[i] = lerp12(0x12, 0x18, t) * 2;
-            d->spins[i] = randRange(8) + 32;
-            d->unk164[i] = 0;
-            d->pos[i].vy = pos->vy + 220;
+            d->size[i] = lerp12(300, 300, t);
+            d->stretch[i] = 0x800;
+            d->stretchSpeed[i] = lerp12(4, 8, t) * 2;
+            d->rise[i] = lerp12(0x12, 0x18, t) * 2;
+            d->spin[i] = randRange(8) + 32;
+            d->type[i] = 0;
+            d->p[i].vy = pos->vy + 220;
         }
-        d->unk11C[i] = lerp12(0x50, 0x50, t);
-        d->base.vx = pos->vx;
-        d->base.vy = pos->vy;
-        d->base.vz = pos->vz;
-        d->pos[i].vx = (gSinTable[ang] * r) >> 12;
-        d->pos[i].vz = (gSinTable[(ang + 0x400) & 0xFFF] * r) >> 12;
-        d->pos[i].vy = 0;
-        d->unkEC[i] = randRange(800) + 100;
+        d->life[i] = lerp12(0x50, 0x50, t);
+        d->pos.vx = pos->vx;
+        d->pos.vy = pos->vy;
+        d->pos.vz = pos->vz;
+        d->p[i].vx = (gSinTable[ang] * r) >> 12;
+        d->p[i].vz = (gSinTable[(ang + 0x400) & 0xFFF] * r) >> 12;
+        d->p[i].vy = 0;
+        d->angle[i] = randRange(800) + 100;
         if ((s16)randRange(2)) {
-            d->spins[i] = -d->spins[i];
+            d->spin[i] = -d->spin[i];
         }
     } while (i--);
     d->brightness = 0xFF;

@@ -518,18 +518,8 @@ void voiceStopWhenDone(s16 voice) {
     }
 }
 
-/* Voice as some functions read it: field types differ from Voice. */
-typedef struct {
-    s16 pan;
-    s16 pitchExtra;
-    s16 volume;
-    s16 pitch;
-    s16 sound;
-    u8 padA[0x1E];
-} VoiceEcho;
-
 void voiceEcho(s16 voice) {
-    VoiceEcho s;
+    SoundRequest s;
     VoiceState *e = &gVoices[voice];
 
     if (e->state == 8 && e->volume > 0x100) {
@@ -538,7 +528,7 @@ void voiceEcho(s16 voice) {
         s.volume = e->volume >> 1;
         s.pitch = e->pitch;
         s.sound = e->sound;
-        playSound((SoundRequest *)&s, (s32)voiceEcho);
+        playSound(&s, (s32)voiceEcho);
     } else if (e->state > 8) {
         voiceStopWhenDone(voice);
     }

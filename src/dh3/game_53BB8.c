@@ -426,13 +426,18 @@ void checkTrafficBlast(Traffic *p) {
 }
 
 typedef struct CarNode {
-    s32 unk0;
+    s32 id; /* 0 for a car, otherwise the number of the next list head */
     struct CarNode *next;
     u8 pad8[8];
     VECTOR pos;
     u8 pad20[2];
     s16 rotY;
 } CarNode;
+
+typedef struct CarSlot {
+    s32 id;
+    struct CarNode *next;
+} CarSlot;
 
 typedef struct {
     s16 unk0;
@@ -445,9 +450,7 @@ typedef struct {
     s32 lastZ;
     u8 pad18[4];
     s16 spawnDist;
-    u8 pad1E[6];
-    CarNode *list;
-    u8 pad28[0xF8];
+    CarSlot lists[32];
     s16 aheadCount;
     s16 otherCount;
 } TrafficSpawner;
@@ -468,9 +471,9 @@ s16 isTrafficNear(VECTOR *pos, s16 angle) {
     i = 0x7F;
     d->aheadCount = 0;
     d->otherCount = 0;
-    n = d->list;
+    n = d->lists[0].next;
     do {
-        if (n->unk0 == 0) {
+        if (n->id == 0) {
             o = n;
             if (abs(((s32)(((u16)n->rotY - (u16)(u16)gPlayerCar->rot.vy) << 20) >> 20)) < 0x200) {
                 d->aheadCount++;
@@ -489,7 +492,7 @@ s16 isTrafficNear(VECTOR *pos, s16 angle) {
             }
         }
         n = n->next;
-        if (n->unk0 > max) {
+        if (n->id > max) {
             break;
         }
     } while (i--);
@@ -543,31 +546,6 @@ s16 createRoadTraffic(u16 type, u16 x, u16 z) {
     return -1;
 }
 
-/* Traffic as some functions read it: field types differ from Traffic. */
-typedef struct {
-    u8 pad0[0xA];
-    s16 hitAngle;
-    s16 lookAhead;
-    s16 state;
-    VECTOR pos;
-    u8 pad20[2];
-    s16 rotY;
-    u8 pad24[4];
-    u32 sizeX;
-    u8 pad2C[4];
-    u32 sizeZ;
-    u8 pad34[8];
-    s16 localVelZ;
-    u8 pad3E[0x2A];
-    s16 accel;
-    s16 braking;
-    u8 pad6C[2];
-    s16 reversing;
-    s32 unk70;
-    u8 pad74[0x44];
-    s16 unkB8;
-} TrafficOverlap;
-
 extern s16 D_80093894[];
 extern s16 gDirAngles[];
 extern s16 gTrafficDelay;
@@ -593,7 +571,7 @@ s16 k;
 
     if (D_80093894[i] != 0) {
         if (t == 14) {
-            TrafficOverlap *p;
+            Citizen *p;
 
             if (gCitizenCount < lerp12(0, 15, gOptions->detail)) {
                 if (k != 0) {
@@ -612,12 +590,12 @@ s16 k;
                 if (task != NULL) {
                     gTrafficDelay = 1;
                     task->flags = 0x31;
-                    p = (TrafficOverlap *)task->vals;
+                    p = (Citizen *)task->vals;
                     p->pos.vx = (x << 8) + 0x80;
                     p->pos.vz = (z << 8) + 0x80;
                     p->pos.vy = (s16)getGroundHeight(&p->pos);
-                    p->unkB8 = -1;
-                    p->unk70 = 0;
+                    p->spawner = -1;
+                    p->owner = NULL;
                     gCitizenCount++;
                 }
                 return -1;
@@ -705,27 +683,16 @@ s16 k;
     return 0;
 }
 
-typedef struct CarSlot {
-    s32 id;
-    struct CarSlot *next;
-} CarSlot;
-
-/* TrafficSpawner as some functions read it: field types differ from TrafficSpawner. */
-typedef struct {
-    u8 pad0[0x20];
-    CarSlot n[32];
-} TrafficCarSlots;
-
 void resetCarList(void) {
-    TrafficCarSlots *p = (TrafficCarSlots *)gTaskPtrs1[11]->vals;
+    TrafficSpawner *p = (TrafficSpawner *)gTaskPtrs1[11]->vals;
     s16 i;
 
     for (i = 0; i < 32; i++) {
-        p->n[i].next = &p->n[i + 1];
-        p->n[i].id = i;
+        p->lists[i].next = (CarNode *)&p->lists[i + 1];
+        p->lists[i].id = i;
     }
-    p->n[31].id = 0xFFFF;
-    p->n[0].id = 1;
+    p->lists[31].id = 0xFFFF;
+    p->lists[0].id = 1;
 }
 
 void func_80055648(void) {
@@ -1014,10 +981,10 @@ void collideCars(a, b, arg2, amount)
 
 extern s32 gCarDist;
 
-s16 carsOverlap(TrafficOverlap *a, TrafficOverlap *b, s32 c);
+s16 carsOverlap(Traffic *a, Traffic *b, s32 c);
 void collideCars();
 
-s32 checkCarCollision(TrafficOverlap *a, TrafficOverlap *b) {
+s32 checkCarCollision(Traffic *a, Traffic *b) {
     s16 hit;
     s16 ang;
     s16 rel;
@@ -1031,13 +998,13 @@ s32 checkCarCollision(TrafficOverlap *a, TrafficOverlap *b) {
     hit = carsOverlap(a, b, -1);
     if (hit != 0) {
         collideCars(a, b, 0, hit);
-        ang = (s16)(a->rotY - b->rotY);
+        ang = (s16)(a->rot.vy - b->rot.vy);
         if (a->state != 2) {
             a->braking = 2;
         }
         return (ang << 20) >> 20;
     }
-    ang = ((s16)(angleXZ32(&b->pos, &a->pos) - a->rotY) << 20) >> 20;
+    ang = ((s16)(angleXZ32(&b->pos, &a->pos) - a->rot.vy) << 20) >> 20;
     rel = ang;
     if (a->lookAhead < gCarDist) {
         return 0;
@@ -1067,20 +1034,9 @@ s32 checkCarCollision(TrafficOverlap *a, TrafficOverlap *b) {
     return 0;
 }
 
-typedef struct {
-    struct Node *next;
-    struct Node *prev;
-} CarLink;
-
-/* TrafficSpawner as some functions read it: field types differ from TrafficSpawner. */
-typedef struct {
-    u8 pad0[0x24];
-    CarLink list[29];
-} TrafficCarLists;
-
 s32 addToCarList(s32 size, struct Task *t) {
-    CarLink *node = (CarLink *)t;
-    TrafficCarLists *p = (TrafficCarLists *)gTaskPtrs1[11]->vals;
+    CarNode *node = (CarNode *)t;
+    TrafficSpawner *p = (TrafficSpawner *)gTaskPtrs1[11]->vals;
     s16 k;
 
     if ((s16)size < 0) {
@@ -1090,34 +1046,17 @@ s32 addToCarList(s32 size, struct Task *t) {
     if (k > 28) {
         k = 28;
     }
-    node->prev = p->list[k].next;
-    node->next = NULL;
-    p->list[k].next = (struct Node *)node;
+    node->next = p->lists[k].next;
+    node->id = 0;
+    p->lists[k].next = node;
     return -1;
 }
-
-typedef struct CarListNode {
-    s32 key;
-    struct CarListNode *next;
-} CarListNode;
-
-typedef struct {
-    CarListNode *head;
-    s32 pad;
-} CarListBucket;
-
-typedef struct {
-    u8 pad0[2];
-    s16 unk2;
-    u8 pad4[0x20];
-    CarListBucket b[31];
-} CarList;
 
 extern void *gHitCar;
 
 s16 collideWithCars(s16 id, void *p) {
-    CarList *g = (CarList *)gTaskPtrs1[11]->vals;
-    CarListNode *n;
+    TrafficSpawner *g = (TrafficSpawner *)gTaskPtrs1[11]->vals;
+    CarNode *n;
     s16 hit = 0;
     u16 i = 0;
     u16 r;
@@ -1141,30 +1080,30 @@ s16 collideWithCars(s16 id, void *p) {
         last = 30;
     }
     if (row < 4) {
-        n = g->b[0].head;
+        n = g->lists[0].next;
     } else {
-        n = g->b[row - 4].head;
+        n = g->lists[row - 4].next;
     }
     while (i++ < 100) {
-        if (n->key == 0) {
-            if (g->unk2 != 0) {
-                r = checkCarCollision((TrafficOverlap *)n, p);
+        if (n->id == 0) {
+            if (g->phase != 0) {
+                r = checkCarCollision((Traffic *)n, p);
             } else {
-                r = checkCarCollision(p, (TrafficOverlap *)n);
+                r = checkCarCollision(p, (Traffic *)n);
             }
             if (r != 0) {
                 hit = r;
             }
         }
         n = n->next;
-        if (n->key > last) {
+        if (n->id > last) {
             break;
         }
     }
     if (i < 100) {
-        ((CarListNode *)p)->next = g->b[row].head;
-        ((CarListNode *)p)->key = 0;
-        g->b[row].head = p;
+        ((CarNode *)p)->next = g->lists[row].next;
+        ((CarNode *)p)->id = 0;
+        g->lists[row].next = p;
         return hit;
     }
 }
@@ -1274,7 +1213,7 @@ u16 getMapCellAtPos(s32 x, s32 z) {
 extern s16 gHitAngle;
 extern s16 gCarsTouchDist;
 
-s16 carsOverlap(TrafficOverlap *a, TrafficOverlap *b, s32 c) {
+s16 carsOverlap(Traffic *a, Traffic *b, s32 c) {
     s16 d;
     s16 s;
     u32 ra, rb, r, sum;
@@ -1285,22 +1224,22 @@ s16 carsOverlap(TrafficOverlap *a, TrafficOverlap *b, s32 c) {
         return 0;
     }
     gHitAngle = angleXZ32(&a->pos, &b->pos);
-    d = gHitAngle - a->rotY;
+    d = gHitAngle - a->rot.vy;
     s = gSinTable[d & 0x7FF];
-    ra = s != 0 ? a->sizeX / s : 0x200;
+    ra = s != 0 ? (u32)a->size[0] / s : 0x200;
     s = gSinTable[(d + 0x400) & 0x7FF];
-    r = s != 0 ? a->sizeZ / s : 0x200;
+    r = s != 0 ? (u32)a->size[2] / s : 0x200;
     if (r < ra) {
         ra = r;
         a->hitAngle = ((d + 0x400) & 0x7FF) - 0x400;
     } else {
         a->hitAngle = (d & 0x7FF) - 0x400;
     }
-    d = gHitAngle - b->rotY;
+    d = gHitAngle - b->rot.vy;
     s = gSinTable[d & 0x7FF];
-    rb = s != 0 ? b->sizeX / s : 0x4000;
+    rb = s != 0 ? (u32)b->size[0] / s : 0x4000;
     s = gSinTable[(d + 0x400) & 0x7FF];
-    r = s != 0 ? b->sizeZ / s : 0x4000;
+    r = s != 0 ? (u32)b->size[2] / s : 0x4000;
     if (r < rb) {
         rb = r;
         b->hitAngle = ((d + 0x400) & 0x7FF) - 0x400;
@@ -1829,31 +1768,6 @@ struct Task *createTrafficCar(s16 x, s16 z, u8 *obj, s32 type, s16 slot) {
     }
     return t;
 }
-
-typedef struct {
-    u32 tag;
-    u8 r0, g0, b0, code;
-    s16 x0, y0;
-    u32 uv0clut;
-    s16 x1, y1;
-    u32 uv1tpage;
-    s16 x2, y2;
-    u16 uv2;
-    u16 pad1;
-    s16 x3, y3;
-    u16 uv3;
-    u16 pad2;
-} GlowPrim;
-
-typedef struct {
-    u32 uv0clut;
-    u8 pad4[4];
-    u16 uv2;
-    u16 uv3;
-    u8 padC[4];
-    u32 uv1tpage;
-    u8 pad14[0x14];
-} GlowTex;
 
 void drawGlowSprite(s16 *xy, s16 z, s16 tex, s16 shade, s32 size, u8 *col) {
     POLY_FT4 *p = gNextPrim;
@@ -3165,9 +3079,11 @@ typedef struct {
     s16 sway[5];
     s16 swaySpeed[5];
     s16 voices[16];
-    u8 unk280[12];
+    u8 unk280[8];
+    s32 unk288;
     s16 speedStep;
-    u8 pad28E[6];
+    s16 unk28E;
+    TrainSrc *mapObj;
     s16 model;
     s16 fixedY;
     s16 seen;
@@ -3198,38 +3114,8 @@ void swayTrain(s16 idx) {
     }
 }
 
-/* Train as some functions read it: field types differ from Train. */
-typedef struct {
-    TrainPart part[3];
-    u8 pad108[0x10C];
-    s16 speed;
-    VECTOR pos;
-    u8 pad228[8];
-    s16 startSpeed;
-    s16 track;
-    s32 dist;
-    s16 unk238;
-    s16 halfLength;
-    u8 pad23C[2];
-    s16 carSpacing;
-    u8 pad240[0xC];
-    s16 sway[5];
-    s16 swaySpeed[5];
-    s16 sound[5];
-    u8 pad26A[0x1E];
-    s32 unk288;
-    s16 speedStep;
-    s16 unk28E;
-    TrainSrc *mapObj;
-    s16 model;
-    s16 fixedY;
-    s16 seen;
-    s16 hideTimer;
-    s16 count;
-} TrainMove;
-
 void trainTask(void) {
-    TrainMove *p = (TrainMove *)gCurTask->vals;
+    Train *p = (Train *)gCurTask->vals;
     VECTOR a;
     VECTOR b;
     s16 hit[5];
@@ -3238,65 +3124,65 @@ void trainTask(void) {
     s16 i;
 
     p->unk28E = -1;
-    if (gPathTotals[p->track] - 0x830 < p->dist) {
+    if (gPathTotals[p->path] - 0x830 < p->dist) {
         p->speed = 0;
-    } else if (gPathTotals[p->track] - 0x1000 < p->dist) {
+    } else if (gPathTotals[p->path] - 0x1000 < p->dist) {
         p->startSpeed = 0;
     }
-    i = p->count;
+    i = p->carCount;
     while (i--) {
         d = i * p->carSpacing + p->dist;
-        evalPath(d, &p->pos, p->track);
+        evalPath(d, &p->pos, p->path);
         if (distanceXZ32(&p->pos, &gPlayerCar->pos) < nearest) {
             nearest = distanceXZ32(&p->pos, &gPlayerCar->pos);
         }
-        evalPath(d + p->halfLength, &a, p->track);
-        evalPath(d - p->halfLength, &b, p->track);
+        evalPath(d + p->halfLength, &a, p->path);
+        evalPath(d - p->halfLength, &b, p->path);
         if (p->fixedY != 0) {
             a.vy = b.vy = p->fixedY;
         } else {
             a.vy = (s16)getGroundHeight(&a);
             b.vy = (s16)getGroundHeight(&b);
         }
-        p->part[i].pos.vx = (a.vx + b.vx) >> 1;
-        p->part[i].pos.vz = (a.vz + b.vz) >> 1;
-        p->part[i].pos.vy = (a.vy + b.vy) >> 1;
-        lookAtAngles32(&a, &b, &p->part[i].rot);
-        p->part[i].rot.vy = -p->part[i].rot.vy;
-        p->part[i].rot.vx = -p->part[i].rot.vx;
-        p->part[i].rot.vz = p->sway[i];
+        p->parts[i].pos.vx = (a.vx + b.vx) >> 1;
+        p->parts[i].pos.vz = (a.vz + b.vz) >> 1;
+        p->parts[i].pos.vy = (a.vy + b.vy) >> 1;
+        lookAtAngles32(&a, &b, &p->parts[i].rot);
+        p->parts[i].rot.vy = -p->parts[i].rot.vy;
+        p->parts[i].rot.vx = -p->parts[i].rot.vx;
+        p->parts[i].rot.vz = p->sway[i];
         if (i != 0) {
-            hit[i] = drawModelAt((void *)gModels[p->model + 1], &p->part[i].pos, &p->part[i].rot.vx);
+            hit[i] = drawModelAt((void *)gModels[p->model + 1], &p->parts[i].pos, &p->parts[i].rot.vx);
         } else {
-            hit[0] = drawModelAt((void *)gModels[p->model], &p->part[0].pos, &p->part[0].rot.vx);
+            hit[0] = drawModelAt((void *)gModels[p->model], &p->parts[0].pos, &p->parts[0].rot.vx);
         }
-        setVoicePos(&p->part[i].pos, p->part[i].rot.vy, p->sound[i]);
-        if (p->fixedY == 0 && hit[i] != 0 && collideWithCars(gDrawOtz, &p->part[i]) != 0 && gPlayerCrashed != 0) {
-            playCrashSound(&p->part[i].pos, 4);
+        setVoicePos(&p->parts[i].pos, p->parts[i].rot.vy, p->voices[i]);
+        if (p->fixedY == 0 && hit[i] != 0 && collideWithCars(gDrawOtz, &p->parts[i]) != 0 && gPlayerCrashed != 0) {
+            playCrashSound(&p->parts[i].pos, 4);
         }
         swayTrain(i);
     }
     p->dist += p->speed * gFrameStep;
     p->speed = stepTowards(p->speed, p->startSpeed, p->speedStep);
-    i = p->count;
+    i = p->carCount;
     while (i--) {
         if (hit[i] != 0) {
             p->seen = -1;
             p->hideTimer = 60;
             return;
         }
-        if (distanceXZ32(&p->part[i].pos, &gPlayerCar->pos) < 0x1000) {
+        if (distanceXZ32(&p->parts[i].pos, &gPlayerCar->pos) < 0x1000) {
             p->seen = -1;
             p->hideTimer = 60;
         }
     }
     p->hideTimer -= gFrameStep;
     if (p->hideTimer < 0) {
-        i = p->count;
+        i = p->carCount;
         while (i--) {
-            if (p->sound[i] != -1) {
-                stopVoiceSafe(p->sound[i]);
-                p->sound[i] = -1;
+            if (p->voices[i] != -1) {
+                stopVoiceSafe(p->voices[i]);
+                p->voices[i] = -1;
             }
         }
         releaseMapObj(p->mapObj);
@@ -3312,13 +3198,13 @@ typedef struct {
 } TrainDef;
 
 void trainTask(void);
-void initTrain(TrainMove *obj, s32 arg);
+void initTrain(Train *obj, s32 arg);
 
 void createTrain(TrainSrc *src, s16 id, s16 a2, s16 a3) {
     TrainDef *d;
     SVECTOR unused;
     struct Task *t;
-    TrainMove *obj;
+    Train *obj;
     s16 k;
     u8 c;
 
@@ -3327,27 +3213,26 @@ void createTrain(TrainSrc *src, s16 id, s16 a2, s16 a3) {
     c = d->model;
     t = createTaskAfter(gTaskPtrs1[3], trainTask, 0x2A0);
     if (t != NULL) {
-        obj = (TrainMove *)t->vals;
+        obj = (Train *)t->vals;
         t->flags |= 0x21;
         if (src != NULL) {
             src->hasSpawner = 0;
         }
         obj->mapObj = src;
         obj->fixedY = a2;
-        obj->count = a3;
+        obj->carCount = a3;
         obj->model = c;
         obj->unk28E = 0;
         obj->unk288 = 0;
         obj->unk238 = 0;
-        obj->track = id;
+        obj->path = id;
         initTrain(obj, k * 2);
     }
 }
 
 int abs(int);
 
-void initTrain(TrainMove *obj, s32 arg) {
-    Train *o = (Train *)obj;
+void initTrain(Train *o, s32 arg) {
     VECTOR v;
     s16 i;
 

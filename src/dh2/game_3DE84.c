@@ -374,7 +374,7 @@ void verifyLevelFile(char *name) {
     i = n;
     while (i--) {
         if (p[i] != buf[i]) {
-            d->unk18 = 2;
+            d->verifyState = 2;
             ClearOTagR(gFrameBuffers[0].ot, 0x400);
             ClearOTagR(gFrameBuffers[1].ot, 0x400);
             openVblankEvent();
@@ -386,7 +386,7 @@ void verifyLevelFile(char *name) {
     i = 0x6000;
     while (i--) {
         if (p[i] != buf[i]) {
-            d->unk18 = 2;
+            d->verifyState = 2;
             ClearOTagR(gFrameBuffers[0].ot, 0x400);
             ClearOTagR(gFrameBuffers[1].ot, 0x400);
             openVblankEvent();
@@ -398,7 +398,7 @@ void verifyLevelFile(char *name) {
     i = 0x1C00;
     while (i--) {
         if (p[i] != buf[i]) {
-            d->unk18 = 2;
+            d->verifyState = 2;
             ClearOTagR(gFrameBuffers[0].ot, 0x400);
             ClearOTagR(gFrameBuffers[1].ot, 0x400);
             openVblankEvent();
@@ -407,7 +407,7 @@ void verifyLevelFile(char *name) {
     }
     ClearOTagR(gFrameBuffers[0].ot, 0x400);
     ClearOTagR(gFrameBuffers[1].ot, 0x400);
-    d->unk18 = 1;
+    d->verifyState = 1;
     openVblankEvent();
 }
 
@@ -1165,8 +1165,8 @@ void updateEditMode(void) {
         }
         if (gEditMenuRow == 4) {
             t->mode = 1;
-            t->unk18 = 0;
-            t->unk12 = 0;
+            t->verifyState = 0;
+            t->levelPart = 0;
             t->menuRow = 5;
             gEditMode = 0;
             gEditMenuRow = 0;
@@ -1174,8 +1174,8 @@ void updateEditMode(void) {
         }
         if (gEditMenuRow == 5) {
             t->mode = 2;
-            t->unk18 = 0;
-            t->unk12 = 0;
+            t->verifyState = 0;
+            t->levelPart = 0;
             t->menuRow = 7;
             gEditMode = 0;
             gEditMenuRow = 0;
@@ -2173,23 +2173,8 @@ void printRoute(void) {
     gRouteOpCount = n;
 }
 
-/* RouteEditor as some functions read it: field types differ from RouteEditor. */
-typedef struct {
-    u8 pad0[4];
-    s16 menuRow;
-    u8 pad6[0xA];
-    s16 level;
-    u8 levelPart;
-    u8 pad13[3];
-    s16 file;
-    s16 verifyState;
-    u8 pad1A[2];
-    s16 firstRoute;
-    s16 lastRoute;
-} RouteCardMenu;
-
 void printCardMenu(void) {
-    RouteCardMenu *p = (RouteCardMenu *)gCurTask->vals;
+    RouteEditor *p = (RouteEditor *)gCurTask->vals;
     char name[8];
 
     strcpy(name, gLevelNames[p->level]);
@@ -2212,7 +2197,7 @@ void printCardMenu(void) {
 }
 
 void printGroupMenu(void) {
-    RouteCardMenu *p = (RouteCardMenu *)gCurTask->vals;
+    RouteEditor *p = (RouteEditor *)gCurTask->vals;
     char name[8];
 
     strcpy(name, "GROUP");
@@ -2261,7 +2246,7 @@ void updateCardMenu(void) {
     char name[8];
 
     strcpy(name, gLevelNames[p->level]);
-    name[4] = p->unk12 + '1';
+    name[4] = p->levelPart + '1';
     name[5] = '\0';
     printCardMenu();
     printCardFiles();
@@ -2274,10 +2259,10 @@ void updateCardMenu(void) {
                 p->file--;
             }
         } else {
-            p->unk12++;
-            if (p->unk12 == 4) {
+            p->levelPart++;
+            if (p->levelPart == 4) {
                 p->level++;
-                p->unk12 = 0;
+                p->levelPart = 0;
                 if (p->level == 8) {
                     p->level = 0;
                 }
@@ -2290,10 +2275,10 @@ void updateCardMenu(void) {
                 p->file--;
             }
         } else {
-            p->unk12--;
-            if (p->unk12 < 0) {
+            p->levelPart--;
+            if (p->levelPart < 0) {
                 p->level--;
-                p->unk12 = 0;
+                p->levelPart = 0;
                 if (p->level == -1) {
                     p->level = 7;
                 }
@@ -2353,7 +2338,7 @@ void updateGroupMenu(void) {
     char name[8];
 
     strcpy(name, "GROUP");
-    name[5] = p->unk12 + 'A';
+    name[5] = p->levelPart + 'A';
     name[6] = '\0';
     printGroupMenu();
     if (p->menuRow != 5 && p->menuRow != 6) {
@@ -2386,9 +2371,9 @@ void updateGroupMenu(void) {
                 p->file--;
             }
         } else {
-            p->unk12++;
-            if (p->unk12 == 26) {
-                p->unk12 = 0;
+            p->levelPart++;
+            if (p->levelPart == 26) {
+                p->levelPart = 0;
             }
         }
     }
@@ -2406,9 +2391,9 @@ void updateGroupMenu(void) {
                 p->file--;
             }
         } else {
-            p->unk12--;
-            if (p->unk12 < 0) {
-                p->unk12 = 25;
+            p->levelPart--;
+            if (p->levelPart < 0) {
+                p->levelPart = 25;
             }
         }
     }
@@ -2510,12 +2495,6 @@ s32 copyPasteRoute(void) {
     }
     return 0;
 }
-
-typedef struct {
-    s16 op[32];
-    s16 arg[32];
-    s16 name[32];
-} RouteOps;
 
 typedef struct {
     struct {
@@ -2745,7 +2724,7 @@ void routeEditorInitTask(void) {
     p->scroll = 0;
     p->column = 1;
     p->level = gLoadedLevel;
-    p->unk12 = 0;
+    p->levelPart = 0;
     p->mode = 0;
     p->file = 0;
     p->nameCol = 0;

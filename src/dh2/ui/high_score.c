@@ -1177,52 +1177,16 @@ typedef struct {
 
 extern ScriptAnim gScriptAnims[];
 
-/* ScoreWalker as some functions read it: field types differ from ScoreWalker. */
-typedef struct {
-    u8 pad0[0x34];
-    SVECTOR rot;
-    u8 pad3C[0x16C];
-    Anim anim;
-    u8 pad1C8[0xC];
-    s16 spinX;
-    u8 pad1D6[2];
-    s16 spinZ;
-    u8 pad1DA[0x26];
-    s32 carrier;
-} ScoreWalkerInit;
-
-void nextWalkerAnim(ScoreWalkerInit *p) {
+void nextWalkerAnim(Actor *p) {
     s16 r = randRange(0x57);
 
     changeAnim(&p->anim, gScriptAnims[r].anim, 0, 0x52, 0x10);
-    setAnimStep((Actor *)p, gScriptAnims[r - 1].animStep);
-    p->spinX = 0;
-    p->spinZ = 0;
+    setAnimStep(p, gScriptAnims[r - 1].animStep);
+    p->spin.vx = 0;
+    p->spin.vz = 0;
 }
 
-typedef struct {
-    SVECTOR rot;
-    u8 pad8[0x16C];
-} WalkerModel;
-
-typedef struct {
-    Point3 pos;
-    u8 pad6[0x26];
-    WalkerModel model;
-    Anim anim;
-    u8 pad1C0[0x10];
-    SVECTOR vel;
-    SVECTOR unk1D8;
-    SVECTOR v1E0;
-    SVECTOR v1E8;
-    u8 pad1F0[0xC];
-    struct Task *unk1FC;
-    s32 unk200;
-} ScoreWalker;
-
-void initScoreWalker(ScoreWalker *obj) {
-    ScoreWalkerInit *p = (ScoreWalkerInit *)obj;
-
+void initScoreWalker(Actor *p) {
     gTempPos.vx = 0;
     gTempPos.vz = 0;
     gTempPos.vy = randRange(0x1000);
@@ -1233,7 +1197,7 @@ void initScoreWalker(ScoreWalker *obj) {
     p->rot.vx = 0;
     p->rot.vz = 0;
     p->rot.vy = gTempPos.vy + 0x800;
-    p->carrier = 0;
+    p->parent = 0;
     initAnim(&p->anim);
     setAnim(&p->anim, gScriptAnims[0].anim, 0, 0x52, 0x10);
     setAnimLook(&p->anim, (s16)randRange(20));
@@ -1261,7 +1225,7 @@ void scoreWalkerTask(void) {
     }
 }
 
-extern void initScoreWalker(ScoreWalker *obj);
+extern void initScoreWalker(Actor *obj);
 extern void scoreWalkerTask(void);
 
 void createScoreWalker(void) {
@@ -1269,7 +1233,7 @@ void createScoreWalker(void) {
 
     task = createTask(scoreWalkerTask, 3, 0x2a0);
     if (task != NULL) {
-        initScoreWalker((ScoreWalker *)task->data);
+        initScoreWalker((Actor *)task->data);
     }
 }
 

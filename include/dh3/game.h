@@ -196,7 +196,7 @@ void introCameraTask(void);
 void introHeliInitTask(void);
 void createLevelTasks(void);
 extern void tickDispDelay(void);
-void saveCarCorners(CarCorners *p);
+void saveCarCorners(Car *p);
 extern void setScreenWidth(s16 arg0);
 void copyModel(PackedModel *src, PackedModel *dst);
 void createEnemyCar(s16 x, s16 z, s32 a2, s32 n);

@@ -159,7 +159,7 @@ void swapCars(void) {
     gCurTask = t;
 }
 
-/* Car as some functions read it: field types differ from Car. */
+/* A parked car to swap into. It starts like Car, then has its own fields. */
 typedef struct {
     u8 pad0[8];
     s16 type;

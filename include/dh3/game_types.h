@@ -167,22 +167,6 @@ typedef struct {
     DISPENV disp;
 } FrameDrawEnv;
 
-typedef struct {
-    s32 x, y, z, pad;
-} CornerVec;
-
-/* Car as some functions read it: field types differ from Car. */
-typedef struct {
-    u8 pad0[0x50];
-    s32 posFxX, posFxY, posFxZ;
-    s32 pad5C[2];
-    CornerVec corners[4];
-    s32 padA4[4];
-    CornerVec prevCorners[4];
-    u8 padF4[0x1B4 - 0xF4];
-    s32 prevPosFxX, prevPosFxY, prevPosFxZ;
-} CarCorners;
-
 #define ABS(x) ((x) < 0 ? -(x) : (x))
 
 typedef struct {
@@ -281,6 +265,48 @@ typedef struct {
     u8 pad[0xF0];
     s16 unkF0;
 } MovieStart;
+
+typedef struct {
+    u8 pad0[0xC];
+    s16 unkC;
+    s16 state;
+    VECTOR pos;
+    SVECTOR rot;
+    s32 size;
+    u8 pad2C[4];
+    s32 unk30;
+    u8 pad34[4];
+    s16 localVelX;
+    u8 pad3A[2];
+    s16 localVelZ;
+    u8 pad3E[0x12];
+    s16 targetRot;
+    s16 targetYaw;
+    u8 pad54[0xC];
+    s16 flingX;
+    s16 flingY;
+    s16 flingZ;
+    u8 pad66[6];
+    s16 timer;
+    u8 *owner;
+    s16 offscreenTime;
+    u8 pad76[2];
+    u8 anim[0x14];
+    s16 animFlags;
+    u8 pad8E[8];
+    s16 headTex;
+    u8 pad98[0xB];
+    u8 bodyType;
+    u8 padA4[0xC];
+    s16 crossTime;
+    s16 blasted;
+    s16 groundY;
+    s16 carriesItems;
+    s16 spawner;
+    s16 spawnerObj;
+    s16 avoidDir;
+    VECTOR home;
+} Citizen;
 
 typedef struct {
     u8 pad0[8];
@@ -542,7 +568,7 @@ typedef struct {
     s16 lastVelX;
     s16 lastVelY;
     s16 lastVelZ;
-    u8 pad1B2[0x12];
+    VECTOR prevPosFx;
     s16 model;
     s16 enemyKind;
     s16 hitsToPickup;
@@ -562,9 +588,9 @@ typedef struct {
     s16 sirenTimer;
     s16 sirenOn;
     s16 turboCooldown;
-    FxPos prevCornerY;
+    FxPos safePosFx;
     u8 pad210[4];
-    s16 prevRotY;
+    s16 safeYaw;
 } Car;
 
 typedef struct {
@@ -588,31 +614,5 @@ typedef struct {
     s16 expired;
     s16 fade;
 } BombTimer;
-
-/* Car as some functions read it: field types differ from Car. */
-typedef struct {
-    u8 pad0[0xE];
-    s16 state;
-    VECTOR pos;
-    s16 rotX;
-    s16 rotY;
-    u8 pad24[0x2C];
-    VECTOR posFx;
-    s16 speed;
-    VECTOR corners[4];
-    s16 velX;
-    u8 padA6[2];
-    s16 velZ;
-    u8 padAA[0xA];
-    VECTOR prevCorners[6];
-    u8 pad114[4];
-    s16 spin;
-    s16 dents[9];
-    SVECTOR dentPts[4];
-    u8 pad14C[0x68];
-    VECTOR prevPosFx;
-    u8 pad1C4[0x18];
-    s16 wallHitTimer;
-} CarWallHit;
 
 #endif /* DH3_GAME_TYPES_H */

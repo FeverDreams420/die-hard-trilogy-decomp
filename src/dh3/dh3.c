@@ -588,10 +588,6 @@ typedef struct {
     u8 used;
 } MapBlockCells;
 
-typedef struct {
-    MATRIX m;
-} FlatColors;
-
 extern SVECTOR D_800B54E8;
 extern s16 D_800B56A0;
 extern MapFaceUv *(*gDrawFuncsFaded[])();
@@ -3054,7 +3050,7 @@ s32 angleDiff(s32 a, s32 b) {
 
 extern s16 gWallBounce;
 
-s32 hitWallLowZ(CarWallHit *p, s16 i) {
+s32 hitWallLowZ(Car *p, s16 i) {
     s16 v = ((u8)p->corners[i].vz + 0x10) << 6;
     s32 d;
     s16 s;
@@ -3064,35 +3060,35 @@ s32 hitWallLowZ(CarWallHit *p, s16 i) {
         p->posFx.vz = p->prevPosFx.vz - v;
         p->corners[i].vz -= v;
     }
-    if (p == (CarWallHit *)gPlayerCar) {
+    if (p == (Car *)gPlayerCar) {
         gPlayerCrashed = -1;
         gDiceKicks = 2;
         startSkidSound();
     }
     playCrashSound(&p->pos, p->state);
-    d = angleDiff(p->rotY, 0);
+    d = angleDiff(p->rot.vy, 0);
     if (i == 1 || i == 2) {
-        p->velZ = 0;
+        p->vel.vz = 0;
         p->speed = 0;
         return;
     }
     s = (s16)d < 0 ? -1 : 1;
     if (p->wallHitTimer) {
         p->speed = 0;
-        p->rotY += (s16)(s * 2) * 64;
+        p->rot.vy += (s16)(s * 2) * 64;
     } else {
         s32 t = s;
 
-        if (p->velZ >= -gWallBounce) {
-            p->velZ = -gWallBounce;
+        if (p->vel.vz >= -gWallBounce) {
+            p->vel.vz = -gWallBounce;
         }
         p->spin = (s16)(t * 2) * 32;
-        p->rotY += (s16)(t * 2) * 64;
+        p->rot.vy += (s16)(t * 2) * 64;
     }
     p->wallHitTimer = 10;
 }
 
-s32 hitWallLowX(CarWallHit *p, s16 i) {
+s32 hitWallLowX(Car *p, s16 i) {
     s16 v = ((u8)p->corners[i].vx + 0x10) << 6;
     s32 d;
     s16 s;
@@ -3102,33 +3098,33 @@ s32 hitWallLowX(CarWallHit *p, s16 i) {
         p->posFx.vx = p->prevPosFx.vx - v;
         p->corners[i].vx -= v;
     }
-    if (p == (CarWallHit *)gPlayerCar) {
+    if (p == (Car *)gPlayerCar) {
         gPlayerCrashed = -1;
         gDiceKicks = 2;
         startSkidSound();
     }
     playCrashSound(&p->pos, p->state);
-    d = angleDiff(p->rotY, 0xC00);
+    d = angleDiff(p->rot.vy, 0xC00);
     if (i == 1 || i == 2) {
-        p->velX = 0;
+        p->vel.vx = 0;
         p->speed = 0;
         return;
     }
     s = (s16)d < 0 ? -1 : 1;
     if (p->wallHitTimer) {
         p->speed = 0;
-        p->rotY += (s16)(s * 2) * 64;
+        p->rot.vy += (s16)(s * 2) * 64;
     } else {
         p->spin = (s16)(s * 2) * 32;
-        p->rotY += (s16)(s * 2) * 64;
-        if (p->velX >= -gWallBounce) {
-            p->velX = -gWallBounce;
+        p->rot.vy += (s16)(s * 2) * 64;
+        if (p->vel.vx >= -gWallBounce) {
+            p->vel.vx = -gWallBounce;
         }
     }
     p->wallHitTimer = 10;
 }
 
-s32 hitWallHighZ(CarWallHit *p, s16 i) {
+s32 hitWallHighZ(Car *p, s16 i) {
     s16 v = (0x10F - (u8)p->corners[i].vz) << 6;
     s32 d;
     s16 s;
@@ -3138,33 +3134,33 @@ s32 hitWallHighZ(CarWallHit *p, s16 i) {
         p->posFx.vz = p->prevPosFx.vz + v;
         p->corners[i].vz += v;
     }
-    if (p == (CarWallHit *)gPlayerCar) {
+    if (p == (Car *)gPlayerCar) {
         gPlayerCrashed = -1;
         gDiceKicks = 2;
         startSkidSound();
     }
     playCrashSound(&p->pos, p->state);
-    d = angleDiff(p->rotY, 0x800);
+    d = angleDiff(p->rot.vy, 0x800);
     if (i == 1 || i == 2) {
-        p->velZ = 0;
+        p->vel.vz = 0;
         p->speed = 0;
         return;
     }
     s = (s16)d < 0 ? -1 : 1;
     if (p->wallHitTimer) {
         p->speed = 0;
-        p->rotY += (s16)(s * 2) * 64;
+        p->rot.vy += (s16)(s * 2) * 64;
     } else {
         p->spin = (s16)(s * 2) * 32;
-        p->rotY += (s16)(s * 2) * 64;
-        if (p->velZ < gWallBounce) {
-            p->velZ = gWallBounce;
+        p->rot.vy += (s16)(s * 2) * 64;
+        if (p->vel.vz < gWallBounce) {
+            p->vel.vz = gWallBounce;
         }
     }
     p->wallHitTimer = 10;
 }
 
-s32 hitWallHighX(CarWallHit *p, s16 i) {
+s32 hitWallHighX(Car *p, s16 i) {
     s16 v = (0x110 - (u8)p->corners[i].vx) << 6;
     s32 d;
     s16 s;
@@ -3174,27 +3170,27 @@ s32 hitWallHighX(CarWallHit *p, s16 i) {
         p->posFx.vx = p->prevPosFx.vx + v;
         p->corners[i].vx += v;
     }
-    if (p == (CarWallHit *)gPlayerCar) {
+    if (p == (Car *)gPlayerCar) {
         gPlayerCrashed = -1;
         gDiceKicks = 2;
         startSkidSound();
     }
     playCrashSound(&p->pos, p->state);
-    d = angleDiff(p->rotY, 0x400);
+    d = angleDiff(p->rot.vy, 0x400);
     if (i == 1 || i == 2) {
-        p->velX = 0;
+        p->vel.vx = 0;
         p->speed = 0;
         return;
     }
     s = (s16)d < 0 ? -1 : 1;
     if (p->wallHitTimer) {
         p->speed = 0;
-        p->rotY += (s16)(s * 2) * 64;
+        p->rot.vy += (s16)(s * 2) * 64;
     } else {
         p->spin = (s16)(s * 2) * 32;
-        p->rotY += (s16)(s * 2) * 64;
-        if (p->velX < gWallBounce) {
-            p->velX = gWallBounce;
+        p->rot.vy += (s16)(s * 2) * 64;
+        if (p->vel.vx < gWallBounce) {
+            p->vel.vx = gWallBounce;
         }
     }
     p->wallHitTimer = 10;
@@ -3249,14 +3245,14 @@ void collideCarWalls(Car *p) {
                 }
                 if (p->corners[i].vx > p->prevCorners[i].vx) {
                     if ((a & 0x20) || (b & 0x80)) {
-                        hitWallLowX((CarWallHit *)p, i);
+                        hitWallLowX(p, i);
                         again = -1;
                         moved = -1;
                         hit = -1;
                     }
                 } else {
                     if ((a & 0x80) || (b & 0x20)) {
-                        hitWallHighX((CarWallHit *)p, i);
+                        hitWallHighX(p, i);
                         again = -1;
                         moved = -1;
                         hit = -1;
@@ -3276,14 +3272,14 @@ void collideCarWalls(Car *p) {
                 }
                 if ((p->prevCorners[i].vz ^ p->corners[i].vz) & 0x100) {
                     if ((a & 0x40) || (b & 0x10)) {
-                        hitWallLowZ((CarWallHit *)p, i);
+                        hitWallLowZ(p, i);
                         again = -1;
                         moved = -1;
                         hit = -1;
                     }
                 } else {
                     if ((a & 0x10) || (b & 0x40)) {
-                        hitWallHighZ((CarWallHit *)p, i);
+                        hitWallHighZ(p, i);
                         again = -1;
                         moved = -1;
                         hit = -1;
@@ -3303,24 +3299,12 @@ void collideCarWalls(Car *p) {
     }
 }
 
-/* Car as some functions read it: field types differ from Car. */
-typedef struct {
-    u8 pad0[0x22];
-    s16 rotY;
-    u8 pad24[0x2C];
-    FxPos posFx;
-    u8 pad5C[0x1A8];
-    FxPos prevPosFx;
-    u8 pad210[4];
-    s16 prevRotY;
-} CarUndoMove;
-
-void undoCarMove(CarUndoMove *p) {
-    if (p == (CarUndoMove *)gPlayerCar) {
-        p->posFx.x = p->prevPosFx.x;
-        p->posFx.y = p->prevPosFx.y;
-        p->posFx.z = p->prevPosFx.z;
-        p->rotY = p->prevRotY;
+void undoCarMove(Car *p) {
+    if (p == (Car *)gPlayerCar) {
+        p->posFx.vx = p->safePosFx.x;
+        p->posFx.vy = p->safePosFx.y;
+        p->posFx.vz = p->safePosFx.z;
+        p->rot.vy = p->safeYaw;
     }
 }
 
@@ -3368,25 +3352,25 @@ void collideCarGround(Car *p) {
                 }
                 flags = (gMapBlocks[((p->corners[i].vx >> 12) & 0x3F) + ((p->corners[i].vz >> 6) & 0x1FC0)].block->cells + (((u32)(p->corners[i].vx & 0xFFF) >> 8) + ((p->corners[i].vz & 0xFFF) >> 8) * 16))->flags;
                 if (flags & 2) {
-                    hitWallHighX((CarWallHit *)p, i);
+                    hitWallHighX(p, i);
                     again = -1;
                     moved = -1;
                     hit = -1;
                 }
                 if (flags & 8) {
-                    hitWallLowX((CarWallHit *)p, i);
+                    hitWallLowX(p, i);
                     again = -1;
                     moved = -1;
                     hit = -1;
                 }
                 if (flags & 4) {
-                    hitWallHighZ((CarWallHit *)p, i);
+                    hitWallHighZ(p, i);
                     again = -1;
                     moved = -1;
                     hit = -1;
                 }
                 if (flags & 1) {
-                    hitWallLowZ((CarWallHit *)p, i);
+                    hitWallLowZ(p, i);
                     again = -1;
                     moved = -1;
                     hit = -1;
@@ -3398,31 +3382,31 @@ void collideCarGround(Car *p) {
         } while (i--);
     }
     if (wall[0] && wall[3]) {
-        undoCarMove((CarUndoMove *)p);
+        undoCarMove(p);
     }
     if (wall[2] && wall[1]) {
-        undoCarMove((CarUndoMove *)p);
+        undoCarMove(p);
     }
     if (wall[3] && wall[2]) {
-        undoCarMove((CarUndoMove *)p);
+        undoCarMove(p);
     }
     if (wall[0] && wall[1]) {
-        undoCarMove((CarUndoMove *)p);
+        undoCarMove(p);
     }
     if (moved) {
         p->wallHits++;
     } else if (gLoadedLevel == 5) {
         if (p->wallHitTimer == 0 && p->airTime < 8) {
-            p->prevCornerY.x = p->posFx.vx;
-            p->prevCornerY.y = p->posFx.vy;
-            p->prevCornerY.z = p->posFx.vz;
-            p->prevRotY = p->rot.vy;
+            p->safePosFx.x = p->posFx.vx;
+            p->safePosFx.y = p->posFx.vy;
+            p->safePosFx.z = p->posFx.vz;
+            p->safeYaw = p->rot.vy;
         }
     } else if (p->wallHitTimer == 0 && p->airTime < 8 && ABS(p->tilt.vx) < 0x40 && ABS(p->tilt.vz) < 0x40) {
-        p->prevCornerY.x = p->posFx.vx;
-        p->prevCornerY.y = p->posFx.vy;
-        p->prevCornerY.z = p->posFx.vz;
-        p->prevRotY = p->rot.vy;
+        p->safePosFx.x = p->posFx.vx;
+        p->safePosFx.y = p->posFx.vy;
+        p->safePosFx.z = p->posFx.vz;
+        p->safeYaw = p->rot.vy;
     }
     if (n == 16) {
         p->rot.vx = 0;
@@ -3433,17 +3417,17 @@ void collideCarGround(Car *p) {
     }
 }
 
-void saveCarCorners(CarCorners *p) {
+void saveCarCorners(Car *p) {
     s32 i;
 
     for (i = 3; i != -1; i--) {
-        p->prevCorners[i].x = p->corners[i].x;
-        p->prevCorners[i].y = p->corners[i].y;
-        p->prevCorners[i].z = p->corners[i].z;
+        p->prevCorners[i].vx = p->corners[i].vx;
+        p->prevCorners[i].vy = p->corners[i].vy;
+        p->prevCorners[i].vz = p->corners[i].vz;
     }
-    p->prevPosFxX = p->posFxX;
-    p->prevPosFxY = p->posFxY;
-    p->prevPosFxZ = p->posFxZ;
+    p->prevPosFx.vx = p->posFx.vx;
+    p->prevPosFx.vy = p->posFx.vy;
+    p->prevPosFx.vz = p->posFx.vz;
 }
 
 extern SVECTOR gSlopeAccel;

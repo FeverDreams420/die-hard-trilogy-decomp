@@ -894,8 +894,14 @@ void fixedCameraTask(void) {
 
 void fixedCameraTask(void);
 
+typedef struct {
+    u8 pad0[0x74];
+    s16 unk74;
+    s16 unk76;
+} FixedCamera;
+
 void initFixedCameraTask(void) {
-    CameraJog *p = (CameraJog *)gCurTask->vals;
+    FixedCamera *p = (FixedCamera *)gCurTask->vals;
 
     p->unk74 = 0;
     p->unk76 = 1;
@@ -1028,7 +1034,7 @@ void runCameraOp(Camera *p) {
     s16 arg;
     s16 i;
     s32 v;
-    RouteSteps *t;
+    RouteOps *t;
     WeaponSlot *s;
 
     if (gTaskPtrs[2] == NULL) {
@@ -1036,7 +1042,7 @@ void runCameraOp(Camera *p) {
     }
     do {
         n++;
-        t = (RouteSteps *)gRoutes + p->route;
+        t = (RouteOps *)gRoutes + p->route;
         op = t->op[p->step];
         arg = t->arg[p->step];
         more = 0;
@@ -1061,8 +1067,8 @@ void runCameraOp(Camera *p) {
                 gCurWeapon = arg;
                 s = &gWeaponSlots[0];
             }
-            s->damage[3] = gFireMode;
-            s->damage[2] = arg;
+            s->nextFireMode = gFireMode;
+            s->nextWeapon = arg;
             s->reloading = -1;
             s->hudX[12] = 0;
             s->hudX[10] = 0;
@@ -1070,10 +1076,10 @@ void runCameraOp(Camera *p) {
             s->hudX[11] = v;
             break;
         case 59:
-            gWeaponSlots[0].damage[3] = arg;
+            gWeaponSlots[0].nextFireMode = arg;
             gWeaponSlots[0].hudX[11] = 1;
             gWeaponSlots[0].hudX[10] = 0;
-            gWeaponSlots[0].damage[2] = gCurWeapon;
+            gWeaponSlots[0].nextWeapon = gCurWeapon;
             gFireMode = arg;
             p->step++;
             more = -1;
@@ -1235,8 +1241,8 @@ void cameraJump(void) {
         setCameraBob(0, 0, 0);
     } else {
         den = n / 2 * (n * 2 + (n / 2 - 1) * d);
-        p->lastPos = gCameraPos.vx;
-        p->unk166 = gCameraPos.vz;
+        p->lastPos.x = gCameraPos.vx;
+        p->lastPos.z = gCameraPos.vz;
         h = h * (gCurCameraPath->y1 - gCurCameraPath->y0) / den;
         if (h < 0) {
             h = 0;
@@ -1257,7 +1263,7 @@ void cameraJump(void) {
 }
 
 void cameraWalk(void) {
-    CameraJog *p = (CameraJog *)gTaskPtrs[1]->vals;
+    Camera *p = (Camera *)gTaskPtrs[1]->vals;
     s32 buf;
 
     p->bobAngle += distanceXZ(&gCameraPos, &p->lastPos) * 5;
@@ -1271,7 +1277,7 @@ void cameraWalk(void) {
 }
 
 void cameraCreep(void) {
-    CameraJog *p = (CameraJog *)gTaskPtrs[1]->vals;
+    Camera *p = (Camera *)gTaskPtrs[1]->vals;
     s32 buf;
 
     p->bobAngle += distanceXZ(&gCameraPos, &p->lastPos) * 5;
@@ -1285,7 +1291,7 @@ void cameraCreep(void) {
 }
 
 void cameraCrawl(void) {
-    CameraJog *p = (CameraJog *)gTaskPtrs[1]->vals;
+    Camera *p = (Camera *)gTaskPtrs[1]->vals;
     s32 buf;
 
     p->bobAngle += distanceXZ(&gCameraPos, &p->lastPos) * 8;
@@ -1336,7 +1342,7 @@ void cameraVehicle(void) {
 }
 
 void cameraJog(void) {
-    CameraJog *p = (CameraJog *)gTaskPtrs[1]->vals;
+    Camera *p = (Camera *)gTaskPtrs[1]->vals;
     s32 buf;
 
     p->bobAngle += distanceXZ(&gCameraPos, &p->lastPos) * 3;
@@ -1402,13 +1408,13 @@ void cameraTask(void) {
     } else {
         gCameraPathFuncs[gCurCameraPath->kind].fn();
     }
-    p->unk0.vx = gCameraRot.vx;
-    p->unk0.vy = gCameraRot.vy;
-    p->unk0.vz = gCameraRot.vz;
+    p->rot.vx = gCameraRot.vx;
+    p->rot.vy = gCameraRot.vy;
+    p->rot.vz = gCameraRot.vz;
     gCameraPos.vy += p->dropHeight;
-    p->unk8.vx = gCameraPos.vx;
-    p->unk8.vy = gCameraPos.vy;
-    p->unk8.vz = gCameraPos.vz;
+    p->pos.vx = gCameraPos.vx;
+    p->pos.vy = gCameraPos.vy;
+    p->pos.vz = gCameraPos.vz;
     if (p->pathDone) {
         runCameraOp(p);
     }

@@ -25,10 +25,10 @@ typedef struct {
     u8 pad28[0x14];
 } TexWords;
 
-/* Explosion as some functions read it: field types differ from Explosion. */
 typedef struct {
-    SVECTOR p[12];
-    s32 unk60;
+    SVECTOR pos[12];
+    s16 unk60;
+    s16 pad62;
     s32 size[12];
     s32 stretch[12];
     s16 stretchSpeed[12];
@@ -38,10 +38,10 @@ typedef struct {
     s16 unk124[12];
     s16 rise[12];
     u8 type[12];
-} ExplosionParticles;
+} Explosion;
 
 void explosionTask(void) {
-    ExplosionParticles *d = (ExplosionParticles *)gCurTask->vals;
+    Explosion *d = (Explosion *)gCurTask->vals;
     SVECTOR unused;
     s16 sxy[2];
     POLY_FT4 *p;
@@ -65,9 +65,9 @@ void explosionTask(void) {
     while (i--) {
         if (d->life[i] != 0) {
             d->life[i]--;
-            gOtz = RotTransPers(&d->p[i], (s32 *)sxy, &gGteP, &gGteFlag) - 0x200;
+            gOtz = RotTransPers(&d->pos[i], (s32 *)sxy, &gGteP, &gGteFlag) - 0x200;
             if (!(gGteFlag & ~0x1FFF) && gOtz >= 0x20 && gOtz <= 0x1770 && sxy[1] >= -100 && sxy[1] <= 300 && sxy[0] >= -160 && sxy[0] <= 480) {
-                d->p[i].vy += d->rise[i];
+                d->pos[i].vy += d->rise[i];
                 done = 0;
                 if (d->stretchSpeed[i] > 0) {
                     d->stretch[i] += d->stretchSpeed[i];
@@ -135,21 +135,6 @@ void explosionTask(void) {
         removeCurrentTask();
     }
 }
-
-typedef struct {
-    SVECTOR pos[12];
-    s16 unk60;
-    s16 pad62;
-    s32 size[12];
-    s32 stretch[12];
-    s16 stretchSpeed[12];
-    s16 angle[12];
-    s16 spin[12];
-    s16 life[12];
-    s16 unk124[12];
-    s16 rise[12];
-    u8 type[12];
-} Explosion;
 
 extern void explosionTask();
 

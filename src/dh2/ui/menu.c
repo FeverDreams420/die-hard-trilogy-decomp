@@ -1339,27 +1339,13 @@ void drawThreatArrow(LockArrow *o) {
     drawFlatMeshGradient(D_801F9A90, sxy.vx, sxy.vy, &r, ((gFrameCount * 8) & 0xFF) | 0x100, gColorWhite, gColorRed, 1);
 }
 
-typedef struct {
-    s16 x, y, z, w;
-} ThreatPoint;
-
-/* Threats as some functions read it: field types differ from Threats. */
-typedef struct {
-    u8 pad0[8];
-    ThreatPoint points[16];
-    s16 count;
-    s16 dists[19];
-    s32 lockedId;
-    s32 ids[1];
-} ThreatList;
-
 extern s32 gCrosshairMesh;
 extern u8 D_800B63F8[];
 
-void addThreat(SVECTOR *pos, s32 b, s32 c, s32 d, s16 id, ActorRoute *src) {
+void addThreat(SVECTOR *pos, s32 b, s32 c, s32 d, s16 id, struct Task *src) {
     SVECTOR unused;
     DVECTOR sxy;
-    ThreatList *p;
+    Threats *p;
     s32 size;
 
     SetRotMatrix(&gViewMatrix);
@@ -1367,7 +1353,7 @@ void addThreat(SVECTOR *pos, s32 b, s32 c, s32 d, s16 id, ActorRoute *src) {
     if (gTaskPtrs[22] == NULL) {
         return;
     }
-    p = (ThreatList *)gTaskPtrs[22]->vals;
+    p = (Threats *)gTaskPtrs[22]->vals;
     if (id == -1) {
         p->lockedId = -2;
     }
@@ -1385,11 +1371,11 @@ void addThreat(SVECTOR *pos, s32 b, s32 c, s32 d, s16 id, ActorRoute *src) {
             if (sxy.vx >= -0x9F && sxy.vx < 0x320) {
                 drawFlatMeshGradient(gCrosshairMesh, sxy.vx, sxy.vy, &gZeroVec, size, gColorBlue, D_800B63F8, gOtz);
             }
-            (p->points + p->count)->x = pos->vx;
-            (p->points + p->count)->y = pos->vy;
-            (p->points + p->count)->z = pos->vz;
+            (p->points + p->count)->vx = pos->vx;
+            (p->points + p->count)->vy = pos->vy;
+            (p->points + p->count)->vz = pos->vz;
             p->dists[p->count] = id;
-            p->ids[p->count] = src->unk20;
+            p->ids[p->count] = src->id;
             p->count++;
         }
     }

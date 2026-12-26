@@ -46,7 +46,7 @@ void removeTasksByFlags(s16 mask);
 void collideCarWalls(Car *p);
 extern s16 gCarDamage;
 void collideCarGround(Car *p);
-void saveCarCorners(CarCorners *p);
+void saveCarCorners(Car *p);
 void slideOnSlope(Car *p);
 
 extern u8 D_80091E20[];
@@ -307,7 +307,7 @@ typedef struct {
 } CarModel;
 
 void dentCar(s16 idx) {
-    CarWallHit *p = (CarWallHit *)gCurTask->vals;
+    Car *p = (Car *)gCurTask->vals;
     SVECTOR rot;
     SVECTOR dirs[4] = { { -1, 0, 1 }, { -1, 0, -1 }, { 1, 0, -1 }, { 1, 0, 1 } };
     s16 dx = dirs[idx].vx;
@@ -714,7 +714,7 @@ void carTask(void) {
         updateSuspension();
         updateBodyRoll();
         slideOnSlope(p);
-        saveCarCorners((CarCorners *)p);
+        saveCarCorners(p);
     }
 }
 
