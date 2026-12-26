@@ -4751,10 +4751,6 @@ s32 *func_80031FBC(s32 *src, ModelFace *f, s32 tex) {
     return (s32 *)func_80024F60((s32)verts);
 }
 
-// NON_MATCHING: register choice, 14 instructions
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_800321A8);
-#else
 s32 *func_800321A8(s32 *src, ModelFace *f, s32 tex) {
     Model *dst;
     ModelSrcFace *sf;
@@ -4817,9 +4813,9 @@ s32 *func_800321A8(s32 *src, ModelFace *f, s32 tex) {
         verts++;
         sv++;
     }
-    return (s32 *)func_80024F60((s32)verts);
+    verts = (SVECTOR *)func_80024F60((s32)verts);
+    return (s32 *)verts;
 }
-#endif
 
 SVECTOR *func_8003239C(s32 *src, s32 *dst) {
     Model *m;
