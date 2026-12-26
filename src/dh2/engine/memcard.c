@@ -313,7 +313,7 @@ void func_80071778(Unk80071778 *obj) {
     func_8003DDA0();
 }
 
-// NON_MATCHING: register choice and argument order, 10 instructions
+// NON_MATCHING: order of two argument loads in the save call
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh2/nonmatchings/engine/memcard", func_800717CC);
 #else
@@ -327,9 +327,10 @@ long func_80071B54(s16 chan);
 void func_800717CC(s32 menu, s16 mode) {
     s16 card0;
     s16 card1;
-    s16 port;
-    s16 slot;
-    s16 ok;
+    u16 port;
+    s32 slot;
+    s32 n;
+    s32 ok;
 
     if (D_800B6B70 == 4) {
         D_800B70B8 = 2;
@@ -353,9 +354,11 @@ void func_800717CC(s32 menu, s16 mode) {
         func_800710B4();
         ((Unk80071778 *)menu)->unk1C = (s32)D_80097FD8;
     } else {
-        port = card0 ? 0 : 0x10;
-        slot = port;
-        if ((s16)func_80071B54(port) == 0) {
+        n = card0 ? 0 : 0x10;
+        port = n;
+        slot = n;
+        ok = func_80071B54(port);
+        if ((s16)ok == 0) {
             func_800710B4();
             ((Unk80071778 *)menu)->unk1C = (s32)D_800981AC;
         } else if (D_800B6EB8 == 0 && (s16)func_800716D8(port) != 0) {
