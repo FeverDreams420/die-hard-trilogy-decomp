@@ -5476,10 +5476,6 @@ void func_8002BFF4(Unk8002BFF4_Model *src, Unk8002BFF4_Model *dst) {
     }
 }
 
-// NON_MATCHING: register choice, 12 instructions
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_8002C118);
-#else
 extern struct Task *D_801F80BC;
 typedef struct {
     u8 pad0[8];
@@ -5524,7 +5520,6 @@ void func_8002C234(s16 a, void *p);
 void func_8002C118(void) {
     Unk8002C118 *p = (Unk8002C118 *)D_800B604C->vals;
     Unk800B659C *pl;
-    s16 ang;
 
     pl = (Unk800B659C *)D_801F80BC->vals;
     p->unk194 = D_800B604C->args[0];
@@ -5532,13 +5527,13 @@ void func_8002C118(void) {
     p->unk38 = 0;
     p->unk3A = 0;
     p->unk16A = 0;
-    p->unk158 = 1;
-    D_800B60EC = 0;
-    D_800B5E7C = 1;
     D_800B5E6C = 0x400;
+    D_800B5E7C = 1;
+    D_800B60EC = 0;
     D_800B5ECC = 0x3C;
+    p->unk158 = 1;
     D_800B659C = pl;
-    p->unk22 = ang = D_801984F4[0].unk0;
+    p->unk22 = D_801984F4[0].unk0;
     func_8003F57C();
     func_8006B48C(0x16, p->unk28);
     func_8002C234(2, p);
@@ -5552,7 +5547,6 @@ void func_8002C118(void) {
     func_8002B5A8();
     D_800B604C->func = func_8002B5A8;
 }
-#endif
 
 typedef struct {
     u8 pad0[8];
