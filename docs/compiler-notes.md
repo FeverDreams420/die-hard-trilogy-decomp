@@ -352,7 +352,7 @@ Patterns that turned a near-miss into a match. Each names the DH1 function where
 | An 8-byte `lwl`/`lwr` copy from a rodata label that disassembles as the string `"d"` | A local `SVECTOR pos = {100, 0, 0};` (0x64 is `'d'`; DH2 0x80075E28, DH3 0x80075270). A `char` array initializer emits `memset` instead |
 | A countdown loop the compiler turns into a pointer compare (`bne a3,t0` against the end address) | `for (i = N; i != -1; i--)`; `i >= 0` keeps the counter and branches with `bgez` (DH2 0x800462F0, DH3 0x80027744) |
 | `p->x = p->x + dx` comes out as `addu v0,v0,t2` but the original has `addu v0,t2,v0` | Write `dx + p->x` (DH2 0x800462F0) |
-| A 16-bit copy loaded with `lh` and stored with `sh` from an address 2 past an `s32` global | Read the upper half: `D_80169FE4 = gScore >> 16;` (DH2 0x80070CFC). A plain `s16` copy always loads with `lhu` |
+| A 16-bit copy loaded with `lh` and stored with `sh` from an address 2 past an `s32` global | Read the upper half: `gProgressScoreHi = gScore >> 16;` (DH2 0x80070CFC). A plain `s16` copy always loads with `lhu` |
 | `lhu` + `sll`/`sra` for an index read once, and stores after a call kept in source order | `volatile u16` index, `volatile` destinations (DH2 0x80024274). `(s16)` of a plain `u16` folds into `lh` |
 | The next pointer stored back after `AddPrim` is computed before the `jal` | `AddPrim(ot, p++); G = p;` (DH2 0x80075900, 0x80041064) |
 | A field read once through `arr[i].f` and again through a pointer to the same element | Keep both forms: first test `gVoices[v].state`, later `p->state` with `p = &gVoices[v]`; CSE doesn't merge them (DH2 0x80065CB0) |

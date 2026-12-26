@@ -351,7 +351,7 @@ extern Color4 D_800B6774;
 extern s16 gTextOt;
 extern s16 gTextLeftAlign;
 extern u8 gColorBlack[];
-extern char D_800B6384[];
+extern char gTextEnglish[];
 extern s16 drawText(s32 x, s32 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
 void drawTextSemi(s16 x, s16 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
 
@@ -410,14 +410,14 @@ s32 drawMenu(t, shadow)
             gTextLeftAlign = page->unkC;
             drawText(x, y, getText(page->items[i].text), sx, sy, l0.c, l1.c);
             gTextLeftAlign = page->unkC;
-            drawText(0x128, y, getText(D_800B6384), sx, sy, l0.c, l1.c);
+            drawText(0x128, y, getText(gTextEnglish), sx, sy, l0.c, l1.c);
             if (shadow) {
                 gTextOt = 2;
                 gTextLeftAlign = page->unkC;
                 drawTextSemi(x + 6, y + 3, getText(page->items[i].text), sx, sy, gColorBlack, gColorBlack);
                 gTextOt = 2;
                 gTextLeftAlign = page->unkC;
-                drawTextSemi(0x128, y + 3, getText(D_800B6384), sx, sy, gColorBlack, gColorBlack);
+                drawTextSemi(0x128, y + 3, getText(gTextEnglish), sx, sy, gColorBlack, gColorBlack);
             }
         } else if (page->items[i].type == -1) {
             sx = gSinTable[t->scale] * page->sx >> 12;
@@ -543,8 +543,8 @@ typedef struct {
 } Unk8006D80C;
 
 extern s16 gMenuPad;
-extern char D_800937D8[];
-extern char D_800937F8[];
+extern char gTextUseLeftAndRightTo[];
+extern char gTextPressXToSelect[];
 extern u8 gColorBlack[];
 void drawTextSemi(s16 x, s16 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
 
@@ -585,11 +585,11 @@ s16 c;
     }
     if (show) {
         if (item->unk4 <= 0) {
-            drawText(0x100, y, getText(D_800937D8), 0x600, 0x300, gColorPeach, gColorDarkRed);
-            drawTextSemi(0x106, y + 3, getText(D_800937D8), 0x600, 0x300, gColorBlack, gColorBlack);
+            drawText(0x100, y, getText(gTextUseLeftAndRightTo), 0x600, 0x300, gColorPeach, gColorDarkRed);
+            drawTextSemi(0x106, y + 3, getText(gTextUseLeftAndRightTo), 0x600, 0x300, gColorBlack, gColorBlack);
         } else {
-            drawText(0x100, y, getText(D_800937F8), 0x600, 0x300, gColorPeach, gColorDarkRed);
-            drawTextSemi(0x106, y + 3, getText(D_800937F8), 0x600, 0x300, gColorBlack, gColorBlack);
+            drawText(0x100, y, getText(gTextPressXToSelect), 0x600, 0x300, gColorPeach, gColorDarkRed);
+            drawTextSemi(0x106, y + 3, getText(gTextPressXToSelect), 0x600, 0x300, gColorBlack, gColorBlack);
         }
     }
     if (item->unk4 == 0 || item->unk4 == -2) {

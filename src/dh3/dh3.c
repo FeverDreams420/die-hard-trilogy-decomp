@@ -2300,9 +2300,9 @@ SVECTOR gSlopeAccel = {0, 0, 0, 0};
 
 INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5590);
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B55A0);
+INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gTextN);
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B55A4);
+INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gTextBonuses);
 
 INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B55AC);
 
@@ -2334,13 +2334,13 @@ INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5628);
 
 INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5630);
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5638);
+INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gTextBonus);
 
 INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5640);
 
 INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5648);
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5650);
+INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gTextTime);
 
 INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5658);
 
@@ -2354,9 +2354,9 @@ INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5674);
 
 INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B567C);
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5684);
+INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gTextNewCar);
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B568C);
+INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gTextLoading);
 
 INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gTrafficLightA);
 
@@ -2917,7 +2917,7 @@ void startQuit(void) {
 }
 
 extern RECT D_800B5570;
-extern char D_800B568C[];
+extern char gTextLoading[];
 
 extern void stopMovie(void);
 extern void StopPAD(void);
@@ -2948,7 +2948,7 @@ void quitTask(void) {
             startNextExe(1);
         }
     } else {
-        drawText(160, 120, getText(D_800B568C), 0x800, 0x400, gColorWhite, gColorBlue);
+        drawText(160, 120, getText(gTextLoading), 0x800, 0x400, gColorWhite, gColorBlue);
     }
 }
 
@@ -2994,7 +2994,7 @@ void loadingScreenTask(void) {
     flipFrame();
     tickDispDelay();
     updateVoices();
-    drawText(160, 120, getText(D_800B568C), 0x800, 0x400, gColorWhite, gColorRed);
+    drawText(160, 120, getText(gTextLoading), 0x800, 0x400, gColorWhite, gColorRed);
     drawNumber(160, 160, 100 - gLoadProgressShown / 10, 0x800, 0x400, gColorWhite, gColorRed);
     gLoadProgressShown = stepTowards(gLoadProgressShown, 1000, 2);
     if (gLoadProgressShown < gLoadProgress * 10) {
@@ -3765,7 +3765,7 @@ INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009188C);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80091898);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_800918A4);
+INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gTextTimeCar);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_800918B0);
 
@@ -3805,11 +3805,11 @@ INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_800919A4);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_800919B8);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_800919C4);
+INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gTextPressIToSetCentre);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_800919DC);
+INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gTextThenTwistToCalibrate);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_800919F4);
+INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gTextUseLeftAndRightTo);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80091A14);
 
@@ -3821,17 +3821,17 @@ INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gTextDieHardTrilogy);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gTextWithAVengeance);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80091A70);
+INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gTextPressStartToPlay);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80091A84);
+INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gTextLastChance);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gTextLivesLeft);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80091AA0);
+INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gTextYippieKiYay);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80091AB0);
+INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gTextChooseYourVillains);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80091AC8);
+INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gTextHardestScores);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gTextSafetyMargin);
 
@@ -3839,13 +3839,13 @@ INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gTextCitizensSaved);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gTextCarDamage);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80091B14);
+INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gTextPressStartToSkip);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80091B28);
+INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gTextGameCompletion);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80091B38);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80091B48);
+INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gTextLevelCompletion);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gTextGameOver);
 
@@ -3853,11 +3853,11 @@ INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80091B68);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80091B74);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80091B80);
+INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gTextHeliCam);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80091B8C);
+INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gTextBombCar);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80091B98);
+INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gTextSimonGruber);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gZeroVec32);
 
@@ -3917,11 +3917,11 @@ INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_800923E0);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_800923E8);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_800923F0);
+INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gSkyVerts);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gPosedAnims);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80092408);
+INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gSteamQuad);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80092428);
 
@@ -3959,17 +3959,17 @@ INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gBones1);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gBones2);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80092C88);
+INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gBones4);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80092DF4);
+INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gBones5);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80092F60);
+INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gBones6);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80093024);
+INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gBones7);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gBones3);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009315C);
+INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gBodyBones);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gPauseMenu);
 

@@ -35,7 +35,7 @@ typedef struct {
     s16 unk6C;
 } Unk8006995C;
 
-extern char D_80091B80[];
+extern char gTextHeliCam[];
 extern s16 drawText(s32 x, s32 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
 extern char *getText(char *);
 void updateMapView(void);
@@ -56,7 +56,7 @@ void heliIntroTask(void) {
     if (gSaveData->usRelease != 0) {
         y = 0xD0;
     }
-    drawText(200, y, getText(D_80091B80), 0x708, 0x320, gColorGreen, gColorGreen);
+    drawText(200, y, getText(gTextHeliCam), 0x708, 0x320, gColorGreen, gColorGreen);
     c = (Unk8006995C_Cam *)gTaskPtrs1[9]->vals;
     c->unkB0 = 0x1000;
     c->unk80 += gFrameStep * 2;

@@ -534,7 +534,7 @@ typedef struct {
 
 extern Color4 D_800B5988;
 extern Color4 D_800B598C;
-extern char D_800B5638[];
+extern char gTextBonus[];
 
 void drawBonus(Unk80064F68 *p) {
     Color4 top1 = D_800B5988;
@@ -542,7 +542,7 @@ void drawBonus(Unk80064F68 *p) {
     Color4 top2 = D_800B5970;
     Color4 bottom2 = D_800B5974;
 
-    drawText(90, 190, getText(D_800B5638), 0xC00, 1280, top1.c, bottom1.c);
+    drawText(90, 190, getText(gTextBonus), 0xC00, 1280, top1.c, bottom1.c);
     drawNumber(228, 188, p->value, 0xC00, 1280, top2.c, bottom2.c);
 }
 
@@ -582,11 +582,11 @@ void setBonus(Unk8005F8F0 *obj) {
     }
 }
 
-extern char D_80091B14[];
+extern char gTextPressStartToSkip[];
 
 void drawSkipHelp(void) {
     if (gFrameCount & 8) {
-        drawText(160, 211, getText(D_80091B14), 0x320, 0x12C, gColorRed, gColorWhite);
+        drawText(160, 211, getText(gTextPressStartToSkip), 0x320, 0x12C, gColorRed, gColorWhite);
     }
 }
 
@@ -628,9 +628,9 @@ extern Color4 D_800B5990;
 extern Color4 D_800B5994;
 extern Color4 D_800B5998;
 extern char D_800B599C[];
-extern char D_80091B28[];
-extern char D_80091B48[];
-extern char D_800B55A4[];
+extern char gTextGameCompletion[];
+extern char gTextLevelCompletion[];
+extern char gTextBonuses[];
 
 void resultsTask(void) {
     Unk80065178 *p = (Unk80065178 *)gCurTask->vals;
@@ -670,8 +670,8 @@ void resultsTask(void) {
             c5.c[0] = lerp12(200, c5.c[0], s);
             c5.c[1] = lerp12(0, c5.c[1], s);
             c5.c[2] = lerp12(0, c5.c[2], s);
-            drawText(0xA0, 0x44, getText(D_80091B28), 0x600, 1000, c3.c, c2.c);
-            drawText(0xA0, 0x78, getText(D_800B55A4), 0x1400, 0x960, c4.c, c5.c);
+            drawText(0xA0, 0x44, getText(gTextGameCompletion), 0x600, 1000, c3.c, c2.c);
+            drawText(0xA0, 0x78, getText(gTextBonuses), 0x1400, 0x960, c4.c, c5.c);
         } else if (gEndReason == 0) {
             s = gSinTable[((p->timer << 4) + 0x400) & 0xFFF];
             s = abs(s);
@@ -683,8 +683,8 @@ void resultsTask(void) {
             c5.c[0] = lerp12(200, c5.c[0], s);
             c5.c[1] = lerp12(0, c5.c[1], s);
             c5.c[2] = lerp12(0, c5.c[2], s);
-            drawText(0xA0, 0x44, getText(D_80091B48), 0x600, 1000, c3.c, c2.c);
-            drawText(0xA0, 0x78, getText(D_800B55A4), 0x1400, 0x960, c4.c, c5.c);
+            drawText(0xA0, 0x44, getText(gTextLevelCompletion), 0x600, 1000, c3.c, c2.c);
+            drawText(0xA0, 0x78, getText(gTextBonuses), 0x1400, 0x960, c4.c, c5.c);
         } else if (gOptions->unk1A != 0) {
             drawText(0xA0, 0x78, D_800B599C, 0x753, 0x7D0, c0.c, c1.c);
         } else {

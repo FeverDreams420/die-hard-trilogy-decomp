@@ -20,7 +20,7 @@ void clampBackdropPoint(DVECTOR *p) {
     }
 }
 
-extern SVECTOR D_800939F4[];
+extern SVECTOR gBackdropVerts[];
 
 void drawBackdrop(void) {
     POLY_G4 *p;
@@ -35,7 +35,7 @@ void drawBackdrop(void) {
     PushMatrix();
     setViewRotation(&gTempPos, &gTempMatrix);
     do {
-        ApplyMatrix(&gTempMatrix, &D_800939F4[i], &gTempVec);
+        ApplyMatrix(&gTempMatrix, &gBackdropVerts[i], &gTempVec);
         v[i].vx = gTempVec.vx;
         v[i].vy = gTempVec.vy;
         v[i].vz = gTempVec.vz;
@@ -67,4 +67,4 @@ void drawBackdrop(void) {
     gNextPrim = p;
 }
 
-INCLUDE_DATA("asm/dh3/nonmatchings/gfx/backdrop", D_800939F4);
+INCLUDE_DATA("asm/dh3/nonmatchings/gfx/backdrop", gBackdropVerts);

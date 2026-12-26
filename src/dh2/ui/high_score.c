@@ -190,7 +190,7 @@ typedef struct {
     Unk800676BC_Face faces[1];
 } Unk800676BC_Mesh;
 
-extern SVECTOR D_8009749C[];
+extern SVECTOR gLetterVerts[];
 extern u8 D_800B6718[];
 extern u8 D_800B671C[];
 extern u8 D_800B6720[];
@@ -236,7 +236,7 @@ void drawHeldLetter(pos, arg1, arg2, arg3, arg4)
     SetRotMatrix(&gTempMatrix);
     TransMatrix(&gTempMatrix, &gTempVec);
     SetTransMatrix(&gTempMatrix);
-    if (RotNclip3(&D_8009749C[0], &D_8009749C[1], &D_8009749C[2], (s32 *)&gTempPos, (s32 *)&gTempPos,
+    if (RotNclip3(&gLetterVerts[0], &gLetterVerts[1], &gLetterVerts[2], (s32 *)&gTempPos, (s32 *)&gTempPos,
                   (s32 *)&gTempPos, &gGteP, &gGteP, &gGteFlag) > 0) {
         return;
     }
@@ -590,13 +590,13 @@ typedef struct {
 
 extern SVECTOR D_800B6750;
 extern char D_800B6758[];
-extern char D_80093694[];
-extern char D_800938FC[];
-extern char D_80093A04[];
+extern char gTextUseSecondControllerToEnter[];
+extern char gTextYippieKiYay[];
+extern char gTextChooseYourVillains[];
 extern struct Task *volatile gNameEntryTask;
 extern s16 gMenuPad;
 extern s16 gLastDeathSound;
-extern s16 D_8009748C[];
+extern s16 gLevelEndSpeech[];
 void highScoreInitTask(void);
 void createFallingLetter(s32 a, s16 b);
 s16 readMenuPad(void);
@@ -625,7 +625,7 @@ void nameEntryTask(void) {
     selAngle = 0;
     sel = -1;
     if (d->unk2F6 == 0 && (gPadTypes == 4 || gPadTypes == 2)) {
-        drawText(0x100, 0xD2, getText(D_80093694), 0x400, 0x200, gColorRed, gColorWhite);
+        drawText(0x100, 0xD2, getText(gTextUseSecondControllerToEnter), 0x400, 0x200, gColorRed, gColorWhite);
     }
     if (((volatile s32 *)&gPadHeld)[gMenuPad] != 0) {
         d->unk2F6 = -1;
@@ -672,7 +672,7 @@ void nameEntryTask(void) {
         }
     }
     if (d->state == 1) {
-        drawText(0x100, 0x78, getText(D_800938FC), 0xBB8, 0x708, gColorWhite, gColorRed);
+        drawText(0x100, 0x78, getText(gTextYippieKiYay), 0xBB8, 0x708, gColorWhite, gColorRed);
         if (d->introTimer-- < 0) {
             d->state = 0;
             setAnim(&d->letterAnim.anim, 0x19, 0, 0, 8);
@@ -689,7 +689,7 @@ void nameEntryTask(void) {
             }
         }
     } else {
-        drawText(0x100, 0x1E, getText(D_80093A04), 0xBB8, 0x400, gColorWhite, gColorRed);
+        drawText(0x100, 0x1E, getText(gTextChooseYourVillains), 0xBB8, 0x400, gColorWhite, gColorRed);
         drawNumber(0x100, 0x3C, d->timer / 90, 0x800, 0x400, gColorRed, gColorDarkRed);
     }
     advanceAnim(&d->letterAnim.anim);
@@ -806,7 +806,7 @@ void nameEntryTask(void) {
     }
     if ((gMaskCircle & gPadPressed[gMenuPad]) || (gMaskTriangle & gPadPressed[gMenuPad]) || (gMaskSquare & gPadPressed[gMenuPad])) {
         if (d->length != 0) {
-            playSpeech(D_8009748C[gLoadedLevel]);
+            playSpeech(gLevelEndSpeech[gLoadedLevel]);
             n = --d->length;
             createLeavingLetter(d->name[n], d->picked[n].dist, d->picked[n].angle);
         }
@@ -1101,7 +1101,7 @@ typedef struct {
 } Unk80069DC4;
 
 extern RECT D_800B6760;
-extern char D_800939F4[];
+extern char gTextHardestScores[];
 extern volatile s32 gPadMapped[];
 extern s32 gPad2Mapped;
 
@@ -1148,7 +1148,7 @@ void highScoreTask(void) {
         d->walkerTimer = 2;
         d->walkersLeft--;
     }
-    drawText(0x100, 0x18, getText(D_800939F4), 0xBB8, 0x578, gColorPeach, gColorRed);
+    drawText(0x100, 0x18, getText(gTextHardestScores), 0xBB8, 0x578, gColorPeach, gColorRed);
     drawScores(t, d->slide);
     d->slide = stepTowards(d->slide, 0, 0x40);
     setOrbitCamera(d->camAngle, d->camHeight);
@@ -1334,6 +1334,6 @@ void highScoreInitTask(void) {
     highScoreTask();
 }
 
-INCLUDE_DATA("asm/dh2/nonmatchings/ui/high_score", D_8009748C);
+INCLUDE_DATA("asm/dh2/nonmatchings/ui/high_score", gLevelEndSpeech);
 
-INCLUDE_DATA("asm/dh2/nonmatchings/ui/high_score", D_8009749C);
+INCLUDE_DATA("asm/dh2/nonmatchings/ui/high_score", gLetterVerts);

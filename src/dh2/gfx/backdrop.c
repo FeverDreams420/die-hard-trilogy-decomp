@@ -7,7 +7,7 @@
 #include "dh2/gfx/backdrop.h"
 #include "dh2/gfx/matrix.h"
 
-extern SVECTOR D_80096F48[4];
+extern SVECTOR gBackdropVerts[4];
 extern SVECTOR gSkyQuad[2];
 
 void clampBackdropPoint(DVECTOR *p) {
@@ -26,7 +26,7 @@ void clampBackdropPoint(DVECTOR *p) {
     }
 }
 
-extern SVECTOR D_80096F48[];
+extern SVECTOR gBackdropVerts[];
 
 void drawBackdrop(void) {
     SVECTOR v[4];
@@ -43,7 +43,7 @@ void drawBackdrop(void) {
     setViewRotation(&gTempPos, &gTempMatrix);
     i = 3;
     do {
-        ApplyMatrix(&gTempMatrix, &D_80096F48[i], &gTempVec);
+        ApplyMatrix(&gTempMatrix, &gBackdropVerts[i], &gTempVec);
         v[i].vx = gTempVec.vx;
         v[i].vy = gTempVec.vy;
         v[i].vz = gTempVec.vz;
@@ -140,6 +140,6 @@ void skyTask(void) {
     }
 }
 
-INCLUDE_DATA("asm/dh2/nonmatchings/gfx/backdrop", D_80096F48);
+INCLUDE_DATA("asm/dh2/nonmatchings/gfx/backdrop", gBackdropVerts);
 
 INCLUDE_DATA("asm/dh2/nonmatchings/gfx/backdrop", gSkyQuad);

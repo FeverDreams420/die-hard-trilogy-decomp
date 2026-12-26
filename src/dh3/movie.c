@@ -8,7 +8,7 @@
 #include "task.h"
 #include "dh3/engine/exe_load.h"
 
-INCLUDE_DATA("asm/dh3/nonmatchings/movie", D_8009DC7C);
+INCLUDE_DATA("asm/dh3/nonmatchings/movie", gMovieInfo);
 
 INCLUDE_SDATA("asm/dh3/nonmatchings/movie", D_800B5A8C);
 
@@ -310,7 +310,7 @@ extern s16 D_800B63A4;
 extern s16 gMoviePlaying;
 extern s16 gMovieFramesLeft;
 extern RECT D_800B5A8C;
-extern Unk8005231C_Info D_8009DC7C[];
+extern Unk8005231C_Info gMovieInfo[];
 extern u32 *sumWords(u32 *a, s32 b);
 extern struct Task *createTask(void (*fn)(), s16 flags, s16 size);
 extern s32 decodeMovieFrame(Unk800527E8 *dec);
@@ -339,7 +339,7 @@ void playMovie(s16 id, u32 *image) {
         LoadImage(&rect, image);
         DrawSync(0);
     }
-    movie->info = &D_8009DC7C[id];
+    movie->info = &gMovieInfo[id];
     movie->firstSlice = 1;
     movie->started = 0;
     movie->width = 0;

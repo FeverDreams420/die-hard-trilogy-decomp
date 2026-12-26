@@ -589,7 +589,7 @@ INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", gScreenCenterY);
 
 INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", gActorCount);
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", D_800B6C00);
+INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", gTitleTimer);
 
 INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", gLoadProgress);
 

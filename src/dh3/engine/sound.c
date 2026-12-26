@@ -242,21 +242,21 @@ void updatePlayerVoice(s16 voice) {
     setVoiceVolume(l, r, voice);
 }
 
-extern s16 D_800B59A8[];
-extern s16 D_800B59B0[];
+extern s16 gEnginePitchScales[];
+extern s16 gEnginePitchBases[];
 
 s32 scaleEnginePitch(s16 a) {
     s32 v = a;
 
-    v *= D_800B59A8[gEngineKind];
+    v *= gEnginePitchScales[gEngineKind];
     v >>= 12;
-    v += D_800B59B0[gEngineKind];
+    v += gEnginePitchBases[gEngineKind];
     return (s16)v;
 }
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/sound", D_800B59A8);
+INCLUDE_SDATA("asm/dh3/nonmatchings/engine/sound", gEnginePitchScales);
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/sound", D_800B59B0);
+INCLUDE_SDATA("asm/dh3/nonmatchings/engine/sound", gEnginePitchBases);
 
 extern s16 D_800B59A4;
 extern u16 gGearSounds[];
@@ -442,7 +442,7 @@ void voiceFadeOut(s16 voice) {
     }
 }
 
-extern s16 D_800B6C78[];
+extern s16 gCarEngineKinds[];
 extern s16 D_800B59C8[];
 extern s16 D_800B59D0[];
 extern s16 D_800B574C[];
@@ -453,7 +453,7 @@ void engineToneVoice();
 void engineVoice();
 
 void startEngineSounds(void) {
-    gEngineKind = D_800B6C78[gPlayerCar->type] - 1;
+    gEngineKind = gCarEngineKinds[gPlayerCar->type] - 1;
     gEngineOn = 1;
     gEngineVolume = 0xC78;
     gSoundReq.pan = 0x800;

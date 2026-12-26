@@ -1313,8 +1313,8 @@ s16 collideWithCars(s16 id, void *p) {
     }
 }
 
-extern s16 D_800938BC[];
-extern s16 D_800938C4[];
+extern s16 gSpawnOffsetsX[];
+extern s16 gSpawnOffsetsZ[];
 
 u16 getMapCellAt();
 
@@ -1331,8 +1331,8 @@ s16 k;
 
     i = 4;
     while (i--) {
-        tx = x * 2 + D_800938BC[i];
-        tz = z * 2 + D_800938C4[i];
+        tx = x * 2 + gSpawnOffsetsX[i];
+        tz = z * 2 + gSpawnOffsetsZ[i];
         if ((s16)spawnForCell(getMapCellAt(tx, tz), tx, tz, k)) {
             return -1;
         }
@@ -1416,7 +1416,7 @@ u16 getMapCellAtPos(s32 x, s32 z) {
 }
 
 extern s16 gHitAngle;
-extern s16 D_800B6324;
+extern s16 gCarsTouchDist;
 
 s16 carsOverlap(Unk800562F8 *a, Unk800562F8 *b, s32 c) {
     s16 d;
@@ -1455,7 +1455,7 @@ s16 carsOverlap(Unk800562F8 *a, Unk800562F8 *b, s32 c) {
     if (gCarDist < sum) {
         return sum - gCarDist;
     }
-    D_800B6324 = sum;
+    gCarsTouchDist = sum;
     return 0;
 }
 
@@ -4352,9 +4352,9 @@ INCLUDE_DATA("asm/dh3/nonmatchings/game_53BB8", gDirAngles);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/game_53BB8", D_80093894);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/game_53BB8", D_800938BC);
+INCLUDE_DATA("asm/dh3/nonmatchings/game_53BB8", gSpawnOffsetsX);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/game_53BB8", D_800938C4);
+INCLUDE_DATA("asm/dh3/nonmatchings/game_53BB8", gSpawnOffsetsZ);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/game_53BB8", gFlareSpread);
 

@@ -89,7 +89,7 @@ void scoreTask(void) {
 
 extern u16 gMaskSelect;
 extern char D_80086F34[];
-extern char D_80091A84[];
+extern char gTextLastChance[];
 extern char gTextLivesLeft[];
 
 extern char *skipToDigit(char *s);
@@ -116,7 +116,7 @@ void livesTextTask(void) {
             skipToDigit(getText(gTextLivesLeft))[0] = gLives + '0';
             drawText(0xA0, y, getText(gTextLivesLeft), 0x800, 0x400, gColorRed, gColorDarkRed);
         } else {
-            drawText(0xA0, y, getText(D_80091A84), 0x800, 0x400, gColorRed, gColorDarkRed);
+            drawText(0xA0, y, getText(gTextLastChance), 0x800, 0x400, gColorRed, gColorDarkRed);
         }
     }
 }

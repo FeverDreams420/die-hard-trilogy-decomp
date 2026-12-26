@@ -490,7 +490,7 @@ void resetDemoTimer(void) {
 }
 
 extern char gTextDieHardTrilogy[];
-extern char D_80091A70[];
+extern char gTextPressStartToPlay[];
 extern u8 D_800B56E0[];
 
 void drawDemoText(void) {
@@ -509,6 +509,6 @@ void drawDemoText(void) {
     }
     gPadMapped[0] |= gMaskL2;
     if (gFrameCount & 0x10) {
-        drawText(0xA0, 0xD3, getText(D_80091A70), 0x400, 0x200, gColorRed, gColorWhite);
+        drawText(0xA0, 0xD3, getText(gTextPressStartToPlay), 0x400, 0x200, gColorRed, gColorWhite);
     }
 }

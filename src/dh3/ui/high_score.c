@@ -621,8 +621,8 @@ typedef struct {
 
 extern SVECTOR D_800B5940;
 extern char D_800B5948[];
-extern char D_80091AA0[];
-extern char D_80091AB0[];
+extern char gTextYippieKiYay[];
+extern char gTextChooseYourVillains[];
 extern s16 gPadTypes;
 extern s16 gAimPos;
 extern u16 gMaskDown;
@@ -687,7 +687,7 @@ void nameEntryTask(void) {
         }
     }
     if (d->state == 1) {
-        drawText(0xA0, 0x78, getText(D_80091AA0), 0x7D0, 0x708, gColorWhite, gColorRed);
+        drawText(0xA0, 0x78, getText(gTextYippieKiYay), 0x7D0, 0x708, gColorWhite, gColorRed);
         if (d->introTimer-- < 0) {
             d->state = 0;
             setAnim(&d->letterAnim, 0x11, 0, 0, 8);
@@ -699,7 +699,7 @@ void nameEntryTask(void) {
             gCurTask->func = highScoreInitTask;
         }
     } else {
-        drawText(0xA0, 0x1E, getText(D_80091AB0), 0x600, 0x400, gColorWhite, gColorRed);
+        drawText(0xA0, 0x1E, getText(gTextChooseYourVillains), 0x600, 0x400, gColorWhite, gColorRed);
         drawNumber(0xA0, 0x3C, d->timer / 90, 0x800, 0x400, gColorRed, gColorDarkRed);
     }
     advanceAnim(&d->letterAnim);
@@ -1135,7 +1135,7 @@ typedef struct {
     s16 timeout;
 } Unk80063580;
 
-extern char D_80091AC8[];
+extern char gTextHardestScores[];
 extern u8 gColorPeach[];
 
 void drawScores(ScoreTable *t, s16 time);
@@ -1154,7 +1154,7 @@ void highScoreTask(void) {
         d->walkerTimer = 2;
         d->walkersLeft--;
     }
-    drawText(0xA0, 0x18, getText(D_80091AC8), 0x753, 0x578, gColorPeach, gColorRed);
+    drawText(0xA0, 0x18, getText(gTextHardestScores), 0x753, 0x578, gColorPeach, gColorRed);
     drawScores(t, d->slide);
     d->slide = stepTowards(d->slide, 0, 0x40);
     setOrbitCamera(d->camAngle, d->camHeight);

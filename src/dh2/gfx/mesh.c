@@ -402,9 +402,9 @@ typedef struct {
 } MapHdr;
 
 extern FaceGrid gMap;
-extern s16 D_800B6EE0;
-extern s16 D_800B6EE8;
-extern s16 D_800B6EF0;
+extern s16 gMapCentreX;
+extern s16 gMapCentreY;
+extern s16 gMapCentreZ;
 
 void initMap(MapHdr *hdr) {
     MapFace *f;
@@ -469,9 +469,9 @@ void initMap(MapHdr *hdr) {
         }
         v++;
     }
-    D_800B6EE0 = (minX + maxX) / 2;
-    D_800B6EF0 = (minZ + maxZ) / 2;
-    D_800B6EE8 = 0;
+    gMapCentreX = (minX + maxX) / 2;
+    gMapCentreZ = (minZ + maxZ) / 2;
+    gMapCentreY = 0;
     minX = 0;
     minZ = 0;
     i = gMap.nverts;

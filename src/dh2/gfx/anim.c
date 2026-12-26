@@ -202,13 +202,13 @@ void initBones(Unk800348D4 *f) {
 
 extern Unk800348D4 gBones1[];
 extern Unk800348D4 gBones2[];
-extern Unk800348D4 D_80094470[];
+extern Unk800348D4 gBones5[];
 extern Unk800348D4 gBones3[];
-extern Unk800348D4 D_80094304[];
-extern Unk800348D4 D_8009487C[];
-extern Unk800348D4 D_80094710[];
+extern Unk800348D4 gBones4[];
+extern Unk800348D4 gBones7[];
+extern Unk800348D4 gBones6[];
 extern Unk800348D4 gShadowBones[];
-extern Unk800348D4 D_800949E8[];
+extern Unk800348D4 gBones8[];
 
 void initAnimsTask(void);
 
@@ -222,13 +222,13 @@ void initAnims(void) {
         gJoints = (Unk800B7398 *)align4((s32)gJointMem);
         initBones(gBones1);
         initBones(gBones2);
-        initBones(D_80094470);
+        initBones(gBones5);
         initBones(gBones3);
-        initBones(D_80094304);
-        initBones(D_8009487C);
-        initBones(D_80094710);
+        initBones(gBones4);
+        initBones(gBones7);
+        initBones(gBones6);
         initBones(gShadowBones);
-        initBones(D_800949E8);
+        initBones(gBones8);
         n = gAnimFile[0];
         gAnims = (Entry16 *)&gAnimFile[1];
         base = (s32)gAnimFile;
@@ -696,7 +696,7 @@ extern u32 *gBodyOt;
 extern u8 gHeadFrames[];
 extern u8 gHeadMirror[];
 extern SVECTOR D_80094B74[4];
-extern Unk80035A18_Bone *D_80094B94[];
+extern Unk80035A18_Bone *gBodyBones[];
 extern SVECTOR gAnimFrameVerts[];
 extern SVECTOR gBlendJoints[];
 extern VECTOR gHandPos2;
@@ -904,7 +904,7 @@ Unk80035A18_Anim *anim;
     center.vy = gScreenHeight >> 1;
     sn = gSinTable[(rot->vy + 0x400) & 0xFFF];
     cs = gSinTable[(rot->vy + 0x800) & 0xFFF];
-    bone = D_80094B94[anim->body];
+    bone = gBodyBones[anim->body];
     shift = 16;
     if (gOptions->unkE != 0) {
         bone = (Unk80035A18_Bone *)gBones2;

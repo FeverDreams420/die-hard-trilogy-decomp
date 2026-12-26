@@ -36,17 +36,17 @@ void copyToPlayerSave(void) {
     } while (i-- != 0);
 }
 
-extern u8 D_80169FDD;
-extern u8 D_80169FDE;
-extern s16 D_80169FE2;
-extern s16 D_80169FE4;
+extern u8 gProgressHealth;
+extern u8 gProgressLevel;
+extern s16 gProgressScoreLo;
+extern s16 gProgressScoreHi;
 
 void storeProgress(void) {
     copyToPlayerSave();
-    D_80169FDD = gHealth;
-    D_80169FE2 = gScore;
-    D_80169FE4 = gScore >> 16;
-    D_80169FDE = gLoadedLevel;
+    gProgressHealth = gHealth;
+    gProgressScoreLo = gScore;
+    gProgressScoreHi = gScore >> 16;
+    gProgressLevel = gLoadedLevel;
     gProgressPercent = gLoadedLevel * 100 / 8;
 }
 
@@ -184,7 +184,7 @@ typedef struct {
 
 extern McHeader gCardHeader;
 extern McData gCardData;
-extern McTitle D_80097DC4;
+extern McTitle gCardTitle;
 extern McClut gSaveClut;
 extern McIcon gSaveIcon0;
 extern McIcon gSaveIcon1;
@@ -204,7 +204,7 @@ s32 writeCardFile(s32 arg0, u8 *data, s32 size, s32 arg3) {
     } else {
         gCardHeader.type = 0x11;
     }
-    gCardHeader.title = D_80097DC4;
+    gCardHeader.title = gCardTitle;
     gCardHeader.clut = gSaveClut;
     gCardHeader.icon[0] = gSaveIcon0;
     gCardHeader.icon[1] = gSaveIcon1;
@@ -505,7 +505,7 @@ INCLUDE_DATA("asm/dh2/nonmatchings/engine/memcard", gSaveIcon2);
 
 INCLUDE_DATA("asm/dh2/nonmatchings/engine/memcard", gSaveClut);
 
-INCLUDE_DATA("asm/dh2/nonmatchings/engine/memcard", D_80097DC4);
+INCLUDE_DATA("asm/dh2/nonmatchings/engine/memcard", gCardTitle);
 
 INCLUDE_DATA("asm/dh2/nonmatchings/engine/memcard", D_80097E04);
 

@@ -506,9 +506,9 @@ void removeCurrentTask(void) {
 
 INCLUDE_DATA("asm/dh2/nonmatchings/engine/system", gSinTable);
 
-INCLUDE_DATA("asm/dh2/nonmatchings/engine/system", D_8009A2E4);
+INCLUDE_DATA("asm/dh2/nonmatchings/engine/system", gBootTexture);
 
-INCLUDE_DATA("asm/dh2/nonmatchings/engine/system", D_8009B344);
+INCLUDE_DATA("asm/dh2/nonmatchings/engine/system", gBootCluts);
 
 void removeTasksByFlags(s16 mask) {
     struct Task *cur = gCurTask;
@@ -585,7 +585,7 @@ extern s16 D_800B6CA8;
 extern s16 D_800B6BC0;
 extern s32 gTaskCount;
 extern u16 D_800B6C88;
-extern struct Task *D_800B6FA0;
+extern struct Task *gLastRunTask;
 
 void runTasks(void) {
     initTasks();
@@ -596,7 +596,7 @@ void runTasks(void) {
         gTaskCount++;
         D_800B6C88++;
         gCurTask->func();
-        D_800B6FA0 = gCurTask;
+        gLastRunTask = gCurTask;
         gCurTask = gCurTask->next;
     }
 }
@@ -804,8 +804,8 @@ extern void InitPAD(u8 *bufA, s32 lenA, u8 *bufB, s32 lenB);
 
 extern s16 gPadReadCount;
 extern s16 D_800B7240;
-extern u32 D_8009A2E4[];
-extern u32 D_8009B344[][8];
+extern u32 gBootTexture[];
+extern u32 gBootCluts[][8];
 
 void bootTask(void) {
     RECT rect;
@@ -831,11 +831,11 @@ void bootTask(void) {
     initTitleTextures();
     DrawSync(0);
     VSync(0);
-    LoadTPage(D_8009A2E4, 0, 0, 0x280, 0, 0x100, 0x100);
+    LoadTPage(gBootTexture, 0, 0, 0x280, 0, 0x100, 0x100);
     do {
         DrawSync(0);
         VSync(0);
-        LoadClut(D_8009B344[i], 0x2C0, i);
+        LoadClut(gBootCluts[i], 0x2C0, i);
         i++;
     } while (i < 7);
     DrawSync(0);

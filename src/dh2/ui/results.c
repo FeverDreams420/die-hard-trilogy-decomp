@@ -478,7 +478,7 @@ void drawPercentLeaving(Unk80063ACC *p) {
     }
 }
 
-extern char D_800B6374[];
+extern char gTextBonus[];
 
 void drawBonus(Unk80063ACC *p) {
     Color4 top1 = D_800B6704;
@@ -486,7 +486,7 @@ void drawBonus(Unk80063ACC *p) {
     Color4 top2 = D_800B66E4;
     Color4 bottom2 = D_800B66E8;
 
-    drawText(80, 190, getText(D_800B6374), 0xC00, 1280, top1.c, bottom1.c);
+    drawText(80, 190, getText(gTextBonus), 0xC00, 1280, top1.c, bottom1.c);
     drawNumber(240, 188, p->bonus, 0xC00, 1280, top2.c, bottom2.c);
 }
 
@@ -525,9 +525,9 @@ void drawSkipHelp(void) {
 extern Color4 D_800B670C;
 extern Color4 D_800B6710;
 extern Color4 D_800B6714;
-extern char D_800939B4[];
-extern char D_800939C4[];
-extern char D_800B6278[];
+extern char gTextGameCompletion[];
+extern char gTextLevelCompletion[];
+extern char gTextBonuses[];
 
 void resultsTask(void) {
     Unk80063ACC *p = (Unk80063ACC *)gCurTask->vals;
@@ -571,8 +571,8 @@ void resultsTask(void) {
             c5.c[0] = lerp12(200, c5.c[0], s);
             c5.c[1] = lerp12(0, c5.c[1], s);
             c5.c[2] = lerp12(0, c5.c[2], s);
-            drawText(0xA0, 0x44, getText(D_800939B4), 0x600, 1000, c3.c, c2.c);
-            drawText(0xA0, 0x78, getText(D_800B6278), 0x1400, 0x960, c4.c, c5.c);
+            drawText(0xA0, 0x44, getText(gTextGameCompletion), 0x600, 1000, c3.c, c2.c);
+            drawText(0xA0, 0x78, getText(gTextBonuses), 0x1400, 0x960, c4.c, c5.c);
         } else if (gEndReason == 0) {
             s = gSinTable[((p->timer << 4) + 0x400) & 0xFFF];
             s = abs(s);
@@ -584,8 +584,8 @@ void resultsTask(void) {
             c5.c[0] = lerp12(200, c5.c[0], s);
             c5.c[1] = lerp12(0, c5.c[1], s);
             c5.c[2] = lerp12(0, c5.c[2], s);
-            drawText(0xA0, 0x44, getText(D_800939C4), 0x600, 1000, c3.c, c2.c);
-            drawText(0xA0, 0x78, getText(D_800B6278), 0x1400, 0x960, c4.c, c5.c);
+            drawText(0xA0, 0x44, getText(gTextLevelCompletion), 0x600, 1000, c3.c, c2.c);
+            drawText(0xA0, 0x78, getText(gTextBonuses), 0x1400, 0x960, c4.c, c5.c);
         } else {
             drawText(0xA0, 0x78, getText(gTextGameOver), 0x800, 0x7D0, c0.c, c1.c);
         }

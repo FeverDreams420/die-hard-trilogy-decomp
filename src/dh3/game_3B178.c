@@ -303,7 +303,7 @@ typedef struct {
 
 extern u8 gSkyBottomColor[];
 extern u8 gSkyTopColor[];
-extern SVECTOR D_800923F0[];
+extern SVECTOR gSkyVerts[];
 extern s16 gHorizonY;
 
 void drawSkyGradient(void) {
@@ -324,7 +324,7 @@ void drawSkyGradient(void) {
     i = 1;
     first = 0;
     do {
-        ApplyMatrix(&gTempMatrix, &D_800923F0[i + first], &gTempVec);
+        ApplyMatrix(&gTempMatrix, &gSkyVerts[i + first], &gTempVec);
         d->v[i].vx = gTempVec.vx;
         d->v[i].vy = gTempVec.vy;
         d->v[i].vz = gTempVec.vz;
@@ -1008,8 +1008,8 @@ typedef struct {
     u8 unk4;
 } Unk8003D688_Src;
 
-extern u16 D_800B851A[];
-extern u16 D_800B851C;
+extern u16 gMapOriginX[];
+extern u16 gMapOriginZ;
 extern u16 D_800B8526;
 extern s32 gRandSeed;
 extern Unk8003D688_Cell *D_800B5D7C;
@@ -1022,9 +1022,9 @@ void createRoadCitizen(s32 x, s32 z, Unk8003D688_Src *src) {
     s32 f;
 
     f = (u16)gRandSeed & 0x1FF;
-    gx = ((x - D_800B851A[0]) << 9) + f;
-    gz = ((z - D_800B851C) << 9) + f;
-    if ((D_800B5D7C[(gx >> 8) + (D_800B851A[0] << 1) + D_800B8526 * ((gz >> 8) + (D_800B851C << 1))].unk8 & 0xF000) == 0x1000) {
+    gx = ((x - gMapOriginX[0]) << 9) + f;
+    gz = ((z - gMapOriginZ) << 9) + f;
+    if ((D_800B5D7C[(gx >> 8) + (gMapOriginX[0] << 1) + D_800B8526 * ((gz >> 8) + (gMapOriginZ << 1))].unk8 & 0xF000) == 0x1000) {
         t = (struct Task *)createTask(citizenInitTask, 0x31, 0xD0);
         if (t != NULL) {
             o = (Unk8003D688_Obj *)t->vals;
@@ -2246,9 +2246,9 @@ extern CVECTOR D_800B5818;
 extern char D_800B581C[];
 extern char D_800B5824[];
 extern char D_80086CAC[];
-extern char D_80091B8C[];
-extern char D_800918A4[];
-extern char D_80091B98[];
+extern char gTextBombCar[];
+extern char gTextTimeCar[];
+extern char gTextSimonGruber[];
 
 void drawEnemyBar(s16 value, s16 max, s32 unused, s16 kind) {
     CVECTOR bottom = D_800B5814;
@@ -2271,13 +2271,13 @@ void drawEnemyBar(s16 value, s16 max, s32 unused, s16 kind) {
         }
     } else {
         if (kind == 1) {
-            drawText(0xA0, y - 12, getText(D_80091B8C), 0x600, 0x200, (u8 *)&top, (u8 *)&bottom);
+            drawText(0xA0, y - 12, getText(gTextBombCar), 0x600, 0x200, (u8 *)&top, (u8 *)&bottom);
         }
         if (kind == 2) {
-            drawText(0xA0, y - 12, getText(D_800918A4), 0x600, 0x200, (u8 *)&top, (u8 *)&bottom);
+            drawText(0xA0, y - 12, getText(gTextTimeCar), 0x600, 0x200, (u8 *)&top, (u8 *)&bottom);
         }
         if (kind == 10) {
-            drawText(0xA0, y - 12, getText(D_80091B98), 0x600, 0x200, (u8 *)&top, (u8 *)&bottom);
+            drawText(0xA0, y - 12, getText(gTextSimonGruber), 0x600, 0x200, (u8 *)&top, (u8 *)&bottom);
         }
     }
     p = (Unk80040534 *)gNextPrim;
@@ -2451,7 +2451,7 @@ extern s16 gSafetyLeft;
 extern s16 gCitizenTotal;
 extern s16 gStage;
 extern u8 D_800B56F0[];
-extern char D_800B5650[];
+extern char gTextTime[];
 void createShockwave(s16 a, s16 b, VECTOR *pos);
 void createDebris(VECTOR *pos);
 void createTimePickup(s32 x, s32 z, s32 c, s16 d);
@@ -2607,7 +2607,7 @@ void enemyCarTask(void) {
             w = p->sizeX / gDrawOtz;
             drawFlatMeshGradient(gMarkerModel, gProjectedXy[0], gProjectedXy[1], &rot, w, D_800B56E8, gColorWhite);
             gTextOt = n;
-            drawText(gProjectedXy[0], gProjectedXy[1], getText(D_800B5650), w * 4000 >> 12, w * 2400 >> 12, D_800B56E8, gColorWhite);
+            drawText(gProjectedXy[0], gProjectedXy[1], getText(gTextTime), w * 4000 >> 12, w * 2400 >> 12, D_800B56E8, gColorWhite);
         } else if (p->enemyKind == 1) {
             w = p->sizeX / gDrawOtz;
             drawFlatMeshGradient(gMarkerModel, gProjectedXy[0], gProjectedXy[1], &rot, w, gColorBlue, gColorBlue);
@@ -3143,7 +3143,7 @@ typedef struct {
     u16 tex;
 } Unk80042D10;
 
-extern SVECTOR D_80092408[];
+extern SVECTOR gSteamQuad[];
 
 void steamVentTask(void) {
     s16 sxy[2];
@@ -3170,7 +3170,7 @@ void steamVentTask(void) {
     SetRotMatrix(&gViewMatrix);
     TransMatrix(&gViewMatrix, &gTempVec);
     SetTransMatrix(&gViewMatrix);
-    RotTransPers4(&D_80092408[0], &D_80092408[1], &D_80092408[2], &D_80092408[3], &gNextRawFT4->xy0, &gNextRawFT4->xy1, &gNextRawFT4->xy2, &gNextRawFT4->xy3, &gGteP, &gGteFlag);
+    RotTransPers4(&gSteamQuad[0], &gSteamQuad[1], &gSteamQuad[2], &gSteamQuad[3], &gNextRawFT4->xy0, &gNextRawFT4->xy1, &gNextRawFT4->xy2, &gNextRawFT4->xy3, &gGteP, &gGteFlag);
     tex = (u16 *)((u8 *)gTexInfo + d->tex);
     *(u32 *)&gNextRawFT4->uv0 = *(u32 *)tex;
     *(u32 *)&gNextRawFT4->uv1 = *(u32 *)(tex + 2);
@@ -4048,7 +4048,7 @@ typedef struct {
     s32 unk24;
 } Unk80044E80_B;
 
-extern char D_800B5650[];
+extern char gTextTime[];
 
 void timePickupTask(void) {
     SVECTOR rot;
@@ -4084,7 +4084,7 @@ void timePickupTask(void) {
         }
         if (gDrawView != 7) {
             gTextOt = gDrawOtz >> 3;
-            drawText(gProjectedXy[0], gProjectedXy[1], getText(D_800B5650), s * 125 >> 7, s * 75 >> 7, D_800B56E8, gColorWhite);
+            drawText(gProjectedXy[0], gProjectedXy[1], getText(gTextTime), s * 125 >> 7, s * 75 >> 7, D_800B56E8, gColorWhite);
             gTextOt = gDrawOtz >> 3;
             drawFlatMeshGradient(gMarkerModel, gProjectedXy[0], gProjectedXy[1], &rot, s, D_800B56E8, gColorWhite);
         }
@@ -4985,7 +4985,7 @@ typedef struct {
     s16 unkEE;
 } Unk800472C4;
 
-extern void *D_801FAB60;
+extern void *gRadarMesh;
 extern void *gArrowMesh;
 extern u16 gPlayerCameraYaw;
 extern u8 D_800B56FC[];
@@ -4998,7 +4998,7 @@ extern u8 gSkyTopColor[];
 extern char D_80092474[][2];
 extern char D_800B585C[];
 extern char D_800B5864[];
-extern char D_800B55A0[];
+extern char gTextN[];
 extern s16 gArrowX;
 extern s16 gArrowY;
 extern s16 gArrowSize;
@@ -5055,7 +5055,7 @@ void drawRadar(void) {
     rot.vy = 0x800;
     gTextOt = 2;
     rot.vz = -gPlayerCameraYaw;
-    drawFlatMeshGradient(D_801FAB60, gArrowX, gArrowY, &rot, gArrowSize, D_800B56E8, gColorWhite);
+    drawFlatMeshGradient(gRadarMesh, gArrowX, gArrowY, &rot, gArrowSize, D_800B56E8, gColorWhite);
     if (gDebugView != 0) {
         i = 4;
         do {
@@ -5069,7 +5069,7 @@ void drawRadar(void) {
         gTextOt = 2;
         x = (gSinTable[rot.vz & 0xFFF] * 5 >> 9) + gArrowX;
         y = (gSinTable[(rot.vz + 0x400) & 0xFFF] * 5 >> 9) + gArrowY;
-        drawText(x, y, getText(D_800B55A0), 0x600, 0x200, D_800B56FC, gColorDarkRed);
+        drawText(x, y, getText(gTextN), 0x600, 0x200, D_800B56FC, gColorDarkRed);
     }
     gTextOt = 2;
     rot.vz = gPlayerCameraYaw;

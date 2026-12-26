@@ -105,7 +105,7 @@ void startWinMovie(void) {
     playMovie(3, gLevelMem);
 }
 
-extern s32 D_800B6C00;
+extern s32 gTitleTimer;
 
 void titleTask(void) {
     RECT r = D_800B678C;
@@ -128,7 +128,7 @@ void titleTask(void) {
         initPads();
         if (gGameMode == 3) {
             gPlayTime = 0;
-            D_800B6C00 = 0x4650;
+            gTitleTimer = 0x4650;
             D_800B6AD8++;
         }
         if (gMovieImage != NULL && (s16)isMovieImageIntact() == 0) {
@@ -219,14 +219,14 @@ void loseMovieTask(void) {
     }
 }
 
-extern char D_800939E4[];
+extern char gTextGameCompleted[];
 
 void winMovieTask(void) {
     RECT unused = D_800B678C;
 
     setScreenWidth(0x140);
     tickDispDelay();
-    drawText(0xA0, 0x78, getText(D_800939E4), 0x800, 0x400, gColorRed, gColorDarkRed);
+    drawText(0xA0, 0x78, getText(gTextGameCompleted), 0x800, 0x400, gColorRed, gColorDarkRed);
     if (gMoviePlaying == 0) {
         if (gMovieImage != NULL && (s16)isMovieImageIntact() == 0) {
             gLoadedLevel = -1;

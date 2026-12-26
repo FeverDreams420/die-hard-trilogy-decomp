@@ -206,12 +206,12 @@ void initBones(Unk80048360 *f) {
 }
 
 extern u8 gJointMem[];
-extern Unk80048360 D_80092C88;
+extern Unk80048360 gBones4;
 extern Unk80048360 gBones2;
-extern Unk80048360 D_80092DF4;
+extern Unk80048360 gBones5;
 extern Unk80048360 gBones3;
-extern Unk80048360 D_80093024;
-extern Unk80048360 D_80092F60;
+extern Unk80048360 gBones7;
+extern Unk80048360 gBones6;
 extern Unk80048360 gBones1;
 
 void initAnimsTask();
@@ -224,12 +224,12 @@ void initAnims(void) {
     if (gJointsReady == 0) {
         gJointsReady = -1;
         gJoints = align4((s32)gJointMem);
-        initBones(&D_80092C88);
+        initBones(&gBones4);
         initBones(&gBones2);
-        initBones(&D_80092DF4);
+        initBones(&gBones5);
         initBones(&gBones3);
-        initBones(&D_80093024);
-        initBones(&D_80092F60);
+        initBones(&gBones7);
+        initBones(&gBones6);
         initBones(&gBones1);
         n = gAnimFile[0];
         gAnims = (Entry16 *)&gAnimFile[1];
@@ -550,7 +550,7 @@ extern SVECTOR gModelRot;
 extern s16 gDrawOtz;
 extern s16 gDrawStep;
 extern s16 gPigeonTexs[];
-extern Unk80048E70_Bone *D_8009315C[];
+extern Unk80048E70_Bone *gBodyBones[];
 extern SVECTOR gBlendJoints[];
 extern u32 D_8019211C;
 
@@ -768,7 +768,7 @@ s16 drawCharacter(VECTOR *pos, SVECTOR *rot, int fade, int unused, Unk80048E70_A
                 bone = (Unk80048E70_Bone *)&gBones3;
             }
         } else {
-            bone = D_8009315C[anim->body];
+            bone = gBodyBones[anim->body];
         }
         gOtz = 3;
         if (gOptions->unk1A != 0) {

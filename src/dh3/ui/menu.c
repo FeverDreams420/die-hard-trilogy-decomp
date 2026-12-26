@@ -577,9 +577,9 @@ typedef struct {
 
 extern u16 gMaskDown;
 extern u16 gMaskTriangle;
-extern u8 D_800919C4[];
-extern u8 D_800919DC[];
-extern u8 D_800919F4[];
+extern u8 gTextPressIToSetCentre[];
+extern u8 gTextThenTwistToCalibrate[];
+extern u8 gTextUseLeftAndRightTo[];
 extern u8 gColorPeach[];
 extern u8 gColorBlack[];
 
@@ -622,13 +622,13 @@ s32 c;
     if (a != 0) {
         if (item->kind == -2) {
             if (gPlayTime & 0x40) {
-                drawText(0xA0, y + 4, getText(D_800919C4), 0x500, 0x300, gColorPeach, gColorDarkRed);
+                drawText(0xA0, y + 4, getText(gTextPressIToSetCentre), 0x500, 0x300, gColorPeach, gColorDarkRed);
             } else {
-                drawText(0xA0, y + 4, getText(D_800919DC), 0x500, 0x300, gColorPeach, gColorDarkRed);
+                drawText(0xA0, y + 4, getText(gTextThenTwistToCalibrate), 0x500, 0x300, gColorPeach, gColorDarkRed);
             }
         } else if (item->kind <= 0) {
-            drawText(0xA0, y + 4, getText(D_800919F4), 0x400, 0x300, gColorPeach, gColorDarkRed);
-            drawTextSemi(0xA6, y + 7, getText(D_800919F4), 0x400, 0x300, gColorBlack, gColorBlack);
+            drawText(0xA0, y + 4, getText(gTextUseLeftAndRightTo), 0x400, 0x300, gColorPeach, gColorDarkRed);
+            drawTextSemi(0xA6, y + 7, getText(gTextUseLeftAndRightTo), 0x400, 0x300, gColorBlack, gColorBlack);
         } else {
             drawText(0xA0, y + 4, getText(getStartText()), 0x600, 0x300, gColorPeach, gColorDarkRed);
             drawTextSemi(0xA6, y + 7, getText(getStartText()), 0x600, 0x300, gColorBlack, gColorBlack);

@@ -559,10 +559,10 @@ typedef struct {
 } SaveHeader;
 
 extern SaveFile gCardFileHeader;
-extern u8 D_800971B0[];
-extern u8 D_800971D0[];
-extern u8 D_80097250[];
-extern u8 D_800972D0[];
+extern u8 gCardClut[];
+extern u8 gCardIcon2[];
+extern u8 gCardIcon3[];
+extern u8 gCardIcon1[];
 
 s32 saveCardFile(char *name, u8 *data, s32 size, s16 slot) {
     char path[128];
@@ -589,10 +589,10 @@ s32 saveCardFile(char *name, u8 *data, s32 size, s16 slot) {
     f->type = 0x13;
     strcpy(f->title, "DH2 LEV ");
     strcat(f->title, name);
-    memcpy(f->clut, D_800971B0, 32);
-    memcpy(f->icon[0], D_800972D0, 128);
-    memcpy(f->icon[1], D_800971D0, 128);
-    memcpy(f->icon[2], D_80097250, 128);
+    memcpy(f->clut, gCardClut, 32);
+    memcpy(f->icon[0], gCardIcon1, 128);
+    memcpy(f->icon[1], gCardIcon2, 128);
+    memcpy(f->icon[2], gCardIcon3, 128);
     printf("Length %d\n", size + 0x300);
     len = size + 0x300;
     len = len / 0x2000 * 0x2000;
@@ -1583,13 +1583,13 @@ s32 isFirePressed(void) {
     return 0;
 }
 
-INCLUDE_DATA("asm/dh2/nonmatchings/game_5E250", D_800971B0);
+INCLUDE_DATA("asm/dh2/nonmatchings/game_5E250", gCardClut);
 
-INCLUDE_DATA("asm/dh2/nonmatchings/game_5E250", D_800971D0);
+INCLUDE_DATA("asm/dh2/nonmatchings/game_5E250", gCardIcon2);
 
-INCLUDE_DATA("asm/dh2/nonmatchings/game_5E250", D_80097250);
+INCLUDE_DATA("asm/dh2/nonmatchings/game_5E250", gCardIcon3);
 
-INCLUDE_DATA("asm/dh2/nonmatchings/game_5E250", D_800972D0);
+INCLUDE_DATA("asm/dh2/nonmatchings/game_5E250", gCardIcon1);
 
 INCLUDE_DATA("asm/dh2/nonmatchings/game_5E250", gCardPorts);
 

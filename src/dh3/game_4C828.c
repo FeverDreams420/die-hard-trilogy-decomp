@@ -128,7 +128,7 @@ s16 updateWalkers(void) {
     return -(p->progress == 0x1000);
 }
 
-extern u8 D_800B5684[];
+extern u8 gTextNewCar[];
 
 void drawSwapText(VECTOR *pos) {
     u8 col[4];
@@ -152,7 +152,7 @@ void drawSwapText(VECTOR *pos) {
         s = 0x100000 / gOtz;
         h = (s * abs(gSinTable[(gFrameCount * 32 + 0x400) & 0xFFF])) >> 12;
         gTextOt = gOtz >> 3;
-        drawText(sxy[0], sxy[1], getText(D_800B5684), h, s / 2, gColorWhite, col);
+        drawText(sxy[0], sxy[1], getText(gTextNewCar), h, s / 2, gColorWhite, col);
     }
 }
 
@@ -524,12 +524,12 @@ void setSpawnerObj(s16 i, s32 v) {
     }
 }
 
-extern u8 *D_800B8530;
+extern u8 *gMapObjs;
 
 void releaseMapObj(s32 arg) {
     u8 *p = (u8 *)arg;
 
-    if (p != NULL && ((u32)p & 3) == 0 && p >= D_800B8530 && p <= D_800B8530 + 0x38E00) {
+    if (p != NULL && ((u32)p & 3) == 0 && p >= gMapObjs && p <= gMapObjs + 0x38E00) {
         p[4] = 0xFF;
     }
 }

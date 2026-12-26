@@ -33,8 +33,8 @@
 #include "dh2/ui/results.h"
 #include "dh2/ui/text.h"
 
-extern char D_80093874[];
-extern char D_80093888[];
+extern char gTextDieHardTrilogy[];
+extern char gTextPressStartToPlay[];
 extern u16 gHeartFrames[];
 extern u8 D_800B63EC[];
 extern u8 gFallAnims[];
@@ -1464,7 +1464,7 @@ typedef struct {
     s16 reloadZoom;
 } Unk80049F28_Obj;
 
-extern char D_800B6314[];
+extern char gTextReload[];
 
 void drawReloadText(Unk80049F28_Obj *o) {
     Color4 c1;
@@ -1480,7 +1480,7 @@ void drawReloadText(Unk80049F28_Obj *o) {
     c2.c[1] = lerp12(0xFF, 0, s);
     c2.c[2] = lerp12(0xFF, 0, s);
     k = ABS(gSinTable[o->reloadZoom & 0xFFF] * 1500) >> 12;
-    drawText(0x100, 0x78, getText(D_800B6314), 0xFA0, k, c1.c, c2.c);
+    drawText(0x100, 0x78, getText(gTextReload), 0xFA0, k, c1.c, c2.c);
     o->reloadZoom = stepTowards(o->reloadZoom, 0, gFrameStep * 48);
 }
 
@@ -2182,8 +2182,8 @@ typedef struct {
     u16 shieldOn;
 } Unk8004BA84;
 
-extern char D_800B631C[];
-extern char D_800B6324[];
+extern char gTextSafe[];
+extern char gTextShield[];
 int abs(int);
 
 void drawPlayerMessage(Unk8004BA84 *p) {
@@ -2210,9 +2210,9 @@ void drawPlayerMessage(Unk8004BA84 *p) {
         h = 600;
     }
     if (p->shieldOn == 0) {
-        drawTextSemi(0x100, y, getText(D_800B631C), w, h, a, b);
+        drawTextSemi(0x100, y, getText(gTextSafe), w, h, a, b);
     } else {
-        drawTextSemi(0x100, y, getText(D_800B6324), w, h, gColorPeach, gColorRed);
+        drawTextSemi(0x100, y, getText(gTextShield), w, h, gColorPeach, gColorRed);
     }
     p->unk384 = stepTowards(p->unk384, 4000, gFrameStep * 2000);
     t = abs(gSinTable[(p->shieldTimer * 32 + 0x400) & 0xFFF]);
@@ -2717,13 +2717,13 @@ void demoTask(void) {
     SetGeomScreen(p->unk34);
     saveCamera();
     if (gFrameCount & 0x100) {
-        drawText(0x100, 0x78, getText(D_80093874), 3000, 0x5E8, D_800B63EC, gColorDarkRed);
+        drawText(0x100, 0x78, getText(gTextDieHardTrilogy), 3000, 0x5E8, D_800B63EC, gColorDarkRed);
     } else {
         drawText(0x100, 0x5A, getText(gTextDieHard2), 0x1044, 0x800, gColorDarkRed, gColorRed);
         drawText(0x100, 0x96, getText(gTextDieHarder), 0x1405, 0x400, gColorRed, gColorDarkRed);
     }
     if (gFrameCount & 0x10) {
-        drawText(0x100, 0xD3, getText(D_80093888), 0x400, 0x200, gColorRed, gColorWhite);
+        drawText(0x100, 0xD3, getText(gTextPressStartToPlay), 0x400, 0x200, gColorRed, gColorWhite);
     }
     if ((s16)isFirePressed() || isAnyPressed()) {
         gGameMode = 2;
@@ -2834,7 +2834,7 @@ extern s16 gRocketDelay;
 extern s16 D_800B6D40;
 extern s16 gGunShotHeld;
 extern s16 D_800B7080;
-extern u8 D_80096F88[];
+extern u8 gLevelHasMotes[];
 
 void bulletHolesInitTask(void);
 void bloodSplatsInitTask(void);
@@ -2936,7 +2936,7 @@ void initPlayer(void) {
         gSpawns[i].done = 0;
     } while (i--);
     resetMapDamage();
-    if (D_80096F88[gLoadedLevel] != 0) {
+    if (gLevelHasMotes[gLoadedLevel] != 0) {
         createTask(motesInitTask, 3, 0x10A);
     }
     shadeFlatMesh((Unk8005D608 *)gModels[10]);
@@ -8334,7 +8334,7 @@ typedef struct {
     s16 unk14C;
 } Unk80059440;
 
-extern void *D_801F9A68;
+extern void *gGrenadeModel;
 
 void addTrailPoint();
 
@@ -8346,7 +8346,7 @@ void grenadeTask(void) {
         gTempPos.vx = p->pos.vx;
         gTempPos.vz = p->pos.vz;
         gTempPos.vy = p->pos.vy + (p->arc * p->arcHeight >> 12);
-        drawModel(D_801F9A68, &gTempPos, &p->rot, 0);
+        drawModel(gGrenadeModel, &gTempPos, &p->rot, 0);
         addTrailPoint(p, &gTempPos);
         drawTrail((Unk80059394 *)p);
         n = gFrameStep;
@@ -8390,8 +8390,8 @@ typedef struct {
     s16 grenadesOut;
 } Unk800595DC;
 
-extern Unk8002B728_Face *D_800B642C;
-extern s32 D_800B7200;
+extern Unk8002B728_Face *gGrenadeFace;
+extern s32 gGrenadeDist;
 
 void initTrail(Unk8005BF98 *p, s16 v);
 
@@ -8410,7 +8410,7 @@ s32 throwGrenade(void) {
         if (t->target == NULL && t->wallFace == NULL) {
             return 0;
         }
-        D_800B642C = NULL;
+        gGrenadeFace = NULL;
         v = t->target;
         if (v != NULL) {
             pos.vx = v->vx;
@@ -8418,7 +8418,7 @@ s32 throwGrenade(void) {
             pos.vz = v->vz;
         } else {
             f = t->wallFace;
-            D_800B642C = f;
+            gGrenadeFace = f;
             getFaceNormal(f->v[0], f->v[1], f->v[2], &n);
             if (n.vy >= -0xBFF) {
                 getFaceCenter((Unk8004D4A0 *)f, &gTempPos);
@@ -8434,7 +8434,7 @@ s32 throwGrenade(void) {
             showBonusText(0x15);
             return 0;
         }
-        D_800B7200 = d;
+        gGrenadeDist = d;
         task = createTask(grenadeTask, 3, 0x152);
         if (task == NULL) {
             return 0;
@@ -8745,11 +8745,11 @@ typedef struct {
 extern Unk80096A8C gPickupInfo[];
 extern char *gWeaponTexts[];
 extern char *gPickupTexts[];
-extern char D_800B632C[];
-extern char D_800B634C[];
-extern char D_800B6354[];
-extern char D_800B6324[];
-extern char D_80093958[];
+extern char gTextHealth[];
+extern char gTextGrenade[];
+extern char gTextRocket[];
+extern char gTextShield[];
+extern char gTextExplosiveShotGun[];
 extern char D_800B664C[];
 
 char *getPickupText(s16 type) {
@@ -8768,15 +8768,15 @@ char *getPickupText(s16 type) {
         }
         return getText(gPickupTexts[gPickupInfo[type].unk4]);
     case 5:
-        return getText(D_800B632C);
+        return getText(gTextHealth);
     case 3:
-        return getText(D_800B634C);
+        return getText(gTextGrenade);
     case 4:
-        return getText(D_800B6354);
+        return getText(gTextRocket);
     case 6:
-        return getText(D_800B6324);
+        return getText(gTextShield);
     case 7:
-        return getText(D_80093958);
+        return getText(gTextExplosiveShotGun);
     }
     return D_800B664C;
 }
@@ -9929,7 +9929,7 @@ void createBigBlast(Unk8002A35C *pos) {
 
 INCLUDE_DATA("asm/dh2/nonmatchings/game_46C30", gHeartFrames);
 
-INCLUDE_DATA("asm/dh2/nonmatchings/game_46C30", D_80096F88);
+INCLUDE_DATA("asm/dh2/nonmatchings/game_46C30", gLevelHasMotes);
 
 INCLUDE_DATA("asm/dh2/nonmatchings/game_46C30", gNeighbourCells);
 
