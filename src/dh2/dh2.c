@@ -4910,10 +4910,6 @@ void func_800325FC(SVECTOR **v) {
     func_80032584(1, (s32 *)v);
 }
 
-// NON_MATCHING: order of two stores
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh2/nonmatchings/dh2", func_800326FC);
-#else
 typedef struct {
     SVECTOR *v[4];
     u16 shade;
@@ -4961,6 +4957,7 @@ extern s16 D_800B6EF0;
 
 void func_800326FC(MapHdr *hdr) {
     MapFace *f;
+    MapFace *p;
     MapFaceCell *c;
     SVECTOR *v;
     MapFaceCell *vc;
@@ -4984,9 +4981,10 @@ void func_800326FC(MapHdr *hdr) {
     D_800BD62C.nfaces = hdr->nfaces;
     nv = hdr->nverts;
     D_800BD62C.unk0 = 1;
-    D_800BD62C.faces = hdr->faces;
-    f = D_800BD62C.faces;
-    D_800BD62C.cells = (MapFaceCell *)&f[D_800BD62C.nfaces];
+    p = hdr->faces;
+    D_800BD62C.cells = (MapFaceCell *)&p[D_800BD62C.nfaces];
+    D_800BD62C.faces = p;
+    f = p;
     vc = &D_800BD62C.cells[D_800BD62C.w * D_800BD62C.h];
     D_800BD62C.z = D_800BD62C.h >> 1;
     D_800BD62C.width = w << 9;
@@ -5084,7 +5082,6 @@ void func_800326FC(MapHdr *hdr) {
         }
     }
 }
-#endif
 
 void func_80032BAC(SVECTOR **v, SVECTOR *out) {
     s16 ox;
