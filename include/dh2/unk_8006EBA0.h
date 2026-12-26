@@ -10,8 +10,8 @@ typedef struct {
     s16 angles[16];
     s16 innerRadii[16];
     s16 outerRadii[16];
-    s16 unk60[16];
-    s16 unk80[16];
+    s16 innerSpeeds[16];
+    s16 outerSpeeds[16];
     s16 angle;
     s16 spin;
     s16 level;

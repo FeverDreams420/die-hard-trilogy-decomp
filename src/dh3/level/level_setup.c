@@ -284,7 +284,7 @@ void assignBlocksToSwaps(void) {
                     bestk = k;
                 }
             }
-            gMapBlocks[(j & 0x3F) + ((i & 0x7F) << 6)].unk5 = bestk;
+            gMapBlocks[(j & 0x3F) + ((i & 0x7F) << 6)].area = bestk;
         } while (j--);
     } while (i--);
 }
@@ -464,8 +464,8 @@ void func_80050274(void) {
 
 typedef struct {
     u8 pad0[0x20];
-    u16 unk20;
-    u16 unk22;
+    u16 dialSeconds;
+    u16 dialMinutes;
     s32 timeLeft;
 } Unk8005027C;
 
@@ -494,7 +494,7 @@ void nextBomb(void) {
         resumeBombTimer();
     } else {
         resetBombTimer();
-        p->timeLeft = p->unk20 * (p->unk22 << 6);
+        p->timeLeft = p->dialSeconds * (p->dialMinutes << 6);
         resumeBombTimer();
         if (gStageClearPlayed == 0) {
             gStageClearPlayed = -1;
@@ -555,8 +555,8 @@ void restartStage(void) {
 
 typedef struct {
     u8 pad0[0x20];
-    s16 unk20;
-    s16 unk22;
+    s16 dialSeconds;
+    s16 dialMinutes;
     s32 timeLeft;
     u8 pad28[2];
     s16 unk2A;
@@ -576,8 +576,8 @@ void resetBombTimer(void) {
 
     if (gTaskPtrs1[8] != NULL) {
         p = (Unk80050688 *)gTaskPtrs1[8]->vals;
-        p->unk20 = 60;
-        p->unk22 = 16;
+        p->dialSeconds = 60;
+        p->dialMinutes = 16;
         p->timeLeft = gBombTimes[gBombIndex] << 6;
         p->unk2A = -1;
         p->dialSize = 32;
@@ -612,7 +612,7 @@ typedef struct {
     s16 wobble[16];
     s16 wobbleSpeed[16];
     s32 size;
-    s32 unk4C;
+    s32 growth;
     s16 yaw;
     s16 life;
 } Unk80050780;
@@ -638,7 +638,7 @@ void bombFlashInitTask(void) {
     } while (i--);
     p->life = 0x19;
     p->size = 0x2000;
-    p->unk4C = 0x200;
+    p->growth = 0x200;
     gCurTask->func = bombFlashTask;
 }
 
@@ -732,8 +732,8 @@ void bombFlashTask(void) {
     }
     PopMatrix();
     if (gFrameStep != 0) {
-        p->size += p->unk4C;
-        p->unk4C -= 6;
+        p->size += p->growth;
+        p->growth -= 6;
         if (p->life-- == 0) {
             if (createFireWalls() == 0) {
                 p->life = 1;
@@ -854,7 +854,7 @@ void placePlayer(void) {
 }
 
 void loseLife(void) {
-    if (gOptions->unk2 == 0) {
+    if (gOptions->infiniteLives == 0) {
         gLives--;
     }
 }
@@ -878,7 +878,7 @@ void bombTimerTask(void) {
     s32 n;
     s32 sec;
 
-    if (gGameMode == 5 || p->paused != 0 || gOptions->unk4 == 0 || gLoadedLevel == 5) {
+    if (gGameMode == 5 || p->paused != 0 || gOptions->timerOn == 0 || gLoadedLevel == 5) {
         return;
     }
     if (p->timeLeft < 0x780) {

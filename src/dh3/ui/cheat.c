@@ -19,8 +19,8 @@ INCLUDE_SDATA("asm/dh3/nonmatchings/ui/cheat", D_800B5A10);
 extern s16 D_800936DC;
 
 void cheatSecretLevel(void) {
-    gOptions->unk1A = gOptions->unk1A == 0;
-    if (gOptions->unk1A) {
+    gOptions->secretLevel = gOptions->secretLevel == 0;
+    if (gOptions->secretLevel) {
         gLoadedLevel = -1;
         gLevel = D_800936DC;
         removeCurrentTask();
@@ -29,14 +29,14 @@ void cheatSecretLevel(void) {
 }
 
 void cheatClouds(void) {
-    if (gOptions->unk18 == 0) {
+    if (gOptions->clouds == 0) {
         createPlainTask(cloudsTask, 0);
     }
-    gOptions->unk18 = gOptions->unk18 == 0;
+    gOptions->clouds = gOptions->clouds == 0;
 }
 
 void func_8006E3B0(void) {
-    gOptions->unk14 = gOptions->unk14 == 0;
+    gOptions->jumpCheat = gOptions->jumpCheat == 0;
 }
 
 void func_8006E3D0(void) {
@@ -44,7 +44,7 @@ void func_8006E3D0(void) {
 }
 
 void cheatDice(void) {
-    if (gOptions->unk16 == 0) {
+    if (gOptions->dice == 0) {
         gTaskArgs[0] = 0x20;
         gTaskArgs[1] = 4;
         gTaskArgs[2] = 5;
@@ -54,7 +54,7 @@ void cheatDice(void) {
         gTaskArgs[2] = 6;
         createPlainTask(hangingDiceInitTask, 0x20);
     }
-    gOptions->unk16 = !gOptions->unk16;
+    gOptions->dice = !gOptions->dice;
 }
 
 void cheatSinkCity(void) {
@@ -62,19 +62,19 @@ void cheatSinkCity(void) {
 }
 
 void cheatExtraView(void) {
-    gOptions->unkC = 1;
+    gOptions->extraView = 1;
 }
 
 void cheatSkyFlyers(void) {
-    gOptions->unk12 = gOptions->unk12 == 0;
+    gOptions->skyFlyers = gOptions->skyFlyers == 0;
 }
 
 void cheatInfiniteLives(void) {
-    gOptions->unk2 = gOptions->unk2 == 0;
+    gOptions->infiniteLives = gOptions->infiniteLives == 0;
 }
 
 void cheatBigSprites(void) {
-    gOptions->unkA = gOptions->unkA == 0;
+    gOptions->bigSprites = gOptions->bigSprites == 0;
 }
 
 void cheatRandomScale(void) {
@@ -92,7 +92,7 @@ void cheatDebugView(void) {
 }
 
 void func_8006E5B0(void) {
-    gOptions->unkE = gOptions->unkE == 0;
+    gOptions->altSprites = gOptions->altSprites == 0;
 }
 
 void cheatFlatTextures(void) {

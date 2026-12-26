@@ -8,21 +8,21 @@
 #include "psyq/libgte.h"
 
 typedef struct {
-    s16 unk0;
-    s16 unk2;
-    s16 unk4;
-    s16 unk6;
-    s16 unk8;
-    s16 unkA;
-    s16 unkC;
-    s16 unkE;
-    s16 unk10;
-    s16 unk12;
-    s16 unk14;
-    s16 unk16;
-    s16 unk18;
-    s16 unk1A;
-    s16 unk1C;
+    s16 view;
+    s16 infiniteLives;
+    s16 timerOn;
+    s16 detail;
+    s16 pedalMin;
+    s16 bigSprites;
+    s16 extraView;
+    s16 altSprites;
+    s16 pedalMax;
+    s16 skyFlyers;
+    s16 jumpCheat;
+    s16 dice;
+    s16 clouds;
+    s16 secretLevel;
+    s16 pedalCentre;
 } Unk800B61A4;
 
 typedef struct {
@@ -33,7 +33,7 @@ typedef struct {
     u8 pad3A[0xA];
     s16 step;
     u8 pad46[0x10];
-    s16 unk56;
+    s16 cameraHeight;
     u8 pad58[0xC];
 } Unk80092480;
 
@@ -42,7 +42,7 @@ typedef struct {
     s16 h1;
     s16 h2;
     s16 h3;
-    s16 unk8;
+    s16 flags;
 } Unk800B62C4_Cell;
 
 typedef struct {
@@ -53,14 +53,14 @@ typedef struct {
 typedef struct {
     Unk800B62C4_Block *block;
     u8 pad4;
-    u8 unk5;
-    u8 unk6;
+    u8 area;
+    u8 id;
     u8 pad7;
 } Unk800B62C4;
 
 typedef struct {
     u8 pad[0x14];
-    s32 unk14;
+    s32 drawFunc;
     s32 unk18;
 } Unk80021854_Prim;
 
@@ -87,9 +87,9 @@ typedef struct {
     u16 rotY;
     s16 rotZ;
     u8 pad26[2];
-    u8 unk28[4];
-    s32 unk2C;
-    s32 unk30;
+    u8 sizeX[4];
+    s32 sizeY;
+    s32 sizeZ;
     u8 pad34[0x1C];
     VECTOR posFx;
     s16 speed;
@@ -117,7 +117,7 @@ typedef struct {
 typedef struct {
     u8 maps[8][0x2F0];
     s16 currentPlayer;
-    s16 unk1782;
+    s16 textStyle;
     s16 musicVolume;
     s16 soundVolume;
     s16 gore;
@@ -178,11 +178,11 @@ typedef struct {
 } Unk80024150;
 
 typedef struct {
-    s16 unk0;
-    s16 unk2;
-    s16 unk4;
-    s16 unk6;
-    void (*unk8)(void);
+    s16 dispBuffer;
+    s16 drawEnv;
+    s16 scale;
+    s16 view;
+    void (*callback)(void);
 } Unk800B5F34;
 
 typedef struct {
@@ -291,7 +291,7 @@ typedef struct {
 
 typedef struct {
     u8 pad0[0x10];
-    VECTOR unk10;
+    VECTOR pos;
     s16 pad20;
     s16 rotY;
     u8 pad24[0x2C];
@@ -305,7 +305,7 @@ typedef struct {
     u8 pad150[0xA];
     s16 path;
     s16 pathPoint;
-    s16 unk15E;
+    s16 wallHits;
     u8 pad160[0xA];
     s16 slowing;
     s16 pad16C;
@@ -317,17 +317,17 @@ typedef struct {
     s16 swayZ;
     s16 swayZSpeed;
     u8 pad1AA[0x22];
-    s16 unk1CC;
+    s16 sinkTime;
 } Unk80040450;
 
 typedef struct {
     u8 pad0[4];
-    u8 unk4;
+    u8 hasSpawner;
 } Unk8005C1BC_Src;
 
 typedef struct {
     u8 pad0[4];
-    u8 unk4;
+    u8 hasSpawner;
 } Unk800451B4Src;
 
 typedef struct {
@@ -339,14 +339,14 @@ typedef struct {
     u8 pad0[8];
     s16 model;
     u8 padA[2];
-    s16 unkC;
+    s16 lookAhead;
     s16 state;
     VECTOR pos;
-    s16 unk20;
-    s16 unk22;
-    s16 unk24;
+    s16 rotX;
+    s16 rotY;
+    s16 rotZ;
     u8 pad26[2];
-    u8 unk28[0x10];
+    u8 size[0x10];
     s16 localVelX;
     u8 pad3A[2];
     s16 localVelZ;
@@ -354,7 +354,7 @@ typedef struct {
     s16 offscreenTime;
     u8 pad72[6];
     VECTOR start;
-    s16 unk88;
+    s16 wobbleTime;
     u8 pad8A[0xE];
     u8 *obj;
 } Unk800462E4;
@@ -378,7 +378,7 @@ typedef struct {
     s16 blendStep;
     u16 noBlend;
     u8 pad1E[0xA];
-    s16 unk28;
+    s16 size;
     u8 limbWidth;
 } Unk80048B74;
 
@@ -408,7 +408,7 @@ typedef struct {
     void *menu;
     s16 fade[6];
     s16 state[6];
-    s16 unk38;
+    s16 pedalPos;
     s16 pad3A;
     s16 unk3C;
     s16 pad3E;
@@ -417,8 +417,8 @@ typedef struct {
 
 typedef struct {
     u8 pad0[0xE];
-    s16 unkE;
-    u8 unk10[0xB2];
+    s16 state;
+    u8 pos[0xB2];
     s16 crashDelay;
 } Unk800570A8;
 
@@ -434,7 +434,7 @@ typedef struct {
     SVECTOR *v[4];
     u8 pad10[2];
     u16 pad12;
-    s32 unk14;
+    s32 drawFunc;
     s32 unk18;
 } Unk8005F7EC_Prim;
 
@@ -461,7 +461,7 @@ typedef struct {
     SVECTOR *v[4];
     u16 tex;
     u16 flags;
-    s32 unk14;
+    s32 drawFunc;
     s32 unk18;
 } Unk8003A440_Face;
 
@@ -513,7 +513,7 @@ typedef struct {
     SVECTOR tilt;
     VECTOR prevCorners[4];
     u8 padF4[0x6A];
-    s16 unk15E;
+    s16 wallHits;
 } Unk80026D44;
 
 typedef struct {
@@ -540,13 +540,13 @@ typedef struct {
     u8 pad114[0x38];
     s16 airTime;
     u8 pad14E[0x10];
-    s16 unk15E;
+    s16 wallHits;
     u8 pad160[0x7C];
     s16 wallHitTimer;
     u8 pad1DE[0x26];
     Unk800272A0Pos prevCornerY;
     u8 pad210[4];
-    s16 unk214;
+    s16 prevRotY;
 } Unk800272DC;
 
 typedef struct {

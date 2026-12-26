@@ -405,7 +405,7 @@ s16 drawText(x, y, text, sx, sy, top, bottom)
     }
     sx = (sx * D_800B5A80) >> 12;
     D_800B5A80 = 0x1000;
-    if (gTextSemi != 0 && gSaveData->unk1782 != 0) {
+    if (gTextSemi != 0 && gSaveData->textStyle != 0) {
         gTextLeftAlign = 0;
         gTextSemi = 0;
         return;
@@ -689,7 +689,7 @@ s32 distanceXZ(Unk8002A35C *a, Unk8002A35C *b) {
 typedef struct {
     s16 x, y, z;
     u8 pad6[0x22];
-    s16 unk28[16];
+    s16 angles[16];
     s16 angle[16];
     s16 spin[16];
     s16 phase[16];
@@ -915,7 +915,7 @@ void createSwirl(SVECTOR *pos) {
         i = 15;
         do {
             randRange(0x1000);
-            d->unk28[i] = randRange(0x1000);
+            d->angles[i] = randRange(0x1000);
             d->unk12C = 0;
             d->unk12E = 32;
         } while (i--);

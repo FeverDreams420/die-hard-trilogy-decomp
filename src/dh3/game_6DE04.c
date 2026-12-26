@@ -108,7 +108,7 @@ void livesTextTask(void) {
     if (gLoadedLevel == 5) {
         y = 140;
     }
-    if (gOptions->unk2 != 0) {
+    if (gOptions->infiniteLives != 0) {
         drawText(0xA0, y, D_80086F34, 0x800, 0x400, gColorRed, gColorDarkRed);
     } else {
     

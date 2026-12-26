@@ -220,7 +220,7 @@ void drawHeldLetter(pos, arg1, arg2, arg3, arg4)
     s32 t;
 
     rotMatrixXYZ(&gModelRot, &gTempMatrix);
-    ApplyMatrix(&gTempMatrix, &gJoints->unk38, &a);
+    ApplyMatrix(&gTempMatrix, &gJoints->handPos, &a);
     ApplyMatrix(&gTempMatrix, (SVECTOR *)((u8 *)gJoints + 0x58), &b);
     c.vx = pos->vx + ((a.vx + b.vx) >> 1);
     c.vy = pos->vy + ((a.vy + b.vy) >> 1);
@@ -1189,7 +1189,7 @@ INCLUDE_SDATA("asm/dh2/nonmatchings/ui/high_score", D_800B6760);
 
 typedef struct {
     s16 anim;
-    s16 unk2;
+    s16 animStep;
     u8 pad4[0xE];
 } Unk80096104;
 
@@ -1208,7 +1208,7 @@ void nextWalkerAnim(Unk8006A1CC *p) {
     s16 r = randRange(0x57);
 
     changeAnim(&p->anim, gScriptAnims[r].anim, 0, 0x52, 0x10);
-    setAnimStep((Unk8004FBEC *)p, gScriptAnims[r - 1].unk2);
+    setAnimStep((Unk8004FBEC *)p, gScriptAnims[r - 1].animStep);
     p->spinX = 0;
     p->spinZ = 0;
 }

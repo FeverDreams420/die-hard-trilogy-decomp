@@ -965,23 +965,23 @@ void smokePuffTask(void) {
         return;
     }
     prim = gNextPrim;
-    d->unk20C += 0x20;
+    d->blastSize += 0x20;
     SetRotMatrix(&gViewMatrix);
     SetTransMatrix(&gViewMatrix);
     otz = RotTransPers((SVECTOR *)d, (s32 *)sxy, &gGteP, &gGteFlag);
     gOtz = otz;
-    d->unk208 += 0x10;
+    d->time += 0x10;
     z = gOtz;
-    if (d->unk208 > 0x280) {
+    if (d->time > 0x280) {
         removeCurrentTask();
         return;
     }
     if (otz > 0x40 && !(gGteFlag & 0xFFFFE000)) {
         gOtz = otz - 0x40;
-        if (d->unk208 <= 0x180) {
+        if (d->time <= 0x180) {
             shade = 0x80;
         } else {
-            shade = (u32)(0x280 - d->unk208) >> 1;
+            shade = (u32)(0x280 - d->time) >> 1;
         }
         r = gOtz;
         m = r;
@@ -1038,7 +1038,7 @@ void smokePuffTask(void) {
             prim++;
             d->size[i] += d->life[i] * gFrameStep;
             d->velY[i] += d->velZ[i] * gFrameStep;
-            if (d->life[i] != 0 && d->unk208 > 0x180) {
+            if (d->life[i] != 0 && d->time > 0x180) {
                 d->life[i]--;
             }
         } while (i--);
@@ -1059,9 +1059,9 @@ typedef struct {
     s16 velZ[32];
     s16 rotB[32];
     s16 spin[32];
-    s16 unk208;
+    s16 time;
     s16 unk20A;
-    s16 unk20C;
+    s16 blastSize;
 } Unk800651C8;
 
 void smokePuffTask(void);
@@ -1073,8 +1073,8 @@ void createSmokePuff(SVECTOR *pos) {
 
     if (t != NULL) {
         d = (Unk800651C8 *)t->vals;
-        d->unk208 = 0;
-        d->unk20C = 0x140;
+        d->time = 0;
+        d->blastSize = 0x140;
         d->x = pos->vx;
         d->y = pos->vy;
         d->z = pos->vz;

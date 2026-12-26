@@ -15,16 +15,16 @@ MATRIX *setViewRotation(SVECTOR *r, MATRIX *m);
 s32 stepTowards(s32 value, s32 target, s32 step);
 
 typedef struct {
-    s16 unk0;
-    s16 unk2;
-    s16 unk4;
-    s16 unk6;
+    s16 debugMode;
+    s16 infiniteHealth;
+    s16 aimStep;
+    s16 aimScale;
     s16 unk8;
-    s16 unkA;
-    s16 unkC;
-    s16 unkE;
-    s16 unk10;
-    s16 unk12;
+    s16 padSpeed;
+    s16 randomSizes;
+    s16 altBodies;
+    s16 altHeads;
+    s16 crosshairColor;
     s16 unk14;
 } Unk800B6F00;
 
@@ -32,14 +32,14 @@ extern void (*volatile gDeadTaskFunc)(void);
 
 typedef struct {
     u8 pad0[0x38];
-    SVECTOR unk38;
+    SVECTOR handPos;
 } Unk800B7398;
 
 typedef struct {
     SVECTOR v[16];
     u8 pad80[0x80];
     u32 len;
-    s32 unk104;
+    s32 pos;
     s16 used[16];
     u8 pad128[0x84];
 } Unk800462F0_Mesh;
@@ -55,11 +55,11 @@ s32 gModelsLoaded = 0;
 INCLUDE_SDATA("asm/dh2/nonmatchings/map", D_800B61F4);
 
 typedef struct {
-    s16 unk0;
-    s16 unk2;
+    s16 dispBuffer;
+    s16 drawEnv;
     s32 unk4;
-    void (*unk8)(void);
-    s16 unkC;
+    void (*callback)(void);
+    s16 view;
     s16 unkE;
 } PathNode;
 
@@ -75,8 +75,8 @@ typedef struct {
     char text[32];
     u8 r, g, b, pad;
     u8 r2, g2, b2, pad2;
-    s16 unk28;
-    s16 unk2A;
+    s16 x;
+    s16 y;
 } CreditLine;
 
 /* s16 here, s32 in dh2.c: the calls differ. */
@@ -96,8 +96,8 @@ void drawCredits(const CreditLine *lines, s16 t) {
 
     for (i = 0; lines[i].text[0] != 0; i++) {
         l = &lines[i];
-        sx = l->unk28;
-        sy = l->unk2A;
+        sx = l->x;
+        sy = l->y;
         v = i * 1096 - t * 20;
         if (v < -0x400) {
             v = -0x400;
@@ -125,7 +125,7 @@ void drawCredits(const CreditLine *lines, s16 t) {
         c1[1] = lerp12(l->g2, 0xC0, f);
         c1[2] = lerp12(l->b2, 0x40, f);
         drawText(0xA0, y, l->text, sx, sy, c0, c1);
-        sy = lines[i + 1].unk2A;
+        sy = lines[i + 1].y;
         y += sy * 15 >> 9;
     }
 }
@@ -835,9 +835,9 @@ s32 loadPackModel(void *, s16);
 
 typedef struct {
     s16 unk0;
-    s16 unk2;
+    s16 index;
     s32 unk4;
-    void *unk8;
+    void *pack;
 } Unk80020444;
 
 void loadModelsTask(void) {
@@ -845,13 +845,13 @@ void loadModelsTask(void) {
     s16 n = 0;
 
     do {
-        if (getPackEntrySize(p->unk8, p->unk2) < 8) {
-            gModels[p->unk2] = 0;
+        if (getPackEntrySize(p->pack, p->index) < 8) {
+            gModels[p->index] = 0;
         } else {
             n++;
-            gModels[p->unk2] = loadPackModel(p->unk8, p->unk2);
+            gModels[p->index] = loadPackModel(p->pack, p->index);
         }
-        if (++p->unk2 == *(s32 *)p->unk8) {
+        if (++p->index == *(s32 *)p->pack) {
             gLoadPtr = (s32 *)align4((s32)gLoadPtr);
             if (gCurTask->func == gDeadTaskFunc) {
                 TRAP();
@@ -869,9 +869,9 @@ void loadModelsTask(void);
 
 typedef struct {
     s16 unk0;
-    s16 unk2;
+    s16 index;
     s32 unk4;
-    s32 unk8;
+    s32 pack;
 } Unk80020560;
 
 void startModelLoad(s32 arg0) {
@@ -884,8 +884,8 @@ void startModelLoad(s32 arg0) {
     do {
         gModels[i] = 0;
     } while (i--);
-    p->unk2 = 0;
-    p->unk8 = arg0;
+    p->index = 0;
+    p->pack = arg0;
     gCurTask->saved = gCurTask->func;
     if (gCurTask->func == gDeadTaskFunc) {
         TRAP();
@@ -1002,7 +1002,7 @@ void initPathFollow(Unk80020AFC *p, SVECTOR *d) {
     if (p->unk13A == 0) {
         p->idx = 0;
         p->unk13A = -1;
-        gCameraPaths[p->mesh].unk104 = 0;
+        gCameraPaths[p->mesh].pos = 0;
         evalPath(&gCameraPaths[p->mesh], 0, 1, (SVECTOR *)p, &p->ang);
         p->x += d->vx;
         p->z += d->vz;
@@ -1106,12 +1106,12 @@ typedef struct {
 
 typedef struct {
     u8 pad0[8];
-    u32 unk8;
+    u32 pathPos;
     u8 padC[6];
-    s16 unk12;
-    s16 unk14;
+    s16 waits;
+    s16 path;
     s16 unk16;
-    s16 unk18;
+    s16 used;
     s16 unk1A;
 } Unk80020E50_Obj;
 
@@ -1259,8 +1259,8 @@ void runCameraOp(Unk80020E50 *p) {
             gCameraPathId = arg - 1;
             i = 0xFF;
             do {
-                if (gSpawns[i].unk14 == gCameraPathId && gSpawns[i].unk8 < p->pathPos && gSpawns[i].unk12 == 0) {
-                    gSpawns[i].unk18 = -1;
+                if (gSpawns[i].path == gCameraPathId && gSpawns[i].pathPos < p->pathPos && gSpawns[i].waits == 0) {
+                    gSpawns[i].used = -1;
                 }
             } while (i--);
             p->stopped = 0;
@@ -1269,8 +1269,8 @@ void runCameraOp(Unk80020E50 *p) {
             p->lastYaw = gCameraRot.vy;
             i = 0xFF;
             do {
-                if (gSpawns[i].unk14 == gCameraPathId && gSpawns[i].unk8 >= p->pathPos) {
-                    gSpawns[i].unk18 = 0;
+                if (gSpawns[i].path == gCameraPathId && gSpawns[i].pathPos >= p->pathPos) {
+                    gSpawns[i].used = 0;
                 }
             } while (i--);
             continue;
@@ -1549,7 +1549,7 @@ void cameraFall(void) {
 typedef struct {
     s16 x, y, z;
     s16 pad6;
-    s16 unk8, unkA, unkC;
+    s16 prevPosX, prevPosY, prevPosZ;
     s16 padE;
     Unk80020AFC cam;
     u8 pad14C[4];
@@ -1561,7 +1561,7 @@ typedef struct {
     s16 pathDone;
     u8 pad160[0x24];
     u16 waitSpeed;
-    s16 unk186;
+    s16 demoTime;
     u16 dropHeight;
     u8 pad18A[6];
     s16 dying;
@@ -1604,15 +1604,15 @@ void cameraTask(void) {
     p->y = gCameraRot.vy;
     p->z = gCameraRot.vz;
     gCameraPos.vy += p->dropHeight;
-    p->unk8 = gCameraPos.vx;
-    p->unkA = gCameraPos.vy;
-    p->unkC = gCameraPos.vz;
+    p->prevPosX = gCameraPos.vx;
+    p->prevPosY = gCameraPos.vy;
+    p->prevPosZ = gCameraPos.vz;
     if (p->pathDone) {
         runCameraOp(p);
     }
     if (gGameMode == 5) {
-        p->unk186 += gFrameStep;
-        if (p->unk186 > 1000) {
+        p->demoTime += gFrameStep;
+        if (p->demoTime > 1000) {
             gEndReason = 2;
             createPlainTask(wipeInitTask, 0x58);
             gScoreScreenOn = 1;
@@ -1651,7 +1651,7 @@ typedef struct {
     u8 pad0[0x10];
     u8 unk10[0x134];
     s32 unk144;
-    s16 unk148;
+    s16 pathId;
     s16 unk14A;
     u8 pad14C[8];
     s32 pathPos;
@@ -1666,7 +1666,7 @@ typedef struct {
     s16 startPercent;
     u8 pad17C[8];
     s16 waitSpeed;
-    s16 unk186;
+    s16 demoTime;
     s16 dropHeight;
     u8 pad18A[6];
     s16 dying;
@@ -1695,10 +1695,10 @@ void cameraInitTask(void) {
     p->unk14A = 0;
     p->unk144 = 0;
     p->startPercent = 0;
-    p->unk186 = 0;
+    p->demoTime = 0;
     D_800B6F98 = 0;
     runCameraOp(p);
-    p->unk148 = gCameraPathId;
+    p->pathId = gCameraPathId;
     gCameraLean.vx = gZeroVec.x;
     gCameraLean.vy = gZeroVec.y;
     gCameraLean.vz = gZeroVec.z;
@@ -1777,23 +1777,23 @@ void addDrawEnv(void) {
     }
     p = gNextPrim;
     if (gSaveData->usRelease != 0) {
-        SetDrawArea(p, &gDispEnvsUs[gDrawSteps[gDrawStep].unk0].r);
+        SetDrawArea(p, &gDispEnvsUs[gDrawSteps[gDrawStep].dispBuffer].r);
     } else {
-        SetDrawArea(p, &gDispEnvsEu[gDrawSteps[gDrawStep].unk0].r);
+        SetDrawArea(p, &gDispEnvsEu[gDrawSteps[gDrawStep].dispBuffer].r);
     }
     AddPrim(gCurOt, p);
     p += 0xC;
     if (gSaveData->usRelease != 0) {
-        SetDrawOffset(p, (u16 *)&gDispEnvsUs[gDrawSteps[gDrawStep].unk0]);
+        SetDrawOffset(p, (u16 *)&gDispEnvsUs[gDrawSteps[gDrawStep].dispBuffer]);
     } else {
-        SetDrawOffset(p, (u16 *)&gDispEnvsEu[gDrawSteps[gDrawStep].unk0]);
+        SetDrawOffset(p, (u16 *)&gDispEnvsEu[gDrawSteps[gDrawStep].dispBuffer]);
     }
     AddPrim(gCurOt, p);
     p += 0xC;
     gNextPrim = p;
 }
 
-/* One draw environment per map view, picked by PathNode.unk2. */
+/* One draw environment per map view, picked by PathNode.drawEnv. */
 typedef struct {
     DRAWENV env;
     u8 pad5C[0x14];
@@ -1857,10 +1857,10 @@ void SetGeomOffset(s32 a, s32 b);
 void setNextGeomOffset(void) {
     s16 i = gDrawStep + 1;
 
-    if (gDrawSteps[i].unk0 == -1) {
+    if (gDrawSteps[i].dispBuffer == -1) {
         i = 0;
     }
-    SetGeomOffset(gDrawEnvs[gDrawSteps[i].unk2].env.clip.w >> 1, gDrawEnvs[gDrawSteps[i].unk2].env.clip.h >> 1);
+    SetGeomOffset(gDrawEnvs[gDrawSteps[i].drawEnv].env.clip.w >> 1, gDrawEnvs[gDrawSteps[i].drawEnv].env.clip.h >> 1);
 }
 
 typedef struct {
@@ -1878,11 +1878,11 @@ void drawGunFlash(void) {
 
     VSync(0);
     if (gSaveData->usRelease != 0) {
-        SetDrawArea(&area, &gDispEnvsUs[gDrawSteps[gDrawStep].unk0].r);
-        SetDrawOffset(&ofs, (u16 *)&gDispEnvsUs[gDrawSteps[gDrawStep].unk0]);
+        SetDrawArea(&area, &gDispEnvsUs[gDrawSteps[gDrawStep].dispBuffer].r);
+        SetDrawOffset(&ofs, (u16 *)&gDispEnvsUs[gDrawSteps[gDrawStep].dispBuffer]);
     } else {
-        SetDrawArea(&area, &gDispEnvsEu[gDrawSteps[gDrawStep].unk0].r);
-        SetDrawOffset(&ofs, (u16 *)&gDispEnvsEu[gDrawSteps[gDrawStep].unk0]);
+        SetDrawArea(&area, &gDispEnvsEu[gDrawSteps[gDrawStep].dispBuffer].r);
+        SetDrawOffset(&ofs, (u16 *)&gDispEnvsEu[gDrawSteps[gDrawStep].dispBuffer]);
     }
     SetPolyFT3(&tp);
     tp.x0 = 0;
@@ -1968,12 +1968,12 @@ void flipFrame(void) {
     D_800B7078 = 1;
     D_800B7380 = 0x20;
     latchPadEvents();
-    next = gDrawSteps[gDrawStep].unk0;
+    next = gDrawSteps[gDrawStep].dispBuffer;
     gDrawStep += 1;
-    if (gDrawSteps[gDrawStep].unk0 == -1) {
+    if (gDrawSteps[gDrawStep].dispBuffer == -1) {
         gDrawStep = 0;
     }
-    if (next != gDrawSteps[gDrawStep].unk0) {
+    if (next != gDrawSteps[gDrawStep].dispBuffer) {
         if (gPadTypes == 4 && gGunActive != 0 && gGameMode == 3 && gScoreScreenOn == 0 && gGunRead == 0) {
             drawGunFlash();
             gGunActive = 0;
@@ -1992,15 +1992,15 @@ void flipFrame(void) {
             VSync(0);
         }
     }
-    PutDrawEnv(&gDrawEnvs[gDrawSteps[gDrawStep].unk2].env);
-    gDrawClipX = gDrawEnvs[gDrawSteps[gDrawStep].unk2].env.clip.x;
+    PutDrawEnv(&gDrawEnvs[gDrawSteps[gDrawStep].drawEnv].env);
+    gDrawClipX = gDrawEnvs[gDrawSteps[gDrawStep].drawEnv].env.clip.x;
     i = gDrawStep + 1;
-    if (gDrawSteps[i].unk0 == -1) {
+    if (gDrawSteps[i].dispBuffer == -1) {
         i = 0;
     }
-    gDrawView = gDrawSteps[i].unkC;
-    if (gDrawSteps[gDrawStep].unk8 != NULL) {
-        gDrawSteps[gDrawStep].unk8();
+    gDrawView = gDrawSteps[i].view;
+    if (gDrawSteps[gDrawStep].callback != NULL) {
+        gDrawSteps[gDrawStep].callback();
     }
     setNextGeomOffset();
     DrawOTag(gCurOt + 0x3FF);
@@ -2052,7 +2052,7 @@ void gameTask(void) {
     u8 *flag;
 
     updateCdAudio();
-    if (gOptions->unk0 != 0 && (gMaskSelect & *(volatile s32 *)&gPad2PressedMapped)) {
+    if (gOptions->debugMode != 0 && (gMaskSelect & *(volatile s32 *)&gPad2PressedMapped)) {
         gLevel = (gLoadedLevel + 1) % 8;
         gEndReason = 0;
     }

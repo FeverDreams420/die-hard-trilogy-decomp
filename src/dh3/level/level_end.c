@@ -235,20 +235,20 @@ typedef struct {
     s16 swaySpeed;
     s16 amp;
     s16 unk12;
-    s16 unk14;
+    s16 airborne;
     SVECTOR rot;
     s16 spin;
 } Unk800713F4;
 
 typedef struct {
     u8 pad0[0x114];
-    s16 unk114;
+    s16 steer;
     s16 pad116;
-    s16 unk118;
+    s16 spin;
     u8 pad11A[0x32];
-    s16 unk14C;
+    s16 airTime;
     u8 pad14E[0x48];
-    s16 unk196;
+    s16 externalView;
 } Unk800713F4_Car;
 
 extern s16 D_800B6128;
@@ -274,16 +274,16 @@ void hangingDiceTask(void) {
     s16 t1;
     s16 amt;
 
-    target = -D_800B6128 + gCurTask->args[0] + -((Unk800713F4_Car *)gPlayerCar)->unk114 * 3 - ((Unk800713F4_Car *)gPlayerCar)->unk118 * 2;
-    if (((Unk800713F4_Car *)gPlayerCar)->unk14C >= 9) {
+    target = -D_800B6128 + gCurTask->args[0] + -((Unk800713F4_Car *)gPlayerCar)->steer * 3 - ((Unk800713F4_Car *)gPlayerCar)->spin * 2;
+    if (((Unk800713F4_Car *)gPlayerCar)->airTime >= 9) {
         p->dlen = 0;
         p->len = stepTowards(p->len, 0x48, gFrameStep);
-        p->unk14 = -1;
-    } else if (p->unk14 != 0) {
+        p->airborne = -1;
+    } else if (p->airborne != 0) {
         gDiceKicks = 2;
-        p->unk14 = 0;
+        p->airborne = 0;
     }
-    if (((Unk800713F4_Car *)gPlayerCar)->unk196 != 0 || (u8 *)gNextPrim - gPrimStart > 0xD73FU) {
+    if (((Unk800713F4_Car *)gPlayerCar)->externalView != 0 || (u8 *)gNextPrim - gPrimStart > 0xD73FU) {
         return;
     }
     p->swayAngle += p->swaySpeed;
@@ -320,7 +320,7 @@ void hangingDiceTask(void) {
         if (p->dlen < 4) {
             p->dlen = 0;
         }
-    } else if (((Unk800713F4_Car *)gPlayerCar)->unk14C < 8) {
+    } else if (((Unk800713F4_Car *)gPlayerCar)->airTime < 8) {
         p->dlen -= gFrameStep * 2;
     }
     a.vx = 160;
@@ -363,21 +363,21 @@ void hangingDiceTask(void) {
 
 typedef struct {
     s16 unk0;
-    s16 unk2;
-    s16 unk4;
-    s16 unk6;
-    s16 unk8;
+    s16 ang;
+    s16 vel;
+    s16 len;
+    s16 dlen;
     s16 unkA;
     s16 swayAngle;
     s16 swaySpeed;
-    s16 unk10;
+    s16 amp;
     s16 unk12;
-    s16 unk14;
-    s16 unk16;
-    s16 unk18;
-    s16 unk1A;
+    s16 airborne;
+    s16 rotX;
+    s16 rotY;
+    s16 rotZ;
     s16 unk1C;
-    s16 unk1E;
+    s16 spin;
 } Unk80071A98;
 
 void hangingDiceTask(void);
@@ -385,18 +385,18 @@ void hangingDiceTask(void);
 void hangingDiceInitTask(void) {
     Unk80071A98 *p = (Unk80071A98 *)gCurTask->vals;
 
-    p->unk10 = 1;
+    p->amp = 1;
     p->swayAngle = randRange(0x1000);
     p->swaySpeed = randRange(20) - 10;
     p->unkA = randRange(40);
-    p->unk18 = randRange(0x1000) - 0x800;
-    p->unk16 = 0;
-    p->unk1A = 0;
-    p->unk1E = randRange(0x100) - 0x80;
+    p->rotY = randRange(0x1000) - 0x800;
+    p->rotX = 0;
+    p->rotZ = 0;
+    p->spin = randRange(0x100) - 0x80;
     p->unk12 = gCurTask->args[2];
-    p->unk2 = 0;
-    p->unk4 = randRange(0x20);
-    p->unk6 = 0;
-    p->unk8 = 0;
+    p->ang = 0;
+    p->vel = randRange(0x20);
+    p->len = 0;
+    p->dlen = 0;
     gCurTask->func = hangingDiceTask;
 }

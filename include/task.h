@@ -18,7 +18,7 @@ struct Task {
     s32 flags;
     u8 r, g, b; /* only written; a color for each kind of task */
     u8 pad2B;
-    s16 unk2C;
+    s16 offscreenTime;
     u8 pool; /* where vals comes from: 1 to 3, 0xFF for none */
     u8 slot;
 };

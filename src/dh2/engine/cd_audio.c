@@ -30,25 +30,25 @@ void waitFrames(s16 n) {
 }
 
 typedef struct {
-    s16 unk0;
+    s16 started;
     u8 pad2[0xA];
-    s16 unkC;
+    s16 time;
 } Unk8003D8D4;
 
 void loadSoundsTask(void) {
     Unk8003D8D4 *p = (Unk8003D8D4 *)gCurTask->vals;
 
     gDebugStep = 1;
-    if (p->unk0 == 0) {
+    if (p->started == 0) {
         initVoices();
         initSound();
         gLoadProgress = 15;
         setCdVolume(0x3FFF, 0);
         loadSounds(0, gLoadPtr);
-        p->unk0 = 1;
+        p->started = 1;
     } else if (SpuIsTransferCompleted(0)) {
         gSoundsLoaded = 0xFFFF;
-        p->unk0 = 0;
+        p->started = 0;
         gDebugStep = 2;
         if (gJointsReady) {
             startFileLoad(gLevelPack, gLoadedLevel + 0x2D);
@@ -62,9 +62,9 @@ void loadSoundsTask(void) {
         } else {
             gCurTask->func = loadFileTask;
         }
-    } else if (++p->unkC > 60) {
+    } else if (++p->time > 60) {
         gSoundsLoaded = 0xFFFF;
-        p->unk0 = 0;
+        p->started = 0;
         if (gJointsReady) {
             startFileLoad(gLevelPack, gLoadedLevel + 0x2D);
             gLoadDoneFunc = unpackLevelTask;
@@ -85,9 +85,9 @@ extern s32 D_800BDF04[];
 void loadSoundsTask(void);
 
 typedef struct {
-    s16 unk0;
+    s16 started;
     u8 pad2[0xA];
-    s16 unkC;
+    s16 time;
 } Unk8003DAC4;
 
 void loadLevelTask(void) {
@@ -103,8 +103,8 @@ void loadLevelTask(void) {
     startFileLoad(gLoadPtr, gLoadedLevel + 0x3D);
     gLoadDoneFunc = loadSoundsTask;
     initVoices();
-    p->unk0 = 0;
-    p->unkC = 0;
+    p->started = 0;
+    p->time = 0;
     gSoundsLoaded = 0;
     gDebugStep = 0;
     if (gCurTask->func == gDeadTaskFunc) {

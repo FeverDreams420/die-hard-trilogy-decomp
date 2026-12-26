@@ -171,9 +171,9 @@ typedef struct {
     s32 v0;
     s32 v1;
     s32 v2;
-    s16 unkC;
-    s16 unkE;
-    s16 unk10;
+    s16 ofsX;
+    s16 ofsY;
+    s16 ofsZ;
     u16 unk12;
     u16 unk14;
     u16 unk16;
@@ -190,9 +190,9 @@ void initBones(Unk800348D4 *f) {
         f[i].v2 = f[i].v2 * 8 + (s32)gJoints;
         f[i].unk12 = f[i].unk12 * 60;
         f[i].unk14 = f[i].unk14 * 60;
-        f[i].unkC = f[i].unkC * 375 >> 8;
-        f[i].unkE = f[i].unkE * 375 >> 8;
-        f[i].unk10 = f[i].unk10 * 375 >> 8;
+        f[i].ofsX = f[i].ofsX * 375 >> 8;
+        f[i].ofsY = f[i].ofsY * 375 >> 8;
+        f[i].ofsZ = f[i].ofsZ * 375 >> 8;
         f[i].unk16 = f[i].unk16;
         f[i].unk18 = f[i].unk18;
         f[i].unk1A = f[i].unk1A;
@@ -906,7 +906,7 @@ Unk80035A18_Anim *anim;
     cs = gSinTable[(rot->vy + 0x800) & 0xFFF];
     bone = gBodyBones[anim->body];
     shift = 16;
-    if (gOptions->unkE != 0) {
+    if (gOptions->altBodies != 0) {
         bone = (Unk80035A18_Bone *)gBones2;
     }
     if (bone != (Unk80035A18_Bone *)gBones3 && fade > 8000) {
@@ -1310,7 +1310,7 @@ Unk80035A18_Anim *anim;
                 p->y3 = by - m;
                 p->y0 = by + m;
             }
-            if (gOptions->unk10 != 0) {
+            if (gOptions->altHeads != 0) {
                 *(u32 *)&p->u0 = *(u32 *)&gTexInfo[47].u0;
                 *(u32 *)&p->u1 = ((TexWords *)gTexInfo)[47].uv1c;
                 *(u16 *)&p->u2 = ((TexWords *)gTexInfo)[47].uv2;

@@ -178,7 +178,7 @@ void swapCars(void) {
     v->type = pl->type;
     pl->type = tmp;
     gCurTask = gTaskPtrs1[3];
-    getModelSize(pl->type + 0x14, pl->unk28);
+    getModelSize(pl->type + 0x14, pl->sizeX);
     initCar(gPlayerCar->type, gPlayerCar);
     copyModel(gCarModels[gPlayerCar->type], (void *)gPlayerModel);
     gCurTask = t;
@@ -188,7 +188,7 @@ typedef struct {
     u8 pad0[8];
     s16 type;
     u8 padA[4];
-    s16 unkE;
+    s16 state;
     VECTOR pos;
     s16 rotX;
     s16 rotY;
@@ -208,7 +208,7 @@ void swappedCarTask(void) {
     Unk8004CF74 *p = (Unk8004CF74 *)gCurTask->vals;
 
     distanceXZ32(&gPlayerCar->pos, &p->pos);
-    p->unkE = 4;
+    p->state = 4;
     gModelLight1 = 0;
     gModelLight2 = 0;
     if (drawModelAt(gCarModels[p->type], &p->pos, &p->rotX)) {
@@ -252,7 +252,7 @@ void swapOutTask(void) {
     u8 id;
 
     distanceXZ32(&gPlayerCar->pos, &p->pos);
-    id = gMapBlocks[((gPlayerCar->pos.vx >> 12) & 0x3F) + ((gPlayerCar->pos.vz >> 6) & 0x1FC0)].unk5;
+    id = gMapBlocks[((gPlayerCar->pos.vx >> 12) & 0x3F) + ((gPlayerCar->pos.vz >> 6) & 0x1FC0)].area;
     gModelLight1 = 0;
     gModelLight2 = 0;
     if (drawModelAt(gCarModels[p->type], &p->pos, &p->rotX)) {
@@ -660,8 +660,8 @@ typedef struct {
 
 typedef struct {
     u8 pad0[0x8C];
-    s32 unk8C;
-    Unk8004E1E4_Point unk90[1];
+    s32 count;
+    Unk8004E1E4_Point list[1];
 } Unk8004E1E4;
 
 typedef struct {
@@ -713,7 +713,7 @@ void initSpawners(void) {
     gStageClearPlayed = 0;
     if (gTaskPtrs1[12] != NULL) {
         obj = (Unk8004E1E4 *)gTaskPtrs1[12]->vals;
-        obj->unk8C = 0;
+        obj->count = 0;
     }
     n = *data++;
     if (n > 0x6D6) {
@@ -819,7 +819,7 @@ void initSpawners(void) {
                 gSpawnerCount++;
             }
             if (type == 403) {
-                if (gOptions->unk1A != 0) {
+                if (gOptions->secretLevel != 0) {
                     gSpawners[gSpawnerCount].func = createHoverObj;
                     gSpawnerCount++;
                 } else {
@@ -886,9 +886,9 @@ void initSpawners(void) {
                 }
             } else {
                 if (type >= 1000 && type < 1100 && obj != NULL) {
-                    obj->unk90[obj->unk8C].z = z;
-                    obj->unk90[obj->unk8C].x = x;
-                    obj->unk8C++;
+                    obj->list[obj->count].z = z;
+                    obj->list[obj->count].x = x;
+                    obj->count++;
                 }
                 if (type >= 4000 && type < 4004) {
                     gSpawners[gSpawnerCount].arg = type - 4000;

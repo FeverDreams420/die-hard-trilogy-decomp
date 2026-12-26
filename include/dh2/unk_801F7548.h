@@ -5,7 +5,7 @@
 #include "task.h"
 
 typedef struct {
-    s16 unk0, unk2, unk4, unk6, unk8, unkA;
+    s16 posX, posY, posZ, unk6, unk8, unkA;
 } Unk80048D40_Ent;
 
 /* First part of the data of the tasks in unk17C. */
@@ -54,9 +54,9 @@ typedef struct {
     s16 shakeX;
     s16 shakeY;
     s16 shakeZ;
-    s16 unk254;
-    s16 unk256;
-    s16 unk258;
+    s16 shakeVelX;
+    s16 shakeVelY;
+    s16 shakeVelZ;
     u8 pad25A[2];
     u8 heartOn[5];
     u8 heartAngle[5];
@@ -76,11 +76,11 @@ typedef struct {
     s16 viewX;
     s16 viewY;
     u8 pad394[8];
-    s16 unk39C[4];
+    s16 gunWait[4];
     struct Task *targetTask;
     struct Task *target2Task;
     u8 pad3AC[2];
-    s16 unk3AE[3];
+    s16 gunPressed[3];
 } Unk801F7548;
 
 #endif /* DH2_UNK_801F7548_H */

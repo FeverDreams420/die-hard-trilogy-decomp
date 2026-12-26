@@ -144,14 +144,14 @@ void flashTask(void) {
 typedef struct {
     SVECTOR lo[10];
     SVECTOR hi[10];
-    u8 unkA0[10];
+    u8 flicker[10];
     u8 frames[10];
     s16 angles[10];
     s16 waveAngle[10];
     s16 waveSpeed[10];
     s16 radius;
     s16 height;
-    s16 unkF4;
+    s16 targetHeight;
     s16 index;
     s16 flash;
     s16 swayAngle;
@@ -208,7 +208,7 @@ void fireWallTask(void) {
     }
     i = 9;
     do {
-        p->unkA0[i] = randRange(0xFF);
+        p->flicker[i] = randRange(0xFF);
         p->swayAngle += p->swaySpeed;
         y = gSinTable[p->swayAngle & 0xFFF] >> 6;
         rot.vx = 0;
@@ -276,10 +276,10 @@ void fireWallTask(void) {
                 if (flag) {
                     prim->r2 = 0;
                     prim->g2 = 0x3C;
-                    prim->b2 = p->unkA0[i];
+                    prim->b2 = p->flicker[i];
                     prim->r3 = 0;
                     prim->g3 = 0x3C;
-                    prim->b3 = p->unkA0[i + 1];
+                    prim->b3 = p->flicker[i + 1];
                 } else {
                     prim->r2 = 0x82;
                     prim->g2 = 0x82;
@@ -321,10 +321,10 @@ void fireWallTask(void) {
                     prim->g1 = 0x10;
                     prim->b1 = 0x28;
                     prim->r2 = 0x20;
-                    prim->g2 = (p->unkA0[i] >> 1) + 0x20;
+                    prim->g2 = (p->flicker[i] >> 1) + 0x20;
                     prim->b2 = 0x40;
                     prim->r3 = 0x20;
-                    prim->g3 = (p->unkA0[i + 1] >> 1) + 0x20;
+                    prim->g3 = (p->flicker[i + 1] >> 1) + 0x20;
                     prim->b3 = 0x40;
                 } else {
                     prim->r0 = 0x20;
@@ -345,16 +345,16 @@ void fireWallTask(void) {
                 if (flag) {
                     prim->r0 = 0;
                     prim->g0 = 0x1E;
-                    prim->b0 = (p->unkA0[i] >> 1) + 0x20;
+                    prim->b0 = (p->flicker[i] >> 1) + 0x20;
                     prim->r1 = 0;
                     prim->g1 = 0x1E;
-                    prim->b1 = (p->unkA0[i + 1] >> 1) + 0x20;
+                    prim->b1 = (p->flicker[i + 1] >> 1) + 0x20;
                     prim->r2 = 0;
                     prim->g2 = 0;
-                    prim->b2 = (p->unkA0[i] >> 1) + 0x32;
+                    prim->b2 = (p->flicker[i] >> 1) + 0x32;
                     prim->r3 = 0;
                     prim->g3 = 0;
-                    prim->b3 = (p->unkA0[i + 1] >> 1) + 0x32;
+                    prim->b3 = (p->flicker[i + 1] >> 1) + 0x32;
                 } else {
                     prim->r0 = 0x78;
                     prim->g0 = 0x78;
@@ -399,7 +399,7 @@ void fireWallTask(void) {
         gScreenShake = d * 0x3FFF / 0x3000;
     }
     p->radius -= gFrameStep * 100;
-    p->height = stepTowards(p->height, p->unkF4, gFrameStep * 24);
+    p->height = stepTowards(p->height, p->targetHeight, gFrameStep * 24);
     if (p->index == 0) {
         if (p->radius < 0x100) {
             respawnPlayer();
@@ -423,7 +423,7 @@ typedef struct {
     s16 waveSpeed[10];
     s16 radius;
     s16 height;
-    s16 unkF4;
+    s16 targetHeight;
     s16 index;
     s16 flash;
     s16 swayAngle;
@@ -446,7 +446,7 @@ s16 createFireWall(s32 a, s32 b, s32 c) {
     p = (Unk8006F7DC *)t->vals;
     p->radius = b;
     p->height = 0;
-    p->unkF4 = a;
+    p->targetHeight = a;
     p->index = c;
     p->swayAngle = randRange(0x1000);
     p->swaySpeed = randRange(0x10) - 8;

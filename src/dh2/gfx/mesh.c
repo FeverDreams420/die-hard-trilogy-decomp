@@ -38,13 +38,13 @@ void getModelBox(Unk80031C00 *o) {
     SVECTOR *v;
     s32 n;
 
-    if (o->unk3C == -1) {
+    if (o->model == -1) {
         box->vx = 0;
         box->vy = 0;
         box->vz = 0;
         return;
     }
-    m = (Unk80031C00_Model *)gModels[o->unk3C];
+    m = (Unk80031C00_Model *)gModels[o->model];
     box->vx = 0;
     box->vy = 0;
     box->vz = 0;
@@ -72,8 +72,8 @@ void getModelBox(Unk80031C00 *o) {
     box->pad = top;
     box->vx = ((box->vx * 6560) >> 12) + 50;
     box->vz += 50;
-    o->unk1A = top - bottom + 100;
-    o->unk16 = -top - 50;
+    o->boxH = top - bottom + 100;
+    o->boxY = -top - 50;
 }
 
 typedef struct {
@@ -129,7 +129,7 @@ typedef struct {
     SVECTOR *v[4];
     u16 tex;
     u16 flags;
-    s32 unk14;
+    s32 drawFunc;
     s32 unk18;
 } ModelFace;
 
@@ -174,11 +174,11 @@ s32 *convertModel(s32 *src, ModelFace *f, s32 tex) {
         f->flags = sf->flags;
         f->tex = tex + (sf->tex & 0x3F);
         f->tex *= 60;
-        f->unk14 = gModelDrawFuncs[sf->flags & 0x1F];
+        f->drawFunc = gModelDrawFuncs[sf->flags & 0x1F];
         f++;
         sf++;
     }
-    f->unk14 = 0;
+    f->drawFunc = 0;
     f->unk18 = 0;
     sv = (SVECTOR *)sf;
     minx = 0;
@@ -239,11 +239,11 @@ s32 *convertJointModelFaces(s32 *src, ModelFace *f, s32 tex) {
         f->flags = sf->flags;
         f->tex = tex + (sf->tex & 0x3F);
         f->tex *= 60;
-        f->unk14 = gModelDrawFuncs[sf->flags & 0x1F];
+        f->drawFunc = gModelDrawFuncs[sf->flags & 0x1F];
         f++;
         sf++;
     }
-    f->unk14 = 0;
+    f->drawFunc = 0;
     f->unk18 = 0;
     sv = (SVECTOR *)sf;
     minx = 0;

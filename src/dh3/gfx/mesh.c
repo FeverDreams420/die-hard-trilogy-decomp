@@ -126,12 +126,12 @@ s32 *convertModel(s32 *src, Unk8003A440_Face *f, s32 tex) {
             f->tex = tex + (sf->tex & 0x3F);
         }
         f->tex *= 40;
-        f->unk14 = D_800922B8[sf->flags & 0x1F];
+        f->drawFunc = D_800922B8[sf->flags & 0x1F];
         f->unk18 = D_800922B8[sf->flags & 0x1F];
         f++;
         sf++;
     }
-    f->unk14 = 0;
+    f->drawFunc = 0;
     f->unk18 = 0;
     sv = (SVECTOR *)sf;
     minx = 0;
@@ -339,8 +339,8 @@ typedef struct {
 typedef struct {
     s32 block;
     u8 pad4[2];
-    u8 unk6;
-    u8 unk7;
+    u8 id;
+    u8 used;
 } Unk8003AD48_Map;
 
 typedef struct {
@@ -461,13 +461,13 @@ void initMap(s32 *p) {
         do {
             if (m < rows) {
                 idx = ((Unk8003AD48_Map *)gMapBlocks)[(j & 0x3F) + ((m & 0x7F) << 6)].block;
-                ((Unk8003AD48_Map *)gMapBlocks)[(j & 0x3F) + ((m & 0x7F) << 6)].unk6 = idx;
+                ((Unk8003AD48_Map *)gMapBlocks)[(j & 0x3F) + ((m & 0x7F) << 6)].id = idx;
                 ((Unk8003AD48_Map *)gMapBlocks)[(j & 0x3F) + ((m & 0x7F) << 6)].block = (s32)&gMap.blocks[idx];
-                ((Unk8003AD48_Map *)gMapBlocks)[(j & 0x3F) + ((m & 0x7F) << 6)].unk7 = 0xFF;
+                ((Unk8003AD48_Map *)gMapBlocks)[(j & 0x3F) + ((m & 0x7F) << 6)].used = 0xFF;
             } else {
-                ((Unk8003AD48_Map *)gMapBlocks)[(j & 0x3F) + ((m & 0x7F) << 6)].unk6 = 0;
+                ((Unk8003AD48_Map *)gMapBlocks)[(j & 0x3F) + ((m & 0x7F) << 6)].id = 0;
                 ((Unk8003AD48_Map *)gMapBlocks)[(j & 0x3F) + ((m & 0x7F) << 6)].block = 0;
-                ((Unk8003AD48_Map *)gMapBlocks)[(j & 0x3F) + ((m & 0x7F) << 6)].unk7 = 0;
+                ((Unk8003AD48_Map *)gMapBlocks)[(j & 0x3F) + ((m & 0x7F) << 6)].used = 0;
             }
         } while (j--);
     } while (m--);

@@ -11,7 +11,7 @@ s16 randRange(s32);
 typedef struct {
     u8 pad0[8];
     SVECTOR pts[32];
-    s16 unk108;
+    s16 time;
 } Unk8006D988;
 
 void initMote(s16 i) {
@@ -57,18 +57,18 @@ void motesTask(void) {
         }
     } while (i--);
     gNextPrim = prim;
-    if (--v->unk108 < 0) {
-        v->unk108 = 20;
+    if (--v->time < 0) {
+        v->time = 20;
         initMote((s16)randRange(0x20));
     }
 }
 
 typedef struct {
-    s16 unk0;
-    s16 unk2;
-    s16 unk4;
+    s16 posX;
+    s16 posY;
+    s16 posZ;
     u8 pad6[0x102];
-    s16 unk108;
+    s16 time;
 } Unk8006DAF4;
 
 void motesTask(void);
@@ -77,10 +77,10 @@ void motesInitTask(void) {
     Unk8006DAF4 *d = (Unk8006DAF4 *)gCurTask->vals;
     s16 i = 0x1F;
 
-    d->unk0 = 0x1002;
-    d->unk2 = 0xD90;
-    d->unk4 = -0x2000;
-    d->unk108 = 0;
+    d->posX = 0x1002;
+    d->posY = 0xD90;
+    d->posZ = -0x2000;
+    d->time = 0;
     do {
         initMote(i);
     } while (i--);

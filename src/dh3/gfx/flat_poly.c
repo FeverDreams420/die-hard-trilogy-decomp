@@ -54,13 +54,13 @@ void shadeFlatMesh(Unk8005F7EC *m) {
 
     gMaxVertexDist = 0;
     gMinVertexDist = 0x1000;
-    for (p = m->prims; p->unk14 != 0; p++) {
+    for (p = m->prims; p->drawFunc != 0; p++) {
         DEPTH_RANGE(p->v[0]);
         DEPTH_RANGE(p->v[1]);
         DEPTH_RANGE(p->v[2]);
         DEPTH_RANGE(p->v[3]);
     }
-    for (p = m->prims; p->unk14 != 0; p++) {
+    for (p = m->prims; p->drawFunc != 0; p++) {
         func_8005F790(p->v[0], gMaxVertexDist, gMinVertexDist);
         func_8005F790(p->v[1], gMaxVertexDist, gMinVertexDist);
         func_8005F790(p->v[2], gMaxVertexDist, gMinVertexDist);
@@ -92,7 +92,7 @@ void drawFlatMeshGradient(Unk8005F7EC_Prim *p, s32 x, s32 y, SVECTOR *rot, s32 s
     rotMatrixYZX(rot, &gTempMatrix);
     ScaleMatrix(&gTempMatrix, &scale);
     SetRotMatrix(&gTempMatrix);
-    for (; p->unk14 != 0; p++) {
+    for (; p->drawFunc != 0; p++) {
         if (p->pad12 & 2) {
             f3 = gNextPrim;
             RotTransPers3(p->v[2], p->v[1], p->v[0], (s32 *)&f3->x0, (s32 *)&f3->x1, (s32 *)&f3->x2, &gGteP, &gGteFlag);
@@ -134,7 +134,7 @@ void drawFlatMeshAt(Unk8005F7EC_Prim *p, s16 x, s16 y, s16 z, SVECTOR *rot, u8 *
         SetTransMatrix(&gTempMatrix);
         rotMatrixYZX(rot, &gTempMatrix);
         SetRotMatrix(&gTempMatrix);
-        for (; p->unk14 != 0; p++) {
+        for (; p->drawFunc != 0; p++) {
             if (p->pad12 & 2) {
                 f3 = gNextPrim;
                 RotTransPers3(p->v[2], p->v[1], p->v[0], (s32 *)&f3->x0, (s32 *)&f3->x1, (s32 *)&f3->x2, &gGteP, &gGteFlag);

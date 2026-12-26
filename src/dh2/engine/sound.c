@@ -619,15 +619,15 @@ typedef struct {
     s16 pitch;
     s16 sound;
     s16 padA;
-    s32 unkC;
+    s32 state;
     s16 panStep;
     s16 volumeStep;
     s16 pitchStep;
     s16 unk16;
-    s32 unk18;
-    s32 unk1C;
+    s32 task;
+    s32 taskId;
     s16 fadeTime;
-    s16 unk22;
+    s16 fadeLevel;
     s16 fadeStep;
     s16 unk26;
     s32 unk28;
@@ -689,11 +689,11 @@ void playSound(Unk8015EB3C *e, s32 arg1) {
         p->panStep = e->panStep;
         p->volumeStep = e->volumeStep;
         p->pitchStep = e->pitchStep;
-        p->unkC = 0;
-        p->unk18 = (s32)e->task;
-        p->unk1C = e->id;
+        p->state = 0;
+        p->task = (s32)e->task;
+        p->taskId = e->id;
         p->fadeTime = e->fadeTime;
-        p->unk22 = 0x1000;
+        p->fadeLevel = 0x1000;
         p->fadeStep = e->fadeStep;
         gVoices[gVoiceIndex].callback = arg1;
     }

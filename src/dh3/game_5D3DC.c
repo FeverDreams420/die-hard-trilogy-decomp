@@ -146,9 +146,9 @@ typedef struct {
 
 typedef struct {
     u8 pad0[0xA4];
-    s16 unkA4;
+    s16 velX;
     s16 padA6;
-    s16 unkA8;
+    s16 velZ;
 } Unk8005D838_Q;
 
 void propGoneTask(void);
@@ -161,17 +161,17 @@ void propTask(void) {
     SVECTOR sv;
 
     if (!(s16)drawModelAt((void *)gModels[o->model], &o->pos, (s16 *)&o->rot)) {
-        if (gCurTask->unk2C++ >= 3) {
+        if (gCurTask->offscreenTime++ >= 3) {
             releaseMapObj(o->mapObj);
             setSpawnerObj(o->spawner, o->spawnerObj);
             gCurTask->func = removeSelfTask;
         }
         return;
     }
-    gCurTask->unk2C = 0;
+    gCurTask->offscreenTime = 0;
     collideWithCars(gDrawOtz, o);
-    dx = ((q->unkA4 >> 5) * 1025) >> 10;
-    dz = ((q->unkA8 >> 5) * 1025) >> 10;
+    dx = ((q->velX >> 5) * 1025) >> 10;
+    dz = ((q->velZ >> 5) * 1025) >> 10;
     if (o->model >= 100) {
         drawNumber(100, 0x6A, o->pos.vx / 4096, 0x400, 0x400, gColorRed, gColorWhite);
         drawNumber(200, 0x6A, o->pos.vz / 4096, 0x400, 0x400, gColorRed, gColorWhite);
@@ -186,7 +186,7 @@ void propTask(void) {
     if ((s16)randRange(4)) {
         queueHitSpeech();
     }
-    if (gOptions->unk0 == 5) {
+    if (gOptions->view == 5) {
         playSoundWide(10);
     } else {
         playSoundFromVaried(10, &o->pos);
@@ -603,16 +603,16 @@ typedef struct {
     u8 pad0[0x10];
     VECTOR pos;
     u8 pad20[0x68];
-    s16 unk88;
+    s16 confettiTimer;
     u8 pad8A[4];
     s16 sway;
     u8 pad90[8];
     s32 mapObj;
     u8 pad9C[0x1A];
-    s16 unkB6;
-    u8 unkB8;
+    s16 hitCount;
+    u8 hitTimer;
     u8 padB9[9];
-    s16 unkC2;
+    s16 fallTimer;
 } Unk8005ECD0;
 
 extern s16 gSinTable[];
@@ -730,36 +730,36 @@ void postTask(void) {
         *(u16 *)&((POLY_FT4 *)gNextRawFT4)->u2 = tex->uv2;
         *(u16 *)&((POLY_FT4 *)gNextRawFT4)->u3 = tex->uv3;
         AddPrim(gCurOt + ((gOtz >> 3) - 4), gNextRawFT4++);
-        p->unkC2 = stepTowards(p->unkC2, 0, gFrameStep);
-        p->unkB8 = stepTowards(p->unkB8, 0, gFrameStep);
-        if (p->unkC2 == 0) {
+        p->fallTimer = stepTowards(p->fallTimer, 0, gFrameStep);
+        p->hitTimer = stepTowards(p->hitTimer, 0, gFrameStep);
+        if (p->fallTimer == 0) {
             collideWithCars(gOtz, p);
         } else {
-            p->unkC2--;
+            p->fallTimer--;
         }
         if (gPlayerCrashed != 0) {
-            if (p->unkB8 != 0) {
-                p->unkB6++;
-                if (p->unkB6 >= 4) {
-                    p->unkC2 = 0x78;
+            if (p->hitTimer != 0) {
+                p->hitCount++;
+                if (p->hitCount >= 4) {
+                    p->fallTimer = 0x78;
                     p->sway = 0x200;
                 } else {
                     p->sway = 0x20;
                 }
             } else {
-                p->unkB6 = 0;
+                p->hitCount = 0;
                 p->sway = 0x20;
             }
             playSoundAtPos(50, &p->pos);
             playSoundAtPos(5, &p->pos);
-            p->unkB8 = 12;
-            if (p->unk88 == 0) {
+            p->hitTimer = 12;
+            if (p->confettiTimer == 0) {
                 createConfetti(&p->pos);
-                p->unk88 = 0x3C;
+                p->confettiTimer = 0x3C;
             }
         }
-        if (p->unk88 != 0) {
-            p->unk88--;
+        if (p->confettiTimer != 0) {
+            p->confettiTimer--;
         }
     }
     PopMatrix();
@@ -767,7 +767,7 @@ void postTask(void) {
 
 typedef struct {
     u8 pad0[4];
-    u8 unk4;
+    u8 hasSpawner;
 } Unk8005F694Src;
 
 typedef struct {
@@ -789,16 +789,16 @@ typedef struct {
     u8 pad3A[2];
     s16 localVelZ;
     u8 pad3E[0x4A];
-    s16 unk88;
+    s16 confettiTimer;
     u8 pad8A[4];
     s16 sway;
     u8 pad90[8];
     Unk8005F694Src *mapObj;
     u8 pad9C[0x1A];
-    s16 unkB6;
-    u8 unkB8;
+    s16 hitCount;
+    u8 hitTimer;
     u8 padB9[9];
-    s16 unkC2;
+    s16 fallTimer;
 } Unk8005F694;
 
 void postTask(void);
@@ -807,10 +807,10 @@ void createPost(s16 x, s16 z, Unk8005F694Src *src) {
     struct Task *t;
     Unk8005F694 *p;
 
-    if (gOptions->unk6 >= 0x800) {
+    if (gOptions->detail >= 0x800) {
         t = createTaskAfter(gTaskPtrs1[3], postTask, 0xC4);
         if (t != NULL) {
-            src->unk4 = 0;
+            src->hasSpawner = 0;
             p = (Unk8005F694 *)t->vals;
             p->mapObj = src;
             p->pos.vx = (x << 9) + 0x100;
@@ -826,11 +826,11 @@ void createPost(s16 x, s16 z, Unk8005F694Src *src) {
             p->unk8 = 0;
             p->unkC = 0;
             p->state = 4;
-            p->unk88 = 0;
+            p->confettiTimer = 0;
             p->sway = 0;
-            p->unkC2 = 0;
-            p->unkB8 = 0;
-            p->unkB6 = 0;
+            p->fallTimer = 0;
+            p->hitTimer = 0;
+            p->hitCount = 0;
         }
     }
 }

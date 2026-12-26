@@ -65,7 +65,7 @@ typedef struct {
     Unk8003E210_Piece pieces[20];
     SVECTOR vel[20];
     u16 tex[20];
-    s16 unk348;
+    s16 floorY;
     SVECTOR pos;
     SVECTOR rot;
     u8 pad35A[2];
@@ -116,9 +116,9 @@ void explodeModelTask(void) {
                 v->vy += v->pad * gFrameStep;
                 v->vz += d->vel[i].vz * gFrameStep;
                 v->pad -= gFrameStep;
-                if (v->vy < d->unk348) {
+                if (v->vy < d->floorY) {
                     v->pad = absInt(v->pad) >> 1;
-                    v->vy = d->unk348;
+                    v->vy = d->floorY;
                     p->v[0].vy = -0x3FDC;
                 }
             } while (j--);
@@ -161,7 +161,7 @@ void explodeModel(SVECTOR *pos, SVECTOR *rot, s16 model, s16 vx, s16 vy, s16 vz)
     d->rot.vz = rot->vz;
     d->rot.vx = 0;
     d->rot.vy = 0;
-    d->unk348 = -0x400;
+    d->floorY = -0x400;
     d->timer = 0;
     d->rot.vz = 0;
     d->model = (Unk8003E210_Model *)gModels[model];
@@ -352,7 +352,7 @@ Unk8002B728_Face *findFloorFace(SVECTOR *p) {
 
 typedef struct {
     u8 pad0[0x18];
-    s16 unk18;
+    s16 verifyState;
 } Unk8003ECAC;
 
 extern u8 *gLevelFileBuf;
@@ -379,7 +379,7 @@ void verifyLevelFile(char *name) {
     i = n;
     while (i--) {
         if (p[i] != buf[i]) {
-            d->unk18 = 2;
+            d->verifyState = 2;
             ClearOTagR(gFrameBuffers[0].ot, 0x400);
             ClearOTagR(gFrameBuffers[1].ot, 0x400);
             openVblankEvent();
@@ -391,7 +391,7 @@ void verifyLevelFile(char *name) {
     i = 0x6000;
     while (i--) {
         if (p[i] != buf[i]) {
-            d->unk18 = 2;
+            d->verifyState = 2;
             ClearOTagR(gFrameBuffers[0].ot, 0x400);
             ClearOTagR(gFrameBuffers[1].ot, 0x400);
             openVblankEvent();
@@ -403,7 +403,7 @@ void verifyLevelFile(char *name) {
     i = 0x1C00;
     while (i--) {
         if (p[i] != buf[i]) {
-            d->unk18 = 2;
+            d->verifyState = 2;
             ClearOTagR(gFrameBuffers[0].ot, 0x400);
             ClearOTagR(gFrameBuffers[1].ot, 0x400);
             openVblankEvent();
@@ -412,7 +412,7 @@ void verifyLevelFile(char *name) {
     }
     ClearOTagR(gFrameBuffers[0].ot, 0x400);
     ClearOTagR(gFrameBuffers[1].ot, 0x400);
-    d->unk18 = 1;
+    d->verifyState = 1;
     openVblankEvent();
 }
 
@@ -552,9 +552,9 @@ typedef struct {
     u8 pad0[0x10];
     s16 x, y, z;
     u8 pad16[2];
-    s16 unk18;
-    s16 unk1A;
-    s16 unk1C;
+    s16 rotX;
+    s16 rotY;
+    s16 rotZ;
 } Unk8003F6D0_Src;
 
 extern s16 gEditMode;
@@ -570,17 +570,17 @@ void loadEditCursor(void) {
         src->x = v->vx;
         src->y = v->vy;
         src->z = v->vz;
-        src->unk18 = v[16].vx;
-        src->unk1A = v[16].vy;
-        src->unk1C = v[16].vz;
+        src->rotX = v[16].vx;
+        src->rotY = v[16].vy;
+        src->rotZ = v[16].vz;
     }
     if (gEditMode == 2) {
         o = &gSpawns[gEditSpawn];
         src->x = o->x;
         src->y = o->y;
         src->z = o->z;
-        src->unk1A = o->angle;
-        cfg->unkC = o->route;
+        src->rotY = o->angle;
+        cfg->route = o->route;
     }
 }
 
@@ -1097,7 +1097,7 @@ void drawEditMenu(void) {
 
     FntPrint("FREE\n");
     FntPrint(D_800881C8, gEditPath);
-    FntPrint(D_800881D4, d->unkC);
+    FntPrint(D_800881D4, d->route);
     FntPrint(D_800881E0, gLevelNames[gEditLevel]);
     FntPrint("CARD \n");
     FntPrint("GROUP\n");
@@ -1106,7 +1106,7 @@ void drawEditMenu(void) {
 
 typedef struct {
     u8 pad0[0xC];
-    s16 unkC;
+    s16 route;
 } Unk80041228;
 
 void updateEditMenu(void) {
@@ -1127,7 +1127,7 @@ void updateEditMenu(void) {
             gEditPath = (gEditPath + 1) % 64;
             gEditPathPoints = gCameraPaths[gEditPath].v;
         } else if (gEditMenuRow == 2) {
-            p->unkC = (p->unkC + 1) % 128;
+            p->route = (p->route + 1) % 128;
         } else if (gEditMenuRow == 3) {
             gEditLevel = (gEditLevel + 1) % 8;
         }
@@ -1143,8 +1143,8 @@ void updateEditMenu(void) {
             }
             gEditPathPoints = gCameraPaths[gEditPath].v;
         } else if (gEditMenuRow == 2) {
-            if (--p->unkC == -1) {
-                p->unkC = 127;
+            if (--p->route == -1) {
+                p->route = 127;
             }
         } else if (gEditMenuRow == 3) {
             if (gEditLevel == 0) {
@@ -1273,14 +1273,14 @@ INCLUDE_RODATA("asm/dh2/nonmatchings/game_3DE84", D_8008827C);
 
 typedef struct {
     u8 pad0[0xC];
-    s16 unkC;
+    s16 route;
 } Unk800418C4_P;
 
 typedef struct {
     u8 pad0[0x10];
     s16 x, y, z;
     u8 pad16[4];
-    s16 unk1A;
+    s16 rotY;
 } Unk800418C4_O;
 
 void addEditSpawn(void) {
@@ -1295,8 +1295,8 @@ void addEditSpawn(void) {
             gSpawns[i].y = o->y;
             gSpawns[i].z = o->z;
             findFloorFace(&gSpawns[i]);
-            gSpawns[i].angle = o->unk1A;
-            t = c->unkC;
+            gSpawns[i].angle = o->rotY;
+            t = c->route;
             gSpawns[i].used = -1;
             gSpawns[i].waits = gEditWaitSpawns;
             gSpawns[i].path = gEditPath;
@@ -1318,9 +1318,9 @@ typedef struct {
     s16 ty;
     s16 tz;
     u8 pad16[4];
-    s16 unk1A;
+    s16 rotY;
     u8 pad1C[0xA];
-    s16 unk26;
+    s16 freeCam;
 } Unk800419C0;
 
 typedef struct {
@@ -1374,9 +1374,9 @@ void drawEditCursor(void) {
     *(u16 *)&prim->u2 = ((Unk800419C0_Tex *)gTexInfo)[1].uv2;
     *(u16 *)&prim->u3 = ((Unk800419C0_Tex *)gTexInfo)[1].uv3;
     AddPrim(gCurOt + 20, gNextRawFT4++);
-    drawDirectionArrow(&xy, d->unk1A);
+    drawDirectionArrow(&xy, d->rotY);
     PopMatrix();
-    if (d->unk26 == 0) {
+    if (d->freeCam == 0) {
         sx = 0x400;
         sz = 0x400;
         do {
@@ -1440,12 +1440,12 @@ typedef struct {
     SVECTOR pos;
     SVECTOR rot;
     u8 pad20[6];
-    s16 unk26;
+    s16 freeCam;
 } Unk80041DD8;
 
 typedef struct {
     u8 pad0[0x14];
-    s16 unk14;
+    s16 mode;
 } Unk80041DD8_Hud;
 
 extern SVECTOR D_800B64B0;
@@ -1481,10 +1481,10 @@ void moveEditCursor(void) {
     if (gMaskTriangle & *(volatile s32 *)&gPadHeld) {
         return;
     }
-    if (hud->unk14 != 0) {
+    if (hud->mode != 0) {
         return;
     }
-    if (p->unk26 == 0) {
+    if (p->freeCam == 0) {
         if ((gMaskCross & gPad2Held) && (gMaskCross & *(volatile s32 *)&gPadHeld)) {
             if (gFrameCount & 8) {
                 drawText(0x100, 0x78, D_80088270, 2000, 800, gColorRed, gColorRed);
@@ -1593,17 +1593,17 @@ void storeEditCursor(void) {
         v->vx = src->x;
         v->vy = src->y;
         v->vz = src->z;
-        v[16].vx = src->unk18;
-        v[16].vy = src->unk1A;
-        v[16].vz = src->unk1C;
+        v[16].vx = src->rotX;
+        v[16].vy = src->rotY;
+        v[16].vz = src->rotZ;
     }
     if (gEditMode == 2 && gEditHolding != 0) {
         o = &gSpawns[gEditSpawn];
         o->x = src->x;
         o->y = src->y;
         o->z = src->z;
-        o->angle = src->unk1A;
-        o->route = cfg->unkC;
+        o->angle = src->rotY;
+        o->route = cfg->route;
     }
 }
 
@@ -1614,10 +1614,10 @@ void playTask(void) {
 
     if (gQuitRequested != 0) {
         gQuitRequested = 0;
-        gOptions->unk0 = 1;
+        gOptions->debugMode = 1;
         removeTasksByFlags(0x12);
         initVoices();
-        p->unk14 = 0;
+        p->mode = 0;
         gEditMode = 0;
         gEditMenuOpen = 0;
         gEditWaitSpawns = 0;
@@ -1640,7 +1640,7 @@ extern void loadPcLevel(s32 n);
 void updatePcFiles(void) {
     u16 *key;
 
-    if (((Unk801F7550 *)gTaskPtrs[4]->vals)->unk0 == 0) {
+    if (((Unk801F7550 *)gTaskPtrs[4]->vals)->menuOpen == 0) {
         if (*(volatile s32 *)&gMenuPressed & *(key = &gMaskR1)) {
             gPcFileSlot = 0;
         }
@@ -1683,7 +1683,7 @@ s16 n;
             m->rots[k].vy = 0;
             m->rots[k].vz = 0;
             m->used[k] = 0;
-            m->unk188[k] = 1;
+            m->speeds[k] = 1;
             m->unk128[k] = 0;
         } while (k--);
         k = 255;
@@ -1703,7 +1703,7 @@ s16 n;
         m->rots[k].vy = m->rots[k + 1].vy;
         m->rots[k].vz = m->rots[k + 1].vz;
         m->used[k] = m->used[k + 1];
-        m->unk188[k] = m->unk188[k + 1];
+        m->speeds[k] = m->speeds[k + 1];
         m->unk128[k] = m->unk128[k + 1];
     }
     m->v[k].vx = 0;
@@ -1713,7 +1713,7 @@ s16 n;
     m->rots[k].vy = 0;
     m->rots[k].vz = 0;
     m->used[k] = 0;
-    m->unk188[k] = 1;
+    m->speeds[k] = 1;
     m->unk128[k] = 0;
 }
 
@@ -1744,7 +1744,7 @@ typedef struct {
     u8 pad20[2];
     s16 unk22;
     s16 unk24;
-    s16 unk26;
+    s16 freeCam;
 } Unk80042AD8;
 
 void editorTask(void) {
@@ -1754,7 +1754,7 @@ void editorTask(void) {
     s16 start;
 
     if (gMaskSelect & gPadPressed[0]) {
-        p->unk26 = p->unk26 == 0;
+        p->freeCam = p->freeCam == 0;
     }
     if (gDebugFont2 == 0) {
         ResetGraph(1);
@@ -1792,7 +1792,7 @@ void editorTask(void) {
     if (gEditMode == 1) {
         measurePath();
     }
-    if (p->unk26 != 0) {
+    if (p->freeCam != 0) {
         if (gDrawView == 1) {
             gDrawView = 2;
         } else {
@@ -1879,7 +1879,7 @@ void editorTask(void) {
             t->func = playTask;
         }
     }
-    if (p->unk26 == 0) {
+    if (p->freeCam == 0) {
         gCameraRot.vy = 0;
         gCameraRot.vx = -0x400;
         gCameraRot.vz = 0;
@@ -2275,8 +2275,8 @@ typedef struct {
     s16 file;
     s16 verifyState;
     u8 pad1A[2];
-    s16 unk1C;
-    s16 unk1E;
+    s16 firstRoute;
+    s16 lastRoute;
 } Unk800446B8;
 
 void printCardMenu(void) {
@@ -2321,8 +2321,8 @@ void printGroupMenu(void) {
     }
     FntPrint(gDebugFont2, "UPDATE DIR\n");
     FntPrint(gDebugFont2, "DEL %s\n", gCardFiles[p->file]);
-    FntPrint(gDebugFont2, "G START %d\n", p->unk1C);
-    FntPrint(gDebugFont2, "G END   %d\n", p->unk1E);
+    FntPrint(gDebugFont2, "G START %d\n", p->firstRoute);
+    FntPrint(gDebugFont2, "G END   %d\n", p->lastRoute);
     FntPrint(gDebugFont2, "EXIT\n");
     drawMenuArrow(0xD, p->menuRow * 8 + 0x88, 0, 0xFF, 0);
 }
@@ -2359,8 +2359,8 @@ typedef struct {
     s16 mode;
     s16 file;
     u8 pad18[4];
-    s16 unk1C;
-    s16 unk1E;
+    s16 firstRoute;
+    s16 lastRoute;
 } Unk80044E08;
 
 void updateCardMenu(void) {
@@ -2468,24 +2468,24 @@ void updateGroupMenu(void) {
     }
     if (p->menuRow == 5) {
         p->routeRow = 0;
-        p->route = p->unk1C;
+        p->route = p->firstRoute;
         printRoute();
     }
     if (p->menuRow == 6) {
         p->routeRow = 0;
-        p->route = p->unk1E;
+        p->route = p->lastRoute;
         printRoute();
     }
     FntFlush(gDebugFont2);
     FntFlush(gDebugFont);
     if (gMaskRight & gPadPressed[0]) {
         if (p->menuRow == 5) {
-            if (p->unk1C < p->unk1E) {
-                p->unk1C++;
+            if (p->firstRoute < p->lastRoute) {
+                p->firstRoute++;
             }
         } else if (p->menuRow == 6) {
-            if (p->unk1E < 0x80) {
-                p->unk1E++;
+            if (p->lastRoute < 0x80) {
+                p->lastRoute++;
             }
         } else if (p->menuRow == 0 || p->menuRow == 3) {
             p->file++;
@@ -2501,12 +2501,12 @@ void updateGroupMenu(void) {
     }
     if (gMaskLeft[0] & gPadPressed[0]) {
         if (p->menuRow == 5) {
-            if (p->unk1C > 0) {
-                p->unk1C--;
+            if (p->firstRoute > 0) {
+                p->firstRoute--;
             }
         } else if (p->menuRow == 6) {
-            if (p->unk1C < p->unk1E) {
-                p->unk1E--;
+            if (p->firstRoute < p->lastRoute) {
+                p->lastRoute--;
             }
         } else if (p->menuRow == 0 || p->menuRow == 3) {
             if (p->file != 0) {
@@ -2532,12 +2532,12 @@ void updateGroupMenu(void) {
     if (gMaskCross & gPadPressed[0]) {
         switch (p->menuRow) {
         case 0:
-            loadGroupFile(gCardFiles[p->file], p->unk1C, p->unk1E);
+            loadGroupFile(gCardFiles[p->file], p->firstRoute, p->lastRoute);
             p->mode = 0;
             break;
         case 1:
             p->file = 0;
-            saveGroupFile(name, p->unk1C, p->unk1E);
+            saveGroupFile(name, p->firstRoute, p->lastRoute);
             listCardFiles(0);
             break;
         case 2:
@@ -2572,12 +2572,12 @@ extern s16 D_800B6570;
 
 s32 copyPasteRoute(void) {
     Unk801F7550 *d = (Unk801F7550 *)gTaskPtrs[4]->vals;
-    Unk800451F4_Pal *pal = (Unk800451F4_Pal *)(gRoutes + d->unkC * 192);
+    Unk800451F4_Pal *pal = (Unk800451F4_Pal *)(gRoutes + d->route * 192);
     s16 i;
 
     if (gMaskR2 & *(volatile s32 *)&gPad2Held) {
         drawText(0x100, 0x50, "A TO COPY", 0x708, 0x1F4, gColorRed, gColorGreen);
-        if (gCopiedRoute == d->unkC) {
+        if (gCopiedRoute == d->route) {
             drawText(0x100, 0x61, "X TO UNDO", 0x708, 0x1F4, gColorRed, gColorGreen);
         } else {
             drawText(0x100, 0x61, "X TO PASTE", 0x708, 0x1F4, gColorRed, gColorGreen);
@@ -2594,7 +2594,7 @@ s32 copyPasteRoute(void) {
         }
         if (gMaskCross & *(volatile s32 *)&gMenuPressed) {
             i = 31;
-            if (gCopiedRoute == d->unkC) {
+            if (gCopiedRoute == d->route) {
                 do {
                     pal->r[i] = gUndoRoute.r[i];
                     pal->g[i] = gUndoRoute.g[i];
@@ -2609,7 +2609,7 @@ s32 copyPasteRoute(void) {
                     pal->r[i] = gClipRoute.r[i];
                     pal->g[i] = gClipRoute.g[i];
                     pal->b[i] = gClipRoute.b[i];
-                    gCopiedRoute = d->unkC;
+                    gCopiedRoute = d->route;
                 } while (i--);
             }
         }
@@ -2680,7 +2680,7 @@ void routeEditorTask(void) {
         editPathKind();
         return;
     }
-    if ((gMaskStart & *(volatile s32 *)&gMenuPressed) && gOptions->unk0 != 0) {
+    if ((gMaskStart & *(volatile s32 *)&gMenuPressed) && gOptions->debugMode != 0) {
         p->active = p->active == 0;
     }
     if (p->active == 0) {
@@ -2871,8 +2871,8 @@ typedef struct {
     s16 file;
     s16 unk18;
     s16 nameCol;
-    s16 unk1C;
-    s16 unk1E;
+    s16 firstRoute;
+    s16 lastRoute;
 } Unk80046224;
 
 void routeEditorInitTask(void) {
@@ -2892,8 +2892,8 @@ void routeEditorInitTask(void) {
     p->mode = 0;
     p->file = 0;
     p->nameCol = 0;
-    p->unk1C = 0;
-    p->unk1E = 10;
+    p->firstRoute = 0;
+    p->lastRoute = 10;
     if (t->func == gDeadTaskFunc) {
         TRAP();
     } else {
@@ -2947,19 +2947,19 @@ void scaleLevel(void) {
 }
 
 typedef struct {
-    s16 unk0;
-    s16 unk2;
-    s16 unk4;
+    s16 posX;
+    s16 posY;
+    s16 posZ;
     u8 pad6[0xA];
     s16 unk10;
     s16 unk12;
     s16 unk14;
     u8 pad16[2];
-    s16 unk18;
-    s16 unk1A;
-    s16 unk1C;
+    s16 rotX;
+    s16 rotY;
+    s16 rotZ;
     u8 pad1E[8];
-    s16 unk26;
+    s16 freeCam;
 } Unk80046498;
 
 void routeEditorInitTask(void);
@@ -2984,20 +2984,20 @@ void startPlayTask(void) {
     p = (Unk80046498 *)gCurTask->vals;
     gDebugValue2[0] = 0;
     gDebugValue2[1] = 1;
-    p->unk0 = 0;
-    p->unk4 = 0;
-    p->unk2 = 0x1000;
+    p->posX = 0;
+    p->posZ = 0;
+    p->posY = 0x1000;
     p->unk12 = 0;
     p->unk10 = 0;
     p->unk14 = 0;
-    p->unk18 = 0;
-    p->unk1A = 0;
-    p->unk1C = 0;
-    p->unk26 = 0;
+    p->rotX = 0;
+    p->rotY = 0;
+    p->rotZ = 0;
+    p->freeCam = 0;
     gTaskPtrs[4] = createPlainTask(routeEditorInitTask, 0x20);
     gEditPath = 0;
     gEditPathPoints = (SVECTOR *)gCameraPaths;
-    if (gOptions->unk0 != 0) {
+    if (gOptions->debugMode != 0) {
         gDebugView = 0xFF;
         if (gCurTask->func == gDeadTaskFunc) {
             TRAP();

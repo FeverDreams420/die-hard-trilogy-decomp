@@ -174,9 +174,9 @@ typedef struct {
     s32 v0;
     s32 v1;
     s32 v2;
-    s16 unkC;
-    s16 unkE;
-    s16 unk10;
+    s16 ofsX;
+    s16 ofsY;
+    s16 ofsZ;
     u16 unk12;
     u16 unk14;
     u16 unk16;
@@ -195,9 +195,9 @@ void initBones(Unk80048360 *f) {
         f[i].v2 = f[i].v2 * 8 + gJoints;
         f[i].unk12 = f[i].unk12 * 40;
         f[i].unk14 = f[i].unk14 * 40;
-        f[i].unkC = f[i].unkC * 775 >> 10;
-        f[i].unkE = f[i].unkE * 775 >> 10;
-        f[i].unk10 = f[i].unk10 * 775 >> 10;
+        f[i].ofsX = f[i].ofsX * 775 >> 10;
+        f[i].ofsY = f[i].ofsY * 775 >> 10;
+        f[i].ofsZ = f[i].ofsZ * 775 >> 10;
         f[i].unk16 = f[i].unk16;
         f[i].unk18 = f[i].unk18;
         f[i].unk1A = f[i].unk1A;
@@ -342,7 +342,7 @@ void setAnimLook(void *anim, s16 idx) {
     Unk80048808 *p = anim;
 
     idx %= 16;
-    if (gOptions->unk1A != 0) {
+    if (gOptions->secretLevel != 0) {
         resetLook(p);
         return;
     }
@@ -358,7 +358,7 @@ void setRandomLook(void *obj) {
     Unk80048808 *o = obj;
     s32 r;
 
-    if (gOptions->unk1A != 0) {
+    if (gOptions->secretLevel != 0) {
         resetLook(obj);
         return;
     }
@@ -384,7 +384,7 @@ void initAnim(Unk80048B74 *obj) {
     obj->blendState = 0;
     obj->time = 0;
     obj->noBlend = 0xFFFF;
-    obj->unk28 = 3500;
+    obj->size = 3500;
     obj->blendStep = 0x1000;
     obj->prevId = obj->id = 0;
     obj->limbWidth = 0x40;
@@ -754,7 +754,7 @@ s16 drawCharacter(VECTOR *pos, SVECTOR *rot, int fade, int unused, Unk80048E70_A
         headTex = gHeadFrames[i] * 40;
         mirror = gHeadMirror[i];
         page = gDrawStep + 1;
-        if (gDrawSteps[page].unk0 == -1) {
+        if (gDrawSteps[page].dispBuffer == -1) {
             page = 0;
         }
         scale = ((a.vz >> 1) + 0x1000000) / a.vz;
@@ -771,7 +771,7 @@ s16 drawCharacter(VECTOR *pos, SVECTOR *rot, int fade, int unused, Unk80048E70_A
             bone = gBodyBones[anim->body];
         }
         gOtz = 3;
-        if (gOptions->unk1A != 0) {
+        if (gOptions->secretLevel != 0) {
             bone = (Unk80048E70_Bone *)&gBones1;
         }
         for (; bone->v[0] != (SVECTOR *)-1; bone++) {
@@ -1094,13 +1094,13 @@ s16 drawCharacter(VECTOR *pos, SVECTOR *rot, int fade, int unused, Unk80048E70_A
                     p->x3 = bx - m;
                     p->x0 = bx + m;
                 }
-                if (gOptions->unk1A != 0) {
+                if (gOptions->secretLevel != 0) {
                     tex = &gTexInfo[468];
                     *(u32 *)&p->u0 = *(u32 *)&tex->u0;
                     *(u32 *)&p->u1 = *(u32 *)&tex->u1;
                     *(u16 *)&p->u2 = *(u16 *)&tex->u2;
                     *(u16 *)&p->u3 = *(u16 *)&tex->u3;
-                } else if (gOptions->unkE != 0) {
+                } else if (gOptions->altSprites != 0) {
                     tex = &gTexInfo[626];
                     *(u32 *)&p->u0 = *(u32 *)&tex->u0;
                     *(u32 *)&p->u1 = *(u32 *)&tex->u1;

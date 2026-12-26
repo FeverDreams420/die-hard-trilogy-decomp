@@ -504,7 +504,7 @@ extern SVECTOR gCrosshairColor1;
 extern SVECTOR gCrosshairColor2;
 
 void applyOptions(void) {
-    gAimScale = lerp12(0x400, 0x1000, gOptions->unk6);
-    gAimStep = lerp12(0x200, 0x960, gOptions->unk4);
-    getHueColors(&gCrosshairColor1, &gCrosshairColor2, gOptions->unk12);
+    gAimScale = lerp12(0x400, 0x1000, gOptions->aimScale);
+    gAimStep = lerp12(0x200, 0x960, gOptions->aimStep);
+    getHueColors(&gCrosshairColor1, &gCrosshairColor2, gOptions->crosshairColor);
 }

@@ -8,23 +8,23 @@ extern u8 gCheatKeys[];
 u8 gCheatKeyPos = 0;
 
 void func_8006AF40(void) {
-    gOptions->unk10 = gOptions->unk10 == 0;
+    gOptions->altHeads = gOptions->altHeads == 0;
 }
 
 void cheatDebugMode(void) {
-    gOptions->unk0 ^= 1;
+    gOptions->debugMode ^= 1;
 }
 
 void func_8006AF80(void) {
-    gOptions->unk2 ^= 1;
+    gOptions->infiniteHealth ^= 1;
 }
 
 void func_8006AFA0(void) {
-    gOptions->unkC = gOptions->unkC == 0;
+    gOptions->randomSizes = gOptions->randomSizes == 0;
 }
 
 void func_8006AFC0(void) {
-    gOptions->unkE = gOptions->unkE == 0;
+    gOptions->altBodies = gOptions->altBodies == 0;
 }
 
 void cheatFullAmmo(void) {

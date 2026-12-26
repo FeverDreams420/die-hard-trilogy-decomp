@@ -54,7 +54,7 @@ typedef struct {
     u8 pad150[0x76];
     s16 enemyKind;
     u8 pad1C8[0x16];
-    s16 unk1DE;
+    s16 skidTimer;
 } Unk80053BB8;
 
 extern s16 gPadTypes;
@@ -99,20 +99,20 @@ Unk80053BB8 *p;
         grip = 200;
     }
     gTempPos2.vx = stepTowards(gTempVec2.vx, 0, grip);
-    if (p->airTime < 8 && ABS(gTempVec2.vx) > 0x100 && p->unk1DE == 0 && p->enemyKind != 10) {
+    if (p->airTime < 8 && ABS(gTempVec2.vx) > 0x100 && p->skidTimer == 0 && p->enemyKind != 10) {
         playScrapeSound((Unk800B659C *)p, gTempVec2.vx);
         createSkidMarks(gCurTask, 0xF);
         createTallFlameTrail(gCurTask, 0x10);
-        p->unk1DE = 0x20;
+        p->skidTimer = 0x20;
     }
     if (mode == 3) {
         top = c->brake * 10;
         mode = gBrakePedal * top >> 12;
-        if (speed > 4000 && gBrakePedal > 200 && p->unk1DE == 0) {
+        if (speed > 4000 && gBrakePedal > 200 && p->skidTimer == 0) {
             playScrapeSound((Unk800B659C *)p, gTempVec2.vx);
             createSkidMarks(gCurTask, 0xF);
             createTallFlameTrail(gCurTask, 0x10);
-            p->unk1DE = 0x20;
+            p->skidTimer = 0x20;
         }
         step = absInt(p->speed * 16) / accel;
         if (step < 16) {
@@ -127,11 +127,11 @@ Unk80053BB8 *p;
     } else if (mode == 1) {
         if (brake != 0) {
             gTempPos2.vz = stepTowards(gTempVec2.vz, 0, slow);
-            if (speed > 4000 && p->unk1DE == 0) {
+            if (speed > 4000 && p->skidTimer == 0) {
                 playScrapeSound((Unk800B659C *)p, gTempVec2.vx);
                 createSkidMarks(gCurTask, 0xF);
                 createTallFlameTrail(gCurTask, 0x10);
-                p->unk1DE = 0x20;
+                p->skidTimer = 0x20;
             }
         } else {
             step = absInt(p->speed * 16) / accel;
@@ -161,7 +161,7 @@ typedef struct {
     s16 steerMax;
     s16 steerStep;
     u8 pad44[4];
-    s16 unk48;
+    s16 minTurnSpeed;
     u8 pad4A[0x1A];
 } Unk8005420C_Stats;
 
@@ -208,20 +208,20 @@ Unk8005420C *p;
     back = lerp12(0, p->unk192, p->unk160);
     if (mode == 3) {
         x = (gAimPos << 20) >> 16;
-        if (gOptions->unk1C < x) {
-            if (gOptions->unk1C == gOptions->unk10) {
-                gOptions->unk10 = 0xC00;
-                gOptions->unk1C = 0x800;
-                gOptions->unk8 = 0x400;
+        if (gOptions->pedalCentre < x) {
+            if (gOptions->pedalCentre == gOptions->pedalMax) {
+                gOptions->pedalMax = 0xC00;
+                gOptions->pedalCentre = 0x800;
+                gOptions->pedalMin = 0x400;
             }
-            a = ((x - gOptions->unk1C) << 12) / (gOptions->unk10 - gOptions->unk1C);
+            a = ((x - gOptions->pedalCentre) << 12) / (gOptions->pedalMax - gOptions->pedalCentre);
         } else {
-            if (gOptions->unk1C == gOptions->unk8) {
-                gOptions->unk10 = 0xC00;
-                gOptions->unk1C = 0x800;
-                gOptions->unk8 = 0x400;
+            if (gOptions->pedalCentre == gOptions->pedalMin) {
+                gOptions->pedalMax = 0xC00;
+                gOptions->pedalCentre = 0x800;
+                gOptions->pedalMin = 0x400;
             }
-            a = ((x - gOptions->unk1C) << 12) / (gOptions->unk1C - gOptions->unk8);
+            a = ((x - gOptions->pedalCentre) << 12) / (gOptions->pedalCentre - gOptions->pedalMin);
         }
         if (a > 0) {
             a -= 0x400;
@@ -248,16 +248,16 @@ Unk8005420C *p;
         }
     } else if (mode == 1) {
         if (p->padHeld & gMaskLeft) {
-            if (absInt(p->speed) < c->unk48) {
-                p->speed = stepTowards(p->speed, c->unk48, c->reverseAccel);
+            if (absInt(p->speed) < c->minTurnSpeed) {
+                p->speed = stepTowards(p->speed, c->minTurnSpeed, c->reverseAccel);
             } else if (p->speed > 0) {
                 p->steer = stepTowards(p->steer, -turn, a);
             } else {
                 p->steer = stepTowards(p->steer, turn, a);
             }
         } else if (p->padHeld & gMaskRight) {
-            if (absInt(p->speed) < c->unk48) {
-                p->speed = stepTowards(p->speed, c->unk48, c->reverseAccel);
+            if (absInt(p->speed) < c->minTurnSpeed) {
+                p->speed = stepTowards(p->speed, c->minTurnSpeed, c->reverseAccel);
             } else if (p->speed > 0) {
                 p->steer = stepTowards(p->steer, c->steerMax, a);
             } else {
@@ -277,9 +277,9 @@ typedef struct {
     s16 maxReverse;
     s16 reverseAccel;
     s16 brake;
-    s16 unk3E;
+    s16 coastDrag;
     u8 pad40[8];
-    s16 unk48;
+    s16 minTurnSpeed;
     u8 pad4A[0x1A];
 } Unk800545F8_Stats;
 
@@ -352,14 +352,14 @@ Unk800545F8 *p;
             }
             p->speed = stepTowards(p->speed, 0, c->brake);
         } else if (p->padHeld & gMaskUp[0]) {
-            p->speed = stepTowards(p->speed, c->unk48, c->reverseAccel);
+            p->speed = stepTowards(p->speed, c->minTurnSpeed, c->reverseAccel);
         } else if (p->padHeld & gMaskDown) {
             if (p->wallHitTimer != 0 && p->speed > 0) {
                 p->speed = 0;
             }
             p->speed = stepTowards(p->speed, -c->maxReverse, c->reverseAccel);
         } else if (!(p->padHeld & gMaskLeft) && !(p->padHeld & gMaskRight)) {
-            p->speed = stepTowards(p->speed, 0, c->unk3E * 4);
+            p->speed = stepTowards(p->speed, 0, c->coastDrag * 4);
         }
     }
 }
@@ -488,7 +488,7 @@ typedef struct {
     s16 pushTime;
     u8 pad74[0x16];
     s16 spinY;
-    s16 unk8C;
+    s16 blastTimer;
 } Unk80054D5C;
 
 void trafficFlyTask(void);
@@ -498,7 +498,7 @@ void checkTrafficBlast(Unk80054D5C *p) {
         createDebris(&p->pos);
         p->pushTime = 0x60;
         p->spinY = randRange(0x20) + 0x40;
-        p->unk8C = 0x40;
+        p->blastTimer = 0x40;
         p->pushX = randRange(0x10) - 8;
         p->pushZ = randRange(0x10) - 8;
         createThrownCitizen(&p->pos);
@@ -508,7 +508,7 @@ void checkTrafficBlast(Unk80054D5C *p) {
     if (gBlastWaveRadius != 0 && distanceXZ32(&p->pos, &gCameraPos) > gBlastWaveRadius) {
         p->pushTime = 0x60;
         p->spinY = randRange(0x20) + 0x40;
-        p->unk8C = 0x40;
+        p->blastTimer = 0x40;
         p->pushX = gBlastFling.vx;
         p->pushZ = gBlastFling.vz;
         p->pushY = 0;
@@ -522,7 +522,7 @@ typedef struct Unk80054EB0_Node {
     u8 pad8[8];
     VECTOR pos;
     u8 pad20[2];
-    s16 unk22;
+    s16 rotY;
 } Unk80054EB0_Node;
 
 typedef struct {
@@ -553,7 +553,7 @@ s16 isTrafficNear(VECTOR *pos, s16 angle) {
     do {
         if (n->unk0 == 0) {
             o = n;
-            if (abs(((s32)(((u16)n->unk22 - (u16)gPlayerCar->rotY) << 20) >> 20)) < 0x200) {
+            if (abs(((s32)(((u16)n->rotY - (u16)gPlayerCar->rotY) << 20) >> 20)) < 0x200) {
                 d->aheadCount++;
             } else {
                 d->otherCount++;
@@ -563,7 +563,7 @@ s16 isTrafficNear(VECTOR *pos, s16 angle) {
                 lim = 0x400;
             }
             if (distanceXZ32(&o->pos, pos) < lim) {
-                d2 = o->unk22 == angle;
+                d2 = o->rotY == angle;
                 if (d2 < 0x200) {
                     return -1;
                 }
@@ -635,11 +635,11 @@ s16 createRoadTraffic(u16 type, u16 x, u16 z) {
 
 typedef struct {
     u8 pad0[0x10];
-    VECTOR unk10;
+    VECTOR pos;
     u8 pad20[0x2];
-    s16 unk22;
+    s16 rotY;
     u8 pad24[0x4];
-    s32 unk28;
+    s32 size;
     u8 pad2C[0x44];
     s32 unk70;
     u8 pad74[0x44];
@@ -648,11 +648,11 @@ typedef struct {
 
 typedef struct {
     u8 pad0[0x10];
-    VECTOR unk10;
+    VECTOR pos;
     u8 pad20[0x2];
-    s16 unk22;
+    s16 rotY;
     u8 pad24[0x4];
-    s32 unk28;
+    s32 size;
     u8 pad2C[0x8C];
     u8 unkB8;
 } Unk80055180_Q;
@@ -692,7 +692,7 @@ s16 k;
         if (t == 14) {
             Unk80055180 *p;
 
-            if (gCitizenCount < lerp12(0, 15, gOptions->unk6)) {
+            if (gCitizenCount < lerp12(0, 15, gOptions->detail)) {
                 if (k != 0) {
                     return 0;
                 }
@@ -710,9 +710,9 @@ s16 k;
                     gTrafficDelay = 1;
                     task->flags = 0x31;
                     p = (Unk80055180 *)task->vals;
-                    p->unk10.vx = (x << 8) + 0x80;
-                    p->unk10.vz = (z << 8) + 0x80;
-                    p->unk10.vy = (s16)getGroundHeight(&p->unk10);
+                    p->pos.vx = (x << 8) + 0x80;
+                    p->pos.vz = (z << 8) + 0x80;
+                    p->pos.vy = (s16)getGroundHeight(&p->pos);
                     p->unkB8 = -1;
                     p->unk70 = 0;
                     gCitizenCount++;
@@ -773,23 +773,23 @@ s16 k;
                 if (task != NULL) {
                     q = (Unk80055180_Q *)task->vals;
                     task->flags = 0x21;
-                    getModelSize(0x14, &q->unk28);
+                    getModelSize(0x14, &q->size);
                     n = randRange(0x100);
                     c = x << 8;
                     n = (s16)n + 0x40;
                     c += n;
-                    q->unk10.vx = c;
+                    q->pos.vx = c;
                     n = randRange(0x100);
                     c = z << 8;
                     n = (s16)n + 0x40;
                     c += n;
-                    q->unk10.vz = c;
+                    q->pos.vz = c;
                     if (r == 2) {
                         gRoadTrafficCount++;
-                        q->unk22 = gDirAngles[t] + 0x400;
+                        q->rotY = gDirAngles[t] + 0x400;
                     } else {
                         gTrafficCount++;
-                        q->unk22 = gDirAngles[t];
+                        q->rotY = gDirAngles[t];
                     }
                     q->unkB8 = k;
                     addToCarList(0x100, (struct Task *)q);
@@ -986,12 +986,12 @@ typedef struct {
     } vel;
     s16 speed;
     u8 pad62[0x10];
-    s16 unk72;
-    s16 unk74;
+    s16 pushTime;
+    s16 pushSpin;
     u8 pad76[0x18];
-    s16 unk8E;
+    s16 rotXSpeed;
     s16 pad90;
-    s16 unk92;
+    s16 rotZSpeed;
     u8 pad94[0x10];
     s16 velX;
     s16 padA6;
@@ -1078,18 +1078,18 @@ void collideCars(a, b, arg2, amount)
                 a->vel.s.vx = -n.vx / 48;
                 a->vel.s.vz = -n.vz / 48;
                 a->vel.s.vy = 0;
-                a->unk72 = 20;
+                a->pushTime = 20;
             } else {
                 a->vel.s.vx = -gPushVel.vx * 3 + gCarVelB.vx;
                 a->vel.s.vz = -gPushVel.vz * 3 + gCarVelB.vz;
                 a->vel.s.vy = 0;
-                a->unk72 = 0x20;
+                a->pushTime = 0x20;
             }
         }
-        a->unk74 = a->hitAngle >> 2;
-        a->unk92 = randRange(200) - 100;
-        if (a->unk8E == 0) {
-            a->unk8E = -randRange(0x40) + 0x20;
+        a->pushSpin = a->hitAngle >> 2;
+        a->rotZSpeed = randRange(200) - 100;
+        if (a->rotXSpeed == 0) {
+            a->rotXSpeed = -randRange(0x40) + 0x20;
         }
     } else if (a->state == 1) {
         a->pos.vx -= gPushOut.vx;
@@ -1099,8 +1099,8 @@ void collideCars(a, b, arg2, amount)
             a->vel.s.vz = -gPushVel.vz * 3 + gCarVelB.vz / 2;
             a->vel.s.vy = 0;
         }
-        a->unk72 = 0x10;
-        a->unk74 = a->hitAngle >> 4;
+        a->pushTime = 0x10;
+        a->pushSpin = a->hitAngle >> 4;
     }
     if (b->state == 0) {
         b->pos.vx += gPushOut.vx;
@@ -1110,18 +1110,18 @@ void collideCars(a, b, arg2, amount)
                 b->vel.s.vx = n.vx / 48;
                 b->vel.s.vz = n.vz / 48;
                 b->vel.s.vy = 0;
-                b->unk72 = 20;
+                b->pushTime = 20;
             } else {
                 b->vel.s.vx = gPushVel.vx * 2 + gCarVelA.vx;
                 b->vel.s.vz = gPushVel.vz * 2 + gCarVelA.vz;
                 b->vel.s.vy = 0;
-                b->unk72 = 0x20;
+                b->pushTime = 0x20;
             }
         }
-        b->unk74 = b->hitAngle >> 2;
-        b->unk92 = randRange(200) - 100;
-        if (b->unk8E == 0) {
-            b->unk8E = -randRange(0x40) + 0x20;
+        b->pushSpin = b->hitAngle >> 2;
+        b->rotZSpeed = randRange(200) - 100;
+        if (b->rotXSpeed == 0) {
+            b->rotXSpeed = -randRange(0x40) + 0x20;
         }
     } else if (b->state == 1) {
         b->pos.vx += gPushOut.vx;
@@ -1130,16 +1130,16 @@ void collideCars(a, b, arg2, amount)
             b->vel.s.vx = gPushVel.vx * 2 + gCarVelA.vx / 2;
             b->vel.s.vz = gPushVel.vz * 2 + gCarVelA.vz / 2;
             b->vel.s.vy = 0;
-            b->unk72 = 0x10;
+            b->pushTime = 0x10;
         }
-        b->unk74 = a->hitAngle >> 4;
+        b->pushSpin = a->hitAngle >> 4;
     }
 }
 
 typedef struct {
     u8 pad0[0xA];
     s16 hitAngle;
-    s16 unkC;
+    s16 lookAhead;
     s16 state;
     VECTOR pos;
     u8 pad20[2];
@@ -1152,7 +1152,7 @@ typedef struct {
     s16 localVelZ;
     u8 pad3E[0x2A];
     s16 accel;
-    s16 unk6A;
+    s16 braking;
     u8 pad6C[2];
     s16 reversing;
 } Unk800562F8;
@@ -1178,13 +1178,13 @@ s32 checkCarCollision(Unk800562F8 *a, Unk800562F8 *b) {
         collideCars(a, b, 0, hit);
         ang = (s16)(a->rotY - b->rotY);
         if (a->state != 2) {
-            a->unk6A = 2;
+            a->braking = 2;
         }
         return (ang << 20) >> 20;
     }
     ang = ((s16)(angleXZ32(&b->pos, &a->pos) - a->rotY) << 20) >> 20;
     rel = ang;
-    if (a->unkC < gCarDist) {
+    if (a->lookAhead < gCarDist) {
         return 0;
     }
     if (a->reversing != 0) {
@@ -1197,7 +1197,7 @@ s32 checkCarCollision(Unk800562F8 *a, Unk800562F8 *b) {
     if (a->state != 0) {
         return 0;
     }
-    a->unk6A = 2;
+    a->braking = 2;
     if (absInt(r) > 0x100 && gCarDist > 0x3E8) {
         return 0;
     }
@@ -1402,17 +1402,17 @@ void func_80056B08(void) {
 }
 
 s32 getMapCell(VECTOR *pos) {
-    return (u16)(gMapBlocks[((pos->vx >> 12) & 0x3F) + ((pos->vz >> 6) & 0x1FC0)].block->cells + (((u32)(pos->vx & 0xFFF) >> 8) + (((u32)(pos->vz & 0xFFF) >> 8) << 4)))->unk8;
+    return (u16)(gMapBlocks[((pos->vx >> 12) & 0x3F) + ((pos->vz >> 6) & 0x1FC0)].block->cells + (((u32)(pos->vx & 0xFFF) >> 8) + (((u32)(pos->vz & 0xFFF) >> 8) << 4)))->flags;
 }
 
 u16 getMapCellAt(u32 x, u32 z) {
     VECTOR unused;
 
-    return (gMapBlocks[((x >> 4) & 0x3F) + ((z << 2) & 0x1FC0)].block->cells + ((x & 0xF) + ((z & 0xF) << 4)))->unk8;
+    return (gMapBlocks[((x >> 4) & 0x3F) + ((z << 2) & 0x1FC0)].block->cells + ((x & 0xF) + ((z & 0xF) << 4)))->flags;
 }
 
 u16 getMapCellAtPos(s32 x, s32 z) {
-    return (gMapBlocks[((x >> 12) & 0x3F) + ((z >> 6) & 0x1FC0)].block->cells + (((u32)(x & 0xFFF) >> 8) + (((u32)(z & 0xFFF) >> 8) << 4)))->unk8;
+    return (gMapBlocks[((x >> 12) & 0x3F) + ((z >> 6) & 0x1FC0)].block->cells + (((u32)(x & 0xFFF) >> 8) + (((u32)(z & 0xFFF) >> 8) << 4)))->flags;
 }
 
 extern s16 gHitAngle;
@@ -1494,12 +1494,12 @@ s32 drawTrafficCar(void) {
     Unk800462E4 *p = (Unk800462E4 *)gCurTask->vals;
 
     updateBlinkers();
-    gTempPos.vx = p->unk20;
-    gTempPos.vy = p->unk22;
-    gTempPos.vz = p->unk24;
+    gTempPos.vx = p->rotX;
+    gTempPos.vy = p->rotY;
+    gTempPos.vz = p->rotZ;
     if (drawModelAt((void *)gModels[p->model], &p->pos, &gTempPos.vx) == 0) {
         p->offscreenTime++;
-        if (p->unk88 < 20) {
+        if (p->wobbleTime < 20) {
             return 0;
         }
         if ((s16)distanceXZ32(&p->pos, &gCameraPos) <= 0x800 && p->offscreenTime <= 60) {
@@ -1531,14 +1531,14 @@ void updateCrashDelay(Unk80057064 *obj) {
 
 void playTrafficCrash(Unk800570A8 *obj) {
     if (obj->crashDelay == 0) {
-        playCrashSound(obj->unk10, obj->unkE);
+        playCrashSound(obj->pos, obj->state);
         obj->crashDelay = randRange(30) + 30;
     }
 }
 
 typedef struct {
     u8 pad0[0xA];
-    s16 unkA;
+    s16 hitAngle;
     u8 padC[4];
     VECTOR pos;
     s16 rotX;
@@ -1570,7 +1570,7 @@ void trafficWreckTask(void) {
     p->spinY = stepTowards(p->spinY, 0, 2);
     if (collideWithCars(gDrawOtz, p) != 0) {
         playTrafficCrash(p);
-        p->pushSpin = p->unkA >> 2;
+        p->pushSpin = p->hitAngle >> 2;
     }
     if (p->pushTime != 0) {
         p->pushTime--;
@@ -1595,7 +1595,7 @@ typedef struct {
     u8 pad2C[4];
     s32 sizeZ;
     u8 pad34[8];
-    s16 unk3C;
+    s16 speed;
     u8 pad3E[0x12];
     s16 pushX;
     u8 pad52[2];
@@ -1632,7 +1632,7 @@ void wobbleTraffic(Unk8005727C_Obj *o) {
         h = (u16)o->baseY;
         o->pushX = 0;
         o->pushZ = 0;
-        o->unk3C = 0;
+        o->speed = 0;
         o->pos.vx = o->home.vx;
         o->pos.vz = o->home.vz;
     }
@@ -1655,7 +1655,7 @@ typedef struct {
     u8 pad56[0x1E];
     s16 pushSpin;
     u8 pad76[0x12];
-    s16 unk88;
+    s16 wobbleTime;
     s16 velY;
     s16 spin;
     u8 pad8E[0x2E];
@@ -1666,7 +1666,7 @@ void trafficFlyTask(void) {
     Unk80057400 *p = (Unk80057400 *)gCurTask->vals;
     VECTOR unused;
 
-    p->unk88++;
+    p->wobbleTime++;
     updateCrashDelay((void *)p);
     keepTrafficOnRoad(p);
     p->pos.vy += p->velY * gFrameStep;
@@ -1690,7 +1690,7 @@ void trafficFlyTask(void) {
         }
     }
     if (distanceXZ32(&p->pos, &gCameraPos) > 0x3000) {
-        if (gCurTask->unk2C++ > 2) {
+        if (gCurTask->offscreenTime++ > 2) {
             stopVoiceSafe(p->voice);
             p->voice = -1;
             gTrafficCount--;
@@ -1698,7 +1698,7 @@ void trafficFlyTask(void) {
         }
         return;
     }
-    gCurTask->unk2C = 0;
+    gCurTask->offscreenTime = 0;
     if ((s16)drawTrafficCar()) {
         addToCarList(gDrawOtz, (void *)p);
         stopVoiceSafe(p->voice);
@@ -1720,7 +1720,7 @@ typedef struct {
     VECTOR pos;
     SVECTOR rot;
     u8 pad28[0x14];
-    s16 unk3C;
+    s16 speed;
     u8 pad3E[0x12];
     s16 pushX;
     u8 pad52[2];
@@ -1745,7 +1745,7 @@ void keepTrafficOnRoad(Unk800576E8 *p) {
     if ((s16)getGroundHeight(&gTempVec2) - p->pos.vy > 0x30) {
         p->pushX = 0;
         p->pushZ = 0;
-        p->unk3C = 0;
+        p->speed = 0;
         p->pos.vx = p->prev.vx;
         p->pos.vz = p->prev.vz;
     }
@@ -1798,7 +1798,7 @@ typedef struct {
 
 typedef struct {
     u8 pad0[0x60];
-    u16 unk60;
+    u16 speed;
 } Unk80057818_Car;
 
 extern SVECTOR D_800B58C8;
@@ -1859,7 +1859,7 @@ void trafficTask(void) {
     } else {
         v.vx = 0;
         v.vy = 0;
-        speed = ((Unk80057818_Car *)gPlayerCar)->unk60;
+        speed = ((Unk80057818_Car *)gPlayerCar)->speed;
         if (speed < 0x640) {
             v.vz = (gSinTable[p->swayAngle] * 5 >> 12) + 0x12;
         } else {
@@ -1875,14 +1875,14 @@ void trafficTask(void) {
     p->wobbleTime++;
     wobbleTraffic(p);
     if (distanceXZ32(&p->pos, &gCameraPos) > 15000) {
-        if (gCurTask->unk2C++ > 2) {
+        if (gCurTask->offscreenTime++ > 2) {
             stopVoiceSafe(p->voice);
             p->voice = -1;
             gTrafficCount--;
             gCurTask->func = removeSelfTask;
         }
     } else {
-        gCurTask->unk2C = 0;
+        gCurTask->offscreenTime = 0;
         if ((s16)drawTrafficCar() != 0) {
             stopVoiceSafe(p->voice);
             p->voice = -1;
@@ -1921,7 +1921,7 @@ typedef struct {
     s16 unk62;
     s16 pad64[2];
     s16 accel;
-    s16 unk6A;
+    s16 braking;
     s16 pad6C;
     s16 reversing;
     s16 offscreenTime;
@@ -2001,7 +2001,7 @@ void initTraffic(void) {
     p->unk76 = -1;
     p->crashDelay = 0;
     p->unk62 = 0;
-    p->unk6A = 0;
+    p->braking = 0;
     p->accel = 0;
     p->reversing = 0;
     p->model = randRange(10) + 30;
@@ -2098,7 +2098,7 @@ typedef struct {
     s16 unk62;
     s16 pad64[2];
     s16 accel;
-    s16 unk6A;
+    s16 braking;
     s16 pad6C;
     s16 reversing;
     s16 offscreenTime;
@@ -2106,7 +2106,7 @@ typedef struct {
     s16 pushSpin;
     s16 unk76;
     VECTOR prev;
-    s16 unk88;
+    s16 wobbleTime;
     s16 pad8A[2];
     s16 rotXSpeed;
     s16 rotYSpeed;
@@ -2151,7 +2151,7 @@ void trafficCarInitTask(void) {
     p->pushTime = 0;
     p->pushSpin = 0;
     p->offscreenTime = 0;
-    p->unk88 = 0;
+    p->wobbleTime = 0;
     p->model = randRange(10) + 30;
     p->voice = -1;
     getModelSize(p->model, p->size);
@@ -2201,7 +2201,7 @@ typedef struct {
     u8 pad0[8];
     s16 model;
     u8 padA[2];
-    s16 unkC;
+    s16 lookAhead;
     s16 state;
     VECTOR pos;
     s16 rotX;
@@ -2220,7 +2220,7 @@ typedef struct {
     s16 pushSpin;
     u8 pad76[2];
     VECTOR prev;
-    s16 unk88;
+    s16 wobbleTime;
     u8 pad8A[4];
     s16 rotXSpeed;
     s16 rotYSpeed;
@@ -2257,13 +2257,13 @@ struct Task *createTrafficCar(s16 x, s16 z, u8 *obj, s32 type, s16 slot) {
         p->rotY = ang;
         p->rotX = 0;
         p->rotZ = 0;
-        p->unkC = 0;
+        p->lookAhead = 0;
         p->state = 0;
         p->localVelX = 0;
         p->localVelY = 0;
         p->localVelZ = 0;
         p->offscreenTime = 0;
-        p->unk88 = 0;
+        p->wobbleTime = 0;
         p->cruiseSpeed = 0;
         p->baseY = p->pos.vy = (s16)getGroundHeight(&p->pos);
         p->rotXSpeed = 0;
@@ -2422,28 +2422,28 @@ void sunTask(void) {
 
 typedef struct {
     u8 pad0[0x88];
-    s16 unk88;
+    s16 time;
     u8 pad8A[0x12];
-    s16 unk9C;
+    s16 nextPending;
 } Unk80058C44;
 
 void stageEndTask(void) {
     Unk80058C44 *p = (Unk80058C44 *)gCurTask->vals;
 
-    p->unk88 += gFrameStep;
-    if (p->unk88++ >= 0x8D && p->unk9C != 0) {
+    p->time += gFrameStep;
+    if (p->time++ >= 0x8D && p->nextPending != 0) {
         if (gIsSubway != 0) {
             gEndReason = 0;
             gLoadedLevel = -1;
             gStage++;
             gLevel = gStageInfo[gStage].level;
-            p->unk9C = 0;
+            p->nextPending = 0;
             return;
         }
         nextBomb();
-        p->unk9C = 0;
+        p->nextPending = 0;
     }
-    if (p->unk88 > 0xF0) {
+    if (p->time > 0xF0) {
         removeCurrentTask();
     }
 }
@@ -2468,12 +2468,12 @@ void fallingModelTask(void) {
     s16 i;
 
     if (absInt(dx) > 0x4000 || absInt(dz) > 0x4000 || o->timer-- < 0) {
-        if (gCurTask->unk2C++ >= 3) {
+        if (gCurTask->offscreenTime++ >= 3) {
             removeCurrentTask();
         }
         return;
     }
-    gCurTask->unk2C = 0;
+    gCurTask->offscreenTime = 0;
     drawModelAt((void *)gModels[o->model], &o->pos2, (s16 *)&o->rot);
     o->pos2.vy += o->vel;
     o->vel -= 6;
@@ -2570,7 +2570,7 @@ typedef struct {
     s16 wobble[16];
     s16 wobbleSpeed[16];
     s32 size;
-    s32 unk4C;
+    s32 growth;
     s16 pad50;
     s16 life;
     u8 pad54[0x10];
@@ -2591,7 +2591,7 @@ void groundPuffInitTask(void) {
     } while (i--);
     p->life = 25;
     p->size = 0x2000;
-    p->unk4C = 0x200;
+    p->growth = 0x200;
     p->brightness = 0x400;
     p->angle = randRange(0x1000);
     gCurTask->func = groundPuffTask;
@@ -2629,13 +2629,13 @@ void groundPuffTask(void) {
     p->size += 0x320;
     p->brightness -= 0x19;
     if (p->brightness < 0x10) {
-        if (gCurTask->unk2C++ >= 3) {
+        if (gCurTask->offscreenTime++ >= 3) {
             removeCurrentTask();
         }
         PopMatrix();
         return;
     }
-    gCurTask->unk2C = 0;
+    gCurTask->offscreenTime = 0;
     if (z < 0x20 || (u16)(sxy[1] + 100) > 0x190) {
         PopMatrix();
         return;
@@ -2655,10 +2655,10 @@ typedef struct {
     s32 sizeX;
     s32 sizeY;
     u8 pad30[0x58];
-    s16 unk88;
-    s16 unk8A;
+    s16 time;
+    s16 riseSpeed;
     u8 pad8C[0x10];
-    s16 unk9C;
+    s16 bombIndex;
 } Unk8005940C;
 
 extern VECTOR gStartPos;
@@ -2672,13 +2672,13 @@ void bombHitTask(void) {
     p->rot.vx += gFrameStep * 20;
     p->rot.vy += gFrameStep * 8;
     p->rot.vz += gFrameStep * 3;
-    p->pos.vy += p->unk8A * gFrameStep;
-    p->unk8A -= gFrameStep;
+    p->pos.vy += p->riseSpeed * gFrameStep;
+    p->riseSpeed -= gFrameStep;
     y = getGroundHeight(&p->pos) + (p->sizeY >> 12);
     if (y < gPlayerCar->pos.vy) {
         y = gPlayerCar->pos.vy;
     }
-    if (p->pos.vy < y && p->unk8A < 0x14) {
+    if (p->pos.vy < y && p->riseSpeed < 0x14) {
         p->pos.vy = (s16)getGroundHeight(&p->pos);
         addPendingScore(100000);
         createShockwave(800, 100, &p->pos);
@@ -2688,7 +2688,7 @@ void bombHitTask(void) {
         createBlastRing(&p->pos, 240, 50);
         createBlastRing(&p->pos, 200, 30);
         createFallingModel(p->pos.vx, p->pos.vz, 0, p->model);
-        p->unk88 = 0;
+        p->time = 0;
         if (*(s32 *)&D_801984F4[gBombIndex] != 0) {
             createThrownCitizen(&p->pos);
             createThrownCitizen(&p->pos);
@@ -2698,13 +2698,13 @@ void bombHitTask(void) {
                 gStartPos.vy = (s16)getGroundHeight(&gStartPos);
                 gStartAngle = gPlayerCar->rotY;
                 gPlayerCarType = gPlayerCar->type;
-                p->unk9C = -1;
+                p->bombIndex = -1;
                 gCurTask->func = stageEndTask;
             } else {
                 removeCurrentTask();
             }
         } else {
-            p->unk9C = -1;
+            p->bombIndex = -1;
             gCurTask->func = stageEndTask;
         }
     }
@@ -2712,13 +2712,13 @@ void bombHitTask(void) {
 
 typedef struct {
     u8 pad0[0x24];
-    s32 unk24;
+    s32 timeLeft;
 } Unk800596B8;
 
 void addStageTotals(void) {
     if (gTaskPtrs1[8] != NULL) {
         gSafetyTotal += gBombTimes[gBombIndex];
-        gSafetyLeft += ((Unk800596B8 *)gTaskPtrs1[8]->vals)->unk24 / 64;
+        gSafetyLeft += ((Unk800596B8 *)gTaskPtrs1[8]->vals)->timeLeft / 64;
         gCitizenTotal += 100;
     }
 }
@@ -2730,8 +2730,8 @@ typedef struct {
     VECTOR pos;
     u8 pad20[8];
     u8 size[0x60];
-    s16 unk88;
-    s16 unk8A;
+    s16 time;
+    s16 riseSpeed;
     u8 pad8C[0xC];
     s32 mapObj;
 } Unk80059744;
@@ -2752,8 +2752,8 @@ s32 createBombHit(VECTOR *pos, s16 id) {
         p->pos.vx = pos->vx;
         p->pos.vz = pos->vz;
         p->pos.vy = (s16)getGroundHeight(&p->pos);
-        p->unk88 = 0;
-        p->unk8A = 60;
+        p->time = 0;
+        p->riseSpeed = 60;
         getModelSize(p->model, p->size);
         return -1;
     }
@@ -2801,12 +2801,12 @@ typedef struct {
     VECTOR pos;
     SVECTOR rot;
     u8 pad28[0x50];
-    VECTOR unk78;
-    s16 unk88;
-    s16 unk8A;
+    VECTOR startPos;
+    s16 time;
+    s16 riseSpeed;
     u8 pad8C[0xC];
     u8 *mapObj;
-    s16 unk9C;
+    s16 bombIndex;
 } Unk80059924;
 
 typedef struct {
@@ -2818,9 +2818,9 @@ typedef struct {
     SVECTOR vel;
     u8 padAC[0x48];
     s32 cornerVelY;
-    s32 unkF8;
-    s32 unkFC;
-    s32 unk100;
+    s32 cornerVelY1;
+    s32 cornerVelY2;
+    s32 cornerVelY3;
     u8 pad104[0x14];
     s16 spin;
     u8 pad11A[0x34];
@@ -2831,12 +2831,12 @@ typedef struct {
     s16 roll;
     s16 pitch;
     u8 pad178[0x32];
-    s16 unk1AA;
+    s16 cutscene;
 } Unk80059924_Car;
 
 typedef struct {
     u8 pad0[0x6C];
-    s16 unk6C;
+    s16 time;
 } Unk80059924_Cam;
 
 extern s16 gStageOver;
@@ -2852,27 +2852,27 @@ void bombTask(void) {
     Unk80059924_Cam *cam = (Unk80059924_Cam *)gTaskPtrs1[0]->vals;
     VECTOR unused;
 
-    p->pos.vx = p->unk78.vx;
-    p->pos.vy = p->unk78.vy;
-    p->pos.vz = p->unk78.vz;
-    if (p->unk9C == gBombIndex) {
+    p->pos.vx = p->startPos.vx;
+    p->pos.vy = p->startPos.vy;
+    p->pos.vz = p->startPos.vz;
+    if (p->bombIndex == gBombIndex) {
         drawBombMarker();
-        if (p->unk88 < 0x2000) {
-            p->unk88 += 0x20;
+        if (p->time < 0x2000) {
+            p->time += 0x20;
         }
     }
     if ((s16)drawModelAt((void *)gModels[p->model], &p->pos, &p->rot.vx) == 0) {
         if (distanceXZ32(&p->pos, &gCameraPos) > 0x5FA) {
-            if (gCurTask->unk2C++ >= 3) {
+            if (gCurTask->offscreenTime++ >= 3) {
                 releaseMapObj((s32)p->mapObj);
                 removeCurrentTask();
             }
             return;
         }
         gPlayerCrashed = 0;
-        gCurTask->unk2C = 0;
+        gCurTask->offscreenTime = 0;
     } else {
-        gCurTask->unk2C = 0;
+        gCurTask->offscreenTime = 0;
         collideWithCars(gDrawOtz, p);
     }
     if (gStageOver != 0) {
@@ -2895,9 +2895,9 @@ void bombTask(void) {
         gTaskPtrs1[23] = gCurTask;
         gTaskPtrs1[0]->func = bombCameraTask;
     }
-    if (p->unk9C == gBombIndex) {
-        p->unk88 = 0;
-        p->unk8A = 0x28;
+    if (p->bombIndex == gBombIndex) {
+        p->time = 0;
+        p->riseSpeed = 0x28;
         if (p->mapObj != NULL) {
             p->mapObj[4] = 0;
         }
@@ -2909,24 +2909,24 @@ void bombTask(void) {
         gStartAngle = gPlayerCar->rotY;
         gPlayerCarType = gPlayerCar->type;
         gCurTask->func = bombHitTask;
-        distanceXZ32(&p->unk78, &q->pos);
+        distanceXZ32(&p->startPos, &q->pos);
         q->padHeld = (q->rotY + 0x200) & 0xC00;
         q->spin = -0x40;
         q->vel.vx = gSinTable[-q->padHeld & 0xFFF] * 25 >> 5;
         q->vel.vz = gSinTable[(-q->padHeld + 0x400) & 0xFFF] * 25 >> 5;
         q->roll = q->pitch = 0xA00;
         q->slide = -0xC18;
-        q->unkF8 = -randRange(0x80) - 300;
-        q->unk100 = -randRange(0x80) - 800;
+        q->cornerVelY1 = -randRange(0x80) - 300;
+        q->cornerVelY3 = -randRange(0x80) - 800;
         q->cornerVelY = -randRange(0x80) - 800;
-        q->unkFC = -randRange(0x80) - 300;
+        q->cornerVelY2 = -randRange(0x80) - 300;
         if (gTaskPtrs1[9] != NULL) {
             gTaskPtrs1[3]->saved = gTaskPtrs1[3]->func;
             gTaskPtrs1[3]->func = carSlideTask;
-            ((Unk80059924_Car *)gPlayerCar)->unk1AA = -1;
+            ((Unk80059924_Car *)gPlayerCar)->cutscene = -1;
             gTaskPtrs1[0]->saved = gTaskPtrs1[0]->func;
             gTaskPtrs1[0]->func = heliIntroTask;
-            cam->unk6C = 0;
+            cam->time = 0;
         }
     }
 }
@@ -2953,7 +2953,7 @@ typedef struct {
     VECTOR home;
     u8 pad88[0x10];
     u8 *mapObj;
-    s16 unk9C;
+    s16 bombIndex;
     u8 pad9E[0xE];
     s16 unkAC;
 } Unk80059DC0;
@@ -2985,7 +2985,7 @@ s16 k;
     }
     p = (Unk80059DC0 *)t->vals;
     p->mapObj = obj;
-    p->unk9C = n + 1;
+    p->bombIndex = n + 1;
     p->model = n;
     p->unkAC = k;
     p->home.vx = p->pos.vx = (x << 9) + 0x80;
@@ -3146,7 +3146,7 @@ void shockwaveTask(void) {
 
 typedef struct {
     u8 pad0[0xC];
-    s16 unkC;
+    s16 lookAhead;
     s16 unkE;
     VECTOR pos;
     s16 rotX;
@@ -3186,7 +3186,7 @@ void carSlideTask(void) {
     s16 save = p->tiltZ;
     s32 speed;
 
-    p->unkC = (p->speed >> 5) * 16 + 0x200;
+    p->lookAhead = (p->speed >> 5) * 16 + 0x200;
     p->tiltZ = save - p->spin;
     p->pos.vy += gSinTable[p->tiltZ & 0x7FF] * 35 >> 10;
     updateSiren(p);
@@ -3194,7 +3194,7 @@ void carSlideTask(void) {
     drawCarShadow(p);
     p->tiltZ = save;
     speed = p->slide;
-    p->cell = (gMapBlocks[((p->pos.vx >> 12) & 0x1F) + ((p->pos.vz >> 7) & 0x1FE0)].block->cells + (((p->pos.vx & 0xFFF) >> 8) + ((p->pos.vz & 0xFFF) >> 8) * 16))->unk8;
+    p->cell = (gMapBlocks[((p->pos.vx >> 12) & 0x1F) + ((p->pos.vz >> 7) & 0x1FE0)].block->cells + (((p->pos.vx & 0xFFF) >> 8) + ((p->pos.vz & 0xFFF) >> 8) * 16))->flags;
     p->airTime = 0;
     if (speed > 0x1000) {
         speed = 0x1000;
@@ -3250,7 +3250,7 @@ void drawMarkerOnLine(VECTOR *to, VECTOR *from, s16 t) {
 
 typedef struct {
     u8 pad0[8];
-    u16 unk8;
+    u16 barX;
 } Unk8005A9C4;
 
 extern s16 gChasePath;
@@ -3271,7 +3271,7 @@ void drawTrackIcon(s16 tex, s32 n) {
     } else {
         s->y0 = 0xC8;
     }
-    s->x0 = (n << 11) / gPathTotals[gChasePath] - o->unk8;
+    s->x0 = (n << 11) / gPathTotals[gChasePath] - o->barX;
     s->clut = gTexInfo[tex].clut;
     s->w = 0x20;
     s->h = 0x20;
@@ -3292,10 +3292,10 @@ void func_8005AB64(void) {
 
 typedef struct {
     u8 pad0[4];
-    s32 unk4;
-    s16 unk8;
+    s32 pathPos;
+    s16 barX;
     u8 padA[0x10A];
-    s16 unk114;
+    s16 exploded;
 } Unk8005AB70;
 
 extern s32 findPathPos(VECTOR *pos, s32 track);
@@ -3312,15 +3312,15 @@ void chaseTask(void) {
         return;
     }
     me = findPathPos((VECTOR *)((u8 *)gTaskPtrs1[3]->vals + 0x10), track);
-    d->unk4 = me;
+    d->pathPos = me;
     if (gTaskPtrs1[21] != NULL) {
         other = findPathPos((VECTOR *)((u8 *)gTaskPtrs1[21]->vals + 0x10), gChasePath);
         diff = other - me;
         if (ABS(diff) > 0x2EE0) {
             if (me < other) {
                 gNextDrawSteps = gDrawStepsNormal;
-                if (d->unk114 == 0) {
-                    d->unk114 = -1;
+                if (d->exploded == 0) {
+                    d->exploded = -1;
                     createPlainTask(bombFlashInitTask, 0x54);
                     gStageOver = -1;
                     loseLife();
@@ -3333,8 +3333,8 @@ void chaseTask(void) {
         me = (other + me) >> 1;
     }
     if (gLoadedLevel == 5) {
-        d->unk8 = ((me << 11) + (gPathTotals[gChasePath] >> 1)) / gPathTotals[gChasePath] - 0x78;
-        drawTrackIcon(0x1D5, d->unk4);
+        d->barX = ((me << 11) + (gPathTotals[gChasePath] >> 1)) / gPathTotals[gChasePath] - 0x78;
+        drawTrackIcon(0x1D5, d->pathPos);
         func_8005AB64();
     }
     if (gChaseState == 4) {
@@ -3485,7 +3485,7 @@ typedef struct {
 
 typedef struct {
     s32 unk0;
-    s32 unk4;
+    s32 pathPos;
 } Unk8005B274_Track;
 
 typedef struct {
@@ -3563,7 +3563,7 @@ void driveRival(void) {
         }
     }
     n = findPathPos(&p->pos, gChasePath);
-    gap = n - track->unk4;
+    gap = n - track->pathPos;
     limit = c->maxSpeed;
     if (limit < 0x500) {
         limit = 0x500;
@@ -3635,14 +3635,14 @@ INCLUDE_SDATA("asm/dh3/nonmatchings/game_53BB8", D_800B58F0);
 
 typedef struct {
     u8 pad0[4];
-    s32 unk4;
+    s32 pathPos;
     u8 pad8[0x10C];
-    s16 unk114;
+    s16 exploded;
 } Unk8005B7B0_T;
 
 typedef struct {
     u8 pad0[0xE];
-    s16 unkE;
+    s16 state;
     VECTOR pos;
     s16 rotX;
     s16 rotY;
@@ -3686,7 +3686,7 @@ void rivalCarTask(void) {
         return;
     }
     t = (Unk8005B7B0_T *)gTaskPtrs1[12]->vals;
-    if (t->unk114 != 0) {
+    if (t->exploded != 0) {
         createShockwave(800, 100, &p->pos);
         createShockwave(800, 50, &p->pos);
         createDebris(&p->pos);
@@ -3710,9 +3710,9 @@ void rivalCarTask(void) {
     p->pos.vy = (s16)getGroundHeight(&p->pos);
     drawModelAt(gCarModels[10], &p->pos, (s16 *)&p->rot);
     if (collideWithCars(0, p)) {
-        playCrashSound(&p->pos, p->unkE);
+        playCrashSound(&p->pos, p->state);
         addPendingScore(2000);
-        if (findPathPos(&p->pos, gChasePath) - t->unk4 > 0) {
+        if (findPathPos(&p->pos, gChasePath) - t->pathPos > 0) {
             if (p->crashed != 0) {
                 p->stateTimer = stepTowards(p->stateTimer, 160, 40);
                 p->spin = randRange(600) - 300;
@@ -3865,8 +3865,8 @@ typedef struct {
     s32 mapObj;
     s16 model;
     s16 fixedY;
-    s16 unk298;
-    s16 unk29A;
+    s16 seen;
+    s16 hideTimer;
     s16 count;
 } Unk8005BCF8;
 
@@ -3923,17 +3923,17 @@ void trainTask(void) {
     i = p->count;
     while (i--) {
         if (hit[i] != 0) {
-            p->unk298 = -1;
-            p->unk29A = 60;
+            p->seen = -1;
+            p->hideTimer = 60;
             return;
         }
         if (distanceXZ32(&p->part[i].pos, &gPlayerCar->pos) < 0x1000) {
-            p->unk298 = -1;
-            p->unk29A = 60;
+            p->seen = -1;
+            p->hideTimer = 60;
         }
     }
-    p->unk29A -= gFrameStep;
-    if (p->unk29A < 0) {
+    p->hideTimer -= gFrameStep;
+    if (p->hideTimer < 0) {
         i = p->count;
         while (i--) {
             if (p->sound[i] != -1) {
@@ -3948,8 +3948,8 @@ void trainTask(void) {
 
 typedef struct {
     u8 pad0[4];
-    u8 unk4;
-    s8 unk5;
+    u8 model;
+    s8 type;
     u8 pad6[2];
 } Unk8005C1BC_Def;
 
@@ -3964,7 +3964,7 @@ typedef struct {
     s16 unk28E;
     Unk8005C1BC_Src *mapObj;
     s16 model;
-    s16 unk296;
+    s16 fixedY;
     u8 pad298[4];
     s16 carCount;
 } Unk8005C1BC_Obj;
@@ -3981,17 +3981,17 @@ void createTrain(Unk8005C1BC_Src *src, s16 id, s16 a2, s16 a3) {
     u8 c;
 
     d = &((Unk8005C1BC_Def *)gPathData)[id];
-    k = d->unk5 % 10 * 3;
-    c = d->unk4;
+    k = d->type % 10 * 3;
+    c = d->model;
     t = createTaskAfter(gTaskPtrs1[3], trainTask, 0x2A0);
     if (t != NULL) {
         obj = (Unk8005C1BC_Obj *)t->vals;
         t->flags |= 0x21;
         if (src != NULL) {
-            src->unk4 = 0;
+            src->hasSpawner = 0;
         }
         obj->mapObj = src;
-        obj->unk296 = a2;
+        obj->fixedY = a2;
         obj->carCount = a3;
         obj->model = c;
         obj->unk28E = 0;
@@ -4004,12 +4004,12 @@ void createTrain(Unk8005C1BC_Src *src, s16 id, s16 a2, s16 a3) {
 
 typedef struct {
     u8 pad0[0xE];
-    s16 unkE;
+    s16 state;
     u8 pad10[0x18];
-    s32 unk28[4];
-    s16 unk38;
-    s16 unk3A;
-    s16 unk3C;
+    s32 size[4];
+    s16 localVelX;
+    s16 localVelY;
+    s16 localVelZ;
     u8 pad3E[0x1A];
 } Unk8005C2CC_Part;
 
@@ -4037,8 +4037,8 @@ typedef struct {
     u8 pad28E[6];
     s16 model;
     s16 fixedY;
-    s16 unk298;
-    s16 unk29A;
+    s16 seen;
+    s16 hideTimer;
     s16 carCount;
 } Unk8005C2CC;
 
@@ -4051,11 +4051,11 @@ void initTrain(Unk8005C1BC_Obj *obj, s32 arg) {
 
     i = o->carCount;
     while (i--) {
-        o->parts[i].unkE = 4;
-        getModelSize(o->model, o->parts[i].unk28);
-        o->parts[i].unk38 = 0;
-        o->parts[i].unk3A = 0;
-        o->parts[i].unk3C = 0;
+        o->parts[i].state = 4;
+        getModelSize(o->model, o->parts[i].size);
+        o->parts[i].localVelX = 0;
+        o->parts[i].localVelY = 0;
+        o->parts[i].localVelZ = 0;
         setEngineSound(o->model);
         if (i == 0 || i == o->carCount - 1) {
             o->voices[i] = playSound(&gSoundReq, (s32)idleVoice);
@@ -4064,7 +4064,7 @@ void initTrain(Unk8005C1BC_Obj *obj, s32 arg) {
         }
     }
     o->speed = arg;
-    o->unk29A = 0xB4;
+    o->hideTimer = 0xB4;
     o->halfLength = 0x540;
     o->startSpeed = arg;
     o->speedStep = o->speed / 32;
@@ -4072,7 +4072,7 @@ void initTrain(Unk8005C1BC_Obj *obj, s32 arg) {
     if (o->speedStep == 0) {
         o->speedStep = 1;
     }
-    o->carSpacing = -(o->parts[0].unk28[2] >> 12) * 2;
+    o->carSpacing = -(o->parts[0].size[2] >> 12) * 2;
     if (o->carCount == 6) {
         o->carSpacing -= 200;
     }
@@ -4091,7 +4091,7 @@ void initTrain(Unk8005C1BC_Obj *obj, s32 arg) {
     o->rot.vx = 0;
     o->rot.vy = angleXZ32(&v, &o->pos);
     o->rot.vz = 0;
-    o->unk298 = 0;
+    o->seen = 0;
     o->unk238 = randRange(200) + 400;
     o->unk240 = 3;
 }
@@ -4160,10 +4160,10 @@ void dustTask(void) {
 
 typedef struct {
     u8 pad0[0x200];
-    s16 unk200[32];
+    s16 lives[32];
     u8 pad240[8];
-    u8 unk248[4];
-    s32 unk24C;
+    u8 posY[4];
+    s32 floorY;
 } Unk8005C850;
 
 void dustTask(void);
@@ -4172,10 +4172,10 @@ void dustInitTask(void) {
     Unk8005C850 *d = (Unk8005C850 *)gCurTask->vals;
     s16 i;
 
-    d->unk24C = (s16)getGroundHeight(d->unk248);
+    d->floorY = (s16)getGroundHeight(d->posY);
     i = 0x1F;
     do {
-        d->unk200[i] = 0;
+        d->lives[i] = 0;
     } while (i--);
     gCurTask->func = dustTask;
 }
@@ -4189,15 +4189,15 @@ typedef struct {
     u8 pad28[0x4A];
     s16 pushTime;
     u8 pad74[0x14];
-    s16 unk88;
+    s16 time;
     u8 pad8A[0xE];
     s32 mapObj;
-    s16 unk9C;
+    s16 nextPending;
 } Unk8005C8C4;
 
 typedef struct {
     u8 pad0[0x114];
-    s16 unk114;
+    s16 exploded;
 } Unk8005C8C4_Q;
 
 void stageEndTask(void);
@@ -4229,12 +4229,12 @@ void trackBombTask(void) {
         playHitSpeech();
         playBombSpeech();
         gNextDrawSteps = gDrawStepsNormal;
-        q->unk114 = -1;
+        q->exploded = -1;
         createBlastRing(&p->pos, 0xF0, 0x32);
         createSmokeRing(&p->pos, 0xF0, 0x46);
         shatterModel(&p->pos, &p->rot, 0, gDebrisVel);
-        p->unk88 = 0;
-        p->unk9C = -1;
+        p->time = 0;
+        p->nextPending = -1;
         gCitizenTotal = 100;
         gCitizensHit = 0;
         if (gTaskPtrs1[0] != NULL) {
@@ -4245,7 +4245,7 @@ void trackBombTask(void) {
     } else {
         gNextDrawSteps = gDrawStepsNormal;
         releaseMapObj(p->mapObj);
-        q->unk114 = -1;
+        q->exploded = -1;
         createPlainTask(bombFlashInitTask, 0x54);
         gStageOver = -1;
         loseLife();
@@ -4260,9 +4260,9 @@ typedef struct {
     u8 pad28[0x4A];
     s16 pushTime;
     u8 pad74[0x14];
-    s16 unk88;
+    s16 time;
     u8 pad8A[0x12];
-    s16 unk9C;
+    s16 nextPending;
 } Unk8005CADC;
 
 void createSmokeRing();
@@ -4282,8 +4282,8 @@ void finalBombTask(void) {
             createBlastRing(&p->pos, 0xF0, 0x32);
             createSmokeRing(&p->pos, 0xF0, 0x46);
             shatterModel(&p->pos, p->rot, 0, gDebrisVel);
-            p->unk88 = 0;
-            p->unk9C = -1;
+            p->time = 0;
+            p->nextPending = -1;
             gCitizenTotal = 100;
             gCitizensHit = 0;
             if (gTaskPtrs1[0] != NULL) {
@@ -4298,7 +4298,7 @@ void finalBombTask(void) {
 typedef struct {
     u8 pad0[0xC];
     s16 pulse;
-    s16 unkE;
+    s16 state;
     VECTOR pos;
     s16 rotX;
     s16 rotY;
@@ -4336,7 +4336,7 @@ void createTrackBomb(s16 x, s16 z, u8 *src, s16 d) {
     o->rotX = 0;
     o->rotY = 0;
     o->rotZ = 0;
-    o->unkE = 1;
+    o->state = 1;
     o->pulse = 0;
     getModelSize(0, &o->sizeX);
     o->sizeX = 0x12C000;

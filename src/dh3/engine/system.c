@@ -333,7 +333,7 @@ struct Task *createPlainTask(void (*fn)(), s16 size) {
     t->b = 0xFF;
     t->flags = 1;
     t->cleanup = NULL;
-    t->unk2C = 0;
+    t->offscreenTime = 0;
     t->r = 200;
     t->g = 200;
     t->b = 200;
@@ -375,7 +375,7 @@ Unk8003BA6C_Task *createTask(void (*fn)(), s16 flags, s16 size) {
     t->g = 0xFF;
     t->b = 0xFF;
     t->cleanup = NULL;
-    t->unk2C = 0;
+    t->offscreenTime = 0;
     t->r = 200;
     t->g = 200;
     t->b = 200;
@@ -411,7 +411,7 @@ struct Task *createTaskFirst(void (*fn)(), s16 size) {
     t->args[2] = gTaskArgs[2];
     t->id = gNextTaskId++;
     t->cleanup = NULL;
-    t->unk2C = 0;
+    t->offscreenTime = 0;
     t->r = 200;
     t->g = 200;
     t->b = 200;
@@ -445,7 +445,7 @@ struct Task *createTaskAfter(struct Task *parent, void (*fn)(), s16 size) {
     t->args[2] = gTaskArgs[2];
     t->id = gNextTaskId++;
     t->flags = 1;
-    t->unk2C = 0;
+    t->offscreenTime = 0;
     t->cleanup = NULL;
     t->r = 200;
     t->g = 200;

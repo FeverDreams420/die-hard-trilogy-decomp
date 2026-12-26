@@ -69,9 +69,9 @@ void loadSoundsTask(void) {
 }
 
 typedef struct {
-    s16 unk0;
+    s16 started;
     u8 pad2[0xA];
-    s16 unkC;
+    s16 time;
 } Unk8005CF28;
 
 extern s32 D_800BAB80[];
@@ -87,8 +87,8 @@ void loadLevelTask(void) {
     gLevelPack = (void *)align4((s32)gLevelMem);
     gLoadPtr = (s32 *)align4((s32)D_800BAB80);
     gDebugStep = 1;
-    p->unk0 = 0;
-    p->unkC = 0;
+    p->started = 0;
+    p->time = 0;
     if (gSoundBank == 1 && gStage == 0) {
         gSoundBank = (gSoundBank + (s16)randRange(2) + 1) % 5;
     }

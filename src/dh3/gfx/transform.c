@@ -119,10 +119,10 @@ void scaleViewMatrix(MATRIX *m) {
     s32 k;
 
     n = gDrawStep + 1;
-    if (gDrawSteps[n].unk0 == -1) {
+    if (gDrawSteps[n].dispBuffer == -1) {
         n = 0;
     }
-    k = gDrawSteps[n].unk4;
+    k = gDrawSteps[n].scale;
     m->m[0][0] = (m->m[0][0] * gViewScale[k].vx) >> 12;
     m->m[0][1] = (m->m[0][1] * gViewScale[k].vx) >> 12;
     m->m[0][2] = (m->m[0][2] * gViewScale[k].vx) >> 12;
@@ -351,7 +351,7 @@ s32 vecLength32(VECTOR *v) {
 }
 
 s16 getMapBlockId(VECTOR *v) {
-    return gMapBlocks[((v->vx >> 12) & 0x3F) + ((v->vz >> 6) & 0x1FC0)].unk6;
+    return gMapBlocks[((v->vx >> 12) & 0x3F) + ((v->vz >> 6) & 0x1FC0)].id;
 }
 
 s32 getGroundHeight(void *p) {

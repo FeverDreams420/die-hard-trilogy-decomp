@@ -15,14 +15,14 @@ void releaseMapObj(s32 arg);
 
 typedef struct {
     u8 pad0[0x6C];
-    VECTOR unk6C;
+    VECTOR pos;
     u8 pad7C[4];
     s32 unk80;
     u8 pad84[0x2C];
-    s16 unkB0;
+    s16 progress;
     s16 padB2;
-    s16 unkB4;
-    s16 unkB6;
+    s16 drawn;
+    s16 leaving;
 } Unk8006995C_Cam;
 
 typedef struct {
@@ -32,7 +32,7 @@ typedef struct {
 
 typedef struct {
     u8 pad0[0x6C];
-    s16 unk6C;
+    s16 time;
 } Unk8006995C;
 
 extern char gTextHeliCam[];
@@ -58,25 +58,25 @@ void heliIntroTask(void) {
     }
     drawText(200, y, getText(gTextHeliCam), 0x708, 0x320, gColorGreen, gColorGreen);
     c = (Unk8006995C_Cam *)gTaskPtrs1[9]->vals;
-    c->unkB0 = 0x1000;
+    c->progress = 0x1000;
     c->unk80 += gFrameStep * 2;
-    gCameraPos.vx = c->unk6C.vx;
-    gCameraPos.vy = c->unk6C.vy;
-    gCameraPos.vz = c->unk6C.vz;
+    gCameraPos.vx = c->pos.vx;
+    gCameraPos.vy = c->pos.vy;
+    gCameraPos.vz = c->pos.vz;
     mid.vx = (o->pos.vx + gPlayerCar->pos.vx) >> 1;
     mid.vy = (o->pos.vy + gPlayerCar->pos.vy) >> 1;
     mid.vz = (o->pos.vz + gPlayerCar->pos.vz) >> 1;
     lookAtAngles32(&mid, &gCameraPos, &gCameraRot);
-    d->unk6C += gFrameStep;
+    d->time += gFrameStep;
     updateViewMatrix();
     updateMapView();
-    if (d->unk6C > 0xB4) {
-        c->unkB4 = -1;
-        c->unkB6 = -1;
+    if (d->time > 0xB4) {
+        c->drawn = -1;
+        c->leaving = -1;
         gPlayerCar->cutscene = 0;
         gCurTask->func = gCurTask->saved;
     } else {
-        c->unkB4 = 0;
+        c->drawn = 0;
     }
 }
 
@@ -84,7 +84,7 @@ typedef struct {
     u8 pad0[0x10];
     VECTOR rotorPos;
     u8 pad20[0x2];
-    s16 unk22;
+    s16 rotorYaw;
     u8 pad24[0x34];
     s32 mapObj;
     VECTOR from;
@@ -96,8 +96,8 @@ typedef struct {
     u8 padAE[0x2];
     s16 progress;
     s16 yaw;
-    s16 unkB4;
-    s16 unkB6;
+    s16 drawn;
+    s16 leaving;
     s16 voice;
 } Unk80069F1C;
 
@@ -140,7 +140,7 @@ void heliLeaveTask(void) {
         p->rotorPos.vy = v.vy;
         p->rotorPos.vz = v.vz;
         gShadowTex = 0x6388;
-        p->unk22 = rot.vy;
+        p->rotorYaw = rot.vy;
         drawCarShadow(p);
     }
     d >>= 7;
@@ -175,7 +175,7 @@ void heliTask(void) {
     rot.vy = p->yaw + (gSinTable[(p->time * 17) & 0xFFF] >> 5);
     rot.vx = (gSinTable[(p->time * 15) & 0xFFF] >> 6);
     rot.vz = (gSinTable[(p->time * 13) & 0xFFF] >> 6);
-    if (p->unkB4 != 0) {
+    if (p->drawn != 0) {
         hit = drawModelAt(gCarModels[20], c, &rot.vx);
         if (hit) {
             transformPointYZX32(&rot, &off, c, &v);
@@ -185,7 +185,7 @@ void heliTask(void) {
             p->rotorPos.vy = v.vy;
             p->rotorPos.vz = v.vz;
             gShadowTex = 0x6388;
-            p->unk22 = rot.vy;
+            p->rotorYaw = rot.vy;
             drawCarShadow(p);
         }
     } else {
@@ -199,7 +199,7 @@ void heliTask(void) {
         gCurTask->func = heliLeaveTask;
         return;
     }
-    if (p->unkB6 != 0) {
+    if (p->leaving != 0) {
         releaseMapObj(p->mapObj);
         p->progress = 0;
         gCurTask->func = heliLeaveTask;
@@ -224,7 +224,7 @@ typedef struct {
     s16 progress;
     s16 yaw;
     s16 padB4;
-    s16 unkB6;
+    s16 leaving;
     s16 voice;
 } Unk8006A368;
 
@@ -279,7 +279,7 @@ void heliInitTask(void) {
         o->p7C.vy = t->pos.vy;
         o->p8C.vy = t->pos.vy + 0x800;
         o->progress = 0;
-        o->unkB6 = 0;
+        o->leaving = 0;
         o->p7C.vy += 0x190;
         o->p9C.vx = t->pos.vx;
         o->p9C.vy = t->pos.vy;
@@ -316,8 +316,8 @@ typedef struct {
     s16 groundY;
     s16 progress;
     s16 padB2;
-    s16 unkB4;
-    s16 unkB6;
+    s16 drawn;
+    s16 leaving;
     s16 voice;
 } Unk8006A638;
 
@@ -330,7 +330,7 @@ void createHeli(s16 x, s16 z, Unk800451B4Src *src) {
     if (gStageOver == 0) {
         t = createPlainTask(heliInitTask, 0xBC);
         if (t != NULL) {
-            src->unk4 = 0;
+            src->hasSpawner = 0;
             t->flags = 0x21;
             p = (Unk8006A638 *)t->vals;
             p->voice = -1;
@@ -342,8 +342,8 @@ void createHeli(s16 x, s16 z, Unk800451B4Src *src) {
             p->groundY = getGroundHeight(&p->from);
             p->from.vy = (s16)getGroundHeight(&p->from) + 0xFD0;
             p->time = 0;
-            p->unkB4 = -1;
-            p->unkB6 = 0;
+            p->drawn = -1;
+            p->leaving = 0;
             p->progress = 0;
         }
     }

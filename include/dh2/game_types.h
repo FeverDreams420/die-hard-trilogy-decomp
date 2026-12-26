@@ -12,24 +12,24 @@ typedef struct {
 } Color4;
 
 typedef struct {
-    s16 unk0;
-    s16 unk2;
-    s16 unk4;
-    s16 unk6;
+    s16 debugMode;
+    s16 infiniteHealth;
+    s16 aimStep;
+    s16 aimScale;
     s16 unk8;
-    s16 unkA;
-    s16 unkC;
-    s16 unkE;
-    s16 unk10;
-    s16 unk12;
+    s16 padSpeed;
+    s16 randomSizes;
+    s16 altBodies;
+    s16 altHeads;
+    s16 crosshairColor;
     s16 unk14;
 } Unk800B6F00;
 
 typedef struct {
     u8 pad0[0x38];
-    SVECTOR unk38;
+    SVECTOR handPos;
     u8 pad40[0x20];
-    SVECTOR unk60;
+    SVECTOR headPos;
     SVECTOR unk68;
 } Unk800B7398;
 
@@ -54,7 +54,7 @@ typedef struct {
     s16 used[16];
     s16 unk128[16];
     s32 dists[16];
-    s16 unk188[16];
+    s16 speeds[16];
     s16 kind;
     u8 pad1AA[2];
 } Unk800462F0_Mesh;
@@ -76,7 +76,7 @@ typedef struct {
 typedef struct {
     u8 maps[8][0x2F0];
     s16 currentPlayer;
-    s16 unk1782;
+    s16 textStyle;
     s16 musicVolume;
     s16 soundVolume;
     s16 gore;
@@ -89,7 +89,7 @@ typedef struct {
     SVECTOR *v[4];
     u16 tex;
     u16 pad12;
-    s32 unk14;
+    s32 drawFunc;
     s32 unk18;
 } Unk80020030_Prim;
 
@@ -101,13 +101,13 @@ typedef struct {
 
 typedef struct {
     u8 pad0[0x16];
-    s16 unk16;
+    s16 boxY;
     u8 pad18[2];
-    s16 unk1A;
+    s16 boxH;
     u8 pad1C[0x10];
     SVECTOR box;
     u8 pad34[8];
-    s16 unk3C;
+    s16 model;
 } Unk80031C00;
 
 typedef struct {
@@ -157,7 +157,7 @@ typedef struct {
     s16 holdState;
     s16 reloading;
     s16 weapon;
-    s16 unk26;
+    s16 fireTimer;
     s16 damage;
     s16 fireMode;
     s16 nextWeapon;
@@ -245,9 +245,9 @@ typedef struct {
     u8 pad282[7];
     u8 gunHand;
     u8 pad28A;
-    u8 unk28B;
+    u8 drawShadow;
     u8 pad28C[6];
-    u8 unk292;
+    u8 noDraw;
     u8 pad293[3];
     u16 offscreenTime;
     u8 pad298[6];
@@ -277,10 +277,10 @@ typedef struct {
     s16 velZ[32];
     s16 rotB[32];
     s16 spin[32];
-    s16 unk208;
+    s16 time;
     s16 pad20A;
-    s16 unk20C;
-    s16 unk20E;
+    s16 blastSize;
+    s16 isBlast;
 } Unk80061F6C_Data;
 
 typedef struct {

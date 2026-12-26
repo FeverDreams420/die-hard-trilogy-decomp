@@ -61,13 +61,13 @@ void shadeFlatMesh(Unk8005D608 *m) {
     if (m != NULL) {
         gMaxVertexDist = 0;
         gMinVertexDist = 0x1000;
-        for (p = m->prims; p->unk14 != 0; p++) {
+        for (p = m->prims; p->drawFunc != 0; p++) {
             DEPTH_RANGE(p->v[0]);
             DEPTH_RANGE(p->v[1]);
             DEPTH_RANGE(p->v[2]);
             DEPTH_RANGE(p->v[3]);
         }
-        for (p = m->prims; p->unk14 != 0; p++) {
+        for (p = m->prims; p->drawFunc != 0; p++) {
             setVertexBand(p->v[0], gMaxVertexDist, gMinVertexDist);
             setVertexBand(p->v[1], gMaxVertexDist, gMinVertexDist);
             setVertexBand(p->v[2], gMaxVertexDist, gMinVertexDist);
@@ -77,8 +77,8 @@ void shadeFlatMesh(Unk8005D608 *m) {
 }
 
 typedef struct {
-    s16 unk0;
-    s16 unk2;
+    s16 dispBuffer;
+    s16 drawEnv;
     s16 pad4[6];
 } Unk800B61FC;
 
@@ -130,11 +130,11 @@ void drawFlatMeshGradient(prim, x, y, pos, scale, c0, c1, otz)
             gGradient[i].g = lerp12(c0[1], c1[1], t);
             gGradient[i].b = lerp12(c0[2], c1[2], t);
         } while (i--);
-        if (((Unk800B61FC *)gDrawSteps)[k].unk0 == -1) {
+        if (((Unk800B61FC *)gDrawSteps)[k].dispBuffer == -1) {
             k = 0;
         }
-        w = D_801F9888[((Unk800B61FC *)gDrawSteps)[k].unk2].w;
-        h = D_801F9888[((Unk800B61FC *)gDrawSteps)[k].unk2].h;
+        w = D_801F9888[((Unk800B61FC *)gDrawSteps)[k].drawEnv].w;
+        h = D_801F9888[((Unk800B61FC *)gDrawSteps)[k].drawEnv].h;
         sv.vx = sv.vy = sv.vz = scale;
         gTempVec.vx = x - (w >> 1);
         gTempVec.vy = y - (h >> 1);
@@ -147,7 +147,7 @@ void drawFlatMeshGradient(prim, x, y, pos, scale, c0, c1, otz)
         scaleViewMatrix(&gTempMatrix);
         ScaleMatrix(&gTempMatrix, &sv);
         SetRotMatrix(&gTempMatrix);
-        for (; prim->unk14 != 0; prim++) {
+        for (; prim->drawFunc != 0; prim++) {
             if (prim->pad12 & 2) {
                 g3 = gNextPrim;
                 RotTransPers3(prim->v[2], prim->v[1], prim->v[0], (s32 *)&g3->x0, (s32 *)&g3->x1, (s32 *)&g3->x2, &gGteP, &gGteFlag);
@@ -223,7 +223,7 @@ void drawFlatMeshAt(Unk80020030_Prim *p, s16 x, s16 y, s16 z, SVECTOR *rot, u8 *
         rotMatrixYZX(rot, &gTempMatrix);
         scaleViewMatrix(&gTempMatrix);
         SetRotMatrix(&gTempMatrix);
-        for (; p->unk14 != 0; p++) {
+        for (; p->drawFunc != 0; p++) {
             if (p->pad12 & 2) {
                 f3 = gNextPrim;
                 RotTransPers3(p->v[2], p->v[1], p->v[0], (s32 *)&f3->x0, (s32 *)&f3->x1, (s32 *)&f3->x2, &gGteP, &gGteFlag);

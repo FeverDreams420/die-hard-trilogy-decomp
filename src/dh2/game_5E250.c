@@ -79,7 +79,7 @@ typedef struct {
     s16 height;
     s16 topY;
     s16 floorY;
-    s16 unk17E;
+    s16 deadTime;
 } Unk8005E6F4;
 
 typedef struct {
@@ -150,8 +150,8 @@ void plumeTask(void) {
     } while (j--);
     gNextPrim = prim;
     if (alive != 0) {
-        d->unk17E = 0;
-    } else if (d->unk17E++ > 60) {
+        d->deadTime = 0;
+    } else if (d->deadTime++ > 60) {
         removeCurrentTask();
     }
 }
@@ -171,7 +171,7 @@ void createPlume(Unk80048064 *f) {
     d->x = gTempPos.vx;
     d->y = gTempPos.vy;
     d->z = gTempPos.vz;
-    d->unk17E = 0;
+    d->deadTime = 0;
     d->topY = d->y;
     findFloorFace(&gTempPos);
     d->floorY = gTempPos.vy;
@@ -305,13 +305,13 @@ void smokeColumnTask(void) {
 typedef struct {
     SVECTOR origin;
     SVECTOR pos[12];
-    s16 unk68;
-    s32 unk6C[12];
+    s16 brightness;
+    s32 sizes[12];
     s32 unk9C[12];
     s16 unkCC[12];
     s16 unkE4[12];
-    s16 unkFC[12];
-    s16 unk114[12];
+    s16 spins[12];
+    s16 growth[12];
     u8 pad12C[0x30];
     s16 unk15C[12];
     s16 unk174;
@@ -346,20 +346,20 @@ void createSmokeColumn(SVECTOR *pos) {
         d->unk9C[i] = lerp12(0x1000, 0x1000, t);
         d->unkCC[i] = lerp12(1500, 0x200, t);
         d->unk15C[i] = lerp12(0x20, 8, t);
-        d->unk6C[i] = lerp12(80, 120, t);
+        d->sizes[i] = lerp12(80, 120, t);
         ang = i * 0x155;
         r = lerp12(0, 500, t);
         d->pos[i].vx = pos->vx + ((gSinTable[ang] * r) >> 12);
         d->pos[i].vy = pos->vy;
         d->pos[i].vz = pos->vz + ((gSinTable[(ang + 0x400) & 0xFFF] * r) >> 12);
         d->unkE4[i] = randRange(800) + 100;
-        d->unkFC[i] = randRange(8) + 16;
-        d->unk114[i] = 10;
+        d->spins[i] = randRange(8) + 16;
+        d->growth[i] = 10;
         if ((s16)randRange(2)) {
-            d->unkFC[i] = -d->unkFC[i];
+            d->spins[i] = -d->spins[i];
         }
     } while (i--);
-    d->unk68 = 0xFF;
+    d->brightness = 0xFF;
 }
 
 extern long gCardEvIoe;
@@ -758,13 +758,13 @@ void actorShellTask(void) {
 typedef struct {
     s16 x, y, z;
     s16 pad6;
-    s16 unk8;
-    s16 unkA;
-    s16 unkC;
+    s16 velX;
+    s16 velY;
+    s16 velZ;
     s16 padE;
-    s16 unk10;
-    s16 unk12;
-    s16 unk14;
+    s16 rot;
+    s16 spin;
+    s16 life;
 } Unk8006007C;
 
 extern void actorShellTask(void);
@@ -778,18 +778,18 @@ void createActorShell(SVECTOR *pos) {
         p->x = pos->vx;
         p->y = pos->vy;
         p->z = pos->vz;
-        p->unkA = randRange(8) + 16;
-        p->unk8 = randRange(8) - 4;
-        p->unkC = randRange(8) - 4;
-        p->unk10 = 0;
-        p->unk12 = randRange(128) - 64;
-        p->unk14 = 20;
+        p->velY = randRange(8) + 16;
+        p->velX = randRange(8) - 4;
+        p->velZ = randRange(8) - 4;
+        p->rot = 0;
+        p->spin = randRange(128) - 64;
+        p->life = 20;
     }
 }
 
 void ejectActorShell(SVECTOR *pos) {
     rotMatrixYZX(&gModelRot, &gTempMatrix);
-    ApplyMatrix(&gTempMatrix, &gJoints->unk38, &gTempVec2);
+    ApplyMatrix(&gTempMatrix, &gJoints->handPos, &gTempVec2);
     gTempPos.vx = gTempVec2.vx + pos->vx;
     gTempPos.vy = gTempVec2.vy + pos->vy;
     gTempPos.vz = gTempVec2.vz + pos->vz;
@@ -803,12 +803,12 @@ typedef struct {
     SVECTOR muzzle;
     s16 flashTime;
     s16 life;
-    s16 unk24;
-    s16 unk26;
+    s16 hitDist;
+    s16 playerDamage;
     void *ownerVals;
     struct Task *owner;
     s32 ownerId;
-    s32 unk34;
+    s32 hitFace;
     struct Task *target;
     s32 targetId;
 } Unk80060AEC;
@@ -834,14 +834,14 @@ typedef struct {
 
 typedef struct {
     u8 pad0[0x10];
-    u8 unk10;
+    u8 hit;
     u8 unk11;
     u8 unk12;
 } Unk80060AEC_Hit;
 
 typedef struct {
     u8 pad0[0x268];
-    s16 unk268;
+    s16 hurt;
 } Unk80060AEC_Target;
 
 void bulletTask(void) {
@@ -919,7 +919,7 @@ void bulletTask(void) {
         prev = prim;
         prim++;
         AddPrim(gCurOt + (gOtz >> 3), prev);
-        if (d->unk26 != -1) {
+        if (d->playerDamage != -1) {
             s32 sn;
             s32 cs;
             s32 mx;
@@ -962,44 +962,44 @@ void bulletTask(void) {
     d->tail.vx += (d->vel.vx << 1) * gFrameStep;
     d->tail.vy += (d->vel.vy << 1) * gFrameStep;
     d->tail.vz += (d->vel.vz << 1) * gFrameStep;
-    if (d->unk26 > 0) {
+    if (d->playerDamage > 0) {
         if (distanceXZ(&d->tip, &gCameraPos) < 0x100 || d->life-- < 0) {
-            h->unk268 = d->unk26;
+            h->hurt = d->playerDamage;
             goto kill;
         }
     } else {
         d->life -= 0x20;
     }
-    if (d->unk24 == -1) {
+    if (d->hitDist == -1) {
         if (d->life >= 0) {
             return;
         }
     } else {
-        d->unk24 -= gFrameStep * 160;
-        if (d->unk24 >= 0) {
+        d->hitDist -= gFrameStep * 160;
+        if (d->hitDist >= 0) {
             return;
         }
         if (d->ownerVals != NULL) {
             if (d->owner->id == d->ownerId) {
-                ((Unk80060AEC_Hit *)d->ownerVals)->unk10 = 2;
+                ((Unk80060AEC_Hit *)d->ownerVals)->hit = 2;
                 ((Unk80060AEC_Hit *)d->ownerVals)->unk12 = 0;
                 ((Unk80060AEC_Hit *)d->ownerVals)->unk11 = 2;
             }
             removeCurrentTask();
             return;
         }
-        if (d->unk34 != 0) {
-            shootFace(d->unk34);
+        if (d->hitFace != 0) {
+            shootFace(d->hitFace);
             d->tail.vx = d->tip.vx;
             d->tail.vy = d->tip.vy;
             d->tail.vz = d->tip.vz;
             d->vel.vx = -(d->vel.vx * randRange(0x1770)) >> 12;
             d->vel.vy = -(d->vel.vy * randRange(0x1770)) >> 12;
             d->vel.vz = -(d->vel.vz * randRange(0x1770)) >> 12;
-            d->unk34 = 0;
+            d->hitFace = 0;
             d->ownerVals = NULL;
-            d->unk26 = 0;
-            d->unk24 = -1;
+            d->playerDamage = 0;
+            d->hitDist = -1;
             d->life = 0x100;
             d->tip.vx += d->vel.vx * 8;
             d->tip.vy += d->vel.vy * 8;
@@ -1031,15 +1031,15 @@ void createBullet(SVECTOR *pos, SVECTOR *vel, struct Task *owner, s32 arg3, s16 
         if (arg6 != NULL) {
             d->targetId = arg6->id;
         }
-        d->unk26 = arg5;
+        d->playerDamage = arg5;
         if (arg5 != -1) {
             d->flashTime = 1;
         } else {
             d->flashTime = 0;
         }
         d->life = (arg5 > 0) ? 100 : 0xFF;
-        d->unk34 = arg3;
-        d->unk24 = arg4;
+        d->hitFace = arg3;
+        d->hitDist = arg4;
         d->tail.vx = pos->vx;
         d->tail.vy = pos->vy;
         d->tail.vz = pos->vz;
@@ -1066,7 +1066,7 @@ typedef struct {
     SVECTOR vel[20];
     s16 angles[20];
     s16 sizes[20];
-    s16 unk190;
+    s16 hitDist;
     s16 brightness;
     s16 lives[20];
     s16 decay[20];
@@ -1126,20 +1126,20 @@ void smokeShotTask(void) {
         }
     }
     d->brightness -= 0x20;
-    if (d->unk190 == -1) {
+    if (d->hitDist == -1) {
         if (d->brightness < 0) {
             removeCurrentTask();
         }
     } else {
-        d->unk190 -= gFrameStep * 400;
-        if (d->unk190 < 0) {
+        d->hitDist -= gFrameStep * 400;
+        if (d->hitDist < 0) {
             if (d->owner != 0) {
                 ((u8 *)d->owner)[0x10] = 2;
                 ((u8 *)d->owner)[0x11] = 2;
             } else if (d->target != 0) {
                 shootFace((void *)d->target);
             }
-            d->unk190 = -1;
+            d->hitDist = -1;
             d->brightness = 0x80;
         }
     }
@@ -1166,7 +1166,7 @@ void createSmokeShot(SVECTOR *pos, SVECTOR *rot, s32 a, s32 b, s16 c) {
     p->brightness = 0xFF;
     p->owner = a;
     p->target = b;
-    p->unk190 = c;
+    p->hitDist = c;
     transformPointZYX(rot, &v, (SVECTOR *)&gZeroVec, &dir);
     i = 19;
     do {
@@ -1202,7 +1202,7 @@ typedef struct {
     s16 active;
     u8 pad1D6[10];
     s16 fade;
-    s16 unk1E2;
+    s16 hitDist;
 } Unk80061314;
 
 void createBlastCloud(Unk8002A35C *pos, s16 arg1);
@@ -1286,7 +1286,7 @@ void explosiveShotTask(void) {
     }
     gNextPrim = prim;
     d->fade -= 0x20;
-    old = d->unk1E2;
+    old = d->hitDist;
     if (old == -1) {
         if (d->fade < 0) {
             d->active = 0;
@@ -1295,10 +1295,10 @@ void explosiveShotTask(void) {
             }
         }
     } else {
-        d->unk1E2 -= gFrameStep * 200;
-        if (d->unk1E2 < gFrameStep * 200) {
+        d->hitDist -= gFrameStep * 200;
+        if (d->hitDist < gFrameStep * 200) {
             createBlastCloud((Unk8002A35C *)d, -1);
-            d->unk1E2 = -1;
+            d->hitDist = -1;
             d->fade = 0;
             d->active = 0;
         }
@@ -1322,7 +1322,7 @@ typedef struct {
     u8 pad1D6[8];
     s16 unk1DE;
     s16 unk1E0;
-    s16 unk1E2;
+    s16 hitDist;
     void *ownerVals;
     s32 target;
     struct Task *owner;
@@ -1350,9 +1350,9 @@ void createExplosiveShot(SVECTOR *pos, SVECTOR *rot, struct Task *owner, s32 a3,
     }
     d->target = a3;
     if (d->ownerVals == NULL && a3 == 0) {
-        d->unk1E2 = -1;
+        d->hitDist = -1;
     } else {
-        d->unk1E2 = a4;
+        d->hitDist = a4;
     }
     transformPointZYX(rot, &v, (SVECTOR *)&gZeroVec, &d->rot);
     d->start.vx = pos->vx;
@@ -1391,10 +1391,10 @@ void blastCloudTask(void) {
     s16 i;
     s16 t;
 
-    t = d->unk20C + 0x20;
-    d->unk20C = t;
-    if (d->unk208 < 0x200) {
-        if (d->unk20E != 0) {
+    t = d->blastSize + 0x20;
+    d->blastSize = t;
+    if (d->time < 0x200) {
+        if (d->isBlast != 0) {
             addBlastAt(d, t * 2, t * 2, t * 4, 1);
         }
         damageFacesNear((Unk80058DC4 *)d, t, 2);
@@ -1404,17 +1404,17 @@ void blastCloudTask(void) {
     SetTransMatrix(&gViewMatrix);
     otz = RotTransPers((SVECTOR *)d, (s32 *)sxy, &gGteP, &gGteFlag);
     gOtz = otz;
-    d->unk208 += 0x20;
+    d->time += 0x20;
     z = gOtz;
-    if (d->unk208 > 0x280) {
+    if (d->time > 0x280) {
         removeCurrentTask();
         return;
     }
     if (otz > 0x40 && !(gGteFlag & 0xFFFFE000) && (u8 *)gNextPrim - gPrimStart < 0xD580) {
         gOtz = otz - 0x40;
         shade = 0x80;
-        if (d->unk208 > 0x180) {
-            shade = (u32)(0x280 - d->unk208) >> 1;
+        if (d->time > 0x180) {
+            shade = (u32)(0x280 - d->time) >> 1;
         }
         i = 15;
         p = prim;
@@ -1456,7 +1456,7 @@ void blastCloudTask(void) {
             prim++;
             d->size[i] += d->life[i] * gFrameStep;
             d->velY[i] += d->velZ[i] * gFrameStep;
-            if (d->life[i] != 0 && d->unk208 > 0x180) {
+            if (d->life[i] != 0 && d->time > 0x180) {
                 d->life[i]--;
             }
         } while (i--);
@@ -1474,9 +1474,9 @@ void createBlastCloud(Unk8002A35C *pos, s16 arg1) {
     o = (Unk801F7548 *)gTaskPtrs[2]->vals;
     if (gTaskPtrs[2] != NULL && t != NULL) {
         d = (Unk80061F6C_Data *)t->vals;
-        d->unk208 = 0;
-        d->unk20C = 0x140;
-        d->unk20E = arg1;
+        d->time = 0;
+        d->blastSize = 0x140;
+        d->isBlast = arg1;
         d->x = pos->x;
         d->y = pos->y;
         d->z = pos->z;
@@ -1500,15 +1500,15 @@ void createBlastCloud(Unk8002A35C *pos, s16 arg1) {
 }
 
 typedef struct {
-    s16 unk0;
-    s16 unk2;
-    s16 unk4;
+    s16 posX;
+    s16 posY;
+    s16 posZ;
     u8 pad6[0x9A];
-    SVECTOR unkA0;
+    SVECTOR vel;
     u8 padA8[0xEA];
-    s16 unk192;
+    s16 life;
     u8 pad194[0x58];
-    s16 unk1EC;
+    s16 radius;
 } Unk800621F0;
 
 void shotgunBlastTask(void) {
@@ -1516,15 +1516,15 @@ void shotgunBlastTask(void) {
     s16 n = gFrameStep;
 
     while (n--) {
-        addBlastAt(p, p->unk1EC, p->unk1EC >> 1, 0x800, 1);
-        p->unk0 += p->unkA0.vx;
-        p->unk2 += p->unkA0.vy;
-        p->unk4 += p->unkA0.vz;
-        damageFacesNear((Unk80058DC4 *)p, p->unk1EC / 2, 4);
-        p->unk1EC += 0x20;
-        p->unk192--;
+        addBlastAt(p, p->radius, p->radius >> 1, 0x800, 1);
+        p->posX += p->vel.vx;
+        p->posY += p->vel.vy;
+        p->posZ += p->vel.vz;
+        damageFacesNear((Unk80058DC4 *)p, p->radius / 2, 4);
+        p->radius += 0x20;
+        p->life--;
     }
-    if (p->unk192 < 0) {
+    if (p->life < 0) {
         removeCurrentTask();
     }
 }
@@ -1544,13 +1544,13 @@ void createShotgunBlast(Unk8002A35C *pos) {
     v = D_800B66AC;
     if (t != NULL) {
         p = (Unk800621F0 *)t->vals;
-        p->unk192 = 0x30;
+        p->life = 0x30;
         lookAtAngles(pos, (Unk8002A35C *)&gCameraPos, (Unk8002A35C *)&out);
-        transformPointZYX(&out, &v, (SVECTOR *)&gZeroVec, &p->unkA0);
-        p->unk0 = gCameraPos.vx;
-        p->unk2 = gCameraPos.vy;
-        p->unk4 = gCameraPos.vz;
-        p->unk1EC = 0x200;
+        transformPointZYX(&out, &v, (SVECTOR *)&gZeroVec, &p->vel);
+        p->posX = gCameraPos.vx;
+        p->posY = gCameraPos.vy;
+        p->posZ = gCameraPos.vz;
+        p->radius = 0x200;
     }
 }
 

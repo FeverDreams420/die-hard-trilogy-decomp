@@ -47,16 +47,16 @@ typedef struct {
     s16 y;
     s16 z;
     s16 pad6;
-    s16 unk8;
-    s16 unkA[12];
-    s16 unk22[12];
-    s16 unk3A[12];
+    s16 brightness;
+    s16 radii[12];
+    s16 heights[12];
+    s16 fallSpeeds[12];
     s16 angles[12];
     s16 spins[12];
-    s16 unk82[12];
-    s16 unk9A[12];
+    s16 lives[12];
+    s16 growth[12];
     s16 padB2[2];
-    s16 unkB6;
+    s16 blastSize;
 } Unk80033518;
 
 // NON_MATCHING: order of 4 instructions
@@ -85,14 +85,14 @@ void fireballTask(void) {
         removeCurrentTask();
         return;
     }
-    if (d->unkB6 < 900) {
-        d->unkB6 += gFrameStep * 32;
+    if (d->blastSize < 900) {
+        d->blastSize += gFrameStep * 32;
     } else {
-        d->unkB6 += gFrameStep * 2;
+        d->blastSize += gFrameStep * 2;
     }
-    if (d->unkB6 < 0x3C0) {
-        size = d->unkB6 * 3;
-        addBlastAt(d, size, d->unkB6 * 5, d->unkB6 * 8, 2);
+    if (d->blastSize < 0x3C0) {
+        size = d->blastSize * 3;
+        addBlastAt(d, size, d->blastSize * 5, d->blastSize * 8, 2);
         damageFacesNear((void *)d, size, 1);
     }
     PushMatrix();
@@ -112,22 +112,22 @@ void fireballTask(void) {
             if (gOtz < 0x20) {
                 break;
             }
-            if (d->unk82[i] > 0) {
+            if (d->lives[i] > 0) {
                 d->angles[i] += d->spins[i];
-                s = (gSinTable[d->angles[i] & 0xFFF] * d->unkA[i]) >> 12;
-                c = (gSinTable[(d->angles[i] + 0x400) & 0xFFF] * d->unkA[i]) >> 12;
+                s = (gSinTable[d->angles[i] & 0xFFF] * d->radii[i]) >> 12;
+                c = (gSinTable[(d->angles[i] + 0x400) & 0xFFF] * d->radii[i]) >> 12;
                 s = s * gProjDist / z;
                 c = c * gProjDist / z;
                 dead = 0;
-                d->unk82[i]--;
-                d->unkA[i] += d->unk9A[i];
-                if (d->unk22[i] > 0) {
-                    d->unk22[i] -= d->unk3A[i];
+                d->lives[i]--;
+                d->radii[i] += d->growth[i];
+                if (d->heights[i] > 0) {
+                    d->heights[i] -= d->fallSpeeds[i];
                 }
-                prim->y0 = stretchUp(sxy[1], s, d->unk22[i]);
-                prim->y1 = stretchUp(sxy[1], c, d->unk22[i]);
-                prim->y2 = stretchUp(sxy[1], -c, d->unk22[i]);
-                prim->y3 = stretchUp(sxy[1], -s, d->unk22[i]);
+                prim->y0 = stretchUp(sxy[1], s, d->heights[i]);
+                prim->y1 = stretchUp(sxy[1], c, d->heights[i]);
+                prim->y2 = stretchUp(sxy[1], -c, d->heights[i]);
+                prim->y3 = stretchUp(sxy[1], -s, d->heights[i]);
                 s = clampAbs(s, 100);
                 c = clampAbs(c, 100);
                 prim->x0 = sxy[0] - c;
@@ -159,8 +159,8 @@ void fireballTask(void) {
                 SetPolyFT4(prim);
                 SetSemiTrans(prim, 1);
                 SetShadeTex(prim, 0);
-                if (d->unk82[i] < 0x20) {
-                    t = d->unk82[i] * k;
+                if (d->lives[i] < 0x20) {
+                    t = d->lives[i] * k;
                     prim->g0 = t;
                     prim->b0 = t;
                     prim->r0 = (t * glow) >> 12;
@@ -204,16 +204,16 @@ void createFireball(SVECTOR *v) {
     i = 11;
     do {
         r = randRange(0x1000);
-        p->unkA[i] = randRange(0x40) + 0x40;
-        p->unk22[i] = lerp12(0x2000, 0x3000, r);
-        p->unk9A[i] = lerp12(3, 12, r);
+        p->radii[i] = randRange(0x40) + 0x40;
+        p->heights[i] = lerp12(0x2000, 0x3000, r);
+        p->growth[i] = lerp12(3, 12, r);
         p->angles[i] = randRange(0x1000);
         p->spins[i] = randRange(16) - 8;
-        p->unk3A[i] = lerp12(0x40, 0xC0, r);
-        p->unk82[i] = lerp12(0x40, 0x10, r);
+        p->fallSpeeds[i] = lerp12(0x40, 0xC0, r);
+        p->lives[i] = lerp12(0x40, 0x10, r);
     } while (i--);
-    p->unkB6 = 0x2BC;
-    p->unk8 = 0xFF;
+    p->blastSize = 0x2BC;
+    p->brightness = 0xFF;
     s->shakeX = randRange(0x30) - 0x18;
     s->shakeY = randRange(0x30) - 0x18;
     s->shakeZ = randRange(0x30) - 0x18;
@@ -254,11 +254,11 @@ typedef struct {
     u8 pad6[0xA];
     SVECTOR v[8];
     u8 pad50[4];
-    s16 unk54[8];
-    s16 unk64[8];
-    s16 unk74[8];
+    s16 ages[8];
+    s16 wobble[8];
+    s16 wobbleSpeeds[8];
     u8 pad84[2];
-    s16 unk86;
+    s16 spawnDelay;
 } Unk80033D4C;
 
 extern u32 D_8015ED94;
@@ -303,11 +303,11 @@ void smokeWispsTask(void) {
     }
     i = 8;
     while (i--) {
-        if (p->unk54[i] < 0x80) {
-            p->v[i].vy += 2 + (p->unk54[i] >> 4);
+        if (p->ages[i] < 0x80) {
+            p->v[i].vy += 2 + (p->ages[i] >> 4);
             z = RotTransPers(&p->v[i], (s32 *)sxy, &gGteP, &gGteFlag) * 4;
             if (z > 0x50 && (u16)(sxy[1] + 0x1F) < 0x11F) {
-                r = ((p->unk54[i] + 0x40) * gProjDist) / z;
+                r = ((p->ages[i] + 0x40) * gProjDist) / z;
                 if (r < 0x10) {
                     prim->x0 = sxy[0] - r;
                     prim->y0 = sxy[1] - r;
@@ -318,14 +318,14 @@ void smokeWispsTask(void) {
                     prim->x2 = sxy[0] - r;
                     prim->y2 = sxy[1] + r;
                 } else {
-                    prim->x0 = sxy[0] - r + (p->unk64[(i & 7) + 0] >> 5);
-                    prim->y0 = sxy[1] - r + (p->unk64[(i & 7) + 1] >> 5);
-                    prim->x1 = sxy[0] + r + (p->unk64[(i & 7) + 2] >> 5);
-                    prim->y1 = sxy[1] - r + (p->unk64[(i & 7) + 3] >> 5);
-                    prim->x3 = sxy[0] + r + (p->unk64[(i & 7) + 4] >> 5);
-                    prim->y3 = sxy[1] + r + (p->unk64[(i & 7) + 5] >> 5);
-                    prim->x2 = sxy[0] - r + (p->unk64[(i & 7) + 6] >> 5);
-                    prim->y2 = sxy[1] + r + (p->unk64[(i & 7) + 7] >> 5);
+                    prim->x0 = sxy[0] - r + (p->wobble[(i & 7) + 0] >> 5);
+                    prim->y0 = sxy[1] - r + (p->wobble[(i & 7) + 1] >> 5);
+                    prim->x1 = sxy[0] + r + (p->wobble[(i & 7) + 2] >> 5);
+                    prim->y1 = sxy[1] - r + (p->wobble[(i & 7) + 3] >> 5);
+                    prim->x3 = sxy[0] + r + (p->wobble[(i & 7) + 4] >> 5);
+                    prim->y3 = sxy[1] + r + (p->wobble[(i & 7) + 5] >> 5);
+                    prim->x2 = sxy[0] - r + (p->wobble[(i & 7) + 6] >> 5);
+                    prim->y2 = sxy[1] + r + (p->wobble[(i & 7) + 7] >> 5);
                 }
                 *(u32 *)&prim->u0 = D_8015ED94;
                 *(u32 *)&prim->u1 = D_8015EDB4;
@@ -333,7 +333,7 @@ void smokeWispsTask(void) {
                 *(u16 *)&prim->u3 = D_8015EDA0;
                 SetPolyFT4(prim);
                 SetSemiTrans(prim, 1);
-                t = p->unk54[i];
+                t = p->ages[i];
                 if (t < 0x10) {
                     c = t * 8;
                 } else {
@@ -357,17 +357,17 @@ void smokeWispsTask(void) {
                     AddPrim(gCurOt + ((z - 0x100) >> 5), prim++);
                 }
             }
-            p->unk54[i]++;
+            p->ages[i]++;
         }
     }
     gNextPrim = prim;
-    updateWobble(p->unk64, p->unk74);
+    updateWobble(p->wobble, p->wobbleSpeeds);
     z = (s16)randRange(8);
-    if (p->unk86 != 0) {
-        p->unk86--;
-    } else if (p->unk54[z] == 0x80) {
-        p->unk86 = 0x10;
-        p->unk54[z] = 0;
+    if (p->spawnDelay != 0) {
+        p->spawnDelay--;
+    } else if (p->ages[z] == 0x80) {
+        p->spawnDelay = 0x10;
+        p->ages[z] = 0;
         p->v[z].vx = randRange(0x40) - 0x20;
         p->v[z].vy = randRange(0x40) - 0x20;
         p->v[z].vz = randRange(0x40) - 0x20;
@@ -387,17 +387,17 @@ void createSmokeWisps(Unk8002A35C *pos) {
         p->y = pos->y;
         p->z = pos->z;
         do {
-            p->unk64[i] = randRange(0xB4);
-            p->unk74[i] = 0;
+            p->wobble[i] = randRange(0xB4);
+            p->wobbleSpeeds[i] = 0;
         } while (i--);
         i = 7;
         do {
-            p->unk54[i] = 0x80;
+            p->ages[i] = 0x80;
             p->v[i].vx = randRange(0x40) - 0x20;
             p->v[i].vz = randRange(0x40) - 0x20;
             p->v[i].vy = i * 16;
         } while (i--);
-        p->unk86 = 0;
+        p->spawnDelay = 0;
     }
 }
 

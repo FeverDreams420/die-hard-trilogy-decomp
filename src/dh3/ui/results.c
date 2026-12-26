@@ -685,7 +685,7 @@ void resultsTask(void) {
             c5.c[2] = lerp12(0, c5.c[2], s);
             drawText(0xA0, 0x44, getText(gTextLevelCompletion), 0x600, 1000, c3.c, c2.c);
             drawText(0xA0, 0x78, getText(gTextBonuses), 0x1400, 0x960, c4.c, c5.c);
-        } else if (gOptions->unk1A != 0) {
+        } else if (gOptions->secretLevel != 0) {
             drawText(0xA0, 0x78, D_800B599C, 0x753, 0x7D0, c0.c, c1.c);
         } else {
             drawText(0xA0, 0x78, getText(gTextGameOver), 0x753, 0x7D0, c0.c, c1.c);
@@ -978,9 +978,9 @@ typedef struct {
     s16 velZ[32];
     s16 rotB[32];
     s16 spin[32];
-    s16 unk210;
+    s16 time;
     s16 unk212;
-    s16 unk214;
+    s16 blastSize;
 } Unk8006661C;
 
 void smokePuffTask(void) {
@@ -1000,7 +1000,7 @@ void smokePuffTask(void) {
     s16 y;
     s16 i;
 
-    obj->unk214 += 0x20;
+    obj->blastSize += 0x20;
     gRelPos.vx = obj->x - gCameraPos.vx;
     gRelPos.vy = obj->y - gCameraPos.vy;
     gRelPos.vz = obj->z - gCameraPos.vz;
@@ -1010,16 +1010,16 @@ void smokePuffTask(void) {
     TransMatrix(&gViewMatrix, &gTempVec);
     SetTransMatrix(&gViewMatrix);
     gOtz = RotTransPers(&gZeroVec, (s32 *)sxy, &gGteP, &gGteFlag);
-    obj->unk210 += 0x20;
+    obj->time += 0x20;
     depth = gOtz;
-    if (obj->unk210 > 0x280) {
+    if (obj->time > 0x280) {
         removeCurrentTask();
         return;
     }
     if (gOtz > 0x40 && !(gGteFlag & ~0x1FFF)) {
         gOtz -= 0x40;
-        if (obj->unk210 > 0x180) {
-            shade = (u32)(0x280 - obj->unk210) >> 1;
+        if (obj->time > 0x180) {
+            shade = (u32)(0x280 - obj->time) >> 1;
         } else {
             shade = 0x80;
         }
@@ -1079,7 +1079,7 @@ void smokePuffTask(void) {
             prim++;
             obj->size[i] += obj->life[i] * gFrameStep;
             obj->velY[i] += obj->velZ[i] * gFrameStep;
-            if (obj->life[i] != 0 && obj->unk210 > 0x180) {
+            if (obj->life[i] != 0 && obj->time > 0x180) {
                 obj->life[i]--;
             }
         } while (i--);
@@ -1094,8 +1094,8 @@ void createSmokePuff(VECTOR *pos) {
 
     if (t != NULL) {
         d = (Unk8006661C *)t->data;
-        d->unk210 = 0;
-        d->unk214 = 0x140;
+        d->time = 0;
+        d->blastSize = 0x140;
         d->x = pos->vx;
         d->y = pos->vy;
         d->z = pos->vz;
@@ -1176,7 +1176,7 @@ void playScrapeSound(Unk800B659C *obj, s16 side) {
     s16 r;
     s32 d;
 
-    if (gOptions->unk0 == 5 && obj == gPlayerCar) {
+    if (gOptions->view == 5 && obj == gPlayerCar) {
         if (side > 0) {
             l = 0x10;
             r = 0xA;

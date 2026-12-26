@@ -536,7 +536,7 @@ void skidMarksTask(void) {
         if (gLoadedLevel == 9 || gLoadedLevel == 3) {
             x = p->b[cur][1].vx;
             z = p->b[cur][1].vz;
-            flags = (gMapBlocks[((x >> 12) & 0x3F) + ((z >> 6) & 0x1FC0)].block->cells + (((x & 0xFFF) >> 8) + ((z & 0xFFF) >> 8) * 16))->unk8;
+            flags = (gMapBlocks[((x >> 12) & 0x3F) + ((z >> 6) & 0x1FC0)].block->cells + (((x & 0xFFF) >> 8) + ((z & 0xFFF) >> 8) * 16))->flags;
             if ((flags & 0xF000) != 0xD000) {
                 p->stop = -1;
             }
@@ -820,9 +820,9 @@ typedef struct {
 
 typedef struct {
     u8 pad0[0x196];
-    s16 unk196;
+    s16 externalView;
     u8 pad198[0x12];
-    s16 unk1AA;
+    s16 cutscene;
 } Unk8006CEE4_Car;
 
 extern s16 gWiperAngle;
@@ -837,7 +837,7 @@ void windscreenBloodTask(void) {
     s16 n;
     u8 dir;
 
-    if ((u8 *)prim - gPrimStart > 0xD4DFU || ((Unk8006CEE4_Car *)gPlayerCar)->unk1AA != 0 || ((Unk8006CEE4_Car *)gPlayerCar)->unk196 != 0) {
+    if ((u8 *)prim - gPrimStart > 0xD4DFU || ((Unk8006CEE4_Car *)gPlayerCar)->cutscene != 0 || ((Unk8006CEE4_Car *)gPlayerCar)->externalView != 0) {
         removeCurrentTask();
         return;
     }
@@ -917,7 +917,7 @@ typedef struct {
     s16 unk1E0[20];
     u8 pad208[2];
     s16 unk20A;
-    s16 unk20C;
+    s16 wiperDir;
     s16 unk20E;
 } Unk8006D474;
 
@@ -969,7 +969,7 @@ void createWindscreenBlood(void) {
             } while (i--);
             p->unk20E = 0;
             p->unk20A = 0;
-            p->unk20C = gWiperDir;
+            p->wiperDir = gWiperDir;
         }
     }
 }

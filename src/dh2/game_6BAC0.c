@@ -10,9 +10,9 @@
 extern Unk8003BA6C_Task *createTask(void (*fn)(), s16 flags, s16 size);
 
 typedef struct {
-    s16 unk0;
+    s16 angle;
     s16 unk2;
-    s16 unk4;
+    s16 radius;
     s16 centerX;
     s16 centerY;
 } Unk8006C1B4;
@@ -29,7 +29,7 @@ s16 getRippleUv(u8 *uv, s16 x, s16 y, s16 u) {
     if (d == 0) {
         return 0;
     }
-    k = (d * 18 + p->unk0) & 0xFFF;
+    k = (d * 18 + p->angle) & 0xFFF;
     uv[0] = dx * (s16)((d * 4096 - gSinTable[k] * 8) >> 12) / d - u + p->centerX;
     uv[1] = dy * (s16)((d * 4096 - gSinTable[k] * 5) >> 12) / d + p->centerY;
     return SquareRoot0(xx + (yy * 8000 >> 12));
@@ -73,18 +73,18 @@ void rippleTask(void) {
             getRippleUv(&prim->u1, x + gScreenWidth / 24, y, u);
             d = getRippleUv(&prim->u3, x, y + gScreenHeight / 12, u);
             SetPolyFT4(prim);
-            if (d < p->unk4 + 32) {
+            if (d < p->radius + 32) {
                 SetSemiTrans(prim, 1);
             }
-            if (d >= p->unk4) {
+            if (d >= p->radius) {
                 SetShadeTex(prim, 1);
                 done = 0;
                 AddPrim(gCurOt + 8, prim++);
             }
         }
     }
-    p->unk0 -= gFrameStep * 240;
-    p->unk4 += gFrameStep * 12;
+    p->angle -= gFrameStep * 240;
+    p->radius += gFrameStep * 12;
     gNextPrim = prim;
     if (done != 0) {
         removeCurrentTask();
@@ -102,9 +102,9 @@ void createRipple(void) {
         t = createTask(rippleTask, 0x10, 0xA);
         if (t != NULL) {
             p = (Unk8006C1B4 *)t->vals;
-            p->unk0 = 0;
+            p->angle = 0;
             p->unk2 = 0x80;
-            p->unk4 = 0;
+            p->radius = 0;
             p->centerX = src->unk378.vx;
             p->centerY = src->unk378.vy;
             if (p->centerX > gScreenWidth || p->centerX < 0 || p->centerY < 0 || p->centerY > gScreenHeight) {

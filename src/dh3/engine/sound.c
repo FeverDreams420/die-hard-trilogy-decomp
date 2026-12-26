@@ -207,7 +207,7 @@ void idleVoice(void) {
 void playCrashSound(void *p, s16 arg) {
     if (gPlayerCrashed == 0) {
         playSoundFromVaried(pickCrashSound(1), p);
-    } else if (gOptions->unk0 == 5) {
+    } else if (gOptions->view == 5) {
         playSoundAtPos(pickCrashSound(1), p);
         playSoundCentered(5);
         playSoundWide(pickCrashSound(1));
@@ -299,7 +299,7 @@ extern s16 gEngineRevSpeeds[][4];
 
 typedef struct {
     u8 pad0[0x60];
-    s16 unk60;
+    s16 speed;
     u8 pad62[0x42];
     SVECTOR vel;
     u8 padAC[0xCA];
@@ -322,7 +322,7 @@ s16 voice;
         return;
     }
     k = speed * 4095 / max;
-    if (gLastSpeed < speed || ((Unk80067754_Car *)gPlayerCar)->unk60 == max) {
+    if (gLastSpeed < speed || ((Unk80067754_Car *)gPlayerCar)->speed == max) {
         if (gGearTimer <= 0) {
             playGearSound();
         }
@@ -736,9 +736,9 @@ void initSpeechLeft(void) {
 }
 
 typedef struct {
-    u32 unk0;
+    u32 sound;
     u8 pad4[0x14];
-    s32 unk18;
+    s32 callback;
     u8 pad1C[0xC];
 } Unk801DA6DC;
 
@@ -747,8 +747,8 @@ extern Unk801DA6DC D_801DA6DC[];
 void stopVoice(s16 voice) {
     s32 bit;
 
-    D_801DA6DC[voice].unk18 = 0;
-    D_801DA6DC[voice].unk0 = -1;
+    D_801DA6DC[voice].callback = 0;
+    D_801DA6DC[voice].sound = -1;
     setVoiceVolume(0, 0, voice);
     gVoiceAttr.mask = 3;
     bit = 1 << voice;
@@ -773,8 +773,8 @@ void initVoices(void) {
     gSpeechTimer = 0;
     i = 0x17;
     do {
-        D_801DA6DC[i].unk0 = -1;
-        D_801DA6DC[i].unk18 = 0;
+        D_801DA6DC[i].sound = -1;
+        D_801DA6DC[i].callback = 0;
         gVoiceVols[i].left = 0;
         gVoiceVols[i].right = 0;
     } while (i--);
@@ -828,7 +828,7 @@ void updateVoices(void) {
 void voiceStopWhenDone(s16 voice) {
     s16 status = SpuGetKeyStatus(1 << voice);
 
-    if (D_801DA6DC[voice].unk0 >= 6 && (status == 0 || status == 3)) {
+    if (D_801DA6DC[voice].sound >= 6 && (status == 0 || status == 3)) {
         stopVoice(voice);
     }
 }

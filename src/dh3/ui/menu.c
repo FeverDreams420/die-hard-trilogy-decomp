@@ -92,13 +92,13 @@ void startNewGame(void) {
 
 typedef struct {
     u8 pad0[0x17];
-    u8 unk17;
-    u8 unk18;
+    u8 lives;
+    u8 stage;
     u8 pad19;
-    u8 unk1A;
+    u8 turbos;
     u8 pad1B;
-    u16 unk1C;
-    u16 unk1E;
+    u16 scoreLo;
+    u16 scoreHi;
     u8 pad20[0x2D0];
 } Unk800516A0_Map;
 
@@ -110,13 +110,13 @@ void continueGame(void) {
     gGameMode = 3;
     gMovieFramesLeft = 1;
     D_800B61C4 = 0;
-    gTurbos = ((Unk800516A0 *)gSaveData)->maps[gSaveData->currentPlayer].unk1A;
+    gTurbos = ((Unk800516A0 *)gSaveData)->maps[gSaveData->currentPlayer].turbos;
     gPendingScore = 0;
-    gScore = ((Unk800516A0 *)gSaveData)->maps[gSaveData->currentPlayer].unk1C;
-    gScore += ((Unk800516A0 *)gSaveData)->maps[gSaveData->currentPlayer].unk1E << 16;
-    gLives = ((Unk800516A0 *)gSaveData)->maps[gSaveData->currentPlayer].unk17;
+    gScore = ((Unk800516A0 *)gSaveData)->maps[gSaveData->currentPlayer].scoreLo;
+    gScore += ((Unk800516A0 *)gSaveData)->maps[gSaveData->currentPlayer].scoreHi << 16;
+    gLives = ((Unk800516A0 *)gSaveData)->maps[gSaveData->currentPlayer].lives;
     gPlayTime = 0;
-    gStage = ((Unk800516A0 *)gSaveData)->maps[gSaveData->currentPlayer].unk18;
+    gStage = ((Unk800516A0 *)gSaveData)->maps[gSaveData->currentPlayer].stage;
     gLevel = gStageInfo[gStage].level;
 }
 
@@ -133,7 +133,7 @@ void resetMenu(Unk800517F0 *p) {
         p->state[i] = 0;
         p->fade[i] = 0x1000;
     } while (i--);
-    p->unk38 = 0;
+    p->pedalPos = 0;
     p->state[0] = 2;
     p->unk3C = 0;
 }
@@ -218,8 +218,8 @@ void drawPedalSlider(s16 t, s32 y) {
     SetPolyG4(p);
     AddPrim(gCurOt + 2, p);
     p++;
-    p->x0 = p->x2 = lerp12(0xC0, 0x11A, gOptions->unk8);
-    p->x1 = p->x3 = lerp12(0xC4, 0x11E, gOptions->unk8);
+    p->x0 = p->x2 = lerp12(0xC0, 0x11A, gOptions->pedalMin);
+    p->x1 = p->x3 = lerp12(0xC4, 0x11E, gOptions->pedalMin);
     p->y0 = p->y1 = y - 9;
     p->y2 = p->y3 = y + 9;
     c = lerp12(0x78, 0xFF, t);
@@ -239,8 +239,8 @@ void drawPedalSlider(s16 t, s32 y) {
     SetPolyG4(p);
     AddPrim(gCurOt + 1, p);
     p++;
-    p->x0 = p->x2 = lerp12(0xC0, 0x11A, gOptions->unk10);
-    p->x1 = p->x3 = lerp12(0xC4, 0x11E, gOptions->unk10);
+    p->x0 = p->x2 = lerp12(0xC0, 0x11A, gOptions->pedalMax);
+    p->x1 = p->x3 = lerp12(0xC4, 0x11E, gOptions->pedalMax);
     p->y0 = p->y1 = y - 9;
     p->y2 = p->y3 = y + 9;
     c = lerp12(0x78, 0xFF, t);
@@ -260,8 +260,8 @@ void drawPedalSlider(s16 t, s32 y) {
     SetPolyG4(p);
     AddPrim(gCurOt + 1, p);
     p++;
-    p->x0 = p->x2 = lerp12(0xC0, 0x11A, gOptions->unk1C);
-    p->x1 = p->x3 = lerp12(0xC2, 0x11C, gOptions->unk1C);
+    p->x0 = p->x2 = lerp12(0xC0, 0x11A, gOptions->pedalCentre);
+    p->x1 = p->x3 = lerp12(0xC2, 0x11C, gOptions->pedalCentre);
     p->y0 = p->y1 = y - 7;
     p->y2 = p->y3 = y + 7;
     c = 255;
@@ -337,9 +337,9 @@ void updatePedalRange(void) {
     updatePedals();
     v = gAimPos * 16;
     if (gMaskCross & gPadPressed[0]) {
-        gOptions->unk1C = v;
-        gOptions->unk8 = v;
-        gOptions->unk10 = v;
+        gOptions->pedalCentre = v;
+        gOptions->pedalMin = v;
+        gOptions->pedalMax = v;
     }
     if (v < 0) {
         v = 0;
@@ -347,11 +347,11 @@ void updatePedalRange(void) {
     if (v >= 0xFFF) {
         v = 0x1000;
     }
-    if (v < gOptions->unk8) {
-        gOptions->unk8 = v;
+    if (v < gOptions->pedalMin) {
+        gOptions->pedalMin = v;
     }
-    if (gOptions->unk10 < v) {
-        gOptions->unk10 = v;
+    if (gOptions->pedalMax < v) {
+        gOptions->pedalMax = v;
     }
 }
 
@@ -390,7 +390,7 @@ typedef struct {
     s32 kind;
     s32 unk8;
     s32 unkC;
-    s32 unk10;
+    s32 value;
 } Unk80051F74_Item;
 
 typedef struct {
@@ -409,7 +409,7 @@ typedef struct {
     Unk80051F74_Page *page;
     s16 fade[6];
     s16 state[6];
-    s16 unk38;
+    s16 pedalPos;
     s16 pad3A;
     s16 ang;
 } Unk80051F74;
@@ -478,7 +478,7 @@ s16 drawMenu(Unk80051F74 *m, s16 shadow) {
                 gTextLeftAlign = -1;
                 drawTextSemi(x + 6, y + 3, getText(d->item[i].text), 0x600, h, gColorBlack, gColorBlack);
             }
-            drawPedalSlider(m->unk38, y);
+            drawPedalSlider(m->pedalPos, y);
         } else if (d->item[i].kind == -1) {
             scale = sin[m->ang] * d->scale >> 12;
             h = d->step;
@@ -498,7 +498,7 @@ s16 drawMenu(Unk80051F74 *m, s16 shadow) {
                 gTextLeftAlign = -1;
                 drawTextSemi(x + 6, y + 3, getText(d->item[i].text), scale, h, gColorBlack, gColorBlack);
             }
-            drawSlider(d->item[i].unk10, y);
+            drawSlider(d->item[i].value, y);
         } else {
             scale = sin[m->ang] * d->scale >> 12;
             h = d->step;
@@ -531,17 +531,17 @@ void flipMenuFrame(void) {
     latchPadEvents();
     idx = gDrawStep;
     gDrawStep = gDrawStep + 1;
-    buf = gDrawSteps[idx].unk0;
-    if (gDrawSteps[gDrawStep].unk0 == -1) {
+    buf = gDrawSteps[idx].dispBuffer;
+    if (gDrawSteps[gDrawStep].dispBuffer == -1) {
         gDrawStep = 0;
     }
-    if (buf != gDrawSteps[gDrawStep].unk0) {
-        if (gDrawSteps[gDrawStep].unk0 == gShownDispBuffer) {
+    if (buf != gDrawSteps[gDrawStep].dispBuffer) {
+        if (gDrawSteps[gDrawStep].dispBuffer == gShownDispBuffer) {
             VSync(0);
         }
         gWantedDispBuffer = buf;
     }
-    PutDrawEnv(&gDrawEnvs[gDrawSteps[gDrawStep].unk2].draw);
+    PutDrawEnv(&gDrawEnvs[gDrawSteps[gDrawStep].drawEnv].draw);
     DrawOTag(gCurOt + 0x3FF);
     DrawSync(0);
     gFrameIndex = (gFrameIndex + 1) & 1;
@@ -563,7 +563,7 @@ typedef struct {
 
 typedef struct {
     u8 pad0[0xE];
-    s16 unkE;
+    s16 canGoBack;
     Unk80052824_Item items[1];
 } Unk80052824_Page;
 
@@ -615,9 +615,9 @@ s32 c;
         p->state[p->cur] = 2;
         p->fade[p->cur] = 0x1000;
     }
-    if ((gMaskTriangle & gPadPressed[0]) && page->unkE != 0) {
+    if ((gMaskTriangle & gPadPressed[0]) && page->canGoBack != 0) {
         playMenuMoveSound();
-        openMenuPage((Unk80051864 *)p, page->unkE);
+        openMenuPage((Unk80051864 *)p, page->canGoBack);
     }
     if (a != 0) {
         if (item->kind == -2) {
@@ -797,7 +797,7 @@ void pauseTask(void) {
     gCardOverwrite = 0;
     while (d->open != 0 || gFrameIndex == (s16)frame) {
         if (gDebugView != 0 && (gMaskTriangle & gPadPressed[1])) {
-            gSaveData->unk1782 = (gSaveData->unk1782 + 1) % 6;
+            gSaveData->textStyle = (gSaveData->textStyle + 1) % 6;
         }
         flipMenuFrame();
         updatePedals();
@@ -972,7 +972,7 @@ void levelSelectTask(void) {
     }
     drawText(0xA0, 0x28, "A TO TOGGLE CLOCK", 1400, 1000, gColorGreen, gColorGreen);
     if (gMaskTriangle & *(volatile s32 *)&gPad2Pressed) {
-        gOptions->unk4 = gOptions->unk4 == 0;
+        gOptions->timerOn = gOptions->timerOn == 0;
         removeCurrentTask();
     }
 }

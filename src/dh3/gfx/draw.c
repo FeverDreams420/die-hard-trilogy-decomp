@@ -576,9 +576,9 @@ void shakePlayerCar(void);
 
 typedef struct {
     u8 pad0[0x118];
-    s16 unk118;
+    s16 spin;
     u8 pad11A[0xC2];
-    s16 unk1DC;
+    s16 wallHitTimer;
 } Unk8002F038_Car;
 
 void drawUprightObstacle(Unk80030328_Face *f) {
@@ -595,10 +595,10 @@ void drawUprightObstacle(Unk80030328_Face *f) {
 
     gOtz = RotTransPers(f->v[0], (s32 *)&pt, &gGteP, &gGteFlag);
     if (gOtz < 0x80 && pt.vx > 0 && pt.vx < 0x140) {
-        if (((Unk8002F038_Car *)gPlayerCar)->unk1DC == 0) {
-            ((Unk8002F038_Car *)gPlayerCar)->unk1DC = 8;
+        if (((Unk8002F038_Car *)gPlayerCar)->wallHitTimer == 0) {
+            ((Unk8002F038_Car *)gPlayerCar)->wallHitTimer = 8;
             shakePlayerCar();
-            ((Unk8002F038_Car *)gPlayerCar)->unk118 = randRange(0x40) - 0x20;
+            ((Unk8002F038_Car *)gPlayerCar)->spin = randRange(0x40) - 0x20;
         }
     }
     if (gOtz == 0) {
@@ -3601,7 +3601,7 @@ void drawUprightModelQuad(Unk800391F4 *f) {
             gUprightDy = b + a;
             gUprightDx = a - b;
         }
-        if (gOptions->unkA != 0) {
+        if (gOptions->bigSprites != 0) {
             gUprightDx <<= 2;
             gUprightDy <<= 2;
         }
@@ -3709,8 +3709,8 @@ extern s16 D_800923A8[];
 
 typedef struct {
     SVECTOR v[4];
-    u16 unk20;
-    u16 unk22;
+    u16 dialSeconds;
+    u16 dialMinutes;
     u8 pad24[8];
     u16 dialSize;
     s16 dialX;
@@ -3719,7 +3719,7 @@ typedef struct {
     u8 pad34[0xBE];
     s16 zoom;
     s16 unkF4;
-    u16 unkF6;
+    u16 needleAngle;
 } Unk80039A78;
 
 void drawFourTilesSemi(s32 size, s32 x, s32 y, s32 col);
@@ -3766,9 +3766,9 @@ s32 drawBombTimer(s16 ang, s16 alpha) {
     c = lerp12(0x80, alpha, p->zoom);
     r.vx = 0;
     r.vy = 0;
-    r.vz = (ang << 12) / (p->unk20 * p->unk22);
-    r.vz = r.vz / p->unk22;
-    r.vz = r.vz * p->unk22;
+    r.vz = (ang << 12) / (p->dialSeconds * p->dialMinutes);
+    r.vz = r.vz / p->dialMinutes;
+    r.vz = r.vz * p->dialMinutes;
     RotMatrix(&r, &gTempMatrix);
     SetRotMatrix(&gTempMatrix);
     SetTransMatrix(&gTempMatrix);
@@ -3797,14 +3797,14 @@ s32 drawBombTimer(s16 ang, s16 alpha) {
     p->v[3].vx = -x >> 7;
     r.vx = 0;
     r.vy = 0;
-    a = (ang % p->unk20 << 12) / p->unk20;
-    d = ((p->unkF6 - a) << 20) >> 22;
-    p->unkF6 = (a - d) & 0xFFF;
+    a = (ang % p->dialSeconds << 12) / p->dialSeconds;
+    d = ((p->needleAngle - a) << 20) >> 22;
+    p->needleAngle = (a - d) & 0xFFF;
     if (p->zoom != 0x1000) {
-        p->unkF6 = a;
+        p->needleAngle = a;
         p->unkF4 = 0;
     }
-    r.vz = p->unkF6;
+    r.vz = p->needleAngle;
     RotMatrix(&r, &gTempMatrix);
     SetRotMatrix(&gTempMatrix);
     SetTransMatrix(&gTempMatrix);

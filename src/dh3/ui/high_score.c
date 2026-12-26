@@ -992,36 +992,36 @@ void nameEntryInitTask(void) {
 }
 
 typedef struct {
-    u16 unk0;
-    u16 unk2;
-    u16 unk4;
+    u16 velX;
+    u16 velY;
+    u16 velZ;
     u16 pad6;
-    u16 unk8;
-    u16 unkA;
-    u16 unkC;
+    u16 spinX;
+    u16 spinY;
+    u16 spinZ;
     u16 padE;
 } Unk80091CA8;
 
 typedef struct {
     u8 pad0[0x174];
-    u16 unk174;
-    u16 unk176;
-    u16 unk178;
+    u16 spinX;
+    u16 spinY;
+    u16 spinZ;
     u8 pad17A[0x12];
-    u16 unk18C;
-    u16 unk18E;
-    u16 unk190;
+    u16 velX;
+    u16 velY;
+    u16 velZ;
 } Unk80062F80;
 
 extern Unk80091CA8 gAnimSteps[];
 
 void setAnimStep(Unk80062F80 *p, s16 i) {
-    p->unk18C = gAnimSteps[i].unk0;
-    p->unk18E = gAnimSteps[i].unk2;
-    p->unk190 = gAnimSteps[i].unk4;
-    p->unk174 = gAnimSteps[i].unk8;
-    p->unk176 = gAnimSteps[i].unkA;
-    p->unk178 = gAnimSteps[i].unkC;
+    p->velX = gAnimSteps[i].velX;
+    p->velY = gAnimSteps[i].velY;
+    p->velZ = gAnimSteps[i].velZ;
+    p->spinX = gAnimSteps[i].spinX;
+    p->spinY = gAnimSteps[i].spinY;
+    p->spinZ = gAnimSteps[i].spinZ;
 }
 
 s16 insertScore(ScoreTable *t, u32 score, char *name) {

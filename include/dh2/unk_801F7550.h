@@ -6,11 +6,11 @@
 
 /* Data of the task gTaskPtrs[4]. */
 typedef struct {
-    s16 unk0;
+    s16 menuOpen;
     u8 pad2[0xA];
-    s16 unkC;
+    s16 route;
     u8 padE[6];
-    s16 unk14;
+    s16 mode;
 } Unk801F7550;
 
 #endif /* DH2_UNK_801F7550_H */
