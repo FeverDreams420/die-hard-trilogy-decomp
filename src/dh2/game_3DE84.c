@@ -133,18 +133,13 @@ void func_8003DE84(void) {
 extern void func_8003DE84(void);
 extern Unk8003BA6C_Task *func_8007307C(void (*fn)(), s16 flags, s16 size);
 
-// NON_MATCHING: registers only: the idx*28 temporary in the face search shares s0 with the face pointer, 7 instructions
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh2/nonmatchings/game_3DE84", func_8003E210);
-#else
 void func_8003E210(SVECTOR *pos, SVECTOR *rot, s16 model, s16 vx, s16 vy, s16 vz) {
     VECTOR out;
     SVECTOR dir;
     Unk8003BA6C_Task *t;
     Unk8003E210 *d;
     SVECTOR **v;
-    s32 idx;
-    Unk8003E210_Face *f;
+    s16 idx;
     s16 i, k, sp;
 
     func_80065E44(0x3D, pos);
@@ -171,11 +166,10 @@ void func_8003E210(SVECTOR *pos, SVECTOR *rot, s16 model, s16 vx, s16 vy, s16 vz
     do {
         do {
             idx = func_800754C8(d->model->nfaces);
-        } while ((d->model->faces[(s16)idx].flags & 0x1F) >= 9 || (d->model->faces[(s16)idx].flags & 2) ||
-                 d->model->faces[(s16)idx].v[3] == (SVECTOR *)-1);
-        f = &d->model->faces[(s16)idx];
-        func_8003E6F4(f, &dir);
-        v = f->v;
+        } while ((d->model->faces[idx].flags & 0x1F) >= 9 || (d->model->faces[idx].flags & 2) ||
+                 d->model->faces[idx].v[3] == (SVECTOR *)-1);
+        v = d->model->faces[idx].v;
+        func_8003E6F4((Unk8003E210_Face *)v, &dir);
         func_80025860(&dir);
         for (k = 0; k < 4; k++) {
             ApplyMatrix(&D_801F9644, *v++, &out);
@@ -183,7 +177,7 @@ void func_8003E210(SVECTOR *pos, SVECTOR *rot, s16 model, s16 vx, s16 vy, s16 vz
             d->pieces[i].v[k].vy = out.vy + pos->vy;
             d->pieces[i].v[k].vz = out.vz + pos->vz;
         }
-        d->tex[i] = d->model->faces[(s16)idx].tex;
+        d->tex[i] = d->model->faces[idx].tex;
         sp = func_800754C8(0x10) + 0x10;
         d->vel[i].vx = vx + ((dir.vx * sp) >> 12);
         d->vel[i].vy = vy + ((dir.vy * sp) >> 12);
@@ -194,7 +188,6 @@ void func_8003E210(SVECTOR *pos, SVECTOR *rot, s16 model, s16 vx, s16 vy, s16 vz
         } while (k--);
     } while (i--);
 }
-#endif
 
 s32 func_8003E550(SVECTOR *a, u32 t, s32 unused, SVECTOR *pos, SVECTOR *rot) {
     s16 i;
