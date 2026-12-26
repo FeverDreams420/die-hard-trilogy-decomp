@@ -27,24 +27,24 @@ void func_8006DC1C(void) {
     SVECTOR v[4];
     s16 i;
 
-    p = D_800B63AC;
-    D_800B6594.vy = D_800B6126;
-    D_800B6594.vx = 0;
-    D_800B6594.vz = 0;
+    p = gNextPrim;
+    gTempPos.vy = gCameraRotY;
+    gTempPos.vx = 0;
+    gTempPos.vz = 0;
     i = 3;
     PushMatrix();
-    setViewRotation(&D_800B6594, &D_801FA428);
+    setViewRotation(&gTempPos, &gTempMatrix);
     do {
-        ApplyMatrix(&D_801FA428, &D_800939F4[i], &D_801CA274);
-        v[i].vx = D_801CA274.vx;
-        v[i].vy = D_801CA274.vy;
-        v[i].vz = D_801CA274.vz;
+        ApplyMatrix(&gTempMatrix, &D_800939F4[i], &gTempVec);
+        v[i].vx = gTempVec.vx;
+        v[i].vy = gTempVec.vy;
+        v[i].vz = gTempVec.vz;
     } while (i--);
-    func_80084978(&D_801FA428, &D_80091BA8);
-    SetRotMatrix(&D_801981D4);
-    SetTransMatrix(&D_801FA428);
+    func_80084978(&gTempMatrix, &gZeroVec32);
+    SetRotMatrix(&gViewMatrix);
+    SetTransMatrix(&gTempMatrix);
     RotTransPers4(&v[0], &v[1], &v[2], &v[3], (s32 *)&p->x0, (s32 *)&p->x1, (s32 *)&p->x3, (s32 *)&p->x2,
-                  &D_800B5CFC, &D_800B642C);
+                  &gGteP, &gGteFlag);
     PopMatrix();
     func_8006DB6C((DVECTOR *)&p->x0);
     func_8006DB6C((DVECTOR *)&p->x1);
@@ -64,7 +64,7 @@ void func_8006DC1C(void) {
     p->b0 = 0;
     SetPolyG4(p);
     AddPrim(D_800B62CC + 0x3FF, p++);
-    D_800B63AC = p;
+    gNextPrim = p;
 }
 
 INCLUDE_DATA("asm/dh3/nonmatchings/gfx/backdrop", D_800939F4);

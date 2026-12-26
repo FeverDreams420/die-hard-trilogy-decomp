@@ -33,12 +33,12 @@ INCLUDE_RODATA("asm/dh3/nonmatchings/engine/system", D_80086FD8);
 
 INCLUDE_RODATA("asm/dh3/nonmatchings/engine/system", D_80086FEC);
 
-Entry18 *D_800B5A40 = (Entry18 *)0x80010000;
+Entry18 *gCdFiles = (Entry18 *)0x80010000;
 
-extern Entry18 *D_800B5A40;
+extern Entry18 *gCdFiles;
 
 s32 func_80071B54(s32 i) {
-    return D_800B5A40[(s16)i].unk4;
+    return gCdFiles[(s16)i].unk4;
 }
 
 s32 lerp12(s32 a, s32 b, s32 t) {
@@ -74,21 +74,21 @@ s32 getPackEntryUnused1(void *data, s16 i) {
     return ((Pack *)data)->entries[i].unkC;
 }
 
-extern s16 D_800B64AC;
+extern s16 gCdTrackCount;
 
 s32 initCdAudio(void) {
     u8 param[16];
 
     param[0] = 5;
     CdControlB(0xE, param, 0);
-    D_800B64AC = CdGetToc(D_801DAA90);
+    gCdTrackCount = CdGetToc(gCdToc);
     return -1;
 }
 
-extern volatile s16 D_800B5DA4;
+extern volatile s16 gCdDoneDelay;
 
 void cdReadDone(void) {
-    D_800B5DA4 = 20;
+    gCdDoneDelay = 20;
 }
 
 extern char D_80086FA0[];
@@ -104,12 +104,12 @@ void reloadLoader(void) {
     func_80078304(1);
 }
 
-extern volatile s16 D_800B65F4;
-extern u32 D_800B639C;
-extern s16 D_800B5DCC;
-extern volatile s16 D_800B6524;
-extern volatile s16 D_800B5FBC;
-extern void *D_800B6174;
+extern volatile s16 gCdRetries;
+extern u32 gCdWaitFrames;
+extern s16 gCdLoadingFile;
+extern volatile s16 gCdSeekWait;
+extern volatile s16 gCdFileIndex;
+extern void *gCdDest;
 extern Entry18 *D_800B6584;
 
 void reloadLoader(void);
@@ -125,45 +125,45 @@ void loadFileTask(void) {
     u8 result[8];
     s16 status;
 
-    if (D_800B6524 != 0) {
+    if (gCdSeekWait != 0) {
         status = CdSync(1, result);
         printf(D_80086FC4, result[0]);
         printf(D_80086FD8, status);
         if (status == 5) {
-            D_800B639C = 601;
+            gCdWaitFrames = 601;
         } else if (status == 2) {
             ResetCallback();
             CdReadCallback(cdReadDone);
-            CdRead(((u32)D_800B5A40[D_800B5FBC].unk4 + 0x7FF) >> 11, D_800B6174, 0x80);
-            D_800B6524 = 0;
+            CdRead(((u32)gCdFiles[gCdFileIndex].unk4 + 0x7FF) >> 11, gCdDest, 0x80);
+            gCdSeekWait = 0;
         }
     }
-    if (D_800B5DA4 != 0) {
-        D_800B5DA4--;
-        if (D_800B5DA4 == 0) {
+    if (gCdDoneDelay != 0) {
+        gCdDoneDelay--;
+        if (gCdDoneDelay == 0) {
             flushICache();
-            D_800B5DCC = 0;
-            D_800B604C->func = D_800B657C;
+            gCdLoadingFile = 0;
+            gCurTask->func = gLoadDoneFunc;
             return;
         }
     }
-    if (++D_800B639C >= 601) {
+    if (++gCdWaitFrames >= 601) {
         printf(D_80086FEC);
-        D_800B65F4++;
-        if (D_800B65F4 >= 4) {
+        gCdRetries++;
+        if (gCdRetries >= 4) {
             reloadLoader();
         }
-        D_800B639C = 0;
-        D_800B5DA4 = 0;
+        gCdWaitFrames = 0;
+        gCdDoneDelay = 0;
         ResetCallback();
         CdReadCallback(0);
-        if (D_800B5D64 != 0) {
-            D_800B6524 = 100;
-            D_800B5D64 = 0;
+        if (gCdFirstLoad != 0) {
+            gCdSeekWait = 100;
+            gCdFirstLoad = 0;
         } else {
-            D_800B6524 = 30;
+            gCdSeekWait = 30;
         }
-        D_800B6584 = &D_800B5A40[D_800B5FBC];
+        D_800B6584 = &gCdFiles[gCdFileIndex];
         resetCdDrive();
         CdControl(0x15, (unsigned char *)D_800B6584, 0);
     }
@@ -173,25 +173,25 @@ void func_80071F48(buf, track)
 void *buf;
 s16 track;
 {
-    D_800B6164 = -1;
-    D_800B65F4 = 0;
-    D_800B639C = 0;
-    D_800B5DA4 = 0;
-    D_800B5DCC = -1;
+    gCdTrack = -1;
+    gCdRetries = 0;
+    gCdWaitFrames = 0;
+    gCdDoneDelay = 0;
+    gCdLoadingFile = -1;
     ResetCallback();
-    if (D_800B5D64 != 0) {
-        D_800B6524 = 100;
-        D_800B5D64 = 0;
+    if (gCdFirstLoad != 0) {
+        gCdSeekWait = 100;
+        gCdFirstLoad = 0;
     } else {
-        D_800B6524 = 30;
+        gCdSeekWait = 30;
     }
-    D_800B5FBC = track;
-    D_800B6174 = buf;
-    if (D_800B5A40[track].unk4 == 0) {
+    gCdFileIndex = track;
+    gCdDest = buf;
+    if (gCdFiles[track].unk4 == 0) {
         reloadLoader();
     }
-    D_800B6584 = &D_800B5A40[track];
-    CdControl(0x15, (unsigned char *)&D_800B5A40[track], 0);
+    D_800B6584 = &gCdFiles[track];
+    CdControl(0x15, (unsigned char *)&gCdFiles[track], 0);
 }
 
 extern struct {
@@ -200,101 +200,101 @@ extern struct {
     s16 total;
     s16 unkE;
     s32 left;
-} D_801DA42C;
+} gPoolInfo;
 
-extern u8 D_801CA2C8[];
-extern u8 *D_801F7AAC[];
-extern u8 *D_801F7CAC[];
-extern u8 *D_801F7EAC[];
-extern u8 D_801F792C[];
-extern u8 D_801F79AC[];
-extern u8 D_801F7A2C[];
+extern u8 gTaskMem[];
+extern u8 *gPool0Ptrs[];
+extern u8 *gPool1Ptrs[];
+extern u8 *gPool2Ptrs[];
+extern u8 gPool0Used[];
+extern u8 gPool1Used[];
+extern u8 gPool2Used[];
 
 extern struct {
     s16 free[3];
     s16 pad6;
     u8 used[3][0x80];
     u8 *ptr[3][0x80];
-} D_801F7924;
+} gPools;
 
-extern struct Task D_800B6D18[];
-extern struct Task *D_800B623C;
-extern s32 D_800B5D9C;
-extern s32 D_800B84F4;
+extern struct Task gTasks[];
+extern struct Task *gFreeTasks;
+extern s32 gNextTaskId;
+extern s32 gLastTaskNext;
 
 void initTasks(void) {
     s32 left;
     u8 *p;
     s16 i;
 
-    D_801DA42C.count[0] = 0x20;
-    D_801DA42C.count[1] = 0x20;
-    D_801DA42C.count[2] = 0x10;
-    D_801DA42C.size[0] = 0x400;
-    D_801DA42C.size[1] = 0x200;
-    D_801DA42C.size[2] = 0x100;
-    D_801DA42C.unkE = 0x20;
+    gPoolInfo.count[0] = 0x20;
+    gPoolInfo.count[1] = 0x20;
+    gPoolInfo.count[2] = 0x10;
+    gPoolInfo.size[0] = 0x400;
+    gPoolInfo.size[1] = 0x200;
+    gPoolInfo.size[2] = 0x100;
+    gPoolInfo.unkE = 0x20;
     left = 0x10000;
-    p = D_801CA2C8;
-    for (i = 0; i < D_801DA42C.count[0]; i++) {
-        if (left - D_801DA42C.size[0] < 0) {
-            D_801DA42C.count[0] = i;
+    p = gTaskMem;
+    for (i = 0; i < gPoolInfo.count[0]; i++) {
+        if (left - gPoolInfo.size[0] < 0) {
+            gPoolInfo.count[0] = i;
             break;
         }
-        D_801F7AAC[i] = p;
-        D_801F792C[i] = 0;
-        p += D_801DA42C.size[0];
-        left -= D_801DA42C.size[0];
+        gPool0Ptrs[i] = p;
+        gPool0Used[i] = 0;
+        p += gPoolInfo.size[0];
+        left -= gPoolInfo.size[0];
     }
     if (left > 0) {
-        for (i = 0; i < D_801DA42C.count[1]; i++) {
-            if (left - D_801DA42C.size[1] < 0) {
-                D_801DA42C.count[1] = i;
+        for (i = 0; i < gPoolInfo.count[1]; i++) {
+            if (left - gPoolInfo.size[1] < 0) {
+                gPoolInfo.count[1] = i;
                 break;
             }
-            D_801F7CAC[i] = p;
-            D_801F79AC[i] = 0;
-            p += D_801DA42C.size[1];
-            left -= D_801DA42C.size[1];
+            gPool1Ptrs[i] = p;
+            gPool1Used[i] = 0;
+            p += gPoolInfo.size[1];
+            left -= gPoolInfo.size[1];
         }
     } else {
-        D_801DA42C.count[1] = 0;
+        gPoolInfo.count[1] = 0;
     }
     if (left > 0) {
         for (i = 0; ; i++) {
-            if (left - D_801DA42C.size[2] < 0) {
-                D_801DA42C.count[2] = i;
+            if (left - gPoolInfo.size[2] < 0) {
+                gPoolInfo.count[2] = i;
                 break;
             }
-            D_801F7EAC[i] = p;
-            D_801F7A2C[i] = 0;
-            p += D_801DA42C.size[2];
-            left -= D_801DA42C.size[2];
+            gPool2Ptrs[i] = p;
+            gPool2Used[i] = 0;
+            p += gPoolInfo.size[2];
+            left -= gPoolInfo.size[2];
         }
-        D_801DA42C.count[2] = i;
+        gPoolInfo.count[2] = i;
     } else {
-        D_801DA42C.count[2] = 0;
+        gPoolInfo.count[2] = 0;
     }
-    D_801DA42C.left = left;
-    D_800B5D9C = 0;
-    D_800B604C = D_800B6D18;
-    D_800B6D18[0].pool = 0;
-    D_800B6D18[0].slot = 0;
-    D_801F792C[0] = 0xFF;
-    D_800B623C = &D_800B6D18[1];
-    D_800B6D18[0].next = D_800B6D18;
-    D_800B6D18[0].prev = D_800B6D18;
-    D_801DA42C.total = D_801DA42C.count[0] + D_801DA42C.count[1] + D_801DA42C.count[2];
-    D_801F7924.free[0] = D_801DA42C.count[0];
-    D_801F7924.free[1] = D_801DA42C.count[1];
-    D_801F7924.free[2] = D_801DA42C.count[2];
-    D_800B6D18[0].vals = D_801F7AAC[0];
-    D_801F7924.free[0] = D_801DA42C.count[0] - 1;
+    gPoolInfo.left = left;
+    gNextTaskId = 0;
+    gCurTask = gTasks;
+    gTasks[0].pool = 0;
+    gTasks[0].slot = 0;
+    gPool0Used[0] = 0xFF;
+    gFreeTasks = &gTasks[1];
+    gTasks[0].next = gTasks;
+    gTasks[0].prev = gTasks;
+    gPoolInfo.total = gPoolInfo.count[0] + gPoolInfo.count[1] + gPoolInfo.count[2];
+    gPools.free[0] = gPoolInfo.count[0];
+    gPools.free[1] = gPoolInfo.count[1];
+    gPools.free[2] = gPoolInfo.count[2];
+    gTasks[0].vals = gPool0Ptrs[0];
+    gPools.free[0] = gPoolInfo.count[0] - 1;
     for (i = 1; i < 0x80; i++) {
-        D_800B6D18[i].next = &D_800B6D18[i + 1];
-        D_801F80AC[i] = NULL;
+        gTasks[i].next = &gTasks[i + 1];
+        gTaskPtrs[i] = NULL;
     }
-    D_800B84F4 = 0;
+    gLastTaskNext = 0;
 }
 
 extern struct Task D_801F8874;
@@ -305,7 +305,7 @@ extern s16 allocTaskMem(s16 size, struct Task *t);
 struct Task *func_80072374(void (*fn)(), s16 size) {
     struct Task *t;
 
-    if (D_800B623C == NULL) {
+    if (gFreeTasks == NULL) {
         return NULL;
     }
     D_800B6054 = fn;
@@ -313,21 +313,21 @@ struct Task *func_80072374(void (*fn)(), s16 size) {
     if (allocTaskMem(size, &D_801F8874) == 0) {
         return NULL;
     }
-    t = D_800B623C;
+    t = gFreeTasks;
     t->vals = D_801F8874.vals;
-    D_800B623C = t->next;
+    gFreeTasks = t->next;
     t->pool = D_801F8874.pool;
     t->slot = D_801F8874.slot;
     t->func = fn;
     t->saved = fn;
-    D_800B604C->next->prev = t;
-    t->next = D_800B604C->next;
-    D_800B604C->next = t;
-    t->prev = D_800B604C;
-    t->args[0] = D_800B5EFC[0];
-    t->args[1] = D_800B5EFC[1];
-    t->args[2] = D_800B5EFC[2];
-    t->id = D_800B5D9C++;
+    gCurTask->next->prev = t;
+    t->next = gCurTask->next;
+    gCurTask->next = t;
+    t->prev = gCurTask;
+    t->args[0] = gTaskArgs[0];
+    t->args[1] = gTaskArgs[1];
+    t->args[2] = gTaskArgs[2];
+    t->id = gNextTaskId++;
     t->r = 0xFF;
     t->g = 0xFF;
     t->b = 0xFF;
@@ -346,7 +346,7 @@ Unk8003BA6C_Task *createTask(void (*fn)(), s16 flags, s16 size) {
     struct Task *t;
     s16 f;
 
-    if (D_800B623C == NULL) {
+    if (gFreeTasks == NULL) {
         return NULL;
     }
     D_800B6054 = fn;
@@ -355,22 +355,22 @@ Unk8003BA6C_Task *createTask(void (*fn)(), s16 flags, s16 size) {
     if (allocTaskMem(size, &D_801F8874) == 0) {
         return NULL;
     }
-    t = D_800B623C;
+    t = gFreeTasks;
     t->vals = D_801F8874.vals;
-    D_800B623C = t->next;
+    gFreeTasks = t->next;
     t->pool = D_801F8874.pool;
     t->slot = D_801F8874.slot;
     t->flags = f;
     t->func = fn;
     t->saved = fn;
-    D_800B604C->next->prev = t;
-    t->next = D_800B604C->next;
-    D_800B604C->next = t;
-    t->prev = D_800B604C;
-    t->args[0] = D_800B5EFC[0];
-    t->args[1] = D_800B5EFC[1];
-    t->args[2] = D_800B5EFC[2];
-    t->id = D_800B5D9C++;
+    gCurTask->next->prev = t;
+    t->next = gCurTask->next;
+    gCurTask->next = t;
+    t->prev = gCurTask;
+    t->args[0] = gTaskArgs[0];
+    t->args[1] = gTaskArgs[1];
+    t->args[2] = gTaskArgs[2];
+    t->id = gNextTaskId++;
     t->r = 0xFF;
     t->g = 0xFF;
     t->b = 0xFF;
@@ -383,10 +383,10 @@ Unk8003BA6C_Task *createTask(void (*fn)(), s16 flags, s16 size) {
 }
 
 struct Task *func_80072624(void (*fn)(), s16 size) {
-    struct Task *anchor = D_801F80AC[0];
+    struct Task *anchor = gTaskPtrs[0];
     struct Task *t;
 
-    if (D_800B623C == NULL) {
+    if (gFreeTasks == NULL) {
         return NULL;
     }
     D_800B6054 = fn;
@@ -394,9 +394,9 @@ struct Task *func_80072624(void (*fn)(), s16 size) {
     if (allocTaskMem(size, &D_801F8874) == 0) {
         return NULL;
     }
-    t = D_800B623C;
+    t = gFreeTasks;
     t->vals = D_801F8874.vals;
-    D_800B623C = t->next;
+    gFreeTasks = t->next;
     t->pool = D_801F8874.pool;
     t->slot = D_801F8874.slot;
     t->flags = 1;
@@ -406,10 +406,10 @@ struct Task *func_80072624(void (*fn)(), s16 size) {
     t->next = anchor->next;
     anchor->next = t;
     t->prev = anchor;
-    t->args[0] = D_800B5EFC[0];
-    t->args[1] = D_800B5EFC[1];
-    t->args[2] = D_800B5EFC[2];
-    t->id = D_800B5D9C++;
+    t->args[0] = gTaskArgs[0];
+    t->args[1] = gTaskArgs[1];
+    t->args[2] = gTaskArgs[2];
+    t->id = gNextTaskId++;
     t->cleanup = NULL;
     t->unk2C = 0;
     t->r = 200;
@@ -421,7 +421,7 @@ struct Task *func_80072624(void (*fn)(), s16 size) {
 struct Task *createTaskAfter(struct Task *parent, void (*fn)(), s16 size) {
     struct Task *t;
 
-    if (D_800B623C == NULL) {
+    if (gFreeTasks == NULL) {
         return NULL;
     }
     D_800B6054 = fn;
@@ -429,9 +429,9 @@ struct Task *createTaskAfter(struct Task *parent, void (*fn)(), s16 size) {
     if (allocTaskMem(size, &D_801F8874) == 0) {
         return NULL;
     }
-    t = D_800B623C;
+    t = gFreeTasks;
     t->vals = D_801F8874.vals;
-    D_800B623C = t->next;
+    gFreeTasks = t->next;
     t->pool = D_801F8874.pool;
     t->slot = D_801F8874.slot;
     t->func = fn;
@@ -440,10 +440,10 @@ struct Task *createTaskAfter(struct Task *parent, void (*fn)(), s16 size) {
     t->next = parent->next;
     parent->next = t;
     t->prev = parent;
-    t->args[0] = D_800B5EFC[0];
-    t->args[1] = D_800B5EFC[1];
-    t->args[2] = D_800B5EFC[2];
-    t->id = D_800B5D9C++;
+    t->args[0] = gTaskArgs[0];
+    t->args[1] = gTaskArgs[1];
+    t->args[2] = gTaskArgs[2];
+    t->id = gNextTaskId++;
     t->flags = 1;
     t->unk2C = 0;
     t->cleanup = NULL;
@@ -458,57 +458,57 @@ void removeCurrentTask(void) {
     struct Task *next;
     s16 i;
 
-    switch (D_800B604C->pool) {
+    switch (gCurTask->pool) {
     case -1:
         break;
     case 0:
     case 1:
-        D_801F792C[D_800B604C->slot] = 0;
-        D_801F7924.free[0]++;
+        gPool0Used[gCurTask->slot] = 0;
+        gPools.free[0]++;
         break;
     case 2:
-        D_801F79AC[D_800B604C->slot] = 0;
-        D_801F7924.free[1]++;
+        gPool1Used[gCurTask->slot] = 0;
+        gPools.free[1]++;
         break;
     case 3:
-        D_801F7A2C[D_800B604C->slot] = 0;
-        D_801F7924.free[2]++;
+        gPool2Used[gCurTask->slot] = 0;
+        gPools.free[2]++;
         break;
     }
-    D_800B604C->pool = 0xFF;
-    D_800B604C->slot = 0xFF;
-    D_800B604C->vals = NULL;
-    D_800B604C->id = -1;
+    gCurTask->pool = 0xFF;
+    gCurTask->slot = 0xFF;
+    gCurTask->vals = NULL;
+    gCurTask->id = -1;
     i = 0x7F;
     do {
-        if (D_801F80AC[i] == D_800B604C) {
-            D_801F80AC[i] = NULL;
+        if (gTaskPtrs[i] == gCurTask) {
+            gTaskPtrs[i] = NULL;
             break;
         }
     } while (i--);
-    t = D_800B604C;
+    t = gCurTask;
     t->prev->next = t->next;
     t->next->prev = t->prev;
-    next = D_800B623C;
-    D_800B623C = t;
+    next = gFreeTasks;
+    gFreeTasks = t;
     t->next = next;
-    D_800B604C = t->prev;
+    gCurTask = t->prev;
 }
 
-INCLUDE_DATA("asm/dh3/nonmatchings/engine/system", D_80094174);
+INCLUDE_DATA("asm/dh3/nonmatchings/engine/system", gSinTable);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/engine/system", D_80096174);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/engine/system", D_800971D4);
 
 void removeTasksByFlags(s16 mask) {
-    struct Task *cur = D_800B604C;
+    struct Task *cur = gCurTask;
 
     GET_RA(D_800B65EC); // caller address store, see GET_RA in common.h
-    for (D_800B604C = cur->next; D_800B604C != cur; D_800B604C = D_800B604C->next) {
-        if (mask & D_800B604C->flags) {
-            if (D_800B604C->cleanup != NULL) {
-                D_800B604C->cleanup();
+    for (gCurTask = cur->next; gCurTask != cur; gCurTask = gCurTask->next) {
+        if (mask & gCurTask->flags) {
+            if (gCurTask->cleanup != NULL) {
+                gCurTask->cleanup();
             }
             removeCurrentTask();
         }
@@ -520,7 +520,7 @@ extern s16 D_801DA432[3];
 extern void func_80072C70(struct Task *task);
 
 s16 func_80072AF4(s16 size) {
-    struct Task *cur = D_800B604C;
+    struct Task *cur = gCurTask;
     struct Task *t;
 
     if (D_801DA432[2] >= size) {
@@ -551,7 +551,7 @@ s16 func_80072AF4(s16 size) {
 }
 
 void func_80072C70(struct Task *task) {
-    struct Task *saved = D_800B604C;
+    struct Task *saved = gCurTask;
     s16 i;
 
     if (task->cleanup != NULL) {
@@ -559,14 +559,14 @@ void func_80072C70(struct Task *task) {
     }
     i = 0x7F;
     do {
-        if (D_801F80AC[i] == task) {
-            D_801F80AC[i] = NULL;
+        if (gTaskPtrs[i] == task) {
+            gTaskPtrs[i] = NULL;
             break;
         }
     } while (i-- != 0);
-    D_800B604C = task;
+    gCurTask = task;
     removeCurrentTask();
-    D_800B604C = saved;
+    gCurTask = saved;
 }
 
 extern void initTasks(void);
@@ -582,22 +582,22 @@ void func_80072D08(void) {
     initTasks();
     D_800B5F3C = 0;
     D_800B5E3C = 0;
-    D_800B604C->func = func_80073138;
+    gCurTask->func = func_80073138;
     while (D_800B5D0C != 10) {
         D_800B651C++;
         D_800B5F14++;
-        D_800B604C->func();
-        D_800B6214 = D_800B604C;
-        D_800B604C = D_800B604C->next;
+        gCurTask->func();
+        D_800B6214 = gCurTask;
+        gCurTask = gCurTask->next;
     }
 }
 
 void runTask(struct Task *task) {
-    struct Task *saved = D_800B604C;
+    struct Task *saved = gCurTask;
 
-    D_800B604C = task;
+    gCurTask = task;
     task->func();
-    D_800B604C = saved;
+    gCurTask = saved;
 }
 
 void flushICache(void) {
@@ -629,14 +629,14 @@ void func_80072E78(void) {
     VSync(0);
     SetDispMask(0);
     InitGeom();
-    if (D_800B6614->unk178A != 0) {
+    if (gSaveData->unk178A != 0) {
         D_800B5E64 = 0x78;
     } else {
         D_800B5E64 = 0x80;
     }
     D_800B5E5C = 0xA0;
     func_80072E40();
-    D_800B644C = 0x200;
+    gProjDist = 0x200;
     func_80084D78(0x200);
     r.x = 0;
     r.y = 0;
@@ -665,13 +665,13 @@ void func_80072F8C(void) {
     ResetGraph(0);
     D_800B6394 = 0;
     D_800B62FC = 0;
-    D_800B658C = 0;
+    gMoviePlaying = 0;
     ResetCallback();
     flushICache();
     D_800B629C = 0;
     D_800B60F4 = 0;
     D_800B5E14 = 0;
-    D_800B6614 = (Unk800B6614 *)0x80011000;
+    gSaveData = (Unk800B6614 *)0x80011000;
     D_800B6314 = 0;
     CdInit();
     CdSetDebug(0);
@@ -681,7 +681,7 @@ void func_80072F8C(void) {
     VSync(0);
     SetDispMask(0);
     InitGeom();
-    if (D_800B6614->unk178A != 0) {
+    if (gSaveData->unk178A != 0) {
         D_800B5E5C = 0xA0;
         D_800B5E64 = 0x78;
         func_8007F59C(0);
@@ -691,14 +691,14 @@ void func_80072F8C(void) {
         func_8007F59C(1);
     }
     func_80072E40();
-    D_800B644C = 0x200;
+    gProjDist = 0x200;
     func_80084D78(0x200);
     rect.x = 0;
     rect.y = 0;
     rect.w = 0x3FF;
     rect.h = 0x100;
     ClearImage(&rect, 0, 0, 0);
-    initLetterMesh((Unk800754D4 *)D_8009B5BC, 0);
+    initLetterMesh((Unk800754D4 *)gLogoMesh, 0);
     initFont();
     D_800B5D0C = 0;
     VSync(0);
@@ -713,7 +713,7 @@ extern void func_80073384(void);
 
 void func_80073138(void) {
     D_800B5FAC = 0;
-    D_800B604C->func = func_80073384;
+    gCurTask->func = func_80073384;
 }
 
 typedef struct {
@@ -737,7 +737,7 @@ void func_80073158(void) {
     db = *(Unk80074138 **)((u8 *)t + 0x1C);
     db->prim[0] = (u32 *)D_801DAC20;
     db->prim[1] = (u32 *)D_801E8C20;
-    if (D_800B6614->unk178A != 0) {
+    if (gSaveData->unk178A != 0) {
         SetDefDispEnv(&db->disp[0], 0, 0, 0x13A, 0xF0);
         SetDefDrawEnv(&db->draw[0], 0x140, 0, 0x140, 0xF0);
         SetDefDispEnv(&db->disp[1], 0x140, 0, 0x13A, 0xF0);
@@ -764,13 +764,13 @@ void func_80073158(void) {
     ClearOTagR(db->ot[0], 0xFA);
     ClearOTagR(db->ot[1], 0xFA);
     D_800B62CC = db->ot[0];
-    D_800B6334 = D_800B63AC = db->prim[0];
+    D_800B6334 = gNextPrim = db->prim[0];
     runTask((struct Task *)D_801F8100);
 }
 
 void func_80073348(void) {
-    if (D_800B5D4C == 1) {
-        D_800B5D4C = 2;
+    if (gLogoState == 1) {
+        gLogoState = 2;
         removeCurrentTask();
     }
 }
@@ -796,7 +796,7 @@ void func_80073384(void) {
     i = 0;
     initTasks();
     func_80072E78();
-    D_800B5D4C = 0;
+    gLogoState = 0;
     VSync(0);
     DrawSync(0);
     SetDispMask(0);
@@ -824,17 +824,17 @@ void func_80073384(void) {
     VSync(0);
     SetDispMask(1);
     D_800B64DC = 0;
-    D_800B636C = 0x140;
-    D_800B645C = 0x100;
+    gScreenWidth = 0x140;
+    gScreenHeight = 0x100;
     func_80073D98(logoInitTask, 4);
     func_80073158();
-    D_800B604C->func = func_80073714;
+    gCurTask->func = func_80073714;
 }
 
 void func_80074244(void);
 
 void func_80073580(void) {
-    Unk80074138 *db = (Unk80074138 *)D_800B604C->vals;
+    Unk80074138 *db = (Unk80074138 *)gCurTask->vals;
     s16 n = 20;
 
     DrawOTag(db->ot[db->id] + 0xF9);
@@ -847,11 +847,11 @@ void func_80073580(void) {
     }
     func_80074244();
     func_80073F2C();
-    D_800B5F64++;
+    gFrameCount++;
     PutDispEnv(&db->disp[db->id]);
     ClearOTagR(db->ot[db->id], 0xFA);
     D_800B62CC = db->ot[db->id];
-    D_800B6334 = D_800B63AC = db->prim[db->id];
+    D_800B6334 = gNextPrim = db->prim[db->id];
     PutDrawEnv(&db->draw[db->id]);
     db->id ^= 1;
     D_800B5EC4 = db->draw[db->id].ofs[0];
@@ -865,7 +865,7 @@ extern void func_8001E470(void);
 void func_80073714(void) {
     if (D_800B5FAC != -1) {
         D_800B62F4 = 1;
-        D_800B604C->func = func_8001E470;
+        gCurTask->func = func_8001E470;
     }
 }
 
@@ -880,43 +880,43 @@ s16 allocTaskMem(s16 size, struct Task *t) {
             t->slot = 0xFF;
             return -1;
         }
-        if (D_801DA42C.size[2] >= size && D_801F7924.free[2] != 0) {
-            for (i = 0; i < D_801DA42C.count[2]; i++) {
-                if (D_801F7924.used[2][i] == 0) {
-                    D_801F7924.used[2][i] = 0xFF;
-                    D_801F7924.free[2]--;
-                    t->vals = D_801F7924.ptr[2][i];
+        if (gPoolInfo.size[2] >= size && gPools.free[2] != 0) {
+            for (i = 0; i < gPoolInfo.count[2]; i++) {
+                if (gPools.used[2][i] == 0) {
+                    gPools.used[2][i] = 0xFF;
+                    gPools.free[2]--;
+                    t->vals = gPools.ptr[2][i];
                     t->pool = 3;
                     t->slot = i;
                     return -1;
                 }
             }
         }
-        if (D_801DA42C.size[1] >= size && D_801F7924.free[1] != 0) {
-            for (i = 0; i < D_801DA42C.count[1]; i++) {
-                if (D_801F7924.used[1][i] == 0) {
-                    D_801F7924.used[1][i] = 0xFF;
-                    D_801F7924.free[1]--;
-                    t->vals = D_801F7924.ptr[1][i];
+        if (gPoolInfo.size[1] >= size && gPools.free[1] != 0) {
+            for (i = 0; i < gPoolInfo.count[1]; i++) {
+                if (gPools.used[1][i] == 0) {
+                    gPools.used[1][i] = 0xFF;
+                    gPools.free[1]--;
+                    t->vals = gPools.ptr[1][i];
                     t->pool = 2;
                     t->slot = i;
                     return -1;
                 }
             }
         }
-        if (D_801DA42C.size[0] >= size && D_801F7924.free[0] != 0) {
-            for (i = D_801DA42C.count[0] - 1; i > 0; i--) {
-                if (D_801F7924.used[0][i] == 0) {
-                    D_801F7924.used[0][i] = 0xFF;
-                    D_801F7924.free[0]--;
-                    t->vals = D_801F7924.ptr[0][i];
+        if (gPoolInfo.size[0] >= size && gPools.free[0] != 0) {
+            for (i = gPoolInfo.count[0] - 1; i > 0; i--) {
+                if (gPools.used[0][i] == 0) {
+                    gPools.used[0][i] = 0xFF;
+                    gPools.free[0]--;
+                    t->vals = gPools.ptr[0][i];
                     t->pool = 1;
                     t->slot = i;
                     return -1;
                 }
             }
         }
-        if (D_800B604C->flags & 0x10) {
+        if (gCurTask->flags & 0x10) {
             return 0;
         }
         if (!(t->flags & 0x10)) {
@@ -936,68 +936,68 @@ void func_80073AA0(void) {
     u8 *p;
     s16 i;
 
-    if (D_801DA42C.count[0] < D_801DA42C.unkE) {
-        D_801DA42C.count[0] = D_801DA42C.unkE + 1;
+    if (gPoolInfo.count[0] < gPoolInfo.unkE) {
+        gPoolInfo.count[0] = gPoolInfo.unkE + 1;
     }
-    if (D_801DA42C.size[0] & 3) {
-        D_801DA42C.size[0] = (D_801DA42C.size[0] + 3) & ~3;
+    if (gPoolInfo.size[0] & 3) {
+        gPoolInfo.size[0] = (gPoolInfo.size[0] + 3) & ~3;
     }
-    if (D_801DA42C.size[1] & 3) {
-        D_801DA42C.size[1] = (D_801DA42C.size[1] + 3) & ~3;
+    if (gPoolInfo.size[1] & 3) {
+        gPoolInfo.size[1] = (gPoolInfo.size[1] + 3) & ~3;
     }
-    if (D_801DA42C.size[2] & 3) {
-        D_801DA42C.size[2] = (D_801DA42C.size[2] + 3) & ~3;
+    if (gPoolInfo.size[2] & 3) {
+        gPoolInfo.size[2] = (gPoolInfo.size[2] + 3) & ~3;
     }
     left = 0x10000;
-    p = D_801CA2C8;
-    left -= D_801DA42C.size[0] * D_801DA42C.unkE;
-    p += D_801DA42C.size[0] * D_801DA42C.unkE;
-    for (i = 0; i < D_801DA42C.count[0]; i++) {
-        if (i >= D_801DA42C.unkE) {
-            if (left - D_801DA42C.size[0] < 0) {
-                D_801DA42C.count[0] = i;
+    p = gTaskMem;
+    left -= gPoolInfo.size[0] * gPoolInfo.unkE;
+    p += gPoolInfo.size[0] * gPoolInfo.unkE;
+    for (i = 0; i < gPoolInfo.count[0]; i++) {
+        if (i >= gPoolInfo.unkE) {
+            if (left - gPoolInfo.size[0] < 0) {
+                gPoolInfo.count[0] = i;
                 break;
             }
-            D_801F7AAC[i] = p;
-            D_801F792C[i] = 0;
-            p += D_801DA42C.size[0];
-            left -= D_801DA42C.size[0];
+            gPool0Ptrs[i] = p;
+            gPool0Used[i] = 0;
+            p += gPoolInfo.size[0];
+            left -= gPoolInfo.size[0];
         }
     }
     if (left > 0) {
-        for (i = 0; i < D_801DA42C.count[1]; i++) {
-            if (left - D_801DA42C.size[1] < 0) {
-                D_801DA42C.count[1] = i;
+        for (i = 0; i < gPoolInfo.count[1]; i++) {
+            if (left - gPoolInfo.size[1] < 0) {
+                gPoolInfo.count[1] = i;
                 break;
             }
-            D_801F7CAC[i] = p;
-            D_801F79AC[i] = 0;
-            p += D_801DA42C.size[1];
-            left -= D_801DA42C.size[1];
+            gPool1Ptrs[i] = p;
+            gPool1Used[i] = 0;
+            p += gPoolInfo.size[1];
+            left -= gPoolInfo.size[1];
         }
     } else {
-        D_801DA42C.count[1] = 0;
+        gPoolInfo.count[1] = 0;
     }
     if (left > 0) {
         for (i = 0; ; i++) {
-            if (left - D_801DA42C.size[2] < 0) {
-                D_801DA42C.count[2] = i;
+            if (left - gPoolInfo.size[2] < 0) {
+                gPoolInfo.count[2] = i;
                 break;
             }
-            D_801F7EAC[i] = p;
-            D_801F7A2C[i] = 0;
-            p += D_801DA42C.size[2];
-            left -= D_801DA42C.size[2];
+            gPool2Ptrs[i] = p;
+            gPool2Used[i] = 0;
+            p += gPoolInfo.size[2];
+            left -= gPoolInfo.size[2];
         }
-        D_801DA42C.count[2] = i;
+        gPoolInfo.count[2] = i;
     } else {
-        D_801DA42C.count[2] = 0;
+        gPoolInfo.count[2] = 0;
     }
-    D_801DA42C.left = left;
-    D_801DA42C.total = D_801DA42C.count[0] + D_801DA42C.count[1] + D_801DA42C.count[2];
-    D_801F7924.free[2] = D_801DA42C.count[2];
-    D_801F7924.free[1] = D_801DA42C.count[1];
-    D_801F7924.free[0] = D_801DA42C.count[0] - D_801F7924.free[0];
+    gPoolInfo.left = left;
+    gPoolInfo.total = gPoolInfo.count[0] + gPoolInfo.count[1] + gPoolInfo.count[2];
+    gPools.free[2] = gPoolInfo.count[2];
+    gPools.free[1] = gPoolInfo.count[1];
+    gPools.free[0] = gPoolInfo.count[0] - gPools.free[0];
 }
 
 struct Task *func_80073D98(void (*fn)(), s16 flags) {
@@ -1006,19 +1006,19 @@ struct Task *func_80073D98(void (*fn)(), s16 flags) {
     s16 found;
     s16 i;
 
-    if (D_800B623C == NULL) {
+    if (gFreeTasks == NULL) {
         return NULL;
     }
-    t = D_800B623C;
-    if (D_801F7924.free[0] == 0) {
+    t = gFreeTasks;
+    if (gPools.free[0] == 0) {
         return NULL;
     }
     found = 0;
-    for (i = 1; i < D_801DA42C.unkE; i++) {
-        if (D_801F792C[i] == 0) {
-            D_801F792C[i] = 0xFF;
-            D_801F7924.free[0]--;
-            t->vals = D_801F7924.ptr[0][i];
+    for (i = 1; i < gPoolInfo.unkE; i++) {
+        if (gPool0Used[i] == 0) {
+            gPool0Used[i] = 0xFF;
+            gPools.free[0]--;
+            t->vals = gPools.ptr[0][i];
             t->pool = 0;
             t->slot = i;
             found = -1;
@@ -1028,18 +1028,18 @@ struct Task *func_80073D98(void (*fn)(), s16 flags) {
     if (found == 0) {
         return NULL;
     }
-    next = D_800B623C->next;
+    next = gFreeTasks->next;
     t->func = fn;
     t->saved = fn;
-    D_800B604C->next->prev = t;
-    t->next = D_800B604C->next;
-    D_800B604C->next = t;
-    t->prev = D_800B604C;
-    t->args[0] = D_800B5EFC[0];
-    t->args[1] = D_800B5EFC[1];
-    t->args[2] = D_800B5EFC[2];
-    D_800B623C = next;
-    t->id = D_800B5D9C++;
+    gCurTask->next->prev = t;
+    t->next = gCurTask->next;
+    gCurTask->next = t;
+    t->prev = gCurTask;
+    t->args[0] = gTaskArgs[0];
+    t->args[1] = gTaskArgs[1];
+    t->args[2] = gTaskArgs[2];
+    gFreeTasks = next;
+    t->id = gNextTaskId++;
     t->r = 0xFF;
     t->g = 0xFF;
     t->b = 0xFF;
@@ -1076,14 +1076,14 @@ void func_80073F2C(void) {
         DVECTOR *pos = &D_801F7520[1];
         GunSum *sum = &D_8018CB50;
 
-        D_800B6284[i] = press[i];
+        gPadPressed[i] = press[i];
         D_800B63B4[i] = D_800B60DC[i];
         if (mode[i] == 3) {
             D_800B65B4[i] = D_800B63B4[i];
-            ((volatile s32 *)D_800B64FC)[i] = D_800B6284[i];
+            ((volatile s32 *)D_800B64FC)[i] = gPadPressed[i];
         } else {
             D_800B65B4[i] = func_80077DD0(D_800B63B4[i], D_800B634C);
-            ((volatile s32 *)D_800B64FC)[i] = func_80077DD0(D_800B6284[i], D_800B634C);
+            ((volatile s32 *)D_800B64FC)[i] = func_80077DD0(gPadPressed[i], D_800B634C);
         }
         press[i] = 0;
         D_800B60DC[i] = 0;
@@ -1120,7 +1120,7 @@ void func_80073F2C(void) {
         D_800B6224[1] = 0;
         ((volatile s32 *)D_800B64FC)[1] = 0;
         D_800B65B4[1] = 0;
-        D_800B6284[1] = 0;
+        gPadPressed[1] = 0;
         ((volatile s32 *)&D_800B5FC4)[1] = 0;
         D_800B63B4[1] = 0;
     }
@@ -1202,7 +1202,7 @@ void func_80074244(void) {
                         y /= gun->count;
                         x -= 140;
                         x = (x << 9) / 1650;
-                        if (D_800B6614->unk178A != 0) {
+                        if (gSaveData->unk178A != 0) {
                             y -= 16;
                         } else {
                             y -= 54;
@@ -1279,7 +1279,7 @@ INCLUDE_SDATA("asm/dh3/nonmatchings/engine/system", D_800B5A44);
 s16 randRange(s32 range) {
     s32 r;
 
-    r = D_800B5F0C = GetRCnt(0xF2000000) * 39 + (s16)range + D_800B5F64 + D_800B5F0C;
+    r = gRandSeed = GetRCnt(0xF2000000) * 39 + (s16)range + gFrameCount + gRandSeed;
     if ((s16)range == 0) {
         return 0;
     }
@@ -1296,15 +1296,15 @@ MATRIX *setViewRotation3(SVECTOR *rot, MATRIX *m) {
 
     ax = rot->vx;
     ay = rot->vy;
-    sx = D_80094174[ax & 0xFFF];
-    sy = D_80094174[ay & 0xFFF];
+    sx = gSinTable[ax & 0xFFF];
+    sy = gSinTable[ay & 0xFFF];
     sxsy = sx * sy;
-    cy = D_80094174[(ay + 0x400) & 0xFFF];
+    cy = gSinTable[(ay + 0x400) & 0xFFF];
     sxcy = sx * cy;
     az = rot->vz;
-    cz = D_80094174[(az + 0x400) & 0xFFF];
-    sz = D_80094174[az & 0xFFF];
-    cx = D_80094174[(ax + 0x400) & 0xFFF];
+    cz = gSinTable[(az + 0x400) & 0xFFF];
+    sz = gSinTable[az & 0xFFF];
+    cx = gSinTable[(ax + 0x400) & 0xFFF];
     m->m[0][0] = -((cy * cz + (s16)(sxsy >> 12) * sz) >> 12);
     m->m[0][1] = -((-cx * sz) >> 12);
     m->m[0][2] = -((-sy * cz + (s16)(sxcy >> 12) * sz) >> 12);
@@ -1320,8 +1320,8 @@ MATRIX *setViewRotation3(SVECTOR *rot, MATRIX *m) {
 void transformPointView(SVECTOR *rot, SVECTOR *v, SVECTOR *base, SVECTOR *out) {
     VECTOR tmp;
 
-    setViewRotation3(rot, &D_801FA428);
-    ApplyMatrix(&D_801FA428, v, &tmp);
+    setViewRotation3(rot, &gTempMatrix);
+    ApplyMatrix(&gTempMatrix, v, &tmp);
     out->vx = base->vx + tmp.vx;
     out->vy = base->vy + tmp.vy;
     out->vz = base->vz + tmp.vz;

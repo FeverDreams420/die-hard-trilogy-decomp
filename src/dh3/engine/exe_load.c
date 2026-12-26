@@ -36,7 +36,7 @@ INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_8009DE9C);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_8009E020);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_8009E024);
+INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", gSpuTransferAddr);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_8009E028);
 
@@ -56,7 +56,7 @@ INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_8009E044);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_8009E048);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_8009E04C);
+INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", gSpuAddrShift);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_8009E050);
 
@@ -114,9 +114,9 @@ INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_8009E4F0);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_8009E540);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_8009E7E8);
+INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", gCdReadCallback);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_8009E7EC);
+INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", gCdReadState);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_8009E7F0);
 
@@ -140,21 +140,21 @@ INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_8009E814);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_8009E818);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_8009E898);
+INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", gLibCdSyncCallback);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_8009E89C);
+INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", gLibCdReadyCallback);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_8009E8A4);
+INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", gLibCdDebug);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_8009E8A8);
+INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", gLibCdStatus);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_8009E8AC);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_8009E8B0);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_8009E8B4);
+INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", gLibCdLastPos);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_8009E8B8);
+INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", gLibCdMode);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_8009E8BC);
 
@@ -168,33 +168,33 @@ INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_8009EA5C);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_8009EADC);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_8009EB40);
+INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", gLibCdTestParmNum);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_8009EB5C);
+INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", gCdReg0);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_8009EB60);
+INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", gCdReg1);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_8009EB64);
+INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", gCdReg2);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_8009EB68);
+INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", gCdReg3);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_8009EB6C);
+INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", gCdComDelay);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_8009EB70);
+INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", gCdSpuRegs);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_8009EB74);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_8009EB78);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_8009EB90);
+INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", gCdBusDelay);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_8009EB94);
+INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", gCdDmaEnable);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_8009EB98);
+INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", gCdDmaAddr);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_8009EB9C);
+INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", gCdDmaCount);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_8009EBA0);
+INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", gCdDmaCtrl);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_8009EBB4);
 
@@ -236,11 +236,11 @@ INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_8009ECCC);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_8009FCF8);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_8009FD18);
+INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", gCallbackFuncs);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_8009FD1C);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_8009FD20);
+INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", gIntrMaskReg);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_8009FD24);
 
@@ -268,17 +268,17 @@ INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_8009FD88);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_8009FD8C);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_8009FDCC);
+INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", gGpuFuncs);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_8009FDD0);
+INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", gGpuPrintf);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_8009FDD4);
+INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", gGpuEnv);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_8009FDD8);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_8009FDDC);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_8009FDE0);
+INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", gGpuSyncCallback);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_8009FDE4);
 
@@ -296,7 +296,7 @@ INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_8009FE54);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_8009FE68);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_8009FE7C);
+INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", gMoveImagePacket);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_8009FE84);
 
@@ -304,25 +304,25 @@ INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_8009FE88);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_8009FE8C);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_8009FE90);
+INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", gOTagEnd);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_8009FEA4);
+INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", gGpuDataReg);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_8009FEA8);
+INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", gGpuStatusReg);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_8009FEAC);
+INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", gGpuDmaAddr);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_8009FEB0);
+INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", gGpuDmaCount);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_8009FEB4);
+INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", gGpuDmaCtrl);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_8009FEB8);
+INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", gOtcDmaAddr);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_8009FEBC);
+INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", gOtcDmaCount);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_8009FEC0);
+INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", gOtcDmaCtrl);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_8009FEC4);
+INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", gGpuDmaEnable);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_8009FEC8);
 
@@ -340,9 +340,9 @@ INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_8009FEE4);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_8009FEE8);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_8009FEEC);
+INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", gGpuTimeoutVblank);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_8009FEF0);
+INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", gGpuTimeoutPolls);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_8009FEF4);
 
@@ -358,33 +358,33 @@ INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_800A0214);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_800A0394);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_800A4394);
+INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", gMdecQuantTable);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_800A4398);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_800A43D8);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_800A4418);
+INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", gMdecCosTable);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_800A441C);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_800A449C);
+INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", gMdecInDmaAddr);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_800A44A0);
+INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", gMdecInDmaCount);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_800A44A4);
+INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", gMdecInDmaCtrl);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_800A44A8);
+INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", gMdecOutDmaAddr);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_800A44AC);
+INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", gMdecOutDmaCount);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_800A44B0);
+INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", gMdecOutDmaCtrl);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_800A44CC);
+INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", gMdecDataReg);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_800A44D0);
+INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", gMdecStatusReg);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_800A44D4);
+INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", gMdecDmaEnable);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_800A4CD8);
 
@@ -396,9 +396,9 @@ INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", D_800B5A94);
 
 INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", D_800B5A9C);
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", D_800B5AAC);
+INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gPadSlot);
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", D_800B5AB4);
+INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gPadIntRP);
 
 INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", D_800B5AB8);
 
@@ -406,79 +406,79 @@ INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", D_800B5ABC);
 
 INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", D_800B5AC0);
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", D_800B5AC4);
+INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gPadEnabled);
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", D_800B5ACC);
+INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gPadUnusedReset);
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", D_800B5AD0);
+INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gPadUnusedInit);
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", D_800B5AD4);
+INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gPadRecvBuf);
 
 INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", D_800B5AD8);
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", D_800B5ADC);
+INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gPadSendBuf);
 
 INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", D_800B5AE0);
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", D_800B5AE4);
+INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gPadRecvSize);
 
 INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", D_800B5AE8);
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", D_800B5AEC);
+INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gPadSendSize);
 
 INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", D_800B5AF0);
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", D_800B5B5C);
+INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gGunLines);
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", D_800B5B60);
+INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gGunDots);
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", D_800B5B64);
+INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gGunLineBase);
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", D_800B5B6C);
+INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gGunBuf);
 
 INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", D_800B5B70);
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", D_800B5B74);
+INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gGunCount);
 
 INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", D_800B5B78);
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", D_800B5B7C);
+INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gGunSelected);
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", D_800B5B84);
+INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gGunSend0);
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", D_800B5B90);
+INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gGunMachine);
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", D_800B5BAC);
+INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gGunDotSamples);
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", D_800B5C0C);
+INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gGunLineSamples);
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", D_800B5C6C);
+INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gGunSampleCount);
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", D_800B5C70);
+INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gGunMode);
 
 INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", D_800B5C74);
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", D_800B5C78);
+INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gGunMaxSamples);
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", D_800B5C7C);
+INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gCardEventEnd);
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", D_800B5C84);
+INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gCardEventError);
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", D_800B5C8C);
+INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gCardEventTimeout);
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", D_800B5C94);
+INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gCardEventNew);
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", D_800B5C9C);
+INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gCardHwEventEnd);
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", D_800B5CA4);
+INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gCardHwEventError);
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", D_800B5CAC);
+INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gCardHwEventTimeout);
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", D_800B5CB4);
+INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gCardHwEventNew);
 
 INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", D_800B5CC0);
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", D_800B5CD0);
+INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gScore);
 
 INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", D_800B5CD8);
 
@@ -486,11 +486,11 @@ INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", D_800B5CE0);
 
 INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", D_800B5CE8);
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", D_800B5CF0);
+INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gPadClearVblank);
 
 INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", D_800B5CF4);
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", D_800B5CFC);
+INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gGteP);
 
 extern u16 D_8009DD9C[];
 
@@ -563,7 +563,7 @@ typedef struct {
     char title[60];
 } XF_HDR;
 
-extern XF_HDR D_801F834C;
+extern XF_HDR gNextExeHeader;
 
 extern int CdControlB(unsigned char com, unsigned char *param, unsigned char *result);
 extern char D_80087054[];
@@ -590,13 +590,13 @@ int loadNextExe(void) {
     if ((s16)waitCdRead() == 0) {
         return 0;
     }
-    *(Unk80077F2C *)&D_801F834C = *(Unk80077F2C *)0x80013000;
+    *(Unk80077F2C *)&gNextExeHeader = *(Unk80077F2C *)0x80013000;
     CdIntToPos(CdPosToInt(&file.pos) + 1, &file.pos);
-    if (D_801F834C.exec.t_addr != 0x80013000) {
+    if (gNextExeHeader.exec.t_addr != 0x80013000) {
         return 0;
     }
-    printf(D_8008706C, D_801F834C.exec.t_addr, D_801F834C.exec.s_addr);
-    for (p = (u32 *)D_801F834C.exec.t_addr; p < (u32 *)D_801F834C.exec.s_addr; p++) {
+    printf(D_8008706C, gNextExeHeader.exec.t_addr, gNextExeHeader.exec.s_addr);
+    for (p = (u32 *)gNextExeHeader.exec.t_addr; p < (u32 *)gNextExeHeader.exec.s_addr; p++) {
         *p = 0;
     }
     printf(D_80087088);
@@ -604,7 +604,7 @@ int loadNextExe(void) {
         return 0;
     }
     printf(D_800870A0);
-    if (CdRead((D_801F834C.exec.t_size + 0x7FF) >> 11, (u32 *)D_801F834C.exec.t_addr, 0x80) == 0) {
+    if (CdRead((gNextExeHeader.exec.t_size + 0x7FF) >> 11, (u32 *)gNextExeHeader.exec.t_addr, 0x80) == 0) {
         return 0;
     }
     if ((s16)waitCdRead() == 0) {
@@ -645,11 +645,11 @@ void runNextExe(s16 next) {
             resetCd();
             ResetGraph(3);
             PadStop();
-            D_801F834C.exec.s_addr = 0x8001D4F0;
-            D_801F834C.exec.s_size = 0;
+            gNextExeHeader.exec.s_addr = 0x8001D4F0;
+            gNextExeHeader.exec.s_size = 0;
             *index = next;
             func_8007F2B4();
-            Exec(&D_801F834C.exec, 0, 0);
+            Exec(&gNextExeHeader.exec, 0, 0);
             printf(D_800870CC);
         }
         CdReset(0);

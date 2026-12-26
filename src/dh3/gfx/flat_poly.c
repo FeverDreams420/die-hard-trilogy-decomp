@@ -68,7 +68,7 @@ void func_8005F7EC(Unk8005F7EC *m) {
     }
 }
 
-extern s16 D_800B5A7C;
+extern s16 gTextOt;
 
 void func_8005FA0C(Unk8005F7EC_Prim *p, s32 x, s32 y, SVECTOR *rot, s32 size, u8 *a, u8 *b) {
     VECTOR scale;
@@ -77,47 +77,47 @@ void func_8005FA0C(Unk8005F7EC_Prim *p, s32 x, s32 y, SVECTOR *rot, s32 size, u8
     DR_MODE *mode;
 
     D_800B6694;
-    if ((u32)((u8 *)D_800B63AC - D_800B6334) >= 0xD800 - ((Unk8005F7EC *)p)->count * 24 || D_800B613C == 7) {
-        D_800B5A7C = 0;
+    if ((u32)((u8 *)gNextPrim - D_800B6334) >= 0xD800 - ((Unk8005F7EC *)p)->count * 24 || D_800B613C == 7) {
+        gTextOt = 0;
         return;
     }
     scale.vx = scale.vy = scale.vz = (s16)size;
-    D_801CA274.vx = (s16)x - D_800B5E5C;
-    D_801CA274.vy = (s16)y - (D_800B5E64 + D_800B6364);
-    D_801CA274.vz = 0x100;
+    gTempVec.vx = (s16)x - D_800B5E5C;
+    gTempVec.vy = (s16)y - (D_800B5E64 + D_800B6364);
+    gTempVec.vz = 0x100;
     PushMatrix();
     p = ((Unk8005F7EC *)p)->prims;
-    func_80084978(&D_801FA428, &D_801CA274);
-    SetTransMatrix(&D_801FA428);
-    rotMatrixYZX(rot, &D_801FA428);
-    ScaleMatrix(&D_801FA428, &scale);
-    SetRotMatrix(&D_801FA428);
+    func_80084978(&gTempMatrix, &gTempVec);
+    SetTransMatrix(&gTempMatrix);
+    rotMatrixYZX(rot, &gTempMatrix);
+    ScaleMatrix(&gTempMatrix, &scale);
+    SetRotMatrix(&gTempMatrix);
     for (; p->unk14 != 0; p++) {
         if (p->pad12 & 2) {
-            f3 = D_800B63AC;
-            RotTransPers3(p->v[2], p->v[1], p->v[0], (s32 *)&f3->x0, (s32 *)&f3->x1, (s32 *)&f3->x2, &D_800B5CFC, &D_800B642C);
+            f3 = gNextPrim;
+            RotTransPers3(p->v[2], p->v[1], p->v[0], (s32 *)&f3->x0, (s32 *)&f3->x1, (s32 *)&f3->x2, &gGteP, &gGteFlag);
             *(u32 *)&f3->r0 = *(u32 *)a;
             SetPolyF3(f3);
-            AddPrim(D_800B62CC + D_800B5A7C, f3++);
-            D_800B63AC = f3;
+            AddPrim(D_800B62CC + gTextOt, f3++);
+            gNextPrim = f3;
         } else {
-            f4 = D_800B63AC;
-            RotTransPers4(p->v[3], p->v[2], p->v[1], p->v[0], (s32 *)&f4->x0, (s32 *)&f4->x1, (s32 *)&f4->x3, (s32 *)&f4->x2, &D_800B5CFC, &D_800B642C);
+            f4 = gNextPrim;
+            RotTransPers4(p->v[3], p->v[2], p->v[1], p->v[0], (s32 *)&f4->x0, (s32 *)&f4->x1, (s32 *)&f4->x3, (s32 *)&f4->x2, &gGteP, &gGteFlag);
             *(u32 *)&f4->r0 = *(u32 *)a;
             SetPolyF4(f4);
-            AddPrim(D_800B62CC + D_800B5A7C, f4++);
-            D_800B63AC = f4;
+            AddPrim(D_800B62CC + gTextOt, f4++);
+            gNextPrim = f4;
         }
     }
-    mode = D_800B63AC;
-    SetDrawMode(mode, 1, 1, D_8018CDD4[16].tpage1, 0);
-    AddPrim(D_800B62CC + D_800B5A7C, mode++);
-    D_800B63AC = mode;
-    D_800B5A7C = 0;
+    mode = gNextPrim;
+    SetDrawMode(mode, 1, 1, gTexInfo[16].tpage1, 0);
+    AddPrim(D_800B62CC + gTextOt, mode++);
+    gNextPrim = mode;
+    gTextOt = 0;
     PopMatrix();
 }
 
-extern s16 D_800B5A7C;
+extern s16 gTextOt;
 
 void func_8005FD10(Unk8005F7EC_Prim *p, s16 x, s16 y, s16 z, SVECTOR *rot, u8 *col) {
     VECTOR scale;
@@ -125,41 +125,41 @@ void func_8005FD10(Unk8005F7EC_Prim *p, s16 x, s16 y, s16 z, SVECTOR *rot, u8 *c
     POLY_F4 *f4;
     DR_MODE *mode;
 
-    if ((u32)((u8 *)D_800B63AC - D_800B6334) < 0xD800 - ((Unk8005F7EC *)p)->count * 24) {
-        D_801CA274.vx = x - 0xA0;
-        D_801CA274.vy = y - 0x78;
-        D_801CA274.vz = z;
-        func_80084978(&D_801FA428, &D_801CA274);
+    if ((u32)((u8 *)gNextPrim - D_800B6334) < 0xD800 - ((Unk8005F7EC *)p)->count * 24) {
+        gTempVec.vx = x - 0xA0;
+        gTempVec.vy = y - 0x78;
+        gTempVec.vz = z;
+        func_80084978(&gTempMatrix, &gTempVec);
         p = ((Unk8005F7EC *)p)->prims;
-        SetTransMatrix(&D_801FA428);
-        rotMatrixYZX(rot, &D_801FA428);
-        SetRotMatrix(&D_801FA428);
+        SetTransMatrix(&gTempMatrix);
+        rotMatrixYZX(rot, &gTempMatrix);
+        SetRotMatrix(&gTempMatrix);
         for (; p->unk14 != 0; p++) {
             if (p->pad12 & 2) {
-                f3 = D_800B63AC;
-                RotTransPers3(p->v[2], p->v[1], p->v[0], (s32 *)&f3->x0, (s32 *)&f3->x1, (s32 *)&f3->x2, &D_800B5CFC, &D_800B642C);
+                f3 = gNextPrim;
+                RotTransPers3(p->v[2], p->v[1], p->v[0], (s32 *)&f3->x0, (s32 *)&f3->x1, (s32 *)&f3->x2, &gGteP, &gGteFlag);
                 f3->r0 = col[0];
                 f3->g0 = col[1];
                 f3->b0 = col[2];
                 SetPolyF3(f3);
-                AddPrim(D_800B62CC + D_800B5A7C, f3++);
-                D_800B63AC = f3;
+                AddPrim(D_800B62CC + gTextOt, f3++);
+                gNextPrim = f3;
             } else {
-                f4 = D_800B63AC;
-                RotTransPers4(p->v[3], p->v[2], p->v[1], p->v[0], (s32 *)&f4->x0, (s32 *)&f4->x1, (s32 *)&f4->x3, (s32 *)&f4->x2, &D_800B5CFC, &D_800B642C);
+                f4 = gNextPrim;
+                RotTransPers4(p->v[3], p->v[2], p->v[1], p->v[0], (s32 *)&f4->x0, (s32 *)&f4->x1, (s32 *)&f4->x3, (s32 *)&f4->x2, &gGteP, &gGteFlag);
                 f4->r0 = col[0];
                 f4->g0 = col[1];
                 f4->b0 = col[2];
                 SetPolyF4(f4);
-                AddPrim(D_800B62CC + D_800B5A7C, f4++);
-                D_800B63AC = f4;
+                AddPrim(D_800B62CC + gTextOt, f4++);
+                gNextPrim = f4;
             }
         }
-        mode = D_800B63AC;
-        SetDrawMode(mode, 1, 1, D_8018CDD4[16].tpage1, 0);
-        AddPrim(D_800B62CC + D_800B5A7C, mode++);
-        D_800B63AC = mode;
-        D_800B5A7C = 0;
+        mode = gNextPrim;
+        SetDrawMode(mode, 1, 1, gTexInfo[16].tpage1, 0);
+        AddPrim(D_800B62CC + gTextOt, mode++);
+        gNextPrim = mode;
+        gTextOt = 0;
     }
 }
 

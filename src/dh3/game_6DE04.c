@@ -15,15 +15,15 @@ extern s32 D_800B6274;
 
 void func_8006DE04(s32 n) {
     D_800B6274 = 0x1000;
-    D_800B5EDC += n;
+    gPendingScore += n;
 }
 
 void func_8006DE2C(s32 delta) {
-    delta += D_800B5CD0;
+    delta += gScore;
     if (delta < 0) {
-        D_800B5CD0 = 0;
+        gScore = 0;
     } else {
-        D_800B5CD0 = delta;
+        gScore = delta;
     }
 }
 
@@ -69,20 +69,20 @@ void scoreTask(void) {
                 }
             }
         }
-        drawPaddedNumber(0xA0, (D_800B6254[1] * 5 >> 9) + 10, D_800B5CD0, D_800B6254[0], D_800B6254[1], D_800B56D0, D_800B56DC, 10);
-        drawPaddedNumber(0xA0, (D_800B6254[1] * 5 >> 9) + 13, D_800B5CD0, D_800B6254[0], D_800B6254[1], dark, dark, 10);
-        if (D_800B5EDC != 0) {
-            step = D_800B5EDC / 2;
+        drawPaddedNumber(0xA0, (D_800B6254[1] * 5 >> 9) + 10, gScore, D_800B6254[0], D_800B6254[1], gColorWhite, D_800B56DC, 10);
+        drawPaddedNumber(0xA0, (D_800B6254[1] * 5 >> 9) + 13, gScore, D_800B6254[0], D_800B6254[1], dark, dark, 10);
+        if (gPendingScore != 0) {
+            step = gPendingScore / 2;
             if (step == 0) {
-                step = D_800B5EDC > 0 ? 1 : -1;
+                step = gPendingScore > 0 ? 1 : -1;
             }
             D_800B6274 = stepTowards(D_800B6274, 0, 200);
-            if (step + D_800B5CD0 < 0) {
-                D_800B5CD0 = 0;
+            if (step + gScore < 0) {
+                gScore = 0;
             } else {
-                D_800B5CD0 = step + D_800B5CD0;
+                gScore = step + gScore;
             }
-            D_800B5EDC -= step;
+            gPendingScore -= step;
         }
     }
 }
@@ -95,7 +95,7 @@ extern char D_80091A90[];
 extern char *func_80077D64(char *s);
 
 void func_8006E128(void) {
-    struct Task *t = D_800B604C;
+    struct Task *t = gCurTask;
     s16 y = 100;
 
     if (t->args[0]++ > 0x32 || (D_8009730C & ((volatile s32 *)D_800B64FC)[0]) || D_800B5D0C == 5) {
@@ -108,15 +108,15 @@ void func_8006E128(void) {
     if (D_800B66DC == 5) {
         y = 140;
     }
-    if (D_800B61A4->unk2 != 0) {
-        drawText(0xA0, y, D_80086F34, 0x800, 0x400, D_800B56D8, D_800B56E4);
+    if (gOptions->unk2 != 0) {
+        drawText(0xA0, y, D_80086F34, 0x800, 0x400, gColorRed, gColorDarkRed);
     } else {
     
         if (D_800B5F4C >= 2) {
             func_80077D64(func_80077DC8(D_80091A90))[0] = D_800B5F4C + '0';
-            drawText(0xA0, y, func_80077DC8(D_80091A90), 0x800, 0x400, D_800B56D8, D_800B56E4);
+            drawText(0xA0, y, func_80077DC8(D_80091A90), 0x800, 0x400, gColorRed, gColorDarkRed);
         } else {
-            drawText(0xA0, y, func_80077DC8(D_80091A84), 0x800, 0x400, D_800B56D8, D_800B56E4);
+            drawText(0xA0, y, func_80077DC8(D_80091A84), 0x800, 0x400, gColorRed, gColorDarkRed);
         }
     }
 }
@@ -124,6 +124,6 @@ void func_8006E128(void) {
 void func_8006E128(void);
 
 void func_8006E2C4(void) {
-    D_800B5EFC[0] = 0;
+    gTaskArgs[0] = 0;
     func_80072374(func_8006E128, 4);
 }

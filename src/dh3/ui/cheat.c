@@ -12,31 +12,31 @@
 
 s16 randRange(s32);
 
-u8 D_800B5A0C = 0;
+u8 gCheatKeyPos = 0;
 
 INCLUDE_SDATA("asm/dh3/nonmatchings/ui/cheat", D_800B5A10);
 
 extern s16 D_800936DC;
 
 void func_8006E2F4(void) {
-    D_800B61A4->unk1A = D_800B61A4->unk1A == 0;
-    if (D_800B61A4->unk1A) {
+    gOptions->unk1A = gOptions->unk1A == 0;
+    if (gOptions->unk1A) {
         D_800B66DC = -1;
         D_800B6504 = D_800936DC;
         removeCurrentTask();
-        D_800B6554 = 3;
+        gEndReason = 3;
     }
 }
 
 void func_8006E358(void) {
-    if (D_800B61A4->unk18 == 0) {
+    if (gOptions->unk18 == 0) {
         func_80072374(func_8003C214, 0);
     }
-    D_800B61A4->unk18 = D_800B61A4->unk18 == 0;
+    gOptions->unk18 = gOptions->unk18 == 0;
 }
 
 void func_8006E3B0(void) {
-    D_800B61A4->unk14 = D_800B61A4->unk14 == 0;
+    gOptions->unk14 = gOptions->unk14 == 0;
 }
 
 void func_8006E3D0(void) {
@@ -44,17 +44,17 @@ void func_8006E3D0(void) {
 }
 
 void func_8006E3E4(void) {
-    if (D_800B61A4->unk16 == 0) {
-        D_800B5EFC[0] = 0x20;
-        D_800B5EFC[1] = 4;
-        D_800B5EFC[2] = 5;
+    if (gOptions->unk16 == 0) {
+        gTaskArgs[0] = 0x20;
+        gTaskArgs[1] = 4;
+        gTaskArgs[2] = 5;
         func_80072374(func_80071A98, 0x20);
-        D_800B5EFC[0] = -0x20;
-        D_800B5EFC[1] = 6;
-        D_800B5EFC[2] = 6;
+        gTaskArgs[0] = -0x20;
+        gTaskArgs[1] = 6;
+        gTaskArgs[2] = 6;
         func_80072374(func_80071A98, 0x20);
     }
-    D_800B61A4->unk16 = !D_800B61A4->unk16;
+    gOptions->unk16 = !gOptions->unk16;
 }
 
 void func_8006E494(void) {
@@ -62,19 +62,19 @@ void func_8006E494(void) {
 }
 
 void func_8006E4BC(void) {
-    D_800B61A4->unkC = 1;
+    gOptions->unkC = 1;
 }
 
 void func_8006E4D0(void) {
-    D_800B61A4->unk12 = D_800B61A4->unk12 == 0;
+    gOptions->unk12 = gOptions->unk12 == 0;
 }
 
 void func_8006E4F0(void) {
-    D_800B61A4->unk2 = D_800B61A4->unk2 == 0;
+    gOptions->unk2 = gOptions->unk2 == 0;
 }
 
 void func_8006E510(void) {
-    D_800B61A4->unkA = D_800B61A4->unkA == 0;
+    gOptions->unkA = gOptions->unkA == 0;
 }
 
 void func_8006E530(void) {
@@ -92,7 +92,7 @@ void func_8006E590(void) {
 }
 
 void func_8006E5B0(void) {
-    D_800B61A4->unkE = D_800B61A4->unkE == 0;
+    gOptions->unkE = gOptions->unkE == 0;
 }
 
 void func_8006E5D0(void) {
@@ -104,23 +104,23 @@ void func_8006E5D0(void) {
     do {
         u = (i & 7) << 5;
         v = ((i >> 3) & 7) << 5;
-        D_8018CDD4[i].u0 = u;
-        D_8018CDD4[i].v0 = v;
-        D_8018CDD4[i].u1c = D_8018CDD4[i].u1b = D_8018CDD4[i].u1 = u + 1;
-        D_8018CDD4[i].v1c = D_8018CDD4[i].v1b = D_8018CDD4[i].v1 = v;
-        D_8018CDD4[i].u2 = u;
-        D_8018CDD4[i].v2 = v + 1;
-        D_8018CDD4[i].u3 = u + 1;
-        D_8018CDD4[i].v3 = v + 1;
+        gTexInfo[i].u0 = u;
+        gTexInfo[i].v0 = v;
+        gTexInfo[i].u1c = gTexInfo[i].u1b = gTexInfo[i].u1 = u + 1;
+        gTexInfo[i].v1c = gTexInfo[i].v1b = gTexInfo[i].v1 = v;
+        gTexInfo[i].u2 = u;
+        gTexInfo[i].v2 = v + 1;
+        gTexInfo[i].u3 = u + 1;
+        gTexInfo[i].v3 = v + 1;
     } while (i--);
 }
 
-extern u8 D_800B5A0C;
-extern u8 D_800BA1F8[];
+extern u8 gCheatKeyPos;
+extern u8 gCheatKeys[];
 
 void addCheatKey(u8 c) {
-    D_800B5A0C = (D_800B5A0C + 1) % 16;
-    D_800BA1F8[D_800B5A0C] = c;
+    gCheatKeyPos = (gCheatKeyPos + 1) % 16;
+    gCheatKeys[gCheatKeyPos] = c;
 }
 
 typedef struct {
@@ -128,11 +128,11 @@ typedef struct {
     void (*func)(void);
 } Unk80093A14;
 
-extern Unk80093A14 D_80093A14[];
+extern Unk80093A14 gCheatCodes[];
 extern u16 D_800972F6;
 
 s32 readCheatKeys(void) {
-    s16 pad = D_800B6284[0];
+    s16 pad = gPadPressed[0];
     s16 hit = 0;
     s16 i, j, k;
 
@@ -167,16 +167,16 @@ s32 readCheatKeys(void) {
         return 0;
     }
     for (i = 0; ; i++) {
-        k = D_800B5A0C;
-        if (D_80093A14[i].code[0] == 0) {
+        k = gCheatKeyPos;
+        if (gCheatCodes[i].code[0] == 0) {
             return 0;
         }
         for (j = 0; j < 16; j++) {
-            if (D_80093A14[i].code[j] == 0) {
-                D_80093A14[i].func();
+            if (gCheatCodes[i].code[j] == 0) {
+                gCheatCodes[i].func();
                 return -1;
             }
-            if (D_80093A14[i].code[j] != D_800BA1F8[k]) {
+            if (gCheatCodes[i].code[j] != gCheatKeys[k]) {
                 break;
             }
             k = (k - 1) % 16;
@@ -184,6 +184,6 @@ s32 readCheatKeys(void) {
     }
 }
 
-INCLUDE_DATA("asm/dh3/nonmatchings/ui/cheat", D_80093A14);
+INCLUDE_DATA("asm/dh3/nonmatchings/ui/cheat", gCheatCodes);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/ui/cheat", D_80093A24);

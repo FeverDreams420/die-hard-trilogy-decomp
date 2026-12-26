@@ -14,7 +14,7 @@
 s32 randRange(s32);
 extern SpuVoiceAttr D_801F76E4;
 extern s16 D_801F76F8;
-extern s16 D_80094174[];
+extern s16 gSinTable[];
 extern Unk801DA6D0 D_801DA6D0[];
 
 INCLUDE_RODATA("asm/dh3/nonmatchings/engine/sound", D_80086F1C);
@@ -37,13 +37,13 @@ extern SpuVoiceAttr D_801F76E4;
 extern SpuVolume D_801FA254[];
 
 void func_80066B58(s32 left, s32 right, s16 voice) {
-    if (D_800B6614->unk178C != 0) {
+    if (gSaveData->unk178C != 0) {
         left = (left + right) >> 1;
-        D_801F76E4.volume.left = (left * D_800B6614->unk1786) >> 12;
-        D_801F76E4.volume.right = (left * D_800B6614->unk1786) >> 12;
+        D_801F76E4.volume.left = (left * gSaveData->unk1786) >> 12;
+        D_801F76E4.volume.right = (left * gSaveData->unk1786) >> 12;
     } else {
-        D_801F76E4.volume.left = (left * D_800B6614->unk1786) >> 12;
-        D_801F76E4.volume.right = (right * D_800B6614->unk1786) >> 12;
+        D_801F76E4.volume.left = (left * gSaveData->unk1786) >> 12;
+        D_801F76E4.volume.right = (right * gSaveData->unk1786) >> 12;
     }
     D_801FA254[voice].left = D_801F76E4.volume.left;
     D_801FA254[voice].right = D_801F76E4.volume.right;
@@ -96,7 +96,7 @@ void func_80066E0C(s16 n) {
     s16 d;
     s16 v;
 
-    if (D_800B622C == 0 || D_801F80B0[3] == NULL || D_800B5D0C == 5) {
+    if (D_800B622C == 0 || gTaskPtrs1[3] == NULL || D_800B5D0C == 5) {
         func_80068BD4(n);
         return;
     }
@@ -110,11 +110,11 @@ void func_80066E0C(s16 n) {
         p->unk4 = 0;
     }
     if (D_800B659C->unk196 != 0) {
-        d = distanceXZ32(&D_800B659C->pos, &D_801981F4);
+        d = distanceXZ32(&D_800B659C->pos, &gCameraPos);
         if (d > 0x2000) {
             d = 0x2000;
         }
-        p->unk0 = (D_80094174[((u16)D_800B6126 + angleXZ32(&D_801981F4, &D_800B659C->pos)) & 0xFFF] + 0x1000) >> 1;
+        p->unk0 = (gSinTable[((u16)gCameraRotY + angleXZ32(&gCameraPos, &D_800B659C->pos)) & 0xFFF] + 0x1000) >> 1;
         v = lerp12(p->unk4, 0, d / 3);
     } else {
         p->unk0 = p->fade.d.pan;
@@ -176,7 +176,7 @@ void func_8006723C(void) {
 }
 
 void func_80067268(void) {
-    if (D_800B604C->args[0]-- < 0) {
+    if (gCurTask->args[0]-- < 0) {
         D_800B6374 = randRange(4) + 0x20;
         removeCurrentTask();
     }
@@ -185,7 +185,7 @@ void func_80067268(void) {
 void func_80067268(void);
 
 void func_800672BC(void) {
-    D_800B5EFC[0] = randRange(20) + 30;
+    gTaskArgs[0] = randRange(20) + 30;
     func_80072374(func_80067268, 0);
 }
 
@@ -207,7 +207,7 @@ void func_8006738C(void) {
 void func_80067394(void *p, s16 arg) {
     if (D_800B64E4 == 0) {
         func_800683FC(func_800672F8(1), p);
-    } else if (D_800B61A4->unk0 == 5) {
+    } else if (gOptions->unk0 == 5) {
         func_80068200(func_800672F8(1), p);
         func_8006862C(5);
         func_80068500(func_800672F8(1));
@@ -227,11 +227,11 @@ void func_80067470(s16 voice) {
     s16 r;
 
     if (D_800B659C->unk196 != 0) {
-        d = distanceXZ32(&D_800B659C->pos, &D_801981F4);
+        d = distanceXZ32(&D_800B659C->pos, &gCameraPos);
         if (d > 0x2000) {
             return;
         }
-        D_800B5D34 = (D_80094174[((u16)D_800B6126 + angleXZ32(&D_800B659C->pos, &D_801981F4)) & 0xFFF] + 0x1000) >> 1;
+        D_800B5D34 = (gSinTable[((u16)gCameraRotY + angleXZ32(&D_800B659C->pos, &gCameraPos)) & 0xFFF] + 0x1000) >> 1;
         v = lerp12(e->unk4, 0, d / 2);
         l = (v * D_800B5D34) >> 12;
         r = (v * (0x1000 - D_800B5D34)) >> 12;
@@ -317,7 +317,7 @@ s16 voice;
     s32 limit;
     s32 p;
 
-    if (D_800B622C == 0 || D_801F80B0[3] == NULL) {
+    if (D_800B622C == 0 || gTaskPtrs1[3] == NULL) {
         func_80068BD4(voice);
         return;
     }
@@ -331,9 +331,9 @@ s16 voice;
     D_800B573C = vecLength(&((Unk80067754_Car *)D_800B659C)->vel);
     D_800B66E4--;
     if (D_800B66E4 > 0) {
-        D_800B5738 = stepTowards(D_800B5738, D_800B59C0[D_800B5736], D_80093990[D_800B5748][D_800B5736] * D_800B56A2);
+        D_800B5738 = stepTowards(D_800B5738, D_800B59C0[D_800B5736], D_80093990[D_800B5748][D_800B5736] * gFrameStep);
         if (D_800B5738 == D_800B59C0[D_800B5736]) {
-            D_800B65BC += D_800B56A2;
+            D_800B65BC += gFrameStep;
             if (D_800B5736 == 3) {
                 D_800B59A6--;
                 if (D_800B59A6 < 0) {
@@ -359,13 +359,13 @@ s16 voice;
             if (d == 0) {
                 d = 1;
             }
-            D_800B5738 = stepTowards(D_800B5738, D_800B59B8[D_800B5736], d * D_800B56A2);
+            D_800B5738 = stepTowards(D_800B5738, D_800B59B8[D_800B5736], d * gFrameStep);
         }
         if (D_800B5738 == D_800B59B8[D_800B5736] && D_800B5736 != 0) {
             D_800B5736--;
         }
     }
-    D_800B573A = stepTowards(D_800B573A, 6000, D_800B56A2 << 6);
+    D_800B573A = stepTowards(D_800B573A, 6000, gFrameStep << 6);
     e->unk4 = (D_800B573A * e->fade.d.vol) >> 12;
     func_80067470(voice);
     p = func_800675D8((s16)(D_800B5738 + e->unk16));
@@ -398,7 +398,7 @@ s16 voice;
     Unk801DA6D0 *e = &D_801DA6D0[voice];
     s32 p;
 
-    if (D_800B622C == 0 || D_801F80B0[3] == NULL) {
+    if (D_800B622C == 0 || gTaskPtrs1[3] == NULL) {
         func_80068BD4(voice);
         return;
     }
@@ -503,12 +503,12 @@ extern s16 D_800B63DC;
 
 void func_80068200(s16 id, void *pos) {
     u8 unused[8];
-    s32 dist = distanceXZ32(pos, &D_801981F4);
+    s32 dist = distanceXZ32(pos, &gCameraPos);
 
     if (dist < 0x2001) {
-        s32 ang = angleXZ32(&D_801981F4, pos);
+        s32 ang = angleXZ32(&gCameraPos, pos);
 
-        D_800B5D34 = (D_80094174[((u16)D_800B6126 + ang) & 0xFFF] + 0x1000) >> 1;
+        D_800B5D34 = (gSinTable[((u16)gCameraRotY + ang) & 0xFFF] + 0x1000) >> 1;
         D_800B63DC = lerp12(0x3FFF, 0, dist / 2);
         D_8018CC68.unk0 = D_800B5D34;
         D_8018CC68.unk2 = 0;
@@ -521,12 +521,12 @@ void func_80068200(s16 id, void *pos) {
 
 void func_80068304(s16 id, VECTOR *pos) {
     u8 unused[8];
-    s32 dist = distanceXZ32(pos, &D_801981F4);
+    s32 dist = distanceXZ32(pos, &gCameraPos);
 
     if (dist < 0x2001) {
-        s32 ang = angleXZ32(&D_801981F4, pos);
+        s32 ang = angleXZ32(&gCameraPos, pos);
 
-        D_800B5D34 = (D_80094174[((u16)D_800B6126 + ang) & 0xFFF] + 0x1000) >> 1;
+        D_800B5D34 = (gSinTable[((u16)gCameraRotY + ang) & 0xFFF] + 0x1000) >> 1;
         D_800B63DC = lerp12(0x3FFF, 0, dist / 2);
         D_8018CC68.unk0 = D_800B5D34;
         D_8018CC68.unk2 = 0;
@@ -539,12 +539,12 @@ void func_80068304(s16 id, VECTOR *pos) {
 
 void func_800683FC(s16 id, void *pos) {
     u8 unused[8];
-    s32 dist = distanceXZ32(pos, &D_801981F4);
+    s32 dist = distanceXZ32(pos, &gCameraPos);
 
     if (dist < 0x2001) {
-        s32 ang = angleXZ32(&D_801981F4, pos);
+        s32 ang = angleXZ32(&gCameraPos, pos);
 
-        D_800B5D34 = (D_80094174[((u16)D_800B6126 + ang) & 0xFFF] + 0x1000) >> 1;
+        D_800B5D34 = (gSinTable[((u16)gCameraRotY + ang) & 0xFFF] + 0x1000) >> 1;
         D_800B63DC = lerp12(0x3FFF, 0, dist / 2);
         D_8018CC68.unk0 = D_800B5D34;
         D_8018CC68.unk2 = 0;
@@ -597,11 +597,11 @@ void func_8006862C(s16 arg0) {
 
 void func_800686A0(s16 id, VECTOR *pos, s16 arg2) {
     u8 unused[8];
-    s16 dist = distanceXZ32(pos, &D_801981F4);
+    s16 dist = distanceXZ32(pos, &gCameraPos);
 
     if (dist < 0x2001) {
-        s32 ang = angleXZ32(&D_801981F4, pos);
-        s16 pan = (D_80094174[((u16)D_800B6126 + ang) & 0xFFF] + 0x1000) >> 1;
+        s32 ang = angleXZ32(&gCameraPos, pos);
+        s16 pan = (gSinTable[((u16)gCameraRotY + ang) & 0xFFF] + 0x1000) >> 1;
         s16 vol = lerp12(0x3FFF, 0, dist / 2);
 
         D_8018CC68.unk0 = pan;
@@ -818,7 +818,7 @@ void func_80068DFC(void) {
         D_800B656C = n;
         do {
             if (D_801DA6D0[D_800B656C].unk24 != 0) {
-                D_801DA6D0[D_800B656C].unkC += D_800B56A2;
+                D_801DA6D0[D_800B656C].unkC += gFrameStep;
                 ((void (*)())D_801DA6D0[D_800B656C].unk24)(D_800B656C);
             }
         } while (D_800B656C--);
@@ -906,7 +906,7 @@ typedef struct {
 } Unk800691E8;
 
 extern s16 D_800B5EB4;
-extern s16 D_800B5FB4;
+extern s16 gScoreScreenOn;
 extern s16 D_800B655C;
 
 s32 func_800691E8(Unk8015EB3C *e, s32 arg1) {
@@ -946,7 +946,7 @@ fail:
     D_801F76E4.rr = 2;
     D_801F76E4.sl = 15;
     D_801F76E4.voice = 1 << D_800B5EEC;
-    if (D_800B5FB4 == 0) {
+    if (gScoreScreenOn == 0) {
         SpuSetReverbVoice(1, 1 << D_800B5EEC);
     }
     SpuSetVoiceAttr(&D_801F76E4);
@@ -968,8 +968,8 @@ fail:
         p->unk18 = e->unk18;
         p->unk19 = e->unk19;
         p->unk1A = e->unk1A;
-        p->task = D_800B604C;
-        p->unk20 = *(s32 *)((u8 *)D_800B604C + 0x20);
+        p->task = gCurTask;
+        p->unk20 = *(s32 *)((u8 *)gCurTask + 0x20);
         D_801DA6D0[D_800B5EEC].unk24 = arg1;
     }
     D_800B621C |= D_801F76E4.voice;
@@ -1001,8 +1001,8 @@ void func_800695DC(void) {
     c.mvol.right = 0x3FFF;
     c.mvolx.left = 0x3FFF;
     c.mvolx.right = 0x3FFF;
-    c.cd.volume.left = lerp12(0, 0x3FFF, D_800B6614->unk1784);
-    c.cd.volume.right = lerp12(0, 0x3FFF, D_800B6614->unk1784);
+    c.cd.volume.left = lerp12(0, 0x3FFF, gSaveData->unk1784);
+    c.cd.volume.right = lerp12(0, 0x3FFF, gSaveData->unk1784);
     c.cd.reverb = 0;
     c.cd.mix = 1;
     SpuSetCommonAttr(&c);

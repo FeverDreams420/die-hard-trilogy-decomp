@@ -15,7 +15,7 @@ extern s32 **D_800B6104;
 INCLUDE_RODATA("asm/dh3/nonmatchings/gfx/mesh", D_80086C78);
 
 void func_8003A130(void) {
-    Unk800B6614 *p = D_800B6614;
+    Unk800B6614 *p = gSaveData;
 
     if (p->unk178E != 0) {
         D_800B640C = 0;

@@ -8,7 +8,7 @@
 #include "task.h"
 #include "dh3/game_types.h"
 
-extern s16 D_80094174[];
+extern s16 gSinTable[];
 
 s32 func_80071B54(s32 arg);
 extern int lerp12(s32 a, s32 b, s32 t);

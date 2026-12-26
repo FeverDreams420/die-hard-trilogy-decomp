@@ -30,7 +30,7 @@ typedef struct {
 void func_8005CD78(void);
 
 void func_8005CDB0(void) {
-    Unk8005CDB0 *p = (Unk8005CDB0 *)D_800B604C->vals;
+    Unk8005CDB0 *p = (Unk8005CDB0 *)gCurTask->vals;
 
     D_800B6674 = 2;
     if (p->state == 0) {
@@ -48,23 +48,23 @@ void func_8005CDB0(void) {
         p->state = 0;
         if (D_800B60F4 != 0) {
             func_80071F48(D_800B5E4C, D_800B66DC + 0x13);
-            D_800B657C = func_8004FCD8;
+            gLoadDoneFunc = func_8004FCD8;
         } else {
             func_80071F48(D_801C1A34, 0x12);
-            D_800B657C = func_8005CD78;
+            gLoadDoneFunc = func_8005CD78;
         }
-        D_800B604C->func = loadFileTask;
+        gCurTask->func = loadFileTask;
     } else if (++p->timer > 0x3C) {
         D_800B5EB4 = -1;
         p->state = 0;
         if (D_800B60F4 != 0) {
             func_80071F48(D_800B5E4C, D_800B66DC + 0x13);
-            D_800B657C = func_8004FCD8;
+            gLoadDoneFunc = func_8004FCD8;
         } else {
             func_80071F48(D_801C1A34, 0x12);
-            D_800B657C = func_8005CD78;
+            gLoadDoneFunc = func_8005CD78;
         }
-        D_800B604C->func = loadFileTask;
+        gCurTask->func = loadFileTask;
     }
 }
 
@@ -78,12 +78,12 @@ extern s32 D_800BAB80[];
 extern s16 D_800B65CC;
 
 void func_8005CF28(void) {
-    Unk8005CF28 *p = (Unk8005CF28 *)D_800B604C->vals;
+    Unk8005CF28 *p = (Unk8005CF28 *)gCurTask->vals;
     s16 n;
 
     D_800B5EA4 = 0;
     D_800B6684 = 0;
-    D_800B5D64 = -1;
+    gCdFirstLoad = -1;
     D_800B5E4C = (void *)func_8002826C((s32)D_800BA780);
     D_800B6464 = (s32 *)func_8002826C((s32)D_800BAB80);
     D_800B6674 = 1;
@@ -98,36 +98,36 @@ void func_8005CF28(void) {
     func_80071F48(D_800B6464, D_800B65CC + 12);
     n = (D_800B65CC + (s16)randRange(2) + 1) % 5;
     D_800B5EB4 = 0;
-    D_800B657C = func_8005CDB0;
-    D_800B604C->func = loadFileTask;
+    gLoadDoneFunc = func_8005CDB0;
+    gCurTask->func = loadFileTask;
     D_800B65CC = n;
 }
 
 void stopCdAudio(void) {
     u8 result[8];
 
-    if (D_800B64D4 != 1) {
+    if (gCdAudioState != 1) {
         CdControlB(8, 0, result);
         VSync(0);
-        D_800B64D4 = 1;
+        gCdAudioState = 1;
     }
 }
 
 void resumeCdAudio(void) {
     u8 result[8];
 
-    if (D_800B64D4 == 2) {
+    if (gCdAudioState == 2) {
         CdControlB(3, 0, result);
-        D_800B64D4 = 0;
+        gCdAudioState = 0;
     }
 }
 
 void pauseCdAudio(void) {
     u8 result[8];
 
-    if (D_800B64D4 == 0) {
+    if (gCdAudioState == 0) {
         CdControlB(9, 0, result);
-        D_800B64D4 = 2;
+        gCdAudioState = 2;
     }
 }
 
@@ -137,14 +137,14 @@ s32 playCdTrack(s16 track) {
     u8 unused[56];
     s16 t;
 
-    D_800B6164 = t = track + 2;
-    D_800B5FDC = D_801DAA90[t + 1][1] + D_801DAA90[t + 1][0] * 90 - 2;
-    CdControlB(2, D_801DAA90[t], 0);
+    gCdTrack = t = track + 2;
+    D_800B5FDC = gCdToc[t + 1][1] + gCdToc[t + 1][0] * 90 - 2;
+    CdControlB(2, gCdToc[t], 0);
     CdControlB(0xE, (unsigned char *)5, 0);
     CdControl(3, 0, 0);
-    D_800B5EFC[0] = track;
-    D_800B5EFC[1] = 30;
-    D_800B64D4 = 0;
+    gTaskArgs[0] = track;
+    gTaskArgs[1] = 30;
+    gCdAudioState = 0;
     return -1;
 }
 
@@ -180,17 +180,17 @@ void setCdMixVolume(void) {
     CdMix(&atv);
 }
 
-extern s16 D_800B5F1C;
+extern s16 gCdPollTimer;
 extern u8 D_800B62BC[];
 
 s32 playCdTrack(s16 track);
 
 void func_8005D33C(void) {
-    if (D_800B64D4 == 0 && D_800B5F1C < 0) {
+    if (gCdAudioState == 0 && gCdPollTimer < 0) {
         CdControlB(0x11, 0, D_800B62BC);
-        D_800B5F1C = 20;
+        gCdPollTimer = 20;
         if (D_800B62BC[5] * 90 + D_800B62BC[6] >= (u32)D_800B5FDC) {
-            playCdTrack(D_800B6164 - 2);
+            playCdTrack(gCdTrack - 2);
         }
     }
 }

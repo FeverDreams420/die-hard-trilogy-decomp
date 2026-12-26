@@ -30,9 +30,9 @@ extern u16 D_80097304[];
 extern u16 D_80097306;
 extern u16 D_8009730A;
 extern u16 D_8009730E;
-extern u8 D_8009B5BC[];
-extern SVECTOR D_800B5A74;
-extern s16 D_800B5A7C;
+extern u8 gLogoMesh[];
+extern SVECTOR gZeroVec;
+extern s16 gTextOt;
 
 extern void logoInitTask(void);
 extern void initTitleTextures(void);

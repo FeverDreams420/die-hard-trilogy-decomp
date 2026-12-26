@@ -295,7 +295,7 @@ void func_8004FC6C(void) {
     D_800B6074 = D_800B6464;
     D_800B6464 = (s32 *)((u8 *)D_800B6464 + func_80071B54(D_800B66DC + 0x20));
     D_800B5EA4 = 100;
-    D_800B5D5C = 6;
+    gLoadState = 6;
     removeCurrentTask();
 }
 
@@ -306,7 +306,7 @@ extern s32 *D_800B65E4;
 void func_8004FEC0(void);
 
 void func_8004FCD8(void) {
-    s16 *state = (s16 *)D_800B604C->vals;
+    s16 *state = (s16 *)gCurTask->vals;
 
     D_800B8520 = 7;
     D_800B851E = 10;
@@ -347,9 +347,9 @@ void func_8004FCD8(void) {
         D_800B6674 = 11;
         D_800B5EA4 = 75;
         func_80071F48(D_800B6464, D_800B66DC + 0x20);
-        D_800B657C = func_8004FC6C;
+        gLoadDoneFunc = func_8004FC6C;
         D_800B65E4 = D_800B6464;
-        D_800B604C->func = loadFileTask;
+        gCurTask->func = loadFileTask;
         return;
     }
     (*state)++;
@@ -370,8 +370,8 @@ void func_8004FEC0(void) {
     D_800B5D04 = getPackEntrySize(D_800B5E4C, 3);
     D_800B5E74 = D_800B6464;
     D_800B6464 = (s32 *)((u8 *)D_800B6464 + D_800B5D04);
-    D_800B604C->saved = D_800B604C->func;
-    D_800B604C->func = func_8004FF54;
+    gCurTask->saved = gCurTask->func;
+    gCurTask->func = func_8004FF54;
 }
 
 void func_8004FF54(void) {
@@ -383,7 +383,7 @@ void func_8004FF54(void) {
     } while (i--);
     D_800B6544 += 0x1000;
     if (D_800B6544 >= D_800B5D04) {
-        D_800B604C->func = D_800B604C->saved;
+        gCurTask->func = gCurTask->saved;
     }
 }
 
@@ -434,15 +434,15 @@ extern SVECTOR D_800B5880;
 extern s16 D_800B635C;
 
 void func_8005017C(void) {
-    Unk80021FC4 *p = (Unk80021FC4 *)D_800B604C->vals;
-    Unk80021FC4_Src *src = (Unk80021FC4_Src *)D_801F80B0[3]->vals;
+    Unk80021FC4 *p = (Unk80021FC4 *)gCurTask->vals;
+    Unk80021FC4_Src *src = (Unk80021FC4_Src *)gTaskPtrs1[3]->vals;
     VECTOR unused;
     SVECTOR vel = D_800B5880;
 
-    func_80028310(&p->rot, &vel, &src->pos, &D_801981F4);
-    lookAtAngles32(&src->pos, &D_801981F4, &D_800B6124);
+    func_80028310(&p->rot, &vel, &src->pos, &gCameraPos);
+    lookAtAngles32(&src->pos, &gCameraPos, &gCameraRot);
     D_800B635C = -1;
-    p->rot.vy += D_800B56A2 * 4;
+    p->rot.vy += gFrameStep * 4;
     updateViewMatrix();
     func_8001FAF4();
 }
@@ -450,7 +450,7 @@ void func_8005017C(void) {
 void func_8005017C(void);
 
 void func_80050244(void) {
-    struct Task *t = D_800B604C;
+    struct Task *t = gCurTask;
     s16 *d = (s16 *)t->vals;
 
     d[0xE] = 0;
@@ -476,10 +476,10 @@ void func_8005027C(void) {
     Unk8005027C *p;
     s16 n;
 
-    if (D_801F80B0[8] == NULL) {
+    if (gTaskPtrs1[8] == NULL) {
         return;
     }
-    p = (Unk8005027C *)D_801F80B0[8]->vals;
+    p = (Unk8005027C *)gTaskPtrs1[8]->vals;
     if (D_800B66DC == 5 || D_800B611C == 5) {
         return;
     }
@@ -574,15 +574,15 @@ typedef struct {
 void func_80050688(void) {
     Unk80050688 *p;
 
-    if (D_801F80B0[8] != NULL) {
-        p = (Unk80050688 *)D_801F80B0[8]->vals;
+    if (gTaskPtrs1[8] != NULL) {
+        p = (Unk80050688 *)gTaskPtrs1[8]->vals;
         p->unk20 = 60;
         p->unk22 = 16;
         p->unk24 = D_801FACB6[D_800B650C] << 6;
         p->unk2A = -1;
         p->unk2C = 32;
         p->unk2E = 42;
-        if (D_800B6614->unk178A == 0) {
+        if (gSaveData->unk178A == 0) {
             p->unk30 = 0xD4;
         } else {
             p->unk30 = 0xB8;
@@ -596,14 +596,14 @@ void func_80050688(void) {
 }
 
 void func_80050730(void) {
-    if (D_801F80B0[8] != NULL) {
-        ((s16 *)D_801F80B0[8]->vals)[0x77] = -1;
+    if (gTaskPtrs1[8] != NULL) {
+        ((s16 *)gTaskPtrs1[8]->vals)[0x77] = -1;
     }
 }
 
 void func_80050758(void) {
-    if (D_801F80B0[8] != NULL) {
-        ((s16 *)D_801F80B0[8]->vals)[0x77] = 0;
+    if (gTaskPtrs1[8] != NULL) {
+        ((s16 *)gTaskPtrs1[8]->vals)[0x77] = 0;
     }
 }
 
@@ -620,18 +620,18 @@ typedef struct {
 void func_8005090C(void);
 
 void func_80050780(void) {
-    Unk80050780 *p = (Unk80050780 *)D_800B604C->vals;
+    Unk80050780 *p = (Unk80050780 *)gCurTask->vals;
     s16 i;
 
     func_800687A8(0x11);
-    D_800B604C->flags = 0x21;
+    gCurTask->flags = 0x21;
     if (D_800B5D74 != 0) {
         func_8005085C();
         removeCurrentTask();
         return;
     }
     i = 15;
-    p->unk50 = -D_800B6126 & 0xFFF;
+    p->unk50 = -gCameraRotY & 0xFFF;
     do {
         p->unk8[i] = randRange(0xB4);
         p->unk28[i] = 0;
@@ -639,7 +639,7 @@ void func_80050780(void) {
     p->unk52 = 0x19;
     p->unk48 = 0x2000;
     p->unk4C = 0x200;
-    D_800B604C->func = func_8005090C;
+    gCurTask->func = func_8005090C;
 }
 
 s16 func_8005085C(void) {
@@ -661,11 +661,11 @@ s16 func_8005085C(void) {
 
 extern u16 D_800B5888[];
 extern SVECTOR D_800B5890;
-extern SVECTOR D_800B5A74;
-extern void *D_800B63AC;
+extern SVECTOR gZeroVec;
+extern void *gNextPrim;
 
 void func_8005090C(void) {
-    Unk80050780 *p = (Unk80050780 *)D_800B604C->vals;
+    Unk80050780 *p = (Unk80050780 *)gCurTask->vals;
     DVECTOR pos;
     DVECTOR scr;
     SVECTOR rot;
@@ -679,18 +679,18 @@ void func_8005090C(void) {
     rot.vx = 0;
     rot.vz = 0;
     rot.vy = p->unk50;
-    if ((u8 *)D_800B63AC - D_800B6334 > 0xD6BFU) {
+    if ((u8 *)gNextPrim - D_800B6334 > 0xD6BFU) {
         if (func_8005085C()) {
             removeCurrentTask();
         }
         return;
     }
     PushMatrix();
-    transformPoint(&rot, &v, &D_800B5A74, (SVECTOR *)p);
-    func_80084978(&D_801FA428, &D_80091BA8);
-    SetRotMatrix(&D_801981D4);
-    SetTransMatrix(&D_801FA428);
-    otz = RotTransPers((SVECTOR *)p, (s32 *)&scr, &D_800B5CFC, &D_800B642C);
+    transformPoint(&rot, &v, &gZeroVec, (SVECTOR *)p);
+    func_80084978(&gTempMatrix, &gZeroVec32);
+    SetRotMatrix(&gViewMatrix);
+    SetTransMatrix(&gTempMatrix);
+    otz = RotTransPers((SVECTOR *)p, (s32 *)&scr, &gGteP, &gGteFlag);
     if (p->unk48 < 32) {
         if (p->unk52 < 0) {
             PopMatrix();
@@ -702,7 +702,7 @@ void func_8005090C(void) {
     pos.vx = scr.vx;
     pos.vy = scr.vy + (p->unk48 >> 8);
     lerp12(0, 100, p->unk48 / 8);
-    prim = D_800B63AC;
+    prim = gNextPrim;
     if (otz > 32 && scr.vy > -100 && scr.vy < 300 && scr.vx > -160 && scr.vx < 480) {
         i = 7;
         do {
@@ -715,7 +715,7 @@ void func_8005090C(void) {
             prim->y3 = scr.vy;
             prim->x2 = scr.vx - d + (p->unk8[(i & 7) + 6] >> 3);
             prim->y2 = scr.vy;
-            tex = (Unk8018CDD4 *)(D_800B5888[i % 3] + (u8 *)D_8018CDD4);
+            tex = (Unk8018CDD4 *)(D_800B5888[i % 3] + (u8 *)gTexInfo);
             *(u32 *)&prim->u0 = ((u32 *)tex)[0];
             *(u32 *)&prim->u1 = ((u32 *)tex)[4];
             *(u16 *)&prim->u2 = ((u16 *)tex)[4];
@@ -728,10 +728,10 @@ void func_8005090C(void) {
             SetSemiTrans(prim, 1);
             AddPrim(D_800B62CC + 1021, prim++);
         } while (i--);
-        D_800B63AC = prim;
+        gNextPrim = prim;
     }
     PopMatrix();
-    if (D_800B56A2 != 0) {
+    if (gFrameStep != 0) {
         p->unk48 += p->unk4C;
         p->unk4C -= 6;
         if (p->unk52-- == 0) {
@@ -773,7 +773,7 @@ void func_800511D8(void);
 void func_80050DC4(void) {
     func_80050688();
     func_80050758();
-    D_800B604C->func = func_800511D8;
+    gCurTask->func = func_800511D8;
 }
 
 typedef struct {
@@ -792,7 +792,7 @@ typedef struct {
 extern VECTOR D_8018CD94[];
 
 void func_80050DFC(void) {
-    Unk80050DFC *p = (Unk80050DFC *)D_801F80B0[3]->vals;
+    Unk80050DFC *p = (Unk80050DFC *)gTaskPtrs1[3]->vals;
 
     D_800B5732 = 0;
     func_80068C70();
@@ -834,16 +834,16 @@ void func_80050DFC(void) {
     func_80050730();
     func_8006E2C4();
     if (D_800B5D74 == 0 && D_800B650C == 1) {
-        D_801F80B0[9] = createTaskAfter(D_801F80AC[0], func_80023694, 0xBC);
-        D_801F80B0[0]->func = func_80023374;
+        gTaskPtrs1[9] = createTaskAfter(gTaskPtrs[0], func_80023694, 0xBC);
+        gTaskPtrs1[0]->func = func_80023374;
         func_8006B48C(D_800B653C + 0x14, &p->unk28);
         func_8002C234(D_800B653C, p);
         func_8002BFF4((Unk8002BFF4_Model *)D_801FAB78[p->unk8], (Unk8002BFF4_Model *)D_800B8730);
-        D_801F80B0[3]->func = func_8002C58C;
+        gTaskPtrs1[3]->func = func_8002C58C;
     } else {
-        D_801F80B0[3]->func = func_8002B5A8;
+        gTaskPtrs1[3]->func = func_8002B5A8;
         D_800B650C--;
-        D_801F80B0[0]->func = func_80023310;
+        gTaskPtrs1[0]->func = func_80023310;
         func_8005027C();
         func_8006B48C(D_800B653C + 0x14, &p->unk28);
         func_8002C234(D_800B653C, p);
@@ -854,7 +854,7 @@ void func_80050DFC(void) {
 }
 
 void func_8005119C(void) {
-    if (D_800B61A4->unk2 == 0) {
+    if (gOptions->unk2 == 0) {
         D_800B5F4C--;
     }
 }
@@ -874,11 +874,11 @@ typedef struct {
 } Unk800511D8;
 
 void func_800511D8(void) {
-    Unk800511D8 *p = (Unk800511D8 *)D_800B604C->vals;
+    Unk800511D8 *p = (Unk800511D8 *)gCurTask->vals;
     s32 n;
     s32 sec;
 
-    if (D_800B5D0C == 5 || p->unkEE != 0 || D_800B61A4->unk4 == 0 || D_800B66DC == 5) {
+    if (D_800B5D0C == 5 || p->unkEE != 0 || gOptions->unk4 == 0 || D_800B66DC == 5) {
         return;
     }
     if (p->unk24 < 0x780) {
@@ -889,7 +889,7 @@ void func_800511D8(void) {
     } else {
         n = 0;
     }
-    if (D_800B56A2 != 0) {
+    if (gFrameStep != 0) {
         p->unk24 -= lerp12(0x20, 1, n);
     }
     if (p->unk24 < 0) {

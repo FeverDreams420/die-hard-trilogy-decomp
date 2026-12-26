@@ -21,7 +21,7 @@ void func_80026710(s32 mask);
 void func_80026158(void);
 extern s16 D_800B5F4C;
 extern s16 D_800B640C;
-extern s32 D_800B5CD0;
+extern s32 gScore;
 
 INCLUDE_SDATA("asm/dh3/nonmatchings/level/level_end", D_800B5A30);
 
@@ -72,16 +72,16 @@ void func_80070D34(void) {
     func_80073158();
     func_80068C70();
     func_800279E4(0x140);
-    D_800B5E5C = D_800B636C >> 1;
-    D_800B5E64 = D_800B645C >> 1;
+    D_800B5E5C = gScreenWidth >> 1;
+    D_800B5E64 = gScreenHeight >> 1;
     func_80072E40();
     func_80070D00();
 }
 
 void func_80070DC4(void) {
-    D_800B5FB4 = 0;
+    gScoreScreenOn = 0;
     D_800B5D0C = 2;
-    D_800B604C->args[0] = 0;
+    gCurTask->args[0] = 0;
     func_80077878(5, D_800BA780);
     func_80072374(func_80052DB4, 0x48);
 }
@@ -90,17 +90,17 @@ void func_80077878(s16 id, u32 *buf);
 
 void func_80070E1C(void) {
     func_80070D34();
-    D_800B5FB4 = 0;
+    gScoreScreenOn = 0;
     D_800B5D0C = 2;
-    D_800B604C->args[0] = 0;
+    gCurTask->args[0] = 0;
     func_80077878(6, D_800BA780);
 }
 
 void func_80070E6C(void) {
     func_80070D34();
-    D_800B5FB4 = 0;
+    gScoreScreenOn = 0;
     D_800B5D0C = 2;
-    D_800B604C->args[0] = 0;
+    gCurTask->args[0] = 0;
     func_80077878(7, D_800BA780);
 }
 
@@ -112,37 +112,37 @@ void func_80025DA0(void);
 
 void func_80070EBC(void) {
     func_800279E4(0x140);
-    D_800B5F64++;
+    gFrameCount++;
     D_800B5F8C++;
-    D_800B604C->args[0]++;
+    gCurTask->args[0]++;
     func_800266C8();
     if (D_800B5D0C == 3 || D_800B5D0C == 5) {
-        if (D_800B658C != 0) {
+        if (gMoviePlaying != 0) {
             return;
         }
         func_80053AB0();
         func_80026710(0xF);
         func_80053B1C();
         func_8006F9EC();
-        D_800B644C = 0x100;
+        gProjDist = 0x100;
         if (D_800B5D0C == 3) {
             D_800B5F8C = 0;
         }
         if (D_800B632C != NULL && (s16)func_80070C34() == 0) {
             D_800B66DC = -1;
         }
-        D_800B5F54 = -1;
+        gMovieFramesLeft = -1;
         removeTasksByFlags(0x14);
         D_800B62F4 = 0;
         DrawSync(0);
         func_800279E4(0x140);
-        D_800B5E5C = D_800B636C >> 1;
-        D_800B5E64 = D_800B645C >> 1;
+        D_800B5E5C = gScreenWidth >> 1;
+        D_800B5E64 = gScreenHeight >> 1;
         func_80072E40();
         D_800B5F34 = D_80091708;
         D_800B6694 = 0;
         if (D_800B6504 != D_800B66DC) {
-            D_800B604C->func = func_80025DA0;
+            gCurTask->func = func_80025DA0;
         } else {
             func_80026158();
             func_8004FFE4(D_800B6504);
@@ -151,28 +151,28 @@ void func_80070EBC(void) {
             func_80053AB0();
             D_800B6364 = 0x18;
             openVblankEvent();
-            D_800B604C->func = func_80025158;
+            gCurTask->func = func_80025158;
         }
     } else if (D_800B5D0C == 9) {
         func_800258A4();
     } else {
-        if (D_800B658C != 0) {
+        if (gMoviePlaying != 0) {
             return;
         }
         if (D_800B640C != 0) {
             if (D_800B632C != NULL && (s16)func_80070C34() == 0) {
                 D_800B66DC = -1;
             }
-            D_800B5FB4 = 2;
+            gScoreScreenOn = 2;
             D_800B5728 = -1;
-            D_800B6554 = 2;
+            gEndReason = 2;
             func_80072374(resultsInitTask, 1000);
-            D_800B604C->func = func_80025764;
+            gCurTask->func = func_80025764;
         } else {
             D_800B5D0C = 5;
         }
-        D_800B5CD0 = 0;
-        D_800B5EDC = 0;
+        gScore = 0;
+        gPendingScore = 0;
         D_800B5F4C = 2;
         D_800B5F8C = 0;
     }
@@ -183,12 +183,12 @@ s32 func_80070C34(void);
 void func_800711C0(void) {
     func_800279E4(0x140);
     func_800266C8();
-    drawText(0xA0, 0x78, func_80077DC8(D_80091B5C), 0x800, 0x400, D_800B56D8, D_800B56E4);
+    drawText(0xA0, 0x78, func_80077DC8(D_80091B5C), 0x800, 0x400, gColorRed, gColorDarkRed);
     func_80051500();
     if ((D_8009730E & ((volatile s32 *)D_800B64FC)[0]) || (D_80097300 & ((volatile s32 *)D_800B64FC)[0])) {
-        D_800B5F54 = 1;
+        gMovieFramesLeft = 1;
     }
-    if (D_800B658C == 0) {
+    if (gMoviePlaying == 0) {
         if (D_800B632C != NULL && (s16)func_80070C34() == 0) {
             D_800B66DC = -1;
         }
@@ -197,8 +197,8 @@ void func_800711C0(void) {
         func_80026710(0xA);
         D_800B6694 = 0;
         func_8003A130();
-        D_800B5FB4 = 2;
-        D_800B6554 = 1;
+        gScoreScreenOn = 2;
+        gEndReason = 1;
         func_80026158();
     }
 }
@@ -208,8 +208,8 @@ extern char D_80091B38[];
 void func_80071308(void) {
     func_800279E4(320);
     func_800266C8();
-    drawText(160, 120, D_80091B38, 0x800, 0x400, D_800B56D8, D_800B56E4);
-    if (D_800B658C == 0) {
+    drawText(160, 120, D_80091B38, 0x800, 0x400, gColorRed, gColorDarkRed);
+    if (gMoviePlaying == 0) {
         if (D_800B632C != NULL && !(s16)func_80070C34()) {
             D_800B66DC = -1;
         }
@@ -218,8 +218,8 @@ void func_80071308(void) {
         func_80026710(10);
         D_800B6694 = 0;
         func_8003A130();
-        D_800B5FB4 = 2;
-        D_800B6554 = 4;
+        gScoreScreenOn = 2;
+        gEndReason = 4;
         func_80026158();
     }
 }
@@ -253,15 +253,15 @@ typedef struct {
 
 extern s16 D_800B6128;
 extern s16 D_800B61EC;
-extern s16 D_80094174[];
+extern s16 gSinTable[];
 extern void *D_801FAB4C;
 extern u8 D_800B8730[];
 void func_80021518();
 s16 randRange(s32 n);
 
 void func_800713F4(void) {
-    Unk800713F4 *p = (Unk800713F4 *)D_800B604C->vals;
-    LINE_F2 *line = D_800B63AC;
+    Unk800713F4 *p = (Unk800713F4 *)gCurTask->vals;
+    LINE_F2 *line = gNextPrim;
     DVECTOR a;
     DVECTOR b;
     s16 w;
@@ -274,28 +274,28 @@ void func_800713F4(void) {
     s16 t1;
     s16 amt;
 
-    target = -D_800B6128 + D_800B604C->args[0] + -((Unk800713F4_Car *)D_800B659C)->unk114 * 3 - ((Unk800713F4_Car *)D_800B659C)->unk118 * 2;
+    target = -D_800B6128 + gCurTask->args[0] + -((Unk800713F4_Car *)D_800B659C)->unk114 * 3 - ((Unk800713F4_Car *)D_800B659C)->unk118 * 2;
     if (((Unk800713F4_Car *)D_800B659C)->unk14C >= 9) {
         p->dlen = 0;
-        p->len = stepTowards(p->len, 0x48, D_800B56A2);
+        p->len = stepTowards(p->len, 0x48, gFrameStep);
         p->unk14 = -1;
     } else if (p->unk14 != 0) {
         D_800B61EC = 2;
         p->unk14 = 0;
     }
-    if (((Unk800713F4_Car *)D_800B659C)->unk196 != 0 || (u8 *)D_800B63AC - D_800B6334 > 0xD73FU) {
+    if (((Unk800713F4_Car *)D_800B659C)->unk196 != 0 || (u8 *)gNextPrim - D_800B6334 > 0xD73FU) {
         return;
     }
     p->unkC += p->unkE;
-    n = D_800B56A2;
+    n = gFrameStep;
     while (n--) {
         p->ang += p->vel;
         e = (s16)(p->ang - target) << 20 >> 20;
         if (e > 0 && p->vel > -0x40) {
-            p->vel -= D_800B604C->args[1];
+            p->vel -= gCurTask->args[1];
         }
         if (e < 0 && p->vel < 0x40) {
-            p->vel += D_800B604C->args[1];
+            p->vel += gCurTask->args[1];
         }
         p->ang = stepTowards(p->ang, target, 20);
     }
@@ -321,12 +321,12 @@ void func_800713F4(void) {
             p->dlen = 0;
         }
     } else if (((Unk800713F4_Car *)D_800B659C)->unk14C < 8) {
-        p->dlen -= D_800B56A2 * 2;
+        p->dlen -= gFrameStep * 2;
     }
     a.vx = 160;
     a.vy = -8;
-    b.vx = (D_80094174[p->ang & 0xFFF] * h >> 12) + 160;
-    b.vy = (D_80094174[(p->ang + 0x400) & 0xFFF] * h >> 12) - 8;
+    b.vx = (gSinTable[p->ang & 0xFFF] * h >> 12) + 160;
+    b.vy = (gSinTable[(p->ang + 0x400) & 0xFFF] * h >> 12) - 8;
     n = 9;
     if (D_800B66DC == 12) {
         n = 12;
@@ -335,9 +335,9 @@ void func_800713F4(void) {
         amt = w * p->amp;
         t0 = (n << 11) / 12;
         t1 = ((n + 1) << 11) / 12;
-        line->x0 = lerp12(a.vx, b.vx, t0 * 2) + (D_80094174[t0 & 0xFFF] * amt >> 12);
+        line->x0 = lerp12(a.vx, b.vx, t0 * 2) + (gSinTable[t0 & 0xFFF] * amt >> 12);
         line->y0 = lerp12(a.vy, b.vy, t0 * 2);
-        line->x1 = lerp12(a.vx, b.vx, t1 * 2) + (D_80094174[t1 & 0xFFF] * amt >> 12);
+        line->x1 = lerp12(a.vx, b.vx, t1 * 2) + (gSinTable[t1 & 0xFFF] * amt >> 12);
         line->y1 = lerp12(a.vy, b.vy, t1 * 2);
         SetLineF2(line);
         line->r0 = 200;
@@ -347,7 +347,7 @@ void func_800713F4(void) {
     }
     p->rot.vy += p->spin;
     p->rot.vz = -p->ang;
-    D_800B63AC = line;
+    gNextPrim = line;
     if (p->rot.vy > 0x400) {
         p->spin--;
     }
@@ -383,7 +383,7 @@ typedef struct {
 void func_800713F4(void);
 
 void func_80071A98(void) {
-    Unk80071A98 *p = (Unk80071A98 *)D_800B604C->vals;
+    Unk80071A98 *p = (Unk80071A98 *)gCurTask->vals;
 
     p->unk10 = 1;
     p->unkC = randRange(0x1000);
@@ -393,10 +393,10 @@ void func_80071A98(void) {
     p->unk16 = 0;
     p->unk1A = 0;
     p->unk1E = randRange(0x100) - 0x80;
-    p->unk12 = D_800B604C->args[2];
+    p->unk12 = gCurTask->args[2];
     p->unk2 = 0;
     p->unk4 = randRange(0x20);
     p->unk6 = 0;
     p->unk8 = 0;
-    D_800B604C->func = func_800713F4;
+    gCurTask->func = func_800713F4;
 }

@@ -21,17 +21,17 @@
 #include "dh3/ui/text.h"
 
 void func_8001F1DC(Unk8001F1DC *p);
-extern s32 D_800B5F64;
-extern SVECTOR D_800B5A74;
+extern s32 gFrameCount;
+extern SVECTOR gZeroVec;
 s16 func_800210B8(void *a, VECTOR *pos, s16 *rot);
 void func_80021AFC(void *p);
 void func_800220D0(void);
-extern VECTOR D_801F76D0;
+extern VECTOR gTempVec2;
 extern s16 D_800B613C;
 extern s16 D_800B66DC;
 void func_80023310(void);
 s16 randRange(s32);
-extern s16 D_80094174[];
+extern s16 gSinTable[];
 extern s16 D_800B5DE4;
 extern s16 D_800B5DEC;
 extern s16 D_800B571A;
@@ -40,7 +40,7 @@ extern s32 D_800B6500;
 extern u16 D_8009730A;
 extern u16 D_80097306;
 extern s16 D_800B5718;
-extern void *D_800B63AC;
+extern void *gNextPrim;
 void wipeInitTask(void);
 void removeTasksByFlags(s16 mask);
 void func_80026D44(Unk80026D44 *p);
@@ -61,28 +61,28 @@ void func_80029F84(VECTOR *p) {
     pass = 1;
     do {
         for (d = 0x100; d < 0x1000; d += 0x100) {
-            D_801F76D0.vx = p->vx + d;
-            D_801F76D0.vz = p->vz;
-            if (tbl[func_80056B14(&D_801F76D0) >> 12]) {
+            gTempVec2.vx = p->vx + d;
+            gTempVec2.vz = p->vz;
+            if (tbl[func_80056B14(&gTempVec2) >> 12]) {
                 hit = -1;
                 p->vx += d;
                 break;
             }
-            D_801F76D0.vx = p->vx - d;
-            if (tbl[func_80056B14(&D_801F76D0) >> 12]) {
+            gTempVec2.vx = p->vx - d;
+            if (tbl[func_80056B14(&gTempVec2) >> 12]) {
                 hit = -1;
                 p->vx -= d;
                 break;
             }
-            D_801F76D0.vx = p->vx;
-            D_801F76D0.vz = p->vz - d;
-            if (tbl[func_80056B14(&D_801F76D0) >> 12]) {
+            gTempVec2.vx = p->vx;
+            gTempVec2.vz = p->vz - d;
+            if (tbl[func_80056B14(&gTempVec2) >> 12]) {
                 hit = -1;
                 p->vz -= d;
                 break;
             }
-            D_801F76D0.vz = p->vz + d;
-            if (tbl[func_80056B14(&D_801F76D0) >> 12]) {
+            gTempVec2.vz = p->vz + d;
+            if (tbl[func_80056B14(&gTempVec2) >> 12]) {
                 hit = -1;
                 p->vz += d;
                 break;
@@ -131,7 +131,7 @@ void func_8002A1D0(void) {
     Unk80092480 *d;
     s16 dir;
 
-    o = (Unk8002A1D0_Obj *)D_800B604C->vals;
+    o = (Unk8002A1D0_Obj *)gCurTask->vals;
     d = &D_80092480[o->type];
     if (o->unk14C >= 9) {
         return;
@@ -191,10 +191,10 @@ typedef struct {
 extern s16 D_80091E54[];
 extern s16 D_800B6304;
 extern SVECTOR D_800B66C4;
-extern SVECTOR D_800B5A74;
+extern SVECTOR gZeroVec;
 
 s16 func_8002A340(void) {
-    Unk8002A340 *p = (Unk8002A340 *)D_800B604C->vals;
+    Unk8002A340 *p = (Unk8002A340 *)gCurTask->vals;
     Unk8002A340_Stats *c = (Unk8002A340_Stats *)&D_80092480[p->unk8];
     s16 gravity = 0x20;
     VECTOR unused[2];
@@ -258,14 +258,14 @@ s16 func_8002A340(void) {
     D_800B66C4.vx = (c->v[1].vz - c->v[0].vz) << 4;
     D_800B66C4.vy = 0;
     D_800B66C4.vz = (p->unk64[1].vy - p->unk64[0].vy) << 4;
-    a = angleXZ(&D_800B66C4, &D_800B5A74);
+    a = angleXZ(&D_800B66C4, &gZeroVec);
     if (a != -1) {
         p->unkAC.vx = (0x400 - a) & 0xFFF;
     }
     D_800B66C4.vz = (c->v[0].vx - c->v[2].vx) << 4;
     D_800B66C4.vy = 0;
     D_800B66C4.vx = (p->unk64[2].vy - p->unk64[1].vy) << 4;
-    a = angleXZ(&D_800B66C4, &D_800B5A74);
+    a = angleXZ(&D_800B66C4, &gZeroVec);
     if (a != -1) {
         p->unkAC.vz = (a + 0x800) & 0xFFF;
     }
@@ -306,7 +306,7 @@ typedef struct {
 } Unk8002A81C;
 
 void func_8002A81C(void) {
-    Unk8002A81C *p = (Unk8002A81C *)D_800B604C->vals;
+    Unk8002A81C *p = (Unk8002A81C *)gCurTask->vals;
     s32 h = vecLength(&p->unkA4);
 
     p->unk174 += p->unk17A;
@@ -373,7 +373,7 @@ typedef struct {
 } Unk8002AA48;
 
 void func_8002AA48(s16 idx) {
-    Unk8002AA48 *p = (Unk8002AA48 *)D_800B604C->vals;
+    Unk8002AA48 *p = (Unk8002AA48 *)gCurTask->vals;
     SVECTOR rot;
     SVECTOR dirs[4] = { { -1, 0, 1 }, { -1, 0, -1 }, { 1, 0, -1 }, { 1, 0, 1 } };
     s16 dx = dirs[idx].vx;
@@ -390,11 +390,11 @@ void func_8002AA48(s16 idx) {
                 rot.vy = randRange(60) - 30;
                 rot.vx = randRange(32) - 16;
                 rot.vz = 0;
-                rotMatrixXYZ(&rot, &D_801FA428);
-                ApplyMatrix(&D_801FA428, v, &D_801F76D0);
-                v->vx = D_801F76D0.vx;
-                v->vz = D_801F76D0.vz;
-                v->vy = D_801F76D0.vy;
+                rotMatrixXYZ(&rot, &gTempMatrix);
+                ApplyMatrix(&gTempMatrix, v, &gTempVec2);
+                v->vx = gTempVec2.vx;
+                v->vz = gTempVec2.vz;
+                v->vy = gTempVec2.vy;
             }
             v++;
         }
@@ -409,7 +409,7 @@ void func_8002AC94(Unk8002AC94 *p, s16 on) {
         return;
     }
     if (on != 0) {
-        p->unk1FE -= D_800B56A2;
+        p->unk1FE -= gFrameStep;
         if (p->unk1FE < 0) {
             p->unk1FE = 0x10;
             if (p->unk200 != 0) {
@@ -450,7 +450,7 @@ s16 func_8002AD34(s32 x, s32 z) {
     while (i--) {
         if (D_801F7724[i].x0 < x && x < D_801F7724[i].x1 && D_801F7724[i].z0 < z && z < D_801F7724[i].z1) {
             if (D_800B571A != 0) {
-                drawNumber(0x122, 0x28, i, 0x7D0, 0x7D0, D_800B56D4, D_800B56D4);
+                drawNumber(0x122, 0x28, i, 0x7D0, 0x7D0, gColorGreen, gColorGreen);
             }
             return 1;
         }
@@ -459,7 +459,7 @@ s16 func_8002AD34(s32 x, s32 z) {
     while (i--) {
         if (D_8018C780[i].x0 < x && x < D_8018C780[i].x1 && D_8018C780[i].z0 < z && z < D_8018C780[i].z1) {
             if (D_800B571A != 0) {
-                drawNumber(0x122, 0x28, i, 0x7D0, 0x7D0, D_800B56D4, D_800B56D4);
+                drawNumber(0x122, 0x28, i, 0x7D0, 0x7D0, gColorGreen, gColorGreen);
             }
             return 2;
         }
@@ -519,7 +519,7 @@ typedef struct {
 } Unk8002B08C;
 
 void func_8002B08C(void) {
-    Unk8002B08C *p = (Unk8002B08C *)D_800B604C->vals;
+    Unk8002B08C *p = (Unk8002B08C *)gCurTask->vals;
     VECTOR v;
 
     func_8002AC94((Unk8002AC94 *)p, (D_80097304[2] & D_800B6224[0]) || (D_80097304[0] & D_800B6224[0]));
@@ -536,18 +536,18 @@ void func_8002B08C(void) {
     if (D_800B66DC == 9 || D_800B66DC == 3) {
         p->unk152 = (D_800B62C4[((p->pos.vx >> 12) & 0x3F) + ((p->pos.vz >> 6) & 0x1FC0)].block->cells + (((p->pos.vx & 0xFFF) >> 8) + ((p->pos.vz & 0xFFF) >> 8) * 16))->unk8;
         if ((p->unk152 & 0xF000) == 0xF000) {
-            p->unk50.vx += (p->unkA4 * p->unk170 * D_800B56A2) >> 12;
-            p->unk50.vz += (p->unkA8 * p->unk170 * D_800B56A2) >> 12;
+            p->unk50.vx += (p->unkA4 * p->unk170 * gFrameStep) >> 12;
+            p->unk50.vz += (p->unkA8 * p->unk170 * gFrameStep) >> 12;
         }
     }
     p->pos.vx = p->unk50.vx >> 5;
     p->pos.vz = p->unk50.vz >> 5;
-    p->unk170 = stepTowards(p->unk170, 0, D_800B56A2 << 6);
+    p->unk170 = stepTowards(p->unk170, 0, gFrameStep << 6);
     func_8002AF48(lerp12(4, 2, p->unk170));
     p->unk196 = -1;
-    p->unk1CC += D_800B56A2;
+    p->unk1CC += gFrameStep;
     if (p->unk1CC > 240 && D_800B61DC == 0) {
-        if (D_800B61A4->unk2 == 0) {
+        if (gOptions->unk2 == 0) {
             D_800B5F4C--;
         }
         removeTasksByFlags(0x20);
@@ -556,7 +556,7 @@ void func_8002B08C(void) {
         func_800555EC();
         func_80068C70();
         func_8004E1E4();
-        D_801F80B0[0]->func = func_80023310;
+        gTaskPtrs1[0]->func = func_80023310;
         func_80050DFC();
     }
 }
@@ -579,7 +579,7 @@ void func_8002B3BC(void) {
 }
 
 void func_8002B404(s16 y, s16 value) {
-    TILE *t = D_800B63AC;
+    TILE *t = gNextPrim;
     TILE *p = t;
 
     if ((u8 *)t - D_800B6334 > 0xD7CFU) {
@@ -613,8 +613,8 @@ void func_8002B404(s16 y, s16 value) {
     t->b0 = 0;
     SetTile(t);
     AddPrim(D_800B62CC, t++);
-    D_800B63AC = t;
-    drawNumber(0xD6, y + 6, value, 0x400, 0x200, D_800B56D0, D_800B56D4);
+    gNextPrim = t;
+    drawNumber(0xD6, y + 6, value, 0x400, 0x200, gColorWhite, gColorGreen);
 }
 
 typedef struct {
@@ -685,8 +685,8 @@ typedef struct {
 extern s16 D_800B5DC4;
 extern s16 D_801F7524;
 extern s16 D_801F7528;
-extern s16 D_800B5A7C;
-extern s16 D_800B5FB4;
+extern s16 gTextOt;
+extern s16 gScoreScreenOn;
 extern s16 D_800B5EE4;
 extern volatile s32 D_800B6224[];
 extern u8 D_800B8730[];
@@ -702,7 +702,7 @@ s16 D_800B5780[4] = { 0xF0, 0x14 };
 s16 D_800B5788[4] = { 0x109, 0xD2 };
 
 void func_8002B5A8(void) {
-    Unk8002B5A8 *p = (Unk8002B5A8 *)D_800B604C->vals;
+    Unk8002B5A8 *p = (Unk8002B5A8 *)gCurTask->vals;
     Unk8002B5A8_Stats *row = (Unk8002B5A8_Stats *)&D_80092480[p->unk8];
     s16 mode;
     s32 n;
@@ -733,7 +733,7 @@ void func_8002B5A8(void) {
     }
     if (D_800B5D0C != 5) {
         if (D_800B61AC != 0 || p->unk202 != 0) {
-            p->unk202 = stepTowards(p->unk202, 0, D_800B56A2);
+            p->unk202 = stepTowards(p->unk202, 0, gFrameStep);
             D_800B5788[1] = 200;
             t = p->unk124;
             if (t != 0) {
@@ -743,19 +743,19 @@ void func_8002B5A8(void) {
                 rot = 0;
                 size = 20;
             }
-            n = abs(D_800B5F64 / 2) % 30;
+            n = abs(gFrameCount / 2) % 30;
             if (n >= 16) {
                 n = 30 - n;
                 rot += 0x800;
             }
             func_8002CFF8(D_800B5788, n + 0x1C0, 2, size, rot);
             size = size * 5000 >> 12;
-            func_8002D190(D_800B5788, 0x261, 2, size, -D_800B5F64 * 50);
-            func_8002D190(D_800B5788, 0x26F, 2, size, -D_800B5F64 * 48);
+            func_8002D190(D_800B5788, 0x261, 2, size, -gFrameCount * 50);
+            func_8002D190(D_800B5788, 0x26F, 2, size, -gFrameCount * 48);
         }
         if (D_800B61AC != 0) {
-            D_800B5A7C = 2;
-            drawNumber(D_800B5788[0] + 0x1C, D_800B5788[1], D_800B61AC, 0x400, 0x400, D_800B56D8, D_800B56E8);
+            gTextOt = 2;
+            drawNumber(D_800B5788[0] + 0x1C, D_800B5788[1], D_800B61AC, 0x400, 0x400, gColorRed, D_800B56E8);
             if ((D_800972FE & *(volatile s32 *)D_800B64FC) && p->unk124 == 0) {
                 func_8004206C();
                 ((Unk8002B5A8 *)D_800B659C)->unk116 = 1;
@@ -764,15 +764,15 @@ void func_8002B5A8(void) {
                 D_800B659C->unk60 = row->unk36 >> 12;
                 p->unk124 = 300;
                 p->unk202 = 300;
-                func_800669C0((Unk800B659C *)p, D_801F76D0.vx);
-                func_8006CD18(D_801F80B0[3], 0x20);
-                func_8006CB7C(D_801F80B0[3], 0x20);
+                func_800669C0((Unk800B659C *)p, gTempVec2.vx);
+                func_8006CD18(gTaskPtrs1[3], 0x20);
+                func_8006CB7C(gTaskPtrs1[3], 0x20);
                 func_80067630();
                 D_800B61AC--;
             }
         }
     }
-    if (D_800B61A4->unk14 != 0 && (D_800972FE & *(volatile s32 *)D_800B64FC) && p->unk14C < 8) {
+    if (gOptions->unk14 != 0 && (D_800972FE & *(volatile s32 *)D_800B64FC) && p->unk14C < 8) {
         ((Unk8002B5A8 *)D_800B659C)->unk100 = ((Unk8002B5A8 *)D_800B659C)->unkF4 = -1300;
         ((Unk8002B5A8 *)D_800B659C)->unkFC = ((Unk8002B5A8 *)D_800B659C)->unkF8 = -1100;
         func_8006B2B4(&D_800B659C->pos, 0xF0, 0x32);
@@ -783,7 +783,7 @@ void func_8002B5A8(void) {
         p->unk1E2 = func_800452E0();
         p->unk118 = 0;
         p->unk114 = 0;
-        p->unk22 = func_80028868(p->unk22, p->unk1E2, D_800B56A2 * 8);
+        p->unk22 = func_80028868(p->unk22, p->unk1E2, gFrameStep * 8);
         if (p->unk22 == p->unk1E2) {
             p->unk1E2 = -1;
         }
@@ -799,12 +799,12 @@ void func_8002B5A8(void) {
     }
     func_8006D6A4();
     if (D_800B571A != 0) {
-        drawNumber(100, 180, p->pos.vx / 4096, 0x400, 0x200, D_800B56D0, D_800B56D8);
-        drawNumber(160, 180, p->pos.vz / 4096, 0x400, 0x200, D_800B56D0, D_800B56D8);
-        drawNumber(220, 180, D_800B5718, 0x400, 0x200, D_800B56D4, D_800B56D8);
+        drawNumber(100, 180, p->pos.vx / 4096, 0x400, 0x200, gColorWhite, gColorRed);
+        drawNumber(160, 180, p->pos.vz / 4096, 0x400, 0x200, gColorWhite, gColorRed);
+        drawNumber(220, 180, D_800B5718, 0x400, 0x200, gColorGreen, gColorRed);
     }
     if (p->unk124 != 0) {
-        p->unk124 -= D_800B56A2;
+        p->unk124 -= gFrameStep;
         if (p->unk124 < 0) {
             p->unk124 = 0;
         }
@@ -819,7 +819,7 @@ void func_8002B5A8(void) {
     ang = p->unkB0;
     p->unkB0 -= p->unk118 / 2;
     if (p->unk196 != 0) {
-        p->pos.vy += D_80094174[p->unkB0 & 0x7FF] * 35 >> 10;
+        p->pos.vy += gSinTable[p->unkB0 & 0x7FF] * 35 >> 10;
         func_8002AC94((Unk8002AC94 *)p, (D_80097304[2] & D_800B6224[0]) || (D_80097304[0] & D_800B6224[0]));
         if (func_800210B8(D_800B8730, &p->pos, &p->unkAC) && func_800564EC(D_800B61F4, p)) {
             func_80067394(&p->pos, 2);
@@ -838,11 +838,11 @@ void func_8002B5A8(void) {
         D_800B6374 = 43;
         D_800B622C = 0;
         func_80067630();
-        D_800B604C->func = func_8002B08C;
+        gCurTask->func = func_8002B08C;
         func_800220D0();
         return;
     }
-    for (i = 0; i < D_800B56A2; i++) {
+    for (i = 0; i < gFrameStep; i++) {
         if (mode == 0) {
             p->unk14E = D_800B6224[0];
             p->unk150 = *(volatile s32 *)D_800B64FC;
@@ -854,9 +854,9 @@ void func_8002B5A8(void) {
             p->unk14E = 0;
             p->unk150 = 0;
             func_800401F0();
-            if (p->unk16A != 0 && D_800B5FB4 != 1 && func_80072374(wipeInitTask, 0x58) != NULL) {
-                D_800B5FB4 = 1;
-                D_800B6554 = 2;
+            if (p->unk16A != 0 && gScoreScreenOn != 1 && func_80072374(wipeInitTask, 0x58) != NULL) {
+                gScoreScreenOn = 1;
+                gEndReason = 2;
             }
         }
         func_80054B08();
@@ -937,11 +937,11 @@ void func_8002BFF4();
 void func_8006B48C(s16 id, s32 *box);
 
 void func_8002C118(void) {
-    Unk8002C118 *p = (Unk8002C118 *)D_800B604C->vals;
+    Unk8002C118 *p = (Unk8002C118 *)gCurTask->vals;
     Unk800B659C *pl;
 
     pl = (Unk800B659C *)D_801F80BC->vals;
-    p->unk194 = D_800B604C->args[0];
+    p->unk194 = gCurTask->args[0];
     p->unk3C = 0;
     p->unk38 = 0;
     p->unk3A = 0;
@@ -964,7 +964,7 @@ void func_8002C118(void) {
     p->unk18C = p->unk22;
     func_8002BFF4(D_801FAB78[p->unk8], (void *)D_800B8730);
     func_8002B5A8();
-    D_800B604C->func = func_8002B5A8;
+    gCurTask->func = func_8002B5A8;
 }
 
 typedef struct {
@@ -1050,8 +1050,8 @@ void func_8002C234(s16 type, void *p) {
         D_800B5738 = 450;
         D_800B573C = 0;
         D_800B65BC = 0;
-        if (D_800B61A4->unk0 == 7) {
-            D_800B61A4->unk0 = 6;
+        if (gOptions->unk0 == 7) {
+            gOptions->unk0 = 6;
         }
     }
     floor = D_80091E70[type].unk0;
@@ -1127,7 +1127,7 @@ typedef struct {
 } Unk8002C58C;
 
 void func_8002C58C(void) {
-    Unk8002C58C *p = (Unk8002C58C *)D_800B604C->vals;
+    Unk8002C58C *p = (Unk8002C58C *)gCurTask->vals;
 
     p->unk20 = 0;
     p->unk24 = 0;
@@ -1139,7 +1139,7 @@ void func_8002C58C(void) {
 }
 
 void func_8002C640(void) {
-    s16 *d = (s16 *)D_801F80B0[3]->vals;
+    s16 *d = (s16 *)gTaskPtrs1[3]->vals;
 
     d[0xB0] = 0;
 }
