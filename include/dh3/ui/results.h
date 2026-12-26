@@ -9,7 +9,7 @@
 
 extern void drawSkipHelp(void);
 void fadeInInitTask(void);
-void func_80066730();
+void setVoicePos();
 void func_800669C0(Unk800B659C *obj, s16 side);
 void func_800687A8();
 

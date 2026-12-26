@@ -19,7 +19,7 @@ extern s16 drawText(s32 x, s32 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
 void removeTasksByFlags(s16 mask);
 void blankDisplay(s32 mask);
 void func_80026158(void);
-extern s16 D_800B5F4C;
+extern s16 gLives;
 extern s16 gStage;
 extern s32 gScore;
 
@@ -173,7 +173,7 @@ void func_80070EBC(void) {
         }
         gScore = 0;
         gPendingScore = 0;
-        D_800B5F4C = 2;
+        gLives = 2;
         D_800B5F8C = 0;
     }
 }
@@ -255,7 +255,7 @@ extern s16 D_800B6128;
 extern s16 D_800B61EC;
 extern s16 gSinTable[];
 extern void *D_801FAB4C;
-extern u8 D_800B8730[];
+extern u8 gPlayerModel[];
 void func_80021518();
 s16 randRange(s32 n);
 
@@ -357,7 +357,7 @@ void func_800713F4(void) {
     if (gLoadedLevel == 12) {
         func_80021518(D_801FAB4C, &b, &p->rot, 0x1770, p->unk12);
     } else {
-        func_80021518(D_800B8730, &b, &p->rot, 0x600, p->unk12);
+        func_80021518(gPlayerModel, &b, &p->rot, 0x600, p->unk12);
     }
 }
 

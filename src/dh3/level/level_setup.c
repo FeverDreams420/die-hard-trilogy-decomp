@@ -488,7 +488,7 @@ void func_8005027C(void) {
     if (D_801984F4[n].unk0 != 0) {
         func_80050688();
         func_80050758();
-        func_80041D04(0, 0, 0, D_801984F0[D_800B650C].vx);
+        createEnemyCar(0, 0, 0, D_801984F0[D_800B650C].vx);
     } else if (D_800B6294 >= n) {
         func_80050688();
         func_80050758();
@@ -498,19 +498,19 @@ void func_8005027C(void) {
         func_80050758();
         if (D_800B5F74 == 0) {
             D_800B5F74 = -1;
-            gSoundReq.unk0 = 0;
-            gSoundReq.unk2 = 0;
-            gSoundReq.unk4 = 0x3FFF;
-            gSoundReq.unk6 = 0x400;
-            gSoundReq.unk8 = 0x2A;
+            gSoundReq.pan = 0;
+            gSoundReq.pitchExtra = 0;
+            gSoundReq.volume = 0x3FFF;
+            gSoundReq.pitch = 0x400;
+            gSoundReq.sound = 0x2A;
             gSoundReq.unk16 = 0x400;
             playSound(&gSoundReq, (s32)voiceFadeOut);
             playSound(&gSoundReq, (s32)voiceFadeOut);
-            gSoundReq.unk0 = 0x1000;
-            gSoundReq.unk4 = 0x3FFF;
-            gSoundReq.unk2 = 10;
-            gSoundReq.unk6 = 0x400;
-            gSoundReq.unk8 = 0x2A;
+            gSoundReq.pan = 0x1000;
+            gSoundReq.volume = 0x3FFF;
+            gSoundReq.pitchExtra = 10;
+            gSoundReq.pitch = 0x400;
+            gSoundReq.sound = 0x2A;
             gSoundReq.unk16 = 0x400;
             playSound(&gSoundReq, (s32)voiceFadeOut);
             playSound(&gSoundReq, (s32)voiceFadeOut);
@@ -526,7 +526,7 @@ void func_800504A4(void) {
     if (n == D_800B6294 + 1) {
         gLoadedLevel = -1;
         gStage++;
-        gLevel = gStageInfo[gStage].unk0;
+        gLevel = gStageInfo[gStage].level;
     }
     if (D_801984F0[n].vy != 0) {
         D_801CA284.vx = D_801984F0[n - 1].vx;
@@ -778,13 +778,13 @@ void func_80050DC4(void) {
 
 typedef struct {
     u8 pad0[0x8];
-    s16 unk8;
+    s16 type;
     u8 padA[0x1E];
-    s32 unk28;
+    s32 size;
     u8 pad2C[0x24];
-    VECTOR unk50;
+    VECTOR posFx;
     u8 pad60[0xFA];
-    s16 unk15A;
+    s16 path;
     u8 pad15C[0x70];
     s16 unk1CC;
 } Unk80050DFC;
@@ -799,55 +799,55 @@ void func_80050DFC(void) {
     func_800689B0();
     func_80068B48();
     func_8003F57C();
-    if (D_800B5F4C <= 0) {
+    if (gLives <= 0) {
         gGameMode = 4;
         return;
     }
     if (gGameMode == 5) {
         D_800B653C = 1;
         if (gLoadedLevel == 0) {
-            p->unk15A = 0x38;
+            p->path = 0x38;
         } else {
-            p->unk15A = 1;
+            p->path = 1;
         }
         p->unk1CC = 0;
-        func_8003F9A0((Unk80040450 *)p);
+        placeOnPath((Unk80040450 *)p);
     } else {
         if (D_800B5D74 != 0) {
-            p->unk50.vx = D_8018CD94[(s16)gStageInfo[gStage].unk2].vx << 5;
-            p->unk50.vy = D_8018CD94[(s16)gStageInfo[gStage].unk2].vy << 5;
-            p->unk50.vz = D_8018CD94[(s16)gStageInfo[gStage].unk2].vz << 5;
+            p->posFx.vx = D_8018CD94[(s16)gStageInfo[gStage].unk2].vx << 5;
+            p->posFx.vy = D_8018CD94[(s16)gStageInfo[gStage].unk2].vy << 5;
+            p->posFx.vz = D_8018CD94[(s16)gStageInfo[gStage].unk2].vz << 5;
             D_800B653C = 2;
-            gPlayerCar->unk22 = 0x800;
-            func_8006B48C(0x16, &p->unk28);
+            gPlayerCar->rotY = 0x800;
+            getModelSize(0x16, &p->size);
         } else {
-            p->unk50.vx = D_801CA284.vx << 5;
-            p->unk50.vy = D_801CA284.vy << 5;
-            p->unk50.vz = D_801CA284.vz << 5;
-            gPlayerCar->unk22 = D_800B6134;
-            func_8006B48C(D_800B653C + 0x14, &p->unk28);
+            p->posFx.vx = D_801CA284.vx << 5;
+            p->posFx.vy = D_801CA284.vy << 5;
+            p->posFx.vz = D_801CA284.vz << 5;
+            gPlayerCar->rotY = D_800B6134;
+            getModelSize(D_800B653C + 0x14, &p->size);
         }
-        func_8002C234(D_800B653C, p);
+        initCar(D_800B653C, p);
     }
-    gPlayerCar->unk20 = 0;
-    gPlayerCar->unk24 = 0;
+    gPlayerCar->rotX = 0;
+    gPlayerCar->rotZ = 0;
     func_80050730();
     func_8006E2C4();
     if (D_800B5D74 == 0 && D_800B650C == 1) {
         gTaskPtrs1[9] = createTaskAfter(gTaskPtrs[0], func_80023694, 0xBC);
         gTaskPtrs1[0]->func = func_80023374;
-        func_8006B48C(D_800B653C + 0x14, &p->unk28);
-        func_8002C234(D_800B653C, p);
-        func_8002BFF4((Unk8002BFF4_Model *)D_801FAB78[p->unk8], (Unk8002BFF4_Model *)D_800B8730);
+        getModelSize(D_800B653C + 0x14, &p->size);
+        initCar(D_800B653C, p);
+        func_8002BFF4((Unk8002BFF4_Model *)D_801FAB78[p->type], (Unk8002BFF4_Model *)gPlayerModel);
         gTaskPtrs1[3]->func = func_8002C58C;
     } else {
-        gTaskPtrs1[3]->func = func_8002B5A8;
+        gTaskPtrs1[3]->func = carTask;
         D_800B650C--;
         gTaskPtrs1[0]->func = func_80023310;
         func_8005027C();
-        func_8006B48C(D_800B653C + 0x14, &p->unk28);
-        func_8002C234(D_800B653C, p);
-        func_8002BFF4((Unk8002BFF4_Model *)D_801FAB78[p->unk8], (Unk8002BFF4_Model *)D_800B8730);
+        getModelSize(D_800B653C + 0x14, &p->size);
+        initCar(D_800B653C, p);
+        func_8002BFF4((Unk8002BFF4_Model *)D_801FAB78[p->type], (Unk8002BFF4_Model *)gPlayerModel);
     }
     D_800B61DC = 0;
     D_800B5DFC = 4;
@@ -855,7 +855,7 @@ void func_80050DFC(void) {
 
 void func_8005119C(void) {
     if (gOptions->unk2 == 0) {
-        D_800B5F4C--;
+        gLives--;
     }
 }
 

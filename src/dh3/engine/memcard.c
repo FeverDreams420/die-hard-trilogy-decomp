@@ -35,7 +35,7 @@ void copyToPlayerSave(void) {
     } while (i-- != 0);
 }
 
-extern s16 D_800B5F4C;
+extern s16 gLives;
 extern s16 gStage;
 extern s32 gScore;
 extern u8 D_801985DA;
@@ -48,7 +48,7 @@ void copyToPlayerSave(void);
 
 void func_8006FC14(void) {
     copyToPlayerSave();
-    D_801985DB = D_800B5F4C;
+    D_801985DB = gLives;
     D_801985E0 = gScore;
     D_801985E2 = gScore >> 16;
     D_801985DC = gStage;

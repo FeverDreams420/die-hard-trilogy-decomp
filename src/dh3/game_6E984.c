@@ -21,9 +21,9 @@ extern s16 drawText(s32 x, s32 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
 void removeTasksByFlags(s16 mask);
 
 void func_8006E984(void) {
-    D_800B6454 = 0;
+    gTrafficCount = 0;
     D_800B5E84 = 0;
-    D_800B62A4 = 0;
+    gCitizenCount = 0;
     removeTasksByFlags(0x20);
     func_800555EC();
     initVoices();
@@ -467,14 +467,14 @@ s16 func_8006F7DC(s32 a, s32 b, s32 c) {
 extern s16 D_800B6304;
 
 void func_8006F8FC(char *text) {
-    if (D_800B571A != 0) {
+    if (gDebugView != 0) {
         drawText(160, D_800B6304, text, 0x400, 0x200, gColorWhite, gColorRed);
         D_800B6304 += 20;
     }
 }
 
 void func_8006F970(s32 value) {
-    if (D_800B571A != 0) {
+    if (gDebugView != 0) {
         drawNumber(160, D_800B6304, value, 0x400, 0x200, gColorWhite, gColorRed);
         D_800B6304 += 20;
     }

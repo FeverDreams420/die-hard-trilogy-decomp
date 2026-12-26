@@ -88,7 +88,7 @@ void func_8006E57C(void) {
 }
 
 void func_8006E590(void) {
-    D_800B571A = !D_800B571A;
+    gDebugView = !gDebugView;
 }
 
 void func_8006E5B0(void) {

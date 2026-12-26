@@ -73,12 +73,12 @@ void func_8006AB3C(void) {
     gRelPos.vx = d->unk80 - gCameraPos.vx;
     gRelPos.vy = d->unk84 - gCameraPos.vy;
     gRelPos.vz = d->unk88 - gCameraPos.vz;
-    if (D_800B605C < d->unk114[0] + 300) {
-        D_801FA648.vx = d->unk80;
-        D_801FA648.vy = d->unk84;
-        D_801FA648.vz = d->unk88;
+    if (gBlastRadius < d->unk114[0] + 300) {
+        gBlastPos.vx = d->unk80;
+        gBlastPos.vy = d->unk84;
+        gBlastPos.vz = d->unk88;
         D_800B66F4 = 2;
-        D_800B605C = d->unk114[0] + 300;
+        gBlastRadius = d->unk114[0] + 300;
     }
     ApplyMatrix(&gViewMatrix, &gRelPos, &gTempVec);
     SetRotMatrix(&gViewMatrix);
@@ -88,7 +88,7 @@ void func_8006AB3C(void) {
     d->unk84 += d->unk1DC;
     RotTransPers(&gZeroVec, (s32 *)center, &gGteP, &gGteFlag);
     if (gGteFlag & ~0x1FFF) {
-        D_800B605C = 0;
+        gBlastRadius = 0;
         PopMatrix();
         removeCurrentTask();
         return;
@@ -147,7 +147,7 @@ void func_8006AB3C(void) {
     PopMatrix();
     if (done) {
         removeCurrentTask();
-        D_800B605C = 0;
+        gBlastRadius = 0;
     }
 }
 

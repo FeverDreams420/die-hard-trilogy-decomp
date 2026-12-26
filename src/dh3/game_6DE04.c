@@ -112,8 +112,8 @@ void func_8006E128(void) {
         drawText(0xA0, y, D_80086F34, 0x800, 0x400, gColorRed, gColorDarkRed);
     } else {
     
-        if (D_800B5F4C >= 2) {
-            skipToDigit(getText(D_80091A90))[0] = D_800B5F4C + '0';
+        if (gLives >= 2) {
+            skipToDigit(getText(D_80091A90))[0] = gLives + '0';
             drawText(0xA0, y, getText(D_80091A90), 0x800, 0x400, gColorRed, gColorDarkRed);
         } else {
             drawText(0xA0, y, getText(D_80091A84), 0x800, 0x400, gColorRed, gColorDarkRed);

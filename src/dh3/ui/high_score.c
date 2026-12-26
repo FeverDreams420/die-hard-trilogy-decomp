@@ -89,11 +89,11 @@ void letterFallTask(void) {
         if (d->height >= 0) {
             return;
         }
-        gSoundReq.unk0 = 0x800;
-        gSoundReq.unk2 = 0;
-        gSoundReq.unk4 = 0x1000;
-        gSoundReq.unk6 = 0x807;
-        gSoundReq.unk8 = 0xF;
+        gSoundReq.pan = 0x800;
+        gSoundReq.pitchExtra = 0;
+        gSoundReq.volume = 0x1000;
+        gSoundReq.pitch = 0x807;
+        gSoundReq.sound = 0xF;
         playSound(&gSoundReq, 0);
         o->taken[d->letter] = 0;
     }

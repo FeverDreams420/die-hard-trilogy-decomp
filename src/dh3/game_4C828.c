@@ -26,8 +26,8 @@ extern char *getText(char *);
 extern s16 drawText(s32 x, s32 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
 void *getPackEntry(void *data, s16 i);
 s16 drawCharacter(VECTOR *v, SVECTOR *rot, int a, int b, void *obj);
-void func_8004DCC4(s32 arg);
-extern void func_8004DC84(s16 i, s32 v);
+void releaseMapObj(s32 arg);
+extern void setSpawnerObj(s16 i, s32 v);
 
 typedef struct {
     u8 pad0[0x1C];
@@ -171,16 +171,16 @@ void func_8004CE18(void) {
     v->pos.vx = gTempVec2.vx;
     v->pos.vy = gTempVec2.vy;
     v->pos.vz = gTempVec2.vz;
-    pl->unk50.vx = pl->pos.vx << 5;
-    pl->unk50.vy = pl->pos.vy << 5;
-    pl->unk50.vz = pl->pos.vz << 5;
-    tmp = v->unk8;
-    v->unk8 = pl->unk8;
-    pl->unk8 = tmp;
+    pl->posFx.vx = pl->pos.vx << 5;
+    pl->posFx.vy = pl->pos.vy << 5;
+    pl->posFx.vz = pl->pos.vz << 5;
+    tmp = v->type;
+    v->type = pl->type;
+    pl->type = tmp;
     gCurTask = gTaskPtrs1[3];
-    func_8006B48C(pl->unk8 + 0x14, pl->unk28);
-    func_8002C234(gPlayerCar->unk8, gPlayerCar);
-    func_8002BFF4(D_801FAB78[gPlayerCar->unk8], (void *)D_800B8730);
+    getModelSize(pl->type + 0x14, pl->unk28);
+    initCar(gPlayerCar->type, gPlayerCar);
+    func_8002BFF4(D_801FAB78[gPlayerCar->type], (void *)gPlayerModel);
     gCurTask = t;
 }
 
@@ -213,12 +213,12 @@ void func_8004CF74(void) {
     D_800B5DEC = 0;
     if (drawModelAt(D_801FAB78[p->unk8], &p->pos, &p->unk20)) {
         func_80021AFC(p);
-        func_800564EC(gDrawOtz, p);
+        collideWithCars(gDrawOtz, p);
     } else {
-        D_800B615C[p->unk128].unk6 = p->unk8 + 0x14;
-        D_800B615C[p->unk128].func = func_8004DB54;
-        func_8004DCC4(p->unk124);
-        gCurTask->func = func_80054D3C;
+        gSpawners[p->unk128].arg = p->unk8 + 0x14;
+        gSpawners[p->unk128].func = func_8004DB54;
+        releaseMapObj(p->unk124);
+        gCurTask->func = removeSelfTask;
     }
 }
 
@@ -259,21 +259,21 @@ void func_8004D07C(void) {
         func_80021AFC(p);
     }
     lerpVec32(&p->unk90, &p->unk80, p->unk194, &gPlayerCar->pos);
-    gPlayerCar->unk22 = stepAngleTowards((s16)gPlayerCar->unk22, p->unk22, gFrameStep << 6);
+    gPlayerCar->rotY = stepAngleTowards((s16)gPlayerCar->rotY, p->unk22, gFrameStep << 6);
     p->unk194 = stepTowards(p->unk194, 0x1000, (s16)lerp12(0, 60, p->unk194) * gFrameStep);
     if (p->unk194 == 0x1000) {
         if (id != 0xFF) {
             D_801FA450[id].unk0 = 0;
         }
         gTaskPtrs1[3]->func = gTaskPtrs1[3]->saved;
-        gPlayerCar->unk50.vx = gPlayerCar->pos.vx << 5;
-        gPlayerCar->unk50.vy = gPlayerCar->pos.vy << 5;
-        gPlayerCar->unk50.vz = gPlayerCar->pos.vz << 5;
+        gPlayerCar->posFx.vx = gPlayerCar->pos.vx << 5;
+        gPlayerCar->posFx.vy = gPlayerCar->pos.vy << 5;
+        gPlayerCar->posFx.vz = gPlayerCar->pos.vz << 5;
         gTaskPtrs1[0]->func = gTaskPtrs1[0]->saved;
         func_80050758();
         gPlayerCar->unk1AA = 0;
-        transformPoint32((SVECTOR *)&gPlayerCar->unk22, (SVECTOR *)&gZeroVec32, &v, (VECTOR *)&gPlayerCar->unkA4);
-        gPlayerCar->unk60 = 0x800;
+        transformPoint32((SVECTOR *)&gPlayerCar->rotY, (SVECTOR *)&gZeroVec32, &v, (VECTOR *)&gPlayerCar->velX);
+        gPlayerCar->speed = 0x800;
         gCurTask->func = func_8004CF74;
     }
 }
@@ -317,7 +317,7 @@ void func_8004D2D0(void) {
         func_80021AFC(p);
     }
     lerpVec32(&p->unk90, &p->unk80, p->unk194, &gPlayerCar->pos);
-    gPlayerCar->unk22 = stepAngleTowards((s16)gPlayerCar->unk22, p->unk22, gFrameStep << 6);
+    gPlayerCar->rotY = stepAngleTowards((s16)gPlayerCar->rotY, p->unk22, gFrameStep << 6);
     p->unk194 = stepTowards(p->unk194, 0x400, (s16)lerp12(0x50, 8, p->unk194 << 2) * gFrameStep);
     if (p->unk194 == 0x400) {
         func_80043560(gPlayerCar->pos.vx >> 9, gPlayerCar->pos.vz >> 9, 0, 0);
@@ -359,8 +359,8 @@ void func_8004D554(void) {
         func_80021AFC(p);
         func_8004CBB0(&p->pos);
     } else if ((s16)d > 0x1000) {
-        func_8004DCC4(p->unk124);
-        gCurTask->func = func_80054D3C;
+        releaseMapObj(p->unk124);
+        gCurTask->func = removeSelfTask;
         return;
     }
     if (distanceXZ32(&gPlayerCar->pos, &p->unk80) < 0x200) {
@@ -405,8 +405,8 @@ void func_8004D70C(void) {
     if (drawModelAt(D_801FAB78[p->unk8], &p->pos, &p->unk20)) {
         func_80021AFC(p);
     } else if ((s16)d > 0x1000) {
-        func_8004DCC4(p->unk124);
-        gCurTask->func = func_80054D3C;
+        releaseMapObj(p->unk124);
+        gCurTask->func = removeSelfTask;
         return;
     }
     if (distanceXZ32(&gPlayerCar->pos, &p->unk80) < 0x200) {
@@ -481,7 +481,7 @@ s16 k;
         p->unk90.vz = p->pos.vz;
         p->unk80.vx = p->pos.vx - 0x800;
         p->unk90.vx = p->pos.vx + 0x800;
-        func_8006B48C(p->unk8 + 20, p->unk28);
+        getModelSize(p->unk8 + 20, p->unk28);
         obj[4] = 0;
     }
 }
@@ -512,21 +512,21 @@ s16 e;
         p->unk24 = 0;
         p->unk124 = (s32)obj;
         p->unk128 = e;
-        func_8006B48C(p->unk8 + 20, p->unk28);
+        getModelSize(p->unk8 + 20, p->unk28);
         obj[4] = 0;
         func_80043560(x, z, 0, 0);
     }
 }
 
-void func_8004DC84(s16 i, s32 v) {
+void setSpawnerObj(s16 i, s32 v) {
     if (i != -1 && i >= -1 && i <= 0x1000) {
-        D_800B615C[i].unk4 = v;
+        gSpawners[i].obj = v;
     }
 }
 
 extern u8 *D_800B8530;
 
-void func_8004DCC4(s32 arg) {
+void releaseMapObj(s32 arg) {
     u8 *p = (u8 *)arg;
 
     if (p != NULL && ((u32)p & 3) == 0 && p >= D_800B8530 && p <= D_800B8530 + 0x38E00) {
@@ -546,10 +546,10 @@ void func_8004DD0C(s16 x, s16 z, void *arg) {
     if (D_800B61DC != 0) {
         return;
     }
-    while ((fn = D_800B615C[i].func) != NULL) {
-        if (D_800B615C[i].unk4 == cell) {
+    while ((fn = gSpawners[i].func) != NULL) {
+        if (gSpawners[i].obj == cell) {
             PushMatrix();
-            fn(x, z, arg, D_800B615C[i].unk6, i);
+            fn(x, z, arg, gSpawners[i].arg, i);
             PopMatrix();
         }
         i++;
@@ -570,11 +570,11 @@ void func_8004DE58(void) {
     gCurTask->func = func_8004FF54;
 }
 
-extern s16 D_800B648C;
+extern s16 gSpawnerCount;
 
 void func_800464FC();
 
-void func_8004DF04(type, id, sub, x, z)
+void addSpawner(type, id, sub, x, z)
 s16 type;
 s16 id;
 s16 sub;
@@ -585,19 +585,19 @@ s32 z;
 
     switch (type) {
     case 0:
-        D_800B615C[D_800B648C].unk6 = sub + (id << 8);
-        D_800B615C[D_800B648C].func = func_8005DB00;
-        D_800B648C++;
+        gSpawners[gSpawnerCount].arg = sub + (id << 8);
+        gSpawners[gSpawnerCount].func = func_8005DB00;
+        gSpawnerCount++;
         break;
     case 1:
-        D_800B615C[D_800B648C].unk6 = sub + (id << 8);
-        D_800B615C[D_800B648C].func = func_80058418;
-        D_800B648C++;
+        gSpawners[gSpawnerCount].arg = sub + (id << 8);
+        gSpawners[gSpawnerCount].func = func_80058418;
+        gSpawnerCount++;
         break;
     case 2:
-        D_800B615C[D_800B648C].unk6 = sub + (id << 8);
-        D_800B615C[D_800B648C].func = func_8003F254;
-        D_800B648C++;
+        gSpawners[gSpawnerCount].arg = sub + (id << 8);
+        gSpawners[gSpawnerCount].func = func_8003F254;
+        gSpawnerCount++;
         break;
     case 3:
         createPlainTask(func_8006B454, 4);
@@ -607,9 +607,9 @@ s32 z;
             createPlainTask(func_8006B464, 4);
             break;
         }
-        D_800B615C[D_800B648C].unk6 = sub;
-        D_800B615C[D_800B648C].func = func_80059DC0;
-        D_800B648C++;
+        gSpawners[gSpawnerCount].arg = sub;
+        gSpawners[gSpawnerCount].func = createBomb;
+        gSpawnerCount++;
         sub++;
         D_801984F0[sub].vx = (x & ~0x1FF) + 0x80;
         D_801984F0[sub].vz = (z & ~0x1FF) + 0x80;
@@ -623,17 +623,17 @@ s32 z;
             createPlainTask(func_8006B46C, 4);
             break;
         }
-        D_800B615C[D_800B648C].unk6 = sub;
-        D_800B615C[D_800B648C].func = func_8004D9A4;
-        D_800B648C++;
+        gSpawners[gSpawnerCount].arg = sub;
+        gSpawners[gSpawnerCount].func = func_8004D9A4;
+        gSpawnerCount++;
         D_801FA448[D_800B63EC].vx = x;
         D_801FA448[D_800B63EC++].vz = z;
         break;
     case 4:
     case 8:
-        D_800B615C[D_800B648C].unk6 = sub + (id << 8);
-        D_800B615C[D_800B648C].func = func_800464FC;
-        D_800B648C++;
+        gSpawners[gSpawnerCount].arg = sub + (id << 8);
+        gSpawners[gSpawnerCount].func = func_800464FC;
+        gSpawnerCount++;
         break;
     }
 }
@@ -693,7 +693,7 @@ void func_80044C38();
 void func_8005F694();
 void func_80046CFC();
 void func_8003EEE4();
-void func_800461D0();
+void createExitSign();
 
 void func_8004E1E4(void) {
     s32 *data = D_800B65AC;
@@ -719,7 +719,7 @@ void func_8004E1E4(void) {
     if (n > 0x6D6) {
         n = 0x6D6;
     }
-    D_800B648C = 0;
+    gSpawnerCount = 0;
     start = data;
     D_800B63EC = 0;
     D_800B6294 = 0;
@@ -736,7 +736,7 @@ void func_8004E1E4(void) {
     cell = 63;
     do {
         data = start;
-        D_801F82AC[cell] = D_800B648C;
+        D_801F82AC[cell] = gSpawnerCount;
         k = n;
         while (k--) {
             x = *data++;
@@ -749,9 +749,9 @@ void func_8004E1E4(void) {
             c = &((Unk8004E1E4_Cell *)gMapBlocks[idx].block)[((z >> 6) & 0x38)];
             c += ((x >> 9) & 7);
             c->unk4 = 0xFF;
-            D_800B615C[D_800B648C].unk4 = idx;
+            gSpawners[gSpawnerCount].obj = idx;
             if (type >= 10000) {
-                func_8004DF04(type / 1000 % 10, type / 100 % 10, type % 100, x, z);
+                addSpawner(type / 1000 % 10, type / 100 % 10, type % 100, x, z);
                 continue;
             }
             if (type < 100) {
@@ -774,87 +774,87 @@ void func_8004E1E4(void) {
                 }
             }
             if (type >= 200 && type < 300) {
-                D_800B615C[D_800B648C].unk6 = ((type - 200) << 8) + 0x400;
-                D_800B615C[D_800B648C].func = func_800464FC;
-                D_800B648C++;
+                gSpawners[gSpawnerCount].arg = ((type - 200) << 8) + 0x400;
+                gSpawners[gSpawnerCount].func = func_800464FC;
+                gSpawnerCount++;
             }
             if (type > 700 && type < 750) {
-                D_800B615C[D_800B648C].unk6 = type - 700;
-                D_800B615C[D_800B648C].func = func_800452A4;
-                D_800B648C++;
+                gSpawners[gSpawnerCount].arg = type - 700;
+                gSpawners[gSpawnerCount].func = func_800452A4;
+                gSpawnerCount++;
             }
             if (type >= 750 && type < 756) {
-                D_800B615C[D_800B648C].unk6 = type - 750;
-                D_800B615C[D_800B648C].func = func_80046084;
-                D_800B648C++;
+                gSpawners[gSpawnerCount].arg = type - 750;
+                gSpawners[gSpawnerCount].func = func_80046084;
+                gSpawnerCount++;
             }
             if (type == 756) {
-                D_800B615C[D_800B648C].func = func_80045CB4;
-                D_800B648C++;
+                gSpawners[gSpawnerCount].func = func_80045CB4;
+                gSpawnerCount++;
             }
             if (type == 800) {
-                D_800B615C[D_800B648C].func = func_8006A638;
-                D_800B648C++;
+                gSpawners[gSpawnerCount].func = func_8006A638;
+                gSpawnerCount++;
             }
             if (type > 800 && type < 900) {
-                D_800B615C[D_800B648C].unk6 = ((type - 800) << 8) + 3;
-                D_800B615C[D_800B648C].func = func_80046084;
-                D_800B648C++;
+                gSpawners[gSpawnerCount].arg = ((type - 800) << 8) + 3;
+                gSpawners[gSpawnerCount].func = func_80046084;
+                gSpawnerCount++;
             }
             if (type > 900 && type < 1000) {
-                D_800B615C[D_800B648C].unk6 = type - 900;
-                D_800B615C[D_800B648C].func = func_80041AE0;
-                D_800B648C++;
+                gSpawners[gSpawnerCount].arg = type - 900;
+                gSpawners[gSpawnerCount].func = func_80041AE0;
+                gSpawnerCount++;
             }
             if (type == 400) {
-                D_800B615C[D_800B648C].func = func_80042D10;
-                D_800B648C++;
+                gSpawners[gSpawnerCount].func = func_80042D10;
+                gSpawnerCount++;
             }
             if (type == 401) {
-                D_800B615C[D_800B648C].func = func_80044218;
-                D_800B648C++;
+                gSpawners[gSpawnerCount].func = func_80044218;
+                gSpawnerCount++;
             }
             if (type == 402) {
-                D_800B615C[D_800B648C].func = func_80043560;
-                D_800B648C++;
+                gSpawners[gSpawnerCount].func = func_80043560;
+                gSpawnerCount++;
             }
             if (type == 403) {
                 if (gOptions->unk1A != 0) {
-                    D_800B615C[D_800B648C].func = func_8003B40C;
-                    D_800B648C++;
+                    gSpawners[gSpawnerCount].func = func_8003B40C;
+                    gSpawnerCount++;
                 } else {
-                    D_800B615C[D_800B648C].func = func_80044C38;
-                    D_800B648C++;
+                    gSpawners[gSpawnerCount].func = func_80044C38;
+                    gSpawnerCount++;
                 }
             }
             if (type == 404) {
-                D_800B615C[D_800B648C].func = func_8005F694;
-                D_800B648C++;
+                gSpawners[gSpawnerCount].func = func_8005F694;
+                gSpawnerCount++;
             }
             if (type == 405) {
-                D_800B615C[D_800B648C].func = func_80046CFC;
-                D_800B648C++;
+                gSpawners[gSpawnerCount].func = func_80046CFC;
+                gSpawnerCount++;
             }
             if (type == 406) {
-                D_800B615C[D_800B648C].unk6 = 6;
-                D_800B615C[D_800B648C].func = func_80046084;
-                D_800B648C++;
+                gSpawners[gSpawnerCount].arg = 6;
+                gSpawners[gSpawnerCount].func = func_80046084;
+                gSpawnerCount++;
             }
             if (type >= 500 && type < 599) {
-                D_800B615C[D_800B648C].unk6 = type - 500;
-                D_800B615C[D_800B648C].func = func_8003EEE4;
-                D_800B648C++;
-                D_800B615C[D_800B648C].unk6 = ((type - 500) << 8) + 0x12;
-                D_800B615C[D_800B648C].func = func_8005DB00;
-                D_800B648C++;
+                gSpawners[gSpawnerCount].arg = type - 500;
+                gSpawners[gSpawnerCount].func = func_8003EEE4;
+                gSpawnerCount++;
+                gSpawners[gSpawnerCount].arg = ((type - 500) << 8) + 0x12;
+                gSpawners[gSpawnerCount].func = func_8005DB00;
+                gSpawnerCount++;
             }
             if (type >= 600 && type < 699) {
-                D_800B615C[D_800B648C].unk6 = type - 500;
-                D_800B615C[D_800B648C].func = func_8003EEE4;
-                D_800B648C++;
-                D_800B615C[D_800B648C].unk6 = ((type - 500) << 8) + 0x11;
-                D_800B615C[D_800B648C].func = func_8005DB00;
-                D_800B648C++;
+                gSpawners[gSpawnerCount].arg = type - 500;
+                gSpawners[gSpawnerCount].func = func_8003EEE4;
+                gSpawnerCount++;
+                gSpawners[gSpawnerCount].arg = ((type - 500) << 8) + 0x11;
+                gSpawners[gSpawnerCount].func = func_8005DB00;
+                gSpawnerCount++;
             }
             if (type >= 2000 && type < 2900) {
                 type -= 2000;
@@ -891,15 +891,15 @@ void func_8004E1E4(void) {
                     obj->unk8C++;
                 }
                 if (type >= 4000 && type < 4004) {
-                    D_800B615C[D_800B648C].unk6 = type - 4000;
-                    D_800B615C[D_800B648C].func = func_800461D0;
-                    D_800B648C++;
+                    gSpawners[gSpawnerCount].arg = type - 4000;
+                    gSpawners[gSpawnerCount].func = createExitSign;
+                    gSpawnerCount++;
                     D_800B86D0[type - 4000].vx = x;
                     D_800B86D0[type - 4000].vz = z;
                 }
             }
         }
-        D_800B615C[D_800B648C].func = NULL;
-        D_800B648C++;
+        gSpawners[gSpawnerCount].func = NULL;
+        gSpawnerCount++;
     } while (cell--);
 }

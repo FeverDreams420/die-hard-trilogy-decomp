@@ -22,7 +22,7 @@ void func_8003A130(void) {
     } else {
         gStage = p->maps[p->currentPlayer][0x18];
     }
-    gLevel = gStageInfo[gStage].unk0;
+    gLevel = gStageInfo[gStage].level;
 }
 
 typedef struct {

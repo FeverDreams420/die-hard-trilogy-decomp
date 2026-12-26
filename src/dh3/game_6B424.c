@@ -53,13 +53,13 @@ void func_8006B46C(void) {
 void func_8006B474(void) {
 }
 
-void func_8006B47C(void) {
+void missingModelTask(void) {
 }
 
 void func_8006B484(void) {
 }
 
-void func_8006B48C(s16 id, s32 *box) {
+void getModelSize(s16 id, s32 *box) {
     u8 *m = (u8 *)gModels[id];
     Unk8005D3DC *q;
     SVECTOR *v;
@@ -67,7 +67,7 @@ void func_8006B48C(s16 id, s32 *box) {
 
     if (m == NULL) {
         gTaskArgs[0] = id;
-        createPlainTask(func_8006B47C, 0);
+        createPlainTask(missingModelTask, 0);
         return;
     }
     box[0] = 0;
@@ -146,7 +146,7 @@ typedef struct {
     SVECTOR rot;
 } Unk8006B670_Parent;
 
-extern s16 D_800B605C;
+extern s16 gBlastRadius;
 extern s16 D_800B61DC;
 extern s16 D_800B66F4;
 extern s32 gOtz;
@@ -169,9 +169,9 @@ void func_8006B670(void) {
     s32 z;
 
     if (D_800B61DC != 0) {
-        D_800B605C = 0;
-        D_801FA648.vx = 0;
-        D_801FA648.vz = 0;
+        gBlastRadius = 0;
+        gBlastPos.vx = 0;
+        gBlastPos.vz = 0;
         removeCurrentTask();
         return;
     }
@@ -186,10 +186,10 @@ void func_8006B670(void) {
     }
     if (p->stop == 0) {
         q = (Unk8006B670_Parent *)p->parent->vals;
-        D_801FA648.vx = q->pos.vx;
-        D_801FA648.vy = q->pos.vy;
-        D_801FA648.vz = q->pos.vz;
-        D_800B605C = 0x400;
+        gBlastPos.vx = q->pos.vx;
+        gBlastPos.vy = q->pos.vy;
+        gBlastPos.vz = q->pos.vz;
+        gBlastRadius = 0x400;
         D_800B66F4 = 2;
     }
     i = 2;

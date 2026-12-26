@@ -164,17 +164,17 @@ void drawFlatMeshAt(Unk8005F7EC_Prim *p, s16 x, s16 y, s16 z, SVECTOR *rot, u8 *
 }
 
 void func_8005FFCC(void *p) {
-    func_80067394(p, 2);
+    playCrashSound(p, 2);
     playSoundAtPos(0x10, p);
     playSoundAtPos(0x10, p);
     func_80068500(0x11);
-    gSoundReq.unk0 = 0x400;
-    gSoundReq.unk2 = 0;
-    gSoundReq.unk4 = 0xFFF;
-    gSoundReq.unk6 = 0x100;
-    gSoundReq.unk8 = 0x10;
+    gSoundReq.pan = 0x400;
+    gSoundReq.pitchExtra = 0;
+    gSoundReq.volume = 0xFFF;
+    gSoundReq.pitch = 0x100;
+    gSoundReq.sound = 0x10;
     playSound(&gSoundReq, 0);
-    gSoundReq.unk0 = 0xC00;
-    gSoundReq.unk6 = 200;
+    gSoundReq.pan = 0xC00;
+    gSoundReq.pitch = 200;
     playSound(&gSoundReq, 0);
 }

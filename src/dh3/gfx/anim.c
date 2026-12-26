@@ -28,7 +28,7 @@ typedef struct {
 
 void func_80047CAC(void) {
     ((Unk80047CAC *)gCurTask->vals)->unkA0 = 0;
-    gCurTask->func = func_800472C4;
+    gCurTask->func = drawRadar;
 }
 
 typedef struct {

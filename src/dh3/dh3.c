@@ -46,7 +46,7 @@ extern s16 D_800B5D84;
 extern s16 gFrameIndex;
 extern s16 D_800B631C;
 extern s16 D_800B5DFC;
-extern Unk800B615C *D_800B615C;
+extern Unk800B615C *gSpawners;
 extern s16 gJointsReady;
 extern s16 D_800B5F04;
 extern s16 gSoundsLoaded;
@@ -81,7 +81,7 @@ void func_8001E470(void) {
     D_800B631C = 0;
     D_800B5DFC = 0;
     gGameMode = 2;
-    D_800B615C = (Unk800B615C *)0x80013000;
+    gSpawners = (Unk800B615C *)0x80013000;
     gJointsReady = 0;
     D_800B5F04 = 0;
     gSoundsLoaded = 0;
@@ -357,7 +357,7 @@ s16 func_8001EECC(s16 id, Unk8001EECC *p, s16 i) {
             } else {
                 p->rot.vy = stepAngleTowards(p->rot.vy, dist + turn, 0x80);
             }
-            func_80067394(&p->pos, *(s16 *)&p->padA[4]);
+            playCrashSound(&p->pos, *(s16 *)&p->padA[4]);
             return -1;
         }
     }
@@ -1027,7 +1027,7 @@ s16 drawModelAt(void *a, VECTOR *pos, s16 *rot) {
     s32 dz;
 
     if (a == NULL) {
-        func_8006B47C();
+        missingModelTask();
         gDrawOtz = -1;
         return 0;
     }
@@ -1564,10 +1564,10 @@ void func_8002276C(void) {
     VECTOR b;
     Unk8002276C *p = (Unk8002276C *)gTaskPtrs1[0]->vals;
 
-    p->rot.vy = gPlayerCar->unk22 + 0x800;
+    p->rot.vy = gPlayerCar->rotY + 0x800;
     p->rot.vx = 0;
     p->rot.vz = 0;
-    n = gPlayerCar->unkA4 + gPlayerCar->unkA8;
+    n = gPlayerCar->velX + gPlayerCar->velZ;
     gTempPos.vx = 0;
     v.vz = (abs(n) >> 5) * 130;
     gTempPos.vy = *(s16 *)((u8 *)gPlayerCar + 0x1E2);
@@ -1606,7 +1606,7 @@ void func_800229C4(Unk800229C4 *v, Unk800B659C *t) {
 
     D_800B54FC.vz = -(gPlayerCar->unk30 >> 12) - 600;
     D_800B54FC.vy = (gPlayerCar->unk2C >> 12) + 100;
-    v->aim.vy -= ((s16)((v->aim.vy - t->unk22) << 4) >> 4) / 8;
+    v->aim.vy -= ((s16)((v->aim.vy - t->rotY) << 4) >> 4) / 8;
     transformPoint32(&v->aim, &D_800B54FC, &t->pos, &v->pos);
     t->pos.vy += 200;
     if (func_80022B38(&v->pos, &t->pos)) {
@@ -1652,14 +1652,14 @@ s16 func_80022B38(VECTOR *a, VECTOR *b) {
 
 typedef struct {
     u8 pad0[8];
-    s16 unk8;
+    s16 type;
     u8 padA[6];
     VECTOR pos;
     SVECTOR rot;
     u8 pad28[8];
-    s32 unk30;
+    s32 sizeZ;
     u8 pad34[0x78];
-    SVECTOR unkAC;
+    SVECTOR tilt;
     u8 padB4[0xE2];
     s16 unk196;
 } Unk80022C50_T;
@@ -1686,7 +1686,7 @@ void scoreTask(void);
 void func_80022C50(void) {
     Unk80022C50_T *t = (Unk80022C50_T *)((struct Task *)D_801F80E4)->vals;
     Unk80022C50 *v = (Unk80022C50 *)gCurTask->vals;
-    Unk80092480 *row = &gCarStats[t->unk8];
+    Unk80092480 *row = &gCarStats[t->type];
     SVECTOR a = { 0, 0, -1400, 0 };
     SVECTOR b;
     SVECTOR c;
@@ -1707,7 +1707,7 @@ void func_80022C50(void) {
         gCameraPos.vz = t->pos.vz;
         gCameraRot.vx = -0x400;
         gCameraRot.vz = 0;
-        gCameraRot.vy = -gPlayerCar->unk22;
+        gCameraRot.vy = -gPlayerCar->rotY;
         updateViewMatrix();
         func_8001F9C0();
         return;
@@ -1749,10 +1749,10 @@ void func_80022C50(void) {
         D_800B60A4 = v->rot.vy;
     } else if (gOptions->unk0 == 8) {
         ang = v->unk7C - 0x800;
-        ang -= gPlayerCar->unk22;
+        ang -= gPlayerCar->rotY;
         ang = (s16)(ang << 4) >> 4;
         if (ABS(ang) > 0x200) {
-            v->unk7C = gPlayerCar->unk22 + 0x800;
+            v->unk7C = gPlayerCar->rotY + 0x800;
         }
         if ((s16)((v->unk78 - v->unk7C) << 4) >> 4 > 0) {
             v->unk7A -= 2;
@@ -1776,15 +1776,15 @@ void func_80022C50(void) {
     } else if (gOptions->unk0 == 5) {
         t->unk196 = 0;
         d.vx = 0;
-        d.vz = (t->unk30 >> 12) - 300;
+        d.vz = (t->sizeZ >> 12) - 300;
         if (gLoadedLevel == 12) {
             d.vy = 300;
         } else {
             d.vy = row->unk56;
         }
-        transformPoint32(&t->unkAC, &d, &t->pos, &v->pos);
-        v->rot.vz = -t->unkAC.vz;
-        v->rot.vx = -t->unkAC.vx;
+        transformPoint32(&t->tilt, &d, &t->pos, &v->pos);
+        v->rot.vz = -t->tilt.vz;
+        v->rot.vx = -t->tilt.vx;
         D_800B60A4 = v->rot.vy = -t->rot.vy;
     }
     gCameraPos.vx = v->pos.vx;
@@ -2020,13 +2020,13 @@ void func_80023694(void) {
     p->unkA4 = 0;
     p->unk28 = 0x12C000;
     p->unk30 = 0x2BC000;
-    gSoundReq.unk0 = 0;
-    gSoundReq.unk2 = 0;
-    gSoundReq.unk4 = 0;
+    gSoundReq.pan = 0;
+    gSoundReq.pitchExtra = 0;
+    gSoundReq.volume = 0;
     gSoundReq.unk12 = 0x3FFF;
-    gSoundReq.unk6 = 0x1000;
+    gSoundReq.pitch = 0x1000;
     gSoundReq.unk16 = 0;
-    gSoundReq.unk8 = 0x29;
+    gSoundReq.sound = 0x29;
     p->unkBA = playSound(&gSoundReq, func_8006738C);
     gTaskPtrs1[9] = gCurTask;
     gCurTask->func = func_8002391C;
@@ -2068,7 +2068,7 @@ void func_8002391C(void) {
     pos.vx = (gSinTable[p->unk98.vy] + p->unk68.vx) >> 8;
     pos.vy = (gSinTable[p->unk98.vz] + p->unk68.vy) >> 8;
     pos.vz = (gSinTable[p->unk98.vx] + p->unk68.vz) >> 8;
-    func_80066730(&pos, gTempPos.vy, p->unkBA);
+    setVoicePos(&pos, gTempPos.vy, p->unkBA);
     if (!(D_800B56AC & 0xF)) {
         D_800B5DE4 = 2;
     } else {
@@ -2164,7 +2164,7 @@ void func_8002391C(void) {
 
 void func_80024088(void) {
     gTaskPtrs1[0]->func = func_80023310;
-    gTaskPtrs1[3]->func = func_8002B5A8;
+    gTaskPtrs1[3]->func = carTask;
     gPlayerCar->unk1AA = 0;
     if (D_800B5D74 == 0) {
         D_800B650C--;
@@ -2538,7 +2538,7 @@ typedef struct {
 
 extern FrameBuf gFrameBuffers[2];
 
-extern s16 D_800B571A;
+extern s16 gDebugView;
 extern s16 D_800B662C;
 extern s16 D_800B6304;
 extern s16 D_800B6184;
@@ -2573,7 +2573,7 @@ void func_80024B5C(void) {
     D_800B662C = 32;
     D_800B6304 = 50;
     D_800B6184 = 50;
-    if (D_800B571A != 0 && (gMaskStart & *(volatile s32 *)&D_800B6500) && gScoreScreenOn == 0) {
+    if (gDebugView != 0 && (gMaskStart & *(volatile s32 *)&D_800B6500) && gScoreScreenOn == 0) {
         func_80053A3C();
     }
     DrawSync(0);
@@ -2732,7 +2732,7 @@ INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B576C);
 
 extern RECT D_800B5568;
 extern s16 D_800B66F4;
-extern s16 D_800B605C;
+extern s16 gBlastRadius;
 extern u16 gMaskL1;
 extern u16 gMaskDown;
 extern s16 D_800B63D4;
@@ -2751,7 +2751,7 @@ void func_80025158(void) {
     RECT r = D_800B5568;
 
     if (D_800B66F4 != 0 && --D_800B66F4 == 0) {
-        D_800B605C = 0;
+        gBlastRadius = 0;
     }
     updateCdAudio();
     if (gGameMode == 9) {
@@ -2852,7 +2852,7 @@ void func_80025460(void) {
     gTaskPtrs1[11] = createPlainTask(func_80055654, 0x124);
     runTask(gTaskPtrs1[11]);
     gTaskArgs[0] = 0;
-    gTaskPtrs1[3] = gTaskPtrs1[13] = gTaskPtrs1[14] = createPlainTask(func_8002C118, 0x218);
+    gTaskPtrs1[3] = gTaskPtrs1[13] = gTaskPtrs1[14] = createPlainTask(initPlayerCar, 0x218);
     gTaskArgs[0] = 0;
     gTaskPtrs1[0] = gTaskPtrs1[15] = gTaskPtrs1[16] = createPlainTask(func_80023310, 0x98);
     ((Unk80025460 *)gTaskPtrs1[3]->vals)->unk15A = 0x38;
@@ -3083,7 +3083,7 @@ void initPrimBuffers(void) {
     D_800B5DB4 = 0;
     buildDepthClutTable();
     initRawFT4Bufs();
-    D_800B605C = 0;
+    gBlastRadius = 0;
     D_800B6484 = 0;
     D_800B63C4 = 0;
     gFrameCount = 1;
@@ -3224,169 +3224,169 @@ typedef struct {
     u8 pad0[0xE];
     s16 unkE;
     VECTOR pos;
-    s16 unk20;
-    s16 unk22;
+    s16 rotX;
+    s16 rotY;
     u8 pad24[0x2C];
-    VECTOR unk50;
-    s16 unk60;
+    VECTOR posFx;
+    s16 speed;
     s16 pad62;
-    VECTOR unk64[4];
-    s16 unkA4;
+    VECTOR corners[4];
+    s16 velX;
     s16 padA6;
-    s16 unkA8;
+    s16 velZ;
     u8 padAA[0xA];
-    VECTOR unkB4[6];
+    VECTOR prevCorners[6];
     s16 pad114[2];
-    s16 unk118;
+    s16 spin;
     u8 pad11A[0x9A];
-    VECTOR unk1B4;
+    VECTOR prevPosFx;
     u8 pad1C4[0x18];
     s16 unk1DC;
 } Unk80026908;
 
-extern s16 D_800B60FC;
+extern s16 gWallBounce;
 
 s32 func_80026790(Unk80026908 *p, s16 i) {
-    s16 v = ((u8)p->unk64[i].vz + 0x10) << 6;
+    s16 v = ((u8)p->corners[i].vz + 0x10) << 6;
     s32 d;
     s16 s;
 
     if (v < 0x2000) {
-        p->unk64[i].vz = p->unkB4[i].vz;
-        p->unk50.vz = p->unk1B4.vz - v;
-        p->unk64[i].vz -= v;
+        p->corners[i].vz = p->prevCorners[i].vz;
+        p->posFx.vz = p->prevPosFx.vz - v;
+        p->corners[i].vz -= v;
     }
     if (p == (Unk80026908 *)gPlayerCar) {
         D_800B64E4 = -1;
         D_800B61EC = 2;
         func_8006772C();
     }
-    func_80067394(&p->pos, p->unkE);
-    d = func_80026780(p->unk22, 0);
+    playCrashSound(&p->pos, p->unkE);
+    d = func_80026780(p->rotY, 0);
     if (i == 1 || i == 2) {
-        p->unkA8 = 0;
-        p->unk60 = 0;
+        p->velZ = 0;
+        p->speed = 0;
         return;
     }
     s = (s16)d < 0 ? -1 : 1;
     if (p->unk1DC) {
-        p->unk60 = 0;
-        p->unk22 += (s16)(s * 2) * 64;
+        p->speed = 0;
+        p->rotY += (s16)(s * 2) * 64;
     } else {
         s32 t = s;
 
-        if (p->unkA8 >= -D_800B60FC) {
-            p->unkA8 = -D_800B60FC;
+        if (p->velZ >= -gWallBounce) {
+            p->velZ = -gWallBounce;
         }
-        p->unk118 = (s16)(t * 2) * 32;
-        p->unk22 += (s16)(t * 2) * 64;
+        p->spin = (s16)(t * 2) * 32;
+        p->rotY += (s16)(t * 2) * 64;
     }
     p->unk1DC = 10;
 }
 
 s32 func_80026908(Unk80026908 *p, s16 i) {
-    s16 v = ((u8)p->unk64[i].vx + 0x10) << 6;
+    s16 v = ((u8)p->corners[i].vx + 0x10) << 6;
     s32 d;
     s16 s;
 
     if (v < 0x2000) {
-        p->unk64[i].vx = p->unkB4[i].vx;
-        p->unk50.vx = p->unk1B4.vx - v;
-        p->unk64[i].vx -= v;
+        p->corners[i].vx = p->prevCorners[i].vx;
+        p->posFx.vx = p->prevPosFx.vx - v;
+        p->corners[i].vx -= v;
     }
     if (p == (Unk80026908 *)gPlayerCar) {
         D_800B64E4 = -1;
         D_800B61EC = 2;
         func_8006772C();
     }
-    func_80067394(&p->pos, p->unkE);
-    d = func_80026780(p->unk22, 0xC00);
+    playCrashSound(&p->pos, p->unkE);
+    d = func_80026780(p->rotY, 0xC00);
     if (i == 1 || i == 2) {
-        p->unkA4 = 0;
-        p->unk60 = 0;
+        p->velX = 0;
+        p->speed = 0;
         return;
     }
     s = (s16)d < 0 ? -1 : 1;
     if (p->unk1DC) {
-        p->unk60 = 0;
-        p->unk22 += (s16)(s * 2) * 64;
+        p->speed = 0;
+        p->rotY += (s16)(s * 2) * 64;
     } else {
-        p->unk118 = (s16)(s * 2) * 32;
-        p->unk22 += (s16)(s * 2) * 64;
-        if (p->unkA4 >= -D_800B60FC) {
-            p->unkA4 = -D_800B60FC;
+        p->spin = (s16)(s * 2) * 32;
+        p->rotY += (s16)(s * 2) * 64;
+        if (p->velX >= -gWallBounce) {
+            p->velX = -gWallBounce;
         }
     }
     p->unk1DC = 10;
 }
 
 s32 func_80026A74(Unk80026908 *p, s16 i) {
-    s16 v = (0x10F - (u8)p->unk64[i].vz) << 6;
+    s16 v = (0x10F - (u8)p->corners[i].vz) << 6;
     s32 d;
     s16 s;
 
     if (v < 0x2000) {
-        p->unk64[i].vz = p->unkB4[i].vz;
-        p->unk50.vz = p->unk1B4.vz + v;
-        p->unk64[i].vz += v;
+        p->corners[i].vz = p->prevCorners[i].vz;
+        p->posFx.vz = p->prevPosFx.vz + v;
+        p->corners[i].vz += v;
     }
     if (p == (Unk80026908 *)gPlayerCar) {
         D_800B64E4 = -1;
         D_800B61EC = 2;
         func_8006772C();
     }
-    func_80067394(&p->pos, p->unkE);
-    d = func_80026780(p->unk22, 0x800);
+    playCrashSound(&p->pos, p->unkE);
+    d = func_80026780(p->rotY, 0x800);
     if (i == 1 || i == 2) {
-        p->unkA8 = 0;
-        p->unk60 = 0;
+        p->velZ = 0;
+        p->speed = 0;
         return;
     }
     s = (s16)d < 0 ? -1 : 1;
     if (p->unk1DC) {
-        p->unk60 = 0;
-        p->unk22 += (s16)(s * 2) * 64;
+        p->speed = 0;
+        p->rotY += (s16)(s * 2) * 64;
     } else {
-        p->unk118 = (s16)(s * 2) * 32;
-        p->unk22 += (s16)(s * 2) * 64;
-        if (p->unkA8 < D_800B60FC) {
-            p->unkA8 = D_800B60FC;
+        p->spin = (s16)(s * 2) * 32;
+        p->rotY += (s16)(s * 2) * 64;
+        if (p->velZ < gWallBounce) {
+            p->velZ = gWallBounce;
         }
     }
     p->unk1DC = 10;
 }
 
 s32 func_80026BDC(Unk80026908 *p, s16 i) {
-    s16 v = (0x110 - (u8)p->unk64[i].vx) << 6;
+    s16 v = (0x110 - (u8)p->corners[i].vx) << 6;
     s32 d;
     s16 s;
 
     if (v < 0x2000) {
-        p->unk64[i].vx = p->unkB4[i].vx;
-        p->unk50.vx = p->unk1B4.vx + v;
-        p->unk64[i].vx += v;
+        p->corners[i].vx = p->prevCorners[i].vx;
+        p->posFx.vx = p->prevPosFx.vx + v;
+        p->corners[i].vx += v;
     }
     if (p == (Unk80026908 *)gPlayerCar) {
         D_800B64E4 = -1;
         D_800B61EC = 2;
         func_8006772C();
     }
-    func_80067394(&p->pos, p->unkE);
-    d = func_80026780(p->unk22, 0x400);
+    playCrashSound(&p->pos, p->unkE);
+    d = func_80026780(p->rotY, 0x400);
     if (i == 1 || i == 2) {
-        p->unkA4 = 0;
-        p->unk60 = 0;
+        p->velX = 0;
+        p->speed = 0;
         return;
     }
     s = (s16)d < 0 ? -1 : 1;
     if (p->unk1DC) {
-        p->unk60 = 0;
-        p->unk22 += (s16)(s * 2) * 64;
+        p->speed = 0;
+        p->rotY += (s16)(s * 2) * 64;
     } else {
-        p->unk118 = (s16)(s * 2) * 32;
-        p->unk22 += (s16)(s * 2) * 64;
-        if (p->unkA4 < D_800B60FC) {
-            p->unkA4 = D_800B60FC;
+        p->spin = (s16)(s * 2) * 32;
+        p->rotY += (s16)(s * 2) * 64;
+        if (p->velX < gWallBounce) {
+            p->velX = gWallBounce;
         }
     }
     p->unk1DC = 10;
@@ -3397,11 +3397,11 @@ typedef struct {
     u8 pad20[0x44];
 } Unk80026D44_Stats;
 
-extern s16 D_800B60FC;
+extern s16 gWallBounce;
 
-void func_80026D44(Unk80026D44 *p) {
+void collideCarWalls(Unk80026D44 *p) {
     s16 wall[4];
-    Unk80026D44_Stats *c = (Unk80026D44_Stats *)&gCarStats[p->unk8];
+    Unk80026D44_Stats *c = (Unk80026D44_Stats *)&gCarStats[p->type];
     s16 n = 0;
     s16 again = -1;
     s16 moved = 0;
@@ -3411,9 +3411,9 @@ void func_80026D44(Unk80026D44 *p) {
     u16 b;
 
     if (gLoadedLevel != 12) {
-        D_800B60FC = 0x200;
+        gWallBounce = 0x200;
     } else {
-        D_800B60FC = 0;
+        gWallBounce = 0;
     }
     i = 3;
     do {
@@ -3421,25 +3421,25 @@ void func_80026D44(Unk80026D44 *p) {
     } while (i--);
     while (again && n++ < 8) {
         again = 0;
-        p->pos.vx = p->unk50.vx >> 5;
-        p->pos.vy = p->unk50.vy >> 5;
-        p->pos.vz = p->unk50.vz >> 5;
+        p->pos.vx = p->posFx.vx >> 5;
+        p->pos.vy = p->posFx.vy >> 5;
+        p->pos.vz = p->posFx.vz >> 5;
         i = 4;
         while (i-- && !again) {
-            transformPoint32(&p->rot, &c->v[i], &p->pos, &p->unk64[i]);
+            transformPoint32(&p->rot, &c->v[i], &p->pos, &p->corners[i]);
             hit = 0;
-            if ((p->unkB4[i].vx ^ p->unk64[i].vx) & 0x100) {
-                if (absInt(p->unkB4[i].vy - (s16)getGroundHeight(&p->unkB4[i])) < 0x200) {
-                    a = (gMapBlocks[((p->unkB4[i].vx >> 12) & 0x3F) + ((p->unkB4[i].vz >> 6) & 0x1FC0)].block->cells + (((u32)(p->unkB4[i].vx & 0xFFF) >> 8) + ((p->unkB4[i].vz & 0xFFF) >> 8) * 16))->unk8;
+            if ((p->prevCorners[i].vx ^ p->corners[i].vx) & 0x100) {
+                if (absInt(p->prevCorners[i].vy - (s16)getGroundHeight(&p->prevCorners[i])) < 0x200) {
+                    a = (gMapBlocks[((p->prevCorners[i].vx >> 12) & 0x3F) + ((p->prevCorners[i].vz >> 6) & 0x1FC0)].block->cells + (((u32)(p->prevCorners[i].vx & 0xFFF) >> 8) + ((p->prevCorners[i].vz & 0xFFF) >> 8) * 16))->unk8;
                 } else {
                     a = 0;
                 }
-                if (absInt(p->unk64[i].vy - (s16)getGroundHeight(&p->unk64[i])) < 0x200) {
-                    b = (gMapBlocks[((p->unk64[i].vx >> 12) & 0x3F) + ((p->unk64[i].vz >> 6) & 0x1FC0)].block->cells + (((u32)(p->unk64[i].vx & 0xFFF) >> 8) + ((p->unk64[i].vz & 0xFFF) >> 8) * 16))->unk8;
+                if (absInt(p->corners[i].vy - (s16)getGroundHeight(&p->corners[i])) < 0x200) {
+                    b = (gMapBlocks[((p->corners[i].vx >> 12) & 0x3F) + ((p->corners[i].vz >> 6) & 0x1FC0)].block->cells + (((u32)(p->corners[i].vx & 0xFFF) >> 8) + ((p->corners[i].vz & 0xFFF) >> 8) * 16))->unk8;
                 } else {
                     b = 0;
                 }
-                if (p->unk64[i].vx > p->unkB4[i].vx) {
+                if (p->corners[i].vx > p->prevCorners[i].vx) {
                     if ((a & 0x20) || (b & 0x80)) {
                         func_80026908((Unk80026908 *)p, i);
                         again = -1;
@@ -3455,18 +3455,18 @@ void func_80026D44(Unk80026D44 *p) {
                     }
                 }
             }
-            if ((p->unkB4[i].vz ^ p->unk64[i].vz) & 0x100) {
-                if (absInt(p->unkB4[i].vy - (s16)getGroundHeight(&p->unkB4[i])) < 0x200) {
-                    a = (gMapBlocks[((p->unkB4[i].vx >> 12) & 0x3F) + ((p->unkB4[i].vz >> 6) & 0x1FC0)].block->cells + (((u32)(p->unkB4[i].vx & 0xFFF) >> 8) + ((p->unkB4[i].vz & 0xFFF) >> 8) * 16))->unk8;
+            if ((p->prevCorners[i].vz ^ p->corners[i].vz) & 0x100) {
+                if (absInt(p->prevCorners[i].vy - (s16)getGroundHeight(&p->prevCorners[i])) < 0x200) {
+                    a = (gMapBlocks[((p->prevCorners[i].vx >> 12) & 0x3F) + ((p->prevCorners[i].vz >> 6) & 0x1FC0)].block->cells + (((u32)(p->prevCorners[i].vx & 0xFFF) >> 8) + ((p->prevCorners[i].vz & 0xFFF) >> 8) * 16))->unk8;
                 } else {
                     a = 0;
                 }
-                if (absInt(p->unk64[i].vy - (s16)getGroundHeight(&p->unk64[i])) < 0x200) {
-                    b = (gMapBlocks[((p->unk64[i].vx >> 12) & 0x3F) + ((p->unk64[i].vz >> 6) & 0x1FC0)].block->cells + (((u32)(p->unk64[i].vx & 0xFFF) >> 8) + ((p->unk64[i].vz & 0xFFF) >> 8) * 16))->unk8;
+                if (absInt(p->corners[i].vy - (s16)getGroundHeight(&p->corners[i])) < 0x200) {
+                    b = (gMapBlocks[((p->corners[i].vx >> 12) & 0x3F) + ((p->corners[i].vz >> 6) & 0x1FC0)].block->cells + (((u32)(p->corners[i].vx & 0xFFF) >> 8) + ((p->corners[i].vz & 0xFFF) >> 8) * 16))->unk8;
                 } else {
                     b = 0;
                 }
-                if ((p->unkB4[i].vz ^ p->unk64[i].vz) & 0x100) {
+                if ((p->prevCorners[i].vz ^ p->corners[i].vz) & 0x100) {
                     if ((a & 0x40) || (b & 0x10)) {
                         func_80026790((Unk80026908 *)p, i);
                         again = -1;
@@ -3497,9 +3497,9 @@ void func_80026D44(Unk80026D44 *p) {
 
 typedef struct {
     u8 pad0[0x22];
-    s16 unk22;
+    s16 rotY;
     u8 pad24[0x2C];
-    Unk800272A0Pos unk50;
+    Unk800272A0Pos posFx;
     u8 pad5C[0x1A8];
     Unk800272A0Pos unk204;
     u8 pad210[4];
@@ -3508,10 +3508,10 @@ typedef struct {
 
 void func_800272A0(Unk800272A0 *p) {
     if (p == (Unk800272A0 *)gPlayerCar) {
-        p->unk50.x = p->unk204.x;
-        p->unk50.y = p->unk204.y;
-        p->unk50.z = p->unk204.z;
-        p->unk22 = p->unk214;
+        p->posFx.x = p->unk204.x;
+        p->posFx.y = p->unk204.y;
+        p->posFx.z = p->unk204.z;
+        p->rotY = p->unk214;
     }
 }
 
@@ -3523,7 +3523,7 @@ typedef struct {
 extern s16 gCarDamage;
 extern SVECTOR D_800B5580;
 
-void func_800272DC(Unk800272DC *p) {
+void collideCarGround(Unk800272DC *p) {
     VECTOR unused;
     s16 wall[4];
     s16 again = -1;
@@ -3536,28 +3536,28 @@ void func_800272DC(Unk800272DC *p) {
 
     p->rot.vz = 0;
     p->rot.vx = 0;
-    c = (Unk800272DC_Stats *)&gCarStats[p->unk8];
+    c = (Unk800272DC_Stats *)&gCarStats[p->type];
     i = 3;
     do {
         wall[i] = 0;
     } while (i--);
     while (again && n++ < 16) {
         again = 0;
-        p->pos.vx = p->unk50.vx >> 5;
-        p->pos.vy = p->unk50.vy >> 5;
-        p->pos.vz = p->unk50.vz >> 5;
+        p->pos.vx = p->posFx.vx >> 5;
+        p->pos.vy = p->posFx.vy >> 5;
+        p->pos.vz = p->posFx.vz >> 5;
         i = 3;
         do {
-            transformPoint32(&p->rot, &c->v[i], &p->pos, &p->unk64[i]);
-            p->unk64[i].vy = p->unk104[i] >> 5;
+            transformPoint32(&p->rot, &c->v[i], &p->pos, &p->corners[i]);
+            p->corners[i].vy = p->cornerY[i] >> 5;
             hit = 0;
-            if ((s16)getGroundHeight(&p->unk64[i]) - p->unk64[i].vy > 0x30) {
+            if ((s16)getGroundHeight(&p->corners[i]) - p->corners[i].vy > 0x30) {
                 if (p == (Unk800272DC *)gPlayerCar) {
                     gCarDamage++;
                     func_8002C640();
-                    func_8002AA48(i);
+                    dentCar(i);
                 }
-                flags = (gMapBlocks[((p->unk64[i].vx >> 12) & 0x3F) + ((p->unk64[i].vz >> 6) & 0x1FC0)].block->cells + (((u32)(p->unk64[i].vx & 0xFFF) >> 8) + ((p->unk64[i].vz & 0xFFF) >> 8) * 16))->unk8;
+                flags = (gMapBlocks[((p->corners[i].vx >> 12) & 0x3F) + ((p->corners[i].vz >> 6) & 0x1FC0)].block->cells + (((u32)(p->corners[i].vx & 0xFFF) >> 8) + ((p->corners[i].vz & 0xFFF) >> 8) * 16))->unk8;
                 if (flags & 2) {
                     func_80026BDC((Unk80026908 *)p, i);
                     again = -1;
@@ -3603,38 +3603,38 @@ void func_800272DC(Unk800272DC *p) {
     if (moved) {
         p->unk15E++;
     } else if (gLoadedLevel == 5) {
-        if (p->unk1DC == 0 && p->unk14C < 8) {
-            p->unk204.x = p->unk50.vx;
-            p->unk204.y = p->unk50.vy;
-            p->unk204.z = p->unk50.vz;
+        if (p->unk1DC == 0 && p->airTime < 8) {
+            p->unk204.x = p->posFx.vx;
+            p->unk204.y = p->posFx.vy;
+            p->unk204.z = p->posFx.vz;
             p->unk214 = p->rot.vy;
         }
-    } else if (p->unk1DC == 0 && p->unk14C < 8 && ABS(p->unkAC.vx) < 0x40 && ABS(p->unkAC.vz) < 0x40) {
-        p->unk204.x = p->unk50.vx;
-        p->unk204.y = p->unk50.vy;
-        p->unk204.z = p->unk50.vz;
+    } else if (p->unk1DC == 0 && p->airTime < 8 && ABS(p->tilt.vx) < 0x40 && ABS(p->tilt.vz) < 0x40) {
+        p->unk204.x = p->posFx.vx;
+        p->unk204.y = p->posFx.vy;
+        p->unk204.z = p->posFx.vz;
         p->unk214 = p->rot.vy;
     }
     if (n == 16) {
         p->rot.vx = 0;
         p->rot.vz = 0;
-        p->unkAC.vx = 0;
-        p->unkAC.vz = 0;
-        transformPoint32(&p->rot, &D_800B5580, &p->unk50, &p->unk50);
+        p->tilt.vx = 0;
+        p->tilt.vz = 0;
+        transformPoint32(&p->rot, &D_800B5580, &p->posFx, &p->posFx);
     }
 }
 
-void func_80027744(Unk80027744 *p) {
+void saveCarCorners(Unk80027744 *p) {
     s32 i;
 
     for (i = 3; i != -1; i--) {
-        p->unkB4[i].x = p->unk64[i].x;
-        p->unkB4[i].y = p->unk64[i].y;
-        p->unkB4[i].z = p->unk64[i].z;
+        p->prevCorners[i].x = p->corners[i].x;
+        p->prevCorners[i].y = p->corners[i].y;
+        p->prevCorners[i].z = p->corners[i].z;
     }
-    p->unk1B4 = p->unk50;
-    p->unk1B8 = p->unk54;
-    p->unk1BC = p->unk58;
+    p->prevPosFxX = p->posFxX;
+    p->prevPosFxY = p->posFxY;
+    p->prevPosFxZ = p->posFxZ;
 }
 
 extern SVECTOR D_800B5588;
@@ -3649,11 +3649,11 @@ void func_80027794(Unk80027794 *p) {
     gTempPos.vz = 0;
     gTempPos.vy = -p->rot.vy;
     rotMatrixZYX(&p->rot, &gTempMatrix);
-    ApplyMatrix(&gTempMatrix, &p->unkA4, &gTempVec2);
-    if (gPlayerCar->unk14C < 9) {
+    ApplyMatrix(&gTempMatrix, &p->vel, &gTempVec2);
+    if (gPlayerCar->airTime < 9) {
         D_800B5588.vx = 0;
         D_800B5588.vz = 0;
-        d = ABS((p->unkAC << 20) >> 20);
+        d = ABS((p->tiltX << 20) >> 20);
         if (d > 0x80 && ABS(gTempVec2.vz) < 0x200) {
             t = (d - 0x80) * 4;
             if (gLoadedLevel == 4 || gLoadedLevel == 10) {
@@ -3661,21 +3661,21 @@ void func_80027794(Unk80027794 *p) {
             } else {
                 r = lerp12(0, 0x100, t);
             }
-            if (p->unkAC & 0x800) {
+            if (p->tiltX & 0x800) {
                 D_800B5588.vz = -r;
             } else {
                 D_800B5588.vz = r;
             }
         }
         if (ABS(gTempVec2.vx) < 0x200) {
-            e = ABS((p->unkB0 << 20) >> 20);
+            e = ABS((p->tiltZ << 20) >> 20);
             if (e > 0x80) {
                 t = (e - 0x80) * 4;
                 if (t > 0x1000) {
                     t = 0x1000;
                 }
                 r = lerp12(0, 0x180, t);
-                if (p->unkB0 & 0x800) {
+                if (p->tiltZ & 0x800) {
                     D_800B5588.vx = r;
                 } else {
                     D_800B5588.vx = -r;
@@ -3687,7 +3687,7 @@ void func_80027794(Unk80027794 *p) {
             gTempPos.vx = 0;
             gTempPos.vz = 0;
             gTempPos.vy = p->rot.vy;
-            transformPoint(&gTempPos, &D_800B5588, (SVECTOR *)&gPlayerCar->unkA4, (SVECTOR *)&gPlayerCar->unkA4);
+            transformPoint(&gTempPos, &D_800B5588, (SVECTOR *)&gPlayerCar->velX, (SVECTOR *)&gPlayerCar->velX);
         }
     }
 }

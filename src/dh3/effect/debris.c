@@ -146,7 +146,7 @@ typedef struct {
 
 extern void func_800600A0();
 
-void func_800606D8(VECTOR *pos) {
+void createDebris(VECTOR *pos) {
     Unk8003BA6C_Task *task;
     Unk800606D8 *d;
     s16 i;

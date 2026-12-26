@@ -11,7 +11,7 @@
 #include "dh3/ui/results.h"
 
 s16 randRange(s32);
-void func_8004DCC4(s32 arg);
+void releaseMapObj(s32 arg);
 
 typedef struct {
     u8 pad0[0x6C];
@@ -87,48 +87,48 @@ typedef struct {
     s16 unk22;
     u8 pad24[0x34];
     s32 unk58;
-    VECTOR unk5C;
-    VECTOR unk6C;
-    VECTOR unk7C;
-    VECTOR unk8C;
-    VECTOR unk9C;
-    s16 unkAC;
+    VECTOR from;
+    VECTOR cur;
+    VECTOR to;
+    VECTOR exit;
+    VECTOR target;
+    s16 time;
     u8 padAE[0x2];
-    s16 unkB0;
-    s16 unkB2;
+    s16 progress;
+    s16 yaw;
     s16 unkB4;
     s16 unkB6;
-    s16 unkB8;
+    s16 voice;
 } Unk80069F1C;
 
 extern s16 D_800B5730;
 extern s16 D_800B619C;
 
-void func_80069B48(void) {
+void heliLeaveTask(void) {
     Unk80069F1C *p = (Unk80069F1C *)gCurTask->vals;
     SVECTOR off = { 0, 500, 340 };
     SVECTOR rot;
     VECTOR v;
-    VECTOR *c = &p->unk6C;
+    VECTOR *c = &p->cur;
     s16 d;
 
-    p->unk6C.vx = lerp12(p->unk7C.vx, p->unk8C.vx, p->unkB0);
-    p->unk6C.vy = lerp12(p->unk7C.vy, p->unk8C.vy, p->unkB0);
-    p->unk6C.vz = lerp12(p->unk7C.vz, p->unk8C.vz, p->unkB0);
-    p->unk6C.vx += (gSinTable[(p->unkAC * 25) & 0xFFF] >> 7);
-    p->unk6C.vy += (gSinTable[(p->unkAC * 12) & 0xFFF] >> 6);
-    p->unk6C.vy += (gSinTable[(p->unkAC * 22) & 0xFFF] >> 6);
-    p->unk6C.vz += (gSinTable[(p->unkAC * 14) & 0xFFF] >> 7);
-    func_80066730(c, p->unkB2, p->unkB8);
-    d = distanceXZ32(c, &p->unk7C);
-    p->unkB2 = stepAngleTowards(p->unkB2, (s16)angleXZ32(c, &p->unk9C), gFrameStep * 16);
-    rot.vy = p->unkB2 + (gSinTable[(p->unkAC * 17) & 0xFFF] >> 5);
-    rot.vx = (gSinTable[(p->unkAC * 15) & 0xFFF] >> 6);
-    rot.vz = (gSinTable[(p->unkAC * 13) & 0xFFF] >> 6);
-    D_800B619C = (p->unk6C.vx + p->unk6C.vz) / 16;
+    p->cur.vx = lerp12(p->to.vx, p->exit.vx, p->progress);
+    p->cur.vy = lerp12(p->to.vy, p->exit.vy, p->progress);
+    p->cur.vz = lerp12(p->to.vz, p->exit.vz, p->progress);
+    p->cur.vx += (gSinTable[(p->time * 25) & 0xFFF] >> 7);
+    p->cur.vy += (gSinTable[(p->time * 12) & 0xFFF] >> 6);
+    p->cur.vy += (gSinTable[(p->time * 22) & 0xFFF] >> 6);
+    p->cur.vz += (gSinTable[(p->time * 14) & 0xFFF] >> 7);
+    setVoicePos(c, p->yaw, p->voice);
+    d = distanceXZ32(c, &p->to);
+    p->yaw = stepAngleTowards(p->yaw, (s16)angleXZ32(c, &p->target), gFrameStep * 16);
+    rot.vy = p->yaw + (gSinTable[(p->time * 17) & 0xFFF] >> 5);
+    rot.vx = (gSinTable[(p->time * 15) & 0xFFF] >> 6);
+    rot.vz = (gSinTable[(p->time * 13) & 0xFFF] >> 6);
+    D_800B619C = (p->cur.vx + p->cur.vz) / 16;
     if (drawModelAt(D_801FAB78[20], c, &rot.vx) == 0) {
-        if (p->unkB0 > 0x2000) {
-            stopVoiceSafe(p->unkB8);
+        if (p->progress > 0x2000) {
+            stopVoiceSafe(p->voice);
             removeCurrentTask();
             return;
         }
@@ -150,31 +150,31 @@ void func_80069B48(void) {
     if (d > 128) {
         d = 128;
     }
-    p->unkB0 += d * gFrameStep;
+    p->progress += d * gFrameStep;
 }
 
-void func_80069F1C(void) {
+void heliTask(void) {
     Unk80069F1C *p = (Unk80069F1C *)gCurTask->vals;
     SVECTOR off = { 0, 500, 340 };
     SVECTOR rot;
     VECTOR v;
-    VECTOR *c = &p->unk6C;
+    VECTOR *c = &p->cur;
     s16 hit;
     s16 d;
 
-    p->unk6C.vx = lerp12(p->unk5C.vx, p->unk7C.vx, p->unkB0);
-    p->unk6C.vy = lerp12(p->unk5C.vy, p->unk7C.vy, p->unkB0);
-    p->unk6C.vz = lerp12(p->unk5C.vz, p->unk7C.vz, p->unkB0);
-    p->unk6C.vx += (gSinTable[(p->unkAC * 25) & 0xFFF] >> 7);
-    p->unk6C.vy += (gSinTable[(p->unkAC * 12) & 0xFFF] >> 6);
-    p->unk6C.vy += (gSinTable[(p->unkAC * 22) & 0xFFF] >> 6);
-    p->unk6C.vz += (gSinTable[(p->unkAC * 14) & 0xFFF] >> 7);
-    func_80066730(c, p->unkB2, p->unkB8);
-    d = distanceXZ32(c, &p->unk7C);
-    p->unkB2 = stepAngleTowards(p->unkB2, (s16)angleXZ32(c, &p->unk9C) + 0x800, gFrameStep * 16);
-    rot.vy = p->unkB2 + (gSinTable[(p->unkAC * 17) & 0xFFF] >> 5);
-    rot.vx = (gSinTable[(p->unkAC * 15) & 0xFFF] >> 6);
-    rot.vz = (gSinTable[(p->unkAC * 13) & 0xFFF] >> 6);
+    p->cur.vx = lerp12(p->from.vx, p->to.vx, p->progress);
+    p->cur.vy = lerp12(p->from.vy, p->to.vy, p->progress);
+    p->cur.vz = lerp12(p->from.vz, p->to.vz, p->progress);
+    p->cur.vx += (gSinTable[(p->time * 25) & 0xFFF] >> 7);
+    p->cur.vy += (gSinTable[(p->time * 12) & 0xFFF] >> 6);
+    p->cur.vy += (gSinTable[(p->time * 22) & 0xFFF] >> 6);
+    p->cur.vz += (gSinTable[(p->time * 14) & 0xFFF] >> 7);
+    setVoicePos(c, p->yaw, p->voice);
+    d = distanceXZ32(c, &p->to);
+    p->yaw = stepAngleTowards(p->yaw, (s16)angleXZ32(c, &p->target) + 0x800, gFrameStep * 16);
+    rot.vy = p->yaw + (gSinTable[(p->time * 17) & 0xFFF] >> 5);
+    rot.vx = (gSinTable[(p->time * 15) & 0xFFF] >> 6);
+    rot.vz = (gSinTable[(p->time * 13) & 0xFFF] >> 6);
     if (p->unkB4 != 0) {
         hit = drawModelAt(D_801FAB78[20], c, &rot.vx);
         if (hit) {
@@ -191,22 +191,22 @@ void func_80069F1C(void) {
     } else {
         hit = -1;
     }
-    p->unkB0 = stepTowards(p->unkB0, 0x1000, (d >> 8) * gFrameStep);
-    p->unkAC += gFrameStep;
+    p->progress = stepTowards(p->progress, 0x1000, (d >> 8) * gFrameStep);
+    p->time += gFrameStep;
     if (D_800B61DC != 0) {
-        func_8004DCC4(p->unk58);
-        p->unkB0 = 0;
-        gCurTask->func = func_80069B48;
+        releaseMapObj(p->unk58);
+        p->progress = 0;
+        gCurTask->func = heliLeaveTask;
         return;
     }
     if (p->unkB6 != 0) {
-        func_8004DCC4(p->unk58);
-        p->unkB0 = 0;
-        gCurTask->func = func_80069B48;
+        releaseMapObj(p->unk58);
+        p->progress = 0;
+        gCurTask->func = heliLeaveTask;
     }
-    if (gTaskPtrs1[20] == NULL && hit == 0 && distanceXZ32(&p->unk6C, &gCameraPos) > 0x2000) {
-        stopVoiceSafe(p->unkB8);
-        func_8004DCC4(p->unk58);
+    if (gTaskPtrs1[20] == NULL && hit == 0 && distanceXZ32(&p->cur, &gCameraPos) > 0x2000) {
+        stopVoiceSafe(p->voice);
+        releaseMapObj(p->unk58);
         removeCurrentTask();
     }
 }
@@ -233,7 +233,7 @@ typedef struct {
     VECTOR pos;
 } Unk8006A368_T;
 
-void func_80069F1C(void);
+void heliTask(void);
 
 void func_8006A368(void) {
     Unk8006A368 *o = (Unk8006A368 *)gCurTask->vals;
@@ -285,20 +285,20 @@ void func_8006A368(void) {
         o->p9C.vy = t->pos.vy;
         o->p9C.vz = t->pos.vz;
         gTaskPtrs1[9] = gCurTask;
-        gSoundReq.unk0 = 0;
-        gSoundReq.unk2 = 0;
-        gSoundReq.unk4 = 0;
+        gSoundReq.pan = 0;
+        gSoundReq.pitchExtra = 0;
+        gSoundReq.volume = 0;
         gSoundReq.unk12 = 0x1000;
-        gSoundReq.unk6 = 0x1000;
-        gSoundReq.unk8 = 0x29;
+        gSoundReq.pitch = 0x1000;
+        gSoundReq.sound = 0x29;
         gSoundReq.unk16 = 0;
         gSoundReq.unk18 = 0;
         gSoundReq.unk19 = 100;
         gSoundReq.unk1A = 200;
         o->unkB8 = playSound(&gSoundReq, (s32)func_8006738C);
-        gCurTask->func = func_80069F1C;
+        gCurTask->func = heliTask;
     } else if (distanceXZ32(&o->p5C, &gPlayerCar->pos) > 0x3000 && ++o->unkAC >= 0x1F) {
-        func_8004DCC4(o->unk58);
+        releaseMapObj(o->unk58);
         removeCurrentTask();
     }
 }

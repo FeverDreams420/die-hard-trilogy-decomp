@@ -13,7 +13,7 @@ void func_80067210(void);
 void func_8006723C(void);
 void func_800672BC(void);
 void func_8006738C(void);
-void func_80067394(void *p, s16 arg);
+void playCrashSound(void *p, s16 arg);
 void func_80067630(void);
 void func_8006772C(void);
 void voiceFadeOut(s16 voice);

@@ -16,7 +16,7 @@
 #include "dh3/ui/text.h"
 
 s16 randRange(s32);
-void func_8004DCC4(s32 arg);
+void releaseMapObj(s32 arg);
 
 void func_8005E0E8();
 
@@ -119,14 +119,14 @@ typedef struct {
     s16 unkC0;
 } Unk8005D7AC;
 
-extern void func_8004DC84(s16 i, s32 v);
+extern void setSpawnerObj(s16 i, s32 v);
 
 void func_8005D7AC(void) {
     Unk8005D7AC *p = (Unk8005D7AC *)gCurTask->vals;
 
     if ((s16)func_80020EEC(&p->unk10) == 0 && distanceXZ32(&p->unk10, &gCameraPos) > 0x2000) {
-        func_8004DCC4(p->unk98);
-        func_8004DC84(p->unkBE, p->unkC0);
+        releaseMapObj(p->unk98);
+        setSpawnerObj(p->unkBE, p->unkC0);
         removeCurrentTask();
     }
 }
@@ -162,14 +162,14 @@ void func_8005D838(void) {
 
     if (!(s16)drawModelAt((void *)gModels[o->model], &o->pos, (s16 *)&o->rot)) {
         if (gCurTask->unk2C++ >= 3) {
-            func_8004DCC4(o->unk98);
-            func_8004DC84(o->unkBE, o->unkC0);
-            gCurTask->func = func_80054D3C;
+            releaseMapObj(o->unk98);
+            setSpawnerObj(o->unkBE, o->unkC0);
+            gCurTask->func = removeSelfTask;
         }
         return;
     }
     gCurTask->unk2C = 0;
-    func_800564EC(gDrawOtz, o);
+    collideWithCars(gDrawOtz, o);
     dx = ((q->unkA4 >> 5) * 1025) >> 10;
     dz = ((q->unkA8 >> 5) * 1025) >> 10;
     if (o->model >= 100) {
@@ -236,8 +236,8 @@ void func_8005DB00(s16 x, s16 z, u8 *obj, s32 type, s16 slot) {
         }
         p->unkBE = slot;
         if (slot != -1) {
-            p->unkC0 = D_800B615C[slot].unk4;
-            D_800B615C[slot].unk4 = -1;
+            p->unkC0 = gSpawners[slot].obj;
+            gSpawners[slot].obj = -1;
         }
         p->pos.vx = (x << 9) + 0x80;
         p->pos.vz = (z << 9) + 0x80;
@@ -250,7 +250,7 @@ void func_8005DB00(s16 x, s16 z, u8 *obj, s32 type, s16 slot) {
         p->unk3A = 0;
         p->unk3C = 0;
         p->unk8 = type & 0xFF;
-        func_8006B48C(p->unk8, p->unk28);
+        getModelSize(p->unk8, p->unk28);
     }
 }
 
@@ -636,7 +636,7 @@ void func_8005ECD0(void) {
     Unk8005ECD0_Tex *tex;
 
     if ((u8 *)gNextRawFT4 - gRawFT4Start > 0x12407U) {
-        func_8004DCC4(p->unk98);
+        releaseMapObj(p->unk98);
         removeCurrentTask();
         return;
     }
@@ -659,9 +659,9 @@ void func_8005ECD0(void) {
     RotTrans(&gZeroVec, &t0, &gGteFlag);
     RotTrans(&v, &t1, &gGteFlag);
     if ((gGteFlag & ~0x1FFF) || t0.vz < 8 || t1.vz < 8 || t0.vz < absInt(t0.vx)) {
-        func_8004DCC4(p->unk98);
+        releaseMapObj(p->unk98);
         PopMatrix();
-        gCurTask->func = func_80054D3C;
+        gCurTask->func = removeSelfTask;
         return;
     }
     gOtz = RotTransPers(&gZeroVec, (s32 *)&p0, &gGteP, &gGteFlag);
@@ -733,7 +733,7 @@ void func_8005ECD0(void) {
         p->unkC2 = stepTowards(p->unkC2, 0, gFrameStep);
         p->unkB8 = stepTowards(p->unkB8, 0, gFrameStep);
         if (p->unkC2 == 0) {
-            func_800564EC(gOtz, p);
+            collideWithCars(gOtz, p);
         } else {
             p->unkC2--;
         }

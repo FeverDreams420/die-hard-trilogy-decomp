@@ -6,6 +6,6 @@
 #include "common.h"
 #include "psyq/libgte.h"
 
-void func_800606D8(VECTOR *pos);
+void createDebris(VECTOR *pos);
 
 #endif /* DH3_EFFECT_DEBRIS_H */

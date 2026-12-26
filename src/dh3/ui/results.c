@@ -1117,7 +1117,7 @@ extern s16 D_801F76F8;
 extern s16 gSinTable[];
 extern Unk801DA6D0 gVoices[];
 
-void func_80066730(pos, ang, voice)
+void setVoicePos(pos, ang, voice)
 VECTOR *pos;
 s32 ang;
 s16 voice;
@@ -1148,8 +1148,8 @@ s16 voice;
         return;
     }
     vol = lerp12(e->fade.d.vol, 0, (off << 12) / range);
-    e->unk0 = (gSinTable[a] + 0x1000) >> 1;
-    setVoiceVolume((vol * (u16)e->unk0) >> 12, (vol * (0x1000 - (u16)e->unk0)) >> 12, voice);
+    e->pan = (gSinTable[a] + 0x1000) >> 1;
+    setVoiceVolume((vol * (u16)e->pan) >> 12, (vol * (0x1000 - (u16)e->pan)) >> 12, voice);
     gVoiceAttr.mask = 3;
     v.vx = 0;
     v.vy = 0;
@@ -1184,18 +1184,18 @@ void func_800669C0(Unk800B659C *obj, s16 side) {
             l = 0xA;
             r = 0x10;
         }
-        gSoundReq.unk0 = 0;
-        gSoundReq.unk2 = 0;
-        gSoundReq.unk4 = 0x1FFF;
-        gSoundReq.unk6 = randRange(0x100) + 0x400;
-        gSoundReq.unk8 = randRange(2) + 3;
+        gSoundReq.pan = 0;
+        gSoundReq.pitchExtra = 0;
+        gSoundReq.volume = 0x1FFF;
+        gSoundReq.pitch = randRange(0x100) + 0x400;
+        gSoundReq.sound = randRange(2) + 3;
         gSoundReq.unk16 = l;
         playSound(&gSoundReq, (s32)voiceFadeOut);
-        gSoundReq.unk0 = 0x1000;
-        gSoundReq.unk2 = randRange(0x100);
+        gSoundReq.pan = 0x1000;
+        gSoundReq.pitchExtra = randRange(0x100);
         d = randRange(0x80) - 0x40;
         gSoundReq.unk16 = r;
-        gSoundReq.unk6 += d;
+        gSoundReq.pitch += d;
         playSound(&gSoundReq, (s32)voiceFadeOut);
     } else {
         func_800686A0((s16)randRange(2) + 3, &obj->pos, (s16)randRange(8) + 0xC);

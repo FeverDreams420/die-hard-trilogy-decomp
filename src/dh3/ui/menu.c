@@ -38,13 +38,13 @@ void changePlayer(void) {
     gSaveData->currentPlayer &= 7;
 }
 
-extern s16 D_801F7524;
+extern s16 gPedals;
 extern s16 D_801F7528;
 extern s16 gPadTypes[];
 
 void func_80051500(void) {
     if (gPadTypes[0] == 3) {
-        if (D_801F7524 > 0x80) {
+        if (gPedals > 0x80) {
             if (D_800B5898 != 0) {
                 gPadPressed[0] |= gMaskUp[6];
                 *(volatile s32 *)gPadPressedMapped |= gMaskUp[6];
@@ -83,11 +83,11 @@ void func_80051638(void) {
     D_800B61C4 = 0;
     gScore = 0;
     gPendingScore = 0;
-    D_800B5F4C = 3;
+    gLives = 3;
     D_800B5F8C = 0;
     D_800B61AC = 3;
     gStage = 0;
-    gLevel = gStageInfo[0].unk0;
+    gLevel = gStageInfo[0].level;
 }
 
 typedef struct {
@@ -114,10 +114,10 @@ void func_800516A0(void) {
     gPendingScore = 0;
     gScore = ((Unk800516A0 *)gSaveData)->maps[gSaveData->currentPlayer].unk1C;
     gScore += ((Unk800516A0 *)gSaveData)->maps[gSaveData->currentPlayer].unk1E << 16;
-    D_800B5F4C = ((Unk800516A0 *)gSaveData)->maps[gSaveData->currentPlayer].unk17;
+    gLives = ((Unk800516A0 *)gSaveData)->maps[gSaveData->currentPlayer].unk17;
     D_800B5F8C = 0;
     gStage = ((Unk800516A0 *)gSaveData)->maps[gSaveData->currentPlayer].unk18;
-    gLevel = gStageInfo[gStage].unk0;
+    gLevel = gStageInfo[gStage].level;
 }
 
 void func_800517DC(void) {
@@ -796,7 +796,7 @@ void func_80052E70(void) {
     muteCdAudio();
     gCardOverwrite = 0;
     while (d->open != 0 || gFrameIndex == (s16)frame) {
-        if (D_800B571A != 0 && (gMaskTriangle & gPadPressed[1])) {
+        if (gDebugView != 0 && (gMaskTriangle & gPadPressed[1])) {
             gSaveData->unk1782 = (gSaveData->unk1782 + 1) % 6;
         }
         func_80052638();
@@ -954,7 +954,7 @@ void func_80053718(void) {
 
     drawText(0xA0, 0x50, "X TO LOAD LEVEL", 2000, 1000, D_800B56E8, gColorRed);
     drawNumber(0xA0, 0x6E, gStage + 1, 2000, 1000, D_800B56E8, gColorRed);
-    drawText(0xA0, 0x8C, names[(s16)gStageInfo[gStage].unk0].text, 3000, 1000, D_800B56E8, gColorRed);
+    drawText(0xA0, 0x8C, names[(s16)gStageInfo[gStage].level].text, 3000, 1000, D_800B56E8, gColorRed);
     if (gMaskRight & *(volatile s32 *)&D_800B6288) {
         gStage = (gStage + 1) % 16;
     }
@@ -963,7 +963,7 @@ void func_80053718(void) {
     }
     if (gMaskCross & *(volatile s32 *)&D_800B6288) {
         gLoadedLevel = -1;
-        gLevel = gStageInfo[gStage].unk0;
+        gLevel = gStageInfo[gStage].level;
         removeCurrentTask();
         gEndReason = 3;
     }
