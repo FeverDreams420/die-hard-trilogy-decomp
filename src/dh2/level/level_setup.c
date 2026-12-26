@@ -282,10 +282,10 @@ void func_8003D10C(void);
 
 void func_8003CCC0(void) {
     D_800B71F0 = (s32 *)func_80024F60((s32)D_800B71F0);
-    D_800B6AE8 = func_80072768(D_800B6BC8, 3);
+    D_800B6AE8 = getPackEntry(D_800B6BC8, 3);
     D_800B7288 = 0;
     D_800B7038 = D_800B71F0;
-    func_80072780(D_800B6BC8, 3);
+    getPackEntrySize(D_800B6BC8, 3);
     D_800B6A88 = 0x6B80;
     D_800B71B8 = (Unk800462F0_Mesh *)D_800B7038;
     D_800B71F0 = (s32 *)func_80024F4C((s32)D_800B71F0, 0x6B80);
@@ -299,10 +299,10 @@ void func_8003CCC0(void) {
 
 void func_8003CD9C(void) {
     D_800B71F0 = (s32 *)func_80024F60((s32)D_800B71F0);
-    D_800B6AE8 = func_80072768(D_800B6BC8, 4);
+    D_800B6AE8 = getPackEntry(D_800B6BC8, 4);
     D_800B7288 = 0;
     D_800B7038 = D_800B71F0;
-    D_800B6A88 = func_80072780(D_800B6BC8, 4) + 0x80;
+    D_800B6A88 = getPackEntrySize(D_800B6BC8, 4) + 0x80;
     D_800B7100 = (u8 *)D_800B71F0;
     D_800B71F0 = (s32 *)func_80024F4C((s32)D_800B71F0, D_800B6A88);
     D_800B6DE0->saved = D_800B6DE0->func;
@@ -315,10 +315,10 @@ void func_8003CD9C(void) {
 
 void func_8003CE70(void) {
     D_800B71F0 = (s32 *)func_80024F60((s32)D_800B71F0);
-    D_800B6AE8 = func_80072768(D_800B6BC8, 1);
+    D_800B6AE8 = getPackEntry(D_800B6BC8, 1);
     D_800B7288 = 0;
     D_800B7038 = D_800B71F0;
-    D_800B6A88 = func_80072780(D_800B6BC8, 1) + 0x80;
+    D_800B6A88 = getPackEntrySize(D_800B6BC8, 1) + 0x80;
     D_800B6E70 = (Unk800462F0_Obj *)D_800B71F0;
     D_800B71F0 = (s32 *)func_80024F4C((s32)D_800B71F0, D_800B6A88);
     D_800B6DE0->saved = D_800B6DE0->func;
@@ -361,7 +361,7 @@ void func_8003CF4C(void) {
     case 8:
         D_800B73C8 = 8;
         D_800B6C10 = 50;
-        func_80020560((s32)func_80072768(D_800B6BC8, 8));
+        func_80020560((s32)getPackEntry(D_800B6BC8, 8));
         break;
     case 9:
         D_800B73C8 = 9;
@@ -372,7 +372,7 @@ void func_8003CF4C(void) {
         if (D_800B6DE0->func == D_800B7350) {
             TRAP();
         } else {
-            D_800B6DE0->func = func_80072884;
+            D_800B6DE0->func = loadFileTask;
         }
         return;
     }
@@ -483,7 +483,7 @@ void func_8003D5C8(void) {
     Color4 bottom = D_800B6460;
     s32 d;
 
-    func_80076E28(D_800B70E8 >> 1, 0x1C, D_800B6A6C, 3000, 800, top.c, bottom.c, 10);
+    drawPaddedNumber(D_800B70E8 >> 1, 0x1C, D_800B6A6C, 3000, 800, top.c, bottom.c, 10);
     if (D_800B6C48 != 0) {
         d = D_800B6C48 / 2;
         if (d == 0) {

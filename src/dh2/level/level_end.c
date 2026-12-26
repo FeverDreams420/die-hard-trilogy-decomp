@@ -59,12 +59,12 @@ void func_80071EEC(void) {
 }
 
 void func_80071F20(void) {
-    func_800739C0();
-    func_8003DD54();
+    flushICache();
+    stopCdAudio();
     func_80023754(10);
     DrawSync(0);
     func_8001EB30();
-    func_800735F8(1);
+    removeTasksByFlags(1);
     func_80073D10();
     func_80066474();
     D_800B70B8 = 2;
@@ -135,7 +135,7 @@ void func_800720E4(void) {
             D_800B7430 = -1;
         }
         func_8003D750();
-        func_800735F8(0x14);
+        removeTasksByFlags(0x14);
         func_80066474();
         D_800B7040 = 0;
         DrawSync(0);
@@ -209,7 +209,7 @@ void func_80072484(void) {
             D_800B7430 = -1;
         }
         func_8003D750();
-        func_800735F8(0x14);
+        removeTasksByFlags(0x14);
         func_80023754(0xA);
         D_800B73D8 = 0;
         D_800B6D38 = 2;
@@ -232,7 +232,7 @@ void func_800725EC(void) {
             D_800B7430 = -1;
         }
         func_8003D750();
-        func_800735F8(0x14);
+        removeTasksByFlags(0x14);
         func_80023754(0xA);
         D_800B73D8 = 0;
         func_80031B9C();

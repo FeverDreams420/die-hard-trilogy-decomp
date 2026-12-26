@@ -9,7 +9,7 @@ typedef struct {
     u8 pad20[0xC];
 } Unk800628E4_Anim;
 
-/* Data of the task func_80062594: a row of figures, of which func_80062A3C
+/* Data of the task func_80062594: a row of figures, of which createResultsRow
  * sets up four. */
 typedef struct {
     SVECTOR pos[6];

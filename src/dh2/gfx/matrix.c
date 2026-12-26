@@ -15,7 +15,7 @@
 #include "dh2/ui/menu.h"
 #include "dh2/ui/text.h"
 
-MATRIX *func_80026E04(SVECTOR *r, MATRIX *m) {
+MATRIX *rotMatrixZYX(SVECTOR *r, MATRIX *m) {
     s16 cx, sx, cy, sy, cz, sz;
     s16 cxsy, sxsy;
 
@@ -39,7 +39,7 @@ MATRIX *func_80026E04(SVECTOR *r, MATRIX *m) {
     return m;
 }
 
-MATRIX *func_8002702C(SVECTOR *r, MATRIX *m) {
+MATRIX *rotMatrixYZX(SVECTOR *r, MATRIX *m) {
     s16 cx, sx, cy, sy, cz, sz;
     u16 ax, ay, az;
     s32 cxsy, cxcy, sxsy, sxcy;
@@ -99,7 +99,7 @@ MATRIX *func_80027230(SVECTOR *r, MATRIX *m) {
     return m;
 }
 
-MATRIX *func_80027444(SVECTOR *rot, MATRIX *m) {
+MATRIX *setViewRotation(SVECTOR *rot, MATRIX *m) {
     u16 ax, ay, az;
     s16 cx, sx, cy, sy, cz, sz;
     s32 sxsy, sxcy;
@@ -155,7 +155,7 @@ MATRIX *func_80027674(SVECTOR *rot, MATRIX *m) {
     return m;
 }
 
-MATRIX *func_80027898(SVECTOR *r, MATRIX *m) {
+MATRIX *rotMatrixXYZ(SVECTOR *r, MATRIX *m) {
     s16 cx, sx, sy, sz;
     s32 cy, cz;
     u16 ax, ay, az;
@@ -201,7 +201,7 @@ void func_80027AB4(Unk8002B728_Face *f) {
 
     RotTrans(f->v[0], &a, &D_800B7198);
     RotTrans(f->v[3], &b, &D_800B7198);
-    half = func_80025634(f->v[0], f->v[1]) >> 1;
+    half = distance3D(f->v[0], f->v[1]) >> 1;
     if (D_800B7198 & ~0x1FFF) {
         return;
     }

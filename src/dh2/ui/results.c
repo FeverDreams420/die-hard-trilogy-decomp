@@ -115,7 +115,7 @@ void func_80062594(void) {
                 obj->state[i] = 5;
                 break;
             }
-            func_80025D44(&obj->out[i].vx, &obj->pos[i].vx, t, &pos.vx);
+            lerpVec3(&obj->out[i].vx, &obj->pos[i].vx, t, &pos.vx);
             func_80035A18(&pos, &obj->rot[i], fade, 0, &obj->anim[i].anim);
             func_8003580C(&obj->anim[i].anim);
         }
@@ -143,7 +143,7 @@ INCLUDE_SDATA("asm/dh2/nonmatchings/ui/results", D_800B66EC);
 
 extern SVECTOR D_800B66D4;
 
-void func_800628E4(Unk800628E4 *obj, s16 idx, s16 arg2) {
+void initResultsMan(Unk800628E4 *obj, s16 idx, s16 arg2) {
     SVECTOR v = D_800B66D4;
 
     obj->pos[idx].vx = idx * 500 - 750;
@@ -155,16 +155,16 @@ void func_800628E4(Unk800628E4 *obj, s16 idx, s16 arg2) {
     obj->state[idx] = 0;
     obj->unk1C8[idx] = func_800754C8(0x800);
     obj->unk1E0[idx] = 0;
-    func_80024F70(&obj->rot[idx], &v, &obj->pos[idx], &obj->out[idx]);
+    transformPoint(&obj->rot[idx], &v, &obj->pos[idx], &obj->out[idx]);
     func_80035384(&obj->anim[idx]);
     func_80034DF4(&obj->anim[idx], arg2);
-    func_80035448(&obj->anim[idx], 14, func_800353DC(14), 0xA4, 8);
+    func_80035448(&obj->anim[idx], 14, randomAnimTime(14), 0xA4, 8);
     obj->unk1F4[idx] = arg2;
 }
 
 extern void func_80062594();
 
-Unk800628E4 *func_80062A3C(s16 a, s16 b) {
+Unk800628E4 *createResultsRow(s16 a, s16 b) {
     struct Task *task;
     Unk800628E4 *obj;
     s16 i;
@@ -176,7 +176,7 @@ Unk800628E4 *func_80062A3C(s16 a, s16 b) {
         obj = (Unk800628E4 *)task->vals;
         obj->unk1F2 = a;
         while (1) {
-            func_800628E4(obj, i, b);
+            initResultsMan(obj, i, b);
             n = i--;
             if (n == 0) break;
         }
@@ -206,7 +206,7 @@ void func_80062B38(s32 b) {
     s16 i = 3;
 
     do {
-        d->unk4[i] = func_80062A3C((s16)(i * 500 - 750), (s16)b);
+        d->unk4[i] = createResultsRow((s16)(i * 500 - 750), (s16)b);
     } while (i--);
 }
 
@@ -225,7 +225,7 @@ void func_80062BD0(void) {
     func_8003D5C8();
     if (D_800B6B08 == 6) {
         if (D_800B72A0 == 1 || D_800B72A0 == 4) {
-            func_800735F8(8);
+            removeTasksByFlags(8);
             if (D_800B6DE0->func == D_800B7350) {
                 TRAP();
             } else {
@@ -237,7 +237,7 @@ void func_80062BD0(void) {
             D_800B6BD8 = D_800B70E8 >> 1;
             D_800B6BE0 = D_800B71C8 >> 1;
             func_800739F8();
-            func_800735F8(8);
+            removeTasksByFlags(8);
             func_80023754(0x14);
             func_8007345C();
         }
@@ -466,7 +466,7 @@ INCLUDE_SDATA("asm/dh2/nonmatchings/ui/results", D_800B6710);
 
 INCLUDE_SDATA("asm/dh2/nonmatchings/ui/results", D_800B6714);
 
-void func_80063748(Unk80063ACC *p) {
+void drawPercentLeaving(Unk80063ACC *p) {
     Color4 top = D_800B66F4;
     Color4 bottom = D_800B66F8;
 
@@ -480,7 +480,7 @@ void func_80063748(Unk80063ACC *p) {
 
 extern char D_800B6374[];
 
-void func_8006385C(Unk80063ACC *p) {
+void drawBonus(Unk80063ACC *p) {
     Color4 top1 = D_800B6704;
     Color4 bottom1 = D_800B6708;
     Color4 top2 = D_800B66E4;
@@ -490,7 +490,7 @@ void func_8006385C(Unk80063ACC *p) {
     func_80076EF4(240, 188, p->unk38, 0xC00, 1280, top2.c, bottom2.c);
 }
 
-void func_80063954(Unk80063ACC *arg0) {
+void countBonus(Unk80063ACC *arg0) {
     if (arg0->unk38 != 0) {
         if (arg0->unk38 < arg0->unk3C) {
             func_8003D590(arg0->unk38);
@@ -502,7 +502,7 @@ void func_80063954(Unk80063ACC *arg0) {
     }
 }
 
-void func_800639C4(Unk80063ACC *obj) {
+void setBonus(Unk80063ACC *obj) {
     obj->unk38 = obj->unk2A * obj->unk46;
     obj->unk3C = obj->unk38 >> 5;
     if (obj->unk3C == 0) {
@@ -589,7 +589,7 @@ void func_80063ACC(void) {
         } else {
             func_80076478(0xA0, 0x78, func_80078980(D_800939D8), 0x800, 0x7D0, c0.c, c1.c);
         }
-        p->unk2 = func_80025570(p->unk2, 0x400, 0x40);
+        p->unk2 = stepTowards(p->unk2, 0x400, 0x40);
         if (p->unk30-- < 0 && D_800B6C30 != 0) {
             p->unk1E = 1;
             p->unk42 = 0;
@@ -600,7 +600,7 @@ void func_80063ACC(void) {
         break;
     case 0:
         func_80062D0C(p);
-        p->unk2 = func_80025570(p->unk2, 0x400, 0x40);
+        p->unk2 = stepTowards(p->unk2, 0x400, 0x40);
         if (p->unk30-- < 0) {
             p->unk42 = 5;
             p->unk30 = 14;
@@ -610,7 +610,7 @@ void func_80063ACC(void) {
     case 5:
         func_80062D0C(p);
         func_800634FC(p);
-        p->unk2 = func_80025570(p->unk2, 0x400, 0x40);
+        p->unk2 = stepTowards(p->unk2, 0x400, 0x40);
         if (p->unk30-- < 0) {
             p->unk1E = 1;
             p->unk42 = 1;
@@ -618,12 +618,12 @@ void func_80063ACC(void) {
         break;
     case 1:
         p->unk1E--;
-        p->unk2 = func_80025570(p->unk2, 0x400, 0x40);
+        p->unk2 = stepTowards(p->unk2, 0x400, 0x40);
         func_800631EC(p);
         func_80062D0C(p);
         func_800634FC(p);
-        func_800639C4(p);
-        func_8006385C(p);
+        setBonus(p);
+        drawBonus(p);
         if (p->unk22 == p->unk44) {
             p->unk42 = 2;
             p->unk30 = 10;
@@ -632,8 +632,8 @@ void func_80063ACC(void) {
     case 2:
         func_80062D0C(p);
         func_800634FC(p);
-        func_8006385C(p);
-        p->unk2 = func_80025570(p->unk2, 0x400, 0x40);
+        drawBonus(p);
+        p->unk2 = stepTowards(p->unk2, 0x400, 0x40);
         if (p->unk30-- < 0) {
             func_80062AD8();
             p->unk1E = 1;
@@ -661,14 +661,14 @@ void func_80063ACC(void) {
         break;
     case 3:
         func_80063004(p);
-        func_80063748(p);
+        drawPercentLeaving(p);
         if (p->unk2C == 3) {
-            p->unk2 = func_80025570(p->unk2, 5000, 0x40);
+            p->unk2 = stepTowards(p->unk2, 5000, 0x40);
         }
         if (p->unk38 != 0 && p->unk54 != 0) {
             func_800653C4(0x25, 0x1000, (u32)(p->unk38 * 0xFFF) / p->unk54);
-            func_80063954(p);
-            func_8006385C(p);
+            countBonus(p);
+            drawBonus(p);
             return;
         }
         if (p->unk30-- < 0) {
@@ -718,7 +718,7 @@ typedef struct {
 
 extern void func_800642A4(u8 shade);
 
-void func_80064394(void) {
+void fadeInTask(void) {
     Unk80060168 *obj = (Unk80060168 *)D_800B6DE0->vals;
 
     func_800642A4(obj->unk32);
@@ -728,7 +728,7 @@ void func_80064394(void) {
     }
 }
 
-void func_80064394(void);
+void fadeInTask(void);
 
 typedef struct {
     u8 pad0[0x32];
@@ -742,9 +742,9 @@ void func_800643F0(void) {
     if (t->func == D_800B7350) {
         TRAP();
     } else {
-        t->func = func_80064394;
+        t->func = fadeInTask;
     }
-    func_80064394();
+    fadeInTask();
 }
 
 typedef struct {
@@ -760,7 +760,7 @@ void func_80064454(void) {
     if ((u8 *)tile - D_800B70A8 > 0xD7EF) {
         return;
     }
-    data->unk32 = func_80025570(data->unk32, 0x1068, 0x100);
+    data->unk32 = stepTowards(data->unk32, 0x1068, 0x100);
     w = func_80072734(0, D_800B70E8 / 2, data->unk32);
     h = func_80072734(0, D_800B71C8 / 2, data->unk32);
     tile->w = w * 2;
@@ -775,7 +775,7 @@ void func_80064454(void) {
     D_800B7140 = tile + 1;
     if (data->unk32 == 0x1068) {
         D_800B6D38 = 2;
-        func_8003DD54();
+        stopCdAudio();
     }
 }
 
@@ -806,7 +806,7 @@ extern volatile s16 D_800B73D8;
 void func_80063ACC(void);
 void func_8006A474(void);
 void func_80069474(void);
-void func_800694F8(void);
+void resetSpotlight(void);
 void func_80023E40(void);
 
 void func_800645F8(void) {
@@ -822,7 +822,7 @@ void func_800645F8(void) {
     func_800739F8();
     D_800B73C8 = 2;
     func_80023754(3);
-    func_800735F8(1);
+    removeTasksByFlags(1);
     func_80023E40();
     D_800B73C8 = 3;
     func_80066474();
@@ -831,7 +831,7 @@ void func_800645F8(void) {
     D_800B61FC = D_800934BC;
     DrawSync(0);
     VSync(0);
-    func_800694F8();
+    resetSpotlight();
     d->unk2 = 8000;
     d->unk0 = 0;
     if (D_800B72A0 == 2) {

@@ -11,8 +11,8 @@
 #include "dh2/psyq.h"
 #include "dh2/vec.h"
 
-MATRIX *func_80027444(SVECTOR *r, MATRIX *m);
-s32 func_80025570(s32 value, s32 target, s32 step);
+MATRIX *setViewRotation(SVECTOR *r, MATRIX *m);
+s32 stepTowards(s32 value, s32 target, s32 step);
 
 typedef struct {
     s16 unk0;
@@ -155,7 +155,7 @@ void func_8001E6EC(void) {
             D_800B6DE0->func = func_800720E4;
         }
     }
-    D_800B6DE0->args[1] = func_80025570(D_800B6DE0->args[1], 0xF0, 1);
+    D_800B6DE0->args[1] = stepTowards(D_800B6DE0->args[1], 0xF0, 1);
     if (D_800B6DE0->args[1] == 0xF0) {
         D_800B6DE0->args[1] = 0;
         D_800B6DE0->args[0]++;
@@ -560,7 +560,7 @@ void func_8001F744(void) {
 extern Unk8002A35C D_800B67D0;
 extern VECTOR D_801F6C7C;
 extern s16 D_800B6F58;
-extern MATRIX *func_8002702C(SVECTOR *r, MATRIX *m);
+extern MATRIX *rotMatrixYZX(SVECTOR *r, MATRIX *m);
 s32 func_80025B40(s32 x);
 void func_80048E64(void);
 extern SVECTOR D_800B72C0;
@@ -597,7 +597,7 @@ s16 func_8001F90C(void *p, SVECTOR *pos, SVECTOR *ang, s32 flag) {
     D_800B72C0.vz = dz;
     PushMatrix();
     ApplyMatrix(&D_80169F78, &D_800B72C0, &D_801C9980);
-    func_8002702C(ang, &D_801F9644);
+    rotMatrixYZX(ang, &D_801F9644);
     MulMatrix2(&D_80169F78, &D_801F9644);
     SetRotMatrix(&D_801F9644);
     func_80085EA0(&D_801F9644, &D_801C9980);
@@ -649,7 +649,7 @@ s32 func_8001FB8C(void *p, SVECTOR *pos, SVECTOR *ang, s16 flag) {
     D_800B72C0.vz = dz;
     PushMatrix();
     ApplyMatrix(&D_80169F78, &D_800B72C0, &D_801C9980);
-    func_8002702C(ang, &D_801F9644);
+    rotMatrixYZX(ang, &D_801F9644);
     MulMatrix2(&D_80169F78, &D_801F9644);
     SetRotMatrix(&D_801F9644);
     func_80085EA0(&D_801F9644, &D_801C9980);
@@ -702,7 +702,7 @@ s32 func_8001FD90(Unk80020030_Prim *p, SVECTOR *pos, SVECTOR *ang, s16 flag) {
     D_800B72C0.vz = dz;
     PushMatrix();
     ApplyMatrix(&D_80169F78, &D_800B72C0, &D_801C9980);
-    func_8002702C(ang, &D_801F9644);
+    rotMatrixYZX(ang, &D_801F9644);
     D_801F9644.m[1][0] = 0;
     D_801F9644.m[1][1] = 0;
     D_801F9644.m[1][2] = 0;
@@ -762,9 +762,9 @@ s32 func_80020030(Unk80020030_Prim *p, SVECTOR *pos, SVECTOR *ang) {
     rot.vx = 0;
     rot.vz = 0;
     rot.vy = D_800B63A8 * 300;
-    func_8002702C(ang, &m);
+    rotMatrixYZX(ang, &m);
     MulMatrix2(&D_80169F78, &m);
-    func_80027444(&rot, &D_801F9644);
+    setViewRotation(&rot, &D_801F9644);
     MulMatrix2(&m, &D_801F9644);
     ScaleMatrix(&D_801F9644, &scale);
     SetRotMatrix(&D_801F9644);
@@ -786,9 +786,9 @@ s32 func_80020030(Unk80020030_Prim *p, SVECTOR *pos, SVECTOR *ang) {
 
 extern s32 D_800B61F0;
 extern s32 *D_800B71F0;
-u32 func_80072780(void *data, s16 i);
-s32 func_80072798(void *data, s16 i);
-void *func_80072768(void *data, s16 i);
+u32 getPackEntrySize(void *data, s16 i);
+s32 getPackEntryUnused0(void *data, s16 i);
+void *getPackEntry(void *data, s16 i);
 s32 *func_80031FBC(void *src, s32 *dst, s32 size);
 void func_80031FB4();
 void func_80031F90();
@@ -802,11 +802,11 @@ s32 func_80020278(void *bank, s16 n) {
     s32 *p;
 
     for (i = 0; i < n; i++) {
-        if (func_80072780(bank, i) == func_80072780(bank, n) && func_80072798(bank, i) == func_80072798(bank, n)) {
-            size = func_80072780(bank, n) & 0xFFFC;
+        if (getPackEntrySize(bank, i) == getPackEntrySize(bank, n) && getPackEntryUnused0(bank, i) == getPackEntryUnused0(bank, n)) {
+            size = getPackEntrySize(bank, n) & 0xFFFC;
             if (size != 0) {
-                a = func_80072768(bank, n);
-                b = func_80072768(bank, i);
+                a = getPackEntry(bank, n);
+                b = getPackEntry(bank, i);
                 same = -1;
                 for (size -= 4; size != 0; size -= 4) {
                     if (*a != *b) {
@@ -824,7 +824,7 @@ s32 func_80020278(void *bank, s16 n) {
     }
     D_800B61F0++;
     p = D_800B71F0;
-    D_800B71F0 = func_80031FBC(func_80072768(bank, n), p, func_80072798(bank, n));
+    D_800B71F0 = func_80031FBC(getPackEntry(bank, n), p, getPackEntryUnused0(bank, n));
     func_80031FB4(p);
     func_80031F90(p);
     return (s32)p;
@@ -845,7 +845,7 @@ void func_80020444(void) {
     s16 n = 0;
 
     do {
-        if (func_80072780(p->unk8, p->unk2) < 8) {
+        if (getPackEntrySize(p->unk8, p->unk2) < 8) {
             D_801F9A5C[p->unk2] = 0;
         } else {
             n++;
@@ -895,7 +895,7 @@ void func_80020560(s32 arg0) {
 }
 
 extern SVECTOR D_800B6C28;
-void func_8007583C(void);
+void updateLogoCamera(void);
 
 void func_80020634(void) {
     D_800B6E00.vx = 0;
@@ -907,7 +907,7 @@ void func_80020634(void) {
     D_800B6E90.vx = 0;
     D_800B6E90.vy = 0;
     D_800B6E90.vz = 0;
-    func_8007583C();
+    updateLogoCamera();
 }
 
 extern void func_80024C98(MATRIX *m);
@@ -916,7 +916,7 @@ void func_8002069C(void) {
     D_800B72C0.vx = -D_800B6E00.vx;
     D_800B72C0.vy = -D_800B6E00.vy;
     D_800B72C0.vz = -D_800B6E00.vz;
-    func_80027444(&D_800B6E90, &D_80169F78);
+    setViewRotation(&D_800B6E90, &D_80169F78);
     func_80024C98(&D_80169F78);
     ApplyMatrix(&D_80169F78, &D_800B72C0, &D_801C9980);
     func_80085EA0(&D_80169F78, &D_801C9980);
@@ -934,7 +934,7 @@ void func_80020770(void) {
     if (D_800B7010 != 0) {
         func_80027674(&D_800B6E90, &D_80169F78);
     } else {
-        func_80027444(&D_800B6E90, &D_80169F78);
+        setViewRotation(&D_800B6E90, &D_80169F78);
     }
     ApplyMatrix(&D_80169F78, &D_800B72C0, &D_801C9980);
     func_80085EA0(&D_80169F78, &D_801C9980);
@@ -991,8 +991,8 @@ typedef struct {
 extern SVECTOR D_800B61F4;
 extern Unk800462F0_Mesh *D_800B71B8;
 void func_8003E550(Unk800462F0_Mesh *m, u32 t, s32 a, SVECTOR *pos, SVECTOR *ang);
-void func_80025004(SVECTOR *rot, SVECTOR *v, SVECTOR *base, SVECTOR *out);
-void func_80024B8C(Unk8002A35C *from, Unk8002A35C *to, Unk8002A35C *out);
+void transformPointZYX(SVECTOR *rot, SVECTOR *v, SVECTOR *base, SVECTOR *out);
+void lookAtAngles(Unk8002A35C *from, Unk8002A35C *to, Unk8002A35C *out);
 
 void func_8002090C(Unk80020AFC *p, SVECTOR *d) {
     u8 unused[8];
@@ -1006,7 +1006,7 @@ void func_8002090C(Unk80020AFC *p, SVECTOR *d) {
         func_8003E550(&D_800B71B8[p->mesh], 0, 1, (SVECTOR *)p, &p->ang);
         p->x += d->vx;
         p->z += d->vz;
-        func_80025004(&p->ang, &v, (SVECTOR *)&D_800B67D0, &D_800B72E8);
+        transformPointZYX(&p->ang, &v, (SVECTOR *)&D_800B67D0, &D_800B72E8);
         i = 15;
         do {
             (p->hist + i)->vx = p->x;
@@ -1047,7 +1047,7 @@ void func_80020AFC(Unk80020AFC *p, SVECTOR *d) {
     p->X += p->vel.vx;
     p->Y += p->vel.vy;
     p->Z += p->vel.vz;
-    func_80025004(&p->ang, &v, (SVECTOR *)&D_800B67D0, &D_800B72E8);
+    transformPointZYX(&p->ang, &v, (SVECTOR *)&D_800B67D0, &D_800B72E8);
     p->rot.vx -= p->rhist[p->idx].vx;
     p->rot.vy -= p->rhist[p->idx].vy;
     p->rot.vz -= p->rhist[p->idx].vz;
@@ -1061,7 +1061,7 @@ void func_80020AFC(Unk80020AFC *p, SVECTOR *d) {
     p->x = p->X / 16;
     p->y = p->Y / 16;
     p->z = p->Z / 16;
-    func_80024B8C((Unk8002A35C *)&p->rot, &D_800B67D0, (Unk8002A35C *)&p->ang);
+    lookAtAngles((Unk8002A35C *)&p->rot, &D_800B67D0, (Unk8002A35C *)&p->ang);
 }
 
 typedef struct {
@@ -1303,17 +1303,17 @@ void func_80020E50(Unk80020E50 *p) {
 extern SVECTOR D_800B7158;
 
 void func_80021380(s16 x, s16 y, s16 z) {
-    D_800B7158.vx = func_80025570(D_800B7158.vx, x, 1);
-    D_800B7158.vy = func_80025570(D_800B7158.vy, y, 1);
-    D_800B7158.vz = func_80025570(D_800B7158.vz, z, 1);
+    D_800B7158.vx = stepTowards(D_800B7158.vx, x, 1);
+    D_800B7158.vy = stepTowards(D_800B7158.vy, y, 1);
+    D_800B7158.vz = stepTowards(D_800B7158.vz, z, 1);
 }
 
 extern SVECTOR D_800B6ED8;
 
 void func_80021414(s16 x, s16 y, s16 z) {
-    D_800B6ED8.vx = func_80025570(D_800B6ED8.vx, x, 1);
-    D_800B6ED8.vy = func_80025570(D_800B6ED8.vy, y, 1);
-    D_800B6ED8.vz = func_80025570(D_800B6ED8.vz, z, 1);
+    D_800B6ED8.vx = stepTowards(D_800B6ED8.vx, x, 1);
+    D_800B6ED8.vy = stepTowards(D_800B6ED8.vy, y, 1);
+    D_800B6ED8.vz = stepTowards(D_800B6ED8.vz, z, 1);
 }
 
 void func_800214A8(s32 angle) {
@@ -1735,8 +1735,8 @@ void func_800223BC(void) {
     ResetGun();
     StopPAD();
     PadStop();
-    func_8003DD54();
-    func_800739C0();
+    stopCdAudio();
+    flushICache();
 }
 
 void func_80022454(void) {
@@ -2034,7 +2034,7 @@ extern s16 D_800BD994[];
 extern s16 D_80169F98[];
 extern u8 D_801F9A57;
 extern u8 D_80169FDC;
-void func_80033730(s16 *angle, s16 *speed);
+void updateWobble(s16 *angle, s16 *speed);
 void func_80072044(void);
 void func_80072484(void);
 void func_80070CFC(void);
@@ -2063,7 +2063,7 @@ void func_8002318C(void) {
     DrawSync(0);
     func_80022CA8();
     func_800665E4();
-    func_80033730(D_800BD994, D_80169F98);
+    updateWobble(D_800BD994, D_80169F98);
     flag = &D_801F9A57;
     if (*flag) {
         *flag = 0;

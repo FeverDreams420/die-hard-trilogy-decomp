@@ -62,7 +62,7 @@ void func_80070D90(void) {
     D_800B6F00 = (Unk800B6F00 *)((u8 *)D_800B7370 + D_800B7370->unk1780 * 0x2F0 + 0x2B0);
 }
 
-u8 func_80070E2C(u8 *data, s32 len) {
+u8 getChecksum(u8 *data, s32 len) {
     s32 sum = 5;
 
     while (len != 0) {
@@ -72,18 +72,18 @@ u8 func_80070E2C(u8 *data, s32 len) {
     return sum;
 }
 
-u8 func_80070E2C(u8 *data, s32 len);
+u8 getChecksum(u8 *data, s32 len);
 
-s32 func_80070E54(u8 *data, s32 len, u8 *out) {
+s32 getBlockChecksums(u8 *data, s32 len, u8 *out) {
     s32 n = 0;
 
     while (len > 0x400) {
-        out[n++] = func_80070E2C(data, 0x400);
+        out[n++] = getChecksum(data, 0x400);
         len -= 0x400;
         data += 0x400;
     }
     if (len != 0) {
-        out[n++] = func_80070E2C(data, len);
+        out[n++] = getChecksum(data, len);
     }
     return n;
 }
@@ -93,7 +93,7 @@ extern long D_800B6A18;
 extern long D_800B6A20;
 extern long D_800B6A28;
 
-void func_80070EF4(void) {
+void openCardEvents(void) {
     StopPAD();
     StartCARD();
     _bu_init();
@@ -110,7 +110,7 @@ void func_80070EF4(void) {
     _card_auto(0);
 }
 
-long func_80070FFC(s16 chan) {
+long isCardPresent(s16 chan) {
     s32 i = 0;
 
     if (_card_info(chan) != 0) {
@@ -133,7 +133,7 @@ long func_80070FFC(s16 chan) {
     return 0;
 }
 
-void func_800710B4(void) {
+void closeCardEvents(void) {
     StopCARD();
     func_8007FD1C();
     CloseEvent(D_800B6A10);
@@ -149,7 +149,7 @@ extern char D_800889D0[];
 
 int sprintf(char *buf, const char *fmt, ...);
 
-void func_8007112C(s32 arg0, s32 arg1) {
+void deleteCardFile(s32 arg0, s32 arg1) {
     sprintf(D_800B7818, D_800889D0, arg1, arg0);
     delete(D_800B7818);
 }
@@ -191,7 +191,7 @@ extern McIcon D_80097CA4;
 extern McIcon D_80097D24;
 
 extern s32 open(char *name, s32 mode);
-s32 func_80070E54(u8 *data, s32 len, u8 *out);
+s32 getBlockChecksums(u8 *data, s32 len, u8 *out);
 
 s32 func_80071174(s32 arg0, u8 *data, s32 size, s32 arg3) {
     s32 n;
@@ -213,7 +213,7 @@ s32 func_80071174(s32 arg0, u8 *data, s32 size, s32 arg3) {
     n = n / 0x2000 * 0x2000 + ((n & 0x1FFF) ? 0x2000 : 0);
     D_800B74F8.blocks = n / 0x2000 + ((n & 0x1FFF) != 0);
     D_800B76F8.size = size;
-    func_80070E54(data, size, D_800B76F8.sum);
+    getBlockChecksums(data, size, D_800B76F8.sum);
     sprintf(D_800B7818, D_800889D0, arg3, arg0);
     fd = open(D_800B7818, 2);
     if (fd >= 0) {
@@ -241,11 +241,11 @@ s32 func_80071174(s32 arg0, u8 *data, s32 size, s32 arg3) {
 extern s16 D_800B6EB8;
 extern s16 D_800B7170;
 
-extern void func_800717CC(s32, s16);
+extern void saveGame(s32, s16);
 
-void func_80071680(s32 arg0) {
+void overwriteSave(s32 arg0) {
     D_800B6EB8 = -1;
-    func_800717CC(arg0, D_800B7170);
+    saveGame(arg0, D_800B7170);
 }
 
 extern char D_800889F8[];
@@ -261,7 +261,7 @@ char *func_800716B4(s16 slot) {
     }
 }
 
-s32 func_800716D8(s16 slot) {
+s32 hasSaveFile(s16 slot) {
     char *name;
     s32 fd;
 
@@ -290,27 +290,27 @@ typedef struct {
 
 extern u8 D_80097F3C[];
 
-void func_80071778(Unk80071778 *obj) {
+void saveToMemory(Unk80071778 *obj) {
     func_80070D90();
     obj->unk1C = (s32)D_80097F3C;
     func_8006C64C(obj);
     func_8001EA84();
     D_800B70B8 = 1;
-    func_8003DDA0();
+    resumeCdAudio();
 }
 
 // NON_MATCHING: order of two argument loads in the save call
 #ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh2/nonmatchings/engine/memcard", func_800717CC);
+INCLUDE_ASM("asm/dh2/nonmatchings/engine/memcard", saveGame);
 #else
 extern u8 D_80097EA0[];
 extern u8 D_800981AC[];
 extern u8 D_80098248[];
 extern u8 D_80097FD8[];
-long func_80070FFC(s16 chan);
-long func_80071B54(s16 chan);
+long isCardPresent(s16 chan);
+long isCardFormatted(s16 chan);
 
-void func_800717CC(s32 menu, s16 mode) {
+void saveGame(s32 menu, s16 mode) {
     s16 card0;
     s16 card1;
     u16 port;
@@ -323,10 +323,10 @@ void func_800717CC(s32 menu, s16 mode) {
         func_80022B58();
     }
     func_8001EB30();
-    func_8003DDE0();
-    func_80070EF4();
-    card0 = func_80070FFC(0);
-    card1 = func_80070FFC(0x10);
+    pauseCdAudio();
+    openCardEvents();
+    card0 = isCardPresent(0);
+    card1 = isCardPresent(0x10);
     D_800B7170 = mode;
     if (mode == 1) {
         card1 = 0;
@@ -334,28 +334,28 @@ void func_800717CC(s32 menu, s16 mode) {
         card0 = 0;
     }
     if (card0 && card1) {
-        func_800710B4();
+        closeCardEvents();
         ((Unk80071778 *)menu)->unk1C = (s32)D_80097EA0;
     } else if (!card0 && !card1) {
-        func_800710B4();
+        closeCardEvents();
         ((Unk80071778 *)menu)->unk1C = (s32)D_80097FD8;
     } else {
         n = card0 ? 0 : 0x10;
         port = n;
         slot = n;
-        ok = func_80071B54(port);
+        ok = isCardFormatted(port);
         if ((s16)ok == 0) {
-            func_800710B4();
+            closeCardEvents();
             ((Unk80071778 *)menu)->unk1C = (s32)D_800981AC;
-        } else if (D_800B6EB8 == 0 && (s16)func_800716D8(port) != 0) {
-            func_800710B4();
+        } else if (D_800B6EB8 == 0 && (s16)hasSaveFile(port) != 0) {
+            closeCardEvents();
             ((Unk80071778 *)menu)->unk1C = (s32)D_80098248;
         } else {
             D_800B6EB8 = 0;
             func_80070D90();
-            func_8007112C((s32)"BASLUS-00119DIEHARDT", slot);
+            deleteCardFile((s32)"BASLUS-00119DIEHARDT", slot);
             ok = func_80071174((s32)"BASLUS-00119DIEHARDT", (u8 *)D_800B7370, 0x1800, slot);
-            func_800710B4();
+            closeCardEvents();
             if ((s16)ok != 0) {
                 ((Unk80071778 *)menu)->unk1C = (s32)D_80097F3C;
             } else {
@@ -366,13 +366,13 @@ void func_800717CC(s32 menu, s16 mode) {
     func_8006C64C((Unk80071778 *)menu);
     func_8001EA84();
     D_800B70B8 = 1;
-    func_8003DDA0();
+    resumeCdAudio();
 }
 #endif
 
 extern s32 func_80071A08(Unk8006C64C *, s32);
 
-void func_800719E0(s32 arg0, s16 arg1) {
+void startCardFormat(s32 arg0, s16 arg1) {
     D_800B7170 = arg1;
     func_80071A08(arg0, 0);
 }
@@ -389,19 +389,19 @@ s32 func_80071A08(Unk8006C64C *p, s32 arg1) {
     D_800B70B8 = 2;
     func_80022B58();
     func_8001EB30();
-    func_80070EF4();
-    a = func_80070FFC(0);
-    b = func_80070FFC(0x10);
+    openCardEvents();
+    a = isCardPresent(0);
+    b = isCardPresent(0x10);
     if (D_800B7170 == 1) {
         b = 0;
     } else if (D_800B7170 == 2) {
         a = 0;
     }
     if (a == 0 && b == 0) {
-        func_800710B4();
+        closeCardEvents();
         p->unk1C = D_80098074;
     } else if (a != 0 && b != 0) {
-        func_800710B4();
+        closeCardEvents();
         p->unk1C = D_80097E04;
     } else {
         goto error;
@@ -421,7 +421,7 @@ error:
     func_8006C64C(p);
     func_8001EA84();
     D_800B70B8 = 1;
-    func_800710B4();
+    closeCardEvents();
 }
 
 extern long D_800B6A30;
@@ -429,7 +429,7 @@ extern long D_800B6A38;
 extern long D_800B6A40;
 extern long D_800B6A48;
 
-long func_80071B54(s16 chan) {
+long isCardFormatted(s16 chan) {
     unsigned char buf[128];
     s32 i = 180;
 

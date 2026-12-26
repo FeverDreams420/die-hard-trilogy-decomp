@@ -411,7 +411,7 @@ void func_80066168(s16 voice) {
         }
     }
     vol = p->unk4 * p->unk22 >> 12;
-    p->unk22 = func_80025570(p->unk22, 0, p->unk24 * D_800B639E);
+    p->unk22 = stepTowards(p->unk22, 0, p->unk24 * D_800B639E);
     status = SpuGetKeyStatus(1 << voice);
     if ((status == 0 || status == 3 || p->unk22 == 0) && p->state >= 11) {
         func_800663D0(voice);
@@ -504,7 +504,7 @@ void func_800665E4(void) {
                 ((void (*)())D_801D9DAC[D_800B72B8].unk28)(D_800B72B8);
             }
         } while (D_800B72B8--);
-        D_800B6E40 = func_80025570(D_800B6E40, 0, D_800B639E);
+        D_800B6E40 = stepTowards(D_800B6E40, 0, D_800B639E);
     }
 }
 
@@ -699,7 +699,7 @@ void func_80066B70(Unk8015EB3C *e, s32 arg1) {
     }
 }
 
-void func_80066ECC(s32 vol, s32 pan) {
+void setCdVolume(s32 vol, s32 pan) {
     SpuCommonAttr attr;
     s32 d = (vol * pan) >> 14;
 

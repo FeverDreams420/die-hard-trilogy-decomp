@@ -34,7 +34,7 @@ typedef struct {
     SVECTOR v[9][5];
 } Unk8005E250;
 
-s16 func_8005E250(Unk8005E250 *obj, s16 dstep, s16 step, s16 y) {
+s16 shapePlume(Unk8005E250 *obj, s16 dstep, s16 step, s16 y) {
     s16 i;
     s16 j;
     s16 k;
@@ -111,7 +111,7 @@ void func_8005E3EC(void) {
         return;
     }
     if (d->unk176 != 0) {
-        if (func_8005E250((Unk8005E250 *)d, d->unk178, 0, d->unk17A) < d->unk17C) {
+        if (shapePlume((Unk8005E250 *)d, d->unk178, 0, d->unk17A) < d->unk17C) {
             d->unk176 = 0;
         } else {
             d->unk178 += D_800B639E * 8;
@@ -167,7 +167,7 @@ void func_8005E6F4(Unk80048064 *f) {
         return;
     }
     d = (Unk8005E6F4 *)t->vals;
-    func_8003E6F4((Unk8004D4A0 *)f, &D_800B72E8);
+    getFaceCenter((Unk8004D4A0 *)f, &D_800B72E8);
     d->x = D_800B72E8.vx;
     d->y = D_800B72E8.vy;
     d->z = D_800B72E8.vz;
@@ -177,7 +177,7 @@ void func_8005E6F4(Unk80048064 *f) {
     d->unk17C = D_800B72E8.vy;
     d->unk176 = -1;
     d->unk178 = 0x40;
-    func_8005E250((Unk8005E250 *)d, 0x40, 0x40, d->unk17A);
+    shapePlume((Unk8005E250 *)d, 0x40, 0x40, d->unk17A);
     d->unk8 = 0;
     D_8015EB3C.unk2 = 0;
     D_8015EB3C.unk4 = 0;
@@ -189,7 +189,7 @@ void func_8005E6F4(Unk80048064 *f) {
     func_80066B70(&D_8015EB3C, (s32)func_80066168);
 }
 
-int func_8005E828(int a, int b, int c) {
+int stretchY(int a, int b, int c) {
     int t;
 
     if (b <= 0) {
@@ -264,10 +264,10 @@ void func_8005E84C(void) {
             sz = D_800982E4[(d->angle[i] + 0x400) & 0xFFF] * d->size[i];
             dx = (sx >> 12) * D_800B71C0 / D_800B6F30;
             dz = (sz >> 12) * D_800B71C0 / D_800B6F30;
-            p->y0 = func_8005E828(sxy[1], dx, d->stretch[i]);
-            p->y1 = func_8005E828(sxy[1], dz, d->stretch[i]);
-            p->y2 = func_8005E828(sxy[1], -dz, d->stretch[i]);
-            p->y3 = func_8005E828(sxy[1], -dx, d->stretch[i]);
+            p->y0 = stretchY(sxy[1], dx, d->stretch[i]);
+            p->y1 = stretchY(sxy[1], dz, d->stretch[i]);
+            p->y2 = stretchY(sxy[1], -dz, d->stretch[i]);
+            p->y3 = stretchY(sxy[1], -dx, d->stretch[i]);
             p->x0 = sxy[0] - dz;
             p->x1 = sxy[0] + dx;
             p->x2 = sxy[0] - dx;
@@ -788,7 +788,7 @@ void func_8006007C(SVECTOR *pos) {
 }
 
 void func_80060130(SVECTOR *pos) {
-    func_8002702C(&D_800B6C98, &D_801F9644);
+    rotMatrixYZX(&D_800B6C98, &D_801F9644);
     ApplyMatrix(&D_801F9644, &D_800B7398->unk38, &D_801F6C7C);
     D_800B72E8.vx = D_801F6C7C.vx + pos->vx;
     D_800B72E8.vy = D_801F6C7C.vy + pos->vy;
@@ -901,8 +901,8 @@ void func_800601E4(void) {
             AddPrim(D_800B7018 + (D_800B6F30 >> 3), prim++);
         }
     }
-    func_80025D44((s16 *)&d->unk0, (s16 *)&d->unk8, 0x200, (s16 *)&b);
-    func_80025D44((s16 *)&d->unk0, (s16 *)&d->unk8, 0x200, (s16 *)&a);
+    lerpVec3((s16 *)&d->unk0, (s16 *)&d->unk8, 0x200, (s16 *)&b);
+    lerpVec3((s16 *)&d->unk0, (s16 *)&d->unk8, 0x200, (s16 *)&a);
     b.vy += 0x10;
     a.vy -= 0x10;
     D_800B6F30 = RotTransPers4(&d->unk0, &b, &a, &d->unk8, (s32 *)&prim->x0, (s32 *)&prim->x1, (s32 *)&prim->x2, (s32 *)&prim->x3, &D_800B6A90, &D_800B7198);
@@ -1122,7 +1122,7 @@ void func_80060CFC(void) {
             d->pts[i].vy += d->vel[i].vy * D_800B639E;
             d->pts[i].vz += d->vel[i].vz * D_800B639E;
             D_800B7140 = prim;
-            d->unk168[i] = func_80025570(d->unk168[i], 0x20, 2);
+            d->unk168[i] = stepTowards(d->unk168[i], 0x20, 2);
         }
     }
     d->unk192 -= 0x20;
@@ -1167,7 +1167,7 @@ void func_80061130(SVECTOR *pos, SVECTOR *rot, s32 a, s32 b, s16 c) {
     p->unk1E4 = a;
     p->unk1E8 = b;
     p->unk190 = c;
-    func_80025004(rot, &v, (SVECTOR *)&D_800B67D0, &dir);
+    transformPointZYX(rot, &v, (SVECTOR *)&D_800B67D0, &dir);
     i = 19;
     do {
         (p->pts + i)->vx = pos->vx;
@@ -1354,7 +1354,7 @@ void func_800618D0(SVECTOR *pos, SVECTOR *rot, struct Task *owner, s32 a3, s16 a
     } else {
         d->unk1E2 = a4;
     }
-    func_80025004(rot, &v, (SVECTOR *)&D_800B67D0, &d->rot);
+    transformPointZYX(rot, &v, (SVECTOR *)&D_800B67D0, &d->rot);
     d->start.vx = pos->vx;
     d->start.vy = pos->vy;
     d->start.vz = pos->vz;
@@ -1545,8 +1545,8 @@ void func_800621F0(Unk8002A35C *pos) {
     if (t != NULL) {
         p = (Unk800621F0 *)t->vals;
         p->unk192 = 0x30;
-        func_80024B8C(pos, (Unk8002A35C *)&D_800B6E00, (Unk8002A35C *)&out);
-        func_80025004(&out, &v, (SVECTOR *)&D_800B67D0, &p->unkA0);
+        lookAtAngles(pos, (Unk8002A35C *)&D_800B6E00, (Unk8002A35C *)&out);
+        transformPointZYX(&out, &v, (SVECTOR *)&D_800B67D0, &p->unkA0);
         p->unk0 = D_800B6E00.vx;
         p->unk2 = D_800B6E00.vy;
         p->unk4 = D_800B6E00.vz;

@@ -681,7 +681,7 @@ void func_800789FC(void) {
 
 extern char D_80088AD4[];
 
-s32 func_80078A60(void) {
+s32 waitCdRead(void) {
     s16 frames;
     s16 status;
 
@@ -737,7 +737,7 @@ typedef struct {
     u8 data[sizeof(XF_HDR)];
 } Unk80078AE4;
 
-int func_80078AE4(void) {
+int loadNextExe(void) {
     CdlFILE file = *(CdlFILE *)0x80012804;
     u32 *p;
 
@@ -748,7 +748,7 @@ int func_80078AE4(void) {
     if (CdRead(1, (u32 *)0x80013000, 0x80) == 0) {
         return 0;
     }
-    if ((s16)func_80078A60() == 0) {
+    if ((s16)waitCdRead() == 0) {
         return 0;
     }
     *(Unk80078AE4 *)&D_801F7740 = *(Unk80078AE4 *)0x80013000;
@@ -768,14 +768,14 @@ int func_80078AE4(void) {
     if (CdRead((D_801F7740.exec.t_size + 0x7FF) >> 11, (u32 *)D_801F7740.exec.t_addr, 0x80) == 0) {
         return 0;
     }
-    if ((s16)func_80078A60() == 0) {
+    if ((s16)waitCdRead() == 0) {
         return 0;
     }
     printf(D_800B67F0);
     return 1;
 }
 
-void func_80078D70(void) {
+void resetCd(void) {
     u8 result[8];
 
     CdSync(0, result);
@@ -785,7 +785,7 @@ void func_80078D70(void) {
 
 extern char D_80088B4C[];
 extern char D_80088B58[];
-extern int func_80078AE4(void);
+extern int loadNextExe(void);
 extern long Exec(EXEC *exec, long argc, char **argv);
 
 void func_80078DB0(s16 next) {
@@ -793,17 +793,17 @@ void func_80078DB0(s16 next) {
     s32 i;
 
     ResetCallback();
-    func_80078D70();
+    resetCd();
     CdInit();
     while (1) {
-        if (func_80078AE4()) {
+        if (loadNextExe()) {
             printf(D_80088B4C);
             VSyncCallback(0);
             for (i = 59; i != -1; i--) {
                 VSync(0);
             }
-            func_800739C0();
-            func_80078D70();
+            flushICache();
+            resetCd();
             ResetGraph(3);
             PadStop();
             D_801F7740.exec.s_addr = 0x8001D4F0;

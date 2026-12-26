@@ -40,7 +40,7 @@ void func_80046764(void) {
     D_800B72E8.vx = 0;
     D_800B72E8.vz = 0;
     PushMatrix();
-    func_80027444(&D_800B72E8, &D_801F9644);
+    setViewRotation(&D_800B72E8, &D_801F9644);
     i = 3;
     do {
         ApplyMatrix(&D_801F9644, &D_80096F48[i], &D_801C9980);
@@ -93,7 +93,7 @@ void func_800469A8(void) {
         D_800B72E8.vx = 0;
         D_800B72E8.vz = 0;
         PushMatrix();
-        func_80027444(&D_800B72E8, &D_801F9644);
+        setViewRotation(&D_800B72E8, &D_801F9644);
         i = 1;
         do {
             ApplyMatrix(&D_801F9644, &D_80096F68[i], &D_801C9980);

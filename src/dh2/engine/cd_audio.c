@@ -43,7 +43,7 @@ void func_8003D8D4(void) {
         func_80066474();
         func_80066F18();
         D_800B6C10 = 15;
-        func_80066ECC(0x3FFF, 0);
+        setCdVolume(0x3FFF, 0);
         func_8006704C(0, D_800B71F0);
         p->unk0 = 1;
     } else if (SpuIsTransferCompleted(0)) {
@@ -60,7 +60,7 @@ void func_8003D8D4(void) {
         if (D_800B6DE0->func == D_800B7350) {
             TRAP();
         } else {
-            D_800B6DE0->func = func_80072884;
+            D_800B6DE0->func = loadFileTask;
         }
     } else if (++p->unkC > 60) {
         D_800B6C30 = 0xFFFF;
@@ -75,7 +75,7 @@ void func_8003D8D4(void) {
         if (D_800B6DE0->func == D_800B7350) {
             TRAP();
         } else {
-            D_800B6DE0->func = func_80072884;
+            D_800B6DE0->func = loadFileTask;
         }
     }
 }
@@ -110,7 +110,7 @@ void func_8003DAC4(void) {
     if (D_800B6DE0->func == D_800B7350) {
         TRAP();
     } else {
-        D_800B6DE0->func = func_80072884;
+        D_800B6DE0->func = loadFileTask;
     }
 }
 
@@ -124,13 +124,13 @@ void func_8003DBC4(void) {
             CdControlB(0x11, 0, D_800B69E0);
             D_800B6420 = 20;
             if ((u32)(D_800B69E0[5] * 90 + D_800B69E0[6]) >= D_800B6D80) {
-                func_8003DC78(D_800B6EB0 - 2);
+                playCdTrack(D_800B6EB0 - 2);
             }
         }
     }
 }
 
-s32 func_8003DC78(s16 track) {
+s32 playCdTrack(s16 track) {
     u8 unused[56];
     s16 t;
 
@@ -145,7 +145,7 @@ s32 func_8003DC78(s16 track) {
     return -1;
 }
 
-void func_8003DD54(void) {
+void stopCdAudio(void) {
     u8 result[8];
 
     if (D_800B7238 != 2) {
@@ -155,7 +155,7 @@ void func_8003DD54(void) {
     }
 }
 
-void func_8003DDA0(void) {
+void resumeCdAudio(void) {
     u8 result[8];
 
     if (D_800B7238 == 1) {
@@ -164,7 +164,7 @@ void func_8003DDA0(void) {
     }
 }
 
-void func_8003DDE0(void) {
+void pauseCdAudio(void) {
     u8 result[8];
 
     if (D_800B7238 == 0) {
@@ -174,8 +174,8 @@ void func_8003DDE0(void) {
 }
 
 void func_8003DE20(void) {
-    func_8003DC78(D_800B7430);
-    func_8003DE50(0x3FF);
+    playCdTrack(D_800B7430);
+    setCdMixVolume(0x3FF);
 }
 
 typedef struct {
@@ -187,7 +187,7 @@ typedef struct {
 
 int CdMix(CdlATV *vol);
 
-void func_8003DE50(void) {
+void setCdMixVolume(void) {
     CdlATV atv;
 
     atv.val0 = 0xFF;

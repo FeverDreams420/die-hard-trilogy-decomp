@@ -33,12 +33,12 @@ extern s32 D_8009B48C[];
 extern u8 D_8009F72C[];
 extern Unk8002A35C D_800B67D0;
 
-extern void func_80075E28(void);
-extern void func_80075EC0(void);
-extern s16 func_8007608C(Unk8007608C *m, s32 center);
-extern void func_8007637C(void);
+extern void logoInitTask(void);
+extern void initTitleTextures(void);
+extern s16 initLetterMesh(Unk8007608C *m, s32 center);
+extern void initFont(void);
 extern s16 func_80076478(s32 x, s32 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
-void func_80076E28(short x, short y, unsigned int value, int d, int a, u8 *b, u8 *c, short len);
+void drawPaddedNumber(short x, short y, unsigned int value, int d, int a, u8 *b, u8 *c, short len);
 extern void func_80076EF4(s32 x, s32 y, s32 value, s32 a3, s32 a4, u8 *a5, u8 *a6);
 s32 func_80077398(Unk8002A35C *a, Unk8002A35C *b);
 extern s32 func_80077CE0(s32 *buf, u32 size);

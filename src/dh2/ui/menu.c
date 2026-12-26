@@ -143,7 +143,7 @@ void func_8006C6C4(Unk8006C714 *obj) {
 
 extern u8 *D_800BDA70[];
 
-void func_8006C6DC(Unk8006C64C *obj, s16 i) {
+void openMenuPage(Unk8006C64C *obj, s16 i) {
     obj->unk1C = D_800BDA70[i];
     func_8006C64C(obj);
 }
@@ -304,18 +304,18 @@ void func_8006CB88(Unk8006CB88 *d) {
     MenuPage *page = d->page;
 
     if ((D_800B6B70 == 2 && (D_8009B480 & ((volatile s32 *)&D_800B6D60)[0])) || (D_800B6B70 == 4 && (D_8009B486 & D_800B6FE8[0]))) {
-        page->items[d->selected].value = func_80025570((s16)page->items[d->selected].value, 0x107F, 0x80);
+        page->items[d->selected].value = stepTowards((s16)page->items[d->selected].value, 0x107F, 0x80);
         if (page->items[d->selected].value == 0x107F) {
             page->items[d->selected].value = 0;
         }
         func_8003D6D4();
     }
     if (D_8009B46A & ((volatile s32 *)&D_800B6D60)[D_800B6DC8]) {
-        page->items[d->selected].value = func_80025570((s16)page->items[d->selected].value, 0x1000, 0x80);
+        page->items[d->selected].value = stepTowards((s16)page->items[d->selected].value, 0x1000, 0x80);
         func_8003D6D4();
     }
     if (D_8009B468[0] & ((volatile s32 *)&D_800B6D60)[D_800B6DC8]) {
-        page->items[d->selected].value = func_80025570((s16)page->items[d->selected].value, 0, 0x80);
+        page->items[d->selected].value = stepTowards((s16)page->items[d->selected].value, 0, 0x80);
         func_8003D6D4();
     }
 }
@@ -353,7 +353,7 @@ extern s16 D_800B67DA;
 extern u8 D_800B6404[];
 extern char D_800B6384[];
 extern s16 func_80076478(s32 x, s32 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
-void func_80076DD8(s16 x, s16 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
+void drawTextSemi(s16 x, s16 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
 
 s32 func_8006CD80(t, shadow)
     Unk8006CD80 *t;
@@ -378,7 +378,7 @@ s32 func_8006CD80(t, shadow)
     func_80076478(D_800B70E8 >> 1, y, func_80078980(page->title), sx, 0x600, a.c, c.c);
     if (shadow) {
         D_800B67D8 = 2;
-        func_80076DD8((D_800B70E8 >> 1) + 6, y + 3, func_80078980(page->title), sx, 0x600, D_800B6404, D_800B6404);
+        drawTextSemi((D_800B70E8 >> 1) + 6, y + 3, func_80078980(page->title), sx, 0x600, D_800B6404, D_800B6404);
     }
     y += 0x2C;
     while (page->items[i].text != NULL) {
@@ -414,10 +414,10 @@ s32 func_8006CD80(t, shadow)
             if (shadow) {
                 D_800B67D8 = 2;
                 D_800B67DA = page->unkC;
-                func_80076DD8(x + 6, y + 3, func_80078980(page->items[i].text), sx, sy, D_800B6404, D_800B6404);
+                drawTextSemi(x + 6, y + 3, func_80078980(page->items[i].text), sx, sy, D_800B6404, D_800B6404);
                 D_800B67D8 = 2;
                 D_800B67DA = page->unkC;
-                func_80076DD8(0x128, y + 3, func_80078980(D_800B6384), sx, sy, D_800B6404, D_800B6404);
+                drawTextSemi(0x128, y + 3, func_80078980(D_800B6384), sx, sy, D_800B6404, D_800B6404);
             }
         } else if (page->items[i].type == -1) {
             sx = D_800982E4[t->scale] * page->sx >> 12;
@@ -426,7 +426,7 @@ s32 func_8006CD80(t, shadow)
             func_80076478(x, y, func_80078980(page->items[i].text), sx, sy, l0.c, l1.c);
             if (shadow) {
                 D_800B67D8 = 2;
-                func_80076DD8(x + 6, y + 3, func_80078980(page->items[i].text), sx, sy, D_800B6404, D_800B6404);
+                drawTextSemi(x + 6, y + 3, func_80078980(page->items[i].text), sx, sy, D_800B6404, D_800B6404);
             }
         } else if (page->items[i].type == -2) {
             sx = D_800982E4[t->scale] * page->sx >> 12;
@@ -436,7 +436,7 @@ s32 func_8006CD80(t, shadow)
             if (shadow) {
                 D_800B67D8 = 2;
                 D_800B67DA = -1;
-                func_80076DD8(x + 6, y + 3, func_80078980(page->items[i].text), sx, sy, D_800B6404, D_800B6404);
+                drawTextSemi(x + 6, y + 3, func_80078980(page->items[i].text), sx, sy, D_800B6404, D_800B6404);
             }
             func_8006C9F4(page->items[i].value, y);
         } else if (page->items[i].type == 0) {
@@ -447,7 +447,7 @@ s32 func_8006CD80(t, shadow)
             if (shadow) {
                 D_800B67D8 = 2;
                 D_800B67DA = -1;
-                func_80076DD8(x + 6, y + 3, func_80078980(page->items[i].text), sx, sy, D_800B6404, D_800B6404);
+                drawTextSemi(x + 6, y + 3, func_80078980(page->items[i].text), sx, sy, D_800B6404, D_800B6404);
             }
             func_8006C730(page->items[i].value, y);
         } else {
@@ -458,7 +458,7 @@ s32 func_8006CD80(t, shadow)
             if (shadow) {
                 D_800B67D8 = 2;
                 D_800B67DA = page->unkC;
-                func_80076DD8(x + 6, y + 3, func_80078980(page->items[i].text), sx, sy, D_800B6404, D_800B6404);
+                drawTextSemi(x + 6, y + 3, func_80078980(page->items[i].text), sx, sy, D_800B6404, D_800B6404);
             }
         }
         i++;
@@ -546,7 +546,7 @@ extern s16 D_800B6DC8;
 extern char D_800937D8[];
 extern char D_800937F8[];
 extern u8 D_800B6404[];
-void func_80076DD8(s16 x, s16 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
+void drawTextSemi(s16 x, s16 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
 
 void func_8006D80C(m, show, y, c)
 Unk8006D80C *m;
@@ -581,15 +581,15 @@ s16 c;
     }
     if ((D_8009B46C & D_800B6FE8[D_800B6DC8]) && page->unkE != 0) {
         func_80067138();
-        func_8006C6DC((void *)m, page->unkE);
+        openMenuPage((void *)m, page->unkE);
     }
     if (show) {
         if (item->unk4 <= 0) {
             func_80076478(0x100, y, func_80078980(D_800937D8), 0x600, 0x300, D_800B6400, D_800B63F0);
-            func_80076DD8(0x106, y + 3, func_80078980(D_800937D8), 0x600, 0x300, D_800B6404, D_800B6404);
+            drawTextSemi(0x106, y + 3, func_80078980(D_800937D8), 0x600, 0x300, D_800B6404, D_800B6404);
         } else {
             func_80076478(0x100, y, func_80078980(D_800937F8), 0x600, 0x300, D_800B6400, D_800B63F0);
-            func_80076DD8(0x106, y + 3, func_80078980(D_800937F8), 0x600, 0x300, D_800B6404, D_800B6404);
+            drawTextSemi(0x106, y + 3, func_80078980(D_800937F8), 0x600, 0x300, D_800B6404, D_800B6404);
         }
     }
     if (item->unk4 == 0 || item->unk4 == -2) {
@@ -712,7 +712,7 @@ extern s16 D_800B72A8;
 extern u16 D_8009B47C;
 extern volatile s32 D_800B7148[];
 void func_8003DBC4(void);
-void func_8003DD54(void);
+void stopCdAudio(void);
 void func_8003D7F4(void);
 void func_8006D640(void);
 
@@ -827,7 +827,7 @@ void func_8006DF98(void) {
         func_80065328();
         func_8003D750();
     } else {
-        func_8003DD54();
+        stopCdAudio();
         D_800B72A8 = -1;
     }
     D_800B7208 = 0;
@@ -1184,7 +1184,7 @@ draw:
     do {
         p->rot[m] += p->spin[m];
     } while (m--);
-    p->unkB8 = func_80025570(p->unkB8, 0x1000, 0x80);
+    p->unkB8 = stepTowards(p->unkB8, 0x1000, 0x80);
     D_800B7140 = quad;
 }
 
@@ -1228,7 +1228,7 @@ void func_8006F9B0(SVECTOR *pos, SVECTOR *rot) {
     v.vx = 0;
     v.vy = 0;
     v.vz = func_800754C8(0x10) + 200;
-    func_80024F70(rot, &v, &D_800B67D0, &d->unk8);
+    transformPoint(rot, &v, &D_800B67D0, &d->unk8);
     i = 19;
     do {
         d->unk88[i] = 0x2F1C;
@@ -1398,10 +1398,10 @@ void func_800702F0(Unk800702F0 *o) {
     d.vy = 0;
     d.vx -= D_800B72E8.vx;
     d.vz -= D_800B72E8.vz;
-    if (func_80025998(&d) < 0x40) {
+    if (vecLength(&d) < 0x40) {
         return;
     }
-    func_80025860(&d);
+    normalizeVec(&d);
     k = D_800B71C0 / 12;
     sxy.vx = t->unk378 + ((((d.vx * k) >> 12) * 0x19A0) >> 12);
     sxy.vy = t->unk37A + ((d.vz * k) >> 12);
@@ -1505,7 +1505,7 @@ void func_800707D8(void) {
         D_800B72E8.vx = (p->unk8 + found)->vx - p->unk0;
         D_800B72E8.vy = (p->unk8 + found)->vy - p->unk2;
         D_800B72E8.vz = (p->unk8 + found)->vz - p->unk4;
-        dist = func_80025998(&D_800B72E8);
+        dist = vecLength(&D_800B72E8);
         if (dist < 0x140 || p->unkAA == 0) {
             p->unk0 = (p->unk8 + found)->vx;
             p->unk2 = (p->unk8 + found)->vy;
@@ -1518,7 +1518,7 @@ void func_800707D8(void) {
             coord = p->unk4 + D_800B72E8.vz * 0x140 / dist;
             p->unk4 = coord;
         }
-        p->unkAA = func_80025570(p->unkAA, 0x1000, D_800B639E * 200);
+        p->unkAA = stepTowards(p->unkAA, 0x1000, D_800B639E * 200);
         p->unkAC = 0x10;
     } else {
         p->unkAA = 0;

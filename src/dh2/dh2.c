@@ -204,7 +204,7 @@ void func_8002378C(void) {
         do {
             VSync(0);
         } while (i--);
-        func_800739C0();
+        flushICache();
         func_80071EEC();
         D_800B70B8 = 2;
         func_80022B58();
@@ -230,7 +230,7 @@ void func_80023858(void) {
         DrawSync(0);
         func_8001EB30();
         StopPAD();
-        func_800735F8(1);
+        removeTasksByFlags(1);
         func_80073D10();
     }
     if (D_800B6DE0->func == D_800B7350) {
@@ -243,7 +243,7 @@ void func_80023858(void) {
 
 extern SVECTOR D_800B621C;
 
-extern void func_8007870C(void);
+extern void stopMovie(void);
 
 void func_80023920(void) {
     SVECTOR unused = D_800B621C;
@@ -255,7 +255,7 @@ void func_80023920(void) {
     func_8002370C();
     if (D_800B6DE0->args[0] >= 5) {
         if (D_800B72E0 != 0) {
-            func_8007870C();
+            stopMovie();
         }
         func_800223BC();
         if (D_800B72A0 == 4) {
@@ -326,12 +326,12 @@ void func_80023B20(void) {
     *func_8007891C(func_80078980(D_80093A1C)) = (u8)D_800B7260 + '1';
     func_80076478(0x100, 0x64, func_80078980(D_80093A1C), 0xC00, 0x800, D_800B63E0, D_800B63E8);
     func_80076EF4(0x100, 0xAA, 100 - D_800B6A64 / 10, 0xC00, 0x800, D_800B63E0, D_800B63E8);
-    D_800B6A64 = func_80025570(D_800B6A64, 1000, 2);
+    D_800B6A64 = stepTowards(D_800B6A64, 1000, 2);
     if (D_800B6A64 < D_800B6C10 * 10) {
-        D_800B6A64 = func_80025570(D_800B6A64, D_800B6C10 * 10, 20);
+        D_800B6A64 = stepTowards(D_800B6A64, D_800B6C10 * 10, 20);
     }
     if (D_800B6B08 == 6 && D_800B6A64 == 1000) {
-        func_800735F8(20);
+        removeTasksByFlags(20);
         D_800B7040 = 0;
         DrawSync(0);
         func_80023754(10);
@@ -344,7 +344,7 @@ void func_80023B20(void) {
         func_80024124();
         func_8001EA84();
         func_8003D1F8(D_800B7260);
-        func_80073980(func_80072F2C(func_800643F0, 0x58));
+        runTask(func_80072F2C(func_800643F0, 0x58));
         func_80023754(10);
         func_8003DE20();
         if (D_800B6DE0->func == D_800B7350) {
@@ -403,7 +403,7 @@ void func_80023E40(void) {
     func_8001EB30();
     ResetGraph(3);
     D_800B73C8 = 23;
-    func_800735F8(1);
+    removeTasksByFlags(1);
     D_800B73C8 = 24;
     D_800B6B58 = 0x4000;
     D_800B6B60 = 0;
@@ -506,7 +506,7 @@ void func_80024124(void) {
             }
         }
     } else if (D_800B6D38 == 2) {
-        func_800735F8(1);
+        removeTasksByFlags(1);
         if (func_80072F2C(func_800645F8, 0x3FF) != NULL) {
             if (D_800B6DE0->func == D_800B7350) {
                 TRAP();
@@ -577,7 +577,7 @@ long func_80024314(void) {
         PutDispEnv(&D_800933B0[D_800B6F80]);
     }
     if (D_800B7208 == 0) {
-        D_800B6434 = func_80025570(D_800B6434, 0, 400);
+        D_800B6434 = stepTowards(D_800B6434, 0, 400);
         D_800B6CC8++;
         D_800B6D08++;
     }

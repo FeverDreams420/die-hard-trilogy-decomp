@@ -74,7 +74,7 @@ void func_800341A4(s16 id) {
     D_800B72E8.vy = 0x400 - func_80025254((Unk8002A35C *)&D_800B73F8, (Unk8002A35C *)&D_800B7408);
     D_800B72E8.vx = 0;
     D_800B72E8.vz = 0;
-    func_80027898(&D_800B72E8, &D_801F9644);
+    rotMatrixXYZ(&D_800B72E8, &D_801F9644);
     n = anim->count;
     while (n--) {
         f = &anim->frames[n];
@@ -133,17 +133,17 @@ void func_800345AC(s16 id) {
     while (n--) {
         SVECTOR *pt = obj->ent[n].pt;
 
-        func_80025D44((s16 *)&pt[0], (s16 *)&pt[1], 0x800, (s16 *)&d);
-        func_80025D44((s16 *)&pt[0], (s16 *)&d, 0x200, (s16 *)&pt[0]);
-        func_80025D44((s16 *)&pt[1], (s16 *)&d, 0x200, (s16 *)&pt[1]);
-        func_80025D44((s16 *)&pt[2], (s16 *)&pt[3], 0x800, (s16 *)&d);
-        func_80025D44((s16 *)&pt[2], (s16 *)&d, 0x200, (s16 *)&pt[2]);
-        func_80025D44((s16 *)&pt[4], (s16 *)&pt[5], 0x800, (s16 *)&d);
-        func_80025D44((s16 *)&pt[4], (s16 *)&d, 0x200, (s16 *)&pt[4]);
-        func_80025D44((s16 *)&pt[5], (s16 *)&d, 0x200, (s16 *)&pt[5]);
-        func_80025D44((s16 *)&pt[6], (s16 *)&pt[7], 0x800, (s16 *)&d);
-        func_80025D44((s16 *)&pt[6], (s16 *)&d, 0x200, (s16 *)&pt[6]);
-        func_80025D44((s16 *)&pt[0], (s16 *)&pt[4], 0x400, (s16 *)&d);
+        lerpVec3((s16 *)&pt[0], (s16 *)&pt[1], 0x800, (s16 *)&d);
+        lerpVec3((s16 *)&pt[0], (s16 *)&d, 0x200, (s16 *)&pt[0]);
+        lerpVec3((s16 *)&pt[1], (s16 *)&d, 0x200, (s16 *)&pt[1]);
+        lerpVec3((s16 *)&pt[2], (s16 *)&pt[3], 0x800, (s16 *)&d);
+        lerpVec3((s16 *)&pt[2], (s16 *)&d, 0x200, (s16 *)&pt[2]);
+        lerpVec3((s16 *)&pt[4], (s16 *)&pt[5], 0x800, (s16 *)&d);
+        lerpVec3((s16 *)&pt[4], (s16 *)&d, 0x200, (s16 *)&pt[4]);
+        lerpVec3((s16 *)&pt[5], (s16 *)&d, 0x200, (s16 *)&pt[5]);
+        lerpVec3((s16 *)&pt[6], (s16 *)&pt[7], 0x800, (s16 *)&d);
+        lerpVec3((s16 *)&pt[6], (s16 *)&d, 0x200, (s16 *)&pt[6]);
+        lerpVec3((s16 *)&pt[0], (s16 *)&pt[4], 0x400, (s16 *)&d);
         d.vx = pt[0].vx - d.vx;
         d.vy = pt[0].vy - d.vy;
         d.vz = pt[0].vz - d.vz;
@@ -158,12 +158,12 @@ void func_800345AC(s16 id) {
         func_8003456C(&d, &pt[5], &pt[5]);
         func_8003456C(&d, &pt[6], &pt[6]);
         func_8003456C(&d, &pt[7], &pt[7]);
-        func_80025D44((s16 *)&pt[2], (s16 *)&pt[3], 0x800, (s16 *)&d);
-        func_80025D44((s16 *)&pt[2], (s16 *)&d, 0x400, (s16 *)&pt[2]);
-        func_80025D44((s16 *)&pt[3], (s16 *)&d, 0x400, (s16 *)&pt[3]);
-        func_80025D44((s16 *)&pt[6], (s16 *)&pt[7], 0x800, (s16 *)&d);
-        func_80025D44((s16 *)&pt[6], (s16 *)&d, 0x400, (s16 *)&pt[6]);
-        func_80025D44((s16 *)&pt[7], (s16 *)&d, 0x400, (s16 *)&pt[7]);
+        lerpVec3((s16 *)&pt[2], (s16 *)&pt[3], 0x800, (s16 *)&d);
+        lerpVec3((s16 *)&pt[2], (s16 *)&d, 0x400, (s16 *)&pt[2]);
+        lerpVec3((s16 *)&pt[3], (s16 *)&d, 0x400, (s16 *)&pt[3]);
+        lerpVec3((s16 *)&pt[6], (s16 *)&pt[7], 0x800, (s16 *)&d);
+        lerpVec3((s16 *)&pt[6], (s16 *)&d, 0x400, (s16 *)&pt[6]);
+        lerpVec3((s16 *)&pt[7], (s16 *)&d, 0x400, (s16 *)&pt[7]);
     }
 }
 
@@ -268,7 +268,7 @@ void func_80034BA0(void) {
             if (D_800B6DE0->func == D_800B7350) {
                 TRAP();
             } else {
-                D_800B6DE0->func = func_80072884;
+                D_800B6DE0->func = loadFileTask;
             }
             return;
         }
@@ -439,11 +439,11 @@ void func_80035384(Unk80035384 *obj) {
     func_800351A4(obj);
 }
 
-int func_800353DC(int i) {
+int randomAnimTime(int i) {
     return (s16)func_800754C8(*D_800B73F0[(s16)i].p);
 }
 
-int func_80035420(short i) {
+int getAnimEnd(short i) {
     return *D_800B73F0[i].p - 1;
 }
 
@@ -474,7 +474,7 @@ s16 blend;
     }
 }
 
-void func_8003553C(Anim *anim, u16 id, s16 time, s16 arg3, s16 blend) {
+void changeAnim(Anim *anim, u16 id, s16 time, s16 arg3, s16 blend) {
     if (anim->id != id) {
         func_80035448(anim, id, time, arg3, blend);
     }
@@ -833,7 +833,7 @@ Unk80035A18_Anim *anim;
     D_800B6C98.vz = rot->vz;
     D_800B6C98.vy = rot->vy + 0x800;
     scl.vy = anim->height;
-    func_8002702C(&D_800B6C98, &D_801F77C8);
+    rotMatrixYZX(&D_800B6C98, &D_801F77C8);
     ScaleMatrix(&D_801F77C8, &scl);
     MulMatrix0(&D_80169F78, &D_801F77C8, &D_801F9644);
     SetRotMatrix(&D_801F9644);
@@ -922,7 +922,7 @@ Unk80035A18_Anim *anim;
             dy2 = c.vy - a.vy;
             RotTrans((SVECTOR *)D_800B7398, &a, &D_800B7198);
             RotTrans(&((SVECTOR *)D_800B7398)[1], &b, &D_800B7198);
-            func_80025D44(&((SVECTOR *)D_800B7398)[13].vx, &((SVECTOR *)D_800B7398)[12].vx, 0x1130, &D_800B72E8.vx);
+            lerpVec3(&((SVECTOR *)D_800B7398)[13].vx, &((SVECTOR *)D_800B7398)[12].vx, 0x1130, &D_800B72E8.vx);
             p++;
             RotTrans(&D_800B72E8, &b, &D_800B7198);
             if (b.vz == 0) {
@@ -930,14 +930,14 @@ Unk80035A18_Anim *anim;
             }
             a.vx = D_800B71C0 * b.vx / b.vz + center.vx;
             a.vy = D_800B71C0 * b.vy / b.vz + center.vy;
-            func_80025D44(&((SVECTOR *)D_800B7398)[13].vx, &((SVECTOR *)D_800B7398)[12].vx, 0x658, &D_800B72E8.vx);
+            lerpVec3(&((SVECTOR *)D_800B7398)[13].vx, &((SVECTOR *)D_800B7398)[12].vx, 0x658, &D_800B72E8.vx);
             RotTrans(&D_800B72E8, &b, &D_800B7198);
             if (b.vz == 0) {
                 break;
             }
             b.vx = D_800B71C0 * b.vx / b.vz + center.vx;
             b.vy = D_800B71C0 * b.vy / b.vz + center.vy;
-            func_80025D44(&((SVECTOR *)D_800B7398)[13].vx, &((SVECTOR *)D_800B7398)[12].vx, 0, &D_800B72E8.vx);
+            lerpVec3(&((SVECTOR *)D_800B7398)[13].vx, &((SVECTOR *)D_800B7398)[12].vx, 0, &D_800B72E8.vx);
             RotTrans(&D_800B72E8, &c, &D_800B7198);
             if (c.vz == 0) {
                 break;
@@ -1273,11 +1273,11 @@ Unk80035A18_Anim *anim;
             RotTrans(bone->v[1], &b, &D_800B7198);
             a.vz = a.vy;
             b.vz = b.vy;
-            h = (func_800253D0(&a, &b) & 0xFFF) + 0x200;
-            func_80025D44(&((SVECTOR *)D_800B7398)[14].vx, &((SVECTOR *)D_800B7398)[20].vx, 0x800, &D_800B72E8.vx);
+            h = (angleXZ32(&a, &b) & 0xFFF) + 0x200;
+            lerpVec3(&((SVECTOR *)D_800B7398)[14].vx, &((SVECTOR *)D_800B7398)[20].vx, 0x800, &D_800B72E8.vx);
             RotTrans(&D_800B72E8, &b, &D_800B7198);
             headZ = b.vz;
-            func_80025D44(&((SVECTOR *)D_800B7398)[13].vx, &((SVECTOR *)D_800B7398)[12].vx, 0x1068, &D_800B72E8.vx);
+            lerpVec3(&((SVECTOR *)D_800B7398)[13].vx, &((SVECTOR *)D_800B7398)[12].vx, 0x1068, &D_800B72E8.vx);
             RotTrans(&D_800B72E8, &b, &D_800B7198);
             headZ2 = b.vz + 0x20;
             if (b.vz == 0) {
@@ -1400,7 +1400,7 @@ Unk80035A18_Anim *anim;
             dy2 = c.vy - a.vy;
             RotTrans((SVECTOR *)D_800B7398, &a, &D_800B7198);
             RotTrans(&((SVECTOR *)D_800B7398)[1], &b, &D_800B7198);
-            func_80025D44(&((SVECTOR *)D_800B7398)[13].vx, &((SVECTOR *)D_800B7398)[12].vx, 0x1130, &D_800B72E8.vx);
+            lerpVec3(&((SVECTOR *)D_800B7398)[13].vx, &((SVECTOR *)D_800B7398)[12].vx, 0x1130, &D_800B72E8.vx);
             p++;
             RotTrans(&D_800B72E8, &b, &D_800B7198);
             if (b.vz == 0) {
@@ -1408,14 +1408,14 @@ Unk80035A18_Anim *anim;
             }
             a.vx = D_800B71C0 * b.vx / b.vz + center.vx;
             a.vy = D_800B71C0 * b.vy / b.vz + center.vy;
-            func_80025D44(&((SVECTOR *)D_800B7398)[13].vx, &((SVECTOR *)D_800B7398)[12].vx, 0x658, &D_800B72E8.vx);
+            lerpVec3(&((SVECTOR *)D_800B7398)[13].vx, &((SVECTOR *)D_800B7398)[12].vx, 0x658, &D_800B72E8.vx);
             RotTrans(&D_800B72E8, &b, &D_800B7198);
             if (b.vz == 0) {
                 break;
             }
             b.vx = D_800B71C0 * b.vx / b.vz + center.vx;
             b.vy = D_800B71C0 * b.vy / b.vz + center.vy;
-            func_80025D44(&((SVECTOR *)D_800B7398)[13].vx, &((SVECTOR *)D_800B7398)[12].vx, -0x9F4, &D_800B72E8.vx);
+            lerpVec3(&((SVECTOR *)D_800B7398)[13].vx, &((SVECTOR *)D_800B7398)[12].vx, -0x9F4, &D_800B72E8.vx);
             RotTrans(&D_800B72E8, &c, &D_800B7198);
             if (c.vz == 0) {
                 break;
@@ -1622,7 +1622,7 @@ Unk80035A18_Anim *anim;
             dy2 = c.vy - a.vy;
             RotTrans((SVECTOR *)D_800B7398, &a, &D_800B7198);
             RotTrans(&((SVECTOR *)D_800B7398)[1], &b, &D_800B7198);
-            func_80025D44(&((SVECTOR *)D_800B7398)[13].vx, &((SVECTOR *)D_800B7398)[12].vx, 0x1130, &D_800B72E8.vx);
+            lerpVec3(&((SVECTOR *)D_800B7398)[13].vx, &((SVECTOR *)D_800B7398)[12].vx, 0x1130, &D_800B72E8.vx);
             p++;
             RotTrans(&D_800B72E8, &b, &D_800B7198);
             if (b.vz == 0) {
@@ -1630,14 +1630,14 @@ Unk80035A18_Anim *anim;
             }
             a.vx = D_800B71C0 * b.vx / b.vz + center.vx;
             a.vy = D_800B71C0 * b.vy / b.vz + center.vy;
-            func_80025D44(&((SVECTOR *)D_800B7398)[13].vx, &((SVECTOR *)D_800B7398)[12].vx, 0x200, &D_800B72E8.vx);
+            lerpVec3(&((SVECTOR *)D_800B7398)[13].vx, &((SVECTOR *)D_800B7398)[12].vx, 0x200, &D_800B72E8.vx);
             RotTrans(&D_800B72E8, &b, &D_800B7198);
             if (b.vz == 0) {
                 break;
             }
             b.vx = D_800B71C0 * b.vx / b.vz + center.vx;
             b.vy = D_800B71C0 * b.vy / b.vz + center.vy;
-            func_80025D44(&((SVECTOR *)D_800B7398)[13].vx, &((SVECTOR *)D_800B7398)[12].vx, 0, &D_800B72E8.vx);
+            lerpVec3(&((SVECTOR *)D_800B7398)[13].vx, &((SVECTOR *)D_800B7398)[12].vx, 0, &D_800B72E8.vx);
             RotTrans(&D_800B72E8, &c, &D_800B7198);
             if (c.vz == 0) {
                 break;
@@ -1679,7 +1679,7 @@ Unk80035A18_Anim *anim;
             q->y2 = k + b.vy;
             q->x3 = b.vx + WIDE(fy);
             q->y3 = b.vy - k;
-            func_80025D44(&((SVECTOR *)D_800B7398)[13].vx, &((SVECTOR *)D_800B7398)[12].vx, 0x658, &D_800B72E8.vx);
+            lerpVec3(&((SVECTOR *)D_800B7398)[13].vx, &((SVECTOR *)D_800B7398)[12].vx, 0x658, &D_800B72E8.vx);
             RotTrans(&D_800B72E8, &b, &D_800B7198);
             if (b.vz == 0) {
                 break;

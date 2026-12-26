@@ -21,7 +21,7 @@ void func_8005D24C(s16 i) {
     d->pts[i].vy = func_800754C8(160);
     d->pts[i].vx = func_800754C8(0x800) - 0x400;
     d->pts[i].vz = func_800754C8(0x800) - 0x400;
-    func_80025860(&d->pts[i]);
+    normalizeVec(&d->pts[i]);
 }
 
 extern void SetTile1(TILE_1 *p);

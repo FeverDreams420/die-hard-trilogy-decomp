@@ -228,7 +228,7 @@ void func_800336C0(void) {
     } while (i--);
 }
 
-void func_80033730(s16 *angle, s16 *speed) {
+void updateWobble(s16 *angle, s16 *speed) {
     s16 i = 15;
     s16 n;
 
@@ -361,7 +361,7 @@ void func_800337B4(void) {
         }
     }
     D_800B7140 = prim;
-    func_80033730(p->unk64, p->unk74);
+    updateWobble(p->unk64, p->unk74);
     z = (s16)func_800754C8(8);
     if (p->unk86 != 0) {
         p->unk86--;

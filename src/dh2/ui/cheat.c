@@ -32,7 +32,7 @@ void func_8006AFE0(void) {
     D_800B6E58 = 99;
 }
 
-void func_8006AFFC(u8 c) {
+void addCheatKey(u8 c) {
     D_800B6768 = (D_800B6768 + 1) % 16;
     D_800BD984[D_800B6768] = c;
 }
@@ -54,25 +54,25 @@ s32 func_8006B040(void) {
     }
     if (pad & 0xF0) {
         if (pad & D_8009B46C) {
-            func_8006AFFC('A');
+            addCheatKey('A');
         } else if (pad & D_8009B472) {
-            func_8006AFFC('E');
+            addCheatKey('E');
         } else if (pad & D_8009B46E) {
-            func_8006AFFC('O');
+            addCheatKey('O');
         } else if (pad & D_8009B470) {
-            func_8006AFFC('X');
+            addCheatKey('X');
         }
         hit = -1;
     }
     if (pad & 0xF000) {
         if (pad & D_8009B464) {
-            func_8006AFFC('U');
+            addCheatKey('U');
         } else if (pad & D_8009B466) {
-            func_8006AFFC('D');
+            addCheatKey('D');
         } else if (pad & D_8009B468[0]) {
-            func_8006AFFC('L');
+            addCheatKey('L');
         } else if (pad & D_8009B46A) {
-            func_8006AFFC('R');
+            addCheatKey('R');
         }
         hit = -1;
     }

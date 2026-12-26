@@ -108,7 +108,7 @@ void func_8003DE84(void) {
             D_800B72E8.vx = p->v[0].vx;
             D_800B72E8.vy = p->v[0].vy;
             D_800B72E8.vz = p->v[0].vz;
-            func_80025860(&D_800B72E8);
+            normalizeVec(&D_800B72E8);
             j = 3;
             do {
                 v = &p->v[j];
@@ -146,7 +146,7 @@ void func_8003E210(SVECTOR *pos, SVECTOR *rot, s16 model, s16 vx, s16 vy, s16 vz
 
     func_80065E44(0x3D, pos);
     func_80065E44(0x3F, pos);
-    func_8002702C(rot, &D_801F9644);
+    rotMatrixYZX(rot, &D_801F9644);
     t = func_8007307C(func_8003DE84, 0x10, 0x364);
     if (t == NULL) {
         return;
@@ -171,8 +171,8 @@ void func_8003E210(SVECTOR *pos, SVECTOR *rot, s16 model, s16 vx, s16 vy, s16 vz
         } while ((d->model->faces[idx].flags & 0x1F) >= 9 || (d->model->faces[idx].flags & 2) ||
                  d->model->faces[idx].v[3] == (SVECTOR *)-1);
         v = d->model->faces[idx].v;
-        func_8003E6F4((Unk8003E210_Face *)v, &dir);
-        func_80025860(&dir);
+        getFaceCenter((Unk8003E210_Face *)v, &dir);
+        normalizeVec(&dir);
         for (k = 0; k < 4; k++) {
             ApplyMatrix(&D_801F9644, *v++, &out);
             d->pieces[i].v[k].vx = out.vx + pos->vx;
@@ -231,7 +231,7 @@ s32 func_8003E550(SVECTOR *a, u32 t, s32 unused, SVECTOR *pos, SVECTOR *rot) {
     }
 }
 
-void func_8003E6F4(Unk8004D4A0 *f, SVECTOR *out) {
+void getFaceCenter(Unk8004D4A0 *f, SVECTOR *out) {
     if (f->v[3] != (SVECTOR *)-1) {
         out->vx = (f->v[0]->vx + f->v[1]->vx + f->v[2]->vx + f->v[3]->vx) >> 2;
         out->vy = (f->v[0]->vy + f->v[1]->vy + f->v[2]->vy + f->v[3]->vy) >> 2;
@@ -335,7 +335,7 @@ Unk8002B728_Face *func_8003EB60(SVECTOR *p) {
         if (f != NULL) {
             do {
                 if (f->v[3] != (SVECTOR *)-1) {
-                    func_8003E6F4((Unk8004D4A0 *)f, &c);
+                    getFaceCenter((Unk8004D4A0 *)f, &c);
                     if (c.vy < min) {
                         min = c.vy;
                         best = f;
@@ -768,8 +768,8 @@ void func_80040054(s16 *pt, s16 angle) {
     D_800B7408.vx = 0;
     D_800B7408.vz = 0;
     p = D_800B7140;
-    func_80024F70(&D_800B7408, &a, (SVECTOR *)&D_800B67D0, &D_800B72E8);
-    func_80024F70(&D_800B7408, &b, (SVECTOR *)&D_800B67D0, &D_800B73F8);
+    transformPoint(&D_800B7408, &a, (SVECTOR *)&D_800B67D0, &D_800B72E8);
+    transformPoint(&D_800B7408, &b, (SVECTOR *)&D_800B67D0, &D_800B73F8);
     p->x0 = pt[0] + D_800B72E8.vx;
     p->y0 = pt[1] + D_800B72E8.vz;
     p->x1 = pt[0];
@@ -808,9 +808,9 @@ void func_80040248(s16 *pt, s16 angle) {
     D_800B73F8.vx = 0;
     D_800B73F8.vz = 0;
     p = D_800B7140;
-    func_80024F70(&D_800B73F8, &a, (SVECTOR *)&D_800B67D0, &D_800B72E8);
-    func_80024F70(&D_800B73F8, &c, (SVECTOR *)&D_800B67D0, &D_800B7408);
-    func_80024F70(&D_800B73F8, &b, (SVECTOR *)&D_800B67D0, &D_800B73F8);
+    transformPoint(&D_800B73F8, &a, (SVECTOR *)&D_800B67D0, &D_800B72E8);
+    transformPoint(&D_800B73F8, &c, (SVECTOR *)&D_800B67D0, &D_800B7408);
+    transformPoint(&D_800B73F8, &b, (SVECTOR *)&D_800B67D0, &D_800B73F8);
     p->x0 = pt[0] + D_800B72E8.vx;
     p->y0 = pt[1] - D_800B72E8.vz;
     p->x1 = pt[0] - D_800B72E8.vx;
@@ -1547,16 +1547,16 @@ void func_80041DD8(void) {
             }
         } else {
             if (D_8009B464 & *(volatile s32 *)&D_800B6D60) {
-                func_80025004(&D_800B6E90, &a, &p->pos, &p->pos);
+                transformPointZYX(&D_800B6E90, &a, &p->pos, &p->pos);
             }
             if (D_8009B466 & *(volatile s32 *)&D_800B6D60) {
-                func_80025004(&D_800B6E90, &b, &p->pos, &p->pos);
+                transformPointZYX(&D_800B6E90, &b, &p->pos, &p->pos);
             }
             if (D_8009B46A & *(volatile s32 *)&D_800B6D60) {
-                func_80025004(&D_800B6E90, &d, &p->pos, &p->pos);
+                transformPointZYX(&D_800B6E90, &d, &p->pos, &p->pos);
             }
             if (D_8009B468[0] & *(volatile s32 *)&D_800B6D60) {
-                func_80025004(&D_800B6E90, &c, &p->pos, &p->pos);
+                transformPointZYX(&D_800B6E90, &c, &p->pos, &p->pos);
             }
         }
     }
@@ -1615,7 +1615,7 @@ void func_8004265C(void) {
     if (D_800B6CE0 != 0) {
         D_800B6CE0 = 0;
         D_800B6F00->unk0 = 1;
-        func_800735F8(0x12);
+        removeTasksByFlags(0x12);
         func_80066474();
         p->unk14 = 0;
         D_800B63C6 = 0;

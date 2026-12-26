@@ -22,7 +22,7 @@ void func_8005D510(SVECTOR *v, s16 a, s16 b) {
     s16 n;
 
     if (v != (SVECTOR *)-1) {
-        n = ((s16)(func_80025998(v) - b) << 2) / (a - b);
+        n = ((s16)(vecLength(v) - b) << 2) / (a - b);
         if (n < 0) {
             n = 0;
         }
@@ -37,7 +37,7 @@ s16 func_8005D5D8(SVECTOR *v) {
     if (v == (SVECTOR *)-1) {
         return -1;
     }
-    return func_80025998(v);
+    return vecLength(v);
 }
 
 extern s16 D_800B6670;
@@ -143,7 +143,7 @@ void func_8005D82C(prim, x, y, pos, scale, c0, c1, otz)
         PushMatrix();
         func_80085EA0(&D_801F9644, &D_801C9980);
         SetTransMatrix(&D_801F9644);
-        func_8002702C(pos, &D_801F9644);
+        rotMatrixYZX(pos, &D_801F9644);
         func_80024C98(&D_801F9644);
         ScaleMatrix(&D_801F9644, &sv);
         SetRotMatrix(&D_801F9644);
@@ -220,7 +220,7 @@ void func_8005DF50(Unk80020030_Prim *p, s16 x, s16 y, s16 z, SVECTOR *rot, u8 *c
         func_80085EA0(&D_801F9644, &D_801C9980);
         p = ((Unk8005D608 *)p)->prims;
         SetTransMatrix(&D_801F9644);
-        func_8002702C(rot, &D_801F9644);
+        rotMatrixYZX(rot, &D_801F9644);
         func_80024C98(&D_801F9644);
         SetRotMatrix(&D_801F9644);
         for (; p->unk14 != 0; p++) {

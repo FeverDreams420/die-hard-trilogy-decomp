@@ -17,10 +17,10 @@
 #include "dh2/ui/menu.h"
 #include "dh2/ui/text.h"
 
-void func_800247D0(SVECTOR *rot, SVECTOR *v, SVECTOR *base, SVECTOR *out) {
+void transformPointYZX(SVECTOR *rot, SVECTOR *v, SVECTOR *base, SVECTOR *out) {
     VECTOR tmp;
 
-    func_8002702C(rot, &D_801F9644);
+    rotMatrixYZX(rot, &D_801F9644);
     ApplyMatrix(&D_801F9644, v, &tmp);
     out->vx = base->vx + tmp.vx;
     out->vy = base->vy + tmp.vy;
@@ -90,7 +90,7 @@ void func_80024AF8(s32 *src, u32 size) {
     D_800B71F0 = (s32 *)func_80024F60((s32)dst);
 }
 
-void func_80024B8C(Unk8002A35C *from, Unk8002A35C *to, Unk8002A35C *out) {
+void lookAtAngles(Unk8002A35C *from, Unk8002A35C *to, Unk8002A35C *out) {
     Unk8002A35C d;
 
     out->y = -func_80025254(from, to);
@@ -103,10 +103,10 @@ void func_80024B8C(Unk8002A35C *from, Unk8002A35C *to, Unk8002A35C *out) {
 extern VECTOR D_801F7848;
 
 void func_80024C0C(VECTOR *from, VECTOR *to, SVECTOR *rot) {
-    rot->vy = -func_800253D0(from, to);
+    rot->vy = -angleXZ32(from, to);
     D_801F7848.vx = to->vy - from->vy;
-    D_801F7848.vz = func_800257F4(from, to);
-    rot->vx = func_800253D0(&D_80093A3C, &D_801F7848) - 0x800;
+    D_801F7848.vz = distanceXZ32(from, to);
+    rot->vx = angleXZ32(&D_80093A3C, &D_801F7848) - 0x800;
     rot->vz = 0;
 }
 
@@ -126,7 +126,7 @@ void func_80024C98(MATRIX *m) {
     m->m[2][2] = (m->m[2][2] * D_8009351C[k].vz) >> 12;
 }
 
-void func_80024DE4(MATRIX *m, s16 scale) {
+void scaleMatrixDepth(MATRIX *m, s16 scale) {
     m->m[2][0] = (m->m[2][0] * scale) >> 12;
     m->m[2][1] = (m->m[2][1] * scale) >> 12;
     m->m[2][2] = (m->m[2][2] * scale) >> 12;
@@ -176,20 +176,20 @@ s32 func_80024F60(s32 size) {
     return (size + 3) & ~3;
 }
 
-void func_80024F70(SVECTOR *rot, SVECTOR *v, SVECTOR *base, SVECTOR *out) {
+void transformPoint(SVECTOR *rot, SVECTOR *v, SVECTOR *base, SVECTOR *out) {
     VECTOR tmp;
 
-    func_80027898(rot, &D_801F9644);
+    rotMatrixXYZ(rot, &D_801F9644);
     ApplyMatrix(&D_801F9644, v, &tmp);
     out->vx = base->vx + tmp.vx;
     out->vy = base->vy + tmp.vy;
     out->vz = base->vz + tmp.vz;
 }
 
-void func_80025004(SVECTOR *rot, SVECTOR *v, SVECTOR *base, SVECTOR *out) {
+void transformPointZYX(SVECTOR *rot, SVECTOR *v, SVECTOR *base, SVECTOR *out) {
     VECTOR tmp;
 
-    func_80026E04(rot, &D_801F9644);
+    rotMatrixZYX(rot, &D_801F9644);
     ApplyMatrix(&D_801F9644, v, &tmp);
     out->vx = base->vx + tmp.vx;
     out->vy = base->vy + tmp.vy;
@@ -199,7 +199,7 @@ void func_80025004(SVECTOR *rot, SVECTOR *v, SVECTOR *base, SVECTOR *out) {
 void func_80025098(SVECTOR *rot, SVECTOR *v, VECTOR *base, VECTOR *out) {
     VECTOR tmp;
 
-    func_80027898(rot, &D_801F9644);
+    rotMatrixXYZ(rot, &D_801F9644);
     ApplyMatrix(&D_801F9644, v, &tmp);
     out->vx = base->vx + tmp.vx;
     out->vy = base->vy + tmp.vy;
@@ -209,7 +209,7 @@ void func_80025098(SVECTOR *rot, SVECTOR *v, VECTOR *base, VECTOR *out) {
 void func_8002512C(SVECTOR *rot, SVECTOR *v, VECTOR *base, VECTOR *out) {
     VECTOR tmp;
 
-    func_8002702C(rot, &D_801F9644);
+    rotMatrixYZX(rot, &D_801F9644);
     ApplyMatrix(&D_801F9644, v, &tmp);
     out->vx = base->vx + tmp.vx;
     out->vy = base->vy + tmp.vy;
@@ -219,7 +219,7 @@ void func_8002512C(SVECTOR *rot, SVECTOR *v, VECTOR *base, VECTOR *out) {
 void func_800251C0(SVECTOR *rot, SVECTOR *v, SVECTOR *base, SVECTOR *out) {
     VECTOR tmp;
 
-    func_80027444(rot, &D_801F9644);
+    setViewRotation(rot, &D_801F9644);
     ApplyMatrix(&D_801F9644, v, &tmp);
     out->vx = base->vx + tmp.vx;
     out->vy = base->vy + tmp.vy;
@@ -264,7 +264,7 @@ s32 func_80025254(Unk8002A35C *a, Unk8002A35C *b) {
     return (s16)(0x1000 - ang);
 }
 
-s32 func_800253D0(VECTOR *a, VECTOR *b) {
+s32 angleXZ32(VECTOR *a, VECTOR *b) {
     s32 dx = a->vx - b->vx;
     s32 dz = a->vz - b->vz;
     s32 adx = func_80025B40(dx);
@@ -304,7 +304,7 @@ s32 func_800253D0(VECTOR *a, VECTOR *b) {
     return (s16)(0x1000 - ang);
 }
 
-s32 func_80025570(s32 value, s32 target, s32 step) {
+s32 stepTowards(s32 value, s32 target, s32 step) {
     s32 d = value - target;
 
     if (d == 0) {
@@ -334,7 +334,7 @@ s32 func_800255BC(s32 value, s32 target, s32 step) {
     return (value - step) & 0xFFF;
 }
 
-s32 func_80025634(SVECTOR *a, SVECTOR *b) {
+s32 distance3D(SVECTOR *a, SVECTOR *b) {
     s32 dx = a->vx - b->vx;
     s32 dy = a->vy - b->vy;
     s32 dz = a->vz - b->vz;
@@ -369,7 +369,7 @@ typedef struct {
     s32 vz;
 } Vec32;
 
-s32 func_800257F4(Vec32 *a, Vec32 *b) {
+s32 distanceXZ32(Vec32 *a, Vec32 *b) {
     s32 dx = a->vx - b->vx;
     s32 dz;
     s32 sum;
@@ -381,7 +381,7 @@ s32 func_800257F4(Vec32 *a, Vec32 *b) {
     return SquareRoot0(sum + dz * dz);
 }
 
-void func_80025860(SVECTOR *v) {
+void normalizeVec(SVECTOR *v) {
     s16 x = v->vx;
     s16 y = v->vy;
     s16 z = v->vz;
@@ -398,7 +398,7 @@ void func_80025860(SVECTOR *v) {
     }
 }
 
-s32 func_80025998(SVECTOR *v) {
+s32 vecLength(SVECTOR *v) {
     return SquareRoot0(v->vx * v->vx + v->vy * v->vy + v->vz * v->vz);
 }
 
@@ -487,13 +487,13 @@ s32 func_80025C30(VECTOR *a, VECTOR *b, VECTOR *p) {
     return dist;
 }
 
-void func_80025D44(s16 *a, s16 *b, s16 t, s16 *out) {
+void lerpVec3(s16 *a, s16 *b, s16 t, s16 *out) {
     out[0] = func_80072734(a[0], b[0], t);
     out[1] = func_80072734(a[1], b[1], t);
     out[2] = func_80072734(a[2], b[2], t);
 }
 
-void func_80025DC8(u8 *a, u8 *b, s16 t, u8 *out) {
+void lerpUv(u8 *a, u8 *b, s16 t, u8 *out) {
     out[0] = func_80072734(a[0], b[0], t);
     out[1] = func_80072734(a[1], b[1], t);
 }
@@ -537,7 +537,7 @@ void func_800269D8(unsigned short *src, s16 t, u8 r, u8 g, u8 b, s16 flag);
 void func_80025EC4(void) {
     Unk80025EC4 *d = (Unk80025EC4 *)D_800B6DE0->vals;
     s16 unused[10] = {32, 33, 34, 35, 40, 41, 32, 42, 52};
-    void *rows = func_80072768(D_800B6BC8, 7);
+    void *rows = getPackEntry(D_800B6BC8, 7);
     RECT r = D_800B6230;
     s16 *fade = D_800935AC;
     s16 x0 = 0x300;
@@ -554,11 +554,11 @@ void func_80025EC4(void) {
         fade = D_800935BC;
     }
     DrawSync(0);
-    if (d->row < func_80072780(D_800B6BC8, 6) >> 5) {
+    if (d->row < getPackEntrySize(D_800B6BC8, 6) >> 5) {
         i = 14;
         do {
-            data = (unsigned short *)func_80024F4C((s32)func_80072768(D_800B6BC8, 6), d->row << 5);
-            if (d->row >= func_80072780(D_800B6BC8, 6) >> 5) {
+            data = (unsigned short *)func_80024F4C((s32)getPackEntry(D_800B6BC8, 6), d->row << 5);
+            if (d->row >= getPackEntrySize(D_800B6BC8, 6) >> 5) {
                 return;
             }
             j = 0;
@@ -593,12 +593,12 @@ void func_80025EC4(void) {
         } else {
             py = 0;
         }
-        img = (unsigned long *)func_80024F4C((s32)func_80072768(D_800B6BC8, 0), d->pages << 15);
+        img = (unsigned long *)func_80024F4C((s32)getPackEntry(D_800B6BC8, 0), d->pages << 15);
         DrawSync(0);
         LoadTPage(img, 0, 0, px, py, 0x100, 0x100);
         DrawSync(0);
     } else {
-        func_80072768(D_800B6BC8, 0);
+        getPackEntry(D_800B6BC8, 0);
         if (D_800B6DE0->func == D_800B7350) {
             TRAP();
         } else {
@@ -654,8 +654,8 @@ void func_8002625C(void) {
 
 extern s16 D_80093594[];
 extern s16 D_800B7348;
-extern void *func_80072768(void *data, s16 i);
-extern u32 func_80072780(void *data, s16 i);
+extern void *getPackEntry(void *data, s16 i);
+extern u32 getPackEntrySize(void *data, s16 i);
 void func_80025EC4(void);
 
 typedef struct {
@@ -669,7 +669,7 @@ void func_80026464(void) {
     u16 x0 = 0x300;
     s16 y0 = 0x100;
     Unk8015EB78 *t = D_8015EB78;
-    u16 *src = func_80072768(D_800B6BC8, 7);
+    u16 *src = getPackEntry(D_800B6BC8, 7);
     Unk80026464 *w = D_800B6DE0->vals;
     u16 j;
     u16 m;
@@ -697,8 +697,8 @@ void func_80026464(void) {
         D_8015EB78[m].u3 = u + 0x1F;
         D_8015EB78[m].v3 = v + 0x1F;
     } while (m--);
-    D_800B7348 = func_80072780(D_800B6BC8, 7) >> 7;
-    func_80072768(D_800B6BC8, 0);
+    D_800B7348 = getPackEntrySize(D_800B6BC8, 7) >> 7;
+    getPackEntry(D_800B6BC8, 0);
     for (i = 0; i < D_800B7348; i++) {
         px = (D_800B7348 - 1 - i) * 0x40 + 0x400;
         if (px >= 0x400) {
@@ -835,7 +835,7 @@ void func_800269D8(unsigned short *src, s16 t, u8 r, u8 g, u8 b, s16 flag) {
 
 extern unsigned short D_801F9DCC[16];
 
-void func_80026B68(unsigned short *src) {
+void whitenPalette(unsigned short *src) {
     unsigned short *dst = D_801F9DCC;
     unsigned short i;
     int unused[2];

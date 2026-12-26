@@ -6,10 +6,10 @@
 #include "common.h"
 #include "psyq/libgte.h"
 
-MATRIX *func_80026E04(SVECTOR *r, MATRIX *m);
-MATRIX *func_8002702C(SVECTOR *r, MATRIX *m);
-MATRIX *func_80027444(SVECTOR *r, MATRIX *m);
+MATRIX *rotMatrixZYX(SVECTOR *r, MATRIX *m);
+MATRIX *rotMatrixYZX(SVECTOR *r, MATRIX *m);
+MATRIX *setViewRotation(SVECTOR *r, MATRIX *m);
 MATRIX *func_80027674(SVECTOR *rot, MATRIX *m);
-MATRIX *func_80027898(SVECTOR *r, MATRIX *m);
+MATRIX *rotMatrixXYZ(SVECTOR *r, MATRIX *m);
 
 #endif /* DH2_GFX_MATRIX_H */
