@@ -1193,7 +1193,7 @@ typedef struct {
     u8 pad4[0xE];
 } Unk80096104;
 
-extern Unk80096104 D_80096104[];
+extern Unk80096104 gScriptAnims[];
 
 typedef struct {
     u8 pad0[0x1A8];
@@ -1207,8 +1207,8 @@ typedef struct {
 void nextWalkerAnim(Unk8006A1CC *p) {
     s16 r = randRange(0x57);
 
-    changeAnim(&p->anim, D_80096104[r].anim, 0, 0x52, 0x10);
-    setAnimStep((Unk8004FBEC *)p, D_80096104[r - 1].unk2);
+    changeAnim(&p->anim, gScriptAnims[r].anim, 0, 0x52, 0x10);
+    setAnimStep((Unk8004FBEC *)p, gScriptAnims[r - 1].unk2);
     p->spinX = 0;
     p->spinZ = 0;
 }
@@ -1257,7 +1257,7 @@ void initScoreWalker(Unk80061844 *obj) {
     p->rot.vy = gTempPos.vy + 0x800;
     p->carrier = 0;
     initAnim(&p->anim);
-    setAnim(&p->anim, D_80096104[0].anim, 0, 0x52, 0x10);
+    setAnim(&p->anim, gScriptAnims[0].anim, 0, 0x52, 0x10);
     setAnimLook(&p->anim, (s16)randRange(20));
     nextWalkerAnim(p);
 }

@@ -32,7 +32,7 @@ extern FrameBuf gFrameBuffers[2];
 extern VECTOR gTempVec;
 extern struct Task *gTaskPtrs[]; /* tasks other code looks up, by slot */
 extern MATRIX gTempMatrix;
-extern volatile u8 D_801F9A56;
+extern volatile u8 gDebugView;
 extern s32 gModels[];
 
 struct Task *createPlainTask(void (*fn)(), s16 size);

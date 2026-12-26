@@ -92,7 +92,7 @@ void func_80032F7C(void) {
     }
     if (d->unkB6 < 0x3C0) {
         size = d->unkB6 * 3;
-        func_80048B34(d, size, d->unkB6 * 5, d->unkB6 * 8, 2);
+        addBlastAt(d, size, d->unkB6 * 5, d->unkB6 * 8, 2);
         func_800589F4((void *)d, size, 1);
     }
     PushMatrix();

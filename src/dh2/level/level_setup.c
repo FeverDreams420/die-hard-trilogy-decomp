@@ -413,11 +413,11 @@ void func_8003D1F8(s16 arg) {
         resetCamera();
     }
     func_80070CFC();
-    if (D_801F77E8[0].unk22 != 0) {
-        func_8004A8EC(&D_801F77E8[0]);
+    if (gWeaponSlots[0].unk22 != 0) {
+        func_8004A8EC(&gWeaponSlots[0]);
     }
-    if (D_801F77E8[1].unk22 != 0) {
-        func_8004A8EC(&D_801F77E8[1]);
+    if (gWeaponSlots[1].unk22 != 0) {
+        func_8004A8EC(&gWeaponSlots[1]);
     }
     D_800B7220 = arg;
     initVoices();

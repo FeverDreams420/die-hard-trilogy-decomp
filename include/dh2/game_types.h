@@ -152,15 +152,15 @@ typedef struct {
     u8 pad8[2];
     s16 unkA;
     u8 padC[0x10];
-    s16 unk1C;
-    s16 unk1E;
+    s16 reloads;
+    s16 slotState;
     s16 unk20;
     s16 unk22;
-    s16 unk24;
+    s16 weapon;
     s16 unk26;
-    s16 unk28;
-    s16 unk2A;
-    s16 unk2C;
+    s16 damage;
+    s16 fireMode;
+    s16 nextWeapon;
     s16 unk2E;
 } Unk8005A018;
 
@@ -174,23 +174,23 @@ typedef struct {
 } Unk80048064;
 
 typedef struct {
-    s16 unk0;
-    s16 unk2;
-    s16 unk4;
-    s16 unk6;
-    s16 unk8;
+    s16 pan;
+    s16 pitchExtra;
+    s16 volume;
+    s16 pitch;
+    s16 sound;
     s16 unkA;
     s16 unkC;
     s16 unkE;
-    s16 unk10;
-    s16 unk12;
-    s16 unk14;
+    s16 panStep;
+    s16 volumeStep;
+    s16 pitchStep;
     s16 unk16;
     struct Task *task;
     s32 id;
-    s16 unk20;
+    s16 fadeTime;
     s16 unk22;
-    s16 unk24;
+    s16 fadeStep;
 } Unk8015EB3C;
 
 typedef struct {
@@ -202,13 +202,13 @@ typedef struct {
 
 typedef struct {
     u8 pad0[0x1D4];
-    u16 unk1D4;
-    u16 unk1D6;
-    u16 unk1D8;
+    u16 spinX;
+    u16 spinY;
+    u16 spinZ;
     u8 pad1DA[0x12];
-    u16 unk1EC;
-    u16 unk1EE;
-    u16 unk1F0;
+    u16 velX;
+    u16 velY;
+    u16 velZ;
 } Unk8004FBEC;
 
 typedef struct {
@@ -228,30 +228,30 @@ typedef struct {
     u8 pad0[0x34];
     u8 rot[8];
     u8 pad3C[2];
-    u8 unk3E;
-    u8 unk3F;
+    u8 isModel;
+    u8 isPerson;
     u8 pad40[0x168];
     u8 anim[0x62];
-    s16 unk20A;
-    s16 unk20C;
+    s16 step;
+    s16 stepTime;
     u8 pad20E[8];
     s16 unk216;
     u8 pad218[0x36];
-    s16 unk24E;
+    s16 onScreen;
     u8 pad250[0x2F];
-    u8 unk27F;
-    u8 unk280;
+    u8 visibility;
+    u8 keepOffscreen;
     u8 unk281;
     u8 pad282[7];
-    u8 unk289;
+    u8 gunHand;
     u8 pad28A;
     u8 unk28B;
     u8 pad28C[6];
     u8 unk292;
     u8 pad293[3];
-    u16 unk296;
+    u16 offscreenTime;
     u8 pad298[6];
-    s16 unk29E;
+    s16 brightness;
 } Unk80054100;
 
 typedef struct {

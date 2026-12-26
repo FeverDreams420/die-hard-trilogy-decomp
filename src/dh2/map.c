@@ -562,7 +562,7 @@ extern VECTOR gTempVec2;
 extern s16 D_800B6F58;
 extern MATRIX *rotMatrixYZX(SVECTOR *r, MATRIX *m);
 s32 absInt(s32 x);
-void func_80048E64(void);
+void addTarget(void);
 extern SVECTOR gRelPos;
 
 typedef struct Unk8001F90C_Part {
@@ -616,7 +616,7 @@ s16 func_8001F90C(void *p, SVECTOR *pos, SVECTOR *ang, s32 flag) {
         return 2;
     }
     if ((s16)flag) {
-        func_80048E64();
+        addTarget();
     }
     D_800B6F58 = gTempVec2.vz >> 2;
     if (D_800B6F58 < 0) {
@@ -668,7 +668,7 @@ s32 func_8001FB8C(void *p, SVECTOR *pos, SVECTOR *ang, s16 flag) {
         return 2;
     }
     if (flag) {
-        func_80048E64();
+        addTarget();
     }
     D_800B6F58 = gTempVec2.vz >> 2;
     if (D_800B6F58 < 0) {
@@ -725,7 +725,7 @@ s32 func_8001FD90(Unk80020030_Prim *p, SVECTOR *pos, SVECTOR *ang, s16 flag) {
         return 2;
     }
     if (flag) {
-        func_80048E64();
+        addTarget();
     }
     D_800B6F58 = gTempVec2.vz >> 2;
     if (D_800B6F58 < 0) {
@@ -1122,29 +1122,29 @@ extern u8 gColorRed[];
 extern u8 gColorWhite[];
 typedef struct {
     u8 pad0[0x1C];
-    s16 unk1C;
-    s16 unk1E;
+    s16 reloads;
+    s16 slotState;
     s16 unk20;
     s16 unk22;
-    s16 unk24;
+    s16 weapon;
     s16 unk26;
-    s16 unk28;
-    s16 unk2A;
-    s16 unk2C;
+    s16 damage;
+    s16 fireMode;
+    s16 nextWeapon;
     s16 unk2E;
 } Unk801F77E8;
 
-extern Unk801F77E8 D_801F77E8[2];
+extern Unk801F77E8 gWeaponSlots[2];
 extern Unk801F77E8 D_801F7818;
-extern s16 D_800B73E8;
-extern s16 D_800B7290;
+extern s16 gCurWeapon;
+extern s16 gFireMode;
 extern s16 D_800B7390;
 extern s16 D_800B6C80;
 extern s16 D_800B6F98;
-extern u8 D_801F9A44[];
+extern u8 gScriptFlags[];
 extern s16 D_800B641A;
 extern s16 D_800B6418;
-extern s16 D_800B6C90;
+extern s16 gCameraPathId;
 extern Unk800B7318 *D_800B7318;
 void func_8003D51C(s16 arg0);
 void func_80065B0C();
@@ -1186,23 +1186,23 @@ void func_80020E50(Unk80020E50 *p) {
             if (arg == 2) {
                 s = &D_801F7818;
             } else {
-                D_800B73E8 = arg;
-                s = &D_801F77E8[0];
+                gCurWeapon = arg;
+                s = &gWeaponSlots[0];
             }
-            s->unk2E = D_800B7290;
-            s->unk2C = arg;
+            s->unk2E = gFireMode;
+            s->nextWeapon = arg;
             s->unk22 = -1;
             s->unk20 = 0;
-            s->unk1C = 0;
+            s->reloads = 0;
             v = 1;
-            s->unk1E = v;
+            s->slotState = v;
             break;
         case 59:
-            D_801F77E8[0].unk2E = arg;
-            D_801F77E8[0].unk1E = 1;
-            D_801F77E8[0].unk1C = 0;
-            D_801F77E8[0].unk2C = D_800B73E8;
-            D_800B7290 = arg;
+            gWeaponSlots[0].unk2E = arg;
+            gWeaponSlots[0].slotState = 1;
+            gWeaponSlots[0].reloads = 0;
+            gWeaponSlots[0].nextWeapon = gCurWeapon;
+            gFireMode = arg;
             p->unk160++;
             more = -1;
             continue;
@@ -1232,7 +1232,7 @@ void func_80020E50(Unk80020E50 *p) {
             more = -1;
             continue;
         case 10:
-            D_801F9A44[arg] = 0xFF;
+            gScriptFlags[arg] = 0xFF;
             break;
         case 6:
             p->unk178 = arg - 1;
@@ -1256,10 +1256,10 @@ void func_80020E50(Unk80020E50 *p) {
             D_800B7318 = (Unk800B7318 *)&((Unk80020E50_Mesh *)gCameraPaths)[arg - 1];
             p->unk154 = p->unk17A * ((Unk80020E50_Mesh *)D_800B7318)->unk100 / 100;
             p->unk17A = 0;
-            D_800B6C90 = arg - 1;
+            gCameraPathId = arg - 1;
             i = 0xFF;
             do {
-                if (gSpawns[i].unk14 == D_800B6C90 && gSpawns[i].unk8 < p->unk154 && gSpawns[i].unk12 == 0) {
+                if (gSpawns[i].unk14 == gCameraPathId && gSpawns[i].unk8 < p->unk154 && gSpawns[i].unk12 == 0) {
                     gSpawns[i].unk18 = -1;
                 }
             } while (i--);
@@ -1269,7 +1269,7 @@ void func_80020E50(Unk80020E50 *p) {
             p->unk176 = gCameraRot.vy;
             i = 0xFF;
             do {
-                if (gSpawns[i].unk14 == D_800B6C90 && gSpawns[i].unk8 >= p->unk154) {
+                if (gSpawns[i].unk14 == gCameraPathId && gSpawns[i].unk8 >= p->unk154) {
                     gSpawns[i].unk18 = 0;
                 }
             } while (i--);
@@ -1279,14 +1279,14 @@ void func_80020E50(Unk80020E50 *p) {
             more = -1;
             continue;
         case 8:
-            if (D_801F9A44[arg] == 0) {
+            if (gScriptFlags[arg] == 0) {
                 p->unk160 += 2;
                 more = -1;
                 continue;
             }
             break;
         case 9:
-            if (D_801F9A44[arg] != 0) {
+            if (gScriptFlags[arg] != 0) {
                 p->unk160 += 2;
                 more = -1;
                 continue;
@@ -1575,7 +1575,7 @@ typedef struct {
 } Unk800968F8;
 
 extern Unk800968F8 D_800968F8[];
-extern s16 D_800B6C90;
+extern s16 gCameraPathId;
 extern s16 gActorCount;
 extern u8 gColorGreen[];
 void wipeInitTask(void);
@@ -1585,7 +1585,7 @@ void func_80020E50();
 void func_80021EDC(void) {
     Unk80021EDC *p = (Unk80021EDC *)gCurTask->vals;
 
-    p->cam.mesh = D_800B6C90;
+    p->cam.mesh = gCameraPathId;
     p->cam.t = p->unk154;
     func_80020AFC(&p->cam, (SVECTOR *)&gZeroVec);
     gCameraRot.vx = p->cam.ang.vx;
@@ -1638,9 +1638,9 @@ void func_80021EDC(void) {
             p->unk158 += p->unk184 * gFrameStep;
         }
     }
-    if (D_801F9A56 != 0) {
+    if (gDebugView != 0) {
         drawNumber(220, 180, p->unk154, 2000, 1280, gColorGreen, gColorGreen);
-        drawNumber(280, 180, D_800B6C90, 2000, 1280, gColorGreen, gColorGreen);
+        drawNumber(280, 180, gCameraPathId, 2000, 1280, gColorGreen, gColorGreen);
     }
 }
 
@@ -1689,7 +1689,7 @@ void func_8002225C(void) {
     } else {
         p->unk178 = 0;
     }
-    D_800B6C90 = 0;
+    gCameraPathId = 0;
     p->unk154 = 0;
     p->unk184 = 100;
     p->unk14A = 0;
@@ -1698,7 +1698,7 @@ void func_8002225C(void) {
     p->unk186 = 0;
     D_800B6F98 = 0;
     func_80020E50(p);
-    p->unk148 = D_800B6C90;
+    p->unk148 = gCameraPathId;
     D_800B7158.vx = gZeroVec.x;
     D_800B7158.vy = gZeroVec.y;
     D_800B7158.vz = gZeroVec.z;
@@ -1962,7 +1962,7 @@ void func_80022CA8(void) {
     initPads();
     D_800B7058 = 100;
     D_800B6F08 = 120;
-    if (D_801F9A56 != 0) {
+    if (gDebugView != 0) {
         FntFlush(D_800B6B68);
     }
     D_800B7078 = 1;

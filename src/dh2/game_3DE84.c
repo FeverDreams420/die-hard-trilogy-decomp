@@ -1866,7 +1866,7 @@ void func_80042AD8(void) {
     if (start) {
         gGameMode = 3;
         createTask(func_8001EC38, 3, 4);
-        gTaskPtrs[2] = (struct Task *)createTask(func_8004D31C, 3, 0x3B4);
+        gTaskPtrs[2] = (struct Task *)createTask(initPlayer, 3, 0x3B4);
         t = gCurTask;
         *hud = 0;
         gPadPressed[0] = 0;
@@ -2998,7 +2998,7 @@ void func_80046498(void) {
     gEditPath = 0;
     gEditPathPoints = (SVECTOR *)gCameraPaths;
     if (gOptions->unk0 != 0) {
-        D_801F9A56 = 0xFF;
+        gDebugView = 0xFF;
         if (gCurTask->func == gDeadTaskFunc) {
             TRAP();
         } else {
@@ -3006,7 +3006,7 @@ void func_80046498(void) {
         }
     } else {
         createTask(func_8001EC38, 3, 4);
-        gTaskPtrs[2] = (struct Task *)createTask(func_8004D31C, 3, 0x3B4);
+        gTaskPtrs[2] = (struct Task *)createTask(initPlayer, 3, 0x3B4);
         if (gCurTask->func == gDeadTaskFunc) {
             TRAP();
         } else {

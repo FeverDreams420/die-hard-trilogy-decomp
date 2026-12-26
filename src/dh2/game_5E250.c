@@ -179,13 +179,13 @@ void func_8005E6F4(Unk80048064 *f) {
     d->unk178 = 0x40;
     shapePlume((Unk8005E250 *)d, 0x40, 0x40, d->unk17A);
     d->unk8 = 0;
-    gSoundReq.unk2 = 0;
-    gSoundReq.unk4 = 0;
-    gSoundReq.unk6 = 0x400;
-    gSoundReq.unk8 = 0x35;
+    gSoundReq.pitchExtra = 0;
+    gSoundReq.volume = 0;
+    gSoundReq.pitch = 0x400;
+    gSoundReq.sound = 0x35;
     gSoundReq.task = t;
     gSoundReq.id = t->id;
-    gSoundReq.unk24 = 1;
+    gSoundReq.fadeStep = 1;
     playSound(&gSoundReq, (s32)voiceFollowTask);
 }
 
@@ -861,7 +861,7 @@ void func_800601E4(void) {
     if ((u8 *)gNextPrim - gPrimStart > 0xD787) {
         goto kill;
     }
-    func_80048B34(d, 0x80, 0x80, 0x200, 1);
+    addBlastAt(d, 0x80, 0x80, 0x200, 1);
     prim = gNextPrim;
     col = 200;
     SetRotMatrix(&gViewMatrix);
@@ -1091,7 +1091,7 @@ void func_80060CFC(void) {
     }
     SetRotMatrix(&gViewMatrix);
     SetTransMatrix(&gViewMatrix);
-    func_80048B34(d, 0x100, 0x100, 0x400, 1);
+    addBlastAt(d, 0x100, 0x100, 0x400, 1);
     prim = gNextPrim;
     i = 20;
     while (i--) {
@@ -1230,7 +1230,7 @@ void func_80061314(void) {
     SetTransMatrix(&gViewMatrix);
     i = 0;
     if (d->active != 0) {
-        func_80048B34(d, 0x80, 0x80, 0x200, 1);
+        addBlastAt(d, 0x80, 0x80, 0x200, 1);
         d->pos.vx += (d->vel.vx << 1) * gFrameStep;
         d->pos.vy += (d->vel.vy << 1) * gFrameStep;
         d->pos.vz += (d->vel.vz << 1) * gFrameStep;
@@ -1395,7 +1395,7 @@ void func_80061A44(void) {
     d->unk20C = t;
     if (d->unk208 < 0x200) {
         if (d->unk20E != 0) {
-            func_80048B34(d, t * 2, t * 2, t * 4, 1);
+            addBlastAt(d, t * 2, t * 2, t * 4, 1);
         }
         func_800589F4((Unk80058DC4 *)d, t, 2);
     }
@@ -1516,7 +1516,7 @@ void func_800620F8(void) {
     s16 n = gFrameStep;
 
     while (n--) {
-        func_80048B34(p, p->unk1EC, p->unk1EC >> 1, 0x800, 1);
+        addBlastAt(p, p->unk1EC, p->unk1EC >> 1, 0x800, 1);
         p->unk0 += p->unkA0.vx;
         p->unk2 += p->unkA0.vy;
         p->unk4 += p->unkA0.vz;

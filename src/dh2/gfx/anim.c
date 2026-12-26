@@ -703,7 +703,7 @@ extern VECTOR gHandPos2;
 extern VECTOR gHandPos1;
 extern VECTOR gElbowPos;
 extern MATRIX D_801F77C8;
-extern void func_80048E64(void);
+extern void addTarget(void);
 extern u32 D_8015ECE0;
 extern u32 D_8015FB2C;
 
@@ -844,15 +844,15 @@ Unk80035A18_Anim *anim;
     gOtz = a.vz >> 5;
     RotTransPers(&gZeroVec, (s32 *)&gTempPos, &gGteP, &gGteFlag);
     if (gTempPos.vy < -0x80 || gTempPos.vy > 0x320) {
-        func_80048E64();
+        addTarget();
         return 2;
     }
     if (gOtz <= 0 || (gGteFlag & 0xFFFFE000)) {
-        func_80048E64();
+        addTarget();
         return 1;
     }
     if (gOtz > 6000) {
-        func_80048E64();
+        addTarget();
         return 3;
     }
     gOtz -= 8;
@@ -860,7 +860,7 @@ Unk80035A18_Anim *anim;
         gOtz = 1;
     }
     if (gTempPos.vx < -0x80 || gTempPos.vx > gScreenWidth + 0x80) {
-        func_80048E64();
+        addTarget();
         return 2;
     }
     if (gTempPos.vx < -0x20 || gTempPos.vx > gScreenWidth + 0x20) {
@@ -871,7 +871,7 @@ Unk80035A18_Anim *anim;
         ret = 6;
     }
     if ((u8 *)gNextPrim - gPrimStart > 0xD1BF) {
-        func_80048E64();
+        addTarget();
         goto end;
     }
     gNextPrim = (void *)align4((s32)gNextPrim);
@@ -885,7 +885,7 @@ Unk80035A18_Anim *anim;
         gNextPrim = gBodyOt + 7;
         ClearOTagR(gBodyOt, 6);
         AddPrims(gCurOt + gOtz, gBodyOt + 5, gBodyOt);
-        func_80048E64();
+        addTarget();
     }
     p = gNextPrim;
     if (fade == -1) {

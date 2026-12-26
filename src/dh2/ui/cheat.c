@@ -28,8 +28,8 @@ void func_8006AFC0(void) {
 }
 
 void func_8006AFE0(void) {
-    D_800B6CC0 = 99;
-    D_800B6E58 = 99;
+    gRockets = 99;
+    gGrenades = 99;
 }
 
 void addCheatKey(u8 c) {

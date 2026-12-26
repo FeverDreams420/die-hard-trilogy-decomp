@@ -866,7 +866,7 @@ INCLUDE_DATA("asm/dh2/nonmatchings/dh2", D_80094BB0);
 
 INCLUDE_DATA("asm/dh2/nonmatchings/dh2", D_80094C0C);
 
-INCLUDE_DATA("asm/dh2/nonmatchings/dh2", D_80094CAC);
+INCLUDE_DATA("asm/dh2/nonmatchings/dh2", gRouteOps);
 
 INCLUDE_DATA("asm/dh2/nonmatchings/dh2", D_80094CB0);
 
@@ -904,7 +904,7 @@ INCLUDE_DATA("asm/dh2/nonmatchings/dh2", D_80095F94);
 
 INCLUDE_DATA("asm/dh2/nonmatchings/dh2", D_800960F8);
 
-INCLUDE_DATA("asm/dh2/nonmatchings/dh2", D_80096104);
+INCLUDE_DATA("asm/dh2/nonmatchings/dh2", gScriptAnims);
 
 INCLUDE_DATA("asm/dh2/nonmatchings/dh2", D_80096108);
 
@@ -930,7 +930,7 @@ INCLUDE_DATA("asm/dh2/nonmatchings/dh2", D_800969D0);
 
 INCLUDE_DATA("asm/dh2/nonmatchings/dh2", D_80096A80);
 
-INCLUDE_DATA("asm/dh2/nonmatchings/dh2", D_80096A8C);
+INCLUDE_DATA("asm/dh2/nonmatchings/dh2", gPickupInfo);
 
 INCLUDE_DATA("asm/dh2/nonmatchings/dh2", D_80096A90);
 

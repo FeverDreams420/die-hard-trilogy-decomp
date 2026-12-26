@@ -535,7 +535,7 @@ INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", gCopySrc);
 
 INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", gLogoState);
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", D_800B6B00);
+INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", gAlertTimer);
 
 INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", gLoadState);
 
@@ -627,7 +627,7 @@ INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", D_800B6C80);
 
 INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", D_800B6C88);
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", D_800B6C90);
+INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", gCameraPathId);
 
 INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", gModelRot);
 
@@ -641,7 +641,7 @@ INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", gHealth);
 
 INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", gMovieFramesLeft);
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", D_800B6CC0);
+INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", gRockets);
 
 INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", gFrameCount);
 

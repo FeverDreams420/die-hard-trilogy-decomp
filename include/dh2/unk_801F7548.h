@@ -12,44 +12,44 @@ typedef struct {
 typedef struct {
     SVECTOR pos;
     u8 pad8[8];
-    u8 unk10;
-    u8 unk11;
-    u8 unk12;
+    u8 hit;
+    u8 damage;
+    u8 hitType;
     u8 pad13[9];
-    s16 unk1C;
-    s16 unk1E;
-    s16 unk20;
+    s16 screenX;
+    s16 screenY;
+    s16 screenZ;
     u8 pad22[0x266];
     u8 unk288;
 } Unk80047968;
 
-/* Data of the task gTaskPtrs[2] (func_8004D31C, size 0x3B4). unk3C/unk5C and
+/* Data of the task gTaskPtrs[2] (initPlayer, size 0x3B4). unk3C/unk5C and
  * unk17C/unk1DC are lists of tasks with their ids, with unk38 and unk36 as
  * their counts; unk2CA is the count of unk2CC and unk35C. unk8C is the screen box and
  * unk14C the distance of each task in unk17C. */
 typedef struct {
     u8 pad0[0x10];
-    SVECTOR unk10;
+    SVECTOR aimDir;
     u8 pad18[4];
-    s32 unk1C;
-    s32 unk20;
+    s32 cursorFx;
+    s32 cursorFy;
     u8 pad24[0xE];
     s16 unk32;
-    s16 unk34;
-    u16 unk36;
-    s16 unk38;
+    s16 projDist;
+    u16 targetCount;
+    s16 markCount;
     u8 pad3A[2];
-    struct Task *unk3C[8];
-    s32 unk5C[8];
+    struct Task *marks[8];
+    s32 markIds[8];
     u8 pad7C[0x10];
-    s16 unk8C[24][4];
-    s16 unk14C[24];
-    struct Task *unk17C[24];
-    s32 unk1DC[24];
-    Unk80047968 *unk23C;
-    void *unk240;
-    void *unk244;
-    Unk80047968 *unk248;
+    s16 targetBoxes[24][4];
+    s16 targetDepths[24];
+    struct Task *targets[24];
+    s32 targetIds[24];
+    Unk80047968 *target;
+    void *targetFace;
+    void *wallFace;
+    Unk80047968 *target2;
     u8 pad24C[2];
     s16 unk24E;
     s16 unk250;
@@ -58,27 +58,27 @@ typedef struct {
     s16 unk256;
     s16 unk258;
     u8 pad25A[2];
-    u8 unk25C[5];
-    u8 unk261[5];
-    s16 unk266;
-    s16 unk268;
+    u8 heartOn[5];
+    u8 heartAngle[5];
+    s16 losingHeart;
+    s16 hurt;
     u8 pad26A[0x60];
-    s16 unk2CA;
-    Unk80048D40_Ent unk2CC[12];
-    u8 unk35C[12];
+    s16 blastCount;
+    Unk80048D40_Ent blasts[12];
+    u8 blastModes[12];
     s16 unk368;
     s16 unk36A;
     u8 pad36C[0xC];
     DVECTOR unk378;
     u8 pad37C[0xE];
-    s16 unk38A;
+    s16 onTarget;
     u8 pad38C[4];
     s16 unk390;
     s16 unk392;
     u8 pad394[8];
     s16 unk39C[4];
-    struct Task *unk3A4;
-    struct Task *unk3A8;
+    struct Task *targetTask;
+    struct Task *target2Task;
     u8 pad3AC[2];
     s16 unk3AE[3];
 } Unk801F7548;
