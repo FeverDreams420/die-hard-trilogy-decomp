@@ -8,7 +8,7 @@
 #include "task.h"
 #include "dh2/dh2.h"
 
-extern s32 func_8007270C(s32 n);
+extern s32 getFileSize(s32 n);
 
 /* s16 in map.c. */
 int lerp12(s32 a, s32 b, s32 t);

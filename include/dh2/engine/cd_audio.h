@@ -5,11 +5,11 @@
 
 #include "common.h"
 
-void func_8003DAC4(void);
+void loadLevelTask(void);
 void updateCdAudio(void);
 s32 playCdTrack(s16 track);
 extern void stopCdAudio(void);
 void resumeCdAudio(void);
-void func_8003DE20(void);
+void playLevelMusic(void);
 
 #endif /* DH2_ENGINE_CD_AUDIO_H */

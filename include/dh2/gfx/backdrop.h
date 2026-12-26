@@ -5,6 +5,6 @@
 
 #include "common.h"
 
-void func_800469A8(void);
+void skyTask(void);
 
 #endif /* DH2_GFX_BACKDROP_H */

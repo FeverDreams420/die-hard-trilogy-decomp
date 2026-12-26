@@ -234,8 +234,8 @@ void resultsEndTask(void) {
         } else {
             gScoreScreenOn = 0;
             setScreenWidth(0x200);
-            D_800B6BD8 = gScreenWidth >> 1;
-            D_800B6BE0 = gScreenHeight >> 1;
+            gScreenCenterX = gScreenWidth >> 1;
+            gScreenCenterY = gScreenHeight >> 1;
             resetGeomOffset();
             removeTasksByFlags(8);
             blankDisplay(0x14);
@@ -546,7 +546,7 @@ void resultsTask(void) {
     scoreTask();
     if (gLoadState == 6) {
         drawSkipHelp();
-        if ((s16)func_800622D4()) {
+        if ((s16)isFirePressed()) {
             gPendingScore = 0;
             gScore = p->finalScore;
             dismissResultsRows();
@@ -595,7 +595,7 @@ void resultsTask(void) {
             p->state = 0;
             p->timer = 10;
             p->multiplierZoom = 0x10;
-            func_8005C5C0();
+            playRocketSound();
         }
         break;
     case 0:
@@ -673,7 +673,7 @@ void resultsTask(void) {
         }
         if (p->timer-- < 0) {
             if (p->tally != 3) {
-                func_8005C5C0();
+                playRocketSound();
                 p->state = 0;
                 p->timer = 10;
                 p->multiplierZoom = 0x10;
@@ -817,8 +817,8 @@ void resultsInitTask(void) {
     gDebugStep = 1;
     gProjDist = 0x100;
     setScreenWidth(0x140);
-    D_800B6BD8 = gScreenWidth >> 1;
-    D_800B6BE0 = gScreenHeight >> 1;
+    gScreenCenterX = gScreenWidth >> 1;
+    gScreenCenterY = gScreenHeight >> 1;
     resetGeomOffset();
     gDebugStep = 2;
     blankDisplay(3);
@@ -838,8 +838,8 @@ void resultsInitTask(void) {
         blankDisplay(10);
         gDrawSteps = D_8009348C;
         setScreenWidth(0x200);
-        D_800B6BD8 = gScreenWidth >> 1;
-        D_800B6BE0 = gScreenHeight >> 1;
+        gScreenCenterX = gScreenWidth >> 1;
+        gScreenCenterY = gScreenHeight >> 1;
         resetGeomOffset();
         gDebugStep = 5;
         createTask(spotlightInitTask, 3, 14);

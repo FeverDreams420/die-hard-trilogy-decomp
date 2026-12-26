@@ -4,10 +4,10 @@
 #include "psyq/libgte.h"
 #include "task.h"
 
-/* Data of the task func_80058E94: an object flying at the camera. It is
- * spawned by func_80059118 at `pos` and covers the way to gCameraPos in
+/* Data of the task enemyMissileTask: an object flying at the camera. It is
+ * spawned by createEnemyMissile at `pos` and covers the way to gCameraPos in
  * `unk40` steps of (unk56, unk58, unk5A), with an arc on top (height `unk44`,
- * vertical speed `unk228`). The first part has the layout func_80031C00
+ * vertical speed `unk228`). The first part has the layout getModelBox
  * expects. */
 typedef struct {
     SVECTOR pos;

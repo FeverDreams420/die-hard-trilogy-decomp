@@ -17,7 +17,7 @@ s32 *convertModel();
 void func_80031FB4();
 void func_80031F90();
 
-void func_80031B9C(void) {
+void resetLevel(void) {
     if (gSaveData->attractMode != 0) {
         gLevel = 0;
     } else {
@@ -30,7 +30,7 @@ typedef struct {
     s16 count;
 } Unk80031C00_Model;
 
-void func_80031C00(Unk80031C00 *o) {
+void getModelBox(Unk80031C00 *o) {
     s16 top = -0x4000;
     s16 bottom = 0x4000;
     SVECTOR *box = &o->box;
@@ -89,7 +89,7 @@ typedef struct {
     s16 dist;
 } Unk80031DA8_Vert;
 
-void func_80031DA8(Unk80031DA8_Face *f) {
+void setVertexAngles(Unk80031DA8_Face *f) {
     SVECTOR c;
 
     f = (Unk80031DA8_Face *)((u8 *)f + 8);
@@ -112,7 +112,7 @@ void func_80031F90(void) {
     u8 unused[16];
 }
 
-void func_80031F9C(void) {
+void resetLoadPtr(void) {
     gLoadPtr = gLevelMem;
 }
 
@@ -206,7 +206,7 @@ s32 *convertModel(s32 *src, ModelFace *f, s32 tex) {
     return (s32 *)align4((s32)verts);
 }
 
-s32 *func_800321A8(s32 *src, ModelFace *f, s32 tex) {
+s32 *convertJointModelFaces(s32 *src, ModelFace *f, s32 tex) {
     Model *dst;
     ModelSrcFace *sf;
     s32 n;
@@ -272,7 +272,7 @@ s32 *func_800321A8(s32 *src, ModelFace *f, s32 tex) {
     return (s32 *)verts;
 }
 
-SVECTOR *func_8003239C(s32 *src, s32 *dst) {
+SVECTOR *convertJointModel(s32 *src, s32 *dst) {
     Model *m;
     ModelSrcFace *f;
     ModelSrcFace *sf;
@@ -406,7 +406,7 @@ extern s16 D_800B6EE0;
 extern s16 D_800B6EE8;
 extern s16 D_800B6EF0;
 
-void func_800326FC(MapHdr *hdr) {
+void initMap(MapHdr *hdr) {
     MapFace *f;
     MapFace *p;
     MapFaceCell *c;
@@ -534,7 +534,7 @@ void func_800326FC(MapHdr *hdr) {
     }
 }
 
-void func_80032BAC(SVECTOR **v, SVECTOR *out) {
+void getFaceCell(SVECTOR **v, SVECTOR *out) {
     s16 ox;
     s16 oz;
 
@@ -551,7 +551,7 @@ void func_80032BAC(SVECTOR **v, SVECTOR *out) {
     out->vz = (out->vz + oz + 0x100) >> 9;
 }
 
-s32 func_80032D24(s32 key, Unk800BD644 *skip) {
+s32 isCellShared(s32 key, Unk800BD644 *skip) {
     Unk800BD644 *p = gMapCells;
     s16 n = gMapWidth * gMapDepth;
 
@@ -580,7 +580,7 @@ typedef struct {
     Unk80032DA0_Sub *unkC;
 } Unk80032DA0;
 
-void func_80032DA0(Unk80032DA0 *obj) {
+void turnBoxFace(Unk80032DA0 *obj) {
     if (obj->unk4->unk6 != 0x80 || obj->unkC->unk6 != 0x80) {
         rotateQuadVerts(1, (s32 *)obj);
     }
@@ -593,7 +593,7 @@ typedef struct {
     s16 unk6;
 } Unk80032DF4;
 
-void func_80032DF4(s32 a) {
+void dimVertex(s32 a) {
     Unk80032DF4 *p = (Unk80032DF4 *)a;
 
     if (a != -1 && p->unk6 == p->unk2) {
@@ -605,18 +605,18 @@ void func_80032DF4(s32 a) {
     }
 }
 
-void func_80032DF4(s32);
+void dimVertex(s32);
 
-void func_80032E50(s32 *p) {
+void dimFace(s32 *p) {
     if (p != NULL) {
-        func_80032DF4(p[0]);
-        func_80032DF4(p[1]);
-        func_80032DF4(p[2]);
-        func_80032DF4(p[3]);
+        dimVertex(p[0]);
+        dimVertex(p[1]);
+        dimVertex(p[2]);
+        dimVertex(p[3]);
     }
 }
 
-s16 func_80032EA8(s16 v, s16 lim) {
+s16 clampAbs2(s16 v, s16 lim) {
     if (v > lim) {
         return lim;
     }
@@ -626,7 +626,7 @@ s16 func_80032EA8(s16 v, s16 lim) {
     return v;
 }
 
-s16 func_80032EEC(s32 v, s16 dir, s32 step) {
+s16 stepBack(s32 v, s16 dir, s32 step) {
     if (dir == 0) {
         return v;
     }

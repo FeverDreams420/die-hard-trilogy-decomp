@@ -8,8 +8,8 @@
 
 void openVblankEvent(void);
 void closeVblankEvent(void);
-void func_8001EB8C(void);
-s16 func_8001F90C(void *a, SVECTOR *b, SVECTOR *c, s32 d);
+void saveCamera(void);
+s16 drawModel(void *a, SVECTOR *b, SVECTOR *c, s32 d);
 void updateViewMatrix(void);
 
 #endif /* DH2_MAP_H */

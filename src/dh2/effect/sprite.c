@@ -31,7 +31,7 @@ typedef struct {
     s16 unk164;
 } Unk8006B800;
 
-void func_8006B2C4(void) {
+void blastRingTask(void) {
     Unk8006B800 *d = (Unk8006B800 *)gCurTask->vals;
     SVECTOR unused;
     s16 center[2];
@@ -120,10 +120,10 @@ void func_8006B2C4(void) {
     }
 }
 
-void func_8006B2C4(void);
+void blastRingTask(void);
 
-void func_8006B800(SVECTOR *pos) {
-    Unk8003BA6C_Task *t = createTask(func_8006B2C4, 3, 0x168);
+void createSmokeRing(SVECTOR *pos) {
+    Unk8003BA6C_Task *t = createTask(blastRingTask, 3, 0x168);
     Unk8006B800 *d;
     s16 i;
     s16 r;
@@ -155,8 +155,8 @@ void func_8006B800(SVECTOR *pos) {
     }
 }
 
-void func_8006B95C(SVECTOR *pos) {
-    Unk8003BA6C_Task *t = createTask(func_8006B2C4, 3, 0x168);
+void createBlastRing(SVECTOR *pos) {
+    Unk8003BA6C_Task *t = createTask(blastRingTask, 3, 0x168);
     Unk8006B800 *d;
     s16 i;
     s16 r;

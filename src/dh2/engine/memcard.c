@@ -41,7 +41,7 @@ extern u8 D_80169FDE;
 extern s16 D_80169FE2;
 extern s16 D_80169FE4;
 
-void func_80070CFC(void) {
+void storeProgress(void) {
     copyToPlayerSave();
     D_80169FDD = gHealth;
     D_80169FE2 = gScore;
@@ -475,7 +475,7 @@ long isCardFormatted(s16 chan) {
     return -1;
 }
 
-s32 func_80071D74(s32 unused, s32 slot) {
+s32 loadSave(s32 unused, s32 slot) {
     s32 fd = open(getSaveFileName(slot), 1);
 
     if (fd == -1) {

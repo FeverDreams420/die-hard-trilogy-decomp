@@ -125,7 +125,7 @@ typedef struct {
     Unk800345AC_Ent ent[1];
 } Unk800345AC_Obj;
 
-void func_800345AC(s16 id) {
+void adjustAnimJoints(s16 id) {
     Unk800345AC_Obj *obj = (Unk800345AC_Obj *)gAnims[id].p;
     SVECTOR d;
     s16 n = obj->count;
@@ -210,9 +210,9 @@ extern Unk800348D4 D_80094710[];
 extern Unk800348D4 gShadowBones[];
 extern Unk800348D4 D_800949E8[];
 
-void func_80034BA0(void);
+void initAnimsTask(void);
 
-void func_80034A18(void) {
+void initAnims(void) {
     s32 base;
     s32 n;
     Entry16 *e;
@@ -242,29 +242,29 @@ void func_80034A18(void) {
         if (gCurTask->func == gDeadTaskFunc) {
             TRAP();
         } else {
-            gCurTask->func = func_80034BA0;
+            gCurTask->func = initAnimsTask;
         }
     }
 }
 
 void orientAnim(s16 id);
-void func_800345AC(s16 id);
+void adjustAnimJoints(s16 id);
 
 typedef struct {
     s16 unk0;
 } Unk80034BA0;
 
-void func_80034BA0(void) {
+void initAnimsTask(void) {
     s16 i = 9;
     Unk80034BA0 *p = (Unk80034BA0 *)gCurTask->vals;
 
     do {
         orientAnim(gCopyPos);
-        func_800345AC(gCopyPos);
+        adjustAnimJoints(gCopyPos);
         if (++gCopyPos == (s32)gCopyDest) {
             p->unk0 = 0;
             startFileLoad(gLevelPack, gLoadedLevel + 0x2D);
-            gLoadDoneFunc = func_8003CF4C;
+            gLoadDoneFunc = unpackLevelTask;
             if (gCurTask->func == gDeadTaskFunc) {
                 TRAP();
             } else {
@@ -384,7 +384,7 @@ void setAnimLook(void *anim, s16 arg) {
     p->unk15 = 0;
 }
 
-void func_80034FD8(void *anim, s16 arg) {
+void setLookByIndex(void *anim, s16 arg) {
     Unk80034DF4 *p = anim;
     s16 i;
     int v;
@@ -580,7 +580,7 @@ s16 advanceAnim(Anim *a) {
     return ret;
 }
 
-s32 func_8003594C(s16 a, s16 b) {
+s32 getOtIndex(s16 a, s16 b) {
     s32 m;
 
     if (a <= b) {
@@ -1384,7 +1384,7 @@ Unk80035A18_Anim *anim;
             *(u16 *)&p->u3 = *(u16 *)&tex->u3;
             *(u32 *)&p->r0 = *(u32 *)col;
             SetPolyFT4(p);
-            gOtz = (s16)func_8003594C(a.vz, b.vz);
+            gOtz = (s16)getOtIndex(a.vz, b.vz);
             if ((u32)gOtz < headZ2) {
                 gOtz = 0;
             } else {

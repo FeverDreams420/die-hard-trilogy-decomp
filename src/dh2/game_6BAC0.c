@@ -17,7 +17,7 @@ typedef struct {
     s16 unk8;
 } Unk8006C1B4;
 
-s16 func_8006BAC0(u8 *uv, s16 x, s16 y, s16 u) {
+s16 getRippleUv(u8 *uv, s16 x, s16 y, s16 u) {
     Unk8006C1B4 *p = (Unk8006C1B4 *)gCurTask->vals;
     s16 dx = x - p->unk6;
     s16 dy = y - p->unk8;
@@ -37,7 +37,7 @@ s16 func_8006BAC0(u8 *uv, s16 x, s16 y, s16 u) {
 
 extern s16 D_800B7308;
 
-void func_8006BC98(void) {
+void rippleTask(void) {
     s16 phase = 0;
     s16 tpage;
     s16 done = -1;
@@ -68,10 +68,10 @@ void func_8006BC98(void) {
             prim->x2 = x - gScreenWidth / 24;
             prim->y0 = y - gScreenHeight / 12;
             prim->y3 = y + gScreenHeight / 12;
-            func_8006BAC0(&prim->u0, x, y - gScreenHeight / 12, u);
-            func_8006BAC0(&prim->u2, x - gScreenWidth / 24, y, u);
-            func_8006BAC0(&prim->u1, x + gScreenWidth / 24, y, u);
-            d = func_8006BAC0(&prim->u3, x, y + gScreenHeight / 12, u);
+            getRippleUv(&prim->u0, x, y - gScreenHeight / 12, u);
+            getRippleUv(&prim->u2, x - gScreenWidth / 24, y, u);
+            getRippleUv(&prim->u1, x + gScreenWidth / 24, y, u);
+            d = getRippleUv(&prim->u3, x, y + gScreenHeight / 12, u);
             SetPolyFT4(prim);
             if (d < p->unk4 + 32) {
                 SetSemiTrans(prim, 1);
@@ -91,15 +91,15 @@ void func_8006BC98(void) {
     }
 }
 
-void func_8006BC98(void);
+void rippleTask(void);
 
-void func_8006C1B4(void) {
+void createRipple(void) {
     Unk801F7548 *src = (Unk801F7548 *)gTaskPtrs[2]->vals;
     struct Task *t;
     Unk8006C1B4 *p;
 
     if (gTaskPtrs[2] != NULL) {
-        t = createTask(func_8006BC98, 0x10, 0xA);
+        t = createTask(rippleTask, 0x10, 0xA);
         if (t != NULL) {
             p = (Unk8006C1B4 *)t->vals;
             p->unk0 = 0;

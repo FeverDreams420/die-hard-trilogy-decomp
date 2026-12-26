@@ -2120,7 +2120,7 @@ INCLUDE_ASM("asm/dh2/nonmatchings/psyq", SquareSL12);
 
 INCLUDE_ASM("asm/dh2/nonmatchings/psyq", SquareSL0);
 
-INCLUDE_ASM("asm/dh2/nonmatchings/psyq", func_80086B40);
+INCLUDE_ASM("asm/dh2/nonmatchings/psyq", NormalClip);
 
 void DecDCTReset(int mode) {
     if (mode == 0) {

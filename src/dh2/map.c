@@ -83,7 +83,7 @@ typedef struct {
 s16 lerp12(s16 a, s16 b, s32 t);
 extern s16 drawText(s32 x, s32 y, const char *text, s32 a3, s32 a4, u8 *c0, u8 *c1);
 
-void func_8001E470(const CreditLine *lines, s16 t) {
+void drawCredits(const CreditLine *lines, s16 t) {
     u8 c0[8];
     u8 c1[8];
     s16 y = 0x32;
@@ -135,24 +135,24 @@ extern CreditLine D_80089568[];
 extern CreditLine D_8008969C[];
 
 extern RECT D_800B61E4;
-void func_8001E470(const CreditLine *lines, s16 t);
-void func_80071FDC(void);
-void func_800720E4(void);
+void drawCredits(const CreditLine *lines, s16 t);
+void startTitleMovie(void);
+void titleTask(void);
 
-void func_8001E6EC(void) {
+void creditsTask(void) {
     RECT r = D_800B61E4;
 
     if (gCurTask->args[0] == 0) {
-        func_8001E470(D_80089568, gCurTask->args[1]);
+        drawCredits(D_80089568, gCurTask->args[1]);
     } else if (gCurTask->args[0] == 1) {
-        func_8001E470(D_8008969C, gCurTask->args[1]);
+        drawCredits(D_8008969C, gCurTask->args[1]);
     } else if (gCurTask->args[1] >= 6) {
         ClearImage(&r, 0, 0, 0);
-        func_80071FDC();
+        startTitleMovie();
         if (gCurTask->func == gDeadTaskFunc) {
             TRAP();
         } else {
-            gCurTask->func = func_800720E4;
+            gCurTask->func = titleTask;
         }
     }
     gCurTask->args[1] = stepTowards(gCurTask->args[1], 0xF0, 1);
@@ -168,11 +168,11 @@ void func_8001E834(void) {
 void func_8001E83C(void) {
 }
 
-void func_8006C638(s32 arg0, s32 arg1);
+void exitGame(s32 arg0, s32 arg1);
 
-void func_8001E844(void) {
+void delayedQuitTask(void) {
     if (++gCurTask->args[0] > 330) {
-        func_8006C638(0, 0);
+        exitGame(0, 0);
     }
 }
 
@@ -190,10 +190,10 @@ typedef struct {
 
 void initVoices(void);
 void copyToPlayerSave(void);
-void func_8003D6D4(void);
+void applyOptions(void);
 void buildDepthClutTable(void);
-void func_80031B9C(void);
-void func_80023AC0(void);
+void resetLevel(void);
+void startBootLoadTask(void);
 extern s16 gGunStarted;
 extern s16 gVblankEventOpen;
 extern s16 gJointsReady;
@@ -204,7 +204,7 @@ extern s16 D_800B7030;
 extern Unk800B7370 *gSaveData;
 extern Unk800B6F00 *gOptions;
 extern s16 D_800B6CE0;
-extern s32 D_800B6D08;
+extern s32 gPlayTime;
 extern s32 gScore;
 extern s32 gPendingScore;
 extern u8 D_800B71D0;
@@ -219,7 +219,7 @@ extern s16 D_800B67DE;
 extern s16 gDispOffsetY;
 extern s16 gButtonMap;
 
-void func_8001E890(void) {
+void initGameTask(void) {
     SVECTOR unused;
 
     gGunStarted = 0;
@@ -235,11 +235,11 @@ void func_8001E890(void) {
     gSaveData = (Unk800B7370 *)0x80011000;
     copyToPlayerSave();
     gOptions = (Unk800B6F00 *)&gSaveData->maps[gSaveData->currentPlayer][0x2B0];
-    func_8003D6D4();
+    applyOptions();
     gGameMode = 2;
     D_800B6CE0 = 0;
     gFrameCount = 0;
-    D_800B6D08 = 0;
+    gPlayTime = 0;
     gScore = 0;
     gPendingScore = 0;
     D_800B71D0 = 0;
@@ -250,7 +250,7 @@ void func_8001E890(void) {
     gCdAudioState = 2;
     D_800B7250 = 1;
     gDeadTaskFunc = (void (*)(void))-1;
-    func_80031B9C();
+    resetLevel();
     D_800B6E48 = -1;
     gLoadedLevel = gLevel;
     gButtonMap = gSaveData->maps[gSaveData->currentPlayer][0xF];
@@ -260,7 +260,7 @@ void func_8001E890(void) {
     if (gCurTask->func == gDeadTaskFunc) {
         TRAP();
     } else {
-        gCurTask->func = func_80023AC0;
+        gCurTask->func = startBootLoadTask;
     }
 }
 
@@ -307,26 +307,26 @@ void closeVblankEvent(void) {
     }
 }
 
-extern SVECTOR D_800B6F28;
-extern SVECTOR D_800B6F50;
+extern SVECTOR gSavedCameraRot;
+extern SVECTOR gSavedCameraPos;
 extern s16 D_800B70D0;
 
-void func_8001EB8C(void) {
+void saveCamera(void) {
     SetFogNear(0x7D00, 0x100);
     SetRotMatrix(&gViewMatrix);
     SetTransMatrix(&gViewMatrix);
     D_800B70D0 = 0;
-    D_800B6F28.vx = gCameraRot.vx;
-    D_800B6F28.vy = gCameraRot.vy;
-    D_800B6F28.vz = gCameraRot.vz;
-    D_800B6F50.vx = gCameraPos.vx;
-    D_800B6F50.vy = gCameraPos.vy;
-    D_800B6F50.vz = gCameraPos.vz;
+    gSavedCameraRot.vx = gCameraRot.vx;
+    gSavedCameraRot.vy = gCameraRot.vy;
+    gSavedCameraRot.vz = gCameraRot.vz;
+    gSavedCameraPos.vx = gCameraPos.vx;
+    gSavedCameraPos.vy = gCameraPos.vy;
+    gSavedCameraPos.vz = gCameraPos.vz;
 }
 
-void func_8001ED90();
+void drawMap();
 
-void func_8001EC38(void) {
+void drawMapTask(void) {
     SVECTOR rot;
     SVECTOR pos;
 
@@ -336,13 +336,13 @@ void func_8001EC38(void) {
     pos.vx = gCameraPos.vx;
     pos.vy = gCameraPos.vy;
     pos.vz = gCameraPos.vz;
-    gCameraRot.vx = D_800B6F28.vx;
-    gCameraRot.vy = D_800B6F28.vy;
-    gCameraRot.vz = D_800B6F28.vz;
-    gCameraPos.vx = D_800B6F50.vx;
-    gCameraPos.vy = D_800B6F50.vy;
-    gCameraPos.vz = D_800B6F50.vz;
-    func_8001ED90();
+    gCameraRot.vx = gSavedCameraRot.vx;
+    gCameraRot.vy = gSavedCameraRot.vy;
+    gCameraRot.vz = gSavedCameraRot.vz;
+    gCameraPos.vx = gSavedCameraPos.vx;
+    gCameraPos.vy = gSavedCameraPos.vy;
+    gCameraPos.vz = gSavedCameraPos.vz;
+    drawMap();
     gCameraRot.vx = rot.vx;
     gCameraRot.vy = rot.vy;
     gCameraRot.vz = rot.vz;
@@ -351,7 +351,7 @@ void func_8001EC38(void) {
     gCameraPos.vz = pos.vz;
 }
 
-void func_8001ED4C(void) {
+void resetViewMatrix(void) {
     SetRotMatrix(&gViewMatrix);
     SetTransMatrix(&gViewMatrix);
     D_800B70D0 = 1;
@@ -414,7 +414,7 @@ extern void func_80080014(s32 sp);
         }                                                         \
     }
 
-void func_8001ED90(void) {
+void drawMap(void) {
     MapObjFunc *near;
     MapObjFunc *far;
     s16 rings;
@@ -522,7 +522,7 @@ void func_8001ED90(void) {
     func_80080014(D_800B6FC8);
 }
 
-void func_8001F744(void) {
+void drawMapTopDown(void) {
     s16 i;
     s16 j;
     u16 x;
@@ -576,7 +576,7 @@ typedef struct {
     Unk8001F90C_Part parts[1];
 } Unk8001F90C;
 
-s16 func_8001F90C(void *p, SVECTOR *pos, SVECTOR *ang, s32 flag) {
+s16 drawModel(void *p, SVECTOR *pos, SVECTOR *ang, s32 flag) {
     u8 unused[8];
     s32 dx;
     s32 dz;
@@ -633,7 +633,7 @@ s16 func_8001F90C(void *p, SVECTOR *pos, SVECTOR *ang, s32 flag) {
     return 6;
 }
 
-s32 func_8001FB8C(void *p, SVECTOR *pos, SVECTOR *ang, s16 flag) {
+s32 getModelVisibility(void *p, SVECTOR *pos, SVECTOR *ang, s16 flag) {
     u8 unused[8];
     s32 dx = pos->vx - gCameraPos.vx;
     s32 dz = pos->vz - gCameraPos.vz;
@@ -686,7 +686,7 @@ typedef struct {
     s32 unk18;
 } Unk80020030_Prim;
 
-s32 func_8001FD90(Unk80020030_Prim *p, SVECTOR *pos, SVECTOR *ang, s16 flag) {
+s32 drawModelShadow(Unk80020030_Prim *p, SVECTOR *pos, SVECTOR *ang, s16 flag) {
     u8 unused[8];
     s32 dx = pos->vx - gCameraPos.vx;
     s32 dz = pos->vz - gCameraPos.vz;
@@ -743,7 +743,7 @@ s32 func_8001FD90(Unk80020030_Prim *p, SVECTOR *pos, SVECTOR *ang, s16 flag) {
 extern VECTOR D_80087F80;
 extern s32 D_800B63A8;
 extern s32 gOtz;
-extern void func_80030E08(Unk80020030_Prim *p);
+extern void drawModelQuadSemi(Unk80020030_Prim *p);
 
 s32 drawFlatMesh(Unk80020030_Prim *p, SVECTOR *pos, SVECTOR *ang) {
     s16 sxy[2];
@@ -777,7 +777,7 @@ s32 drawFlatMesh(Unk80020030_Prim *p, SVECTOR *pos, SVECTOR *ang) {
     }
     p = (Unk80020030_Prim *)((u8 *)p + 8);
     while (p->draw != NULL) {
-        func_80030E08(p);
+        drawModelQuadSemi(p);
         p++;
     }
     PopMatrix();
@@ -840,7 +840,7 @@ typedef struct {
     void *unk8;
 } Unk80020444;
 
-void func_80020444(void) {
+void loadModelsTask(void) {
     Unk80020444 *p = (Unk80020444 *)gCurTask->vals;
     s16 n = 0;
 
@@ -865,7 +865,7 @@ void func_80020444(void) {
 
 extern u8 gJointMem[];
 extern Unk800B7398 *gJoints;
-void func_80020444(void);
+void loadModelsTask(void);
 
 typedef struct {
     s16 unk0;
@@ -874,7 +874,7 @@ typedef struct {
     s32 unk8;
 } Unk80020560;
 
-void func_80020560(s32 arg0) {
+void startModelLoad(s32 arg0) {
     Unk80020560 *p = (Unk80020560 *)gCurTask->vals;
     s16 i;
 
@@ -890,7 +890,7 @@ void func_80020560(s32 arg0) {
     if (gCurTask->func == gDeadTaskFunc) {
         TRAP();
     } else {
-        gCurTask->func = func_80020444;
+        gCurTask->func = loadModelsTask;
     }
 }
 
@@ -925,14 +925,14 @@ void updateViewMatrix(void) {
 }
 
 extern s16 D_800B7010;
-MATRIX *func_80027674(SVECTOR *rot, MATRIX *m);
+MATRIX *setViewRotationRolled(SVECTOR *rot, MATRIX *m);
 
-void func_80020770(void) {
+void applyMapView(void) {
     gRelPos.vx = -D_800B6C28.vx;
     gRelPos.vy = -D_800B6C28.vy;
     gRelPos.vz = -D_800B6C28.vz;
     if (D_800B7010 != 0) {
-        func_80027674(&gCameraRot, &gViewMatrix);
+        setViewRotationRolled(&gCameraRot, &gViewMatrix);
     } else {
         setViewRotation(&gCameraRot, &gViewMatrix);
     }
@@ -943,10 +943,10 @@ void func_80020770(void) {
     SetTransMatrix(&gViewMatrix);
 }
 
-void func_80020874(void) {
+void fixedCameraTask(void) {
 }
 
-void func_80020874(void);
+void fixedCameraTask(void);
 
 typedef struct {
     u8 pad0[0x74];
@@ -954,7 +954,7 @@ typedef struct {
     s16 unk76;
 } Unk8002087C;
 
-void func_8002087C(void) {
+void initFixedCameraTask(void) {
     Unk8002087C *p = (Unk8002087C *)gCurTask->vals;
 
     p->unk74 = 0;
@@ -965,10 +965,10 @@ void func_8002087C(void) {
     if (gCurTask->func == gDeadTaskFunc) {
         TRAP();
     } else {
-        gCurTask->func = func_80020874;
+        gCurTask->func = fixedCameraTask;
     }
     updateViewMatrix();
-    func_80020874();
+    fixedCameraTask();
 }
 
 typedef struct {
@@ -994,7 +994,7 @@ void evalPath(Unk800462F0_Mesh *m, u32 t, s32 a, SVECTOR *pos, SVECTOR *ang);
 void transformPointZYX(SVECTOR *rot, SVECTOR *v, SVECTOR *base, SVECTOR *out);
 void lookAtAngles(Unk8002A35C *from, Unk8002A35C *to, Unk8002A35C *out);
 
-void func_8002090C(Unk80020AFC *p, SVECTOR *d) {
+void initPathFollow(Unk80020AFC *p, SVECTOR *d) {
     u8 unused[8];
     s16 i;
     SVECTOR v = D_800B61F4;
@@ -1025,7 +1025,7 @@ void func_8002090C(Unk80020AFC *p, SVECTOR *d) {
     }
 }
 
-void func_80020AFC(Unk80020AFC *p, SVECTOR *d) {
+void followPath(Unk80020AFC *p, SVECTOR *d) {
     u8 unused[8];
     SVECTOR v = D_800B61F4;
 
@@ -1145,11 +1145,11 @@ extern u8 gScriptFlags[];
 extern s16 D_800B641A;
 extern s16 D_800B6418;
 extern s16 gCameraPathId;
-extern Unk800B7318 *D_800B7318;
-void func_8003D51C(s16 arg0);
-void func_80065B0C();
+extern Unk800B7318 *gCurCameraPath;
+void showBonusText(s16 arg0);
+void playScriptSpeech();
 
-void func_80020E50(Unk80020E50 *p) {
+void runCameraOp(Unk80020E50 *p) {
     s16 n = 0;
     s16 more;
     s16 op;
@@ -1180,7 +1180,7 @@ void func_80020E50(Unk80020E50 *p) {
             more = -1;
             continue;
         case 39:
-            func_80065B0C(arg, &gCameraPos);
+            playScriptSpeech(arg, &gCameraPos);
             break;
         case 58:
             if (arg == 2) {
@@ -1245,7 +1245,7 @@ void func_80020E50(Unk80020E50 *p) {
             more = -1;
             continue;
         case 35:
-            func_8003D51C(arg - 1);
+            showBonusText(arg - 1);
             break;
         case 67:
             D_800B6418 = arg << 7;
@@ -1253,8 +1253,8 @@ void func_80020E50(Unk80020E50 *p) {
             more = -1;
             continue;
         case 7:
-            D_800B7318 = (Unk800B7318 *)&((Unk80020E50_Mesh *)gCameraPaths)[arg - 1];
-            p->unk154 = p->unk17A * ((Unk80020E50_Mesh *)D_800B7318)->unk100 / 100;
+            gCurCameraPath = (Unk800B7318 *)&((Unk80020E50_Mesh *)gCameraPaths)[arg - 1];
+            p->unk154 = p->unk17A * ((Unk80020E50_Mesh *)gCurCameraPath)->unk100 / 100;
             p->unk17A = 0;
             gCameraPathId = arg - 1;
             i = 0xFF;
@@ -1300,36 +1300,36 @@ void func_80020E50(Unk80020E50 *p) {
     } while (more != 0);
 }
 
-extern SVECTOR D_800B7158;
+extern SVECTOR gCameraLean;
 
-void func_80021380(s16 x, s16 y, s16 z) {
-    D_800B7158.vx = stepTowards(D_800B7158.vx, x, 1);
-    D_800B7158.vy = stepTowards(D_800B7158.vy, y, 1);
-    D_800B7158.vz = stepTowards(D_800B7158.vz, z, 1);
+void setCameraLean(s16 x, s16 y, s16 z) {
+    gCameraLean.vx = stepTowards(gCameraLean.vx, x, 1);
+    gCameraLean.vy = stepTowards(gCameraLean.vy, y, 1);
+    gCameraLean.vz = stepTowards(gCameraLean.vz, z, 1);
 }
 
-extern SVECTOR D_800B6ED8;
+extern SVECTOR gCameraBob;
 
-void func_80021414(s16 x, s16 y, s16 z) {
-    D_800B6ED8.vx = stepTowards(D_800B6ED8.vx, x, 1);
-    D_800B6ED8.vy = stepTowards(D_800B6ED8.vy, y, 1);
-    D_800B6ED8.vz = stepTowards(D_800B6ED8.vz, z, 1);
+void setCameraBob(s16 x, s16 y, s16 z) {
+    gCameraBob.vx = stepTowards(gCameraBob.vx, x, 1);
+    gCameraBob.vy = stepTowards(gCameraBob.vy, y, 1);
+    gCameraBob.vz = stepTowards(gCameraBob.vz, z, 1);
 }
 
-void func_800214A8(s32 angle) {
+void bobCameraRot(s32 angle) {
     s16 scale = 0x1000 - ((gProjDist - 0x100) << 12) / 0x300;
 
-    gCameraRot.vy += (gSinTable[angle & 0xFFF] * (s16)((D_800B6ED8.vy * (scale / 2)) >> 12)) >> 12;
-    gCameraRot.vz += (gSinTable[(angle + 0x400) & 0xFFF] * (s16)((D_800B6ED8.vz * (scale / 2)) >> 12)) >> 12;
-    gCameraRot.vx += absInt(gSinTable[(angle + 0x400) & 0xFFF] * (s16)((D_800B6ED8.vx * (scale / 2)) >> 12)) >> 12;
+    gCameraRot.vy += (gSinTable[angle & 0xFFF] * (s16)((gCameraBob.vy * (scale / 2)) >> 12)) >> 12;
+    gCameraRot.vz += (gSinTable[(angle + 0x400) & 0xFFF] * (s16)((gCameraBob.vz * (scale / 2)) >> 12)) >> 12;
+    gCameraRot.vx += absInt(gSinTable[(angle + 0x400) & 0xFFF] * (s16)((gCameraBob.vx * (scale / 2)) >> 12)) >> 12;
 }
 
-void func_80021624(s32 angle) {
+void bobCameraPos(s32 angle) {
     s16 scale = 0x1000 - ((gProjDist - 0x100) << 12) / 0x300;
 
-    gCameraPos.vy += ABS(gSinTable[angle & 0xFFF] * (s16)((D_800B6ED8.vy * (scale / 2)) >> 12)) >> 12;
-    gCameraPos.vx += ABS(gSinTable[angle & 0xFFF] * (s16)((D_800B6ED8.vx * (scale / 2)) >> 12)) >> 12;
-    gCameraPos.vz += ABS(gSinTable[angle & 0xFFF] * (s16)((D_800B6ED8.vz * (scale / 2)) >> 12)) >> 12;
+    gCameraPos.vy += ABS(gSinTable[angle & 0xFFF] * (s16)((gCameraBob.vy * (scale / 2)) >> 12)) >> 12;
+    gCameraPos.vx += ABS(gSinTable[angle & 0xFFF] * (s16)((gCameraBob.vx * (scale / 2)) >> 12)) >> 12;
+    gCameraPos.vz += ABS(gSinTable[angle & 0xFFF] * (s16)((gCameraBob.vz * (scale / 2)) >> 12)) >> 12;
 }
 
 typedef struct {
@@ -1337,16 +1337,16 @@ typedef struct {
     s32 unk16C;
 } Unk80021780;
 
-void func_800214A8(s32 arg);
-void func_80021624(s32 arg);
+void bobCameraRot(s32 arg);
+void bobCameraPos(s32 arg);
 
-void func_80021780(void) {
+void cameraSlowSmooth(void) {
     s32 p = ((Unk80021780 *)gTaskPtrs[1]->vals)->unk16C;
 
-    func_80021414(0, 0, 0);
-    func_80021380(0, 0, 0);
-    func_800214A8(p);
-    func_80021624(p);
+    setCameraBob(0, 0, 0);
+    setCameraLean(0, 0, 0);
+    bobCameraRot(p);
+    bobCameraPos(p);
 }
 
 typedef struct {
@@ -1364,12 +1364,12 @@ typedef struct {
     s32 unk16C;
 } Unk800217DC;
 
-extern Unk800B7318 *D_800B7318;
+extern Unk800B7318 *gCurCameraPath;
 
-void func_800217DC(void) {
+void cameraJump(void) {
     Unk800217DC *p = (Unk800217DC *)gTaskPtrs[1]->vals;
     s32 t = p->unk154;
-    s32 n = D_800B7318->len;
+    s32 n = gCurCameraPath->len;
     s32 d = -2;
     s32 h = t / 2 * (n * 2 + (t - 1) * d);
     s32 den;
@@ -1380,28 +1380,28 @@ void func_800217DC(void) {
     }
     if (t >= n) {
         t = p->unk16C;
-        func_80021414(0, 0, 0);
+        setCameraBob(0, 0, 0);
     } else {
         den = n / 2 * (n * 2 + (n / 2 - 1) * d);
         p->unk162 = gCameraPos.vx;
         p->unk166 = gCameraPos.vz;
-        h = h * (D_800B7318->y1 - D_800B7318->y0) / den;
+        h = h * (gCurCameraPath->y1 - gCurCameraPath->y0) / den;
         if (h < 0) {
             h = 0;
         }
-        t = (p->unk154 << 12) / D_800B7318->len;
-        gCameraPos.vy = lerp12(D_800B7318->y0, D_800B7318->unk12, t) + h;
+        t = (p->unk154 << 12) / gCurCameraPath->len;
+        gCameraPos.vy = lerp12(gCurCameraPath->y0, gCurCameraPath->unk12, t) + h;
         i = 16;
         while (i-- != 0) {
             p->trail[i].vy = gCameraPos.vy;
         }
         p->unk24 = gCameraPos.vy * 16;
         t = p->unk16C += 0x40;
-        func_80021414(0, 0x20, 0x20);
+        setCameraBob(0, 0x20, 0x20);
     }
-    func_80021380(0, 0, 0);
-    func_800214A8(t);
-    func_80021624(t);
+    setCameraLean(0, 0, 0);
+    bobCameraRot(t);
+    bobCameraPos(t);
 }
 
 typedef struct {
@@ -1417,7 +1417,7 @@ typedef struct {
     s32 unk16C;
 } Unk800219EC;
 
-void func_800219EC(void) {
+void cameraWalk(void) {
     Unk800219EC *p = (Unk800219EC *)gTaskPtrs[1]->vals;
     s32 buf;
 
@@ -1425,13 +1425,13 @@ void func_800219EC(void) {
     p->unk162.x = gCameraPos.vx;
     buf = p->unk16C;
     p->unk162.z = gCameraPos.vz;
-    func_80021414(0x10, 0x10, 0x10);
-    func_80021380(0, 0x10, 0);
-    func_800214A8(buf);
-    func_80021624(buf);
+    setCameraBob(0x10, 0x10, 0x10);
+    setCameraLean(0, 0x10, 0);
+    bobCameraRot(buf);
+    bobCameraPos(buf);
 }
 
-void func_80021A8C(void) {
+void cameraCreep(void) {
     Unk800219EC *p = (Unk800219EC *)gTaskPtrs[1]->vals;
     s32 buf;
 
@@ -1439,13 +1439,13 @@ void func_80021A8C(void) {
     p->unk162.x = gCameraPos.vx;
     buf = p->unk16C;
     p->unk162.z = gCameraPos.vz;
-    func_80021414(0x10, 0x10, 0x10);
-    func_80021380(0, 0x40, 0);
-    func_800214A8(buf);
-    func_80021624(buf);
+    setCameraBob(0x10, 0x10, 0x10);
+    setCameraLean(0, 0x40, 0);
+    bobCameraRot(buf);
+    bobCameraPos(buf);
 }
 
-void func_80021B2C(void) {
+void cameraCrawl(void) {
     Unk800219EC *p = (Unk800219EC *)gTaskPtrs[1]->vals;
     s32 buf;
 
@@ -1453,10 +1453,10 @@ void func_80021B2C(void) {
     p->unk162.x = gCameraPos.vx;
     buf = p->unk16C;
     p->unk162.z = gCameraPos.vz;
-    func_80021414(0x20, 0x20, 0x20);
-    func_80021380(0, 0x40, 0);
-    func_800214A8(buf);
-    func_80021624(buf);
+    setCameraBob(0x20, 0x20, 0x20);
+    setCameraLean(0, 0x40, 0);
+    bobCameraRot(buf);
+    bobCameraPos(buf);
 }
 
 typedef struct {
@@ -1470,7 +1470,7 @@ typedef struct {
 /* s16 here, s32 in dh2.c: the calls differ. */
 s16 randRange(s32 n);
 
-void func_80021BC8(void) {
+void cameraVehicle(void) {
     Unk80021BC8 *p = (Unk80021BC8 *)gTaskPtrs[1]->vals;
     u8 unused[8];
     s32 old;
@@ -1504,7 +1504,7 @@ void func_80021BC8(void) {
     gCameraRot.vx += randRange(8) - 4;
 }
 
-void func_80021D70(void) {
+void cameraJog(void) {
     Unk800219EC *p = (Unk800219EC *)gTaskPtrs[1]->vals;
     s32 buf;
 
@@ -1512,10 +1512,10 @@ void func_80021D70(void) {
     p->unk162.x = gCameraPos.vx;
     buf = p->unk16C;
     p->unk162.z = gCameraPos.vz;
-    func_80021414(0x20, 0x20, 0x20);
-    func_80021380(0, 0x20, 0);
-    func_800214A8(buf);
-    func_80021624(buf);
+    setCameraBob(0x20, 0x20, 0x20);
+    setCameraLean(0, 0x20, 0);
+    bobCameraRot(buf);
+    bobCameraPos(buf);
 }
 
 typedef struct {
@@ -1528,7 +1528,7 @@ typedef struct {
 
 extern s16 D_800B6E94[];
 
-void func_80021E10(void) {
+void cameraFall(void) {
     Unk80021E10 *p = (Unk80021E10 *)gCurTask->vals;
 
     p->unk188 += p->unk18A;
@@ -1580,14 +1580,14 @@ extern s16 gActorCount;
 extern u8 gColorGreen[];
 void wipeInitTask(void);
 void drawNumber();
-void func_80020E50();
+void runCameraOp();
 
-void func_80021EDC(void) {
+void cameraTask(void) {
     Unk80021EDC *p = (Unk80021EDC *)gCurTask->vals;
 
     p->cam.mesh = gCameraPathId;
     p->cam.t = p->unk154;
-    func_80020AFC(&p->cam, (SVECTOR *)&gZeroVec);
+    followPath(&p->cam, (SVECTOR *)&gZeroVec);
     gCameraRot.vx = p->cam.ang.vx;
     gCameraRot.vy = p->cam.ang.vy;
     gCameraRot.vz = p->cam.ang.vz;
@@ -1595,10 +1595,10 @@ void func_80021EDC(void) {
     gCameraPos.vy = p->cam.y;
     gCameraPos.vz = p->cam.z;
     if (p->unk190) {
-        func_80021E10();
+        cameraFall();
         gActorCount = -1;
     } else {
-        D_800968F8[D_800B7318->kind].fn();
+        D_800968F8[gCurCameraPath->kind].fn();
     }
     p->x = gCameraRot.vx;
     p->y = gCameraRot.vy;
@@ -1608,7 +1608,7 @@ void func_80021EDC(void) {
     p->unkA = gCameraPos.vy;
     p->unkC = gCameraPos.vz;
     if (p->unk15E) {
-        func_80020E50(p);
+        runCameraOp(p);
     }
     if (gGameMode == 5) {
         p->unk186 += gFrameStep;
@@ -1619,20 +1619,20 @@ void func_80021EDC(void) {
         }
         p->unk150 = 0;
         gActorCount = 0;
-        if (p->unk154 >= D_800B7318->len) {
+        if (p->unk154 >= gCurCameraPath->len) {
             p->unk15E = -1;
-            func_80020E50(p);
+            runCameraOp(p);
         }
     }
     if (gActorCount == 0) {
         if (p->unk150 == 0) {
-            if (p->unk154 >= D_800B7318->len) {
+            if (p->unk154 >= gCurCameraPath->len) {
                 p->unk150 = -1;
                 p->unk15C = 10;
                 p->unk158 = 0;
             }
-            if (p->unk154 < D_800B7318->len) {
-                p->unk154 += D_800968F8[D_800B7318->kind].speed * gFrameStep;
+            if (p->unk154 < gCurCameraPath->len) {
+                p->unk154 += D_800968F8[gCurCameraPath->kind].speed * gFrameStep;
             }
         } else {
             p->unk158 += p->unk184 * gFrameStep;
@@ -1644,8 +1644,8 @@ void func_80021EDC(void) {
     }
 }
 
-void func_8002090C(Unk80020AFC *, SVECTOR *);
-void func_80021EDC(void);
+void initPathFollow(Unk80020AFC *, SVECTOR *);
+void cameraTask(void);
 
 typedef struct {
     u8 pad0[0x10];
@@ -1674,7 +1674,7 @@ typedef struct {
 
 extern s16 D_800B6F98;
 
-void func_8002225C(void) {
+void cameraInitTask(void) {
     Unk8002225C *p = (Unk8002225C *)gCurTask->vals;
 
     p->unk188 = 400;
@@ -1697,31 +1697,31 @@ void func_8002225C(void) {
     p->unk17A = 0;
     p->unk186 = 0;
     D_800B6F98 = 0;
-    func_80020E50(p);
+    runCameraOp(p);
     p->unk148 = gCameraPathId;
-    D_800B7158.vx = gZeroVec.x;
-    D_800B7158.vy = gZeroVec.y;
-    D_800B7158.vz = gZeroVec.z;
-    D_800B6ED8.vx = gZeroVec.x;
-    D_800B6ED8.vy = gZeroVec.y;
-    D_800B6ED8.vz = gZeroVec.z;
-    func_8002090C((Unk80020AFC *)p->unk10, (SVECTOR *)&gZeroVec);
+    gCameraLean.vx = gZeroVec.x;
+    gCameraLean.vy = gZeroVec.y;
+    gCameraLean.vz = gZeroVec.z;
+    gCameraBob.vx = gZeroVec.x;
+    gCameraBob.vy = gZeroVec.y;
+    gCameraBob.vz = gZeroVec.z;
+    initPathFollow((Unk80020AFC *)p->unk10, (SVECTOR *)&gZeroVec);
     if (gCurTask->func == gDeadTaskFunc) {
         TRAP();
     } else {
-        gCurTask->func = func_80021EDC;
+        gCurTask->func = cameraTask;
     }
 }
 
 extern s16 gMoviePlaying;
 extern s32 *gMovieImage;
 
-void func_800223A0(void) {
+void resetMovie(void) {
     gMoviePlaying = -1;
     gMovieImage = 0;
 }
 
-void func_800223BC(void) {
+void shutDown(void) {
     closeVblankEvent();
     DrawSync(0);
     VSync(0);
@@ -1769,7 +1769,7 @@ extern MapView D_800933B0[];
 extern volatile s16 gDrawStep;
 extern void SetDrawOffset(void *p, u16 *ofs);
 
-void func_80022528(void) {
+void addDrawEnv(void) {
     u8 *p;
 
     if ((u8 *)gNextPrim - gPrimStart > 0xD7FF) {
@@ -1805,8 +1805,8 @@ extern s16 D_800B6430;
 extern s16 D_800B63B4;
 extern s16 D_800B63B6;
 extern s16 D_800B63B8;
-extern volatile s16 D_800B6F80;
-extern volatile s16 D_800B7400;
+extern volatile s16 gShownDispBuffer;
+extern volatile s16 gWantedDispBuffer;
 extern s16 D_800B6F10;
 extern s32 D_800B6434;
 
@@ -1844,8 +1844,8 @@ void initDrawEnvs(void) {
         gDrawEnvs[i].env.ofs[1] = r[i].y;
     }
     gDrawStep = 1;
-    D_800B7400 = 0;
-    D_800B6F80 = 0;
+    gWantedDispBuffer = 0;
+    gShownDispBuffer = 0;
     D_800B6F10 = 0;
     D_800B6434 = 0;
 }
@@ -1854,7 +1854,7 @@ INCLUDE_RODATA("asm/dh2/nonmatchings/map", D_800880B8);
 
 void SetGeomOffset(s32 a, s32 b);
 
-void func_80022974(void) {
+void setNextGeomOffset(void) {
     s16 i = gDrawStep + 1;
 
     if (gDrawSteps[i].unk0 == -1) {
@@ -1871,7 +1871,7 @@ typedef struct {
 extern u16 D_8015EB9E;
 extern TILE D_800934EC;
 
-void func_80022A10(void) {
+void drawGunFlash(void) {
     DR_AREA area;
     DR_OFFSET ofs;
     POLY_FT3 tp;
@@ -1952,7 +1952,7 @@ extern s32 D_800B63C0;
 extern void FntFlush(s32 id);
 void latchPadEvents(void);
 
-void func_80022CA8(void) {
+void flipFrame(void) {
     u8 unused[8];
     s16 next;
     s16 n;
@@ -1975,20 +1975,20 @@ void func_80022CA8(void) {
     }
     if (next != gDrawSteps[gDrawStep].unk0) {
         if (gPadTypes == 4 && D_800B71E0 != 0 && gGameMode == 3 && gScoreScreenOn == 0 && D_800B7388 == 0) {
-            func_80022A10();
+            drawGunFlash();
             D_800B71E0 = 0;
         }
         if (gVblankEventOpen != 0) {
             n = 4;
-            while (D_800B6F80 != D_800B7400 && n--) {
+            while (gShownDispBuffer != gWantedDispBuffer && n--) {
                 VSync(0);
             }
-            D_800B7400 = next;
-            while (D_800B6F80 != D_800B7400 && n--) {
+            gWantedDispBuffer = next;
+            while (gShownDispBuffer != gWantedDispBuffer && n--) {
                 VSync(0);
             }
         } else {
-            D_800B7400 = next;
+            gWantedDispBuffer = next;
             VSync(0);
         }
     }
@@ -2002,7 +2002,7 @@ void func_80022CA8(void) {
     if (gDrawSteps[gDrawStep].unk8 != NULL) {
         gDrawSteps[gDrawStep].unk8();
     }
-    func_80022974();
+    setNextGeomOffset();
     DrawOTag(gCurOt + 0x3FF);
     id = (gFrameIndex + 1) & 1;
     gFrameIndex = id;
@@ -2035,19 +2035,19 @@ extern s16 D_80169F98[];
 extern u8 D_801F9A57;
 extern u8 D_80169FDC;
 void updateWobble(s16 *angle, s16 *speed);
-void func_80072044(void);
-void func_80072484(void);
-void func_80070CFC(void);
+void startLoseMovie(void);
+void loseMovieTask(void);
+void storeProgress(void);
 void copyFromPlayerSave(void);
-void func_80072094(void);
-void func_800725EC(void);
+void startWinMovie(void);
+void winMovieTask(void);
 void updateCdAudio(void);
 void updateVoices(void);
-void func_80071F20(void);
-void func_80023858(void);
-void func_80024124(void);
+void resetForMovie(void);
+void startQuit(void);
+void startLevel(void);
 
-void func_8002318C(void) {
+void gameTask(void) {
     RECT r = D_800B6214;
     u8 *flag;
 
@@ -2061,7 +2061,7 @@ void func_8002318C(void) {
     D_800B72F8 = 0;
     D_800B63A6 = *(volatile s32 *)gPadPressedMapped & gMaskSelect;
     DrawSync(0);
-    func_80022CA8();
+    flipFrame();
     updateVoices();
     updateWobble(D_800BD994, D_80169F98);
     flag = &D_801F9A57;
@@ -2075,29 +2075,29 @@ void func_8002318C(void) {
         }
     }
     if (gGameMode == 2) {
-        func_80071F20();
-        func_80071FDC();
+        resetForMovie();
+        startTitleMovie();
         if (gCurTask->func == gDeadTaskFunc) {
             TRAP();
         } else {
-            gCurTask->func = func_800720E4;
+            gCurTask->func = titleTask;
         }
     } else if (gGameMode == 4) {
-        func_80072044();
+        startLoseMovie();
         if (gCurTask->func == gDeadTaskFunc) {
             TRAP();
         } else {
-            gCurTask->func = func_80072484;
+            gCurTask->func = loseMovieTask;
         }
     } else if (gGameMode == 11) {
-        func_80070CFC();
+        storeProgress();
         D_80169FDC = 100;
         copyFromPlayerSave();
-        func_80072094();
+        startWinMovie();
         if (gCurTask->func == gDeadTaskFunc) {
             TRAP();
         } else {
-            gCurTask->func = func_800725EC;
+            gCurTask->func = winMovieTask;
         }
     } else {
         if (gLevel != gLoadedLevel && gScoreScreenOn == 0) {
@@ -2108,11 +2108,11 @@ void func_8002318C(void) {
             if (gCurTask->func == gDeadTaskFunc) {
                 TRAP();
             } else {
-                gCurTask->func = func_80024124;
+                gCurTask->func = startLevel;
             }
         }
         if (gGameMode == 9) {
-            func_80023858();
+            startQuit();
         }
     }
 }

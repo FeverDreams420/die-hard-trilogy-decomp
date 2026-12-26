@@ -7,10 +7,10 @@
 #include "dh2/game_types.h"
 #include "psyq/libgte.h"
 
-void func_80031B9C(void);
-void func_80031C00(Unk80031C00 *o);
+void resetLevel(void);
+void getModelBox(Unk80031C00 *o);
 void turnQuadUpright(SVECTOR **v);
-void func_80032E50(s32 *p);
-s16 func_80032EEC(s32 v, s16 dir, s32 step);
+void dimFace(s32 *p);
+s16 stepBack(s32 v, s16 dir, s32 step);
 
 #endif /* DH2_GFX_MESH_H */

@@ -45,14 +45,14 @@ extern s32 D_800B6E50;
 extern void *D_800B7268;
 extern s16 gCameraPathId;
 
-void func_80046FE0(s16 *box, s32 a, s32 b, s32 c);
-s32 func_8004F238(SVECTOR *a, VECTOR *b);
+void drawBox(s16 *box, s32 a, s32 b, s32 c);
+s32 findFaceHit(SVECTOR *a, VECTOR *b);
 extern s32 takeHit(void);
-void func_80054C68(void);
-void func_80055A30(void);
-void func_80055ED4(SVECTOR *pos, SVECTOR *dir, u16 type);
-void func_80058E94(void);
-void func_80059118(SVECTOR *pos, u8 type, s16 flag, struct Task *t);
+void spawnActors(void);
+void chipsTask(void);
+void createChips(SVECTOR *pos, SVECTOR *dir, u16 type);
+void enemyMissileTask(void);
+void createEnemyMissile(SVECTOR *pos, u8 type, s16 flag, struct Task *t);
 s32 drawFlatMesh(Unk80020030_Prim *p, SVECTOR *pos, SVECTOR *ang);
 extern Unk8003BA6C_Task *createTask(void (*fn)(), s16 flags, s16 size);
 
@@ -60,7 +60,7 @@ s16 D_800B6574 = 0;
 
 INCLUDE_SDATA("asm/dh2/nonmatchings/game_46C30", D_800B6576);
 
-void func_80046C30(pos, id, z, shade)
+void drawSprite(pos, id, z, shade)
 SVECTOR *pos;
 s16 id;
 s16 z;
@@ -107,7 +107,7 @@ s16 shade;
     gNextPrim = m;
 }
 
-void func_80046E68(s16 *xy, s16 idx, s16 z, u8 *col) {
+void drawSpriteTinted(s16 *xy, s16 idx, s16 z, u8 *col) {
     SPRT *p = gNextPrim;
     SPRT *start = p;
 
@@ -133,7 +133,7 @@ void func_80046E68(s16 *xy, s16 idx, s16 z, u8 *col) {
     gNextPrim = (u8 *)p + 0xC;
 }
 
-void func_80046FE0(box, r, g, b)
+void drawBox(box, r, g, b)
     s16 *box;
     u8 r;
     u8 g;
@@ -189,7 +189,7 @@ void func_80046FE0(box, r, g, b)
 extern s16 D_800B6574;
 extern s16 D_800B6C80;
 
-void func_800471B4(void) {
+void updateAutoZoom(void) {
     Unk8002A35C b;
     Unk8002A35C a;
     Unk801F7548 *p;
@@ -279,7 +279,7 @@ extern void *D_801F9AA4[];
 extern u8 D_800B6588[];
 extern u8 D_800B658C[];
 
-void func_800474F0(SVECTOR *pos, s16 a, s16 b, s16 c, s32 d) {
+void drawLockMarker(SVECTOR *pos, s16 a, s16 b, s16 c, s32 d) {
     SVECTOR v;
     DVECTOR sxy;
     Unk800474F0_T *cam;
@@ -390,7 +390,7 @@ void applyBlast(s16 *box, s16 mode) {
             continue;
         }
         if (gDebugView != 0) {
-            func_80046FE0(box, 0, 0xFF, 0);
+            drawBox(box, 0, 0xFF, 0);
         }
         o->damage = 1;
         o->hit = 2;
@@ -484,7 +484,7 @@ void findTarget(s16 *pt) {
             }
         }
     }
-    p->targetFace = func_8004F238(&gCameraPos, &p->unk10);
+    p->targetFace = findFaceHit(&gCameraPos, &p->unk10);
     if (p->targetFace != 0) {
         p->wallFace = p->targetFace;
         getFaceCenter((Unk8004D4A0 *)p->targetFace, &gTempPos3);
@@ -499,41 +499,41 @@ void findTarget(s16 *pt) {
             q = (Unk80047B48_Q *)p->targets[i]->vals;
             if (p->targets[i]->id == p->targetIds[i]) {
                 if (q == p->target) {
-                    func_80046FE0(&p->targetBoxes[i].x0, 0xFF, 0, 0);
+                    drawBox(&p->targetBoxes[i].x0, 0xFF, 0, 0);
                 } else if (q->hit == 0) {
-                    func_80046FE0(&p->targetBoxes[i].x0, 0, 0, 0);
+                    drawBox(&p->targetBoxes[i].x0, 0, 0, 0);
                 } else if (q->hit == 1) {
-                    func_80046FE0(&p->targetBoxes[i].x0, 0, 0, 200);
+                    drawBox(&p->targetBoxes[i].x0, 0, 0, 200);
                 }
             }
         }
     }
 }
 
-void func_80055298();
+void createPaneShards();
 
-void func_80047E50(s32 *obj) {
+void shatterPane(s32 *obj) {
     s16 i;
     s16 j;
 
-    func_8006576C(obj[0]);
+    playGlassSound(obj[0]);
     for (i = 0; i < 0x1000; i += 0x800) {
         for (j = 0; j < 0x1000; j += 0x400) {
-            func_80055298(obj, i, i + 0x800, j, j + 0x400);
+            createPaneShards(obj, i, i + 0x800, j, j + 0x400);
         }
     }
 }
 
-void func_80056E74(SVECTOR *a, SVECTOR *b, s16 c);
+void createSparks(SVECTOR *a, SVECTOR *b, s16 c);
 
-void func_80047EF8(SVECTOR **v, void *obj) {
-    func_80024914(v[0], v[1], v[2], &gTempPos2);
-    func_80056E74(obj, &gTempPos2, -1);
+void sparkFace(SVECTOR **v, void *obj) {
+    getFaceNormal(v[0], v[1], v[2], &gTempPos2);
+    createSparks(obj, &gTempPos2, -1);
 }
 
-void func_80047F4C(void *arg0) {
+void smokeFace(void *arg0) {
     getFaceCenter(arg0, &gTempPos);
-    func_80033D4C(&gTempPos);
+    createSmokeWisps(&gTempPos);
 }
 
 typedef struct {
@@ -542,26 +542,26 @@ typedef struct {
     u16 unk10;
 } Unk80047F84;
 
-void func_800565F0();
-void func_800577F8();
+void createPuffs();
+void addBulletHole();
 
-void func_80047F84(Unk80047F84 *a, void *obj) {
-    func_80024914(a->v[0], a->v[1], a->v[2], &gTempPos2);
+void hitFaceEffects(Unk80047F84 *a, void *obj) {
+    getFaceNormal(a->v[0], a->v[1], a->v[2], &gTempPos2);
     if ((s16)randRange(2)) {
-        func_80056E74((SVECTOR *)obj, &gTempPos2, 0);
+        createSparks((SVECTOR *)obj, &gTempPos2, 0);
         playHitSound((s16)randRange(2) + 0x3A, obj);
     }
     if ((s16)randRange(2)) {
         playSoundAtPos(0x39, obj);
-        func_80055ED4(obj, &gTempPos2, a->unk10);
+        createChips(obj, &gTempPos2, a->unk10);
     }
     if ((s16)randRange(2)) {
-        func_800565F0(obj);
+        createPuffs(obj);
     }
-    func_800577F8(obj, a);
+    addBulletHole(obj, a);
 }
 
-func_80048064(p, obj)
+breakFace(p, obj)
 Unk80048064 *p;
 void *obj;
 {
@@ -570,29 +570,29 @@ void *obj;
         break;
     case 24:
     case 25:
-        func_80047F4C(p);
+        smokeFace(p);
         break;
     case 26:
-        func_80047EF8(p, obj);
+        sparkFace(p, obj);
         break;
     case 27:
     case 43:
-        func_80047E50(p);
+        shatterPane(p);
         break;
     case 31:
-        func_80047EF8(p, obj);
+        sparkFace(p, obj);
         p->type = (p->type & 0xFF80) + (randRange(2) + 0x20);
         break;
     case 34:
-        func_80047EF8(p, obj);
+        sparkFace(p, obj);
         p->type = (p->type & 0xFF80) + 0x23;
         break;
     case 36:
-        func_80047F4C(p);
+        smokeFace(p);
         p->type = (p->type & 0xFF80) + 0x25;
         break;
     case 38:
-        func_8005E6F4(p);
+        createPlume(p);
         break;
     }
 }
@@ -615,7 +615,7 @@ extern u16 D_800BD640;
 extern Unk8004816C_Cell *D_800BD648;
 extern Unk8004816C_Anim *D_800BD650;
 
-void func_8004816C(void) {
+void resetMapDamage(void) {
     Unk8004816C_Cell *c;
     Unk8004816C_Anim *a;
     s16 n;
@@ -654,10 +654,10 @@ void func_8004816C(void) {
     }
 }
 
-extern s16 D_800B7280;
-void func_80058338();
+extern s16 gTexDamaged;
+void shatterFace();
 
-s16 func_800482BC(u16 a, Unk80047F84 *obj) {
+s16 getDamagedTex(u16 a, Unk80047F84 *obj) {
     s32 low = a & 0x3F;
     s16 r;
     s32 t;
@@ -665,32 +665,32 @@ s16 func_800482BC(u16 a, Unk80047F84 *obj) {
     switch (a >> 6) {
     case 4:
         if (low < 0x20) {
-            D_800B7280 = -1;
+            gTexDamaged = -1;
             return a | 0x20;
         }
         break;
     case 5:
         if (low < 0x20) {
-            D_800B7280 = -1;
+            gTexDamaged = -1;
             return a | 0x20;
         }
         break;
     case 6:
         if (low < 0x20) {
-            D_800B7280 = -1;
+            gTexDamaged = -1;
             return a | 0x20;
         }
         break;
     case 7:
         if (low < 0x20) {
-            D_800B7280 = -1;
-            func_80058338((void *)obj);
+            gTexDamaged = -1;
+            shatterFace((void *)obj);
             return a | 0x20;
         }
         break;
     case 8:
         if (low < 0x10) {
-            D_800B7280 = -1;
+            gTexDamaged = -1;
             r = randRange(3);
             return a + r * 16 + 0x10;
         }
@@ -699,13 +699,13 @@ s16 func_800482BC(u16 a, Unk80047F84 *obj) {
         if (low < 0x30) {
             a += 0x10;
             if ((a & 0x30) == 0x30) {
-                D_800B7280 = -1;
+                gTexDamaged = -1;
                 goto done;
             }
         }
         break;
     }
-    D_800B7280 = 0;
+    gTexDamaged = 0;
 done:
     return a;
 }
@@ -721,11 +721,11 @@ INCLUDE_RODATA("asm/dh2/nonmatchings/game_46C30", D_800884B8);
 
 INCLUDE_RODATA("asm/dh2/nonmatchings/game_46C30", D_800884C8);
 
-extern s16 D_800B7280;
+extern s16 gTexDamaged;
 
-s16 func_800482BC(u16 a, Unk80047F84 *obj);
+s16 getDamagedTex(u16 a, Unk80047F84 *obj);
 
-void func_80048414(Unk80047F84 *o) {
+void shootFace(Unk80047F84 *o) {
     SVECTOR v;
     Unk801F7548 *s;
     s32 k;
@@ -744,11 +744,11 @@ void func_80048414(Unk80047F84 *o) {
     v.vx = gCameraPos.vx + ((v.vx * k) >> 12);
     v.vy = gCameraPos.vy + ((v.vy * k) >> 12);
     v.vz = gCameraPos.vz + ((v.vz * k) >> 12);
-    t = func_800482BC(o->unk10 / 60U, o) * 60;
-    if (D_800B7280 != 0) {
-        func_80048064(o, &v);
+    t = getDamagedTex(o->unk10 / 60U, o) * 60;
+    if (gTexDamaged != 0) {
+        breakFace(o, &v);
     }
-    func_80047F84(o, &v);
+    hitFaceEffects(o, &v);
     o->unk10 = t;
 }
 
@@ -771,7 +771,7 @@ typedef struct {
     s16 unk2A;
 } Unk80048584;
 
-void func_80048584(Unk80048584 *o) {
+void fireProjectile(Unk80048584 *o) {
     SVECTOR a;
     SVECTOR b;
     SVECTOR rot;
@@ -818,19 +818,19 @@ void func_80048584(Unk80048584 *o) {
     lookAtAngles((Unk8002A35C *)&b, (Unk8002A35C *)&a, (Unk8002A35C *)&rot);
     if (o->unk24 == 4) {
         if (o->unk2A == 3) {
-            func_800618D0(&a, &rot, t->targetTask, t->targetFace, d);
+            createExplosiveShot(&a, &rot, t->targetTask, t->targetFace, d);
         } else {
-            func_800621F0((Unk8002A35C *)&b);
+            createShotgunBlast((Unk8002A35C *)&b);
         }
         return;
     }
     switch (o->unk2A) {
     case 1:
         transformPointZYX(&rot, &v, (SVECTOR *)&gZeroVec, &vel);
-        func_80060AEC(&a, &vel, t->targetTask, t->targetFace, d, -1, 0);
+        createBullet(&a, &vel, t->targetTask, t->targetFace, d, -1, 0);
         break;
     case 3:
-        func_800618D0(&a, &rot, t->targetTask, t->targetFace, d);
+        createExplosiveShot(&a, &rot, t->targetTask, t->targetFace, d);
         break;
     }
 }
@@ -880,8 +880,8 @@ typedef struct {
     s16 fireMode;
 } Unk80048880;
 
-s32 func_8004EB78(Unk8004EB78 *o);
-void func_80057AB0();
+s32 isModelHit(Unk8004EB78 *o);
+void addBloodSplat();
 
 void shootTarget(Unk80048880 *o) {
     SVECTOR unused[5];
@@ -895,12 +895,12 @@ void shootTarget(Unk80048880 *o) {
     }
     t = (Unk80048880_T *)gTaskPtrs[2]->vals;
     if (o->fireMode != 0 || o->weapon == 4) {
-        func_80048584(o);
+        fireProjectile(o);
         return;
     }
     if (t->target != NULL) {
         if (t->target->isModel != 0) {
-            if ((s16)func_8004EB78((Unk8004EB78 *)t->target)) {
+            if ((s16)isModelHit((Unk8004EB78 *)t->target)) {
                 playHitSound((s16)randRange(2) + 0x3A, t->target);
                 t->target->hit = 2;
                 t->target->damage = o->damage;
@@ -925,11 +925,11 @@ void shootTarget(Unk80048880 *o) {
             gTempPos.vx = gCameraPos.vx + ((gTempPos.vx * len) >> 12);
             gTempPos.vy = gCameraPos.vy + ((gTempPos.vy * len) >> 12);
             gTempPos.vz = gCameraPos.vz + ((gTempPos.vz * len) >> 12);
-            func_80024914(t->targetFace->v[0], t->targetFace->v[1], t->targetFace->v[2], &gTempPos2);
-            func_80057AB0(&gTempPos, t->targetFace);
+            getFaceNormal(t->targetFace->v[0], t->targetFace->v[1], t->targetFace->v[2], &gTempPos2);
+            addBloodSplat(&gTempPos, t->targetFace);
         }
     } else if (t->targetFace != NULL) {
-        func_80048414(t->targetFace);
+        shootFace(t->targetFace);
     }
 }
 
@@ -970,7 +970,7 @@ s16 id; {
     box[3] = box[1] + dy;
     addBlast(box, id);
     if (gDebugView) {
-        func_80046FE0(box, 0xFF, 0xFF, 0xFF);
+        drawBox(box, 0xFF, 0xFF, 0xFF);
     }
 }
 
@@ -1124,7 +1124,7 @@ void addTarget(void) {
     p->screenZ = v.vz;
 }
 
-void func_800492A8(s16 *pos, s16 idx, s16 size) {
+void drawSpriteCentered(s16 *pos, s16 idx, s16 size) {
     POLY_FT4 *p;
     u16 *tex;
 
@@ -1148,7 +1148,7 @@ void func_800492A8(s16 *pos, s16 idx, s16 size) {
     }
 }
 
-void func_800493CC(s16 *pos, s16 idx, s16 size) {
+void drawSpriteCenteredSemi(s16 *pos, s16 idx, s16 size) {
     POLY_FT4 *p = gNextPrim;
     POLY_FT4 *prim = p;
     u16 *tex;
@@ -1344,7 +1344,7 @@ typedef struct {
 
 extern Unk80097032 D_80097032[];
 
-void func_80049BBC(s16 id) {
+void playShotSound(s16 id) {
     if (id == 2) {
         gSoundReq.pan = 0xDAC;
         gSoundReq.pitch = randRange(50) + 0x3A2;
@@ -1356,7 +1356,7 @@ void func_80049BBC(s16 id) {
         playSoundStereo(0x3E);
         gTaskArgs[0] = 0x29;
         gTaskArgs[1] = 0x1A;
-        createPlainTask(func_800655BC, 0);
+        createPlainTask(delayedSoundTask, 0);
     } else {
         playSoundStereo(D_80097032[id].unk0);
     }
@@ -1367,7 +1367,7 @@ typedef struct {
     s16 unk2C;
 } Unk80049C9C;
 
-void func_80049C9C(Unk80049C9C *p) {
+void playReloadSound(Unk80049C9C *p) {
     if (p->unk2C == 2) {
         gSoundReq.pan = 0xDAC;
         gSoundReq.pitch = randRange(50) + 0x3A2;
@@ -1385,7 +1385,7 @@ typedef struct {
     s16 unk24;
 } Unk80049D50;
 
-void func_80049D50(Unk80049D50 *p) {
+void playEmptySound(Unk80049D50 *p) {
     if (p->unk24 == 2) {
         gSoundReq.pan = 0xDAC;
         gSoundReq.pitch = randRange(50) + 0x3A2;
@@ -1508,7 +1508,7 @@ s16 fireWeapon(s16 hit, Unk80049E04_Src *o) {
     if (o->slotState == 2) {
         if (o->unk6 != 0) {
             shootTarget(o);
-            func_80049BBC(o->weapon);
+            playShotSound(o->weapon);
             p->fireDelay += D_80097034[o->weapon].unk0;
             D_800B6C20 = -1;
             ejectShell(o, o->unk6 & 1);
@@ -1518,7 +1518,7 @@ s16 fireWeapon(s16 hit, Unk80049E04_Src *o) {
         if (p->reloadZoom == 0) {
             p->reloadZoom = 0x800;
         }
-        func_80049D50((Unk80049D50 *)o);
+        playEmptySound((Unk80049D50 *)o);
         o->unk2 = 0xFF;
         o->reloads++;
         return 0;
@@ -1708,7 +1708,7 @@ typedef struct {
 
 extern Unk8009701C D_8009701C[];
 
-void func_8004A8EC(Unk8005A018 *p) {
+void reloadWeapon(Unk8005A018 *p) {
     s32 t;
     s16 e;
 
@@ -1768,7 +1768,7 @@ extern volatile s32 D_800B725C;
 extern s16 gCurWeapon;
 extern s16 gFireMode;
 
-void func_8004AA38(Unk8004AA38 *o, s16 a) {
+void updateWeaponSlot(Unk8004AA38 *o, s16 a) {
     Unk8004AA38_Player *p = (Unk8004AA38_Player *)gCurTask->vals;
     s16 btn = 0;
 
@@ -1799,7 +1799,7 @@ void func_8004AA38(Unk8004AA38 *o, s16 a) {
             }
             o->unk24 = o->unk2C;
             o->unk2A = o->unk2E;
-            func_8004A8EC((void *)o);
+            reloadWeapon((void *)o);
             if (o->unk20 == 1) {
                 o->unk20 = 3;
             }
@@ -1842,7 +1842,7 @@ void func_8004AA38(Unk8004AA38 *o, s16 a) {
             o->unk1E = 1;
             o->unk1C = 0;
             o->unk22 = -1;
-            func_80049C9C((void *)o);
+            playReloadSound((void *)o);
         }
     } else if (o->unk6 == 0 && o->unk1E == 2) {
         if (a == 1) {
@@ -1880,7 +1880,7 @@ typedef struct {
     u16 clut;
 } Unk8004AE48;
 
-void func_8004AE48(void) {
+void heartShatterTask(void) {
     s16 i;
     Unk8004AE48 *s = (Unk8004AE48 *)gCurTask->vals;
     s32 done = 0xFF;
@@ -1980,7 +1980,7 @@ void loseHeart(void) {
             if (--gHealth == 0 && p->hurt == 1) {
                 gTaskArgs[0] = 2;
                 gTaskArgs[1] = 60;
-                createPlainTask(func_80065564, 0);
+                createPlainTask(delayedSpeechTask, 0);
             }
             func_8004AE3C(n * 33 + 28, y, ang);
             func_8004AE3C(n * 33 + 28, y, ang);
@@ -1994,8 +1994,8 @@ void loseHeart(void) {
         }
     } else {
         if (gOptions->unk2 == 0 && gOptions->unk0 == 0) {
-            func_8006F110(0x20);
-            func_8006F110(-0x20);
+            startDeathEffect(0x20);
+            startDeathEffect(-0x20);
             D_801F780A = 0;
             D_801F783A = 0;
             gGrenades = 0;
@@ -2008,7 +2008,7 @@ void loseHeart(void) {
 
 extern s16 gTextOt;
 
-void func_8004B348(s16 a, s16 b) {
+void drawAmmoIcons(s16 a, s16 b) {
     Unk801F7548 *p = (Unk801F7548 *)gTaskPtrs[2]->vals;
     s16 xy[2];
 
@@ -2152,7 +2152,7 @@ void checkSecondaryFire(void) {
     }
 }
 
-void func_8004B990(void) {
+void drawHearts(void) {
     Unk801F7548 *p = (Unk801F7548 *)gCurTask->vals;
     DVECTOR pos;
     s16 y;
@@ -2168,7 +2168,7 @@ void func_8004B990(void) {
             if (p->heartOn[i] != 0) {
                 pos.vx = i * 33 + 28;
                 pos.vy = y;
-                func_80046C30(&pos, (s16)(p->heartOn[i] + D_80096F78[p->heartAngle[i]] - 1), 4, 0x80);
+                drawSprite(&pos, (s16)(p->heartOn[i] + D_80096F78[p->heartAngle[i]] - 1), 4, 0x80);
             }
         }
     }
@@ -2246,7 +2246,7 @@ typedef struct {
     s16 unkAA;
 } Unk8004BD7C_T;
 
-void func_8004BD7C(Unk8004BD7C *q) {
+void updateAim(Unk8004BD7C *q) {
     SVECTOR a;
     SVECTOR b;
     SVECTOR mid;
@@ -2328,7 +2328,7 @@ void func_8004BD7C(Unk8004BD7C *q) {
     }
 }
 
-void func_8004C16C(void) {
+void shotMarkTask(void) {
     LINE_F2 *line;
     LINE_F2 *start;
     POLY_FT4 *prim;
@@ -2395,7 +2395,7 @@ void func_8004C16C(void) {
 extern s16 D_800B71E0;
 extern s16 D_801F6C60[2];
 
-void func_8004C16C(void);
+void shotMarkTask(void);
 
 void updateGunTrigger(s16 hit, s16 i, s16 reset) {
     Unk801F7548 *p = (Unk801F7548 *)gTaskPtrs[2]->vals;
@@ -2423,7 +2423,7 @@ void updateGunTrigger(s16 hit, s16 i, s16 reset) {
         gTaskArgs[2] = 0;
         gTaskArgs[0] = D_801F6C60[0];
         gTaskArgs[1] = D_801F6C60[1];
-        createPlainTask(func_8004C16C, 4);
+        createPlainTask(shotMarkTask, 4);
     }
     D_800B71E0 = 0;
     p->unk3AE[i] = 0;
@@ -2495,12 +2495,12 @@ extern s16 D_800B7390;
 extern s16 D_800B641A;
 extern s16 D_800B6418;
 extern volatile s32 gPadMapped[];
-void func_800471B4(void);
+void updateAutoZoom(void);
 void scoreTask(void);
-void func_8006C1B4(void);
+void createRipple(void);
 void drawBackdrop(void);
 void drawWeaponHud();
-void func_8004AA38();
+void updateWeaponSlot();
 
 void playerTask(void) {
     Unk8004C5C4 *p = (Unk8004C5C4 *)gCurTask->vals;
@@ -2519,15 +2519,15 @@ void playerTask(void) {
     }
     if (gPadTypes == 2) {
         if (gMaskMouseLeft & gPadPressed[0]) {
-            func_80046C30(D_800B65D8, 0, 1, 0xFE);
+            drawSprite(D_800B65D8, 0, 1, 0xFE);
         } else {
-            func_80046C30(D_800B65D8, 0, 1, 0x80);
+            drawSprite(D_800B65D8, 0, 1, 0x80);
         }
     } else if (gPadTypes == 4) {
         if (gMaskGunTrigger & gPadPressed[0]) {
-            func_80046C30(D_800B65D8, 0x3B, 1, 0xFE);
+            drawSprite(D_800B65D8, 0x3B, 1, 0xFE);
         } else {
-            func_80046C30(D_800B65D8, 0x3B, 1, 0x80);
+            drawSprite(D_800B65D8, 0x3B, 1, 0x80);
         }
     }
     checkSecondaryFire();
@@ -2549,7 +2549,7 @@ void playerTask(void) {
             }
         } while (i--);
     }
-    func_800471B4();
+    updateAutoZoom();
     gProjDist = p->projDist;
     scoreTask();
     if (gDebugView != 0) {
@@ -2567,7 +2567,7 @@ void playerTask(void) {
             if (p->hurt == 0) {
                 p->messageTimer = 0xF0;
                 p->unk38C = 0;
-                func_8006C1B4();
+                createRipple();
             }
         } else {
             p->hurt = 0;
@@ -2645,11 +2645,11 @@ void playerTask(void) {
                 }
                 break;
             }
-            func_8004AA38(&gWeaponSlots[i], i);
+            updateWeaponSlot(&gWeaponSlots[i], i);
         }
     } while (i--);
-    func_80054C68();
-    func_8004BD7C((Unk8004BD7C *)p);
+    spawnActors();
+    updateAim((Unk8004BD7C *)p);
     transformPointZYX(&p->unk8, &D_800B65D0, &gZeroVec, &p->aimDir);
     transformPointZYX(&gCameraRot, &D_800B65D0, &gCameraPos, &gTempPos);
     projectPoint(&gTempPos, &p->unk398);
@@ -2659,20 +2659,20 @@ void playerTask(void) {
     p->unk250 += p->unk256;
     p->unk24E += p->unk254;
     p->unk252 += p->unk258;
-    p->unk256 = func_80032EEC(p->unk256, p->unk250, 2);
-    p->unk254 = func_80032EEC(p->unk254, p->unk24E, 2);
-    p->unk258 = func_80032EEC(p->unk258, p->unk252, 2);
+    p->unk256 = stepBack(p->unk256, p->unk250, 2);
+    p->unk254 = stepBack(p->unk254, p->unk24E, 2);
+    p->unk258 = stepBack(p->unk258, p->unk252, 2);
     p->unk24E = stepTowards(p->unk24E, 0, 5);
     p->unk250 = stepTowards(p->unk250, 0, 6);
     p->unk252 = stepTowards(p->unk252, 0, 6);
     updateViewMatrix();
     SetGeomScreen(p->projDist);
     drawCrosshair();
-    func_8004B990();
+    drawHearts();
     if (gDebugView == 0) {
-        func_8004B348(gGrenades, gRockets);
+        drawAmmoIcons(gGrenades, gRockets);
     }
-    func_8001EB8C();
+    saveCamera();
     if (D_800B7390 != 0) {
         drawBackdrop();
     }
@@ -2701,7 +2701,7 @@ typedef struct {
     s16 unk2CA;
 } Unk8004D00C;
 
-void func_8004D00C(void) {
+void demoTask(void) {
     Unk8004D00C_Src *s = (Unk8004D00C_Src *)gTaskPtrs[1]->vals;
     SVECTOR unused;
     Unk8004D00C *p = (Unk8004D00C *)gCurTask->vals;
@@ -2712,10 +2712,10 @@ void func_8004D00C(void) {
     gCameraPos.vx = s->b.x;
     gCameraPos.vy = s->b.y;
     gCameraPos.vz = s->b.z;
-    func_80054C68();
+    spawnActors();
     updateViewMatrix();
     SetGeomScreen(p->unk34);
-    func_8001EB8C();
+    saveCamera();
     if (gFrameCount & 0x100) {
         drawText(0x100, 0x78, getText(D_80093874), 3000, 0x5E8, D_800B63EC, gColorDarkRed);
     } else {
@@ -2725,7 +2725,7 @@ void func_8004D00C(void) {
     if (gFrameCount & 0x10) {
         drawText(0x100, 0xD3, getText(D_80093888), 0x400, 0x200, gColorRed, gColorWhite);
     }
-    if ((s16)func_800622D4() || func_80046658()) {
+    if ((s16)isFirePressed() || isAnyPressed()) {
         gGameMode = 2;
         gSaveData->attractMode = 0;
         removeCurrentTask();
@@ -2740,7 +2740,7 @@ void func_8004D00C(void) {
 extern s16 gCurWeapon;
 extern s16 gFireMode;
 
-void func_8004D264(void) {
+void resetWeapons(void) {
     gCurWeapon = 1;
     gFireMode = 0;
     gWeaponSlots[0].fireMode = 0;
@@ -2751,8 +2751,8 @@ void func_8004D264(void) {
     gWeaponSlots[0].nextWeapon = 1;
     gWeaponSlots[1].unk2E = 0;
     gWeaponSlots[1].nextWeapon = 1;
-    func_8004A8EC(&gWeaponSlots[0]);
-    func_8004A8EC(&gWeaponSlots[1]);
+    reloadWeapon(&gWeaponSlots[0]);
+    reloadWeapon(&gWeaponSlots[1]);
     gWeaponSlots[1].unk22 = 0;
     gWeaponSlots[0].unk20 = 0;
     gWeaponSlots[1].unk20 = 1;
@@ -2836,9 +2836,9 @@ extern s16 D_800B7390;
 extern s16 D_800B7080;
 extern u8 D_80096F88[];
 
-void func_80057220(void);
-void func_80057660(void);
-void func_8002225C(void);
+void bulletHolesInitTask(void);
+void bloodSplatsInitTask(void);
+void cameraInitTask(void);
 void playerTask(void);
 
 void initPlayer(void) {
@@ -2847,11 +2847,11 @@ void initPlayer(void) {
     s16 x;
     s16 y;
 
-    D_800B7188 = 0;
-    gTaskPtrs[3] = (struct Task *)createTask(func_80057220, 3, 0x3C2);
-    gTaskPtrs[5] = (struct Task *)createTask(func_80057660, 3, 0x3C2);
-    gTaskPtrs[1] = (struct Task *)createTask(func_8002225C, 3, 0x194);
-    gTaskPtrs[22] = (struct Task *)createTask(func_80070C08, 3, 0x100);
+    gBonusTextShown = 0;
+    gTaskPtrs[3] = (struct Task *)createTask(bulletHolesInitTask, 3, 0x3C2);
+    gTaskPtrs[5] = (struct Task *)createTask(bloodSplatsInitTask, 3, 0x3C2);
+    gTaskPtrs[1] = (struct Task *)createTask(cameraInitTask, 3, 0x194);
+    gTaskPtrs[22] = (struct Task *)createTask(threatInitTask, 3, 0x100);
     runTask(gTaskPtrs[22]);
     runTask(gTaskPtrs[3]);
     runTask(gTaskPtrs[5]);
@@ -2864,7 +2864,7 @@ void initPlayer(void) {
     D_800B6C58 = randRange(2) + 1;
     D_800B7428 = 1;
     D_800B71A0 = 0;
-    func_8003DE20();
+    playLevelMusic();
     i = 19;
     do {
         gScriptFlags[i] = 0;
@@ -2935,7 +2935,7 @@ void initPlayer(void) {
     do {
         gSpawns[i].unk18 = 0;
     } while (i--);
-    func_8004816C();
+    resetMapDamage();
     if (D_80096F88[gLoadedLevel] != 0) {
         createTask(motesInitTask, 3, 0x10A);
     }
@@ -2956,10 +2956,10 @@ void initPlayer(void) {
         if (gCurTask->func == gDeadTaskFunc) {
             TRAP();
         } else {
-            gCurTask->func = func_8004D00C;
+            gCurTask->func = demoTask;
         }
     } else {
-        func_8006E960();
+        showLevelTitle();
         if (gCurTask->func == gDeadTaskFunc) {
             TRAP();
         } else {
@@ -3018,7 +3018,7 @@ void bloodPoolTask(void) {
         if (prim->x0 >= -0x3C && prim->x0 <= 0x190) {
             ReadSZfifo4(&gSz0, &gSz1, &gSz2, &gSz3);
             gOtz = ((gSz0 + gSz1 + gSz2 + gSz3) >> 4) - 0x40;
-            if ((s16)func_80024664(0x100) == 0) {
+            if ((s16)checkDepth(0x100) == 0) {
                 *(u32 *)&prim->u0 = *(u32 *)&gTexInfo[6].u0;
                 *(u32 *)&prim->u1 = ((TexWords *)gTexInfo)[6].uv1;
                 *(u16 *)&prim->u2 = ((TexWords *)gTexInfo)[6].uv2;
@@ -3204,7 +3204,7 @@ void bloodSprayTask(void) {
         i = d->count;
         while (i-- != 0) {
             gOtz = RotTransPers(&d->p[i], (s32 *)sxy, &gGteP, &gGteFlag);
-            if ((s16)func_80024664(0x100) == 0) {
+            if ((s16)checkDepth(0x100) == 0) {
                 d->p[i].vx += d->vel[i].vx;
                 d->p[i].vy += d->vel[i].vy;
                 d->p[i].vz += d->vel[i].vz;
@@ -3247,7 +3247,7 @@ void bloodSprayTask(void) {
     removeCurrentTask();
 }
 
-s32 func_8004E3E4(SVECTOR *a, SVECTOR *p, SVECTOR *b, VECTOR *q, VECTOR *r) {
+s32 intersectPlane(SVECTOR *a, SVECTOR *p, SVECTOR *b, VECTOR *q, VECTOR *r) {
     s32 qpx = q->vx - p->vx;
     s32 qpy = q->vy - p->vy;
     s32 qpz = q->vz - p->vz;
@@ -3283,14 +3283,14 @@ s32 func_8004E3E4(SVECTOR *a, SVECTOR *p, SVECTOR *b, VECTOR *q, VECTOR *r) {
     return (num << 12) / den;
 }
 
-s16 func_8004E6D8(SVECTOR *a, SVECTOR *b, SVECTOR *c) {
+s16 isLeftOf(SVECTOR *a, SVECTOR *b, SVECTOR *c) {
     s32 bx = b->vx;
     s32 by = b->vy;
 
     return (by - a->vy) * (c->vx - bx) > (bx - a->vx) * (c->vy - by);
 }
 
-void func_8004E720(SVECTOR *a, SVECTOR *b, SVECTOR *c, DVECTOR *out0, DVECTOR *out1, DVECTOR *out2, DVECTOR *out3) {
+void projectBillboard(SVECTOR *a, SVECTOR *b, SVECTOR *c, DVECTOR *out0, DVECTOR *out1, DVECTOR *out2, DVECTOR *out3) {
     SVECTOR p0;
     SVECTOR p1;
     VECTOR va;
@@ -3343,9 +3343,9 @@ void func_8004E720(SVECTOR *a, SVECTOR *b, SVECTOR *c, DVECTOR *out0, DVECTOR *o
 extern SVECTOR D_801F6C8C[4];
 extern u16 D_800B6D20;
 
-s16 func_8004ED08(void *a, SVECTOR *pos, SVECTOR *b, s32 c);
+s16 findBillboardHit(void *a, SVECTOR *pos, SVECTOR *b, s32 c);
 
-s32 func_8004EB78(Unk8004EB78 *o) {
+s32 isModelHit(Unk8004EB78 *o) {
     Unk801F7548 *self;
     SVECTOR *tri[4];
     SVECTOR unused;
@@ -3359,7 +3359,7 @@ s32 func_8004EB78(Unk8004EB78 *o) {
     gTempPos.vx = o->x + o->dx;
     gTempPos.vy = o->y + o->dy;
     gTempPos.vz = o->z + o->dz;
-    if (func_8004ED08((u8 *)&self->unk378, &gTempPos, &o->unk34, o->unk3C)) {
+    if (findBillboardHit((u8 *)&self->unk378, &gTempPos, &o->unk34, o->unk3C)) {
         tri[0] = &D_801F6C8C[0];
         tri[1] = &D_801F6C8C[1];
         tri[2] = &D_801F6C8C[2];
@@ -3371,9 +3371,9 @@ s32 func_8004EB78(Unk8004EB78 *o) {
         v.vx = gCameraPos.vx + ((v.vx * 0x800) >> 12);
         v.vy = gCameraPos.vy + ((v.vy * 0x800) >> 12);
         v.vz = gCameraPos.vz + ((v.vz * 0x800) >> 12);
-        func_80024914(&D_801F6C8C[0], &D_801F6C8C[1], &D_801F6C8C[2], &n);
-        func_80056E74(&v, &n, 0);
-        func_80055ED4(&v, &n, D_800B6D20);
+        getFaceNormal(&D_801F6C8C[0], &D_801F6C8C[1], &D_801F6C8C[2], &n);
+        createSparks(&v, &n, 0);
+        createChips(&v, &n, D_800B6D20);
         return -1;
     }
     return 0;
@@ -3392,7 +3392,7 @@ typedef struct {
     Unk8004ED08_Face faces[1];
 } Unk8004ED08_Model;
 
-s16 func_8004ED08(from, pos, rot, id)
+s16 findBillboardHit(from, pos, rot, id)
 void *from;
 SVECTOR *pos;
 SVECTOR *rot;
@@ -3436,8 +3436,8 @@ s16 id;
         if (f->v[3] != (SVECTOR *)-1) {
             RotTransPers4(f->v[0], f->v[1], f->v[2], f->v[3], (s32 *)&p[0], (s32 *)&p[1], (s32 *)&p[2], (s32 *)&p[3], &gGteP, &gGteFlag);
             if (!(gGteFlag & -0x2000)) {
-                side = func_8004E6D8(from, (SVECTOR *)&p[0], (SVECTOR *)&p[1]);
-                if (side == func_8004E6D8(from, (SVECTOR *)&p[1], (SVECTOR *)&p[2]) && side == func_8004E6D8(from, (SVECTOR *)&p[2], (SVECTOR *)&p[3]) && side == func_8004E6D8(from, (SVECTOR *)&p[3], (SVECTOR *)&p[0])) {
+                side = isLeftOf(from, (SVECTOR *)&p[0], (SVECTOR *)&p[1]);
+                if (side == isLeftOf(from, (SVECTOR *)&p[1], (SVECTOR *)&p[2]) && side == isLeftOf(from, (SVECTOR *)&p[2], (SVECTOR *)&p[3]) && side == isLeftOf(from, (SVECTOR *)&p[3], (SVECTOR *)&p[0])) {
                     RotTransSV(f->v[0], &gTempPos, &gGteFlag);
                     dist = distance3D(&gTempPos, &gCameraPos);
                     if (dist < best) {
@@ -3449,8 +3449,8 @@ s16 id;
         } else {
             gOtz = RotTransPers3(f->v[0], f->v[1], f->v[2], (s32 *)&p[0], (s32 *)&p[1], (s32 *)&p[2], &gGteP, &gGteFlag);
             if (!(gGteFlag & -0x2000)) {
-                side = func_8004E6D8(from, (SVECTOR *)&p[0], (SVECTOR *)&p[1]);
-                if (side == func_8004E6D8(from, (SVECTOR *)&p[1], (SVECTOR *)&p[2]) && side == func_8004E6D8(from, (SVECTOR *)&p[2], (SVECTOR *)&p[0])) {
+                side = isLeftOf(from, (SVECTOR *)&p[0], (SVECTOR *)&p[1]);
+                if (side == isLeftOf(from, (SVECTOR *)&p[1], (SVECTOR *)&p[2]) && side == isLeftOf(from, (SVECTOR *)&p[2], (SVECTOR *)&p[0])) {
                     RotTransSV(f->v[0], &gTempPos, &gGteFlag);
                     dist = distance3D(&gTempPos, &gCameraPos);
                     if (dist < best) {
@@ -3506,7 +3506,7 @@ extern u16 gMapOriginX;
 extern u16 gMapOriginZ;
 extern DVECTOR D_80096F90[];
 
-s32 func_8004F238(SVECTOR *from, VECTOR *to) {
+s32 findFaceHit(SVECTOR *from, VECTOR *to) {
     SVECTOR c;
     DVECTOR p[4];
     VECTOR pos;
@@ -3563,13 +3563,13 @@ s32 func_8004F238(SVECTOR *from, VECTOR *to) {
                             }
                             if (f->v[3] != (SVECTOR *)-1) {
                                 if (code == 11) {
-                                    func_8004E720(f->v[0], f->v[1], f->v[3], &p[0], &p[1], &p[2], &p[3]);
+                                    projectBillboard(f->v[0], f->v[1], f->v[3], &p[0], &p[1], &p[2], &p[3]);
                                 } else {
                                     RotTransPers4(f->v[0], f->v[1], f->v[2], f->v[3], (s32 *)&p[0], (s32 *)&p[1], (s32 *)&p[2], (s32 *)&p[3], &gGteP, &gGteFlag);
                                 }
                                 if (!(gGteFlag & -0x2000)) {
-                                    side = func_8004E6D8((SVECTOR *)w->pad18, (SVECTOR *)&p[0], (SVECTOR *)&p[1]);
-                                    if (side == func_8004E6D8((SVECTOR *)w->pad18, (SVECTOR *)&p[1], (SVECTOR *)&p[2]) && side == func_8004E6D8((SVECTOR *)w->pad18, (SVECTOR *)&p[2], (SVECTOR *)&p[3]) && side == func_8004E6D8((SVECTOR *)w->pad18, (SVECTOR *)&p[3], (SVECTOR *)&p[0])) {
+                                    side = isLeftOf((SVECTOR *)w->pad18, (SVECTOR *)&p[0], (SVECTOR *)&p[1]);
+                                    if (side == isLeftOf((SVECTOR *)w->pad18, (SVECTOR *)&p[1], (SVECTOR *)&p[2]) && side == isLeftOf((SVECTOR *)w->pad18, (SVECTOR *)&p[2], (SVECTOR *)&p[3]) && side == isLeftOf((SVECTOR *)w->pad18, (SVECTOR *)&p[3], (SVECTOR *)&p[0])) {
                                         getFaceCenter((Unk8004D4A0 *)f, &c);
                                         dist = distance3D(from, &c);
                                         if (dist < best) {
@@ -3581,8 +3581,8 @@ s32 func_8004F238(SVECTOR *from, VECTOR *to) {
                             } else {
                                 RotTransPers3(f->v[0], f->v[1], f->v[2], (s32 *)&p[0], (s32 *)&p[1], (s32 *)&p[2], &gGteP, &gGteFlag);
                                 if (!(gGteFlag & -0x2000)) {
-                                    side = func_8004E6D8((SVECTOR *)w->pad18, (SVECTOR *)&p[0], (SVECTOR *)&p[1]);
-                                    if (side == func_8004E6D8((SVECTOR *)w->pad18, (SVECTOR *)&p[1], (SVECTOR *)&p[2]) && side == func_8004E6D8((SVECTOR *)w->pad18, (SVECTOR *)&p[2], (SVECTOR *)&p[0])) {
+                                    side = isLeftOf((SVECTOR *)w->pad18, (SVECTOR *)&p[0], (SVECTOR *)&p[1]);
+                                    if (side == isLeftOf((SVECTOR *)w->pad18, (SVECTOR *)&p[1], (SVECTOR *)&p[2]) && side == isLeftOf((SVECTOR *)w->pad18, (SVECTOR *)&p[2], (SVECTOR *)&p[0])) {
                                         getFaceCenter((Unk8004D4A0 *)f, &c);
                                         dist = distance3D(from, &c);
                                         if (dist < best) {
@@ -3634,7 +3634,7 @@ typedef struct {
     u16 unk1C6;
 } Unk8004F734;
 
-void func_8004F734(Unk8004F734 *p) {
+void playDeathSound(Unk8004F734 *p) {
     s16 r;
 
     if (p->unk1C6 == 0x9240) {
@@ -3671,7 +3671,7 @@ void func_8004F844(SVECTOR *base, SVECTOR *rot) {
     SVECTOR unused;
 
     transformPointYZX(rot, &v, base, &out);
-    func_8001F90C(D_801F9A94, &out, rot, 0);
+    drawModel(D_801F9A94, &out, rot, 0);
 }
 
 typedef struct {
@@ -3705,7 +3705,7 @@ typedef struct {
     s32 unk40;
 } Unk8004F9B4;
 
-void func_8004F9B4(void) {
+void crashedTextInitTask(void) {
     struct Task *t = gCurTask;
 
     ((Unk8004F9B4 *)t->vals)->unk40 = 300;
@@ -3839,7 +3839,7 @@ typedef struct {
     s16 unk246;
 } Unk8004FC84;
 
-void func_8004FC84(Unk8004FC84 *p) {
+void enemyShotImpact(Unk8004FC84 *p) {
     s16 k = p->unk246;
     s16 a = k * 85;
     s16 b;
@@ -3866,10 +3866,10 @@ void func_8004FC84(Unk8004FC84 *p) {
         v.vz = r;
         q = (SVECTOR **)findFloorFace(&v);
         if (q != NULL) {
-            func_80024914(q[0], q[1], q[2], &gTempPos2);
-            func_80056E74(&v, &gTempPos2, 0);
-            func_800565F0(&v);
-            func_800577F8(&v, q);
+            getFaceNormal(q[0], q[1], q[2], &gTempPos2);
+            createSparks(&v, &gTempPos2, 0);
+            createPuffs(&v);
+            addBulletHole(&v, q);
             playSoundAtPos(0x2D, p);
             playHitSound((s16)randRange(2) + 0x3A, p);
         }
@@ -4001,9 +4001,9 @@ typedef struct {
     u8 pad16[0xA];
 } Unk80095F78;
 
-extern Unk800969C0 D_800969C0[];
-extern Unk80096728 D_80096728[];
-extern Unk80095F78 D_80095F78[];
+extern Unk800969C0 gPathSpeeds[];
+extern Unk80096728 gSpinKinds[];
+extern Unk80095F78 gMoveKinds[];
 extern s32 D_80094BB0[];
 extern s16 D_800B6F98;
 typedef struct {
@@ -4111,27 +4111,27 @@ s16 runRouteOp(Unk80051048_Obj *o, s16 a, s16 b) {
         k = b - 1;
         switch (k) {
         case 0:
-            func_80060130((SVECTOR *)o);
-            func_800532A4(o);
+            ejectActorShell((SVECTOR *)o);
+            actorHitPlayer(o);
             break;
         case 1:
-            func_80052CD8(o);
+            actorThrowGrenade(o);
             break;
         case 2:
             if (o->isPerson != 0) {
-                func_80060130((SVECTOR *)o);
+                ejectActorShell((SVECTOR *)o);
             }
-            func_80053014(o);
+            actorShoot(o);
             break;
         case 3:
-            func_80060130((SVECTOR *)o);
-            func_8004FC84(o);
+            ejectActorShell((SVECTOR *)o);
+            enemyShotImpact(o);
             break;
         case 4:
-            func_80052E50(o);
+            actorFireRocket(o);
             break;
         case 5:
-            func_80052D94(o);
+            actorFireMissile(o);
             break;
         }
         o->step++;
@@ -4195,22 +4195,22 @@ s16 runRouteOp(Unk80051048_Obj *o, s16 a, s16 b) {
         ret = -1;
         break;
     case 0x23:
-        func_8003D51C(b - 1);
+        showBonusText(b - 1);
         o->step++;
         ret = -1;
         break;
     case 0xC:
-        func_8002090C(o->unk68, &o->pathOfs);
-        func_80031C00((Unk80031C00 *)o);
+        initPathFollow(o->unk68, &o->pathOfs);
+        getModelBox((Unk80031C00 *)o);
         o->timer = 0;
-        o->pathSpeed = D_800969C0[b - 1].unk10;
+        o->pathSpeed = gPathSpeeds[b - 1].unk10;
         break;
     case 0x22:
         o->pathTurn = (s16)((o->rot.vy - gCameraPaths[o->pathId].unk80[0].vy) << 4) >> 4;
         o->isPerson = 0xFF;
-        func_8002090C(o->unk68, &o->pathOfs);
+        initPathFollow(o->unk68, &o->pathOfs);
         o->timer = 0;
-        o->pathSpeed = D_800969C0[b - 1].unk10;
+        o->pathSpeed = gPathSpeeds[b - 1].unk10;
         break;
     case 0x3E:
         o->unk8 = -1;
@@ -4275,7 +4275,7 @@ s16 runRouteOp(Unk80051048_Obj *o, s16 a, s16 b) {
         ret = -1;
         break;
     case 0x2F:
-        func_80031C00((Unk80031C00 *)o);
+        getModelBox((Unk80031C00 *)o);
         break;
     case 0x2E:
         o->pathId = b - 1;
@@ -4283,7 +4283,7 @@ s16 runRouteOp(Unk80051048_Obj *o, s16 a, s16 b) {
         o->pathOfs.vx = 0;
         o->pathOfs.vy = 0;
         o->pathOfs.vz = 0;
-        func_80031C00((Unk80031C00 *)o);
+        getModelBox((Unk80031C00 *)o);
         o->step++;
         ret = -1;
         break;
@@ -4293,9 +4293,9 @@ s16 runRouteOp(Unk80051048_Obj *o, s16 a, s16 b) {
             o->vel.vy = randRange(0x40) - 0x20;
             o->vel.vz = randRange(0x40) - 0x20;
         } else {
-            o->vel.vx = D_80095F78[b - 1].x;
-            o->vel.vy = D_80095F78[b - 1].y;
-            o->vel.vz = D_80095F78[b - 1].z;
+            o->vel.vx = gMoveKinds[b - 1].x;
+            o->vel.vy = gMoveKinds[b - 1].y;
+            o->vel.vz = gMoveKinds[b - 1].z;
         }
         o->step++;
         ret = -1;
@@ -4396,7 +4396,7 @@ s16 runRouteOp(Unk80051048_Obj *o, s16 a, s16 b) {
         o->eventDone = 0;
         break;
     case 0x4:
-        func_80031C00((Unk80031C00 *)o);
+        getModelBox((Unk80031C00 *)o);
         if (o->fallSpeed > 0) {
             o->fallSpeed = randRange(0x40) + b * 8;
         } else {
@@ -4437,9 +4437,9 @@ s16 runRouteOp(Unk80051048_Obj *o, s16 a, s16 b) {
             o->spin.vy = randRange(0x100) - 0x80;
             o->spin.vz = randRange(0x100) - 0x80;
         } else {
-            o->spin.vx = D_80096728[b - 1].x;
-            o->spin.vy = D_80096728[b - 1].y;
-            o->spin.vz = D_80096728[b - 1].z;
+            o->spin.vx = gSpinKinds[b - 1].x;
+            o->spin.vy = gSpinKinds[b - 1].y;
+            o->spin.vz = gSpinKinds[b - 1].z;
         }
         o->step++;
         ret = -1;
@@ -4518,29 +4518,29 @@ s16 runRouteOp(Unk80051048_Obj *o, s16 a, s16 b) {
         switch (b - 1) {
         case 0:
             if (dist > 1500) {
-                func_80033518(&gTempPos);
+                createFireball(&gTempPos);
             }
             break;
         case 1:
-            func_80033D4C((Unk8002A35C *)&gTempPos);
+            createSmokeWisps((Unk8002A35C *)&gTempPos);
             break;
         case 2:
             if (dist > 1500) {
-                func_8005EDB8(&gTempPos);
+                createSmokeColumn(&gTempPos);
             }
             break;
         case 3:
             if (o->model == -1) {
                 o->step++;
             } else {
-                func_8003E210(&gTempPos, &o->rot, o->model, 0, randRange(0x20), 0);
+                explodeModel(&gTempPos, &o->rot, o->model, 0, randRange(0x20), 0);
             }
             break;
         case 4:
-            func_80059CF8(&gTempPos);
+            createSnow(&gTempPos);
             break;
         case 5:
-            func_80061F6C((Unk8002A35C *)&gTempPos, -1);
+            createBlastCloud((Unk8002A35C *)&gTempPos, -1);
             break;
         case 6:
             if (dist > 1500) {
@@ -4549,17 +4549,17 @@ s16 runRouteOp(Unk80051048_Obj *o, s16 a, s16 b) {
             break;
         case 7:
             if (dist > 1500) {
-                func_80061F6C((Unk8002A35C *)&gTempPos, 0);
+                createBlastCloud((Unk8002A35C *)&gTempPos, 0);
             }
             break;
         case 8:
-            func_80058E28(&gTempPos);
+            createFaceDamage(&gTempPos);
             break;
         case 9:
-            func_8006B800(&gTempPos);
+            createSmokeRing(&gTempPos);
             break;
         case 10:
-            func_8006B95C(&gTempPos);
+            createBlastRing(&gTempPos);
             break;
         case 11:
             break;
@@ -4600,7 +4600,7 @@ s16 runRouteOp(Unk80051048_Obj *o, s16 a, s16 b) {
         ret = -1;
         break;
     case 0x1A:
-        func_8003D570(D_80094BB0[b - 1]);
+        addPendingScore(D_80094BB0[b - 1]);
         o->step++;
         ret = -1;
         break;
@@ -4731,9 +4731,9 @@ void corpseTask(void) {
     }
     if (((Unk801F9A56 *)&gDebugView)->unk0) {
         if (gFrameCount & 0x40) {
-            func_8003EA90(&p->pos, 0x100 - p->spawnId, gColorWhite);
+            drawPointNumberColor(&p->pos, 0x100 - p->spawnId, gColorWhite);
         } else {
-            func_8003EA90(&p->pos, p->route, gColorRed);
+            drawPointNumberColor(&p->pos, p->route, gColorRed);
         }
     }
     if (p->animId >= 0x58) {
@@ -4900,7 +4900,7 @@ typedef struct {
     s16 lifeTime;
 } Unk80051B9C;
 
-extern void func_8004F734(Unk8004F734 *p);
+extern void playDeathSound(Unk8004F734 *p);
 extern void dropModel(SVECTOR *pos, s16 id);
 void corpseTask(void);
 
@@ -4914,7 +4914,7 @@ void killActor(void) {
         removeCurrentTask();
         return;
     }
-    func_8004F734((Unk8004F734 *)p);
+    playDeathSound((Unk8004F734 *)p);
     if (p->kind == 6) {
         gEnemiesKilled++;
     } else {
@@ -4982,11 +4982,11 @@ typedef struct {
     u8 gunHand;
 } Unk80051ACC;
 
-void func_80051ACC(void) {
+void explodeActor(void) {
     Unk80051ACC *p = (Unk80051ACC *)gCurTask->vals;
 
     if (p->isPerson == 0xFF) {
-        func_8004F734((Unk8004F734 *)p);
+        playDeathSound((Unk8004F734 *)p);
         if (p->kind == 6) {
             gEnemiesKilled++;
         } else {
@@ -5001,10 +5001,10 @@ void func_80051ACC(void) {
     removeCurrentTask();
 }
 
-void func_80051B9C(void) {
+void startCorpse(void) {
     Unk80051B9C *p = (Unk80051B9C *)gCurTask->vals;
 
-    func_8004F734((Unk8004F734 *)p);
+    playDeathSound((Unk8004F734 *)p);
     gTempPos.vx = p->pos.vx;
     gTempPos.vy = p->pos.vy;
     gTempPos.vz = p->pos.vz;
@@ -5058,7 +5058,7 @@ typedef struct {
     s16 unk210;
 } Unk80051D68;
 
-void func_80051D68(Unk80051D68 *p) {
+void updateStepTimer(Unk80051D68 *p) {
     p->timer++;
     if (p->unk210 < p->timer) {
         if (--p->stepTime != 0) {
@@ -5093,7 +5093,7 @@ extern VECTOR gHandPos2;
 extern VECTOR gHandPos1;
 extern VECTOR gElbowPos;
 
-void func_80051DD0(Unk80051FD0 *o) {
+void drawHeldGun(Unk80051FD0 *o) {
     MATRIX unused[2];
     SVECTOR r2;
     SVECTOR r;
@@ -5135,7 +5135,7 @@ void func_80051DD0(Unk80051FD0 *o) {
 
 extern VECTOR D_800886B4;
 
-void func_80051FD0(Unk80051FD0 *o) {
+void drawHeldGunTwoHanded(Unk80051FD0 *o) {
     MATRIX unused[2];
     VECTOR tmp;
     Unk80051FD0_Face *f;
@@ -5176,7 +5176,7 @@ typedef struct {
     s16 unk1D8;
 } Unk800521B8;
 
-void func_800521B8(Unk800521B8 *obj) {
+void setRandomSpin(Unk800521B8 *obj) {
     obj->unk1D4 = randRange(0x80) - 0x40;
     obj->unk1D6 = randRange(0x80) - 0x40;
     obj->unk1D8 = randRange(0x80) - 0x40;
@@ -5203,16 +5203,16 @@ typedef struct {
     s16 unk242;
 } Unk80052208;
 
-extern void func_80053D44(void *o);
-void func_8006B95C(SVECTOR *pos);
-void func_8006007C(SVECTOR *pos);
+extern void updateModelBox(void *o);
+void createBlastRing(SVECTOR *pos);
+void createActorShell(SVECTOR *pos);
 
 void droppedModelTask(void) {
     Unk80052208 *d = (Unk80052208 *)gCurTask->vals;
     s16 i;
 
-    func_80053D44(d);
-    func_8001F90C((void *)gModels[d->model], &d->pos, &d->ang, -1);
+    updateModelBox(d);
+    drawModel((void *)gModels[d->model], &d->pos, &d->ang, -1);
     d->ang.vx += d->spinX * gFrameStep;
     d->ang.vy += d->spinY * gFrameStep;
     d->ang.vz += d->spinZ * gFrameStep;
@@ -5227,18 +5227,18 @@ void droppedModelTask(void) {
     if (d->pos.vy < gTempPos.vy) {
         d->pos.vy = gTempPos.vy;
         d->velY = abs(d->velY) / 2;
-        func_800521B8((Unk800521B8 *)d);
+        setRandomSpin((Unk800521B8 *)d);
         if (d->velY < 0x10) {
             removeCurrentTask();
             return;
         }
     }
     if (d->unk10 == 2) {
-        func_800521B8((Unk800521B8 *)d);
-        func_8003D570(d->unk242 * 1000);
+        setRandomSpin((Unk800521B8 *)d);
+        addPendingScore(d->unk242 * 1000);
         d->unk242 <<= 1;
         if (d->unk242 == 0x40) {
-            func_8006B95C(&d->pos);
+            createBlastRing(&d->pos);
             removeCurrentTask();
             return;
         }
@@ -5250,9 +5250,9 @@ void droppedModelTask(void) {
             gTempPos.vx = randRange(0x1000);
             gTempPos.vy = randRange(0x1000);
             gTempPos.vz = randRange(0x1000);
-            func_80056E74(&d->pos, &gTempPos, 0);
+            createSparks(&d->pos, &gTempPos, 0);
         } while (i--);
-        func_8006007C(&d->pos);
+        createActorShell(&d->pos);
         d->unk10 = 0;
     }
 }
@@ -5299,7 +5299,7 @@ void dropModel(SVECTOR *pos, s16 id) {
             o->rotX = randRange(0x1000);
             o->rotY = randRange(0x1000);
             o->rotZ = randRange(0x1000);
-            func_800521B8((Unk800521B8 *)o);
+            setRandomSpin((Unk800521B8 *)o);
             o->velX = randRange(0x20) - 0x10;
             o->velY = randRange(8) + 0x10;
             o->velZ = randRange(0x20) - 0x10;
@@ -5307,7 +5307,7 @@ void dropModel(SVECTOR *pos, s16 id) {
             o->isModel = 0;
             o->model = id;
             o->spawnId = 1;
-            func_80031C00(o);
+            getModelBox(o);
         }
     }
 }
@@ -5339,7 +5339,7 @@ int abs(int);
 void nextWaypoint();
 void func_8004F7DC(SVECTOR *base, SVECTOR *rot);
 
-void func_80052640(Unk80052640 *o) {
+void fallOp(Unk80052640 *o) {
     SVECTOR v;
     s16 h;
     s32 k;
@@ -5367,14 +5367,14 @@ void func_80052640(Unk80052640 *o) {
         h = (gSinTable[o->rot.vz & 0x7FF] * (o->unk2C - 0x32) >> 12) + (gSinTable[o->rot.vx & 0x7FF] * (o->unk30 - 0x32) >> 12);
         if (o->pos.vy < gTempPos.vy + h) {
             if (h < 0x80) {
-                func_80065F3C(0x4B, o);
+                playImpactSound(0x4B, o);
                 o->pos.vy = gTempPos.vy;
                 o->pos.vy = v.vy;
                 o->step++;
                 nextWaypoint();
             } else {
                 if (o->fallSpeed < -0x20) {
-                    func_80065F3C(0x4B, o);
+                    playImpactSound(0x4B, o);
                 }
                 o->fallSpeed = abs(o->fallSpeed) / 2;
                 o->pos.vy = gTempPos.vy + h / 2;
@@ -5394,12 +5394,12 @@ void func_80052640(Unk80052640 *o) {
             }
         }
         if (o->unk292 != 0) {
-            func_8001FB8C(gModels[o->model], &v, &o->rot, -1);
+            getModelVisibility(gModels[o->model], &v, &o->rot, -1);
         } else {
             if (o->unk293 != 0) {
                 func_8004F7DC(&v, &o->rot);
             }
-            func_8001F90C((void *)gModels[o->model], &v, &o->rot, -1);
+            drawModel((void *)gModels[o->model], &v, &o->rot, -1);
         }
     }
 }
@@ -5451,7 +5451,7 @@ extern s16 D_80095F70[];
 void turnToCamera();
 void uncountActor();
 
-void func_80052A14(Unk80052A14 *p) {
+void jumpOp(Unk80052A14 *p) {
     SVECTOR v;
     Unk80052A14_Ent *e;
     s16 r;
@@ -5473,10 +5473,10 @@ void func_80052A14(Unk80052A14 *p) {
     }
     if (r >= 4) {
         if (p->gunHand == 1) {
-            func_80051DD0((Unk80051FD0 *)p);
+            drawHeldGun((Unk80051FD0 *)p);
         }
         if (p->gunHand == 0) {
-            func_80051FD0((Unk80051FD0 *)p);
+            drawHeldGunTwoHanded((Unk80051FD0 *)p);
         }
     }
     if (p->faceCamera != 0) {
@@ -5509,16 +5509,16 @@ void func_80052A14(Unk80052A14 *p) {
         }
         break;
     }
-    func_80053404(p);
+    moveActor(p);
     if (advanceAnim((Anim *)p->anim)) {
         p->step++;
         nextWaypoint();
     }
     if ((s16)takeHit()) {
-        func_8003D570(1000);
+        addPendingScore(1000);
         p->hit = 0;
         uncountActor(p);
-        func_80051B9C();
+        startCorpse();
     }
 }
 
@@ -5528,22 +5528,22 @@ typedef struct {
     u8 type;
 } Unk80052CD8;
 
-void func_80052CD8(Unk80052CD8 *p) {
+void actorThrowGrenade(Unk80052CD8 *p) {
     rotMatrixXYZ(&gModelRot, &gTempMatrix);
     ApplyMatrix(&gTempMatrix, &gJoints->unk38, &gTempVec2);
     gTempPos2.vx = gTempVec2.vx + p->pos.vx;
     gTempPos2.vy = gTempVec2.vy + p->pos.vy;
     gTempPos2.vz = gTempVec2.vz + p->pos.vz;
-    func_80059118(&gTempPos2, p->type, 0, gCurTask);
+    createEnemyMissile(&gTempPos2, p->type, 0, gCurTask);
 }
 
-void func_80052D94(Unk80052CD8 *p) {
+void actorFireMissile(Unk80052CD8 *p) {
     rotMatrixXYZ(&gModelRot, &gTempMatrix);
     ApplyMatrix(&gTempMatrix, &gJoints->unk38, &gTempVec2);
     gTempPos2.vx = gTempVec2.vx + p->pos.vx;
     gTempPos2.vy = gTempVec2.vy + p->pos.vy;
     gTempPos2.vz = gTempVec2.vz + p->pos.vz;
-    func_80059118(&gTempPos2, p->type, 1, gCurTask);
+    createEnemyMissile(&gTempPos2, p->type, 1, gCurTask);
 }
 
 typedef struct {
@@ -5562,7 +5562,7 @@ typedef struct {
 
 s32 fireRocket(SVECTOR *a, SVECTOR *b, s32 c, struct Task *d);
 
-void func_80052E50(Unk80052E50 *o) {
+void actorFireRocket(Unk80052E50 *o) {
     if (o->isPerson != 0) {
         rotMatrixXYZ(&gModelRot, &gTempMatrix);
         ApplyMatrix(&gTempMatrix, &gJoints->unk38, &gTempVec2);
@@ -5588,7 +5588,7 @@ void func_80052E50(Unk80052E50 *o) {
     }
 }
 
-void func_80053014(Unk80052E50 *o) {
+void actorShoot(Unk80052E50 *o) {
     u8 type = o->weapon;
 
     if (o->isPerson != 0) {
@@ -5623,7 +5623,7 @@ void func_80053014(Unk80052E50 *o) {
     gTempPos.vy = (gTempPos.vy * 5) >> 8;
     gTempPos.vz = (gTempPos.vz * 5) >> 8;
     playSoundAtPos(0x1E, o);
-    func_80060AEC(&gTempPos2, &gTempPos, NULL, 0, -1, type, gCurTask);
+    createBullet(&gTempPos2, &gTempPos, NULL, 0, -1, type, gCurTask);
 }
 
 typedef struct {
@@ -5633,7 +5633,7 @@ typedef struct {
     s16 unk246;
 } Unk800532A4;
 
-void func_800532A4(Unk800532A4 *obj) {
+void actorHitPlayer(Unk800532A4 *obj) {
     Unk801F7548 *d;
 
     if (gTaskPtrs[2] != NULL) {
@@ -5700,7 +5700,7 @@ void followParent(Unk800536A8 *p) {
     }
 }
 
-void func_80053404(Unk80053404 *p) {
+void moveActor(Unk80053404 *p) {
     VECTOR v;
     s16 n;
     s32 dt;
@@ -5862,17 +5862,17 @@ void runAnimEvents(Unk80053794_Obj *o) {
 
 void checkOffscreen(Unk80054100 *obj);
 
-void func_800538F4(Unk80054100 *p) {
+void holdOp(Unk80054100 *p) {
     if (p->isPerson != 0) {
         p->isModel = 0;
         checkKilled((Unk800536A8 *)p);
         p->visibility = drawCharacter(p, p->rot, p->brightness, p->unk28B, p->anim);
         if (p->visibility >= 4) {
             if (p->gunHand == 1) {
-                func_80051DD0(p);
+                drawHeldGun(p);
             }
             if (p->gunHand == 0) {
-                func_80051FD0(p);
+                drawHeldGunTwoHanded(p);
             }
         }
         checkAlert();
@@ -5919,7 +5919,7 @@ extern SVECTOR D_800B6624;
 
 void runAnimEvents();
 
-void func_800539D0(Unk800539D0 *p) {
+void doAnimOp(Unk800539D0 *p) {
     s16 i;
 
     p->isModel = 0;
@@ -5934,10 +5934,10 @@ void func_800539D0(Unk800539D0 *p) {
     p->visibility = drawCharacter(p, &D_800B6624, p->brightness, p->unk28B, p->anim);
     if (p->visibility >= 4) {
         if (p->gunHand == 1) {
-            func_80051DD0(p);
+            drawHeldGun(p);
         }
         if (p->gunHand == 0) {
-            func_80051FD0(p);
+            drawHeldGunTwoHanded(p);
         }
     }
     checkOffscreen((Unk80054100 *)p);
@@ -5946,7 +5946,7 @@ void func_800539D0(Unk800539D0 *p) {
     }
     runAnimEvents(p);
     checkKilled((Unk800536A8 *)p);
-    func_80053404((Unk80053404 *)p);
+    moveActor((Unk80053404 *)p);
     if (advanceAnim((Anim *)p->anim) != 0) {
         i = 2;
         do {
@@ -6002,16 +6002,16 @@ typedef struct {
     s16 brightness;
 } Unk80053B58;
 
-void func_80020AFC();
+void followPath();
 
-void func_80053B58(Unk80053B58 *o) {
+void manPathOp(Unk80053B58 *o) {
     s16 i;
 
     followParent(o);
     o->isModel = 0;
     o->animFlags = 0;
     o->pathTime = o->timer;
-    func_80020AFC(&o->unk68, o->pathOfs);
+    followPath(&o->unk68, o->pathOfs);
     o->rot.vx = 0;
     o->rot.vz = 0;
     o->x = o->unk68;
@@ -6025,10 +6025,10 @@ void func_80053B58(Unk80053B58 *o) {
     o->visibility = drawCharacter(o, &o->rot, o->brightness, 0, o->anim);
     if (o->visibility >= 4) {
         if (o->gunHand == 1) {
-            func_80051DD0(o);
+            drawHeldGun(o);
         }
         if (o->gunHand == 0) {
-            func_80051FD0(o);
+            drawHeldGunTwoHanded(o);
         }
     }
     checkOffscreen(o);
@@ -6062,7 +6062,7 @@ typedef struct {
     s16 unk36;
 } Unk80053D44;
 
-void func_80053D44(void *o) {
+void updateModelBox(void *o) {
     Unk80053D44 *p = o;
     s16 ang = p->unk36 - angleXZ(p, &gCameraPos);
 
@@ -6117,12 +6117,12 @@ typedef struct {
     s16 offscreenTime;
 } Unk80053E20;
 
-void func_80053E20(Unk80053E20 *o) {
+void vehicleOp(Unk80053E20 *o) {
     s16 r;
 
     o->isModel = 0xFF;
     o->pathTime = o->timer;
-    func_80020AFC(&o->unk68, o->pathOfs);
+    followPath(&o->unk68, o->pathOfs);
     o->x = o->unk68;
     o->y = o->unk6A;
     o->z = o->unk6C;
@@ -6133,15 +6133,15 @@ void func_80053E20(Unk80053E20 *o) {
     o->rot.vy = gTempPos.vy;
     o->rot.vz = gTempPos.vz;
     transformPoint(&o->rot, (SVECTOR *)o->ofs, (SVECTOR *)o, (SVECTOR *)o);
-    func_80053D44(o);
+    updateModelBox(o);
     if (o->model != -1 && gModels[o->model] != 0) {
         if (o->unk292 != 0) {
-            r = func_8001FB8C(gModels[o->model], (SVECTOR *)o, &gTempPos, -1);
+            r = getModelVisibility(gModels[o->model], (SVECTOR *)o, &gTempPos, -1);
         } else {
             if (o->unk293 != 0) {
                 func_8004F7DC((SVECTOR *)o, &o->rot);
             }
-            r = func_8001F90C(gModels[o->model], (SVECTOR *)o, &gTempPos, -1);
+            r = drawModel(gModels[o->model], (SVECTOR *)o, &gTempPos, -1);
         }
         if ((s16)takeHit()) {
             o->hit = 0;
@@ -6207,8 +6207,8 @@ void func_800540F4(Unk800540F4 *obj) {
     obj->unk216 = 2;
 }
 
-void func_80054100(Unk80054100 *obj) {
-    obj->visibility = func_80024864();
+void sleepOp(Unk80054100 *obj) {
+    obj->visibility = getClipCode();
     checkOffscreen(obj);
     if (obj->stepTime-- < 0) {
         obj->step++;
@@ -6277,8 +6277,8 @@ extern Color4 D_800B6634;
 extern Color4 D_800B6638;
 extern Color4 D_800B663C;
 extern struct Task *gTaskPtrs[];
-void func_8003E9A4();
-void func_8005AFD0();
+void drawPointNumber();
+void flatOp();
 
 void actorTask(void) {
     Unk8005418C *p = (Unk8005418C *)gCurTask->vals;
@@ -6318,7 +6318,7 @@ void actorTask(void) {
     }
     if (p->aiming != 0) {
         if (p->visibility >= 2 && p->shootDelay != 0) {
-            func_800705A0(&p->center, p->unk22C, 2500, 0, (p->shootTimer << 12) / p->shootDelay, (Unk800705A0_Src *)gCurTask);
+            addThreat(&p->center, p->unk22C, 2500, 0, (p->shootTimer << 12) / p->shootDelay, (Unk800705A0_Src *)gCurTask);
         }
         p->unk22C = stepTowards(p->unk22C, 0x1000, gFrameStep * 100);
         if (p->timerMode != 1) {
@@ -6330,7 +6330,7 @@ void actorTask(void) {
                 gTempPos.vy = p->pos.vy;
                 gTempPos.vz = p->pos.vz;
                 gTempPos.vy += 400;
-                func_8003E9A4(&gTempPos, p->shootTimer);
+                drawPointNumber(&gTempPos, p->shootTimer);
             }
         } else {
             if (p->shootDelay != 0) {
@@ -6341,15 +6341,15 @@ void actorTask(void) {
             gTempPos.vz = p->pos.vz;
             gTempPos.vy += 400;
             if (((Unk801F9A56 *)&gDebugView)->unk0) {
-                func_8003EA90(&gTempPos, p->shootTimer, c0.c);
+                drawPointNumberColor(&gTempPos, p->shootTimer, c0.c);
             }
         }
     }
     if (((Unk801F9A56 *)&gDebugView)->unk0) {
         if (gFrameCount & 0x40) {
-            func_8003EA90(&p->pos, 0x100 - p->spawnId, gColorWhite);
+            drawPointNumberColor(&p->pos, 0x100 - p->spawnId, gColorWhite);
         } else {
-            func_8003EA90(&p->pos, p->route, gColorRed);
+            drawPointNumberColor(&p->pos, p->route, gColorRed);
         }
     }
     switch (p->op) {
@@ -6361,32 +6361,32 @@ void actorTask(void) {
             p->unk216 = 3;
         }
     case 43:
-        func_80054100((void *)p);
+        sleepOp((void *)p);
         break;
     case 2:
-        func_8005AFD0(p);
+        flatOp(p);
         break;
     case 47:
-        func_80054784((void *)p);
+        objectOp((void *)p);
         break;
     case 34:
-        func_80053B58((void *)p);
+        manPathOp((void *)p);
         break;
     case 12:
-        func_80053E20((void *)p);
+        vehicleOp((void *)p);
         break;
     case 30:
-        func_80052A14((void *)p);
+        jumpOp((void *)p);
         break;
     case 4:
-        func_80052640((void *)p);
+        fallOp((void *)p);
         break;
     case 24:
     case 25:
-        func_800539D0((void *)p);
+        doAnimOp((void *)p);
         break;
     case 53:
-        func_800538F4((void *)p);
+        holdOp((void *)p);
         break;
     }
     if (p->unk216 == 2) {
@@ -6397,7 +6397,7 @@ void actorTask(void) {
         killActor();
     } else if (p->unk216 == 3) {
         uncountActor(p);
-        func_80051ACC();
+        explodeActor();
     }
 }
 
@@ -6448,22 +6448,22 @@ typedef struct {
     u8 unk293;
 } Unk80054784;
 
-extern u8 func_8001FB8C(s32 a, SVECTOR *b, SVECTOR *c, s32 d);
+extern u8 getModelVisibility(s32 a, SVECTOR *b, SVECTOR *c, s32 d);
 
-void func_80054784(Unk80054784 *p) {
+void objectOp(Unk80054784 *p) {
     p->isModel = 0xFF;
-    func_80053404((Unk80053404 *)p);
-    func_80053D44(p);
+    moveActor((Unk80053404 *)p);
+    updateModelBox(p);
     gTempPos.vx = p->pos.vx + p->ofs.vx;
     gTempPos.vy = p->pos.vy + p->ofs.vy;
     gTempPos.vz = p->pos.vz + p->ofs.vz;
     if (p->unk292 != 0) {
-        p->visibility = func_8001FB8C(gModels[p->model], &gTempPos, &p->rot, -1);
+        p->visibility = getModelVisibility(gModels[p->model], &gTempPos, &p->rot, -1);
     } else {
         if (p->unk293 != 0) {
             func_8004F7DC((SVECTOR *)p, &p->rot);
         }
-        p->visibility = func_8001F90C((void *)gModels[p->model], &gTempPos, &p->rot, -1);
+        p->visibility = drawModel((void *)gModels[p->model], &gTempPos, &p->rot, -1);
     }
     checkOffscreen((Unk80054100 *)p);
     if ((s16)takeHit() != 0) {
@@ -6719,7 +6719,7 @@ s16 slot;
 
 extern s32 createActor(Unk800462F0_Obj *o, s32 a, s32 b, s32 c, s32 i);
 
-void func_80054C68(void) {
+void spawnActors(void) {
     u32 best;
     Unk801F7544 *v;
     s16 i;
@@ -6780,7 +6780,7 @@ typedef struct {
 
 extern void gteMIMefunc(SVECTOR *a, SVECTOR *b, s32 n, s32 p);
 
-void func_80054F04(void) {
+void paneShardsTask(void) {
     Unk80054F04 *d = (Unk80054F04 *)gCurTask->vals;
     POLY_FT3 *prim = gNextPrim;
     POLY_F3 *f3;
@@ -6858,7 +6858,7 @@ typedef struct {
     s16 unk376;
 } Unk80055298;
 
-void func_80055298(v, y0, y1, x0, x1)
+void createPaneShards(v, y0, y1, x0, x1)
     SVECTOR **v;
     s16 y0;
     s16 y1;
@@ -6869,7 +6869,7 @@ void func_80055298(v, y0, y1, x0, x1)
     SVECTOR a;
     SVECTOR b;
     SVECTOR c;
-    struct Task *t = (struct Task *)createTask(func_80054F04, 16, 0x378);
+    struct Task *t = (struct Task *)createTask(paneShardsTask, 16, 0x378);
     Unk80055298 *p;
     s16 x;
     s16 y;
@@ -7030,7 +7030,7 @@ typedef struct {
     u8 u0, v0;
 } Unk80055ED4;
 
-void func_80055A30(void) {
+void chipsTask(void) {
     Unk80055ED4 *d = (Unk80055ED4 *)gCurTask->vals;
     s16 alive = 0;
     s16 i;
@@ -7099,8 +7099,8 @@ void func_80055A30(void) {
     }
 }
 
-void func_80055ED4(SVECTOR *pos, SVECTOR *dir, u16 type) {
-    struct Task *t = (struct Task *)createTask(func_80055A30, 0x10, 0x29A);
+void createChips(SVECTOR *pos, SVECTOR *dir, u16 type) {
+    struct Task *t = (struct Task *)createTask(chipsTask, 0x10, 0x29A);
     Unk80055ED4 *p;
     s16 i;
 
@@ -7151,7 +7151,7 @@ typedef struct {
     s16 vy[8];
 } Unk80056178;
 
-void func_80056178(void) {
+void puffsTask(void) {
     s16 sxy[2];
     Unk80056178 *d = (Unk80056178 *)gCurTask->vals;
     POLY_FT4 *prim = (POLY_FT4 *)gNextPrim;
@@ -7243,10 +7243,10 @@ typedef struct {
     s16 unkB8[8];
 } Unk800565F0;
 
-void func_80056178(void);
+void puffsTask(void);
 
-void func_800565F0(SVECTOR *pos) {
-    struct Task *t = createTask(func_80056178, 0x10, 0xC8);
+void createPuffs(SVECTOR *pos) {
+    struct Task *t = createTask(puffsTask, 0x10, 0xC8);
     Unk800565F0 *d;
     s16 i;
     s16 r;
@@ -7456,7 +7456,7 @@ typedef struct {
 
 void sparksInitTask(void);
 
-void func_80056E74(SVECTOR *a, SVECTOR *b, s16 c) {
+void createSparks(SVECTOR *a, SVECTOR *b, s16 c) {
     struct Task *t = (struct Task *)createTask(sparksInitTask, 0x10, 0x132);
     Unk80056E74 *d;
 
@@ -7484,7 +7484,7 @@ typedef struct {
     s16 unk3C0;
 } Unk80056F14;
 
-void func_80056F14(void) {
+void bulletHolesTask(void) {
     s16 i;
     PackedFT4 *prim = gNextPrim;
     Unk80056F14 *p = (Unk80056F14 *)gCurTask->vals;
@@ -7535,7 +7535,7 @@ void func_80056F14(void) {
     gNextPrim = prim;
 }
 
-void func_80056F14(void);
+void bulletHolesTask(void);
 
 typedef struct {
     s16 unk0;
@@ -7550,7 +7550,7 @@ typedef struct {
     s16 unk3C0;
 } Unk80057220;
 
-void func_80057220(void) {
+void bulletHolesInitTask(void) {
     Unk80057220 *p = (Unk80057220 *)gCurTask->vals;
     s16 i = 29;
 
@@ -7562,11 +7562,11 @@ void func_80057220(void) {
     if (gCurTask->func == gDeadTaskFunc) {
         TRAP();
     } else {
-        gCurTask->func = func_80056F14;
+        gCurTask->func = bulletHolesTask;
     }
 }
 
-void func_80057298(void) {
+void bloodSplatsTask(void) {
     s16 i;
     s16 floor;
     PackedFT4 *prim = gNextPrim;
@@ -7630,9 +7630,9 @@ void func_80057298(void) {
     gNextPrim = prim;
 }
 
-void func_80057298(void);
+void bloodSplatsTask(void);
 
-void func_80057660(void) {
+void bloodSplatsInitTask(void) {
     Unk80057220 *p = (Unk80057220 *)gCurTask->vals;
     s16 i = 29;
 
@@ -7644,7 +7644,7 @@ void func_80057660(void) {
     if (gCurTask->func == gDeadTaskFunc) {
         TRAP();
     } else {
-        gCurTask->func = func_80057298;
+        gCurTask->func = bloodSplatsTask;
     }
 }
 
@@ -7679,7 +7679,7 @@ typedef struct {
     u16 unk12;
 } Unk800577F8_Face;
 
-void func_800577F8(SVECTOR *pos, Unk800577F8_Face *f) {
+void addBulletHole(SVECTOR *pos, Unk800577F8_Face *f) {
     SVECTOR c;
     SVECTOR d0;
     SVECTOR d1;
@@ -7729,7 +7729,7 @@ void func_800577F8(SVECTOR *pos, Unk800577F8_Face *f) {
     p->unk3C0 = (p->unk3C0 + 1) % 30;
 }
 
-void func_80057AB0(SVECTOR *pos, Unk800577F8_Face *f) {
+void addBloodSplat(SVECTOR *pos, Unk800577F8_Face *f) {
     SVECTOR c;
     SVECTOR r;
     SVECTOR d0;
@@ -7753,7 +7753,7 @@ void func_80057AB0(SVECTOR *pos, Unk800577F8_Face *f) {
     c.vx = (f->v[0]->vx + f->v[1]->vx + f->v[2]->vx + f->v[3]->vx) >> 2;
     c.vy = (f->v[0]->vy + f->v[1]->vy + f->v[2]->vy + f->v[3]->vy) >> 2;
     c.vz = (f->v[0]->vz + f->v[1]->vz + f->v[2]->vz + f->v[3]->vz) >> 2;
-    func_80024914(f->v[0], f->v[1], f->v[2], &gTempPos2);
+    getFaceNormal(f->v[0], f->v[1], f->v[2], &gTempPos2);
     if (gTempPos2.vy > 4000) {
         return;
     }
@@ -7813,7 +7813,7 @@ typedef struct {
     u16 frame;
 } Unk80057E50;
 
-void func_80057E50(void) {
+void faceShardsTask(void) {
     Unk80057E50 *d = (Unk80057E50 *)gCurTask->vals;
     Unk80057E50_Piece *p;
     Unk80057E50_Piece *q;
@@ -7873,7 +7873,7 @@ void func_80057E50(void) {
                 p->pos.vy = p->floor;
                 p->bounces++;
                 if (k == 0) {
-                    func_80065F3C(0x4A, d);
+                    playImpactSound(0x4A, d);
                 }
             }
             d->piece[k].vy -= gFrameStep * 2;
@@ -7927,7 +7927,7 @@ typedef struct {
 extern Unk80058338_Color D_800B6640;
 extern u8 D_80096FB4[4][4];
 
-void func_80058338(Unk80058338_Face *q) {
+void shatterFace(Unk80058338_Face *q) {
     SVECTOR pts[9];
     u8 uv[9][2];
     u16 t[7];
@@ -7945,8 +7945,8 @@ void func_80058338(Unk80058338_Face *q) {
     if (q->v[3] == q->v[2]) {
         return;
     }
-    func_80065F3C(0x3D, q->v[0]);
-    task = (struct Task *)createTask(func_80057E50, 0x10, 0x142);
+    playImpactSound(0x3D, q->v[0]);
+    task = (struct Task *)createTask(faceShardsTask, 0x10, 0x142);
     if (task == NULL) {
         return;
     }
@@ -8045,7 +8045,7 @@ INCLUDE_SDATA("asm/dh2/nonmatchings/game_46C30", D_800B664C);
 
 // NON_MATCHING: register choice and order, 11 instructions
 #ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh2/nonmatchings/game_46C30", func_800589F4);
+INCLUDE_ASM("asm/dh2/nonmatchings/game_46C30", damageFacesNear);
 #else
 typedef struct {
     s16 dist;
@@ -8067,7 +8067,7 @@ extern Unk80089804 D_80089804[];
 extern s16 D_80092AD4[][32];
 extern Unk800BD62C gMap;
 
-void func_800589F4(Unk80058DC4 *obj, s32 a, s32 b) {
+void damageFacesNear(Unk80058DC4 *obj, s32 a, s32 b) {
     SVECTOR v;
     s16 range;
     s16 n = b;
@@ -8092,10 +8092,10 @@ void func_800589F4(Unk80058DC4 *obj, s32 a, s32 b) {
                 getFaceCenter((Unk8004D4A0 *)f, &v);
                 if (distance3D(&v, (SVECTOR *)obj) <= range) {
                     t = f->tex / 60U;
-            r = (u16)func_800482BC(t, (void *)f) * 60;
-                    func_80032E50((s32 *)f);
-                    if (D_800B7280 != 0) {
-                        func_80048064(f, &v);
+            r = (u16)getDamagedTex(t, (void *)f) * 60;
+                    dimFace((s32 *)f);
+                    if (gTexDamaged != 0) {
+                        breakFace(f, &v);
                         f->tex = r;
                         if (--n <= 0) {
                             return;
@@ -8119,10 +8119,10 @@ void func_800589F4(Unk80058DC4 *obj, s32 a, s32 b) {
                         getFaceCenter((Unk8004D4A0 *)f, &v);
                         if (distance3D(&v, (SVECTOR *)obj) <= range) {
                             t = f->tex / 60U;
-            r = (u16)func_800482BC(t, (void *)f) * 60;
-                            func_80032E50((s32 *)f);
-                            if (D_800B7280 != 0) {
-                                func_80048064(f, &v);
+            r = (u16)getDamagedTex(t, (void *)f) * 60;
+                            dimFace((s32 *)f);
+                            if (gTexDamaged != 0) {
+                                breakFace(f, &v);
                                 f->tex = r;
                                 if (--n <= 0) {
                                     return;
@@ -8138,10 +8138,10 @@ void func_800589F4(Unk80058DC4 *obj, s32 a, s32 b) {
 }
 #endif
 
-void func_80058DC4(void) {
+void damageFacesTask(void) {
     Unk80058DC4 *obj = (Unk80058DC4 *)gCurTask->vals;
 
-    func_800589F4(obj, 0x400, 1);
+    damageFacesNear(obj, 0x400, 1);
     if (++obj->unk8 > 30) {
         removeCurrentTask();
     }
@@ -8155,8 +8155,8 @@ typedef struct {
     s16 unk8;
 } Unk80058E28;
 
-void func_80058E28(SVECTOR *pos) {
-    struct Task *t = (struct Task *)createTask(func_80058DC4, 0x10, 0xA);
+void createFaceDamage(SVECTOR *pos) {
+    struct Task *t = (struct Task *)createTask(damageFacesTask, 0x10, 0xA);
     Unk80058E28 *d;
 
     if (t != NULL) {
@@ -8198,7 +8198,7 @@ typedef struct {
     s16 hurt;
 } Unk80058E94_T;
 
-void func_80058E94(void) {
+void enemyMissileTask(void) {
     Unk80058E94 *p = (Unk80058E94 *)gCurTask->vals;
     Unk80058E94_T *t;
     SVECTOR v;
@@ -8213,9 +8213,9 @@ void func_80058E94(void) {
     v.vz = p->z;
     v.vy = p->y + ((p->unk44 * p->unk22A) >> 12);
     if (takeHit()) {
-        func_8003D570(5000);
-        func_8003E210(&v, &p->rot, p->unk3C, 0, 0, 0);
-        func_8003E210(&v, &p->rot, p->unk3C, 0, 0, 0);
+        addPendingScore(5000);
+        explodeModel(&v, &p->rot, p->unk3C, 0, 0, 0);
+        explodeModel(&v, &p->rot, p->unk3C, 0, 0, 0);
         gActorCount--;
         removeCurrentTask();
         return;
@@ -8226,8 +8226,8 @@ void func_80058E94(void) {
     p->unk18 = 400;
     p->unk16 = -200;
     p->unk1A = 400;
-    func_800705A0(&v, 0x1000, 0x200, 0, -1, (Unk800705A0_Src *)gCurTask);
-    func_8001F90C((void *)gModels[p->unk3C], &v, &p->rot, -1);
+    addThreat(&v, 0x1000, 0x200, 0, -1, (Unk800705A0_Src *)gCurTask);
+    drawModel((void *)gModels[p->unk3C], &v, &p->rot, -1);
     addMarker();
     n = gFrameStep;
     while (n--) {
@@ -8247,11 +8247,11 @@ void func_80058E94(void) {
     }
 }
 
-void func_80059118(SVECTOR *pos, u8 type, s16 flag, struct Task *t) {
+void createEnemyMissile(SVECTOR *pos, u8 type, s16 flag, struct Task *t) {
     struct Task *task;
     Unk80059118 *o;
 
-    task = (struct Task *)createTask(func_80058E94, 3, sizeof(Unk80059118));
+    task = (struct Task *)createTask(enemyMissileTask, 3, sizeof(Unk80059118));
     if (task != NULL) {
         o = (Unk80059118 *)task->vals;
         o->pos.vx = pos->vx;
@@ -8293,7 +8293,7 @@ void func_80059118(SVECTOR *pos, u8 type, s16 flag, struct Task *t) {
         o->unk224 = 1;
         o->unk28E = o->unk40;
         o->unk228 = o->unk40 >> 1;
-        func_80031C00((Unk80031C00 *)o);
+        getModelBox((Unk80031C00 *)o);
     }
 }
 
@@ -8302,15 +8302,15 @@ typedef struct {
     s16 unk12C;
 } Unk80059394;
 
-extern s32 func_8005B9F0();
+extern s32 drawTrail();
 
-void func_80059394(void) {
+void grenadeSmokeTask(void) {
     Unk80059394 *p = (Unk80059394 *)gCurTask->vals;
     Unk801F7548 *ctl;
 
     if ((u32)gTaskPtrs[2] >= 8) {
         ctl = (Unk801F7548 *)gTaskPtrs[2]->vals;
-        func_8005B9F0(p);
+        drawTrail(p);
         p->unk12C += gFrameStep * 100;
         if (p->unk12C > 0x1000) {
             ctl->unk368--;
@@ -8336,7 +8336,7 @@ typedef struct {
 
 extern void *D_801F9A68;
 
-void func_8005BFCC();
+void addTrailPoint();
 
 void grenadeTask(void) {
     Unk80059440 *p = (Unk80059440 *)gCurTask->vals;
@@ -8346,9 +8346,9 @@ void grenadeTask(void) {
         gTempPos.vx = p->pos.vx;
         gTempPos.vz = p->pos.vz;
         gTempPos.vy = p->pos.vy + (p->unk12E * p->unk14A >> 12);
-        func_8001F90C(D_801F9A68, &gTempPos, &p->unk130, 0);
-        func_8005BFCC(p, &gTempPos);
-        func_8005B9F0((Unk80059394 *)p);
+        drawModel(D_801F9A68, &gTempPos, &p->unk130, 0);
+        addTrailPoint(p, &gTempPos);
+        drawTrail((Unk80059394 *)p);
         n = gFrameStep;
         while (n--) {
             p->unk12E += p->unk148;
@@ -8359,11 +8359,11 @@ void grenadeTask(void) {
             p->unk130.vx += p->unk140;
             p->unk130.vy += p->unk142;
             if (--p->unk12C == 0) {
-                func_80033518(&p->pos);
+                createFireball(&p->pos);
                 if (gCurTask->func == gDeadTaskFunc) {
                     TRAP();
                 } else {
-                    gCurTask->func = func_80059394;
+                    gCurTask->func = grenadeSmokeTask;
                 }
             }
         }
@@ -8393,7 +8393,7 @@ typedef struct {
 extern Unk8002B728_Face *D_800B642C;
 extern s32 D_800B7200;
 
-void func_8005BF98(Unk8005BF98 *p, s16 v);
+void initTrail(Unk8005BF98 *p, s16 v);
 
 s32 throwGrenade(void) {
     SVECTOR n;
@@ -8419,7 +8419,7 @@ s32 throwGrenade(void) {
         } else {
             f = t->wallFace;
             D_800B642C = f;
-            func_80024914(f->v[0], f->v[1], f->v[2], &n);
+            getFaceNormal(f->v[0], f->v[1], f->v[2], &n);
             if (n.vy >= -0xBFF) {
                 getFaceCenter((Unk8004D4A0 *)f, &gTempPos);
                 f = findFloorFace(&gTempPos);
@@ -8431,7 +8431,7 @@ s32 throwGrenade(void) {
         }
         d = distanceXZ((Unk8002A35C *)&gCameraPos, (Unk8002A35C *)&pos);
         if (d < 0x670) {
-            func_8003D51C(0x15);
+            showBonusText(0x15);
             return 0;
         }
         D_800B7200 = d;
@@ -8447,7 +8447,7 @@ s32 throwGrenade(void) {
         p->pos.vx = pos.vx;
         p->pos.vy = pos.vy;
         p->pos.vz = pos.vz;
-        func_8005BF98((Unk8005BF98 *)p, -1);
+        initTrail((Unk8005BF98 *)p, -1);
         d /= 100;
         t->unk368++;
         p->unk130.vx = 0;
@@ -8480,7 +8480,7 @@ typedef struct {
 
 extern SVECTOR D_800B6644;
 
-void func_80059978(Unk80059978 *p, s16 i) {
+void placeSnowflake(Unk80059978 *p, s16 i) {
     SVECTOR a = D_800B6644;
     SVECTOR b = D_800B6644;
     s16 d;
@@ -8499,7 +8499,7 @@ typedef struct {
 
 void SetTile1(void *p);
 
-void func_80059A68(void) {
+void snowTask(void) {
     s16 sxy[2];
     Unk80059A68 *d = (Unk80059A68 *)gCurTask->vals;
     TILE_1 *prim = (TILE_1 *)gNextPrim;
@@ -8532,7 +8532,7 @@ void func_80059A68(void) {
             d->v[i].vx += (gSinTable[(d->v[i].vz * 4) & 0xFFF] * 32) >> 12;
             d->v[i].vz += (gSinTable[(d->v[i].vx * 5) & 0xFFF] * 32) >> 12;
             if (d->v[i].vy < 0) {
-                func_80059978(d, i);
+                placeSnowflake(d, i);
             }
         }
     }
@@ -8547,14 +8547,14 @@ typedef struct {
     SVECTOR v[120];
 } Unk80059CF8;
 
-void func_80059A68(void);
+void snowTask(void);
 
-void func_80059CF8(SVECTOR *pos) {
+void createSnow(SVECTOR *pos) {
     Unk8003BA6C_Task *t;
     Unk80059CF8 *d;
     s16 i;
 
-    t = createTask(func_80059A68, 0x10, 0x3C8);
+    t = createTask(snowTask, 0x10, 0x3C8);
     if (t != NULL) {
         i = 119;
         d = (Unk80059CF8 *)t->data;
@@ -8563,13 +8563,13 @@ void func_80059CF8(SVECTOR *pos) {
         d->pos.vz = pos->vz;
         findFloorFace(&d->pos);
         do {
-            func_80059978((Unk80059978 *)d, i);
+            placeSnowflake((Unk80059978 *)d, i);
             d->v[i].vy = randRange(d->v[i].vy);
         } while (i--);
     }
 }
 
-void func_80059DAC(void) {
+void flybySoundTask(void) {
     struct Task *t = gCurTask;
 
     if (t->args[1] <= 0) {
@@ -8596,15 +8596,15 @@ void func_80059DAC(void) {
     removeCurrentTask();
 }
 
-void func_80059EE8(s16 n) {
+void addShieldTime(s16 n) {
     s16 *d = (s16 *)gTaskPtrs[2]->vals;
 
     d[0x1C6] = 1;
     d[0x1C1] += n * 60;
 }
 
-void func_80059F20(void) {
-    func_8003D570(4000);
+void addRocket(void) {
+    addPendingScore(4000);
     gRockets++;
 }
 
@@ -8622,7 +8622,7 @@ void addHeart(void) {
     Unk80059F58 *p = (Unk80059F58 *)gTaskPtrs[2]->vals;
     s16 i = gHealth;
 
-    func_8003D570(10000);
+    addPendingScore(10000);
     if (gHealth < 5) {
         p->heartOn[i] = 1;
         p->heartAngle[i] = 1;
@@ -8631,8 +8631,8 @@ void addHeart(void) {
 }
 #endif
 
-void func_80059FE0(void) {
-    func_8003D570(2000);
+void addGrenade(void) {
+    addPendingScore(2000);
     gGrenades++;
 }
 
@@ -8640,7 +8640,7 @@ extern s16 D_801F7808;
 extern Unk8005A018 D_801F7818;
 extern s16 D_801F7838;
 
-void func_8005A018(s16 id, s16 arg) {
+void giveWeapon(s16 id, s16 arg) {
     Unk8005A018 *p;
 
     if (id == 2) {
@@ -8662,7 +8662,7 @@ void func_8005A018(s16 id, s16 arg) {
     p->slotState = 1;
 }
 
-void func_8005A0A4(s16 a) {
+void setFireMode(s16 a) {
     Unk8005A018 *p = &gWeaponSlots[0];
 
     p->nextWeapon = p->weapon;
@@ -8694,7 +8694,7 @@ extern s16 D_801F7814;
 extern s16 D_801F7816;
 extern s16 D_801F7806;
 
-void func_8005A1A0(s16 a, s16 b) {
+void loseWeapon(s16 a, s16 b) {
     if (D_801F780C == a) {
         D_801F7814 = D_801F780C;
         D_801F7816 = b;
@@ -8716,7 +8716,7 @@ typedef struct {
     s16 unk220;
 } Unk8005A1FC;
 
-void func_8005A1FC(void) {
+void pickupTakenTask(void) {
     Unk8005A1FC *d = (Unk8005A1FC *)gCurTask->vals;
     SVECTOR v;
 
@@ -8728,7 +8728,7 @@ void func_8005A1FC(void) {
     d->rot.vy += gFrameStep * 32;
     d->rot.vx += gFrameStep * 35;
     d->rot.vz += gFrameStep * 39;
-    func_8001F90C((void *)gModels[d->model], &v, &d->rot, 0);
+    drawModel((void *)gModels[d->model], &v, &d->rot, 0);
     if (d->floorY > 0x1000) {
         removeCurrentTask();
     }
@@ -8812,7 +8812,7 @@ typedef struct {
 extern Unk8005A4CC_Tab D_80096A8E[];
 
 void addHeart(void);
-void func_8005A1FC(void);
+void pickupTakenTask(void);
 
 void pickupTask(void) {
     Unk8005A4CC *p = (Unk8005A4CC *)gCurTask->vals;
@@ -8831,10 +8831,10 @@ void pickupTask(void) {
     pos.vz = p->unk4;
     p->floorY = stepTowards(p->floorY, 0x400, gFrameStep * 2);
     p->rot.vy += gFrameStep * 16;
-    func_80053D44((Unk80054784 *)p);
+    updateModelBox((Unk80054784 *)p);
     addMarker();
-    p->visibility = func_8001F90C((void *)gModels[p->model], &pos, &p->rot, -1);
-    func_800474F0(&pos, p->zoom, 0x400, -1, 0);
+    p->visibility = drawModel((void *)gModels[p->model], &pos, &p->rot, -1);
+    drawLockMarker(&pos, p->zoom, 0x400, -1, 0);
     if (p->visibility < 4) {
         p->offscreenTime++;
         if (p->offscreenTime > 60) {
@@ -8856,7 +8856,7 @@ void pickupTask(void) {
     }
     p->zoom = stepTowards(p->zoom, 0x1000, gFrameStep * 160);
     if (p->floorY == 0x400) {
-        func_8003E210(&pos, &p->rot, p->model, 0, 0, 0);
+        explodeModel(&pos, &p->rot, p->model, 0, 0, 0);
         removeCurrentTask();
         return;
     }
@@ -8864,7 +8864,7 @@ void pickupTask(void) {
         return;
     }
     if (p->hitType != 0) {
-        func_8003E210(&pos, &p->rot, p->model, 0, 0, 0);
+        explodeModel(&pos, &p->rot, p->model, 0, 0, 0);
         removeCurrentTask();
         return;
     }
@@ -8873,41 +8873,41 @@ void pickupTask(void) {
     }
     gTaskArgs[0] = 0;
     gTaskArgs[1] = 0;
-    createPlainTask(func_80059DAC, 0);
+    createPlainTask(flybySoundTask, 0);
     switch (D_80096A8E[p->type].type) {
     case 0:
         D_800B7080 = 0;
         if (D_80096A8E[p->type].unk0 == 2) {
-            func_8005A018(1, 0);
+            giveWeapon(1, 0);
         }
-        func_8005A018(D_80096A8E[p->type].unk0, D_80096A8E[p->type].unk2);
+        giveWeapon(D_80096A8E[p->type].unk0, D_80096A8E[p->type].unk2);
         break;
     case 1:
-        func_8005A0A4(D_80096A8E[p->type].unk2);
+        setFireMode(D_80096A8E[p->type].unk2);
         break;
     case 2:
-        func_8005A1A0(D_80096A8E[p->type].unk0, D_80096A8E[p->type].unk2);
+        loseWeapon(D_80096A8E[p->type].unk0, D_80096A8E[p->type].unk2);
         break;
     case 5:
         addHeart();
         break;
     case 3:
-        func_80059FE0();
+        addGrenade();
         break;
     case 4:
-        func_80059F20();
+        addRocket();
         break;
     case 6:
-        func_80059EE8(D_80096A8E[p->type].unk0);
+        addShieldTime(D_80096A8E[p->type].unk0);
         break;
     case 7:
-        func_8005A018(4, 3);
+        giveWeapon(4, 3);
         break;
     }
     if (gCurTask->func == gDeadTaskFunc) {
         TRAP();
     } else {
-        gCurTask->func = func_8005A1FC;
+        gCurTask->func = pickupTakenTask;
     }
 }
 
@@ -8947,7 +8947,7 @@ typedef struct {
     s16 floorY;
 } Unk8005A9B0;
 
-void func_8005A9B0(void) {
+void pickupDelayTask(void) {
     Unk8005A9B0 *p = (Unk8005A9B0 *)gCurTask->vals;
 
     if (--p->unk40 < 0) {
@@ -9040,7 +9040,7 @@ void createPickup(SVECTOR *pos, s16 type) {
     o->isPerson = 0;
     o->unk281 = 0;
     o->offscreenTime = 0;
-    func_80031C00(o);
+    getModelBox(o);
     o->floorY = 0;
 }
 #endif
@@ -9123,7 +9123,7 @@ void drawWeaponHud(Unk8005ABB8 *o) {
     while (1) {
         id = D_8009700C[o->weapon].ids[i];
         if (id != -1) {
-            func_80046C30(xy, id, 4, alpha);
+            drawSprite(xy, id, 4, alpha);
             i++;
             xy[1] += 0x20;
         } else {
@@ -9165,10 +9165,10 @@ void drawWeaponHud(Unk8005ABB8 *o) {
     while (i--) {
         if ((n & 1) && w) {
             xy[0] = o->unk8 + w;
-            func_80046E68(xy, icon, 2, col);
+            drawSpriteTinted(xy, icon, 2, col);
         } else {
             xy[0] = o->unk8;
-            func_80046E68(xy, icon, 3, col);
+            drawSpriteTinted(xy, icon, 3, col);
         }
         n--;
         xy[1] += h;
@@ -9177,7 +9177,7 @@ void drawWeaponHud(Unk8005ABB8 *o) {
 
 // NON_MATCHING: 26 lines, registers only
 #ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh2/nonmatchings/game_46C30", func_8005AFD0);
+INCLUDE_ASM("asm/dh2/nonmatchings/game_46C30", flatOp);
 #else
 typedef struct {
     SVECTOR pos;
@@ -9226,7 +9226,7 @@ extern SVECTOR gRelPos;
 extern SVECTOR D_800B6650;
 extern SVECTOR D_800B6658;
 
-void func_8005AFD0(Unk8005AFD0 *o) {
+void flatOp(Unk8005AFD0 *o) {
     SVECTOR p[4];
     SVECTOR top = D_800B6650;
     SVECTOR bottom = D_800B6658;
@@ -9374,7 +9374,7 @@ typedef struct {
     s16 unk122;
 } Unk8005B9F0;
 
-s32 func_8005B9F0(Unk8005B9F0 *d) {
+s32 drawTrail(Unk8005B9F0 *d) {
     s16 c = 0;
     s16 alive = 0;
     POLY_FT4 *prim = (POLY_FT4 *)gNextPrim;
@@ -9454,7 +9454,7 @@ typedef struct {
     s16 unk19C;
 } Unk8005BE40_Obj;
 
-void func_8005BE40(void) {
+void rocketBlastTask(void) {
     Unk8005BE40_Obj *o;
     Unk801F7548 *w;
     SVECTOR unused;
@@ -9475,8 +9475,8 @@ void func_8005BE40(void) {
         addBlastAt(o, a, b, c, 2);
     }
     o->unk18A += gFrameStep * 100;
-    func_800589F4((Unk80058DC4 *)o, a, 1);
-    func_8005B9F0((Unk80059394 *)o->unk40);
+    damageFacesNear((Unk80058DC4 *)o, a, 1);
+    drawTrail((Unk80059394 *)o->unk40);
     if (o->unk18A > 0x1000) {
         if (o->unk19C == -1) {
             w->unk36A--;
@@ -9485,7 +9485,7 @@ void func_8005BE40(void) {
     }
 }
 
-void func_8005BF98(Unk8005BF98 *p, s16 v) {
+void initTrail(Unk8005BF98 *p, s16 v) {
     s16 i = 0x17;
 
     do {
@@ -9502,7 +9502,7 @@ typedef struct {
     s16 idx;
 } Unk8005BFCC;
 
-void func_8005BFCC(Unk8005BFCC *p, SVECTOR *v) {
+void addTrailPoint(Unk8005BFCC *p, SVECTOR *v) {
     p->idx = (p->idx + 1) % 24;
     p->pts[p->idx].vx = v->vx;
     p->pts[p->idx].vy = v->vy;
@@ -9581,7 +9581,7 @@ void rocketTask(void) {
     do {
         o->unk18E[i] += o->unk194[i];
     } while (i--);
-    func_8005BFCC(&o->unk40, &gTempPos);
+    addTrailPoint(&o->unk40, &gTempPos);
     pos = &o->unk164;
     lookAtAngles(pos, &gTempPos, &gTempPos2);
     gTempPos2.vx = -gTempPos2.vx;
@@ -9589,15 +9589,15 @@ void rocketTask(void) {
     o->unk164.vx = gTempPos.vx;
     o->unk164.vy = gTempPos.vy;
     o->unk164.vz = gTempPos.vz;
-    func_8001F90C(gModels[o->unk3C], &gTempPos, &gTempPos2, -1);
+    drawModel(gModels[o->unk3C], &gTempPos, &gTempPos2, -1);
     if (o->unk19C > 0) {
-        func_800705A0(pos, 0x1000, 0x200, 0, -1, gCurTask);
+        addThreat(pos, 0x1000, 0x200, 0, -1, gCurTask);
         if (o->unk10 == 2) {
             addBlastAt(pos, 3000, 3000, 3200, 2);
-            func_8003E210(pos, &gTempPos2, 4, 8, 6, 0);
-            func_8003E210(pos, &gTempPos2, 4, 0, -8, 0);
-            func_8006B95C(pos);
-            func_80058E28(pos);
+            explodeModel(pos, &gTempPos2, 4, 8, 6, 0);
+            explodeModel(pos, &gTempPos2, 4, 0, -8, 0);
+            createBlastRing(pos);
+            createFaceDamage(pos);
             if (o->unk1AA != 0) {
                 gActorCount--;
             }
@@ -9605,7 +9605,7 @@ void rocketTask(void) {
             return;
         }
     }
-    func_8005B9F0(&o->unk40);
+    drawTrail(&o->unk40);
     if (o->unk19C == -1) {
         addBlastAt(&o->unk164, 300, 300, 600, 2);
     }
@@ -9620,9 +9620,9 @@ void rocketTask(void) {
         o->unk18A--;
         if (o->unk18A == 0) {
             if (o->unk19C < 0) {
-                func_8003E210(&o->unk164, &gTempPos, 4, 0, 0, 0);
-                func_8003E210(&o->unk164, &gTempPos, 4, 0, 0, 0);
-                func_8005D0E0(o);
+                explodeModel(&o->unk164, &gTempPos, 4, 0, 0, 0);
+                explodeModel(&o->unk164, &gTempPos, 4, 0, 0, 0);
+                createBigBlast(o);
                 w->unk24E = randRange(0x30) - 0x18;
                 w->unk250 = randRange(0x30) - 0x18;
                 w->unk252 = randRange(0x30) - 0x18;
@@ -9636,13 +9636,13 @@ void rocketTask(void) {
             if (gCurTask->func == gDeadTaskFunc) {
                 TRAP();
             } else {
-                gCurTask->func = func_8005BE40;
+                gCurTask->func = rocketBlastTask;
             }
         }
     }
 }
 
-void func_8005C5C0(void) {
+void playRocketSound(void) {
     gSoundReq.pan = 0x1000;
     gSoundReq.panStep = -0x66;
     gSoundReq.pitchExtra = 0;
@@ -9681,14 +9681,14 @@ s32 fireRocket(SVECTOR *a, SVECTOR *b, s32 c, struct Task *owner) {
     t = (Unk8005C678_T *)gTaskPtrs[2]->vals;
     d = distance3D(a, b);
     if ((s16)c == -1 && d < 0x670) {
-        func_8003D51C(0x15);
+        showBonusText(0x15);
         return 0;
     }
     task = createTask(rocketTask, 3, 0x1AC);
     if (task == NULL) {
         return 0;
     }
-    func_8005C5C0();
+    playRocketSound();
     p = (Unk8005C678 *)task->data;
     p->unk1AA = 0;
     p->unk1A0 = owner;
@@ -9759,7 +9759,7 @@ s32 fireRocket(SVECTOR *a, SVECTOR *b, s32 c, struct Task *owner) {
             p->unk194[i] = randRange(0x40) - 0x20;
         }
     } while (i--);
-    func_8005BF98(&p->unk40, -1);
+    initTrail(&p->unk40, -1);
     return -1;
 }
 
@@ -9783,7 +9783,7 @@ typedef struct {
     Unk8002A35C ground;
 } Unk8005D0E0_Data;
 
-void func_8005CB50(void) {
+void bigBlastTask(void) {
     Unk8005D0E0_Data *d = (Unk8005D0E0_Data *)gCurTask->vals;
     POLY_FT4 *prim = gNextPrim;
     POLY_FT4 *p;
@@ -9836,7 +9836,7 @@ void func_8005CB50(void) {
     }
     shade >>= 2;
     p = prim;
-    i = func_8002470C(0x20, 8);
+    i = lerpByFrameStep(0x20, 8);
     while (i--) {
         size = (d->velY[i] * gProjDist) / z;
         a = d->rotA[i];
@@ -9891,12 +9891,12 @@ void func_8005CB50(void) {
     gNextPrim = prim;
 }
 
-void func_8005D0E0(Unk8002A35C *pos) {
+void createBigBlast(Unk8002A35C *pos) {
     Unk8003BA6C_Task *t;
     Unk8005D0E0_Data *d;
     s16 i;
 
-    t = createTask(func_8005CB50, 3, 0x218);
+    t = createTask(bigBlastTask, 3, 0x218);
     if (t == NULL) {
         return;
     }

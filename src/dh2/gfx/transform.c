@@ -27,7 +27,7 @@ void transformPointYZX(SVECTOR *rot, SVECTOR *v, SVECTOR *base, SVECTOR *out) {
     out->vz = base->vz + tmp.vz;
 }
 
-u8 func_80024864(v)
+u8 getClipCode(v)
 SVECTOR *v;
 {
     SetRotMatrix(&gViewMatrix);
@@ -45,7 +45,7 @@ SVECTOR *v;
     return 6;
 }
 
-void func_80024914(SVECTOR *a, SVECTOR *b, SVECTOR *c, SVECTOR *out) {
+void getFaceNormal(SVECTOR *a, SVECTOR *b, SVECTOR *c, SVECTOR *out) {
     s32 ax, ay, az;
     s32 cx, cy, cz;
     s32 nx, ny, nz;
@@ -137,7 +137,7 @@ typedef struct {
     s16 rx, ry, rz;
 } Unk80024E40;
 
-void func_80024E40(Unk80024E40 *p) {
+void doubleTransform(Unk80024E40 *p) {
     p->x = p->x * 2;
     p->y = p->y * 2;
     p->z = p->z * 2;
@@ -146,7 +146,7 @@ void func_80024E40(Unk80024E40 *p) {
     p->rz = p->rz * 381 >> 9;
 }
 
-void func_80024EBC(s16 *p) {
+void halveTransform(s16 *p) {
     p[3] = (p[3] * 0x800) >> 12;
     p[4] = (p[4] * 0x800) >> 12;
     p[5] = (p[5] * 0x800) >> 12;
@@ -155,7 +155,7 @@ void func_80024EBC(s16 *p) {
     p[2] = (p[2] * 0x800) >> 12;
 }
 
-s32 func_80024F08(s32 a, s32 b, s32 t) {
+s32 lerpAngle(s32 a, s32 b, s32 t) {
     s32 d = (b - a) << 20 >> 20;
 
     return a + (t * d >> 12);
@@ -168,7 +168,7 @@ s32 minInt(s32 a, s32 b) {
     return a;
 }
 
-s32 func_80024F4C(s32 base, s32 size) {
+s32 alignEnd(s32 base, s32 size) {
     return (base + size + 3) & ~3;
 }
 
@@ -216,7 +216,7 @@ void transformPointYZX32(SVECTOR *rot, SVECTOR *v, VECTOR *base, VECTOR *out) {
     out->vz = base->vz + tmp.vz;
 }
 
-void func_800251C0(SVECTOR *rot, SVECTOR *v, SVECTOR *base, SVECTOR *out) {
+void transformPointByView(SVECTOR *rot, SVECTOR *v, SVECTOR *base, SVECTOR *out) {
     VECTOR tmp;
 
     setViewRotation(rot, &gTempMatrix);
@@ -406,7 +406,7 @@ s32 vecLength32(VECTOR *v) {
     return SquareRoot0(v->vx * v->vx + v->vy * v->vy + v->vz * v->vz);
 }
 
-s16 func_80025A58(s16 cur, s16 target) {
+s16 easeAngle(s16 cur, s16 target) {
     s16 s;
 
     target -= cur;
@@ -427,7 +427,7 @@ s16 func_80025A58(s16 cur, s16 target) {
     return cur;
 }
 
-s16 func_80025AC0(s16 cur, s16 target) {
+s16 easeTowards(s16 cur, s16 target) {
     s16 d = target - cur;
 
     if (d == 0) {
@@ -465,7 +465,7 @@ s32 projectOnSegment(VECTOR *p, VECTOR *a, VECTOR *b) {
     return (dot << 12) / len;
 }
 
-s32 func_80025C30(VECTOR *a, VECTOR *b, VECTOR *p) {
+s32 lineDistance(VECTOR *a, VECTOR *b, VECTOR *p) {
     s32 ax = a->vx;
     s32 az = a->vz;
     s32 bx = b->vx;
@@ -531,10 +531,10 @@ extern s16 D_8009357C[];
 extern s16 D_800935AC[];
 extern s16 D_800935BC[];
 extern unsigned short gTempPalette[];
-extern s16 D_800B7348;
+extern s16 gTexPageCount;
 void tintPalette(unsigned short *src, s16 t, u8 r, u8 g, u8 b, s16 flag);
 
-void func_80025EC4(void) {
+void loadTexturesTask(void) {
     Unk80025EC4 *d = (Unk80025EC4 *)gCurTask->vals;
     s16 unused[10] = {32, 33, 34, 35, 40, 41, 32, 42, 52};
     void *rows = getPackEntry(gLevelPack, 7);
@@ -557,7 +557,7 @@ void func_80025EC4(void) {
     if (d->row < getPackEntrySize(gLevelPack, 6) >> 5) {
         i = 14;
         do {
-            data = (unsigned short *)func_80024F4C((s32)getPackEntry(gLevelPack, 6), d->row << 5);
+            data = (unsigned short *)alignEnd((s32)getPackEntry(gLevelPack, 6), d->row << 5);
             if (d->row >= getPackEntrySize(gLevelPack, 6) >> 5) {
                 return;
             }
@@ -586,14 +586,14 @@ void func_80025EC4(void) {
         s16 py;
         unsigned long *img;
 
-        px = (D_800B7348 - d->pages--) * 0x40 + 0x400;
+        px = (gTexPageCount - d->pages--) * 0x40 + 0x400;
         if (px >= 0x400) {
             px -= 0x400;
             py = 0x100;
         } else {
             py = 0;
         }
-        img = (unsigned long *)func_80024F4C((s32)getPackEntry(gLevelPack, 0), d->pages << 15);
+        img = (unsigned long *)alignEnd((s32)getPackEntry(gLevelPack, 0), d->pages << 15);
         DrawSync(0);
         LoadTPage(img, 0, 0, px, py, 0x100, 0x100);
         DrawSync(0);
@@ -653,10 +653,10 @@ void initTexInfo(void) {
 }
 
 extern s16 D_80093594[];
-extern s16 D_800B7348;
+extern s16 gTexPageCount;
 extern void *getPackEntry(void *data, s16 i);
 extern u32 getPackEntrySize(void *data, s16 i);
-void func_80025EC4(void);
+void loadTexturesTask(void);
 
 typedef struct {
     s16 unk0;
@@ -664,7 +664,7 @@ typedef struct {
     s16 unk4;
 } Unk80026464;
 
-void func_80026464(void) {
+void startTextureLoad(void) {
     u16 k = 0;
     u16 x0 = 0x300;
     s16 y0 = 0x100;
@@ -697,10 +697,10 @@ void func_80026464(void) {
         gTexInfo[m].u3 = u + 0x1F;
         gTexInfo[m].v3 = v + 0x1F;
     } while (m--);
-    D_800B7348 = getPackEntrySize(gLevelPack, 7) >> 7;
+    gTexPageCount = getPackEntrySize(gLevelPack, 7) >> 7;
     getPackEntry(gLevelPack, 0);
-    for (i = 0; i < D_800B7348; i++) {
-        px = (D_800B7348 - 1 - i) * 0x40 + 0x400;
+    for (i = 0; i < gTexPageCount; i++) {
+        px = (gTexPageCount - 1 - i) * 0x40 + 0x400;
         if (px >= 0x400) {
             px -= 0x400;
             py = 0x100;
@@ -734,13 +734,13 @@ void func_80026464(void) {
         }
     }
     w->unk4 = 0;
-    w->unk2 = D_800B7348;
+    w->unk2 = gTexPageCount;
     task = gCurTask;
     task->saved = task->func;
     if (task->func == gDeadTaskFunc) {
         TRAP();
     } else {
-        task->func = func_80025EC4;
+        task->func = loadTexturesTask;
     }
 }
 
@@ -748,7 +748,7 @@ extern void DpqColor(CVECTOR *v0, long p, CVECTOR *v1);
 
 extern unsigned short gTempPalette[];
 
-void func_800267F0(u16 *src, s16 depth) {
+void sepiaPalette(u16 *src, s16 depth) {
     u16 *dst = gTempPalette;
     CVECTOR c;
     u16 i;
@@ -779,7 +779,7 @@ void func_800267F0(u16 *src, s16 depth) {
     }
 }
 
-u8 func_80026988(u8 c, s16 k) {
+u8 scaleTexCoord(u8 c, s16 k) {
     s16 v = ((c - 0x80) * k >> 12) + 0x80;
 
     if (v < 0) {
@@ -791,7 +791,7 @@ u8 func_80026988(u8 c, s16 k) {
     return 0xFF;
 }
 
-void func_800267F0(unsigned short *src, s16 t);
+void sepiaPalette(unsigned short *src, s16 t);
 
 void tintPalette(unsigned short *src, s16 t, u8 r, u8 g, u8 b, s16 flag) {
     unsigned short *dst;
@@ -803,7 +803,7 @@ void tintPalette(unsigned short *src, s16 t, u8 r, u8 g, u8 b, s16 flag) {
     SetFarColor(r, g, b);
     dst = gTempPalette;
     if (flag) {
-        func_800267F0(src, t);
+        sepiaPalette(src, t);
         return;
     }
     i = 0;

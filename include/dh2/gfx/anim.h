@@ -7,9 +7,9 @@
 #include "dh2/anim.h"
 #include "dh2/game_types.h"
 
-void func_80034A18(void);
+void initAnims(void);
 void setAnimLook(void *anim, s16 arg);
-void func_80034FD8(void *anim, s16 arg);
+void setLookByIndex(void *anim, s16 arg);
 void setRandomLook(Unk80035384 *obj);
 void initAnim(Unk80035384 *obj);
 int randomAnimTime(int i);

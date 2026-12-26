@@ -127,7 +127,7 @@ MATRIX *setViewRotation(SVECTOR *rot, MATRIX *m) {
     return m;
 }
 
-MATRIX *func_80027674(SVECTOR *rot, MATRIX *m) {
+MATRIX *setViewRotationRolled(SVECTOR *rot, MATRIX *m) {
     u16 ax, ay, az;
     s16 cx, sx, cy, sy, cz, sz;
     s32 sxsy, sxcy;
@@ -184,7 +184,7 @@ MATRIX *rotMatrixXYZ(SVECTOR *r, MATRIX *m) {
     return m;
 }
 
-void func_80027AB4(Unk8002B728_Face *f) {
+void drawAxisBillboard(Unk8002B728_Face *f) {
     SVECTOR s0;
     SVECTOR s1;
     VECTOR a;
@@ -211,7 +211,7 @@ void func_80027AB4(Unk8002B728_Face *f) {
     if (a.vz < absInt(a.vx / 2)) {
         return;
     }
-    x = gProjDist * a.vx / a.vz + D_800B6BD8;
+    x = gProjDist * a.vx / a.vz + gScreenCenterX;
     if (x > 0x3C0) {
         return;
     }
@@ -219,9 +219,9 @@ void func_80027AB4(Unk8002B728_Face *f) {
         return;
     }
     s0.vx = x;
-    x = gProjDist * a.vy / a.vz + D_800B6BE0;
+    x = gProjDist * a.vy / a.vz + gScreenCenterY;
     s0.vy = x;
-    x = gProjDist * b.vx / b.vz + D_800B6BD8;
+    x = gProjDist * b.vx / b.vz + gScreenCenterX;
     s1.vx = x;
     if (x > 0x3C0) {
         return;
@@ -229,7 +229,7 @@ void func_80027AB4(Unk8002B728_Face *f) {
     if (x < -0x140) {
         return;
     }
-    x = gProjDist * b.vy / b.vz + D_800B6BE0;
+    x = gProjDist * b.vy / b.vz + gScreenCenterY;
     s1.vy = x;
     dx = b.vx - a.vx;
     dy = b.vy - a.vy;

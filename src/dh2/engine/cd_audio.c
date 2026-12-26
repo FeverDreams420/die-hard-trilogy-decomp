@@ -17,13 +17,13 @@ long SpuIsTransferCompleted(long flag);
 
 static u8 gCdPos[8];
 
-void func_8003D858(void) {
+void animsLoaded(void) {
     gDebugStep = 3;
-    func_80034A18();
+    initAnims();
     gLoadProgress = 0x19;
 }
 
-void func_8003D890(s16 n) {
+void waitFrames(s16 n) {
     while (n--) {
         VSync(0);
     }
@@ -35,7 +35,7 @@ typedef struct {
     s16 unkC;
 } Unk8003D8D4;
 
-void func_8003D8D4(void) {
+void loadSoundsTask(void) {
     Unk8003D8D4 *p = (Unk8003D8D4 *)gCurTask->vals;
 
     gDebugStep = 1;
@@ -52,10 +52,10 @@ void func_8003D8D4(void) {
         gDebugStep = 2;
         if (gJointsReady) {
             startFileLoad(gLevelPack, gLoadedLevel + 0x2D);
-            gLoadDoneFunc = func_8003CF4C;
+            gLoadDoneFunc = unpackLevelTask;
         } else {
             startFileLoad(D_8019B140, 0x45);
-            gLoadDoneFunc = func_8003D858;
+            gLoadDoneFunc = animsLoaded;
         }
         if (gCurTask->func == gDeadTaskFunc) {
             TRAP();
@@ -67,10 +67,10 @@ void func_8003D8D4(void) {
         p->unk0 = 0;
         if (gJointsReady) {
             startFileLoad(gLevelPack, gLoadedLevel + 0x2D);
-            gLoadDoneFunc = func_8003CF4C;
+            gLoadDoneFunc = unpackLevelTask;
         } else {
             startFileLoad(D_8019B140, 0x45);
-            gLoadDoneFunc = func_8003D858;
+            gLoadDoneFunc = animsLoaded;
         }
         if (gCurTask->func == gDeadTaskFunc) {
             TRAP();
@@ -82,7 +82,7 @@ void func_8003D8D4(void) {
 
 extern s32 D_800BDF04[];
 
-void func_8003D8D4(void);
+void loadSoundsTask(void);
 
 typedef struct {
     s16 unk0;
@@ -90,18 +90,18 @@ typedef struct {
     s16 unkC;
 } Unk8003DAC4;
 
-void func_8003DAC4(void) {
+void loadLevelTask(void) {
     Unk8003DAC4 *p = (Unk8003DAC4 *)gCurTask->vals;
 
     gLoadProgress = 0;
-    D_800B73D0 = 0;
+    gMapReady = 0;
     gDebugFont2 = 0;
     gCdFirstLoad = -1;
     gLevelPack = (void *)align4((s32)gLevelMem);
     gLoadPtr = (s32 *)align4((s32)D_800BDF04);
-    func_800336C0();
+    initWobble();
     startFileLoad(gLoadPtr, gLoadedLevel + 0x3D);
-    gLoadDoneFunc = func_8003D8D4;
+    gLoadDoneFunc = loadSoundsTask;
     initVoices();
     p->unk0 = 0;
     p->unkC = 0;
@@ -173,7 +173,7 @@ void pauseCdAudio(void) {
     }
 }
 
-void func_8003DE20(void) {
+void playLevelMusic(void) {
     playCdTrack(gLoadedLevel);
     setCdMixVolume(0x3FF);
 }

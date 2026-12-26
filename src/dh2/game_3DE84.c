@@ -28,21 +28,21 @@ typedef struct {
 
 extern Unk800881B0 D_800881B0;
 extern s16 gEditSpawn;
-extern s16 D_800B63D0;
-extern s16 D_800B6CA0;
+extern s16 gEditWaitSpawns;
+extern s16 gEditStep;
 extern s16 gEditPath;
 extern s16 gEditMenuRow;
 extern u16 gEditLevel;
 extern SVECTOR *gEditPathPoints;
 
-void func_800408FC(s16 colour, s16 idx);
-void func_8005F604();
+void drawPath(s16 colour, s16 idx);
+void saveCardFile();
 extern void *memcpy(void *dst, const void *src, u32 n);
-void func_8001EC38(void);
+void drawMapTask(void);
 
 static s16 D_800B69E8;
 
-static s16 D_800B69F0;
+static s16 gPcFileSlot;
 
 typedef struct {
     SVECTOR *v[4];
@@ -73,7 +73,7 @@ typedef struct {
     s16 timer;
 } Unk8003E210;
 
-void func_8003DE84(void) {
+void explodeModelTask(void) {
     Unk8003E210 *d = (Unk8003E210 *)gCurTask->vals;
     VECTOR scale = {0x2000, 0x2000, 0x2000, 0};
     PackedFT4 *prim;
@@ -97,7 +97,7 @@ void func_8003DE84(void) {
     for (i = 0; i < 20; i++) {
         if (p->v[0].vy != -0x3FDC) {
             gOtz = RotTransPers4(&p->v[0], &p->v[1], &p->v[2], &p->v[3], &gNextRawFT4->xy0, &gNextRawFT4->xy1, &gNextRawFT4->xy3, &gNextRawFT4->xy2, &gGteP, &gGteFlag);
-            if ((s16)func_80024664(0x100) == 0) {
+            if ((s16)checkDepth(0x100) == 0) {
                 tex = (u16 *)((u8 *)gTexInfo + d->tex[i]);
                 *(u32 *)&gNextRawFT4->uv0 = *(u32 *)tex;
                 *(u32 *)&gNextRawFT4->uv1 = *(u32 *)(tex + 18);
@@ -132,10 +132,10 @@ void func_8003DE84(void) {
     }
 }
 
-extern void func_8003DE84(void);
+extern void explodeModelTask(void);
 extern Unk8003BA6C_Task *createTask(void (*fn)(), s16 flags, s16 size);
 
-void func_8003E210(SVECTOR *pos, SVECTOR *rot, s16 model, s16 vx, s16 vy, s16 vz) {
+void explodeModel(SVECTOR *pos, SVECTOR *rot, s16 model, s16 vx, s16 vy, s16 vz) {
     VECTOR out;
     SVECTOR dir;
     Unk8003BA6C_Task *t;
@@ -147,7 +147,7 @@ void func_8003E210(SVECTOR *pos, SVECTOR *rot, s16 model, s16 vx, s16 vy, s16 vz
     playSoundAtPos(0x3D, pos);
     playSoundAtPos(0x3F, pos);
     rotMatrixYZX(rot, &gTempMatrix);
-    t = createTask(func_8003DE84, 0x10, 0x364);
+    t = createTask(explodeModelTask, 0x10, 0x364);
     if (t == NULL) {
         return;
     }
@@ -223,9 +223,9 @@ s32 evalPath(SVECTOR *a, u32 t, s32 unused, SVECTOR *pos, SVECTOR *rot) {
             pos->vz = lerp12(p->vz, q->vz, frac);
             r0 = &a[i + 15];
             r1 = &a[i + 16];
-            rot->vx = func_80024F08(r0->vx, r1->vx, frac);
-            rot->vy = func_80024F08(r0->vy, r1->vy, frac);
-            rot->vz = func_80024F08(r0->vz, r1->vz, frac);
+            rot->vx = lerpAngle(r0->vx, r1->vx, frac);
+            rot->vy = lerpAngle(r0->vy, r1->vy, frac);
+            rot->vz = lerpAngle(r0->vz, r1->vz, frac);
             return i;
         }
     }
@@ -258,7 +258,7 @@ void projectPoint(SVECTOR *pos, s16 *sxy) {
 
 // NON_MATCHING: one load lands before the clamp instead of after it
 #ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh2/nonmatchings/game_3DE84", func_8003E9A4);
+INCLUDE_ASM("asm/dh2/nonmatchings/game_3DE84", drawPointNumber);
 #else
 typedef struct {
     u8 c[4];
@@ -267,7 +267,7 @@ typedef struct {
 extern Unk8003E9A4_Color D_800B6464;
 int abs(int);
 
-void func_8003E9A4(SVECTOR *obj, s16 value) {
+void drawPointNumber(SVECTOR *obj, s16 value) {
     s16 pos[2];
     Unk8003E9A4_Color col = D_800B6464;
     u8 *p;
@@ -295,7 +295,7 @@ void func_8003E9A4(SVECTOR *obj, s16 value) {
 
 INCLUDE_SDATA("asm/dh2/nonmatchings/game_3DE84", D_800B6464);
 
-void func_8003EA90(SVECTOR *obj, s16 value, u8 *col) {
+void drawPointNumberColor(SVECTOR *obj, s16 value, u8 *col) {
     s16 pos[2];
     s16 v;
 
@@ -356,13 +356,13 @@ typedef struct {
 } Unk8003ECAC;
 
 extern u8 *D_8016B314;
-extern s32 D_800B7360;
+extern s32 gSavedFileSize;
 extern u8 *gRoutes;
-s32 func_8005FBB0(char *name, u8 *dst, s16 slot);
+s32 loadCardFile(char *name, u8 *dst, s16 slot);
 void closeVblankEvent(void);
 void openVblankEvent(void);
 
-void func_8003ECAC(char *name) {
+void verifyLevelFile(char *name) {
     Unk8003ECAC *d = (Unk8003ECAC *)gTaskPtrs[4]->vals;
     u8 *buf = D_8016B314;
     u8 *p;
@@ -373,8 +373,8 @@ void func_8003ECAC(char *name) {
     DrawSync(0);
     DrawSync(0);
     VSync(0);
-    func_8005FBB0(name, buf, 0);
-    n = D_800B7360 - 0x7C00;
+    loadCardFile(name, buf, 0);
+    n = gSavedFileSize - 0x7C00;
     p = (u8 *)gCameraPaths;
     i = n;
     while (i--) {
@@ -416,7 +416,7 @@ void func_8003ECAC(char *name) {
     openVblankEvent();
 }
 
-void func_8003EE98(char *name) {
+void saveLevelFile(char *name) {
     u8 *buf = gFrameBuffers[0].prim;
     s32 size;
 
@@ -431,7 +431,7 @@ void func_8003EE98(char *name) {
     size += 0x6000;
     memcpy(buf + size, gSpawns, 0x1C00);
     size += 0x1C00;
-    func_8005F604(name, buf, size, 0);
+    saveCardFile(name, buf, size, 0);
     while (size--) {
         buf[size] = 0;
     }
@@ -442,7 +442,7 @@ void func_8003EE98(char *name) {
 
 // NON_MATCHING: the second copy's source pointer lands in a different register
 #ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh2/nonmatchings/game_3DE84", func_8003F134);
+INCLUDE_ASM("asm/dh2/nonmatchings/game_3DE84", loadLevelFile);
 #else
 typedef struct {
     u8 data[0x6000];
@@ -452,12 +452,12 @@ typedef struct {
     u8 data[0x1C00];
 } Unk8003F134_B;
 
-s32 func_8005FBB0(char *name, u8 *dst, s16 slot);
+s32 loadCardFile(char *name, u8 *dst, s16 slot);
 void closeVblankEvent(void);
 void openVblankEvent(void);
-extern s32 D_800B7360;
+extern s32 gSavedFileSize;
 
-void func_8003F134(char *name) {
+void loadLevelFile(char *name) {
     u8 *buf = D_8016B314;
     s32 n;
     u8 *src;
@@ -466,8 +466,8 @@ void func_8003F134(char *name) {
     DrawSync(0);
     DrawSync(0);
     VSync(0);
-    func_8005FBB0(name, buf, 0);
-    n = D_800B7360;
+    loadCardFile(name, buf, 0);
+    n = gSavedFileSize;
     n -= 0x7C00;
     memcpy(gCameraPaths, buf, n);
     *(Unk8003F134_A *)gRoutes = *(Unk8003F134_A *)(buf + n);
@@ -487,7 +487,7 @@ typedef struct {
 
 extern Unk8016B318 D_8016B318[];
 
-void func_8003F314(char *name, s16 from, s32 to) {
+void saveGroupFile(char *name, s16 from, s32 to) {
     Unk8016B318 *dst = &D_8016B318[(gFrameIndex + 1) % 2];
     u8 *src;
     s32 size;
@@ -496,26 +496,26 @@ void func_8003F314(char *name, s16 from, s32 to) {
     src = gRoutes + from * 0xC0;
     size = (s16)(to - from + 1) * 0xC0;
     memcpy(dst, src, size);
-    func_8005F604(name, dst, size, 0);
+    saveCardFile(name, dst, size, 0);
 }
 
-void func_8003F408(void *src, s16 first, s16 last) {
+void loadGroupFile(void *src, s16 first, s16 last) {
     u8 *buf = gFrameBuffers[(gFrameIndex + 1) % 2].data;
     s32 n;
 
     DrawSync(0);
     n = last - first + 1;
-    func_8005FBB0(src, buf, 0);
-    if (D_800B72F0 < n * 192) {
-        n = D_800B72F0 / 192;
+    loadCardFile(src, buf, 0);
+    if (gBytesRead < n * 192) {
+        n = gBytesRead / 192;
     }
     memcpy(gRoutes + first * 192, buf, n * 192);
 }
 
-void func_8003F528(void *addr, s32 size, char *name) {
+void savePcFile(void *addr, s32 size, char *name) {
 }
 
-void func_8003F530(s32 n) {
+void savePcLevel(s32 n) {
     char a[] = "CAM0.DH2";
     char b[] = "PRO0.DH2";
     char c[] = "NME0.DH2";
@@ -523,12 +523,12 @@ void func_8003F530(s32 n) {
     a[3] = n + '0';
     b[3] = n + '0';
     c[3] = n + '0';
-    func_8003F528(gCameraPaths, 0x6B00, a);
-    func_8003F528(gRoutes, 0x6000, b);
-    func_8003F528(gSpawns, 0x1C00, c);
+    savePcFile(gCameraPaths, 0x6B00, a);
+    savePcFile(gRoutes, 0x6000, b);
+    savePcFile(gSpawns, 0x1C00, c);
 }
 
-void func_8003F624(s32 n) {
+void loadPcLevel(s32 n) {
     char cam[] = "CAM0.DH2";
     char pro[] = "PRO0.DH2";
     char nme[] = "NME0.DH2";
@@ -559,7 +559,7 @@ typedef struct {
 
 extern s16 gEditMode;
 
-void func_8003F6D0(void) {
+void loadEditCursor(void) {
     Unk8003F6D0_Src *src = (Unk8003F6D0_Src *)gCurTask->vals;
     Unk801F7550 *cfg = (Unk801F7550 *)gTaskPtrs[4]->vals;
     SVECTOR *v;
@@ -584,7 +584,7 @@ void func_8003F6D0(void) {
     }
 }
 
-void func_8003F7D4(s32 value, s32 total, s8 r, s8 g, s32 b) {
+void drawPathBar(s32 value, s32 total, s8 r, s8 g, s32 b) {
     TILE *prim = gNextPrim;
     s32 x;
 
@@ -636,7 +636,7 @@ typedef struct {
     SVECTOR unk10;
 } Unk8003FA60;
 
-void func_8003FA60(void) {
+void pickNearestItem(void) {
     s32 best = 0x8000;
     s32 type = 0;
     s32 idx = 0;
@@ -668,7 +668,7 @@ void func_8003FA60(void) {
     do {
         if (gEditPath == -1 || gSpawns[i].unk14 == gEditPath) {
             o = &gSpawns[i];
-            if (o->unk12 == D_800B63D0 && o->unk16 != 0) {
+            if (o->unk12 == gEditWaitSpawns && o->unk16 != 0) {
                 d = distanceXZNear((SVECTOR *)o, &p->unk10);
                 if (d < best) {
                     best = d;
@@ -690,20 +690,20 @@ void func_8003FA60(void) {
 
 extern s32 gEditTime;
 
-void func_8003FC9C(void) {
+void updateEditTime(void) {
     s32 step;
     s32 max;
 
     if (gMaskTriangle & gPadPressed[0]) {
-        func_8003FA60();
-        func_8003F6D0();
+        pickNearestItem();
+        loadEditCursor();
         if (gEditMode == 2) {
             gEditTime = gSpawns[gEditSpawn].unk8;
         }
         D_800B69E8 = -1;
     }
     if (gMaskTriangle & *(volatile s32 *)&gPadHeld) {
-        if (D_800B63D0 != 0) {
+        if (gEditWaitSpawns != 0) {
             step = 0x1D4C;
             max = 0x3A980;
         } else {
@@ -737,7 +737,7 @@ void func_8003FC9C(void) {
     }
 }
 
-void func_8003FF64(void) {
+void measurePath(void) {
     SVECTOR v;
     s32 sum = 0;
     s32 i;
@@ -759,7 +759,7 @@ void func_8003FF64(void) {
     } while (j--);
 }
 
-void func_80040054(s16 *pt, s16 angle) {
+void drawViewCone(s16 *pt, s16 angle) {
     SVECTOR a = {0x78, 0, -0x80, 0};
     SVECTOR b = {-0x78, 0, -0x80, 0};
     LINE_G2 *p;
@@ -798,7 +798,7 @@ void func_80040054(s16 *pt, s16 angle) {
     gNextPrim = p;
 }
 
-void func_80040248(s16 *pt, s16 angle) {
+void drawDirectionArrow(s16 *pt, s16 angle) {
     SVECTOR a = {0, 0, -12, 0};
     SVECTOR b = {4, 0, -4, 0};
     SVECTOR c = {-4, 0, -4, 0};
@@ -869,7 +869,7 @@ INCLUDE_SDATA("asm/dh2/nonmatchings/game_3DE84", D_800B6490);
 
 extern SVECTOR D_800B6490;
 
-void func_800405E4(s16 *pos, u8 c) {
+void drawCrossMarker(s16 *pos, u8 c) {
     SVECTOR unused = D_800B6490;
     LINE_F2 *l = gNextPrim;
 
@@ -895,7 +895,7 @@ void func_800405E4(s16 *pos, u8 c) {
     gNextPrim = l;
 }
 
-void func_80040718(s16 *pos) {
+void drawPlusMarker(s16 *pos) {
     SVECTOR unused = D_800B6490;
     LINE_F2 *l = gNextPrim;
 
@@ -921,24 +921,24 @@ void func_80040718(s16 *pos) {
     gNextPrim = l;
 }
 
-void func_80040844(void) {
+void drawAllPaths(void) {
     s16 i;
 
     if (gEditMode == 2 || gEditMenuRow == 2) {
-        func_800408FC(0, gEditPath);
+        drawPath(0, gEditPath);
         return;
     }
     i = 0x3F;
     do {
         if (i == gEditPath && (gFrameCount & 8)) {
-            func_800408FC(0, i);
+            drawPath(0, i);
         } else {
-            func_800408FC((i & 3) + 1, i);
+            drawPath((i & 3) + 1, i);
         }
     } while (i--);
 }
 
-void func_800408FC(s16 colour, s16 idx) {
+void drawPath(s16 colour, s16 idx) {
     s16 sxy[2];
     Unk800462F0_Mesh *mesh = &gCameraPaths[idx];
     Unk800881B0 colours = D_800881B0;
@@ -965,11 +965,11 @@ void func_800408FC(s16 colour, s16 idx) {
     gNextPrim = prim;
     pos = &mesh->v[i];
     projectPoint(pos, sxy);
-    if (D_800B63D0 != 0 && idx == gEditPath) {
-        func_800405E4(sxy, 0xFF);
-        func_80040054(sxy, mesh->unk80[i].vy);
+    if (gEditWaitSpawns != 0 && idx == gEditPath) {
+        drawCrossMarker(sxy, 0xFF);
+        drawViewCone(sxy, mesh->unk80[i].vy);
     } else {
-        func_800405E4(sxy, 0x80);
+        drawCrossMarker(sxy, 0x80);
     }
 }
 
@@ -979,11 +979,11 @@ typedef struct {
     s16 unk4;
 } Unk80040BA4_Vals;
 
-void func_8003E9A4();
+void drawPointNumber();
 s32 evalPath(SVECTOR *a, u32 t, s32 unused, SVECTOR *pos, SVECTOR *rot);
-void func_80040248();
+void drawDirectionArrow();
 
-void func_80040BA4(void) {
+void drawPathSpawns(void) {
     Unk80040BA4_Vals *p;
     s16 sxy[4];
     s16 i;
@@ -992,20 +992,20 @@ void func_80040BA4(void) {
     p = (Unk80040BA4_Vals *)gCurTask->vals;
     i = 0xFF;
     do {
-        if (gSpawns[i].unk16 != 0 && gEditPath == gSpawns[i].unk14 && D_800B63D0 == gSpawns[i].unk12) {
+        if (gSpawns[i].unk16 != 0 && gEditPath == gSpawns[i].unk14 && gEditWaitSpawns == gSpawns[i].unk12) {
             projectPoint((SVECTOR *)&gSpawns[i], sxy);
-            func_80040718(sxy);
-            func_8003E9A4(&gSpawns[i], 0x100 - i);
+            drawPlusMarker(sxy);
+            drawPointNumber(&gSpawns[i], 0x100 - i);
         }
     } while (i--);
-    if ((gMaskTriangle & *(volatile s32 *)&gPadHeld) && D_800B63D0 == 0) {
+    if ((gMaskTriangle & *(volatile s32 *)&gPadHeld) && gEditWaitSpawns == 0) {
         evalPath(gEditPathPoints, gEditTime, 1, &gTempPos, &gTempPos2);
         p->unk0 = gTempPos.vx;
         p->unk4 = gTempPos.vz;
         projectPoint(&gTempPos, sxy);
         r = gTempPos2.vy;
-        func_80040054(sxy, r);
-        func_80040248(sxy, r);
+        drawViewCone(sxy, r);
+        drawDirectionArrow(sxy, r);
     }
 }
 
@@ -1017,7 +1017,7 @@ typedef struct {
     SVECTOR *v[4];
 } Unk80040D54;
 
-void func_80040D54(Unk80040D54 *f, VECTOR *out) {
+void getFaceCenter32(Unk80040D54 *f, VECTOR *out) {
     if (f->v[3] != (SVECTOR *)-1) {
         out->vx = (f->v[0]->vx + f->v[1]->vx + f->v[2]->vx + f->v[3]->vx) >> 2;
         out->vy = (f->v[0]->vy + f->v[1]->vy + f->v[2]->vy + f->v[3]->vy) >> 2;
@@ -1029,32 +1029,32 @@ void func_80040D54(Unk80040D54 *f, VECTOR *out) {
     }
 }
 
-extern s16 D_800B7048[];
+extern s16 gDebugValue2[];
 
-void func_80040F04(s32 i) {
+void stepDebugValue(s32 i) {
     if (gMaskLeft[1] & *(volatile s32 *)&gMenuPressed) {
-        if (++D_800B7048[i] == 0x100) {
-            D_800B7048[i] = 0;
+        if (++gDebugValue2[i] == 0x100) {
+            gDebugValue2[i] = 0;
         }
     }
     if (gMaskLeft[0] & *(volatile s32 *)&gMenuPressed) {
-        if (--D_800B7048[i] == -1) {
-            D_800B7048[i] = 0xFF;
+        if (--gDebugValue2[i] == -1) {
+            gDebugValue2[i] = 0xFF;
         }
     }
 }
 
-extern s16 D_800B6EC8;
+extern s16 gDebugValue;
 
-void func_80040FB4(void) {
+void stepDebugValue2(void) {
     if (gMaskLeft[1] & *(volatile s32 *)&gMenuPressed) {
-        if (++D_800B6EC8 == 0x100) {
-            D_800B6EC8 = 0;
+        if (++gDebugValue == 0x100) {
+            gDebugValue = 0;
         }
     }
     if (gMaskLeft[0] & *(volatile s32 *)&gMenuPressed) {
-        if (--D_800B6EC8 == -1) {
-            D_800B6EC8 = 0xFF;
+        if (--gDebugValue == -1) {
+            gDebugValue = 0xFF;
         }
     }
 }
@@ -1078,7 +1078,7 @@ void drawMenuArrow(s16 x, s32 y, u8 r, u8 g, u8 b) {
 
 void drawMenuArrow(s16, s32, u8, u8, u8);
 
-void func_8004110C(void) {
+void drawEditMenuArrow(void) {
     if (gMaskSquare & *(volatile s32 *)&gPadHeld) {
         drawMenuArrow(0x12, gEditMenuRow * 8 + 0x18, 0xFF, 0, 0);
     }
@@ -1092,7 +1092,7 @@ extern char D_800881E0[];
 extern char D_800881EC[];
 extern char D_80094C0C[][16];
 
-void func_80041168(void) {
+void drawEditMenu(void) {
     Unk801F7550 *d = (Unk801F7550 *)gTaskPtrs[4]->vals;
 
     FntPrint("FREE\n");
@@ -1101,7 +1101,7 @@ void func_80041168(void) {
     FntPrint(D_800881E0, D_80094C0C[gEditLevel]);
     FntPrint("CARD \n");
     FntPrint("GROUP\n");
-    FntPrint(D_800881EC, D_800B6CA0);
+    FntPrint(D_800881EC, gEditStep);
 }
 
 typedef struct {
@@ -1109,7 +1109,7 @@ typedef struct {
     s16 unkC;
 } Unk80041228;
 
-void func_80041228(void) {
+void updateEditMenu(void) {
     Unk80041228 *p = (Unk80041228 *)gTaskPtrs[4]->vals;
 
     if ((gMaskUp & gPadPressed[0]) && gEditMenuRow != 0) {
@@ -1120,8 +1120,8 @@ void func_80041228(void) {
     }
     if (gMaskRight & gPadPressed[0]) {
         if (gEditMenuRow == 6) {
-            if (D_800B6CA0 < 0x80) {
-                D_800B6CA0 += 4;
+            if (gEditStep < 0x80) {
+                gEditStep += 4;
             }
         } else if (gEditMenuRow == 1) {
             gEditPath = (gEditPath + 1) % 64;
@@ -1134,8 +1134,8 @@ void func_80041228(void) {
     }
     if (gMaskLeft[0] & gPadPressed[0]) {
         if (gEditMenuRow == 6) {
-            if (D_800B6CA0 > 4) {
-                D_800B6CA0 -= 4;
+            if (gEditStep > 4) {
+                gEditStep -= 4;
             }
         } else if (gEditMenuRow == 1) {
             if (--gEditPath == -1) {
@@ -1178,28 +1178,28 @@ typedef struct {
     s16 unk18;
 } Unk80041558_T;
 
-extern s16 D_800B63CC;
-extern s16 D_800B63CA;
+extern s16 gEditHolding;
+extern s16 gEditMenuOpen;
 extern s16 D_800B63C4;
 
-void func_80041228(void);
+void updateEditMenu(void);
 
-void func_80041558(void) {
+void updateEditMode(void) {
     Unk80041558_P *p = (Unk80041558_P *)gCurTask->vals;
     Unk80041558_T *t = (Unk80041558_T *)gTaskPtrs[4]->vals;
     s32 held = gMaskSquare & *(volatile s32 *)&gPadHeld;
 
-    if ((gMaskCircle & gPadPressed[0]) && D_800B63CC == 0) {
-        D_800B63D0 = D_800B63D0 == 0;
+    if ((gMaskCircle & gPadPressed[0]) && gEditHolding == 0) {
+        gEditWaitSpawns = gEditWaitSpawns == 0;
         return;
     }
     if (held) {
-        func_80041228();
-        func_80041168();
-        D_800B63CA = 1;
+        updateEditMenu();
+        drawEditMenu();
+        gEditMenuOpen = 1;
         return;
     }
-    if (D_800B63CA == 1) {
+    if (gEditMenuOpen == 1) {
         if (gEditMenuRow == 6) {
             gEditMode = 0;
             gEditMenuRow = 0;
@@ -1239,20 +1239,20 @@ void func_80041558(void) {
             p->unk1A = gEditPathPoints[16].vy;
             p->unk1C = gEditPathPoints[16].vz;
         }
-        D_800B63CA = 0;
+        gEditMenuOpen = 0;
         gEditMenuRow = 0;
         D_800B63C4 = 0;
-        if (D_800B63CC != 0) {
+        if (gEditHolding != 0) {
             gEditMode = 0;
             gEditSpawn = 0;
-            D_800B63CC = 0;
+            gEditHolding = 0;
         }
     }
     if (gEditMode == 0) {
         FntPrint("X TO GRAB\n[] FOR MENU\nPATH %d\n", gEditPath);
         return;
     }
-    if (D_800B63CC != 0) {
+    if (gEditHolding != 0) {
         if (gEditMode == 2) {
             FntPrint("HOLDING PROGRAM %d\n", t->unkC);
             FntPrint("LINKED TO PATH %d\n", gSpawns[gEditSpawn].unk14);
@@ -1283,7 +1283,7 @@ typedef struct {
     s16 unk1A;
 } Unk800418C4_O;
 
-void func_800418C4(void) {
+void addEditSpawn(void) {
     Unk800418C4_P *c = (Unk800418C4_P *)gTaskPtrs[4]->vals;
     Unk800418C4_O *o = (Unk800418C4_O *)gCurTask->vals;
     s16 i = 0xFF;
@@ -1298,7 +1298,7 @@ void func_800418C4(void) {
             gSpawns[i].unk1A = o->unk1A;
             t = c->unkC;
             gSpawns[i].unk16 = -1;
-            gSpawns[i].unk12 = D_800B63D0;
+            gSpawns[i].unk12 = gEditWaitSpawns;
             gSpawns[i].unk14 = gEditPath;
             gSpawns[i].unk8 = 0;
             gSpawns[i].unkC = 10;
@@ -1336,7 +1336,7 @@ typedef struct {
 
 extern SVECTOR gRelPos;
 
-void func_800419C0(void) {
+void drawEditCursor(void) {
     Unk800419C0 *d = (Unk800419C0 *)gCurTask->vals;
     DVECTOR xy;
     SVECTOR p;
@@ -1374,7 +1374,7 @@ void func_800419C0(void) {
     *(u16 *)&prim->u2 = ((Unk800419C0_Tex *)gTexInfo)[1].uv2;
     *(u16 *)&prim->u3 = ((Unk800419C0_Tex *)gTexInfo)[1].uv3;
     AddPrim(gCurOt + 20, gNextRawFT4++);
-    func_80040248(&xy, d->unk1A);
+    drawDirectionArrow(&xy, d->unk1A);
     PopMatrix();
     if (d->unk26 == 0) {
         sx = 0x400;
@@ -1460,11 +1460,11 @@ extern u16 gMaskR1;
 extern u16 gMaskR2;
 extern u16 gMaskL1;
 extern u16 gMaskL2;
-void func_800462F0(s32 dx, s32 dy, s32 dz);
-void func_80046394(void);
+void moveLevel(s32 dx, s32 dy, s32 dz);
+void scaleLevel(void);
 s16 scaleByFrameStep(s32 n);
 
-void func_80041DD8(void) {
+void moveEditCursor(void) {
     Unk80041DD8 *p = (Unk80041DD8 *)gCurTask->vals;
     Unk80041DD8_Hud *hud = (Unk80041DD8_Hud *)gTaskPtrs[4]->vals;
     SVECTOR a = D_800B64B0;
@@ -1490,33 +1490,33 @@ void func_80041DD8(void) {
                 drawText(0x100, 0x78, D_80088270, 2000, 800, gColorRed, gColorRed);
             }
             if (gMaskUp & gPadPressed[0]) {
-                func_800462F0(0, 0, D_800B6CA0);
-                p->pos.vz += D_800B6CA0;
+                moveLevel(0, 0, gEditStep);
+                p->pos.vz += gEditStep;
             }
             if (gMaskDown & gPadPressed[0]) {
-                func_800462F0(0, 0, -D_800B6CA0);
-                p->pos.vz -= D_800B6CA0;
+                moveLevel(0, 0, -gEditStep);
+                p->pos.vz -= gEditStep;
             }
             if (gMaskRight & gPadPressed[0]) {
-                func_800462F0(-D_800B6CA0, 0, 0);
-                p->pos.vx -= D_800B6CA0;
+                moveLevel(-gEditStep, 0, 0);
+                p->pos.vx -= gEditStep;
             }
             if (gMaskLeft[0] & gPadPressed[0]) {
-                func_800462F0(D_800B6CA0, 0, 0);
-                p->pos.vx += D_800B6CA0;
+                moveLevel(gEditStep, 0, 0);
+                p->pos.vx += gEditStep;
             }
         } else {
             if (gMaskUp & *(volatile s32 *)&gPadHeld) {
-                p->pos.vz += scaleByFrameStep(D_800B6CA0);
+                p->pos.vz += scaleByFrameStep(gEditStep);
             }
             if (gMaskDown & *(volatile s32 *)&gPadHeld) {
-                p->pos.vz -= scaleByFrameStep(D_800B6CA0);
+                p->pos.vz -= scaleByFrameStep(gEditStep);
             }
             if (gMaskRight & *(volatile s32 *)&gPadHeld) {
-                p->pos.vx -= scaleByFrameStep(D_800B6CA0);
+                p->pos.vx -= scaleByFrameStep(gEditStep);
             }
             if (gMaskLeft[0] & *(volatile s32 *)&gPadHeld) {
-                p->pos.vx += scaleByFrameStep(D_800B6CA0);
+                p->pos.vx += scaleByFrameStep(gEditStep);
             }
         }
     } else {
@@ -1525,22 +1525,22 @@ void func_80041DD8(void) {
                 drawText(0x100, 0x78, D_8008827C, 2000, 800, gColorRed, gColorRed);
             }
             if (gMaskRight & gPadPressed[0]) {
-                func_80046394();
+                scaleLevel();
             }
             if (gMaskUp & gPadPressed[0]) {
-                func_800462F0(0, D_800B6CA0, 0);
-                p->pos.vy += D_800B6CA0;
+                moveLevel(0, gEditStep, 0);
+                p->pos.vy += gEditStep;
             }
             if (gMaskDown & gPadPressed[0]) {
-                func_800462F0(0, -D_800B6CA0, 0);
-                p->pos.vy -= D_800B6CA0;
+                moveLevel(0, -gEditStep, 0);
+                p->pos.vy -= gEditStep;
             }
         } else if (gEditMode != 0) {
             if (gMaskUp & *(volatile s32 *)&gPadHeld) {
-                p->pos.vy += D_800B6CA0;
+                p->pos.vy += gEditStep;
             }
             if (gMaskDown & *(volatile s32 *)&gPadHeld) {
-                p->pos.vy -= D_800B6CA0;
+                p->pos.vy -= gEditStep;
             }
             if (gMaskTriangle & *(volatile s32 *)&gPadHeld) {
                 findFloorFace(&p->pos);
@@ -1582,7 +1582,7 @@ INCLUDE_SDATA("asm/dh2/nonmatchings/game_3DE84", D_800B64C0);
 
 INCLUDE_SDATA("asm/dh2/nonmatchings/game_3DE84", D_800B64C8);
 
-void func_80042548(void) {
+void storeEditCursor(void) {
     Unk8003F6D0_Src *src = (Unk8003F6D0_Src *)gCurTask->vals;
     Unk801F7550 *cfg = (Unk801F7550 *)gTaskPtrs[4]->vals;
     SVECTOR *v;
@@ -1597,7 +1597,7 @@ void func_80042548(void) {
         v[16].vy = src->unk1A;
         v[16].vz = src->unk1C;
     }
-    if (gEditMode == 2 && D_800B63CC != 0) {
+    if (gEditMode == 2 && gEditHolding != 0) {
         o = &gSpawns[gEditSpawn];
         o->x = src->x;
         o->y = src->y;
@@ -1607,9 +1607,9 @@ void func_80042548(void) {
     }
 }
 
-void func_80042AD8(void);
+void editorTask(void);
 
-void func_8004265C(void) {
+void playTask(void) {
     Unk801F7550 *p = (Unk801F7550 *)gTaskPtrs[4]->vals;
 
     if (D_800B6CE0 != 0) {
@@ -1619,15 +1619,15 @@ void func_8004265C(void) {
         initVoices();
         p->unk14 = 0;
         gEditMode = 0;
-        D_800B63CA = 0;
-        D_800B63D0 = 0;
-        D_800B6EC8 = 0;
+        gEditMenuOpen = 0;
+        gEditWaitSpawns = 0;
+        gDebugValue = 0;
         gEditMenuRow = 0;
         gGameMode = 1;
         if (gCurTask->func == gDeadTaskFunc) {
             TRAP();
         } else {
-            gCurTask->func = func_80042AD8;
+            gCurTask->func = editorTask;
         }
     }
 }
@@ -1635,37 +1635,37 @@ void func_8004265C(void) {
 extern u16 gMaskR1;
 extern u16 gMaskL1;
 
-extern void func_8003F624(s32 n);
+extern void loadPcLevel(s32 n);
 
-void func_80042728(void) {
+void updatePcFiles(void) {
     u16 *key;
 
     if (((Unk801F7550 *)gTaskPtrs[4]->vals)->unk0 == 0) {
         if (*(volatile s32 *)&gMenuPressed & *(key = &gMaskR1)) {
-            D_800B69F0 = 0;
+            gPcFileSlot = 0;
         }
         if (*key & *(volatile s32 *)&gPad2Held) {
-            FntPrint("X TO SAVE %d\n", D_800B69F0);
+            FntPrint("X TO SAVE %d\n", gPcFileSlot);
             if (gMaskCross & *(volatile s32 *)&gPad2Held) {
-                func_8003F530(D_800B69F0);
+                savePcLevel(gPcFileSlot);
             }
         }
         if (gMaskL1 & *(volatile s32 *)&gPad2Held) {
-            FntPrint("A TO LOAD %d\n", D_800B69F0);
+            FntPrint("A TO LOAD %d\n", gPcFileSlot);
             if (gMaskTriangle & *(volatile s32 *)&gPad2Held) {
-                func_8003F624(D_800B69F0);
+                loadPcLevel(gPcFileSlot);
             }
         }
         if (gMaskRight & *(volatile s32 *)&gMenuPressed) {
-            D_800B69F0 = (D_800B69F0 + 1) % 9;
+            gPcFileSlot = (gPcFileSlot + 1) % 9;
         }
         if (gMaskLeft[0] & *(volatile s32 *)&gMenuPressed) {
-            D_800B69F0 = absInt(D_800B69F0 - 1) % 9;
+            gPcFileSlot = absInt(gPcFileSlot - 1) % 9;
         }
     }
 }
 
-void func_80042908(idx, n)
+void deletePathPoint(idx, n)
 s16 idx;
 s16 n;
 {
@@ -1720,7 +1720,7 @@ s16 n;
 extern s32 gDebugFont;
 extern s32 D_800B6B68;
 extern s16 D_800B6EA0;
-extern s16 D_800B63CC;
+extern s16 gEditHolding;
 extern s32 gScore;
 extern s32 gPendingScore;
 extern u16 gMaskCircle;
@@ -1730,10 +1730,10 @@ extern u16 gMaskL2;
 extern u16 gMaskSelect;
 extern u16 gMaskStart;
 extern u16 gMaskMouseLeft;
-void func_800462B4(void);
-void func_8001F744(void);
-void func_800419C0(void);
-void func_8001ED90();
+void clearSparePaths(void);
+void drawMapTopDown(void);
+void drawEditCursor(void);
+void drawMap();
 void FntFlush();
 
 typedef struct {
@@ -1747,7 +1747,7 @@ typedef struct {
     s16 unk26;
 } Unk80042AD8;
 
-void func_80042AD8(void) {
+void editorTask(void) {
     Unk80042AD8 *p = (Unk80042AD8 *)gCurTask->vals;
     struct Task *t;
     s16 *hud = (s16 *)gTaskPtrs[4]->vals;
@@ -1765,7 +1765,7 @@ void func_80042AD8(void) {
     }
     FntFlush(D_800B6B68);
     if ((gMaskSquare & *(volatile s32 *)&gPadHeld) && (gMaskCircle & *(volatile s32 *)&gPadHeld) && (gMaskSquare & gPad2Held) && (gMaskCircle & gMenuPressed)) {
-        func_800462B4();
+        clearSparePaths();
     }
     if (*hud == 0) {
         if (gMaskR2 & *(volatile s32 *)&gPad2Held) {
@@ -1783,14 +1783,14 @@ void func_80042AD8(void) {
             *(volatile s32 *)&gPad2Held = 0;
         }
     }
-    func_80042728();
-    if (D_800B63D0 != 0) {
-        func_8003F7D4(gEditTime, 240000, 0, 0, 0xA0);
+    updatePcFiles();
+    if (gEditWaitSpawns != 0) {
+        drawPathBar(gEditTime, 240000, 0, 0, 0xA0);
     } else {
-        func_8003F7D4(gEditTime, ((Unk800462F0_Mesh *)gEditPathPoints)->unk100, 0, 0xA0, 0);
+        drawPathBar(gEditTime, ((Unk800462F0_Mesh *)gEditPathPoints)->unk100, 0, 0xA0, 0);
     }
     if (gEditMode == 1) {
-        func_8003FF64();
+        measurePath();
     }
     if (p->unk26 != 0) {
         if (D_800B6EA0 == 1) {
@@ -1800,30 +1800,30 @@ void func_80042AD8(void) {
         }
     }
     if (D_800B6EA0 != 1) {
-        func_80041558();
+        updateEditMode();
     } else {
-        func_80041558();
-        func_8004110C();
+        updateEditMode();
+        drawEditMenuArrow();
     }
-    func_8003FC9C();
-    if ((gMaskCircle & gPadPressed[0]) && (gMaskCross & *(volatile s32 *)&gPadHeld) && D_800B63CC != 0) {
+    updateEditTime();
+    if ((gMaskCircle & gPadPressed[0]) && (gMaskCross & *(volatile s32 *)&gPadHeld) && gEditHolding != 0) {
         if (gEditMode == 2) {
-            D_800B63CC = 0;
+            gEditHolding = 0;
             gEditMode = 0;
             gSpawns[gEditSpawn].unk16 = 0;
         }
         if (gEditMode == 1) {
-            func_80042908(gEditPath, gEditSpawn);
-            D_800B63CC = 0;
+            deletePathPoint(gEditPath, gEditSpawn);
+            gEditHolding = 0;
             gEditMode = 0;
             gEditSpawn = 0;
         }
     }
     if (gMaskCross & gPadPressed[0]) {
         if (gEditMode == 0) {
-            func_8003FA60();
-            func_8003F6D0();
-            D_800B63CC = -1;
+            pickNearestItem();
+            loadEditCursor();
+            gEditHolding = -1;
         } else if (gEditMode == 1) {
             if (gEditSpawn < 15) {
                 ((Unk800462F0_Mesh *)gEditPathPoints)->unk108[gEditSpawn] = 1;
@@ -1846,16 +1846,16 @@ void func_80042AD8(void) {
                 }
             }
         } else if (gEditMode == 2) {
-            func_800418C4();
+            addEditSpawn();
         }
     }
-    if (!(gMaskCross & *(volatile s32 *)&gPadHeld) && D_800B63CC != 0) {
-        D_800B63CC = 0;
+    if (!(gMaskCross & *(volatile s32 *)&gPadHeld) && gEditHolding != 0) {
+        gEditHolding = 0;
         gEditMode = 0;
         gEditSpawn = 0;
     }
-    func_80041DD8();
-    func_80042548();
+    moveEditCursor();
+    storeEditCursor();
     if (gPadTypes == 2) {
         start = gMaskMouseLeft & gPadPressed[0];
     } else if (gPadTypes == 1) {
@@ -1865,7 +1865,7 @@ void func_80042AD8(void) {
     }
     if (start) {
         gGameMode = 3;
-        createTask(func_8001EC38, 3, 4);
+        createTask(drawMapTask, 3, 4);
         gTaskPtrs[2] = (struct Task *)createTask(initPlayer, 3, 0x3B4);
         t = gCurTask;
         *hud = 0;
@@ -1876,7 +1876,7 @@ void func_80042AD8(void) {
         if (t->func == gDeadTaskFunc) {
             TRAP();
         } else {
-            t->func = func_8004265C;
+            t->func = playTask;
         }
     }
     if (p->unk26 == 0) {
@@ -1887,10 +1887,10 @@ void func_80042AD8(void) {
         gCameraPos.vy = p->unk0.vy;
         gCameraPos.vz = p->unk0.vz;
         updateViewMatrix();
-        func_8001F744();
-        func_800419C0();
+        drawMapTopDown();
+        drawEditCursor();
     } else {
-        if ((gMaskTriangle & *(volatile s32 *)&gPadHeld) && D_800B63D0 != 0) {
+        if ((gMaskTriangle & *(volatile s32 *)&gPadHeld) && gEditWaitSpawns != 0) {
             evalPath(gEditPathPoints, gEditTime, 1, &gCameraPos, &gCameraRot);
         } else {
             gCameraRot.vx = p->rot.vx;
@@ -1902,19 +1902,19 @@ void func_80042AD8(void) {
         }
         gCameraPos.vy += 0x100;
         updateViewMatrix();
-        func_8001ED90();
+        drawMap();
     }
-    func_80040844();
-    func_80040BA4();
+    drawAllPaths();
+    drawPathSpawns();
 }
 
-extern char D_800968E8[][24];
+extern char gCameraKinds[][24];
 
 extern void FntFlush();
 
-void func_80043368(void) {
+void editPathKind(void) {
     FntPrint(gDebugFont2, "PATH %d\n\n", gEditPath);
-    FntPrint(gDebugFont2, "TYPE:\n%s\n", D_800968E8[((Unk800462F0_Mesh *)gEditPathPoints)->unk1A8]);
+    FntPrint(gDebugFont2, "TYPE:\n%s\n", gCameraKinds[((Unk800462F0_Mesh *)gEditPathPoints)->unk1A8]);
     FntFlush(gDebugFont2);
     if (gMaskCircle & *(volatile s32 *)&gMenuPressed) {
         ((Unk800462F0_Mesh *)gEditPathPoints)->unk1A8 = (((Unk800462F0_Mesh *)gEditPathPoints)->unk1A8 + 1) % 9;
@@ -1939,9 +1939,9 @@ typedef struct {
 extern Unk80095620 D_80095620[];
 extern char D_800B64D0[];
 extern char D_800B64D8[];
-extern s16 D_800B6B40;
+extern s16 gOpMenuLength;
 
-void func_800434A4(void) {
+void printOpMenu(void) {
     Unk800434A4_Vals *v;
     s16 i;
 
@@ -1950,7 +1950,7 @@ void func_800434A4(void) {
     for (i = 0; D_80095620[v->unkE].lines[i][0] != 0; i++) {
         FntPrint(gDebugFont2, D_800B64D8, D_80095620[v->unkE].lines[i]);
     }
-    D_800B6B40 = i - 2;
+    gOpMenuLength = i - 2;
 }
 
 INCLUDE_SDATA("asm/dh2/nonmatchings/game_3DE84", D_800B64D0);
@@ -1962,7 +1962,7 @@ typedef struct {
     s16 name[0x20];
 } Unk800435FC;
 
-void func_800435FC(s32 id, s16 row, s16 len) {
+void printRouteName(s32 id, s16 row, s16 len) {
     s16 i;
     u16 ch;
 
@@ -1990,25 +1990,25 @@ typedef struct {
 
 extern s32 D_80094BB0[];
 extern char D_80094CFC[][52];
-extern char D_80094E00[][16];
-extern char D_80094E60[][16];
-extern char D_80095310[][16];
-extern char D_80095DC8[][12];
-extern char D_80095E34[][16];
-extern char D_80095E84[][16];
-extern char D_80095F78[][32];
+extern char gAttackNames[][16];
+extern char gRouteOpNames[][16];
+extern char gModelNames[][16];
+extern char gGunNames[][12];
+extern char gBulletNames[][16];
+extern char gCheatNames[][16];
+extern char gMoveKinds[][32];
 extern char D_800960F8[][18];
-extern char D_80096728[][20];
-extern char D_80096828[][16];
-extern char D_800969C0[][24];
+extern char gSpinKinds[][20];
+extern char gEffectNames[][16];
+extern char gPathSpeeds[][24];
 extern char D_80096A80[][20];
 extern char D_80096CBB[][26];
 extern char *D_800967C8[];
-extern s16 D_800B6A98;
+extern s16 gRouteOpCount;
 extern s16 D_800B6B10;
 extern struct Task *D_801F7550;
 
-void func_800436BC(void) {
+void printRoute(void) {
     Unk800436BC *d = (Unk800436BC *)D_801F7550->vals;
     s16 row = d->row;
     s16 n;
@@ -2031,7 +2031,7 @@ void func_800436BC(void) {
             FntPrint(gDebugFont, "0");
         }
         FntPrint(gDebugFont, "%d ", row);
-        func_800435FC(gDebugFont, d->row, 16);
+        printRouteName(gDebugFont, d->row, 16);
         FntPrint(gDebugFont, "\n\n");
     }
     n = 0;
@@ -2048,9 +2048,9 @@ void func_800436BC(void) {
             break;
         }
         if (prev == 8 || prev == 9 || prev == 0x14 || prev == 0x2C) {
-            FntPrint(gDebugFont, " ->%s", D_80094E60[code]);
+            FntPrint(gDebugFont, " ->%s", gRouteOpNames[code]);
         } else {
-            FntPrint(gDebugFont, "%s", D_80094E60[code]);
+            FntPrint(gDebugFont, "%s", gRouteOpNames[code]);
         }
         if (code == 0x32) {
             if (val > 10) {
@@ -2066,7 +2066,7 @@ void func_800436BC(void) {
             FntPrint(gDebugFont, " %s\n", D_80094CFC[k]);
             ((CamScript *)gRoutes)[d->row].arg[n + d->top] = k;
         } else if (code == 0x16) {
-            FntPrint(gDebugFont, " %s\n", D_80095310[val]);
+            FntPrint(gDebugFont, " %s\n", gModelNames[val]);
         } else if (code == 0x1A) {
             if (val == 0) {
                 val = 13;
@@ -2080,7 +2080,7 @@ void func_800436BC(void) {
                 val = 4;
             }
             val = val % 5;
-            FntPrint(gDebugFont, " %s\n", D_80095E34[val]);
+            FntPrint(gDebugFont, " %s\n", gBulletNames[val]);
             ((CamScript *)gRoutes)[d->row].arg[n + d->top] = val;
         } else if (code == 0x3A) {
             if (val == 0) {
@@ -2089,7 +2089,7 @@ void func_800436BC(void) {
             if (val == 9) {
                 val = 1;
             }
-            FntPrint(gDebugFont, " %s\n", D_80095DC8[val]);
+            FntPrint(gDebugFont, " %s\n", gGunNames[val]);
             ((CamScript *)gRoutes)[d->row].arg[n + d->top] = val;
         } else if (code == 0x3C) {
             if (val == 0) {
@@ -2102,7 +2102,7 @@ void func_800436BC(void) {
                 val = 6;
             }
             val = (val - 1) % 6;
-            FntPrint(gDebugFont, " %s\n", D_80094E00[val]);
+            FntPrint(gDebugFont, " %s\n", gAttackNames[val]);
             val++;
             ((CamScript *)gRoutes)[d->row].arg[n + d->top] = val;
         } else if (code == 0x2C) {
@@ -2118,7 +2118,7 @@ void func_800436BC(void) {
                 val = 10;
             }
             val = (val - 1) % 10;
-            FntPrint(gDebugFont, " %s\n", D_80095F78[val]);
+            FntPrint(gDebugFont, " %s\n", gMoveKinds[val]);
             val++;
             ((CamScript *)gRoutes)[d->row].arg[n + d->top] = val;
         } else if (code == 0x2A) {
@@ -2155,7 +2155,7 @@ void func_800436BC(void) {
                 val = 8;
             }
             val = (val - 1) % 8;
-            FntPrint(gDebugFont, " %s\n", D_800969C0[val]);
+            FntPrint(gDebugFont, " %s\n", gPathSpeeds[val]);
             val++;
             ((CamScript *)gRoutes)[d->row].arg[n + d->top] = val;
         } else if (code == 0x23) {
@@ -2179,7 +2179,7 @@ void func_800436BC(void) {
                 val = 8;
             }
             val = (val - 1) % 8;
-            FntPrint(gDebugFont, " %s\n", D_80096728[val]);
+            FntPrint(gDebugFont, " %s\n", gSpinKinds[val]);
             val++;
             ((CamScript *)gRoutes)[d->row].arg[n + d->top] = val;
         } else if (code == 0x24 || code == 0x25 || code == 0x26) {
@@ -2193,7 +2193,7 @@ void func_800436BC(void) {
                 val = 14;
             }
             val = (val - 1) % 14;
-            FntPrint(gDebugFont, " %s\n", D_80095E84[val]);
+            FntPrint(gDebugFont, " %s\n", gCheatNames[val]);
             val++;
             ((CamScript *)gRoutes)[d->row].arg[n + d->top] = val;
         } else if (code == 0x15) {
@@ -2201,7 +2201,7 @@ void func_800436BC(void) {
                 val = 12;
             }
             val = (val - 1) % 12;
-            FntPrint(gDebugFont, " %s\n", D_80096828[val]);
+            FntPrint(gDebugFont, " %s\n", gEffectNames[val]);
             val++;
             ((CamScript *)gRoutes)[d->row].arg[n + d->top] = val;
         } else if (code == 0xA) {
@@ -2231,14 +2231,14 @@ void func_800436BC(void) {
                 val = 0x80;
             }
             FntPrint(gDebugFont, " %d (", val - 1);
-            func_800435FC(gDebugFont, val - 1, 8);
+            printRouteName(gDebugFont, val - 1, 8);
             FntPrint(gDebugFont, ")\n");
         } else if (code == 0xD || code == 0x3D) {
             if (val <= 0) {
                 val = 0x80;
             }
             FntPrint(gDebugFont, " %d (", val);
-            func_800435FC(gDebugFont, val, 8);
+            printRouteName(gDebugFont, val, 8);
             FntPrint(gDebugFont, ")\n");
         } else if (code == 0x10) {
             if (val > 0) {
@@ -2262,7 +2262,7 @@ void func_800436BC(void) {
     while (((CamScript *)gRoutes)[d->row].code[n] != 0) {
         n++;
     }
-    D_800B6A98 = n;
+    gRouteOpCount = n;
 }
 
 typedef struct {
@@ -2279,7 +2279,7 @@ typedef struct {
     s16 unk1E;
 } Unk800446B8;
 
-void func_800446B8(void) {
+void printCardMenu(void) {
     Unk800446B8 *p = (Unk800446B8 *)gCurTask->vals;
     char name[8];
 
@@ -2302,7 +2302,7 @@ void func_800446B8(void) {
     drawMenuArrow(0xD, p->unk4 * 8 + 0x88, 0, 0xFF, 0);
 }
 
-void func_80044844(void) {
+void printGroupMenu(void) {
     Unk800446B8 *p = (Unk800446B8 *)gCurTask->vals;
     char name[8];
 
@@ -2338,7 +2338,7 @@ INCLUDE_SDATA("asm/dh2/nonmatchings/game_3DE84", D_800B6572);
 extern s32 gDebugFont;
 extern char D_8008839C[];
 
-void func_80044A04(void) {
+void printCardFiles(void) {
     s16 i;
 
     FntPrint(gDebugFont, D_8008839C);
@@ -2363,15 +2363,15 @@ typedef struct {
     s16 unk1E;
 } Unk80044E08;
 
-void func_80044AA0(void) {
+void updateCardMenu(void) {
     Unk80044E08 *p = (Unk80044E08 *)gCurTask->vals;
     char name[8];
 
     strcpy(name, D_80094C0C[p->unk10]);
     name[4] = p->unk12 + '1';
     name[5] = '\0';
-    func_800446B8();
-    func_80044A04();
+    printCardMenu();
+    printCardFiles();
     FntFlush(gDebugFont2);
     FntFlush(gDebugFont);
     if (gMaskRight & gPadPressed[0]) {
@@ -2421,17 +2421,17 @@ void func_80044AA0(void) {
         switch (p->unk4) {
         case 0:
             if (gCardFiles[p->unk16][0] != 0) {
-                func_8003F134(gCardFiles[p->unk16]);
+                loadLevelFile(gCardFiles[p->unk16]);
                 p->unk14 = 0;
             }
             break;
         case 1:
             p->unk16 = 0;
-            func_8003EE98(name);
+            saveLevelFile(name);
             listCardFiles(0);
             break;
         case 2:
-            func_8003ECAC(name);
+            verifyLevelFile(name);
             break;
         case 3:
             p->unk16 = 0;
@@ -2450,31 +2450,31 @@ void func_80044AA0(void) {
     }
 }
 
-void func_800436BC(void);
-void func_8003ECAC(char *name);
+void printRoute(void);
+void verifyLevelFile(char *name);
 void removeCardFile(char *name, s16 n);
 void listCardFiles(s16 port);
 
-void func_80044E08(void) {
+void updateGroupMenu(void) {
     Unk80044E08 *p = (Unk80044E08 *)gCurTask->vals;
     char name[8];
 
     strcpy(name, "GROUP");
     name[5] = p->unk12 + 'A';
     name[6] = '\0';
-    func_80044844();
+    printGroupMenu();
     if (p->unk4 != 5 && p->unk4 != 6) {
-        func_80044A04();
+        printCardFiles();
     }
     if (p->unk4 == 5) {
         p->unk6 = 0;
         p->unkC = p->unk1C;
-        func_800436BC();
+        printRoute();
     }
     if (p->unk4 == 6) {
         p->unk6 = 0;
         p->unkC = p->unk1E;
-        func_800436BC();
+        printRoute();
     }
     FntFlush(gDebugFont2);
     FntFlush(gDebugFont);
@@ -2532,16 +2532,16 @@ void func_80044E08(void) {
     if (gMaskCross & gPadPressed[0]) {
         switch (p->unk4) {
         case 0:
-            func_8003F408(gCardFiles[p->unk16], p->unk1C, p->unk1E);
+            loadGroupFile(gCardFiles[p->unk16], p->unk1C, p->unk1E);
             p->unk14 = 0;
             break;
         case 1:
             p->unk16 = 0;
-            func_8003F314(name, p->unk1C, p->unk1E);
+            saveGroupFile(name, p->unk1C, p->unk1E);
             listCardFiles(0);
             break;
         case 2:
-            func_8003ECAC(name);
+            verifyLevelFile(name);
             break;
         case 3:
             p->unk16 = 0;
@@ -2570,7 +2570,7 @@ extern u8 gColorGreen[];
 extern u16 gMaskR2;
 extern s16 D_800B6570;
 
-s32 func_800451F4(void) {
+s32 copyPasteRoute(void) {
     Unk801F7550 *d = (Unk801F7550 *)gTaskPtrs[4]->vals;
     Unk800451F4_Pal *pal = (Unk800451F4_Pal *)(gRoutes + d->unkC * 192);
     s16 i;
@@ -2653,11 +2653,11 @@ extern Unk80095640 D_80095640[];
 extern u8 D_80096F20[];
 extern s16 D_801F9784[];
 extern s16 D_800B6E48;
-extern s16 D_800B6A98;
-void func_80043368(void);
-void func_80044AA0(void);
+extern s16 gRouteOpCount;
+void editPathKind(void);
+void updateCardMenu(void);
 
-void func_800454AC(void) {
+void routeEditorTask(void) {
     Unk800454AC *p = (Unk800454AC *)gCurTask->vals;
     s16 i;
     s16 row;
@@ -2665,33 +2665,33 @@ void func_800454AC(void) {
 
     if (p->unk14 == 1) {
         if (D_800B6E48 != 0) {
-            func_8005F00C();
+            initCardEvents();
             listCardFiles(0);
             D_800B6E48 = 0;
         }
-        func_80044AA0();
+        updateCardMenu();
         return;
     }
     if (p->unk14 == 2) {
-        func_80044E08();
+        updateGroupMenu();
         return;
     }
     if (gEditMode == 1) {
-        func_80043368();
+        editPathKind();
         return;
     }
     if ((gMaskStart & *(volatile s32 *)&gMenuPressed) && gOptions->unk0 != 0) {
         p->unk0 = p->unk0 == 0;
     }
     if (p->unk0 == 0) {
-        if (gEditMenuRow == 2 || (D_800B63CC != 0 && gEditMode == 2)) {
-            func_800436BC();
+        if (gEditMenuRow == 2 || (gEditHolding != 0 && gEditMode == 2)) {
+            printRoute();
             FntFlush(gDebugFont);
         }
         return;
     }
-    func_800434A4();
-    func_800436BC();
+    printOpMenu();
+    printRoute();
     updateViewMatrix();
     FntFlush(gDebugFont2);
     FntFlush(gDebugFont);
@@ -2720,7 +2720,7 @@ void func_800454AC(void) {
             p->unkC = 127;
         }
     }
-    if ((s16)func_800451F4() != 0) {
+    if ((s16)copyPasteRoute() != 0) {
         return;
     }
     if (gMaskL2 & *(volatile s32 *)&gPad2Held) {
@@ -2812,10 +2812,10 @@ void func_800454AC(void) {
         if (p->unk2 == 1) {
             if (p->unk4 < 8) {
                 p->unk4++;
-            } else if (p->unk8 + p->unk4 < D_800B6B40) {
+            } else if (p->unk8 + p->unk4 < gOpMenuLength) {
                 p->unk8++;
             }
-        } else if (p->unk6 + p->unkA < D_800B6A98) {
+        } else if (p->unk6 + p->unkA < gRouteOpCount) {
             if (p->unk6 < 7) {
                 p->unk6++;
             } else {
@@ -2854,7 +2854,7 @@ void func_800454AC(void) {
     }
 }
 
-void func_800454AC(void);
+void routeEditorTask(void);
 
 typedef struct {
     s16 unk0;
@@ -2875,7 +2875,7 @@ typedef struct {
     s16 unk1E;
 } Unk80046224;
 
-void func_80046224(void) {
+void routeEditorInitTask(void) {
     struct Task *t = gCurTask;
     Unk80046224 *p = (Unk80046224 *)t->vals;
 
@@ -2897,21 +2897,21 @@ void func_80046224(void) {
     if (t->func == gDeadTaskFunc) {
         TRAP();
     } else {
-        t->func = func_800454AC;
+        t->func = routeEditorTask;
     }
 }
 
-void func_80042908(s32 a, s32 b);
+void deletePathPoint(s32 a, s32 b);
 
-void func_800462B4(void) {
+void clearSparePaths(void) {
     s32 i;
 
     for (i = 0x20; i < 0x40; i++) {
-        func_80042908(i, 0);
+        deletePathPoint(i, 0);
     }
 }
 
-void func_800462F0(s32 dx, s32 dy, s32 dz) {
+void moveLevel(s32 dx, s32 dy, s32 dz) {
     s32 i, j;
 
     for (i = 255; i != -1; i--) {
@@ -2928,7 +2928,7 @@ void func_800462F0(s32 dx, s32 dy, s32 dz) {
     }
 }
 
-void func_80046394(void) {
+void scaleLevel(void) {
     s32 i, j;
     s32 scale = 0x1800;
 
@@ -2962,10 +2962,10 @@ typedef struct {
     s16 unk26;
 } Unk80046498;
 
-void func_80046224(void);
-void func_8004265C(void);
+void routeEditorInitTask(void);
+void playTask(void);
 
-void func_80046498(void) {
+void startPlayTask(void) {
     Unk80046498 *p;
 
     gProjDist = 0x100;
@@ -2975,15 +2975,15 @@ void func_80046498(void) {
     gEnemiesKilled = 0;
     gInnocentTotal = 0;
     gInnocentsKilled = 0;
-    D_800B63D0 = 0;
+    gEditWaitSpawns = 0;
     gEditTime = 0;
-    D_800B6EC8 = 0;
+    gDebugValue = 0;
     gEditMenuRow = 0;
-    D_800B6CA0 = 0x40;
+    gEditStep = 0x40;
     gEditLevel = 0;
     p = (Unk80046498 *)gCurTask->vals;
-    D_800B7048[0] = 0;
-    D_800B7048[1] = 1;
+    gDebugValue2[0] = 0;
+    gDebugValue2[1] = 1;
     p->unk0 = 0;
     p->unk4 = 0;
     p->unk2 = 0x1000;
@@ -2994,7 +2994,7 @@ void func_80046498(void) {
     p->unk1A = 0;
     p->unk1C = 0;
     p->unk26 = 0;
-    gTaskPtrs[4] = createPlainTask(func_80046224, 0x20);
+    gTaskPtrs[4] = createPlainTask(routeEditorInitTask, 0x20);
     gEditPath = 0;
     gEditPathPoints = (SVECTOR *)gCameraPaths;
     if (gOptions->unk0 != 0) {
@@ -3002,20 +3002,20 @@ void func_80046498(void) {
         if (gCurTask->func == gDeadTaskFunc) {
             TRAP();
         } else {
-            gCurTask->func = func_80042AD8;
+            gCurTask->func = editorTask;
         }
     } else {
-        createTask(func_8001EC38, 3, 4);
+        createTask(drawMapTask, 3, 4);
         gTaskPtrs[2] = (struct Task *)createTask(initPlayer, 3, 0x3B4);
         if (gCurTask->func == gDeadTaskFunc) {
             TRAP();
         } else {
-            gCurTask->func = func_8004265C;
+            gCurTask->func = playTask;
         }
     }
 }
 
-s16 func_80046658(void) {
+s16 isAnyPressed(void) {
     if (gPadPressedMapped[0] != 0) {
         return -1;
     }

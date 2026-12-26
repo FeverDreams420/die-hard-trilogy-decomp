@@ -11,7 +11,7 @@ void func_8006AF40(void) {
     gOptions->unk10 = gOptions->unk10 == 0;
 }
 
-void func_8006AF60(void) {
+void cheatDebugMode(void) {
     gOptions->unk0 ^= 1;
 }
 
@@ -27,7 +27,7 @@ void func_8006AFC0(void) {
     gOptions->unkE = gOptions->unkE == 0;
 }
 
-void func_8006AFE0(void) {
+void cheatFullAmmo(void) {
     gRockets = 99;
     gGrenades = 99;
 }

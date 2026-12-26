@@ -9,7 +9,7 @@
 MATRIX *rotMatrixZYX(SVECTOR *r, MATRIX *m);
 MATRIX *rotMatrixYZX(SVECTOR *r, MATRIX *m);
 MATRIX *setViewRotation(SVECTOR *r, MATRIX *m);
-MATRIX *func_80027674(SVECTOR *rot, MATRIX *m);
+MATRIX *setViewRotationRolled(SVECTOR *rot, MATRIX *m);
 MATRIX *rotMatrixXYZ(SVECTOR *r, MATRIX *m);
 
 #endif /* DH2_GFX_MATRIX_H */

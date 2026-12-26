@@ -27,9 +27,9 @@ extern char D_80093868[];
 extern char *D_80097BE4[];
 extern s32 D_801F9A90;
 
-void func_8006EBA0();
-void func_800707D8(void);
-void func_8006C638(s32 arg0, s32 arg1);
+void deathStarTask();
+void threatTask(void);
+void exitGame(s32 arg0, s32 arg1);
 
 INCLUDE_SDATA("asm/dh2/nonmatchings/ui/menu", D_800B676C);
 
@@ -62,15 +62,15 @@ void changePlayer(void) {
     gSaveData->currentPlayer &= 7;
 }
 
-void func_8006C4D8(void) {
+void startNewGame(void) {
     gGameMode = 3;
     gMovieFramesLeft = 1;
-    func_8004D264();
+    resetWeapons();
     gHealth = 5;
     gLevel = 0;
     gScore = 0;
     gPendingScore = 0;
-    D_800B6D08 = 0;
+    gPlayTime = 0;
 }
 
 typedef struct {
@@ -88,19 +88,19 @@ typedef struct {
     s16 unk1780;
 } Unk8006C53C;
 
-void func_8006C53C(void) {
+void continueGame(void) {
     gGameMode = 3;
     gMovieFramesLeft = 1;
-    func_8004D264();
+    resetWeapons();
     gHealth = ((Unk8006C53C *)gSaveData)->maps[gSaveData->currentPlayer].unkD;
     gLevel = ((Unk8006C53C *)gSaveData)->maps[gSaveData->currentPlayer].unkE;
     gScore = ((Unk8006C53C *)gSaveData)->maps[gSaveData->currentPlayer].unk12;
     gScore += ((Unk8006C53C *)gSaveData)->maps[gSaveData->currentPlayer].unk14 << 16;
     gPendingScore = 0;
-    D_800B6D08 = 0;
+    gPlayTime = 0;
 }
 
-void func_8006C638(s32 arg0, s32 arg1) {
+void exitGame(s32 arg0, s32 arg1) {
     gGameMode = 9;
 }
 
@@ -136,7 +136,7 @@ typedef struct {
     s16 unk3E;
 } Unk8006C714;
 
-void func_8006C6C4(Unk8006C714 *obj) {
+void quitLevel(Unk8006C714 *obj) {
     obj->unk3E = 0;
     D_800B6CE0 = -1;
 }
@@ -148,11 +148,11 @@ void openMenuPage(Unk8006C64C *obj, s16 i) {
     resetMenu(obj);
 }
 
-void func_8006C714(Unk8006C714 *obj) {
+void closeMenu(Unk8006C714 *obj) {
     obj->unk3E = 0;
 }
 
-void func_8006C71C(Unk8006C714 *obj, s32 unused) {
+void quitToTitle(Unk8006C714 *obj, s32 unused) {
     gGameMode = 2;
     obj->unk3E = 0;
 }
@@ -207,7 +207,7 @@ void drawSlider(s16 t, s32 y) {
     gNextPrim = p;
 }
 
-void func_8006C8E4(void *p, void *q, s16 ang) {
+void getHueColors(void *p, void *q, s16 ang) {
     u8 *a = p;
     u8 *b = q;
     s32 v;
@@ -241,7 +241,7 @@ void func_8006C8E4(void *p, void *q, s16 ang) {
     b[2] = c;
 }
 
-void func_8006C9F4(s16 t, s32 y) {
+void drawHueSlider(s16 t, s32 y) {
     POLY_G4 *p = gNextPrim;
     POLY_G4 *prim = p;
     s16 c;
@@ -254,8 +254,8 @@ void func_8006C9F4(s16 t, s32 y) {
     p->x1 = p->x3 = 0x1B4;
     p->y0 = p->y1 = y - 8;
     p->y2 = p->y3 = y + 8;
-    func_8006C8E4(&p->r0, &p->r2, t);
-    func_8006C8E4(&p->r1, &p->r3, t);
+    getHueColors(&p->r0, &p->r2, t);
+    getHueColors(&p->r1, &p->r3, t);
     SetPolyG4(p);
     p++;
     AddPrim(gCurOt + 2, prim);
@@ -300,7 +300,7 @@ typedef struct {
 extern u16 gMaskMouseLeft;
 extern u16 gMaskGunTrigger;
 
-void func_8006CB88(Unk8006CB88 *d) {
+void updateSlider(Unk8006CB88 *d) {
     MenuPage *page = d->page;
 
     if ((gPadTypes == 2 && (gMaskMouseLeft & ((volatile s32 *)&gPadHeld)[0])) || (gPadTypes == 4 && (gMaskGunTrigger & gPadPressed[0]))) {
@@ -308,15 +308,15 @@ void func_8006CB88(Unk8006CB88 *d) {
         if (page->items[d->selected].value == 0x107F) {
             page->items[d->selected].value = 0;
         }
-        func_8003D6D4();
+        applyOptions();
     }
     if (gMaskRight & ((volatile s32 *)&gPadHeld)[gMenuPad]) {
         page->items[d->selected].value = stepTowards((s16)page->items[d->selected].value, 0x1000, 0x80);
-        func_8003D6D4();
+        applyOptions();
     }
     if (gMaskLeft[0] & ((volatile s32 *)&gPadHeld)[gMenuPad]) {
         page->items[d->selected].value = stepTowards((s16)page->items[d->selected].value, 0, 0x80);
-        func_8003D6D4();
+        applyOptions();
     }
 }
 
@@ -355,7 +355,7 @@ extern char D_800B6384[];
 extern s16 drawText(s32 x, s32 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
 void drawTextSemi(s16 x, s16 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
 
-s32 func_8006CD80(t, shadow)
+s32 drawMenu(t, shadow)
     Unk8006CD80 *t;
     s16 shadow;
 {
@@ -438,7 +438,7 @@ s32 func_8006CD80(t, shadow)
                 gTextLeftAlign = -1;
                 drawTextSemi(x + 6, y + 3, getText(page->items[i].text), sx, sy, gColorBlack, gColorBlack);
             }
-            func_8006C9F4(page->items[i].value, y);
+            drawHueSlider(page->items[i].value, y);
         } else if (page->items[i].type == 0) {
             sx = gSinTable[t->scale] * page->sx >> 12;
             sy = page->sy;
@@ -485,14 +485,14 @@ typedef struct {
 
 extern Unk801F9884 gDrawEnvs[];
 
-void func_8006D640(void) {
+void flipMenuFrame(void) {
     s16 buf;
     s16 i;
     s16 idx;
     u8 unused[8];
 
     gDrawSteps = D_8009348C;
-    func_800665B4();
+    flushKeyOns();
     latchPadEvents();
     idx = gDrawStep;
     gDrawStep = gDrawStep + 1;
@@ -501,12 +501,12 @@ void func_8006D640(void) {
         gDrawStep = 0;
     }
     if (buf != ((Unk800B61FC *)gDrawSteps)[gDrawStep].buf) {
-        D_800B7400 = buf;
-        if (D_800B6F80 != (s16)D_800B7400) {
+        gWantedDispBuffer = buf;
+        if (gShownDispBuffer != (s16)gWantedDispBuffer) {
             i = 3;
             do {
                 VSync(0);
-                if (D_800B6F80 == (s16)D_800B7400) {
+                if (gShownDispBuffer == (s16)gWantedDispBuffer) {
                     break;
                 }
             } while (i--);
@@ -548,7 +548,7 @@ extern char D_800937F8[];
 extern u8 gColorBlack[];
 void drawTextSemi(s16 x, s16 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
 
-void func_8006D80C(m, show, y, c)
+void updateMenu(m, show, y, c)
 Unk8006D80C *m;
 s16 show;
 s16 y;
@@ -593,7 +593,7 @@ s16 c;
         }
     }
     if (item->unk4 == 0 || item->unk4 == -2) {
-        func_8006CB88((void *)m);
+        updateSlider((void *)m);
     } else if (item->unk4 == -1) {
         changePlayer();
     } else if (item->unk4 == -3) {
@@ -606,16 +606,16 @@ s16 c;
 
 s16 readMenuPad(void);
 
-void func_8006DC08(void) {
+void titleMenuTask(void) {
     void *p = gCurTask->vals;
 
     if (gGameMode != 9) {
-        func_800665B4();
+        flushKeyOns();
         gMenuPad = readMenuPad();
         drawText(0xA0, 0x4B, getText(D_8009361C), 0xA28, 0x800, gColorDarkRed, gColorRed);
         drawText(0xA0, 0x87, getText(D_8009380C), 0xC80, 0x400, gColorRed, gColorDarkRed);
-        func_8006D80C(p, 0, 0, 0);
-        func_8006CD80(p, 0);
+        updateMenu(p, 0, 0, 0);
+        drawMenu(p, 0);
         if (*(volatile s32 *)&gPadHeld != 0 || gPad2Held != 0) {
             gSaveData->attractMode = 0;
         }
@@ -625,7 +625,7 @@ void func_8006DC08(void) {
 extern u8 D_80097ABC[];
 extern u8 D_80097A20[];
 
-void func_8006DC08(void);
+void titleMenuTask(void);
 
 typedef struct {
     u8 pad0[0x1C];
@@ -634,7 +634,7 @@ typedef struct {
     s16 unk4A;
 } Unk8006DD40;
 
-void func_8006DD40(void) {
+void titleMenuInitTask(void) {
     Unk8006DD40 *p = (Unk8006DD40 *)gCurTask->vals;
 
     restoreMasterVolume();
@@ -649,7 +649,7 @@ void func_8006DD40(void) {
     if (gCurTask->func == gDeadTaskFunc) {
         TRAP();
     } else {
-        gCurTask->func = func_8006DC08;
+        gCurTask->func = titleMenuTask;
     }
 }
 
@@ -714,9 +714,9 @@ extern volatile s32 gPadReleased[];
 void updateCdAudio(void);
 void stopCdAudio(void);
 void muteCdAudio(void);
-void func_8006D640(void);
+void flipMenuFrame(void);
 
-void func_8006DF98(void) {
+void pauseTask(void) {
     Unk8006DF98 *d = (Unk8006DF98 *)gCurTask->vals;
     Color4 c0 = D_800B676C;
     Color4 c1 = D_800B6774;
@@ -735,7 +735,7 @@ void func_8006DF98(void) {
             if (gMaskStart & ((volatile s32 *)&gPadHeld)[gMenuPad]) {
                 d->holdTimer += 2;
                 if ((s16)(d->holdTimer - 1) > 60) {
-                    func_8006C71C(d, 0);
+                    quitToTitle(d, 0);
                 }
                 return;
             }
@@ -774,7 +774,7 @@ void func_8006DF98(void) {
         if (gOptions->unk0 != 0 && (gMaskTriangle & *(volatile s32 *)&gMenuPressed)) {
             gSaveData->unk1782 = (gSaveData->unk1782 + 1) % 6;
         }
-        func_8006D640();
+        flipMenuFrame();
         gMenuPad = readMenuPad();
         updateCdAudio();
         gRawFT4Start = (u8 *)(gNextRawFT4 = (PackedFT4 *)d->sprites[gFrameIndex]);
@@ -786,8 +786,8 @@ void func_8006DF98(void) {
         D_800977B0.items[0].value = gOptions->unk6;
         D_800977B0.items[1].value = gOptions->unk4;
         D_800977B0.items[2].value = gOptions->unkA;
-        y = func_8006CD80(d, -1);
-        func_8006D80C(d, -1, y, -1);
+        y = drawMenu(d, -1);
+        updateMenu(d, -1, y, -1);
         gSaveData->musicVolume = D_80097714.items[0].value;
         gSaveData->soundVolume = D_80097714.items[1].value;
         gSaveData->gore = D_80097714.items[3].value;
@@ -820,7 +820,7 @@ void func_8006DF98(void) {
             d->open = 0;
         }
     }
-    func_8006D640();
+    flipMenuFrame();
     gRawFT4Start = (u8 *)(gNextRawFT4 = (PackedFT4 *)gFrameBuffers[gFrameIndex].data);
     gPrimStart = gNextPrim = gFrameBuffers[gFrameIndex].prim;
     if (gGameMode != 2) {
@@ -843,7 +843,7 @@ extern u8 D_800978E8[];
 extern u8 D_80097984[];
 extern u8 *D_800BDA74[7];
 
-void func_8006DF98(void);
+void pauseTask(void);
 
 typedef struct {
     u8 pad0[0x18];
@@ -852,7 +852,7 @@ typedef struct {
     s16 unk42;
 } Unk8006E740;
 
-void func_8006E740(void) {
+void pauseInitTask(void) {
     struct Task *t = gCurTask;
     Unk8006E740 *p;
 
@@ -874,7 +874,7 @@ void func_8006E740(void) {
     if (gCurTask->func == gDeadTaskFunc) {
         TRAP();
     } else {
-        gCurTask->func = func_8006DF98;
+        gCurTask->func = pauseTask;
     }
 }
 
@@ -892,7 +892,7 @@ typedef struct {
     s16 unk32;
 } Unk8006E838;
 
-void func_8006E838(void) {
+void flyTextTask(void) {
     Unk8006E838 *p = (Unk8006E838 *)gCurTask->vals;
     SVECTOR v;
 
@@ -912,11 +912,11 @@ void func_8006E838(void) {
     }
 }
 
-void func_8006E960(void) {
+void showLevelTitle(void) {
     struct Task *t;
     Unk8006E838 *p;
 
-    t = createPlainTask(func_8006E838, 0x34);
+    t = createPlainTask(flyTextTask, 0x34);
     if (t != NULL) {
         p = (Unk8006E838 *)t->vals;
         p->unkE = gLoadedLevel + 1;
@@ -938,7 +938,7 @@ void func_8006E960(void) {
         p->unk8 = 400;
         p->unkA = 0x1000;
     }
-    t = createPlainTask(func_8006E838, 0x34);
+    t = createPlainTask(flyTextTask, 0x34);
     if (t != NULL) {
         p = (Unk8006E838 *)t->vals;
         strcpy(p->unk12, getText(D_80097BE4[gLoadedLevel]));
@@ -954,7 +954,7 @@ void func_8006E960(void) {
     }
 }
 
-void func_8006EBA0(void) {
+void deathStarTask(void) {
     s16 cx = gScreenWidth / 2;
     s16 cy = gScreenHeight / 2;
     POLY_G3 *tri = gNextPrim;
@@ -1045,7 +1045,7 @@ void func_8006EBA0(void) {
     p->unkA4 -= 0x40;
 }
 
-void func_8006F110(s16 arg0) {
+void startDeathEffect(s16 arg0) {
     Unk801F7544 *v = (Unk801F7544 *)gTaskPtrs[1]->vals;
     struct Task *t;
     Unk8006EBA0 *d;
@@ -1053,7 +1053,7 @@ void func_8006F110(s16 arg0) {
     s32 j;
 
     if (gTaskPtrs[1] != NULL) {
-        t = createTaskFirst(func_8006EBA0, 0xA8);
+        t = createTaskFirst(deathStarTask, 0xA8);
         if (t != NULL) {
             gGameMode = 8;
             d = (Unk8006EBA0 *)t->vals;
@@ -1103,7 +1103,7 @@ typedef struct {
     s16 unkBC;
 } Unk8006F9B0_Data;
 
-void func_8006F258(void) {
+void cloudTask(void) {
     Unk8006F9B0_Data *p = (Unk8006F9B0_Data *)gCurTask->vals;
     POLY_GT4 *quad = gNextPrim;
     DVECTOR sxy;
@@ -1190,7 +1190,7 @@ draw:
 
 extern struct Task *createTask(void (*fn)(), s16 flags, s16 size);
 
-void func_8006F9B0(SVECTOR *pos, SVECTOR *rot) {
+void createCloud(SVECTOR *pos, SVECTOR *rot) {
     struct Task *t;
     Unk8006F9B0_Data *d;
     SVECTOR v;
@@ -1200,7 +1200,7 @@ void func_8006F9B0(SVECTOR *pos, SVECTOR *rot) {
     s16 r;
     s16 c;
 
-    t = createTask(func_8006F258, 0x10, 0xBE);
+    t = createTask(cloudTask, 0x10, 0xBE);
     if (t == NULL) {
         return;
     }
@@ -1266,7 +1266,7 @@ void func_8006F9B0(SVECTOR *pos, SVECTOR *rot) {
     } while (i--);
 }
 
-s16 func_8006FD28(SVECTOR *v) {
+s16 getDistanceShade(SVECTOR *v) {
     return 0x1000 - (SquareRoot0((v->vx * v->vx + v->vz * v->vz) >> 4) << 14) / 16000;
 }
 
@@ -1288,7 +1288,7 @@ typedef struct {
 
 extern Unk80097C04 D_80097C04[];
 
-void func_8006FDB8(void) {
+void cityLightsTask(void) {
     Unk8006FDB8 *p = (Unk8006FDB8 *)gCurTask->vals;
     s16 i;
     TILE_1 *prim = gNextPrim;
@@ -1304,7 +1304,7 @@ void func_8006FDB8(void) {
     i = 31;
     do {
         RotTransPers(&p->pos[i], (s32 *)&prim->x0, &gGteP, &gGteFlag);
-        c = func_8006FD28(&p->pos[i]);
+        c = getDistanceShade(&p->pos[i]);
         if (c < 0) {
             p->pos[i].vz = -(p->pos[i].vz * 975 >> 10);
             p->pos[i].vx = -(p->pos[i].vx * 975 >> 10);
@@ -1366,7 +1366,7 @@ typedef struct {
     s16 unk37A;
 } Unk800702F0_T;
 
-void func_800702F0(Unk800702F0 *o) {
+void drawThreatArrow(Unk800702F0 *o) {
     DVECTOR sxy;
     SVECTOR d;
     SVECTOR r;
@@ -1424,7 +1424,7 @@ typedef struct {
 extern s32 D_801F9A84;
 extern u8 D_800B63F8[];
 
-void func_800705A0(SVECTOR *pos, s32 b, s32 c, s32 d, s16 id, Unk800705A0_Src *src) {
+void addThreat(SVECTOR *pos, s32 b, s32 c, s32 d, s16 id, Unk800705A0_Src *src) {
     SVECTOR unused;
     DVECTOR sxy;
     Unk800705A0 *p;
@@ -1463,7 +1463,7 @@ void func_800705A0(SVECTOR *pos, s32 b, s32 c, s32 d, s16 id, Unk800705A0_Src *s
     }
 }
 
-void func_800707D8(void) {
+void threatTask(void) {
     Unk80070C08 *p = (Unk80070C08 *)gCurTask->vals;
     DVECTOR sxy;
     s16 best = 0x2000;
@@ -1524,15 +1524,15 @@ void func_800707D8(void) {
         p->unkAA = 0;
     }
     if (p->unkAA != 0) {
-        func_800474F0((SVECTOR *)p, p->unkAA, 0x8FC, 0, p->unk8A[found]);
+        drawLockMarker((SVECTOR *)p, p->unkAA, 0x8FC, 0, p->unk8A[found]);
         if (gPadTypes != 4) {
-            func_800702F0(p);
+            drawThreatArrow(p);
         }
     }
     p->unk88 = 0;
 }
 
-void func_80070C08(void) {
+void threatInitTask(void) {
     struct Task *t = gCurTask;
     Unk80070C08 *p = (Unk80070C08 *)t->vals;
 
@@ -1547,7 +1547,7 @@ void func_80070C08(void) {
     if (t->func == gDeadTaskFunc) {
         TRAP();
     } else {
-        t->func = func_800707D8;
+        t->func = threatTask;
     }
 }
 

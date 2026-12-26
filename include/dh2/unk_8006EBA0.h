@@ -3,7 +3,7 @@
 
 #include "types.h"
 
-/* Data of the task func_8006EBA0, a ring of 16 segments around the middle of
+/* Data of the task deathStarTask, a ring of 16 segments around the middle of
  * the screen: angle of each corner, inner and outer radius, and how fast each
  * radius grows. unkA0 turns the ring by unkA2 a frame and unkA4 fades it. */
 typedef struct {

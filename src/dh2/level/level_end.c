@@ -58,7 +58,7 @@ void setCdVolumeFull(void) {
     SpuSetCommonAttr(&attr);
 }
 
-void func_80071F20(void) {
+void resetForMovie(void) {
     flushICache();
     stopCdAudio();
     blankDisplay(10);
@@ -71,34 +71,34 @@ void func_80071F20(void) {
     initPads();
     ResetCallback();
     setScreenWidth(0x140);
-    D_800B6BD8 = gScreenWidth >> 1;
-    D_800B6BE0 = gScreenHeight >> 1;
+    gScreenCenterX = gScreenWidth >> 1;
+    gScreenCenterY = gScreenHeight >> 1;
     resetGeomOffset();
     setCdVolumeFull();
 }
 
-void func_80071FDC(void) {
+void startTitleMovie(void) {
     gScoreScreenOn = 0;
     gGameMode = 2;
-    func_80031B9C();
+    resetLevel();
     gCurTask->args[0] = 0;
     DrawSync(0);
     playMovie(2, gLevelMem);
-    createPlainTask(func_8006DD40, 0x4C);
+    createPlainTask(titleMenuInitTask, 0x4C);
 }
 
 void playMovie(s16 id, u32 *buf);
 
-void func_80072044(void) {
-    func_80071F20();
+void startLoseMovie(void) {
+    resetForMovie();
     gScoreScreenOn = 0;
     gGameMode = 2;
     gCurTask->args[0] = 0;
     playMovie(4, gLevelMem);
 }
 
-void func_80072094(void) {
-    func_80071F20();
+void startWinMovie(void) {
+    resetForMovie();
     gScoreScreenOn = 0;
     gGameMode = 2;
     gCurTask->args[0] = 0;
@@ -107,17 +107,17 @@ void func_80072094(void) {
 
 extern s32 D_800B6C00;
 
-void func_800720E4(void) {
+void titleTask(void) {
     RECT r = D_800B678C;
 
     if (gGameMode == 9) {
-        func_80023858();
+        startQuit();
         return;
     }
     initPads();
     setScreenWidth(0x140);
     gFrameCount++;
-    D_800B6D08++;
+    gPlayTime++;
     gCurTask->args[0]++;
     tickDispDelay();
     if (gGameMode == 3 || gGameMode == 5) {
@@ -127,7 +127,7 @@ void func_800720E4(void) {
         D_800B70B8 = 1;
         initPads();
         if (gGameMode == 3) {
-            D_800B6D08 = 0;
+            gPlayTime = 0;
             D_800B6C00 = 0x4650;
             D_800B6AD8++;
         }
@@ -141,8 +141,8 @@ void func_800720E4(void) {
         DrawSync(0);
         blankDisplay(0x14);
         setScreenWidth(0x200);
-        D_800B6BD8 = gScreenWidth >> 1;
-        D_800B6BE0 = gScreenHeight >> 1;
+        gScreenCenterX = gScreenWidth >> 1;
+        gScreenCenterY = gScreenHeight >> 1;
         resetGeomOffset();
         gDrawSteps = D_8009348C;
         gDrawStep = 0;
@@ -150,18 +150,18 @@ void func_800720E4(void) {
             if (gCurTask->func == gDeadTaskFunc) {
                 TRAP();
             } else {
-                gCurTask->func = func_80023DA0;
+                gCurTask->func = startLoadingTask;
             }
         } else {
             openVblankEvent();
-            func_80024124();
+            startLevel();
             openVblankEvent();
-            func_8003D1F8(gLevel);
-            func_8003DE20();
+            initLevel(gLevel);
+            playLevelMusic();
             if (gCurTask->func == gDeadTaskFunc) {
                 TRAP();
             } else {
-                gCurTask->func = func_8002318C;
+                gCurTask->func = gameTask;
             }
         }
     } else {
@@ -181,21 +181,21 @@ void func_800720E4(void) {
             if (gCurTask->func == gDeadTaskFunc) {
                 TRAP();
             } else {
-                gCurTask->func = func_8002359C;
+                gCurTask->func = resultsFrameTask;
             }
         } else {
             gGameMode = 5;
-            func_8004D264();
+            resetWeapons();
             gHealth = 5;
             gLevel = 0;
             gScore = 0;
             gPendingScore = 0;
-            D_800B6D08 = 0;
+            gPlayTime = 0;
         }
     }
 }
 
-void func_80072484(void) {
+void loseMovieTask(void) {
     RECT unused = D_800B678C;
 
     setScreenWidth(0x140);
@@ -214,14 +214,14 @@ void func_80072484(void) {
         gDrawStep = 0;
         gScoreScreenOn = 2;
         gEndReason = 1;
-        func_80031B9C();
-        func_80024124();
+        resetLevel();
+        startLevel();
     }
 }
 
 extern char D_800939E4[];
 
-void func_800725EC(void) {
+void winMovieTask(void) {
     RECT unused = D_800B678C;
 
     setScreenWidth(0x140);
@@ -235,9 +235,9 @@ void func_800725EC(void) {
         removeTasksByFlags(0x14);
         blankDisplay(0xA);
         gDrawStep = 0;
-        func_80031B9C();
+        resetLevel();
         gScoreScreenOn = 2;
         gEndReason = 4;
-        func_80024124();
+        startLevel();
     }
 }

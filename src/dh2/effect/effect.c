@@ -20,7 +20,7 @@
 
 extern s16 D_800BD994[];
 extern s16 D_80169F98[];
-s16 func_8002470C(s16 a, s16 b);
+s16 lerpByFrameStep(s16 a, s16 b);
 s16 clampAbs(s32 v, s32 lim);
 typedef struct {
     u32 uv0;
@@ -35,7 +35,7 @@ typedef struct {
     u8 pad28[0x14];
 } TexWords;
 
-s16 func_80032F1C(s16 v, s16 a, s16 b) {
+s16 stretchUp(s16 v, s16 a, s16 b) {
     if (a > 0) {
         return v;
     }
@@ -61,9 +61,9 @@ typedef struct {
 
 // NON_MATCHING: order of 4 instructions
 #ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh2/nonmatchings/effect/effect", func_80032F7C);
+INCLUDE_ASM("asm/dh2/nonmatchings/effect/effect", fireballTask);
 #else
-void func_80032F7C(void) {
+void fireballTask(void) {
     SVECTOR unused;
     s16 sxy[2];
     s16 z;
@@ -93,7 +93,7 @@ void func_80032F7C(void) {
     if (d->unkB6 < 0x3C0) {
         size = d->unkB6 * 3;
         addBlastAt(d, size, d->unkB6 * 5, d->unkB6 * 8, 2);
-        func_800589F4((void *)d, size, 1);
+        damageFacesNear((void *)d, size, 1);
     }
     PushMatrix();
     SetRotMatrix(&gViewMatrix);
@@ -106,7 +106,7 @@ void func_80032F7C(void) {
     gOtz -= 0x100;
     prim = gNextPrim;
     if (sxy[1] > -100 && sxy[1] < 300 && sxy[0] > -160 && sxy[0] < 480) {
-        n = func_8002470C(12, 6);
+        n = lerpByFrameStep(12, 6);
         i = n;
         while (i--) {
             if (gOtz < 0x20) {
@@ -124,10 +124,10 @@ void func_80032F7C(void) {
                 if (d->unk22[i] > 0) {
                     d->unk22[i] -= d->unk3A[i];
                 }
-                prim->y0 = func_80032F1C(sxy[1], s, d->unk22[i]);
-                prim->y1 = func_80032F1C(sxy[1], c, d->unk22[i]);
-                prim->y2 = func_80032F1C(sxy[1], -c, d->unk22[i]);
-                prim->y3 = func_80032F1C(sxy[1], -s, d->unk22[i]);
+                prim->y0 = stretchUp(sxy[1], s, d->unk22[i]);
+                prim->y1 = stretchUp(sxy[1], c, d->unk22[i]);
+                prim->y2 = stretchUp(sxy[1], -c, d->unk22[i]);
+                prim->y3 = stretchUp(sxy[1], -s, d->unk22[i]);
                 s = clampAbs(s, 100);
                 c = clampAbs(c, 100);
                 prim->x0 = sxy[0] - c;
@@ -177,9 +177,9 @@ void func_80032F7C(void) {
 }
 #endif
 
-void func_80032F7C(void);
+void fireballTask(void);
 
-void func_80033518(SVECTOR *v) {
+void createFireball(SVECTOR *v) {
     Unk801F7548 *s;
     struct Task *t;
     Unk80033518 *p;
@@ -190,7 +190,7 @@ void func_80033518(SVECTOR *v) {
         return;
     }
     s = (Unk801F7548 *)gTaskPtrs[2]->vals;
-    t = createTask(func_80032F7C, 0x10, 0xB8);
+    t = createTask(fireballTask, 0x10, 0xB8);
     if (t == NULL) {
         return;
     }
@@ -219,7 +219,7 @@ void func_80033518(SVECTOR *v) {
     s->unk252 = randRange(0x30) - 0x18;
 }
 
-void func_800336C0(void) {
+void initWobble(void) {
     s16 i = 15;
 
     do {
@@ -266,7 +266,7 @@ extern u32 D_8015EDB4;
 extern u16 D_8015ED9C;
 extern u16 D_8015EDA0;
 
-void func_800337B4(void) {
+void smokeWispsTask(void) {
     Unk80033D4C *p;
     s32 z;
     POLY_FT4 *prim;
@@ -375,8 +375,8 @@ void func_800337B4(void) {
     PopMatrix();
 }
 
-void func_80033D4C(Unk8002A35C *pos) {
-    struct Task *t = (struct Task *)createTask(func_800337B4, 0x10, 0x8C);
+void createSmokeWisps(Unk8002A35C *pos) {
+    struct Task *t = (struct Task *)createTask(smokeWispsTask, 0x10, 0x8C);
     Unk80033D4C *p;
     s16 i;
 
@@ -403,7 +403,7 @@ void func_80033D4C(Unk8002A35C *pos) {
 
 extern u32 D_8015EEFC[];
 
-void func_80033E54(void) {
+void imageFadeTask(void) {
     s16 *s = (s16 *)gCurTask->vals;
     POLY_FT4 *p = gNextPrim;
     u32 *uv = D_8015EEFC;
@@ -438,7 +438,7 @@ void func_80033E54(void) {
     }
 }
 
-void func_80033F74(void) {
+void imageZoomTask(void) {
     POLY_FT4 *p = gNextPrim;
     s16 *s = (s16 *)gCurTask->vals;
     s16 i;
@@ -487,20 +487,20 @@ void func_80033F74(void) {
         if (gCurTask->func == gDeadTaskFunc) {
             TRAP();
         } else {
-            gCurTask->func = func_80033E54;
+            gCurTask->func = imageFadeTask;
         }
     }
 }
 
-void func_80033F74(void);
+void imageZoomTask(void);
 
-void func_80034154(void) {
+void imageZoomInitTask(void) {
     struct Task *t = gCurTask;
 
     *(s16 *)t->vals = 0x20;
     if (t->func == gDeadTaskFunc) {
         TRAP();
     } else {
-        t->func = func_80033F74;
+        t->func = imageZoomTask;
     }
 }

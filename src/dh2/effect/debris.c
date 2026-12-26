@@ -59,7 +59,7 @@ void explosionTask(void) {
     SetRotMatrix(&gViewMatrix);
     SetTransMatrix(&gViewMatrix);
     p = (POLY_FT4 *)gNextPrim;
-    n = func_8002470C(12, 3);
+    n = lerpByFrameStep(12, 3);
     i = n;
     while (i--) {
         if (d->life[i] != 0) {
@@ -80,10 +80,10 @@ void explosionTask(void) {
                 dx = clampAbs(sx * gProjDist / gOtz, 200);
                 dz = clampAbs(sz * gProjDist / gOtz, 200);
                 if (d->type[i] != 0) {
-                    p->y0 = func_80032F1C(sxy[1], dx, d->stretch[i]);
-                    p->y1 = func_80032F1C(sxy[1], dz, d->stretch[i]);
-                    p->y2 = func_80032F1C(sxy[1], -dz, d->stretch[i]);
-                    p->y3 = func_80032F1C(sxy[1], -dx, d->stretch[i]);
+                    p->y0 = stretchUp(sxy[1], dx, d->stretch[i]);
+                    p->y1 = stretchUp(sxy[1], dz, d->stretch[i]);
+                    p->y2 = stretchUp(sxy[1], -dz, d->stretch[i]);
+                    p->y3 = stretchUp(sxy[1], -dx, d->stretch[i]);
                 } else {
                     p->y0 = sxy[1] + ((dx * d->stretch[i]) >> 12);
                     p->y1 = sxy[1] + ((dz * d->stretch[i]) >> 12);

@@ -17,9 +17,9 @@
 
 extern char *D_800967C8[];
 
-void func_8003D2B4(void);
-void func_8003D6D4(void);
-void func_80020560(s32 arg0);
+void bonusTextTask(void);
+void applyOptions(void);
+void startModelLoad(s32 arg0);
 void resetCamera(void);
 
 INCLUDE_SDATA("asm/dh2/nonmatchings/level/level_setup", D_800B645C);
@@ -265,9 +265,9 @@ s16 clipQuadFT4(POLY_FT4 *p) {
 
 extern s32 *gMapData;
 
-void func_8003CC44(void) {
+void mapLoaded(void) {
     gMapData = gLoadPtr;
-    gLoadPtr = (s32 *)((u8 *)gLoadPtr + func_8007270C(gLoadedLevel + 0x35));
+    gLoadPtr = (s32 *)((u8 *)gLoadPtr + getFileSize(gLoadedLevel + 0x35));
     gDebugFont2 = 0;
     gLoadProgress = 100;
     gLoadState = 6;
@@ -278,9 +278,9 @@ void func_8003CC44(void) {
 extern s32 *gCopySrc;
 extern s32 gCopySize;
 
-void func_8003D10C(void);
+void copyDataTask(void);
 
-void func_8003CCC0(void) {
+void copyPaths(void) {
     gLoadPtr = (s32 *)align4((s32)gLoadPtr);
     gCopySrc = getPackEntry(gLevelPack, 3);
     gCopyPos = 0;
@@ -288,44 +288,44 @@ void func_8003CCC0(void) {
     getPackEntrySize(gLevelPack, 3);
     gCopySize = 0x6B80;
     gCameraPaths = (Unk800462F0_Mesh *)gCopyDest;
-    gLoadPtr = (s32 *)func_80024F4C((s32)gLoadPtr, 0x6B80);
+    gLoadPtr = (s32 *)alignEnd((s32)gLoadPtr, 0x6B80);
     gCurTask->saved = gCurTask->func;
     if (gCurTask->func == gDeadTaskFunc) {
         TRAP();
     } else {
-        gCurTask->func = func_8003D10C;
+        gCurTask->func = copyDataTask;
     }
 }
 
-void func_8003CD9C(void) {
+void copyRoutes(void) {
     gLoadPtr = (s32 *)align4((s32)gLoadPtr);
     gCopySrc = getPackEntry(gLevelPack, 4);
     gCopyPos = 0;
     gCopyDest = gLoadPtr;
     gCopySize = getPackEntrySize(gLevelPack, 4) + 0x80;
     gRoutes = (u8 *)gLoadPtr;
-    gLoadPtr = (s32 *)func_80024F4C((s32)gLoadPtr, gCopySize);
+    gLoadPtr = (s32 *)alignEnd((s32)gLoadPtr, gCopySize);
     gCurTask->saved = gCurTask->func;
     if (gCurTask->func == gDeadTaskFunc) {
         TRAP();
     } else {
-        gCurTask->func = func_8003D10C;
+        gCurTask->func = copyDataTask;
     }
 }
 
-void func_8003CE70(void) {
+void copySpawns(void) {
     gLoadPtr = (s32 *)align4((s32)gLoadPtr);
     gCopySrc = getPackEntry(gLevelPack, 1);
     gCopyPos = 0;
     gCopyDest = gLoadPtr;
     gCopySize = getPackEntrySize(gLevelPack, 1) + 0x80;
     gSpawns = (Unk800462F0_Obj *)gLoadPtr;
-    gLoadPtr = (s32 *)func_80024F4C((s32)gLoadPtr, gCopySize);
+    gLoadPtr = (s32 *)alignEnd((s32)gLoadPtr, gCopySize);
     gCurTask->saved = gCurTask->func;
     if (gCurTask->func == gDeadTaskFunc) {
         TRAP();
     } else {
-        gCurTask->func = func_8003D10C;
+        gCurTask->func = copyDataTask;
     }
 }
 
@@ -334,7 +334,7 @@ void func_8003CF44(void) {
 
 extern s32 *D_800B7328;
 
-void func_8003CF4C(void) {
+void unpackLevelTask(void) {
     s16 *p = (s16 *)gCurTask->vals;
 
     gMapDepth = 7;
@@ -343,32 +343,32 @@ void func_8003CF4C(void) {
     case 0:
         gDebugStep = 4;
         gLoadProgress = 30;
-        func_80026464();
+        startTextureLoad();
         break;
     case 1:
         gDebugStep = 5;
         gLoadProgress = 40;
-        func_8003CCC0();
+        copyPaths();
         break;
     case 2:
         gDebugStep = 6;
-        func_8003CD9C();
+        copyRoutes();
         break;
     case 3:
         gDebugStep = 7;
-        func_8003CE70();
+        copySpawns();
         break;
     case 8:
         gDebugStep = 8;
         gLoadProgress = 50;
-        func_80020560((s32)getPackEntry(gLevelPack, 8));
+        startModelLoad((s32)getPackEntry(gLevelPack, 8));
         break;
     case 9:
         gDebugStep = 9;
         gLoadProgress = 75;
         D_800B7328 = gLoadPtr;
         startFileLoad(gLoadPtr, gLoadedLevel + 0x35);
-        gLoadDoneFunc = func_8003CC44;
+        gLoadDoneFunc = mapLoaded;
         if (gCurTask->func == gDeadTaskFunc) {
             TRAP();
         } else {
@@ -379,7 +379,7 @@ void func_8003CF4C(void) {
     (*p)++;
 }
 
-void func_8003D10C(void) {
+void copyDataTask(void) {
     s32 n = gCopySize - gCopyPos;
     u16 count;
 
@@ -403,31 +403,31 @@ void func_8003D10C(void) {
 
 extern s16 D_800B7220;
 
-void func_800326FC(s32 *p);
+void initMap(s32 *p);
 
-void func_8003D1F8(s16 arg) {
+void initLevel(s16 arg) {
     initTexInfo();
-    if (D_800B73D0 == 0) {
-        D_800B73D0 = -1;
-        func_800326FC(gMapData);
+    if (gMapReady == 0) {
+        gMapReady = -1;
+        initMap(gMapData);
         resetCamera();
     }
-    func_80070CFC();
+    storeProgress();
     if (gWeaponSlots[0].unk22 != 0) {
-        func_8004A8EC(&gWeaponSlots[0]);
+        reloadWeapon(&gWeaponSlots[0]);
     }
     if (gWeaponSlots[1].unk22 != 0) {
-        func_8004A8EC(&gWeaponSlots[1]);
+        reloadWeapon(&gWeaponSlots[1]);
     }
     D_800B7220 = arg;
     initVoices();
-    func_800234D8();
+    createLevelTasks();
 }
 
 /* Colour component `n` steps per frame round the sine table, 0..0xFE. */
 #define PULSE(n) ((gSinTable[(gFrameCount * (n)) & 0xFFF] * 0x7F >> 12) + 0x7F)
 
-void func_8003D2B4(void) {
+void bonusTextTask(void) {
     u8 c0[4];
     u8 c1[4];
     s16 scale;
@@ -448,21 +448,21 @@ void func_8003D2B4(void) {
     }
     gCurTask->args[1] += gFrameStep;
     if (gCurTask->args[1] > 0x48) {
-        D_800B7188 = 0;
+        gBonusTextShown = 0;
         removeCurrentTask();
     }
 }
 
-void func_8003D51C(s16 arg0) {
-    if (D_800B7188 == 0) {
-        D_800B7188 = -1;
+void showBonusText(s16 arg0) {
+    if (gBonusTextShown == 0) {
+        gBonusTextShown = -1;
         gTaskArgs[0] = arg0;
         gTaskArgs[1] = 0;
-        createTask(func_8003D2B4, 0x10, 0);
+        createTask(bonusTextTask, 0x10, 0);
     }
 }
 
-void func_8003D570(s32 n) {
+void addPendingScore(s32 n) {
     gPendingScore += n;
 }
 
@@ -503,8 +503,8 @@ extern s16 D_800B6418;
 extern SVECTOR D_800B6F18;
 extern SVECTOR D_800B6F20;
 
-void func_8003D6D4(void) {
+void applyOptions(void) {
     D_800B641A = lerp12(0x400, 0x1000, gOptions->unk6);
     D_800B6418 = lerp12(0x200, 0x960, gOptions->unk4);
-    func_8006C8E4(&D_800B6F18, &D_800B6F20, gOptions->unk12);
+    getHueColors(&D_800B6F18, &D_800B6F20, gOptions->unk12);
 }

@@ -96,9 +96,9 @@ typedef struct {
 
 // NON_MATCHING: register choice, 3 instructions
 #ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh2/nonmatchings/game_5E250", func_8005E3EC);
+INCLUDE_ASM("asm/dh2/nonmatchings/game_5E250", plumeTask);
 #else
-void func_8005E3EC(void) {
+void plumeTask(void) {
     Unk8005E6F4 *d = (Unk8005E6F4 *)gCurTask->vals;
     POLY_FT4 *prim = gNextPrim;
     s16 alive = 0;
@@ -157,10 +157,10 @@ void func_8005E3EC(void) {
 }
 #endif
 
-extern void func_8005E3EC();
+extern void plumeTask();
 
-void func_8005E6F4(Unk80048064 *f) {
-    struct Task *t = (struct Task *)createTask(func_8005E3EC, 0x10, 0x180);
+void createPlume(Unk80048064 *f) {
+    struct Task *t = (struct Task *)createTask(plumeTask, 0x10, 0x180);
     Unk8005E6F4 *d;
 
     if (t == NULL) {
@@ -215,7 +215,7 @@ typedef struct {
     s16 fade;
 } Unk8005E84C;
 
-void func_8005E84C(void) {
+void smokeColumnTask(void) {
     Unk8005E84C *d = (Unk8005E84C *)gCurTask->vals;
     SVECTOR unused;
     s16 sxy[2];
@@ -317,9 +317,9 @@ typedef struct {
     s16 unk174;
 } Unk8005EDB8;
 
-void func_8005E84C();
+void smokeColumnTask();
 
-void func_8005EDB8(SVECTOR *pos) {
+void createSmokeColumn(SVECTOR *pos) {
     Unk8003BA6C_Task *task;
     Unk8005EDB8 *d;
     s16 i;
@@ -327,7 +327,7 @@ void func_8005EDB8(SVECTOR *pos) {
     s16 r;
     s16 ang;
 
-    task = createTask(func_8005E84C, 0x10, 0x17C);
+    task = createTask(smokeColumnTask, 0x10, 0x17C);
     if (task == NULL) {
         return;
     }
@@ -371,7 +371,7 @@ extern long D_800B70A0;
 extern long D_800B70B0;
 extern long D_800B70C0;
 
-void func_8005F00C(void) {
+void initCardEvents(void) {
     StopPAD();
     closeVblankEvent();
     EnterCriticalSection();
@@ -399,7 +399,7 @@ void func_8005F00C(void) {
     openVblankEvent();
 }
 
-s32 func_8005F1EC(void) {
+s32 waitCardEvent(void) {
     while (1) {
         if (TestEvent(D_800B6F60) == 1) {
             return 0;
@@ -416,23 +416,23 @@ s32 func_8005F1EC(void) {
     }
 }
 
-s32 func_8005F26C(s16 chan) {
+s32 getCardStatus(s16 chan) {
     if (_card_info(chan) == 0) {
         return 2;
     }
-    return func_8005F1EC();
+    return waitCardEvent();
 }
 
-extern s32 D_8009739C[];
+extern s32 gCardStatusTexts[];
 
-s32 func_8005F2A0(s32 i) {
-    return D_8009739C[i];
+s32 getCardStatusText(s32 i) {
+    return gCardStatusTexts[i];
 }
 
-extern s32 D_80097368[];
+extern s32 gCardErrorTexts[];
 
-s32 func_8005F2BC(s32 i) {
-    return D_80097368[i];
+s32 getCardErrorText(s32 i) {
+    return gCardErrorTexts[i];
 }
 
 typedef struct {
@@ -476,12 +476,12 @@ INCLUDE_SDATA("asm/dh2/nonmatchings/game_5E250", D_800B6690);
 
 extern char D_800B6690[];
 
-char *func_8005F4E4(s16 n);
+char *findCardDevice(s16 n);
 
 void removeCardFile(char *name, s16 n) {
     char buf[128];
 
-    strcpy(buf, func_8005F4E4(n));
+    strcpy(buf, findCardDevice(n));
     strcat(buf, D_800B6690);
     strcat(buf, name);
     delete(buf);
@@ -515,15 +515,15 @@ s16 getFileBlockChecksums(u8 *p, s32 n, u8 *out) {
 
 extern char D_800888F4[];
 
-char *func_8005F4E4(s16 n) {
+char *findCardDevice(s16 n) {
     s32 st[2];
     s32 a;
     s32 b;
 
-    st[0] = func_8005F26C(D_80097350[0].chan);
-    st[1] = func_8005F26C(D_80097350[1].chan);
-    a = func_8005F2A0(st[0]);
-    b = func_8005F2A0(st[1]);
+    st[0] = getCardStatus(D_80097350[0].chan);
+    st[1] = getCardStatus(D_80097350[1].chan);
+    a = getCardStatusText(st[0]);
+    b = getCardStatusText(st[1]);
     printf(D_800888F4, a, b);
     if (n < 2) {
         if (n >= 0) {
@@ -564,7 +564,7 @@ extern u8 D_800971D0[];
 extern u8 D_80097250[];
 extern u8 D_800972D0[];
 
-s32 func_8005F604(char *name, u8 *data, s32 size, s16 slot) {
+s32 saveCardFile(char *name, u8 *data, s32 size, s16 slot) {
     char path[128];
     SaveHeader hdr;
     u8 *src = data;
@@ -574,7 +574,7 @@ s32 func_8005F604(char *name, u8 *data, s32 size, s16 slot) {
     u32 len;
     SaveFile *f;
 
-    dir = func_8005F4E4(slot);
+    dir = findCardDevice(slot);
     if (dir == NULL) {
         return 1;
     }
@@ -646,9 +646,9 @@ s32 func_8005F604(char *name, u8 *data, s32 size, s16 slot) {
     return 0;
 }
 
-extern s32 D_800B7360;
+extern s32 gSavedFileSize;
 
-s32 func_8005FBB0(char *name, u8 *dst, s16 slot) {
+s32 loadCardFile(char *name, u8 *dst, s16 slot) {
     char path[128];
     u8 sum[32];
     SaveHeader hdr;
@@ -658,7 +658,7 @@ s32 func_8005FBB0(char *name, u8 *dst, s16 slot) {
     s16 n;
     s16 i;
 
-    dir = func_8005F4E4(slot);
+    dir = findCardDevice(slot);
     if (dir == NULL) {
         return 1;
     }
@@ -669,26 +669,26 @@ s32 func_8005FBB0(char *name, u8 *dst, s16 slot) {
     if (fd < 0) {
         return 3;
     }
-    D_800B72F0 = read(fd, &D_801F90A8, 0x200);
-    if (D_800B72F0 != 0x200) {
+    gBytesRead = read(fd, &D_801F90A8, 0x200);
+    if (gBytesRead != 0x200) {
         close(fd);
         return 6;
     }
-    D_800B72F0 = read(fd, &hdr, 0x100);
-    if (D_800B72F0 != 0x100) {
+    gBytesRead = read(fd, &hdr, 0x100);
+    if (gBytesRead != 0x100) {
         close(fd);
         return 8;
     }
     size = hdr.size;
-    D_800B7360 = size;
+    gSavedFileSize = size;
     size += 0x80;
-    D_800B72F0 = read(fd, dst, size);
-    if (D_800B72F0 != size) {
+    gBytesRead = read(fd, dst, size);
+    if (gBytesRead != size) {
         close(fd);
         return 7;
     }
     close(fd);
-    n = getFileBlockChecksums(dst, D_800B7360, sum);
+    n = getFileBlockChecksums(dst, gSavedFileSize, sum);
     for (i = 0; i < n; i++) {
         if (sum[i] != hdr.sum[i]) {
             return 12;
@@ -708,7 +708,7 @@ typedef struct {
     u16 life;
 } Unk8005FD68;
 
-void func_8005FD68(void) {
+void actorShellTask(void) {
     Unk8005FD68 *d = (Unk8005FD68 *)gCurTask->vals;
     POLY_FT4 *q;
     s32 otz;
@@ -767,10 +767,10 @@ typedef struct {
     s16 unk14;
 } Unk8006007C;
 
-extern void func_8005FD68(void);
+extern void actorShellTask(void);
 
-void func_8006007C(SVECTOR *pos) {
-    struct Task *t = (struct Task *)createTask(func_8005FD68, 0x10, 0x16);
+void createActorShell(SVECTOR *pos) {
+    struct Task *t = (struct Task *)createTask(actorShellTask, 0x10, 0x16);
     Unk8006007C *p;
 
     if (t != NULL) {
@@ -787,13 +787,13 @@ void func_8006007C(SVECTOR *pos) {
     }
 }
 
-void func_80060130(SVECTOR *pos) {
+void ejectActorShell(SVECTOR *pos) {
     rotMatrixYZX(&gModelRot, &gTempMatrix);
     ApplyMatrix(&gTempMatrix, &gJoints->unk38, &gTempVec2);
     gTempPos.vx = gTempVec2.vx + pos->vx;
     gTempPos.vy = gTempVec2.vy + pos->vy;
     gTempPos.vz = gTempVec2.vz + pos->vz;
-    func_8006007C(&gTempPos);
+    createActorShell(&gTempPos);
 }
 
 typedef struct {
@@ -813,11 +813,11 @@ typedef struct {
     s32 unk3C;
 } Unk80060AEC;
 
-void func_800601E4();
+void bulletTask();
 
 // NON_MATCHING: 14 lines, registers only
 #ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh2/nonmatchings/game_5E250", func_800601E4);
+INCLUDE_ASM("asm/dh2/nonmatchings/game_5E250", bulletTask);
 #else
 typedef struct {
     u32 uv0;
@@ -844,7 +844,7 @@ typedef struct {
     s16 unk268;
 } Unk80060AEC_Target;
 
-void func_800601E4(void) {
+void bulletTask(void) {
     Unk80060AEC *d = (Unk80060AEC *)gCurTask->vals;
     Unk80060AEC_Target *h = (Unk80060AEC_Target *)gTaskPtrs[2]->vals;
     SVECTOR a;
@@ -989,7 +989,7 @@ void func_800601E4(void) {
             return;
         }
         if (d->unk34 != 0) {
-            func_80048414(d->unk34);
+            shootFace(d->unk34);
             d->unk8.vx = d->unk0.vx;
             d->unk8.vy = d->unk0.vy;
             d->unk8.vz = d->unk0.vz;
@@ -1012,8 +1012,8 @@ kill:
 }
 #endif
 
-void func_80060AEC(SVECTOR *pos, SVECTOR *vel, struct Task *owner, s32 arg3, s16 arg4, s16 arg5, struct Task *arg6) {
-    struct Task *t = (struct Task *)createTask(func_800601E4, 3, 0x40);
+void createBullet(SVECTOR *pos, SVECTOR *vel, struct Task *owner, s32 arg3, s16 arg4, s16 arg5, struct Task *arg6) {
+    struct Task *t = (struct Task *)createTask(bulletTask, 3, 0x40);
     Unk80060AEC *d;
 
     if (t != NULL) {
@@ -1074,7 +1074,7 @@ typedef struct {
     s32 unk1E8;
 } Unk80061130;
 
-void func_80060CFC(void) {
+void smokeShotTask(void) {
     s16 sxy[2];
     Unk80061130 *d = (Unk80061130 *)gCurTask->vals;
     POLY_FT4 *prim;
@@ -1137,7 +1137,7 @@ void func_80060CFC(void) {
                 ((u8 *)d->unk1E4)[0x10] = 2;
                 ((u8 *)d->unk1E4)[0x11] = 2;
             } else if (d->unk1E8 != 0) {
-                func_80048414((void *)d->unk1E8);
+                shootFace((void *)d->unk1E8);
             }
             d->unk190 = -1;
             d->unk192 = 0x80;
@@ -1147,9 +1147,9 @@ void func_80060CFC(void) {
 
 extern SVECTOR D_800B669C;
 
-void func_80060CFC(void);
+void smokeShotTask(void);
 
-void func_80061130(SVECTOR *pos, SVECTOR *rot, s32 a, s32 b, s16 c) {
+void createSmokeShot(SVECTOR *pos, SVECTOR *rot, s32 a, s32 b, s16 c) {
     struct Task *t;
     Unk80061130 *p;
     SVECTOR v;
@@ -1157,7 +1157,7 @@ void func_80061130(SVECTOR *pos, SVECTOR *rot, s32 a, s32 b, s16 c) {
     s16 i;
     s16 k;
 
-    t = createTask(func_80060CFC, 3, 0x1F0);
+    t = createTask(smokeShotTask, 3, 0x1F0);
     v = D_800B669C;
     if (t == NULL) {
         return;
@@ -1205,9 +1205,9 @@ typedef struct {
     s16 unk1E2;
 } Unk80061314;
 
-void func_80061F6C(Unk8002A35C *pos, s16 arg1);
+void createBlastCloud(Unk8002A35C *pos, s16 arg1);
 
-void func_80061314(void) {
+void explosiveShotTask(void) {
     Unk80061314 *d = (Unk80061314 *)gCurTask->vals;
     POLY_FT4 *prim;
     POLY_FT4 *p;
@@ -1297,7 +1297,7 @@ void func_80061314(void) {
     } else {
         d->unk1E2 -= gFrameStep * 200;
         if (d->unk1E2 < gFrameStep * 200) {
-            func_80061F6C((Unk8002A35C *)d, -1);
+            createBlastCloud((Unk8002A35C *)d, -1);
             d->unk1E2 = -1;
             d->fade = 0;
             d->active = 0;
@@ -1329,10 +1329,10 @@ typedef struct {
     s32 unk1F0;
 } Unk800618D0;
 
-extern void func_80061314();
+extern void explosiveShotTask();
 
-void func_800618D0(SVECTOR *pos, SVECTOR *rot, struct Task *owner, s32 a3, s16 a4) {
-    Unk8003BA6C_Task *t = createTask(func_80061314, 3, 0x1F4);
+void createExplosiveShot(SVECTOR *pos, SVECTOR *rot, struct Task *owner, s32 a3, s16 a4) {
+    Unk8003BA6C_Task *t = createTask(explosiveShotTask, 3, 0x1F4);
     SVECTOR v = {0, 0, 100};
     Unk800618D0 *d;
 
@@ -1371,7 +1371,7 @@ void func_800618D0(SVECTOR *pos, SVECTOR *rot, struct Task *owner, s32 a3, s16 a
 
 INCLUDE_SDATA("asm/dh2/nonmatchings/game_5E250", D_800B66AC);
 
-void func_80061A44(void) {
+void blastCloudTask(void) {
     Unk80061F6C_Data *d = (Unk80061F6C_Data *)gCurTask->vals;
     POLY_FT4 *prim;
     POLY_FT4 *p;
@@ -1397,7 +1397,7 @@ void func_80061A44(void) {
         if (d->unk20E != 0) {
             addBlastAt(d, t * 2, t * 2, t * 4, 1);
         }
-        func_800589F4((Unk80058DC4 *)d, t, 2);
+        damageFacesNear((Unk80058DC4 *)d, t, 2);
     }
     prim = gNextPrim;
     SetRotMatrix(&gViewMatrix);
@@ -1464,13 +1464,13 @@ void func_80061A44(void) {
     }
 }
 
-void func_80061F6C(Unk8002A35C *pos, s16 arg1) {
+void createBlastCloud(Unk8002A35C *pos, s16 arg1) {
     struct Task *t;
     Unk80061F6C_Data *d;
     Unk801F7548 *o;
     s16 i;
 
-    t = (struct Task *)createTask(func_80061A44, 3, 0x218);
+    t = (struct Task *)createTask(blastCloudTask, 3, 0x218);
     o = (Unk801F7548 *)gTaskPtrs[2]->vals;
     if (gTaskPtrs[2] != NULL && t != NULL) {
         d = (Unk80061F6C_Data *)t->vals;
@@ -1511,7 +1511,7 @@ typedef struct {
     s16 unk1EC;
 } Unk800621F0;
 
-void func_800620F8(void) {
+void shotgunBlastTask(void) {
     Unk800621F0 *p = (Unk800621F0 *)gCurTask->vals;
     s16 n = gFrameStep;
 
@@ -1520,7 +1520,7 @@ void func_800620F8(void) {
         p->unk0 += p->unkA0.vx;
         p->unk2 += p->unkA0.vy;
         p->unk4 += p->unkA0.vz;
-        func_800589F4((Unk80058DC4 *)p, p->unk1EC / 2, 4);
+        damageFacesNear((Unk80058DC4 *)p, p->unk1EC / 2, 4);
         p->unk1EC += 0x20;
         p->unk192--;
     }
@@ -1531,16 +1531,16 @@ void func_800620F8(void) {
 
 extern SVECTOR D_800B66AC;
 
-void func_800620F8(void);
+void shotgunBlastTask(void);
 
-void func_800621F0(Unk8002A35C *pos) {
+void createShotgunBlast(Unk8002A35C *pos) {
     struct Task *t;
     Unk800621F0 *p;
     SVECTOR v;
     SVECTOR unused;
     SVECTOR out;
 
-    t = createTask(func_800620F8, 3, 0x1F0);
+    t = createTask(shotgunBlastTask, 3, 0x1F0);
     v = D_800B66AC;
     if (t != NULL) {
         p = (Unk800621F0 *)t->vals;
@@ -1554,7 +1554,7 @@ void func_800621F0(Unk8002A35C *pos) {
     }
 }
 
-s32 func_800622D4(void) {
+s32 isFirePressed(void) {
     if (gPadTypes == 1 && (gMaskLeft[11] & gPadPressedMapped[0])) {
         return -1;
     }
@@ -1599,6 +1599,6 @@ INCLUDE_DATA("asm/dh2/nonmatchings/game_5E250", D_8009735C);
 
 INCLUDE_DATA("asm/dh2/nonmatchings/game_5E250", D_80097364);
 
-INCLUDE_DATA("asm/dh2/nonmatchings/game_5E250", D_80097368);
+INCLUDE_DATA("asm/dh2/nonmatchings/game_5E250", gCardErrorTexts);
 
-INCLUDE_DATA("asm/dh2/nonmatchings/game_5E250", D_8009739C);
+INCLUDE_DATA("asm/dh2/nonmatchings/game_5E250", gCardStatusTexts);

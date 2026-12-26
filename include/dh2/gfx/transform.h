@@ -8,12 +8,12 @@
 #include "psyq/libgte.h"
 
 void transformPointYZX(SVECTOR *rot, SVECTOR *v, SVECTOR *base, SVECTOR *out);
-void func_80024914(SVECTOR *a, SVECTOR *b, SVECTOR *c, SVECTOR *out);
+void getFaceNormal(SVECTOR *a, SVECTOR *b, SVECTOR *c, SVECTOR *out);
 void lookAtAngles(Unk8002A35C *from, Unk8002A35C *to, Unk8002A35C *out);
 void lookAtAngles32(VECTOR *from, VECTOR *to, SVECTOR *rot);
 void scaleViewMatrix(MATRIX *m);
-s32 func_80024F08(s32 a, s32 b, s32 t);
-s32 func_80024F4C(s32 base, s32 size);
+s32 lerpAngle(s32 a, s32 b, s32 t);
+s32 alignEnd(s32 base, s32 size);
 s32 align4(s32 size);
 void transformPoint(SVECTOR *rot, SVECTOR *v, SVECTOR *base, SVECTOR *out);
 void transformPointZYX(SVECTOR *rot, SVECTOR *v, SVECTOR *base, SVECTOR *out);
@@ -30,6 +30,6 @@ void lerpVec3(s16 *a, s16 *b, s16 t, s16 *out);
 void lerpUv(u8 *a, u8 *b, s16 t, u8 *out);
 void buildDepthClutTable(void);
 void initTexInfo(void);
-void func_80026464(void);
+void startTextureLoad(void);
 
 #endif /* DH2_GFX_TRANSFORM_H */

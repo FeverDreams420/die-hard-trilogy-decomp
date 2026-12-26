@@ -10,7 +10,7 @@
 void getFaceCenter();
 void projectPoint(SVECTOR *pos, s16 *sxy);
 Unk8002B728_Face *findFloorFace(SVECTOR *);
-void func_80046498(void);
-s16 func_80046658(void);
+void startPlayTask(void);
+s16 isAnyPressed(void);
 
 #endif /* DH2_GAME_3DE84_H */

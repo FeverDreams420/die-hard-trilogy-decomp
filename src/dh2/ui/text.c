@@ -762,7 +762,7 @@ void drawFadeTile(s32 level) {
     gNextPrim = (void *)((u8 *)p + 12);
 }
 
-extern struct Task *func_80074950(void (*func)(void), s16 flags);
+extern struct Task *createTaskAfterCurrent(void (*func)(void), s16 flags);
 extern void swirlTask(void);
 
 extern s32 placeSwirlPuff(SVECTOR *pos, Unk80077BB0 *d, s16 phase);
@@ -907,7 +907,7 @@ void swirlTask(void) {
 }
 
 void createSwirl(SVECTOR *pos) {
-    struct Task *t = func_80074950(swirlTask, 5);
+    struct Task *t = createTaskAfterCurrent(swirlTask, 5);
     Unk80077BB0 *d;
     s16 i;
 

@@ -489,7 +489,7 @@ INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", D_800B69E8);
 
 INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", D_800B69EA);
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", D_800B69F0);
+INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", gPcFileSlot);
 
 INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", D_800B69F2);
 
@@ -525,7 +525,7 @@ INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", gCopySize);
 
 INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", gGteP);
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", D_800B6A98);
+INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", gRouteOpCount);
 
 INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", gGameMode);
 
@@ -549,7 +549,7 @@ INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", gRawFT4Start);
 
 INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", D_800B6B30);
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", D_800B6B40);
+INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", gOpMenuLength);
 
 INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", gNextTaskId);
 
@@ -583,9 +583,9 @@ INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", D_800B6BC0);
 
 INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", gLevelPack);
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", D_800B6BD8);
+INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", gScreenCenterX);
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", D_800B6BE0);
+INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", gScreenCenterY);
 
 INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", gActorCount);
 
@@ -633,7 +633,7 @@ INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", gModelRot);
 
 INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", D_800B6C9C);
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", D_800B6CA0);
+INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", gEditStep);
 
 INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", D_800B6CA8);
 
@@ -819,6 +819,6 @@ void runNextExe(s16 next) {
 
 void runNextExe(s16 arg0);
 
-void func_80078EBC(s16 arg0) {
+void startNextExe(s16 arg0) {
     runNextExe(arg0);
 }

@@ -74,7 +74,7 @@ void setVoiceVolume(s32 left, s32 right, s16 voice) {
     gVoiceVols[voice].right = gVoiceAttr.volume.right;
 }
 
-void func_80065564(void) {
+void delayedSpeechTask(void) {
     struct Task *t = gCurTask;
 
     t->args[1] -= gFrameStep;
@@ -84,7 +84,7 @@ void func_80065564(void) {
     }
 }
 
-void func_800655BC(void) {
+void delayedSoundTask(void) {
     struct Task *t = gCurTask;
 
     t->args[1] -= gFrameStep;
@@ -148,7 +148,7 @@ void voiceFadeOut(s16 voice) {
 
 void voiceStopWhenDone(s16 voice);
 
-void func_8006576C(Unk8002A35C *pos) {
+void playGlassSound(Unk8002A35C *pos) {
     s16 dist;
     s16 pan;
     s16 vol;
@@ -207,7 +207,7 @@ void playActorSound(s16 id, struct Task *task) {
         }
     }
     if (id == 0x37) {
-        func_80066058(0x37, task->vals);
+        playFarSound(0x37, task->vals);
         return;
     }
     gSoundReq.pitchExtra = 0;
@@ -226,7 +226,7 @@ void playActorSound(s16 id, struct Task *task) {
 
 extern s16 D_800973EC[][10];
 
-void func_80065B0C(s16 id) {
+void playScriptSpeech(s16 id) {
     s16 i;
     s16 v;
 
@@ -321,7 +321,7 @@ void playSoundAtPos(s16 id, void *pos) {
     playSound(&gSoundReq, 0);
 }
 
-void func_80065F3C(s16 id, void *pos) {
+void playImpactSound(s16 id, void *pos) {
     u8 unused[8];
     s16 dist = distanceXZ(pos, (Unk8002A35C *)&gCameraPos);
     s32 ang = angleXZ((Unk8002A35C *)&gCameraPos, pos);
@@ -339,7 +339,7 @@ void func_80065F3C(s16 id, void *pos) {
     playSound(&gSoundReq, 0);
 }
 
-void func_80066058(s16 id, void *pos) {
+void playFarSound(s16 id, void *pos) {
     u8 unused[8];
     s16 dist = distanceXZ(pos, (Unk8002A35C *)&gCameraPos);
     s32 ang = angleXZ((Unk8002A35C *)&gCameraPos, pos);
@@ -484,7 +484,7 @@ void initVoices(void) {
     gSoundOff = 0;
 }
 
-void func_800665B4(void) {
+void flushKeyOns(void) {
     SpuSetKey(1, gKeyOnMask);
     gKeyOnMask = 0;
 }
@@ -495,7 +495,7 @@ void updateVoices(void) {
     s32 n;
 
     if (gSoundsLoaded != 0 && gSoundOff == 0) {
-        func_800665B4();
+        flushKeyOns();
         n = 0x117;
         gVoiceLoop = n;
         do {

@@ -103,7 +103,7 @@ void createFallingLetter(s32 a, s16 b) {
 
         initAnim(d);
         setAnim(d, 0x19, 0, 0x52, 8);
-        func_80034FD8(d, (s16)a);
+        setLookByIndex(d, (s16)a);
         d->delay = b;
         d->speed = -0x30;
         d->letter = n;
@@ -147,7 +147,7 @@ void letterLeaveTask(void) {
     SetRotMatrix(&gViewMatrix);
     SetTransMatrix(&gViewMatrix);
     gTempPos2.vy += 0x800;
-    func_80034FD8(p, p->letter);
+    setLookByIndex(p, p->letter);
     drawCharacter(&v, &gTempPos2, 0xFFF, 0, p);
     drawHeldLetter(&v, p->letter + 0x41, 0x400, gStageCenterDepth, -1);
     advanceAnim(p);
@@ -472,7 +472,7 @@ void drawPickedLetters(void) {
         advanceAnim((Anim *)a);
         gTempPos2.vy = v->pickedFacing[i] = stepAngleTowards(v->pickedFacing[i], gTempPos2.vy, 0xA0);
         dist = fade;
-        func_80034FD8(a, v->name[i] - 0x41);
+        setLookByIndex(a, v->name[i] - 0x41);
         drawCharacter(&p2, &gTempPos2, dist, 0, a);
         drawHeldLetter(&p2, v->name[i], 0x400, gStageCenterDepth, -1);
     }
@@ -642,7 +642,7 @@ void nameEntryTask(void) {
     }
     tp = (struct Task **)&gNameEntryTask;
     *tp = gCurTask;
-    if ((s16)func_800622D4()) {
+    if ((s16)isFirePressed()) {
         if (d->state == 1) {
             d->state = 0;
             i = 25;
@@ -769,7 +769,7 @@ void nameEntryTask(void) {
             if (d->state == 0) {
                 d->letterAnim.anim.time = d->letterTime[i];
             }
-            func_80034FD8(&d->letterAnim.anim, i);
+            setLookByIndex(&d->letterAnim.anim, i);
             drawCharacter(&v, &rot, z, 0, &d->letterAnim.anim);
             if (abs((s32)(((u16)rot.vy - (u16)d->playerAngle + 0x800) << 20) >> 20) < 0x4E) {
                 sel = i;
@@ -931,8 +931,8 @@ void nameEntryInitTask(void) {
     gDrawSteps = D_8009348C;
     initTexInfo();
     setScreenWidth(0x200);
-    D_800B6BD8 = gScreenWidth >> 1;
-    D_800B6BE0 = gScreenHeight >> 1;
+    gScreenCenterX = gScreenWidth >> 1;
+    gScreenCenterY = gScreenHeight >> 1;
     resetGeomOffset();
     playCdTrack(6);
     playSpeech(1);
@@ -941,18 +941,18 @@ void nameEntryInitTask(void) {
     gTaskPtrs[19] = gCurTask;
     createTask(spotlightInitTask, 3, 0xE);
     initAnim(&p->letterAnim);
-    func_80034FD8(&p->letterAnim, 1);
+    setLookByIndex(&p->letterAnim, 1);
     setAnim((Anim *)&p->letterAnim, 0x19, 0, 0, 8);
     setAnim((Anim *)&p->letterAnim, 0x43, 0, 0, 8);
     i = 7;
     do {
         initAnim(&p->pickedAnims[i]);
-        func_80034FD8(&p->pickedAnims[i], 1);
+        setLookByIndex(&p->pickedAnims[i], 1);
         setAnim((Anim *)&p->pickedAnims[i], 0x19, 0, 0x52, 8);
         setAnim((Anim *)&p->letterAnim, 0x43, 0, 0, 8);
     } while (i--);
     initAnim(&p->playerAnim);
-    func_80034FD8(&p->playerAnim, 0);
+    setLookByIndex(&p->playerAnim, 0);
     setAnim((Anim *)&p->playerAnim, 7, randomAnimTime(7), 0x52, 8);
     p->playerTurn = -0x80;
     p->pickedRadius = -0x708;
@@ -1116,7 +1116,7 @@ void highScoreTask(void) {
     s32 x;
 
     gDebugStep = 8;
-    if ((s16)func_800622D4() != 0 || d->timeout-- < 0) {
+    if ((s16)isFirePressed() != 0 || d->timeout-- < 0) {
         if (gEndReason == 4) {
             if (gSaveData->maps[gSaveData->currentPlayer][2] == 100
                 && gSaveData->maps[gSaveData->currentPlayer][0xC] == gSaveData->maps[gSaveData->currentPlayer][2]
@@ -1274,7 +1274,7 @@ void scoreWalkerTask(void) {
         }
     }
     drawCharacter(p, p->rot, scale, 0, p->anim);
-    func_80053404(p);
+    moveActor(p);
     if ((s16)advanceAnim(p->anim)) {
         nextWalkerAnim(p);
     }
@@ -1324,7 +1324,7 @@ void highScoreInitTask(void) {
     p->walkersLeft = 6;
     p->walkerTimer = 30;
     if (gCdAudioState == 2) {
-        func_8003DE20();
+        playLevelMusic();
     }
     if (gCurTask->func == gDeadTaskFunc) {
         TRAP();

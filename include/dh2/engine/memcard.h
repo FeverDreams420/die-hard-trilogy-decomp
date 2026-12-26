@@ -5,6 +5,6 @@
 
 #include "common.h"
 
-void func_80070CFC(void);
+void storeProgress(void);
 
 #endif /* DH2_ENGINE_MEMCARD_H */

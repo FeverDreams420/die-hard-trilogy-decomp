@@ -6,6 +6,6 @@
 #include "common.h"
 #include "dh2/game_types.h"
 
-void func_80030E08(Unk80020030_Prim *f);
+void drawModelQuadSemi(Unk80020030_Prim *f);
 
 #endif /* DH2_GFX_DRAW_H */

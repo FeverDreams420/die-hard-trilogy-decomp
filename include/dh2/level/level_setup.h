@@ -5,10 +5,10 @@
 
 #include "common.h"
 
-void func_8003CF4C(void);
-void func_8003D1F8(s16 arg);
-void func_8003D51C(s16 arg0);
-void func_8003D570(s32 arg);
+void unpackLevelTask(void);
+void initLevel(s16 arg);
+void showBonusText(s16 arg0);
+void addPendingScore(s32 arg);
 void addScore(s32 delta);
 void scoreTask(void);
 

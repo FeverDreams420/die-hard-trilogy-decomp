@@ -4,8 +4,8 @@
 #include "psyq/libgte.h"
 
 /* Data of the task D_801F7598, which draws markers over targets. Each frame
- * func_800705A0 adds up to 16 targets (position, unk8A, id of the target's
- * task); func_800702F0 points to unkF4 from the edge of the screen after it
+ * addThreat adds up to 16 targets (position, unk8A, id of the target's
+ * task); drawThreatArrow points to unkF4 from the edge of the screen after it
  * has been off screen for 15 calls. */
 typedef struct {
     s16 unk0;

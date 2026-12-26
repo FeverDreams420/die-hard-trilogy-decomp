@@ -13,7 +13,7 @@
 
 extern s16 gTexAnimOffsets[];
 extern s16 gTexAnimOffset;
-extern s16 D_800B73E0;
+extern s16 gScrollOffset;
 extern u8 gDepthClutTable[];
 
 Unk8002B728_Face *drawQuads(u8 n, Unk8002B728_Face *f) {
@@ -212,7 +212,7 @@ typedef struct {
     u8 pad28[0x14];
 } TexWords;
 
-void func_80028978(Unk8002B728_Face *f) {
+void drawGlintQuad(Unk8002B728_Face *f) {
     u32 pos = (u16)f->v[0]->vx + (u16)f->v[0]->vz;
     s16 phase = (gFrameCount >> 3) & 7;
     POLY_FT4 *prim = gNextPrim;
@@ -344,7 +344,7 @@ void drawQuadSemiTwoSided(Unk8002B728_Face *f) {
         SetPolyFT4(prim);
         SetShadeTex(prim, 1);
         SetSemiTrans(prim, 1);
-        if (func_80086B40(prim->xy0, prim->xy1, prim->xy3) < 0) {
+        if (NormalClip(prim->xy0, prim->xy1, prim->xy3) < 0) {
             if (gSz1 > gSz0) {
                 gSz0 = gSz1;
             }
@@ -414,7 +414,7 @@ void drawQuadSemiTwoSided2(Unk8002B728_Face *f) {
 
 extern void SetPolyGT4(void *p);
 
-void func_80029558(Unk8002B728_Face *f) {
+void drawPulsingQuad(Unk8002B728_Face *f) {
     POLY_GT4 *prim = (POLY_GT4 *)gNextPrim;
     u16 *tex;
     s16 c;
@@ -556,9 +556,9 @@ void drawMirrorQuadTwoSidedBack(Unk8002B728_Face *f) {
     AddPrim(gCurOt + ((gOtz + 0x200) >> 3), prim);
 }
 
-extern s16 D_800B73E0;
+extern s16 gScrollOffset;
 
-void func_80029D84(Unk8002B728_Face *f) {
+void drawScrollingQuad(Unk8002B728_Face *f) {
     POLY_FT4 *prim;
     u16 *tex;
     u8 v;
@@ -572,7 +572,7 @@ void func_80029D84(Unk8002B728_Face *f) {
         *(u16 *)&prim->u2 = tex[4];
         *(u16 *)&prim->u3 = tex[6];
         prim->clut = tex[(f->clut >> 8) + 22];
-        v = prim->v1 | D_800B73E0;
+        v = prim->v1 | gScrollOffset;
         prim->v1 = v;
         prim->v0 = v;
         prim->v3 = v + 0x1F;
@@ -593,7 +593,7 @@ void func_80029D84(Unk8002B728_Face *f) {
     }
 }
 
-void func_80029F98(Unk8002B728_Face *f) {
+void drawScrollingQuadFar(Unk8002B728_Face *f) {
     POLY_FT4 *prim;
     u16 *tex;
     u8 v;
@@ -607,7 +607,7 @@ void func_80029F98(Unk8002B728_Face *f) {
         *(u16 *)&prim->u2 = tex[4];
         *(u16 *)&prim->u3 = tex[6];
         prim->clut = tex[(f->clut >> 8) + 22];
-        v = prim->v1 | D_800B73E0;
+        v = prim->v1 | gScrollOffset;
         prim->v1 = v;
         prim->v0 = v;
         prim->v3 = v + 0x1F;
@@ -628,7 +628,7 @@ void func_80029F98(Unk8002B728_Face *f) {
     }
 }
 
-void func_8002A1B0(Unk8002B728_Face *f) {
+void drawScrollingQuadBack(Unk8002B728_Face *f) {
     POLY_FT4 *prim;
     u16 *tex;
     u8 v;
@@ -642,7 +642,7 @@ void func_8002A1B0(Unk8002B728_Face *f) {
         *(u16 *)&prim->u2 = tex[4];
         *(u16 *)&prim->u3 = tex[6];
         prim->clut = tex[(f->clut >> 8) + 22];
-        v = prim->v1 | (0x1F - D_800B73E0);
+        v = prim->v1 | (0x1F - gScrollOffset);
         prim->v1 = v;
         prim->v0 = v;
         prim->v3 = v + 0x1F;
@@ -1134,7 +1134,7 @@ void drawAnimatedQuad2(Unk8002B728_Face *f) {
     }
 }
 
-void func_8002BF28(Unk8002B728_Face *f) {
+void drawQuadWithPuffs(Unk8002B728_Face *f) {
     POLY_FT4 *prim = gNextPrim;
     POLY_FT4 *q;
     u16 *tex;
@@ -1208,7 +1208,7 @@ void func_8002BF28(Unk8002B728_Face *f) {
     }
 }
 
-void func_8002C2E8(Unk8002B728_Face *f) {
+void drawQuadWithBigPuffs(Unk8002B728_Face *f) {
     POLY_FT4 *prim = gNextPrim;
     POLY_FT4 *q;
     u16 *tex;
@@ -2391,7 +2391,7 @@ void drawSplitQuadTwoSided2(Unk8002B728_Face *f) {
     }
 }
 
-s32 func_80086B40(s32 xy0, s32 xy1, s32 xy2);
+s32 NormalClip(s32 xy0, s32 xy1, s32 xy2);
 
 void drawSplitQuadTwoSided3(Unk8002B728_Face *f) {
     PackedFT4 *prim;
@@ -2420,7 +2420,7 @@ void drawSplitQuadTwoSided3(Unk8002B728_Face *f) {
     if (gOtz < 0x58) {
         gOtz = 0x58;
     }
-    if (func_80086B40(gNextRawFT4->xy0, gNextRawFT4->xy1, gNextRawFT4->xy3) < 0) {
+    if (NormalClip(gNextRawFT4->xy0, gNextRawFT4->xy1, gNextRawFT4->xy3) < 0) {
         return;
     }
     prim = gNextRawFT4;
@@ -2479,7 +2479,7 @@ void drawSplitMirrorQuadTwoSided(Unk8002B728_Face *f) {
         projectClamped((s16 *)&gNextRawFT4->xy2, &v0);
         gOtz = v0.vz >> 2;
     }
-    if (func_80086B40(gNextRawFT4->xy0, gNextRawFT4->xy1, gNextRawFT4->xy3) < 0) {
+    if (NormalClip(gNextRawFT4->xy0, gNextRawFT4->xy1, gNextRawFT4->xy3) < 0) {
         return;
     }
     prim = gNextRawFT4;
@@ -2617,7 +2617,7 @@ void drawSplitTurnedQuadTwoSided(Unk8002B728_Face *f) {
     }
 }
 
-void func_80030E08(Unk80020030_Prim *f) {
+void drawModelQuadSemi(Unk80020030_Prim *f) {
     PackedFT4 *prim = gNextPrim;
     u16 *tex;
 

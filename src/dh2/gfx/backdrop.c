@@ -74,7 +74,7 @@ void drawBackdrop(void) {
     gNextPrim = p;
 }
 
-void func_800469A8(void) {
+void skyTask(void) {
     SVECTOR v[4];
     POLY_G4 *prim = gNextPrim;
     s16 i;

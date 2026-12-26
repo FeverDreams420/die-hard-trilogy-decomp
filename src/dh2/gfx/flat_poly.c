@@ -18,7 +18,7 @@ INCLUDE_SDATA("asm/dh2/nonmatchings/gfx/flat_poly", D_800B667C);
 
 INCLUDE_SDATA("asm/dh2/nonmatchings/gfx/flat_poly", D_800B6684);
 
-void func_8005D510(SVECTOR *v, s16 a, s16 b) {
+void setVertexBand(SVECTOR *v, s16 a, s16 b) {
     s16 n;
 
     if (v != (SVECTOR *)-1) {
@@ -33,7 +33,7 @@ void func_8005D510(SVECTOR *v, s16 a, s16 b) {
     }
 }
 
-s16 func_8005D5D8(SVECTOR *v) {
+s16 getVertexDist(SVECTOR *v) {
     if (v == (SVECTOR *)-1) {
         return -1;
     }
@@ -44,7 +44,7 @@ extern s16 D_800B6670;
 extern s16 D_800B6672;
 
 #define DEPTH_RANGE(vp)                 \
-    n = func_8005D5D8(vp);              \
+    n = getVertexDist(vp);              \
     if (n != -1) {                      \
         if (n < D_800B6672) {           \
             D_800B6672 = n;             \
@@ -68,10 +68,10 @@ void shadeFlatMesh(Unk8005D608 *m) {
             DEPTH_RANGE(p->v[3]);
         }
         for (p = m->prims; p->unk14 != 0; p++) {
-            func_8005D510(p->v[0], D_800B6670, D_800B6672);
-            func_8005D510(p->v[1], D_800B6670, D_800B6672);
-            func_8005D510(p->v[2], D_800B6670, D_800B6672);
-            func_8005D510(p->v[3], D_800B6670, D_800B6672);
+            setVertexBand(p->v[0], D_800B6670, D_800B6672);
+            setVertexBand(p->v[1], D_800B6670, D_800B6672);
+            setVertexBand(p->v[2], D_800B6670, D_800B6672);
+            setVertexBand(p->v[3], D_800B6670, D_800B6672);
         }
     }
 }

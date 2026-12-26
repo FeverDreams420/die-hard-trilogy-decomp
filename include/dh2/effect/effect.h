@@ -7,10 +7,10 @@
 #include "dh2/vec.h"
 #include "psyq/libgte.h"
 
-s16 func_80032F1C(s16 v, s16 a, s16 b);
-void func_80033518(SVECTOR *v);
-void func_800336C0(void);
+s16 stretchUp(s16 v, s16 a, s16 b);
+void createFireball(SVECTOR *v);
+void initWobble(void);
 void updateWobble(s16 *angle, s16 *speed);
-void func_80033D4C(Unk8002A35C *pos);
+void createSmokeWisps(Unk8002A35C *pos);
 
 #endif /* DH2_EFFECT_EFFECT_H */

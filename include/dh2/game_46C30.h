@@ -7,13 +7,13 @@
 #include "psyq/libgte.h"
 #include "dh2/game_types.h"
 
-void func_800474F0(SVECTOR *pos, s16 a, s16 b, s16 c, s32 d);
+void drawLockMarker(SVECTOR *pos, s16 a, s16 b, s16 c, s32 d);
 void addBlastAt(void *p, s32 a, s32 b, s32 c, s32 d);
-void func_8004A8EC(Unk8005A018 *p);
-void func_8004D264(void);
+void reloadWeapon(Unk8005A018 *p);
+void resetWeapons(void);
 void initPlayer(void);
 void setAnimStep(Unk8004FBEC *p, s16 i);
-void func_80053404();
-void func_800589F4(Unk80058DC4 *obj, s32 a, s32 b);
+void moveActor();
+void damageFacesNear(Unk80058DC4 *obj, s32 a, s32 b);
 
 #endif /* DH2_GAME_46C30_H */
