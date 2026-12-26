@@ -264,9 +264,18 @@ void func_800705B0(s32 arg0) {
     func_800706F0(arg0, D_800B63E4);
 }
 
-INCLUDE_ASM("asm/dh3/nonmatchings/engine/memcard", func_800705E4);
+extern char D_80086F6C[];
+extern char D_80086F50[];
 
-extern char *func_800705E4(s16 arg0);
+char *func_800705E4(s16 slot) {
+    switch (slot) {
+    case 0:
+        return D_80086F50;
+    case 1:
+    default:
+        return D_80086F6C;
+    }
+}
 
 s32 func_80070608(s16 slot) {
     char *name;
