@@ -9105,10 +9105,6 @@ void func_80037FC8(Unk80030328_Face *f) {
     }
 }
 
-// NON_MATCHING: one store lands before the call arguments instead of after them
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_80038140);
-#else
 void func_80038140(Unk80021854_Prim *q, s16 z) {
     PackedFT4 *prim = D_800B63AC;
     SVECTOR **f = (SVECTOR **)q;
@@ -9121,17 +9117,18 @@ void func_80038140(Unk80021854_Prim *q, s16 z) {
     *(u32 *)&prim->uv0 = *(u32 *)tex;
     SetPolyFT4(prim);
     if (D_800B640C < 12) {
-        uv = *(u32 *)(tex + 6);
-        c = 0x20;
+        *(u32 *)&prim->uv1 = *(u32 *)(tex + 6);
+        prim->r0 = 0x20;
+        prim->g0 = 0x20;
+        prim->b0 = 0x20;
+        SetShadeTex(prim, 0);
     } else {
-        uv = *(u32 *)(tex + 2);
-        c = 0x40;
+        *(u32 *)&prim->uv1 = *(u32 *)(tex + 2);
+        prim->r0 = 0x40;
+        prim->g0 = 0x40;
+        prim->b0 = 0x40;
+        SetShadeTex(prim, 0);
     }
-    prim->r0 = c;
-    prim->g0 = c;
-    prim->b0 = c;
-    *(u32 *)&prim->uv1 = uv;
-    SetShadeTex(prim, 0);
     prim->uv2 = tex[4];
     prim->uv3 = tex[6];
     SetSemiTrans(prim, 1);
@@ -9142,7 +9139,6 @@ void func_80038140(Unk80021854_Prim *q, s16 z) {
     AddPrim(D_800B62CC + z, prim++);
     D_800B63AC = prim;
 }
-#endif
 
 extern void func_80037CD0(Unk80030328_Face *f);
 
