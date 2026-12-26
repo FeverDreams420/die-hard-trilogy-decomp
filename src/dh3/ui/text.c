@@ -10,7 +10,7 @@
 
 s16 func_80074910(s32);
 extern s16 func_800758C0(s32 x, s32 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
-void *func_80071BB0(void *data, s16 i);
+void *getPackEntry(void *data, s16 i);
 
 INCLUDE_RODATA("asm/dh3/nonmatchings/ui/text", D_8008702C);
 
@@ -50,11 +50,11 @@ INCLUDE_SDATA("asm/dh3/nonmatchings/ui/text", D_800B5A68);
 
 extern SVECTOR D_800B5E2C;
 
-void func_80074C84(void) {
+void updateLogoCamera(void) {
     D_800B6574.vx = -D_800B5E2C.vx;
     D_800B6574.vy = -D_800B5E2C.vy;
     D_800B6574.vz = -D_800B5E2C.vz;
-    func_800749C0(&D_800B6124, &D_801981D4);
+    setViewRotation3(&D_800B6124, &D_801981D4);
     ApplyMatrix(&D_801981D4, &D_800B6574, &D_801CA274);
     func_80084978(&D_801981D4, &D_801CA274);
     SetRotMatrix(&D_801981D4);
@@ -115,9 +115,9 @@ typedef struct {
 } Unk80074DC4_Arg;
 
 void func_80076920(s32 level);
-s32 func_80076524(u8 *data, Unk80074DC4_Arg *arg);
+s32 drawBlackMesh(u8 *data, Unk80074DC4_Arg *arg);
 
-void func_80074DC4(void) {
+void logoFlyTask(void) {
     Unk80074DC4 *d = (Unk80074DC4 *)D_800B604C->vals;
     Unk80074DC4_Arg arg;
 
@@ -130,7 +130,7 @@ void func_80074DC4(void) {
     }
     if (d->unkC > 0) {
         d->unkC -= 0x400;
-        func_80076524(D_8009B5BC, &arg);
+        drawBlackMesh(D_8009B5BC, &arg);
     } else {
         D_800B5D4C = 3;
         func_800728A4();
@@ -143,9 +143,9 @@ extern SVECTOR D_800B5A58;
 extern SVECTOR D_800B5A60;
 extern CVECTOR D_800B5A68;
 
-void func_80074C84(void);
+void updateLogoCamera(void);
 
-void func_80074E7C(void) {
+void logoFadeTask(void) {
     Unk80074DC4 *d = (Unk80074DC4 *)D_800B604C->vals;
     SVECTOR a = D_800B5A48;
     SVECTOR v = D_800B5A50;
@@ -160,17 +160,17 @@ void func_80074E7C(void) {
     v.vz = -1000;
     v.vy = -40;
     v.vx = 0;
-    func_80074BF0(&D_800B6124, &v, &base, &D_800B5E2C);
-    func_80074C84();
+    transformPointView(&D_800B6124, &v, &base, &D_800B5E2C);
+    updateLogoCamera();
     arg.x = 0x302;
     arg.y = 0x4C4;
     arg.val = d->unkC;
-    func_80076524(D_8009B5BC, &arg);
+    drawBlackMesh(D_8009B5BC, &arg);
     d->unk10 -= 0x200;
     func_80076920(0x1000 - d->unk10);
     if (d->unk10 < 0) {
         D_800B5D4C = 2;
-        D_800B604C->func = func_80074DC4;
+        D_800B604C->func = logoFlyTask;
     }
 }
 
@@ -199,21 +199,21 @@ void func_80075008(void) {
     } else if (d->unkA < 0x1000) {
         d->unkA += 0x40;
     }
-    func_80074BF0(&D_800B6124, &v, &base, &D_800B5E2C);
-    func_80074C84();
+    transformPointView(&D_800B6124, &v, &base, &D_800B5E2C);
+    updateLogoCamera();
     arg.x = 0x302;
     arg.y = 0x4C4;
     arg.val = d->unkC;
-    func_80076524(D_8009B5BC, &arg);
+    drawBlackMesh(D_8009B5BC, &arg);
     if (D_800B5D4C == 1) {
         d->unk10 = 0x1000;
-        D_800B604C->func = func_80074E7C;
+        D_800B604C->func = logoFadeTask;
     }
     if (d->unk10 != 0) {
         d->unk10 -= 0x3E;
         func_80076920(0x1000 - d->unk10);
         if (d->unk10 < 0) {
-            D_800B604C->func = func_80074DC4;
+            D_800B604C->func = logoFlyTask;
             return;
         }
         if (d->unk10 >= 0x7D) {
@@ -234,7 +234,7 @@ typedef struct {
 
 extern void func_80075008(void);
 
-void func_80075270(void) {
+void logoInitTask(void) {
     Unk80075270 *p = (Unk80075270 *)D_800B604C->vals;
     SVECTOR pos = {100, 0, 0};
 
@@ -242,9 +242,9 @@ void func_80075270(void) {
     p->unkA = 0;
     p->unkE = 10;
     p->unk10 = 0;
-    func_80076FF8(&pos);
-    func_80076FF8(&pos);
-    func_80076FF8(&pos);
+    createSwirl(&pos);
+    createSwirl(&pos);
+    createSwirl(&pos);
     D_800B604C->func = func_80075008;
 }
 
@@ -252,7 +252,7 @@ INCLUDE_SDATA("asm/dh3/nonmatchings/ui/text", D_800B5A74);
 
 INCLUDE_SDATA("asm/dh3/nonmatchings/ui/text", D_800B5A7C);
 
-void func_80075308(void) {
+void initTitleTextures(void) {
     u16 *clut = D_800972D4;
     s16 i;
 
@@ -281,7 +281,7 @@ void func_80075308(void) {
 
 extern s32 D_800B665C;
 
-s16 func_800754D4(Unk800754D4 *m, s32 center) {
+s16 initLetterMesh(Unk800754D4 *m, s32 center) {
     s16 minx = 0x4000;
     s16 minz = 0x4000;
     s16 maxx = -0x4000;
@@ -354,11 +354,11 @@ s16 func_800754D4(Unk800754D4 *m, s32 center) {
 extern s32 D_8009731C[];
 extern s8 D_801FADA0[];
 
-void func_800757C4(void) {
+void initFont(void) {
     s16 i;
 
     for (i = 0; i < D_8009731C[0]; i++) {
-        D_801FADA0[i] = (func_800754D4(func_80071BB0(D_8009731C, i), -1) << 5) / 200;
+        D_801FADA0[i] = (initLetterMesh(getPackEntry(D_8009731C, i), -1) << 5) / 200;
     }
     i = 9;
     do {
@@ -448,7 +448,7 @@ s16 func_800758C0(x, y, text, sx, sy, top, bottom)
     scale.vy = (sy * 0x555) >> 12;
     scale.vz = 0x1000;
     func_80084978(&D_801FA428, &D_801CA274);
-    func_800749C0(&rot, &D_801FA428);
+    setViewRotation3(&rot, &D_801FA428);
     ScaleMatrix(&D_801FA428, &scale);
     SetRotMatrix(&D_801FA428);
     D_800B61CC = RotTransPers((SVECTOR *)&D_800B5A74, &xy, (s32 *)&D_800B642C, &D_800B642C);
@@ -475,7 +475,7 @@ s16 func_800758C0(x, y, text, sx, sy, top, bottom)
             w += (u8)D_801FADA0[c] * sx;
             w += 0x17A0;
         }
-        mesh = func_80071BB0(D_8009731C, c);
+        mesh = getPackEntry(D_8009731C, c);
         if ((u8 *)D_800B63AC - D_800B6334 >= 0xD800 - mesh->nfaces * 36) {
             D_800B6564 = 0;
             break;
@@ -547,14 +547,14 @@ INCLUDE_SDATA("asm/dh3/nonmatchings/ui/text", D_800B5A80);
 
 INCLUDE_SDATA("asm/dh3/nonmatchings/ui/text", D_800B5A84);
 
-void func_80076220(s16 x, s16 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6) {
+void drawTextSemi(s16 x, s16 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6) {
     D_800B6564 = -1;
     func_800758C0(x, y, text, a3, a4, a5, a6);
 }
 
 extern char D_801985B4[];
 
-void func_80076270(short x, short y, unsigned int value, int d, int a, u8 *b, u8 *c, short len) {
+void drawPaddedNumber(short x, short y, unsigned int value, int d, int a, u8 *b, u8 *c, short len) {
     short i, j;
 
     i = len - 1;
@@ -597,12 +597,12 @@ u8 *c;
     func_800758C0(x, y, &D_801985B4[9], d, a, b, c);
 }
 
-void func_80076474(short x, short y, unsigned int value, int d, int a, u8 *b, u8 *c, short len) {
+void drawPaddedNumberSemi(short x, short y, unsigned int value, int d, int a, u8 *b, u8 *c, short len) {
     D_800B6564 = -1;
-    func_80076270(x, y, value, d, a, b, c, len);
+    drawPaddedNumber(x, y, value, d, a, b, c, len);
 }
 
-void func_800764D4(short x, short y, s32 value, s32 a3, s32 a4, u8 *a5, u8 *a6) {
+void drawNumberSemi(short x, short y, s32 value, s32 a3, s32 a4, u8 *a5, u8 *a6) {
     D_800B6564 = -1;
     func_8007633C(x, y, value, a3, a4, a5, a6);
 }
@@ -622,7 +622,7 @@ typedef struct {
 
 extern VECTOR D_8008702C;
 
-s32 func_80076524(u8 *data, Unk80074DC4_Arg *arg) {
+s32 drawBlackMesh(u8 *data, Unk80074DC4_Arg *arg) {
     Unk80076524_Model *m = (Unk80076524_Model *)data;
     SVECTOR unused;
     SVECTOR rot = D_800B5A84;
@@ -639,7 +639,7 @@ s32 func_80076524(u8 *data, Unk80074DC4_Arg *arg) {
     PushMatrix();
     func_80084978(&D_801FA428, &D_801CA274);
     SetTransMatrix(&D_801FA428);
-    func_800749C0(&rot, &D_801FA428);
+    setViewRotation3(&rot, &D_801FA428);
     ScaleMatrix(&D_801FA428, &scale);
     SetRotMatrix(&D_801FA428);
     f = m->face;
@@ -902,7 +902,7 @@ void func_80076A04(void) {
     func_800728A4();
 }
 
-void func_80076FF8(SVECTOR *pos) {
+void createSwirl(SVECTOR *pos) {
     struct Task *t = func_80073D98(func_80076A04, 5);
     Unk80076FF8 *d;
     s16 i;

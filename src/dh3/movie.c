@@ -49,7 +49,7 @@ typedef struct {
     s16 unk74;
 } Unk8005231C;
 
-extern void func_80077B54(void);
+extern void stopMovie(void);
 extern s16 D_800B62FC;
 
 s16 func_80077164(Unk8005231C *movie) {
@@ -89,7 +89,7 @@ s16 func_80077164(Unk8005231C *movie) {
 
     if (fail) {
     fail:
-        func_80077B54();
+        stopMovie();
         func_80077E44();
         return 0;
     }
@@ -98,7 +98,7 @@ s16 func_80077164(Unk8005231C *movie) {
 
 extern s16 func_80077164(Unk8005231C *movie);
 
-s16 func_80077270(void (*outFunc)(), void (*endFunc)(), Unk8005231C *movie) {
+s16 startMovieStream(void (*outFunc)(), void (*endFunc)(), Unk8005231C *movie) {
     movie->unk4C = 0;
     CdReadCallback(0);
     DecDCTReset(0);
@@ -118,7 +118,7 @@ extern struct {
     Unk80077300 *unk1C;
 } *D_801F8100;
 
-void func_80077300(Unk8005231C *movie) {
+void initMovieRects(Unk8005231C *movie) {
     Unk8005231C_Info *info = movie->info;
     Unk80077300 *p = D_801F8100->unk1C;
 
@@ -173,7 +173,7 @@ extern struct {
 
 extern void LoadImage(RECT *rect, u32 *p);
 
-void func_800773F0(void) {
+void movieSliceDone(void) {
     Unk8005231C *movie = (Unk8005231C *)D_801F80FC->unk1C;
     int rem;
 
@@ -212,7 +212,7 @@ typedef struct {
 
 extern s16 D_800B646C;
 
-u32 *func_80077560(Unk8005231C *dec) {
+u32 *nextMovieFrame(Unk8005231C *dec) {
     RECT rect;
     u32 *addr;
     StHEADER *sector;
@@ -256,14 +256,14 @@ typedef struct {
     s32 vlcid;
 } Unk800527E8;
 
-u32 *func_80077560(Unk8005231C *dec);
+u32 *nextMovieFrame(Unk8005231C *dec);
 
-s32 func_80077730(Unk800527E8 *dec) {
+s32 decodeMovieFrame(Unk800527E8 *dec) {
     u32 *frame;
     s32 tries;
 
     for (tries = 100; tries != 0;) {
-        frame = func_80077560((Unk8005231C *)dec);
+        frame = nextMovieFrame((Unk8005231C *)dec);
         tries--;
         if (frame != NULL) {
             dec->vlcid ^= 1;
@@ -275,7 +275,7 @@ s32 func_80077730(Unk800527E8 *dec) {
     return -1;
 }
 
-void func_800777B4(void) {
+void waitMovieFrame(void) {
     Unk8005286C *p = D_801F80FC->unk1C;
     volatile s32 timeout = 60000;
 
@@ -290,7 +290,7 @@ void func_800777B4(void) {
     p->unk38 = 0;
 }
 
-s32 func_80077858(void) {
+s32 movieEnded(void) {
     D_801F80FC->unk1C->unk4C = -1;
     return 0;
 }
@@ -313,8 +313,8 @@ extern RECT D_800B5A8C;
 extern Unk8005231C_Info D_8009DC7C[];
 extern u32 *func_80077128(u32 *a, s32 b);
 extern struct Task *func_800724C4(void (*fn)(), s16 flags, s16 size);
-extern s32 func_80077730(Unk800527E8 *dec);
-void func_80077B54(void);
+extern s32 decodeMovieFrame(Unk800527E8 *dec);
+void stopMovie(void);
 void func_80077BB4(void);
 
 void func_80077878(s16 id, u32 *image) {
@@ -357,7 +357,7 @@ void func_80077878(s16 id, u32 *image) {
         image = (u32 *)((u8 *)image + (movie->info->rect[0].h << 5));
     }
     movie->ring = image;
-    func_80077300(movie);
+    initMovieRects(movie);
     movie->unk60 = movie->info->mode != 0;
     if (MOVIE_WAIT) {
         while (movie->unk4C) {
@@ -365,25 +365,25 @@ void func_80077878(s16 id, u32 *image) {
     }
     movie->unk60 = 0;
     movie->unk6C = 0;
-    if (func_80077270(func_800773F0, func_80077858, movie) == 0) {
+    if (startMovieStream(movieSliceDone, movieEnded, movie) == 0) {
         D_800B62FC = -1;
         D_800B658C = 0;
-        func_80077B54();
+        stopMovie();
         return;
     }
     movie->unk70 = 0;
     movie->unk72 = 0;
-    if (func_80077730((Unk800527E8 *)movie) == -1) {
+    if (decodeMovieFrame((Unk800527E8 *)movie) == -1) {
         D_800B658C = 0;
         D_800B62FC = -1;
-        func_80077B54();
+        stopMovie();
         return;
     }
     D_800B658C = -1;
     D_800B646C = 0;
 }
 
-void func_80077B54(void) {
+void stopMovie(void) {
     u8 param[4];
 
     DecDCTReset(0);
@@ -397,8 +397,8 @@ void func_80077B54(void) {
 
 extern s16 D_800B5F54;
 extern RECT D_800B5A8C;
-extern s32 func_80077730(Unk800527E8 *dec);
-extern void func_800777B4(void);
+extern s32 decodeMovieFrame(Unk800527E8 *dec);
+extern void waitMovieFrame(void);
 
 extern struct Task *D_800B604C;
 extern s16 D_800B658C;
@@ -418,11 +418,11 @@ void func_80077BB4(void) {
         if (movie->unk4C == 0 && ok) {
             DecDCTin(movie->vlcbuf[movie->unk30], movie->unk60);
             DecDCTout(movie->imgbuf[movie->unk74], ((movie->slice.w - 1) / 16 + 1) * (((movie->slice.h - 1) / 16 + 1) << 8) >> 1);
-            if (func_80077730((Unk800527E8 *)movie) == -1) {
-                func_80077B54();
+            if (decodeMovieFrame((Unk800527E8 *)movie) == -1) {
+                stopMovie();
                 func_80077E44();
             } else {
-                func_800777B4();
+                waitMovieFrame();
                 movie->unk3C = 0;
                 return;
             }

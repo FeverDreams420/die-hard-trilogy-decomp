@@ -118,7 +118,7 @@ void func_8006E5D0(void) {
 extern u8 D_800B5A0C;
 extern u8 D_800BA1F8[];
 
-void func_8006E6B4(u8 c) {
+void addCheatKey(u8 c) {
     D_800B5A0C = (D_800B5A0C + 1) % 16;
     D_800BA1F8[D_800B5A0C] = c;
 }
@@ -141,25 +141,25 @@ s32 func_8006E6F8(void) {
     }
     if (pad & 0xF0) {
         if (pad & D_800972FC) {
-            func_8006E6B4('A');
+            addCheatKey('A');
         } else if (pad & D_80097302) {
-            func_8006E6B4('E');
+            addCheatKey('E');
         } else if (pad & D_800972FE) {
-            func_8006E6B4('O');
+            addCheatKey('O');
         } else if (pad & D_80097300) {
-            func_8006E6B4('X');
+            addCheatKey('X');
         }
         hit = -1;
     }
     if (pad & 0xF000) {
         if (pad & D_800972F4[0]) {
-            func_8006E6B4('U');
+            addCheatKey('U');
         } else if (pad & D_800972F6) {
-            func_8006E6B4('D');
+            addCheatKey('D');
         } else if (pad & D_800972F8) {
-            func_8006E6B4('L');
+            addCheatKey('L');
         } else if (pad & D_800972FA) {
-            func_8006E6B4('R');
+            addCheatKey('R');
         }
         hit = -1;
     }

@@ -14,7 +14,7 @@ extern s16 D_80094174[];
 extern u8 *D_800B5D6C;
 extern void *D_800B63AC;
 
-MATRIX *func_8002C658(SVECTOR *r, MATRIX *m) {
+MATRIX *rotMatrixZYX(SVECTOR *r, MATRIX *m) {
     s16 cx, sx, cy, sy, cz, sz;
     s16 cxsy, sxsy;
 
@@ -38,7 +38,7 @@ MATRIX *func_8002C658(SVECTOR *r, MATRIX *m) {
     return m;
 }
 
-MATRIX *func_8002C880(SVECTOR *r, MATRIX *m) {
+MATRIX *rotMatrixYZX(SVECTOR *r, MATRIX *m) {
     s16 cx, sx, cy, sy, cz, sz;
     u16 ax, ay, az;
     s32 cxsy, cxcy, sxsy, sxcy;
@@ -68,7 +68,7 @@ MATRIX *func_8002C880(SVECTOR *r, MATRIX *m) {
     return m;
 }
 
-MATRIX *func_8002CA84(SVECTOR *rot, MATRIX *m) {
+MATRIX *setViewRotation(SVECTOR *rot, MATRIX *m) {
     u16 ax, ay, az;
     s16 cx, sx, cy, sy, cz, sz;
     s32 sxsy, sxcy;
@@ -96,7 +96,7 @@ MATRIX *func_8002CA84(SVECTOR *rot, MATRIX *m) {
     return m;
 }
 
-MATRIX *func_8002CCB4(SVECTOR *r, MATRIX *m) {
+MATRIX *rotMatrixXYZ(SVECTOR *r, MATRIX *m) {
     s16 cx, sx, sy, sz;
     s32 cy, cz;
     u16 ax, ay, az;

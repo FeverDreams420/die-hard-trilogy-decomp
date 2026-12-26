@@ -6,7 +6,7 @@
 #include "common.h"
 
 void func_8005CF28(void);
-extern void func_8005D108(void);
-extern void func_8005D154(void);
+extern void stopCdAudio(void);
+extern void resumeCdAudio(void);
 
 #endif /* DH3_ENGINE_CD_AUDIO_H */

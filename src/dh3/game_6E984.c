@@ -18,13 +18,13 @@ void func_8001F86C(void);
 s16 func_80074910(s32);
 extern char *func_80077DC8(char *);
 extern s16 func_800758C0(s32 x, s32 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
-void func_80072A40(s16 mask);
+void removeTasksByFlags(s16 mask);
 
 void func_8006E984(void) {
     D_800B6454 = 0;
     D_800B5E84 = 0;
     D_800B62A4 = 0;
-    func_80072A40(0x20);
+    removeTasksByFlags(0x20);
     func_800555EC();
     func_80068C70();
     func_8004E1E4();
@@ -189,7 +189,7 @@ void func_8006ED8C(void) {
         rot.vy = -D_800B6126;
         rot.vx = D_800B6124.vx;
         rot.vz = D_800B6124.vz;
-        func_8002827C(&rot, &D_800B5D54, &D_800B5A74, &D_800B5D54);
+        transformPoint(&rot, &D_800B5D54, &D_800B5A74, &D_800B5D54);
         if (vec.vz > 0 && vec.vz < 0x2000 && D_800B5D74 == 0) {
             k = 2;
             do {
@@ -197,7 +197,7 @@ void func_8006ED8C(void) {
                 rot.vx = 0;
                 rot.vz = 0;
                 rot.vy = r * 160 - D_800B6126 - 800;
-                func_8002CCB4(&rot, &D_801FA428);
+                rotMatrixXYZ(&rot, &D_801FA428);
                 ApplyMatrix(&D_801FA428, &vec, &D_801CA274);
                 D_801F76D0.vx = D_801981F4.vx + D_801CA274.vx;
                 D_801F76D0.vy = D_801981F4.vy + D_801CA274.vy;
@@ -214,7 +214,7 @@ void func_8006ED8C(void) {
         rot.vx = 0;
         rot.vz = 0;
         rot.vy = y + (-D_800B6126 + p->unkB4[i]);
-        func_8002CCB4(&rot, &D_801FA428);
+        rotMatrixXYZ(&rot, &D_801FA428);
         vec.vz = p->unkF0 + 0x1000;
         ApplyMatrix(&D_801FA428, &vec, &D_801CA274);
         (i + p->hi)->vx = D_801CA274.vx;
@@ -230,7 +230,7 @@ void func_8006ED8C(void) {
         } else {
             y = func_80028BF0(&D_801CA274) - D_801981F4.vy;
         }
-        p->lo[i].vy = func_8002881C(p->lo[i].vy, y, D_800B56A2 << 6);
+        p->lo[i].vy = stepTowards(p->lo[i].vy, y, D_800B56A2 << 6);
         if (p->lo[i].vy > p->hi[i].vy) {
             p->lo[i].vy = 0;
         }
@@ -399,7 +399,7 @@ void func_8006ED8C(void) {
         D_800B5732 = d * 0x3FFF / 0x3000;
     }
     p->unkF0 -= D_800B56A2 * 100;
-    p->unkF2 = func_8002881C(p->unkF2, p->unkF4, D_800B56A2 * 24);
+    p->unkF2 = stepTowards(p->unkF2, p->unkF4, D_800B56A2 * 24);
     if (p->unkF6 == 0) {
         if (p->unkF0 < 0x100) {
             func_8006E984();

@@ -36,7 +36,7 @@ void func_8005D3DC(VECTOR *pos, SVECTOR *rot, s32 idx, s32 arg3) {
     D_801CA274.vz = pos->vz;
     PushMatrix();
     q = (Unk8005D3DC *)((u8 *)q + 8);
-    func_8002C880(rot, &D_801FA428);
+    rotMatrixYZX(rot, &D_801FA428);
     SetRotMatrix(&D_801FA428);
     func_80084978(&D_801FA428, &D_801CA274);
     SetTransMatrix(&D_801FA428);
@@ -78,7 +78,7 @@ void func_8005D5A0(VECTOR *pos, SVECTOR *rot, s32 idx, s32 arg3) {
     D_801CA274.vz = pos->vz;
     PushMatrix();
     q = (Unk8005D3DC *)((u8 *)q + 8);
-    func_8002C880(rot, &D_801FA428);
+    rotMatrixYZX(rot, &D_801FA428);
     n = 0;
     SetRotMatrix(&D_801FA428);
     func_80084978(&D_801FA428, &D_801CA274);
@@ -300,7 +300,7 @@ void func_8005DC4C(void) {
             D_800B6574.vy = p->pos.vy - D_801981F4.vy;
             D_800B6574.vz = p->pos.vz - D_801981F4.vz;
             ApplyMatrix(&D_801981D4, &D_800B6574, &D_801CA274);
-            func_8002C880(&p->rot, &D_801FA428);
+            rotMatrixYZX(&p->rot, &D_801FA428);
             MulMatrix2(&D_801981D4, &D_801FA428);
             SetRotMatrix(&D_801FA428);
             func_80084978(&D_801FA428, &D_801CA274);
@@ -416,13 +416,13 @@ s16 timer;
     uv[8][1] = D_8018CDD4[n].v3;
     uv[6][0] = D_8018CDD4[n].u2;
     uv[6][1] = D_8018CDD4[n].v2;
-    func_80027A18(&D_8018CDD4[n].u0, &D_8018CDD4[n].u1, t[0], uv[1]);
-    func_80027A18(&D_8018CDD4[n].u0, &D_8018CDD4[n].u2, t[1], uv[3]);
-    func_80027A18(&D_8018CDD4[n].u1, &D_8018CDD4[n].u3, t[2], uv[5]);
-    func_80027A18(&D_8018CDD4[n].u2, &D_8018CDD4[n].u3, t[3], uv[7]);
-    func_80027A18(&D_8018CDD4[n].u0, &D_8018CDD4[n].u3, t[4], (u8 *)&D_800B6594);
-    func_80027A18(&D_8018CDD4[n].u1, &D_8018CDD4[n].u2, t[5], (u8 *)&D_800B66BC);
-    func_80027A18((u8 *)&D_800B6594, (u8 *)&D_800B66BC, t[6], uv[4]);
+    lerpUv(&D_8018CDD4[n].u0, &D_8018CDD4[n].u1, t[0], uv[1]);
+    lerpUv(&D_8018CDD4[n].u0, &D_8018CDD4[n].u2, t[1], uv[3]);
+    lerpUv(&D_8018CDD4[n].u1, &D_8018CDD4[n].u3, t[2], uv[5]);
+    lerpUv(&D_8018CDD4[n].u2, &D_8018CDD4[n].u3, t[3], uv[7]);
+    lerpUv(&D_8018CDD4[n].u0, &D_8018CDD4[n].u3, t[4], (u8 *)&D_800B6594);
+    lerpUv(&D_8018CDD4[n].u1, &D_8018CDD4[n].u2, t[5], (u8 *)&D_800B66BC);
+    lerpUv((u8 *)&D_800B6594, (u8 *)&D_800B66BC, t[6], uv[4]);
     i = 3;
     do {
         D_801F76D0.vx = 0;
@@ -643,7 +643,7 @@ void func_8005ECD0(void) {
     if (p->unk8E != 0) {
         v.vx = D_80094174[(D_800B5F64 << 7) & 0xFFF] * p->unk8E >> 12;
         v.vz = D_80094174[((D_800B5F64 << 7) + 0x400) & 0xFFF] * p->unk8E >> 12;
-        p->unk8E = func_8002881C(p->unk8E, 0, 6);
+        p->unk8E = stepTowards(p->unk8E, 0, 6);
     } else {
         v.vx = 0;
         v.vz = 0;
@@ -730,8 +730,8 @@ void func_8005ECD0(void) {
         *(u16 *)&((POLY_FT4 *)D_800B5E0C)->u2 = tex->uv2;
         *(u16 *)&((POLY_FT4 *)D_800B5E0C)->u3 = tex->uv3;
         AddPrim(D_800B62CC + ((D_800B61CC >> 3) - 4), D_800B5E0C++);
-        p->unkC2 = func_8002881C(p->unkC2, 0, D_800B56A2);
-        p->unkB8 = func_8002881C(p->unkB8, 0, D_800B56A2);
+        p->unkC2 = stepTowards(p->unkC2, 0, D_800B56A2);
+        p->unkB8 = stepTowards(p->unkB8, 0, D_800B56A2);
         if (p->unkC2 == 0) {
             func_800564EC(D_800B61CC, p);
         } else {

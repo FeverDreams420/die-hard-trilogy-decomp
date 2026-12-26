@@ -16,7 +16,7 @@
 s16 func_80074910(s32);
 extern char *func_80077DC8(char *);
 extern s16 func_800758C0(s32 x, s32 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
-void func_80072A40(s16 mask);
+void removeTasksByFlags(s16 mask);
 void func_80026710(s32 mask);
 void func_80026158(void);
 extern s16 D_800B5F4C;
@@ -68,7 +68,7 @@ void func_80070D34(void) {
     func_80026710(10);
     DrawSync(0);
     func_8001F444();
-    func_80072A40(1);
+    removeTasksByFlags(1);
     func_80073158();
     func_80068C70();
     func_800279E4(0x140);
@@ -132,7 +132,7 @@ void func_80070EBC(void) {
             D_800B66DC = -1;
         }
         D_800B5F54 = -1;
-        func_80072A40(0x14);
+        removeTasksByFlags(0x14);
         D_800B62F4 = 0;
         DrawSync(0);
         func_800279E4(0x140);
@@ -146,7 +146,7 @@ void func_80070EBC(void) {
         } else {
             func_80026158();
             func_8004FFE4(D_800B6504);
-            func_80072DC8(func_80072374(func_80065A84, 0x58));
+            runTask(func_80072374(fadeInInitTask, 0x58));
             func_8005D2B0();
             func_80053AB0();
             D_800B6364 = 0x18;
@@ -193,7 +193,7 @@ void func_800711C0(void) {
             D_800B66DC = -1;
         }
         func_80053AB0();
-        func_80072A40(0x14);
+        removeTasksByFlags(0x14);
         func_80026710(0xA);
         D_800B6694 = 0;
         func_8003A130();
@@ -214,7 +214,7 @@ void func_80071308(void) {
             D_800B66DC = -1;
         }
         func_80053AB0();
-        func_80072A40(20);
+        removeTasksByFlags(20);
         func_80026710(10);
         D_800B6694 = 0;
         func_8003A130();
@@ -277,7 +277,7 @@ void func_800713F4(void) {
     target = -D_800B6128 + D_800B604C->args[0] + -((Unk800713F4_Car *)D_800B659C)->unk114 * 3 - ((Unk800713F4_Car *)D_800B659C)->unk118 * 2;
     if (((Unk800713F4_Car *)D_800B659C)->unk14C >= 9) {
         p->dlen = 0;
-        p->len = func_8002881C(p->len, 0x48, D_800B56A2);
+        p->len = stepTowards(p->len, 0x48, D_800B56A2);
         p->unk14 = -1;
     } else if (p->unk14 != 0) {
         D_800B61EC = 2;
@@ -297,7 +297,7 @@ void func_800713F4(void) {
         if (e < 0 && p->vel < 0x40) {
             p->vel += D_800B604C->args[1];
         }
-        p->ang = func_8002881C(p->ang, target, 20);
+        p->ang = stepTowards(p->ang, target, 20);
     }
     if (D_800B61EC != 0) {
         if (p->dlen == 0) {

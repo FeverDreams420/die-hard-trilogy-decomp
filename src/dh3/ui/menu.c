@@ -145,7 +145,7 @@ typedef struct {
 
 extern u8 D_800931FC[];
 
-void func_80051834(Unk80051864 *obj) {
+void openPauseMenu(Unk80051864 *obj) {
     obj->unk1C = D_800931FC;
     func_800517F0(obj);
 }
@@ -376,11 +376,11 @@ void func_80051E7C(Unk80051E7C *s) {
     Unk80051E7C_Chs *chs = s->chs;
 
     if (D_800972FA & D_800B5FC4[0]) {
-        chs->ch[s->cur].vol = func_8002881C((s16)chs->ch[s->cur].vol, 0x1000, 0x80);
+        chs->ch[s->cur].vol = stepTowards((s16)chs->ch[s->cur].vol, 0x1000, 0x80);
         func_80053AA8();
     }
     if (D_800972F8 & D_800B5FC4[0]) {
-        chs->ch[s->cur].vol = func_8002881C((s16)chs->ch[s->cur].vol, 0, 0x80);
+        chs->ch[s->cur].vol = stepTowards((s16)chs->ch[s->cur].vol, 0, 0x80);
         func_80053AA8();
     }
 }
@@ -442,7 +442,7 @@ s16 func_80051F74(Unk80051F74 *m, s16 shadow) {
     tab = D_80094174;
     if (shadow) {
         D_800B5A7C = 2;
-        func_80076220((D_800B636C >> 1) + 6, y + 3, func_80077DC8(d->title), size, 0x600, D_800B56F8, D_800B56F8);
+        drawTextSemi((D_800B636C >> 1) + 6, y + 3, func_80077DC8(d->title), size, 0x600, D_800B56F8, D_800B56F8);
     }
     y += 44;
     sin = tab;
@@ -476,7 +476,7 @@ s16 func_80051F74(Unk80051F74 *m, s16 shadow) {
             if (shadow) {
                 D_800B5A7C = 2;
                 D_800B5A7E = -1;
-                func_80076220(x + 6, y + 3, func_80077DC8(d->item[i].text), 0x600, h, D_800B56F8, D_800B56F8);
+                drawTextSemi(x + 6, y + 3, func_80077DC8(d->item[i].text), 0x600, h, D_800B56F8, D_800B56F8);
             }
             func_800518E8(m->unk38, y);
         } else if (d->item[i].kind == -1) {
@@ -486,7 +486,7 @@ s16 func_80051F74(Unk80051F74 *m, s16 shadow) {
             func_800758C0(x, y, func_80077DC8(d->item[i].text), scale, h, (u8 *)&a, (u8 *)&b);
             if (shadow) {
                 D_800B5A7C = 2;
-                func_80076220(x + 6, y + 3, func_80077DC8(d->item[i].text), scale, h, D_800B56F8, D_800B56F8);
+                drawTextSemi(x + 6, y + 3, func_80077DC8(d->item[i].text), scale, h, D_800B56F8, D_800B56F8);
             }
         } else if (d->item[i].kind == 0) {
             scale = sin[m->ang] * d->scale >> 12;
@@ -496,7 +496,7 @@ s16 func_80051F74(Unk80051F74 *m, s16 shadow) {
             if (shadow) {
                 D_800B5A7C = 2;
                 D_800B5A7E = -1;
-                func_80076220(x + 6, y + 3, func_80077DC8(d->item[i].text), scale, h, D_800B56F8, D_800B56F8);
+                drawTextSemi(x + 6, y + 3, func_80077DC8(d->item[i].text), scale, h, D_800B56F8, D_800B56F8);
             }
             func_80051C14(d->item[i].unk10, y);
         } else {
@@ -507,7 +507,7 @@ s16 func_80051F74(Unk80051F74 *m, s16 shadow) {
             if (shadow) {
                 D_800B5A7C = 2;
                 D_800B5A7E = d->clut;
-                func_80076220(x + 6, y + 3, func_80077DC8(d->item[i].text), scale, h, D_800B56F8, D_800B56F8);
+                drawTextSemi(x + 6, y + 3, func_80077DC8(d->item[i].text), scale, h, D_800B56F8, D_800B56F8);
             }
         }
         i++;
@@ -628,10 +628,10 @@ s32 c;
             }
         } else if (item->kind <= 0) {
             func_800758C0(0xA0, y + 4, func_80077DC8(D_800919F4), 0x400, 0x300, D_800B56F4, D_800B56E4);
-            func_80076220(0xA6, y + 7, func_80077DC8(D_800919F4), 0x400, 0x300, D_800B56F8, D_800B56F8);
+            drawTextSemi(0xA6, y + 7, func_80077DC8(D_800919F4), 0x400, 0x300, D_800B56F8, D_800B56F8);
         } else {
             func_800758C0(0xA0, y + 4, func_80077DC8(func_8005160C()), 0x600, 0x300, D_800B56F4, D_800B56E4);
-            func_80076220(0xA6, y + 7, func_80077DC8(func_8005160C()), 0x600, 0x300, D_800B56F8, D_800B56F8);
+            drawTextSemi(0xA6, y + 7, func_80077DC8(func_8005160C()), 0x600, 0x300, D_800B56F8, D_800B56F8);
         }
     }
     kind = item->kind;
@@ -869,7 +869,7 @@ void func_80052E70(void) {
         func_80066C7C();
         func_80053AB0();
     } else {
-        func_8005D108();
+        stopCdAudio();
         D_800B655C = -1;
     }
 }
@@ -906,7 +906,7 @@ extern u8 *D_800BA708;
 
 void func_80052E70(void);
 
-void func_80053644(void) {
+void pauseInitTask(void) {
     Unk80053644 *d;
 
     d = (Unk80053644 *)D_800B604C->vals;

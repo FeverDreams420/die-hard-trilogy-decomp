@@ -93,7 +93,7 @@ void func_80047D78(s16 idx) {
     D_800B6594.vy = 0x400 - func_800284CC(&D_800B66BC, &D_800B66C4);
     D_800B6594.vx = 0;
     D_800B6594.vz = 0;
-    func_8002CCB4(&D_800B6594, &D_801FA428);
+    rotMatrixXYZ(&D_800B6594, &D_801FA428);
     n = anim->count;
     while (n--) {
         f = &anim->frames[n];
@@ -136,17 +136,17 @@ void func_80048038(s16 id) {
     while (n--) {
         SVECTOR *pt = obj->ent[n].pt;
 
-        func_80029060((s16 *)&pt[0], (s16 *)&pt[1], 0x800, (s16 *)&d);
-        func_80029060((s16 *)&pt[0], (s16 *)&d, 0x200, (s16 *)&pt[0]);
-        func_80029060((s16 *)&pt[1], (s16 *)&d, 0x200, (s16 *)&pt[1]);
-        func_80029060((s16 *)&pt[2], (s16 *)&pt[3], 0x800, (s16 *)&d);
-        func_80029060((s16 *)&pt[2], (s16 *)&d, 0x200, (s16 *)&pt[2]);
-        func_80029060((s16 *)&pt[4], (s16 *)&pt[5], 0x800, (s16 *)&d);
-        func_80029060((s16 *)&pt[4], (s16 *)&d, 0x200, (s16 *)&pt[4]);
-        func_80029060((s16 *)&pt[5], (s16 *)&d, 0x200, (s16 *)&pt[5]);
-        func_80029060((s16 *)&pt[6], (s16 *)&pt[7], 0x800, (s16 *)&d);
-        func_80029060((s16 *)&pt[6], (s16 *)&d, 0x200, (s16 *)&pt[6]);
-        func_80029060((s16 *)&pt[0], (s16 *)&pt[4], 0x400, (s16 *)&d);
+        lerpVec3((s16 *)&pt[0], (s16 *)&pt[1], 0x800, (s16 *)&d);
+        lerpVec3((s16 *)&pt[0], (s16 *)&d, 0x200, (s16 *)&pt[0]);
+        lerpVec3((s16 *)&pt[1], (s16 *)&d, 0x200, (s16 *)&pt[1]);
+        lerpVec3((s16 *)&pt[2], (s16 *)&pt[3], 0x800, (s16 *)&d);
+        lerpVec3((s16 *)&pt[2], (s16 *)&d, 0x200, (s16 *)&pt[2]);
+        lerpVec3((s16 *)&pt[4], (s16 *)&pt[5], 0x800, (s16 *)&d);
+        lerpVec3((s16 *)&pt[4], (s16 *)&d, 0x200, (s16 *)&pt[4]);
+        lerpVec3((s16 *)&pt[5], (s16 *)&d, 0x200, (s16 *)&pt[5]);
+        lerpVec3((s16 *)&pt[6], (s16 *)&pt[7], 0x800, (s16 *)&d);
+        lerpVec3((s16 *)&pt[6], (s16 *)&d, 0x200, (s16 *)&pt[6]);
+        lerpVec3((s16 *)&pt[0], (s16 *)&pt[4], 0x400, (s16 *)&d);
         d.vx = pt[0].vx - d.vx;
         d.vy = pt[0].vy - d.vy;
         d.vz = pt[0].vz - d.vz;
@@ -161,12 +161,12 @@ void func_80048038(s16 id) {
         func_80047FF8(&d, &pt[5], &pt[5]);
         func_80047FF8(&d, &pt[6], &pt[6]);
         func_80047FF8(&d, &pt[7], &pt[7]);
-        func_80029060((s16 *)&pt[2], (s16 *)&pt[3], 0x800, (s16 *)&d);
-        func_80029060((s16 *)&pt[2], (s16 *)&d, 0x400, (s16 *)&pt[2]);
-        func_80029060((s16 *)&pt[3], (s16 *)&d, 0x400, (s16 *)&pt[3]);
-        func_80029060((s16 *)&pt[6], (s16 *)&pt[7], 0x800, (s16 *)&d);
-        func_80029060((s16 *)&pt[6], (s16 *)&d, 0x400, (s16 *)&pt[6]);
-        func_80029060((s16 *)&pt[7], (s16 *)&d, 0x400, (s16 *)&pt[7]);
+        lerpVec3((s16 *)&pt[2], (s16 *)&pt[3], 0x800, (s16 *)&d);
+        lerpVec3((s16 *)&pt[2], (s16 *)&d, 0x400, (s16 *)&pt[2]);
+        lerpVec3((s16 *)&pt[3], (s16 *)&d, 0x400, (s16 *)&pt[3]);
+        lerpVec3((s16 *)&pt[6], (s16 *)&pt[7], 0x800, (s16 *)&d);
+        lerpVec3((s16 *)&pt[6], (s16 *)&d, 0x400, (s16 *)&pt[6]);
+        lerpVec3((s16 *)&pt[7], (s16 *)&d, 0x400, (s16 *)&pt[7]);
     }
 }
 
@@ -261,7 +261,7 @@ void func_800485EC(void) {
             p->unk0 = 0;
             func_80071F48(D_800B5E4C, D_800B66DC + 0x13);
             D_800B657C = func_8004FCD8;
-            D_800B604C->func = func_80071CCC;
+            D_800B604C->func = loadFileTask;
             break;
         }
     } while (i--);
@@ -391,7 +391,7 @@ void func_80048B74(Unk80048B74 *obj) {
     func_8004896C(obj);
 }
 
-int func_80048BD0(int i) {
+int randomAnimTime(int i) {
     return (s16)func_80074910(*D_800B66AC[(s16)i].p);
 }
 
@@ -481,7 +481,7 @@ s32 func_80048D54(void *obj) {
     return ret;
 }
 
-s32 func_80048E50(s16 a, s16 b) {
+s32 averageDepth(s16 a, s16 b) {
     return (a + b - 0x100) >> 6;
 }
 
@@ -630,7 +630,7 @@ s16 func_80048E70(VECTOR *pos, SVECTOR *rot, int fade, int unused, Unk80048E70_A
     D_800B5F24.vx = rot->vx;
     D_800B5F24.vz = rot->vz;
     D_800B5F24.vy = rot->vy;
-    func_8002C880(rot, &D_801FA428);
+    rotMatrixYZX(rot, &D_801FA428);
     MulMatrix2(&D_801981D4, &D_801FA428);
     ScaleMatrix(&D_801FA428, &scl);
     SetRotMatrix(&D_801FA428);
@@ -783,16 +783,16 @@ s16 func_80048E70(VECTOR *pos, SVECTOR *rot, int fade, int unused, Unk80048E70_A
                 dy2 = c.vy - a.vy;
                 RotTrans((SVECTOR *)D_800B663C, &a, &D_800B642C);
                 RotTrans(&((SVECTOR *)D_800B663C)[1], &b, &D_800B642C);
-                func_80029060(&((SVECTOR *)D_800B663C)[13].vx, &((SVECTOR *)D_800B663C)[12].vx, 0x1130, &D_800B6594.vx);
+                lerpVec3(&((SVECTOR *)D_800B663C)[13].vx, &((SVECTOR *)D_800B663C)[12].vx, 0x1130, &D_800B6594.vx);
                 q = p++;
                 RotTrans(&D_800B6594, &b, &D_800B642C);
                 a.vx = (scale * b.vx >> shift) + center.vx;
                 a.vy = (scale * b.vy >> shift) + center.vy;
-                func_80029060(&((SVECTOR *)D_800B663C)[13].vx, &((SVECTOR *)D_800B663C)[12].vx, 0x658, &D_800B6594.vx);
+                lerpVec3(&((SVECTOR *)D_800B663C)[13].vx, &((SVECTOR *)D_800B663C)[12].vx, 0x658, &D_800B6594.vx);
                 RotTrans(&D_800B6594, &b, &D_800B642C);
                 b.vx = (scale * b.vx >> shift) + center.vx;
                 b.vy = (scale * b.vy >> shift) + center.vy;
-                func_80029060(&((SVECTOR *)D_800B663C)[13].vx, &((SVECTOR *)D_800B663C)[12].vx, 0, &D_800B6594.vx);
+                lerpVec3(&((SVECTOR *)D_800B663C)[13].vx, &((SVECTOR *)D_800B663C)[12].vx, 0, &D_800B6594.vx);
                 RotTrans(&D_800B6594, &c, &D_800B642C);
                 dx = b.vx - a.vx;
                 dy = b.vy - a.vy;
@@ -1064,10 +1064,10 @@ s16 func_80048E70(VECTOR *pos, SVECTOR *rot, int fade, int unused, Unk80048E70_A
                 a.vz = a.vy;
                 b.vz = b.vy;
                 h = (func_80028648(&a, &b) & 0xFFF) + 0x200;
-                func_80029060(&((SVECTOR *)D_800B663C)[14].vx, &((SVECTOR *)D_800B663C)[20].vx, 0x800, &D_800B6594.vx);
+                lerpVec3(&((SVECTOR *)D_800B663C)[14].vx, &((SVECTOR *)D_800B663C)[20].vx, 0x800, &D_800B6594.vx);
                 RotTrans(&D_800B6594, &b, &D_800B642C);
                 headZ = b.vz;
-                func_80029060(&((SVECTOR *)D_800B663C)[13].vx, &((SVECTOR *)D_800B663C)[12].vx, 0x1068, &D_800B6594.vx);
+                lerpVec3(&((SVECTOR *)D_800B663C)[13].vx, &((SVECTOR *)D_800B663C)[12].vx, 0x1068, &D_800B6594.vx);
                 RotTrans(&D_800B6594, &b, &D_800B642C);
                 headZ2 = b.vz + 0x20;
                 bx = (scale * b.vx >> shift) + center.vx;
@@ -1170,7 +1170,7 @@ s16 func_80048E70(VECTOR *pos, SVECTOR *rot, int fade, int unused, Unk80048E70_A
                 *(u16 *)&p->u3 = *(u16 *)&tex->u3;
                 *(u32 *)&p->r0 = *(u32 *)col;
                 SetPolyFT4(p);
-                D_800B61CC = (s16)func_80048E50(a.vz, b.vz);
+                D_800B61CC = (s16)averageDepth(a.vz, b.vz);
                 if ((u32)D_800B61CC < headZ2) {
                     D_800B61CC = 0;
                 } else {

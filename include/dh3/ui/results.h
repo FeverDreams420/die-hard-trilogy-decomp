@@ -8,7 +8,7 @@
 #include "dh3/game_types.h"
 
 extern void func_8006510C(void);
-void func_80065A84(void);
+void fadeInInitTask(void);
 void func_80066730();
 void func_800669C0(Unk800B659C *obj, s16 side);
 void func_800687A8();

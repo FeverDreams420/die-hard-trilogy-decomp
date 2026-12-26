@@ -176,7 +176,7 @@ void func_8006B670(void) {
         return;
     }
     if (p->timer > 0) {
-        p->timer = func_8002881C(p->timer, 0, D_800B56A2);
+        p->timer = stepTowards(p->timer, 0, D_800B56A2);
     }
     if (p->parent->id != p->parentId || p->timer == 0) {
         p->stop = done;

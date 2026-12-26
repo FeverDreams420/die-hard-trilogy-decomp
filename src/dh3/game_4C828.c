@@ -24,7 +24,7 @@ void func_8001F86C(void);
 s16 func_80074910(s32);
 extern char *func_80077DC8(char *);
 extern s16 func_800758C0(s32 x, s32 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
-void *func_80071BB0(void *data, s16 i);
+void *getPackEntry(void *data, s16 i);
 s16 func_80048E70(VECTOR *v, SVECTOR *rot, int a, int b, void *obj);
 void func_8004DCC4(s32 arg);
 extern void func_8004DC84(s16 i, s32 v);
@@ -103,7 +103,7 @@ s16 func_8004C998(void) {
     do {
         func_80048D54(p->anim[i]);
     } while (i--);
-    p->unk118 = func_8002881C(p->unk118, 0x1000, 0x80);
+    p->unk118 = stepTowards(p->unk118, 0x1000, 0x80);
     n = D_800B56A2;
     while (n--) {
         i = 1;
@@ -260,7 +260,7 @@ void func_8004D07C(void) {
     }
     func_800290E4(&p->unk90, &p->unk80, p->unk194, &D_800B659C->pos);
     D_800B659C->unk22 = func_80028868((s16)D_800B659C->unk22, p->unk22, D_800B56A2 << 6);
-    p->unk194 = func_8002881C(p->unk194, 0x1000, (s16)func_80071B7C(0, 60, p->unk194) * D_800B56A2);
+    p->unk194 = stepTowards(p->unk194, 0x1000, (s16)func_80071B7C(0, 60, p->unk194) * D_800B56A2);
     if (p->unk194 == 0x1000) {
         if (id != 0xFF) {
             D_801FA450[id].unk0 = 0;
@@ -318,7 +318,7 @@ void func_8004D2D0(void) {
     }
     func_800290E4(&p->unk90, &p->unk80, p->unk194, &D_800B659C->pos);
     D_800B659C->unk22 = func_80028868((s16)D_800B659C->unk22, p->unk22, D_800B56A2 << 6);
-    p->unk194 = func_8002881C(p->unk194, 0x400, (s16)func_80071B7C(0x50, 8, p->unk194 << 2) * D_800B56A2);
+    p->unk194 = stepTowards(p->unk194, 0x400, (s16)func_80071B7C(0x50, 8, p->unk194 << 2) * D_800B56A2);
     if (p->unk194 == 0x400) {
         func_80043560(D_800B659C->pos.vx >> 9, D_800B659C->pos.vz >> 9, 0, 0);
         func_8006B2B4(&D_800B659C->pos, 0xF0, 0x32);
@@ -560,10 +560,10 @@ extern s32 *D_800B65AC;
 
 void func_8004DE58(void) {
     D_800B6464 = (s32 *)func_8002826C((s32)D_800B6464);
-    D_800B5D3C = func_80071BB0(D_800B5E4C, 1);
+    D_800B5D3C = getPackEntry(D_800B5E4C, 1);
     D_800B6544 = 0;
     D_800B62EC = D_800B6464;
-    D_800B5D04 = func_80071BC8(D_800B5E4C, 1);
+    D_800B5D04 = getPackEntrySize(D_800B5E4C, 1);
     D_800B65AC = D_800B6464;
     D_800B6464 = (s32 *)((u8 *)D_800B6464 + D_800B5D04);
     D_800B604C->saved = D_800B604C->func;

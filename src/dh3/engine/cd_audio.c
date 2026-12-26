@@ -53,7 +53,7 @@ void func_8005CDB0(void) {
             func_80071F48(D_801C1A34, 0x12);
             D_800B657C = func_8005CD78;
         }
-        D_800B604C->func = func_80071CCC;
+        D_800B604C->func = loadFileTask;
     } else if (++p->timer > 0x3C) {
         D_800B5EB4 = -1;
         p->state = 0;
@@ -64,7 +64,7 @@ void func_8005CDB0(void) {
             func_80071F48(D_801C1A34, 0x12);
             D_800B657C = func_8005CD78;
         }
-        D_800B604C->func = func_80071CCC;
+        D_800B604C->func = loadFileTask;
     }
 }
 
@@ -99,11 +99,11 @@ void func_8005CF28(void) {
     n = (D_800B65CC + (s16)func_80074910(2) + 1) % 5;
     D_800B5EB4 = 0;
     D_800B657C = func_8005CDB0;
-    D_800B604C->func = func_80071CCC;
+    D_800B604C->func = loadFileTask;
     D_800B65CC = n;
 }
 
-void func_8005D108(void) {
+void stopCdAudio(void) {
     u8 result[8];
 
     if (D_800B64D4 != 1) {
@@ -113,7 +113,7 @@ void func_8005D108(void) {
     }
 }
 
-void func_8005D154(void) {
+void resumeCdAudio(void) {
     u8 result[8];
 
     if (D_800B64D4 == 2) {
@@ -122,7 +122,7 @@ void func_8005D154(void) {
     }
 }
 
-void func_8005D194(void) {
+void pauseCdAudio(void) {
     u8 result[8];
 
     if (D_800B64D4 == 0) {
@@ -133,7 +133,7 @@ void func_8005D194(void) {
 
 extern s32 D_800B5FDC;
 
-s32 func_8005D1D4(s16 track) {
+s32 playCdTrack(s16 track) {
     u8 unused[56];
     s16 t;
 
@@ -156,9 +156,9 @@ typedef struct {
 extern Unk800936CA D_800936CA[];
 
 void func_8005D2B0(void) {
-    func_80071C10();
-    func_8005D1D4(D_800936CA[D_800B640C].v + 8);
-    func_8005D308(0x3FF);
+    initCdAudio();
+    playCdTrack(D_800936CA[D_800B640C].v + 8);
+    setCdMixVolume(0x3FF);
 }
 
 typedef struct {
@@ -170,7 +170,7 @@ typedef struct {
 
 int CdMix(CdlATV *vol);
 
-void func_8005D308(void) {
+void setCdMixVolume(void) {
     CdlATV atv;
 
     atv.val0 = 0xFF;
@@ -183,14 +183,14 @@ void func_8005D308(void) {
 extern s16 D_800B5F1C;
 extern u8 D_800B62BC[];
 
-s32 func_8005D1D4(s16 track);
+s32 playCdTrack(s16 track);
 
 void func_8005D33C(void) {
     if (D_800B64D4 == 0 && D_800B5F1C < 0) {
         CdControlB(0x11, 0, D_800B62BC);
         D_800B5F1C = 20;
         if (D_800B62BC[5] * 90 + D_800B62BC[6] >= (u32)D_800B5FDC) {
-            func_8005D1D4(D_800B6164 - 2);
+            playCdTrack(D_800B6164 - 2);
         }
     }
 }

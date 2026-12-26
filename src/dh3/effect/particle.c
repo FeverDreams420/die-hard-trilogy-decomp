@@ -20,7 +20,7 @@ void func_8006D908(s16 i) {
     v->pts[i].vy = func_80074910(300);
     v->pts[i].vx = func_80074910(0x800) - 0x400;
     v->pts[i].vz = func_80074910(0x800) - 0x400;
-    func_80027E5C(&v->pts[i]);
+    normalizeVec(&v->pts[i]);
 }
 
 typedef struct {

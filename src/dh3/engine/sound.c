@@ -101,11 +101,11 @@ void func_80066E0C(s16 n) {
         return;
     }
     if ((D_80097304[2] & D_800B6224[0]) || (D_80097304[0] & D_800B6224[0])) {
-        p->unk4 = func_8002881C(p->unk4, p->fade.d.vol, 0xFD0);
+        p->unk4 = stepTowards(p->unk4, p->fade.d.vol, 0xFD0);
         p->unk6 = p->unk16;
     } else if (p->unk16 == 0x800) {
-        p->unk6 = func_8002881C((u16)p->unk6, p->unk16 >> 1, 8);
-        p->unk4 = func_8002881C(p->unk4, 0, 0x400);
+        p->unk6 = stepTowards((u16)p->unk6, p->unk16 >> 1, 8);
+        p->unk4 = stepTowards(p->unk4, 0, 0x400);
     } else {
         p->unk4 = 0;
     }
@@ -311,7 +311,7 @@ s16 voice;
 {
     Unk801DA6D0 *e = &D_801DA6D0[voice];
     s16 max = *(s16 *)&D_80092480[D_800B659C->unk8].pad2E[8];
-    s16 speed = func_80028AF8(&((Unk80067754_Car *)D_800B659C)->vel);
+    s16 speed = vecLength(&((Unk80067754_Car *)D_800B659C)->vel);
     s16 k;
     s16 d;
     s32 limit;
@@ -328,10 +328,10 @@ s16 voice;
         }
         D_800B66E4 = 16;
     }
-    D_800B573C = func_80028AF8(&((Unk80067754_Car *)D_800B659C)->vel);
+    D_800B573C = vecLength(&((Unk80067754_Car *)D_800B659C)->vel);
     D_800B66E4--;
     if (D_800B66E4 > 0) {
-        D_800B5738 = func_8002881C(D_800B5738, D_800B59C0[D_800B5736], D_80093990[D_800B5748][D_800B5736] * D_800B56A2);
+        D_800B5738 = stepTowards(D_800B5738, D_800B59C0[D_800B5736], D_80093990[D_800B5748][D_800B5736] * D_800B56A2);
         if (D_800B5738 == D_800B59C0[D_800B5736]) {
             D_800B65BC += D_800B56A2;
             if (D_800B5736 == 3) {
@@ -359,13 +359,13 @@ s16 voice;
             if (d == 0) {
                 d = 1;
             }
-            D_800B5738 = func_8002881C(D_800B5738, D_800B59B8[D_800B5736], d * D_800B56A2);
+            D_800B5738 = stepTowards(D_800B5738, D_800B59B8[D_800B5736], d * D_800B56A2);
         }
         if (D_800B5738 == D_800B59B8[D_800B5736] && D_800B5736 != 0) {
             D_800B5736--;
         }
     }
-    D_800B573A = func_8002881C(D_800B573A, 6000, D_800B56A2 << 6);
+    D_800B573A = stepTowards(D_800B573A, 6000, D_800B56A2 << 6);
     e->unk4 = (D_800B573A * e->fade.d.vol) >> 12;
     func_80067470(voice);
     p = func_800675D8((s16)(D_800B5738 + e->unk16));
@@ -977,7 +977,7 @@ fail:
     return D_800B5EEC;
 }
 
-void func_80069590(s32 vol, s32 pan) {
+void setCdVolume(s32 vol, s32 pan) {
     SpuCommonAttr attr;
     s32 d = (vol * pan) >> 14;
 

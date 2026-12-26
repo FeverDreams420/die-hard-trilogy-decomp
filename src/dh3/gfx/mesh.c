@@ -43,7 +43,7 @@ void func_8003A1C8(s32 *p) {
     do {
         if ((f->flags & 0x7F) == 12 || (f->flags & 0x7F) == 13) {
             func_8003A6D8(f->v);
-            d = func_800288E0(f->v[0], f->v[1]);
+            d = distance3D(f->v[0], f->v[1]);
             f->v[0]->pad = d * 190;
             f->v[0]->vx = (f->v[0]->vx + f->v[1]->vx + f->v[2]->vx + f->v[3]->vx) / 4;
             f->v[0]->vy = (f->v[0]->vy + f->v[1]->vy + f->v[2]->vy + f->v[3]->vy) / 4;

@@ -17,8 +17,8 @@
 #include "dh3/ui/results.h"
 
 s16 func_80074910(s32);
-void func_80072A40(s16 mask);
-void *func_80071BB0(void *data, s16 i);
+void removeTasksByFlags(s16 mask);
+void *getPackEntry(void *data, s16 i);
 
 INCLUDE_SDATA("asm/dh3/nonmatchings/level/level_setup", D_800B5880);
 
@@ -341,7 +341,7 @@ void func_8004FCD8(void) {
         D_800B6674 = 10;
         D_800B5EA4 = 50;
         func_8004E1B0();
-        func_80042538(func_80071BB0(D_800B5E4C, 8));
+        func_80042538(getPackEntry(D_800B5E4C, 8));
         break;
     case 9:
         D_800B6674 = 11;
@@ -349,7 +349,7 @@ void func_8004FCD8(void) {
         func_80071F48(D_800B6464, D_800B66DC + 0x20);
         D_800B657C = func_8004FC6C;
         D_800B65E4 = D_800B6464;
-        D_800B604C->func = func_80071CCC;
+        D_800B604C->func = loadFileTask;
         return;
     }
     (*state)++;
@@ -364,10 +364,10 @@ INCLUDE_RODATA("asm/dh3/nonmatchings/level/level_setup", D_80086DCC);
 extern s32 *D_800B5E74;
 
 void func_8004FEC0(void) {
-    D_800B5D3C = func_80071BB0(D_800B5E4C, 3);
+    D_800B5D3C = getPackEntry(D_800B5E4C, 3);
     D_800B6544 = 0;
     D_800B62EC = D_800B6464;
-    D_800B5D04 = func_80071BC8(D_800B5E4C, 3);
+    D_800B5D04 = getPackEntrySize(D_800B5E4C, 3);
     D_800B5E74 = D_800B6464;
     D_800B6464 = (s32 *)((u8 *)D_800B6464 + D_800B5D04);
     D_800B604C->saved = D_800B604C->func;
@@ -537,7 +537,7 @@ void func_800504A4(void) {
         D_801CA284.vy = D_801984F0[n].vy;
         D_801CA284.vz = D_801984F0[n].vz;
     }
-    func_80072A40(0x20);
+    removeTasksByFlags(0x20);
     func_8003F57C();
     D_800B650C++;
     func_80050DFC();
@@ -548,7 +548,7 @@ void func_8005061C(void) {
     D_801CA284.vx = D_801984F0[0].vx;
     D_801CA284.vy = D_801984F0[0].vy;
     D_801CA284.vz = D_801984F0[0].vz;
-    func_80072A40(0x20);
+    removeTasksByFlags(0x20);
     func_8003F57C();
     func_80050DFC();
 }
@@ -686,7 +686,7 @@ void func_8005090C(void) {
         return;
     }
     PushMatrix();
-    func_8002827C(&rot, &v, &D_800B5A74, (SVECTOR *)p);
+    transformPoint(&rot, &v, &D_800B5A74, (SVECTOR *)p);
     func_80084978(&D_801FA428, &D_80091BA8);
     SetRotMatrix(&D_801981D4);
     SetTransMatrix(&D_801FA428);
@@ -739,7 +739,7 @@ void func_8005090C(void) {
                 p->unk52 = 1;
             }
         }
-        func_80050D40(p->unk8, p->unk28);
+        updateWobble(p->unk8, p->unk28);
     }
 }
 
@@ -747,7 +747,7 @@ INCLUDE_SDATA("asm/dh3/nonmatchings/level/level_setup", D_800B5888);
 
 INCLUDE_SDATA("asm/dh3/nonmatchings/level/level_setup", D_800B5890);
 
-void func_80050D40(s16 *angle, s16 *speed) {
+void updateWobble(s16 *angle, s16 *speed) {
     s16 i = 15;
     s16 n;
 

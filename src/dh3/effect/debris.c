@@ -9,7 +9,7 @@
 
 s16 func_80074910(s32);
 
-int func_8006007C(int a, int b, int c) {
+int stretchY(int a, int b, int c) {
     int t;
 
     if (b <= 0) {
@@ -87,10 +87,10 @@ void func_800600A0(void) {
                 dx = dx * D_800B644C / D_800B61CC;
                 dz = dz * D_800B644C / D_800B61CC;
                 if (d->type[i] != 0) {
-                    p->y0 = func_8006007C(sxy[1], dx, d->stretch[i]);
-                    p->y1 = func_8006007C(sxy[1], dz, d->stretch[i]);
-                    p->y2 = func_8006007C(sxy[1], -dz, d->stretch[i]);
-                    p->y3 = func_8006007C(sxy[1], -dx, d->stretch[i]);
+                    p->y0 = stretchY(sxy[1], dx, d->stretch[i]);
+                    p->y1 = stretchY(sxy[1], dz, d->stretch[i]);
+                    p->y2 = stretchY(sxy[1], -dz, d->stretch[i]);
+                    p->y3 = stretchY(sxy[1], -dx, d->stretch[i]);
                     *(u32 *)&p->u0 = *(u32 *)&D_8018CDD4[629].u0;
                     *(u32 *)&p->u1 = ((TexWords *)D_8018CDD4)[629].uv1c;
                     *(u16 *)&p->u2 = ((TexWords *)D_8018CDD4)[629].uv2;

@@ -13,7 +13,7 @@ void func_8005027C(void);
 void func_80050688(void);
 void func_80050758(void);
 void func_80050780(void);
-void func_80050D40(s16 *angle, s16 *speed);
+void updateWobble(s16 *angle, s16 *speed);
 void func_80050DC4(void);
 void func_80050DFC(void);
 void func_8005119C(void);

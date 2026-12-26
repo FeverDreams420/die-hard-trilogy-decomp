@@ -34,11 +34,11 @@ extern u8 D_8009B5BC[];
 extern SVECTOR D_800B5A74;
 extern s16 D_800B5A7C;
 
-extern void func_80075270(void);
-extern void func_80075308(void);
-extern s16 func_800754D4(Unk800754D4 *m, s32 center);
-extern void func_800757C4(void);
-extern void func_80076270(short x, short y, unsigned int value, int d, int a, u8 *b, u8 *c, short len);
+extern void logoInitTask(void);
+extern void initTitleTextures(void);
+extern s16 initLetterMesh(Unk800754D4 *m, s32 center);
+extern void initFont(void);
+extern void drawPaddedNumber(short x, short y, unsigned int value, int d, int a, u8 *b, u8 *c, short len);
 extern void func_8007633C(s32 x, s32 y, s32 value, s32 a3, s32 a4, u8 *a5, u8 *a6);
 extern s32 func_80077128(s32 *buf, u32 size);
 

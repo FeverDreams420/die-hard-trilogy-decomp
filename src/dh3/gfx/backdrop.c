@@ -33,7 +33,7 @@ void func_8006DC1C(void) {
     D_800B6594.vz = 0;
     i = 3;
     PushMatrix();
-    func_8002CA84(&D_800B6594, &D_801FA428);
+    setViewRotation(&D_800B6594, &D_801FA428);
     do {
         ApplyMatrix(&D_801FA428, &D_800939F4[i], &D_801CA274);
         v[i].vx = D_801CA274.vx;

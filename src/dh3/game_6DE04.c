@@ -37,7 +37,7 @@ extern u16 D_800972F8;
 extern u16 D_800972FA;
 extern u16 D_800972FC;
 extern u8 D_800B56DC[];
-extern void func_80076270(short x, short y, unsigned int value, int d, int a, u8 *b, u8 *c, short len);
+extern void drawPaddedNumber(short x, short y, unsigned int value, int d, int a, u8 *b, u8 *c, short len);
 
 void func_8006DE64(void) {
     u8 dark[4];
@@ -69,14 +69,14 @@ void func_8006DE64(void) {
                 }
             }
         }
-        func_80076270(0xA0, (D_800B6254[1] * 5 >> 9) + 10, D_800B5CD0, D_800B6254[0], D_800B6254[1], D_800B56D0, D_800B56DC, 10);
-        func_80076270(0xA0, (D_800B6254[1] * 5 >> 9) + 13, D_800B5CD0, D_800B6254[0], D_800B6254[1], dark, dark, 10);
+        drawPaddedNumber(0xA0, (D_800B6254[1] * 5 >> 9) + 10, D_800B5CD0, D_800B6254[0], D_800B6254[1], D_800B56D0, D_800B56DC, 10);
+        drawPaddedNumber(0xA0, (D_800B6254[1] * 5 >> 9) + 13, D_800B5CD0, D_800B6254[0], D_800B6254[1], dark, dark, 10);
         if (D_800B5EDC != 0) {
             step = D_800B5EDC / 2;
             if (step == 0) {
                 step = D_800B5EDC > 0 ? 1 : -1;
             }
-            D_800B6274 = func_8002881C(D_800B6274, 0, 200);
+            D_800B6274 = stepTowards(D_800B6274, 0, 200);
             if (step + D_800B5CD0 < 0) {
                 D_800B5CD0 = 0;
             } else {

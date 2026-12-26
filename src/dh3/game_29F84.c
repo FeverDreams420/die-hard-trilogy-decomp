@@ -41,8 +41,8 @@ extern u16 D_8009730A;
 extern u16 D_80097306;
 extern s16 D_800B5718;
 extern void *D_800B63AC;
-void func_80065C2C(void);
-void func_80072A40(s16 mask);
+void wipeInitTask(void);
+void removeTasksByFlags(s16 mask);
 void func_80026D44(Unk80026D44 *p);
 extern s16 D_800B63BC;
 void func_800272DC(Unk800272DC *p);
@@ -145,7 +145,7 @@ void func_8002A1D0(void) {
     }
     D_800B61EC = 2;
     func_8006772C();
-    if (o->unk60 < 0 && func_80028AF8(&o->unkA4) < d->unk38 + 10) {
+    if (o->unk60 < 0 && vecLength(&o->unkA4) < d->unk38 + 10) {
         o->unk118 = dir * 260;
         o->unk60 = -o->unk60;
         return;
@@ -307,7 +307,7 @@ typedef struct {
 
 void func_8002A81C(void) {
     Unk8002A81C *p = (Unk8002A81C *)D_800B604C->vals;
-    s32 h = func_80028AF8(&p->unkA4);
+    s32 h = vecLength(&p->unkA4);
 
     p->unk174 += p->unk17A;
     p->unk176 += p->unk178;
@@ -327,8 +327,8 @@ void func_8002A81C(void) {
         p->unk176 = -0x800;
         p->unk178 = 0;
     }
-    p->unk176 = func_8002881C(p->unk176, 0, 0x20);
-    p->unk174 = func_8002881C(p->unk174, 0, 0x20);
+    p->unk176 = stepTowards(p->unk176, 0, 0x20);
+    p->unk174 = stepTowards(p->unk174, 0, 0x20);
     p->unkAC += p->unk176 >> 6;
     p->unkB0 += p->unk174 >> 6;
     if (p->unk178 < 0x200 && p->unk176 < 0) {
@@ -390,7 +390,7 @@ void func_8002AA48(s16 idx) {
                 rot.vy = func_80074910(60) - 30;
                 rot.vx = func_80074910(32) - 16;
                 rot.vz = 0;
-                func_8002CCB4(&rot, &D_801FA428);
+                rotMatrixXYZ(&rot, &D_801FA428);
                 ApplyMatrix(&D_801FA428, v, &D_801F76D0);
                 v->vx = D_801F76D0.vx;
                 v->vz = D_801F76D0.vz;
@@ -478,7 +478,7 @@ s16 func_8002AF48(step)
     n = ((Unk8002AF48_Level *)D_800B8730)->nverts;
     v = ((Unk8002AF48_Level *)D_800B8730)->verts;
     while (n--) {
-        v->vy = func_8002881C(v->vy, 0, step);
+        v->vy = stepTowards(v->vy, 0, step);
         if (v->vy > 0) {
             ret = -1;
         }
@@ -542,7 +542,7 @@ void func_8002B08C(void) {
     }
     p->pos.vx = p->unk50.vx >> 5;
     p->pos.vz = p->unk50.vz >> 5;
-    p->unk170 = func_8002881C(p->unk170, 0, D_800B56A2 << 6);
+    p->unk170 = stepTowards(p->unk170, 0, D_800B56A2 << 6);
     func_8002AF48(func_80071B7C(4, 2, p->unk170));
     p->unk196 = -1;
     p->unk1CC += D_800B56A2;
@@ -550,9 +550,9 @@ void func_8002B08C(void) {
         if (D_800B61A4->unk2 == 0) {
             D_800B5F4C--;
         }
-        func_80072A40(0x20);
+        removeTasksByFlags(0x20);
         func_8003F57C();
-        func_80072A40(0x20);
+        removeTasksByFlags(0x20);
         func_800555EC();
         func_80068C70();
         func_8004E1E4();
@@ -694,7 +694,7 @@ void func_8005FFCC(void *p);
 void func_800504A4(void);
 void func_8005061C(void);
 void func_8006D6A4(void);
-void func_80065C2C(void);
+void wipeInitTask(void);
 void func_80054B08();
 void func_8001F1DC();
 
@@ -733,7 +733,7 @@ void func_8002B5A8(void) {
     }
     if (D_800B5D0C != 5) {
         if (D_800B61AC != 0 || p->unk202 != 0) {
-            p->unk202 = func_8002881C(p->unk202, 0, D_800B56A2);
+            p->unk202 = stepTowards(p->unk202, 0, D_800B56A2);
             D_800B5788[1] = 200;
             t = p->unk124;
             if (t != 0) {
@@ -809,8 +809,8 @@ void func_8002B5A8(void) {
             p->unk124 = 0;
         }
     }
-    p->unk1DC = func_8002881C(p->unk1DC, 0, 1);
-    p->unk1DE = func_8002881C(p->unk1DE, 0, 1);
+    p->unk1DC = stepTowards(p->unk1DC, 0, 1);
+    p->unk1DE = stepTowards(p->unk1DE, 0, 1);
     p->unk1AC = p->unkA4;
     p->unk1AE = p->unkA6;
     p->unk1B0 = p->unkA8;
@@ -854,7 +854,7 @@ void func_8002B5A8(void) {
             p->unk14E = 0;
             p->unk150 = 0;
             func_800401F0();
-            if (p->unk16A != 0 && D_800B5FB4 != 1 && func_80072374(func_80065C2C, 0x58) != NULL) {
+            if (p->unk16A != 0 && D_800B5FB4 != 1 && func_80072374(wipeInitTask, 0x58) != NULL) {
                 D_800B5FB4 = 1;
                 D_800B6554 = 2;
             }

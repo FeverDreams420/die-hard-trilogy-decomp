@@ -31,7 +31,7 @@ s16 func_8005F7BC(SVECTOR *v) {
     if (v == (SVECTOR *)-1) {
         return -1;
     }
-    return func_80028AF8(v);
+    return vecLength(v);
 }
 
 extern s16 D_800B5904;
@@ -89,7 +89,7 @@ void func_8005FA0C(Unk8005F7EC_Prim *p, s32 x, s32 y, SVECTOR *rot, s32 size, u8
     p = ((Unk8005F7EC *)p)->prims;
     func_80084978(&D_801FA428, &D_801CA274);
     SetTransMatrix(&D_801FA428);
-    func_8002C880(rot, &D_801FA428);
+    rotMatrixYZX(rot, &D_801FA428);
     ScaleMatrix(&D_801FA428, &scale);
     SetRotMatrix(&D_801FA428);
     for (; p->unk14 != 0; p++) {
@@ -132,7 +132,7 @@ void func_8005FD10(Unk8005F7EC_Prim *p, s16 x, s16 y, s16 z, SVECTOR *rot, u8 *c
         func_80084978(&D_801FA428, &D_801CA274);
         p = ((Unk8005F7EC *)p)->prims;
         SetTransMatrix(&D_801FA428);
-        func_8002C880(rot, &D_801FA428);
+        rotMatrixYZX(rot, &D_801FA428);
         SetRotMatrix(&D_801FA428);
         for (; p->unk14 != 0; p++) {
             if (p->pad12 & 2) {

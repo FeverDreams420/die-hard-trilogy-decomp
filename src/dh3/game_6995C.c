@@ -191,7 +191,7 @@ void func_80069F1C(void) {
     } else {
         hit = -1;
     }
-    p->unkB0 = func_8002881C(p->unkB0, 0x1000, (d >> 8) * D_800B56A2);
+    p->unkB0 = stepTowards(p->unkB0, 0x1000, (d >> 8) * D_800B56A2);
     p->unkAC += D_800B56A2;
     if (D_800B61DC != 0) {
         func_8004DCC4(p->unk58);

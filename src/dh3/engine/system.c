@@ -20,8 +20,8 @@ typedef struct {
 
 s16 func_80074910(s32);
 extern void StopPAD(void);
-void func_80072A40(s16 mask);
-void *func_80071BB0(void *data, s16 i);
+void removeTasksByFlags(s16 mask);
+void *getPackEntry(void *data, s16 i);
 extern s32 GetRCnt(s32 spec);
 void func_80073158(void);
 
@@ -57,26 +57,26 @@ typedef struct {
     PackEntry entries[1];
 } Pack;
 
-void *func_80071BB0(void *data, s16 i) {
+void *getPackEntry(void *data, s16 i) {
     Pack *pack = data;
     return (u8 *)pack + pack->entries[i].offset;
 }
 
-u32 func_80071BC8(void *data, s16 i) {
+u32 getPackEntrySize(void *data, s16 i) {
     return ((Pack *)data)->entries[i].unk4;
 }
 
-s32 func_80071BE0(void *data, s16 i) {
+s32 getPackEntryUnused0(void *data, s16 i) {
     return ((Pack *)data)->entries[i].unk8;
 }
 
-s32 func_80071BF8(void *data, s16 i) {
+s32 getPackEntryUnused1(void *data, s16 i) {
     return ((Pack *)data)->entries[i].unkC;
 }
 
 extern s16 D_800B64AC;
 
-s32 func_80071C10(void) {
+s32 initCdAudio(void) {
     u8 param[16];
 
     param[0] = 5;
@@ -87,20 +87,20 @@ s32 func_80071C10(void) {
 
 extern volatile s16 D_800B5DA4;
 
-void func_80071C58(void) {
+void cdReadDone(void) {
     D_800B5DA4 = 20;
 }
 
 extern char D_80086FA0[];
 
-void func_80071C6C(void) {
+void reloadLoader(void) {
     printf(D_80086FA0);
     ResetGraph(3);
     PadStop();
     StopPAD();
     ResetCallback();
     func_8007B120();
-    func_80072E08();
+    flushICache();
     func_80078304(1);
 }
 
@@ -112,15 +112,15 @@ extern volatile s16 D_800B5FBC;
 extern void *D_800B6174;
 extern Entry18 *D_800B6584;
 
-void func_80071C6C(void);
+void reloadLoader(void);
 
 extern char D_80086FC4[];
 extern char D_80086FD8[];
 extern char D_80086FEC[];
 
-void func_80071C58(void);
+void cdReadDone(void);
 
-void func_80071CCC(void) {
+void loadFileTask(void) {
     u8 unused[8];
     u8 result[8];
     s16 status;
@@ -133,7 +133,7 @@ void func_80071CCC(void) {
             D_800B639C = 601;
         } else if (status == 2) {
             ResetCallback();
-            CdReadCallback(func_80071C58);
+            CdReadCallback(cdReadDone);
             CdRead(((u32)D_800B5A40[D_800B5FBC].unk4 + 0x7FF) >> 11, D_800B6174, 0x80);
             D_800B6524 = 0;
         }
@@ -141,7 +141,7 @@ void func_80071CCC(void) {
     if (D_800B5DA4 != 0) {
         D_800B5DA4--;
         if (D_800B5DA4 == 0) {
-            func_80072E08();
+            flushICache();
             D_800B5DCC = 0;
             D_800B604C->func = D_800B657C;
             return;
@@ -151,7 +151,7 @@ void func_80071CCC(void) {
         printf(D_80086FEC);
         D_800B65F4++;
         if (D_800B65F4 >= 4) {
-            func_80071C6C();
+            reloadLoader();
         }
         D_800B639C = 0;
         D_800B5DA4 = 0;
@@ -188,7 +188,7 @@ s16 track;
     D_800B5FBC = track;
     D_800B6174 = buf;
     if (D_800B5A40[track].unk4 == 0) {
-        func_80071C6C();
+        reloadLoader();
     }
     D_800B6584 = &D_800B5A40[track];
     CdControl(0x15, (unsigned char *)&D_800B5A40[track], 0);
@@ -222,7 +222,7 @@ extern struct Task *D_800B623C;
 extern s32 D_800B5D9C;
 extern s32 D_800B84F4;
 
-void func_80072040(void) {
+void initTasks(void) {
     s32 left;
     u8 *p;
     s16 i;
@@ -501,7 +501,7 @@ INCLUDE_DATA("asm/dh3/nonmatchings/engine/system", D_80096174);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/engine/system", D_800971D4);
 
-void func_80072A40(s16 mask) {
+void removeTasksByFlags(s16 mask) {
     struct Task *cur = D_800B604C;
 
     GET_RA(D_800B65EC); // caller address store, see GET_RA in common.h
@@ -569,7 +569,7 @@ void func_80072C70(struct Task *task) {
     D_800B604C = saved;
 }
 
-extern void func_80072040(void);
+extern void initTasks(void);
 extern void func_80073138(void);
 
 extern s16 D_800B5F3C;
@@ -579,7 +579,7 @@ extern u16 D_800B5F14;
 extern struct Task *D_800B6214;
 
 void func_80072D08(void) {
-    func_80072040();
+    initTasks();
     D_800B5F3C = 0;
     D_800B5E3C = 0;
     D_800B604C->func = func_80073138;
@@ -592,7 +592,7 @@ void func_80072D08(void) {
     }
 }
 
-void func_80072DC8(struct Task *task) {
+void runTask(struct Task *task) {
     struct Task *saved = D_800B604C;
 
     D_800B604C = task;
@@ -600,7 +600,7 @@ void func_80072DC8(struct Task *task) {
     D_800B604C = saved;
 }
 
-void func_80072E08(void) {
+void flushICache(void) {
     DrawSync(0);
     func_8007F2B4();
     FlushCache();
@@ -619,7 +619,7 @@ void func_80072E78(void) {
 
     CdControlB(8, NULL, NULL);
     PadStop();
-    func_80072E08();
+    flushICache();
     D_800B629C = 0;
     D_800B60F4 = 0;
     D_800B5E14 = 0;
@@ -667,7 +667,7 @@ void func_80072F8C(void) {
     D_800B62FC = 0;
     D_800B658C = 0;
     ResetCallback();
-    func_80072E08();
+    flushICache();
     D_800B629C = 0;
     D_800B60F4 = 0;
     D_800B5E14 = 0;
@@ -675,7 +675,7 @@ void func_80072F8C(void) {
     D_800B6314 = 0;
     CdInit();
     CdSetDebug(0);
-    func_80071C10();
+    initCdAudio();
     SetGraphDebug(0);
     DrawSync(0);
     VSync(0);
@@ -698,8 +698,8 @@ void func_80072F8C(void) {
     rect.w = 0x3FF;
     rect.h = 0x100;
     ClearImage(&rect, 0, 0, 0);
-    func_800754D4((Unk800754D4 *)D_8009B5BC, 0);
-    func_800757C4();
+    initLetterMesh((Unk800754D4 *)D_8009B5BC, 0);
+    initFont();
     D_800B5D0C = 0;
     VSync(0);
     SetDispMask(1);
@@ -765,7 +765,7 @@ void func_80073158(void) {
     ClearOTagR(db->ot[1], 0xFA);
     D_800B62CC = db->ot[0];
     D_800B6334 = D_800B63AC = db->prim[0];
-    func_80072DC8((struct Task *)D_801F8100);
+    runTask((struct Task *)D_801F8100);
 }
 
 void func_80073348(void) {
@@ -794,7 +794,7 @@ void func_80073384(void) {
     s16 i;
 
     i = 0;
-    func_80072040();
+    initTasks();
     func_80072E78();
     D_800B5D4C = 0;
     VSync(0);
@@ -809,7 +809,7 @@ void func_80073384(void) {
     D_800B633C = 0;
     D_800B6634 = 0;
     D_800B5D8C = 0;
-    func_80075308();
+    initTitleTextures();
     DrawSync(0);
     VSync(0);
     LoadTPage(D_80096174, 0, 0, 0x280, 0, 0x100, 0x100);
@@ -826,7 +826,7 @@ void func_80073384(void) {
     D_800B64DC = 0;
     D_800B636C = 0x140;
     D_800B645C = 0x100;
-    func_80073D98(func_80075270, 4);
+    func_80073D98(logoInitTask, 4);
     func_80073158();
     D_800B604C->func = func_80073714;
 }
@@ -1289,7 +1289,7 @@ s16 func_80074910(s32 range) {
     return (s16)(r % (s16)range);
 }
 
-MATRIX *func_800749C0(SVECTOR *rot, MATRIX *m) {
+MATRIX *setViewRotation3(SVECTOR *rot, MATRIX *m) {
     u16 ax, ay, az;
     s16 cx, sx, cy, sy, cz, sz;
     s32 sxsy, sxcy;
@@ -1317,10 +1317,10 @@ MATRIX *func_800749C0(SVECTOR *rot, MATRIX *m) {
     return m;
 }
 
-void func_80074BF0(SVECTOR *rot, SVECTOR *v, SVECTOR *base, SVECTOR *out) {
+void transformPointView(SVECTOR *rot, SVECTOR *v, SVECTOR *base, SVECTOR *out) {
     VECTOR tmp;
 
-    func_800749C0(rot, &D_801FA428);
+    setViewRotation3(rot, &D_801FA428);
     ApplyMatrix(&D_801FA428, v, &tmp);
     out->vx = base->vx + tmp.vx;
     out->vy = base->vy + tmp.vy;
