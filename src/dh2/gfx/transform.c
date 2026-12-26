@@ -93,16 +93,16 @@ void func_80024AF8(s32 *src, u32 size) {
 void lookAtAngles(Unk8002A35C *from, Unk8002A35C *to, Unk8002A35C *out) {
     Unk8002A35C d;
 
-    out->y = -func_80025254(from, to);
-    d.z = func_80077398(from, to);
+    out->y = -angleXZ(from, to);
+    d.z = distanceXZ(from, to);
     d.x = to->y - from->y;
-    out->x = func_80025254(&D_800B67D0, &d) - 0x800;
+    out->x = angleXZ(&D_800B67D0, &d) - 0x800;
     out->z = 0;
 }
 
 extern VECTOR D_801F7848;
 
-void func_80024C0C(VECTOR *from, VECTOR *to, SVECTOR *rot) {
+void lookAtAngles32(VECTOR *from, VECTOR *to, SVECTOR *rot) {
     rot->vy = -angleXZ32(from, to);
     D_801F7848.vx = to->vy - from->vy;
     D_801F7848.vz = distanceXZ32(from, to);
@@ -228,7 +228,7 @@ void func_800251C0(SVECTOR *rot, SVECTOR *v, SVECTOR *base, SVECTOR *out) {
 
 extern s16 D_8009F164[];
 
-s32 func_80025254(Unk8002A35C *a, Unk8002A35C *b) {
+s32 angleXZ(Unk8002A35C *a, Unk8002A35C *b) {
     s32 dx = a->x - b->x;
     s32 dz = a->z - b->z;
     s32 adx = func_80025B40(dx);
@@ -450,7 +450,7 @@ s32 func_80025B40(s32 x) {
     return x;
 }
 
-s32 func_80025B58(VECTOR *p, VECTOR *a, VECTOR *b) {
+s32 projectOnSegment(VECTOR *p, VECTOR *a, VECTOR *b) {
     s32 dot;
     s32 len;
 
@@ -488,14 +488,14 @@ s32 func_80025C30(VECTOR *a, VECTOR *b, VECTOR *p) {
 }
 
 void lerpVec3(s16 *a, s16 *b, s16 t, s16 *out) {
-    out[0] = func_80072734(a[0], b[0], t);
-    out[1] = func_80072734(a[1], b[1], t);
-    out[2] = func_80072734(a[2], b[2], t);
+    out[0] = lerp12(a[0], b[0], t);
+    out[1] = lerp12(a[1], b[1], t);
+    out[2] = lerp12(a[2], b[2], t);
 }
 
 void lerpUv(u8 *a, u8 *b, s16 t, u8 *out) {
-    out[0] = func_80072734(a[0], b[0], t);
-    out[1] = func_80072734(a[1], b[1], t);
+    out[0] = lerp12(a[0], b[0], t);
+    out[1] = lerp12(a[1], b[1], t);
 }
 
 extern u8 D_801F635C[];
@@ -532,7 +532,7 @@ extern s16 D_800935AC[];
 extern s16 D_800935BC[];
 extern unsigned short D_801F9DCC[];
 extern s16 D_800B7348;
-void func_800269D8(unsigned short *src, s16 t, u8 r, u8 g, u8 b, s16 flag);
+void tintPalette(unsigned short *src, s16 t, u8 r, u8 g, u8 b, s16 flag);
 
 void func_80025EC4(void) {
     Unk80025EC4 *d = (Unk80025EC4 *)D_800B6DE0->vals;
@@ -565,9 +565,9 @@ void func_80025EC4(void) {
             flag = 0;
             for (x = 16; x < 0x90; x += 16) {
                 if (fade[j] < 0) {
-                    func_800269D8(data, -fade[j], 0xFF, 0xFF, 0xFF, flag);
+                    tintPalette(data, -fade[j], 0xFF, 0xFF, 0xFF, flag);
                 } else {
-                    func_800269D8(data, fade[j], D_800B63B4, D_800B63B6, D_800B63B8, flag);
+                    tintPalette(data, fade[j], D_800B63B4, D_800B63B6, D_800B63B8, flag);
                 }
                 r.x = x0 + x;
                 r.y = y = y0 + d->row;
@@ -793,7 +793,7 @@ u8 func_80026988(u8 c, s16 k) {
 
 void func_800267F0(unsigned short *src, s16 t);
 
-void func_800269D8(unsigned short *src, s16 t, u8 r, u8 g, u8 b, s16 flag) {
+void tintPalette(unsigned short *src, s16 t, u8 r, u8 g, u8 b, s16 flag) {
     unsigned short *dst;
     u8 col[3];
     unsigned short i;
@@ -825,9 +825,9 @@ void func_800269D8(unsigned short *src, s16 t, u8 r, u8 g, u8 b, s16 flag) {
             col[1] = ((*src >> 5) & 0x1F) << 3;
             col[2] = ((*src >> 10) & 0x1F) << 3;
             src++;
-            col[0] = func_80072734(col[0], 0, t);
-            col[1] = func_80072734(col[1], 0, t);
-            col[2] = func_80072734(col[2], 0, t);
+            col[0] = lerp12(col[0], 0, t);
+            col[1] = lerp12(col[1], 0, t);
+            col[2] = lerp12(col[2], 0, t);
         }
         *dst++ = stp | (((col[0] >> 3) + ((col[1] >> 3) << 5) + ((col[2] >> 3) << 10)) & 0x7FFF);
     }
@@ -889,6 +889,6 @@ void func_80026BB8(void) {
         (*page)--;
     }
     if (!(D_8009B468[4] & *(volatile s32 *)&D_800B6FB4)) {
-        func_8007345C();
+        removeCurrentTask();
     }
 }

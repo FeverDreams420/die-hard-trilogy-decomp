@@ -10,14 +10,14 @@
 void transformPointYZX(SVECTOR *rot, SVECTOR *v, SVECTOR *base, SVECTOR *out);
 void func_80024914(SVECTOR *a, SVECTOR *b, SVECTOR *c, SVECTOR *out);
 void lookAtAngles(Unk8002A35C *from, Unk8002A35C *to, Unk8002A35C *out);
-void func_80024C0C(VECTOR *from, VECTOR *to, SVECTOR *rot);
+void lookAtAngles32(VECTOR *from, VECTOR *to, SVECTOR *rot);
 void func_80024C98(MATRIX *m);
 s32 func_80024F08(s32 a, s32 b, s32 t);
 s32 func_80024F4C(s32 base, s32 size);
 s32 func_80024F60(s32 size);
 void transformPoint(SVECTOR *rot, SVECTOR *v, SVECTOR *base, SVECTOR *out);
 void transformPointZYX(SVECTOR *rot, SVECTOR *v, SVECTOR *base, SVECTOR *out);
-s32 func_80025254(Unk8002A35C *a, Unk8002A35C *b);
+s32 angleXZ(Unk8002A35C *a, Unk8002A35C *b);
 s32 angleXZ32(VECTOR *a, VECTOR *b);
 s32 stepTowards(s32 value, s32 target, s32 step);
 s32 func_800255BC(s32 value, s32 target, s32 step);

@@ -28,7 +28,7 @@ void func_8006684C();
 void func_800669A0(s16 v);
 void func_80066B70(Unk8015EB3C *arg0, s32 arg1);
 void setCdVolume(s32 vol, s32 pan);
-void func_80066F18(void);
+void initSound(void);
 s32 func_8006704C();
 void func_80067138(void);
 void func_80067194(void);

@@ -126,9 +126,9 @@ void func_8005D82C(prim, x, y, pos, scale, c0, c1, otz)
         i = 3;
         do {
             t = i * 0x555;
-            D_800B74E8[i].r = func_80072734(c0[0], c1[0], t);
-            D_800B74E8[i].g = func_80072734(c0[1], c1[1], t);
-            D_800B74E8[i].b = func_80072734(c0[2], c1[2], t);
+            D_800B74E8[i].r = lerp12(c0[0], c1[0], t);
+            D_800B74E8[i].g = lerp12(c0[1], c1[1], t);
+            D_800B74E8[i].b = lerp12(c0[2], c1[2], t);
         } while (i--);
         if (((Unk800B61FC *)D_800B61FC)[k].unk0 == -1) {
             k = 0;

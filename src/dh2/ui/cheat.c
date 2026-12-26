@@ -44,7 +44,7 @@ typedef struct {
 
 extern Unk800974B4 D_800974B4[];
 
-s32 func_8006B040(void) {
+s32 readCheatKeys(void) {
     s16 pad = D_800B6FE8[0];
     s16 hit = 0;
     s16 i, j, k;

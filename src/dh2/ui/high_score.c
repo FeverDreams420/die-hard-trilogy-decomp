@@ -25,7 +25,7 @@
 #include "dh2/ui/results.h"
 #include "dh2/ui/text.h"
 
-extern Unk8003BA6C_Task *func_8007307C(void (*fn)(), s16 flags, s16 size);
+extern Unk8003BA6C_Task *createTask(void (*fn)(), s16 flags, s16 size);
 
 extern s16 D_800B7418;
 extern s16 D_800B741C;
@@ -59,9 +59,9 @@ typedef struct {
 
 extern s16 D_800B7108;
 
-extern void func_800676BC();
+extern void drawHeldLetter();
 
-void func_80067298(void) {
+void letterFallTask(void) {
     Unk80067298 *p = (Unk80067298 *)D_800B6DE0->vals;
     s16 r = getSpotBrightness(&p->pos);
     Unk80067298_Owner *o;
@@ -78,8 +78,8 @@ void func_80067298(void) {
         v.vy += p->unk40;
         SetRotMatrix(&D_80169F78);
         SetTransMatrix(&D_80169F78);
-        func_80035A18(&v, &p->rot, r, 0, p);
-        func_800676BC(&v, p->unk3E + 0x41, -0x200, D_800B7108, 0);
+        drawCharacter(&v, &p->rot, r, 0, p);
+        drawHeldLetter(&v, p->unk3E + 0x41, -0x200, D_800B7108, 0);
         p->unk40 += p->unk3C;
         p->unk3C -= 8;
         if (p->unk40 >= 0) {
@@ -88,21 +88,21 @@ void func_80067298(void) {
         func_80065430(0x4A);
         o->unk266[p->unk3E] = 0;
     }
-    func_8007345C();
+    removeCurrentTask();
 }
 
 extern SVECTOR D_800B63D4;
 
-void func_800673DC(s32 a, s16 b) {
-    struct Task *t = func_80072F2C(func_80067298, 0x48);
+void createFallingLetter(s32 a, s16 b) {
+    struct Task *t = func_80072F2C(letterFallTask, 0x48);
     s16 n;
 
     n = a;
     if (t != NULL) {
         Unk80067298 *d = (Unk80067298 *)t->vals;
 
-        func_80035384(d);
-        func_80035448(d, 0x19, 0, 0x52, 8);
+        initAnim(d);
+        setAnim(d, 0x19, 0, 0x52, 8);
         func_80034FD8(d, (s16)a);
         d->unk46 = b;
         d->unk3C = -0x30;
@@ -128,13 +128,13 @@ typedef struct {
     s16 unk44;
 } Unk800674E8;
 
-void func_800674E8(void) {
+void letterLeaveTask(void) {
     Unk800674E8 *p = (Unk800674E8 *)D_800B6DE0->vals;
     SVECTOR v;
 
     p->unk42 -= 0x20;
     if (p->unk42 < -0x1068) {
-        func_8007345C();
+        removeCurrentTask();
         return;
     }
     D_800B72E8.vz = p->unk42;
@@ -148,9 +148,9 @@ void func_800674E8(void) {
     SetTransMatrix(&D_80169F78);
     D_800B73F8.vy += 0x800;
     func_80034FD8(p, p->unk3E);
-    func_80035A18(&v, &D_800B73F8, 0xFFF, 0, p);
-    func_800676BC(&v, p->unk3E + 0x41, 0x400, D_800B7108, -1);
-    func_8003580C(p);
+    drawCharacter(&v, &D_800B73F8, 0xFFF, 0, p);
+    drawHeldLetter(&v, p->unk3E + 0x41, 0x400, D_800B7108, -1);
+    advanceAnim(p);
 }
 
 typedef struct {
@@ -161,16 +161,16 @@ typedef struct {
     s16 unk44;
 } Unk8006762C;
 
-void func_800674E8(void);
+void letterLeaveTask(void);
 
-void func_8006762C(s16 a, s16 b, s16 c) {
-    struct Task *t = func_80072F2C(func_800674E8, 0x48);
+void createLeavingLetter(s16 a, s16 b, s16 c) {
+    struct Task *t = func_80072F2C(letterLeaveTask, 0x48);
     Unk8006762C *d;
 
     if (t != NULL) {
         d = (Unk8006762C *)t->vals;
-        func_80035384(d);
-        func_80035448(d, 7, 0, 0x52, 8);
+        initAnim(d);
+        setAnim(d, 7, 0, 0x52, 8);
         d->unk42 = b;
         d->unk44 = c;
         d->unk3E = a - 0x41;
@@ -197,7 +197,7 @@ extern u8 D_800B6720[];
 extern u8 D_800B6724[];
 extern s32 D_8009B48C[];
 
-void func_800676BC(pos, arg1, arg2, arg3, arg4)
+void drawHeldLetter(pos, arg1, arg2, arg3, arg4)
     SVECTOR *pos;
     s16 arg1;
     s32 arg2;
@@ -229,7 +229,7 @@ void func_800676BC(pos, arg1, arg2, arg3, arg4)
     D_800B72C0.vy = c.vy - D_800B6E00.vy;
     D_800B72C0.vz = c.vz - D_800B6E00.vz;
     ApplyMatrix(&D_80169F78, &D_800B72C0, &D_801C9980);
-    func_80024C0C(&a, &b, &ang);
+    lookAtAngles32(&a, &b, &ang);
     ang.vy = 0xC00 - ang.vy;
     rotMatrixYZX(&ang, &D_801F9644);
     MulMatrix2(&D_80169F78, &D_801F9644);
@@ -243,13 +243,13 @@ void func_800676BC(pos, arg1, arg2, arg3, arg4)
     k = 7;
     do {
         if (arg4 != 0) {
-            grad[k][0] = func_80072734(D_800B6720[0], D_800B6724[0], k * 0x249);
-            grad[k][1] = func_80072734(D_800B6720[1], D_800B6724[1], k * 0x249);
-            grad[k][2] = func_80072734(D_800B6720[2], D_800B6724[2], k * 0x249);
+            grad[k][0] = lerp12(D_800B6720[0], D_800B6724[0], k * 0x249);
+            grad[k][1] = lerp12(D_800B6720[1], D_800B6724[1], k * 0x249);
+            grad[k][2] = lerp12(D_800B6720[2], D_800B6724[2], k * 0x249);
         } else {
-            grad[k][0] = func_80072734(D_800B6718[0], D_800B671C[0], k * 0x249);
-            grad[k][1] = func_80072734(D_800B6718[1], D_800B671C[1], k * 0x249);
-            grad[k][2] = func_80072734(D_800B6718[2], D_800B671C[2], k * 0x249);
+            grad[k][0] = lerp12(D_800B6718[0], D_800B671C[0], k * 0x249);
+            grad[k][1] = lerp12(D_800B6718[1], D_800B671C[1], k * 0x249);
+            grad[k][2] = lerp12(D_800B6718[2], D_800B671C[2], k * 0x249);
         }
     } while (k-- != 0);
     z = RotTransPers((SVECTOR *)&D_800B67D0, (s32 *)&D_800B72E8, &D_800B6A90, &D_800B7198);
@@ -302,7 +302,7 @@ INCLUDE_SDATA("asm/dh2/nonmatchings/ui/high_score", D_800B6720);
 
 INCLUDE_SDATA("asm/dh2/nonmatchings/ui/high_score", D_800B6724);
 
-void func_80067CF8(u8 *col, s16 x, s16 y) {
+void getFloorColor(u8 *col, s16 x, s16 y) {
     s32 dx = (x - D_800B7418) / 6;
     s32 dy = (y - D_800B741C) / 6;
     s32 d = SquareRoot0(dx * dx + dy * dy);
@@ -329,7 +329,7 @@ typedef struct {
     u8 pad28[0x14];
 } TexWords;
 
-void func_80067E08(void) {
+void drawSpotlitFloor(void) {
     SVECTOR v[4];
     POLY_GT4 *p;
     POLY_GT4 *q;
@@ -367,10 +367,10 @@ void func_80067E08(void) {
             RotTransPers4(&v[0], &v[1], &v[2], &v[3], (s32 *)&p->x0, (s32 *)&p->x1, (s32 *)&p->x2, (s32 *)&p->x3, &D_800B6A90, &D_800B7198);
             SetPolyGT4(p);
             SetShadeTex(p, 0);
-            func_80067CF8(&p->r0, v[0].vx, v[0].vz);
-            func_80067CF8(&p->r1, v[1].vx, v[1].vz);
-            func_80067CF8(&p->r2, v[2].vx, v[2].vz);
-            func_80067CF8(&p->r3, v[3].vx, v[3].vz);
+            getFloorColor(&p->r0, v[0].vx, v[0].vz);
+            getFloorColor(&p->r1, v[1].vx, v[1].vz);
+            getFloorColor(&p->r2, v[2].vx, v[2].vz);
+            getFloorColor(&p->r3, v[3].vx, v[3].vz);
             *(s32 *)&q->u0 = ((TexWords *)D_8015EB78)[52].uv0;
             *(s32 *)&q->u1 = ((TexWords *)D_8015EB78)[52].uv5;
             *(u16 *)&q->u2 = ((TexWords *)D_8015EB78)[52].uv2;
@@ -410,7 +410,7 @@ typedef struct {
     s16 unk2BC;
 } Unk80068104;
 
-void func_80068104(void) {
+void drawPickedLetters(void) {
     Unk80068104 *v = (Unk80068104 *)D_800B6DE0->vals;
     SVECTOR rot;
     SVECTOR p1;
@@ -434,7 +434,7 @@ void func_80068104(void) {
     if (dist < 0xC00) {
         dist = 0xC00;
     }
-    func_80035A18(&D_800B72E8, &D_800B73F8, dist, 0, &v->anim0);
+    drawCharacter(&D_800B72E8, &D_800B73F8, dist, 0, &v->anim0);
     off.vz = -0x708;
     if (v->unk2BC > 0x10C0) {
         fade = 0x1000 - (v->unk2B6 - 0x10C0) * 8;
@@ -460,21 +460,21 @@ void func_80068104(void) {
         if (v->mode == 2) {
             D_800B73F8.vy = rot.vy + 0x800;
         } else {
-            D_800B73F8.vy = func_80025254((Unk8002A35C *)&p1, (Unk8002A35C *)&p2);
+            D_800B73F8.vy = angleXZ((Unk8002A35C *)&p1, (Unk8002A35C *)&p2);
         }
-        if (func_80077398((Unk8002A35C *)&p1, (Unk8002A35C *)&p2) > 10) {
-            changeAnim((Anim *)&v->anim[i], 14, randomAnimTime(14), (s16)func_800754C8(0x14) + 0x52, 8);
+        if (distanceXZ((Unk8002A35C *)&p1, (Unk8002A35C *)&p2) > 10) {
+            changeAnim((Anim *)&v->anim[i], 14, randomAnimTime(14), (s16)randRange(0x14) + 0x52, 8);
         } else {
             D_800B73F8.vy = rot.vy + 0x800;
-            func_80035448(&v->anim[i], 0x19, 0, 0, 8);
+            setAnim(&v->anim[i], 0x19, 0, 0, 8);
         }
         a = &v->anim[i];
-        func_8003580C((Anim *)a);
+        advanceAnim((Anim *)a);
         D_800B73F8.vy = v->unk2A2[i] = func_800255BC(v->unk2A2[i], D_800B73F8.vy, 0xA0);
         dist = fade;
         func_80034FD8(a, v->unk29A[i] - 0x41);
-        func_80035A18(&p2, &D_800B73F8, dist, 0, a);
-        func_800676BC(&p2, v->unk29A[i], 0x400, D_800B7108, -1);
+        drawCharacter(&p2, &D_800B73F8, dist, 0, a);
+        drawHeldLetter(&p2, v->unk29A[i], 0x400, D_800B7108, -1);
     }
 }
 
@@ -497,7 +497,7 @@ extern s32 D_800B6744;
 extern s32 D_800B6748;
 extern s32 D_800B674C;
 
-void func_8006851C(s16 y, s16 unused) {
+void setOrbitCamera(s16 y, s16 unused) {
     s16 vy = D_800B673C;
     s16 vz = D_800B6738;
 
@@ -514,7 +514,7 @@ void func_8006851C(s16 y, s16 unused) {
     SetFogNear(0x7D00, 0x100);
     func_800862A0(0x100);
     D_800B71C0 = 0x100;
-    func_8002069C();
+    updateViewMatrix();
 }
 
 void func_8006861C(s16 y, s16 unused) {
@@ -534,7 +534,7 @@ void func_8006861C(s16 y, s16 unused) {
     SetFogNear(0x7D00, 0x100);
     func_800862A0(0x100);
     D_800B71C0 = 0x100;
-    func_8002069C();
+    updateViewMatrix();
 }
 
 typedef struct {
@@ -597,12 +597,12 @@ extern struct Task *volatile D_801F758C;
 extern s16 D_800B6DC8;
 extern s16 D_800B6A74;
 extern s16 D_8009748C[];
-void func_8006A474(void);
-void func_800673DC(s32 a, s16 b);
+void highScoreInitTask(void);
+void createFallingLetter(s32 a, s16 b);
 s16 func_8006DE18(void);
 s16 insertScore(ScoreTable *t, u32 score, char *name);
 
-void func_8006871C(void) {
+void nameEntryTask(void) {
     SVECTOR rot;
     SVECTOR pos = D_800B6750;
     SVECTOR v;
@@ -625,7 +625,7 @@ void func_8006871C(void) {
     selAngle = 0;
     sel = -1;
     if (d->unk2F6 == 0 && (D_800B6B70 == 4 || D_800B6B70 == 2)) {
-        func_80076478(0x100, 0xD2, func_80078980(D_80093694), 0x400, 0x200, D_800B63E8, D_800B63E0);
+        drawText(0x100, 0xD2, func_80078980(D_80093694), 0x400, 0x200, D_800B63E8, D_800B63E0);
     }
     if (((volatile s32 *)&D_800B6D60)[D_800B6DC8] != 0) {
         d->unk2F6 = -1;
@@ -636,7 +636,7 @@ void func_8006871C(void) {
         if (D_800B6DE0->func == D_800B7350) {
             TRAP();
         } else {
-            D_800B6DE0->func = func_8006A474;
+            D_800B6DE0->func = highScoreInitTask;
         }
         return;
     }
@@ -655,13 +655,13 @@ void func_8006871C(void) {
             if (D_800B6DE0->func == D_800B7350) {
                 TRAP();
             } else {
-                D_800B6DE0->func = func_8006A474;
+                D_800B6DE0->func = highScoreInitTask;
             }
             return;
         } else if (d->state == 0) {
             d->pickedRadius = -0x12C0;
             d->state = 2;
-            func_80035448(&d->letterAnim.anim, 7, randomAnimTime(7), 0x52, 8);
+            setAnim(&d->letterAnim.anim, 7, randomAnimTime(7), 0x52, 8);
             func_80065D58(1);
             if (d->length != 0) {
                 d->name[d->length] = '\0';
@@ -672,11 +672,11 @@ void func_8006871C(void) {
         }
     }
     if (d->state == 1) {
-        func_80076478(0x100, 0x78, func_80078980(D_800938FC), 0xBB8, 0x708, D_800B63E0, D_800B63E8);
+        drawText(0x100, 0x78, func_80078980(D_800938FC), 0xBB8, 0x708, D_800B63E0, D_800B63E8);
         if (d->introTimer-- < 0) {
             d->state = 0;
-            func_80035448(&d->letterAnim.anim, 0x19, 0, 0, 8);
-            func_80035448(&d->letterAnim.anim, 0x43, 0, 0, 8);
+            setAnim(&d->letterAnim.anim, 0x19, 0, 0, 8);
+            setAnim(&d->letterAnim.anim, 0x43, 0, 0, 8);
         }
     } else if (d->state == 2) {
         d->wheelRadius += 0x20;
@@ -685,14 +685,14 @@ void func_8006871C(void) {
             if (D_800B6DE0->func == D_800B7350) {
                 TRAP();
             } else {
-                D_800B6DE0->func = func_8006A474;
+                D_800B6DE0->func = highScoreInitTask;
             }
         }
     } else {
-        func_80076478(0x100, 0x1E, func_80078980(D_80093A04), 0xBB8, 0x400, D_800B63E0, D_800B63E8);
-        func_80076EF4(0x100, 0x3C, d->timer / 90, 0x800, 0x400, D_800B63E8, D_800B63F0);
+        drawText(0x100, 0x1E, func_80078980(D_80093A04), 0xBB8, 0x400, D_800B63E0, D_800B63E8);
+        drawNumber(0x100, 0x3C, d->timer / 90, 0x800, 0x400, D_800B63E8, D_800B63F0);
     }
-    func_8003580C(&d->letterAnim.anim);
+    advanceAnim(&d->letterAnim.anim);
     rot.vx = 0;
     rot.vz = 0;
     D_800B639E = 2;
@@ -702,8 +702,8 @@ void func_8006871C(void) {
         } else {
             d->turnSpeed = stepTowards(d->turnSpeed, 0x20, 4);
         }
-        func_8003580C(&d->playerAnim.anim);
-        func_8003580C(&d->anim2.anim);
+        advanceAnim(&d->playerAnim.anim);
+        advanceAnim(&d->anim2.anim);
         d->playerAngle += d->turnSpeed;
         d->playerTurn = func_800255BC(d->playerTurn, 0xD90, 0x80);
         changeAnim(&d->playerAnim.anim, 0xE, 0, 0x52, 8);
@@ -714,8 +714,8 @@ void func_8006871C(void) {
             d->turnSpeed = stepTowards(d->turnSpeed, -0x20, 4);
         }
         d->playerAngle += d->turnSpeed;
-        func_8003580C(&d->playerAnim.anim);
-        func_8003580C(&d->anim2.anim);
+        advanceAnim(&d->playerAnim.anim);
+        advanceAnim(&d->anim2.anim);
         d->playerTurn = func_800255BC(d->playerTurn, 0x270, 0x80);
         changeAnim(&d->playerAnim.anim, 0xE, 0, 0x52, 8);
     } else {
@@ -723,7 +723,7 @@ void func_8006871C(void) {
         d->playerAngle += d->turnSpeed;
         d->playerTurn = func_800255BC(d->playerTurn, -0x80, 0x80);
         changeAnim(&d->playerAnim.anim, 0xC, 0, 0, 8);
-        func_8003580C(&d->playerAnim.anim);
+        advanceAnim(&d->playerAnim.anim);
     }
     d->camHeight = stepTowards(d->camHeight, d->camHeightTarget + (s16)(abs(d->turnSpeed) * 50), 0x40);
     if (D_8009B464 & ((volatile s32 *)&D_800B6D60)[D_800B6DC8]) {
@@ -744,8 +744,8 @@ void func_8006871C(void) {
     }
     func_8006861C(d->camAngle, d->camHeight);
     D_800B7108 = RotTransPers(&D_800B63D4, (s32 *)&v, &D_800B6A90, &D_800B7198);
-    func_80067E08();
-    func_80068104();
+    drawSpotlitFloor();
+    drawPickedLetters();
     pos.vz = d->wheelRadius;
     pos.vy = 0;
     if (d->wheelRadius > 0x10C0) {
@@ -770,7 +770,7 @@ void func_8006871C(void) {
                 d->letterAnim.anim.time = d->letterTime[i];
             }
             func_80034FD8(&d->letterAnim.anim, i);
-            func_80035A18(&v, &rot, z, 0, &d->letterAnim.anim);
+            drawCharacter(&v, &rot, z, 0, &d->letterAnim.anim);
             if (abs((s32)(((u16)rot.vy - (u16)d->playerAngle + 0x800) << 20) >> 20) < 0x4E) {
                 sel = i;
                 d->nodding[sel] = 0xFF;
@@ -779,7 +779,7 @@ void func_8006871C(void) {
                 selPos.vy = v.vy;
                 selPos.vz = v.vz;
             }
-            func_800676BC(&v, i + 0x41, d->letterScale[i], D_800B7108, sel == i);
+            drawHeldLetter(&v, i + 0x41, d->letterScale[i], D_800B7108, sel == i);
             if (d->nodding[i] != 0) {
                 if ((s16)(d->letterTime[i] = stepTowards(d->letterTime[i], (u32)getAnimEnd(d->letterAnim.anim.id) / 2, 0x300)) == (u32)getAnimEnd(d->letterAnim.anim.id) / 2) {
                     d->nodding[i] = 0;
@@ -792,7 +792,7 @@ void func_8006871C(void) {
     if ((D_8009B470 & D_800B6FE8[D_800B6DC8]) && d->state == 0 && sel != -1 && d->length != 8) {
         rot.vy = -sel * 157;
         transformPoint(&rot, &pos, &D_800B63D4, &v);
-        D_800B6A74 = (D_800B6A74 + (s16)func_800754C8(2) + 1) % 7;
+        D_800B6A74 = (D_800B6A74 + (s16)randRange(2) + 1) % 7;
         func_80065E44(D_800B6A74 + 0x43, &v);
         d->name[d->length] = sel + 'A';
         d->pickedFacing[d->length] = selAngle;
@@ -801,14 +801,14 @@ void func_8006871C(void) {
         d->letterTime[sel] = 0;
         d->picked[d->length].angle = selAngle + 0x800;
         d->picked[d->length].dist = -0x500;
-        func_800673DC(sel, 0);
+        createFallingLetter(sel, 0);
         d->length++;
     }
     if ((D_8009B46E & D_800B6FE8[D_800B6DC8]) || (D_8009B46C & D_800B6FE8[D_800B6DC8]) || (D_8009B472 & D_800B6FE8[D_800B6DC8])) {
         if (d->length != 0) {
             func_80065D58(D_8009748C[D_800B7430]);
             n = --d->length;
-            func_8006762C(d->name[n], d->picked[n].dist, d->picked[n].angle);
+            createLeavingLetter(d->name[n], d->picked[n].dist, d->picked[n].angle);
         }
     }
 }
@@ -842,9 +842,9 @@ void spotlightTask(void) {
     p->unk0 += p->unk4;
     p->unk2 += p->unk6;
     if (p->unkC-- < 0) {
-        p->unkC = func_800754C8(0x20);
-        p->unkA = func_800754C8(0x80) - 0x40;
-        p->unk8 = func_800754C8(0x834);
+        p->unkC = randRange(0x20);
+        p->unkA = randRange(0x80) - 0x40;
+        p->unk8 = randRange(0x834);
     }
     p->unk6 = stepTowards(p->unk6, p->unkA, 1);
     if (p->unk0 < p->unk8) {
@@ -866,14 +866,14 @@ typedef struct {
     s16 unkC;
 } Unk80069474;
 
-void func_80069474(void) {
+void spotlightInitTask(void) {
     Unk80069474 *p = (Unk80069474 *)D_800B6DE0->vals;
 
     p->unk0 = 0;
     p->unk8 = 0x500;
     p->unk4 = 0;
     p->unk6 = 0x20;
-    p->unkC = func_800754C8(0x20);
+    p->unkC = randRange(0x20);
     if (D_800B6DE0->func == D_800B7350) {
         TRAP();
     } else {
@@ -918,11 +918,11 @@ typedef struct {
 } Unk80069518;
 
 s16 insertScore(ScoreTable *t, u32 score, char *name);
-void func_800673DC(s32 a, s16 b);
-void func_8006871C(void);
-void func_8006A474(void);
+void createFallingLetter(s32 a, s16 b);
+void nameEntryTask(void);
+void highScoreInitTask(void);
 
-void func_80069518(void) {
+void nameEntryInitTask(void) {
     s16 i;
     Unk80069518 *p = (Unk80069518 *)D_800B6DE0->vals;
     u8 *t = &D_800B7370->maps[D_800B7370->unk1780][0xF0];
@@ -939,21 +939,21 @@ void func_80069518(void) {
     p->unk2F4 = 3600;
     p->unk2F6 = 0;
     D_801F7540[19] = D_800B6DE0;
-    func_8007307C(func_80069474, 3, 0xE);
-    func_80035384(&p->unk8);
+    createTask(spotlightInitTask, 3, 0xE);
+    initAnim(&p->unk8);
     func_80034FD8(&p->unk8, 1);
-    func_80035448((Anim *)&p->unk8, 0x19, 0, 0, 8);
-    func_80035448((Anim *)&p->unk8, 0x43, 0, 0, 8);
+    setAnim((Anim *)&p->unk8, 0x19, 0, 0, 8);
+    setAnim((Anim *)&p->unk8, 0x43, 0, 0, 8);
     i = 7;
     do {
-        func_80035384(&p->unk8C[i]);
+        initAnim(&p->unk8C[i]);
         func_80034FD8(&p->unk8C[i], 1);
-        func_80035448((Anim *)&p->unk8C[i], 0x19, 0, 0x52, 8);
-        func_80035448((Anim *)&p->unk8, 0x43, 0, 0, 8);
+        setAnim((Anim *)&p->unk8C[i], 0x19, 0, 0x52, 8);
+        setAnim((Anim *)&p->unk8, 0x43, 0, 0, 8);
     } while (i--);
-    func_80035384(&p->unk34);
+    initAnim(&p->unk34);
     func_80034FD8(&p->unk34, 0);
-    func_80035448((Anim *)&p->unk34, 7, randomAnimTime(7), 0x52, 8);
+    setAnim((Anim *)&p->unk34, 7, randomAnimTime(7), 0x52, 8);
     p->unk22E = -0x80;
     p->unk2BC = -0x708;
     p->unk2F2 = 0x5D0;
@@ -971,21 +971,21 @@ void func_80069518(void) {
             p->unk266[i] = 0xFF;
             p->unk2BE[i] = 0;
             p->unk280[i] = 0;
-            func_800673DC(i, i * 3);
+            createFallingLetter(i, i * 3);
         } while (i--);
         if (D_800B6DE0->func == D_800B7350) {
             TRAP();
         } else {
-            D_800B6DE0->func = func_8006871C;
+            D_800B6DE0->func = nameEntryTask;
         }
-        func_8006871C();
+        nameEntryTask();
     } else {
         if (D_800B6DE0->func == D_800B7350) {
             TRAP();
         } else {
-            D_800B6DE0->func = func_8006A474;
+            D_800B6DE0->func = highScoreInitTask;
         }
-        func_8006A474();
+        highScoreInitTask();
     }
 }
 
@@ -1027,7 +1027,7 @@ s16 insertScore(ScoreTable *t, u32 score, char *name) {
     return ret;
 }
 
-void func_800699F4(ScoreTable *t, s16 time) {
+void drawScores(ScoreTable *t, s16 time) {
     s16 *tbl;
     u8 top[3];
     u8 bottom[3];
@@ -1048,8 +1048,8 @@ void func_800699F4(ScoreTable *t, s16 time) {
     i = 0;
     prev = 0;
     rank = 1;
-    y0 = func_80072734(0x38, 0x10E, time);
-    h = (s16)func_80072734(0x400, 0x1FA0, time);
+    y0 = lerp12(0x38, 0x10E, time);
+    h = (s16)lerp12(0x400, 0x1FA0, time);
     cur = t->head;
     sy = (h * 0x800) >> 12;
     n = 0;
@@ -1068,15 +1068,15 @@ loop:
         y = y0 + ((h * i << 6) >> 12);
         e = &t->e[cur];
         if (prev != e->score) {
-            func_80076EF4(0x32, y, rank, 0xBB8, sy, top, bottom);
+            drawNumber(0x32, y, rank, 0xBB8, sy, top, bottom);
             prev = e->score;
             drawPaddedNumber(0x94, y, prev, 0x658, sy, top, bottom, 10);
             rank++;
         }
         if (cur == t->last && (D_800B6CC8 & 8)) {
-            func_80076478(0x160, y, e->name, 0xC00, sy, D_800B63E0, D_800B6394);
+            drawText(0x160, y, e->name, 0xC00, sy, D_800B63E0, D_800B6394);
         } else {
-            func_80076478(0x160, y, t->e[cur].name, 0xC00, sy2, top, bottom);
+            drawText(0x160, y, t->e[cur].name, 0xC00, sy2, top, bottom);
         }
         i++;
         cur = t->e[cur].next;
@@ -1107,7 +1107,7 @@ extern s32 D_800B6FB4;
 
 extern void createScoreWalker(void);
 
-void func_80069DC4(void) {
+void highScoreTask(void) {
     Unk80069DC4 *d = (Unk80069DC4 *)D_800B6DE0->vals;
     RECT unused = D_800B6760;
     ScoreTable *t = (ScoreTable *)&D_800B7370->maps[D_800B7370->unk1780][0xF0];
@@ -1138,7 +1138,7 @@ void func_80069DC4(void) {
         D_800B6B08 = 6;
         removeTasksByFlags(2);
         t->last = -1;
-        func_8007345C();
+        removeCurrentTask();
         return;
     }
     D_800B73C8 = 9;
@@ -1148,10 +1148,10 @@ void func_80069DC4(void) {
         d->unk12 = 2;
         d->unk10--;
     }
-    func_80076478(0x100, 0x18, func_80078980(D_800939F4), 0xBB8, 0x578, D_800B6400, D_800B63E8);
-    func_800699F4(t, d->unk4);
+    drawText(0x100, 0x18, func_80078980(D_800939F4), 0xBB8, 0x578, D_800B6400, D_800B63E8);
+    drawScores(t, d->unk4);
     d->unk4 = stepTowards(d->unk4, 0, 0x40);
-    func_8006851C(d->unk0, d->unk2);
+    setOrbitCamera(d->unk0, d->unk2);
     D_800B73C8 = 10;
     y = d->unk2;
     d->unk2 = y + d->unkC;
@@ -1174,14 +1174,14 @@ void func_80069DC4(void) {
         d->unk6 = d->unk2;
     }
     if (d->unkA-- < 0) {
-        d->unkA = func_800754C8(60) + 30;
-        d->unk6 = func_800754C8(3048) + 200;
+        d->unkA = randRange(60) + 30;
+        d->unk6 = randRange(3048) + 200;
         d->unkE = 0;
     }
     D_800B73C8 = 11;
-    func_80067E08();
+    drawSpotlitFloor();
     D_800B73C8 = 12;
-    func_80063A00();
+    drawSkipHelp();
     D_800B73C8 = 13;
 }
 
@@ -1204,8 +1204,8 @@ typedef struct {
     s16 unk1D8;
 } Unk8006A1CC;
 
-void func_8006A1CC(Unk8006A1CC *p) {
-    s16 r = func_800754C8(0x57);
+void nextWalkerAnim(Unk8006A1CC *p) {
+    s16 r = randRange(0x57);
 
     changeAnim(&p->anim, D_80096104[r].unk0, 0, 0x52, 0x10);
     func_8004FBEC((Unk8004FBEC *)p, D_80096104[r - 1].unk2);
@@ -1242,12 +1242,12 @@ typedef struct {
     s32 unk200;
 } Unk8006A268;
 
-void func_8006A268(Unk80061844 *obj) {
+void initScoreWalker(Unk80061844 *obj) {
     Unk8006A268 *p = (Unk8006A268 *)obj;
 
     D_800B72E8.vx = 0;
     D_800B72E8.vz = 0;
-    D_800B72E8.vy = func_800754C8(0x1000);
+    D_800B72E8.vy = randRange(0x1000);
     D_800B73F8.vx = 0;
     D_800B73F8.vz = 0xAF0;
     D_800B73F8.vy = 0;
@@ -1256,16 +1256,16 @@ void func_8006A268(Unk80061844 *obj) {
     p->rot.vz = 0;
     p->rot.vy = D_800B72E8.vy + 0x800;
     p->unk200 = 0;
-    func_80035384(&p->anim);
-    func_80035448(&p->anim, D_80096104[0].unk0, 0, 0x52, 0x10);
-    func_80034DF4(&p->anim, (s16)func_800754C8(20));
-    func_8006A1CC(p);
+    initAnim(&p->anim);
+    setAnim(&p->anim, D_80096104[0].unk0, 0, 0x52, 0x10);
+    setAnimLook(&p->anim, (s16)randRange(20));
+    nextWalkerAnim(p);
 }
 
-void func_8006A350(void) {
+void scoreWalkerTask(void) {
     Unk80054100 *p = (Unk80054100 *)D_800B6DE0->vals;
     s16 scale = 0x1000;
-    s16 d = func_80077398((Unk8002A35C *)p, (Unk8002A35C *)&D_800B63D4);
+    s16 d = distanceXZ((Unk8002A35C *)p, (Unk8002A35C *)&D_800B63D4);
 
     if (d > 0x9F0) {
         scale = 0x1000 - (d - 0x9F0) * 16;
@@ -1273,29 +1273,29 @@ void func_8006A350(void) {
             scale = 0;
         }
     }
-    func_80035A18(p, p->unk34, scale, 0, p->unk1A8);
+    drawCharacter(p, p->unk34, scale, 0, p->unk1A8);
     func_80053404(p);
-    if ((s16)func_8003580C(p->unk1A8)) {
-        func_8006A1CC(p);
+    if ((s16)advanceAnim(p->unk1A8)) {
+        nextWalkerAnim(p);
     }
     if (d > 0xAF1) {
-        func_8006A268(p);
+        initScoreWalker(p);
     }
 }
 
-extern void func_8006A268(Unk80061844 *obj);
-extern void func_8006A350(void);
+extern void initScoreWalker(Unk80061844 *obj);
+extern void scoreWalkerTask(void);
 
 void createScoreWalker(void) {
     Unk8003BA6C_Task *task;
 
-    task = func_8007307C(func_8006A350, 3, 0x2a0);
+    task = createTask(scoreWalkerTask, 3, 0x2a0);
     if (task != NULL) {
-        func_8006A268((Unk80061844 *)task->data);
+        initScoreWalker((Unk80061844 *)task->data);
     }
 }
 
-void func_80069DC4(void);
+void highScoreTask(void);
 
 typedef struct {
     s16 unk0;
@@ -1311,7 +1311,7 @@ typedef struct {
     s16 unk14;
 } Unk8006A474;
 
-void func_8006A474(void) {
+void highScoreInitTask(void) {
     Unk8006A474 *p = (Unk8006A474 *)D_800B6DE0->vals;
 
     D_800B73C8 = 7;
@@ -1329,9 +1329,9 @@ void func_8006A474(void) {
     if (D_800B6DE0->func == D_800B7350) {
         TRAP();
     } else {
-        D_800B6DE0->func = func_80069DC4;
+        D_800B6DE0->func = highScoreTask;
     }
-    func_80069DC4();
+    highScoreTask();
 }
 
 INCLUDE_DATA("asm/dh2/nonmatchings/ui/high_score", D_8009748C);

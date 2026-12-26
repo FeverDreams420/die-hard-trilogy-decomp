@@ -17,10 +17,10 @@ typedef struct {
 void func_8005D24C(s16 i) {
     Unk8005D2DC *d = (Unk8005D2DC *)D_800B6DE0->vals;
 
-    d->pts[i].vy = func_800754C8(240) + 50;
-    d->pts[i].vy = func_800754C8(160);
-    d->pts[i].vx = func_800754C8(0x800) - 0x400;
-    d->pts[i].vz = func_800754C8(0x800) - 0x400;
+    d->pts[i].vy = randRange(240) + 50;
+    d->pts[i].vy = randRange(160);
+    d->pts[i].vx = randRange(0x800) - 0x400;
+    d->pts[i].vz = randRange(0x800) - 0x400;
     normalizeVec(&d->pts[i]);
 }
 
@@ -56,7 +56,7 @@ void func_8005D2DC(void) {
     D_800B7140 = t;
     if (--d->unk108 < 0) {
         d->unk108 = 20;
-        func_8005D24C((s16)func_800754C8(0x20));
+        func_8005D24C((s16)randRange(0x20));
     }
 }
 

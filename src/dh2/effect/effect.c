@@ -82,7 +82,7 @@ void func_80032F7C(void) {
     s32 c;
 
     if ((u8 *)D_800B7140 - D_800B70A8 > 0xD61F) {
-        func_8007345C();
+        removeCurrentTask();
         return;
     }
     if (d->unkB6 < 900) {
@@ -134,7 +134,7 @@ void func_80032F7C(void) {
                 prim->x1 = sxy[0] + s;
                 prim->x2 = sxy[0] - s;
                 prim->x3 = sxy[0] + c;
-                glow = func_800754C8(0xBE8) + 0x1000;
+                glow = randRange(0xBE8) + 0x1000;
                 if ((i & 3) != 0 || i > n - 4) {
                     SetShadeTex(prim, 1);
                     tex = &((TexWords *)D_8015EB78)[7];
@@ -172,7 +172,7 @@ void func_80032F7C(void) {
     }
     PopMatrix();
     if (dead) {
-        func_8007345C();
+        removeCurrentTask();
     }
 }
 #endif
@@ -190,7 +190,7 @@ void func_80033518(SVECTOR *v) {
         return;
     }
     s = (Unk801F7548 *)D_801F7540[2]->vals;
-    t = func_8007307C(func_80032F7C, 0x10, 0xB8);
+    t = createTask(func_80032F7C, 0x10, 0xB8);
     if (t == NULL) {
         return;
     }
@@ -203,27 +203,27 @@ void func_80033518(SVECTOR *v) {
     p->z = v->vz;
     i = 11;
     do {
-        r = func_800754C8(0x1000);
-        p->unkA[i] = func_800754C8(0x40) + 0x40;
-        p->unk22[i] = func_80072734(0x2000, 0x3000, r);
-        p->unk9A[i] = func_80072734(3, 12, r);
-        p->unk52[i] = func_800754C8(0x1000);
-        p->unk6A[i] = func_800754C8(16) - 8;
-        p->unk3A[i] = func_80072734(0x40, 0xC0, r);
-        p->unk82[i] = func_80072734(0x40, 0x10, r);
+        r = randRange(0x1000);
+        p->unkA[i] = randRange(0x40) + 0x40;
+        p->unk22[i] = lerp12(0x2000, 0x3000, r);
+        p->unk9A[i] = lerp12(3, 12, r);
+        p->unk52[i] = randRange(0x1000);
+        p->unk6A[i] = randRange(16) - 8;
+        p->unk3A[i] = lerp12(0x40, 0xC0, r);
+        p->unk82[i] = lerp12(0x40, 0x10, r);
     } while (i--);
     p->unkB6 = 0x2BC;
     p->unk8 = 0xFF;
-    s->unk24E = func_800754C8(0x30) - 0x18;
-    s->unk250 = func_800754C8(0x30) - 0x18;
-    s->unk252 = func_800754C8(0x30) - 0x18;
+    s->unk24E = randRange(0x30) - 0x18;
+    s->unk250 = randRange(0x30) - 0x18;
+    s->unk252 = randRange(0x30) - 0x18;
 }
 
 void func_800336C0(void) {
     s16 i = 15;
 
     do {
-        D_800BD994[i] = func_800754C8(0xB4);
+        D_800BD994[i] = randRange(0xB4);
         D_80169F98[i] = 0;
     } while (i--);
 }
@@ -284,7 +284,7 @@ void func_800337B4(void) {
     dx = p->x - D_800B6E00.vx;
     dz = p->z - D_800B6E00.vz;
     if ((u8 *)prim - D_800B70A8 > 0xD6BF) {
-        func_8007345C();
+        removeCurrentTask();
         return;
     }
     PushMatrix();
@@ -298,7 +298,7 @@ void func_800337B4(void) {
     RotTrans((SVECTOR *)&D_800B67D0, &D_801F6C7C, &D_800B7198);
     if (D_801F6C7C.vz < 0x20) {
         PopMatrix();
-        func_8007345C();
+        removeCurrentTask();
         return;
     }
     i = 8;
@@ -362,21 +362,21 @@ void func_800337B4(void) {
     }
     D_800B7140 = prim;
     updateWobble(p->unk64, p->unk74);
-    z = (s16)func_800754C8(8);
+    z = (s16)randRange(8);
     if (p->unk86 != 0) {
         p->unk86--;
     } else if (p->unk54[z] == 0x80) {
         p->unk86 = 0x10;
         p->unk54[z] = 0;
-        p->v[z].vx = func_800754C8(0x40) - 0x20;
-        p->v[z].vy = func_800754C8(0x40) - 0x20;
-        p->v[z].vz = func_800754C8(0x40) - 0x20;
+        p->v[z].vx = randRange(0x40) - 0x20;
+        p->v[z].vy = randRange(0x40) - 0x20;
+        p->v[z].vz = randRange(0x40) - 0x20;
     }
     PopMatrix();
 }
 
 void func_80033D4C(Unk8002A35C *pos) {
-    struct Task *t = (struct Task *)func_8007307C(func_800337B4, 0x10, 0x8C);
+    struct Task *t = (struct Task *)createTask(func_800337B4, 0x10, 0x8C);
     Unk80033D4C *p;
     s16 i;
 
@@ -387,14 +387,14 @@ void func_80033D4C(Unk8002A35C *pos) {
         p->y = pos->y;
         p->z = pos->z;
         do {
-            p->unk64[i] = func_800754C8(0xB4);
+            p->unk64[i] = randRange(0xB4);
             p->unk74[i] = 0;
         } while (i--);
         i = 7;
         do {
             p->unk54[i] = 0x80;
-            p->v[i].vx = func_800754C8(0x40) - 0x20;
-            p->v[i].vz = func_800754C8(0x40) - 0x20;
+            p->v[i].vx = randRange(0x40) - 0x20;
+            p->v[i].vz = randRange(0x40) - 0x20;
             p->v[i].vy = i * 16;
         } while (i--);
         p->unk86 = 0;
@@ -434,7 +434,7 @@ void func_80033E54(void) {
     D_800B7140 = p + 1;
     s[0] = c;
     if (c < 0x20) {
-        func_8007345C();
+        removeCurrentTask();
     }
 }
 

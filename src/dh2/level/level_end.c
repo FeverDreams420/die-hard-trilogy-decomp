@@ -63,7 +63,7 @@ void func_80071F20(void) {
     stopCdAudio();
     func_80023754(10);
     DrawSync(0);
-    func_8001EB30();
+    closeVblankEvent();
     removeTasksByFlags(1);
     func_80073D10();
     func_80066474();
@@ -153,9 +153,9 @@ void func_800720E4(void) {
                 D_800B6DE0->func = func_80023DA0;
             }
         } else {
-            func_8001EA84();
+            openVblankEvent();
             func_80024124();
-            func_8001EA84();
+            openVblankEvent();
             func_8003D1F8(D_800B7260);
             func_8003DE20();
             if (D_800B6DE0->func == D_800B7350) {
@@ -177,7 +177,7 @@ void func_800720E4(void) {
             D_800B72A0 = 2;
             D_800B6AA0 = 2;
             D_800B6B08 = 6;
-            func_80072F2C(func_800645F8, 1000);
+            func_80072F2C(resultsInitTask, 1000);
             if (D_800B6DE0->func == D_800B7350) {
                 TRAP();
             } else {
@@ -200,7 +200,7 @@ void func_80072484(void) {
 
     func_800246A8(0x140);
     func_8002370C();
-    func_80076478(0xA0, 0x78, func_80078980(D_800939D8), 0x800, 0x400, D_800B63E8, D_800B63F0);
+    drawText(0xA0, 0x78, func_80078980(D_800939D8), 0x800, 0x400, D_800B63E8, D_800B63F0);
     if ((D_8009B47E & D_800B7258[0]) || (D_8009B470 & D_800B7258[0])) {
         D_800B6CB8 = 1;
     }
@@ -226,7 +226,7 @@ void func_800725EC(void) {
 
     func_800246A8(0x140);
     func_8002370C();
-    func_80076478(0xA0, 0x78, func_80078980(D_800939E4), 0x800, 0x400, D_800B63E8, D_800B63F0);
+    drawText(0xA0, 0x78, func_80078980(D_800939E4), 0x800, 0x400, D_800B63E8, D_800B63F0);
     if (D_800B72E0 == 0) {
         if (D_800B7088 != NULL && (s16)func_80071E20() == 0) {
             D_800B7430 = -1;

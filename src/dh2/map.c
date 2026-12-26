@@ -80,8 +80,8 @@ typedef struct {
 } CreditLine;
 
 /* s16 here, s32 in dh2.c: the calls differ. */
-s16 func_80072734(s16 a, s16 b, s32 t);
-extern s16 func_80076478(s32 x, s32 y, const char *text, s32 a3, s32 a4, u8 *c0, u8 *c1);
+s16 lerp12(s16 a, s16 b, s32 t);
+extern s16 drawText(s32 x, s32 y, const char *text, s32 a3, s32 a4, u8 *c0, u8 *c1);
 
 void func_8001E470(const CreditLine *lines, s16 t) {
     u8 c0[8];
@@ -108,9 +108,9 @@ void func_8001E470(const CreditLine *lines, s16 t) {
         f = D_800982E4[v & 0xFFC];
         f += 0x1000;
         f >>= 1;
-        c0[0] = func_80072734(l->r, 0xFF, f);
-        c0[1] = func_80072734(l->g, 0xFF, f);
-        c0[2] = func_80072734(l->b, 0xFF, f);
+        c0[0] = lerp12(l->r, 0xFF, f);
+        c0[1] = lerp12(l->g, 0xFF, f);
+        c0[2] = lerp12(l->b, 0xFF, f);
         v = (i + 1) * 1096 - t * 20;
         if (v < -0x400) {
             v = -0x400;
@@ -121,10 +121,10 @@ void func_8001E470(const CreditLine *lines, s16 t) {
         f = D_800982E4[v & 0xFFC];
         f += 0x1000;
         f >>= 1;
-        c1[0] = func_80072734(l->r2, 0xFF, f);
-        c1[1] = func_80072734(l->g2, 0xC0, f);
-        c1[2] = func_80072734(l->b2, 0x40, f);
-        func_80076478(0xA0, y, l->text, sx, sy, c0, c1);
+        c1[0] = lerp12(l->r2, 0xFF, f);
+        c1[1] = lerp12(l->g2, 0xC0, f);
+        c1[2] = lerp12(l->b2, 0x40, f);
+        drawText(0xA0, y, l->text, sx, sy, c0, c1);
         sy = lines[i + 1].unk2A;
         y += sy * 15 >> 9;
     }
@@ -278,12 +278,12 @@ extern long SetRCnt(unsigned long spec, unsigned short target, long mode);
 extern long StartRCnt(unsigned long spec);
 extern long ResetRCnt(unsigned long spec);
 extern long D_800B6ED0;
-long func_80024314();
+long vblankHandler();
 
-void func_8001EA84(void) {
+void openVblankEvent(void) {
     if (D_800B63DC == 0) {
         func_8007FD1C();
-        D_800B6ED0 = OpenEvent(0xF2000003, 2, 0x1000, func_80024314);
+        D_800B6ED0 = OpenEvent(0xF2000003, 2, 0x1000, vblankHandler);
         EnableEvent(D_800B6ED0);
         SetRCnt(0xF2000003, 1, 0x1000);
         StartRCnt(0xF2000003);
@@ -297,7 +297,7 @@ void func_8001EA84(void) {
 
 extern long DisableEvent(long event);
 
-void func_8001EB30(void) {
+void closeVblankEvent(void) {
     if (D_800B63DC != 0) {
         func_8007FD1C();
         CloseEvent(D_800B6ED0);
@@ -912,7 +912,7 @@ void func_80020634(void) {
 
 extern void func_80024C98(MATRIX *m);
 
-void func_8002069C(void) {
+void updateViewMatrix(void) {
     D_800B72C0.vx = -D_800B6E00.vx;
     D_800B72C0.vy = -D_800B6E00.vy;
     D_800B72C0.vz = -D_800B6E00.vz;
@@ -967,7 +967,7 @@ void func_8002087C(void) {
     } else {
         D_800B6DE0->func = func_80020874;
     }
-    func_8002069C();
+    updateViewMatrix();
     func_80020874();
 }
 
@@ -1169,7 +1169,7 @@ void func_80020E50(Unk80020E50 *p) {
         arg = t->arg[p->unk160];
         more = 0;
         if (n > 16) {
-            func_80076478(0x140, 0x78, "CAMERA CRASHED", 2000, 2000, D_800B63E8, D_800B63E0);
+            drawText(0x140, 0x78, "CAMERA CRASHED", 2000, 2000, D_800B63E8, D_800B63E0);
             p->unk160 = 0;
             return;
         }
@@ -1390,7 +1390,7 @@ void func_800217DC(void) {
             h = 0;
         }
         t = (p->unk154 << 12) / D_800B7318->len;
-        D_800B6E00.vy = func_80072734(D_800B7318->y0, D_800B7318->unk12, t) + h;
+        D_800B6E00.vy = lerp12(D_800B7318->y0, D_800B7318->unk12, t) + h;
         i = 16;
         while (i-- != 0) {
             p->trail[i].vy = D_800B6E00.vy;
@@ -1421,7 +1421,7 @@ void func_800219EC(void) {
     Unk800219EC *p = (Unk800219EC *)D_801F7540[1]->vals;
     s32 buf;
 
-    p->unk16C += func_80077398(&D_800B6E00, &p->unk162) * 5;
+    p->unk16C += distanceXZ(&D_800B6E00, &p->unk162) * 5;
     p->unk162.x = D_800B6E00.vx;
     buf = p->unk16C;
     p->unk162.z = D_800B6E00.vz;
@@ -1435,7 +1435,7 @@ void func_80021A8C(void) {
     Unk800219EC *p = (Unk800219EC *)D_801F7540[1]->vals;
     s32 buf;
 
-    p->unk16C += func_80077398(&D_800B6E00, &p->unk162) * 5;
+    p->unk16C += distanceXZ(&D_800B6E00, &p->unk162) * 5;
     p->unk162.x = D_800B6E00.vx;
     buf = p->unk16C;
     p->unk162.z = D_800B6E00.vz;
@@ -1449,7 +1449,7 @@ void func_80021B2C(void) {
     Unk800219EC *p = (Unk800219EC *)D_801F7540[1]->vals;
     s32 buf;
 
-    p->unk16C += func_80077398(&D_800B6E00, &p->unk162) * 8;
+    p->unk16C += distanceXZ(&D_800B6E00, &p->unk162) * 8;
     p->unk162.x = D_800B6E00.vx;
     buf = p->unk16C;
     p->unk162.z = D_800B6E00.vz;
@@ -1468,7 +1468,7 @@ typedef struct {
 } Unk80021BC8;
 
 /* s16 here, s32 in dh2.c: the calls differ. */
-s16 func_800754C8(s32 n);
+s16 randRange(s32 n);
 
 void func_80021BC8(void) {
     Unk80021BC8 *p = (Unk80021BC8 *)D_801F7540[1]->vals;
@@ -1488,8 +1488,8 @@ void func_80021BC8(void) {
             p->unk172 = ABS(p->unk172 / 2);
         }
         if (p->unk174-- < 0) {
-            p->unk172 = func_800754C8(0x20) + 0x20;
-            p->unk174 = func_800754C8(0x32);
+            p->unk172 = randRange(0x20) + 0x20;
+            p->unk174 = randRange(0x32);
         }
     }
     angle = (p->unk172 * 12) & 0xFFF;
@@ -1500,15 +1500,15 @@ void func_80021BC8(void) {
     y = D_800B6E90.vy;
     p->unk176 = y;
     D_800B6E90.vz -= (old - y) * 4;
-    D_800B6E90.vy += func_800754C8(8) - 4;
-    D_800B6E90.vx += func_800754C8(8) - 4;
+    D_800B6E90.vy += randRange(8) - 4;
+    D_800B6E90.vx += randRange(8) - 4;
 }
 
 void func_80021D70(void) {
     Unk800219EC *p = (Unk800219EC *)D_801F7540[1]->vals;
     s32 buf;
 
-    p->unk16C += func_80077398(&D_800B6E00, &p->unk162) * 3;
+    p->unk16C += distanceXZ(&D_800B6E00, &p->unk162) * 3;
     p->unk162.x = D_800B6E00.vx;
     buf = p->unk16C;
     p->unk162.z = D_800B6E00.vz;
@@ -1578,8 +1578,8 @@ extern Unk800968F8 D_800968F8[];
 extern s16 D_800B6C90;
 extern s16 D_800B6BF0;
 extern u8 D_800B63E4[];
-void func_800645A8(void);
-void func_80076EF4();
+void wipeInitTask(void);
+void drawNumber();
 void func_80020E50();
 
 void func_80021EDC(void) {
@@ -1614,7 +1614,7 @@ void func_80021EDC(void) {
         p->unk186 += D_800B639E;
         if (p->unk186 > 1000) {
             D_800B72A0 = 2;
-            func_80072F2C(func_800645A8, 0x58);
+            func_80072F2C(wipeInitTask, 0x58);
             D_800B6D38 = 1;
         }
         p->unk150 = 0;
@@ -1639,8 +1639,8 @@ void func_80021EDC(void) {
         }
     }
     if (D_801F9A56 != 0) {
-        func_80076EF4(220, 180, p->unk154, 2000, 1280, D_800B63E4, D_800B63E4);
-        func_80076EF4(280, 180, D_800B6C90, 2000, 1280, D_800B63E4, D_800B63E4);
+        drawNumber(220, 180, p->unk154, 2000, 1280, D_800B63E4, D_800B63E4);
+        drawNumber(280, 180, D_800B6C90, 2000, 1280, D_800B63E4, D_800B63E4);
     }
 }
 
@@ -1680,12 +1680,12 @@ void func_8002225C(void) {
     p->unk188 = 400;
     p->unk170 = 0;
     p->unk172 = 0;
-    p->unk174 = func_800754C8(50);
+    p->unk174 = randRange(50);
     p->unk190 = 0;
     p->unk160 = 0;
     if (D_800B6AA0 == 5) {
         p->unk178 = 0x7F;
-        p->unk160 = func_800754C8(3);
+        p->unk160 = randRange(3);
     } else {
         p->unk178 = 0;
     }
@@ -1722,7 +1722,7 @@ void func_800223A0(void) {
 }
 
 void func_800223BC(void) {
-    func_8001EB30();
+    closeVblankEvent();
     DrawSync(0);
     VSync(0);
     ResetGraph(3);
@@ -2101,7 +2101,7 @@ void func_8002318C(void) {
         }
     } else {
         if (D_800B7260 != D_800B7430 && D_800B6D38 == 0) {
-            func_80072F2C(func_800645A8, 0x3FF);
+            func_80072F2C(wipeInitTask, 0x3FF);
             D_800B6D38 = 1;
         }
         if (D_800B6D38 == 2) {

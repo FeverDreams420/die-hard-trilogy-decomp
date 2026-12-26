@@ -94,11 +94,11 @@ void func_80031DA8(Unk80031DA8_Face *f) {
 
     f = (Unk80031DA8_Face *)((u8 *)f + 8);
     do {
-        ((Unk80031DA8_Vert *)f->v[0])->dist = func_80025254(f->v[0], &D_800B67D0);
-        ((Unk80031DA8_Vert *)f->v[1])->dist = func_80025254(f->v[1], &D_800B67D0);
-        ((Unk80031DA8_Vert *)f->v[2])->dist = func_80025254(f->v[2], &D_800B67D0);
+        ((Unk80031DA8_Vert *)f->v[0])->dist = angleXZ(f->v[0], &D_800B67D0);
+        ((Unk80031DA8_Vert *)f->v[1])->dist = angleXZ(f->v[1], &D_800B67D0);
+        ((Unk80031DA8_Vert *)f->v[2])->dist = angleXZ(f->v[2], &D_800B67D0);
         if (f->v[3] != (Unk8002A35C *)-1) {
-            ((Unk80031DA8_Vert *)f->v[3])->dist = func_80025254(f->v[3], &D_800B67D0);
+            ((Unk80031DA8_Vert *)f->v[3])->dist = angleXZ(f->v[3], &D_800B67D0);
             c.vx = (f->v[0]->x + f->v[1]->x + f->v[2]->x + f->v[3]->x) >> 2;
             c.vz = (f->v[0]->z + f->v[1]->z + f->v[2]->z + f->v[3]->z) >> 2;
         } else {
@@ -507,7 +507,7 @@ void func_800326FC(MapHdr *hdr) {
         }
         if (f->shade == 0) {
             if (D_800B7430 >= 3) {
-                func_800754C8(0x20);
+                randRange(0x20);
             }
             f->shade = 0x40;
         }
@@ -597,7 +597,7 @@ void func_80032DF4(s32 a) {
     Unk80032DF4 *p = (Unk80032DF4 *)a;
 
     if (a != -1 && p->unk6 == p->unk2) {
-        s16 r = func_800754C8(0x20);
+        s16 r = randRange(0x20);
         s16 v = p->unk2 - 0x10;
 
         r += v;

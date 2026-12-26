@@ -5,8 +5,8 @@
 
 #include "common.h"
 
-void func_80067E08(void);
-void func_8006851C(s16, s16);
-void func_80069518(void);
+void drawSpotlitFloor(void);
+void setOrbitCamera(s16, s16);
+void nameEntryInitTask(void);
 
 #endif /* DH2_UI_HIGH_SCORE_H */

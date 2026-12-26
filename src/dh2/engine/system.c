@@ -28,7 +28,7 @@ s32 getPackEntryUnused0(void *data, s16 i);
 /* defined in map.c */
 void func_8001E890(void);
 
-extern Unk8003BA6C_Task *func_8007307C(void (*fn)(), s16 flags, s16 size);
+extern Unk8003BA6C_Task *createTask(void (*fn)(), s16 flags, s16 size);
 
 INCLUDE_RODATA("asm/dh2/nonmatchings/engine/system", D_80088A2C);
 
@@ -48,7 +48,7 @@ s16 n;
     return D_800B679C[n].unk4;
 }
 
-s32 func_80072734(s32 a, s32 b, s32 t) {
+s32 lerp12(s32 a, s32 b, s32 t) {
     return (a * (0x1000 - t) + t * b) >> 12;
 }
 
@@ -173,7 +173,7 @@ void loadFileTask(void) {
             D_800B7278 = 30;
         }
         D_800B72D0 = &D_800B679C[D_800B6D48];
-        func_800789FC();
+        resetCdDrive();
         CdControl(0x15, (unsigned char *)D_800B72D0, 0);
     }
 }
@@ -309,7 +309,7 @@ void initTasks(void) {
 extern struct Task D_801F7868;
 extern void (*D_800B6DE8)();
 
-extern s16 func_80074304(s16 size, struct Task *t);
+extern s16 allocTaskMem(s16 size, struct Task *t);
 
 struct Task *func_80072F2C(void (*fn)(), s16 size) {
     struct Task *t;
@@ -319,7 +319,7 @@ struct Task *func_80072F2C(void (*fn)(), s16 size) {
     }
     D_800B6DE8 = fn;
     D_801F7868.flags = 1;
-    if (func_80074304(size, &D_801F7868) == 0) {
+    if (allocTaskMem(size, &D_801F7868) == 0) {
         return NULL;
     }
     t = D_800B6FB8;
@@ -351,7 +351,7 @@ struct Task *func_80072F2C(void (*fn)(), s16 size) {
 
 extern void *D_800B7330;
 
-Unk8003BA6C_Task *func_8007307C(void (*fn)(), s16 flags, s16 size) {
+Unk8003BA6C_Task *createTask(void (*fn)(), s16 flags, s16 size) {
     struct Task *t;
     s16 f;
 
@@ -361,7 +361,7 @@ Unk8003BA6C_Task *func_8007307C(void (*fn)(), s16 flags, s16 size) {
     D_800B6DE8 = fn;
     GET_RA(D_800B7330); // caller address store, see GET_RA in common.h
     D_801F7868.flags = f = flags | 1;
-    if (func_80074304(size, &D_801F7868) == 0) {
+    if (allocTaskMem(size, &D_801F7868) == 0) {
         return NULL;
     }
     t = D_800B6FB8;
@@ -400,7 +400,7 @@ struct Task *func_800731DC(void (*fn)(), s16 size) {
     }
     D_800B6DE8 = fn;
     D_801F7868.flags = 1;
-    if (func_80074304(size, &D_801F7868) == 0) {
+    if (allocTaskMem(size, &D_801F7868) == 0) {
         return NULL;
     }
     t = D_800B6FB8;
@@ -427,7 +427,7 @@ struct Task *func_800731DC(void (*fn)(), s16 size) {
     return t;
 }
 
-struct Task *func_80073320(struct Task *parent, void (*fn)(), s16 size) {
+struct Task *createTaskAfter(struct Task *parent, void (*fn)(), s16 size) {
     struct Task *t;
 
     if (D_800B6FB8 == NULL) {
@@ -435,7 +435,7 @@ struct Task *func_80073320(struct Task *parent, void (*fn)(), s16 size) {
     }
     D_800B6DE8 = fn;
     D_801F7868.flags = 1;
-    if (func_80074304(size, &D_801F7868) == 0) {
+    if (allocTaskMem(size, &D_801F7868) == 0) {
         return NULL;
     }
     t = D_800B6FB8;
@@ -462,7 +462,7 @@ struct Task *func_80073320(struct Task *parent, void (*fn)(), s16 size) {
     return t;
 }
 
-void func_8007345C(void) {
+void removeCurrentTask(void) {
     struct Task *t;
     struct Task *next;
     s16 i;
@@ -519,7 +519,7 @@ void removeTasksByFlags(s16 mask) {
             if (D_800B6DE0->cleanup != NULL) {
                 D_800B6DE0->cleanup();
             }
-            func_8007345C();
+            removeCurrentTask();
         }
     }
 }
@@ -574,7 +574,7 @@ void func_80073828(struct Task *task) {
         }
     } while (i-- != 0);
     D_800B6DE0 = task;
-    func_8007345C();
+    removeCurrentTask();
     D_800B6DE0 = saved;
 }
 
@@ -782,8 +782,8 @@ void func_80073D10(void) {
     db->draw[0].isbg = 0xFF;
     db->draw[1].isbg = 0xFF;
     db->id = 1;
-    db->ot[0] = (u32 *)func_8007307C(func_800742C4, 5, 0x400)->data;
-    db->ot[1] = (u32 *)func_8007307C(func_800742C4, 5, 0x400)->data;
+    db->ot[0] = (u32 *)createTask(func_800742C4, 5, 0x400)->data;
+    db->ot[1] = (u32 *)createTask(func_800742C4, 5, 0x400)->data;
     ClearOTagR(db->ot[0], 0xFA);
     ClearOTagR(db->ot[1], 0xFA);
     D_800B7018 = db->ot[0];
@@ -794,7 +794,7 @@ void func_80073D10(void) {
 void func_80073F00(void) {
     if (D_800B6AF8 == 1) {
         D_800B6AF8 = 2;
-        func_8007345C();
+        removeCurrentTask();
     }
 }
 
@@ -886,7 +886,7 @@ void func_800742CC(void) {
     }
 }
 
-s16 func_80074304(s16 size, struct Task *t) {
+s16 allocTaskMem(s16 size, struct Task *t) {
     s16 i;
     s16 freed = 0;
 
@@ -1294,7 +1294,7 @@ extern s32 GetRCnt(s32 spec);
 
 extern s32 D_800B6C70;
 
-s16 func_800754C8(s32 range) {
+s16 randRange(s32 range) {
     s32 r;
 
     r = D_800B6C70 = GetRCnt(0xF2000000) * 39 + (s16)range + D_800B6CC8 + D_800B6C70;

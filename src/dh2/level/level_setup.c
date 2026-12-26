@@ -272,7 +272,7 @@ void func_8003CC44(void) {
     D_800B6C10 = 100;
     D_800B6B08 = 6;
     DrawSync(0);
-    func_8007345C();
+    removeCurrentTask();
 }
 
 extern s32 *D_800B6AE8;
@@ -439,17 +439,17 @@ void func_8003D2B4(void) {
     c1[1] = PULSE(10);
     c1[2] = PULSE(36);
     if (D_800B6DE0->args[1] < 0x10) {
-        scale = func_80072734(0x4000, 0x800, D_800B6DE0->args[1] << 8);
+        scale = lerp12(0x4000, 0x800, D_800B6DE0->args[1] << 8);
     } else {
         scale = 0x800;
     }
     if (D_800B6DE0->args[1] <= 0x20 || (D_800B6CC8 & 8)) {
-        func_80076478(D_800B70E8 / 2, 0x46, func_80078980(D_800967C8[D_800B6DE0->args[0]]), scale, 0x400, c0, c1);
+        drawText(D_800B70E8 / 2, 0x46, func_80078980(D_800967C8[D_800B6DE0->args[0]]), scale, 0x400, c0, c1);
     }
     D_800B6DE0->args[1] += D_800B639E;
     if (D_800B6DE0->args[1] > 0x48) {
         D_800B7188 = 0;
-        func_8007345C();
+        removeCurrentTask();
     }
 }
 
@@ -458,7 +458,7 @@ void func_8003D51C(s16 arg0) {
         D_800B7188 = -1;
         D_800B6C60[0] = arg0;
         D_800B6C60[1] = 0;
-        func_8007307C(func_8003D2B4, 0x10, 0);
+        createTask(func_8003D2B4, 0x10, 0);
     }
 }
 
@@ -478,7 +478,7 @@ void func_8003D590(s32 delta) {
 extern Color4 D_800B645C;
 extern Color4 D_800B6460;
 
-void func_8003D5C8(void) {
+void scoreTask(void) {
     Color4 top = D_800B645C;
     Color4 bottom = D_800B6460;
     s32 d;
@@ -504,7 +504,7 @@ extern SVECTOR D_800B6F18;
 extern SVECTOR D_800B6F20;
 
 void func_8003D6D4(void) {
-    D_800B641A = func_80072734(0x400, 0x1000, D_800B6F00->unk6);
-    D_800B6418 = func_80072734(0x200, 0x960, D_800B6F00->unk4);
+    D_800B641A = lerp12(0x400, 0x1000, D_800B6F00->unk6);
+    D_800B6418 = lerp12(0x200, 0x960, D_800B6F00->unk4);
     func_8006C8E4(&D_800B6F18, &D_800B6F20, D_800B6F00->unk12);
 }

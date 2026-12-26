@@ -6,10 +6,10 @@
 #include "common.h"
 #include "psyq/libgte.h"
 
-void func_8001EA84(void);
-void func_8001EB30(void);
+void openVblankEvent(void);
+void closeVblankEvent(void);
 void func_8001EB8C(void);
 s16 func_8001F90C(void *a, SVECTOR *b, SVECTOR *c, s32 d);
-void func_8002069C(void);
+void updateViewMatrix(void);
 
 #endif /* DH2_MAP_H */

@@ -41,7 +41,7 @@ void func_8003D8D4(void) {
     D_800B73C8 = 1;
     if (p->unk0 == 0) {
         func_80066474();
-        func_80066F18();
+        initSound();
         D_800B6C10 = 15;
         setCdVolume(0x3FFF, 0);
         func_8006704C(0, D_800B71F0);

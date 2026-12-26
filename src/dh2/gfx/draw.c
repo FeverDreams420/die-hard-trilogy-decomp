@@ -681,8 +681,8 @@ void func_8002A3CC(Unk8002B728_Face *f) {
         D_800B6B90->uv2 = tex[4];
         D_800B6B90->uv3 = tex[6];
         D_800B6B90->clut = tex[(f->clut >> 8) + 22];
-        c = func_800754C8(0x20) + 0xBE;
-        c2 = func_800754C8(0x20) + 0x64;
+        c = randRange(0x20) + 0xBE;
+        c2 = randRange(0x20) + 0x64;
         D_800B72E8.vx = (((POLY_FT4 *)D_800B6B90)->x0 + ((POLY_FT4 *)D_800B6B90)->x3) >> 1;
         D_800B72E8.vy = (((POLY_FT4 *)D_800B6B90)->y0 + ((POLY_FT4 *)D_800B6B90)->y3) >> 1;
         w = D_800B71C0 * 48 / D_800B6F30;
@@ -758,8 +758,8 @@ void func_8002A86C(Unk8002B728_Face *f) {
         D_800B6B90->uv2 = tex[4];
         D_800B6B90->uv3 = tex[6];
         D_800B6B90->clut = tex[(f->clut >> 8) + 22];
-        c = func_800754C8(8) + 0x28;
-        func_800754C8(8);
+        c = randRange(8) + 0x28;
+        randRange(8);
         D_800B72E8.vx = (((POLY_FT4 *)D_800B6B90)->x0 + ((POLY_FT4 *)D_800B6B90)->x3) >> 1;
         D_800B72E8.vy = (((POLY_FT4 *)D_800B6B90)->y0 + ((POLY_FT4 *)D_800B6B90)->y3) >> 1;
         AddPrim(D_800B7018 + (D_800B6F30 >> 3), D_800B6B90++);
@@ -841,9 +841,9 @@ void func_8002ACD0(Unk8002B728_Face *f) {
         D_800B6B90->uv2 = tex[4];
         D_800B6B90->uv3 = tex[6];
         D_800B6B90->clut = tex[(f->clut >> 8) + 22];
-        if ((s16)func_800754C8(2) == 0) {
-            c = func_800754C8(0x40) + 0x14;
-            c2 = func_800754C8(0xA) + 0xA;
+        if ((s16)randRange(2) == 0) {
+            c = randRange(0x40) + 0x14;
+            c2 = randRange(0xA) + 0xA;
             D_800B72E8.vx = (((POLY_FT4 *)D_800B6B90)->x0 + ((POLY_FT4 *)D_800B6B90)->x3) >> 1;
             D_800B72E8.vy = (((POLY_FT4 *)D_800B6B90)->y0 + ((POLY_FT4 *)D_800B6B90)->y3) >> 1;
             w = D_800B71C0 * 48 / D_800B6F30;
@@ -921,7 +921,7 @@ void func_8002B188(Unk8002B728_Face *f) {
         D_800B6B90->uv2 = tex[4];
         D_800B6B90->uv3 = tex[6];
         D_800B6B90->clut = tex[(f->clut >> 8) + 22];
-        c = func_800754C8(0x20) + 0x78;
+        c = randRange(0x20) + 0x78;
         w = D_800B71C0 * 48 / D_800B6F30;
         D_800B72E8.vx = (((POLY_FT4 *)D_800B6B90)->x0 + ((POLY_FT4 *)D_800B6B90)->x3) >> 1;
         D_800B72E8.vy = (((POLY_FT4 *)D_800B6B90)->y0 + ((POLY_FT4 *)D_800B6B90)->y3) >> 1;

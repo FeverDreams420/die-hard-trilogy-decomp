@@ -10,6 +10,6 @@ void func_8003D1F8(s16 arg);
 void func_8003D51C(s16 arg0);
 void func_8003D570(s32 arg);
 void func_8003D590(s32 delta);
-void func_8003D5C8(void);
+void scoreTask(void);
 
 #endif /* DH2_LEVEL_LEVEL_SETUP_H */

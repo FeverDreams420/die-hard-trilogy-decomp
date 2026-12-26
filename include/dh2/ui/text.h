@@ -37,10 +37,10 @@ extern void logoInitTask(void);
 extern void initTitleTextures(void);
 extern s16 initLetterMesh(Unk8007608C *m, s32 center);
 extern void initFont(void);
-extern s16 func_80076478(s32 x, s32 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
+extern s16 drawText(s32 x, s32 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
 void drawPaddedNumber(short x, short y, unsigned int value, int d, int a, u8 *b, u8 *c, short len);
-extern void func_80076EF4(s32 x, s32 y, s32 value, s32 a3, s32 a4, u8 *a5, u8 *a6);
-s32 func_80077398(Unk8002A35C *a, Unk8002A35C *b);
+extern void drawNumber(s32 x, s32 y, s32 value, s32 a3, s32 a4, u8 *a5, u8 *a6);
+s32 distanceXZ(Unk8002A35C *a, Unk8002A35C *b);
 extern s32 func_80077CE0(s32 *buf, u32 size);
 
 #endif /* DH2_UI_TEXT_H */

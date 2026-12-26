@@ -7,7 +7,7 @@
 #include "dh2/game_types.h"
 #include "dh2/game.h"
 
-extern Unk8003BA6C_Task *func_8007307C(void (*fn)(), s16 flags, s16 size);
+extern Unk8003BA6C_Task *createTask(void (*fn)(), s16 flags, s16 size);
 
 typedef struct {
     s16 unk0;
@@ -49,7 +49,7 @@ void func_8006BC98(void) {
     s16 d;
 
     if ((u8 *)prim - D_800B70A8 > 0xAAFF) {
-        func_8007345C();
+        removeCurrentTask();
         return;
     }
     for (x = D_800B70E8 - D_800B70E8 / 24; x >= 0; x -= D_800B70E8 / 24) {
@@ -87,7 +87,7 @@ void func_8006BC98(void) {
     p->unk4 += D_800B639E * 12;
     D_800B7140 = prim;
     if (done != 0) {
-        func_8007345C();
+        removeCurrentTask();
     }
 }
 
@@ -99,7 +99,7 @@ void func_8006C1B4(void) {
     Unk8006C1B4 *p;
 
     if (D_801F7540[2] != NULL) {
-        t = func_8007307C(func_8006BC98, 0x10, 0xA);
+        t = createTask(func_8006BC98, 0x10, 0xA);
         if (t != NULL) {
             p = (Unk8006C1B4 *)t->vals;
             p->unk0 = 0;

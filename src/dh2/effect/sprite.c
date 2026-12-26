@@ -9,7 +9,7 @@
 #include "dh2/engine/system.h"
 #include "dh2/ui/results.h"
 
-extern Unk8003BA6C_Task *func_8007307C(void (*fn)(), s16 flags, s16 size);
+extern Unk8003BA6C_Task *createTask(void (*fn)(), s16 flags, s16 size);
 
 typedef struct {
     u8 pad0[0x60];
@@ -116,14 +116,14 @@ void func_8006B2C4(void) {
     PopMatrix();
     if (done) {
     kill:
-        func_8007345C();
+        removeCurrentTask();
     }
 }
 
 void func_8006B2C4(void);
 
 void func_8006B800(SVECTOR *pos) {
-    Unk8003BA6C_Task *t = func_8007307C(func_8006B2C4, 3, 0x168);
+    Unk8003BA6C_Task *t = createTask(func_8006B2C4, 3, 0x168);
     Unk8006B800 *d;
     s16 i;
     s16 r;
@@ -137,17 +137,17 @@ void func_8006B800(SVECTOR *pos) {
         d->pos.vz = pos->vz;
         i = 11;
         do {
-            r = func_800754C8(0x1000);
-            x = func_80072734(0x32, 0x32, r);
+            r = randRange(0x1000);
+            x = lerp12(0x32, 0x32, r);
             j = i;
             d->unk6C[j] = x;
-            d->unk114[j] = func_80072734(2, 2, r);
-            d->unkFC[j] = func_80072734(6, 10, r);
+            d->unk114[j] = lerp12(2, 2, r);
+            d->unkFC[j] = lerp12(6, 10, r);
             d->unk9C[j] = j * 341;
             d->unkCC[j] = 0xF0;
             d->unkB4[j] = 0x80;
-            d->unk12C[j] = func_800754C8(0x1000);
-            d->unk144[j] = func_800754C8(10) + 10;
+            d->unk12C[j] = randRange(0x1000);
+            d->unk144[j] = randRange(10) + 10;
             d->unk15C = 9;
             d->unk162 = 0x1E;
             d->unk164 = 2;
@@ -156,7 +156,7 @@ void func_8006B800(SVECTOR *pos) {
 }
 
 void func_8006B95C(SVECTOR *pos) {
-    Unk8003BA6C_Task *t = func_8007307C(func_8006B2C4, 3, 0x168);
+    Unk8003BA6C_Task *t = createTask(func_8006B2C4, 3, 0x168);
     Unk8006B800 *d;
     s16 i;
     s16 r;
@@ -171,18 +171,18 @@ void func_8006B95C(SVECTOR *pos) {
         d->pos.vz = pos->vz;
         i = 11;
         do {
-            r = func_800754C8(0x1000);
-            x = func_80072734(6, 8, r);
+            r = randRange(0x1000);
+            x = lerp12(6, 8, r);
             j = i;
             d->unk114[j] = x;
             d->unk164 = 6;
-            d->unk6C[j] = func_80072734(0x28, 0x28, r);
-            d->unkFC[j] = func_80072734(0xF, 0x1E, r);
+            d->unk6C[j] = lerp12(0x28, 0x28, r);
+            d->unkFC[j] = lerp12(0xF, 0x1E, r);
             d->unk9C[j] = j * 341;
             d->unkCC[j] = 0xF0;
             d->unkB4[j] = 0x80;
-            d->unk12C[j] = func_800754C8(0x1000);
-            d->unk144[j] = func_800754C8(10) + 10;
+            d->unk12C[j] = randRange(0x1000);
+            d->unk144[j] = randRange(10) + 10;
             d->unk15C = 7;
             d->unk162 = 0x28;
         } while (i--);

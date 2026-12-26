@@ -7,7 +7,7 @@
 #include "psyq/libgte.h"
 #include "dh2/game_types.h"
 
-void func_8006C64C(Unk8006C64C *p);
+void resetMenu(Unk8006C64C *p);
 void func_8006C8E4(void *a, void *b, s16 c);
 void func_8006DD40(void);
 void func_8006E740(void);

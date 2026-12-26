@@ -8,15 +8,15 @@
 #include "dh2/game_types.h"
 
 void func_80034A18(void);
-void func_80034DF4(void *anim, s16 arg);
+void setAnimLook(void *anim, s16 arg);
 void func_80034FD8(void *anim, s16 arg);
-void func_800351A4(Unk80035384 *obj);
-void func_80035384(Unk80035384 *obj);
+void setRandomLook(Unk80035384 *obj);
+void initAnim(Unk80035384 *obj);
 int randomAnimTime(int i);
-void func_80035448();
+void setAnim();
 void changeAnim(Anim *anim, u16 id, s16 time, s16 arg3, s16 blend);
-s16 func_80035584(Anim *anim);
-s16 func_8003580C(Anim *a);
-s32 func_80035A18();
+s16 animStepDistance(Anim *anim);
+s16 advanceAnim(Anim *a);
+s32 drawCharacter();
 
 #endif /* DH2_GFX_ANIM_H */

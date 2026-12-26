@@ -84,7 +84,7 @@ void func_8003DE84(void) {
     s16 j;
 
     if ((u8 *)D_800B6B90 - D_800B6B28 > 0x15FDF) {
-        func_8007345C();
+        removeCurrentTask();
         return;
     }
     PushMatrix();
@@ -128,12 +128,12 @@ void func_8003DE84(void) {
     PopMatrix();
     d->timer++;
     if (d->timer > 100) {
-        func_8007345C();
+        removeCurrentTask();
     }
 }
 
 extern void func_8003DE84(void);
-extern Unk8003BA6C_Task *func_8007307C(void (*fn)(), s16 flags, s16 size);
+extern Unk8003BA6C_Task *createTask(void (*fn)(), s16 flags, s16 size);
 
 void func_8003E210(SVECTOR *pos, SVECTOR *rot, s16 model, s16 vx, s16 vy, s16 vz) {
     VECTOR out;
@@ -147,7 +147,7 @@ void func_8003E210(SVECTOR *pos, SVECTOR *rot, s16 model, s16 vx, s16 vy, s16 vz
     func_80065E44(0x3D, pos);
     func_80065E44(0x3F, pos);
     rotMatrixYZX(rot, &D_801F9644);
-    t = func_8007307C(func_8003DE84, 0x10, 0x364);
+    t = createTask(func_8003DE84, 0x10, 0x364);
     if (t == NULL) {
         return;
     }
@@ -167,7 +167,7 @@ void func_8003E210(SVECTOR *pos, SVECTOR *rot, s16 model, s16 vx, s16 vy, s16 vz
     d->model = (Unk8003E210_Model *)D_801F9A5C[model];
     do {
         do {
-            idx = func_800754C8(d->model->nfaces);
+            idx = randRange(d->model->nfaces);
         } while ((d->model->faces[idx].flags & 0x1F) >= 9 || (d->model->faces[idx].flags & 2) ||
                  d->model->faces[idx].v[3] == (SVECTOR *)-1);
         v = d->model->faces[idx].v;
@@ -180,13 +180,13 @@ void func_8003E210(SVECTOR *pos, SVECTOR *rot, s16 model, s16 vx, s16 vy, s16 vz
             d->pieces[i].v[k].vz = out.vz + pos->vz;
         }
         d->tex[i] = d->model->faces[idx].tex;
-        sp = func_800754C8(0x10) + 0x10;
+        sp = randRange(0x10) + 0x10;
         d->vel[i].vx = vx + ((dir.vx * sp) >> 12);
         d->vel[i].vy = vy + ((dir.vy * sp) >> 12);
         d->vel[i].vz = vz + ((dir.vz * sp) >> 12);
         k = 3;
         do {
-            d->pieces[i].v[k].pad = d->vel[i].vy + func_800754C8(10);
+            d->pieces[i].v[k].pad = d->vel[i].vy + randRange(10);
         } while (k--);
     } while (i--);
 }
@@ -218,9 +218,9 @@ s32 func_8003E550(SVECTOR *a, u32 t, s32 unused, SVECTOR *pos, SVECTOR *rot) {
             } else {
                 frac = 0;
             }
-            pos->vx = func_80072734(p->vx, q->vx, frac);
-            pos->vy = func_80072734(p->vy, q->vy, frac);
-            pos->vz = func_80072734(p->vz, q->vz, frac);
+            pos->vx = lerp12(p->vx, q->vx, frac);
+            pos->vy = lerp12(p->vy, q->vy, frac);
+            pos->vz = lerp12(p->vz, q->vz, frac);
             r0 = &a[i + 15];
             r1 = &a[i + 16];
             rot->vx = func_80024F08(r0->vx, r1->vx, frac);
@@ -289,7 +289,7 @@ void func_8003E9A4(SVECTOR *obj, s16 value) {
     if (pos[1] > 200) {
         pos[1] = 200;
     }
-    func_80076EF4(pos[0], pos[1], v, 1500, 500, p, p);
+    drawNumber(pos[0], pos[1], v, 1500, 500, p, p);
 }
 #endif
 
@@ -313,7 +313,7 @@ void func_8003EA90(SVECTOR *obj, s16 value, u8 *col) {
     if (pos[1] > 200) {
         pos[1] = 200;
     }
-    func_80076EF4(pos[0], pos[1], v, 1500, 500, col, col);
+    drawNumber(pos[0], pos[1], v, 1500, 500, col, col);
 }
 
 extern u16 D_800BD62E;
@@ -359,8 +359,8 @@ extern u8 *D_8016B314;
 extern s32 D_800B7360;
 extern u8 *D_800B7100;
 s32 func_8005FBB0(char *name, u8 *dst, s16 slot);
-void func_8001EB30(void);
-void func_8001EA84(void);
+void closeVblankEvent(void);
+void openVblankEvent(void);
 
 void func_8003ECAC(char *name) {
     Unk8003ECAC *d = (Unk8003ECAC *)D_801F7540[4]->vals;
@@ -369,7 +369,7 @@ void func_8003ECAC(char *name) {
     s32 n;
     s32 i;
 
-    func_8001EB30();
+    closeVblankEvent();
     DrawSync(0);
     DrawSync(0);
     VSync(0);
@@ -382,7 +382,7 @@ void func_8003ECAC(char *name) {
             d->unk18 = 2;
             ClearOTagR(D_8016A2F8[0].ot, 0x400);
             ClearOTagR(D_8016A2F8[1].ot, 0x400);
-            func_8001EA84();
+            openVblankEvent();
             return;
         }
     }
@@ -394,7 +394,7 @@ void func_8003ECAC(char *name) {
             d->unk18 = 2;
             ClearOTagR(D_8016A2F8[0].ot, 0x400);
             ClearOTagR(D_8016A2F8[1].ot, 0x400);
-            func_8001EA84();
+            openVblankEvent();
             return;
         }
     }
@@ -406,21 +406,21 @@ void func_8003ECAC(char *name) {
             d->unk18 = 2;
             ClearOTagR(D_8016A2F8[0].ot, 0x400);
             ClearOTagR(D_8016A2F8[1].ot, 0x400);
-            func_8001EA84();
+            openVblankEvent();
             return;
         }
     }
     ClearOTagR(D_8016A2F8[0].ot, 0x400);
     ClearOTagR(D_8016A2F8[1].ot, 0x400);
     d->unk18 = 1;
-    func_8001EA84();
+    openVblankEvent();
 }
 
 void func_8003EE98(char *name) {
     u8 *buf = D_8016A2F8[0].prim;
     s32 size;
 
-    func_8001EB30();
+    closeVblankEvent();
     DrawSync(0);
     DrawSync(0);
     VSync(0);
@@ -437,7 +437,7 @@ void func_8003EE98(char *name) {
     }
     ClearOTagR(D_8016A2F8[0].ot, 0x400);
     ClearOTagR(D_8016A2F8[1].ot, 0x400);
-    func_8001EA84();
+    openVblankEvent();
 }
 
 // NON_MATCHING: the second copy's source pointer lands in a different register
@@ -453,8 +453,8 @@ typedef struct {
 } Unk8003F134_B;
 
 s32 func_8005FBB0(char *name, u8 *dst, s16 slot);
-void func_8001EB30(void);
-void func_8001EA84(void);
+void closeVblankEvent(void);
+void openVblankEvent(void);
 extern s32 D_800B7360;
 
 void func_8003F134(char *name) {
@@ -462,7 +462,7 @@ void func_8003F134(char *name) {
     s32 n;
     u8 *src;
 
-    func_8001EB30();
+    closeVblankEvent();
     DrawSync(0);
     DrawSync(0);
     VSync(0);
@@ -476,7 +476,7 @@ void func_8003F134(char *name) {
     *(Unk8003F134_B *)D_800B6E70 = *(Unk8003F134_B *)src;
     ClearOTagR(D_8016A2F8[0].ot, 0x400);
     ClearOTagR(D_8016A2F8[1].ot, 0x400);
-    func_8001EA84();
+    openVblankEvent();
 }
 #endif
 
@@ -627,7 +627,7 @@ void func_8003F7D4(s32 value, s32 total, s8 r, s8 g, s32 b) {
         prim->b0 = 0;
         AddPrim(D_800B7018 + 0x16, prim++);
         D_800B7140 = prim;
-        func_80076EF4(400, 0x14, value * 100 / total, 1500, 500, D_800B63E0, D_800B63E8);
+        drawNumber(400, 0x14, value * 100 / total, 1500, 500, D_800B63E0, D_800B63E8);
     }
 }
 
@@ -749,7 +749,7 @@ void func_8003FF64(void) {
             ((Unk800462F0_Mesh *)D_800B73B8)->unk100 = sum;
             break;
         }
-        sum += func_80077398(&D_800B73B8[i], &D_800B73B8[i + 1]);
+        sum += distanceXZ(&D_800B73B8[i], &D_800B73B8[i + 1]);
     }
     j = 255;
     do {
@@ -1487,7 +1487,7 @@ void func_80041DD8(void) {
     if (p->unk26 == 0) {
         if ((D_8009B470 & D_800B6D64) && (D_8009B470 & *(volatile s32 *)&D_800B6D60)) {
             if (D_800B6CC8 & 8) {
-                func_80076478(0x100, 0x78, D_80088270, 2000, 800, D_800B63E8, D_800B63E8);
+                drawText(0x100, 0x78, D_80088270, 2000, 800, D_800B63E8, D_800B63E8);
             }
             if (D_8009B464 & D_800B6FE8[0]) {
                 func_800462F0(0, 0, D_800B6CA0);
@@ -1522,7 +1522,7 @@ void func_80041DD8(void) {
     } else {
         if ((D_8009B470 & D_800B6D64) && (D_8009B470 & *(volatile s32 *)&D_800B6D60)) {
             if (D_800B6CC8 & 8) {
-                func_80076478(0x100, 0x78, D_8008827C, 2000, 800, D_800B63E8, D_800B63E8);
+                drawText(0x100, 0x78, D_8008827C, 2000, 800, D_800B63E8, D_800B63E8);
             }
             if (D_8009B46A & D_800B6FE8[0]) {
                 func_80046394();
@@ -1865,8 +1865,8 @@ void func_80042AD8(void) {
     }
     if (start) {
         D_800B6AA0 = 3;
-        func_8007307C(func_8001EC38, 3, 4);
-        D_801F7540[2] = (struct Task *)func_8007307C(func_8004D31C, 3, 0x3B4);
+        createTask(func_8001EC38, 3, 4);
+        D_801F7540[2] = (struct Task *)createTask(func_8004D31C, 3, 0x3B4);
         t = D_800B6DE0;
         *hud = 0;
         D_800B6FE8[0] = 0;
@@ -1886,7 +1886,7 @@ void func_80042AD8(void) {
         D_800B6E00.vx = p->unk0.vx;
         D_800B6E00.vy = p->unk0.vy;
         D_800B6E00.vz = p->unk0.vz;
-        func_8002069C();
+        updateViewMatrix();
         func_8001F744();
         func_800419C0();
     } else {
@@ -1901,7 +1901,7 @@ void func_80042AD8(void) {
             D_800B6E00.vz = p->pos.vz;
         }
         D_800B6E00.vy += 0x100;
-        func_8002069C();
+        updateViewMatrix();
         func_8001ED90();
     }
     func_80040844();
@@ -2576,11 +2576,11 @@ s32 func_800451F4(void) {
     s16 i;
 
     if (D_8009B476 & *(volatile s32 *)&D_800B6D64) {
-        func_80076478(0x100, 0x50, "A TO COPY", 0x708, 0x1F4, D_800B63E8, D_800B63E4);
+        drawText(0x100, 0x50, "A TO COPY", 0x708, 0x1F4, D_800B63E8, D_800B63E4);
         if (D_800B656E == d->unkC) {
-            func_80076478(0x100, 0x61, "X TO UNDO", 0x708, 0x1F4, D_800B63E8, D_800B63E4);
+            drawText(0x100, 0x61, "X TO UNDO", 0x708, 0x1F4, D_800B63E8, D_800B63E4);
         } else {
-            func_80076478(0x100, 0x61, "X TO PASTE", 0x708, 0x1F4, D_800B63E8, D_800B63E4);
+            drawText(0x100, 0x61, "X TO PASTE", 0x708, 0x1F4, D_800B63E8, D_800B63E4);
         }
         if (D_8009B46C & *(volatile s32 *)&D_800B6FEC) {
             i = 31;
@@ -2692,7 +2692,7 @@ void func_800454AC(void) {
     }
     func_800434A4();
     func_800436BC();
-    func_8002069C();
+    updateViewMatrix();
     FntFlush(D_800B63AC);
     FntFlush(D_800B63B0);
     if (p->unk6 == -1) {
@@ -3005,8 +3005,8 @@ void func_80046498(void) {
             D_800B6DE0->func = func_80042AD8;
         }
     } else {
-        func_8007307C(func_8001EC38, 3, 4);
-        D_801F7540[2] = (struct Task *)func_8007307C(func_8004D31C, 3, 0x3B4);
+        createTask(func_8001EC38, 3, 4);
+        D_801F7540[2] = (struct Task *)createTask(func_8004D31C, 3, 0x3B4);
         if (D_800B6DE0->func == D_800B7350) {
             TRAP();
         } else {

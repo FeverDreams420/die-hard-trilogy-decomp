@@ -10,7 +10,7 @@
 #include "dh2/engine/system.h"
 #include "dh2/ui/results.h"
 
-extern Unk8003BA6C_Task *func_8007307C(void (*fn)(), s16 flags, s16 size);
+extern Unk8003BA6C_Task *createTask(void (*fn)(), s16 flags, s16 size);
 
 typedef struct {
     u32 uv0;
@@ -39,7 +39,7 @@ typedef struct {
     u8 type[12];
 } Unk8006A538;
 
-void func_8006A538(void) {
+void explosionTask(void) {
     Unk8006A538 *d = (Unk8006A538 *)D_800B6DE0->vals;
     SVECTOR unused;
     s16 sxy[2];
@@ -131,7 +131,7 @@ void func_8006A538(void) {
     PopMatrix();
     if (done) {
     kill:
-        func_8007345C();
+        removeCurrentTask();
     }
 }
 
@@ -150,9 +150,9 @@ typedef struct {
     u8 unk154[12];
 } Unk8006AC48;
 
-extern void func_8006A538();
+extern void explosionTask();
 
-void func_8006AC48(SVECTOR *pos) {
+void createExplosion(SVECTOR *pos) {
     Unk8003BA6C_Task *task;
     Unk8006AC48 *d;
     s16 i;
@@ -160,7 +160,7 @@ void func_8006AC48(SVECTOR *pos) {
     s16 r;
     s16 ang;
 
-    task = func_8007307C(func_8006A538, 3, 0x164);
+    task = createTask(explosionTask, 3, 0x164);
     if (task == NULL) {
         return;
     }
@@ -169,34 +169,34 @@ void func_8006AC48(SVECTOR *pos) {
     d = (Unk8006AC48 *)task->data;
     do {
         if (i < 4) {
-            t = func_800754C8(0x400);
+            t = randRange(0x400);
         } else {
-            t = func_800754C8(3000) + 0x400;
+            t = randRange(3000) + 0x400;
         }
         ang = i * 0x155;
-        r = func_80072734(0, 400, t);
-        d->unk94[i] = func_80072734(0x1000, 0x1000, t);
+        r = lerp12(0, 400, t);
+        d->unk94[i] = lerp12(0x1000, 0x1000, t);
         if (t < 0x800) {
-            d->unk64[i] = func_80072734(30, 150, t);
+            d->unk64[i] = lerp12(30, 150, t);
             d->unk13C[i] = 0;
-            d->unkC4[i] = func_80072734(0x5A8, 1000, t);
-            d->unkF4[i] = func_800754C8(8) + 16;
+            d->unkC4[i] = lerp12(0x5A8, 1000, t);
+            d->unkF4[i] = randRange(8) + 16;
             d->unk154[i] = 0xFF;
             d->pos[i].vy = pos->vy;
         } else {
-            d->unk64[i] = func_80072734(200, 200, t);
+            d->unk64[i] = lerp12(200, 200, t);
             d->unk94[i] = 0x800;
-            d->unkC4[i] = func_80072734(4, 8, t);
-            d->unk13C[i] = func_80072734(0x28, 0x30, t);
-            d->unkF4[i] = func_800754C8(8) + 32;
+            d->unkC4[i] = lerp12(4, 8, t);
+            d->unk13C[i] = lerp12(0x28, 0x30, t);
+            d->unkF4[i] = randRange(8) + 32;
             d->unk154[i] = 0;
             d->pos[i].vy = pos->vy + 120;
         }
-        d->unk10C[i] = func_80072734(0x30, 0x30, t);
+        d->unk10C[i] = lerp12(0x30, 0x30, t);
         d->pos[i].vx = pos->vx + ((D_800982E4[ang] * r) >> 12);
         d->pos[i].vz = pos->vz + ((D_800982E4[(ang + 0x400) & 0xFFF] * r) >> 12);
-        d->unkDC[i] = func_800754C8(800) + 100;
-        if ((s16)func_800754C8(2)) {
+        d->unkDC[i] = randRange(800) + 100;
+        if ((s16)randRange(2)) {
             d->unkF4[i] = -d->unkF4[i];
         }
     } while (i--);

@@ -22,7 +22,7 @@
 #include "dh2/ui/results.h"
 #include "dh2/ui/text.h"
 
-extern Unk8003BA6C_Task *func_8007307C(void (*fn)(), s16 flags, s16 size);
+extern Unk8003BA6C_Task *createTask(void (*fn)(), s16 flags, s16 size);
 void func_8005F3B0(char *name, s16 n);
 void func_8005F2D8(s16 port);
 
@@ -57,7 +57,7 @@ s16 shapePlume(Unk8005E250 *obj, s16 dstep, s16 step, s16 y) {
             z = D_800982E4[(k * 0x200 + 0x400) & 0xFFF] * r;
             obj->v[j][i].vx = (x >> 12) + obj->pos.vx;
             obj->v[j][i].vz = (z >> 12) + obj->pos.vz;
-            obj->v[j][i].vy = y + func_800754C8(0x40);
+            obj->v[j][i].vy = y + randRange(0x40);
         } while (j-- != 0);
         prev = y;
         y -= step;
@@ -107,7 +107,7 @@ void func_8005E3EC(void) {
     s32 otz;
 
     if ((u8 *)prim - D_800B70A8 > 0xD2FF) {
-        func_8007345C();
+        removeCurrentTask();
         return;
     }
     if (d->unk176 != 0) {
@@ -152,7 +152,7 @@ void func_8005E3EC(void) {
     if (alive != 0) {
         d->unk17E = 0;
     } else if (d->unk17E++ > 60) {
-        func_8007345C();
+        removeCurrentTask();
     }
 }
 #endif
@@ -160,7 +160,7 @@ void func_8005E3EC(void) {
 extern void func_8005E3EC();
 
 void func_8005E6F4(Unk80048064 *f) {
-    struct Task *t = (struct Task *)func_8007307C(func_8005E3EC, 0x10, 0x180);
+    struct Task *t = (struct Task *)createTask(func_8005E3EC, 0x10, 0x180);
     Unk8005E6F4 *d;
 
     if (t == NULL) {
@@ -244,16 +244,16 @@ void func_8005E84C(void) {
         if (D_800B6F30 >= 0x20 && sxy[1] >= -100 && sxy[1] <= 300 && sxy[0] >= -160 && sxy[0] <= 480) {
             d->life[i] -= d->decay[i];
             if (d->life[i] < 0) {
-                r = func_800754C8(0x1000);
-                d->stretchSpeed[i] = func_80072734(3000, 0x100, r);
-                d->stretch[i] = func_80072734(0x4000, 0x1000, r);
-                d->decay[i] = func_80072734(20, 4, r);
-                d->life[i] = func_800754C8(0x40) + 0x40;
-                d->angle[i] = 0xB00 - func_800754C8(0x200);
-                d->spin[i] = func_800754C8(0x10) - 8;
-                d->size[i] = func_80072734(40, 80, r);
+                r = randRange(0x1000);
+                d->stretchSpeed[i] = lerp12(3000, 0x100, r);
+                d->stretch[i] = lerp12(0x4000, 0x1000, r);
+                d->decay[i] = lerp12(20, 4, r);
+                d->life[i] = randRange(0x40) + 0x40;
+                d->angle[i] = 0xB00 - randRange(0x200);
+                d->spin[i] = randRange(0x10) - 8;
+                d->size[i] = lerp12(40, 80, r);
                 a = i * 341;
-                dist = func_80072734(0, 200, r);
+                dist = lerp12(0, 200, r);
                 d->p[i].vx = d->pos.vx + ((D_800982E4[a] * dist) >> 12);
                 d->p[i].vy = d->pos.vy;
                 d->p[i].vz = d->pos.vz + ((D_800982E4[(a + 0x400) & 0xFFF] * dist) >> 12);
@@ -298,7 +298,7 @@ void func_8005E84C(void) {
     }
     if (done) {
     kill:
-        func_8007345C();
+        removeCurrentTask();
     }
 }
 
@@ -327,7 +327,7 @@ void func_8005EDB8(SVECTOR *pos) {
     s16 r;
     s16 ang;
 
-    task = func_8007307C(func_8005E84C, 0x10, 0x17C);
+    task = createTask(func_8005E84C, 0x10, 0x17C);
     if (task == NULL) {
         return;
     }
@@ -339,23 +339,23 @@ void func_8005EDB8(SVECTOR *pos) {
     d->unk174 = 0x1000;
     do {
         if (i < 4) {
-            t = func_800754C8(0x400);
+            t = randRange(0x400);
         } else {
-            t = func_800754C8(3000) + 0x400;
+            t = randRange(3000) + 0x400;
         }
-        d->unk9C[i] = func_80072734(0x1000, 0x1000, t);
-        d->unkCC[i] = func_80072734(1500, 0x200, t);
-        d->unk15C[i] = func_80072734(0x20, 8, t);
-        d->unk6C[i] = func_80072734(80, 120, t);
+        d->unk9C[i] = lerp12(0x1000, 0x1000, t);
+        d->unkCC[i] = lerp12(1500, 0x200, t);
+        d->unk15C[i] = lerp12(0x20, 8, t);
+        d->unk6C[i] = lerp12(80, 120, t);
         ang = i * 0x155;
-        r = func_80072734(0, 500, t);
+        r = lerp12(0, 500, t);
         d->pos[i].vx = pos->vx + ((D_800982E4[ang] * r) >> 12);
         d->pos[i].vy = pos->vy;
         d->pos[i].vz = pos->vz + ((D_800982E4[(ang + 0x400) & 0xFFF] * r) >> 12);
-        d->unkE4[i] = func_800754C8(800) + 100;
-        d->unkFC[i] = func_800754C8(8) + 16;
+        d->unkE4[i] = randRange(800) + 100;
+        d->unkFC[i] = randRange(8) + 16;
         d->unk114[i] = 10;
-        if ((s16)func_800754C8(2)) {
+        if ((s16)randRange(2)) {
             d->unkFC[i] = -d->unkFC[i];
         }
     } while (i--);
@@ -373,7 +373,7 @@ extern long D_800B70C0;
 
 void func_8005F00C(void) {
     StopPAD();
-    func_8001EB30();
+    closeVblankEvent();
     func_8007FD1C();
     D_800B6F60 = OpenEvent(0xF4000001, 0x0004, 0x2000, NULL);
     D_800B6F68 = OpenEvent(0xF4000001, 0x8000, 0x2000, NULL);
@@ -396,7 +396,7 @@ void func_8005F00C(void) {
     _bu_init();
     _card_auto(0);
     StartPAD();
-    func_8001EA84();
+    openVblankEvent();
 }
 
 s32 func_8005F1EC(void) {
@@ -752,7 +752,7 @@ void func_8005FD68(void) {
             }
         }
     }
-    func_8007345C();
+    removeCurrentTask();
 }
 
 typedef struct {
@@ -770,7 +770,7 @@ typedef struct {
 extern void func_8005FD68(void);
 
 void func_8006007C(SVECTOR *pos) {
-    struct Task *t = (struct Task *)func_8007307C(func_8005FD68, 0x10, 0x16);
+    struct Task *t = (struct Task *)createTask(func_8005FD68, 0x10, 0x16);
     Unk8006007C *p;
 
     if (t != NULL) {
@@ -778,11 +778,11 @@ void func_8006007C(SVECTOR *pos) {
         p->x = pos->vx;
         p->y = pos->vy;
         p->z = pos->vz;
-        p->unkA = func_800754C8(8) + 16;
-        p->unk8 = func_800754C8(8) - 4;
-        p->unkC = func_800754C8(8) - 4;
+        p->unkA = randRange(8) + 16;
+        p->unk8 = randRange(8) - 4;
+        p->unkC = randRange(8) - 4;
         p->unk10 = 0;
-        p->unk12 = func_800754C8(128) - 64;
+        p->unk12 = randRange(128) - 64;
         p->unk14 = 20;
     }
 }
@@ -878,7 +878,7 @@ void func_800601E4(void) {
             prim->g0 = col;
             prim->b0 = col;
             SetShadeTex(prim, 1);
-            s = (func_800754C8(0x20) + 0x20) * D_800B71C0 / D_800B6F30;
+            s = (randRange(0x20) + 0x20) * D_800B71C0 / D_800B6F30;
             *(u32 *)&prim->u0 = *(u32 *)&D_8015EB78[70].u0;
             *(u32 *)&prim->u1 = ((TexWords5E250 *)D_8015EB78)[70].uv1c;
             *(u16 *)&prim->u2 = ((TexWords5E250 *)D_8015EB78)[70].u2;
@@ -886,7 +886,7 @@ void func_800601E4(void) {
             if (s > 0x40) {
                 s = 0x40;
             }
-            ang = func_800754C8(0x1000);
+            ang = randRange(0x1000);
             sn = D_800982E4[ang & 0xFFF] * s >> 12;
             cs = D_800982E4[(ang + 0x400) & 0xFFF] * s >> 12;
             prim->x1 = sn + prim->x0;
@@ -938,7 +938,7 @@ void func_800601E4(void) {
             *(u32 *)&prim->u1 = ((TexWords5E250 *)D_8015EB78)[7].uv1c;
             *(u16 *)&prim->u2 = ((TexWords5E250 *)D_8015EB78)[7].u2;
             *(u16 *)&prim->u3 = ((TexWords5E250 *)D_8015EB78)[7].u3;
-            ang = func_800754C8(0x1000);
+            ang = randRange(0x1000);
             sn = D_800982E4[ang] * s >> 12;
             cs = D_800982E4[(ang + 0x400) & 0xFFF] * s >> 12;
             mx = (prev->x1 + prev->x2) >> 1;
@@ -963,7 +963,7 @@ void func_800601E4(void) {
     d->unk8.vy += (d->unk10.vy << 1) * D_800B639E;
     d->unk8.vz += (d->unk10.vz << 1) * D_800B639E;
     if (d->unk26 > 0) {
-        if (func_80077398(&d->unk0, &D_800B6E00) < 0x100 || d->unk22-- < 0) {
+        if (distanceXZ(&d->unk0, &D_800B6E00) < 0x100 || d->unk22-- < 0) {
             h->unk268 = d->unk26;
             goto kill;
         }
@@ -985,7 +985,7 @@ void func_800601E4(void) {
                 ((Unk80060AEC_Hit *)d->unk28)->unk12 = 0;
                 ((Unk80060AEC_Hit *)d->unk28)->unk11 = 2;
             }
-            func_8007345C();
+            removeCurrentTask();
             return;
         }
         if (d->unk34 != 0) {
@@ -993,9 +993,9 @@ void func_800601E4(void) {
             d->unk8.vx = d->unk0.vx;
             d->unk8.vy = d->unk0.vy;
             d->unk8.vz = d->unk0.vz;
-            d->unk10.vx = -(d->unk10.vx * func_800754C8(0x1770)) >> 12;
-            d->unk10.vy = -(d->unk10.vy * func_800754C8(0x1770)) >> 12;
-            d->unk10.vz = -(d->unk10.vz * func_800754C8(0x1770)) >> 12;
+            d->unk10.vx = -(d->unk10.vx * randRange(0x1770)) >> 12;
+            d->unk10.vy = -(d->unk10.vy * randRange(0x1770)) >> 12;
+            d->unk10.vz = -(d->unk10.vz * randRange(0x1770)) >> 12;
             d->unk34 = 0;
             d->unk28 = NULL;
             d->unk26 = 0;
@@ -1008,12 +1008,12 @@ void func_800601E4(void) {
         }
     }
 kill:
-    func_8007345C();
+    removeCurrentTask();
 }
 #endif
 
 void func_80060AEC(SVECTOR *pos, SVECTOR *vel, struct Task *owner, s32 arg3, s16 arg4, s16 arg5, struct Task *arg6) {
-    struct Task *t = (struct Task *)func_8007307C(func_800601E4, 3, 0x40);
+    struct Task *t = (struct Task *)createTask(func_800601E4, 3, 0x40);
     Unk80060AEC *d;
 
     if (t != NULL) {
@@ -1086,7 +1086,7 @@ void func_80060CFC(void) {
     s16 i;
 
     if ((u8 *)D_800B7140 - D_800B70A8 > 0xD4DF) {
-        func_8007345C();
+        removeCurrentTask();
         return;
     }
     SetRotMatrix(&D_80169F78);
@@ -1128,7 +1128,7 @@ void func_80060CFC(void) {
     d->unk192 -= 0x20;
     if (d->unk190 == -1) {
         if (d->unk192 < 0) {
-            func_8007345C();
+            removeCurrentTask();
         }
     } else {
         d->unk190 -= D_800B639E * 400;
@@ -1157,7 +1157,7 @@ void func_80061130(SVECTOR *pos, SVECTOR *rot, s32 a, s32 b, s16 c) {
     s16 i;
     s16 k;
 
-    t = func_8007307C(func_80060CFC, 3, 0x1F0);
+    t = createTask(func_80060CFC, 3, 0x1F0);
     v = D_800B669C;
     if (t == NULL) {
         return;
@@ -1173,7 +1173,7 @@ void func_80061130(SVECTOR *pos, SVECTOR *rot, s32 a, s32 b, s16 c) {
         (p->pts + i)->vx = pos->vx;
         (p->pts + i)->vy = pos->vy;
         (p->pts + i)->vz = pos->vz;
-        func_800754C8(0x1000);
+        randRange(0x1000);
         (p->pts + i)->vx = pos->vx;
         (p->pts + i)->vy = pos->vy;
         (p->pts + i)->vz = pos->vz;
@@ -1183,7 +1183,7 @@ void func_80061130(SVECTOR *pos, SVECTOR *rot, s32 a, s32 b, s16 c) {
         p->vel[i].vz = (dir.vz * k) >> 12;
         p->unk194[i] = c;
         p->unk1BC[i] = (k * 25) >> 8;
-        p->unk140[i] = func_800754C8(0x1000);
+        p->unk140[i] = randRange(0x1000);
         p->unk168[i] = 8;
     } while (i--);
 }
@@ -1239,7 +1239,7 @@ void func_80061314(void) {
             (d->pts + d->n)->vy = d->pos.vy;
             (d->pts + d->n)->vz = d->pos.vz;
             d->ang[d->n] = d->turn;
-            d->spin[d->n] = func_800754C8(0x30) + 0x10;
+            d->spin[d->n] = randRange(0x30) + 0x10;
             d->life[d->n] = 0x80;
             d->turn += 0x100;
             d->n++;
@@ -1291,7 +1291,7 @@ void func_80061314(void) {
         if (d->fade < 0) {
             d->active = 0;
             if (done != 0) {
-                func_8007345C();
+                removeCurrentTask();
             }
         }
     } else {
@@ -1332,7 +1332,7 @@ typedef struct {
 extern void func_80061314();
 
 void func_800618D0(SVECTOR *pos, SVECTOR *rot, struct Task *owner, s32 a3, s16 a4) {
-    Unk8003BA6C_Task *t = func_8007307C(func_80061314, 3, 0x1F4);
+    Unk8003BA6C_Task *t = createTask(func_80061314, 3, 0x1F4);
     SVECTOR v = {0, 0, 100};
     Unk800618D0 *d;
 
@@ -1407,7 +1407,7 @@ void func_80061A44(void) {
     d->unk208 += 0x20;
     z = D_800B6F30;
     if (d->unk208 > 0x280) {
-        func_8007345C();
+        removeCurrentTask();
         return;
     }
     if (otz > 0x40 && !(D_800B7198 & 0xFFFFE000) && (u8 *)D_800B7140 - D_800B70A8 < 0xD580) {
@@ -1470,7 +1470,7 @@ void func_80061F6C(Unk8002A35C *pos, s16 arg1) {
     Unk801F7548 *o;
     s16 i;
 
-    t = (struct Task *)func_8007307C(func_80061A44, 3, 0x218);
+    t = (struct Task *)createTask(func_80061A44, 3, 0x218);
     o = (Unk801F7548 *)D_801F7540[2]->vals;
     if (D_801F7540[2] != NULL && t != NULL) {
         d = (Unk80061F6C_Data *)t->vals;
@@ -1483,18 +1483,18 @@ void func_80061F6C(Unk8002A35C *pos, s16 arg1) {
         i = 15;
         D_800B6434 = 0x305F;
         do {
-            d->size[i] = func_800754C8(0x10) + 0x10;
-            d->rotA[i] = func_800754C8(0x1000);
-            d->rotB[i] = func_800754C8(0x1000);
-            d->spin[i] = func_800754C8(0x40) - 0x20;
-            d->life[i] = func_800754C8(4) + 6;
-            d->velX[i] = func_800754C8(0x40) - 0x20;
-            d->velY[i] = func_800754C8(0x30) + 0x20;
-            d->velZ[i] = func_800754C8(2) + 1;
+            d->size[i] = randRange(0x10) + 0x10;
+            d->rotA[i] = randRange(0x1000);
+            d->rotB[i] = randRange(0x1000);
+            d->spin[i] = randRange(0x40) - 0x20;
+            d->life[i] = randRange(4) + 6;
+            d->velX[i] = randRange(0x40) - 0x20;
+            d->velY[i] = randRange(0x30) + 0x20;
+            d->velZ[i] = randRange(2) + 1;
         } while (i--);
-        o->unk24E = func_800754C8(0x30) - 0x18;
-        o->unk250 = func_800754C8(0x30) - 0x18;
-        o->unk252 = func_800754C8(0x30) - 0x18;
+        o->unk24E = randRange(0x30) - 0x18;
+        o->unk250 = randRange(0x30) - 0x18;
+        o->unk252 = randRange(0x30) - 0x18;
         func_800658EC(0x3E);
     }
 }
@@ -1525,7 +1525,7 @@ void func_800620F8(void) {
         p->unk192--;
     }
     if (p->unk192 < 0) {
-        func_8007345C();
+        removeCurrentTask();
     }
 }
 
@@ -1540,7 +1540,7 @@ void func_800621F0(Unk8002A35C *pos) {
     SVECTOR unused;
     SVECTOR out;
 
-    t = func_8007307C(func_800620F8, 3, 0x1F0);
+    t = createTask(func_800620F8, 3, 0x1F0);
     v = D_800B66AC;
     if (t != NULL) {
         p = (Unk800621F0 *)t->vals;

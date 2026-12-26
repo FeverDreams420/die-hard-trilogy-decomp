@@ -116,7 +116,7 @@ INCLUDE_SDATA("asm/dh2/nonmatchings/dh2", D_800B636C);
 INCLUDE_SDATA("asm/dh2/nonmatchings/dh2", D_800B6374);
 
 void func_80023AC0(void);
-long func_80024314();
+long vblankHandler();
 s32 *func_80031FBC();
 void func_80031FB4();
 void func_80031F90();
@@ -147,8 +147,8 @@ void func_8002359C(void) {
     func_8003DBC4();
     DrawSync(0);
     func_80022CA8();
-    func_80024314();
-    func_80024314();
+    vblankHandler();
+    vblankHandler();
     func_800665E4();
     if (D_800B6AA0 == 9) {
         func_80023858();
@@ -156,10 +156,10 @@ void func_8002359C(void) {
         D_800B7040 = 0;
         DrawSync(0);
         VSync(0);
-        func_8001EA84();
+        openVblankEvent();
         func_80024124();
-        func_80072F2C(func_800643F0, 0x58);
-        func_8001EA84();
+        func_80072F2C(fadeInInitTask, 0x58);
+        openVblankEvent();
         if (D_800B6AA0 == 2) {
             func_80071F20();
             func_80071FDC();
@@ -199,7 +199,7 @@ void func_8002378C(void) {
     if (D_800B6AF8 == 2) {
         D_800B6AA0 = 2;
         i = 19;
-        func_800789FC();
+        resetCdDrive();
         CdControlB(8, 0, 0);
         do {
             VSync(0);
@@ -228,7 +228,7 @@ void func_80023858(void) {
         D_800B6AA0 = 2;
         func_80023754(2);
         DrawSync(0);
-        func_8001EB30();
+        closeVblankEvent();
         StopPAD();
         removeTasksByFlags(1);
         func_80073D10();
@@ -264,7 +264,7 @@ void func_80023920(void) {
             func_80078EBC(1);
         }
     } else {
-        func_80076478(0xA0, 0x78, func_80078980("LOADING"), 0x800, 0x400, D_800B63E0, D_800B63F4);
+        drawText(0xA0, 0x78, func_80078980("LOADING"), 0x800, 0x400, D_800B63E0, D_800B63F4);
     }
 }
 
@@ -321,11 +321,11 @@ void func_80023B20(void) {
     DrawSync(0);
     VSync(0);
     func_80022CA8();
-    func_80024314();
+    vblankHandler();
     func_800665E4();
     *func_8007891C(func_80078980(D_80093A1C)) = (u8)D_800B7260 + '1';
-    func_80076478(0x100, 0x64, func_80078980(D_80093A1C), 0xC00, 0x800, D_800B63E0, D_800B63E8);
-    func_80076EF4(0x100, 0xAA, 100 - D_800B6A64 / 10, 0xC00, 0x800, D_800B63E0, D_800B63E8);
+    drawText(0x100, 0x64, func_80078980(D_80093A1C), 0xC00, 0x800, D_800B63E0, D_800B63E8);
+    drawNumber(0x100, 0xAA, 100 - D_800B6A64 / 10, 0xC00, 0x800, D_800B63E0, D_800B63E8);
     D_800B6A64 = stepTowards(D_800B6A64, 1000, 2);
     if (D_800B6A64 < D_800B6C10 * 10) {
         D_800B6A64 = stepTowards(D_800B6A64, D_800B6C10 * 10, 20);
@@ -335,16 +335,16 @@ void func_80023B20(void) {
         D_800B7040 = 0;
         DrawSync(0);
         func_80023754(10);
-        func_8001EA84();
+        openVblankEvent();
         D_800B73D8 = 0;
         func_800246A8(0x200);
         D_800B71C0 = 0x100;
         func_800863D0(D_800B70E8 >> 1, D_800B71C8 >> 1);
         D_800B6430 = 0;
         func_80024124();
-        func_8001EA84();
+        openVblankEvent();
         func_8003D1F8(D_800B7260);
-        runTask(func_80072F2C(func_800643F0, 0x58));
+        runTask(func_80072F2C(fadeInInitTask, 0x58));
         func_80023754(10);
         func_8003DE20();
         if (D_800B6DE0->func == D_800B7350) {
@@ -400,7 +400,7 @@ void func_80023E40(void) {
     D_800B73C8 = 21;
     D_800B6B20 = 0;
     D_800B73C8 = 22;
-    func_8001EB30();
+    closeVblankEvent();
     ResetGraph(3);
     D_800B73C8 = 23;
     removeTasksByFlags(1);
@@ -498,7 +498,7 @@ void func_80024124(void) {
             D_800B6B08 = 7;
             t->flags = 0;
             D_800B7430 = D_800B7260;
-            func_80072F2C(func_800645F8, 0x3FF);
+            func_80072F2C(resultsInitTask, 0x3FF);
             if (D_800B6DE0->func == D_800B7350) {
                 TRAP();
             } else {
@@ -507,7 +507,7 @@ void func_80024124(void) {
         }
     } else if (D_800B6D38 == 2) {
         removeTasksByFlags(1);
-        if (func_80072F2C(func_800645F8, 0x3FF) != NULL) {
+        if (func_80072F2C(resultsInitTask, 0x3FF) != NULL) {
             if (D_800B6DE0->func == D_800B7350) {
                 TRAP();
             } else {
@@ -556,7 +556,7 @@ s32 func_80080004(void);
 void func_80080014();
 void func_80074DFC(void);
 
-long func_80024314(void) {
+long vblankHandler(void) {
     s32 n;
     s32 v;
 
@@ -630,7 +630,7 @@ s16 func_8002470C(s16 a, s16 b) {
     if (t > 0x1000) {
         t = 0x1000;
     }
-    return func_80072734(a, b, t);
+    return lerp12(a, b, t);
 }
 
 s16 func_80024790(s32 v, s32 lim) {

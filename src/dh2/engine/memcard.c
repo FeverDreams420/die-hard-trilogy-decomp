@@ -193,7 +193,7 @@ extern McIcon D_80097D24;
 extern s32 open(char *name, s32 mode);
 s32 getBlockChecksums(u8 *data, s32 len, u8 *out);
 
-s32 func_80071174(s32 arg0, u8 *data, s32 size, s32 arg3) {
+s32 writeCardFile(s32 arg0, u8 *data, s32 size, s32 arg3) {
     s32 n;
     s32 fd;
 
@@ -293,8 +293,8 @@ extern u8 D_80097F3C[];
 void saveToMemory(Unk80071778 *obj) {
     func_80070D90();
     obj->unk1C = (s32)D_80097F3C;
-    func_8006C64C(obj);
-    func_8001EA84();
+    resetMenu(obj);
+    openVblankEvent();
     D_800B70B8 = 1;
     resumeCdAudio();
 }
@@ -322,7 +322,7 @@ void saveGame(s32 menu, s16 mode) {
         D_800B70B8 = 2;
         func_80022B58();
     }
-    func_8001EB30();
+    closeVblankEvent();
     pauseCdAudio();
     openCardEvents();
     card0 = isCardPresent(0);
@@ -354,7 +354,7 @@ void saveGame(s32 menu, s16 mode) {
             D_800B6EB8 = 0;
             func_80070D90();
             deleteCardFile((s32)"BASLUS-00119DIEHARDT", slot);
-            ok = func_80071174((s32)"BASLUS-00119DIEHARDT", (u8 *)D_800B7370, 0x1800, slot);
+            ok = writeCardFile((s32)"BASLUS-00119DIEHARDT", (u8 *)D_800B7370, 0x1800, slot);
             closeCardEvents();
             if ((s16)ok != 0) {
                 ((Unk80071778 *)menu)->unk1C = (s32)D_80097F3C;
@@ -363,8 +363,8 @@ void saveGame(s32 menu, s16 mode) {
             }
         }
     }
-    func_8006C64C((Unk80071778 *)menu);
-    func_8001EA84();
+    resetMenu((Unk80071778 *)menu);
+    openVblankEvent();
     D_800B70B8 = 1;
     resumeCdAudio();
 }
@@ -388,7 +388,7 @@ s32 func_80071A08(Unk8006C64C *p, s32 arg1) {
 
     D_800B70B8 = 2;
     func_80022B58();
-    func_8001EB30();
+    closeVblankEvent();
     openCardEvents();
     a = isCardPresent(0);
     b = isCardPresent(0x10);
@@ -406,8 +406,8 @@ s32 func_80071A08(Unk8006C64C *p, s32 arg1) {
     } else {
         goto error;
     }
-    func_8006C64C(p);
-    func_8001EA84();
+    resetMenu(p);
+    openVblankEvent();
     D_800B70B8 = 1;
     return 0;
 
@@ -418,8 +418,8 @@ error:
         format("bu10:");
     }
     p->unk1C = D_80098110;
-    func_8006C64C(p);
-    func_8001EA84();
+    resetMenu(p);
+    openVblankEvent();
     D_800B70B8 = 1;
     closeCardEvents();
 }

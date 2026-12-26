@@ -19,7 +19,7 @@ INCLUDE_SDATA("asm/dh2/nonmatchings/gfx/anim", D_800B6438);
 
 // NON_MATCHING: registers only: the original keeps prev (anim + offset after the join in loop 3) in a0, ours in v0; same as DH1 orientAnim, 4 lines
 #ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh2/nonmatchings/gfx/anim", func_800341A4);
+INCLUDE_ASM("asm/dh2/nonmatchings/gfx/anim", orientAnim);
 #else
 typedef struct {
     SVECTOR v[27];
@@ -40,7 +40,7 @@ typedef struct {
 extern Unk80096108 D_80096108[];
 extern SVECTOR D_800B73F8;
 
-void func_800341A4(s16 id) {
+void orientAnim(s16 id) {
     Unk800341A4 *anim = (Unk800341A4 *)D_800B73F0[id].p;
     Unk800341A4_Frame *f;
     Unk800341A4_Frame *prev;
@@ -71,7 +71,7 @@ void func_800341A4(s16 id) {
         D_800B7408.vx = 0;
         D_800B7408.vz = 0;
     }
-    D_800B72E8.vy = 0x400 - func_80025254((Unk8002A35C *)&D_800B73F8, (Unk8002A35C *)&D_800B7408);
+    D_800B72E8.vy = 0x400 - angleXZ((Unk8002A35C *)&D_800B73F8, (Unk8002A35C *)&D_800B7408);
     D_800B72E8.vx = 0;
     D_800B72E8.vz = 0;
     rotMatrixXYZ(&D_800B72E8, &D_801F9644);
@@ -86,7 +86,7 @@ void func_800341A4(s16 id) {
             f->v[j].vy = D_801F6C7C.vy;
             f->v[j].vz = D_801F6C7C.vz;
         } while (j--);
-        anim->frames[n].v[26].vy = func_80025254((Unk8002A35C *)&f->v[4], (Unk8002A35C *)&f->v[8]) + 0x400;
+        anim->frames[n].v[26].vy = angleXZ((Unk8002A35C *)&f->v[4], (Unk8002A35C *)&f->v[8]) + 0x400;
     }
     for (n = 0; n < anim->count; n++) {
         f = &anim->frames[n];
@@ -247,7 +247,7 @@ void func_80034A18(void) {
     }
 }
 
-void func_800341A4(s16 id);
+void orientAnim(s16 id);
 void func_800345AC(s16 id);
 
 typedef struct {
@@ -259,7 +259,7 @@ void func_80034BA0(void) {
     Unk80034BA0 *p = (Unk80034BA0 *)D_800B6DE0->vals;
 
     do {
-        func_800341A4(D_800B7288);
+        orientAnim(D_800B7288);
         func_800345AC(D_800B7288);
         if (++D_800B7288 == (s32)D_800B7038) {
             p->unk0 = 0;
@@ -309,7 +309,7 @@ typedef struct {
     u8 unk2A;
 } Unk80034D1C;
 
-void func_80034D1C(Unk80034D1C *src, Unk80034D1C *dst) {
+void copyAnim(Unk80034D1C *src, Unk80034D1C *dst) {
     dst->unk0 = src->unk0;
     dst->unk2 = src->unk2;
     dst->unk4 = src->unk4;
@@ -357,7 +357,7 @@ extern Unk80096CB0 D_80096CB0[];
 extern s16 D_80093A4C[];
 extern s16 D_800B6438;
 
-void func_80034DF4(void *anim, s16 arg) {
+void setAnimLook(void *anim, s16 arg) {
     Unk80034DF4 *p = anim;
     s16 i;
     int v;
@@ -407,8 +407,8 @@ void func_80034FD8(void *anim, s16 arg) {
     p->unk15 = 0;
 }
 
-void func_800351A4(Unk80035384 *obj) {
-    s16 r = func_800754C8(0x12);
+void setRandomLook(Unk80035384 *obj) {
+    s16 r = randRange(0x12);
 
     if (D_80096CB0[r].unk0 != 0) {
         obj->unk1E = D_80096CB0[r].unk0 * 60;
@@ -416,16 +416,16 @@ void func_800351A4(Unk80035384 *obj) {
         D_800B6438 = (D_800B6438 + 1) % 6;
         obj->unk1E = D_80093A4C[D_800B6438] * 60;
     }
-    obj->unk20 = D_80096CB0[(s16)func_800754C8(0x15)].unk2 * 60;
-    r = func_800754C8(0x12);
+    obj->unk20 = D_80096CB0[(s16)randRange(0x15)].unk2 * 60;
+    r = randRange(0x12);
     obj->unk2B = D_80096CB0[r].unkA;
     obj->unk22 = D_80096CB0[r].unk4 * 60;
     obj->unk26 = D_80096CB0[r].unk8 * 60;
-    obj->unk24 = D_80096CB0[(s16)func_800754C8(0x15)].unk6 * 60;
+    obj->unk24 = D_80096CB0[(s16)randRange(0x15)].unk6 * 60;
     obj->unk15 = 0;
 }
 
-void func_80035384(Unk80035384 *obj) {
+void initAnim(Unk80035384 *obj) {
     obj->unk14 = 0;
     obj->unk16 = 0;
     obj->unkC = 0;
@@ -436,18 +436,18 @@ void func_80035384(Unk80035384 *obj) {
     obj->unk4 = 0;
     obj->unk2A = 0x40;
     obj->unk1C = 0xFFFF;
-    func_800351A4(obj);
+    setRandomLook(obj);
 }
 
 int randomAnimTime(int i) {
-    return (s16)func_800754C8(*D_800B73F0[(s16)i].p);
+    return (s16)randRange(*D_800B73F0[(s16)i].p);
 }
 
 int getAnimEnd(short i) {
     return *D_800B73F0[i].p - 1;
 }
 
-void func_80035448(anim, id, time, arg3, blend)
+void setAnim(anim, id, time, arg3, blend)
 Anim *anim;
 s16 id;
 s16 time;
@@ -476,7 +476,7 @@ s16 blend;
 
 void changeAnim(Anim *anim, u16 id, s16 time, s16 arg3, s16 blend) {
     if (anim->id != id) {
-        func_80035448(anim, id, time, arg3, blend);
+        setAnim(anim, id, time, arg3, blend);
     }
 }
 
@@ -494,7 +494,7 @@ typedef struct {
     AnimFrame frames[1];
 } AnimInfo;
 
-s16 func_80035584(Anim *anim) {
+s16 animStepDistance(Anim *anim) {
     AnimInfo *info = (AnimInfo *)D_800B73F0[anim->id].p;
     s16 t;
     s16 frame;
@@ -513,7 +513,7 @@ s16 func_80035584(Anim *anim) {
         from = info->frames[frame - 1].v[26].vz;
         to = info->frames[frame].v[26].vz;
     }
-    a = func_80072734(from, to, D_800B6A90);
+    a = lerp12(from, to, D_800B6A90);
     t = anim->time + anim->unk6 * D_800B639E;
     if (t > info->len) {
         wrap = info->frames[info->count - 1].v[26].vz;
@@ -530,7 +530,7 @@ s16 func_80035584(Anim *anim) {
         from = info->frames[frame - 1].v[26].vz;
         to = info->frames[frame].v[26].vz;
     }
-    return a - (wrap + func_80072734(from, to, D_800B6A90));
+    return a - (wrap + lerp12(from, to, D_800B6A90));
 }
 
 typedef struct {
@@ -540,7 +540,7 @@ typedef struct {
 
 extern s16 D_800B641C;
 
-s16 func_8003580C(Anim *a) {
+s16 advanceAnim(Anim *a) {
     AnimInfo *info;
     s16 ret = 0;
     u16 spd;
@@ -619,7 +619,7 @@ void func_80035974(s16 rot, Unk80035974 *p) {
 
 // NON_MATCHING: order of the setup code before the bone loop, and how shift is set
 #ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh2/nonmatchings/gfx/anim", func_80035A18);
+INCLUDE_ASM("asm/dh2/nonmatchings/gfx/anim", drawCharacter);
 
 INCLUDE_RODATA("asm/dh2/nonmatchings/gfx/anim", jtbl_80088110);
 #else
@@ -707,7 +707,7 @@ extern void func_80048E64(void);
 extern u32 D_8015ECE0;
 extern u32 D_8015FB2C;
 
-s32 func_80035A18(pos, rot, fade, shadow, anim)
+s32 drawCharacter(pos, rot, fade, shadow, anim)
 SVECTOR *pos;
 SVECTOR *rot;
 s16 fade;
@@ -1012,14 +1012,14 @@ Unk80035A18_Anim *anim;
                         lo = 0xC00;
                     }
                     t1 = (((D_800982E4[-lo & 0xFFF] >> 1) * 0x7D) >> 8) + 0x800;
-                    p->x0 = func_80072734(q->x0, q->x1, t0);
-                    p->y0 = func_80072734(q->y0, q->y1, t0);
-                    p->x1 = func_80072734(q->x0, q->x1, t1);
-                    p->y1 = func_80072734(q->y0, q->y1, t1);
-                    p->x2 = func_80072734(q->x2, q->x3, t0);
-                    p->y2 = func_80072734(q->y2, q->y3, t0);
-                    p->x3 = func_80072734(q->x2, q->x3, t1);
-                    p->y3 = func_80072734(q->y2, q->y3, t1);
+                    p->x0 = lerp12(q->x0, q->x1, t0);
+                    p->y0 = lerp12(q->y0, q->y1, t0);
+                    p->x1 = lerp12(q->x0, q->x1, t1);
+                    p->y1 = lerp12(q->y0, q->y1, t1);
+                    p->x2 = lerp12(q->x2, q->x3, t0);
+                    p->y2 = lerp12(q->y2, q->y3, t0);
+                    p->x3 = lerp12(q->x2, q->x3, t1);
+                    p->y3 = lerp12(q->y2, q->y3, t1);
                     tex = TEX_AT(D_8015EB78, anim->overlayTex);
                     *(u32 *)&p->u0 = *(u32 *)&tex->u0;
                     *(u32 *)&p->u1 = *(u32 *)&tex->u1c;
@@ -1490,14 +1490,14 @@ Unk80035A18_Anim *anim;
                         lo = 0xC00;
                     }
                     t1 = (((D_800982E4[-lo & 0xFFF] >> 1) * 0x7D) >> 8) + 0x800;
-                    p->x0 = func_80072734(q->x0, q->x1, t0);
-                    p->y0 = func_80072734(q->y0, q->y1, t0);
-                    p->x1 = func_80072734(q->x0, q->x1, t1);
-                    p->y1 = func_80072734(q->y0, q->y1, t1);
-                    p->x2 = func_80072734((p - 1)->x2, (p - 1)->x3, t0);
-                    p->y2 = func_80072734((p - 1)->y2, (p - 1)->y3, t0);
-                    p->x3 = func_80072734((p - 1)->x2, (p - 1)->x3, t1);
-                    p->y3 = func_80072734((p - 1)->y2, (p - 1)->y3, t1);
+                    p->x0 = lerp12(q->x0, q->x1, t0);
+                    p->y0 = lerp12(q->y0, q->y1, t0);
+                    p->x1 = lerp12(q->x0, q->x1, t1);
+                    p->y1 = lerp12(q->y0, q->y1, t1);
+                    p->x2 = lerp12((p - 1)->x2, (p - 1)->x3, t0);
+                    p->y2 = lerp12((p - 1)->y2, (p - 1)->y3, t0);
+                    p->x3 = lerp12((p - 1)->x2, (p - 1)->x3, t1);
+                    p->y3 = lerp12((p - 1)->y2, (p - 1)->y3, t1);
                     tex = TEX_AT(D_8015EB78, anim->overlayTex);
                     *(u32 *)&p->u0 = *(u32 *)&tex->u0;
                     *(u32 *)&p->u1 = *(u32 *)&tex->u1c;
@@ -1722,14 +1722,14 @@ Unk80035A18_Anim *anim;
                         lo = 0xC00;
                     }
                     t1 = (((D_800982E4[-lo & 0xFFF] >> 1) * 0x7D) >> 8) + 0x800;
-                    p->x0 = func_80072734(q->x0, q->x1, t0);
-                    p->y0 = func_80072734(q->y0, q->y1, t0);
-                    p->x1 = func_80072734(q->x0, q->x1, t1);
-                    p->y1 = func_80072734(q->y0, q->y1, t1);
-                    p->x2 = func_80072734(q->x2, q->x3, t0);
-                    p->y2 = func_80072734(q->y2, q->y3, t0);
-                    p->x3 = func_80072734(q->x2, q->x3, t1);
-                    p->y3 = func_80072734(q->y2, q->y3, t1);
+                    p->x0 = lerp12(q->x0, q->x1, t0);
+                    p->y0 = lerp12(q->y0, q->y1, t0);
+                    p->x1 = lerp12(q->x0, q->x1, t1);
+                    p->y1 = lerp12(q->y0, q->y1, t1);
+                    p->x2 = lerp12(q->x2, q->x3, t0);
+                    p->y2 = lerp12(q->y2, q->y3, t0);
+                    p->x3 = lerp12(q->x2, q->x3, t1);
+                    p->y3 = lerp12(q->y2, q->y3, t1);
                     tex = TEX_AT(D_8015EB78, anim->overlayTex);
                     *(u32 *)&p->u0 = *(u32 *)&tex->u0;
                     *(u32 *)&p->u1 = *(u32 *)&tex->u1c;
@@ -1776,7 +1776,7 @@ Unk80035A18_Anim *anim;
             p->y3 = (by + ey) - ex;
             p->x2 = (bx + ex) - ey;
             p->y2 = ex + (by + ey);
-            func_80035974(func_800754C8(4), (Unk80035974 *)p);
+            func_80035974(randRange(4), (Unk80035974 *)p);
             SetPolyFT4(p);
             tex = &D_8015EB78[67];
             *(u32 *)&p->u0 = *(u32 *)&tex->u0;
@@ -1801,21 +1801,21 @@ Unk80035A18_Anim *anim;
             p->y3 = (by + ey) - ex;
             p->x2 = (bx + ex) - ey;
             p->y2 = ex + (by + ey);
-            func_80035974(func_800754C8(4), (Unk80035974 *)p);
+            func_80035974(randRange(4), (Unk80035974 *)p);
             tex = tex - 60;
             *(u32 *)&p->u0 = *(u32 *)&tex->u0;
             *(u32 *)&p->u1 = *(u32 *)&tex->u1c;
             *(u16 *)&p->u2 = *(u16 *)&tex->u2;
             *(u16 *)&p->u3 = *(u16 *)&tex->u3;
             SetPolyFT4(p);
-            lo = func_800754C8(0x30) + 0x30;
+            lo = randRange(0x30) + 0x30;
             p->r0 = lo;
             p->g0 = lo;
             p->b0 = lo;
             SetSemiTrans(p, 1);
             AddPrim(D_800B6B80 + 2, p++);
             ex = (ex + ey) >> 1;
-            lo = func_800754C8(0xFD0) + 0x1000;
+            lo = randRange(0xFD0) + 0x1000;
             p->x0 = ax - ex;
             p->x1 = ex + ax;
             p->x3 = ex + bx;
@@ -1831,7 +1831,7 @@ Unk80035A18_Anim *anim;
             *(u16 *)&p->u2 = *(u16 *)&tex->u2;
             *(u16 *)&p->u3 = *(u16 *)&tex->u3;
             SetPolyFT4(p);
-            lo = func_800754C8(0x30) + 0x30;
+            lo = randRange(0x30) + 0x30;
             p->r0 = lo;
             p->g0 = lo;
             p->b0 = lo;
@@ -1943,7 +1943,7 @@ Unk80035A18_Anim *anim;
             *(u16 *)&p->u3 = ((TexWords *)D_8015EB78)[66].uv3;
             SetPolyFT4(p);
             SetSemiTrans(p, 1);
-            k = func_800754C8(0x40) + 0x10;
+            k = randRange(0x40) + 0x10;
             p->r0 = k * 2;
             p->g0 = k;
             p->b0 = k / 2;

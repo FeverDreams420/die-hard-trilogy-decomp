@@ -36,6 +36,6 @@ extern volatile u8 D_801F9A56;
 extern s32 D_801F9A5C[];
 
 struct Task *func_80072F2C(void (*fn)(), s16 size);
-void func_8007345C(void);
+void removeCurrentTask(void);
 
 #endif /* DH2_DH2_H */
