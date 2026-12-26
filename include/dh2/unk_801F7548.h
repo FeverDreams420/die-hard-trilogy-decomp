@@ -51,9 +51,9 @@ typedef struct {
     void *wallFace;
     Unk80047968 *target2;
     u8 pad24C[2];
-    s16 unk24E;
-    s16 unk250;
-    s16 unk252;
+    s16 shakeX;
+    s16 shakeY;
+    s16 shakeZ;
     s16 unk254;
     s16 unk256;
     s16 unk258;

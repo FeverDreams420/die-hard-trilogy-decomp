@@ -480,9 +480,9 @@ INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", D_800B5CC0);
 
 INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gScore);
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", D_800B5CD8);
+INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gLoadProgressShown);
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", D_800B5CE0);
+INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gHeliModel);
 
 INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gSafetyLeft);
 
@@ -508,13 +508,13 @@ u16 remapButtons(u16 bits, s16 idx) {
 }
 
 extern char D_8008703C[];
-extern u8 D_800B5F84[];
+extern u8 gCdResult[];
 
 void resetCdDrive(void) {
     printf(D_8008703C);
-    CdSync(0, D_800B5F84);
-    CdControl(0xA, 0, D_800B5F84);
-    CdSync(0, D_800B5F84);
+    CdSync(0, gCdResult);
+    CdControl(0xA, 0, gCdResult);
+    CdSync(0, gCdResult);
     CdInit();
 }
 

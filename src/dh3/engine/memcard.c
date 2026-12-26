@@ -38,7 +38,7 @@ void copyToPlayerSave(void) {
 extern s16 gLives;
 extern s16 gStage;
 extern s32 gScore;
-extern u8 D_801985DA;
+extern u8 gProgressPercent;
 extern u8 D_801985DB;
 extern u8 D_801985DC;
 extern u8 D_801985DE;
@@ -52,11 +52,11 @@ void storeProgress(void) {
     D_801985E0 = gScore;
     D_801985E2 = gScore >> 16;
     D_801985DC = gStage;
-    D_801985DA = gStage * 100 / 16;
-    if (D_800B61AC > 100) {
+    gProgressPercent = gStage * 100 / 16;
+    if (gTurbos > 100) {
         D_801985DE = 100;
     } else {
-        D_801985DE = D_800B61AC;
+        D_801985DE = gTurbos;
     }
 }
 

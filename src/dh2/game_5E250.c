@@ -362,35 +362,35 @@ void createSmokeColumn(SVECTOR *pos) {
     d->unk68 = 0xFF;
 }
 
-extern long D_800B6F60;
-extern long D_800B6F68;
-extern long D_800B6F70;
-extern long D_800B6F78;
-extern long D_800B7098;
-extern long D_800B70A0;
-extern long D_800B70B0;
-extern long D_800B70C0;
+extern long gCardEvIoe;
+extern long gCardEvError;
+extern long gCardEvTimeout;
+extern long gCardEvNew;
+extern long gHwCardEvIoe;
+extern long gHwCardEvError;
+extern long gHwCardEvTimeout;
+extern long gHwCardEvNew;
 
 void initCardEvents(void) {
     StopPAD();
     closeVblankEvent();
     EnterCriticalSection();
-    D_800B6F60 = OpenEvent(0xF4000001, 0x0004, 0x2000, NULL);
-    D_800B6F68 = OpenEvent(0xF4000001, 0x8000, 0x2000, NULL);
-    D_800B6F70 = OpenEvent(0xF4000001, 0x0100, 0x2000, NULL);
-    D_800B6F78 = OpenEvent(0xF4000001, 0x2000, 0x2000, NULL);
-    D_800B7098 = OpenEvent(0xF0000011, 0x0004, 0x2000, NULL);
-    D_800B70A0 = OpenEvent(0xF0000011, 0x8000, 0x2000, NULL);
-    D_800B70B0 = OpenEvent(0xF0000011, 0x0100, 0x2000, NULL);
-    D_800B70C0 = OpenEvent(0xF0000011, 0x2000, 0x2000, NULL);
-    EnableEvent(D_800B6F60);
-    EnableEvent(D_800B6F68);
-    EnableEvent(D_800B6F70);
-    EnableEvent(D_800B6F78);
-    EnableEvent(D_800B7098);
-    EnableEvent(D_800B70A0);
-    EnableEvent(D_800B70B0);
-    EnableEvent(D_800B70C0);
+    gCardEvIoe = OpenEvent(0xF4000001, 0x0004, 0x2000, NULL);
+    gCardEvError = OpenEvent(0xF4000001, 0x8000, 0x2000, NULL);
+    gCardEvTimeout = OpenEvent(0xF4000001, 0x0100, 0x2000, NULL);
+    gCardEvNew = OpenEvent(0xF4000001, 0x2000, 0x2000, NULL);
+    gHwCardEvIoe = OpenEvent(0xF0000011, 0x0004, 0x2000, NULL);
+    gHwCardEvError = OpenEvent(0xF0000011, 0x8000, 0x2000, NULL);
+    gHwCardEvTimeout = OpenEvent(0xF0000011, 0x0100, 0x2000, NULL);
+    gHwCardEvNew = OpenEvent(0xF0000011, 0x2000, 0x2000, NULL);
+    EnableEvent(gCardEvIoe);
+    EnableEvent(gCardEvError);
+    EnableEvent(gCardEvTimeout);
+    EnableEvent(gCardEvNew);
+    EnableEvent(gHwCardEvIoe);
+    EnableEvent(gHwCardEvError);
+    EnableEvent(gHwCardEvTimeout);
+    EnableEvent(gHwCardEvNew);
     StartCARD();
     ExitCriticalSection();
     _bu_init();
@@ -401,16 +401,16 @@ void initCardEvents(void) {
 
 s32 waitCardEvent(void) {
     while (1) {
-        if (TestEvent(D_800B6F60) == 1) {
+        if (TestEvent(gCardEvIoe) == 1) {
             return 0;
         }
-        if (TestEvent(D_800B6F68) == 1) {
+        if (TestEvent(gCardEvError) == 1) {
             return 1;
         }
-        if (TestEvent(D_800B6F70) == 1) {
+        if (TestEvent(gCardEvTimeout) == 1) {
             return 2;
         }
-        if (TestEvent(D_800B6F78) == 1) {
+        if (TestEvent(gCardEvNew) == 1) {
             return 3;
         }
     }
@@ -449,7 +449,7 @@ struct DIRENTRY {
     char system[4];
 };
 
-extern McPort D_80097350[2];
+extern McPort gCardPorts[2];
 
 extern char *strcat(char *, char *);
 extern struct DIRENTRY *firstfile(char *name, struct DIRENTRY *dir);
@@ -460,7 +460,7 @@ void listCardFiles(s16 port) {
     char path[128];
     s16 n = 0;
 
-    strcpy(path, D_80097350[port].name);
+    strcpy(path, gCardPorts[port].name);
     strcat(path, ":*");
     if (firstfile(path, &de) != NULL) {
         do {
@@ -520,24 +520,24 @@ char *findCardDevice(s16 n) {
     s32 a;
     s32 b;
 
-    st[0] = getCardStatus(D_80097350[0].chan);
-    st[1] = getCardStatus(D_80097350[1].chan);
+    st[0] = getCardStatus(gCardPorts[0].chan);
+    st[1] = getCardStatus(gCardPorts[1].chan);
     a = getCardStatusText(st[0]);
     b = getCardStatusText(st[1]);
     printf(D_800888F4, a, b);
     if (n < 2) {
         if (n >= 0) {
             if (st[n] == 0 || st[n] == 3) {
-                return D_80097350[n].name;
+                return gCardPorts[n].name;
             }
             return NULL;
         }
     }
     if (st[0] == 0 || st[0] == 3) {
-        return D_80097350[0].name;
+        return gCardPorts[0].name;
     }
     if (st[1] == 0 || st[1] == 3) {
-        return D_80097350[1].name;
+        return gCardPorts[1].name;
     }
     return NULL;
 }
@@ -558,7 +558,7 @@ typedef struct {
     u8 sum[0xFC];
 } SaveHeader;
 
-extern SaveFile D_801F90A8;
+extern SaveFile gCardFileHeader;
 extern u8 D_800971B0[];
 extern u8 D_800971D0[];
 extern u8 D_80097250[];
@@ -583,7 +583,7 @@ s32 saveCardFile(char *name, u8 *data, s32 size, s16 slot) {
     strcat(path, name);
     printf("SAVING %s\n", path);
     removeCardFile(name, slot);
-    f = &D_801F90A8;
+    f = &gCardFileHeader;
     f->magic[0] = 'S';
     f->magic[1] = 'C';
     f->type = 0x13;
@@ -669,7 +669,7 @@ s32 loadCardFile(char *name, u8 *dst, s16 slot) {
     if (fd < 0) {
         return 3;
     }
-    gBytesRead = read(fd, &D_801F90A8, 0x200);
+    gBytesRead = read(fd, &gCardFileHeader, 0x200);
     if (gBytesRead != 0x200) {
         close(fd);
         return 6;
@@ -797,20 +797,20 @@ void ejectActorShell(SVECTOR *pos) {
 }
 
 typedef struct {
-    SVECTOR unk0;
-    SVECTOR unk8;
-    SVECTOR unk10;
-    SVECTOR unk18;
-    s16 unk20;
-    s16 unk22;
+    SVECTOR tip;
+    SVECTOR tail;
+    SVECTOR vel;
+    SVECTOR muzzle;
+    s16 flashTime;
+    s16 life;
     s16 unk24;
     s16 unk26;
-    void *unk28;
-    struct Task *unk2C;
-    s32 unk30;
+    void *ownerVals;
+    struct Task *owner;
+    s32 ownerId;
     s32 unk34;
-    struct Task *unk38;
-    s32 unk3C;
+    struct Task *target;
+    s32 targetId;
 } Unk80060AEC;
 
 void bulletTask();
@@ -866,9 +866,9 @@ void bulletTask(void) {
     col = 200;
     SetRotMatrix(&gViewMatrix);
     SetTransMatrix(&gViewMatrix);
-    if (d->unk20 != 0) {
-        d->unk20--;
-        gOtz = RotTransPers(&d->unk18, (s32 *)&prim->x0, &gGteP, &gGteFlag);
+    if (d->flashTime != 0) {
+        d->flashTime--;
+        gOtz = RotTransPers(&d->muzzle, (s32 *)&prim->x0, &gGteP, &gGteFlag);
         if (!(gGteFlag & 0xFFFFE000) && gOtz > 8 && gOtz < 0x1770) {
             s32 sn;
             s32 cs;
@@ -901,11 +901,11 @@ void bulletTask(void) {
             AddPrim(gCurOt + (gOtz >> 3), prim++);
         }
     }
-    lerpVec3((s16 *)&d->unk0, (s16 *)&d->unk8, 0x200, (s16 *)&b);
-    lerpVec3((s16 *)&d->unk0, (s16 *)&d->unk8, 0x200, (s16 *)&a);
+    lerpVec3((s16 *)&d->tip, (s16 *)&d->tail, 0x200, (s16 *)&b);
+    lerpVec3((s16 *)&d->tip, (s16 *)&d->tail, 0x200, (s16 *)&a);
     b.vy += 0x10;
     a.vy -= 0x10;
-    gOtz = RotTransPers4(&d->unk0, &b, &a, &d->unk8, (s32 *)&prim->x0, (s32 *)&prim->x1, (s32 *)&prim->x2, (s32 *)&prim->x3, &gGteP, &gGteFlag);
+    gOtz = RotTransPers4(&d->tip, &b, &a, &d->tail, (s32 *)&prim->x0, (s32 *)&prim->x1, (s32 *)&prim->x2, (s32 *)&prim->x3, &gGteP, &gGteFlag);
     if (!(gGteFlag & 0xFFFFE000) && gOtz > 8 && gOtz < 0x1770) {
         SetPolyFT4(prim);
         SetSemiTrans(prim, 1);
@@ -956,22 +956,22 @@ void bulletTask(void) {
         }
     }
     gNextPrim = prim;
-    d->unk0.vx += (d->unk10.vx << 1) * gFrameStep;
-    d->unk0.vy += (d->unk10.vy << 1) * gFrameStep;
-    d->unk0.vz += (d->unk10.vz << 1) * gFrameStep;
-    d->unk8.vx += (d->unk10.vx << 1) * gFrameStep;
-    d->unk8.vy += (d->unk10.vy << 1) * gFrameStep;
-    d->unk8.vz += (d->unk10.vz << 1) * gFrameStep;
+    d->tip.vx += (d->vel.vx << 1) * gFrameStep;
+    d->tip.vy += (d->vel.vy << 1) * gFrameStep;
+    d->tip.vz += (d->vel.vz << 1) * gFrameStep;
+    d->tail.vx += (d->vel.vx << 1) * gFrameStep;
+    d->tail.vy += (d->vel.vy << 1) * gFrameStep;
+    d->tail.vz += (d->vel.vz << 1) * gFrameStep;
     if (d->unk26 > 0) {
-        if (distanceXZ(&d->unk0, &gCameraPos) < 0x100 || d->unk22-- < 0) {
+        if (distanceXZ(&d->tip, &gCameraPos) < 0x100 || d->life-- < 0) {
             h->unk268 = d->unk26;
             goto kill;
         }
     } else {
-        d->unk22 -= 0x20;
+        d->life -= 0x20;
     }
     if (d->unk24 == -1) {
-        if (d->unk22 >= 0) {
+        if (d->life >= 0) {
             return;
         }
     } else {
@@ -979,31 +979,31 @@ void bulletTask(void) {
         if (d->unk24 >= 0) {
             return;
         }
-        if (d->unk28 != NULL) {
-            if (d->unk2C->id == d->unk30) {
-                ((Unk80060AEC_Hit *)d->unk28)->unk10 = 2;
-                ((Unk80060AEC_Hit *)d->unk28)->unk12 = 0;
-                ((Unk80060AEC_Hit *)d->unk28)->unk11 = 2;
+        if (d->ownerVals != NULL) {
+            if (d->owner->id == d->ownerId) {
+                ((Unk80060AEC_Hit *)d->ownerVals)->unk10 = 2;
+                ((Unk80060AEC_Hit *)d->ownerVals)->unk12 = 0;
+                ((Unk80060AEC_Hit *)d->ownerVals)->unk11 = 2;
             }
             removeCurrentTask();
             return;
         }
         if (d->unk34 != 0) {
             shootFace(d->unk34);
-            d->unk8.vx = d->unk0.vx;
-            d->unk8.vy = d->unk0.vy;
-            d->unk8.vz = d->unk0.vz;
-            d->unk10.vx = -(d->unk10.vx * randRange(0x1770)) >> 12;
-            d->unk10.vy = -(d->unk10.vy * randRange(0x1770)) >> 12;
-            d->unk10.vz = -(d->unk10.vz * randRange(0x1770)) >> 12;
+            d->tail.vx = d->tip.vx;
+            d->tail.vy = d->tip.vy;
+            d->tail.vz = d->tip.vz;
+            d->vel.vx = -(d->vel.vx * randRange(0x1770)) >> 12;
+            d->vel.vy = -(d->vel.vy * randRange(0x1770)) >> 12;
+            d->vel.vz = -(d->vel.vz * randRange(0x1770)) >> 12;
             d->unk34 = 0;
-            d->unk28 = NULL;
+            d->ownerVals = NULL;
             d->unk26 = 0;
             d->unk24 = -1;
-            d->unk22 = 0x100;
-            d->unk0.vx += d->unk10.vx * 8;
-            d->unk0.vy += d->unk10.vy * 8;
-            d->unk0.vz += d->unk10.vz * 8;
+            d->life = 0x100;
+            d->tip.vx += d->vel.vx * 8;
+            d->tip.vy += d->vel.vy * 8;
+            d->tip.vz += d->vel.vz * 8;
             return;
         }
     }
@@ -1021,43 +1021,43 @@ void createBullet(SVECTOR *pos, SVECTOR *vel, struct Task *owner, s32 arg3, s16 
         if (owner != NULL) {
             void *v = owner->vals;
 
-            d->unk2C = owner;
-            d->unk28 = v;
-            d->unk30 = owner->id;
+            d->owner = owner;
+            d->ownerVals = v;
+            d->ownerId = owner->id;
         } else {
-            d->unk28 = NULL;
+            d->ownerVals = NULL;
         }
-        d->unk38 = arg6;
+        d->target = arg6;
         if (arg6 != NULL) {
-            d->unk3C = arg6->id;
+            d->targetId = arg6->id;
         }
         d->unk26 = arg5;
         if (arg5 != -1) {
-            d->unk20 = 1;
+            d->flashTime = 1;
         } else {
-            d->unk20 = 0;
+            d->flashTime = 0;
         }
-        d->unk22 = (arg5 > 0) ? 100 : 0xFF;
+        d->life = (arg5 > 0) ? 100 : 0xFF;
         d->unk34 = arg3;
         d->unk24 = arg4;
-        d->unk8.vx = pos->vx;
-        d->unk8.vy = pos->vy;
-        d->unk8.vz = pos->vz;
-        d->unk18.vx = pos->vx;
-        d->unk18.vy = pos->vy;
-        d->unk18.vz = pos->vz;
-        d->unk10.vx = vel->vx;
-        d->unk10.vy = vel->vy;
-        d->unk10.vz = vel->vz;
-        d->unk0.vx = pos->vx;
-        d->unk0.vy = pos->vy;
-        d->unk0.vz = pos->vz;
-        d->unk0.vx += d->unk10.vx * 8;
-        d->unk0.vy += d->unk10.vy * 8;
-        d->unk0.vz += d->unk10.vz * 8;
-        d->unk8.vx -= d->unk10.vx * 3;
-        d->unk8.vy -= d->unk10.vy * 3;
-        d->unk8.vz -= d->unk10.vz * 3;
+        d->tail.vx = pos->vx;
+        d->tail.vy = pos->vy;
+        d->tail.vz = pos->vz;
+        d->muzzle.vx = pos->vx;
+        d->muzzle.vy = pos->vy;
+        d->muzzle.vz = pos->vz;
+        d->vel.vx = vel->vx;
+        d->vel.vy = vel->vy;
+        d->vel.vz = vel->vz;
+        d->tip.vx = pos->vx;
+        d->tip.vy = pos->vy;
+        d->tip.vz = pos->vz;
+        d->tip.vx += d->vel.vx * 8;
+        d->tip.vy += d->vel.vy * 8;
+        d->tip.vz += d->vel.vz * 8;
+        d->tail.vx -= d->vel.vx * 3;
+        d->tail.vy -= d->vel.vy * 3;
+        d->tail.vz -= d->vel.vz * 3;
     }
 }
 
@@ -1323,10 +1323,10 @@ typedef struct {
     s16 unk1DE;
     s16 unk1E0;
     s16 unk1E2;
-    void *unk1E4;
-    s32 unk1E8;
-    struct Task *unk1EC;
-    s32 unk1F0;
+    void *ownerVals;
+    s32 target;
+    struct Task *owner;
+    s32 ownerId;
 } Unk800618D0;
 
 extern void explosiveShotTask();
@@ -1342,14 +1342,14 @@ void createExplosiveShot(SVECTOR *pos, SVECTOR *rot, struct Task *owner, s32 a3,
     d = (Unk800618D0 *)t->data;
     d->unk1E0 = 0xFF;
     if (owner != NULL) {
-        d->unk1E4 = owner->vals;
-        d->unk1EC = owner;
-        d->unk1F0 = owner->id;
+        d->ownerVals = owner->vals;
+        d->owner = owner;
+        d->ownerId = owner->id;
     } else {
-        d->unk1E4 = NULL;
+        d->ownerVals = NULL;
     }
-    d->unk1E8 = a3;
-    if (d->unk1E4 == NULL && a3 == 0) {
+    d->target = a3;
+    if (d->ownerVals == NULL && a3 == 0) {
         d->unk1E2 = -1;
     } else {
         d->unk1E2 = a4;
@@ -1481,7 +1481,7 @@ void createBlastCloud(Unk8002A35C *pos, s16 arg1) {
         d->y = pos->y;
         d->z = pos->z;
         i = 15;
-        D_800B6434 = 0x305F;
+        gScreenShake = 0x305F;
         do {
             d->size[i] = randRange(0x10) + 0x10;
             d->rotA[i] = randRange(0x1000);
@@ -1492,9 +1492,9 @@ void createBlastCloud(Unk8002A35C *pos, s16 arg1) {
             d->velY[i] = randRange(0x30) + 0x20;
             d->velZ[i] = randRange(2) + 1;
         } while (i--);
-        o->unk24E = randRange(0x30) - 0x18;
-        o->unk250 = randRange(0x30) - 0x18;
-        o->unk252 = randRange(0x30) - 0x18;
+        o->shakeX = randRange(0x30) - 0x18;
+        o->shakeY = randRange(0x30) - 0x18;
+        o->shakeZ = randRange(0x30) - 0x18;
         playSweepSound(0x3E);
     }
 }
@@ -1565,7 +1565,7 @@ s32 isFirePressed(void) {
         if (gMaskLeft[17] & gPadPressedMapped[0]) {
             return -1;
         }
-        if (gMaskLeft[11] & D_800B725C) {
+        if (gMaskLeft[11] & gPad2PressedMapped) {
             return -1;
         }
     }
@@ -1576,7 +1576,7 @@ s32 isFirePressed(void) {
         if (gMaskLeft[13] & gPadPressedMapped[0]) {
             return -1;
         }
-        if (gMaskLeft[11] & D_800B725C) {
+        if (gMaskLeft[11] & gPad2PressedMapped) {
             return -1;
         }
     }
@@ -1591,7 +1591,7 @@ INCLUDE_DATA("asm/dh2/nonmatchings/game_5E250", D_80097250);
 
 INCLUDE_DATA("asm/dh2/nonmatchings/game_5E250", D_800972D0);
 
-INCLUDE_DATA("asm/dh2/nonmatchings/game_5E250", D_80097350);
+INCLUDE_DATA("asm/dh2/nonmatchings/game_5E250", gCardPorts);
 
 INCLUDE_DATA("asm/dh2/nonmatchings/game_5E250", D_80097358);
 

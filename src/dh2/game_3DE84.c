@@ -40,7 +40,7 @@ void saveCardFile();
 extern void *memcpy(void *dst, const void *src, u32 n);
 void drawMapTask(void);
 
-static s16 D_800B69E8;
+static s16 gEditTimer;
 
 static s16 gPcFileSlot;
 
@@ -355,7 +355,7 @@ typedef struct {
     s16 unk18;
 } Unk8003ECAC;
 
-extern u8 *D_8016B314;
+extern u8 *gLevelFileBuf;
 extern s32 gSavedFileSize;
 extern u8 *gRoutes;
 s32 loadCardFile(char *name, u8 *dst, s16 slot);
@@ -364,7 +364,7 @@ void openVblankEvent(void);
 
 void verifyLevelFile(char *name) {
     Unk8003ECAC *d = (Unk8003ECAC *)gTaskPtrs[4]->vals;
-    u8 *buf = D_8016B314;
+    u8 *buf = gLevelFileBuf;
     u8 *p;
     s32 n;
     s32 i;
@@ -458,7 +458,7 @@ void openVblankEvent(void);
 extern s32 gSavedFileSize;
 
 void loadLevelFile(char *name) {
-    u8 *buf = D_8016B314;
+    u8 *buf = gLevelFileBuf;
     s32 n;
     u8 *src;
 
@@ -579,8 +579,8 @@ void loadEditCursor(void) {
         src->x = o->x;
         src->y = o->y;
         src->z = o->z;
-        src->unk1A = o->unk1A;
-        cfg->unkC = o->unk10;
+        src->unk1A = o->angle;
+        cfg->unkC = o->route;
     }
 }
 
@@ -588,7 +588,7 @@ void drawPathBar(s32 value, s32 total, s8 r, s8 g, s32 b) {
     TILE *prim = gNextPrim;
     s32 x;
 
-    if ((gMaskTriangle & *(volatile s32 *)&gPadHeld) && ((Unk800462F0_Mesh *)gEditPathPoints)->unk100 != 0 && total != 0) {
+    if ((gMaskTriangle & *(volatile s32 *)&gPadHeld) && ((Unk800462F0_Mesh *)gEditPathPoints)->length != 0 && total != 0) {
         x = (value << 8) / total;
         prim->x0 = x + 0x7F;
         prim->y0 = 0x13;
@@ -652,7 +652,7 @@ void pickNearestItem(void) {
     do {
         m = &gCameraPaths[i];
         for (j = 0; j < 15; j++) {
-            if (m->unk108[j] == 0) {
+            if (m->used[j] == 0) {
                 break;
             }
             d = distanceXZNear(&m->v[j], &p->unk10);
@@ -666,9 +666,9 @@ void pickNearestItem(void) {
     } while (i--);
     i = 0xFF;
     do {
-        if (gEditPath == -1 || gSpawns[i].unk14 == gEditPath) {
+        if (gEditPath == -1 || gSpawns[i].path == gEditPath) {
             o = &gSpawns[i];
-            if (o->unk12 == gEditWaitSpawns && o->unk16 != 0) {
+            if (o->waits == gEditWaitSpawns && o->used != 0) {
                 d = distanceXZNear((SVECTOR *)o, &p->unk10);
                 if (d < best) {
                     best = d;
@@ -698,17 +698,17 @@ void updateEditTime(void) {
         pickNearestItem();
         loadEditCursor();
         if (gEditMode == 2) {
-            gEditTime = gSpawns[gEditSpawn].unk8;
+            gEditTime = gSpawns[gEditSpawn].time;
         }
-        D_800B69E8 = -1;
+        gEditTimer = -1;
     }
     if (gMaskTriangle & *(volatile s32 *)&gPadHeld) {
         if (gEditWaitSpawns != 0) {
             step = 0x1D4C;
             max = 0x3A980;
         } else {
-            step = gCameraPaths[gEditPath].unk100 / 32;
-            max = gCameraPaths[gEditPath].unk100;
+            step = gCameraPaths[gEditPath].length / 32;
+            max = gCameraPaths[gEditPath].length;
         }
         if (gMaskRight & gPadPressed[0]) {
             gEditTime += step / 4;
@@ -729,10 +729,10 @@ void updateEditTime(void) {
             gEditTime = max - 1;
         }
         if (gEditMode == 2) {
-            gSpawns[gEditSpawn].unk8 = gEditTime;
+            gSpawns[gEditSpawn].time = gEditTime;
         }
-    } else if (D_800B69E8 != 0) {
-        D_800B69E8 = 0;
+    } else if (gEditTimer != 0) {
+        gEditTimer = 0;
         gEditMode = 0;
     }
 }
@@ -744,17 +744,17 @@ void measurePath(void) {
     s32 j;
 
     for (i = 0; i < 15; i++) {
-        ((Unk800462F0_Mesh *)gEditPathPoints)->unk148[i] = sum;
-        if (((Unk800462F0_Mesh *)gEditPathPoints)->unk108[i + 1] == 0) {
-            ((Unk800462F0_Mesh *)gEditPathPoints)->unk100 = sum;
+        ((Unk800462F0_Mesh *)gEditPathPoints)->dists[i] = sum;
+        if (((Unk800462F0_Mesh *)gEditPathPoints)->used[i + 1] == 0) {
+            ((Unk800462F0_Mesh *)gEditPathPoints)->length = sum;
             break;
         }
         sum += distanceXZ(&gEditPathPoints[i], &gEditPathPoints[i + 1]);
     }
     j = 255;
     do {
-        if (gSpawns[j].unk14 == gEditPath && gSpawns[j].unk12 == 0 && sum < gSpawns[j].unk8) {
-            gSpawns[j].unk8 = sum - 1;
+        if (gSpawns[j].path == gEditPath && gSpawns[j].waits == 0 && sum < gSpawns[j].time) {
+            gSpawns[j].time = sum - 1;
         }
     } while (j--);
 }
@@ -947,7 +947,7 @@ void drawPath(s16 colour, s16 idx) {
     s16 i;
 
     for (i = 0; i < 15; i++) {
-        if (!(idx == gEditPath && i + 1 == gEditSpawn) && (mesh->unk108[i] == 0 || mesh->unk108[i + 1] == 0)) {
+        if (!(idx == gEditPath && i + 1 == gEditSpawn) && (mesh->used[i] == 0 || mesh->used[i + 1] == 0)) {
             break;
         }
         projectPoint(&mesh->v[i], &prim->x0);
@@ -967,7 +967,7 @@ void drawPath(s16 colour, s16 idx) {
     projectPoint(pos, sxy);
     if (gEditWaitSpawns != 0 && idx == gEditPath) {
         drawCrossMarker(sxy, 0xFF);
-        drawViewCone(sxy, mesh->unk80[i].vy);
+        drawViewCone(sxy, mesh->rots[i].vy);
     } else {
         drawCrossMarker(sxy, 0x80);
     }
@@ -992,7 +992,7 @@ void drawPathSpawns(void) {
     p = (Unk80040BA4_Vals *)gCurTask->vals;
     i = 0xFF;
     do {
-        if (gSpawns[i].unk16 != 0 && gEditPath == gSpawns[i].unk14 && gEditWaitSpawns == gSpawns[i].unk12) {
+        if (gSpawns[i].used != 0 && gEditPath == gSpawns[i].path && gEditWaitSpawns == gSpawns[i].waits) {
             projectPoint((SVECTOR *)&gSpawns[i], sxy);
             drawPlusMarker(sxy);
             drawPointNumber(&gSpawns[i], 0x100 - i);
@@ -1090,7 +1090,7 @@ extern char D_800881C8[];
 extern char D_800881D4[];
 extern char D_800881E0[];
 extern char D_800881EC[];
-extern char D_80094C0C[][16];
+extern char gLevelNames[][16];
 
 void drawEditMenu(void) {
     Unk801F7550 *d = (Unk801F7550 *)gTaskPtrs[4]->vals;
@@ -1098,7 +1098,7 @@ void drawEditMenu(void) {
     FntPrint("FREE\n");
     FntPrint(D_800881C8, gEditPath);
     FntPrint(D_800881D4, d->unkC);
-    FntPrint(D_800881E0, D_80094C0C[gEditLevel]);
+    FntPrint(D_800881E0, gLevelNames[gEditLevel]);
     FntPrint("CARD \n");
     FntPrint("GROUP\n");
     FntPrint(D_800881EC, gEditStep);
@@ -1255,8 +1255,8 @@ void updateEditMode(void) {
     if (gEditHolding != 0) {
         if (gEditMode == 2) {
             FntPrint("HOLDING PROGRAM %d\n", t->unkC);
-            FntPrint("LINKED TO PATH %d\n", gSpawns[gEditSpawn].unk14);
-            gEditPath = gSpawns[gEditSpawn].unk14;
+            FntPrint("LINKED TO PATH %d\n", gSpawns[gEditSpawn].path);
+            gEditPath = gSpawns[gEditSpawn].path;
             gEditPathPoints = gCameraPaths[gEditPath].v;
         }
     } else {
@@ -1290,20 +1290,20 @@ void addEditSpawn(void) {
     s16 t;
 
     do {
-        if (gSpawns[i].unk16 == 0) {
+        if (gSpawns[i].used == 0) {
             gSpawns[i].x = o->x;
             gSpawns[i].y = o->y;
             gSpawns[i].z = o->z;
             findFloorFace(&gSpawns[i]);
-            gSpawns[i].unk1A = o->unk1A;
+            gSpawns[i].angle = o->unk1A;
             t = c->unkC;
-            gSpawns[i].unk16 = -1;
-            gSpawns[i].unk12 = gEditWaitSpawns;
-            gSpawns[i].unk14 = gEditPath;
-            gSpawns[i].unk8 = 0;
+            gSpawns[i].used = -1;
+            gSpawns[i].waits = gEditWaitSpawns;
+            gSpawns[i].path = gEditPath;
+            gSpawns[i].time = 0;
             gSpawns[i].unkC = 10;
-            gSpawns[i].unk18 = 0;
-            gSpawns[i].unk10 = t;
+            gSpawns[i].done = 0;
+            gSpawns[i].route = t;
             return;
         }
     } while (i--);
@@ -1602,8 +1602,8 @@ void storeEditCursor(void) {
         o->x = src->x;
         o->y = src->y;
         o->z = src->z;
-        o->unk1A = src->unk1A;
-        o->unk10 = cfg->unkC;
+        o->angle = src->unk1A;
+        o->route = cfg->unkC;
     }
 }
 
@@ -1612,8 +1612,8 @@ void editorTask(void);
 void playTask(void) {
     Unk801F7550 *p = (Unk801F7550 *)gTaskPtrs[4]->vals;
 
-    if (D_800B6CE0 != 0) {
-        D_800B6CE0 = 0;
+    if (gQuitRequested != 0) {
+        gQuitRequested = 0;
         gOptions->unk0 = 1;
         removeTasksByFlags(0x12);
         initVoices();
@@ -1679,47 +1679,47 @@ s16 n;
             m->v[k].vx = 0;
             m->v[k].vy = 0;
             m->v[k].vz = 0;
-            m->unk80[k].vx = 0;
-            m->unk80[k].vy = 0;
-            m->unk80[k].vz = 0;
-            m->unk108[k] = 0;
+            m->rots[k].vx = 0;
+            m->rots[k].vy = 0;
+            m->rots[k].vz = 0;
+            m->used[k] = 0;
             m->unk188[k] = 1;
             m->unk128[k] = 0;
         } while (k--);
         k = 255;
         do {
-            if (gSpawns[k].unk14 == idx) {
-                gSpawns[k].unk16 = 0;
+            if (gSpawns[k].path == idx) {
+                gSpawns[k].used = 0;
             }
         } while (k--);
-        m->unk1A8 = 0;
+        m->kind = 0;
         return;
     }
     for (k = n; k < 15; k++) {
         m->v[k].vx = m->v[k + 1].vx;
         m->v[k].vy = m->v[k + 1].vy;
         m->v[k].vz = m->v[k + 1].vz;
-        m->unk80[k].vx = m->unk80[k + 1].vx;
-        m->unk80[k].vy = m->unk80[k + 1].vy;
-        m->unk80[k].vz = m->unk80[k + 1].vz;
-        m->unk108[k] = m->unk108[k + 1];
+        m->rots[k].vx = m->rots[k + 1].vx;
+        m->rots[k].vy = m->rots[k + 1].vy;
+        m->rots[k].vz = m->rots[k + 1].vz;
+        m->used[k] = m->used[k + 1];
         m->unk188[k] = m->unk188[k + 1];
         m->unk128[k] = m->unk128[k + 1];
     }
     m->v[k].vx = 0;
     m->v[k].vy = 0;
     m->v[k].vz = 0;
-    m->unk80[k].vx = 0;
-    m->unk80[k].vy = 0;
-    m->unk80[k].vz = 0;
-    m->unk108[k] = 0;
+    m->rots[k].vx = 0;
+    m->rots[k].vy = 0;
+    m->rots[k].vz = 0;
+    m->used[k] = 0;
     m->unk188[k] = 1;
     m->unk128[k] = 0;
 }
 
 extern s32 gDebugFont;
-extern s32 D_800B6B68;
-extern s16 D_800B6EA0;
+extern s32 gDebugFont3;
+extern s16 gDrawView;
 extern s16 gEditHolding;
 extern s32 gScore;
 extern s32 gPendingScore;
@@ -1763,7 +1763,7 @@ void editorTask(void) {
         gDebugFont2 = FntOpen(0x14, 0x78, 0x64, 0x58, 1, 0xA0);
         gDebugFont = FntOpen(gScreenWidth - 0x140, 0x78, 0xF0, 0x58, 1, 0xA0);
     }
-    FntFlush(D_800B6B68);
+    FntFlush(gDebugFont3);
     if ((gMaskSquare & *(volatile s32 *)&gPadHeld) && (gMaskCircle & *(volatile s32 *)&gPadHeld) && (gMaskSquare & gPad2Held) && (gMaskCircle & gMenuPressed)) {
         clearSparePaths();
     }
@@ -1787,19 +1787,19 @@ void editorTask(void) {
     if (gEditWaitSpawns != 0) {
         drawPathBar(gEditTime, 240000, 0, 0, 0xA0);
     } else {
-        drawPathBar(gEditTime, ((Unk800462F0_Mesh *)gEditPathPoints)->unk100, 0, 0xA0, 0);
+        drawPathBar(gEditTime, ((Unk800462F0_Mesh *)gEditPathPoints)->length, 0, 0xA0, 0);
     }
     if (gEditMode == 1) {
         measurePath();
     }
     if (p->unk26 != 0) {
-        if (D_800B6EA0 == 1) {
-            D_800B6EA0 = 2;
+        if (gDrawView == 1) {
+            gDrawView = 2;
         } else {
-            D_800B6EA0 = 1;
+            gDrawView = 1;
         }
     }
-    if (D_800B6EA0 != 1) {
+    if (gDrawView != 1) {
         updateEditMode();
     } else {
         updateEditMode();
@@ -1810,7 +1810,7 @@ void editorTask(void) {
         if (gEditMode == 2) {
             gEditHolding = 0;
             gEditMode = 0;
-            gSpawns[gEditSpawn].unk16 = 0;
+            gSpawns[gEditSpawn].used = 0;
         }
         if (gEditMode == 1) {
             deletePathPoint(gEditPath, gEditSpawn);
@@ -1826,9 +1826,9 @@ void editorTask(void) {
             gEditHolding = -1;
         } else if (gEditMode == 1) {
             if (gEditSpawn < 15) {
-                ((Unk800462F0_Mesh *)gEditPathPoints)->unk108[gEditSpawn] = 1;
+                ((Unk800462F0_Mesh *)gEditPathPoints)->used[gEditSpawn] = 1;
                 gEditSpawn++;
-                if (((Unk800462F0_Mesh *)gEditPathPoints)->unk108[gEditSpawn] != 0) {
+                if (((Unk800462F0_Mesh *)gEditPathPoints)->used[gEditSpawn] != 0) {
                     p->pos.vx = gEditPathPoints[gEditSpawn].vx;
                     p->pos.vy = gEditPathPoints[gEditSpawn].vy;
                     p->pos.vz = gEditPathPoints[gEditSpawn].vz;
@@ -1914,14 +1914,14 @@ extern void FntFlush();
 
 void editPathKind(void) {
     FntPrint(gDebugFont2, "PATH %d\n\n", gEditPath);
-    FntPrint(gDebugFont2, "TYPE:\n%s\n", gCameraKinds[((Unk800462F0_Mesh *)gEditPathPoints)->unk1A8]);
+    FntPrint(gDebugFont2, "TYPE:\n%s\n", gCameraKinds[((Unk800462F0_Mesh *)gEditPathPoints)->kind]);
     FntFlush(gDebugFont2);
     if (gMaskCircle & *(volatile s32 *)&gMenuPressed) {
-        ((Unk800462F0_Mesh *)gEditPathPoints)->unk1A8 = (((Unk800462F0_Mesh *)gEditPathPoints)->unk1A8 + 1) % 9;
+        ((Unk800462F0_Mesh *)gEditPathPoints)->kind = (((Unk800462F0_Mesh *)gEditPathPoints)->kind + 1) % 9;
     }
     if (gMaskSquare & *(volatile s32 *)&gMenuPressed) {
-        if (--((Unk800462F0_Mesh *)gEditPathPoints)->unk1A8 < 0) {
-            ((Unk800462F0_Mesh *)gEditPathPoints)->unk1A8 = 8;
+        if (--((Unk800462F0_Mesh *)gEditPathPoints)->kind < 0) {
+            ((Unk800462F0_Mesh *)gEditPathPoints)->kind = 8;
         }
     }
 }
@@ -1936,7 +1936,7 @@ typedef struct {
     s16 unkE;
 } Unk800434A4_Vals;
 
-extern Unk80095620 D_80095620[];
+extern Unk80095620 gOpPages[];
 extern char D_800B64D0[];
 extern char D_800B64D8[];
 extern s16 gOpMenuLength;
@@ -1946,9 +1946,9 @@ void printOpMenu(void) {
     s16 i;
 
     v = (Unk800434A4_Vals *)gCurTask->vals;
-    FntPrint(gDebugFont2, D_800B64D0, D_80095620[v->unkE].name);
-    for (i = 0; D_80095620[v->unkE].lines[i][0] != 0; i++) {
-        FntPrint(gDebugFont2, D_800B64D8, D_80095620[v->unkE].lines[i]);
+    FntPrint(gDebugFont2, D_800B64D0, gOpPages[v->unkE].name);
+    for (i = 0; gOpPages[v->unkE].lines[i][0] != 0; i++) {
+        FntPrint(gDebugFont2, D_800B64D8, gOpPages[v->unkE].lines[i]);
     }
     gOpMenuLength = i - 2;
 }
@@ -1988,7 +1988,7 @@ typedef struct {
     s16 name[0x20];
 } CamScript;
 
-extern s32 D_80094BB0[];
+extern s32 gBonusScores[];
 extern char D_80094CFC[][52];
 extern char gAttackNames[][16];
 extern char gRouteOpNames[][16];
@@ -2003,7 +2003,7 @@ extern char gEffectNames[][16];
 extern char gPathSpeeds[][24];
 extern char D_80096A80[][20];
 extern char D_80096CBB[][26];
-extern char *D_800967C8[];
+extern char *gBonusNames[];
 extern s16 gRouteOpCount;
 extern s16 D_800B6B10;
 extern struct Task *D_801F7550;
@@ -2072,7 +2072,7 @@ void printRoute(void) {
                 val = 13;
             }
             val = (val - 1) % 13;
-            FntPrint(gDebugFont, " %d\n", D_80094BB0[val]);
+            FntPrint(gDebugFont, " %d\n", gBonusScores[val]);
             val++;
             ((CamScript *)gRoutes)[d->row].arg[n + d->top] = val;
         } else if (code == 0x3B) {
@@ -2163,7 +2163,7 @@ void printRoute(void) {
                 val = 24;
             }
             val = (val - 1) % 24;
-            FntPrint(gDebugFont, " %s\n", D_800967C8[val]);
+            FntPrint(gDebugFont, " %s\n", gBonusNames[val]);
             val++;
             ((CamScript *)gRoutes)[d->row].arg[n + d->top] = val;
         } else if (code == 0x1) {
@@ -2267,12 +2267,12 @@ void printRoute(void) {
 
 typedef struct {
     u8 pad0[4];
-    s16 unk4;
+    s16 menuRow;
     u8 pad6[0xA];
-    s16 unk10;
+    s16 level;
     u8 unk12;
     u8 pad13[3];
-    s16 unk16;
+    s16 file;
     s16 unk18;
     u8 pad1A[2];
     s16 unk1C;
@@ -2283,11 +2283,11 @@ void printCardMenu(void) {
     Unk800446B8 *p = (Unk800446B8 *)gCurTask->vals;
     char name[8];
 
-    strcpy(name, D_80094C0C[p->unk10]);
+    strcpy(name, gLevelNames[p->level]);
     name[4] = p->unk12 + '1';
     name[5] = '\0';
     FntPrint(gDebugFont2, "CARD \n\n");
-    FntPrint(gDebugFont2, D_800881E0, gCardFiles[p->unk16]);
+    FntPrint(gDebugFont2, D_800881E0, gCardFiles[p->file]);
     FntPrint(gDebugFont2, "SAVE %s\n", name);
     if (p->unk18 == 0) {
         FntPrint(gDebugFont2, "VERIFY %s\n", name);
@@ -2297,9 +2297,9 @@ void printCardMenu(void) {
         FntPrint(gDebugFont2, "VERIFY FAIL\n", name);
     }
     FntPrint(gDebugFont2, "UPDATE DIR\n");
-    FntPrint(gDebugFont2, "DEL %s\n", gCardFiles[p->unk16]);
+    FntPrint(gDebugFont2, "DEL %s\n", gCardFiles[p->file]);
     FntPrint(gDebugFont2, "EXIT\n");
-    drawMenuArrow(0xD, p->unk4 * 8 + 0x88, 0, 0xFF, 0);
+    drawMenuArrow(0xD, p->menuRow * 8 + 0x88, 0, 0xFF, 0);
 }
 
 void printGroupMenu(void) {
@@ -2310,7 +2310,7 @@ void printGroupMenu(void) {
     name[5] = p->unk12 + 'A';
     name[6] = '\0';
     FntPrint(gDebugFont2, "GROUPS\n\n");
-    FntPrint(gDebugFont2, D_800881E0, gCardFiles[p->unk16]);
+    FntPrint(gDebugFont2, D_800881E0, gCardFiles[p->file]);
     FntPrint(gDebugFont2, "SAVE %s\n", name);
     if (p->unk18 == 0) {
         FntPrint(gDebugFont2, "VRFY %s\n", name);
@@ -2320,16 +2320,16 @@ void printGroupMenu(void) {
         FntPrint(gDebugFont2, "VERIFY FAIL\n", name);
     }
     FntPrint(gDebugFont2, "UPDATE DIR\n");
-    FntPrint(gDebugFont2, "DEL %s\n", gCardFiles[p->unk16]);
+    FntPrint(gDebugFont2, "DEL %s\n", gCardFiles[p->file]);
     FntPrint(gDebugFont2, "G START %d\n", p->unk1C);
     FntPrint(gDebugFont2, "G END   %d\n", p->unk1E);
     FntPrint(gDebugFont2, "EXIT\n");
-    drawMenuArrow(0xD, p->unk4 * 8 + 0x88, 0, 0xFF, 0);
+    drawMenuArrow(0xD, p->menuRow * 8 + 0x88, 0, 0xFF, 0);
 }
 
 INCLUDE_RODATA("asm/dh2/nonmatchings/game_3DE84", D_8008839C);
 
-s16 D_800B656E = -1;
+s16 gCopiedRoute = -1;
 
 s16 D_800B6570 = 0;
 
@@ -2349,15 +2349,15 @@ void printCardFiles(void) {
 
 typedef struct {
     u8 pad0[4];
-    s16 unk4;
-    s16 unk6;
+    s16 menuRow;
+    s16 routeRow;
     u8 pad8[4];
-    s16 unkC;
+    s16 route;
     u8 padE[2];
-    s16 unk10;
+    s16 level;
     s16 unk12;
-    s16 unk14;
-    s16 unk16;
+    s16 mode;
+    s16 file;
     u8 pad18[4];
     s16 unk1C;
     s16 unk1E;
@@ -2367,7 +2367,7 @@ void updateCardMenu(void) {
     Unk80044E08 *p = (Unk80044E08 *)gCurTask->vals;
     char name[8];
 
-    strcpy(name, D_80094C0C[p->unk10]);
+    strcpy(name, gLevelNames[p->level]);
     name[4] = p->unk12 + '1';
     name[5] = '\0';
     printCardMenu();
@@ -2375,58 +2375,58 @@ void updateCardMenu(void) {
     FntFlush(gDebugFont2);
     FntFlush(gDebugFont);
     if (gMaskRight & gPadPressed[0]) {
-        if (p->unk4 == 0 || p->unk4 == 4) {
-            p->unk16++;
-            if (gCardFiles[p->unk16][0] == 0) {
-                p->unk16--;
+        if (p->menuRow == 0 || p->menuRow == 4) {
+            p->file++;
+            if (gCardFiles[p->file][0] == 0) {
+                p->file--;
             }
         } else {
             p->unk12++;
             if (p->unk12 == 4) {
-                p->unk10++;
+                p->level++;
                 p->unk12 = 0;
-                if (p->unk10 == 8) {
-                    p->unk10 = 0;
+                if (p->level == 8) {
+                    p->level = 0;
                 }
             }
         }
     }
     if (gMaskLeft[0] & gPadPressed[0]) {
-        if (p->unk4 == 0 || p->unk4 == 4) {
-            if (p->unk16 != 0) {
-                p->unk16--;
+        if (p->menuRow == 0 || p->menuRow == 4) {
+            if (p->file != 0) {
+                p->file--;
             }
         } else {
             p->unk12--;
             if (p->unk12 < 0) {
-                p->unk10--;
+                p->level--;
                 p->unk12 = 0;
-                if (p->unk10 == -1) {
-                    p->unk10 = 7;
+                if (p->level == -1) {
+                    p->level = 7;
                 }
             }
         }
     }
     if (gMaskDown & gPadPressed[0]) {
-        if (p->unk4 < 5) {
-            p->unk4++;
+        if (p->menuRow < 5) {
+            p->menuRow++;
         }
     }
     if (gMaskUp & gPadPressed[0]) {
-        if (p->unk4 > 0) {
-            p->unk4--;
+        if (p->menuRow > 0) {
+            p->menuRow--;
         }
     }
     if (gMaskCross & gPadPressed[0]) {
-        switch (p->unk4) {
+        switch (p->menuRow) {
         case 0:
-            if (gCardFiles[p->unk16][0] != 0) {
-                loadLevelFile(gCardFiles[p->unk16]);
-                p->unk14 = 0;
+            if (gCardFiles[p->file][0] != 0) {
+                loadLevelFile(gCardFiles[p->file]);
+                p->mode = 0;
             }
             break;
         case 1:
-            p->unk16 = 0;
+            p->file = 0;
             saveLevelFile(name);
             listCardFiles(0);
             break;
@@ -2434,17 +2434,17 @@ void updateCardMenu(void) {
             verifyLevelFile(name);
             break;
         case 3:
-            p->unk16 = 0;
+            p->file = 0;
             listCardFiles(0);
             break;
         case 4:
-            if (gCardFiles[p->unk16][0] != 0) {
-                removeCardFile(gCardFiles[p->unk16], 0);
+            if (gCardFiles[p->file][0] != 0) {
+                removeCardFile(gCardFiles[p->file], 0);
                 listCardFiles(0);
             }
             break;
         case 5:
-            p->unk14 = 0;
+            p->mode = 0;
             break;
         }
     }
@@ -2463,34 +2463,34 @@ void updateGroupMenu(void) {
     name[5] = p->unk12 + 'A';
     name[6] = '\0';
     printGroupMenu();
-    if (p->unk4 != 5 && p->unk4 != 6) {
+    if (p->menuRow != 5 && p->menuRow != 6) {
         printCardFiles();
     }
-    if (p->unk4 == 5) {
-        p->unk6 = 0;
-        p->unkC = p->unk1C;
+    if (p->menuRow == 5) {
+        p->routeRow = 0;
+        p->route = p->unk1C;
         printRoute();
     }
-    if (p->unk4 == 6) {
-        p->unk6 = 0;
-        p->unkC = p->unk1E;
+    if (p->menuRow == 6) {
+        p->routeRow = 0;
+        p->route = p->unk1E;
         printRoute();
     }
     FntFlush(gDebugFont2);
     FntFlush(gDebugFont);
     if (gMaskRight & gPadPressed[0]) {
-        if (p->unk4 == 5) {
+        if (p->menuRow == 5) {
             if (p->unk1C < p->unk1E) {
                 p->unk1C++;
             }
-        } else if (p->unk4 == 6) {
+        } else if (p->menuRow == 6) {
             if (p->unk1E < 0x80) {
                 p->unk1E++;
             }
-        } else if (p->unk4 == 0 || p->unk4 == 3) {
-            p->unk16++;
-            if (gCardFiles[p->unk16][0] == 0) {
-                p->unk16--;
+        } else if (p->menuRow == 0 || p->menuRow == 3) {
+            p->file++;
+            if (gCardFiles[p->file][0] == 0) {
+                p->file--;
             }
         } else {
             p->unk12++;
@@ -2500,17 +2500,17 @@ void updateGroupMenu(void) {
         }
     }
     if (gMaskLeft[0] & gPadPressed[0]) {
-        if (p->unk4 == 5) {
+        if (p->menuRow == 5) {
             if (p->unk1C > 0) {
                 p->unk1C--;
             }
-        } else if (p->unk4 == 6) {
+        } else if (p->menuRow == 6) {
             if (p->unk1C < p->unk1E) {
                 p->unk1E--;
             }
-        } else if (p->unk4 == 0 || p->unk4 == 3) {
-            if (p->unk16 != 0) {
-                p->unk16--;
+        } else if (p->menuRow == 0 || p->menuRow == 3) {
+            if (p->file != 0) {
+                p->file--;
             }
         } else {
             p->unk12--;
@@ -2520,23 +2520,23 @@ void updateGroupMenu(void) {
         }
     }
     if (gMaskDown & gPadPressed[0]) {
-        if (p->unk4 < 7) {
-            p->unk4++;
+        if (p->menuRow < 7) {
+            p->menuRow++;
         }
     }
     if (gMaskUp & gPadPressed[0]) {
-        if (p->unk4 > 0) {
-            p->unk4--;
+        if (p->menuRow > 0) {
+            p->menuRow--;
         }
     }
     if (gMaskCross & gPadPressed[0]) {
-        switch (p->unk4) {
+        switch (p->menuRow) {
         case 0:
-            loadGroupFile(gCardFiles[p->unk16], p->unk1C, p->unk1E);
-            p->unk14 = 0;
+            loadGroupFile(gCardFiles[p->file], p->unk1C, p->unk1E);
+            p->mode = 0;
             break;
         case 1:
-            p->unk16 = 0;
+            p->file = 0;
             saveGroupFile(name, p->unk1C, p->unk1E);
             listCardFiles(0);
             break;
@@ -2544,15 +2544,15 @@ void updateGroupMenu(void) {
             verifyLevelFile(name);
             break;
         case 3:
-            p->unk16 = 0;
+            p->file = 0;
             listCardFiles(0);
             break;
         case 4:
-            removeCardFile(gCardFiles[p->unk16], 0);
+            removeCardFile(gCardFiles[p->file], 0);
             listCardFiles(0);
             break;
         case 7:
-            p->unk14 = 0;
+            p->mode = 0;
             break;
         }
     }
@@ -2564,8 +2564,8 @@ typedef struct {
     u16 b[32];
 } Unk800451F4_Pal;
 
-extern Unk800451F4_Pal D_800BD9B4;
-extern Unk800451F4_Pal D_801F9BEC;
+extern Unk800451F4_Pal gClipRoute;
+extern Unk800451F4_Pal gUndoRoute;
 extern u8 gColorGreen[];
 extern u16 gMaskR2;
 extern s16 D_800B6570;
@@ -2577,7 +2577,7 @@ s32 copyPasteRoute(void) {
 
     if (gMaskR2 & *(volatile s32 *)&gPad2Held) {
         drawText(0x100, 0x50, "A TO COPY", 0x708, 0x1F4, gColorRed, gColorGreen);
-        if (D_800B656E == d->unkC) {
+        if (gCopiedRoute == d->unkC) {
             drawText(0x100, 0x61, "X TO UNDO", 0x708, 0x1F4, gColorRed, gColorGreen);
         } else {
             drawText(0x100, 0x61, "X TO PASTE", 0x708, 0x1F4, gColorRed, gColorGreen);
@@ -2585,31 +2585,31 @@ s32 copyPasteRoute(void) {
         if (gMaskTriangle & *(volatile s32 *)&gMenuPressed) {
             i = 31;
             do {
-                D_800BD9B4.r[i] = pal->r[i];
-                D_800BD9B4.g[i] = pal->g[i];
-                D_800BD9B4.b[i] = pal->b[i];
+                gClipRoute.r[i] = pal->r[i];
+                gClipRoute.g[i] = pal->g[i];
+                gClipRoute.b[i] = pal->b[i];
             } while (i--);
             D_800B6570 = 0;
             return -1;
         }
         if (gMaskCross & *(volatile s32 *)&gMenuPressed) {
             i = 31;
-            if (D_800B656E == d->unkC) {
+            if (gCopiedRoute == d->unkC) {
                 do {
-                    pal->r[i] = D_801F9BEC.r[i];
-                    pal->g[i] = D_801F9BEC.g[i];
-                    pal->b[i] = D_801F9BEC.b[i];
-                    D_800B656E = -1;
+                    pal->r[i] = gUndoRoute.r[i];
+                    pal->g[i] = gUndoRoute.g[i];
+                    pal->b[i] = gUndoRoute.b[i];
+                    gCopiedRoute = -1;
                 } while (i--);
             } else {
                 do {
-                    D_801F9BEC.r[i] = pal->r[i];
-                    D_801F9BEC.g[i] = pal->g[i];
-                    D_801F9BEC.b[i] = pal->b[i];
-                    pal->r[i] = D_800BD9B4.r[i];
-                    pal->g[i] = D_800BD9B4.g[i];
-                    pal->b[i] = D_800BD9B4.b[i];
-                    D_800B656E = d->unkC;
+                    gUndoRoute.r[i] = pal->r[i];
+                    gUndoRoute.g[i] = pal->g[i];
+                    gUndoRoute.b[i] = pal->b[i];
+                    pal->r[i] = gClipRoute.r[i];
+                    pal->g[i] = gClipRoute.g[i];
+                    pal->b[i] = gClipRoute.b[i];
+                    gCopiedRoute = d->unkC;
                 } while (i--);
             }
         }
@@ -2619,20 +2619,20 @@ s32 copyPasteRoute(void) {
 }
 
 typedef struct {
-    s16 unk0;
-    s16 unk2;
-    s16 unk4;
-    s16 unk6;
+    s16 active;
+    s16 column;
+    s16 menuRow;
+    s16 routeRow;
     s16 unk8;
-    s16 unkA;
-    s16 unkC;
-    s16 unkE;
-    s16 unk10;
+    s16 scroll;
+    s16 route;
+    s16 menuPage;
+    s16 level;
     s16 unk12;
-    s16 unk14;
-    s16 unk16;
+    s16 mode;
+    s16 file;
     s16 unk18;
-    s16 unk1A;
+    s16 nameCol;
 } Unk800454AC;
 
 typedef struct {
@@ -2649,10 +2649,10 @@ typedef struct {
     u8 padB4[0x10];
 } Unk80095640;
 
-extern Unk80095640 D_80095640[];
-extern u8 D_80096F20[];
+extern Unk80095640 gOpPageItems[];
+extern u8 gNameChars[];
 extern s16 D_801F9784[];
-extern s16 D_800B6E48;
+extern s16 gCardListPending;
 extern s16 gRouteOpCount;
 void editPathKind(void);
 void updateCardMenu(void);
@@ -2663,16 +2663,16 @@ void routeEditorTask(void) {
     s16 row;
     s32 x;
 
-    if (p->unk14 == 1) {
-        if (D_800B6E48 != 0) {
+    if (p->mode == 1) {
+        if (gCardListPending != 0) {
             initCardEvents();
             listCardFiles(0);
-            D_800B6E48 = 0;
+            gCardListPending = 0;
         }
         updateCardMenu();
         return;
     }
-    if (p->unk14 == 2) {
+    if (p->mode == 2) {
         updateGroupMenu();
         return;
     }
@@ -2681,9 +2681,9 @@ void routeEditorTask(void) {
         return;
     }
     if ((gMaskStart & *(volatile s32 *)&gMenuPressed) && gOptions->unk0 != 0) {
-        p->unk0 = p->unk0 == 0;
+        p->active = p->active == 0;
     }
-    if (p->unk0 == 0) {
+    if (p->active == 0) {
         if (gEditMenuRow == 2 || (gEditHolding != 0 && gEditMode == 2)) {
             printRoute();
             FntFlush(gDebugFont);
@@ -2695,182 +2695,182 @@ void routeEditorTask(void) {
     updateViewMatrix();
     FntFlush(gDebugFont2);
     FntFlush(gDebugFont);
-    if (p->unk6 == -1) {
+    if (p->routeRow == -1) {
         if (gMaskCircle & *(volatile s32 *)&gMenuPressed) {
-            if (p->unk1A != 15) {
-                p->unk1A++;
+            if (p->nameCol != 15) {
+                p->nameCol++;
             } else {
-                p->unk1A = 0;
+                p->nameCol = 0;
             }
         }
     } else if (gMaskCircle & *(volatile s32 *)&gMenuPressed) {
-        p->unkC = (p->unkC + 1) % 128;
+        p->route = (p->route + 1) % 128;
     }
-    if (p->unk6 == -1) {
+    if (p->routeRow == -1) {
         if (gMaskSquare & *(volatile s32 *)&gMenuPressed) {
-            if (p->unk1A != 0) {
-                p->unk1A--;
+            if (p->nameCol != 0) {
+                p->nameCol--;
             } else {
-                p->unk1A = 15;
+                p->nameCol = 15;
             }
         }
     } else if (gMaskSquare & *(volatile s32 *)&gMenuPressed) {
-        p->unkC--;
-        if (p->unkC == -1) {
-            p->unkC = 127;
+        p->route--;
+        if (p->route == -1) {
+            p->route = 127;
         }
     }
     if ((s16)copyPasteRoute() != 0) {
         return;
     }
     if (gMaskL2 & *(volatile s32 *)&gPad2Held) {
-        p->unk2 = 1;
+        p->column = 1;
         if (gMaskRight & *(volatile s32 *)&gMenuPressed) {
-            p->unkE++;
-            if (p->unkE == 10) {
-                p->unkE = 0;
+            p->menuPage++;
+            if (p->menuPage == 10) {
+                p->menuPage = 0;
             }
         }
         if (gMaskLeft[0] & *(volatile s32 *)&gMenuPressed) {
-            p->unkE--;
-            if (p->unkE == -1) {
-                p->unkE = 9;
+            p->menuPage--;
+            if (p->menuPage == -1) {
+                p->menuPage = 9;
             }
         }
     } else {
-        p->unk2 = 2;
+        p->column = 2;
     }
-    if (p->unk6 != -1) {
-        if (p->unk2 == 1) {
-            drawMenuArrow(13, p->unk4 * 8 + 0x88, 0xFF, 0, 0);
-            drawMenuArrow(gScreenWidth - 0x147, p->unk6 * 8 + 0x88, 0x40, 0, 0);
+    if (p->routeRow != -1) {
+        if (p->column == 1) {
+            drawMenuArrow(13, p->menuRow * 8 + 0x88, 0xFF, 0, 0);
+            drawMenuArrow(gScreenWidth - 0x147, p->routeRow * 8 + 0x88, 0x40, 0, 0);
         } else {
-            drawMenuArrow(13, p->unk4 * 8 + 0x88, 0x40, 0, 0);
-            drawMenuArrow(gScreenWidth - 0x147, p->unk6 * 8 + 0x88, 0xFF, 0, 0);
+            drawMenuArrow(13, p->menuRow * 8 + 0x88, 0x40, 0, 0);
+            drawMenuArrow(gScreenWidth - 0x147, p->routeRow * 8 + 0x88, 0xFF, 0, 0);
         }
     }
-    if (p->unk6 == -1) {
-        x = p->unk1A * 8 - 0x120;
+    if (p->routeRow == -1) {
+        x = p->nameCol * 8 - 0x120;
         drawMenuArrow(gScreenWidth + x, 0x70, 0xFF, 0, 0);
         if (gMaskCross & *(volatile s32 *)&gMenuPressed) {
-            for (i = 1; D_80096F20[i] != 0; i++) {
-                if (D_80096F20[i] == ((Unk800454AC_Row *)gRoutes)[p->unkC].name[p->unk1A]) {
-                    ((Unk800454AC_Row *)gRoutes)[p->unkC].name[p->unk1A] = D_80096F20[i - 1];
+            for (i = 1; gNameChars[i] != 0; i++) {
+                if (gNameChars[i] == ((Unk800454AC_Row *)gRoutes)[p->route].name[p->nameCol]) {
+                    ((Unk800454AC_Row *)gRoutes)[p->route].name[p->nameCol] = gNameChars[i - 1];
                     i = 0;
                     break;
                 }
             }
             if (i != 0) {
-                ((Unk800454AC_Row *)gRoutes)[p->unkC].name[p->unk1A] = '0';
+                ((Unk800454AC_Row *)gRoutes)[p->route].name[p->nameCol] = '0';
             }
         }
     } else if (gMaskTriangle & *(volatile s32 *)&gMenuPressed) {
-        row = p->unk6 + p->unkA;
+        row = p->routeRow + p->scroll;
         i = 31;
         while (i--) {
-            if (((Unk800454AC_Row *)gRoutes)[p->unkC].op[i] == 0xB || ((Unk800454AC_Row *)gRoutes)[p->unkC].op[i] == 0xE || ((Unk800454AC_Row *)gRoutes)[p->unkC].op[i] == 0x33 || ((Unk800454AC_Row *)gRoutes)[p->unkC].op[i] == 0x45) {
-                if (((Unk800454AC_Row *)gRoutes)[p->unkC].arg[i] > row) {
-                    ((Unk800454AC_Row *)gRoutes)[p->unkC].arg[i]++;
+            if (((Unk800454AC_Row *)gRoutes)[p->route].op[i] == 0xB || ((Unk800454AC_Row *)gRoutes)[p->route].op[i] == 0xE || ((Unk800454AC_Row *)gRoutes)[p->route].op[i] == 0x33 || ((Unk800454AC_Row *)gRoutes)[p->route].op[i] == 0x45) {
+                if (((Unk800454AC_Row *)gRoutes)[p->route].arg[i] > row) {
+                    ((Unk800454AC_Row *)gRoutes)[p->route].arg[i]++;
                 }
             }
         }
-        for (i = 31; i > p->unk6 + p->unkA; i--) {
-            ((Unk800454AC_Row *)gRoutes)[p->unkC].op[i] = ((Unk800454AC_Row *)gRoutes)[p->unkC].op[i - 1];
-            ((Unk800454AC_Row *)gRoutes)[p->unkC].arg[i] = ((Unk800454AC_Row *)gRoutes)[p->unkC].arg[i - 1];
+        for (i = 31; i > p->routeRow + p->scroll; i--) {
+            ((Unk800454AC_Row *)gRoutes)[p->route].op[i] = ((Unk800454AC_Row *)gRoutes)[p->route].op[i - 1];
+            ((Unk800454AC_Row *)gRoutes)[p->route].arg[i] = ((Unk800454AC_Row *)gRoutes)[p->route].arg[i - 1];
         }
-        ((Unk800454AC_Row *)gRoutes)[p->unkC].op[p->unk6 + p->unkA] = D_80095640[p->unkE].items[p->unk4].op;
-        if (D_80095640[p->unkE].items[p->unk4].op == 0x1C) {
-            ((Unk800454AC_Row *)gRoutes)[p->unkC].arg[p->unk6 + p->unkA] = 0x52;
-        } else if (D_80095640[p->unkE].items[p->unk4].op == 0x40) {
-            ((Unk800454AC_Row *)gRoutes)[p->unkC].arg[p->unk6 + p->unkA] = D_801F9784[p->unkC];
+        ((Unk800454AC_Row *)gRoutes)[p->route].op[p->routeRow + p->scroll] = gOpPageItems[p->menuPage].items[p->menuRow].op;
+        if (gOpPageItems[p->menuPage].items[p->menuRow].op == 0x1C) {
+            ((Unk800454AC_Row *)gRoutes)[p->route].arg[p->routeRow + p->scroll] = 0x52;
+        } else if (gOpPageItems[p->menuPage].items[p->menuRow].op == 0x40) {
+            ((Unk800454AC_Row *)gRoutes)[p->route].arg[p->routeRow + p->scroll] = D_801F9784[p->route];
         } else {
-            ((Unk800454AC_Row *)gRoutes)[p->unkC].arg[p->unk6 + p->unkA] = 1;
+            ((Unk800454AC_Row *)gRoutes)[p->route].arg[p->routeRow + p->scroll] = 1;
         }
     }
-    if ((gMaskRight & *(volatile s32 *)&gMenuPressed) && p->unk2 == 2) {
-        ((Unk800454AC_Row *)gRoutes)[p->unkC].arg[p->unk6 + p->unkA]++;
+    if ((gMaskRight & *(volatile s32 *)&gMenuPressed) && p->column == 2) {
+        ((Unk800454AC_Row *)gRoutes)[p->route].arg[p->routeRow + p->scroll]++;
     }
-    if ((gMaskLeft[0] & *(volatile s32 *)&gMenuPressed) && p->unk2 == 2) {
-        ((Unk800454AC_Row *)gRoutes)[p->unkC].arg[p->unk6 + p->unkA]--;
+    if ((gMaskLeft[0] & *(volatile s32 *)&gMenuPressed) && p->column == 2) {
+        ((Unk800454AC_Row *)gRoutes)[p->route].arg[p->routeRow + p->scroll]--;
     }
     if (gMaskUp & *(volatile s32 *)&gMenuPressed) {
-        if (p->unk2 == 1) {
-            if (p->unk4 != 0) {
-                p->unk4--;
+        if (p->column == 1) {
+            if (p->menuRow != 0) {
+                p->menuRow--;
             } else if (p->unk8 != 0) {
                 p->unk8--;
             }
-        } else if (p->unk6 > 0) {
-            p->unk6--;
-        } else if (p->unkA > 0) {
-            p->unkA--;
+        } else if (p->routeRow > 0) {
+            p->routeRow--;
+        } else if (p->scroll > 0) {
+            p->scroll--;
         } else {
-            p->unk6 = -1;
+            p->routeRow = -1;
         }
     }
     if (gMaskDown & *(volatile s32 *)&gMenuPressed) {
-        if (p->unk2 == 1) {
-            if (p->unk4 < 8) {
-                p->unk4++;
-            } else if (p->unk8 + p->unk4 < gOpMenuLength) {
+        if (p->column == 1) {
+            if (p->menuRow < 8) {
+                p->menuRow++;
+            } else if (p->unk8 + p->menuRow < gOpMenuLength) {
                 p->unk8++;
             }
-        } else if (p->unk6 + p->unkA < gRouteOpCount) {
-            if (p->unk6 < 7) {
-                p->unk6++;
+        } else if (p->routeRow + p->scroll < gRouteOpCount) {
+            if (p->routeRow < 7) {
+                p->routeRow++;
             } else {
-                p->unkA++;
+                p->scroll++;
             }
         }
     }
-    if (p->unk6 == -1) {
+    if (p->routeRow == -1) {
         if (gMaskTriangle & *(volatile s32 *)&gMenuPressed) {
-            for (i = 0; D_80096F20[i] != 0; i++) {
-                if (D_80096F20[i] == ((Unk800454AC_Row *)gRoutes)[p->unkC].name[p->unk1A]) {
-                    ((Unk800454AC_Row *)gRoutes)[p->unkC].name[p->unk1A] = D_80096F20[i + 1];
+            for (i = 0; gNameChars[i] != 0; i++) {
+                if (gNameChars[i] == ((Unk800454AC_Row *)gRoutes)[p->route].name[p->nameCol]) {
+                    ((Unk800454AC_Row *)gRoutes)[p->route].name[p->nameCol] = gNameChars[i + 1];
                     i = 0;
                     break;
                 }
             }
             if (i != 0) {
-                ((Unk800454AC_Row *)gRoutes)[p->unkC].name[p->unk1A] = '0';
+                ((Unk800454AC_Row *)gRoutes)[p->route].name[p->nameCol] = '0';
             }
         }
     } else if (gMaskCross & *(volatile s32 *)&gMenuPressed) {
-        row = p->unk6 + p->unkA;
+        row = p->routeRow + p->scroll;
         i = 31;
         while (i--) {
-            if (((Unk800454AC_Row *)gRoutes)[p->unkC].op[i] == 0xB || ((Unk800454AC_Row *)gRoutes)[p->unkC].op[i] == 0xE || ((Unk800454AC_Row *)gRoutes)[p->unkC].op[i] == 0x33) {
-                if (((Unk800454AC_Row *)gRoutes)[p->unkC].arg[i] > row) {
-                    ((Unk800454AC_Row *)gRoutes)[p->unkC].arg[i]--;
+            if (((Unk800454AC_Row *)gRoutes)[p->route].op[i] == 0xB || ((Unk800454AC_Row *)gRoutes)[p->route].op[i] == 0xE || ((Unk800454AC_Row *)gRoutes)[p->route].op[i] == 0x33) {
+                if (((Unk800454AC_Row *)gRoutes)[p->route].arg[i] > row) {
+                    ((Unk800454AC_Row *)gRoutes)[p->route].arg[i]--;
                 }
             }
         }
-        for (i = p->unk6 + p->unkA; i < 32; i++) {
-            ((Unk800454AC_Row *)gRoutes)[p->unkC].op[i] = ((Unk800454AC_Row *)gRoutes)[p->unkC].op[i + 1];
-            ((Unk800454AC_Row *)gRoutes)[p->unkC].arg[i] = ((Unk800454AC_Row *)gRoutes)[p->unkC].arg[i + 1];
+        for (i = p->routeRow + p->scroll; i < 32; i++) {
+            ((Unk800454AC_Row *)gRoutes)[p->route].op[i] = ((Unk800454AC_Row *)gRoutes)[p->route].op[i + 1];
+            ((Unk800454AC_Row *)gRoutes)[p->route].arg[i] = ((Unk800454AC_Row *)gRoutes)[p->route].arg[i + 1];
         }
-        ((Unk800454AC_Row *)gRoutes)[p->unkC].op[31] = 0;
+        ((Unk800454AC_Row *)gRoutes)[p->route].op[31] = 0;
     }
 }
 
 void routeEditorTask(void);
 
 typedef struct {
-    s16 unk0;
-    s16 unk2;
-    s16 unk4;
-    s16 unk6;
+    s16 active;
+    s16 column;
+    s16 menuRow;
+    s16 routeRow;
     s16 unk8;
-    s16 unkA;
-    s16 unkC;
-    s16 unkE;
-    s16 unk10;
+    s16 scroll;
+    s16 route;
+    s16 menuPage;
+    s16 level;
     s16 unk12;
-    s16 unk14;
-    s16 unk16;
+    s16 mode;
+    s16 file;
     s16 unk18;
-    s16 unk1A;
+    s16 nameCol;
     s16 unk1C;
     s16 unk1E;
 } Unk80046224;
@@ -2879,19 +2879,19 @@ void routeEditorInitTask(void) {
     struct Task *t = gCurTask;
     Unk80046224 *p = (Unk80046224 *)t->vals;
 
-    p->unkE = 0;
-    p->unk0 = 0;
-    p->unkC = 0;
-    p->unk4 = 0;
+    p->menuPage = 0;
+    p->active = 0;
+    p->route = 0;
+    p->menuRow = 0;
     p->unk8 = 0;
-    p->unk6 = 0;
-    p->unkA = 0;
-    p->unk2 = 1;
-    p->unk10 = gLoadedLevel;
+    p->routeRow = 0;
+    p->scroll = 0;
+    p->column = 1;
+    p->level = gLoadedLevel;
     p->unk12 = 0;
-    p->unk14 = 0;
-    p->unk16 = 0;
-    p->unk1A = 0;
+    p->mode = 0;
+    p->file = 0;
+    p->nameCol = 0;
     p->unk1C = 0;
     p->unk1E = 10;
     if (t->func == gDeadTaskFunc) {
@@ -2969,7 +2969,7 @@ void startPlayTask(void) {
     Unk80046498 *p;
 
     gProjDist = 0x100;
-    gDrawSteps = D_8009348C;
+    gDrawSteps = gDrawStepsNormal;
     gDrawStep = 0;
     gEnemyTotal = 0;
     gEnemiesKilled = 0;
@@ -3020,7 +3020,7 @@ s16 isAnyPressed(void) {
         return -1;
     }
     if (gPadTypes == 2 || gPadTypes == 4) {
-        return D_800B725C;
+        return gPad2PressedMapped;
     }
     return 0;
 }

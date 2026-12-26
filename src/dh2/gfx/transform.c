@@ -100,13 +100,13 @@ void lookAtAngles(Unk8002A35C *from, Unk8002A35C *to, Unk8002A35C *out) {
     out->z = 0;
 }
 
-extern VECTOR D_801F7848;
+extern VECTOR gLookDir;
 
 void lookAtAngles32(VECTOR *from, VECTOR *to, SVECTOR *rot) {
     rot->vy = -angleXZ32(from, to);
-    D_801F7848.vx = to->vy - from->vy;
-    D_801F7848.vz = distanceXZ32(from, to);
-    rot->vx = angleXZ32(&gZeroVec32, &D_801F7848) - 0x800;
+    gLookDir.vx = to->vy - from->vy;
+    gLookDir.vz = distanceXZ32(from, to);
+    rot->vx = angleXZ32(&gZeroVec32, &gLookDir) - 0x800;
     rot->vz = 0;
 }
 
@@ -567,7 +567,7 @@ void loadTexturesTask(void) {
                 if (fade[j] < 0) {
                     tintPalette(data, -fade[j], 0xFF, 0xFF, 0xFF, flag);
                 } else {
-                    tintPalette(data, fade[j], D_800B63B4, D_800B63B6, D_800B63B8, flag);
+                    tintPalette(data, fade[j], gFogR, gFogG, gFogB, flag);
                 }
                 r.x = x0 + x;
                 r.y = y = y0 + d->row;
@@ -851,7 +851,7 @@ void whitenPalette(unsigned short *src) {
     }
 }
 
-extern s32 D_800B6FB4;
+extern s32 gPad2Mapped;
 
 void texPageViewTask(void) {
     s16 *page = (s16 *)gCurTask->vals;
@@ -882,13 +882,13 @@ void texPageViewTask(void) {
             AddPrim(gCurOt + 5, p);
         }
     }
-    if (gMaskLeft[1] & *(volatile s32 *)&D_800B725C) {
+    if (gMaskLeft[1] & *(volatile s32 *)&gPad2PressedMapped) {
         (*page)++;
     }
-    if (gMaskLeft[0] & *(volatile s32 *)&D_800B725C) {
+    if (gMaskLeft[0] & *(volatile s32 *)&gPad2PressedMapped) {
         (*page)--;
     }
-    if (!(gMaskLeft[4] & *(volatile s32 *)&D_800B6FB4)) {
+    if (!(gMaskLeft[4] & *(volatile s32 *)&gPad2Mapped)) {
         removeCurrentTask();
     }
 }

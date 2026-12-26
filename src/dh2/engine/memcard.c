@@ -11,7 +11,7 @@
 
 extern s16 D_800B6AD8;
 extern s32 *gMovieImage;
-extern u8 D_80169FDC;
+extern u8 gProgressPercent;
 
 void copyToPlayerSave(void);
 void copyFromPlayerSave(void);
@@ -47,7 +47,7 @@ void storeProgress(void) {
     D_80169FE2 = gScore;
     D_80169FE4 = gScore >> 16;
     D_80169FDE = gLoadedLevel;
-    D_80169FDC = gLoadedLevel * 100 / 8;
+    gProgressPercent = gLoadedLevel * 100 / 8;
 }
 
 void copyFromPlayerSave(void) {

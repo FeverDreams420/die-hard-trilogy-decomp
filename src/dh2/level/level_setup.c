@@ -15,7 +15,7 @@
 #include "dh2/ui/results.h"
 #include "dh2/ui/text.h"
 
-extern char *D_800967C8[];
+extern char *gBonusNames[];
 
 void bonusTextTask(void);
 void applyOptions(void);
@@ -401,7 +401,7 @@ void copyDataTask(void) {
     }
 }
 
-extern s16 D_800B7220;
+extern s16 gCurLevel;
 
 void initMap(s32 *p);
 
@@ -413,13 +413,13 @@ void initLevel(s16 arg) {
         resetCamera();
     }
     storeProgress();
-    if (gWeaponSlots[0].unk22 != 0) {
+    if (gWeaponSlots[0].reloading != 0) {
         reloadWeapon(&gWeaponSlots[0]);
     }
-    if (gWeaponSlots[1].unk22 != 0) {
+    if (gWeaponSlots[1].reloading != 0) {
         reloadWeapon(&gWeaponSlots[1]);
     }
-    D_800B7220 = arg;
+    gCurLevel = arg;
     initVoices();
     createLevelTasks();
 }
@@ -444,7 +444,7 @@ void bonusTextTask(void) {
         scale = 0x800;
     }
     if (gCurTask->args[1] <= 0x20 || (gFrameCount & 8)) {
-        drawText(gScreenWidth / 2, 0x46, getText(D_800967C8[gCurTask->args[0]]), scale, 0x400, c0, c1);
+        drawText(gScreenWidth / 2, 0x46, getText(gBonusNames[gCurTask->args[0]]), scale, 0x400, c0, c1);
     }
     gCurTask->args[1] += gFrameStep;
     if (gCurTask->args[1] > 0x48) {
@@ -498,13 +498,13 @@ void scoreTask(void) {
     }
 }
 
-extern s16 D_800B641A;
-extern s16 D_800B6418;
-extern SVECTOR D_800B6F18;
-extern SVECTOR D_800B6F20;
+extern s16 gAimScale;
+extern s16 gAimStep;
+extern SVECTOR gCrosshairColor1;
+extern SVECTOR gCrosshairColor2;
 
 void applyOptions(void) {
-    D_800B641A = lerp12(0x400, 0x1000, gOptions->unk6);
-    D_800B6418 = lerp12(0x200, 0x960, gOptions->unk4);
-    getHueColors(&D_800B6F18, &D_800B6F20, gOptions->unk12);
+    gAimScale = lerp12(0x400, 0x1000, gOptions->unk6);
+    gAimStep = lerp12(0x200, 0x960, gOptions->unk4);
+    getHueColors(&gCrosshairColor1, &gCrosshairColor2, gOptions->unk12);
 }

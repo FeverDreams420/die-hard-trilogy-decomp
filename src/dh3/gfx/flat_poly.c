@@ -8,9 +8,9 @@
 #include "dh3/gfx/transform.h"
 #include "dh3/ui/results.h"
 
-s16 D_800B5904 = 0;
+s16 gMaxVertexDist = 0;
 
-s16 D_800B5906 = 0x1000;
+s16 gMinVertexDist = 0x1000;
 
 typedef struct {
     u16 unk0;
@@ -34,17 +34,17 @@ s16 getVertexLength(SVECTOR *v) {
     return vecLength(v);
 }
 
-extern s16 D_800B5904;
-extern s16 D_800B5906;
+extern s16 gMaxVertexDist;
+extern s16 gMinVertexDist;
 
 #define DEPTH_RANGE(vp)                 \
     n = getVertexLength(vp);              \
     if (n != -1) {                      \
-        if (n < D_800B5906) {           \
-            D_800B5906 = n;             \
+        if (n < gMinVertexDist) {           \
+            gMinVertexDist = n;             \
         }                               \
-        if (D_800B5904 < n) {           \
-            D_800B5904 = n;             \
+        if (gMaxVertexDist < n) {           \
+            gMaxVertexDist = n;             \
         }                               \
     }
 
@@ -52,8 +52,8 @@ void shadeFlatMesh(Unk8005F7EC *m) {
     Unk8005F7EC_Prim *p;
     s16 n;
 
-    D_800B5904 = 0;
-    D_800B5906 = 0x1000;
+    gMaxVertexDist = 0;
+    gMinVertexDist = 0x1000;
     for (p = m->prims; p->unk14 != 0; p++) {
         DEPTH_RANGE(p->v[0]);
         DEPTH_RANGE(p->v[1]);
@@ -61,10 +61,10 @@ void shadeFlatMesh(Unk8005F7EC *m) {
         DEPTH_RANGE(p->v[3]);
     }
     for (p = m->prims; p->unk14 != 0; p++) {
-        func_8005F790(p->v[0], D_800B5904, D_800B5906);
-        func_8005F790(p->v[1], D_800B5904, D_800B5906);
-        func_8005F790(p->v[2], D_800B5904, D_800B5906);
-        func_8005F790(p->v[3], D_800B5904, D_800B5906);
+        func_8005F790(p->v[0], gMaxVertexDist, gMinVertexDist);
+        func_8005F790(p->v[1], gMaxVertexDist, gMinVertexDist);
+        func_8005F790(p->v[2], gMaxVertexDist, gMinVertexDist);
+        func_8005F790(p->v[3], gMaxVertexDist, gMinVertexDist);
     }
 }
 
@@ -77,13 +77,13 @@ void drawFlatMeshGradient(Unk8005F7EC_Prim *p, s32 x, s32 y, SVECTOR *rot, s32 s
     DR_MODE *mode;
 
     gDrawStep;
-    if ((u32)((u8 *)gNextPrim - gPrimStart) >= 0xD800 - ((Unk8005F7EC *)p)->count * 24 || D_800B613C == 7) {
+    if ((u32)((u8 *)gNextPrim - gPrimStart) >= 0xD800 - ((Unk8005F7EC *)p)->count * 24 || gDrawView == 7) {
         gTextOt = 0;
         return;
     }
     scale.vx = scale.vy = scale.vz = (s16)size;
-    gTempVec.vx = (s16)x - D_800B5E5C;
-    gTempVec.vy = (s16)y - (D_800B5E64 + D_800B6364);
+    gTempVec.vx = (s16)x - gScreenCenterX;
+    gTempVec.vy = (s16)y - (gScreenCenterY + gScreenOffsetY);
     gTempVec.vz = 0x100;
     PushMatrix();
     p = ((Unk8005F7EC *)p)->prims;

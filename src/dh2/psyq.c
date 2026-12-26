@@ -13,8 +13,8 @@ void SpuSetVoiceAttr(void *attr) {
 
 INCLUDE_ASM("asm/dh2/nonmatchings/psyq", _SpuSetVoiceAttr);
 
-extern volatile u16 *D_800A2198;
-extern u32 D_800A224C;
+extern volatile u16 *gSpuRegs;
+extern u32 gSpuKeyStat;
 
 int SpuGetKeyStatus(u32 voice) {
     int i;
@@ -30,8 +30,8 @@ int SpuGetKeyStatus(u32 voice) {
     if (ch == -1) {
         return -1;
     }
-    env = D_800A2198[ch * 8 + 6];
-    if (D_800A224C & (1 << ch)) {
+    env = gSpuRegs[ch * 8 + 6];
+    if (gSpuKeyStat & (1 << ch)) {
         if (env) {
             return 1;
         }
@@ -58,14 +58,14 @@ typedef struct {
     u32 size;
 } SpuMallocRec;
 
-extern SpuMallocRec *D_800A265C;
+extern SpuMallocRec *gSpuMemList;
 
 int _SpuIsInAllocateArea(u32 addr) {
     int i;
     u32 a;
 
     for (i = 0;; i++) {
-        a = D_800A265C[i].addr;
+        a = gSpuMemList[i].addr;
         if (a & 0x80000000) {
             continue;
         }
@@ -73,14 +73,14 @@ int _SpuIsInAllocateArea(u32 addr) {
             break;
         }
         a &= 0x0FFFFFFF;
-        if (a >= addr || addr < a + D_800A265C[i].size) {
+        if (a >= addr || addr < a + gSpuMemList[i].size) {
             return 1;
         }
     }
     return 0;
 }
 
-extern SpuMallocRec *D_800A265C;
+extern SpuMallocRec *gSpuMemList;
 extern int gSpuAddrShift;
 
 int _SpuIsInAllocateArea_(u32 addr) {
@@ -89,7 +89,7 @@ int _SpuIsInAllocateArea_(u32 addr) {
 
     addr <<= gSpuAddrShift;
     for (i = 0;; i++) {
-        a = D_800A265C[i].addr;
+        a = gSpuMemList[i].addr;
         if (a & 0x80000000) {
             continue;
         }
@@ -97,7 +97,7 @@ int _SpuIsInAllocateArea_(u32 addr) {
             break;
         }
         a &= 0x0FFFFFFF;
-        if (a >= addr || addr < a + D_800A265C[i].size) {
+        if (a >= addr || addr < a + gSpuMemList[i].size) {
             return 1;
         }
     }
@@ -106,19 +106,19 @@ int _SpuIsInAllocateArea_(u32 addr) {
 
 INCLUDE_ASM("asm/dh2/nonmatchings/psyq", SpuSetCommonAttr);
 
-extern volatile u16 *D_800A2198;
+extern volatile u16 *gSpuRegs;
 
 int _spu_reset(void) {
     volatile int i, n;
-    u16 c = D_800A2198[0xD5];
+    u16 c = gSpuRegs[0xD5];
 
-    D_800A2198[0xD5] = c & 0x7FCF;
+    gSpuRegs[0xD5] = c & 0x7FCF;
     n = 13;
     for (i = 0; i < 240; i++) {
         n *= 3;
     }
     c &= 0xFFCF;
-    D_800A2198[0xD5] = c;
+    gSpuRegs[0xD5] = c;
     return 0;
 }
 
@@ -132,12 +132,12 @@ INCLUDE_ASM("asm/dh2/nonmatchings/psyq", _spu_r_);
 
 INCLUDE_ASM("asm/dh2/nonmatchings/psyq", _spu_t);
 
-extern int D_800A21B0;
+extern int gSpuTransMode;
 extern u16 gSpuTransferAddr;
 extern int gSpuAddrShift;
 
 int _spu_write(u8 *addr, u32 size) {
-    if (D_800A21B0 == 0) {
+    if (gSpuTransMode == 0) {
         _spu_t(2, gSpuTransferAddr << gSpuAddrShift);
         _spu_t(1);
         _spu_t(3, addr, size);
@@ -157,24 +157,24 @@ int _spu_read(int addr, int size) {
     return size;
 }
 
-extern volatile u16 *D_800A2198;
+extern volatile u16 *gSpuRegs;
 extern int gSpuAddrShift;
 
 void _spu_FsetRXX(int index, u32 value, int mode) {
     if (mode == 0) {
-        D_800A2198[index] = value;
+        gSpuRegs[index] = value;
     } else {
-        D_800A2198[index] = value >> gSpuAddrShift;
+        gSpuRegs[index] = value >> gSpuAddrShift;
     }
 }
 
 INCLUDE_ASM("asm/dh2/nonmatchings/psyq", _spu_FsetRXXa);
 
-extern volatile u16 *D_800A2198;
+extern volatile u16 *gSpuRegs;
 extern int gSpuAddrShift;
 
 int _spu_FgetRXXa(int index, int mode) {
-    u16 v = D_800A2198[index];
+    u16 v = gSpuRegs[index];
 
     if (mode == -1) {
         return v;
@@ -186,7 +186,7 @@ INCLUDE_ASM("asm/dh2/nonmatchings/psyq", SpuClearReverbWorkArea);
 
 INCLUDE_ASM("asm/dh2/nonmatchings/psyq", _SpuInit);
 
-extern int D_800A2650, D_800A21F0, D_800A2248;
+extern int D_800A2650, D_800A21F0, gSpuEvDma;
 void _spu_FiDMA();
 
 void SpuStart(void) {
@@ -195,8 +195,8 @@ void SpuStart(void) {
         EnterCriticalSection();
         D_800A21F0 = 0;
         _SpuDataCallback(_spu_FiDMA);
-        D_800A2248 = OpenEvent(0xF0000009, 0x20, 0x2000, 0);
-        EnableEvent(D_800A2248);
+        gSpuEvDma = OpenEvent(0xF0000009, 0x20, 0x2000, 0);
+        EnableEvent(gSpuEvDma);
         ExitCriticalSection();
     }
 }
@@ -215,14 +215,14 @@ INCLUDE_ASM("asm/dh2/nonmatchings/psyq", func_8007BC3C);
 
 INCLUDE_ASM("asm/dh2/nonmatchings/psyq", SpuIsTransferCompleted);
 
-extern SpuMallocRec *D_800A265C;
+extern SpuMallocRec *gSpuMemList;
 extern int D_800A2658, D_800A2654;
 extern int gSpuAddrShift;
 
 int SpuInitMalloc(int num, SpuMallocRec *top) {
     if (num > 0) {
         top->addr = 0x40001010;
-        D_800A265C = top;
+        gSpuMemList = top;
         D_800A2658 = 0;
         D_800A2654 = num;
         top->size = (0x10000 << gSpuAddrShift) - 0x1010;
@@ -231,7 +231,7 @@ int SpuInitMalloc(int num, SpuMallocRec *top) {
     return 0;
 }
 
-extern int D_800A21F4, D_800A21B0;
+extern int D_800A21F4, gSpuTransMode;
 
 void SpuSetTransferMode(int mode) {
     int m;
@@ -248,7 +248,7 @@ void SpuSetTransferMode(int mode) {
         break;
     }
     D_800A21F4 = mode;
-    D_800A21B0 = m;
+    gSpuTransMode = m;
 }
 
 extern u16 gSpuTransferAddr;
@@ -271,8 +271,8 @@ u32 SpuRead(u8 *addr, u32 size) {
     return size;
 }
 
-extern volatile u16 *D_800A2198;
-extern u32 D_800A224C;
+extern volatile u16 *gSpuRegs;
+extern u32 gSpuKeyStat;
 
 void SpuSetKey(int on, u32 voices) {
     u32 v = voices & 0xFFFFFF;
@@ -280,14 +280,14 @@ void SpuSetKey(int on, u32 voices) {
     u16 hi = v >> 16;
     switch (on) {
     case 1:
-        D_800A2198[0xC4] = lo;
-        D_800A2198[0xC5] = hi;
-        D_800A224C |= v;
+        gSpuRegs[0xC4] = lo;
+        gSpuRegs[0xC5] = hi;
+        gSpuKeyStat |= v;
         break;
     case 0:
-        D_800A2198[0xC6] = lo;
-        D_800A2198[0xC7] = hi;
-        D_800A224C &= ~v;
+        gSpuRegs[0xC6] = lo;
+        gSpuRegs[0xC7] = hi;
+        gSpuKeyStat &= ~v;
         break;
     }
 }

@@ -14,9 +14,9 @@
 extern char *getText(char *);
 extern s16 drawText(s32 x, s32 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
 
-s16 D_800B5898 = 0;
+s16 gAccelHeld = 0;
 
-s16 D_800B589A = 0;
+s16 gBrakeHeld = 0;
 
 INCLUDE_SDATA("asm/dh3/nonmatchings/ui/menu", D_800B589C);
 
@@ -39,28 +39,28 @@ void changePlayer(void) {
 }
 
 extern s16 gPedals;
-extern s16 D_801F7528;
+extern s16 gBrakePedal;
 extern s16 gPadTypes[];
 
 void updatePedals(void) {
     if (gPadTypes[0] == 3) {
         if (gPedals > 0x80) {
-            if (D_800B5898 != 0) {
+            if (gAccelHeld != 0) {
                 gPadPressed[0] |= gMaskUp[6];
                 *(volatile s32 *)gPadPressedMapped |= gMaskUp[6];
             }
-            D_800B5898 = 0;
+            gAccelHeld = 0;
         } else {
-            D_800B5898 = -1;
+            gAccelHeld = -1;
         }
-        if (D_801F7528 > 0x80) {
-            if (D_800B589A != 0) {
+        if (gBrakePedal > 0x80) {
+            if (gBrakeHeld != 0) {
                 gPadPressed[0] |= gMaskUp[6];
                 *(volatile s32 *)gPadPressedMapped |= gMaskUp[6];
             }
-            D_800B589A = 0;
+            gBrakeHeld = 0;
         } else {
-            D_800B589A = -1;
+            gBrakeHeld = -1;
         }
     }
 }
@@ -84,8 +84,8 @@ void startNewGame(void) {
     gScore = 0;
     gPendingScore = 0;
     gLives = 3;
-    D_800B5F8C = 0;
-    D_800B61AC = 3;
+    gPlayTime = 0;
+    gTurbos = 3;
     gStage = 0;
     gLevel = gStageInfo[0].level;
 }
@@ -110,12 +110,12 @@ void continueGame(void) {
     gGameMode = 3;
     gMovieFramesLeft = 1;
     D_800B61C4 = 0;
-    D_800B61AC = ((Unk800516A0 *)gSaveData)->maps[gSaveData->currentPlayer].unk1A;
+    gTurbos = ((Unk800516A0 *)gSaveData)->maps[gSaveData->currentPlayer].unk1A;
     gPendingScore = 0;
     gScore = ((Unk800516A0 *)gSaveData)->maps[gSaveData->currentPlayer].unk1C;
     gScore += ((Unk800516A0 *)gSaveData)->maps[gSaveData->currentPlayer].unk1E << 16;
     gLives = ((Unk800516A0 *)gSaveData)->maps[gSaveData->currentPlayer].unk17;
-    D_800B5F8C = 0;
+    gPlayTime = 0;
     gStage = ((Unk800516A0 *)gSaveData)->maps[gSaveData->currentPlayer].unk18;
     gLevel = gStageInfo[gStage].level;
 }
@@ -130,11 +130,11 @@ void resetMenu(Unk800517F0 *p) {
     p->unk40 = 0;
     i = 5;
     do {
-        p->unk2C[i] = 0;
-        p->unk20[i] = 0x1000;
+        p->state[i] = 0;
+        p->fade[i] = 0x1000;
     } while (i--);
     p->unk38 = 0;
-    p->unk2C[0] = 2;
+    p->state[0] = 2;
     p->unk3C = 0;
 }
 
@@ -152,14 +152,14 @@ void openPauseMenu(Unk80051864 *obj) {
 
 typedef struct {
     u8 pad0[0x3A];
-    s16 unk3A;
+    s16 open;
 } Unk8005185C;
 
 void closeMenu(Unk8005185C *obj) {
-    obj->unk3A = 0;
+    obj->open = 0;
 }
 
-extern u8 *D_800BA6EC[];
+extern u8 *gMenuPages[];
 typedef struct {
     u8 pad0[0x20];
     struct {
@@ -168,26 +168,26 @@ typedef struct {
     } items[5];
 } MenuPage;
 
-extern MenuPage D_8009330C;
-extern MenuPage D_80093394;
+extern MenuPage gOptionsMenu;
+extern MenuPage gPedalMenu;
 
 void openMenuPage(Unk80051864 *obj, s16 i) {
-    u8 *p = D_800BA6EC[i];
+    u8 *p = gMenuPages[i];
 
     obj->page = p;
-    if (p == (u8 *)&D_8009330C && gPadTypes[0] == 3) {
-        obj->page = (u8 *)&D_80093394;
+    if (p == (u8 *)&gOptionsMenu && gPadTypes[0] == 3) {
+        obj->page = (u8 *)&gPedalMenu;
     }
     resetMenu(obj);
 }
 
 void closeMenu2(Unk8005185C *obj) {
-    obj->unk3A = 0;
+    obj->open = 0;
 }
 
 void quitToTitle(Unk8005185C *obj, s32 unused) {
     gGameMode = 2;
-    obj->unk3A = 0;
+    obj->open = 0;
 }
 
 void updatePedalRange(void);
@@ -526,7 +526,7 @@ void flipMenuFrame(void) {
     s16 idx;
     u8 unused[8];
 
-    gDrawSteps = D_80091708;
+    gDrawSteps = gDrawStepsNormal;
     flushKeyOns();
     latchPadEvents();
     idx = gDrawStep;
@@ -536,16 +536,16 @@ void flipMenuFrame(void) {
         gDrawStep = 0;
     }
     if (buf != gDrawSteps[gDrawStep].unk0) {
-        if (gDrawSteps[gDrawStep].unk0 == D_800B61FC) {
+        if (gDrawSteps[gDrawStep].unk0 == gShownDispBuffer) {
             VSync(0);
         }
-        D_800B66B4 = buf;
+        gWantedDispBuffer = buf;
     }
     PutDrawEnv(&gDrawEnvs[gDrawSteps[gDrawStep].unk2].draw);
     DrawOTag(gCurOt + 0x3FF);
     DrawSync(0);
     gFrameIndex = (gFrameIndex + 1) & 1;
-    D_800B56AC++;
+    gFlipCount++;
     ClearOTagR(gCurOt, 3);
 }
 
@@ -570,8 +570,8 @@ typedef struct {
 typedef struct {
     u8 pad0[0x1C];
     Unk80052824_Page *page;
-    s16 unk20[6];
-    s16 unk2C[6];
+    s16 fade[6];
+    s16 state[6];
     s16 cur;
 } Unk80052824;
 
@@ -595,25 +595,25 @@ s32 c;
 
     if (gMaskDown & gPadPressed[0]) {
         playMenuMoveSound();
-        p->unk2C[p->cur] = 0;
+        p->state[p->cur] = 0;
         p->cur++;
         if (page->items[p->cur].text == 0) {
             p->cur = 0;
         }
-        p->unk2C[p->cur] = 2;
-        p->unk20[p->cur] = 0x1000;
+        p->state[p->cur] = 2;
+        p->fade[p->cur] = 0x1000;
     }
     if (gMaskUp[0] & gPadPressed[0]) {
         playMenuMoveSound();
-        p->unk2C[p->cur] = 0;
+        p->state[p->cur] = 0;
         p->cur--;
         if (p->cur == -1) {
             while (page->items[p->cur + 1].text != 0) {
                 p->cur++;
             }
         }
-        p->unk2C[p->cur] = 2;
-        p->unk20[p->cur] = 0x1000;
+        p->state[p->cur] = 2;
+        p->fade[p->cur] = 0x1000;
     }
     if ((gMaskTriangle & gPadPressed[0]) && page->unkE != 0) {
         playMenuMoveSound();
@@ -621,7 +621,7 @@ s32 c;
     }
     if (a != 0) {
         if (item->kind == -2) {
-            if (D_800B5F8C & 0x40) {
+            if (gPlayTime & 0x40) {
                 drawText(0xA0, y + 4, getText(D_800919C4), 0x500, 0x300, gColorPeach, gColorDarkRed);
             } else {
                 drawText(0xA0, y + 4, getText(D_800919DC), 0x500, 0x300, gColorPeach, gColorDarkRed);
@@ -658,8 +658,8 @@ void titleMenuTask(void) {
         removeCurrentTask();
         return;
     }
-    drawText(0xA0, 0x4B, getText(D_80091A3C), 0xA28, 0x800, gColorDarkRed, gColorRed);
-    drawText(0xA0, 0x87, getText(D_80091A5C), 0x800, 0x400, gColorRed, gColorDarkRed);
+    drawText(0xA0, 0x4B, getText(gTextDieHard), 0xA28, 0x800, gColorDarkRed, gColorRed);
+    drawText(0xA0, 0x87, getText(gTextWithAVengeance), 0x800, 0x400, gColorRed, gColorDarkRed);
     updateMenu(p, 0, 0, 0);
     drawMenu(p, 0, 0);
     if (*(volatile u32 *)gPadHeld != 0 || gPad2Held != 0) {
@@ -727,7 +727,7 @@ extern FrameBuf gFrameBuffers[2];
 extern Color4 D_800B58A4;
 extern Color4 D_800B58A8;
 extern Color4 D_800B58AC;
-extern s16 D_800B6484;
+extern s16 gVblankPaused;
 extern s16 gCardOverwrite;
 extern s16 gSoundOff;
 extern s16 D_800B5DF4;
@@ -772,7 +772,7 @@ void pauseTask(void) {
             return;
         }
     }
-    if (d->unk44 != 0 && gDrawSteps != D_80091708) {
+    if (d->unk44 != 0 && gDrawSteps != gDrawStepsNormal) {
         d->unk42 = 0;
         return;
     }
@@ -784,7 +784,7 @@ void pauseTask(void) {
     for (i = 0; i < 0x401; i++) {
         gFrameBuffers[gFrameIndex].ot[i] = gCurOt[i];
     }
-    D_800B6484 = -1;
+    gVblankPaused = -1;
     d->prims[0] = gFrameBuffers[gFrameIndex].prim;
     d->sprites[0] = gFrameBuffers[gFrameIndex].data;
     d->prims[1] = gFrameBuffers[gFrameIndex].prim + 0x7000;
@@ -813,33 +813,33 @@ void pauseTask(void) {
         }
         gRawFT4Start = (u8 *)(gNextRawFT4 = (PackedFT4 *)d->sprites[gFrameIndex]);
         gPrimStart = gNextPrim = d->prims[gFrameIndex];
-        D_8009330C.items[0].value = gSaveData->musicVolume;
-        D_8009330C.items[1].value = gSaveData->soundVolume;
-        D_8009330C.items[3].value = gSaveData->gore;
-        D_80093394.items[0].value = gSaveData->musicVolume;
-        D_80093394.items[1].value = gSaveData->soundVolume;
-        D_80093394.items[3].value = gSaveData->gore;
+        gOptionsMenu.items[0].value = gSaveData->musicVolume;
+        gOptionsMenu.items[1].value = gSaveData->soundVolume;
+        gOptionsMenu.items[3].value = gSaveData->gore;
+        gPedalMenu.items[0].value = gSaveData->musicVolume;
+        gPedalMenu.items[1].value = gSaveData->soundVolume;
+        gPedalMenu.items[3].value = gSaveData->gore;
         y = drawMenu(d, -1, -1);
         updateMenu(d, -1, y, -1);
-        if (d->page == &D_80093394) {
-            gSaveData->musicVolume = D_80093394.items[0].value;
-            gSaveData->soundVolume = D_80093394.items[1].value;
-            gSaveData->gore = D_80093394.items[3].value;
+        if (d->page == &gPedalMenu) {
+            gSaveData->musicVolume = gPedalMenu.items[0].value;
+            gSaveData->soundVolume = gPedalMenu.items[1].value;
+            gSaveData->gore = gPedalMenu.items[3].value;
             if (gPadTypes[0] != 3) {
-                d->page = &D_8009330C;
+                d->page = &gOptionsMenu;
                 resetMenu((Unk800517F0 *)d);
             }
         }
-        if (d->page == &D_8009330C) {
-            gSaveData->musicVolume = D_8009330C.items[0].value;
-            gSaveData->soundVolume = D_8009330C.items[1].value;
-            gSaveData->gore = D_8009330C.items[3].value;
+        if (d->page == &gOptionsMenu) {
+            gSaveData->musicVolume = gOptionsMenu.items[0].value;
+            gSaveData->soundVolume = gOptionsMenu.items[1].value;
+            gSaveData->gore = gOptionsMenu.items[3].value;
             if (gPadTypes[0] == 3) {
-                d->page = &D_80093394;
+                d->page = &gPedalMenu;
                 resetMenu((Unk800517F0 *)d);
             }
         }
-        if (d->page == &D_8009330C || d->page == &D_80093394) {
+        if (d->page == &gOptionsMenu || d->page == &gPedalMenu) {
             if (d->selected == 1) {
                 if ((gMaskCross & gPadPressed[0]) || (gMaskLeft & gPadReleased[0]) || (gMaskRight & gPadReleased[0])) {
                     playMenuSelectSound();
@@ -862,7 +862,7 @@ void pauseTask(void) {
         }
     }
     flipMenuFrame();
-    D_800B6484 = 0;
+    gVblankPaused = 0;
     gRawFT4Start = (u8 *)(gNextRawFT4 = (PackedFT4 *)gFrameBuffers[gFrameIndex].data);
     gPrimStart = gNextPrim = gFrameBuffers[gFrameIndex].prim;
     if (gGameMode != 2) {
@@ -922,7 +922,7 @@ void pauseInitTask(void) {
     D_800BA6F0 = gPauseMenu;
     D_800BA6F4 = gPauseMenu;
     D_800BA6F8 = D_80093284;
-    D_800BA6FC = (u8 *)&D_8009330C;
+    D_800BA6FC = (u8 *)&gOptionsMenu;
     D_800BA700 = D_8009341C;
     D_800BA704 = D_800934A4;
     D_800BA708 = D_8009352C;
@@ -933,7 +933,7 @@ typedef struct {
     char text[16];
 } Unk80053718_Name;
 
-extern s32 D_800B6288;
+extern s32 gPad2Pressed;
 
 void levelSelectTask(void) {
     Unk80053718_Name names[13] = {
@@ -955,23 +955,23 @@ void levelSelectTask(void) {
     drawText(0xA0, 0x50, "X TO LOAD LEVEL", 2000, 1000, D_800B56E8, gColorRed);
     drawNumber(0xA0, 0x6E, gStage + 1, 2000, 1000, D_800B56E8, gColorRed);
     drawText(0xA0, 0x8C, names[(s16)gStageInfo[gStage].level].text, 3000, 1000, D_800B56E8, gColorRed);
-    if (gMaskRight & *(volatile s32 *)&D_800B6288) {
+    if (gMaskRight & *(volatile s32 *)&gPad2Pressed) {
         gStage = (gStage + 1) % 16;
     }
-    if (gMaskLeft & *(volatile s32 *)&D_800B6288) {
+    if (gMaskLeft & *(volatile s32 *)&gPad2Pressed) {
         gStage = (gStage + 15) % 16;
     }
-    if (gMaskCross & *(volatile s32 *)&D_800B6288) {
+    if (gMaskCross & *(volatile s32 *)&gPad2Pressed) {
         gLoadedLevel = -1;
         gLevel = gStageInfo[gStage].level;
         removeCurrentTask();
         gEndReason = 3;
     }
-    if (gMaskSelect & *(volatile s32 *)&D_800B6288) {
+    if (gMaskSelect & *(volatile s32 *)&gPad2Pressed) {
         removeCurrentTask();
     }
     drawText(0xA0, 0x28, "A TO TOGGLE CLOCK", 1400, 1000, gColorGreen, gColorGreen);
-    if (gMaskTriangle & *(volatile s32 *)&D_800B6288) {
+    if (gMaskTriangle & *(volatile s32 *)&gPad2Pressed) {
         gOptions->unk4 = gOptions->unk4 == 0;
         removeCurrentTask();
     }
@@ -983,17 +983,17 @@ void openLevelSelect(void) {
     createPlainTask(levelSelectTask, 2);
 }
 
-extern s16 D_800B65DC;
-extern s16 D_800B65FC;
-extern s16 D_800B628C;
-extern s16 D_800B6254;
+extern s16 gArrowX;
+extern s16 gArrowY;
+extern s16 gArrowSize;
+extern s16 gScoreScale;
 extern s16 D_800B6256;
 
 void func_80053A64(void) {
-    D_800B65DC = 0x30;
-    D_800B65FC = 0x32;
-    D_800B628C = 0x190;
-    D_800B6254 = 0x580;
+    gArrowX = 0x30;
+    gArrowY = 0x32;
+    gArrowSize = 0x190;
+    gScoreScale = 0x580;
     D_800B6256 = 0x400;
 }
 

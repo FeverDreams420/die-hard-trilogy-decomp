@@ -356,7 +356,7 @@ Patterns that turned a near-miss into a match. Each names the DH1 function where
 | `lhu` + `sll`/`sra` for an index read once, and stores after a call kept in source order | `volatile u16` index, `volatile` destinations (DH2 0x80024274). `(s16)` of a plain `u16` folds into `lh` |
 | The next pointer stored back after `AddPrim` is computed before the `jal` | `AddPrim(ot, p++); G = p;` (DH2 0x80075900, 0x80041064) |
 | A field read once through `arr[i].f` and again through a pointer to the same element | Keep both forms: first test `gVoices[v].state`, later `p->state` with `p = &gVoices[v]`; CSE doesn't merge them (DH2 0x80065CB0) |
-| An `s32` global returned as `s16` with `lw` + `sll`/`sra` instead of `lh` | Declare it `volatile` (DH2 `D_800B725C`, 0x80046658) |
+| An `s32` global returned as `s16` with `lw` + `sll`/`sra` instead of `lh` | Declare it `volatile` (DH2 `gPad2PressedMapped`, 0x80046658) |
 | A leaf with an 8-byte frame and no call | An unused `u8 unused[8];`, parameter `s32` when it isn't sign-extended (DH3 0x8006899C) |
 | `move v0,a0` / `slt` / `bnez` / `move v0,a1` (min or max) | `if (a < b) return a; return b;`, not a ternary or a result variable (DH3 0x80026748, 0x80026764) |
 | `abs(v)` copied into `v0` before the `negu` | `s32 m = ABS(v);` then `lim = ABS(lim);` (DH2 0x80024790) |
@@ -388,7 +388,7 @@ Patterns that turned a near-miss into a match. Each names the DH1 function where
 | One shared load hoisted above a sign test that picks a call argument | Two calls, one per sign, instead of `d < 0 ? -k : k` (DH3 0x8003FA90) |
 | A branch delay slot left empty although the target's first instruction writes `v0` | The function returns a value (old-style implicit `int`) and falls off the end, so `v0` is live at exit (DH3 0x80026A74 family) |
 | Frame 8 or 16 bytes larger than the original with nothing stored there | An unused local of that size, declared where its slot falls (`SVECTOR unused;`, `VECTOR unused;`; DH3 0x8006D988, 0x800224B4) |
-| Each field of a global table read through its own `lui`/`addiu sym+off` plus the index | The table is a global array of structs (`extern VECTOR D_801984F0[]`, `D_801984F0[n - 1].vx`); a pointer cast or `&scalar` indexing shares one base register (DH3 0x800504A4) |
+| Each field of a global table read through its own `lui`/`addiu sym+off` plus the index | The table is a global array of structs (`extern VECTOR gBombPoints[]`, `gBombPoints[n - 1].vx`); a pointer cast or `&scalar` indexing shares one base register (DH3 0x800504A4) |
 | An error path placed after the success path's `return 0` | `goto error;` with the error code at the end; GCC 2.5.7 keeps source order and threads each failing branch to the right block (DH2 0x80071A08) |
 | `move s1,v0` after a computed value that is compared right away | The variable is `s16` (DH2 0x8006684C, DH3 0x80045B60) |
 | A store placed between a call and the read-modify-write that uses its result | Keep the result in an `s32` temporary: `d = f() - 0x40; x.a = r; x.b += d;` (DH3 0x800669C0) |
@@ -396,7 +396,7 @@ Patterns that turned a near-miss into a match. Each names the DH1 function where
 | A wait loop that reloads a scalar global with `lw %lo(sym)` | Declare the global `volatile` file-wide (`gVblankCount` in `main.c`, 0x8001F37C); the `*(volatile s32 *)&x` cast gives `addiu`/`lw 0` |
 | A global read again for its last uses although a copy was taken earlier | Use the global directly there; a local that only copies a global can be replaced by the memory read (DH1 0x8001F37C) |
 | `sll 7`/`sra 13` kept instead of one `sra 6` | GCC drops the pair when it knows the value is sign-extended; `x -= k; ABS(x) << 7 >> 13` on an `s32 x = (s16)z` keeps it (DH3 0x8002D98C) |
-| `$gp` stores to a small global and `lui`/`addiu` for its address in one function | Normal: ASPSX expands `la` to `lui`/`addiu` even for `.sdata` (DH3 0x80027794 `SVECTOR D_800B5588`) |
+| `$gp` stores to a small global and `lui`/`addiu` for its address in one function | Normal: ASPSX expands `la` to `lui`/`addiu` even for `.sdata` (DH3 0x80027794 `SVECTOR gSlopeAccel`) |
 | `lh` then `sra 5` from the sine table, where `s >> 5` gives `lhu`, `sll 16`, `sra 21` | Write the scale as a fixed-point product: `x -= (s * 128) >> 12` (DH1 0x800358F0) |
 | `lui`/`lw %lo(sym)` and `lui at`/`sw %lo(sym)` for a read-modify-write of a global that was declared an array | Declare it a scalar; `gMenuPressed[0] \|= m` keeps the address in a register (DH2 0x8006DE18). The array form is right only for loads that must stay below struct-field stores |
 | A global load kept below a store through a pointer although it reads a different symbol | The global is an element of an array (`gModels[59]`, not `D_801D71DC`), so it counts as possibly aliasing (DH1 0x800358F0) |
@@ -416,7 +416,7 @@ Patterns that turned a near-miss into a match. Each names the DH1 function where
 | A tail call setup duplicated per branch with only the `jal` shared | Separate calls in each branch; GCC cross-jumps only the identical tail (DH3 0x8006E128, 0x80044C38) |
 | A function returns whatever is in `v0` on one path (an `sltiu` result) | The original falls off the end without `return` on that path (DH3 0x800564EC) |
 | One word tested with `lw` while its two halves are read and written with `lh`/`lhu`/`sh` | A union of an `s32` and two `s16` (the voice fade speeds: `fade.any`, `fade.d.pan`, `fade.d.vol`; DH2 0x800669A0, DH3 0x8006902C) |
-| A task pointer global (`D_801F80BC`, `D_801F8104`) reloaded after its null test, its address hoisted into a saved register, or its load kept after a struct store | Read it as an element of the task table: `gTaskPtrs1[3]`, `gTaskPtrs1[21]` (DH3 0x8004D2D0, 0x8005AB70) |
+| A task pointer global (`gPlayerCarTask`, `D_801F8104`) reloaded after its null test, its address hoisted into a saved register, or its load kept after a struct store | Read it as an element of the task table: `gTaskPtrs1[3]`, `gTaskPtrs1[21]` (DH3 0x8004D2D0, 0x8005AB70) |
 | `lh` of a global where ours gives `lhu`, in `x += g << 5` | Write the multiply, `g * 32`: with the shift, GCC sees only the low 16 bits are needed and narrows the load (DH2 0x800634FC, 0x80063004) |
 | Both tests computed (`xor`/`sltiu`, `srl 31`) and joined with `and`, then one branch | A non-short-circuit `&`: `if ((best == 0x3FFFFFFF) & (v->unk15C < 0))`; `&&` branches twice (DH2 0x80054C68) |
 | `srl` where the original has `sra` in `((i >> 3) & 7) * 4` | Write the folded form, `(i >> 1) & 0x1C` (DH2 0x8004AE48) |
@@ -671,7 +671,7 @@ Patterns that turned a near-miss into a match. Each names the DH1 function where
 | An `s16` flag's `sll a0,a0,16` comes before the default string load in a pick-one-of-two function; ours loads the string first | `switch (x) { case 0: return B; case 1: default: return A; }` instead of `if`/ternary (DH2 0x800716B4, DH3 0x800705E4) |
 | A store sits in a call's delay slot, after both argument moves, at the end of an `if`/`else` | Write the whole tail, call included, in each branch; cross-jumping merges the copies (DH3 0x80038140) |
 | A count-down loop fills its delay slots differently from `do {} while (i--)` | `i = n + 1; while (i--) {}` (DH2 0x80053794, DH3 0x8001F1DC, 0x80044314) |
-| Map cell read with the block base and the cell offset added separately | Index a 256-byte block struct with `x`/`z` temporaries: `((MapBlock *)D_800B608C)[id].cells[x + (z << 4)]` (DH3 0x8001F1DC) |
+| Map cell read with the block base and the cell offset added separately | Index a 256-byte block struct with `x`/`z` temporaries: `((MapBlock *)gWallLineGrid)[id].cells[x + (z << 4)]` (DH3 0x8001F1DC) |
 | `addiu v0,...` then `move s3,v0` for a pointer that is also stored | Compute it in a separate pointer first: `p = hdr->faces; cells = &p[n]; faces = p; f = p;` (DH2 0x800326FC) |
 | Values are computed straight from the argument registers, with no early sign extension | The parameters are narrow (`u16 size; s16 x, y`); an earlier caller that passes ints needs an unprototyped declaration (DH3 0x800398E0) |
 | Right code, but a pointer and a counter swap saved registers, and the function returns a call's result | Store the result back into the existing pointer and return that: `verts = f(verts); return verts;` (DH2 0x800321A8) |
@@ -682,7 +682,7 @@ Patterns that turned a near-miss into a match. Each names the DH1 function where
 
 ### DH2 and DH3 batch, Dec 23, 2026
 
-- **Task-pointer tables.** The single task pointers are elements of one array: DH3 `extern struct Task *gTaskPtrs1[];`, DH2 `extern struct Task *D_801F7540[];` (index = (address - base) / 4). Written as `gTaskPtrs1[3]->func = f;` GCC reloads the pointer after each store and places the stores as the original does; separate `extern`s do not. DH3 also uses `gTaskPtrs[]`.
+- **Task-pointer tables.** The single task pointers are elements of one array: DH3 `extern struct Task *gTaskPtrs1[];`, DH2 `extern struct Task *gPathTimes[];` (index = (address - base) / 4). Written as `gTaskPtrs1[3]->func = f;` GCC reloads the pointer after each store and places the stores as the original does; separate `extern`s do not. DH3 also uses `gTaskPtrs[]`.
 - **Sums:** `(p->arr + i)->f` puts the scaled index first in the `addu` (DH2 0x80061130); casting a global to a struct and indexing a member array puts the base first (DH2 0x8003FF64). `(x << 8) + rand + 0x40` gets folded into another order; split it: `n = rand(); c = x << 8; n = (s16)n + 0x40; c += n;` and store `c` (DH3 0x80055180). `(s16)(f() + 0x10)` keeps an add grouped (DH3 0x8006D474).
 - **Load width:** `(u16)D * 16` on an `s32` global gives `lhu` (DH2 0x800474F0); a `(u16)` cast forces a second `lhu` (DH3 0x8005727C).
 - **Division and shifts:** `f->tex / 60U` on a `u16` field keeps `divu` and `srl`; plain `/ 60` gives `div` and `sra` (DH2 0x8004F238). A division done in each arm of an `if`/`else` stays in both arms; a ternary or temporary merges it (DH3 0x80044E80).

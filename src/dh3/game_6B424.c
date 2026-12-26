@@ -147,8 +147,8 @@ typedef struct {
 } Unk8006B670_Parent;
 
 extern s16 gBlastRadius;
-extern s16 D_800B61DC;
-extern s16 D_800B66F4;
+extern s16 gStageOver;
+extern s16 gBlastFrames;
 extern s32 gOtz;
 extern s16 gSinTable[];
 
@@ -168,7 +168,7 @@ void carFireTask(void) {
     s16 b;
     s32 z;
 
-    if (D_800B61DC != 0) {
+    if (gStageOver != 0) {
         gBlastRadius = 0;
         gBlastPos.vx = 0;
         gBlastPos.vz = 0;
@@ -190,7 +190,7 @@ void carFireTask(void) {
         gBlastPos.vy = q->pos.vy;
         gBlastPos.vz = q->pos.vz;
         gBlastRadius = 0x400;
-        D_800B66F4 = 2;
+        gBlastFrames = 2;
     }
     i = 2;
     do {
@@ -282,15 +282,15 @@ typedef struct {
     s32 y;
     s32 z;
     u8 padC[0x184];
-    u8 unk190[16];
+    u8 life[16];
     u8 pad1A0[0x10];
-    u8 unk1B0[16];
+    u8 ang[16];
     u8 pad1C0[0x10];
-    s16 unk1D0;
-    s16 unk1D2;
+    s16 next;
+    s16 timer;
     struct Task *parent;
     s32 parentId;
-    s16 unk1DC;
+    s16 stop;
 } Unk8006BCF8;
 
 void carFireTask(void);
@@ -307,14 +307,14 @@ void createCarFire(struct Task *parent, s32 arg1) {
         p = (Unk8006BCF8 *)t->vals;
         p->parent = parent;
         p->parentId = parent->id;
-        p->unk1D2 = arg1;
+        p->timer = arg1;
         t->flags = 0x31;
         do {
-            p->unk190[i] = 0;
-            p->unk1B0[i] = randRange(0x1000);
+            p->life[i] = 0;
+            p->ang[i] = randRange(0x1000);
         } while (i--);
-        p->unk1D0 = 0;
-        p->unk1DC = 0;
+        p->next = 0;
+        p->stop = 0;
         q = (Unk8006CB7CParent *)parent->vals;
         p->x = q->x;
         p->y = q->y;
@@ -351,7 +351,7 @@ typedef struct {
     SVECTOR rot;
 } Unk8006BDD0_Parent;
 
-extern s16 D_800B61DC;
+extern s16 gStageOver;
 extern s32 gOtz;
 extern SVECTOR D_800B59E4;
 extern SVECTOR D_800B59EC;
@@ -373,7 +373,7 @@ void flameTrailTask(void) {
     s16 c;
     s32 z;
 
-    if ((u8 *)prim - gPrimStart > 0xD2FFU || D_800B61DC != 0) {
+    if ((u8 *)prim - gPrimStart > 0xD2FFU || gStageOver != 0) {
         removeCurrentTask();
         return;
     }
@@ -649,19 +649,19 @@ typedef struct {
     s32 y;
     s32 z;
     u8 padC[4];
-    s16 unk10;
+    s16 tex;
     s16 pad12;
-    s32 unk14;
-    s32 unk18;
-    s32 unk1C;
+    s32 lastPosX;
+    s32 lastPosY;
+    s32 lastPosZ;
     u8 pad20[0x204];
-    s16 unk224;
-    s16 unk226[16];
-    s16 unk246;
-    s16 unk248;
+    s16 cur;
+    s16 lives[16];
+    s16 stop;
+    s16 timer;
     s16 pad24A;
-    s16 unk24C;
-    s16 unk24E;
+    s16 heightOffset;
+    s16 riseSpeed;
     s16 unk250;
     u8 pad252[0x22];
     struct Task *parent;
@@ -682,16 +682,16 @@ void createFlameTrail(struct Task *parent, s32 arg1) {
         t->flags = 0x31;
         p->parent = parent;
         p->parentId = parent->id;
-        p->unk248 = arg1;
+        p->timer = arg1;
         i = 15;
         do {
-            p->unk226[i] = 0;
+            p->lives[i] = 0;
         } while (i--);
-        p->unk246 = 0;
-        p->unk224 = 0;
-        p->unk10 = 0x263;
-        p->unk24C = 0;
-        p->unk24E = 8;
+        p->stop = 0;
+        p->cur = 0;
+        p->tex = 0x263;
+        p->heightOffset = 0;
+        p->riseSpeed = 8;
         q = (Unk8006CB7CParent *)parent->vals;
         p->x = q->x;
         p->y = q->y;
@@ -711,16 +711,16 @@ void createTallFlameTrail(struct Task *parent, s32 arg1) {
         t->flags = 0x31;
         p->parent = parent;
         p->parentId = parent->id;
-        p->unk248 = arg1;
+        p->timer = arg1;
         i = 15;
         do {
-            p->unk226[i] = 0;
+            p->lives[i] = 0;
         } while (i--);
-        p->unk246 = 0;
-        p->unk224 = 0;
-        p->unk10 = 0x242;
-        p->unk24C = 0x20;
-        p->unk24E = 0x10;
+        p->stop = 0;
+        p->cur = 0;
+        p->tex = 0x242;
+        p->heightOffset = 0x20;
+        p->riseSpeed = 0x10;
         q = (Unk8006CB7CParent *)parent->vals;
         p->x = q->x;
         p->y = q->y;
@@ -743,22 +743,22 @@ void createSkidMarks(struct Task *parent, s32 arg1) {
             t->flags = 0x31;
             p->parent = parent;
             p->parentId = parent->id;
-            p->unk248 = arg1;
+            p->timer = arg1;
             i = 15;
             do {
-                p->unk226[i] = 0;
+                p->lives[i] = 0;
             } while (i--);
-            p->unk246 = 0;
-            p->unk224 = 0;
+            p->stop = 0;
+            p->cur = 0;
             p->unk250 = 0;
-            p->unk10 = 0x28;
+            p->tex = 0x28;
             q = (Unk8006CB7CParent *)parent->vals;
             p->x = q->x;
             p->y = q->y;
             p->z = q->z;
-            p->unk18 = p->y;
-            p->unk14 = p->x;
-            p->unk1C = p->z;
+            p->lastPosY = p->y;
+            p->lastPosX = p->x;
+            p->lastPosZ = p->z;
         }
     }
 }
@@ -775,22 +775,22 @@ void createBloodTracks(struct Task *parent, s32 arg1) {
         t->flags = 0x31;
         p->parent = parent;
         p->parentId = parent->id;
-        p->unk248 = arg1;
+        p->timer = arg1;
         i = 15;
         do {
-            p->unk226[i] = 0;
+            p->lives[i] = 0;
         } while (i--);
-        p->unk246 = 0;
-        p->unk224 = 0;
+        p->stop = 0;
+        p->cur = 0;
         p->unk250 = 0;
-        p->unk10 = 0x5528;
+        p->tex = 0x5528;
         q = (Unk8006CB7CParent *)parent->vals;
         p->x = q->x;
         p->y = q->y;
         p->z = q->z;
-        p->unk18 = p->y;
-        p->unk14 = p->x;
-        p->unk1C = p->z;
+        p->lastPosY = p->y;
+        p->lastPosX = p->x;
+        p->lastPosZ = p->z;
     }
 }
 
@@ -825,9 +825,9 @@ typedef struct {
     s16 unk1AA;
 } Unk8006CEE4_Car;
 
-extern s16 D_800B5E6C;
-extern s16 D_800B5E7C;
-extern s16 D_800B60EC;
+extern s16 gWiperAngle;
+extern s16 gWiperDir;
+extern s16 gBloodOnScreen;
 extern s16 gSinTable[];
 
 void windscreenBloodTask(void) {
@@ -842,7 +842,7 @@ void windscreenBloodTask(void) {
         return;
     }
     p->frame++;
-    D_800B60EC++;
+    gBloodOnScreen++;
     n = lerp12(0, 20, gSaveData->gore);
     i = p->frame * 4;
     if (n < i) {
@@ -850,20 +850,20 @@ void windscreenBloodTask(void) {
     }
     while (i--) {
         dir = p->dir[0][i];
-        if (D_800B5E6C > p->ang[0][i] ? dir != 1 : dir != 0) {
-            p->ang[0][i] = D_800B5E6C;
+        if (gWiperAngle > p->ang[0][i] ? dir != 1 : dir != 0) {
+            p->ang[0][i] = gWiperAngle;
         }
         dir = p->dir[1][i];
-        if (D_800B5E6C > p->ang[1][i] ? dir != 1 : dir != 0) {
-            p->ang[1][i] = D_800B5E6C;
+        if (gWiperAngle > p->ang[1][i] ? dir != 1 : dir != 0) {
+            p->ang[1][i] = gWiperAngle;
         }
         dir = p->dir[2][i];
-        if (D_800B5E6C > p->ang[2][i] ? dir != 1 : dir != 0) {
-            p->ang[2][i] = D_800B5E6C;
+        if (gWiperAngle > p->ang[2][i] ? dir != 1 : dir != 0) {
+            p->ang[2][i] = gWiperAngle;
         }
         dir = p->dir[3][i];
-        if (D_800B5E6C > p->ang[3][i] ? dir != 1 : dir != 0) {
-            p->ang[3][i] = D_800B5E6C;
+        if (gWiperAngle > p->ang[3][i] ? dir != 1 : dir != 0) {
+            p->ang[3][i] = gWiperAngle;
         }
         prim->x0 = (gSinTable[p->ang[0][i]] * p->r[0][i] >> 12) + 160;
         prim->y0 = (gSinTable[(p->ang[0][i] + 0x400) & 0xFFF] * p->r[0][i] >> 12) + 255;
@@ -888,9 +888,9 @@ void windscreenBloodTask(void) {
         p->y3[i] += p->dy3[i];
     }
     gNextPrim = prim;
-    if (p->lap != D_800B5E7C) {
+    if (p->lap != gWiperDir) {
         p->lapFrames++;
-        p->lap = D_800B5E7C;
+        p->lap = gWiperDir;
         if (p->lapFrames == 2) {
             removeCurrentTask();
         }
@@ -921,8 +921,8 @@ typedef struct {
     s16 unk20E;
 } Unk8006D474;
 
-extern s16 D_800B5E6C;
-extern s16 D_800B5E7C;
+extern s16 gWiperAngle;
+extern s16 gWiperDir;
 
 void windscreenBloodTask(void);
 
@@ -940,7 +940,7 @@ void createWindscreenBlood(void) {
     }
     if (gSaveData->gore != 0) {
         t = createTaskAfter(gTaskPtrs1[3], windscreenBloodTask, 0x210);
-        D_800B61EC = 2;
+        gDiceKicks = 2;
         if (t != NULL) {
             t->flags = 0x11;
             p = (Unk8006D474 *)t->vals;
@@ -958,7 +958,7 @@ void createWindscreenBlood(void) {
                 p->y1[i] = y + randRange(k) + 0x20;
                 p->y2[i] = y - randRange(k) - 0x40;
                 p->y3[i] = y + randRange(k) + 0x40;
-                p->a1[i] = p->a0[i] = D_800B5E6C > p->y0[i];
+                p->a1[i] = p->a0[i] = gWiperAngle > p->y0[i];
                 p->a2[i] = p->a0[i];
                 p->a3[i] = p->a0[i];
                 p->c0[i] = randRange(5);
@@ -969,7 +969,7 @@ void createWindscreenBlood(void) {
             } while (i--);
             p->unk20E = 0;
             p->unk20A = 0;
-            p->unk20C = D_800B5E7C;
+            p->unk20C = gWiperDir;
         }
     }
 }
@@ -981,9 +981,9 @@ typedef struct {
     u16 uv3;
 } Unk8006D6A4_Tex;
 
-extern s16 D_800B60EC;
-extern s16 D_800B5ECC;
-extern Unk8006D6A4_Tex D_80192324;
+extern s16 gBloodOnScreen;
+extern s16 gWiperSpeed;
+extern Unk8006D6A4_Tex gWiperTex;
 
 void drawWiper(void) {
     POLY_FT4 *p;
@@ -994,32 +994,32 @@ void drawWiper(void) {
     if ((u8 *)gNextPrim - gPrimStart > 0xD7D7U) {
         return;
     }
-    if (D_800B60EC == 0 && (D_800B5E6C == 0xC00 || D_800B5E6C == 0x400)) {
+    if (gBloodOnScreen == 0 && (gWiperAngle == 0xC00 || gWiperAngle == 0x400)) {
         return;
     }
-    if (D_800B60EC >= 4) {
-        D_800B5ECC = 0x5A;
+    if (gBloodOnScreen >= 4) {
+        gWiperSpeed = 0x5A;
     }
-    if (D_800B5E7C > 0) {
-        D_800B5E6C += D_800B5ECC * gFrameStep;
-        if (D_800B5E6C > 0xC00) {
-            D_800B5E7C = -1;
-            D_800B5E6C = 0xC00;
-            D_800B5ECC = 0x3C;
+    if (gWiperDir > 0) {
+        gWiperAngle += gWiperSpeed * gFrameStep;
+        if (gWiperAngle > 0xC00) {
+            gWiperDir = -1;
+            gWiperAngle = 0xC00;
+            gWiperSpeed = 0x3C;
         }
     } else {
-        D_800B5E6C -= D_800B5ECC * gFrameStep;
-        if (D_800B5E6C < 0x400) {
-            D_800B5E7C = 1;
-            D_800B5E6C = 0x400;
-            D_800B5ECC = 0x3C;
+        gWiperAngle -= gWiperSpeed * gFrameStep;
+        if (gWiperAngle < 0x400) {
+            gWiperDir = 1;
+            gWiperAngle = 0x400;
+            gWiperSpeed = 0x3C;
         }
     }
     p = (POLY_FT4 *)gNextRawFT4;
-    a = D_800B5E6C * 2;
-    c = gSinTable[(D_800B5E6C + 0x400) & 0xFFF];
+    a = gWiperAngle * 2;
+    c = gSinTable[(gWiperAngle + 0x400) & 0xFFF];
     s = *(s16 *)((u8 *)gSinTable + a);
-    *(u32 *)&p->u0 = D_80192324.uv0;
+    *(u32 *)&p->u0 = gWiperTex.uv0;
     cx = (c * 8) >> 12;
     x = ((s * 0xF0) >> 12) + 160;
     p->x0 = cx + x;
@@ -1032,10 +1032,10 @@ void drawWiper(void) {
     p->y2 = 255 - sy;
     p->x3 = 160 - cx;
     p->y3 = sy + 255;
-    *(u32 *)&p->u1 = D_80192324.uv1;
-    *(u16 *)&p->u2 = D_80192324.uv2;
-    *(u16 *)&p->u3 = D_80192324.uv3;
+    *(u32 *)&p->u1 = gWiperTex.uv1;
+    *(u16 *)&p->u2 = gWiperTex.uv2;
+    *(u16 *)&p->u3 = gWiperTex.uv3;
     gNextRawFT4 = (PackedFT4 *)(p + 1);
     AddPrim(gCurOt + 3, p);
-    D_800B60EC = 0;
+    gBloodOnScreen = 0;
 }

@@ -18,9 +18,9 @@
 #include "dh2/ui/results.h"
 #include "dh2/ui/text.h"
 
-extern char D_8009396C[];
-extern char D_80093980[];
-extern char D_80093990[];
+extern char gTextTerroristsKilled[];
+extern char gTextInnocentsSaved[];
+extern char gTextMcClaneHealth[];
 extern Color4 D_800B66DC;
 extern Color4 D_800B66E0;
 extern Color4 D_800B66E4;
@@ -276,15 +276,15 @@ void drawMultiplier(Unk80063ACC *p) {
     h = 0x38400 / p->multiplierZoom;
     switch (p->tally) {
     case 0:
-        drawText(0xA0, 0x34, getText(D_8009396C), (s16)w, (s16)h, top1.c, bottom1.c);
+        drawText(0xA0, 0x34, getText(gTextTerroristsKilled), (s16)w, (s16)h, top1.c, bottom1.c);
         p->percentLeft = p->count;
         break;
     case 1:
-        drawText(0xA0, 0x34, getText(D_80093980), (s16)w, (s16)h, top1.c, bottom1.c);
+        drawText(0xA0, 0x34, getText(gTextInnocentsSaved), (s16)w, (s16)h, top1.c, bottom1.c);
         p->percentLeft = 100 - p->count;
         break;
     case 2:
-        drawText(0xA0, 0x34, getText(D_80093990), (s16)w, (s16)h, top1.c, bottom1.c);
+        drawText(0xA0, 0x34, getText(gTextMcClaneHealth), (s16)w, (s16)h, top1.c, bottom1.c);
         p->percentLeft = 100 - p->count;
         break;
     }
@@ -314,13 +314,13 @@ void drawMultiplierLeaving(Unk80063ACC *p) {
     p->multiplierZoom = n;
     switch (p->prevTally) {
     case 0:
-        drawText(0xA0, 0x34, getText(D_8009396C), (s16)w, (s16)h, t1, b1);
+        drawText(0xA0, 0x34, getText(gTextTerroristsKilled), (s16)w, (s16)h, t1, b1);
         break;
     case 1:
-        drawText(0xA0, 0x34, getText(D_80093980), (s16)w, (s16)h, t1, b1);
+        drawText(0xA0, 0x34, getText(gTextInnocentsSaved), (s16)w, (s16)h, t1, b1);
         break;
     case 2:
-        drawText(0xA0, 0x34, getText(D_80093990), (s16)w, (s16)h, t1, b1);
+        drawText(0xA0, 0x34, getText(gTextMcClaneHealth), (s16)w, (s16)h, t1, b1);
         break;
     }
 }
@@ -331,9 +331,9 @@ typedef struct {
     u8 pad15[0x17];
 } Unk800631EC_Anim;
 
-extern u8 D_800B6424[];
-extern s16 D_800B6A74;
-extern s16 D_800B6D28;
+extern u8 gFallAnims[];
+extern s16 gLastDeathSound;
+extern s16 gFallAnim;
 
 typedef struct {
     SVECTOR pos[4];
@@ -397,8 +397,8 @@ void knockDownMan(Unk800631EC *o) {
         case 2:
             playSoundPanned(0x40, 0x17D0, (s16)randRange(0xFFF));
         }
-        D_800B6A74 = (D_800B6A74 + (s16)randRange(2) + 1) % 7;
-        playSoundPanned(D_800B6A74 + 0x43, 0x17D0, (s16)randRange(0xFFF));
+        gLastDeathSound = (gLastDeathSound + (s16)randRange(2) + 1) % 7;
+        playSoundPanned(gLastDeathSound + 0x43, 0x17D0, (s16)randRange(0xFFF));
     }
     o->slot = i;
     q->state[i] = 3;
@@ -406,9 +406,9 @@ void knockDownMan(Unk800631EC *o) {
     q->vel[i].vx = randRange(0x20) - 0x10;
     q->vel[i].vz = randRange(0x20) - 0x10;
     q->vel[i].vy = 0;
-    setAnim(&q->anim[i], D_800B6424[D_800B6D28 & 7], 0, 0xA4, 4);
+    setAnim(&q->anim[i], gFallAnims[gFallAnim & 7], 0, 0xA4, 4);
     q->anim[i].unk14 = 1;
-    D_800B6D28++;
+    gFallAnim++;
     createSmokePuff(&q->pos[i]);
     o->noneKnocked = 0;
     o->count++;
@@ -510,14 +510,14 @@ void setBonus(Unk80063ACC *obj) {
     }
 }
 
-extern char D_800939A0[];
+extern char gTextSkipHelp[];
 
 void drawSkipHelp(void) {
     if (gFrameCount & 8) {
         if (gScreenWidth == 0x200) {
-            drawText(256, 210, getText(D_800939A0), 0x400, 300, gColorRed, gColorWhite);
+            drawText(256, 210, getText(gTextSkipHelp), 0x400, 300, gColorRed, gColorWhite);
         } else {
-            drawText(160, 210, getText(D_800939A0), 0x200, 300, gColorRed, gColorWhite);
+            drawText(160, 210, getText(gTextSkipHelp), 0x200, 300, gColorRed, gColorWhite);
         }
     }
 }
@@ -587,7 +587,7 @@ void resultsTask(void) {
             drawText(0xA0, 0x44, getText(D_800939C4), 0x600, 1000, c3.c, c2.c);
             drawText(0xA0, 0x78, getText(D_800B6278), 0x1400, 0x960, c4.c, c5.c);
         } else {
-            drawText(0xA0, 0x78, getText(D_800939D8), 0x800, 0x7D0, c0.c, c1.c);
+            drawText(0xA0, 0x78, getText(gTextGameOver), 0x800, 0x7D0, c0.c, c1.c);
         }
         p->camHeight = stepTowards(p->camHeight, 0x400, 0x40);
         if (p->timer-- < 0 && gSoundsLoaded != 0) {
@@ -801,7 +801,7 @@ extern s32 D_800973AC[];
 extern s32 D_800973CC[];
 extern u8 D_800934BC[];
 extern void closeVblankEvent(void);
-extern s16 D_800B7220;
+extern s16 gCurLevel;
 extern volatile s16 gDrawStep;
 void resultsTask(void);
 void highScoreInitTask(void);
@@ -836,7 +836,7 @@ void resultsInitTask(void) {
     d->camAngle = 0;
     if (gEndReason == 2) {
         blankDisplay(10);
-        gDrawSteps = D_8009348C;
+        gDrawSteps = gDrawStepsNormal;
         setScreenWidth(0x200);
         gScreenCenterX = gScreenWidth >> 1;
         gScreenCenterY = gScreenHeight >> 1;
@@ -861,7 +861,7 @@ void resultsInitTask(void) {
         if (gEndReason == 4) {
             d->killPercent = gEnemiesKilled * 100 / gEnemyTotal;
         } else {
-            d->killPercent = gEnemiesKilled * 100 / D_800973AC[D_800B7220];
+            d->killPercent = gEnemiesKilled * 100 / D_800973AC[gCurLevel];
             if (d->killPercent >= 96) {
                 d->killPercent = 95;
             }
@@ -881,8 +881,8 @@ void resultsInitTask(void) {
     if (gInnocentTotal != 0) {
         if (gEndReason == 4) {
             d->innocentPercent = gInnocentsKilled * 100 / gInnocentTotal;
-        } else if (D_800973CC[D_800B7220] != 0) {
-            d->innocentPercent = 100 - gInnocentsKilled * 100 / D_800973CC[D_800B7220];
+        } else if (D_800973CC[gCurLevel] != 0) {
+            d->innocentPercent = 100 - gInnocentsKilled * 100 / D_800973CC[gCurLevel];
             if (d->innocentPercent >= 96) {
                 d->innocentPercent = 95;
             }
@@ -913,7 +913,7 @@ void resultsInitTask(void) {
         d->healthPercent = 0;
     }
     d->healthPercent = 100 - d->healthPercent;
-    d->perPercent = (D_800B7220 + 1) * 100;
+    d->perPercent = (gCurLevel + 1) * 100;
     gScore += gPendingScore;
     gPendingScore = 0;
     if (gScore < 0) {

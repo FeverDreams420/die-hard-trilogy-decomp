@@ -968,7 +968,7 @@ void nameEntryInitTask(void) {
     p->playerTurn = -0x80;
     p->pickedRadius = -0x47E;
     p->camHeightTarget = 0x5D0;
-    gDrawSteps = D_80091708;
+    gDrawSteps = gDrawStepsNormal;
     p->length = 0;
     p->wheelRadius = 0x320;
     p->turnSpeed = 0;
@@ -1013,15 +1013,15 @@ typedef struct {
     u16 unk190;
 } Unk80062F80;
 
-extern Unk80091CA8 D_80091CA8[];
+extern Unk80091CA8 gAnimSteps[];
 
 void setAnimStep(Unk80062F80 *p, s16 i) {
-    p->unk18C = D_80091CA8[i].unk0;
-    p->unk18E = D_80091CA8[i].unk2;
-    p->unk190 = D_80091CA8[i].unk4;
-    p->unk174 = D_80091CA8[i].unk8;
-    p->unk176 = D_80091CA8[i].unkA;
-    p->unk178 = D_80091CA8[i].unkC;
+    p->unk18C = gAnimSteps[i].unk0;
+    p->unk18E = gAnimSteps[i].unk2;
+    p->unk190 = gAnimSteps[i].unk4;
+    p->unk174 = gAnimSteps[i].unk8;
+    p->unk176 = gAnimSteps[i].unkA;
+    p->unk178 = gAnimSteps[i].unkC;
 }
 
 s16 insertScore(ScoreTable *t, u32 score, char *name) {
@@ -1195,7 +1195,7 @@ void highScoreTask(void) {
             }
             gEndReason = 1;
         }
-        if (gPadMapped[0] != 0 || D_800B6228 != 0) {
+        if (gPadMapped[0] != 0 || gPad2Mapped != 0) {
             gSaveData->attractMode = 0;
         }
         if (gSaveData->attractMode != 0) {
@@ -1250,13 +1250,13 @@ typedef struct {
     u8 pad4[0x18];
 } Unk80063924_Ent;
 
-extern Unk80063924_Ent D_80091BD4[];
+extern Unk80063924_Ent gWalkerAnims[];
 
 void nextWalkerAnim(Unk800639C0 *p) {
     s16 r = randRange(5);
 
-    changeAnim(&p->anim, D_80091BD4[r].anim, 0, 0x52, 0x10);
-    setAnimStep((Unk80062F80 *)p, D_80091BD4[r - 1].unk2);
+    changeAnim(&p->anim, gWalkerAnims[r].anim, 0, 0x52, 0x10);
+    setAnimStep((Unk80062F80 *)p, gWalkerAnims[r - 1].unk2);
     p->spinX = 0;
     p->spinZ = 0;
 }
@@ -1276,7 +1276,7 @@ void initScoreWalker(Unk80061844 *obj) {
     p->rot.vy = gTempPos.vy + 0x800;
     p->carrier = 0;
     initAnim(&p->anim);
-    setAnim(&p->anim, D_80091BD4[0].anim, 0, 0x52, 0x10);
+    setAnim(&p->anim, gWalkerAnims[0].anim, 0, 0x52, 0x10);
     setAnimLook(&p->anim, (s16)randRange(12));
     nextWalkerAnim(p);
 }

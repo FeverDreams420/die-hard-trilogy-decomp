@@ -47,7 +47,7 @@ void heliIntroTask(void) {
     VECTOR mid;
     s32 y;
 
-    gPlayerCar->unk196 = -1;
+    gPlayerCar->externalView = -1;
     if (gTaskPtrs1[9] == NULL) {
         gCurTask->func = gCurTask->saved;
         return;
@@ -73,7 +73,7 @@ void heliIntroTask(void) {
     if (d->unk6C > 0xB4) {
         c->unkB4 = -1;
         c->unkB6 = -1;
-        gPlayerCar->unk1AA = 0;
+        gPlayerCar->cutscene = 0;
         gCurTask->func = gCurTask->saved;
     } else {
         c->unkB4 = 0;
@@ -86,7 +86,7 @@ typedef struct {
     u8 pad20[0x2];
     s16 unk22;
     u8 pad24[0x34];
-    s32 unk58;
+    s32 mapObj;
     VECTOR from;
     VECTOR cur;
     VECTOR to;
@@ -101,7 +101,7 @@ typedef struct {
     s16 voice;
 } Unk80069F1C;
 
-extern s16 D_800B5730;
+extern s16 gShadowTex;
 extern s16 D_800B619C;
 
 void heliLeaveTask(void) {
@@ -126,7 +126,7 @@ void heliLeaveTask(void) {
     rot.vx = (gSinTable[(p->time * 15) & 0xFFF] >> 6);
     rot.vz = (gSinTable[(p->time * 13) & 0xFFF] >> 6);
     D_800B619C = (p->cur.vx + p->cur.vz) / 16;
-    if (drawModelAt(D_801FAB78[20], c, &rot.vx) == 0) {
+    if (drawModelAt(gCarModels[20], c, &rot.vx) == 0) {
         if (p->progress > 0x2000) {
             stopVoiceSafe(p->voice);
             removeCurrentTask();
@@ -135,11 +135,11 @@ void heliLeaveTask(void) {
     } else {
         transformPointYZX32(&rot, &off, c, &v);
         drawDotColumn(&v);
-        drawFlatMesh((Unk80021854_Prim *)D_801FAB78[21], &v, &gTempPos);
+        drawFlatMesh((Unk80021854_Prim *)gCarModels[21], &v, &gTempPos);
         p->unk10.vx = v.vx;
         p->unk10.vy = v.vy;
         p->unk10.vz = v.vz;
-        D_800B5730 = 0x6388;
+        gShadowTex = 0x6388;
         p->unk22 = rot.vy;
         drawCarShadow(p);
     }
@@ -176,15 +176,15 @@ void heliTask(void) {
     rot.vx = (gSinTable[(p->time * 15) & 0xFFF] >> 6);
     rot.vz = (gSinTable[(p->time * 13) & 0xFFF] >> 6);
     if (p->unkB4 != 0) {
-        hit = drawModelAt(D_801FAB78[20], c, &rot.vx);
+        hit = drawModelAt(gCarModels[20], c, &rot.vx);
         if (hit) {
             transformPointYZX32(&rot, &off, c, &v);
             drawDotColumn(&v);
-            drawFlatMesh((Unk80021854_Prim *)D_801FAB78[21], &v, &gTempPos);
+            drawFlatMesh((Unk80021854_Prim *)gCarModels[21], &v, &gTempPos);
             p->unk10.vx = v.vx;
             p->unk10.vy = v.vy;
             p->unk10.vz = v.vz;
-            D_800B5730 = 0x6388;
+            gShadowTex = 0x6388;
             p->unk22 = rot.vy;
             drawCarShadow(p);
         }
@@ -193,39 +193,39 @@ void heliTask(void) {
     }
     p->progress = stepTowards(p->progress, 0x1000, (d >> 8) * gFrameStep);
     p->time += gFrameStep;
-    if (D_800B61DC != 0) {
-        releaseMapObj(p->unk58);
+    if (gStageOver != 0) {
+        releaseMapObj(p->mapObj);
         p->progress = 0;
         gCurTask->func = heliLeaveTask;
         return;
     }
     if (p->unkB6 != 0) {
-        releaseMapObj(p->unk58);
+        releaseMapObj(p->mapObj);
         p->progress = 0;
         gCurTask->func = heliLeaveTask;
     }
     if (gTaskPtrs1[20] == NULL && hit == 0 && distanceXZ32(&p->cur, &gCameraPos) > 0x2000) {
         stopVoiceSafe(p->voice);
-        releaseMapObj(p->unk58);
+        releaseMapObj(p->mapObj);
         removeCurrentTask();
     }
 }
 
 typedef struct {
     u8 pad0[0x58];
-    s32 unk58;
+    s32 mapObj;
     VECTOR p5C;
     u8 pad6C[0x10];
     VECTOR p7C;
     VECTOR p8C;
     VECTOR p9C;
-    s16 unkAC;
+    s16 time;
     s16 padAE;
-    s16 unkB0;
-    s16 unkB2;
+    s16 progress;
+    s16 yaw;
     s16 padB4;
     s16 unkB6;
-    s16 unkB8;
+    s16 voice;
 } Unk8006A368;
 
 typedef struct {
@@ -253,12 +253,12 @@ void heliInitTask(void) {
                 o->p7C.vx = t->pos.vx - 0xBE8;
                 o->p8C.vx = t->pos.vx - 0x2000;
                 o->p5C.vx = t->pos.vx + 0x2000;
-                o->unkB2 = 0x400;
+                o->yaw = 0x400;
             } else {
                 o->p7C.vx = t->pos.vx + 0xBE8;
                 o->p8C.vx = t->pos.vx + 0x2000;
                 o->p5C.vx = t->pos.vx - 0x2000;
-                o->unkB2 = 0xC00;
+                o->yaw = 0xC00;
             }
         } else {
             o->p5C.vx = t->pos.vx;
@@ -268,17 +268,17 @@ void heliInitTask(void) {
                 o->p7C.vz = t->pos.vz - 0xBE8;
                 o->p8C.vz = t->pos.vz - 0x2000;
                 o->p5C.vz = t->pos.vz + 0x2000;
-                o->unkB2 = 0;
+                o->yaw = 0;
             } else {
                 o->p7C.vz = t->pos.vz + 0xBE8;
                 o->p8C.vz = t->pos.vx + 0x2000;
                 o->p5C.vz = t->pos.vz - 0x2000;
-                o->unkB2 = 0x800;
+                o->yaw = 0x800;
             }
         }
         o->p7C.vy = t->pos.vy;
         o->p8C.vy = t->pos.vy + 0x800;
-        o->unkB0 = 0;
+        o->progress = 0;
         o->unkB6 = 0;
         o->p7C.vy += 0x190;
         o->p9C.vx = t->pos.vx;
@@ -295,30 +295,30 @@ void heliInitTask(void) {
         gSoundReq.unk18 = 0;
         gSoundReq.unk19 = 100;
         gSoundReq.unk1A = 200;
-        o->unkB8 = playSound(&gSoundReq, (s32)idleVoice);
+        o->voice = playSound(&gSoundReq, (s32)idleVoice);
         gCurTask->func = heliTask;
-    } else if (distanceXZ32(&o->p5C, &gPlayerCar->pos) > 0x3000 && ++o->unkAC >= 0x1F) {
-        releaseMapObj(o->unk58);
+    } else if (distanceXZ32(&o->p5C, &gPlayerCar->pos) > 0x3000 && ++o->time >= 0x1F) {
+        releaseMapObj(o->mapObj);
         removeCurrentTask();
     }
 }
 
 typedef struct {
     u8 pad0[0x28];
-    s32 unk28;
+    s32 sizeX;
     s32 pad2C;
-    s32 unk30;
+    s32 sizeZ;
     u8 pad34[0x24];
-    Unk800451B4Src *unk58;
+    Unk800451B4Src *mapObj;
     VECTOR unk5C;
     u8 pad6C[0x40];
-    s16 unkAC;
+    s16 time;
     s16 unkAE;
-    s16 unkB0;
+    s16 progress;
     s16 padB2;
     s16 unkB4;
     s16 unkB6;
-    s16 unkB8;
+    s16 voice;
 } Unk8006A638;
 
 void heliInitTask(void);
@@ -327,37 +327,37 @@ void createHeli(s16 x, s16 z, Unk800451B4Src *src) {
     struct Task *t;
     Unk8006A638 *p;
 
-    if (D_800B61DC == 0) {
+    if (gStageOver == 0) {
         t = createPlainTask(heliInitTask, 0xBC);
         if (t != NULL) {
             src->unk4 = 0;
             t->flags = 0x21;
             p = (Unk8006A638 *)t->vals;
-            p->unkB8 = -1;
-            p->unk58 = src;
-            p->unk28 = 0x12C000;
-            p->unk30 = 0x2BC000;
+            p->voice = -1;
+            p->mapObj = src;
+            p->sizeX = 0x12C000;
+            p->sizeZ = 0x2BC000;
             p->unk5C.vx = x << 9;
             p->unk5C.vz = z << 9;
             p->unkAE = getGroundHeight(&p->unk5C);
             p->unk5C.vy = (s16)getGroundHeight(&p->unk5C) + 0xFD0;
-            p->unkAC = 0;
+            p->time = 0;
             p->unkB4 = -1;
             p->unkB6 = 0;
-            p->unkB0 = 0;
+            p->progress = 0;
         }
     }
 }
 
-extern s16 D_8018CC90[];
-extern s16 D_8018CB68[];
+extern s16 gGlowRadii[];
+extern s16 gGlowAngles[];
 
 void initGlowTables(void) {
     s16 i = 0x7F;
 
     do {
-        D_8018CC90[i] = randRange(0x200) + 0x100;
-        D_8018CB68[i] = randRange(0xFFF);
+        gGlowRadii[i] = randRange(0x200) + 0x100;
+        gGlowAngles[i] = randRange(0xFFF);
     } while (i--);
 }
 
@@ -400,9 +400,9 @@ VECTOR *pos;
         start = (TILE_1 *)gNextPrim;
         prim = start;
         while (i--) {
-            v.vx = gSinTable[D_8018CB68[i] & 0xFFF] * D_8018CC90[i] >> 12;
-            v.vz = gSinTable[(D_8018CB68[i] + 0x400) & 0xFFF] * D_8018CC90[i] >> 12;
-            v.vy = abs(gSinTable[(D_8018CC90[i] * 8) & 0xFF8] * D_8018CC90[i]) >> 16;
+            v.vx = gSinTable[gGlowAngles[i] & 0xFFF] * gGlowRadii[i] >> 12;
+            v.vz = gSinTable[(gGlowAngles[i] + 0x400) & 0xFFF] * gGlowRadii[i] >> 12;
+            v.vy = abs(gSinTable[(gGlowRadii[i] * 8) & 0xFF8] * gGlowRadii[i]) >> 16;
             gOtz = RotTransPers(&v, (s32 *)&start->x0, &gGteP, &gGteFlag);
             if (gOtz > 8 && !(gGteFlag & ~0x1FFF)) {
                 prim->r0 = i + 0x40;
@@ -412,10 +412,10 @@ VECTOR *pos;
                 AddPrim(gCurOt + (gOtz >> 3), prim++);
                 start++;
             }
-            D_8018CC90[i] += 0x20;
-            if (D_8018CC90[i] > 0x400) {
-                D_8018CC90[i] = randRange(0x200) + 0x100;
-                D_8018CB68[i] = randRange(0xFFF);
+            gGlowRadii[i] += 0x20;
+            if (gGlowRadii[i] > 0x400) {
+                gGlowRadii[i] = randRange(0x200) + 0x100;
+                gGlowAngles[i] = randRange(0xFFF);
             }
         }
         gNextPrim = (void *)start;

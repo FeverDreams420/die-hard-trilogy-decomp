@@ -21,12 +21,12 @@ INCLUDE_RODATA("asm/dh3/nonmatchings/engine/sound", D_80086F1C);
 
 s16 D_800B59A4 = 6000;
 
-s16 D_800B59A6 = 100;
+s16 gIdleRevDelay = 100;
 
 extern s16 D_801F76F8;
 
 void setSoundPitch(s32 v) {
-    if (*(s16 *)&D_800B5FFC != 1) {
+    if (*(s16 *)&gMaxFrameStep != 1) {
         D_801F76F8 = v;
     } else {
         D_801F76F8 = v / 2;
@@ -96,7 +96,7 @@ void sirenVoice(s16 n) {
     s16 d;
     s16 v;
 
-    if (D_800B622C == 0 || gTaskPtrs1[3] == NULL || gGameMode == 5) {
+    if (gEngineOn == 0 || gTaskPtrs1[3] == NULL || gGameMode == 5) {
         stopVoice(n);
         return;
     }
@@ -109,7 +109,7 @@ void sirenVoice(s16 n) {
     } else {
         p->volume = 0;
     }
-    if (gPlayerCar->unk196 != 0) {
+    if (gPlayerCar->externalView != 0) {
         d = distanceXZ32(&gPlayerCar->pos, &gCameraPos);
         if (d > 0x2000) {
             d = 0x2000;
@@ -127,7 +127,7 @@ void sirenVoice(s16 n) {
     SpuSetVoiceAttr(&gVoiceAttr);
 }
 
-extern s16 D_800B5748;
+extern s16 gEngineKind;
 
 void startSiren(void) {
     gSoundReq.pan = 0;
@@ -135,7 +135,7 @@ void startSiren(void) {
     gSoundReq.volume = 0;
     gSoundReq.pitch = 0x400;
     gSoundReq.unk14 = 0;
-    switch (D_800B5748) {
+    switch (gEngineKind) {
     case 0:
         gSoundReq.unk12 = 0x3000;
         gSoundReq.sound = 0x28;
@@ -189,15 +189,15 @@ void queueHitSpeech(void) {
     createPlainTask(hitSpeechTask, 0);
 }
 
-extern s16 D_800B5D2C;
+extern s16 gLastCrashSound;
 
 s16 pickCrashSound(s16 flag) {
     s32 r;
 
     if (flag) {
-        D_800B5D2C = randRange(2) + (s16)(D_800B5D2C + 1);
+        gLastCrashSound = randRange(2) + (s16)(gLastCrashSound + 1);
     }
-    r = D_800B5D2C % 6;
+    r = gLastCrashSound % 6;
     return (r < 0 ? -r : r) + 10;
 }
 
@@ -205,7 +205,7 @@ void idleVoice(void) {
 }
 
 void playCrashSound(void *p, s16 arg) {
-    if (D_800B64E4 == 0) {
+    if (gPlayerCrashed == 0) {
         playSoundFromVaried(pickCrashSound(1), p);
     } else if (gOptions->unk0 == 5) {
         playSoundAtPos(pickCrashSound(1), p);
@@ -226,7 +226,7 @@ void updatePlayerVoice(s16 voice) {
     s16 l;
     s16 r;
 
-    if (gPlayerCar->unk196 != 0) {
+    if (gPlayerCar->externalView != 0) {
         d = distanceXZ32(&gPlayerCar->pos, &gCameraPos);
         if (d > 0x2000) {
             return;
@@ -248,9 +248,9 @@ extern s16 D_800B59B0[];
 s32 scaleEnginePitch(s16 a) {
     s32 v = a;
 
-    v *= D_800B59A8[D_800B5748];
+    v *= D_800B59A8[gEngineKind];
     v >>= 12;
-    v += D_800B59B0[D_800B5748];
+    v += D_800B59B0[gEngineKind];
     return (s16)v;
 }
 
@@ -259,43 +259,43 @@ INCLUDE_SDATA("asm/dh3/nonmatchings/engine/sound", D_800B59A8);
 INCLUDE_SDATA("asm/dh3/nonmatchings/engine/sound", D_800B59B0);
 
 extern s16 D_800B59A4;
-extern u16 D_800B5764[];
+extern u16 gGearSounds[];
 
 void playGearSound(void) {
     gSoundReq.pitchExtra = 0;
-    if (gPlayerCar->unk196 != 0) {
+    if (gPlayerCar->externalView != 0) {
         gSoundReq.pan = 0x800;
         gSoundReq.volume = D_800B59A4 / 2;
     } else {
         gSoundReq.pan = 0;
         gSoundReq.pitch = 0x41A;
         gSoundReq.volume = D_800B59A4;
-        gSoundReq.sound = D_800B5764[D_800B5748];
+        gSoundReq.sound = gGearSounds[gEngineKind];
         playSound(&gSoundReq, 0);
         gSoundReq.pan = 0x1000;
     }
     gSoundReq.pitch = 0x418;
-    gSoundReq.sound = D_800B5764[D_800B5748];
+    gSoundReq.sound = gGearSounds[gEngineKind];
     playSound(&gSoundReq, 0);
 }
 
-extern s16 D_800B5736;
-extern s16 D_800B5738;
-extern s16 D_800B65BC;
+extern s16 gEngineState;
+extern s16 gEngineRev;
+extern s16 gEngineTime;
 
 void startSkidSound(void) {
-    D_800B5736 = 1;
-    D_800B5738 = 0x226;
-    D_800B65BC = 0;
+    gEngineState = 1;
+    gEngineRev = 0x226;
+    gEngineTime = 0;
 }
 
-extern s16 D_800B573A;
-extern s16 D_800B573C;
-extern s16 D_800B66E4;
-extern s16 D_800B59B8[];
-extern s16 D_800B59C0[];
-extern s16 D_80093970[][4];
-extern s16 D_80093990[][4];
+extern s16 gEngineVolume;
+extern s16 gLastSpeed;
+extern s16 gGearTimer;
+extern s16 gEngineStartRevs[];
+extern s16 gEngineRevs[];
+extern s16 gGearTimes[][4];
+extern s16 gEngineRevSpeeds[][4];
 
 typedef struct {
     u8 pad0[0x60];
@@ -317,40 +317,40 @@ s16 voice;
     s32 limit;
     s32 p;
 
-    if (D_800B622C == 0 || gTaskPtrs1[3] == NULL) {
+    if (gEngineOn == 0 || gTaskPtrs1[3] == NULL) {
         stopVoice(voice);
         return;
     }
     k = speed * 4095 / max;
-    if (D_800B573C < speed || ((Unk80067754_Car *)gPlayerCar)->unk60 == max) {
-        if (D_800B66E4 <= 0) {
+    if (gLastSpeed < speed || ((Unk80067754_Car *)gPlayerCar)->unk60 == max) {
+        if (gGearTimer <= 0) {
             playGearSound();
         }
-        D_800B66E4 = 16;
+        gGearTimer = 16;
     }
-    D_800B573C = vecLength(&((Unk80067754_Car *)gPlayerCar)->vel);
-    D_800B66E4--;
-    if (D_800B66E4 > 0) {
-        D_800B5738 = stepTowards(D_800B5738, D_800B59C0[D_800B5736], D_80093990[D_800B5748][D_800B5736] * gFrameStep);
-        if (D_800B5738 == D_800B59C0[D_800B5736]) {
-            D_800B65BC += gFrameStep;
-            if (D_800B5736 == 3) {
-                D_800B59A6--;
-                if (D_800B59A6 < 0) {
-                    D_800B59A6 = randRange(120) + 200;
-                    D_800B65BC = 0;
+    gLastSpeed = vecLength(&((Unk80067754_Car *)gPlayerCar)->vel);
+    gGearTimer--;
+    if (gGearTimer > 0) {
+        gEngineRev = stepTowards(gEngineRev, gEngineRevs[gEngineState], gEngineRevSpeeds[gEngineKind][gEngineState] * gFrameStep);
+        if (gEngineRev == gEngineRevs[gEngineState]) {
+            gEngineTime += gFrameStep;
+            if (gEngineState == 3) {
+                gIdleRevDelay--;
+                if (gIdleRevDelay < 0) {
+                    gIdleRevDelay = randRange(120) + 200;
+                    gEngineTime = 0;
                 }
-            } else if (D_80093970[D_800B5748][D_800B5736] < D_800B65BC) {
-                D_800B573A = 0xC78;
-                D_800B5736++;
-                D_800B5738 = D_800B59B8[D_800B5736];
-                D_800B65BC = 0;
+            } else if (gGearTimes[gEngineKind][gEngineState] < gEngineTime) {
+                gEngineVolume = 0xC78;
+                gEngineState++;
+                gEngineRev = gEngineStartRevs[gEngineState];
+                gEngineTime = 0;
                 ((Unk80067754_Car *)gPlayerCar)->unk176 = 0x1180;
             }
         }
     } else {
-        limit = (D_800B5738 << 12) / 1200;
-        D_800B65BC = 0;
+        limit = (gEngineRev << 12) / 1200;
+        gEngineTime = 0;
         if (k < limit) {
             d = (limit - k) >> 5;
             if (d > 8) {
@@ -359,19 +359,19 @@ s16 voice;
             if (d == 0) {
                 d = 1;
             }
-            D_800B5738 = stepTowards(D_800B5738, D_800B59B8[D_800B5736], d * gFrameStep);
+            gEngineRev = stepTowards(gEngineRev, gEngineStartRevs[gEngineState], d * gFrameStep);
         }
-        if (D_800B5738 == D_800B59B8[D_800B5736] && D_800B5736 != 0) {
-            D_800B5736--;
+        if (gEngineRev == gEngineStartRevs[gEngineState] && gEngineState != 0) {
+            gEngineState--;
         }
     }
-    D_800B573A = stepTowards(D_800B573A, 6000, gFrameStep << 6);
-    e->volume = (D_800B573A * e->fade.d.vol) >> 12;
+    gEngineVolume = stepTowards(gEngineVolume, 6000, gFrameStep << 6);
+    e->volume = (gEngineVolume * e->fade.d.vol) >> 12;
     updatePlayerVoice(voice);
-    p = scaleEnginePitch((s16)(D_800B5738 + e->unk16));
+    p = scaleEnginePitch((s16)(gEngineRev + e->unk16));
     if (gPlayerCar->turbo != 0) {
-        D_800B5738 = D_800B59C0[D_800B5736];
-        D_800B5736 = 3;
+        gEngineRev = gEngineRevs[gEngineState];
+        gEngineState = 3;
         p += gPlayerCar->turbo * 20;
     } else if (gPlayerCar->airTime > 8) {
         p += 0x200;
@@ -382,15 +382,15 @@ s16 voice;
     SpuSetVoiceAttr(&gVoiceAttr);
 }
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/sound", D_800B59B8);
+INCLUDE_SDATA("asm/dh3/nonmatchings/engine/sound", gEngineStartRevs);
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/sound", D_800B59C0);
+INCLUDE_SDATA("asm/dh3/nonmatchings/engine/sound", gEngineRevs);
 
 INCLUDE_SDATA("asm/dh3/nonmatchings/engine/sound", D_800B59C8);
 
 INCLUDE_SDATA("asm/dh3/nonmatchings/engine/sound", D_800B59D0);
 
-extern s16 D_800B573A;
+extern s16 gEngineVolume;
 
 void engineToneVoice(voice)
 s16 voice;
@@ -398,13 +398,13 @@ s16 voice;
     Unk801DA6D0 *e = &gVoices[voice];
     s32 p;
 
-    if (D_800B622C == 0 || gTaskPtrs1[3] == NULL) {
+    if (gEngineOn == 0 || gTaskPtrs1[3] == NULL) {
         stopVoice(voice);
         return;
     }
-    e->volume = (D_800B573A * e->fade.d.vol) >> 12;
+    e->volume = (gEngineVolume * e->fade.d.vol) >> 12;
     updatePlayerVoice(voice);
-    p = scaleEnginePitch((s16)(randRange(8) + (D_800B5738 + e->unk16)));
+    p = scaleEnginePitch((s16)(randRange(8) + (gEngineRev + e->unk16)));
     if (gPlayerCar->turbo != 0) {
         p += gPlayerCar->turbo * 15;
     } else if (gPlayerCar->airTime > 8) {
@@ -453,50 +453,50 @@ void engineToneVoice();
 void engineVoice();
 
 void startEngineSounds(void) {
-    D_800B5748 = D_800B6C78[gPlayerCar->type] - 1;
-    D_800B622C = 1;
-    D_800B573A = 0xC78;
+    gEngineKind = D_800B6C78[gPlayerCar->type] - 1;
+    gEngineOn = 1;
+    gEngineVolume = 0xC78;
     gSoundReq.pan = 0x800;
     gSoundReq.pitchExtra = 0;
-    gSoundReq.unk12 = D_800B59C8[D_800B5748];
-    gSoundReq.sound = D_800B574C[D_800B5748];
+    gSoundReq.unk12 = D_800B59C8[gEngineKind];
+    gSoundReq.sound = D_800B574C[gEngineKind];
     gSoundReq.unk16 = 2;
     playSound(&gSoundReq, (s32)engineToneVoice);
     gSoundReq.pan = 0x800;
     gSoundReq.pitchExtra = 0;
-    gSoundReq.unk12 = D_800B59C8[D_800B5748];
-    gSoundReq.sound = D_800B574C[D_800B5748];
+    gSoundReq.unk12 = D_800B59C8[gEngineKind];
+    gSoundReq.sound = D_800B574C[gEngineKind];
     gSoundReq.unk16 = 3;
     playSound(&gSoundReq, (s32)engineVoice);
     gSoundReq.pan = 0x200;
     gSoundReq.pitchExtra = 0;
-    gSoundReq.unk12 = D_800B59D0[D_800B5748];
-    gSoundReq.sound = D_800B5754[D_800B5748];
+    gSoundReq.unk12 = D_800B59D0[gEngineKind];
+    gSoundReq.sound = D_800B5754[gEngineKind];
     gSoundReq.unk16 = 0;
     playSound(&gSoundReq, (s32)engineToneVoice);
     gSoundReq.pan = 0xE00;
     gSoundReq.pitchExtra = 0;
-    gSoundReq.unk12 = D_800B59D0[D_800B5748];
-    gSoundReq.sound = D_800B575C[D_800B5748];
+    gSoundReq.unk12 = D_800B59D0[gEngineKind];
+    gSoundReq.sound = D_800B575C[gEngineKind];
     gSoundReq.unk16 = 1;
     playSound(&gSoundReq, (s32)engineToneVoice);
     gSoundReq.pan = 0x1000;
     gSoundReq.pitchExtra = 200;
     gSoundReq.volume = 0x3FFF;
     gSoundReq.pitch = 0x402;
-    gSoundReq.sound = D_800B576C[D_800B5748];
+    gSoundReq.sound = D_800B576C[gEngineKind];
     playSound(&gSoundReq, 0);
     gSoundReq.pan = 0;
     gSoundReq.pitchExtra = 0;
     gSoundReq.volume = 0x3FFF;
     gSoundReq.pitch = 0x400;
     playSound(&gSoundReq, 0);
-    D_800B64CC = 0x2D;
+    gSpeechRight = 0x2D;
     startSiren();
 }
 
 void stopEngineSounds(void) {
-    D_800B622C = 0;
+    gEngineOn = 0;
 }
 
 extern s16 gSoundVol;
@@ -637,20 +637,20 @@ s16 id;
 }
 
 extern s32 gSoundAddrs[];
-extern s16 D_800B6404;
+extern s16 gLastSpeechRight;
 extern u32 gKeyOnMask;
 
 void SpuSetKey(long on_off, unsigned long voice_bit);
 
 void speechVoiceRight(s16 voice) {
     s32 ch = voice;
-    s16 snd = D_800B64CC;
+    s16 snd = gSpeechRight;
     u32 bit;
     s16 status;
 
     if (snd != 0) {
-        if (snd != D_800B6404) {
-            D_800B6404 = snd;
+        if (snd != gLastSpeechRight) {
+            gLastSpeechRight = snd;
             bit = 1 << ch;
             status = SpuGetKeyStatus(bit);
             if (status != 0 && status != 3) {
@@ -660,19 +660,19 @@ void speechVoiceRight(s16 voice) {
             gKeyOnMask |= bit;
             setVoiceVolume(0xFB8, 0x3FFF, ch);
             gVoiceAttr.mask |= 3;
-            gVoiceAttr.addr = gSoundAddrs[D_800B64CC];
+            gVoiceAttr.addr = gSoundAddrs[gSpeechRight];
             gVoiceAttr.mask = 0x83;
             gVoiceAttr.voice = bit;
             SpuSetVoiceAttr(&gVoiceAttr);
         }
-        D_800B64CC = 0;
+        gSpeechRight = 0;
     }
 }
 
 void playSpeechRight(s32 n) {
     u8 unused[8];
 
-    D_800B64CC = n;
+    gSpeechRight = n;
 }
 
 void initSpeechRight(void) {
@@ -684,11 +684,11 @@ void initSpeechRight(void) {
     gSoundReq.unk18 = 200;
     gSoundReq.unk19 = 120;
     gSoundReq.unk1A = 80;
-    D_800B64CC = 0;
+    gSpeechRight = 0;
     playSound(&gSoundReq, (s32)speechVoiceRight);
 }
 
-extern s16 D_800B62DC;
+extern s16 gLastSpeechLeft;
 
 void speechVoiceLeft(s16 voice) {
     s32 ch = voice;
@@ -697,8 +697,8 @@ void speechVoiceLeft(s16 voice) {
     s16 status;
 
     if (snd != 0) {
-        if (snd != D_800B62DC) {
-            D_800B62DC = snd;
+        if (snd != gLastSpeechLeft) {
+            gLastSpeechLeft = snd;
             bit = 1 << ch;
             status = SpuGetKeyStatus(bit);
             if (status != 0 && status != 3) {
@@ -778,10 +778,10 @@ void initVoices(void) {
         gVoiceVols[i].left = 0;
         gVoiceVols[i].right = 0;
     } while (i--);
-    D_800B622C = 0;
-    D_800B6404 = -1;
-    D_800B62DC = -1;
-    D_800B64CC = 0;
+    gEngineOn = 0;
+    gLastSpeechRight = -1;
+    gLastSpeechLeft = -1;
+    gSpeechRight = 0;
     gSpeechLocked = 0;
     SpuSetKey(0, 0xFFFFFF);
     attr.mask = 0xFF93;
@@ -1098,6 +1098,6 @@ void playMenuSelectSound(void) {
     playSound(&gSoundReq, 0);
 }
 
-INCLUDE_DATA("asm/dh3/nonmatchings/engine/sound", D_80093970);
+INCLUDE_DATA("asm/dh3/nonmatchings/engine/sound", gGearTimes);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/engine/sound", D_80093990);
+INCLUDE_DATA("asm/dh3/nonmatchings/engine/sound", gEngineRevSpeeds);

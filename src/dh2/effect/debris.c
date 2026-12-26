@@ -164,7 +164,7 @@ void createExplosion(SVECTOR *pos) {
     if (task == NULL) {
         return;
     }
-    D_800B6434 = 0x3FFF;
+    gScreenShake = 0x3FFF;
     i = 11;
     d = (Unk8006AC48 *)task->data;
     do {

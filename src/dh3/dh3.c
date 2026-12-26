@@ -45,15 +45,15 @@ INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B54E8);
 extern s16 D_800B5D84;
 extern s16 gFrameIndex;
 extern s16 D_800B631C;
-extern s16 D_800B5DFC;
+extern s16 gChaseState;
 extern Unk800B615C *gSpawners;
 extern s16 gJointsReady;
 extern s16 D_800B5F04;
 extern s16 gSoundsLoaded;
 extern s16 gDispOnDelay;
 extern s16 D_800B61C4;
-extern s16 D_800B65CC;
-extern s16 D_800B5728;
+extern s16 gSoundBank;
+extern s16 gLoadingScreen;
 extern s32 D_800B6644;
 extern s16 gCdAudioState;
 extern s16 gDispOffsetY;
@@ -79,7 +79,7 @@ void initGameTask(void) {
     copyToPlayerSave();
     func_80053AA8();
     D_800B631C = 0;
-    D_800B5DFC = 0;
+    gChaseState = 0;
     gGameMode = 2;
     gSpawners = (Unk800B615C *)0x80013000;
     gJointsReady = 0;
@@ -89,10 +89,10 @@ void initGameTask(void) {
     resetLevel();
     gLoadedLevel = gLevel;
     StartPAD();
-    D_800B5FFC = 3;
+    gMaxFrameStep = 3;
     D_800B61C4 = -1;
-    D_800B65CC = randRange(6);
-    D_800B5728 = 0;
+    gSoundBank = randRange(6);
+    gLoadingScreen = 0;
     gEndReason = 0;
     gButtonMap = gSaveData->maps[gSaveData->currentPlayer][0x19] + 3;
     D_800B6644 = 3;
@@ -109,7 +109,7 @@ s32 func_8001E66C(void) {
     return 0xF0;
 }
 
-extern u8 *D_800B608C;
+extern u8 *gWallLineGrid;
 
 void markWallLineCell(s32 x, s32 y, s32 val, s16 dx, s16 dy, s16 cell) {
     s32 cx;
@@ -156,16 +156,16 @@ void markWallLineCell(s32 x, s32 y, s32 val, s16 dx, s16 dy, s16 cell) {
     if (py > 15) {
         py = 15;
     }
-    p = D_800B608C + c * 256 + (px + py * 16);
+    p = gWallLineGrid + c * 256 + (px + py * 16);
     if (*p == 0) {
         *p = val + 1;
     }
 }
 
-extern s32 *D_800B6344;
+extern s32 *gWallLines;
 
 void loadWallLinesTask(void) {
-    D_800B6344 = gLoadPtr;
+    gWallLines = gLoadPtr;
     gCopySrc = getPackEntry(gLevelPack, 2);
     gCopyPos = 0;
     gCopyDest = gLoadPtr;
@@ -184,7 +184,7 @@ typedef struct {
     s32 padC;
 } Unk8001E8D8;
 
-extern s16 D_800B5E44;
+extern s16 gWallLineCount;
 s32 SquareRoot0(s32 a);
 
 void initWallLines(void) {
@@ -206,20 +206,20 @@ void initWallLines(void) {
     s32 v;
     s16 cell;
 
-    if (D_800B5D74 == 0) {
+    if (gIsSubway == 0) {
         return;
     }
-    D_800B608C = (u8 *)gLoadPtr;
+    gWallLineGrid = (u8 *)gLoadPtr;
     gLoadPtr = (s32 *)((u8 *)gLoadPtr + 0x4600);
     k = 0x45FF;
     do {
-        D_800B608C[k] = 0;
+        gWallLineGrid[k] = 0;
     } while (k--);
-    D_800B5E44 = *(u16 *)D_800B6344;
-    D_800B6344++;
-    i = D_800B5E44;
+    gWallLineCount = *(u16 *)gWallLines;
+    gWallLines++;
+    i = gWallLineCount;
     while (i--) {
-        e = &((Unk8001E8D8 *)D_800B6344)[i];
+        e = &((Unk8001E8D8 *)gWallLines)[i];
         x0 = e->x0;
         dx = e->x1 - x0;
         bx = x0 + dx / 2;
@@ -246,45 +246,45 @@ void initWallLines(void) {
                 markWallLineCell(x, y, i, 0, -0x100, cell);
             }
         }
-        v = ((Unk8001E8D8 *)D_800B6344)[i].x0 - bx - 0x100;
+        v = ((Unk8001E8D8 *)gWallLines)[i].x0 - bx - 0x100;
         if (v < 0) {
-            ((Unk8001E8D8 *)D_800B6344)[i].x0 = 0;
+            ((Unk8001E8D8 *)gWallLines)[i].x0 = 0;
         } else {
-            ((Unk8001E8D8 *)D_800B6344)[i].x0 = v;
+            ((Unk8001E8D8 *)gWallLines)[i].x0 = v;
         }
-        v = ((Unk8001E8D8 *)D_800B6344)[i].x1 - bx - 0x100;
+        v = ((Unk8001E8D8 *)gWallLines)[i].x1 - bx - 0x100;
         if (v < 0) {
-            ((Unk8001E8D8 *)D_800B6344)[i].x1 = 0;
+            ((Unk8001E8D8 *)gWallLines)[i].x1 = 0;
         } else {
-            ((Unk8001E8D8 *)D_800B6344)[i].x1 = v;
+            ((Unk8001E8D8 *)gWallLines)[i].x1 = v;
         }
-        v = ((Unk8001E8D8 *)D_800B6344)[i].y0 - by - 0x100;
+        v = ((Unk8001E8D8 *)gWallLines)[i].y0 - by - 0x100;
         if (v < 0) {
-            ((Unk8001E8D8 *)D_800B6344)[i].y0 = 0;
+            ((Unk8001E8D8 *)gWallLines)[i].y0 = 0;
         } else {
-            ((Unk8001E8D8 *)D_800B6344)[i].y0 = v;
+            ((Unk8001E8D8 *)gWallLines)[i].y0 = v;
         }
-        v = ((Unk8001E8D8 *)D_800B6344)[i].y1 - by - 0x100;
+        v = ((Unk8001E8D8 *)gWallLines)[i].y1 - by - 0x100;
         if (v < 0) {
-            ((Unk8001E8D8 *)D_800B6344)[i].y1 = 0;
+            ((Unk8001E8D8 *)gWallLines)[i].y1 = 0;
         } else {
-            ((Unk8001E8D8 *)D_800B6344)[i].y1 = v;
+            ((Unk8001E8D8 *)gWallLines)[i].y1 = v;
         }
-        if (((Unk8001E8D8 *)D_800B6344)[i].x0 > 0xFFF) {
-            ((Unk8001E8D8 *)D_800B6344)[i].x0 = 0xFFF;
+        if (((Unk8001E8D8 *)gWallLines)[i].x0 > 0xFFF) {
+            ((Unk8001E8D8 *)gWallLines)[i].x0 = 0xFFF;
         }
-        if (((Unk8001E8D8 *)D_800B6344)[i].x1 > 0xFFF) {
-            ((Unk8001E8D8 *)D_800B6344)[i].x1 = 0xFFF;
+        if (((Unk8001E8D8 *)gWallLines)[i].x1 > 0xFFF) {
+            ((Unk8001E8D8 *)gWallLines)[i].x1 = 0xFFF;
         }
-        if (((Unk8001E8D8 *)D_800B6344)[i].y0 > 0xFFF) {
-            ((Unk8001E8D8 *)D_800B6344)[i].y0 = 0xFFF;
+        if (((Unk8001E8D8 *)gWallLines)[i].y0 > 0xFFF) {
+            ((Unk8001E8D8 *)gWallLines)[i].y0 = 0xFFF;
         }
-        if (((Unk8001E8D8 *)D_800B6344)[i].y1 > 0xFFF) {
-            ((Unk8001E8D8 *)D_800B6344)[i].y1 = 0xFFF;
+        if (((Unk8001E8D8 *)gWallLines)[i].y1 > 0xFFF) {
+            ((Unk8001E8D8 *)gWallLines)[i].y1 = 0xFFF;
         }
-        dx = ((Unk8001E8D8 *)D_800B6344)[i].x1 - ((Unk8001E8D8 *)D_800B6344)[i].x0;
-        dy = ((Unk8001E8D8 *)D_800B6344)[i].y1 - ((Unk8001E8D8 *)D_800B6344)[i].y0;
-        ((Unk8001E8D8 *)D_800B6344)[i].len = (dx * dx + dy * dy) >> 12;
+        dx = ((Unk8001E8D8 *)gWallLines)[i].x1 - ((Unk8001E8D8 *)gWallLines)[i].x0;
+        dy = ((Unk8001E8D8 *)gWallLines)[i].y1 - ((Unk8001E8D8 *)gWallLines)[i].y0;
+        ((Unk8001E8D8 *)gWallLines)[i].len = (dx * dx + dy * dy) >> 12;
     }
 }
 
@@ -312,10 +312,10 @@ typedef struct {
 s16 collideWallLine(s16 id, Unk8001EECC *p, s16 i) {
     VECTOR a;
     VECTOR b;
-    s32 x0 = ((Unk8001EECC_Edge *)D_800B6344)[id].x0;
-    s32 z0 = ((Unk8001EECC_Edge *)D_800B6344)[id].z0;
-    s32 x1 = ((Unk8001EECC_Edge *)D_800B6344)[id].x1;
-    s32 z1 = ((Unk8001EECC_Edge *)D_800B6344)[id].z1;
+    s32 x0 = ((Unk8001EECC_Edge *)gWallLines)[id].x0;
+    s32 z0 = ((Unk8001EECC_Edge *)gWallLines)[id].z0;
+    s32 x1 = ((Unk8001EECC_Edge *)gWallLines)[id].x1;
+    s32 z1 = ((Unk8001EECC_Edge *)gWallLines)[id].z1;
     s32 fx = p->probe[i].vx & 0xFFF;
     s32 fz = p->probe[i].vz & 0xFFF;
     s32 dist;
@@ -334,7 +334,7 @@ s16 collideWallLine(s16 id, Unk8001EECC *p, s16 i) {
     b.vy = (s16)getGroundHeight(&b);
     if ((z0 - fz) * (x1 - x0) < (x0 - fx) * (z1 - z0)) {
         dist = ((z0 - fz) * (z0 - z1) - (x0 - fx) * (x1 - x0)) >> 12;
-        length = ((Unk8001EECC_Edge *)D_800B6344)[id].length;
+        length = ((Unk8001EECC_Edge *)gWallLines)[id].length;
         if (dist <= length && dist >= 0) {
             px = x0 + dist * (x1 - x0) / length - fx;
             pz = z0 + dist * (z1 - z0) / length - fz;
@@ -368,7 +368,7 @@ typedef struct {
     u8 cells[256];
 } MapBlock;
 
-extern s16 D_800B5D74;
+extern s16 gIsSubway;
 extern SVECTOR gTempPos;
 
 void collideCarWallLines(Unk8001F1DC *p) {
@@ -381,7 +381,7 @@ void collideCarWallLines(Unk8001F1DC *p) {
     s32 x;
     s32 z;
 
-    if (D_800B5D74 != 0) {
+    if (gIsSubway != 0) {
         n = 1;
         do {
             hit = 0;
@@ -396,7 +396,7 @@ void collideCarWallLines(Unk8001F1DC *p) {
                 transformPoint32(&p->rot, &gTempPos, &p->pos, &p->probe[i]);
                 x = (p->probe[i].vx & 0xFFF) >> 8;
                 z = (p->probe[i].vz & 0xFFF) >> 8;
-                c = ((MapBlock *)D_800B608C)[gMapBlocks[((p->probe[i].vx >> 12) & 0x3F) + ((p->probe[i].vz >> 6) & 0x1FC0)].unk6].cells[x + (z << 4)];
+                c = ((MapBlock *)gWallLineGrid)[gMapBlocks[((p->probe[i].vx >> 12) & 0x3F) + ((p->probe[i].vz >> 6) & 0x1FC0)].unk6].cells[x + (z << 4)];
                 if (c != 0) {
                     hit = collideWallLine(c - 1, (Unk8001EECC *)p, i);
                 }
@@ -422,7 +422,7 @@ void openVblankEvent(void) {
         StartRCnt(0xF2000003);
         ExitCriticalSection();
         gFrameCount = 0;
-        D_800B5F8C = 0;
+        gPlayTime = 0;
         gFrameStep = 1;
         gVblankEventOpen = -1;
     }
@@ -443,16 +443,16 @@ typedef struct {
 } Unk801F83F8;
 
 extern Unk801F83F8 D_801F83F8[];
-extern SVECTOR D_800B5EAC;
+extern SVECTOR gMapViewPos;
 
 void setBlockOrigins(void) {
     s32 i, j;
 
     for (i = 5; i != -1; i--) {
         for (j = 5; j != -1; j--) {
-            gRelPos.vx = (j << 12) - D_800B5EAC.vx;
-            gRelPos.vy = -D_800B5EAC.vy;
-            gRelPos.vz = (i << 12) - D_800B5EAC.vz;
+            gRelPos.vx = (j << 12) - gMapViewPos.vx;
+            gRelPos.vy = -gMapViewPos.vy;
+            gRelPos.vz = (i << 12) - gMapViewPos.vz;
             ApplyMatrix(&gViewMatrix, &gRelPos, &D_801F83F8[j + i * 6].pos);
         }
     }
@@ -464,9 +464,9 @@ typedef struct {
     s16 dz;
 } RingCell;
 
-extern RingCell D_80087B04[];
-extern s16 D_80090DD4[][32];
-extern u16 D_80087AC8[];
+extern RingCell gViewCells[];
+extern s16 gViewRowStart[][32];
+extern u16 gViewRingAngles[];
 
 void drawFarBlocks(void) {
     s32 cellX = gCameraPos.vx >> 12;
@@ -484,24 +484,24 @@ void drawFarBlocks(void) {
     gTempVec2.vy = 0;
     gTempVec2.vz = gCameraPos.vz & ~0xFFF;
     for (i = 1; i < count; i++) {
-        hi = (gCameraRotY & 0xFFF) + D_80087AC8[i];
-        lo = (gCameraRotY & 0xFFF) - D_80087AC8[i];
+        hi = (gCameraRotY & 0xFFF) + gViewRingAngles[i];
+        lo = (gCameraRotY & 0xFFF) - gViewRingAngles[i];
         if (lo < 0) {
             lo += 0x1000;
             hi += 0x1000;
         }
-        k = D_80090DD4[i][lo / 128];
-        while (D_80087B04[k].ang < lo) {
+        k = gViewRowStart[i][lo / 128];
+        while (gViewCells[k].ang < lo) {
             k++;
         }
-        for (; D_80087B04[k].ang <= hi; k++) {
+        for (; gViewCells[k].ang <= hi; k++) {
             if ((u32)((u8 *)gNextRawFT4 - gRawFT4Start) > 0x122EF) {
                 return;
             }
-            x = cellX + D_80087B04[k].dx;
-            z = cellZ + D_80087B04[k].dz;
-            gTempVec2.vx = (gCameraPos.vx & ~0xFFF) + (D_80087B04[k].dx << 12);
-            gTempVec2.vz = (gCameraPos.vz & ~0xFFF) + (D_80087B04[k].dz << 12);
+            x = cellX + gViewCells[k].dx;
+            z = cellZ + gViewCells[k].dz;
+            gTempVec2.vx = (gCameraPos.vx & ~0xFFF) + (gViewCells[k].dx << 12);
+            gTempVec2.vz = (gCameraPos.vz & ~0xFFF) + (gViewCells[k].dz << 12);
             gTempVec2.vy = 0;
             cell = &gMapBlocks[(x & 0x3F) + ((z & 0x7F) << 6)];
             drawFarBlock(cell->unk6, (s32)cell->block, &gTempVec2, i);
@@ -515,7 +515,7 @@ extern s16 D_800B6354;
 extern s32 gFrameCount;
 extern SVECTOR D_800B54E8;
 extern SVECTOR gZeroVec;
-extern SVECTOR D_800B5EAC;
+extern SVECTOR gMapViewPos;
 void updateMapView(void) {
     s16 x, y, z;
     SVECTOR v = D_800B54E8;
@@ -529,9 +529,9 @@ void updateMapView(void) {
     x = ((gTempPos2.vx + 0x3000) & 0x7000) | (gCameraPos.vx & 0xFFF);
     y = gCameraPos.vy;
     z = ((gTempPos2.vz + 0x3000) & 0x7000) | (gCameraPos.vz & 0xFFF);
-    D_800B5EAC.vx = x;
-    D_800B5EAC.vy = y;
-    D_800B5EAC.vz = z;
+    gMapViewPos.vx = x;
+    gMapViewPos.vy = y;
+    gMapViewPos.vz = z;
     applyMapView();
     setBlockOrigins();
     SetGeomScreen(0x100);
@@ -548,7 +548,7 @@ extern SVECTOR gCameraRot;
 extern SVECTOR gZeroVec;
 extern SVECTOR gTempPos2;
 extern VECTOR gCameraPos;
-extern SVECTOR D_800B5EAC;
+extern SVECTOR gMapViewPos;
 extern MATRIX gViewMatrix;
 extern s16 D_800B6354;
 void applyMapView(void);
@@ -572,9 +572,9 @@ void updateMapViewTopDown(void) {
     x = ((gTempPos2.vx + 0x3000) & 0x7000) | (gCameraPos.vx & 0xFFF);
     y = gCameraPos.vy;
     z = ((gTempPos2.vz + 0x3000) & 0x7000) | (gCameraPos.vz & 0xFFF);
-    D_800B5EAC.vx = x;
-    D_800B5EAC.vy = y;
-    D_800B5EAC.vz = z;
+    gMapViewPos.vx = x;
+    gMapViewPos.vy = y;
+    gMapViewPos.vz = z;
     applyMapView();
     setBlockOrigins();
     SetGeomScreen(0x100);
@@ -586,10 +586,10 @@ void updateMapViewTopDown(void) {
 
 typedef struct {
     Unk80030328_Face *faces;
-    u8 unk4;
-    u8 unk5;
-    u8 unk6;
-    u8 unk7;
+    u8 hasSpawner;
+    u8 backCount;
+    u8 quadCount;
+    u8 otherCount;
     s32 pad8;
 } Unk80020B40_Cell;
 
@@ -606,14 +606,14 @@ typedef struct {
 
 extern SVECTOR D_800B54E8;
 extern s16 D_800B56A0;
-extern Unk80030328_Face *(*D_800920A0[])();
-extern Unk80030328_Face *(*D_80091F08[])();
-extern u16 D_80087A40[];
-extern u16 *D_800B64A4;
-extern Unk80020B40_Block *D_800B6474;
+extern Unk80030328_Face *(*gDrawFuncsFaded[])();
+extern Unk80030328_Face *(*gDrawFuncs[])();
+extern u16 gViewHalfAnglesNormal[];
+extern u16 *gViewHalfAngles;
+extern Unk80020B40_Block *gCurMapBlock;
 extern s16 D_800B6094;
-extern s16 D_800B606C;
-extern MATRIX D_801F83E4[];
+extern s16 gBlockCell;
+extern MATRIX gBlockOrigins[];
 Unk80030328_Face *drawFadedQuads(u8 n, Unk80030328_Face *f);
 Unk80030328_Face *drawQuads(u8 n, Unk80030328_Face *f);
 Unk80030328_Face *drawQuadsTwoSidedBack(u8 n, Unk80030328_Face *f);
@@ -626,8 +626,8 @@ void runSpawners(s16 x, s16 z, void *arg);
 INCLUDE_ASM("asm/dh3/nonmatchings/dh3", drawMapTask);
 #else
 
-extern Unk80030328_Face *(*D_80091FDC[])();
-extern Unk80030328_Face *(*D_80092164[])();
+extern Unk80030328_Face *(*gNearDrawFuncsFaded[])();
+extern Unk80030328_Face *(*gNearDrawFuncs[])();
 extern s32 D_800B6244;
 extern s16 D_800B6354;
 extern u8 D_800B54F0[];
@@ -671,25 +671,25 @@ void drawMapTask(void) {
         gTempPos.vz = 0;
         gTempPos.vy = -gCameraRotY;
         transformPoint(&gTempPos, (SVECTOR *)D_800B54F0, &gZeroVec, &gTempPos2);
-        D_800B5EAC.vx = ((gTempPos2.vx + 0x3000) & 0x7000) + (gCameraPos.vx & 0xFFF);
-        D_800B5EAC.vz = ((gTempPos2.vz + 0x3000) & 0x7000) + (gCameraPos.vz & 0xFFF);
-        D_800B5EAC.vy = gCameraPos.vy;
-        ox = D_800B5EAC.vx >> 9;
-        oz = D_800B5EAC.vz >> 9;
+        gMapViewPos.vx = ((gTempPos2.vx + 0x3000) & 0x7000) + (gCameraPos.vx & 0xFFF);
+        gMapViewPos.vz = ((gTempPos2.vz + 0x3000) & 0x7000) + (gCameraPos.vz & 0xFFF);
+        gMapViewPos.vy = gCameraPos.vy;
+        ox = gMapViewPos.vx >> 9;
+        oz = gMapViewPos.vz >> 9;
         applyMapView();
         setBlockOrigins();
         SetGeomScreen(0x100);
         SetFogNear(0x7D00, 0x100);
-        if (D_800B5D74 != 0) {
-            near = D_80091FDC;
-            draw = D_800920A0;
+        if (gIsSubway != 0) {
+            near = gNearDrawFuncsFaded;
+            draw = gDrawFuncsFaded;
             drawAll = drawFadedQuads;
         } else {
-            near = D_80092164;
-            draw = D_80091F08;
+            near = gNearDrawFuncs;
+            draw = gDrawFuncs;
             drawAll = drawQuads;
         }
-        D_800B64A4 = D_80087A40;
+        gViewHalfAngles = gViewHalfAnglesNormal;
         SetRotMatrix(&gViewMatrix);
         SetTransMatrix(&gViewMatrix);
         cellX = gCameraPos.vx >> 9;
@@ -697,11 +697,11 @@ void drawMapTask(void) {
         if (*(s16 *)gOptions != 8) {
             x = cellX;
             z = cellZ;
-            SetTransMatrix(&D_801F83E4[(ox >> 3) + (oz >> 3) * 6]);
-            D_800B6474 = &((Unk80020B40_Block *)gMapBlocks)[((x >> 3) & 0x3F) + ((z & 0x3F8) << 3)];
-            cell = &D_800B6474->cells[((z & 7) << 3) + (x & 7)];
-            if (D_800B6474->unk7 != 0) {
-                if (cell->unk4 != 0) {
+            SetTransMatrix(&gBlockOrigins[(ox >> 3) + (oz >> 3) * 6]);
+            gCurMapBlock = &((Unk80020B40_Block *)gMapBlocks)[((x >> 3) & 0x3F) + ((z & 0x3F8) << 3)];
+            cell = &gCurMapBlock->cells[((z & 7) << 3) + (x & 7)];
+            if (gCurMapBlock->unk7 != 0) {
+                if (cell->hasSpawner != 0) {
                     runSpawners(x, z, cell);
                 }
                 f = cell->faces;
@@ -720,18 +720,18 @@ void drawMapTask(void) {
                 lo += 0x1000;
                 hi += 0x1000;
             }
-            k = D_80090DD4[0][lo / 128];
-            while (D_80087B04[k].ang < lo) {
+            k = gViewRowStart[0][lo / 128];
+            while (gViewCells[k].ang < lo) {
                 k++;
             }
-            while (D_80087B04[k].ang <= hi) {
-                x = cellX + D_80087B04[k].dx;
-                z = cellZ + D_80087B04[k].dz;
-                SetTransMatrix(&D_801F83E4[((ox + D_80087B04[k].dx) >> 3) + ((oz + D_80087B04[k++].dz) >> 3) * 6]);
-                D_800B6474 = &((Unk80020B40_Block *)gMapBlocks)[((x >> 3) & 0x3F) + ((z & 0x3F8) << 3)];
-                cell = &D_800B6474->cells[((z & 7) << 3) + (x & 7)];
-                if (D_800B6474->unk7 != 0) {
-                    if (cell->unk4 != 0) {
+            while (gViewCells[k].ang <= hi) {
+                x = cellX + gViewCells[k].dx;
+                z = cellZ + gViewCells[k].dz;
+                SetTransMatrix(&gBlockOrigins[((ox + gViewCells[k].dx) >> 3) + ((oz + gViewCells[k++].dz) >> 3) * 6]);
+                gCurMapBlock = &((Unk80020B40_Block *)gMapBlocks)[((x >> 3) & 0x3F) + ((z & 0x3F8) << 3)];
+                cell = &gCurMapBlock->cells[((z & 7) << 3) + (x & 7)];
+                if (gCurMapBlock->unk7 != 0) {
+                    if (cell->hasSpawner != 0) {
                         runSpawners(x, z, cell);
                     }
                     f = cell->faces;
@@ -750,18 +750,18 @@ void drawMapTask(void) {
             lo += 0x1000;
             hi += 0x1000;
         }
-        k = D_80090DD4[1][lo / 128];
-        while (D_80087B04[k].ang < lo) {
+        k = gViewRowStart[1][lo / 128];
+        while (gViewCells[k].ang < lo) {
             k++;
         }
-        while (D_80087B04[k].ang <= hi) {
-            x = cellX + D_80087B04[k].dx;
-            z = cellZ + D_80087B04[k].dz;
-            SetTransMatrix(&D_801F83E4[((ox + D_80087B04[k].dx) >> 3) + ((oz + D_80087B04[k++].dz) >> 3) * 6]);
-            D_800B6474 = &((Unk80020B40_Block *)gMapBlocks)[((x >> 3) & 0x3F) + ((z & 0x3F8) << 3)];
-            cell = &D_800B6474->cells[((z & 7) << 3) + (x & 7)];
-            if (D_800B6474->unk7 != 0) {
-                if (cell->unk4 != 0) {
+        while (gViewCells[k].ang <= hi) {
+            x = cellX + gViewCells[k].dx;
+            z = cellZ + gViewCells[k].dz;
+            SetTransMatrix(&gBlockOrigins[((ox + gViewCells[k].dx) >> 3) + ((oz + gViewCells[k++].dz) >> 3) * 6]);
+            gCurMapBlock = &((Unk80020B40_Block *)gMapBlocks)[((x >> 3) & 0x3F) + ((z & 0x3F8) << 3)];
+            cell = &gCurMapBlock->cells[((z & 7) << 3) + (x & 7)];
+            if (gCurMapBlock->unk7 != 0) {
+                if (cell->hasSpawner != 0) {
                     runSpawners(x, z, cell);
                 }
                 f = cell->faces;
@@ -772,36 +772,36 @@ void drawMapTask(void) {
                 }
             }
         }
-        if (D_800B5D74 == 0) {
+        if (gIsSubway == 0) {
             for (ring = 2; ring < 18; ring++) {
                 a = gCameraRotY & 0xFFF;
-                hi = a + D_800B64A4[ring];
-                lo = a - D_800B64A4[ring];
+                hi = a + gViewHalfAngles[ring];
+                lo = a - gViewHalfAngles[ring];
                 if (lo < 0) {
                     lo += 0x1000;
                     hi += 0x1000;
                 }
-                k = D_80090DD4[ring][lo / 128];
-                while (D_80087B04[k].ang < lo) {
+                k = gViewRowStart[ring][lo / 128];
+                while (gViewCells[k].ang < lo) {
                     k++;
                 }
-                while (D_80087B04[k].ang <= hi) {
+                while (gViewCells[k].ang <= hi) {
                     s16 dx;
                     s32 px;
                     s32 pz;
 
-                    dx = D_80087B04[k].dx;
+                    dx = gViewCells[k].dx;
                     x = cellX + dx;
-                    z = cellZ + D_80087B04[k].dz;
-                    D_800B6474 = &((Unk80020B40_Block *)gMapBlocks)[((x >> 3) & 0x3F) + ((z & 0x3F8) << 3)];
-                    cell = &D_800B6474->cells[((z & 7) << 3) | (x & 7)];
-                    D_800B6094 = D_800B6474->unk6;
-                    D_800B606C = ((z & 7) << 3) + (x & 7);
+                    z = cellZ + gViewCells[k].dz;
+                    gCurMapBlock = &((Unk80020B40_Block *)gMapBlocks)[((x >> 3) & 0x3F) + ((z & 0x3F8) << 3)];
+                    cell = &gCurMapBlock->cells[((z & 7) << 3) | (x & 7)];
+                    D_800B6094 = gCurMapBlock->unk6;
+                    gBlockCell = ((z & 7) << 3) + (x & 7);
                     px = (ox + dx) >> 3;
-                    pz = (oz + D_80087B04[k++].dz) >> 3;
-                    if (D_800B6474->unk7 != 0) {
-                        SetTransMatrix(&D_801F83E4[px + pz * 6]);
-                        if (cell->unk4 != 0) {
+                    pz = (oz + gViewCells[k++].dz) >> 3;
+                    if (gCurMapBlock->unk7 != 0) {
+                        SetTransMatrix(&gBlockOrigins[px + pz * 6]);
+                        if (cell->hasSpawner != 0) {
                             runSpawners(x, z, cell);
                         }
                         if ((u32)((u8 *)gNextRawFT4 - gRawFT4Start) > 0xFC7F) {
@@ -809,13 +809,13 @@ void drawMapTask(void) {
                         }
                         f = cell->faces;
                         if (f != NULL) {
-                            if (cell->unk5 != 0) {
-                                f = drawQuadsTwoSidedBack(cell->unk5, f);
+                            if (cell->backCount != 0) {
+                                f = drawQuadsTwoSidedBack(cell->backCount, f);
                             }
-                            if (cell->unk6 != 0) {
-                                f = drawAll(cell->unk6, f);
+                            if (cell->quadCount != 0) {
+                                f = drawAll(cell->quadCount, f);
                             }
-                            if (cell->unk7 != 0) {
+                            if (cell->otherCount != 0) {
                                 do {
                                     draw[f->clut & 0x3F](f);
                                 } while (!((f++)->clut & 0x80));
@@ -830,33 +830,33 @@ void drawMapTask(void) {
                     break;
                 }
                 a = gCameraRotY & 0xFFF;
-                hi = a + D_800B64A4[ring];
-                lo = a - D_800B64A4[ring];
+                hi = a + gViewHalfAngles[ring];
+                lo = a - gViewHalfAngles[ring];
                 if (lo < 0) {
                     lo += 0x1000;
                     hi += 0x1000;
                 }
-                k = D_80090DD4[ring][lo / 128];
-                while (D_80087B04[k].ang < lo) {
+                k = gViewRowStart[ring][lo / 128];
+                while (gViewCells[k].ang < lo) {
                     k++;
                 }
-                while (D_80087B04[k].ang <= hi) {
+                while (gViewCells[k].ang <= hi) {
                     s16 dx;
                     s32 px;
                     s32 pz;
 
-                    dx = D_80087B04[k].dx;
+                    dx = gViewCells[k].dx;
                     x = cellX + dx;
-                    z = cellZ + D_80087B04[k].dz;
-                    D_800B6474 = &((Unk80020B40_Block *)gMapBlocks)[((x >> 3) & 0x3F) + ((z & 0x3F8) << 3)];
-                    cell = &D_800B6474->cells[((z & 7) << 3) | (x & 7)];
-                    D_800B6094 = D_800B6474->unk6;
-                    D_800B606C = ((z & 7) << 3) + (x & 7);
+                    z = cellZ + gViewCells[k].dz;
+                    gCurMapBlock = &((Unk80020B40_Block *)gMapBlocks)[((x >> 3) & 0x3F) + ((z & 0x3F8) << 3)];
+                    cell = &gCurMapBlock->cells[((z & 7) << 3) | (x & 7)];
+                    D_800B6094 = gCurMapBlock->unk6;
+                    gBlockCell = ((z & 7) << 3) + (x & 7);
                     px = (ox + dx) >> 3;
-                    pz = (oz + D_80087B04[k++].dz) >> 3;
-                    if (D_800B6474->unk7 != 0) {
-                        SetTransMatrix(&D_801F83E4[px + pz * 6]);
-                        if (cell->unk4 != 0) {
+                    pz = (oz + gViewCells[k++].dz) >> 3;
+                    if (gCurMapBlock->unk7 != 0) {
+                        SetTransMatrix(&gBlockOrigins[px + pz * 6]);
+                        if (cell->hasSpawner != 0) {
                             runSpawners(x, z, cell);
                         }
                         if ((u32)((u8 *)gNextRawFT4 - gRawFT4Start) > 0xFC7F) {
@@ -864,13 +864,13 @@ void drawMapTask(void) {
                         }
                         f = cell->faces;
                         if (f != NULL) {
-                            if (cell->unk5 != 0) {
-                                f = drawFadedQuadsTwoSided(cell->unk5, f);
+                            if (cell->backCount != 0) {
+                                f = drawFadedQuadsTwoSided(cell->backCount, f);
                             }
-                            if (cell->unk6 != 0) {
-                                f = drawFadedQuads(cell->unk6, f);
+                            if (cell->quadCount != 0) {
+                                f = drawFadedQuads(cell->quadCount, f);
                             }
-                            if (cell->unk7 != 0) {
+                            if (cell->otherCount != 0) {
                                 do {
                                     draw[f->clut & 0x3F](f);
                                 } while (!((f++)->clut & 0x80));
@@ -880,7 +880,7 @@ void drawMapTask(void) {
                 }
             }
         }
-        if (D_800B5D74 == 0) {
+        if (gIsSubway == 0) {
             drawFarBlocks();
         }
     }
@@ -890,7 +890,7 @@ void drawMapTask(void) {
 
 INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B54F0);
 
-SVECTOR D_800B54FC = { 0, 320, -800, 0 };
+SVECTOR gChaseCamOffset = { 0, 320, -800, 0 };
 
 INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5504);
 
@@ -918,23 +918,23 @@ void drawMapTopDown(void) {
     gTempPos.vz = 0;
     gTempPos.vy = -gCameraRotY;
     transformPoint(&gTempPos, &v, &gZeroVec, &gTempPos2);
-    D_800B5EAC.vx = ((gTempPos2.vx + 0x3000) & 0x7000) + (gCameraPos.vx & 0xFFF);
-    D_800B5EAC.vz = ((gTempPos2.vz + 0x3000) & 0x7000) + (gCameraPos.vz & 0xFFF);
-    D_800B5EAC.vy = gCameraPos.vy;
-    ox = D_800B5EAC.vx >> 9;
-    oz = D_800B5EAC.vz >> 9;
+    gMapViewPos.vx = ((gTempPos2.vx + 0x3000) & 0x7000) + (gCameraPos.vx & 0xFFF);
+    gMapViewPos.vz = ((gTempPos2.vz + 0x3000) & 0x7000) + (gCameraPos.vz & 0xFFF);
+    gMapViewPos.vy = gCameraPos.vy;
+    ox = gMapViewPos.vx >> 9;
+    oz = gMapViewPos.vz >> 9;
     applyMapView();
     setBlockOrigins();
     SetGeomScreen(0x100);
     SetFogNear(0x7D00, 0x100);
-    if (D_800B5D74 != 0) {
-        draw = D_800920A0;
+    if (gIsSubway != 0) {
+        draw = gDrawFuncsFaded;
         drawAll = drawFadedQuads;
     } else {
-        draw = D_80091F08;
+        draw = gDrawFuncs;
         drawAll = drawQuads;
     }
-    D_800B64A4 = D_80087A40;
+    gViewHalfAngles = gViewHalfAnglesNormal;
     SetRotMatrix(&gViewMatrix);
     SetTransMatrix(&gViewMatrix);
     cellX = gCameraPos.vx >> 9;
@@ -945,26 +945,26 @@ void drawMapTopDown(void) {
         x = cellX + i;
         for (j = -9; j < 9; j++) {
             z = cellZ + j;
-            D_800B6474 = &((Unk80020B40_Block *)gMapBlocks)[((x >> 3) & 0x3F) + ((z & 0x3F8) << 3)];
-            D_800B6094 = D_800B6474->unk6;
+            gCurMapBlock = &((Unk80020B40_Block *)gMapBlocks)[((x >> 3) & 0x3F) + ((z & 0x3F8) << 3)];
+            D_800B6094 = gCurMapBlock->unk6;
             px = (baseX + i) >> 3;
             pz = (baseZ + j) >> 3;
-            cell = &D_800B6474->cells[((z & 7) << 3) | (x & 7)];
-            D_800B606C = ((z & 7) << 3) + (x & 7);
-            if (D_800B6474->unk7 != 0) {
-                SetTransMatrix(&D_801F83E4[px + pz * 6]);
-                if (cell->unk4 != 0) {
+            cell = &gCurMapBlock->cells[((z & 7) << 3) | (x & 7)];
+            gBlockCell = ((z & 7) << 3) + (x & 7);
+            if (gCurMapBlock->unk7 != 0) {
+                SetTransMatrix(&gBlockOrigins[px + pz * 6]);
+                if (cell->hasSpawner != 0) {
                     runSpawners(x, z, cell);
                 }
                 f = cell->faces;
                 if (f != NULL) {
-                    if (cell->unk5 != 0) {
-                        f = drawQuadsTwoSidedBack(cell->unk5, f);
+                    if (cell->backCount != 0) {
+                        f = drawQuadsTwoSidedBack(cell->backCount, f);
                     }
-                    if (cell->unk6 != 0) {
-                        f = drawAll(cell->unk6, f);
+                    if (cell->quadCount != 0) {
+                        f = drawAll(cell->quadCount, f);
                     }
-                    if (cell->unk7 != 0) {
+                    if (cell->otherCount != 0) {
                         do {
                             draw[f->clut & 0x1F](f);
                         } while (!((f++)->clut & 0x80));
@@ -1004,7 +1004,7 @@ s32 projectPoint(VECTOR *pos) {
 extern SVECTOR D_800B56C0;
 extern VECTOR D_80087AE4;
 extern VECTOR D_80087AF4;
-extern s16 D_800B669C;
+extern s16 gUprightAxesSet;
 
 typedef struct Unk800210B8_Face {
     u8 pad0[0x14];
@@ -1051,12 +1051,12 @@ s16 drawModelAt(void *a, VECTOR *pos, s16 *rot) {
         r2.vy = rot[1];
         r2.vz = rot[2];
         r2.vy += gFrameCount * 24;
-        rotMatrixYZX(&r2, &D_801F832C);
+        rotMatrixYZX(&r2, &gScreenModelMatrix);
         a = (void *)D_801FAB9C;
     } else {
-        rotMatrixYZX((SVECTOR *)rot, &D_801F832C);
+        rotMatrixYZX((SVECTOR *)rot, &gScreenModelMatrix);
         if (rot[2] != 0) {
-            rotMatrixYZX((SVECTOR *)rot, &D_8018CB20);
+            rotMatrixYZX((SVECTOR *)rot, &gModelMatrix);
         } else {
             r.vy = (-angleXZ32(&gCameraPos, pos) - gCameraRotY) & 0xFFF;
             if (r.vy > 0x800) {
@@ -1069,14 +1069,14 @@ s16 drawModelAt(void *a, VECTOR *pos, s16 *rot) {
             r.vx = rot[0];
             r.vy = rot[1] + r.vy;
             r.vz = rot[2];
-            rotMatrixYZX(&r, &D_8018CB20);
+            rotMatrixYZX(&r, &gModelMatrix);
         }
     }
-    MulMatrix0(&gViewMatrix, &D_801F832C, &gTempMatrix);
-    MulMatrix2(&gViewMatrix, &D_8018CB20);
+    MulMatrix0(&gViewMatrix, &gScreenModelMatrix, &gTempMatrix);
+    MulMatrix2(&gViewMatrix, &gModelMatrix);
     gTempVec2.vx = pos->vx >> 4;
     gTempVec2.vz = pos->vz >> 4;
-    TransMatrix(&D_801F832C, &gTempVec2);
+    TransMatrix(&gScreenModelMatrix, &gTempVec2);
     if (gOptions->unkA != 0) {
         ScaleMatrix(&gTempMatrix, &D_80087AF4);
     } else {
@@ -1097,7 +1097,7 @@ s16 drawModelAt(void *a, VECTOR *pos, s16 *rot) {
         gDrawOtz = 0;
     }
     a = ((Unk800210B8_Model *)a)->faces;
-    D_800B669C = 0;
+    gUprightAxesSet = 0;
     while (((Unk800210B8_Face *)a)->fn != NULL) {
         ((Unk800210B8_Face *)a)->fn(a);
         a = (Unk800210B8_Face *)a + 1;
@@ -1121,7 +1121,7 @@ typedef struct {
     Unk80021518_Face faces[1];
 } Unk80021518_Model;
 
-extern void (*D_80092330[])(Unk80021518_Face *f);
+extern void (*gScreenDrawFuncs[])(Unk80021518_Face *f);
 
 void drawModelOnScreen(Unk80021518_Face *f, s16 *screen, SVECTOR *rot, u16 scale, s16 flag) {
     VECTOR unused;
@@ -1147,9 +1147,9 @@ void drawModelOnScreen(Unk80021518_Face *f, s16 *screen, SVECTOR *rot, u16 scale
     sc.vy = (s16)s;
     sc.vz = (s16)s;
     PushMatrix();
-    setViewRotation(rot, &D_801F832C);
-    ScaleMatrix(&D_801F832C, &sc);
-    SetRotMatrix(&D_801F832C);
+    setViewRotation(rot, &gScreenModelMatrix);
+    ScaleMatrix(&gScreenModelMatrix, &sc);
+    SetRotMatrix(&gScreenModelMatrix);
     f = ((Unk80021518_Model *)f)->faces;
     TransMatrix(&gTempMatrix, &gTempVec);
     SetTransMatrix(&gTempMatrix);
@@ -1158,15 +1158,15 @@ void drawModelOnScreen(Unk80021518_Face *f, s16 *screen, SVECTOR *rot, u16 scale
         if ((f->flags & 0x7F) == 0xC || (f->flags & 0x7F) == 0xD) {
             continue;
         }
-        D_80092330[f->flags & 0x3F](f);
+        gScreenDrawFuncs[f->flags & 0x3F](f);
     }
     gTextOt = 0;
     applyGeomOffset();
     PopMatrix();
 }
 
-extern s32 **D_800B6104;
-extern void (*D_80091E98[])(void *);
+extern s32 **gFarBlocks;
+extern void (*gFarDrawFuncs[])(void *);
 
 typedef struct {
     SVECTOR *v[4];
@@ -1186,10 +1186,10 @@ void drawFarBlock(s16 idx, s32 draw, VECTOR *pos) {
         SetRotMatrix(&gViewMatrix);
         TransMatrix(&gTempMatrix, &gTempVec);
         SetTransMatrix(&gTempMatrix);
-        f = (Unk80021704_Face *)D_800B6104[idx];
+        f = (Unk80021704_Face *)gFarBlocks[idx];
         if (f != (Unk80021704_Face *)-1) {
             do {
-                D_80091E98[f->flags & 0x1F](f);
+                gFarDrawFuncs[f->flags & 0x1F](f);
             } while (!((f++)->flags & 0x80));
         }
         PopMatrix();
@@ -1217,7 +1217,7 @@ s32 drawFlatMesh(Unk80021854_Prim *p, VECTOR *pos, SVECTOR *ang) {
     ApplyMatrix(&gViewMatrix, &gRelPos, &gTempVec);
     rot.vx = 0;
     rot.vz = 0;
-    rot.vy = D_800B56AC * 500;
+    rot.vy = gFlipCount * 500;
     rotMatrixYZX(ang, &m);
     MulMatrix2(&gViewMatrix, &m);
     setViewRotation(&rot, &gTempMatrix);
@@ -1247,8 +1247,8 @@ typedef struct {
     VECTOR size;
 } Unk80021AFC;
 
-extern u16 D_800B5730;
-extern s16 D_800B5D74;
+extern u16 gShadowTex;
+extern s16 gIsSubway;
 extern s32 gSz0;
 extern void ReadSZfifo4(s32 *sz0, s32 *sz1, s32 *sz2, s32 *sz3);
 
@@ -1264,8 +1264,8 @@ void drawCarShadow(void *p) {
     s16 scale;
     s32 z;
 
-    if (gOptions->unk1A != 0 || gOptions->unk6 < 0x400 || D_800B5D74 != 0 || (u8 *)prim - gPrimStart > 0xD7FDU) {
-        D_800B5730 = 0x5578;
+    if (gOptions->unk1A != 0 || gOptions->unk6 < 0x400 || gIsSubway != 0 || (u8 *)prim - gPrimStart > 0xD7FDU) {
+        gShadowTex = 0x5578;
         return;
     }
     a.vx = ((Unk80021AFC *)p)->size.vx >> 12;
@@ -1275,7 +1275,7 @@ void drawCarShadow(void *p) {
     b.vz = ((Unk80021AFC *)p)->size.vz >> 12;
     h = ((Unk80021AFC *)p)->pos.vy - getGroundHeight(&((Unk80021AFC *)p)->pos);
     if (h > 0x800) {
-        D_800B5730 = 0x5578;
+        gShadowTex = 0x5578;
         return;
     }
     c = lerp12(200, 0, h * 2);
@@ -1304,7 +1304,7 @@ void drawCarShadow(void *p) {
     z = gOtz = RotTransPers4(&v[0], &v[1], &v[2], &v[3], (s32 *)&prim->x0, (s32 *)&prim->x1, (s32 *)&next->x0, (s32 *)&next->x1, &gGteP, &gGteFlag);
     if ((gGteFlag & ~0x1FFF) || z > 0x800) {
         PopMatrix();
-        D_800B5730 = 0x5578;
+        gShadowTex = 0x5578;
         return;
     }
     prim->x2 = next->x2 = (u32)(prim->x0 + next->x0) >> 1;
@@ -1312,7 +1312,7 @@ void drawCarShadow(void *p) {
     prim->x3 = next->x3 = (u32)(prim->x1 + next->x1) >> 1;
     prim->y3 = next->y3 = (u32)(prim->y1 + next->y1) >> 1;
     ReadSZfifo4(&gSz0, &gSz1, &gSz2, &gSz3);
-    tex = (u16 *)((u8 *)gTexInfo + D_800B5730);
+    tex = (u16 *)((u8 *)gTexInfo + gShadowTex);
     *(u32 *)&prim->u0 = ((u32 *)tex)[0];
     *(u32 *)&prim->u1 = ((u32 *)tex)[3];
     *(u16 *)&prim->u2 = tex[4];
@@ -1335,7 +1335,7 @@ void drawCarShadow(void *p) {
     SetSemiTrans(next, 1);
     AddPrim(gCurOt + 0x3FA, prim);
     AddPrim(gCurOt + 0x3FA, next++);
-    D_800B5730 = 0x5578;
+    gShadowTex = 0x5578;
     gNextPrim = next;
     PopMatrix();
 }
@@ -1351,8 +1351,8 @@ void orbitCameraTask(void) {
     transformPoint32(&p->rot, &p->vel, &v, &gCameraPos);
     p->vel.vz -= gFrameStep * 16;
     p->rot.vy += gFrameStep * 3;
-    gCameraPos.vy = (s16)getGroundHeight(&gCameraPos) + p->unk72;
-    p->unk72 = stepTowards(p->unk72, 0x200, gFrameStep * 10);
+    gCameraPos.vy = (s16)getGroundHeight(&gCameraPos) + p->camHeight;
+    p->camHeight = stepTowards(p->camHeight, 0x200, gFrameStep * 10);
     lookAtAngles32(&v, &gCameraPos, &gCameraRot);
     updateViewMatrix();
     updateMapView();
@@ -1374,7 +1374,7 @@ typedef struct {
     s16 pad6C;
     s16 unk6E;
     s16 unk70;
-    s16 unk72;
+    s16 camHeight;
 } Unk800220D0;
 
 void orbitCameraTask(void);
@@ -1389,7 +1389,7 @@ void startOrbitCamera(void) {
     p->unk20 = 0;
     p->unk1E = randRange(0x1000);
     p->unk70 = 0;
-    p->unk72 = 0x3FF;
+    p->camHeight = 0x3FF;
     p->unk24 = 0;
     p->unk26 = 0;
     p->unk28 = -0x400;
@@ -1401,9 +1401,9 @@ void resetCamera(void) {
     gCameraPos.vx = 0;
     gCameraPos.vy = 0;
     gCameraPos.vz = 0;
-    D_800B5EAC.vx = 0;
-    D_800B5EAC.vy = 0;
-    D_800B5EAC.vz = 0;
+    gMapViewPos.vx = 0;
+    gMapViewPos.vy = 0;
+    gMapViewPos.vz = 0;
     gCameraRot.vx = 0;
     gCameraRot.vy = 0;
     gCameraRot.vz = 0;
@@ -1426,9 +1426,9 @@ void updateViewMatrix(void) {
 void applyMapView(void) {
     u8 unused[32];
 
-    gRelPos.vx = -D_800B5EAC.vx;
-    gRelPos.vy = -D_800B5EAC.vy;
-    gRelPos.vz = -D_800B5EAC.vz;
+    gRelPos.vx = -gMapViewPos.vx;
+    gRelPos.vy = -gMapViewPos.vy;
+    gRelPos.vz = -gMapViewPos.vz;
     setViewRotation(&gCameraRot, &gViewMatrix);
     ApplyMatrix(&gViewMatrix, &gRelPos, &gTempVec);
     TransMatrix(&gViewMatrix, &gTempVec);
@@ -1449,7 +1449,7 @@ void crashCameraHoldTask(void) {
         gCameraPos.vz = pos->vz;
         updateViewMatrix();
         updateMapView();
-        gPlayerCar->unk196 = -1;
+        gPlayerCar->externalView = -1;
     }
     if (distanceXZ32(&gPlayerCar->pos, &gCameraPos) < 0x100) {
         gCurTask->args[0] = 200;
@@ -1487,7 +1487,7 @@ void crashCameraTask(void) {
     }
     v->rot.vy += gFrameStep * 16;
     lookAtAngles32(&gPlayerCar->pos, &gCameraPos, &gCameraRot);
-    gPlayerCar->unk196 = -1;
+    gPlayerCar->externalView = -1;
     updateViewMatrix();
     updateMapView();
     if ((gCurTask->args[0] += gFrameStep) >= 0x47) {
@@ -1546,7 +1546,7 @@ void heliCameraTask(void) {
     transformPoint32(&p->rot, &v, &t->pos, &gCameraPos);
     p->rot.vy += gFrameStep * 16;
     lookAtAngles32(&t->pos, &gCameraPos, &gCameraRot);
-    gPlayerCar->unk196 = -1;
+    gPlayerCar->externalView = -1;
     updateViewMatrix();
     updateMapView();
 }
@@ -1599,24 +1599,24 @@ typedef struct {
     SVECTOR aim;
 } Unk800229C4;
 
-extern VECTOR D_800915D4;
+extern VECTOR gLastCameraPos;
 
 void updateChaseCamera(Unk800229C4 *v, Unk800B659C *t) {
     s32 a;
 
-    D_800B54FC.vz = -(gPlayerCar->unk30 >> 12) - 600;
-    D_800B54FC.vy = (gPlayerCar->unk2C >> 12) + 100;
+    gChaseCamOffset.vz = -(gPlayerCar->unk30 >> 12) - 600;
+    gChaseCamOffset.vy = (gPlayerCar->unk2C >> 12) + 100;
     v->aim.vy -= ((s16)((v->aim.vy - t->rotY) << 4) >> 4) / 8;
-    transformPoint32(&v->aim, &D_800B54FC, &t->pos, &v->pos);
+    transformPoint32(&v->aim, &gChaseCamOffset, &t->pos, &v->pos);
     t->pos.vy += 200;
     if (isLineClear(&v->pos, &t->pos)) {
-        D_800915D4.vx = v->pos.vx;
-        D_800915D4.vy = v->pos.vy;
-        D_800915D4.vz = v->pos.vz;
+        gLastCameraPos.vx = v->pos.vx;
+        gLastCameraPos.vy = v->pos.vy;
+        gLastCameraPos.vz = v->pos.vz;
     } else {
-        v->pos.vx = D_800915D4.vx;
-        v->pos.vy = D_800915D4.vy;
-        v->pos.vz = D_800915D4.vz;
+        v->pos.vx = gLastCameraPos.vx;
+        v->pos.vy = gLastCameraPos.vy;
+        v->pos.vz = gLastCameraPos.vz;
     }
     lookAtAngles32(&t->pos, &v->pos, &v->rot);
     t->pos.vy -= 200;
@@ -1661,7 +1661,7 @@ typedef struct {
     u8 pad34[0x78];
     SVECTOR tilt;
     u8 padB4[0xE2];
-    s16 unk196;
+    s16 externalView;
 } Unk80022C50_T;
 
 typedef struct {
@@ -1674,17 +1674,17 @@ typedef struct {
 } Unk80022C50;
 
 extern VECTOR gTempVec2;
-extern s16 D_800B613C;
+extern s16 gDrawView;
 extern s16 D_800B5FE4;
-extern u16 D_800B60A4;
+extern u16 gPlayerCameraYaw;
 extern s16 gLoadedLevel;
-extern s32 D_801F80E4;
+extern s32 gCameraTargetTask;
 void updateMapViewTopDown(void);
 void updateMapView(void);
 void scoreTask(void);
 
 void updatePlayerCamera(void) {
-    Unk80022C50_T *t = (Unk80022C50_T *)((struct Task *)D_801F80E4)->vals;
+    Unk80022C50_T *t = (Unk80022C50_T *)((struct Task *)gCameraTargetTask)->vals;
     Unk80022C50 *v = (Unk80022C50 *)gCurTask->vals;
     Unk80092480 *row = &gCarStats[t->type];
     SVECTOR a = { 0, 0, -1400, 0 };
@@ -1700,8 +1700,8 @@ void updatePlayerCamera(void) {
     b.vx = 0;
     b.vy = 0x5F0;
     b.vz = 0x1010;
-    if (D_800B613C == 7) {
-        t->unk196 = -1;
+    if (gDrawView == 7) {
+        t->externalView = -1;
         gCameraPos.vx = t->pos.vx;
         gCameraPos.vy = t->pos.vy + 2400;
         gCameraPos.vz = t->pos.vz;
@@ -1713,10 +1713,10 @@ void updatePlayerCamera(void) {
         return;
     }
     transformPoint32(&t->rot, &a, &t->pos, &gTempVec2);
-    t->unk196 = -1;
+    t->externalView = -1;
     if (gOptions->unk0 == 6) {
         updateChaseCamera((Unk800229C4 *)v, (Unk800B659C *)t);
-        D_800B60A4 = v->rot.vy;
+        gPlayerCameraYaw = v->rot.vy;
     } else if (gOptions->unk0 == 7) {
         n = 7;
         do {
@@ -1734,19 +1734,19 @@ void updatePlayerCamera(void) {
             }
         } while (n--);
         lookAtAngles32(&t->pos, &v->pos, &v->rot);
-        if (*(volatile s32 *)&D_800B6228 & gMaskUp[3]) {
+        if (*(volatile s32 *)&gPad2Mapped & gMaskUp[3]) {
             c.vz += 0x10;
         }
-        if (*(volatile s32 *)&D_800B6228 & gMaskUp[2]) {
+        if (*(volatile s32 *)&gPad2Mapped & gMaskUp[2]) {
             c.vz -= 0x10;
         }
-        if (*(volatile s32 *)&D_800B6228 & gMaskUp[0]) {
+        if (*(volatile s32 *)&gPad2Mapped & gMaskUp[0]) {
             c.vy += 0x10;
         }
-        if (*(volatile s32 *)&D_800B6228 & gMaskUp[1]) {
+        if (*(volatile s32 *)&gPad2Mapped & gMaskUp[1]) {
             c.vy -= 0x10;
         }
-        D_800B60A4 = v->rot.vy;
+        gPlayerCameraYaw = v->rot.vy;
     } else if (gOptions->unk0 == 8) {
         ang = v->unk7C - 0x800;
         ang -= gPlayerCar->rotY;
@@ -1772,9 +1772,9 @@ void updatePlayerCamera(void) {
         gTempPos.vz = 0;
         transformPoint32(&gTempPos, &b, &t->pos, &v->pos);
         lookAtAngles32(&t->pos, &v->pos, &v->rot);
-        D_800B60A4 = v->rot.vy;
+        gPlayerCameraYaw = v->rot.vy;
     } else if (gOptions->unk0 == 5) {
-        t->unk196 = 0;
+        t->externalView = 0;
         d.vx = 0;
         d.vz = (t->sizeZ >> 12) - 300;
         if (gLoadedLevel == 12) {
@@ -1785,7 +1785,7 @@ void updatePlayerCamera(void) {
         transformPoint32(&t->tilt, &d, &t->pos, &v->pos);
         v->rot.vz = -t->tilt.vz;
         v->rot.vx = -t->tilt.vx;
-        D_800B60A4 = v->rot.vy = -t->rot.vy;
+        gPlayerCameraYaw = v->rot.vy = -t->rot.vy;
     }
     gCameraPos.vx = v->pos.vx;
     gCameraPos.vy = v->pos.vy;
@@ -1794,7 +1794,7 @@ void updatePlayerCamera(void) {
     gCameraRot.vy = v->rot.vy;
     gCameraRot.vz = v->rot.vz;
     updateViewMatrix();
-    if (D_800B613C != 5) {
+    if (gDrawView != 5) {
         updateMapView();
         scoreTask();
     }
@@ -1816,23 +1816,23 @@ void nextView(void) {
 typedef struct {
     s32 unk0;
     u8 pad4[0x14];
-    void (*unk18)();
+    void (*update)();
     u8 pad1C[0x4A];
     s16 unk66;
     u8 pad68[0x16];
-    s16 unk7E;
+    s16 labelTime;
 } Unk800231EC;
 
-extern s32 D_801F80E4;
+extern s32 gCameraTargetTask;
 extern char *D_800915D0[];
 
 void cameraTask(void) {
     Unk800231EC *p = (Unk800231EC *)gCurTask->vals;
     s16 y;
 
-    if (D_801F80E4 != 0) {
-        if (p->unk7E != 0) {
-            p->unk7E--;
+    if (gCameraTargetTask != 0) {
+        if (p->labelTime != 0) {
+            p->labelTime--;
             y = 0xE6;
             if (gSaveData->usRelease != 0) {
                 y = 0xD0;
@@ -1841,17 +1841,17 @@ void cameraTask(void) {
         }
         if (gMaskTriangle & ((volatile s32 *)gPadPressedMapped)[0]) {
             nextView();
-            p->unk7E = 30;
+            p->labelTime = 30;
             p->unk0 += 5000;
         }
         p->unk66++;
-        p->unk18();
+        p->update();
     }
 }
 
 typedef struct {
     u8 pad0[0x18];
-    void (*unk18)(void);
+    void (*update)(void);
     u8 pad1C[0x4A];
     s16 unk66;
     u8 pad68[0xE];
@@ -1872,7 +1872,7 @@ void cameraInitTask(void) {
     d->unk84 = 0;
     d->unk82 = 0;
     d->unk76 = 1;
-    d->unk18 = updatePlayerCamera;
+    d->update = updatePlayerCamera;
     d->unk66 = 0;
     cameraTask();
     updateViewMatrix();
@@ -1881,10 +1881,10 @@ void cameraInitTask(void) {
 
 typedef struct {
     u8 pad0[0x68];
-    VECTOR unk68;
+    VECTOR posFx;
     u8 pad78[0x34];
-    s16 unkAC;
-    s16 unkAE;
+    s16 camHeight;
+    s16 time;
 } Unk80023374;
 
 typedef struct {
@@ -1892,7 +1892,7 @@ typedef struct {
     VECTOR pos;
 } Unk80023374_T;
 
-extern VECTOR D_801F83D4;
+extern VECTOR gTempPos3;
 
 void updateMapView(void);
 
@@ -1903,8 +1903,8 @@ void introCameraTask(void) {
     s16 h;
     s32 len;
 
-    p->unkAE++;
-    h = 0x200 - ((p->unk68.vy >> 8) - t->pos.vy);
+    p->time++;
+    h = 0x200 - ((p->posFx.vy >> 8) - t->pos.vy);
     v.vx = 0;
     v.vy = 0;
     v.vz = 0x400;
@@ -1913,21 +1913,21 @@ void introCameraTask(void) {
     gTempPos.vy = h;
     transformPoint32(&gTempPos, &v, &t->pos, &gCameraPos);
     gCameraPos.vy += h * 4;
-    D_801F83D4.vx = p->unk68.vx >> 8;
-    D_801F83D4.vy = p->unk68.vy >> 8;
-    D_801F83D4.vz = p->unk68.vz >> 8;
-    gTempVec2.vx = t->pos.vx - D_801F83D4.vx;
-    gTempVec2.vy = t->pos.vy - D_801F83D4.vy;
-    gTempVec2.vz = t->pos.vz - D_801F83D4.vz;
+    gTempPos3.vx = p->posFx.vx >> 8;
+    gTempPos3.vy = p->posFx.vy >> 8;
+    gTempPos3.vz = p->posFx.vz >> 8;
+    gTempVec2.vx = t->pos.vx - gTempPos3.vx;
+    gTempVec2.vy = t->pos.vy - gTempPos3.vy;
+    gTempVec2.vz = t->pos.vz - gTempPos3.vz;
     len = vecLength32(&gTempVec2);
     if (len == 0) {
         return;
     }
-    gCameraPos.vx = gTempVec2.vx * -1000 / len + D_801F83D4.vx;
-    gCameraPos.vz = gTempVec2.vz * -1000 / len + D_801F83D4.vz;
-    gCameraPos.vy = gTempVec2.vy * -1000 / len + D_801F83D4.vy;
-    gCameraPos.vy = p->unkAC + t->pos.vy + 0x40;
-    p->unkAC = stepTowards(p->unkAC, 0x100, 8);
+    gCameraPos.vx = gTempVec2.vx * -1000 / len + gTempPos3.vx;
+    gCameraPos.vz = gTempVec2.vz * -1000 / len + gTempPos3.vz;
+    gCameraPos.vy = gTempVec2.vy * -1000 / len + gTempPos3.vy;
+    gCameraPos.vy = p->camHeight + t->pos.vy + 0x40;
+    p->camHeight = stepTowards(p->camHeight, 0x100, 8);
     gTempVec2.vx = t->pos.vx;
     gTempVec2.vy = t->pos.vy;
     gTempVec2.vz = t->pos.vz;
@@ -1941,26 +1941,26 @@ typedef struct {
     u8 pad0[0x10];
     VECTOR unk10;
     SVECTOR unk20;
-    s32 unk28;
-    s32 unk2C;
-    s32 unk30;
+    s32 sizeX;
+    s32 sizeY;
+    s32 sizeZ;
     u8 pad34[0x34];
-    VECTOR unk68;
+    VECTOR posFx;
     SVECTOR unk78;
     SVECTOR unk80;
     SVECTOR unk88;
-    SVECTOR unk90;
-    SVECTOR unk98;
+    SVECTOR vel;
+    SVECTOR swayAngles;
     s16 unkA0;
     s16 unkA2;
     s16 unkA4;
     s16 padA6;
     s32 unkA8;
-    s16 unkAC;
-    s16 unkAE;
-    SVECTOR unkB0;
+    s16 camHeight;
+    s16 time;
+    SVECTOR heading;
     s16 unkB8;
-    s16 unkBA;
+    s16 voice;
 } Unk80023694;
 
 typedef struct {
@@ -1978,14 +1978,14 @@ void introHeliInitTask(void) {
     Unk80023694 *p = (Unk80023694 *)gCurTask->vals;
     SVECTOR v = { 200, 0, 0x3000 };
 
-    gPlayerCar->unk1AA = -1;
+    gPlayerCar->cutscene = -1;
     p->unkB8 = 0x3000;
-    p->unkB0.vy = D_800B6134;
+    p->heading.vy = gStartAngle;
     if (D_800B631C != 0) {
-        p->unkB0.vy = 0x800;
+        p->heading.vy = 0x800;
     }
-    p->unkB0.vz = 0;
-    p->unkB0.vx = 0;
+    p->heading.vz = 0;
+    p->heading.vx = 0;
     p->unk78.vx = 0x100;
     p->unk78.vz = 0;
     p->unk80.vx = 0;
@@ -1993,33 +1993,33 @@ void introHeliInitTask(void) {
     p->unk88.vx = 0;
     p->unk88.vy = 0;
     p->unk88.vz = 0x7800;
-    p->unk90.vx = 0;
-    p->unk90.vy = 0;
-    p->unk90.vz = 0x7800;
-    p->unk78.vy = p->unkB0.vy + 0x800;
-    p->unk80.vy = p->unkB0.vy + 0x800;
-    transformPoint(&p->unk80, &p->unk90, &gZeroVec, &p->unk90);
-    transformPoint32(&p->unkB0, &v, &t->pos, &gTempVec2);
-    p->unk68.vx = gTempVec2.vx << 8;
-    p->unk68.vz = gTempVec2.vz << 8;
-    p->unk68.vy = (t->pos.vy + 0x8C8) << 8;
+    p->vel.vx = 0;
+    p->vel.vy = 0;
+    p->vel.vz = 0x7800;
+    p->unk78.vy = p->heading.vy + 0x800;
+    p->unk80.vy = p->heading.vy + 0x800;
+    transformPoint(&p->unk80, &p->vel, &gZeroVec, &p->vel);
+    transformPoint32(&p->heading, &v, &t->pos, &gTempVec2);
+    p->posFx.vx = gTempVec2.vx << 8;
+    p->posFx.vz = gTempVec2.vz << 8;
+    p->posFx.vy = (t->pos.vy + 0x8C8) << 8;
     if (D_800B631C != 0) {
-        p->unk68.vx -= 0x100000;
-        p->unk68.vz = 0x2580000;
+        p->posFx.vx -= 0x100000;
+        p->posFx.vz = 0x2580000;
     }
-    p->unkAE = 0;
-    p->unkAC = 0x400;
+    p->time = 0;
+    p->camHeight = 0x400;
     gCameraPos.vy = t->pos.vy + 0x100;
-    p->unk98.vx = randRange(0xFFF);
-    p->unk98.vy = randRange(0xFFF);
-    p->unk98.vz = randRange(0xFFF);
+    p->swayAngles.vx = randRange(0xFFF);
+    p->swayAngles.vy = randRange(0xFFF);
+    p->swayAngles.vz = randRange(0xFFF);
     p->unkA0 = 0;
-    p->unk98.pad = 0;
+    p->swayAngles.pad = 0;
     p->unkA8 = ((s16)getGroundHeight(&t->pos) + 400) << 8;
     p->unkA2 = 0;
     p->unkA4 = 0;
-    p->unk28 = 0x12C000;
-    p->unk30 = 0x2BC000;
+    p->sizeX = 0x12C000;
+    p->sizeZ = 0x2BC000;
     gSoundReq.pan = 0;
     gSoundReq.pitchExtra = 0;
     gSoundReq.volume = 0;
@@ -2027,7 +2027,7 @@ void introHeliInitTask(void) {
     gSoundReq.pitch = 0x1000;
     gSoundReq.unk16 = 0;
     gSoundReq.sound = 0x29;
-    p->unkBA = playSound(&gSoundReq, idleVoice);
+    p->voice = playSound(&gSoundReq, idleVoice);
     gTaskPtrs1[9] = gCurTask;
     gCurTask->func = introHeliTask;
 }
@@ -2041,12 +2041,12 @@ typedef struct {
 
 extern s16 gSinTable[];
 extern SVECTOR gZeroVec;
-extern s32 D_800B56AC;
-extern s16 D_800B56AA;
-extern s16 D_800B5DE4;
-extern s16 D_800B5DEC;
-extern s32 D_800B5CE0;
-extern s32 D_800B5F2C;
+extern s32 gFlipCount;
+extern s16 gAnyPressed;
+extern s16 gModelLight1;
+extern s16 gModelLight2;
+extern s32 gHeliModel;
+extern s32 gRotorModel;
 void endWalkers(void);
 void walkersInitTask(void);
 
@@ -2062,101 +2062,101 @@ void introHeliTask(void) {
     s16 step;
     Unk8002391C_Child *q;
 
-    gTempPos.vx = p->unk78.vx + (gSinTable[p->unk98.vx] >> 6);
-    gTempPos.vy = p->unk78.vy + (gSinTable[p->unk98.vy] >> 6);
-    gTempPos.vz = p->unk78.vz + (gSinTable[p->unk98.vz] >> 6);
-    pos.vx = (gSinTable[p->unk98.vy] + p->unk68.vx) >> 8;
-    pos.vy = (gSinTable[p->unk98.vz] + p->unk68.vy) >> 8;
-    pos.vz = (gSinTable[p->unk98.vx] + p->unk68.vz) >> 8;
-    setVoicePos(&pos, gTempPos.vy, p->unkBA);
-    if (!(D_800B56AC & 0xF)) {
-        D_800B5DE4 = 2;
+    gTempPos.vx = p->unk78.vx + (gSinTable[p->swayAngles.vx] >> 6);
+    gTempPos.vy = p->unk78.vy + (gSinTable[p->swayAngles.vy] >> 6);
+    gTempPos.vz = p->unk78.vz + (gSinTable[p->swayAngles.vz] >> 6);
+    pos.vx = (gSinTable[p->swayAngles.vy] + p->posFx.vx) >> 8;
+    pos.vy = (gSinTable[p->swayAngles.vz] + p->posFx.vy) >> 8;
+    pos.vz = (gSinTable[p->swayAngles.vx] + p->posFx.vz) >> 8;
+    setVoicePos(&pos, gTempPos.vy, p->voice);
+    if (!(gFlipCount & 0xF)) {
+        gModelLight1 = 2;
     } else {
-        D_800B5DE4 = 0;
+        gModelLight1 = 0;
     }
-    D_800B5DEC = 0;
-    hidden = drawModelAt((void *)D_800B5CE0, &pos, (s16 *)&gTempPos) == 0;
+    gModelLight2 = 0;
+    hidden = drawModelAt((void *)gHeliModel, &pos, (s16 *)&gTempPos) == 0;
     if (!hidden) {
         transformPointYZX32(&gTempPos, &a, &pos, &out);
         drawDotColumn(&out);
-        drawFlatMesh((Unk80021854_Prim *)D_800B5F2C, &out, &gTempPos);
+        drawFlatMesh((Unk80021854_Prim *)gRotorModel, &out, &gTempPos);
         p->unk10.vx = out.vx;
         p->unk10.vy = out.vy;
         p->unk10.vz = out.vz;
         p->unk20.vx = gTempPos.vx;
         p->unk20.vy = gTempPos.vy;
         p->unk20.vz = gTempPos.vz;
-        D_800B5730 = 0x6388;
+        gShadowTex = 0x6388;
         drawCarShadow(p);
     }
     if (gFrameStep == 0) {
         return;
     }
-    p->unk98.vx = (p->unk98.vx + 30) & 0xFFF;
-    p->unk98.vy = (p->unk98.vy + 36) & 0xFFF;
-    p->unk98.vz = (p->unk98.vz + 50) & 0xFFF;
+    p->swayAngles.vx = (p->swayAngles.vx + 30) & 0xFFF;
+    p->swayAngles.vy = (p->swayAngles.vy + 36) & 0xFFF;
+    p->swayAngles.vz = (p->swayAngles.vz + 50) & 0xFFF;
     transformPoint(&p->unk80, &p->unk88, &gZeroVec, &gTempPos);
-    transformPoint(&p->unkB0, &v, &gZeroVec, &v);
-    p->unk90.vx = stepTowards(p->unk90.vx, gTempPos.vx, absInt(v.vx));
-    p->unk90.vz = stepTowards(p->unk90.vz, gTempPos.vz, absInt(v.vz));
-    p->unk68.vy = stepTowards(p->unk68.vy, p->unkA8, 400);
-    p->unk68.vx += p->unk90.vx;
-    p->unk68.vz += p->unk90.vz;
-    gTempVec2.vx = p->unk68.vx >> 8;
-    gTempVec2.vy = p->unk68.vy >> 8;
-    gTempVec2.vz = p->unk68.vz >> 8;
+    transformPoint(&p->heading, &v, &gZeroVec, &v);
+    p->vel.vx = stepTowards(p->vel.vx, gTempPos.vx, absInt(v.vx));
+    p->vel.vz = stepTowards(p->vel.vz, gTempPos.vz, absInt(v.vz));
+    p->posFx.vy = stepTowards(p->posFx.vy, p->unkA8, 400);
+    p->posFx.vx += p->vel.vx;
+    p->posFx.vz += p->vel.vz;
+    gTempVec2.vx = p->posFx.vx >> 8;
+    gTempVec2.vy = p->posFx.vy >> 8;
+    gTempVec2.vz = p->posFx.vz >> 8;
     if (distanceXZ32(&t->pos, &gTempVec2) < 2400 && D_800B631C == 0) {
         p->unkA0 = -1;
     }
-    if (p->unk68.vy == p->unkA8 && p->unk98.pad == 0 && p->unk88.vz == 0) {
-        p->unk98.pad = 1;
+    if (p->posFx.vy == p->unkA8 && p->swayAngles.pad == 0 && p->unk88.vz == 0) {
+        p->swayAngles.pad = 1;
         q = (Unk8002391C_Child *)createPlainTask(walkersInitTask, 0x1C0)->vals;
-        q->pos.vx = p->unk68.vx >> 8;
-        q->pos.vy = p->unk68.vy >> 8;
-        q->pos.vz = p->unk68.vz >> 8;
+        q->pos.vx = p->posFx.vx >> 8;
+        q->pos.vy = p->posFx.vy >> 8;
+        q->pos.vz = p->posFx.vz >> 8;
         q->ang.vy = p->unk78.vy;
         q->ang.vx = 0;
         q->ang.vz = 0;
         gTaskPtrs1[9] = NULL;
     }
-    if (p->unk98.pad != 0) {
-        if (p->unk98.pad++ > 20) {
+    if (p->swayAngles.pad != 0) {
+        if (p->swayAngles.pad++ > 20) {
             p->unk78.vx = stepAngleTowards(p->unk78.vx, 0x80, 12);
             p->unkA4 = stepTowards(p->unkA4, 0x1000, 0x100);
-            p->unk68.vy = stepTowards(p->unk68.vy, p->unkA8 + 0x80000, p->unkA4);
+            p->posFx.vy = stepTowards(p->posFx.vy, p->unkA8 + 0x80000, p->unkA4);
             transformPoint(&p->unk78, &b, &gZeroVec, &gTempPos);
-            p->unk90.vz = stepTowards(p->unk90.vz, gTempPos.vz, 0x300);
-            p->unk90.vx = stepTowards(p->unk90.vx, gTempPos.vx, 0x300);
-            p->unk68.vx += p->unk90.vx * 2;
-            p->unk68.vz += p->unk90.vz * 2;
+            p->vel.vz = stepTowards(p->vel.vz, gTempPos.vz, 0x300);
+            p->vel.vx = stepTowards(p->vel.vx, gTempPos.vx, 0x300);
+            p->posFx.vx += p->vel.vx * 2;
+            p->posFx.vz += p->vel.vz * 2;
             if (hidden && distanceXZ32(&pos, &gCameraPos) > 0x2000) {
-                stopVoiceSafe(p->unkBA);
+                stopVoiceSafe(p->voice);
                 removeCurrentTask();
                 return;
             }
         }
     } else {
-        gCameraPos.vx = p->unk68.vx >> 8;
-        gCameraPos.vy = p->unk68.vy >> 8;
-        gCameraPos.vz = p->unk68.vz >> 8;
+        gCameraPos.vx = p->posFx.vx >> 8;
+        gCameraPos.vy = p->posFx.vy >> 8;
+        gCameraPos.vz = p->posFx.vz >> 8;
         if (p->unkA0 != 0) {
-            if (absInt((s16)(p->unk80.vy - p->unkB0.vy) << 20 >> 20) > 0x80) {
+            if (absInt((s16)(p->unk80.vy - p->heading.vy) << 20 >> 20) > 0x80) {
                 p->unkA2 = stepTowards(p->unkA2, 0x20, 2);
             } else {
                 p->unkA2 = stepTowards(p->unkA2, 0, 2);
             }
-            p->unk80.vy = stepAngleTowards(p->unk80.vy, p->unkB0.vy, p->unkA2);
-            p->unk78.vy = stepAngleTowards(p->unk78.vy, p->unkB0.vy, p->unkA2);
+            p->unk80.vy = stepAngleTowards(p->unk80.vy, p->heading.vy, p->unkA2);
+            p->unk78.vy = stepAngleTowards(p->unk78.vy, p->heading.vy, p->unkA2);
             p->unk78.vx = stepAngleTowards(p->unk78.vx, 0, 1);
-            p->unk68.vy = stepTowards(p->unk68.vy, p->unkA8, 0x80);
+            p->posFx.vy = stepTowards(p->posFx.vy, p->unkA8, 0x80);
             p->unk88.vz = stepTowards(p->unk88.vz, 0, 0x100);
             p->unk88.vx = stepTowards(p->unk88.vx, 0, 0x100);
         } else {
-            p->unk68.vy = stepTowards(p->unk68.vy, p->unkA8 + 0x10000, 0x12C0);
+            p->posFx.vy = stepTowards(p->posFx.vy, p->unkA8 + 0x10000, 0x12C0);
         }
     }
-    if (D_800B56AA != 0 && p->unk98.pad == 0) {
-        stopVoiceSafe(p->unkBA);
+    if (gAnyPressed != 0 && p->swayAngles.pad == 0) {
+        stopVoiceSafe(p->voice);
         endWalkers();
         removeCurrentTask();
     }
@@ -2165,19 +2165,19 @@ void introHeliTask(void) {
 void endWalkers(void) {
     gTaskPtrs1[0]->func = cameraInitTask;
     gTaskPtrs1[3]->func = carTask;
-    gPlayerCar->unk1AA = 0;
-    if (D_800B5D74 == 0) {
-        D_800B650C--;
+    gPlayerCar->cutscene = 0;
+    if (gIsSubway == 0) {
+        gBombIndex--;
         nextBomb();
     }
 }
 
-extern s16 D_800B56AA;
+extern s16 gAnyPressed;
 
 void endWalkers(void);
 
 void walkersTask(void) {
-    if (updateWalkers() != 0 || D_800B56AA != 0) {
+    if (updateWalkers() != 0 || gAnyPressed != 0) {
         endWalkers();
         removeCurrentTask();
     }
@@ -2205,7 +2205,7 @@ typedef struct {
     s16 pad6C;
     s16 unk6E;
     s16 unk70;
-    s16 unk72;
+    s16 camHeight;
     s16 pad74[2];
     s16 unk78;
     s16 unk7A;
@@ -2238,25 +2238,25 @@ void walkersInitTask(void) {
     p->unkA0 = 0;
     p->unkA2 = 0;
     p->unkB4 = 0;
-    p->unk108[0].vz = 0;
-    p->unk108[0].vx = 0;
+    p->yaws[0].vz = 0;
+    p->yaws[0].vx = 0;
     p->unkB4 = 0;
-    p->unk118 = 0;
+    p->progress = 0;
     p->unkAC = 100;
     p->unkA8 = 0;
     p->unkAA = 0;
     p->unkBC = 0;
     p->unk11A = 0;
-    p->unk108[1].vz = 0;
-    p->unk108[1].vx = 0;
+    p->yaws[1].vz = 0;
+    p->yaws[1].vx = 0;
     p->rot.vy = q->rot.vy;
     transformPoint32(&p->rot, &a, &p->v80, &p->vC0[0]);
     transformPoint32(&p->rot, &b, &p->v80, &p->vC0[1]);
     transformPoint32(&p->rot, &a, &p->v90, &p->v198[0]);
     transformPoint32(&p->rot, &b, &p->v90, &p->v198[1]);
-    p->unk108[0].vy = angleXZ32(&p->v198[0], &p->vC0[0]);
-    p->unk108[1].vy = angleXZ32(&p->v198[1], &p->vC0[1]);
-    p->unk190 = 0x78;
+    p->yaws[0].vy = angleXZ32(&p->v198[0], &p->vC0[0]);
+    p->yaws[1].vy = angleXZ32(&p->v198[1], &p->vC0[1]);
+    p->time = 0x78;
     i = 1;
     do {
         initAnim(p->anim[i]);
@@ -2276,7 +2276,7 @@ void walkersInitTask(void) {
     r->unk28 = -0x400;
     r->unk6E = 0x3C;
     r->unk70 = 5;
-    r->unk72 = 0xC8;
+    r->camHeight = 0xC8;
     r->unk78 = 0;
     r->unk7A = 0;
     r->unk7C = 0;
@@ -2296,7 +2296,7 @@ INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5578);
 
 INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5580);
 
-SVECTOR D_800B5588 = {0, 0, 0, 0};
+SVECTOR gSlopeAccel = {0, 0, 0, 0};
 
 INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5590);
 
@@ -2358,17 +2358,17 @@ INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5684);
 
 INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B568C);
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5694);
+INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gTrafficLightA);
 
 INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B56A0);
 
 INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gLastFrameCount);
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B56AC);
+INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gFlipCount);
 
 INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B56B0);
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B56B4);
+INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gTrafficDelay);
 
 s16 getPressedButtons(void) {
     return *(volatile s32 *)gPadPressedMapped;
@@ -2408,8 +2408,8 @@ typedef struct {
     s16 tx, ty, tw, th;
 } Unk800915F4;
 
-extern Unk800915F4 D_800915F4[];
-extern Unk800915F4 D_8009166C[];
+extern Unk800915F4 gBufferEnvsUs[];
+extern Unk800915F4 gBufferEnvsEu[];
 
 extern void SetDrawOffset();
 
@@ -2417,16 +2417,16 @@ void addDrawEnv(void) {
     DR_MODE *p = gNextPrim;
 
     if (gSaveData->usRelease != 0) {
-        SetDrawArea(p, &D_800915F4[gDrawSteps[gDrawStep].unk0]);
+        SetDrawArea(p, &gBufferEnvsUs[gDrawSteps[gDrawStep].unk0]);
     } else {
-        SetDrawArea(p, &D_8009166C[gDrawSteps[gDrawStep].unk0]);
+        SetDrawArea(p, &gBufferEnvsEu[gDrawSteps[gDrawStep].unk0]);
     }
     AddPrim(gCurOt, p);
     p++;
     if (gSaveData->usRelease != 0) {
-        SetDrawOffset(p, &D_800915F4[gDrawSteps[gDrawStep].unk0]);
+        SetDrawOffset(p, &gBufferEnvsUs[gDrawSteps[gDrawStep].unk0]);
     } else {
-        SetDrawOffset(p, &D_8009166C[gDrawSteps[gDrawStep].unk0]);
+        SetDrawOffset(p, &gBufferEnvsEu[gDrawSteps[gDrawStep].unk0]);
     }
     AddPrim(gCurOt, p++);
     gNextPrim = p;
@@ -2455,9 +2455,9 @@ typedef struct {
     u8 r, g, b, pad3;
 } Unk80093784;
 
-extern Unk80093784 D_80093784[];
-extern s16 D_800B5728;
-extern s16 D_800B61B4;
+extern Unk80093784 gStageBackColors[];
+extern s16 gLoadingScreen;
+extern s16 gVblanksSinceFlip;
 
 void initDrawEnvs(void) {
     s16 i;
@@ -2476,14 +2476,14 @@ void initDrawEnvs(void) {
     do {
         gDrawEnvs[i].draw.dtd = 1;
         gDrawEnvs[i].draw.isbg = 1;
-        if (D_800B5728 != 0) {
+        if (gLoadingScreen != 0) {
             gDrawEnvs[i].draw.r0 = 0;
             gDrawEnvs[i].draw.g0 = 0;
             gDrawEnvs[i].draw.b0 = 0;
         } else {
-            gDrawEnvs[i].draw.r0 = D_80093784[gStage].r;
-            gDrawEnvs[i].draw.g0 = D_80093784[gStage].g;
-            gDrawEnvs[i].draw.b0 = D_80093784[gStage].b;
+            gDrawEnvs[i].draw.r0 = gStageBackColors[gStage].r;
+            gDrawEnvs[i].draw.g0 = gStageBackColors[gStage].g;
+            gDrawEnvs[i].draw.b0 = gStageBackColors[gStage].b;
         }
         gDrawEnvs[i].draw.tw.x = 0;
         gDrawEnvs[i].draw.tw.y = 0;
@@ -2497,11 +2497,11 @@ void initDrawEnvs(void) {
         gDrawEnvs[i].draw.ofs[1] = r[i].y;
     } while (i--);
     gDrawStep = 1;
-    D_800B66B4 = 0;
-    D_800B61FC = 0;
-    D_800B61B4 = 0;
-    D_800B5732 = 0;
-    gDrawSteps = D_80091708;
+    gWantedDispBuffer = 0;
+    gShownDispBuffer = 0;
+    gVblanksSinceFlip = 0;
+    gScreenShake = 0;
+    gDrawSteps = gDrawStepsNormal;
 }
 
 INCLUDE_RODATA("asm/dh3/nonmatchings/dh3", D_80086C30);
@@ -2523,9 +2523,9 @@ void setNextGeomOffset(void) {
         i = 0;
     }
     a = D_801FA65C[gDrawSteps[i].unk2].unk0;
-    D_800B5E5C = a >> 1;
+    gScreenCenterX = a >> 1;
     b = D_801FA65C[gDrawSteps[i].unk2].unk2;
-    D_800B5E64 = b >> 1;
+    gScreenCenterY = b >> 1;
     applyGeomOffset();
 }
 
@@ -2540,25 +2540,25 @@ extern FrameBuf gFrameBuffers[2];
 
 extern s16 gDebugView;
 extern s16 D_800B662C;
-extern s16 D_800B6304;
-extern s16 D_800B6184;
-extern s32 D_800B6500;
+extern s16 gDebugTextY;
+extern s16 gDebugTextY2;
+extern s32 gPad2PressedMapped;
 extern u16 gMaskStart;
 extern u16 gMaskL2;
 extern u16 gMaskR2;
 extern s16 D_800B61C4;
-extern volatile s16 D_800B61B4;
-extern s16 D_800B5DFC;
-extern s16 D_800B5D74;
+extern volatile s16 gVblanksSinceFlip;
+extern s16 gChaseState;
+extern s16 gIsSubway;
 extern s16 D_800B5718;
 extern s16 gFrameIndex;
-extern s32 D_800B56AC;
+extern s32 gFlipCount;
 extern s32 gLastFrameCount;
 extern s32 D_800B56BC;
-extern u32 *D_800B630C;
+extern u32 *gCurOt2;
 extern u8 *gRawFT4Start;
 extern void *gNextPrim;
-extern Unk800B5F34 D_800916E4[];
+extern Unk800B5F34 gDrawStepsResults[];
 void openLevelSelect(void);
 void latchPadEvents(void);
 void drawDemoText(void);
@@ -2571,9 +2571,9 @@ void flipFrame(void) {
     Unk800B5F34 *t;
 
     D_800B662C = 32;
-    D_800B6304 = 50;
-    D_800B6184 = 50;
-    if (gDebugView != 0 && (gMaskStart & *(volatile s32 *)&D_800B6500) && gScoreScreenOn == 0) {
+    gDebugTextY = 50;
+    gDebugTextY2 = 50;
+    if (gDebugView != 0 && (gMaskStart & *(volatile s32 *)&gPad2PressedMapped) && gScoreScreenOn == 0) {
         openLevelSelect();
     }
     DrawSync(0);
@@ -2594,28 +2594,28 @@ void flipFrame(void) {
     }
     if (next != gDrawSteps[gDrawStep].unk0) {
         if (gVblankEventOpen != 0) {
-            if (D_800B61B4 == 0) {
+            if (gVblanksSinceFlip == 0) {
                 VSync(0);
             }
-            D_800B66B4 = next;
-            D_800B61B4 = 0;
+            gWantedDispBuffer = next;
+            gVblanksSinceFlip = 0;
         } else {
-            D_800B66B4 = next;
+            gWantedDispBuffer = next;
             vblankHandler();
         }
-        if (gDrawStep == 0 && D_800B5DFC != 3) {
+        if (gDrawStep == 0 && gChaseState != 3) {
             if (gScoreScreenOn == 2) {
-                gDrawSteps = D_800916E4;
-            } else if (D_800B5D74 != 0 && gScoreScreenOn == 0) {
-                t = D_800B572C;
-                D_800B572C = D_80091708;
+                gDrawSteps = gDrawStepsResults;
+            } else if (gIsSubway != 0 && gScoreScreenOn == 0) {
+                t = gNextDrawSteps;
+                gNextDrawSteps = gDrawStepsNormal;
                 gDrawSteps = t;
                 if (gTaskPtrs1[22] != NULL && ((s16 *)gTaskPtrs1[22]->vals)[0x22] != 0) {
-                    D_800B572C = D_80091708;
-                    gDrawSteps = D_80091708;
+                    gNextDrawSteps = gDrawStepsNormal;
+                    gDrawSteps = gDrawStepsNormal;
                 }
             } else {
-                gDrawSteps = D_80091708;
+                gDrawSteps = gDrawStepsNormal;
             }
         }
     }
@@ -2624,33 +2624,33 @@ void flipFrame(void) {
     if (gDrawSteps[i].unk0 == -1) {
         i = 0;
     }
-    D_800B613C = gDrawSteps[i].unk6;
+    gDrawView = gDrawSteps[i].unk6;
     if (gDrawSteps[gDrawStep].unk8 != NULL) {
         gDrawSteps[gDrawStep].unk8();
     }
     setNextGeomOffset();
     DrawOTag(gCurOt + 0x3FF);
-    if (gMaskL2 & *(volatile s32 *)&D_800B6228) {
+    if (gMaskL2 & *(volatile s32 *)&gPad2Mapped) {
         D_800B5718 += 0x80;
     }
-    if (gMaskR2 & *(volatile s32 *)&D_800B6228) {
+    if (gMaskR2 & *(volatile s32 *)&gPad2Mapped) {
         D_800B5718 -= 0x80;
         if (D_800B5718 <= 0) {
             D_800B5718 = 0x80;
         }
     }
     gFrameIndex = (gFrameIndex + 1) & 1;
-    D_800B56AC++;
+    gFlipCount++;
     gCurOt = gFrameBuffers[gFrameIndex].ot;
-    D_800B630C = gFrameBuffers[gFrameIndex].ot2;
+    gCurOt2 = gFrameBuffers[gFrameIndex].ot2;
     gRawFT4Start = gNextRawFT4 = gFrameBuffers[gFrameIndex].data;
     gPrimStart = gNextPrim = gFrameBuffers[gFrameIndex].prim;
     ClearOTagR(gCurOt, 0x400);
-    ClearOTagR(D_800B630C, 5);
+    ClearOTagR(gCurOt2, 5);
     D_800B56BC = gFrameStep;
     gFrameStep = gFrameCount - gLastFrameCount;
     gLastFrameCount = gFrameCount;
-    max = *(s16 *)&D_800B5FFC;
+    max = *(s16 *)&gMaxFrameStep;
     if (gFrameStep > max) {
         gFrameStep = max;
     }
@@ -2698,27 +2698,27 @@ INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5708);
 
 INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B570C);
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5710);
+INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gUprightUp);
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5714);
+INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gUprightSide);
 
 INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5718);
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5720);
+INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gDebrisVel);
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5728);
+INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gLoadingScreen);
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B572C);
+INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gNextDrawSteps);
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5730);
+INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gShadowTex);
 
 INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5734);
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5738);
+INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gEngineRev);
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B573C);
+INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gLastSpeed);
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5748);
+INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gEngineKind);
 
 INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B574C);
 
@@ -2726,31 +2726,31 @@ INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5754);
 
 INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B575C);
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5764);
+INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gGearSounds);
 
 INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B576C);
 
 extern RECT D_800B5568;
-extern s16 D_800B66F4;
+extern s16 gBlastFrames;
 extern s16 gBlastRadius;
 extern u16 gMaskL1;
 extern u16 gMaskDown;
 extern s16 D_800B63D4;
-extern s16 D_800B56AA;
-extern s16 D_800B5694;
-extern s16 D_800B5696;
+extern s16 gAnyPressed;
+extern s16 gTrafficLightA;
+extern s16 gTrafficLightB;
 extern s16 D_800B5E94;
 extern s16 D_800B65A4;
 extern s16 gSoundOff;
-extern s16 D_800B5728;
-extern u8 D_801985DA;
+extern s16 gLoadingScreen;
+extern u8 gProgressPercent;
 void wipeInitTask(void);
 void startLevel(void);
 
 void gameTask(void) {
     RECT r = D_800B5568;
 
-    if (D_800B66F4 != 0 && --D_800B66F4 == 0) {
+    if (gBlastFrames != 0 && --gBlastFrames == 0) {
         gBlastRadius = 0;
     }
     updateCdAudio();
@@ -2760,23 +2760,23 @@ void gameTask(void) {
     }
     if ((!(gMaskL1 & *(volatile s32 *)gPadMapped) && !(gMaskR1[0] & *(volatile s32 *)gPadMapped) &&
          !(gMaskDown & *(volatile s32 *)gPadMapped)) ||
-        (gPlayerCar->unk1AA == 0 && gPlayerCar->unk196 == 0)) {
+        (gPlayerCar->cutscene == 0 && gPlayerCar->externalView == 0)) {
         D_800B63D4 = 0;
     }
     updatePedals();
-    D_800B56AA = getPressedButtons();
+    gAnyPressed = getPressedButtons();
     gTaskArgs[0] = 100;
     if (gFrameCount & 0x400) {
-        D_800B5694 = 0;
-        D_800B5696 = 1;
+        gTrafficLightA = 0;
+        gTrafficLightB = 1;
     } else {
-        D_800B5694 = 1;
-        D_800B5696 = 0;
+        gTrafficLightA = 1;
+        gTrafficLightB = 0;
     }
     D_800B5E94 = 12;
     D_800B65A4 = 0;
     flipFrame();
-    if (gSoundOff == 0 && D_800B613C != 7) {
+    if (gSoundOff == 0 && gDrawView != 7) {
         updateVoices();
     }
     SetGeomScreen(0x100);
@@ -2789,7 +2789,7 @@ void gameTask(void) {
         gCurTask->func = loseMovieTask;
     } else if (gGameMode == 11) {
         storeProgress();
-        D_801985DA = 100;
+        gProgressPercent = 100;
         copyFromPlayerSave();
         startWinMovie();
         gCurTask->func = winMovieTask;
@@ -2798,13 +2798,13 @@ void gameTask(void) {
             gScoreScreenOn = 1;
         }
         if (gScoreScreenOn == 2) {
-            D_800B5728 = -1;
+            gLoadingScreen = -1;
             gCurTask->func = startLevel;
         }
     }
 }
 
-extern u8 D_800B61BC[];
+extern u8 gSkyMidColor[];
 
 typedef struct {
     u8 pad0[0x15A];
@@ -2816,9 +2816,9 @@ void createLevelTasks(void) {
     gTaskPtrs1[24] = createPlainTask(drawMapTask, 4);
     if (gLoadedLevel == 5) {
         gTaskPtrs1[12] = createPlainTask(chaseInitTask, 0x118);
-        D_800B61BC[0] = 0;
-        D_800B61BC[1] = 0;
-        D_800B61BC[2] = 0;
+        gSkyMidColor[0] = 0;
+        gSkyMidColor[1] = 0;
+        gSkyMidColor[2] = 0;
     } else {
         if (gStage < 9) {
             createPlainTask(sunTask, 4);
@@ -2878,11 +2878,11 @@ void resultsFrameTask(void) {
         return;
     }
     if (gLoadState == 6 && gScoreScreenOn == 0) {
-        D_800B62F4 = 0;
+        gLoadingTaskDone = 0;
         DrawSync(0);
         VSync(0);
         openVblankEvent();
-        D_800B5728 = 0;
+        gLoadingScreen = 0;
         startLevel();
         createPlainTask(fadeInInitTask, 0x58);
         if (gGameMode == 2) {
@@ -2982,7 +2982,7 @@ void waitBootLoadTask(void) {
     }
 }
 
-extern s16 D_800B5CD8;
+extern s16 gLoadProgressShown;
 
 void removeTasksByFlags(s16 mask);
 void blankDisplay(s32 mask);
@@ -2995,23 +2995,23 @@ void loadingScreenTask(void) {
     tickDispDelay();
     updateVoices();
     drawText(160, 120, getText(D_800B568C), 0x800, 0x400, gColorWhite, gColorRed);
-    drawNumber(160, 160, 100 - D_800B5CD8 / 10, 0x800, 0x400, gColorWhite, gColorRed);
-    D_800B5CD8 = stepTowards(D_800B5CD8, 1000, 2);
-    if (D_800B5CD8 < gLoadProgress * 10) {
-        D_800B5CD8 = stepTowards(D_800B5CD8, gLoadProgress * 10, 20);
+    drawNumber(160, 160, 100 - gLoadProgressShown / 10, 0x800, 0x400, gColorWhite, gColorRed);
+    gLoadProgressShown = stepTowards(gLoadProgressShown, 1000, 2);
+    if (gLoadProgressShown < gLoadProgress * 10) {
+        gLoadProgressShown = stepTowards(gLoadProgressShown, gLoadProgress * 10, 20);
     }
-    if (gLoadState == 6 && D_800B5CD8 == 1000) {
+    if (gLoadState == 6 && gLoadProgressShown == 1000) {
         removeTasksByFlags(20);
-        D_800B62F4 = 0;
+        gLoadingTaskDone = 0;
         DrawSync(0);
         blankDisplay(10);
         gDrawStep = 0;
         setScreenWidth(320);
         gProjDist = 0x100;
-        D_800B5728 = 0;
+        gLoadingScreen = 0;
         startLevel();
         initLevel(gLevel);
-        gDrawSteps = D_80091708;
+        gDrawSteps = gDrawStepsNormal;
         runTask(createPlainTask(fadeInInitTask, 0x58));
         openVblankEvent();
         blankDisplay(10);
@@ -3024,9 +3024,9 @@ void loadingScreenTask(void);
 
 void startLoadingTask(void) {
     gLoadState = 7;
-    D_800B5CD8 = 0;
+    gLoadProgressShown = 0;
     gLoadProgress = 0;
-    D_800B5728 = -1;
+    gLoadingScreen = -1;
     gLoadedLevel = gLevel;
     initPrimBuffers();
     createPlainTask(loadLevelTask, 0x10);
@@ -3046,52 +3046,52 @@ typedef struct {
 } Unk800936C8;
 
 extern Unk800936C8 D_800936C8[];
-extern s16 D_800B647C;
-extern s16 D_800B667C;
-extern s16 D_800B625C;
-extern s16 D_800B6484;
+extern s16 gFogB;
+extern s16 gFogG;
+extern s16 gFogR;
+extern s16 gVblankPaused;
 extern s16 D_800B5DAC;
 extern s16 D_800B5DB4;
 extern s16 D_800B63C4;
 extern s32 gLastFrameCount;
 extern s16 D_800B56B0;
-extern s32 D_800B6500;
+extern s32 gPad2PressedMapped;
 extern s16 gTexAnimOffsets[];
-extern u32 *D_800B630C;
+extern u32 *gCurOt2;
 
 void initDrawEnvs(void);
 
 void initPrimBuffers(void) {
     s16 i;
 
-    if ((D_800B5D74 = D_800936C8[gStage].unk0) != 0) {
-        D_800B647C = 0;
-        D_800B667C = 0;
-        D_800B625C = 0;
+    if ((gIsSubway = D_800936C8[gStage].unk0) != 0) {
+        gFogB = 0;
+        gFogG = 0;
+        gFogR = 0;
     } else {
-        D_800B625C = 60;
-        D_800B667C = 60;
-        D_800B647C = 90;
+        gFogR = 60;
+        gFogG = 60;
+        gFogB = 90;
     }
     DrawSync(0);
     closeVblankEvent();
     ResetGraph(3);
     removeTasksByFlags(1);
-    D_800B6484 = 0;
-    D_800B5DFC = 0;
+    gVblankPaused = 0;
+    gChaseState = 0;
     D_800B5DAC = 0x4000;
     D_800B5DB4 = 0;
     buildDepthClutTable();
     initRawFT4Bufs();
     gBlastRadius = 0;
-    D_800B6484 = 0;
+    gVblankPaused = 0;
     D_800B63C4 = 0;
     gFrameCount = 1;
     gLastFrameCount = 1;
     gFrameStep = 1;
     D_800B56B0 = 0;
     *(volatile s32 *)gPadPressedMapped = 0;
-    D_800B6500 = 0;
+    gPad2PressedMapped = 0;
     i = 7;
     do {
         gTexAnimOffsets[i] = 0;
@@ -3101,16 +3101,16 @@ void initPrimBuffers(void) {
     gFrameBuffers[1].prim = gPrimBuf1;
     initDrawEnvs();
     gCurOt = gFrameBuffers[(gFrameIndex + 1) & 1].ot;
-    D_800B630C = gFrameBuffers[(gFrameIndex + 1) & 1].ot2;
+    gCurOt2 = gFrameBuffers[(gFrameIndex + 1) & 1].ot2;
     ClearOTagR(gCurOt, 0x400);
-    ClearOTagR(D_800B630C, 5);
+    ClearOTagR(gCurOt2, 5);
     gCurOt = gFrameBuffers[gFrameIndex].ot;
-    D_800B630C = gFrameBuffers[gFrameIndex].ot2;
+    gCurOt2 = gFrameBuffers[gFrameIndex].ot2;
     ClearOTagR(gCurOt, 0x400);
-    ClearOTagR(D_800B630C, 5);
+    ClearOTagR(gCurOt2, 5);
     gNextRawFT4 = (PackedFT4 *)gFrameBuffers[gFrameIndex].data;
-    D_800B5E5C = gScreenWidth >> 1;
-    D_800B5E64 = gScreenHeight >> 1;
+    gScreenCenterX = gScreenWidth >> 1;
+    gScreenCenterY = gScreenHeight >> 1;
     gNextPrim = gFrameBuffers[gFrameIndex].prim;
     applyGeomOffset();
     SetGeomScreen(0x100);
@@ -3141,7 +3141,7 @@ extern s16 gCdPollTimer;
 extern s16 D_800B5F6C;
 extern s16 D_800B60B4;
 extern s16 D_800B60C4;
-extern s16 D_800B60CC;
+extern s16 gTexAnimFrame;
 extern s16 D_800B60D4;
 extern s16 D_800B62AC;
 extern s16 D_800B66A4;
@@ -3153,31 +3153,31 @@ void vblankHandler(void) {
     s32 v;
 
     gCdPollTimer--;
-    if (D_800B61FC != D_800B66B4) {
-        D_800B61FC = D_800B66B4;
-        D_800B61B4++;
+    if (gShownDispBuffer != gWantedDispBuffer) {
+        gShownDispBuffer = gWantedDispBuffer;
+        gVblanksSinceFlip++;
     }
     if (gSaveData->usRelease != 0) {
-        v = gSinTable[(gFrameCount << 10) & 0xFFF] * D_800B5732 >> 24;
-        D_800915F4[D_800B61FC].ofs[0] = v + 4;
-        v = gSinTable[(gFrameCount * 1324) & 0xFFF] * D_800B5732 >> 25;
-        D_800915F4[D_800B61FC].ofs[1] = v + 8;
-        PutDispEnv(&D_800915F4[D_800B61FC]);
+        v = gSinTable[(gFrameCount << 10) & 0xFFF] * gScreenShake >> 24;
+        gBufferEnvsUs[gShownDispBuffer].ofs[0] = v + 4;
+        v = gSinTable[(gFrameCount * 1324) & 0xFFF] * gScreenShake >> 25;
+        gBufferEnvsUs[gShownDispBuffer].ofs[1] = v + 8;
+        PutDispEnv(&gBufferEnvsUs[gShownDispBuffer]);
     } else {
-        v = gSinTable[(gFrameCount << 10) & 0xFFF] * D_800B5732 >> 24;
-        D_8009166C[D_800B61FC].ofs[0] = v + 4;
-        v = gSinTable[(gFrameCount * 1324) & 0xFFF] * D_800B5732 >> 25;
-        D_8009166C[D_800B61FC].ofs[1] = v + 18;
-        PutDispEnv(&D_8009166C[D_800B61FC]);
+        v = gSinTable[(gFrameCount << 10) & 0xFFF] * gScreenShake >> 24;
+        gBufferEnvsEu[gShownDispBuffer].ofs[0] = v + 4;
+        v = gSinTable[(gFrameCount * 1324) & 0xFFF] * gScreenShake >> 25;
+        gBufferEnvsEu[gShownDispBuffer].ofs[1] = v + 18;
+        PutDispEnv(&gBufferEnvsEu[gShownDispBuffer]);
     }
-    D_800B5F8C++;
-    if (*(u16 *)&D_800B6484 == 0) {
-        D_800B5732 = stepTowards(D_800B5732, 0, 0x200);
+    gPlayTime++;
+    if (*(u16 *)&gVblankPaused == 0) {
+        gScreenShake = stepTowards(gScreenShake, 0, 0x200);
         gFrameCount++;
     }
     D_800B5F6C = 0;
     D_800B60B4 = (gFrameCount >> 2) & 1;
-    D_800B60CC = (gFrameCount >> 3) & 3;
+    gTexAnimFrame = (gFrameCount >> 3) & 3;
     D_800B60C4 = (gFrameCount >> 2) % 3;
     D_800B60D4 = (gFrameCount >> 2) % 5;
     D_800B62AC = D_8009178C[(gFrameCount >> 2) % 6] * 40;
@@ -3257,8 +3257,8 @@ s32 hitWallLowZ(Unk80026908 *p, s16 i) {
         p->corners[i].vz -= v;
     }
     if (p == (Unk80026908 *)gPlayerCar) {
-        D_800B64E4 = -1;
-        D_800B61EC = 2;
+        gPlayerCrashed = -1;
+        gDiceKicks = 2;
         startSkidSound();
     }
     playCrashSound(&p->pos, p->unkE);
@@ -3295,8 +3295,8 @@ s32 hitWallLowX(Unk80026908 *p, s16 i) {
         p->corners[i].vx -= v;
     }
     if (p == (Unk80026908 *)gPlayerCar) {
-        D_800B64E4 = -1;
-        D_800B61EC = 2;
+        gPlayerCrashed = -1;
+        gDiceKicks = 2;
         startSkidSound();
     }
     playCrashSound(&p->pos, p->unkE);
@@ -3331,8 +3331,8 @@ s32 hitWallHighZ(Unk80026908 *p, s16 i) {
         p->corners[i].vz += v;
     }
     if (p == (Unk80026908 *)gPlayerCar) {
-        D_800B64E4 = -1;
-        D_800B61EC = 2;
+        gPlayerCrashed = -1;
+        gDiceKicks = 2;
         startSkidSound();
     }
     playCrashSound(&p->pos, p->unkE);
@@ -3367,8 +3367,8 @@ s32 hitWallHighX(Unk80026908 *p, s16 i) {
         p->corners[i].vx += v;
     }
     if (p == (Unk80026908 *)gPlayerCar) {
-        D_800B64E4 = -1;
-        D_800B61EC = 2;
+        gPlayerCrashed = -1;
+        gDiceKicks = 2;
         startSkidSound();
     }
     playCrashSound(&p->pos, p->unkE);
@@ -3637,7 +3637,7 @@ void saveCarCorners(Unk80027744 *p) {
     p->prevPosFxZ = p->posFxZ;
 }
 
-extern SVECTOR D_800B5588;
+extern SVECTOR gSlopeAccel;
 
 void slideOnSlope(Unk80027794 *p) {
     s16 d;
@@ -3651,8 +3651,8 @@ void slideOnSlope(Unk80027794 *p) {
     rotMatrixZYX(&p->rot, &gTempMatrix);
     ApplyMatrix(&gTempMatrix, &p->vel, &gTempVec2);
     if (gPlayerCar->airTime < 9) {
-        D_800B5588.vx = 0;
-        D_800B5588.vz = 0;
+        gSlopeAccel.vx = 0;
+        gSlopeAccel.vz = 0;
         d = ABS((p->tiltX << 20) >> 20);
         if (d > 0x80 && ABS(gTempVec2.vz) < 0x200) {
             t = (d - 0x80) * 4;
@@ -3662,9 +3662,9 @@ void slideOnSlope(Unk80027794 *p) {
                 r = lerp12(0, 0x100, t);
             }
             if (p->tiltX & 0x800) {
-                D_800B5588.vz = -r;
+                gSlopeAccel.vz = -r;
             } else {
-                D_800B5588.vz = r;
+                gSlopeAccel.vz = r;
             }
         }
         if (ABS(gTempVec2.vx) < 0x200) {
@@ -3676,18 +3676,18 @@ void slideOnSlope(Unk80027794 *p) {
                 }
                 r = lerp12(0, 0x180, t);
                 if (p->tiltZ & 0x800) {
-                    D_800B5588.vx = r;
+                    gSlopeAccel.vx = r;
                 } else {
-                    D_800B5588.vx = -r;
+                    gSlopeAccel.vx = -r;
                 }
-                D_800B5588.vz = 0;
+                gSlopeAccel.vz = 0;
             }
         }
-        if (D_800B5588.vx != 0 || D_800B5588.vz != 0) {
+        if (gSlopeAccel.vx != 0 || gSlopeAccel.vz != 0) {
             gTempPos.vx = 0;
             gTempPos.vz = 0;
             gTempPos.vy = p->rot.vy;
-            transformPoint(&gTempPos, &D_800B5588, (SVECTOR *)&gPlayerCar->velX, (SVECTOR *)&gPlayerCar->velX);
+            transformPoint(&gTempPos, &gSlopeAccel, (SVECTOR *)&gPlayerCar->velX, (SVECTOR *)&gPlayerCar->velX);
         }
     }
 }
@@ -3701,45 +3701,45 @@ void setScreenWidth(s16 arg0) {
     }
 }
 
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80087A40);
+INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gViewHalfAnglesNormal);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80087AC8);
+INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gViewRingAngles);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80087AE4);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80087AF4);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80087B04);
+INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gViewCells);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80087B08);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80090DD4);
+INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gViewRowStart);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80090E14);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80091254);
+INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gViewRowStart2);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_800915D0);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_800915D4);
+INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gLastCameraPos);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_800915D8);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_800915DC);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_800915F4);
+INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gBufferEnvsUs);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_800915FC);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009166C);
+INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gBufferEnvsEu);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80091674);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_800916E4);
+INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gDrawStepsResults);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80091708);
+INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gDrawStepsNormal);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80091738);
+INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gDrawStepsChase);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009178C);
 
@@ -3815,17 +3815,17 @@ INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80091A14);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80091A28);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80091A3C);
+INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gTextDieHard);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80091A48);
+INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gTextDieHardTrilogy);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80091A5C);
+INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gTextWithAVengeance);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80091A70);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80091A84);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80091A90);
+INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gTextLivesLeft);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80091AA0);
 
@@ -3833,11 +3833,11 @@ INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80091AB0);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80091AC8);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80091AD8);
+INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gTextSafetyMargin);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80091AE8);
+INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gTextCitizensSaved);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80091AF8);
+INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gTextCarDamage);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80091B14);
 
@@ -3847,7 +3847,7 @@ INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80091B38);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80091B48);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80091B5C);
+INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gTextGameOver);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80091B68);
 
@@ -3867,9 +3867,9 @@ INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80091BBC);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80091BC0);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80091BD4);
+INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gWalkerAnims);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80091CA8);
+INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gAnimSteps);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80091CAC);
 
@@ -3877,7 +3877,7 @@ INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80091CB0);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80091CB4);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80091DD8);
+INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gPigeonTexs);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gViewScale);
 
@@ -3885,7 +3885,7 @@ INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80091DE8);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80091E04);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80091E0C);
+INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gWalkableCells);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80091E20);
 
@@ -3893,25 +3893,25 @@ INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80091E54);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80091E70);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80091E98);
+INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gFarDrawFuncs);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80091F08);
+INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gDrawFuncs);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80091FDC);
+INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gNearDrawFuncsFaded);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_800920A0);
+INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gDrawFuncsFaded);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80092164);
+INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gNearDrawFuncs);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80092238);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_800922B8);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80092330);
+INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gScreenDrawFuncs);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_800923A8);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_800923C4);
+INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gLevelSkyHeights);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_800923E0);
 
@@ -3919,13 +3919,13 @@ INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_800923E8);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_800923F0);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80092400);
+INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gPosedAnims);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80092408);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80092428);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80092444);
+INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gPickupTexts);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80092460);
 
@@ -3955,9 +3955,9 @@ INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_800928D0);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_800928D4);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_800929B0);
+INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gBones1);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80092B1C);
+INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gBones2);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80092C88);
 
@@ -3967,7 +3967,7 @@ INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80092F60);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80093024);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80093078);
+INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gBones3);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009315C);
 
@@ -3975,7 +3975,7 @@ INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gPauseMenu);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80093284);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009330C);
+INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gOptionsMenu);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009332C);
 
@@ -3983,7 +3983,7 @@ INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80093340);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80093368);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80093394);
+INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gPedalMenu);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_800933B4);
 
@@ -4009,8 +4009,8 @@ INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_800936CC);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_800936DC);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80093784);
+INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gStageBackColors);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_800937C4);
+INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gSkyColors);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_800937C8);

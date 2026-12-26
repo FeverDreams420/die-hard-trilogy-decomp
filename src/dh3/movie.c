@@ -116,11 +116,11 @@ typedef struct {
 extern struct {
     u8 pad[0x1C];
     Unk80077300 *unk1C;
-} *D_801F8100;
+} *gTargetTask;
 
 void initMovieRects(Unk8005231C *movie) {
     Unk8005231C_Info *info = movie->info;
-    Unk80077300 *p = D_801F8100->unk1C;
+    Unk80077300 *p = gTargetTask->unk1C;
 
     movie->streamMode = info->mode;
     movie->vlcIndex = p->unkF0;

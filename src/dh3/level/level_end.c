@@ -72,8 +72,8 @@ void resetForMovie(void) {
     createFrameTask();
     initVoices();
     setScreenWidth(0x140);
-    D_800B5E5C = gScreenWidth >> 1;
-    D_800B5E64 = gScreenHeight >> 1;
+    gScreenCenterX = gScreenWidth >> 1;
+    gScreenCenterY = gScreenHeight >> 1;
     applyGeomOffset();
     setCdVolumeFull();
 }
@@ -104,7 +104,7 @@ void startWinMovie(void) {
     playMovie(7, gLevelMem);
 }
 
-extern s16 D_800B5728;
+extern s16 gLoadingScreen;
 void resultsInitTask(void);
 void gameTask(void);
 void resultsFrameTask(void);
@@ -113,7 +113,7 @@ void startLoadingTask(void);
 void titleTask(void) {
     setScreenWidth(0x140);
     gFrameCount++;
-    D_800B5F8C++;
+    gPlayTime++;
     gCurTask->args[0]++;
     tickDispDelay();
     if (gGameMode == 3 || gGameMode == 5) {
@@ -126,20 +126,20 @@ void titleTask(void) {
         resetDemoTimer();
         gProjDist = 0x100;
         if (gGameMode == 3) {
-            D_800B5F8C = 0;
+            gPlayTime = 0;
         }
         if (gMovieImage != NULL && (s16)isMovieImageIntact() == 0) {
             gLoadedLevel = -1;
         }
         gMovieFramesLeft = -1;
         removeTasksByFlags(0x14);
-        D_800B62F4 = 0;
+        gLoadingTaskDone = 0;
         DrawSync(0);
         setScreenWidth(0x140);
-        D_800B5E5C = gScreenWidth >> 1;
-        D_800B5E64 = gScreenHeight >> 1;
+        gScreenCenterX = gScreenWidth >> 1;
+        gScreenCenterY = gScreenHeight >> 1;
         applyGeomOffset();
-        gDrawSteps = D_80091708;
+        gDrawSteps = gDrawStepsNormal;
         gDrawStep = 0;
         if (gLevel != gLoadedLevel) {
             gCurTask->func = startLoadingTask;
@@ -149,7 +149,7 @@ void titleTask(void) {
             runTask(createPlainTask(fadeInInitTask, 0x58));
             playLevelMusic();
             restoreVolumes();
-            D_800B6364 = 0x18;
+            gScreenOffsetY = 0x18;
             openVblankEvent();
             gCurTask->func = gameTask;
         }
@@ -164,7 +164,7 @@ void titleTask(void) {
                 gLoadedLevel = -1;
             }
             gScoreScreenOn = 2;
-            D_800B5728 = -1;
+            gLoadingScreen = -1;
             gEndReason = 2;
             createPlainTask(resultsInitTask, 1000);
             gCurTask->func = resultsFrameTask;
@@ -174,7 +174,7 @@ void titleTask(void) {
         gScore = 0;
         gPendingScore = 0;
         gLives = 2;
-        D_800B5F8C = 0;
+        gPlayTime = 0;
     }
 }
 
@@ -183,7 +183,7 @@ s32 isMovieImageIntact(void);
 void loseMovieTask(void) {
     setScreenWidth(0x140);
     tickDispDelay();
-    drawText(0xA0, 0x78, getText(D_80091B5C), 0x800, 0x400, gColorRed, gColorDarkRed);
+    drawText(0xA0, 0x78, getText(gTextGameOver), 0x800, 0x400, gColorRed, gColorDarkRed);
     updatePedals();
     if ((gMaskStart & ((volatile s32 *)gPadPressedMapped)[0]) || (gMaskCross & ((volatile s32 *)gPadPressedMapped)[0])) {
         gMovieFramesLeft = 1;
@@ -252,7 +252,7 @@ typedef struct {
 } Unk800713F4_Car;
 
 extern s16 D_800B6128;
-extern s16 D_800B61EC;
+extern s16 gDiceKicks;
 extern s16 gSinTable[];
 extern void *D_801FAB4C;
 extern u8 gPlayerModel[];
@@ -280,7 +280,7 @@ void hangingDiceTask(void) {
         p->len = stepTowards(p->len, 0x48, gFrameStep);
         p->unk14 = -1;
     } else if (p->unk14 != 0) {
-        D_800B61EC = 2;
+        gDiceKicks = 2;
         p->unk14 = 0;
     }
     if (((Unk800713F4_Car *)gPlayerCar)->unk196 != 0 || (u8 *)gNextPrim - gPrimStart > 0xD73FU) {
@@ -299,7 +299,7 @@ void hangingDiceTask(void) {
         }
         p->ang = stepTowards(p->ang, target, 20);
     }
-    if (D_800B61EC != 0) {
+    if (gDiceKicks != 0) {
         if (p->dlen == 0) {
             p->dlen = randRange(10) + 8;
         }
@@ -308,7 +308,7 @@ void hangingDiceTask(void) {
         d = randRange(0x80);
         n = p->vel - 0x40;
         p->vel = d + n;
-        D_800B61EC--;
+        gDiceKicks--;
     }
     h = 0x48 - p->len;
     w = lerp12(0x18, 0, (h << 12) / 0x48);

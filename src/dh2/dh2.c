@@ -121,8 +121,8 @@ s32 *convertModel();
 void func_80031FB4();
 void func_80031F90();
 
-extern s16 D_800BD994[];
-extern s16 D_80169F98[];
+extern s16 gScreenWobble[];
+extern s16 gScreenWobbleSpeed[];
 
 void shutDown(void);
 void cityLightsTask(void);
@@ -153,7 +153,7 @@ void resultsFrameTask(void) {
     if (gGameMode == 9) {
         startQuit();
     } else if (gLoadState == 6 && gScoreScreenOn == 0) {
-        D_800B7040 = 0;
+        gLoadingTaskDone = 0;
         DrawSync(0);
         VSync(0);
         openVblankEvent();
@@ -276,15 +276,15 @@ INCLUDE_SDATA("asm/dh2/nonmatchings/dh2", D_800B6394);
 
 INCLUDE_SDATA("asm/dh2/nonmatchings/dh2", gLastFrameCount);
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/dh2", D_800B63A8);
+INCLUDE_SDATA("asm/dh2/nonmatchings/dh2", gFlipCount);
 
 INCLUDE_SDATA("asm/dh2/nonmatchings/dh2", gDebugFont2);
 
 INCLUDE_SDATA("asm/dh2/nonmatchings/dh2", gDebugFont);
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/dh2", D_800B63B4);
+INCLUDE_SDATA("asm/dh2/nonmatchings/dh2", gFogR);
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/dh2", D_800B63B8);
+INCLUDE_SDATA("asm/dh2/nonmatchings/dh2", gFogB);
 
 void waitLogoTask(void);
 
@@ -314,8 +314,8 @@ void startBootLoadTask(void) {
     }
 }
 
-extern char D_80093A1C[];
-extern s16 D_800B6A64;
+extern char gTextReloadingLevel[];
+extern s16 gLoadProgressShown;
 
 void loadingScreenTask(void) {
     DrawSync(0);
@@ -323,16 +323,16 @@ void loadingScreenTask(void) {
     flipFrame();
     vblankHandler();
     updateVoices();
-    *skipToDigit(getText(D_80093A1C)) = (u8)gLevel + '1';
-    drawText(0x100, 0x64, getText(D_80093A1C), 0xC00, 0x800, gColorWhite, gColorRed);
-    drawNumber(0x100, 0xAA, 100 - D_800B6A64 / 10, 0xC00, 0x800, gColorWhite, gColorRed);
-    D_800B6A64 = stepTowards(D_800B6A64, 1000, 2);
-    if (D_800B6A64 < gLoadProgress * 10) {
-        D_800B6A64 = stepTowards(D_800B6A64, gLoadProgress * 10, 20);
+    *skipToDigit(getText(gTextReloadingLevel)) = (u8)gLevel + '1';
+    drawText(0x100, 0x64, getText(gTextReloadingLevel), 0xC00, 0x800, gColorWhite, gColorRed);
+    drawNumber(0x100, 0xAA, 100 - gLoadProgressShown / 10, 0xC00, 0x800, gColorWhite, gColorRed);
+    gLoadProgressShown = stepTowards(gLoadProgressShown, 1000, 2);
+    if (gLoadProgressShown < gLoadProgress * 10) {
+        gLoadProgressShown = stepTowards(gLoadProgressShown, gLoadProgress * 10, 20);
     }
-    if (gLoadState == 6 && D_800B6A64 == 1000) {
+    if (gLoadState == 6 && gLoadProgressShown == 1000) {
         removeTasksByFlags(20);
-        D_800B7040 = 0;
+        gLoadingTaskDone = 0;
         DrawSync(0);
         blankDisplay(10);
         openVblankEvent();
@@ -340,7 +340,7 @@ void loadingScreenTask(void) {
         setScreenWidth(0x200);
         gProjDist = 0x100;
         SetGeomOffset(gScreenWidth >> 1, gScreenHeight >> 1);
-        D_800B6430 = 0;
+        gLoadingScreen = 0;
         startLevel();
         openVblankEvent();
         initLevel(gLevel);
@@ -355,16 +355,16 @@ void loadingScreenTask(void) {
     }
 }
 
-extern s16 D_800B6A64;
+extern s16 gLoadProgressShown;
 
 void initPrimBuffers(void);
 void loadingScreenTask(void);
 
 void startLoadingTask(void) {
     gLoadState = 7;
-    D_800B6A64 = 0;
+    gLoadProgressShown = 0;
     gLoadProgress = 0;
-    D_800B6430 = -1;
+    gLoadingScreen = -1;
     gLoadedLevel = gLevel;
     initPrimBuffers();
     createPlainTask(loadLevelTask, 0x10);
@@ -379,11 +379,11 @@ extern s16 D_800B63BA;
 extern s16 D_800B6B20;
 extern s16 D_800B6B58;
 extern s16 D_800B6B60;
-extern u16 D_800B7208;
+extern u16 gVblankPaused;
 extern s16 D_800B7150;
 extern s32 gLastFrameCount;
 extern s16 gTexAnimOffsets[];
-extern u32 *D_800B7060;
+extern u32 *gCurOt2;
 
 void initRawFT4Bufs(void);
 void initDrawEnvs(void);
@@ -391,9 +391,9 @@ void initDrawEnvs(void);
 void initPrimBuffers(void) {
     s16 i;
 
-    D_800B63B4 = 0;
-    D_800B63B6 = 0;
-    D_800B63B8 = 0;
+    gFogR = 0;
+    gFogG = 0;
+    gFogB = 0;
     gDebugStep = 20;
     VSync(0);
     DrawSync(0);
@@ -410,14 +410,14 @@ void initPrimBuffers(void) {
     gDebugStep = 25;
     initRawFT4Bufs();
     gDebugStep = 26;
-    D_800B7208 = 0;
+    gVblankPaused = 0;
     D_800B7150 = 0;
     gFrameCount = 1;
     gLastFrameCount = 1;
     gFrameStep = 1;
     D_800B63BA = 0;
     *(volatile s32 *)gPadPressedMapped = 0;
-    D_800B725C = 0;
+    gPad2PressedMapped = 0;
     i = 7;
     do {
         gTexAnimOffsets[i] = 0;
@@ -427,13 +427,13 @@ void initPrimBuffers(void) {
     gFrameBuffers[1].prim = gPrimBuf1;
     initDrawEnvs();
     gCurOt = gFrameBuffers[(gFrameIndex + 1) & 1].ot;
-    D_800B7060 = gFrameBuffers[(gFrameIndex + 1) & 1].ot2;
+    gCurOt2 = gFrameBuffers[(gFrameIndex + 1) & 1].ot2;
     ClearOTagR(gCurOt, 0x400);
-    ClearOTagR(D_800B7060, 5);
+    ClearOTagR(gCurOt2, 5);
     gCurOt = gFrameBuffers[gFrameIndex].ot;
-    D_800B7060 = gFrameBuffers[gFrameIndex].ot2;
+    gCurOt2 = gFrameBuffers[gFrameIndex].ot2;
     ClearOTagR(gCurOt, 0x400);
-    ClearOTagR(D_800B7060, 5);
+    ClearOTagR(gCurOt2, 5);
     gNextRawFT4 = (PackedFT4 *)gFrameBuffers[gFrameIndex].data;
     gRawFT4Start = (u8 *)gNextRawFT4;
     gPrimStart = gNextPrim = gFrameBuffers[gFrameIndex].prim;
@@ -474,19 +474,19 @@ INCLUDE_SDATA("asm/dh2/nonmatchings/dh2", gColorPeach);
 
 INCLUDE_SDATA("asm/dh2/nonmatchings/dh2", gColorBlack);
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/dh2", D_800B6418);
+INCLUDE_SDATA("asm/dh2/nonmatchings/dh2", gAimStep);
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/dh2", D_800B641C);
+INCLUDE_SDATA("asm/dh2/nonmatchings/dh2", gCurAnimId);
 
 INCLUDE_SDATA("asm/dh2/nonmatchings/dh2", gCdPollTimer);
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/dh2", D_800B6424);
+INCLUDE_SDATA("asm/dh2/nonmatchings/dh2", gFallAnims);
 
 INCLUDE_SDATA("asm/dh2/nonmatchings/dh2", D_800B642C);
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/dh2", D_800B6430);
+INCLUDE_SDATA("asm/dh2/nonmatchings/dh2", gLoadingScreen);
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/dh2", D_800B6434);
+INCLUDE_SDATA("asm/dh2/nonmatchings/dh2", gScreenShake);
 
 void startLevel(void) {
     struct Task *t;
@@ -537,12 +537,12 @@ void showDispBuffer(void) {
     D_800B6F10 = 0;
 }
 
-extern TILE D_800934EC;
+extern TILE gClearTile;
 
 void clearScreenTile(void) {
     DrawSync(-1);
-    SetTile(&D_800934EC);
-    DrawPrim(&D_800934EC);
+    SetTile(&gClearTile);
+    DrawPrim(&gClearTile);
 }
 
 extern s32 D_800B7410;
@@ -550,8 +550,8 @@ extern s32 D_801C9540;
 extern s16 D_800B6CD0;
 extern s16 gTexAnimOffset;
 extern s16 gScrollOffset;
-extern DISPENV D_800932D4[];
-extern DISPENV D_800933B0[];
+extern DISPENV gDispEnvsUs[];
+extern DISPENV gDispEnvsEu[];
 s32 func_80080004(void);
 void func_80080014();
 void readPads(void);
@@ -564,20 +564,20 @@ long vblankHandler(void) {
     func_80080014(&D_801C9540);
     gShownDispBuffer = gWantedDispBuffer;
     if (gSaveData->usRelease != 0) {
-        v = gSinTable[(gFrameCount * 1024) & 0xFFF] * D_800B6434 >> 24;
-        D_800932D4[gShownDispBuffer].screen.x = v + 4;
-        v = gSinTable[(gFrameCount * 1324) & 0xFFF] * D_800B6434 >> 24;
-        D_800932D4[gShownDispBuffer].screen.y = v + 8;
-        PutDispEnv(&D_800932D4[gShownDispBuffer]);
+        v = gSinTable[(gFrameCount * 1024) & 0xFFF] * gScreenShake >> 24;
+        gDispEnvsUs[gShownDispBuffer].screen.x = v + 4;
+        v = gSinTable[(gFrameCount * 1324) & 0xFFF] * gScreenShake >> 24;
+        gDispEnvsUs[gShownDispBuffer].screen.y = v + 8;
+        PutDispEnv(&gDispEnvsUs[gShownDispBuffer]);
     } else {
-        v = gSinTable[(gFrameCount * 1024) & 0xFFF] * D_800B6434 >> 24;
-        D_800933B0[gShownDispBuffer].screen.x = v + 4;
-        v = gSinTable[(gFrameCount * 1324) & 0xFFF] * D_800B6434 >> 24;
-        D_800933B0[gShownDispBuffer].screen.y = v + 0x12;
-        PutDispEnv(&D_800933B0[gShownDispBuffer]);
+        v = gSinTable[(gFrameCount * 1024) & 0xFFF] * gScreenShake >> 24;
+        gDispEnvsEu[gShownDispBuffer].screen.x = v + 4;
+        v = gSinTable[(gFrameCount * 1324) & 0xFFF] * gScreenShake >> 24;
+        gDispEnvsEu[gShownDispBuffer].screen.y = v + 0x12;
+        PutDispEnv(&gDispEnvsEu[gShownDispBuffer]);
     }
-    if (D_800B7208 == 0) {
-        D_800B6434 = stepTowards(D_800B6434, 0, 400);
+    if (gVblankPaused == 0) {
+        gScreenShake = stepTowards(gScreenShake, 0, 400);
         gFrameCount++;
         gPlayTime++;
     }
@@ -646,27 +646,27 @@ s16 clampAbs(s32 v, s32 lim) {
     return lim;
 }
 
-INCLUDE_DATA("asm/dh2/nonmatchings/dh2", D_80089804);
+INCLUDE_DATA("asm/dh2/nonmatchings/dh2", gViewCells);
 
 INCLUDE_DATA("asm/dh2/nonmatchings/dh2", D_80089808);
 
-INCLUDE_DATA("asm/dh2/nonmatchings/dh2", D_80092AD4);
+INCLUDE_DATA("asm/dh2/nonmatchings/dh2", gViewRowStart);
 
 INCLUDE_DATA("asm/dh2/nonmatchings/dh2", D_80092B14);
 
-INCLUDE_DATA("asm/dh2/nonmatchings/dh2", D_800932D4);
+INCLUDE_DATA("asm/dh2/nonmatchings/dh2", gDispEnvsUs);
 
 INCLUDE_DATA("asm/dh2/nonmatchings/dh2", D_800932DC);
 
-INCLUDE_DATA("asm/dh2/nonmatchings/dh2", D_800933B0);
+INCLUDE_DATA("asm/dh2/nonmatchings/dh2", gDispEnvsEu);
 
 INCLUDE_DATA("asm/dh2/nonmatchings/dh2", D_800933B8);
 
-INCLUDE_DATA("asm/dh2/nonmatchings/dh2", D_8009348C);
+INCLUDE_DATA("asm/dh2/nonmatchings/dh2", gDrawStepsNormal);
 
 INCLUDE_DATA("asm/dh2/nonmatchings/dh2", D_800934BC);
 
-INCLUDE_DATA("asm/dh2/nonmatchings/dh2", D_800934EC);
+INCLUDE_DATA("asm/dh2/nonmatchings/dh2", gClearTile);
 
 INCLUDE_DATA("asm/dh2/nonmatchings/dh2", gViewScale);
 
@@ -692,7 +692,7 @@ INCLUDE_DATA("asm/dh2/nonmatchings/dh2", D_80093604);
 
 INCLUDE_DATA("asm/dh2/nonmatchings/dh2", D_80093610);
 
-INCLUDE_DATA("asm/dh2/nonmatchings/dh2", D_8009361C);
+INCLUDE_DATA("asm/dh2/nonmatchings/dh2", gTextDieHard2);
 
 INCLUDE_DATA("asm/dh2/nonmatchings/dh2", D_8009362C);
 
@@ -754,7 +754,7 @@ INCLUDE_DATA("asm/dh2/nonmatchings/dh2", D_800937D8);
 
 INCLUDE_DATA("asm/dh2/nonmatchings/dh2", D_800937F8);
 
-INCLUDE_DATA("asm/dh2/nonmatchings/dh2", D_8009380C);
+INCLUDE_DATA("asm/dh2/nonmatchings/dh2", gTextDieHarder);
 
 INCLUDE_DATA("asm/dh2/nonmatchings/dh2", D_80093818);
 
@@ -766,7 +766,7 @@ INCLUDE_DATA("asm/dh2/nonmatchings/dh2", D_80093844);
 
 INCLUDE_DATA("asm/dh2/nonmatchings/dh2", D_80093858);
 
-INCLUDE_DATA("asm/dh2/nonmatchings/dh2", D_80093868);
+INCLUDE_DATA("asm/dh2/nonmatchings/dh2", gTextLevelTitle);
 
 INCLUDE_DATA("asm/dh2/nonmatchings/dh2", D_80093874);
 
@@ -798,19 +798,19 @@ INCLUDE_DATA("asm/dh2/nonmatchings/dh2", D_80093944);
 
 INCLUDE_DATA("asm/dh2/nonmatchings/dh2", D_80093958);
 
-INCLUDE_DATA("asm/dh2/nonmatchings/dh2", D_8009396C);
+INCLUDE_DATA("asm/dh2/nonmatchings/dh2", gTextTerroristsKilled);
 
-INCLUDE_DATA("asm/dh2/nonmatchings/dh2", D_80093980);
+INCLUDE_DATA("asm/dh2/nonmatchings/dh2", gTextInnocentsSaved);
 
-INCLUDE_DATA("asm/dh2/nonmatchings/dh2", D_80093990);
+INCLUDE_DATA("asm/dh2/nonmatchings/dh2", gTextMcClaneHealth);
 
-INCLUDE_DATA("asm/dh2/nonmatchings/dh2", D_800939A0);
+INCLUDE_DATA("asm/dh2/nonmatchings/dh2", gTextSkipHelp);
 
 INCLUDE_DATA("asm/dh2/nonmatchings/dh2", D_800939B4);
 
 INCLUDE_DATA("asm/dh2/nonmatchings/dh2", D_800939C4);
 
-INCLUDE_DATA("asm/dh2/nonmatchings/dh2", D_800939D8);
+INCLUDE_DATA("asm/dh2/nonmatchings/dh2", gTextGameOver);
 
 INCLUDE_DATA("asm/dh2/nonmatchings/dh2", D_800939E4);
 
@@ -818,27 +818,27 @@ INCLUDE_DATA("asm/dh2/nonmatchings/dh2", D_800939F4);
 
 INCLUDE_DATA("asm/dh2/nonmatchings/dh2", D_80093A04);
 
-INCLUDE_DATA("asm/dh2/nonmatchings/dh2", D_80093A1C);
+INCLUDE_DATA("asm/dh2/nonmatchings/dh2", gTextReloadingLevel);
 
 INCLUDE_DATA("asm/dh2/nonmatchings/dh2", gZeroVec32);
 
-INCLUDE_DATA("asm/dh2/nonmatchings/dh2", D_80093A4C);
+INCLUDE_DATA("asm/dh2/nonmatchings/dh2", gHeadTexs);
 
-INCLUDE_DATA("asm/dh2/nonmatchings/dh2", D_80093A58);
+INCLUDE_DATA("asm/dh2/nonmatchings/dh2", gTopDownDrawFuncs);
 
-INCLUDE_DATA("asm/dh2/nonmatchings/dh2", D_80093B80);
+INCLUDE_DATA("asm/dh2/nonmatchings/dh2", gNearDrawFuncs);
 
-INCLUDE_DATA("asm/dh2/nonmatchings/dh2", D_80093C3C);
+INCLUDE_DATA("asm/dh2/nonmatchings/dh2", gFarDrawFuncs);
 
 INCLUDE_DATA("asm/dh2/nonmatchings/dh2", D_80093CF4);
 
-INCLUDE_DATA("asm/dh2/nonmatchings/dh2", D_80093E08);
+INCLUDE_DATA("asm/dh2/nonmatchings/dh2", gModelDrawFuncs);
 
-INCLUDE_DATA("asm/dh2/nonmatchings/dh2", D_80093EC0);
+INCLUDE_DATA("asm/dh2/nonmatchings/dh2", gBones1);
 
-INCLUDE_DATA("asm/dh2/nonmatchings/dh2", D_8009402C);
+INCLUDE_DATA("asm/dh2/nonmatchings/dh2", gBones2);
 
-INCLUDE_DATA("asm/dh2/nonmatchings/dh2", D_80094198);
+INCLUDE_DATA("asm/dh2/nonmatchings/dh2", gBones3);
 
 INCLUDE_DATA("asm/dh2/nonmatchings/dh2", D_80094304);
 
@@ -862,9 +862,9 @@ INCLUDE_DATA("asm/dh2/nonmatchings/dh2", D_80094B94);
 
 INCLUDE_DATA("asm/dh2/nonmatchings/dh2", D_80094BAC);
 
-INCLUDE_DATA("asm/dh2/nonmatchings/dh2", D_80094BB0);
+INCLUDE_DATA("asm/dh2/nonmatchings/dh2", gBonusScores);
 
-INCLUDE_DATA("asm/dh2/nonmatchings/dh2", D_80094C0C);
+INCLUDE_DATA("asm/dh2/nonmatchings/dh2", gLevelNames);
 
 INCLUDE_DATA("asm/dh2/nonmatchings/dh2", gRouteOps);
 
@@ -878,11 +878,11 @@ INCLUDE_DATA("asm/dh2/nonmatchings/dh2", gRouteOpNames);
 
 INCLUDE_DATA("asm/dh2/nonmatchings/dh2", gModelNames);
 
-INCLUDE_DATA("asm/dh2/nonmatchings/dh2", D_80095620);
+INCLUDE_DATA("asm/dh2/nonmatchings/dh2", gOpPages);
 
 INCLUDE_DATA("asm/dh2/nonmatchings/dh2", D_80095630);
 
-INCLUDE_DATA("asm/dh2/nonmatchings/dh2", D_80095640);
+INCLUDE_DATA("asm/dh2/nonmatchings/dh2", gOpPageItems);
 
 INCLUDE_DATA("asm/dh2/nonmatchings/dh2", gGunNames);
 
@@ -894,7 +894,7 @@ INCLUDE_DATA("asm/dh2/nonmatchings/dh2", D_80095F70);
 
 INCLUDE_DATA("asm/dh2/nonmatchings/dh2", gMoveKinds);
 
-INCLUDE_DATA("asm/dh2/nonmatchings/dh2", D_80095F88);
+INCLUDE_DATA("asm/dh2/nonmatchings/dh2", gAnimSteps);
 
 INCLUDE_DATA("asm/dh2/nonmatchings/dh2", D_80095F8C);
 
@@ -914,13 +914,13 @@ INCLUDE_DATA("asm/dh2/nonmatchings/dh2", D_80096734);
 
 INCLUDE_DATA("asm/dh2/nonmatchings/dh2", D_80096738);
 
-INCLUDE_DATA("asm/dh2/nonmatchings/dh2", D_800967C8);
+INCLUDE_DATA("asm/dh2/nonmatchings/dh2", gBonusNames);
 
 INCLUDE_DATA("asm/dh2/nonmatchings/dh2", gEffectNames);
 
 INCLUDE_DATA("asm/dh2/nonmatchings/dh2", gCameraKinds);
 
-INCLUDE_DATA("asm/dh2/nonmatchings/dh2", D_800968F8);
+INCLUDE_DATA("asm/dh2/nonmatchings/dh2", gCameraPathFuncs);
 
 INCLUDE_DATA("asm/dh2/nonmatchings/dh2", D_800968FC);
 
@@ -940,4 +940,4 @@ INCLUDE_DATA("asm/dh2/nonmatchings/dh2", D_80096CB4);
 
 INCLUDE_DATA("asm/dh2/nonmatchings/dh2", D_80096CB8);
 
-INCLUDE_DATA("asm/dh2/nonmatchings/dh2", D_80096F20);
+INCLUDE_DATA("asm/dh2/nonmatchings/dh2", gNameChars);

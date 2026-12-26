@@ -15,7 +15,7 @@ extern u8 gJointMem[];
 
 INCLUDE_RODATA("asm/dh2/nonmatchings/gfx/anim", D_80088100);
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/gfx/anim", D_800B6438);
+INCLUDE_SDATA("asm/dh2/nonmatchings/gfx/anim", gNextLook);
 
 // NON_MATCHING: registers only: the original keeps prev (anim + offset after the join in loop 3) in a0, ours in v0; same as DH1 orientAnim, 4 lines
 #ifndef NON_MATCHING
@@ -200,10 +200,10 @@ void initBones(Unk800348D4 *f) {
     }
 }
 
-extern Unk800348D4 D_80093EC0[];
-extern Unk800348D4 D_8009402C[];
+extern Unk800348D4 gBones1[];
+extern Unk800348D4 gBones2[];
 extern Unk800348D4 D_80094470[];
-extern Unk800348D4 D_80094198[];
+extern Unk800348D4 gBones3[];
 extern Unk800348D4 D_80094304[];
 extern Unk800348D4 D_8009487C[];
 extern Unk800348D4 D_80094710[];
@@ -220,25 +220,25 @@ void initAnims(void) {
     if (gJointsReady == 0) {
         gJointsReady = -1;
         gJoints = (Unk800B7398 *)align4((s32)gJointMem);
-        initBones(D_80093EC0);
-        initBones(D_8009402C);
+        initBones(gBones1);
+        initBones(gBones2);
         initBones(D_80094470);
-        initBones(D_80094198);
+        initBones(gBones3);
         initBones(D_80094304);
         initBones(D_8009487C);
         initBones(D_80094710);
         initBones(gShadowBones);
         initBones(D_800949E8);
-        n = D_8019B140[0];
-        gAnims = (Entry16 *)&D_8019B140[1];
-        base = (s32)D_8019B140;
+        n = gAnimFile[0];
+        gAnims = (Entry16 *)&gAnimFile[1];
+        base = (s32)gAnimFile;
         while (n--) {
             e = gAnims++;
             e->p = (int *)(base + (s32)e->p);
         }
-        gAnims = (Entry16 *)&D_8019B140[1];
+        gAnims = (Entry16 *)&gAnimFile[1];
         gCopyPos = 0;
-        gCopyDest = (s32 *)D_8019B140[0];
+        gCopyDest = (s32 *)gAnimFile[0];
         if (gCurTask->func == gDeadTaskFunc) {
             TRAP();
         } else {
@@ -354,8 +354,8 @@ typedef struct {
 } Unk80034DF4;
 
 extern Unk80096CB0 gLooks[];
-extern s16 D_80093A4C[];
-extern s16 D_800B6438;
+extern s16 gHeadTexs[];
+extern s16 gNextLook;
 
 void setAnimLook(void *anim, s16 arg) {
     Unk80034DF4 *p = anim;
@@ -372,9 +372,9 @@ void setAnimLook(void *anim, s16 arg) {
     if (gLooks[i].headTex != 0) {
         p->headTex = gLooks[i].headTex * 60;
     } else {
-        j = (D_800B6438 + 1) % 6;
-        v = D_80093A4C[j];
-        D_800B6438 = j;
+        j = (gNextLook + 1) % 6;
+        v = gHeadTexs[j];
+        gNextLook = j;
         p->headTex = v * 60;
     }
     p->shirtTex = gLooks[i].shirtTex * 60;
@@ -396,7 +396,7 @@ void setLookByIndex(void *anim, s16 arg) {
     }
     p->bodyType = gLooks[i].bodyType;
     if (gLooks[i].headTex == 0) {
-        p->headTex = D_80093A4C[i % 6] * 60;
+        p->headTex = gHeadTexs[i % 6] * 60;
     } else {
         p->headTex = gLooks[i].headTex * 60;
     }
@@ -413,8 +413,8 @@ void setRandomLook(Unk80035384 *obj) {
     if (gLooks[r].headTex != 0) {
         obj->headTex = gLooks[r].headTex * 60;
     } else {
-        D_800B6438 = (D_800B6438 + 1) % 6;
-        obj->headTex = D_80093A4C[D_800B6438] * 60;
+        gNextLook = (gNextLook + 1) % 6;
+        obj->headTex = gHeadTexs[gNextLook] * 60;
     }
     obj->shirtTex = gLooks[(s16)randRange(0x15)].shirtTex * 60;
     r = randRange(0x12);
@@ -538,7 +538,7 @@ typedef struct {
     s16 unk208;
 } Unk8003580C_Vals;
 
-extern s16 D_800B641C;
+extern s16 gCurAnimId;
 
 s16 advanceAnim(Anim *a) {
     AnimInfo *info;
@@ -547,7 +547,7 @@ s16 advanceAnim(Anim *a) {
     s32 t;
 
     if (a->id >= 0x58) {
-        D_800B641C = ((Unk8003580C_Vals *)gCurTask->vals)->unk208;
+        gCurAnimId = ((Unk8003580C_Vals *)gCurTask->vals)->unk208;
         a->id = 0x55;
         return 0;
     }
@@ -697,12 +697,12 @@ extern u8 gHeadFrames[];
 extern u8 gHeadMirror[];
 extern SVECTOR D_80094B74[4];
 extern Unk80035A18_Bone *D_80094B94[];
-extern SVECTOR D_800BD678[];
+extern SVECTOR gAnimFrameVerts[];
 extern SVECTOR gBlendJoints[];
 extern VECTOR gHandPos2;
 extern VECTOR gHandPos1;
 extern VECTOR gElbowPos;
-extern MATRIX D_801F77C8;
+extern MATRIX gModelMatrix;
 extern void addTarget(void);
 extern u32 D_8015ECE0;
 extern u32 D_8015FB2C;
@@ -792,7 +792,7 @@ Unk80035A18_Anim *anim;
             *z++ = 0;
             *z++ = 0;
         } while (i--);
-        z = (s32 *)D_800BD678;
+        z = (s32 *)gAnimFrameVerts;
         i = 13;
         do {
             *z++ = 0;
@@ -811,11 +811,11 @@ Unk80035A18_Anim *anim;
         next = t / data->frameTime;
         frame = (t / data->frameTime) % data->count;
         gGteP = ((t % data->frameTime) * data->scale) >> 12;
-        gteMIMefunc(D_800BD678, data->frames[frame].v, 0x1C, 0x1000 - gGteP);
-        gteMIMefunc(D_800BD678, data->frames[next].v, 0x1C, gGteP);
+        gteMIMefunc(gAnimFrameVerts, data->frames[frame].v, 0x1C, 0x1000 - gGteP);
+        gteMIMefunc(gAnimFrameVerts, data->frames[next].v, 0x1C, gGteP);
         gGteP = anim->blend;
         gteMIMefunc((SVECTOR *)gJoints, gBlendJoints, 0x1C, 0x1000 - gGteP);
-        gteMIMefunc((SVECTOR *)gJoints, D_800BD678, 0x1C, gGteP);
+        gteMIMefunc((SVECTOR *)gJoints, gAnimFrameVerts, 0x1C, gGteP);
     } else {
         data = (Unk80035A18_Data *)gAnims[anim->id].p;
         t = anim->time % data->period;
@@ -833,9 +833,9 @@ Unk80035A18_Anim *anim;
     gModelRot.vz = rot->vz;
     gModelRot.vy = rot->vy + 0x800;
     scl.vy = anim->height;
-    rotMatrixYZX(&gModelRot, &D_801F77C8);
-    ScaleMatrix(&D_801F77C8, &scl);
-    MulMatrix0(&gViewMatrix, &D_801F77C8, &gTempMatrix);
+    rotMatrixYZX(&gModelRot, &gModelMatrix);
+    ScaleMatrix(&gModelMatrix, &scl);
+    MulMatrix0(&gViewMatrix, &gModelMatrix, &gTempMatrix);
     SetRotMatrix(&gTempMatrix);
     TransMatrix(&gTempMatrix, &gTempVec);
     SetTransMatrix(&gTempMatrix);
@@ -907,10 +907,10 @@ Unk80035A18_Anim *anim;
     bone = D_80094B94[anim->body];
     shift = 16;
     if (gOptions->unkE != 0) {
-        bone = (Unk80035A18_Bone *)D_8009402C;
+        bone = (Unk80035A18_Bone *)gBones2;
     }
-    if (bone != (Unk80035A18_Bone *)D_80094198 && fade > 8000) {
-        bone = (Unk80035A18_Bone *)D_80093EC0;
+    if (bone != (Unk80035A18_Bone *)gBones3 && fade > 8000) {
+        bone = (Unk80035A18_Bone *)gBones1;
     }
     for (; bone->v[0] != (SVECTOR *)-1; bone++) {
         switch ((s16)(bone->type - 1)) {

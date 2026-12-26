@@ -35,7 +35,7 @@ s16 getRippleUv(u8 *uv, s16 x, s16 y, s16 u) {
     return SquareRoot0(xx + (yy * 8000 >> 12));
 }
 
-extern s16 D_800B7308;
+extern s16 gDrawClipX;
 
 void rippleTask(void) {
     s16 phase = 0;
@@ -54,7 +54,7 @@ void rippleTask(void) {
     }
     for (x = gScreenWidth - gScreenWidth / 24; x >= 0; x -= gScreenWidth / 24) {
         u = (x - 32) / 64 * 64;
-        if (D_800B7308 != 0) {
+        if (gDrawClipX != 0) {
             tpage = GetTPage(2, 0, u + 512, 0);
         } else {
             tpage = GetTPage(2, 0, u, 0);

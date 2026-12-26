@@ -276,9 +276,9 @@ extern Color4 D_800B5968;
 extern Color4 D_800B596C;
 extern Color4 D_800B5970;
 extern Color4 D_800B5974;
-extern char D_80091AD8[];
-extern char D_80091AE8[];
-extern char D_80091AF8[];
+extern char gTextSafetyMargin[];
+extern char gTextCitizensSaved[];
+extern char gTextCarDamage[];
 
 typedef struct {
     u8 pad0[0x22];
@@ -329,15 +329,15 @@ void drawMultiplier(Unk80064480 *p) {
     h = 0x38400 / p->multiplierZoom;
     switch (p->tally) {
     case 0:
-        drawText(0xA0, 0x34, getText(D_80091AD8), ((s16)w * 5) >> 3, (s16)h, top1.c, bottom1.c);
+        drawText(0xA0, 0x34, getText(gTextSafetyMargin), ((s16)w * 5) >> 3, (s16)h, top1.c, bottom1.c);
         p->percentLeft = p->count;
         break;
     case 1:
-        drawText(0xA0, 0x34, getText(D_80091AE8), ((s16)w * 5) >> 3, (s16)h, top1.c, bottom1.c);
+        drawText(0xA0, 0x34, getText(gTextCitizensSaved), ((s16)w * 5) >> 3, (s16)h, top1.c, bottom1.c);
         p->percentLeft = 100 - p->count;
         break;
     case 2:
-        drawText(0xA0, 0x34, getText(D_80091AF8), ((s16)w * 5) >> 3, (s16)h, top1.c, bottom1.c);
+        drawText(0xA0, 0x34, getText(gTextCarDamage), ((s16)w * 5) >> 3, (s16)h, top1.c, bottom1.c);
         p->percentLeft = 100 - p->count;
         break;
     }
@@ -384,13 +384,13 @@ void drawMultiplierLeaving(Unk80064884 *o) {
     o->multiplierZoom = t;
     switch (o->prevTally) {
     case 0:
-        drawText(0xA0, 0x34, getText(D_80091AD8), ((s16)a * 5) >> 3, (s16)b, (u8 *)&c0, (u8 *)&c1);
+        drawText(0xA0, 0x34, getText(gTextSafetyMargin), ((s16)a * 5) >> 3, (s16)b, (u8 *)&c0, (u8 *)&c1);
         break;
     case 1:
-        drawText(0xA0, 0x34, getText(D_80091AE8), ((s16)a * 5) >> 3, (s16)b, (u8 *)&c0, (u8 *)&c1);
+        drawText(0xA0, 0x34, getText(gTextCitizensSaved), ((s16)a * 5) >> 3, (s16)b, (u8 *)&c0, (u8 *)&c1);
         break;
     case 2:
-        drawText(0xA0, 0x34, getText(D_80091AF8), ((s16)a * 5) >> 3, (s16)b, (u8 *)&c0, (u8 *)&c1);
+        drawText(0xA0, 0x34, getText(gTextCarDamage), ((s16)a * 5) >> 3, (s16)b, (u8 *)&c0, (u8 *)&c1);
         break;
     }
 }
@@ -688,7 +688,7 @@ void resultsTask(void) {
         } else if (gOptions->unk1A != 0) {
             drawText(0xA0, 0x78, D_800B599C, 0x753, 0x7D0, c0.c, c1.c);
         } else {
-            drawText(0xA0, 0x78, getText(D_80091B5C), 0x753, 0x7D0, c0.c, c1.c);
+            drawText(0xA0, 0x78, getText(gTextGameOver), 0x753, 0x7D0, c0.c, c1.c);
         }
         p->camHeight = stepTowards(p->camHeight, 0x280, 0x40);
         if (p->timer-- < 0 && gSoundsLoaded != 0) {
@@ -867,8 +867,8 @@ void wipeInitTask(void) {
     gCurTask->func = wipeTask;
 }
 
-extern Unk800B5F34 D_800916E4[];
-extern s16 D_800B5728;
+extern Unk800B5F34 gDrawStepsResults[];
+extern s16 gLoadingScreen;
 void resultsTask(void);
 void spotlightInitTask(void);
 void highScoreInitTask(void);
@@ -877,23 +877,23 @@ extern s16 gSafetyLeft;
 extern s16 gCitizenTotal;
 extern s16 gCitizensHit;
 extern s16 gCarDamage;
-extern s16 D_800B64B4;
+extern s16 gSkyStage;
 
 void resultsInitTask(void) {
     Unk80065178 *p = (Unk80065178 *)gCurTask->vals;
 
-    D_800B6364 = 0;
-    D_800B5728 = -1;
+    gScreenOffsetY = 0;
+    gLoadingScreen = -1;
     setScreenWidth(0x140);
-    D_800B5E5C = gScreenWidth >> 1;
-    D_800B5E64 = gScreenHeight >> 1;
+    gScreenCenterX = gScreenWidth >> 1;
+    gScreenCenterY = gScreenHeight >> 1;
     applyGeomOffset();
     blankDisplay(10);
     removeTasksByFlags(1);
     initVoices();
     initPrimBuffers();
     gDrawStep = 0;
-    gDrawSteps = D_800916E4;
+    gDrawSteps = gDrawStepsResults;
     DrawSync(0);
     VSync(0);
     resetSpotlight();
@@ -943,7 +943,7 @@ void resultsInitTask(void) {
     }
     p->noneKnocked = -1;
     p->bonus = 0;
-    p->perPercent = (D_800B64B4 + 1) * 100;
+    p->perPercent = (gSkyStage + 1) * 100;
     gScore += gPendingScore;
     gPendingScore = 0;
     if (gScore < 0) {

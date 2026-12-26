@@ -110,7 +110,7 @@ extern s16 gCdLoadingFile;
 extern volatile s16 gCdSeekWait;
 extern volatile s16 gCdFileIndex;
 extern void *gCdDest;
-extern Entry18 *D_800B6584;
+extern Entry18 *gCdFile;
 
 void reloadLoader(void);
 
@@ -163,9 +163,9 @@ void loadFileTask(void) {
         } else {
             gCdSeekWait = 30;
         }
-        D_800B6584 = &gCdFiles[gCdFileIndex];
+        gCdFile = &gCdFiles[gCdFileIndex];
         resetCdDrive();
-        CdControl(0x15, (unsigned char *)D_800B6584, 0);
+        CdControl(0x15, (unsigned char *)gCdFile, 0);
     }
 }
 
@@ -190,7 +190,7 @@ s16 track;
     if (gCdFiles[track].size == 0) {
         reloadLoader();
     }
-    D_800B6584 = &gCdFiles[track];
+    gCdFile = &gCdFiles[track];
     CdControl(0x15, (unsigned char *)&gCdFiles[track], 0);
 }
 
@@ -608,7 +608,7 @@ void flushICache(void) {
 }
 
 void applyGeomOffset(void) {
-    SetGeomOffset(D_800B5E5C, D_800B5E64 + D_800B6364);
+    SetGeomOffset(gScreenCenterX, gScreenCenterY + gScreenOffsetY);
 }
 
 extern s16 D_800B629C;
@@ -630,11 +630,11 @@ void resetHardware(void) {
     SetDispMask(0);
     InitGeom();
     if (gSaveData->usRelease != 0) {
-        D_800B5E64 = 0x78;
+        gScreenCenterY = 0x78;
     } else {
-        D_800B5E64 = 0x80;
+        gScreenCenterY = 0x80;
     }
-    D_800B5E5C = 0xA0;
+    gScreenCenterX = 0xA0;
     applyGeomOffset();
     gProjDist = 0x200;
     SetGeomScreen(0x200);
@@ -651,7 +651,7 @@ void resetHardware(void) {
 extern void func_8007F59C(s32 mode);
 
 extern s16 D_800B62FC;
-extern s16 D_800B6314;
+extern s16 gPadChanged;
 extern s16 D_800B63CC;
 
 extern void func_800783A4(void);
@@ -672,7 +672,7 @@ void gameMain(void) {
     gJointsReady = 0;
     D_800B5E14 = 0;
     gSaveData = (Unk800B6614 *)0x80011000;
-    D_800B6314 = 0;
+    gPadChanged = 0;
     CdInit();
     CdSetDebug(0);
     initCdAudio();
@@ -682,12 +682,12 @@ void gameMain(void) {
     SetDispMask(0);
     InitGeom();
     if (gSaveData->usRelease != 0) {
-        D_800B5E5C = 0xA0;
-        D_800B5E64 = 0x78;
+        gScreenCenterX = 0xA0;
+        gScreenCenterY = 0x78;
         func_8007F59C(0);
     } else {
-        D_800B5E5C = 0xA0;
-        D_800B5E64 = 0x80;
+        gScreenCenterX = 0xA0;
+        gScreenCenterY = 0x80;
         func_8007F59C(1);
     }
     applyGeomOffset();
@@ -733,7 +733,7 @@ void createFrameTask(void) {
     Unk80074138 *db;
 
     t = createTaskAfterCurrent(frameTask, 5);
-    D_801F8100 = (void *)t;
+    gTargetTask = (void *)t;
     db = *(Unk80074138 **)((u8 *)t + 0x1C);
     db->prim[0] = (u32 *)gPrimBuf0;
     db->prim[1] = (u32 *)gPrimBuf1;
@@ -765,7 +765,7 @@ void createFrameTask(void) {
     ClearOTagR(db->ot[1], 0xFA);
     gCurOt = db->ot[0];
     gPrimStart = gNextPrim = db->prim[0];
-    runTask((struct Task *)D_801F8100);
+    runTask((struct Task *)gTargetTask);
 }
 
 void endLogoTask(void) {
@@ -783,7 +783,7 @@ extern u8 *gPadBuffer0;
 extern u8 *gPadBuffer1;
 extern s16 D_800B633C;
 extern s16 D_800B6634;
-extern s16 D_800B5D8C;
+extern s16 gPadReadCount;
 extern s16 D_800B64DC;
 extern u32 D_80096174[];
 extern u32 D_800971D4[][8];
@@ -808,7 +808,7 @@ void bootTask(void) {
     StartPAD();
     D_800B633C = 0;
     D_800B6634 = 0;
-    D_800B5D8C = 0;
+    gPadReadCount = 0;
     initTitleTextures();
     DrawSync(0);
     VSync(0);
@@ -864,7 +864,7 @@ extern void initGameTask(void);
 
 void waitBootTask(void) {
     if (D_800B5FAC != -1) {
-        D_800B62F4 = 1;
+        gLoadingTaskDone = 1;
         gCurTask->func = initGameTask;
     }
 }
@@ -1059,12 +1059,12 @@ extern volatile s32 gPadPressedBuf[];
 extern volatile s32 gPadReleasedBuf[];
 extern volatile s32 gPadMapped[];
 extern DVECTOR gAimPos[];
-extern DVECTOR D_801F7530[];
+extern DVECTOR gMouseMove[];
 extern DVECTOR D_8018CB40[];
 extern GunSum gGunSum;
 extern s16 gButtonMap;
 extern s16 gPadTypes;
-extern s16 D_800B5D8C;
+extern s16 gPadReadCount;
 u16 remapButtons(u16 bits, s16 idx);
 
 void latchPadEvents(void) {
@@ -1091,22 +1091,22 @@ void latchPadEvents(void) {
             u16 x;
             u16 y;
 
-            x = D_801F7530[i].vx;
-            y = D_801F7530[i].vy;
-            D_801F7530[i].vx = 0;
-            D_801F7530[i].vy = 0;
+            x = gMouseMove[i].vx;
+            y = gMouseMove[i].vy;
+            gMouseMove[i].vx = 0;
+            gMouseMove[i].vy = 0;
             D_8018CB40[i].vx = x;
             D_8018CB40[i].vy = y;
         } else if (mode[i] == 4) {
             s32 x;
             s32 y;
 
-            if (D_800B5D8C != 0) {
-                x = sum->x / D_800B5D8C;
-                y = sum->y / D_800B5D8C;
+            if (gPadReadCount != 0) {
+                x = sum->x / gPadReadCount;
+                y = sum->y / gPadReadCount;
                 sum->x = 0;
                 sum->y = 0;
-                D_800B5D8C = 0;
+                gPadReadCount = 0;
                 D_800B6634 = -1;
                 pos->vx = x;
                 pos->vy = y;
@@ -1149,7 +1149,7 @@ extern volatile s32 gPadPrev[];
 extern volatile s32 gPadPressedBuf[];
 extern volatile s32 gPadReleasedBuf[];
 extern DVECTOR gAimPos[];
-extern DVECTOR D_801F7530[];
+extern DVECTOR gMouseMove[];
 extern s16 D_800B6644;
 extern s16 D_800B633C;
 extern u16 gMaskStart;
@@ -1182,7 +1182,7 @@ void readPads(void) {
                 if (mode[i] != 4) {
                     D_800B633C = 1;
                     mode[i] = 4;
-                    D_800B6314 = -1;
+                    gPadChanged = -1;
                 } else {
                     gun = (GunPacket *)(&gPadBuffer0)[i];
                     gPadPrev[i] = ((volatile s32 *)&gPadHeld)[i];
@@ -1209,13 +1209,13 @@ void readPads(void) {
                         }
                         gGunSum.x += x;
                         gGunSum.y += y;
-                        D_800B5D8C++;
+                        gPadReadCount++;
                     }
                 }
             }
         } else if ((&gPadBuffer0)[i][1] == 0x41) {
             if (mode[i] != 1) {
-                D_800B6314 = -1;
+                gPadChanged = -1;
                 gMaskStartOrCross = gMaskStart + gMaskCross;
             }
             gPadPrev[i] = ((volatile s32 *)&gPadHeld)[i];
@@ -1233,7 +1233,7 @@ void readPads(void) {
                     D_800B633C = 2;
                     gAimPos[i].vx = 0x100;
                     gAimPos[i].vy = 0x78;
-                    D_800B6314 = -1;
+                    gPadChanged = -1;
                 }
                 mode[i] = 2;
                 gPadPrev[i] = ((volatile s32 *)&gPadHeld)[i];
@@ -1242,10 +1242,10 @@ void readPads(void) {
                 gPadReleasedBuf[i] |= ~((volatile s32 *)&gPadHeld)[i] & gPadPrev[i];
                 gPadMapped[i] = ((volatile s32 *)&gPadHeld)[i];
                 dx = (s8)(&gPadBuffer0)[i][4];
-                D_801F7530[i].vx += dx;
+                gMouseMove[i].vx += dx;
                 gAimPos[i].vx += dx;
                 dx = (s8)(&gPadBuffer0)[i][5];
-                D_801F7530[i].vy += dx;
+                gMouseMove[i].vy += dx;
                 gAimPos[i].vy += dx;
             }
         } else if ((&gPadBuffer0)[i][1] == 0x23) {
@@ -1254,7 +1254,7 @@ void readPads(void) {
                 ((volatile s32 *)&gPadHeld)[i] = 0;
             } else {
                 if (mode[i] != 3) {
-                    D_800B6314 = -1;
+                    gPadChanged = -1;
                 }
                 gPadPrev[i] = ((volatile s32 *)&gPadHeld)[i];
                 ((volatile s32 *)&gPadHeld)[i] = ((&gPadBuffer0)[i][3] + ((&gPadBuffer0)[i][2] << 8)) ^ 0xFFFF;
@@ -1262,9 +1262,9 @@ void readPads(void) {
                 gPadReleasedBuf[i] |= ~((volatile s32 *)&gPadHeld)[i] & gPadPrev[i];
                 gPadMapped[i] = ((volatile s32 *)&gPadHeld)[i];
                 mode[i] = 3;
-                gAimPos[0].vx = D_801F7530[0].vx = (&gPadBuffer0)[i][4];
-                gAimPos[1].vx = D_801F7530[1].vx = (&gPadBuffer0)[i][5];
-                gAimPos[2].vx = D_801F7530[2].vx = (&gPadBuffer0)[i][6];
+                gAimPos[0].vx = gMouseMove[0].vx = (&gPadBuffer0)[i][4];
+                gAimPos[1].vx = gMouseMove[1].vx = (&gPadBuffer0)[i][5];
+                gAimPos[2].vx = gMouseMove[2].vx = (&gPadBuffer0)[i][6];
             }
         } else {
             gPadMapped[i] = 0;

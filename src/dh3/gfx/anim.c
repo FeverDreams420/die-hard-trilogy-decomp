@@ -68,7 +68,7 @@ typedef struct {
     Unk80047D78_Frame frames[1];
 } Unk80047D78;
 
-extern SVECTOR D_800B66C4;
+extern SVECTOR gSlopeVec;
 
 void straightenAnim(s16 idx) {
     Unk80047D78 *anim = (Unk80047D78 *)gAnims[idx].p;
@@ -88,9 +88,9 @@ void straightenAnim(s16 idx) {
     }
     gTempPos2.vx = dx / anim->count;
     gTempPos2.vz = dz / anim->count;
-    D_800B66C4.vx = 0;
-    D_800B66C4.vz = 0;
-    gTempPos.vy = 0x400 - angleXZ(&gTempPos2, &D_800B66C4);
+    gSlopeVec.vx = 0;
+    gSlopeVec.vz = 0;
+    gTempPos.vy = 0x400 - angleXZ(&gTempPos2, &gSlopeVec);
     gTempPos.vx = 0;
     gTempPos.vz = 0;
     rotMatrixXYZ(&gTempPos, &gTempMatrix);
@@ -207,12 +207,12 @@ void initBones(Unk80048360 *f) {
 
 extern u8 gJointMem[];
 extern Unk80048360 D_80092C88;
-extern Unk80048360 D_80092B1C;
+extern Unk80048360 gBones2;
 extern Unk80048360 D_80092DF4;
-extern Unk80048360 D_80093078;
+extern Unk80048360 gBones3;
 extern Unk80048360 D_80093024;
 extern Unk80048360 D_80092F60;
-extern Unk80048360 D_800929B0;
+extern Unk80048360 gBones1;
 
 void initAnimsTask();
 
@@ -225,22 +225,22 @@ void initAnims(void) {
         gJointsReady = -1;
         gJoints = align4((s32)gJointMem);
         initBones(&D_80092C88);
-        initBones(&D_80092B1C);
+        initBones(&gBones2);
         initBones(&D_80092DF4);
-        initBones(&D_80093078);
+        initBones(&gBones3);
         initBones(&D_80093024);
         initBones(&D_80092F60);
-        initBones(&D_800929B0);
-        n = D_801C1A34[0];
-        gAnims = (Entry16 *)&D_801C1A34[1];
-        base = D_801C1A34;
+        initBones(&gBones1);
+        n = gAnimFile[0];
+        gAnims = (Entry16 *)&gAnimFile[1];
+        base = gAnimFile;
         while (n--) {
             e = gAnims++;
             e->p = (int *)((s32)base + (s32)e->p);
         }
-        gAnims = (Entry16 *)&D_801C1A34[1];
+        gAnims = (Entry16 *)&gAnimFile[1];
         gCopyPos = 0;
-        gCopyDest = (s32 *)D_801C1A34[0];
+        gCopyDest = (s32 *)gAnimFile[0];
         gCurTask->func = initAnimsTask;
     }
 }
@@ -549,7 +549,7 @@ extern u8 gHeadMirror[];
 extern SVECTOR gModelRot;
 extern s16 gDrawOtz;
 extern s16 gDrawStep;
-extern s16 D_80091DD8[];
+extern s16 gPigeonTexs[];
 extern Unk80048E70_Bone *D_8009315C[];
 extern SVECTOR gBlendJoints[];
 extern u32 D_8019211C;
@@ -760,19 +760,19 @@ s16 drawCharacter(VECTOR *pos, SVECTOR *rot, int fade, int unused, Unk80048E70_A
         scale = ((a.vz >> 1) + 0x1000000) / a.vz;
         scale = (scale * gProjDist + 0x80) >> 8;
         center.vx = gScreenWidth >> 1;
-        center.vy = (gScreenHeight >> 1) + D_800B6364;
+        center.vy = (gScreenHeight >> 1) + gScreenOffsetY;
         shift = 16;
         if (a.vz > 0xBE8) {
-            bone = (Unk80048E70_Bone *)&D_80092B1C;
+            bone = (Unk80048E70_Bone *)&gBones2;
             if (anim->body != 4) {
-                bone = (Unk80048E70_Bone *)&D_80093078;
+                bone = (Unk80048E70_Bone *)&gBones3;
             }
         } else {
             bone = D_8009315C[anim->body];
         }
         gOtz = 3;
         if (gOptions->unk1A != 0) {
-            bone = (Unk80048E70_Bone *)&D_800929B0;
+            bone = (Unk80048E70_Bone *)&gBones1;
         }
         for (; bone->v[0] != (SVECTOR *)-1; bone++) {
             switch (bone->type) {
@@ -1349,7 +1349,7 @@ s16 drawCharacter(VECTOR *pos, SVECTOR *rot, int fade, int unused, Unk80048E70_A
                 p->y3 = (by + m) - k;
                 p->x2 = (bx + k) - m;
                 p->y2 = k + (by + m);
-                tex = &gTexInfo[D_80091DD8[randRange(5)]];
+                tex = &gTexInfo[gPigeonTexs[randRange(5)]];
                 *(u32 *)&p->u0 = *(u32 *)&tex->u0;
                 *(u32 *)&p->u1 = *(u32 *)&tex->u1c;
                 *(u16 *)&p->u2 = *(u16 *)&tex->u2;
@@ -1443,7 +1443,7 @@ s16 drawCharacter(VECTOR *pos, SVECTOR *rot, int fade, int unused, Unk80048E70_A
                 p->y3 = (ay + half) - half;
                 p->x2 = (ax + half) - half;
                 p->y2 = half + (ay + half);
-                tex = &gTexInfo[D_80091DD8[randRange(5)]];
+                tex = &gTexInfo[gPigeonTexs[randRange(5)]];
                 *(u32 *)&p->u0 = *(u32 *)&tex->u0;
                 *(u32 *)&p->u1 = *(u32 *)&tex->u1c;
                 *(u16 *)&p->u2 = *(u16 *)&tex->u2;

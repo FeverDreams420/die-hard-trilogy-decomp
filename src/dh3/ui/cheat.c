@@ -40,7 +40,7 @@ void func_8006E3B0(void) {
 }
 
 void func_8006E3D0(void) {
-    D_800B5FFC = 1;
+    gMaxFrameStep = 1;
 }
 
 void cheatDice(void) {
@@ -84,7 +84,7 @@ void cheatRandomScale(void) {
 }
 
 void cheatTurbos(void) {
-    D_800B61AC = 999;
+    gTurbos = 999;
 }
 
 void cheatDebugView(void) {

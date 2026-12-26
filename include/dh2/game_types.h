@@ -36,26 +36,26 @@ typedef struct {
 typedef struct {
     s16 x, y, z;
     u8 pad6[2];
-    s32 unk8;
+    s32 time;
     s32 unkC;
-    s16 unk10;
-    s16 unk12;
-    s16 unk14;
-    s16 unk16;
-    s16 unk18;
-    s16 unk1A;
+    s16 route;
+    s16 waits;
+    s16 path;
+    s16 used;
+    s16 done;
+    s16 angle;
 } Unk800462F0_Obj;
 
 typedef struct {
     SVECTOR v[16];
-    SVECTOR unk80[16];
-    s32 unk100;
+    SVECTOR rots[16];
+    s32 length;
     u8 pad104[4];
-    s16 unk108[16];
+    s16 used[16];
     s16 unk128[16];
-    s32 unk148[16];
+    s32 dists[16];
     s16 unk188[16];
-    s16 unk1A8;
+    s16 kind;
     u8 pad1AA[2];
 } Unk800462F0_Mesh;
 
@@ -145,23 +145,23 @@ typedef struct {
 } Unk80035384;
 
 typedef struct {
-    s16 unk0;
+    s16 slide;
     s16 unk2;
     s16 unk4;
-    u16 unk6;
+    u16 ammo;
     u8 pad8[2];
     s16 unkA;
     u8 padC[0x10];
     s16 reloads;
     s16 slotState;
-    s16 unk20;
-    s16 unk22;
+    s16 holdState;
+    s16 reloading;
     s16 weapon;
     s16 unk26;
     s16 damage;
     s16 fireMode;
     s16 nextWeapon;
-    s16 unk2E;
+    s16 nextFireMode;
 } Unk8005A018;
 
 typedef struct {
@@ -235,7 +235,7 @@ typedef struct {
     s16 step;
     s16 stepTime;
     u8 pad20E[8];
-    s16 unk216;
+    s16 state;
     u8 pad218[0x36];
     s16 onScreen;
     u8 pad250[0x2F];

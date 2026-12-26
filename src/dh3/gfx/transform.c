@@ -14,7 +14,7 @@
 #include "dh3/ui/text.h"
 
 s32 SquareRoot0(s32 a);
-extern s16 D_800B5D74;
+extern s16 gIsSubway;
 extern SVECTOR gTempPos;
 extern SVECTOR gZeroVec;
 extern SVECTOR gTempPos2;
@@ -22,11 +22,11 @@ extern VECTOR gCameraPos;
 extern MATRIX gViewMatrix;
 extern void SetRotMatrix(MATRIX *m);
 extern void SetTransMatrix(MATRIX *m);
-extern VECTOR D_801F83D4;
+extern VECTOR gTempPos3;
 extern void *gNextPrim;
-extern s16 D_800B647C;
-extern s16 D_800B667C;
-extern s16 D_800B625C;
+extern s16 gFogB;
+extern s16 gFogG;
+extern s16 gFogR;
 extern s32 GetRCnt(s32 spec);
 
 void lerpUv(u8 *a, u8 *b, s16 t, u8 *out) {
@@ -486,9 +486,9 @@ void lookAtAngles(SVECTOR *from, SVECTOR *to, SVECTOR *out) {
 
 void lookAtAngles32(VECTOR *from, VECTOR *to, SVECTOR *rot) {
     rot->vy = -angleXZ32(from, to);
-    D_801F83D4.vx = to->vy - from->vy;
-    D_801F83D4.vz = distanceXZ32(from, to);
-    rot->vx = angleXZ32(&gZeroVec32, &D_801F83D4) - 0x800;
+    gTempPos3.vx = to->vy - from->vy;
+    gTempPos3.vz = distanceXZ32(from, to);
+    rot->vx = angleXZ32(&gZeroVec32, &gTempPos3) - 0x800;
     rot->vz = 0;
 }
 
@@ -516,17 +516,17 @@ void buildDepthClutTable(void) {
 
 typedef struct {
     s16 unk0;
-    s16 unk2;
-    s16 unk4;
+    s16 pages;
+    s16 palette;
 } Unk80029364;
 
 extern RECT D_800B5590;
 extern s16 D_80091798[];
 extern s16 D_800917F0[];
-extern s16 D_800B625C;
-extern s16 D_800B647C;
-extern s16 D_800B667C;
-extern s16 D_800B5D74;
+extern s16 gFogR;
+extern s16 gFogB;
+extern s16 gFogG;
+extern s16 gIsSubway;
 extern unsigned short gTempPalette[16];
 void tintPalette(unsigned short *src, s16 depth, u8 r, u8 g, u8 b, s32 unused);
 void whitenPalette(unsigned short *src);
@@ -545,48 +545,48 @@ void loadTexturesTask(void) {
     s32 py;
     s16 i;
 
-    if (D_800B5D74 != 0) {
+    if (gIsSubway != 0) {
         pal = D_800917F0;
     } else {
         pal = D_80091798;
-        D_800B625C = 0;
-        D_800B667C = 0;
-        D_800B647C = 0;
+        gFogR = 0;
+        gFogG = 0;
+        gFogB = 0;
     }
     DrawSync(0);
-    if (p->unk4 < getPackEntrySize(gLevelPack, 5) >> 5) {
+    if (p->palette < getPackEntrySize(gLevelPack, 5) >> 5) {
         i = 9;
         do {
-            src = (unsigned short *)alignEnd((s32)getPackEntry(gLevelPack, 5), p->unk4 << 5);
+            src = (unsigned short *)alignEnd((s32)getPackEntry(gLevelPack, 5), p->palette << 5);
             whitenPalette(src);
             x = 0;
             y = 0x20;
-            rect.x = baseX + ((p->unk4 >> 4) & 0xF0);
-            rect.y = baseY + (p->unk4 & 0xFF);
+            rect.x = baseX + ((p->palette >> 4) & 0xF0);
+            rect.y = baseY + (p->palette & 0xFF);
             LoadImage(&rect, (u32 *)gTempPalette);
             do {
                 if (pal[x] < 0) {
                     tintPalette(src, -pal[x], 0xFF, 0xFF, 0xFF, 0);
                 } else {
-                    tintPalette(src, pal[x], D_800B625C, D_800B667C, D_800B647C, 0);
+                    tintPalette(src, pal[x], gFogR, gFogG, gFogB, 0);
                 }
-                rect.x = baseX + y + ((p->unk4 >> 4) & 0xF0);
-                rect.y = baseY + (p->unk4 & 0xFF);
+                rect.x = baseX + y + ((p->palette >> 4) & 0xF0);
+                rect.y = baseY + (p->palette & 0xFF);
                 LoadImage(&rect, (u32 *)gTempPalette);
                 x++;
                 y += 0x20;
             } while (y < 0x120);
-            p->unk4++;
+            p->palette++;
         } while (i--);
-    } else if (p->unk2 != 0) {
-        p->unk2--;
-        x = p->unk2 * 64 + 0x3C0;
+    } else if (p->pages != 0) {
+        p->pages--;
+        x = p->pages * 64 + 0x3C0;
         py = 0;
         if (x >= 0x400) {
             x -= 0x400;
             py = 0x100;
         }
-        LoadTPage((u32 *)alignEnd((s32)getPackEntry(gLevelPack, 0), p->unk2 << 15), 0, 0, x, py, 0x100, 0x100);
+        LoadTPage((u32 *)alignEnd((s32)getPackEntry(gLevelPack, 0), p->pages << 15), 0, 0, x, py, 0x100, 0x100);
     } else {
         gCurTask->func = gCurTask->saved;
     }
@@ -638,14 +638,14 @@ void initTexInfo(void) {
     }
 }
 
-extern s16 D_800B6604;
+extern s16 gTexPageCount;
 
 void loadTexturesTask(void);
 
 typedef struct {
     s16 unk0;
-    s16 unk2;
-    s16 unk4;
+    s16 pages;
+    s16 palette;
 } Unk80029854;
 
 void startTextureLoad(void) {
@@ -665,11 +665,11 @@ void startTextureLoad(void) {
     data = (s32)getPackEntry(gLevelPack, 6);
     vals = (Unk80029854 *)gCurTask->vals;
     n = 0;
-    D_800B6604 = getPackEntrySize(gLevelPack, 6) >> 7;
+    gTexPageCount = getPackEntrySize(gLevelPack, 6) >> 7;
     getPackEntry(gLevelPack, 0);
     x = 0x3C0;
     t = gTexInfo;
-    for (k = 0; k < D_800B6604; k++) {
+    for (k = 0; k < gTexPageCount; k++) {
         base = 0x2C0;
         for (j = 0; j < 64; j++) {
             p = (u16 *)(n * 2 + data);
@@ -690,8 +690,8 @@ void startTextureLoad(void) {
             x = 0;
         }
     }
-    vals->unk4 = 0;
-    vals->unk2 = D_800B6604;
+    vals->palette = 0;
+    vals->pages = gTexPageCount;
     gCurTask->saved = gCurTask->func;
     gCurTask->func = loadTexturesTask;
 }

@@ -23,7 +23,7 @@
 #include "dh2/ui/results.h"
 #include "dh2/ui/text.h"
 
-extern char D_80093868[];
+extern char gTextLevelTitle[];
 extern char *D_80097BE4[];
 extern s32 D_801F9A90;
 
@@ -138,7 +138,7 @@ typedef struct {
 
 void quitLevel(Unk8006C714 *obj) {
     obj->unk3E = 0;
-    D_800B6CE0 = -1;
+    gQuitRequested = -1;
 }
 
 extern u8 *gMenuPages[];
@@ -491,7 +491,7 @@ void flipMenuFrame(void) {
     s16 idx;
     u8 unused[8];
 
-    gDrawSteps = D_8009348C;
+    gDrawSteps = gDrawStepsNormal;
     flushKeyOns();
     latchPadEvents();
     idx = gDrawStep;
@@ -515,7 +515,7 @@ void flipMenuFrame(void) {
     PutDrawEnv(&gDrawEnvs[((Unk800B61FC *)gDrawSteps)[gDrawStep].env].draw);
     DrawOTag(gCurOt + 0x3FF);
     gFrameIndex = (gFrameIndex + 1) & 1;
-    D_800B63A8++;
+    gFlipCount++;
     DrawSync(0);
     ClearOTagR(gCurOt, 10);
 }
@@ -612,8 +612,8 @@ void titleMenuTask(void) {
     if (gGameMode != 9) {
         flushKeyOns();
         gMenuPad = readMenuPad();
-        drawText(0xA0, 0x4B, getText(D_8009361C), 0xA28, 0x800, gColorDarkRed, gColorRed);
-        drawText(0xA0, 0x87, getText(D_8009380C), 0xC80, 0x400, gColorRed, gColorDarkRed);
+        drawText(0xA0, 0x4B, getText(gTextDieHard2), 0xA28, 0x800, gColorDarkRed, gColorRed);
+        drawText(0xA0, 0x87, getText(gTextDieHarder), 0xC80, 0x400, gColorRed, gColorDarkRed);
         updateMenu(p, 0, 0, 0);
         drawMenu(p, 0);
         if (*(volatile s32 *)&gPadHeld != 0 || gPad2Held != 0) {
@@ -704,9 +704,9 @@ extern Color4 D_800B676C;
 extern Color4 D_800B6770;
 extern Color4 D_800B6774;
 extern MenuPage D_80097540;
-extern MenuPage D_800977B0;
-extern MenuPage D_80097714;
-extern s16 D_800B7208;
+extern MenuPage gCrosshairMenu;
+extern MenuPage gVolumeMenu;
+extern s16 gVblankPaused;
 extern s16 gCardOverwrite;
 extern s16 gSoundOff;
 extern u16 gMaskSelect;
@@ -759,7 +759,7 @@ void pauseTask(void) {
     for (i = 0; i < 0x401; i++) {
         gFrameBuffers[gFrameIndex].ot[i] = gCurOt[i];
     }
-    D_800B7208 = -1;
+    gVblankPaused = -1;
     d->prims[0] = gFrameBuffers[gFrameIndex].prim;
     d->sprites[0] = gFrameBuffers[gFrameIndex].data;
     d->prims[1] = gFrameBuffers[gFrameIndex].prim + 0x7000;
@@ -779,23 +779,23 @@ void pauseTask(void) {
         updateCdAudio();
         gRawFT4Start = (u8 *)(gNextRawFT4 = (PackedFT4 *)d->sprites[gFrameIndex]);
         gPrimStart = gNextPrim = d->prims[gFrameIndex];
-        D_80097714.items[0].value = gSaveData->musicVolume;
-        D_80097714.items[1].value = gSaveData->soundVolume;
-        D_80097714.items[3].value = gSaveData->gore;
-        D_800977B0.items[3].value = gOptions->unk12;
-        D_800977B0.items[0].value = gOptions->unk6;
-        D_800977B0.items[1].value = gOptions->unk4;
-        D_800977B0.items[2].value = gOptions->unkA;
+        gVolumeMenu.items[0].value = gSaveData->musicVolume;
+        gVolumeMenu.items[1].value = gSaveData->soundVolume;
+        gVolumeMenu.items[3].value = gSaveData->gore;
+        gCrosshairMenu.items[3].value = gOptions->unk12;
+        gCrosshairMenu.items[0].value = gOptions->unk6;
+        gCrosshairMenu.items[1].value = gOptions->unk4;
+        gCrosshairMenu.items[2].value = gOptions->unkA;
         y = drawMenu(d, -1);
         updateMenu(d, -1, y, -1);
-        gSaveData->musicVolume = D_80097714.items[0].value;
-        gSaveData->soundVolume = D_80097714.items[1].value;
-        gSaveData->gore = D_80097714.items[3].value;
-        gOptions->unk12 = D_800977B0.items[3].value;
-        gOptions->unk6 = D_800977B0.items[0].value;
-        gOptions->unk4 = D_800977B0.items[1].value;
-        gOptions->unkA = D_800977B0.items[2].value;
-        if (d->page == &D_80097714) {
+        gSaveData->musicVolume = gVolumeMenu.items[0].value;
+        gSaveData->soundVolume = gVolumeMenu.items[1].value;
+        gSaveData->gore = gVolumeMenu.items[3].value;
+        gOptions->unk12 = gCrosshairMenu.items[3].value;
+        gOptions->unk6 = gCrosshairMenu.items[0].value;
+        gOptions->unk4 = gCrosshairMenu.items[1].value;
+        gOptions->unkA = gCrosshairMenu.items[2].value;
+        if (d->page == &gVolumeMenu) {
             if (d->selected == 1) {
                 if ((gMaskCross & gPadPressed[gMenuPad]) || (gMaskLeft[0] & gPadReleased[gMenuPad]) || (gMaskRight & gPadReleased[gMenuPad])) {
                     playMenuSelectSound();
@@ -830,14 +830,14 @@ void pauseTask(void) {
         stopCdAudio();
         gSoundOff = -1;
     }
-    D_800B7208 = 0;
+    gVblankPaused = 0;
     DrawSync(0);
     VSync(0);
 }
 
-extern MenuPage D_800977B0;
+extern MenuPage gCrosshairMenu;
 extern u8 D_80097678[];
-extern MenuPage D_80097714;
+extern MenuPage gVolumeMenu;
 extern u8 D_8009784C[];
 extern u8 D_800978E8[];
 extern u8 D_80097984[];
@@ -863,9 +863,9 @@ void pauseInitTask(void) {
     p->unk18 = -1;
     p->unk42 = 0;
     D_800BDA74[0] = gPauseMenu;
-    D_800BDA74[1] = (u8 *)&D_800977B0;
+    D_800BDA74[1] = (u8 *)&gCrosshairMenu;
     D_800BDA74[2] = D_80097678;
-    D_800BDA74[3] = (u8 *)&D_80097714;
+    D_800BDA74[3] = (u8 *)&gVolumeMenu;
     D_800BDA74[4] = D_8009784C;
     D_800BDA74[5] = D_800978E8;
     D_800BDA74[6] = D_80097984;
@@ -921,13 +921,13 @@ void showLevelTitle(void) {
         p = (Unk8006E838 *)t->vals;
         p->unkE = gLoadedLevel + 1;
         if (p->unkE < 10) {
-            skipToDigit(getText(D_80093868))[0] = p->unkE + '0';
-            skipToDigit(getText(D_80093868))[1] = 0;
+            skipToDigit(getText(gTextLevelTitle))[0] = p->unkE + '0';
+            skipToDigit(getText(gTextLevelTitle))[1] = 0;
         } else {
-            skipToDigit(getText(D_80093868))[0] = p->unkE % 10 + '0';
-            skipToDigit(getText(D_80093868))[1] = p->unkE / 10 + '0';
+            skipToDigit(getText(gTextLevelTitle))[0] = p->unkE % 10 + '0';
+            skipToDigit(getText(gTextLevelTitle))[1] = p->unkE / 10 + '0';
         }
-        strcpy(p->unk12, getText(D_80093868));
+        strcpy(p->unk12, getText(gTextLevelTitle));
         p->unk10 = 1800;
         p->unkC = 10;
         p->unk6 = 90;
@@ -1073,13 +1073,13 @@ void startDeathEffect(s16 arg0) {
             d->unkA6 = 0x10;
             d->unkA0 = randRange(0x1000);
             d->unkA2 = arg0;
-            v->unk18A = 0x60;
-            v->unk18E = 0x30;
+            v->dropSpeed = 0x60;
+            v->rollSpeed = 0x30;
             if ((s16)randRange(2) != 0) {
-                v->unk18E = -0x30;
+                v->rollSpeed = -0x30;
             }
-            v->unk18C = 0;
-            v->unk190 = -1;
+            v->roll = 0;
+            v->dying = -1;
         }
     }
 }
@@ -1089,17 +1089,17 @@ typedef struct {
     s16 y;
     s16 z;
     s16 pad6;
-    SVECTOR unk8;
+    SVECTOR vel;
     s16 rot[20];
     s16 spin[20];
     s16 bright[20];
-    s16 unk88[20];
-    s16 unkB0;
-    s16 unkB2;
-    s16 unkB4;
-    s16 unkB6;
-    s16 unkB8;
-    s16 unkBA;
+    s16 texs[20];
+    s16 cellW;
+    s16 cellH;
+    s16 wobbleW;
+    s16 wobbleH;
+    s16 brightness;
+    s16 delay;
     s16 unkBC;
 } Unk8006F9B0_Data;
 
@@ -1121,12 +1121,12 @@ void cloudTask(void) {
     Unk8015EB78 *tex;
 
     if ((u8 *)quad - gPrimStart < 0xD590) {
-        if (p->unkBA-- > 0) {
+        if (p->delay-- > 0) {
             return;
         }
-        p->y += p->unk8.vy;
-        p->x += p->unk8.vx;
-        p->z += p->unk8.vz;
+        p->y += p->vel.vy;
+        p->x += p->vel.vx;
+        p->z += p->vel.vz;
         p->y -= 8;
         SetRotMatrix(&gViewMatrix);
         SetTransMatrix(&gViewMatrix);
@@ -1140,11 +1140,11 @@ void cloudTask(void) {
     removeCurrentTask();
     return;
 draw:
-    w = p->unkB0 * gProjDist / gOtz;
-    h = p->unkB2 * gProjDist / gOtz;
-    wx = p->unkB4 * gProjDist / gOtz;
-    wy = p->unkB6 * gProjDist / gOtz;
-    c = p->unkB8;
+    w = p->cellW * gProjDist / gOtz;
+    h = p->cellH * gProjDist / gOtz;
+    wx = p->wobbleW * gProjDist / gOtz;
+    wy = p->wobbleH * gProjDist / gOtz;
+    c = p->brightness;
     gOtz >>= 2;
     if (gOtz < 0x400) {
         c = (u32)(c * (d - 0x800)) >> 10;
@@ -1170,7 +1170,7 @@ draw:
             quad->y3 = (j + 1) * h + (gSinTable[(p->rot[k] + 0x400) & 0xFFF] * wy >> 12) + sxy.vy;
             quad->b3 = quad->g3 = quad->r3 = (u32)(p->bright[k] * c) >> 12;
             k = i + j * 4;
-            tex = (Unk8015EB78 *)(p->unk88[k] + (s32)gTexInfo);
+            tex = (Unk8015EB78 *)(p->texs[k] + (s32)gTexInfo);
             *(u32 *)&quad->u0 = *(u32 *)&tex->u0;
             *(u32 *)&quad->u1 = *(u32 *)&tex->u1c;
             *(u16 *)&quad->u2 = *(u16 *)&tex->u2;
@@ -1184,7 +1184,7 @@ draw:
     do {
         p->rot[m] += p->spin[m];
     } while (m--);
-    p->unkB8 = stepTowards(p->unkB8, 0x1000, 0x80);
+    p->brightness = stepTowards(p->brightness, 0x1000, 0x80);
     gNextPrim = quad;
 }
 
@@ -1228,10 +1228,10 @@ void createCloud(SVECTOR *pos, SVECTOR *rot) {
     v.vx = 0;
     v.vy = 0;
     v.vz = randRange(0x10) + 200;
-    transformPoint(rot, &v, &gZeroVec, &d->unk8);
+    transformPoint(rot, &v, &gZeroVec, &d->vel);
     i = 19;
     do {
-        d->unk88[i] = 0x2F1C;
+        d->texs[i] = 0x2F1C;
         d->bright[i] = 0;
     } while (i--);
     for (j = 1; j < 4; j++) {
@@ -1241,23 +1241,23 @@ void createCloud(SVECTOR *pos, SVECTOR *rot) {
         }
     }
     for (j = 1; j < 3; j++) {
-        d->unk88[j] = 0x2D3C;
-        d->unk88[j + 8] = 0x30FC;
+        d->texs[j] = 0x2D3C;
+        d->texs[j + 8] = 0x30FC;
     }
     for (i = 1; i < 2; i++) {
-        d->unk88[i * 4] = 0x2EE0;
-        d->unk88[i * 4 + 3] = 0x2F58;
+        d->texs[i * 4] = 0x2EE0;
+        d->texs[i * 4 + 3] = 0x2F58;
     }
-    d->unk88[0] = 0x2D00;
-    d->unk88[3] = 0x2D78;
-    d->unk88[8] = 0x30C0;
-    d->unk88[11] = 0x3138;
-    d->unkB0 = randRange(1200) + 800;
-    d->unkB2 = d->unkB0 * ((s16)randRange(2024) + 0x418) >> 12;
-    d->unkB4 = d->unkB0 / 3;
-    d->unkB6 = d->unkB2 / 3;
-    d->unkBA = randRange(20);
-    d->unkB8 = 0;
+    d->texs[0] = 0x2D00;
+    d->texs[3] = 0x2D78;
+    d->texs[8] = 0x30C0;
+    d->texs[11] = 0x3138;
+    d->cellW = randRange(1200) + 800;
+    d->cellH = d->cellW * ((s16)randRange(2024) + 0x418) >> 12;
+    d->wobbleW = d->cellW / 3;
+    d->wobbleH = d->cellH / 3;
+    d->delay = randRange(20);
+    d->brightness = 0;
     d->unkBC = randRange(2);
     i = 19;
     do {
@@ -1286,7 +1286,7 @@ typedef struct {
     u8 pad;
 } Unk80097C04;
 
-extern Unk80097C04 D_80097C04[];
+extern Unk80097C04 gCityLightColors[];
 
 void cityLightsTask(void) {
     Unk8006FDB8 *p = (Unk8006FDB8 *)gCurTask->vals;
@@ -1309,9 +1309,9 @@ void cityLightsTask(void) {
             p->pos[i].vz = -(p->pos[i].vz * 975 >> 10);
             p->pos[i].vx = -(p->pos[i].vx * 975 >> 10);
         } else {
-            prim->r0 = D_80097C04[p->colour[i] & 7].r * c >> 12;
-            prim->g0 = D_80097C04[p->colour[i] & 7].g * c >> 12;
-            prim->b0 = D_80097C04[p->colour[i] & 7].b * c >> 12;
+            prim->r0 = gCityLightColors[p->colour[i] & 7].r * c >> 12;
+            prim->g0 = gCityLightColors[p->colour[i] & 7].g * c >> 12;
+            prim->b0 = gCityLightColors[p->colour[i] & 7].b * c >> 12;
             SetTile1(prim);
             AddPrim(gCurOt + 0x3FF, prim++);
             p->pos[i].vx += p->dx[i];
@@ -1356,7 +1356,7 @@ void cityLightsTask(void) {
 
 typedef struct {
     u8 pad0[0xF4];
-    SVECTOR unkF4;
+    SVECTOR lockPos;
     s16 unkFC;
 } Unk800702F0;
 
@@ -1379,7 +1379,7 @@ void drawThreatArrow(Unk800702F0 *o) {
     t = (Unk800702F0_T *)gTaskPtrs[2]->vals;
     SetRotMatrix(&gViewMatrix);
     SetTransMatrix(&gViewMatrix);
-    RotTransPers(&o->unkF4, (s32 *)&sxy, &gGteP, &gGteFlag);
+    RotTransPers(&o->lockPos, (s32 *)&sxy, &gGteP, &gGteFlag);
     if (sxy.vx > 0x40 && sxy.vx < gScreenWidth - 0x40 && sxy.vy > 0x20 && sxy.vy < gScreenHeight - 0x20) {
         o->unkFC = 0;
         return;
@@ -1414,14 +1414,14 @@ typedef struct {
 
 typedef struct {
     u8 pad0[8];
-    Unk800705A0_V unk8[16];
-    s16 unk88;
-    s16 unk8A[19];
-    s32 unkB0;
-    s32 unkB4[1];
+    Unk800705A0_V points[16];
+    s16 count;
+    s16 dists[19];
+    s32 lockedId;
+    s32 ids[1];
 } Unk800705A0;
 
-extern s32 D_801F9A84;
+extern s32 gCrosshairMesh;
 extern u8 D_800B63F8[];
 
 void addThreat(SVECTOR *pos, s32 b, s32 c, s32 d, s16 id, Unk800705A0_Src *src) {
@@ -1437,7 +1437,7 @@ void addThreat(SVECTOR *pos, s32 b, s32 c, s32 d, s16 id, Unk800705A0_Src *src) 
     }
     p = (Unk800705A0 *)gTaskPtrs[22]->vals;
     if (id == -1) {
-        p->unkB0 = -2;
+        p->lockedId = -2;
     }
     RotTrans(pos, &gTempVec2, &gGteFlag);
     if (gTempVec2.vz >= 0x100 && gTempVec2.vz <= 0x4000) {
@@ -1451,14 +1451,14 @@ void addThreat(SVECTOR *pos, s32 b, s32 c, s32 d, s16 id, Unk800705A0_Src *src) 
                 size = 0x800;
             }
             if (sxy.vx >= -0x9F && sxy.vx < 0x320) {
-                drawFlatMeshGradient(D_801F9A84, sxy.vx, sxy.vy, &gZeroVec, size, gColorBlue, D_800B63F8, gOtz);
+                drawFlatMeshGradient(gCrosshairMesh, sxy.vx, sxy.vy, &gZeroVec, size, gColorBlue, D_800B63F8, gOtz);
             }
-            (p->unk8 + p->unk88)->x = pos->vx;
-            (p->unk8 + p->unk88)->y = pos->vy;
-            (p->unk8 + p->unk88)->z = pos->vz;
-            p->unk8A[p->unk88] = id;
-            p->unkB4[p->unk88] = src->unk20;
-            p->unk88++;
+            (p->points + p->count)->x = pos->vx;
+            (p->points + p->count)->y = pos->vy;
+            (p->points + p->count)->z = pos->vz;
+            p->dists[p->count] = id;
+            p->ids[p->count] = src->unk20;
+            p->count++;
         }
     }
 }
@@ -1472,8 +1472,8 @@ void threatTask(void) {
     s32 dist;
     s32 coord;
 
-    for (i = 0; i < p->unk88; i++) {
-        if (p->unkB4[i] == p->unkB0) {
+    for (i = 0; i < p->count; i++) {
+        if (p->ids[i] == p->lockedId) {
             found = i;
             break;
         }
@@ -1482,68 +1482,68 @@ void threatTask(void) {
         PushMatrix();
         SetRotMatrix(&gViewMatrix);
         SetTransMatrix(&gViewMatrix);
-        RotTransPers(&p->unk8[found], (s32 *)&sxy, &gGteP, &gGteFlag);
+        RotTransPers(&p->points[found], (s32 *)&sxy, &gGteP, &gGteFlag);
         PopMatrix();
         if (sxy.vx < 0x20 || sxy.vx > gScreenWidth - 0x20 || sxy.vy < 0x20 || sxy.vy > gScreenHeight - 0x20) {
             found = -1;
         }
     }
     if (found == -1) {
-        p->unkB0 = -1;
-        for (i = 0; i < p->unk88; i++) {
-            if (p->unk8A[i] < best) {
-                best = p->unk8A[i];
+        p->lockedId = -1;
+        for (i = 0; i < p->count; i++) {
+            if (p->dists[i] < best) {
+                best = p->dists[i];
                 found = i;
             }
         }
     }
     if (found != -1) {
-        p->unkB0 = p->unkB4[found];
-        p->unkF4.vx = (p->unk8 + found)->vx;
-        p->unkF4.vy = (p->unk8 + found)->vy;
-        p->unkF4.vz = (p->unk8 + found)->vz;
-        gTempPos.vx = (p->unk8 + found)->vx - p->unk0;
-        gTempPos.vy = (p->unk8 + found)->vy - p->unk2;
-        gTempPos.vz = (p->unk8 + found)->vz - p->unk4;
+        p->lockedId = p->ids[found];
+        p->lockPos.vx = (p->points + found)->vx;
+        p->lockPos.vy = (p->points + found)->vy;
+        p->lockPos.vz = (p->points + found)->vz;
+        gTempPos.vx = (p->points + found)->vx - p->posX;
+        gTempPos.vy = (p->points + found)->vy - p->posY;
+        gTempPos.vz = (p->points + found)->vz - p->posZ;
         dist = vecLength(&gTempPos);
-        if (dist < 0x140 || p->unkAA == 0) {
-            p->unk0 = (p->unk8 + found)->vx;
-            p->unk2 = (p->unk8 + found)->vy;
-            p->unk4 = (p->unk8 + found)->vz;
+        if (dist < 0x140 || p->zoom == 0) {
+            p->posX = (p->points + found)->vx;
+            p->posY = (p->points + found)->vy;
+            p->posZ = (p->points + found)->vz;
         } else {
-            coord = p->unk0 + gTempPos.vx * 0x140 / dist;
-            p->unk0 = coord;
-            coord = p->unk2 + gTempPos.vy * 0x140 / dist;
-            p->unk2 = coord;
-            coord = p->unk4 + gTempPos.vz * 0x140 / dist;
-            p->unk4 = coord;
+            coord = p->posX + gTempPos.vx * 0x140 / dist;
+            p->posX = coord;
+            coord = p->posY + gTempPos.vy * 0x140 / dist;
+            p->posY = coord;
+            coord = p->posZ + gTempPos.vz * 0x140 / dist;
+            p->posZ = coord;
         }
-        p->unkAA = stepTowards(p->unkAA, 0x1000, gFrameStep * 200);
-        p->unkAC = 0x10;
+        p->zoom = stepTowards(p->zoom, 0x1000, gFrameStep * 200);
+        p->hold = 0x10;
     } else {
-        p->unkAA = 0;
+        p->zoom = 0;
     }
-    if (p->unkAA != 0) {
-        drawLockMarker((SVECTOR *)p, p->unkAA, 0x8FC, 0, p->unk8A[found]);
+    if (p->zoom != 0) {
+        drawLockMarker((SVECTOR *)p, p->zoom, 0x8FC, 0, p->dists[found]);
         if (gPadTypes != 4) {
             drawThreatArrow(p);
         }
     }
-    p->unk88 = 0;
+    p->count = 0;
 }
 
 void threatInitTask(void) {
     struct Task *t = gCurTask;
     Unk80070C08 *p = (Unk80070C08 *)t->vals;
 
-    p->unk88 = 0;
-    p->unkAA = 0;
-    p->unkAC = 0;
-    p->unkB0 = -1;
+    p->count = 0;
+    p->zoom = 0;
+    p->hold = 0;
+    p->lockedId = -1;
     p->unkFC = 0;
-    p->unk0 = gCameraPos.vx;
-    p->unk2 = gCameraPos.vy;
-    p->unk4 = gCameraPos.vz;
+    p->posX = gCameraPos.vx;
+    p->posY = gCameraPos.vy;
+    p->posZ = gCameraPos.vz;
     if (t->func == gDeadTaskFunc) {
         TRAP();
     } else {
@@ -1557,7 +1557,7 @@ INCLUDE_DATA("asm/dh2/nonmatchings/ui/menu", gPauseMenu);
 
 INCLUDE_DATA("asm/dh2/nonmatchings/ui/menu", D_80097678);
 
-INCLUDE_DATA("asm/dh2/nonmatchings/ui/menu", D_80097714);
+INCLUDE_DATA("asm/dh2/nonmatchings/ui/menu", gVolumeMenu);
 
 INCLUDE_DATA("asm/dh2/nonmatchings/ui/menu", D_80097734);
 
@@ -1565,7 +1565,7 @@ INCLUDE_DATA("asm/dh2/nonmatchings/ui/menu", D_80097748);
 
 INCLUDE_DATA("asm/dh2/nonmatchings/ui/menu", D_80097770);
 
-INCLUDE_DATA("asm/dh2/nonmatchings/ui/menu", D_800977B0);
+INCLUDE_DATA("asm/dh2/nonmatchings/ui/menu", gCrosshairMenu);
 
 INCLUDE_DATA("asm/dh2/nonmatchings/ui/menu", D_800977D0);
 
@@ -1587,4 +1587,4 @@ INCLUDE_DATA("asm/dh2/nonmatchings/ui/menu", D_80097ABC);
 
 INCLUDE_DATA("asm/dh2/nonmatchings/ui/menu", D_80097BE4);
 
-INCLUDE_DATA("asm/dh2/nonmatchings/ui/menu", D_80097C04);
+INCLUDE_DATA("asm/dh2/nonmatchings/ui/menu", gCityLightColors);

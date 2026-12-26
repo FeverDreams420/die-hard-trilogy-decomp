@@ -137,14 +137,14 @@ void titleTask(void) {
         restoreVolumes();
         removeTasksByFlags(0x14);
         initVoices();
-        D_800B7040 = 0;
+        gLoadingTaskDone = 0;
         DrawSync(0);
         blankDisplay(0x14);
         setScreenWidth(0x200);
         gScreenCenterX = gScreenWidth >> 1;
         gScreenCenterY = gScreenHeight >> 1;
         resetGeomOffset();
-        gDrawSteps = D_8009348C;
+        gDrawSteps = gDrawStepsNormal;
         gDrawStep = 0;
         if (gLevel != gLoadedLevel) {
             if (gCurTask->func == gDeadTaskFunc) {
@@ -173,7 +173,7 @@ void titleTask(void) {
                 gLoadedLevel = -1;
             }
             gScoreScreenOn = 2;
-            D_800B6430 = -1;
+            gLoadingScreen = -1;
             gEndReason = 2;
             gGameMode = 2;
             gLoadState = 6;
@@ -200,7 +200,7 @@ void loseMovieTask(void) {
 
     setScreenWidth(0x140);
     tickDispDelay();
-    drawText(0xA0, 0x78, getText(D_800939D8), 0x800, 0x400, gColorRed, gColorDarkRed);
+    drawText(0xA0, 0x78, getText(gTextGameOver), 0x800, 0x400, gColorRed, gColorDarkRed);
     if ((gMaskStart & gPadPressedMapped[0]) || (gMaskCross & gPadPressedMapped[0])) {
         gMovieFramesLeft = 1;
     }

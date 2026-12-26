@@ -74,7 +74,7 @@ typedef struct {
     SVECTOR rot;
     SVECTOR vel;
     u8 pad2C[0x46];
-    s16 unk72;
+    s16 camHeight;
 } Unk80021FC4;
 
 typedef struct {
@@ -107,11 +107,11 @@ typedef struct {
     s16 roll;
     s16 pitch;
     u8 pad178[0x1E];
-    s16 unk196;
+    s16 externalView;
     u8 pad198[0x12];
-    s16 unk1AA;
+    s16 cutscene;
     u8 pad1AC[0x36];
-    s16 unk1E2;
+    s16 velYaw;
 } Unk800B659C;
 
 typedef struct {
@@ -164,15 +164,15 @@ typedef struct {
     s16 padBE;
     VECTOR vC0[2];
     u8 padE0[0x28];
-    SVECTOR unk108[2];
-    s16 unk118;
+    SVECTOR yaws[2];
+    s16 progress;
     s16 unk11A;
     s16 unk11C;
     s16 pad11E;
     u8 pad120[0xC];
     u8 anim[2][0x30];
     u8 pad18C[4];
-    s16 unk190;
+    s16 time;
     u8 pad192[6];
     VECTOR v198[2];
 } Unk80024150;
@@ -337,7 +337,7 @@ typedef struct {
 
 typedef struct {
     u8 pad0[8];
-    s16 unk8;
+    s16 model;
     u8 padA[2];
     s16 unkC;
     s16 unkE;
@@ -351,7 +351,7 @@ typedef struct {
     u8 pad3A[2];
     s16 unk3C;
     u8 pad3E[0x32];
-    s16 unk70;
+    s16 offscreenTime;
     u8 pad72[6];
     VECTOR start;
     s16 unk88;
@@ -406,8 +406,8 @@ typedef struct {
 typedef struct {
     u8 pad0[0x1C];
     void *menu;
-    s16 unk20[6];
-    s16 unk2C[6];
+    s16 fade[6];
+    s16 state[6];
     s16 unk38;
     s16 pad3A;
     s16 unk3C;
@@ -419,7 +419,7 @@ typedef struct {
     u8 pad0[0xE];
     s16 unkE;
     u8 unk10[0xB2];
-    s16 unkC2;
+    s16 crashDelay;
 } Unk800570A8;
 
 typedef struct {

@@ -8,19 +8,19 @@
  * task); drawThreatArrow points to unkF4 from the edge of the screen after it
  * has been off screen for 15 calls. */
 typedef struct {
-    s16 unk0;
-    s16 unk2;
-    s16 unk4;
+    s16 posX;
+    s16 posY;
+    s16 posZ;
     u8 pad6[2];
-    SVECTOR unk8[16];
-    s16 unk88;
-    s16 unk8A[16];
-    s16 unkAA;
-    s16 unkAC;
+    SVECTOR points[16];
+    s16 count;
+    s16 dists[16];
+    s16 zoom;
+    s16 hold;
     s16 padAE;
-    s32 unkB0;
-    s32 unkB4[16];
-    SVECTOR unkF4;
+    s32 lockedId;
+    s32 ids[16];
+    SVECTOR lockPos;
     s16 unkFC;
 } Unk80070C08;
 

@@ -55,7 +55,7 @@ void debrisTask(void) {
     s16 done = -1;
     s16 i;
 
-    if (D_800B613C == 7 || (u32)((u8 *)gNextPrim - gPrimStart) > 0xD61F) {
+    if (gDrawView == 7 || (u32)((u8 *)gNextPrim - gPrimStart) > 0xD61F) {
         return;
     }
     PushMatrix();
@@ -159,7 +159,7 @@ void createDebris(VECTOR *pos) {
         return;
     }
     d = (Unk800606D8 *)task->data;
-    D_800B5732 = 0x4000;
+    gScreenShake = 0x4000;
     playBigCrash(pos);
     pos->vy = (s16)getGroundHeight(pos);
     i = 11;

@@ -595,7 +595,7 @@ extern char D_800938FC[];
 extern char D_80093A04[];
 extern struct Task *volatile gNameEntryTask;
 extern s16 gMenuPad;
-extern s16 D_800B6A74;
+extern s16 gLastDeathSound;
 extern s16 D_8009748C[];
 void highScoreInitTask(void);
 void createFallingLetter(s32 a, s16 b);
@@ -792,8 +792,8 @@ void nameEntryTask(void) {
     if ((gMaskCross & gPadPressed[gMenuPad]) && d->state == 0 && sel != -1 && d->length != 8) {
         rot.vy = -sel * 157;
         transformPoint(&rot, &pos, &gStageCenter, &v);
-        D_800B6A74 = (D_800B6A74 + (s16)randRange(2) + 1) % 7;
-        playSoundAtPos(D_800B6A74 + 0x43, &v);
+        gLastDeathSound = (gLastDeathSound + (s16)randRange(2) + 1) % 7;
+        playSoundAtPos(gLastDeathSound + 0x43, &v);
         d->name[d->length] = sel + 'A';
         d->pickedFacing[d->length] = selAngle;
         d->taken[sel] = 0xFF;
@@ -928,7 +928,7 @@ void nameEntryInitTask(void) {
     u8 *t = &gSaveData->maps[gSaveData->currentPlayer][0xF0];
 
     blankDisplay(0xA);
-    gDrawSteps = D_8009348C;
+    gDrawSteps = gDrawStepsNormal;
     initTexInfo();
     setScreenWidth(0x200);
     gScreenCenterX = gScreenWidth >> 1;
@@ -1103,7 +1103,7 @@ typedef struct {
 extern RECT D_800B6760;
 extern char D_800939F4[];
 extern volatile s32 gPadMapped[];
-extern s32 D_800B6FB4;
+extern s32 gPad2Mapped;
 
 extern void createScoreWalker(void);
 
@@ -1126,7 +1126,7 @@ void highScoreTask(void) {
             }
             gEndReason = 1;
         }
-        if (gPadMapped[0] != 0 || D_800B6FB4 != 0) {
+        if (gPadMapped[0] != 0 || gPad2Mapped != 0) {
             gSaveData->attractMode = 0;
         }
         if (gSaveData->attractMode != 0) {

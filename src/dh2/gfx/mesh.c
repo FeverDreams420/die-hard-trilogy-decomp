@@ -140,7 +140,7 @@ typedef struct {
     ModelFace faces[1];
 } Model;
 
-extern s32 D_80093E08[];
+extern s32 gModelDrawFuncs[];
 
 s32 *convertModel(s32 *src, ModelFace *f, s32 tex) {
     Model *dst;
@@ -174,7 +174,7 @@ s32 *convertModel(s32 *src, ModelFace *f, s32 tex) {
         f->flags = sf->flags;
         f->tex = tex + (sf->tex & 0x3F);
         f->tex *= 60;
-        f->unk14 = D_80093E08[sf->flags & 0x1F];
+        f->unk14 = gModelDrawFuncs[sf->flags & 0x1F];
         f++;
         sf++;
     }
@@ -239,7 +239,7 @@ s32 *convertJointModelFaces(s32 *src, ModelFace *f, s32 tex) {
         f->flags = sf->flags;
         f->tex = tex + (sf->tex & 0x3F);
         f->tex *= 60;
-        f->unk14 = D_80093E08[sf->flags & 0x1F];
+        f->unk14 = gModelDrawFuncs[sf->flags & 0x1F];
         f++;
         sf++;
     }

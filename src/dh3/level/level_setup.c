@@ -272,13 +272,13 @@ void assignBlocksToSwaps(void) {
     do {
         j = 0x3F;
         do {
-            k = D_800B63EC;
+            k = gSwapPointCount;
             best = 32000;
             bestk = 0xFF;
             while (k--) {
                 v.vx = (j << 12) + 0x800;
                 v.vz = (i << 12) + 0x800;
-                d = distanceXZ32(&v, &D_801FA448[k]);
+                d = distanceXZ32(&v, &gSwapPoints[k]);
                 if (d < best) {
                     best = d;
                     bestk = k;
@@ -361,14 +361,14 @@ INCLUDE_RODATA("asm/dh3/nonmatchings/level/level_setup", D_80086DC0);
 
 INCLUDE_RODATA("asm/dh3/nonmatchings/level/level_setup", D_80086DCC);
 
-extern s32 *D_800B5E74;
+extern s32 *gFarBlockData;
 
 void loadFarBlocksTask(void) {
     gCopySrc = getPackEntry(gLevelPack, 3);
     gCopyPos = 0;
     gCopyDest = gLoadPtr;
     gCopySize = getPackEntrySize(gLevelPack, 3);
-    D_800B5E74 = gLoadPtr;
+    gFarBlockData = gLoadPtr;
     gLoadPtr = (s32 *)((u8 *)gLoadPtr + gCopySize);
     gCurTask->saved = gCurTask->func;
     gCurTask->func = copyDataTask;
@@ -387,35 +387,35 @@ void copyDataTask(void) {
     }
 }
 
-extern s16 D_800B653C;
+extern s16 gPlayerCarType;
 extern s16 gCarDamage;
-extern s16 D_800B611C;
+extern s16 gCurLevel;
 
 void initWallLines(void);
 void storeProgress(void);
 
 void initLevel(s16 level) {
     initTexInfo();
-    D_800B572C = D_80091708;
+    gNextDrawSteps = gDrawStepsNormal;
     if (level == 12) {
-        D_800B650C = D_800B6294 = gStageInfo[gStage].unk2 + 1;
+        gBombIndex = gBombCount = gStageInfo[gStage].unk2 + 1;
     } else {
-        D_800B650C = D_800B6294 = 1;
+        gBombIndex = gBombCount = 1;
     }
-    D_800B653C = 2;
+    gPlayerCarType = 2;
     resetCamera();
-    D_800B5DD4 = 0;
-    D_800B5EF4 = 0;
+    gBlastWaveRadius = 0;
+    gSkyBlend = 0;
     gSafetyTotal = 0;
     gSafetyLeft = 0;
     gCitizenTotal = 0;
     gCitizensHit = 0;
     gCarDamage = 0;
-    if (D_800B6684 == 0) {
+    if (gMapReady == 0) {
         initMap(gMapData);
-        initFarBlocks(D_800B5E74);
+        initFarBlocks(gFarBlockData);
         initWallLines();
-        D_800B6684 = -1;
+        gMapReady = -1;
     }
     initSpawners();
     assignBlocksToSwaps();
@@ -423,11 +423,11 @@ void initLevel(s16 level) {
     if (gGameMode == 3 || gGameMode == 5) {
         createLevelTasks();
     }
-    D_800B611C = level;
-    D_800B6364 = 24;
-    D_800B64B4 = gStage;
+    gCurLevel = level;
+    gScreenOffsetY = 24;
+    gSkyStage = gStage;
     playLevelMusic();
-    D_800B61DC = 0;
+    gStageOver = 0;
 }
 
 extern SVECTOR D_800B5880;
@@ -466,11 +466,11 @@ typedef struct {
     u8 pad0[0x20];
     u16 unk20;
     u16 unk22;
-    s32 unk24;
+    s32 timeLeft;
 } Unk8005027C;
 
-extern s16 D_800B6424;
-extern s16 D_800B5F74;
+extern s16 gTimeWarned;
+extern s16 gStageClearPlayed;
 
 void nextBomb(void) {
     Unk8005027C *p;
@@ -480,24 +480,24 @@ void nextBomb(void) {
         return;
     }
     p = (Unk8005027C *)gTaskPtrs1[8]->vals;
-    if (gLoadedLevel == 5 || D_800B611C == 5) {
+    if (gLoadedLevel == 5 || gCurLevel == 5) {
         return;
     }
-    n = ++D_800B650C;
-    D_800B6424 = 0;
+    n = ++gBombIndex;
+    gTimeWarned = 0;
     if (D_801984F4[n].unk0 != 0) {
         resetBombTimer();
         resumeBombTimer();
-        createEnemyCar(0, 0, 0, D_801984F0[D_800B650C].vx);
-    } else if (D_800B6294 >= n) {
+        createEnemyCar(0, 0, 0, gBombPoints[gBombIndex].vx);
+    } else if (gBombCount >= n) {
         resetBombTimer();
         resumeBombTimer();
     } else {
         resetBombTimer();
-        p->unk24 = p->unk20 * (p->unk22 << 6);
+        p->timeLeft = p->unk20 * (p->unk22 << 6);
         resumeBombTimer();
-        if (D_800B5F74 == 0) {
-            D_800B5F74 = -1;
+        if (gStageClearPlayed == 0) {
+            gStageClearPlayed = -1;
             gSoundReq.pan = 0;
             gSoundReq.pitchExtra = 0;
             gSoundReq.volume = 0x3FFF;
@@ -518,36 +518,36 @@ void nextBomb(void) {
     }
 }
 
-extern VECTOR D_801CA284;
+extern VECTOR gStartPos;
 
 void skipToNextBomb(void) {
-    s16 n = D_800B650C;
+    s16 n = gBombIndex;
 
-    if (n == D_800B6294 + 1) {
+    if (n == gBombCount + 1) {
         gLoadedLevel = -1;
         gStage++;
         gLevel = gStageInfo[gStage].level;
     }
-    if (D_801984F0[n].vy != 0) {
-        D_801CA284.vx = D_801984F0[n - 1].vx;
-        D_801CA284.vy = D_801984F0[n - 1].vy;
-        D_801CA284.vz = D_801984F0[n - 1].vz;
+    if (gBombPoints[n].vy != 0) {
+        gStartPos.vx = gBombPoints[n - 1].vx;
+        gStartPos.vy = gBombPoints[n - 1].vy;
+        gStartPos.vz = gBombPoints[n - 1].vz;
     } else {
-        D_801CA284.vx = D_801984F0[n].vx;
-        D_801CA284.vy = D_801984F0[n].vy;
-        D_801CA284.vz = D_801984F0[n].vz;
+        gStartPos.vx = gBombPoints[n].vx;
+        gStartPos.vy = gBombPoints[n].vy;
+        gStartPos.vz = gBombPoints[n].vz;
     }
     removeTasksByFlags(0x20);
     clearEnemyIds();
-    D_800B650C++;
+    gBombIndex++;
     placePlayer();
 }
 
 void restartStage(void) {
-    D_800B650C = 1;
-    D_801CA284.vx = D_801984F0[0].vx;
-    D_801CA284.vy = D_801984F0[0].vy;
-    D_801CA284.vz = D_801984F0[0].vz;
+    gBombIndex = 1;
+    gStartPos.vx = gBombPoints[0].vx;
+    gStartPos.vy = gBombPoints[0].vy;
+    gStartPos.vz = gBombPoints[0].vz;
     removeTasksByFlags(0x20);
     clearEnemyIds();
     placePlayer();
@@ -557,7 +557,7 @@ typedef struct {
     u8 pad0[0x20];
     s16 unk20;
     s16 unk22;
-    s32 unk24;
+    s32 timeLeft;
     u8 pad28[2];
     s16 unk2A;
     s16 unk2C;
@@ -567,8 +567,8 @@ typedef struct {
     s16 unkF4;
     u8 padF6[2];
     s16 unkF8;
-    s16 unkFA;
-    s16 unkFC;
+    s16 expired;
+    s16 fade;
 } Unk80050688;
 
 void resetBombTimer(void) {
@@ -578,7 +578,7 @@ void resetBombTimer(void) {
         p = (Unk80050688 *)gTaskPtrs1[8]->vals;
         p->unk20 = 60;
         p->unk22 = 16;
-        p->unk24 = D_801FACB6[D_800B650C] << 6;
+        p->timeLeft = gBombTimes[gBombIndex] << 6;
         p->unk2A = -1;
         p->unk2C = 32;
         p->unk2E = 42;
@@ -589,9 +589,9 @@ void resetBombTimer(void) {
         }
         p->unkF4 = 0;
         p->unkF8 = 0;
-        p->unkFA = 0;
-        p->unkFC = 32;
-        D_800B61DC = 0;
+        p->expired = 0;
+        p->fade = 32;
+        gStageOver = 0;
     }
 }
 
@@ -609,12 +609,12 @@ void resumeBombTimer(void) {
 
 typedef struct {
     u8 pad0[8];
-    s16 unk8[16];
-    s16 unk28[16];
-    s32 unk48;
+    s16 wobble[16];
+    s16 wobbleSpeed[16];
+    s32 size;
     s32 unk4C;
-    s16 unk50;
-    s16 unk52;
+    s16 yaw;
+    s16 life;
 } Unk80050780;
 
 void bombFlashTask(void);
@@ -625,19 +625,19 @@ void bombFlashInitTask(void) {
 
     playSoundAround(0x11);
     gCurTask->flags = 0x21;
-    if (D_800B5D74 != 0) {
+    if (gIsSubway != 0) {
         createFireWalls();
         removeCurrentTask();
         return;
     }
     i = 15;
-    p->unk50 = -gCameraRotY & 0xFFF;
+    p->yaw = -gCameraRotY & 0xFFF;
     do {
-        p->unk8[i] = randRange(0xB4);
-        p->unk28[i] = 0;
+        p->wobble[i] = randRange(0xB4);
+        p->wobbleSpeed[i] = 0;
     } while (i--);
-    p->unk52 = 0x19;
-    p->unk48 = 0x2000;
+    p->life = 0x19;
+    p->size = 0x2000;
     p->unk4C = 0x200;
     gCurTask->func = bombFlashTask;
 }
@@ -645,7 +645,7 @@ void bombFlashInitTask(void) {
 s16 createFireWalls(void) {
     s16 r;
 
-    if (D_800B5D74) {
+    if (gIsSubway) {
         r = createFireWall(0x20C, 0x3E80, 0);
         createFireWall(0x400, 0x4268, 1);
         createFireWall(0x5F4, 0x445C, 2);
@@ -678,7 +678,7 @@ void bombFlashTask(void) {
 
     rot.vx = 0;
     rot.vz = 0;
-    rot.vy = p->unk50;
+    rot.vy = p->yaw;
     if ((u8 *)gNextPrim - gPrimStart > 0xD6BFU) {
         if (createFireWalls()) {
             removeCurrentTask();
@@ -691,29 +691,29 @@ void bombFlashTask(void) {
     SetRotMatrix(&gViewMatrix);
     SetTransMatrix(&gTempMatrix);
     otz = RotTransPers((SVECTOR *)p, (s32 *)&scr, &gGteP, &gGteFlag);
-    if (p->unk48 < 32) {
-        if (p->unk52 < 0) {
+    if (p->size < 32) {
+        if (p->life < 0) {
             PopMatrix();
             removeCurrentTask();
             return;
         }
-        p->unk48 = 31;
+        p->size = 31;
     }
     pos.vx = scr.vx;
-    pos.vy = scr.vy + (p->unk48 >> 8);
-    lerp12(0, 100, p->unk48 / 8);
+    pos.vy = scr.vy + (p->size >> 8);
+    lerp12(0, 100, p->size / 8);
     prim = gNextPrim;
     if (otz > 32 && scr.vy > -100 && scr.vy < 300 && scr.vx > -160 && scr.vx < 480) {
         i = 7;
         do {
-            d = p->unk48 >> 8;
-            prim->x0 = scr.vx - d + (p->unk8[i & 7] >> 3);
-            prim->y0 = scr.vy - d + (p->unk8[(i & 7) + 1] >> 3);
-            prim->x1 = scr.vx + d + (p->unk8[(i & 7) + 2] >> 3);
-            prim->y1 = scr.vy - d + (p->unk8[(i & 7) + 3] >> 3);
-            prim->x3 = scr.vx + d + (p->unk8[(i & 7) + 4] >> 3);
+            d = p->size >> 8;
+            prim->x0 = scr.vx - d + (p->wobble[i & 7] >> 3);
+            prim->y0 = scr.vy - d + (p->wobble[(i & 7) + 1] >> 3);
+            prim->x1 = scr.vx + d + (p->wobble[(i & 7) + 2] >> 3);
+            prim->y1 = scr.vy - d + (p->wobble[(i & 7) + 3] >> 3);
+            prim->x3 = scr.vx + d + (p->wobble[(i & 7) + 4] >> 3);
             prim->y3 = scr.vy;
-            prim->x2 = scr.vx - d + (p->unk8[(i & 7) + 6] >> 3);
+            prim->x2 = scr.vx - d + (p->wobble[(i & 7) + 6] >> 3);
             prim->y2 = scr.vy;
             tex = (Unk8018CDD4 *)(D_800B5888[i % 3] + (u8 *)gTexInfo);
             *(u32 *)&prim->u0 = ((u32 *)tex)[0];
@@ -732,14 +732,14 @@ void bombFlashTask(void) {
     }
     PopMatrix();
     if (gFrameStep != 0) {
-        p->unk48 += p->unk4C;
+        p->size += p->unk4C;
         p->unk4C -= 6;
-        if (p->unk52-- == 0) {
+        if (p->life-- == 0) {
             if (createFireWalls() == 0) {
-                p->unk52 = 1;
+                p->life = 1;
             }
         }
-        updateWobble(p->unk8, p->unk28);
+        updateWobble(p->wobble, p->wobbleSpeed);
     }
 }
 
@@ -786,15 +786,15 @@ typedef struct {
     u8 pad60[0xFA];
     s16 path;
     u8 pad15C[0x70];
-    s16 unk1CC;
+    s16 sinkTime;
 } Unk80050DFC;
 
-extern VECTOR D_8018CD94[];
+extern VECTOR gSubwayStarts[];
 
 void placePlayer(void) {
     Unk80050DFC *p = (Unk80050DFC *)gTaskPtrs1[3]->vals;
 
-    D_800B5732 = 0;
+    gScreenShake = 0;
     initVoices();
     initSpeechRight();
     initSpeechLeft();
@@ -804,53 +804,53 @@ void placePlayer(void) {
         return;
     }
     if (gGameMode == 5) {
-        D_800B653C = 1;
+        gPlayerCarType = 1;
         if (gLoadedLevel == 0) {
             p->path = 0x38;
         } else {
             p->path = 1;
         }
-        p->unk1CC = 0;
+        p->sinkTime = 0;
         placeOnPath((Unk80040450 *)p);
     } else {
-        if (D_800B5D74 != 0) {
-            p->posFx.vx = D_8018CD94[(s16)gStageInfo[gStage].unk2].vx << 5;
-            p->posFx.vy = D_8018CD94[(s16)gStageInfo[gStage].unk2].vy << 5;
-            p->posFx.vz = D_8018CD94[(s16)gStageInfo[gStage].unk2].vz << 5;
-            D_800B653C = 2;
+        if (gIsSubway != 0) {
+            p->posFx.vx = gSubwayStarts[(s16)gStageInfo[gStage].unk2].vx << 5;
+            p->posFx.vy = gSubwayStarts[(s16)gStageInfo[gStage].unk2].vy << 5;
+            p->posFx.vz = gSubwayStarts[(s16)gStageInfo[gStage].unk2].vz << 5;
+            gPlayerCarType = 2;
             gPlayerCar->rotY = 0x800;
             getModelSize(0x16, &p->size);
         } else {
-            p->posFx.vx = D_801CA284.vx << 5;
-            p->posFx.vy = D_801CA284.vy << 5;
-            p->posFx.vz = D_801CA284.vz << 5;
-            gPlayerCar->rotY = D_800B6134;
-            getModelSize(D_800B653C + 0x14, &p->size);
+            p->posFx.vx = gStartPos.vx << 5;
+            p->posFx.vy = gStartPos.vy << 5;
+            p->posFx.vz = gStartPos.vz << 5;
+            gPlayerCar->rotY = gStartAngle;
+            getModelSize(gPlayerCarType + 0x14, &p->size);
         }
-        initCar(D_800B653C, p);
+        initCar(gPlayerCarType, p);
     }
     gPlayerCar->rotX = 0;
     gPlayerCar->rotZ = 0;
     pauseBombTimer();
     showLives();
-    if (D_800B5D74 == 0 && D_800B650C == 1) {
+    if (gIsSubway == 0 && gBombIndex == 1) {
         gTaskPtrs1[9] = createTaskAfter(gTaskPtrs[0], introHeliInitTask, 0xBC);
         gTaskPtrs1[0]->func = introCameraTask;
-        getModelSize(D_800B653C + 0x14, &p->size);
-        initCar(D_800B653C, p);
-        copyModel((Unk8002BFF4_Model *)D_801FAB78[p->type], (Unk8002BFF4_Model *)gPlayerModel);
+        getModelSize(gPlayerCarType + 0x14, &p->size);
+        initCar(gPlayerCarType, p);
+        copyModel((Unk8002BFF4_Model *)gCarModels[p->type], (Unk8002BFF4_Model *)gPlayerModel);
         gTaskPtrs1[3]->func = carHoldTask;
     } else {
         gTaskPtrs1[3]->func = carTask;
-        D_800B650C--;
+        gBombIndex--;
         gTaskPtrs1[0]->func = cameraInitTask;
         nextBomb();
-        getModelSize(D_800B653C + 0x14, &p->size);
-        initCar(D_800B653C, p);
-        copyModel((Unk8002BFF4_Model *)D_801FAB78[p->type], (Unk8002BFF4_Model *)gPlayerModel);
+        getModelSize(gPlayerCarType + 0x14, &p->size);
+        initCar(gPlayerCarType, p);
+        copyModel((Unk8002BFF4_Model *)gCarModels[p->type], (Unk8002BFF4_Model *)gPlayerModel);
     }
-    D_800B61DC = 0;
-    D_800B5DFC = 4;
+    gStageOver = 0;
+    gChaseState = 4;
 }
 
 void loseLife(void) {
@@ -863,14 +863,14 @@ s16 drawBombTimer(s32 a, s16 b);
 
 typedef struct {
     u8 pad0[0x24];
-    s32 unk24;
+    s32 timeLeft;
     u8 pad28[0xC6];
-    s16 unkEE;
+    s16 paused;
     u8 padF0[2];
-    s16 unkF2;
+    s16 zoom;
     u8 padF4[6];
-    s16 unkFA;
-    s16 unkFC;
+    s16 expired;
+    s16 fade;
 } Unk800511D8;
 
 void bombTimerTask(void) {
@@ -878,11 +878,11 @@ void bombTimerTask(void) {
     s32 n;
     s32 sec;
 
-    if (gGameMode == 5 || p->unkEE != 0 || gOptions->unk4 == 0 || gLoadedLevel == 5) {
+    if (gGameMode == 5 || p->paused != 0 || gOptions->unk4 == 0 || gLoadedLevel == 5) {
         return;
     }
-    if (p->unk24 < 0x780) {
-        n = (30 - p->unk24 / 64) * 136;
+    if (p->timeLeft < 0x780) {
+        n = (30 - p->timeLeft / 64) * 136;
         if (n > 0x1000) {
             n = 0x1000;
         }
@@ -890,33 +890,33 @@ void bombTimerTask(void) {
         n = 0;
     }
     if (gFrameStep != 0) {
-        p->unk24 -= lerp12(0x20, 1, n);
+        p->timeLeft -= lerp12(0x20, 1, n);
     }
-    if (p->unk24 < 0) {
-        p->unk24 = 0;
+    if (p->timeLeft < 0) {
+        p->timeLeft = 0;
     }
-    if (p->unk24 < 0x20 && D_800B6424 == 0) {
+    if (p->timeLeft < 0x20 && gTimeWarned == 0) {
         gSpeechLocked = 0x2B;
-        D_800B6424 = -1;
+        gTimeWarned = -1;
     }
-    if (p->unk24 < 0x200) {
-        p->unkF2 = (0x200 - p->unk24) * 24;
-        if (p->unkF2 > 0x1000) {
-            p->unkF2 = 0x1000;
+    if (p->timeLeft < 0x200) {
+        p->zoom = (0x200 - p->timeLeft) * 24;
+        if (p->zoom > 0x1000) {
+            p->zoom = 0x1000;
         }
-        p->unkF2 = lerp12(0, 0x1000, p->unkF2);
+        p->zoom = lerp12(0, 0x1000, p->zoom);
     } else {
-        p->unkF2 = 0;
+        p->zoom = 0;
     }
-    sec = (p->unk24 + 63) / 64;
-    if (p->unkFA != 0) {
-        if (p->unkFC != 0) {
-            drawBombTimer(sec, --p->unkFC);
+    sec = (p->timeLeft + 63) / 64;
+    if (p->expired != 0) {
+        if (p->fade != 0) {
+            drawBombTimer(sec, --p->fade);
         }
-    } else if (drawBombTimer(sec, p->unkFC)) {
+    } else if (drawBombTimer(sec, p->fade)) {
         if (createPlainTask(bombFlashInitTask, 0x54) != NULL) {
-            p->unkFA = -1;
-            D_800B61DC = -1;
+            p->expired = -1;
+            gStageOver = -1;
             loseLife();
         }
     }

@@ -195,14 +195,14 @@ void playSweepSound(s16 id) {
     playSound(&gSoundReq, (s32)voiceSweep);
 }
 
-extern s16 D_800973EC[][10];
+extern s16 gLevelSpeech[][10];
 
 void playActorSound(s16 id, struct Task *task) {
     s16 i;
 
     for (i = 0; i < 10; i++) {
-        if (D_800973EC[gLoadedLevel][i] == id) {
-            playSpeech(D_800973EC[gLoadedLevel][i]);
+        if (gLevelSpeech[gLoadedLevel][i] == id) {
+            playSpeech(gLevelSpeech[gLoadedLevel][i]);
             return;
         }
     }
@@ -224,14 +224,14 @@ void playActorSound(s16 id, struct Task *task) {
     playSound(&gSoundReq, (s32)voiceFollowTask);
 }
 
-extern s16 D_800973EC[][10];
+extern s16 gLevelSpeech[][10];
 
 void playScriptSpeech(s16 id) {
     s16 i;
     s16 v;
 
     for (i = 0; i < 10; i++) {
-        v = D_800973EC[gLoadedLevel][i];
+        v = gLevelSpeech[gLoadedLevel][i];
         if (v == -1) {
             break;
         }
@@ -793,4 +793,4 @@ void playMenuSelectSound(void) {
     playSound(&gSoundReq, 0);
 }
 
-INCLUDE_DATA("asm/dh2/nonmatchings/engine/sound", D_800973EC);
+INCLUDE_DATA("asm/dh2/nonmatchings/engine/sound", gLevelSpeech);

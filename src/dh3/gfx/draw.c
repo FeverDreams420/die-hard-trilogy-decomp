@@ -20,23 +20,23 @@ Unk80030328_Face *drawQuadsTwoSidedBack(u8 n, Unk80030328_Face *f);
 #ifdef NON_MATCHING
 Unk80030328_Face *drawFadedQuadsTwoSided(u8 n, Unk80030328_Face *f);
 #endif
-extern s16 D_800B669C;
+extern s16 gUprightAxesSet;
 extern s32 gSz0;
 extern void ReadSZfifo4(s32 *sz0, s32 *sz1, s32 *sz2, s32 *sz3);
 extern VECTOR gTempVec2;
-extern s16 D_800B613C;
+extern s16 gDrawView;
 extern s16 gLoadedLevel;
-extern VECTOR D_801F83D4;
+extern VECTOR gTempPos3;
 s16 randRange(s32);
-extern s32 D_800B56AC;
-extern s16 D_800B5DE4;
-extern s16 D_800B5DEC;
+extern s32 gFlipCount;
+extern s16 gModelLight1;
+extern s16 gModelLight2;
 extern void *gNextPrim;
-extern s16 D_800B5694;
-extern s16 D_800B5696;
-extern u8 D_800B61BC[];
+extern s16 gTrafficLightA;
+extern s16 gTrafficLightB;
+extern u8 gSkyMidColor[];
 extern s16 gTexAnimOffsets[];
-extern s16 D_800B60CC;
+extern s16 gTexAnimFrame;
 extern u8 gDepthClutTable[];
 extern s16 gTextOt;
 
@@ -499,9 +499,9 @@ void drawFlippedQuadTwoSided(Unk80030328_Face *f) {
     AddPrim(gCurOt + (gOtz >> 3), prim);
 }
 
-extern s32 D_800B64F4;
-extern DVECTOR D_800B5710;
-extern DVECTOR D_800B5714;
+extern s32 gUprightFrame;
+extern DVECTOR gUprightUp;
+extern DVECTOR gUprightSide;
 
 void updateUprightAxes(void) {
     SVECTOR v;
@@ -509,13 +509,13 @@ void updateUprightAxes(void) {
     v.vx = 0;
     v.vy = -0x400;
     v.vz = 0;
-    D_800B64F4 = D_800B56AC;
+    gUprightFrame = gFlipCount;
     RotTrans(&v, &gTempVec2, &gGteFlag);
-    RotTrans(&gZeroVec, &D_801F83D4, &gGteFlag);
-    D_800B5710.vx = gTempVec2.vx - D_801F83D4.vx;
-    D_800B5710.vy = gTempVec2.vy - D_801F83D4.vy;
-    D_800B5714.vx = -((gTempVec2.vy - D_801F83D4.vy) * 400) >> 10;
-    D_800B5714.vy = ((gTempVec2.vx - D_801F83D4.vx) * 25U) >> 6;
+    RotTrans(&gZeroVec, &gTempPos3, &gGteFlag);
+    gUprightUp.vx = gTempVec2.vx - gTempPos3.vx;
+    gUprightUp.vy = gTempVec2.vy - gTempPos3.vy;
+    gUprightSide.vx = -((gTempVec2.vy - gTempPos3.vy) * 400) >> 10;
+    gUprightSide.vy = ((gTempVec2.vx - gTempPos3.vx) * 25U) >> 6;
 }
 
 typedef struct {
@@ -544,18 +544,18 @@ void drawUprightSprite(Unk80030328_Face *f) {
     if (gOtz == 0) {
         return;
     }
-    if (D_800B64F4 != D_800B56AC) {
+    if (gUprightFrame != gFlipCount) {
         updateUprightAxes();
     }
-    x = (D_800B5714.vx << 6) / gOtz;
-    y = (D_800B5714.vy << 6) / gOtz;
+    x = (gUprightSide.vx << 6) / gOtz;
+    y = (gUprightSide.vy << 6) / gOtz;
     p = (Unk8002EDE4_Prim *)gNextRawFT4;
     p->x2 = sxy[0] - x;
     p->y2 = sxy[1] - y;
     p->x3 = x + sxy[0];
     p->y3 = y + sxy[1];
-    a = (D_800B5710.vx << 6) / gOtz;
-    b = (D_800B5710.vy << 6) / gOtz;
+    a = (gUprightUp.vx << 6) / gOtz;
+    b = (gUprightUp.vy << 6) / gOtz;
     sxy[0] -= a;
     sxy[1] -= b;
     p->x0 = sxy[0] - x;
@@ -604,22 +604,22 @@ void drawUprightObstacle(Unk80030328_Face *f) {
     if (gOtz == 0) {
         return;
     }
-    if (D_800B64F4 != D_800B56AC) {
+    if (gUprightFrame != gFlipCount) {
         updateUprightAxes();
     }
     if (gOtz > 0x720) {
-        w = D_800B5714.vx;
+        w = gUprightSide.vx;
         w <<= 6;
         w /= gOtz;
-        h = D_800B5714.vy;
+        h = gUprightSide.vy;
         h <<= 6;
         h /= gOtz;
         ((POLY_FT4 *)gNextRawFT4)->x2 = pt.vx - w;
         ((POLY_FT4 *)gNextRawFT4)->y2 = pt.vy - h;
         ((POLY_FT4 *)gNextRawFT4)->x3 = w + pt.vx;
         ((POLY_FT4 *)gNextRawFT4)->y3 = h + pt.vy;
-        pt.vx -= (D_800B5710.vx << 6) / gOtz;
-        pt.vy -= (D_800B5710.vy << 6) / gOtz;
+        pt.vx -= (gUprightUp.vx << 6) / gOtz;
+        pt.vy -= (gUprightUp.vy << 6) / gOtz;
         ((POLY_FT4 *)gNextRawFT4)->x0 = pt.vx - w;
         ((POLY_FT4 *)gNextRawFT4)->y0 = pt.vy - h;
         ((POLY_FT4 *)gNextRawFT4)->x1 = w + pt.vx;
@@ -631,10 +631,10 @@ void drawUprightObstacle(Unk80030328_Face *f) {
         *(u16 *)&((POLY_FT4 *)gNextRawFT4)->u3 = tex[5];
         AddPrim(gCurOt + (gOtz >> 3), gNextRawFT4++);
     } else {
-        w2 = D_800B5714.vx;
+        w2 = gUprightSide.vx;
         w2 <<= 6;
         w2 /= gOtz;
-        h2 = D_800B5714.vy;
+        h2 = gUprightSide.vy;
         h2 <<= 6;
         h2 /= gOtz;
         prim = (POLY_FT4 *)gNextRawFT4;
@@ -644,16 +644,16 @@ void drawUprightObstacle(Unk80030328_Face *f) {
         prim[2].y3 = prim[3].y2 = pt.vy;
         prim[2].x2 = pt.vx - w2;
         prim[2].y2 = pt.vy - h2;
-        pt.vx -= (D_800B5710.vx << 5) / gOtz;
-        pt.vy -= (D_800B5710.vy << 5) / gOtz;
+        pt.vx -= (gUprightUp.vx << 5) / gOtz;
+        pt.vy -= (gUprightUp.vy << 5) / gOtz;
         prim[1].x3 = prim[3].x1 = w2 + pt.vx;
         prim[1].y3 = prim[3].y1 = pt.vy + h2;
         prim[0].x3 = prim[1].x2 = prim[2].x1 = prim[3].x0 = pt.vx;
         prim[0].y3 = prim[1].y2 = prim[2].y1 = prim[3].y0 = pt.vy;
         prim[0].x2 = prim[2].x0 = pt.vx - w2;
         prim[0].y2 = prim[2].y0 = pt.vy - h2;
-        pt.vx -= (D_800B5710.vx << 5) / gOtz;
-        pt.vy -= (D_800B5710.vy << 5) / gOtz;
+        pt.vx -= (gUprightUp.vx << 5) / gOtz;
+        pt.vy -= (gUprightUp.vy << 5) / gOtz;
         prim[1].x1 = w2 + pt.vx;
         prim[1].y1 = h2 + pt.vy;
         prim[0].x1 = prim[1].x0 = pt.vx;
@@ -700,18 +700,18 @@ void drawSmallUprightSprite(Unk80030328_Face *f) {
         return;
     }
     gOtz -= 0x40;
-    if (D_800B64F4 != D_800B56AC) {
+    if (gUprightFrame != gFlipCount) {
         updateUprightAxes();
     }
-    x = (D_800B5714.vx << 4) / gOtz;
-    y = (D_800B5714.vy << 4) / gOtz;
+    x = (gUprightSide.vx << 4) / gOtz;
+    y = (gUprightSide.vy << 4) / gOtz;
     p = (Unk8002EDE4_Prim *)gNextRawFT4;
     p->x2 = sxy[0] - x;
     p->y2 = sxy[1] - y;
     p->x3 = x + sxy[0];
     p->y3 = y + sxy[1];
-    a = (D_800B5710.vx << 4) / gOtz;
-    b = (D_800B5710.vy << 4) / gOtz;
+    a = (gUprightUp.vx << 4) / gOtz;
+    b = (gUprightUp.vy << 4) / gOtz;
     sxy[0] -= a;
     sxy[1] -= b;
     p->x0 = sxy[0] - x;
@@ -1182,9 +1182,9 @@ void drawFlippedTriSemi(Unk80030328_Face *f) {
 void func_80031540(void) {
 }
 
-extern s16 D_800B60CC;
-extern s16 D_800B5696;
-extern s16 D_800B5694;
+extern s16 gTexAnimFrame;
+extern s16 gTrafficLightB;
+extern s16 gTrafficLightA;
 
 void drawAnimatedQuad(Unk80030328_Face *f) {
     PackedFT4 *prim;
@@ -1192,7 +1192,7 @@ void drawAnimatedQuad(Unk80030328_Face *f) {
 
     if (RotNclip4(f->v[3], f->v[2], f->v[1], f->v[0], &gNextRawFT4->xy0, &gNextRawFT4->xy1, &gNextRawFT4->xy3, &gNextRawFT4->xy2, &gGteP, &gOtz, &gGteFlag) > 0) {
         prim = gNextRawFT4;
-        tex = (u16 *)((u8 *)gTexInfo + f->tex + D_800B60CC * 40);
+        tex = (u16 *)((u8 *)gTexInfo + f->tex + gTexAnimFrame * 40);
         prim->uv0 = tex[0];
         *(u32 *)&prim->uv1 = *(u32 *)(tex + 8);
         *(s16 *)&prim->uv2 = tex[4];
@@ -1226,7 +1226,7 @@ void drawAnimatedQuad3(Unk80030328_Face *f) {
 
     if (RotNclip4(f->v[3], f->v[2], f->v[1], f->v[0], &gNextRawFT4->xy0, &gNextRawFT4->xy1, &gNextRawFT4->xy3, &gNextRawFT4->xy2, &gGteP, &gOtz, &gGteFlag) > 0) {
         prim = gNextRawFT4;
-        tex = (u16 *)((u8 *)gTexInfo + f->tex + D_800B5694 * 40);
+        tex = (u16 *)((u8 *)gTexInfo + f->tex + gTrafficLightA * 40);
         prim->uv0 = tex[0];
         *(u32 *)&prim->uv1 = *(u32 *)(tex + 8);
         *(s16 *)&prim->uv2 = tex[4];
@@ -1243,7 +1243,7 @@ void drawAnimatedQuad4(Unk80030328_Face *f) {
 
     if (RotNclip4(f->v[3], f->v[2], f->v[1], f->v[0], &gNextRawFT4->xy0, &gNextRawFT4->xy1, &gNextRawFT4->xy3, &gNextRawFT4->xy2, &gGteP, &gOtz, &gGteFlag) > 0) {
         prim = gNextRawFT4;
-        tex = (u16 *)((u8 *)gTexInfo + f->tex + D_800B5696 * 40);
+        tex = (u16 *)((u8 *)gTexInfo + f->tex + gTrafficLightB * 40);
         prim->uv0 = tex[0];
         *(u32 *)&prim->uv1 = *(u32 *)(tex + 8);
         *(s16 *)&prim->uv2 = tex[4];
@@ -1276,7 +1276,7 @@ void drawTrafficLight(Unk80030328_Face *f) {
     s16 w;
 
     if ((u32)((u8 *)prim - gPrimStart) <= 0xD7D7 && RotNclip4(f->v[3], f->v[2], f->v[1], f->v[0], &gNextRawFT4->xy0, &gNextRawFT4->xy1, &gNextRawFT4->xy3, &gNextRawFT4->xy2, &gGteP, &gOtz, &gGteFlag) > 0) {
-        e = &gTexInfo[D_800B5694];
+        e = &gTexInfo[gTrafficLightA];
         tex = (u16 *)(f->tex + (s32)e);
         q = (POLY_FT4 *)gNextRawFT4;
         *(u16 *)&q->u0 = tex[0];
@@ -1288,7 +1288,7 @@ void drawTrafficLight(Unk80030328_Face *f) {
         cy = (q->y0 + q->y1 + q->y2 + q->y3) >> 2;
         dy = ((q->y0 - q->y2) * 3) >> 3;
         AddPrim(gCurOt + (gOtz >> 3), gNextRawFT4++);
-        if (D_800B5694 != 0) {
+        if (gTrafficLightA != 0) {
             y = cy - dy;
         } else {
             y = cy + dy;
@@ -1309,7 +1309,7 @@ void drawTrafficLight(Unk80030328_Face *f) {
         prim->clut = tex[(f->clut >> 8) + 12];
         SetPolyFT4(prim);
         SetSemiTrans(prim, 1);
-        if (D_800B5694 != 0) {
+        if (gTrafficLightA != 0) {
             prim->r0 = 0;
             prim->g0 = 0x40;
         } else {
@@ -1337,7 +1337,7 @@ void drawTrafficLightAcross(Unk80030328_Face *f) {
     s16 w;
 
     if ((u32)((u8 *)prim - gPrimStart) <= 0xD7D7 && RotNclip4(f->v[3], f->v[2], f->v[1], f->v[0], &gNextRawFT4->xy0, &gNextRawFT4->xy1, &gNextRawFT4->xy3, &gNextRawFT4->xy2, &gGteP, &gOtz, &gGteFlag) > 0) {
-        e = &gTexInfo[D_800B5696];
+        e = &gTexInfo[gTrafficLightB];
         tex = (u16 *)(f->tex + (s32)e);
         q = (POLY_FT4 *)gNextRawFT4;
         *(u16 *)&q->u0 = tex[0];
@@ -1349,7 +1349,7 @@ void drawTrafficLightAcross(Unk80030328_Face *f) {
         cy = (q->y0 + q->y1 + q->y2 + q->y3) >> 2;
         dy = ((q->y0 - q->y2) * 3) >> 3;
         AddPrim(gCurOt + (gOtz >> 3), gNextRawFT4++);
-        if (D_800B5694 != 0) {
+        if (gTrafficLightA != 0) {
             y = cy + dy;
         } else {
             y = cy - dy;
@@ -1370,7 +1370,7 @@ void drawTrafficLightAcross(Unk80030328_Face *f) {
         prim->clut = tex[(f->clut >> 8) + 12];
         SetPolyFT4(prim);
         SetSemiTrans(prim, 1);
-        if (D_800B5696 != 0) {
+        if (gTrafficLightB != 0) {
             prim->r0 = 0;
             prim->g0 = 0x40;
         } else {
@@ -1386,7 +1386,7 @@ void drawTrafficLightAcross(Unk80030328_Face *f) {
     }
 }
 
-extern s16 D_800B5DE4;
+extern s16 gModelLight1;
 
 void drawQuadSemiFront(Unk80030328_Face *f) {
     POLY_FT4 *p = (POLY_FT4 *)gNextPrim;
@@ -1413,7 +1413,7 @@ void drawQuadSemiFront(Unk80030328_Face *f) {
                 gNextRawFT4 = prim + 1;
                 AddPrim(gCurOt + 3, prim);
             }
-            if (D_800B5DE4 != 0) {
+            if (gModelLight1 != 0) {
                 size = 0x4000 / gOtz;
                 if (size < 2) {
                     size = 2;
@@ -1438,7 +1438,7 @@ void drawQuadSemiFront(Unk80030328_Face *f) {
     }
 }
 
-extern s16 D_800B5DEC;
+extern s16 gModelLight2;
 
 void drawQuadSemiFront2(Unk80030328_Face *f) {
     POLY_FT4 *p = (POLY_FT4 *)gNextPrim;
@@ -1465,7 +1465,7 @@ void drawQuadSemiFront2(Unk80030328_Face *f) {
                 gNextRawFT4 = prim + 1;
                 AddPrim(gCurOt + 3, prim);
             }
-            if (D_800B5DEC != 0) {
+            if (gModelLight2 != 0) {
                 size = 0x4000 / gOtz;
                 if (size < 2) {
                     size = 2;
@@ -1950,7 +1950,7 @@ void drawFadedMirrorQuadTwoSided2(Unk80030328_Face *f) {
     if ((u8 *)prim - gPrimStart > 0xD7CBU) {
         return;
     }
-    if (D_800B613C == 7) {
+    if (gDrawView == 7) {
         return;
     }
     gOtz = RotTransPers4(f->v[3], f->v[2], f->v[1], f->v[0], &prim->xy0, &prim->xy1, &prim->xy3, &prim->xy2, &gGteP, &gGteFlag);
@@ -2399,11 +2399,11 @@ void projectClamped(s32 *xy, VECTOR *v) {
     s32 y;
 
     if (v->vz < 16) {
-        x = D_800B5E5C + v->vx * 16;
-        y = D_800B5E64 + v->vy * 16 + D_800B6364;
+        x = gScreenCenterX + v->vx * 16;
+        y = gScreenCenterY + v->vy * 16 + gScreenOffsetY;
     } else {
-        x = D_800B5E5C + (v->vx << 8) / v->vz;
-        y = D_800B5E64 + (v->vy << 8) / v->vz + D_800B6364;
+        x = gScreenCenterX + (v->vx << 8) / v->vz;
+        y = gScreenCenterY + (v->vy << 8) / v->vz + gScreenOffsetY;
     }
     if (x > 620) {
         x = 620;
@@ -3406,8 +3406,8 @@ void drawSplitQuadSemiFront(Unk80030328_Face *f) {
     *(u16 *)&ft->u2 = *(u16 *)&gTexInfo[632].u2;
     *(u16 *)&ft->u3 = *(u16 *)&gTexInfo[632].u3;
     PushMatrix();
-    SetRotMatrix(&D_801F832C);
-    SetTransMatrix(&D_801F832C);
+    SetRotMatrix(&gScreenModelMatrix);
+    SetTransMatrix(&gScreenModelMatrix);
     RotTrans(f->v[0], &gTempVec2, &gGteFlag);
     u = ((gTempVec2.vx >> 3) & ~0x3F) - 0x80;
     v = ((gTempVec2.vz >> 3) & ~0x3F) - 0x80;
@@ -3443,9 +3443,9 @@ void drawSplitQuadSemiFront(Unk80030328_Face *f) {
     }
     f4 = (POLY_F4 *)tw;
     SetPolyF4(f4);
-    f4->r0 = D_800B61BC[0];
-    f4->g0 = D_800B61BC[1];
-    f4->b0 = D_800B61BC[2];
+    f4->r0 = gSkyMidColor[0];
+    f4->g0 = gSkyMidColor[1];
+    f4->b0 = gSkyMidColor[2];
     *(s32 *)&f4->x0 = base->xy0;
     *(s32 *)&f4->x1 = base->xy1;
     *(s32 *)&f4->x2 = base->xy2;
@@ -3464,11 +3464,11 @@ INCLUDE_SDATA("asm/dh3/nonmatchings/gfx/draw", D_800B579C);
 
 INCLUDE_SDATA("asm/dh3/nonmatchings/gfx/draw", D_800B57A4);
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/gfx/draw", D_800B57A8);
+INCLUDE_SDATA("asm/dh3/nonmatchings/gfx/draw", gTileQuadTex);
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/gfx/draw", D_800B57B0);
+INCLUDE_SDATA("asm/dh3/nonmatchings/gfx/draw", gTileQuadX);
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/gfx/draw", D_800B57B8);
+INCLUDE_SDATA("asm/dh3/nonmatchings/gfx/draw", gTileQuadY);
 
 extern void ReadSZfifo3(s32 *sz0, s32 *sz1, s32 *sz2);
 extern void drawTriClamped(Unk80030328_Face *f, PackedFT3 *prim);
@@ -3533,10 +3533,10 @@ void func_800391D4(void) {
     drawUprightModelQuad();
 }
 
-extern s16 D_800B600C;
-extern s16 D_800B5FF4;
+extern s16 gUprightDy;
+extern s16 gUprightDx;
 extern s16 D_800B6444;
-extern s16 D_800B669C;
+extern s16 gUprightAxesSet;
 extern u16 D_80092238[];
 
 typedef struct {
@@ -3553,7 +3553,7 @@ void drawUprightModelQuad(Unk800391F4 *f) {
     s32 a;
     s32 b;
 
-    if (D_800B613C == 7) {
+    if (gDrawView == 7) {
         return;
     }
     gOtz = RotTransPers(f->v[0], (s32 *)&gNextRawFT4->xy0, &gGteP, &gGteFlag);
@@ -3567,18 +3567,18 @@ void drawUprightModelQuad(Unk800391F4 *f) {
     if (gSz0 > 0x1770) {
         return;
     }
-    if (D_800B669C == 0) {
+    if (gUprightAxesSet == 0) {
         if (gSz0 > 0x1000) {
-            D_800B669C = -1;
+            gUprightAxesSet = -1;
             gSz0 = RotTransPers(&gZeroVec, (s32 *)&gNextRawFT4->xy1, &gGteP, &gGteFlag) * 4;
         }
         PushMatrix();
-        SetRotMatrix(&D_8018CB20);
+        SetRotMatrix(&gModelMatrix);
         RotTrans(f->v[1], &gTempVec2, &gGteFlag);
-        RotTrans(f->v[2], &D_801F83D4, &gGteFlag);
+        RotTrans(f->v[2], &gTempPos3, &gGteFlag);
         PopMatrix();
-        dx = gTempVec2.vx - D_801F83D4.vx;
-        dy = gTempVec2.vy - D_801F83D4.vy;
+        dx = gTempVec2.vx - gTempPos3.vx;
+        dy = gTempVec2.vy - gTempPos3.vy;
         len = SquareRoot0(dx * dx + dy * dy);
         if (len == 0) {
             return;
@@ -3594,27 +3594,27 @@ void drawUprightModelQuad(Unk800391F4 *f) {
             len = 0;
         }
         D_800B6444 = D_80092238[len];
-        if (gTempVec2.vz - D_801F83D4.vz > 0) {
-            D_800B600C = -b - a;
-            D_800B5FF4 = b - a;
+        if (gTempVec2.vz - gTempPos3.vz > 0) {
+            gUprightDy = -b - a;
+            gUprightDx = b - a;
         } else {
-            D_800B600C = b + a;
-            D_800B5FF4 = a - b;
+            gUprightDy = b + a;
+            gUprightDx = a - b;
         }
         if (gOptions->unkA != 0) {
-            D_800B5FF4 <<= 2;
-            D_800B600C <<= 2;
+            gUprightDx <<= 2;
+            gUprightDy <<= 2;
         }
     }
     prim = (POLY_FT4 *)gNextRawFT4;
-    prim->x1 = prim->x0 + D_800B5FF4;
-    prim->y1 = prim->y0 + D_800B600C;
-    prim->x2 = prim->x0 - D_800B5FF4;
-    prim->y2 = prim->y0 - D_800B600C;
-    prim->x3 = prim->x0 + D_800B600C;
-    prim->y3 = prim->y0 - D_800B5FF4;
-    prim->x0 -= D_800B600C;
-    prim->y0 += D_800B5FF4;
+    prim->x1 = prim->x0 + gUprightDx;
+    prim->y1 = prim->y0 + gUprightDy;
+    prim->x2 = prim->x0 - gUprightDx;
+    prim->y2 = prim->y0 - gUprightDy;
+    prim->x3 = prim->x0 + gUprightDy;
+    prim->y3 = prim->y0 - gUprightDx;
+    prim->x0 -= gUprightDy;
+    prim->y0 += gUprightDx;
     tex = (u16 *)((u8 *)gTexInfo + D_800B6444);
     *(u32 *)&prim->u0 = *(u32 *)tex;
     *(u32 *)&prim->u1 = *(u32 *)(tex + 2);
@@ -3630,9 +3630,9 @@ void drawUprightModelQuad(Unk800391F4 *f) {
     }
 }
 
-extern s16 D_800B57A8[];
-extern u16 D_800B57B0[];
-extern u16 D_800B57B8[];
+extern s16 gTileQuadTex[];
+extern u16 gTileQuadX[];
+extern u16 gTileQuadY[];
 
 void drawFourTilesSemi(s32 size, s32 x, s32 y, s32 col) {
     POLY_FT4 *prim = gNextPrim;
@@ -3643,12 +3643,12 @@ void drawFourTilesSemi(s32 size, s32 x, s32 y, s32 col) {
     do {
         j = 3;
         do {
-            prim->x2 = prim->x0 = x + size * D_800B57B0[j];
-            prim->y1 = prim->y0 = y + size * D_800B57B8[j];
-            prim->x3 = prim->x1 = x + size + size * D_800B57B0[j];
-            prim->y3 = prim->y2 = y + size + size * D_800B57B8[j];
+            prim->x2 = prim->x0 = x + size * gTileQuadX[j];
+            prim->y1 = prim->y0 = y + size * gTileQuadY[j];
+            prim->x3 = prim->x1 = x + size + size * gTileQuadX[j];
+            prim->y3 = prim->y2 = y + size + size * gTileQuadY[j];
             if (i != 0) {
-                tex = &gTexInfo[D_800B57A8[j]];
+                tex = &gTexInfo[gTileQuadTex[j]];
                 *(u32 *)&prim->u0 = *(u32 *)&tex->u0;
                 *(u32 *)&prim->u1 = *(u32 *)&tex->u1c;
                 *(u16 *)&prim->u2 = *(u16 *)&tex->u2;
@@ -3657,12 +3657,12 @@ void drawFourTilesSemi(s32 size, s32 x, s32 y, s32 col) {
                 prim->g0 = col;
                 prim->b0 = col;
             } else {
-                tex = &gTexInfo[D_800B57A8[j]];
+                tex = &gTexInfo[gTileQuadTex[j]];
                 *(u32 *)&prim->u0 = *(u32 *)&tex->u0;
                 *(u32 *)&prim->u1 = *(u32 *)&tex->u1b;
                 *(u16 *)&prim->u2 = *(u16 *)&tex->u2;
                 *(u16 *)&prim->u3 = *(u16 *)&tex->u3;
-                prim->clut = gTexInfo[D_800B57A8[j]].clut2;
+                prim->clut = gTexInfo[gTileQuadTex[j]].clut2;
                 prim->r0 = col;
                 prim->g0 = col;
                 prim->b0 = col;
@@ -3676,9 +3676,9 @@ void drawFourTilesSemi(s32 size, s32 x, s32 y, s32 col) {
     gNextPrim = prim;
 }
 
-extern s16 D_800B57A8[];
-extern u16 D_800B57B0[];
-extern u16 D_800B57B8[];
+extern s16 gTileQuadTex[];
+extern u16 gTileQuadX[];
+extern u16 gTileQuadY[];
 
 void drawFourTiles(size, x, y)
 u16 size;
@@ -3691,11 +3691,11 @@ s16 y;
 
     do {
         p = (POLY_FT4 *)gNextRawFT4;
-        p->x2 = p->x0 = x + size * D_800B57B0[i];
-        p->y1 = p->y0 = y + size * D_800B57B8[i];
-        p->x3 = p->x1 = x + size + size * D_800B57B0[i];
-        p->y3 = p->y2 = y + size + size * D_800B57B8[i];
-        tex = (u16 *)&gTexInfo[D_800B57A8[i]];
+        p->x2 = p->x0 = x + size * gTileQuadX[i];
+        p->y1 = p->y0 = y + size * gTileQuadY[i];
+        p->x3 = p->x1 = x + size + size * gTileQuadX[i];
+        p->y3 = p->y2 = y + size + size * gTileQuadY[i];
+        tex = (u16 *)&gTexInfo[gTileQuadTex[i]];
         *(u32 *)&p->u0 = *(u32 *)tex;
         *(u32 *)&p->u1 = *(u32 *)(tex + 8);
         *(u16 *)&p->u2 = tex[4];
@@ -3717,7 +3717,7 @@ typedef struct {
     s16 unk30;
     s16 unk32;
     u8 pad34[0xBE];
-    s16 unkF2;
+    s16 zoom;
     s16 unkF4;
     u16 unkF6;
 } Unk80039A78;
@@ -3738,13 +3738,13 @@ s32 drawBombTimer(s16 ang, s16 alpha) {
     s32 a;
     s16 d;
 
-    if (D_800B613C == 7 || (u8 *)gNextPrim - gPrimStart > 0xD66FU) {
+    if (gDrawView == 7 || (u8 *)gNextPrim - gPrimStart > 0xD66FU) {
         return 0;
     }
     p->unk32 = 1;
-    x = lerp12(p->unk2C, 0x1E0, p->unkF2);
-    y = lerp12(p->unk2E, 0xA0, p->unkF2);
-    z = lerp12(p->unk30, 0x15C, p->unkF2);
+    x = lerp12(p->unk2C, 0x1E0, p->zoom);
+    y = lerp12(p->unk2E, 0xA0, p->zoom);
+    z = lerp12(p->unk30, 0x15C, p->zoom);
     prim = gNextPrim;
     h = x * 2 / 3;
     p->v[0].vx = -x >> 5;
@@ -3759,11 +3759,11 @@ s32 drawBombTimer(s16 ang, s16 alpha) {
     p->v[3].vx = -x >> 5;
     p->v[3].vy = h >> 3;
     p->v[3].vz = 0;
-    t.vx = y - D_800B5E5C;
-    t.vy = z - (D_800B5E64 + D_800B6364);
+    t.vx = y - gScreenCenterX;
+    t.vy = z - (gScreenCenterY + gScreenOffsetY);
     t.vz = 0x100;
     TransMatrix(&gTempMatrix, &t);
-    c = lerp12(0x80, alpha, p->unkF2);
+    c = lerp12(0x80, alpha, p->zoom);
     r.vx = 0;
     r.vy = 0;
     r.vz = (ang << 12) / (p->unk20 * p->unk22);
@@ -3774,7 +3774,7 @@ s32 drawBombTimer(s16 ang, s16 alpha) {
     SetTransMatrix(&gTempMatrix);
     RotTransPers4(&p->v[0], &p->v[1], &p->v[2], &p->v[3], (s32 *)&prim->x0, (s32 *)&prim->x1, (s32 *)&prim->x3, (s32 *)&prim->x2, &gGteP, &gGteFlag);
     SetPolyFT4(prim);
-    if (p->unkF2 != 0 && D_800923A8[gLoadedLevel] != 0) {
+    if (p->zoom != 0 && D_800923A8[gLoadedLevel] != 0) {
         *(u32 *)&prim->u0 = *(u32 *)&gTexInfo[583].u0;
         *(u32 *)&prim->u1 = *(u32 *)&gTexInfo[583].u1;
         *(u16 *)&prim->u2 = *(u16 *)&gTexInfo[583].u2;
@@ -3800,7 +3800,7 @@ s32 drawBombTimer(s16 ang, s16 alpha) {
     a = (ang % p->unk20 << 12) / p->unk20;
     d = ((p->unkF6 - a) << 20) >> 22;
     p->unkF6 = (a - d) & 0xFFF;
-    if (p->unkF2 != 0x1000) {
+    if (p->zoom != 0x1000) {
         p->unkF6 = a;
         p->unkF4 = 0;
     }
@@ -3810,7 +3810,7 @@ s32 drawBombTimer(s16 ang, s16 alpha) {
     SetTransMatrix(&gTempMatrix);
     RotTransPers4(&p->v[0], &p->v[1], &p->v[2], &p->v[3], (s32 *)&prim->x0, (s32 *)&prim->x1, (s32 *)&prim->x3, (s32 *)&prim->x2, &gGteP, &gGteFlag);
     SetPolyFT4(prim);
-    if (p->unkF2 != 0 && D_800923A8[gLoadedLevel] != 0) {
+    if (p->zoom != 0 && D_800923A8[gLoadedLevel] != 0) {
         *(u32 *)&prim->u0 = *(u32 *)&gTexInfo[583].u0;
         *(u32 *)&prim->u1 = *(u32 *)&gTexInfo[583].u1;
         *(u16 *)&prim->u2 = *(u16 *)&gTexInfo[583].u2;
@@ -3830,13 +3830,13 @@ s32 drawBombTimer(s16 ang, s16 alpha) {
     gNextPrim = prim;
     y -= x;
     z -= x;
-    c = lerp12(0x80, -0x40, p->unkF2);
+    c = lerp12(0x80, -0x40, p->zoom);
     if (c < 0) {
         c = 0;
     }
-    if (p->unkF2 == 0) {
+    if (p->zoom == 0) {
         drawFourTiles(x, y, z);
-    } else if (p->unkF2 != 0x1000) {
+    } else if (p->zoom != 0x1000) {
         drawFourTilesSemi(x, y, z, c);
     }
     return -(ang == 0);

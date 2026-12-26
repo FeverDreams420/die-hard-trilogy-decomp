@@ -18,8 +18,8 @@
 #include "dh2/ui/menu.h"
 #include "dh2/ui/text.h"
 
-extern s16 D_800BD994[];
-extern s16 D_80169F98[];
+extern s16 gScreenWobble[];
+extern s16 gScreenWobbleSpeed[];
 s16 lerpByFrameStep(s16 a, s16 b);
 s16 clampAbs(s32 v, s32 lim);
 typedef struct {
@@ -195,7 +195,7 @@ void createFireball(SVECTOR *v) {
         return;
     }
     p = (Unk80033518 *)t->vals;
-    D_800B6434 = 0x3FFF;
+    gScreenShake = 0x3FFF;
     playSweepSound(0x3E);
     playSoundStereo(0x3F);
     p->x = v->vx;
@@ -214,17 +214,17 @@ void createFireball(SVECTOR *v) {
     } while (i--);
     p->unkB6 = 0x2BC;
     p->unk8 = 0xFF;
-    s->unk24E = randRange(0x30) - 0x18;
-    s->unk250 = randRange(0x30) - 0x18;
-    s->unk252 = randRange(0x30) - 0x18;
+    s->shakeX = randRange(0x30) - 0x18;
+    s->shakeY = randRange(0x30) - 0x18;
+    s->shakeZ = randRange(0x30) - 0x18;
 }
 
 void initWobble(void) {
     s16 i = 15;
 
     do {
-        D_800BD994[i] = randRange(0xB4);
-        D_80169F98[i] = 0;
+        gScreenWobble[i] = randRange(0xB4);
+        gScreenWobbleSpeed[i] = 0;
     } while (i--);
 }
 

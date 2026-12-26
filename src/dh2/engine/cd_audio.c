@@ -54,7 +54,7 @@ void loadSoundsTask(void) {
             startFileLoad(gLevelPack, gLoadedLevel + 0x2D);
             gLoadDoneFunc = unpackLevelTask;
         } else {
-            startFileLoad(D_8019B140, 0x45);
+            startFileLoad(gAnimFile, 0x45);
             gLoadDoneFunc = animsLoaded;
         }
         if (gCurTask->func == gDeadTaskFunc) {
@@ -69,7 +69,7 @@ void loadSoundsTask(void) {
             startFileLoad(gLevelPack, gLoadedLevel + 0x2D);
             gLoadDoneFunc = unpackLevelTask;
         } else {
-            startFileLoad(D_8019B140, 0x45);
+            startFileLoad(gAnimFile, 0x45);
             gLoadDoneFunc = animsLoaded;
         }
         if (gCurTask->func == gDeadTaskFunc) {

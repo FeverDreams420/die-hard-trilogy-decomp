@@ -8,7 +8,7 @@
 #include "dh2/gfx/matrix.h"
 
 extern SVECTOR D_80096F48[4];
-extern SVECTOR D_80096F68[2];
+extern SVECTOR gSkyQuad[2];
 
 void clampBackdropPoint(DVECTOR *p) {
     s16 dx = 0xA0 - p->vx;
@@ -57,12 +57,12 @@ void drawBackdrop(void) {
     clampBackdropPoint((DVECTOR *)&p->x1);
     clampBackdropPoint((DVECTOR *)&p->x2);
     clampBackdropPoint((DVECTOR *)&p->x3);
-    p->r3 = D_800B63B4;
-    p->g3 = D_800B63B6;
-    p->b3 = D_800B63B8;
-    p->r2 = D_800B63B4;
-    p->g2 = D_800B63B6;
-    p->b2 = D_800B63B8;
+    p->r3 = gFogR;
+    p->g3 = gFogG;
+    p->b3 = gFogB;
+    p->r2 = gFogR;
+    p->g2 = gFogG;
+    p->b2 = gFogB;
     p->r1 = 0x50;
     p->g1 = 0x20;
     p->b1 = 0x32;
@@ -81,13 +81,13 @@ void skyTask(void) {
 
     if ((u8 *)prim - gPrimStart < 0xD7DC) {
         if (gLoadedLevel == 6) {
-            D_80096F68[0].vy = 0x400;
-            D_80096F68[1].vy = 0x400;
+            gSkyQuad[0].vy = 0x400;
+            gSkyQuad[1].vy = 0x400;
         } else {
-            D_80096F68[0].vy = -0x400;
-            D_80096F68[1].vy = -0x400;
-            D_80096F68[0].vy = 0x200;
-            D_80096F68[1].vy = 0x200;
+            gSkyQuad[0].vy = -0x400;
+            gSkyQuad[1].vy = -0x400;
+            gSkyQuad[0].vy = 0x200;
+            gSkyQuad[1].vy = 0x200;
         }
         gTempPos.vy = gCameraRot.vy;
         gTempPos.vx = 0;
@@ -96,7 +96,7 @@ void skyTask(void) {
         setViewRotation(&gTempPos, &gTempMatrix);
         i = 1;
         do {
-            ApplyMatrix(&gTempMatrix, &D_80096F68[i], &gTempVec);
+            ApplyMatrix(&gTempMatrix, &gSkyQuad[i], &gTempVec);
             v[i].vx = gTempVec.vx;
             v[i].vy = gTempVec.vy;
             v[i].vz = gTempVec.vz;
@@ -142,4 +142,4 @@ void skyTask(void) {
 
 INCLUDE_DATA("asm/dh2/nonmatchings/gfx/backdrop", D_80096F48);
 
-INCLUDE_DATA("asm/dh2/nonmatchings/gfx/backdrop", D_80096F68);
+INCLUDE_DATA("asm/dh2/nonmatchings/gfx/backdrop", gSkyQuad);

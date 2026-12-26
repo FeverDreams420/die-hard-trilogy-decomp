@@ -22,7 +22,7 @@ void removeTasksByFlags(s16 mask);
 
 void respawnPlayer(void) {
     gTrafficCount = 0;
-    D_800B5E84 = 0;
+    gRoadTrafficCount = 0;
     gCitizenCount = 0;
     removeTasksByFlags(0x20);
     resetCarList();
@@ -45,7 +45,7 @@ typedef struct {
     s32 unk8;
 } Unk8006E9EC_Cell;
 
-extern Unk800B62C4 *D_800B6474;
+extern Unk800B62C4 *gCurMapBlock;
 void createShards(VECTOR *a, VECTOR *b, VECTOR *c, VECTOR *d, s32 col, SVECTOR *e, s32 f);
 
 void shatterCellFace(VECTOR *pos, SVECTOR *ofs) {
@@ -59,9 +59,9 @@ void shatterCellFace(VECTOR *pos, SVECTOR *ofs) {
     s32 z = pos->vz >> 9;
     s16 n;
 
-    D_800B6474 = &gMapBlocks[(((u32)x >> 3) & 0x3F) + ((z & 0x3F8) << 3)];
-    cell = &((Unk8006E9EC_Cell *)D_800B6474->block)[(z & 7) * 8 + (x & 7)];
-    if (D_800B6474->pad7 == 0) {
+    gCurMapBlock = &gMapBlocks[(((u32)x >> 3) & 0x3F) + ((z & 0x3F8) << 3)];
+    cell = &((Unk8006E9EC_Cell *)gCurMapBlock->block)[(z & 7) * 8 + (x & 7)];
+    if (gCurMapBlock->pad7 == 0) {
         return;
     }
     f = cell->faces;
@@ -125,7 +125,7 @@ void drawFlash(s16 shade) {
 
 typedef struct {
     u8 pad0[0xF8];
-    s16 unkF8;
+    s16 flash;
 } Unk8006ED28;
 
 void drawFlash(s16);
@@ -133,10 +133,10 @@ void drawFlash(s16);
 void flashTask(void) {
     Unk8006ED28 *obj = (Unk8006ED28 *)gCurTask->vals;
 
-    D_800B5DD4 = 0;
-    drawFlash(obj->unkF8);
-    obj->unkF8 -= 8;
-    if (obj->unkF8 < 0) {
+    gBlastWaveRadius = 0;
+    drawFlash(obj->flash);
+    obj->flash -= 8;
+    if (obj->flash < 0) {
         removeCurrentTask();
     }
 }
@@ -145,17 +145,17 @@ typedef struct {
     SVECTOR lo[10];
     SVECTOR hi[10];
     u8 unkA0[10];
-    u8 unkAA[10];
-    s16 unkB4[10];
-    s16 unkC8[10];
-    s16 unkDC[10];
-    s16 unkF0;
-    s16 unkF2;
+    u8 frames[10];
+    s16 angles[10];
+    s16 waveAngle[10];
+    s16 waveSpeed[10];
+    s16 radius;
+    s16 height;
     s16 unkF4;
-    s16 unkF6;
-    s16 unkF8;
-    s16 unkFA;
-    s16 unkFC;
+    s16 index;
+    s16 flash;
+    s16 swayAngle;
+    s16 swaySpeed;
 } Unk8006ED8C;
 
 extern s16 gSinTable[];
@@ -174,23 +174,23 @@ void fireWallTask(void) {
     s16 k;
     s16 r;
 
-    D_800B5D54.vx = 0;
-    D_800B5D54.vy = 0x20;
-    D_800B5D54.vz = -0x40;
+    gBlastFling.vx = 0;
+    gBlastFling.vy = 0x20;
+    gBlastFling.vz = -0x40;
     vec.vx = 0;
     vec.vy = 0;
-    vec.vz = p->unkF0 - 2000;
-    if (p->unkF6 == 0) {
-        if (p->unkF0 > 2000) {
-            D_800B5DD4 = p->unkF0 - 2000;
+    vec.vz = p->radius - 2000;
+    if (p->index == 0) {
+        if (p->radius > 2000) {
+            gBlastWaveRadius = p->radius - 2000;
         } else {
-            D_800B5DD4 = 0;
+            gBlastWaveRadius = 0;
         }
         rot.vy = -gCameraRotY;
         rot.vx = gCameraRot.vx;
         rot.vz = gCameraRot.vz;
-        transformPoint(&rot, &D_800B5D54, &gZeroVec, &D_800B5D54);
-        if (vec.vz > 0 && vec.vz < 0x2000 && D_800B5D74 == 0) {
+        transformPoint(&rot, &gBlastFling, &gZeroVec, &gBlastFling);
+        if (vec.vz > 0 && vec.vz < 0x2000 && gIsSubway == 0) {
             k = 2;
             do {
                 r = randRange(5) + 5;
@@ -202,20 +202,20 @@ void fireWallTask(void) {
                 gTempVec2.vx = gCameraPos.vx + gTempVec.vx;
                 gTempVec2.vy = gCameraPos.vy + gTempVec.vy;
                 gTempVec2.vz = gCameraPos.vz + gTempVec.vz;
-                shatterCellFace(&gTempVec2, &D_800B5D54);
+                shatterCellFace(&gTempVec2, &gBlastFling);
             } while (k--);
         }
     }
     i = 9;
     do {
         p->unkA0[i] = randRange(0xFF);
-        p->unkFA += p->unkFC;
-        y = gSinTable[p->unkFA & 0xFFF] >> 6;
+        p->swayAngle += p->swaySpeed;
+        y = gSinTable[p->swayAngle & 0xFFF] >> 6;
         rot.vx = 0;
         rot.vz = 0;
-        rot.vy = y + (-gCameraRotY + p->unkB4[i]);
+        rot.vy = y + (-gCameraRotY + p->angles[i]);
         rotMatrixXYZ(&rot, &gTempMatrix);
-        vec.vz = p->unkF0 + 0x1000;
+        vec.vz = p->radius + 0x1000;
         ApplyMatrix(&gTempMatrix, &vec, &gTempVec);
         (i + p->hi)->vx = gTempVec.vx;
         (i + p->hi)->vy = gTempVec.vy;
@@ -234,9 +234,9 @@ void fireWallTask(void) {
         if (p->lo[i].vy > p->hi[i].vy) {
             p->lo[i].vy = 0;
         }
-        if (p->unkF2 != 0) {
-            p->unkC8[i] += p->unkDC[i];
-            p->hi[i].vy = ((gSinTable[p->unkC8[i] & 0xFFF] + 0x1000) >> 3) + p->unkF2;
+        if (p->height != 0) {
+            p->waveAngle[i] += p->waveSpeed[i];
+            p->hi[i].vy = ((gSinTable[p->waveAngle[i] & 0xFFF] + 0x1000) >> 3) + p->height;
         } else {
             p->hi[i].vy = 0x20;
         }
@@ -265,7 +265,7 @@ void fireWallTask(void) {
                 prim->y2 = 320;
             }
             SetPolyGT4(prim);
-            switch (p->unkF6) {
+            switch (p->index) {
             case 0:
                 prim->r0 = 0;
                 prim->g0 = 0;
@@ -372,7 +372,7 @@ void fireWallTask(void) {
                 break;
             }
             if (flag) {
-                if (p->unkF6 != 3) {
+                if (p->index != 3) {
                     SetSemiTrans(prim, 1);
                 }
                 *(u32 *)&prim->u0 = *(u32 *)&gTexInfo[577].u0;
@@ -391,43 +391,43 @@ void fireWallTask(void) {
         } while (i--);
         gNextPrim = prim;
     }
-    d = 0x3100 - p->unkF0;
+    d = 0x3100 - p->radius;
     if (d > 0) {
         if (d > 0x3000) {
             d = 0x3000;
         }
-        D_800B5732 = d * 0x3FFF / 0x3000;
+        gScreenShake = d * 0x3FFF / 0x3000;
     }
-    p->unkF0 -= gFrameStep * 100;
-    p->unkF2 = stepTowards(p->unkF2, p->unkF4, gFrameStep * 24);
-    if (p->unkF6 == 0) {
-        if (p->unkF0 < 0x100) {
+    p->radius -= gFrameStep * 100;
+    p->height = stepTowards(p->height, p->unkF4, gFrameStep * 24);
+    if (p->index == 0) {
+        if (p->radius < 0x100) {
             respawnPlayer();
             drawFlash(0xFF);
-            p->unkF8 = 0xFF;
+            p->flash = 0xFF;
             gCurTask->func = flashTask;
-        } else if (p->unkF0 < 0x8E8) {
-            drawFlash(0xFF - (p->unkF0 - 0x100) * 255 / 0x7E8);
+        } else if (p->radius < 0x8E8) {
+            drawFlash(0xFF - (p->radius - 0x100) * 255 / 0x7E8);
         }
-    } else if (p->unkF0 < 0x800) {
-        D_800B5732 = 0;
+    } else if (p->radius < 0x800) {
+        gScreenShake = 0;
         removeCurrentTask();
     }
 }
 
 typedef struct {
     u8 pad0[0xAA];
-    u8 unkAA[10];
-    s16 unkB4[10];
-    s16 unkC8[10];
-    s16 unkDC[10];
-    s16 unkF0;
-    s16 unkF2;
+    u8 frames[10];
+    s16 angles[10];
+    s16 waveAngle[10];
+    s16 waveSpeed[10];
+    s16 radius;
+    s16 height;
     s16 unkF4;
-    s16 unkF6;
-    s16 unkF8;
-    s16 unkFA;
-    s16 unkFC;
+    s16 index;
+    s16 flash;
+    s16 swayAngle;
+    s16 swaySpeed;
 } Unk8006F7DC;
 
 void fireWallTask(void);
@@ -444,68 +444,68 @@ s16 createFireWall(s32 a, s32 b, s32 c) {
     }
     t->flags = 3;
     p = (Unk8006F7DC *)t->vals;
-    p->unkF0 = b;
-    p->unkF2 = 0;
+    p->radius = b;
+    p->height = 0;
     p->unkF4 = a;
-    p->unkF6 = c;
-    p->unkFA = randRange(0x1000);
-    p->unkFC = randRange(0x10) - 8;
+    p->index = c;
+    p->swayAngle = randRange(0x1000);
+    p->swaySpeed = randRange(0x10) - 8;
     i = 9;
     do {
-        p->unkAA[i] = randRange(0x10);
-        p->unkB4[i] = i * 160 - 800;
+        p->frames[i] = randRange(0x10);
+        p->angles[i] = i * 160 - 800;
         r = randRange(0x50);
-        v = p->unkB4[i] - 40;
+        v = p->angles[i] - 40;
         r += v;
-        p->unkB4[i] = r;
-        p->unkC8[i] = randRange(0x1000);
-        p->unkDC[i] = randRange(0x200) + 100;
+        p->angles[i] = r;
+        p->waveAngle[i] = randRange(0x1000);
+        p->waveSpeed[i] = randRange(0x200) + 100;
     } while (i--);
     return -1;
 }
 
-extern s16 D_800B6304;
+extern s16 gDebugTextY;
 
 void printDebugText(char *text) {
     if (gDebugView != 0) {
-        drawText(160, D_800B6304, text, 0x400, 0x200, gColorWhite, gColorRed);
-        D_800B6304 += 20;
+        drawText(160, gDebugTextY, text, 0x400, 0x200, gColorWhite, gColorRed);
+        gDebugTextY += 20;
     }
 }
 
 void printDebugNumber(s32 value) {
     if (gDebugView != 0) {
-        drawNumber(160, D_800B6304, value, 0x400, 0x200, gColorWhite, gColorRed);
-        D_800B6304 += 20;
+        drawNumber(160, gDebugTextY, value, 0x400, 0x200, gColorWhite, gColorRed);
+        gDebugTextY += 20;
     }
 }
 
 void func_8006F9E4(void) {
 }
 
-extern s16 D_800B5F44;
+extern s16 gDemoTimer;
 
 void resetDemoTimer(void) {
-    D_800B5F44 = 270;
+    gDemoTimer = 270;
 }
 
-extern char D_80091A48[];
+extern char gTextDieHardTrilogy[];
 extern char D_80091A70[];
 extern u8 D_800B56E0[];
 
 void drawDemoText(void) {
-    if (--D_800B5F44 < 0) {
+    if (--gDemoTimer < 0) {
         nextView();
-        D_800B5F44 = randRange(90) + 60;
+        gDemoTimer = randRange(90) + 60;
     }
     if (gFrameCount & 0x100) {
         gTextOt = 0;
-        drawText(0xA0, 0x78, getText(D_80091A48), 0x600, 0x5E8, D_800B56E0, gColorDarkRed);
+        drawText(0xA0, 0x78, getText(gTextDieHardTrilogy), 0x600, 0x5E8, D_800B56E0, gColorDarkRed);
     } else {
         gTextOt = 0;
-        drawText(0xA0, 0x5A, getText(D_80091A3C), 0x400, 0x200, gColorDarkRed, D_800B56E0);
+        drawText(0xA0, 0x5A, getText(gTextDieHard), 0x400, 0x200, gColorDarkRed, D_800B56E0);
         gTextOt = 0;
-        drawText(0xA0, 0x78, getText(D_80091A5C), 0x600, 0x5E8, D_800B56E0, gColorDarkRed);
+        drawText(0xA0, 0x78, getText(gTextWithAVengeance), 0x600, 0x5E8, D_800B56E0, gColorDarkRed);
     }
     gPadMapped[0] |= gMaskL2;
     if (gFrameCount & 0x10) {

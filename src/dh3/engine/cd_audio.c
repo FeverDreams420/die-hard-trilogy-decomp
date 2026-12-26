@@ -50,7 +50,7 @@ void loadSoundsTask(void) {
             startFileLoad(gLevelPack, gLoadedLevel + 0x13);
             gLoadDoneFunc = unpackLevelTask;
         } else {
-            startFileLoad(D_801C1A34, 0x12);
+            startFileLoad(gAnimFile, 0x12);
             gLoadDoneFunc = animsLoaded;
         }
         gCurTask->func = loadFileTask;
@@ -61,7 +61,7 @@ void loadSoundsTask(void) {
             startFileLoad(gLevelPack, gLoadedLevel + 0x13);
             gLoadDoneFunc = unpackLevelTask;
         } else {
-            startFileLoad(D_801C1A34, 0x12);
+            startFileLoad(gAnimFile, 0x12);
             gLoadDoneFunc = animsLoaded;
         }
         gCurTask->func = loadFileTask;
@@ -75,32 +75,32 @@ typedef struct {
 } Unk8005CF28;
 
 extern s32 D_800BAB80[];
-extern s16 D_800B65CC;
+extern s16 gSoundBank;
 
 void loadLevelTask(void) {
     Unk8005CF28 *p = (Unk8005CF28 *)gCurTask->vals;
     s16 n;
 
     gLoadProgress = 0;
-    D_800B6684 = 0;
+    gMapReady = 0;
     gCdFirstLoad = -1;
     gLevelPack = (void *)align4((s32)gLevelMem);
     gLoadPtr = (s32 *)align4((s32)D_800BAB80);
     gDebugStep = 1;
     p->unk0 = 0;
     p->unkC = 0;
-    if (D_800B65CC == 1 && gStage == 0) {
-        D_800B65CC = (D_800B65CC + (s16)randRange(2) + 1) % 5;
+    if (gSoundBank == 1 && gStage == 0) {
+        gSoundBank = (gSoundBank + (s16)randRange(2) + 1) % 5;
     }
     if (gStageInfo[gStage].unkA != 0) {
-        D_800B65CC = 5;
+        gSoundBank = 5;
     }
-    startFileLoad(gLoadPtr, D_800B65CC + 12);
-    n = (D_800B65CC + (s16)randRange(2) + 1) % 5;
+    startFileLoad(gLoadPtr, gSoundBank + 12);
+    n = (gSoundBank + (s16)randRange(2) + 1) % 5;
     gSoundsLoaded = 0;
     gLoadDoneFunc = loadSoundsTask;
     gCurTask->func = loadFileTask;
-    D_800B65CC = n;
+    gSoundBank = n;
 }
 
 void stopCdAudio(void) {

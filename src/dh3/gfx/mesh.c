@@ -9,8 +9,8 @@
 #include "dh3/gfx/transform.h"
 #include "dh3/ui/text.h"
 
-extern s16 D_800B5D74;
-extern s32 **D_800B6104;
+extern s16 gIsSubway;
+extern s32 **gFarBlocks;
 
 INCLUDE_RODATA("asm/dh3/nonmatchings/gfx/mesh", D_80086C78);
 
@@ -221,7 +221,7 @@ void initFarBlocks(s32 *p) {
     p += 5;
     base = (Unk8003A7D8_Face *)p;
     v = (SVECTOR *)(base + faces);
-    D_800B6104 = (s32 **)(v + verts);
+    gFarBlocks = (s32 **)(v + verts);
     for (i = 0, f = base; i < faces; i++, f++) {
         n = f->v[0];
         f->v[0] = (s32)&v[n];
@@ -247,7 +247,7 @@ void initFarBlocks(s32 *p) {
         if (t == 0) {
             t = 8;
         }
-        if (D_800B5D74 != 0) {
+        if (gIsSubway != 0) {
             t += 4;
         }
         t = (t + 1) / 2;
@@ -258,8 +258,8 @@ void initFarBlocks(s32 *p) {
     }
     k = gMapWidth * gMapDepth;
     while (k--) {
-        if ((s32)D_800B6104[k] != -1) {
-            D_800B6104[k] = (s32 *)&(base)[(s32)D_800B6104[k]];
+        if ((s32)gFarBlocks[k] != -1) {
+            gFarBlocks[k] = (s32 *)&(base)[(s32)gFarBlocks[k]];
         }
     }
     v = (SVECTOR *)(base + faces);
@@ -327,7 +327,7 @@ typedef struct {
 
 typedef struct {
     s32 faces;
-    u8 unk4;
+    u8 hasSpawner;
     u8 pad5[7];
 } Unk8003AD48_Cell;
 
@@ -404,7 +404,7 @@ void initMap(s32 *p) {
         f = gMap.faces;
         k = 63;
         do {
-            cell->unk4 = 0;
+            cell->hasSpawner = 0;
             idx = cell->faces;
             if (idx == -1) {
                 cell->faces = 0;
@@ -429,7 +429,7 @@ void initMap(s32 *p) {
             f->v[3] = (s32)&verts[f->v[3]];
         }
         if ((f->clut & 0x3F) == 7) {
-            s32 d = D_800B5D74;
+            s32 d = gIsSubway;
 
             if (d & 1) {
             turnQuadUpright((SVECTOR **)f);
@@ -444,7 +444,7 @@ void initMap(s32 *p) {
         if (n == 0) {
             n = 8;
         }
-        if (D_800B5D74 != 0) {
+        if (gIsSubway != 0) {
             n += 4;
         }
         n = (n + 1) / 2;

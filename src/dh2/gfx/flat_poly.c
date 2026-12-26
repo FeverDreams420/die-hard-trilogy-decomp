@@ -8,9 +8,9 @@
 #include "dh2/gfx/matrix.h"
 #include "dh2/gfx/transform.h"
 
-s16 D_800B6670 = 0;
+s16 gMaxVertexDist = 0;
 
-s16 D_800B6672 = 0x1000;
+s16 gMinVertexDist = 0x1000;
 
 INCLUDE_SDATA("asm/dh2/nonmatchings/gfx/flat_poly", D_800B6674);
 
@@ -40,17 +40,17 @@ s16 getVertexDist(SVECTOR *v) {
     return vecLength(v);
 }
 
-extern s16 D_800B6670;
-extern s16 D_800B6672;
+extern s16 gMaxVertexDist;
+extern s16 gMinVertexDist;
 
 #define DEPTH_RANGE(vp)                 \
     n = getVertexDist(vp);              \
     if (n != -1) {                      \
-        if (n < D_800B6672) {           \
-            D_800B6672 = n;             \
+        if (n < gMinVertexDist) {           \
+            gMinVertexDist = n;             \
         }                               \
-        if (D_800B6670 < n) {           \
-            D_800B6670 = n;             \
+        if (gMaxVertexDist < n) {           \
+            gMaxVertexDist = n;             \
         }                               \
     }
 
@@ -59,8 +59,8 @@ void shadeFlatMesh(Unk8005D608 *m) {
     s16 n;
 
     if (m != NULL) {
-        D_800B6670 = 0;
-        D_800B6672 = 0x1000;
+        gMaxVertexDist = 0;
+        gMinVertexDist = 0x1000;
         for (p = m->prims; p->unk14 != 0; p++) {
             DEPTH_RANGE(p->v[0]);
             DEPTH_RANGE(p->v[1]);
@@ -68,10 +68,10 @@ void shadeFlatMesh(Unk8005D608 *m) {
             DEPTH_RANGE(p->v[3]);
         }
         for (p = m->prims; p->unk14 != 0; p++) {
-            setVertexBand(p->v[0], D_800B6670, D_800B6672);
-            setVertexBand(p->v[1], D_800B6670, D_800B6672);
-            setVertexBand(p->v[2], D_800B6670, D_800B6672);
-            setVertexBand(p->v[3], D_800B6670, D_800B6672);
+            setVertexBand(p->v[0], gMaxVertexDist, gMinVertexDist);
+            setVertexBand(p->v[1], gMaxVertexDist, gMinVertexDist);
+            setVertexBand(p->v[2], gMaxVertexDist, gMinVertexDist);
+            setVertexBand(p->v[3], gMaxVertexDist, gMinVertexDist);
         }
     }
 }
@@ -99,7 +99,7 @@ extern Unk800B74E8 gGradient[];
 extern Unk801F9888 D_801F9888[];
 extern volatile s16 gDrawStep;
 extern s16 gProjDist;
-extern s16 D_800B7250;
+extern s16 gCrosshairSemi;
 
 void drawFlatMeshGradient(prim, x, y, pos, scale, c0, c1, otz)
     Unk80020030_Prim *prim;
@@ -165,7 +165,7 @@ void drawFlatMeshGradient(prim, x, y, pos, scale, c0, c1, otz)
                     g3->g2 = gGradient[n].g;
                     g3->b2 = gGradient[n].b;
                     SetPolyG3(g3);
-                    SetSemiTrans(g3, D_800B7250);
+                    SetSemiTrans(g3, gCrosshairSemi);
                     AddPrim(gCurOt + (otz >> 3), g3++);
                     gNextPrim = g3;
                 }
@@ -190,7 +190,7 @@ void drawFlatMeshGradient(prim, x, y, pos, scale, c0, c1, otz)
                     g4->g3 = gGradient[n].g;
                     g4->b3 = gGradient[n].b;
                     SetPolyG4(g4);
-                    SetSemiTrans(g4, D_800B7250);
+                    SetSemiTrans(g4, gCrosshairSemi);
                     AddPrim(gCurOt + (otz >> 3), g4++);
                     gNextPrim = g4;
                 }
@@ -203,7 +203,7 @@ void drawFlatMeshGradient(prim, x, y, pos, scale, c0, c1, otz)
         mode++;
         gNextPrim = mode;
         PopMatrix();
-        D_800B7250 = 1;
+        gCrosshairSemi = 1;
     }
 }
 
