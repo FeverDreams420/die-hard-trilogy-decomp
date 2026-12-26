@@ -361,10 +361,10 @@ s16 func_8001EECC(s16 id, Unk8001EECC *p, s16 i) {
     return 0;
 }
 
-// NON_MATCHING: scheduling: the in-cell offset is computed before the map index, and the probe-loop branch takes its delay slot from the join, 9 lines
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_8001F1DC);
-#else
+typedef struct {
+    u8 cells[256];
+} MapBlock;
+
 typedef struct {
     u8 pad0[8];
     s16 type;
@@ -388,30 +388,32 @@ void func_8001F1DC(Unk8001F1DC *p) {
     s16 i;
     VECTOR unused;
     u8 c;
+    s32 x;
+    s32 z;
 
     if (D_800B5D74 != 0) {
         n = 1;
         do {
             hit = 0;
-            i = 3;
+            i = 4;
             p->pos.vx = p->world.vx >> 5;
             p->pos.vy = p->world.vy >> 5;
             p->pos.vz = p->world.vz >> 5;
-            do {
+            while (i-- != 0 && hit == 0) {
                 D_800B6594.vx = m->pts[i].vx;
                 D_800B6594.vy = m->pts[i].vy;
                 D_800B6594.vz = m->pts[i].vz;
                 func_80028310(&p->rot, &D_800B6594, &p->pos, &p->probe[i]);
-                c = *(D_800B608C + D_800B62C4[((p->probe[i].vx >> 12) & 0x3F) + ((p->probe[i].vz >> 6) & 0x1FC0)].unk6 * 256
-                               + (((p->probe[i].vx & 0xFFF) >> 8) + ((p->probe[i].vz & 0xFFF) >> 8) * 16));
+                x = (p->probe[i].vx & 0xFFF) >> 8;
+                z = (p->probe[i].vz & 0xFFF) >> 8;
+                c = ((MapBlock *)D_800B608C)[D_800B62C4[((p->probe[i].vx >> 12) & 0x3F) + ((p->probe[i].vz >> 6) & 0x1FC0)].unk6].cells[x + (z << 4)];
                 if (c != 0) {
                     hit = func_8001EECC(c - 1, (Unk8001EECC *)p, i);
                 }
-            } while (i-- != 0 && hit == 0);
+            }
         } while (hit != 0 && n++ < 8);
     }
 }
-#endif
 
 extern long SetRCnt(unsigned long spec, unsigned short target, long mode);
 extern long StartRCnt(unsigned long spec);
