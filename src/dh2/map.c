@@ -8,6 +8,7 @@
 #include "dh2/dh2.h"
 #include "dh2/frame.h"
 #include "dh2/map.h"
+#include "dh2/texture.h"
 #include "dh2/psyq.h"
 #include "dh2/vec.h"
 #include "dh2/game_types.h"
@@ -149,23 +150,23 @@ extern s16 gVblankEventOpen;
 extern s16 gJointsReady;
 extern s16 gScoreScreenOn;
 extern u16 gSoundsLoaded;
-extern s16 D_800B6C68;
-extern s16 D_800B7030;
+extern s16 gUnusedGameInit0;
+extern s16 gUnusedGameInit1;
 extern SaveData *gSaveData;
 extern Options *gOptions;
 extern s16 gQuitRequested;
 extern s32 gPlayTime;
 extern s32 gScore;
 extern s32 gPendingScore;
-extern u8 D_800B71D0;
+extern u8 gUnusedGameInit2;
 extern s16 gEndReason;
-extern s16 D_800B6AD8;
+extern s16 gTitleShowCount;
 extern s16 gCdAudioState;
 extern s16 gCrosshairSemi;
 extern s16 gCardListPending;
 extern s16 gLevel;
-extern s16 D_800B73A0;
-extern s16 D_800B67DE;
+extern s16 gGameNumber;
+extern s16 gUnusedGameInit3;
 extern s16 gDispOffsetY;
 extern s16 gButtonMap;
 
@@ -180,8 +181,8 @@ void initGameTask(void) {
     gJointsReady = 0;
     gScoreScreenOn = 0;
     gSoundsLoaded = 0;
-    D_800B6C68 = 0;
-    D_800B7030 = 0;
+    gUnusedGameInit0 = 0;
+    gUnusedGameInit1 = 0;
     gSaveData = (SaveData *)0x80011000;
     copyToPlayerSave();
     gOptions = (Options *)&gSaveData->maps[gSaveData->currentPlayer][0x2B0];
@@ -192,11 +193,11 @@ void initGameTask(void) {
     gPlayTime = 0;
     gScore = 0;
     gPendingScore = 0;
-    D_800B71D0 = 0;
+    gUnusedGameInit2 = 0;
     buildDepthClutTable();
     SetGraphDebug(0);
     gEndReason = 0;
-    D_800B6AD8 = 0;
+    gTitleShowCount = 0;
     gCdAudioState = 2;
     gCrosshairSemi = 1;
     gDeadTaskFunc = (void (*)(void))-1;
@@ -204,8 +205,8 @@ void initGameTask(void) {
     gCardListPending = -1;
     gLoadedLevel = gLevel;
     gButtonMap = gSaveData->maps[gSaveData->currentPlayer][0xF];
-    D_800B73A0 = 2;
-    D_800B67DE = 0;
+    gGameNumber = 2;
+    gUnusedGameInit3 = 0;
     gDispOffsetY = 0;
     if (gCurTask->func == gDeadTaskFunc) {
         TRAP();
@@ -342,15 +343,15 @@ typedef void (*MapObjFunc)(MapObj *o);
 
 extern RingCell gViewCells[];
 extern s16 gViewRowStart[][32];
-extern s16 D_8009357C[];
-extern s16 D_800897F4[];
+extern s16 gLevelIsDark[];
+extern s16 gLevelRingCounts[];
 extern u16 gViewRingAngles[];
 extern MapObjFunc gNearDrawFuncs[];
 extern MapObjFunc gFarDrawFuncs[];
-extern MapObjFunc D_80093CF4[];
-extern s32 D_800B6FC8;
-extern s32 func_80080004(void);
-extern void func_80080014(s32 sp);
+extern MapObjFunc gTopDownNearDrawFuncs[];
+extern s32 gMapSavedSp;
+extern s32 GetSp(void);
+extern void SetSp(s32 sp);
 
 #define DRAW_CELL(cx, cz, tbl)                                    \
     if ((cx) < gMap.w && (cz) < gMap.h) {             \
@@ -383,20 +384,20 @@ void drawMap(void) {
     if (gNextRawFT4 - gRawFT4Start > 0x14EFF) {
         return;
     }
-    D_800B6FC8 = func_80080004();
-    func_80080014(0x1F800350);
+    gMapSavedSp = GetSp();
+    SetSp(0x1F800350);
     SetFogNear(0x7D00, 0x100);
     if (gLoadedLevel == 7) {
         rings = 31;
         near = gNearDrawFuncs;
         far = gFarDrawFuncs;
-    } else if (D_8009357C[gLoadedLevel] != 0) {
-        rings = D_800897F4[gLoadedLevel];
+    } else if (gLevelIsDark[gLoadedLevel] != 0) {
+        rings = gLevelRingCounts[gLoadedLevel];
         near = gNearDrawFuncs;
         far = gFarDrawFuncs;
     } else {
         rings = 25;
-        near = D_80093CF4;
+        near = gTopDownNearDrawFuncs;
         far = gTopDownDrawFuncs;
     }
     SetRotMatrix(&gViewMatrix);
@@ -418,7 +419,7 @@ void drawMap(void) {
     }
     while (gViewCells[k].ang <= hi) {
         if (gNextRawFT4 - gRawFT4Start > 0x14EFF) {
-            func_80080014(D_800B6FC8);
+            SetSp(gMapSavedSp);
             return;
         }
         cx = x + gViewCells[k].dx;
@@ -439,7 +440,7 @@ void drawMap(void) {
     }
     while (gViewCells[k].ang <= hi) {
         if (gNextRawFT4 - gRawFT4Start > 0x14EFF) {
-            func_80080014(D_800B6FC8);
+            SetSp(gMapSavedSp);
             return;
         }
         cx = x + gViewCells[k].dx;
@@ -461,7 +462,7 @@ void drawMap(void) {
         }
         while (gViewCells[k].ang <= hi) {
             if (gNextRawFT4 - gRawFT4Start > 0x14EFF) {
-                func_80080014(D_800B6FC8);
+                SetSp(gMapSavedSp);
                 return;
             }
             cx = x + gViewCells[k].dx;
@@ -469,7 +470,7 @@ void drawMap(void) {
             DRAW_CELL(cx, cz, far);
         }
     }
-    func_80080014(D_800B6FC8);
+    SetSp(gMapSavedSp);
 }
 
 void drawMapTopDown(void) {
@@ -914,9 +915,9 @@ void initPathFollow(PathFollow *p, SVECTOR *d) {
     s16 i;
     SVECTOR v = {0, 0, 256};
 
-    if (p->unk13A == 0) {
+    if (p->started == 0) {
         p->idx = 0;
-        p->unk13A = -1;
+        p->started = -1;
         gCameraPaths[p->mesh].pos = 0;
         evalPath(&gCameraPaths[p->mesh], 0, 1, (SVECTOR *)p, &p->ang);
         p->x += d->vx;
@@ -1002,12 +1003,11 @@ extern u8 gColorRed[];
 extern u8 gColorWhite[];
 
 extern WeaponSlot gWeaponSlots[2];
-extern WeaponSlot D_801F7818;
 extern s16 gCurWeapon;
 extern s16 gFireMode;
 extern s16 gGunShotHeld;
 extern s16 gAutoZoom;
-extern s16 D_800B6F98;
+extern s16 gRouteWaitPath;
 extern u8 gScriptFlags[];
 extern s16 gAimScale;
 extern s16 gAimStep;
@@ -1051,7 +1051,7 @@ void runCameraOp(Camera *p) {
             break;
         case 58:
             if (arg == 2) {
-                s = &D_801F7818;
+                s = &gWeaponSlots[1];
             } else {
                 gCurWeapon = arg;
                 s = &gWeaponSlots[0];
@@ -1059,15 +1059,15 @@ void runCameraOp(Camera *p) {
             s->nextFireMode = gFireMode;
             s->nextWeapon = arg;
             s->reloading = -1;
-            s->hudX[12] = 0;
-            s->hudX[10] = 0;
+            s->owned = 0;
+            s->slideTime = 0;
             v = 1;
-            s->hudX[11] = v;
+            s->slideState = v;
             break;
         case 59:
             gWeaponSlots[0].nextFireMode = arg;
-            gWeaponSlots[0].hudX[11] = 1;
-            gWeaponSlots[0].hudX[10] = 0;
+            gWeaponSlots[0].slideState = 1;
+            gWeaponSlots[0].slideTime = 0;
             gWeaponSlots[0].nextWeapon = gCurWeapon;
             gFireMode = arg;
             p->step++;
@@ -1094,7 +1094,7 @@ void runCameraOp(Camera *p) {
             p->startPercent = v * 10;
             break;
         case 55:
-            D_800B6F98 = arg;
+            gRouteWaitPath = arg;
             p->step++;
             more = -1;
             continue;
@@ -1344,14 +1344,14 @@ void cameraJog(void) {
     bobCameraPos(buf);
 }
 
-extern s16 D_800B6E94[];
+extern s16 gCameraRotZ[];
 
 void cameraFall(void) {
     Camera *p = (Camera *)gCurTask->vals;
 
     p->dropHeight += p->dropSpeed;
     p->dropSpeed -= gFrameStep * 4;
-    D_800B6E94[0] += p->roll;
+    gCameraRotZ[0] += p->roll;
     p->roll += p->rollSpeed;
     if ((s16)p->dropHeight <= 0x80) {
         p->dropHeight = 0x80;
@@ -1444,7 +1444,7 @@ void cameraTask(void) {
 void initPathFollow(PathFollow *, SVECTOR *);
 void cameraTask(void);
 
-extern s16 D_800B6F98;
+extern s16 gRouteWaitPath;
 
 void cameraInitTask(void) {
     Camera *p = (Camera *)gCurTask->vals;
@@ -1464,11 +1464,11 @@ void cameraInitTask(void) {
     gCameraPathId = 0;
     p->pathPos = 0;
     p->waitSpeed = 100;
-    p->cam.unk13A = 0;
+    p->cam.started = 0;
     p->cam.t = 0;
     p->startPercent = 0;
     p->demoTime = 0;
-    D_800B6F98 = 0;
+    gRouteWaitPath = 0;
     runCameraOp(p);
     p->cam.mesh = gCameraPathId;
     gCameraLean.vx = gZeroVec.x;
@@ -1579,7 +1579,7 @@ extern s16 gFogG;
 extern s16 gFogB;
 extern volatile s16 gShownDispBuffer;
 extern volatile s16 gWantedDispBuffer;
-extern s16 D_800B6F10;
+extern s16 gUnusedDispSwap;
 extern s32 gScreenShake;
 
 void initDrawEnvs(void) {
@@ -1618,7 +1618,7 @@ void initDrawEnvs(void) {
     gDrawStep = 1;
     gWantedDispBuffer = 0;
     gShownDispBuffer = 0;
-    D_800B6F10 = 0;
+    gUnusedDispSwap = 0;
     gScreenShake = 0;
 }
 
@@ -1640,7 +1640,6 @@ typedef struct {
     u32 code[2];
 } DR_OFFSET;
 
-extern u16 D_8015EB9E;
 extern TILE gClearTile;
 
 void drawGunFlash(void) {
@@ -1660,7 +1659,7 @@ void drawGunFlash(void) {
     tp.x0 = 0;
     tp.x1 = 0;
     tp.x2 = 0;
-    tp.tpage = D_8015EB9E;
+    tp.tpage = gTexInfo[0].tpage1;
     DrawPrim(&tp);
     DrawPrim(&area);
     DrawPrim(&ofs);
@@ -1669,12 +1668,12 @@ void drawGunFlash(void) {
     DrawPrim(&gClearTile);
 }
 
-extern s16 D_800B70B8;
+extern s16 gGunRequest;
 extern u8 *gPadBuffer0;
 extern u8 *gPadBuffer1;
 
 void initPads(void) {
-    if (D_800B70B8 == 1) {
+    if (gGunRequest == 1) {
         if (gPadTypes == 4) {
             if (gGunStarted != 0) {
                 SelectGun(0, 0);
@@ -1690,29 +1689,29 @@ void initPads(void) {
             StartPAD();
             StartGun();
             SelectGun(0, 1);
-            D_800B70B8 = 0;
+            gGunRequest = 0;
             if (gHealth >= 6) {
                 gHealth = 5;
             }
         } else {
-            D_800B70B8 = 0;
+            gGunRequest = 0;
         }
-    } else if (D_800B70B8 == 2) {
+    } else if (gGunRequest == 2) {
         if (gGunStarted != 0) {
             SelectGun(0, 0);
             SelectGun(1, 0);
         }
         StopGun();
         StopCARD();
-        D_800B70B8 = 0;
+        gGunRequest = 0;
     }
 }
 
-extern s16 D_800B7058;
-extern s16 D_800B6F08;
+extern s16 gUnusedFrame0;
+extern s16 gUnusedFrame1;
 extern s32 gDebugFont3;
-extern s16 D_800B7078;
-extern s16 D_800B7380;
+extern s16 gUnusedFrame2;
+extern s16 gUnusedFrame3;
 extern s16 gGunActive;
 extern s16 gGunRead;
 extern s16 gDrawClipX;
@@ -1720,7 +1719,7 @@ extern s16 gDrawView;
 extern u16 gFrameIndex;
 extern u32 *gCurOt2;
 extern s32 gLastFrameCount;
-extern s32 D_800B63C0;
+extern s32 gPrevFrameStep;
 extern void FntFlush(s32 id);
 void latchPadEvents(void);
 
@@ -1732,13 +1731,13 @@ void flipFrame(void) {
     s32 id;
 
     initPads();
-    D_800B7058 = 100;
-    D_800B6F08 = 120;
+    gUnusedFrame0 = 100;
+    gUnusedFrame1 = 120;
     if (gDebugView != 0) {
         FntFlush(gDebugFont3);
     }
-    D_800B7078 = 1;
-    D_800B7380 = 0x20;
+    gUnusedFrame2 = 1;
+    gUnusedFrame3 = 0x20;
     latchPadEvents();
     next = gDrawSteps[gDrawStep].dispBuffer;
     gDrawStep += 1;
@@ -1785,7 +1784,7 @@ void flipFrame(void) {
     gPrimStart = gNextPrim = gFrameBuffers[id].prim;
     ClearOTagR(gCurOt, 0x400);
     ClearOTagR(gCurOt2, 5);
-    D_800B63C0 = gFrameStep;
+    gPrevFrameStep = gFrameStep;
     gFrameStep = gFrameCount - gLastFrameCount;
     gLastFrameCount = gFrameCount;
     if (gFrameStep > 8) {
@@ -1798,12 +1797,12 @@ void flipFrame(void) {
 
 extern volatile s32 gPad2PressedMapped;
 extern u16 gMaskSelect;
-extern s16 D_800B6390;
-extern s16 D_800B72F8;
-extern s16 D_800B63A6;
+extern s16 gUnusedGame0;
+extern s16 gUnusedGame1;
+extern s16 gSelectPressed;
 extern s16 gScreenWobble[];
 extern s16 gScreenWobbleSpeed[];
-extern u8 D_801F9A57;
+extern u8 gStageWonFlag;
 extern u8 gProgressPercent;
 void updateWobble(s16 *angle, s16 *speed);
 void startLoseMovie(void);
@@ -1828,14 +1827,14 @@ void gameTask(void) {
         gEndReason = 0;
     }
     gTaskArgs[0] = 100;
-    D_800B6390 = 12;
-    D_800B72F8 = 0;
-    D_800B63A6 = *(volatile s32 *)gPadPressedMapped & gMaskSelect;
+    gUnusedGame0 = 12;
+    gUnusedGame1 = 0;
+    gSelectPressed = *(volatile s32 *)gPadPressedMapped & gMaskSelect;
     DrawSync(0);
     flipFrame();
     updateVoices();
     updateWobble(gScreenWobble, gScreenWobbleSpeed);
-    flag = &D_801F9A57;
+    flag = &gStageWonFlag;
     if (*flag) {
         *flag = 0;
         if (gLoadedLevel == 7) {
@@ -1906,4 +1905,4 @@ CreditLine gCreditsPage2[] = {
     { "", 0xFF, 0xFF, 0xFF, 0, 255, 0, 0, 0, 0x640, 0x3E8 },
 };
 INCLUDE_DATA("asm/dh2/nonmatchings/map", gViewRingAngles);
-INCLUDE_DATA("asm/dh2/nonmatchings/map", D_800897F4);
+INCLUDE_DATA("asm/dh2/nonmatchings/map", gLevelRingCounts);

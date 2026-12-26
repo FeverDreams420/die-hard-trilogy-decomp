@@ -731,9 +731,9 @@ void wipeInitTask(void) {
     }
 }
 
-extern s32 D_800973AC[];
-extern s32 D_800973CC[];
-extern u8 D_800934BC[];
+extern s32 gLevelEnemyCounts[];
+extern s32 gLevelInnocentCounts[];
+extern u8 gDrawStepsResults[];
 extern void closeVblankEvent(void);
 extern s16 gCurLevel;
 extern volatile s16 gDrawStep;
@@ -762,7 +762,7 @@ void resultsInitTask(void) {
     initVoices();
     gDebugStep = 4;
     gDrawStep = 0;
-    gDrawSteps = D_800934BC;
+    gDrawSteps = gDrawStepsResults;
     DrawSync(0);
     VSync(0);
     resetSpotlight();
@@ -795,7 +795,7 @@ void resultsInitTask(void) {
         if (gEndReason == 4) {
             d->killPercent = gEnemiesKilled * 100 / gEnemyTotal;
         } else {
-            d->killPercent = gEnemiesKilled * 100 / D_800973AC[gCurLevel];
+            d->killPercent = gEnemiesKilled * 100 / gLevelEnemyCounts[gCurLevel];
             if (d->killPercent >= 96) {
                 d->killPercent = 95;
             }
@@ -815,8 +815,8 @@ void resultsInitTask(void) {
     if (gInnocentTotal != 0) {
         if (gEndReason == 4) {
             d->innocentPercent = gInnocentsKilled * 100 / gInnocentTotal;
-        } else if (D_800973CC[gCurLevel] != 0) {
-            d->innocentPercent = 100 - gInnocentsKilled * 100 / D_800973CC[gCurLevel];
+        } else if (gLevelInnocentCounts[gCurLevel] != 0) {
+            d->innocentPercent = 100 - gInnocentsKilled * 100 / gLevelInnocentCounts[gCurLevel];
             if (d->innocentPercent >= 96) {
                 d->innocentPercent = 95;
             }
@@ -1025,6 +1025,6 @@ void createSmokePuff(SVECTOR *pos) {
     }
 }
 
-INCLUDE_DATA("asm/dh2/nonmatchings/ui/results", D_800973AC);
+INCLUDE_DATA("asm/dh2/nonmatchings/ui/results", gLevelEnemyCounts);
 
-INCLUDE_DATA("asm/dh2/nonmatchings/ui/results", D_800973CC);
+INCLUDE_DATA("asm/dh2/nonmatchings/ui/results", gLevelInnocentCounts);

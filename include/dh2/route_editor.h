@@ -10,7 +10,7 @@ typedef struct {
     s16 column;
     s16 menuRow;
     s16 routeRow;
-    s16 unk8;
+    s16 menuTop;
     s16 scroll;
     s16 route;
     s16 menuPage;

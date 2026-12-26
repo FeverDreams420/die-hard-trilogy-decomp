@@ -74,7 +74,7 @@ typedef struct {
     s16 time;
 } LevelLoader;
 
-extern s32 D_800BAB80[];
+extern s32 gLevelLoadBuf[];
 extern s16 gSoundBank;
 
 void loadLevelTask(void) {
@@ -85,14 +85,14 @@ void loadLevelTask(void) {
     gMapReady = 0;
     gCdFirstLoad = -1;
     gLevelPack = (void *)align4((s32)gLevelMem);
-    gLoadPtr = (s32 *)align4((s32)D_800BAB80);
+    gLoadPtr = (s32 *)align4((s32)gLevelLoadBuf);
     gDebugStep = 1;
     p->started = 0;
     p->time = 0;
     if (gSoundBank == 1 && gStage == 0) {
         gSoundBank = (gSoundBank + (s16)randRange(2) + 1) % 5;
     }
-    if (gStageInfo[gStage].unkA != 0) {
+    if (gStageInfo[gStage].enclosed != 0) {
         gSoundBank = 5;
     }
     startFileLoad(gLoadPtr, gSoundBank + 12);
@@ -148,16 +148,9 @@ s32 playCdTrack(s16 track) {
     return -1;
 }
 
-typedef struct {
-    s16 v;
-    u8 pad2[10];
-} StageSoundBank;
-
-extern StageSoundBank D_800936CA[];
-
 void playLevelMusic(void) {
     initCdAudio();
-    playCdTrack(D_800936CA[gStage].v + 8);
+    playCdTrack(gStageInfo[gStage].cdTrack + 8);
     setCdMixVolume(0x3FF);
 }
 

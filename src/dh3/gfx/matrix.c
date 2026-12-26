@@ -126,18 +126,18 @@ MATRIX *rotMatrixXYZ(SVECTOR *r, MATRIX *m) {
 }
 
 typedef struct {
-    s16 unk0;
-    s16 unk2;
-    s16 unk4;
-    s16 unk6;
+    s16 vx;
+    s16 vy;
+    s16 vz;
+    s16 pad;
 } SinkEntry;
 
 typedef struct {
     SinkEntry *ent;
 } SinkState;
 
-extern SinkState D_800B853C;
-extern s32 D_800B8528;
+extern SinkState gMapVerts;
+extern s32 gMapVertCount;
 
 void sinkCityTask(void) {
     u16 *tbl = (u16 *)gCurTask->vals;
@@ -147,13 +147,13 @@ void sinkCityTask(void) {
 
     i = 0x7F;
     do {
-        e = &D_800B853C.ent[tbl[i]];
-        if (e->unk2 > 0x200) {
-            e->unk2 -= 2;
+        e = &gMapVerts.ent[tbl[i]];
+        if (e->vy > 0x200) {
+            e->vy -= 2;
         }
     } while (i--);
     n = randRange(0x80);
-    tbl[n] = randRange(D_800B8528);
+    tbl[n] = randRange(gMapVertCount);
 }
 
 void sinkCityTask(void);
@@ -163,7 +163,7 @@ void sinkCityInitTask(void) {
     s16 i = 0x7F;
 
     do {
-        d[i] = randRange(D_800B8528);
+        d[i] = randRange(gMapVertCount);
     } while (i--);
     gCurTask->func = sinkCityTask;
 }

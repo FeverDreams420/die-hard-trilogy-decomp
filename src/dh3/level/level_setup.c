@@ -299,7 +299,7 @@ void mapLoaded(void) {
 
 extern s16 gMapDepth;
 extern s16 gMapWidth;
-extern s32 *D_800B65E4;
+extern s32 *gMapFileBuf;
 
 void loadFarBlocksTask(void);
 
@@ -346,7 +346,7 @@ void unpackLevelTask(void) {
         gLoadProgress = 75;
         startFileLoad(gLoadPtr, gLoadedLevel + 0x20);
         gLoadDoneFunc = mapLoaded;
-        D_800B65E4 = gLoadPtr;
+        gMapFileBuf = gLoadPtr;
         gCurTask->func = loadFileTask;
         return;
     }
@@ -396,7 +396,7 @@ void initLevel(s16 level) {
     initTexInfo();
     gNextDrawSteps = gDrawStepsNormal;
     if (level == 12) {
-        gBombIndex = gBombCount = gStageInfo[gStage].unk2 + 1;
+        gBombIndex = gBombCount = gStageInfo[gStage].section + 1;
     } else {
         gBombIndex = gBombCount = 1;
     }
@@ -428,7 +428,7 @@ void initLevel(s16 level) {
     gStageOver = 0;
 }
 
-extern s16 D_800B635C;
+extern s16 gUnusedCircleCamera;
 
 void circleCameraTask(void) {
     Camera *p = (Camera *)gCurTask->vals;
@@ -438,7 +438,7 @@ void circleCameraTask(void) {
 
     transformPoint32(&p->rot1C, &vel, &src->pos, &gCameraPos);
     lookAtAngles32(&src->pos, &gCameraPos, &gCameraRot);
-    D_800B635C = -1;
+    gUnusedCircleCamera = -1;
     p->rot1C.vy += gFrameStep * 4;
     updateViewMatrix();
     drawMapTask();
@@ -475,7 +475,7 @@ void nextBomb(void) {
     }
     n = ++gBombIndex;
     gTimeWarned = 0;
-    if (D_801984F4[n].unk0 != 0) {
+    if (gBombPoints[n].vy != 0) {
         resetBombTimer();
         resumeBombTimer();
         createEnemyCar(0, 0, 0, gBombPoints[gBombIndex].vx);
@@ -493,7 +493,7 @@ void nextBomb(void) {
             gSoundReq.volume = 0x3FFF;
             gSoundReq.pitch = 0x400;
             gSoundReq.sound = 0x2A;
-            gSoundReq.unk16 = 0x400;
+            gSoundReq.pitchParam = 0x400;
             playSound(&gSoundReq, (s32)voiceFadeOut);
             playSound(&gSoundReq, (s32)voiceFadeOut);
             gSoundReq.pan = 0x1000;
@@ -501,7 +501,7 @@ void nextBomb(void) {
             gSoundReq.pitchExtra = 10;
             gSoundReq.pitch = 0x400;
             gSoundReq.sound = 0x2A;
-            gSoundReq.unk16 = 0x400;
+            gSoundReq.pitchParam = 0x400;
             playSound(&gSoundReq, (s32)voiceFadeOut);
             playSound(&gSoundReq, (s32)voiceFadeOut);
         }
@@ -631,11 +631,11 @@ s16 createFireWalls(void) {
     return r;
 }
 
-extern u16 D_800B5888[];
+extern u16 gFlashTexs[];
 extern SVECTOR gZeroVec;
 extern void *gNextPrim;
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/level/level_setup", D_800B5888);
+INCLUDE_SDATA("asm/dh3/nonmatchings/level/level_setup", gFlashTexs);
 
 void bombFlashTask(void) {
     BombFlash *p = (BombFlash *)gCurTask->vals;
@@ -688,7 +688,7 @@ void bombFlashTask(void) {
             prim->y3 = scr.vy;
             prim->x2 = scr.vx - d + (p->wobble[(i & 7) + 6] >> 3);
             prim->y2 = scr.vy;
-            tex = (TexInfo *)(D_800B5888[i % 3] + (u8 *)gTexInfo);
+            tex = (TexInfo *)(gFlashTexs[i % 3] + (u8 *)gTexInfo);
             *(u32 *)&prim->u0 = ((u32 *)tex)[0];
             *(u32 *)&prim->u1 = ((u32 *)tex)[4];
             *(u16 *)&prim->u2 = ((u16 *)tex)[4];
@@ -770,9 +770,9 @@ void placePlayer(void) {
         placeOnPath(p);
     } else {
         if (gIsSubway != 0) {
-            p->posFx.vx = gSubwayStarts[(s16)gStageInfo[gStage].unk2].vx << 5;
-            p->posFx.vy = gSubwayStarts[(s16)gStageInfo[gStage].unk2].vy << 5;
-            p->posFx.vz = gSubwayStarts[(s16)gStageInfo[gStage].unk2].vz << 5;
+            p->posFx.vx = gSubwayStarts[(s16)gStageInfo[gStage].section].vx << 5;
+            p->posFx.vy = gSubwayStarts[(s16)gStageInfo[gStage].section].vy << 5;
+            p->posFx.vz = gSubwayStarts[(s16)gStageInfo[gStage].section].vz << 5;
             gPlayerCarType = 2;
             gPlayerCar->rot.vy = 0x800;
             getModelSize(0x16, &p->size.vx);

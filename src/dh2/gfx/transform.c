@@ -526,10 +526,10 @@ typedef struct {
     s16 row;
 } TextureLoader;
 
-extern RECT D_800B6230;
-extern s16 D_8009357C[];
-extern s16 D_800935AC[];
-extern s16 D_800935BC[];
+extern RECT gClutRowRect;
+extern s16 gLevelIsDark[];
+extern s16 gDepthFades[];
+extern s16 gDepthFadesDark[];
 extern unsigned short gTempPalette[];
 extern s16 gTexPageCount;
 void tintPalette(unsigned short *src, s16 t, u8 r, u8 g, u8 b, s16 flag);
@@ -538,8 +538,8 @@ void loadTexturesTask(void) {
     TextureLoader *d = (TextureLoader *)gCurTask->vals;
     s16 unused[10] = {32, 33, 34, 35, 40, 41, 32, 42, 52};
     void *rows = getPackEntry(gLevelPack, 7);
-    RECT r = D_800B6230;
-    s16 *fade = D_800935AC;
+    RECT r = gClutRowRect;
+    s16 *fade = gDepthFades;
     s16 x0 = 0x300;
     s16 y0 = 0x100;
     s16 i;
@@ -550,8 +550,8 @@ void loadTexturesTask(void) {
     s16 t;
     unsigned short *data;
 
-    if (D_8009357C[gLoadedLevel] != 0) {
-        fade = D_800935BC;
+    if (gLevelIsDark[gLoadedLevel] != 0) {
+        fade = gDepthFadesDark;
     }
     DrawSync(0);
     if (d->row < getPackEntrySize(gLevelPack, 6) >> 5) {
@@ -652,7 +652,7 @@ void initTexInfo(void) {
     }
 }
 
-extern s16 D_80093594[];
+extern s16 gLevelTexColumns[];
 extern s16 gTexPageCount;
 extern void *getPackEntry(void *data, s16 i);
 extern u32 getPackEntrySize(void *data, s16 i);
@@ -702,7 +702,7 @@ void startTextureLoad(void) {
             py = 0;
         }
         for (j = 0; j < 0x40; j++) {
-            x = x0 + 0x10 + D_80093594[gLoadedLevel] * 16;
+            x = x0 + 0x10 + gLevelTexColumns[gLoadedLevel] * 16;
             y = y0 + src[k];
             if (y >= 0x200) {
                 d = y0 - 0x200;

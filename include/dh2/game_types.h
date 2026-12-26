@@ -74,7 +74,7 @@ typedef struct {
     s16 pad132;
     u32 t;
     s16 mesh;
-    s16 unk13A;
+    s16 started;
 } PathFollow;
 
 typedef struct {
@@ -169,7 +169,7 @@ typedef struct {
     u32 time;
     s32 blend;
     u8 flags;
-    u8 unk15;
+    u8 altSkin;
     s16 blendState;
     s16 nextFrame;
     s16 blendStep;
@@ -222,7 +222,7 @@ typedef struct {
     s16 unk48;
     s16 unk4A;
     u8 pad4C[2];
-    s16 unk4E;
+    s16 sway;
     s16 unk50;
     s16 unk52;
     u8 pad54[2];
@@ -288,7 +288,7 @@ typedef struct {
     u8 callDepth;
     u8 visibility;
     u8 keepOffscreen;
-    u8 unk281;
+    u8 vehicleKind;
     u8 faceCamera;
     u8 unk283;
     u8 unk284;
@@ -318,7 +318,12 @@ typedef struct {
     s16 alpha;
     s16 clipY;
     u16 ammo;
-    s16 hudX[13];
+    s16 hudX;
+    s16 hudY;
+    s16 padC[8];
+    s16 slideTime;
+    s16 slideState;
+    s16 owned;
     s16 reloading;
     s16 weapon;
     s16 fireTimer;
@@ -406,11 +411,11 @@ typedef struct {
     u8 *sprites[2];
     s16 unk18;
     void *page;
-    s16 unk20[7];
-    s16 unk2E[7];
+    s16 flash[7];
+    s16 itemColor[7];
     s16 selected;
     s16 open;
-    s16 unk40;
+    s16 openAngle;
     s16 holdTimer;
     s16 unk44;
     u8 pad46[4];

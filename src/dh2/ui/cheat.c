@@ -7,7 +7,7 @@ extern u8 gCheatKeys[];
 
 u8 gCheatKeyPos = 0;
 
-void func_8006AF40(void) {
+void cheatAltHeads(void) {
     gOptions->altHeads = gOptions->altHeads == 0;
 }
 
@@ -15,15 +15,15 @@ void cheatDebugMode(void) {
     gOptions->debugMode ^= 1;
 }
 
-void func_8006AF80(void) {
+void cheatInfiniteHealth(void) {
     gOptions->infiniteHealth ^= 1;
 }
 
-void func_8006AFA0(void) {
+void cheatRandomSizes(void) {
     gOptions->randomSizes = gOptions->randomSizes == 0;
 }
 
-void func_8006AFC0(void) {
+void cheatAltBodies(void) {
     gOptions->altBodies = gOptions->altBodies == 0;
 }
 

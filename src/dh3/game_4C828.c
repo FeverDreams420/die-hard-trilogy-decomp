@@ -210,7 +210,7 @@ typedef struct {
     u8 pad4[0xC];
 } SwapPoint;
 
-extern SwapPoint D_801FA450[];
+extern VECTOR gSwapPoints[];
 
 void swappedCarTask(void);
 
@@ -232,7 +232,7 @@ void swapOutTask(void) {
     p->progress = stepTowards(p->progress, 0x1000, (s16)lerp12(0, 60, p->progress) * gFrameStep);
     if (p->progress == 0x1000) {
         if (id != 0xFF) {
-            D_801FA450[id].unk0 = 0;
+            gSwapPoints[id].vz = 0;
         }
         gTaskPtrs1[3]->func = gTaskPtrs1[3]->saved;
         gPlayerCar->posFx.vx = gPlayerCar->pos.vx << 5;
@@ -586,7 +586,7 @@ void clearBombPoints(void) {
     s16 i = 0xB;
 
     do {
-        D_801984F4[i].unk0 = 0;
+        gBombPoints[i].vy = 0;
     } while (i--);
 }
 
@@ -616,7 +616,7 @@ typedef struct {
 
 extern MapZone gMapZones1[];
 extern MapZone gMapZones2[];
-extern s16 D_800B6414;
+extern s16 gSpawnerError;
 extern s16 gStageClearPlayed;
 extern s16 gMapZone1Count;
 extern s16 gMapZone2Count;
@@ -653,7 +653,7 @@ void initSpawners(void) {
     s32 idx;
     SpawnerCell *c;
 
-    D_800B6414 = 0;
+    gSpawnerError = 0;
     gStageClearPlayed = 0;
     if (gTaskPtrs1[12] != NULL) {
         obj = (Spawners *)gTaskPtrs1[12]->vals;
@@ -815,7 +815,7 @@ void initSpawners(void) {
             } else if (type >= 3000 && type < 3900) {
                 type -= 3000;
                 if (type / 10 > 32) {
-                    D_800B6414 = -1;
+                    gSpawnerError = -1;
                     continue;
                 }
                 if (type % 10 == 0) {

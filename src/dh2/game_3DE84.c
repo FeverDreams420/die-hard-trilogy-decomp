@@ -480,10 +480,10 @@ typedef struct {
     u8 pad17700[0x1024];
 } PcFileEntry;
 
-extern PcFileEntry D_8016B318[];
+extern PcFileEntry gFileScratch[];
 
 void saveGroupFile(char *name, s16 from, s32 to) {
-    PcFileEntry *dst = &D_8016B318[(gFrameIndex + 1) % 2];
+    PcFileEntry *dst = &gFileScratch[(gFrameIndex + 1) % 2];
     u8 *src;
     s32 size;
 
@@ -536,12 +536,12 @@ void loadPcLevel(s32 n) {
 INCLUDE_RODATA("asm/dh2/nonmatchings/game_3DE84", D_800881B0);
 
 typedef struct {
-    SVECTOR unk0;
+    SVECTOR lastPos;
     u8 pad8[8];
     SVECTOR pos;
     SVECTOR rot;
     u8 pad20[2];
-    s16 unk22;
+    s16 repeatDelay;
     s16 unk24;
     s16 freeCam;
 } EditCursor;
@@ -974,8 +974,8 @@ void drawPathSpawns(void) {
     } while (i--);
     if ((gMaskTriangle & *(volatile s32 *)&gPadHeld) && gEditWaitSpawns == 0) {
         evalPath(gEditPathPoints, gEditTime, 1, &gTempPos, &gTempPos2);
-        p->unk0.vx = gTempPos.vx;
-        p->unk0.vz = gTempPos.vz;
+        p->lastPos.vx = gTempPos.vx;
+        p->lastPos.vz = gTempPos.vz;
         projectPoint(&gTempPos, sxy);
         r = gTempPos2.vy;
         drawViewCone(sxy, r);
@@ -1122,7 +1122,7 @@ void updateEditMenu(void) {
 
 extern s16 gEditHolding;
 extern s16 gEditMenuOpen;
-extern s16 D_800B63C4;
+extern s16 gUnusedEditReset;
 
 void updateEditMenu(void);
 
@@ -1183,7 +1183,7 @@ void updateEditMode(void) {
         }
         gEditMenuOpen = 0;
         gEditMenuRow = 0;
-        D_800B63C4 = 0;
+        gUnusedEditReset = 0;
         if (gEditHolding != 0) {
             gEditMode = 0;
             gEditSpawn = 0;
@@ -1260,9 +1260,9 @@ void drawEditCursor(void) {
     s16 stop;
     s16 sz;
 
-    dx = d->pos.vx - d->unk0.vx;
-    dz = d->pos.vz - d->unk0.vz;
-    dy = d->pos.vy - d->unk0.vy;
+    dx = d->pos.vx - d->lastPos.vx;
+    dz = d->pos.vz - d->lastPos.vz;
+    dy = d->pos.vy - d->lastPos.vy;
     PushMatrix();
     gRelPos.vx = dx;
     gRelPos.vy = dy;
@@ -1292,9 +1292,9 @@ void drawEditCursor(void) {
         sx = 0x400;
         sz = 0x400;
         do {
-            p.vy = d->unk0.vy;
-            p.vx = d->unk0.vx;
-            p.vz = d->unk0.vz;
+            p.vy = d->lastPos.vy;
+            p.vx = d->lastPos.vx;
+            p.vz = d->lastPos.vz;
             stop = -1;
             if (xy.vy < 0x50) {
                 p.vz += sz;
@@ -1330,19 +1330,19 @@ void drawEditCursor(void) {
             }
             if (sx == 0) {
                 p.vx = d->pos.vx;
-                d->unk0.vx = p.vx;
+                d->lastPos.vx = p.vx;
             }
             if (sz == 0) {
                 p.vz = d->pos.vz;
-                d->unk0.vz = p.vz;
+                d->lastPos.vz = p.vz;
             }
         } while (stop == 0);
-        d->unk0.vy = p.vy;
+        d->lastPos.vy = p.vy;
         if (sx != 0) {
-            d->unk0.vx = p.vx;
+            d->lastPos.vx = p.vx;
         }
         if (sz != 0) {
-            d->unk0.vz = p.vz;
+            d->lastPos.vz = p.vz;
         }
     }
 }
@@ -1643,17 +1643,17 @@ void editorTask(void) {
     }
     if (*hud == 0) {
         if (gMaskR2 & *(volatile s32 *)&gPad2Held) {
-            p->unk0.vy += 0x40;
+            p->lastPos.vy += 0x40;
         }
         if (gMaskL2 & *(volatile s32 *)&gPad2Held) {
-            p->unk0.vy -= 0x40;
+            p->lastPos.vy -= 0x40;
         }
     }
     if (*hud != 0) {
         if (!(*(volatile s32 *)&gPad2Held & 0xF0F0)) {
-            p->unk22 = 5;
-        } else if (p->unk22-- < 0) {
-            p->unk22 = 0;
+            p->repeatDelay = 5;
+        } else if (p->repeatDelay-- < 0) {
+            p->repeatDelay = 0;
             *(volatile s32 *)&gPad2Held = 0;
         }
     }
@@ -1757,9 +1757,9 @@ void editorTask(void) {
         gCameraRot.vy = 0;
         gCameraRot.vx = -0x400;
         gCameraRot.vz = 0;
-        gCameraPos.vx = p->unk0.vx;
-        gCameraPos.vy = p->unk0.vy;
-        gCameraPos.vz = p->unk0.vz;
+        gCameraPos.vx = p->lastPos.vx;
+        gCameraPos.vy = p->lastPos.vy;
+        gCameraPos.vz = p->lastPos.vz;
         updateViewMatrix();
         drawMapTopDown();
         drawEditCursor();
@@ -1807,7 +1807,7 @@ typedef struct {
 
 typedef struct {
     u8 pad0[0xE];
-    s16 unkE;
+    s16 page;
 } OpMenu;
 
 extern OpPage gOpPages[];
@@ -1818,9 +1818,9 @@ void printOpMenu(void) {
     s16 i;
 
     v = (OpMenu *)gCurTask->vals;
-    FntPrint(gDebugFont2, "%s\n\n", gOpPages[v->unkE].name);
-    for (i = 0; gOpPages[v->unkE].lines[i][0] != 0; i++) {
-        FntPrint(gDebugFont2, "%s\n", gOpPages[v->unkE].lines[i]);
+    FntPrint(gDebugFont2, "%s\n\n", gOpPages[v->page].name);
+    for (i = 0; gOpPages[v->page].lines[i][0] != 0; i++) {
+        FntPrint(gDebugFont2, "%s\n", gOpPages[v->page].lines[i]);
     }
     gOpMenuLength = i - 2;
 }
@@ -1857,7 +1857,7 @@ typedef struct {
 } CamScript;
 
 extern s32 gBonusScores[];
-extern char D_80094CFC[][52];
+extern char gVehicleNames[][52];
 extern char gAttackNames[][16];
 extern char gRouteOpNames[][16];
 extern char gModelNames[][16];
@@ -1865,19 +1865,18 @@ extern char gGunNames[][12];
 extern char gBulletNames[][16];
 extern char gCheatNames[][16];
 extern char gMoveKinds[][32];
-extern char D_800960F8[][18];
+extern char gAnimNames[][18];
 extern char gSpinKinds[][20];
 extern char gEffectNames[][16];
 extern char gPathSpeeds[][24];
-extern char D_80096A80[][20];
-extern char D_80096CBB[][26];
+extern char gPickupNames[][20];
+extern char gActorKindNames[][26];
 extern char *gBonusNames[];
 extern s16 gRouteOpCount;
-extern s16 D_800B6B10;
-extern struct Task *D_801F7550;
+extern s16 gUnusedRouteRows;
 
 void printRoute(void) {
-    RouteCursor *d = (RouteCursor *)D_801F7550->vals;
+    RouteCursor *d = (RouteCursor *)gTaskPtrs[4]->vals;
     s16 row = d->row;
     s16 n;
     s16 code;
@@ -1931,7 +1930,7 @@ void printRoute(void) {
             ((CamScript *)gRoutes)[d->row].arg[n + d->top] = val;
         } else if (code == 0x39) {
             k = val % 5;
-            FntPrint(gDebugFont, " %s\n", D_80094CFC[k]);
+            FntPrint(gDebugFont, " %s\n", gVehicleNames[k]);
             ((CamScript *)gRoutes)[d->row].arg[n + d->top] = k;
         } else if (code == 0x16) {
             FntPrint(gDebugFont, " %s\n", gModelNames[val]);
@@ -2005,7 +2004,7 @@ void printRoute(void) {
                 val = 24;
             }
             val = (val - 1) % 24;
-            FntPrint(gDebugFont, " %s\n", D_80096CBB[val]);
+            FntPrint(gDebugFont, " %s\n", gActorKindNames[val]);
             val++;
             ((CamScript *)gRoutes)[d->row].arg[n + d->top] = val;
         } else if (code == 0x31 || code == 0x34 || code == 0x38) {
@@ -2015,7 +2014,7 @@ void printRoute(void) {
                 val = 88;
             }
             val = (val - 1) % 88;
-            FntPrint(gDebugFont, " %s\n", D_800960F8[val]);
+            FntPrint(gDebugFont, " %s\n", gAnimNames[val]);
             val++;
             ((CamScript *)gRoutes)[d->row].arg[n + d->top] = val;
         } else if (code == 0xC || code == 0x22) {
@@ -2039,7 +2038,7 @@ void printRoute(void) {
                 val = 28;
             }
             val = (val - 1) % 28;
-            FntPrint(gDebugFont, " %s\n", D_80096A80[val]);
+            FntPrint(gDebugFont, " %s\n", gPickupNames[val]);
             val++;
             ((CamScript *)gRoutes)[d->row].arg[n + d->top] = val;
         } else if (code == 0x21) {
@@ -2125,7 +2124,7 @@ void printRoute(void) {
         }
         n++;
     } while (n < 8);
-    D_800B6B10 = n;
+    gUnusedRouteRows = n;
     n = 0;
     while (((CamScript *)gRoutes)[d->row].code[n] != 0) {
         n++;
@@ -2185,7 +2184,7 @@ INCLUDE_RODATA("asm/dh2/nonmatchings/game_3DE84", D_8008839C);
 
 s16 gCopiedRoute = -1;
 
-s16 D_800B6570 = 0;
+s16 gUnusedCopyFlag = 0;
 
 INCLUDE_SDATA("asm/dh2/nonmatchings/game_3DE84", D_800B6572);
 
@@ -2406,7 +2405,7 @@ extern RouteCopy gClipRoute;
 extern RouteCopy gUndoRoute;
 extern u8 gColorGreen[];
 extern u16 gMaskR2;
-extern s16 D_800B6570;
+extern s16 gUnusedCopyFlag;
 
 s32 copyPasteRoute(void) {
     RouteEditor *d = (RouteEditor *)gTaskPtrs[4]->vals;
@@ -2427,7 +2426,7 @@ s32 copyPasteRoute(void) {
                 gClipRoute.g[i] = pal->g[i];
                 gClipRoute.b[i] = pal->b[i];
             } while (i--);
-            D_800B6570 = 0;
+            gUnusedCopyFlag = 0;
             return -1;
         }
         if (gMaskCross & *(volatile s32 *)&gMenuPressed) {
@@ -2466,7 +2465,7 @@ typedef struct {
 
 extern OpPageItems gOpPageItems[];
 extern u8 gNameChars[];
-extern s16 D_801F9784[];
+extern s16 gRouteShootTimes[];
 extern s16 gCardListPending;
 extern s16 gRouteOpCount;
 void editPathKind(void);
@@ -2597,7 +2596,7 @@ void routeEditorTask(void) {
         if (gOpPageItems[p->menuPage].items[p->menuRow].op == 0x1C) {
             ((RouteOps *)gRoutes)[p->route].arg[p->routeRow + p->scroll] = 0x52;
         } else if (gOpPageItems[p->menuPage].items[p->menuRow].op == 0x40) {
-            ((RouteOps *)gRoutes)[p->route].arg[p->routeRow + p->scroll] = D_801F9784[p->route];
+            ((RouteOps *)gRoutes)[p->route].arg[p->routeRow + p->scroll] = gRouteShootTimes[p->route];
         } else {
             ((RouteOps *)gRoutes)[p->route].arg[p->routeRow + p->scroll] = 1;
         }
@@ -2612,8 +2611,8 @@ void routeEditorTask(void) {
         if (p->column == 1) {
             if (p->menuRow != 0) {
                 p->menuRow--;
-            } else if (p->unk8 != 0) {
-                p->unk8--;
+            } else if (p->menuTop != 0) {
+                p->menuTop--;
             }
         } else if (p->routeRow > 0) {
             p->routeRow--;
@@ -2627,8 +2626,8 @@ void routeEditorTask(void) {
         if (p->column == 1) {
             if (p->menuRow < 8) {
                 p->menuRow++;
-            } else if (p->unk8 + p->menuRow < gOpMenuLength) {
-                p->unk8++;
+            } else if (p->menuTop + p->menuRow < gOpMenuLength) {
+                p->menuTop++;
             }
         } else if (p->routeRow + p->scroll < gRouteOpCount) {
             if (p->routeRow < 7) {
@@ -2679,7 +2678,7 @@ void routeEditorInitTask(void) {
     p->active = 0;
     p->route = 0;
     p->menuRow = 0;
-    p->unk8 = 0;
+    p->menuTop = 0;
     p->routeRow = 0;
     p->scroll = 0;
     p->column = 1;
@@ -2764,9 +2763,9 @@ void startPlayTask(void) {
     p = (EditCursor *)gCurTask->vals;
     gDebugValue2[0] = 0;
     gDebugValue2[1] = 1;
-    p->unk0.vx = 0;
-    p->unk0.vz = 0;
-    p->unk0.vy = 0x1000;
+    p->lastPos.vx = 0;
+    p->lastPos.vz = 0;
+    p->lastPos.vy = 0x1000;
     p->pos.vy = 0;
     p->pos.vx = 0;
     p->pos.vz = 0;

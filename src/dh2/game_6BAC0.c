@@ -105,8 +105,8 @@ void createRipple(void) {
             p->angle = 0;
             p->unk2 = 0x80;
             p->radius = 0;
-            p->centerX = src->unk378.vx;
-            p->centerY = src->unk378.vy;
+            p->centerX = src->crosshair.vx;
+            p->centerY = src->crosshair.vy;
             if (p->centerX > gScreenWidth || p->centerX < 0 || p->centerY < 0 || p->centerY > gScreenHeight) {
                 p->centerX = gScreenWidth >> 1;
                 p->centerY = gScreenHeight >> 1;

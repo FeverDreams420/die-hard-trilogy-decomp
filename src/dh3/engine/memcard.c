@@ -33,7 +33,7 @@ extern s32 gScore;
 extern u8 gProgressPercent;
 extern u8 gProgressLives;
 extern u8 gProgressStage;
-extern u8 D_801985DE;
+extern u8 gProgressTurbos;
 extern s16 gProgressScoreLo;
 extern s16 gProgressScoreHi;
 void copyToPlayerSave(void);
@@ -46,9 +46,9 @@ void storeProgress(void) {
     gProgressStage = gStage;
     gProgressPercent = gStage * 100 / 16;
     if (gTurbos > 100) {
-        D_801985DE = 100;
+        gProgressTurbos = 100;
     } else {
-        D_801985DE = gTurbos;
+        gProgressTurbos = gTurbos;
     }
 }
 
@@ -374,9 +374,9 @@ void startCardFormat(MenuState *obj, s16 arg1) {
     formatCard(obj, 0);
 }
 
-extern u8 D_80093F54[];
-extern u8 D_80093D34[];
-extern u8 D_80093FDC[];
+extern u8 gFormatFailedMenu[];
+extern u8 gFormatMenu[];
+extern u8 gFormattedMenu[];
 
 s32 formatCard(MenuState *obj, s32 arg1) {
     char unused[128];
@@ -394,14 +394,14 @@ s32 formatCard(MenuState *obj, s32 arg1) {
     }
     if (a == 0 && b == 0) {
         closeCardEvents();
-        obj->page = D_80093F54;
+        obj->page = gFormatFailedMenu;
         resetMenu(obj);
         openVblankEvent();
         return 0;
     }
     if (a != 0 && b != 0) {
         closeCardEvents();
-        obj->page = D_80093D34;
+        obj->page = gFormatMenu;
         resetMenu(obj);
         openVblankEvent();
         return 0;
@@ -411,7 +411,7 @@ s32 formatCard(MenuState *obj, s32 arg1) {
     } else {
         format("bu10:");
     }
-    obj->page = D_80093FDC;
+    obj->page = gFormattedMenu;
     resetMenu(obj);
     openVblankEvent();
     closeCardEvents();
@@ -479,7 +479,7 @@ INCLUDE_DATA("asm/dh3/nonmatchings/engine/memcard", gSaveClut);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/engine/memcard", gCardTitle);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/engine/memcard", D_80093D34);
+INCLUDE_DATA("asm/dh3/nonmatchings/engine/memcard", gFormatMenu);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/engine/memcard", gChooseCardMenu);
 
@@ -487,9 +487,9 @@ INCLUDE_DATA("asm/dh3/nonmatchings/engine/memcard", gSavedMenu);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/engine/memcard", gSaveFailedMenu);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/engine/memcard", D_80093F54);
+INCLUDE_DATA("asm/dh3/nonmatchings/engine/memcard", gFormatFailedMenu);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/engine/memcard", D_80093FDC);
+INCLUDE_DATA("asm/dh3/nonmatchings/engine/memcard", gFormattedMenu);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/engine/memcard", gCardUnformattedMenu);
 

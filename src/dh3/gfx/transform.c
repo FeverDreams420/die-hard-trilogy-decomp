@@ -520,9 +520,9 @@ typedef struct {
     s16 palette;
 } TextureLoader;
 
-extern RECT D_800B5590;
-extern s16 D_80091798[];
-extern s16 D_800917F0[];
+extern RECT gClutRowRect;
+extern s16 gDepthFades[];
+extern s16 gDepthFadesSubway[];
 extern s16 gFogR;
 extern s16 gFogB;
 extern s16 gFogG;
@@ -535,7 +535,7 @@ u16 LoadTPage(u32 *pix, int tp, int abr, int x, int y, int w, int h);
 
 void loadTexturesTask(void) {
     TextureLoader *p = (TextureLoader *)gCurTask->vals;
-    RECT rect = D_800B5590;
+    RECT rect = gClutRowRect;
     s16 baseX = 0x2C0;
     s16 baseY = 0x100;
     s16 *pal;
@@ -546,9 +546,9 @@ void loadTexturesTask(void) {
     s16 i;
 
     if (gIsSubway != 0) {
-        pal = D_800917F0;
+        pal = gDepthFadesSubway;
     } else {
-        pal = D_80091798;
+        pal = gDepthFades;
         gFogR = 0;
         gFogG = 0;
         gFogB = 0;

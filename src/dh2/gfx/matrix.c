@@ -69,7 +69,7 @@ MATRIX *rotMatrixYZX(SVECTOR *r, MATRIX *m) {
     return m;
 }
 
-MATRIX *func_80027230(SVECTOR *r, MATRIX *m) {
+MATRIX *rotMatrixMirrorX(SVECTOR *r, MATRIX *m) {
     s16 cx, sx, cy, sy, cz, sz;
     u16 ax, ay, az;
     s32 cxsy, cxcy, sxsy, sxcy;

@@ -197,9 +197,9 @@ typedef struct {
 
 extern u8 *gJoints;
 extern SVECTOR gModelRot;
-extern VECTOR D_80093960;
-extern u8 D_800B5918[];
-extern u8 D_800B591C[];
+extern VECTOR gHeldLetterScale;
+extern u8 gLetterBlueA[];
+extern u8 gLetterBlueB[];
 extern LetterTri D_80086EEC;
 extern s32 gFont[];
 
@@ -243,7 +243,7 @@ void drawHeldLetter(pos, arg1, arg2, arg3, arg4)
     lookAtAngles32(&a, &b, &ang);
     ang.vy = 0xC00 - ang.vy;
     rotMatrixYZX(&ang, &gTempMatrix);
-    ScaleMatrix(&gTempMatrix, &D_80093960);
+    ScaleMatrix(&gTempMatrix, &gHeldLetterScale);
     MulMatrix2(&gViewMatrix, &gTempMatrix);
     SetRotMatrix(&gTempMatrix);
     TransMatrix(&gTempMatrix, &gTempVec);
@@ -253,9 +253,9 @@ void drawHeldLetter(pos, arg1, arg2, arg3, arg4)
         k = 7;
         do {
             if (arg4 != 0) {
-                grad[k][0] = lerp12(D_800B5918[0], D_800B591C[0], k * 0x249);
-                grad[k][1] = lerp12(D_800B5918[1], D_800B591C[1], k * 0x249);
-                grad[k][2] = lerp12(D_800B5918[2], D_800B591C[2], k * 0x249);
+                grad[k][0] = lerp12(gLetterBlueA[0], gLetterBlueB[0], k * 0x249);
+                grad[k][1] = lerp12(gLetterBlueA[1], gLetterBlueB[1], k * 0x249);
+                grad[k][2] = lerp12(gLetterBlueA[2], gLetterBlueB[2], k * 0x249);
             } else {
                 grad[k][0] = lerp12(c1.c[0], c2.c[0], k * 0x249);
                 grad[k][1] = lerp12(c1.c[1], c2.c[1], k * 0x249);
@@ -314,9 +314,9 @@ void drawHeldLetter(pos, arg1, arg2, arg3, arg4)
 
 INCLUDE_RODATA("asm/dh3/nonmatchings/ui/high_score", D_80086EEC);
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/ui/high_score", D_800B5918);
+INCLUDE_SDATA("asm/dh3/nonmatchings/ui/high_score", gLetterBlueA);
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/ui/high_score", D_800B591C);
+INCLUDE_SDATA("asm/dh3/nonmatchings/ui/high_score", gLetterBlueB);
 
 void getFloorColor(u8 *rgb, s16 x, s16 z) {
     s32 dx = (x - gSpotPos.vx) / 4;
@@ -492,28 +492,28 @@ void drawPickedLetters(void) {
     }
 }
 
-s32 D_800B5928 = -0x6E4;
+s32 gOrbitCamZ = -0x6E4;
 
-s32 D_800B592C = 0x128;
+s32 gOrbitCamY = 0x128;
 
-s32 D_800B5930 = -0x38;
+s32 gOrbitCamPitch = -0x38;
 
-s32 D_800B5934 = -0x806;
+s32 gStageCamZ = -0x806;
 
-s32 D_800B5938 = 0x328;
+s32 gStageCamY = 0x328;
 
-s32 D_800B593C = -0x18;
+s32 gStageCamPitch = -0x18;
 
-extern s32 D_800B5928;
-extern s32 D_800B592C;
-extern s32 D_800B5930;
-extern s32 D_800B5934;
-extern s32 D_800B5938;
-extern s32 D_800B593C;
+extern s32 gOrbitCamZ;
+extern s32 gOrbitCamY;
+extern s32 gOrbitCamPitch;
+extern s32 gStageCamZ;
+extern s32 gStageCamY;
+extern s32 gStageCamPitch;
 
 void setOrbitCamera(s16 y, s16 unused) {
-    s16 vy = D_800B592C;
-    s16 vz = D_800B5928;
+    s16 vy = gOrbitCamY;
+    s16 vz = gOrbitCamZ;
 
     gTempPos.vx = 0;
     gTempPos.vz = 0;
@@ -523,7 +523,7 @@ void setOrbitCamera(s16 y, s16 unused) {
     gTempPos2.vy = vy;
     transformPoint32(&gTempPos, &gTempPos2, &gStageCenter, &gCameraPos);
     lookAtAngles32(&gStageCenter, &gCameraPos, &gCameraRot);
-    gCameraRot.vx -= D_800B5930;
+    gCameraRot.vx -= gOrbitCamPitch;
     SetGeomOffset(gScreenWidth / 2, gScreenHeight / 2);
     SetFogNear(0x7D00, 0x100);
     SetGeomScreen(0x100);
@@ -532,8 +532,8 @@ void setOrbitCamera(s16 y, s16 unused) {
 }
 
 void setStageCamera(s16 y, s16 unused) {
-    s16 vy = D_800B5938;
-    s16 vz = D_800B5934;
+    s16 vy = gStageCamY;
+    s16 vz = gStageCamZ;
 
     gTempPos.vx = 0;
     gTempPos.vz = 0;
@@ -543,7 +543,7 @@ void setStageCamera(s16 y, s16 unused) {
     gTempPos2.vy = vy;
     transformPoint32(&gTempPos, &gTempPos2, &gStageCenter, &gCameraPos);
     lookAtAngles32(&gStageCenter, &gCameraPos, &gCameraRot);
-    gCameraRot.vx -= D_800B593C;
+    gCameraRot.vx -= gStageCamPitch;
     SetGeomOffset(gScreenWidth / 2, gScreenHeight / 2);
     SetFogNear(0x7D00, 0x100);
     SetGeomScreen(0x100);
@@ -1180,7 +1180,7 @@ void highScoreTask(void) {
 
 typedef struct {
     s16 anim;
-    s16 unk2;
+    s16 step;
     u8 pad4[0x18];
 } WalkerAnim;
 
@@ -1190,7 +1190,7 @@ void nextWalkerAnim(ScoreWalker *p) {
     s16 r = randRange(5);
 
     changeAnim(&p->anim, gWalkerAnims[r].anim, 0, 0x52, 0x10);
-    setAnimStep(p, gWalkerAnims[r - 1].unk2);
+    setAnimStep(p, gWalkerAnims[r - 1].step);
     p->spinX = 0;
     p->spinZ = 0;
 }
@@ -1267,4 +1267,4 @@ void highScoreInitTask(void) {
     highScoreTask();
 }
 
-INCLUDE_DATA("asm/dh3/nonmatchings/ui/high_score", D_80093960);
+INCLUDE_DATA("asm/dh3/nonmatchings/ui/high_score", gHeldLetterScale);

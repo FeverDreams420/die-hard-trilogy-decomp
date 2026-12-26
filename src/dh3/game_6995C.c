@@ -84,7 +84,7 @@ void heliIntroTask(void) {
 }
 
 extern s16 gShadowTex;
-extern s16 D_800B619C;
+extern s16 gUnusedHeliPhase;
 
 void heliLeaveTask(void) {
     Heli *p = (Heli *)gCurTask->vals;
@@ -107,7 +107,7 @@ void heliLeaveTask(void) {
     rot.vy = p->yaw + (gSinTable[(p->time * 17) & 0xFFF] >> 5);
     rot.vx = (gSinTable[(p->time * 15) & 0xFFF] >> 6);
     rot.vz = (gSinTable[(p->time * 13) & 0xFFF] >> 6);
-    D_800B619C = (p->cur.vx + p->cur.vz) / 16;
+    gUnusedHeliPhase = (p->cur.vx + p->cur.vz) / 16;
     if (drawModelAt(gCarModels[20], c, &rot.vx) == 0) {
         if (p->progress > 0x2000) {
             stopVoiceSafe(p->voice);
@@ -248,10 +248,10 @@ void heliInitTask(void) {
         gSoundReq.pan = 0;
         gSoundReq.pitchExtra = 0;
         gSoundReq.volume = 0;
-        gSoundReq.unk12 = 0x1000;
+        gSoundReq.volumeParam = 0x1000;
         gSoundReq.pitch = 0x1000;
         gSoundReq.sound = 0x29;
-        gSoundReq.unk16 = 0;
+        gSoundReq.pitchParam = 0;
         gSoundReq.unk18 = 0;
         gSoundReq.unk19 = 100;
         gSoundReq.unk1A = 200;

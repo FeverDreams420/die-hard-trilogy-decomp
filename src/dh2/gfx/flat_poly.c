@@ -96,7 +96,7 @@ typedef struct {
 } GradientStep;
 
 extern GradientStep gGradient[];
-extern MenuDrawEnv D_801F9888[];
+extern MenuDrawEnv gDrawEnvSizes[];
 extern volatile s16 gDrawStep;
 extern s16 gProjDist;
 extern s16 gCrosshairSemi;
@@ -133,8 +133,8 @@ void drawFlatMeshGradient(prim, x, y, pos, scale, c0, c1, otz)
         if (((DrawStep *)gDrawSteps)[k].dispBuffer == -1) {
             k = 0;
         }
-        w = D_801F9888[((DrawStep *)gDrawSteps)[k].drawEnv].w;
-        h = D_801F9888[((DrawStep *)gDrawSteps)[k].drawEnv].h;
+        w = gDrawEnvSizes[((DrawStep *)gDrawSteps)[k].drawEnv].w;
+        h = gDrawEnvSizes[((DrawStep *)gDrawSteps)[k].drawEnv].h;
         sv.vx = sv.vy = sv.vz = scale;
         gTempVec.vx = x - (w >> 1);
         gTempVec.vy = y - (h >> 1);

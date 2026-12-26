@@ -33,11 +33,11 @@ typedef struct {
 } AnimFrames;
 
 typedef struct {
-    s16 unk0;
+    s16 turned;
     s16 pad2[8];
 } AnimTurned;
 
-extern AnimTurned D_80096108[];
+extern AnimTurned gAnimTurned[];
 extern SVECTOR gTempPos2;
 
 void orientAnim(s16 id) {
@@ -54,7 +54,7 @@ void orientAnim(s16 id) {
     dx = 0;
     dz = 0;
     acc = 0;
-    if (D_80096108[id].unk0 == 0) {
+    if (gAnimTurned[id].turned == 0) {
         n = anim->count;
         while (n--) {
             f = &anim->frames[n];
@@ -174,11 +174,11 @@ typedef struct {
     s16 ofsX;
     s16 ofsY;
     s16 ofsZ;
-    u16 unk12;
-    u16 unk14;
-    u16 unk16;
-    u16 unk18;
-    u16 unk1A;
+    u16 texA;
+    u16 texB;
+    u16 texC;
+    u16 texD;
+    u16 texE;
 } BoneDef;
 
 void initBones(BoneDef *f) {
@@ -188,14 +188,14 @@ void initBones(BoneDef *f) {
         f[i].v0 = f[i].v0 * 8 + (s32)gJoints;
         f[i].v1 = f[i].v1 * 8 + (s32)gJoints;
         f[i].v2 = f[i].v2 * 8 + (s32)gJoints;
-        f[i].unk12 = f[i].unk12 * 60;
-        f[i].unk14 = f[i].unk14 * 60;
+        f[i].texA = f[i].texA * 60;
+        f[i].texB = f[i].texB * 60;
         f[i].ofsX = f[i].ofsX * 375 >> 8;
         f[i].ofsY = f[i].ofsY * 375 >> 8;
         f[i].ofsZ = f[i].ofsZ * 375 >> 8;
-        f[i].unk16 = f[i].unk16;
-        f[i].unk18 = f[i].unk18;
-        f[i].unk1A = f[i].unk1A;
+        f[i].texC = f[i].texC;
+        f[i].texD = f[i].texD;
+        f[i].texE = f[i].texE;
         i++;
     }
 }
@@ -304,7 +304,7 @@ void copyAnim(CharAnim *src, CharAnim *dst) {
     dst->shoesTex = src->shoesTex;
     dst->overlayTex = src->overlayTex;
     dst->limbWidth = src->limbWidth;
-    dst->unk15 = src->unk15;
+    dst->altSkin = src->altSkin;
 }
 
 typedef struct {
@@ -345,7 +345,7 @@ void setAnimLook(void *anim, s16 arg) {
     p->legsTex = gLooks[i].legsTex * 60;
     p->shoesTex = gLooks[i].shoesTex * 60;
     p->overlayTex = gLooks[i].overlayTex * 60;
-    p->unk15 = 0;
+    p->altSkin = 0;
 }
 
 void setLookByIndex(void *anim, s16 arg) {
@@ -368,7 +368,7 @@ void setLookByIndex(void *anim, s16 arg) {
     p->legsTex = gLooks[i].legsTex * 60;
     p->shoesTex = gLooks[i].shoesTex * 60;
     p->overlayTex = gLooks[i].overlayTex * 60;
-    p->unk15 = 0;
+    p->altSkin = 0;
 }
 
 void setRandomLook(CharAnim *obj) {
@@ -386,7 +386,7 @@ void setRandomLook(CharAnim *obj) {
     obj->legsTex = gLooks[r].legsTex * 60;
     obj->overlayTex = gLooks[r].overlayTex * 60;
     obj->shoesTex = gLooks[(s16)randRange(0x15)].shoesTex * 60;
-    obj->unk15 = 0;
+    obj->altSkin = 0;
 }
 
 void initAnim(CharAnim *obj) {
@@ -631,7 +631,7 @@ extern SVECTOR gZeroVec;
 extern u32 *gBodyOt;
 extern u8 gHeadFrames[];
 extern u8 gHeadMirror[];
-extern SVECTOR D_80094B74[4];
+extern SVECTOR gBodyShadowVerts[4];
 extern Bone *gBodyBones[];
 extern SVECTOR gAnimFrameVerts[];
 extern SVECTOR gBlendJoints[];
@@ -640,8 +640,6 @@ extern VECTOR gHandPos1;
 extern VECTOR gElbowPos;
 extern MATRIX gModelMatrix;
 extern void addTarget(void);
-extern u32 D_8015ECE0;
-extern u32 D_8015FB2C;
 
 s32 drawCharacter(pos, rot, fade, shadow, anim)
 SVECTOR *pos;
@@ -1252,7 +1250,7 @@ CharAnim *anim;
                 *(u16 *)&p->u2 = ((TexWords *)gTexInfo)[47].uv2;
                 *(u16 *)&p->u3 = ((TexWords *)gTexInfo)[47].uv3;
             } else {
-                if (anim->unk15 != 0 && (u16)headTex < 180) {
+                if (anim->altSkin != 0 && (u16)headTex < 180) {
                     tex = TEX_AT(gTexInfo + 9, (u16)anim->headTex);
                 } else {
                     tex = TEX_AT(TEX_AT(gTexInfo, headTex), (u16)anim->headTex);
@@ -1811,7 +1809,7 @@ CharAnim *anim;
             p->y3 = by - k;
             p->x2 = bx - m;
             p->y2 = k + by;
-            *(u32 *)&p->u0 = D_8015ECE0;
+            *(u32 *)&p->u0 = *(u32 *)&gTexInfo[6].u0;
             *(u32 *)&p->u1 = ((TexWords *)gTexInfo)[6].uv1c;
             *(u16 *)&p->u2 = ((TexWords *)gTexInfo)[6].uv2;
             *(u16 *)&p->u3 = ((TexWords *)gTexInfo)[6].uv3;
@@ -1872,7 +1870,7 @@ CharAnim *anim;
     }
     if (anim->bodyType == 4) {
         if (shadow == 1) {
-            RotTransPers4(&D_80094B74[0], &D_80094B74[1], &D_80094B74[2], &D_80094B74[3], (s32 *)&p->x0, (s32 *)&p->x1, (s32 *)&p->x2, (s32 *)&p->x3, &gGteP, &gGteFlag);
+            RotTransPers4(&gBodyShadowVerts[0], &gBodyShadowVerts[1], &gBodyShadowVerts[2], &gBodyShadowVerts[3], (s32 *)&p->x0, (s32 *)&p->x1, (s32 *)&p->x2, (s32 *)&p->x3, &gGteP, &gGteFlag);
             *(u32 *)&p->u0 = *(u32 *)&gTexInfo[66].u0;
             *(u32 *)&p->u1 = ((TexWords *)gTexInfo)[66].uv1c;
             *(u16 *)&p->u2 = ((TexWords *)gTexInfo)[66].uv2;
@@ -1923,7 +1921,7 @@ CharAnim *anim;
             p->y2 = ey + (by - ex);
             p->x3 = bx + WIDE(-ey + ex);
             p->y3 = ey + (by + ex);
-            *(u32 *)&p->u0 = D_8015FB2C;
+            *(u32 *)&p->u0 = *(u32 *)&gTexInfo[67].u0;
             *(u32 *)&p->u1 = ((TexWords *)gTexInfo)[67].uv1c;
             *(u16 *)&p->u2 = ((TexWords *)gTexInfo)[67].uv2;
             *(u16 *)&p->u3 = ((TexWords *)gTexInfo)[67].uv3;

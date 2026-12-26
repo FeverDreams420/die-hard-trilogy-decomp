@@ -197,12 +197,12 @@ void loseMovieTask(void) {
     }
 }
 
-extern char D_80091B38[];
+extern char gTextGameCompleted[];
 
 void winMovieTask(void) {
     setScreenWidth(320);
     tickDispDelay();
-    drawText(160, 120, D_80091B38, 0x800, 0x400, gColorRed, gColorDarkRed);
+    drawText(160, 120, gTextGameCompleted, 0x800, 0x400, gColorRed, gColorDarkRed);
     if (gMoviePlaying == 0) {
         if (gMovieImage != NULL && !(s16)isMovieImageIntact()) {
             gLoadedLevel = -1;
@@ -224,20 +224,20 @@ typedef struct {
     s16 vel;
     s16 len;
     s16 dlen;
-    s16 unkA;
+    s16 swingLength;
     s16 swayAngle;
     s16 swaySpeed;
     s16 amp;
-    s16 unk12;
+    s16 tex;
     s16 airborne;
     SVECTOR rot;
     s16 spin;
 } HangingDice;
 
-extern s16 D_800B6128;
+extern s16 gDiceTarget;
 extern s16 gDiceKicks;
 extern s16 gSinTable[];
-extern void *D_801FAB4C;
+extern s32 gModels[];
 extern u8 gPlayerModel[];
 void drawModelOnScreen();
 s16 randRange(s32 n);
@@ -257,7 +257,7 @@ void hangingDiceTask(void) {
     s16 t1;
     s16 amt;
 
-    target = -D_800B6128 + gCurTask->args[0] + -gPlayerCar->steer * 3 - gPlayerCar->spin * 2;
+    target = -gDiceTarget + gCurTask->args[0] + -gPlayerCar->steer * 3 - gPlayerCar->spin * 2;
     if (gPlayerCar->airTime >= 9) {
         p->dlen = 0;
         p->len = stepTowards(p->len, 0x48, gFrameStep);
@@ -286,7 +286,7 @@ void hangingDiceTask(void) {
         if (p->dlen == 0) {
             p->dlen = randRange(10) + 8;
         }
-        p->unkA = randRange(20) + 50;
+        p->swingLength = randRange(20) + 50;
         p->spin = randRange(0x100) - 0x80;
         d = randRange(0x80);
         n = p->vel - 0x40;
@@ -338,9 +338,9 @@ void hangingDiceTask(void) {
         p->spin++;
     }
     if (gLoadedLevel == 12) {
-        drawModelOnScreen(D_801FAB4C, &b, &p->rot, 0x1770, p->unk12);
+        drawModelOnScreen((void *)gModels[9], &b, &p->rot, 0x1770, p->tex);
     } else {
-        drawModelOnScreen(gPlayerModel, &b, &p->rot, 0x600, p->unk12);
+        drawModelOnScreen(gPlayerModel, &b, &p->rot, 0x600, p->tex);
     }
 }
 
@@ -352,12 +352,12 @@ void hangingDiceInitTask(void) {
     p->amp = 1;
     p->swayAngle = randRange(0x1000);
     p->swaySpeed = randRange(20) - 10;
-    p->unkA = randRange(40);
+    p->swingLength = randRange(40);
     p->rot.vy = randRange(0x1000) - 0x800;
     p->rot.vx = 0;
     p->rot.vz = 0;
     p->spin = randRange(0x100) - 0x80;
-    p->unk12 = gCurTask->args[2];
+    p->tex = gCurTask->args[2];
     p->ang = 0;
     p->vel = randRange(0x20);
     p->len = 0;

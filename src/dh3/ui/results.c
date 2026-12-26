@@ -1004,7 +1004,6 @@ void createSmokePuff(VECTOR *pos) {
 }
 
 extern SpuVoiceAttr gVoiceAttr;
-extern s16 D_801F76F8;
 extern s16 gSinTable[];
 extern Voice gVoices[];
 
@@ -1056,7 +1055,7 @@ s16 voice;
     } else {
         off = out.vz + 0x640;
     }
-    gVoiceAttr.pitch = off + (u16)e->unk16;
+    gVoiceAttr.pitch = off + (u16)e->pitchParam;
     gVoiceAttr.voice = 1 << voice;
     gVoiceAttr.mask |= 0x10;
     SpuSetVoiceAttr(&gVoiceAttr);
@@ -1080,12 +1079,12 @@ void playScrapeSound(Car *obj, s16 side) {
         gSoundReq.volume = 0x1FFF;
         gSoundReq.pitch = randRange(0x100) + 0x400;
         gSoundReq.sound = randRange(2) + 3;
-        gSoundReq.unk16 = l;
+        gSoundReq.pitchParam = l;
         playSound(&gSoundReq, (s32)voiceFadeOut);
         gSoundReq.pan = 0x1000;
         gSoundReq.pitchExtra = randRange(0x100);
         d = randRange(0x80) - 0x40;
-        gSoundReq.unk16 = r;
+        gSoundReq.pitchParam = r;
         gSoundReq.pitch += d;
         playSound(&gSoundReq, (s32)voiceFadeOut);
     } else {

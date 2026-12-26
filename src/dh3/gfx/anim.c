@@ -177,11 +177,11 @@ typedef struct {
     s16 ofsX;
     s16 ofsY;
     s16 ofsZ;
-    u16 unk12;
-    u16 unk14;
-    u16 unk16;
-    u16 unk18;
-    u16 unk1A;
+    u16 texA;
+    u16 texB;
+    u16 texC;
+    u16 texD;
+    u16 texE;
 } BoneDef;
 
 extern s32 gJoints;
@@ -193,14 +193,14 @@ void initBones(BoneDef *f) {
         f[i].v0 = f[i].v0 * 8 + gJoints;
         f[i].v1 = f[i].v1 * 8 + gJoints;
         f[i].v2 = f[i].v2 * 8 + gJoints;
-        f[i].unk12 = f[i].unk12 * 40;
-        f[i].unk14 = f[i].unk14 * 40;
+        f[i].texA = f[i].texA * 40;
+        f[i].texB = f[i].texB * 40;
         f[i].ofsX = f[i].ofsX * 775 >> 10;
         f[i].ofsY = f[i].ofsY * 775 >> 10;
         f[i].ofsZ = f[i].ofsZ * 775 >> 10;
-        f[i].unk16 = f[i].unk16;
-        f[i].unk18 = f[i].unk18;
-        f[i].unk1A = f[i].unk1A;
+        f[i].texC = f[i].texC;
+        f[i].texD = f[i].texD;
+        f[i].texE = f[i].texE;
         i++;
     }
 }
@@ -475,7 +475,7 @@ typedef struct {
 #define TEX_AT(base, off) ((TexInfo *)((u8 *)(base) + (off)))
 
 extern SVECTOR gZeroVec;
-extern SVECTOR D_800B56C8;
+extern SVECTOR gBodyCentre;
 extern u32 *gBodyOt;
 extern u8 gHeadFrames[];
 extern u8 gHeadMirror[];
@@ -485,7 +485,6 @@ extern s16 gDrawStep;
 extern s16 gPigeonTexs[];
 extern Bone *gBodyBones[];
 extern SVECTOR gBlendJoints[];
-extern u32 D_8019211C;
 
 s16 drawCharacter(VECTOR *pos, SVECTOR *rot, int fade, int unused, CharAnim *anim) {
     u32 scale;
@@ -605,7 +604,7 @@ s16 drawCharacter(VECTOR *pos, SVECTOR *rot, int fade, int unused, CharAnim *ani
     AddPrims(gCurOt + gOtz, gBodyOt + 5, gBodyOt);
     p = gNextPrim;
     if (a.vz > 0x1000 && anim->body != 4) {
-        gOtz = RotTransPers(&D_800B56C8, (s32 *)&gTempPos, &gGteP, &gGteFlag);
+        gOtz = RotTransPers(&gBodyCentre, (s32 *)&gTempPos, &gGteP, &gGteFlag);
         if (gOtz > 8 && gOtz < 0x1770 && !(gGteFlag & 0xFFFFE000)) {
             s32 hw = 0xE00 / gOtz;
             s32 hh = 0x1000 / gOtz;
@@ -1261,7 +1260,7 @@ s16 drawCharacter(VECTOR *pos, SVECTOR *rot, int fade, int unused, CharAnim *ani
                 p->y3 = (by + ey) - ex;
                 p->x2 = (bx + ex) - ey;
                 p->y2 = ex + (by + ey);
-                *(u32 *)&p->u0 = D_8019211C;
+                *(u32 *)&p->u0 = *(u32 *)&gTexInfo[533].u0;
                 *(u32 *)&p->u1 = *(u32 *)&gTexInfo[533].u1;
                 *(u16 *)&p->u2 = *(u16 *)&gTexInfo[533].u2;
                 *(u16 *)&p->u3 = *(u16 *)&gTexInfo[533].u3;
@@ -1357,7 +1356,7 @@ s16 drawCharacter(VECTOR *pos, SVECTOR *rot, int fade, int unused, CharAnim *ani
                 p->y3 = (ay + size) - size;
                 p->x2 = (ax + size) - size;
                 p->y2 = size + (ay + size);
-                *(u32 *)&p->u0 = D_8019211C;
+                *(u32 *)&p->u0 = *(u32 *)&gTexInfo[533].u0;
                 *(u32 *)&p->u1 = *(u32 *)&gTexInfo[533].u1;
                 *(u16 *)&p->u2 = *(u16 *)&gTexInfo[533].u2;
                 *(u16 *)&p->u3 = *(u16 *)&gTexInfo[533].u3;

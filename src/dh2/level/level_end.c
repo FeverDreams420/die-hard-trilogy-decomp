@@ -18,7 +18,7 @@
 #include "dh2/ui/results.h"
 #include "dh2/ui/text.h"
 
-extern s16 D_800B6AD8;
+extern s16 gTitleShowCount;
 extern s32 *gMovieImage;
 
 extern s32 gMovieImageSum;
@@ -61,7 +61,7 @@ void resetForMovie(void) {
     removeTasksByFlags(1);
     createFrameTask();
     initVoices();
-    D_800B70B8 = 2;
+    gGunRequest = 2;
     initPads();
     ResetCallback();
     setScreenWidth(0x140);
@@ -118,12 +118,12 @@ void titleTask(void) {
         if (gMoviePlaying != 0) {
             return;
         }
-        D_800B70B8 = 1;
+        gGunRequest = 1;
         initPads();
         if (gGameMode == 3) {
             gPlayTime = 0;
             gTitleTimer = 0x4650;
-            D_800B6AD8++;
+            gTitleShowCount++;
         }
         if (gMovieImage != NULL && (s16)isMovieImageIntact() == 0) {
             gLoadedLevel = -1;

@@ -269,14 +269,14 @@ void drawQuadTwoSided2(MapFaceUv *f) {
     AddPrim(gCurOt + (gOtz >> 3), prim);
 }
 
-extern s32 func_800857A8(s32 sxy0, s32 sxy1, s32 sxy2);
+extern s32 NormalClip(s32 sxy0, s32 sxy1, s32 sxy2);
 extern s32 gOtz;
 
 void drawMirrorQuadTwoSided(MapFaceUv *f) {
     u16 *tex;
 
     gOtz = RotTransPers4(f->v[3], f->v[2], f->v[1], f->v[0], &gNextRawFT4->xy0, &gNextRawFT4->xy1, &gNextRawFT4->xy3, &gNextRawFT4->xy2, &gGteP, &gGteFlag);
-    if (func_800857A8(*(u32 *)&gNextRawFT4->xy0, *(u32 *)&gNextRawFT4->xy1, *(u32 *)&gNextRawFT4->xy2) < 0) {
+    if (NormalClip(*(u32 *)&gNextRawFT4->xy0, *(u32 *)&gNextRawFT4->xy1, *(u32 *)&gNextRawFT4->xy2) < 0) {
         tex = (u16 *)((u8 *)gTexInfo + f->tex);
         gNextRawFT4->uv1 = tex[0];
         gNextRawFT4->uv0 = tex[2];
@@ -2211,7 +2211,7 @@ void drawSplitFadedTriTwoSided2(MapFaceUv *f) {
     gNextPrim = prim;
 }
 
-s32 func_800857A8(s32 xy0, s32 xy1, s32 xy2);
+s32 NormalClip(s32 xy0, s32 xy1, s32 xy2);
 
 void drawSplitFadedQuadTwoSided3(MapFaceUv *f) {
     PackedFT4 *prim;
@@ -2243,7 +2243,7 @@ void drawSplitFadedQuadTwoSided3(MapFaceUv *f) {
     if (gOtz < 0x20 || gOtz > 0x1770 || (gGteFlag & ~0x1FFF)) {
         return;
     }
-    if (func_800857A8(gNextRawFT4->xy0, gNextRawFT4->xy1, gNextRawFT4->xy3) <= 0) {
+    if (NormalClip(gNextRawFT4->xy0, gNextRawFT4->xy1, gNextRawFT4->xy3) <= 0) {
         return;
     }
     prim = gNextRawFT4;
@@ -2972,7 +2972,7 @@ void drawSplitQuadTwoSided4(MapFaceUv *f) {
             gOtz = 0x58;
         }
     }
-    if (func_800857A8(gNextRawFT4->xy0, gNextRawFT4->xy1, gNextRawFT4->xy3) <= 0) {
+    if (NormalClip(gNextRawFT4->xy0, gNextRawFT4->xy1, gNextRawFT4->xy3) <= 0) {
         return;
     }
     prim = gNextRawFT4;
@@ -3123,7 +3123,7 @@ void drawQuadClamped(MapFaceUv *f) {
     projectClamped(&gNextRawFT4->xy1, &v[2]);
     projectClamped(&gNextRawFT4->xy3, &v[1]);
     projectClamped(&gNextRawFT4->xy2, &v[0]);
-    if (func_800857A8(gNextRawFT4->xy0, gNextRawFT4->xy1, gNextRawFT4->xy2) <= 0) {
+    if (NormalClip(gNextRawFT4->xy0, gNextRawFT4->xy1, gNextRawFT4->xy2) <= 0) {
         return;
     }
     gOtz = v[0].vz >> 2;
@@ -3152,7 +3152,7 @@ void drawTriClamped(MapFaceUv *f, PackedFT3 *prim) {
     projectClamped(&prim->xy0, &c);
     projectClamped(&prim->xy1, &b);
     projectClamped(&prim->xy2, &a);
-    if (func_800857A8(prim->xy0, prim->xy1, prim->xy2) > 0) {
+    if (NormalClip(prim->xy0, prim->xy1, prim->xy2) > 0) {
         gOtz = a.vz >> 2;
         if (gOtz < 0x58) {
             gOtz = 0x58;
@@ -3324,11 +3324,11 @@ typedef struct {
     u32 code[2];
 } SplitFace;
 
-extern RECT D_800B5794;
-extern RECT D_800B579C;
+extern RECT gFullTexWindow;
+extern RECT gTileTexWindow;
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/gfx/draw", D_800B5794);
-INCLUDE_SDATA("asm/dh3/nonmatchings/gfx/draw", D_800B579C);
+INCLUDE_SDATA("asm/dh3/nonmatchings/gfx/draw", gFullTexWindow);
+INCLUDE_SDATA("asm/dh3/nonmatchings/gfx/draw", gTileTexWindow);
 
 void drawSplitQuadSemiFront(MapFaceUv *f) {
     PackedFT4 *prim;
@@ -3364,7 +3364,7 @@ void drawSplitQuadSemiFront(MapFaceUv *f) {
         projectClamped(&gNextRawFT4->xy1, &v2);
         projectClamped(&gNextRawFT4->xy3, &v1);
         projectClamped(&gNextRawFT4->xy2, &v0);
-        if (func_800857A8(gNextRawFT4->xy0, gNextRawFT4->xy1, gNextRawFT4->xy2) <= 0) {
+        if (NormalClip(gNextRawFT4->xy0, gNextRawFT4->xy1, gNextRawFT4->xy2) <= 0) {
             return;
         }
     }
@@ -3385,7 +3385,7 @@ void drawSplitQuadSemiFront(MapFaceUv *f) {
         AddPrim(gCurOt + 3, prim);
     }
     tw = gNextPrim;
-    SetTexWindow(tw, &D_800B5794);
+    SetTexWindow(tw, &gFullTexWindow);
     if (gOtz > 0x40) {
         AddPrim(gCurOt + ((gOtz - 0x40) >> 3), tw++);
     } else {
@@ -3430,7 +3430,7 @@ void drawSplitQuadSemiFront(MapFaceUv *f) {
     }
     PopMatrix();
     tw = (SplitFace *)ft;
-    SetTexWindow(tw, &D_800B579C);
+    SetTexWindow(tw, &gTileTexWindow);
     if (gOtz > 0x40) {
         AddPrim(gCurOt + ((gOtz - 0x40) >> 3), tw++);
     } else {
@@ -3518,15 +3518,15 @@ void skipModelFace(void) {
 
 void drawUprightModelQuad();
 
-void func_800391D4(void) {
+void drawUprightModelQuad2(void) {
     drawUprightModelQuad();
 }
 
 extern s16 gUprightDy;
 extern s16 gUprightDx;
-extern s16 D_800B6444;
+extern s16 gUprightTexOfs;
 extern s16 gUprightAxesSet;
-extern u16 D_80092238[];
+extern u16 gUprightTexTable[];
 
 typedef struct {
     SVECTOR *v[3];
@@ -3582,7 +3582,7 @@ void drawUprightModelQuad(UprightQuad *f) {
         if (len < 0) {
             len = 0;
         }
-        D_800B6444 = D_80092238[len];
+        gUprightTexOfs = gUprightTexTable[len];
         if (gTempVec2.vz - gTempPos3.vz > 0) {
             gUprightDy = -b - a;
             gUprightDx = b - a;
@@ -3604,7 +3604,7 @@ void drawUprightModelQuad(UprightQuad *f) {
     prim->y3 = prim->y0 - gUprightDx;
     prim->x0 -= gUprightDy;
     prim->y0 += gUprightDx;
-    tex = (u16 *)((u8 *)gTexInfo + D_800B6444);
+    tex = (u16 *)((u8 *)gTexInfo + gUprightTexOfs);
     *(u32 *)&prim->u0 = *(u32 *)tex;
     *(u32 *)&prim->u1 = *(u32 *)(tex + 2);
     *(u16 *)&prim->u2 = tex[4];
@@ -3694,7 +3694,7 @@ s16 y;
     } while (i--);
 }
 
-extern s16 D_800923A8[];
+extern s16 gLevelHasBombTimer[];
 
 void drawFourTilesSemi(s32 size, s32 x, s32 y, s32 col);
 void drawFourTiles();
@@ -3748,7 +3748,7 @@ s32 drawBombTimer(s16 ang, s16 alpha) {
     SetTransMatrix(&gTempMatrix);
     RotTransPers4(&p->v[0], &p->v[1], &p->v[2], &p->v[3], (s32 *)&prim->x0, (s32 *)&prim->x1, (s32 *)&prim->x3, (s32 *)&prim->x2, &gGteP, &gGteFlag);
     SetPolyFT4(prim);
-    if (p->zoom != 0 && D_800923A8[gLoadedLevel] != 0) {
+    if (p->zoom != 0 && gLevelHasBombTimer[gLoadedLevel] != 0) {
         *(u32 *)&prim->u0 = *(u32 *)&gTexInfo[583].u0;
         *(u32 *)&prim->u1 = *(u32 *)&gTexInfo[583].u1;
         *(u16 *)&prim->u2 = *(u16 *)&gTexInfo[583].u2;
@@ -3784,7 +3784,7 @@ s32 drawBombTimer(s16 ang, s16 alpha) {
     SetTransMatrix(&gTempMatrix);
     RotTransPers4(&p->v[0], &p->v[1], &p->v[2], &p->v[3], (s32 *)&prim->x0, (s32 *)&prim->x1, (s32 *)&prim->x3, (s32 *)&prim->x2, &gGteP, &gGteFlag);
     SetPolyFT4(prim);
-    if (p->zoom != 0 && D_800923A8[gLoadedLevel] != 0) {
+    if (p->zoom != 0 && gLevelHasBombTimer[gLoadedLevel] != 0) {
         *(u32 *)&prim->u0 = *(u32 *)&gTexInfo[583].u0;
         *(u32 *)&prim->u1 = *(u32 *)&gTexInfo[583].u1;
         *(u16 *)&prim->u2 = *(u16 *)&gTexInfo[583].u2;

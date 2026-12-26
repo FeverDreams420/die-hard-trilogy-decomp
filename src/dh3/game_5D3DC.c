@@ -40,7 +40,7 @@ void shatterModel(VECTOR *pos, SVECTOR *rot, s32 idx, s32 arg3) {
     SetRotMatrix(&gTempMatrix);
     TransMatrix(&gTempMatrix, &gTempVec);
     SetTransMatrix(&gTempMatrix);
-    for (; q->unk14 != 0; q++) {
+    for (; q->drawFunc != 0; q++) {
         if ((q->flags & 0x1F) == 0xC) {
             continue;
         }
@@ -84,7 +84,7 @@ void shatterModelPart(VECTOR *pos, SVECTOR *rot, s32 idx, s32 arg3) {
     TransMatrix(&gTempMatrix, &gTempVec);
     base = q;
     SetTransMatrix(&gTempMatrix);
-    while (q->unk14 != 0) {
+    while (q->drawFunc != 0) {
         q++;
         n++;
     }

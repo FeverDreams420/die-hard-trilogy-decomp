@@ -38,19 +38,19 @@ INCLUDE_RODATA("asm/dh3/nonmatchings/dh3", D_80086BD4);
 
 INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B54E4);
 
-extern s16 D_800B5D84;
+extern s16 gFirstTurboPickup;
 extern s16 gFrameIndex;
-extern s16 D_800B631C;
+extern s16 gIntroFlyPast;
 extern s16 gChaseState;
 extern SpawnerDef *gSpawners;
 extern s16 gJointsReady;
-extern s16 D_800B5F04;
+extern s16 gUnusedGameInit0;
 extern s16 gSoundsLoaded;
 extern s16 gDispOnDelay;
-extern s16 D_800B61C4;
+extern s16 gUnusedNewGame;
 extern s16 gSoundBank;
 extern s16 gLoadingScreen;
-extern s32 D_800B6644;
+extern s32 gGameNumber;
 extern s16 gCdAudioState;
 extern s16 gDispOffsetY;
 extern s16 gButtonMap;
@@ -59,7 +59,7 @@ void startBootLoadTask(void);
 void initGameTask(void) {
     SVECTOR unused;
 
-    D_800B5D84 = -1;
+    gFirstTurboPickup = -1;
     SsUtReverbOff();
     gFrameIndex = 0;
     SetRCnt(0xF2000001, 0x2000, 0x2000);
@@ -67,31 +67,31 @@ void initGameTask(void) {
     SetRCnt(0xF2000000, 0x2000, 0x2000);
     StartRCnt(0xF2000000);
     initVoices();
-    func_80053A64();
+    resetHudScale();
     initGlowTables();
     SetFogFar(0x10400, 0xFF);
     gSaveData = (SaveData *)0x80011000;
     gOptions = (Options *)&gSaveData->maps[gSaveData->currentPlayer][0x2D0];
     copyToPlayerSave();
     func_80053AA8();
-    D_800B631C = 0;
+    gIntroFlyPast = 0;
     gChaseState = 0;
     gGameMode = 2;
     gSpawners = (SpawnerDef *)0x80013000;
     gJointsReady = 0;
-    D_800B5F04 = 0;
+    gUnusedGameInit0 = 0;
     gSoundsLoaded = 0;
     gDispOnDelay = 0;
     resetLevel();
     gLoadedLevel = gLevel;
     StartPAD();
     gMaxFrameStep = 3;
-    D_800B61C4 = -1;
+    gUnusedNewGame = -1;
     gSoundBank = randRange(6);
     gLoadingScreen = 0;
     gEndReason = 0;
     gButtonMap = gSaveData->maps[gSaveData->currentPlayer][0x19] + 3;
-    D_800B6644 = 3;
+    gGameNumber = 3;
     gCdAudioState = 1;
     gDispOffsetY = 0;
     gCurTask->func = startBootLoadTask;
@@ -421,13 +421,9 @@ void closeVblankEvent(void) {
     }
 }
 
-typedef struct {
-    VECTOR pos;
-    u8 pad10[0x10];
-} FlatColorPair;
-
-extern FlatColorPair D_801F83F8[];
 extern SVECTOR gMapViewPos;
+
+extern MATRIX gBlockOrigins[];
 
 void setBlockOrigins(void) {
     s32 i, j;
@@ -437,7 +433,7 @@ void setBlockOrigins(void) {
             gRelPos.vx = (j << 12) - gMapViewPos.vx;
             gRelPos.vy = -gMapViewPos.vy;
             gRelPos.vz = (i << 12) - gMapViewPos.vz;
-            ApplyMatrix(&gViewMatrix, &gRelPos, &D_801F83F8[j + i * 6].pos);
+            ApplyMatrix(&gViewMatrix, &gRelPos, (VECTOR *)gBlockOrigins[j + i * 6].t);
         }
     }
 }
@@ -494,8 +490,8 @@ void drawFarBlocks(void) {
 }
 
 extern SVECTOR gCameraRot;
-extern s16 D_800B56A0;
-extern s16 D_800B6354;
+extern s16 gUnusedMapView;
+extern s16 gMapPerspective;
 extern s32 gFrameCount;
 extern SVECTOR gZeroVec;
 extern SVECTOR gMapViewPos;
@@ -505,7 +501,7 @@ void updateMapView(void) {
 
     gCurTask->r = (gFrameCount & 3) * 0x40;
     gTempPos.vx = 0;
-    D_800B56A0 = 0;
+    gUnusedMapView = 0;
     gTempPos.vz = 0;
     gTempPos.vy = -gCameraRot.vy;
     transformPoint(&gTempPos, &v, &gZeroVec, &gTempPos2);
@@ -519,12 +515,12 @@ void updateMapView(void) {
     setBlockOrigins();
     SetGeomScreen(0x100);
     SetFogNear(0x7D00, 0x100);
-    D_800B6354 = 1;
+    gMapPerspective = 1;
     SetRotMatrix(&gViewMatrix);
     SetTransMatrix(&gViewMatrix);
 }
 
-extern s16 D_800B56A0;
+extern s16 gUnusedMapView;
 extern SVECTOR gTempPos;
 extern SVECTOR gCameraRot;
 extern SVECTOR gZeroVec;
@@ -532,7 +528,7 @@ extern SVECTOR gTempPos2;
 extern VECTOR gCameraPos;
 extern SVECTOR gMapViewPos;
 extern MATRIX gViewMatrix;
-extern s16 D_800B6354;
+extern s16 gMapPerspective;
 void applyMapView(void);
 void setBlockOrigins(void);
 extern void SetGeomScreen(s32 a);
@@ -546,7 +542,7 @@ void updateMapViewTopDown(void) {
     s16 y;
     s16 z;
 
-    D_800B56A0 = 0;
+    gUnusedMapView = 0;
     gTempPos.vx = 0;
     gTempPos.vz = 0;
     gTempPos.vy = -gCameraRot.vy;
@@ -563,7 +559,7 @@ void updateMapViewTopDown(void) {
     SetFogNear(0x7D00, 0x100);
     SetRotMatrix(&gViewMatrix);
     SetTransMatrix(&gViewMatrix);
-    D_800B6354 = 0;
+    gMapPerspective = 0;
 }
 
 typedef struct {
@@ -582,15 +578,14 @@ typedef struct {
     u8 used;
 } MapBlockCells;
 
-extern s16 D_800B56A0;
+extern s16 gUnusedMapView;
 extern MapFaceUv *(*gDrawFuncsFaded[])();
 extern MapFaceUv *(*gDrawFuncs[])();
 extern u16 gViewHalfAnglesNormal[];
 extern u16 *gViewHalfAngles;
 extern MapBlockCells *gCurMapBlock;
-extern s16 D_800B6094;
+extern s16 gCurMapBlockId;
 extern s16 gBlockCell;
-extern MATRIX gBlockOrigins[];
 MapFaceUv *drawFadedQuads(u8 n, MapFaceUv *f);
 MapFaceUv *drawQuads(u8 n, MapFaceUv *f);
 MapFaceUv *drawQuadsTwoSidedBack(u8 n, MapFaceUv *f);
@@ -605,14 +600,14 @@ INCLUDE_ASM("asm/dh3/nonmatchings/dh3", drawMapTask);
 
 extern MapFaceUv *(*gNearDrawFuncsFaded[])();
 extern MapFaceUv *(*gNearDrawFuncs[])();
-extern s32 D_800B6244;
-extern s16 D_800B6354;
-extern u8 D_800B54F0[];
+extern s32 gMapSavedSp;
+extern s16 gMapPerspective;
+extern u8 gMapViewOffset[];
 MapFaceUv *drawFadedQuadsTwoSided(u8 n, MapFaceUv *f);
 void drawMapTopDown(void);
 void drawFarBlocks(void);
-s32 func_8007F57C(void);
-void func_8007F58C();
+s32 GetSp(void);
+void SetSp();
 
 void drawMapTask(void) {
     MapFaceUv *(**draw)();
@@ -637,17 +632,17 @@ void drawMapTask(void) {
     if ((u32)((u8 *)gNextRawFT4 - gRawFT4Start) > 0xFC7F) {
         return;
     }
-    D_800B6244 = func_8007F57C();
-    func_8007F58C(0x1F800350);
-    if (D_800B6354 == 0) {
+    gMapSavedSp = GetSp();
+    SetSp(0x1F800350);
+    if (gMapPerspective == 0) {
         drawMapTopDown();
     } else {
         gCurTask->r = (gFrameCount & 3) * 0x40;
-        D_800B56A0 = 0;
+        gUnusedMapView = 0;
         gTempPos.vx = 0;
         gTempPos.vz = 0;
         gTempPos.vy = -gCameraRotY;
-        transformPoint(&gTempPos, (SVECTOR *)D_800B54F0, &gZeroVec, &gTempPos2);
+        transformPoint(&gTempPos, (SVECTOR *)gMapViewOffset, &gZeroVec, &gTempPos2);
         gMapViewPos.vx = ((gTempPos2.vx + 0x3000) & 0x7000) + (gCameraPos.vx & 0xFFF);
         gMapViewPos.vz = ((gTempPos2.vz + 0x3000) & 0x7000) + (gCameraPos.vz & 0xFFF);
         gMapViewPos.vy = gCameraPos.vy;
@@ -772,7 +767,7 @@ void drawMapTask(void) {
                     z = cellZ + gViewCells[k].dz;
                     gCurMapBlock = &((MapBlockCells *)gMapBlocks)[((x >> 3) & 0x3F) + ((z & 0x3F8) << 3)];
                     cell = &gCurMapBlock->cells[((z & 7) << 3) | (x & 7)];
-                    D_800B6094 = gCurMapBlock->id;
+                    gCurMapBlockId = gCurMapBlock->id;
                     gBlockCell = ((z & 7) << 3) + (x & 7);
                     px = (ox + dx) >> 3;
                     pz = (oz + gViewCells[k++].dz) >> 3;
@@ -827,7 +822,7 @@ void drawMapTask(void) {
                     z = cellZ + gViewCells[k].dz;
                     gCurMapBlock = &((MapBlockCells *)gMapBlocks)[((x >> 3) & 0x3F) + ((z & 0x3F8) << 3)];
                     cell = &gCurMapBlock->cells[((z & 7) << 3) | (x & 7)];
-                    D_800B6094 = gCurMapBlock->id;
+                    gCurMapBlockId = gCurMapBlock->id;
                     gBlockCell = ((z & 7) << 3) + (x & 7);
                     px = (ox + dx) >> 3;
                     pz = (oz + gViewCells[k++].dz) >> 3;
@@ -861,11 +856,11 @@ void drawMapTask(void) {
             drawFarBlocks();
         }
     }
-    func_8007F58C(D_800B6244);
+    SetSp(gMapSavedSp);
 }
 #endif
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B54F0);
+INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gMapViewOffset);
 
 SVECTOR gChaseCamOffset = { 0, 320, -800, 0 };
 
@@ -890,7 +885,7 @@ void drawMapTopDown(void) {
     MapFaceUv *(**draw)();
     MapFaceUv *(*drawAll)();
 
-    D_800B56A0 = 0;
+    gUnusedMapView = 0;
     gTempPos.vx = 0;
     gTempPos.vz = 0;
     gTempPos.vy = -gCameraRotY;
@@ -923,7 +918,7 @@ void drawMapTopDown(void) {
         for (j = -9; j < 9; j++) {
             z = cellZ + j;
             gCurMapBlock = &((MapBlockCells *)gMapBlocks)[((x >> 3) & 0x3F) + ((z & 0x3F8) << 3)];
-            D_800B6094 = gCurMapBlock->id;
+            gCurMapBlockId = gCurMapBlock->id;
             px = (baseX + i) >> 3;
             pz = (baseZ + j) >> 3;
             cell = &gCurMapBlock->cells[((z & 7) << 3) | (x & 7)];
@@ -978,9 +973,9 @@ s32 projectPoint(VECTOR *pos) {
     return 0;
 }
 
-extern SVECTOR D_800B56C0;
-extern VECTOR D_80087AE4;
-extern VECTOR D_80087AF4;
+extern SVECTOR gModelCentre;
+extern VECTOR gModelScale;
+extern VECTOR gBigModelScale;
 extern s16 gUprightAxesSet;
 
 typedef struct WorldFace {
@@ -1029,7 +1024,7 @@ s16 drawModelAt(void *a, VECTOR *pos, s16 *rot) {
         r2.vz = rot[2];
         r2.vy += gFrameCount * 24;
         rotMatrixYZX(&r2, &gScreenModelMatrix);
-        a = (void *)D_801FAB9C;
+        a = (void *)gCarModels[9];
     } else {
         rotMatrixYZX((SVECTOR *)rot, &gScreenModelMatrix);
         if (rot[2] != 0) {
@@ -1055,9 +1050,9 @@ s16 drawModelAt(void *a, VECTOR *pos, s16 *rot) {
     gTempVec2.vz = pos->vz >> 4;
     TransMatrix(&gScreenModelMatrix, &gTempVec2);
     if (gOptions->bigSprites != 0) {
-        ScaleMatrix(&gTempMatrix, &D_80087AF4);
+        ScaleMatrix(&gTempMatrix, &gBigModelScale);
     } else {
-        ScaleMatrix(&gTempMatrix, &D_80087AE4);
+        ScaleMatrix(&gTempMatrix, &gModelScale);
     }
     SetRotMatrix(&gTempMatrix);
     TransMatrix(&gTempMatrix, &gTempVec);
@@ -1068,7 +1063,7 @@ s16 drawModelAt(void *a, VECTOR *pos, s16 *rot) {
         gDrawOtz = -1;
         return 0;
     }
-    RotTransPers(&D_800B56C0, (s32 *)gProjectedXy, &gGteP, &gGteFlag);
+    RotTransPers(&gModelCentre, (s32 *)gProjectedXy, &gGteP, &gGteFlag);
     gDrawOtz = gTempVec2.vz >> 2;
     if (gDrawOtz < 0) {
         gDrawOtz = 0;
@@ -1600,7 +1595,7 @@ s16 isLineClear(VECTOR *a, VECTOR *b) {
 
 extern VECTOR gTempVec2;
 extern s16 gDrawView;
-extern s16 D_800B5FE4;
+extern s16 gOrbitCamTime;
 extern u16 gPlayerCameraYaw;
 extern s16 gLoadedLevel;
 extern s32 gCameraTargetTask;
@@ -1647,13 +1642,13 @@ void updatePlayerCamera(void) {
         do {
             gTempPos.vx = 0;
             gTempPos.vz = 0;
-            D_800B5FE4 += gFrameStep;
-            gTempPos.vy = D_800B5FE4 * 4;
+            gOrbitCamTime += gFrameStep;
+            gTempPos.vy = gOrbitCamTime * 4;
             transformPoint32(&gTempPos, &c, &t->pos, &v->pos);
             if (isLineClear(&v->pos, &gPlayerCar->pos)) {
                 break;
             }
-            D_800B5FE4 = randRange(0x1000);
+            gOrbitCamTime = randRange(0x1000);
             if (n == 0) {
                 gOptions->view = 5;
             }
@@ -1739,7 +1734,7 @@ void nextView(void) {
 }
 
 extern s32 gCameraTargetTask;
-extern char *D_800915D0[];
+extern char *gViewNames[];
 
 void cameraTask(void) {
     Camera *p = (Camera *)gCurTask->vals;
@@ -1752,7 +1747,7 @@ void cameraTask(void) {
             if (gSaveData->usRelease != 0) {
                 y = 0xD0;
             }
-            drawText(0xF0, y, getText(D_800915D0[gOptions->view]), 0x708, 0x320, gColorGreen, gColorGreen);
+            drawText(0xF0, y, getText(gViewNames[gOptions->view]), 0x708, 0x320, gColorGreen, gColorGreen);
         }
         if (gMaskTriangle & ((volatile s32 *)gPadPressedMapped)[0]) {
             nextView();
@@ -1826,7 +1821,7 @@ void introCameraTask(void) {
     scoreTask();
 }
 
-extern s16 D_800B631C;
+extern s16 gIntroFlyPast;
 
 s16 randRange(s32);
 void introHeliTask(void);
@@ -1839,7 +1834,7 @@ void introHeliInitTask(void) {
     gPlayerCar->cutscene = -1;
     p->unkB8 = 0x3000;
     p->heading.vy = gStartAngle;
-    if (D_800B631C != 0) {
+    if (gIntroFlyPast != 0) {
         p->heading.vy = 0x800;
     }
     p->heading.vz = 0;
@@ -1861,7 +1856,7 @@ void introHeliInitTask(void) {
     p->posFx.vx = gTempVec2.vx << 8;
     p->posFx.vz = gTempVec2.vz << 8;
     p->posFx.vy = (t->pos.vy + 0x8C8) << 8;
-    if (D_800B631C != 0) {
+    if (gIntroFlyPast != 0) {
         p->posFx.vx -= 0x100000;
         p->posFx.vz = 0x2580000;
     }
@@ -1881,9 +1876,9 @@ void introHeliInitTask(void) {
     gSoundReq.pan = 0;
     gSoundReq.pitchExtra = 0;
     gSoundReq.volume = 0;
-    gSoundReq.unk12 = 0x3FFF;
+    gSoundReq.volumeParam = 0x3FFF;
     gSoundReq.pitch = 0x1000;
-    gSoundReq.unk16 = 0;
+    gSoundReq.pitchParam = 0;
     gSoundReq.sound = 0x29;
     p->voice = playSound(&gSoundReq, idleVoice);
     gTaskPtrs1[9] = gCurTask;
@@ -1963,7 +1958,7 @@ void introHeliTask(void) {
     gTempVec2.vx = p->posFx.vx >> 8;
     gTempVec2.vy = p->posFx.vy >> 8;
     gTempVec2.vz = p->posFx.vz >> 8;
-    if (distanceXZ32(&t->pos, &gTempVec2) < 2400 && D_800B631C == 0) {
+    if (distanceXZ32(&t->pos, &gTempVec2) < 2400 && gIntroFlyPast == 0) {
         p->slowing = -1;
     }
     if (p->posFx.vy == p->landY && p->swayAngles.pad == 0 && p->moveVel.vz == 0) {
@@ -2122,7 +2117,7 @@ typedef struct {
     u8 pad[0x1020];
 } RawBufs;
 
-extern RawBufs D_80199908[2];
+extern RawBufs gRawFT4Bufs[2];
 
 void initRawFT4Bufs(void) {
     s16 i;
@@ -2133,7 +2128,7 @@ void initRawFT4Bufs(void) {
     do {
         j = 1999;
         do {
-            p = &D_80199908[i].polys[j];
+            p = &gRawFT4Bufs[i].polys[j];
             SetPolyFT4(p);
             SetShadeTex(p, 1);
         } while (j--);
@@ -2245,12 +2240,12 @@ void initDrawEnvs(void) {
 INCLUDE_RODATA("asm/dh3/nonmatchings/dh3", D_80086C30);
 
 typedef struct {
-    s16 unk0;
-    s16 unk2;
+    s16 w;
+    s16 h;
     u8 pad4[0x6C];
-} GeomOffset;
+} DrawEnvSize;
 
-extern GeomOffset D_801FA65C[];
+extern DrawEnvSize gDrawEnvSizes[];
 
 void setNextGeomOffset(void) {
     s16 i = gDrawStep + 1;
@@ -2260,9 +2255,9 @@ void setNextGeomOffset(void) {
     if (gDrawSteps[i].dispBuffer == -1) {
         i = 0;
     }
-    a = D_801FA65C[gDrawSteps[i].drawEnv].unk0;
+    a = gDrawEnvSizes[gDrawSteps[i].drawEnv].w;
     gScreenCenterX = a >> 1;
-    b = D_801FA65C[gDrawSteps[i].drawEnv].unk2;
+    b = gDrawEnvSizes[gDrawSteps[i].drawEnv].h;
     gScreenCenterY = b >> 1;
     applyGeomOffset();
 }
@@ -2277,22 +2272,22 @@ typedef struct {
 extern FrameBuf gFrameBuffers[2];
 
 extern s16 gDebugView;
-extern s16 D_800B662C;
+extern s16 gUnusedFrame3;
 extern s16 gDebugTextY;
 extern s16 gDebugTextY2;
 extern s32 gPad2PressedMapped;
 extern u16 gMaskStart;
 extern u16 gMaskL2;
 extern u16 gMaskR2;
-extern s16 D_800B61C4;
+extern s16 gUnusedNewGame;
 extern volatile s16 gVblanksSinceFlip;
 extern s16 gChaseState;
 extern s16 gIsSubway;
-extern s16 D_800B5718;
+extern s16 gDebugAngle;
 extern s16 gFrameIndex;
 extern s32 gFlipCount;
 extern s32 gLastFrameCount;
-extern s32 D_800B56BC;
+extern s32 gPrevFrameStep;
 extern u32 *gCurOt2;
 extern u8 *gRawFT4Start;
 extern void *gNextPrim;
@@ -2308,7 +2303,7 @@ void flipFrame(void) {
     s16 max;
     DrawStep *t;
 
-    D_800B662C = 32;
+    gUnusedFrame3 = 32;
     gDebugTextY = 50;
     gDebugTextY2 = 50;
     if (gDebugView != 0 && (gMaskStart & *(volatile s32 *)&gPad2PressedMapped) && gScoreScreenOn == 0) {
@@ -2320,7 +2315,7 @@ void flipFrame(void) {
     if (gGameMode == 5) {
         if (getPressedButtons() != 0) {
             gGameMode = 2;
-            D_800B61C4 = -1;
+            gUnusedNewGame = -1;
             gSaveData->attractMode = 0;
         }
         drawDemoText();
@@ -2369,12 +2364,12 @@ void flipFrame(void) {
     setNextGeomOffset();
     DrawOTag(gCurOt + 0x3FF);
     if (gMaskL2 & *(volatile s32 *)&gPad2Mapped) {
-        D_800B5718 += 0x80;
+        gDebugAngle += 0x80;
     }
     if (gMaskR2 & *(volatile s32 *)&gPad2Mapped) {
-        D_800B5718 -= 0x80;
-        if (D_800B5718 <= 0) {
-            D_800B5718 = 0x80;
+        gDebugAngle -= 0x80;
+        if (gDebugAngle <= 0) {
+            gDebugAngle = 0x80;
         }
     }
     gFrameIndex = (gFrameIndex + 1) & 1;
@@ -2385,7 +2380,7 @@ void flipFrame(void) {
     gPrimStart = gNextPrim = gFrameBuffers[gFrameIndex].prim;
     ClearOTagR(gCurOt, 0x400);
     ClearOTagR(gCurOt2, 5);
-    D_800B56BC = gFrameStep;
+    gPrevFrameStep = gFrameStep;
     gFrameStep = gFrameCount - gLastFrameCount;
     gLastFrameCount = gFrameCount;
     max = *(s16 *)&gMaxFrameStep;
@@ -2404,12 +2399,12 @@ extern s16 gBlastFrames;
 extern s16 gBlastRadius;
 extern u16 gMaskL1;
 extern u16 gMaskDown;
-extern s16 D_800B63D4;
+extern s16 gUnusedGame2;
 extern s16 gAnyPressed;
 extern s16 gTrafficLightA;
 extern s16 gTrafficLightB;
-extern s16 D_800B5E94;
-extern s16 D_800B65A4;
+extern s16 gUnusedGame0;
+extern s16 gUnusedGame1;
 extern s16 gSoundOff;
 extern s16 gLoadingScreen;
 extern u8 gProgressPercent;
@@ -2430,7 +2425,7 @@ void gameTask(void) {
     if ((!(gMaskL1 & *(volatile s32 *)gPadMapped) && !(gMaskR1[0] & *(volatile s32 *)gPadMapped) &&
          !(gMaskDown & *(volatile s32 *)gPadMapped)) ||
         (gPlayerCar->cutscene == 0 && gPlayerCar->externalView == 0)) {
-        D_800B63D4 = 0;
+        gUnusedGame2 = 0;
     }
     updatePedals();
     gAnyPressed = getPressedButtons();
@@ -2442,8 +2437,8 @@ void gameTask(void) {
         gTrafficLightA = 1;
         gTrafficLightB = 0;
     }
-    D_800B5E94 = 12;
-    D_800B65A4 = 0;
+    gUnusedGame0 = 12;
+    gUnusedGame1 = 0;
     flipFrame();
     if (gSoundOff == 0 && gDrawView != 7) {
         updateVoices();
@@ -2603,7 +2598,7 @@ void quitTask(void) {
         PadStop();
         StopPAD();
         stopCdAudio();
-        func_8007B120();
+        SpuQuit();
         flushICache();
         if (gEndReason == 4) {
             startNextExe(5);
@@ -2634,9 +2629,9 @@ void waitLogoTask(void) {
     }
 }
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5580);
+INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gGroundPush);
 SVECTOR gSlopeAccel = {0, 0, 0, 0};
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5590);
+INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gClutRowRect);
 INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gTextN);
 INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gTextBonuses);
 INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B55AC);
@@ -2667,45 +2662,45 @@ INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B567C);
 INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gTextNewCar);
 INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gTextLoading);
 INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gTrafficLightA);
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B56A0);
+INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gUnusedMapView);
 INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gLastFrameCount);
 INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gFlipCount);
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B56B0);
+INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gUnusedPrimInit4);
 INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gTrafficDelay);
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B56BC);
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B56C0);
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B56C8);
+INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gPrevFrameStep);
+INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gModelCentre);
+INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gBodyCentre);
 INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gColorWhite);
 INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gColorGreen);
 INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gColorRed);
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B56DC);
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B56E0);
+INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gScoreColor);
+INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gColorRedDim);
 INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gColorDarkRed);
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B56E8);
+INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gColorGold);
 INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gColorBlue);
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B56F0);
+INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gColorLightBlue);
 INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gColorPeach);
 INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gColorBlack);
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B56FC);
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5704);
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5708);
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B570C);
+INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gColorBrick);
+INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gMenuColorTop);
+INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gMenuColorOff);
+INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gMenuColorBottom);
 INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gUprightUp);
 INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gUprightSide);
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5718);
+INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gDebugAngle);
 INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gDebrisVel);
 INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gLoadingScreen);
 INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gNextDrawSteps);
 INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gShadowTex);
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5734);
+INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gUnusedCarInit);
 INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gEngineRev);
 INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gLastSpeed);
 INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gEngineKind);
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B574C);
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5754);
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B575C);
+INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gEngineSounds);
+INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gEngineLeftSounds);
+INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gEngineRightSounds);
 INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gGearSounds);
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B576C);
+INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gEngineStartSounds);
 
 void waitLogoTask(void);
 
@@ -2774,21 +2769,15 @@ void startBootLoadTask(void) {
     gCurTask->func = waitBootLoadTask;
 }
 
-typedef struct {
-    u16 isSubway;
-    u8 pad2[10];
-} StageSubway;
-
-extern StageSubway D_800936C8[];
 extern s16 gFogB;
 extern s16 gFogG;
 extern s16 gFogR;
 extern s16 gVblankPaused;
-extern s16 D_800B5DAC;
-extern s16 D_800B5DB4;
-extern s16 D_800B63C4;
+extern s16 gUnusedPrimInit1;
+extern s16 gUnusedPrimInit2;
+extern s16 gUnusedPrimInit3;
 extern s32 gLastFrameCount;
-extern s16 D_800B56B0;
+extern s16 gUnusedPrimInit4;
 extern s32 gPad2PressedMapped;
 extern s16 gTexAnimOffsets[];
 extern u32 *gCurOt2;
@@ -2798,7 +2787,7 @@ void initDrawEnvs(void);
 void initPrimBuffers(void) {
     s16 i;
 
-    if ((gIsSubway = D_800936C8[gStage].isSubway) != 0) {
+    if ((gIsSubway = gStageInfo[gStage].isSubway) != 0) {
         gFogB = 0;
         gFogG = 0;
         gFogR = 0;
@@ -2813,17 +2802,17 @@ void initPrimBuffers(void) {
     removeTasksByFlags(1);
     gVblankPaused = 0;
     gChaseState = 0;
-    D_800B5DAC = 0x4000;
-    D_800B5DB4 = 0;
+    gUnusedPrimInit1 = 0x4000;
+    gUnusedPrimInit2 = 0;
     buildDepthClutTable();
     initRawFT4Bufs();
     gBlastRadius = 0;
     gVblankPaused = 0;
-    D_800B63C4 = 0;
+    gUnusedPrimInit3 = 0;
     gFrameCount = 1;
     gLastFrameCount = 1;
     gFrameStep = 1;
-    D_800B56B0 = 0;
+    gUnusedPrimInit4 = 0;
     *(volatile s32 *)gPadPressedMapped = 0;
     gPad2PressedMapped = 0;
     i = 7;
@@ -2872,14 +2861,14 @@ void startLevel(void) {
 }
 
 extern s16 gCdPollTimer;
-extern s16 D_800B5F6C;
-extern s16 D_800B60B4;
-extern s16 D_800B60C4;
+extern s16 gUnusedVblank;
+extern s16 gBlink2;
+extern s16 gBlink3;
 extern s16 gTexAnimFrame;
-extern s16 D_800B60D4;
-extern s16 D_800B62AC;
-extern s16 D_800B66A4;
-extern s16 D_8009178C[];
+extern s16 gBlink5;
+extern s16 gPulseShade;
+extern s16 gBlinkDown;
+extern s16 gPulseLevels[];
 extern s32 GetRCnt(s32 spec);
 void readPads(void);
 
@@ -2909,15 +2898,15 @@ void vblankHandler(void) {
         gScreenShake = stepTowards(gScreenShake, 0, 0x200);
         gFrameCount++;
     }
-    D_800B5F6C = 0;
-    D_800B60B4 = (gFrameCount >> 2) & 1;
+    gUnusedVblank = 0;
+    gBlink2 = (gFrameCount >> 2) & 1;
     gTexAnimFrame = (gFrameCount >> 3) & 3;
-    D_800B60C4 = (gFrameCount >> 2) % 3;
-    D_800B60D4 = (gFrameCount >> 2) % 5;
-    D_800B62AC = D_8009178C[(gFrameCount >> 2) % 6] * 40;
+    gBlink3 = (gFrameCount >> 2) % 3;
+    gBlink5 = (gFrameCount >> 2) % 5;
+    gPulseShade = gPulseLevels[(gFrameCount >> 2) % 6] * 40;
     gRandSeed += GetRCnt(0xF2000000);
     gTexAnimOffsets[gRandSeed & 7] ^= 0x28;
-    D_800B66A4 = 0x1F - ((gFrameCount >> 1) & 0x1F);
+    gBlinkDown = 0x1F - ((gFrameCount >> 1) & 0x1F);
     readPads();
     tickDispDelay();
 }
@@ -3220,7 +3209,7 @@ typedef struct {
 } CarStatsGround;
 
 extern s16 gCarDamage;
-extern SVECTOR D_800B5580;
+extern SVECTOR gGroundPush;
 
 void collideCarGround(Car *p) {
     VECTOR unused;
@@ -3253,7 +3242,7 @@ void collideCarGround(Car *p) {
             if ((s16)getGroundHeight(&p->corners[i]) - p->corners[i].vy > 0x30) {
                 if (p == gPlayerCar) {
                     gCarDamage++;
-                    func_8002C640();
+                    resetSteerLoss();
                     dentCar(i);
                 }
                 flags = (gMapBlocks[((p->corners[i].vx >> 12) & 0x3F) + ((p->corners[i].vz >> 6) & 0x1FC0)].block->cells + (((u32)(p->corners[i].vx & 0xFFF) >> 8) + ((p->corners[i].vz & 0xFFF) >> 8) * 16))->flags;
@@ -3319,7 +3308,7 @@ void collideCarGround(Car *p) {
         p->rot.vz = 0;
         p->tilt.vx = 0;
         p->tilt.vz = 0;
-        transformPoint32(&p->rot, &D_800B5580, &p->posFx, &p->posFx);
+        transformPoint32(&p->rot, &gGroundPush, &p->posFx, &p->posFx);
     }
 }
 
@@ -3402,9 +3391,9 @@ INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gViewHalfAnglesNormal);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gViewRingAngles);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80087AE4);
+INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gModelScale);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80087AF4);
+INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gBigModelScale);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gViewCells);
 
@@ -3416,7 +3405,7 @@ INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80090E14);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gViewRowStart2);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_800915D0);
+INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gViewNames);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gLastCameraPos);
 
@@ -3438,11 +3427,11 @@ INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gDrawStepsNormal);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gDrawStepsChase);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009178C);
+INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gPulseLevels);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80091798);
+INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gDepthFades);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_800917F0);
+INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gDepthFadesSubway);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80091800);
 
@@ -3508,9 +3497,9 @@ INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gTextThenTwistToCalibrate);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gTextUseLeftAndRightTo);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80091A14);
+INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gTextPressX);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80091A28);
+INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gTextPressI);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gTextDieHard);
 
@@ -3540,7 +3529,7 @@ INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gTextPressStartToSkip);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gTextGameCompletion);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80091B38);
+INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gTextGameCompleted);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gTextLevelCompletion);
 
@@ -3580,15 +3569,15 @@ INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gViewScale);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80091DE8);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80091E04);
+INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gRivalSpeeds);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gWalkableCells);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80091E20);
+INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gRoadCellKinds);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80091E54);
+INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gLevelKeepOnRoad);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80091E70);
+INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gCarStartStates);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gFarDrawFuncs);
 
@@ -3600,19 +3589,19 @@ INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gDrawFuncsFaded);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gNearDrawFuncs);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80092238);
+INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gUprightTexTable);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_800922B8);
+INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gModelDrawFuncs);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gScreenDrawFuncs);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_800923A8);
+INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gLevelHasBombTimer);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gLevelSkyHeights);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_800923E0);
+INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gSkyBottomOffset);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_800923E8);
+INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gSkyTopOffset);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gSkyVerts);
 
@@ -3620,13 +3609,13 @@ INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gPosedAnims);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gSteamQuad);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80092428);
+INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gPickupColors);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gPickupTexts);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80092460);
+INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gExitSignTexts);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80092474);
+INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gRadarMessage);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gCarStats);
 
@@ -3670,7 +3659,7 @@ INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gBodyBones);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gPauseMenu);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_80093284);
+INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gQuitMenu);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gOptionsMenu);
 
@@ -3688,15 +3677,15 @@ INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_800933C8);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_800933F0);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009341C);
+INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gThinkMenu);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_800934A4);
+INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gGetALifeMenu);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009352C);
+INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gSaveMenu);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_800935B4);
+INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gTitleMenu);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/dh3", D_8009363C);
+INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gTitleContinueMenu);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/dh3", gStageInfo);
 

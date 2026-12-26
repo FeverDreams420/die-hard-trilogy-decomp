@@ -167,8 +167,8 @@ Car *p;
     } else {
         a = c->steerStep * 2;
     }
-    turn = lerp12(c->steerMax, c->steerMax >> 1, p->unk160);
-    back = lerp12(0, p->unk192, p->unk160);
+    turn = lerp12(c->steerMax, c->steerMax >> 1, p->steerLoss);
+    back = lerp12(0, p->steerPull, p->steerLoss);
     if (mode == 3) {
         x = (gAimPos << 20) >> 16;
         if (gOptions->pedalCentre < x) {
@@ -288,14 +288,14 @@ Car *p;
             p->speed = stepTowards(p->speed, -c->maxReverse, c->reverseAccel);
         } else {
             top = max * 16;
-            p->speed = stepTowards(p->speed, (s16)(gPedals[0] * top >> 12), c->limit[p->unk116]);
+            p->speed = stepTowards(p->speed, (s16)(gPedals[0] * top >> 12), c->limit[p->gear]);
         }
     } else if (mode == 1) {
         if (((u16)p->padHeld & gMaskDown) && p->speed > 0) {
             brake = -1;
         }
         if ((u16)p->padHeld & gMaskCross) {
-            p->speed = stepTowards(p->speed, max, c->limit[p->unk116]);
+            p->speed = stepTowards(p->speed, max, c->limit[p->gear]);
         } else if (brake != 0) {
             if (p->wallHitTimer != 0 && p->speed > 0) {
                 p->speed = 0;
@@ -317,12 +317,12 @@ Car *p;
 void shiftGears(Car *p) {
     CarStats *e = &gCarStats[p->type];
 
-    if (p->unk116 < 3 && p->speed > e->limit[p->unk116]) {
-        p->unk116++;
+    if (p->gear < 3 && p->speed > e->limit[p->gear]) {
+        p->gear++;
         p->speed -= e->step;
     }
-    if (p->unk116 != 0 && p->speed < e->limit[p->unk116 - 1] - e->step - 1) {
-        p->unk116--;
+    if (p->gear != 0 && p->speed < e->limit[p->gear - 1] - e->step - 1) {
+        p->gear--;
     }
 }
 
@@ -365,21 +365,21 @@ void setEngineSound(s16 i) {
     gSoundReq.pitchExtra = 0;
     gSoundReq.volume = 0;
     gSoundReq.pitch = 0x400;
-    gSoundReq.unk16 = 0;
+    gSoundReq.pitchParam = 0;
     if (gModelKinds[i] == 4) {
-        gSoundReq.unk12 = 0x3FFF;
+        gSoundReq.volumeParam = 0x3FFF;
         v = 0x3A;
     } else if (gModelKinds[i] == 6) {
-        gSoundReq.unk12 = 0x3FFF;
+        gSoundReq.volumeParam = 0x3FFF;
         v = 0x29;
     } else if (gModelKinds[i] == 5) {
-        gSoundReq.unk12 = 0x3FFF;
+        gSoundReq.volumeParam = 0x3FFF;
         v = 0x47;
     } else if (gModelKinds[i] == 1) {
-        gSoundReq.unk12 = 0x2EDF;
+        gSoundReq.volumeParam = 0x2EDF;
         v = 0x28;
     } else {
-        gSoundReq.unk12 = 0x3FFF;
+        gSoundReq.volumeParam = 0x3FFF;
         v = 0x34;
     }
     gSoundReq.sound = v;
@@ -544,7 +544,7 @@ s16 createRoadTraffic(u16 type, u16 x, u16 z) {
     return -1;
 }
 
-extern s16 D_80093894[];
+extern s16 gSpawnEnabled[];
 extern s16 gDirAngles[];
 extern s16 gTrafficDelay;
 
@@ -567,7 +567,7 @@ s16 k;
     s32 c;
     s16 d;
 
-    if (D_80093894[i] != 0) {
+    if (gSpawnEnabled[i] != 0) {
         if (t == 14) {
             Citizen *p;
 
@@ -1456,8 +1456,8 @@ void startTrafficFly(void) {
     t->func = trafficFlyTask;
 }
 
-extern SVECTOR D_800B58C8;
-extern SVECTOR D_800B58D0;
+extern SVECTOR gTrafficAheadFar;
+extern SVECTOR gTrafficAheadNear;
 extern s16 gSinTable[];
 void trafficCarTask(void);
 void keepTrafficOnRoad();
@@ -1477,12 +1477,12 @@ void trafficTask(void) {
             p->targetYaw = -1;
         }
     } else {
-        transformPoint32(&p->rot, &D_800B58C8, &p->pos, &pt);
+        transformPoint32(&p->rot, &gTrafficAheadFar, &p->pos, &pt);
         if (abs((s16)getGroundHeight(&pt) - p->baseY) > 200) {
             p->targetYaw = p->rot.vy - 0x400;
         }
     }
-    transformPoint32(&p->rot, &D_800B58D0, &p->pos, &pt);
+    transformPoint32(&p->rot, &gTrafficAheadNear, &p->pos, &pt);
     if (abs((s16)getGroundHeight(&pt) - p->baseY) > 200) {
         p->reverseTime = 60;
     }
@@ -1552,9 +1552,9 @@ void trafficTask(void) {
     }
 }
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/game_53BB8", D_800B58C8);
+INCLUDE_SDATA("asm/dh3/nonmatchings/game_53BB8", gTrafficAheadFar);
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/game_53BB8", D_800B58D0);
+INCLUDE_SDATA("asm/dh3/nonmatchings/game_53BB8", gTrafficAheadNear);
 
 int abs(int);
 void trafficTask(void);
@@ -1788,7 +1788,7 @@ void drawGlowSprite(s16 *xy, s16 z, s16 tex, s16 shade, s32 size, u8 *col) {
 }
 
 extern s16 gFlareSpread[];
-extern s16 D_80093918[];
+extern s16 gFlareTexs[];
 
 void drawLensFlare(xy, size)
 s16 *xy;
@@ -1850,7 +1850,7 @@ s16 size;
             shade = size * 2;
         }
         if (s != 0) {
-            drawGlowSprite(xy, 4, D_80093918[i], shade, s, &col);
+            drawGlowSprite(xy, 4, gFlareTexs[i], shade, s, &col);
         }
     } while (i--);
 }
@@ -1928,9 +1928,9 @@ void stageEndTask(void) {
 
 typedef struct {
     VECTOR pos;
-    SVECTOR unk10[10];
-    SVECTOR unk60[10];
-    u8 unkB0[10][4];
+    SVECTOR partRot[10];
+    SVECTOR partVel[10];
+    u8 partSpin[10][4];
     s16 timer;
     u8 padDA[6];
     VECTOR pos2;
@@ -1978,7 +1978,7 @@ typedef struct {
     VECTOR pos;
 } FallingModelSpin;
 
-extern VECTOR D_800BA228[];
+extern VECTOR gFallScales[];
 
 void groundPuffInitTask(void);
 
@@ -2003,22 +2003,22 @@ void createFallingModel(s32 x, s32 z, s32 arg2, s16 model) {
         o->drot.vz = 0x80;
         o->vel = 0xA4;
         for (i = 9; i != -1; i--) {
-            o->unk10[i].vx = randRange(100);
-            o->unk10[i].vz = randRange(100);
-            o->unk10[i].vy = randRange(100);
+            o->partRot[i].vx = randRange(100);
+            o->partRot[i].vz = randRange(100);
+            o->partRot[i].vy = randRange(100);
             randRange(4);
-            o->unkB0[i][0] = randRange(0x40);
-            o->unkB0[i][1] = randRange(0x20);
-            o->unkB0[i][2] = randRange(0x20);
-            o->unk60[i].vx = randRange(50) - 80;
-            o->unk60[i].vy = randRange(160) + 100;
-            o->unk60[i].vz = randRange(80);
+            o->partSpin[i][0] = randRange(0x40);
+            o->partSpin[i][1] = randRange(0x20);
+            o->partSpin[i][2] = randRange(0x20);
+            o->partVel[i].vx = randRange(50) - 80;
+            o->partVel[i].vy = randRange(160) + 100;
+            o->partVel[i].vz = randRange(80);
         }
         o->timer = 0xA0;
         for (i = 63; i != -1; i--) {
-            D_800BA228[i].vx = 0x1000;
-            D_800BA228[i].vz = 0x1000;
-            D_800BA228[i].vy = (s16)randRange(2000) + 3000;
+            gFallScales[i].vx = 0x1000;
+            gFallScales[i].vz = 0x1000;
+            gFallScales[i].vy = (s16)randRange(2000) + 3000;
         }
     }
     t = createPlainTask(groundPuffInitTask, 0x68);
@@ -2127,7 +2127,7 @@ void bombHitTask(void) {
         createBlastRing(&p->pos, 200, 30);
         createFallingModel(p->pos.vx, p->pos.vz, 0, p->model);
         p->time = 0;
-        if (*(s32 *)&D_801984F4[gBombIndex] != 0) {
+        if (*(s32 *)&gBombPoints[gBombIndex].vy != 0) {
             createThrownCitizen(&p->pos);
             createThrownCitizen(&p->pos);
             if (countEnemyIds() == 0) {
@@ -2671,7 +2671,7 @@ void rivalCarInitTask(void);
 void chaseTask(void);
 
 void chaseInitTask(void) {
-    s16 n = gStageInfo[gStage].unk2;
+    s16 n = gStageInfo[gStage].section;
 
     gChasePath = n * 3;
     ((s16 *)gCurTask->vals)[0x114 / 2] = 0;
@@ -2932,7 +2932,7 @@ typedef struct {
     s16 unk2;
 } RivalSpeeds;
 
-extern RivalSpeeds D_80091E04;
+extern RivalSpeeds gRivalSpeeds;
 extern DrawStep gDrawStepsChase[];
 extern u8 gDebrisVel[];
 
@@ -2971,8 +2971,8 @@ void rivalCarTask(void) {
         if (d > 0x1000) {
             d = 0x1000;
         }
-        D_80091E04.unk0 = lerp12(625, 128, d);
-        D_80091E04.unk2 = lerp12(625, 128, d);
+        gRivalSpeeds.unk0 = lerp12(625, 128, d);
+        gRivalSpeeds.unk2 = lerp12(625, 128, d);
     }
     gNextDrawSteps = gDrawStepsChase;
     p->pos.vy = (s16)getGroundHeight(&p->pos);
@@ -3469,7 +3469,7 @@ void createTrackBomb(s16 x, s16 z, u8 *src, s16 d) {
 
 INCLUDE_DATA("asm/dh3/nonmatchings/game_53BB8", gDirAngles);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/game_53BB8", D_80093894);
+INCLUDE_DATA("asm/dh3/nonmatchings/game_53BB8", gSpawnEnabled);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/game_53BB8", gSpawnOffsetsX);
 
@@ -3477,4 +3477,4 @@ INCLUDE_DATA("asm/dh3/nonmatchings/game_53BB8", gSpawnOffsetsZ);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/game_53BB8", gFlareSpread);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/game_53BB8", D_80093918);
+INCLUDE_DATA("asm/dh3/nonmatchings/game_53BB8", gFlareTexs);

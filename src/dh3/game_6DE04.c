@@ -26,15 +26,15 @@ void addScore(s32 delta) {
 }
 
 extern u8 gSkyTopColor;
-extern u8 D_800B63FD;
-extern u8 D_800B63FE;
+extern u8 gSkyTopColorG;
+extern u8 gSkyTopColorB;
 extern s16 gScoreScale[];
 extern u16 gMaskUp;
 extern u16 gMaskDown;
 extern u16 gMaskLeft;
 extern u16 gMaskRight;
 extern u16 gMaskTriangle;
-extern u8 D_800B56DC[];
+extern u8 gScoreColor[];
 extern void drawPaddedNumber(short x, short y, unsigned int value, int d, int a, u8 *b, u8 *c, short len);
 
 void scoreTask(void) {
@@ -42,8 +42,8 @@ void scoreTask(void) {
     s32 step;
 
     dark[0] = gSkyTopColor >> 1;
-    dark[1] = D_800B63FD >> 1;
-    dark[2] = D_800B63FE >> 1;
+    dark[1] = gSkyTopColorG >> 1;
+    dark[2] = gSkyTopColorB >> 1;
     if (gGameMode != 5) {
         if (gMaskTriangle & *(volatile s32 *)&gPad2Mapped) {
             if (gMaskRight & *(volatile s32 *)&gPad2Mapped) {
@@ -67,7 +67,7 @@ void scoreTask(void) {
                 }
             }
         }
-        drawPaddedNumber(0xA0, (gScoreScale[1] * 5 >> 9) + 10, gScore, gScoreScale[0], gScoreScale[1], gColorWhite, D_800B56DC, 10);
+        drawPaddedNumber(0xA0, (gScoreScale[1] * 5 >> 9) + 10, gScore, gScoreScale[0], gScoreScale[1], gColorWhite, gScoreColor, 10);
         drawPaddedNumber(0xA0, (gScoreScale[1] * 5 >> 9) + 13, gScore, gScoreScale[0], gScoreScale[1], dark, dark, 10);
         if (gPendingScore != 0) {
             step = gPendingScore / 2;

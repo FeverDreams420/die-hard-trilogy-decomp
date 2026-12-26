@@ -10,7 +10,7 @@
 #include "dh2/movie.h"
 #include "dh2/engine/exe_load.h"
 
-INCLUDE_DATA("asm/dh2/nonmatchings/movie", D_800A1DEC);
+INCLUDE_DATA("asm/dh2/nonmatchings/movie", gMovieSources);
 
 typedef struct {
     RECT rect[2];
@@ -51,7 +51,7 @@ typedef struct {
 } MovieState;
 
 extern void stopMovie(void);
-extern s16 D_800B7050;
+extern s16 gMovieCdState;
 
 s16 startMovieCd(MovieState *movie) {
     s16 fail = -1;
@@ -74,7 +74,7 @@ s16 startMovieCd(MovieState *movie) {
             }
         } while (i--);
         if (fail) {
-            D_800B7050 = -1;
+            gMovieCdState = -1;
             goto fail;
         }
     }
@@ -111,21 +111,21 @@ s16 startMovieStream(void (*outFunc)(), void (*endFunc)(), MovieState *movie) {
 
 typedef struct {
     u8 pad[0xF0];
-    s16 unkF0;
+    s16 bufIndex;
 } MovieStart;
 
 extern struct {
     u8 pad[0x1C];
     MovieStart *unk1C;
-} *D_801F7594;
+} *gFrameTask;
 
 void initMovieRects(MovieState *movie) {
     MovieSource *info = movie->info;
-    MovieStart *p = D_801F7594->unk1C;
+    MovieStart *p = gFrameTask->unk1C;
 
     movie->streamMode = info->mode;
-    movie->vlcIndex = p->unkF0;
-    movie->rectIndex = p->unkF0;
+    movie->vlcIndex = p->bufIndex;
+    movie->rectIndex = p->bufIndex;
     movie->imgIndex = 0;
     movie->frameDone = 0;
     movie->firstFrame = -1;
@@ -301,10 +301,10 @@ typedef struct {
 extern MovieFile *gCdFiles;
 extern u32 *gMovieImage;
 extern u32 *gMovieImageSum;
-extern s16 D_800B7128;
+extern s16 gUnusedMovie;
 extern s16 gMoviePlaying;
 extern s16 gMovieFramesLeft;
-extern MovieSource D_800A1DEC[];
+extern MovieSource gMovieSources[];
 extern u32 *sumWords(u32 *a, s32 b);
 extern struct Task *createTask(void (*fn)(), s16 flags, s16 size);
 extern s32 decodeMovieFrame(MovieState *dec);
@@ -317,7 +317,7 @@ void playMovie(s16 id, u32 *image) {
     MovieState *movie;
     s16 i;
 
-    D_800B7050 = 0;
+    gMovieCdState = 0;
     movie = (MovieState *)createTask(movieTask, 1, 0x84);
     if (movie == NULL) {
         return;
@@ -333,12 +333,12 @@ void playMovie(s16 id, u32 *image) {
         LoadImage(&rect, image);
         DrawSync(0);
     }
-    movie->info = &D_800A1DEC[id];
+    movie->info = &gMovieSources[id];
     movie->firstSlice = 1;
     movie->started = 0;
     movie->width = 0;
     movie->height = 0;
-    D_800B7128 = -1;
+    gUnusedMovie = -1;
     image = gMovieImage;
     movie->loc[0] = gCdFiles[movie->info->file].loc[0];
     movie->loc[1] = gCdFiles[movie->info->file].loc[1];
@@ -360,7 +360,7 @@ void playMovie(s16 id, u32 *image) {
     movie->mode = 0;
     movie->decoding = 0;
     if (startMovieStream(movieSliceDone, movieEnded, movie) == 0) {
-        D_800B7050 = -1;
+        gMovieCdState = -1;
         gMoviePlaying = 0;
         stopMovie();
         return;
@@ -369,7 +369,7 @@ void playMovie(s16 id, u32 *image) {
     movie->sectors = 0;
     if (decodeMovieFrame(movie) == -1) {
         gMoviePlaying = 0;
-        D_800B7050 = -1;
+        gMovieCdState = -1;
         stopMovie();
         return;
     }

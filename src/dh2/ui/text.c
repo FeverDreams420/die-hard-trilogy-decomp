@@ -64,7 +64,7 @@ void setDrawAreaRows(s32 top, s32 bottom) {
 
     r.w = 320;
     r.h = bottom - top;
-    r.x = D_800B6C38;
+    r.x = gDrawOffsetX;
     r.y = top + gDispOffsetY;
     SetDrawArea(area, &r);
     AddPrim(gCurOt + 0xF9, area++);
@@ -258,7 +258,7 @@ void initTitleTextures(void) {
     }
 }
 
-extern s32 D_800B73B0;
+extern s32 gLetterFaceCount;
 
 s16 initLetterMesh(LogoMesh *m, s32 center) {
     s16 minx = 0x4000;
@@ -276,7 +276,7 @@ s16 initLetterMesh(LogoMesh *m, s32 center) {
     s32 idx;
     s32 k;
 
-    D_800B73B0 = n;
+    gLetterFaceCount = n;
     verts = (SVECTOR *)&m->faces[n];
     while (n--) {
         idx = (s32)f->v[0];
@@ -346,7 +346,7 @@ void initFont(void) {
 
 extern s16 gTextOt;
 extern s16 gTextLeftAlign;
-extern s16 D_800B67DC;
+extern s16 gTextScaleX;
 extern SVECTOR gTextRot;
 extern s16 gTextSemi;
 
@@ -378,11 +378,11 @@ s16 drawText(x, y, text, sx, sy, top, bottom)
     s16 z;
 
     rot = gTextRot;
-    if (D_800B67DC == 0x800) {
+    if (gTextScaleX == 0x800) {
         sy = (sy * 0xC00) >> 12;
     }
-    sx = (sx * D_800B67DC) >> 12;
-    D_800B67DC = 0x1000;
+    sx = (sx * gTextScaleX) >> 12;
+    gTextScaleX = 0x1000;
     if (gTextSemi != 0 && gSaveData->textStyle != 0) {
         gTextLeftAlign = 0;
         gTextSemi = 0;
@@ -521,7 +521,7 @@ s16 drawText(x, y, text, sx, sy, top, bottom)
     return w >> 12;
 }
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/ui/text", D_800B67DC);
+INCLUDE_SDATA("asm/dh2/nonmatchings/ui/text", gTextScaleX);
 
 INCLUDE_SDATA("asm/dh2/nonmatchings/ui/text", gTextRot);
 
@@ -700,7 +700,7 @@ s32 placeSwirlPuff(SVECTOR *pos, Swirl *d, s16 h) {
     return 0;
 }
 
-extern u16 D_800BD78E;
+extern u16 gTitleTex0Tpage;
 
 void drawFadeTile(s32 level) {
     TILE *t = gNextPrim;
@@ -726,7 +726,7 @@ void drawFadeTile(s32 level) {
     SetSemiTrans(t, 1);
     AddPrim(gCurOt + 1, t++);
     p = t;
-    SetDrawMode(p, 1, 1, D_800BD78E, 0);
+    SetDrawMode(p, 1, 1, gTitleTex0Tpage, 0);
     AddPrim(gCurOt + 1, p);
     gNextPrim = (void *)((u8 *)p + 12);
 }
@@ -737,7 +737,7 @@ extern void swirlTask(void);
 extern s32 placeSwirlPuff(SVECTOR *pos, Swirl *d, s16 phase);
 extern u32 gTitleTex7Uv0;
 extern u32 gTitleTex7Uv5;
-extern u16 D_800BD914;
+extern u16 gTitleTex7Uv2;
 extern u16 gTitleTex7Uv3;
 extern u32 gTitleTex4Uv0;
 extern u32 gTitleTex4Uv4;
@@ -823,7 +823,7 @@ void swirlTask(void) {
                                 if (c > 0) {
                                     *(u32 *)&prim->u0 = gTitleTex7Uv0;
                                     *(u32 *)&prim->u1 = gTitleTex7Uv5;
-                                    *(u16 *)&prim->u2 = D_800BD914;
+                                    *(u16 *)&prim->u2 = gTitleTex7Uv2;
                                     *(u16 *)&prim->u3 = gTitleTex7Uv3;
                                     SetSemiTrans(prim, 1);
                                     prim->r0 = c;

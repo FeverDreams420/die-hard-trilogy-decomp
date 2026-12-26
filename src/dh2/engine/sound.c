@@ -443,7 +443,7 @@ void stopVoice(s16 voice) {
 
 extern s16 gSoundOff;
 extern s16 gVoiceIndex;
-extern u8 D_800B7228;
+extern u8 gUnusedVoiceInit;
 extern u32 gKeyOnMask;
 
 void SpuSetKey(long on_off, unsigned long voice_bit);
@@ -455,7 +455,7 @@ void initVoices(void) {
     gSoundOff = -1;
     gVoiceIndex = 0;
     gKeyOnMask = 0;
-    D_800B7228 = 0;
+    gUnusedVoiceInit = 0;
     gLastSpeech = -1;
     gSpeechTimer = 0;
     i = 0x17;

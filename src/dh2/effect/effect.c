@@ -261,11 +261,6 @@ typedef struct {
     s16 spawnDelay;
 } SmokeWisps;
 
-extern u32 D_8015ED94;
-extern u32 D_8015EDB4;
-extern u16 D_8015ED9C;
-extern u16 D_8015EDA0;
-
 void smokeWispsTask(void) {
     SmokeWisps *p;
     s32 z;
@@ -327,10 +322,10 @@ void smokeWispsTask(void) {
                     prim->x2 = sxy[0] - r + (p->wobble[(i & 7) + 6] >> 5);
                     prim->y2 = sxy[1] + r + (p->wobble[(i & 7) + 7] >> 5);
                 }
-                *(u32 *)&prim->u0 = D_8015ED94;
-                *(u32 *)&prim->u1 = D_8015EDB4;
-                *(u16 *)&prim->u2 = D_8015ED9C;
-                *(u16 *)&prim->u3 = D_8015EDA0;
+                *(u32 *)&prim->u0 = *(u32 *)&gTexInfo[9].u0;
+                *(u32 *)&prim->u1 = *(u32 *)&gTexInfo[9].u1b;
+                *(u16 *)&prim->u2 = *(u16 *)&gTexInfo[9].u2;
+                *(u16 *)&prim->u3 = *(u16 *)&gTexInfo[9].u3;
                 SetPolyFT4(prim);
                 SetSemiTrans(prim, 1);
                 t = p->ages[i];
@@ -401,12 +396,10 @@ void createSmokeWisps(Point3 *pos) {
     }
 }
 
-extern u32 D_8015EEFC[];
-
 void imageFadeTask(void) {
     s16 *s = (s16 *)gCurTask->vals;
     POLY_FT4 *p = gNextPrim;
-    u32 *uv = D_8015EEFC;
+    u32 *uv = (u32 *)&gTexInfo[15];
     s16 c;
 
     p->x0 = 0;
@@ -455,7 +448,7 @@ void imageZoomTask(void) {
         p->y3 = 240;
         p->x2 = 0;
         p->y2 = 240;
-        uv = D_8015EEFC;
+        uv = (u32 *)&gTexInfo[15];
         *(u32 *)&p->u0 = *uv++;
         *(u32 *)&p->u1 = *uv++;
         *(u32 *)&p->u2 = *uv++;

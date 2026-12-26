@@ -16,13 +16,11 @@ u8 gCheatKeyPos = 0;
 
 INCLUDE_SDATA("asm/dh3/nonmatchings/ui/cheat", D_800B5A10);
 
-extern s16 D_800936DC;
-
 void cheatSecretLevel(void) {
     gOptions->secretLevel = gOptions->secretLevel == 0;
     if (gOptions->secretLevel) {
         gLoadedLevel = -1;
-        gLevel = D_800936DC;
+        gLevel = gStageInfo[2].level;
         removeCurrentTask();
         gEndReason = 3;
     }
@@ -35,11 +33,11 @@ void cheatClouds(void) {
     gOptions->clouds = gOptions->clouds == 0;
 }
 
-void func_8006E3B0(void) {
+void cheatJump(void) {
     gOptions->jumpCheat = gOptions->jumpCheat == 0;
 }
 
-void func_8006E3D0(void) {
+void cheatSmoothFrames(void) {
     gMaxFrameStep = 1;
 }
 
@@ -91,7 +89,7 @@ void cheatDebugView(void) {
     gDebugView = !gDebugView;
 }
 
-void func_8006E5B0(void) {
+void cheatAltSprites(void) {
     gOptions->altSprites = gOptions->altSprites == 0;
 }
 

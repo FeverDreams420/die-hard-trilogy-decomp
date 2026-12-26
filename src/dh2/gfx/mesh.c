@@ -570,20 +570,20 @@ void func_80032D94(void) {
 
 typedef struct {
     s16 unk0;
-    s16 unk2;
+    s16 vy;
     s16 unk4;
-    s16 unk6;
+    s16 pad;
 } BoxVert;
 
 typedef struct {
     u8 pad0[4];
-    BoxVert *unk4;
+    BoxVert *vertB;
     u8 pad8[4];
-    BoxVert *unkC;
+    BoxVert *vertD;
 } BoxFace;
 
 void turnBoxFace(BoxFace *obj) {
-    if (obj->unk4->unk6 != 0x80 || obj->unkC->unk6 != 0x80) {
+    if (obj->vertB->pad != 0x80 || obj->vertD->pad != 0x80) {
         rotateQuadVerts(1, (s32 *)obj);
     }
 }
@@ -591,12 +591,12 @@ void turnBoxFace(BoxFace *obj) {
 void dimVertex(s32 a) {
     BoxVert *p = (BoxVert *)a;
 
-    if (a != -1 && p->unk6 == p->unk2) {
+    if (a != -1 && p->pad == p->vy) {
         s16 r = randRange(0x20);
-        s16 v = p->unk2 - 0x10;
+        s16 v = p->vy - 0x10;
 
         r += v;
-        p->unk2 = r;
+        p->vy = r;
     }
 }
 

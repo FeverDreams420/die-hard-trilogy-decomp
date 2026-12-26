@@ -12,6 +12,6 @@ void carTask(void);
 void initPlayerCar(void);
 void initCar(s16 a, void *p);
 void carHoldTask(void);
-void func_8002C640(void);
+void resetSteerLoss(void);
 
 #endif /* DH3_GAME_29F84_H */

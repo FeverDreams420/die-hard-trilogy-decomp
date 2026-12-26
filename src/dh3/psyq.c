@@ -4,7 +4,7 @@
 
 INCLUDE_ASM("asm/dh3/nonmatchings/psyq", start);
 
-void func_800783A4(void) {
+void __main(void) {
 }
 
 void SpuSetVoiceAttr(void *attr) {
@@ -79,7 +79,7 @@ void SsUtReverbOff(void) {
 
 INCLUDE_ASM("asm/dh3/nonmatchings/psyq", SpuSetReverb);
 
-INCLUDE_ASM("asm/dh3/nonmatchings/psyq", func_8007B120);
+INCLUDE_ASM("asm/dh3/nonmatchings/psyq", SpuQuit);
 
 INCLUDE_ASM("asm/dh3/nonmatchings/psyq", SpuIsTransferCompleted);
 
@@ -371,7 +371,7 @@ extern void *gStreamReadyCallback, *gStreamEndCallback;
 extern s16 gStreamSector;
 
 void StSetStream(int mode, int start, int end, void (*func1)(), void (*func2)()) {
-    func_8007EF34(1, start, end);
+    setStreamRange(1, start, end);
     gStreamFromMemory = 0;
     gStreamReadyCallback = func1;
     gStreamRgb24 = mode & 1;
@@ -396,14 +396,14 @@ INCLUDE_ASM("asm/dh3/nonmatchings/psyq", dma_execute);
 
 INCLUDE_ASM("asm/dh3/nonmatchings/psyq", init_ring_status);
 
-extern s32 D_801985B0;
-extern s32 D_801FA2B8;
-extern s32 D_801FA344;
+extern s32 gStreamStartFrame;
+extern s32 gStreamEndFrame;
+extern s32 gStreamWaitStart;
 
-void func_8007EF34(s32 arg0, s32 arg1, s32 arg2) {
-    D_801FA344 = arg0;
-    D_801985B0 = arg1;
-    D_801FA2B8 = arg2;
+void setStreamRange(s32 arg0, s32 arg1, s32 arg2) {
+    gStreamWaitStart = arg0;
+    gStreamStartFrame = arg1;
+    gStreamEndFrame = arg2;
 }
 
 extern u32 *gStreamRing;
@@ -471,21 +471,21 @@ INCLUDE_ASM("asm/dh3/nonmatchings/psyq", SetRCnt);
 
 INCLUDE_ASM("asm/dh3/nonmatchings/psyq", GetRCnt);
 
-extern volatile u32 *D_8009EC74;
-extern u32 D_8009EC7C[];
+extern volatile u32 *gIrqRegs;
+extern u32 gRcntIrqMasks[];
 
 int StartRCnt(int spec) {
     spec &= 0xFFFF;
-    D_8009EC74[1] |= D_8009EC7C[spec];
+    gIrqRegs[1] |= gRcntIrqMasks[spec];
     return spec < 3;
 }
 
-extern volatile u32 *D_8009EC74;
-extern u32 D_8009EC7C[];
+extern volatile u32 *gIrqRegs;
+extern u32 gRcntIrqMasks[];
 
 int StopRCnt(int spec) {
     spec &= 0xFFFF;
-    D_8009EC74[1] &= ~D_8009EC7C[spec];
+    gIrqRegs[1] &= ~gRcntIrqMasks[spec];
     return 1;
 }
 
@@ -517,23 +517,23 @@ INCLUDE_ASM("asm/dh3/nonmatchings/psyq", open);
 
 INCLUDE_ASM("asm/dh3/nonmatchings/psyq", FlushCache);
 
-INCLUDE_ASM("asm/dh3/nonmatchings/psyq", func_8007F57C);
+INCLUDE_ASM("asm/dh3/nonmatchings/psyq", GetSp);
 
-INCLUDE_ASM("asm/dh3/nonmatchings/psyq", func_8007F58C);
+INCLUDE_ASM("asm/dh3/nonmatchings/psyq", SetSp);
 
-extern void *D_8009EC8C;
+extern void *gVideoMode;
 
-void *func_8007F59C(void *func) {
-    void *old = D_8009EC8C;
+void *SetVideoMode(void *func) {
+    void *old = gVideoMode;
 
-    D_8009EC8C = func;
+    gVideoMode = func;
     return old;
 }
 
-extern void *D_8009EC8C;
+extern void *gVideoMode;
 
-void *func_8007F5B4(void) {
-    return D_8009EC8C;
+void *GetVideoMode(void) {
+    return gVideoMode;
 }
 
 extern int gPadInitMode;
@@ -890,19 +890,19 @@ void DrawOTagEnv(u32 *p, DRAWENV *env) {
     memcpy(&gGpuEnv.draw, env, sizeof(DRAWENV));
 }
 
-extern u8 D_8009FDE4[];
+extern u8 gCurDrawEnv[];
 
 void *GetDrawEnv(void *env) {
-    memcpy(env, D_8009FDE4, 0x5C);
+    memcpy(env, gCurDrawEnv, 0x5C);
     return env;
 }
 
 INCLUDE_ASM("asm/dh3/nonmatchings/psyq", PutDispEnv);
 
-extern u8 D_8009FE40[];
+extern u8 gCurDispEnv[];
 
 void *GetDispEnv(void *env) {
-    memcpy(env, D_8009FE40, 0x14);
+    memcpy(env, gCurDispEnv, 0x14);
     return env;
 }
 
@@ -1464,7 +1464,7 @@ INCLUDE_ASM("asm/dh3/nonmatchings/psyq", SetFogNear);
 
 INCLUDE_ASM("asm/dh3/nonmatchings/psyq", MulMatrix2);
 
-INCLUDE_ASM("asm/dh3/nonmatchings/psyq", func_800857A8);
+INCLUDE_ASM("asm/dh3/nonmatchings/psyq", NormalClip);
 
 INCLUDE_ASM("asm/dh3/nonmatchings/psyq", DecDCTReset);
 

@@ -9,7 +9,7 @@
 #include "dh2/engine/memcard.h"
 #include "dh2/ui/menu.h"
 
-extern s16 D_800B6AD8;
+extern s16 gTitleShowCount;
 extern s32 *gMovieImage;
 extern u8 gProgressPercent;
 
@@ -285,7 +285,7 @@ void saveToMemory(SaveBlock *obj) {
     obj->page = (s32)gSavedMenu;
     resetMenu(obj);
     openVblankEvent();
-    D_800B70B8 = 1;
+    gGunRequest = 1;
     resumeCdAudio();
 }
 
@@ -309,7 +309,7 @@ void saveGame(s32 menu, s16 mode) {
     s32 ok;
 
     if (gPadTypes == 4) {
-        D_800B70B8 = 2;
+        gGunRequest = 2;
         initPads();
     }
     closeVblankEvent();
@@ -355,7 +355,7 @@ void saveGame(s32 menu, s16 mode) {
     }
     resetMenu((SaveBlock *)menu);
     openVblankEvent();
-    D_800B70B8 = 1;
+    gGunRequest = 1;
     resumeCdAudio();
 }
 #endif
@@ -367,16 +367,16 @@ void startCardFormat(s32 arg0, s16 arg1) {
     formatCard(arg0, 0);
 }
 
-extern u8 D_80098074[];
-extern u8 D_80097E04[];
-extern u8 D_80098110[];
+extern u8 gFormatFailedMenu[];
+extern u8 gFormatMenu[];
+extern u8 gFormattedMenu[];
 
 s32 formatCard(MenuState *p, s32 arg1) {
     char buf[128];
     s16 a;
     s16 b;
 
-    D_800B70B8 = 2;
+    gGunRequest = 2;
     initPads();
     closeVblankEvent();
     openCardEvents();
@@ -389,16 +389,16 @@ s32 formatCard(MenuState *p, s32 arg1) {
     }
     if (a == 0 && b == 0) {
         closeCardEvents();
-        p->page = D_80098074;
+        p->page = gFormatFailedMenu;
     } else if (a != 0 && b != 0) {
         closeCardEvents();
-        p->page = D_80097E04;
+        p->page = gFormatMenu;
     } else {
         goto error;
     }
     resetMenu(p);
     openVblankEvent();
-    D_800B70B8 = 1;
+    gGunRequest = 1;
     return 0;
 
 error:
@@ -407,10 +407,10 @@ error:
     } else {
         format("bu10:");
     }
-    p->page = D_80098110;
+    p->page = gFormattedMenu;
     resetMenu(p);
     openVblankEvent();
-    D_800B70B8 = 1;
+    gGunRequest = 1;
     closeCardEvents();
 }
 
@@ -497,7 +497,7 @@ INCLUDE_DATA("asm/dh2/nonmatchings/engine/memcard", gSaveClut);
 
 INCLUDE_DATA("asm/dh2/nonmatchings/engine/memcard", gCardTitle);
 
-INCLUDE_DATA("asm/dh2/nonmatchings/engine/memcard", D_80097E04);
+INCLUDE_DATA("asm/dh2/nonmatchings/engine/memcard", gFormatMenu);
 
 INCLUDE_DATA("asm/dh2/nonmatchings/engine/memcard", gChooseCardMenu);
 
@@ -505,9 +505,9 @@ INCLUDE_DATA("asm/dh2/nonmatchings/engine/memcard", gSavedMenu);
 
 INCLUDE_DATA("asm/dh2/nonmatchings/engine/memcard", gSaveFailedMenu);
 
-INCLUDE_DATA("asm/dh2/nonmatchings/engine/memcard", D_80098074);
+INCLUDE_DATA("asm/dh2/nonmatchings/engine/memcard", gFormatFailedMenu);
 
-INCLUDE_DATA("asm/dh2/nonmatchings/engine/memcard", D_80098110);
+INCLUDE_DATA("asm/dh2/nonmatchings/engine/memcard", gFormattedMenu);
 
 INCLUDE_DATA("asm/dh2/nonmatchings/engine/memcard", gCardUnformattedMenu);
 

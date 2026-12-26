@@ -32,7 +32,9 @@ typedef struct {
     s16 maxReverse;
     u8 pad3A[0xA];
     s16 step;
-    u8 pad46[0x10];
+    u8 pad46[6];
+    s32 model;
+    u8 pad50[6];
     s16 cameraHeight;
     u8 pad58[0xC];
 } CarStats;
@@ -112,10 +114,10 @@ typedef struct {
     s16 unkA;
     s16 unkC;
     s16 unkE;
-    s16 unk10;
-    s16 unk12;
-    s16 unk14;
-    s16 unk16;
+    s16 panParam;
+    s16 volumeParam;
+    s16 bend;
+    s16 pitchParam;
     u8 unk18;
     u8 unk19;
     u8 unk1A;
@@ -208,10 +210,11 @@ typedef struct {
 
 typedef struct {
     u16 level;
-    u16 unk2;
-    u8 pad4[4];
+    u16 section;
+    u16 isSubway;
+    s16 cdTrack;
     s16 name;
-    s16 unkA;
+    s16 enclosed;
 } StageInfo;
 
 typedef struct {
@@ -263,7 +266,7 @@ typedef struct {
 
 typedef struct {
     u8 pad[0xF0];
-    s16 unkF0;
+    s16 bufIndex;
 } MovieStart;
 
 typedef struct {
@@ -424,15 +427,15 @@ typedef struct {
     u8 *sprites[2];
     s16 unk18;
     void *page;
-    s16 unk20[6];
-    s16 unk2C[6];
+    s16 flash[6];
+    s16 itemColor[6];
     s16 selected;
     s16 open;
-    s16 unk3C;
+    s16 openAngle;
     s16 holdTimer;
     s16 unk40;
-    s16 unk42;
-    s16 unk44;
+    s16 closed;
+    s16 waitView;
     s16 unk46;
 } MenuState;
 
@@ -440,7 +443,7 @@ typedef struct {
     SVECTOR *v[4];
     u16 col;
     u16 flags;
-    s32 unk14;
+    s32 drawFunc;
     s32 unk18;
 } ShatterFace;
 
@@ -487,7 +490,7 @@ typedef struct {
         } d;
     } fade;
     s16 bend;
-    s16 unk16;
+    s16 pitchParam;
     u8 pad18[0xC];
     s32 callback;
 } Voice;
@@ -521,7 +524,7 @@ typedef struct {
     s32 cornerVelY[4];
     s32 cornerY[4];
     s16 steer;
-    s16 unk116;
+    s16 gear;
     s16 spin;
     s16 dents[4];
     s16 unk122;
@@ -537,7 +540,7 @@ typedef struct {
     s16 path;
     s16 pathPoint;
     s16 wallHits;
-    s16 unk160;
+    s16 steerLoss;
     void (*think)();
     s16 unk168;
     s16 slowing;
@@ -553,7 +556,7 @@ typedef struct {
     s16 startYaw;
     s16 unk18E;
     s16 unk190;
-    s16 unk192;
+    s16 steerPull;
     s16 unk194;
     s16 externalView;
     s16 hitsLeft;

@@ -476,7 +476,7 @@ void resetDemoTimer(void) {
 
 extern char gTextDieHardTrilogy[];
 extern char gTextPressStartToPlay[];
-extern u8 D_800B56E0[];
+extern u8 gColorRedDim[];
 
 void drawDemoText(void) {
     if (--gDemoTimer < 0) {
@@ -485,12 +485,12 @@ void drawDemoText(void) {
     }
     if (gFrameCount & 0x100) {
         gTextOt = 0;
-        drawText(0xA0, 0x78, getText(gTextDieHardTrilogy), 0x600, 0x5E8, D_800B56E0, gColorDarkRed);
+        drawText(0xA0, 0x78, getText(gTextDieHardTrilogy), 0x600, 0x5E8, gColorRedDim, gColorDarkRed);
     } else {
         gTextOt = 0;
-        drawText(0xA0, 0x5A, getText(gTextDieHard), 0x400, 0x200, gColorDarkRed, D_800B56E0);
+        drawText(0xA0, 0x5A, getText(gTextDieHard), 0x400, 0x200, gColorDarkRed, gColorRedDim);
         gTextOt = 0;
-        drawText(0xA0, 0x78, getText(gTextWithAVengeance), 0x600, 0x5E8, D_800B56E0, gColorDarkRed);
+        drawText(0xA0, 0x78, getText(gTextWithAVengeance), 0x600, 0x5E8, gColorRedDim, gColorDarkRed);
     }
     gPadMapped[0] |= gMaskL2;
     if (gFrameCount & 0x10) {

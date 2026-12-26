@@ -328,7 +328,7 @@ void copySpawns(void) {
 void func_8003CF44(void) {
 }
 
-extern s32 *D_800B7328;
+extern s32 *gMapFileBuf;
 
 void unpackLevelTask(void) {
     s16 *p = (s16 *)gCurTask->vals;
@@ -362,7 +362,7 @@ void unpackLevelTask(void) {
     case 9:
         gDebugStep = 9;
         gLoadProgress = 75;
-        D_800B7328 = gLoadPtr;
+        gMapFileBuf = gLoadPtr;
         startFileLoad(gLoadPtr, gLoadedLevel + 0x35);
         gLoadDoneFunc = mapLoaded;
         if (gCurTask->func == gDeadTaskFunc) {

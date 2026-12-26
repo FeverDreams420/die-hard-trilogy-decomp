@@ -80,7 +80,7 @@ void loadSoundsTask(void) {
     }
 }
 
-extern s32 D_800BDF04[];
+extern s32 gLevelLoadBuf[];
 
 void loadSoundsTask(void);
 
@@ -98,7 +98,7 @@ void loadLevelTask(void) {
     gDebugFont2 = 0;
     gCdFirstLoad = -1;
     gLevelPack = (void *)align4((s32)gLevelMem);
-    gLoadPtr = (s32 *)align4((s32)D_800BDF04);
+    gLoadPtr = (s32 *)align4((s32)gLevelLoadBuf);
     initWobble();
     startFileLoad(gLoadPtr, gLoadedLevel + 0x3D);
     gLoadDoneFunc = loadSoundsTask;

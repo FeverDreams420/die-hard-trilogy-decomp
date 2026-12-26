@@ -1089,7 +1089,7 @@ void smokeShotTask(void) {
     }
 }
 
-extern SVECTOR D_800B669C;
+extern SVECTOR gSmokeShotOffset;
 
 void smokeShotTask(void);
 
@@ -1102,7 +1102,7 @@ void createSmokeShot(SVECTOR *pos, SVECTOR *rot, s32 a, s32 b, s16 c) {
     s16 k;
 
     t = createTask(smokeShotTask, 3, 0x1F0);
-    v = D_800B669C;
+    v = gSmokeShotOffset;
     if (t == NULL) {
         return;
     }
@@ -1132,7 +1132,7 @@ void createSmokeShot(SVECTOR *pos, SVECTOR *rot, s32 a, s32 b, s16 c) {
     } while (i--);
 }
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/game_5E250", D_800B669C);
+INCLUDE_SDATA("asm/dh2/nonmatchings/game_5E250", gSmokeShotOffset);
 
 typedef struct {
     SVECTOR pos;
@@ -1141,12 +1141,12 @@ typedef struct {
     s16 ang[32];
     s16 spin[32];
     s16 life[32];
-    s16 unk1D0;
-    s16 unk1D2;
-    s16 unk1D4;
+    s16 count;
+    s16 nextAngle;
+    s16 flying;
     u8 pad1D6[8];
     s16 unk1DE;
-    s16 unk1E0;
+    s16 bright;
     s16 hitDist;
     void *ownerVals;
     s32 target;
@@ -1178,25 +1178,25 @@ void explosiveShotTask(void) {
     SetRotMatrix(&gViewMatrix);
     SetTransMatrix(&gViewMatrix);
     i = 0;
-    if (d->unk1D4 != 0) {
+    if (d->flying != 0) {
         addBlastAt(d, 0x80, 0x80, 0x200, 1);
         d->pos.vx += (d->rot.vx << 1) * gFrameStep;
         d->pos.vy += (d->rot.vy << 1) * gFrameStep;
         d->pos.vz += (d->rot.vz << 1) * gFrameStep;
-        if (d->unk1D0 < 31) {
-            (d->pts + d->unk1D0)->vx = d->pos.vx;
-            (d->pts + d->unk1D0)->vy = d->pos.vy;
-            (d->pts + d->unk1D0)->vz = d->pos.vz;
-            d->ang[d->unk1D0] = d->unk1D2;
-            d->spin[d->unk1D0] = randRange(0x30) + 0x10;
-            d->life[d->unk1D0] = 0x80;
-            d->unk1D2 += 0x100;
-            d->unk1D0++;
+        if (d->count < 31) {
+            (d->pts + d->count)->vx = d->pos.vx;
+            (d->pts + d->count)->vy = d->pos.vy;
+            (d->pts + d->count)->vz = d->pos.vz;
+            d->ang[d->count] = d->nextAngle;
+            d->spin[d->count] = randRange(0x30) + 0x10;
+            d->life[d->count] = 0x80;
+            d->nextAngle += 0x100;
+            d->count++;
         }
     }
     prim = (POLY_FT4 *)gNextPrim;
     p = prim;
-    for (i = 0; i < d->unk1D0 - 1; i++) {
+    for (i = 0; i < d->count - 1; i++) {
         if (d->life[i] >= 0) {
             shade = d->life[i] / 2;
             d->life[i] -= gFrameStep * 4;
@@ -1234,11 +1234,11 @@ void explosiveShotTask(void) {
         }
     }
     gNextPrim = prim;
-    d->unk1E0 -= 0x20;
+    d->bright -= 0x20;
     old = d->hitDist;
     if (old == -1) {
-        if (d->unk1E0 < 0) {
-            d->unk1D4 = 0;
+        if (d->bright < 0) {
+            d->flying = 0;
             if (done != 0) {
                 removeCurrentTask();
             }
@@ -1248,8 +1248,8 @@ void explosiveShotTask(void) {
         if (d->hitDist < gFrameStep * 200) {
             createBlastCloud((Point3 *)d, -1);
             d->hitDist = -1;
-            d->unk1E0 = 0;
-            d->unk1D4 = 0;
+            d->bright = 0;
+            d->flying = 0;
         }
     }
 }
@@ -1265,7 +1265,7 @@ void createExplosiveShot(SVECTOR *pos, SVECTOR *rot, struct Task *owner, s32 a3,
         return;
     }
     d = (ExplosiveShot *)t->data;
-    d->unk1E0 = 0xFF;
+    d->bright = 0xFF;
     if (owner != NULL) {
         d->ownerVals = owner->vals;
         d->owner = owner;
@@ -1286,15 +1286,15 @@ void createExplosiveShot(SVECTOR *pos, SVECTOR *rot, struct Task *owner, s32 a3,
     d->pos.vx = pos->vx;
     d->pos.vy = pos->vy;
     d->pos.vz = pos->vz;
-    d->ang[0] = d->unk1D2;
+    d->ang[0] = d->nextAngle;
     d->spin[0] = 0x20;
     d->life[0] = 0x80;
-    d->unk1D4 = -1;
-    d->unk1D0 = 1;
+    d->flying = -1;
+    d->count = 1;
     d->unk1DE = 1;
 }
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/game_5E250", D_800B66AC);
+INCLUDE_SDATA("asm/dh2/nonmatchings/game_5E250", gShotgunOffset);
 
 void blastCloudTask(void) {
     BlastCloud *d = (BlastCloud *)gCurTask->vals;
@@ -1454,7 +1454,7 @@ void shotgunBlastTask(void) {
     }
 }
 
-extern SVECTOR D_800B66AC;
+extern SVECTOR gShotgunOffset;
 
 void shotgunBlastTask(void);
 
@@ -1466,7 +1466,7 @@ void createShotgunBlast(Point3 *pos) {
     SVECTOR out;
 
     t = createTask(shotgunBlastTask, 3, 0x1F0);
-    v = D_800B66AC;
+    v = gShotgunOffset;
     if (t != NULL) {
         p = (ShotgunBlast *)t->vals;
         p->life = 0x30;

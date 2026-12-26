@@ -49,7 +49,7 @@ typedef struct {
 } MovieState;
 
 extern void stopMovie(void);
-extern s16 D_800B62FC;
+extern s16 gMovieCdState;
 
 s16 startMovieCd(MovieState *movie) {
     s16 fail = -1;
@@ -72,7 +72,7 @@ s16 startMovieCd(MovieState *movie) {
             }
         } while (i--);
         if (fail) {
-            D_800B62FC = -1;
+            gMovieCdState = -1;
             goto fail;
         }
     }
@@ -109,7 +109,7 @@ s16 startMovieStream(void (*outFunc)(), void (*endFunc)(), MovieState *movie) {
 
 typedef struct {
     u8 pad[0xF0];
-    s16 unkF0;
+    s16 bufIndex;
 } MovieStart;
 
 extern struct {
@@ -122,8 +122,8 @@ void initMovieRects(MovieState *movie) {
     MovieStart *p = gTargetTask->unk1C;
 
     movie->streamMode = info->mode;
-    movie->vlcIndex = p->unkF0;
-    movie->rectIndex = p->unkF0;
+    movie->vlcIndex = p->bufIndex;
+    movie->rectIndex = p->bufIndex;
     movie->imgIndex = 0;
     movie->frameDone = 0;
     movie->firstFrame = -1;
@@ -299,7 +299,7 @@ typedef struct {
 extern MovieFile *gCdFiles;
 extern u32 *gMovieImage;
 extern u32 *gMovieImageSum;
-extern s16 D_800B63A4;
+extern s16 gUnusedMovie;
 extern s16 gMoviePlaying;
 extern s16 gMovieFramesLeft;
 extern MovieSource gMovieInfo[];
@@ -315,7 +315,7 @@ void playMovie(s16 id, u32 *image) {
     MovieState *movie;
     s16 i;
 
-    D_800B62FC = 0;
+    gMovieCdState = 0;
     movie = (MovieState *)createTask(movieTask, 1, 0x84);
     if (movie == NULL) {
         return;
@@ -336,7 +336,7 @@ void playMovie(s16 id, u32 *image) {
     movie->started = 0;
     movie->width = 0;
     movie->height = 0;
-    D_800B63A4 = -1;
+    gUnusedMovie = -1;
     image = gMovieImage;
     movie->loc[0] = gCdFiles[movie->info->file].loc[0];
     movie->loc[1] = gCdFiles[movie->info->file].loc[1];
@@ -358,7 +358,7 @@ void playMovie(s16 id, u32 *image) {
     movie->mode = 0;
     movie->decoding = 0;
     if (startMovieStream(movieSliceDone, movieEnded, movie) == 0) {
-        D_800B62FC = -1;
+        gMovieCdState = -1;
         gMoviePlaying = 0;
         stopMovie();
         return;
@@ -367,7 +367,7 @@ void playMovie(s16 id, u32 *image) {
     movie->sectors = 0;
     if (decodeMovieFrame(movie) == -1) {
         gMoviePlaying = 0;
-        D_800B62FC = -1;
+        gMovieCdState = -1;
         stopMovie();
         return;
     }

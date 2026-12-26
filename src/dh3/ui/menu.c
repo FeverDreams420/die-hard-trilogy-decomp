@@ -20,10 +20,10 @@ s16 gBrakeHeld = 0;
 
 INCLUDE_SDATA("asm/dh3/nonmatchings/ui/menu", D_800B589C);
 
-extern s16 D_800B5DF4;
+extern s16 gUnusedViewFlag;
 
 void func_80051410(void) {
-    D_800B5DF4 = -1;
+    gUnusedViewFlag = -1;
 }
 
 void changePlayer(void) {
@@ -65,22 +65,22 @@ void updatePedals(void) {
     }
 }
 
-extern u8 D_80091A28[];
-extern u8 D_80091A14[];
+extern u8 gTextPressI[];
+extern u8 gTextPressX[];
 
 u8 *getStartText(void) {
     if (gPadTypes[0] == 3) {
-        return D_80091A28;
+        return gTextPressI;
     }
-    return D_80091A14;
+    return gTextPressX;
 }
 
-extern s16 D_800B61C4;
+extern s16 gUnusedNewGame;
 
 void startNewGame(void) {
     gGameMode = 3;
     gMovieFramesLeft = 1;
-    D_800B61C4 = 0;
+    gUnusedNewGame = 0;
     gScore = 0;
     gPendingScore = 0;
     gLives = 3;
@@ -109,7 +109,7 @@ typedef struct {
 void continueGame(void) {
     gGameMode = 3;
     gMovieFramesLeft = 1;
-    D_800B61C4 = 0;
+    gUnusedNewGame = 0;
     gTurbos = ((SaveReader *)gSaveData)->maps[gSaveData->currentPlayer].turbos;
     gPendingScore = 0;
     gScore = ((SaveReader *)gSaveData)->maps[gSaveData->currentPlayer].scoreLo;
@@ -130,12 +130,12 @@ void resetMenu(MenuState *p) {
     p->unk40 = 0;
     i = 5;
     do {
-        p->unk2C[i] = 0;
-        p->unk20[i] = 0x1000;
+        p->itemColor[i] = 0;
+        p->flash[i] = 0x1000;
     } while (i--);
     p->selected = 0;
-    p->unk2C[0] = 2;
-    p->unk3C = 0;
+    p->itemColor[0] = 2;
+    p->openAngle = 0;
 }
 
 extern u8 gPauseMenu[];
@@ -394,9 +394,9 @@ typedef struct {
     MenuDrawItem item[1];
 } MenuDrawPage;
 
-extern u8 D_800B5704[];
-extern u8 D_800B5708[];
-extern u8 D_800B570C[];
+extern u8 gMenuColorTop[];
+extern u8 gMenuColorOff[];
+extern u8 gMenuColorBottom[];
 extern u8 gColorBlack[];
 extern s16 gSinTable[];
 extern s16 gTextLeftAlign;
@@ -417,8 +417,8 @@ s16 drawMenu(MenuState *m, s16 shadow) {
     u8 *top;
     u8 *bottom;
 
-    size = gSinTable[m->unk3C] * 7 >> 4;
-    drawText(gScreenWidth >> 1, y, getText(d->title), size, 0x600, D_800B5704, D_800B570C);
+    size = gSinTable[m->openAngle] * 7 >> 4;
+    drawText(gScreenWidth >> 1, y, getText(d->title), size, 0x600, gMenuColorTop, gMenuColorBottom);
     tab = gSinTable;
     if (shadow) {
         gTextOt = 2;
@@ -427,27 +427,27 @@ s16 drawMenu(MenuState *m, s16 shadow) {
     y += 44;
     sin = tab;
     while (d->item[i].text != NULL) {
-        switch (m->unk2C[i]) {
+        switch (m->itemColor[i]) {
         case 0:
-            top = bottom = D_800B5708;
+            top = bottom = gMenuColorOff;
             break;
         case 2:
-            m->unk2C[i] = 1;
+            m->itemColor[i] = 1;
         case 1:
-            top = D_800B5704;
-            bottom = D_800B570C;
+            top = gMenuColorTop;
+            bottom = gMenuColorBottom;
             break;
         }
-        a.r = lerp12(top[0], 255, m->unk20[i]);
-        a.g = lerp12(top[1], 255, m->unk20[i]);
-        a.b = lerp12(top[2], 255, m->unk20[i]);
-        b.r = lerp12(bottom[0], 255, m->unk20[i]);
-        b.g = lerp12(bottom[1], 255, m->unk20[i]);
-        b.b = lerp12(bottom[2], 255, m->unk20[i]);
-        if (m->unk20[i] > 0) {
-            m->unk20[i] -= 0x400;
+        a.r = lerp12(top[0], 255, m->flash[i]);
+        a.g = lerp12(top[1], 255, m->flash[i]);
+        a.b = lerp12(top[2], 255, m->flash[i]);
+        b.r = lerp12(bottom[0], 255, m->flash[i]);
+        b.g = lerp12(bottom[1], 255, m->flash[i]);
+        b.b = lerp12(bottom[2], 255, m->flash[i]);
+        if (m->flash[i] > 0) {
+            m->flash[i] -= 0x400;
         } else {
-            m->unk20[i] = 0;
+            m->flash[i] = 0;
         }
         if (d->item[i].kind == -2) {
             h = d->step;
@@ -460,7 +460,7 @@ s16 drawMenu(MenuState *m, s16 shadow) {
             }
             drawPedalSlider(m->selected, y);
         } else if (d->item[i].kind == -1) {
-            scale = sin[m->unk3C] * d->scale >> 12;
+            scale = sin[m->openAngle] * d->scale >> 12;
             h = d->step;
             *skipToDigit(getText(d->item[i].text)) = gSaveData->currentPlayer + 0x31;
             drawText(x, y, getText(d->item[i].text), scale, h, (u8 *)&a, (u8 *)&b);
@@ -469,7 +469,7 @@ s16 drawMenu(MenuState *m, s16 shadow) {
                 drawTextSemi(x + 6, y + 3, getText(d->item[i].text), scale, h, gColorBlack, gColorBlack);
             }
         } else if (d->item[i].kind == 0) {
-            scale = sin[m->unk3C] * d->scale >> 12;
+            scale = sin[m->openAngle] * d->scale >> 12;
             h = d->step;
             gTextLeftAlign = -1;
             drawText(x, y, getText(d->item[i].text), scale, h, (u8 *)&a, (u8 *)&b);
@@ -480,7 +480,7 @@ s16 drawMenu(MenuState *m, s16 shadow) {
             }
             drawSlider(d->item[i].value, y);
         } else {
-            scale = sin[m->unk3C] * d->scale >> 12;
+            scale = sin[m->openAngle] * d->scale >> 12;
             h = d->step;
             gTextLeftAlign = d->clut;
             drawText(x, y, getText(d->item[i].text), scale, h, (u8 *)&a, (u8 *)&b);
@@ -493,10 +493,10 @@ s16 drawMenu(MenuState *m, s16 shadow) {
         i++;
         y += (d->step * 15 >> 9) + 1;
     }
-    if (m->unk3C < 0x400) {
-        m->unk3C += 0x100;
+    if (m->openAngle < 0x400) {
+        m->openAngle += 0x100;
     } else {
-        m->unk3C = 0x400;
+        m->openAngle = 0x400;
     }
     return y;
 }
@@ -567,25 +567,25 @@ s32 c;
 
     if (gMaskDown & gPadPressed[0]) {
         playMenuMoveSound();
-        p->unk2C[p->selected] = 0;
+        p->itemColor[p->selected] = 0;
         p->selected++;
         if (page->items[p->selected].text == 0) {
             p->selected = 0;
         }
-        p->unk2C[p->selected] = 2;
-        p->unk20[p->selected] = 0x1000;
+        p->itemColor[p->selected] = 2;
+        p->flash[p->selected] = 0x1000;
     }
     if (gMaskUp[0] & gPadPressed[0]) {
         playMenuMoveSound();
-        p->unk2C[p->selected] = 0;
+        p->itemColor[p->selected] = 0;
         p->selected--;
         if (p->selected == -1) {
             while (page->items[p->selected + 1].text != 0) {
                 p->selected++;
             }
         }
-        p->unk2C[p->selected] = 2;
-        p->unk20[p->selected] = 0x1000;
+        p->itemColor[p->selected] = 2;
+        p->flash[p->selected] = 0x1000;
     }
     if ((gMaskTriangle & gPadPressed[0]) && page->canGoBack != 0) {
         playMenuMoveSound();
@@ -639,8 +639,8 @@ void titleMenuTask(void) {
     }
 }
 
-extern u8 D_8009363C[];
-extern u8 D_800935B4[];
+extern u8 gTitleContinueMenu[];
+extern u8 gTitleMenu[];
 
 void titleMenuTask(void);
 
@@ -651,9 +651,9 @@ void titleMenuInitTask(void) {
     initVoices();
     updatePedals();
     if (gSaveData->maps[gSaveData->currentPlayer][0x18]) {
-        p->page = D_8009363C;
+        p->page = gTitleContinueMenu;
     } else {
-        p->page = D_800935B4;
+        p->page = gTitleMenu;
     }
     p->unk46 = 1;
     resetMenu(p);
@@ -675,7 +675,7 @@ extern FrameBuf gFrameBuffers[2];
 extern s16 gVblankPaused;
 extern s16 gCardOverwrite;
 extern s16 gSoundOff;
-extern s16 D_800B5DF4;
+extern s16 gUnusedViewFlag;
 extern u16 gMaskSelect;
 extern volatile s32 gPadReleased[];
 void pauseTask(void) {
@@ -691,7 +691,7 @@ void pauseTask(void) {
     if (gGameMode != 3 || gScoreScreenOn != 0) {
         return;
     }
-    if (d->unk42 != 0) {
+    if (d->closed != 0) {
         if (gPadTypes[0] != 0) {
             if (gMaskSelect & *(volatile u32 *)gPadHeld) {
                 if (gMaskStart & *(volatile u32 *)gPadHeld) {
@@ -712,17 +712,17 @@ void pauseTask(void) {
         d->page = gPauseMenu;
         resetMenu(d);
         if (gLoadedLevel == 5) {
-            d->unk44 = 8;
-            d->unk42 = 0;
+            d->waitView = 8;
+            d->closed = 0;
             return;
         }
     }
-    if (d->unk44 != 0 && gDrawSteps != gDrawStepsNormal) {
-        d->unk42 = 0;
+    if (d->waitView != 0 && gDrawSteps != gDrawStepsNormal) {
+        d->closed = 0;
         return;
     }
     frame = gFrameIndex;
-    d->unk44 = 0;
+    d->waitView = 0;
     DrawSync(0);
     ClearOTagR(gCurOt, 10);
     gFrameIndex ^= 1;
@@ -736,7 +736,7 @@ void pauseTask(void) {
     d->sprites[1] = gFrameBuffers[gFrameIndex].data + 0x9C40;
     gFrameIndex ^= 1;
     d->open = -1;
-    d->unk42 = -1;
+    d->closed = -1;
     muteAllVoices();
     muteCdAudio();
     gCardOverwrite = 0;
@@ -749,10 +749,10 @@ void pauseTask(void) {
         updateCdAudio();
         if ((gMaskTriangle & gPadPressed[0]) && page == gPauseMenu) {
             playMenuMoveSound();
-            D_800B5DF4 = 0;
+            gUnusedViewFlag = 0;
             nextView();
-            d->unk44 = 1;
-            d->unk42 = 0;
+            d->waitView = 1;
+            d->closed = 0;
             d->open = 0;
             gFrameStep = 0;
         }
@@ -821,19 +821,12 @@ void pauseTask(void) {
 
 INCLUDE_SDATA("asm/dh3/nonmatchings/ui/menu", D_800B58B0);
 
-extern s16 D_800B6434;
+extern s16 gUnusedPauseInit;
 extern s16 gPauseResult;
-extern u8 D_80093284[];
-extern u8 D_8009341C[];
-extern u8 D_800934A4[];
-extern u8 D_8009352C[];
-extern u8 *D_800BA6F0;
-extern u8 *D_800BA6F4;
-extern u8 *D_800BA6F8;
-extern u8 *D_800BA6FC;
-extern u8 *D_800BA700;
-extern u8 *D_800BA704;
-extern u8 *D_800BA708;
+extern u8 gQuitMenu[];
+extern u8 gThinkMenu[];
+extern u8 gGetALifeMenu[];
+extern u8 gSaveMenu[];
 
 void pauseTask(void);
 
@@ -846,17 +839,17 @@ void pauseInitTask(void) {
     gCurTask->b = 0;
     d->unk18 = -1;
     d->holdTimer = 0;
-    d->unk42 = -1;
-    d->unk44 = 0;
-    D_800B6434 = 0;
+    d->closed = -1;
+    d->waitView = 0;
+    gUnusedPauseInit = 0;
     gPauseResult = 0;
-    D_800BA6F0 = gPauseMenu;
-    D_800BA6F4 = gPauseMenu;
-    D_800BA6F8 = D_80093284;
-    D_800BA6FC = (u8 *)&gOptionsMenu;
-    D_800BA700 = D_8009341C;
-    D_800BA704 = D_800934A4;
-    D_800BA708 = D_8009352C;
+    gMenuPages[1] = gPauseMenu;
+    gMenuPages[2] = gPauseMenu;
+    gMenuPages[3] = gQuitMenu;
+    gMenuPages[4] = (u8 *)&gOptionsMenu;
+    gMenuPages[5] = gThinkMenu;
+    gMenuPages[6] = gGetALifeMenu;
+    gMenuPages[7] = gSaveMenu;
     gCurTask->func = pauseTask;
 }
 
@@ -883,9 +876,9 @@ void levelSelectTask(void) {
         { "AQUADUCT" },
     };
 
-    drawText(0xA0, 0x50, "X TO LOAD LEVEL", 2000, 1000, D_800B56E8, gColorRed);
-    drawNumber(0xA0, 0x6E, gStage + 1, 2000, 1000, D_800B56E8, gColorRed);
-    drawText(0xA0, 0x8C, names[(s16)gStageInfo[gStage].level].text, 3000, 1000, D_800B56E8, gColorRed);
+    drawText(0xA0, 0x50, "X TO LOAD LEVEL", 2000, 1000, gColorGold, gColorRed);
+    drawNumber(0xA0, 0x6E, gStage + 1, 2000, 1000, gColorGold, gColorRed);
+    drawText(0xA0, 0x8C, names[(s16)gStageInfo[gStage].level].text, 3000, 1000, gColorGold, gColorRed);
     if (gMaskRight & *(volatile s32 *)&gPad2Pressed) {
         gStage = (gStage + 1) % 16;
     }
@@ -918,14 +911,14 @@ extern s16 gArrowX;
 extern s16 gArrowY;
 extern s16 gArrowSize;
 extern s16 gScoreScale;
-extern s16 D_800B6256;
+extern s16 gUnusedHudScale;
 
-void func_80053A64(void) {
+void resetHudScale(void) {
     gArrowX = 0x30;
     gArrowY = 0x32;
     gArrowSize = 0x190;
     gScoreScale = 0x580;
-    D_800B6256 = 0x400;
+    gUnusedHudScale = 0x400;
 }
 
 void func_80053AA8(void) {

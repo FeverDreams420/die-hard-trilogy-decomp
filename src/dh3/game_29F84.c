@@ -39,7 +39,7 @@ extern s16 gDebugTextY;
 extern s32 gPad2PressedMapped;
 extern u16 gMaskL2;
 extern u16 gMaskR2;
-extern s16 D_800B5718;
+extern s16 gDebugAngle;
 extern void *gNextPrim;
 void wipeInitTask(void);
 void removeTasksByFlags(s16 mask);
@@ -49,7 +49,7 @@ void collideCarGround(Car *p);
 void saveCarCorners(Car *p);
 void slideOnSlope(Car *p);
 
-extern u8 D_80091E20[];
+extern u8 gRoadCellKinds[];
 
 void moveToRoad(VECTOR *p) {
     u8 *tbl;
@@ -88,7 +88,7 @@ void moveToRoad(VECTOR *p) {
                 break;
             }
         }
-        tbl = D_80091E20;
+        tbl = gRoadCellKinds;
         if (hit) {
             return;
         }
@@ -98,7 +98,7 @@ void moveToRoad(VECTOR *p) {
 }
 
 void addSpin(Car *p, s16 n) {
-    if (p->unk160 > 0x800) {
+    if (p->steerLoss > 0x800) {
         p->spin += n * 25;
     }
 }
@@ -127,7 +127,7 @@ void handbrakeTurn(void) {
         o->speed = -o->speed;
         return;
     }
-    if (o->unk116 >= 2) {
+    if (o->gear >= 2) {
         if ((u16)o->padHeld & gMaskCross) {
             o->spin = dir * 180;
             addSpin(o, dir);
@@ -145,7 +145,7 @@ typedef struct {
     u8 pad20[0x44];
 } CarStatsSprings;
 
-extern s16 D_80091E54[];
+extern s16 gLevelKeepOnRoad[];
 extern s16 gDebugTextY;
 extern SVECTOR gSlopeVec;
 extern SVECTOR gZeroVec;
@@ -193,7 +193,7 @@ s16 updateSuspension(void) {
             }
             gDebugTextY += 0x10;
             if (p->cornerVelY[i] < -0x800) {
-                if (D_80091E54[gLoadedLevel] != 0) {
+                if (gLevelKeepOnRoad[gLoadedLevel] != 0) {
                     p->cornerVelY[i] = 0;
                     p->cornerY[i] = p->corners[i].vy << 5;
                     moveToRoad(&p->pos);
@@ -230,7 +230,7 @@ s16 updateSuspension(void) {
     p->posFx.vy = p->pos.vy << 5;
     h = (s16)getGroundHeight(&p->pos);
     if (p->pos.vy < h && h - p->pos.vy > 0x200) {
-        if (D_80091E54[gLoadedLevel] != 0) {
+        if (gLevelKeepOnRoad[gLoadedLevel] != 0) {
             moveToRoad(&p->pos);
             p->posFx.vx = p->pos.vx << 5;
             p->posFx.vz = p->pos.vz << 5;
@@ -294,7 +294,7 @@ void updateBodyRoll(void) {
 typedef struct {
     SVECTOR *v[3];
     u8 padC[6];
-    u16 unk12;
+    u16 drawKind;
     void (*drawFunc)(void);
     u8 pad18[4];
 } CarFace;
@@ -421,9 +421,9 @@ s16 flattenCar(step)
     for (f = ((CarModel *)gPlayerModel)->faces; f->drawFunc != NULL; f++) {
         if (f->v[0]->vy == 0 && f->v[1]->vy == 0 && f->v[2]->vy == 0) {
             f->drawFunc = skipModelFace;
-        } else if ((f->unk12 & 0x3F) == 12) {
+        } else if ((f->drawKind & 0x3F) == 12) {
             f->drawFunc = skipModelFace;
-        } else if ((f->unk12 & 0x3F) == 13) {
+        } else if ((f->drawKind & 0x3F) == 13) {
             f->drawFunc = skipModelFace;
         }
     }
@@ -603,10 +603,10 @@ void carTask(void) {
         }
         if (gTurbos != 0) {
             gTextOt = 2;
-            drawNumber(gTurboMeterPos[0] + 0x1C, gTurboMeterPos[1], gTurbos, 0x400, 0x400, gColorRed, D_800B56E8);
+            drawNumber(gTurboMeterPos[0] + 0x1C, gTurboMeterPos[1], gTurbos, 0x400, 0x400, gColorRed, gColorGold);
             if ((gMaskCircle & *(volatile s32 *)gPadPressedMapped) && p->turbo == 0) {
                 playPickupSpeech();
-                gPlayerCar->unk116 = 1;
+                gPlayerCar->gear = 1;
                 gPlayerCar->cornerVelY[0] -= 0x200;
                 gPlayerCar->cornerVelY[3] -= 0x200;
                 gPlayerCar->speed = row->maxSpeed >> 12;
@@ -649,7 +649,7 @@ void carTask(void) {
     if (gDebugView != 0) {
         drawNumber(100, 180, p->pos.vx / 4096, 0x400, 0x200, gColorWhite, gColorRed);
         drawNumber(160, 180, p->pos.vz / 4096, 0x400, 0x200, gColorWhite, gColorRed);
-        drawNumber(220, 180, D_800B5718, 0x400, 0x200, gColorGreen, gColorRed);
+        drawNumber(220, 180, gDebugAngle, 0x400, 0x200, gColorGreen, gColorRed);
     }
     if (p->turbo != 0) {
         p->turbo -= gFrameStep;
@@ -750,7 +750,7 @@ extern s16 gBloodOnScreen;
 extern s16 gWiperDir;
 extern s16 gWiperAngle;
 extern s16 gWiperSpeed;
-extern BombPoint D_801984F4[];
+extern VECTOR gBombPoints[];
 extern void *gCarModels[];
 extern u8 gPlayerModel[];
 void copyModel();
@@ -772,7 +772,7 @@ void initPlayerCar(void) {
     gWiperSpeed = 0x3C;
     p->unk158 = 1;
     gPlayerCar = pl;
-    p->rot.vy = D_801984F4[0].unk0;
+    p->rot.vy = gBombPoints[0].vy;
     clearEnemyIds();
     getModelSize(0x16, &p->size.vx);
     initCar(2, p);
@@ -793,13 +793,13 @@ typedef struct {
 } CarStatsInit;
 
 typedef struct {
-    s16 unk0;
+    s16 state;
     s16 unk2;
 } CarFloor;
 
-extern CarFloor D_80091E70[];
+extern CarFloor gCarStartStates[];
 extern s16 gCarDamage;
-extern s16 D_800B5734;
+extern s16 gUnusedCarInit;
 extern s16 gEngineState;
 extern s16 gEngineRev;
 extern s16 gLastSpeed;
@@ -814,7 +814,7 @@ void initCar(s16 type, void *p) {
 
     if (p == gPlayerCar) {
         gCarDamage = 0;
-        D_800B5734 = 0;
+        gUnusedCarInit = 0;
         gEngineState = 0;
         gEngineRev = 450;
         gLastSpeed = 0;
@@ -823,7 +823,7 @@ void initCar(s16 type, void *p) {
             gOptions->view = 6;
         }
     }
-    floor = D_80091E70[type].unk0;
+    floor = gCarStartStates[type].state;
     ang = ((Car *)p)->rot.vy;
     ((Car *)p)->wallHitTimer = 0;
     ((Car *)p)->skidTimer = 0;
@@ -842,16 +842,16 @@ void initCar(s16 type, void *p) {
     ((Car *)p)->pitchSpeed = 0;
     ((Car *)p)->rollSpeed = 0;
     ((Car *)p)->unk62 = 0;
-    ((Car *)p)->unk116 = 0;
+    ((Car *)p)->gear = 0;
     ((Car *)p)->speed = 0;
     ((Car *)p)->spin = 0;
     ((Car *)p)->unk18E = 0;
     ((Car *)p)->steer = 0;
     ((Car *)p)->type = type;
     ((Car *)p)->unk122 = 0;
-    ((Car *)p)->unk160 = 0;
+    ((Car *)p)->steerLoss = 0;
     ((Car *)p)->unk190 = 0;
-    ((Car *)p)->unk192 = 0;
+    ((Car *)p)->steerPull = 0;
     ((Car *)p)->sirenTimer = 8;
     ((Car *)p)->turbo = 0;
     ((Car *)p)->state = floor;
@@ -899,7 +899,7 @@ void carHoldTask(void) {
     drawCarShadow(p);
 }
 
-void func_8002C640(void) {
+void resetSteerLoss(void) {
     s16 *d = (s16 *)gTaskPtrs1[3]->vals;
 
     d[0xB0] = 0;

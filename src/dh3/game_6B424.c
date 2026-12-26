@@ -12,13 +12,13 @@
 
 s32 randRange(s32);
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/game_6B424", D_800B59E4);
+INCLUDE_SDATA("asm/dh3/nonmatchings/game_6B424", gTrailInnerRight);
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/game_6B424", D_800B59EC);
+INCLUDE_SDATA("asm/dh3/nonmatchings/game_6B424", gTrailInnerLeft);
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/game_6B424", D_800B59F4);
+INCLUDE_SDATA("asm/dh3/nonmatchings/game_6B424", gTrailOuterRight);
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/game_6B424", D_800B59FC);
+INCLUDE_SDATA("asm/dh3/nonmatchings/game_6B424", gTrailOuterLeft);
 
 void func_8006B424(void) {
 }
@@ -73,7 +73,7 @@ void getModelSize(s16 id, s32 *box) {
     box[0] = 0;
     box[1] = 0;
     box[2] = 0;
-    for (q = (ShatterFace *)(m + 8); q->unk14 != 0; q++) {
+    for (q = (ShatterFace *)(m + 8); q->drawFunc != 0; q++) {
         if ((q->flags & 0x7F) == 0xC || (q->flags & 0x7F) == 0xD) {
             continue;
         }
@@ -318,10 +318,10 @@ typedef struct {
 
 extern s16 gStageOver;
 extern s32 gOtz;
-extern SVECTOR D_800B59E4;
-extern SVECTOR D_800B59EC;
-extern SVECTOR D_800B59F4;
-extern SVECTOR D_800B59FC;
+extern SVECTOR gTrailInnerRight;
+extern SVECTOR gTrailInnerLeft;
+extern SVECTOR gTrailOuterRight;
+extern SVECTOR gTrailOuterLeft;
 
 void flameTrailTask(void) {
     FlameTrail *p = (FlameTrail *)gCurTask->vals;
@@ -350,19 +350,19 @@ void flameTrailTask(void) {
     }
     cur = p->cur;
     if (p->stop == 0) {
-        transformPoint32(&q->rot, &D_800B59E4, &q->pos, &pos);
+        transformPoint32(&q->rot, &gTrailInnerRight, &q->pos, &pos);
         p->b[cur][0].vx = pos.vx - p->x;
         p->b[cur][0].vy = pos.vy - p->y;
         p->b[cur][0].vz = pos.vz - p->z;
-        transformPoint32(&q->rot, &D_800B59F4, &q->pos, &pos);
+        transformPoint32(&q->rot, &gTrailOuterRight, &q->pos, &pos);
         p->a[cur][0].vx = pos.vx - p->x;
         p->a[cur][0].vy = pos.vy - p->y + p->yoff;
         p->a[cur][0].vz = pos.vz - p->z;
-        transformPoint32(&q->rot, &D_800B59EC, &q->pos, &pos);
+        transformPoint32(&q->rot, &gTrailInnerLeft, &q->pos, &pos);
         p->b[cur][1].vx = pos.vx - p->x;
         p->b[cur][1].vy = pos.vy - p->y;
         p->b[cur][1].vz = pos.vz - p->z;
-        transformPoint32(&q->rot, &D_800B59FC, &q->pos, &pos);
+        transformPoint32(&q->rot, &gTrailOuterLeft, &q->pos, &pos);
         p->a[cur][1].vx = pos.vx - p->x;
         p->a[cur][1].vy = pos.vy - p->y + p->yoff;
         p->a[cur][1].vz = pos.vz - p->z;
@@ -442,10 +442,10 @@ typedef struct {
 } SkidMarks;
 
 extern s32 gOtz;
-extern SVECTOR D_800B59E4;
-extern SVECTOR D_800B59EC;
-extern SVECTOR D_800B59F4;
-extern SVECTOR D_800B59FC;
+extern SVECTOR gTrailInnerRight;
+extern SVECTOR gTrailInnerLeft;
+extern SVECTOR gTrailOuterRight;
+extern SVECTOR gTrailOuterLeft;
 
 void skidMarksTask(void) {
     SkidMarks *p = (SkidMarks *)gCurTask->vals;
@@ -476,19 +476,19 @@ void skidMarksTask(void) {
     }
     cur = p->cur;
     if (p->stop == 0) {
-        transformPoint32(&q->rot, &D_800B59E4, &q->pos, &pos);
+        transformPoint32(&q->rot, &gTrailInnerRight, &q->pos, &pos);
         p->b[cur][0].vx = pos.vx - p->x;
         p->b[cur][0].vz = pos.vz - p->z;
         p->b[cur][0].vy = getGroundHeight(&pos) - p->y;
-        transformPoint32(&q->rot, &D_800B59F4, &q->pos, &pos);
+        transformPoint32(&q->rot, &gTrailOuterRight, &q->pos, &pos);
         p->a[cur][0].vx = pos.vx - p->x;
         p->a[cur][0].vz = pos.vz - p->z;
         p->a[cur][0].vy = getGroundHeight(&pos) - p->y;
-        transformPoint32(&q->rot, &D_800B59EC, &q->pos, &pos);
+        transformPoint32(&q->rot, &gTrailInnerLeft, &q->pos, &pos);
         p->b[cur][1].vx = pos.vx - p->x;
         p->b[cur][1].vz = pos.vz - p->z;
         p->b[cur][1].vy = getGroundHeight(&pos) - p->y;
-        transformPoint32(&q->rot, &D_800B59FC, &q->pos, &pos);
+        transformPoint32(&q->rot, &gTrailOuterLeft, &q->pos, &pos);
         p->a[cur][1].vx = pos.vx - p->x;
         p->a[cur][1].vz = pos.vz - p->z;
         p->a[cur][1].vy = getGroundHeight(&pos) - p->y;

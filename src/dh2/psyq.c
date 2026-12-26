@@ -4,7 +4,7 @@
 
 INCLUDE_ASM("asm/dh2/nonmatchings/psyq", start);
 
-void func_80078F5C(void) {
+void __main(void) {
 }
 
 void SpuSetVoiceAttr(void *attr) {
@@ -186,14 +186,14 @@ INCLUDE_ASM("asm/dh2/nonmatchings/psyq", SpuClearReverbWorkArea);
 
 INCLUDE_ASM("asm/dh2/nonmatchings/psyq", _SpuInit);
 
-extern int D_800A2650, D_800A21F0, gSpuEvDma;
+extern int gSpuStarted, gSpuStartState, gSpuEvDma;
 void _spu_FiDMA();
 
 void SpuStart(void) {
-    if (D_800A2650 == 0) {
-        D_800A2650 = 1;
+    if (gSpuStarted == 0) {
+        gSpuStarted = 1;
         EnterCriticalSection();
-        D_800A21F0 = 0;
+        gSpuStartState = 0;
         _SpuDataCallback(_spu_FiDMA);
         gSpuEvDma = OpenEvent(0xF0000009, 0x20, 0x2000, 0);
         EnableEvent(gSpuEvDma);
@@ -211,27 +211,27 @@ void SsUtReverbOff(void) {
 
 INCLUDE_ASM("asm/dh2/nonmatchings/psyq", SpuSetReverb);
 
-INCLUDE_ASM("asm/dh2/nonmatchings/psyq", func_8007BC3C);
+INCLUDE_ASM("asm/dh2/nonmatchings/psyq", SpuQuit);
 
 INCLUDE_ASM("asm/dh2/nonmatchings/psyq", SpuIsTransferCompleted);
 
 extern SpuMallocRec *gSpuMemList;
-extern int D_800A2658, D_800A2654;
+extern int gSpuMallocUsed, gSpuMallocMax;
 extern int gSpuAddrShift;
 
 int SpuInitMalloc(int num, SpuMallocRec *top) {
     if (num > 0) {
         top->addr = 0x40001010;
         gSpuMemList = top;
-        D_800A2658 = 0;
-        D_800A2654 = num;
+        gSpuMallocUsed = 0;
+        gSpuMallocMax = num;
         top->size = (0x10000 << gSpuAddrShift) - 0x1010;
         return num;
     }
     return 0;
 }
 
-extern int D_800A21F4, gSpuTransMode;
+extern int gSpuTransferMode, gSpuTransMode;
 
 void SpuSetTransferMode(int mode) {
     int m;
@@ -247,7 +247,7 @@ void SpuSetTransferMode(int mode) {
         m = 0;
         break;
     }
-    D_800A21F4 = mode;
+    gSpuTransferMode = mode;
     gSpuTransMode = m;
 }
 
@@ -258,15 +258,15 @@ u32 SpuSetTransferStartAddr(u32 addr) {
     return addr;
 }
 
-extern int D_800A21CC, D_800A21C8;
+extern int gSpuTransferCallback, gSpuTransferDone;
 
 u32 SpuRead(u8 *addr, u32 size) {
     if (size > 0x7F000) {
         size = 0x7F000;
     }
     _spu_write(addr, size);
-    if (D_800A21CC == 0) {
-        D_800A21C8 = 0;
+    if (gSpuTransferCallback == 0) {
+        gSpuTransferDone = 0;
     }
     return size;
 }
@@ -294,14 +294,14 @@ void SpuSetKey(int on, u32 voices) {
 
 INCLUDE_ASM("asm/dh2/nonmatchings/psyq", SpuMalloc);
 
-extern int D_800A2200, D_800A21FC;
+extern int gSpuReverbAreaAddr, gSpuReverbAreaOn;
 
 int SpuReserveReverbWorkArea(int on) {
-    if (on && !_SpuIsInAllocateArea_(D_800A2200)) {
-        D_800A21FC = 1;
+    if (on && !_SpuIsInAllocateArea_(gSpuReverbAreaAddr)) {
+        gSpuReverbAreaOn = 1;
         return 1;
     }
-    D_800A21FC = 0;
+    gSpuReverbAreaOn = 0;
     return 0;
 }
 
@@ -402,24 +402,24 @@ int CdSetDebug(int level) {
     return old;
 }
 
-extern char *D_800A2A2C[];
+extern char *gCdComNames[];
 extern char D_80088C70[];
 
 char *CdComstr(u8 com) {
     if (com >= 0x1C) {
         return D_80088C70;
     }
-    return D_800A2A2C[com];
+    return gCdComNames[com];
 }
 
-extern char *D_800A2AAC[];
+extern char *gCdIntrNames[];
 extern char D_80088C70[];
 
 char *CdIntstr(u8 intr) {
     if (intr >= 7) {
         return D_80088C70;
     }
-    return D_800A2AAC[intr];
+    return gCdIntrNames[intr];
 }
 
 int CdSync(int a, u8 *b) {
@@ -609,7 +609,7 @@ void def_cbread(void) {
     DeliverEvent(0xF0000003, 0x40);
 }
 
-extern int D_800BD970;
+extern int gStreamNoLoc;
 void data_ready_callback(void);
 void StCdInterrupt2(void);
 
@@ -620,9 +620,9 @@ int CdRead2(int mode) {
     CdControl(0xE, param, 0);
     if (mode & 0x100) {
         if (mode & 0x20) {
-            D_800BD970 = 0;
+            gStreamNoLoc = 0;
         } else {
-            D_800BD970 = 1;
+            gStreamNoLoc = 1;
         }
         CdDataCallback(data_ready_callback);
         CdReadyCallback(StCdInterrupt2);
@@ -639,7 +639,7 @@ extern void *gStreamReadyCallback, *gStreamEndCallback;
 extern s16 gStreamSector;
 
 void StSetStream(int mode, int start, int end, void (*func1)(), void (*func2)()) {
-    func_8007F99C(1, start, end);
+    setStreamRange(1, start, end);
     gStreamFromMemory = 0;
     gStreamReadyCallback = func1;
     gStreamRgb24 = mode & 1;
@@ -680,14 +680,14 @@ int init_ring_status(int start, u32 n) {
     }
 }
 
-extern s32 D_80169FBC;
-extern s32 D_801F95AC;
-extern s32 D_801F9638;
+extern s32 gStreamStartFrame;
+extern s32 gStreamEndFrame;
+extern s32 gStreamWaitStart;
 
-void func_8007F99C(s32 arg0, s32 arg1, s32 arg2) {
-    D_801F9638 = arg0;
-    D_80169FBC = arg1;
-    D_801F95AC = arg2;
+void setStreamRange(s32 arg0, s32 arg1, s32 arg2) {
+    gStreamWaitStart = arg0;
+    gStreamStartFrame = arg1;
+    gStreamEndFrame = arg2;
 }
 
 extern u32 *gStreamRing;
@@ -718,14 +718,14 @@ void StClearRing(void) {
 extern u32 *gStreamRing;
 extern u32 gStreamRingSize;
 extern int gStreamReadIndex;
-extern s32 D_801F95AC;
+extern s32 gStreamEndFrame;
 
 int StGetNext(u32 **addr, u32 **header) {
     volatile u16 *p = (u16 *)&gStreamRing[gStreamReadIndex * 8];
 
     if (*p == 1) {
         gStreamReadIndex = 0;
-        if (D_801F95AC != 0) {
+        if (gStreamEndFrame != 0) {
             *p = 0;
         }
         p = (u16 *)&gStreamRing[gStreamReadIndex * 8];
@@ -740,16 +740,16 @@ int StGetNext(u32 **addr, u32 **header) {
 }
 
 extern u32 *gStreamRing;
-extern int gStreamFrameIndex, gStreamWriteIndex, gStreamFramePending, D_800B78C4;
-extern u8 D_800B78C0[];
+extern int gStreamFrameIndex, gStreamWriteIndex, gStreamFramePending, gStreamLocFrame;
+extern u8 gStreamLoc[];
 extern void *gStreamReadyCallback;
 
 void data_ready_callback(void) {
     u32 *p = &gStreamRing[gStreamFrameIndex * 8];
 
     *(u16 *)p = 2;
-    *(CdlLOC *)D_800B78C0 = *(CdlLOC *)&p[7];
-    D_800B78C4 = p[2];
+    *(CdlLOC *)gStreamLoc = *(CdlLOC *)&p[7];
+    gStreamLocFrame = p[2];
     gStreamFrameIndex = gStreamWriteIndex;
     if (gStreamReadyCallback) {
         ((void (*)())gStreamReadyCallback)();
@@ -757,15 +757,15 @@ void data_ready_callback(void) {
     gStreamFramePending = 0;
 }
 
-extern int D_800BD970, D_800B78C4;
-extern u8 D_800B78C0[];
+extern int gStreamNoLoc, gStreamLocFrame;
+extern u8 gStreamLoc[];
 
 int StGetBackloc(u8 *loc) {
-    if (D_800BD970 != 0) {
+    if (gStreamNoLoc != 0) {
         return -1;
     }
-    CdIntToPos(CdPosToInt(D_800B78C0) + 1, loc);
-    return D_800B78C4;
+    CdIntToPos(CdPosToInt(gStreamLoc) + 1, loc);
+    return gStreamLocFrame;
 }
 
 extern u32 *gStreamRing;
@@ -818,7 +818,7 @@ INCLUDE_ASM("asm/dh2/nonmatchings/psyq", delete);
 
 INCLUDE_ASM("asm/dh2/nonmatchings/psyq", format);
 
-extern volatile u16 *D_800A2DE8;
+extern volatile u16 *gRcntRegs;
 
 int SetRCnt(int spec, u16 target, int mode) {
     int i = spec & 0xFFFF;
@@ -827,8 +827,8 @@ int SetRCnt(int spec, u16 target, int mode) {
     if (i >= 3) {
         return 0;
     }
-    D_800A2DE8[i * 8 + 2] = 0;
-    D_800A2DE8[i * 8 + 4] = target;
+    gRcntRegs[i * 8 + 2] = 0;
+    gRcntRegs[i * 8 + 4] = target;
     if (i == 0 || i == 1) {
         if (mode & 0x10) {
             m = 0x49;
@@ -844,11 +844,11 @@ int SetRCnt(int spec, u16 target, int mode) {
     if (mode & 0x1000) {
         m |= 0x10;
     }
-    D_800A2DE8[i * 8 + 2] = m;
+    gRcntRegs[i * 8 + 2] = m;
     return 1;
 }
 
-extern volatile u16 *D_800A2DE8;
+extern volatile u16 *gRcntRegs;
 
 int GetRCnt(int spec) {
     int i = spec & 0xFFFF;
@@ -856,28 +856,28 @@ int GetRCnt(int spec) {
     if (i >= 3) {
         return 0;
     }
-    return D_800A2DE8[i * 8];
+    return gRcntRegs[i * 8];
 }
 
-extern volatile u32 *D_800A2DE4;
-extern u32 D_800A2DEC[];
+extern volatile u32 *gIrqRegs;
+extern u32 gRcntIrqMasks[];
 
 int StartRCnt(int spec) {
     spec &= 0xFFFF;
-    D_800A2DE4[1] |= D_800A2DEC[spec];
+    gIrqRegs[1] |= gRcntIrqMasks[spec];
     return spec < 3;
 }
 
-extern volatile u32 *D_800A2DE4;
-extern u32 D_800A2DEC[];
+extern volatile u32 *gIrqRegs;
+extern u32 gRcntIrqMasks[];
 
 int StopRCnt(int spec) {
     spec &= 0xFFFF;
-    D_800A2DE4[1] &= ~D_800A2DEC[spec];
+    gIrqRegs[1] &= ~gRcntIrqMasks[spec];
     return 1;
 }
 
-extern volatile u16 *D_800A2DE8;
+extern volatile u16 *gRcntRegs;
 
 int ResetRCnt(int spec) {
     int i = spec & 0xFFFF;
@@ -885,7 +885,7 @@ int ResetRCnt(int spec) {
     if (i >= 3) {
         return 0;
     }
-    D_800A2DE8[i * 8] = 0;
+    gRcntRegs[i * 8] = 0;
     return 1;
 }
 
@@ -919,23 +919,23 @@ INCLUDE_ASM("asm/dh2/nonmatchings/psyq", firstfile);
 
 INCLUDE_ASM("asm/dh2/nonmatchings/psyq", FlushCache);
 
-INCLUDE_ASM("asm/dh2/nonmatchings/psyq", func_80080004);
+INCLUDE_ASM("asm/dh2/nonmatchings/psyq", GetSp);
 
-INCLUDE_ASM("asm/dh2/nonmatchings/psyq", func_80080014);
+INCLUDE_ASM("asm/dh2/nonmatchings/psyq", SetSp);
 
-extern void *D_800A2DFC;
+extern void *gVideoMode;
 
-void *func_80080024(void *func) {
-    void *old = D_800A2DFC;
+void *SetVideoMode(void *func) {
+    void *old = gVideoMode;
 
-    D_800A2DFC = func;
+    gVideoMode = func;
     return old;
 }
 
-extern void *D_800A2DFC;
+extern void *gVideoMode;
 
-void *func_8008003C(void) {
-    return D_800A2DFC;
+void *GetVideoMode(void) {
+    return gVideoMode;
 }
 
 extern int gPadInitMode;
@@ -1044,36 +1044,36 @@ typedef struct {
     int stack[1004];
     int unk1018[20];
 } IntrEnv;
-extern IntrEnv D_800A2E00;
+extern IntrEnv gIntrState;
 extern volatile u16 *gIntrMaskReg;
-extern volatile u32 *D_800A3E94;
-extern volatile u16 *D_800A3E8C;
+extern volatile u32 *gDpcrReg;
+extern volatile u16 *gIrqStatReg;
 void ResetEntryInt();
 
 void *stopIntr(void) {
-    if (D_800A2E00.started == 0) {
+    if (gIntrState.started == 0) {
         return 0;
     }
     EnterCriticalSection();
-    D_800A2E00.mask = *gIntrMaskReg;
-    D_800A2E00.dmask = *D_800A3E94;
-    *D_800A3E8C = *gIntrMaskReg = 0;
-    *D_800A3E94 &= 0x77777777;
+    gIntrState.mask = *gIntrMaskReg;
+    gIntrState.dmask = *gDpcrReg;
+    *gIrqStatReg = *gIntrMaskReg = 0;
+    *gDpcrReg &= 0x77777777;
     ResetEntryInt();
-    D_800A2E00.started = 0;
-    return &D_800A2E00;
+    gIntrState.started = 0;
+    return &gIntrState;
 }
 
 void *restartIntr(void) {
-    if (D_800A2E00.started) {
+    if (gIntrState.started) {
         return 0;
     }
-    HookEntryInt(D_800A2E00.jmpbuf);
-    D_800A2E00.started = 1;
-    *gIntrMaskReg = D_800A2E00.mask;
-    *D_800A3E94 = D_800A2E00.dmask;
+    HookEntryInt(gIntrState.jmpbuf);
+    gIntrState.started = 1;
+    *gIntrMaskReg = gIntrState.mask;
+    *gDpcrReg = gIntrState.dmask;
     ExitCriticalSection();
-    return &D_800A2E00;
+    return &gIntrState;
 }
 
 void memclr_80080800(u32 *p, int n) {
@@ -1090,33 +1090,33 @@ INCLUDE_ASM("asm/dh2/nonmatchings/psyq", _96_remove);
 
 INCLUDE_ASM("asm/dh2/nonmatchings/psyq", ReturnFromException);
 
-extern u32 D_800A3EA0[];
-extern volatile u32 *D_800A3E9C;
+extern u32 gDmaCallbacks[];
+extern volatile u32 *gDicrReg;
 void trapIntrDMA();
 void *setIntrDMA();
 
 void *startIntrDMA(void) {
-    memclr_80080AE8(D_800A3EA0, 8);
-    *D_800A3E9C = 0;
+    memclr_80080AE8(gDmaCallbacks, 8);
+    *gDicrReg = 0;
     InterruptCallback(3, trapIntrDMA);
     return setIntrDMA;
 }
 
 INCLUDE_ASM("asm/dh2/nonmatchings/psyq", trapIntrDMA);
 
-extern u32 D_800A3EA0[];
-extern volatile u32 *D_800A3E9C;
+extern u32 gDmaCallbacks[];
+extern volatile u32 *gDicrReg;
 
 void *setIntrDMA(int ch, void (*func)()) {
-    void *old = (void *)D_800A3EA0[ch];
+    void *old = (void *)gDmaCallbacks[ch];
 
     if (func != old) {
         if (func != 0) {
-            D_800A3EA0[ch] = (u32)func;
-            *D_800A3E9C = (*D_800A3E9C & 0xFFFFFF) | 0x800000 | (1 << (ch + 16));
+            gDmaCallbacks[ch] = (u32)func;
+            *gDicrReg = (*gDicrReg & 0xFFFFFF) | 0x800000 | (1 << (ch + 16));
         } else {
-            D_800A3EA0[ch] = 0;
-            *D_800A3E9C = ((*D_800A3E9C & 0xFFFFFF) | 0x800000) & ~(1 << (ch + 16));
+            gDmaCallbacks[ch] = 0;
+            *gDicrReg = ((*gDicrReg & 0xFFFFFF) | 0x800000) & ~(1 << (ch + 16));
         }
     }
     return old;
@@ -1128,39 +1128,39 @@ void memclr_80080AE8(u32 *p, int n) {
     }
 }
 
-extern void *D_800A3EC4[];
-extern volatile u32 *D_800A3EE8;
-extern volatile int D_800A3EE4;
+extern void *gVSyncCallbacks[];
+extern volatile u32 *gRcnt1ModeReg;
+extern volatile int gVSyncCount;
 void trapIntrVSync();
 void setIntrVSync(int index, void *func);
 
 void *startIntrVSync(void) {
-    *D_800A3EE8 = 0x107;
-    D_800A3EE4 = 0;
-    memclr_80080C10(D_800A3EC4, 8);
+    *gRcnt1ModeReg = 0x107;
+    gVSyncCount = 0;
+    memclr_80080C10(gVSyncCallbacks, 8);
     InterruptCallback(0, trapIntrVSync);
     return setIntrVSync;
 }
 
-extern volatile int D_800A3EE4;
-extern void *D_800A3EC4[];
+extern volatile int gVSyncCount;
+extern void *gVSyncCallbacks[];
 
 void trapIntrVSync(void) {
     int i;
 
-    D_800A3EE4++;
+    gVSyncCount++;
     for (i = 0; i < 8; i++) {
-        if (D_800A3EC4[i]) {
-            ((void (*)())D_800A3EC4[i])();
+        if (gVSyncCallbacks[i]) {
+            ((void (*)())gVSyncCallbacks[i])();
         }
     }
 }
 
-extern void *D_800A3EC4[];
+extern void *gVSyncCallbacks[];
 
 void setIntrVSync(int index, void *func) {
-    if (func != D_800A3EC4[index]) {
-        D_800A3EC4[index] = func;
+    if (func != gVSyncCallbacks[index]) {
+        gVSyncCallbacks[index] = func;
     }
 }
 
@@ -1172,13 +1172,13 @@ void memclr_80080C10(u32 *p, int n) {
 
 INCLUDE_ASM("asm/dh2/nonmatchings/psyq", VSync);
 
-extern volatile int D_800A3EE4;
+extern volatile int gVSyncCount;
 extern char D_80088FD0[];
 
 void v_wait(int n, int cnt) {
     volatile int c = cnt << 15;
 
-    while (D_800A3EE4 < n) {
+    while (gVSyncCount < n) {
         if (--c == -1) {
             puts(D_80088FD0);
             ChangeClearPAD(0);
@@ -1411,19 +1411,19 @@ void DrawOTagEnv(u32 *p, DRAWENV *env) {
     memcpy(&gGpuEnv.draw, env, sizeof(DRAWENV));
 }
 
-extern u8 D_800A3F54[];
+extern u8 gCurDrawEnv[];
 
 void *GetDrawEnv(void *env) {
-    memcpy(env, D_800A3F54, 0x5C);
+    memcpy(env, gCurDrawEnv, 0x5C);
     return env;
 }
 
 INCLUDE_ASM("asm/dh2/nonmatchings/psyq", PutDispEnv);
 
-extern u8 D_800A3FB0[];
+extern u8 gCurDispEnv[];
 
 void *GetDispEnv(void *env) {
-    memcpy(env, D_800A3FB0, 0x14);
+    memcpy(env, gCurDispEnv, 0x14);
     return env;
 }
 
@@ -1840,27 +1840,27 @@ void DumpDispEnv(DISPENV *env) {
     (*gGpuPrintf)(gDumpRgb24Text, env->isrgb24);
 }
 
-extern int D_800A41E4, D_800A41E8;
+extern int gFontCount, gDumpFont;
 int FntPrint(char *fmt, ...);
 
 void SetDumpFnt(int id) {
-    if (id >= 0 && id <= D_800A41E4) {
-        D_800A41E8 = id;
+    if (id >= 0 && id <= gFontCount) {
+        gDumpFont = id;
         gGpuPrintf = FntPrint;
     }
 }
 
-extern u32 D_800A41EC[];
-extern u16 D_800BBE10, D_800BBE0C;
-extern int D_800A41E4;
-extern u8 D_800A4064[];
+extern u32 gFontImage[];
+extern u16 gFontClut, gFontTpage;
+extern int gFontCount;
+extern u8 gFontStreams[];
 u16 LoadClut2(u32 *clut, int x, int y);
 
 void FntLoad(int tx, int ty) {
-    D_800BBE10 = LoadClut2(D_800A41EC, tx, ty + 0x80);
-    D_800BBE0C = LoadTPage(D_800A41EC + 0x80, 0, 0, tx, ty, 0x80, 0x20);
-    D_800A41E4 = 0;
-    memset(D_800A4064, 0, 0x180);
+    gFontClut = LoadClut2(gFontImage, tx, ty + 0x80);
+    gFontTpage = LoadTPage(gFontImage + 0x80, 0, 0, tx, ty, 0x80, 0x20);
+    gFontCount = 0;
+    memset(gFontStreams, 0, 0x180);
 }
 
 INCLUDE_ASM("asm/dh2/nonmatchings/psyq", FntOpen);
@@ -1919,7 +1919,7 @@ u16 LoadClut2(u32 *clut, int x, int y) {
             (((y) & 0x200) << 2)))
 
 DRAWENV *SetDefDrawEnv(DRAWENV *env, int x, int y, int w, int h) {
-    int pal = (int)func_8008003C();
+    int pal = (int)GetVideoMode();
 
     env->clip.x = x;
     env->clip.y = y;
@@ -2126,26 +2126,26 @@ void DecDCTReset(int mode) {
     MDEC_reset(mode);
 }
 
-extern u32 D_800A5098[], D_800A50D8[], D_800A511C[];
+extern u32 gDctQuantY[], gDctQuantC[], gDctCosTable[];
 
 u32 *DecDCTGetEnv(u32 *env) {
     u32 *d, *s;
     int n;
 
     d = env;
-    s = D_800A5098;
+    s = gDctQuantY;
     n = 16;
     while (n--) {
         *d++ = *s++;
     }
     d = env + 16;
-    s = D_800A50D8;
+    s = gDctQuantC;
     n = 16;
     while (n--) {
         *d++ = *s++;
     }
     d = env + 32;
-    s = D_800A511C;
+    s = gDctCosTable;
     n = 32;
     while (n--) {
         *d++ = *s++;
@@ -2153,7 +2153,7 @@ u32 *DecDCTGetEnv(u32 *env) {
     return env;
 }
 
-extern u32 gMdecQuantTable[], D_800A5098[], D_800A50D8[], gMdecCosTable[];
+extern u32 gMdecQuantTable[], gDctQuantY[], gDctQuantC[], gMdecCosTable[];
 void MDEC_in(u32 *buf, u32 size);
 
 u32 *DecDCTPutEnv(u32 *env) {
@@ -2161,12 +2161,12 @@ u32 *DecDCTPutEnv(u32 *env) {
     u32 *src, *dst;
 
     src = env;
-    dst = D_800A5098;
+    dst = gDctQuantY;
     i = 16;
     while (i--) {
         *dst++ = *src++;
     }
-    dst = D_800A50D8;
+    dst = gDctQuantC;
     src = env + 16;
     i = 16;
     while (i--) {

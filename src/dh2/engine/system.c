@@ -90,7 +90,7 @@ void cdReadDone(void) {
     gCdDoneDelay = 20;
 }
 
-void func_8007BC3C(void);
+void SpuQuit(void);
 
 void reloadLoader(void) {
     printf("Multiple fails, reloading loader\n");
@@ -98,7 +98,7 @@ void reloadLoader(void) {
     PadStop();
     StopPAD();
     ResetCallback();
-    func_8007BC3C();
+    SpuQuit();
     flushICache();
     startNextExe(1);
 }
@@ -193,7 +193,7 @@ extern struct {
     s16 count[3];
     s16 size[3];
     s16 total;
-    s16 unkE;
+    s16 minCount;
     s32 left;
 } gPoolInfo;
 
@@ -228,7 +228,7 @@ void initTasks(void) {
     gPoolInfo.size[0] = 0x400;
     gPoolInfo.size[1] = 0x200;
     gPoolInfo.size[2] = 0x100;
-    gPoolInfo.unkE = 0x20;
+    gPoolInfo.minCount = 0x20;
     left = 0x10000;
     p = gTaskMem;
     for (i = 0; i < gPoolInfo.count[0]; i++) {
@@ -510,15 +510,13 @@ void removeTasksByFlags(s16 mask) {
     }
 }
 
-extern s16 D_801D9B1E[3];
-
 extern void killTask(struct Task *task);
 
 s16 evictTask(s16 size) {
     struct Task *cur = gCurTask;
     struct Task *t;
 
-    if (D_801D9B1E[2] >= size) {
+    if (gPoolInfo.size[2] >= size) {
         for (t = cur->next; t != cur; t = t->next) {
             if ((t->flags & 0x10) && t->pool == 3) {
                 killTask(t);
@@ -526,7 +524,7 @@ s16 evictTask(s16 size) {
             }
         }
     }
-    if (D_801D9B1E[1] >= size) {
+    if (gPoolInfo.size[1] >= size) {
         for (t = cur->next; t != cur; t = t->next) {
             if ((t->flags & 0x10) && t->pool == 2) {
                 killTask(t);
@@ -534,7 +532,7 @@ s16 evictTask(s16 size) {
             }
         }
     }
-    if (D_801D9B1E[0] >= size) {
+    if (gPoolInfo.size[0] >= size) {
         for (t = cur->next; t != cur; t = t->next) {
             if ((t->flags & 0x10) && t->pool == 1) {
                 killTask(t);
@@ -567,20 +565,20 @@ void killTask(struct Task *task) {
 extern void initTasks(void);
 extern void rebootTask(void);
 
-extern s16 D_800B6CA8;
-extern s16 D_800B6BC0;
+extern s16 gTaskEvictions;
+extern s16 gTaskAllocFails;
 extern s32 gTaskCount;
-extern u16 D_800B6C88;
+extern u16 gTaskLoops;
 extern struct Task *gLastRunTask;
 
 void runTasks(void) {
     initTasks();
-    D_800B6CA8 = 0;
-    D_800B6BC0 = 0;
+    gTaskEvictions = 0;
+    gTaskAllocFails = 0;
     gCurTask->func = rebootTask;
     while (gGameMode != 10) {
         gTaskCount++;
-        D_800B6C88++;
+        gTaskLoops++;
         gCurTask->func();
         gLastRunTask = gCurTask;
         gCurTask = gCurTask->next;
@@ -608,8 +606,8 @@ void resetGeomOffset(void) {
     SetGeomOffset(gScreenCenterX, gScreenCenterY + gScreenOffsetY);
 }
 
-extern s16 D_800B6FF0;
-extern s16 D_800B6B98;
+extern s16 gUnusedReset0;
+extern s16 gUnusedReset1;
 
 void resetHardware(void) {
     RECT r;
@@ -617,9 +615,9 @@ void resetHardware(void) {
     CdControlB(8, NULL, NULL);
     PadStop();
     flushICache();
-    D_800B6FF0 = 0;
+    gUnusedReset0 = 0;
     gJointsReady = 0;
-    D_800B6B98 = 0;
+    gUnusedReset1 = 0;
     ResetGraph(0);
     SetGraphDebug(0);
     DrawSync(0);
@@ -645,30 +643,30 @@ void resetHardware(void) {
     SetDispMask(1);
 }
 
-extern void func_80080024(s32 mode);
+extern void SetVideoMode(s32 mode);
 
-extern s16 D_800B7050;
+extern s16 gMovieCdState;
 extern s16 gPadChanged;
-extern s16 D_800B7160;
+extern s16 gNextExeId;
 
 extern void startNextExe(s16 arg0);
-extern void func_80078F5C(void);
+extern void __main(void);
 
 void gameMain(void) {
     u8 unused[0x78];
     RECT rect;
     u8 unused2[0x28];
 
-    func_80078F5C();
+    __main();
     ResetGraph(0);
     gDispOffsetY = 0;
-    D_800B7050 = 0;
+    gMovieCdState = 0;
     gMoviePlaying = 0;
     ResetCallback();
     flushICache();
-    D_800B6FF0 = 0;
+    gUnusedReset0 = 0;
     gJointsReady = 0;
-    D_800B6B98 = 0;
+    gUnusedReset1 = 0;
     gSaveData = (SaveData *)0x80011000;
     gPadChanged = 0;
     CdInit();
@@ -682,11 +680,11 @@ void gameMain(void) {
     if (gSaveData->usRelease != 0) {
         gScreenCenterX = 0xA0;
         gScreenCenterY = 0x78;
-        func_80080024(0);
+        SetVideoMode(0);
     } else {
         gScreenCenterX = 0xA0;
         gScreenCenterY = 0x80;
-        func_80080024(1);
+        SetVideoMode(1);
     }
     resetGeomOffset();
     gProjDist = 0x200;
@@ -702,15 +700,15 @@ void gameMain(void) {
     VSync(0);
     SetDispMask(1);
     runTasks();
-    startNextExe(D_800B7160);
+    startNextExe(gNextExeId);
 }
 
-extern s16 D_800B6D30;
+extern s16 gBootWait;
 
 extern void bootTask(void);
 
 void rebootTask(void) {
-    D_800B6D30 = 0;
+    gBootWait = 0;
     gCurTask->func = bootTask;
 }
 
@@ -723,17 +721,17 @@ typedef struct {
 } FrameTimer;
 
 void frameTask(void);
-void func_800742C4(void);
+void orderingTableTask(void);
 
 typedef struct {
     u8 pad[0xF0];
-    s16 unkF0;
+    s16 bufIndex;
 } MovieStart;
 
 extern struct {
     u8 pad[0x1C];
     MovieStart *unk1C;
-} *D_801F7594;
+} *gFrameTask;
 
 extern DRAWENV *SetDefDrawEnv(DRAWENV *env, s32 x, s32 y, s32 w, s32 h);
 
@@ -742,7 +740,7 @@ void createFrameTask(void) {
     FrameTimer *db;
 
     t = createTaskAfterCurrent(frameTask, 5);
-    D_801F7594 = (void *)t;
+    gFrameTask = (void *)t;
     db = *(FrameTimer **)((u8 *)t + 0x1C);
     db->prim[0] = (u32 *)gPrimBuf0;
     db->prim[1] = (u32 *)gPrimBuf1;
@@ -768,13 +766,13 @@ void createFrameTask(void) {
     db->draw[0].isbg = 0xFF;
     db->draw[1].isbg = 0xFF;
     db->id = 1;
-    db->ot[0] = (u32 *)createTask(func_800742C4, 5, 0x400)->data;
-    db->ot[1] = (u32 *)createTask(func_800742C4, 5, 0x400)->data;
+    db->ot[0] = (u32 *)createTask(orderingTableTask, 5, 0x400)->data;
+    db->ot[1] = (u32 *)createTask(orderingTableTask, 5, 0x400)->data;
     ClearOTagR(db->ot[0], 0xFA);
     ClearOTagR(db->ot[1], 0xFA);
     gCurOt = db->ot[0];
     gPrimStart = gNextPrim = db->prim[0];
-    runTask((struct Task *)D_801F7594);
+    runTask((struct Task *)gFrameTask);
 }
 
 void endLogoTask(void) {
@@ -789,7 +787,7 @@ extern void waitBootTask(void);
 extern void InitPAD(u8 *bufA, s32 lenA, u8 *bufB, s32 lenB);
 
 extern s16 gPadReadCount;
-extern s16 D_800B7240;
+extern s16 gUnusedBoot;
 extern u32 gBootTexture[];
 extern u32 gBootCluts[][8];
 
@@ -811,7 +809,7 @@ void bootTask(void) {
     gPadBuffer0 = (u8 *)0x80012F00;
     gPadBuffer1 = (u8 *)0x80012F80;
     StartPAD();
-    D_800B70B8 = 0;
+    gGunRequest = 0;
     gGunRead = 0;
     gPadReadCount = 0;
     initTitleTextures();
@@ -828,7 +826,7 @@ void bootTask(void) {
     VSync(0);
     VSync(0);
     SetDispMask(1);
-    D_800B7240 = 0;
+    gUnusedBoot = 0;
     gScreenWidth = 0x140;
     gScreenHeight = 0x100;
     createTaskAfterCurrent(logoInitTask, 4);
@@ -859,14 +857,14 @@ void frameTask(void) {
     gPrimStart = gNextPrim = db->prim[db->id];
     PutDrawEnv(&db->draw[db->id]);
     db->id ^= 1;
-    D_800B6C38 = db->draw[db->id].ofs[0];
+    gDrawOffsetX = db->draw[db->id].ofs[0];
 }
 
-void func_800742C4(void) {
+void orderingTableTask(void) {
 }
 
 void waitBootTask(void) {
-    if (D_800B6D30 != -1) {
+    if (gBootWait != -1) {
         gLoadingTaskDone = 1;
         gCurTask->func = initGameTask;
     }
@@ -927,10 +925,10 @@ s16 allocTaskMem(s16 size, struct Task *t) {
             if (freed == 0) {
                 break;
             }
-            D_800B6CA8++;
+            gTaskEvictions++;
         }
     } while (freed);
-    D_800B6BC0++;
+    gTaskAllocFails++;
     return 0;
 }
 
@@ -939,8 +937,8 @@ void initTaskMem(void) {
     u8 *p;
     s16 i;
 
-    if (gPoolInfo.count[0] < gPoolInfo.unkE) {
-        gPoolInfo.count[0] = gPoolInfo.unkE + 1;
+    if (gPoolInfo.count[0] < gPoolInfo.minCount) {
+        gPoolInfo.count[0] = gPoolInfo.minCount + 1;
     }
     if (gPoolInfo.size[0] & 3) {
         gPoolInfo.size[0] = (gPoolInfo.size[0] + 3) & ~3;
@@ -953,10 +951,10 @@ void initTaskMem(void) {
     }
     left = 0x10000;
     p = gTaskMem;
-    left -= gPoolInfo.size[0] * gPoolInfo.unkE;
-    p += gPoolInfo.size[0] * gPoolInfo.unkE;
+    left -= gPoolInfo.size[0] * gPoolInfo.minCount;
+    p += gPoolInfo.size[0] * gPoolInfo.minCount;
     for (i = 0; i < gPoolInfo.count[0]; i++) {
-        if (i >= gPoolInfo.unkE) {
+        if (i >= gPoolInfo.minCount) {
             if (left - gPoolInfo.size[0] < 0) {
                 gPoolInfo.count[0] = i;
                 break;
@@ -1017,7 +1015,7 @@ struct Task *createTaskAfterCurrent(void (*fn)(), s16 flags) {
         return NULL;
     }
     found = 0;
-    for (i = 1; i < gPoolInfo.unkE; i++) {
+    for (i = 1; i < gPoolInfo.minCount; i++) {
         if (gPool0Used[i] == 0) {
             gPool0Used[i] = 0xFF;
             gPools.free[0]--;
@@ -1149,8 +1147,8 @@ extern volatile s32 gPadPressedBuf[];
 extern volatile s32 gPadReleasedBuf[];
 extern DVECTOR gAimPos[];
 extern DVECTOR gMouseMove[];
-extern s16 D_800B73A0;
-extern s16 D_800B70B8;
+extern s16 gGameNumber;
+extern s16 gGunRequest;
 extern u16 gMaskStart;
 extern u16 gMaskCross;
 extern u16 gMaskStartOrCross;
@@ -1174,12 +1172,12 @@ void readPads(void) {
             ((volatile s32 *)&gPadHeld)[i] = 0;
             mode[i] = 0;
         } else if ((&gPadBuffer0)[i][1] == 0x31) {
-            if (D_800B73A0 == 3) {
+            if (gGameNumber == 3) {
                 gPadMapped[i] = 0;
                 ((volatile s32 *)&gPadHeld)[i] = 0;
             } else {
                 if (mode[i] != 4) {
-                    D_800B70B8 = 1;
+                    gGunRequest = 1;
                     mode[i] = 4;
                     gPadChanged = -1;
                 } else {
@@ -1224,12 +1222,12 @@ void readPads(void) {
             mode[i] = 1;
             gPadMapped[i] = remapButtons(((volatile s32 *)&gPadHeld)[i], gButtonMap);
         } else if ((&gPadBuffer0)[i][1] == 0x12) {
-            if (D_800B73A0 == 3) {
+            if (gGameNumber == 3) {
                 gPadMapped[i] = 0;
                 ((volatile s32 *)&gPadHeld)[i] = 0;
             } else {
                 if (mode[i] != 2) {
-                    D_800B70B8 = 2;
+                    gGunRequest = 2;
                     gAimPos[i].vx = 0x100;
                     gAimPos[i].vy = 0x78;
                     gPadChanged = -1;
@@ -1248,7 +1246,7 @@ void readPads(void) {
                 gAimPos[i].vy += dx;
             }
         } else if ((&gPadBuffer0)[i][1] == 0x23) {
-            if (D_800B73A0 == 2) {
+            if (gGameNumber == 2) {
                 gPadMapped[i] = 0;
                 ((volatile s32 *)&gPadHeld)[i] = 0;
             } else {

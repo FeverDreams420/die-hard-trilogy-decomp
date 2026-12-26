@@ -200,13 +200,13 @@ INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_8009EBE4);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_8009EBFC);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_8009EC74);
+INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", gIrqRegs);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_8009EC78);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_8009EC7C);
+INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", gRcntIrqMasks);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_8009EC8C);
+INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", gVideoMode);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_8009EC90);
 
@@ -264,9 +264,9 @@ INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_8009FDDC);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", gGpuSyncCallback);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_8009FDE4);
+INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", gCurDrawEnv);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_8009FE40);
+INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", gCurDispEnv);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_8009FE44);
 

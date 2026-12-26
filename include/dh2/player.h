@@ -72,7 +72,7 @@ typedef struct {
     s16 prevAimY;
     s16 lastCrosshairX;
     s16 lastCrosshairY;
-    DVECTOR unk378;
+    DVECTOR crosshair;
     s16 unk37C;
     s16 unk37E;
     u8 pad380[2];

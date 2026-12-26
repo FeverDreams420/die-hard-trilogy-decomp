@@ -13,21 +13,18 @@
 
 s32 randRange(s32);
 extern SpuVoiceAttr gVoiceAttr;
-extern s16 D_801F76F8;
 extern s16 gSinTable[];
 extern Voice gVoices[];
 
-s16 D_800B59A4 = 6000;
+s16 gGearSoundVolume = 6000;
 
 s16 gIdleRevDelay = 100;
 
-extern s16 D_801F76F8;
-
 void setSoundPitch(s32 v) {
     if (*(s16 *)&gMaxFrameStep != 1) {
-        D_801F76F8 = v;
+        gVoiceAttr.pitch = v;
     } else {
-        D_801F76F8 = v / 2;
+        gVoiceAttr.pitch = v / 2;
     }
 }
 
@@ -73,16 +70,16 @@ void playSweepSound(s16 id) {
     s32 unused[2];
 
     gSoundReq.pan = 0x800;
-    gSoundReq.unk10 = randRange(0x40) + 0x40;
+    gSoundReq.panParam = randRange(0x40) + 0x40;
     gSoundReq.pitchExtra = 5;
     gSoundReq.volume = 3000;
-    gSoundReq.unk12 = 100;
+    gSoundReq.volumeParam = 100;
     gSoundReq.pitch = 0x400;
-    gSoundReq.unk14 = -randRange(3) - 3;
+    gSoundReq.bend = -randRange(3) - 3;
     gSoundReq.sound = id;
     playSound(&gSoundReq, (s32)voiceSweep);
-    gSoundReq.unk10 = -randRange(0x40) - 0x40;
-    gSoundReq.unk14 = -randRange(3) - 3;
+    gSoundReq.panParam = -randRange(0x40) - 0x40;
+    gSoundReq.bend = -randRange(3) - 3;
     gSoundReq.sound = id;
     playSound(&gSoundReq, (s32)voiceSweep);
 }
@@ -100,9 +97,9 @@ void sirenVoice(s16 n) {
     }
     if ((gMaskR1[2] & gPadMapped[0]) || (gMaskR1[0] & gPadMapped[0])) {
         p->volume = stepTowards(p->volume, p->fade.d.vol, 0xFD0);
-        p->pitch = p->unk16;
-    } else if (p->unk16 == 0x800) {
-        p->pitch = stepTowards((u16)p->pitch, p->unk16 >> 1, 8);
+        p->pitch = p->pitchParam;
+    } else if (p->pitchParam == 0x800) {
+        p->pitch = stepTowards((u16)p->pitch, p->pitchParam >> 1, 8);
         p->volume = stepTowards(p->volume, 0, 0x400);
     } else {
         p->volume = 0;
@@ -132,36 +129,36 @@ void startSiren(void) {
     gSoundReq.pitchExtra = 0;
     gSoundReq.volume = 0;
     gSoundReq.pitch = 0x400;
-    gSoundReq.unk14 = 0;
+    gSoundReq.bend = 0;
     switch (gEngineKind) {
     case 0:
-        gSoundReq.unk12 = 0x3000;
+        gSoundReq.volumeParam = 0x3000;
         gSoundReq.sound = 0x28;
-        gSoundReq.unk16 = 0x800;
+        gSoundReq.pitchParam = 0x800;
         break;
     case 2:
-        gSoundReq.unk14 = 1;
-        gSoundReq.unk12 = 0x2710;
+        gSoundReq.bend = 1;
+        gSoundReq.volumeParam = 0x2710;
         gSoundReq.sound = 0x36;
-        gSoundReq.unk16 = 0x4C8;
+        gSoundReq.pitchParam = 0x4C8;
         break;
     case 3:
-        gSoundReq.unk14 = 1;
-        gSoundReq.unk12 = 0x2FA8;
+        gSoundReq.bend = 1;
+        gSoundReq.volumeParam = 0x2FA8;
         gSoundReq.sound = 0x35;
-        gSoundReq.unk16 = 0x384;
+        gSoundReq.pitchParam = 0x384;
         break;
     default:
-        gSoundReq.unk14 = 1;
-        gSoundReq.unk12 = 0x2710;
+        gSoundReq.bend = 1;
+        gSoundReq.volumeParam = 0x2710;
         gSoundReq.sound = 0x35;
-        gSoundReq.unk16 = 0x4C8;
+        gSoundReq.pitchParam = 0x4C8;
         break;
     }
-    gSoundReq.unk10 = 0x200;
+    gSoundReq.panParam = 0x200;
     playSound(&gSoundReq, (s32)sirenVoice);
-    gSoundReq.unk10 = 0xE00;
-    gSoundReq.unk14 = 0;
+    gSoundReq.panParam = 0xE00;
+    gSoundReq.bend = 0;
     playSound(&gSoundReq, (s32)sirenVoice);
 }
 
@@ -256,18 +253,18 @@ INCLUDE_SDATA("asm/dh3/nonmatchings/engine/sound", gEnginePitchScales);
 
 INCLUDE_SDATA("asm/dh3/nonmatchings/engine/sound", gEnginePitchBases);
 
-extern s16 D_800B59A4;
+extern s16 gGearSoundVolume;
 extern u16 gGearSounds[];
 
 void playGearSound(void) {
     gSoundReq.pitchExtra = 0;
     if (gPlayerCar->externalView != 0) {
         gSoundReq.pan = 0x800;
-        gSoundReq.volume = D_800B59A4 / 2;
+        gSoundReq.volume = gGearSoundVolume / 2;
     } else {
         gSoundReq.pan = 0;
         gSoundReq.pitch = 0x41A;
-        gSoundReq.volume = D_800B59A4;
+        gSoundReq.volume = gGearSoundVolume;
         gSoundReq.sound = gGearSounds[gEngineKind];
         playSound(&gSoundReq, 0);
         gSoundReq.pan = 0x1000;
@@ -357,7 +354,7 @@ s16 voice;
     gEngineVolume = stepTowards(gEngineVolume, 6000, gFrameStep << 6);
     e->volume = (gEngineVolume * e->fade.d.vol) >> 12;
     updatePlayerVoice(voice);
-    p = scaleEnginePitch((s16)(gEngineRev + e->unk16));
+    p = scaleEnginePitch((s16)(gEngineRev + e->pitchParam));
     if (gPlayerCar->turbo != 0) {
         gEngineRev = gEngineRevs[gEngineState];
         gEngineState = 3;
@@ -375,9 +372,9 @@ INCLUDE_SDATA("asm/dh3/nonmatchings/engine/sound", gEngineStartRevs);
 
 INCLUDE_SDATA("asm/dh3/nonmatchings/engine/sound", gEngineRevs);
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/sound", D_800B59C8);
+INCLUDE_SDATA("asm/dh3/nonmatchings/engine/sound", gEngineVolumes);
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/sound", D_800B59D0);
+INCLUDE_SDATA("asm/dh3/nonmatchings/engine/sound", gEngineSideVolumes);
 
 extern s16 gEngineVolume;
 
@@ -393,7 +390,7 @@ s16 voice;
     }
     e->volume = (gEngineVolume * e->fade.d.vol) >> 12;
     updatePlayerVoice(voice);
-    p = scaleEnginePitch((s16)(randRange(8) + (gEngineRev + e->unk16)));
+    p = scaleEnginePitch((s16)(randRange(8) + (gEngineRev + e->pitchParam)));
     if (gPlayerCar->turbo != 0) {
         p += gPlayerCar->turbo * 15;
     } else if (gPlayerCar->airTime > 8) {
@@ -416,7 +413,7 @@ void voiceFadeOut(s16 voice) {
             return;
         }
     }
-    if (e->unk16 < e->state) {
+    if (e->pitchParam < e->state) {
         e->volume -= 0x100;
         if (e->volume < 0) {
             e->volume = 0;
@@ -432,12 +429,12 @@ void voiceFadeOut(s16 voice) {
 }
 
 extern s16 gCarEngineKinds[];
-extern s16 D_800B59C8[];
-extern s16 D_800B59D0[];
-extern s16 D_800B574C[];
-extern s16 D_800B5754[];
-extern s16 D_800B575C[];
-extern s16 D_800B576C[];
+extern s16 gEngineVolumes[];
+extern s16 gEngineSideVolumes[];
+extern s16 gEngineSounds[];
+extern s16 gEngineLeftSounds[];
+extern s16 gEngineRightSounds[];
+extern s16 gEngineStartSounds[];
 void engineToneVoice();
 void engineVoice();
 
@@ -447,33 +444,33 @@ void startEngineSounds(void) {
     gEngineVolume = 0xC78;
     gSoundReq.pan = 0x800;
     gSoundReq.pitchExtra = 0;
-    gSoundReq.unk12 = D_800B59C8[gEngineKind];
-    gSoundReq.sound = D_800B574C[gEngineKind];
-    gSoundReq.unk16 = 2;
+    gSoundReq.volumeParam = gEngineVolumes[gEngineKind];
+    gSoundReq.sound = gEngineSounds[gEngineKind];
+    gSoundReq.pitchParam = 2;
     playSound(&gSoundReq, (s32)engineToneVoice);
     gSoundReq.pan = 0x800;
     gSoundReq.pitchExtra = 0;
-    gSoundReq.unk12 = D_800B59C8[gEngineKind];
-    gSoundReq.sound = D_800B574C[gEngineKind];
-    gSoundReq.unk16 = 3;
+    gSoundReq.volumeParam = gEngineVolumes[gEngineKind];
+    gSoundReq.sound = gEngineSounds[gEngineKind];
+    gSoundReq.pitchParam = 3;
     playSound(&gSoundReq, (s32)engineVoice);
     gSoundReq.pan = 0x200;
     gSoundReq.pitchExtra = 0;
-    gSoundReq.unk12 = D_800B59D0[gEngineKind];
-    gSoundReq.sound = D_800B5754[gEngineKind];
-    gSoundReq.unk16 = 0;
+    gSoundReq.volumeParam = gEngineSideVolumes[gEngineKind];
+    gSoundReq.sound = gEngineLeftSounds[gEngineKind];
+    gSoundReq.pitchParam = 0;
     playSound(&gSoundReq, (s32)engineToneVoice);
     gSoundReq.pan = 0xE00;
     gSoundReq.pitchExtra = 0;
-    gSoundReq.unk12 = D_800B59D0[gEngineKind];
-    gSoundReq.sound = D_800B575C[gEngineKind];
-    gSoundReq.unk16 = 1;
+    gSoundReq.volumeParam = gEngineSideVolumes[gEngineKind];
+    gSoundReq.sound = gEngineRightSounds[gEngineKind];
+    gSoundReq.pitchParam = 1;
     playSound(&gSoundReq, (s32)engineToneVoice);
     gSoundReq.pan = 0x1000;
     gSoundReq.pitchExtra = 200;
     gSoundReq.volume = 0x3FFF;
     gSoundReq.pitch = 0x402;
-    gSoundReq.sound = D_800B576C[gEngineKind];
+    gSoundReq.sound = gEngineStartSounds[gEngineKind];
     playSound(&gSoundReq, 0);
     gSoundReq.pan = 0;
     gSoundReq.pitchExtra = 0;
@@ -598,7 +595,7 @@ void playFadingSoundFrom(s16 id, VECTOR *pos, s16 arg2) {
         gSoundReq.volume = vol;
         gSoundReq.pitch = randRange(0x200) + 0x300;
         gSoundReq.sound = id;
-        gSoundReq.unk16 = arg2;
+        gSoundReq.pitchParam = arg2;
         playSound(&gSoundReq, (s32)voiceFadeOut);
     }
 }
@@ -724,20 +721,11 @@ void initSpeechLeft(void) {
     playSound(&gSoundReq, (s32)speechVoiceLeft);
 }
 
-typedef struct {
-    u32 sound;
-    u8 pad4[0x14];
-    s32 callback;
-    u8 pad1C[0xC];
-} VoiceSlot;
-
-extern VoiceSlot D_801DA6DC[];
-
 void stopVoice(s16 voice) {
     s32 bit;
 
-    D_801DA6DC[voice].callback = 0;
-    D_801DA6DC[voice].sound = -1;
+    gVoices[voice].callback = 0;
+    gVoices[voice].state = -1;
     setVoiceVolume(0, 0, voice);
     gVoiceAttr.mask = 3;
     bit = 1 << voice;
@@ -762,8 +750,8 @@ void initVoices(void) {
     gSpeechTimer = 0;
     i = 0x17;
     do {
-        D_801DA6DC[i].sound = -1;
-        D_801DA6DC[i].callback = 0;
+        gVoices[i].state = -1;
+        gVoices[i].callback = 0;
         gVoiceVols[i].left = 0;
         gVoiceVols[i].right = 0;
     } while (i--);
@@ -817,7 +805,7 @@ void updateVoices(void) {
 void voiceStopWhenDone(s16 voice) {
     s16 status = SpuGetKeyStatus(1 << voice);
 
-    if (D_801DA6DC[voice].sound >= 6 && (status == 0 || status == 3)) {
+    if (gVoices[voice].state >= 6 && (status == 0 || status == 3)) {
         stopVoice(voice);
     }
 }
@@ -881,10 +869,10 @@ typedef struct {
     s16 sound;
     s16 padA;
     s32 state;
-    s16 unk10;
-    s16 unk12;
-    s16 unk14;
-    s16 unk16;
+    s16 panParam;
+    s16 volumeParam;
+    s16 bend;
+    s16 pitchParam;
     u8 unk18;
     u8 unk19;
     u8 unk1A;
@@ -949,10 +937,10 @@ fail:
         p->volume = e->volume;
         p->pitch = e->pitch;
         p->sound = e->sound;
-        p->unk10 = e->unk10;
-        p->unk12 = e->unk12;
-        p->unk14 = e->unk14;
-        p->unk16 = e->unk16;
+        p->panParam = e->panParam;
+        p->volumeParam = e->volumeParam;
+        p->bend = e->bend;
+        p->pitchParam = e->pitchParam;
         p->state = 0;
         p->unk18 = e->unk18;
         p->unk19 = e->unk19;
@@ -976,14 +964,14 @@ void setCdVolume(s32 vol, s32 pan) {
     SpuSetCommonAttr(&attr);
 }
 
-extern char D_801FA2BC[];
+extern char gSpuMallocTable[];
 
 void initSpu(void) {
     SpuVoiceAttr v;
     SpuCommonAttr c;
     SpuReverbAttr r;
 
-    SpuInitMalloc(16, D_801FA2BC);
+    SpuInitMalloc(16, gSpuMallocTable);
     SpuSetTransferMode(0);
     c.mask = 0x3F3;
     c.mvol.left = 0x3FFF;
@@ -995,7 +983,7 @@ void initSpu(void) {
     c.cd.reverb = 0;
     c.cd.mix = 1;
     SpuSetCommonAttr(&c);
-    if (gStageInfo[gStage].unkA != 0) {
+    if (gStageInfo[gStage].enclosed != 0) {
         r.mode = 5;
         r.mask = 0x1F;
         SpuSetReverbModeParam(&r);

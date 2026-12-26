@@ -13,17 +13,17 @@ s16 gMaxVertexDist = 0;
 s16 gMinVertexDist = 0x1000;
 
 typedef struct {
-    u16 unk0;
-    u16 unk2;
-    s16 unk4;
-    s16 unk6;
+    u16 vx;
+    u16 vy;
+    s16 vz;
+    s16 pad;
 } FlatScroll;
 
-void func_8005F790(p)
+void setVertexPhase(p)
 FlatScroll *p;
 {
     if (p != (FlatScroll *)-1) {
-        p->unk6 = (p->unk0 + p->unk2) & 3;
+        p->pad = (p->vx + p->vy) & 3;
     }
 }
 
@@ -61,10 +61,10 @@ void shadeFlatMesh(FlatMesh *m) {
         DEPTH_RANGE(p->v[3]);
     }
     for (p = m->prims; p->drawFunc != 0; p++) {
-        func_8005F790(p->v[0], gMaxVertexDist, gMinVertexDist);
-        func_8005F790(p->v[1], gMaxVertexDist, gMinVertexDist);
-        func_8005F790(p->v[2], gMaxVertexDist, gMinVertexDist);
-        func_8005F790(p->v[3], gMaxVertexDist, gMinVertexDist);
+        setVertexPhase(p->v[0], gMaxVertexDist, gMinVertexDist);
+        setVertexPhase(p->v[1], gMaxVertexDist, gMinVertexDist);
+        setVertexPhase(p->v[2], gMaxVertexDist, gMinVertexDist);
+        setVertexPhase(p->v[3], gMaxVertexDist, gMinVertexDist);
     }
 }
 

@@ -84,7 +84,7 @@ typedef struct {
     MeshFace faces[1];
 } MeshModel;
 
-extern s32 D_800922B8[];
+extern s32 gModelDrawFuncs[];
 
 s32 *convertModel(s32 *src, MeshFace *f, s32 tex) {
     MeshModel *dst = (MeshModel *)f;
@@ -124,8 +124,8 @@ s32 *convertModel(s32 *src, MeshFace *f, s32 tex) {
             f->tex = tex + (sf->tex & 0x3F);
         }
         f->tex *= 40;
-        f->drawFunc = D_800922B8[sf->flags & 0x1F];
-        f->unk18 = D_800922B8[sf->flags & 0x1F];
+        f->drawFunc = gModelDrawFuncs[sf->flags & 0x1F];
+        f->unk18 = gModelDrawFuncs[sf->flags & 0x1F];
         f++;
         sf++;
     }
@@ -284,7 +284,7 @@ typedef struct {
     SVECTOR *p0;
     SVECTOR *p1;
     u8 pad8[8];
-    s16 unk10;
+    s16 tex;
 } UprightFaceObj;
 
 void initUprightFace(UprightFaceObj *o) {
@@ -296,7 +296,7 @@ void initUprightFace(UprightFaceObj *o) {
     o->p0->vy = (o->p0->vy + o->p1->vy) >> 1;
     o->p0->vz = (o->p0->vz + o->p1->vz) >> 1;
     q = (s16)((o->p0->vx + o->p0->vz) / 33);
-    o->unk10 = (q < 0 ? -q : q) % 6 * 5 + 224;
+    o->tex = (q < 0 ? -q : q) % 6 * 5 + 224;
 }
 
 void initUprightFace2(UprightFaceObj *o) {
@@ -308,7 +308,7 @@ void initUprightFace2(UprightFaceObj *o) {
     o->p0->vy = (o->p0->vy + o->p1->vy) >> 1;
     o->p0->vz = (o->p0->vz + o->p1->vz) >> 1;
     q = (s16)((o->p0->vx + o->p0->vz) / 33);
-    o->unk10 = (q < 0 ? -q : q) % 6 + 314;
+    o->tex = (q < 0 ? -q : q) % 6 + 314;
 }
 
 // NON_MATCHING: a counter lands in a different register

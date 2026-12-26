@@ -183,10 +183,10 @@ typedef struct {
 } LetterMesh;
 
 extern SVECTOR gLetterVerts[];
-extern u8 D_800B6718[];
-extern u8 D_800B671C[];
-extern u8 D_800B6720[];
-extern u8 D_800B6724[];
+extern u8 gLetterOrangeA[];
+extern u8 gLetterOrangeB[];
+extern u8 gLetterBlueA[];
+extern u8 gLetterBlueB[];
 extern s32 gFont[];
 
 void drawHeldLetter(pos, arg1, arg2, arg3, arg4)
@@ -235,13 +235,13 @@ void drawHeldLetter(pos, arg1, arg2, arg3, arg4)
     k = 7;
     do {
         if (arg4 != 0) {
-            grad[k][0] = lerp12(D_800B6720[0], D_800B6724[0], k * 0x249);
-            grad[k][1] = lerp12(D_800B6720[1], D_800B6724[1], k * 0x249);
-            grad[k][2] = lerp12(D_800B6720[2], D_800B6724[2], k * 0x249);
+            grad[k][0] = lerp12(gLetterBlueA[0], gLetterBlueB[0], k * 0x249);
+            grad[k][1] = lerp12(gLetterBlueA[1], gLetterBlueB[1], k * 0x249);
+            grad[k][2] = lerp12(gLetterBlueA[2], gLetterBlueB[2], k * 0x249);
         } else {
-            grad[k][0] = lerp12(D_800B6718[0], D_800B671C[0], k * 0x249);
-            grad[k][1] = lerp12(D_800B6718[1], D_800B671C[1], k * 0x249);
-            grad[k][2] = lerp12(D_800B6718[2], D_800B671C[2], k * 0x249);
+            grad[k][0] = lerp12(gLetterOrangeA[0], gLetterOrangeB[0], k * 0x249);
+            grad[k][1] = lerp12(gLetterOrangeA[1], gLetterOrangeB[1], k * 0x249);
+            grad[k][2] = lerp12(gLetterOrangeA[2], gLetterOrangeB[2], k * 0x249);
         }
     } while (k-- != 0);
     z = RotTransPers((SVECTOR *)&gZeroVec, (s32 *)&gTempPos, &gGteP, &gGteFlag);
@@ -286,13 +286,13 @@ void drawHeldLetter(pos, arg1, arg2, arg3, arg4)
     }
 }
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/ui/high_score", D_800B6718);
+INCLUDE_SDATA("asm/dh2/nonmatchings/ui/high_score", gLetterOrangeA);
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/ui/high_score", D_800B671C);
+INCLUDE_SDATA("asm/dh2/nonmatchings/ui/high_score", gLetterOrangeB);
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/ui/high_score", D_800B6720);
+INCLUDE_SDATA("asm/dh2/nonmatchings/ui/high_score", gLetterBlueA);
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/ui/high_score", D_800B6724);
+INCLUDE_SDATA("asm/dh2/nonmatchings/ui/high_score", gLetterBlueB);
 
 void getFloorColor(u8 *col, s16 x, s16 y) {
     s32 dx = (x - gSpotX) / 6;
@@ -470,28 +470,28 @@ void drawPickedLetters(void) {
     }
 }
 
-s32 D_800B6738 = -0x1204;
+s32 gOrbitCamZ = -0x1204;
 
-s32 D_800B673C = 0x508;
+s32 gOrbitCamY = 0x508;
 
-s32 D_800B6740 = -0x38;
+s32 gOrbitCamPitch = -0x38;
 
-s32 D_800B6744 = -0xDC4;
+s32 gNameCamZ = -0xDC4;
 
-s32 D_800B6748 = 0x688;
+s32 gNameCamY = 0x688;
 
-s32 D_800B674C = -0x28;
+s32 gNameCamPitch = -0x28;
 
-extern s32 D_800B6738;
-extern s32 D_800B673C;
-extern s32 D_800B6740;
-extern s32 D_800B6744;
-extern s32 D_800B6748;
-extern s32 D_800B674C;
+extern s32 gOrbitCamZ;
+extern s32 gOrbitCamY;
+extern s32 gOrbitCamPitch;
+extern s32 gNameCamZ;
+extern s32 gNameCamY;
+extern s32 gNameCamPitch;
 
 void setOrbitCamera(s16 y, s16 unused) {
-    s16 vy = D_800B673C;
-    s16 vz = D_800B6738;
+    s16 vy = gOrbitCamY;
+    s16 vz = gOrbitCamZ;
 
     gTempPos.vx = 0;
     gTempPos.vz = 0;
@@ -501,7 +501,7 @@ void setOrbitCamera(s16 y, s16 unused) {
     gTempPos2.vy = vy;
     transformPoint(&gTempPos, &gTempPos2, &gStageCenter, &gCameraPos);
     lookAtAngles((Point3 *)&gStageCenter, (Point3 *)&gCameraPos, (Point3 *)&gCameraRot);
-    gCameraRot.vx -= D_800B6740;
+    gCameraRot.vx -= gOrbitCamPitch;
     SetGeomOffset(gScreenWidth / 2, gScreenHeight / 2);
     SetFogNear(0x7D00, 0x100);
     SetGeomScreen(0x100);
@@ -510,8 +510,8 @@ void setOrbitCamera(s16 y, s16 unused) {
 }
 
 void setNameEntryCamera(s16 y, s16 unused) {
-    s16 vy = D_800B6748;
-    s16 vz = D_800B6744;
+    s16 vy = gNameCamY;
+    s16 vz = gNameCamZ;
 
     gTempPos.vx = 0;
     gTempPos.vz = 0;
@@ -521,7 +521,7 @@ void setNameEntryCamera(s16 y, s16 unused) {
     gTempPos2.vy = vy;
     transformPoint(&gTempPos, &gTempPos2, &gStageCenter, &gCameraPos);
     lookAtAngles((Point3 *)&gStageCenter, (Point3 *)&gCameraPos, (Point3 *)&gCameraRot);
-    gCameraRot.vx -= D_800B674C;
+    gCameraRot.vx -= gNameCamPitch;
     SetGeomOffset(gScreenWidth / 2, gScreenHeight / 2);
     SetFogNear(0x7D00, 0x100);
     SetGeomScreen(0x100);
@@ -577,7 +577,7 @@ typedef struct {
     s16 letterTime[26];
     s16 camHeightTarget;
     s16 timer;
-    s16 unk2F6;
+    s16 padUsed;
 } NameEntryDraw;
 
 extern char gTextUseSecondControllerToEnter[];
@@ -614,11 +614,11 @@ void nameEntryTask(void) {
     gMenuPad = readMenuPad();
     selAngle = 0;
     sel = -1;
-    if (d->unk2F6 == 0 && (gPadTypes == 4 || gPadTypes == 2)) {
+    if (d->padUsed == 0 && (gPadTypes == 4 || gPadTypes == 2)) {
         drawText(0x100, 0xD2, getText(gTextUseSecondControllerToEnter), 0x400, 0x200, gColorRed, gColorWhite);
     }
     if (((volatile s32 *)&gPadHeld)[gMenuPad] != 0) {
-        d->unk2F6 = -1;
+        d->padUsed = -1;
     }
     d->timer -= gFrameStep;
     if (d->timer < 0) {
@@ -890,7 +890,7 @@ typedef struct {
     s16 letterTime[26];
     s16 camHeightTarget;
     s16 timer;
-    s16 unk2F6;
+    s16 padUsed;
 } NameEntry;
 
 s16 insertScore(ScoreTable *t, u32 score, char *name);
@@ -913,7 +913,7 @@ void nameEntryInitTask(void) {
     playCdTrack(6);
     playSpeech(1);
     p->timer = 3600;
-    p->unk2F6 = 0;
+    p->padUsed = 0;
     gTaskPtrs[19] = gCurTask;
     createTask(spotlightInitTask, 3, 0xE);
     initAnim(&p->letterAnim);
@@ -1050,7 +1050,7 @@ loop:
             rank++;
         }
         if (cur == t->last && (gFrameCount & 8)) {
-            drawText(0x160, y, e->name, 0xC00, sy, gColorWhite, D_800B6394);
+            drawText(0x160, y, e->name, 0xC00, sy, gColorWhite, gColorGrey);
         } else {
             drawText(0x160, y, t->e[cur].name, 0xC00, sy2, top, bottom);
         }

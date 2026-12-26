@@ -22,7 +22,7 @@
 #include "dh3/ui/results.h"
 #include "dh3/ui/text.h"
 
-extern s16 D_800B5D84;
+extern s16 gFirstTurboPickup;
 extern SpawnerDef *gSpawners;
 s32 SquareRoot0(s32 a);
 extern s16 gIsSubway;
@@ -124,7 +124,7 @@ void hoverObjTask(void) {
     v.vy += o->height + ((gSinTable[(gFrameCount << 4) & 0xFF0] * 0x80) >> 12);
     gModelLight1 = randRange(2);
     gModelLight2 = randRange(2);
-    if ((s16)drawModelAt((void *)D_801FAB9C, &v, (s16 *)&o->rot) == 0) {
+    if ((s16)drawModelAt((void *)gCarModels[9], &v, (s16 *)&o->rot) == 0) {
         if (++o->offscreenTime >= 0x3D) {
             releaseMapObj(o->mapObj);
             removeCurrentTask();
@@ -207,8 +207,8 @@ typedef struct {
     SVECTOR bottom[16];
 } Sky;
 
-extern SVECTOR D_800923E0;
-extern SVECTOR D_800923E8;
+extern SVECTOR gSkyBottomOffset;
+extern SVECTOR gSkyTopOffset;
 extern s16 gLevelSkyHeights[];
 extern s16 gCurLevel;
 void skyTask(void);
@@ -219,18 +219,18 @@ void skyInitTask(void) {
     s16 i;
     s16 j;
 
-    D_800923E8.vy = D_800923E0.vy + gLevelSkyHeights[gCurLevel];
+    gSkyTopOffset.vy = gSkyBottomOffset.vy + gLevelSkyHeights[gCurLevel];
     p->rot.vx = 0;
     p->rot.vz = 0;
     i = 15;
     do {
         p->rot.vy = i << 8;
         setViewRotation(&p->rot, &gTempMatrix);
-        ApplyMatrix(&gTempMatrix, &D_800923E0, &gTempVec);
+        ApplyMatrix(&gTempMatrix, &gSkyBottomOffset, &gTempVec);
         p->bottom[i].vx = gTempVec.vx;
         p->bottom[i].vy = gTempVec.vy;
         p->bottom[i].vz = gTempVec.vz;
-        ApplyMatrix(&gTempMatrix, &D_800923E8, &gTempVec);
+        ApplyMatrix(&gTempMatrix, &gSkyTopOffset, &gTempVec);
         p->top[i].vx = gTempVec.vx;
         p->top[i].vy = gTempVec.vy;
         p->top[i].vz = gTempVec.vz;
@@ -499,12 +499,12 @@ typedef struct {
     u8 pad0[0x10];
     VECTOR pos;
     u8 pad20[0x83];
-    u8 unkA3;
+    u8 kind;
 } Sinkable;
 
 void sinkInWater(Sinkable *obj) {
-    if ((getMapCell(&obj->pos) >> 12) == 15 && obj->unkA3 != 5) {
-        obj->unkA3 = 5;
+    if ((getMapCell(&obj->pos) >> 12) == 15 && obj->kind != 5) {
+        obj->kind = 5;
         obj->pos.vy -= 0x40;
     }
 }
@@ -863,9 +863,9 @@ typedef struct {
 
 extern u16 gMapOriginX[];
 extern u16 gMapOriginZ;
-extern u16 D_800B8526;
+extern u16 gRoadCellsWidth;
 extern s32 gRandSeed;
-extern CitizenCell *D_800B5D7C;
+extern CitizenCell *gRoadCells;
 
 void createRoadCitizen(s32 x, s32 z, CitizenSrc *src) {
     struct Task *t;
@@ -877,7 +877,7 @@ void createRoadCitizen(s32 x, s32 z, CitizenSrc *src) {
     f = (u16)gRandSeed & 0x1FF;
     gx = ((x - gMapOriginX[0]) << 9) + f;
     gz = ((z - gMapOriginZ) << 9) + f;
-    if ((D_800B5D7C[(gx >> 8) + (gMapOriginX[0] << 1) + D_800B8526 * ((gz >> 8) + (gMapOriginZ << 1))].unk8 & 0xF000) == 0x1000) {
+    if ((gRoadCells[(gx >> 8) + (gMapOriginX[0] << 1) + gRoadCellsWidth * ((gz >> 8) + (gMapOriginZ << 1))].unk8 & 0xF000) == 0x1000) {
         t = (struct Task *)createTask(citizenInitTask, 0x31, 0xD0);
         if (t != NULL) {
             o = (Citizen *)t->vals;
@@ -1159,7 +1159,7 @@ void citizenFleeTask(void) {
     }
 }
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/game_3B178", D_800B5800);
+INCLUDE_SDATA("asm/dh3/nonmatchings/game_3B178", gCitizenColor);
 
 void citizenFleeTask(void);
 
@@ -1169,14 +1169,14 @@ void startCitizenFlee(void) {
     citizenFleeTask();
 }
 
-extern CVECTOR D_800B5800;
+extern CVECTOR gCitizenColor;
 
 void citizenTurnTask(void);
 void citizenStepAsideTask(void);
 
 void citizenLookAsideTask() {
     Citizen *p = (Citizen *)gCurTask->vals;
-    CVECTOR col = D_800B5800;
+    CVECTOR col = gCitizenColor;
     s16 d;
 
     p->targetYaw = -1;
@@ -1223,7 +1223,7 @@ void citizenLookAsideTask() {
 void standingCitizenTask(void) {
     Citizen *o = (Citizen *)gCurTask->vals;
     s32 d = distanceXZ32((VECTOR *)((u8 *)gPlayerCar + 0x10), &o->pos);
-    CVECTOR c = D_800B5800;
+    CVECTOR c = gCitizenColor;
 
     if ((s16)isHitByPlayer(o)) {
         gCurTask->func = citizenHitTask;
@@ -1292,7 +1292,7 @@ void idleCitizenTask(void) {
     CVECTOR col;
 
     dist = distanceXZ32(&gPlayerCar->pos, &o->pos);
-    col = D_800B5800;
+    col = gCitizenColor;
     if ((s16)isHitByPlayer(o)) {
         gCitizensHit++;
         gCurTask->func = citizenHitTask;
@@ -1578,7 +1578,7 @@ void loadPathsTask(void) {
     gCurTask->func = copyDataTask;
 }
 
-extern s16 D_800B609C;
+extern s16 gPathError;
 
 s32 measurePath(PathPoint *p, s32 *dst, s16 n);
 
@@ -1587,7 +1587,7 @@ void initPaths(void) {
     s16 i;
     s16 k;
 
-    D_800B609C = 0;
+    gPathError = 0;
     i = ((s16 *)gPathData)[0] / 4;
     if (i == 0) {
         return;
@@ -1599,7 +1599,7 @@ void initPaths(void) {
         cnt = ((u16 *)gPathData)[k + 1];
         gPathLengths[i] = cnt;
         if ((u32)(cnt - 1) >= 0x200) {
-            D_800B609C = -1;
+            gPathError = -1;
             return;
         }
         gPathTimes[i] = gLoadPtr;
@@ -2031,13 +2031,13 @@ typedef struct {
 
 extern VECTOR gStartPos;
 extern s32 gModels[];
-extern FlatPrim *D_801FABCC;
+extern void *gCarModels[];
 extern s16 gDebugTextY2;
 extern s16 gSafetyTotal;
 extern s16 gSafetyLeft;
 extern s16 gCitizenTotal;
 extern s16 gStage;
-extern u8 D_800B56F0[];
+extern u8 gColorLightBlue[];
 extern char gTextTime[];
 void createShockwave(s16 a, s16 b, VECTOR *pos);
 void createDebris(VECTOR *pos);
@@ -2100,7 +2100,7 @@ void enemyCarTask(void) {
             p->size.vx = x;
             p->size.vz = z;
             transformPointYZX32(&rot, &a, &p->pos, &out);
-            drawFlatMesh(D_801FABCC, &out, &rot);
+            drawFlatMesh((FlatPrim *)gCarModels[21], &out, &rot);
             gShadowTex = 0x6388;
             drawCarShadow(p);
             if (hit != 0) {
@@ -2190,9 +2190,9 @@ void enemyCarTask(void) {
         gTextOt = n;
         if (p->enemyKind == 2) {
             w = p->size.vx / gDrawOtz;
-            drawFlatMeshGradient(gMarkerModel, gProjectedXy[0], gProjectedXy[1], &rot, w, D_800B56E8, gColorWhite);
+            drawFlatMeshGradient(gMarkerModel, gProjectedXy[0], gProjectedXy[1], &rot, w, gColorGold, gColorWhite);
             gTextOt = n;
-            drawText(gProjectedXy[0], gProjectedXy[1], getText(gTextTime), w * 4000 >> 12, w * 2400 >> 12, D_800B56E8, gColorWhite);
+            drawText(gProjectedXy[0], gProjectedXy[1], getText(gTextTime), w * 4000 >> 12, w * 2400 >> 12, gColorGold, gColorWhite);
         } else if (p->enemyKind == 1) {
             w = p->size.vx / gDrawOtz;
             drawFlatMeshGradient(gMarkerModel, gProjectedXy[0], gProjectedXy[1], &rot, w, gColorBlue, gColorBlue);
@@ -2200,7 +2200,7 @@ void enemyCarTask(void) {
             i = ((EnemyPath *)gPathData)[p->path].pointCount - 1;
             if (p->pathPoint != i && (p->pathPoint < i - 3 || (gFrameCount & 8))) {
                 w = 0xC8000 / gDrawOtz;
-                drawFlatMeshGradient(gMarkerModel, gProjectedXy[0], gProjectedXy[1], &rot, w, D_800B56F0, gColorWhite);
+                drawFlatMeshGradient(gMarkerModel, gProjectedXy[0], gProjectedXy[1], &rot, w, gColorLightBlue, gColorWhite);
             }
         } else if (p->enemyKind == 10) {
             w = p->size.vx / gDrawOtz;
@@ -2562,12 +2562,6 @@ s32 loadPackModel(void *bank, s16 n) {
     return (s32)p;
 }
 
-extern s32 D_80092594;
-extern s32 D_800924CC;
-extern s32 D_80092530;
-extern s32 D_800925F8;
-extern s32 D_8009265C;
-extern s32 D_800926C0;
 extern s32 D_800B660C;
 extern s32 D_800B5ED4;
 extern s32 gBinModel;
@@ -2578,12 +2572,12 @@ extern s32 D_800B6624;
 extern s32 D_800B6194;
 
 void setModelPointers() {
-    D_80092594 = gModels[20];
-    D_800924CC = gModels[21];
-    D_80092530 = gModels[22];
-    D_800925F8 = gModels[23];
-    D_8009265C = gModels[20];
-    D_800926C0 = gModels[21];
+    gCarStats[2].model = gModels[20];
+    gCarStats[0].model = gModels[21];
+    gCarStats[1].model = gModels[22];
+    gCarStats[3].model = gModels[23];
+    gCarStats[4].model = gModels[20];
+    gCarStats[5].model = gModels[21];
     D_800B660C = gModels[0];
     D_800B5ED4 = gModels[10];
     gBinModel = gModels[45];
@@ -2596,12 +2590,12 @@ void setModelPointers() {
 
 typedef struct {
     s16 unk0;
-    s16 unk2;
+    s16 index;
     s32 unk4;
-    void *unk8;
+    void *pack;
 } ModelLoader;
 
-extern s16 D_801FACB8[];
+extern s16 gBombTimes[];
 
 void loadModelsTask(void) {
     ModelLoader *p = (ModelLoader *)gCurTask->vals;
@@ -2610,30 +2604,30 @@ void loadModelsTask(void) {
     s32 t;
 
     do {
-        if (p->unk2 < 10) {
-            r = getPackEntryUnused0((s32 *)p->unk8, p->unk2);
+        if (p->index < 10) {
+            r = getPackEntryUnused0((s32 *)p->pack, p->index);
             if (r < 0) {
-                gBombPoints[p->unk2 + 1].vy = -1;
-                gBombPoints[p->unk2 + 1].vx = -r;
-                if (gBombCount < p->unk2 + 1) {
-                    gBombCount = p->unk2 + 1;
+                gBombPoints[p->index + 1].vy = -1;
+                gBombPoints[p->index + 1].vx = -r;
+                if (gBombCount < p->index + 1) {
+                    gBombCount = p->index + 1;
                 }
             }
-            t = getPackEntryUnused1((s32 *)p->unk8, p->unk2);
+            t = getPackEntryUnused1((s32 *)p->pack, p->index);
             if (t == 0) {
                 t = 60;
             }
-            D_801FACB8[p->unk2] = t;
+            gBombTimes[p->index + 1] = t;
         }
-        if (getPackEntrySize((s32 *)p->unk8, p->unk2) == 2) {
-            gModels[p->unk2] = 0;
+        if (getPackEntrySize((s32 *)p->pack, p->index) == 2) {
+            gModels[p->index] = 0;
         } else {
             n++;
-            gModels[p->unk2] = loadPackModel((s32 *)p->unk8, p->unk2);
+            gModels[p->index] = loadPackModel((s32 *)p->pack, p->index);
         }
-        p->unk2++;
-        if (p->unk2 == *(s32 *)p->unk8) {
-            setModelPointers((s32 *)p->unk8);
+        p->index++;
+        if (p->index == *(s32 *)p->pack) {
+            setModelPointers((s32 *)p->pack);
             shadeFlatMesh(gMarkerModel);
             gLoadPtr = (s32 *)align4((s32)gLoadPtr);
             gCurTask->func = gCurTask->saved;
@@ -2649,11 +2643,11 @@ void startModelLoad(void *data) {
     s16 i = 99;
 
     gLoadPtr = (s32 *)align4((s32)gLoadPtr);
-    p->unk8 = data;
-    p->unk2 = 0;
+    p->pack = data;
+    p->index = 0;
     do {
         gModels[i] = 0;
-        gModelKinds[i] = getPackEntryUnused1(p->unk8, i);
+        gModelKinds[i] = getPackEntryUnused1(p->pack, i);
     } while (i--);
     gCurTask->saved = gCurTask->func;
     gCurTask->func = loadModelsTask;
@@ -3568,9 +3562,9 @@ void timePickupTask(void) {
         }
         if (gDrawView != 7) {
             gTextOt = gDrawOtz >> 3;
-            drawText(gProjectedXy[0], gProjectedXy[1], getText(gTextTime), s * 125 >> 7, s * 75 >> 7, D_800B56E8, gColorWhite);
+            drawText(gProjectedXy[0], gProjectedXy[1], getText(gTextTime), s * 125 >> 7, s * 75 >> 7, gColorGold, gColorWhite);
             gTextOt = gDrawOtz >> 3;
-            drawFlatMeshGradient(gMarkerModel, gProjectedXy[0], gProjectedXy[1], &rot, s, D_800B56E8, gColorWhite);
+            drawFlatMeshGradient(gMarkerModel, gProjectedXy[0], gProjectedXy[1], &rot, s, gColorGold, gColorWhite);
         }
     }
     if (distanceXZ32(&p->pos, &b->pos) < 0x400) {
@@ -3671,7 +3665,7 @@ void boostPlayerVelocity(void) {
     }
 }
 
-extern u8 D_80092428[][4];
+extern u8 gPickupColors[][4];
 extern char *gPickupTexts[];
 int abs(int);
 void playBigCrash(void *p);
@@ -3710,9 +3704,9 @@ void pickupTask(void) {
         }
         if (gDrawView != 7) {
             gTextOt = gDrawOtz >> 3;
-            drawText(gProjectedXy[0], gProjectedXy[1], getText(gPickupTexts[p->kind]), s * 125 >> 7, s * 75 >> 7, D_80092428[p->kind], gColorWhite);
+            drawText(gProjectedXy[0], gProjectedXy[1], getText(gPickupTexts[p->kind]), s * 125 >> 7, s * 75 >> 7, gPickupColors[p->kind], gColorWhite);
             gTextOt = gDrawOtz >> 3;
-            drawFlatMeshGradient(gMarkerModel, gProjectedXy[0], gProjectedXy[1], &rot, s, D_80092428[p->kind], gColorWhite);
+            drawFlatMeshGradient(gMarkerModel, gProjectedXy[0], gProjectedXy[1], &rot, s, gPickupColors[p->kind], gColorWhite);
         }
     }
     if (abs(p->pos.vy - b->pos.vy) < 400 && distanceXZ32(&p->pos, &b->pos) < 0x200) {
@@ -3723,8 +3717,8 @@ void pickupTask(void) {
             gDiceKicks = 2;
             startSkidSound();
             (*(s16 *)&gTurbos)++;
-            if (D_800B5D84 != 0) {
-                D_800B5D84 = 0;
+            if (gFirstTurboPickup != 0) {
+                gFirstTurboPickup = 0;
             }
             p->respawnDist = 0x3000;
             break;
@@ -3883,7 +3877,7 @@ void createDirectionSpeech(s16 x, s16 z, u8 *obj) {
     }
 }
 
-extern char *D_80092460[];
+extern char *gExitSignTexts[];
 
 typedef struct {
     u8 pad0[0x10];
@@ -3917,7 +3911,7 @@ void exitSignTask(void) {
         s = 0x27D000 / gOtz;
         h = (s * abs(gSinTable[(gFrameCount * 32 + 0x400) & 0xFFF])) >> 12;
         gTextOt = gOtz >> 3;
-        drawText(gProjectedXy[0], gProjectedXy[1], getText(D_80092460[gStageInfo[gSkyStage].name]), h, s / 2, gColorWhite, col);
+        drawText(gProjectedXy[0], gProjectedXy[1], getText(gExitSignTexts[gStageInfo[gSkyStage].name]), h, s / 2, gColorWhite, col);
     }
     if (gPlayerCar->airTime < 8 && distanceXZ32(&p->pos, &t->pos) < 0x800) {
         if (gStage == gSkyStage) {
@@ -4100,7 +4094,7 @@ typedef struct {
     s16 unkDC;
 } Papers;
 
-extern u16 D_800B584C[];
+extern u16 gPaperTexs[];
 
 s16 drawPaper(Papers *p, s16 i) {
     s16 xy[4];
@@ -4134,7 +4128,7 @@ s16 drawPaper(Papers *p, s16 i) {
         do {
             RotTransPers4(&p->verts[(s16)(col + row * 3) + 3], &p->verts[(s16)(col + row * 3) + 4], &p->verts[(s16)(col + row * 3) + 1], &p->verts[(s16)(col + row * 3)],
                           &gNextRawFT4->xy0, &gNextRawFT4->xy1, &gNextRawFT4->xy3, &gNextRawFT4->xy2, &gGteP, &gGteFlag);
-            tex = (u16 *)(D_800B584C[n] + (s32)gTexInfo);
+            tex = (u16 *)(gPaperTexs[n] + (s32)gTexInfo);
             *(u32 *)&((POLY_FT4 *)gNextRawFT4)->u0 = *(u32 *)&tex[0];
             *(u32 *)&((POLY_FT4 *)gNextRawFT4)->u1 = *(u32 *)&tex[2];
             *(u16 *)&((POLY_FT4 *)gNextRawFT4)->u2 = tex[4];
@@ -4147,7 +4141,7 @@ s16 drawPaper(Papers *p, s16 i) {
     return -1;
 }
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/game_3B178", D_800B584C);
+INCLUDE_SDATA("asm/dh3/nonmatchings/game_3B178", gPaperTexs);
 
 s16 drawPaper();
 void releaseMapObj(s32 arg);
@@ -4357,14 +4351,14 @@ void createSkyFlyers(void) {
 extern void *gRadarMesh;
 extern void *gArrowMesh;
 extern u16 gPlayerCameraYaw;
-extern u8 D_800B56FC[];
+extern u8 gColorBrick[];
 extern VECTOR gExitPos;
 extern s16 gSinTable[];
 
 #define PAD (*(volatile s32 *)&gPad2Mapped)
 
 extern u8 gSkyTopColor[];
-extern char D_80092474[][2];
+extern char gRadarMessage[][2];
 extern char gTextN[];
 extern s16 gArrowX;
 extern s16 gArrowY;
@@ -4422,7 +4416,7 @@ void drawRadar(void) {
     rot.vy = 0x800;
     gTextOt = 2;
     rot.vz = -gPlayerCameraYaw;
-    drawFlatMeshGradient(gRadarMesh, gArrowX, gArrowY, &rot, gArrowSize, D_800B56E8, gColorWhite);
+    drawFlatMeshGradient(gRadarMesh, gArrowX, gArrowY, &rot, gArrowSize, gColorGold, gColorWhite);
     if (gDebugView != 0) {
         i = 4;
         do {
@@ -4430,17 +4424,17 @@ void drawRadar(void) {
             x = (gSinTable[(rot.vz - a) & 0xFFF] * 5 >> 9) + gArrowX;
             a -= 0x400;
             y = (gSinTable[(rot.vz - a) & 0xFFF] * 5 >> 9) + gArrowY;
-            drawText(x, y, D_80092474[i], 0x600, 0x200, gColorRed, gColorDarkRed);
+            drawText(x, y, gRadarMessage[i], 0x600, 0x200, gColorRed, gColorDarkRed);
         } while (i--);
     } else {
         gTextOt = 2;
         x = (gSinTable[rot.vz & 0xFFF] * 5 >> 9) + gArrowX;
         y = (gSinTable[(rot.vz + 0x400) & 0xFFF] * 5 >> 9) + gArrowY;
-        drawText(x, y, getText(gTextN), 0x600, 0x200, D_800B56FC, gColorDarkRed);
+        drawText(x, y, getText(gTextN), 0x600, 0x200, gColorBrick, gColorDarkRed);
     }
     gTextOt = 2;
     rot.vz = gPlayerCameraYaw;
-    drawFlatMeshGradient(gMarkerModel, gArrowX, gArrowY, &rot, gArrowSize, D_800B56E8, gColorWhite);
+    drawFlatMeshGradient(gMarkerModel, gArrowX, gArrowY, &rot, gArrowSize, gColorGold, gColorWhite);
     rot.vy = 0;
     if (gBombIndex != gBombCount + 1 || countEnemyIds()) {
         gTempPos.vx = 0;
