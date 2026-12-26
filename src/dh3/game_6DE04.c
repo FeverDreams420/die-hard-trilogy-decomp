@@ -4,6 +4,7 @@
 #include "dh3/game.h"
 #include "dh3/engine/system.h"
 #include "dh3/game_6DE04.h"
+#include "dh3/gfx/transform.h"
 
 extern char *func_80077DC8(char *);
 extern s16 func_800758C0(s32 x, s32 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
@@ -29,7 +30,6 @@ void func_8006DE2C(s32 delta) {
 extern u8 D_800B63FC;
 extern u8 D_800B63FD;
 extern u8 D_800B63FE;
-extern s32 D_800B6228;
 extern s16 D_800B6254[];
 extern u16 D_800972F4;
 extern u16 D_800972F6;
@@ -37,7 +37,6 @@ extern u16 D_800972F8;
 extern u16 D_800972FA;
 extern u16 D_800972FC;
 extern u8 D_800B56DC[];
-extern s32 func_8002881C(s32 value, s32 target, s32 step);
 extern void func_80076270(short x, short y, unsigned int value, int d, int a, u8 *b, u8 *c, short len);
 
 void func_8006DE64(void) {

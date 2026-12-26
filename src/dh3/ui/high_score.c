@@ -6,8 +6,11 @@
 #include "task.h"
 #include "dh3/game_types.h"
 #include "dh3/game.h"
+#include "dh3/engine/sound.h"
 #include "dh3/engine/system.h"
 #include "dh3/gfx/anim.h"
+#include "dh3/gfx/matrix.h"
+#include "dh3/gfx/transform.h"
 #include "dh3/ui/high_score.h"
 #include "dh3/ui/results.h"
 #include "dh3/ui/text.h"
@@ -16,8 +19,6 @@ s16 func_80074910(s32);
 extern char *func_80077DC8(char *);
 extern s16 func_800758C0(s32 x, s32 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
 void func_80072A40(s16 mask);
-s32 func_80028648(VECTOR *a, VECTOR *b);
-s32 func_80028A48(VECTOR *a, VECTOR *b);
 void func_80048B74();
 void func_80048C14();
 s16 func_80048E70(VECTOR *v, SVECTOR *rot, int a, int b, void *obj);
@@ -625,7 +626,6 @@ extern char D_80091AB0[];
 extern s16 D_800B5DC4;
 extern s16 D_801F7520;
 extern u16 D_800972F6;
-extern u16 D_800972FE;
 void func_80051500(void);
 void func_80063BC8(void);
 void func_80060C38();
@@ -1137,7 +1137,6 @@ typedef struct {
 
 extern char D_80091AC8[];
 extern u8 D_800B56F4[];
-extern s32 D_800B6228;
 
 void func_800631A8(ScoreTable *t, s16 time);
 extern void func_80063B88(void);

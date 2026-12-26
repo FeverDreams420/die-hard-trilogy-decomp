@@ -2,6 +2,7 @@
 #include "psyq/libgpu.h"
 #include "psyq/libgte.h"
 #include "dh3/game.h"
+#include "dh3/gfx/matrix.h"
 
 void func_8006DB6C(DVECTOR *p) {
     s16 dx = 0xA0 - p->vx;

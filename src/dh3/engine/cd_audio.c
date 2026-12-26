@@ -5,14 +5,15 @@
 #include "dh3/game_types.h"
 #include "dh3/game.h"
 #include "dh3/engine/cd_audio.h"
+#include "dh3/engine/sound.h"
 #include "dh3/engine/system.h"
 #include "dh3/engine/volume.h"
 #include "dh3/gfx/anim.h"
+#include "dh3/gfx/transform.h"
 #include "dh3/level/level_setup.h"
 #include "dh3/ui/results.h"
 
 s16 func_80074910(s32);
-s32 func_8002826C(s32 size);
 
 void func_8005CD78(void) {
     D_800B6674 = 3;

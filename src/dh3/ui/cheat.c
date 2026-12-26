@@ -1,10 +1,13 @@
 #include "common.h"
 #include "psyq/libgte.h"
 #include "task.h"
+#include "dh3/game_3B178.h"
 #include "dh3/game_types.h"
 #include "dh3/game.h"
 #include "dh3/engine/memcard.h"
 #include "dh3/engine/system.h"
+#include "dh3/gfx/matrix.h"
+#include "dh3/level/level_end.h"
 #include "dh3/ui/text.h"
 
 s16 func_80074910(s32);
@@ -127,7 +130,6 @@ typedef struct {
 
 extern Unk80093A14 D_80093A14[];
 extern u16 D_800972F6;
-extern u16 D_800972FE;
 
 s32 func_8006E6F8(void) {
     s16 pad = D_800B6284[0];

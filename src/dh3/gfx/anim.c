@@ -1,16 +1,18 @@
 #include "common.h"
 #include "psyq/libgte.h"
 #include "task.h"
+#include "dh3/game_3B178.h"
 #include "dh3/game_types.h"
 #include "dh3/game.h"
 #include "dh3/engine/system.h"
 #include "dh3/gfx/anim.h"
+#include "dh3/gfx/matrix.h"
+#include "dh3/gfx/transform.h"
 #include "dh3/level/level_setup.h"
 
 s16 func_80074910(s32);
 void func_80048B74();
 void func_80048C14();
-s32 func_8002826C(s32 size);
 extern void func_80048830(void *anim, s16 idx);
 
 INCLUDE_RODATA("asm/dh3/nonmatchings/gfx/anim", D_80086D00);
@@ -18,8 +20,6 @@ INCLUDE_RODATA("asm/dh3/nonmatchings/gfx/anim", D_80086D00);
 INCLUDE_SDATA("asm/dh3/nonmatchings/gfx/anim", D_800B586C);
 
 INCLUDE_SDATA("asm/dh3/nonmatchings/gfx/anim", D_800B5874);
-
-extern void func_800472C4(void);
 
 typedef struct {
     u8 pad0[0xA0];
@@ -552,7 +552,6 @@ extern s16 D_800B6694;
 extern s16 D_80091DD8[];
 extern Unk80048E70_Bone *D_8009315C[];
 extern SVECTOR D_801FACD0[];
-extern s32 func_80028648(VECTOR *a, VECTOR *b);
 extern u32 D_8019211C;
 
 s16 func_80048E70(VECTOR *pos, SVECTOR *rot, int fade, int unused, Unk80048E70_Anim *anim) {

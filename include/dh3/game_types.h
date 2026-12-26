@@ -451,4 +451,118 @@ typedef struct {
     s16 z;
 } Unk8002A35C;
 
+typedef struct {
+    SVECTOR *v[4];
+    u16 tex;
+    u16 clut;
+} Unk80030328_Face;
+
+typedef struct {
+    SVECTOR *v[4];
+    u16 tex;
+    u16 flags;
+    s32 unk14;
+    s32 unk18;
+} Unk8003A440_Face;
+
+typedef struct {
+    s16 unk0;
+    s16 unk2;
+    s16 unk4;
+    s16 unk6;
+    s16 unk8;
+    s16 padA;
+    u32 unkC;
+    union {
+        s32 any;
+        struct {
+            s16 pan;
+            s16 vol;
+        } d;
+    } fade;
+    s16 bend;
+    s16 unk16;
+    u8 pad18[0xC];
+    s32 unk24;
+} Unk801DA6D0;
+
+typedef struct {
+    u8 pad0[8];
+    s16 type;
+    u8 padA[6];
+    VECTOR pos;
+    SVECTOR rot;
+    u8 pad28[0x28];
+    VECTOR world;
+    u8 pad60[4];
+    VECTOR probe[4];
+} Unk8001F1DC;
+
+typedef struct {
+    u8 pad0[8];
+    s16 unk8;
+    u8 padA[6];
+    VECTOR pos;
+    SVECTOR rot;
+    u8 pad28[0x28];
+    VECTOR unk50;
+    s16 unk60;
+    s16 pad62;
+    VECTOR unk64[4];
+    SVECTOR vel;
+    SVECTOR unkAC;
+    VECTOR unkB4[4];
+    u8 padF4[0x6A];
+    s16 unk15E;
+} Unk80026D44;
+
+typedef struct {
+    s32 x;
+    s32 y;
+    s32 z;
+} Unk800272A0Pos;
+
+typedef struct {
+    u8 pad0[8];
+    s16 unk8;
+    u8 padA[6];
+    VECTOR pos;
+    SVECTOR rot;
+    u8 pad28[0x28];
+    VECTOR unk50;
+    s16 unk60;
+    s16 pad62;
+    VECTOR unk64[4];
+    SVECTOR vel;
+    SVECTOR unkAC;
+    u8 padB4[0x50];
+    s32 unk104[4];
+    u8 pad114[0x38];
+    s16 unk14C;
+    u8 pad14E[0x10];
+    s16 unk15E;
+    u8 pad160[0x7C];
+    s16 unk1DC;
+    u8 pad1DE[0x26];
+    Unk800272A0Pos unk204;
+    u8 pad210[4];
+    s16 unk214;
+} Unk800272DC;
+
+typedef struct {
+    u8 pad0[0x20];
+    SVECTOR rot;
+    u8 pad28[0x7C];
+    SVECTOR unkA4;
+    u16 unkAC;
+    u8 padAE[2];
+    u16 unkB0;
+} Unk80027794;
+
+typedef struct {
+    u8 pad0[0x1FE];
+    s16 unk1FE;
+    s16 unk200;
+} Unk8002AC94;
+
 #endif /* DH3_GAME_TYPES_H */

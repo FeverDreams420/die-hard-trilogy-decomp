@@ -1,9 +1,12 @@
 #include "common.h"
 #include "psyq/libgte.h"
 #include "task.h"
+#include "dh3/game_29F84.h"
+#include "dh3/game_3B178.h"
 #include "dh3/game_types.h"
 #include "dh3/game.h"
 #include "dh3/effect/sprite.h"
+#include "dh3/engine/sound.h"
 #include "dh3/engine/system.h"
 #include "dh3/game_4C828.h"
 #include "dh3/game_53BB8.h"
@@ -12,6 +15,7 @@
 #include "dh3/game_6DE04.h"
 #include "dh3/gfx/anim.h"
 #include "dh3/gfx/flat_poly.h"
+#include "dh3/gfx/transform.h"
 #include "dh3/level/level_setup.h"
 #include "dh3/ui/results.h"
 #include "dh3/ui/text.h"
@@ -20,9 +24,7 @@ void func_8001F86C(void);
 s16 func_80074910(s32);
 extern char *func_80077DC8(char *);
 extern s16 func_800758C0(s32 x, s32 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
-s32 func_80028648(VECTOR *a, VECTOR *b);
 void *func_80071BB0(void *data, s16 i);
-s32 func_80028A48(VECTOR *a, VECTOR *b);
 s16 func_80048E70(VECTOR *v, SVECTOR *rot, int a, int b, void *obj);
 void func_8004DCC4(s32 arg);
 extern void func_8004DC84(s16 i, s32 v);
@@ -302,7 +304,6 @@ typedef struct {
 } Unk8004D9A4;
 
 void func_8004CE18(void);
-void func_80067F3C(void);
 void func_8004D07C(void);
 
 void func_8004D2D0(void) {
@@ -556,8 +557,6 @@ void func_8004DD0C(s16 x, s16 z, void *arg) {
 }
 
 extern s32 *D_800B65AC;
-
-s32 func_8002826C(s32 size);
 
 void func_8004DE58(void) {
     D_800B6464 = (s32 *)func_8002826C((s32)D_800B6464);

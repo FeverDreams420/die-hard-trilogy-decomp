@@ -5,7 +5,4 @@
 
 #include "common.h"
 
-void func_80070D00(void);
-void func_80071A98(void);
-
 #endif /* DH3_ENGINE_MEMCARD_H */

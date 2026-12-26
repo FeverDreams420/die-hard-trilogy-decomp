@@ -2,24 +2,27 @@
 #include "psyq/libgpu.h"
 #include "psyq/libgte.h"
 #include "task.h"
+#include "dh3/game_29F84.h"
+#include "dh3/game_3B178.h"
 #include "dh3/game_types.h"
 #include "dh3/game.h"
 #include "dh3/effect/debris.h"
 #include "dh3/effect/sprite.h"
+#include "dh3/engine/sound.h"
 #include "dh3/engine/system.h"
 #include "dh3/game_53BB8.h"
 #include "dh3/game_5D3DC.h"
 #include "dh3/game_6B424.h"
 #include "dh3/game_6DE04.h"
 #include "dh3/gfx/flat_poly.h"
+#include "dh3/gfx/matrix.h"
+#include "dh3/gfx/transform.h"
 #include "dh3/level/level_setup.h"
 #include "dh3/ui/results.h"
 #include "dh3/ui/text.h"
 
 s16 func_80074910(s32);
 void func_80072A40(s16 mask);
-s32 func_80028648(VECTOR *a, VECTOR *b);
-s32 func_80028A48(VECTOR *a, VECTOR *b);
 void func_8004DCC4(s32 arg);
 
 INCLUDE_SDATA("asm/dh3/nonmatchings/game_53BB8", D_800B58C0);
@@ -58,7 +61,6 @@ extern s16 D_800B5DC4;
 extern s16 D_801F7528;
 extern u16 D_800972F6;
 void func_8006CC48(struct Task *parent, s32 arg1);
-MATRIX *func_8002C658(SVECTOR *r, MATRIX *m);
 
 void func_80053BB8(p)
 Unk80053BB8 *p;
@@ -935,7 +937,6 @@ extern VECTOR D_800BA1A4;
 extern void *D_800B6144;
 extern s16 D_800B63BC;
 extern s16 D_800B5D74;
-void func_8006772C(void);
 
 void func_800558FC(Unk800558FC *p, s16 back) {
     D_800B6144 = p;
@@ -1003,7 +1004,6 @@ extern VECTOR D_800BA084;
 extern VECTOR D_800BA094;
 extern VECTOR D_800BA1A4;
 extern VECTOR D_800BA208;
-void func_80027E5C(SVECTOR *v);
 void func_800558FC();
 
 void func_80055A9C(a, b, arg2, amount)
@@ -1528,8 +1528,6 @@ void func_80057064(Unk80057064 *obj) {
         obj->unkC2 = func_8002881C(obj->unkC2, 0, D_800B56A2);
     }
 }
-
-void func_80067394(void *p, s16 arg);
 
 void func_800570A8(Unk800570A8 *obj) {
     if (obj->unkC2 == 0) {
@@ -2847,9 +2845,6 @@ extern VECTOR D_801CA284;
 extern s16 D_800B653C;
 void func_8006995C(void);
 void func_8005A520(void);
-void func_8006723C(void);
-void func_80067210(void);
-void func_80067394(void *p, s16 arg);
 
 void func_80059924(void) {
     Unk80059924 *p = (Unk80059924 *)D_800B604C->vals;
@@ -3185,7 +3180,6 @@ void func_80026D44();
 void func_800272DC();
 void func_8002A340();
 void func_8001F1DC();
-void func_8002A81C(void);
 
 void func_8005A520(void) {
     Unk8005A520 *p = (Unk8005A520 *)D_800B604C->vals;
@@ -3408,8 +3402,6 @@ typedef struct {
 
 extern s16 D_800B618C;
 extern VECTOR D_801F83D4;
-s32 func_80028E80(VECTOR *p, VECTOR *a, VECTOR *b);
-s32 func_80028F4C(VECTOR *a, VECTOR *b, VECTOR *p);
 
 s32 func_8005AF8C(pos, track)
 VECTOR *pos;
@@ -3503,7 +3495,6 @@ typedef struct {
 } Unk8005B274_Stats;
 
 extern SVECTOR D_800B58F0;
-void func_80028310(SVECTOR *rot, SVECTOR *v, VECTOR *base, VECTOR *out);
 void func_8006F970(s32 value);
 
 void func_8005B274(void) {
@@ -4052,7 +4043,6 @@ typedef struct {
 } Unk8005C2CC;
 
 int abs(int);
-s32 func_80028648(VECTOR *a, VECTOR *b);
 
 void func_8005C2CC(Unk8005C1BC_Obj *obj, s32 arg) {
     Unk8005C2CC *o = (Unk8005C2CC *)obj;
@@ -4275,8 +4265,6 @@ typedef struct {
     s16 unk9C;
 } Unk8005CADC;
 
-void func_8006723C(void);
-void func_80067210(void);
 void func_8006B170();
 
 void func_8005CADC(void) {

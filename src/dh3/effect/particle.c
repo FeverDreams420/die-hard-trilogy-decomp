@@ -4,6 +4,7 @@
 #include "task.h"
 #include "dh3/game.h"
 #include "dh3/effect/particle.h"
+#include "dh3/gfx/transform.h"
 
 s16 func_80074910(s32);
 

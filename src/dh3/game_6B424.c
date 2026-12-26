@@ -5,11 +5,12 @@
 #include "task.h"
 #include "dh3/game_types.h"
 #include "dh3/game.h"
+#include "dh3/engine/sound.h"
 #include "dh3/engine/system.h"
 #include "dh3/game_6B424.h"
+#include "dh3/gfx/transform.h"
 
 s32 func_80074910(s32);
-void func_8006723C(void);
 
 INCLUDE_SDATA("asm/dh3/nonmatchings/game_6B424", D_800B59E4);
 

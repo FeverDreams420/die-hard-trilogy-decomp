@@ -2,10 +2,11 @@
 #include "psyq/libgte.h"
 #include "dh3/game_types.h"
 #include "dh3/game.h"
+#include "dh3/engine/sound.h"
 #include "dh3/gfx/flat_poly.h"
+#include "dh3/gfx/matrix.h"
+#include "dh3/gfx/transform.h"
 #include "dh3/ui/results.h"
-
-void func_80067394(void *p, s16 arg);
 
 s16 D_800B5904 = 0;
 

@@ -4,7 +4,9 @@
 #include "task.h"
 #include "dh3/game_types.h"
 #include "dh3/game.h"
+#include "dh3/engine/sound.h"
 #include "dh3/engine/system.h"
+#include "dh3/gfx/transform.h"
 #include "dh3/ui/menu.h"
 #include "dh3/ui/results.h"
 #include "dh3/ui/text.h"
@@ -931,8 +933,6 @@ typedef struct {
     char text[16];
 } Unk80053718_Name;
 
-extern u8 D_800B56D4[];
-extern u8 D_800B56E8[];
 extern s32 D_800B6288;
 
 void func_80053718(void) {

@@ -3,14 +3,14 @@
 #include "task.h"
 #include "dh3/game_types.h"
 #include "dh3/game.h"
+#include "dh3/engine/sound.h"
 #include "dh3/engine/system.h"
 #include "dh3/game_53BB8.h"
 #include "dh3/game_6995C.h"
+#include "dh3/gfx/transform.h"
 #include "dh3/ui/results.h"
 
 s16 func_80074910(s32);
-s32 func_80028648(VECTOR *a, VECTOR *b);
-s32 func_80028A48(VECTOR *a, VECTOR *b);
 void func_8004DCC4(s32 arg);
 
 typedef struct {
@@ -36,7 +36,6 @@ typedef struct {
 } Unk8006995C;
 
 extern char D_80091B80[];
-extern u8 D_800B56D4[];
 extern s16 func_800758C0(s32 x, s32 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
 extern char *func_80077DC8(char *);
 void func_8001F86C(void);

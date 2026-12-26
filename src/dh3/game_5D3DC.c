@@ -5,15 +5,17 @@
 #include "task.h"
 #include "dh3/game_types.h"
 #include "dh3/game.h"
+#include "dh3/engine/sound.h"
 #include "dh3/engine/system.h"
 #include "dh3/game_53BB8.h"
 #include "dh3/game_5D3DC.h"
 #include "dh3/game_6B424.h"
+#include "dh3/gfx/matrix.h"
+#include "dh3/gfx/transform.h"
 #include "dh3/ui/results.h"
 #include "dh3/ui/text.h"
 
 s16 func_80074910(s32);
-s32 func_80028A48(VECTOR *a, VECTOR *b);
 void func_8004DCC4(s32 arg);
 
 void func_8005E0E8();
@@ -353,7 +355,6 @@ typedef struct {
 
 extern Unk800B58F8 D_800B58F8;
 extern u8 D_80093950[4][4];
-void func_80027A18(u8 *a, u8 *b, s16 t, u8 *out);
 extern SVECTOR D_800B66BC;
 extern VECTOR D_801F83D4;
 

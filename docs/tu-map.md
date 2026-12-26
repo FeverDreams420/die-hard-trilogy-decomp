@@ -41,6 +41,11 @@ The names describe the contents; the original names are unknown. *Exact* means t
 
 | File | DH2 | DH3 | Where the start comes from |
 | --- | --- | --- | --- |
+| `gfx/transform.c` | 0x800247D0 | 0x80027A18 | block order; the vector and angle helpers, *provisional* start |
+| `gfx/matrix.c` | 0x80026E04 | 0x8002C658 | block order: follows the helpers directly in DH2, but DH3 has 0x26D4 bytes of its own code (`game_29F84.c`) in between |
+| `gfx/draw.c` | 0x80027F18 | 0x8002D358 | subject only, *provisional* |
+| `gfx/mesh.c` | 0x80031B9C | 0x8003A130 | subject only, *provisional* |
+| `effect/effect.c` | 0x80032F1C | none | subject only, *provisional*; 0x80032F1C is called only by the next function |
 | `gfx/anim.c` | 0x800341A4 | 0x80047CAC | block order |
 | `level/level_setup.c` | 0x8003BE74 (exact) | 0x8004ED7C | block order: follows the animation block directly in DH2, 0x2554 bytes later in DH3 |
 | `engine/volume.c` | 0x8003D750 | 0x80053AB0 | block order |
@@ -49,12 +54,14 @@ The names describe the contents; the original names are unknown. *Exact* means t
 | `effect/particle.c` | 0x8005D24C | 0x8006D908 | block order |
 | `gfx/flat_poly.c` | 0x8005D510 | 0x8005F790 | block order; the first function is a helper called only by the third |
 | `ui/results.c` | 0x80062400 | 0x80063C4C (exact) | block order |
+| `engine/sound.c` | 0x800652DC | 0x80066B1C | same order in both, but the data agrees: the tables from 0x800973EC (DH3 0x80093970) belong to the sound functions, and in DH3 only they reach 0x800B59A4 and 0x800B59A6 through `$gp`. DH3's 0x80066B1C is a helper called only by sound functions |
 | `ui/high_score.c` | 0x80067200 (exact) | 0x800609F8 | block order; DH3's 0x800609F8 is called only by this file |
 | `effect/debris.c` | 0x8006A538 (exact) | 0x8006007C | block order; DH3's 0x8006007C is a helper called only by the next function |
 | `ui/cheat.c` | 0x8006AF40 | 0x8006E2F4 | block order; the first handler that the cheat table (0x800974B4, DH3 0x80093A14) points to |
 | `effect/sprite.c` | 0x8006B2C4 (exact) | 0x8006AB3C | block order |
 | `ui/menu.c` | 0x8006C298 | 0x80051410 | block order. In DH2 the title screen follows, and its tables are mixed with the menu's (0x80097540 to 0x80097C24), so they are one file there |
 | `engine/memcard.c` | 0x80070C98 | 0x8006FBB0 | same order in both, but elsewhere in DH1 |
+| `level/level_end.c` | 0x80071E20 | 0x80070C34 | same order in both; the last small data before `engine/system.c` (0x800B678C, DH3 0x800B5A30) is used only here, and no memory card table is |
 | `engine/system.c` | 0x8007270C | 0x80071B54 | same order in both, but elsewhere in DH1 |
 | `ui/text.c` | 0x8007583C | 0x80074C84 | same order in both. In DH1 the functions before it are in `gfx/model.c` and `actor/enemy.c`, and it starts at the twin of a `ui/title.c` function |
 | `movie.c` | 0x80077D1C | 0x80077164 | the end module above |
@@ -176,6 +183,11 @@ Each file has its own `c`, `.rodata`, `.data` and `.sdata` subsegments in `confi
 | --- | --- | --- | --- | --- |
 | `src/dh2/map.c` (*provisional*) | 0x8001E470 | 0x80087F7C | 0x80089568 | 0x800B61E4 |
 | `src/dh2/dh2.c` | 0x800234D8 | 0x800880E0 | 0x80089804 | 0x800B621C |
+| `src/dh2/gfx/transform.c` | 0x800247D0 | 0x800880F4 | none | none |
+| `src/dh2/gfx/matrix.c` | 0x80026E04 | none | none | none |
+| `src/dh2/gfx/draw.c` | 0x80027F18 | none | none | none |
+| `src/dh2/gfx/mesh.c` | 0x80031B9C | none | none | none |
+| `src/dh2/effect/effect.c` | 0x80032F1C | none | none | none |
 | `src/dh2/gfx/anim.c` | 0x800341A4 | 0x80088100 | none | 0x800B6438 |
 | `src/dh2/level/level_setup.c` | 0x8003BE74 | 0x80088154 | none | 0x800B645C |
 | `src/dh2/engine/volume.c` | 0x8003D750 | none | none | none |
@@ -187,6 +199,7 @@ Each file has its own `c`, `.rodata`, `.data` and `.sdata` subsegments in `confi
 | `src/dh2/gfx/flat_poly.c` | 0x8005D510 | none | none | 0x800B6670 |
 | `src/dh2/game_5E250.c` | 0x8005E250 | 0x800888F4 | 0x800971B0 | 0x800B668C |
 | `src/dh2/ui/results.c` | 0x80062400 | 0x800889A0 | 0x800973AC | 0x800B66B4 |
+| `src/dh2/engine/sound.c` | 0x800652DC | 0x800889B8 | 0x800973EC | none |
 | `src/dh2/ui/high_score.c` | 0x80067200 | none | 0x8009748C | 0x800B6718 |
 | `src/dh2/effect/debris.c` | 0x8006A538 | none | none | none |
 | `src/dh2/ui/cheat.c` | 0x8006AF40 | none | 0x800974B4 | 0x800B6768 |
@@ -194,11 +207,18 @@ Each file has its own `c`, `.rodata`, `.data` and `.sdata` subsegments in `confi
 | `src/dh2/game_6BAC0.c` | 0x8006BAC0 | none | none | none |
 | `src/dh2/ui/menu.c` | 0x8006C298 | none | 0x80097540 | 0x800B676C |
 | `src/dh2/engine/memcard.c` | 0x80070C98 | 0x800889D0 | 0x80097C24 | 0x800B677C |
+| `src/dh2/level/level_end.c` | 0x80071E20 | none | none | 0x800B678C |
 | `src/dh2/engine/system.c` | 0x8007270C | 0x80088A2C | 0x800982E4 | 0x800B679C |
 | `src/dh2/ui/text.c` | 0x8007583C | 0x80088AB8 | 0x8009B444 | 0x800B67A4 |
 | `src/dh2/movie.c` | 0x80077D1C | none | 0x800A1DEC | 0x800B67E8 |
 | `src/dh2/engine/exe_load.c` | 0x80078988 | 0x80088AC8 | 0x800A1F0C | 0x800B67F0 |
 | `src/dh3/dh3.c` | 0x8001E470 | 0x80086BD4 | 0x80087A40 | 0x800B54E4 |
+| `src/dh3/gfx/transform.c` | 0x80027A18 | none | none | none |
+| `src/dh3/game_29F84.c` | 0x80029F84 | 0x80086C58 | none | 0x800B5780 |
+| `src/dh3/gfx/matrix.c` | 0x8002C658 | none | none | none |
+| `src/dh3/gfx/draw.c` | 0x8002D358 | none | none | 0x800B5794 |
+| `src/dh3/gfx/mesh.c` | 0x8003A130 | 0x80086C78 | none | none |
+| `src/dh3/game_3B178.c` | 0x8003B178 | 0x80086CAC | none | 0x800B57C8 |
 | `src/dh3/gfx/anim.c` | 0x80047CAC | 0x80086D00 | none | 0x800B586C |
 | `src/dh3/game_4C828.c` | 0x8004C828 | 0x80086D58 | none | none |
 | `src/dh3/level/level_setup.c` | 0x8004ED7C | 0x80086D8C | none | 0x800B5880 |
@@ -210,7 +230,8 @@ Each file has its own `c`, `.rodata`, `.data` and `.sdata` subsegments in `confi
 | `src/dh3/gfx/flat_poly.c` | 0x8005F790 | none | none | 0x800B5904 |
 | `src/dh3/effect/debris.c` | 0x8006007C | none | none | none |
 | `src/dh3/ui/high_score.c` | 0x800609F8 | 0x80086EDC | 0x80093960 | 0x800B5908 |
-| `src/dh3/ui/results.c` | 0x80063C4C | 0x80086F04 | 0x80093970 | 0x800B5950 |
+| `src/dh3/ui/results.c` | 0x80063C4C | 0x80086F04 | none | 0x800B5950 |
+| `src/dh3/engine/sound.c` | 0x80066B1C | 0x80086F1C | 0x80093970 | 0x800B59A4 |
 | `src/dh3/game_6995C.c` | 0x8006995C | none | none | 0x800B59D8 |
 | `src/dh3/effect/sprite.c` | 0x8006AB3C | none | none | none |
 | `src/dh3/game_6B424.c` | 0x8006B424 | none | none | 0x800B59E4 |
@@ -220,6 +241,7 @@ Each file has its own `c`, `.rodata`, `.data` and `.sdata` subsegments in `confi
 | `src/dh3/ui/cheat.c` | 0x8006E2F4 | none | 0x80093A14 | 0x800B5A0C |
 | `src/dh3/game_6E984.c` | 0x8006E984 | none | none | none |
 | `src/dh3/engine/memcard.c` | 0x8006FBB0 | 0x80086F44 | 0x80093B54 | 0x800B5A20 |
+| `src/dh3/level/level_end.c` | 0x80070C34 | none | none | 0x800B5A30 |
 | `src/dh3/engine/system.c` | 0x80071B54 | 0x80086FA0 | 0x80094174 | 0x800B5A40 |
 | `src/dh3/ui/text.c` | 0x80074C84 | 0x8008702C | 0x800972D4 | 0x800B5A48 |
 | `src/dh3/movie.c` | 0x80077164 | none | 0x8009DC7C | 0x800B5A8C |

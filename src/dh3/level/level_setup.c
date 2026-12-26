@@ -1,20 +1,24 @@
 #include "common.h"
 #include "psyq/libgte.h"
 #include "task.h"
+#include "dh3/game_29F84.h"
+#include "dh3/game_3B178.h"
 #include "dh3/game_types.h"
 #include "dh3/game.h"
+#include "dh3/engine/sound.h"
 #include "dh3/engine/system.h"
 #include "dh3/game_4C828.h"
 #include "dh3/game_6B424.h"
 #include "dh3/game_6DE04.h"
 #include "dh3/game_6E984.h"
+#include "dh3/gfx/mesh.h"
+#include "dh3/gfx/transform.h"
 #include "dh3/level/level_setup.h"
 #include "dh3/ui/results.h"
 
 s16 func_80074910(s32);
 void func_80072A40(s16 mask);
 void *func_80071BB0(void *data, s16 i);
-s32 func_80028A48(VECTOR *a, VECTOR *b);
 
 INCLUDE_SDATA("asm/dh3/nonmatchings/level/level_setup", D_800B5880);
 
@@ -387,8 +391,6 @@ extern s16 D_800B653C;
 extern s16 D_800B63BC;
 extern s16 D_800B611C;
 
-void func_8003AD48(s32 *p);
-void func_8003A7D8(s32 *p);
 void func_8001E8D8(void);
 void func_8006FC14(void);
 
