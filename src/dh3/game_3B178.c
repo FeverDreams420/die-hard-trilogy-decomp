@@ -602,7 +602,7 @@ void func_8003C6B8(VECTOR *pos) {
     p->unk74 = 0;
     initAnim(p->unk78);
     setAnimLook(p->unk78, 0);
-    if (gSaveData->unk1788 != 0) {
+    if (gSaveData->gore != 0) {
         p->unkA3 = 4;
     }
     p->unk60 = randRange(0x80) - 0x40;
@@ -673,7 +673,7 @@ s16 func_8003C838(void *obj) {
             dx = 0;
             dz = 0;
         }
-        if (gSaveData->unk1788 != 0) {
+        if (gSaveData->gore != 0) {
             p->unkA3 = 4;
             p->unk62 = randRange(16) + 0x30;
         } else {
@@ -1143,7 +1143,7 @@ void func_8003DC64(void) {
     a = ((s16)(angleXZ32(&p->pos, &D_800B659C->pos) - D_800B659C->unk22) << 20) >> 20;
     if ((s16)(a < 0 ? -a : a) < 0x200) {
         if (D_800B659C->unk196 != 0) {
-            k = lerp12(0, 0xF, gSaveData->unk1788);
+            k = lerp12(0, 0xF, gSaveData->gore);
             if (k != 0) {
                 func_8006CE0C(gTaskPtrs1[3], k);
             }
@@ -1496,7 +1496,7 @@ void func_8003EAA4(VECTOR *src) {
     o->unk74 = 0;
     initAnim(o->unk78);
     setRandomLook(o->unk78);
-    o->unk96 = gLooks[(s16)randRange(16)].unk0 * 40;
+    o->unk96 = gLooks[(s16)randRange(16)].headTex * 40;
     setAnim(o->unk78, 15, 0, 0x54, 4);
 }
 
@@ -1613,7 +1613,7 @@ void func_8003EEE4(s16 a, s16 b, u8 *c, s16 d, s16 e) {
         }
         initAnim(p->unk78);
         setAnimLook(p->unk78, 3);
-        *(s16 *)&p->unk78[0x1E] = gLooks[(a + b) % 16].unk0 * 40;
+        *(s16 *)&p->unk78[0x1E] = gLooks[(a + b) % 16].headTex * 40;
         setAnim(p->unk78, (s16)randRange(2) + 1, 0, 0x54, 4);
     }
 }
@@ -2258,7 +2258,7 @@ void func_80040534(s16 value, s16 max, s32 unused, s16 kind) {
     DR_MODE *mode;
     Unk80040534 *p;
 
-    if (gSaveData->unk178A != 0) {
+    if (gSaveData->usRelease != 0) {
         y = 0xC8;
     }
     if (gOptions->unk1A != 0) {

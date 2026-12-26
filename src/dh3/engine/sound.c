@@ -37,13 +37,13 @@ extern SpuVoiceAttr D_801F76E4;
 extern SpuVolume D_801FA254[];
 
 void func_80066B58(s32 left, s32 right, s16 voice) {
-    if (gSaveData->unk178C != 0) {
+    if (gSaveData->mono != 0) {
         left = (left + right) >> 1;
-        D_801F76E4.volume.left = (left * gSaveData->unk1786) >> 12;
-        D_801F76E4.volume.right = (left * gSaveData->unk1786) >> 12;
+        D_801F76E4.volume.left = (left * gSaveData->soundVolume) >> 12;
+        D_801F76E4.volume.right = (left * gSaveData->soundVolume) >> 12;
     } else {
-        D_801F76E4.volume.left = (left * gSaveData->unk1786) >> 12;
-        D_801F76E4.volume.right = (right * gSaveData->unk1786) >> 12;
+        D_801F76E4.volume.left = (left * gSaveData->soundVolume) >> 12;
+        D_801F76E4.volume.right = (right * gSaveData->soundVolume) >> 12;
     }
     D_801FA254[voice].left = D_801F76E4.volume.left;
     D_801FA254[voice].right = D_801F76E4.volume.right;
@@ -1001,8 +1001,8 @@ void func_800695DC(void) {
     c.mvol.right = 0x3FFF;
     c.mvolx.left = 0x3FFF;
     c.mvolx.right = 0x3FFF;
-    c.cd.volume.left = lerp12(0, 0x3FFF, gSaveData->unk1784);
-    c.cd.volume.right = lerp12(0, 0x3FFF, gSaveData->unk1784);
+    c.cd.volume.left = lerp12(0, 0x3FFF, gSaveData->musicVolume);
+    c.cd.volume.right = lerp12(0, 0x3FFF, gSaveData->musicVolume);
     c.cd.reverb = 0;
     c.cd.mix = 1;
     SpuSetCommonAttr(&c);

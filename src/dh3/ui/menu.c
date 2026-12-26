@@ -29,13 +29,13 @@ void func_80051410(void) {
 void changePlayer(void) {
     if ((D_800972FA & gPadPressed[0]) || (D_80097300 & gPadPressed[0])) {
         func_80069894();
-        gSaveData->unk1780++;
+        gSaveData->currentPlayer++;
     }
     if (D_800972F8 & gPadPressed[0]) {
         func_80069894();
-        gSaveData->unk1780--;
+        gSaveData->currentPlayer--;
     }
-    gSaveData->unk1780 &= 7;
+    gSaveData->currentPlayer &= 7;
 }
 
 extern s16 D_801F7524;
@@ -110,13 +110,13 @@ void func_800516A0(void) {
     D_800B5D0C = 3;
     gMovieFramesLeft = 1;
     D_800B61C4 = 0;
-    D_800B61AC = ((Unk800516A0 *)gSaveData)->maps[gSaveData->unk1780].unk1A;
+    D_800B61AC = ((Unk800516A0 *)gSaveData)->maps[gSaveData->currentPlayer].unk1A;
     gPendingScore = 0;
-    gScore = ((Unk800516A0 *)gSaveData)->maps[gSaveData->unk1780].unk1C;
-    gScore += ((Unk800516A0 *)gSaveData)->maps[gSaveData->unk1780].unk1E << 16;
-    D_800B5F4C = ((Unk800516A0 *)gSaveData)->maps[gSaveData->unk1780].unk17;
+    gScore = ((Unk800516A0 *)gSaveData)->maps[gSaveData->currentPlayer].unk1C;
+    gScore += ((Unk800516A0 *)gSaveData)->maps[gSaveData->currentPlayer].unk1E << 16;
+    D_800B5F4C = ((Unk800516A0 *)gSaveData)->maps[gSaveData->currentPlayer].unk17;
     D_800B5F8C = 0;
-    D_800B640C = ((Unk800516A0 *)gSaveData)->maps[gSaveData->unk1780].unk18;
+    D_800B640C = ((Unk800516A0 *)gSaveData)->maps[gSaveData->currentPlayer].unk18;
     D_800B6504 = D_800936C4[D_800B640C].unk0;
 }
 
@@ -140,13 +140,13 @@ void func_800517F0(Unk800517F0 *p) {
 
 typedef struct {
     u8 pad0[0x1C];
-    u8 *unk1C;
+    u8 *page;
 } Unk80051864;
 
 extern u8 gPauseMenu[];
 
 void openPauseMenu(Unk80051864 *obj) {
-    obj->unk1C = gPauseMenu;
+    obj->page = gPauseMenu;
     func_800517F0(obj);
 }
 
@@ -174,9 +174,9 @@ extern MenuPage D_80093394;
 void func_80051864(Unk80051864 *obj, s16 i) {
     u8 *p = D_800BA6EC[i];
 
-    obj->unk1C = p;
+    obj->page = p;
     if (p == (u8 *)&D_8009330C && D_800B5DC4[0] == 3) {
-        obj->unk1C = (u8 *)&D_80093394;
+        obj->page = (u8 *)&D_80093394;
     }
     func_800517F0(obj);
 }
@@ -482,7 +482,7 @@ s16 func_80051F74(Unk80051F74 *m, s16 shadow) {
         } else if (d->item[i].kind == -1) {
             scale = sin[m->ang] * d->scale >> 12;
             h = d->step;
-            *func_80077D64(func_80077DC8(d->item[i].text)) = gSaveData->unk1780 + 0x31;
+            *func_80077D64(func_80077DC8(d->item[i].text)) = gSaveData->currentPlayer + 0x31;
             drawText(x, y, func_80077DC8(d->item[i].text), scale, h, (u8 *)&a, (u8 *)&b);
             if (shadow) {
                 gTextOt = 2;
@@ -663,7 +663,7 @@ void func_80052C70(void) {
     func_80052824(p, 0, 0, 0);
     func_80051F74(p, 0, 0);
     if (*(volatile u32 *)D_800B5FC4 != 0 || D_800B5FC8 != 0) {
-        gSaveData->unk178E = 0;
+        gSaveData->attractMode = 0;
     }
 }
 
@@ -685,7 +685,7 @@ void func_80052DB4(void) {
     func_80053B84();
     func_80068C70();
     func_80051500();
-    if (gSaveData->maps[gSaveData->unk1780][0x18]) {
+    if (gSaveData->maps[gSaveData->currentPlayer][0x18]) {
         p->table = D_8009363C;
     } else {
         p->table = D_800935B4;
@@ -813,27 +813,27 @@ void func_80052E70(void) {
         }
         D_800B5D6C = (u8 *)(D_800B5E0C = (PackedFT4 *)d->sprites[D_800B666C]);
         D_800B6334 = gNextPrim = d->prims[D_800B666C];
-        D_8009330C.items[0].value = gSaveData->unk1784;
-        D_8009330C.items[1].value = gSaveData->unk1786;
-        D_8009330C.items[3].value = gSaveData->unk1788;
-        D_80093394.items[0].value = gSaveData->unk1784;
-        D_80093394.items[1].value = gSaveData->unk1786;
-        D_80093394.items[3].value = gSaveData->unk1788;
+        D_8009330C.items[0].value = gSaveData->musicVolume;
+        D_8009330C.items[1].value = gSaveData->soundVolume;
+        D_8009330C.items[3].value = gSaveData->gore;
+        D_80093394.items[0].value = gSaveData->musicVolume;
+        D_80093394.items[1].value = gSaveData->soundVolume;
+        D_80093394.items[3].value = gSaveData->gore;
         y = func_80051F74(d, -1, -1);
         func_80052824(d, -1, y, -1);
         if (d->page == &D_80093394) {
-            gSaveData->unk1784 = D_80093394.items[0].value;
-            gSaveData->unk1786 = D_80093394.items[1].value;
-            gSaveData->unk1788 = D_80093394.items[3].value;
+            gSaveData->musicVolume = D_80093394.items[0].value;
+            gSaveData->soundVolume = D_80093394.items[1].value;
+            gSaveData->gore = D_80093394.items[3].value;
             if (D_800B5DC4[0] != 3) {
                 d->page = &D_8009330C;
                 func_800517F0((Unk800517F0 *)d);
             }
         }
         if (d->page == &D_8009330C) {
-            gSaveData->unk1784 = D_8009330C.items[0].value;
-            gSaveData->unk1786 = D_8009330C.items[1].value;
-            gSaveData->unk1788 = D_8009330C.items[3].value;
+            gSaveData->musicVolume = D_8009330C.items[0].value;
+            gSaveData->soundVolume = D_8009330C.items[1].value;
+            gSaveData->gore = D_8009330C.items[3].value;
             if (D_800B5DC4[0] == 3) {
                 d->page = &D_80093394;
                 func_800517F0((Unk800517F0 *)d);

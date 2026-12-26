@@ -53,7 +53,7 @@ void func_8006995C(void) {
         return;
     }
     y = 0xE6;
-    if (gSaveData->unk178A != 0) {
+    if (gSaveData->usRelease != 0) {
         y = 0xD0;
     }
     drawText(200, y, func_80077DC8(D_80091B80), 0x708, 0x320, gColorGreen, gColorGreen);

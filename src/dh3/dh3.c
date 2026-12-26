@@ -75,7 +75,7 @@ void func_8001E470(void) {
     func_8006A728();
     SetFogFar(0x10400, 0xFF);
     gSaveData = (Unk800B6614 *)0x80011000;
-    gOptions = (Unk800B61A4 *)&gSaveData->maps[gSaveData->unk1780][0x2D0];
+    gOptions = (Unk800B61A4 *)&gSaveData->maps[gSaveData->currentPlayer][0x2D0];
     func_8006FBB0();
     func_80053AA8();
     D_800B631C = 0;
@@ -94,7 +94,7 @@ void func_8001E470(void) {
     D_800B65CC = randRange(6);
     D_800B5728 = 0;
     gEndReason = 0;
-    D_800B634C = gSaveData->maps[gSaveData->unk1780][0x19] + 3;
+    D_800B634C = gSaveData->maps[gSaveData->currentPlayer][0x19] + 3;
     D_800B6644 = 3;
     gCdAudioState = 1;
     D_800B6394 = 0;
@@ -1834,7 +1834,7 @@ void func_800231EC(void) {
         if (p->unk7E != 0) {
             p->unk7E--;
             y = 0xE6;
-            if (gSaveData->unk178A != 0) {
+            if (gSaveData->usRelease != 0) {
                 y = 0xD0;
             }
             drawText(0xF0, y, func_80077DC8(D_800915D0[gOptions->unk0]), 0x708, 0x320, gColorGreen, gColorGreen);
@@ -2416,14 +2416,14 @@ extern void SetDrawOffset();
 void func_80024504(void) {
     DR_MODE *p = gNextPrim;
 
-    if (gSaveData->unk178A != 0) {
+    if (gSaveData->usRelease != 0) {
         SetDrawArea(p, &D_800915F4[D_800B5F34[D_800B6694].unk0]);
     } else {
         SetDrawArea(p, &D_8009166C[D_800B5F34[D_800B6694].unk0]);
     }
     AddPrim(D_800B62CC, p);
     p++;
-    if (gSaveData->unk178A != 0) {
+    if (gSaveData->usRelease != 0) {
         SetDrawOffset(p, &D_800915F4[D_800B5F34[D_800B6694].unk0]);
     } else {
         SetDrawOffset(p, &D_8009166C[D_800B5F34[D_800B6694].unk0]);
@@ -2467,7 +2467,7 @@ void func_80024730(void) {
         { 224, 5, 80, 100 }, { 544, 5, 80, 100 }, { 864, 5, 80, 100 },
     };
 
-    if (gSaveData->unk178A != 0) {
+    if (gSaveData->usRelease != 0) {
         r[2].h = r[1].h = r[0].h = 240;
     } else {
         r[2].h = r[1].h = r[0].h = 256;
@@ -2583,7 +2583,7 @@ void func_80024B5C(void) {
         if (func_80024428() != 0) {
             D_800B5D0C = 2;
             D_800B61C4 = -1;
-            gSaveData->unk178E = 0;
+            gSaveData->attractMode = 0;
         }
         func_8006FA00();
     }
@@ -3157,7 +3157,7 @@ void vblankHandler(void) {
         D_800B61FC = D_800B66B4;
         D_800B61B4++;
     }
-    if (gSaveData->unk178A != 0) {
+    if (gSaveData->usRelease != 0) {
         v = gSinTable[(gFrameCount << 10) & 0xFFF] * D_800B5732 >> 24;
         D_800915F4[D_800B61FC].ofs[0] = v + 4;
         v = gSinTable[(gFrameCount * 1324) & 0xFFF] * D_800B5732 >> 25;
@@ -3694,7 +3694,7 @@ void func_80027794(Unk80027794 *p) {
 
 void func_800279E4(s16 arg0) {
     gScreenWidth = arg0;
-    if (gSaveData->unk178A == 0) {
+    if (gSaveData->usRelease == 0) {
         gScreenHeight = 0x100;
     } else {
         gScreenHeight = 0xF0;

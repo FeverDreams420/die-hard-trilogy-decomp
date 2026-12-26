@@ -582,7 +582,7 @@ void func_80050688(void) {
         p->unk2A = -1;
         p->unk2C = 32;
         p->unk2E = 42;
-        if (gSaveData->unk178A == 0) {
+        if (gSaveData->usRelease == 0) {
             p->unk30 = 0xD4;
         } else {
             p->unk30 = 0xB8;

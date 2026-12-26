@@ -843,7 +843,7 @@ void func_8006CEE4(void) {
     }
     p->frame++;
     D_800B60EC++;
-    n = lerp12(0, 20, gSaveData->unk1788);
+    n = lerp12(0, 20, gSaveData->gore);
     i = p->frame * 4;
     if (n < i) {
         i = n;
@@ -938,7 +938,7 @@ void func_8006D474(void) {
     if ((s16)randRange(4) != 0) {
         func_8006723C();
     }
-    if (gSaveData->unk1788 != 0) {
+    if (gSaveData->gore != 0) {
         t = createTaskAfter(gTaskPtrs1[3], func_8006CEE4, 0x210);
         D_800B61EC = 2;
         if (t != NULL) {

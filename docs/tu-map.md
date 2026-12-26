@@ -17,7 +17,7 @@ Each game's code (from 0x8001E470 to the PsyQ `start`) was several C files in th
 | Boundary | Window | Evidence | Cut |
 | --- | --- | --- | --- |
 | map / main game | after 0x80022CA8, at or before 0x8003DBC4 | `D_800B61FC` (path nodes) is reached through `$gp` by 0x80022528, 0x80022974, 0x80022A10 and 0x80022CA8, and through `lui` by 0x80046498, 0x8004C5C4, 0x8004D31C, 0x8005D82C, 0x800645F8, 0x80069518, 0x8006D640 and 0x800720E4. | 0x800234D8 (`map.c`), *provisional*: 0x8002318C shares data with 0x80022CA8 (`D_800B6390`..`D_800B63A6`). The callers inside the window don't settle it. |
-| main game / end module | after 0x80072B00, at or before 0x80078430 | `D_800B679C` is reached through `$gp` by 0x8007270C, 0x80072884 and 0x80072B00, and through `lui` by 0x80078430. Callers narrow it: up to 0x80077BB0 every function is called from, or calls, the main file (0x80077BB0 is called by 0x80075E28 and calls 0x80074950 and 0x800754C8). 0x80077D1C is called only by 0x80077E28 and calls only 0x8007870C and 0x800789FC. 0x80077CE0 is called from both sides. | 0x80077D1C (`movie.c`) |
+| main game / end module | after 0x80072B00, at or before 0x80078430 | `gCdFiles` is reached through `$gp` by 0x8007270C, 0x80072884 and 0x80072B00, and through `lui` by 0x80078430. Callers narrow it: up to 0x80077BB0 every function is called from, or calls, the main file (0x80077BB0 is called by 0x80075E28 and calls 0x80074950 and 0x800754C8). 0x80077D1C is called only by 0x80077E28 and calls only 0x8007870C and 0x800789FC. 0x80077CE0 is called from both sides. | 0x80077D1C (`movie.c`) |
 
 The rest of the main game is several files too: see [Shared files](#files-dh2-and-dh3-share).
 
@@ -25,7 +25,7 @@ The rest of the main game is several files too: see [Shared files](#files-dh2-an
 
 | Boundary | Window | Evidence | Cut |
 | --- | --- | --- | --- |
-| main game / end module | after 0x80071F48, at or before 0x80077878 | `D_800B5A40` is reached through `$gp` by 0x80071B54, 0x80071CCC and 0x80071F48, and through `lui` by 0x80077878. The end module is the same code as DH2's. From 0x800767E0 to 0x80077270 the function sizes and call shapes match DH2's 0x80077398 to 0x80077E28 one for one. | 0x80077164 (`movie.c`, DH2's 0x80077D1C) |
+| main game / end module | after 0x80071F48, at or before 0x80077878 | `gCdFiles` is reached through `$gp` by 0x80071B54, 0x80071CCC and 0x80071F48, and through `lui` by 0x80077878. The end module is the same code as DH2's. From 0x800767E0 to 0x80077270 the function sizes and call shapes match DH2's 0x80077398 to 0x80077E28 one for one. | 0x80077164 (`movie.c`, DH2's 0x80077D1C) |
 
 ### Files DH2 and DH3 share
 

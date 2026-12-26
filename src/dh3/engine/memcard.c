@@ -26,7 +26,7 @@ INCLUDE_RODATA("asm/dh3/nonmatchings/engine/memcard", D_80086F88);
 extern u8 D_801985C4[];
 
 void func_8006FBB0(void) {
-    u8 *src = gSaveData->maps[gSaveData->unk1780];
+    u8 *src = gSaveData->maps[gSaveData->currentPlayer];
     u8 *dst = D_801985C4;
     s16 i = 0x2EF;
 
@@ -62,14 +62,14 @@ void func_8006FC14(void) {
 
 void func_8006FCD0(void) {
     u8 *src = D_801985C4;
-    u8 *dst = (u8 *)gSaveData + gSaveData->unk1780 * 0x2F0;
+    u8 *dst = (u8 *)gSaveData + gSaveData->currentPlayer * 0x2F0;
     s16 i;
 
     i = 0x2EF;
     do {
         dst[i] = src[i];
     } while (i--);
-    gOptions = (Unk800B61A4 *)((u8 *)gSaveData + gSaveData->unk1780 * 0x2F0 + 0x2D0);
+    gOptions = (Unk800B61A4 *)((u8 *)gSaveData + gSaveData->currentPlayer * 0x2F0 + 0x2D0);
 }
 
 u8 getChecksum(u8 *data, s32 len) {
@@ -207,7 +207,7 @@ s32 writeCardFile(s32 arg0, u8 *data, s32 size, s32 arg3) {
 
     gCardHeader.id0 = 'S';
     gCardHeader.id1 = 'C';
-    if (gSaveData->unk178A != 0) {
+    if (gSaveData->usRelease != 0) {
         gCardHeader.type = 0x13;
     } else {
         gCardHeader.type = 0x11;
@@ -293,7 +293,7 @@ s32 hasSaveFile(s16 slot) {
 
 typedef struct {
     u8 pad0[0x1C];
-    s32 unk1C;
+    s32 page;
 } Unk80055074;
 
 extern u8 gSavedMenu[];
@@ -302,7 +302,7 @@ extern void func_8006FCD0(void);
 
 void saveToMemory(Unk80055074 *obj) {
     func_8006FCD0();
-    obj->unk1C = (s32)gSavedMenu;
+    obj->page = (s32)gSavedMenu;
     func_800517F0(obj);
     openVblankEvent();
     resumeCdAudio();
@@ -343,10 +343,10 @@ void saveGame(s32 menu, s16 mode) {
     }
     if (card0 && card1) {
         closeCardEvents();
-        obj->unk1C = (s32)gChooseCardMenu;
+        obj->page = (s32)gChooseCardMenu;
     } else if (!card0 && !card1) {
         closeCardEvents();
-        obj->unk1C = (s32)gSaveFailedMenu;
+        obj->page = (s32)gSaveFailedMenu;
     } else {
         n = card0 ? 0 : 0x10;
         port = n;
@@ -354,10 +354,10 @@ void saveGame(s32 menu, s16 mode) {
         ok = isCardFormatted(port);
         if ((s16)ok == 0) {
             closeCardEvents();
-            obj->unk1C = (s32)gCardUnformattedMenu;
+            obj->page = (s32)gCardUnformattedMenu;
         } else if (gCardOverwrite == 0 && (s16)hasSaveFile(port) != 0) {
             closeCardEvents();
-            obj->unk1C = (s32)gOverwriteMenu;
+            obj->page = (s32)gOverwriteMenu;
         } else {
             gCardOverwrite = 0;
             func_8006FCD0();
@@ -365,9 +365,9 @@ void saveGame(s32 menu, s16 mode) {
             ok = writeCardFile((s32)"BASLUS-00119DIEHARDT", (u8 *)gSaveData, 0x1800, slot);
             closeCardEvents();
             if ((s16)ok != 0) {
-                obj->unk1C = (s32)gSavedMenu;
+                obj->page = (s32)gSavedMenu;
             } else {
-                obj->unk1C = (s32)gSaveFailedMenu;
+                obj->page = (s32)gSaveFailedMenu;
             }
         }
     }

@@ -3266,7 +3266,7 @@ void func_8005A9C4(s16 tex, s32 n) {
     if (n == 0) {
         return;
     }
-    if (gSaveData->unk178A != 0) {
+    if (gSaveData->usRelease != 0) {
         s->y0 = 0xC0;
     } else {
         s->y0 = 0xC8;

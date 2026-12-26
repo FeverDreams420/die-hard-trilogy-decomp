@@ -17,10 +17,10 @@ INCLUDE_RODATA("asm/dh3/nonmatchings/gfx/mesh", D_80086C78);
 void func_8003A130(void) {
     Unk800B6614 *p = gSaveData;
 
-    if (p->unk178E != 0) {
+    if (p->attractMode != 0) {
         D_800B640C = 0;
     } else {
-        D_800B640C = p->maps[p->unk1780][0x18];
+        D_800B640C = p->maps[p->currentPlayer][0x18];
     }
     D_800B6504 = D_800936C4[D_800B640C].unk0;
 }
