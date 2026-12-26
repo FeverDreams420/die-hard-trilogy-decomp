@@ -10,8 +10,8 @@ void func_8003D750(void) {
 
     attr.mvol.left = 0x3FFF;
     attr.mvol.right = 0x3FFF;
-    attr.cd.volume.left = lerp12(0, 0x3FFF, D_800B7370->unk1784);
-    attr.cd.volume.right = lerp12(0, 0x3FFF, D_800B7370->unk1784);
+    attr.cd.volume.left = lerp12(0, 0x3FFF, gSaveData->unk1784);
+    attr.cd.volume.right = lerp12(0, 0x3FFF, gSaveData->unk1784);
     attr.mask = 0xC3;
     SpuSetCommonAttr(&attr);
 }

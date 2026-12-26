@@ -171,12 +171,12 @@ typedef struct {
 extern struct {
     u8 pad[0x1C];
     Unk8005286C *unk1C;
-} *D_801F7590;
+} *gMovieTask;
 
 extern void LoadImage(RECT *rect, u32 *p);
 
 void movieSliceDone(void) {
-    Unk8005231C *movie = (Unk8005231C *)D_801F7590->unk1C;
+    Unk8005231C *movie = (Unk8005231C *)gMovieTask->unk1C;
     int rem;
 
     LoadImage(&movie->slice, movie->imgbuf[movie->unk74]);
@@ -212,7 +212,7 @@ typedef struct {
     u32 headv;
 } StHEADER;
 
-extern s16 D_800B71F8;
+extern s16 gMovieDone;
 
 u32 *nextMovieFrame(Unk8005231C *dec) {
     RECT rect;
@@ -239,7 +239,7 @@ u32 *nextMovieFrame(Unk8005231C *dec) {
         dec->unk4C = 1;
     }
     if (sector->frameCount >= dec->info->end - 20) {
-        D_800B71F8 = -1;
+        gMovieDone = -1;
     }
     dec->unk70 = sector->frameCount;
     if (dec->unk58 != sector->width || dec->unk5C != sector->height) {
@@ -278,7 +278,7 @@ s32 decodeMovieFrame(Unk800527E8 *dec) {
 }
 
 void waitMovieFrame(void) {
-    Unk8005286C *p = D_801F7590->unk1C;
+    Unk8005286C *p = gMovieTask->unk1C;
     volatile s32 timeout = 60000;
 
     while (p->unk38 == 0) {
@@ -293,7 +293,7 @@ void waitMovieFrame(void) {
 }
 
 s32 movieEnded(void) {
-    D_801F7590->unk1C->unk4C = -1;
+    gMovieTask->unk1C->unk4C = -1;
     return 0;
 }
 
@@ -305,12 +305,12 @@ typedef struct {
     u8 pad8[0x10];
 } MovieFile;
 
-extern MovieFile *D_800B679C;
+extern MovieFile *gCdFiles;
 extern u32 *D_800B7088;
 extern u32 *D_800B6A80;
 extern s16 D_800B7128;
-extern s16 D_800B72E0;
-extern s16 D_800B6CB8;
+extern s16 gMoviePlaying;
+extern s16 gMovieFramesLeft;
 extern RECT D_800B67E8;
 extern Unk8005231C_Info D_800A1DEC[];
 extern u32 *func_80077CE0(u32 *a, s32 b);
@@ -332,9 +332,9 @@ void func_80078430(s16 id, u32 *image) {
     }
     VSync(0);
     VSync(0);
-    D_801F7590 = (void *)movie;
+    gMovieTask = (void *)movie;
     movie = (Unk8005231C *)((struct Task *)movie)->vals;
-    D_800B6CB8 = 0;
+    gMovieFramesLeft = 0;
     if (image != NULL) {
         D_800B7088 = image;
         D_800B6A80 = func_80077CE0(image, 0x28000);
@@ -348,10 +348,10 @@ void func_80078430(s16 id, u32 *image) {
     movie->unk5C = 0;
     D_800B7128 = -1;
     image = D_800B7088;
-    movie->loc[0] = D_800B679C[movie->info->file].loc[0];
-    movie->loc[1] = D_800B679C[movie->info->file].loc[1];
-    movie->loc[2] = D_800B679C[movie->info->file].loc[2];
-    movie->unk48 = D_800B679C[movie->info->file].size;
+    movie->loc[0] = gCdFiles[movie->info->file].loc[0];
+    movie->loc[1] = gCdFiles[movie->info->file].loc[1];
+    movie->loc[2] = gCdFiles[movie->info->file].loc[2];
+    movie->unk48 = gCdFiles[movie->info->file].size;
     for (i = 0; i < 2; i++) {
         movie->vlcbuf[i] = image;
         image += 0x9400 / 4;
@@ -369,20 +369,20 @@ void func_80078430(s16 id, u32 *image) {
     movie->unk6C = 0;
     if (startMovieStream(movieSliceDone, movieEnded, movie) == 0) {
         D_800B7050 = -1;
-        D_800B72E0 = 0;
+        gMoviePlaying = 0;
         stopMovie();
         return;
     }
     movie->unk70 = 0;
     movie->unk72 = 0;
     if (decodeMovieFrame((Unk800527E8 *)movie) == -1) {
-        D_800B72E0 = 0;
+        gMoviePlaying = 0;
         D_800B7050 = -1;
         stopMovie();
         return;
     }
-    D_800B72E0 = -1;
-    D_800B71F8 = 0;
+    gMoviePlaying = -1;
+    gMovieDone = 0;
 }
 
 void stopMovie(void) {
@@ -397,24 +397,24 @@ void stopMovie(void) {
     CdControlB(9, 0, 0);
 }
 
-extern s16 D_800B6CB8;
+extern s16 gMovieFramesLeft;
 extern RECT D_800B67E8;
 extern s32 decodeMovieFrame(Unk800527E8 *dec);
 extern void waitMovieFrame(void);
 
-extern s16 D_800B72E0;
+extern s16 gMoviePlaying;
 
 void movieTask(void) {
-    Unk8005231C *movie = (Unk8005231C *)D_800B6DE0->vals;
+    Unk8005231C *movie = (Unk8005231C *)gCurTask->vals;
     RECT rect = D_800B67E8;
     u8 param[8];
     s16 ok;
 
-    if (D_800B72E0 != 0) {
+    if (gMoviePlaying != 0) {
         ok = -1;
-        D_800B72E0 = ok;
-        if (D_800B6CB8 != 0) {
-            ok = --D_800B6CB8 != 0 ? -1 : 0;
+        gMoviePlaying = ok;
+        if (gMovieFramesLeft != 0) {
+            ok = --gMovieFramesLeft != 0 ? -1 : 0;
         }
         if (movie->unk4C == 0 && ok) {
             DecDCTin(movie->vlcbuf[movie->unk30], movie->unk60);
@@ -436,7 +436,7 @@ void movieTask(void) {
             CdReadyCallback(0);
             CdControlB(9, 0, 0);
         }
-        D_800B72E0 = 0;
+        gMoviePlaying = 0;
     }
     removeCurrentTask();
 }

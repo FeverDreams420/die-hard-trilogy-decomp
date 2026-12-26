@@ -3,28 +3,28 @@
 #include "dh2/game.h"
 #include "dh2/ui/text.h"
 
-extern u8 D_800BD984[];
+extern u8 gCheatKeys[];
 
-u8 D_800B6768 = 0;
+u8 gCheatKeyPos = 0;
 
 void func_8006AF40(void) {
-    D_800B6F00->unk10 = D_800B6F00->unk10 == 0;
+    gOptions->unk10 = gOptions->unk10 == 0;
 }
 
 void func_8006AF60(void) {
-    D_800B6F00->unk0 ^= 1;
+    gOptions->unk0 ^= 1;
 }
 
 void func_8006AF80(void) {
-    D_800B6F00->unk2 ^= 1;
+    gOptions->unk2 ^= 1;
 }
 
 void func_8006AFA0(void) {
-    D_800B6F00->unkC = D_800B6F00->unkC == 0;
+    gOptions->unkC = gOptions->unkC == 0;
 }
 
 void func_8006AFC0(void) {
-    D_800B6F00->unkE = D_800B6F00->unkE == 0;
+    gOptions->unkE = gOptions->unkE == 0;
 }
 
 void func_8006AFE0(void) {
@@ -33,8 +33,8 @@ void func_8006AFE0(void) {
 }
 
 void addCheatKey(u8 c) {
-    D_800B6768 = (D_800B6768 + 1) % 16;
-    D_800BD984[D_800B6768] = c;
+    gCheatKeyPos = (gCheatKeyPos + 1) % 16;
+    gCheatKeys[gCheatKeyPos] = c;
 }
 
 typedef struct {
@@ -42,10 +42,10 @@ typedef struct {
     void (*func)(void);
 } Unk800974B4;
 
-extern Unk800974B4 D_800974B4[];
+extern Unk800974B4 gCheatCodes[];
 
 s32 readCheatKeys(void) {
-    s16 pad = D_800B6FE8[0];
+    s16 pad = gPadPressed[0];
     s16 hit = 0;
     s16 i, j, k;
 
@@ -80,16 +80,16 @@ s32 readCheatKeys(void) {
         return 0;
     }
     for (i = 0; ; i++) {
-        k = D_800B6768;
-        if (D_800974B4[i].code[0] == 0) {
+        k = gCheatKeyPos;
+        if (gCheatCodes[i].code[0] == 0) {
             return 0;
         }
         for (j = 0; j < 16; j++) {
-            if (D_800974B4[i].code[j] == 0) {
-                D_800974B4[i].func();
+            if (gCheatCodes[i].code[j] == 0) {
+                gCheatCodes[i].func();
                 return -1;
             }
-            if (D_800974B4[i].code[j] != D_800BD984[k]) {
+            if (gCheatCodes[i].code[j] != gCheatKeys[k]) {
                 break;
             }
             k = (k - 1) % 16;
@@ -97,6 +97,6 @@ s32 readCheatKeys(void) {
     }
 }
 
-INCLUDE_DATA("asm/dh2/nonmatchings/ui/cheat", D_800974B4);
+INCLUDE_DATA("asm/dh2/nonmatchings/ui/cheat", gCheatCodes);
 
 INCLUDE_DATA("asm/dh2/nonmatchings/ui/cheat", D_800974C4);

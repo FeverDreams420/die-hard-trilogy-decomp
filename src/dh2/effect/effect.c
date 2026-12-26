@@ -68,7 +68,7 @@ void func_80032F7C(void) {
     s16 sxy[2];
     s16 z;
     s16 dead = -1;
-    Unk80033518 *d = (Unk80033518 *)D_800B6DE0->vals;
+    Unk80033518 *d = (Unk80033518 *)gCurTask->vals;
     POLY_FT4 *prim;
     TexWords *tex;
     s32 n;
@@ -81,14 +81,14 @@ void func_80032F7C(void) {
     s32 s;
     s32 c;
 
-    if ((u8 *)D_800B7140 - D_800B70A8 > 0xD61F) {
+    if ((u8 *)gNextPrim - D_800B70A8 > 0xD61F) {
         removeCurrentTask();
         return;
     }
     if (d->unkB6 < 900) {
-        d->unkB6 += D_800B639E * 32;
+        d->unkB6 += gFrameStep * 32;
     } else {
-        d->unkB6 += D_800B639E * 2;
+        d->unkB6 += gFrameStep * 2;
     }
     if (d->unkB6 < 0x3C0) {
         size = d->unkB6 * 3;
@@ -96,28 +96,28 @@ void func_80032F7C(void) {
         func_800589F4((void *)d, size, 1);
     }
     PushMatrix();
-    SetRotMatrix(&D_80169F78);
-    SetTransMatrix(&D_80169F78);
-    D_800B6F30 = RotTransPers((SVECTOR *)d, (s32 *)sxy, &D_800B6A90, &D_800B7198);
-    z = D_800B6F30;
+    SetRotMatrix(&gViewMatrix);
+    SetTransMatrix(&gViewMatrix);
+    gOtz = RotTransPers((SVECTOR *)d, (s32 *)sxy, &gGteP, &gGteFlag);
+    z = gOtz;
     if (z < 300) {
         z = 300;
     }
-    D_800B6F30 -= 0x100;
-    prim = D_800B7140;
+    gOtz -= 0x100;
+    prim = gNextPrim;
     if (sxy[1] > -100 && sxy[1] < 300 && sxy[0] > -160 && sxy[0] < 480) {
         n = func_8002470C(12, 6);
         i = n;
         while (i--) {
-            if (D_800B6F30 < 0x20) {
+            if (gOtz < 0x20) {
                 break;
             }
             if (d->unk82[i] > 0) {
                 d->unk52[i] += d->unk6A[i];
-                s = (D_800982E4[d->unk52[i] & 0xFFF] * d->unkA[i]) >> 12;
-                c = (D_800982E4[(d->unk52[i] + 0x400) & 0xFFF] * d->unkA[i]) >> 12;
-                s = s * D_800B71C0 / z;
-                c = c * D_800B71C0 / z;
+                s = (gSinTable[d->unk52[i] & 0xFFF] * d->unkA[i]) >> 12;
+                c = (gSinTable[(d->unk52[i] + 0x400) & 0xFFF] * d->unkA[i]) >> 12;
+                s = s * gProjDist / z;
+                c = c * gProjDist / z;
                 dead = 0;
                 d->unk82[i]--;
                 d->unkA[i] += d->unk9A[i];
@@ -137,7 +137,7 @@ void func_80032F7C(void) {
                 glow = randRange(0xBE8) + 0x1000;
                 if ((i & 3) != 0 || i > n - 4) {
                     SetShadeTex(prim, 1);
-                    tex = &((TexWords *)D_8015EB78)[7];
+                    tex = &((TexWords *)gTexInfo)[7];
                     *(u32 *)&prim->u1 = tex->uv1c;
                     v = glow >> 5;
                     prim->r0 = v;
@@ -146,7 +146,7 @@ void func_80032F7C(void) {
                     k = 4;
                 } else {
                     SetShadeTex(prim, 0);
-                    tex = &((TexWords *)D_8015EB78)[65];
+                    tex = &((TexWords *)gTexInfo)[65];
                     *(u32 *)&prim->u1 = tex->uv1b;
                     prim->r0 = 0x30;
                     prim->g0 = 0x30;
@@ -165,10 +165,10 @@ void func_80032F7C(void) {
                     prim->b0 = t;
                     prim->r0 = (t * glow) >> 12;
                 }
-                AddPrim(D_800B7018 + (D_800B6F30 >> 3), prim++);
+                AddPrim(D_800B7018 + (gOtz >> 3), prim++);
             }
         }
-        D_800B7140 = prim;
+        gNextPrim = prim;
     }
     PopMatrix();
     if (dead) {
@@ -186,10 +186,10 @@ void func_80033518(SVECTOR *v) {
     s16 i;
     s16 r;
 
-    if ((u32)D_801F7540[2] < 8) {
+    if ((u32)gTaskPtrs[2] < 8) {
         return;
     }
-    s = (Unk801F7548 *)D_801F7540[2]->vals;
+    s = (Unk801F7548 *)gTaskPtrs[2]->vals;
     t = createTask(func_80032F7C, 0x10, 0xB8);
     if (t == NULL) {
         return;
@@ -278,25 +278,25 @@ void func_800337B4(void) {
     s16 c;
     s16 i;
 
-    p = (Unk80033D4C *)D_800B6DE0->vals;
-    prim = D_800B7140;
+    p = (Unk80033D4C *)gCurTask->vals;
+    prim = gNextPrim;
 
-    dx = p->x - D_800B6E00.vx;
-    dz = p->z - D_800B6E00.vz;
+    dx = p->x - gCameraPos.vx;
+    dz = p->z - gCameraPos.vz;
     if ((u8 *)prim - D_800B70A8 > 0xD6BF) {
         removeCurrentTask();
         return;
     }
     PushMatrix();
-    D_800B72C0.vx = dx;
-    D_800B72C0.vy = p->y - D_800B6E00.vy;
-    D_800B72C0.vz = dz;
-    ApplyMatrix(&D_80169F78, &D_800B72C0, &D_801C9980);
-    SetRotMatrix(&D_80169F78);
-    func_80085EA0(&D_801F9644, &D_801C9980);
-    SetTransMatrix(&D_801F9644);
-    RotTrans((SVECTOR *)&D_800B67D0, &D_801F6C7C, &D_800B7198);
-    if (D_801F6C7C.vz < 0x20) {
+    gRelPos.vx = dx;
+    gRelPos.vy = p->y - gCameraPos.vy;
+    gRelPos.vz = dz;
+    ApplyMatrix(&gViewMatrix, &gRelPos, &gTempVec);
+    SetRotMatrix(&gViewMatrix);
+    func_80085EA0(&gTempMatrix, &gTempVec);
+    SetTransMatrix(&gTempMatrix);
+    RotTrans((SVECTOR *)&gZeroVec, &gTempVec2, &gGteFlag);
+    if (gTempVec2.vz < 0x20) {
         PopMatrix();
         removeCurrentTask();
         return;
@@ -305,9 +305,9 @@ void func_800337B4(void) {
     while (i--) {
         if (p->unk54[i] < 0x80) {
             p->v[i].vy += 2 + (p->unk54[i] >> 4);
-            z = RotTransPers(&p->v[i], (s32 *)sxy, &D_800B6A90, &D_800B7198) * 4;
+            z = RotTransPers(&p->v[i], (s32 *)sxy, &gGteP, &gGteFlag) * 4;
             if (z > 0x50 && (u16)(sxy[1] + 0x1F) < 0x11F) {
-                r = ((p->unk54[i] + 0x40) * D_800B71C0) / z;
+                r = ((p->unk54[i] + 0x40) * gProjDist) / z;
                 if (r < 0x10) {
                     prim->x0 = sxy[0] - r;
                     prim->y0 = sxy[1] - r;
@@ -360,7 +360,7 @@ void func_800337B4(void) {
             p->unk54[i]++;
         }
     }
-    D_800B7140 = prim;
+    gNextPrim = prim;
     updateWobble(p->unk64, p->unk74);
     z = (s16)randRange(8);
     if (p->unk86 != 0) {
@@ -404,8 +404,8 @@ void func_80033D4C(Unk8002A35C *pos) {
 extern u32 D_8015EEFC[];
 
 void func_80033E54(void) {
-    s16 *s = (s16 *)D_800B6DE0->vals;
-    POLY_FT4 *p = D_800B7140;
+    s16 *s = (s16 *)gCurTask->vals;
+    POLY_FT4 *p = gNextPrim;
     u32 *uv = D_8015EEFC;
     s16 c;
 
@@ -431,7 +431,7 @@ void func_80033E54(void) {
     SetSemiTrans(p, 1);
     AddPrim(D_800B7018 + 16, p);
     c = s[0] - 4;
-    D_800B7140 = p + 1;
+    gNextPrim = p + 1;
     s[0] = c;
     if (c < 0x20) {
         removeCurrentTask();
@@ -439,8 +439,8 @@ void func_80033E54(void) {
 }
 
 void func_80033F74(void) {
-    POLY_FT4 *p = D_800B7140;
-    s16 *s = (s16 *)D_800B6DE0->vals;
+    POLY_FT4 *p = gNextPrim;
+    s16 *s = (s16 *)gCurTask->vals;
     s16 i;
     s16 z;
     u32 *uv;
@@ -481,13 +481,13 @@ void func_80033F74(void) {
         AddPrim(D_800B7018 + z, p++);
     }
     c = s[0] + 4;
-    D_800B7140 = p;
+    gNextPrim = p;
     s[0] = c;
     if (c > 0x80) {
-        if (D_800B6DE0->func == D_800B7350) {
+        if (gCurTask->func == D_800B7350) {
             TRAP();
         } else {
-            D_800B6DE0->func = func_80033E54;
+            gCurTask->func = func_80033E54;
         }
     }
 }
@@ -495,7 +495,7 @@ void func_80033F74(void) {
 void func_80033F74(void);
 
 void func_80034154(void) {
-    struct Task *t = D_800B6DE0;
+    struct Task *t = gCurTask;
 
     *(s16 *)t->vals = 0x20;
     if (t->func == D_800B7350) {

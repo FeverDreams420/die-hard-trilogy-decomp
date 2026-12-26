@@ -25,6 +25,6 @@ typedef struct {
     u16 cluts[8];
 } Unk8015EB78;
 
-extern Unk8015EB78 D_8015EB78[];
+extern Unk8015EB78 gTexInfo[];
 
 #endif /* DH2_TEXTURE_H */

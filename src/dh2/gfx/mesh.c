@@ -18,10 +18,10 @@ void func_80031FB4();
 void func_80031F90();
 
 void func_80031B9C(void) {
-    if (D_800B7370->unk178E != 0) {
+    if (gSaveData->unk178E != 0) {
         D_800B7260 = 0;
     } else {
-        D_800B7260 = D_800B7370->maps[D_800B7370->unk1780][0xE];
+        D_800B7260 = gSaveData->maps[gSaveData->unk1780][0xE];
     }
 }
 
@@ -94,11 +94,11 @@ void func_80031DA8(Unk80031DA8_Face *f) {
 
     f = (Unk80031DA8_Face *)((u8 *)f + 8);
     do {
-        ((Unk80031DA8_Vert *)f->v[0])->dist = angleXZ(f->v[0], &D_800B67D0);
-        ((Unk80031DA8_Vert *)f->v[1])->dist = angleXZ(f->v[1], &D_800B67D0);
-        ((Unk80031DA8_Vert *)f->v[2])->dist = angleXZ(f->v[2], &D_800B67D0);
+        ((Unk80031DA8_Vert *)f->v[0])->dist = angleXZ(f->v[0], &gZeroVec);
+        ((Unk80031DA8_Vert *)f->v[1])->dist = angleXZ(f->v[1], &gZeroVec);
+        ((Unk80031DA8_Vert *)f->v[2])->dist = angleXZ(f->v[2], &gZeroVec);
         if (f->v[3] != (Unk8002A35C *)-1) {
-            ((Unk80031DA8_Vert *)f->v[3])->dist = angleXZ(f->v[3], &D_800B67D0);
+            ((Unk80031DA8_Vert *)f->v[3])->dist = angleXZ(f->v[3], &gZeroVec);
             c.vx = (f->v[0]->x + f->v[1]->x + f->v[2]->x + f->v[3]->x) >> 2;
             c.vz = (f->v[0]->z + f->v[1]->z + f->v[2]->z + f->v[3]->z) >> 2;
         } else {
@@ -221,7 +221,7 @@ s32 *func_800321A8(s32 *src, ModelFace *f, s32 tex) {
     f = dst->faces;
     n = src[3];
     nv = src[4];
-    base = D_800B7398;
+    base = gJoints;
     src += 5;
     sf = (ModelSrcFace *)src;
     dst->verts = verts = (SVECTOR *)(&f[n] + 1);
@@ -314,11 +314,11 @@ SVECTOR *func_8003239C(s32 *src, s32 *dst) {
         dz = b->vz - a->vz;
         b->vx = SquareRoot0(dx * dx + dy * dy + dz * dz);
         k = f->v[0];
-        f->v[0] = k * 8 + (s32)D_800B7398;
+        f->v[0] = k * 8 + (s32)gJoints;
         k = f->v[1];
-        f->v[1] = k * 8 + (s32)D_800B7398;
+        f->v[1] = k * 8 + (s32)gJoints;
         k = f->v[2];
-        f->v[2] = k * 8 + (s32)D_800B7398;
+        f->v[2] = k * 8 + (s32)gJoints;
         f++;
         sf++;
     }

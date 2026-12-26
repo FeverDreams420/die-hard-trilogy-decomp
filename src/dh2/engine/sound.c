@@ -62,22 +62,22 @@ void func_80065430(s16 arg0) {
 }
 
 void func_8006548C(s32 left, s32 right, s16 voice) {
-    if (D_800B7370->unk178C != 0) {
+    if (gSaveData->unk178C != 0) {
         left = (left + right) >> 1;
-        D_801F6CB0.volume.left = (left * D_800B7370->unk1786) >> 12;
-        D_801F6CB0.volume.right = (left * D_800B7370->unk1786) >> 12;
+        D_801F6CB0.volume.left = (left * gSaveData->unk1786) >> 12;
+        D_801F6CB0.volume.right = (left * gSaveData->unk1786) >> 12;
     } else {
-        D_801F6CB0.volume.left = (left * D_800B7370->unk1786) >> 12;
-        D_801F6CB0.volume.right = (right * D_800B7370->unk1786) >> 12;
+        D_801F6CB0.volume.left = (left * gSaveData->unk1786) >> 12;
+        D_801F6CB0.volume.right = (right * gSaveData->unk1786) >> 12;
     }
     D_801F9548[voice].left = D_801F6CB0.volume.left;
     D_801F9548[voice].right = D_801F6CB0.volume.right;
 }
 
 void func_80065564(void) {
-    struct Task *t = D_800B6DE0;
+    struct Task *t = gCurTask;
 
-    t->args[1] -= D_800B639E;
+    t->args[1] -= gFrameStep;
     if (t->args[1] < 0) {
         func_80065D58(t->args[0]);
         removeCurrentTask();
@@ -85,9 +85,9 @@ void func_80065564(void) {
 }
 
 void func_800655BC(void) {
-    struct Task *t = D_800B6DE0;
+    struct Task *t = gCurTask;
 
-    t->args[1] -= D_800B639E;
+    t->args[1] -= gFrameStep;
     if (t->args[1] < 0) {
         func_80065C10(t->args[0]);
         removeCurrentTask();
@@ -154,8 +154,8 @@ void func_8006576C(Unk8002A35C *pos) {
     s16 vol;
     SVECTOR unused;
 
-    dist = distanceXZ(pos, (Unk8002A35C *)&D_800B6E00);
-    pan = (D_800982E4[((u16)D_800B6E92 + angleXZ((Unk8002A35C *)&D_800B6E00, pos)) & 0xFFF] + 0x1000) >> 1;
+    dist = distanceXZ(pos, (Unk8002A35C *)&gCameraPos);
+    pan = (gSinTable[((u16)gCameraRotY + angleXZ((Unk8002A35C *)&gCameraPos, pos)) & 0xFFF] + 0x1000) >> 1;
     vol = lerp12(0x3FFF, 10000, dist / 2);
     if (vol < 0x400) {
         vol = 0x400;
@@ -305,9 +305,9 @@ void func_80065D58(s16 voice) {
 
 void func_80065E44(s16 id, void *pos) {
     u8 unused[8];
-    s16 dist = distanceXZ(pos, (Unk8002A35C *)&D_800B6E00);
-    s32 ang = angleXZ((Unk8002A35C *)&D_800B6E00, pos);
-    s16 pan = (D_800982E4[((u16)D_800B6E92 + ang) & 0xFFF] + 0x1000) >> 1;
+    s16 dist = distanceXZ(pos, (Unk8002A35C *)&gCameraPos);
+    s32 ang = angleXZ((Unk8002A35C *)&gCameraPos, pos);
+    s16 pan = (gSinTable[((u16)gCameraRotY + ang) & 0xFFF] + 0x1000) >> 1;
     s16 vol = lerp12(0x3FFF, 0x2710, dist / 2);
 
     if (vol < 0x400) {
@@ -323,9 +323,9 @@ void func_80065E44(s16 id, void *pos) {
 
 void func_80065F3C(s16 id, void *pos) {
     u8 unused[8];
-    s16 dist = distanceXZ(pos, (Unk8002A35C *)&D_800B6E00);
-    s32 ang = angleXZ((Unk8002A35C *)&D_800B6E00, pos);
-    s16 pan = (D_800982E4[((u16)D_800B6E92 + ang) & 0xFFF] + 0x1000) >> 1;
+    s16 dist = distanceXZ(pos, (Unk8002A35C *)&gCameraPos);
+    s32 ang = angleXZ((Unk8002A35C *)&gCameraPos, pos);
+    s16 pan = (gSinTable[((u16)gCameraRotY + ang) & 0xFFF] + 0x1000) >> 1;
     s16 vol = lerp12(0x3FFF, 0x2710, dist / 2);
 
     if (vol < 0x400) {
@@ -341,9 +341,9 @@ void func_80065F3C(s16 id, void *pos) {
 
 void func_80066058(s16 id, void *pos) {
     u8 unused[8];
-    s16 dist = distanceXZ(pos, (Unk8002A35C *)&D_800B6E00);
-    s32 ang = angleXZ((Unk8002A35C *)&D_800B6E00, pos);
-    s16 pan = (D_800982E4[((u16)D_800B6E92 + ang) & 0xFFF] + 0x1000) >> 1;
+    s16 dist = distanceXZ(pos, (Unk8002A35C *)&gCameraPos);
+    s32 ang = angleXZ((Unk8002A35C *)&gCameraPos, pos);
+    s16 pan = (gSinTable[((u16)gCameraRotY + ang) & 0xFFF] + 0x1000) >> 1;
     s16 vol = lerp12(0xFFF, 0x1388, dist);
 
     if (vol >= 0) {
@@ -404,14 +404,14 @@ void func_80066168(s16 voice) {
                 func_800663D0(voice);
                 return;
             }
-            dist = distanceXZ(&o->pos, (Unk8002A35C *)&D_800B6E00);
-            ang = angleXZ((Unk8002A35C *)&D_800B6E00, &o->pos);
-            p->unk0 = (D_800982E4[((u16)D_800B6E92 + ang) & 0xFFF] + 0x1000) >> 1;
+            dist = distanceXZ(&o->pos, (Unk8002A35C *)&gCameraPos);
+            ang = angleXZ((Unk8002A35C *)&gCameraPos, &o->pos);
+            p->unk0 = (gSinTable[((u16)gCameraRotY + ang) & 0xFFF] + 0x1000) >> 1;
             p->unk4 = lerp12(0x3FFF, 0x2710, dist / 4);
         }
     }
     vol = p->unk4 * p->unk22 >> 12;
-    p->unk22 = stepTowards(p->unk22, 0, p->unk24 * D_800B639E);
+    p->unk22 = stepTowards(p->unk22, 0, p->unk24 * gFrameStep);
     status = SpuGetKeyStatus(1 << voice);
     if ((status == 0 || status == 3 || p->unk22 == 0) && p->state >= 11) {
         func_800663D0(voice);
@@ -500,11 +500,11 @@ void func_800665E4(void) {
         D_800B72B8 = n;
         do {
             if (D_801D9DAC[D_800B72B8].unk28 != 0) {
-                D_801D9DAC[D_800B72B8].state += D_800B639E;
+                D_801D9DAC[D_800B72B8].state += gFrameStep;
                 ((void (*)())D_801D9DAC[D_800B72B8].unk28)(D_800B72B8);
             }
         } while (D_800B72B8--);
-        D_800B6E40 = stepTowards(D_800B6E40, 0, D_800B639E);
+        D_800B6E40 = stepTowards(D_800B6E40, 0, gFrameStep);
     }
 }
 
@@ -546,9 +546,9 @@ void func_8006684C(s32 vol, Unk8002A35C *pos) {
     s32 dir;
     s16 dist;
 
-    pan = (D_800982E4[((u16)D_800B6E92 + angleXZ((Unk8002A35C *)&D_800B6E00, pos)) & 0xFFF] + 0x1000) >> 1;
+    pan = (gSinTable[((u16)gCameraRotY + angleXZ((Unk8002A35C *)&gCameraPos, pos)) & 0xFFF] + 0x1000) >> 1;
     dir = (pan < 0x800) ? 0x100 : -0x100;
-    dist = distanceXZ(pos, (Unk8002A35C *)&D_800B6E00);
+    dist = distanceXZ(pos, (Unk8002A35C *)&gCameraPos);
     if (dist < 0) {
         dist = 0;
     }
@@ -709,22 +709,22 @@ void setCdVolume(s32 vol, s32 pan) {
     SpuSetCommonAttr(&attr);
 }
 
-extern char D_801F95B0[];
+extern char gSpuMallocTable[];
 
 void initSound(void) {
     SpuVoiceAttr v;
     SpuCommonAttr c;
     SpuReverbAttr r;
 
-    SpuInitMalloc(16, D_801F95B0);
+    SpuInitMalloc(16, gSpuMallocTable);
     SpuSetTransferMode(0);
     c.mask = 0x3F3;
     c.mvol.left = 0x3FFF;
     c.mvol.right = 0x3FFF;
     c.mvolx.left = 0x3FFF;
     c.mvolx.right = 0x3FFF;
-    c.cd.volume.left = lerp12(0, 0x3FFF, D_800B7370->unk1784);
-    c.cd.volume.right = lerp12(0, 0x3FFF, D_800B7370->unk1784);
+    c.cd.volume.left = lerp12(0, 0x3FFF, gSaveData->unk1784);
+    c.cd.volume.right = lerp12(0, 0x3FFF, gSaveData->unk1784);
     c.cd.reverb = 0;
     c.cd.mix = 1;
     SpuSetCommonAttr(&c);

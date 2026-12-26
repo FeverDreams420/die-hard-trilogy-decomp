@@ -15,7 +15,7 @@ typedef struct {
 } Unk8005D2DC;
 
 void func_8005D24C(s16 i) {
-    Unk8005D2DC *d = (Unk8005D2DC *)D_800B6DE0->vals;
+    Unk8005D2DC *d = (Unk8005D2DC *)gCurTask->vals;
 
     d->pts[i].vy = randRange(240) + 50;
     d->pts[i].vy = randRange(160);
@@ -28,22 +28,22 @@ extern void SetTile1(TILE_1 *p);
 void func_8005D24C(s16);
 
 void func_8005D2DC(void) {
-    Unk8005D2DC *d = (Unk8005D2DC *)D_800B6DE0->vals;
-    TILE_1 *t = D_800B7140;
+    Unk8005D2DC *d = (Unk8005D2DC *)gCurTask->vals;
+    TILE_1 *t = gNextPrim;
     s32 sxy;
     s16 i;
 
     if ((u8 *)t - D_800B70A8 > 0xD67F) {
         return;
     }
-    SetRotMatrix(&D_80169F78);
-    func_80085EA0(&D_801F9644, &D_80093A3C);
-    SetTransMatrix(&D_801F9644);
-    RotTransPers(&d->origin, &sxy, &D_800B6A90, &D_800B7198);
+    SetRotMatrix(&gViewMatrix);
+    func_80085EA0(&gTempMatrix, &gZeroVec32);
+    SetTransMatrix(&gTempMatrix);
+    RotTransPers(&d->origin, &sxy, &gGteP, &gGteFlag);
     i = 31;
     do {
-        RotTransPers(&d->pts[i], (s32 *)&t->x0, &D_800B6A90, &D_800B7198);
-        if (D_800B7198 & ~0x1FFF) {
+        RotTransPers(&d->pts[i], (s32 *)&t->x0, &gGteP, &gGteFlag);
+        if (gGteFlag & ~0x1FFF) {
             func_8005D24C(i);
         } else {
             SetTile1(t);
@@ -53,7 +53,7 @@ void func_8005D2DC(void) {
             AddPrim(D_800B7018 + 0x3FE, t++);
         }
     } while (i--);
-    D_800B7140 = t;
+    gNextPrim = t;
     if (--d->unk108 < 0) {
         d->unk108 = 20;
         func_8005D24C((s16)randRange(0x20));
@@ -71,7 +71,7 @@ typedef struct {
 } Unk8005D474;
 
 void func_8005D474(void) {
-    Unk8005D474 *p = (Unk8005D474 *)D_800B6DE0->vals;
+    Unk8005D474 *p = (Unk8005D474 *)gCurTask->vals;
     s16 i = 31;
 
     p->unk0 = 0x1002;
@@ -81,9 +81,9 @@ void func_8005D474(void) {
     do {
         func_8005D24C(i);
     } while (i--);
-    if (D_800B6DE0->func == D_800B7350) {
+    if (gCurTask->func == D_800B7350) {
         TRAP();
     } else {
-        D_800B6DE0->func = func_8005D2DC;
+        gCurTask->func = func_8005D2DC;
     }
 }

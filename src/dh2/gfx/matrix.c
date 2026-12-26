@@ -19,14 +19,14 @@ MATRIX *rotMatrixZYX(SVECTOR *r, MATRIX *m) {
     s16 cx, sx, cy, sy, cz, sz;
     s16 cxsy, sxsy;
 
-    cx = D_800982E4[(-(u16)r->vx + 0x400) & 0xFFF];
-    sy = D_800982E4[-(u16)r->vy & 0xFFF];
-    sx = D_800982E4[-(u16)r->vx & 0xFFF];
+    cx = gSinTable[(-(u16)r->vx + 0x400) & 0xFFF];
+    sy = gSinTable[-(u16)r->vy & 0xFFF];
+    sx = gSinTable[-(u16)r->vx & 0xFFF];
     cxsy = (cx * sy) >> 12;
     sxsy = (sx * sy) >> 12;
-    cy = D_800982E4[(-(u16)r->vy + 0x400) & 0xFFF];
-    cz = D_800982E4[(-(u16)r->vz + 0x400) & 0xFFF];
-    sz = D_800982E4[-(u16)r->vz & 0xFFF];
+    cy = gSinTable[(-(u16)r->vy + 0x400) & 0xFFF];
+    cz = gSinTable[(-(u16)r->vz + 0x400) & 0xFFF];
+    sz = gSinTable[-(u16)r->vz & 0xFFF];
     m->m[0][0] = (u32)(cy * cz) >> 12;
     m->m[0][1] = (u32)(-cx * sz - sxsy * cz) >> 12;
     m->m[0][2] = (u32)(sx * sz - cxsy * cz) >> 12;
@@ -46,17 +46,17 @@ MATRIX *rotMatrixYZX(SVECTOR *r, MATRIX *m) {
 
     ax = r->vx;
     ay = r->vy;
-    cx = D_800982E4[(ax + 0x400) & 0xFFF];
-    sy = D_800982E4[ay & 0xFFF];
+    cx = gSinTable[(ax + 0x400) & 0xFFF];
+    sy = gSinTable[ay & 0xFFF];
     cxsy = cx * sy;
-    cy = D_800982E4[(ay + 0x400) & 0xFFF];
+    cy = gSinTable[(ay + 0x400) & 0xFFF];
     cxcy = cx * cy;
-    sx = D_800982E4[ax & 0xFFF];
+    sx = gSinTable[ax & 0xFFF];
     sxsy = sx * sy;
     sxcy = sx * cy;
     az = r->vz;
-    cz = D_800982E4[(az + 0x400) & 0xFFF];
-    sz = D_800982E4[az & 0xFFF];
+    cz = gSinTable[(az + 0x400) & 0xFFF];
+    sz = gSinTable[az & 0xFFF];
     m->m[0][0] = (u32)(cy * cz) >> 12;
     m->m[0][1] = (u32)(-(s16)(cxcy >> 12) * sz - sxsy) >> 12;
     m->m[0][2] = (u32)((s16)(sxcy >> 12) * sz - cxsy) >> 12;
@@ -76,17 +76,17 @@ MATRIX *func_80027230(SVECTOR *r, MATRIX *m) {
 
     ax = r->vx;
     ay = r->vy;
-    cx = D_800982E4[(ax + 0x400) & 0xFFF];
-    sy = D_800982E4[-ay & 0xFFF];
+    cx = gSinTable[(ax + 0x400) & 0xFFF];
+    sy = gSinTable[-ay & 0xFFF];
     cxsy = cx * sy;
-    cy = D_800982E4[(-ay + 0x400) & 0xFFF];
+    cy = gSinTable[(-ay + 0x400) & 0xFFF];
     cxcy = cx * cy;
-    sx = D_800982E4[ax & 0xFFF];
+    sx = gSinTable[ax & 0xFFF];
     sxsy = sx * sy;
     sxcy = sx * cy;
     az = r->vz;
-    cz = D_800982E4[(az + 0x400) & 0xFFF];
-    sz = D_800982E4[az & 0xFFF];
+    cz = gSinTable[(az + 0x400) & 0xFFF];
+    sz = gSinTable[az & 0xFFF];
     m->m[0][0] = -(cy * cz >> 12);
     m->m[0][1] = -((-(s16)(cxcy >> 12) * sz - sxsy) >> 12);
     m->m[0][2] = -(((s16)(sxcy >> 12) * sz - cxsy) >> 12);
@@ -106,15 +106,15 @@ MATRIX *setViewRotation(SVECTOR *rot, MATRIX *m) {
 
     ax = rot->vx;
     ay = rot->vy;
-    sx = D_800982E4[ax & 0xFFF];
-    sy = D_800982E4[ay & 0xFFF];
+    sx = gSinTable[ax & 0xFFF];
+    sy = gSinTable[ay & 0xFFF];
     sxsy = sx * sy;
-    cy = D_800982E4[(ay + 0x400) & 0xFFF];
+    cy = gSinTable[(ay + 0x400) & 0xFFF];
     sxcy = sx * cy;
     az = rot->vz;
-    cz = D_800982E4[(az + 0x400) & 0xFFF];
-    sz = D_800982E4[az & 0xFFF];
-    cx = D_800982E4[(ax + 0x400) & 0xFFF];
+    cz = gSinTable[(az + 0x400) & 0xFFF];
+    sz = gSinTable[az & 0xFFF];
+    cx = gSinTable[(ax + 0x400) & 0xFFF];
     m->m[0][0] = -((cy * cz + (s16)(sxsy >> 12) * sz) >> 12);
     m->m[0][1] = -((-cx * sz) >> 12);
     m->m[0][2] = -((-sy * cz + (s16)(sxcy >> 12) * sz) >> 12);
@@ -134,15 +134,15 @@ MATRIX *func_80027674(SVECTOR *rot, MATRIX *m) {
 
     ax = rot->vx;
     ay = rot->vy;
-    sx = D_800982E4[ax & 0xFFF];
-    sy = D_800982E4[ay & 0xFFF];
+    sx = gSinTable[ax & 0xFFF];
+    sy = gSinTable[ay & 0xFFF];
     sxsy = sx * sy;
-    cy = D_800982E4[(ay + 0x400) & 0xFFF];
+    cy = gSinTable[(ay + 0x400) & 0xFFF];
     sxcy = sx * cy;
     az = rot->vz;
-    cz = D_800982E4[(az + 0x400) & 0xFFF];
-    sz = D_800982E4[az & 0xFFF];
-    cx = D_800982E4[(ax + 0x400) & 0xFFF];
+    cz = gSinTable[(az + 0x400) & 0xFFF];
+    sz = gSinTable[az & 0xFFF];
+    cx = gSinTable[(ax + 0x400) & 0xFFF];
     m->m[0][0] = (u32)(cy * cz + (s16)(sxsy >> 12) * sz) >> 12;
     m->m[0][1] = (u32)(-cx * sz) >> 12;
     m->m[0][2] = (u32)(-sy * cz + (s16)(sxcy >> 12) * sz) >> 12;
@@ -163,15 +163,15 @@ MATRIX *rotMatrixXYZ(SVECTOR *r, MATRIX *m) {
 
     ax = r->vx;
     ay = r->vy;
-    cx = D_800982E4[(ax + 0x400) & 0xFFF];
-    sy = D_800982E4[ay & 0xFFF];
+    cx = gSinTable[(ax + 0x400) & 0xFFF];
+    sy = gSinTable[ay & 0xFFF];
     cxsy = cx * sy;
-    sx = D_800982E4[ax & 0xFFF];
+    sx = gSinTable[ax & 0xFFF];
     sxsy = sx * sy;
     az = r->vz;
-    cy = D_800982E4[(ay + 0x400) & 0xFFF];
-    cz = D_800982E4[(az + 0x400) & 0xFFF];
-    sz = D_800982E4[az & 0xFFF];
+    cy = gSinTable[(ay + 0x400) & 0xFFF];
+    cz = gSinTable[(az + 0x400) & 0xFFF];
+    sz = gSinTable[az & 0xFFF];
     m->m[0][2] = -sy;
     m->m[0][0] = (u32)(cy * cz) >> 12;
     m->m[0][1] = (u32)(-cy * sz) >> 12;
@@ -199,10 +199,10 @@ void func_80027AB4(Unk8002B728_Face *f) {
     POLY_FT4 *prim;
     u16 *tex;
 
-    RotTrans(f->v[0], &a, &D_800B7198);
-    RotTrans(f->v[3], &b, &D_800B7198);
+    RotTrans(f->v[0], &a, &gGteFlag);
+    RotTrans(f->v[3], &b, &gGteFlag);
     half = distance3D(f->v[0], f->v[1]) >> 1;
-    if (D_800B7198 & ~0x1FFF) {
+    if (gGteFlag & ~0x1FFF) {
         return;
     }
     if (a.vz < 0x80 || b.vz < 0x80) {
@@ -211,7 +211,7 @@ void func_80027AB4(Unk8002B728_Face *f) {
     if (a.vz < func_80025B40(a.vx / 2)) {
         return;
     }
-    x = D_800B71C0 * a.vx / a.vz + D_800B6BD8;
+    x = gProjDist * a.vx / a.vz + D_800B6BD8;
     if (x > 0x3C0) {
         return;
     }
@@ -219,9 +219,9 @@ void func_80027AB4(Unk8002B728_Face *f) {
         return;
     }
     s0.vx = x;
-    x = D_800B71C0 * a.vy / a.vz + D_800B6BE0;
+    x = gProjDist * a.vy / a.vz + D_800B6BE0;
     s0.vy = x;
-    x = D_800B71C0 * b.vx / b.vz + D_800B6BD8;
+    x = gProjDist * b.vx / b.vz + D_800B6BD8;
     s1.vx = x;
     if (x > 0x3C0) {
         return;
@@ -229,17 +229,17 @@ void func_80027AB4(Unk8002B728_Face *f) {
     if (x < -0x140) {
         return;
     }
-    x = D_800B71C0 * b.vy / b.vz + D_800B6BE0;
+    x = gProjDist * b.vy / b.vz + D_800B6BE0;
     s1.vy = x;
     dx = b.vx - a.vx;
     dy = b.vy - a.vy;
-    D_800B6F30 = a.vz >> 2;
+    gOtz = a.vz >> 2;
     len = SquareRoot0(dx * dx + dy * dy);
-    if (len == 0 || D_800B6F30 == 0) {
+    if (len == 0 || gOtz == 0) {
         return;
     }
-    nx = dx * D_800B71C0 * half / (len * D_800B6F30);
-    ny = dy * D_800B71C0 * half / (len * D_800B6F30);
+    nx = dx * gProjDist * half / (len * gOtz);
+    ny = dy * gProjDist * half / (len * gOtz);
     prim = (POLY_FT4 *)D_800B6B90;
     prim->x0 = s1.vx + ny;
     prim->y0 = s1.vy - nx;
@@ -249,13 +249,13 @@ void func_80027AB4(Unk8002B728_Face *f) {
     prim->y2 = s0.vy - nx;
     prim->x3 = s0.vx - ny;
     prim->y3 = s0.vy + nx;
-    tex = (u16 *)((u8 *)D_8015EB78 + f->tex);
+    tex = (u16 *)((u8 *)gTexInfo + f->tex);
     *(u32 *)&prim->u0 = *(u32 *)tex;
     *(u32 *)&prim->u1 = *(u32 *)(tex + 18);
     *(u16 *)&prim->u2 = tex[4];
     *(u16 *)&prim->u3 = tex[6];
-    if (D_800B6F30 < 0x58) {
-        D_800B6F30 = 0x58;
+    if (gOtz < 0x58) {
+        gOtz = 0x58;
     }
-    AddPrim(D_800B7018 + (D_800B6F30 >> 3), D_800B6B90++);
+    AddPrim(D_800B7018 + (gOtz >> 3), D_800B6B90++);
 }

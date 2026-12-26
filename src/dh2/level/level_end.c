@@ -71,17 +71,17 @@ void func_80071F20(void) {
     func_80022B58();
     ResetCallback();
     func_800246A8(0x140);
-    D_800B6BD8 = D_800B70E8 >> 1;
-    D_800B6BE0 = D_800B71C8 >> 1;
+    D_800B6BD8 = gScreenWidth >> 1;
+    D_800B6BE0 = gScreenHeight >> 1;
     func_800739F8();
     func_80071EEC();
 }
 
 void func_80071FDC(void) {
-    D_800B6D38 = 0;
+    gScoreScreenOn = 0;
     D_800B6AA0 = 2;
     func_80031B9C();
-    D_800B6DE0->args[0] = 0;
+    gCurTask->args[0] = 0;
     DrawSync(0);
     func_80078430(2, D_800BDB04);
     func_80072F2C(func_8006DD40, 0x4C);
@@ -91,17 +91,17 @@ void func_80078430(s16 id, u32 *buf);
 
 void func_80072044(void) {
     func_80071F20();
-    D_800B6D38 = 0;
+    gScoreScreenOn = 0;
     D_800B6AA0 = 2;
-    D_800B6DE0->args[0] = 0;
+    gCurTask->args[0] = 0;
     func_80078430(4, D_800BDB04);
 }
 
 void func_80072094(void) {
     func_80071F20();
-    D_800B6D38 = 0;
+    gScoreScreenOn = 0;
     D_800B6AA0 = 2;
-    D_800B6DE0->args[0] = 0;
+    gCurTask->args[0] = 0;
     func_80078430(3, D_800BDB04);
 }
 
@@ -116,12 +116,12 @@ void func_800720E4(void) {
     }
     func_80022B58();
     func_800246A8(0x140);
-    D_800B6CC8++;
+    gFrameCount++;
     D_800B6D08++;
-    D_800B6DE0->args[0]++;
+    gCurTask->args[0]++;
     func_8002370C();
     if (D_800B6AA0 == 3 || D_800B6AA0 == 5) {
-        if (D_800B72E0 != 0) {
+        if (gMoviePlaying != 0) {
             return;
         }
         D_800B70B8 = 1;
@@ -141,16 +141,16 @@ void func_800720E4(void) {
         DrawSync(0);
         func_80023754(0x14);
         func_800246A8(0x200);
-        D_800B6BD8 = D_800B70E8 >> 1;
-        D_800B6BE0 = D_800B71C8 >> 1;
+        D_800B6BD8 = gScreenWidth >> 1;
+        D_800B6BE0 = gScreenHeight >> 1;
         func_800739F8();
         D_800B61FC = D_8009348C;
         D_800B73D8 = 0;
         if (D_800B7260 != D_800B7430) {
-            if (D_800B6DE0->func == D_800B7350) {
+            if (gCurTask->func == D_800B7350) {
                 TRAP();
             } else {
-                D_800B6DE0->func = func_80023DA0;
+                gCurTask->func = func_80023DA0;
             }
         } else {
             openVblankEvent();
@@ -158,38 +158,38 @@ void func_800720E4(void) {
             openVblankEvent();
             func_8003D1F8(D_800B7260);
             func_8003DE20();
-            if (D_800B6DE0->func == D_800B7350) {
+            if (gCurTask->func == D_800B7350) {
                 TRAP();
             } else {
-                D_800B6DE0->func = func_8002318C;
+                gCurTask->func = func_8002318C;
             }
         }
     } else {
-        if (D_800B72E0 != 0) {
+        if (gMoviePlaying != 0) {
             return;
         }
         if (D_800B7430 != 0) {
             if (D_800B7088 != NULL && (s16)func_80071E20() == 0) {
                 D_800B7430 = -1;
             }
-            D_800B6D38 = 2;
+            gScoreScreenOn = 2;
             D_800B6430 = -1;
-            D_800B72A0 = 2;
+            gEndReason = 2;
             D_800B6AA0 = 2;
-            D_800B6B08 = 6;
+            gLoadState = 6;
             func_80072F2C(resultsInitTask, 1000);
-            if (D_800B6DE0->func == D_800B7350) {
+            if (gCurTask->func == D_800B7350) {
                 TRAP();
             } else {
-                D_800B6DE0->func = func_8002359C;
+                gCurTask->func = func_8002359C;
             }
         } else {
             D_800B6AA0 = 5;
             func_8004D264();
             D_800B6CB0 = 5;
             D_800B7260 = 0;
-            D_800B6A6C = 0;
-            D_800B6C48 = 0;
+            gScore = 0;
+            gPendingScore = 0;
             D_800B6D08 = 0;
         }
     }
@@ -200,11 +200,11 @@ void func_80072484(void) {
 
     func_800246A8(0x140);
     func_8002370C();
-    drawText(0xA0, 0x78, func_80078980(D_800939D8), 0x800, 0x400, D_800B63E8, D_800B63F0);
+    drawText(0xA0, 0x78, func_80078980(D_800939D8), 0x800, 0x400, gColorRed, gColorDarkRed);
     if ((D_8009B47E & D_800B7258[0]) || (D_8009B470 & D_800B7258[0])) {
-        D_800B6CB8 = 1;
+        gMovieFramesLeft = 1;
     }
-    if (D_800B72E0 == 0) {
+    if (gMoviePlaying == 0) {
         if (D_800B7088 != NULL && (s16)func_80071E20() == 0) {
             D_800B7430 = -1;
         }
@@ -212,8 +212,8 @@ void func_80072484(void) {
         removeTasksByFlags(0x14);
         func_80023754(0xA);
         D_800B73D8 = 0;
-        D_800B6D38 = 2;
-        D_800B72A0 = 1;
+        gScoreScreenOn = 2;
+        gEndReason = 1;
         func_80031B9C();
         func_80024124();
     }
@@ -226,8 +226,8 @@ void func_800725EC(void) {
 
     func_800246A8(0x140);
     func_8002370C();
-    drawText(0xA0, 0x78, func_80078980(D_800939E4), 0x800, 0x400, D_800B63E8, D_800B63F0);
-    if (D_800B72E0 == 0) {
+    drawText(0xA0, 0x78, func_80078980(D_800939E4), 0x800, 0x400, gColorRed, gColorDarkRed);
+    if (gMoviePlaying == 0) {
         if (D_800B7088 != NULL && (s16)func_80071E20() == 0) {
             D_800B7430 = -1;
         }
@@ -236,8 +236,8 @@ void func_800725EC(void) {
         func_80023754(0xA);
         D_800B73D8 = 0;
         func_80031B9C();
-        D_800B6D38 = 2;
-        D_800B72A0 = 4;
+        gScoreScreenOn = 2;
+        gEndReason = 4;
         func_80024124();
     }
 }

@@ -40,7 +40,7 @@ typedef struct {
 } Unk8006A538;
 
 void explosionTask(void) {
-    Unk8006A538 *d = (Unk8006A538 *)D_800B6DE0->vals;
+    Unk8006A538 *d = (Unk8006A538 *)gCurTask->vals;
     SVECTOR unused;
     s16 sxy[2];
     POLY_FT4 *p;
@@ -52,20 +52,20 @@ void explosionTask(void) {
     s16 i;
     s32 n;
 
-    if ((u8 *)D_800B7140 - D_800B70A8 > 0xD43F) {
+    if ((u8 *)gNextPrim - D_800B70A8 > 0xD43F) {
         goto kill;
     }
     PushMatrix();
-    SetRotMatrix(&D_80169F78);
-    SetTransMatrix(&D_80169F78);
-    p = (POLY_FT4 *)D_800B7140;
+    SetRotMatrix(&gViewMatrix);
+    SetTransMatrix(&gViewMatrix);
+    p = (POLY_FT4 *)gNextPrim;
     n = func_8002470C(12, 3);
     i = n;
     while (i--) {
         if (d->life[i] != 0) {
             d->life[i]--;
-            D_800B6F30 = RotTransPers(&d->p[i], (s32 *)sxy, &D_800B6A90, &D_800B7198) - 0x200;
-            if (!(D_800B7198 & ~0x1FFF) && D_800B6F30 >= 0x20 && D_800B6F30 <= 0x1770 && sxy[1] >= -100 && sxy[1] <= 300 && sxy[0] >= -160 && sxy[0] <= 480) {
+            gOtz = RotTransPers(&d->p[i], (s32 *)sxy, &gGteP, &gGteFlag) - 0x200;
+            if (!(gGteFlag & ~0x1FFF) && gOtz >= 0x20 && gOtz <= 0x1770 && sxy[1] >= -100 && sxy[1] <= 300 && sxy[0] >= -160 && sxy[0] <= 480) {
                 d->p[i].vy += d->rise[i];
                 done = 0;
                 if (d->stretchSpeed[i] > 0) {
@@ -75,10 +75,10 @@ void explosionTask(void) {
                     d->stretch[i] -= 0x20;
                 }
                 d->angle[i] += d->spin[i];
-                sx = (D_800982E4[d->angle[i] & 0xFFF] * d->size[i]) >> 12;
-                sz = (D_800982E4[(d->angle[i] + 0x400) & 0xFFF] * d->size[i]) >> 12;
-                dx = func_80024790(sx * D_800B71C0 / D_800B6F30, 200);
-                dz = func_80024790(sz * D_800B71C0 / D_800B6F30, 200);
+                sx = (gSinTable[d->angle[i] & 0xFFF] * d->size[i]) >> 12;
+                sz = (gSinTable[(d->angle[i] + 0x400) & 0xFFF] * d->size[i]) >> 12;
+                dx = func_80024790(sx * gProjDist / gOtz, 200);
+                dz = func_80024790(sz * gProjDist / gOtz, 200);
                 if (d->type[i] != 0) {
                     p->y0 = func_80032F1C(sxy[1], dx, d->stretch[i]);
                     p->y1 = func_80032F1C(sxy[1], dz, d->stretch[i]);
@@ -90,18 +90,18 @@ void explosionTask(void) {
                     p->y2 = sxy[1] - ((dz * d->stretch[i]) >> 12);
                     p->y3 = sxy[1] - ((dx * d->stretch[i]) >> 12);
                 }
-                dx = func_80024790(sx * D_800B71C0 / D_800B6F30, 0x40);
-                dz = func_80024790(sz * D_800B71C0 / D_800B6F30, 0x40);
+                dx = func_80024790(sx * gProjDist / gOtz, 0x40);
+                dz = func_80024790(sz * gProjDist / gOtz, 0x40);
                 p->x0 = sxy[0] - dz;
                 p->x1 = sxy[0] + dx;
                 p->x2 = sxy[0] - dx;
                 p->x3 = sxy[0] + dz;
                 SetPolyFT4(p);
                 if ((i & 3) || i < 3) {
-                    *(u32 *)&p->u0 = ((TexWords *)D_8015EB78)[7].uv0;
-                    *(u32 *)&p->u1 = ((TexWords *)D_8015EB78)[7].uv1c;
-                    *(u16 *)&p->u2 = ((TexWords *)D_8015EB78)[7].uv2;
-                    *(u16 *)&p->u3 = ((TexWords *)D_8015EB78)[7].uv3;
+                    *(u32 *)&p->u0 = ((TexWords *)gTexInfo)[7].uv0;
+                    *(u32 *)&p->u1 = ((TexWords *)gTexInfo)[7].uv1c;
+                    *(u16 *)&p->u2 = ((TexWords *)gTexInfo)[7].uv2;
+                    *(u16 *)&p->u3 = ((TexWords *)gTexInfo)[7].uv3;
                     SetSemiTrans(p, 1);
                     if (d->life[i] < 0x20) {
                         SetShadeTex(p, 0);
@@ -111,10 +111,10 @@ void explosionTask(void) {
                         p->b0 = p->g0 = p->r0 = 0x40;
                     }
                 } else {
-                    *(u32 *)&p->u0 = ((TexWords *)D_8015EB78)[65].uv0;
-                    *(u32 *)&p->u1 = ((TexWords *)D_8015EB78)[65].uv1b;
-                    *(u16 *)&p->u2 = ((TexWords *)D_8015EB78)[65].uv2;
-                    *(u16 *)&p->u3 = ((TexWords *)D_8015EB78)[65].uv3;
+                    *(u32 *)&p->u0 = ((TexWords *)gTexInfo)[65].uv0;
+                    *(u32 *)&p->u1 = ((TexWords *)gTexInfo)[65].uv1b;
+                    *(u16 *)&p->u2 = ((TexWords *)gTexInfo)[65].uv2;
+                    *(u16 *)&p->u3 = ((TexWords *)gTexInfo)[65].uv3;
                     SetShadeTex(p, 0);
                     if (d->life[i] < 0x20) {
                         p->b0 = p->g0 = p->r0 = d->life[i] * 3;
@@ -123,11 +123,11 @@ void explosionTask(void) {
                     }
                     SetSemiTrans(p, 1);
                 }
-                AddPrim(D_800B7018 + (D_800B6F30 >> 3), p++);
+                AddPrim(D_800B7018 + (gOtz >> 3), p++);
             }
         }
     }
-    D_800B7140 = p;
+    gNextPrim = p;
     PopMatrix();
     if (done) {
     kill:
@@ -193,8 +193,8 @@ void createExplosion(SVECTOR *pos) {
             d->pos[i].vy = pos->vy + 120;
         }
         d->unk10C[i] = lerp12(0x30, 0x30, t);
-        d->pos[i].vx = pos->vx + ((D_800982E4[ang] * r) >> 12);
-        d->pos[i].vz = pos->vz + ((D_800982E4[(ang + 0x400) & 0xFFF] * r) >> 12);
+        d->pos[i].vx = pos->vx + ((gSinTable[ang] * r) >> 12);
+        d->pos[i].vz = pos->vz + ((gSinTable[(ang + 0x400) & 0xFFF] * r) >> 12);
         d->unkDC[i] = randRange(800) + 100;
         if ((s16)randRange(2)) {
             d->unkF4[i] = -d->unkF4[i];

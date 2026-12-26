@@ -27,7 +27,7 @@ INCLUDE_RODATA("asm/dh2/nonmatchings/engine/memcard", D_80088A14);
 extern u8 D_80169FD0[];
 
 void func_80070C98(void) {
-    u8 *src = D_800B7370->maps[D_800B7370->unk1780];
+    u8 *src = gSaveData->maps[gSaveData->unk1780];
     u8 *dst = D_80169FD0;
     s16 i = 0x2EF;
 
@@ -44,22 +44,22 @@ extern s16 D_80169FE4;
 void func_80070CFC(void) {
     func_80070C98();
     D_80169FDD = D_800B6CB0;
-    D_80169FE2 = D_800B6A6C;
-    D_80169FE4 = D_800B6A6C >> 16;
+    D_80169FE2 = gScore;
+    D_80169FE4 = gScore >> 16;
     D_80169FDE = D_800B7430;
     D_80169FDC = D_800B7430 * 100 / 8;
 }
 
 void func_80070D90(void) {
     u8 *src = D_80169FD0;
-    u8 *dst = (u8 *)D_800B7370 + D_800B7370->unk1780 * 0x2F0;
+    u8 *dst = (u8 *)gSaveData + gSaveData->unk1780 * 0x2F0;
     s16 i;
 
     i = 0x2EF;
     do {
         dst[i] = src[i];
     } while (i--);
-    D_800B6F00 = (Unk800B6F00 *)((u8 *)D_800B7370 + D_800B7370->unk1780 * 0x2F0 + 0x2B0);
+    gOptions = (Unk800B6F00 *)((u8 *)gSaveData + gSaveData->unk1780 * 0x2F0 + 0x2B0);
 }
 
 u8 getChecksum(u8 *data, s32 len) {
@@ -88,25 +88,25 @@ s32 getBlockChecksums(u8 *data, s32 len, u8 *out) {
     return n;
 }
 
-extern long D_800B6A10;
-extern long D_800B6A18;
-extern long D_800B6A20;
-extern long D_800B6A28;
+extern long gCardEventEnd;
+extern long gCardEventError;
+extern long gCardEventTimeout;
+extern long gCardEventNew;
 
 void openCardEvents(void) {
     StopPAD();
     StartCARD();
     _bu_init();
     func_8007FD1C();
-    D_800B6A10 = OpenEvent(0xF4000001, 0x0004, 0x2000, NULL);
-    D_800B6A18 = OpenEvent(0xF4000001, 0x8000, 0x2000, NULL);
-    D_800B6A20 = OpenEvent(0xF4000001, 0x0100, 0x2000, NULL);
-    D_800B6A28 = OpenEvent(0xF4000001, 0x2000, 0x2000, NULL);
+    gCardEventEnd = OpenEvent(0xF4000001, 0x0004, 0x2000, NULL);
+    gCardEventError = OpenEvent(0xF4000001, 0x8000, 0x2000, NULL);
+    gCardEventTimeout = OpenEvent(0xF4000001, 0x0100, 0x2000, NULL);
+    gCardEventNew = OpenEvent(0xF4000001, 0x2000, 0x2000, NULL);
     func_8007FFB4();
-    EnableEvent(D_800B6A10);
-    EnableEvent(D_800B6A18);
-    EnableEvent(D_800B6A20);
-    EnableEvent(D_800B6A28);
+    EnableEvent(gCardEventEnd);
+    EnableEvent(gCardEventError);
+    EnableEvent(gCardEventTimeout);
+    EnableEvent(gCardEventNew);
     _card_auto(0);
 }
 
@@ -115,16 +115,16 @@ long isCardPresent(s16 chan) {
 
     if (_card_info(chan) != 0) {
         for (; i < 120; i++) {
-            if (TestEvent(D_800B6A10) == 1) {
+            if (TestEvent(gCardEventEnd) == 1) {
                 return -1;
             }
-            if (TestEvent(D_800B6A18) == 1) {
+            if (TestEvent(gCardEventError) == 1) {
                 return 0;
             }
-            if (TestEvent(D_800B6A20) == 1) {
+            if (TestEvent(gCardEventTimeout) == 1) {
                 return 0;
             }
-            if (TestEvent(D_800B6A28) == 1) {
+            if (TestEvent(gCardEventNew) == 1) {
                 return -1;
             }
             VSync(0);
@@ -136,22 +136,22 @@ long isCardPresent(s16 chan) {
 void closeCardEvents(void) {
     StopCARD();
     func_8007FD1C();
-    CloseEvent(D_800B6A10);
-    CloseEvent(D_800B6A18);
-    CloseEvent(D_800B6A20);
-    CloseEvent(D_800B6A28);
+    CloseEvent(gCardEventEnd);
+    CloseEvent(gCardEventError);
+    CloseEvent(gCardEventTimeout);
+    CloseEvent(gCardEventNew);
     func_8007FFB4();
     StartPAD();
 }
 
-extern char D_800B7818[];
+extern char gCardFileName[];
 extern char D_800889D0[];
 
 int sprintf(char *buf, const char *fmt, ...);
 
 void deleteCardFile(s32 arg0, s32 arg1) {
-    sprintf(D_800B7818, D_800889D0, arg1, arg0);
-    delete(D_800B7818);
+    sprintf(gCardFileName, D_800889D0, arg1, arg0);
+    delete(gCardFileName);
 }
 
 typedef struct {
@@ -182,13 +182,13 @@ typedef struct {
     u8 sum[0xFC];
 } McData;
 
-extern McHeader D_800B74F8;
-extern McData D_800B76F8;
+extern McHeader gCardHeader;
+extern McData gCardData;
 extern McTitle D_80097DC4;
-extern McClut D_80097DA4;
-extern McIcon D_80097C24;
-extern McIcon D_80097CA4;
-extern McIcon D_80097D24;
+extern McClut gSaveClut;
+extern McIcon gSaveIcon0;
+extern McIcon gSaveIcon1;
+extern McIcon gSaveIcon2;
 
 extern s32 open(char *name, s32 mode);
 s32 getBlockChecksums(u8 *data, s32 len, u8 *out);
@@ -197,55 +197,55 @@ s32 writeCardFile(s32 arg0, u8 *data, s32 size, s32 arg3) {
     s32 n;
     s32 fd;
 
-    D_800B74F8.id0 = 'S';
-    D_800B74F8.id1 = 'C';
-    if (D_800B7370->unk178A != 0) {
-        D_800B74F8.type = 0x13;
+    gCardHeader.id0 = 'S';
+    gCardHeader.id1 = 'C';
+    if (gSaveData->unk178A != 0) {
+        gCardHeader.type = 0x13;
     } else {
-        D_800B74F8.type = 0x11;
+        gCardHeader.type = 0x11;
     }
-    D_800B74F8.title = D_80097DC4;
-    D_800B74F8.clut = D_80097DA4;
-    D_800B74F8.icon[0] = D_80097C24;
-    D_800B74F8.icon[1] = D_80097CA4;
-    D_800B74F8.icon[2] = D_80097D24;
+    gCardHeader.title = D_80097DC4;
+    gCardHeader.clut = gSaveClut;
+    gCardHeader.icon[0] = gSaveIcon0;
+    gCardHeader.icon[1] = gSaveIcon1;
+    gCardHeader.icon[2] = gSaveIcon2;
     n = size + 0x300;
     n = n / 0x2000 * 0x2000 + ((n & 0x1FFF) ? 0x2000 : 0);
-    D_800B74F8.blocks = n / 0x2000 + ((n & 0x1FFF) != 0);
-    D_800B76F8.size = size;
-    getBlockChecksums(data, size, D_800B76F8.sum);
-    sprintf(D_800B7818, D_800889D0, arg3, arg0);
-    fd = open(D_800B7818, 2);
+    gCardHeader.blocks = n / 0x2000 + ((n & 0x1FFF) != 0);
+    gCardData.size = size;
+    getBlockChecksums(data, size, gCardData.sum);
+    sprintf(gCardFileName, D_800889D0, arg3, arg0);
+    fd = open(gCardFileName, 2);
     if (fd >= 0) {
         close(fd);
         return 0;
     }
-    fd = open(D_800B7818, (D_800B74F8.blocks << 16) | 0x200);
+    fd = open(gCardFileName, (gCardHeader.blocks << 16) | 0x200);
     if (fd == -1) {
         return 0;
     }
     close(fd);
-    fd = open(D_800B7818, 2);
+    fd = open(gCardFileName, 2);
     if (fd == -1) {
         return 0;
     }
-    if (write(fd, &D_800B74F8, 0x200) == 0x200 && write(fd, &D_800B76F8, 0x100) == 0x100 && write(fd, data, size) == size) {
+    if (write(fd, &gCardHeader, 0x200) == 0x200 && write(fd, &gCardData, 0x100) == 0x100 && write(fd, data, size) == size) {
         close(fd);
         return -1;
     }
     close(fd);
-    delete(D_800B7818);
+    delete(gCardFileName);
     return 0;
 }
 
-extern s16 D_800B6EB8;
-extern s16 D_800B7170;
+extern s16 gCardOverwrite;
+extern s16 gCardSlot;
 
 extern void saveGame(s32, s16);
 
 void overwriteSave(s32 arg0) {
-    D_800B6EB8 = -1;
-    saveGame(arg0, D_800B7170);
+    gCardOverwrite = -1;
+    saveGame(arg0, gCardSlot);
 }
 
 extern char D_800889F8[];
@@ -275,7 +275,7 @@ s32 hasSaveFile(s16 slot) {
         close(fd);
         return 0;
     }
-    if (read(fd, &D_800B74F8, 0x200) != 0x200) {
+    if (read(fd, &gCardHeader, 0x200) != 0x200) {
         close(fd);
         return 0;
     }
@@ -288,11 +288,11 @@ typedef struct {
     s32 unk1C;
 } Unk80071778;
 
-extern u8 D_80097F3C[];
+extern u8 gSavedMenu[];
 
 void saveToMemory(Unk80071778 *obj) {
     func_80070D90();
-    obj->unk1C = (s32)D_80097F3C;
+    obj->unk1C = (s32)gSavedMenu;
     resetMenu(obj);
     openVblankEvent();
     D_800B70B8 = 1;
@@ -303,10 +303,10 @@ void saveToMemory(Unk80071778 *obj) {
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh2/nonmatchings/engine/memcard", saveGame);
 #else
-extern u8 D_80097EA0[];
-extern u8 D_800981AC[];
-extern u8 D_80098248[];
-extern u8 D_80097FD8[];
+extern u8 gChooseCardMenu[];
+extern u8 gCardUnformattedMenu[];
+extern u8 gOverwriteMenu[];
+extern u8 gSaveFailedMenu[];
 long isCardPresent(s16 chan);
 long isCardFormatted(s16 chan);
 
@@ -327,7 +327,7 @@ void saveGame(s32 menu, s16 mode) {
     openCardEvents();
     card0 = isCardPresent(0);
     card1 = isCardPresent(0x10);
-    D_800B7170 = mode;
+    gCardSlot = mode;
     if (mode == 1) {
         card1 = 0;
     } else if (mode == 2) {
@@ -335,10 +335,10 @@ void saveGame(s32 menu, s16 mode) {
     }
     if (card0 && card1) {
         closeCardEvents();
-        ((Unk80071778 *)menu)->unk1C = (s32)D_80097EA0;
+        ((Unk80071778 *)menu)->unk1C = (s32)gChooseCardMenu;
     } else if (!card0 && !card1) {
         closeCardEvents();
-        ((Unk80071778 *)menu)->unk1C = (s32)D_80097FD8;
+        ((Unk80071778 *)menu)->unk1C = (s32)gSaveFailedMenu;
     } else {
         n = card0 ? 0 : 0x10;
         port = n;
@@ -346,20 +346,20 @@ void saveGame(s32 menu, s16 mode) {
         ok = isCardFormatted(port);
         if ((s16)ok == 0) {
             closeCardEvents();
-            ((Unk80071778 *)menu)->unk1C = (s32)D_800981AC;
-        } else if (D_800B6EB8 == 0 && (s16)hasSaveFile(port) != 0) {
+            ((Unk80071778 *)menu)->unk1C = (s32)gCardUnformattedMenu;
+        } else if (gCardOverwrite == 0 && (s16)hasSaveFile(port) != 0) {
             closeCardEvents();
-            ((Unk80071778 *)menu)->unk1C = (s32)D_80098248;
+            ((Unk80071778 *)menu)->unk1C = (s32)gOverwriteMenu;
         } else {
-            D_800B6EB8 = 0;
+            gCardOverwrite = 0;
             func_80070D90();
             deleteCardFile((s32)"BASLUS-00119DIEHARDT", slot);
-            ok = writeCardFile((s32)"BASLUS-00119DIEHARDT", (u8 *)D_800B7370, 0x1800, slot);
+            ok = writeCardFile((s32)"BASLUS-00119DIEHARDT", (u8 *)gSaveData, 0x1800, slot);
             closeCardEvents();
             if ((s16)ok != 0) {
-                ((Unk80071778 *)menu)->unk1C = (s32)D_80097F3C;
+                ((Unk80071778 *)menu)->unk1C = (s32)gSavedMenu;
             } else {
-                ((Unk80071778 *)menu)->unk1C = (s32)D_80097FD8;
+                ((Unk80071778 *)menu)->unk1C = (s32)gSaveFailedMenu;
             }
         }
     }
@@ -373,7 +373,7 @@ void saveGame(s32 menu, s16 mode) {
 extern s32 func_80071A08(Unk8006C64C *, s32);
 
 void startCardFormat(s32 arg0, s16 arg1) {
-    D_800B7170 = arg1;
+    gCardSlot = arg1;
     func_80071A08(arg0, 0);
 }
 
@@ -392,9 +392,9 @@ s32 func_80071A08(Unk8006C64C *p, s32 arg1) {
     openCardEvents();
     a = isCardPresent(0);
     b = isCardPresent(0x10);
-    if (D_800B7170 == 1) {
+    if (gCardSlot == 1) {
         b = 0;
-    } else if (D_800B7170 == 2) {
+    } else if (gCardSlot == 2) {
         a = 0;
     }
     if (a == 0 && b == 0) {
@@ -424,25 +424,25 @@ error:
     closeCardEvents();
 }
 
-extern long D_800B6A30;
-extern long D_800B6A38;
-extern long D_800B6A40;
-extern long D_800B6A48;
+extern long gCardHwEventEnd;
+extern long gCardHwEventError;
+extern long gCardHwEventTimeout;
+extern long gCardHwEventNew;
 
 long isCardFormatted(s16 chan) {
     unsigned char buf[128];
     s32 i = 180;
 
     func_8007FD1C();
-    D_800B6A30 = OpenEvent(0xF0000011, 0x0004, 0x2000, NULL);
-    D_800B6A38 = OpenEvent(0xF0000011, 0x8000, 0x2000, NULL);
-    D_800B6A40 = OpenEvent(0xF0000011, 0x0100, 0x2000, NULL);
-    D_800B6A48 = OpenEvent(0xF0000011, 0x2000, 0x2000, NULL);
+    gCardHwEventEnd = OpenEvent(0xF0000011, 0x0004, 0x2000, NULL);
+    gCardHwEventError = OpenEvent(0xF0000011, 0x8000, 0x2000, NULL);
+    gCardHwEventTimeout = OpenEvent(0xF0000011, 0x0100, 0x2000, NULL);
+    gCardHwEventNew = OpenEvent(0xF0000011, 0x2000, 0x2000, NULL);
     func_8007FFB4();
-    EnableEvent(D_800B6A30);
-    EnableEvent(D_800B6A38);
-    EnableEvent(D_800B6A40);
-    EnableEvent(D_800B6A48);
+    EnableEvent(gCardHwEventEnd);
+    EnableEvent(gCardHwEventError);
+    EnableEvent(gCardHwEventTimeout);
+    EnableEvent(gCardHwEventNew);
     buf[0] = 0;
     _card_read(chan, 0, buf);
     while (i--) {
@@ -450,25 +450,25 @@ long isCardFormatted(s16 chan) {
     }
     if (_card_info(chan) != 0) {
         for (; i < 600; i++) {
-            if (TestEvent(D_800B6A30) == 1) {
+            if (TestEvent(gCardHwEventEnd) == 1) {
                 break;
             }
-            if (TestEvent(D_800B6A38) == 1) {
+            if (TestEvent(gCardHwEventError) == 1) {
                 break;
             }
-            if (TestEvent(D_800B6A40) == 1) {
+            if (TestEvent(gCardHwEventTimeout) == 1) {
                 break;
             }
-            if (TestEvent(D_800B6A48) == 1) {
+            if (TestEvent(gCardHwEventNew) == 1) {
                 break;
             }
             VSync(0);
         }
     }
-    CloseEvent(D_800B6A30);
-    CloseEvent(D_800B6A38);
-    CloseEvent(D_800B6A40);
-    CloseEvent(D_800B6A48);
+    CloseEvent(gCardHwEventEnd);
+    CloseEvent(gCardHwEventError);
+    CloseEvent(gCardHwEventTimeout);
+    CloseEvent(gCardHwEventNew);
     if (buf[0] != 'M' || buf[1] != 'C') {
         return 0;
     }
@@ -481,15 +481,15 @@ s32 func_80071D74(s32 unused, s32 slot) {
     if (fd == -1) {
         return 0;
     }
-    if (read(fd, &D_800B74F8, 0x200) != 0x200) {
+    if (read(fd, &gCardHeader, 0x200) != 0x200) {
         close(fd);
         return 0;
     }
-    if (read(fd, &D_800B76F8, 0x100) != 0x100) {
+    if (read(fd, &gCardData, 0x100) != 0x100) {
         close(fd);
         return 0;
     }
-    if (read(fd, D_800BDB04, D_800B76F8.size) != D_800B76F8.size) {
+    if (read(fd, D_800BDB04, gCardData.size) != gCardData.size) {
         close(fd);
         return 0;
     }
@@ -497,28 +497,28 @@ s32 func_80071D74(s32 unused, s32 slot) {
     return 0;
 }
 
-INCLUDE_DATA("asm/dh2/nonmatchings/engine/memcard", D_80097C24);
+INCLUDE_DATA("asm/dh2/nonmatchings/engine/memcard", gSaveIcon0);
 
-INCLUDE_DATA("asm/dh2/nonmatchings/engine/memcard", D_80097CA4);
+INCLUDE_DATA("asm/dh2/nonmatchings/engine/memcard", gSaveIcon1);
 
-INCLUDE_DATA("asm/dh2/nonmatchings/engine/memcard", D_80097D24);
+INCLUDE_DATA("asm/dh2/nonmatchings/engine/memcard", gSaveIcon2);
 
-INCLUDE_DATA("asm/dh2/nonmatchings/engine/memcard", D_80097DA4);
+INCLUDE_DATA("asm/dh2/nonmatchings/engine/memcard", gSaveClut);
 
 INCLUDE_DATA("asm/dh2/nonmatchings/engine/memcard", D_80097DC4);
 
 INCLUDE_DATA("asm/dh2/nonmatchings/engine/memcard", D_80097E04);
 
-INCLUDE_DATA("asm/dh2/nonmatchings/engine/memcard", D_80097EA0);
+INCLUDE_DATA("asm/dh2/nonmatchings/engine/memcard", gChooseCardMenu);
 
-INCLUDE_DATA("asm/dh2/nonmatchings/engine/memcard", D_80097F3C);
+INCLUDE_DATA("asm/dh2/nonmatchings/engine/memcard", gSavedMenu);
 
-INCLUDE_DATA("asm/dh2/nonmatchings/engine/memcard", D_80097FD8);
+INCLUDE_DATA("asm/dh2/nonmatchings/engine/memcard", gSaveFailedMenu);
 
 INCLUDE_DATA("asm/dh2/nonmatchings/engine/memcard", D_80098074);
 
 INCLUDE_DATA("asm/dh2/nonmatchings/engine/memcard", D_80098110);
 
-INCLUDE_DATA("asm/dh2/nonmatchings/engine/memcard", D_800981AC);
+INCLUDE_DATA("asm/dh2/nonmatchings/engine/memcard", gCardUnformattedMenu);
 
-INCLUDE_DATA("asm/dh2/nonmatchings/engine/memcard", D_80098248);
+INCLUDE_DATA("asm/dh2/nonmatchings/engine/memcard", gOverwriteMenu);

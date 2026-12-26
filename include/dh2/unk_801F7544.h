@@ -4,7 +4,7 @@
 #include "psyq/libgte.h"
 #include "task.h"
 
-/* Data of the task D_801F7540[1]. */
+/* Data of the task gTaskPtrs[1]. */
 typedef struct {
     SVECTOR unk0;
     SVECTOR unk8;

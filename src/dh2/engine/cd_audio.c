@@ -36,7 +36,7 @@ typedef struct {
 } Unk8003D8D4;
 
 void func_8003D8D4(void) {
-    Unk8003D8D4 *p = (Unk8003D8D4 *)D_800B6DE0->vals;
+    Unk8003D8D4 *p = (Unk8003D8D4 *)gCurTask->vals;
 
     D_800B73C8 = 1;
     if (p->unk0 == 0) {
@@ -52,30 +52,30 @@ void func_8003D8D4(void) {
         D_800B73C8 = 2;
         if (D_800B6E68) {
             func_80072B00(D_800B6BC8, D_800B7430 + 0x2D);
-            D_800B72C8 = func_8003CF4C;
+            gLoadDoneFunc = func_8003CF4C;
         } else {
             func_80072B00(D_8019B140, 0x45);
-            D_800B72C8 = func_8003D858;
+            gLoadDoneFunc = func_8003D858;
         }
-        if (D_800B6DE0->func == D_800B7350) {
+        if (gCurTask->func == D_800B7350) {
             TRAP();
         } else {
-            D_800B6DE0->func = loadFileTask;
+            gCurTask->func = loadFileTask;
         }
     } else if (++p->unkC > 60) {
         D_800B6C30 = 0xFFFF;
         p->unk0 = 0;
         if (D_800B6E68) {
             func_80072B00(D_800B6BC8, D_800B7430 + 0x2D);
-            D_800B72C8 = func_8003CF4C;
+            gLoadDoneFunc = func_8003CF4C;
         } else {
             func_80072B00(D_8019B140, 0x45);
-            D_800B72C8 = func_8003D858;
+            gLoadDoneFunc = func_8003D858;
         }
-        if (D_800B6DE0->func == D_800B7350) {
+        if (gCurTask->func == D_800B7350) {
             TRAP();
         } else {
-            D_800B6DE0->func = loadFileTask;
+            gCurTask->func = loadFileTask;
         }
     }
 }
@@ -91,26 +91,26 @@ typedef struct {
 } Unk8003DAC4;
 
 void func_8003DAC4(void) {
-    Unk8003DAC4 *p = (Unk8003DAC4 *)D_800B6DE0->vals;
+    Unk8003DAC4 *p = (Unk8003DAC4 *)gCurTask->vals;
 
     D_800B6C10 = 0;
     D_800B73D0 = 0;
     D_800B63AC = 0;
-    D_800B6B18 = -1;
+    gCdFirstLoad = -1;
     D_800B6BC8 = (void *)func_80024F60((s32)D_800BDB04);
     D_800B71F0 = (s32 *)func_80024F60((s32)D_800BDF04);
     func_800336C0();
     func_80072B00(D_800B71F0, D_800B7430 + 0x3D);
-    D_800B72C8 = func_8003D8D4;
+    gLoadDoneFunc = func_8003D8D4;
     func_80066474();
     p->unk0 = 0;
     p->unkC = 0;
     D_800B6C30 = 0;
     D_800B73C8 = 0;
-    if (D_800B6DE0->func == D_800B7350) {
+    if (gCurTask->func == D_800B7350) {
         TRAP();
     } else {
-        D_800B6DE0->func = loadFileTask;
+        gCurTask->func = loadFileTask;
     }
 }
 
@@ -118,13 +118,13 @@ extern s16 D_800B6420;
 extern s32 D_800B6D80;
 
 void func_8003DBC4(void) {
-    if (D_800B7238 == 0) {
-        D_800B6420 -= D_800B639E;
+    if (gCdAudioState == 0) {
+        D_800B6420 -= gFrameStep;
         if (D_800B6420-- < 0) {
             CdControlB(0x11, 0, D_800B69E0);
             D_800B6420 = 20;
             if ((u32)(D_800B69E0[5] * 90 + D_800B69E0[6]) >= D_800B6D80) {
-                playCdTrack(D_800B6EB0 - 2);
+                playCdTrack(gCdTrack - 2);
             }
         }
     }
@@ -134,42 +134,42 @@ s32 playCdTrack(s16 track) {
     u8 unused[56];
     s16 t;
 
-    D_800B7238 = 0;
-    D_800B6EB0 = t = track + 2;
-    D_800B6D80 = D_801DA1CC[t + 1][1] + D_801DA1CC[t + 1][0] * 90 - 2;
-    CdControlB(2, D_801DA1CC[t], 0);
+    gCdAudioState = 0;
+    gCdTrack = t = track + 2;
+    D_800B6D80 = gCdToc[t + 1][1] + gCdToc[t + 1][0] * 90 - 2;
+    CdControlB(2, gCdToc[t], 0);
     CdControlB(0xE, (unsigned char *)5, 0);
     CdControl(3, 0, 0);
-    D_800B6C60[0] = track;
-    D_800B6C60[1] = 30;
+    gTaskArgs[0] = track;
+    gTaskArgs[1] = 30;
     return -1;
 }
 
 void stopCdAudio(void) {
     u8 result[8];
 
-    if (D_800B7238 != 2) {
+    if (gCdAudioState != 2) {
         CdControlB(8, 0, result);
         VSync(0);
-        D_800B7238 = 2;
+        gCdAudioState = 2;
     }
 }
 
 void resumeCdAudio(void) {
     u8 result[8];
 
-    if (D_800B7238 == 1) {
+    if (gCdAudioState == 1) {
         CdControlB(3, 0, result);
-        D_800B7238 = 0;
+        gCdAudioState = 0;
     }
 }
 
 void pauseCdAudio(void) {
     u8 result[8];
 
-    if (D_800B7238 == 0) {
+    if (gCdAudioState == 0) {
         CdControlB(9, 0, result);
-        D_800B7238 = 1;
+        gCdAudioState = 1;
     }
 }
 

@@ -4,7 +4,7 @@
 #include "types.h"
 #include "task.h"
 
-/* Data of the task D_801F7540[4]. */
+/* Data of the task gTaskPtrs[4]. */
 typedef struct {
     s16 unk0;
     u8 pad2[0xA];

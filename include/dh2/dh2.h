@@ -8,30 +8,30 @@
 #include "task.h"
 #include "dh2/frame.h"
 
-extern s16 D_800982E4[];
-extern s16 D_800B639E;
-extern s32 D_800B6A90;
+extern s16 gSinTable[];
+extern s16 gFrameStep;
+extern s32 gGteP;
 extern s16 D_800B6AA0;
 extern s16 D_800B6B70;
-extern s16 D_800B6C60[3];
+extern s16 gTaskArgs[3];
 extern s16 D_800B6CB0;
-extern s32 D_800B6CC8;
-extern struct Task *D_800B6DE0;
-extern SVECTOR D_800B6E00;
-extern SVECTOR D_800B6E90;
+extern s32 gFrameCount;
+extern struct Task *gCurTask;
+extern SVECTOR gCameraPos;
+extern SVECTOR gCameraRot;
 extern u32 *D_800B7018;
 extern u8 *D_800B70A8;
-extern void *D_800B7140;
-extern s32 D_800B7198;
-extern s16 D_800B71C0;
+extern void *gNextPrim;
+extern s32 gGteFlag;
+extern s16 gProjDist;
 extern volatile s32 D_800B7258[];
-extern SVECTOR D_800B72E8;
+extern SVECTOR gTempPos;
 extern s16 D_800B7430;
-extern MATRIX D_80169F78;
+extern MATRIX gViewMatrix;
 extern FrameBuf D_8016A2F8[2];
-extern VECTOR D_801C9980;
-extern struct Task *D_801F7540[]; /* tasks other code looks up, by slot */
-extern MATRIX D_801F9644;
+extern VECTOR gTempVec;
+extern struct Task *gTaskPtrs[]; /* tasks other code looks up, by slot */
+extern MATRIX gTempMatrix;
 extern volatile u8 D_801F9A56;
 extern s32 D_801F9A5C[];
 

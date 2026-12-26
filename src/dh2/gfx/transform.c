@@ -20,8 +20,8 @@
 void transformPointYZX(SVECTOR *rot, SVECTOR *v, SVECTOR *base, SVECTOR *out) {
     VECTOR tmp;
 
-    rotMatrixYZX(rot, &D_801F9644);
-    ApplyMatrix(&D_801F9644, v, &tmp);
+    rotMatrixYZX(rot, &gTempMatrix);
+    ApplyMatrix(&gTempMatrix, v, &tmp);
     out->vx = base->vx + tmp.vx;
     out->vy = base->vy + tmp.vy;
     out->vz = base->vz + tmp.vz;
@@ -30,16 +30,16 @@ void transformPointYZX(SVECTOR *rot, SVECTOR *v, SVECTOR *base, SVECTOR *out) {
 u8 func_80024864(v)
 SVECTOR *v;
 {
-    SetRotMatrix(&D_80169F78);
-    SetTransMatrix(&D_80169F78);
-    RotTrans(v, &D_801F6C7C, &D_800B7198);
-    if (D_801F6C7C.vz < 0x100) {
+    SetRotMatrix(&gViewMatrix);
+    SetTransMatrix(&gViewMatrix);
+    RotTrans(v, &gTempVec2, &gGteFlag);
+    if (gTempVec2.vz < 0x100) {
         return 1;
     }
-    if (D_801F6C7C.vz > 0x3000) {
+    if (gTempVec2.vz > 0x3000) {
         return 3;
     }
-    if (D_801F6C7C.vz < func_80025B40(D_801F6C7C.vx)) {
+    if (gTempVec2.vz < func_80025B40(gTempVec2.vx)) {
         return 2;
     }
     return 6;
@@ -96,7 +96,7 @@ void lookAtAngles(Unk8002A35C *from, Unk8002A35C *to, Unk8002A35C *out) {
     out->y = -angleXZ(from, to);
     d.z = distanceXZ(from, to);
     d.x = to->y - from->y;
-    out->x = angleXZ(&D_800B67D0, &d) - 0x800;
+    out->x = angleXZ(&gZeroVec, &d) - 0x800;
     out->z = 0;
 }
 
@@ -106,7 +106,7 @@ void lookAtAngles32(VECTOR *from, VECTOR *to, SVECTOR *rot) {
     rot->vy = -angleXZ32(from, to);
     D_801F7848.vx = to->vy - from->vy;
     D_801F7848.vz = distanceXZ32(from, to);
-    rot->vx = angleXZ32(&D_80093A3C, &D_801F7848) - 0x800;
+    rot->vx = angleXZ32(&gZeroVec32, &D_801F7848) - 0x800;
     rot->vz = 0;
 }
 
@@ -179,8 +179,8 @@ s32 func_80024F60(s32 size) {
 void transformPoint(SVECTOR *rot, SVECTOR *v, SVECTOR *base, SVECTOR *out) {
     VECTOR tmp;
 
-    rotMatrixXYZ(rot, &D_801F9644);
-    ApplyMatrix(&D_801F9644, v, &tmp);
+    rotMatrixXYZ(rot, &gTempMatrix);
+    ApplyMatrix(&gTempMatrix, v, &tmp);
     out->vx = base->vx + tmp.vx;
     out->vy = base->vy + tmp.vy;
     out->vz = base->vz + tmp.vz;
@@ -189,8 +189,8 @@ void transformPoint(SVECTOR *rot, SVECTOR *v, SVECTOR *base, SVECTOR *out) {
 void transformPointZYX(SVECTOR *rot, SVECTOR *v, SVECTOR *base, SVECTOR *out) {
     VECTOR tmp;
 
-    rotMatrixZYX(rot, &D_801F9644);
-    ApplyMatrix(&D_801F9644, v, &tmp);
+    rotMatrixZYX(rot, &gTempMatrix);
+    ApplyMatrix(&gTempMatrix, v, &tmp);
     out->vx = base->vx + tmp.vx;
     out->vy = base->vy + tmp.vy;
     out->vz = base->vz + tmp.vz;
@@ -199,8 +199,8 @@ void transformPointZYX(SVECTOR *rot, SVECTOR *v, SVECTOR *base, SVECTOR *out) {
 void func_80025098(SVECTOR *rot, SVECTOR *v, VECTOR *base, VECTOR *out) {
     VECTOR tmp;
 
-    rotMatrixXYZ(rot, &D_801F9644);
-    ApplyMatrix(&D_801F9644, v, &tmp);
+    rotMatrixXYZ(rot, &gTempMatrix);
+    ApplyMatrix(&gTempMatrix, v, &tmp);
     out->vx = base->vx + tmp.vx;
     out->vy = base->vy + tmp.vy;
     out->vz = base->vz + tmp.vz;
@@ -209,8 +209,8 @@ void func_80025098(SVECTOR *rot, SVECTOR *v, VECTOR *base, VECTOR *out) {
 void func_8002512C(SVECTOR *rot, SVECTOR *v, VECTOR *base, VECTOR *out) {
     VECTOR tmp;
 
-    rotMatrixYZX(rot, &D_801F9644);
-    ApplyMatrix(&D_801F9644, v, &tmp);
+    rotMatrixYZX(rot, &gTempMatrix);
+    ApplyMatrix(&gTempMatrix, v, &tmp);
     out->vx = base->vx + tmp.vx;
     out->vy = base->vy + tmp.vy;
     out->vz = base->vz + tmp.vz;
@@ -219,14 +219,14 @@ void func_8002512C(SVECTOR *rot, SVECTOR *v, VECTOR *base, VECTOR *out) {
 void func_800251C0(SVECTOR *rot, SVECTOR *v, SVECTOR *base, SVECTOR *out) {
     VECTOR tmp;
 
-    setViewRotation(rot, &D_801F9644);
-    ApplyMatrix(&D_801F9644, v, &tmp);
+    setViewRotation(rot, &gTempMatrix);
+    ApplyMatrix(&gTempMatrix, v, &tmp);
     out->vx = base->vx + tmp.vx;
     out->vy = base->vy + tmp.vy;
     out->vz = base->vz + tmp.vz;
 }
 
-extern s16 D_8009F164[];
+extern s16 gAsinTable[];
 
 s32 angleXZ(Unk8002A35C *a, Unk8002A35C *b) {
     s32 dx = a->x - b->x;
@@ -251,9 +251,9 @@ s32 angleXZ(Unk8002A35C *a, Unk8002A35C *b) {
         c = 0x3FF;
     }
     if (s >= 0x2D5) {
-        ang = 0x400 - D_8009F164[c];
+        ang = 0x400 - gAsinTable[c];
     } else {
-        ang = D_8009F164[s];
+        ang = gAsinTable[s];
     }
     if (dz < 0) {
         ang = 0x800 - ang;
@@ -291,9 +291,9 @@ s32 angleXZ32(VECTOR *a, VECTOR *b) {
         c = 0x3FF;
     }
     if (s >= 0x2D5) {
-        ang = 0x400 - D_8009F164[c];
+        ang = 0x400 - gAsinTable[c];
     } else {
-        ang = D_8009F164[s];
+        ang = gAsinTable[s];
     }
     if (dz < 0) {
         ang = 0x800 - ang;
@@ -530,12 +530,12 @@ extern RECT D_800B6230;
 extern s16 D_8009357C[];
 extern s16 D_800935AC[];
 extern s16 D_800935BC[];
-extern unsigned short D_801F9DCC[];
+extern unsigned short gTempPalette[];
 extern s16 D_800B7348;
 void tintPalette(unsigned short *src, s16 t, u8 r, u8 g, u8 b, s16 flag);
 
 void func_80025EC4(void) {
-    Unk80025EC4 *d = (Unk80025EC4 *)D_800B6DE0->vals;
+    Unk80025EC4 *d = (Unk80025EC4 *)gCurTask->vals;
     s16 unused[10] = {32, 33, 34, 35, 40, 41, 32, 42, 52};
     void *rows = getPackEntry(D_800B6BC8, 7);
     RECT r = D_800B6230;
@@ -576,7 +576,7 @@ void func_80025EC4(void) {
                     t = y0 - 0x200;
                     r.y = y + t + x - 16;
                 }
-                LoadImage(&r, (unsigned long *)D_801F9DCC);
+                LoadImage(&r, (unsigned long *)gTempPalette);
                 j++;
             }
             d->row++;
@@ -599,10 +599,10 @@ void func_80025EC4(void) {
         DrawSync(0);
     } else {
         getPackEntry(D_800B6BC8, 0);
-        if (D_800B6DE0->func == D_800B7350) {
+        if (gCurTask->func == D_800B7350) {
             TRAP();
         } else {
-            D_800B6DE0->func = D_800B6DE0->saved;
+            gCurTask->func = gCurTask->saved;
         }
     }
 }
@@ -617,19 +617,19 @@ void func_8002625C(void) {
     u16 u;
     u16 v;
 
-    t = D_8015EB78;
+    t = gTexInfo;
     i = 0x2FF;
     do {
         u = (i & 7) << 5;
         v = ((i >> 3) & 7) << 5;
-        D_8015EB78[i].u0 = u;
-        D_8015EB78[i].v0 = v;
-        D_8015EB78[i].u1 = u + 31;
-        D_8015EB78[i].v1 = v;
-        D_8015EB78[i].u2 = u;
-        D_8015EB78[i].v2 = v + 31;
-        D_8015EB78[i].u3 = u + 31;
-        D_8015EB78[i].v3 = v + 31;
+        gTexInfo[i].u0 = u;
+        gTexInfo[i].v0 = v;
+        gTexInfo[i].u1 = u + 31;
+        gTexInfo[i].v1 = v;
+        gTexInfo[i].u2 = u;
+        gTexInfo[i].v2 = v + 31;
+        gTexInfo[i].u3 = u + 31;
+        gTexInfo[i].v3 = v + 31;
     } while (i--);
 
     for (k = 0; k < 12; k++) {
@@ -668,9 +668,9 @@ void func_80026464(void) {
     u16 k = 0;
     u16 x0 = 0x300;
     s16 y0 = 0x100;
-    Unk8015EB78 *t = D_8015EB78;
+    Unk8015EB78 *t = gTexInfo;
     u16 *src = getPackEntry(D_800B6BC8, 7);
-    Unk80026464 *w = D_800B6DE0->vals;
+    Unk80026464 *w = gCurTask->vals;
     u16 j;
     u16 m;
     u16 px;
@@ -688,14 +688,14 @@ void func_80026464(void) {
     do {
         u = (m & 7) << 5;
         v = ((m >> 3) & 7) << 5;
-        D_8015EB78[m].u0 = u;
-        D_8015EB78[m].v0 = v;
-        D_8015EB78[m].u1 = u + 0x1F;
-        D_8015EB78[m].v1 = v;
-        D_8015EB78[m].u2 = u;
-        D_8015EB78[m].v2 = v + 0x1F;
-        D_8015EB78[m].u3 = u + 0x1F;
-        D_8015EB78[m].v3 = v + 0x1F;
+        gTexInfo[m].u0 = u;
+        gTexInfo[m].v0 = v;
+        gTexInfo[m].u1 = u + 0x1F;
+        gTexInfo[m].v1 = v;
+        gTexInfo[m].u2 = u;
+        gTexInfo[m].v2 = v + 0x1F;
+        gTexInfo[m].u3 = u + 0x1F;
+        gTexInfo[m].v3 = v + 0x1F;
     } while (m--);
     D_800B7348 = getPackEntrySize(D_800B6BC8, 7) >> 7;
     getPackEntry(D_800B6BC8, 0);
@@ -735,7 +735,7 @@ void func_80026464(void) {
     }
     w->unk4 = 0;
     w->unk2 = D_800B7348;
-    task = D_800B6DE0;
+    task = gCurTask;
     task->saved = task->func;
     if (task->func == D_800B7350) {
         TRAP();
@@ -746,10 +746,10 @@ void func_80026464(void) {
 
 extern void DpqColor(CVECTOR *v0, long p, CVECTOR *v1);
 
-extern unsigned short D_801F9DCC[];
+extern unsigned short gTempPalette[];
 
 void func_800267F0(u16 *src, s16 depth) {
-    u16 *dst = D_801F9DCC;
+    u16 *dst = gTempPalette;
     CVECTOR c;
     u16 i;
     s32 stp;
@@ -801,7 +801,7 @@ void tintPalette(unsigned short *src, s16 t, u8 r, u8 g, u8 b, s16 flag) {
     unsigned short stp;
 
     SetFarColor(r, g, b);
-    dst = D_801F9DCC;
+    dst = gTempPalette;
     if (flag) {
         func_800267F0(src, t);
         return;
@@ -833,10 +833,10 @@ void tintPalette(unsigned short *src, s16 t, u8 r, u8 g, u8 b, s16 flag) {
     }
 }
 
-extern unsigned short D_801F9DCC[16];
+extern unsigned short gTempPalette[16];
 
 void whitenPalette(unsigned short *src) {
-    unsigned short *dst = D_801F9DCC;
+    unsigned short *dst = gTempPalette;
     unsigned short i;
     int unused[2];
 
@@ -854,7 +854,7 @@ void whitenPalette(unsigned short *src) {
 extern s32 D_800B6FB4;
 
 void func_80026BB8(void) {
-    s16 *page = (s16 *)D_800B6DE0->vals;
+    s16 *page = (s16 *)gCurTask->vals;
     POLY_FT4 *p;
     u32 *src;
     s16 idx;
@@ -873,7 +873,7 @@ void func_80026BB8(void) {
             p->x1 = p->x3 = x * 24 + 41;
             p->y0 = p->y1 = y * 24 + 16;
             p->y2 = p->y3 = y * 24 + 41;
-            src = (u32 *)&D_8015EB78[idx++];
+            src = (u32 *)&gTexInfo[idx++];
             *(u32 *)&p->u0 = *src++;
             *(u32 *)&p->u1 = *src++;
             *(u32 *)&p->u2 = *src++;

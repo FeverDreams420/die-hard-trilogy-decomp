@@ -29,9 +29,9 @@ extern u16 D_8009B46E;
 extern u16 D_8009B470;
 extern u16 D_8009B472;
 extern u16 D_8009B47E;
-extern s32 D_8009B48C[];
-extern u8 D_8009F72C[];
-extern Unk8002A35C D_800B67D0;
+extern s32 gFont[];
+extern u8 gLogoMesh[];
+extern Unk8002A35C gZeroVec;
 
 extern void logoInitTask(void);
 extern void initTitleTextures(void);

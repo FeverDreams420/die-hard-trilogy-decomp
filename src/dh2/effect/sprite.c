@@ -32,7 +32,7 @@ typedef struct {
 } Unk8006B800;
 
 void func_8006B2C4(void) {
-    Unk8006B800 *d = (Unk8006B800 *)D_800B6DE0->vals;
+    Unk8006B800 *d = (Unk8006B800 *)gCurTask->vals;
     SVECTOR unused;
     s16 center[2];
     SVECTOR v;
@@ -50,30 +50,30 @@ void func_8006B2C4(void) {
     s16 done = -1;
     s16 i;
 
-    if ((u8 *)D_800B7140 - D_800B70A8 > 0xD61F) {
+    if ((u8 *)gNextPrim - D_800B70A8 > 0xD61F) {
         goto kill;
     }
     PushMatrix();
     i = 11;
-    SetRotMatrix(&D_80169F78);
-    SetTransMatrix(&D_80169F78);
-    p = (POLY_FT4 *)D_800B7140;
+    SetRotMatrix(&gViewMatrix);
+    SetTransMatrix(&gViewMatrix);
+    p = (POLY_FT4 *)gNextPrim;
     d->pos.vy += d->unk164;
-    RotTransPers(&d->pos, (s32 *)center, &D_800B6A90, &D_800B7198);
+    RotTransPers(&d->pos, (s32 *)center, &gGteP, &gGteFlag);
     do {
         if (d->unkB4[i] > 0) {
             d->unkB4[i] -= 4;
             r = d->unkCC[i] += d->unk162;
             a = d->unk9C[i];
-            v.vx = d->pos.vx + ((D_800982E4[a] * r) >> 12);
-            v.vz = d->pos.vz + ((D_800982E4[(a + 0x400) & 0xFFF] * r) >> 12);
+            v.vx = d->pos.vx + ((gSinTable[a] * r) >> 12);
+            v.vz = d->pos.vz + ((gSinTable[(a + 0x400) & 0xFFF] * r) >> 12);
             v.vy = d->pos.vy;
-            D_800B6F30 = RotTransPers(&v, (s32 *)sxy, &D_800B6A90, &D_800B7198) - 0x80;
-            z = D_800B6F30;
+            gOtz = RotTransPers(&v, (s32 *)sxy, &gGteP, &gGteFlag) - 0x80;
+            z = gOtz;
             if (z < 0x400) {
                 z = 0x400;
             }
-            if (!(D_800B7198 & ~0x1FFF) && D_800B6F30 >= 0x20 && D_800B6F30 <= 0x1770 && sxy[1] >= -100 && sxy[1] <= 300 && sxy[0] >= -160 && sxy[0] <= 480) {
+            if (!(gGteFlag & ~0x1FFF) && gOtz >= 0x20 && gOtz <= 0x1770 && sxy[1] >= -100 && sxy[1] <= 300 && sxy[0] >= -160 && sxy[0] <= 480) {
                 turn = (sxy[0] - center[0]) << 4;
                 if (turn > 0x80) {
                     turn = 0x80;
@@ -82,10 +82,10 @@ void func_8006B2C4(void) {
                 }
                 d->unk12C[i] += turn;
                 d->unk6C[i] += d->unk114[i];
-                s = (D_800982E4[d->unk12C[i] & 0xFFF] * d->unk6C[i]) >> 12;
-                c = (D_800982E4[(d->unk12C[i] + 0x400) & 0xFFF] * d->unk6C[i]) >> 12;
-                dx = s * D_800B71C0 / z;
-                dz = c * D_800B71C0 / z;
+                s = (gSinTable[d->unk12C[i] & 0xFFF] * d->unk6C[i]) >> 12;
+                c = (gSinTable[(d->unk12C[i] + 0x400) & 0xFFF] * d->unk6C[i]) >> 12;
+                dx = s * gProjDist / z;
+                dz = c * gProjDist / z;
                 p->y0 = sxy[1] + dx / 3;
                 p->y1 = sxy[1] + dz / 3;
                 p->y2 = sxy[1] - dz / 3;
@@ -94,7 +94,7 @@ void func_8006B2C4(void) {
                 p->x1 = sxy[0] + dx * 2;
                 p->x2 = sxy[0] - dx * 2;
                 p->x3 = sxy[0] + dz * 2;
-                tex = &D_8015EB78[d->unk15C];
+                tex = &gTexInfo[d->unk15C];
                 *(u32 *)&p->u0 = *(u32 *)&tex->u0;
                 *(u32 *)&p->u1 = ((u32 *)tex)[9];
                 *(u16 *)&p->u2 = *(u16 *)&tex->u2;
@@ -108,11 +108,11 @@ void func_8006B2C4(void) {
                 p->r0 = turn;
                 p->g0 = turn;
                 p->b0 = turn;
-                AddPrim(D_800B7018 + (D_800B6F30 >> 3), p++);
+                AddPrim(D_800B7018 + (gOtz >> 3), p++);
             }
         }
     } while (i--);
-    D_800B7140 = p;
+    gNextPrim = p;
     PopMatrix();
     if (done) {
     kill:
