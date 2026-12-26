@@ -320,7 +320,6 @@ typedef struct {
     u8 k[4];
 } PostOffsets;
 
-extern PostOffsets D_800B58F8;
 extern u8 gShardVerts[4][4];
 extern SVECTOR gTempPos2;
 extern VECTOR gTempPos3;
@@ -337,7 +336,7 @@ s16 timer;
     VECTOR pt[9];
     u8 uv[9][2];
     u16 t[7];
-    PostOffsets unused = D_800B58F8;
+    PostOffsets unused = {{3, 1, 7, 6}};
     u16 n;
     struct Task *task;
     Shards *p;
@@ -433,8 +432,6 @@ s16 timer;
         p->piece[i].bounces = 0;
     } while (i--);
 }
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/game_5D3DC", D_800B58F8);
 
 extern s32 gOtz;
 extern u8 *gRawFT4Start;

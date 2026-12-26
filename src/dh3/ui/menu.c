@@ -672,9 +672,6 @@ typedef struct {
 } FrameBuf;
 
 extern FrameBuf gFrameBuffers[2];
-extern Color4 D_800B58A4;
-extern Color4 D_800B58A8;
-extern Color4 D_800B58AC;
 extern s16 gVblankPaused;
 extern s16 gCardOverwrite;
 extern s16 gSoundOff;
@@ -683,9 +680,9 @@ extern u16 gMaskSelect;
 extern volatile s32 gPadReleased[];
 void pauseTask(void) {
     MenuState *d = (MenuState *)gCurTask->vals;
-    Color4 c0 = D_800B58A4;
-    Color4 c1 = D_800B58A8;
-    Color4 c2 = D_800B58AC;
+    Color4 c0 = {{255, 192, 128, 0}};
+    Color4 c1 = {{128, 0, 0, 0}};
+    Color4 c2 = {{64, 32, 32, 0}};
     void *page = d->page;
     s16 i;
     s16 y;
@@ -822,11 +819,7 @@ void pauseTask(void) {
     }
 }
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/ui/menu", D_800B58A4);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/ui/menu", D_800B58A8);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/ui/menu", D_800B58AC);
+INCLUDE_SDATA("asm/dh3/nonmatchings/ui/menu", D_800B58B0);
 
 extern s16 D_800B6434;
 extern s16 gPauseResult;

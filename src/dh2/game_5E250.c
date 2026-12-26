@@ -26,8 +26,6 @@ extern TaskData *createTask(void (*fn)(), s16 flags, s16 size);
 void removeCardFile(char *name, s16 n);
 void listCardFiles(s16 port);
 
-INCLUDE_RODATA("asm/dh2/nonmatchings/game_5E250", D_800888F4);
-
 typedef struct {
     SVECTOR pos;
     s16 unk8;
@@ -448,17 +446,13 @@ void listCardFiles(s16 port) {
     gCardFiles[n][0] = 0;
 }
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/game_5E250", D_800B6690);
-
-extern char D_800B6690[];
-
 char *findCardDevice(s16 n);
 
 void removeCardFile(char *name, s16 n) {
     char buf[128];
 
     strcpy(buf, findCardDevice(n));
-    strcat(buf, D_800B6690);
+    strcat(buf, ":");
     strcat(buf, name);
     delete(buf);
 }
@@ -489,8 +483,6 @@ s16 getFileBlockChecksums(u8 *p, s32 n, u8 *out) {
     return i;
 }
 
-extern char D_800888F4[];
-
 char *findCardDevice(s16 n) {
     s32 st[2];
     s32 a;
@@ -500,7 +492,7 @@ char *findCardDevice(s16 n) {
     st[1] = getCardStatus(gCardPorts[1].chan);
     a = getCardStatusText(st[0]);
     b = getCardStatusText(st[1]);
-    printf(D_800888F4, a, b);
+    printf("PORT0: %s   PORT1: %s\n", a, b);
     if (n < 2) {
         if (n >= 0) {
             if (st[n] == 0 || st[n] == 3) {
@@ -555,7 +547,7 @@ s32 saveCardFile(char *name, u8 *data, s32 size, s16 slot) {
         return 1;
     }
     strcpy(path, dir);
-    strcat(path, D_800B6690);
+    strcat(path, ":");
     strcat(path, name);
     printf("SAVING %s\n", path);
     removeCardFile(name, slot);
@@ -639,7 +631,7 @@ s32 loadCardFile(char *name, u8 *dst, s16 slot) {
         return 1;
     }
     strcpy(path, dir);
-    strcat(path, D_800B6690);
+    strcat(path, ":");
     strcat(path, name);
     fd = open(path, 1);
     if (fd < 0) {

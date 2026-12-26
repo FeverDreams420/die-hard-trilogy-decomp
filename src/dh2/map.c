@@ -19,14 +19,7 @@ extern void (*volatile gDeadTaskFunc)(void);
 
 INCLUDE_RODATA("asm/dh2/nonmatchings/map", D_80087F7C);
 
-INCLUDE_RODATA("asm/dh2/nonmatchings/map", D_80087F80);
-
-INCLUDE_SDATA("asm/dh2/nonmatchings/map", D_800B61E4);
-
-s32 gModelsLoaded = 0;
-
-INCLUDE_SDATA("asm/dh2/nonmatchings/map", D_800B61F4);
-
+extern s32 gModelsLoaded;
 typedef struct {
     s16 dispBuffer;
     s16 drawEnv;
@@ -38,12 +31,7 @@ typedef struct {
 
 extern PathNode gDrawStepsNormal[];
 
-PathNode *gDrawSteps = gDrawStepsNormal;
-
-INCLUDE_SDATA("asm/dh2/nonmatchings/map", D_800B6200);
-
-INCLUDE_SDATA("asm/dh2/nonmatchings/map", D_800B6214);
-
+extern PathNode *gDrawSteps;
 typedef struct {
     char text[32];
     u8 r, g, b, pad;
@@ -107,13 +95,12 @@ extern CreditLine gCreditsPage1[];
 
 extern CreditLine gCreditsPage2[];
 
-extern RECT D_800B61E4;
 void drawCredits(const CreditLine *lines, s16 t);
 void startTitleMovie(void);
 void titleTask(void);
 
 void creditsTask(void) {
-    RECT r = D_800B61E4;
+    RECT r = {0, 0, 640, 256};
 
     if (gCurTask->args[0] == 0) {
         drawCredits(gCreditsPage1, gCurTask->args[1]);
@@ -135,6 +122,8 @@ void creditsTask(void) {
     }
 }
 
+INCLUDE_SDATA("asm/dh2/nonmatchings/map", D_800B61EC);
+s32 gModelsLoaded = 0;
 void func_8001E834(void) {
 }
 
@@ -693,14 +682,13 @@ s32 drawModelShadow(FlatPrim *p, SVECTOR *pos, SVECTOR *ang, s16 flag) {
     return 6;
 }
 
-extern VECTOR D_80087F80;
 extern s32 gFlipCount;
 extern s32 gOtz;
 extern void drawModelQuadSemi(FlatPrim *p);
 
 s32 drawFlatMesh(FlatPrim *p, SVECTOR *pos, SVECTOR *ang) {
     s16 sxy[2];
-    VECTOR scale = D_80087F80;
+    VECTOR scale = {16000, 16000, 16000};
     MATRIX m;
     SVECTOR rot;
 
@@ -737,7 +725,6 @@ s32 drawFlatMesh(FlatPrim *p, SVECTOR *pos, SVECTOR *ang) {
     return 0;
 }
 
-extern s32 gModelsLoaded;
 extern s32 *gLoadPtr;
 u32 getPackEntrySize(void *data, s16 i);
 s32 getPackEntryUnused0(void *data, s16 i);
@@ -917,7 +904,6 @@ void initFixedCameraTask(void) {
     fixedCameraTask();
 }
 
-extern SVECTOR D_800B61F4;
 extern CameraPath *gCameraPaths;
 void evalPath(CameraPath *m, u32 t, s32 a, SVECTOR *pos, SVECTOR *ang);
 void transformPointZYX(SVECTOR *rot, SVECTOR *v, SVECTOR *base, SVECTOR *out);
@@ -926,7 +912,7 @@ void lookAtAngles(Point3 *from, Point3 *to, Point3 *out);
 void initPathFollow(PathFollow *p, SVECTOR *d) {
     u8 unused[8];
     s16 i;
-    SVECTOR v = D_800B61F4;
+    SVECTOR v = {0, 0, 256};
 
     if (p->unk13A == 0) {
         p->idx = 0;
@@ -954,9 +940,12 @@ void initPathFollow(PathFollow *p, SVECTOR *d) {
     }
 }
 
+PathNode *gDrawSteps = gDrawStepsNormal;
+INCLUDE_SDATA("asm/dh2/nonmatchings/map", D_800B6200);
+
 void followPath(PathFollow *p, SVECTOR *d) {
     u8 unused[8];
-    SVECTOR v = D_800B61F4;
+    SVECTOR v = {0, 0, 256};
 
     if (gTaskPtrs[1] == NULL) {
         return;
@@ -1807,7 +1796,6 @@ void flipFrame(void) {
     }
 }
 
-extern RECT D_800B6214;
 extern volatile s32 gPad2PressedMapped;
 extern u16 gMaskSelect;
 extern s16 D_800B6390;
@@ -1831,7 +1819,7 @@ void startQuit(void);
 void startLevel(void);
 
 void gameTask(void) {
-    RECT r = D_800B6214;
+    RECT r = {0, 0, 1024, 0};
     u8 *flag;
 
     updateCdAudio();

@@ -13,8 +13,6 @@
 
 void updateLogoCamera(void);
 
-INCLUDE_RODATA("asm/dh2/nonmatchings/ui/text", D_80088AB8);
-
 INCLUDE_DATA("asm/dh2/nonmatchings/ui/text", gTitleClutRows);
 
 INCLUDE_DATA("asm/dh2/nonmatchings/ui/text", gMaskUp);
@@ -42,16 +40,6 @@ INCLUDE_DATA("asm/dh2/nonmatchings/ui/text", gFont);
 INCLUDE_DATA("asm/dh2/nonmatchings/ui/text", gAsinTable);
 
 INCLUDE_DATA("asm/dh2/nonmatchings/ui/text", gLogoMesh);
-
-INCLUDE_SDATA("asm/dh2/nonmatchings/ui/text", D_800B67A4);
-
-INCLUDE_SDATA("asm/dh2/nonmatchings/ui/text", D_800B67AC);
-
-INCLUDE_SDATA("asm/dh2/nonmatchings/ui/text", D_800B67B4);
-
-INCLUDE_SDATA("asm/dh2/nonmatchings/ui/text", D_800B67BC);
-
-INCLUDE_SDATA("asm/dh2/nonmatchings/ui/text", D_800B67C4);
 
 extern SVECTOR gLogoCameraPos;
 
@@ -142,20 +130,14 @@ void logoFlyTask(void) {
     }
 }
 
-extern SVECTOR D_800B67A4;
-extern SVECTOR D_800B67AC;
-extern SVECTOR D_800B67B4;
-extern SVECTOR D_800B67BC;
-extern CVECTOR D_800B67C4;
-
 void logoFadeTask(void) {
     Logo *d = (Logo *)gCurTask->vals;
-    SVECTOR a = D_800B67A4;
-    SVECTOR v = D_800B67AC;
-    SVECTOR base = D_800B67B4;
+    SVECTOR a = {0, 100, 0};
+    SVECTOR v = {0, 0, -1600};
+    SVECTOR base = {0, 160, 0};
     LogoLetter arg;
     SVECTOR unused;
-    SVECTOR e = D_800B67BC;
+    SVECTOR e = {-700, 0, 0};
 
     gCameraRot.vz = 0;
     gCameraRot.vy = d->camYaw;
@@ -179,13 +161,13 @@ void logoFadeTask(void) {
 
 void logoTask(void) {
     Logo *d = (Logo *)gCurTask->vals;
-    SVECTOR a = D_800B67A4;
-    SVECTOR v = D_800B67AC;
-    SVECTOR base = D_800B67B4;
+    SVECTOR a = {0, 100, 0};
+    SVECTOR v = {0, 0, -1600};
+    SVECTOR base = {0, 160, 0};
     LogoLetter arg;
     SVECTOR unused;
-    SVECTOR e = D_800B67BC;
-    CVECTOR col = D_800B67C4;
+    SVECTOR e = {-700, 0, 0};
+    CVECTOR col = {255, 255, 255, 0};
     s16 t;
 
     gCameraRot.vz = 0;
@@ -616,13 +598,11 @@ typedef struct {
     BlackFace face[1];
 } BlackModel;
 
-extern VECTOR D_80088AB8;
-
 s32 drawBlackMesh(u8 *data, LogoLetter *arg) {
     BlackModel *m = (BlackModel *)data;
     SVECTOR unused;
     SVECTOR rot = gTextRot;
-    VECTOR scale = D_80088AB8;
+    VECTOR scale = {32000, 32000, 32000};
     BlackFace *f;
     s16 n;
 

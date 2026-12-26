@@ -9,8 +9,6 @@
 extern char *getText(char *);
 extern s16 drawText(s32 x, s32 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
 
-INCLUDE_RODATA("asm/dh3/nonmatchings/game_6DE04", D_80086F34);
-
 extern s32 gScoreFlash;
 
 void addPendingScore(s32 n) {
@@ -88,7 +86,6 @@ void scoreTask(void) {
 }
 
 extern u16 gMaskSelect;
-extern char D_80086F34[];
 extern char gTextLastChance[];
 extern char gTextLivesLeft[];
 
@@ -109,7 +106,7 @@ void livesTextTask(void) {
         y = 140;
     }
     if (gOptions->infiniteLives != 0) {
-        drawText(0xA0, y, D_80086F34, 0x800, 0x400, gColorRed, gColorDarkRed);
+        drawText(0xA0, y, "INFINITE LIVES", 0x800, 0x400, gColorRed, gColorDarkRed);
     } else {
     
         if (gLives >= 2) {

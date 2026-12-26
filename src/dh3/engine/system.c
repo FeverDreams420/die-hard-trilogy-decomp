@@ -25,14 +25,6 @@ void *getPackEntry(void *data, s16 i);
 extern s32 GetRCnt(s32 spec);
 void createFrameTask(void);
 
-INCLUDE_RODATA("asm/dh3/nonmatchings/engine/system", D_80086FA0);
-
-INCLUDE_RODATA("asm/dh3/nonmatchings/engine/system", D_80086FC4);
-
-INCLUDE_RODATA("asm/dh3/nonmatchings/engine/system", D_80086FD8);
-
-INCLUDE_RODATA("asm/dh3/nonmatchings/engine/system", D_80086FEC);
-
 Entry18 *gCdFiles = (Entry18 *)0x80010000;
 
 extern Entry18 *gCdFiles;
@@ -91,10 +83,8 @@ void cdReadDone(void) {
     gCdDoneDelay = 20;
 }
 
-extern char D_80086FA0[];
-
 void reloadLoader(void) {
-    printf(D_80086FA0);
+    printf("Multiple fails, reloading loader\n");
     ResetGraph(3);
     PadStop();
     StopPAD();
@@ -114,10 +104,6 @@ extern Entry18 *gCdFile;
 
 void reloadLoader(void);
 
-extern char D_80086FC4[];
-extern char D_80086FD8[];
-extern char D_80086FEC[];
-
 void cdReadDone(void);
 
 void loadFileTask(void) {
@@ -127,8 +113,8 @@ void loadFileTask(void) {
 
     if (gCdSeekWait != 0) {
         status = CdSync(1, result);
-        printf(D_80086FC4, result[0]);
-        printf(D_80086FD8, status);
+        printf("CD Sync Param %d\n", result[0]);
+        printf("CD Sync Return %d\n", status);
         if (status == 5) {
             gCdWaitFrames = 601;
         } else if (status == 2) {
@@ -148,7 +134,7 @@ void loadFileTask(void) {
         }
     }
     if (++gCdWaitFrames >= 601) {
-        printf(D_80086FEC);
+        printf("File search time out... ");
         gCdRetries++;
         if (gCdRetries >= 4) {
             reloadLoader();
@@ -1142,7 +1128,6 @@ typedef struct {
     u8 b[4];
 } PadBuffers;
 
-extern PadBuffers D_800B5A44;
 extern s16 gPadTypes;
 extern volatile s32 gPadMapped[];
 extern volatile s32 gPadPrev[];
@@ -1159,7 +1144,7 @@ extern s16 gButtonMap;
 u16 remapButtons(u16 bits, s16 idx);
 
 void readPads(void) {
-    PadBuffers unused = D_800B5A44;
+    PadBuffers unused = {{255, 255, 255, 0}};
     s16 i = 2;
     s16 n;
     u32 x;
@@ -1273,8 +1258,6 @@ void readPads(void) {
         }
     }
 }
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/system", D_800B5A44);
 
 s16 randRange(s32 range) {
     s32 r;

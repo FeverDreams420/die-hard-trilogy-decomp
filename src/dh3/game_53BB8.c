@@ -25,8 +25,6 @@ s16 randRange(s32);
 void removeTasksByFlags(s16 mask);
 void releaseMapObj(s32 arg);
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/game_53BB8", D_800B58C0);
-
 typedef struct {
     u8 pad0[0x32];
     s16 grip;
@@ -1428,10 +1426,8 @@ void trafficFlyTask(void) {
     p->rot.vx -= p->spin;
 }
 
-extern SVECTOR D_800B58C0;
-
 void keepTrafficOnRoad(Traffic *p) {
-    SVECTOR v = D_800B58C0;
+    SVECTOR v = {0, 0, 512};
 
     if (p->pushTime != 0) {
         gTempVec2.vx = p->pushX * 8 + p->pos.vx;
@@ -1791,7 +1787,6 @@ void drawGlowSprite(s16 *xy, s16 z, s16 tex, s16 shade, s32 size, u8 *col) {
     gNextPrim = p;
 }
 
-extern CVECTOR D_800B58D8;
 extern s16 gFlareSpread[];
 extern s16 D_80093918[];
 
@@ -1799,7 +1794,7 @@ void drawLensFlare(xy, size)
 s16 *xy;
 s16 size;
 {
-    CVECTOR col = D_800B58D8;
+    CVECTOR col = {120, 120, 16, 0};
     s32 shade;
     s32 dx;
     s32 dy;
@@ -1859,8 +1854,6 @@ s16 size;
         }
     } while (i--);
 }
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/game_53BB8", D_800B58D8);
 
 extern void drawLensFlare(s16 *sxy, s32 a);
 
@@ -2798,14 +2791,13 @@ typedef struct {
     u8 pad38[0x2C];
 } CarStatsRival;
 
-extern SVECTOR D_800B58F0;
 void printDebugNumber(s32 value);
 
 void driveRival(void) {
     Car *p = (Car *)gCurTask->vals;
     VECTOR pt;
     VECTOR unused;
-    SVECTOR v = D_800B58F0;
+    SVECTOR v = {0, 0, 1024};
     CarStatsRival *c = (CarStatsRival *)&gCarStats[gPlayerCar->type];
     Car *q;
     Chase *track;
@@ -2934,8 +2926,6 @@ void driveRival(void) {
     }
     p->pathPos = stepTowards(p->pathPos, n, 0x80);
 }
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/game_53BB8", D_800B58F0);
 
 typedef struct {
     s16 unk0;

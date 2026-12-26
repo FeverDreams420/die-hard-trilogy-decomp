@@ -21,15 +21,7 @@
 extern char gTextTerroristsKilled[];
 extern char gTextInnocentsSaved[];
 extern char gTextMcClaneHealth[];
-extern Color4 D_800B66DC;
-extern Color4 D_800B66E0;
-extern Color4 D_800B66E4;
-extern Color4 D_800B66E8;
 extern char gMultiplierText[];
-extern Color4 D_800B66F4;
-extern Color4 D_800B66F8;
-extern Color4 D_800B6704;
-extern Color4 D_800B6708;
 
 void wipeInitTask(void);
 extern TaskData *createTask(void (*fn)(), s16 flags, s16 size);
@@ -57,13 +49,10 @@ void moveResultsTextures(void) {
     } while (i--);
 }
 
-extern SVECTOR D_800B66C4;
-extern SVECTOR D_800B66CC;
-
 void resultsRowTask(void) {
     ResultsRow *obj = (ResultsRow *)gCurTask->vals;
-    SVECTOR offset = D_800B66C4;
-    SVECTOR zero = D_800B66CC;
+    SVECTOR offset = {0, 0, -3200};
+    SVECTOR zero = {0, 0, 0};
     SVECTOR pos;
     s16 alive;
     s16 i;
@@ -125,26 +114,8 @@ void resultsRowTask(void) {
     }
 }
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/ui/results", D_800B66C4);
-
-INCLUDE_SDATA("asm/dh2/nonmatchings/ui/results", D_800B66CC);
-
-INCLUDE_SDATA("asm/dh2/nonmatchings/ui/results", D_800B66D4);
-
-INCLUDE_SDATA("asm/dh2/nonmatchings/ui/results", D_800B66DC);
-
-INCLUDE_SDATA("asm/dh2/nonmatchings/ui/results", D_800B66E0);
-
-INCLUDE_SDATA("asm/dh2/nonmatchings/ui/results", D_800B66E4);
-
-INCLUDE_SDATA("asm/dh2/nonmatchings/ui/results", D_800B66E8);
-
-INCLUDE_SDATA("asm/dh2/nonmatchings/ui/results", gMultiplierText);
-
-extern SVECTOR D_800B66D4;
-
 void initResultsMan(ResultsRow *obj, s16 idx, s16 arg2) {
-    SVECTOR v = D_800B66D4;
+    SVECTOR v = {0, 0, -3000};
 
     obj->pos[idx].vx = idx * 500 - 750;
     obj->pos[idx].vy = 0;
@@ -243,10 +214,10 @@ void func_80062D04(void) {
 }
 
 void drawMultiplier(Results *p) {
-    Color4 top1 = D_800B66DC;
-    Color4 bottom1 = D_800B66E0;
-    Color4 top2 = D_800B66E4;
-    Color4 bottom2 = D_800B66E8;
+    Color4 top1 = {{240, 40, 0, 0}};
+    Color4 bottom1 = {{200, 0, 0, 0}};
+    Color4 top2 = {{250, 175, 50, 0}};
+    Color4 bottom2 = {{250, 225, 150, 0}};
     s32 w;
     s32 h;
 
@@ -285,15 +256,13 @@ void drawMultiplier(Results *p) {
     }
 }
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/ui/results", D_800B66F4);
-
-INCLUDE_SDATA("asm/dh2/nonmatchings/ui/results", D_800B66F8);
+INCLUDE_SDATA("asm/dh2/nonmatchings/ui/results", gMultiplierText);
 
 void drawMultiplierLeaving(Results *p) {
-    Color4 top1 = D_800B66DC;
-    Color4 bottom1 = D_800B66E0;
-    Color4 top2 = D_800B66E4;
-    Color4 bottom2 = D_800B66E8;
+    Color4 top1 = {{240, 40, 0, 0}};
+    Color4 bottom1 = {{200, 0, 0, 0}};
+    Color4 top2 = {{250, 175, 50, 0}};
+    Color4 bottom2 = {{250, 225, 150, 0}};
     s16 n;
     s32 w;
     s32 h;
@@ -413,13 +382,10 @@ typedef struct {
     u8 c[3];
 } Color3;
 
-extern Color3 D_800B66FC;
-extern char D_800B6700[];
-
 void drawPercent(Results *p) {
-    Color4 top = D_800B66F4;
-    Color4 bottom = D_800B66F8;
-    Color3 unused = D_800B66FC;
+    Color4 top = {{255, 0, 0, 0}};
+    Color4 bottom = {{200, 150, 100, 0}};
+    Color3 unused = {{32, 32, 0}};
     s32 w;
     s32 h;
 
@@ -441,29 +407,15 @@ void drawPercent(Results *p) {
     h = 0xAF000 / p->percentZoom;
     drawNumber(0xA0, 0x7F, p->percentLeft, w, h, top.c, bottom.c);
     if (p->percentLeft == 100) {
-        drawText(0x118, 0x7F, D_800B6700, w / 3, h / 2, top.c, bottom.c);
+        drawText(0x118, 0x7F, "c", w / 3, h / 2, top.c, bottom.c);
     } else {
-        drawText(0x104, 0x7F, D_800B6700, w / 3, h / 2, top.c, bottom.c);
+        drawText(0x104, 0x7F, "c", w / 3, h / 2, top.c, bottom.c);
     }
 }
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/ui/results", D_800B66FC);
-
-INCLUDE_SDATA("asm/dh2/nonmatchings/ui/results", D_800B6700);
-
-INCLUDE_SDATA("asm/dh2/nonmatchings/ui/results", D_800B6704);
-
-INCLUDE_SDATA("asm/dh2/nonmatchings/ui/results", D_800B6708);
-
-INCLUDE_SDATA("asm/dh2/nonmatchings/ui/results", D_800B670C);
-
-INCLUDE_SDATA("asm/dh2/nonmatchings/ui/results", D_800B6710);
-
-INCLUDE_SDATA("asm/dh2/nonmatchings/ui/results", D_800B6714);
-
 void drawPercentLeaving(Results *p) {
-    Color4 top = D_800B66F4;
-    Color4 bottom = D_800B66F8;
+    Color4 top = {{255, 0, 0, 0}};
+    Color4 bottom = {{200, 150, 100, 0}};
 
     if (p->percentZoom >= 0x30) {
         p->percentZoom -= gFrameStep * 32;
@@ -476,10 +428,10 @@ void drawPercentLeaving(Results *p) {
 extern char gTextBonus[];
 
 void drawBonus(Results *p) {
-    Color4 top1 = D_800B6704;
-    Color4 bottom1 = D_800B6708;
-    Color4 top2 = D_800B66E4;
-    Color4 bottom2 = D_800B66E8;
+    Color4 top1 = {{200, 200, 255, 0}};
+    Color4 bottom1 = {{0, 0, 120, 0}};
+    Color4 top2 = {{250, 175, 50, 0}};
+    Color4 bottom2 = {{250, 225, 150, 0}};
 
     drawText(80, 190, getText(gTextBonus), 0xC00, 1280, top1.c, bottom1.c);
     drawNumber(240, 188, p->bonus, 0xC00, 1280, top2.c, bottom2.c);
@@ -517,21 +469,18 @@ void drawSkipHelp(void) {
     }
 }
 
-extern Color4 D_800B670C;
-extern Color4 D_800B6710;
-extern Color4 D_800B6714;
 extern char gTextGameCompletion[];
 extern char gTextLevelCompletion[];
 extern char gTextBonuses[];
 
 void resultsTask(void) {
     Results *p = (Results *)gCurTask->vals;
-    Color4 c0 = D_800B670C;
-    Color4 c1 = D_800B6710;
-    Color4 c2 = D_800B6714;
-    Color4 c3 = D_800B66E0;
-    Color4 c4 = D_800B66F4;
-    Color4 c5 = D_800B66F8;
+    Color4 c0 = {{255, 255, 255, 0}};
+    Color4 c1 = {{0, 0, 200, 0}};
+    Color4 c2 = {{230, 50, 50, 0}};
+    Color4 c3 = {{200, 0, 0, 0}};
+    Color4 c4 = {{255, 0, 0, 0}};
+    Color4 c5 = {{200, 150, 100, 0}};
     s16 s;
 
     gFrameStep = 1;

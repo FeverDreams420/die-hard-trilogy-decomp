@@ -666,14 +666,6 @@ done:
 #ifndef NON_MATCHING
 #endif
 
-INCLUDE_RODATA("asm/dh2/nonmatchings/game_46C30", D_800884A0);
-
-INCLUDE_RODATA("asm/dh2/nonmatchings/game_46C30", D_800884AC);
-
-INCLUDE_RODATA("asm/dh2/nonmatchings/game_46C30", D_800884B8);
-
-INCLUDE_RODATA("asm/dh2/nonmatchings/game_46C30", D_800884C8);
-
 extern s16 gTexDamaged;
 
 s16 getDamagedTex(u16 a, CollisionFace *obj);
@@ -1345,10 +1337,6 @@ s16 fireWeapon(s16 hit, WeaponSlot *o) {
 }
 
 extern volatile s32 gPadMapped[];
-extern SVECTOR D_800B65A8;
-extern Color4 D_800B65B0;
-extern Color4 D_800B65B4;
-extern Color4 D_800B65B8;
 extern DVECTOR gAimPos[];
 extern DVECTOR gMouseDelta;
 extern s16 gAimScale;
@@ -1368,11 +1356,11 @@ typedef struct {
 
 void drawCrosshair(void) {
     Player *p = (Player *)gCurTask->vals;
-    SVECTOR unused = D_800B65A8;
+    SVECTOR unused = {0, 0, 12288};
     s16 sxy[4];
-    Color4 c0 = D_800B65B0;
-    Color4 c1 = D_800B65B4;
-    Color4 c2 = D_800B65B8;
+    Color4 c0 = {{255, 0, 0, 0}};
+    Color4 c1 = {{128, 0, 0, 0}};
+    Color4 c2 = {{255, 255, 0, 0}};
     s32 k;
     s32 dx;
     s32 dy;
@@ -1481,13 +1469,7 @@ void drawCrosshair(void) {
     PopMatrix();
 }
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/game_46C30", D_800B65A8);
-
-INCLUDE_SDATA("asm/dh2/nonmatchings/game_46C30", D_800B65B0);
-
-INCLUDE_SDATA("asm/dh2/nonmatchings/game_46C30", D_800B65B4);
-
-INCLUDE_SDATA("asm/dh2/nonmatchings/game_46C30", D_800B65B8);
+INCLUDE_SDATA("asm/dh2/nonmatchings/game_46C30", D_800B65BC);
 
 typedef struct {
     u16 clipSize;
@@ -2159,10 +2141,6 @@ extern WeaponMode gWeaponModes[];
 extern u8 gCrosshairPos[];
 extern SVECTOR gAimForward;
 extern u8 gScriptFlags[];
-extern char D_800884A0[];
-extern char D_800884AC[];
-extern char D_800884B8[];
-extern char D_800884C8[];
 extern s16 gAlertTimer;
 extern s16 gTaskCount;
 extern s16 gGunShotHeld;
@@ -2219,7 +2197,7 @@ void playerTask(void) {
         i = 19;
         do {
             if (gScriptFlags[i] != 0) {
-                FntPrint(D_800884A0, i);
+                FntPrint("Flag %d\n", i);
             }
         } while (i--);
     }
@@ -2227,9 +2205,9 @@ void playerTask(void) {
     gProjDist = p->projDist;
     scoreTask();
     if (gDebugView != 0) {
-        FntPrint(D_800884AC, gTaskCount);
-        FntPrint(D_800884B8, gAimScale);
-        FntPrint(D_800884C8, gAimStep);
+        FntPrint("Tasks %d\n", gTaskCount);
+        FntPrint("C INERTIA %d\n", gAimScale);
+        FntPrint("C SPEED %d\n", gAimStep);
         gTaskCount = 0;
     }
     if (p->hurt != 0) {
@@ -2690,14 +2668,6 @@ void createBloodPool(SVECTOR *pos) {
     p->shrinking = 0;
 }
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/game_46C30", D_800B65EC);
-
-INCLUDE_SDATA("asm/dh2/nonmatchings/game_46C30", D_800B65F4);
-
-INCLUDE_SDATA("asm/dh2/nonmatchings/game_46C30", D_800B65FC);
-
-INCLUDE_SDATA("asm/dh2/nonmatchings/game_46C30", D_800B6604);
-
 typedef struct {
     SVECTOR pos;
     SVECTOR points[16];
@@ -2710,13 +2680,11 @@ typedef struct {
     s16 count;
 } BloodSpray;
 
-extern SVECTOR D_800B65EC;
-
 void bloodSprayTask();
 
 void createBloodSpray(SVECTOR *pos, s32 arg1, s16 arg2) {
     s32 y;
-    SVECTOR v = D_800B65EC;
+    SVECTOR v = {0, 0, 35};
     BloodSpray *d;
     TaskData *task;
     s16 n;
@@ -2761,6 +2729,9 @@ void createBloodSpray(SVECTOR *pos, s32 arg1, s16 arg2) {
         }
     } while (i--);
 }
+
+INCLUDE_SDATA("asm/dh2/nonmatchings/game_46C30", D_800B65F4);
+INCLUDE_SDATA("asm/dh2/nonmatchings/game_46C30", D_800B65FC);
 
 void bloodSprayTask(void) {
     BloodSpray *d = (BloodSpray *)gCurTask->vals;
@@ -3215,12 +3186,11 @@ void func_8004F7DC(SVECTOR *base, SVECTOR *rot) {
     drawFlatMesh(D_801F9ABC, &out, rot);
 }
 
-extern SVECTOR D_800B6604;
 extern void *D_801F9A94;
 
 void func_8004F844(SVECTOR *base, SVECTOR *rot) {
     SVECTOR out;
-    SVECTOR v = D_800B6604;
+    SVECTOR v = {0, 1800, 0};
     SVECTOR unused;
 
     transformPointYZX(rot, &v, base, &out);
@@ -4076,15 +4046,13 @@ typedef struct {
 } AimLine;
 
 extern s16 gCurAnimId;
-extern SVECTOR D_800B6614;
-extern SVECTOR D_800B661C;
 void createBloodSpray();
 void createBloodPool();
 
 void corpseTask(void) {
     Actor *p = (Actor *)gCurTask->vals;
-    SVECTOR a = D_800B6614;
-    SVECTOR b = D_800B661C;
+    SVECTOR a = {0, 0, -256};
+    SVECTOR b = {0, 0, 0};
     VECTOR out;
     u16 visible = 0xFFFF;
     u16 n;
@@ -4213,9 +4181,7 @@ void corpseTask(void) {
     p->vel.vz = stepTowards(p->vel.vz, 0, gFrameStep * 2);
 }
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/game_46C30", D_800B6614);
-
-INCLUDE_SDATA("asm/dh2/nonmatchings/game_46C30", D_800B661C);
+INCLUDE_SDATA("asm/dh2/nonmatchings/game_46C30", D_800B6624);
 
 extern void playDeathSound(Actor *p);
 extern void dropModel(SVECTOR *pos, s16 id);
@@ -5171,11 +5137,6 @@ void uncountActor(Actor *p) {
     }
 }
 
-extern Color4 D_800B662C;
-extern Color4 D_800B6630;
-extern Color4 D_800B6634;
-extern Color4 D_800B6638;
-extern Color4 D_800B663C;
 extern struct Task *gTaskPtrs[];
 void drawPointNumber();
 void flatOp();
@@ -5184,12 +5145,12 @@ void actorTask(void) {
     Actor *p = (Actor *)gCurTask->vals;
     Camera *hud;
     s16 sxy[4];
-    Color4 c0 = D_800B662C;
-    Color4 c1 = D_800B6630;
-    Color4 c2 = D_800B6634;
-    Color4 c3 = D_800B6638;
-    Color4 c4 = D_800B663C;
-    Color4 c5 = D_800B663C;
+    Color4 c0 = {{120, 200, 0, 0}};
+    Color4 c1 = {{60, 0, 0, 0}};
+    Color4 c2 = {{200, 255, 200, 0}};
+    Color4 c3 = {{0, 200, 0, 0}};
+    Color4 c4 = {{255, 255, 255, 0}};
+    Color4 c5 = {{255, 255, 255, 0}};
 
     if (p->magic != 0x12345678) {
         removeCurrentTask();
@@ -5300,16 +5261,6 @@ void actorTask(void) {
         explodeActor();
     }
 }
-
-INCLUDE_SDATA("asm/dh2/nonmatchings/game_46C30", D_800B662C);
-
-INCLUDE_SDATA("asm/dh2/nonmatchings/game_46C30", D_800B6630);
-
-INCLUDE_SDATA("asm/dh2/nonmatchings/game_46C30", D_800B6634);
-
-INCLUDE_SDATA("asm/dh2/nonmatchings/game_46C30", D_800B6638);
-
-INCLUDE_SDATA("asm/dh2/nonmatchings/game_46C30", D_800B663C);
 
 void actorTask(void);
 
@@ -6596,14 +6547,13 @@ typedef struct {
     u8 c[4];
 } ShardColor;
 
-extern ShardColor D_800B6640;
 extern u8 gShardVerts[4][4];
 
 void shatterFace(ShardFace *q) {
     SVECTOR pts[9];
     u8 uv[9][2];
     u16 t[7];
-    ShardColor unused = D_800B6640;
+    ShardColor unused = {{3, 1, 7, 6}};
     FaceShards *d;
     struct Task *task;
     u16 idx;
@@ -6709,11 +6659,7 @@ void shatterFace(ShardFace *q) {
     } while (i--);
 }
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/game_46C30", D_800B6640);
-
 INCLUDE_SDATA("asm/dh2/nonmatchings/game_46C30", D_800B6644);
-
-INCLUDE_SDATA("asm/dh2/nonmatchings/game_46C30", D_800B664C);
 
 // NON_MATCHING: register choice and order, 11 instructions
 #ifndef NON_MATCHING
@@ -7341,7 +7287,6 @@ extern char gTextGrenade[];
 extern char gTextRocket[];
 extern char gTextShield[];
 extern char gTextExplosiveShotGun[];
-extern char D_800B664C[];
 
 char *getPickupText(s16 type) {
     switch (gPickupInfo[type].kind) {
@@ -7369,7 +7314,7 @@ char *getPickupText(s16 type) {
     case 7:
         return getText(gTextExplosiveShotGun);
     }
-    return D_800B664C;
+    return " ";
 }
 
 typedef struct {

@@ -21,18 +21,12 @@
 extern s16 D_800B6AD8;
 extern s32 *gMovieImage;
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/level/level_end", D_800B678C);
-
-INCLUDE_SDATA("asm/dh2/nonmatchings/level/level_end", D_800B6794);
-
-extern RECT D_800B678C;
-extern RECT D_800B6794;
 extern s32 gMovieImageSum;
 extern s32 gScreenSum;
 
 s32 isMovieImageIntact(void) {
-    RECT rect = D_800B678C;
-    RECT unused = D_800B6794;
+    RECT rect = {640, 0, 320, 256};
+    RECT unused = {256, 177, 384, 79};
     s32 ret;
 
     DrawSync(0);
@@ -108,7 +102,7 @@ void startWinMovie(void) {
 extern s32 gTitleTimer;
 
 void titleTask(void) {
-    RECT r = D_800B678C;
+    RECT r = {640, 0, 320, 256};
 
     if (gGameMode == 9) {
         startQuit();
@@ -196,7 +190,7 @@ void titleTask(void) {
 }
 
 void loseMovieTask(void) {
-    RECT unused = D_800B678C;
+    RECT unused = {640, 0, 320, 256};
 
     setScreenWidth(0x140);
     tickDispDelay();
@@ -222,7 +216,7 @@ void loseMovieTask(void) {
 extern char gTextGameCompleted[];
 
 void winMovieTask(void) {
-    RECT unused = D_800B678C;
+    RECT unused = {640, 0, 320, 256};
 
     setScreenWidth(0x140);
     tickDispDelay();

@@ -17,8 +17,6 @@ extern s16 D_801F76F8;
 extern s16 gSinTable[];
 extern Voice gVoices[];
 
-INCLUDE_RODATA("asm/dh3/nonmatchings/engine/sound", D_80086F1C);
-
 s16 D_800B59A4 = 6000;
 
 s16 gIdleRevDelay = 100;
@@ -1049,8 +1047,6 @@ typedef struct {
     SoundTableEntry entries[1];
 } SoundTable;
 
-extern char D_80086F1C[];
-
 s32 loadSounds(s32 base, SoundTable *bank) {
     s32 count = bank->count;
     SoundTableEntry *e = bank->entries;
@@ -1059,7 +1055,7 @@ s32 loadSounds(s32 base, SoundTable *bank) {
     s32 i;
 
     if (addr == -1) {
-        printf(D_80086F1C);
+        printf("Cannot Allocate RAM!\n");
     } else {
         SpuSetTransferStartAddr(addr);
         SpuRead(data, bank->size);

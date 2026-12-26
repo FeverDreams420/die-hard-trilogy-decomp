@@ -13,8 +13,6 @@
 #include "dh2/gfx/transform.h"
 #include "dh2/ui/text.h"
 
-INCLUDE_RODATA("asm/dh2/nonmatchings/engine/sound", D_800889B8);
-
 extern SpuVoiceAttr gVoiceAttr;
 
 void muteAllVoices(void) {
@@ -725,7 +723,6 @@ void initSound(void) {
     SpuSetVoiceAttr(&v);
 }
 
-extern char D_800889B8[];
 extern s32 gSoundAddrs[];
 
 s32 loadSounds(s32 base, SoundTable *bank) {
@@ -736,7 +733,7 @@ s32 loadSounds(s32 base, SoundTable *bank) {
     s32 i;
 
     if (addr == -1) {
-        printf(D_800889B8);
+        printf("Cannot Allocate RAM!\n");
     } else {
         SpuSetTransferStartAddr(addr);
         SpuRead(data, bank->size);

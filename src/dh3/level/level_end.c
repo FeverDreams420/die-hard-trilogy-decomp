@@ -23,19 +23,13 @@ extern s16 gLives;
 extern s16 gStage;
 extern s32 gScore;
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/level/level_end", D_800B5A30);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/level/level_end", D_800B5A38);
-
-extern RECT D_800B5A30;
-extern RECT D_800B5A38;
 extern s32 *gMovieImage;
 extern s32 gMovieImageSum;
 extern s32 gScreenSum;
 
 s32 isMovieImageIntact(void) {
-    RECT rect = D_800B5A30;
-    RECT unused = D_800B5A38;
+    RECT rect = {640, 0, 320, 256};
+    RECT unused = {256, 177, 384, 79};
     s32 ret;
 
     DrawSync(0);

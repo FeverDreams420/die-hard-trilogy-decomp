@@ -16,14 +16,6 @@ extern u8 gProgressPercent;
 void copyToPlayerSave(void);
 void copyFromPlayerSave(void);
 
-INCLUDE_RODATA("asm/dh2/nonmatchings/engine/memcard", D_800889D0);
-
-INCLUDE_RODATA("asm/dh2/nonmatchings/engine/memcard", D_800889DC);
-
-INCLUDE_RODATA("asm/dh2/nonmatchings/engine/memcard", D_800889F8);
-
-INCLUDE_RODATA("asm/dh2/nonmatchings/engine/memcard", D_80088A14);
-
 extern u8 gPlayerSave[];
 
 void copyToPlayerSave(void) {
@@ -145,12 +137,11 @@ void closeCardEvents(void) {
 }
 
 extern char gCardFileName[];
-extern char D_800889D0[];
 
 int sprintf(char *buf, const char *fmt, ...);
 
 void deleteCardFile(s32 arg0, s32 arg1) {
-    sprintf(gCardFileName, D_800889D0, arg1, arg0);
+    sprintf(gCardFileName, "bu%02X:%s", arg1, arg0);
     delete(gCardFileName);
 }
 
@@ -214,7 +205,7 @@ s32 writeCardFile(s32 arg0, u8 *data, s32 size, s32 arg3) {
     gCardHeader.blocks = n / 0x2000 + ((n & 0x1FFF) != 0);
     gCardData.size = size;
     getBlockChecksums(data, size, gCardData.sum);
-    sprintf(gCardFileName, D_800889D0, arg3, arg0);
+    sprintf(gCardFileName, "bu%02X:%s", arg3, arg0);
     fd = open(gCardFileName, 2);
     if (fd >= 0) {
         close(fd);
@@ -248,18 +239,17 @@ void overwriteSave(s32 arg0) {
     saveGame(arg0, gCardSlot);
 }
 
-extern char D_800889F8[];
-extern char D_800889DC[];
-
 char *getSaveFileName(s16 slot) {
     switch (slot) {
     case 0:
-        return D_800889DC;
+        return "bu00:BASLUS-00119DIEHARDT";
     case 1:
     default:
-        return D_800889F8;
+        return "bu10:BASLUS-00119DIEHARDT";
     }
 }
+
+INCLUDE_RODATA("asm/dh2/nonmatchings/engine/memcard", D_80088A14);
 
 s32 hasSaveFile(s16 slot) {
     char *name;

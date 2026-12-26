@@ -22,10 +22,6 @@ void applyOptions(void);
 void startModelLoad(s32 arg0);
 void resetCamera(void);
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/level/level_setup", D_800B645C);
-
-INCLUDE_SDATA("asm/dh2/nonmatchings/level/level_setup", D_800B6460);
-
 s16 clipQuadFT4(POLY_FT4 *p) {
     s32 d;
     s32 n;
@@ -475,12 +471,9 @@ void addScore(s32 delta) {
     }
 }
 
-extern Color4 D_800B645C;
-extern Color4 D_800B6460;
-
 void scoreTask(void) {
-    Color4 top = D_800B645C;
-    Color4 bottom = D_800B6460;
+    Color4 top = {{255, 255, 255, 0}};
+    Color4 bottom = {{0, 0, 200, 0}};
     s32 d;
 
     drawPaddedNumber(gScreenWidth >> 1, 0x1C, gScore, 3000, 800, top.c, bottom.c, 10);

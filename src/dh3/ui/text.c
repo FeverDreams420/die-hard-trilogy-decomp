@@ -12,8 +12,6 @@ s16 randRange(s32);
 extern s16 drawText(s32 x, s32 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
 void *getPackEntry(void *data, s16 i);
 
-INCLUDE_RODATA("asm/dh3/nonmatchings/ui/text", D_8008702C);
-
 INCLUDE_DATA("asm/dh3/nonmatchings/ui/text", gTitleClutRows);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/ui/text", gMaskUp);
@@ -37,16 +35,6 @@ INCLUDE_DATA("asm/dh3/nonmatchings/ui/text", gFont);
 INCLUDE_DATA("asm/dh3/nonmatchings/ui/text", gAsinTable);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/ui/text", gLogoMesh);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/ui/text", D_800B5A48);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/ui/text", D_800B5A50);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/ui/text", D_800B5A58);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/ui/text", D_800B5A60);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/ui/text", D_800B5A68);
 
 extern SVECTOR gLogoCameraPos;
 
@@ -137,22 +125,16 @@ void logoFlyTask(void) {
     }
 }
 
-extern SVECTOR D_800B5A48;
-extern SVECTOR D_800B5A50;
-extern SVECTOR D_800B5A58;
-extern SVECTOR D_800B5A60;
-extern CVECTOR D_800B5A68;
-
 void updateLogoCamera(void);
 
 void logoFadeTask(void) {
     Logo *d = (Logo *)gCurTask->vals;
-    SVECTOR a = D_800B5A48;
-    SVECTOR v = D_800B5A50;
-    SVECTOR base = D_800B5A58;
+    SVECTOR a = {0, 100, 0};
+    SVECTOR v = {0, 0, -1600};
+    SVECTOR base = {0, 160, 0};
     LogoLetter arg;
     SVECTOR unused;
-    SVECTOR e = D_800B5A60;
+    SVECTOR e = {-700, 0, 0};
 
     gCameraRot.vz = 0;
     gCameraRot.vy = d->camYaw;
@@ -176,13 +158,13 @@ void logoFadeTask(void) {
 
 void logoTask(void) {
     Logo *d = (Logo *)gCurTask->vals;
-    SVECTOR a = D_800B5A48;
-    SVECTOR v = D_800B5A50;
-    SVECTOR base = D_800B5A58;
+    SVECTOR a = {0, 100, 0};
+    SVECTOR v = {0, 0, -1600};
+    SVECTOR base = {0, 160, 0};
     LogoLetter arg;
     SVECTOR unused;
-    SVECTOR e = D_800B5A60;
-    CVECTOR col = D_800B5A68;
+    SVECTOR e = {-700, 0, 0};
+    CVECTOR col = {255, 255, 255, 0};
     s16 t;
 
     gCameraRot.vz = 0;
@@ -612,13 +594,11 @@ typedef struct {
     BlackFace face[1];
 } BlackModel;
 
-extern VECTOR D_8008702C;
-
 s32 drawBlackMesh(u8 *data, LogoLetter *arg) {
     BlackModel *m = (BlackModel *)data;
     SVECTOR unused;
     SVECTOR rot = gTextRot;
-    VECTOR scale = D_8008702C;
+    VECTOR scale = {32000, 32000, 32000};
     BlackFace *f;
     s16 n;
 

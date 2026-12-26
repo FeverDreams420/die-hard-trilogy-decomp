@@ -36,11 +36,7 @@ void blankDisplay(s32);
 
 INCLUDE_RODATA("asm/dh3/nonmatchings/dh3", D_80086BD4);
 
-INCLUDE_RODATA("asm/dh3/nonmatchings/dh3", D_80086BD8);
-
 INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B54E4);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B54E8);
 
 extern s16 D_800B5D84;
 extern s16 gFrameIndex;
@@ -501,12 +497,11 @@ extern SVECTOR gCameraRot;
 extern s16 D_800B56A0;
 extern s16 D_800B6354;
 extern s32 gFrameCount;
-extern SVECTOR D_800B54E8;
 extern SVECTOR gZeroVec;
 extern SVECTOR gMapViewPos;
 void updateMapView(void) {
     s16 x, y, z;
-    SVECTOR v = D_800B54E8;
+    SVECTOR v = {0, 0, -6144};
 
     gCurTask->r = (gFrameCount & 3) * 0x40;
     gTempPos.vx = 0;
@@ -529,7 +524,6 @@ void updateMapView(void) {
     SetTransMatrix(&gViewMatrix);
 }
 
-extern SVECTOR D_800B54E8;
 extern s16 D_800B56A0;
 extern SVECTOR gTempPos;
 extern SVECTOR gCameraRot;
@@ -547,7 +541,7 @@ extern void SetRotMatrix(MATRIX *m);
 extern void SetTransMatrix(MATRIX *m);
 
 void updateMapViewTopDown(void) {
-    SVECTOR v = D_800B54E8;
+    SVECTOR v = {0, 0, -6144};
     s16 x;
     s16 y;
     s16 z;
@@ -588,7 +582,6 @@ typedef struct {
     u8 used;
 } MapBlockCells;
 
-extern SVECTOR D_800B54E8;
 extern s16 D_800B56A0;
 extern MapFaceUv *(*gDrawFuncsFaded[])();
 extern MapFaceUv *(*gDrawFuncs[])();
@@ -879,7 +872,7 @@ SVECTOR gChaseCamOffset = { 0, 320, -800, 0 };
 INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5504);
 
 void drawMapTopDown(void) {
-    SVECTOR v = D_800B54E8;
+    SVECTOR v = {0, 0, -6144};
     u16 cellX;
     u16 cellZ;
     s16 ox;
@@ -1180,11 +1173,9 @@ void drawFarBlock(s16 idx, s32 draw, VECTOR *pos) {
     }
 }
 
-extern VECTOR D_80086BD8;
-
 s32 drawFlatMesh(FlatPrim *p, VECTOR *pos, SVECTOR *ang) {
     s16 sxy[2];
-    VECTOR scale = D_80086BD8;
+    VECTOR scale = {5000, 5000, 5000};
     MATRIX m;
     SVECTOR rot;
 
@@ -2050,17 +2041,14 @@ void walkersTask(void) {
     }
 }
 
-extern SVECTOR D_800B5548;
-extern SVECTOR D_800B5550;
-
 void walkersTask(void);
 
 void walkersInitTask(void) {
     WalkersCutscene *p = (WalkersCutscene *)gCurTask->vals;
     Car *q = (Car *)gTaskPtrs1[3]->vals;
     Camera *r = (Camera *)gTaskPtrs1[0]->vals;
-    SVECTOR a = D_800B5548;
-    SVECTOR b = D_800B5550;
+    SVECTOR a = {200, 0, 0};
+    SVECTOR b = {-200, 0, 0};
     s16 i;
 
     p->v80.vx = q->pos.vx;
@@ -2117,92 +2105,9 @@ void walkersInitTask(void) {
     gCurTask->func = walkersTask;
 }
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5548);
+INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5558);
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5550);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5568);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5570);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5578);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5580);
-
-SVECTOR gSlopeAccel = {0, 0, 0, 0};
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5590);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gTextN);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gTextBonuses);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B55AC);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B55B4);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B55BC);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B55C4);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B55C8);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B55CC);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B55D4);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B55DC);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5604);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5608);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5610);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5618);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5620);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5628);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5630);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gTextBonus);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5640);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5648);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gTextTime);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5658);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5660);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5668);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5670);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5674);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B567C);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gTextNewCar);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gTextLoading);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gTrafficLightA);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B56A0);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gLastFrameCount);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gFlipCount);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B56B0);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gTrafficDelay);
-
+extern SVECTOR gSlopeAccel;
 s16 getPressedButtons(void) {
     return *(volatile s32 *)gPadPressedMapped;
 }
@@ -2495,75 +2400,6 @@ void flipFrame(void) {
     }
 }
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B56BC);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B56C0);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B56C8);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gColorWhite);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gColorGreen);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gColorRed);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B56DC);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B56E0);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gColorDarkRed);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B56E8);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gColorBlue);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B56F0);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gColorPeach);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gColorBlack);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B56FC);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5704);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5708);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B570C);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gUprightUp);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gUprightSide);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5718);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gDebrisVel);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gLoadingScreen);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gNextDrawSteps);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gShadowTex);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5734);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gEngineRev);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gLastSpeed);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gEngineKind);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B574C);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5754);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B575C);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gGearSounds);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B576C);
-
-extern RECT D_800B5568;
 extern s16 gBlastFrames;
 extern s16 gBlastRadius;
 extern u16 gMaskL1;
@@ -2581,7 +2417,7 @@ void wipeInitTask(void);
 void startLevel(void);
 
 void gameTask(void) {
-    RECT r = D_800B5568;
+    RECT r = {0, 0, 1024, 0};
 
     if (gBlastFrames != 0 && --gBlastFrames == 0) {
         gBlastRadius = 0;
@@ -2744,7 +2580,6 @@ void startQuit(void) {
     gCurTask->func = quitTask;
 }
 
-extern RECT D_800B5570;
 extern char gTextLoading[];
 
 extern void stopMovie(void);
@@ -2753,7 +2588,7 @@ extern char *getText(char *);
 extern s16 drawText(s32 x, s32 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
 
 void quitTask(void) {
-    RECT r = D_800B5570;
+    RECT r = {640, 0, 320, 256};
 
     tickDispDelay();
     setScreenWidth(0x140);
@@ -2780,10 +2615,8 @@ void quitTask(void) {
     }
 }
 
-extern RECT D_800B5578;
-
 void waitLogoTask(void) {
-    RECT rect = D_800B5578;
+    RECT rect = {0, 0, 640, 256};
     s16 i;
 
     if (gLogoState == 2) {
@@ -2800,6 +2633,79 @@ void waitLogoTask(void) {
         gCurTask->func = titleTask;
     }
 }
+
+INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5580);
+SVECTOR gSlopeAccel = {0, 0, 0, 0};
+INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5590);
+INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gTextN);
+INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gTextBonuses);
+INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B55AC);
+INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B55B4);
+INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B55BC);
+INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B55C4);
+INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B55C8);
+INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B55CC);
+INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B55D4);
+INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B55DC);
+INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5604);
+INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5608);
+INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5610);
+INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5618);
+INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5620);
+INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5628);
+INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5630);
+INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gTextBonus);
+INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5640);
+INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5648);
+INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gTextTime);
+INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5658);
+INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5660);
+INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5668);
+INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5670);
+INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5674);
+INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B567C);
+INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gTextNewCar);
+INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gTextLoading);
+INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gTrafficLightA);
+INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B56A0);
+INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gLastFrameCount);
+INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gFlipCount);
+INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B56B0);
+INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gTrafficDelay);
+INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B56BC);
+INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B56C0);
+INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B56C8);
+INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gColorWhite);
+INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gColorGreen);
+INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gColorRed);
+INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B56DC);
+INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B56E0);
+INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gColorDarkRed);
+INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B56E8);
+INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gColorBlue);
+INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B56F0);
+INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gColorPeach);
+INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gColorBlack);
+INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B56FC);
+INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5704);
+INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5708);
+INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B570C);
+INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gUprightUp);
+INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gUprightSide);
+INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5718);
+INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gDebrisVel);
+INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gLoadingScreen);
+INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gNextDrawSteps);
+INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gShadowTex);
+INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5734);
+INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gEngineRev);
+INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gLastSpeed);
+INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gEngineKind);
+INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B574C);
+INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B5754);
+INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B575C);
+INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", gGearSounds);
+INCLUDE_SDATA("asm/dh3/nonmatchings/dh3", D_800B576C);
 
 void waitLogoTask(void);
 
@@ -3429,8 +3335,6 @@ void saveCarCorners(Car *p) {
     p->prevPosFx.vy = p->posFx.vy;
     p->prevPosFx.vz = p->posFx.vz;
 }
-
-extern SVECTOR gSlopeAccel;
 
 void slideOnSlope(Car *p) {
     s16 d;

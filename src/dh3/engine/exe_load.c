@@ -6,22 +6,6 @@
 #include "task.h"
 #include "dh3/engine/exe_load.h"
 
-INCLUDE_RODATA("asm/dh3/nonmatchings/engine/exe_load", D_8008703C);
-
-INCLUDE_RODATA("asm/dh3/nonmatchings/engine/exe_load", D_80087048);
-
-INCLUDE_RODATA("asm/dh3/nonmatchings/engine/exe_load", D_80087054);
-
-INCLUDE_RODATA("asm/dh3/nonmatchings/engine/exe_load", D_8008706C);
-
-INCLUDE_RODATA("asm/dh3/nonmatchings/engine/exe_load", D_80087088);
-
-INCLUDE_RODATA("asm/dh3/nonmatchings/engine/exe_load", D_800870A0);
-
-INCLUDE_RODATA("asm/dh3/nonmatchings/engine/exe_load", D_800870C0);
-
-INCLUDE_RODATA("asm/dh3/nonmatchings/engine/exe_load", D_800870CC);
-
 INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", gButtonMaps);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_8009DE74);
@@ -392,106 +376,6 @@ INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_800B4CD8);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_800B54D8);
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", D_800B5A94);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", D_800B5A9C);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gPadSlot);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gPadIntRP);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", D_800B5AB8);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", D_800B5ABC);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", D_800B5AC0);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gPadEnabled);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gPadUnusedReset);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gPadUnusedInit);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gPadRecvBuf);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", D_800B5AD8);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gPadSendBuf);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", D_800B5AE0);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gPadRecvSize);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", D_800B5AE8);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gPadSendSize);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", D_800B5AF0);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gGunLines);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gGunDots);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gGunLineBase);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gGunBuf);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", D_800B5B70);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gGunCount);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", D_800B5B78);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gGunSelected);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gGunSend0);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gGunMachine);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gGunDotSamples);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gGunLineSamples);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gGunSampleCount);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gGunMode);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", D_800B5C74);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gGunMaxSamples);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gCardEventEnd);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gCardEventError);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gCardEventTimeout);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gCardEventNew);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gCardHwEventEnd);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gCardHwEventError);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gCardHwEventTimeout);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gCardHwEventNew);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", D_800B5CC0);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gScore);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gLoadProgressShown);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gHeliModel);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gSafetyLeft);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gPadClearVblank);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gMovieImageSum);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gGteP);
-
 extern u16 gButtonMaps[];
 
 u16 remapButtons(u16 bits, s16 idx) {
@@ -507,18 +391,15 @@ u16 remapButtons(u16 bits, s16 idx) {
     return r;
 }
 
-extern char D_8008703C[];
 extern u8 gCdResult[];
 
 void resetCdDrive(void) {
-    printf(D_8008703C);
+    printf("Safe Init\n");
     CdSync(0, gCdResult);
     CdControl(0xA, 0, gCdResult);
     CdSync(0, gCdResult);
     CdInit();
 }
-
-extern char D_80087048[];
 
 s32 waitCdRead(void) {
     s16 frames;
@@ -537,7 +418,7 @@ retry:
     if (++frames < 601) {
         goto retry;
     }
-    printf(D_80087048);
+    printf("Time Out\n");
     return 0;
 }
 
@@ -566,11 +447,6 @@ typedef struct {
 extern XF_HDR gNextExeHeader;
 
 extern int CdControlB(unsigned char com, unsigned char *param, unsigned char *result);
-extern char D_80087054[];
-extern char D_8008706C[];
-extern char D_80087088[];
-extern char D_800870A0[];
-extern char D_800B5A94[];
 
 typedef struct {
     u8 data[sizeof(XF_HDR)];
@@ -580,7 +456,7 @@ int loadNextExe(void) {
     CdlFILE file = *(CdlFILE *)0x80012804;
     u32 *p;
 
-    printf(D_80087054, file.pos.minute, file.pos.second, file.pos.track, file.pos.sector);
+    printf("File at %d,%d,%d,%d\n", file.pos.minute, file.pos.second, file.pos.track, file.pos.sector);
     if (CdControlB(2, (u8 *)&file.pos, 0) == 0) {
         return 0;
     }
@@ -595,24 +471,74 @@ int loadNextExe(void) {
     if (gNextExeHeader.exec.t_addr != 0x80013000) {
         return 0;
     }
-    printf(D_8008706C, gNextExeHeader.exec.t_addr, gNextExeHeader.exec.s_addr);
+    printf("T addr: %x, clear to %x.\n", gNextExeHeader.exec.t_addr, gNextExeHeader.exec.s_addr);
     for (p = (u32 *)gNextExeHeader.exec.t_addr; p < (u32 *)gNextExeHeader.exec.s_addr; p++) {
         *p = 0;
     }
-    printf(D_80087088);
+    printf("Reloading whole file.\n");
     if (CdControlB(2, (u8 *)&file.pos, 0) == 0) {
         return 0;
     }
-    printf(D_800870A0);
+    printf("About to read whole file ... \n");
     if (CdRead((gNextExeHeader.exec.t_size + 0x7FF) >> 11, (u32 *)gNextExeHeader.exec.t_addr, 0x80) == 0) {
         return 0;
     }
     if ((s16)waitCdRead() == 0) {
         return 0;
     }
-    printf(D_800B5A94);
+    printf("Loaded\n");
     return 1;
 }
+
+INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", D_800B5A9C);
+INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gPadSlot);
+INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gPadIntRP);
+INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", D_800B5AB8);
+INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", D_800B5ABC);
+INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", D_800B5AC0);
+INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gPadEnabled);
+INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gPadUnusedReset);
+INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gPadUnusedInit);
+INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gPadRecvBuf);
+INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", D_800B5AD8);
+INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gPadSendBuf);
+INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", D_800B5AE0);
+INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gPadRecvSize);
+INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", D_800B5AE8);
+INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gPadSendSize);
+INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", D_800B5AF0);
+INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gGunLines);
+INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gGunDots);
+INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gGunLineBase);
+INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gGunBuf);
+INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", D_800B5B70);
+INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gGunCount);
+INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", D_800B5B78);
+INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gGunSelected);
+INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gGunSend0);
+INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gGunMachine);
+INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gGunDotSamples);
+INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gGunLineSamples);
+INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gGunSampleCount);
+INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gGunMode);
+INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", D_800B5C74);
+INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gGunMaxSamples);
+INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gCardEventEnd);
+INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gCardEventError);
+INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gCardEventTimeout);
+INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gCardEventNew);
+INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gCardHwEventEnd);
+INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gCardHwEventError);
+INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gCardHwEventTimeout);
+INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gCardHwEventNew);
+INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", D_800B5CC0);
+INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gScore);
+INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gLoadProgressShown);
+INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gHeliModel);
+INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gSafetyLeft);
+INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gPadClearVblank);
+INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gMovieImageSum);
+INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gGteP);
 
 void resetCd(void) {
     u8 result[8];
@@ -622,8 +548,6 @@ void resetCd(void) {
     CdSync(0, result);
 }
 
-extern char D_800870C0[];
-extern char D_800870CC[];
 extern int loadNextExe(void);
 extern long Exec(EXEC *exec, long argc, char **argv);
 
@@ -636,7 +560,7 @@ void runNextExe(s16 next) {
     CdInit();
     while (1) {
         if (loadNextExe()) {
-            printf(D_800870C0);
+            printf("Executing\n");
             VSyncCallback(0);
             for (i = 59; i != -1; i--) {
                 VSync(0);
@@ -650,7 +574,7 @@ void runNextExe(s16 next) {
             *index = next;
             EnterCriticalSection();
             Exec(&gNextExeHeader.exec, 0, 0);
-            printf(D_800870CC);
+            printf("Back again\n");
         }
         CdReset(0);
     }

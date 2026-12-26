@@ -24,10 +24,6 @@ void setAnim();
 s16 drawCharacter(VECTOR *v, SVECTOR *rot, int a, int b, void *obj);
 void playLevelMusic(void);
 
-INCLUDE_RODATA("asm/dh3/nonmatchings/ui/high_score", D_80086EDC);
-
-INCLUDE_RODATA("asm/dh3/nonmatchings/ui/high_score", D_80086EEC);
-
 int getAnimEnd(short i) {
     return *gAnims[i].p - 1;
 }
@@ -204,11 +200,6 @@ extern SVECTOR gModelRot;
 extern VECTOR D_80093960;
 extern u8 D_800B5918[];
 extern u8 D_800B591C[];
-extern LetterColor D_800B5908;
-extern LetterColor D_800B590C;
-extern LetterColor D_800B5910;
-extern LetterColor D_800B5914;
-extern VECTOR D_80086EDC;
 extern LetterTri D_80086EEC;
 extern s32 gFont[];
 
@@ -224,12 +215,12 @@ void drawHeldLetter(pos, arg1, arg2, arg3, arg4)
     VECTOR a;
     VECTOR b;
     VECTOR c;
-    VECTOR scale = D_80086EDC;
+    VECTOR scale = {2096, 2048, 2096};
     u8 grad[8][4];
-    LetterColor c1 = D_800B5908;
-    LetterColor c2 = D_800B590C;
-    LetterColor c3 = D_800B5910;
-    LetterColor c4 = D_800B5914;
+    LetterColor c1 = {{255, 120, 0, 0}};
+    LetterColor c2 = {{255, 255, 255, 0}};
+    LetterColor c3 = {{80, 10, 0, 0}};
+    LetterColor c4 = {{127, 0, 0, 0}};
     LetterTri tri = D_80086EEC;
     LetterMesh *mesh;
     LetterFace *f;
@@ -321,13 +312,7 @@ void drawHeldLetter(pos, arg1, arg2, arg3, arg4)
     }
 }
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/ui/high_score", D_800B5908);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/ui/high_score", D_800B590C);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/ui/high_score", D_800B5910);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/ui/high_score", D_800B5914);
+INCLUDE_RODATA("asm/dh3/nonmatchings/ui/high_score", D_80086EEC);
 
 INCLUDE_SDATA("asm/dh3/nonmatchings/ui/high_score", D_800B5918);
 
@@ -611,8 +596,6 @@ typedef struct {
     s16 timer;
 } NameEntryDraw;
 
-extern SVECTOR D_800B5940;
-extern char D_800B5948[];
 extern char gTextYippieKiYay[];
 extern char gTextChooseYourVillains[];
 extern s16 gPadTypes;
@@ -627,7 +610,7 @@ s16 insertScore(ScoreTable *t, u32 score, char *name);
 void nameEntryTask(void) {
     SVECTOR rot;
     SVECTOR rot2;
-    SVECTOR pos = D_800B5940;
+    SVECTOR pos = {0, 0, 800};
     VECTOR v;
     VECTOR selPos;
     s16 selAngle;
@@ -674,7 +657,7 @@ void nameEntryTask(void) {
                 d->name[d->length] = '\0';
                 insertScore((ScoreTable *)&gSaveData->maps[gSaveData->currentPlayer][0x1C0], d->score, d->name);
             } else {
-                insertScore((ScoreTable *)&gSaveData->maps[gSaveData->currentPlayer][0x1C0], d->score, D_800B5948);
+                insertScore((ScoreTable *)&gSaveData->maps[gSaveData->currentPlayer][0x1C0], d->score, "M[CLANE");
             }
         }
     }
@@ -826,10 +809,6 @@ void nameEntryTask(void) {
         }
     }
 }
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/ui/high_score", D_800B5940);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/ui/high_score", D_800B5948);
 
 typedef struct {
     s16 dist;

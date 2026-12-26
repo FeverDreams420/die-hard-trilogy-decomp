@@ -31,12 +31,6 @@ void deathStarTask();
 void threatTask(void);
 void exitGame(s32 arg0, s32 arg1);
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/ui/menu", D_800B676C);
-
-INCLUDE_SDATA("asm/dh2/nonmatchings/ui/menu", D_800B6770);
-
-INCLUDE_SDATA("asm/dh2/nonmatchings/ui/menu", D_800B6774);
-
 extern s16 gMenuPad;
 
 void func_8006C298(void) {
@@ -319,9 +313,6 @@ typedef struct {
     } items[5];
 } MenuPageLayout;
 
-extern Color4 D_800B676C;
-extern Color4 D_800B6770;
-extern Color4 D_800B6774;
 extern s16 gTextOt;
 extern s16 gTextLeftAlign;
 extern u8 gColorBlack[];
@@ -336,9 +327,9 @@ s32 drawMenu(t, shadow)
     MenuPageLayout *page = (MenuPageLayout *)t->page;
     s16 y = page->y;
     s16 x = page->x;
-    Color4 a = D_800B676C;
-    Color4 b = D_800B6770;
-    Color4 c = D_800B6774;
+    Color4 a = {{255, 192, 128, 0}};
+    Color4 b = {{64, 32, 32, 0}};
+    Color4 c = {{128, 0, 0, 0}};
     Color4 l0;
     Color4 l1;
     s16 i;
@@ -445,6 +436,8 @@ s32 drawMenu(t, shadow)
     }
     return y;
 }
+
+INCLUDE_SDATA("asm/dh2/nonmatchings/ui/menu", D_800B6778);
 
 typedef struct {
     s16 buf;
@@ -644,9 +637,6 @@ s16 readMenuPad(void) {
     return 1;
 }
 
-extern Color4 D_800B676C;
-extern Color4 D_800B6770;
-extern Color4 D_800B6774;
 extern MenuPage D_80097540;
 extern MenuPage gCrosshairMenu;
 extern MenuPage gVolumeMenu;
@@ -662,9 +652,9 @@ void flipMenuFrame(void);
 
 void pauseTask(void) {
     MenuState *d = (MenuState *)gCurTask->vals;
-    Color4 c0 = D_800B676C;
-    Color4 c1 = D_800B6774;
-    Color4 c2 = D_800B6770;
+    Color4 c0 = {{255, 192, 128, 0}};
+    Color4 c1 = {{128, 0, 0, 0}};
+    Color4 c2 = {{64, 32, 32, 0}};
     u8 unused[8];
     s16 i;
     s16 y;

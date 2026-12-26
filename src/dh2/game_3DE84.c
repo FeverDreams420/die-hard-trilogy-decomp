@@ -535,14 +535,6 @@ void loadPcLevel(s32 n) {
 
 INCLUDE_RODATA("asm/dh2/nonmatchings/game_3DE84", D_800881B0);
 
-INCLUDE_RODATA("asm/dh2/nonmatchings/game_3DE84", D_800881C8);
-
-INCLUDE_RODATA("asm/dh2/nonmatchings/game_3DE84", D_800881D4);
-
-INCLUDE_RODATA("asm/dh2/nonmatchings/game_3DE84", D_800881E0);
-
-INCLUDE_RODATA("asm/dh2/nonmatchings/game_3DE84", D_800881EC);
-
 typedef struct {
     SVECTOR unk0;
     u8 pad8[8];
@@ -857,12 +849,8 @@ void drawDirectionArrow(s16 *pt, s16 angle) {
     gNextPrim = p;
 }
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/game_3DE84", D_800B6490);
-
-extern SVECTOR D_800B6490;
-
 void drawCrossMarker(s16 *pos, u8 c) {
-    SVECTOR unused = D_800B6490;
+    SVECTOR unused = {0, 0, -8};
     LINE_F2 *l = gNextPrim;
 
     l->x0 = pos[0] - 4;
@@ -888,7 +876,7 @@ void drawCrossMarker(s16 *pos, u8 c) {
 }
 
 void drawPlusMarker(s16 *pos) {
-    SVECTOR unused = D_800B6490;
+    SVECTOR unused = {0, 0, -8};
     LINE_F2 *l = gNextPrim;
 
     l->x0 = pos[0] - 5;
@@ -1072,22 +1060,18 @@ void drawEditMenuArrow(void) {
 
 extern int FntPrint();
 
-extern char D_800881C8[];
-extern char D_800881D4[];
-extern char D_800881E0[];
-extern char D_800881EC[];
 extern char gLevelNames[][16];
 
 void drawEditMenu(void) {
     RouteEditor *d = (RouteEditor *)gTaskPtrs[4]->vals;
 
     FntPrint("FREE\n");
-    FntPrint(D_800881C8, gEditPath);
-    FntPrint(D_800881D4, d->route);
-    FntPrint(D_800881E0, gLevelNames[gEditLevel]);
+    FntPrint("PATH %d\n", gEditPath);
+    FntPrint("NME  %d\n", d->route);
+    FntPrint("LOAD %s\n", gLevelNames[gEditLevel]);
     FntPrint("CARD \n");
     FntPrint("GROUP\n");
-    FntPrint(D_800881EC, gEditStep);
+    FntPrint("SPEED %d\n", gEditStep);
 }
 
 void updateEditMenu(void) {
@@ -1224,10 +1208,6 @@ void updateEditMode(void) {
         }
     }
 }
-
-INCLUDE_RODATA("asm/dh2/nonmatchings/game_3DE84", D_80088270);
-
-INCLUDE_RODATA("asm/dh2/nonmatchings/game_3DE84", D_8008827C);
 
 void addEditSpawn(void) {
     RouteEditor *c = (RouteEditor *)gTaskPtrs[4]->vals;
@@ -1367,12 +1347,6 @@ void drawEditCursor(void) {
     }
 }
 
-extern SVECTOR D_800B64B0;
-extern SVECTOR D_800B64B8;
-extern SVECTOR D_800B64C0;
-extern SVECTOR D_800B64C8;
-extern char D_80088270[];
-extern char D_8008827C[];
 extern u16 gMaskCircle;
 extern u16 gMaskSquare;
 extern u16 gMaskR1;
@@ -1386,10 +1360,10 @@ s16 scaleByFrameStep(s32 n);
 void moveEditCursor(void) {
     EditCursor *p = (EditCursor *)gCurTask->vals;
     RouteEditor *hud = (RouteEditor *)gTaskPtrs[4]->vals;
-    SVECTOR a = D_800B64B0;
-    SVECTOR b = D_800B64B8;
-    SVECTOR c = D_800B64C0;
-    SVECTOR d = D_800B64C8;
+    SVECTOR a = {0, 0, 64};
+    SVECTOR b = {0, 0, -64};
+    SVECTOR c = {64, 0, 0};
+    SVECTOR d = {-64, 0, 0};
 
     if (gMaskSquare & *(volatile s32 *)&gPadHeld) {
         return;
@@ -1406,7 +1380,7 @@ void moveEditCursor(void) {
     if (p->freeCam == 0) {
         if ((gMaskCross & gPad2Held) && (gMaskCross & *(volatile s32 *)&gPadHeld)) {
             if (gFrameCount & 8) {
-                drawText(0x100, 0x78, D_80088270, 2000, 800, gColorRed, gColorRed);
+                drawText(0x100, 0x78, "MOVE ALL", 2000, 800, gColorRed, gColorRed);
             }
             if (gMaskUp & gPadPressed[0]) {
                 moveLevel(0, 0, gEditStep);
@@ -1441,7 +1415,7 @@ void moveEditCursor(void) {
     } else {
         if ((gMaskCross & gPad2Held) && (gMaskCross & *(volatile s32 *)&gPadHeld)) {
             if (gFrameCount & 8) {
-                drawText(0x100, 0x78, D_8008827C, 2000, 800, gColorRed, gColorRed);
+                drawText(0x100, 0x78, "MOVE UP DOWN", 2000, 800, gColorRed, gColorRed);
             }
             if (gMaskRight & gPadPressed[0]) {
                 scaleLevel();
@@ -1492,14 +1466,6 @@ void moveEditCursor(void) {
         p->rot.vx -= scaleByFrameStep(16);
     }
 }
-
-INCLUDE_SDATA("asm/dh2/nonmatchings/game_3DE84", D_800B64B0);
-
-INCLUDE_SDATA("asm/dh2/nonmatchings/game_3DE84", D_800B64B8);
-
-INCLUDE_SDATA("asm/dh2/nonmatchings/game_3DE84", D_800B64C0);
-
-INCLUDE_SDATA("asm/dh2/nonmatchings/game_3DE84", D_800B64C8);
 
 void storeEditCursor(void) {
     EditCursor *src = (EditCursor *)gCurTask->vals;
@@ -1845,8 +1811,6 @@ typedef struct {
 } OpMenu;
 
 extern OpPage gOpPages[];
-extern char D_800B64D0[];
-extern char D_800B64D8[];
 extern s16 gOpMenuLength;
 
 void printOpMenu(void) {
@@ -1854,16 +1818,12 @@ void printOpMenu(void) {
     s16 i;
 
     v = (OpMenu *)gCurTask->vals;
-    FntPrint(gDebugFont2, D_800B64D0, gOpPages[v->unkE].name);
+    FntPrint(gDebugFont2, "%s\n\n", gOpPages[v->unkE].name);
     for (i = 0; gOpPages[v->unkE].lines[i][0] != 0; i++) {
-        FntPrint(gDebugFont2, D_800B64D8, gOpPages[v->unkE].lines[i]);
+        FntPrint(gDebugFont2, "%s\n", gOpPages[v->unkE].lines[i]);
     }
     gOpMenuLength = i - 2;
 }
-
-INCLUDE_SDATA("asm/dh2/nonmatchings/game_3DE84", D_800B64D0);
-
-INCLUDE_SDATA("asm/dh2/nonmatchings/game_3DE84", D_800B64D8);
 
 typedef struct {
     u8 pad0[0x80];
@@ -2181,7 +2141,7 @@ void printCardMenu(void) {
     name[4] = p->levelPart + '1';
     name[5] = '\0';
     FntPrint(gDebugFont2, "CARD \n\n");
-    FntPrint(gDebugFont2, D_800881E0, gCardFiles[p->file]);
+    FntPrint(gDebugFont2, "LOAD %s\n", gCardFiles[p->file]);
     FntPrint(gDebugFont2, "SAVE %s\n", name);
     if (p->verifyState == 0) {
         FntPrint(gDebugFont2, "VERIFY %s\n", name);
@@ -2204,7 +2164,7 @@ void printGroupMenu(void) {
     name[5] = p->levelPart + 'A';
     name[6] = '\0';
     FntPrint(gDebugFont2, "GROUPS\n\n");
-    FntPrint(gDebugFont2, D_800881E0, gCardFiles[p->file]);
+    FntPrint(gDebugFont2, "LOAD %s\n", gCardFiles[p->file]);
     FntPrint(gDebugFont2, "SAVE %s\n", name);
     if (p->verifyState == 0) {
         FntPrint(gDebugFont2, "VRFY %s\n", name);
@@ -2237,7 +2197,7 @@ void printCardFiles(void) {
 
     FntPrint(gDebugFont, D_8008839C);
     for (i = 0; gCardFiles[i][0] != 0; i++) {
-        FntPrint(gDebugFont, D_800B64D8, gCardFiles[i]);
+        FntPrint(gDebugFont, "%s\n", gCardFiles[i]);
     }
 }
 

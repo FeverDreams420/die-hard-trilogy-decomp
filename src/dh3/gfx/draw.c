@@ -3324,14 +3324,16 @@ typedef struct {
     u32 code[2];
 } SplitFace;
 
-extern SplitQuadOrder D_800B57A4;
 extern RECT D_800B5794;
 extern RECT D_800B579C;
+
+INCLUDE_SDATA("asm/dh3/nonmatchings/gfx/draw", D_800B5794);
+INCLUDE_SDATA("asm/dh3/nonmatchings/gfx/draw", D_800B579C);
 
 void drawSplitQuadSemiFront(MapFaceUv *f) {
     PackedFT4 *prim;
     PackedFT4 *base = gNextRawFT4;
-    SplitQuadOrder unused = D_800B57A4;
+    SplitQuadOrder unused = {128, 128, 128, 0};
     VECTOR v0;
     VECTOR v1;
     VECTOR v2;
@@ -3450,12 +3452,6 @@ void drawSplitQuadSemiFront(MapFaceUv *f) {
     }
     gNextPrim = f4;
 }
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/gfx/draw", D_800B5794);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/gfx/draw", D_800B579C);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/gfx/draw", D_800B57A4);
 
 INCLUDE_SDATA("asm/dh3/nonmatchings/gfx/draw", gTileQuadTex);
 

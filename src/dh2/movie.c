@@ -12,8 +12,6 @@
 
 INCLUDE_DATA("asm/dh2/nonmatchings/movie", D_800A1DEC);
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/movie", D_800B67E8);
-
 typedef struct {
     RECT rect[2];
     s16 file;
@@ -306,7 +304,6 @@ extern u32 *gMovieImageSum;
 extern s16 D_800B7128;
 extern s16 gMoviePlaying;
 extern s16 gMovieFramesLeft;
-extern RECT D_800B67E8;
 extern MovieSource D_800A1DEC[];
 extern u32 *sumWords(u32 *a, s32 b);
 extern struct Task *createTask(void (*fn)(), s16 flags, s16 size);
@@ -315,7 +312,7 @@ void stopMovie(void);
 void movieTask(void);
 
 void playMovie(s16 id, u32 *image) {
-    RECT rect = D_800B67E8;
+    RECT rect = {640, 0, 320, 256};
     u8 unused[0x20];
     MovieState *movie;
     s16 i;
@@ -393,7 +390,6 @@ void stopMovie(void) {
 }
 
 extern s16 gMovieFramesLeft;
-extern RECT D_800B67E8;
 extern s32 decodeMovieFrame(MovieState *dec);
 extern void waitMovieFrame(void);
 
@@ -401,7 +397,7 @@ extern s16 gMoviePlaying;
 
 void movieTask(void) {
     MovieState *movie = (MovieState *)gCurTask->vals;
-    RECT rect = D_800B67E8;
+    RECT rect = {640, 0, 320, 256};
     u8 param[8];
     s16 ok;
 

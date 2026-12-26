@@ -580,8 +580,6 @@ typedef struct {
     s16 unk2F6;
 } NameEntryDraw;
 
-extern SVECTOR D_800B6750;
-extern char D_800B6758[];
 extern char gTextUseSecondControllerToEnter[];
 extern char gTextYippieKiYay[];
 extern char gTextChooseYourVillains[];
@@ -596,7 +594,7 @@ s16 insertScore(ScoreTable *t, u32 score, char *name);
 
 void nameEntryTask(void) {
     SVECTOR rot;
-    SVECTOR pos = D_800B6750;
+    SVECTOR pos = {0, 0, 1280};
     SVECTOR v;
     SVECTOR selPos;
     s16 selAngle;
@@ -659,7 +657,7 @@ void nameEntryTask(void) {
                 d->name[d->length] = '\0';
                 insertScore(table, d->score, d->name);
             } else {
-                insertScore(table, d->score, D_800B6758);
+                insertScore(table, d->score, "M[CLANE");
             }
         }
     }
@@ -804,10 +802,6 @@ void nameEntryTask(void) {
         }
     }
 }
-
-INCLUDE_SDATA("asm/dh2/nonmatchings/ui/high_score", D_800B6750);
-
-INCLUDE_SDATA("asm/dh2/nonmatchings/ui/high_score", D_800B6758);
 
 typedef struct {
     s16 dist;
@@ -1082,7 +1076,6 @@ typedef struct {
     s16 timeout;
 } HighScores;
 
-extern RECT D_800B6760;
 extern char gTextHardestScores[];
 extern volatile s32 gPadMapped[];
 extern s32 gPad2Mapped;
@@ -1091,7 +1084,7 @@ extern void createScoreWalker(void);
 
 void highScoreTask(void) {
     HighScores *d = (HighScores *)gCurTask->vals;
-    RECT unused = D_800B6760;
+    RECT unused = {0, 0, 3000, 0};
     ScoreTable *t = (ScoreTable *)&gSaveData->maps[gSaveData->currentPlayer][0xF0];
     s16 y;
     s32 dy;
@@ -1166,8 +1159,6 @@ void highScoreTask(void) {
     drawSkipHelp();
     gDebugStep = 13;
 }
-
-INCLUDE_SDATA("asm/dh2/nonmatchings/ui/high_score", D_800B6760);
 
 typedef struct {
     s16 anim;

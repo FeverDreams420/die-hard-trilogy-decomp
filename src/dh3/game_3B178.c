@@ -1122,12 +1122,10 @@ s32 moveCitizenOnGround(Citizen *o) {
     return 0;
 }
 
-extern SVECTOR D_800B57F8;
-
 void citizenFleeTask(void) {
     Citizen *o = (Citizen *)gCurTask->vals;
     SVECTOR step = {0, 0, -0x3C, 0};
-    SVECTOR probe = D_800B57F8;
+    SVECTOR probe = {0, 0, -512};
 
     o->rot.vy = stepAngleTowards(o->rot.vy, o->targetYaw, 0x200);
     advanceAnim(o->anim);
@@ -1160,8 +1158,6 @@ void citizenFleeTask(void) {
         citizenHitTask();
     }
 }
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/game_3B178", D_800B57F8);
 
 INCLUDE_SDATA("asm/dh3/nonmatchings/game_3B178", D_800B5800);
 
@@ -1258,12 +1254,10 @@ typedef struct {
     s16 v[4];
 } PosedPos;
 
-extern PosedPos D_800B5804;
-
 void standingCitizenTask(void);
 
 void createStandingCitizen(VECTOR *src) {
-    PosedPos v = D_800B5804;
+    PosedPos v = {{0, 0, 128, 0}};
     struct Task *t;
     Citizen *o;
 
@@ -1291,8 +1285,6 @@ void createStandingCitizen(VECTOR *src) {
     o->headTex = gLooks[(s16)randRange(16)].headTex * 40;
     setAnim(o->anim, 15, 0, 0x54, 4);
 }
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/game_3B178", D_800B5804);
 
 void idleCitizenTask(void) {
     Citizen *o = (Citizen *)gCurTask->vals;
@@ -1345,7 +1337,7 @@ void createCitizenWithProp2(s16 a, s16 b, s16 c, s16 d, s16 e) {
 }
 
 void createIdleCitizen(s16 a, s16 b, u8 *c, s16 d, s16 e) {
-    SVECTOR off = D_800B57F8;
+    SVECTOR off = {0, 0, -512};
     struct Task *t = (struct Task *)createTask(idleCitizenTask, 0x31, 0xD0);
     Citizen *p;
 
@@ -1914,18 +1906,14 @@ typedef struct {
     DR_MODE mode1;
 } EnemyBar;
 
-extern CVECTOR D_800B5814;
-extern CVECTOR D_800B5818;
-extern char D_800B581C[];
-extern char D_800B5824[];
 extern char D_80086CAC[];
 extern char gTextBombCar[];
 extern char gTextTimeCar[];
 extern char gTextSimonGruber[];
 
 void drawEnemyBar(s16 value, s16 max, s32 unused, s16 kind) {
-    CVECTOR bottom = D_800B5814;
-    CVECTOR top = D_800B5818;
+    CVECTOR bottom = {255, 128, 128, 0};
+    CVECTOR top = {200, 0, 0, 0};
     s16 y = 0xD8;
     s16 w;
     DR_MODE *mode;
@@ -1935,10 +1923,10 @@ void drawEnemyBar(s16 value, s16 max, s32 unused, s16 kind) {
         y = 0xC8;
     }
     if (gOptions->secretLevel != 0) {
-        drawText(0xA0, y - 12, D_800B581C, 0x800, 0x200, (u8 *)&top, (u8 *)&bottom);
+        drawText(0xA0, y - 12, "INVADER", 0x800, 0x200, (u8 *)&top, (u8 *)&bottom);
     } else if (gOptions->altSprites != 0) {
         if (kind == 1) {
-            drawText(0xA0, y - 12, D_800B5824, 0x600, 0x200, (u8 *)&top, (u8 *)&bottom);
+            drawText(0xA0, y - 12, "FERGUS", 0x600, 0x200, (u8 *)&top, (u8 *)&bottom);
         } else {
             drawText(0xA0, y - 12, D_80086CAC, 0x800, 0x200, (u8 *)&top, (u8 *)&bottom);
         }
@@ -1994,16 +1982,6 @@ void drawEnemyBar(s16 value, s16 max, s32 unused, s16 kind) {
     AddPrim(gCurOt + 1, mode++);
     gNextPrim = (void *)mode;
 }
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/game_3B178", D_800B5814);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/game_3B178", D_800B5818);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/game_3B178", D_800B581C);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/game_3B178", D_800B5824);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/game_3B178", D_800B582C);
 
 void wobbleCar(Car *p) {
     p->swayX += p->swayXSpeed;
@@ -2070,10 +2048,8 @@ void createCarFire(struct Task *parent, s32 arg1);
 void createFallingModel(s32 x, s32 z, s32 arg2, s16 model);
 s32 createBombHit(VECTOR *pos, s16 id);
 
-extern SVECTOR D_800B582C;
-
 void enemyCarTask(void) {
-    SVECTOR a = D_800B582C;
+    SVECTOR a = {0, 500, 340};
     Car *p = (Car *)gCurTask->vals;
     Car *t = (Car *)gTaskPtrs1[3]->vals;
     SVECTOR rot;
@@ -4292,7 +4268,6 @@ typedef struct {
     u8 padC[0x1C];
 } SkyFlyersTex;
 
-extern SVECTOR D_800B5854;
 extern s16 gStageOver;
 
 void skyFlyersTask(void) {
@@ -4300,7 +4275,7 @@ void skyFlyersTask(void) {
     POLY_FT4 *start = (POLY_FT4 *)gNextPrim;
     POLY_FT4 *prim;
     s16 xy[4];
-    SVECTOR base = D_800B5854;
+    SVECTOR base = {0, 0, 16380};
     s16 n = 1;
     s16 i;
 
@@ -4353,12 +4328,6 @@ void skyFlyersTask(void) {
     }
 }
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/game_3B178", D_800B5854);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/game_3B178", D_800B585C);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/game_3B178", D_800B5864);
-
 void skyFlyersTask(void);
 
 void createSkyFlyers(void) {
@@ -4396,8 +4365,6 @@ extern s16 gSinTable[];
 
 extern u8 gSkyTopColor[];
 extern char D_80092474[][2];
-extern char D_800B585C[];
-extern char D_800B5864[];
 extern char gTextN[];
 extern s16 gArrowX;
 extern s16 gArrowY;
@@ -4480,7 +4447,7 @@ void drawRadar(void) {
         gTempPos.vy = 0;
         if (countEnemyIds()) {
             if (gDebugView != 0) {
-                drawText(40, 100, D_800B585C, 0x400, 0x200, gColorRed, gColorWhite);
+                drawText(40, 100, "BOMBCAR", 0x400, 0x200, gColorRed, gColorWhite);
             }
             i = 3;
             do {
@@ -4494,7 +4461,7 @@ void drawRadar(void) {
             } while (i--);
         } else {
             if (gDebugView != 0) {
-                drawText(40, 100, D_800B5864, 0x400, 0x200, gColorRed, gColorWhite);
+                drawText(40, 100, "PHONE", 0x400, 0x200, gColorRed, gColorWhite);
                 drawNumber(40, 120, gBombIndex - 1, 0x400, 0x200, gColorRed, gColorWhite);
             }
             gTextOt = 2;

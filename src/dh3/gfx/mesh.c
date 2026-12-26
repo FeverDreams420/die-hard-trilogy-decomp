@@ -12,8 +12,6 @@
 extern s16 gIsSubway;
 extern s32 **gFarBlocks;
 
-INCLUDE_RODATA("asm/dh3/nonmatchings/gfx/mesh", D_80086C78);
-
 void resetLevel(void) {
     SaveData *p = gSaveData;
 
@@ -289,10 +287,8 @@ typedef struct {
     s16 unk10;
 } UprightFaceObj;
 
-extern UprightAxes D_80086C78;
-
 void initUprightFace(UprightFaceObj *o) {
-    UprightAxes t = D_80086C78;
+    UprightAxes t = {{197, 192, 202, 224, 229, 234}};
     s32 q;
 
     turnQuadUpright((SVECTOR **)o);
@@ -304,7 +300,7 @@ void initUprightFace(UprightFaceObj *o) {
 }
 
 void initUprightFace2(UprightFaceObj *o) {
-    UprightAxes t = D_80086C78;
+    UprightAxes t = {{197, 192, 202, 224, 229, 234}};
     s32 q;
 
     turnQuadUpright((SVECTOR **)o);

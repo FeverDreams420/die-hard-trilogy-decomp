@@ -20,8 +20,6 @@ s16 randRange(s32);
 void removeTasksByFlags(s16 mask);
 void *getPackEntry(void *data, s16 i);
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/level/level_setup", D_800B5880);
-
 s16 clipQuadFT4(POLY_FT4 *p) {
     s32 d;
     s32 n;
@@ -430,14 +428,13 @@ void initLevel(s16 level) {
     gStageOver = 0;
 }
 
-extern SVECTOR D_800B5880;
 extern s16 D_800B635C;
 
 void circleCameraTask(void) {
     Camera *p = (Camera *)gCurTask->vals;
     Car *src = (Car *)gTaskPtrs1[3]->vals;
     VECTOR unused;
-    SVECTOR vel = D_800B5880;
+    SVECTOR vel = {0, 400, 700};
 
     transformPoint32(&p->rot1C, &vel, &src->pos, &gCameraPos);
     lookAtAngles32(&src->pos, &gCameraPos, &gCameraRot);
@@ -635,16 +632,17 @@ s16 createFireWalls(void) {
 }
 
 extern u16 D_800B5888[];
-extern SVECTOR D_800B5890;
 extern SVECTOR gZeroVec;
 extern void *gNextPrim;
+
+INCLUDE_SDATA("asm/dh3/nonmatchings/level/level_setup", D_800B5888);
 
 void bombFlashTask(void) {
     BombFlash *p = (BombFlash *)gCurTask->vals;
     DVECTOR pos;
     DVECTOR scr;
     SVECTOR rot;
-    SVECTOR v = D_800B5890;
+    SVECTOR v = {0, 0, 6000};
     POLY_FT4 *prim;
     TexInfo *tex;
     s32 otz;
@@ -717,10 +715,6 @@ void bombFlashTask(void) {
         updateWobble(p->wobble, p->wobbleSpeed);
     }
 }
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/level/level_setup", D_800B5888);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/level/level_setup", D_800B5890);
 
 void updateWobble(s16 *angle, s16 *speed) {
     s16 i = 15;

@@ -303,13 +303,11 @@ void initGlowTables(void) {
     } while (i--);
 }
 
-extern CVECTOR D_800B59E0;
-
 void drawDotColumn(pos)
 VECTOR *pos;
 {
     SVECTOR v;
-    CVECTOR unused = D_800B59E0;
+    CVECTOR unused = {0, 0, 0, 0};
     TILE_1 *start;
     TILE_1 *prim;
     s16 y;
@@ -365,4 +363,3 @@ VECTOR *pos;
     PopMatrix();
 }
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/game_6995C", D_800B59E0);

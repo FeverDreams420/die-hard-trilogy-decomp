@@ -49,16 +49,6 @@ void moveResultsTextures(void) {
     } while (i--);
 }
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/ui/results", D_800B5960);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/ui/results", D_800B5968);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/ui/results", D_800B596C);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/ui/results", D_800B5970);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/ui/results", D_800B5974);
-
 typedef struct {
     u8 pad0[0x30];
 } ResultsRowAnim;
@@ -138,10 +128,8 @@ void resultsRowTask(void) {
     }
 }
 
-extern SVECTOR D_800B5960;
-
 void initResultsMan(ResultsRow *obj, s16 idx, s16 arg2) {
-    SVECTOR v = D_800B5960;
+    SVECTOR v = {0, 0, 3000};
 
     obj->pos[idx].vx = idx * 350 - 525;
     obj->pos[idx].vy = 0;
@@ -292,19 +280,15 @@ typedef struct {
     u8 c[4];
 } Color4;
 
-extern Color4 D_800B5968;
-extern Color4 D_800B596C;
-extern Color4 D_800B5970;
-extern Color4 D_800B5974;
 extern char gTextSafetyMargin[];
 extern char gTextCitizensSaved[];
 extern char gTextCarDamage[];
 
 void drawMultiplier(Results *p) {
-    Color4 top1 = D_800B5968;
-    Color4 bottom1 = D_800B596C;
-    Color4 top2 = D_800B5970;
-    Color4 bottom2 = D_800B5974;
+    Color4 top1 = {{240, 40, 0, 0}};
+    Color4 bottom1 = {{200, 0, 0, 0}};
+    Color4 top2 = {{250, 175, 50, 0}};
+    Color4 bottom2 = {{250, 225, 150, 0}};
     char text[6] = "X100";
     s32 w;
     s32 h;
@@ -352,27 +336,11 @@ void drawMultiplier(Results *p) {
     }
 }
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/ui/results", D_800B5980);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/ui/results", D_800B5984);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/ui/results", D_800B5988);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/ui/results", D_800B598C);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/ui/results", D_800B5990);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/ui/results", D_800B5994);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/ui/results", D_800B5998);
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/ui/results", D_800B599C);
-
 void drawMultiplierLeaving(Results *o) {
-    Color4 c0 = D_800B5968;
-    Color4 c1 = D_800B596C;
-    Color4 c2 = D_800B5970;
-    Color4 c3 = D_800B5974;
+    Color4 c0 = {{240, 40, 0, 0}};
+    Color4 c1 = {{200, 0, 0, 0}};
+    Color4 c2 = {{250, 175, 50, 0}};
+    Color4 c3 = {{250, 225, 150, 0}};
     s16 t;
     s32 a;
     s32 b;
@@ -478,12 +446,9 @@ void knockDownMan(KnockedMan *o) {
     o->count++;
 }
 
-extern Color4 D_800B5980;
-extern Color4 D_800B5984;
-
 void drawPercent(Results *o) {
-    Color4 c1 = D_800B5980;
-    Color4 c2 = D_800B5984;
+    Color4 c1 = {{255, 0, 0, 0}};
+    Color4 c2 = {{200, 150, 100, 0}};
 
     if (o->percentZoom < 0x100) {
         o->percentZoom += gFrameStep * 32;
@@ -503,8 +468,8 @@ void drawPercent(Results *o) {
 }
 
 void drawPercentLeaving(Results *p) {
-    Color4 top = D_800B5980;
-    Color4 bottom = D_800B5984;
+    Color4 top = {{255, 0, 0, 0}};
+    Color4 bottom = {{200, 150, 100, 0}};
 
     if (p->percentZoom >= 0x30) {
         p->percentZoom -= gFrameStep * 32;
@@ -514,15 +479,13 @@ void drawPercentLeaving(Results *p) {
     }
 }
 
-extern Color4 D_800B5988;
-extern Color4 D_800B598C;
 extern char gTextBonus[];
 
 void drawBonus(Results *p) {
-    Color4 top1 = D_800B5988;
-    Color4 bottom1 = D_800B598C;
-    Color4 top2 = D_800B5970;
-    Color4 bottom2 = D_800B5974;
+    Color4 top1 = {{200, 200, 255, 0}};
+    Color4 bottom1 = {{0, 0, 120, 0}};
+    Color4 top2 = {{250, 175, 50, 0}};
+    Color4 bottom2 = {{250, 225, 150, 0}};
 
     drawText(90, 190, getText(gTextBonus), 0xC00, 1280, top1.c, bottom1.c);
     drawNumber(228, 188, p->bonus, 0xC00, 1280, top2.c, bottom2.c);
@@ -556,24 +519,18 @@ void drawSkipHelp(void) {
     }
 }
 
-extern Color4 D_800B5980;
-extern Color4 D_800B5984;
-extern Color4 D_800B5990;
-extern Color4 D_800B5994;
-extern Color4 D_800B5998;
-extern char D_800B599C[];
 extern char gTextGameCompletion[];
 extern char gTextLevelCompletion[];
 extern char gTextBonuses[];
 
 void resultsTask(void) {
     Results *p = (Results *)gCurTask->vals;
-    Color4 c0 = D_800B5990;
-    Color4 c1 = D_800B5994;
-    Color4 c2 = D_800B5998;
-    Color4 c3 = D_800B596C;
-    Color4 c4 = D_800B5980;
-    Color4 c5 = D_800B5984;
+    Color4 c0 = {{255, 255, 255, 0}};
+    Color4 c1 = {{0, 0, 200, 0}};
+    Color4 c2 = {{230, 50, 50, 0}};
+    Color4 c3 = {{200, 0, 0, 0}};
+    Color4 c4 = {{255, 0, 0, 0}};
+    Color4 c5 = {{200, 150, 100, 0}};
     s16 s;
 
     tickDispDelay();
@@ -620,7 +577,7 @@ void resultsTask(void) {
             drawText(0xA0, 0x44, getText(gTextLevelCompletion), 0x600, 1000, c3.c, c2.c);
             drawText(0xA0, 0x78, getText(gTextBonuses), 0x1400, 0x960, c4.c, c5.c);
         } else if (gOptions->secretLevel != 0) {
-            drawText(0xA0, 0x78, D_800B599C, 0x753, 0x7D0, c0.c, c1.c);
+            drawText(0xA0, 0x78, "ROSWELL", 0x753, 0x7D0, c0.c, c1.c);
         } else {
             drawText(0xA0, 0x78, getText(gTextGameOver), 0x753, 0x7D0, c0.c, c1.c);
         }

@@ -325,7 +325,6 @@ typedef struct {
 extern CdReadState gCdReadState;
 INCLUDE_ASM("asm/dh2/nonmatchings/psyq", CdRead);
 
-
 int CdReadSync(int mode, u8 *result) {
     int ret;
 
@@ -1222,7 +1221,6 @@ int SetGraphReverse(int mode) {
     return old;
 }
 
-
 extern char gGraphDebugText[];
 
 int SetGraphDebug(int level) {
@@ -1255,7 +1253,6 @@ int SetGraphQueue(int mode) {
 int GetGraphType(void) {
     return gGpuEnv.type;
 }
-
 
 int GetGraphDebug(void) {
     return gGpuEnv.debug;
