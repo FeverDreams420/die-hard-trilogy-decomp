@@ -21,8 +21,8 @@ extern s16 D_800936DC;
 void func_8006E2F4(void) {
     gOptions->unk1A = gOptions->unk1A == 0;
     if (gOptions->unk1A) {
-        D_800B66DC = -1;
-        D_800B6504 = D_800936DC;
+        gLoadedLevel = -1;
+        gLevel = D_800936DC;
         removeCurrentTask();
         gEndReason = 3;
     }
@@ -30,7 +30,7 @@ void func_8006E2F4(void) {
 
 void func_8006E358(void) {
     if (gOptions->unk18 == 0) {
-        func_80072374(func_8003C214, 0);
+        createPlainTask(func_8003C214, 0);
     }
     gOptions->unk18 = gOptions->unk18 == 0;
 }
@@ -48,17 +48,17 @@ void func_8006E3E4(void) {
         gTaskArgs[0] = 0x20;
         gTaskArgs[1] = 4;
         gTaskArgs[2] = 5;
-        func_80072374(func_80071A98, 0x20);
+        createPlainTask(func_80071A98, 0x20);
         gTaskArgs[0] = -0x20;
         gTaskArgs[1] = 6;
         gTaskArgs[2] = 6;
-        func_80072374(func_80071A98, 0x20);
+        createPlainTask(func_80071A98, 0x20);
     }
     gOptions->unk16 = !gOptions->unk16;
 }
 
 void func_8006E494(void) {
-    func_80072374(func_8002CF80, 0x100);
+    createPlainTask(func_8002CF80, 0x100);
 }
 
 void func_8006E4BC(void) {
@@ -78,9 +78,9 @@ void func_8006E510(void) {
 }
 
 void func_8006E530(void) {
-    D_80091DE4[0].vx = randRange(0x2000) + 0x1000;
-    D_80091DE4[0].vy = randRange(0x3000);
-    D_80091DE4[0].vz = randRange(0x2000);
+    gViewScale[0].vx = randRange(0x2000) + 0x1000;
+    gViewScale[0].vy = randRange(0x3000);
+    gViewScale[0].vz = randRange(0x2000);
 }
 
 void func_8006E57C(void) {
@@ -129,36 +129,36 @@ typedef struct {
 } Unk80093A14;
 
 extern Unk80093A14 gCheatCodes[];
-extern u16 D_800972F6;
+extern u16 gMaskDown;
 
 s32 readCheatKeys(void) {
     s16 pad = gPadPressed[0];
     s16 hit = 0;
     s16 i, j, k;
 
-    if (!(D_80097306 & *(volatile u32 *)D_800B5FC4)) {
+    if (!(gMaskR2 & *(volatile u32 *)gPadHeld)) {
         return 0;
     }
     if (pad & 0xF0) {
-        if (pad & D_800972FC) {
+        if (pad & gMaskTriangle) {
             addCheatKey('A');
-        } else if (pad & D_80097302) {
+        } else if (pad & gMaskSquare) {
             addCheatKey('E');
-        } else if (pad & D_800972FE) {
+        } else if (pad & gMaskCircle) {
             addCheatKey('O');
-        } else if (pad & D_80097300) {
+        } else if (pad & gMaskCross) {
             addCheatKey('X');
         }
         hit = -1;
     }
     if (pad & 0xF000) {
-        if (pad & D_800972F4[0]) {
+        if (pad & gMaskUp[0]) {
             addCheatKey('U');
-        } else if (pad & D_800972F6) {
+        } else if (pad & gMaskDown) {
             addCheatKey('D');
-        } else if (pad & D_800972F8) {
+        } else if (pad & gMaskLeft) {
             addCheatKey('L');
-        } else if (pad & D_800972FA) {
+        } else if (pad & gMaskRight) {
             addCheatKey('R');
         }
         hit = -1;

@@ -451,7 +451,7 @@ INCLUDE_ASM("asm/dh3/nonmatchings/psyq", _card_read);
 
 INCLUDE_ASM("asm/dh3/nonmatchings/psyq", CloseEvent);
 
-INCLUDE_ASM("asm/dh3/nonmatchings/psyq", func_8007F2B4);
+INCLUDE_ASM("asm/dh3/nonmatchings/psyq", EnterCriticalSection);
 
 INCLUDE_ASM("asm/dh3/nonmatchings/psyq", close);
 
@@ -509,7 +509,7 @@ INCLUDE_ASM("asm/dh3/nonmatchings/psyq", WaitEvent);
 
 INCLUDE_ASM("asm/dh3/nonmatchings/psyq", TestEvent);
 
-INCLUDE_ASM("asm/dh3/nonmatchings/psyq", func_8007F53C);
+INCLUDE_ASM("asm/dh3/nonmatchings/psyq", ExitCriticalSection);
 
 INCLUDE_ASM("asm/dh3/nonmatchings/psyq", ChangeClearRCnt);
 
@@ -1322,9 +1322,9 @@ DISPENV *SetDefDispEnv(DISPENV *env, int x, int y, int w, int h) {
     return env;
 }
 
-INCLUDE_ASM("asm/dh3/nonmatchings/psyq", func_80083C68);
+INCLUDE_ASM("asm/dh3/nonmatchings/psyq", ReadSZfifo3);
 
-INCLUDE_ASM("asm/dh3/nonmatchings/psyq", func_80083C88);
+INCLUDE_ASM("asm/dh3/nonmatchings/psyq", ReadSZfifo4);
 
 INCLUDE_ASM("asm/dh3/nonmatchings/psyq", CompMatrix);
 
@@ -1362,7 +1362,7 @@ INCLUDE_ASM("asm/dh3/nonmatchings/psyq", ScaleMatrix);
 
 INCLUDE_ASM("asm/dh3/nonmatchings/psyq", ApplyMatrix);
 
-INCLUDE_ASM("asm/dh3/nonmatchings/psyq", func_80084978);
+INCLUDE_ASM("asm/dh3/nonmatchings/psyq", TransMatrix);
 
 INCLUDE_ASM("asm/dh3/nonmatchings/psyq", LoadAverage12);
 
@@ -1384,7 +1384,7 @@ INCLUDE_ASM("asm/dh3/nonmatchings/psyq", RotTransPers3);
 
 INCLUDE_ASM("asm/dh3/nonmatchings/psyq", RotTransPers4);
 
-INCLUDE_ASM("asm/dh3/nonmatchings/psyq", func_80084D78);
+INCLUDE_ASM("asm/dh3/nonmatchings/psyq", SetGeomScreen);
 
 INCLUDE_ASM("asm/dh3/nonmatchings/psyq", InitGeom);
 
@@ -1392,7 +1392,7 @@ INCLUDE_ASM("asm/dh3/nonmatchings/psyq", _patch_gte);
 
 INCLUDE_ASM("asm/dh3/nonmatchings/psyq", func_80084E78);
 
-INCLUDE_ASM("asm/dh3/nonmatchings/psyq", func_80084EA8);
+INCLUDE_ASM("asm/dh3/nonmatchings/psyq", SetGeomOffset);
 
 INCLUDE_ASM("asm/dh3/nonmatchings/psyq", LocalLight);
 

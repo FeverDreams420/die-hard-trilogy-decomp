@@ -44,7 +44,7 @@ typedef struct {
     s32 uv3;
 } Unk80035974;
 
-void func_80047CD4(s16 rot, Unk80035974 *p) {
+void rotateQuadXY(s16 rot, Unk80035974 *p) {
     s32 xy[4];
 
     xy[0] = p->xy0;
@@ -109,7 +109,7 @@ void func_80047D78(s16 idx) {
     }
 }
 
-void func_80047FF8(SVECTOR *a, SVECTOR *b, SVECTOR *out) {
+void addVec(SVECTOR *a, SVECTOR *b, SVECTOR *out) {
     out->vx = a->vx + b->vx;
     out->vy = a->vy + b->vy;
     out->vz = a->vz + b->vz;
@@ -150,17 +150,17 @@ void func_80048038(s16 id) {
         d.vx = pt[0].vx - d.vx;
         d.vy = pt[0].vy - d.vy;
         d.vz = pt[0].vz - d.vz;
-        func_80047FF8(&d, &pt[0], &pt[0]);
-        func_80047FF8(&d, &pt[1], &pt[1]);
-        func_80047FF8(&d, &pt[2], &pt[2]);
-        func_80047FF8(&d, &pt[3], &pt[3]);
+        addVec(&d, &pt[0], &pt[0]);
+        addVec(&d, &pt[1], &pt[1]);
+        addVec(&d, &pt[2], &pt[2]);
+        addVec(&d, &pt[3], &pt[3]);
         d.vx = -d.vx;
         d.vy = -d.vy;
         d.vz = -d.vz;
-        func_80047FF8(&d, &pt[4], &pt[4]);
-        func_80047FF8(&d, &pt[5], &pt[5]);
-        func_80047FF8(&d, &pt[6], &pt[6]);
-        func_80047FF8(&d, &pt[7], &pt[7]);
+        addVec(&d, &pt[4], &pt[4]);
+        addVec(&d, &pt[5], &pt[5]);
+        addVec(&d, &pt[6], &pt[6]);
+        addVec(&d, &pt[7], &pt[7]);
         lerpVec3((s16 *)&pt[2], (s16 *)&pt[3], 0x800, (s16 *)&d);
         lerpVec3((s16 *)&pt[2], (s16 *)&d, 0x400, (s16 *)&pt[2]);
         lerpVec3((s16 *)&pt[3], (s16 *)&d, 0x400, (s16 *)&pt[3]);
@@ -186,7 +186,7 @@ typedef struct {
 
 extern s32 gJoints;
 
-void func_80048360(Unk80048360 *f) {
+void initBones(Unk80048360 *f) {
     s16 i = 0;
 
     while (f[i].v0 != -1) {
@@ -205,7 +205,7 @@ void func_80048360(Unk80048360 *f) {
     }
 }
 
-extern u8 D_801FA350[];
+extern u8 gJointMem[];
 extern Unk80048360 D_80092C88;
 extern Unk80048360 D_80092B1C;
 extern Unk80048360 D_80092DF4;
@@ -221,16 +221,16 @@ void func_800484A4(void) {
     Entry16 *e;
     s32 *base;
 
-    if (D_800B60F4 == 0) {
-        D_800B60F4 = -1;
-        gJoints = func_8002826C((s32)D_801FA350);
-        func_80048360(&D_80092C88);
-        func_80048360(&D_80092B1C);
-        func_80048360(&D_80092DF4);
-        func_80048360(&D_80093078);
-        func_80048360(&D_80093024);
-        func_80048360(&D_80092F60);
-        func_80048360(&D_800929B0);
+    if (gJointsReady == 0) {
+        gJointsReady = -1;
+        gJoints = align4((s32)gJointMem);
+        initBones(&D_80092C88);
+        initBones(&D_80092B1C);
+        initBones(&D_80092DF4);
+        initBones(&D_80093078);
+        initBones(&D_80093024);
+        initBones(&D_80092F60);
+        initBones(&D_800929B0);
         n = D_801C1A34[0];
         gAnims = (Entry16 *)&D_801C1A34[1];
         base = D_801C1A34;
@@ -239,8 +239,8 @@ void func_800484A4(void) {
             e->p = (int *)((s32)base + (s32)e->p);
         }
         gAnims = (Entry16 *)&D_801C1A34[1];
-        D_800B6544 = 0;
-        D_800B62EC = (s32 *)D_801C1A34[0];
+        gCopyPos = 0;
+        gCopyDest = (s32 *)D_801C1A34[0];
         gCurTask->func = func_800485EC;
     }
 }
@@ -254,12 +254,12 @@ void func_800485EC(void) {
     s16 i = 4;
 
     do {
-        func_80047D78(D_800B6544);
-        func_80048038(D_800B6544);
-        D_800B6544++;
-        if (D_800B6544 == (s32)D_800B62EC) {
+        func_80047D78(gCopyPos);
+        func_80048038(gCopyPos);
+        gCopyPos++;
+        if (gCopyPos == (s32)gCopyDest) {
             p->unk0 = 0;
-            func_80071F48(D_800B5E4C, D_800B66DC + 0x13);
+            startFileLoad(gLevelPack, gLoadedLevel + 0x13);
             gLoadDoneFunc = func_8004FCD8;
             gCurTask->func = loadFileTask;
             break;
@@ -267,7 +267,7 @@ void func_800485EC(void) {
     } while (i--);
 }
 
-void func_800486B4(SVECTOR *pos, SVECTOR *vel, s32 count, s32 scale) {
+void moveVecs(SVECTOR *pos, SVECTOR *vel, s32 count, s32 scale) {
     s32 unused;
     s32 i;
 
@@ -547,8 +547,8 @@ extern u32 *gBodyOt;
 extern u8 gHeadFrames[];
 extern u8 gHeadMirror[];
 extern SVECTOR gModelRot;
-extern s16 D_800B61F4;
-extern s16 D_800B6694;
+extern s16 gDrawOtz;
+extern s16 gDrawStep;
 extern s16 D_80091DD8[];
 extern Unk80048E70_Bone *D_8009315C[];
 extern SVECTOR gBlendJoints[];
@@ -634,10 +634,10 @@ s16 drawCharacter(VECTOR *pos, SVECTOR *rot, int fade, int unused, Unk80048E70_A
     MulMatrix2(&gViewMatrix, &gTempMatrix);
     ScaleMatrix(&gTempMatrix, &scl);
     SetRotMatrix(&gTempMatrix);
-    func_80084978(&gTempMatrix, &gTempVec);
+    TransMatrix(&gTempMatrix, &gTempVec);
     SetTransMatrix(&gTempMatrix);
     RotTrans(&gZeroVec, &a, &gGteFlag);
-    D_800B61F4 = a.vz >> 2;
+    gDrawOtz = a.vz >> 2;
     gOtz = (a.vz >> 5) - 0x10;
     if (gOtz >= 0x3FF) {
         return 3;
@@ -662,14 +662,14 @@ s16 drawCharacter(VECTOR *pos, SVECTOR *rot, int fade, int unused, Unk80048E70_A
     } else {
         ret = 6;
     }
-    if ((u32)((u8 *)gNextPrim - D_800B6334) > 0xD39F) {
+    if ((u32)((u8 *)gNextPrim - gPrimStart) > 0xD39F) {
         return ret;
     }
-    gNextPrim = (void *)func_8002826C((s32)gNextPrim);
+    gNextPrim = (void *)align4((s32)gNextPrim);
     gBodyOt = gNextPrim;
     gNextPrim = gBodyOt + 7;
     ClearOTagR(gBodyOt, 6);
-    AddPrims(D_800B62CC + gOtz, gBodyOt + 5, gBodyOt);
+    AddPrims(gCurOt + gOtz, gBodyOt + 5, gBodyOt);
     p = gNextPrim;
     if (a.vz > 0x1000 && anim->body != 4) {
         gOtz = RotTransPers(&D_800B56C8, (s32 *)&gTempPos, &gGteP, &gGteFlag);
@@ -753,8 +753,8 @@ s16 drawCharacter(VECTOR *pos, SVECTOR *rot, int fade, int unused, Unk80048E70_A
         i = ((-relyaw - data->frames[frame].heading + 0x100) >> 9) & 7;
         headTex = gHeadFrames[i] * 40;
         mirror = gHeadMirror[i];
-        page = D_800B6694 + 1;
-        if (D_800B5F34[page].unk0 == -1) {
+        page = gDrawStep + 1;
+        if (gDrawSteps[page].unk0 == -1) {
             page = 0;
         }
         scale = ((a.vz >> 1) + 0x1000000) / a.vz;

@@ -22,7 +22,7 @@ void *getPackEntry(void *data, s16 i);
 
 INCLUDE_SDATA("asm/dh3/nonmatchings/level/level_setup", D_800B5880);
 
-s16 func_8004ED7C(POLY_FT4 *p) {
+s16 clipQuadFT4(POLY_FT4 *p) {
     s32 d;
     s32 n;
     s32 dx;
@@ -284,23 +284,23 @@ void func_8004FB4C(void) {
                     bestk = k;
                 }
             }
-            D_800B62C4[(j & 0x3F) + ((i & 0x7F) << 6)].unk5 = bestk;
+            gMapBlocks[(j & 0x3F) + ((i & 0x7F) << 6)].unk5 = bestk;
         } while (j--);
     } while (i--);
 }
 
-extern s32 *D_800B6074;
+extern s32 *gMapData;
 
 void func_8004FC6C(void) {
-    D_800B6074 = D_800B6464;
-    D_800B6464 = (s32 *)((u8 *)D_800B6464 + func_80071B54(D_800B66DC + 0x20));
-    D_800B5EA4 = 100;
+    gMapData = gLoadPtr;
+    gLoadPtr = (s32 *)((u8 *)gLoadPtr + func_80071B54(gLoadedLevel + 0x20));
+    gLoadProgress = 100;
     gLoadState = 6;
     removeCurrentTask();
 }
 
-extern s16 D_800B8520;
-extern s16 D_800B851E;
+extern s16 gMapDepth;
+extern s16 gMapWidth;
 extern s32 *D_800B65E4;
 
 void func_8004FEC0(void);
@@ -308,47 +308,47 @@ void func_8004FEC0(void);
 void func_8004FCD8(void) {
     s16 *state = (s16 *)gCurTask->vals;
 
-    D_800B8520 = 7;
-    D_800B851E = 10;
+    gMapDepth = 7;
+    gMapWidth = 10;
     switch (*state) {
     case 0:
-        D_800B6674 = 4;
-        D_800B5EA4 = 30;
+        gDebugStep = 4;
+        gLoadProgress = 30;
         func_80029854();
         break;
     case 1:
-        D_800B6674 = 5;
-        D_800B5EA4 = 40;
+        gDebugStep = 5;
+        gLoadProgress = 40;
         func_8004DE58();
         break;
     case 2:
-        D_800B6674 = 6;
+        gDebugStep = 6;
         func_8004FEC0();
         break;
     case 3:
-        D_800B6674 = 7;
+        gDebugStep = 7;
         func_8001E83C();
         break;
     case 5:
-        D_800B6674 = 8;
+        gDebugStep = 8;
         func_8003F7B4();
         break;
     case 6:
-        D_800B6674 = 9;
+        gDebugStep = 9;
         func_8003F868();
         break;
     case 8:
-        D_800B6674 = 10;
-        D_800B5EA4 = 50;
+        gDebugStep = 10;
+        gLoadProgress = 50;
         func_8004E1B0();
-        func_80042538(getPackEntry(D_800B5E4C, 8));
+        func_80042538(getPackEntry(gLevelPack, 8));
         break;
     case 9:
-        D_800B6674 = 11;
-        D_800B5EA4 = 75;
-        func_80071F48(D_800B6464, D_800B66DC + 0x20);
+        gDebugStep = 11;
+        gLoadProgress = 75;
+        startFileLoad(gLoadPtr, gLoadedLevel + 0x20);
         gLoadDoneFunc = func_8004FC6C;
-        D_800B65E4 = D_800B6464;
+        D_800B65E4 = gLoadPtr;
         gCurTask->func = loadFileTask;
         return;
     }
@@ -364,12 +364,12 @@ INCLUDE_RODATA("asm/dh3/nonmatchings/level/level_setup", D_80086DCC);
 extern s32 *D_800B5E74;
 
 void func_8004FEC0(void) {
-    D_800B5D3C = getPackEntry(D_800B5E4C, 3);
-    D_800B6544 = 0;
-    D_800B62EC = D_800B6464;
-    D_800B5D04 = getPackEntrySize(D_800B5E4C, 3);
-    D_800B5E74 = D_800B6464;
-    D_800B6464 = (s32 *)((u8 *)D_800B6464 + D_800B5D04);
+    gCopySrc = getPackEntry(gLevelPack, 3);
+    gCopyPos = 0;
+    gCopyDest = gLoadPtr;
+    gCopySize = getPackEntrySize(gLevelPack, 3);
+    D_800B5E74 = gLoadPtr;
+    gLoadPtr = (s32 *)((u8 *)gLoadPtr + gCopySize);
     gCurTask->saved = gCurTask->func;
     gCurTask->func = func_8004FF54;
 }
@@ -379,40 +379,40 @@ void func_8004FF54(void) {
 
     i = 0x3FF;
     do {
-        *D_800B62EC++ = *D_800B5D3C++;
+        *gCopyDest++ = *gCopySrc++;
     } while (i--);
-    D_800B6544 += 0x1000;
-    if (D_800B6544 >= D_800B5D04) {
+    gCopyPos += 0x1000;
+    if (gCopyPos >= gCopySize) {
         gCurTask->func = gCurTask->saved;
     }
 }
 
 extern s16 D_800B653C;
-extern s16 D_800B63BC;
+extern s16 gCarDamage;
 extern s16 D_800B611C;
 
 void func_8001E8D8(void);
 void func_8006FC14(void);
 
 void func_8004FFE4(s16 level) {
-    func_80029648();
+    initTexInfo();
     D_800B572C = D_80091708;
     if (level == 12) {
-        D_800B650C = D_800B6294 = D_800936C4[D_800B640C].unk2 + 1;
+        D_800B650C = D_800B6294 = gStageInfo[gStage].unk2 + 1;
     } else {
         D_800B650C = D_800B6294 = 1;
     }
     D_800B653C = 2;
-    func_80022160();
+    resetCamera();
     D_800B5DD4 = 0;
     D_800B5EF4 = 0;
-    D_800B64EC = 0;
-    D_800B5CE8 = 0;
-    D_800B649C = 0;
-    D_800B6664 = 0;
-    D_800B63BC = 0;
+    gSafetyTotal = 0;
+    gSafetyLeft = 0;
+    gCitizenTotal = 0;
+    gCitizensHit = 0;
+    gCarDamage = 0;
     if (D_800B6684 == 0) {
-        func_8003AD48(D_800B6074);
+        func_8003AD48(gMapData);
         func_8003A7D8(D_800B5E74);
         func_8001E8D8();
         D_800B6684 = -1;
@@ -420,12 +420,12 @@ void func_8004FFE4(s16 level) {
     func_8004E1E4();
     func_8004FB4C();
     func_8006FC14();
-    if (D_800B5D0C == 3 || D_800B5D0C == 5) {
+    if (gGameMode == 3 || gGameMode == 5) {
         func_80025460();
     }
     D_800B611C = level;
     D_800B6364 = 24;
-    D_800B64B4 = D_800B640C;
+    D_800B64B4 = gStage;
     func_8005D2B0();
     D_800B61DC = 0;
 }
@@ -439,7 +439,7 @@ void func_8005017C(void) {
     VECTOR unused;
     SVECTOR vel = D_800B5880;
 
-    func_80028310(&p->rot, &vel, &src->pos, &gCameraPos);
+    transformPoint32(&p->rot, &vel, &src->pos, &gCameraPos);
     lookAtAngles32(&src->pos, &gCameraPos, &gCameraRot);
     D_800B635C = -1;
     p->rot.vy += gFrameStep * 4;
@@ -480,7 +480,7 @@ void func_8005027C(void) {
         return;
     }
     p = (Unk8005027C *)gTaskPtrs1[8]->vals;
-    if (D_800B66DC == 5 || D_800B611C == 5) {
+    if (gLoadedLevel == 5 || D_800B611C == 5) {
         return;
     }
     n = ++D_800B650C;
@@ -498,22 +498,22 @@ void func_8005027C(void) {
         func_80050758();
         if (D_800B5F74 == 0) {
             D_800B5F74 = -1;
-            D_8018CC68.unk0 = 0;
-            D_8018CC68.unk2 = 0;
-            D_8018CC68.unk4 = 0x3FFF;
-            D_8018CC68.unk6 = 0x400;
-            D_8018CC68.unk8 = 0x2A;
-            D_8018CC68.unk16 = 0x400;
-            func_800691E8(&D_8018CC68, (s32)func_80067DEC);
-            func_800691E8(&D_8018CC68, (s32)func_80067DEC);
-            D_8018CC68.unk0 = 0x1000;
-            D_8018CC68.unk4 = 0x3FFF;
-            D_8018CC68.unk2 = 10;
-            D_8018CC68.unk6 = 0x400;
-            D_8018CC68.unk8 = 0x2A;
-            D_8018CC68.unk16 = 0x400;
-            func_800691E8(&D_8018CC68, (s32)func_80067DEC);
-            func_800691E8(&D_8018CC68, (s32)func_80067DEC);
+            gSoundReq.unk0 = 0;
+            gSoundReq.unk2 = 0;
+            gSoundReq.unk4 = 0x3FFF;
+            gSoundReq.unk6 = 0x400;
+            gSoundReq.unk8 = 0x2A;
+            gSoundReq.unk16 = 0x400;
+            playSound(&gSoundReq, (s32)voiceFadeOut);
+            playSound(&gSoundReq, (s32)voiceFadeOut);
+            gSoundReq.unk0 = 0x1000;
+            gSoundReq.unk4 = 0x3FFF;
+            gSoundReq.unk2 = 10;
+            gSoundReq.unk6 = 0x400;
+            gSoundReq.unk8 = 0x2A;
+            gSoundReq.unk16 = 0x400;
+            playSound(&gSoundReq, (s32)voiceFadeOut);
+            playSound(&gSoundReq, (s32)voiceFadeOut);
         }
     }
 }
@@ -524,9 +524,9 @@ void func_800504A4(void) {
     s16 n = D_800B650C;
 
     if (n == D_800B6294 + 1) {
-        D_800B66DC = -1;
-        D_800B640C++;
-        D_800B6504 = D_800936C4[D_800B640C].unk0;
+        gLoadedLevel = -1;
+        gStage++;
+        gLevel = gStageInfo[gStage].unk0;
     }
     if (D_801984F0[n].vy != 0) {
         D_801CA284.vx = D_801984F0[n - 1].vx;
@@ -679,7 +679,7 @@ void func_8005090C(void) {
     rot.vx = 0;
     rot.vz = 0;
     rot.vy = p->unk50;
-    if ((u8 *)gNextPrim - D_800B6334 > 0xD6BFU) {
+    if ((u8 *)gNextPrim - gPrimStart > 0xD6BFU) {
         if (func_8005085C()) {
             removeCurrentTask();
         }
@@ -687,7 +687,7 @@ void func_8005090C(void) {
     }
     PushMatrix();
     transformPoint(&rot, &v, &gZeroVec, (SVECTOR *)p);
-    func_80084978(&gTempMatrix, &gZeroVec32);
+    TransMatrix(&gTempMatrix, &gZeroVec32);
     SetRotMatrix(&gViewMatrix);
     SetTransMatrix(&gTempMatrix);
     otz = RotTransPers((SVECTOR *)p, (s32 *)&scr, &gGteP, &gGteFlag);
@@ -726,7 +726,7 @@ void func_8005090C(void) {
             prim->g0 = 12;
             prim->b0 = 12;
             SetSemiTrans(prim, 1);
-            AddPrim(D_800B62CC + 1021, prim++);
+            AddPrim(gCurOt + 1021, prim++);
         } while (i--);
         gNextPrim = prim;
     }
@@ -795,17 +795,17 @@ void func_80050DFC(void) {
     Unk80050DFC *p = (Unk80050DFC *)gTaskPtrs1[3]->vals;
 
     D_800B5732 = 0;
-    func_80068C70();
+    initVoices();
     func_800689B0();
     func_80068B48();
     func_8003F57C();
     if (D_800B5F4C <= 0) {
-        D_800B5D0C = 4;
+        gGameMode = 4;
         return;
     }
-    if (D_800B5D0C == 5) {
+    if (gGameMode == 5) {
         D_800B653C = 1;
-        if (D_800B66DC == 0) {
+        if (gLoadedLevel == 0) {
             p->unk15A = 0x38;
         } else {
             p->unk15A = 1;
@@ -814,23 +814,23 @@ void func_80050DFC(void) {
         func_8003F9A0((Unk80040450 *)p);
     } else {
         if (D_800B5D74 != 0) {
-            p->unk50.vx = D_8018CD94[(s16)D_800936C4[D_800B640C].unk2].vx << 5;
-            p->unk50.vy = D_8018CD94[(s16)D_800936C4[D_800B640C].unk2].vy << 5;
-            p->unk50.vz = D_8018CD94[(s16)D_800936C4[D_800B640C].unk2].vz << 5;
+            p->unk50.vx = D_8018CD94[(s16)gStageInfo[gStage].unk2].vx << 5;
+            p->unk50.vy = D_8018CD94[(s16)gStageInfo[gStage].unk2].vy << 5;
+            p->unk50.vz = D_8018CD94[(s16)gStageInfo[gStage].unk2].vz << 5;
             D_800B653C = 2;
-            D_800B659C->unk22 = 0x800;
+            gPlayerCar->unk22 = 0x800;
             func_8006B48C(0x16, &p->unk28);
         } else {
             p->unk50.vx = D_801CA284.vx << 5;
             p->unk50.vy = D_801CA284.vy << 5;
             p->unk50.vz = D_801CA284.vz << 5;
-            D_800B659C->unk22 = D_800B6134;
+            gPlayerCar->unk22 = D_800B6134;
             func_8006B48C(D_800B653C + 0x14, &p->unk28);
         }
         func_8002C234(D_800B653C, p);
     }
-    D_800B659C->unk20 = 0;
-    D_800B659C->unk24 = 0;
+    gPlayerCar->unk20 = 0;
+    gPlayerCar->unk24 = 0;
     func_80050730();
     func_8006E2C4();
     if (D_800B5D74 == 0 && D_800B650C == 1) {
@@ -878,7 +878,7 @@ void func_800511D8(void) {
     s32 n;
     s32 sec;
 
-    if (D_800B5D0C == 5 || p->unkEE != 0 || gOptions->unk4 == 0 || D_800B66DC == 5) {
+    if (gGameMode == 5 || p->unkEE != 0 || gOptions->unk4 == 0 || gLoadedLevel == 5) {
         return;
     }
     if (p->unk24 < 0x780) {
@@ -896,7 +896,7 @@ void func_800511D8(void) {
         p->unk24 = 0;
     }
     if (p->unk24 < 0x20 && D_800B6424 == 0) {
-        D_800B6374 = 0x2B;
+        gSpeechLocked = 0x2B;
         D_800B6424 = -1;
     }
     if (p->unk24 < 0x200) {
@@ -914,7 +914,7 @@ void func_800511D8(void) {
             func_80039A78(sec, --p->unkFC);
         }
     } else if (func_80039A78(sec, p->unkFC)) {
-        if (func_80072374(func_80050780, 0x54) != NULL) {
+        if (createPlainTask(func_80050780, 0x54) != NULL) {
             p->unkFA = -1;
             D_800B61DC = -1;
             func_8005119C();

@@ -21,17 +21,17 @@ typedef struct {
 } Unk80060200;
 
 s32 randRange(s32);
-extern char *func_80077DC8(char *);
+extern char *getText(char *);
 extern s16 drawText(s32 x, s32 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
 void removeTasksByFlags(s16 mask);
-void func_80026710(s32 mask);
+void blankDisplay(s32 mask);
 void initAnim();
 void setAnim();
 extern void setAnimLook(void *anim, s16 idx);
 
 extern void MoveImage(RECT *rect, s32 x, s32 y);
 
-void func_80063C4C(void) {
+void moveResultsTextures(void) {
     RECT r0 = {0x1C0, 0x100, 0x40, 0x100};
     RECT r1 = {0x2E0, 0x100, 0x20, 0x100};
     s16 i;
@@ -128,7 +128,7 @@ void resultsRowTask(void) {
                 d->state[i] = 5;
                 break;
             }
-            func_800290E4(&d->out[i], &d->pos[i], t, &v);
+            lerpVec32(&d->out[i], &d->pos[i], t, &v);
             drawCharacter(&v, &d->rot[i], scale, 1, &d->anim[i]);
             advanceAnim(&d->anim[i]);
         }
@@ -152,7 +152,7 @@ void initResultsMan(Unk800640A8 *obj, s16 idx, s16 arg2) {
     obj->state[idx] = 0;
     obj->walk[idx] = randRange(0x800);
     obj->knockPhase[idx] = 0;
-    func_80028310(&obj->rot[idx], &v, &obj->pos[idx], &obj->out[idx]);
+    transformPoint32(&obj->rot[idx], &v, &obj->pos[idx], &obj->out[idx]);
     initAnim(&obj->anim[idx]);
     setAnimLook(&obj->anim[idx], arg2);
     setAnim(&obj->anim[idx], 0, randomAnimTime(3), 0xA4, 8);
@@ -257,7 +257,7 @@ void resultsEndTask(void) {
             removeTasksByFlags(8);
             gCurTask->func = nameEntryInitTask;
         } else {
-            func_80026710(0x14);
+            blankDisplay(0x14);
             gScoreScreenOn = 0;
             removeTasksByFlags(8);
             removeCurrentTask();
@@ -329,15 +329,15 @@ void drawMultiplier(Unk80064480 *p) {
     h = 0x38400 / p->multiplierZoom;
     switch (p->tally) {
     case 0:
-        drawText(0xA0, 0x34, func_80077DC8(D_80091AD8), ((s16)w * 5) >> 3, (s16)h, top1.c, bottom1.c);
+        drawText(0xA0, 0x34, getText(D_80091AD8), ((s16)w * 5) >> 3, (s16)h, top1.c, bottom1.c);
         p->percentLeft = p->count;
         break;
     case 1:
-        drawText(0xA0, 0x34, func_80077DC8(D_80091AE8), ((s16)w * 5) >> 3, (s16)h, top1.c, bottom1.c);
+        drawText(0xA0, 0x34, getText(D_80091AE8), ((s16)w * 5) >> 3, (s16)h, top1.c, bottom1.c);
         p->percentLeft = 100 - p->count;
         break;
     case 2:
-        drawText(0xA0, 0x34, func_80077DC8(D_80091AF8), ((s16)w * 5) >> 3, (s16)h, top1.c, bottom1.c);
+        drawText(0xA0, 0x34, getText(D_80091AF8), ((s16)w * 5) >> 3, (s16)h, top1.c, bottom1.c);
         p->percentLeft = 100 - p->count;
         break;
     }
@@ -384,13 +384,13 @@ void drawMultiplierLeaving(Unk80064884 *o) {
     o->multiplierZoom = t;
     switch (o->prevTally) {
     case 0:
-        drawText(0xA0, 0x34, func_80077DC8(D_80091AD8), ((s16)a * 5) >> 3, (s16)b, (u8 *)&c0, (u8 *)&c1);
+        drawText(0xA0, 0x34, getText(D_80091AD8), ((s16)a * 5) >> 3, (s16)b, (u8 *)&c0, (u8 *)&c1);
         break;
     case 1:
-        drawText(0xA0, 0x34, func_80077DC8(D_80091AE8), ((s16)a * 5) >> 3, (s16)b, (u8 *)&c0, (u8 *)&c1);
+        drawText(0xA0, 0x34, getText(D_80091AE8), ((s16)a * 5) >> 3, (s16)b, (u8 *)&c0, (u8 *)&c1);
         break;
     case 2:
-        drawText(0xA0, 0x34, func_80077DC8(D_80091AF8), ((s16)a * 5) >> 3, (s16)b, (u8 *)&c0, (u8 *)&c1);
+        drawText(0xA0, 0x34, getText(D_80091AF8), ((s16)a * 5) >> 3, (s16)b, (u8 *)&c0, (u8 *)&c1);
         break;
     }
 }
@@ -429,7 +429,7 @@ typedef struct {
     s16 target;
 } Unk80064A7C;
 
-void func_8006661C(VECTOR *pos);
+void createSmokePuff(VECTOR *pos);
 
 void knockDownMan(Unk80064A7C *o) {
     Unk80064A7C_Part *q;
@@ -457,11 +457,11 @@ void knockDownMan(Unk80064A7C *o) {
     if (o->slot != i) {
         switch ((s16)randRange(2)) {
         case 0:
-            func_800685C0(0x10, 0x17D0, (s16)randRange(0xFFF));
+            playSoundPanned(0x10, 0x17D0, (s16)randRange(0xFFF));
         case 1:
-            func_800685C0(0x11, 0x17D0, (s16)randRange(0xFFF));
+            playSoundPanned(0x11, 0x17D0, (s16)randRange(0xFFF));
         }
-        func_800685C0((s16)randRange(3), 0x2000, (s16)randRange(0xFFF));
+        playSoundPanned((s16)randRange(3), 0x2000, (s16)randRange(0xFFF));
     }
     o->slot = i;
     q->state[i] = 3;
@@ -471,7 +471,7 @@ void knockDownMan(Unk80064A7C *o) {
     q->vel[i].vy = 0;
     setAnim(q->anim[i].anim, (s16)randRange(3) + 6, 0, 0xA4, 4);
     q->anim[i].busy = 1;
-    func_8006661C(&q->pos[i]);
+    createSmokePuff(&q->pos[i]);
     o->noneKnocked = 0;
     o->count++;
 }
@@ -542,7 +542,7 @@ void drawBonus(Unk80064F68 *p) {
     Color4 top2 = D_800B5970;
     Color4 bottom2 = D_800B5974;
 
-    drawText(90, 190, func_80077DC8(D_800B5638), 0xC00, 1280, top1.c, bottom1.c);
+    drawText(90, 190, getText(D_800B5638), 0xC00, 1280, top1.c, bottom1.c);
     drawNumber(228, 188, p->value, 0xC00, 1280, top2.c, bottom2.c);
 }
 
@@ -555,10 +555,10 @@ typedef struct {
 void countBonus(Unk8005F880 *arg0) {
     if (arg0->bonus != 0) {
         if (arg0->bonus < arg0->bonusStep) {
-            func_8006DE2C(arg0->bonus);
+            addScore(arg0->bonus);
             arg0->bonus = 0;
         } else {
-            func_8006DE2C(arg0->bonusStep);
+            addScore(arg0->bonusStep);
             arg0->bonus -= arg0->bonusStep;
         }
     }
@@ -586,7 +586,7 @@ extern char D_80091B14[];
 
 void drawSkipHelp(void) {
     if (gFrameCount & 8) {
-        drawText(160, 211, func_80077DC8(D_80091B14), 0x320, 0x12C, gColorRed, gColorWhite);
+        drawText(160, 211, getText(D_80091B14), 0x320, 0x12C, gColorRed, gColorWhite);
     }
 }
 
@@ -642,14 +642,14 @@ void resultsTask(void) {
     Color4 c5 = D_800B5984;
     s16 s;
 
-    func_800266C8();
+    tickDispDelay();
     setOrbitCamera(p->camAngle, p->camHeight);
     p->camAngle += 8;
     drawSpotlitFloor();
     scoreTask();
     if (gLoadState == 6) {
         drawSkipHelp();
-        if (D_8009730E & *(volatile s32 *)D_800B64FC) {
+        if (gMaskStart & *(volatile s32 *)gPadPressedMapped) {
             gScore = p->finalScore;
             gPendingScore = 0;
             dismissResultsRows();
@@ -670,8 +670,8 @@ void resultsTask(void) {
             c5.c[0] = lerp12(200, c5.c[0], s);
             c5.c[1] = lerp12(0, c5.c[1], s);
             c5.c[2] = lerp12(0, c5.c[2], s);
-            drawText(0xA0, 0x44, func_80077DC8(D_80091B28), 0x600, 1000, c3.c, c2.c);
-            drawText(0xA0, 0x78, func_80077DC8(D_800B55A4), 0x1400, 0x960, c4.c, c5.c);
+            drawText(0xA0, 0x44, getText(D_80091B28), 0x600, 1000, c3.c, c2.c);
+            drawText(0xA0, 0x78, getText(D_800B55A4), 0x1400, 0x960, c4.c, c5.c);
         } else if (gEndReason == 0) {
             s = gSinTable[((p->timer << 4) + 0x400) & 0xFFF];
             s = abs(s);
@@ -683,15 +683,15 @@ void resultsTask(void) {
             c5.c[0] = lerp12(200, c5.c[0], s);
             c5.c[1] = lerp12(0, c5.c[1], s);
             c5.c[2] = lerp12(0, c5.c[2], s);
-            drawText(0xA0, 0x44, func_80077DC8(D_80091B48), 0x600, 1000, c3.c, c2.c);
-            drawText(0xA0, 0x78, func_80077DC8(D_800B55A4), 0x1400, 0x960, c4.c, c5.c);
+            drawText(0xA0, 0x44, getText(D_80091B48), 0x600, 1000, c3.c, c2.c);
+            drawText(0xA0, 0x78, getText(D_800B55A4), 0x1400, 0x960, c4.c, c5.c);
         } else if (gOptions->unk1A != 0) {
             drawText(0xA0, 0x78, D_800B599C, 0x753, 0x7D0, c0.c, c1.c);
         } else {
-            drawText(0xA0, 0x78, func_80077DC8(D_80091B5C), 0x753, 0x7D0, c0.c, c1.c);
+            drawText(0xA0, 0x78, getText(D_80091B5C), 0x753, 0x7D0, c0.c, c1.c);
         }
         p->camHeight = stepTowards(p->camHeight, 0x280, 0x40);
-        if (p->timer-- < 0 && D_800B5EB4 != 0) {
+        if (p->timer-- < 0 && gSoundsLoaded != 0) {
             p->knockDelay = 1;
             p->state = 0;
             p->timer = 10;
@@ -767,7 +767,7 @@ void resultsTask(void) {
             p->camHeight = stepTowards(p->camHeight, 0x1000, 0x40);
         }
         if (p->bonus != 0 && p->fullBonus != 0) {
-            func_800685C0(9, 0x1000, (u32)(p->bonus * 0xFFF) / p->fullBonus);
+            playSoundPanned(9, 0x1000, (u32)(p->bonus * 0xFFF) / p->fullBonus);
             countBonus(p);
             drawBonus(p);
             return;
@@ -799,10 +799,10 @@ void drawWhiteFade(u8 c) {
     t->g0 = c;
     t->b0 = c;
     SetSemiTrans(t, 1);
-    AddPrim(D_800B62CC + 1, t++);
+    AddPrim(gCurOt + 1, t++);
     m = (DR_MODE *)t;
     SetDrawMode(m, 1, 1, GetTPage(0, 2, 0, 0), 0);
-    AddPrim(D_800B62CC + 1, m);
+    AddPrim(gCurOt + 1, m);
     gNextPrim = m + 1;
 }
 
@@ -836,7 +836,7 @@ void wipeTask(void) {
     TILE *tile = gNextPrim;
     s16 w, h;
 
-    if ((u32)((u8 *)tile - D_800B6334) > 0xD7EF) {
+    if ((u32)((u8 *)tile - gPrimStart) > 0xD7EF) {
         stopCdAudio();
         gScoreScreenOn = 2;
         removeCurrentTask();
@@ -853,7 +853,7 @@ void wipeTask(void) {
     tile->r0 = 0;
     tile->g0 = 0;
     tile->b0 = 0;
-    AddPrim(D_800B62CC + 1, tile);
+    AddPrim(gCurOt + 1, tile);
     gNextPrim = tile + 1;
     if (data->level > 0x1068) {
         gScoreScreenOn = 2;
@@ -872,11 +872,11 @@ extern s16 D_800B5728;
 void resultsTask(void);
 void spotlightInitTask(void);
 void highScoreInitTask(void);
-extern s16 D_800B64EC;
-extern s16 D_800B5CE8;
-extern s16 D_800B649C;
-extern s16 D_800B6664;
-extern s16 D_800B63BC;
+extern s16 gSafetyTotal;
+extern s16 gSafetyLeft;
+extern s16 gCitizenTotal;
+extern s16 gCitizensHit;
+extern s16 gCarDamage;
 extern s16 D_800B64B4;
 
 void resultsInitTask(void) {
@@ -884,35 +884,35 @@ void resultsInitTask(void) {
 
     D_800B6364 = 0;
     D_800B5728 = -1;
-    func_800279E4(0x140);
+    setScreenWidth(0x140);
     D_800B5E5C = gScreenWidth >> 1;
     D_800B5E64 = gScreenHeight >> 1;
     func_80072E40();
-    func_80026710(10);
+    blankDisplay(10);
     removeTasksByFlags(1);
-    func_80068C70();
-    func_80025E50();
-    D_800B6694 = 0;
-    D_800B5F34 = D_800916E4;
+    initVoices();
+    initPrimBuffers();
+    gDrawStep = 0;
+    gDrawSteps = D_800916E4;
     DrawSync(0);
     VSync(0);
     resetSpotlight();
     p->camHeight = 0x1000;
     p->camAngle = 0;
     if (gEndReason == 2) {
-        D_800B5D0C = 8;
+        gGameMode = 8;
         createTask(spotlightInitTask, 3, 0xE);
         gCurTask->func = highScoreInitTask;
         return;
     }
-    func_80063C4C();
+    moveResultsTextures();
     if (gEndReason == 1 || gEndReason == 4) {
-        D_800B5D0C = 2;
+        gGameMode = 2;
     }
     p->knocked = 0;
     p->timer = 70;
-    if (D_800B64EC != 0) {
-        p->safetyPercent = D_800B5CE8 * 100 / D_800B64EC;
+    if (gSafetyTotal != 0) {
+        p->safetyPercent = gSafetyLeft * 100 / gSafetyTotal;
     } else {
         p->safetyPercent = 0;
     }
@@ -922,8 +922,8 @@ void resultsInitTask(void) {
     if (p->safetyPercent > 100) {
         p->safetyPercent = 100;
     }
-    if (D_800B649C != 0) {
-        p->citizenPercent = (D_800B649C - D_800B6664) * 100 / D_800B649C;
+    if (gCitizenTotal != 0) {
+        p->citizenPercent = (gCitizenTotal - gCitizensHit) * 100 / gCitizenTotal;
     } else {
         p->citizenPercent = 0;
     }
@@ -934,7 +934,7 @@ void resultsInitTask(void) {
         p->citizenPercent = 100;
     }
     p->citizenPercent = 100 - p->citizenPercent;
-    p->damagePercent = D_800B63BC;
+    p->damagePercent = gCarDamage;
     if (p->damagePercent > 100) {
         p->damagePercent = 100;
     }
@@ -983,7 +983,7 @@ typedef struct {
     s16 unk214;
 } Unk8006661C;
 
-void func_80066030(void) {
+void smokePuffTask(void) {
     Unk8006661C *obj = (Unk8006661C *)gCurTask->vals;
     POLY_FT4 *prim;
     POLY_FT4 *p;
@@ -1007,7 +1007,7 @@ void func_80066030(void) {
     prim = gNextPrim;
     ApplyMatrix(&gViewMatrix, &gRelPos, &gTempVec);
     SetRotMatrix(&gViewMatrix);
-    func_80084978(&gViewMatrix, &gTempVec);
+    TransMatrix(&gViewMatrix, &gTempVec);
     SetTransMatrix(&gViewMatrix);
     gOtz = RotTransPers(&gZeroVec, (s32 *)sxy, &gGteP, &gGteFlag);
     obj->unk210 += 0x20;
@@ -1075,7 +1075,7 @@ void func_80066030(void) {
             p->g0 = shade;
             p->b0 = shade;
             SetSemiTrans(prim, 1);
-            AddPrim(D_800B62CC + (gOtz >> 3), p++);
+            AddPrim(gCurOt + (gOtz >> 3), p++);
             prim++;
             obj->size[i] += obj->life[i] * gFrameStep;
             obj->velY[i] += obj->velZ[i] * gFrameStep;
@@ -1087,8 +1087,8 @@ void func_80066030(void) {
     }
 }
 
-void func_8006661C(VECTOR *pos) {
-    Unk8003BA6C_Task *t = createTask(func_80066030, 3, 0x218);
+void createSmokePuff(VECTOR *pos) {
+    Unk8003BA6C_Task *t = createTask(smokePuffTask, 3, 0x218);
     Unk8006661C *d;
     s16 i = 3;
 
@@ -1112,17 +1112,17 @@ void func_8006661C(VECTOR *pos) {
     }
 }
 
-extern SpuVoiceAttr D_801F76E4;
+extern SpuVoiceAttr gVoiceAttr;
 extern s16 D_801F76F8;
 extern s16 gSinTable[];
-extern Unk801DA6D0 D_801DA6D0[];
+extern Unk801DA6D0 gVoices[];
 
 void func_80066730(pos, ang, voice)
 VECTOR *pos;
 s32 ang;
 s16 voice;
 {
-    Unk801DA6D0 *e = &D_801DA6D0[voice];
+    Unk801DA6D0 *e = &gVoices[voice];
     SVECTOR v;
     VECTOR out;
     SVECTOR r;
@@ -1141,16 +1141,16 @@ s16 voice;
     a = (*yaw + angleXZ32(&gCameraPos, pos)) & 0xFFF;
     off = distanceXZ32(pos, &gCameraPos);
     if (off > range) {
-        func_80066B58(0, 0, voice);
-        D_801F76E4.mask = 3;
-        D_801F76E4.voice = 1 << voice;
-        SpuSetVoiceAttr(&D_801F76E4);
+        setVoiceVolume(0, 0, voice);
+        gVoiceAttr.mask = 3;
+        gVoiceAttr.voice = 1 << voice;
+        SpuSetVoiceAttr(&gVoiceAttr);
         return;
     }
     vol = lerp12(e->fade.d.vol, 0, (off << 12) / range);
     e->unk0 = (gSinTable[a] + 0x1000) >> 1;
-    func_80066B58((vol * (u16)e->unk0) >> 12, (vol * (0x1000 - (u16)e->unk0)) >> 12, voice);
-    D_801F76E4.mask = 3;
+    setVoiceVolume((vol * (u16)e->unk0) >> 12, (vol * (0x1000 - (u16)e->unk0)) >> 12, voice);
+    gVoiceAttr.mask = 3;
     v.vx = 0;
     v.vy = 0;
     r.vx = 0;
@@ -1165,10 +1165,10 @@ s16 voice;
     } else {
         off = out.vz + 0x640;
     }
-    D_801F76E4.pitch = off + (u16)e->unk16;
-    D_801F76E4.voice = 1 << voice;
-    D_801F76E4.mask |= 0x10;
-    SpuSetVoiceAttr(&D_801F76E4);
+    gVoiceAttr.pitch = off + (u16)e->unk16;
+    gVoiceAttr.voice = 1 << voice;
+    gVoiceAttr.mask |= 0x10;
+    SpuSetVoiceAttr(&gVoiceAttr);
 }
 
 void func_800669C0(Unk800B659C *obj, s16 side) {
@@ -1176,7 +1176,7 @@ void func_800669C0(Unk800B659C *obj, s16 side) {
     s16 r;
     s32 d;
 
-    if (gOptions->unk0 == 5 && obj == D_800B659C) {
+    if (gOptions->unk0 == 5 && obj == gPlayerCar) {
         if (side > 0) {
             l = 0x10;
             r = 0xA;
@@ -1184,19 +1184,19 @@ void func_800669C0(Unk800B659C *obj, s16 side) {
             l = 0xA;
             r = 0x10;
         }
-        D_8018CC68.unk0 = 0;
-        D_8018CC68.unk2 = 0;
-        D_8018CC68.unk4 = 0x1FFF;
-        D_8018CC68.unk6 = randRange(0x100) + 0x400;
-        D_8018CC68.unk8 = randRange(2) + 3;
-        D_8018CC68.unk16 = l;
-        func_800691E8(&D_8018CC68, (s32)func_80067DEC);
-        D_8018CC68.unk0 = 0x1000;
-        D_8018CC68.unk2 = randRange(0x100);
+        gSoundReq.unk0 = 0;
+        gSoundReq.unk2 = 0;
+        gSoundReq.unk4 = 0x1FFF;
+        gSoundReq.unk6 = randRange(0x100) + 0x400;
+        gSoundReq.unk8 = randRange(2) + 3;
+        gSoundReq.unk16 = l;
+        playSound(&gSoundReq, (s32)voiceFadeOut);
+        gSoundReq.unk0 = 0x1000;
+        gSoundReq.unk2 = randRange(0x100);
         d = randRange(0x80) - 0x40;
-        D_8018CC68.unk16 = r;
-        D_8018CC68.unk6 += d;
-        func_800691E8(&D_8018CC68, (s32)func_80067DEC);
+        gSoundReq.unk16 = r;
+        gSoundReq.unk6 += d;
+        playSound(&gSoundReq, (s32)voiceFadeOut);
     } else {
         func_800686A0((s16)randRange(2) + 3, &obj->pos, (s16)randRange(8) + 0xC);
     }

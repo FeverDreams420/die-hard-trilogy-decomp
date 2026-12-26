@@ -12,10 +12,10 @@
 #include "dh3/ui/text.h"
 
 s32 randRange(s32);
-extern SpuVoiceAttr D_801F76E4;
+extern SpuVoiceAttr gVoiceAttr;
 extern s16 D_801F76F8;
 extern s16 gSinTable[];
-extern Unk801DA6D0 D_801DA6D0[];
+extern Unk801DA6D0 gVoices[];
 
 INCLUDE_RODATA("asm/dh3/nonmatchings/engine/sound", D_80086F1C);
 
@@ -33,74 +33,74 @@ void func_80066B1C(s32 v) {
     }
 }
 
-extern SpuVoiceAttr D_801F76E4;
-extern SpuVolume D_801FA254[];
+extern SpuVoiceAttr gVoiceAttr;
+extern SpuVolume gVoiceVols[];
 
-void func_80066B58(s32 left, s32 right, s16 voice) {
+void setVoiceVolume(s32 left, s32 right, s16 voice) {
     if (gSaveData->mono != 0) {
         left = (left + right) >> 1;
-        D_801F76E4.volume.left = (left * gSaveData->soundVolume) >> 12;
-        D_801F76E4.volume.right = (left * gSaveData->soundVolume) >> 12;
+        gVoiceAttr.volume.left = (left * gSaveData->soundVolume) >> 12;
+        gVoiceAttr.volume.right = (left * gSaveData->soundVolume) >> 12;
     } else {
-        D_801F76E4.volume.left = (left * gSaveData->soundVolume) >> 12;
-        D_801F76E4.volume.right = (right * gSaveData->soundVolume) >> 12;
+        gVoiceAttr.volume.left = (left * gSaveData->soundVolume) >> 12;
+        gVoiceAttr.volume.right = (right * gSaveData->soundVolume) >> 12;
     }
-    D_801FA254[voice].left = D_801F76E4.volume.left;
-    D_801FA254[voice].right = D_801F76E4.volume.right;
+    gVoiceVols[voice].left = gVoiceAttr.volume.left;
+    gVoiceVols[voice].right = gVoiceAttr.volume.right;
 }
 
-void func_80066C30(void) {
-    D_801F76E4.volume.left = 0;
-    D_801F76E4.volume.right = 0;
-    D_801F76E4.mask = 3;
-    D_801F76E4.voice = 0xFFFFFF;
-    SpuSetVoiceAttr(&D_801F76E4);
+void muteAllVoices(void) {
+    gVoiceAttr.volume.left = 0;
+    gVoiceAttr.volume.right = 0;
+    gVoiceAttr.mask = 3;
+    gVoiceAttr.voice = 0xFFFFFF;
+    SpuSetVoiceAttr(&gVoiceAttr);
 }
 
-void func_80066C7C(void) {
+void restoreVoiceVolumes(void) {
     s16 i = 23;
 
     do {
-        D_801F76E4.volume.left = D_801FA254[i].left;
-        D_801F76E4.volume.right = D_801FA254[i].right;
-        D_801F76E4.mask = 3;
-        D_801F76E4.voice = 1 << i;
-        SpuSetVoiceAttr(&D_801F76E4);
+        gVoiceAttr.volume.left = gVoiceVols[i].left;
+        gVoiceAttr.volume.right = gVoiceVols[i].right;
+        gVoiceAttr.mask = 3;
+        gVoiceAttr.voice = 1 << i;
+        SpuSetVoiceAttr(&gVoiceAttr);
     } while (i-- != 0);
 }
 
-void func_8006902C(s16 v);
+void voiceSweep(s16 v);
 
-void func_80066D18(s16 id) {
+void playSweepSound(s16 id) {
     s32 unused[2];
 
-    D_8018CC68.unk0 = 0x800;
-    D_8018CC68.unk10 = randRange(0x40) + 0x40;
-    D_8018CC68.unk2 = 5;
-    D_8018CC68.unk4 = 3000;
-    D_8018CC68.unk12 = 100;
-    D_8018CC68.unk6 = 0x400;
-    D_8018CC68.unk14 = -randRange(3) - 3;
-    D_8018CC68.unk8 = id;
-    func_800691E8(&D_8018CC68, (s32)func_8006902C);
-    D_8018CC68.unk10 = -randRange(0x40) - 0x40;
-    D_8018CC68.unk14 = -randRange(3) - 3;
-    D_8018CC68.unk8 = id;
-    func_800691E8(&D_8018CC68, (s32)func_8006902C);
+    gSoundReq.unk0 = 0x800;
+    gSoundReq.unk10 = randRange(0x40) + 0x40;
+    gSoundReq.unk2 = 5;
+    gSoundReq.unk4 = 3000;
+    gSoundReq.unk12 = 100;
+    gSoundReq.unk6 = 0x400;
+    gSoundReq.unk14 = -randRange(3) - 3;
+    gSoundReq.unk8 = id;
+    playSound(&gSoundReq, (s32)voiceSweep);
+    gSoundReq.unk10 = -randRange(0x40) - 0x40;
+    gSoundReq.unk14 = -randRange(3) - 3;
+    gSoundReq.unk8 = id;
+    playSound(&gSoundReq, (s32)voiceSweep);
 }
 
-extern Unk801DA6D0 D_801DA6D0[];
+extern Unk801DA6D0 gVoices[];
 
 void func_80066E0C(s16 n) {
-    Unk801DA6D0 *p = &D_801DA6D0[n];
+    Unk801DA6D0 *p = &gVoices[n];
     s16 d;
     s16 v;
 
-    if (D_800B622C == 0 || gTaskPtrs1[3] == NULL || D_800B5D0C == 5) {
-        func_80068BD4(n);
+    if (D_800B622C == 0 || gTaskPtrs1[3] == NULL || gGameMode == 5) {
+        stopVoice(n);
         return;
     }
-    if ((D_80097304[2] & D_800B6224[0]) || (D_80097304[0] & D_800B6224[0])) {
+    if ((gMaskR1[2] & gPadMapped[0]) || (gMaskR1[0] & gPadMapped[0])) {
         p->unk4 = stepTowards(p->unk4, p->fade.d.vol, 0xFD0);
         p->unk6 = p->unk16;
     } else if (p->unk16 == 0x800) {
@@ -109,75 +109,75 @@ void func_80066E0C(s16 n) {
     } else {
         p->unk4 = 0;
     }
-    if (D_800B659C->unk196 != 0) {
-        d = distanceXZ32(&D_800B659C->pos, &gCameraPos);
+    if (gPlayerCar->unk196 != 0) {
+        d = distanceXZ32(&gPlayerCar->pos, &gCameraPos);
         if (d > 0x2000) {
             d = 0x2000;
         }
-        p->unk0 = (gSinTable[((u16)gCameraRotY + angleXZ32(&gCameraPos, &D_800B659C->pos)) & 0xFFF] + 0x1000) >> 1;
+        p->unk0 = (gSinTable[((u16)gCameraRotY + angleXZ32(&gCameraPos, &gPlayerCar->pos)) & 0xFFF] + 0x1000) >> 1;
         v = lerp12(p->unk4, 0, d / 3);
     } else {
         p->unk0 = p->fade.d.pan;
         v = p->unk4;
     }
     func_80066B1C((u16)p->unk6 + p->bend);
-    func_80066B58((s16)((v * (u16)p->unk0) >> 12), (s16)((v * (0x1000 - (u16)p->unk0)) >> 12), n);
-    D_801F76E4.mask = 0x13;
-    D_801F76E4.voice = 1 << n;
-    SpuSetVoiceAttr(&D_801F76E4);
+    setVoiceVolume((s16)((v * (u16)p->unk0) >> 12), (s16)((v * (0x1000 - (u16)p->unk0)) >> 12), n);
+    gVoiceAttr.mask = 0x13;
+    gVoiceAttr.voice = 1 << n;
+    SpuSetVoiceAttr(&gVoiceAttr);
 }
 
 extern s16 D_800B5748;
 
 void func_800670B8(void) {
-    D_8018CC68.unk0 = 0;
-    D_8018CC68.unk2 = 0;
-    D_8018CC68.unk4 = 0;
-    D_8018CC68.unk6 = 0x400;
-    D_8018CC68.unk14 = 0;
+    gSoundReq.unk0 = 0;
+    gSoundReq.unk2 = 0;
+    gSoundReq.unk4 = 0;
+    gSoundReq.unk6 = 0x400;
+    gSoundReq.unk14 = 0;
     switch (D_800B5748) {
     case 0:
-        D_8018CC68.unk12 = 0x3000;
-        D_8018CC68.unk8 = 0x28;
-        D_8018CC68.unk16 = 0x800;
+        gSoundReq.unk12 = 0x3000;
+        gSoundReq.unk8 = 0x28;
+        gSoundReq.unk16 = 0x800;
         break;
     case 2:
-        D_8018CC68.unk14 = 1;
-        D_8018CC68.unk12 = 0x2710;
-        D_8018CC68.unk8 = 0x36;
-        D_8018CC68.unk16 = 0x4C8;
+        gSoundReq.unk14 = 1;
+        gSoundReq.unk12 = 0x2710;
+        gSoundReq.unk8 = 0x36;
+        gSoundReq.unk16 = 0x4C8;
         break;
     case 3:
-        D_8018CC68.unk14 = 1;
-        D_8018CC68.unk12 = 0x2FA8;
-        D_8018CC68.unk8 = 0x35;
-        D_8018CC68.unk16 = 0x384;
+        gSoundReq.unk14 = 1;
+        gSoundReq.unk12 = 0x2FA8;
+        gSoundReq.unk8 = 0x35;
+        gSoundReq.unk16 = 0x384;
         break;
     default:
-        D_8018CC68.unk14 = 1;
-        D_8018CC68.unk12 = 0x2710;
-        D_8018CC68.unk8 = 0x35;
-        D_8018CC68.unk16 = 0x4C8;
+        gSoundReq.unk14 = 1;
+        gSoundReq.unk12 = 0x2710;
+        gSoundReq.unk8 = 0x35;
+        gSoundReq.unk16 = 0x4C8;
         break;
     }
-    D_8018CC68.unk10 = 0x200;
-    func_800691E8(&D_8018CC68, (s32)func_80066E0C);
-    D_8018CC68.unk10 = 0xE00;
-    D_8018CC68.unk14 = 0;
-    func_800691E8(&D_8018CC68, (s32)func_80066E0C);
+    gSoundReq.unk10 = 0x200;
+    playSound(&gSoundReq, (s32)func_80066E0C);
+    gSoundReq.unk10 = 0xE00;
+    gSoundReq.unk14 = 0;
+    playSound(&gSoundReq, (s32)func_80066E0C);
 }
 
 void func_80067210(void) {
-    D_800B6374 = randRange(4) + 0x24;
+    gSpeechLocked = randRange(4) + 0x24;
 }
 
 void func_8006723C(void) {
-    D_800B6374 = randRange(4) + 0x20;
+    gSpeechLocked = randRange(4) + 0x20;
 }
 
 void func_80067268(void) {
     if (gCurTask->args[0]-- < 0) {
-        D_800B6374 = randRange(4) + 0x20;
+        gSpeechLocked = randRange(4) + 0x20;
         removeCurrentTask();
     }
 }
@@ -186,7 +186,7 @@ void func_80067268(void);
 
 void func_800672BC(void) {
     gTaskArgs[0] = randRange(20) + 30;
-    func_80072374(func_80067268, 0);
+    createPlainTask(func_80067268, 0);
 }
 
 extern s16 D_800B5D2C;
@@ -208,38 +208,38 @@ void func_80067394(void *p, s16 arg) {
     if (D_800B64E4 == 0) {
         func_800683FC(func_800672F8(1), p);
     } else if (gOptions->unk0 == 5) {
-        func_80068200(func_800672F8(1), p);
-        func_8006862C(5);
+        playSoundAtPos(func_800672F8(1), p);
+        playSoundCentered(5);
         func_80068500(func_800672F8(1));
     } else {
-        func_80068200(func_800672F8(1), p);
-        func_800683FC(func_800672F8(1), &D_800B659C->unk50);
+        playSoundAtPos(func_800672F8(1), p);
+        func_800683FC(func_800672F8(1), &gPlayerCar->unk50);
     }
 }
 
-extern s16 D_800B5D34;
+extern s16 gSoundPan;
 
 void func_80067470(s16 voice) {
-    Unk801DA6D0 *e = &D_801DA6D0[voice];
+    Unk801DA6D0 *e = &gVoices[voice];
     s16 d;
     s16 v;
     s16 l;
     s16 r;
 
-    if (D_800B659C->unk196 != 0) {
-        d = distanceXZ32(&D_800B659C->pos, &gCameraPos);
+    if (gPlayerCar->unk196 != 0) {
+        d = distanceXZ32(&gPlayerCar->pos, &gCameraPos);
         if (d > 0x2000) {
             return;
         }
-        D_800B5D34 = (gSinTable[((u16)gCameraRotY + angleXZ32(&D_800B659C->pos, &gCameraPos)) & 0xFFF] + 0x1000) >> 1;
+        gSoundPan = (gSinTable[((u16)gCameraRotY + angleXZ32(&gPlayerCar->pos, &gCameraPos)) & 0xFFF] + 0x1000) >> 1;
         v = lerp12(e->unk4, 0, d / 2);
-        l = (v * D_800B5D34) >> 12;
-        r = (v * (0x1000 - D_800B5D34)) >> 12;
+        l = (v * gSoundPan) >> 12;
+        r = (v * (0x1000 - gSoundPan)) >> 12;
     } else {
         l = (e->unk4 * (u16)e->unk0) >> 12;
         r = (e->unk4 * (0x1000 - (u16)e->unk0)) >> 12;
     }
-    func_80066B58(l, r, voice);
+    setVoiceVolume(l, r, voice);
 }
 
 extern s16 D_800B59A8[];
@@ -262,21 +262,21 @@ extern s16 D_800B59A4;
 extern u16 D_800B5764[];
 
 void func_80067630(void) {
-    D_8018CC68.unk2 = 0;
-    if (D_800B659C->unk196 != 0) {
-        D_8018CC68.unk0 = 0x800;
-        D_8018CC68.unk4 = D_800B59A4 / 2;
+    gSoundReq.unk2 = 0;
+    if (gPlayerCar->unk196 != 0) {
+        gSoundReq.unk0 = 0x800;
+        gSoundReq.unk4 = D_800B59A4 / 2;
     } else {
-        D_8018CC68.unk0 = 0;
-        D_8018CC68.unk6 = 0x41A;
-        D_8018CC68.unk4 = D_800B59A4;
-        D_8018CC68.unk8 = D_800B5764[D_800B5748];
-        func_800691E8(&D_8018CC68, 0);
-        D_8018CC68.unk0 = 0x1000;
+        gSoundReq.unk0 = 0;
+        gSoundReq.unk6 = 0x41A;
+        gSoundReq.unk4 = D_800B59A4;
+        gSoundReq.unk8 = D_800B5764[D_800B5748];
+        playSound(&gSoundReq, 0);
+        gSoundReq.unk0 = 0x1000;
     }
-    D_8018CC68.unk6 = 0x418;
-    D_8018CC68.unk8 = D_800B5764[D_800B5748];
-    func_800691E8(&D_8018CC68, 0);
+    gSoundReq.unk6 = 0x418;
+    gSoundReq.unk8 = D_800B5764[D_800B5748];
+    playSound(&gSoundReq, 0);
 }
 
 extern s16 D_800B5736;
@@ -309,26 +309,26 @@ typedef struct {
 void func_80067754(voice)
 s16 voice;
 {
-    Unk801DA6D0 *e = &D_801DA6D0[voice];
-    s16 max = *(s16 *)&D_80092480[D_800B659C->unk8].pad2E[8];
-    s16 speed = vecLength(&((Unk80067754_Car *)D_800B659C)->vel);
+    Unk801DA6D0 *e = &gVoices[voice];
+    s16 max = *(s16 *)&gCarStats[gPlayerCar->unk8].pad2E[8];
+    s16 speed = vecLength(&((Unk80067754_Car *)gPlayerCar)->vel);
     s16 k;
     s16 d;
     s32 limit;
     s32 p;
 
     if (D_800B622C == 0 || gTaskPtrs1[3] == NULL) {
-        func_80068BD4(voice);
+        stopVoice(voice);
         return;
     }
     k = speed * 4095 / max;
-    if (D_800B573C < speed || ((Unk80067754_Car *)D_800B659C)->unk60 == max) {
+    if (D_800B573C < speed || ((Unk80067754_Car *)gPlayerCar)->unk60 == max) {
         if (D_800B66E4 <= 0) {
             func_80067630();
         }
         D_800B66E4 = 16;
     }
-    D_800B573C = vecLength(&((Unk80067754_Car *)D_800B659C)->vel);
+    D_800B573C = vecLength(&((Unk80067754_Car *)gPlayerCar)->vel);
     D_800B66E4--;
     if (D_800B66E4 > 0) {
         D_800B5738 = stepTowards(D_800B5738, D_800B59C0[D_800B5736], D_80093990[D_800B5748][D_800B5736] * gFrameStep);
@@ -345,7 +345,7 @@ s16 voice;
                 D_800B5736++;
                 D_800B5738 = D_800B59B8[D_800B5736];
                 D_800B65BC = 0;
-                ((Unk80067754_Car *)D_800B659C)->unk176 = 0x1180;
+                ((Unk80067754_Car *)gPlayerCar)->unk176 = 0x1180;
             }
         }
     } else {
@@ -369,17 +369,17 @@ s16 voice;
     e->unk4 = (D_800B573A * e->fade.d.vol) >> 12;
     func_80067470(voice);
     p = func_800675D8((s16)(D_800B5738 + e->unk16));
-    if (D_800B659C->unk124 != 0) {
+    if (gPlayerCar->unk124 != 0) {
         D_800B5738 = D_800B59C0[D_800B5736];
         D_800B5736 = 3;
-        p += D_800B659C->unk124 * 20;
-    } else if (D_800B659C->unk14C > 8) {
+        p += gPlayerCar->unk124 * 20;
+    } else if (gPlayerCar->unk14C > 8) {
         p += 0x200;
     }
     func_80066B1C((s16)p);
-    D_801F76E4.mask = 0x13;
-    D_801F76E4.voice = 1 << voice;
-    SpuSetVoiceAttr(&D_801F76E4);
+    gVoiceAttr.mask = 0x13;
+    gVoiceAttr.voice = 1 << voice;
+    SpuSetVoiceAttr(&gVoiceAttr);
 }
 
 INCLUDE_SDATA("asm/dh3/nonmatchings/engine/sound", D_800B59B8);
@@ -395,35 +395,35 @@ extern s16 D_800B573A;
 void func_80067CA8(voice)
 s16 voice;
 {
-    Unk801DA6D0 *e = &D_801DA6D0[voice];
+    Unk801DA6D0 *e = &gVoices[voice];
     s32 p;
 
     if (D_800B622C == 0 || gTaskPtrs1[3] == NULL) {
-        func_80068BD4(voice);
+        stopVoice(voice);
         return;
     }
     e->unk4 = (D_800B573A * e->fade.d.vol) >> 12;
     func_80067470(voice);
     p = func_800675D8((s16)(randRange(8) + (D_800B5738 + e->unk16)));
-    if (D_800B659C->unk124 != 0) {
-        p += D_800B659C->unk124 * 15;
-    } else if (D_800B659C->unk14C > 8) {
+    if (gPlayerCar->unk124 != 0) {
+        p += gPlayerCar->unk124 * 15;
+    } else if (gPlayerCar->unk14C > 8) {
         p += 0x200;
     }
     func_80066B1C((s16)p);
-    D_801F76E4.mask = 0x13;
-    D_801F76E4.voice = 1 << voice;
-    SpuSetVoiceAttr(&D_801F76E4);
+    gVoiceAttr.mask = 0x13;
+    gVoiceAttr.voice = 1 << voice;
+    SpuSetVoiceAttr(&gVoiceAttr);
 }
 
-void func_80067DEC(s16 voice) {
-    Unk801DA6D0 *e = &D_801DA6D0[voice];
+void voiceFadeOut(s16 voice) {
+    Unk801DA6D0 *e = &gVoices[voice];
     s16 st;
 
     if (e->unkC > 10) {
         st = SpuGetKeyStatus(1 << voice);
         if (st == 0 || st == 3) {
-            func_80068BD4(voice);
+            stopVoice(voice);
             return;
         }
     }
@@ -432,13 +432,13 @@ void func_80067DEC(s16 voice) {
         if (e->unk4 < 0) {
             e->unk4 = 0;
         }
-        func_80066B58((s16)((e->unk4 * (u16)e->unk0) >> 12), (s16)((e->unk4 * (0x1000 - (u16)e->unk0)) >> 12), voice);
-        D_801F76E4.mask = 3;
-        D_801F76E4.voice = 1 << voice;
-        SpuSetVoiceAttr(&D_801F76E4);
+        setVoiceVolume((s16)((e->unk4 * (u16)e->unk0) >> 12), (s16)((e->unk4 * (0x1000 - (u16)e->unk0)) >> 12), voice);
+        gVoiceAttr.mask = 3;
+        gVoiceAttr.voice = 1 << voice;
+        SpuSetVoiceAttr(&gVoiceAttr);
     }
     if (e->unk4 == 0) {
-        func_80068BD4(voice);
+        stopVoice(voice);
     }
 }
 
@@ -453,44 +453,44 @@ void func_80067CA8();
 void func_80067754();
 
 void func_80067F3C(void) {
-    D_800B5748 = D_800B6C78[D_800B659C->unk8] - 1;
+    D_800B5748 = D_800B6C78[gPlayerCar->unk8] - 1;
     D_800B622C = 1;
     D_800B573A = 0xC78;
-    D_8018CC68.unk0 = 0x800;
-    D_8018CC68.unk2 = 0;
-    D_8018CC68.unk12 = D_800B59C8[D_800B5748];
-    D_8018CC68.unk8 = D_800B574C[D_800B5748];
-    D_8018CC68.unk16 = 2;
-    func_800691E8(&D_8018CC68, (s32)func_80067CA8);
-    D_8018CC68.unk0 = 0x800;
-    D_8018CC68.unk2 = 0;
-    D_8018CC68.unk12 = D_800B59C8[D_800B5748];
-    D_8018CC68.unk8 = D_800B574C[D_800B5748];
-    D_8018CC68.unk16 = 3;
-    func_800691E8(&D_8018CC68, (s32)func_80067754);
-    D_8018CC68.unk0 = 0x200;
-    D_8018CC68.unk2 = 0;
-    D_8018CC68.unk12 = D_800B59D0[D_800B5748];
-    D_8018CC68.unk8 = D_800B5754[D_800B5748];
-    D_8018CC68.unk16 = 0;
-    func_800691E8(&D_8018CC68, (s32)func_80067CA8);
-    D_8018CC68.unk0 = 0xE00;
-    D_8018CC68.unk2 = 0;
-    D_8018CC68.unk12 = D_800B59D0[D_800B5748];
-    D_8018CC68.unk8 = D_800B575C[D_800B5748];
-    D_8018CC68.unk16 = 1;
-    func_800691E8(&D_8018CC68, (s32)func_80067CA8);
-    D_8018CC68.unk0 = 0x1000;
-    D_8018CC68.unk2 = 200;
-    D_8018CC68.unk4 = 0x3FFF;
-    D_8018CC68.unk6 = 0x402;
-    D_8018CC68.unk8 = D_800B576C[D_800B5748];
-    func_800691E8(&D_8018CC68, 0);
-    D_8018CC68.unk0 = 0;
-    D_8018CC68.unk2 = 0;
-    D_8018CC68.unk4 = 0x3FFF;
-    D_8018CC68.unk6 = 0x400;
-    func_800691E8(&D_8018CC68, 0);
+    gSoundReq.unk0 = 0x800;
+    gSoundReq.unk2 = 0;
+    gSoundReq.unk12 = D_800B59C8[D_800B5748];
+    gSoundReq.unk8 = D_800B574C[D_800B5748];
+    gSoundReq.unk16 = 2;
+    playSound(&gSoundReq, (s32)func_80067CA8);
+    gSoundReq.unk0 = 0x800;
+    gSoundReq.unk2 = 0;
+    gSoundReq.unk12 = D_800B59C8[D_800B5748];
+    gSoundReq.unk8 = D_800B574C[D_800B5748];
+    gSoundReq.unk16 = 3;
+    playSound(&gSoundReq, (s32)func_80067754);
+    gSoundReq.unk0 = 0x200;
+    gSoundReq.unk2 = 0;
+    gSoundReq.unk12 = D_800B59D0[D_800B5748];
+    gSoundReq.unk8 = D_800B5754[D_800B5748];
+    gSoundReq.unk16 = 0;
+    playSound(&gSoundReq, (s32)func_80067CA8);
+    gSoundReq.unk0 = 0xE00;
+    gSoundReq.unk2 = 0;
+    gSoundReq.unk12 = D_800B59D0[D_800B5748];
+    gSoundReq.unk8 = D_800B575C[D_800B5748];
+    gSoundReq.unk16 = 1;
+    playSound(&gSoundReq, (s32)func_80067CA8);
+    gSoundReq.unk0 = 0x1000;
+    gSoundReq.unk2 = 200;
+    gSoundReq.unk4 = 0x3FFF;
+    gSoundReq.unk6 = 0x402;
+    gSoundReq.unk8 = D_800B576C[D_800B5748];
+    playSound(&gSoundReq, 0);
+    gSoundReq.unk0 = 0;
+    gSoundReq.unk2 = 0;
+    gSoundReq.unk4 = 0x3FFF;
+    gSoundReq.unk6 = 0x400;
+    playSound(&gSoundReq, 0);
     D_800B64CC = 0x2D;
     func_800670B8();
 }
@@ -499,23 +499,23 @@ void func_800681F0(void) {
     D_800B622C = 0;
 }
 
-extern s16 D_800B63DC;
+extern s16 gSoundVol;
 
-void func_80068200(s16 id, void *pos) {
+void playSoundAtPos(s16 id, void *pos) {
     u8 unused[8];
     s32 dist = distanceXZ32(pos, &gCameraPos);
 
     if (dist < 0x2001) {
         s32 ang = angleXZ32(&gCameraPos, pos);
 
-        D_800B5D34 = (gSinTable[((u16)gCameraRotY + ang) & 0xFFF] + 0x1000) >> 1;
-        D_800B63DC = lerp12(0x3FFF, 0, dist / 2);
-        D_8018CC68.unk0 = D_800B5D34;
-        D_8018CC68.unk2 = 0;
-        D_8018CC68.unk4 = D_800B63DC;
-        D_8018CC68.unk6 = randRange(0x100) + 0x400;
-        D_8018CC68.unk8 = id;
-        func_800691E8(&D_8018CC68, 0);
+        gSoundPan = (gSinTable[((u16)gCameraRotY + ang) & 0xFFF] + 0x1000) >> 1;
+        gSoundVol = lerp12(0x3FFF, 0, dist / 2);
+        gSoundReq.unk0 = gSoundPan;
+        gSoundReq.unk2 = 0;
+        gSoundReq.unk4 = gSoundVol;
+        gSoundReq.unk6 = randRange(0x100) + 0x400;
+        gSoundReq.unk8 = id;
+        playSound(&gSoundReq, 0);
     }
 }
 
@@ -526,14 +526,14 @@ void func_80068304(s16 id, VECTOR *pos) {
     if (dist < 0x2001) {
         s32 ang = angleXZ32(&gCameraPos, pos);
 
-        D_800B5D34 = (gSinTable[((u16)gCameraRotY + ang) & 0xFFF] + 0x1000) >> 1;
-        D_800B63DC = lerp12(0x3FFF, 0, dist / 2);
-        D_8018CC68.unk0 = D_800B5D34;
-        D_8018CC68.unk2 = 0;
-        D_8018CC68.unk4 = D_800B63DC;
-        D_8018CC68.unk6 = 0x400;
-        D_8018CC68.unk8 = id;
-        func_800691E8(&D_8018CC68, 0);
+        gSoundPan = (gSinTable[((u16)gCameraRotY + ang) & 0xFFF] + 0x1000) >> 1;
+        gSoundVol = lerp12(0x3FFF, 0, dist / 2);
+        gSoundReq.unk0 = gSoundPan;
+        gSoundReq.unk2 = 0;
+        gSoundReq.unk4 = gSoundVol;
+        gSoundReq.unk6 = 0x400;
+        gSoundReq.unk8 = id;
+        playSound(&gSoundReq, 0);
     }
 }
 
@@ -544,14 +544,14 @@ void func_800683FC(s16 id, void *pos) {
     if (dist < 0x2001) {
         s32 ang = angleXZ32(&gCameraPos, pos);
 
-        D_800B5D34 = (gSinTable[((u16)gCameraRotY + ang) & 0xFFF] + 0x1000) >> 1;
-        D_800B63DC = lerp12(0x3FFF, 0, dist / 2);
-        D_8018CC68.unk0 = D_800B5D34;
-        D_8018CC68.unk2 = 0;
-        D_8018CC68.unk4 = D_800B63DC;
-        D_8018CC68.unk6 = randRange(0x100) + 0x400;
-        D_8018CC68.unk8 = id;
-        func_800691E8(&D_8018CC68, 0);
+        gSoundPan = (gSinTable[((u16)gCameraRotY + ang) & 0xFFF] + 0x1000) >> 1;
+        gSoundVol = lerp12(0x3FFF, 0, dist / 2);
+        gSoundReq.unk0 = gSoundPan;
+        gSoundReq.unk2 = 0;
+        gSoundReq.unk4 = gSoundVol;
+        gSoundReq.unk6 = randRange(0x100) + 0x400;
+        gSoundReq.unk8 = id;
+        playSound(&gSoundReq, 0);
     }
 }
 
@@ -559,40 +559,40 @@ void func_80068500(s32 id) {
     u8 unused[8];
     s32 d;
 
-    D_8018CC68.unk0 = 0;
-    D_8018CC68.unk2 = 10;
-    D_8018CC68.unk4 = 0x3FFF;
-    D_8018CC68.unk6 = randRange(100) + 0x400;
-    D_8018CC68.unk8 = id;
-    func_800691E8(&D_8018CC68, 0);
-    D_8018CC68.unk0 = 0x1000;
-    D_8018CC68.unk2 = 0;
-    D_8018CC68.unk4 = 0x3FFF;
+    gSoundReq.unk0 = 0;
+    gSoundReq.unk2 = 10;
+    gSoundReq.unk4 = 0x3FFF;
+    gSoundReq.unk6 = randRange(100) + 0x400;
+    gSoundReq.unk8 = id;
+    playSound(&gSoundReq, 0);
+    gSoundReq.unk0 = 0x1000;
+    gSoundReq.unk2 = 0;
+    gSoundReq.unk4 = 0x3FFF;
     d = randRange(0x20) - 0x10;
-    D_8018CC68.unk6 += d;
-    func_800691E8(&D_8018CC68, 0);
+    gSoundReq.unk6 += d;
+    playSound(&gSoundReq, 0);
 }
 
-void func_800685C0(s16 arg0, s16 arg1, s16 arg2) {
+void playSoundPanned(s16 arg0, s16 arg1, s16 arg2) {
     s32 unused[2];
 
-    D_8018CC68.unk0 = arg2;
-    D_8018CC68.unk2 = 0;
-    D_8018CC68.unk4 = arg1;
-    D_8018CC68.unk6 = randRange(100) + 0x400;
-    D_8018CC68.unk8 = arg0;
-    func_800691E8(&D_8018CC68, 0);
+    gSoundReq.unk0 = arg2;
+    gSoundReq.unk2 = 0;
+    gSoundReq.unk4 = arg1;
+    gSoundReq.unk6 = randRange(100) + 0x400;
+    gSoundReq.unk8 = arg0;
+    playSound(&gSoundReq, 0);
 }
 
-void func_8006862C(s16 arg0) {
+void playSoundCentered(s16 arg0) {
     s32 unused[2];
 
-    D_8018CC68.unk0 = 0x800;
-    D_8018CC68.unk2 = 0;
-    D_8018CC68.unk4 = 0x3FFF;
-    D_8018CC68.unk6 = randRange(0x80) + 0x400;
-    D_8018CC68.unk8 = arg0;
-    func_800691E8(&D_8018CC68, 0);
+    gSoundReq.unk0 = 0x800;
+    gSoundReq.unk2 = 0;
+    gSoundReq.unk4 = 0x3FFF;
+    gSoundReq.unk6 = randRange(0x80) + 0x400;
+    gSoundReq.unk8 = arg0;
+    playSound(&gSoundReq, 0);
 }
 
 void func_800686A0(s16 id, VECTOR *pos, s16 arg2) {
@@ -604,13 +604,13 @@ void func_800686A0(s16 id, VECTOR *pos, s16 arg2) {
         s16 pan = (gSinTable[((u16)gCameraRotY + ang) & 0xFFF] + 0x1000) >> 1;
         s16 vol = lerp12(0x3FFF, 0, dist / 2);
 
-        D_8018CC68.unk0 = pan;
-        D_8018CC68.unk2 = 0;
-        D_8018CC68.unk4 = vol;
-        D_8018CC68.unk6 = randRange(0x200) + 0x300;
-        D_8018CC68.unk8 = id;
-        D_8018CC68.unk16 = arg2;
-        func_800691E8(&D_8018CC68, (s32)func_80067DEC);
+        gSoundReq.unk0 = pan;
+        gSoundReq.unk2 = 0;
+        gSoundReq.unk4 = vol;
+        gSoundReq.unk6 = randRange(0x200) + 0x300;
+        gSoundReq.unk8 = id;
+        gSoundReq.unk16 = arg2;
+        playSound(&gSoundReq, (s32)voiceFadeOut);
     }
 }
 
@@ -621,24 +621,24 @@ s16 id;
     s16 i = 3;
 
     do {
-        D_8018CC68.unk0 = (i << 12) / 3;
-        D_8018CC68.unk2 = 0;
-        D_8018CC68.unk4 = 0x3FFF;
-        D_8018CC68.unk6 = randRange(0x200) + 0x300;
-        D_8018CC68.unk8 = id;
-        func_800691E8(&D_8018CC68, 0);
+        gSoundReq.unk0 = (i << 12) / 3;
+        gSoundReq.unk2 = 0;
+        gSoundReq.unk4 = 0x3FFF;
+        gSoundReq.unk6 = randRange(0x200) + 0x300;
+        gSoundReq.unk8 = id;
+        playSound(&gSoundReq, 0);
     } while (i--);
-    D_8018CC68.unk0 = 0x800;
-    D_8018CC68.unk2 = 0;
-    D_8018CC68.unk4 = 0x3FFF;
-    D_8018CC68.unk6 = 0x100;
-    D_8018CC68.unk8 = id;
-    func_800691E8(&D_8018CC68, 0);
+    gSoundReq.unk0 = 0x800;
+    gSoundReq.unk2 = 0;
+    gSoundReq.unk4 = 0x3FFF;
+    gSoundReq.unk6 = 0x100;
+    gSoundReq.unk8 = id;
+    playSound(&gSoundReq, 0);
 }
 
-extern s32 D_801FA0C4[];
+extern s32 gSoundAddrs[];
 extern s16 D_800B6404;
-extern u32 D_800B621C;
+extern u32 gKeyOnMask;
 
 void SpuSetKey(long on_off, unsigned long voice_bit);
 
@@ -657,13 +657,13 @@ void func_8006889C(s16 voice) {
                 return;
             }
             SpuSetKey(0, bit);
-            D_800B621C |= bit;
-            func_80066B58(0xFB8, 0x3FFF, ch);
-            D_801F76E4.mask |= 3;
-            D_801F76E4.addr = D_801FA0C4[D_800B64CC];
-            D_801F76E4.mask = 0x83;
-            D_801F76E4.voice = bit;
-            SpuSetVoiceAttr(&D_801F76E4);
+            gKeyOnMask |= bit;
+            setVoiceVolume(0xFB8, 0x3FFF, ch);
+            gVoiceAttr.mask |= 3;
+            gVoiceAttr.addr = gSoundAddrs[D_800B64CC];
+            gVoiceAttr.mask = 0x83;
+            gVoiceAttr.voice = bit;
+            SpuSetVoiceAttr(&gVoiceAttr);
         }
         D_800B64CC = 0;
     }
@@ -676,23 +676,23 @@ void func_8006899C(s32 n) {
 }
 
 void func_800689B0(void) {
-    D_8018CC68.unk0 = 0x200;
-    D_8018CC68.unk2 = 0;
-    D_8018CC68.unk4 = 0;
-    D_8018CC68.unk6 = 0x400;
-    D_8018CC68.unk8 = 5;
-    D_8018CC68.unk18 = 200;
-    D_8018CC68.unk19 = 120;
-    D_8018CC68.unk1A = 80;
+    gSoundReq.unk0 = 0x200;
+    gSoundReq.unk2 = 0;
+    gSoundReq.unk4 = 0;
+    gSoundReq.unk6 = 0x400;
+    gSoundReq.unk8 = 5;
+    gSoundReq.unk18 = 200;
+    gSoundReq.unk19 = 120;
+    gSoundReq.unk1A = 80;
     D_800B64CC = 0;
-    func_800691E8(&D_8018CC68, (s32)func_8006889C);
+    playSound(&gSoundReq, (s32)func_8006889C);
 }
 
 extern s16 D_800B62DC;
 
 void func_80068A3C(s16 voice) {
     s32 ch = voice;
-    s16 snd = D_800B6374;
+    s16 snd = gSpeechLocked;
     u32 bit;
     s16 status;
 
@@ -705,34 +705,34 @@ void func_80068A3C(s16 voice) {
                 return;
             }
             SpuSetKey(0, bit);
-            D_800B621C |= bit;
-            func_80066B58(0x3FFF, 0xFB8, ch);
-            D_801F76E4.addr = D_801FA0C4[D_800B6374];
-            D_801F76E4.mask = 0x83;
-            D_801F76E4.voice = bit;
-            SpuSetVoiceAttr(&D_801F76E4);
+            gKeyOnMask |= bit;
+            setVoiceVolume(0x3FFF, 0xFB8, ch);
+            gVoiceAttr.addr = gSoundAddrs[gSpeechLocked];
+            gVoiceAttr.mask = 0x83;
+            gVoiceAttr.voice = bit;
+            SpuSetVoiceAttr(&gVoiceAttr);
         }
-        D_800B6374 = 0;
+        gSpeechLocked = 0;
     }
 }
 
 void func_80068B34(s32 n) {
     u8 unused[8];
 
-    D_800B6374 = n;
+    gSpeechLocked = n;
 }
 
 void func_80068B48(void) {
-    D_8018CC68.unk0 = 0x200;
-    D_8018CC68.unk2 = 0;
-    D_8018CC68.unk4 = 0;
-    D_8018CC68.unk6 = 0x400;
-    D_8018CC68.unk8 = 5;
-    D_8018CC68.unk18 = 80;
-    D_8018CC68.unk19 = 30;
-    D_8018CC68.unk1A = 10;
-    D_800B6374 = 0;
-    func_800691E8(&D_8018CC68, (s32)func_80068A3C);
+    gSoundReq.unk0 = 0x200;
+    gSoundReq.unk2 = 0;
+    gSoundReq.unk4 = 0;
+    gSoundReq.unk6 = 0x400;
+    gSoundReq.unk8 = 5;
+    gSoundReq.unk18 = 80;
+    gSoundReq.unk19 = 30;
+    gSoundReq.unk1A = 10;
+    gSpeechLocked = 0;
+    playSound(&gSoundReq, (s32)func_80068A3C);
 }
 
 typedef struct {
@@ -744,45 +744,45 @@ typedef struct {
 
 extern Unk801DA6DC D_801DA6DC[];
 
-void func_80068BD4(s16 voice) {
+void stopVoice(s16 voice) {
     s32 bit;
 
     D_801DA6DC[voice].unk18 = 0;
     D_801DA6DC[voice].unk0 = -1;
-    func_80066B58(0, 0, voice);
-    D_801F76E4.mask = 3;
+    setVoiceVolume(0, 0, voice);
+    gVoiceAttr.mask = 3;
     bit = 1 << voice;
-    D_801F76E4.voice = bit;
-    SpuSetVoiceAttr(&D_801F76E4);
+    gVoiceAttr.voice = bit;
+    SpuSetVoiceAttr(&gVoiceAttr);
     SpuSetKey(0, bit);
 }
 
-extern s16 D_800B655C;
-extern s16 D_800B5EEC;
-extern u8 D_800B64BC;
+extern s16 gSoundOff;
+extern s16 gVoiceIndex;
+extern u8 gSpeechTimer;
 
 extern long SpuSetReverbVoice(long on_off, unsigned long voice_bit);
 
-void func_80068C70(void) {
+void initVoices(void) {
     SpuVoiceAttr attr;
     s16 i;
 
-    D_800B655C = -1;
-    D_800B5EEC = 0;
-    D_800B621C = 0;
-    D_800B64BC = 0;
+    gSoundOff = -1;
+    gVoiceIndex = 0;
+    gKeyOnMask = 0;
+    gSpeechTimer = 0;
     i = 0x17;
     do {
         D_801DA6DC[i].unk0 = -1;
         D_801DA6DC[i].unk18 = 0;
-        D_801FA254[i].left = 0;
-        D_801FA254[i].right = 0;
+        gVoiceVols[i].left = 0;
+        gVoiceVols[i].right = 0;
     } while (i--);
     D_800B622C = 0;
     D_800B6404 = -1;
     D_800B62DC = -1;
     D_800B64CC = 0;
-    D_800B6374 = 0;
+    gSpeechLocked = 0;
     SpuSetKey(0, 0xFFFFFF);
     attr.mask = 0xFF93;
     attr.voice = 0xFFFFFF;
@@ -799,43 +799,43 @@ void func_80068C70(void) {
     attr.sl = 15;
     SpuSetReverbVoice(0, 0xFFFFFF);
     SpuSetVoiceAttr(&attr);
-    D_800B655C = 0;
+    gSoundOff = 0;
 }
 
 void func_80068DCC(void) {
-    SpuSetKey(1, D_800B621C);
-    D_800B621C = 0;
+    SpuSetKey(1, gKeyOnMask);
+    gKeyOnMask = 0;
 }
 
-extern u8 D_800B656C;
+extern u8 gVoiceLoop;
 
-void func_80068DFC(void) {
+void updateVoices(void) {
     s32 n;
 
-    if (D_800B5EB4 != 0 && D_800B655C == 0) {
+    if (gSoundsLoaded != 0 && gSoundOff == 0) {
         func_80068DCC();
         n = 0x117;
-        D_800B656C = n;
+        gVoiceLoop = n;
         do {
-            if (D_801DA6D0[D_800B656C].unk24 != 0) {
-                D_801DA6D0[D_800B656C].unkC += gFrameStep;
-                ((void (*)())D_801DA6D0[D_800B656C].unk24)(D_800B656C);
+            if (gVoices[gVoiceLoop].unk24 != 0) {
+                gVoices[gVoiceLoop].unkC += gFrameStep;
+                ((void (*)())gVoices[gVoiceLoop].unk24)(gVoiceLoop);
             }
-        } while (D_800B656C--);
+        } while (gVoiceLoop--);
     }
 }
 
-void func_80068EE0(s16 voice) {
+void voiceStopWhenDone(s16 voice) {
     s16 status = SpuGetKeyStatus(1 << voice);
 
     if (D_801DA6DC[voice].unk0 >= 6 && (status == 0 || status == 3)) {
-        func_80068BD4(voice);
+        stopVoice(voice);
     }
 }
 
-void func_80068F58(s16 voice) {
+void voiceEcho(s16 voice) {
     Unk801DA6D0 s;
-    Unk801DA6D0 *e = &D_801DA6D0[voice];
+    Unk801DA6D0 *e = &gVoices[voice];
 
     if (e->unkC == 8 && e->unk4 > 0x100) {
         s.unk0 = 0x1000 - e->unk0;
@@ -843,45 +843,45 @@ void func_80068F58(s16 voice) {
         s.unk4 = e->unk4 >> 1;
         s.unk6 = e->unk6;
         s.unk8 = e->unk8;
-        func_800691E8((Unk8015EB3C *)&s, (s32)func_80068F58);
+        playSound((Unk8015EB3C *)&s, (s32)voiceEcho);
     } else if (e->unkC > 8) {
-        func_80068EE0(voice);
+        voiceStopWhenDone(voice);
     }
 }
 
-void func_8006902C(s16 v) {
-    Unk801DA6D0 *e = &D_801DA6D0[v];
+void voiceSweep(s16 v) {
+    Unk801DA6D0 *e = &gVoices[v];
     s32 n;
 
-    D_801F76E4.mask = 0;
+    gVoiceAttr.mask = 0;
     if (e->fade.d.vol != 0) {
         e->unk4 += e->fade.d.vol;
         if (e->unk4 <= 0) {
             e->unk4 = 0;
-            D_801DA6D0[v].unk24 = 0;
+            gVoices[v].unk24 = 0;
         } else if (e->unk4 > 0x1000) {
             e->unk4 = 0x1000;
         }
     }
     if (e->fade.any != 0) {
         e->unk0 += e->fade.d.pan;
-        func_80066B58((s16)((e->unk4 * (u16)e->unk0) >> 12), (s16)((e->unk4 * (0x1000 - (u16)e->unk0)) >> 12), v);
-        D_801F76E4.mask |= 3;
+        setVoiceVolume((s16)((e->unk4 * (u16)e->unk0) >> 12), (s16)((e->unk4 * (0x1000 - (u16)e->unk0)) >> 12), v);
+        gVoiceAttr.mask |= 3;
     }
     if (e->bend != 0) {
         n = (u16)e->unk6 + e->bend;
         func_80066B1C((u16)e->unk6);
-        D_801F76E4.mask |= 0x10;
+        gVoiceAttr.mask |= 0x10;
         if (n <= 0) {
             e->unk4 = 0;
-            D_801DA6D0[v].unk24 = 0;
+            gVoices[v].unk24 = 0;
         } else {
             e->unk6 = n;
         }
     }
-    D_801F76E4.voice = 1 << v;
-    SpuSetVoiceAttr(&D_801F76E4);
-    func_80068EE0(v);
+    gVoiceAttr.voice = 1 << v;
+    SpuSetVoiceAttr(&gVoiceAttr);
+    voiceStopWhenDone(v);
 }
 
 typedef struct {
@@ -905,23 +905,23 @@ typedef struct {
     s32 unk24;
 } Unk800691E8;
 
-extern s16 D_800B5EB4;
+extern s16 gSoundsLoaded;
 extern s16 gScoreScreenOn;
-extern s16 D_800B655C;
+extern s16 gSoundOff;
 
-s32 func_800691E8(Unk8015EB3C *e, s32 arg1) {
+s32 playSound(Unk8015EB3C *e, s32 arg1) {
     Unk800691E8 *p;
     s16 found = 0;
     s16 i;
 
-    if (D_800B5EB4 == 0 || D_800B655C != 0) {
+    if (gSoundsLoaded == 0 || gSoundOff != 0) {
 fail:
         return -1;
     }
     i = 24;
     do {
-        D_800B5EEC = (D_800B5EEC + 1) % 24;
-        if (D_801DA6D0[D_800B5EEC].unk24 == 0) {
+        gVoiceIndex = (gVoiceIndex + 1) % 24;
+        if (gVoices[gVoiceIndex].unk24 == 0) {
             found = -1;
             break;
         }
@@ -929,32 +929,32 @@ fail:
     if (found == 0) {
         goto fail;
     }
-    D_800B655C = -1;
-    SpuSetKey(0, 1 << D_800B5EEC);
-    D_801F76E4.voice = 1 << D_800B5EEC;
-    D_801F76E4.mask = 0xFF93;
-    D_801F76E4.volmode.left = D_801F76E4.volmode.right = 1;
-    func_80066B58((s16)((e->unk4 * (u16)e->unk0) >> 12), (s16)((e->unk4 * (0x1000 - (u16)e->unk0)) >> 12), D_800B5EEC);
+    gSoundOff = -1;
+    SpuSetKey(0, 1 << gVoiceIndex);
+    gVoiceAttr.voice = 1 << gVoiceIndex;
+    gVoiceAttr.mask = 0xFF93;
+    gVoiceAttr.volmode.left = gVoiceAttr.volmode.right = 1;
+    setVoiceVolume((s16)((e->unk4 * (u16)e->unk0) >> 12), (s16)((e->unk4 * (0x1000 - (u16)e->unk0)) >> 12), gVoiceIndex);
     func_80066B1C((u16)e->unk6 + abs(e->unk2));
-    D_801F76E4.addr = D_801FA0C4[(u16)e->unk8];
-    D_801F76E4.a_mode = 1;
-    D_801F76E4.s_mode = 1;
-    D_801F76E4.r_mode = 3;
-    D_801F76E4.ar = 0x28;
-    D_801F76E4.dr = 0;
-    D_801F76E4.sr = 0;
-    D_801F76E4.rr = 2;
-    D_801F76E4.sl = 15;
-    D_801F76E4.voice = 1 << D_800B5EEC;
+    gVoiceAttr.addr = gSoundAddrs[(u16)e->unk8];
+    gVoiceAttr.a_mode = 1;
+    gVoiceAttr.s_mode = 1;
+    gVoiceAttr.r_mode = 3;
+    gVoiceAttr.ar = 0x28;
+    gVoiceAttr.dr = 0;
+    gVoiceAttr.sr = 0;
+    gVoiceAttr.rr = 2;
+    gVoiceAttr.sl = 15;
+    gVoiceAttr.voice = 1 << gVoiceIndex;
     if (gScoreScreenOn == 0) {
-        SpuSetReverbVoice(1, 1 << D_800B5EEC);
+        SpuSetReverbVoice(1, 1 << gVoiceIndex);
     }
-    SpuSetVoiceAttr(&D_801F76E4);
+    SpuSetVoiceAttr(&gVoiceAttr);
     if (arg1 == 0) {
-        D_801DA6D0[D_800B5EEC].unk24 = 0;
-        D_801DA6D0[D_800B5EEC].unkC = -1;
+        gVoices[gVoiceIndex].unk24 = 0;
+        gVoices[gVoiceIndex].unkC = -1;
     } else {
-        p = (Unk800691E8 *)&D_801DA6D0[D_800B5EEC];
+        p = (Unk800691E8 *)&gVoices[gVoiceIndex];
         p->unk0 = e->unk0;
         p->unk2 = e->unk2;
         p->unk4 = e->unk4;
@@ -970,11 +970,11 @@ fail:
         p->unk1A = e->unk1A;
         p->task = gCurTask;
         p->unk20 = *(s32 *)((u8 *)gCurTask + 0x20);
-        D_801DA6D0[D_800B5EEC].unk24 = arg1;
+        gVoices[gVoiceIndex].unk24 = arg1;
     }
-    D_800B621C |= D_801F76E4.voice;
-    D_800B655C = 0;
-    return D_800B5EEC;
+    gKeyOnMask |= gVoiceAttr.voice;
+    gSoundOff = 0;
+    return gVoiceIndex;
 }
 
 void setCdVolume(s32 vol, s32 pan) {
@@ -1006,7 +1006,7 @@ void func_800695DC(void) {
     c.cd.reverb = 0;
     c.cd.mix = 1;
     SpuSetCommonAttr(&c);
-    if (D_800936C4[D_800B640C].unkA != 0) {
+    if (gStageInfo[gStage].unkA != 0) {
         r.mode = 5;
         r.mask = 0x1F;
         SpuSetReverbModeParam(&r);
@@ -1060,7 +1060,7 @@ typedef struct {
 
 extern char D_80086F1C[];
 
-s32 func_800697A8(s32 base, Unk800697A8 *bank) {
+s32 loadSounds(s32 base, Unk800697A8 *bank) {
     s32 count = bank->count;
     Unk800697A8_Entry *e = bank->entries;
     u8 *data = (u8 *)(e + count);
@@ -1073,29 +1073,29 @@ s32 func_800697A8(s32 base, Unk800697A8 *bank) {
         SpuSetTransferStartAddr(addr);
         SpuRead(data, bank->size);
         for (i = count - 1; i != -1; i--) {
-            D_801FA0C4[base++] = addr + e->offset;
+            gSoundAddrs[base++] = addr + e->offset;
             e++;
         }
     }
     return addr;
 }
 
-void func_80069894(void) {
-    D_8018CC68.unk0 = 0x800;
-    D_8018CC68.unk2 = 0;
-    D_8018CC68.unk4 = 0x3000;
-    D_8018CC68.unk6 = 0x400;
-    D_8018CC68.unk8 = 0x48;
-    func_800691E8(&D_8018CC68, 0);
+void playMenuMoveSound(void) {
+    gSoundReq.unk0 = 0x800;
+    gSoundReq.unk2 = 0;
+    gSoundReq.unk4 = 0x3000;
+    gSoundReq.unk6 = 0x400;
+    gSoundReq.unk8 = 0x48;
+    playSound(&gSoundReq, 0);
 }
 
-void func_800698F0(void) {
-    D_8018CC68.unk0 = 0x800;
-    D_8018CC68.unk2 = 0;
-    D_8018CC68.unk4 = 0x3000;
-    D_8018CC68.unk6 = 0x400;
-    D_8018CC68.unk8 = randRange(20) + 20;
-    func_800691E8(&D_8018CC68, 0);
+void playMenuSelectSound(void) {
+    gSoundReq.unk0 = 0x800;
+    gSoundReq.unk2 = 0;
+    gSoundReq.unk4 = 0x3000;
+    gSoundReq.unk6 = 0x400;
+    gSoundReq.unk8 = randRange(20) + 20;
+    playSound(&gSoundReq, 0);
 }
 
 INCLUDE_DATA("asm/dh3/nonmatchings/engine/sound", D_80093970);

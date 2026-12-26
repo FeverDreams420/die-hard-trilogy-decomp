@@ -16,9 +16,9 @@
 s16 randRange(s32);
 
 void func_8005CD78(void) {
-    D_800B6674 = 3;
+    gDebugStep = 3;
     func_800484A4();
-    D_800B5EA4 = 0x19;
+    gLoadProgress = 0x19;
 }
 
 typedef struct {
@@ -32,36 +32,36 @@ void func_8005CD78(void);
 void func_8005CDB0(void) {
     Unk8005CDB0 *p = (Unk8005CDB0 *)gCurTask->vals;
 
-    D_800B6674 = 2;
+    gDebugStep = 2;
     if (p->state == 0) {
-        func_80068C70();
+        initVoices();
         func_800695DC();
-        D_800B5EA4 = 0xF;
-        func_80068C70();
-        func_800697A8(0, D_800B6464);
+        gLoadProgress = 0xF;
+        initVoices();
+        loadSounds(0, gLoadPtr);
         p->state = 1;
         return;
     }
     if (SpuIsTransferCompleted(0)) {
-        func_80053AB0();
-        D_800B5EB4 = -1;
+        restoreVolumes();
+        gSoundsLoaded = -1;
         p->state = 0;
-        if (D_800B60F4 != 0) {
-            func_80071F48(D_800B5E4C, D_800B66DC + 0x13);
+        if (gJointsReady != 0) {
+            startFileLoad(gLevelPack, gLoadedLevel + 0x13);
             gLoadDoneFunc = func_8004FCD8;
         } else {
-            func_80071F48(D_801C1A34, 0x12);
+            startFileLoad(D_801C1A34, 0x12);
             gLoadDoneFunc = func_8005CD78;
         }
         gCurTask->func = loadFileTask;
     } else if (++p->timer > 0x3C) {
-        D_800B5EB4 = -1;
+        gSoundsLoaded = -1;
         p->state = 0;
-        if (D_800B60F4 != 0) {
-            func_80071F48(D_800B5E4C, D_800B66DC + 0x13);
+        if (gJointsReady != 0) {
+            startFileLoad(gLevelPack, gLoadedLevel + 0x13);
             gLoadDoneFunc = func_8004FCD8;
         } else {
-            func_80071F48(D_801C1A34, 0x12);
+            startFileLoad(D_801C1A34, 0x12);
             gLoadDoneFunc = func_8005CD78;
         }
         gCurTask->func = loadFileTask;
@@ -81,23 +81,23 @@ void func_8005CF28(void) {
     Unk8005CF28 *p = (Unk8005CF28 *)gCurTask->vals;
     s16 n;
 
-    D_800B5EA4 = 0;
+    gLoadProgress = 0;
     D_800B6684 = 0;
     gCdFirstLoad = -1;
-    D_800B5E4C = (void *)func_8002826C((s32)D_800BA780);
-    D_800B6464 = (s32 *)func_8002826C((s32)D_800BAB80);
-    D_800B6674 = 1;
+    gLevelPack = (void *)align4((s32)gLevelMem);
+    gLoadPtr = (s32 *)align4((s32)D_800BAB80);
+    gDebugStep = 1;
     p->unk0 = 0;
     p->unkC = 0;
-    if (D_800B65CC == 1 && D_800B640C == 0) {
+    if (D_800B65CC == 1 && gStage == 0) {
         D_800B65CC = (D_800B65CC + (s16)randRange(2) + 1) % 5;
     }
-    if (D_800936C4[D_800B640C].unkA != 0) {
+    if (gStageInfo[gStage].unkA != 0) {
         D_800B65CC = 5;
     }
-    func_80071F48(D_800B6464, D_800B65CC + 12);
+    startFileLoad(gLoadPtr, D_800B65CC + 12);
     n = (D_800B65CC + (s16)randRange(2) + 1) % 5;
-    D_800B5EB4 = 0;
+    gSoundsLoaded = 0;
     gLoadDoneFunc = func_8005CDB0;
     gCurTask->func = loadFileTask;
     D_800B65CC = n;
@@ -131,14 +131,14 @@ void pauseCdAudio(void) {
     }
 }
 
-extern s32 D_800B5FDC;
+extern s32 gCdTrackEnd;
 
 s32 playCdTrack(s16 track) {
     u8 unused[56];
     s16 t;
 
     gCdTrack = t = track + 2;
-    D_800B5FDC = gCdToc[t + 1][1] + gCdToc[t + 1][0] * 90 - 2;
+    gCdTrackEnd = gCdToc[t + 1][1] + gCdToc[t + 1][0] * 90 - 2;
     CdControlB(2, gCdToc[t], 0);
     CdControlB(0xE, (unsigned char *)5, 0);
     CdControl(3, 0, 0);
@@ -157,7 +157,7 @@ extern Unk800936CA D_800936CA[];
 
 void func_8005D2B0(void) {
     initCdAudio();
-    playCdTrack(D_800936CA[D_800B640C].v + 8);
+    playCdTrack(D_800936CA[gStage].v + 8);
     setCdMixVolume(0x3FF);
 }
 
@@ -181,15 +181,15 @@ void setCdMixVolume(void) {
 }
 
 extern s16 gCdPollTimer;
-extern u8 D_800B62BC[];
+extern u8 gCdPos[];
 
 s32 playCdTrack(s16 track);
 
-void func_8005D33C(void) {
+void updateCdAudio(void) {
     if (gCdAudioState == 0 && gCdPollTimer < 0) {
-        CdControlB(0x11, 0, D_800B62BC);
+        CdControlB(0x11, 0, gCdPos);
         gCdPollTimer = 20;
-        if (D_800B62BC[5] * 90 + D_800B62BC[6] >= (u32)D_800B5FDC) {
+        if (gCdPos[5] * 90 + gCdPos[6] >= (u32)gCdTrackEnd) {
             playCdTrack(gCdTrack - 2);
         }
     }

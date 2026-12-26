@@ -14,13 +14,13 @@
 #include "dh3/ui/text.h"
 
 s16 randRange(s32);
-extern char *func_80077DC8(char *);
+extern char *getText(char *);
 extern s16 drawText(s32 x, s32 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
 void removeTasksByFlags(s16 mask);
-void func_80026710(s32 mask);
+void blankDisplay(s32 mask);
 void func_80026158(void);
 extern s16 D_800B5F4C;
-extern s16 D_800B640C;
+extern s16 gStage;
 extern s32 gScore;
 
 INCLUDE_SDATA("asm/dh3/nonmatchings/level/level_end", D_800B5A30);
@@ -29,30 +29,30 @@ INCLUDE_SDATA("asm/dh3/nonmatchings/level/level_end", D_800B5A38);
 
 extern RECT D_800B5A30;
 extern RECT D_800B5A38;
-extern s32 *D_800B632C;
-extern s32 D_800B5CF4;
-extern s32 D_800B5E24;
+extern s32 *gMovieImage;
+extern s32 gMovieImageSum;
+extern s32 gScreenSum;
 
-s32 func_80070C34(void) {
+s32 isMovieImageIntact(void) {
     RECT rect = D_800B5A30;
     RECT unused = D_800B5A38;
     s32 ret;
 
     DrawSync(0);
-    StoreImage(&rect, (u32 *)D_800B632C);
+    StoreImage(&rect, (u32 *)gMovieImage);
     DrawSync(0);
-    D_800B5E24 = func_80077128(D_800B632C, 0x28000);
-    if (D_800B5E24 == D_800B5CF4) {
-        D_800B632C = 0;
+    gScreenSum = sumWords(gMovieImage, 0x28000);
+    if (gScreenSum == gMovieImageSum) {
+        gMovieImage = 0;
         ret = -1;
     } else {
-        D_800B632C = 0;
+        gMovieImage = 0;
         ret = 0;
     }
     return ret;
 }
 
-void func_80070D00(void) {
+void setCdVolumeFull(void) {
     SpuCommonAttr attr;
 
     attr.cd.volume.left = 0x3FFF;
@@ -61,47 +61,47 @@ void func_80070D00(void) {
     SpuSetCommonAttr(&attr);
 }
 
-void func_80026710(s32);
-void func_80073158(void);
+void blankDisplay(s32);
+void createFrameTask(void);
 
 void func_80070D34(void) {
-    func_80026710(10);
+    blankDisplay(10);
     DrawSync(0);
     closeVblankEvent();
     removeTasksByFlags(1);
-    func_80073158();
-    func_80068C70();
-    func_800279E4(0x140);
+    createFrameTask();
+    initVoices();
+    setScreenWidth(0x140);
     D_800B5E5C = gScreenWidth >> 1;
     D_800B5E64 = gScreenHeight >> 1;
     func_80072E40();
-    func_80070D00();
+    setCdVolumeFull();
 }
 
 void func_80070DC4(void) {
     gScoreScreenOn = 0;
-    D_800B5D0C = 2;
+    gGameMode = 2;
     gCurTask->args[0] = 0;
-    func_80077878(5, D_800BA780);
-    func_80072374(func_80052DB4, 0x48);
+    playMovie(5, gLevelMem);
+    createPlainTask(func_80052DB4, 0x48);
 }
 
-void func_80077878(s16 id, u32 *buf);
+void playMovie(s16 id, u32 *buf);
 
 void func_80070E1C(void) {
     func_80070D34();
     gScoreScreenOn = 0;
-    D_800B5D0C = 2;
+    gGameMode = 2;
     gCurTask->args[0] = 0;
-    func_80077878(6, D_800BA780);
+    playMovie(6, gLevelMem);
 }
 
 void func_80070E6C(void) {
     func_80070D34();
     gScoreScreenOn = 0;
-    D_800B5D0C = 2;
+    gGameMode = 2;
     gCurTask->args[0] = 0;
-    func_80077878(7, D_800BA780);
+    playMovie(7, gLevelMem);
 }
 
 extern s16 D_800B5728;
@@ -111,65 +111,65 @@ void func_80025764(void);
 void func_80025DA0(void);
 
 void func_80070EBC(void) {
-    func_800279E4(0x140);
+    setScreenWidth(0x140);
     gFrameCount++;
     D_800B5F8C++;
     gCurTask->args[0]++;
-    func_800266C8();
-    if (D_800B5D0C == 3 || D_800B5D0C == 5) {
+    tickDispDelay();
+    if (gGameMode == 3 || gGameMode == 5) {
         if (gMoviePlaying != 0) {
             return;
         }
-        func_80053AB0();
-        func_80026710(0xF);
-        func_80053B1C();
+        restoreVolumes();
+        blankDisplay(0xF);
+        muteSound();
         func_8006F9EC();
         gProjDist = 0x100;
-        if (D_800B5D0C == 3) {
+        if (gGameMode == 3) {
             D_800B5F8C = 0;
         }
-        if (D_800B632C != NULL && (s16)func_80070C34() == 0) {
-            D_800B66DC = -1;
+        if (gMovieImage != NULL && (s16)isMovieImageIntact() == 0) {
+            gLoadedLevel = -1;
         }
         gMovieFramesLeft = -1;
         removeTasksByFlags(0x14);
         D_800B62F4 = 0;
         DrawSync(0);
-        func_800279E4(0x140);
+        setScreenWidth(0x140);
         D_800B5E5C = gScreenWidth >> 1;
         D_800B5E64 = gScreenHeight >> 1;
         func_80072E40();
-        D_800B5F34 = D_80091708;
-        D_800B6694 = 0;
-        if (D_800B6504 != D_800B66DC) {
+        gDrawSteps = D_80091708;
+        gDrawStep = 0;
+        if (gLevel != gLoadedLevel) {
             gCurTask->func = func_80025DA0;
         } else {
             func_80026158();
-            func_8004FFE4(D_800B6504);
-            runTask(func_80072374(fadeInInitTask, 0x58));
+            func_8004FFE4(gLevel);
+            runTask(createPlainTask(fadeInInitTask, 0x58));
             func_8005D2B0();
-            func_80053AB0();
+            restoreVolumes();
             D_800B6364 = 0x18;
             openVblankEvent();
             gCurTask->func = func_80025158;
         }
-    } else if (D_800B5D0C == 9) {
+    } else if (gGameMode == 9) {
         func_800258A4();
     } else {
         if (gMoviePlaying != 0) {
             return;
         }
-        if (D_800B640C != 0) {
-            if (D_800B632C != NULL && (s16)func_80070C34() == 0) {
-                D_800B66DC = -1;
+        if (gStage != 0) {
+            if (gMovieImage != NULL && (s16)isMovieImageIntact() == 0) {
+                gLoadedLevel = -1;
             }
             gScoreScreenOn = 2;
             D_800B5728 = -1;
             gEndReason = 2;
-            func_80072374(resultsInitTask, 1000);
+            createPlainTask(resultsInitTask, 1000);
             gCurTask->func = func_80025764;
         } else {
-            D_800B5D0C = 5;
+            gGameMode = 5;
         }
         gScore = 0;
         gPendingScore = 0;
@@ -178,24 +178,24 @@ void func_80070EBC(void) {
     }
 }
 
-s32 func_80070C34(void);
+s32 isMovieImageIntact(void);
 
 void func_800711C0(void) {
-    func_800279E4(0x140);
-    func_800266C8();
-    drawText(0xA0, 0x78, func_80077DC8(D_80091B5C), 0x800, 0x400, gColorRed, gColorDarkRed);
+    setScreenWidth(0x140);
+    tickDispDelay();
+    drawText(0xA0, 0x78, getText(D_80091B5C), 0x800, 0x400, gColorRed, gColorDarkRed);
     func_80051500();
-    if ((D_8009730E & ((volatile s32 *)D_800B64FC)[0]) || (D_80097300 & ((volatile s32 *)D_800B64FC)[0])) {
+    if ((gMaskStart & ((volatile s32 *)gPadPressedMapped)[0]) || (gMaskCross & ((volatile s32 *)gPadPressedMapped)[0])) {
         gMovieFramesLeft = 1;
     }
     if (gMoviePlaying == 0) {
-        if (D_800B632C != NULL && (s16)func_80070C34() == 0) {
-            D_800B66DC = -1;
+        if (gMovieImage != NULL && (s16)isMovieImageIntact() == 0) {
+            gLoadedLevel = -1;
         }
-        func_80053AB0();
+        restoreVolumes();
         removeTasksByFlags(0x14);
-        func_80026710(0xA);
-        D_800B6694 = 0;
+        blankDisplay(0xA);
+        gDrawStep = 0;
         func_8003A130();
         gScoreScreenOn = 2;
         gEndReason = 1;
@@ -206,17 +206,17 @@ void func_800711C0(void) {
 extern char D_80091B38[];
 
 void func_80071308(void) {
-    func_800279E4(320);
-    func_800266C8();
+    setScreenWidth(320);
+    tickDispDelay();
     drawText(160, 120, D_80091B38, 0x800, 0x400, gColorRed, gColorDarkRed);
     if (gMoviePlaying == 0) {
-        if (D_800B632C != NULL && !(s16)func_80070C34()) {
-            D_800B66DC = -1;
+        if (gMovieImage != NULL && !(s16)isMovieImageIntact()) {
+            gLoadedLevel = -1;
         }
-        func_80053AB0();
+        restoreVolumes();
         removeTasksByFlags(20);
-        func_80026710(10);
-        D_800B6694 = 0;
+        blankDisplay(10);
+        gDrawStep = 0;
         func_8003A130();
         gScoreScreenOn = 2;
         gEndReason = 4;
@@ -274,8 +274,8 @@ void func_800713F4(void) {
     s16 t1;
     s16 amt;
 
-    target = -D_800B6128 + gCurTask->args[0] + -((Unk800713F4_Car *)D_800B659C)->unk114 * 3 - ((Unk800713F4_Car *)D_800B659C)->unk118 * 2;
-    if (((Unk800713F4_Car *)D_800B659C)->unk14C >= 9) {
+    target = -D_800B6128 + gCurTask->args[0] + -((Unk800713F4_Car *)gPlayerCar)->unk114 * 3 - ((Unk800713F4_Car *)gPlayerCar)->unk118 * 2;
+    if (((Unk800713F4_Car *)gPlayerCar)->unk14C >= 9) {
         p->dlen = 0;
         p->len = stepTowards(p->len, 0x48, gFrameStep);
         p->unk14 = -1;
@@ -283,7 +283,7 @@ void func_800713F4(void) {
         D_800B61EC = 2;
         p->unk14 = 0;
     }
-    if (((Unk800713F4_Car *)D_800B659C)->unk196 != 0 || (u8 *)gNextPrim - D_800B6334 > 0xD73FU) {
+    if (((Unk800713F4_Car *)gPlayerCar)->unk196 != 0 || (u8 *)gNextPrim - gPrimStart > 0xD73FU) {
         return;
     }
     p->unkC += p->unkE;
@@ -320,7 +320,7 @@ void func_800713F4(void) {
         if (p->dlen < 4) {
             p->dlen = 0;
         }
-    } else if (((Unk800713F4_Car *)D_800B659C)->unk14C < 8) {
+    } else if (((Unk800713F4_Car *)gPlayerCar)->unk14C < 8) {
         p->dlen -= gFrameStep * 2;
     }
     a.vx = 160;
@@ -328,7 +328,7 @@ void func_800713F4(void) {
     b.vx = (gSinTable[p->ang & 0xFFF] * h >> 12) + 160;
     b.vy = (gSinTable[(p->ang + 0x400) & 0xFFF] * h >> 12) - 8;
     n = 9;
-    if (D_800B66DC == 12) {
+    if (gLoadedLevel == 12) {
         n = 12;
     }
     while (n--) {
@@ -343,7 +343,7 @@ void func_800713F4(void) {
         line->r0 = 200;
         line->g0 = 120;
         line->b0 = 40;
-        AddPrim(D_800B62CC + 0x20, line++);
+        AddPrim(gCurOt + 0x20, line++);
     }
     p->rot.vy += p->spin;
     p->rot.vz = -p->ang;
@@ -354,7 +354,7 @@ void func_800713F4(void) {
     if (p->rot.vy < -0x400) {
         p->spin++;
     }
-    if (D_800B66DC == 12) {
+    if (gLoadedLevel == 12) {
         func_80021518(D_801FAB4C, &b, &p->rot, 0x1770, p->unk12);
     } else {
         func_80021518(D_800B8730, &b, &p->rot, 0x600, p->unk12);

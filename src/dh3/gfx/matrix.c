@@ -11,7 +11,7 @@
 
 s16 randRange(s32);
 extern s16 gSinTable[];
-extern u8 *D_800B5D6C;
+extern u8 *gRawFT4Start;
 extern void *gNextPrim;
 
 MATRIX *rotMatrixZYX(SVECTOR *r, MATRIX *m) {
@@ -171,10 +171,10 @@ void func_8002CF80(void) {
 void func_8002CFF8(s16 *pos, s16 tex, s16 z, s16 size, s16 ang) {
     s32 c = (gSinTable[(ang + 0x200) & 0xFFF] * size) >> 12;
     s32 s = (gSinTable[(ang + 0x600) & 0xFFF] * size) >> 12;
-    POLY_FT4 *p = (POLY_FT4 *)D_800B5E0C;
+    POLY_FT4 *p = (POLY_FT4 *)gNextRawFT4;
     Unk8018CDD4 *t;
 
-    if ((u8 *)p - D_800B5D6C > 0x12457U) {
+    if ((u8 *)p - gRawFT4Start > 0x12457U) {
         return;
     }
     p->x1 = pos[0] - c;
@@ -190,18 +190,18 @@ void func_8002CFF8(s16 *pos, s16 tex, s16 z, s16 size, s16 ang) {
     *(u32 *)&p->u1 = *(u32 *)&t->u1;
     *(u16 *)&p->u2 = *(u16 *)&t->u2;
     *(u16 *)&p->u3 = *(u16 *)&t->u3;
-    D_800B5E0C = (PackedFT4 *)(p + 1);
-    AddPrim(D_800B62CC + z, p);
+    gNextRawFT4 = (PackedFT4 *)(p + 1);
+    AddPrim(gCurOt + z, p);
 }
 
-void func_8002D190(s16 *pos, s16 tex, s16 z, s16 size, s16 ang) {
+void drawRotatedSprite(s16 *pos, s16 tex, s16 z, s16 size, s16 ang) {
     s32 c = (gSinTable[(ang + 0x200) & 0xFFF] * size) >> 12;
     s32 s = (gSinTable[(ang + 0x600) & 0xFFF] * size) >> 12;
     POLY_FT4 *p = gNextPrim;
     POLY_FT4 *prim = p;
     u16 *t;
 
-    if ((u8 *)p - D_800B6334 > 0xD7D7U) {
+    if ((u8 *)p - gPrimStart > 0xD7D7U) {
         return;
     }
     p->x1 = pos[0] - c;
@@ -221,6 +221,6 @@ void func_8002D190(s16 *pos, s16 tex, s16 z, s16 size, s16 ang) {
     SetSemiTrans(p, 1);
     SetShadeTex(p, 1);
     p++;
-    AddPrim(D_800B62CC + z, prim);
+    AddPrim(gCurOt + z, prim);
     gNextPrim = p;
 }

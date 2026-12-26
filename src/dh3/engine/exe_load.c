@@ -22,7 +22,7 @@ INCLUDE_RODATA("asm/dh3/nonmatchings/engine/exe_load", D_800870C0);
 
 INCLUDE_RODATA("asm/dh3/nonmatchings/engine/exe_load", D_800870CC);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_8009DD9C);
+INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", gButtonMaps);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_8009DE74);
 
@@ -484,18 +484,18 @@ INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", D_800B5CD8);
 
 INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", D_800B5CE0);
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", D_800B5CE8);
+INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gSafetyLeft);
 
 INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gPadClearVblank);
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", D_800B5CF4);
+INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gMovieImageSum);
 
 INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gGteP);
 
-extern u16 D_8009DD9C[];
+extern u16 gButtonMaps[];
 
-u16 func_80077DD0(u16 bits, s16 idx) {
-    u16 *tbl = &D_8009DD9C[idx * 16];
+u16 remapButtons(u16 bits, s16 idx) {
+    u16 *tbl = &gButtonMaps[idx * 16];
     u16 r = 0;
     s16 i;
 
@@ -648,7 +648,7 @@ void runNextExe(s16 next) {
             gNextExeHeader.exec.s_addr = 0x8001D4F0;
             gNextExeHeader.exec.s_size = 0;
             *index = next;
-            func_8007F2B4();
+            EnterCriticalSection();
             Exec(&gNextExeHeader.exec, 0, 0);
             printf(D_800870CC);
         }

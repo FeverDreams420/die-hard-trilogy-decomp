@@ -5,6 +5,6 @@
 
 #include "common.h"
 
-void func_8006DAF4(void);
+void motesInitTask(void);
 
 #endif /* DH3_EFFECT_PARTICLE_H */

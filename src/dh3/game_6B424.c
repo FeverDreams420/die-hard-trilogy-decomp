@@ -60,14 +60,14 @@ void func_8006B484(void) {
 }
 
 void func_8006B48C(s16 id, s32 *box) {
-    u8 *m = (u8 *)D_801FAB28[id];
+    u8 *m = (u8 *)gModels[id];
     Unk8005D3DC *q;
     SVECTOR *v;
     s32 t;
 
     if (m == NULL) {
         gTaskArgs[0] = id;
-        func_80072374(func_8006B47C, 0);
+        createPlainTask(func_8006B47C, 0);
         return;
     }
     box[0] = 0;
@@ -181,7 +181,7 @@ void func_8006B670(void) {
     if (p->parent->id != p->parentId || p->timer == 0) {
         p->stop = done;
     }
-    if (p->parent == gTaskPtrs1[3] && *(s16 *)((u8 *)D_800B659C + 0x196) == 0) {
+    if (p->parent == gTaskPtrs1[3] && *(s16 *)((u8 *)gPlayerCar + 0x196) == 0) {
         draw = 0;
     }
     if (p->stop == 0) {
@@ -199,7 +199,7 @@ void func_8006B670(void) {
             gTempPos.vy = randRange(200);
             gTempPos.vx = randRange(100) - 50;
             gTempPos.vz = randRange(250) - 300;
-            func_80028310(&q->rot, &gTempPos, &q->pos, &pos);
+            transformPoint32(&q->rot, &gTempPos, &q->pos, &pos);
             p->v[n].vx = pos.vx - p->x;
             p->v[n].vy = pos.vy - p->y;
             p->v[n].vz = pos.vz - p->z;
@@ -217,9 +217,9 @@ void func_8006B670(void) {
     gRelPos.vz = p->z - gCameraPos.vz;
     ApplyMatrix(&gViewMatrix, &gRelPos, &gTempVec);
     SetRotMatrix(&gViewMatrix);
-    func_80084978(&gViewMatrix, &gTempVec);
+    TransMatrix(&gViewMatrix, &gTempVec);
     SetTransMatrix(&gViewMatrix);
-    if ((u8 *)gNextPrim - D_800B6334 > 0xD2FFU) {
+    if ((u8 *)gNextPrim - gPrimStart > 0xD2FFU) {
         draw = 0;
     }
     if (draw != 0) {
@@ -258,7 +258,7 @@ void func_8006B670(void) {
                     prim->r0 = c;
                     prim->g0 = c;
                     prim->b0 = c;
-                    AddPrim(D_800B62CC + ((gOtz - 100) >> 3), prim++);
+                    AddPrim(gCurOt + ((gOtz - 100) >> 3), prim++);
                 }
             }
         } while (j--);
@@ -373,7 +373,7 @@ void func_8006BDD0(void) {
     s16 c;
     s32 z;
 
-    if ((u8 *)prim - D_800B6334 > 0xD2FFU || D_800B61DC != 0) {
+    if ((u8 *)prim - gPrimStart > 0xD2FFU || D_800B61DC != 0) {
         removeCurrentTask();
         return;
     }
@@ -385,19 +385,19 @@ void func_8006BDD0(void) {
     }
     cur = p->cur;
     if (p->stop == 0) {
-        func_80028310(&q->rot, &D_800B59E4, &q->pos, &pos);
+        transformPoint32(&q->rot, &D_800B59E4, &q->pos, &pos);
         p->b[cur][0].vx = pos.vx - p->x;
         p->b[cur][0].vy = pos.vy - p->y;
         p->b[cur][0].vz = pos.vz - p->z;
-        func_80028310(&q->rot, &D_800B59F4, &q->pos, &pos);
+        transformPoint32(&q->rot, &D_800B59F4, &q->pos, &pos);
         p->a[cur][0].vx = pos.vx - p->x;
         p->a[cur][0].vy = pos.vy - p->y + p->yoff;
         p->a[cur][0].vz = pos.vz - p->z;
-        func_80028310(&q->rot, &D_800B59EC, &q->pos, &pos);
+        transformPoint32(&q->rot, &D_800B59EC, &q->pos, &pos);
         p->b[cur][1].vx = pos.vx - p->x;
         p->b[cur][1].vy = pos.vy - p->y;
         p->b[cur][1].vz = pos.vz - p->z;
-        func_80028310(&q->rot, &D_800B59FC, &q->pos, &pos);
+        transformPoint32(&q->rot, &D_800B59FC, &q->pos, &pos);
         p->a[cur][1].vx = pos.vx - p->x;
         p->a[cur][1].vy = pos.vy - p->y + p->yoff;
         p->a[cur][1].vz = pos.vz - p->z;
@@ -413,7 +413,7 @@ void func_8006BDD0(void) {
     gRelPos.vz = p->z - gCameraPos.vz;
     ApplyMatrix(&gViewMatrix, &gRelPos, &gTempVec);
     SetRotMatrix(&gViewMatrix);
-    func_80084978(&gViewMatrix, &gTempVec);
+    TransMatrix(&gViewMatrix, &gTempVec);
     SetTransMatrix(&gViewMatrix);
     i = 15;
     do {
@@ -442,7 +442,7 @@ void func_8006BDD0(void) {
                     prim->r0 = c;
                     prim->g0 = c;
                     prim->b0 = c;
-                    AddPrim(D_800B62CC + ((gOtz - 0x40) >> 3), prim++);
+                    AddPrim(gCurOt + ((gOtz - 0x40) >> 3), prim++);
                 }
             } while (j--);
         }
@@ -505,7 +505,7 @@ void func_8006C3E8(void) {
     u16 *tex;
     POLY_GT4 *gt;
 
-    if ((u8 *)prim - D_800B6334 > 0xD2FFU) {
+    if ((u8 *)prim - gPrimStart > 0xD2FFU) {
         removeCurrentTask();
         return;
     }
@@ -517,26 +517,26 @@ void func_8006C3E8(void) {
     }
     cur = p->cur;
     if (p->stop == 0) {
-        func_80028310(&q->rot, &D_800B59E4, &q->pos, &pos);
+        transformPoint32(&q->rot, &D_800B59E4, &q->pos, &pos);
         p->b[cur][0].vx = pos.vx - p->x;
         p->b[cur][0].vz = pos.vz - p->z;
-        p->b[cur][0].vy = func_80028BF0(&pos) - p->y;
-        func_80028310(&q->rot, &D_800B59F4, &q->pos, &pos);
+        p->b[cur][0].vy = getGroundHeight(&pos) - p->y;
+        transformPoint32(&q->rot, &D_800B59F4, &q->pos, &pos);
         p->a[cur][0].vx = pos.vx - p->x;
         p->a[cur][0].vz = pos.vz - p->z;
-        p->a[cur][0].vy = func_80028BF0(&pos) - p->y;
-        func_80028310(&q->rot, &D_800B59EC, &q->pos, &pos);
+        p->a[cur][0].vy = getGroundHeight(&pos) - p->y;
+        transformPoint32(&q->rot, &D_800B59EC, &q->pos, &pos);
         p->b[cur][1].vx = pos.vx - p->x;
         p->b[cur][1].vz = pos.vz - p->z;
-        p->b[cur][1].vy = func_80028BF0(&pos) - p->y;
-        func_80028310(&q->rot, &D_800B59FC, &q->pos, &pos);
+        p->b[cur][1].vy = getGroundHeight(&pos) - p->y;
+        transformPoint32(&q->rot, &D_800B59FC, &q->pos, &pos);
         p->a[cur][1].vx = pos.vx - p->x;
         p->a[cur][1].vz = pos.vz - p->z;
-        p->a[cur][1].vy = func_80028BF0(&pos) - p->y;
-        if (D_800B66DC == 9 || D_800B66DC == 3) {
+        p->a[cur][1].vy = getGroundHeight(&pos) - p->y;
+        if (gLoadedLevel == 9 || gLoadedLevel == 3) {
             x = p->b[cur][1].vx;
             z = p->b[cur][1].vz;
-            flags = (D_800B62C4[((x >> 12) & 0x3F) + ((z >> 6) & 0x1FC0)].block->cells + (((x & 0xFFF) >> 8) + ((z & 0xFFF) >> 8) * 16))->unk8;
+            flags = (gMapBlocks[((x >> 12) & 0x3F) + ((z >> 6) & 0x1FC0)].block->cells + (((x & 0xFFF) >> 8) + ((z & 0xFFF) >> 8) * 16))->unk8;
             if ((flags & 0xF000) != 0xD000) {
                 p->stop = -1;
             }
@@ -561,7 +561,7 @@ void func_8006C3E8(void) {
     gRelPos.vz = p->z - gCameraPos.vz;
     ApplyMatrix(&gViewMatrix, &gRelPos, &gTempVec);
     SetRotMatrix(&gViewMatrix);
-    func_80084978(&gViewMatrix, &gTempVec);
+    TransMatrix(&gViewMatrix, &gTempVec);
     SetTransMatrix(&gViewMatrix);
     i = 15;
     do {
@@ -610,7 +610,7 @@ void func_8006C3E8(void) {
                         }
                         SetSemiTrans(gt, 1);
                         SetShadeTex(gt, 0);
-                        AddPrim(D_800B62CC + 0x3F9, gt++);
+                        AddPrim(gCurOt + 0x3F9, gt++);
                         prim = (POLY_FT4 *)gt;
                     }
                 } else {
@@ -626,7 +626,7 @@ void func_8006C3E8(void) {
                         SetPolyFT4(prim);
                         SetShadeTex(prim, 1);
                         SetSemiTrans(prim, 1);
-                        AddPrim(D_800B62CC + 0x3F9, prim++);
+                        AddPrim(gCurOt + 0x3F9, prim++);
                     }
                 }
             } while (j--);
@@ -736,7 +736,7 @@ void func_8006CD18(struct Task *parent, s32 arg1) {
     Unk8006CB7CParent *q;
     s16 i;
 
-    if (D_800B66DC != 4 && D_800B66DC != 10) {
+    if (gLoadedLevel != 4 && gLoadedLevel != 10) {
         t = createTaskAfter(parent, func_8006C3E8, 0x27C);
         if (t != NULL) {
             p = (Unk8006CB7C *)t->vals;
@@ -837,7 +837,7 @@ void func_8006CEE4(void) {
     s16 n;
     u8 dir;
 
-    if ((u8 *)prim - D_800B6334 > 0xD4DFU || ((Unk8006CEE4_Car *)D_800B659C)->unk1AA != 0 || ((Unk8006CEE4_Car *)D_800B659C)->unk196 != 0) {
+    if ((u8 *)prim - gPrimStart > 0xD4DFU || ((Unk8006CEE4_Car *)gPlayerCar)->unk1AA != 0 || ((Unk8006CEE4_Car *)gPlayerCar)->unk196 != 0) {
         removeCurrentTask();
         return;
     }
@@ -883,7 +883,7 @@ void func_8006CEE4(void) {
         prim->r0 = 0x40;
         prim->g0 = 0x40;
         prim->b0 = 0x40;
-        AddPrim(D_800B62CC + 3, prim++);
+        AddPrim(gCurOt + 3, prim++);
         p->y2[i] += p->dy2[i];
         p->y3[i] += p->dy3[i];
     }
@@ -991,7 +991,7 @@ void func_8006D6A4(void) {
     s32 c, s, cx, sy, x, y;
     s32 a;
 
-    if ((u8 *)gNextPrim - D_800B6334 > 0xD7D7U) {
+    if ((u8 *)gNextPrim - gPrimStart > 0xD7D7U) {
         return;
     }
     if (D_800B60EC == 0 && (D_800B5E6C == 0xC00 || D_800B5E6C == 0x400)) {
@@ -1015,7 +1015,7 @@ void func_8006D6A4(void) {
             D_800B5ECC = 0x3C;
         }
     }
-    p = (POLY_FT4 *)D_800B5E0C;
+    p = (POLY_FT4 *)gNextRawFT4;
     a = D_800B5E6C * 2;
     c = gSinTable[(D_800B5E6C + 0x400) & 0xFFF];
     s = *(s16 *)((u8 *)gSinTable + a);
@@ -1035,7 +1035,7 @@ void func_8006D6A4(void) {
     *(u32 *)&p->u1 = D_80192324.uv1;
     *(u16 *)&p->u2 = D_80192324.uv2;
     *(u16 *)&p->u3 = D_80192324.uv3;
-    D_800B5E0C = (PackedFT4 *)(p + 1);
-    AddPrim(D_800B62CC + 3, p);
+    gNextRawFT4 = (PackedFT4 *)(p + 1);
+    AddPrim(gCurOt + 3, p);
     D_800B60EC = 0;
 }

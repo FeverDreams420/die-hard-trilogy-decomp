@@ -55,7 +55,7 @@ void func_800600A0(void) {
     s16 done = -1;
     s16 i;
 
-    if (D_800B613C == 7 || (u32)((u8 *)gNextPrim - D_800B6334) > 0xD61F) {
+    if (D_800B613C == 7 || (u32)((u8 *)gNextPrim - gPrimStart) > 0xD61F) {
         return;
     }
     PushMatrix();
@@ -64,7 +64,7 @@ void func_800600A0(void) {
     gRelPos.vz = d->pos.vz - gCameraPos.vz;
     ApplyMatrix(&gViewMatrix, &gRelPos, &gTempVec);
     SetRotMatrix(&gViewMatrix);
-    func_80084978(&gTempMatrix, &gTempVec);
+    TransMatrix(&gTempMatrix, &gTempVec);
     SetTransMatrix(&gTempMatrix);
     p = gNextPrim;
     i = 12;
@@ -116,7 +116,7 @@ void func_800600A0(void) {
                     SetShadeTex(p, 0);
                     p->b0 = p->g0 = p->r0 = d->life[i] * 4;
                 }
-                AddPrim(D_800B62CC + (gOtz >> 3), p++);
+                AddPrim(gCurOt + (gOtz >> 3), p++);
                 gOtz -= 4;
             }
         }
@@ -161,7 +161,7 @@ void func_800606D8(VECTOR *pos) {
     d = (Unk800606D8 *)task->data;
     D_800B5732 = 0x4000;
     func_8005FFCC(pos);
-    pos->vy = (s16)func_80028BF0(pos);
+    pos->vy = (s16)getGroundHeight(pos);
     i = 11;
     do {
         if (i < 4) {

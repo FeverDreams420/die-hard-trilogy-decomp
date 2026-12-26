@@ -11,7 +11,7 @@
 #include "dh3/ui/results.h"
 #include "dh3/ui/text.h"
 
-extern char *func_80077DC8(char *);
+extern char *getText(char *);
 extern s16 drawText(s32 x, s32 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
 
 s16 D_800B5898 = 0;
@@ -27,12 +27,12 @@ void func_80051410(void) {
 }
 
 void changePlayer(void) {
-    if ((D_800972FA & gPadPressed[0]) || (D_80097300 & gPadPressed[0])) {
-        func_80069894();
+    if ((gMaskRight & gPadPressed[0]) || (gMaskCross & gPadPressed[0])) {
+        playMenuMoveSound();
         gSaveData->currentPlayer++;
     }
-    if (D_800972F8 & gPadPressed[0]) {
-        func_80069894();
+    if (gMaskLeft & gPadPressed[0]) {
+        playMenuMoveSound();
         gSaveData->currentPlayer--;
     }
     gSaveData->currentPlayer &= 7;
@@ -40,14 +40,14 @@ void changePlayer(void) {
 
 extern s16 D_801F7524;
 extern s16 D_801F7528;
-extern s16 D_800B5DC4[];
+extern s16 gPadTypes[];
 
 void func_80051500(void) {
-    if (D_800B5DC4[0] == 3) {
+    if (gPadTypes[0] == 3) {
         if (D_801F7524 > 0x80) {
             if (D_800B5898 != 0) {
-                gPadPressed[0] |= D_800972F4[6];
-                *(volatile s32 *)D_800B64FC |= D_800972F4[6];
+                gPadPressed[0] |= gMaskUp[6];
+                *(volatile s32 *)gPadPressedMapped |= gMaskUp[6];
             }
             D_800B5898 = 0;
         } else {
@@ -55,8 +55,8 @@ void func_80051500(void) {
         }
         if (D_801F7528 > 0x80) {
             if (D_800B589A != 0) {
-                gPadPressed[0] |= D_800972F4[6];
-                *(volatile s32 *)D_800B64FC |= D_800972F4[6];
+                gPadPressed[0] |= gMaskUp[6];
+                *(volatile s32 *)gPadPressedMapped |= gMaskUp[6];
             }
             D_800B589A = 0;
         } else {
@@ -69,7 +69,7 @@ extern u8 D_80091A28[];
 extern u8 D_80091A14[];
 
 u8 *func_8005160C(void) {
-    if (D_800B5DC4[0] == 3) {
+    if (gPadTypes[0] == 3) {
         return D_80091A28;
     }
     return D_80091A14;
@@ -78,7 +78,7 @@ u8 *func_8005160C(void) {
 extern s16 D_800B61C4;
 
 void func_80051638(void) {
-    D_800B5D0C = 3;
+    gGameMode = 3;
     gMovieFramesLeft = 1;
     D_800B61C4 = 0;
     gScore = 0;
@@ -86,8 +86,8 @@ void func_80051638(void) {
     D_800B5F4C = 3;
     D_800B5F8C = 0;
     D_800B61AC = 3;
-    D_800B640C = 0;
-    D_800B6504 = D_800936C4[0].unk0;
+    gStage = 0;
+    gLevel = gStageInfo[0].unk0;
 }
 
 typedef struct {
@@ -107,7 +107,7 @@ typedef struct {
 } Unk800516A0;
 
 void func_800516A0(void) {
-    D_800B5D0C = 3;
+    gGameMode = 3;
     gMovieFramesLeft = 1;
     D_800B61C4 = 0;
     D_800B61AC = ((Unk800516A0 *)gSaveData)->maps[gSaveData->currentPlayer].unk1A;
@@ -116,12 +116,12 @@ void func_800516A0(void) {
     gScore += ((Unk800516A0 *)gSaveData)->maps[gSaveData->currentPlayer].unk1E << 16;
     D_800B5F4C = ((Unk800516A0 *)gSaveData)->maps[gSaveData->currentPlayer].unk17;
     D_800B5F8C = 0;
-    D_800B640C = ((Unk800516A0 *)gSaveData)->maps[gSaveData->currentPlayer].unk18;
-    D_800B6504 = D_800936C4[D_800B640C].unk0;
+    gStage = ((Unk800516A0 *)gSaveData)->maps[gSaveData->currentPlayer].unk18;
+    gLevel = gStageInfo[gStage].unk0;
 }
 
 void func_800517DC(void) {
-    D_800B5D0C = 9;
+    gGameMode = 9;
 }
 
 void func_800517F0(Unk800517F0 *p) {
@@ -175,7 +175,7 @@ void func_80051864(Unk80051864 *obj, s16 i) {
     u8 *p = D_800BA6EC[i];
 
     obj->page = p;
-    if (p == (u8 *)&D_8009330C && D_800B5DC4[0] == 3) {
+    if (p == (u8 *)&D_8009330C && gPadTypes[0] == 3) {
         obj->page = (u8 *)&D_80093394;
     }
     func_800517F0(obj);
@@ -186,7 +186,7 @@ void func_800518CC(Unk8005185C *obj) {
 }
 
 void func_800518D4(Unk8005185C *obj, s32 unused) {
-    D_800B5D0C = 2;
+    gGameMode = 2;
     obj->unk3A = 0;
 }
 
@@ -216,7 +216,7 @@ void func_800518E8(s16 t, s32 y) {
     p->g1 = 60;
     p->b1 = 30;
     SetPolyG4(p);
-    AddPrim(D_800B62CC + 2, p);
+    AddPrim(gCurOt + 2, p);
     p++;
     p->x0 = p->x2 = lerp12(0xC0, 0x11A, gOptions->unk8);
     p->x1 = p->x3 = lerp12(0xC4, 0x11E, gOptions->unk8);
@@ -237,7 +237,7 @@ void func_800518E8(s16 t, s32 y) {
     p->g3 = c;
     p->b3 = c;
     SetPolyG4(p);
-    AddPrim(D_800B62CC + 1, p);
+    AddPrim(gCurOt + 1, p);
     p++;
     p->x0 = p->x2 = lerp12(0xC0, 0x11A, gOptions->unk10);
     p->x1 = p->x3 = lerp12(0xC4, 0x11E, gOptions->unk10);
@@ -258,7 +258,7 @@ void func_800518E8(s16 t, s32 y) {
     p->g3 = c;
     p->b3 = c;
     SetPolyG4(p);
-    AddPrim(D_800B62CC + 1, p);
+    AddPrim(gCurOt + 1, p);
     p++;
     p->x0 = p->x2 = lerp12(0xC0, 0x11A, gOptions->unk1C);
     p->x1 = p->x3 = lerp12(0xC2, 0x11C, gOptions->unk1C);
@@ -278,7 +278,7 @@ void func_800518E8(s16 t, s32 y) {
     p->g3 = c;
     p->b3 = c;
     SetPolyG4(p);
-    AddPrim(D_800B62CC + 1, p++);
+    AddPrim(gCurOt + 1, p++);
     gNextPrim = p;
 }
 
@@ -305,7 +305,7 @@ void func_80051C14(s16 t, s32 y) {
     p->g1 = 0x3C;
     p->b1 = 0x1E;
     SetPolyG4(p);
-    AddPrim(D_800B62CC + 2, p++);
+    AddPrim(gCurOt + 2, p++);
     p->x0 = p->x2 = lerp12(0xC0, 0x106, t);
     p->x1 = p->x3 = lerp12(0xC4, 0x11A, t);
     p->y0 = p->y1 = y - 9;
@@ -325,18 +325,18 @@ void func_80051C14(s16 t, s32 y) {
     p->g3 = c;
     p->b3 = c;
     SetPolyG4(p);
-    AddPrim(D_800B62CC + 1, p++);
+    AddPrim(gCurOt + 1, p++);
     gNextPrim = p;
 }
 
-extern s16 D_801F7520;
+extern s16 gAimPos;
 
 void func_80051DA4(void) {
     s16 v;
 
     func_80051500();
-    v = D_801F7520 * 16;
-    if (D_80097300 & gPadPressed[0]) {
+    v = gAimPos * 16;
+    if (gMaskCross & gPadPressed[0]) {
         gOptions->unk1C = v;
         gOptions->unk8 = v;
         gOptions->unk10 = v;
@@ -375,11 +375,11 @@ typedef struct {
 void func_80051E7C(Unk80051E7C *s) {
     Unk80051E7C_Chs *chs = s->chs;
 
-    if (D_800972FA & D_800B5FC4[0]) {
+    if (gMaskRight & gPadHeld[0]) {
         chs->ch[s->cur].vol = stepTowards((s16)chs->ch[s->cur].vol, 0x1000, 0x80);
         func_80053AA8();
     }
-    if (D_800972F8 & D_800B5FC4[0]) {
+    if (gMaskLeft & gPadHeld[0]) {
         chs->ch[s->cur].vol = stepTowards((s16)chs->ch[s->cur].vol, 0, 0x80);
         func_80053AA8();
     }
@@ -420,7 +420,7 @@ extern u8 D_800B570C[];
 extern u8 gColorBlack[];
 extern s16 gSinTable[];
 extern s16 gTextLeftAlign;
-extern u8 *func_80077D64(u8 *s);
+extern u8 *skipToDigit(u8 *s);
 
 s16 func_80051F74(Unk80051F74 *m, s16 shadow) {
     Unk80051F74_Page *d = m->page;
@@ -438,11 +438,11 @@ s16 func_80051F74(Unk80051F74 *m, s16 shadow) {
     u8 *bottom;
 
     size = gSinTable[m->ang] * 7 >> 4;
-    drawText(gScreenWidth >> 1, y, func_80077DC8(d->title), size, 0x600, D_800B5704, D_800B570C);
+    drawText(gScreenWidth >> 1, y, getText(d->title), size, 0x600, D_800B5704, D_800B570C);
     tab = gSinTable;
     if (shadow) {
         gTextOt = 2;
-        drawTextSemi((gScreenWidth >> 1) + 6, y + 3, func_80077DC8(d->title), size, 0x600, gColorBlack, gColorBlack);
+        drawTextSemi((gScreenWidth >> 1) + 6, y + 3, getText(d->title), size, 0x600, gColorBlack, gColorBlack);
     }
     y += 44;
     sin = tab;
@@ -472,42 +472,42 @@ s16 func_80051F74(Unk80051F74 *m, s16 shadow) {
         if (d->item[i].kind == -2) {
             h = d->step;
             gTextLeftAlign = -1;
-            drawText(x, y, func_80077DC8(d->item[i].text), 0x600, h, (u8 *)&a, (u8 *)&b);
+            drawText(x, y, getText(d->item[i].text), 0x600, h, (u8 *)&a, (u8 *)&b);
             if (shadow) {
                 gTextOt = 2;
                 gTextLeftAlign = -1;
-                drawTextSemi(x + 6, y + 3, func_80077DC8(d->item[i].text), 0x600, h, gColorBlack, gColorBlack);
+                drawTextSemi(x + 6, y + 3, getText(d->item[i].text), 0x600, h, gColorBlack, gColorBlack);
             }
             func_800518E8(m->unk38, y);
         } else if (d->item[i].kind == -1) {
             scale = sin[m->ang] * d->scale >> 12;
             h = d->step;
-            *func_80077D64(func_80077DC8(d->item[i].text)) = gSaveData->currentPlayer + 0x31;
-            drawText(x, y, func_80077DC8(d->item[i].text), scale, h, (u8 *)&a, (u8 *)&b);
+            *skipToDigit(getText(d->item[i].text)) = gSaveData->currentPlayer + 0x31;
+            drawText(x, y, getText(d->item[i].text), scale, h, (u8 *)&a, (u8 *)&b);
             if (shadow) {
                 gTextOt = 2;
-                drawTextSemi(x + 6, y + 3, func_80077DC8(d->item[i].text), scale, h, gColorBlack, gColorBlack);
+                drawTextSemi(x + 6, y + 3, getText(d->item[i].text), scale, h, gColorBlack, gColorBlack);
             }
         } else if (d->item[i].kind == 0) {
             scale = sin[m->ang] * d->scale >> 12;
             h = d->step;
             gTextLeftAlign = -1;
-            drawText(x, y, func_80077DC8(d->item[i].text), scale, h, (u8 *)&a, (u8 *)&b);
+            drawText(x, y, getText(d->item[i].text), scale, h, (u8 *)&a, (u8 *)&b);
             if (shadow) {
                 gTextOt = 2;
                 gTextLeftAlign = -1;
-                drawTextSemi(x + 6, y + 3, func_80077DC8(d->item[i].text), scale, h, gColorBlack, gColorBlack);
+                drawTextSemi(x + 6, y + 3, getText(d->item[i].text), scale, h, gColorBlack, gColorBlack);
             }
             func_80051C14(d->item[i].unk10, y);
         } else {
             scale = sin[m->ang] * d->scale >> 12;
             h = d->step;
             gTextLeftAlign = d->clut;
-            drawText(x, y, func_80077DC8(d->item[i].text), scale, h, (u8 *)&a, (u8 *)&b);
+            drawText(x, y, getText(d->item[i].text), scale, h, (u8 *)&a, (u8 *)&b);
             if (shadow) {
                 gTextOt = 2;
                 gTextLeftAlign = d->clut;
-                drawTextSemi(x + 6, y + 3, func_80077DC8(d->item[i].text), scale, h, gColorBlack, gColorBlack);
+                drawTextSemi(x + 6, y + 3, getText(d->item[i].text), scale, h, gColorBlack, gColorBlack);
             }
         }
         i++;
@@ -526,27 +526,27 @@ void func_80052638(void) {
     s16 idx;
     u8 unused[8];
 
-    D_800B5F34 = D_80091708;
+    gDrawSteps = D_80091708;
     func_80068DCC();
-    func_80073F2C();
-    idx = D_800B6694;
-    D_800B6694 = D_800B6694 + 1;
-    buf = D_800B5F34[idx].unk0;
-    if (D_800B5F34[D_800B6694].unk0 == -1) {
-        D_800B6694 = 0;
+    latchPadEvents();
+    idx = gDrawStep;
+    gDrawStep = gDrawStep + 1;
+    buf = gDrawSteps[idx].unk0;
+    if (gDrawSteps[gDrawStep].unk0 == -1) {
+        gDrawStep = 0;
     }
-    if (buf != D_800B5F34[D_800B6694].unk0) {
-        if (D_800B5F34[D_800B6694].unk0 == D_800B61FC) {
+    if (buf != gDrawSteps[gDrawStep].unk0) {
+        if (gDrawSteps[gDrawStep].unk0 == D_800B61FC) {
             VSync(0);
         }
         D_800B66B4 = buf;
     }
-    PutDrawEnv(&D_801FA658[D_800B5F34[D_800B6694].unk2].draw);
-    DrawOTag(D_800B62CC + 0x3FF);
+    PutDrawEnv(&gDrawEnvs[gDrawSteps[gDrawStep].unk2].draw);
+    DrawOTag(gCurOt + 0x3FF);
     DrawSync(0);
-    D_800B666C = (D_800B666C + 1) & 1;
+    gFrameIndex = (gFrameIndex + 1) & 1;
     D_800B56AC++;
-    ClearOTagR(D_800B62CC, 3);
+    ClearOTagR(gCurOt, 3);
 }
 
 void func_80052818(void) {
@@ -575,8 +575,8 @@ typedef struct {
     s16 cur;
 } Unk80052824;
 
-extern u16 D_800972F6;
-extern u16 D_800972FC;
+extern u16 gMaskDown;
+extern u16 gMaskTriangle;
 extern u8 D_800919C4[];
 extern u8 D_800919DC[];
 extern u8 D_800919F4[];
@@ -593,8 +593,8 @@ s32 c;
     Unk80052824_Item *item = &page->items[p->cur];
     s32 kind;
 
-    if (D_800972F6 & gPadPressed[0]) {
-        func_80069894();
+    if (gMaskDown & gPadPressed[0]) {
+        playMenuMoveSound();
         p->unk2C[p->cur] = 0;
         p->cur++;
         if (page->items[p->cur].text == 0) {
@@ -603,8 +603,8 @@ s32 c;
         p->unk2C[p->cur] = 2;
         p->unk20[p->cur] = 0x1000;
     }
-    if (D_800972F4[0] & gPadPressed[0]) {
-        func_80069894();
+    if (gMaskUp[0] & gPadPressed[0]) {
+        playMenuMoveSound();
         p->unk2C[p->cur] = 0;
         p->cur--;
         if (p->cur == -1) {
@@ -615,23 +615,23 @@ s32 c;
         p->unk2C[p->cur] = 2;
         p->unk20[p->cur] = 0x1000;
     }
-    if ((D_800972FC & gPadPressed[0]) && page->unkE != 0) {
-        func_80069894();
+    if ((gMaskTriangle & gPadPressed[0]) && page->unkE != 0) {
+        playMenuMoveSound();
         func_80051864((Unk80051864 *)p, page->unkE);
     }
     if (a != 0) {
         if (item->kind == -2) {
             if (D_800B5F8C & 0x40) {
-                drawText(0xA0, y + 4, func_80077DC8(D_800919C4), 0x500, 0x300, gColorPeach, gColorDarkRed);
+                drawText(0xA0, y + 4, getText(D_800919C4), 0x500, 0x300, gColorPeach, gColorDarkRed);
             } else {
-                drawText(0xA0, y + 4, func_80077DC8(D_800919DC), 0x500, 0x300, gColorPeach, gColorDarkRed);
+                drawText(0xA0, y + 4, getText(D_800919DC), 0x500, 0x300, gColorPeach, gColorDarkRed);
             }
         } else if (item->kind <= 0) {
-            drawText(0xA0, y + 4, func_80077DC8(D_800919F4), 0x400, 0x300, gColorPeach, gColorDarkRed);
-            drawTextSemi(0xA6, y + 7, func_80077DC8(D_800919F4), 0x400, 0x300, gColorBlack, gColorBlack);
+            drawText(0xA0, y + 4, getText(D_800919F4), 0x400, 0x300, gColorPeach, gColorDarkRed);
+            drawTextSemi(0xA6, y + 7, getText(D_800919F4), 0x400, 0x300, gColorBlack, gColorBlack);
         } else {
-            drawText(0xA0, y + 4, func_80077DC8(func_8005160C()), 0x600, 0x300, gColorPeach, gColorDarkRed);
-            drawTextSemi(0xA6, y + 7, func_80077DC8(func_8005160C()), 0x600, 0x300, gColorBlack, gColorBlack);
+            drawText(0xA0, y + 4, getText(func_8005160C()), 0x600, 0x300, gColorPeach, gColorDarkRed);
+            drawTextSemi(0xA6, y + 7, getText(func_8005160C()), 0x600, 0x300, gColorBlack, gColorBlack);
         }
     }
     kind = item->kind;
@@ -639,13 +639,13 @@ s32 c;
         func_80051E7C((Unk80051E7C *)p);
     } else if (kind == -1) {
         changePlayer();
-    } else if (gPadPressed[0] & D_800972F4[kind]) {
-        func_80069894();
+    } else if (gPadPressed[0] & gMaskUp[kind]) {
+        playMenuMoveSound();
         item->fn(p, item->arg);
     }
 }
 
-extern s32 D_800B5FC8;
+extern s32 gPad2Held;
 
 s16 func_80051F74();
 
@@ -654,15 +654,15 @@ void func_80052C70(void) {
 
     func_80051500();
     func_80068DCC();
-    if (D_800B5D0C == 9) {
+    if (gGameMode == 9) {
         removeCurrentTask();
         return;
     }
-    drawText(0xA0, 0x4B, func_80077DC8(D_80091A3C), 0xA28, 0x800, gColorDarkRed, gColorRed);
-    drawText(0xA0, 0x87, func_80077DC8(D_80091A5C), 0x800, 0x400, gColorRed, gColorDarkRed);
+    drawText(0xA0, 0x4B, getText(D_80091A3C), 0xA28, 0x800, gColorDarkRed, gColorRed);
+    drawText(0xA0, 0x87, getText(D_80091A5C), 0x800, 0x400, gColorRed, gColorDarkRed);
     func_80052824(p, 0, 0, 0);
     func_80051F74(p, 0, 0);
-    if (*(volatile u32 *)D_800B5FC4 != 0 || D_800B5FC8 != 0) {
+    if (*(volatile u32 *)gPadHeld != 0 || gPad2Held != 0) {
         gSaveData->attractMode = 0;
     }
 }
@@ -682,8 +682,8 @@ void func_80052C70(void);
 void func_80052DB4(void) {
     Unk80052DB4 *p = (Unk80052DB4 *)gCurTask->vals;
 
-    func_80053B84();
-    func_80068C70();
+    restoreMasterVolume();
+    initVoices();
     func_80051500();
     if (gSaveData->maps[gSaveData->currentPlayer][0x18]) {
         p->table = D_8009363C;
@@ -723,16 +723,16 @@ typedef struct {
     s16 unk44;
 } Unk80052E70;
 
-extern FrameBuf D_801988EC[2];
+extern FrameBuf gFrameBuffers[2];
 extern Color4 D_800B58A4;
 extern Color4 D_800B58A8;
 extern Color4 D_800B58AC;
 extern s16 D_800B6484;
 extern s16 gCardOverwrite;
-extern s16 D_800B655C;
+extern s16 gSoundOff;
 extern s16 D_800B5DF4;
-extern u16 D_8009730C;
-extern volatile s32 D_800B63B4[];
+extern u16 gMaskSelect;
+extern volatile s32 gPadReleased[];
 void func_80052E70(void) {
     Unk80052E70 *d = (Unk80052E70 *)gCurTask->vals;
     Color4 c0 = D_800B58A4;
@@ -743,13 +743,13 @@ void func_80052E70(void) {
     s16 y;
     u16 frame;
 
-    if (D_800B5D0C != 3 || gScoreScreenOn != 0) {
+    if (gGameMode != 3 || gScoreScreenOn != 0) {
         return;
     }
     if (d->unk42 != 0) {
-        if (D_800B5DC4[0] != 0) {
-            if (D_8009730C & *(volatile u32 *)D_800B5FC4) {
-                if (D_8009730E & *(volatile u32 *)D_800B5FC4) {
+        if (gPadTypes[0] != 0) {
+            if (gMaskSelect & *(volatile u32 *)gPadHeld) {
+                if (gMaskStart & *(volatile u32 *)gPadHeld) {
                     d->holdTimer += 2;
                     if ((s16)(d->holdTimer - 1) > 60) {
                         func_800518D4(d, 0);
@@ -759,51 +759,51 @@ void func_80052E70(void) {
                 d->holdTimer = 0;
                 return;
             }
-            if (!(D_8009730E & gPadPressed[0])) {
+            if (!(gMaskStart & gPadPressed[0])) {
                 d->holdTimer = 0;
                 return;
             }
         }
         d->page = gPauseMenu;
         func_800517F0((Unk800517F0 *)d);
-        if (D_800B66DC == 5) {
+        if (gLoadedLevel == 5) {
             d->unk44 = 8;
             d->unk42 = 0;
             return;
         }
     }
-    if (d->unk44 != 0 && D_800B5F34 != D_80091708) {
+    if (d->unk44 != 0 && gDrawSteps != D_80091708) {
         d->unk42 = 0;
         return;
     }
-    frame = D_800B666C;
+    frame = gFrameIndex;
     d->unk44 = 0;
     DrawSync(0);
-    ClearOTagR(D_800B62CC, 10);
-    D_800B666C ^= 1;
+    ClearOTagR(gCurOt, 10);
+    gFrameIndex ^= 1;
     for (i = 0; i < 0x401; i++) {
-        D_801988EC[D_800B666C].ot[i] = D_800B62CC[i];
+        gFrameBuffers[gFrameIndex].ot[i] = gCurOt[i];
     }
     D_800B6484 = -1;
-    d->prims[0] = D_801988EC[D_800B666C].prim;
-    d->sprites[0] = D_801988EC[D_800B666C].data;
-    d->prims[1] = D_801988EC[D_800B666C].prim + 0x7000;
-    d->sprites[1] = D_801988EC[D_800B666C].data + 0x9C40;
-    D_800B666C ^= 1;
+    d->prims[0] = gFrameBuffers[gFrameIndex].prim;
+    d->sprites[0] = gFrameBuffers[gFrameIndex].data;
+    d->prims[1] = gFrameBuffers[gFrameIndex].prim + 0x7000;
+    d->sprites[1] = gFrameBuffers[gFrameIndex].data + 0x9C40;
+    gFrameIndex ^= 1;
     d->open = -1;
     d->unk42 = -1;
-    func_80066C30();
-    func_80053B54();
+    muteAllVoices();
+    muteCdAudio();
     gCardOverwrite = 0;
-    while (d->open != 0 || D_800B666C == (s16)frame) {
-        if (D_800B571A != 0 && (D_800972FC & gPadPressed[1])) {
+    while (d->open != 0 || gFrameIndex == (s16)frame) {
+        if (D_800B571A != 0 && (gMaskTriangle & gPadPressed[1])) {
             gSaveData->unk1782 = (gSaveData->unk1782 + 1) % 6;
         }
         func_80052638();
         func_80051500();
-        func_8005D33C();
-        if ((D_800972FC & gPadPressed[0]) && page == gPauseMenu) {
-            func_80069894();
+        updateCdAudio();
+        if ((gMaskTriangle & gPadPressed[0]) && page == gPauseMenu) {
+            playMenuMoveSound();
             D_800B5DF4 = 0;
             func_800231A8();
             d->unk44 = 1;
@@ -811,8 +811,8 @@ void func_80052E70(void) {
             d->open = 0;
             gFrameStep = 0;
         }
-        D_800B5D6C = (u8 *)(D_800B5E0C = (PackedFT4 *)d->sprites[D_800B666C]);
-        D_800B6334 = gNextPrim = d->prims[D_800B666C];
+        gRawFT4Start = (u8 *)(gNextRawFT4 = (PackedFT4 *)d->sprites[gFrameIndex]);
+        gPrimStart = gNextPrim = d->prims[gFrameIndex];
         D_8009330C.items[0].value = gSaveData->musicVolume;
         D_8009330C.items[1].value = gSaveData->soundVolume;
         D_8009330C.items[3].value = gSaveData->gore;
@@ -825,7 +825,7 @@ void func_80052E70(void) {
             gSaveData->musicVolume = D_80093394.items[0].value;
             gSaveData->soundVolume = D_80093394.items[1].value;
             gSaveData->gore = D_80093394.items[3].value;
-            if (D_800B5DC4[0] != 3) {
+            if (gPadTypes[0] != 3) {
                 d->page = &D_8009330C;
                 func_800517F0((Unk800517F0 *)d);
             }
@@ -834,27 +834,27 @@ void func_80052E70(void) {
             gSaveData->musicVolume = D_8009330C.items[0].value;
             gSaveData->soundVolume = D_8009330C.items[1].value;
             gSaveData->gore = D_8009330C.items[3].value;
-            if (D_800B5DC4[0] == 3) {
+            if (gPadTypes[0] == 3) {
                 d->page = &D_80093394;
                 func_800517F0((Unk800517F0 *)d);
             }
         }
         if (d->page == &D_8009330C || d->page == &D_80093394) {
             if (d->selected == 1) {
-                if ((D_80097300 & gPadPressed[0]) || (D_800972F8 & D_800B63B4[0]) || (D_800972FA & D_800B63B4[0])) {
-                    func_800698F0();
+                if ((gMaskCross & gPadPressed[0]) || (gMaskLeft & gPadReleased[0]) || (gMaskRight & gPadReleased[0])) {
+                    playMenuSelectSound();
                 }
             } else if (d->selected == 0) {
-                func_80053AB0();
+                restoreVolumes();
                 goto done;
             }
         }
-        func_80053B54();
+        muteCdAudio();
     done:
-        if (D_800B5D0C == 9) {
+        if (gGameMode == 9) {
             d->open = 0;
         }
-        if (D_8009730E & gPadPressed[0]) {
+        if (gMaskStart & gPadPressed[0]) {
             d->open = 0;
         }
         if ((s16)readCheatKeys() != 0) {
@@ -863,14 +863,14 @@ void func_80052E70(void) {
     }
     func_80052638();
     D_800B6484 = 0;
-    D_800B5D6C = (u8 *)(D_800B5E0C = (PackedFT4 *)D_801988EC[D_800B666C].data);
-    D_800B6334 = gNextPrim = D_801988EC[D_800B666C].prim;
-    if (D_800B5D0C != 2) {
-        func_80066C7C();
-        func_80053AB0();
+    gRawFT4Start = (u8 *)(gNextRawFT4 = (PackedFT4 *)gFrameBuffers[gFrameIndex].data);
+    gPrimStart = gNextPrim = gFrameBuffers[gFrameIndex].prim;
+    if (gGameMode != 2) {
+        restoreVoiceVolumes();
+        restoreVolumes();
     } else {
         stopCdAudio();
-        D_800B655C = -1;
+        gSoundOff = -1;
     }
 }
 
@@ -953,25 +953,25 @@ void func_80053718(void) {
     };
 
     drawText(0xA0, 0x50, "X TO LOAD LEVEL", 2000, 1000, D_800B56E8, gColorRed);
-    drawNumber(0xA0, 0x6E, D_800B640C + 1, 2000, 1000, D_800B56E8, gColorRed);
-    drawText(0xA0, 0x8C, names[(s16)D_800936C4[D_800B640C].unk0].text, 3000, 1000, D_800B56E8, gColorRed);
-    if (D_800972FA & *(volatile s32 *)&D_800B6288) {
-        D_800B640C = (D_800B640C + 1) % 16;
+    drawNumber(0xA0, 0x6E, gStage + 1, 2000, 1000, D_800B56E8, gColorRed);
+    drawText(0xA0, 0x8C, names[(s16)gStageInfo[gStage].unk0].text, 3000, 1000, D_800B56E8, gColorRed);
+    if (gMaskRight & *(volatile s32 *)&D_800B6288) {
+        gStage = (gStage + 1) % 16;
     }
-    if (D_800972F8 & *(volatile s32 *)&D_800B6288) {
-        D_800B640C = (D_800B640C + 15) % 16;
+    if (gMaskLeft & *(volatile s32 *)&D_800B6288) {
+        gStage = (gStage + 15) % 16;
     }
-    if (D_80097300 & *(volatile s32 *)&D_800B6288) {
-        D_800B66DC = -1;
-        D_800B6504 = D_800936C4[D_800B640C].unk0;
+    if (gMaskCross & *(volatile s32 *)&D_800B6288) {
+        gLoadedLevel = -1;
+        gLevel = gStageInfo[gStage].unk0;
         removeCurrentTask();
         gEndReason = 3;
     }
-    if (D_8009730C & *(volatile s32 *)&D_800B6288) {
+    if (gMaskSelect & *(volatile s32 *)&D_800B6288) {
         removeCurrentTask();
     }
     drawText(0xA0, 0x28, "A TO TOGGLE CLOCK", 1400, 1000, gColorGreen, gColorGreen);
-    if (D_800972FC & *(volatile s32 *)&D_800B6288) {
+    if (gMaskTriangle & *(volatile s32 *)&D_800B6288) {
         gOptions->unk4 = gOptions->unk4 == 0;
         removeCurrentTask();
     }
@@ -980,7 +980,7 @@ void func_80053718(void) {
 void func_80053718(void);
 
 void func_80053A3C(void) {
-    func_80072374(func_80053718, 2);
+    createPlainTask(func_80053718, 2);
 }
 
 extern s16 D_800B65DC;

@@ -20,16 +20,16 @@ typedef struct {
     Unk800754D4_Face faces[1];
 } Unk800754D4;
 
-extern u16 D_800972F4[];
-extern u16 D_800972F8;
-extern u16 D_800972FA;
-extern u16 D_800972FC;
-extern u16 D_80097300;
-extern u16 D_80097302;
-extern u16 D_80097304[];
-extern u16 D_80097306;
-extern u16 D_8009730A;
-extern u16 D_8009730E;
+extern u16 gMaskUp[];
+extern u16 gMaskLeft;
+extern u16 gMaskRight;
+extern u16 gMaskTriangle;
+extern u16 gMaskCross;
+extern u16 gMaskSquare;
+extern u16 gMaskR1[];
+extern u16 gMaskR2;
+extern u16 gMaskL2;
+extern u16 gMaskStart;
 extern u8 gLogoMesh[];
 extern SVECTOR gZeroVec;
 extern s16 gTextOt;
@@ -40,6 +40,6 @@ extern s16 initLetterMesh(Unk800754D4 *m, s32 center);
 extern void initFont(void);
 extern void drawPaddedNumber(short x, short y, unsigned int value, int d, int a, u8 *b, u8 *c, short len);
 extern void drawNumber(s32 x, s32 y, s32 value, s32 a3, s32 a4, u8 *a5, u8 *a6);
-extern s32 func_80077128(s32 *buf, u32 size);
+extern s32 sumWords(s32 *buf, u32 size);
 
 #endif /* DH3_UI_TEXT_H */

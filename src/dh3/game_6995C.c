@@ -37,7 +37,7 @@ typedef struct {
 
 extern char D_80091B80[];
 extern s16 drawText(s32 x, s32 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
-extern char *func_80077DC8(char *);
+extern char *getText(char *);
 void func_8001F86C(void);
 
 void func_8006995C(void) {
@@ -47,7 +47,7 @@ void func_8006995C(void) {
     VECTOR mid;
     s32 y;
 
-    D_800B659C->unk196 = -1;
+    gPlayerCar->unk196 = -1;
     if (gTaskPtrs1[9] == NULL) {
         gCurTask->func = gCurTask->saved;
         return;
@@ -56,16 +56,16 @@ void func_8006995C(void) {
     if (gSaveData->usRelease != 0) {
         y = 0xD0;
     }
-    drawText(200, y, func_80077DC8(D_80091B80), 0x708, 0x320, gColorGreen, gColorGreen);
+    drawText(200, y, getText(D_80091B80), 0x708, 0x320, gColorGreen, gColorGreen);
     c = (Unk8006995C_Cam *)gTaskPtrs1[9]->vals;
     c->unkB0 = 0x1000;
     c->unk80 += gFrameStep * 2;
     gCameraPos.vx = c->unk6C.vx;
     gCameraPos.vy = c->unk6C.vy;
     gCameraPos.vz = c->unk6C.vz;
-    mid.vx = (o->pos.vx + D_800B659C->pos.vx) >> 1;
-    mid.vy = (o->pos.vy + D_800B659C->pos.vy) >> 1;
-    mid.vz = (o->pos.vz + D_800B659C->pos.vz) >> 1;
+    mid.vx = (o->pos.vx + gPlayerCar->pos.vx) >> 1;
+    mid.vy = (o->pos.vy + gPlayerCar->pos.vy) >> 1;
+    mid.vz = (o->pos.vz + gPlayerCar->pos.vz) >> 1;
     lookAtAngles32(&mid, &gCameraPos, &gCameraRot);
     d->unk6C += gFrameStep;
     updateViewMatrix();
@@ -73,7 +73,7 @@ void func_8006995C(void) {
     if (d->unk6C > 0xB4) {
         c->unkB4 = -1;
         c->unkB6 = -1;
-        D_800B659C->unk1AA = 0;
+        gPlayerCar->unk1AA = 0;
         gCurTask->func = gCurTask->saved;
     } else {
         c->unkB4 = 0;
@@ -121,21 +121,21 @@ void func_80069B48(void) {
     p->unk6C.vz += (gSinTable[(p->unkAC * 14) & 0xFFF] >> 7);
     func_80066730(c, p->unkB2, p->unkB8);
     d = distanceXZ32(c, &p->unk7C);
-    p->unkB2 = func_80028868(p->unkB2, (s16)angleXZ32(c, &p->unk9C), gFrameStep * 16);
+    p->unkB2 = stepAngleTowards(p->unkB2, (s16)angleXZ32(c, &p->unk9C), gFrameStep * 16);
     rot.vy = p->unkB2 + (gSinTable[(p->unkAC * 17) & 0xFFF] >> 5);
     rot.vx = (gSinTable[(p->unkAC * 15) & 0xFFF] >> 6);
     rot.vz = (gSinTable[(p->unkAC * 13) & 0xFFF] >> 6);
     D_800B619C = (p->unk6C.vx + p->unk6C.vz) / 16;
-    if (func_800210B8(D_801FAB78[20], c, &rot.vx) == 0) {
+    if (drawModelAt(D_801FAB78[20], c, &rot.vx) == 0) {
         if (p->unkB0 > 0x2000) {
-            func_80054CE4(p->unkB8);
+            stopVoiceSafe(p->unkB8);
             removeCurrentTask();
             return;
         }
     } else {
-        func_800283A4(&rot, &off, c, &v);
+        transformPointYZX32(&rot, &off, c, &v);
         func_8006A7A4(&v);
-        func_80021854((Unk80021854_Prim *)D_801FAB78[21], &v, &gTempPos);
+        drawFlatMesh((Unk80021854_Prim *)D_801FAB78[21], &v, &gTempPos);
         p->unk10.vx = v.vx;
         p->unk10.vy = v.vy;
         p->unk10.vz = v.vz;
@@ -171,16 +171,16 @@ void func_80069F1C(void) {
     p->unk6C.vz += (gSinTable[(p->unkAC * 14) & 0xFFF] >> 7);
     func_80066730(c, p->unkB2, p->unkB8);
     d = distanceXZ32(c, &p->unk7C);
-    p->unkB2 = func_80028868(p->unkB2, (s16)angleXZ32(c, &p->unk9C) + 0x800, gFrameStep * 16);
+    p->unkB2 = stepAngleTowards(p->unkB2, (s16)angleXZ32(c, &p->unk9C) + 0x800, gFrameStep * 16);
     rot.vy = p->unkB2 + (gSinTable[(p->unkAC * 17) & 0xFFF] >> 5);
     rot.vx = (gSinTable[(p->unkAC * 15) & 0xFFF] >> 6);
     rot.vz = (gSinTable[(p->unkAC * 13) & 0xFFF] >> 6);
     if (p->unkB4 != 0) {
-        hit = func_800210B8(D_801FAB78[20], c, &rot.vx);
+        hit = drawModelAt(D_801FAB78[20], c, &rot.vx);
         if (hit) {
-            func_800283A4(&rot, &off, c, &v);
+            transformPointYZX32(&rot, &off, c, &v);
             func_8006A7A4(&v);
-            func_80021854((Unk80021854_Prim *)D_801FAB78[21], &v, &gTempPos);
+            drawFlatMesh((Unk80021854_Prim *)D_801FAB78[21], &v, &gTempPos);
             p->unk10.vx = v.vx;
             p->unk10.vy = v.vy;
             p->unk10.vz = v.vz;
@@ -205,7 +205,7 @@ void func_80069F1C(void) {
         gCurTask->func = func_80069B48;
     }
     if (gTaskPtrs1[20] == NULL && hit == 0 && distanceXZ32(&p->unk6C, &gCameraPos) > 0x2000) {
-        func_80054CE4(p->unkB8);
+        stopVoiceSafe(p->unkB8);
         func_8004DCC4(p->unk58);
         removeCurrentTask();
     }
@@ -285,19 +285,19 @@ void func_8006A368(void) {
         o->p9C.vy = t->pos.vy;
         o->p9C.vz = t->pos.vz;
         gTaskPtrs1[9] = gCurTask;
-        D_8018CC68.unk0 = 0;
-        D_8018CC68.unk2 = 0;
-        D_8018CC68.unk4 = 0;
-        D_8018CC68.unk12 = 0x1000;
-        D_8018CC68.unk6 = 0x1000;
-        D_8018CC68.unk8 = 0x29;
-        D_8018CC68.unk16 = 0;
-        D_8018CC68.unk18 = 0;
-        D_8018CC68.unk19 = 100;
-        D_8018CC68.unk1A = 200;
-        o->unkB8 = func_800691E8(&D_8018CC68, (s32)func_8006738C);
+        gSoundReq.unk0 = 0;
+        gSoundReq.unk2 = 0;
+        gSoundReq.unk4 = 0;
+        gSoundReq.unk12 = 0x1000;
+        gSoundReq.unk6 = 0x1000;
+        gSoundReq.unk8 = 0x29;
+        gSoundReq.unk16 = 0;
+        gSoundReq.unk18 = 0;
+        gSoundReq.unk19 = 100;
+        gSoundReq.unk1A = 200;
+        o->unkB8 = playSound(&gSoundReq, (s32)func_8006738C);
         gCurTask->func = func_80069F1C;
-    } else if (distanceXZ32(&o->p5C, &D_800B659C->pos) > 0x3000 && ++o->unkAC >= 0x1F) {
+    } else if (distanceXZ32(&o->p5C, &gPlayerCar->pos) > 0x3000 && ++o->unkAC >= 0x1F) {
         func_8004DCC4(o->unk58);
         removeCurrentTask();
     }
@@ -328,7 +328,7 @@ void func_8006A638(s16 x, s16 z, Unk800451B4Src *src) {
     Unk8006A638 *p;
 
     if (D_800B61DC == 0) {
-        t = func_80072374(func_8006A368, 0xBC);
+        t = createPlainTask(func_8006A368, 0xBC);
         if (t != NULL) {
             src->unk4 = 0;
             t->flags = 0x21;
@@ -339,8 +339,8 @@ void func_8006A638(s16 x, s16 z, Unk800451B4Src *src) {
             p->unk30 = 0x2BC000;
             p->unk5C.vx = x << 9;
             p->unk5C.vz = z << 9;
-            p->unkAE = func_80028BF0(&p->unk5C);
-            p->unk5C.vy = (s16)func_80028BF0(&p->unk5C) + 0xFD0;
+            p->unkAE = getGroundHeight(&p->unk5C);
+            p->unk5C.vy = (s16)getGroundHeight(&p->unk5C) + 0xFD0;
             p->unkAC = 0;
             p->unkB4 = -1;
             p->unkB6 = 0;
@@ -375,17 +375,17 @@ VECTOR *pos;
     s16 t;
     s16 i;
 
-    if ((u32)((u8 *)gNextPrim - D_800B6334) > 0xD1FF) {
+    if ((u32)((u8 *)gNextPrim - gPrimStart) > 0xD1FF) {
         return;
     }
     PushMatrix();
-    y = func_80028BF0(pos);
+    y = getGroundHeight(pos);
     gRelPos.vx = pos->vx - gCameraPos.vx;
     gRelPos.vz = pos->vz - gCameraPos.vz;
     gRelPos.vy = y - gCameraPos.vy;
     ApplyMatrix(&gViewMatrix, &gRelPos, &gTempVec);
     SetRotMatrix(&gViewMatrix);
-    func_80084978(&gViewMatrix, &gTempVec);
+    TransMatrix(&gViewMatrix, &gTempVec);
     SetTransMatrix(&gViewMatrix);
     h = pos->vy - y;
     if (h >= 0 && h <= 0x1400) {
@@ -409,7 +409,7 @@ VECTOR *pos;
                 prim->g0 = i + 0x40;
                 prim->b0 = i + 0x20;
                 SetTile1(start);
-                AddPrim(D_800B62CC + (gOtz >> 3), prim++);
+                AddPrim(gCurOt + (gOtz >> 3), prim++);
                 start++;
             }
             D_8018CC90[i] += 0x20;

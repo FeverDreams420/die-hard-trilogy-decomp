@@ -12,6 +12,6 @@ MATRIX *setViewRotation(SVECTOR *r, MATRIX *m);
 MATRIX *rotMatrixXYZ(SVECTOR *r, MATRIX *m);
 void func_8002CF80(void);
 void func_8002CFF8(s16 *pos, s16 tex, s16 z, s16 size, s16 ang);
-void func_8002D190(s16 *pos, s16 tex, s16 z, s16 size, s16 ang);
+void drawRotatedSprite(s16 *pos, s16 tex, s16 z, s16 size, s16 ang);
 
 #endif /* DH3_GFX_MATRIX_H */

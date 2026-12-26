@@ -5,7 +5,7 @@
 
 #include "common.h"
 
-void func_8006DE04();
+void addPendingScore();
 void scoreTask(void);
 void func_8006E2C4(void);
 

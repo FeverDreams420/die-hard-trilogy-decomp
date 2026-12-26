@@ -4,7 +4,7 @@
 #include "dh3/game.h"
 #include "dh3/gfx/matrix.h"
 
-void func_8006DB6C(DVECTOR *p) {
+void clampBackdropPoint(DVECTOR *p) {
     s16 dx = 0xA0 - p->vx;
     s16 dy = 0x78 - p->vy;
 
@@ -22,7 +22,7 @@ void func_8006DB6C(DVECTOR *p) {
 
 extern SVECTOR D_800939F4[];
 
-void func_8006DC1C(void) {
+void drawBackdrop(void) {
     POLY_G4 *p;
     SVECTOR v[4];
     s16 i;
@@ -40,16 +40,16 @@ void func_8006DC1C(void) {
         v[i].vy = gTempVec.vy;
         v[i].vz = gTempVec.vz;
     } while (i--);
-    func_80084978(&gTempMatrix, &gZeroVec32);
+    TransMatrix(&gTempMatrix, &gZeroVec32);
     SetRotMatrix(&gViewMatrix);
     SetTransMatrix(&gTempMatrix);
     RotTransPers4(&v[0], &v[1], &v[2], &v[3], (s32 *)&p->x0, (s32 *)&p->x1, (s32 *)&p->x3, (s32 *)&p->x2,
                   &gGteP, &gGteFlag);
     PopMatrix();
-    func_8006DB6C((DVECTOR *)&p->x0);
-    func_8006DB6C((DVECTOR *)&p->x1);
-    func_8006DB6C((DVECTOR *)&p->x2);
-    func_8006DB6C((DVECTOR *)&p->x3);
+    clampBackdropPoint((DVECTOR *)&p->x0);
+    clampBackdropPoint((DVECTOR *)&p->x1);
+    clampBackdropPoint((DVECTOR *)&p->x2);
+    clampBackdropPoint((DVECTOR *)&p->x3);
     p->r3 = 0;
     p->g3 = 0;
     p->b3 = 0;
@@ -63,7 +63,7 @@ void func_8006DC1C(void) {
     p->g0 = 0;
     p->b0 = 0;
     SetPolyG4(p);
-    AddPrim(D_800B62CC + 0x3FF, p++);
+    AddPrim(gCurOt + 0x3FF, p++);
     gNextPrim = p;
 }
 

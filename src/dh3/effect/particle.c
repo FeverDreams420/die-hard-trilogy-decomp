@@ -14,7 +14,7 @@ typedef struct {
     s16 unk108;
 } Unk8006D988;
 
-void func_8006D908(s16 i) {
+void initMote(s16 i) {
     Unk8006D988 *v = (Unk8006D988 *)gCurTask->vals;
 
     v->pts[i].vy = randRange(300);
@@ -29,10 +29,10 @@ typedef struct {
     s32 xy0;
 } Unk8006D988_Tile;
 
-void func_8006D908(s16 i);
+void initMote(s16 i);
 extern void SetTile1(void *p);
 
-void func_8006D988(void) {
+void motesTask(void) {
     Unk8006D988 *v = (Unk8006D988 *)gCurTask->vals;
     Unk8006D988_Tile *prim = gNextPrim;
     Unk8006D988_Tile *t;
@@ -41,25 +41,25 @@ void func_8006D988(void) {
 
     SetRotMatrix(&gViewMatrix);
     t = prim;
-    func_80084978(&gTempMatrix, &gZeroVec32);
+    TransMatrix(&gTempMatrix, &gZeroVec32);
     SetTransMatrix(&gTempMatrix);
     do {
         RotTransPers(&v->pts[i], &prim->xy0, &gGteP, &gGteFlag);
         if (gGteFlag & ~0x1FFF) {
-            func_8006D908(i);
+            initMote(i);
         } else {
             SetTile1(prim);
             t->r0 = randRange(0x40);
             t->g0 = randRange(0x40);
             t->b0 = randRange(0x40);
-            AddPrim(D_800B62CC + 0x3FE, t++);
+            AddPrim(gCurOt + 0x3FE, t++);
             prim++;
         }
     } while (i--);
     gNextPrim = prim;
     if (--v->unk108 < 0) {
         v->unk108 = 20;
-        func_8006D908((s16)randRange(0x20));
+        initMote((s16)randRange(0x20));
     }
 }
 
@@ -71,9 +71,9 @@ typedef struct {
     s16 unk108;
 } Unk8006DAF4;
 
-void func_8006D988(void);
+void motesTask(void);
 
-void func_8006DAF4(void) {
+void motesInitTask(void) {
     Unk8006DAF4 *d = (Unk8006DAF4 *)gCurTask->vals;
     s16 i = 0x1F;
 
@@ -82,7 +82,7 @@ void func_8006DAF4(void) {
     d->unk4 = -0x2000;
     d->unk108 = 0;
     do {
-        func_8006D908(i);
+        initMote(i);
     } while (i--);
-    gCurTask->func = func_8006D988;
+    gCurTask->func = motesTask;
 }

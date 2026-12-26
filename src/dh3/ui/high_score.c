@@ -16,7 +16,7 @@
 #include "dh3/ui/text.h"
 
 s16 randRange(s32);
-extern char *func_80077DC8(char *);
+extern char *getText(char *);
 extern s16 drawText(s32 x, s32 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
 void removeTasksByFlags(s16 mask);
 void initAnim();
@@ -89,12 +89,12 @@ void letterFallTask(void) {
         if (d->height >= 0) {
             return;
         }
-        D_8018CC68.unk0 = 0x800;
-        D_8018CC68.unk2 = 0;
-        D_8018CC68.unk4 = 0x1000;
-        D_8018CC68.unk6 = 0x807;
-        D_8018CC68.unk8 = 0xF;
-        func_800691E8(&D_8018CC68, 0);
+        gSoundReq.unk0 = 0x800;
+        gSoundReq.unk2 = 0;
+        gSoundReq.unk4 = 0x1000;
+        gSoundReq.unk6 = 0x807;
+        gSoundReq.unk8 = 0xF;
+        playSound(&gSoundReq, 0);
         o->taken[d->letter] = 0;
     }
     removeCurrentTask();
@@ -105,7 +105,7 @@ void setAnimLook(void *anim, s16 idx);
 
 void createFallingLetter(s32 a, s16 b) {
     s16 n;
-    struct Task *t = func_80072374(letterFallTask, 0x54);
+    struct Task *t = createPlainTask(letterFallTask, 0x54);
 
     n = a;
     if (t != NULL) {
@@ -124,7 +124,7 @@ void createFallingLetter(s32 a, s16 b) {
         d->rot.vx = 0;
         d->rot.vz = 0;
         d->rot.vy = -(s16)a * 157;
-        func_80028310(&d->rot, &gTempPos, &gStageCenter, &d->pos);
+        transformPoint32(&d->rot, &gTempPos, &gStageCenter, &d->pos);
     }
 }
 
@@ -153,7 +153,7 @@ void letterLeaveTask(void) {
     gTempPos2.vx = 0;
     gTempPos2.vz = 0;
     gTempPos2.vy = d->angle;
-    func_80028310(&gTempPos2, &gTempPos, &gStageCenter, &v);
+    transformPoint32(&gTempPos2, &gTempPos, &gStageCenter, &v);
     SetRotMatrix(&gViewMatrix);
     SetTransMatrix(&gViewMatrix);
     setAnimLook(d, d->letter);
@@ -173,7 +173,7 @@ typedef struct {
 void letterLeaveTask(void);
 
 void createLeavingLetter(s16 a, s16 b, s16 c) {
-    struct Task *t = func_80072374(letterLeaveTask, 0x54);
+    struct Task *t = createPlainTask(letterLeaveTask, 0x54);
     Unk80060E70 *d;
 
     if (t != NULL) {
@@ -263,7 +263,7 @@ void drawHeldLetter(pos, arg1, arg2, arg3, arg4)
     ScaleMatrix(&gTempMatrix, &D_80093960);
     MulMatrix2(&gViewMatrix, &gTempMatrix);
     SetRotMatrix(&gTempMatrix);
-    func_80084978(&gTempMatrix, &gTempVec);
+    TransMatrix(&gTempMatrix, &gTempVec);
     SetTransMatrix(&gTempMatrix);
     if (RotNclip3(&tri.v[0], &tri.v[1], &tri.v[2], (s32 *)&gTempPos, (s32 *)&gTempPos,
                   (s32 *)&gTempPos, &gGteP, &gGteP, &gGteFlag) <= 0) {
@@ -308,7 +308,7 @@ void drawHeldLetter(pos, arg1, arg2, arg3, arg4)
                     *(u32 *)&g3->r1 = *(u32 *)grad[f->v[1]->pad];
                     *(u32 *)&g3->r2 = *(u32 *)grad[f->v[0]->pad];
                     SetPolyG3(g3);
-                    AddPrim(D_800B62CC + gOtz, g3++);
+                    AddPrim(gCurOt + gOtz, g3++);
                     gNextPrim = g3;
                 }
             } else {
@@ -320,7 +320,7 @@ void drawHeldLetter(pos, arg1, arg2, arg3, arg4)
                     *(u32 *)&p->r2 = *(u32 *)grad[f->v[0]->pad];
                     *(u32 *)&p->r3 = *(u32 *)grad[f->v[1]->pad];
                     SetPolyG4(p);
-                    AddPrim(D_800B62CC + gOtz, p++);
+                    AddPrim(gCurOt + gOtz, p++);
                     gNextPrim = p;
                 }
             }
@@ -411,7 +411,7 @@ void drawSpotlitFloor(void) {
             *(u16 *)&q->u2 = ((TexWords *)gTexInfo)[532].uv2;
             *(u16 *)&q->u3 = ((TexWords *)gTexInfo)[532].uv3;
             p++;
-            AddPrim(D_800B62CC + 0x3FE, q++);
+            AddPrim(gCurOt + 0x3FE, q++);
         }
     }
     gNextPrim = (void *)p;
@@ -462,7 +462,7 @@ void drawPickedLetters(void) {
     rot.vz = 0;
     rot.vy = v->playerAngle;
     off.vz = -0x514;
-    func_80028310(&rot, &off, &gStageCenter, &gTempVec2);
+    transformPoint32(&rot, &off, &gStageCenter, &gTempVec2);
     gTempPos2.vx = 0;
     gTempPos2.vz = 0;
     gTempPos2.vy = v->playerTurn + rot.vy + 0x800;
@@ -483,16 +483,16 @@ void drawPickedLetters(void) {
     i = v->count;
     while (i--) {
         rot.vy += 100;
-        func_80028310(&rot, &off, &gStageCenter, &p1);
+        transformPoint32(&rot, &off, &gStageCenter, &p1);
         gTempPos.vx = 0;
         gTempPos.vy = 0;
         gTempPos.vz = v->seg[i].a;
         gTempPos2.vx = 0;
         gTempPos2.vz = 0;
         gTempPos2.vy = v->seg[i].b;
-        func_80028310(&gTempPos2, &gTempPos, &gStageCenter, &p2);
+        transformPoint32(&gTempPos2, &gTempPos, &gStageCenter, &p2);
         v->seg[i].a = stepTowards(v->seg[i].a, v->pickedRadius, 0x28);
-        v->seg[i].b = func_80028868(v->seg[i].b, rot.vy, 0x20);
+        v->seg[i].b = stepAngleTowards(v->seg[i].b, rot.vy, 0x20);
         if (v->mode == 2) {
             gTempPos2.vy = rot.vy + 0x800;
         } else {
@@ -506,7 +506,7 @@ void drawPickedLetters(void) {
         }
         a = &v->anim[i];
         advanceAnim(a);
-        gTempPos2.vy = v->pickedFacing[i] = func_80028868(v->pickedFacing[i], gTempPos2.vy, 0xA0);
+        gTempPos2.vy = v->pickedFacing[i] = stepAngleTowards(v->pickedFacing[i], gTempPos2.vy, 0xA0);
         dist = fade;
         setAnimLook(a, v->name[i] - 0x41);
         gTempPos2.vy += 0x800;
@@ -544,12 +544,12 @@ void setOrbitCamera(s16 y, s16 unused) {
     gTempPos2.vx = 0;
     gTempPos2.vz = vz;
     gTempPos2.vy = vy;
-    func_80028310(&gTempPos, &gTempPos2, &gStageCenter, &gCameraPos);
+    transformPoint32(&gTempPos, &gTempPos2, &gStageCenter, &gCameraPos);
     lookAtAngles32(&gStageCenter, &gCameraPos, &gCameraRot);
     gCameraRot.vx -= D_800B5930;
-    func_80084EA8(gScreenWidth / 2, gScreenHeight / 2);
+    SetGeomOffset(gScreenWidth / 2, gScreenHeight / 2);
     SetFogNear(0x7D00, 0x100);
-    func_80084D78(0x100);
+    SetGeomScreen(0x100);
     gProjDist = 0x100;
     updateViewMatrix();
 }
@@ -564,12 +564,12 @@ void func_80061F48(s16 y, s16 unused) {
     gTempPos2.vx = 0;
     gTempPos2.vz = vz;
     gTempPos2.vy = vy;
-    func_80028310(&gTempPos, &gTempPos2, &gStageCenter, &gCameraPos);
+    transformPoint32(&gTempPos, &gTempPos2, &gStageCenter, &gCameraPos);
     lookAtAngles32(&gStageCenter, &gCameraPos, &gCameraRot);
     gCameraRot.vx -= D_800B593C;
-    func_80084EA8(gScreenWidth / 2, gScreenHeight / 2);
+    SetGeomOffset(gScreenWidth / 2, gScreenHeight / 2);
     SetFogNear(0x7D00, 0x100);
-    func_80084D78(0x100);
+    SetGeomScreen(0x100);
     gProjDist = 0x100;
     updateViewMatrix();
 }
@@ -623,9 +623,9 @@ extern SVECTOR D_800B5940;
 extern char D_800B5948[];
 extern char D_80091AA0[];
 extern char D_80091AB0[];
-extern s16 D_800B5DC4;
-extern s16 D_801F7520;
-extern u16 D_800972F6;
+extern s16 gPadTypes;
+extern s16 gAimPos;
+extern u16 gMaskDown;
 void func_80051500(void);
 void highScoreInitTask(void);
 void createFallingLetter();
@@ -662,7 +662,7 @@ void nameEntryTask(void) {
     }
     tp = &gTaskPtrs1[18];
     *tp = gCurTask;
-    if (D_8009730E & gPadPressed[0]) {
+    if (gMaskStart & gPadPressed[0]) {
         if (d->state == 1) {
             d->state = 0;
             i = 25;
@@ -687,7 +687,7 @@ void nameEntryTask(void) {
         }
     }
     if (d->state == 1) {
-        drawText(0xA0, 0x78, func_80077DC8(D_80091AA0), 0x7D0, 0x708, gColorWhite, gColorRed);
+        drawText(0xA0, 0x78, getText(D_80091AA0), 0x7D0, 0x708, gColorWhite, gColorRed);
         if (d->introTimer-- < 0) {
             d->state = 0;
             setAnim(&d->letterAnim, 0x11, 0, 0, 8);
@@ -699,23 +699,23 @@ void nameEntryTask(void) {
             gCurTask->func = highScoreInitTask;
         }
     } else {
-        drawText(0xA0, 0x1E, func_80077DC8(D_80091AB0), 0x600, 0x400, gColorWhite, gColorRed);
+        drawText(0xA0, 0x1E, getText(D_80091AB0), 0x600, 0x400, gColorWhite, gColorRed);
         drawNumber(0xA0, 0x3C, d->timer / 90, 0x800, 0x400, gColorRed, gColorDarkRed);
     }
     advanceAnim(&d->letterAnim);
     rot.vx = 0;
     rot.vz = 0;
     gFrameStep = 2;
-    if (D_800B5DC4 == 3) {
-        stick = &D_801F7520;
+    if (gPadTypes == 3) {
+        stick = &gAimPos;
         if (*stick < 0x60) {
-            *(volatile u32 *)D_800B5FC4 |= D_800972F8;
+            *(volatile u32 *)gPadHeld |= gMaskLeft;
         }
         if (*stick > 0xA0) {
-            *(volatile u32 *)D_800B5FC4 |= D_800972FA;
+            *(volatile u32 *)gPadHeld |= gMaskRight;
         }
     }
-    if (D_800972F8 & *(volatile u32 *)D_800B5FC4) {
+    if (gMaskLeft & *(volatile u32 *)gPadHeld) {
         if (d->turnSpeed < 6) {
             d->turnSpeed = 6;
         } else {
@@ -723,9 +723,9 @@ void nameEntryTask(void) {
         }
         advanceAnim(&d->playerAnim);
         d->playerAngle += d->turnSpeed;
-        d->playerTurn = func_80028868(d->playerTurn, 0xD90, 0x80);
+        d->playerTurn = stepAngleTowards(d->playerTurn, 0xD90, 0x80);
         changeAnim(&d->playerAnim, 0, 0, 0x52, 8);
-    } else if (D_800972FA & *(volatile u32 *)D_800B5FC4) {
+    } else if (gMaskRight & *(volatile u32 *)gPadHeld) {
         if (d->turnSpeed > -6) {
             d->turnSpeed = -6;
         } else {
@@ -733,19 +733,19 @@ void nameEntryTask(void) {
         }
         d->playerAngle += d->turnSpeed;
         advanceAnim(&d->playerAnim);
-        d->playerTurn = func_80028868(d->playerTurn, 0x270, 0x80);
+        d->playerTurn = stepAngleTowards(d->playerTurn, 0x270, 0x80);
         changeAnim(&d->playerAnim, 0, 0, 0x52, 8);
     } else {
         d->turnSpeed = stepTowards(d->turnSpeed, 0, 8);
         d->playerAngle += d->turnSpeed;
-        d->playerTurn = func_80028868(d->playerTurn, -0x80, 0x80);
+        d->playerTurn = stepAngleTowards(d->playerTurn, -0x80, 0x80);
         changeAnim(&d->playerAnim, 0x12, 0, 0, 8);
         advanceAnim(&d->playerAnim);
     }
     d->camHeight = stepTowards(d->camHeight, d->camHeightTarget + (s16)(abs(d->turnSpeed) * 50), 0x40);
-    if (D_800972F4[0] & *(volatile u32 *)D_800B5FC4) {
+    if (gMaskUp[0] & *(volatile u32 *)gPadHeld) {
         d->camHeightTarget = stepTowards(d->camHeightTarget, 0x2000, 0x40);
-    } else if (D_800972F6 & *(volatile u32 *)D_800B5FC4) {
+    } else if (gMaskDown & *(volatile u32 *)gPadHeld) {
         d->camHeightTarget = stepTowards(d->camHeightTarget, 0x80, 0x40);
     }
     delta = (s32)(((u16)d->camAngle - (u16)d->playerAngle - d->length * 50) << 20) >> 20;
@@ -765,7 +765,7 @@ void nameEntryTask(void) {
     gRelPos.vz = gStageCenter.vz - gCameraPos.vz;
     ApplyMatrix(&gViewMatrix, &gRelPos, &gTempVec);
     SetRotMatrix(&gViewMatrix);
-    func_80084978(&gViewMatrix, &gTempVec);
+    TransMatrix(&gViewMatrix, &gTempVec);
     SetTransMatrix(&gViewMatrix);
     gStageCenterDepth = RotTransPers(&gZeroVec, (s32 *)&v, &gGteP, &gGteFlag);
     drawSpotlitFloor();
@@ -784,7 +784,7 @@ void nameEntryTask(void) {
     do {
         if (d->taken[i] == 0) {
             rot.vy = -i * 157;
-            func_80028310(&rot, &pos, &gStageCenter, &v);
+            transformPoint32(&rot, &pos, &gStageCenter, &v);
             z = getSpotBrightness(&v);
             if (z < 0xC00) {
                 z = 0xC00;
@@ -816,7 +816,7 @@ void nameEntryTask(void) {
             }
         }
     } while (i--);
-    if ((D_80097300 & gPadPressed[0]) && d->state == 0 && sel != -1 && d->length != 8) {
+    if ((gMaskCross & gPadPressed[0]) && d->state == 0 && sel != -1 && d->length != 8) {
         d->name[d->length] = sel + 'A';
         d->pickedFacing[d->length] = selAngle;
         d->taken[sel] = 0xFF;
@@ -827,7 +827,7 @@ void nameEntryTask(void) {
         createFallingLetter(sel, 0);
         d->length++;
     }
-    if ((D_800972FE & gPadPressed[0]) || (D_800972FC & gPadPressed[0]) || (D_80097302 & gPadPressed[0])) {
+    if ((gMaskCircle & gPadPressed[0]) || (gMaskTriangle & gPadPressed[0]) || (gMaskSquare & gPadPressed[0])) {
         if (d->length != 0) {
             n = --d->length;
             createLeavingLetter(d->name[n], d->picked[n].dist, d->picked[n].angle);
@@ -860,7 +860,7 @@ void spotlightTask(void) {
     rot.vy = p->angle;
     rot.vx = 0;
     rot.vz = 0;
-    func_80028310(&rot, &v, &gStageCenter, &gSpotPos);
+    transformPoint32(&rot, &v, &gStageCenter, &gSpotPos);
     p->dist += p->distSpeed;
     p->angle += p->angleSpeed;
     if (p->timer-- < 0) {
@@ -938,7 +938,7 @@ void highScoreInitTask(void);
 s16 insertScore();
 int randomAnimTime(int i);
 extern struct Task *gTaskPtrs1[];
-extern Unk800B5F34 *D_800B5F34;
+extern Unk800B5F34 *gDrawSteps;
 extern s32 gScore;
 
 void nameEntryInitTask(void) {
@@ -949,7 +949,7 @@ void nameEntryInitTask(void) {
     p->timer = 0xE10;
     gTaskPtrs1[18] = t;
     createTask(spotlightInitTask, 3, 0xE);
-    func_80029648();
+    initTexInfo();
     initAnim(p->anim0);
     setAnimLook(p->anim0, 1);
     setAnim(p->anim0, 0x11, 0, 0, 8);
@@ -968,7 +968,7 @@ void nameEntryInitTask(void) {
     p->playerTurn = -0x80;
     p->pickedRadius = -0x47E;
     p->camHeightTarget = 0x5D0;
-    D_800B5F34 = D_80091708;
+    gDrawSteps = D_80091708;
     p->length = 0;
     p->wheelRadius = 0x320;
     p->turnSpeed = 0;
@@ -1015,7 +1015,7 @@ typedef struct {
 
 extern Unk80091CA8 D_80091CA8[];
 
-void func_80062F80(Unk80062F80 *p, s16 i) {
+void setAnimStep(Unk80062F80 *p, s16 i) {
     p->unk18C = D_80091CA8[i].unk0;
     p->unk18E = D_80091CA8[i].unk2;
     p->unk190 = D_80091CA8[i].unk4;
@@ -1154,7 +1154,7 @@ void highScoreTask(void) {
         d->walkerTimer = 2;
         d->walkersLeft--;
     }
-    drawText(0xA0, 0x18, func_80077DC8(D_80091AC8), 0x753, 0x578, gColorPeach, gColorRed);
+    drawText(0xA0, 0x18, getText(D_80091AC8), 0x753, 0x578, gColorPeach, gColorRed);
     drawScores(t, d->slide);
     d->slide = stepTowards(d->slide, 0, 0x40);
     setOrbitCamera(d->camAngle, d->camHeight);
@@ -1185,23 +1185,23 @@ void highScoreTask(void) {
     }
     drawSpotlitFloor();
     drawSkipHelp();
-    if ((D_8009730E & ((volatile s32 *)D_800B64FC)[0]) || d->timeout-- < 0) {
+    if ((gMaskStart & ((volatile s32 *)gPadPressedMapped)[0]) || d->timeout-- < 0) {
         if (gEndReason == 4) {
             if (gSaveData->maps[gSaveData->currentPlayer][2] == 100
                 && gSaveData->maps[gSaveData->currentPlayer][0xC] == gSaveData->maps[gSaveData->currentPlayer][2]
                 && gSaveData->maps[gSaveData->currentPlayer][0x16] == gSaveData->maps[gSaveData->currentPlayer][0xC]) {
-                D_800B5D0C = 9;
+                gGameMode = 9;
                 return;
             }
             gEndReason = 1;
         }
-        if (D_800B6224[0] != 0 || D_800B6228 != 0) {
+        if (gPadMapped[0] != 0 || D_800B6228 != 0) {
             gSaveData->attractMode = 0;
         }
         if (gSaveData->attractMode != 0) {
-            D_800B5D0C = 9;
+            gGameMode = 9;
         } else {
-            D_800B5D0C = 2;
+            gGameMode = 2;
         }
         gScoreScreenOn = 0;
         gLoadState = 6;
@@ -1256,7 +1256,7 @@ void nextWalkerAnim(Unk800639C0 *p) {
     s16 r = randRange(5);
 
     changeAnim(&p->anim, D_80091BD4[r].anim, 0, 0x52, 0x10);
-    func_80062F80((Unk80062F80 *)p, D_80091BD4[r - 1].unk2);
+    setAnimStep((Unk80062F80 *)p, D_80091BD4[r - 1].unk2);
     p->spinX = 0;
     p->spinZ = 0;
 }
@@ -1270,7 +1270,7 @@ void initScoreWalker(Unk80061844 *obj) {
     gTempPos2.vx = 0;
     gTempPos2.vz = -0xAF0;
     gTempPos2.vy = 0;
-    func_80028310(&gTempPos, &gTempPos2, &gStageCenter, (VECTOR *)p);
+    transformPoint32(&gTempPos, &gTempPos2, &gStageCenter, (VECTOR *)p);
     p->rot.vx = 0;
     p->rot.vz = 0;
     p->rot.vy = gTempPos.vy + 0x800;

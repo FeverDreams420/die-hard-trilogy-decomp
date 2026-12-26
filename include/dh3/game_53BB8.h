@@ -9,7 +9,7 @@
 #include "dh3/game_types.h"
 
 void func_80054C10(s16 i);
-void func_80054CE4(s16 i);
+void stopVoiceSafe(s16 i);
 void func_80054D3C(void);
 void func_800555EC(void);
 void func_80055654(void);

@@ -65,7 +65,7 @@ void func_8006AB3C(void) {
     if (D_800B613C == 7) {
         return;
     }
-    if ((u32)((u8 *)gNextPrim - (u8 *)D_800B6334) > 0xD57F) {
+    if ((u32)((u8 *)gNextPrim - (u8 *)gPrimStart) > 0xD57F) {
         removeCurrentTask();
         return;
     }
@@ -82,7 +82,7 @@ void func_8006AB3C(void) {
     }
     ApplyMatrix(&gViewMatrix, &gRelPos, &gTempVec);
     SetRotMatrix(&gViewMatrix);
-    func_80084978(&gTempMatrix, &gTempVec);
+    TransMatrix(&gTempMatrix, &gTempVec);
     SetTransMatrix(&gTempMatrix);
     p = (POLY_FT4 *)gNextPrim;
     d->unk84 += d->unk1DC;
@@ -139,7 +139,7 @@ void func_8006AB3C(void) {
                 p->r0 = turn;
                 p->g0 = turn;
                 p->b0 = turn;
-                AddPrim(D_800B62CC + (gOtz >> 3), p++);
+                AddPrim(gCurOt + (gOtz >> 3), p++);
             }
         }
     }

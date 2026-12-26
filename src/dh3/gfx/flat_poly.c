@@ -48,7 +48,7 @@ extern s16 D_800B5906;
         }                               \
     }
 
-void func_8005F7EC(Unk8005F7EC *m) {
+void shadeFlatMesh(Unk8005F7EC *m) {
     Unk8005F7EC_Prim *p;
     s16 n;
 
@@ -70,14 +70,14 @@ void func_8005F7EC(Unk8005F7EC *m) {
 
 extern s16 gTextOt;
 
-void func_8005FA0C(Unk8005F7EC_Prim *p, s32 x, s32 y, SVECTOR *rot, s32 size, u8 *a, u8 *b) {
+void drawFlatMeshGradient(Unk8005F7EC_Prim *p, s32 x, s32 y, SVECTOR *rot, s32 size, u8 *a, u8 *b) {
     VECTOR scale;
     POLY_F3 *f3;
     POLY_F4 *f4;
     DR_MODE *mode;
 
-    D_800B6694;
-    if ((u32)((u8 *)gNextPrim - D_800B6334) >= 0xD800 - ((Unk8005F7EC *)p)->count * 24 || D_800B613C == 7) {
+    gDrawStep;
+    if ((u32)((u8 *)gNextPrim - gPrimStart) >= 0xD800 - ((Unk8005F7EC *)p)->count * 24 || D_800B613C == 7) {
         gTextOt = 0;
         return;
     }
@@ -87,7 +87,7 @@ void func_8005FA0C(Unk8005F7EC_Prim *p, s32 x, s32 y, SVECTOR *rot, s32 size, u8
     gTempVec.vz = 0x100;
     PushMatrix();
     p = ((Unk8005F7EC *)p)->prims;
-    func_80084978(&gTempMatrix, &gTempVec);
+    TransMatrix(&gTempMatrix, &gTempVec);
     SetTransMatrix(&gTempMatrix);
     rotMatrixYZX(rot, &gTempMatrix);
     ScaleMatrix(&gTempMatrix, &scale);
@@ -98,20 +98,20 @@ void func_8005FA0C(Unk8005F7EC_Prim *p, s32 x, s32 y, SVECTOR *rot, s32 size, u8
             RotTransPers3(p->v[2], p->v[1], p->v[0], (s32 *)&f3->x0, (s32 *)&f3->x1, (s32 *)&f3->x2, &gGteP, &gGteFlag);
             *(u32 *)&f3->r0 = *(u32 *)a;
             SetPolyF3(f3);
-            AddPrim(D_800B62CC + gTextOt, f3++);
+            AddPrim(gCurOt + gTextOt, f3++);
             gNextPrim = f3;
         } else {
             f4 = gNextPrim;
             RotTransPers4(p->v[3], p->v[2], p->v[1], p->v[0], (s32 *)&f4->x0, (s32 *)&f4->x1, (s32 *)&f4->x3, (s32 *)&f4->x2, &gGteP, &gGteFlag);
             *(u32 *)&f4->r0 = *(u32 *)a;
             SetPolyF4(f4);
-            AddPrim(D_800B62CC + gTextOt, f4++);
+            AddPrim(gCurOt + gTextOt, f4++);
             gNextPrim = f4;
         }
     }
     mode = gNextPrim;
     SetDrawMode(mode, 1, 1, gTexInfo[16].tpage1, 0);
-    AddPrim(D_800B62CC + gTextOt, mode++);
+    AddPrim(gCurOt + gTextOt, mode++);
     gNextPrim = mode;
     gTextOt = 0;
     PopMatrix();
@@ -119,17 +119,17 @@ void func_8005FA0C(Unk8005F7EC_Prim *p, s32 x, s32 y, SVECTOR *rot, s32 size, u8
 
 extern s16 gTextOt;
 
-void func_8005FD10(Unk8005F7EC_Prim *p, s16 x, s16 y, s16 z, SVECTOR *rot, u8 *col) {
+void drawFlatMeshAt(Unk8005F7EC_Prim *p, s16 x, s16 y, s16 z, SVECTOR *rot, u8 *col) {
     VECTOR scale;
     POLY_F3 *f3;
     POLY_F4 *f4;
     DR_MODE *mode;
 
-    if ((u32)((u8 *)gNextPrim - D_800B6334) < 0xD800 - ((Unk8005F7EC *)p)->count * 24) {
+    if ((u32)((u8 *)gNextPrim - gPrimStart) < 0xD800 - ((Unk8005F7EC *)p)->count * 24) {
         gTempVec.vx = x - 0xA0;
         gTempVec.vy = y - 0x78;
         gTempVec.vz = z;
-        func_80084978(&gTempMatrix, &gTempVec);
+        TransMatrix(&gTempMatrix, &gTempVec);
         p = ((Unk8005F7EC *)p)->prims;
         SetTransMatrix(&gTempMatrix);
         rotMatrixYZX(rot, &gTempMatrix);
@@ -142,7 +142,7 @@ void func_8005FD10(Unk8005F7EC_Prim *p, s16 x, s16 y, s16 z, SVECTOR *rot, u8 *c
                 f3->g0 = col[1];
                 f3->b0 = col[2];
                 SetPolyF3(f3);
-                AddPrim(D_800B62CC + gTextOt, f3++);
+                AddPrim(gCurOt + gTextOt, f3++);
                 gNextPrim = f3;
             } else {
                 f4 = gNextPrim;
@@ -151,13 +151,13 @@ void func_8005FD10(Unk8005F7EC_Prim *p, s16 x, s16 y, s16 z, SVECTOR *rot, u8 *c
                 f4->g0 = col[1];
                 f4->b0 = col[2];
                 SetPolyF4(f4);
-                AddPrim(D_800B62CC + gTextOt, f4++);
+                AddPrim(gCurOt + gTextOt, f4++);
                 gNextPrim = f4;
             }
         }
         mode = gNextPrim;
         SetDrawMode(mode, 1, 1, gTexInfo[16].tpage1, 0);
-        AddPrim(D_800B62CC + gTextOt, mode++);
+        AddPrim(gCurOt + gTextOt, mode++);
         gNextPrim = mode;
         gTextOt = 0;
     }
@@ -165,16 +165,16 @@ void func_8005FD10(Unk8005F7EC_Prim *p, s16 x, s16 y, s16 z, SVECTOR *rot, u8 *c
 
 void func_8005FFCC(void *p) {
     func_80067394(p, 2);
-    func_80068200(0x10, p);
-    func_80068200(0x10, p);
+    playSoundAtPos(0x10, p);
+    playSoundAtPos(0x10, p);
     func_80068500(0x11);
-    D_8018CC68.unk0 = 0x400;
-    D_8018CC68.unk2 = 0;
-    D_8018CC68.unk4 = 0xFFF;
-    D_8018CC68.unk6 = 0x100;
-    D_8018CC68.unk8 = 0x10;
-    func_800691E8(&D_8018CC68, 0);
-    D_8018CC68.unk0 = 0xC00;
-    D_8018CC68.unk6 = 200;
-    func_800691E8(&D_8018CC68, 0);
+    gSoundReq.unk0 = 0x400;
+    gSoundReq.unk2 = 0;
+    gSoundReq.unk4 = 0xFFF;
+    gSoundReq.unk6 = 0x100;
+    gSoundReq.unk8 = 0x10;
+    playSound(&gSoundReq, 0);
+    gSoundReq.unk0 = 0xC00;
+    gSoundReq.unk6 = 200;
+    playSound(&gSoundReq, 0);
 }

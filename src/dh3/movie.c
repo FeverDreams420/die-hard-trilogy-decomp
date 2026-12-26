@@ -304,20 +304,20 @@ typedef struct {
 } MovieFile;
 
 extern MovieFile *gCdFiles;
-extern u32 *D_800B632C;
-extern u32 *D_800B5CF4;
+extern u32 *gMovieImage;
+extern u32 *gMovieImageSum;
 extern s16 D_800B63A4;
 extern s16 gMoviePlaying;
 extern s16 gMovieFramesLeft;
 extern RECT D_800B5A8C;
 extern Unk8005231C_Info D_8009DC7C[];
-extern u32 *func_80077128(u32 *a, s32 b);
+extern u32 *sumWords(u32 *a, s32 b);
 extern struct Task *createTask(void (*fn)(), s16 flags, s16 size);
 extern s32 decodeMovieFrame(Unk800527E8 *dec);
 void stopMovie(void);
 void movieTask(void);
 
-void func_80077878(s16 id, u32 *image) {
+void playMovie(s16 id, u32 *image) {
     RECT rect = D_800B5A8C;
     u8 unused[0x20];
     Unk8005231C *movie;
@@ -334,8 +334,8 @@ void func_80077878(s16 id, u32 *image) {
     movie = (Unk8005231C *)((struct Task *)movie)->vals;
     gMovieFramesLeft = 0;
     if (image != NULL) {
-        D_800B632C = image;
-        D_800B5CF4 = func_80077128(image, 0x28000);
+        gMovieImage = image;
+        gMovieImageSum = sumWords(image, 0x28000);
         LoadImage(&rect, image);
         DrawSync(0);
     }
@@ -345,7 +345,7 @@ void func_80077878(s16 id, u32 *image) {
     movie->width = 0;
     movie->height = 0;
     D_800B63A4 = -1;
-    image = D_800B632C;
+    image = gMovieImage;
     movie->loc[0] = gCdFiles[movie->info->file].loc[0];
     movie->loc[1] = gCdFiles[movie->info->file].loc[1];
     movie->loc[2] = gCdFiles[movie->info->file].loc[2];
@@ -440,14 +440,14 @@ void movieTask(void) {
     removeCurrentTask();
 }
 
-u8 *func_80077D64(u8 *s) {
+u8 *skipToDigit(u8 *s) {
     if ((u32)(*s - '0') >= 10) {
-        return func_80077D64(s + 1);
+        return skipToDigit(s + 1);
     }
     return s;
 }
 
-u8 *func_80077D8C(u8 *s) {
+u8 *skipToNumber(u8 *s) {
     for (;;) {
         if ((u32)(*s - '0') < 10 && s[-1] == ' ') {
             return s;
@@ -456,6 +456,6 @@ u8 *func_80077D8C(u8 *s) {
     }
 }
 
-char *func_80077DC8(char *arg0) {
+char *getText(char *arg0) {
     return arg0;
 }

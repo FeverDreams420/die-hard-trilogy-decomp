@@ -5,7 +5,7 @@
 
 #include "common.h"
 
-void func_80053AB0(void);
-void func_80053B1C(void);
+void restoreVolumes(void);
+void muteSound(void);
 
 #endif /* DH3_ENGINE_VOLUME_H */

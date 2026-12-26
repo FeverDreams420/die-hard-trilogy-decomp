@@ -16,7 +16,7 @@
 
 void func_8001F86C(void);
 s16 randRange(s32);
-extern char *func_80077DC8(char *);
+extern char *getText(char *);
 extern s16 drawText(s32 x, s32 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
 void removeTasksByFlags(s16 mask);
 
@@ -26,7 +26,7 @@ void func_8006E984(void) {
     D_800B62A4 = 0;
     removeTasksByFlags(0x20);
     func_800555EC();
-    func_80068C70();
+    initVoices();
     func_8004E1E4();
     func_80050DFC();
     updateViewMatrix();
@@ -59,7 +59,7 @@ void func_8006E9EC(VECTOR *pos, SVECTOR *ofs) {
     s32 z = pos->vz >> 9;
     s16 n;
 
-    D_800B6474 = &D_800B62C4[(((u32)x >> 3) & 0x3F) + ((z & 0x3F8) << 3)];
+    D_800B6474 = &gMapBlocks[(((u32)x >> 3) & 0x3F) + ((z & 0x3F8) << 3)];
     cell = &((Unk8006E9EC_Cell *)D_800B6474->block)[(z & 7) * 8 + (x & 7)];
     if (D_800B6474->pad7 == 0) {
         return;
@@ -112,14 +112,14 @@ void func_8006EC34(s16 shade) {
     t->r0 = shade;
     t->g0 = shade;
     t->b0 = shade;
-    AddPrim(D_800B62CC + 4, t++);
+    AddPrim(gCurOt + 4, t++);
     f = (POLY_FT3 *)t;
     SetPolyFT3(f);
     f->y0 = 0;
     f->y1 = 0;
     f->y2 = 0;
     f->tpage = gTexInfo[0].tpage1;
-    AddPrim(D_800B62CC + 4, f);
+    AddPrim(gCurOt + 4, f);
     gNextPrim = f + 1;
 }
 
@@ -164,7 +164,7 @@ void func_8006E9EC(VECTOR *pos, SVECTOR *ofs);
 
 void func_8006ED8C(void) {
     Unk8006ED8C *p = (Unk8006ED8C *)gCurTask->vals;
-    s16 flag = D_800B66DC == 12;
+    s16 flag = gLoadedLevel == 12;
     POLY_GT4 *prim = gNextPrim;
     SVECTOR rot;
     SVECTOR vec;
@@ -225,10 +225,10 @@ void func_8006ED8C(void) {
         p->lo[i].vz = gTempVec.vz;
         gTempVec.vx += gCameraPos.vx;
         gTempVec.vz += gCameraPos.vz;
-        if (D_800B66DC == 12) {
+        if (gLoadedLevel == 12) {
             y = -0x100 - gCameraPos.vy;
         } else {
-            y = func_80028BF0(&gTempVec) - gCameraPos.vy;
+            y = getGroundHeight(&gTempVec) - gCameraPos.vy;
         }
         p->lo[i].vy = stepTowards(p->lo[i].vy, y, gFrameStep << 6);
         if (p->lo[i].vy > p->hi[i].vy) {
@@ -241,8 +241,8 @@ void func_8006ED8C(void) {
             p->hi[i].vy = 0x20;
         }
     } while (i--);
-    if ((u32)((u8 *)gNextPrim - D_800B6334) <= 0xD5F7) {
-        func_80084978(&gTempMatrix, &gZeroVec32);
+    if ((u32)((u8 *)gNextPrim - gPrimStart) <= 0xD5F7) {
+        TransMatrix(&gTempMatrix, &gZeroVec32);
         SetRotMatrix(&gViewMatrix);
         SetTransMatrix(&gTempMatrix);
         gOtz = RotTransPers(&p->hi[i], (s32 *)&gTempPos, &gGteP, &gGteFlag) >> 3;
@@ -387,7 +387,7 @@ void func_8006ED8C(void) {
                 *(u16 *)&prim->u3 = *(u16 *)&gTexInfo[611].u3;
             }
             prim->code &= 0xFE;
-            AddPrim(D_800B62CC + gOtz, prim++);
+            AddPrim(gCurOt + gOtz, prim++);
         } while (i--);
         gNextPrim = prim;
     }
@@ -433,7 +433,7 @@ typedef struct {
 void func_8006ED8C(void);
 
 s16 func_8006F7DC(s32 a, s32 b, s32 c) {
-    struct Task *t = func_80072374(func_8006ED8C, 0xFE);
+    struct Task *t = createPlainTask(func_8006ED8C, 0xFE);
     Unk8006F7DC *p;
     s16 i;
     s16 r;
@@ -500,15 +500,15 @@ void func_8006FA00(void) {
     }
     if (gFrameCount & 0x100) {
         gTextOt = 0;
-        drawText(0xA0, 0x78, func_80077DC8(D_80091A48), 0x600, 0x5E8, D_800B56E0, gColorDarkRed);
+        drawText(0xA0, 0x78, getText(D_80091A48), 0x600, 0x5E8, D_800B56E0, gColorDarkRed);
     } else {
         gTextOt = 0;
-        drawText(0xA0, 0x5A, func_80077DC8(D_80091A3C), 0x400, 0x200, gColorDarkRed, D_800B56E0);
+        drawText(0xA0, 0x5A, getText(D_80091A3C), 0x400, 0x200, gColorDarkRed, D_800B56E0);
         gTextOt = 0;
-        drawText(0xA0, 0x78, func_80077DC8(D_80091A5C), 0x600, 0x5E8, D_800B56E0, gColorDarkRed);
+        drawText(0xA0, 0x78, getText(D_80091A5C), 0x600, 0x5E8, D_800B56E0, gColorDarkRed);
     }
-    D_800B6224[0] |= D_8009730A;
+    gPadMapped[0] |= gMaskL2;
     if (gFrameCount & 0x10) {
-        drawText(0xA0, 0xD3, func_80077DC8(D_80091A70), 0x400, 0x200, gColorRed, gColorWhite);
+        drawText(0xA0, 0xD3, getText(D_80091A70), 0x400, 0x200, gColorRed, gColorWhite);
     }
 }
