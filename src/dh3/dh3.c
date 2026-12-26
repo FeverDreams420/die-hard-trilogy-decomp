@@ -9582,15 +9582,15 @@ void func_80039654(s32 size, s32 x, s32 y, s32 col) {
     D_800B63AC = prim;
 }
 
-// NON_MATCHING: register choice, 17 instructions
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", func_800398E0);
-#else
 extern s16 D_800B57A8[];
 extern u16 D_800B57B0[];
 extern u16 D_800B57B8[];
 
-void func_800398E0(s32 size, s32 x, s32 y) {
+void func_800398E0(size, x, y)
+u16 size;
+s16 x;
+s16 y;
+{
     s16 i = 3;
     POLY_FT4 *p;
     u16 *tex;
@@ -9610,7 +9610,6 @@ void func_800398E0(s32 size, s32 x, s32 y) {
         AddPrim(D_800B62CC + 2, p);
     } while (i--);
 }
-#endif
 
 extern s16 D_800923A8[];
 
@@ -9630,7 +9629,7 @@ typedef struct {
 } Unk80039A78;
 
 void func_80039654(s32 size, s32 x, s32 y, s32 col);
-void func_800398E0(s32 size, s32 x, s32 y);
+void func_800398E0();
 
 s32 func_80039A78(s16 ang, s16 alpha) {
     Unk80039A78 *p = (Unk80039A78 *)D_800B604C->vals;
