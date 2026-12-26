@@ -85,7 +85,7 @@ void letterFallTask(void) {
         if (p->height >= 0) {
             return;
         }
-        func_80065430(0x4A);
+        playSoundCentered(0x4A);
         o->taken[p->letter] = 0;
     }
     removeCurrentTask();
@@ -94,7 +94,7 @@ void letterFallTask(void) {
 extern SVECTOR gStageCenter;
 
 void createFallingLetter(s32 a, s16 b) {
-    struct Task *t = func_80072F2C(letterFallTask, 0x48);
+    struct Task *t = createPlainTask(letterFallTask, 0x48);
     s16 n;
 
     n = a;
@@ -164,7 +164,7 @@ typedef struct {
 void letterLeaveTask(void);
 
 void createLeavingLetter(s16 a, s16 b, s16 c) {
-    struct Task *t = func_80072F2C(letterLeaveTask, 0x48);
+    struct Task *t = createPlainTask(letterLeaveTask, 0x48);
     Unk8006762C *d;
 
     if (t != NULL) {
@@ -234,7 +234,7 @@ void drawHeldLetter(pos, arg1, arg2, arg3, arg4)
     rotMatrixYZX(&ang, &gTempMatrix);
     MulMatrix2(&gViewMatrix, &gTempMatrix);
     SetRotMatrix(&gTempMatrix);
-    func_80085EA0(&gTempMatrix, &gTempVec);
+    TransMatrix(&gTempMatrix, &gTempVec);
     SetTransMatrix(&gTempMatrix);
     if (RotNclip3(&D_8009749C[0], &D_8009749C[1], &D_8009749C[2], (s32 *)&gTempPos, (s32 *)&gTempPos,
                   (s32 *)&gTempPos, &gGteP, &gGteP, &gGteFlag) > 0) {
@@ -273,7 +273,7 @@ void drawHeldLetter(pos, arg1, arg2, arg3, arg4)
                     *(u32 *)&g3->r1 = *(u32 *)grad[f->v[1]->pad];
                     *(u32 *)&g3->r2 = *(u32 *)grad[f->v[0]->pad];
                     SetPolyG3(g3);
-                    AddPrim(D_800B7018 + gOtz, g3++);
+                    AddPrim(gCurOt + gOtz, g3++);
                     gNextPrim = g3;
                 }
             } else {
@@ -285,7 +285,7 @@ void drawHeldLetter(pos, arg1, arg2, arg3, arg4)
                     *(u32 *)&p->r2 = *(u32 *)grad[f->v[0]->pad];
                     *(u32 *)&p->r3 = *(u32 *)grad[f->v[1]->pad];
                     SetPolyG4(p);
-                    AddPrim(D_800B7018 + gOtz, p++);
+                    AddPrim(gCurOt + gOtz, p++);
                     gNextPrim = p;
                 }
             }
@@ -376,7 +376,7 @@ void drawSpotlitFloor(void) {
             *(u16 *)&q->u2 = ((TexWords *)gTexInfo)[52].uv2;
             *(u16 *)&q->u3 = ((TexWords *)gTexInfo)[52].uv3;
             p++;
-            AddPrim(D_800B7018 + 0x3FE, q++);
+            AddPrim(gCurOt + 0x3FE, q++);
         }
     }
     gNextPrim = (void *)p;
@@ -456,7 +456,7 @@ void drawPickedLetters(void) {
         gTempPos2.vy = v->seg[i].b;
         transformPoint(&gTempPos2, &gTempPos, &gStageCenter, &p2);
         v->seg[i].a = stepTowards(v->seg[i].a, v->pickedRadius, 0x28);
-        v->seg[i].b = func_800255BC(v->seg[i].b, rot.vy, 0x20);
+        v->seg[i].b = stepAngleTowards(v->seg[i].b, rot.vy, 0x20);
         if (v->mode == 2) {
             gTempPos2.vy = rot.vy + 0x800;
         } else {
@@ -470,7 +470,7 @@ void drawPickedLetters(void) {
         }
         a = &v->anim[i];
         advanceAnim((Anim *)a);
-        gTempPos2.vy = v->pickedFacing[i] = func_800255BC(v->pickedFacing[i], gTempPos2.vy, 0xA0);
+        gTempPos2.vy = v->pickedFacing[i] = stepAngleTowards(v->pickedFacing[i], gTempPos2.vy, 0xA0);
         dist = fade;
         func_80034FD8(a, v->name[i] - 0x41);
         drawCharacter(&p2, &gTempPos2, dist, 0, a);
@@ -510,14 +510,14 @@ void setOrbitCamera(s16 y, s16 unused) {
     transformPoint(&gTempPos, &gTempPos2, &gStageCenter, &gCameraPos);
     lookAtAngles((Unk8002A35C *)&gStageCenter, (Unk8002A35C *)&gCameraPos, (Unk8002A35C *)&gCameraRot);
     gCameraRot.vx -= D_800B6740;
-    func_800863D0(gScreenWidth / 2, gScreenHeight / 2);
+    SetGeomOffset(gScreenWidth / 2, gScreenHeight / 2);
     SetFogNear(0x7D00, 0x100);
-    func_800862A0(0x100);
+    SetGeomScreen(0x100);
     gProjDist = 0x100;
     updateViewMatrix();
 }
 
-void func_8006861C(s16 y, s16 unused) {
+void setNameEntryCamera(s16 y, s16 unused) {
     s16 vy = D_800B6748;
     s16 vz = D_800B6744;
 
@@ -530,9 +530,9 @@ void func_8006861C(s16 y, s16 unused) {
     transformPoint(&gTempPos, &gTempPos2, &gStageCenter, &gCameraPos);
     lookAtAngles((Unk8002A35C *)&gStageCenter, (Unk8002A35C *)&gCameraPos, (Unk8002A35C *)&gCameraRot);
     gCameraRot.vx -= D_800B674C;
-    func_800863D0(gScreenWidth / 2, gScreenHeight / 2);
+    SetGeomOffset(gScreenWidth / 2, gScreenHeight / 2);
     SetFogNear(0x7D00, 0x100);
-    func_800862A0(0x100);
+    SetGeomScreen(0x100);
     gProjDist = 0x100;
     updateViewMatrix();
 }
@@ -594,12 +594,12 @@ extern char D_80093694[];
 extern char D_800938FC[];
 extern char D_80093A04[];
 extern struct Task *volatile gNameEntryTask;
-extern s16 D_800B6DC8;
+extern s16 gMenuPad;
 extern s16 D_800B6A74;
 extern s16 D_8009748C[];
 void highScoreInitTask(void);
 void createFallingLetter(s32 a, s16 b);
-s16 func_8006DE18(void);
+s16 readMenuPad(void);
 s16 insertScore(ScoreTable *t, u32 score, char *name);
 
 void nameEntryTask(void) {
@@ -621,19 +621,19 @@ void nameEntryTask(void) {
 
     d = (Unk8006871C *)gCurTask->vals;
     table = (ScoreTable *)&gSaveData->maps[gSaveData->currentPlayer][0xF0];
-    D_800B6DC8 = func_8006DE18();
+    gMenuPad = readMenuPad();
     selAngle = 0;
     sel = -1;
-    if (d->unk2F6 == 0 && (D_800B6B70 == 4 || D_800B6B70 == 2)) {
-        drawText(0x100, 0xD2, func_80078980(D_80093694), 0x400, 0x200, gColorRed, gColorWhite);
+    if (d->unk2F6 == 0 && (gPadTypes == 4 || gPadTypes == 2)) {
+        drawText(0x100, 0xD2, getText(D_80093694), 0x400, 0x200, gColorRed, gColorWhite);
     }
-    if (((volatile s32 *)&D_800B6D60)[D_800B6DC8] != 0) {
+    if (((volatile s32 *)&gPadHeld)[gMenuPad] != 0) {
         d->unk2F6 = -1;
     }
     d->timer -= gFrameStep;
     if (d->timer < 0) {
         gNameEntryTask = NULL;
-        if (gCurTask->func == D_800B7350) {
+        if (gCurTask->func == gDeadTaskFunc) {
             TRAP();
         } else {
             gCurTask->func = highScoreInitTask;
@@ -652,7 +652,7 @@ void nameEntryTask(void) {
             gNameEntryTask = NULL;
         } else if (d->state == 2) {
             *tp = NULL;
-            if (gCurTask->func == D_800B7350) {
+            if (gCurTask->func == gDeadTaskFunc) {
                 TRAP();
             } else {
                 gCurTask->func = highScoreInitTask;
@@ -662,7 +662,7 @@ void nameEntryTask(void) {
             d->pickedRadius = -0x12C0;
             d->state = 2;
             setAnim(&d->letterAnim.anim, 7, randomAnimTime(7), 0x52, 8);
-            func_80065D58(1);
+            playSpeech(1);
             if (d->length != 0) {
                 d->name[d->length] = '\0';
                 insertScore(table, d->score, d->name);
@@ -672,7 +672,7 @@ void nameEntryTask(void) {
         }
     }
     if (d->state == 1) {
-        drawText(0x100, 0x78, func_80078980(D_800938FC), 0xBB8, 0x708, gColorWhite, gColorRed);
+        drawText(0x100, 0x78, getText(D_800938FC), 0xBB8, 0x708, gColorWhite, gColorRed);
         if (d->introTimer-- < 0) {
             d->state = 0;
             setAnim(&d->letterAnim.anim, 0x19, 0, 0, 8);
@@ -682,21 +682,21 @@ void nameEntryTask(void) {
         d->wheelRadius += 0x20;
         if (d->wheelRadius > 0x12C0) {
             gNameEntryTask = NULL;
-            if (gCurTask->func == D_800B7350) {
+            if (gCurTask->func == gDeadTaskFunc) {
                 TRAP();
             } else {
                 gCurTask->func = highScoreInitTask;
             }
         }
     } else {
-        drawText(0x100, 0x1E, func_80078980(D_80093A04), 0xBB8, 0x400, gColorWhite, gColorRed);
+        drawText(0x100, 0x1E, getText(D_80093A04), 0xBB8, 0x400, gColorWhite, gColorRed);
         drawNumber(0x100, 0x3C, d->timer / 90, 0x800, 0x400, gColorRed, gColorDarkRed);
     }
     advanceAnim(&d->letterAnim.anim);
     rot.vx = 0;
     rot.vz = 0;
     gFrameStep = 2;
-    if (D_8009B468[0] & ((volatile s32 *)&D_800B6D60)[D_800B6DC8]) {
+    if (gMaskLeft[0] & ((volatile s32 *)&gPadHeld)[gMenuPad]) {
         if (d->turnSpeed < 6) {
             d->turnSpeed = 6;
         } else {
@@ -705,9 +705,9 @@ void nameEntryTask(void) {
         advanceAnim(&d->playerAnim.anim);
         advanceAnim(&d->anim2.anim);
         d->playerAngle += d->turnSpeed;
-        d->playerTurn = func_800255BC(d->playerTurn, 0xD90, 0x80);
+        d->playerTurn = stepAngleTowards(d->playerTurn, 0xD90, 0x80);
         changeAnim(&d->playerAnim.anim, 0xE, 0, 0x52, 8);
-    } else if (D_8009B46A & ((volatile s32 *)&D_800B6D60)[D_800B6DC8]) {
+    } else if (gMaskRight & ((volatile s32 *)&gPadHeld)[gMenuPad]) {
         if (d->turnSpeed > -6) {
             d->turnSpeed = -6;
         } else {
@@ -716,19 +716,19 @@ void nameEntryTask(void) {
         d->playerAngle += d->turnSpeed;
         advanceAnim(&d->playerAnim.anim);
         advanceAnim(&d->anim2.anim);
-        d->playerTurn = func_800255BC(d->playerTurn, 0x270, 0x80);
+        d->playerTurn = stepAngleTowards(d->playerTurn, 0x270, 0x80);
         changeAnim(&d->playerAnim.anim, 0xE, 0, 0x52, 8);
     } else {
         d->turnSpeed = stepTowards(d->turnSpeed, 0, 8);
         d->playerAngle += d->turnSpeed;
-        d->playerTurn = func_800255BC(d->playerTurn, -0x80, 0x80);
+        d->playerTurn = stepAngleTowards(d->playerTurn, -0x80, 0x80);
         changeAnim(&d->playerAnim.anim, 0xC, 0, 0, 8);
         advanceAnim(&d->playerAnim.anim);
     }
     d->camHeight = stepTowards(d->camHeight, d->camHeightTarget + (s16)(abs(d->turnSpeed) * 50), 0x40);
-    if (D_8009B464 & ((volatile s32 *)&D_800B6D60)[D_800B6DC8]) {
+    if (gMaskUp & ((volatile s32 *)&gPadHeld)[gMenuPad]) {
         d->camHeightTarget = stepTowards(d->camHeightTarget, 0x2000, 0x40);
-    } else if (D_8009B466 & ((volatile s32 *)&D_800B6D60)[D_800B6DC8]) {
+    } else if (gMaskDown & ((volatile s32 *)&gPadHeld)[gMenuPad]) {
         d->camHeightTarget = stepTowards(d->camHeightTarget, 0x80, 0x40);
     }
     delta = (s32)(((u16)d->camAngle - (u16)d->playerAngle - d->length * 50) << 20) >> 20;
@@ -742,7 +742,7 @@ void nameEntryTask(void) {
         }
         d->camAngle -= step;
     }
-    func_8006861C(d->camAngle, d->camHeight);
+    setNameEntryCamera(d->camAngle, d->camHeight);
     gStageCenterDepth = RotTransPers(&gStageCenter, (s32 *)&v, &gGteP, &gGteFlag);
     drawSpotlitFloor();
     drawPickedLetters();
@@ -789,11 +789,11 @@ void nameEntryTask(void) {
             }
         }
     } while (i--);
-    if ((D_8009B470 & gPadPressed[D_800B6DC8]) && d->state == 0 && sel != -1 && d->length != 8) {
+    if ((gMaskCross & gPadPressed[gMenuPad]) && d->state == 0 && sel != -1 && d->length != 8) {
         rot.vy = -sel * 157;
         transformPoint(&rot, &pos, &gStageCenter, &v);
         D_800B6A74 = (D_800B6A74 + (s16)randRange(2) + 1) % 7;
-        func_80065E44(D_800B6A74 + 0x43, &v);
+        playSoundAtPos(D_800B6A74 + 0x43, &v);
         d->name[d->length] = sel + 'A';
         d->pickedFacing[d->length] = selAngle;
         d->taken[sel] = 0xFF;
@@ -804,9 +804,9 @@ void nameEntryTask(void) {
         createFallingLetter(sel, 0);
         d->length++;
     }
-    if ((D_8009B46E & gPadPressed[D_800B6DC8]) || (D_8009B46C & gPadPressed[D_800B6DC8]) || (D_8009B472 & gPadPressed[D_800B6DC8])) {
+    if ((gMaskCircle & gPadPressed[gMenuPad]) || (gMaskTriangle & gPadPressed[gMenuPad]) || (gMaskSquare & gPadPressed[gMenuPad])) {
         if (d->length != 0) {
-            func_80065D58(D_8009748C[D_800B7430]);
+            playSpeech(D_8009748C[gLoadedLevel]);
             n = --d->length;
             createLeavingLetter(d->name[n], d->picked[n].dist, d->picked[n].angle);
         }
@@ -874,7 +874,7 @@ void spotlightInitTask(void) {
     p->distSpeed = 0;
     p->angleSpeed = 0x20;
     p->timer = randRange(0x20);
-    if (gCurTask->func == D_800B7350) {
+    if (gCurTask->func == gDeadTaskFunc) {
         TRAP();
     } else {
         gCurTask->func = spotlightTask;
@@ -927,15 +927,15 @@ void nameEntryInitTask(void) {
     Unk80069518 *p = (Unk80069518 *)gCurTask->vals;
     u8 *t = &gSaveData->maps[gSaveData->currentPlayer][0xF0];
 
-    func_80023754(0xA);
-    D_800B61FC = D_8009348C;
-    func_8002625C();
-    func_800246A8(0x200);
+    blankDisplay(0xA);
+    gDrawSteps = D_8009348C;
+    initTexInfo();
+    setScreenWidth(0x200);
     D_800B6BD8 = gScreenWidth >> 1;
     D_800B6BE0 = gScreenHeight >> 1;
-    func_800739F8();
+    resetGeomOffset();
     playCdTrack(6);
-    func_80065D58(1);
+    playSpeech(1);
     p->timer = 3600;
     p->unk2F6 = 0;
     gTaskPtrs[19] = gCurTask;
@@ -973,14 +973,14 @@ void nameEntryInitTask(void) {
             p->nodding[i] = 0;
             createFallingLetter(i, i * 3);
         } while (i--);
-        if (gCurTask->func == D_800B7350) {
+        if (gCurTask->func == gDeadTaskFunc) {
             TRAP();
         } else {
             gCurTask->func = nameEntryTask;
         }
         nameEntryTask();
     } else {
-        if (gCurTask->func == D_800B7350) {
+        if (gCurTask->func == gDeadTaskFunc) {
             TRAP();
         } else {
             gCurTask->func = highScoreInitTask;
@@ -1102,7 +1102,7 @@ typedef struct {
 
 extern RECT D_800B6760;
 extern char D_800939F4[];
-extern volatile s32 D_800B6FB0[];
+extern volatile s32 gPadMapped[];
 extern s32 D_800B6FB4;
 
 extern void createScoreWalker(void);
@@ -1115,24 +1115,24 @@ void highScoreTask(void) {
     s32 dy;
     s32 x;
 
-    D_800B73C8 = 8;
+    gDebugStep = 8;
     if ((s16)func_800622D4() != 0 || d->timeout-- < 0) {
         if (gEndReason == 4) {
             if (gSaveData->maps[gSaveData->currentPlayer][2] == 100
                 && gSaveData->maps[gSaveData->currentPlayer][0xC] == gSaveData->maps[gSaveData->currentPlayer][2]
                 && gSaveData->maps[gSaveData->currentPlayer][0x16] == gSaveData->maps[gSaveData->currentPlayer][0xC]) {
-                D_800B6AA0 = 9;
+                gGameMode = 9;
                 return;
             }
             gEndReason = 1;
         }
-        if (D_800B6FB0[0] != 0 || D_800B6FB4 != 0) {
+        if (gPadMapped[0] != 0 || D_800B6FB4 != 0) {
             gSaveData->attractMode = 0;
         }
         if (gSaveData->attractMode != 0) {
-            D_800B6AA0 = 9;
+            gGameMode = 9;
         } else {
-            D_800B6AA0 = 2;
+            gGameMode = 2;
         }
         gScoreScreenOn = 0;
         gLoadState = 6;
@@ -1141,18 +1141,18 @@ void highScoreTask(void) {
         removeCurrentTask();
         return;
     }
-    D_800B73C8 = 9;
+    gDebugStep = 9;
     gFrameStep = 3;
     if (d->walkerTimer-- < 0 && d->walkersLeft != 0) {
         createScoreWalker();
         d->walkerTimer = 2;
         d->walkersLeft--;
     }
-    drawText(0x100, 0x18, func_80078980(D_800939F4), 0xBB8, 0x578, gColorPeach, gColorRed);
+    drawText(0x100, 0x18, getText(D_800939F4), 0xBB8, 0x578, gColorPeach, gColorRed);
     drawScores(t, d->slide);
     d->slide = stepTowards(d->slide, 0, 0x40);
     setOrbitCamera(d->camAngle, d->camHeight);
-    D_800B73C8 = 10;
+    gDebugStep = 10;
     y = d->camHeight;
     d->camHeight = y + d->camSpeed;
     x = (u16)d->camAngle + 1;
@@ -1178,11 +1178,11 @@ void highScoreTask(void) {
         d->targetHeight = randRange(3048) + 200;
         d->settled = 0;
     }
-    D_800B73C8 = 11;
+    gDebugStep = 11;
     drawSpotlitFloor();
-    D_800B73C8 = 12;
+    gDebugStep = 12;
     drawSkipHelp();
-    D_800B73C8 = 13;
+    gDebugStep = 13;
 }
 
 INCLUDE_SDATA("asm/dh2/nonmatchings/ui/high_score", D_800B6760);
@@ -1208,7 +1208,7 @@ void nextWalkerAnim(Unk8006A1CC *p) {
     s16 r = randRange(0x57);
 
     changeAnim(&p->anim, D_80096104[r].anim, 0, 0x52, 0x10);
-    func_8004FBEC((Unk8004FBEC *)p, D_80096104[r - 1].unk2);
+    setAnimStep((Unk8004FBEC *)p, D_80096104[r - 1].unk2);
     p->spinX = 0;
     p->spinZ = 0;
 }
@@ -1314,8 +1314,8 @@ typedef struct {
 void highScoreInitTask(void) {
     Unk8006A474 *p = (Unk8006A474 *)gCurTask->vals;
 
-    D_800B73C8 = 7;
-    D_800B6AA0 = 2;
+    gDebugStep = 7;
+    gGameMode = 2;
     p->slide = 0x1000;
     p->targetTimer = 30;
     p->targetHeight = 0x5D0;
@@ -1326,7 +1326,7 @@ void highScoreInitTask(void) {
     if (gCdAudioState == 2) {
         func_8003DE20();
     }
-    if (gCurTask->func == D_800B7350) {
+    if (gCurTask->func == gDeadTaskFunc) {
         TRAP();
     } else {
         gCurTask->func = highScoreTask;

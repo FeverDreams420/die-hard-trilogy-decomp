@@ -48,7 +48,7 @@ void func_8006BC98(void) {
     s16 u;
     s16 d;
 
-    if ((u8 *)prim - D_800B70A8 > 0xAAFF) {
+    if ((u8 *)prim - gPrimStart > 0xAAFF) {
         removeCurrentTask();
         return;
     }
@@ -79,7 +79,7 @@ void func_8006BC98(void) {
             if (d >= p->unk4) {
                 SetShadeTex(prim, 1);
                 done = 0;
-                AddPrim(D_800B7018 + 8, prim++);
+                AddPrim(gCurOt + 8, prim++);
             }
         }
     }

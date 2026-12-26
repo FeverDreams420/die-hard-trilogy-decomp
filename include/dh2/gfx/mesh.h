@@ -9,7 +9,7 @@
 
 void func_80031B9C(void);
 void func_80031C00(Unk80031C00 *o);
-void func_800325FC(SVECTOR **v);
+void turnQuadUpright(SVECTOR **v);
 void func_80032E50(s32 *p);
 s16 func_80032EEC(s32 v, s16 dir, s32 step);
 

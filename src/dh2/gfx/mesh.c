@@ -13,15 +13,15 @@
 #include "dh2/ui/menu.h"
 #include "dh2/ui/text.h"
 
-s32 *func_80031FBC();
+s32 *convertModel();
 void func_80031FB4();
 void func_80031F90();
 
 void func_80031B9C(void) {
     if (gSaveData->attractMode != 0) {
-        D_800B7260 = 0;
+        gLevel = 0;
     } else {
-        D_800B7260 = gSaveData->maps[gSaveData->currentPlayer][0xE];
+        gLevel = gSaveData->maps[gSaveData->currentPlayer][0xE];
     }
 }
 
@@ -44,7 +44,7 @@ void func_80031C00(Unk80031C00 *o) {
         box->vz = 0;
         return;
     }
-    m = (Unk80031C00_Model *)D_801F9A5C[o->unk3C];
+    m = (Unk80031C00_Model *)gModels[o->unk3C];
     box->vx = 0;
     box->vy = 0;
     box->vz = 0;
@@ -54,7 +54,7 @@ void func_80031C00(Unk80031C00 *o) {
     v = m->verts;
     n = m->count;
     while (--n != -1) {
-        if (func_80025B40(v->vx) > box->vx) {
+        if (absInt(v->vx) > box->vx) {
             box->vx = v->vx;
         }
         if (top < v->vy) {
@@ -63,7 +63,7 @@ void func_80031C00(Unk80031C00 *o) {
         if (v->vy < bottom) {
             bottom = v->vy;
         }
-        if (func_80025B40(v->vz) > box->vz) {
+        if (absInt(v->vz) > box->vz) {
             box->vz = v->vz;
         }
         v++;
@@ -113,7 +113,7 @@ void func_80031F90(void) {
 }
 
 void func_80031F9C(void) {
-    D_800B71F0 = D_800BDB04;
+    gLoadPtr = gLevelMem;
 }
 
 void func_80031FB4(void) {
@@ -142,7 +142,7 @@ typedef struct {
 
 extern s32 D_80093E08[];
 
-s32 *func_80031FBC(s32 *src, ModelFace *f, s32 tex) {
+s32 *convertModel(s32 *src, ModelFace *f, s32 tex) {
     Model *dst;
     ModelSrcFace *sf;
     s32 n;
@@ -203,7 +203,7 @@ s32 *func_80031FBC(s32 *src, ModelFace *f, s32 tex) {
         verts++;
         sv++;
     }
-    return (s32 *)func_80024F60((s32)verts);
+    return (s32 *)align4((s32)verts);
 }
 
 s32 *func_800321A8(s32 *src, ModelFace *f, s32 tex) {
@@ -268,7 +268,7 @@ s32 *func_800321A8(s32 *src, ModelFace *f, s32 tex) {
         verts++;
         sv++;
     }
-    verts = (SVECTOR *)func_80024F60((s32)verts);
+    verts = (SVECTOR *)align4((s32)verts);
     return (s32 *)verts;
 }
 
@@ -325,7 +325,7 @@ SVECTOR *func_8003239C(s32 *src, s32 *dst) {
     return verts + nv;
 }
 
-void func_80032584(s16 n, s32 *a) {
+void rotateQuadVerts(s16 n, s32 *a) {
     s32 t;
 
     while (n-- != 0) {
@@ -344,21 +344,21 @@ void func_80032584(s16 n, s32 *a) {
     }
 }
 
-void func_800325FC(SVECTOR **v) {
+void turnQuadUpright(SVECTOR **v) {
     s16 mid = (v[0]->vy + v[1]->vy + v[2]->vy + v[3]->vy) >> 2;
 
     if (v[0]->vy < mid && v[1]->vy < mid) {
         return;
     }
-    func_80032584(1, (s32 *)v);
+    rotateQuadVerts(1, (s32 *)v);
     if (v[0]->vy < mid && v[1]->vy < mid) {
         return;
     }
-    func_80032584(1, (s32 *)v);
+    rotateQuadVerts(1, (s32 *)v);
     if (v[0]->vy < mid && v[1]->vy < mid) {
         return;
     }
-    func_80032584(1, (s32 *)v);
+    rotateQuadVerts(1, (s32 *)v);
 }
 
 typedef struct {
@@ -401,7 +401,7 @@ typedef struct {
     MapFace faces[1];
 } MapHdr;
 
-extern FaceGrid D_800BD62C;
+extern FaceGrid gMap;
 extern s16 D_800B6EE0;
 extern s16 D_800B6EE8;
 extern s16 D_800B6EF0;
@@ -426,31 +426,31 @@ void func_800326FC(MapHdr *hdr) {
     u16 h;
 
     w = hdr->w;
-    D_800BD62C.w = w;
+    gMap.w = w;
     h = hdr->h;
-    D_800BD62C.h = h;
-    D_800BD62C.nfaces = hdr->nfaces;
+    gMap.h = h;
+    gMap.nfaces = hdr->nfaces;
     nv = hdr->nverts;
-    D_800BD62C.unk0 = 1;
+    gMap.unk0 = 1;
     p = hdr->faces;
-    D_800BD62C.cells = (MapFaceCell *)&p[D_800BD62C.nfaces];
-    D_800BD62C.faces = p;
+    gMap.cells = (MapFaceCell *)&p[gMap.nfaces];
+    gMap.faces = p;
     f = p;
-    vc = &D_800BD62C.cells[D_800BD62C.w * D_800BD62C.h];
-    D_800BD62C.z = D_800BD62C.h >> 1;
-    D_800BD62C.width = w << 9;
-    D_800BD62C.depth = h << 9;
-    D_800BD62C.x = D_800BD62C.w >> 1;
-    D_800BD62C.nverts = nv;
-    D_800BD62C.verts = (SVECTOR *)vc;
-    c = D_800BD62C.cells;
+    vc = &gMap.cells[gMap.w * gMap.h];
+    gMap.z = gMap.h >> 1;
+    gMap.width = w << 9;
+    gMap.depth = h << 9;
+    gMap.x = gMap.w >> 1;
+    gMap.nverts = nv;
+    gMap.verts = (SVECTOR *)vc;
+    c = gMap.cells;
     minX = 0x7FFF;
     maxX = -0x7FFF;
     minZ = 0x7FFF;
     maxZ = -0x7FFF;
     minY = 0x4000;
-    i = D_800BD62C.nverts;
-    v = D_800BD62C.verts;
+    i = gMap.nverts;
+    v = gMap.verts;
     while (i--) {
         if (v->vy < minY) {
             minY = v->vy;
@@ -474,16 +474,16 @@ void func_800326FC(MapHdr *hdr) {
     D_800B6EE8 = 0;
     minX = 0;
     minZ = 0;
-    i = D_800BD62C.nverts;
-    v = D_800BD62C.verts;
+    i = gMap.nverts;
+    v = gMap.verts;
     while (i--) {
         v->vx -= minX;
         v->vz -= minZ;
         v->pad = v->vy -= minY;
         v++;
     }
-    i = D_800BD62C.w * D_800BD62C.h;
-    v = D_800BD62C.verts;
+    i = gMap.w * gMap.h;
+    v = gMap.verts;
     while (i--) {
         c->unk4 = 0;
         if ((s32)c->faces == -1) {
@@ -493,7 +493,7 @@ void func_800326FC(MapHdr *hdr) {
         }
         c++;
     }
-    for (i = 0; i < D_800BD62C.nfaces; i++, f++) {
+    for (i = 0; i < gMap.nfaces; i++, f++) {
         j = (s32)f->v[0];
         f->v[0] = &v[j];
         j = (s32)f->v[1];
@@ -506,7 +506,7 @@ void func_800326FC(MapHdr *hdr) {
             f->v[3] = &v[(s32)f->v[3]];
         }
         if (f->shade == 0) {
-            if (D_800B7430 >= 3) {
+            if (gLoadedLevel >= 3) {
                 randRange(0x20);
             }
             f->shade = 0x40;
@@ -523,7 +523,7 @@ void func_800326FC(MapHdr *hdr) {
         }
         f->flags = ((7 - k) << 8) | (t & 0xFF);
         if ((f->flags & 0x7F) == 30) {
-            func_800325FC(f->v);
+            turnQuadUpright(f->v);
             f->v[0]->vx = (f->v[0]->vx + f->v[1]->vx) >> 1;
             f->v[0]->vy = (f->v[0]->vy + f->v[1]->vy) >> 1;
             f->v[0]->vz = (f->v[0]->vz + f->v[1]->vz) >> 1;
@@ -538,8 +538,8 @@ void func_80032BAC(SVECTOR **v, SVECTOR *out) {
     s16 ox;
     s16 oz;
 
-    ox = D_800BD632 << 8;
-    oz = D_800BD634 << 8;
+    ox = gMapWidth << 8;
+    oz = gMapDepth << 8;
     if (v[3] == (SVECTOR *)-1) {
         out->vx = (v[0]->vx + v[1]->vx + v[2]->vx) / 3;
         out->vz = (v[0]->vz + v[1]->vz + v[2]->vz) / 3;
@@ -552,8 +552,8 @@ void func_80032BAC(SVECTOR **v, SVECTOR *out) {
 }
 
 s32 func_80032D24(s32 key, Unk800BD644 *skip) {
-    Unk800BD644 *p = D_800BD644;
-    s16 n = D_800BD632 * D_800BD634;
+    Unk800BD644 *p = gMapCells;
+    s16 n = gMapWidth * gMapDepth;
 
     while (n--) {
         if (skip != p && key == p->unk0) {
@@ -582,7 +582,7 @@ typedef struct {
 
 void func_80032DA0(Unk80032DA0 *obj) {
     if (obj->unk4->unk6 != 0x80 || obj->unkC->unk6 != 0x80) {
-        func_80032584(1, (s32 *)obj);
+        rotateQuadVerts(1, (s32 *)obj);
     }
 }
 

@@ -52,7 +52,7 @@ void explosionTask(void) {
     s16 i;
     s32 n;
 
-    if ((u8 *)gNextPrim - D_800B70A8 > 0xD43F) {
+    if ((u8 *)gNextPrim - gPrimStart > 0xD43F) {
         goto kill;
     }
     PushMatrix();
@@ -77,8 +77,8 @@ void explosionTask(void) {
                 d->angle[i] += d->spin[i];
                 sx = (gSinTable[d->angle[i] & 0xFFF] * d->size[i]) >> 12;
                 sz = (gSinTable[(d->angle[i] + 0x400) & 0xFFF] * d->size[i]) >> 12;
-                dx = func_80024790(sx * gProjDist / gOtz, 200);
-                dz = func_80024790(sz * gProjDist / gOtz, 200);
+                dx = clampAbs(sx * gProjDist / gOtz, 200);
+                dz = clampAbs(sz * gProjDist / gOtz, 200);
                 if (d->type[i] != 0) {
                     p->y0 = func_80032F1C(sxy[1], dx, d->stretch[i]);
                     p->y1 = func_80032F1C(sxy[1], dz, d->stretch[i]);
@@ -90,8 +90,8 @@ void explosionTask(void) {
                     p->y2 = sxy[1] - ((dz * d->stretch[i]) >> 12);
                     p->y3 = sxy[1] - ((dx * d->stretch[i]) >> 12);
                 }
-                dx = func_80024790(sx * gProjDist / gOtz, 0x40);
-                dz = func_80024790(sz * gProjDist / gOtz, 0x40);
+                dx = clampAbs(sx * gProjDist / gOtz, 0x40);
+                dz = clampAbs(sz * gProjDist / gOtz, 0x40);
                 p->x0 = sxy[0] - dz;
                 p->x1 = sxy[0] + dx;
                 p->x2 = sxy[0] - dx;
@@ -123,7 +123,7 @@ void explosionTask(void) {
                     }
                     SetSemiTrans(p, 1);
                 }
-                AddPrim(D_800B7018 + (gOtz >> 3), p++);
+                AddPrim(gCurOt + (gOtz >> 3), p++);
             }
         }
     }
@@ -201,6 +201,6 @@ void createExplosion(SVECTOR *pos) {
         }
     } while (i--);
     d->unk60 = 0xFF;
-    func_800658EC(0x40);
-    func_80065C10(0x3F);
+    playSweepSound(0x40);
+    playSoundStereo(0x3F);
 }

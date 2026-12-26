@@ -10,11 +10,11 @@
 #include "dh2/ui/menu.h"
 
 extern s16 D_800B6AD8;
-extern s32 *D_800B7088;
+extern s32 *gMovieImage;
 extern u8 D_80169FDC;
 
-void func_80070C98(void);
-void func_80070D90(void);
+void copyToPlayerSave(void);
+void copyFromPlayerSave(void);
 
 INCLUDE_RODATA("asm/dh2/nonmatchings/engine/memcard", D_800889D0);
 
@@ -24,11 +24,11 @@ INCLUDE_RODATA("asm/dh2/nonmatchings/engine/memcard", D_800889F8);
 
 INCLUDE_RODATA("asm/dh2/nonmatchings/engine/memcard", D_80088A14);
 
-extern u8 D_80169FD0[];
+extern u8 gPlayerSave[];
 
-void func_80070C98(void) {
+void copyToPlayerSave(void) {
     u8 *src = gSaveData->maps[gSaveData->currentPlayer];
-    u8 *dst = D_80169FD0;
+    u8 *dst = gPlayerSave;
     s16 i = 0x2EF;
 
     do {
@@ -42,16 +42,16 @@ extern s16 D_80169FE2;
 extern s16 D_80169FE4;
 
 void func_80070CFC(void) {
-    func_80070C98();
-    D_80169FDD = D_800B6CB0;
+    copyToPlayerSave();
+    D_80169FDD = gHealth;
     D_80169FE2 = gScore;
     D_80169FE4 = gScore >> 16;
-    D_80169FDE = D_800B7430;
-    D_80169FDC = D_800B7430 * 100 / 8;
+    D_80169FDE = gLoadedLevel;
+    D_80169FDC = gLoadedLevel * 100 / 8;
 }
 
-void func_80070D90(void) {
-    u8 *src = D_80169FD0;
+void copyFromPlayerSave(void) {
+    u8 *src = gPlayerSave;
     u8 *dst = (u8 *)gSaveData + gSaveData->currentPlayer * 0x2F0;
     s16 i;
 
@@ -97,12 +97,12 @@ void openCardEvents(void) {
     StopPAD();
     StartCARD();
     _bu_init();
-    func_8007FD1C();
+    EnterCriticalSection();
     gCardEventEnd = OpenEvent(0xF4000001, 0x0004, 0x2000, NULL);
     gCardEventError = OpenEvent(0xF4000001, 0x8000, 0x2000, NULL);
     gCardEventTimeout = OpenEvent(0xF4000001, 0x0100, 0x2000, NULL);
     gCardEventNew = OpenEvent(0xF4000001, 0x2000, 0x2000, NULL);
-    func_8007FFB4();
+    ExitCriticalSection();
     EnableEvent(gCardEventEnd);
     EnableEvent(gCardEventError);
     EnableEvent(gCardEventTimeout);
@@ -135,12 +135,12 @@ long isCardPresent(s16 chan) {
 
 void closeCardEvents(void) {
     StopCARD();
-    func_8007FD1C();
+    EnterCriticalSection();
     CloseEvent(gCardEventEnd);
     CloseEvent(gCardEventError);
     CloseEvent(gCardEventTimeout);
     CloseEvent(gCardEventNew);
-    func_8007FFB4();
+    ExitCriticalSection();
     StartPAD();
 }
 
@@ -251,7 +251,7 @@ void overwriteSave(s32 arg0) {
 extern char D_800889F8[];
 extern char D_800889DC[];
 
-char *func_800716B4(s16 slot) {
+char *getSaveFileName(s16 slot) {
     switch (slot) {
     case 0:
         return D_800889DC;
@@ -266,9 +266,9 @@ s32 hasSaveFile(s16 slot) {
     s32 fd;
 
     if (slot == 0) {
-        name = func_800716B4(0);
+        name = getSaveFileName(0);
     } else {
-        name = func_800716B4(1);
+        name = getSaveFileName(1);
     }
     fd = open(name, 1);
     if (fd == -1) {
@@ -291,7 +291,7 @@ typedef struct {
 extern u8 gSavedMenu[];
 
 void saveToMemory(Unk80071778 *obj) {
-    func_80070D90();
+    copyFromPlayerSave();
     obj->page = (s32)gSavedMenu;
     resetMenu(obj);
     openVblankEvent();
@@ -318,9 +318,9 @@ void saveGame(s32 menu, s16 mode) {
     s32 n;
     s32 ok;
 
-    if (D_800B6B70 == 4) {
+    if (gPadTypes == 4) {
         D_800B70B8 = 2;
-        func_80022B58();
+        initPads();
     }
     closeVblankEvent();
     pauseCdAudio();
@@ -352,7 +352,7 @@ void saveGame(s32 menu, s16 mode) {
             ((Unk80071778 *)menu)->page = (s32)gOverwriteMenu;
         } else {
             gCardOverwrite = 0;
-            func_80070D90();
+            copyFromPlayerSave();
             deleteCardFile((s32)"BASLUS-00119DIEHARDT", slot);
             ok = writeCardFile((s32)"BASLUS-00119DIEHARDT", (u8 *)gSaveData, 0x1800, slot);
             closeCardEvents();
@@ -370,24 +370,24 @@ void saveGame(s32 menu, s16 mode) {
 }
 #endif
 
-extern s32 func_80071A08(Unk8006C64C *, s32);
+extern s32 formatCard(Unk8006C64C *, s32);
 
 void startCardFormat(s32 arg0, s16 arg1) {
     gCardSlot = arg1;
-    func_80071A08(arg0, 0);
+    formatCard(arg0, 0);
 }
 
 extern u8 D_80098074[];
 extern u8 D_80097E04[];
 extern u8 D_80098110[];
 
-s32 func_80071A08(Unk8006C64C *p, s32 arg1) {
+s32 formatCard(Unk8006C64C *p, s32 arg1) {
     char buf[128];
     s16 a;
     s16 b;
 
     D_800B70B8 = 2;
-    func_80022B58();
+    initPads();
     closeVblankEvent();
     openCardEvents();
     a = isCardPresent(0);
@@ -433,12 +433,12 @@ long isCardFormatted(s16 chan) {
     unsigned char buf[128];
     s32 i = 180;
 
-    func_8007FD1C();
+    EnterCriticalSection();
     gCardHwEventEnd = OpenEvent(0xF0000011, 0x0004, 0x2000, NULL);
     gCardHwEventError = OpenEvent(0xF0000011, 0x8000, 0x2000, NULL);
     gCardHwEventTimeout = OpenEvent(0xF0000011, 0x0100, 0x2000, NULL);
     gCardHwEventNew = OpenEvent(0xF0000011, 0x2000, 0x2000, NULL);
-    func_8007FFB4();
+    ExitCriticalSection();
     EnableEvent(gCardHwEventEnd);
     EnableEvent(gCardHwEventError);
     EnableEvent(gCardHwEventTimeout);
@@ -476,7 +476,7 @@ long isCardFormatted(s16 chan) {
 }
 
 s32 func_80071D74(s32 unused, s32 slot) {
-    s32 fd = open(func_800716B4(slot), 1);
+    s32 fd = open(getSaveFileName(slot), 1);
 
     if (fd == -1) {
         return 0;
@@ -489,7 +489,7 @@ s32 func_80071D74(s32 unused, s32 slot) {
         close(fd);
         return 0;
     }
-    if (read(fd, D_800BDB04, gCardData.size) != gCardData.size) {
+    if (read(fd, gLevelMem, gCardData.size) != gCardData.size) {
         close(fd);
         return 0;
     }

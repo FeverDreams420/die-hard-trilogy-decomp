@@ -23,8 +23,8 @@
 #include "dh2/ui/text.h"
 
 extern Unk8003BA6C_Task *createTask(void (*fn)(), s16 flags, s16 size);
-void func_8005F3B0(char *name, s16 n);
-void func_8005F2D8(s16 port);
+void removeCardFile(char *name, s16 n);
+void listCardFiles(s16 port);
 
 INCLUDE_RODATA("asm/dh2/nonmatchings/game_5E250", D_800888F4);
 
@@ -106,7 +106,7 @@ void func_8005E3EC(void) {
     s16 j;
     s32 otz;
 
-    if ((u8 *)prim - D_800B70A8 > 0xD2FF) {
+    if ((u8 *)prim - gPrimStart > 0xD2FF) {
         removeCurrentTask();
         return;
     }
@@ -144,7 +144,7 @@ void func_8005E3EC(void) {
                 prim->g0 = 0x20;
                 prim->b0 = 0x20;
                 SetSemiTrans(prim, 1);
-                AddPrim(D_800B7018 + (gOtz >> 3), prim++);
+                AddPrim(gCurOt + (gOtz >> 3), prim++);
             }
         } while (i--);
     } while (j--);
@@ -173,20 +173,20 @@ void func_8005E6F4(Unk80048064 *f) {
     d->z = gTempPos.vz;
     d->unk17E = 0;
     d->unk17A = d->y;
-    func_8003EB60(&gTempPos);
+    findFloorFace(&gTempPos);
     d->unk17C = gTempPos.vy;
     d->unk176 = -1;
     d->unk178 = 0x40;
     shapePlume((Unk8005E250 *)d, 0x40, 0x40, d->unk17A);
     d->unk8 = 0;
-    D_8015EB3C.unk2 = 0;
-    D_8015EB3C.unk4 = 0;
-    D_8015EB3C.unk6 = 0x400;
-    D_8015EB3C.unk8 = 0x35;
-    D_8015EB3C.task = t;
-    D_8015EB3C.id = t->id;
-    D_8015EB3C.unk24 = 1;
-    func_80066B70(&D_8015EB3C, (s32)func_80066168);
+    gSoundReq.unk2 = 0;
+    gSoundReq.unk4 = 0;
+    gSoundReq.unk6 = 0x400;
+    gSoundReq.unk8 = 0x35;
+    gSoundReq.task = t;
+    gSoundReq.id = t->id;
+    gSoundReq.unk24 = 1;
+    playSound(&gSoundReq, (s32)voiceFollowTask);
 }
 
 int stretchY(int a, int b, int c) {
@@ -231,7 +231,7 @@ void func_8005E84C(void) {
     s16 i;
     u8 c;
 
-    if ((u8 *)gNextPrim - D_800B70A8 > 0xD61F) {
+    if ((u8 *)gNextPrim - gPrimStart > 0xD61F) {
         goto kill;
     }
     PushMatrix();
@@ -286,7 +286,7 @@ void func_8005E84C(void) {
             p->b0 = c;
             done = 0;
             if (gOtz > 0x40) {
-                AddPrim(D_800B7018 + ((gOtz - 0x40) >> 3), p++);
+                AddPrim(gCurOt + ((gOtz - 0x40) >> 3), p++);
             }
         }
     } while (i--);
@@ -374,7 +374,7 @@ extern long D_800B70C0;
 void func_8005F00C(void) {
     StopPAD();
     closeVblankEvent();
-    func_8007FD1C();
+    EnterCriticalSection();
     D_800B6F60 = OpenEvent(0xF4000001, 0x0004, 0x2000, NULL);
     D_800B6F68 = OpenEvent(0xF4000001, 0x8000, 0x2000, NULL);
     D_800B6F70 = OpenEvent(0xF4000001, 0x0100, 0x2000, NULL);
@@ -392,7 +392,7 @@ void func_8005F00C(void) {
     EnableEvent(D_800B70B0);
     EnableEvent(D_800B70C0);
     StartCARD();
-    func_8007FFB4();
+    ExitCriticalSection();
     _bu_init();
     _card_auto(0);
     StartPAD();
@@ -455,7 +455,7 @@ extern char *strcat(char *, char *);
 extern struct DIRENTRY *firstfile(char *name, struct DIRENTRY *dir);
 extern struct DIRENTRY *nextfile(struct DIRENTRY *dir);
 
-void func_8005F2D8(s16 port) {
+void listCardFiles(s16 port) {
     struct DIRENTRY de;
     char path[128];
     s16 n = 0;
@@ -464,12 +464,12 @@ void func_8005F2D8(s16 port) {
     strcat(path, ":*");
     if (firstfile(path, &de) != NULL) {
         do {
-            strcpy(D_801F92B8[n], de.name);
-            D_801F92B8[n][12] = 0;
+            strcpy(gCardFiles[n], de.name);
+            gCardFiles[n][12] = 0;
             n++;
         } while (nextfile(&de) != NULL);
     }
-    D_801F92B8[n][0] = 0;
+    gCardFiles[n][0] = 0;
 }
 
 INCLUDE_SDATA("asm/dh2/nonmatchings/game_5E250", D_800B6690);
@@ -478,7 +478,7 @@ extern char D_800B6690[];
 
 char *func_8005F4E4(s16 n);
 
-void func_8005F3B0(char *name, s16 n) {
+void removeCardFile(char *name, s16 n) {
     char buf[128];
 
     strcpy(buf, func_8005F4E4(n));
@@ -487,7 +487,7 @@ void func_8005F3B0(char *name, s16 n) {
     delete(buf);
 }
 
-u8 func_8005F40C(u8 *p, s32 n) {
+u8 getFileChecksum(u8 *p, s32 n) {
     u8 sum = 0;
 
     while (n--) {
@@ -496,18 +496,18 @@ u8 func_8005F40C(u8 *p, s32 n) {
     return sum;
 }
 
-s16 func_8005F440(u8 *p, s32 n, u8 *out) {
+s16 getFileBlockChecksums(u8 *p, s32 n, u8 *out) {
     u8 *q = p;
     s32 i = 0;
 
     while (n > 0x400) {
-        out[i] = func_8005F40C(q, 0x400);
+        out[i] = getFileChecksum(q, 0x400);
         i++;
         n -= 0x400;
         q += 0x400;
     }
     if (n > 0) {
-        out[i] = func_8005F40C(q, n);
+        out[i] = getFileChecksum(q, n);
         i++;
     }
     return i;
@@ -582,7 +582,7 @@ s32 func_8005F604(char *name, u8 *data, s32 size, s16 slot) {
     strcat(path, D_800B6690);
     strcat(path, name);
     printf("SAVING %s\n", path);
-    func_8005F3B0(name, slot);
+    removeCardFile(name, slot);
     f = &D_801F90A8;
     f->magic[0] = 'S';
     f->magic[1] = 'C';
@@ -601,7 +601,7 @@ s32 func_8005F604(char *name, u8 *data, s32 size, s16 slot) {
     f->blocks = len;
     printf("slots %d\n", len);
     hdr.size = size;
-    func_8005F440(src, size, hdr.sum);
+    getFileBlockChecksums(src, size, hdr.sum);
     fd = open(path, 2);
     if (fd >= 0) {
         close(fd);
@@ -622,7 +622,7 @@ s32 func_8005F604(char *name, u8 *data, s32 size, s16 slot) {
     printf("written %d\n", n);
     if (n != 0x200) {
         close(fd);
-        func_8005F3B0(name, slot);
+        removeCardFile(name, slot);
         return 9;
     }
     n = write(fd, &hdr, 0x100);
@@ -630,7 +630,7 @@ s32 func_8005F604(char *name, u8 *data, s32 size, s16 slot) {
     if (n != 0x100) {
         close(fd);
         printf("Miswriten header\n");
-        func_8005F3B0(name, slot);
+        removeCardFile(name, slot);
         return 11;
     }
     size = (size / 128) * 128 + 0x80;
@@ -639,7 +639,7 @@ s32 func_8005F604(char *name, u8 *data, s32 size, s16 slot) {
     if (n != size) {
         close(fd);
         printf("Miswriten 1st\n");
-        func_8005F3B0(name, slot);
+        removeCardFile(name, slot);
         return 10;
     }
     close(fd);
@@ -688,7 +688,7 @@ s32 func_8005FBB0(char *name, u8 *dst, s16 slot) {
         return 7;
     }
     close(fd);
-    n = func_8005F440(dst, D_800B7360, sum);
+    n = getFileBlockChecksums(dst, D_800B7360, sum);
     for (i = 0; i < n; i++) {
         if (sum[i] != hdr.sum[i]) {
             return 12;
@@ -716,10 +716,10 @@ void func_8005FD68(void) {
     s32 s;
     s32 c;
 
-    if ((u8 *)D_800B6B90 - (u8 *)D_800B6B28 <= 0x162D7) {
+    if ((u8 *)gNextRawFT4 - (u8 *)gRawFT4Start <= 0x162D7) {
         SetRotMatrix(&gViewMatrix);
         SetTransMatrix(&gViewMatrix);
-        otz = RotTransPers(&d->pos, (s32 *)&D_800B6B90->xy0, &gGteP, &gGteFlag);
+        otz = RotTransPers(&d->pos, (s32 *)&gNextRawFT4->xy0, &gGteP, &gGteFlag);
         gOtz = otz;
         if (otz >= 0x108 && otz <= 6000 && !(gGteFlag & ~0x1FFF)) {
             r = gProjDist * 12 / otz;
@@ -728,7 +728,7 @@ void func_8005FD68(void) {
             }
             s = gSinTable[d->ang & 0xFFF] * r >> 12;
             c = gSinTable[(d->ang + 0x400) & 0xFFF] * r >> 12;
-            q = (POLY_FT4 *)D_800B6B90;
+            q = (POLY_FT4 *)gNextRawFT4;
             *(u32 *)&q->u0 = *(u32 *)&gTexInfo[8].u0;
             q->x1 = s + q->x0;
             q->y1 = c + q->y0;
@@ -741,7 +741,7 @@ void func_8005FD68(void) {
             *(u32 *)&q->u1 = ((TexWords *)gTexInfo)[8].uv1c;
             *(u16 *)&q->u2 = ((TexWords *)gTexInfo)[8].uv2;
             *(u16 *)&q->u3 = ((TexWords *)gTexInfo)[8].uv3;
-            AddPrim(D_800B7018 + (otz >> 3) - 32, D_800B6B90++);
+            AddPrim(gCurOt + (otz >> 3) - 32, gNextRawFT4++);
             d->pos.vx += d->velX * gFrameStep;
             d->pos.vy += d->velY * gFrameStep;
             d->pos.vz += d->velZ * gFrameStep;
@@ -858,7 +858,7 @@ void func_800601E4(void) {
     if (gTaskPtrs[2] == NULL) {
         return;
     }
-    if ((u8 *)gNextPrim - D_800B70A8 > 0xD787) {
+    if ((u8 *)gNextPrim - gPrimStart > 0xD787) {
         goto kill;
     }
     func_80048B34(d, 0x80, 0x80, 0x200, 1);
@@ -898,7 +898,7 @@ void func_800601E4(void) {
             prim->x0 = prim->x0 - cs;
             prim->y0 = sn + prim->y0;
             SetSemiTrans(prim, 1);
-            AddPrim(D_800B7018 + (gOtz >> 3), prim++);
+            AddPrim(gCurOt + (gOtz >> 3), prim++);
         }
     }
     lerpVec3((s16 *)&d->unk0, (s16 *)&d->unk8, 0x200, (s16 *)&b);
@@ -918,7 +918,7 @@ void func_800601E4(void) {
         *(u16 *)&prim->u3 = ((TexWords5E250 *)gTexInfo)[7].u3;
         prev = prim;
         prim++;
-        AddPrim(D_800B7018 + (gOtz >> 3), prev);
+        AddPrim(gCurOt + (gOtz >> 3), prev);
         if (d->unk26 != -1) {
             s32 sn;
             s32 cs;
@@ -952,7 +952,7 @@ void func_800601E4(void) {
             prim->x0 = mx - cs;
             prim->y0 = my + sn;
             SetSemiTrans(prim, 1);
-            AddPrim(D_800B7018 + (gOtz >> 3), prim++);
+            AddPrim(gCurOt + (gOtz >> 3), prim++);
         }
     }
     gNextPrim = prim;
@@ -1085,7 +1085,7 @@ void func_80060CFC(void) {
     s32 c;
     s16 i;
 
-    if ((u8 *)gNextPrim - D_800B70A8 > 0xD4DF) {
+    if ((u8 *)gNextPrim - gPrimStart > 0xD4DF) {
         removeCurrentTask();
         return;
     }
@@ -1103,7 +1103,7 @@ void func_80060CFC(void) {
                 size = d->unk168[i] * gProjDist / otz;
                 s = (gSinTable[(d->unk140[i] + 0x9CA) & 0xFFF] * size) >> 12;
                 c = (gSinTable[(d->unk140[i] + 0xDCA) & 0xFFF] * size) >> 12;
-                p = (POLY_FT4 *)D_800B6B90;
+                p = (POLY_FT4 *)gNextRawFT4;
                 p->x1 = sxy[0] - s;
                 p->y1 = c + sxy[1];
                 p->x2 = s + sxy[0];
@@ -1116,7 +1116,7 @@ void func_80060CFC(void) {
                 *(u32 *)&p->u1 = ((TexWords *)gTexInfo)[9].uv1c;
                 *(u16 *)&p->u2 = ((TexWords *)gTexInfo)[9].uv2;
                 *(u16 *)&p->u3 = ((TexWords *)gTexInfo)[9].uv3;
-                AddPrim(D_800B7018 + (otz >> 3), D_800B6B90++);
+                AddPrim(gCurOt + (otz >> 3), gNextRawFT4++);
             }
             d->pts[i].vx += d->vel[i].vx * gFrameStep;
             d->pts[i].vy += d->vel[i].vy * gFrameStep;
@@ -1253,7 +1253,7 @@ void func_80061314(void) {
             d->life[i] -= gFrameStep * 4;
             gOtz = RotTransPers(&d->pts[i], (s32 *)&a, &gGteP, &gGteFlag);
             z = RotTransPers(&d->pts[i + 1], (s32 *)&b, &gGteP, &gGteFlag);
-            if ((u8 *)gNextPrim - D_800B70A8 <= 0xD7D7 && !(gGteFlag & 0xFFFE000) && gOtz > 8) {
+            if ((u8 *)gNextPrim - gPrimStart <= 0xD7D7 && !(gGteFlag & 0xFFFE000) && gOtz > 8) {
                 SetPolyFT4(prim);
                 SetSemiTrans(prim, 1);
                 p->r0 = shade;
@@ -1279,7 +1279,7 @@ void func_80061314(void) {
                 *(u16 *)&p->u3 = ((TexWords *)gTexInfo)[51].uv3;
                 done = 0;
                 prim++;
-                AddPrim(D_800B7018 + (gOtz >> 3), p++);
+                AddPrim(gCurOt + (gOtz >> 3), p++);
             }
             d->ang[i] += d->spin[i];
         }
@@ -1410,7 +1410,7 @@ void func_80061A44(void) {
         removeCurrentTask();
         return;
     }
-    if (otz > 0x40 && !(gGteFlag & 0xFFFFE000) && (u8 *)gNextPrim - D_800B70A8 < 0xD580) {
+    if (otz > 0x40 && !(gGteFlag & 0xFFFFE000) && (u8 *)gNextPrim - gPrimStart < 0xD580) {
         gOtz = otz - 0x40;
         shade = 0x80;
         if (d->unk208 > 0x180) {
@@ -1452,7 +1452,7 @@ void func_80061A44(void) {
             p->g0 = shade;
             p->b0 = shade;
             SetSemiTrans(prim, 1);
-            AddPrim(D_800B7018 + (gOtz >> 3), p++);
+            AddPrim(gCurOt + (gOtz >> 3), p++);
             prim++;
             d->size[i] += d->life[i] * gFrameStep;
             d->velY[i] += d->velZ[i] * gFrameStep;
@@ -1495,7 +1495,7 @@ void func_80061F6C(Unk8002A35C *pos, s16 arg1) {
         o->unk24E = randRange(0x30) - 0x18;
         o->unk250 = randRange(0x30) - 0x18;
         o->unk252 = randRange(0x30) - 0x18;
-        func_800658EC(0x3E);
+        playSweepSound(0x3E);
     }
 }
 
@@ -1555,28 +1555,28 @@ void func_800621F0(Unk8002A35C *pos) {
 }
 
 s32 func_800622D4(void) {
-    if (D_800B6B70 == 1 && (D_8009B468[11] & D_800B7258[0])) {
+    if (gPadTypes == 1 && (gMaskLeft[11] & gPadPressedMapped[0])) {
         return -1;
     }
-    if (D_800B6B70 == 4) {
-        if (D_8009B468[15] & D_800B7258[0]) {
+    if (gPadTypes == 4) {
+        if (gMaskLeft[15] & gPadPressedMapped[0]) {
             return -1;
         }
-        if (D_8009B468[17] & D_800B7258[0]) {
+        if (gMaskLeft[17] & gPadPressedMapped[0]) {
             return -1;
         }
-        if (D_8009B468[11] & D_800B725C) {
+        if (gMaskLeft[11] & D_800B725C) {
             return -1;
         }
     }
-    if (D_800B6B70 == 2) {
-        if (D_8009B468[12] & D_800B7258[0]) {
+    if (gPadTypes == 2) {
+        if (gMaskLeft[12] & gPadPressedMapped[0]) {
             return -1;
         }
-        if (D_8009B468[13] & D_800B7258[0]) {
+        if (gMaskLeft[13] & gPadPressedMapped[0]) {
             return -1;
         }
-        if (D_8009B468[11] & D_800B725C) {
+        if (gMaskLeft[11] & D_800B725C) {
             return -1;
         }
     }

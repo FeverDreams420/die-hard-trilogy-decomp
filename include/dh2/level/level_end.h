@@ -5,7 +5,7 @@
 
 #include "common.h"
 
-void func_80071EEC(void);
+void setCdVolumeFull(void);
 void func_80071F20(void);
 void func_80071FDC(void);
 void func_80072044(void);

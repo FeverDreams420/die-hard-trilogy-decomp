@@ -34,7 +34,7 @@ About 330 functions in DH2 have a near-identical twin in DH3. They come in block
 Three other things agree with these cuts, and nothing contradicts them:
 
 - **No `$gp` variable is split.** All `$gp` users of each variable are in one of these files.
-- **The small data is in file order.** The variables used by only one of these files form one block per file in `.sdata`, in link order, in both games. After them come the zero-filled ones (from `D_800B69E0` in DH2), again in file order: `engine/cd_audio.c`, then 0x8003DE84. Those would be each file's `.sbss`.
+- **The small data is in file order.** The variables used by only one of these files form one block per file in `.sdata`, in link order, in both games. After them come the zero-filled ones (from `gCdPos` in DH2), again in file order: `engine/cd_audio.c`, then 0x8003DE84. Those would be each file's `.sbss`.
 - **Strings, jump tables and the later tables are in file order too** (`.rodata`, and `.data` from 0x80096F48 in DH2 and 0x8009386C in DH3).
 
 The names describe the contents; the original names are unknown. *Exact* means that the functions on both sides of the start are far apart in the other game. The others can move by a few functions.
@@ -248,7 +248,7 @@ Each file has its own `c`, `.rodata`, `.data` and `.sdata` subsegments in `confi
 | `src/dh3/engine/exe_load.c` | 0x80077DD0 | 0x8008703C | 0x8009DD9C | 0x800B5A94 |
 
 - **Tables** before 0x80096F48 (DH2) and 0x8009386C (DH3) are mixed, so `dh2.c` and `dh3.c` keep all of them, including some that only a later file uses.
-- **Small data** used by several files, and the zero-filled variables at its end, can't be placed by the order alone. The zero-filled ones that a file reaches through `$gp` are `static` in that file (`D_800B69E0` in DH2's `engine/cd_audio.c`), and their bytes come from the last file with small data.
+- **Small data** used by several files, and the zero-filled variables at its end, can't be placed by the order alone. The zero-filled ones that a file reaches through `$gp` are `static` in that file (`gCdPos` in DH2's `engine/cd_audio.c`), and their bytes come from the last file with small data.
 - **The map file's small data** ends before `D_800B621C`, the first item whose users all lie after 0x8002318C. A short string written by 0x80023920 (`D_800B637C`) is in `dh2.c`'s small data, which agrees.
 - **DH2 and DH3 declarations**: a file with functions that other files call has a header in `include/<exe>/`, in the same folder as in `src/<exe>/`. Variables that several files use are in `game.h`, with what `dh2.c` or `dh3.c` shares, and shared types are in `game_types.h`. A function that a file calls before declaring it was called without a prototype in the original, so it stays declared in that file.
 - **DH1 declarations**: each file has a header in `include/dh1/`, in the same folder as in `src/dh1/`, with the functions it defines and the variables it owns that other files use. What only one file uses is declared in that file. PsyQ functions are in `include/psyq/`, by library. The owner of an initialised variable comes from the section layout above; for the uninitialised ones (from 0x800A2E84) nothing in the binary shows it, so it is *provisional*: the file that writes the variable most. A name stays declared in its `.c` files when they declare it differently or call it without a prototype.

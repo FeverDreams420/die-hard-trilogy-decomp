@@ -20,15 +20,15 @@ typedef struct {
     Unk8007608C_Face faces[1];
 } Unk8007608C;
 
-extern u16 D_8009B464;
-extern u16 D_8009B466;
-extern u16 D_8009B468[];
-extern u16 D_8009B46A;
-extern u16 D_8009B46C;
-extern u16 D_8009B46E;
-extern u16 D_8009B470;
-extern u16 D_8009B472;
-extern u16 D_8009B47E;
+extern u16 gMaskUp;
+extern u16 gMaskDown;
+extern u16 gMaskLeft[];
+extern u16 gMaskRight;
+extern u16 gMaskTriangle;
+extern u16 gMaskCircle;
+extern u16 gMaskCross;
+extern u16 gMaskSquare;
+extern u16 gMaskStart;
 extern s32 gFont[];
 extern u8 gLogoMesh[];
 extern Unk8002A35C gZeroVec;
@@ -41,6 +41,6 @@ extern s16 drawText(s32 x, s32 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
 void drawPaddedNumber(short x, short y, unsigned int value, int d, int a, u8 *b, u8 *c, short len);
 extern void drawNumber(s32 x, s32 y, s32 value, s32 a3, s32 a4, u8 *a5, u8 *a6);
 s32 distanceXZ(Unk8002A35C *a, Unk8002A35C *b);
-extern s32 func_80077CE0(s32 *buf, u32 size);
+extern s32 sumWords(s32 *buf, u32 size);
 
 #endif /* DH2_UI_TEXT_H */

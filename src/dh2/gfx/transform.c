@@ -39,7 +39,7 @@ SVECTOR *v;
     if (gTempVec2.vz > 0x3000) {
         return 3;
     }
-    if (gTempVec2.vz < func_80025B40(gTempVec2.vx)) {
+    if (gTempVec2.vz < absInt(gTempVec2.vx)) {
         return 2;
     }
     return 6;
@@ -77,9 +77,9 @@ void func_80024914(SVECTOR *a, SVECTOR *b, SVECTOR *c, SVECTOR *out) {
     }
 }
 
-void func_80024AF8(s32 *src, u32 size) {
+void copyToLoadMem(s32 *src, u32 size) {
     u32 n = (size + 15) >> 4;
-    s32 *dst = D_800B71F0;
+    s32 *dst = gLoadPtr;
 
     while (n-- != 0) {
         *dst++ = *src++;
@@ -87,7 +87,7 @@ void func_80024AF8(s32 *src, u32 size) {
         *dst++ = *src++;
         *dst++ = *src++;
     }
-    D_800B71F0 = (s32 *)func_80024F60((s32)dst);
+    gLoadPtr = (s32 *)align4((s32)dst);
 }
 
 void lookAtAngles(Unk8002A35C *from, Unk8002A35C *to, Unk8002A35C *out) {
@@ -110,20 +110,20 @@ void lookAtAngles32(VECTOR *from, VECTOR *to, SVECTOR *rot) {
     rot->vz = 0;
 }
 
-extern VECTOR D_8009351C[];
+extern VECTOR gViewScale[];
 
-void func_80024C98(MATRIX *m) {
+void scaleViewMatrix(MATRIX *m) {
     s32 k = 0;
 
-    m->m[0][0] = (m->m[0][0] * D_8009351C[k].vx) >> 12;
-    m->m[0][1] = (m->m[0][1] * D_8009351C[k].vx) >> 12;
-    m->m[0][2] = (m->m[0][2] * D_8009351C[k].vx) >> 12;
-    m->m[1][0] = (m->m[1][0] * D_8009351C[k].vy) >> 12;
-    m->m[1][1] = (m->m[1][1] * D_8009351C[k].vy) >> 12;
-    m->m[1][2] = (m->m[1][2] * D_8009351C[k].vy) >> 12;
-    m->m[2][0] = (m->m[2][0] * D_8009351C[k].vz) >> 12;
-    m->m[2][1] = (m->m[2][1] * D_8009351C[k].vz) >> 12;
-    m->m[2][2] = (m->m[2][2] * D_8009351C[k].vz) >> 12;
+    m->m[0][0] = (m->m[0][0] * gViewScale[k].vx) >> 12;
+    m->m[0][1] = (m->m[0][1] * gViewScale[k].vx) >> 12;
+    m->m[0][2] = (m->m[0][2] * gViewScale[k].vx) >> 12;
+    m->m[1][0] = (m->m[1][0] * gViewScale[k].vy) >> 12;
+    m->m[1][1] = (m->m[1][1] * gViewScale[k].vy) >> 12;
+    m->m[1][2] = (m->m[1][2] * gViewScale[k].vy) >> 12;
+    m->m[2][0] = (m->m[2][0] * gViewScale[k].vz) >> 12;
+    m->m[2][1] = (m->m[2][1] * gViewScale[k].vz) >> 12;
+    m->m[2][2] = (m->m[2][2] * gViewScale[k].vz) >> 12;
 }
 
 void scaleMatrixDepth(MATRIX *m, s16 scale) {
@@ -161,7 +161,7 @@ s32 func_80024F08(s32 a, s32 b, s32 t) {
     return a + (t * d >> 12);
 }
 
-s32 func_80024F30(s32 a, s32 b) {
+s32 minInt(s32 a, s32 b) {
     if (b < a) {
         return b;
     }
@@ -172,7 +172,7 @@ s32 func_80024F4C(s32 base, s32 size) {
     return (base + size + 3) & ~3;
 }
 
-s32 func_80024F60(s32 size) {
+s32 align4(s32 size) {
     return (size + 3) & ~3;
 }
 
@@ -196,7 +196,7 @@ void transformPointZYX(SVECTOR *rot, SVECTOR *v, SVECTOR *base, SVECTOR *out) {
     out->vz = base->vz + tmp.vz;
 }
 
-void func_80025098(SVECTOR *rot, SVECTOR *v, VECTOR *base, VECTOR *out) {
+void transformPoint32(SVECTOR *rot, SVECTOR *v, VECTOR *base, VECTOR *out) {
     VECTOR tmp;
 
     rotMatrixXYZ(rot, &gTempMatrix);
@@ -206,7 +206,7 @@ void func_80025098(SVECTOR *rot, SVECTOR *v, VECTOR *base, VECTOR *out) {
     out->vz = base->vz + tmp.vz;
 }
 
-void func_8002512C(SVECTOR *rot, SVECTOR *v, VECTOR *base, VECTOR *out) {
+void transformPointYZX32(SVECTOR *rot, SVECTOR *v, VECTOR *base, VECTOR *out) {
     VECTOR tmp;
 
     rotMatrixYZX(rot, &gTempMatrix);
@@ -231,8 +231,8 @@ extern s16 gAsinTable[];
 s32 angleXZ(Unk8002A35C *a, Unk8002A35C *b) {
     s32 dx = a->x - b->x;
     s32 dz = a->z - b->z;
-    s32 adx = func_80025B40(dx);
-    s32 adz = func_80025B40(dz);
+    s32 adx = absInt(dx);
+    s32 adz = absInt(dz);
     s32 dist;
     s32 s;
     s32 c;
@@ -267,8 +267,8 @@ s32 angleXZ(Unk8002A35C *a, Unk8002A35C *b) {
 s32 angleXZ32(VECTOR *a, VECTOR *b) {
     s32 dx = a->vx - b->vx;
     s32 dz = a->vz - b->vz;
-    s32 adx = func_80025B40(dx);
-    s32 adz = func_80025B40(dz);
+    s32 adx = absInt(dx);
+    s32 adz = absInt(dz);
     s32 dist;
     s32 s;
     s32 c;
@@ -322,10 +322,10 @@ s32 stepTowards(s32 value, s32 target, s32 step) {
     return value - step;
 }
 
-s32 func_800255BC(s32 value, s32 target, s32 step) {
+s32 stepAngleTowards(s32 value, s32 target, s32 step) {
     s32 d = (value - target) << 20 >> 20;
 
-    if (func_80025B40(d) <= (s16)step) {
+    if (absInt(d) <= (s16)step) {
         return target & 0xFFF;
     }
     if (d < 0) {
@@ -342,18 +342,18 @@ s32 distance3D(SVECTOR *a, SVECTOR *b) {
     return SquareRoot0(dx * dx + dy * dy + dz * dz);
 }
 
-s32 func_800256A4(VECTOR *a, VECTOR *b) {
+s32 distance3D32(VECTOR *a, VECTOR *b) {
     s32 dx = (a->vx - b->vx) >> 4;
     s32 dy = (a->vy - b->vy) >> 4;
     s32 dz = (a->vz - b->vz) >> 4;
 
-    if (func_80025B40(dx) <= 0x4000 && func_80025B40(dz) <= 0x4000) {
+    if (absInt(dx) <= 0x4000 && absInt(dz) <= 0x4000) {
         return SquareRoot0(dx * dx + dy * dy + dz * dz) << 4;
     }
     return 0xFFFF;
 }
 
-s32 func_8002576C(SVECTOR *a, SVECTOR *b) {
+s32 distanceXZNear(SVECTOR *a, SVECTOR *b) {
     s32 dx = a->vx - b->vx;
     s32 dz = a->vz - b->vz;
 
@@ -402,7 +402,7 @@ s32 vecLength(SVECTOR *v) {
     return SquareRoot0(v->vx * v->vx + v->vy * v->vy + v->vz * v->vz);
 }
 
-s32 func_800259F8(VECTOR *v) {
+s32 vecLength32(VECTOR *v) {
     return SquareRoot0(v->vx * v->vx + v->vy * v->vy + v->vz * v->vz);
 }
 
@@ -433,7 +433,7 @@ s16 func_80025AC0(s16 cur, s16 target) {
     if (d == 0) {
         return target;
     }
-    if (func_80025B40(d) < 8) {
+    if (absInt(d) < 8) {
         if (d < 0) {
             d = -8;
         } else {
@@ -443,7 +443,7 @@ s16 func_80025AC0(s16 cur, s16 target) {
     return (cur + (d >> 3));
 }
 
-s32 func_80025B40(s32 x) {
+s32 absInt(s32 x) {
     if (x < 0) {
         x = -x;
     }
@@ -473,7 +473,7 @@ s32 func_80025C30(VECTOR *a, VECTOR *b, VECTOR *p) {
     s32 dz = az - p->vz;
     s32 ux = bx - ax;
     s32 dx = ax - p->vx;
-    s32 dist = func_80025B40(dz * ux - dx * (bz - az)) >> 16;
+    s32 dist = absInt(dz * ux - dx * (bz - az)) >> 16;
     s32 vz = az - bz;
     s32 dot = (dz * vz - dx * ux + 0x800) >> 12;
     s32 vx = ax - bx;
@@ -498,9 +498,9 @@ void lerpUv(u8 *a, u8 *b, s16 t, u8 *out) {
     out[1] = lerp12(a[1], b[1], t);
 }
 
-extern u8 D_801F635C[];
+extern u8 gDepthClutTable[];
 
-void func_80025E38(void) {
+void buildDepthClutTable(void) {
     s16 i, j, t;
 
     i = 7;
@@ -515,7 +515,7 @@ void func_80025E38(void) {
             if (t > 7) {
                 t = 7;
             }
-            D_801F635C[i * 256 + j] = t + 0x16;
+            gDepthClutTable[i * 256 + j] = t + 0x16;
         } while (j--);
     } while (i--);
 }
@@ -537,7 +537,7 @@ void tintPalette(unsigned short *src, s16 t, u8 r, u8 g, u8 b, s16 flag);
 void func_80025EC4(void) {
     Unk80025EC4 *d = (Unk80025EC4 *)gCurTask->vals;
     s16 unused[10] = {32, 33, 34, 35, 40, 41, 32, 42, 52};
-    void *rows = getPackEntry(D_800B6BC8, 7);
+    void *rows = getPackEntry(gLevelPack, 7);
     RECT r = D_800B6230;
     s16 *fade = D_800935AC;
     s16 x0 = 0x300;
@@ -550,15 +550,15 @@ void func_80025EC4(void) {
     s16 t;
     unsigned short *data;
 
-    if (D_8009357C[D_800B7430] != 0) {
+    if (D_8009357C[gLoadedLevel] != 0) {
         fade = D_800935BC;
     }
     DrawSync(0);
-    if (d->row < getPackEntrySize(D_800B6BC8, 6) >> 5) {
+    if (d->row < getPackEntrySize(gLevelPack, 6) >> 5) {
         i = 14;
         do {
-            data = (unsigned short *)func_80024F4C((s32)getPackEntry(D_800B6BC8, 6), d->row << 5);
-            if (d->row >= getPackEntrySize(D_800B6BC8, 6) >> 5) {
+            data = (unsigned short *)func_80024F4C((s32)getPackEntry(gLevelPack, 6), d->row << 5);
+            if (d->row >= getPackEntrySize(gLevelPack, 6) >> 5) {
                 return;
             }
             j = 0;
@@ -593,13 +593,13 @@ void func_80025EC4(void) {
         } else {
             py = 0;
         }
-        img = (unsigned long *)func_80024F4C((s32)getPackEntry(D_800B6BC8, 0), d->pages << 15);
+        img = (unsigned long *)func_80024F4C((s32)getPackEntry(gLevelPack, 0), d->pages << 15);
         DrawSync(0);
         LoadTPage(img, 0, 0, px, py, 0x100, 0x100);
         DrawSync(0);
     } else {
-        getPackEntry(D_800B6BC8, 0);
-        if (gCurTask->func == D_800B7350) {
+        getPackEntry(gLevelPack, 0);
+        if (gCurTask->func == gDeadTaskFunc) {
             TRAP();
         } else {
             gCurTask->func = gCurTask->saved;
@@ -607,7 +607,7 @@ void func_80025EC4(void) {
     }
 }
 
-void func_8002625C(void) {
+void initTexInfo(void) {
     Unk8015EB78 *t;
     s16 k;
     u16 i;
@@ -669,7 +669,7 @@ void func_80026464(void) {
     u16 x0 = 0x300;
     s16 y0 = 0x100;
     Unk8015EB78 *t = gTexInfo;
-    u16 *src = getPackEntry(D_800B6BC8, 7);
+    u16 *src = getPackEntry(gLevelPack, 7);
     Unk80026464 *w = gCurTask->vals;
     u16 j;
     u16 m;
@@ -697,8 +697,8 @@ void func_80026464(void) {
         gTexInfo[m].u3 = u + 0x1F;
         gTexInfo[m].v3 = v + 0x1F;
     } while (m--);
-    D_800B7348 = getPackEntrySize(D_800B6BC8, 7) >> 7;
-    getPackEntry(D_800B6BC8, 0);
+    D_800B7348 = getPackEntrySize(gLevelPack, 7) >> 7;
+    getPackEntry(gLevelPack, 0);
     for (i = 0; i < D_800B7348; i++) {
         px = (D_800B7348 - 1 - i) * 0x40 + 0x400;
         if (px >= 0x400) {
@@ -708,7 +708,7 @@ void func_80026464(void) {
             py = 0;
         }
         for (j = 0; j < 0x40; j++) {
-            x = x0 + 0x10 + D_80093594[D_800B7430] * 16;
+            x = x0 + 0x10 + D_80093594[gLoadedLevel] * 16;
             y = y0 + src[k];
             if (y >= 0x200) {
                 d = y0 - 0x200;
@@ -737,7 +737,7 @@ void func_80026464(void) {
     w->unk2 = D_800B7348;
     task = gCurTask;
     task->saved = task->func;
-    if (task->func == D_800B7350) {
+    if (task->func == gDeadTaskFunc) {
         TRAP();
     } else {
         task->func = func_80025EC4;
@@ -853,7 +853,7 @@ void whitenPalette(unsigned short *src) {
 
 extern s32 D_800B6FB4;
 
-void func_80026BB8(void) {
+void texPageViewTask(void) {
     s16 *page = (s16 *)gCurTask->vals;
     POLY_FT4 *p;
     u32 *src;
@@ -862,13 +862,13 @@ void func_80026BB8(void) {
     s16 x;
     s32 k;
 
-    *page = func_80025B40(*page % 12);
+    *page = absInt(*page % 12);
     k = *page << 6;
     idx = k;
     FntPrint("TEXTURE %d\n", *page);
     for (y = 0; y < 8; y++) {
         for (x = 0; x < 8; x++) {
-            p = (POLY_FT4 *)D_800B6B90;
+            p = (POLY_FT4 *)gNextRawFT4;
             p->x0 = p->x2 = x * 24 + 16;
             p->x1 = p->x3 = x * 24 + 41;
             p->y0 = p->y1 = y * 24 + 16;
@@ -878,17 +878,17 @@ void func_80026BB8(void) {
             *(u32 *)&p->u1 = *src++;
             *(u32 *)&p->u2 = *src++;
             *(u32 *)&p->u3 = *src++;
-            D_800B6B90 = (void *)(p + 1);
-            AddPrim(D_800B7018 + 5, p);
+            gNextRawFT4 = (void *)(p + 1);
+            AddPrim(gCurOt + 5, p);
         }
     }
-    if (D_8009B468[1] & *(volatile s32 *)&D_800B725C) {
+    if (gMaskLeft[1] & *(volatile s32 *)&D_800B725C) {
         (*page)++;
     }
-    if (D_8009B468[0] & *(volatile s32 *)&D_800B725C) {
+    if (gMaskLeft[0] & *(volatile s32 *)&D_800B725C) {
         (*page)--;
     }
-    if (!(D_8009B468[4] & *(volatile s32 *)&D_800B6FB4)) {
+    if (!(gMaskLeft[4] & *(volatile s32 *)&D_800B6FB4)) {
         removeCurrentTask();
     }
 }

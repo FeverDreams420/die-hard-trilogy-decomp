@@ -23,7 +23,7 @@ INCLUDE_RODATA("asm/dh2/nonmatchings/engine/exe_load", D_80088B4C);
 
 INCLUDE_RODATA("asm/dh2/nonmatchings/engine/exe_load", D_80088B58);
 
-INCLUDE_DATA("asm/dh2/nonmatchings/engine/exe_load", D_800A1F0C);
+INCLUDE_DATA("asm/dh2/nonmatchings/engine/exe_load", gButtonMaps);
 
 INCLUDE_DATA("asm/dh2/nonmatchings/engine/exe_load", D_800A1FE4);
 
@@ -483,7 +483,7 @@ INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", D_800B69D0);
 
 INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", gGunMaxSamples);
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", D_800B69E0);
+INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", gCdPos);
 
 INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", D_800B69E8);
 
@@ -519,19 +519,19 @@ INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", D_800B6A74);
 
 INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", gPadClearVblank);
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", D_800B6A80);
+INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", gMovieImageSum);
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", D_800B6A88);
+INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", gCopySize);
 
 INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", gGteP);
 
 INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", D_800B6A98);
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", D_800B6AA0);
+INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", gGameMode);
 
 INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", D_800B6AD8);
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", D_800B6AE8);
+INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", gCopySrc);
 
 INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", gLogoState);
 
@@ -545,7 +545,7 @@ INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", gCdFirstLoad);
 
 INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", D_800B6B20);
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", D_800B6B28);
+INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", gRawFT4Start);
 
 INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", D_800B6B30);
 
@@ -561,19 +561,19 @@ INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", D_800B6B60);
 
 INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", D_800B6B68);
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", D_800B6B70);
+INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", gPadTypes);
 
 INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", gCdLoadingFile);
 
 INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", gBodyOt);
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", D_800B6B88);
+INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", gEnemiesKilled);
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", D_800B6B90);
+INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", gNextRawFT4);
 
 INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", D_800B6B98);
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", D_800B6BA8);
+INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", gScreenSum);
 
 INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", gLogoCameraPos);
 
@@ -581,17 +581,17 @@ INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", D_800B6BB4);
 
 INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", D_800B6BC0);
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", D_800B6BC8);
+INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", gLevelPack);
 
 INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", D_800B6BD8);
 
 INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", D_800B6BE0);
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", D_800B6BF0);
+INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", gActorCount);
 
 INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", D_800B6C00);
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", D_800B6C10);
+INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", gLoadProgress);
 
 INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", D_800B6C18);
 
@@ -601,17 +601,17 @@ INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", D_800B6C28);
 
 INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", D_800B6C2C);
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", D_800B6C30);
+INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", gSoundsLoaded);
 
 INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", D_800B6C38);
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", D_800B6C40);
+INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", gPadBuffer0);
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", D_800B6C44);
+INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", gPadBuffer1);
 
 INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", gPendingScore);
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", D_800B6C50);
+INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", gVoiceIndex);
 
 INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", D_800B6C58);
 
@@ -637,7 +637,7 @@ INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", D_800B6CA0);
 
 INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", D_800B6CA8);
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", D_800B6CB0);
+INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", gHealth);
 
 INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", gMovieFramesLeft);
 
@@ -649,14 +649,14 @@ INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", D_800B6CD0);
 
 INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", D_800B6CE0);
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", D_800B6CF0);
+INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", gEditPath);
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", D_800B6CF8);
+INCLUDE_SDATA("asm/dh2/nonmatchings/engine/exe_load", gPadPressedBuf);
 
-extern u16 D_800A1F0C[];
+extern u16 gButtonMaps[];
 
-u16 func_80078988(u16 bits, s16 idx) {
-    u16 *tbl = &D_800A1F0C[idx * 16];
+u16 remapButtons(u16 bits, s16 idx) {
+    u16 *tbl = &gButtonMaps[idx * 16];
     u16 r = 0;
     s16 i;
 
@@ -809,7 +809,7 @@ void runNextExe(s16 next) {
             gNextExeHeader.exec.s_addr = 0x8001D4F0;
             gNextExeHeader.exec.s_size = 0;
             *index = next;
-            func_8007FD1C();
+            EnterCriticalSection();
             Exec(&gNextExeHeader.exec, 0, 0);
             printf(D_80088B58);
         }

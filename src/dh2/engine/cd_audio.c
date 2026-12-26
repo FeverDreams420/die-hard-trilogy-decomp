@@ -15,12 +15,12 @@
 
 long SpuIsTransferCompleted(long flag);
 
-static u8 D_800B69E0[8];
+static u8 gCdPos[8];
 
 void func_8003D858(void) {
-    D_800B73C8 = 3;
+    gDebugStep = 3;
     func_80034A18();
-    D_800B6C10 = 0x19;
+    gLoadProgress = 0x19;
 }
 
 void func_8003D890(s16 n) {
@@ -38,41 +38,41 @@ typedef struct {
 void func_8003D8D4(void) {
     Unk8003D8D4 *p = (Unk8003D8D4 *)gCurTask->vals;
 
-    D_800B73C8 = 1;
+    gDebugStep = 1;
     if (p->unk0 == 0) {
-        func_80066474();
+        initVoices();
         initSound();
-        D_800B6C10 = 15;
+        gLoadProgress = 15;
         setCdVolume(0x3FFF, 0);
-        func_8006704C(0, D_800B71F0);
+        loadSounds(0, gLoadPtr);
         p->unk0 = 1;
     } else if (SpuIsTransferCompleted(0)) {
-        D_800B6C30 = 0xFFFF;
+        gSoundsLoaded = 0xFFFF;
         p->unk0 = 0;
-        D_800B73C8 = 2;
-        if (D_800B6E68) {
-            func_80072B00(D_800B6BC8, D_800B7430 + 0x2D);
+        gDebugStep = 2;
+        if (gJointsReady) {
+            startFileLoad(gLevelPack, gLoadedLevel + 0x2D);
             gLoadDoneFunc = func_8003CF4C;
         } else {
-            func_80072B00(D_8019B140, 0x45);
+            startFileLoad(D_8019B140, 0x45);
             gLoadDoneFunc = func_8003D858;
         }
-        if (gCurTask->func == D_800B7350) {
+        if (gCurTask->func == gDeadTaskFunc) {
             TRAP();
         } else {
             gCurTask->func = loadFileTask;
         }
     } else if (++p->unkC > 60) {
-        D_800B6C30 = 0xFFFF;
+        gSoundsLoaded = 0xFFFF;
         p->unk0 = 0;
-        if (D_800B6E68) {
-            func_80072B00(D_800B6BC8, D_800B7430 + 0x2D);
+        if (gJointsReady) {
+            startFileLoad(gLevelPack, gLoadedLevel + 0x2D);
             gLoadDoneFunc = func_8003CF4C;
         } else {
-            func_80072B00(D_8019B140, 0x45);
+            startFileLoad(D_8019B140, 0x45);
             gLoadDoneFunc = func_8003D858;
         }
-        if (gCurTask->func == D_800B7350) {
+        if (gCurTask->func == gDeadTaskFunc) {
             TRAP();
         } else {
             gCurTask->func = loadFileTask;
@@ -93,37 +93,37 @@ typedef struct {
 void func_8003DAC4(void) {
     Unk8003DAC4 *p = (Unk8003DAC4 *)gCurTask->vals;
 
-    D_800B6C10 = 0;
+    gLoadProgress = 0;
     D_800B73D0 = 0;
-    D_800B63AC = 0;
+    gDebugFont2 = 0;
     gCdFirstLoad = -1;
-    D_800B6BC8 = (void *)func_80024F60((s32)D_800BDB04);
-    D_800B71F0 = (s32 *)func_80024F60((s32)D_800BDF04);
+    gLevelPack = (void *)align4((s32)gLevelMem);
+    gLoadPtr = (s32 *)align4((s32)D_800BDF04);
     func_800336C0();
-    func_80072B00(D_800B71F0, D_800B7430 + 0x3D);
+    startFileLoad(gLoadPtr, gLoadedLevel + 0x3D);
     gLoadDoneFunc = func_8003D8D4;
-    func_80066474();
+    initVoices();
     p->unk0 = 0;
     p->unkC = 0;
-    D_800B6C30 = 0;
-    D_800B73C8 = 0;
-    if (gCurTask->func == D_800B7350) {
+    gSoundsLoaded = 0;
+    gDebugStep = 0;
+    if (gCurTask->func == gDeadTaskFunc) {
         TRAP();
     } else {
         gCurTask->func = loadFileTask;
     }
 }
 
-extern s16 D_800B6420;
-extern s32 D_800B6D80;
+extern s16 gCdPollTimer;
+extern s32 gCdTrackEnd;
 
-void func_8003DBC4(void) {
+void updateCdAudio(void) {
     if (gCdAudioState == 0) {
-        D_800B6420 -= gFrameStep;
-        if (D_800B6420-- < 0) {
-            CdControlB(0x11, 0, D_800B69E0);
-            D_800B6420 = 20;
-            if ((u32)(D_800B69E0[5] * 90 + D_800B69E0[6]) >= D_800B6D80) {
+        gCdPollTimer -= gFrameStep;
+        if (gCdPollTimer-- < 0) {
+            CdControlB(0x11, 0, gCdPos);
+            gCdPollTimer = 20;
+            if ((u32)(gCdPos[5] * 90 + gCdPos[6]) >= gCdTrackEnd) {
                 playCdTrack(gCdTrack - 2);
             }
         }
@@ -136,7 +136,7 @@ s32 playCdTrack(s16 track) {
 
     gCdAudioState = 0;
     gCdTrack = t = track + 2;
-    D_800B6D80 = gCdToc[t + 1][1] + gCdToc[t + 1][0] * 90 - 2;
+    gCdTrackEnd = gCdToc[t + 1][1] + gCdToc[t + 1][0] * 90 - 2;
     CdControlB(2, gCdToc[t], 0);
     CdControlB(0xE, (unsigned char *)5, 0);
     CdControl(3, 0, 0);
@@ -174,7 +174,7 @@ void pauseCdAudio(void) {
 }
 
 void func_8003DE20(void) {
-    playCdTrack(D_800B7430);
+    playCdTrack(gLoadedLevel);
     setCdMixVolume(0x3FF);
 }
 

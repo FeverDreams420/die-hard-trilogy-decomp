@@ -50,7 +50,7 @@ void func_8006B2C4(void) {
     s16 done = -1;
     s16 i;
 
-    if ((u8 *)gNextPrim - D_800B70A8 > 0xD61F) {
+    if ((u8 *)gNextPrim - gPrimStart > 0xD61F) {
         goto kill;
     }
     PushMatrix();
@@ -108,7 +108,7 @@ void func_8006B2C4(void) {
                 p->r0 = turn;
                 p->g0 = turn;
                 p->b0 = turn;
-                AddPrim(D_800B7018 + (gOtz >> 3), p++);
+                AddPrim(gCurOt + (gOtz >> 3), p++);
             }
         }
     } while (i--);
@@ -165,7 +165,7 @@ void func_8006B95C(SVECTOR *pos) {
 
     if (t != NULL) {
         d = (Unk8006B800 *)t->data;
-        func_800658EC(0x3E);
+        playSweepSound(0x3E);
         d->pos.vx = pos->vx;
         d->pos.vy = pos->vy;
         d->pos.vz = pos->vz;

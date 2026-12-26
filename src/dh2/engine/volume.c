@@ -5,7 +5,7 @@
 #include "dh2/engine/system.h"
 #include "dh2/engine/volume.h"
 
-void func_8003D750(void) {
+void restoreVolumes(void) {
     SpuCommonAttr attr;
 
     attr.mvol.left = 0x3FFF;
@@ -16,7 +16,7 @@ void func_8003D750(void) {
     SpuSetCommonAttr(&attr);
 }
 
-void func_8003D7BC(void) {
+void muteSound(void) {
     SpuCommonAttr attr;
 
     attr.mvol.left = 0;
@@ -27,7 +27,7 @@ void func_8003D7BC(void) {
     SpuSetCommonAttr(&attr);
 }
 
-void func_8003D7F4(void) {
+void muteCdAudio(void) {
     SpuCommonAttr attr;
 
     attr.cd.volume.left = 0;
@@ -36,7 +36,7 @@ void func_8003D7F4(void) {
     SpuSetCommonAttr(&attr);
 }
 
-void func_8003D824(void) {
+void restoreMasterVolume(void) {
     SpuCommonAttr attr;
 
     attr.mvol.left = 0x3FFF;

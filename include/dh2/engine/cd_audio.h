@@ -6,7 +6,7 @@
 #include "common.h"
 
 void func_8003DAC4(void);
-void func_8003DBC4(void);
+void updateCdAudio(void);
 s32 playCdTrack(s16 track);
 extern void stopCdAudio(void);
 void resumeCdAudio(void);

@@ -7,7 +7,7 @@
 #include "dh2/vec.h"
 #include "dh2/game_types.h"
 
-void func_8005D608(Unk8005D608 *m);
-void func_8005D82C();
+void shadeFlatMesh(Unk8005D608 *m);
+void drawFlatMeshGradient();
 
 #endif /* DH2_GFX_FLAT_POLY_H */

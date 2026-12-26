@@ -20,13 +20,13 @@ extern char *D_800967C8[];
 void func_8003D2B4(void);
 void func_8003D6D4(void);
 void func_80020560(s32 arg0);
-void func_80020634(void);
+void resetCamera(void);
 
 INCLUDE_SDATA("asm/dh2/nonmatchings/level/level_setup", D_800B645C);
 
 INCLUDE_SDATA("asm/dh2/nonmatchings/level/level_setup", D_800B6460);
 
-s16 func_8003BE74(POLY_FT4 *p) {
+s16 clipQuadFT4(POLY_FT4 *p) {
     s32 d;
     s32 n;
     s32 dx;
@@ -263,34 +263,34 @@ s16 func_8003BE74(POLY_FT4 *p) {
     return 0;
 }
 
-extern s32 *D_800B6DF0;
+extern s32 *gMapData;
 
 void func_8003CC44(void) {
-    D_800B6DF0 = D_800B71F0;
-    D_800B71F0 = (s32 *)((u8 *)D_800B71F0 + func_8007270C(D_800B7430 + 0x35));
-    D_800B63AC = 0;
-    D_800B6C10 = 100;
+    gMapData = gLoadPtr;
+    gLoadPtr = (s32 *)((u8 *)gLoadPtr + func_8007270C(gLoadedLevel + 0x35));
+    gDebugFont2 = 0;
+    gLoadProgress = 100;
     gLoadState = 6;
     DrawSync(0);
     removeCurrentTask();
 }
 
-extern s32 *D_800B6AE8;
-extern s32 D_800B6A88;
+extern s32 *gCopySrc;
+extern s32 gCopySize;
 
 void func_8003D10C(void);
 
 void func_8003CCC0(void) {
-    D_800B71F0 = (s32 *)func_80024F60((s32)D_800B71F0);
-    D_800B6AE8 = getPackEntry(D_800B6BC8, 3);
-    D_800B7288 = 0;
-    D_800B7038 = D_800B71F0;
-    getPackEntrySize(D_800B6BC8, 3);
-    D_800B6A88 = 0x6B80;
-    D_800B71B8 = (Unk800462F0_Mesh *)D_800B7038;
-    D_800B71F0 = (s32 *)func_80024F4C((s32)D_800B71F0, 0x6B80);
+    gLoadPtr = (s32 *)align4((s32)gLoadPtr);
+    gCopySrc = getPackEntry(gLevelPack, 3);
+    gCopyPos = 0;
+    gCopyDest = gLoadPtr;
+    getPackEntrySize(gLevelPack, 3);
+    gCopySize = 0x6B80;
+    gCameraPaths = (Unk800462F0_Mesh *)gCopyDest;
+    gLoadPtr = (s32 *)func_80024F4C((s32)gLoadPtr, 0x6B80);
     gCurTask->saved = gCurTask->func;
-    if (gCurTask->func == D_800B7350) {
+    if (gCurTask->func == gDeadTaskFunc) {
         TRAP();
     } else {
         gCurTask->func = func_8003D10C;
@@ -298,15 +298,15 @@ void func_8003CCC0(void) {
 }
 
 void func_8003CD9C(void) {
-    D_800B71F0 = (s32 *)func_80024F60((s32)D_800B71F0);
-    D_800B6AE8 = getPackEntry(D_800B6BC8, 4);
-    D_800B7288 = 0;
-    D_800B7038 = D_800B71F0;
-    D_800B6A88 = getPackEntrySize(D_800B6BC8, 4) + 0x80;
-    D_800B7100 = (u8 *)D_800B71F0;
-    D_800B71F0 = (s32 *)func_80024F4C((s32)D_800B71F0, D_800B6A88);
+    gLoadPtr = (s32 *)align4((s32)gLoadPtr);
+    gCopySrc = getPackEntry(gLevelPack, 4);
+    gCopyPos = 0;
+    gCopyDest = gLoadPtr;
+    gCopySize = getPackEntrySize(gLevelPack, 4) + 0x80;
+    gRoutes = (u8 *)gLoadPtr;
+    gLoadPtr = (s32 *)func_80024F4C((s32)gLoadPtr, gCopySize);
     gCurTask->saved = gCurTask->func;
-    if (gCurTask->func == D_800B7350) {
+    if (gCurTask->func == gDeadTaskFunc) {
         TRAP();
     } else {
         gCurTask->func = func_8003D10C;
@@ -314,15 +314,15 @@ void func_8003CD9C(void) {
 }
 
 void func_8003CE70(void) {
-    D_800B71F0 = (s32 *)func_80024F60((s32)D_800B71F0);
-    D_800B6AE8 = getPackEntry(D_800B6BC8, 1);
-    D_800B7288 = 0;
-    D_800B7038 = D_800B71F0;
-    D_800B6A88 = getPackEntrySize(D_800B6BC8, 1) + 0x80;
-    D_800B6E70 = (Unk800462F0_Obj *)D_800B71F0;
-    D_800B71F0 = (s32 *)func_80024F4C((s32)D_800B71F0, D_800B6A88);
+    gLoadPtr = (s32 *)align4((s32)gLoadPtr);
+    gCopySrc = getPackEntry(gLevelPack, 1);
+    gCopyPos = 0;
+    gCopyDest = gLoadPtr;
+    gCopySize = getPackEntrySize(gLevelPack, 1) + 0x80;
+    gSpawns = (Unk800462F0_Obj *)gLoadPtr;
+    gLoadPtr = (s32 *)func_80024F4C((s32)gLoadPtr, gCopySize);
     gCurTask->saved = gCurTask->func;
-    if (gCurTask->func == D_800B7350) {
+    if (gCurTask->func == gDeadTaskFunc) {
         TRAP();
     } else {
         gCurTask->func = func_8003D10C;
@@ -337,39 +337,39 @@ extern s32 *D_800B7328;
 void func_8003CF4C(void) {
     s16 *p = (s16 *)gCurTask->vals;
 
-    D_800BD634 = 7;
-    D_800BD632 = 10;
+    gMapDepth = 7;
+    gMapWidth = 10;
     switch (*p) {
     case 0:
-        D_800B73C8 = 4;
-        D_800B6C10 = 30;
+        gDebugStep = 4;
+        gLoadProgress = 30;
         func_80026464();
         break;
     case 1:
-        D_800B73C8 = 5;
-        D_800B6C10 = 40;
+        gDebugStep = 5;
+        gLoadProgress = 40;
         func_8003CCC0();
         break;
     case 2:
-        D_800B73C8 = 6;
+        gDebugStep = 6;
         func_8003CD9C();
         break;
     case 3:
-        D_800B73C8 = 7;
+        gDebugStep = 7;
         func_8003CE70();
         break;
     case 8:
-        D_800B73C8 = 8;
-        D_800B6C10 = 50;
-        func_80020560((s32)getPackEntry(D_800B6BC8, 8));
+        gDebugStep = 8;
+        gLoadProgress = 50;
+        func_80020560((s32)getPackEntry(gLevelPack, 8));
         break;
     case 9:
-        D_800B73C8 = 9;
-        D_800B6C10 = 75;
-        D_800B7328 = D_800B71F0;
-        func_80072B00(D_800B71F0, D_800B7430 + 0x35);
+        gDebugStep = 9;
+        gLoadProgress = 75;
+        D_800B7328 = gLoadPtr;
+        startFileLoad(gLoadPtr, gLoadedLevel + 0x35);
         gLoadDoneFunc = func_8003CC44;
-        if (gCurTask->func == D_800B7350) {
+        if (gCurTask->func == gDeadTaskFunc) {
             TRAP();
         } else {
             gCurTask->func = loadFileTask;
@@ -380,7 +380,7 @@ void func_8003CF4C(void) {
 }
 
 void func_8003D10C(void) {
-    s32 n = D_800B6A88 - D_800B7288;
+    s32 n = gCopySize - gCopyPos;
     u16 count;
 
     if (n < 0x1000) {
@@ -389,11 +389,11 @@ void func_8003D10C(void) {
         count = 0x400;
     }
     while (count--) {
-        *D_800B7038++ = *D_800B6AE8++;
+        *gCopyDest++ = *gCopySrc++;
     }
-    D_800B7288 += 0x1000;
-    if (D_800B7288 >= D_800B6A88) {
-        if (gCurTask->func == D_800B7350) {
+    gCopyPos += 0x1000;
+    if (gCopyPos >= gCopySize) {
+        if (gCurTask->func == gDeadTaskFunc) {
             TRAP();
         } else {
             gCurTask->func = gCurTask->saved;
@@ -406,11 +406,11 @@ extern s16 D_800B7220;
 void func_800326FC(s32 *p);
 
 void func_8003D1F8(s16 arg) {
-    func_8002625C();
+    initTexInfo();
     if (D_800B73D0 == 0) {
         D_800B73D0 = -1;
-        func_800326FC(D_800B6DF0);
-        func_80020634();
+        func_800326FC(gMapData);
+        resetCamera();
     }
     func_80070CFC();
     if (D_801F77E8[0].unk22 != 0) {
@@ -420,7 +420,7 @@ void func_8003D1F8(s16 arg) {
         func_8004A8EC(&D_801F77E8[1]);
     }
     D_800B7220 = arg;
-    func_80066474();
+    initVoices();
     func_800234D8();
 }
 
@@ -444,7 +444,7 @@ void func_8003D2B4(void) {
         scale = 0x800;
     }
     if (gCurTask->args[1] <= 0x20 || (gFrameCount & 8)) {
-        drawText(gScreenWidth / 2, 0x46, func_80078980(D_800967C8[gCurTask->args[0]]), scale, 0x400, c0, c1);
+        drawText(gScreenWidth / 2, 0x46, getText(D_800967C8[gCurTask->args[0]]), scale, 0x400, c0, c1);
     }
     gCurTask->args[1] += gFrameStep;
     if (gCurTask->args[1] > 0x48) {
@@ -466,7 +466,7 @@ void func_8003D570(s32 n) {
     gPendingScore += n;
 }
 
-void func_8003D590(s32 delta) {
+void addScore(s32 delta) {
     delta += gScore;
     if (delta < 0) {
         gScore = 0;

@@ -27,13 +27,13 @@ typedef struct {
 } Unk800881B0;
 
 extern Unk800881B0 D_800881B0;
-extern s16 D_800B63C8;
+extern s16 gEditSpawn;
 extern s16 D_800B63D0;
 extern s16 D_800B6CA0;
-extern s16 D_800B6CF0;
-extern s16 D_800B7118;
-extern u16 D_800B71A8;
-extern SVECTOR *D_800B73B8;
+extern s16 gEditPath;
+extern s16 gEditMenuRow;
+extern u16 gEditLevel;
+extern SVECTOR *gEditPathPoints;
 
 void func_800408FC(s16 colour, s16 idx);
 void func_8005F604();
@@ -83,7 +83,7 @@ void func_8003DE84(void) {
     s16 i;
     s16 j;
 
-    if ((u8 *)D_800B6B90 - D_800B6B28 > 0x15FDF) {
+    if ((u8 *)gNextRawFT4 - gRawFT4Start > 0x15FDF) {
         removeCurrentTask();
         return;
     }
@@ -96,14 +96,14 @@ void func_8003DE84(void) {
     p = d->pieces;
     for (i = 0; i < 20; i++) {
         if (p->v[0].vy != -0x3FDC) {
-            gOtz = RotTransPers4(&p->v[0], &p->v[1], &p->v[2], &p->v[3], &D_800B6B90->xy0, &D_800B6B90->xy1, &D_800B6B90->xy3, &D_800B6B90->xy2, &gGteP, &gGteFlag);
+            gOtz = RotTransPers4(&p->v[0], &p->v[1], &p->v[2], &p->v[3], &gNextRawFT4->xy0, &gNextRawFT4->xy1, &gNextRawFT4->xy3, &gNextRawFT4->xy2, &gGteP, &gGteFlag);
             if ((s16)func_80024664(0x100) == 0) {
                 tex = (u16 *)((u8 *)gTexInfo + d->tex[i]);
-                *(u32 *)&D_800B6B90->uv0 = *(u32 *)tex;
-                *(u32 *)&D_800B6B90->uv1 = *(u32 *)(tex + 18);
-                *(s16 *)&D_800B6B90->uv2 = tex[4];
-                *(s16 *)&D_800B6B90->uv3 = tex[6];
-                AddPrim(D_800B7018 + (gOtz >> 3), D_800B6B90++);
+                *(u32 *)&gNextRawFT4->uv0 = *(u32 *)tex;
+                *(u32 *)&gNextRawFT4->uv1 = *(u32 *)(tex + 18);
+                *(s16 *)&gNextRawFT4->uv2 = tex[4];
+                *(s16 *)&gNextRawFT4->uv3 = tex[6];
+                AddPrim(gCurOt + (gOtz >> 3), gNextRawFT4++);
             }
             gTempPos.vx = p->v[0].vx;
             gTempPos.vy = p->v[0].vy;
@@ -117,7 +117,7 @@ void func_8003DE84(void) {
                 v->vz += d->vel[i].vz * gFrameStep;
                 v->pad -= gFrameStep;
                 if (v->vy < d->unk348) {
-                    v->pad = func_80025B40(v->pad) >> 1;
+                    v->pad = absInt(v->pad) >> 1;
                     v->vy = d->unk348;
                     p->v[0].vy = -0x3FDC;
                 }
@@ -144,8 +144,8 @@ void func_8003E210(SVECTOR *pos, SVECTOR *rot, s16 model, s16 vx, s16 vy, s16 vz
     s16 idx;
     s16 i, k, sp;
 
-    func_80065E44(0x3D, pos);
-    func_80065E44(0x3F, pos);
+    playSoundAtPos(0x3D, pos);
+    playSoundAtPos(0x3F, pos);
     rotMatrixYZX(rot, &gTempMatrix);
     t = createTask(func_8003DE84, 0x10, 0x364);
     if (t == NULL) {
@@ -164,7 +164,7 @@ void func_8003E210(SVECTOR *pos, SVECTOR *rot, s16 model, s16 vx, s16 vy, s16 vz
     d->unk348 = -0x400;
     d->timer = 0;
     d->rot.vz = 0;
-    d->model = (Unk8003E210_Model *)D_801F9A5C[model];
+    d->model = (Unk8003E210_Model *)gModels[model];
     do {
         do {
             idx = randRange(d->model->nfaces);
@@ -191,7 +191,7 @@ void func_8003E210(SVECTOR *pos, SVECTOR *rot, s16 model, s16 vx, s16 vy, s16 vz
     } while (i--);
 }
 
-s32 func_8003E550(SVECTOR *a, u32 t, s32 unused, SVECTOR *pos, SVECTOR *rot) {
+s32 evalPath(SVECTOR *a, u32 t, s32 unused, SVECTOR *pos, SVECTOR *rot) {
     s16 i;
     SVECTOR *p;
     SVECTOR *q;
@@ -243,14 +243,14 @@ void getFaceCenter(Unk8004D4A0 *f, SVECTOR *out) {
     }
 }
 
-void func_8003E8A4(SVECTOR *pos, s16 *sxy) {
+void projectPoint(SVECTOR *pos, s16 *sxy) {
     PushMatrix();
     gRelPos.vx = pos->vx - gCameraPos.vx;
     gRelPos.vy = pos->vy - gCameraPos.vy;
     gRelPos.vz = pos->vz - gCameraPos.vz;
     ApplyMatrix(&gViewMatrix, &gRelPos, &gTempVec);
     SetRotMatrix(&gViewMatrix);
-    func_80085EA0(&gTempMatrix, &gTempVec);
+    TransMatrix(&gTempMatrix, &gTempVec);
     SetTransMatrix(&gTempMatrix);
     gOtz = RotTransPers((SVECTOR *)&gZeroVec, (s32 *)sxy, &gGteP, &gGteFlag);
     PopMatrix();
@@ -273,7 +273,7 @@ void func_8003E9A4(SVECTOR *obj, s16 value) {
     u8 *p;
     s32 v;
 
-    func_8003E8A4(obj, pos);
+    projectPoint(obj, pos);
     p = col.c;
     value = abs(value);
     v = value;
@@ -299,7 +299,7 @@ void func_8003EA90(SVECTOR *obj, s16 value, u8 *col) {
     s16 pos[2];
     s16 v;
 
-    func_8003E8A4(obj, pos);
+    projectPoint(obj, pos);
     v = value < 0 ? -value : value;
     if (pos[0] < 0) {
         pos[0] = 0;
@@ -316,20 +316,20 @@ void func_8003EA90(SVECTOR *obj, s16 value, u8 *col) {
     drawNumber(pos[0], pos[1], v, 1500, 500, col, col);
 }
 
-extern u16 D_800BD62E;
-extern u16 D_800BD630;
+extern u16 gMapOriginX;
+extern u16 gMapOriginZ;
 
-Unk8002B728_Face *func_8003EB60(SVECTOR *p) {
+Unk8002B728_Face *findFloorFace(SVECTOR *p) {
     Unk8002B728_Face *best = NULL;
     s32 min = 0x8000;
-    u16 x = D_800BD62E + (p->vx >> 9);
-    u16 z = D_800BD630 + (p->vz >> 9);
+    u16 x = gMapOriginX + (p->vx >> 9);
+    u16 z = gMapOriginZ + (p->vz >> 9);
     Unk8002B728_Face *f;
     Unk800BD644 *row;
     SVECTOR c;
 
-    if (x < D_800BD632 && z < D_800BD634) {
-        row = D_800BD644 + D_800BD632 * z;
+    if (x < gMapWidth && z < gMapDepth) {
+        row = gMapCells + gMapWidth * z;
         row += x;
         f = (Unk8002B728_Face *)row->unk0;
         if (f != NULL) {
@@ -357,7 +357,7 @@ typedef struct {
 
 extern u8 *D_8016B314;
 extern s32 D_800B7360;
-extern u8 *D_800B7100;
+extern u8 *gRoutes;
 s32 func_8005FBB0(char *name, u8 *dst, s16 slot);
 void closeVblankEvent(void);
 void openVblankEvent(void);
@@ -375,49 +375,49 @@ void func_8003ECAC(char *name) {
     VSync(0);
     func_8005FBB0(name, buf, 0);
     n = D_800B7360 - 0x7C00;
-    p = (u8 *)D_800B71B8;
+    p = (u8 *)gCameraPaths;
     i = n;
     while (i--) {
         if (p[i] != buf[i]) {
             d->unk18 = 2;
-            ClearOTagR(D_8016A2F8[0].ot, 0x400);
-            ClearOTagR(D_8016A2F8[1].ot, 0x400);
+            ClearOTagR(gFrameBuffers[0].ot, 0x400);
+            ClearOTagR(gFrameBuffers[1].ot, 0x400);
             openVblankEvent();
             return;
         }
     }
     buf += n;
-    p = D_800B7100;
+    p = gRoutes;
     i = 0x6000;
     while (i--) {
         if (p[i] != buf[i]) {
             d->unk18 = 2;
-            ClearOTagR(D_8016A2F8[0].ot, 0x400);
-            ClearOTagR(D_8016A2F8[1].ot, 0x400);
+            ClearOTagR(gFrameBuffers[0].ot, 0x400);
+            ClearOTagR(gFrameBuffers[1].ot, 0x400);
             openVblankEvent();
             return;
         }
     }
     buf += 0x6000;
-    p = (u8 *)D_800B6E70;
+    p = (u8 *)gSpawns;
     i = 0x1C00;
     while (i--) {
         if (p[i] != buf[i]) {
             d->unk18 = 2;
-            ClearOTagR(D_8016A2F8[0].ot, 0x400);
-            ClearOTagR(D_8016A2F8[1].ot, 0x400);
+            ClearOTagR(gFrameBuffers[0].ot, 0x400);
+            ClearOTagR(gFrameBuffers[1].ot, 0x400);
             openVblankEvent();
             return;
         }
     }
-    ClearOTagR(D_8016A2F8[0].ot, 0x400);
-    ClearOTagR(D_8016A2F8[1].ot, 0x400);
+    ClearOTagR(gFrameBuffers[0].ot, 0x400);
+    ClearOTagR(gFrameBuffers[1].ot, 0x400);
     d->unk18 = 1;
     openVblankEvent();
 }
 
 void func_8003EE98(char *name) {
-    u8 *buf = D_8016A2F8[0].prim;
+    u8 *buf = gFrameBuffers[0].prim;
     s32 size;
 
     closeVblankEvent();
@@ -425,18 +425,18 @@ void func_8003EE98(char *name) {
     DrawSync(0);
     VSync(0);
     size = 0;
-    memcpy(buf + size, D_800B71B8, 0x6B00);
+    memcpy(buf + size, gCameraPaths, 0x6B00);
     size += 0x6B00;
-    memcpy(buf + size, D_800B7100, 0x6000);
+    memcpy(buf + size, gRoutes, 0x6000);
     size += 0x6000;
-    memcpy(buf + size, D_800B6E70, 0x1C00);
+    memcpy(buf + size, gSpawns, 0x1C00);
     size += 0x1C00;
     func_8005F604(name, buf, size, 0);
     while (size--) {
         buf[size] = 0;
     }
-    ClearOTagR(D_8016A2F8[0].ot, 0x400);
-    ClearOTagR(D_8016A2F8[1].ot, 0x400);
+    ClearOTagR(gFrameBuffers[0].ot, 0x400);
+    ClearOTagR(gFrameBuffers[1].ot, 0x400);
     openVblankEvent();
 }
 
@@ -469,13 +469,13 @@ void func_8003F134(char *name) {
     func_8005FBB0(name, buf, 0);
     n = D_800B7360;
     n -= 0x7C00;
-    memcpy(D_800B71B8, buf, n);
-    *(Unk8003F134_A *)D_800B7100 = *(Unk8003F134_A *)(buf + n);
+    memcpy(gCameraPaths, buf, n);
+    *(Unk8003F134_A *)gRoutes = *(Unk8003F134_A *)(buf + n);
     n += 0x6000;
     src = buf + n;
-    *(Unk8003F134_B *)D_800B6E70 = *(Unk8003F134_B *)src;
-    ClearOTagR(D_8016A2F8[0].ot, 0x400);
-    ClearOTagR(D_8016A2F8[1].ot, 0x400);
+    *(Unk8003F134_B *)gSpawns = *(Unk8003F134_B *)src;
+    ClearOTagR(gFrameBuffers[0].ot, 0x400);
+    ClearOTagR(gFrameBuffers[1].ot, 0x400);
     openVblankEvent();
 }
 #endif
@@ -488,19 +488,19 @@ typedef struct {
 extern Unk8016B318 D_8016B318[];
 
 void func_8003F314(char *name, s16 from, s32 to) {
-    Unk8016B318 *dst = &D_8016B318[(D_800B73C0 + 1) % 2];
+    Unk8016B318 *dst = &D_8016B318[(gFrameIndex + 1) % 2];
     u8 *src;
     s32 size;
 
     DrawSync(0);
-    src = D_800B7100 + from * 0xC0;
+    src = gRoutes + from * 0xC0;
     size = (s16)(to - from + 1) * 0xC0;
     memcpy(dst, src, size);
     func_8005F604(name, dst, size, 0);
 }
 
 void func_8003F408(void *src, s16 first, s16 last) {
-    u8 *buf = D_8016A2F8[(D_800B73C0 + 1) % 2].data;
+    u8 *buf = gFrameBuffers[(gFrameIndex + 1) % 2].data;
     s32 n;
 
     DrawSync(0);
@@ -509,7 +509,7 @@ void func_8003F408(void *src, s16 first, s16 last) {
     if (D_800B72F0 < n * 192) {
         n = D_800B72F0 / 192;
     }
-    memcpy(D_800B7100 + first * 192, buf, n * 192);
+    memcpy(gRoutes + first * 192, buf, n * 192);
 }
 
 void func_8003F528(void *addr, s32 size, char *name) {
@@ -523,9 +523,9 @@ void func_8003F530(s32 n) {
     a[3] = n + '0';
     b[3] = n + '0';
     c[3] = n + '0';
-    func_8003F528(D_800B71B8, 0x6B00, a);
-    func_8003F528(D_800B7100, 0x6000, b);
-    func_8003F528(D_800B6E70, 0x1C00, c);
+    func_8003F528(gCameraPaths, 0x6B00, a);
+    func_8003F528(gRoutes, 0x6000, b);
+    func_8003F528(gSpawns, 0x1C00, c);
 }
 
 void func_8003F624(s32 n) {
@@ -557,7 +557,7 @@ typedef struct {
     s16 unk1C;
 } Unk8003F6D0_Src;
 
-extern s16 D_800B63C6;
+extern s16 gEditMode;
 
 void func_8003F6D0(void) {
     Unk8003F6D0_Src *src = (Unk8003F6D0_Src *)gCurTask->vals;
@@ -565,8 +565,8 @@ void func_8003F6D0(void) {
     SVECTOR *v;
     Unk800462F0_Obj *o;
 
-    if (D_800B63C6 == 1) {
-        v = &D_800B73B8[D_800B63C8];
+    if (gEditMode == 1) {
+        v = &gEditPathPoints[gEditSpawn];
         src->x = v->vx;
         src->y = v->vy;
         src->z = v->vz;
@@ -574,8 +574,8 @@ void func_8003F6D0(void) {
         src->unk1A = v[16].vy;
         src->unk1C = v[16].vz;
     }
-    if (D_800B63C6 == 2) {
-        o = &D_800B6E70[D_800B63C8];
+    if (gEditMode == 2) {
+        o = &gSpawns[gEditSpawn];
         src->x = o->x;
         src->y = o->y;
         src->z = o->z;
@@ -588,7 +588,7 @@ void func_8003F7D4(s32 value, s32 total, s8 r, s8 g, s32 b) {
     TILE *prim = gNextPrim;
     s32 x;
 
-    if ((D_8009B46C & *(volatile s32 *)&D_800B6D60) && ((Unk800462F0_Mesh *)D_800B73B8)->unk100 != 0 && total != 0) {
+    if ((gMaskTriangle & *(volatile s32 *)&gPadHeld) && ((Unk800462F0_Mesh *)gEditPathPoints)->unk100 != 0 && total != 0) {
         x = (value << 8) / total;
         prim->x0 = x + 0x7F;
         prim->y0 = 0x13;
@@ -598,7 +598,7 @@ void func_8003F7D4(s32 value, s32 total, s8 r, s8 g, s32 b) {
         prim->r0 = 0xFF;
         prim->g0 = 0xFF;
         prim->b0 = 0xFF;
-        AddPrim(D_800B7018 + 0x18, prim++);
+        AddPrim(gCurOt + 0x18, prim++);
         prim->x0 = 0x80;
         prim->y0 = 0x14;
         prim->w = 0x100;
@@ -607,7 +607,7 @@ void func_8003F7D4(s32 value, s32 total, s8 r, s8 g, s32 b) {
         prim->r0 = r;
         prim->g0 = g;
         prim->b0 = b;
-        AddPrim(D_800B7018 + 0x17, prim++);
+        AddPrim(gCurOt + 0x17, prim++);
         prim->x0 = x + 0x80;
         prim->y0 = 0x14;
         prim->w = 1;
@@ -616,7 +616,7 @@ void func_8003F7D4(s32 value, s32 total, s8 r, s8 g, s32 b) {
         prim->r0 = 0xFF;
         prim->g0 = 0xFF;
         prim->b0 = 0xFF;
-        AddPrim(D_800B7018 + 0x16, prim++);
+        AddPrim(gCurOt + 0x16, prim++);
         prim->x0 = 0x183;
         prim->y0 = 0xB;
         prim->w = 0x20;
@@ -625,7 +625,7 @@ void func_8003F7D4(s32 value, s32 total, s8 r, s8 g, s32 b) {
         prim->r0 = 0;
         prim->g0 = 0;
         prim->b0 = 0;
-        AddPrim(D_800B7018 + 0x16, prim++);
+        AddPrim(gCurOt + 0x16, prim++);
         gNextPrim = prim;
         drawNumber(400, 0x14, value * 100 / total, 1500, 500, gColorWhite, gColorRed);
     }
@@ -650,12 +650,12 @@ void func_8003FA60(void) {
 
     i = 0x3F;
     do {
-        m = &D_800B71B8[i];
+        m = &gCameraPaths[i];
         for (j = 0; j < 15; j++) {
             if (m->unk108[j] == 0) {
                 break;
             }
-            d = func_8002576C(&m->v[j], &p->unk10);
+            d = distanceXZNear(&m->v[j], &p->unk10);
             if (d < best) {
                 best = d;
                 type = 1;
@@ -666,10 +666,10 @@ void func_8003FA60(void) {
     } while (i--);
     i = 0xFF;
     do {
-        if (D_800B6CF0 == -1 || D_800B6E70[i].unk14 == D_800B6CF0) {
-            o = &D_800B6E70[i];
+        if (gEditPath == -1 || gSpawns[i].unk14 == gEditPath) {
+            o = &gSpawns[i];
             if (o->unk12 == D_800B63D0 && o->unk16 != 0) {
-                d = func_8002576C((SVECTOR *)o, &p->unk10);
+                d = distanceXZNear((SVECTOR *)o, &p->unk10);
                 if (d < best) {
                     best = d;
                     type = 2;
@@ -679,61 +679,61 @@ void func_8003FA60(void) {
         }
     } while (i--);
     if (best != 0x8000) {
-        D_800B63C6 = type;
-        D_800B63C8 = idx;
+        gEditMode = type;
+        gEditSpawn = idx;
         if (type == 1) {
-            D_800B6CF0 = mi;
-            D_800B73B8 = D_800B71B8[mi].v;
+            gEditPath = mi;
+            gEditPathPoints = gCameraPaths[mi].v;
         }
     }
 }
 
-extern s32 D_800B7368;
+extern s32 gEditTime;
 
 void func_8003FC9C(void) {
     s32 step;
     s32 max;
 
-    if (D_8009B46C & gPadPressed[0]) {
+    if (gMaskTriangle & gPadPressed[0]) {
         func_8003FA60();
         func_8003F6D0();
-        if (D_800B63C6 == 2) {
-            D_800B7368 = D_800B6E70[D_800B63C8].unk8;
+        if (gEditMode == 2) {
+            gEditTime = gSpawns[gEditSpawn].unk8;
         }
         D_800B69E8 = -1;
     }
-    if (D_8009B46C & *(volatile s32 *)&D_800B6D60) {
+    if (gMaskTriangle & *(volatile s32 *)&gPadHeld) {
         if (D_800B63D0 != 0) {
             step = 0x1D4C;
             max = 0x3A980;
         } else {
-            step = D_800B71B8[D_800B6CF0].unk100 / 32;
-            max = D_800B71B8[D_800B6CF0].unk100;
+            step = gCameraPaths[gEditPath].unk100 / 32;
+            max = gCameraPaths[gEditPath].unk100;
         }
-        if (D_8009B46A & gPadPressed[0]) {
-            D_800B7368 += step / 4;
+        if (gMaskRight & gPadPressed[0]) {
+            gEditTime += step / 4;
         }
-        if (D_8009B468[0] & gPadPressed[0]) {
-            D_800B7368 -= step / 4;
+        if (gMaskLeft[0] & gPadPressed[0]) {
+            gEditTime -= step / 4;
         }
-        if (D_8009B464 & *(volatile s32 *)&D_800B6D60) {
-            D_800B7368 += step;
+        if (gMaskUp & *(volatile s32 *)&gPadHeld) {
+            gEditTime += step;
         }
-        if (D_8009B466 & *(volatile s32 *)&D_800B6D60) {
-            D_800B7368 -= step;
+        if (gMaskDown & *(volatile s32 *)&gPadHeld) {
+            gEditTime -= step;
         }
-        if (D_800B7368 < 0) {
-            D_800B7368 = 0;
+        if (gEditTime < 0) {
+            gEditTime = 0;
         }
-        if (D_800B7368 >= max) {
-            D_800B7368 = max - 1;
+        if (gEditTime >= max) {
+            gEditTime = max - 1;
         }
-        if (D_800B63C6 == 2) {
-            D_800B6E70[D_800B63C8].unk8 = D_800B7368;
+        if (gEditMode == 2) {
+            gSpawns[gEditSpawn].unk8 = gEditTime;
         }
     } else if (D_800B69E8 != 0) {
         D_800B69E8 = 0;
-        D_800B63C6 = 0;
+        gEditMode = 0;
     }
 }
 
@@ -744,17 +744,17 @@ void func_8003FF64(void) {
     s32 j;
 
     for (i = 0; i < 15; i++) {
-        ((Unk800462F0_Mesh *)D_800B73B8)->unk148[i] = sum;
-        if (((Unk800462F0_Mesh *)D_800B73B8)->unk108[i + 1] == 0) {
-            ((Unk800462F0_Mesh *)D_800B73B8)->unk100 = sum;
+        ((Unk800462F0_Mesh *)gEditPathPoints)->unk148[i] = sum;
+        if (((Unk800462F0_Mesh *)gEditPathPoints)->unk108[i + 1] == 0) {
+            ((Unk800462F0_Mesh *)gEditPathPoints)->unk100 = sum;
             break;
         }
-        sum += distanceXZ(&D_800B73B8[i], &D_800B73B8[i + 1]);
+        sum += distanceXZ(&gEditPathPoints[i], &gEditPathPoints[i + 1]);
     }
     j = 255;
     do {
-        if (D_800B6E70[j].unk14 == D_800B6CF0 && D_800B6E70[j].unk12 == 0 && sum < D_800B6E70[j].unk8) {
-            D_800B6E70[j].unk8 = sum - 1;
+        if (gSpawns[j].unk14 == gEditPath && gSpawns[j].unk12 == 0 && sum < gSpawns[j].unk8) {
+            gSpawns[j].unk8 = sum - 1;
         }
     } while (j--);
 }
@@ -781,7 +781,7 @@ void func_80040054(s16 *pt, s16 angle) {
     p->g1 = 200;
     p->b1 = 100;
     SetLineG2(p);
-    AddPrim(D_800B7018 + 0x11, p);
+    AddPrim(gCurOt + 0x11, p);
     p++;
     p->x0 = pt[0] + gTempPos2.vx;
     p->y0 = pt[1] + gTempPos2.vz;
@@ -794,7 +794,7 @@ void func_80040054(s16 *pt, s16 angle) {
     p->g1 = 200;
     p->b1 = 100;
     SetLineG2(p);
-    AddPrim(D_800B7018 + 0x11, p++);
+    AddPrim(gCurOt + 0x11, p++);
     gNextPrim = p;
 }
 
@@ -822,7 +822,7 @@ void func_80040248(s16 *pt, s16 angle) {
     p->g1 = 255;
     p->b1 = 255;
     SetLineG2(p);
-    AddPrim(D_800B7018 + 0x11, p);
+    AddPrim(gCurOt + 0x11, p);
     p++;
     p->x0 = pt[0] - gTempPos.vz / 2;
     p->y0 = pt[1] - gTempPos.vx / 2;
@@ -835,7 +835,7 @@ void func_80040248(s16 *pt, s16 angle) {
     p->g1 = 200;
     p->b1 = 255;
     SetLineG2(p);
-    AddPrim(D_800B7018 + 0x11, p);
+    AddPrim(gCurOt + 0x11, p);
     p++;
     p->x1 = pt[0] - gTempPos.vx;
     p->y1 = pt[1] + gTempPos.vz;
@@ -848,7 +848,7 @@ void func_80040248(s16 *pt, s16 angle) {
     p->g1 = 255;
     p->b1 = 255;
     SetLineG2(p);
-    AddPrim(D_800B7018 + 0x11, p);
+    AddPrim(gCurOt + 0x11, p);
     p++;
     p->x1 = pt[0] - gTempPos.vx;
     p->y1 = pt[1] + gTempPos.vz;
@@ -861,7 +861,7 @@ void func_80040248(s16 *pt, s16 angle) {
     p->g1 = 255;
     p->b1 = 255;
     SetLineG2(p);
-    AddPrim(D_800B7018 + 0x11, p++);
+    AddPrim(gCurOt + 0x11, p++);
     gNextPrim = p;
 }
 
@@ -881,7 +881,7 @@ void func_800405E4(s16 *pos, u8 c) {
     l->g0 = c;
     l->b0 = c;
     SetLineF2(l);
-    AddPrim(D_800B7018 + 18, l);
+    AddPrim(gCurOt + 18, l);
     l++;
     l->x0 = pos[0] + 4;
     l->y0 = pos[1] - 4;
@@ -891,7 +891,7 @@ void func_800405E4(s16 *pos, u8 c) {
     l->g0 = c;
     l->b0 = c;
     SetLineF2(l);
-    AddPrim(D_800B7018 + 18, l++);
+    AddPrim(gCurOt + 18, l++);
     gNextPrim = l;
 }
 
@@ -907,7 +907,7 @@ void func_80040718(s16 *pos) {
     l->g0 = 100;
     l->b0 = 255;
     SetLineF2(l);
-    AddPrim(D_800B7018 + 18, l);
+    AddPrim(gCurOt + 18, l);
     l++;
     l->x0 = pos[0];
     l->y0 = pos[1] - 5;
@@ -917,20 +917,20 @@ void func_80040718(s16 *pos) {
     l->g0 = 100;
     l->b0 = 255;
     SetLineF2(l);
-    AddPrim(D_800B7018 + 18, l++);
+    AddPrim(gCurOt + 18, l++);
     gNextPrim = l;
 }
 
 void func_80040844(void) {
     s16 i;
 
-    if (D_800B63C6 == 2 || D_800B7118 == 2) {
-        func_800408FC(0, D_800B6CF0);
+    if (gEditMode == 2 || gEditMenuRow == 2) {
+        func_800408FC(0, gEditPath);
         return;
     }
     i = 0x3F;
     do {
-        if (i == D_800B6CF0 && (gFrameCount & 8)) {
+        if (i == gEditPath && (gFrameCount & 8)) {
             func_800408FC(0, i);
         } else {
             func_800408FC((i & 3) + 1, i);
@@ -940,18 +940,18 @@ void func_80040844(void) {
 
 void func_800408FC(s16 colour, s16 idx) {
     s16 sxy[2];
-    Unk800462F0_Mesh *mesh = &D_800B71B8[idx];
+    Unk800462F0_Mesh *mesh = &gCameraPaths[idx];
     Unk800881B0 colours = D_800881B0;
     LINE_G2 *prim = gNextPrim;
     SVECTOR *pos;
     s16 i;
 
     for (i = 0; i < 15; i++) {
-        if (!(idx == D_800B6CF0 && i + 1 == D_800B63C8) && (mesh->unk108[i] == 0 || mesh->unk108[i + 1] == 0)) {
+        if (!(idx == gEditPath && i + 1 == gEditSpawn) && (mesh->unk108[i] == 0 || mesh->unk108[i + 1] == 0)) {
             break;
         }
-        func_8003E8A4(&mesh->v[i], &prim->x0);
-        func_8003E8A4(&mesh->v[i + 1], &prim->x1);
+        projectPoint(&mesh->v[i], &prim->x0);
+        projectPoint(&mesh->v[i + 1], &prim->x1);
         prim->r0 = colours.c[colour].c[0];
         prim->g0 = colours.c[colour].c[1];
         prim->b0 = colours.c[colour].c[2];
@@ -959,13 +959,13 @@ void func_800408FC(s16 colour, s16 idx) {
         prim->g1 = colours.c[colour].c[1] >> 1;
         prim->b1 = colours.c[colour].c[2] >> 1;
         SetLineG2(prim);
-        AddPrim(D_800B7018 + 20, prim++);
+        AddPrim(gCurOt + 20, prim++);
         mesh->unk128[i] = 0;
     }
     gNextPrim = prim;
     pos = &mesh->v[i];
-    func_8003E8A4(pos, sxy);
-    if (D_800B63D0 != 0 && idx == D_800B6CF0) {
+    projectPoint(pos, sxy);
+    if (D_800B63D0 != 0 && idx == gEditPath) {
         func_800405E4(sxy, 0xFF);
         func_80040054(sxy, mesh->unk80[i].vy);
     } else {
@@ -980,7 +980,7 @@ typedef struct {
 } Unk80040BA4_Vals;
 
 void func_8003E9A4();
-s32 func_8003E550(SVECTOR *a, u32 t, s32 unused, SVECTOR *pos, SVECTOR *rot);
+s32 evalPath(SVECTOR *a, u32 t, s32 unused, SVECTOR *pos, SVECTOR *rot);
 void func_80040248();
 
 void func_80040BA4(void) {
@@ -992,24 +992,24 @@ void func_80040BA4(void) {
     p = (Unk80040BA4_Vals *)gCurTask->vals;
     i = 0xFF;
     do {
-        if (D_800B6E70[i].unk16 != 0 && D_800B6CF0 == D_800B6E70[i].unk14 && D_800B63D0 == D_800B6E70[i].unk12) {
-            func_8003E8A4((SVECTOR *)&D_800B6E70[i], sxy);
+        if (gSpawns[i].unk16 != 0 && gEditPath == gSpawns[i].unk14 && D_800B63D0 == gSpawns[i].unk12) {
+            projectPoint((SVECTOR *)&gSpawns[i], sxy);
             func_80040718(sxy);
-            func_8003E9A4(&D_800B6E70[i], 0x100 - i);
+            func_8003E9A4(&gSpawns[i], 0x100 - i);
         }
     } while (i--);
-    if ((D_8009B46C & *(volatile s32 *)&D_800B6D60) && D_800B63D0 == 0) {
-        func_8003E550(D_800B73B8, D_800B7368, 1, &gTempPos, &gTempPos2);
+    if ((gMaskTriangle & *(volatile s32 *)&gPadHeld) && D_800B63D0 == 0) {
+        evalPath(gEditPathPoints, gEditTime, 1, &gTempPos, &gTempPos2);
         p->unk0 = gTempPos.vx;
         p->unk4 = gTempPos.vz;
-        func_8003E8A4(&gTempPos, sxy);
+        projectPoint(&gTempPos, sxy);
         r = gTempPos2.vy;
         func_80040054(sxy, r);
         func_80040248(sxy, r);
     }
 }
 
-s16 func_80040D2C(s32 n) {
+s16 scaleByFrameStep(s32 n) {
     return (u16)gFrameStep * n;
 }
 
@@ -1032,12 +1032,12 @@ void func_80040D54(Unk80040D54 *f, VECTOR *out) {
 extern s16 D_800B7048[];
 
 void func_80040F04(s32 i) {
-    if (D_8009B468[1] & *(volatile s32 *)&D_800B6FEC) {
+    if (gMaskLeft[1] & *(volatile s32 *)&gMenuPressed) {
         if (++D_800B7048[i] == 0x100) {
             D_800B7048[i] = 0;
         }
     }
-    if (D_8009B468[0] & *(volatile s32 *)&D_800B6FEC) {
+    if (gMaskLeft[0] & *(volatile s32 *)&gMenuPressed) {
         if (--D_800B7048[i] == -1) {
             D_800B7048[i] = 0xFF;
         }
@@ -1047,19 +1047,19 @@ void func_80040F04(s32 i) {
 extern s16 D_800B6EC8;
 
 void func_80040FB4(void) {
-    if (D_8009B468[1] & *(volatile s32 *)&D_800B6FEC) {
+    if (gMaskLeft[1] & *(volatile s32 *)&gMenuPressed) {
         if (++D_800B6EC8 == 0x100) {
             D_800B6EC8 = 0;
         }
     }
-    if (D_8009B468[0] & *(volatile s32 *)&D_800B6FEC) {
+    if (gMaskLeft[0] & *(volatile s32 *)&gMenuPressed) {
         if (--D_800B6EC8 == -1) {
             D_800B6EC8 = 0xFF;
         }
     }
 }
 
-void func_80041064(s16 x, s32 y, u8 r, u8 g, u8 b) {
+void drawMenuArrow(s16 x, s32 y, u8 r, u8 g, u8 b) {
     POLY_F3 *p = gNextPrim;
 
     p->y0 = y + 1;
@@ -1072,15 +1072,15 @@ void func_80041064(s16 x, s32 y, u8 r, u8 g, u8 b) {
     p->r0 = r;
     p->g0 = g;
     p->b0 = b;
-    AddPrim(D_800B7018 + 10, p++);
+    AddPrim(gCurOt + 10, p++);
     gNextPrim = p;
 }
 
-void func_80041064(s16, s32, u8, u8, u8);
+void drawMenuArrow(s16, s32, u8, u8, u8);
 
 void func_8004110C(void) {
-    if (D_8009B472 & *(volatile s32 *)&D_800B6D60) {
-        func_80041064(0x12, D_800B7118 * 8 + 0x18, 0xFF, 0, 0);
+    if (gMaskSquare & *(volatile s32 *)&gPadHeld) {
+        drawMenuArrow(0x12, gEditMenuRow * 8 + 0x18, 0xFF, 0, 0);
     }
 }
 
@@ -1096,9 +1096,9 @@ void func_80041168(void) {
     Unk801F7550 *d = (Unk801F7550 *)gTaskPtrs[4]->vals;
 
     FntPrint("FREE\n");
-    FntPrint(D_800881C8, D_800B6CF0);
+    FntPrint(D_800881C8, gEditPath);
     FntPrint(D_800881D4, d->unkC);
-    FntPrint(D_800881E0, D_80094C0C[D_800B71A8]);
+    FntPrint(D_800881E0, D_80094C0C[gEditLevel]);
     FntPrint("CARD \n");
     FntPrint("GROUP\n");
     FntPrint(D_800881EC, D_800B6CA0);
@@ -1112,45 +1112,45 @@ typedef struct {
 void func_80041228(void) {
     Unk80041228 *p = (Unk80041228 *)gTaskPtrs[4]->vals;
 
-    if ((D_8009B464 & gPadPressed[0]) && D_800B7118 != 0) {
-        D_800B7118--;
+    if ((gMaskUp & gPadPressed[0]) && gEditMenuRow != 0) {
+        gEditMenuRow--;
     }
-    if ((D_8009B466 & gPadPressed[0]) && D_800B7118 != 6) {
-        D_800B7118++;
+    if ((gMaskDown & gPadPressed[0]) && gEditMenuRow != 6) {
+        gEditMenuRow++;
     }
-    if (D_8009B46A & gPadPressed[0]) {
-        if (D_800B7118 == 6) {
+    if (gMaskRight & gPadPressed[0]) {
+        if (gEditMenuRow == 6) {
             if (D_800B6CA0 < 0x80) {
                 D_800B6CA0 += 4;
             }
-        } else if (D_800B7118 == 1) {
-            D_800B6CF0 = (D_800B6CF0 + 1) % 64;
-            D_800B73B8 = D_800B71B8[D_800B6CF0].v;
-        } else if (D_800B7118 == 2) {
+        } else if (gEditMenuRow == 1) {
+            gEditPath = (gEditPath + 1) % 64;
+            gEditPathPoints = gCameraPaths[gEditPath].v;
+        } else if (gEditMenuRow == 2) {
             p->unkC = (p->unkC + 1) % 128;
-        } else if (D_800B7118 == 3) {
-            D_800B71A8 = (D_800B71A8 + 1) % 8;
+        } else if (gEditMenuRow == 3) {
+            gEditLevel = (gEditLevel + 1) % 8;
         }
     }
-    if (D_8009B468[0] & gPadPressed[0]) {
-        if (D_800B7118 == 6) {
+    if (gMaskLeft[0] & gPadPressed[0]) {
+        if (gEditMenuRow == 6) {
             if (D_800B6CA0 > 4) {
                 D_800B6CA0 -= 4;
             }
-        } else if (D_800B7118 == 1) {
-            if (--D_800B6CF0 == -1) {
-                D_800B6CF0 = 63;
+        } else if (gEditMenuRow == 1) {
+            if (--gEditPath == -1) {
+                gEditPath = 63;
             }
-            D_800B73B8 = D_800B71B8[D_800B6CF0].v;
-        } else if (D_800B7118 == 2) {
+            gEditPathPoints = gCameraPaths[gEditPath].v;
+        } else if (gEditMenuRow == 2) {
             if (--p->unkC == -1) {
                 p->unkC = 127;
             }
-        } else if (D_800B7118 == 3) {
-            if (D_800B71A8 == 0) {
-                D_800B71A8 = 8;
+        } else if (gEditMenuRow == 3) {
+            if (gEditLevel == 0) {
+                gEditLevel = 8;
             }
-            D_800B71A8--;
+            gEditLevel--;
         }
     }
 }
@@ -1187,9 +1187,9 @@ void func_80041228(void);
 void func_80041558(void) {
     Unk80041558_P *p = (Unk80041558_P *)gCurTask->vals;
     Unk80041558_T *t = (Unk80041558_T *)gTaskPtrs[4]->vals;
-    s32 held = D_8009B472 & *(volatile s32 *)&D_800B6D60;
+    s32 held = gMaskSquare & *(volatile s32 *)&gPadHeld;
 
-    if ((D_8009B46E & gPadPressed[0]) && D_800B63CC == 0) {
+    if ((gMaskCircle & gPadPressed[0]) && D_800B63CC == 0) {
         D_800B63D0 = D_800B63D0 == 0;
         return;
     }
@@ -1200,69 +1200,69 @@ void func_80041558(void) {
         return;
     }
     if (D_800B63CA == 1) {
-        if (D_800B7118 == 6) {
-            D_800B63C6 = 0;
-            D_800B7118 = 0;
+        if (gEditMenuRow == 6) {
+            gEditMode = 0;
+            gEditMenuRow = 0;
             return;
         }
-        if (D_800B7118 == 4) {
+        if (gEditMenuRow == 4) {
             t->unk14 = 1;
             t->unk18 = 0;
             t->unk12 = 0;
             t->unk4 = 5;
-            D_800B63C6 = 0;
-            D_800B7118 = 0;
+            gEditMode = 0;
+            gEditMenuRow = 0;
             return;
         }
-        if (D_800B7118 == 5) {
+        if (gEditMenuRow == 5) {
             t->unk14 = 2;
             t->unk18 = 0;
             t->unk12 = 0;
             t->unk4 = 7;
-            D_800B63C6 = 0;
-            D_800B7118 = 0;
+            gEditMode = 0;
+            gEditMenuRow = 0;
             return;
         }
-        if (D_800B7118 == 3) {
-            D_800B7260 = D_800B71A8;
+        if (gEditMenuRow == 3) {
+            gLevel = gEditLevel;
             gEndReason = 3;
-            D_800B63C6 = 0;
+            gEditMode = 0;
             return;
         }
-        D_800B63C6 = D_800B7118;
-        D_800B63C8 = 0;
-        if (D_800B7118 == 1) {
-            p->unk10 = D_800B73B8[0].vx;
-            p->unk12 = D_800B73B8[0].vy;
-            p->unk14 = D_800B73B8[0].vz;
-            p->unk18 = D_800B73B8[16].vx;
-            p->unk1A = D_800B73B8[16].vy;
-            p->unk1C = D_800B73B8[16].vz;
+        gEditMode = gEditMenuRow;
+        gEditSpawn = 0;
+        if (gEditMenuRow == 1) {
+            p->unk10 = gEditPathPoints[0].vx;
+            p->unk12 = gEditPathPoints[0].vy;
+            p->unk14 = gEditPathPoints[0].vz;
+            p->unk18 = gEditPathPoints[16].vx;
+            p->unk1A = gEditPathPoints[16].vy;
+            p->unk1C = gEditPathPoints[16].vz;
         }
         D_800B63CA = 0;
-        D_800B7118 = 0;
+        gEditMenuRow = 0;
         D_800B63C4 = 0;
         if (D_800B63CC != 0) {
-            D_800B63C6 = 0;
-            D_800B63C8 = 0;
+            gEditMode = 0;
+            gEditSpawn = 0;
             D_800B63CC = 0;
         }
     }
-    if (D_800B63C6 == 0) {
-        FntPrint("X TO GRAB\n[] FOR MENU\nPATH %d\n", D_800B6CF0);
+    if (gEditMode == 0) {
+        FntPrint("X TO GRAB\n[] FOR MENU\nPATH %d\n", gEditPath);
         return;
     }
     if (D_800B63CC != 0) {
-        if (D_800B63C6 == 2) {
+        if (gEditMode == 2) {
             FntPrint("HOLDING PROGRAM %d\n", t->unkC);
-            FntPrint("LINKED TO PATH %d\n", D_800B6E70[D_800B63C8].unk14);
-            D_800B6CF0 = D_800B6E70[D_800B63C8].unk14;
-            D_800B73B8 = D_800B71B8[D_800B6CF0].v;
+            FntPrint("LINKED TO PATH %d\n", gSpawns[gEditSpawn].unk14);
+            gEditPath = gSpawns[gEditSpawn].unk14;
+            gEditPathPoints = gCameraPaths[gEditPath].v;
         }
     } else {
         FntPrint("X TO DROP\n[] TO CUT\n");
-        if (D_800B63C6 == 2) {
-            FntPrint("Program %d,\nPath %d\n", t->unkC, D_800B6CF0);
+        if (gEditMode == 2) {
+            FntPrint("Program %d,\nPath %d\n", t->unkC, gEditPath);
         }
     }
 }
@@ -1290,20 +1290,20 @@ void func_800418C4(void) {
     s16 t;
 
     do {
-        if (D_800B6E70[i].unk16 == 0) {
-            D_800B6E70[i].x = o->x;
-            D_800B6E70[i].y = o->y;
-            D_800B6E70[i].z = o->z;
-            func_8003EB60(&D_800B6E70[i]);
-            D_800B6E70[i].unk1A = o->unk1A;
+        if (gSpawns[i].unk16 == 0) {
+            gSpawns[i].x = o->x;
+            gSpawns[i].y = o->y;
+            gSpawns[i].z = o->z;
+            findFloorFace(&gSpawns[i]);
+            gSpawns[i].unk1A = o->unk1A;
             t = c->unkC;
-            D_800B6E70[i].unk16 = -1;
-            D_800B6E70[i].unk12 = D_800B63D0;
-            D_800B6E70[i].unk14 = D_800B6CF0;
-            D_800B6E70[i].unk8 = 0;
-            D_800B6E70[i].unkC = 10;
-            D_800B6E70[i].unk18 = 0;
-            D_800B6E70[i].unk10 = t;
+            gSpawns[i].unk16 = -1;
+            gSpawns[i].unk12 = D_800B63D0;
+            gSpawns[i].unk14 = gEditPath;
+            gSpawns[i].unk8 = 0;
+            gSpawns[i].unkC = 10;
+            gSpawns[i].unk18 = 0;
+            gSpawns[i].unk10 = t;
             return;
         }
     } while (i--);
@@ -1357,10 +1357,10 @@ void func_800419C0(void) {
     gRelPos.vz = dz;
     ApplyMatrix(&gViewMatrix, &gRelPos, &gTempVec);
     SetRotMatrix(&gViewMatrix);
-    func_80085EA0(&gViewMatrix, &gTempVec);
+    TransMatrix(&gViewMatrix, &gTempVec);
     SetTransMatrix(&gViewMatrix);
     RotTransPers((SVECTOR *)&gZeroVec, (s32 *)&xy, &gGteP, &gGteFlag);
-    prim = (POLY_FT4 *)D_800B6B90;
+    prim = (POLY_FT4 *)gNextRawFT4;
     prim->x0 = xy.vx - 4;
     prim->x1 = xy.vx + 4;
     prim->x2 = xy.vx - 4;
@@ -1373,7 +1373,7 @@ void func_800419C0(void) {
     *(u32 *)&prim->u1 = ((Unk800419C0_Tex *)gTexInfo)[1].uv1c;
     *(u16 *)&prim->u2 = ((Unk800419C0_Tex *)gTexInfo)[1].uv2;
     *(u16 *)&prim->u3 = ((Unk800419C0_Tex *)gTexInfo)[1].uv3;
-    AddPrim(D_800B7018 + 20, D_800B6B90++);
+    AddPrim(gCurOt + 20, gNextRawFT4++);
     func_80040248(&xy, d->unk1A);
     PopMatrix();
     if (d->unk26 == 0) {
@@ -1399,7 +1399,7 @@ void func_800419C0(void) {
             gRelPos.vz = d->tz - p.vz;
             ApplyMatrix(&gViewMatrix, &gRelPos, &gTempVec);
             SetRotMatrix(&gViewMatrix);
-            func_80085EA0(&gViewMatrix, &gTempVec);
+            TransMatrix(&gViewMatrix, &gTempVec);
             SetTransMatrix(&gViewMatrix);
             RotTransPers((SVECTOR *)&gZeroVec, (s32 *)&xy, &gGteP, &gGteFlag);
             if (xy.vy < 0x50) {
@@ -1454,15 +1454,15 @@ extern SVECTOR D_800B64C0;
 extern SVECTOR D_800B64C8;
 extern char D_80088270[];
 extern char D_8008827C[];
-extern u16 D_8009B46E;
-extern u16 D_8009B472;
-extern u16 D_8009B474;
-extern u16 D_8009B476;
-extern u16 D_8009B478;
-extern u16 D_8009B47A;
+extern u16 gMaskCircle;
+extern u16 gMaskSquare;
+extern u16 gMaskR1;
+extern u16 gMaskR2;
+extern u16 gMaskL1;
+extern u16 gMaskL2;
 void func_800462F0(s32 dx, s32 dy, s32 dz);
 void func_80046394(void);
-s16 func_80040D2C(s32 n);
+s16 scaleByFrameStep(s32 n);
 
 void func_80041DD8(void) {
     Unk80041DD8 *p = (Unk80041DD8 *)gCurTask->vals;
@@ -1472,105 +1472,105 @@ void func_80041DD8(void) {
     SVECTOR c = D_800B64C0;
     SVECTOR d = D_800B64C8;
 
-    if (D_8009B472 & *(volatile s32 *)&D_800B6D60) {
+    if (gMaskSquare & *(volatile s32 *)&gPadHeld) {
         return;
     }
-    if (D_8009B46E & *(volatile s32 *)&D_800B6D60) {
+    if (gMaskCircle & *(volatile s32 *)&gPadHeld) {
         return;
     }
-    if (D_8009B46C & *(volatile s32 *)&D_800B6D60) {
+    if (gMaskTriangle & *(volatile s32 *)&gPadHeld) {
         return;
     }
     if (hud->unk14 != 0) {
         return;
     }
     if (p->unk26 == 0) {
-        if ((D_8009B470 & D_800B6D64) && (D_8009B470 & *(volatile s32 *)&D_800B6D60)) {
+        if ((gMaskCross & gPad2Held) && (gMaskCross & *(volatile s32 *)&gPadHeld)) {
             if (gFrameCount & 8) {
                 drawText(0x100, 0x78, D_80088270, 2000, 800, gColorRed, gColorRed);
             }
-            if (D_8009B464 & gPadPressed[0]) {
+            if (gMaskUp & gPadPressed[0]) {
                 func_800462F0(0, 0, D_800B6CA0);
                 p->pos.vz += D_800B6CA0;
             }
-            if (D_8009B466 & gPadPressed[0]) {
+            if (gMaskDown & gPadPressed[0]) {
                 func_800462F0(0, 0, -D_800B6CA0);
                 p->pos.vz -= D_800B6CA0;
             }
-            if (D_8009B46A & gPadPressed[0]) {
+            if (gMaskRight & gPadPressed[0]) {
                 func_800462F0(-D_800B6CA0, 0, 0);
                 p->pos.vx -= D_800B6CA0;
             }
-            if (D_8009B468[0] & gPadPressed[0]) {
+            if (gMaskLeft[0] & gPadPressed[0]) {
                 func_800462F0(D_800B6CA0, 0, 0);
                 p->pos.vx += D_800B6CA0;
             }
         } else {
-            if (D_8009B464 & *(volatile s32 *)&D_800B6D60) {
-                p->pos.vz += func_80040D2C(D_800B6CA0);
+            if (gMaskUp & *(volatile s32 *)&gPadHeld) {
+                p->pos.vz += scaleByFrameStep(D_800B6CA0);
             }
-            if (D_8009B466 & *(volatile s32 *)&D_800B6D60) {
-                p->pos.vz -= func_80040D2C(D_800B6CA0);
+            if (gMaskDown & *(volatile s32 *)&gPadHeld) {
+                p->pos.vz -= scaleByFrameStep(D_800B6CA0);
             }
-            if (D_8009B46A & *(volatile s32 *)&D_800B6D60) {
-                p->pos.vx -= func_80040D2C(D_800B6CA0);
+            if (gMaskRight & *(volatile s32 *)&gPadHeld) {
+                p->pos.vx -= scaleByFrameStep(D_800B6CA0);
             }
-            if (D_8009B468[0] & *(volatile s32 *)&D_800B6D60) {
-                p->pos.vx += func_80040D2C(D_800B6CA0);
+            if (gMaskLeft[0] & *(volatile s32 *)&gPadHeld) {
+                p->pos.vx += scaleByFrameStep(D_800B6CA0);
             }
         }
     } else {
-        if ((D_8009B470 & D_800B6D64) && (D_8009B470 & *(volatile s32 *)&D_800B6D60)) {
+        if ((gMaskCross & gPad2Held) && (gMaskCross & *(volatile s32 *)&gPadHeld)) {
             if (gFrameCount & 8) {
                 drawText(0x100, 0x78, D_8008827C, 2000, 800, gColorRed, gColorRed);
             }
-            if (D_8009B46A & gPadPressed[0]) {
+            if (gMaskRight & gPadPressed[0]) {
                 func_80046394();
             }
-            if (D_8009B464 & gPadPressed[0]) {
+            if (gMaskUp & gPadPressed[0]) {
                 func_800462F0(0, D_800B6CA0, 0);
                 p->pos.vy += D_800B6CA0;
             }
-            if (D_8009B466 & gPadPressed[0]) {
+            if (gMaskDown & gPadPressed[0]) {
                 func_800462F0(0, -D_800B6CA0, 0);
                 p->pos.vy -= D_800B6CA0;
             }
-        } else if (D_800B63C6 != 0) {
-            if (D_8009B464 & *(volatile s32 *)&D_800B6D60) {
+        } else if (gEditMode != 0) {
+            if (gMaskUp & *(volatile s32 *)&gPadHeld) {
                 p->pos.vy += D_800B6CA0;
             }
-            if (D_8009B466 & *(volatile s32 *)&D_800B6D60) {
+            if (gMaskDown & *(volatile s32 *)&gPadHeld) {
                 p->pos.vy -= D_800B6CA0;
             }
-            if (D_8009B46C & *(volatile s32 *)&D_800B6D60) {
-                func_8003EB60(&p->pos);
+            if (gMaskTriangle & *(volatile s32 *)&gPadHeld) {
+                findFloorFace(&p->pos);
             }
         } else {
-            if (D_8009B464 & *(volatile s32 *)&D_800B6D60) {
+            if (gMaskUp & *(volatile s32 *)&gPadHeld) {
                 transformPointZYX(&gCameraRot, &a, &p->pos, &p->pos);
             }
-            if (D_8009B466 & *(volatile s32 *)&D_800B6D60) {
+            if (gMaskDown & *(volatile s32 *)&gPadHeld) {
                 transformPointZYX(&gCameraRot, &b, &p->pos, &p->pos);
             }
-            if (D_8009B46A & *(volatile s32 *)&D_800B6D60) {
+            if (gMaskRight & *(volatile s32 *)&gPadHeld) {
                 transformPointZYX(&gCameraRot, &d, &p->pos, &p->pos);
             }
-            if (D_8009B468[0] & *(volatile s32 *)&D_800B6D60) {
+            if (gMaskLeft[0] & *(volatile s32 *)&gPadHeld) {
                 transformPointZYX(&gCameraRot, &c, &p->pos, &p->pos);
             }
         }
     }
-    if (D_8009B47A & *(volatile s32 *)&D_800B6D60) {
-        p->rot.vy += func_80040D2C(32);
+    if (gMaskL2 & *(volatile s32 *)&gPadHeld) {
+        p->rot.vy += scaleByFrameStep(32);
     }
-    if (D_8009B476 & *(volatile s32 *)&D_800B6D60) {
-        p->rot.vy -= func_80040D2C(32);
+    if (gMaskR2 & *(volatile s32 *)&gPadHeld) {
+        p->rot.vy -= scaleByFrameStep(32);
     }
-    if (D_8009B478 & *(volatile s32 *)&D_800B6D60) {
-        p->rot.vx += func_80040D2C(16);
+    if (gMaskL1 & *(volatile s32 *)&gPadHeld) {
+        p->rot.vx += scaleByFrameStep(16);
     }
-    if (D_8009B474 & *(volatile s32 *)&D_800B6D60) {
-        p->rot.vx -= func_80040D2C(16);
+    if (gMaskR1 & *(volatile s32 *)&gPadHeld) {
+        p->rot.vx -= scaleByFrameStep(16);
     }
 }
 
@@ -1588,8 +1588,8 @@ void func_80042548(void) {
     SVECTOR *v;
     Unk800462F0_Obj *o;
 
-    if (D_800B63C6 == 1) {
-        v = &D_800B73B8[D_800B63C8];
+    if (gEditMode == 1) {
+        v = &gEditPathPoints[gEditSpawn];
         v->vx = src->x;
         v->vy = src->y;
         v->vz = src->z;
@@ -1597,8 +1597,8 @@ void func_80042548(void) {
         v[16].vy = src->unk1A;
         v[16].vz = src->unk1C;
     }
-    if (D_800B63C6 == 2 && D_800B63CC != 0) {
-        o = &D_800B6E70[D_800B63C8];
+    if (gEditMode == 2 && D_800B63CC != 0) {
+        o = &gSpawns[gEditSpawn];
         o->x = src->x;
         o->y = src->y;
         o->z = src->z;
@@ -1616,15 +1616,15 @@ void func_8004265C(void) {
         D_800B6CE0 = 0;
         gOptions->unk0 = 1;
         removeTasksByFlags(0x12);
-        func_80066474();
+        initVoices();
         p->unk14 = 0;
-        D_800B63C6 = 0;
+        gEditMode = 0;
         D_800B63CA = 0;
         D_800B63D0 = 0;
         D_800B6EC8 = 0;
-        D_800B7118 = 0;
-        D_800B6AA0 = 1;
-        if (gCurTask->func == D_800B7350) {
+        gEditMenuRow = 0;
+        gGameMode = 1;
+        if (gCurTask->func == gDeadTaskFunc) {
             TRAP();
         } else {
             gCurTask->func = func_80042AD8;
@@ -1632,8 +1632,8 @@ void func_8004265C(void) {
     }
 }
 
-extern u16 D_8009B474;
-extern u16 D_8009B478;
+extern u16 gMaskR1;
+extern u16 gMaskL1;
 
 extern void func_8003F624(s32 n);
 
@@ -1641,26 +1641,26 @@ void func_80042728(void) {
     u16 *key;
 
     if (((Unk801F7550 *)gTaskPtrs[4]->vals)->unk0 == 0) {
-        if (*(volatile s32 *)&D_800B6FEC & *(key = &D_8009B474)) {
+        if (*(volatile s32 *)&gMenuPressed & *(key = &gMaskR1)) {
             D_800B69F0 = 0;
         }
-        if (*key & *(volatile s32 *)&D_800B6D64) {
+        if (*key & *(volatile s32 *)&gPad2Held) {
             FntPrint("X TO SAVE %d\n", D_800B69F0);
-            if (D_8009B470 & *(volatile s32 *)&D_800B6D64) {
+            if (gMaskCross & *(volatile s32 *)&gPad2Held) {
                 func_8003F530(D_800B69F0);
             }
         }
-        if (D_8009B478 & *(volatile s32 *)&D_800B6D64) {
+        if (gMaskL1 & *(volatile s32 *)&gPad2Held) {
             FntPrint("A TO LOAD %d\n", D_800B69F0);
-            if (D_8009B46C & *(volatile s32 *)&D_800B6D64) {
+            if (gMaskTriangle & *(volatile s32 *)&gPad2Held) {
                 func_8003F624(D_800B69F0);
             }
         }
-        if (D_8009B46A & *(volatile s32 *)&D_800B6FEC) {
+        if (gMaskRight & *(volatile s32 *)&gMenuPressed) {
             D_800B69F0 = (D_800B69F0 + 1) % 9;
         }
-        if (D_8009B468[0] & *(volatile s32 *)&D_800B6FEC) {
-            D_800B69F0 = func_80025B40(D_800B69F0 - 1) % 9;
+        if (gMaskLeft[0] & *(volatile s32 *)&gMenuPressed) {
+            D_800B69F0 = absInt(D_800B69F0 - 1) % 9;
         }
     }
 }
@@ -1672,7 +1672,7 @@ s16 n;
     Unk800462F0_Mesh *m;
     s16 k;
 
-    m = &D_800B71B8[idx];
+    m = &gCameraPaths[idx];
     if (n == 0) {
         k = 15;
         do {
@@ -1688,8 +1688,8 @@ s16 n;
         } while (k--);
         k = 255;
         do {
-            if (D_800B6E70[k].unk14 == idx) {
-                D_800B6E70[k].unk16 = 0;
+            if (gSpawns[k].unk14 == idx) {
+                gSpawns[k].unk16 = 0;
             }
         } while (k--);
         m->unk1A8 = 0;
@@ -1717,19 +1717,19 @@ s16 n;
     m->unk128[k] = 0;
 }
 
-extern s32 D_800B63B0;
+extern s32 gDebugFont;
 extern s32 D_800B6B68;
 extern s16 D_800B6EA0;
 extern s16 D_800B63CC;
 extern s32 gScore;
 extern s32 gPendingScore;
-extern u16 D_8009B46E;
-extern u16 D_8009B472;
-extern u16 D_8009B476;
-extern u16 D_8009B47A;
-extern u16 D_8009B47C;
-extern u16 D_8009B47E;
-extern u16 D_8009B480;
+extern u16 gMaskCircle;
+extern u16 gMaskSquare;
+extern u16 gMaskR2;
+extern u16 gMaskL2;
+extern u16 gMaskSelect;
+extern u16 gMaskStart;
+extern u16 gMaskMouseLeft;
 void func_800462B4(void);
 void func_8001F744(void);
 void func_800419C0(void);
@@ -1753,43 +1753,43 @@ void func_80042AD8(void) {
     s16 *hud = (s16 *)gTaskPtrs[4]->vals;
     s16 start;
 
-    if (D_8009B47C & gPadPressed[0]) {
+    if (gMaskSelect & gPadPressed[0]) {
         p->unk26 = p->unk26 == 0;
     }
-    if (D_800B63AC == 0) {
+    if (gDebugFont2 == 0) {
         ResetGraph(1);
         FntLoad(0, 0x100);
         FntOpen(0x18, 0x18, 0x64, 0x40, 1, 200);
-        D_800B63AC = FntOpen(0x14, 0x78, 0x64, 0x58, 1, 0xA0);
-        D_800B63B0 = FntOpen(gScreenWidth - 0x140, 0x78, 0xF0, 0x58, 1, 0xA0);
+        gDebugFont2 = FntOpen(0x14, 0x78, 0x64, 0x58, 1, 0xA0);
+        gDebugFont = FntOpen(gScreenWidth - 0x140, 0x78, 0xF0, 0x58, 1, 0xA0);
     }
     FntFlush(D_800B6B68);
-    if ((D_8009B472 & *(volatile s32 *)&D_800B6D60) && (D_8009B46E & *(volatile s32 *)&D_800B6D60) && (D_8009B472 & D_800B6D64) && (D_8009B46E & D_800B6FEC)) {
+    if ((gMaskSquare & *(volatile s32 *)&gPadHeld) && (gMaskCircle & *(volatile s32 *)&gPadHeld) && (gMaskSquare & gPad2Held) && (gMaskCircle & gMenuPressed)) {
         func_800462B4();
     }
     if (*hud == 0) {
-        if (D_8009B476 & *(volatile s32 *)&D_800B6D64) {
+        if (gMaskR2 & *(volatile s32 *)&gPad2Held) {
             p->unk0.vy += 0x40;
         }
-        if (D_8009B47A & *(volatile s32 *)&D_800B6D64) {
+        if (gMaskL2 & *(volatile s32 *)&gPad2Held) {
             p->unk0.vy -= 0x40;
         }
     }
     if (*hud != 0) {
-        if (!(*(volatile s32 *)&D_800B6D64 & 0xF0F0)) {
+        if (!(*(volatile s32 *)&gPad2Held & 0xF0F0)) {
             p->unk22 = 5;
         } else if (p->unk22-- < 0) {
             p->unk22 = 0;
-            *(volatile s32 *)&D_800B6D64 = 0;
+            *(volatile s32 *)&gPad2Held = 0;
         }
     }
     func_80042728();
     if (D_800B63D0 != 0) {
-        func_8003F7D4(D_800B7368, 240000, 0, 0, 0xA0);
+        func_8003F7D4(gEditTime, 240000, 0, 0, 0xA0);
     } else {
-        func_8003F7D4(D_800B7368, ((Unk800462F0_Mesh *)D_800B73B8)->unk100, 0, 0xA0, 0);
+        func_8003F7D4(gEditTime, ((Unk800462F0_Mesh *)gEditPathPoints)->unk100, 0, 0xA0, 0);
     }
-    if (D_800B63C6 == 1) {
+    if (gEditMode == 1) {
         func_8003FF64();
     }
     if (p->unk26 != 0) {
@@ -1806,74 +1806,74 @@ void func_80042AD8(void) {
         func_8004110C();
     }
     func_8003FC9C();
-    if ((D_8009B46E & gPadPressed[0]) && (D_8009B470 & *(volatile s32 *)&D_800B6D60) && D_800B63CC != 0) {
-        if (D_800B63C6 == 2) {
+    if ((gMaskCircle & gPadPressed[0]) && (gMaskCross & *(volatile s32 *)&gPadHeld) && D_800B63CC != 0) {
+        if (gEditMode == 2) {
             D_800B63CC = 0;
-            D_800B63C6 = 0;
-            D_800B6E70[D_800B63C8].unk16 = 0;
+            gEditMode = 0;
+            gSpawns[gEditSpawn].unk16 = 0;
         }
-        if (D_800B63C6 == 1) {
-            func_80042908(D_800B6CF0, D_800B63C8);
+        if (gEditMode == 1) {
+            func_80042908(gEditPath, gEditSpawn);
             D_800B63CC = 0;
-            D_800B63C6 = 0;
-            D_800B63C8 = 0;
+            gEditMode = 0;
+            gEditSpawn = 0;
         }
     }
-    if (D_8009B470 & gPadPressed[0]) {
-        if (D_800B63C6 == 0) {
+    if (gMaskCross & gPadPressed[0]) {
+        if (gEditMode == 0) {
             func_8003FA60();
             func_8003F6D0();
             D_800B63CC = -1;
-        } else if (D_800B63C6 == 1) {
-            if (D_800B63C8 < 15) {
-                ((Unk800462F0_Mesh *)D_800B73B8)->unk108[D_800B63C8] = 1;
-                D_800B63C8++;
-                if (((Unk800462F0_Mesh *)D_800B73B8)->unk108[D_800B63C8] != 0) {
-                    p->pos.vx = D_800B73B8[D_800B63C8].vx;
-                    p->pos.vy = D_800B73B8[D_800B63C8].vy;
-                    p->pos.vz = D_800B73B8[D_800B63C8].vz;
-                    p->rot.vx = D_800B73B8[D_800B63C8 + 16].vx;
-                    p->rot.vy = D_800B73B8[D_800B63C8 + 16].vy;
-                    p->rot.vz = D_800B73B8[D_800B63C8 + 16].vz;
+        } else if (gEditMode == 1) {
+            if (gEditSpawn < 15) {
+                ((Unk800462F0_Mesh *)gEditPathPoints)->unk108[gEditSpawn] = 1;
+                gEditSpawn++;
+                if (((Unk800462F0_Mesh *)gEditPathPoints)->unk108[gEditSpawn] != 0) {
+                    p->pos.vx = gEditPathPoints[gEditSpawn].vx;
+                    p->pos.vy = gEditPathPoints[gEditSpawn].vy;
+                    p->pos.vz = gEditPathPoints[gEditSpawn].vz;
+                    p->rot.vx = gEditPathPoints[gEditSpawn + 16].vx;
+                    p->rot.vy = gEditPathPoints[gEditSpawn + 16].vy;
+                    p->rot.vz = gEditPathPoints[gEditSpawn + 16].vz;
                 } else {
-                    func_8003EB60(&p->pos);
-                    D_800B73B8[D_800B63C8].vx = p->pos.vx;
-                    D_800B73B8[D_800B63C8].vy = p->pos.vy;
-                    D_800B73B8[D_800B63C8].vz = p->pos.vz;
-                    D_800B73B8[D_800B63C8 + 16].vx = p->rot.vx;
-                    D_800B73B8[D_800B63C8 + 16].vy = p->rot.vy;
-                    D_800B73B8[D_800B63C8 + 16].vz = p->rot.vz;
+                    findFloorFace(&p->pos);
+                    gEditPathPoints[gEditSpawn].vx = p->pos.vx;
+                    gEditPathPoints[gEditSpawn].vy = p->pos.vy;
+                    gEditPathPoints[gEditSpawn].vz = p->pos.vz;
+                    gEditPathPoints[gEditSpawn + 16].vx = p->rot.vx;
+                    gEditPathPoints[gEditSpawn + 16].vy = p->rot.vy;
+                    gEditPathPoints[gEditSpawn + 16].vz = p->rot.vz;
                 }
             }
-        } else if (D_800B63C6 == 2) {
+        } else if (gEditMode == 2) {
             func_800418C4();
         }
     }
-    if (!(D_8009B470 & *(volatile s32 *)&D_800B6D60) && D_800B63CC != 0) {
+    if (!(gMaskCross & *(volatile s32 *)&gPadHeld) && D_800B63CC != 0) {
         D_800B63CC = 0;
-        D_800B63C6 = 0;
-        D_800B63C8 = 0;
+        gEditMode = 0;
+        gEditSpawn = 0;
     }
     func_80041DD8();
     func_80042548();
-    if (D_800B6B70 == 2) {
-        start = D_8009B480 & gPadPressed[0];
-    } else if (D_800B6B70 == 1) {
-        start = D_8009B47E & gPadPressed[0];
+    if (gPadTypes == 2) {
+        start = gMaskMouseLeft & gPadPressed[0];
+    } else if (gPadTypes == 1) {
+        start = gMaskStart & gPadPressed[0];
     } else {
         start = 0;
     }
     if (start) {
-        D_800B6AA0 = 3;
+        gGameMode = 3;
         createTask(func_8001EC38, 3, 4);
         gTaskPtrs[2] = (struct Task *)createTask(func_8004D31C, 3, 0x3B4);
         t = gCurTask;
         *hud = 0;
         gPadPressed[0] = 0;
-        D_800B7258[0] = 0;
+        gPadPressedMapped[0] = 0;
         gScore = 0;
         gPendingScore = 0;
-        if (t->func == D_800B7350) {
+        if (t->func == gDeadTaskFunc) {
             TRAP();
         } else {
             t->func = func_8004265C;
@@ -1890,8 +1890,8 @@ void func_80042AD8(void) {
         func_8001F744();
         func_800419C0();
     } else {
-        if ((D_8009B46C & *(volatile s32 *)&D_800B6D60) && D_800B63D0 != 0) {
-            func_8003E550(D_800B73B8, D_800B7368, 1, &gCameraPos, &gCameraRot);
+        if ((gMaskTriangle & *(volatile s32 *)&gPadHeld) && D_800B63D0 != 0) {
+            evalPath(gEditPathPoints, gEditTime, 1, &gCameraPos, &gCameraRot);
         } else {
             gCameraRot.vx = p->rot.vx;
             gCameraRot.vy = p->rot.vy;
@@ -1913,15 +1913,15 @@ extern char D_800968E8[][24];
 extern void FntFlush();
 
 void func_80043368(void) {
-    FntPrint(D_800B63AC, "PATH %d\n\n", D_800B6CF0);
-    FntPrint(D_800B63AC, "TYPE:\n%s\n", D_800968E8[((Unk800462F0_Mesh *)D_800B73B8)->unk1A8]);
-    FntFlush(D_800B63AC);
-    if (D_8009B46E & *(volatile s32 *)&D_800B6FEC) {
-        ((Unk800462F0_Mesh *)D_800B73B8)->unk1A8 = (((Unk800462F0_Mesh *)D_800B73B8)->unk1A8 + 1) % 9;
+    FntPrint(gDebugFont2, "PATH %d\n\n", gEditPath);
+    FntPrint(gDebugFont2, "TYPE:\n%s\n", D_800968E8[((Unk800462F0_Mesh *)gEditPathPoints)->unk1A8]);
+    FntFlush(gDebugFont2);
+    if (gMaskCircle & *(volatile s32 *)&gMenuPressed) {
+        ((Unk800462F0_Mesh *)gEditPathPoints)->unk1A8 = (((Unk800462F0_Mesh *)gEditPathPoints)->unk1A8 + 1) % 9;
     }
-    if (D_8009B472 & *(volatile s32 *)&D_800B6FEC) {
-        if (--((Unk800462F0_Mesh *)D_800B73B8)->unk1A8 < 0) {
-            ((Unk800462F0_Mesh *)D_800B73B8)->unk1A8 = 8;
+    if (gMaskSquare & *(volatile s32 *)&gMenuPressed) {
+        if (--((Unk800462F0_Mesh *)gEditPathPoints)->unk1A8 < 0) {
+            ((Unk800462F0_Mesh *)gEditPathPoints)->unk1A8 = 8;
         }
     }
 }
@@ -1946,9 +1946,9 @@ void func_800434A4(void) {
     s16 i;
 
     v = (Unk800434A4_Vals *)gCurTask->vals;
-    FntPrint(D_800B63AC, D_800B64D0, D_80095620[v->unkE].name);
+    FntPrint(gDebugFont2, D_800B64D0, D_80095620[v->unkE].name);
     for (i = 0; D_80095620[v->unkE].lines[i][0] != 0; i++) {
-        FntPrint(D_800B63AC, D_800B64D8, D_80095620[v->unkE].lines[i]);
+        FntPrint(gDebugFont2, D_800B64D8, D_80095620[v->unkE].lines[i]);
     }
     D_800B6B40 = i - 2;
 }
@@ -1967,9 +1967,9 @@ void func_800435FC(s32 id, s16 row, s16 len) {
     u16 ch;
 
     for (i = 0; i < len; i++) {
-        ch = ((Unk800435FC *)D_800B7100)[row].name[i];
-        if (((Unk800435FC *)D_800B7100)[row].name[i] == 0) {
-            ((Unk800435FC *)D_800B7100)[row].name[i] = ' ';
+        ch = ((Unk800435FC *)gRoutes)[row].name[i];
+        if (((Unk800435FC *)gRoutes)[row].name[i] == 0) {
+            ((Unk800435FC *)gRoutes)[row].name[i] = ' ';
             ch = ' ';
         }
         FntPrint(id, "%c", (u8)ch);
@@ -2018,39 +2018,39 @@ void func_800436BC(void) {
     s16 k;
 
     if (row == 0) {
-        FntPrint(D_800B63B0, "CAMERA PROGRAM ");
-        FntPrint(D_800B63B0, "FINAL");
-        FntPrint(D_800B63B0, "\n\n");
+        FntPrint(gDebugFont, "CAMERA PROGRAM ");
+        FntPrint(gDebugFont, "FINAL");
+        FntPrint(gDebugFont, "\n\n");
     } else if (row == 0x7F) {
-        FntPrint(D_800B63B0, "DEMO PROGRAM\n\n");
+        FntPrint(gDebugFont, "DEMO PROGRAM\n\n");
     } else {
         if (row < 100) {
-            FntPrint(D_800B63B0, "0");
+            FntPrint(gDebugFont, "0");
         }
         if (row < 10) {
-            FntPrint(D_800B63B0, "0");
+            FntPrint(gDebugFont, "0");
         }
-        FntPrint(D_800B63B0, "%d ", row);
-        func_800435FC(D_800B63B0, d->row, 16);
-        FntPrint(D_800B63B0, "\n\n");
+        FntPrint(gDebugFont, "%d ", row);
+        func_800435FC(gDebugFont, d->row, 16);
+        FntPrint(gDebugFont, "\n\n");
     }
     n = 0;
     do {
-        code = ((CamScript *)D_800B7100)[d->row].code[n + d->top];
-        val = ((CamScript *)D_800B7100)[d->row].arg[n + d->top];
+        code = ((CamScript *)gRoutes)[d->row].code[n + d->top];
+        val = ((CamScript *)gRoutes)[d->row].arg[n + d->top];
         if ((s16)(n + (s16)(d->top + 1)) < 10) {
-            FntPrint(D_800B63B0, " %d", n + 1 + d->top);
+            FntPrint(gDebugFont, " %d", n + 1 + d->top);
         } else {
-            FntPrint(D_800B63B0, "%d", n + 1 + d->top);
+            FntPrint(gDebugFont, "%d", n + 1 + d->top);
         }
         if (code == 0) {
-            FntPrint(D_800B63B0, " END OF CODE\n");
+            FntPrint(gDebugFont, " END OF CODE\n");
             break;
         }
         if (prev == 8 || prev == 9 || prev == 0x14 || prev == 0x2C) {
-            FntPrint(D_800B63B0, " ->%s", D_80094E60[code]);
+            FntPrint(gDebugFont, " ->%s", D_80094E60[code]);
         } else {
-            FntPrint(D_800B63B0, "%s", D_80094E60[code]);
+            FntPrint(gDebugFont, "%s", D_80094E60[code]);
         }
         if (code == 0x32) {
             if (val > 10) {
@@ -2059,29 +2059,29 @@ void func_800436BC(void) {
             if (val < 0) {
                 val = 0;
             }
-            FntPrint(D_800B63B0, " %d PERCENT\n", val * 10);
-            ((CamScript *)D_800B7100)[d->row].arg[n + d->top] = val;
+            FntPrint(gDebugFont, " %d PERCENT\n", val * 10);
+            ((CamScript *)gRoutes)[d->row].arg[n + d->top] = val;
         } else if (code == 0x39) {
             k = val % 5;
-            FntPrint(D_800B63B0, " %s\n", D_80094CFC[k]);
-            ((CamScript *)D_800B7100)[d->row].arg[n + d->top] = k;
+            FntPrint(gDebugFont, " %s\n", D_80094CFC[k]);
+            ((CamScript *)gRoutes)[d->row].arg[n + d->top] = k;
         } else if (code == 0x16) {
-            FntPrint(D_800B63B0, " %s\n", D_80095310[val]);
+            FntPrint(gDebugFont, " %s\n", D_80095310[val]);
         } else if (code == 0x1A) {
             if (val == 0) {
                 val = 13;
             }
             val = (val - 1) % 13;
-            FntPrint(D_800B63B0, " %d\n", D_80094BB0[val]);
+            FntPrint(gDebugFont, " %d\n", D_80094BB0[val]);
             val++;
-            ((CamScript *)D_800B7100)[d->row].arg[n + d->top] = val;
+            ((CamScript *)gRoutes)[d->row].arg[n + d->top] = val;
         } else if (code == 0x3B) {
             if (val == 0) {
                 val = 4;
             }
             val = val % 5;
-            FntPrint(D_800B63B0, " %s\n", D_80095E34[val]);
-            ((CamScript *)D_800B7100)[d->row].arg[n + d->top] = val;
+            FntPrint(gDebugFont, " %s\n", D_80095E34[val]);
+            ((CamScript *)gRoutes)[d->row].arg[n + d->top] = val;
         } else if (code == 0x3A) {
             if (val == 0) {
                 val = 8;
@@ -2089,167 +2089,167 @@ void func_800436BC(void) {
             if (val == 9) {
                 val = 1;
             }
-            FntPrint(D_800B63B0, " %s\n", D_80095DC8[val]);
-            ((CamScript *)D_800B7100)[d->row].arg[n + d->top] = val;
+            FntPrint(gDebugFont, " %s\n", D_80095DC8[val]);
+            ((CamScript *)gRoutes)[d->row].arg[n + d->top] = val;
         } else if (code == 0x3C) {
             if (val == 0) {
                 val = 1;
             }
-            FntPrint(D_800B63B0, " %d secs\n", 4800 / (val * 5));
-            ((CamScript *)D_800B7100)[d->row].arg[n + d->top] = val;
+            FntPrint(gDebugFont, " %d secs\n", 4800 / (val * 5));
+            ((CamScript *)gRoutes)[d->row].arg[n + d->top] = val;
         } else if (code == 0x2D) {
             if (val == 0) {
                 val = 6;
             }
             val = (val - 1) % 6;
-            FntPrint(D_800B63B0, " %s\n", D_80094E00[val]);
+            FntPrint(gDebugFont, " %s\n", D_80094E00[val]);
             val++;
-            ((CamScript *)D_800B7100)[d->row].arg[n + d->top] = val;
+            ((CamScript *)gRoutes)[d->row].arg[n + d->top] = val;
         } else if (code == 0x2C) {
             if (val == 0) {
                 val = 3;
             }
             val = (val - 1) % 3;
-            FntPrint(D_800B63B0, " %d\n", val + 1);
+            FntPrint(gDebugFont, " %d\n", val + 1);
             val++;
-            ((CamScript *)D_800B7100)[d->row].arg[n + d->top] = val;
+            ((CamScript *)gRoutes)[d->row].arg[n + d->top] = val;
         } else if (code == 0x5) {
             if (val == 0) {
                 val = 10;
             }
             val = (val - 1) % 10;
-            FntPrint(D_800B63B0, " %s\n", D_80095F78[val]);
+            FntPrint(gDebugFont, " %s\n", D_80095F78[val]);
             val++;
-            ((CamScript *)D_800B7100)[d->row].arg[n + d->top] = val;
+            ((CamScript *)gRoutes)[d->row].arg[n + d->top] = val;
         } else if (code == 0x2A) {
             if (val == 0) {
                 val = 24;
             }
             k = (val - 1) % 2;
             if (k) {
-                FntPrint(D_800B63B0, " Off\n");
+                FntPrint(gDebugFont, " Off\n");
             } else {
-                FntPrint(D_800B63B0, " On\n");
+                FntPrint(gDebugFont, " On\n");
             }
-            ((CamScript *)D_800B7100)[d->row].arg[n + d->top] = k + 1;
+            ((CamScript *)gRoutes)[d->row].arg[n + d->top] = k + 1;
         } else if (code == 0x28) {
             if (val == 0) {
                 val = 24;
             }
             val = (val - 1) % 24;
-            FntPrint(D_800B63B0, " %s\n", D_80096CBB[val]);
+            FntPrint(gDebugFont, " %s\n", D_80096CBB[val]);
             val++;
-            ((CamScript *)D_800B7100)[d->row].arg[n + d->top] = val;
+            ((CamScript *)gRoutes)[d->row].arg[n + d->top] = val;
         } else if (code == 0x31 || code == 0x34 || code == 0x38) {
-            FntPrint(D_800B63B0, "\n");
+            FntPrint(gDebugFont, "\n");
         } else if (code == 0x17 || code == 0x19) {
             if (val == 0) {
                 val = 88;
             }
             val = (val - 1) % 88;
-            FntPrint(D_800B63B0, " %s\n", D_800960F8[val]);
+            FntPrint(gDebugFont, " %s\n", D_800960F8[val]);
             val++;
-            ((CamScript *)D_800B7100)[d->row].arg[n + d->top] = val;
+            ((CamScript *)gRoutes)[d->row].arg[n + d->top] = val;
         } else if (code == 0xC || code == 0x22) {
             if (val == 0) {
                 val = 8;
             }
             val = (val - 1) % 8;
-            FntPrint(D_800B63B0, " %s\n", D_800969C0[val]);
+            FntPrint(gDebugFont, " %s\n", D_800969C0[val]);
             val++;
-            ((CamScript *)D_800B7100)[d->row].arg[n + d->top] = val;
+            ((CamScript *)gRoutes)[d->row].arg[n + d->top] = val;
         } else if (code == 0x23) {
             if (val == 0) {
                 val = 24;
             }
             val = (val - 1) % 24;
-            FntPrint(D_800B63B0, " %s\n", D_800967C8[val]);
+            FntPrint(gDebugFont, " %s\n", D_800967C8[val]);
             val++;
-            ((CamScript *)D_800B7100)[d->row].arg[n + d->top] = val;
+            ((CamScript *)gRoutes)[d->row].arg[n + d->top] = val;
         } else if (code == 0x1) {
             if (val == 0) {
                 val = 28;
             }
             val = (val - 1) % 28;
-            FntPrint(D_800B63B0, " %s\n", D_80096A80[val]);
+            FntPrint(gDebugFont, " %s\n", D_80096A80[val]);
             val++;
-            ((CamScript *)D_800B7100)[d->row].arg[n + d->top] = val;
+            ((CamScript *)gRoutes)[d->row].arg[n + d->top] = val;
         } else if (code == 0x21) {
             if (val == 0) {
                 val = 8;
             }
             val = (val - 1) % 8;
-            FntPrint(D_800B63B0, " %s\n", D_80096728[val]);
+            FntPrint(gDebugFont, " %s\n", D_80096728[val]);
             val++;
-            ((CamScript *)D_800B7100)[d->row].arg[n + d->top] = val;
+            ((CamScript *)gRoutes)[d->row].arg[n + d->top] = val;
         } else if (code == 0x24 || code == 0x25 || code == 0x26) {
-            FntPrint(D_800B63B0, " %d\n", (val - 1) * 10);
+            FntPrint(gDebugFont, " %d\n", (val - 1) * 10);
         } else if (code == 0x42 || code == 0x43) {
-            FntPrint(D_800B63B0, " %d\n", val * 128);
+            FntPrint(gDebugFont, " %d\n", val * 128);
         } else if (code == 0x46) {
-            FntPrint(D_800B63B0, " %d\n", val * 100);
+            FntPrint(gDebugFont, " %d\n", val * 100);
         } else if (code == 0x1F || code == 0x20) {
             if (val == 0) {
                 val = 14;
             }
             val = (val - 1) % 14;
-            FntPrint(D_800B63B0, " %s\n", D_80095E84[val]);
+            FntPrint(gDebugFont, " %s\n", D_80095E84[val]);
             val++;
-            ((CamScript *)D_800B7100)[d->row].arg[n + d->top] = val;
+            ((CamScript *)gRoutes)[d->row].arg[n + d->top] = val;
         } else if (code == 0x15) {
             if (val == 0) {
                 val = 12;
             }
             val = (val - 1) % 12;
-            FntPrint(D_800B63B0, " %s\n", D_80096828[val]);
+            FntPrint(gDebugFont, " %s\n", D_80096828[val]);
             val++;
-            ((CamScript *)D_800B7100)[d->row].arg[n + d->top] = val;
+            ((CamScript *)gRoutes)[d->row].arg[n + d->top] = val;
         } else if (code == 0xA) {
             if (val == -1) {
                 val = 19;
             }
             k = val % 20;
             if (k == 19) {
-                FntPrint(D_800B63B0, " WON\n");
+                FntPrint(gDebugFont, " WON\n");
             } else if (k == 18) {
-                FntPrint(D_800B63B0, " DEBUG\n");
+                FntPrint(gDebugFont, " DEBUG\n");
             } else {
-                FntPrint(D_800B63B0, " %d\n", k);
+                FntPrint(gDebugFont, " %d\n", k);
             }
-            ((CamScript *)D_800B7100)[d->row].arg[n + d->top] = k;
+            ((CamScript *)gRoutes)[d->row].arg[n + d->top] = k;
         } else if (code == 0x2) {
             k = val & 0xF;
-            FntPrint(D_800B63B0, "%dx%d\n", (val & 3) + 1, (k >> 2) + 1);
-            ((CamScript *)D_800B7100)[d->row].arg[n + d->top] = k;
+            FntPrint(gDebugFont, "%dx%d\n", (val & 3) + 1, (k >> 2) + 1);
+            ((CamScript *)gRoutes)[d->row].arg[n + d->top] = k;
         } else if (code == 0x7 || code == 0x2E) {
             if (val <= 0) {
                 val = 1;
             }
-            FntPrint(D_800B63B0, " %d\n", val - 1);
+            FntPrint(gDebugFont, " %d\n", val - 1);
         } else if (code == 0x6 || code == 0x30) {
             if (val <= 0) {
                 val = 0x80;
             }
-            FntPrint(D_800B63B0, " %d (", val - 1);
-            func_800435FC(D_800B63B0, val - 1, 8);
-            FntPrint(D_800B63B0, ")\n");
+            FntPrint(gDebugFont, " %d (", val - 1);
+            func_800435FC(gDebugFont, val - 1, 8);
+            FntPrint(gDebugFont, ")\n");
         } else if (code == 0xD || code == 0x3D) {
             if (val <= 0) {
                 val = 0x80;
             }
-            FntPrint(D_800B63B0, " %d (", val);
-            func_800435FC(D_800B63B0, val, 8);
-            FntPrint(D_800B63B0, ")\n");
+            FntPrint(gDebugFont, " %d (", val);
+            func_800435FC(gDebugFont, val, 8);
+            FntPrint(gDebugFont, ")\n");
         } else if (code == 0x10) {
             if (val > 0) {
-                FntPrint(D_800B63B0, " TO FLOOR\n");
+                FntPrint(gDebugFont, " TO FLOOR\n");
             } else {
-                FntPrint(D_800B63B0, " MOVE %d\n", val * 10);
+                FntPrint(gDebugFont, " MOVE %d\n", val * 10);
             }
         } else if (code == 0xF || code == 0x36) {
-            FntPrint(D_800B63B0, "\n");
+            FntPrint(gDebugFont, "\n");
         } else {
-            FntPrint(D_800B63B0, " %d\n", val);
+            FntPrint(gDebugFont, " %d\n", val);
         }
         prev = code;
         if (code == 0) {
@@ -2259,7 +2259,7 @@ void func_800436BC(void) {
     } while (n < 8);
     D_800B6B10 = n;
     n = 0;
-    while (((CamScript *)D_800B7100)[d->row].code[n] != 0) {
+    while (((CamScript *)gRoutes)[d->row].code[n] != 0) {
         n++;
     }
     D_800B6A98 = n;
@@ -2286,20 +2286,20 @@ void func_800446B8(void) {
     strcpy(name, D_80094C0C[p->unk10]);
     name[4] = p->unk12 + '1';
     name[5] = '\0';
-    FntPrint(D_800B63AC, "CARD \n\n");
-    FntPrint(D_800B63AC, D_800881E0, D_801F92B8[p->unk16]);
-    FntPrint(D_800B63AC, "SAVE %s\n", name);
+    FntPrint(gDebugFont2, "CARD \n\n");
+    FntPrint(gDebugFont2, D_800881E0, gCardFiles[p->unk16]);
+    FntPrint(gDebugFont2, "SAVE %s\n", name);
     if (p->unk18 == 0) {
-        FntPrint(D_800B63AC, "VERIFY %s\n", name);
+        FntPrint(gDebugFont2, "VERIFY %s\n", name);
     } else if (p->unk18 == 1) {
-        FntPrint(D_800B63AC, "VERIFIED OK\n", name);
+        FntPrint(gDebugFont2, "VERIFIED OK\n", name);
     } else if (p->unk18 == 2) {
-        FntPrint(D_800B63AC, "VERIFY FAIL\n", name);
+        FntPrint(gDebugFont2, "VERIFY FAIL\n", name);
     }
-    FntPrint(D_800B63AC, "UPDATE DIR\n");
-    FntPrint(D_800B63AC, "DEL %s\n", D_801F92B8[p->unk16]);
-    FntPrint(D_800B63AC, "EXIT\n");
-    func_80041064(0xD, p->unk4 * 8 + 0x88, 0, 0xFF, 0);
+    FntPrint(gDebugFont2, "UPDATE DIR\n");
+    FntPrint(gDebugFont2, "DEL %s\n", gCardFiles[p->unk16]);
+    FntPrint(gDebugFont2, "EXIT\n");
+    drawMenuArrow(0xD, p->unk4 * 8 + 0x88, 0, 0xFF, 0);
 }
 
 void func_80044844(void) {
@@ -2309,22 +2309,22 @@ void func_80044844(void) {
     strcpy(name, "GROUP");
     name[5] = p->unk12 + 'A';
     name[6] = '\0';
-    FntPrint(D_800B63AC, "GROUPS\n\n");
-    FntPrint(D_800B63AC, D_800881E0, D_801F92B8[p->unk16]);
-    FntPrint(D_800B63AC, "SAVE %s\n", name);
+    FntPrint(gDebugFont2, "GROUPS\n\n");
+    FntPrint(gDebugFont2, D_800881E0, gCardFiles[p->unk16]);
+    FntPrint(gDebugFont2, "SAVE %s\n", name);
     if (p->unk18 == 0) {
-        FntPrint(D_800B63AC, "VRFY %s\n", name);
+        FntPrint(gDebugFont2, "VRFY %s\n", name);
     } else if (p->unk18 == 1) {
-        FntPrint(D_800B63AC, "VERIFIED OK\n", name);
+        FntPrint(gDebugFont2, "VERIFIED OK\n", name);
     } else if (p->unk18 == 2) {
-        FntPrint(D_800B63AC, "VERIFY FAIL\n", name);
+        FntPrint(gDebugFont2, "VERIFY FAIL\n", name);
     }
-    FntPrint(D_800B63AC, "UPDATE DIR\n");
-    FntPrint(D_800B63AC, "DEL %s\n", D_801F92B8[p->unk16]);
-    FntPrint(D_800B63AC, "G START %d\n", p->unk1C);
-    FntPrint(D_800B63AC, "G END   %d\n", p->unk1E);
-    FntPrint(D_800B63AC, "EXIT\n");
-    func_80041064(0xD, p->unk4 * 8 + 0x88, 0, 0xFF, 0);
+    FntPrint(gDebugFont2, "UPDATE DIR\n");
+    FntPrint(gDebugFont2, "DEL %s\n", gCardFiles[p->unk16]);
+    FntPrint(gDebugFont2, "G START %d\n", p->unk1C);
+    FntPrint(gDebugFont2, "G END   %d\n", p->unk1E);
+    FntPrint(gDebugFont2, "EXIT\n");
+    drawMenuArrow(0xD, p->unk4 * 8 + 0x88, 0, 0xFF, 0);
 }
 
 INCLUDE_RODATA("asm/dh2/nonmatchings/game_3DE84", D_8008839C);
@@ -2335,15 +2335,15 @@ s16 D_800B6570 = 0;
 
 INCLUDE_SDATA("asm/dh2/nonmatchings/game_3DE84", D_800B6572);
 
-extern s32 D_800B63B0;
+extern s32 gDebugFont;
 extern char D_8008839C[];
 
 void func_80044A04(void) {
     s16 i;
 
-    FntPrint(D_800B63B0, D_8008839C);
-    for (i = 0; D_801F92B8[i][0] != 0; i++) {
-        FntPrint(D_800B63B0, D_800B64D8, D_801F92B8[i]);
+    FntPrint(gDebugFont, D_8008839C);
+    for (i = 0; gCardFiles[i][0] != 0; i++) {
+        FntPrint(gDebugFont, D_800B64D8, gCardFiles[i]);
     }
 }
 
@@ -2372,12 +2372,12 @@ void func_80044AA0(void) {
     name[5] = '\0';
     func_800446B8();
     func_80044A04();
-    FntFlush(D_800B63AC);
-    FntFlush(D_800B63B0);
-    if (D_8009B46A & gPadPressed[0]) {
+    FntFlush(gDebugFont2);
+    FntFlush(gDebugFont);
+    if (gMaskRight & gPadPressed[0]) {
         if (p->unk4 == 0 || p->unk4 == 4) {
             p->unk16++;
-            if (D_801F92B8[p->unk16][0] == 0) {
+            if (gCardFiles[p->unk16][0] == 0) {
                 p->unk16--;
             }
         } else {
@@ -2391,7 +2391,7 @@ void func_80044AA0(void) {
             }
         }
     }
-    if (D_8009B468[0] & gPadPressed[0]) {
+    if (gMaskLeft[0] & gPadPressed[0]) {
         if (p->unk4 == 0 || p->unk4 == 4) {
             if (p->unk16 != 0) {
                 p->unk16--;
@@ -2407,40 +2407,40 @@ void func_80044AA0(void) {
             }
         }
     }
-    if (D_8009B466 & gPadPressed[0]) {
+    if (gMaskDown & gPadPressed[0]) {
         if (p->unk4 < 5) {
             p->unk4++;
         }
     }
-    if (D_8009B464 & gPadPressed[0]) {
+    if (gMaskUp & gPadPressed[0]) {
         if (p->unk4 > 0) {
             p->unk4--;
         }
     }
-    if (D_8009B470 & gPadPressed[0]) {
+    if (gMaskCross & gPadPressed[0]) {
         switch (p->unk4) {
         case 0:
-            if (D_801F92B8[p->unk16][0] != 0) {
-                func_8003F134(D_801F92B8[p->unk16]);
+            if (gCardFiles[p->unk16][0] != 0) {
+                func_8003F134(gCardFiles[p->unk16]);
                 p->unk14 = 0;
             }
             break;
         case 1:
             p->unk16 = 0;
             func_8003EE98(name);
-            func_8005F2D8(0);
+            listCardFiles(0);
             break;
         case 2:
             func_8003ECAC(name);
             break;
         case 3:
             p->unk16 = 0;
-            func_8005F2D8(0);
+            listCardFiles(0);
             break;
         case 4:
-            if (D_801F92B8[p->unk16][0] != 0) {
-                func_8005F3B0(D_801F92B8[p->unk16], 0);
-                func_8005F2D8(0);
+            if (gCardFiles[p->unk16][0] != 0) {
+                removeCardFile(gCardFiles[p->unk16], 0);
+                listCardFiles(0);
             }
             break;
         case 5:
@@ -2452,8 +2452,8 @@ void func_80044AA0(void) {
 
 void func_800436BC(void);
 void func_8003ECAC(char *name);
-void func_8005F3B0(char *name, s16 n);
-void func_8005F2D8(s16 port);
+void removeCardFile(char *name, s16 n);
+void listCardFiles(s16 port);
 
 void func_80044E08(void) {
     Unk80044E08 *p = (Unk80044E08 *)gCurTask->vals;
@@ -2476,9 +2476,9 @@ void func_80044E08(void) {
         p->unkC = p->unk1E;
         func_800436BC();
     }
-    FntFlush(D_800B63AC);
-    FntFlush(D_800B63B0);
-    if (D_8009B46A & gPadPressed[0]) {
+    FntFlush(gDebugFont2);
+    FntFlush(gDebugFont);
+    if (gMaskRight & gPadPressed[0]) {
         if (p->unk4 == 5) {
             if (p->unk1C < p->unk1E) {
                 p->unk1C++;
@@ -2489,7 +2489,7 @@ void func_80044E08(void) {
             }
         } else if (p->unk4 == 0 || p->unk4 == 3) {
             p->unk16++;
-            if (D_801F92B8[p->unk16][0] == 0) {
+            if (gCardFiles[p->unk16][0] == 0) {
                 p->unk16--;
             }
         } else {
@@ -2499,7 +2499,7 @@ void func_80044E08(void) {
             }
         }
     }
-    if (D_8009B468[0] & gPadPressed[0]) {
+    if (gMaskLeft[0] & gPadPressed[0]) {
         if (p->unk4 == 5) {
             if (p->unk1C > 0) {
                 p->unk1C--;
@@ -2519,37 +2519,37 @@ void func_80044E08(void) {
             }
         }
     }
-    if (D_8009B466 & gPadPressed[0]) {
+    if (gMaskDown & gPadPressed[0]) {
         if (p->unk4 < 7) {
             p->unk4++;
         }
     }
-    if (D_8009B464 & gPadPressed[0]) {
+    if (gMaskUp & gPadPressed[0]) {
         if (p->unk4 > 0) {
             p->unk4--;
         }
     }
-    if (D_8009B470 & gPadPressed[0]) {
+    if (gMaskCross & gPadPressed[0]) {
         switch (p->unk4) {
         case 0:
-            func_8003F408(D_801F92B8[p->unk16], p->unk1C, p->unk1E);
+            func_8003F408(gCardFiles[p->unk16], p->unk1C, p->unk1E);
             p->unk14 = 0;
             break;
         case 1:
             p->unk16 = 0;
             func_8003F314(name, p->unk1C, p->unk1E);
-            func_8005F2D8(0);
+            listCardFiles(0);
             break;
         case 2:
             func_8003ECAC(name);
             break;
         case 3:
             p->unk16 = 0;
-            func_8005F2D8(0);
+            listCardFiles(0);
             break;
         case 4:
-            func_8005F3B0(D_801F92B8[p->unk16], 0);
-            func_8005F2D8(0);
+            removeCardFile(gCardFiles[p->unk16], 0);
+            listCardFiles(0);
             break;
         case 7:
             p->unk14 = 0;
@@ -2567,22 +2567,22 @@ typedef struct {
 extern Unk800451F4_Pal D_800BD9B4;
 extern Unk800451F4_Pal D_801F9BEC;
 extern u8 gColorGreen[];
-extern u16 D_8009B476;
+extern u16 gMaskR2;
 extern s16 D_800B6570;
 
 s32 func_800451F4(void) {
     Unk801F7550 *d = (Unk801F7550 *)gTaskPtrs[4]->vals;
-    Unk800451F4_Pal *pal = (Unk800451F4_Pal *)(D_800B7100 + d->unkC * 192);
+    Unk800451F4_Pal *pal = (Unk800451F4_Pal *)(gRoutes + d->unkC * 192);
     s16 i;
 
-    if (D_8009B476 & *(volatile s32 *)&D_800B6D64) {
+    if (gMaskR2 & *(volatile s32 *)&gPad2Held) {
         drawText(0x100, 0x50, "A TO COPY", 0x708, 0x1F4, gColorRed, gColorGreen);
         if (D_800B656E == d->unkC) {
             drawText(0x100, 0x61, "X TO UNDO", 0x708, 0x1F4, gColorRed, gColorGreen);
         } else {
             drawText(0x100, 0x61, "X TO PASTE", 0x708, 0x1F4, gColorRed, gColorGreen);
         }
-        if (D_8009B46C & *(volatile s32 *)&D_800B6FEC) {
+        if (gMaskTriangle & *(volatile s32 *)&gMenuPressed) {
             i = 31;
             do {
                 D_800BD9B4.r[i] = pal->r[i];
@@ -2592,7 +2592,7 @@ s32 func_800451F4(void) {
             D_800B6570 = 0;
             return -1;
         }
-        if (D_8009B470 & *(volatile s32 *)&D_800B6FEC) {
+        if (gMaskCross & *(volatile s32 *)&gMenuPressed) {
             i = 31;
             if (D_800B656E == d->unkC) {
                 do {
@@ -2666,7 +2666,7 @@ void func_800454AC(void) {
     if (p->unk14 == 1) {
         if (D_800B6E48 != 0) {
             func_8005F00C();
-            func_8005F2D8(0);
+            listCardFiles(0);
             D_800B6E48 = 0;
         }
         func_80044AA0();
@@ -2676,45 +2676,45 @@ void func_800454AC(void) {
         func_80044E08();
         return;
     }
-    if (D_800B63C6 == 1) {
+    if (gEditMode == 1) {
         func_80043368();
         return;
     }
-    if ((D_8009B47E & *(volatile s32 *)&D_800B6FEC) && gOptions->unk0 != 0) {
+    if ((gMaskStart & *(volatile s32 *)&gMenuPressed) && gOptions->unk0 != 0) {
         p->unk0 = p->unk0 == 0;
     }
     if (p->unk0 == 0) {
-        if (D_800B7118 == 2 || (D_800B63CC != 0 && D_800B63C6 == 2)) {
+        if (gEditMenuRow == 2 || (D_800B63CC != 0 && gEditMode == 2)) {
             func_800436BC();
-            FntFlush(D_800B63B0);
+            FntFlush(gDebugFont);
         }
         return;
     }
     func_800434A4();
     func_800436BC();
     updateViewMatrix();
-    FntFlush(D_800B63AC);
-    FntFlush(D_800B63B0);
+    FntFlush(gDebugFont2);
+    FntFlush(gDebugFont);
     if (p->unk6 == -1) {
-        if (D_8009B46E & *(volatile s32 *)&D_800B6FEC) {
+        if (gMaskCircle & *(volatile s32 *)&gMenuPressed) {
             if (p->unk1A != 15) {
                 p->unk1A++;
             } else {
                 p->unk1A = 0;
             }
         }
-    } else if (D_8009B46E & *(volatile s32 *)&D_800B6FEC) {
+    } else if (gMaskCircle & *(volatile s32 *)&gMenuPressed) {
         p->unkC = (p->unkC + 1) % 128;
     }
     if (p->unk6 == -1) {
-        if (D_8009B472 & *(volatile s32 *)&D_800B6FEC) {
+        if (gMaskSquare & *(volatile s32 *)&gMenuPressed) {
             if (p->unk1A != 0) {
                 p->unk1A--;
             } else {
                 p->unk1A = 15;
             }
         }
-    } else if (D_8009B472 & *(volatile s32 *)&D_800B6FEC) {
+    } else if (gMaskSquare & *(volatile s32 *)&gMenuPressed) {
         p->unkC--;
         if (p->unkC == -1) {
             p->unkC = 127;
@@ -2723,15 +2723,15 @@ void func_800454AC(void) {
     if ((s16)func_800451F4() != 0) {
         return;
     }
-    if (D_8009B47A & *(volatile s32 *)&D_800B6D64) {
+    if (gMaskL2 & *(volatile s32 *)&gPad2Held) {
         p->unk2 = 1;
-        if (D_8009B46A & *(volatile s32 *)&D_800B6FEC) {
+        if (gMaskRight & *(volatile s32 *)&gMenuPressed) {
             p->unkE++;
             if (p->unkE == 10) {
                 p->unkE = 0;
             }
         }
-        if (D_8009B468[0] & *(volatile s32 *)&D_800B6FEC) {
+        if (gMaskLeft[0] & *(volatile s32 *)&gMenuPressed) {
             p->unkE--;
             if (p->unkE == -1) {
                 p->unkE = 9;
@@ -2742,58 +2742,58 @@ void func_800454AC(void) {
     }
     if (p->unk6 != -1) {
         if (p->unk2 == 1) {
-            func_80041064(13, p->unk4 * 8 + 0x88, 0xFF, 0, 0);
-            func_80041064(gScreenWidth - 0x147, p->unk6 * 8 + 0x88, 0x40, 0, 0);
+            drawMenuArrow(13, p->unk4 * 8 + 0x88, 0xFF, 0, 0);
+            drawMenuArrow(gScreenWidth - 0x147, p->unk6 * 8 + 0x88, 0x40, 0, 0);
         } else {
-            func_80041064(13, p->unk4 * 8 + 0x88, 0x40, 0, 0);
-            func_80041064(gScreenWidth - 0x147, p->unk6 * 8 + 0x88, 0xFF, 0, 0);
+            drawMenuArrow(13, p->unk4 * 8 + 0x88, 0x40, 0, 0);
+            drawMenuArrow(gScreenWidth - 0x147, p->unk6 * 8 + 0x88, 0xFF, 0, 0);
         }
     }
     if (p->unk6 == -1) {
         x = p->unk1A * 8 - 0x120;
-        func_80041064(gScreenWidth + x, 0x70, 0xFF, 0, 0);
-        if (D_8009B470 & *(volatile s32 *)&D_800B6FEC) {
+        drawMenuArrow(gScreenWidth + x, 0x70, 0xFF, 0, 0);
+        if (gMaskCross & *(volatile s32 *)&gMenuPressed) {
             for (i = 1; D_80096F20[i] != 0; i++) {
-                if (D_80096F20[i] == ((Unk800454AC_Row *)D_800B7100)[p->unkC].name[p->unk1A]) {
-                    ((Unk800454AC_Row *)D_800B7100)[p->unkC].name[p->unk1A] = D_80096F20[i - 1];
+                if (D_80096F20[i] == ((Unk800454AC_Row *)gRoutes)[p->unkC].name[p->unk1A]) {
+                    ((Unk800454AC_Row *)gRoutes)[p->unkC].name[p->unk1A] = D_80096F20[i - 1];
                     i = 0;
                     break;
                 }
             }
             if (i != 0) {
-                ((Unk800454AC_Row *)D_800B7100)[p->unkC].name[p->unk1A] = '0';
+                ((Unk800454AC_Row *)gRoutes)[p->unkC].name[p->unk1A] = '0';
             }
         }
-    } else if (D_8009B46C & *(volatile s32 *)&D_800B6FEC) {
+    } else if (gMaskTriangle & *(volatile s32 *)&gMenuPressed) {
         row = p->unk6 + p->unkA;
         i = 31;
         while (i--) {
-            if (((Unk800454AC_Row *)D_800B7100)[p->unkC].op[i] == 0xB || ((Unk800454AC_Row *)D_800B7100)[p->unkC].op[i] == 0xE || ((Unk800454AC_Row *)D_800B7100)[p->unkC].op[i] == 0x33 || ((Unk800454AC_Row *)D_800B7100)[p->unkC].op[i] == 0x45) {
-                if (((Unk800454AC_Row *)D_800B7100)[p->unkC].arg[i] > row) {
-                    ((Unk800454AC_Row *)D_800B7100)[p->unkC].arg[i]++;
+            if (((Unk800454AC_Row *)gRoutes)[p->unkC].op[i] == 0xB || ((Unk800454AC_Row *)gRoutes)[p->unkC].op[i] == 0xE || ((Unk800454AC_Row *)gRoutes)[p->unkC].op[i] == 0x33 || ((Unk800454AC_Row *)gRoutes)[p->unkC].op[i] == 0x45) {
+                if (((Unk800454AC_Row *)gRoutes)[p->unkC].arg[i] > row) {
+                    ((Unk800454AC_Row *)gRoutes)[p->unkC].arg[i]++;
                 }
             }
         }
         for (i = 31; i > p->unk6 + p->unkA; i--) {
-            ((Unk800454AC_Row *)D_800B7100)[p->unkC].op[i] = ((Unk800454AC_Row *)D_800B7100)[p->unkC].op[i - 1];
-            ((Unk800454AC_Row *)D_800B7100)[p->unkC].arg[i] = ((Unk800454AC_Row *)D_800B7100)[p->unkC].arg[i - 1];
+            ((Unk800454AC_Row *)gRoutes)[p->unkC].op[i] = ((Unk800454AC_Row *)gRoutes)[p->unkC].op[i - 1];
+            ((Unk800454AC_Row *)gRoutes)[p->unkC].arg[i] = ((Unk800454AC_Row *)gRoutes)[p->unkC].arg[i - 1];
         }
-        ((Unk800454AC_Row *)D_800B7100)[p->unkC].op[p->unk6 + p->unkA] = D_80095640[p->unkE].items[p->unk4].op;
+        ((Unk800454AC_Row *)gRoutes)[p->unkC].op[p->unk6 + p->unkA] = D_80095640[p->unkE].items[p->unk4].op;
         if (D_80095640[p->unkE].items[p->unk4].op == 0x1C) {
-            ((Unk800454AC_Row *)D_800B7100)[p->unkC].arg[p->unk6 + p->unkA] = 0x52;
+            ((Unk800454AC_Row *)gRoutes)[p->unkC].arg[p->unk6 + p->unkA] = 0x52;
         } else if (D_80095640[p->unkE].items[p->unk4].op == 0x40) {
-            ((Unk800454AC_Row *)D_800B7100)[p->unkC].arg[p->unk6 + p->unkA] = D_801F9784[p->unkC];
+            ((Unk800454AC_Row *)gRoutes)[p->unkC].arg[p->unk6 + p->unkA] = D_801F9784[p->unkC];
         } else {
-            ((Unk800454AC_Row *)D_800B7100)[p->unkC].arg[p->unk6 + p->unkA] = 1;
+            ((Unk800454AC_Row *)gRoutes)[p->unkC].arg[p->unk6 + p->unkA] = 1;
         }
     }
-    if ((D_8009B46A & *(volatile s32 *)&D_800B6FEC) && p->unk2 == 2) {
-        ((Unk800454AC_Row *)D_800B7100)[p->unkC].arg[p->unk6 + p->unkA]++;
+    if ((gMaskRight & *(volatile s32 *)&gMenuPressed) && p->unk2 == 2) {
+        ((Unk800454AC_Row *)gRoutes)[p->unkC].arg[p->unk6 + p->unkA]++;
     }
-    if ((D_8009B468[0] & *(volatile s32 *)&D_800B6FEC) && p->unk2 == 2) {
-        ((Unk800454AC_Row *)D_800B7100)[p->unkC].arg[p->unk6 + p->unkA]--;
+    if ((gMaskLeft[0] & *(volatile s32 *)&gMenuPressed) && p->unk2 == 2) {
+        ((Unk800454AC_Row *)gRoutes)[p->unkC].arg[p->unk6 + p->unkA]--;
     }
-    if (D_8009B464 & *(volatile s32 *)&D_800B6FEC) {
+    if (gMaskUp & *(volatile s32 *)&gMenuPressed) {
         if (p->unk2 == 1) {
             if (p->unk4 != 0) {
                 p->unk4--;
@@ -2808,7 +2808,7 @@ void func_800454AC(void) {
             p->unk6 = -1;
         }
     }
-    if (D_8009B466 & *(volatile s32 *)&D_800B6FEC) {
+    if (gMaskDown & *(volatile s32 *)&gMenuPressed) {
         if (p->unk2 == 1) {
             if (p->unk4 < 8) {
                 p->unk4++;
@@ -2824,33 +2824,33 @@ void func_800454AC(void) {
         }
     }
     if (p->unk6 == -1) {
-        if (D_8009B46C & *(volatile s32 *)&D_800B6FEC) {
+        if (gMaskTriangle & *(volatile s32 *)&gMenuPressed) {
             for (i = 0; D_80096F20[i] != 0; i++) {
-                if (D_80096F20[i] == ((Unk800454AC_Row *)D_800B7100)[p->unkC].name[p->unk1A]) {
-                    ((Unk800454AC_Row *)D_800B7100)[p->unkC].name[p->unk1A] = D_80096F20[i + 1];
+                if (D_80096F20[i] == ((Unk800454AC_Row *)gRoutes)[p->unkC].name[p->unk1A]) {
+                    ((Unk800454AC_Row *)gRoutes)[p->unkC].name[p->unk1A] = D_80096F20[i + 1];
                     i = 0;
                     break;
                 }
             }
             if (i != 0) {
-                ((Unk800454AC_Row *)D_800B7100)[p->unkC].name[p->unk1A] = '0';
+                ((Unk800454AC_Row *)gRoutes)[p->unkC].name[p->unk1A] = '0';
             }
         }
-    } else if (D_8009B470 & *(volatile s32 *)&D_800B6FEC) {
+    } else if (gMaskCross & *(volatile s32 *)&gMenuPressed) {
         row = p->unk6 + p->unkA;
         i = 31;
         while (i--) {
-            if (((Unk800454AC_Row *)D_800B7100)[p->unkC].op[i] == 0xB || ((Unk800454AC_Row *)D_800B7100)[p->unkC].op[i] == 0xE || ((Unk800454AC_Row *)D_800B7100)[p->unkC].op[i] == 0x33) {
-                if (((Unk800454AC_Row *)D_800B7100)[p->unkC].arg[i] > row) {
-                    ((Unk800454AC_Row *)D_800B7100)[p->unkC].arg[i]--;
+            if (((Unk800454AC_Row *)gRoutes)[p->unkC].op[i] == 0xB || ((Unk800454AC_Row *)gRoutes)[p->unkC].op[i] == 0xE || ((Unk800454AC_Row *)gRoutes)[p->unkC].op[i] == 0x33) {
+                if (((Unk800454AC_Row *)gRoutes)[p->unkC].arg[i] > row) {
+                    ((Unk800454AC_Row *)gRoutes)[p->unkC].arg[i]--;
                 }
             }
         }
         for (i = p->unk6 + p->unkA; i < 32; i++) {
-            ((Unk800454AC_Row *)D_800B7100)[p->unkC].op[i] = ((Unk800454AC_Row *)D_800B7100)[p->unkC].op[i + 1];
-            ((Unk800454AC_Row *)D_800B7100)[p->unkC].arg[i] = ((Unk800454AC_Row *)D_800B7100)[p->unkC].arg[i + 1];
+            ((Unk800454AC_Row *)gRoutes)[p->unkC].op[i] = ((Unk800454AC_Row *)gRoutes)[p->unkC].op[i + 1];
+            ((Unk800454AC_Row *)gRoutes)[p->unkC].arg[i] = ((Unk800454AC_Row *)gRoutes)[p->unkC].arg[i + 1];
         }
-        ((Unk800454AC_Row *)D_800B7100)[p->unkC].op[31] = 0;
+        ((Unk800454AC_Row *)gRoutes)[p->unkC].op[31] = 0;
     }
 }
 
@@ -2887,14 +2887,14 @@ void func_80046224(void) {
     p->unk6 = 0;
     p->unkA = 0;
     p->unk2 = 1;
-    p->unk10 = D_800B7430;
+    p->unk10 = gLoadedLevel;
     p->unk12 = 0;
     p->unk14 = 0;
     p->unk16 = 0;
     p->unk1A = 0;
     p->unk1C = 0;
     p->unk1E = 10;
-    if (t->func == D_800B7350) {
+    if (t->func == gDeadTaskFunc) {
         TRAP();
     } else {
         t->func = func_800454AC;
@@ -2915,15 +2915,15 @@ void func_800462F0(s32 dx, s32 dy, s32 dz) {
     s32 i, j;
 
     for (i = 255; i != -1; i--) {
-        D_800B6E70[i].x = dx + D_800B6E70[i].x;
-        D_800B6E70[i].y = dy + D_800B6E70[i].y;
-        D_800B6E70[i].z = dz + D_800B6E70[i].z;
+        gSpawns[i].x = dx + gSpawns[i].x;
+        gSpawns[i].y = dy + gSpawns[i].y;
+        gSpawns[i].z = dz + gSpawns[i].z;
     }
     for (i = 63; i != -1; i--) {
         for (j = 15; j != -1; j--) {
-            D_800B71B8[i].v[j].vx = dx + D_800B71B8[i].v[j].vx;
-            D_800B71B8[i].v[j].vy = dy + D_800B71B8[i].v[j].vy;
-            D_800B71B8[i].v[j].vz = dz + D_800B71B8[i].v[j].vz;
+            gCameraPaths[i].v[j].vx = dx + gCameraPaths[i].v[j].vx;
+            gCameraPaths[i].v[j].vy = dy + gCameraPaths[i].v[j].vy;
+            gCameraPaths[i].v[j].vz = dz + gCameraPaths[i].v[j].vz;
         }
     }
 }
@@ -2933,15 +2933,15 @@ void func_80046394(void) {
     s32 scale = 0x1800;
 
     for (i = 0xFF; i != -1; i--) {
-        D_800B6E70[i].x = (D_800B6E70[i].x * scale) >> 12;
-        D_800B6E70[i].y = (D_800B6E70[i].y * scale) >> 12;
-        D_800B6E70[i].z = (D_800B6E70[i].z * scale) >> 12;
+        gSpawns[i].x = (gSpawns[i].x * scale) >> 12;
+        gSpawns[i].y = (gSpawns[i].y * scale) >> 12;
+        gSpawns[i].z = (gSpawns[i].z * scale) >> 12;
     }
     for (i = 63; i != -1; i--) {
         for (j = 15; j != -1; j--) {
-            D_800B71B8[i].v[j].vx = (D_800B71B8[i].v[j].vx * scale) >> 12;
-            D_800B71B8[i].v[j].vy = (D_800B71B8[i].v[j].vy * scale) >> 12;
-            D_800B71B8[i].v[j].vz = (D_800B71B8[i].v[j].vz * scale) >> 12;
+            gCameraPaths[i].v[j].vx = (gCameraPaths[i].v[j].vx * scale) >> 12;
+            gCameraPaths[i].v[j].vy = (gCameraPaths[i].v[j].vy * scale) >> 12;
+            gCameraPaths[i].v[j].vz = (gCameraPaths[i].v[j].vz * scale) >> 12;
         }
     }
 }
@@ -2969,18 +2969,18 @@ void func_80046498(void) {
     Unk80046498 *p;
 
     gProjDist = 0x100;
-    D_800B61FC = D_8009348C;
-    D_800B73D8 = 0;
-    D_800B6E98 = 0;
-    D_800B6B88 = 0;
-    D_800B70F0 = 0;
-    D_800B6DF8 = 0;
+    gDrawSteps = D_8009348C;
+    gDrawStep = 0;
+    gEnemyTotal = 0;
+    gEnemiesKilled = 0;
+    gInnocentTotal = 0;
+    gInnocentsKilled = 0;
     D_800B63D0 = 0;
-    D_800B7368 = 0;
+    gEditTime = 0;
     D_800B6EC8 = 0;
-    D_800B7118 = 0;
+    gEditMenuRow = 0;
     D_800B6CA0 = 0x40;
-    D_800B71A8 = 0;
+    gEditLevel = 0;
     p = (Unk80046498 *)gCurTask->vals;
     D_800B7048[0] = 0;
     D_800B7048[1] = 1;
@@ -2994,12 +2994,12 @@ void func_80046498(void) {
     p->unk1A = 0;
     p->unk1C = 0;
     p->unk26 = 0;
-    gTaskPtrs[4] = func_80072F2C(func_80046224, 0x20);
-    D_800B6CF0 = 0;
-    D_800B73B8 = (SVECTOR *)D_800B71B8;
+    gTaskPtrs[4] = createPlainTask(func_80046224, 0x20);
+    gEditPath = 0;
+    gEditPathPoints = (SVECTOR *)gCameraPaths;
     if (gOptions->unk0 != 0) {
         D_801F9A56 = 0xFF;
-        if (gCurTask->func == D_800B7350) {
+        if (gCurTask->func == gDeadTaskFunc) {
             TRAP();
         } else {
             gCurTask->func = func_80042AD8;
@@ -3007,7 +3007,7 @@ void func_80046498(void) {
     } else {
         createTask(func_8001EC38, 3, 4);
         gTaskPtrs[2] = (struct Task *)createTask(func_8004D31C, 3, 0x3B4);
-        if (gCurTask->func == D_800B7350) {
+        if (gCurTask->func == gDeadTaskFunc) {
             TRAP();
         } else {
             gCurTask->func = func_8004265C;
@@ -3016,10 +3016,10 @@ void func_80046498(void) {
 }
 
 s16 func_80046658(void) {
-    if (D_800B7258[0] != 0) {
+    if (gPadPressedMapped[0] != 0) {
         return -1;
     }
-    if (D_800B6B70 == 2 || D_800B6B70 == 4) {
+    if (gPadTypes == 2 || gPadTypes == 4) {
         return D_800B725C;
     }
     return 0;

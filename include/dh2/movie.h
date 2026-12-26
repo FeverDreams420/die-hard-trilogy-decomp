@@ -5,7 +5,7 @@
 
 #include "common.h"
 
-u8 *func_8007891C(u8 *s);
-char *func_80078980(char *);
+u8 *skipToDigit(u8 *s);
+char *getText(char *);
 
 #endif /* DH2_MOVIE_H */

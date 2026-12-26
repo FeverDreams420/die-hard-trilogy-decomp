@@ -49,29 +49,29 @@ s32 readCheatKeys(void) {
     s16 hit = 0;
     s16 i, j, k;
 
-    if (!(*(volatile s32 *)&D_800B6D60 & 2)) {
+    if (!(*(volatile s32 *)&gPadHeld & 2)) {
         return 0;
     }
     if (pad & 0xF0) {
-        if (pad & D_8009B46C) {
+        if (pad & gMaskTriangle) {
             addCheatKey('A');
-        } else if (pad & D_8009B472) {
+        } else if (pad & gMaskSquare) {
             addCheatKey('E');
-        } else if (pad & D_8009B46E) {
+        } else if (pad & gMaskCircle) {
             addCheatKey('O');
-        } else if (pad & D_8009B470) {
+        } else if (pad & gMaskCross) {
             addCheatKey('X');
         }
         hit = -1;
     }
     if (pad & 0xF000) {
-        if (pad & D_8009B464) {
+        if (pad & gMaskUp) {
             addCheatKey('U');
-        } else if (pad & D_8009B466) {
+        } else if (pad & gMaskDown) {
             addCheatKey('D');
-        } else if (pad & D_8009B468[0]) {
+        } else if (pad & gMaskLeft[0]) {
             addCheatKey('L');
-        } else if (pad & D_8009B46A) {
+        } else if (pad & gMaskRight) {
             addCheatKey('R');
         }
         hit = -1;

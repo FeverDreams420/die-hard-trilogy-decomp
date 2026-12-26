@@ -17,25 +17,25 @@ INCLUDE_RODATA("asm/dh2/nonmatchings/ui/text", D_80088AB8);
 
 INCLUDE_DATA("asm/dh2/nonmatchings/ui/text", gTitleClutRows);
 
-INCLUDE_DATA("asm/dh2/nonmatchings/ui/text", D_8009B464);
+INCLUDE_DATA("asm/dh2/nonmatchings/ui/text", gMaskUp);
 
-INCLUDE_DATA("asm/dh2/nonmatchings/ui/text", D_8009B468);
+INCLUDE_DATA("asm/dh2/nonmatchings/ui/text", gMaskLeft);
 
-INCLUDE_DATA("asm/dh2/nonmatchings/ui/text", D_8009B46C);
+INCLUDE_DATA("asm/dh2/nonmatchings/ui/text", gMaskTriangle);
 
-INCLUDE_DATA("asm/dh2/nonmatchings/ui/text", D_8009B470);
+INCLUDE_DATA("asm/dh2/nonmatchings/ui/text", gMaskCross);
 
-INCLUDE_DATA("asm/dh2/nonmatchings/ui/text", D_8009B474);
+INCLUDE_DATA("asm/dh2/nonmatchings/ui/text", gMaskR1);
 
-INCLUDE_DATA("asm/dh2/nonmatchings/ui/text", D_8009B478);
+INCLUDE_DATA("asm/dh2/nonmatchings/ui/text", gMaskL1);
 
-INCLUDE_DATA("asm/dh2/nonmatchings/ui/text", D_8009B47C);
+INCLUDE_DATA("asm/dh2/nonmatchings/ui/text", gMaskSelect);
 
-INCLUDE_DATA("asm/dh2/nonmatchings/ui/text", D_8009B480);
+INCLUDE_DATA("asm/dh2/nonmatchings/ui/text", gMaskMouseLeft);
 
-INCLUDE_DATA("asm/dh2/nonmatchings/ui/text", D_8009B484);
+INCLUDE_DATA("asm/dh2/nonmatchings/ui/text", gMaskStartOrCross);
 
-INCLUDE_DATA("asm/dh2/nonmatchings/ui/text", D_8009B488);
+INCLUDE_DATA("asm/dh2/nonmatchings/ui/text", gMaskGunAux);
 
 INCLUDE_DATA("asm/dh2/nonmatchings/ui/text", gFont);
 
@@ -61,7 +61,7 @@ void updateLogoCamera(void) {
     gRelPos.vz = -gLogoCameraPos.vz;
     setViewRotation3(&gCameraRot, &gViewMatrix);
     ApplyMatrix(&gViewMatrix, &gRelPos, &gTempVec);
-    func_80085EA0(&gViewMatrix, &gTempVec);
+    TransMatrix(&gViewMatrix, &gTempVec);
     SetRotMatrix(&gViewMatrix);
     SetTransMatrix(&gViewMatrix);
 }
@@ -70,16 +70,16 @@ typedef struct {
     s16 x, y, w, h;
 } Unk80075900_Rect;
 
-void func_80075900(s32 top, s32 bottom) {
+void setDrawAreaRows(s32 top, s32 bottom) {
     Unk80075900_Rect r;
     DR_AREA *area = gNextPrim;
 
     r.w = 320;
     r.h = bottom - top;
     r.x = D_800B6C38;
-    r.y = top + D_800B7110;
+    r.y = top + gDispOffsetY;
     SetDrawArea(area, &r);
-    AddPrim(D_800B7018 + 0xF9, area++);
+    AddPrim(gCurOt + 0xF9, area++);
     gNextPrim = area;
 }
 
@@ -119,7 +119,7 @@ typedef struct {
     s16 val;
 } Unk8007597C_Arg;
 
-void func_800774D8(s32 level);
+void drawFadeTile(s32 level);
 s32 drawBlackMesh(u8 *data, Unk8007597C_Arg *arg);
 
 void logoFlyTask(void) {
@@ -131,7 +131,7 @@ void logoFlyTask(void) {
     arg.val = d->z;
     if (d->fade < 0x1000) {
         d->fade += 0x199;
-        func_800774D8(0x1000 - d->fade);
+        drawFadeTile(0x1000 - d->fade);
     }
     if (d->z > 0) {
         d->z -= 0x400;
@@ -170,7 +170,7 @@ void logoFadeTask(void) {
     arg.val = d->z;
     drawBlackMesh(gLogoMesh, &arg);
     d->fade -= 0x200;
-    func_800774D8(0x1000 - d->fade);
+    drawFadeTile(0x1000 - d->fade);
     if (d->fade < 0) {
         gLogoState = 2;
         gCurTask->func = logoFlyTask;
@@ -214,16 +214,16 @@ void logoTask(void) {
     }
     if (d->fade != 0) {
         d->fade -= 0x3E;
-        func_800774D8(0x1000 - d->fade);
+        drawFadeTile(0x1000 - d->fade);
         if (d->fade < 0) {
             gCurTask->func = logoFlyTask;
             return;
         }
         if (d->fade >= 0x7D) {
-            func_80075900(0x60, 0xA8);
+            setDrawAreaRows(0x60, 0xA8);
         }
     } else if (d->z >= 0xC80) {
-        func_80075900(0x60, 0xA8);
+        setDrawAreaRows(0x60, 0xA8);
     }
 }
 
@@ -446,12 +446,12 @@ s16 drawText(x, y, text, sx, sy, top, bottom)
     w = 0;
     gTempVec.vz = 0x100;
     PushMatrix();
-    func_800862A0(0x100);
-    func_800863D0(gScreenWidth >> 1, gScreenHeight >> 1);
+    SetGeomScreen(0x100);
+    SetGeomOffset(gScreenWidth >> 1, gScreenHeight >> 1);
     scale.vx = (sx * 600) >> 12;
     scale.vy = (sy * 0x555) >> 12;
     scale.vz = 0x1000;
-    func_80085EA0(&gTempMatrix, &gTempVec);
+    TransMatrix(&gTempMatrix, &gTempVec);
     setViewRotation3(&rot, &gTempMatrix);
     ScaleMatrix(&gTempMatrix, &scale);
     SetRotMatrix(&gTempMatrix);
@@ -480,7 +480,7 @@ s16 drawText(x, y, text, sx, sy, top, bottom)
             w += 0x17A0;
         }
         mesh = getPackEntry(gFont, c);
-        if ((u8 *)gNextPrim - D_800B70A8 >= 0xD800 - mesh->nfaces * 36) {
+        if ((u8 *)gNextPrim - gPrimStart >= 0xD800 - mesh->nfaces * 36) {
             gTextSemi = 0;
             break;
         }
@@ -502,7 +502,7 @@ s16 drawText(x, y, text, sx, sy, top, bottom)
                     if ((u16)z > 0x400) {
                         TRAP();
                     }
-                    AddPrim(D_800B7018 + z, g3++);
+                    AddPrim(gCurOt + z, g3++);
                     gNextPrim = g3;
                 }
             } else {
@@ -521,7 +521,7 @@ s16 drawText(x, y, text, sx, sy, top, bottom)
                     if ((u16)z > 0x400) {
                         TRAP();
                     }
-                    AddPrim(D_800B7018 + z, p++);
+                    AddPrim(gCurOt + z, p++);
                     gNextPrim = p;
                 }
             }
@@ -537,13 +537,13 @@ s16 drawText(x, y, text, sx, sy, top, bottom)
         ft->y1 = 0;
         ft->y2 = 0;
         ft->tpage = gTexInfo[0].tpage0;
-        AddPrim(D_800B7018 + gTextOt, ft++);
+        AddPrim(gCurOt + gTextOt, ft++);
         gNextPrim = ft;
     }
     PopMatrix();
-    func_800862A0(gProjDist);
+    SetGeomScreen(gProjDist);
     gTextOt = 1;
-    func_800739F8();
+    resetGeomOffset();
     return w >> 12;
 }
 
@@ -641,7 +641,7 @@ s32 drawBlackMesh(u8 *data, Unk8007597C_Arg *arg) {
     gTempVec.vy = arg->y - 0xB4;
     gTempVec.vz = arg->val;
     PushMatrix();
-    func_80085EA0(&gTempMatrix, &gTempVec);
+    TransMatrix(&gTempMatrix, &gTempVec);
     SetTransMatrix(&gTempMatrix);
     setViewRotation3(&rot, &gTempMatrix);
     ScaleMatrix(&gTempMatrix, &scale);
@@ -656,7 +656,7 @@ s32 drawBlackMesh(u8 *data, Unk8007597C_Arg *arg) {
             if (!(gGteFlag & ~0x1FFF)) {
                 SetPolyF3(p);
                 p->b0 = p->g0 = p->r0 = 0;
-                AddPrim(D_800B7018, p);
+                AddPrim(gCurOt, p);
                 p++;
                 gNextPrim = p;
             }
@@ -667,7 +667,7 @@ s32 drawBlackMesh(u8 *data, Unk8007597C_Arg *arg) {
             if (!(gGteFlag & ~0x1FFF)) {
                 SetPolyF4(p);
                 p->b0 = p->g0 = p->r0 = 0;
-                AddPrim(D_800B7018, p);
+                AddPrim(gCurOt, p);
                 p++;
                 gNextPrim = p;
             }
@@ -733,7 +733,7 @@ s32 placeSwirlPuff(SVECTOR *pos, Unk80077BB0 *d, s16 h) {
 
 extern u16 D_800BD78E;
 
-void func_800774D8(s32 level) {
+void drawFadeTile(s32 level) {
     TILE *t = gNextPrim;
     void *p;
     s32 v = ((s16)level * 255) >> 12;
@@ -755,10 +755,10 @@ void func_800774D8(s32 level) {
     t->g0 = 0;
     t->b0 = 0;
     SetSemiTrans(t, 1);
-    AddPrim(D_800B7018 + 1, t++);
+    AddPrim(gCurOt + 1, t++);
     p = t;
     SetDrawMode(p, 1, 1, D_800BD78E, 0);
-    AddPrim(D_800B7018 + 1, p);
+    AddPrim(gCurOt + 1, p);
     gNextPrim = (void *)((u8 *)p + 12);
 }
 
@@ -802,10 +802,10 @@ void swirlTask(void) {
     s32 n;
     s16 i;
 
-    if ((u8 *)gNextPrim - D_800B70A8 <= 0xD25F) {
+    if ((u8 *)gNextPrim - gPrimStart <= 0xD25F) {
         k = 0;
         row = 5;
-        func_800862A0(gProjDist = d->screenDist);
+        SetGeomScreen(gProjDist = d->screenDist);
         prim = gNextPrim;
         PushMatrix();
         SetRotMatrix(&gViewMatrix);
@@ -874,7 +874,7 @@ void swirlTask(void) {
                                 if ((gOtz >> 6) > 0xFA) {
                                     TRAP();
                                 }
-                                AddPrim(D_800B7018 + (gOtz >> 6), prim++);
+                                AddPrim(gCurOt + (gOtz >> 6), prim++);
                             }
                         }
                     }
@@ -940,7 +940,7 @@ void createSwirl(SVECTOR *pos) {
     }
 }
 
-s32 func_80077CE0(s32 *buf, u32 size) {
+s32 sumWords(s32 *buf, u32 size) {
     s32 sum = 0;
     s32 n = size >> 2;
 

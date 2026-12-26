@@ -11,7 +11,7 @@
 #include "dh2/gfx/transform.h"
 #include "dh2/level/level_setup.h"
 
-extern u8 D_801F9664[];
+extern u8 gJointMem[];
 
 INCLUDE_RODATA("asm/dh2/nonmatchings/gfx/anim", D_80088100);
 
@@ -106,7 +106,7 @@ void orientAnim(s16 id) {
 }
 #endif
 
-void func_8003456C(SVECTOR *a, SVECTOR *b, SVECTOR *out) {
+void addVec(SVECTOR *a, SVECTOR *b, SVECTOR *out) {
     out->vx = a->vx + b->vx;
     out->vy = a->vy + b->vy;
     out->vz = a->vz + b->vz;
@@ -147,17 +147,17 @@ void func_800345AC(s16 id) {
         d.vx = pt[0].vx - d.vx;
         d.vy = pt[0].vy - d.vy;
         d.vz = pt[0].vz - d.vz;
-        func_8003456C(&d, &pt[0], &pt[0]);
-        func_8003456C(&d, &pt[1], &pt[1]);
-        func_8003456C(&d, &pt[2], &pt[2]);
-        func_8003456C(&d, &pt[3], &pt[3]);
+        addVec(&d, &pt[0], &pt[0]);
+        addVec(&d, &pt[1], &pt[1]);
+        addVec(&d, &pt[2], &pt[2]);
+        addVec(&d, &pt[3], &pt[3]);
         d.vx = -d.vx;
         d.vy = -d.vy;
         d.vz = -d.vz;
-        func_8003456C(&d, &pt[4], &pt[4]);
-        func_8003456C(&d, &pt[5], &pt[5]);
-        func_8003456C(&d, &pt[6], &pt[6]);
-        func_8003456C(&d, &pt[7], &pt[7]);
+        addVec(&d, &pt[4], &pt[4]);
+        addVec(&d, &pt[5], &pt[5]);
+        addVec(&d, &pt[6], &pt[6]);
+        addVec(&d, &pt[7], &pt[7]);
         lerpVec3((s16 *)&pt[2], (s16 *)&pt[3], 0x800, (s16 *)&d);
         lerpVec3((s16 *)&pt[2], (s16 *)&d, 0x400, (s16 *)&pt[2]);
         lerpVec3((s16 *)&pt[3], (s16 *)&d, 0x400, (s16 *)&pt[3]);
@@ -181,7 +181,7 @@ typedef struct {
     u16 unk1A;
 } Unk800348D4;
 
-void func_800348D4(Unk800348D4 *f) {
+void initBones(Unk800348D4 *f) {
     s16 i = 0;
 
     while (f[i].v0 != -1) {
@@ -217,18 +217,18 @@ void func_80034A18(void) {
     s32 n;
     Entry16 *e;
 
-    if (D_800B6E68 == 0) {
-        D_800B6E68 = -1;
-        gJoints = (Unk800B7398 *)func_80024F60((s32)D_801F9664);
-        func_800348D4(D_80093EC0);
-        func_800348D4(D_8009402C);
-        func_800348D4(D_80094470);
-        func_800348D4(D_80094198);
-        func_800348D4(D_80094304);
-        func_800348D4(D_8009487C);
-        func_800348D4(D_80094710);
-        func_800348D4(gShadowBones);
-        func_800348D4(D_800949E8);
+    if (gJointsReady == 0) {
+        gJointsReady = -1;
+        gJoints = (Unk800B7398 *)align4((s32)gJointMem);
+        initBones(D_80093EC0);
+        initBones(D_8009402C);
+        initBones(D_80094470);
+        initBones(D_80094198);
+        initBones(D_80094304);
+        initBones(D_8009487C);
+        initBones(D_80094710);
+        initBones(gShadowBones);
+        initBones(D_800949E8);
         n = D_8019B140[0];
         gAnims = (Entry16 *)&D_8019B140[1];
         base = (s32)D_8019B140;
@@ -237,9 +237,9 @@ void func_80034A18(void) {
             e->p = (int *)(base + (s32)e->p);
         }
         gAnims = (Entry16 *)&D_8019B140[1];
-        D_800B7288 = 0;
-        D_800B7038 = (s32 *)D_8019B140[0];
-        if (gCurTask->func == D_800B7350) {
+        gCopyPos = 0;
+        gCopyDest = (s32 *)D_8019B140[0];
+        if (gCurTask->func == gDeadTaskFunc) {
             TRAP();
         } else {
             gCurTask->func = func_80034BA0;
@@ -259,13 +259,13 @@ void func_80034BA0(void) {
     Unk80034BA0 *p = (Unk80034BA0 *)gCurTask->vals;
 
     do {
-        orientAnim(D_800B7288);
-        func_800345AC(D_800B7288);
-        if (++D_800B7288 == (s32)D_800B7038) {
+        orientAnim(gCopyPos);
+        func_800345AC(gCopyPos);
+        if (++gCopyPos == (s32)gCopyDest) {
             p->unk0 = 0;
-            func_80072B00(D_800B6BC8, D_800B7430 + 0x2D);
+            startFileLoad(gLevelPack, gLoadedLevel + 0x2D);
             gLoadDoneFunc = func_8003CF4C;
-            if (gCurTask->func == D_800B7350) {
+            if (gCurTask->func == gDeadTaskFunc) {
                 TRAP();
             } else {
                 gCurTask->func = loadFileTask;
@@ -275,7 +275,7 @@ void func_80034BA0(void) {
     } while (i--);
 }
 
-void func_80034C88(SVECTOR *pos, SVECTOR *vel, s32 count, s32 scale) {
+void moveVecs(SVECTOR *pos, SVECTOR *vel, s32 count, s32 scale) {
     s32 unused;
     s32 i;
 
@@ -604,7 +604,7 @@ typedef struct {
     s32 uv3;
 } Unk80035974;
 
-void func_80035974(s16 rot, Unk80035974 *p) {
+void rotateQuadXY(s16 rot, Unk80035974 *p) {
     s32 xy[4];
 
     xy[0] = p->xy0;
@@ -837,7 +837,7 @@ Unk80035A18_Anim *anim;
     ScaleMatrix(&D_801F77C8, &scl);
     MulMatrix0(&gViewMatrix, &D_801F77C8, &gTempMatrix);
     SetRotMatrix(&gTempMatrix);
-    func_80085EA0(&gTempMatrix, &gTempVec);
+    TransMatrix(&gTempMatrix, &gTempVec);
     SetTransMatrix(&gTempMatrix);
     RotTrans(&gZeroVec, &a, &gGteFlag);
     depth = a.vz;
@@ -870,21 +870,21 @@ Unk80035A18_Anim *anim;
     } else {
         ret = 6;
     }
-    if ((u8 *)gNextPrim - D_800B70A8 > 0xD1BF) {
+    if ((u8 *)gNextPrim - gPrimStart > 0xD1BF) {
         func_80048E64();
         goto end;
     }
-    gNextPrim = (void *)func_80024F60((s32)gNextPrim);
+    gNextPrim = (void *)align4((s32)gNextPrim);
     if (fade == -1) {
         gBodyOt = gNextPrim;
         gNextPrim = gBodyOt + 7;
         ClearOTagR(gBodyOt, 6);
-        AddPrims(D_800B7018, gBodyOt + 5, gBodyOt);
+        AddPrims(gCurOt, gBodyOt + 5, gBodyOt);
     } else {
         gBodyOt = gNextPrim;
         gNextPrim = gBodyOt + 7;
         ClearOTagR(gBodyOt, 6);
-        AddPrims(D_800B7018 + gOtz, gBodyOt + 5, gBodyOt);
+        AddPrims(gCurOt + gOtz, gBodyOt + 5, gBodyOt);
         func_80048E64();
     }
     p = gNextPrim;
@@ -1776,7 +1776,7 @@ Unk80035A18_Anim *anim;
             p->y3 = (by + ey) - ex;
             p->x2 = (bx + ex) - ey;
             p->y2 = ex + (by + ey);
-            func_80035974(randRange(4), (Unk80035974 *)p);
+            rotateQuadXY(randRange(4), (Unk80035974 *)p);
             SetPolyFT4(p);
             tex = &gTexInfo[67];
             *(u32 *)&p->u0 = *(u32 *)&tex->u0;
@@ -1801,7 +1801,7 @@ Unk80035A18_Anim *anim;
             p->y3 = (by + ey) - ex;
             p->x2 = (bx + ex) - ey;
             p->y2 = ex + (by + ey);
-            func_80035974(randRange(4), (Unk80035974 *)p);
+            rotateQuadXY(randRange(4), (Unk80035974 *)p);
             tex = tex - 60;
             *(u32 *)&p->u0 = *(u32 *)&tex->u0;
             *(u32 *)&p->u1 = *(u32 *)&tex->u1c;
@@ -1949,7 +1949,7 @@ Unk80035A18_Anim *anim;
             p->b0 = k / 2;
             AddPrim(gBodyOt + 4, p++);
         }
-    } else if (shadow != 0 && D_800B7430 != 7 && depth < 0x2000) {
+    } else if (shadow != 0 && gLoadedLevel != 7 && depth < 0x2000) {
         for (bone = (Unk80035A18_Bone *)gShadowBones; bone->v[0] != (SVECTOR *)-1; bone++) {
             h = shadow + bone->v[0]->vy;
             gTempPos.vx = bone->v[0]->vx + ((h * sn) >> 12);
@@ -1996,7 +1996,7 @@ Unk80035A18_Anim *anim;
             SetSemiTrans(p, 1);
             gOtz = a.vz >> 5;
             if (gOtz > 8 && gOtz < 0x400) {
-                AddPrim(D_800B7018 + gOtz, p++);
+                AddPrim(gCurOt + gOtz, p++);
             }
         }
     }

@@ -10,7 +10,7 @@
 extern SVECTOR D_80096F48[4];
 extern SVECTOR D_80096F68[2];
 
-void func_800466B4(DVECTOR *p) {
+void clampBackdropPoint(DVECTOR *p) {
     s16 dx = 0xA0 - p->vx;
     s16 dy = 0x78 - p->vy;
 
@@ -28,12 +28,12 @@ void func_800466B4(DVECTOR *p) {
 
 extern SVECTOR D_80096F48[];
 
-void func_80046764(void) {
+void drawBackdrop(void) {
     SVECTOR v[4];
     POLY_G4 *p = gNextPrim;
     s16 i;
 
-    if ((u8 *)p - D_800B70A8 > 0xD7DB) {
+    if ((u8 *)p - gPrimStart > 0xD7DB) {
         return;
     }
     gTempPos.vy = gCameraRot.vy;
@@ -48,15 +48,15 @@ void func_80046764(void) {
         v[i].vy = gTempVec.vy;
         v[i].vz = gTempVec.vz;
     } while (i--);
-    func_80085EA0(&gTempMatrix, &gZeroVec32);
+    TransMatrix(&gTempMatrix, &gZeroVec32);
     SetRotMatrix(&gViewMatrix);
     SetTransMatrix(&gTempMatrix);
     RotTransPers4(&v[0], &v[1], &v[2], &v[3], (s32 *)&p->x0, (s32 *)&p->x1, (s32 *)&p->x3, (s32 *)&p->x2, &gGteP, &gGteFlag);
     PopMatrix();
-    func_800466B4((DVECTOR *)&p->x0);
-    func_800466B4((DVECTOR *)&p->x1);
-    func_800466B4((DVECTOR *)&p->x2);
-    func_800466B4((DVECTOR *)&p->x3);
+    clampBackdropPoint((DVECTOR *)&p->x0);
+    clampBackdropPoint((DVECTOR *)&p->x1);
+    clampBackdropPoint((DVECTOR *)&p->x2);
+    clampBackdropPoint((DVECTOR *)&p->x3);
     p->r3 = D_800B63B4;
     p->g3 = D_800B63B6;
     p->b3 = D_800B63B8;
@@ -70,7 +70,7 @@ void func_80046764(void) {
     p->g0 = 0x20;
     p->b0 = 0x32;
     SetPolyG4(p);
-    AddPrim(D_800B7018 + 0x3FE, p++);
+    AddPrim(gCurOt + 0x3FE, p++);
     gNextPrim = p;
 }
 
@@ -79,8 +79,8 @@ void func_800469A8(void) {
     POLY_G4 *prim = gNextPrim;
     s16 i;
 
-    if ((u8 *)prim - D_800B70A8 < 0xD7DC) {
-        if (D_800B7430 == 6) {
+    if ((u8 *)prim - gPrimStart < 0xD7DC) {
+        if (gLoadedLevel == 6) {
             D_80096F68[0].vy = 0x400;
             D_80096F68[1].vy = 0x400;
         } else {
@@ -101,7 +101,7 @@ void func_800469A8(void) {
             v[i].vy = gTempVec.vy;
             v[i].vz = gTempVec.vz;
         } while (i--);
-        func_80085EA0(&gTempMatrix, &gZeroVec32);
+        TransMatrix(&gTempMatrix, &gZeroVec32);
         SetRotMatrix(&gViewMatrix);
         SetTransMatrix(&gTempMatrix);
         RotTransPers(&v[0], (s32 *)&prim->x0, &gGteP, &gGteFlag);
@@ -116,10 +116,10 @@ void func_800469A8(void) {
         prim->y2 = gScreenHeight;
         prim->x3 = 0x200;
         prim->y3 = gScreenHeight;
-        func_800466B4((DVECTOR *)&prim->x0);
-        func_800466B4((DVECTOR *)&prim->x1);
-        func_800466B4((DVECTOR *)&prim->x2);
-        func_800466B4((DVECTOR *)&prim->x3);
+        clampBackdropPoint((DVECTOR *)&prim->x0);
+        clampBackdropPoint((DVECTOR *)&prim->x1);
+        clampBackdropPoint((DVECTOR *)&prim->x2);
+        clampBackdropPoint((DVECTOR *)&prim->x3);
         PopMatrix();
         prim->r3 = 0xFF;
         prim->g3 = 0xFF;
@@ -134,7 +134,7 @@ void func_800469A8(void) {
         prim->g0 = 0x3C;
         prim->b0 = 0x3C;
         SetPolyG4(prim);
-        AddPrim(D_800B7018 + 0x3FF, prim);
+        AddPrim(gCurOt + 0x3FF, prim);
         prim++;
         gNextPrim = prim;
     }

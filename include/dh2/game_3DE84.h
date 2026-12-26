@@ -8,8 +8,8 @@
 #include "dh2/game_types.h"
 
 void getFaceCenter();
-void func_8003E8A4(SVECTOR *pos, s16 *sxy);
-Unk8002B728_Face *func_8003EB60(SVECTOR *);
+void projectPoint(SVECTOR *pos, s16 *sxy);
+Unk8002B728_Face *findFloorFace(SVECTOR *);
 void func_80046498(void);
 s16 func_80046658(void);
 

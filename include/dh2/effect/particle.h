@@ -5,6 +5,6 @@
 
 #include "common.h"
 
-void func_8005D474(void);
+void motesInitTask(void);
 
 #endif /* DH2_EFFECT_PARTICLE_H */

@@ -208,7 +208,7 @@ void func_80027AB4(Unk8002B728_Face *f) {
     if (a.vz < 0x80 || b.vz < 0x80) {
         return;
     }
-    if (a.vz < func_80025B40(a.vx / 2)) {
+    if (a.vz < absInt(a.vx / 2)) {
         return;
     }
     x = gProjDist * a.vx / a.vz + D_800B6BD8;
@@ -240,7 +240,7 @@ void func_80027AB4(Unk8002B728_Face *f) {
     }
     nx = dx * gProjDist * half / (len * gOtz);
     ny = dy * gProjDist * half / (len * gOtz);
-    prim = (POLY_FT4 *)D_800B6B90;
+    prim = (POLY_FT4 *)gNextRawFT4;
     prim->x0 = s1.vx + ny;
     prim->y0 = s1.vy - nx;
     prim->x1 = s1.vx - ny;
@@ -257,5 +257,5 @@ void func_80027AB4(Unk8002B728_Face *f) {
     if (gOtz < 0x58) {
         gOtz = 0x58;
     }
-    AddPrim(D_800B7018 + (gOtz >> 3), D_800B6B90++);
+    AddPrim(gCurOt + (gOtz >> 3), gNextRawFT4++);
 }

@@ -7,30 +7,30 @@
 #include "dh2/game_types.h"
 #include "dh2/vec.h"
 
-void func_800652DC(void);
-void func_80065328(void);
-void func_800653C4(s16 arg0, s16 arg1, s16 arg2);
-void func_80065430(s16 arg0);
+void muteAllVoices(void);
+void restoreVoiceVolumes(void);
+void playSoundPanned(s16 arg0, s16 arg1, s16 arg2);
+void playSoundCentered(s16 arg0);
 void func_80065564(void);
 void func_800655BC(void);
 void func_8006576C(Unk8002A35C *pos);
-void func_800658EC(s16 id);
+void playSweepSound(s16 id);
 void func_800659E0(s16 id, struct Task *task);
-void func_80065C10(s16 arg);
-void func_80065D58(s16 arg);
-void func_80065E44(s16 id, void *pos);
+void playSoundStereo(s16 arg);
+void playSpeech(s16 arg);
+void playSoundAtPos(s16 id, void *pos);
 void func_80065F3C(s16 id, void *pos);
-void func_80066168(s16 voice);
-void func_80066474(void);
+void voiceFollowTask(s16 voice);
+void initVoices(void);
 void func_800665B4(void);
-void func_800665E4(void);
+void updateVoices(void);
 void func_8006684C();
-void func_800669A0(s16 v);
-void func_80066B70(Unk8015EB3C *arg0, s32 arg1);
+void voiceSweep(s16 v);
+void playSound(Unk8015EB3C *arg0, s32 arg1);
 void setCdVolume(s32 vol, s32 pan);
 void initSound(void);
-s32 func_8006704C();
-void func_80067138(void);
-void func_80067194(void);
+s32 loadSounds();
+void playMenuMoveSound(void);
+void playMenuSelectSound(void);
 
 #endif /* DH2_ENGINE_SOUND_H */
