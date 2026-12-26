@@ -494,7 +494,7 @@ void drawPercent(Unk80064CD8_Obj *o) {
     if (o->percentZoom < 0x100) {
         o->percentZoom += gFrameStep * 32;
         if (o->percentZoom >= 0x100) {
-            func_80068500(10);
+            playSoundWide(10);
             c1.c[0] = 0xFF;
             c1.c[1] = 0xFF;
             c1.c[2] = 0xFF;
@@ -696,7 +696,7 @@ void resultsTask(void) {
             p->state = 0;
             p->timer = 10;
             p->multiplierZoom = 0x10;
-            func_80068500(3);
+            playSoundWide(3);
         }
         break;
     case 0:
@@ -774,7 +774,7 @@ void resultsTask(void) {
         }
         if (p->timer-- < 0) {
             if (p->tally != 3) {
-                func_80068500(3);
+                playSoundWide(3);
                 p->state = 0;
                 p->timer = 10;
                 p->multiplierZoom = 0x10;
@@ -887,7 +887,7 @@ void resultsInitTask(void) {
     setScreenWidth(0x140);
     D_800B5E5C = gScreenWidth >> 1;
     D_800B5E64 = gScreenHeight >> 1;
-    func_80072E40();
+    applyGeomOffset();
     blankDisplay(10);
     removeTasksByFlags(1);
     initVoices();
@@ -1171,7 +1171,7 @@ s16 voice;
     SpuSetVoiceAttr(&gVoiceAttr);
 }
 
-void func_800669C0(Unk800B659C *obj, s16 side) {
+void playScrapeSound(Unk800B659C *obj, s16 side) {
     s16 l;
     s16 r;
     s32 d;
@@ -1198,6 +1198,6 @@ void func_800669C0(Unk800B659C *obj, s16 side) {
         gSoundReq.pitch += d;
         playSound(&gSoundReq, (s32)voiceFadeOut);
     } else {
-        func_800686A0((s16)randRange(2) + 3, &obj->pos, (s16)randRange(8) + 0xC);
+        playFadingSoundFrom((s16)randRange(2) + 3, &obj->pos, (s16)randRange(8) + 0xC);
     }
 }

@@ -472,7 +472,7 @@ Patterns that turned a near-miss into a match. Each names the DH1 function where
 | `obj->unk10A` loaded before an `abs` branch | `if (obj->unk10A > ABS(d))` (0x8004566C) |
 | `addu v1,v0,v1` operand order with a `- 2` folded the wrong way | `randRange(4) + (s16)(obj->unkE6 - 2)` stops GCC reassociating the constant (0x8004566C) |
 | Fields of `obj+0x114` (or `+0x2C`) read through a saved register | A sub-struct pointer set at the top, `route = &obj->plan.patrol;`; keep the fields the original reads off `obj` as `obj->...` (0x8004566C, 0x80046030, 0x8003614C, 0x8005B6AC) |
-| Two `func_80042538` calls where ours has three | Each case ends `f(...); break;` and the shared case comes last in the `switch`, so GCC cross-jumps the tails (0x8003614C) |
+| Two `startModelLoad` calls where ours has three | Each case ends `f(...); break;` and the shared case comes last in the `switch`, so GCC cross-jumps the tails (0x8003614C) |
 | `move a0,s0` in an empty callee's delay slot | The callee takes the object: `void playerState3(Actor *obj) {}` (0x8005D1B4) |
 | `step = (a << 12) / b` result in a saved register, then moved to `a2` | `step = ...; step = lerp12(x, 1, step);`, one `s32` variable (0x8003A8A4) |
 | A 16-byte gap between two stack locals | The first one is a `VECTOR` (passed with a cast) or an unused `VECTOR` follows it (0x8003B04C, 0x8004566C) |

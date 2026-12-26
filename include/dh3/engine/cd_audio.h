@@ -5,7 +5,7 @@
 
 #include "common.h"
 
-void func_8005CF28(void);
+void loadLevelTask(void);
 extern void stopCdAudio(void);
 extern void resumeCdAudio(void);
 

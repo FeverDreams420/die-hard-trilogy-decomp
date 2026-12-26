@@ -37,7 +37,7 @@ Entry18 *gCdFiles = (Entry18 *)0x80010000;
 
 extern Entry18 *gCdFiles;
 
-s32 func_80071B54(s32 i) {
+s32 getFileSize(s32 i) {
     return gCdFiles[(s16)i].size;
 }
 
@@ -101,7 +101,7 @@ void reloadLoader(void) {
     ResetCallback();
     func_8007B120();
     flushICache();
-    func_80078304(1);
+    startNextExe(1);
 }
 
 extern volatile s16 gCdRetries;
@@ -570,7 +570,7 @@ void killTask(struct Task *task) {
 }
 
 extern void initTasks(void);
-extern void func_80073138(void);
+extern void rebootTask(void);
 
 extern s16 D_800B5F3C;
 extern s16 D_800B5E3C;
@@ -582,7 +582,7 @@ void runTasks(void) {
     initTasks();
     D_800B5F3C = 0;
     D_800B5E3C = 0;
-    gCurTask->func = func_80073138;
+    gCurTask->func = rebootTask;
     while (gGameMode != 10) {
         D_800B651C++;
         D_800B5F14++;
@@ -607,7 +607,7 @@ void flushICache(void) {
     ExitCriticalSection();
 }
 
-void func_80072E40(void) {
+void applyGeomOffset(void) {
     SetGeomOffset(D_800B5E5C, D_800B5E64 + D_800B6364);
 }
 
@@ -635,7 +635,7 @@ void resetHardware(void) {
         D_800B5E64 = 0x80;
     }
     D_800B5E5C = 0xA0;
-    func_80072E40();
+    applyGeomOffset();
     gProjDist = 0x200;
     SetGeomScreen(0x200);
     r.x = 0;
@@ -690,7 +690,7 @@ void gameMain(void) {
         D_800B5E64 = 0x80;
         func_8007F59C(1);
     }
-    func_80072E40();
+    applyGeomOffset();
     gProjDist = 0x200;
     SetGeomScreen(0x200);
     rect.x = 0;
@@ -704,14 +704,14 @@ void gameMain(void) {
     VSync(0);
     SetDispMask(1);
     runTasks();
-    func_80078304(D_800B63CC);
+    startNextExe(D_800B63CC);
 }
 
 extern s16 D_800B5FAC;
 
 extern void bootTask(void);
 
-void func_80073138(void) {
+void rebootTask(void) {
     D_800B5FAC = 0;
     gCurTask->func = bootTask;
 }
@@ -732,7 +732,7 @@ void createFrameTask(void) {
     struct Task *t;
     Unk80074138 *db;
 
-    t = func_80073D98(frameTask, 5);
+    t = createTaskAfterCurrent(frameTask, 5);
     D_801F8100 = (void *)t;
     db = *(Unk80074138 **)((u8 *)t + 0x1C);
     db->prim[0] = (u32 *)gPrimBuf0;
@@ -768,7 +768,7 @@ void createFrameTask(void) {
     runTask((struct Task *)D_801F8100);
 }
 
-void func_80073348(void) {
+void endLogoTask(void) {
     if (gLogoState == 1) {
         gLogoState = 2;
         removeCurrentTask();
@@ -776,7 +776,7 @@ void func_80073348(void) {
 }
 
 extern void resetHardware(void);
-extern void func_80073714(void);
+extern void waitBootTask(void);
 extern void InitPAD(u8 *bufA, s32 lenA, u8 *bufB, s32 lenB);
 
 extern u8 *gPadBuffer0;
@@ -826,9 +826,9 @@ void bootTask(void) {
     D_800B64DC = 0;
     gScreenWidth = 0x140;
     gScreenHeight = 0x100;
-    func_80073D98(logoInitTask, 4);
+    createTaskAfterCurrent(logoInitTask, 4);
     createFrameTask();
-    gCurTask->func = func_80073714;
+    gCurTask->func = waitBootTask;
 }
 
 void readPads(void);
@@ -860,12 +860,12 @@ void frameTask(void) {
 void func_8007370C(void) {
 }
 
-extern void func_8001E470(void);
+extern void initGameTask(void);
 
-void func_80073714(void) {
+void waitBootTask(void) {
     if (D_800B5FAC != -1) {
         D_800B62F4 = 1;
-        gCurTask->func = func_8001E470;
+        gCurTask->func = initGameTask;
     }
 }
 
@@ -1000,7 +1000,7 @@ void initTaskMem(void) {
     gPools.free[0] = gPoolInfo.count[0] - gPools.free[0];
 }
 
-struct Task *func_80073D98(void (*fn)(), s16 flags) {
+struct Task *createTaskAfterCurrent(void (*fn)(), s16 flags) {
     struct Task *t;
     struct Task *next;
     s16 found;

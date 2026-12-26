@@ -20,7 +20,7 @@
 #include "dh3/ui/results.h"
 #include "dh3/ui/text.h"
 
-void func_8001F86C(void);
+void updateMapView(void);
 s16 randRange(s32);
 extern char *getText(char *);
 extern s16 drawText(s32 x, s32 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
@@ -39,7 +39,7 @@ typedef struct {
     VECTOR base;
 } Unk8004C828;
 
-void func_8004C828(void) {
+void swapCameraTask(void) {
     VECTOR unused;
     Unk8004C828 *p = (Unk8004C828 *)gCurTask->vals;
 
@@ -48,7 +48,7 @@ void func_8004C828(void) {
     gCameraPos.vy = (s16)getGroundHeight(&gCameraPos) + p->unk72;
     lookAtAngles32(&p->base, &gCameraPos, &gCameraRot);
     updateViewMatrix();
-    func_8001F86C();
+    updateMapView();
 }
 
 typedef struct {
@@ -66,11 +66,11 @@ typedef struct {
     VECTOR base;
 } Unk8004C8DC;
 
-void func_8004C8DC(VECTOR *pos) {
+void startSwapCamera(VECTOR *pos) {
     Unk8004C8DC *p = (Unk8004C8DC *)gTaskPtrs1[0]->vals;
 
     gTaskPtrs1[0]->saved = gTaskPtrs1[0]->func;
-    gTaskPtrs1[0]->func = func_8004C828;
+    gTaskPtrs1[0]->func = swapCameraTask;
     p->unk6A = 0x20;
     p->rot.vx = 0;
     p->rot.vz = 0;
@@ -88,7 +88,7 @@ void func_8004C8DC(VECTOR *pos) {
     p->unk6E = 60;
 }
 
-s16 func_8004C998(void) {
+s16 updateWalkers(void) {
     Unk80024150 *p = (Unk80024150 *)gCurTask->vals;
     VECTOR v;
     SVECTOR rot;
@@ -130,7 +130,7 @@ s16 func_8004C998(void) {
 
 extern u8 D_800B5684[];
 
-void func_8004CBB0(VECTOR *pos) {
+void drawSwapText(VECTOR *pos) {
     u8 col[4];
     s16 sxy[2];
     s16 s;
@@ -156,7 +156,7 @@ void func_8004CBB0(VECTOR *pos) {
     }
 }
 
-void func_8004CE18(void) {
+void swapCars(void) {
     struct Task *t = gCurTask;
     Unk800B659C *pl = gPlayerCar;
     Unk800B659C *v = (Unk800B659C *)t->vals;
@@ -180,7 +180,7 @@ void func_8004CE18(void) {
     gCurTask = gTaskPtrs1[3];
     getModelSize(pl->type + 0x14, pl->unk28);
     initCar(gPlayerCar->type, gPlayerCar);
-    func_8002BFF4(D_801FAB78[gPlayerCar->type], (void *)gPlayerModel);
+    copyModel(D_801FAB78[gPlayerCar->type], (void *)gPlayerModel);
     gCurTask = t;
 }
 
@@ -201,9 +201,9 @@ typedef struct {
     s16 unk18C;
 } Unk8004CF74;
 
-void func_8004DB54();
+void createSwappedCar();
 
-void func_8004CF74(void) {
+void swappedCarTask(void) {
     u8 unused[16];
     Unk8004CF74 *p = (Unk8004CF74 *)gCurTask->vals;
 
@@ -212,11 +212,11 @@ void func_8004CF74(void) {
     D_800B5DE4 = 0;
     D_800B5DEC = 0;
     if (drawModelAt(D_801FAB78[p->unk8], &p->pos, &p->unk20)) {
-        func_80021AFC(p);
+        drawCarShadow(p);
         collideWithCars(gDrawOtz, p);
     } else {
         gSpawners[p->unk128].arg = p->unk8 + 0x14;
-        gSpawners[p->unk128].func = func_8004DB54;
+        gSpawners[p->unk128].func = createSwappedCar;
         releaseMapObj(p->unk124);
         gCurTask->func = removeSelfTask;
     }
@@ -243,9 +243,9 @@ typedef struct {
 
 extern Unk801FA450 D_801FA450[];
 
-void func_8004CF74(void);
+void swappedCarTask(void);
 
-void func_8004D07C(void) {
+void swapOutTask(void) {
     Unk8004D07C *p = (Unk8004D07C *)gCurTask->vals;
     VECTOR unused;
     VECTOR v = { 0, 0, 0x800 };
@@ -256,7 +256,7 @@ void func_8004D07C(void) {
     D_800B5DE4 = 0;
     D_800B5DEC = 0;
     if (drawModelAt(D_801FAB78[p->unk8], &p->pos, &p->unk20)) {
-        func_80021AFC(p);
+        drawCarShadow(p);
     }
     lerpVec32(&p->unk90, &p->unk80, p->unk194, &gPlayerCar->pos);
     gPlayerCar->rotY = stepAngleTowards((s16)gPlayerCar->rotY, p->unk22, gFrameStep << 6);
@@ -270,11 +270,11 @@ void func_8004D07C(void) {
         gPlayerCar->posFx.vy = gPlayerCar->pos.vy << 5;
         gPlayerCar->posFx.vz = gPlayerCar->pos.vz << 5;
         gTaskPtrs1[0]->func = gTaskPtrs1[0]->saved;
-        func_80050758();
+        resumeBombTimer();
         gPlayerCar->unk1AA = 0;
         transformPoint32((SVECTOR *)&gPlayerCar->rotY, (SVECTOR *)&gZeroVec32, &v, (VECTOR *)&gPlayerCar->velX);
         gPlayerCar->speed = 0x800;
-        gCurTask->func = func_8004CF74;
+        gCurTask->func = swappedCarTask;
     }
 }
 
@@ -303,10 +303,10 @@ typedef struct {
     s16 unk194;
 } Unk8004D9A4;
 
-void func_8004CE18(void);
-void func_8004D07C(void);
+void swapCars(void);
+void swapOutTask(void);
 
-void func_8004D2D0(void) {
+void swapInTask(void) {
     Unk8004D9A4 *p = (Unk8004D9A4 *)gCurTask->vals;
     u8 unused[16];
 
@@ -314,41 +314,41 @@ void func_8004D2D0(void) {
     D_800B5DE4 = 0;
     D_800B5DEC = 0;
     if (drawModelAt(D_801FAB78[p->unk8], &p->pos, &p->unk20)) {
-        func_80021AFC(p);
+        drawCarShadow(p);
     }
     lerpVec32(&p->unk90, &p->unk80, p->unk194, &gPlayerCar->pos);
     gPlayerCar->rotY = stepAngleTowards((s16)gPlayerCar->rotY, p->unk22, gFrameStep << 6);
     p->unk194 = stepTowards(p->unk194, 0x400, (s16)lerp12(0x50, 8, p->unk194 << 2) * gFrameStep);
     if (p->unk194 == 0x400) {
-        func_80043560(gPlayerCar->pos.vx >> 9, gPlayerCar->pos.vz >> 9, 0, 0);
-        func_8006B2B4(&gPlayerCar->pos, 0xF0, 0x32);
-        func_8005FFCC(&gPlayerCar->pos);
-        func_8004CE18();
-        func_8006CD18(gTaskPtrs1[3], 0x20);
-        func_8006CB7C(gTaskPtrs1[3], 0x20);
-        func_80067F3C();
+        createFlames(gPlayerCar->pos.vx >> 9, gPlayerCar->pos.vz >> 9, 0, 0);
+        createBlastRing(&gPlayerCar->pos, 0xF0, 0x32);
+        playBigCrash(&gPlayerCar->pos);
+        swapCars();
+        createSkidMarks(gTaskPtrs1[3], 0x20);
+        createFlameTrail(gTaskPtrs1[3], 0x20);
+        startEngineSounds();
         D_800B61AC = 3;
         p->unk194 = 0x800;
-        gCurTask->func = func_8004D07C;
+        gCurTask->func = swapOutTask;
     }
 }
 
-void func_8004D4A4(VECTOR *pos) {
-    func_8006CD18(gTaskPtrs1[3], 0x10);
-    func_8006CB7C(gTaskPtrs1[3], 0x20);
-    func_800669C0(&gPlayerCar->pos, 0);
+void startCarSwap(VECTOR *pos) {
+    createSkidMarks(gTaskPtrs1[3], 0x10);
+    createFlameTrail(gTaskPtrs1[3], 0x20);
+    playScrapeSound(&gPlayerCar->pos, 0);
     D_800B622C = 0;
-    func_80050730();
-    func_8004C8DC(pos);
+    pauseBombTimer();
+    startSwapCamera(pos);
     gPlayerCar->unk1AA = -1;
     gTaskPtrs1[3]->saved = gTaskPtrs1[3]->func;
-    gTaskPtrs1[3]->func = func_8002C58C;
+    gTaskPtrs1[3]->func = carHoldTask;
 }
 
-void func_8004CBB0(VECTOR *pos);
-void func_8004D2D0(void);
+void drawSwapText(VECTOR *pos);
+void swapInTask(void);
 
-void func_8004D554(void) {
+void swapCarTask(void) {
     Unk8004D9A4 *p = (Unk8004D9A4 *)gCurTask->vals;
     s32 d = distanceXZ32(&gPlayerCar->pos, &p->pos);
     VECTOR tmp;
@@ -356,8 +356,8 @@ void func_8004D554(void) {
     D_800B5DE4 = 0;
     D_800B5DEC = 0;
     if (drawModelAt(D_801FAB78[p->unk8], &p->pos, &p->unk20)) {
-        func_80021AFC(p);
-        func_8004CBB0(&p->pos);
+        drawCarShadow(p);
+        drawSwapText(&p->pos);
     } else if ((s16)d > 0x1000) {
         releaseMapObj(p->unk124);
         gCurTask->func = removeSelfTask;
@@ -374,20 +374,20 @@ void func_8004D554(void) {
         p->unk90.vy = tmp.vy;
         p->unk90.vz = tmp.vz;
         p->unk22 += 0x800;
-        func_8004D4A4(&p->pos);
+        startCarSwap(&p->pos);
         p->unk194 = 0;
     } else {
         if (distanceXZ32(&gPlayerCar->pos, &p->unk90) >= 0x200) {
             return;
         }
-        func_8004D4A4(&p->pos);
+        startCarSwap(&p->pos);
         p->unk194 = 0;
     }
     addPendingScore(0x124F8);
-    gCurTask->func = func_8004D2D0;
+    gCurTask->func = swapInTask;
 }
 
-void func_8004D70C(void) {
+void swapCarAnySideTask(void) {
     Unk8004D9A4 *p = (Unk8004D9A4 *)gCurTask->vals;
     s32 d = distanceXZ32(&gPlayerCar->pos, &p->pos);
     s16 ang = -angleXZ32(&gPlayerCar->pos, &p->pos);
@@ -399,11 +399,11 @@ void func_8004D70C(void) {
     p->unk90.vx = p->pos.vx - ((gSinTable[ang & 0xFFF] * 0x800) >> 12);
     p->unk90.vz = p->pos.vz - ((gSinTable[(ang + 0x400) & 0xFFF] * 0x800) >> 12);
     p->unk90.vy = (s16)getGroundHeight(&p->unk90);
-    func_8004CBB0(&p->pos);
+    drawSwapText(&p->pos);
     D_800B5DE4 = 0;
     D_800B5DEC = 0;
     if (drawModelAt(D_801FAB78[p->unk8], &p->pos, &p->unk20)) {
-        func_80021AFC(p);
+        drawCarShadow(p);
     } else if ((s16)d > 0x1000) {
         releaseMapObj(p->unk124);
         gCurTask->func = removeSelfTask;
@@ -420,24 +420,24 @@ void func_8004D70C(void) {
         p->unk90.vy = tmp.vy;
         p->unk90.vz = tmp.vz;
         p->unk22 = -ang + 0x800;
-        func_8004D4A4(&p->pos);
+        startCarSwap(&p->pos);
         p->unk194 = 0;
     } else {
         if (distanceXZ32(&gPlayerCar->pos, &p->unk90) >= 0x200) {
             return;
         }
-        func_8004D4A4(&p->pos);
+        startCarSwap(&p->pos);
         p->unk22 = -ang + 0x800;
         p->unk194 = 0;
     }
     addPendingScore(0x124F8);
-    gCurTask->func = func_8004D2D0;
+    gCurTask->func = swapInTask;
 }
 
-void func_8004D70C(void);
-void func_8004D554(void);
+void swapCarAnySideTask(void);
+void swapCarTask(void);
 
-void func_8004D9A4(x, z, obj, h, k)
+void createSwapCar(x, z, obj, h, k)
 s16 x;
 s16 z;
 u8 *obj;
@@ -449,9 +449,9 @@ s16 k;
     void (*fn)(void);
 
     if (gLoadedLevel == 3 || gLoadedLevel == 9 || gLoadedLevel == 4 || gLoadedLevel == 10) {
-        fn = func_8004D70C;
+        fn = swapCarAnySideTask;
     } else {
-        fn = func_8004D554;
+        fn = swapCarTask;
     }
     t = createPlainTask(fn, 0x1C0);
     if (t != NULL) {
@@ -486,7 +486,7 @@ s16 k;
     }
 }
 
-void func_8004DB54(x, z, obj, d, e)
+void createSwappedCar(x, z, obj, d, e)
 s16 x;
 s16 z;
 u8 *obj;
@@ -496,7 +496,7 @@ s16 e;
     struct Task *t;
     Unk8004CF74 *p;
 
-    t = createPlainTask(func_8004CF74, 0x1C0);
+    t = createPlainTask(swappedCarTask, 0x1C0);
     if (t != NULL) {
         t->flags |= 0x21;
         p = (Unk8004CF74 *)t->vals;
@@ -514,7 +514,7 @@ s16 e;
         p->unk128 = e;
         getModelSize(p->unk8 + 20, p->unk28);
         obj[4] = 0;
-        func_80043560(x, z, 0, 0);
+        createFlames(x, z, 0, 0);
     }
 }
 
@@ -536,7 +536,7 @@ void releaseMapObj(s32 arg) {
 
 extern u16 D_801F82AC[];
 
-void func_8004DD0C(s16 x, s16 z, void *arg) {
+void runSpawners(s16 x, s16 z, void *arg) {
     void (*fn)();
     s16 i;
     s16 cell;
@@ -558,7 +558,7 @@ void func_8004DD0C(s16 x, s16 z, void *arg) {
 
 extern s32 *D_800B65AC;
 
-void func_8004DE58(void) {
+void loadSpawnersTask(void) {
     gLoadPtr = (s32 *)align4((s32)gLoadPtr);
     gCopySrc = getPackEntry(gLevelPack, 1);
     gCopyPos = 0;
@@ -567,12 +567,12 @@ void func_8004DE58(void) {
     D_800B65AC = gLoadPtr;
     gLoadPtr = (s32 *)((u8 *)gLoadPtr + gCopySize);
     gCurTask->saved = gCurTask->func;
-    gCurTask->func = func_8004FF54;
+    gCurTask->func = copyDataTask;
 }
 
 extern s16 gSpawnerCount;
 
-void func_800464FC();
+void createMapTraffic();
 
 void addSpawner(type, id, sub, x, z)
 s16 type;
@@ -586,17 +586,17 @@ s32 z;
     switch (type) {
     case 0:
         gSpawners[gSpawnerCount].arg = sub + (id << 8);
-        gSpawners[gSpawnerCount].func = func_8005DB00;
+        gSpawners[gSpawnerCount].func = createProp;
         gSpawnerCount++;
         break;
     case 1:
         gSpawners[gSpawnerCount].arg = sub + (id << 8);
-        gSpawners[gSpawnerCount].func = func_80058418;
+        gSpawners[gSpawnerCount].func = createTrafficCar;
         gSpawnerCount++;
         break;
     case 2:
         gSpawners[gSpawnerCount].arg = sub + (id << 8);
-        gSpawners[gSpawnerCount].func = func_8003F254;
+        gSpawners[gSpawnerCount].func = createPosedCitizen;
         gSpawnerCount++;
         break;
     case 3:
@@ -624,7 +624,7 @@ s32 z;
             break;
         }
         gSpawners[gSpawnerCount].arg = sub;
-        gSpawners[gSpawnerCount].func = func_8004D9A4;
+        gSpawners[gSpawnerCount].func = createSwapCar;
         gSpawnerCount++;
         D_801FA448[D_800B63EC].vx = x;
         D_801FA448[D_800B63EC++].vz = z;
@@ -632,13 +632,13 @@ s32 z;
     case 4:
     case 8:
         gSpawners[gSpawnerCount].arg = sub + (id << 8);
-        gSpawners[gSpawnerCount].func = func_800464FC;
+        gSpawners[gSpawnerCount].func = createMapTraffic;
         gSpawnerCount++;
         break;
     }
 }
 
-void func_8004E1B0(void) {
+void clearBombPoints(void) {
     s16 i = 0xB;
 
     do {
@@ -681,21 +681,21 @@ extern u16 D_801F82AC[];
 extern VECTOR D_8018CD94[];
 extern VECTOR D_801CA284;
 extern VECTOR D_800B86D0[];
-void func_800452A4();
-void func_80046084();
-void func_80045CB4();
-void func_8006A638();
-void func_80041AE0();
-void func_80042D10();
-void func_80044218();
-void func_8003B40C();
-void func_80044C38();
-void func_8005F694();
-void func_80046CFC();
-void func_8003EEE4();
+void createTimePickupAt();
+void createPickup();
+void createDirectionSpeech();
+void createHeli();
+void spawnEnemyCar();
+void createSteamVent();
+void createBin();
+void createHoverObj();
+void createPigeons();
+void createPost();
+void createPapers();
+void createIdleCitizen();
 void createExitSign();
 
-void func_8004E1E4(void) {
+void initSpawners(void) {
     s32 *data = D_800B65AC;
     s32 *start;
     Unk8004E1E4 *obj = NULL;
@@ -775,85 +775,85 @@ void func_8004E1E4(void) {
             }
             if (type >= 200 && type < 300) {
                 gSpawners[gSpawnerCount].arg = ((type - 200) << 8) + 0x400;
-                gSpawners[gSpawnerCount].func = func_800464FC;
+                gSpawners[gSpawnerCount].func = createMapTraffic;
                 gSpawnerCount++;
             }
             if (type > 700 && type < 750) {
                 gSpawners[gSpawnerCount].arg = type - 700;
-                gSpawners[gSpawnerCount].func = func_800452A4;
+                gSpawners[gSpawnerCount].func = createTimePickupAt;
                 gSpawnerCount++;
             }
             if (type >= 750 && type < 756) {
                 gSpawners[gSpawnerCount].arg = type - 750;
-                gSpawners[gSpawnerCount].func = func_80046084;
+                gSpawners[gSpawnerCount].func = createPickup;
                 gSpawnerCount++;
             }
             if (type == 756) {
-                gSpawners[gSpawnerCount].func = func_80045CB4;
+                gSpawners[gSpawnerCount].func = createDirectionSpeech;
                 gSpawnerCount++;
             }
             if (type == 800) {
-                gSpawners[gSpawnerCount].func = func_8006A638;
+                gSpawners[gSpawnerCount].func = createHeli;
                 gSpawnerCount++;
             }
             if (type > 800 && type < 900) {
                 gSpawners[gSpawnerCount].arg = ((type - 800) << 8) + 3;
-                gSpawners[gSpawnerCount].func = func_80046084;
+                gSpawners[gSpawnerCount].func = createPickup;
                 gSpawnerCount++;
             }
             if (type > 900 && type < 1000) {
                 gSpawners[gSpawnerCount].arg = type - 900;
-                gSpawners[gSpawnerCount].func = func_80041AE0;
+                gSpawners[gSpawnerCount].func = spawnEnemyCar;
                 gSpawnerCount++;
             }
             if (type == 400) {
-                gSpawners[gSpawnerCount].func = func_80042D10;
+                gSpawners[gSpawnerCount].func = createSteamVent;
                 gSpawnerCount++;
             }
             if (type == 401) {
-                gSpawners[gSpawnerCount].func = func_80044218;
+                gSpawners[gSpawnerCount].func = createBin;
                 gSpawnerCount++;
             }
             if (type == 402) {
-                gSpawners[gSpawnerCount].func = func_80043560;
+                gSpawners[gSpawnerCount].func = createFlames;
                 gSpawnerCount++;
             }
             if (type == 403) {
                 if (gOptions->unk1A != 0) {
-                    gSpawners[gSpawnerCount].func = func_8003B40C;
+                    gSpawners[gSpawnerCount].func = createHoverObj;
                     gSpawnerCount++;
                 } else {
-                    gSpawners[gSpawnerCount].func = func_80044C38;
+                    gSpawners[gSpawnerCount].func = createPigeons;
                     gSpawnerCount++;
                 }
             }
             if (type == 404) {
-                gSpawners[gSpawnerCount].func = func_8005F694;
+                gSpawners[gSpawnerCount].func = createPost;
                 gSpawnerCount++;
             }
             if (type == 405) {
-                gSpawners[gSpawnerCount].func = func_80046CFC;
+                gSpawners[gSpawnerCount].func = createPapers;
                 gSpawnerCount++;
             }
             if (type == 406) {
                 gSpawners[gSpawnerCount].arg = 6;
-                gSpawners[gSpawnerCount].func = func_80046084;
+                gSpawners[gSpawnerCount].func = createPickup;
                 gSpawnerCount++;
             }
             if (type >= 500 && type < 599) {
                 gSpawners[gSpawnerCount].arg = type - 500;
-                gSpawners[gSpawnerCount].func = func_8003EEE4;
+                gSpawners[gSpawnerCount].func = createIdleCitizen;
                 gSpawnerCount++;
                 gSpawners[gSpawnerCount].arg = ((type - 500) << 8) + 0x12;
-                gSpawners[gSpawnerCount].func = func_8005DB00;
+                gSpawners[gSpawnerCount].func = createProp;
                 gSpawnerCount++;
             }
             if (type >= 600 && type < 699) {
                 gSpawners[gSpawnerCount].arg = type - 500;
-                gSpawners[gSpawnerCount].func = func_8003EEE4;
+                gSpawners[gSpawnerCount].func = createIdleCitizen;
                 gSpawnerCount++;
                 gSpawners[gSpawnerCount].arg = ((type - 500) << 8) + 0x11;
-                gSpawners[gSpawnerCount].func = func_8005DB00;
+                gSpawners[gSpawnerCount].func = createProp;
                 gSpawnerCount++;
             }
             if (type >= 2000 && type < 2900) {

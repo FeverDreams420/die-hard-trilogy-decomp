@@ -8,6 +8,6 @@
 
 void shadeFlatMesh();
 void drawFlatMeshGradient(Unk8005F7EC_Prim *p, s32 x, s32 y, SVECTOR *rot, s32 scale, u8 *a, u8 *b);
-void func_8005FFCC(void *p);
+void playBigCrash(void *p);
 
 #endif /* DH3_GFX_FLAT_POLY_H */

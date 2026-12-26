@@ -6,13 +6,13 @@
 #include "common.h"
 
 void setCdVolumeFull(void);
-void func_80070D34(void);
-void func_80070DC4(void);
-void func_80070E1C(void);
-void func_80070E6C(void);
-void func_80070EBC(void);
-void func_800711C0(void);
-void func_80071308(void);
-void func_80071A98(void);
+void resetForMovie(void);
+void startTitleMovie(void);
+void startLoseMovie(void);
+void startWinMovie(void);
+void titleTask(void);
+void loseMovieTask(void);
+void winMovieTask(void);
+void hangingDiceInitTask(void);
 
 #endif /* DH3_LEVEL_LEVEL_END_H */

@@ -139,7 +139,7 @@ typedef struct {
 extern Unk800B853C D_800B853C;
 extern s32 D_800B8528;
 
-void func_8002CED0(void) {
+void sinkCityTask(void) {
     u16 *tbl = (u16 *)gCurTask->vals;
     s16 i;
     Unk800B853C_Ent *e;
@@ -156,19 +156,19 @@ void func_8002CED0(void) {
     tbl[n] = randRange(D_800B8528);
 }
 
-void func_8002CED0(void);
+void sinkCityTask(void);
 
-void func_8002CF80(void) {
+void sinkCityInitTask(void) {
     s16 *d = (s16 *)gCurTask->vals;
     s16 i = 0x7F;
 
     do {
         d[i] = randRange(D_800B8528);
     } while (i--);
-    gCurTask->func = func_8002CED0;
+    gCurTask->func = sinkCityTask;
 }
 
-void func_8002CFF8(s16 *pos, s16 tex, s16 z, s16 size, s16 ang) {
+void drawRotatedTile(s16 *pos, s16 tex, s16 z, s16 size, s16 ang) {
     s32 c = (gSinTable[(ang + 0x200) & 0xFFF] * size) >> 12;
     s32 s = (gSinTable[(ang + 0x600) & 0xFFF] * size) >> 12;
     POLY_FT4 *p = (POLY_FT4 *)gNextRawFT4;

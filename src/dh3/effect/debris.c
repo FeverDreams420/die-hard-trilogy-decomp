@@ -45,7 +45,7 @@ typedef struct {
     u8 type[12];
 } Unk800600A0;
 
-void func_800600A0(void) {
+void debrisTask(void) {
     Unk800600A0 *d = (Unk800600A0 *)gCurTask->vals;
     SVECTOR unused;
     s16 sxy[2];
@@ -144,7 +144,7 @@ typedef struct {
     u8 unk164[12];
 } Unk800606D8;
 
-extern void func_800600A0();
+extern void debrisTask();
 
 void createDebris(VECTOR *pos) {
     Unk8003BA6C_Task *task;
@@ -154,13 +154,13 @@ void createDebris(VECTOR *pos) {
     s16 r;
     s16 ang;
 
-    task = createTask(func_800600A0, 3, 0x174);
+    task = createTask(debrisTask, 3, 0x174);
     if (task == NULL) {
         return;
     }
     d = (Unk800606D8 *)task->data;
     D_800B5732 = 0x4000;
-    func_8005FFCC(pos);
+    playBigCrash(pos);
     pos->vy = (s16)getGroundHeight(pos);
     i = 11;
     do {

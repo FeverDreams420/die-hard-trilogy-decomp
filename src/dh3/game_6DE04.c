@@ -94,7 +94,7 @@ extern char D_80091A90[];
 
 extern char *skipToDigit(char *s);
 
-void func_8006E128(void) {
+void livesTextTask(void) {
     struct Task *t = gCurTask;
     s16 y = 100;
 
@@ -121,9 +121,9 @@ void func_8006E128(void) {
     }
 }
 
-void func_8006E128(void);
+void livesTextTask(void);
 
-void func_8006E2C4(void) {
+void showLives(void) {
     gTaskArgs[0] = 0;
-    createPlainTask(func_8006E128, 4);
+    createPlainTask(livesTextTask, 4);
 }

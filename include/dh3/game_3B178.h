@@ -7,23 +7,23 @@
 #include "dh3/game_types.h"
 #include "psyq/libgte.h"
 
-void func_8003B5CC(void);
-void func_8003C214(void);
+void skyInitTask(void);
+void cloudsTask(void);
 void createThrownCitizen(VECTOR *pos);
-void func_8003D580(void);
-void func_8003EAA4(VECTOR *src);
-void func_8003F254(s16 x, s16 z, u8 *owner, s16 kind);
-void func_8003F57C(void);
-s16 func_8003F5B0(void);
-void func_8003F7B4(void);
-void func_8003F868(void);
+void citizenInitTask(void);
+void createStandingCitizen(VECTOR *src);
+void createPosedCitizen(s16 x, s16 z, u8 *owner, s16 kind);
+void clearEnemyIds(void);
+s16 countEnemyIds(void);
+void loadPathsTask(void);
+void initPaths(void);
 void placeOnPath(Unk80040450 *p);
 void followPath(void);
-void func_8004206C(void);
-void func_80042538(void *data);
-void func_80043560(s16 x, s16 z, u8 *owner, s32 unused);
-s32 func_800452E0(void);
-void func_800471C8(void);
+void playPickupSpeech(void);
+void startModelLoad(void *data);
+void createFlames(s16 x, s16 z, u8 *owner, s32 unused);
+s32 snapPlayerVelocity(void);
+void createSkyFlyers(void);
 void drawRadar(void);
 
 #endif /* DH3_GAME_3B178_H */

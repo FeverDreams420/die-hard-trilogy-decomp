@@ -22,7 +22,7 @@ void removeTasksByFlags(s16 mask);
 void initAnim();
 void setAnim();
 s16 drawCharacter(VECTOR *v, SVECTOR *rot, int a, int b, void *obj);
-void func_8005D2B0(void);
+void playLevelMusic(void);
 
 INCLUDE_RODATA("asm/dh3/nonmatchings/ui/high_score", D_80086EDC);
 
@@ -554,7 +554,7 @@ void setOrbitCamera(s16 y, s16 unused) {
     updateViewMatrix();
 }
 
-void func_80061F48(s16 y, s16 unused) {
+void setStageCamera(s16 y, s16 unused) {
     s16 vy = D_800B5938;
     s16 vz = D_800B5934;
 
@@ -626,7 +626,7 @@ extern char D_80091AB0[];
 extern s16 gPadTypes;
 extern s16 gAimPos;
 extern u16 gMaskDown;
-void func_80051500(void);
+void updatePedals(void);
 void highScoreInitTask(void);
 void createFallingLetter();
 void setAnimLook();
@@ -652,7 +652,7 @@ void nameEntryTask(void) {
 
     d = (Unk80062048 *)gCurTask->vals;
     d->timer -= 2;
-    func_80051500();
+    updatePedals();
     sel = -1;
     selAngle = 0;
     if (d->timer < 0) {
@@ -759,7 +759,7 @@ void nameEntryTask(void) {
         }
         d->camAngle -= step;
     }
-    func_80061F48(d->camAngle, d->camHeight);
+    setStageCamera(d->camAngle, d->camHeight);
     gRelPos.vx = gStageCenter.vx - gCameraPos.vx;
     gRelPos.vy = gStageCenter.vy - gCameraPos.vy;
     gRelPos.vz = gStageCenter.vz - gCameraPos.vz;
@@ -1349,7 +1349,7 @@ void highScoreInitTask(void) {
     d->walkersLeft = 10;
     d->walkerTimer = 30;
     if (gCdAudioState == 1) {
-        func_8005D2B0();
+        playLevelMusic();
     }
     gCurTask->func = highScoreTask;
     highScoreTask();

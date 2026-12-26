@@ -38,9 +38,9 @@ typedef struct {
 extern char D_80091B80[];
 extern s16 drawText(s32 x, s32 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
 extern char *getText(char *);
-void func_8001F86C(void);
+void updateMapView(void);
 
-void func_8006995C(void) {
+void heliIntroTask(void) {
     Unk8006995C_Obj *o = (Unk8006995C_Obj *)gTaskPtrs1[20]->vals;
     Unk8006995C *d = (Unk8006995C *)gCurTask->vals;
     Unk8006995C_Cam *c;
@@ -69,7 +69,7 @@ void func_8006995C(void) {
     lookAtAngles32(&mid, &gCameraPos, &gCameraRot);
     d->unk6C += gFrameStep;
     updateViewMatrix();
-    func_8001F86C();
+    updateMapView();
     if (d->unk6C > 0xB4) {
         c->unkB4 = -1;
         c->unkB6 = -1;
@@ -134,14 +134,14 @@ void heliLeaveTask(void) {
         }
     } else {
         transformPointYZX32(&rot, &off, c, &v);
-        func_8006A7A4(&v);
+        drawDotColumn(&v);
         drawFlatMesh((Unk80021854_Prim *)D_801FAB78[21], &v, &gTempPos);
         p->unk10.vx = v.vx;
         p->unk10.vy = v.vy;
         p->unk10.vz = v.vz;
         D_800B5730 = 0x6388;
         p->unk22 = rot.vy;
-        func_80021AFC(p);
+        drawCarShadow(p);
     }
     d >>= 7;
     if (d < 4) {
@@ -179,14 +179,14 @@ void heliTask(void) {
         hit = drawModelAt(D_801FAB78[20], c, &rot.vx);
         if (hit) {
             transformPointYZX32(&rot, &off, c, &v);
-            func_8006A7A4(&v);
+            drawDotColumn(&v);
             drawFlatMesh((Unk80021854_Prim *)D_801FAB78[21], &v, &gTempPos);
             p->unk10.vx = v.vx;
             p->unk10.vy = v.vy;
             p->unk10.vz = v.vz;
             D_800B5730 = 0x6388;
             p->unk22 = rot.vy;
-            func_80021AFC(p);
+            drawCarShadow(p);
         }
     } else {
         hit = -1;
@@ -235,7 +235,7 @@ typedef struct {
 
 void heliTask(void);
 
-void func_8006A368(void) {
+void heliInitTask(void) {
     Unk8006A368 *o = (Unk8006A368 *)gCurTask->vals;
     Unk8006A368_T *t;
     s32 dx;
@@ -295,7 +295,7 @@ void func_8006A368(void) {
         gSoundReq.unk18 = 0;
         gSoundReq.unk19 = 100;
         gSoundReq.unk1A = 200;
-        o->unkB8 = playSound(&gSoundReq, (s32)func_8006738C);
+        o->unkB8 = playSound(&gSoundReq, (s32)idleVoice);
         gCurTask->func = heliTask;
     } else if (distanceXZ32(&o->p5C, &gPlayerCar->pos) > 0x3000 && ++o->unkAC >= 0x1F) {
         releaseMapObj(o->unk58);
@@ -321,14 +321,14 @@ typedef struct {
     s16 unkB8;
 } Unk8006A638;
 
-void func_8006A368(void);
+void heliInitTask(void);
 
-void func_8006A638(s16 x, s16 z, Unk800451B4Src *src) {
+void createHeli(s16 x, s16 z, Unk800451B4Src *src) {
     struct Task *t;
     Unk8006A638 *p;
 
     if (D_800B61DC == 0) {
-        t = createPlainTask(func_8006A368, 0xBC);
+        t = createPlainTask(heliInitTask, 0xBC);
         if (t != NULL) {
             src->unk4 = 0;
             t->flags = 0x21;
@@ -352,7 +352,7 @@ void func_8006A638(s16 x, s16 z, Unk800451B4Src *src) {
 extern s16 D_8018CC90[];
 extern s16 D_8018CB68[];
 
-void func_8006A728(void) {
+void initGlowTables(void) {
     s16 i = 0x7F;
 
     do {
@@ -363,7 +363,7 @@ void func_8006A728(void) {
 
 extern CVECTOR D_800B59E0;
 
-void func_8006A7A4(pos)
+void drawDotColumn(pos)
 VECTOR *pos;
 {
     SVECTOR v;

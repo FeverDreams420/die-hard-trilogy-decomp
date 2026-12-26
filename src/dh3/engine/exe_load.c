@@ -658,6 +658,6 @@ void runNextExe(s16 next) {
 
 void runNextExe(s16 arg0);
 
-void func_80078304(s16 arg0) {
+void startNextExe(s16 arg0) {
     runNextExe(arg0);
 }

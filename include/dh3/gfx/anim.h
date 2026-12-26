@@ -6,8 +6,8 @@
 #include "common.h"
 #include "dh3/game_types.h"
 
-void func_80047CAC(void);
-void func_800484A4(void);
+void radarInitTask(void);
+void initAnims(void);
 void setRandomLook(void *obj);
 int randomAnimTime(int i);
 void changeAnim(Anim *anim, s16 id, s16 time, s16 arg3, s16 blend);

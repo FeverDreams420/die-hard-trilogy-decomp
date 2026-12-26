@@ -14,23 +14,23 @@
 #include "dh3/ui/results.h"
 #include "dh3/ui/text.h"
 
-void func_8001F86C(void);
+void updateMapView(void);
 s16 randRange(s32);
 extern char *getText(char *);
 extern s16 drawText(s32 x, s32 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
 void removeTasksByFlags(s16 mask);
 
-void func_8006E984(void) {
+void respawnPlayer(void) {
     gTrafficCount = 0;
     D_800B5E84 = 0;
     gCitizenCount = 0;
     removeTasksByFlags(0x20);
-    func_800555EC();
+    resetCarList();
     initVoices();
-    func_8004E1E4();
-    func_80050DFC();
+    initSpawners();
+    placePlayer();
     updateViewMatrix();
-    func_8001F86C();
+    updateMapView();
 }
 
 typedef struct {
@@ -46,9 +46,9 @@ typedef struct {
 } Unk8006E9EC_Cell;
 
 extern Unk800B62C4 *D_800B6474;
-void func_8005E0E8(VECTOR *a, VECTOR *b, VECTOR *c, VECTOR *d, s32 col, SVECTOR *e, s32 f);
+void createShards(VECTOR *a, VECTOR *b, VECTOR *c, VECTOR *d, s32 col, SVECTOR *e, s32 f);
 
-void func_8006E9EC(VECTOR *pos, SVECTOR *ofs) {
+void shatterCellFace(VECTOR *pos, SVECTOR *ofs) {
     Unk8006E9EC_Cell *cell;
     Unk8006E9EC_Face *f;
     VECTOR a;
@@ -89,10 +89,10 @@ void func_8006E9EC(VECTOR *pos, SVECTOR *ofs) {
     d.vx = f->v[3]->vx + (pos->vx & ~0xFFF);
     d.vy = f->v[3]->vy + (pos->vy & ~0xFFF);
     d.vz = f->v[3]->vz + (pos->vz & ~0xFFF);
-    func_8005E0E8(&a, &b, &c, &d, f->tex, ofs, -0x10);
+    createShards(&a, &b, &c, &d, f->tex, ofs, -0x10);
 }
 
-void func_8006EC34(s16 shade) {
+void drawFlash(s16 shade) {
     TILE *t = gNextPrim;
     POLY_FT3 *f;
 
@@ -128,13 +128,13 @@ typedef struct {
     s16 unkF8;
 } Unk8006ED28;
 
-void func_8006EC34(s16);
+void drawFlash(s16);
 
-void func_8006ED28(void) {
+void flashTask(void) {
     Unk8006ED28 *obj = (Unk8006ED28 *)gCurTask->vals;
 
     D_800B5DD4 = 0;
-    func_8006EC34(obj->unkF8);
+    drawFlash(obj->unkF8);
     obj->unkF8 -= 8;
     if (obj->unkF8 < 0) {
         removeCurrentTask();
@@ -160,9 +160,9 @@ typedef struct {
 
 extern s16 gSinTable[];
 extern s32 gOtz;
-void func_8006E9EC(VECTOR *pos, SVECTOR *ofs);
+void shatterCellFace(VECTOR *pos, SVECTOR *ofs);
 
-void func_8006ED8C(void) {
+void fireWallTask(void) {
     Unk8006ED8C *p = (Unk8006ED8C *)gCurTask->vals;
     s16 flag = gLoadedLevel == 12;
     POLY_GT4 *prim = gNextPrim;
@@ -202,7 +202,7 @@ void func_8006ED8C(void) {
                 gTempVec2.vx = gCameraPos.vx + gTempVec.vx;
                 gTempVec2.vy = gCameraPos.vy + gTempVec.vy;
                 gTempVec2.vz = gCameraPos.vz + gTempVec.vz;
-                func_8006E9EC(&gTempVec2, &D_800B5D54);
+                shatterCellFace(&gTempVec2, &D_800B5D54);
             } while (k--);
         }
     }
@@ -402,12 +402,12 @@ void func_8006ED8C(void) {
     p->unkF2 = stepTowards(p->unkF2, p->unkF4, gFrameStep * 24);
     if (p->unkF6 == 0) {
         if (p->unkF0 < 0x100) {
-            func_8006E984();
-            func_8006EC34(0xFF);
+            respawnPlayer();
+            drawFlash(0xFF);
             p->unkF8 = 0xFF;
-            gCurTask->func = func_8006ED28;
+            gCurTask->func = flashTask;
         } else if (p->unkF0 < 0x8E8) {
-            func_8006EC34(0xFF - (p->unkF0 - 0x100) * 255 / 0x7E8);
+            drawFlash(0xFF - (p->unkF0 - 0x100) * 255 / 0x7E8);
         }
     } else if (p->unkF0 < 0x800) {
         D_800B5732 = 0;
@@ -430,10 +430,10 @@ typedef struct {
     s16 unkFC;
 } Unk8006F7DC;
 
-void func_8006ED8C(void);
+void fireWallTask(void);
 
-s16 func_8006F7DC(s32 a, s32 b, s32 c) {
-    struct Task *t = createPlainTask(func_8006ED8C, 0xFE);
+s16 createFireWall(s32 a, s32 b, s32 c) {
+    struct Task *t = createPlainTask(fireWallTask, 0xFE);
     Unk8006F7DC *p;
     s16 i;
     s16 r;
@@ -466,14 +466,14 @@ s16 func_8006F7DC(s32 a, s32 b, s32 c) {
 
 extern s16 D_800B6304;
 
-void func_8006F8FC(char *text) {
+void printDebugText(char *text) {
     if (gDebugView != 0) {
         drawText(160, D_800B6304, text, 0x400, 0x200, gColorWhite, gColorRed);
         D_800B6304 += 20;
     }
 }
 
-void func_8006F970(s32 value) {
+void printDebugNumber(s32 value) {
     if (gDebugView != 0) {
         drawNumber(160, D_800B6304, value, 0x400, 0x200, gColorWhite, gColorRed);
         D_800B6304 += 20;
@@ -485,7 +485,7 @@ void func_8006F9E4(void) {
 
 extern s16 D_800B5F44;
 
-void func_8006F9EC(void) {
+void resetDemoTimer(void) {
     D_800B5F44 = 270;
 }
 
@@ -493,9 +493,9 @@ extern char D_80091A48[];
 extern char D_80091A70[];
 extern u8 D_800B56E0[];
 
-void func_8006FA00(void) {
+void drawDemoText(void) {
     if (--D_800B5F44 < 0) {
-        func_800231A8();
+        nextView();
         D_800B5F44 = randRange(90) + 60;
     }
     if (gFrameCount & 0x100) {

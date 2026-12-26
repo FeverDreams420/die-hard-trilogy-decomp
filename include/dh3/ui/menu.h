@@ -6,9 +6,9 @@
 #include "common.h"
 #include "dh3/game_types.h"
 
-void func_80051500(void);
-void func_800517F0(Unk800517F0 *p);
-void func_80052DB4(void);
+void updatePedals(void);
+void resetMenu(Unk800517F0 *p);
+void titleMenuInitTask(void);
 void pauseInitTask(void);
 
 #endif /* DH3_UI_MENU_H */

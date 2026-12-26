@@ -20,16 +20,16 @@
 #include "dh3/ui/results.h"
 #include "dh3/ui/text.h"
 
-void func_8001F1DC(Unk8001F1DC *p);
+void collideCarWallLines(Unk8001F1DC *p);
 extern s32 gFrameCount;
 extern SVECTOR gZeroVec;
 s16 drawModelAt(void *a, VECTOR *pos, s16 *rot);
-void func_80021AFC(void *p);
-void func_800220D0(void);
+void drawCarShadow(void *p);
+void startOrbitCamera(void);
 extern VECTOR gTempVec2;
 extern s16 D_800B613C;
 extern s16 gLoadedLevel;
-void func_80023310(void);
+void cameraInitTask(void);
 s16 randRange(s32);
 extern s16 gSinTable[];
 extern s16 D_800B5DE4;
@@ -47,11 +47,11 @@ void collideCarWalls(Unk80026D44 *p);
 extern s16 gCarDamage;
 void collideCarGround(Unk800272DC *p);
 void saveCarCorners(Unk80027744 *p);
-void func_80027794(Unk80027794 *p);
+void slideOnSlope(Unk80027794 *p);
 
 extern u8 D_80091E20[];
 
-void func_80029F84(VECTOR *p) {
+void moveToRoad(VECTOR *p) {
     u8 *tbl;
     s16 hit = 0;
     s16 pass;
@@ -104,7 +104,7 @@ typedef struct {
     s16 unk160;
 } Unk8002A190;
 
-void func_8002A190(Unk8002A190 *p, s16 n) {
+void addSpin(Unk8002A190 *p, s16 n) {
     if (p->unk160 > 0x800) {
         p->spin += n * 25;
     }
@@ -126,7 +126,7 @@ typedef struct {
     u16 padPressed;
 } Unk8002A1D0_Obj;
 
-void func_8002A1D0(void) {
+void handbrakeTurn(void) {
     Unk8002A1D0_Obj *o;
     Unk80092480 *d;
     s16 dir;
@@ -144,7 +144,7 @@ void func_8002A1D0(void) {
         return;
     }
     D_800B61EC = 2;
-    func_8006772C();
+    startSkidSound();
     if (o->speed < 0 && vecLength(&o->vel) < d->maxReverse + 10) {
         o->spin = dir * 260;
         o->speed = -o->speed;
@@ -153,11 +153,11 @@ void func_8002A1D0(void) {
     if (o->unk116 >= 2) {
         if (o->padHeld & gMaskCross) {
             o->spin = dir * 180;
-            func_8002A190((Unk8002A190 *)o, dir);
+            addSpin((Unk8002A190 *)o, dir);
             o->speed = 0;
         } else {
             o->spin = dir * 260;
-            func_8002A190((Unk8002A190 *)o, dir);
+            addSpin((Unk8002A190 *)o, dir);
             o->speed = 0;
         }
     }
@@ -219,7 +219,7 @@ s16 updateSuspension(void) {
     do {
         p->cornerY[i] -= p->cornerVelY[i];
         p->corners[i].vy = p->cornerY[i] >> 5;
-        if ((s16)func_80028BB8(&p->corners[i])) {
+        if ((s16)getMapBlockId(&p->corners[i])) {
             h = (s16)getGroundHeight(&p->corners[i]) << 5;
         } else {
             h = p->posFx.vy;
@@ -239,7 +239,7 @@ s16 updateSuspension(void) {
                 if (D_80091E54[gLoadedLevel] != 0) {
                     p->cornerVelY[i] = 0;
                     p->cornerY[i] = p->corners[i].vy << 5;
-                    func_80029F84(&p->pos);
+                    moveToRoad(&p->pos);
                     p->posFx.vx = p->pos.vx << 5;
                     p->posFx.vz = p->pos.vz << 5;
                 }
@@ -274,7 +274,7 @@ s16 updateSuspension(void) {
     h = (s16)getGroundHeight(&p->pos);
     if (p->pos.vy < h && h - p->pos.vy > 0x200) {
         if (D_80091E54[gLoadedLevel] != 0) {
-            func_80029F84(&p->pos);
+            moveToRoad(&p->pos);
             p->posFx.vx = p->pos.vx << 5;
             p->posFx.vz = p->pos.vz << 5;
         }
@@ -440,7 +440,7 @@ extern u16 D_800B64C4;
 extern Unk8002AD34 D_801F7724[];
 extern Unk8002AD34 D_8018C780[];
 
-s16 func_8002AD34(s32 x, s32 z) {
+s16 getMapZone(s32 x, s32 z) {
     s16 i;
 
     if (gGameMode == 5) {
@@ -467,7 +467,7 @@ s16 func_8002AD34(s32 x, s32 z) {
     return 0;
 }
 
-s16 func_8002AF48(step)
+s16 flattenCar(step)
     s16 step;
 {
     Unk8002AF48_Face *f;
@@ -486,11 +486,11 @@ s16 func_8002AF48(step)
     }
     for (f = ((Unk8002AF48_Level *)gPlayerModel)->faces; f->unk14 != NULL; f++) {
         if (f->v[0]->vy == 0 && f->v[1]->vy == 0 && f->v[2]->vy == 0) {
-            f->unk14 = func_800391CC;
+            f->unk14 = skipModelFace;
         } else if ((f->unk12 & 0x3F) == 12) {
-            f->unk14 = func_800391CC;
+            f->unk14 = skipModelFace;
         } else if ((f->unk12 & 0x3F) == 13) {
-            f->unk14 = func_800391CC;
+            f->unk14 = skipModelFace;
         }
     }
     return ret;
@@ -518,7 +518,7 @@ typedef struct {
     s16 unk1CC;
 } Unk8002B08C;
 
-void func_8002B08C(void) {
+void carSinkTask(void) {
     Unk8002B08C *p = (Unk8002B08C *)gCurTask->vals;
     VECTOR v;
 
@@ -529,7 +529,7 @@ void func_8002B08C(void) {
     v.vz = p->pos.vz;
     v.vy = lerp12(p->pos.vy + 0x800, p->pos.vy, p->slide);
     updateSiren((Unk8002AC94 *)p, (gMaskR1[2] & gPadMapped[0]) || (gMaskR1[0] & gPadMapped[0]));
-    func_8006A7A4(&v);
+    drawDotColumn(&v);
     if (drawModelAt(gPlayerModel, &p->pos, &p->rotX)) {
         collideWithCars(gDrawOtz, p);
     }
@@ -543,7 +543,7 @@ void func_8002B08C(void) {
     p->pos.vx = p->posFx.vx >> 5;
     p->pos.vz = p->posFx.vz >> 5;
     p->slide = stepTowards(p->slide, 0, gFrameStep << 6);
-    func_8002AF48(lerp12(4, 2, p->slide));
+    flattenCar(lerp12(4, 2, p->slide));
     p->unk196 = -1;
     p->unk1CC += gFrameStep;
     if (p->unk1CC > 240 && D_800B61DC == 0) {
@@ -551,13 +551,13 @@ void func_8002B08C(void) {
             gLives--;
         }
         removeTasksByFlags(0x20);
-        func_8003F57C();
+        clearEnemyIds();
         removeTasksByFlags(0x20);
-        func_800555EC();
+        resetCarList();
         initVoices();
-        func_8004E1E4();
-        gTaskPtrs1[0]->func = func_80023310;
-        func_80050DFC();
+        initSpawners();
+        gTaskPtrs1[0]->func = cameraInitTask;
+        placePlayer();
     }
 }
 
@@ -568,7 +568,7 @@ typedef struct {
     s16 spin;
 } Unk8002B3BC;
 
-void func_8002B3BC(void) {
+void steerSpin(void) {
     u8 unused[1];
     Unk8002B3BC *p = (Unk8002B3BC *)gPlayerCar;
     s16 v = p->spin;
@@ -578,7 +578,7 @@ void func_8002B3BC(void) {
     }
 }
 
-void func_8002B404(s16 y, s16 value) {
+void drawDebugMeter(s16 y, s16 value) {
     TILE *t = gNextPrim;
     TILE *p = t;
 
@@ -690,13 +690,13 @@ extern s16 gScoreScreenOn;
 extern s16 D_800B5EE4;
 extern volatile s32 gPadMapped[];
 extern u8 gPlayerModel[];
-void func_8005FFCC(void *p);
-void func_800504A4(void);
-void func_8005061C(void);
-void func_8006D6A4(void);
+void playBigCrash(void *p);
+void skipToNextBomb(void);
+void restartStage(void);
+void drawWiper(void);
 void wipeInitTask(void);
 void driveCar();
-void func_8001F1DC();
+void collideCarWallLines();
 
 s16 D_800B5780[4] = { 0xF0, 0x14 };
 s16 D_800B5788[4] = { 0x109, 0xD2 };
@@ -722,14 +722,14 @@ void carTask(void) {
         mode = 1;
     }
     if (mode == 3) {
-        func_8002CFF8(D_800B5780, 0x27F, 4, 20, (p->steer - p->spin) * 12);
+        drawRotatedTile(D_800B5780, 0x27F, 4, 20, (p->steer - p->spin) * 12);
         if (gDebugView != 0) {
-            func_8002B404(0xC4, gPedals);
-            func_8002B404(0xD3, D_801F7528);
+            drawDebugMeter(0xC4, gPedals);
+            drawDebugMeter(0xD3, D_801F7528);
         }
     }
     if (D_800B622C == 0) {
-        func_80067F3C();
+        startEngineSounds();
     }
     if (gGameMode != 5) {
         if (D_800B61AC != 0 || p->unk202 != 0) {
@@ -748,7 +748,7 @@ void carTask(void) {
                 n = 30 - n;
                 rot += 0x800;
             }
-            func_8002CFF8(D_800B5788, n + 0x1C0, 2, size, rot);
+            drawRotatedTile(D_800B5788, n + 0x1C0, 2, size, rot);
             size = size * 5000 >> 12;
             drawRotatedSprite(D_800B5788, 0x261, 2, size, -gFrameCount * 50);
             drawRotatedSprite(D_800B5788, 0x26F, 2, size, -gFrameCount * 48);
@@ -757,17 +757,17 @@ void carTask(void) {
             gTextOt = 2;
             drawNumber(D_800B5788[0] + 0x1C, D_800B5788[1], D_800B61AC, 0x400, 0x400, gColorRed, D_800B56E8);
             if ((gMaskCircle & *(volatile s32 *)gPadPressedMapped) && p->turbo == 0) {
-                func_8004206C();
+                playPickupSpeech();
                 ((Unk8002B5A8 *)gPlayerCar)->unk116 = 1;
                 ((Unk8002B5A8 *)gPlayerCar)->cornerVelY -= 0x200;
                 ((Unk8002B5A8 *)gPlayerCar)->unk100 -= 0x200;
                 gPlayerCar->speed = row->maxSpeed >> 12;
                 p->turbo = 300;
                 p->unk202 = 300;
-                func_800669C0((Unk800B659C *)p, gTempVec2.vx);
-                func_8006CD18(gTaskPtrs1[3], 0x20);
-                func_8006CB7C(gTaskPtrs1[3], 0x20);
-                func_80067630();
+                playScrapeSound((Unk800B659C *)p, gTempVec2.vx);
+                createSkidMarks(gTaskPtrs1[3], 0x20);
+                createFlameTrail(gTaskPtrs1[3], 0x20);
+                playGearSound();
                 D_800B61AC--;
             }
         }
@@ -775,12 +775,12 @@ void carTask(void) {
     if (gOptions->unk14 != 0 && (gMaskCircle & *(volatile s32 *)gPadPressedMapped) && p->airTime < 8) {
         ((Unk8002B5A8 *)gPlayerCar)->unk100 = ((Unk8002B5A8 *)gPlayerCar)->cornerVelY = -1300;
         ((Unk8002B5A8 *)gPlayerCar)->unkFC = ((Unk8002B5A8 *)gPlayerCar)->unkF8 = -1100;
-        func_8006B2B4(&gPlayerCar->pos, 0xF0, 0x32);
-        func_8005FFCC(&gPlayerCar->pos);
+        createBlastRing(&gPlayerCar->pos, 0xF0, 0x32);
+        playBigCrash(&gPlayerCar->pos);
         D_800B5732 = 0x1000;
     }
     if (p->unk1E2 != -1) {
-        p->unk1E2 = func_800452E0();
+        p->unk1E2 = snapPlayerVelocity();
         p->spin = 0;
         p->steer = 0;
         p->rotY = stepAngleTowards(p->rotY, p->unk1E2, gFrameStep * 8);
@@ -790,14 +790,14 @@ void carTask(void) {
     }
     if (gDebugView != 0) {
         if (gMaskCircle & *(volatile s32 *)&D_800B6500) {
-            func_800504A4();
+            skipToNextBomb();
         }
         if (gMaskSquare & *(volatile s32 *)&D_800B6500) {
-            func_8004E1E4();
-            func_8005061C();
+            initSpawners();
+            restartStage();
         }
     }
-    func_8006D6A4();
+    drawWiper();
     if (gDebugView != 0) {
         drawNumber(100, 180, p->pos.vx / 4096, 0x400, 0x200, gColorWhite, gColorRed);
         drawNumber(160, 180, p->pos.vz / 4096, 0x400, 0x200, gColorWhite, gColorRed);
@@ -814,7 +814,7 @@ void carTask(void) {
     p->unk1AC = p->velX;
     p->unk1AE = p->velY;
     p->unk1B0 = p->velZ;
-    D_800B5EE4 = func_8002AD34(p->pos.vx, p->pos.vz);
+    D_800B5EE4 = getMapZone(p->pos.vx, p->pos.vz);
     p->unkC = (p->speed >> 5) * 16 + 0x200;
     ang = p->tiltZ;
     p->tiltZ -= p->spin / 2;
@@ -824,7 +824,7 @@ void carTask(void) {
         if (drawModelAt(gPlayerModel, &p->pos, &p->tiltX) && collideWithCars(gDrawOtz, p)) {
             playCrashSound(&p->pos, 2);
         }
-        func_80021AFC(p);
+        drawCarShadow(p);
     } else if (collideWithCars(0, p)) {
         playCrashSound(&p->pos, 2);
     }
@@ -837,9 +837,9 @@ void carTask(void) {
         p->unk1CC = 0;
         gSpeechLocked = 43;
         D_800B622C = 0;
-        func_80067630();
-        gCurTask->func = func_8002B08C;
-        func_800220D0();
+        playGearSound();
+        gCurTask->func = carSinkTask;
+        startOrbitCamera();
         return;
     }
     for (i = 0; i < gFrameStep; i++) {
@@ -860,12 +860,12 @@ void carTask(void) {
             }
         }
         driveCar();
-        func_8001F1DC(p);
+        collideCarWallLines(p);
         collideCarWalls((Unk80026D44 *)p);
         collideCarGround((Unk800272DC *)p);
         updateSuspension();
         updateBodyRoll();
-        func_80027794((Unk80027794 *)p);
+        slideOnSlope((Unk80027794 *)p);
         saveCarCorners((Unk80027744 *)p);
     }
 }
@@ -876,7 +876,7 @@ typedef struct {
     u8 data[6000];
 } Unk8002BFF4_Buf;
 
-void func_8002BFF4(Unk8002BFF4_Model *src, Unk8002BFF4_Model *dst) {
+void copyModel(Unk8002BFF4_Model *src, Unk8002BFF4_Model *dst) {
     Unk8002BFF4_Prim *p;
     s32 delta;
     s32 base;
@@ -933,7 +933,7 @@ extern s16 D_800B5ECC;
 extern Unk801984F4 D_801984F4[];
 extern void *D_801FAB78[];
 extern u8 gPlayerModel[];
-void func_8002BFF4();
+void copyModel();
 void getModelSize(s16 id, s32 *box);
 
 void initPlayerCar(void) {
@@ -953,7 +953,7 @@ void initPlayerCar(void) {
     p->unk158 = 1;
     gPlayerCar = pl;
     p->rotY = D_801984F4[0].unk0;
-    func_8003F57C();
+    clearEnemyIds();
     getModelSize(0x16, p->unk28);
     initCar(2, p);
     p->pathPoint = 0;
@@ -962,7 +962,7 @@ void initPlayerCar(void) {
     p->unk17C.vy = p->pos.vy;
     p->unk17C.vz = p->pos.vz;
     p->unk18C = p->rotY;
-    func_8002BFF4(D_801FAB78[p->type], (void *)gPlayerModel);
+    copyModel(D_801FAB78[p->type], (void *)gPlayerModel);
     carTask();
     gCurTask->func = carTask;
 }
@@ -1126,7 +1126,7 @@ typedef struct {
     s16 unk24;
 } Unk8002C58C;
 
-void func_8002C58C(void) {
+void carHoldTask(void) {
     Unk8002C58C *p = (Unk8002C58C *)gCurTask->vals;
 
     p->unk20 = 0;
@@ -1135,7 +1135,7 @@ void func_8002C58C(void) {
     if (drawModelAt(gPlayerModel, &p->pos, &p->unk20)) {
         collideWithCars(gDrawOtz, p);
     }
-    func_80021AFC(p);
+    drawCarShadow(p);
 }
 
 void func_8002C640(void) {

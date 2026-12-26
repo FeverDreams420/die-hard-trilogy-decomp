@@ -26,7 +26,7 @@ typedef struct {
     s16 unkA0;
 } Unk80047CAC;
 
-void func_80047CAC(void) {
+void radarInitTask(void) {
     ((Unk80047CAC *)gCurTask->vals)->unkA0 = 0;
     gCurTask->func = drawRadar;
 }
@@ -70,7 +70,7 @@ typedef struct {
 
 extern SVECTOR D_800B66C4;
 
-void func_80047D78(s16 idx) {
+void straightenAnim(s16 idx) {
     Unk80047D78 *anim = (Unk80047D78 *)gAnims[idx].p;
     Unk80047D78_Frame *f;
     s32 dz;
@@ -128,7 +128,7 @@ typedef struct {
     Unk80048038_Ent ent[1];
 } Unk80048038_Obj;
 
-void func_80048038(s16 id) {
+void adjustAnimJoints(s16 id) {
     Unk80048038_Obj *obj = (Unk80048038_Obj *)gAnims[id].p;
     SVECTOR d;
     s16 n = obj->count;
@@ -214,9 +214,9 @@ extern Unk80048360 D_80093024;
 extern Unk80048360 D_80092F60;
 extern Unk80048360 D_800929B0;
 
-void func_800485EC();
+void initAnimsTask();
 
-void func_800484A4(void) {
+void initAnims(void) {
     s32 n;
     Entry16 *e;
     s32 *base;
@@ -241,7 +241,7 @@ void func_800484A4(void) {
         gAnims = (Entry16 *)&D_801C1A34[1];
         gCopyPos = 0;
         gCopyDest = (s32 *)D_801C1A34[0];
-        gCurTask->func = func_800485EC;
+        gCurTask->func = initAnimsTask;
     }
 }
 
@@ -249,18 +249,18 @@ typedef struct {
     s16 unk0;
 } Unk800485EC;
 
-void func_800485EC(void) {
+void initAnimsTask(void) {
     Unk800485EC *p = (Unk800485EC *)gCurTask->vals;
     s16 i = 4;
 
     do {
-        func_80047D78(gCopyPos);
-        func_80048038(gCopyPos);
+        straightenAnim(gCopyPos);
+        adjustAnimJoints(gCopyPos);
         gCopyPos++;
         if (gCopyPos == (s32)gCopyDest) {
             p->unk0 = 0;
             startFileLoad(gLevelPack, gLoadedLevel + 0x13);
-            gLoadDoneFunc = func_8004FCD8;
+            gLoadDoneFunc = unpackLevelTask;
             gCurTask->func = loadFileTask;
             break;
         }
@@ -329,7 +329,7 @@ typedef struct {
     u8 bodyType;
 } Unk80048808;
 
-void func_80048808(Unk80048808 *p) {
+void resetLook(Unk80048808 *p) {
     p->bodyType = 0;
     p->headTex = 0x4920;
     p->shirtTex = 0x4A60;
@@ -343,7 +343,7 @@ void setAnimLook(void *anim, s16 idx) {
 
     idx %= 16;
     if (gOptions->unk1A != 0) {
-        func_80048808(p);
+        resetLook(p);
         return;
     }
     p->bodyType = gLooks[idx].bodyType;
@@ -359,7 +359,7 @@ void setRandomLook(void *obj) {
     s32 r;
 
     if (gOptions->unk1A != 0) {
-        func_80048808(obj);
+        resetLook(obj);
         return;
     }
     r = (s16)randRange(16);

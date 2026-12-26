@@ -7,6 +7,6 @@
 
 void addPendingScore();
 void scoreTask(void);
-void func_8006E2C4(void);
+void showLives(void);
 
 #endif /* DH3_GAME_6DE04_H */

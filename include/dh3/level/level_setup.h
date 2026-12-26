@@ -5,17 +5,17 @@
 
 #include "common.h"
 
-void func_8004FCD8(void);
-void func_8004FF54(void);
-void func_8004FFE4(s16 a);
+void unpackLevelTask(void);
+void copyDataTask(void);
+void initLevel(s16 a);
 void func_80050274(void);
-void func_8005027C(void);
-void func_80050688(void);
-void func_80050758(void);
-void func_80050780(void);
+void nextBomb(void);
+void resetBombTimer(void);
+void resumeBombTimer(void);
+void bombFlashInitTask(void);
 void updateWobble(s16 *angle, s16 *speed);
-void func_80050DC4(void);
-void func_80050DFC(void);
-void func_8005119C(void);
+void bombTimerInitTask(void);
+void placePlayer(void);
+void loseLife(void);
 
 #endif /* DH3_LEVEL_LEVEL_SETUP_H */

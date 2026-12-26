@@ -14,7 +14,7 @@ extern s32 **D_800B6104;
 
 INCLUDE_RODATA("asm/dh3/nonmatchings/gfx/mesh", D_80086C78);
 
-void func_8003A130(void) {
+void resetLevel(void) {
     Unk800B6614 *p = gSaveData;
 
     if (p->attractMode != 0) {
@@ -34,7 +34,7 @@ typedef struct {
 
 void turnQuadUpright(SVECTOR **v);
 
-void func_8003A1C8(s32 *p) {
+void initUprightQuads(s32 *p) {
     Unk8003A1C8_Face *f;
     u16 d;
 
@@ -69,7 +69,7 @@ void func_8003A1C8(s32 *p) {
     } while ((f++->flags & 0x80) == 0);
 }
 
-void func_8003A428(void) {
+void resetLoadPtr(void) {
     gLoadPtr = gLevelMem;
 }
 
@@ -205,7 +205,7 @@ typedef struct {
 extern u16 gMapWidth;
 extern u16 gMapDepth;
 
-void func_8003A7D8(s32 *p) {
+void initFarBlocks(s32 *p) {
     s16 min = 0x4000;
     Unk8003A7D8_Face *f;
     Unk8003A7D8_Face *base;
@@ -236,10 +236,10 @@ void func_8003A7D8(s32 *p) {
             f->v[3] = (s32)&v[n];
         }
         if ((f->clut & 0x3F) == 0x19) {
-            func_8003AA90((void *)f);
+            initUprightFace((void *)f);
         }
         if ((f->clut & 0x3F) == 0x18) {
-            func_8003ABF0((void *)f);
+            initUprightFace2((void *)f);
         }
         f->tex *= 40;
         c = f->clut;
@@ -291,7 +291,7 @@ typedef struct {
 
 extern Unk80086C78 D_80086C78;
 
-void func_8003AA90(Unk8003ABF0_Obj *o) {
+void initUprightFace(Unk8003ABF0_Obj *o) {
     Unk80086C78 t = D_80086C78;
     s32 q;
 
@@ -303,7 +303,7 @@ void func_8003AA90(Unk8003ABF0_Obj *o) {
     o->unk10 = (q < 0 ? -q : q) % 6 * 5 + 224;
 }
 
-void func_8003ABF0(Unk8003ABF0_Obj *o) {
+void initUprightFace2(Unk8003ABF0_Obj *o) {
     Unk80086C78 t = D_80086C78;
     s32 q;
 
@@ -317,7 +317,7 @@ void func_8003ABF0(Unk8003ABF0_Obj *o) {
 
 // NON_MATCHING: a counter lands in a different register
 #ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh3/nonmatchings/gfx/mesh", func_8003AD48);
+INCLUDE_ASM("asm/dh3/nonmatchings/gfx/mesh", initMap);
 #else
 typedef struct {
     s32 v[4];
@@ -362,7 +362,7 @@ typedef struct {
 
 extern Unk800B8518 gMap;
 
-void func_8003AD48(s32 *p) {
+void initMap(s32 *p) {
     s16 w;
     s16 h;
     s32 size;
@@ -436,7 +436,7 @@ void func_8003AD48(s32 *p) {
         }
         }
         if ((f->clut & 0x3F) == 0x19) {
-            func_8003AA90((void *)f);
+            initUprightFace((void *)f);
         }
         f->tex *= 40;
         c = f->clut;

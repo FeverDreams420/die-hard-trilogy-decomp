@@ -7,11 +7,11 @@
 
 void updateBodyRoll(void);
 void dentCar(s16 idx);
-s16 func_8002AD34(s32 x, s32 z);
+s16 getMapZone(s32 x, s32 z);
 void carTask(void);
 void initPlayerCar(void);
 void initCar(s16 a, void *p);
-void func_8002C58C(void);
+void carHoldTask(void);
 void func_8002C640(void);
 
 #endif /* DH3_GAME_29F84_H */

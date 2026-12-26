@@ -18,7 +18,7 @@ INCLUDE_SDATA("asm/dh3/nonmatchings/ui/cheat", D_800B5A10);
 
 extern s16 D_800936DC;
 
-void func_8006E2F4(void) {
+void cheatSecretLevel(void) {
     gOptions->unk1A = gOptions->unk1A == 0;
     if (gOptions->unk1A) {
         gLoadedLevel = -1;
@@ -28,9 +28,9 @@ void func_8006E2F4(void) {
     }
 }
 
-void func_8006E358(void) {
+void cheatClouds(void) {
     if (gOptions->unk18 == 0) {
-        createPlainTask(func_8003C214, 0);
+        createPlainTask(cloudsTask, 0);
     }
     gOptions->unk18 = gOptions->unk18 == 0;
 }
@@ -43,51 +43,51 @@ void func_8006E3D0(void) {
     D_800B5FFC = 1;
 }
 
-void func_8006E3E4(void) {
+void cheatDice(void) {
     if (gOptions->unk16 == 0) {
         gTaskArgs[0] = 0x20;
         gTaskArgs[1] = 4;
         gTaskArgs[2] = 5;
-        createPlainTask(func_80071A98, 0x20);
+        createPlainTask(hangingDiceInitTask, 0x20);
         gTaskArgs[0] = -0x20;
         gTaskArgs[1] = 6;
         gTaskArgs[2] = 6;
-        createPlainTask(func_80071A98, 0x20);
+        createPlainTask(hangingDiceInitTask, 0x20);
     }
     gOptions->unk16 = !gOptions->unk16;
 }
 
-void func_8006E494(void) {
-    createPlainTask(func_8002CF80, 0x100);
+void cheatSinkCity(void) {
+    createPlainTask(sinkCityInitTask, 0x100);
 }
 
-void func_8006E4BC(void) {
+void cheatExtraView(void) {
     gOptions->unkC = 1;
 }
 
-void func_8006E4D0(void) {
+void cheatSkyFlyers(void) {
     gOptions->unk12 = gOptions->unk12 == 0;
 }
 
-void func_8006E4F0(void) {
+void cheatInfiniteLives(void) {
     gOptions->unk2 = gOptions->unk2 == 0;
 }
 
-void func_8006E510(void) {
+void cheatBigSprites(void) {
     gOptions->unkA = gOptions->unkA == 0;
 }
 
-void func_8006E530(void) {
+void cheatRandomScale(void) {
     gViewScale[0].vx = randRange(0x2000) + 0x1000;
     gViewScale[0].vy = randRange(0x3000);
     gViewScale[0].vz = randRange(0x2000);
 }
 
-void func_8006E57C(void) {
+void cheatTurbos(void) {
     D_800B61AC = 999;
 }
 
-void func_8006E590(void) {
+void cheatDebugView(void) {
     gDebugView = !gDebugView;
 }
 
@@ -95,7 +95,7 @@ void func_8006E5B0(void) {
     gOptions->unkE = gOptions->unkE == 0;
 }
 
-void func_8006E5D0(void) {
+void cheatFlatTextures(void) {
     s16 i;
     s16 u;
     s16 v;

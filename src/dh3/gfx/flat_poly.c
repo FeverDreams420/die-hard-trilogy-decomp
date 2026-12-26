@@ -27,7 +27,7 @@ Unk8005F790 *p;
     }
 }
 
-s16 func_8005F7BC(SVECTOR *v) {
+s16 getVertexLength(SVECTOR *v) {
     if (v == (SVECTOR *)-1) {
         return -1;
     }
@@ -38,7 +38,7 @@ extern s16 D_800B5904;
 extern s16 D_800B5906;
 
 #define DEPTH_RANGE(vp)                 \
-    n = func_8005F7BC(vp);              \
+    n = getVertexLength(vp);              \
     if (n != -1) {                      \
         if (n < D_800B5906) {           \
             D_800B5906 = n;             \
@@ -163,11 +163,11 @@ void drawFlatMeshAt(Unk8005F7EC_Prim *p, s16 x, s16 y, s16 z, SVECTOR *rot, u8 *
     }
 }
 
-void func_8005FFCC(void *p) {
+void playBigCrash(void *p) {
     playCrashSound(p, 2);
     playSoundAtPos(0x10, p);
     playSoundAtPos(0x10, p);
-    func_80068500(0x11);
+    playSoundWide(0x11);
     gSoundReq.pan = 0x400;
     gSoundReq.pitchExtra = 0;
     gSoundReq.volume = 0xFFF;

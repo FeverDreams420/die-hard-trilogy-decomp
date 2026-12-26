@@ -152,7 +152,7 @@ extern s16 D_800B66F4;
 extern s32 gOtz;
 extern s16 gSinTable[];
 
-void func_8006B670(void) {
+void carFireTask(void) {
     Unk8006B670 *p = (Unk8006B670 *)gCurTask->vals;
     POLY_FT4 *prim = gNextPrim;
     s16 done = -1;
@@ -293,15 +293,15 @@ typedef struct {
     s16 unk1DC;
 } Unk8006BCF8;
 
-void func_8006B670(void);
+void carFireTask(void);
 
-void func_8006BCF8(struct Task *parent, s32 arg1) {
+void createCarFire(struct Task *parent, s32 arg1) {
     struct Task *t;
     Unk8006BCF8 *p;
     Unk8006CB7CParent *q;
     s16 i;
 
-    t = createTaskAfter(parent, func_8006B670, 0x1E0);
+    t = createTaskAfter(parent, carFireTask, 0x1E0);
     i = 15;
     if (t != NULL) {
         p = (Unk8006BCF8 *)t->vals;
@@ -358,7 +358,7 @@ extern SVECTOR D_800B59EC;
 extern SVECTOR D_800B59F4;
 extern SVECTOR D_800B59FC;
 
-void func_8006BDD0(void) {
+void flameTrailTask(void) {
     Unk8006BDD0 *p = (Unk8006BDD0 *)gCurTask->vals;
     POLY_FT4 *prim = gNextPrim;
     VECTOR pos;
@@ -488,7 +488,7 @@ extern SVECTOR D_800B59EC;
 extern SVECTOR D_800B59F4;
 extern SVECTOR D_800B59FC;
 
-void func_8006C3E8(void) {
+void skidMarksTask(void) {
     Unk8006C3E8 *p = (Unk8006C3E8 *)gCurTask->vals;
     POLY_FT4 *prim = gNextPrim;
     Unk8006C3E8_Parent *q = (Unk8006C3E8_Parent *)p->parent->vals;
@@ -668,15 +668,15 @@ typedef struct {
     s32 parentId;
 } Unk8006CB7C;
 
-extern void func_8006BDD0(void);
+extern void flameTrailTask(void);
 
-void func_8006CB7C(struct Task *parent, s32 arg1) {
+void createFlameTrail(struct Task *parent, s32 arg1) {
     struct Task *t;
     Unk8006CB7C *p;
     Unk8006CB7CParent *q;
     s16 i;
 
-    t = createTaskAfter(parent, func_8006BDD0, 0x27C);
+    t = createTaskAfter(parent, flameTrailTask, 0x27C);
     if (t != NULL) {
         p = (Unk8006CB7C *)t->vals;
         t->flags = 0x31;
@@ -699,13 +699,13 @@ void func_8006CB7C(struct Task *parent, s32 arg1) {
     }
 }
 
-void func_8006CC48(struct Task *parent, s32 arg1) {
+void createTallFlameTrail(struct Task *parent, s32 arg1) {
     struct Task *t;
     Unk8006CB7C *p;
     Unk8006CB7CParent *q;
     s16 i;
 
-    t = createTaskAfter(parent, func_8006BDD0, 0x27C);
+    t = createTaskAfter(parent, flameTrailTask, 0x27C);
     if (t != NULL) {
         p = (Unk8006CB7C *)t->vals;
         t->flags = 0x31;
@@ -728,16 +728,16 @@ void func_8006CC48(struct Task *parent, s32 arg1) {
     }
 }
 
-void func_8006C3E8(void);
+void skidMarksTask(void);
 
-void func_8006CD18(struct Task *parent, s32 arg1) {
+void createSkidMarks(struct Task *parent, s32 arg1) {
     struct Task *t;
     Unk8006CB7C *p;
     Unk8006CB7CParent *q;
     s16 i;
 
     if (gLoadedLevel != 4 && gLoadedLevel != 10) {
-        t = createTaskAfter(parent, func_8006C3E8, 0x27C);
+        t = createTaskAfter(parent, skidMarksTask, 0x27C);
         if (t != NULL) {
             p = (Unk8006CB7C *)t->vals;
             t->flags = 0x31;
@@ -763,13 +763,13 @@ void func_8006CD18(struct Task *parent, s32 arg1) {
     }
 }
 
-void func_8006CE0C(struct Task *parent, s32 arg1) {
+void createBloodTracks(struct Task *parent, s32 arg1) {
     struct Task *t;
     Unk8006CB7C *p;
     Unk8006CB7CParent *q;
     s16 i;
 
-    t = createTaskAfter(parent, func_8006C3E8, 0x27C);
+    t = createTaskAfter(parent, skidMarksTask, 0x27C);
     if (t != NULL) {
         p = (Unk8006CB7C *)t->vals;
         t->flags = 0x31;
@@ -830,7 +830,7 @@ extern s16 D_800B5E7C;
 extern s16 D_800B60EC;
 extern s16 gSinTable[];
 
-void func_8006CEE4(void) {
+void windscreenBloodTask(void) {
     Unk8006CEE4 *p = (Unk8006CEE4 *)gCurTask->vals;
     POLY_FT4 *prim = gNextPrim;
     s16 i;
@@ -924,9 +924,9 @@ typedef struct {
 extern s16 D_800B5E6C;
 extern s16 D_800B5E7C;
 
-void func_8006CEE4(void);
+void windscreenBloodTask(void);
 
-void func_8006D474(void) {
+void createWindscreenBlood(void) {
     struct Task *t;
     Unk8006D474 *p;
     s16 i;
@@ -936,10 +936,10 @@ void func_8006D474(void) {
     s32 y;
 
     if ((s16)randRange(4) != 0) {
-        func_8006723C();
+        playHitSpeech();
     }
     if (gSaveData->gore != 0) {
-        t = createTaskAfter(gTaskPtrs1[3], func_8006CEE4, 0x210);
+        t = createTaskAfter(gTaskPtrs1[3], windscreenBloodTask, 0x210);
         D_800B61EC = 2;
         if (t != NULL) {
             t->flags = 0x11;
@@ -985,7 +985,7 @@ extern s16 D_800B60EC;
 extern s16 D_800B5ECC;
 extern Unk8006D6A4_Tex D_80192324;
 
-void func_8006D6A4(void) {
+void drawWiper(void) {
     POLY_FT4 *p;
     SVECTOR unused;
     s32 c, s, cx, sy, x, y;

@@ -15,9 +15,9 @@
 
 s16 randRange(s32);
 
-void func_8005CD78(void) {
+void animsLoaded(void) {
     gDebugStep = 3;
-    func_800484A4();
+    initAnims();
     gLoadProgress = 0x19;
 }
 
@@ -27,15 +27,15 @@ typedef struct {
     s16 timer;
 } Unk8005CDB0;
 
-void func_8005CD78(void);
+void animsLoaded(void);
 
-void func_8005CDB0(void) {
+void loadSoundsTask(void) {
     Unk8005CDB0 *p = (Unk8005CDB0 *)gCurTask->vals;
 
     gDebugStep = 2;
     if (p->state == 0) {
         initVoices();
-        func_800695DC();
+        initSpu();
         gLoadProgress = 0xF;
         initVoices();
         loadSounds(0, gLoadPtr);
@@ -48,10 +48,10 @@ void func_8005CDB0(void) {
         p->state = 0;
         if (gJointsReady != 0) {
             startFileLoad(gLevelPack, gLoadedLevel + 0x13);
-            gLoadDoneFunc = func_8004FCD8;
+            gLoadDoneFunc = unpackLevelTask;
         } else {
             startFileLoad(D_801C1A34, 0x12);
-            gLoadDoneFunc = func_8005CD78;
+            gLoadDoneFunc = animsLoaded;
         }
         gCurTask->func = loadFileTask;
     } else if (++p->timer > 0x3C) {
@@ -59,10 +59,10 @@ void func_8005CDB0(void) {
         p->state = 0;
         if (gJointsReady != 0) {
             startFileLoad(gLevelPack, gLoadedLevel + 0x13);
-            gLoadDoneFunc = func_8004FCD8;
+            gLoadDoneFunc = unpackLevelTask;
         } else {
             startFileLoad(D_801C1A34, 0x12);
-            gLoadDoneFunc = func_8005CD78;
+            gLoadDoneFunc = animsLoaded;
         }
         gCurTask->func = loadFileTask;
     }
@@ -77,7 +77,7 @@ typedef struct {
 extern s32 D_800BAB80[];
 extern s16 D_800B65CC;
 
-void func_8005CF28(void) {
+void loadLevelTask(void) {
     Unk8005CF28 *p = (Unk8005CF28 *)gCurTask->vals;
     s16 n;
 
@@ -98,7 +98,7 @@ void func_8005CF28(void) {
     startFileLoad(gLoadPtr, D_800B65CC + 12);
     n = (D_800B65CC + (s16)randRange(2) + 1) % 5;
     gSoundsLoaded = 0;
-    gLoadDoneFunc = func_8005CDB0;
+    gLoadDoneFunc = loadSoundsTask;
     gCurTask->func = loadFileTask;
     D_800B65CC = n;
 }
@@ -155,7 +155,7 @@ typedef struct {
 
 extern Unk800936CA D_800936CA[];
 
-void func_8005D2B0(void) {
+void playLevelMusic(void) {
     initCdAudio();
     playCdTrack(D_800936CA[gStage].v + 8);
     setCdMixVolume(0x3FF);

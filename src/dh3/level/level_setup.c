@@ -259,7 +259,7 @@ s16 clipQuadFT4(POLY_FT4 *p) {
     return 0;
 }
 
-void func_8004FB4C(void) {
+void assignBlocksToSwaps(void) {
     VECTOR v;
     s16 i;
     s16 j;
@@ -291,9 +291,9 @@ void func_8004FB4C(void) {
 
 extern s32 *gMapData;
 
-void func_8004FC6C(void) {
+void mapLoaded(void) {
     gMapData = gLoadPtr;
-    gLoadPtr = (s32 *)((u8 *)gLoadPtr + func_80071B54(gLoadedLevel + 0x20));
+    gLoadPtr = (s32 *)((u8 *)gLoadPtr + getFileSize(gLoadedLevel + 0x20));
     gLoadProgress = 100;
     gLoadState = 6;
     removeCurrentTask();
@@ -303,9 +303,9 @@ extern s16 gMapDepth;
 extern s16 gMapWidth;
 extern s32 *D_800B65E4;
 
-void func_8004FEC0(void);
+void loadFarBlocksTask(void);
 
-void func_8004FCD8(void) {
+void unpackLevelTask(void) {
     s16 *state = (s16 *)gCurTask->vals;
 
     gMapDepth = 7;
@@ -314,40 +314,40 @@ void func_8004FCD8(void) {
     case 0:
         gDebugStep = 4;
         gLoadProgress = 30;
-        func_80029854();
+        startTextureLoad();
         break;
     case 1:
         gDebugStep = 5;
         gLoadProgress = 40;
-        func_8004DE58();
+        loadSpawnersTask();
         break;
     case 2:
         gDebugStep = 6;
-        func_8004FEC0();
+        loadFarBlocksTask();
         break;
     case 3:
         gDebugStep = 7;
-        func_8001E83C();
+        loadWallLinesTask();
         break;
     case 5:
         gDebugStep = 8;
-        func_8003F7B4();
+        loadPathsTask();
         break;
     case 6:
         gDebugStep = 9;
-        func_8003F868();
+        initPaths();
         break;
     case 8:
         gDebugStep = 10;
         gLoadProgress = 50;
-        func_8004E1B0();
-        func_80042538(getPackEntry(gLevelPack, 8));
+        clearBombPoints();
+        startModelLoad(getPackEntry(gLevelPack, 8));
         break;
     case 9:
         gDebugStep = 11;
         gLoadProgress = 75;
         startFileLoad(gLoadPtr, gLoadedLevel + 0x20);
-        gLoadDoneFunc = func_8004FC6C;
+        gLoadDoneFunc = mapLoaded;
         D_800B65E4 = gLoadPtr;
         gCurTask->func = loadFileTask;
         return;
@@ -363,7 +363,7 @@ INCLUDE_RODATA("asm/dh3/nonmatchings/level/level_setup", D_80086DCC);
 
 extern s32 *D_800B5E74;
 
-void func_8004FEC0(void) {
+void loadFarBlocksTask(void) {
     gCopySrc = getPackEntry(gLevelPack, 3);
     gCopyPos = 0;
     gCopyDest = gLoadPtr;
@@ -371,10 +371,10 @@ void func_8004FEC0(void) {
     D_800B5E74 = gLoadPtr;
     gLoadPtr = (s32 *)((u8 *)gLoadPtr + gCopySize);
     gCurTask->saved = gCurTask->func;
-    gCurTask->func = func_8004FF54;
+    gCurTask->func = copyDataTask;
 }
 
-void func_8004FF54(void) {
+void copyDataTask(void) {
     u16 i;
 
     i = 0x3FF;
@@ -391,10 +391,10 @@ extern s16 D_800B653C;
 extern s16 gCarDamage;
 extern s16 D_800B611C;
 
-void func_8001E8D8(void);
-void func_8006FC14(void);
+void initWallLines(void);
+void storeProgress(void);
 
-void func_8004FFE4(s16 level) {
+void initLevel(s16 level) {
     initTexInfo();
     D_800B572C = D_80091708;
     if (level == 12) {
@@ -412,28 +412,28 @@ void func_8004FFE4(s16 level) {
     gCitizensHit = 0;
     gCarDamage = 0;
     if (D_800B6684 == 0) {
-        func_8003AD48(gMapData);
-        func_8003A7D8(D_800B5E74);
-        func_8001E8D8();
+        initMap(gMapData);
+        initFarBlocks(D_800B5E74);
+        initWallLines();
         D_800B6684 = -1;
     }
-    func_8004E1E4();
-    func_8004FB4C();
-    func_8006FC14();
+    initSpawners();
+    assignBlocksToSwaps();
+    storeProgress();
     if (gGameMode == 3 || gGameMode == 5) {
-        func_80025460();
+        createLevelTasks();
     }
     D_800B611C = level;
     D_800B6364 = 24;
     D_800B64B4 = gStage;
-    func_8005D2B0();
+    playLevelMusic();
     D_800B61DC = 0;
 }
 
 extern SVECTOR D_800B5880;
 extern s16 D_800B635C;
 
-void func_8005017C(void) {
+void circleCameraTask(void) {
     Unk80021FC4 *p = (Unk80021FC4 *)gCurTask->vals;
     Unk80021FC4_Src *src = (Unk80021FC4_Src *)gTaskPtrs1[3]->vals;
     VECTOR unused;
@@ -444,19 +444,19 @@ void func_8005017C(void) {
     D_800B635C = -1;
     p->rot.vy += gFrameStep * 4;
     updateViewMatrix();
-    func_8001FAF4();
+    drawMapTask();
 }
 
-void func_8005017C(void);
+void circleCameraTask(void);
 
-void func_80050244(void) {
+void circleCameraInitTask(void) {
     struct Task *t = gCurTask;
     s16 *d = (s16 *)t->vals;
 
     d[0xE] = 0;
     d[0xF] = 0;
     d[0x10] = 0;
-    t->func = func_8005017C;
+    t->func = circleCameraTask;
 }
 
 void func_80050274(void) {
@@ -472,7 +472,7 @@ typedef struct {
 extern s16 D_800B6424;
 extern s16 D_800B5F74;
 
-void func_8005027C(void) {
+void nextBomb(void) {
     Unk8005027C *p;
     s16 n;
 
@@ -486,16 +486,16 @@ void func_8005027C(void) {
     n = ++D_800B650C;
     D_800B6424 = 0;
     if (D_801984F4[n].unk0 != 0) {
-        func_80050688();
-        func_80050758();
+        resetBombTimer();
+        resumeBombTimer();
         createEnemyCar(0, 0, 0, D_801984F0[D_800B650C].vx);
     } else if (D_800B6294 >= n) {
-        func_80050688();
-        func_80050758();
+        resetBombTimer();
+        resumeBombTimer();
     } else {
-        func_80050688();
+        resetBombTimer();
         p->unk24 = p->unk20 * (p->unk22 << 6);
-        func_80050758();
+        resumeBombTimer();
         if (D_800B5F74 == 0) {
             D_800B5F74 = -1;
             gSoundReq.pan = 0;
@@ -520,7 +520,7 @@ void func_8005027C(void) {
 
 extern VECTOR D_801CA284;
 
-void func_800504A4(void) {
+void skipToNextBomb(void) {
     s16 n = D_800B650C;
 
     if (n == D_800B6294 + 1) {
@@ -538,19 +538,19 @@ void func_800504A4(void) {
         D_801CA284.vz = D_801984F0[n].vz;
     }
     removeTasksByFlags(0x20);
-    func_8003F57C();
+    clearEnemyIds();
     D_800B650C++;
-    func_80050DFC();
+    placePlayer();
 }
 
-void func_8005061C(void) {
+void restartStage(void) {
     D_800B650C = 1;
     D_801CA284.vx = D_801984F0[0].vx;
     D_801CA284.vy = D_801984F0[0].vy;
     D_801CA284.vz = D_801984F0[0].vz;
     removeTasksByFlags(0x20);
-    func_8003F57C();
-    func_80050DFC();
+    clearEnemyIds();
+    placePlayer();
 }
 
 typedef struct {
@@ -571,7 +571,7 @@ typedef struct {
     s16 unkFC;
 } Unk80050688;
 
-void func_80050688(void) {
+void resetBombTimer(void) {
     Unk80050688 *p;
 
     if (gTaskPtrs1[8] != NULL) {
@@ -595,13 +595,13 @@ void func_80050688(void) {
     }
 }
 
-void func_80050730(void) {
+void pauseBombTimer(void) {
     if (gTaskPtrs1[8] != NULL) {
         ((s16 *)gTaskPtrs1[8]->vals)[0x77] = -1;
     }
 }
 
-void func_80050758(void) {
+void resumeBombTimer(void) {
     if (gTaskPtrs1[8] != NULL) {
         ((s16 *)gTaskPtrs1[8]->vals)[0x77] = 0;
     }
@@ -617,16 +617,16 @@ typedef struct {
     s16 unk52;
 } Unk80050780;
 
-void func_8005090C(void);
+void bombFlashTask(void);
 
-void func_80050780(void) {
+void bombFlashInitTask(void) {
     Unk80050780 *p = (Unk80050780 *)gCurTask->vals;
     s16 i;
 
-    func_800687A8(0x11);
+    playSoundAround(0x11);
     gCurTask->flags = 0x21;
     if (D_800B5D74 != 0) {
-        func_8005085C();
+        createFireWalls();
         removeCurrentTask();
         return;
     }
@@ -639,22 +639,22 @@ void func_80050780(void) {
     p->unk52 = 0x19;
     p->unk48 = 0x2000;
     p->unk4C = 0x200;
-    gCurTask->func = func_8005090C;
+    gCurTask->func = bombFlashTask;
 }
 
-s16 func_8005085C(void) {
+s16 createFireWalls(void) {
     s16 r;
 
     if (D_800B5D74) {
-        r = func_8006F7DC(0x20C, 0x3E80, 0);
-        func_8006F7DC(0x400, 0x4268, 1);
-        func_8006F7DC(0x5F4, 0x445C, 2);
-        func_8006F7DC(0x7E8, 0x4650, 3);
+        r = createFireWall(0x20C, 0x3E80, 0);
+        createFireWall(0x400, 0x4268, 1);
+        createFireWall(0x5F4, 0x445C, 2);
+        createFireWall(0x7E8, 0x4650, 3);
     } else {
-        r = func_8006F7DC(0x400, 0x3E80, 0);
-        func_8006F7DC(0x7E8, 0x4268, 1);
-        func_8006F7DC(0xFB8, 0x445C, 2);
-        func_8006F7DC(0x1788, 0x4650, 3);
+        r = createFireWall(0x400, 0x3E80, 0);
+        createFireWall(0x7E8, 0x4268, 1);
+        createFireWall(0xFB8, 0x445C, 2);
+        createFireWall(0x1788, 0x4650, 3);
     }
     return r;
 }
@@ -664,7 +664,7 @@ extern SVECTOR D_800B5890;
 extern SVECTOR gZeroVec;
 extern void *gNextPrim;
 
-void func_8005090C(void) {
+void bombFlashTask(void) {
     Unk80050780 *p = (Unk80050780 *)gCurTask->vals;
     DVECTOR pos;
     DVECTOR scr;
@@ -680,7 +680,7 @@ void func_8005090C(void) {
     rot.vz = 0;
     rot.vy = p->unk50;
     if ((u8 *)gNextPrim - gPrimStart > 0xD6BFU) {
-        if (func_8005085C()) {
+        if (createFireWalls()) {
             removeCurrentTask();
         }
         return;
@@ -735,7 +735,7 @@ void func_8005090C(void) {
         p->unk48 += p->unk4C;
         p->unk4C -= 6;
         if (p->unk52-- == 0) {
-            if (func_8005085C() == 0) {
+            if (createFireWalls() == 0) {
                 p->unk52 = 1;
             }
         }
@@ -768,12 +768,12 @@ void updateWobble(s16 *angle, s16 *speed) {
     }
 }
 
-void func_800511D8(void);
+void bombTimerTask(void);
 
-void func_80050DC4(void) {
-    func_80050688();
-    func_80050758();
-    gCurTask->func = func_800511D8;
+void bombTimerInitTask(void) {
+    resetBombTimer();
+    resumeBombTimer();
+    gCurTask->func = bombTimerTask;
 }
 
 typedef struct {
@@ -791,14 +791,14 @@ typedef struct {
 
 extern VECTOR D_8018CD94[];
 
-void func_80050DFC(void) {
+void placePlayer(void) {
     Unk80050DFC *p = (Unk80050DFC *)gTaskPtrs1[3]->vals;
 
     D_800B5732 = 0;
     initVoices();
-    func_800689B0();
-    func_80068B48();
-    func_8003F57C();
+    initSpeechRight();
+    initSpeechLeft();
+    clearEnemyIds();
     if (gLives <= 0) {
         gGameMode = 4;
         return;
@@ -831,35 +831,35 @@ void func_80050DFC(void) {
     }
     gPlayerCar->rotX = 0;
     gPlayerCar->rotZ = 0;
-    func_80050730();
-    func_8006E2C4();
+    pauseBombTimer();
+    showLives();
     if (D_800B5D74 == 0 && D_800B650C == 1) {
-        gTaskPtrs1[9] = createTaskAfter(gTaskPtrs[0], func_80023694, 0xBC);
-        gTaskPtrs1[0]->func = func_80023374;
+        gTaskPtrs1[9] = createTaskAfter(gTaskPtrs[0], introHeliInitTask, 0xBC);
+        gTaskPtrs1[0]->func = introCameraTask;
         getModelSize(D_800B653C + 0x14, &p->size);
         initCar(D_800B653C, p);
-        func_8002BFF4((Unk8002BFF4_Model *)D_801FAB78[p->type], (Unk8002BFF4_Model *)gPlayerModel);
-        gTaskPtrs1[3]->func = func_8002C58C;
+        copyModel((Unk8002BFF4_Model *)D_801FAB78[p->type], (Unk8002BFF4_Model *)gPlayerModel);
+        gTaskPtrs1[3]->func = carHoldTask;
     } else {
         gTaskPtrs1[3]->func = carTask;
         D_800B650C--;
-        gTaskPtrs1[0]->func = func_80023310;
-        func_8005027C();
+        gTaskPtrs1[0]->func = cameraInitTask;
+        nextBomb();
         getModelSize(D_800B653C + 0x14, &p->size);
         initCar(D_800B653C, p);
-        func_8002BFF4((Unk8002BFF4_Model *)D_801FAB78[p->type], (Unk8002BFF4_Model *)gPlayerModel);
+        copyModel((Unk8002BFF4_Model *)D_801FAB78[p->type], (Unk8002BFF4_Model *)gPlayerModel);
     }
     D_800B61DC = 0;
     D_800B5DFC = 4;
 }
 
-void func_8005119C(void) {
+void loseLife(void) {
     if (gOptions->unk2 == 0) {
         gLives--;
     }
 }
 
-s16 func_80039A78(s32 a, s16 b);
+s16 drawBombTimer(s32 a, s16 b);
 
 typedef struct {
     u8 pad0[0x24];
@@ -873,7 +873,7 @@ typedef struct {
     s16 unkFC;
 } Unk800511D8;
 
-void func_800511D8(void) {
+void bombTimerTask(void) {
     Unk800511D8 *p = (Unk800511D8 *)gCurTask->vals;
     s32 n;
     s32 sec;
@@ -911,13 +911,13 @@ void func_800511D8(void) {
     sec = (p->unk24 + 63) / 64;
     if (p->unkFA != 0) {
         if (p->unkFC != 0) {
-            func_80039A78(sec, --p->unkFC);
+            drawBombTimer(sec, --p->unkFC);
         }
-    } else if (func_80039A78(sec, p->unkFC)) {
-        if (createPlainTask(func_80050780, 0x54) != NULL) {
+    } else if (drawBombTimer(sec, p->unkFC)) {
+        if (createPlainTask(bombFlashInitTask, 0x54) != NULL) {
             p->unkFA = -1;
             D_800B61DC = -1;
-            func_8005119C();
+            loseLife();
         }
     }
 }

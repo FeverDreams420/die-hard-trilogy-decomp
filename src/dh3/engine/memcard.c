@@ -13,7 +13,7 @@ extern char *getText(char *);
 extern s16 drawText(s32 x, s32 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
 void removeTasksByFlags(s16 mask);
 void blankDisplay(s32 mask);
-void func_80026158(void);
+void startLevel(void);
 
 INCLUDE_RODATA("asm/dh3/nonmatchings/engine/memcard", D_80086F44);
 
@@ -46,7 +46,7 @@ extern s16 D_801985E0;
 extern s16 D_801985E2;
 void copyToPlayerSave(void);
 
-void func_8006FC14(void) {
+void storeProgress(void) {
     copyToPlayerSave();
     D_801985DB = gLives;
     D_801985E0 = gScore;
@@ -303,7 +303,7 @@ extern void copyFromPlayerSave(void);
 void saveToMemory(Unk80055074 *obj) {
     copyFromPlayerSave();
     obj->page = (s32)gSavedMenu;
-    func_800517F0(obj);
+    resetMenu(obj);
     openVblankEvent();
     resumeCdAudio();
 }
@@ -371,7 +371,7 @@ void saveGame(s32 menu, s16 mode) {
             }
         }
     }
-    func_800517F0(obj);
+    resetMenu(obj);
     openVblankEvent();
     resumeCdAudio();
 }
@@ -405,14 +405,14 @@ s32 formatCard(Unk800517F0 *obj, s32 arg1) {
     if (a == 0 && b == 0) {
         closeCardEvents();
         obj->menu = D_80093F54;
-        func_800517F0(obj);
+        resetMenu(obj);
         openVblankEvent();
         return 0;
     }
     if (a != 0 && b != 0) {
         closeCardEvents();
         obj->menu = D_80093D34;
-        func_800517F0(obj);
+        resetMenu(obj);
         openVblankEvent();
         return 0;
     }
@@ -422,7 +422,7 @@ s32 formatCard(Unk800517F0 *obj, s32 arg1) {
         format("bu10:");
     }
     obj->menu = D_80093FDC;
-    func_800517F0(obj);
+    resetMenu(obj);
     openVblankEvent();
     closeCardEvents();
     return -1;

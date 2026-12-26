@@ -34,7 +34,7 @@ void lerpUv(u8 *a, u8 *b, s16 t, u8 *out) {
     out[1] = lerp12(a[1], b[1], t);
 }
 
-void func_80027A88(VECTOR *a, VECTOR *b) {
+void drawLine3d(VECTOR *a, VECTOR *b) {
     LINE_F2 *p = (LINE_F2 *)gNextPrim;
     s16 dx = a->vx - gCameraPos.vx;
     s16 dz = a->vz - gCameraPos.vz;
@@ -64,7 +64,7 @@ void func_80027A88(VECTOR *a, VECTOR *b) {
     gNextPrim = p;
 }
 
-s32 func_80027C84(void) {
+s32 isFrameLate(void) {
     return GetRCnt(0xF2000001) > 0x400;
 }
 
@@ -145,7 +145,7 @@ s16 func_8002823C(s16 *v) {
     return 0xFFF - v[3] * 16;
 }
 
-s32 func_80028258(s32 base, s32 size) {
+s32 alignEnd(s32 base, s32 size) {
     return (base + size + 3) & ~3;
 }
 
@@ -183,7 +183,7 @@ void transformPointYZX32(SVECTOR *rot, SVECTOR *v, VECTOR *base, VECTOR *out) {
     out->vz = base->vz + tmp.vz;
 }
 
-void func_80028438(SVECTOR *rot, SVECTOR *v, SVECTOR *base, SVECTOR *out) {
+void transformPointByView(SVECTOR *rot, SVECTOR *v, SVECTOR *base, SVECTOR *out) {
     VECTOR tmp;
 
     setViewRotation(rot, &gTempMatrix);
@@ -318,7 +318,7 @@ s32 distance3D(SVECTOR *a, SVECTOR *b) {
     return SquareRoot0(dx * dx + dy * dy + dz * dz) << 4;
 }
 
-s32 func_8002895C(VECTOR *a, VECTOR *b) {
+s32 distance3D32(VECTOR *a, VECTOR *b) {
     s32 dx = (a->vx - b->vx) / 16;
     s32 dy = (a->vy - b->vy) / 16;
     s32 dz = (a->vz - b->vz) / 16;
@@ -346,11 +346,11 @@ s32 vecLength(SVECTOR *v) {
     return SquareRoot0(v->vx * v->vx + v->vy * v->vy + v->vz * v->vz);
 }
 
-s32 func_80028B58(VECTOR *v) {
+s32 vecLength32(VECTOR *v) {
     return SquareRoot0(v->vx * v->vx + v->vy * v->vy + v->vz * v->vz);
 }
 
-s16 func_80028BB8(VECTOR *v) {
+s16 getMapBlockId(VECTOR *v) {
     return gMapBlocks[((v->vx >> 12) & 0x3F) + ((v->vz >> 6) & 0x1FC0)].unk6;
 }
 
@@ -378,7 +378,7 @@ s32 absInt(s32 x) {
     return x;
 }
 
-s16 func_80028D04(SVECTOR *v) {
+s16 getCellMaxHeight(SVECTOR *v) {
     Unk800B62C4_Cell *c = &gMapBlocks[((v->vx >> 12) & 0x3F) + ((v->vz >> 6) & 0x1FC0)].block->cells[(v->vx >> 8) + (v->vz >> 8) * 16];
     s16 m = c->h0;
 
@@ -394,7 +394,7 @@ s16 func_80028D04(SVECTOR *v) {
     return m;
 }
 
-s16 func_80028DC0(SVECTOR *v) {
+s16 getCellMinHeight(SVECTOR *v) {
     Unk800B62C4_Cell *c = &gMapBlocks[((v->vx >> 12) & 0x3F) + ((v->vz >> 6) & 0x1FC0)].block->cells[(v->vx >> 8) + (v->vz >> 8) * 16];
     s16 m = c->h0;
 
@@ -425,7 +425,7 @@ s32 projectOnSegment(VECTOR *p, VECTOR *a, VECTOR *b) {
     return (dot << 12) / len;
 }
 
-s32 func_80028F4C(VECTOR *a, VECTOR *b, VECTOR *p) {
+s32 lineDistance(VECTOR *a, VECTOR *b, VECTOR *p) {
     s32 ax = a->vx;
     s32 az = a->vz;
     s32 bx = b->vx;
@@ -533,7 +533,7 @@ void whitenPalette(unsigned short *src);
 int LoadImage(RECT *rect, u32 *p);
 u16 LoadTPage(u32 *pix, int tp, int abr, int x, int y, int w, int h);
 
-void func_80029364(void) {
+void loadTexturesTask(void) {
     Unk80029364 *p = (Unk80029364 *)gCurTask->vals;
     RECT rect = D_800B5590;
     s16 baseX = 0x2C0;
@@ -557,7 +557,7 @@ void func_80029364(void) {
     if (p->unk4 < getPackEntrySize(gLevelPack, 5) >> 5) {
         i = 9;
         do {
-            src = (unsigned short *)func_80028258((s32)getPackEntry(gLevelPack, 5), p->unk4 << 5);
+            src = (unsigned short *)alignEnd((s32)getPackEntry(gLevelPack, 5), p->unk4 << 5);
             whitenPalette(src);
             x = 0;
             y = 0x20;
@@ -586,7 +586,7 @@ void func_80029364(void) {
             x -= 0x400;
             py = 0x100;
         }
-        LoadTPage((u32 *)func_80028258((s32)getPackEntry(gLevelPack, 0), p->unk2 << 15), 0, 0, x, py, 0x100, 0x100);
+        LoadTPage((u32 *)alignEnd((s32)getPackEntry(gLevelPack, 0), p->unk2 << 15), 0, 0, x, py, 0x100, 0x100);
     } else {
         gCurTask->func = gCurTask->saved;
     }
@@ -640,7 +640,7 @@ void initTexInfo(void) {
 
 extern s16 D_800B6604;
 
-void func_80029364(void);
+void loadTexturesTask(void);
 
 typedef struct {
     s16 unk0;
@@ -648,7 +648,7 @@ typedef struct {
     s16 unk4;
 } Unk80029854;
 
-void func_80029854(void) {
+void startTextureLoad(void) {
     s16 k;
     s32 data;
     Unk80029854 *vals;
@@ -693,7 +693,7 @@ void func_80029854(void) {
     vals->unk4 = 0;
     vals->unk2 = D_800B6604;
     gCurTask->saved = gCurTask->func;
-    gCurTask->func = func_80029364;
+    gCurTask->func = loadTexturesTask;
 }
 
 extern unsigned short gTempPalette[16];
@@ -751,7 +751,7 @@ void whitenPalette(unsigned short *src) {
     }
 }
 
-void func_80029C08(void) {
+void drawTexTestGrid(void) {
     POLY_FT4 *p;
     Unk8018CDD4 *t;
     s16 idx = 0x200;

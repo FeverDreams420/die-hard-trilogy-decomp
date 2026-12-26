@@ -7,7 +7,7 @@
 #include "dh3/engine/system.h"
 
 s16 randRange(s32);
-void func_8006B170();
+void createSmokeRing();
 
 typedef struct {
     u8 pad0[0x80];
@@ -44,7 +44,7 @@ typedef struct {
     u8 pad14[0x14];
 } TexWords;
 
-void func_8006AB3C(void) {
+void blastRingTask(void) {
     Unk8006B170 *d = (Unk8006B170 *)gCurTask->vals;
     SVECTOR unused;
     s16 center[2];
@@ -151,10 +151,10 @@ void func_8006AB3C(void) {
     }
 }
 
-void func_8006AB3C();
+void blastRingTask();
 
-void func_8006B170(SVECTOR *pos) {
-    struct Task *t = createTaskAfter(gTaskPtrs1[0], func_8006AB3C, 0x1E0);
+void createSmokeRing(SVECTOR *pos) {
+    struct Task *t = createTaskAfter(gTaskPtrs1[0], blastRingTask, 0x1E0);
     Unk8006B170 *d;
     s16 i;
     s16 r;
@@ -187,8 +187,8 @@ void func_8006B170(SVECTOR *pos) {
     }
 }
 
-void func_8006B2B4(VECTOR *pos, s16 c, s16 size) {
-    struct Task *t = createTaskAfter(gTaskPtrs1[0], func_8006AB3C, 0x1E0);
+void createBlastRing(VECTOR *pos, s16 c, s16 size) {
+    struct Task *t = createTaskAfter(gTaskPtrs1[0], blastRingTask, 0x1E0);
     Unk8006B170 *d;
     s16 i;
     s16 r;

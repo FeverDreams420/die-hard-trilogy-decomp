@@ -5,6 +5,6 @@
 
 #include "common.h"
 
-void func_8006A7A4();
+void drawDotColumn();
 
 #endif /* DH3_GAME_6995C_H */

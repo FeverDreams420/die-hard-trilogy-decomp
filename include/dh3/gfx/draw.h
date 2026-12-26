@@ -6,7 +6,7 @@
 #include "common.h"
 #include "dh3/game_types.h"
 
-void func_80038140(Unk80021854_Prim *q, s16 z);
-void func_800391CC(void);
+void drawShadowQuad(Unk80021854_Prim *q, s16 z);
+void skipModelFace(void);
 
 #endif /* DH3_GFX_DRAW_H */

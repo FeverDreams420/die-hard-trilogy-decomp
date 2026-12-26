@@ -18,7 +18,7 @@ extern char *getText(char *);
 extern s16 drawText(s32 x, s32 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
 void removeTasksByFlags(s16 mask);
 void blankDisplay(s32 mask);
-void func_80026158(void);
+void startLevel(void);
 extern s16 gLives;
 extern s16 gStage;
 extern s32 gScore;
@@ -64,7 +64,7 @@ void setCdVolumeFull(void) {
 void blankDisplay(s32);
 void createFrameTask(void);
 
-void func_80070D34(void) {
+void resetForMovie(void) {
     blankDisplay(10);
     DrawSync(0);
     closeVblankEvent();
@@ -74,30 +74,30 @@ void func_80070D34(void) {
     setScreenWidth(0x140);
     D_800B5E5C = gScreenWidth >> 1;
     D_800B5E64 = gScreenHeight >> 1;
-    func_80072E40();
+    applyGeomOffset();
     setCdVolumeFull();
 }
 
-void func_80070DC4(void) {
+void startTitleMovie(void) {
     gScoreScreenOn = 0;
     gGameMode = 2;
     gCurTask->args[0] = 0;
     playMovie(5, gLevelMem);
-    createPlainTask(func_80052DB4, 0x48);
+    createPlainTask(titleMenuInitTask, 0x48);
 }
 
 void playMovie(s16 id, u32 *buf);
 
-void func_80070E1C(void) {
-    func_80070D34();
+void startLoseMovie(void) {
+    resetForMovie();
     gScoreScreenOn = 0;
     gGameMode = 2;
     gCurTask->args[0] = 0;
     playMovie(6, gLevelMem);
 }
 
-void func_80070E6C(void) {
-    func_80070D34();
+void startWinMovie(void) {
+    resetForMovie();
     gScoreScreenOn = 0;
     gGameMode = 2;
     gCurTask->args[0] = 0;
@@ -106,11 +106,11 @@ void func_80070E6C(void) {
 
 extern s16 D_800B5728;
 void resultsInitTask(void);
-void func_80025158(void);
-void func_80025764(void);
-void func_80025DA0(void);
+void gameTask(void);
+void resultsFrameTask(void);
+void startLoadingTask(void);
 
-void func_80070EBC(void) {
+void titleTask(void) {
     setScreenWidth(0x140);
     gFrameCount++;
     D_800B5F8C++;
@@ -123,7 +123,7 @@ void func_80070EBC(void) {
         restoreVolumes();
         blankDisplay(0xF);
         muteSound();
-        func_8006F9EC();
+        resetDemoTimer();
         gProjDist = 0x100;
         if (gGameMode == 3) {
             D_800B5F8C = 0;
@@ -138,23 +138,23 @@ void func_80070EBC(void) {
         setScreenWidth(0x140);
         D_800B5E5C = gScreenWidth >> 1;
         D_800B5E64 = gScreenHeight >> 1;
-        func_80072E40();
+        applyGeomOffset();
         gDrawSteps = D_80091708;
         gDrawStep = 0;
         if (gLevel != gLoadedLevel) {
-            gCurTask->func = func_80025DA0;
+            gCurTask->func = startLoadingTask;
         } else {
-            func_80026158();
-            func_8004FFE4(gLevel);
+            startLevel();
+            initLevel(gLevel);
             runTask(createPlainTask(fadeInInitTask, 0x58));
-            func_8005D2B0();
+            playLevelMusic();
             restoreVolumes();
             D_800B6364 = 0x18;
             openVblankEvent();
-            gCurTask->func = func_80025158;
+            gCurTask->func = gameTask;
         }
     } else if (gGameMode == 9) {
-        func_800258A4();
+        startQuit();
     } else {
         if (gMoviePlaying != 0) {
             return;
@@ -167,7 +167,7 @@ void func_80070EBC(void) {
             D_800B5728 = -1;
             gEndReason = 2;
             createPlainTask(resultsInitTask, 1000);
-            gCurTask->func = func_80025764;
+            gCurTask->func = resultsFrameTask;
         } else {
             gGameMode = 5;
         }
@@ -180,11 +180,11 @@ void func_80070EBC(void) {
 
 s32 isMovieImageIntact(void);
 
-void func_800711C0(void) {
+void loseMovieTask(void) {
     setScreenWidth(0x140);
     tickDispDelay();
     drawText(0xA0, 0x78, getText(D_80091B5C), 0x800, 0x400, gColorRed, gColorDarkRed);
-    func_80051500();
+    updatePedals();
     if ((gMaskStart & ((volatile s32 *)gPadPressedMapped)[0]) || (gMaskCross & ((volatile s32 *)gPadPressedMapped)[0])) {
         gMovieFramesLeft = 1;
     }
@@ -196,16 +196,16 @@ void func_800711C0(void) {
         removeTasksByFlags(0x14);
         blankDisplay(0xA);
         gDrawStep = 0;
-        func_8003A130();
+        resetLevel();
         gScoreScreenOn = 2;
         gEndReason = 1;
-        func_80026158();
+        startLevel();
     }
 }
 
 extern char D_80091B38[];
 
-void func_80071308(void) {
+void winMovieTask(void) {
     setScreenWidth(320);
     tickDispDelay();
     drawText(160, 120, D_80091B38, 0x800, 0x400, gColorRed, gColorDarkRed);
@@ -217,10 +217,10 @@ void func_80071308(void) {
         removeTasksByFlags(20);
         blankDisplay(10);
         gDrawStep = 0;
-        func_8003A130();
+        resetLevel();
         gScoreScreenOn = 2;
         gEndReason = 4;
-        func_80026158();
+        startLevel();
     }
 }
 
@@ -256,10 +256,10 @@ extern s16 D_800B61EC;
 extern s16 gSinTable[];
 extern void *D_801FAB4C;
 extern u8 gPlayerModel[];
-void func_80021518();
+void drawModelOnScreen();
 s16 randRange(s32 n);
 
-void func_800713F4(void) {
+void hangingDiceTask(void) {
     Unk800713F4 *p = (Unk800713F4 *)gCurTask->vals;
     LINE_F2 *line = gNextPrim;
     DVECTOR a;
@@ -355,9 +355,9 @@ void func_800713F4(void) {
         p->spin++;
     }
     if (gLoadedLevel == 12) {
-        func_80021518(D_801FAB4C, &b, &p->rot, 0x1770, p->unk12);
+        drawModelOnScreen(D_801FAB4C, &b, &p->rot, 0x1770, p->unk12);
     } else {
-        func_80021518(gPlayerModel, &b, &p->rot, 0x600, p->unk12);
+        drawModelOnScreen(gPlayerModel, &b, &p->rot, 0x600, p->unk12);
     }
 }
 
@@ -380,9 +380,9 @@ typedef struct {
     s16 unk1E;
 } Unk80071A98;
 
-void func_800713F4(void);
+void hangingDiceTask(void);
 
-void func_80071A98(void) {
+void hangingDiceInitTask(void) {
     Unk80071A98 *p = (Unk80071A98 *)gCurTask->vals;
 
     p->unk10 = 1;
@@ -398,5 +398,5 @@ void func_80071A98(void) {
     p->unk4 = randRange(0x20);
     p->unk6 = 0;
     p->unk8 = 0;
-    gCurTask->func = func_800713F4;
+    gCurTask->func = hangingDiceTask;
 }

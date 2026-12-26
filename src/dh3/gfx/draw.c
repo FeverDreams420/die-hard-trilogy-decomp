@@ -141,7 +141,7 @@ void drawQuadTwoSided(Unk80030328_Face *f) {
     }
 }
 
-u8 func_8002D98C(s32 z) {
+u8 getGlowShade(s32 z) {
     s32 x = (s16)z;
 
     if (x < 0x400) {
@@ -164,9 +164,9 @@ typedef struct {
 extern s32 gSz0;
 
 extern void ReadSZfifo4(s32 *sz0, s32 *sz1, s32 *sz2, s32 *sz3);
-extern u8 func_8002D98C(s32 z);
+extern u8 getGlowShade(s32 z);
 
-void func_8002DA20(Unk8002DA20_Face *f) {
+void drawGlowQuad(Unk8002DA20_Face *f) {
     POLY_G4 *prim = gNextPrim;
     POLY_G4 *start = prim;
     s32 c;
@@ -182,19 +182,19 @@ void func_8002DA20(Unk8002DA20_Face *f) {
         return;
     }
     ReadSZfifo4(&gSz0, &gSz1, &gSz2, &gSz3);
-    c = func_8002D98C(gSz1);
+    c = getGlowShade(gSz1);
     prim->g1 = prim->r1 = c >> 1;
     prim->b1 = c;
     sum = c;
-    c = func_8002D98C(gSz2);
+    c = getGlowShade(gSz2);
     prim->g3 = prim->r3 = c >> 1;
     prim->b3 = c;
     sum += c;
-    c = func_8002D98C(gSz0);
+    c = getGlowShade(gSz0);
     prim->g0 = prim->r0 = c >> 1;
     prim->b0 = c;
     sum += c;
-    c = func_8002D98C(gSz3);
+    c = getGlowShade(gSz3);
     prim->g2 = prim->r2 = c >> 1;
     prim->b2 = c;
     sum += c;
@@ -503,7 +503,7 @@ extern s32 D_800B64F4;
 extern DVECTOR D_800B5710;
 extern DVECTOR D_800B5714;
 
-void func_8002ECD4(void) {
+void updateUprightAxes(void) {
     SVECTOR v;
 
     v.vx = 0;
@@ -533,7 +533,7 @@ typedef struct {
     u16 pad2;
 } Unk8002EDE4_Prim;
 
-void func_8002EDE4(Unk80030328_Face *f) {
+void drawUprightSprite(Unk80030328_Face *f) {
     u8 unused[8];
     s16 sxy[2];
     Unk8002EDE4_Prim *p;
@@ -545,7 +545,7 @@ void func_8002EDE4(Unk80030328_Face *f) {
         return;
     }
     if (D_800B64F4 != D_800B56AC) {
-        func_8002ECD4();
+        updateUprightAxes();
     }
     x = (D_800B5714.vx << 6) / gOtz;
     y = (D_800B5714.vy << 6) / gOtz;
@@ -571,8 +571,8 @@ void func_8002EDE4(Unk80030328_Face *f) {
     AddPrim(gCurOt + 0x3FC, p);
 }
 
-void func_8002ECD4(void);
-void func_80055868(void);
+void updateUprightAxes(void);
+void shakePlayerCar(void);
 
 typedef struct {
     u8 pad0[0x118];
@@ -581,7 +581,7 @@ typedef struct {
     s16 unk1DC;
 } Unk8002F038_Car;
 
-void func_8002F038(Unk80030328_Face *f) {
+void drawUprightObstacle(Unk80030328_Face *f) {
     u16 tile = f->tex;
     SVECTOR unused;
     DVECTOR pt;
@@ -597,7 +597,7 @@ void func_8002F038(Unk80030328_Face *f) {
     if (gOtz < 0x80 && pt.vx > 0 && pt.vx < 0x140) {
         if (((Unk8002F038_Car *)gPlayerCar)->unk1DC == 0) {
             ((Unk8002F038_Car *)gPlayerCar)->unk1DC = 8;
-            func_80055868();
+            shakePlayerCar();
             ((Unk8002F038_Car *)gPlayerCar)->unk118 = randRange(0x40) - 0x20;
         }
     }
@@ -605,7 +605,7 @@ void func_8002F038(Unk80030328_Face *f) {
         return;
     }
     if (D_800B64F4 != D_800B56AC) {
-        func_8002ECD4();
+        updateUprightAxes();
     }
     if (gOtz > 0x720) {
         w = D_800B5714.vx;
@@ -688,7 +688,7 @@ void func_8002F038(Unk80030328_Face *f) {
     }
 }
 
-void func_8002F748(Unk80030328_Face *f) {
+void drawSmallUprightSprite(Unk80030328_Face *f) {
     u8 unused[8];
     s16 sxy[2];
     Unk8002EDE4_Prim *p;
@@ -701,7 +701,7 @@ void func_8002F748(Unk80030328_Face *f) {
     }
     gOtz -= 0x40;
     if (D_800B64F4 != D_800B56AC) {
-        func_8002ECD4();
+        updateUprightAxes();
     }
     x = (D_800B5714.vx << 4) / gOtz;
     y = (D_800B5714.vy << 4) / gOtz;
@@ -1264,7 +1264,7 @@ typedef struct {
     u8 pad14[0x14];
 } TexWords;
 
-void func_80031A00(Unk80030328_Face *f) {
+void drawTrafficLight(Unk80030328_Face *f) {
     POLY_FT4 *prim = gNextPrim;
     u16 *tex;
     Unk8018CDD4 *e;
@@ -1325,7 +1325,7 @@ void func_80031A00(Unk80030328_Face *f) {
     }
 }
 
-void func_80031D38(Unk80030328_Face *f) {
+void drawTrafficLightAcross(Unk80030328_Face *f) {
     POLY_FT4 *prim = gNextPrim;
     u16 *tex;
     Unk8018CDD4 *e;
@@ -3112,7 +3112,7 @@ void drawSplitFlippedQuadTwoSided2(Unk80030328_Face *f) {
     }
 }
 
-void func_80037CD0(Unk80030328_Face *f) {
+void drawQuadClamped(Unk80030328_Face *f) {
     VECTOR v[4];
     PackedFT4 *p;
 
@@ -3145,7 +3145,7 @@ void func_80037CD0(Unk80030328_Face *f) {
     AddPrim(gCurOt + (gOtz >> 3), p);
 }
 
-void func_80037E70(Unk80030328_Face *f, PackedFT3 *prim) {
+void drawTriClamped(Unk80030328_Face *f, PackedFT3 *prim) {
     VECTOR a;
     VECTOR b;
     VECTOR c;
@@ -3173,7 +3173,7 @@ void func_80037E70(Unk80030328_Face *f, PackedFT3 *prim) {
     }
 }
 
-void func_80037FC8(Unk80030328_Face *f) {
+void drawQuadClampedTwoSided(Unk80030328_Face *f) {
     VECTOR a;
     VECTOR b;
     VECTOR c;
@@ -3202,7 +3202,7 @@ void func_80037FC8(Unk80030328_Face *f) {
     }
 }
 
-void func_80038140(Unk80021854_Prim *q, s16 z) {
+void drawShadowQuad(Unk80021854_Prim *q, s16 z) {
     PackedFT4 *prim = gNextPrim;
     SVECTOR **f = (SVECTOR **)q;
     u16 *tex;
@@ -3230,14 +3230,14 @@ void func_80038140(Unk80021854_Prim *q, s16 z) {
     prim->uv3 = tex[6];
     SetSemiTrans(prim, 1);
     if (gGteFlag & ~0x1FFF) {
-        func_80037CD0((Unk80030328_Face *)q);
+        drawQuadClamped((Unk80030328_Face *)q);
         return;
     }
     AddPrim(gCurOt + z, prim++);
     gNextPrim = prim;
 }
 
-extern void func_80037CD0(Unk80030328_Face *f);
+extern void drawQuadClamped(Unk80030328_Face *f);
 
 void drawQuadTwoSidedFront(Unk80030328_Face *f) {
     PackedFT4 *prim;
@@ -3251,7 +3251,7 @@ void drawQuadTwoSidedFront(Unk80030328_Face *f) {
     *(s16 *)&prim->uv2 = tex[4];
     *(s16 *)&prim->uv3 = tex[5];
     if (gGteFlag & ~0x1FFF) {
-        func_80037CD0(f);
+        drawQuadClamped(f);
     } else if (gOtz > 0x40) {
         gNextRawFT4 = prim + 1;
         AddPrim(gCurOt + ((gOtz - 0x40) >> 3), prim);
@@ -3273,7 +3273,7 @@ void drawQuadFront(Unk80030328_Face *f) {
         *(s16 *)&prim->uv2 = tex[4];
         *(s16 *)&prim->uv3 = tex[5];
         if (gGteFlag & ~0x1FFF) {
-            func_80037CD0(f);
+            drawQuadClamped(f);
         } else if (gOtz > 0x40) {
             gNextRawFT4 = prim + 1;
             AddPrim(gCurOt + ((gOtz - 0x40) >> 3), prim);
@@ -3287,7 +3287,7 @@ void drawQuadFront(Unk80030328_Face *f) {
         *(u32 *)&gNextRawFT4->uv1 = *(u32 *)(tex + 2);
         *(s16 *)&gNextRawFT4->uv2 = tex[4];
         *(s16 *)&gNextRawFT4->uv3 = tex[5];
-        func_80037CD0(f);
+        drawQuadClamped(f);
     }
 }
 
@@ -3303,7 +3303,7 @@ void drawQuadFront2(Unk80030328_Face *f) {
         *(s16 *)&prim->uv2 = tex[4];
         *(s16 *)&prim->uv3 = tex[5];
         if (gGteFlag & ~0x1FFF) {
-            func_80037CD0(f);
+            drawQuadClamped(f);
         } else if (gOtz > 0x40) {
             gNextRawFT4 = prim + 1;
             AddPrim(gCurOt + ((gOtz - 0x40) >> 3), prim);
@@ -3318,7 +3318,7 @@ void drawQuadFront2(Unk80030328_Face *f) {
         *(u32 *)&gNextRawFT4->uv1 = *(u32 *)(tex + 2);
         *(s16 *)&gNextRawFT4->uv2 = tex[4];
         *(s16 *)&gNextRawFT4->uv3 = tex[5];
-        func_80037CD0(f);
+        drawQuadClamped(f);
     }
 }
 
@@ -3471,7 +3471,7 @@ INCLUDE_SDATA("asm/dh3/nonmatchings/gfx/draw", D_800B57B0);
 INCLUDE_SDATA("asm/dh3/nonmatchings/gfx/draw", D_800B57B8);
 
 extern void ReadSZfifo3(s32 *sz0, s32 *sz1, s32 *sz2);
-extern void func_80037E70(Unk80030328_Face *f, PackedFT3 *prim);
+extern void drawTriClamped(Unk80030328_Face *f, PackedFT3 *prim);
 
 void drawTriTwoSidedFront(Unk80030328_Face *f) {
     PackedFT3 *prim = gNextPrim;
@@ -3479,7 +3479,7 @@ void drawTriTwoSidedFront(Unk80030328_Face *f) {
 
     gOtz = RotTransPers3(f->v[2], f->v[1], f->v[0], &prim->xy0, &prim->xy1, &prim->xy2, &gGteP, &gGteFlag);
     if (gGteFlag & ~0x1FFF) {
-        func_80037E70(f, prim);
+        drawTriClamped(f, prim);
         return;
     }
     ReadSZfifo3(&gSz0, &gSz1, &gSz2);
@@ -3504,7 +3504,7 @@ void drawTriFront(Unk80030328_Face *f) {
 
     if (RotNclip3(f->v[2], f->v[1], f->v[0], &prim->xy0, &prim->xy1, &prim->xy2, &gGteP, &gOtz, &gGteFlag) > 0) {
         if (gGteFlag & ~0x1FFF) {
-            func_80037E70(f, prim);
+            drawTriClamped(f, prim);
             return;
         }
         ReadSZfifo3(&gSz0, &gSz1, &gSz2);
@@ -3524,13 +3524,13 @@ void drawTriFront(Unk80030328_Face *f) {
     }
 }
 
-void func_800391CC(void) {
+void skipModelFace(void) {
 }
 
-void func_800391F4();
+void drawUprightModelQuad();
 
 void func_800391D4(void) {
-    func_800391F4();
+    drawUprightModelQuad();
 }
 
 extern s16 D_800B600C;
@@ -3543,7 +3543,7 @@ typedef struct {
     SVECTOR *v[3];
 } Unk800391F4;
 
-void func_800391F4(Unk800391F4 *f) {
+void drawUprightModelQuad(Unk800391F4 *f) {
     POLY_FT4 *prim;
     u16 *tex;
     s32 dx;
@@ -3634,7 +3634,7 @@ extern s16 D_800B57A8[];
 extern u16 D_800B57B0[];
 extern u16 D_800B57B8[];
 
-void func_80039654(s32 size, s32 x, s32 y, s32 col) {
+void drawFourTilesSemi(s32 size, s32 x, s32 y, s32 col) {
     POLY_FT4 *prim = gNextPrim;
     Unk8018CDD4 *tex;
     s16 i = 1;
@@ -3680,7 +3680,7 @@ extern s16 D_800B57A8[];
 extern u16 D_800B57B0[];
 extern u16 D_800B57B8[];
 
-void func_800398E0(size, x, y)
+void drawFourTiles(size, x, y)
 u16 size;
 s16 x;
 s16 y;
@@ -3722,10 +3722,10 @@ typedef struct {
     u16 unkF6;
 } Unk80039A78;
 
-void func_80039654(s32 size, s32 x, s32 y, s32 col);
-void func_800398E0();
+void drawFourTilesSemi(s32 size, s32 x, s32 y, s32 col);
+void drawFourTiles();
 
-s32 func_80039A78(s16 ang, s16 alpha) {
+s32 drawBombTimer(s16 ang, s16 alpha) {
     Unk80039A78 *p = (Unk80039A78 *)gCurTask->vals;
     VECTOR t;
     SVECTOR r;
@@ -3835,9 +3835,9 @@ s32 func_80039A78(s16 ang, s16 alpha) {
         c = 0;
     }
     if (p->unkF2 == 0) {
-        func_800398E0(x, y, z);
+        drawFourTiles(x, y, z);
     } else if (p->unkF2 != 0x1000) {
-        func_80039654(x, y, z, c);
+        drawFourTilesSemi(x, y, z, c);
     }
     return -(ang == 0);
 }

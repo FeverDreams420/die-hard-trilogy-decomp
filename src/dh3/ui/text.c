@@ -539,7 +539,7 @@ s16 drawText(x, y, text, sx, sy, top, bottom)
     PopMatrix();
     SetGeomScreen(gProjDist);
     gTextOt = 1;
-    func_80072E40();
+    applyGeomOffset();
     return w >> 12;
 }
 
@@ -758,7 +758,7 @@ void drawFadeTile(s32 level) {
     gNextPrim = (void *)((u8 *)p + 12);
 }
 
-extern struct Task *func_80073D98(void (*func)(void), s16 flags);
+extern struct Task *createTaskAfterCurrent(void (*func)(void), s16 flags);
 extern void swirlTask(void);
 
 extern s32 placeSwirlPuff(SVECTOR *pos, Unk80076FF8 *d, s16 phase);
@@ -903,7 +903,7 @@ void swirlTask(void) {
 }
 
 void createSwirl(SVECTOR *pos) {
-    struct Task *t = func_80073D98(swirlTask, 5);
+    struct Task *t = createTaskAfterCurrent(swirlTask, 5);
     Unk80076FF8 *d;
     s16 i;
 

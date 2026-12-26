@@ -18,9 +18,9 @@
 s16 randRange(s32);
 void releaseMapObj(s32 arg);
 
-void func_8005E0E8();
+void createShards();
 
-void func_8005D3DC(VECTOR *pos, SVECTOR *rot, s32 idx, s32 arg3) {
+void shatterModel(VECTOR *pos, SVECTOR *rot, s32 idx, s32 arg3) {
     Unk8005D3DC *q;
     VECTOR p0;
     VECTOR p1;
@@ -54,12 +54,12 @@ void func_8005D3DC(VECTOR *pos, SVECTOR *rot, s32 idx, s32 arg3) {
         RotTrans(q->v[1], &p1, &gGteFlag);
         RotTrans(q->v[2], &p2, &gGteFlag);
         RotTrans(q->v[3], &p3, &gGteFlag);
-        func_8005E0E8(&p0, &p1, &p2, &p3, q->col, arg3, 1);
+        createShards(&p0, &p1, &p2, &p3, q->col, arg3, 1);
     }
     PopMatrix();
 }
 
-void func_8005D5A0(VECTOR *pos, SVECTOR *rot, s32 idx, s32 arg3) {
+void shatterModelPart(VECTOR *pos, SVECTOR *rot, s32 idx, s32 arg3) {
     Unk8005D3DC *q;
     Unk8005D3DC *base;
     s16 n;
@@ -104,7 +104,7 @@ void func_8005D5A0(VECTOR *pos, SVECTOR *rot, s32 idx, s32 arg3) {
         RotTrans(q->v[1], &p1, &gGteFlag);
         RotTrans(q->v[2], &p2, &gGteFlag);
         RotTrans(q->v[3], &p3, &gGteFlag);
-        func_8005E0E8(&p0, &p1, &p2, &p3, q->col, arg3, 2);
+        createShards(&p0, &p1, &p2, &p3, q->col, arg3, 2);
     }
     PopMatrix();
 }
@@ -121,10 +121,10 @@ typedef struct {
 
 extern void setSpawnerObj(s16 i, s32 v);
 
-void func_8005D7AC(void) {
+void propGoneTask(void) {
     Unk8005D7AC *p = (Unk8005D7AC *)gCurTask->vals;
 
-    if ((s16)func_80020EEC(&p->unk10) == 0 && distanceXZ32(&p->unk10, &gCameraPos) > 0x2000) {
+    if ((s16)projectPoint(&p->unk10) == 0 && distanceXZ32(&p->unk10, &gCameraPos) > 0x2000) {
         releaseMapObj(p->unk98);
         setSpawnerObj(p->unkBE, p->unkC0);
         removeCurrentTask();
@@ -151,9 +151,9 @@ typedef struct {
     s16 unkA8;
 } Unk8005D838_Q;
 
-void func_8005D7AC(void);
+void propGoneTask(void);
 
-void func_8005D838(void) {
+void propTask(void) {
     Unk8005D838 *o = (Unk8005D838 *)gCurTask->vals;
     Unk8005D838_Q *q = (Unk8005D838_Q *)gTaskPtrs1[3]->vals;
     s16 dx;
@@ -184,19 +184,19 @@ void func_8005D838(void) {
         return;
     }
     if ((s16)randRange(4)) {
-        func_800672BC();
+        queueHitSpeech();
     }
     if (gOptions->unk0 == 5) {
-        func_80068500(10);
+        playSoundWide(10);
     } else {
-        func_800683FC(10, &o->pos);
-        func_800683FC(11, &o->pos);
+        playSoundFromVaried(10, &o->pos);
+        playSoundFromVaried(11, &o->pos);
     }
     sv.vx = dx;
     sv.vy = 0;
     sv.vz = dz;
-    func_8005D3DC(&o->pos, &o->rot, o->model, &sv);
-    gCurTask->func = func_8005D7AC;
+    shatterModel(&o->pos, &o->rot, o->model, &sv);
+    gCurTask->func = propGoneTask;
 }
 
 typedef struct {
@@ -220,11 +220,11 @@ typedef struct {
     s16 unkC0;
 } Unk8005DB00;
 
-void func_8005D838(void);
+void propTask(void);
 
-void func_8005DB00(s16 x, s16 z, u8 *obj, s32 type, s16 slot) {
+void createProp(s16 x, s16 z, u8 *obj, s32 type, s16 slot) {
     s16 ang = (((s16)type >> 8) << 9) + 0x400;
-    struct Task *t = createTaskAfter(gTaskPtrs1[3], func_8005D838, 0xC4);
+    struct Task *t = createTaskAfter(gTaskPtrs1[3], propTask, 0xC4);
     Unk8005DB00 *p;
 
     if (t != NULL) {
@@ -277,7 +277,7 @@ typedef struct {
     s16 timer;
 } Unk8005DC4C;
 
-void func_8005DC4C(void) {
+void shardsTask(void) {
     Unk8005DC4C *d = (Unk8005DC4C *)gCurTask->vals;
     Unk8005DC4C_Piece *p;
     s16 visible = 0;
@@ -358,7 +358,7 @@ extern u8 D_80093950[4][4];
 extern SVECTOR gTempPos2;
 extern VECTOR D_801F83D4;
 
-void func_8005E0E8(a, b, c, d, col, vel, timer)
+void createShards(a, b, c, d, col, vel, timer)
 VECTOR *a;
 VECTOR *b;
 VECTOR *c;
@@ -378,7 +378,7 @@ s16 timer;
     s16 j;
     u8 k;
 
-    task = createTask(func_8005DC4C, 0x10, sizeof(Unk8005DC4C));
+    task = createTask(shardsTask, 0x10, sizeof(Unk8005DC4C));
     if (task == NULL) {
         return;
     }
@@ -486,7 +486,7 @@ typedef struct {
     s32 z;
 } Unk8005E75C;
 
-void func_8005E75C(void) {
+void confettiTask(void) {
     Unk8005E75C *p = (Unk8005E75C *)gCurTask->vals;
     s16 alive = 0;
     s16 i;
@@ -564,10 +564,10 @@ typedef struct {
     s32 z;
 } Unk8005EBB8;
 
-void func_8005E75C();
+void confettiTask();
 
-void func_8005EBB8(VECTOR *pos) {
-    struct Task *t = createPlainTask(func_8005E75C, 0x114);
+void createConfetti(VECTOR *pos) {
+    struct Task *t = createPlainTask(confettiTask, 0x114);
     Unk8005EBB8 *d;
     s16 i;
 
@@ -617,7 +617,7 @@ typedef struct {
 
 extern s16 gSinTable[];
 
-void func_8005ECD0(void) {
+void postTask(void) {
     Unk8005ECD0 *p = (Unk8005ECD0 *)gCurTask->vals;
     SVECTOR p0;
     SVECTOR p1;
@@ -754,7 +754,7 @@ void func_8005ECD0(void) {
             playSoundAtPos(5, &p->pos);
             p->unkB8 = 12;
             if (p->unk88 == 0) {
-                func_8005EBB8(&p->pos);
+                createConfetti(&p->pos);
                 p->unk88 = 0x3C;
             }
         }
@@ -801,14 +801,14 @@ typedef struct {
     s16 unkC2;
 } Unk8005F694;
 
-void func_8005ECD0(void);
+void postTask(void);
 
-void func_8005F694(s16 x, s16 z, Unk8005F694Src *src) {
+void createPost(s16 x, s16 z, Unk8005F694Src *src) {
     struct Task *t;
     Unk8005F694 *p;
 
     if (gOptions->unk6 >= 0x800) {
-        t = createTaskAfter(gTaskPtrs1[3], func_8005ECD0, 0xC4);
+        t = createTaskAfter(gTaskPtrs1[3], postTask, 0xC4);
         if (t != NULL) {
             src->unk4 = 0;
             p = (Unk8005F694 *)t->vals;
