@@ -5803,10 +5803,6 @@ void func_8005371C(Unk8005371C *p) {
     }
 }
 
-// NON_MATCHING: a constant is loaded one instruction early
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh2/nonmatchings/game_46C30", func_80053794);
-#else
 typedef struct {
     u8 pad0[0x1AA];
     u16 unk1AA;
@@ -5840,8 +5836,8 @@ void func_80053794(Unk80053794_Obj *o) {
     if (o->unk1BE != 0) {
         return;
     }
-    i = 2;
-    do {
+    i = 3;
+    while (i--) {
         k = i;
         if (o->unk262[k] == 0 && o->unk252[k] != -1 &&
             ((u16 *)D_800B73F0[o->unk1AA].p)[k + 9] < o->unk1B4) {
@@ -5862,9 +5858,8 @@ void func_80053794(Unk80053794_Obj *o) {
                 }
             }
         }
-    } while (i--);
+    }
 }
-#endif
 
 void func_80053544(Unk80054100 *obj);
 
