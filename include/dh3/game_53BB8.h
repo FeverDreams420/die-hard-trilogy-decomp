@@ -22,7 +22,7 @@ void sunTask(void);
 void drawBombMarker(void);
 void createBomb();
 void chaseInitTask(void);
-void createTrain(Unk8005C1BC_Src *src, s16 id, s16 a2, s16 a3);
+void createTrain(TrainSrc *src, s16 id, s16 a2, s16 a3);
 void createTrackBomb(s16 x, s16 z, u8 *obj, s16 d);
 
 #endif /* DH3_GAME_53BB8_H */

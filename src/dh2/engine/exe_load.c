@@ -735,7 +735,7 @@ extern char D_800B67F0[];
 
 typedef struct {
     u8 data[sizeof(XF_HDR)];
-} Unk80078AE4;
+} ExeFile;
 
 int loadNextExe(void) {
     CdlFILE file = *(CdlFILE *)0x80012804;
@@ -751,7 +751,7 @@ int loadNextExe(void) {
     if ((s16)waitCdRead() == 0) {
         return 0;
     }
-    *(Unk80078AE4 *)&gNextExeHeader = *(Unk80078AE4 *)0x80013000;
+    *(ExeFile *)&gNextExeHeader = *(ExeFile *)0x80013000;
     CdIntToPos(CdPosToInt(&file.pos) + 1, &file.pos);
     if (gNextExeHeader.exec.t_addr != 0x80013000) {
         return 0;

@@ -7,7 +7,7 @@
 #include "dh2/map.h"
 #include "dh2/psyq.h"
 #include "dh2/texture.h"
-#include "dh2/unk_801F7548.h"
+#include "dh2/player.h"
 #include "dh2/vec.h"
 #include "dh2/effect/effect.h"
 #include "dh2/game_types.h"
@@ -57,7 +57,7 @@ typedef struct {
     s16 growth[12];
     s16 padB2[2];
     s16 blastSize;
-} Unk80033518;
+} Fireball;
 
 // NON_MATCHING: order of 4 instructions
 #ifndef NON_MATCHING
@@ -68,7 +68,7 @@ void fireballTask(void) {
     s16 sxy[2];
     s16 z;
     s16 dead = -1;
-    Unk80033518 *d = (Unk80033518 *)gCurTask->vals;
+    Fireball *d = (Fireball *)gCurTask->vals;
     POLY_FT4 *prim;
     TexWords *tex;
     s32 n;
@@ -180,21 +180,21 @@ void fireballTask(void) {
 void fireballTask(void);
 
 void createFireball(SVECTOR *v) {
-    Unk801F7548 *s;
+    Player *s;
     struct Task *t;
-    Unk80033518 *p;
+    Fireball *p;
     s16 i;
     s16 r;
 
     if ((u32)gTaskPtrs[2] < 8) {
         return;
     }
-    s = (Unk801F7548 *)gTaskPtrs[2]->vals;
+    s = (Player *)gTaskPtrs[2]->vals;
     t = createTask(fireballTask, 0x10, 0xB8);
     if (t == NULL) {
         return;
     }
-    p = (Unk80033518 *)t->vals;
+    p = (Fireball *)t->vals;
     gScreenShake = 0x3FFF;
     playSweepSound(0x3E);
     playSoundStereo(0x3F);
@@ -259,7 +259,7 @@ typedef struct {
     s16 wobbleSpeeds[8];
     u8 pad84[2];
     s16 spawnDelay;
-} Unk80033D4C;
+} SmokeWisps;
 
 extern u32 D_8015ED94;
 extern u32 D_8015EDB4;
@@ -267,7 +267,7 @@ extern u16 D_8015ED9C;
 extern u16 D_8015EDA0;
 
 void smokeWispsTask(void) {
-    Unk80033D4C *p;
+    SmokeWisps *p;
     s32 z;
     POLY_FT4 *prim;
     s16 sxy[2];
@@ -278,7 +278,7 @@ void smokeWispsTask(void) {
     s16 c;
     s16 i;
 
-    p = (Unk80033D4C *)gCurTask->vals;
+    p = (SmokeWisps *)gCurTask->vals;
     prim = gNextPrim;
 
     dx = p->x - gCameraPos.vx;
@@ -375,14 +375,14 @@ void smokeWispsTask(void) {
     PopMatrix();
 }
 
-void createSmokeWisps(Unk8002A35C *pos) {
+void createSmokeWisps(Point3 *pos) {
     struct Task *t = (struct Task *)createTask(smokeWispsTask, 0x10, 0x8C);
-    Unk80033D4C *p;
+    SmokeWisps *p;
     s16 i;
 
     if (t != NULL) {
         i = 15;
-        p = (Unk80033D4C *)t->vals;
+        p = (SmokeWisps *)t->vals;
         p->x = pos->x;
         p->y = pos->y;
         p->z = pos->z;

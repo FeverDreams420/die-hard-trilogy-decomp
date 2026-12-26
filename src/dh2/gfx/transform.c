@@ -6,7 +6,7 @@
 #include "dh2/map.h"
 #include "dh2/psyq.h"
 #include "dh2/texture.h"
-#include "dh2/unk_801F7548.h"
+#include "dh2/player.h"
 #include "dh2/vec.h"
 #include "dh2/game_types.h"
 #include "dh2/game.h"
@@ -90,8 +90,8 @@ void copyToLoadMem(s32 *src, u32 size) {
     gLoadPtr = (s32 *)align4((s32)dst);
 }
 
-void lookAtAngles(Unk8002A35C *from, Unk8002A35C *to, Unk8002A35C *out) {
-    Unk8002A35C d;
+void lookAtAngles(Point3 *from, Point3 *to, Point3 *out) {
+    Point3 d;
 
     out->y = -angleXZ(from, to);
     d.z = distanceXZ(from, to);
@@ -135,9 +135,9 @@ void scaleMatrixDepth(MATRIX *m, s16 scale) {
 typedef struct {
     s16 x, y, z;
     s16 rx, ry, rz;
-} Unk80024E40;
+} PosRot;
 
-void doubleTransform(Unk80024E40 *p) {
+void doubleTransform(PosRot *p) {
     p->x = p->x * 2;
     p->y = p->y * 2;
     p->z = p->z * 2;
@@ -228,7 +228,7 @@ void transformPointByView(SVECTOR *rot, SVECTOR *v, SVECTOR *base, SVECTOR *out)
 
 extern s16 gAsinTable[];
 
-s32 angleXZ(Unk8002A35C *a, Unk8002A35C *b) {
+s32 angleXZ(Point3 *a, Point3 *b) {
     s32 dx = a->x - b->x;
     s32 dz = a->z - b->z;
     s32 adx = absInt(dx);
@@ -524,7 +524,7 @@ typedef struct {
     s16 unk0;
     s16 pages;
     s16 row;
-} Unk80025EC4;
+} TextureLoader;
 
 extern RECT D_800B6230;
 extern s16 D_8009357C[];
@@ -535,7 +535,7 @@ extern s16 gTexPageCount;
 void tintPalette(unsigned short *src, s16 t, u8 r, u8 g, u8 b, s16 flag);
 
 void loadTexturesTask(void) {
-    Unk80025EC4 *d = (Unk80025EC4 *)gCurTask->vals;
+    TextureLoader *d = (TextureLoader *)gCurTask->vals;
     s16 unused[10] = {32, 33, 34, 35, 40, 41, 32, 42, 52};
     void *rows = getPackEntry(gLevelPack, 7);
     RECT r = D_800B6230;
@@ -608,7 +608,7 @@ void loadTexturesTask(void) {
 }
 
 void initTexInfo(void) {
-    Unk8015EB78 *t;
+    TexInfo *t;
     s16 k;
     u16 i;
     u16 j;
@@ -658,19 +658,13 @@ extern void *getPackEntry(void *data, s16 i);
 extern u32 getPackEntrySize(void *data, s16 i);
 void loadTexturesTask(void);
 
-typedef struct {
-    s16 unk0;
-    s16 unk2;
-    s16 unk4;
-} Unk80026464;
-
 void startTextureLoad(void) {
     u16 k = 0;
     u16 x0 = 0x300;
     s16 y0 = 0x100;
-    Unk8015EB78 *t = gTexInfo;
+    TexInfo *t = gTexInfo;
     u16 *src = getPackEntry(gLevelPack, 7);
-    Unk80026464 *w = gCurTask->vals;
+    TextureLoader *w = gCurTask->vals;
     u16 j;
     u16 m;
     u16 px;
@@ -733,8 +727,8 @@ void startTextureLoad(void) {
             t++;
         }
     }
-    w->unk4 = 0;
-    w->unk2 = gTexPageCount;
+    w->row = 0;
+    w->pages = gTexPageCount;
     task = gCurTask;
     task->saved = task->func;
     if (task->func == gDeadTaskFunc) {

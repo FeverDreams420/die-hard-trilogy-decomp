@@ -8,7 +8,7 @@
 #include "dh2/dh2.h"
 #include "dh2/map.h"
 #include "dh2/texture.h"
-#include "dh2/unk_801F7548.h"
+#include "dh2/player.h"
 #include "dh2/vec.h"
 #include "dh2/game_types.h"
 #include "dh2/game.h"
@@ -22,7 +22,7 @@
 #include "dh2/ui/results.h"
 #include "dh2/ui/text.h"
 
-extern Unk8003BA6C_Task *createTask(void (*fn)(), s16 flags, s16 size);
+extern TaskData *createTask(void (*fn)(), s16 flags, s16 size);
 void removeCardFile(char *name, s16 n);
 void listCardFiles(s16 port);
 
@@ -30,11 +30,18 @@ INCLUDE_RODATA("asm/dh2/nonmatchings/game_5E250", D_800888F4);
 
 typedef struct {
     SVECTOR pos;
-    u8 pad8[4];
-    SVECTOR v[9][5];
-} Unk8005E250;
+    s16 unk8;
+    u8 padA[2];
+    SVECTOR pts[9][5];
+    u8 pad174[2];
+    s16 growing;
+    s16 height;
+    s16 topY;
+    s16 floorY;
+    s16 deadTime;
+} Plume;
 
-s16 shapePlume(Unk8005E250 *obj, s16 dstep, s16 step, s16 y) {
+s16 shapePlume(Plume *obj, s16 dstep, s16 step, s16 y) {
     s16 i;
     s16 j;
     s16 k;
@@ -55,9 +62,9 @@ s16 shapePlume(Unk8005E250 *obj, s16 dstep, s16 step, s16 y) {
             r -= 0x20;
             x = gSinTable[(k * 0x200) & 0xFFF] * r;
             z = gSinTable[(k * 0x200 + 0x400) & 0xFFF] * r;
-            obj->v[j][i].vx = (x >> 12) + obj->pos.vx;
-            obj->v[j][i].vz = (z >> 12) + obj->pos.vz;
-            obj->v[j][i].vy = y + randRange(0x40);
+            obj->pts[j][i].vx = (x >> 12) + obj->pos.vx;
+            obj->pts[j][i].vz = (z >> 12) + obj->pos.vz;
+            obj->pts[j][i].vy = y + randRange(0x40);
         } while (j-- != 0);
         prev = y;
         y -= step;
@@ -65,22 +72,6 @@ s16 shapePlume(Unk8005E250 *obj, s16 dstep, s16 step, s16 y) {
     }
     return prev;
 }
-
-typedef struct {
-    s16 x;
-    s16 y;
-    s16 z;
-    s16 pad6;
-    s16 unk8;
-    u8 padA[2];
-    SVECTOR pts[9][5];
-    u8 pad174[2];
-    s16 growing;
-    s16 height;
-    s16 topY;
-    s16 floorY;
-    s16 deadTime;
-} Unk8005E6F4;
 
 typedef struct {
     u32 uv0;
@@ -99,7 +90,7 @@ typedef struct {
 INCLUDE_ASM("asm/dh2/nonmatchings/game_5E250", plumeTask);
 #else
 void plumeTask(void) {
-    Unk8005E6F4 *d = (Unk8005E6F4 *)gCurTask->vals;
+    Plume *d = (Plume *)gCurTask->vals;
     POLY_FT4 *prim = gNextPrim;
     s16 alive = 0;
     s16 i;
@@ -111,7 +102,7 @@ void plumeTask(void) {
         return;
     }
     if (d->growing != 0) {
-        if (shapePlume((Unk8005E250 *)d, d->height, 0, d->topY) < d->floorY) {
+        if (shapePlume(d, d->height, 0, d->topY) < d->floorY) {
             d->growing = 0;
         } else {
             d->height += gFrameStep * 8;
@@ -159,25 +150,25 @@ void plumeTask(void) {
 
 extern void plumeTask();
 
-void createPlume(Unk80048064 *f) {
+void createPlume(WeaponTarget *f) {
     struct Task *t = (struct Task *)createTask(plumeTask, 0x10, 0x180);
-    Unk8005E6F4 *d;
+    Plume *d;
 
     if (t == NULL) {
         return;
     }
-    d = (Unk8005E6F4 *)t->vals;
-    getFaceCenter((Unk8004D4A0 *)f, &gTempPos);
-    d->x = gTempPos.vx;
-    d->y = gTempPos.vy;
-    d->z = gTempPos.vz;
+    d = (Plume *)t->vals;
+    getFaceCenter((CollisionFace *)f, &gTempPos);
+    d->pos.vx = gTempPos.vx;
+    d->pos.vy = gTempPos.vy;
+    d->pos.vz = gTempPos.vz;
     d->deadTime = 0;
-    d->topY = d->y;
+    d->topY = d->pos.vy;
     findFloorFace(&gTempPos);
     d->floorY = gTempPos.vy;
     d->growing = -1;
     d->height = 0x40;
-    shapePlume((Unk8005E250 *)d, 0x40, 0x40, d->topY);
+    shapePlume(d, 0x40, 0x40, d->topY);
     d->unk8 = 0;
     gSoundReq.pitchExtra = 0;
     gSoundReq.volume = 0;
@@ -213,10 +204,10 @@ typedef struct {
     s16 unk12C[24];
     s16 decay[12];
     s16 fade;
-} Unk8005E84C;
+} SmokeColumn;
 
 void smokeColumnTask(void) {
-    Unk8005E84C *d = (Unk8005E84C *)gCurTask->vals;
+    SmokeColumn *d = (SmokeColumn *)gCurTask->vals;
     SVECTOR unused;
     s16 sxy[2];
     POLY_FT4 *p;
@@ -302,6 +293,7 @@ void smokeColumnTask(void) {
     }
 }
 
+/* SmokeColumn as some functions read it: field types differ from SmokeColumn. */
 typedef struct {
     SVECTOR origin;
     SVECTOR pos[12];
@@ -315,13 +307,13 @@ typedef struct {
     u8 pad12C[0x30];
     s16 unk15C[12];
     s16 unk174;
-} Unk8005EDB8;
+} SmokeColumnInit;
 
 void smokeColumnTask();
 
 void createSmokeColumn(SVECTOR *pos) {
-    Unk8003BA6C_Task *task;
-    Unk8005EDB8 *d;
+    TaskData *task;
+    SmokeColumnInit *d;
     s16 i;
     s16 t;
     s16 r;
@@ -332,7 +324,7 @@ void createSmokeColumn(SVECTOR *pos) {
         return;
     }
     i = 11;
-    d = (Unk8005EDB8 *)task->data;
+    d = (SmokeColumnInit *)task->data;
     d->origin.vx = pos->vx;
     d->origin.vy = pos->vy;
     d->origin.vz = pos->vz;
@@ -702,14 +694,14 @@ typedef struct {
     s16 velX;
     s16 velY;
     s16 velZ;
-    s16 padE;
-    s16 ang;
+    u8 padE[2];
+    s16 rot;
     s16 spin;
-    u16 life;
-} Unk8005FD68;
+    s16 life;
+} ActorShell;
 
 void actorShellTask(void) {
-    Unk8005FD68 *d = (Unk8005FD68 *)gCurTask->vals;
+    ActorShell *d = (ActorShell *)gCurTask->vals;
     POLY_FT4 *q;
     s32 otz;
     s16 r;
@@ -726,8 +718,8 @@ void actorShellTask(void) {
             if (r < 3) {
                 r = 3;
             }
-            s = gSinTable[d->ang & 0xFFF] * r >> 12;
-            c = gSinTable[(d->ang + 0x400) & 0xFFF] * r >> 12;
+            s = gSinTable[d->rot & 0xFFF] * r >> 12;
+            c = gSinTable[(d->rot + 0x400) & 0xFFF] * r >> 12;
             q = (POLY_FT4 *)gNextRawFT4;
             *(u32 *)&q->u0 = *(u32 *)&gTexInfo[8].u0;
             q->x1 = s + q->x0;
@@ -746,7 +738,7 @@ void actorShellTask(void) {
             d->pos.vy += d->velY * gFrameStep;
             d->pos.vz += d->velZ * gFrameStep;
             d->velY -= gFrameStep;
-            d->ang += d->spin * gFrameStep;
+            d->rot += d->spin * gFrameStep;
             if (d->life-- != 0) {
                 return;
             }
@@ -755,29 +747,17 @@ void actorShellTask(void) {
     removeCurrentTask();
 }
 
-typedef struct {
-    s16 x, y, z;
-    s16 pad6;
-    s16 velX;
-    s16 velY;
-    s16 velZ;
-    s16 padE;
-    s16 rot;
-    s16 spin;
-    s16 life;
-} Unk8006007C;
-
 extern void actorShellTask(void);
 
 void createActorShell(SVECTOR *pos) {
     struct Task *t = (struct Task *)createTask(actorShellTask, 0x10, 0x16);
-    Unk8006007C *p;
+    ActorShell *p;
 
     if (t != NULL) {
-        p = (Unk8006007C *)t->vals;
-        p->x = pos->vx;
-        p->y = pos->vy;
-        p->z = pos->vz;
+        p = (ActorShell *)t->vals;
+        p->pos.vx = pos->vx;
+        p->pos.vy = pos->vy;
+        p->pos.vz = pos->vz;
         p->velY = randRange(8) + 16;
         p->velX = randRange(8) - 4;
         p->velZ = randRange(8) - 4;
@@ -811,7 +791,7 @@ typedef struct {
     s32 hitFace;
     struct Task *target;
     s32 targetId;
-} Unk80060AEC;
+} Bullet;
 
 void bulletTask();
 
@@ -832,21 +812,9 @@ typedef struct {
     u8 pad28[0x14];
 } TexWords5E250;
 
-typedef struct {
-    u8 pad0[0x10];
-    u8 hit;
-    u8 unk11;
-    u8 unk12;
-} Unk80060AEC_Hit;
-
-typedef struct {
-    u8 pad0[0x268];
-    s16 hurt;
-} Unk80060AEC_Target;
-
 void bulletTask(void) {
-    Unk80060AEC *d = (Unk80060AEC *)gCurTask->vals;
-    Unk80060AEC_Target *h = (Unk80060AEC_Target *)gTaskPtrs[2]->vals;
+    Bullet *d = (Bullet *)gCurTask->vals;
+    Player *h = (Player *)gTaskPtrs[2]->vals;
     SVECTOR a;
     SVECTOR b;
     POLY_FT4 *prim;
@@ -981,9 +949,9 @@ void bulletTask(void) {
         }
         if (d->ownerVals != NULL) {
             if (d->owner->id == d->ownerId) {
-                ((Unk80060AEC_Hit *)d->ownerVals)->hit = 2;
-                ((Unk80060AEC_Hit *)d->ownerVals)->unk12 = 0;
-                ((Unk80060AEC_Hit *)d->ownerVals)->unk11 = 2;
+                ((Actor *)d->ownerVals)->hit = 2;
+                ((Actor *)d->ownerVals)->hitType = 0;
+                ((Actor *)d->ownerVals)->damage = 2;
             }
             removeCurrentTask();
             return;
@@ -1014,10 +982,10 @@ kill:
 
 void createBullet(SVECTOR *pos, SVECTOR *vel, struct Task *owner, s32 arg3, s16 arg4, s16 arg5, struct Task *arg6) {
     struct Task *t = (struct Task *)createTask(bulletTask, 3, 0x40);
-    Unk80060AEC *d;
+    Bullet *d;
 
     if (t != NULL) {
-        d = (Unk80060AEC *)t->vals;
+        d = (Bullet *)t->vals;
         if (owner != NULL) {
             void *v = owner->vals;
 
@@ -1072,11 +1040,11 @@ typedef struct {
     s16 decay[20];
     s32 owner;
     s32 target;
-} Unk80061130;
+} SmokeShot;
 
 void smokeShotTask(void) {
     s16 sxy[2];
-    Unk80061130 *d = (Unk80061130 *)gCurTask->vals;
+    SmokeShot *d = (SmokeShot *)gCurTask->vals;
     POLY_FT4 *prim;
     POLY_FT4 *p;
     s32 otz;
@@ -1151,7 +1119,7 @@ void smokeShotTask(void);
 
 void createSmokeShot(SVECTOR *pos, SVECTOR *rot, s32 a, s32 b, s16 c) {
     struct Task *t;
-    Unk80061130 *p;
+    SmokeShot *p;
     SVECTOR v;
     SVECTOR dir;
     s16 i;
@@ -1162,7 +1130,7 @@ void createSmokeShot(SVECTOR *pos, SVECTOR *rot, s32 a, s32 b, s16 c) {
     if (t == NULL) {
         return;
     }
-    p = (Unk80061130 *)t->vals;
+    p = (SmokeShot *)t->vals;
     p->brightness = 0xFF;
     p->owner = a;
     p->target = b;
@@ -1192,23 +1160,28 @@ INCLUDE_SDATA("asm/dh2/nonmatchings/game_5E250", D_800B669C);
 
 typedef struct {
     SVECTOR pos;
-    SVECTOR vel;
+    SVECTOR rot;
     SVECTOR pts[32];
     s16 ang[32];
     s16 spin[32];
     s16 life[32];
-    s16 n;
-    s16 turn;
-    s16 active;
-    u8 pad1D6[10];
-    s16 fade;
+    s16 unk1D0;
+    s16 unk1D2;
+    s16 unk1D4;
+    u8 pad1D6[8];
+    s16 unk1DE;
+    s16 unk1E0;
     s16 hitDist;
-} Unk80061314;
+    void *ownerVals;
+    s32 target;
+    struct Task *owner;
+    s32 ownerId;
+} ExplosiveShot;
 
-void createBlastCloud(Unk8002A35C *pos, s16 arg1);
+void createBlastCloud(Point3 *pos, s16 arg1);
 
 void explosiveShotTask(void) {
-    Unk80061314 *d = (Unk80061314 *)gCurTask->vals;
+    ExplosiveShot *d = (ExplosiveShot *)gCurTask->vals;
     POLY_FT4 *prim;
     POLY_FT4 *p;
     VECTOR unused;
@@ -1229,25 +1202,25 @@ void explosiveShotTask(void) {
     SetRotMatrix(&gViewMatrix);
     SetTransMatrix(&gViewMatrix);
     i = 0;
-    if (d->active != 0) {
+    if (d->unk1D4 != 0) {
         addBlastAt(d, 0x80, 0x80, 0x200, 1);
-        d->pos.vx += (d->vel.vx << 1) * gFrameStep;
-        d->pos.vy += (d->vel.vy << 1) * gFrameStep;
-        d->pos.vz += (d->vel.vz << 1) * gFrameStep;
-        if (d->n < 31) {
-            (d->pts + d->n)->vx = d->pos.vx;
-            (d->pts + d->n)->vy = d->pos.vy;
-            (d->pts + d->n)->vz = d->pos.vz;
-            d->ang[d->n] = d->turn;
-            d->spin[d->n] = randRange(0x30) + 0x10;
-            d->life[d->n] = 0x80;
-            d->turn += 0x100;
-            d->n++;
+        d->pos.vx += (d->rot.vx << 1) * gFrameStep;
+        d->pos.vy += (d->rot.vy << 1) * gFrameStep;
+        d->pos.vz += (d->rot.vz << 1) * gFrameStep;
+        if (d->unk1D0 < 31) {
+            (d->pts + d->unk1D0)->vx = d->pos.vx;
+            (d->pts + d->unk1D0)->vy = d->pos.vy;
+            (d->pts + d->unk1D0)->vz = d->pos.vz;
+            d->ang[d->unk1D0] = d->unk1D2;
+            d->spin[d->unk1D0] = randRange(0x30) + 0x10;
+            d->life[d->unk1D0] = 0x80;
+            d->unk1D2 += 0x100;
+            d->unk1D0++;
         }
     }
     prim = (POLY_FT4 *)gNextPrim;
     p = prim;
-    for (i = 0; i < d->n - 1; i++) {
+    for (i = 0; i < d->unk1D0 - 1; i++) {
         if (d->life[i] >= 0) {
             shade = d->life[i] / 2;
             d->life[i] -= gFrameStep * 4;
@@ -1285,11 +1258,11 @@ void explosiveShotTask(void) {
         }
     }
     gNextPrim = prim;
-    d->fade -= 0x20;
+    d->unk1E0 -= 0x20;
     old = d->hitDist;
     if (old == -1) {
-        if (d->fade < 0) {
-            d->active = 0;
+        if (d->unk1E0 < 0) {
+            d->unk1D4 = 0;
             if (done != 0) {
                 removeCurrentTask();
             }
@@ -1297,49 +1270,25 @@ void explosiveShotTask(void) {
     } else {
         d->hitDist -= gFrameStep * 200;
         if (d->hitDist < gFrameStep * 200) {
-            createBlastCloud((Unk8002A35C *)d, -1);
+            createBlastCloud((Point3 *)d, -1);
             d->hitDist = -1;
-            d->fade = 0;
-            d->active = 0;
+            d->unk1E0 = 0;
+            d->unk1D4 = 0;
         }
     }
 }
 
-typedef struct {
-    SVECTOR pos;
-    SVECTOR rot;
-    SVECTOR start;
-    u8 pad18[0xF8];
-    s16 unk110;
-    u8 pad112[0x3E];
-    s16 unk150;
-    u8 pad152[0x3E];
-    s16 unk190;
-    u8 pad192[0x3E];
-    s16 unk1D0;
-    s16 unk1D2;
-    s16 unk1D4;
-    u8 pad1D6[8];
-    s16 unk1DE;
-    s16 unk1E0;
-    s16 hitDist;
-    void *ownerVals;
-    s32 target;
-    struct Task *owner;
-    s32 ownerId;
-} Unk800618D0;
-
 extern void explosiveShotTask();
 
 void createExplosiveShot(SVECTOR *pos, SVECTOR *rot, struct Task *owner, s32 a3, s16 a4) {
-    Unk8003BA6C_Task *t = createTask(explosiveShotTask, 3, 0x1F4);
+    TaskData *t = createTask(explosiveShotTask, 3, 0x1F4);
     SVECTOR v = {0, 0, 100};
-    Unk800618D0 *d;
+    ExplosiveShot *d;
 
     if (t == NULL) {
         return;
     }
-    d = (Unk800618D0 *)t->data;
+    d = (ExplosiveShot *)t->data;
     d->unk1E0 = 0xFF;
     if (owner != NULL) {
         d->ownerVals = owner->vals;
@@ -1355,15 +1304,15 @@ void createExplosiveShot(SVECTOR *pos, SVECTOR *rot, struct Task *owner, s32 a3,
         d->hitDist = a4;
     }
     transformPointZYX(rot, &v, (SVECTOR *)&gZeroVec, &d->rot);
-    d->start.vx = pos->vx;
-    d->start.vy = pos->vy;
-    d->start.vz = pos->vz;
+    d->pts[0].vx = pos->vx;
+    d->pts[0].vy = pos->vy;
+    d->pts[0].vz = pos->vz;
     d->pos.vx = pos->vx;
     d->pos.vy = pos->vy;
     d->pos.vz = pos->vz;
-    d->unk110 = d->unk1D2;
-    d->unk150 = 0x20;
-    d->unk190 = 0x80;
+    d->ang[0] = d->unk1D2;
+    d->spin[0] = 0x20;
+    d->life[0] = 0x80;
     d->unk1D4 = -1;
     d->unk1D0 = 1;
     d->unk1DE = 1;
@@ -1372,7 +1321,7 @@ void createExplosiveShot(SVECTOR *pos, SVECTOR *rot, struct Task *owner, s32 a3,
 INCLUDE_SDATA("asm/dh2/nonmatchings/game_5E250", D_800B66AC);
 
 void blastCloudTask(void) {
-    Unk80061F6C_Data *d = (Unk80061F6C_Data *)gCurTask->vals;
+    BlastCloud *d = (BlastCloud *)gCurTask->vals;
     POLY_FT4 *prim;
     POLY_FT4 *p;
     s16 sxy[2];
@@ -1397,7 +1346,7 @@ void blastCloudTask(void) {
         if (d->isBlast != 0) {
             addBlastAt(d, t * 2, t * 2, t * 4, 1);
         }
-        damageFacesNear((Unk80058DC4 *)d, t, 2);
+        damageFacesNear((FaceDamage *)d, t, 2);
     }
     prim = gNextPrim;
     SetRotMatrix(&gViewMatrix);
@@ -1464,16 +1413,16 @@ void blastCloudTask(void) {
     }
 }
 
-void createBlastCloud(Unk8002A35C *pos, s16 arg1) {
+void createBlastCloud(Point3 *pos, s16 arg1) {
     struct Task *t;
-    Unk80061F6C_Data *d;
-    Unk801F7548 *o;
+    BlastCloud *d;
+    Player *o;
     s16 i;
 
     t = (struct Task *)createTask(blastCloudTask, 3, 0x218);
-    o = (Unk801F7548 *)gTaskPtrs[2]->vals;
+    o = (Player *)gTaskPtrs[2]->vals;
     if (gTaskPtrs[2] != NULL && t != NULL) {
-        d = (Unk80061F6C_Data *)t->vals;
+        d = (BlastCloud *)t->vals;
         d->time = 0;
         d->blastSize = 0x140;
         d->isBlast = arg1;
@@ -1509,10 +1458,10 @@ typedef struct {
     s16 life;
     u8 pad194[0x58];
     s16 radius;
-} Unk800621F0;
+} ShotgunBlast;
 
 void shotgunBlastTask(void) {
-    Unk800621F0 *p = (Unk800621F0 *)gCurTask->vals;
+    ShotgunBlast *p = (ShotgunBlast *)gCurTask->vals;
     s16 n = gFrameStep;
 
     while (n--) {
@@ -1520,7 +1469,7 @@ void shotgunBlastTask(void) {
         p->posX += p->vel.vx;
         p->posY += p->vel.vy;
         p->posZ += p->vel.vz;
-        damageFacesNear((Unk80058DC4 *)p, p->radius / 2, 4);
+        damageFacesNear((FaceDamage *)p, p->radius / 2, 4);
         p->radius += 0x20;
         p->life--;
     }
@@ -1533,9 +1482,9 @@ extern SVECTOR D_800B66AC;
 
 void shotgunBlastTask(void);
 
-void createShotgunBlast(Unk8002A35C *pos) {
+void createShotgunBlast(Point3 *pos) {
     struct Task *t;
-    Unk800621F0 *p;
+    ShotgunBlast *p;
     SVECTOR v;
     SVECTOR unused;
     SVECTOR out;
@@ -1543,9 +1492,9 @@ void createShotgunBlast(Unk8002A35C *pos) {
     t = createTask(shotgunBlastTask, 3, 0x1F0);
     v = D_800B66AC;
     if (t != NULL) {
-        p = (Unk800621F0 *)t->vals;
+        p = (ShotgunBlast *)t->vals;
         p->life = 0x30;
-        lookAtAngles(pos, (Unk8002A35C *)&gCameraPos, (Unk8002A35C *)&out);
+        lookAtAngles(pos, (Point3 *)&gCameraPos, (Point3 *)&out);
         transformPointZYX(&out, &v, (SVECTOR *)&gZeroVec, &p->vel);
         p->posX = gCameraPos.vx;
         p->posY = gCameraPos.vy;

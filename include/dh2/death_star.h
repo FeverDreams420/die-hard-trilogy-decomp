@@ -1,11 +1,11 @@
-#ifndef DH2_UNK_8006EBA0_H
-#define DH2_UNK_8006EBA0_H
+#ifndef DH2_DEATH_STAR_H
+#define DH2_DEATH_STAR_H
 
 #include "types.h"
 
 /* Data of the task deathStarTask, a ring of 16 segments around the middle of
  * the screen: angle of each corner, inner and outer radius, and how fast each
- * radius grows. unkA0 turns the ring by unkA2 a frame and unkA4 fades it. */
+ * radius grows. angle turns the ring by spin a frame and level fades it. */
 typedef struct {
     s16 angles[16];
     s16 innerRadii[16];
@@ -16,6 +16,6 @@ typedef struct {
     s16 spin;
     s16 level;
     s16 delay;
-} Unk8006EBA0;
+} DeathStar;
 
-#endif /* DH2_UNK_8006EBA0_H */
+#endif /* DH2_DEATH_STAR_H */

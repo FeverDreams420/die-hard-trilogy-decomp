@@ -21,13 +21,13 @@ void releaseMapObj(s32 arg);
 void createShards();
 
 void shatterModel(VECTOR *pos, SVECTOR *rot, s32 idx, s32 arg3) {
-    Unk8005D3DC *q;
+    ShatterFace *q;
     VECTOR p0;
     VECTOR p1;
     VECTOR p2;
     VECTOR p3;
 
-    q = (Unk8005D3DC *)gModels[(s16)idx];
+    q = (ShatterFace *)gModels[(s16)idx];
     if (q == NULL) {
         return;
     }
@@ -35,7 +35,7 @@ void shatterModel(VECTOR *pos, SVECTOR *rot, s32 idx, s32 arg3) {
     gTempVec.vy = pos->vy;
     gTempVec.vz = pos->vz;
     PushMatrix();
-    q = (Unk8005D3DC *)((u8 *)q + 8);
+    q = (ShatterFace *)((u8 *)q + 8);
     rotMatrixYZX(rot, &gTempMatrix);
     SetRotMatrix(&gTempMatrix);
     TransMatrix(&gTempMatrix, &gTempVec);
@@ -60,8 +60,8 @@ void shatterModel(VECTOR *pos, SVECTOR *rot, s32 idx, s32 arg3) {
 }
 
 void shatterModelPart(VECTOR *pos, SVECTOR *rot, s32 idx, s32 arg3) {
-    Unk8005D3DC *q;
-    Unk8005D3DC *base;
+    ShatterFace *q;
+    ShatterFace *base;
     s16 n;
     s16 i;
     VECTOR p0;
@@ -69,7 +69,7 @@ void shatterModelPart(VECTOR *pos, SVECTOR *rot, s32 idx, s32 arg3) {
     VECTOR p2;
     VECTOR p3;
 
-    q = (Unk8005D3DC *)gModels[(s16)idx];
+    q = (ShatterFace *)gModels[(s16)idx];
     if (q == NULL) {
         return;
     }
@@ -77,7 +77,7 @@ void shatterModelPart(VECTOR *pos, SVECTOR *rot, s32 idx, s32 arg3) {
     gTempVec.vy = pos->vy;
     gTempVec.vz = pos->vz;
     PushMatrix();
-    q = (Unk8005D3DC *)((u8 *)q + 8);
+    q = (ShatterFace *)((u8 *)q + 8);
     rotMatrixYZX(rot, &gTempMatrix);
     n = 0;
     SetRotMatrix(&gTempMatrix);
@@ -110,59 +110,47 @@ void shatterModelPart(VECTOR *pos, SVECTOR *rot, s32 idx, s32 arg3) {
 }
 
 typedef struct {
-    u8 pad0[0x10];
+    u8 pad0[8];
+    s16 model;
+    u8 padA[4];
+    s16 state;
     VECTOR pos;
-    u8 pad20[0x78];
-    s32 mapObj;
+    SVECTOR rot;
+    u8 size[0x10];
+    s16 localVelX;
+    s16 localVelY;
+    s16 localVelZ;
+    u8 pad3E[0x5A];
+    u8 *obj;
     u8 pad9C[0x22];
     s16 spawner;
     s16 spawnerObj;
-} Unk8005D7AC;
+} Prop;
 
 extern void setSpawnerObj(s16 i, s32 v);
 
 void propGoneTask(void) {
-    Unk8005D7AC *p = (Unk8005D7AC *)gCurTask->vals;
+    Prop *p = (Prop *)gCurTask->vals;
 
     if ((s16)projectPoint(&p->pos) == 0 && distanceXZ32(&p->pos, &gCameraPos) > 0x2000) {
-        releaseMapObj(p->mapObj);
+        releaseMapObj(p->obj);
         setSpawnerObj(p->spawner, p->spawnerObj);
         removeCurrentTask();
     }
 }
 
-typedef struct {
-    u8 pad0[8];
-    s16 model;
-    u8 padA[6];
-    VECTOR pos;
-    SVECTOR rot;
-    u8 pad28[0x70];
-    s32 mapObj;
-    u8 pad9C[0x22];
-    s16 spawner;
-    s16 spawnerObj;
-} Unk8005D838;
-
-typedef struct {
-    u8 pad0[0xA4];
-    s16 velX;
-    s16 padA6;
-    s16 velZ;
-} Unk8005D838_Q;
-
 void propGoneTask(void);
 
 void propTask(void) {
-    Unk8005D838 *o = (Unk8005D838 *)gCurTask->vals;
-    Unk8005D838_Q *q = (Unk8005D838_Q *)gTaskPtrs1[3]->vals;
+    Prop *o = (Prop *)gCurTask->vals;
+    Car *q = (Car *)gTaskPtrs1[3]->vals;
     s16 dx;
     s16 dz;
     SVECTOR sv;
 
     if (!(s16)drawModelAt((void *)gModels[o->model], &o->pos, (s16 *)&o->rot)) {
         if (gCurTask->offscreenTime++ >= 3) {
-            releaseMapObj(o->mapObj);
+            releaseMapObj(o->obj);
             setSpawnerObj(o->spawner, o->spawnerObj);
             gCurTask->func = removeSelfTask;
         }
@@ -170,8 +158,8 @@ void propTask(void) {
     }
     gCurTask->offscreenTime = 0;
     collideWithCars(gDrawOtz, o);
-    dx = ((q->velX >> 5) * 1025) >> 10;
-    dz = ((q->velZ >> 5) * 1025) >> 10;
+    dx = ((q->vel.vx >> 5) * 1025) >> 10;
+    dz = ((q->vel.vz >> 5) * 1025) >> 10;
     if (o->model >= 100) {
         drawNumber(100, 0x6A, o->pos.vx / 4096, 0x400, 0x400, gColorRed, gColorWhite);
         drawNumber(200, 0x6A, o->pos.vz / 4096, 0x400, 0x400, gColorRed, gColorWhite);
@@ -199,36 +187,15 @@ void propTask(void) {
     gCurTask->func = propGoneTask;
 }
 
-typedef struct {
-    u8 pad0[8];
-    s16 model;
-    u8 padA[4];
-    s16 state;
-    VECTOR pos;
-    s16 rotX;
-    s16 rotY;
-    s16 rotZ;
-    u8 pad26[2];
-    u8 size[0x10];
-    s16 localVelX;
-    s16 localVelY;
-    s16 localVelZ;
-    u8 pad3E[0x5A];
-    u8 *obj;
-    u8 pad9C[0x22];
-    s16 spawner;
-    s16 spawnerObj;
-} Unk8005DB00;
-
 void propTask(void);
 
 void createProp(s16 x, s16 z, u8 *obj, s32 type, s16 slot) {
     s16 ang = (((s16)type >> 8) << 9) + 0x400;
     struct Task *t = createTaskAfter(gTaskPtrs1[3], propTask, 0xC4);
-    Unk8005DB00 *p;
+    Prop *p;
 
     if (t != NULL) {
-        p = (Unk8005DB00 *)t->vals;
+        p = (Prop *)t->vals;
         p->obj = obj;
         t->flags = 0x21;
         if (obj != NULL) {
@@ -242,9 +209,9 @@ void createProp(s16 x, s16 z, u8 *obj, s32 type, s16 slot) {
         p->pos.vx = (x << 9) + 0x80;
         p->pos.vz = (z << 9) + 0x80;
         p->pos.vy = (s16)getGroundHeight(&p->pos);
-        p->rotX = 0;
-        p->rotY = ang;
-        p->rotZ = 0;
+        p->rot.vx = 0;
+        p->rot.vy = ang;
+        p->rot.vz = 0;
         p->state = 0;
         p->localVelX = 0;
         p->localVelY = 0;
@@ -269,17 +236,17 @@ typedef struct {
     s16 floor;
     s16 col;
     s16 pad5A;
-} Unk8005DC4C_Piece;
+} Shard;
 
 typedef struct {
-    Unk8005DC4C_Piece piece[4];
+    Shard piece[4];
     u16 frame;
     s16 timer;
-} Unk8005DC4C;
+} Shards;
 
 void shardsTask(void) {
-    Unk8005DC4C *d = (Unk8005DC4C *)gCurTask->vals;
-    Unk8005DC4C_Piece *p;
+    Shards *d = (Shards *)gCurTask->vals;
+    Shard *p;
     s16 visible = 0;
     s16 k;
     MATRIX m[2];
@@ -351,9 +318,9 @@ kill:
 
 typedef struct {
     u8 k[4];
-} Unk800B58F8;
+} PostOffsets;
 
-extern Unk800B58F8 D_800B58F8;
+extern PostOffsets D_800B58F8;
 extern u8 gShardVerts[4][4];
 extern SVECTOR gTempPos2;
 extern VECTOR gTempPos3;
@@ -370,19 +337,19 @@ s16 timer;
     VECTOR pt[9];
     u8 uv[9][2];
     u16 t[7];
-    Unk800B58F8 unused = D_800B58F8;
+    PostOffsets unused = D_800B58F8;
     u16 n;
     struct Task *task;
-    Unk8005DC4C *p;
+    Shards *p;
     s16 i;
     s16 j;
     u8 k;
 
-    task = createTask(shardsTask, 0x10, sizeof(Unk8005DC4C));
+    task = createTask(shardsTask, 0x10, sizeof(Shards));
     if (task == NULL) {
         return;
     }
-    p = (Unk8005DC4C *)task->vals;
+    p = (Shards *)task->vals;
     p->timer = timer;
     i = 6;
     do {
@@ -407,7 +374,7 @@ s16 timer;
     lerpVec32(&pt[0], &pt[8], t[4], &gTempVec2);
     lerpVec32(&pt[2], &pt[6], t[5], &gTempPos3);
     lerpVec32(&gTempVec2, &gTempPos3, t[6], &pt[4]);
-    n = col / sizeof(Unk8018CDD4);
+    n = col / sizeof(TexInfo);
     uv[0][0] = gTexInfo[n].u0;
     uv[0][1] = gTexInfo[n].v0;
     uv[2][0] = gTexInfo[n].u1;
@@ -438,10 +405,10 @@ s16 timer;
         gTempVec2.vx /= 4;
         gTempVec2.vy /= 4;
         gTempVec2.vz /= 4;
-        ((Unk8005DC4C_Piece *)p)[i].pos.vx = gTempVec2.vx;
-        ((Unk8005DC4C_Piece *)p)[i].pos.vy = gTempVec2.vy;
-        ((Unk8005DC4C_Piece *)p)[i].pos.vz = gTempVec2.vz;
-        ((Unk8005DC4C_Piece *)p)[i].floor = getGroundHeight(&gTempVec2);
+        ((Shard *)p)[i].pos.vx = gTempVec2.vx;
+        ((Shard *)p)[i].pos.vy = gTempVec2.vy;
+        ((Shard *)p)[i].pos.vz = gTempVec2.vz;
+        ((Shard *)p)[i].floor = getGroundHeight(&gTempVec2);
         j = 3;
         do {
             k = gShardVerts[i][j];
@@ -480,14 +447,13 @@ typedef struct {
     s16 floor;
     s16 dz[16];
     s16 dx[16];
-    u8 pad102[2];
     s32 x;
     s32 y;
     s32 z;
-} Unk8005E75C;
+} Confetti;
 
 void confettiTask(void) {
-    Unk8005E75C *p = (Unk8005E75C *)gCurTask->vals;
+    Confetti *p = (Confetti *)gCurTask->vals;
     s16 alive = 0;
     s16 i;
     s32 a;
@@ -551,42 +517,29 @@ void confettiTask(void) {
     }
 }
 
-typedef struct {
-    SVECTOR vel[16];
-    s16 ang[16];
-    s16 spin[16];
-    s16 floor;
-    s16 dx[16];
-    s16 dz[16];
-    u8 pad102[2];
-    s32 x;
-    s32 y;
-    s32 z;
-} Unk8005EBB8;
-
 void confettiTask();
 
 void createConfetti(VECTOR *pos) {
     struct Task *t = createPlainTask(confettiTask, 0x114);
-    Unk8005EBB8 *d;
+    Confetti *d;
     s16 i;
 
     if (t != NULL) {
         t->flags = 0x31;
-        d = (Unk8005EBB8 *)t->vals;
+        d = (Confetti *)t->vals;
         d->x = pos->vx;
         d->y = pos->vy + 0x300;
         d->z = pos->vz;
         d->floor = -0x300;
         i = 15;
         do {
-            d->vel[i].vx = randRange(0x200) - 0x100;
-            d->vel[i].vy = randRange(100) - 50;
-            d->vel[i].vz = randRange(0x200) - 0x100;
+            d->pos[i].vx = randRange(0x200) - 0x100;
+            d->pos[i].vy = randRange(100) - 50;
+            d->pos[i].vz = randRange(0x200) - 0x100;
             d->ang[i] = randRange(0x1000) - 0x800;
             d->spin[i] = 0;
-            d->dx[i] = randRange(20) - 10;
             d->dz[i] = randRange(20) - 10;
+            d->dx[i] = randRange(20) - 10;
         } while (i--);
     }
 }
@@ -597,28 +550,47 @@ typedef struct {
     u16 uv2;
     u16 uv3;
     s32 pad[7];
-} Unk8005ECD0_Tex;
+} PostTex;
+
+extern s16 gSinTable[];
 
 typedef struct {
-    u8 pad0[0x10];
+    u8 pad0[4];
+    u8 hasSpawner;
+} PostSrc;
+
+typedef struct {
+    u8 pad0[8];
+    s16 unk8;
+    u8 padA[2];
+    s16 unkC;
+    s16 state;
     VECTOR pos;
-    u8 pad20[0x68];
+    s16 rotX;
+    s16 rotY;
+    s16 rotZ;
+    s32 sizeX;
+    u8 pad2C[4];
+    s32 sizeZ;
+    u8 pad34[4];
+    s16 localVelX;
+    u8 pad3A[2];
+    s16 localVelZ;
+    u8 pad3E[0x4A];
     s16 confettiTimer;
     u8 pad8A[4];
     s16 sway;
     u8 pad90[8];
-    s32 mapObj;
+    PostSrc *mapObj;
     u8 pad9C[0x1A];
     s16 hitCount;
     u8 hitTimer;
     u8 padB9[9];
     s16 fallTimer;
-} Unk8005ECD0;
-
-extern s16 gSinTable[];
+} Post;
 
 void postTask(void) {
-    Unk8005ECD0 *p = (Unk8005ECD0 *)gCurTask->vals;
+    Post *p = (Post *)gCurTask->vals;
     SVECTOR p0;
     SVECTOR p1;
     SVECTOR v = {0, 0x200, 0, 0};
@@ -633,7 +605,7 @@ void postTask(void) {
     s32 t;
     s32 x;
     s32 y;
-    Unk8005ECD0_Tex *tex;
+    PostTex *tex;
 
     if ((u8 *)gNextRawFT4 - gRawFT4Start > 0x12407U) {
         releaseMapObj(p->mapObj);
@@ -680,7 +652,7 @@ void postTask(void) {
         ((POLY_FT4 *)gNextRawFT4)->y0 = h + p1.vy - w;
         ((POLY_FT4 *)gNextRawFT4)->x1 = w + p1.vx - (h >> 1);
         ((POLY_FT4 *)gNextRawFT4)->y1 = w + (h + p1.vy);
-        tex = (Unk8005ECD0_Tex *)&gTexInfo[113];
+        tex = (PostTex *)&gTexInfo[113];
         *(u32 *)&((POLY_FT4 *)gNextRawFT4)->u0 = tex->uv0;
         *(u32 *)&((POLY_FT4 *)gNextRawFT4)->u1 = tex->uv1;
         *(u16 *)&((POLY_FT4 *)gNextRawFT4)->u2 = tex->uv2;
@@ -765,53 +737,17 @@ void postTask(void) {
     PopMatrix();
 }
 
-typedef struct {
-    u8 pad0[4];
-    u8 hasSpawner;
-} Unk8005F694Src;
-
-typedef struct {
-    u8 pad0[8];
-    s16 unk8;
-    u8 padA[2];
-    s16 unkC;
-    s16 state;
-    VECTOR pos;
-    s16 rotX;
-    s16 rotY;
-    s16 rotZ;
-    u8 pad26[2];
-    s32 sizeX;
-    u8 pad2C[4];
-    s32 sizeZ;
-    u8 pad34[4];
-    s16 localVelX;
-    u8 pad3A[2];
-    s16 localVelZ;
-    u8 pad3E[0x4A];
-    s16 confettiTimer;
-    u8 pad8A[4];
-    s16 sway;
-    u8 pad90[8];
-    Unk8005F694Src *mapObj;
-    u8 pad9C[0x1A];
-    s16 hitCount;
-    u8 hitTimer;
-    u8 padB9[9];
-    s16 fallTimer;
-} Unk8005F694;
-
 void postTask(void);
 
-void createPost(s16 x, s16 z, Unk8005F694Src *src) {
+void createPost(s16 x, s16 z, PostSrc *src) {
     struct Task *t;
-    Unk8005F694 *p;
+    Post *p;
 
     if (gOptions->detail >= 0x800) {
         t = createTaskAfter(gTaskPtrs1[3], postTask, 0xC4);
         if (t != NULL) {
             src->hasSpawner = 0;
-            p = (Unk8005F694 *)t->vals;
+            p = (Post *)t->vals;
             p->mapObj = src;
             p->pos.vx = (x << 9) + 0x100;
             p->pos.vz = (z << 9) + 0x100;

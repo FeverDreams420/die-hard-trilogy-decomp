@@ -14,11 +14,11 @@ s32 SquareRoot0(s32 a);
 extern SVECTOR gZeroVec;
 extern void SetRotMatrix(MATRIX *m);
 extern void SetTransMatrix(MATRIX *m);
-Unk80030328_Face *drawFadedQuads(u8 n, Unk80030328_Face *f);
-Unk80030328_Face *drawQuads(u8 n, Unk80030328_Face *f);
-Unk80030328_Face *drawQuadsTwoSidedBack(u8 n, Unk80030328_Face *f);
+MapFaceUv *drawFadedQuads(u8 n, MapFaceUv *f);
+MapFaceUv *drawQuads(u8 n, MapFaceUv *f);
+MapFaceUv *drawQuadsTwoSidedBack(u8 n, MapFaceUv *f);
 #ifdef NON_MATCHING
-Unk80030328_Face *drawFadedQuadsTwoSided(u8 n, Unk80030328_Face *f);
+MapFaceUv *drawFadedQuadsTwoSided(u8 n, MapFaceUv *f);
 #endif
 extern s16 gUprightAxesSet;
 extern s32 gSz0;
@@ -40,7 +40,7 @@ extern s16 gTexAnimFrame;
 extern u8 gDepthClutTable[];
 extern s16 gTextOt;
 
-Unk80030328_Face *drawQuads(u8 n, Unk80030328_Face *f) {
+MapFaceUv *drawQuads(u8 n, MapFaceUv *f) {
     PackedFT4 *prim;
     u16 *tex;
 
@@ -61,7 +61,7 @@ Unk80030328_Face *drawQuads(u8 n, Unk80030328_Face *f) {
     return f;
 }
 
-Unk80030328_Face *drawQuadsTwoSidedBack(u8 n, Unk80030328_Face *f) {
+MapFaceUv *drawQuadsTwoSidedBack(u8 n, MapFaceUv *f) {
     PackedFT4 *prim;
     u16 *tex;
 
@@ -81,7 +81,7 @@ Unk80030328_Face *drawQuadsTwoSidedBack(u8 n, Unk80030328_Face *f) {
     return f;
 }
 
-void drawQuad(Unk80030328_Face *f) {
+void drawQuad(MapFaceUv *f) {
     PackedFT4 *prim;
     u16 *tex;
 
@@ -98,7 +98,7 @@ void drawQuad(Unk80030328_Face *f) {
     }
 }
 
-void drawQuad2(Unk80030328_Face *f) {
+void drawQuad2(MapFaceUv *f) {
     PackedFT4 *prim;
     u16 *tex;
 
@@ -119,7 +119,7 @@ void drawQuad2(Unk80030328_Face *f) {
     }
 }
 
-void drawQuadTwoSided(Unk80030328_Face *f) {
+void drawQuadTwoSided(MapFaceUv *f) {
     PackedFT4 *prim;
     u16 *tex;
 
@@ -159,14 +159,14 @@ u8 getGlowShade(s32 z) {
 
 typedef struct {
     SVECTOR *v[4];
-} Unk8002DA20_Face;
+} GlowFace;
 
 extern s32 gSz0;
 
 extern void ReadSZfifo4(s32 *sz0, s32 *sz1, s32 *sz2, s32 *sz3);
 extern u8 getGlowShade(s32 z);
 
-void drawGlowQuad(Unk8002DA20_Face *f) {
+void drawGlowQuad(GlowFace *f) {
     POLY_G4 *prim = gNextPrim;
     POLY_G4 *start = prim;
     s32 c;
@@ -217,7 +217,7 @@ void drawGlowQuad(Unk8002DA20_Face *f) {
     gNextPrim = prim;
 }
 
-void drawMirrorQuad(Unk80030328_Face *f) {
+void drawMirrorQuad(MapFaceUv *f) {
     PackedFT4 *prim;
     u16 *tex;
 
@@ -235,7 +235,7 @@ void drawMirrorQuad(Unk80030328_Face *f) {
     }
 }
 
-void drawMirrorFlippedQuad(Unk80030328_Face *f) {
+void drawMirrorFlippedQuad(MapFaceUv *f) {
     PackedFT4 *prim;
     u16 *tex;
 
@@ -253,7 +253,7 @@ void drawMirrorFlippedQuad(Unk80030328_Face *f) {
     }
 }
 
-void drawQuadTwoSided2(Unk80030328_Face *f) {
+void drawQuadTwoSided2(MapFaceUv *f) {
     PackedFT4 *prim;
     u16 *tex;
 
@@ -272,7 +272,7 @@ void drawQuadTwoSided2(Unk80030328_Face *f) {
 extern s32 func_800857A8(s32 sxy0, s32 sxy1, s32 sxy2);
 extern s32 gOtz;
 
-void drawMirrorQuadTwoSided(Unk80030328_Face *f) {
+void drawMirrorQuadTwoSided(MapFaceUv *f) {
     u16 *tex;
 
     gOtz = RotTransPers4(f->v[3], f->v[2], f->v[1], f->v[0], &gNextRawFT4->xy0, &gNextRawFT4->xy1, &gNextRawFT4->xy3, &gNextRawFT4->xy2, &gGteP, &gGteFlag);
@@ -299,7 +299,7 @@ void drawMirrorQuadTwoSided(Unk80030328_Face *f) {
     AddPrim(gCurOt + (gOtz >> 3), gNextRawFT4++);
 }
 
-void drawQuadTwoSidedBack(Unk80030328_Face *f) {
+void drawQuadTwoSidedBack(MapFaceUv *f) {
     PackedFT4 *prim;
     u16 *tex;
 
@@ -315,7 +315,7 @@ void drawQuadTwoSidedBack(Unk80030328_Face *f) {
     AddPrim(gCurOt + 0x3FC, prim);
 }
 
-void drawQuad3(Unk80030328_Face *f) {
+void drawQuad3(MapFaceUv *f) {
     PackedFT4 *prim;
     u16 *tex;
 
@@ -331,7 +331,7 @@ void drawQuad3(Unk80030328_Face *f) {
     }
 }
 
-void drawTri(Unk80030328_Face *f) {
+void drawTri(MapFaceUv *f) {
     PackedFT3 *prim = gNextPrim;
     u16 *tex;
 
@@ -347,7 +347,7 @@ void drawTri(Unk80030328_Face *f) {
     }
 }
 
-void drawQuadTwoSidedBack2(Unk80030328_Face *f) {
+void drawQuadTwoSidedBack2(MapFaceUv *f) {
     PackedFT4 *prim;
     u16 *tex;
 
@@ -363,7 +363,7 @@ void drawQuadTwoSidedBack2(Unk80030328_Face *f) {
     AddPrim(gCurOt + 0x3FB, prim);
 }
 
-void drawQuadTwoSidedBack3(Unk80030328_Face *f) {
+void drawQuadTwoSidedBack3(MapFaceUv *f) {
     PackedFT4 *prim;
     u16 *tex;
 
@@ -379,7 +379,7 @@ void drawQuadTwoSidedBack3(Unk80030328_Face *f) {
     AddPrim(gCurOt + 0x3FC, prim);
 }
 
-void drawQuadBack(Unk80030328_Face *f) {
+void drawQuadBack(MapFaceUv *f) {
     PackedFT4 *prim;
     u16 *tex;
 
@@ -396,7 +396,7 @@ void drawQuadBack(Unk80030328_Face *f) {
     }
 }
 
-void drawTriTwoSidedBack(Unk80030328_Face *f) {
+void drawTriTwoSidedBack(MapFaceUv *f) {
     PackedFT3 *prim = gNextPrim;
     PackedFT3 *start = prim;
     u16 *tex;
@@ -417,7 +417,7 @@ void drawTriTwoSidedBack(Unk80030328_Face *f) {
     gNextPrim = prim;
 }
 
-void drawTriBack(Unk80030328_Face *f) {
+void drawTriBack(MapFaceUv *f) {
     PackedFT3 *prim = gNextPrim;
     PackedFT3 *start = prim;
     u16 *tex;
@@ -439,7 +439,7 @@ void drawTriBack(Unk80030328_Face *f) {
     }
 }
 
-void drawTriBack2(Unk80030328_Face *f) {
+void drawTriBack2(MapFaceUv *f) {
     PackedFT3 *prim = gNextPrim;
     PackedFT3 *start = prim;
     u16 *tex;
@@ -461,7 +461,7 @@ void drawTriBack2(Unk80030328_Face *f) {
     }
 }
 
-void drawTriBack3(Unk80030328_Face *f) {
+void drawTriBack3(MapFaceUv *f) {
     PackedFT3 *prim = gNextPrim;
     PackedFT3 *start = prim;
     u16 *tex;
@@ -483,7 +483,7 @@ void drawTriBack3(Unk80030328_Face *f) {
     }
 }
 
-void drawFlippedQuadTwoSided(Unk80030328_Face *f) {
+void drawFlippedQuadTwoSided(MapFaceUv *f) {
     PackedFT4 *prim;
     u16 *tex;
 
@@ -531,12 +531,12 @@ typedef struct {
     s16 x3, y3;
     u16 uv3;
     u16 pad2;
-} Unk8002EDE4_Prim;
+} UprightPrim;
 
-void drawUprightSprite(Unk80030328_Face *f) {
+void drawUprightSprite(MapFaceUv *f) {
     u8 unused[8];
     s16 sxy[2];
-    Unk8002EDE4_Prim *p;
+    UprightPrim *p;
     u16 *tex;
     s32 x, y, a, b;
 
@@ -549,7 +549,7 @@ void drawUprightSprite(Unk80030328_Face *f) {
     }
     x = (gUprightSide.vx << 6) / gOtz;
     y = (gUprightSide.vy << 6) / gOtz;
-    p = (Unk8002EDE4_Prim *)gNextRawFT4;
+    p = (UprightPrim *)gNextRawFT4;
     p->x2 = sxy[0] - x;
     p->y2 = sxy[1] - y;
     p->x3 = x + sxy[0];
@@ -574,14 +574,7 @@ void drawUprightSprite(Unk80030328_Face *f) {
 void updateUprightAxes(void);
 void shakePlayerCar(void);
 
-typedef struct {
-    u8 pad0[0x118];
-    s16 spin;
-    u8 pad11A[0xC2];
-    s16 wallHitTimer;
-} Unk8002F038_Car;
-
-void drawUprightObstacle(Unk80030328_Face *f) {
+void drawUprightObstacle(MapFaceUv *f) {
     u16 tile = f->tex;
     SVECTOR unused;
     DVECTOR pt;
@@ -595,10 +588,10 @@ void drawUprightObstacle(Unk80030328_Face *f) {
 
     gOtz = RotTransPers(f->v[0], (s32 *)&pt, &gGteP, &gGteFlag);
     if (gOtz < 0x80 && pt.vx > 0 && pt.vx < 0x140) {
-        if (((Unk8002F038_Car *)gPlayerCar)->wallHitTimer == 0) {
-            ((Unk8002F038_Car *)gPlayerCar)->wallHitTimer = 8;
+        if (gPlayerCar->wallHitTimer == 0) {
+            gPlayerCar->wallHitTimer = 8;
             shakePlayerCar();
-            ((Unk8002F038_Car *)gPlayerCar)->spin = randRange(0x40) - 0x20;
+            gPlayerCar->spin = randRange(0x40) - 0x20;
         }
     }
     if (gOtz == 0) {
@@ -688,10 +681,10 @@ void drawUprightObstacle(Unk80030328_Face *f) {
     }
 }
 
-void drawSmallUprightSprite(Unk80030328_Face *f) {
+void drawSmallUprightSprite(MapFaceUv *f) {
     u8 unused[8];
     s16 sxy[2];
-    Unk8002EDE4_Prim *p;
+    UprightPrim *p;
     u16 *tex;
     s32 x, y, a, b;
 
@@ -705,7 +698,7 @@ void drawSmallUprightSprite(Unk80030328_Face *f) {
     }
     x = (gUprightSide.vx << 4) / gOtz;
     y = (gUprightSide.vy << 4) / gOtz;
-    p = (Unk8002EDE4_Prim *)gNextRawFT4;
+    p = (UprightPrim *)gNextRawFT4;
     p->x2 = sxy[0] - x;
     p->y2 = sxy[1] - y;
     p->x3 = x + sxy[0];
@@ -727,7 +720,7 @@ void drawSmallUprightSprite(Unk80030328_Face *f) {
     AddPrim(gCurOt + (gOtz >> 3), p);
 }
 
-void drawQuadTwoSidedBack4(Unk80030328_Face *f) {
+void drawQuadTwoSidedBack4(MapFaceUv *f) {
     PackedFT4 *prim;
     u16 *tex;
 
@@ -743,7 +736,7 @@ void drawQuadTwoSidedBack4(Unk80030328_Face *f) {
     AddPrim(gCurOt + 0x3FB, prim);
 }
 
-void drawQuadTwoSidedBack5(Unk80030328_Face *f) {
+void drawQuadTwoSidedBack5(MapFaceUv *f) {
     PackedFT4 *prim;
     u16 *tex;
 
@@ -759,7 +752,7 @@ void drawQuadTwoSidedBack5(Unk80030328_Face *f) {
     AddPrim(gCurOt + 0x3FC, prim);
 }
 
-void drawQuadTwoSidedBack6(Unk80030328_Face *f) {
+void drawQuadTwoSidedBack6(MapFaceUv *f) {
     PackedFT4 *prim;
     u16 *tex;
 
@@ -775,7 +768,7 @@ void drawQuadTwoSidedBack6(Unk80030328_Face *f) {
     AddPrim(gCurOt + 0x3FC, prim);
 }
 
-void drawTriTwoSidedBack2(Unk80030328_Face *f) {
+void drawTriTwoSidedBack2(MapFaceUv *f) {
     PackedFT3 *prim = gNextPrim;
     PackedFT3 *start = prim;
     u16 *tex;
@@ -796,7 +789,7 @@ void drawTriTwoSidedBack2(Unk80030328_Face *f) {
     gNextPrim = prim;
 }
 
-void drawQuadTwoSidedBack7(Unk80030328_Face *f) {
+void drawQuadTwoSidedBack7(MapFaceUv *f) {
     PackedFT4 *prim;
     u16 *tex;
 
@@ -812,7 +805,7 @@ void drawQuadTwoSidedBack7(Unk80030328_Face *f) {
     AddPrim(gCurOt + 0x3FC, prim);
 }
 
-void drawTriBack4(Unk80030328_Face *f) {
+void drawTriBack4(MapFaceUv *f) {
     PackedFT3 *prim = gNextPrim;
     PackedFT3 *start = prim;
     u16 *tex;
@@ -834,7 +827,7 @@ void drawTriBack4(Unk80030328_Face *f) {
     }
 }
 
-void drawTriBack5(Unk80030328_Face *f) {
+void drawTriBack5(MapFaceUv *f) {
     PackedFT3 *prim = gNextPrim;
     PackedFT3 *start = prim;
     u16 *tex;
@@ -856,7 +849,7 @@ void drawTriBack5(Unk80030328_Face *f) {
     }
 }
 
-void drawTriBack6(Unk80030328_Face *f) {
+void drawTriBack6(MapFaceUv *f) {
     PackedFT3 *prim = gNextPrim;
     PackedFT3 *start = prim;
     u16 *tex;
@@ -878,7 +871,7 @@ void drawTriBack6(Unk80030328_Face *f) {
     }
 }
 
-void drawMirrorQuadTwoSidedBack(Unk80030328_Face *f) {
+void drawMirrorQuadTwoSidedBack(MapFaceUv *f) {
     PackedFT4 *prim;
     u16 *tex;
 
@@ -895,7 +888,7 @@ void drawMirrorQuadTwoSidedBack(Unk80030328_Face *f) {
     AddPrim(gCurOt + 0x3FB, prim);
 }
 
-void drawQuadSemiTwoSided(Unk80030328_Face *f) {
+void drawQuadSemiTwoSided(MapFaceUv *f) {
     PackedFT4 *prim = gNextPrim;
     PackedFT4 *q = gNextRawFT4;
     u16 *tex;
@@ -914,7 +907,7 @@ void drawQuadSemiTwoSided(Unk80030328_Face *f) {
     gNextPrim = prim;
 }
 
-void drawQuadSemi(Unk80030328_Face *f) {
+void drawQuadSemi(MapFaceUv *f) {
     PackedFT4 *prim = gNextPrim;
     PackedFT4 *q = gNextRawFT4;
     u16 *tex;
@@ -934,7 +927,7 @@ void drawQuadSemi(Unk80030328_Face *f) {
     }
 }
 
-void drawTriTwoSided(Unk80030328_Face *f) {
+void drawTriTwoSided(MapFaceUv *f) {
     PackedFT3 *prim = gNextPrim;
     u16 *tex;
 
@@ -950,7 +943,7 @@ void drawTriTwoSided(Unk80030328_Face *f) {
     gNextPrim = prim;
 }
 
-void drawTri2(Unk80030328_Face *f) {
+void drawTri2(MapFaceUv *f) {
     PackedFT3 *prim = gNextPrim;
     u16 *tex;
 
@@ -967,7 +960,7 @@ void drawTri2(Unk80030328_Face *f) {
     }
 }
 
-void drawTriSemiTwoSided(Unk80030328_Face *f) {
+void drawTriSemiTwoSided(MapFaceUv *f) {
     PackedFT3 *prim = gNextPrim;
     u16 *tex;
 
@@ -984,7 +977,7 @@ void drawTriSemiTwoSided(Unk80030328_Face *f) {
     gNextPrim = prim;
 }
 
-void drawTriSemi(Unk80030328_Face *f) {
+void drawTriSemi(MapFaceUv *f) {
     PackedFT3 *prim = gNextPrim;
     u16 *tex;
 
@@ -1002,7 +995,7 @@ void drawTriSemi(Unk80030328_Face *f) {
     }
 }
 
-void drawTri3(Unk80030328_Face *f) {
+void drawTri3(MapFaceUv *f) {
     PackedFT3 *prim = gNextPrim;
     u16 *tex;
 
@@ -1019,7 +1012,7 @@ void drawTri3(Unk80030328_Face *f) {
     }
 }
 
-void drawFlippedTriTwoSided(Unk80030328_Face *f) {
+void drawFlippedTriTwoSided(MapFaceUv *f) {
     PackedFT3 *prim = gNextPrim;
     u16 *tex;
 
@@ -1035,7 +1028,7 @@ void drawFlippedTriTwoSided(Unk80030328_Face *f) {
     gNextPrim = prim;
 }
 
-void drawFlippedQuadTwoSided2(Unk80030328_Face *f) {
+void drawFlippedQuadTwoSided2(MapFaceUv *f) {
     PackedFT4 *prim = gNextPrim;
     PackedFT4 *q = gNextRawFT4;
     u16 *tex;
@@ -1053,7 +1046,7 @@ void drawFlippedQuadTwoSided2(Unk80030328_Face *f) {
     gNextPrim = prim;
 }
 
-void drawFlippedQuad(Unk80030328_Face *f) {
+void drawFlippedQuad(MapFaceUv *f) {
     PackedFT4 *prim = gNextPrim;
     PackedFT4 *q = gNextRawFT4;
     u16 *tex;
@@ -1072,7 +1065,7 @@ void drawFlippedQuad(Unk80030328_Face *f) {
     }
 }
 
-void drawFlippedQuadSemiTwoSided(Unk80030328_Face *f) {
+void drawFlippedQuadSemiTwoSided(MapFaceUv *f) {
     PackedFT4 *prim = gNextPrim;
     PackedFT4 *q = gNextRawFT4;
     u16 *tex;
@@ -1091,7 +1084,7 @@ void drawFlippedQuadSemiTwoSided(Unk80030328_Face *f) {
     gNextPrim = prim;
 }
 
-void drawFlippedQuadSemi(Unk80030328_Face *f) {
+void drawFlippedQuadSemi(MapFaceUv *f) {
     PackedFT4 *prim = gNextPrim;
     PackedFT4 *q = gNextRawFT4;
     u16 *tex;
@@ -1111,7 +1104,7 @@ void drawFlippedQuadSemi(Unk80030328_Face *f) {
     }
 }
 
-void drawFlippedTriTwoSided2(Unk80030328_Face *f) {
+void drawFlippedTriTwoSided2(MapFaceUv *f) {
     PackedFT3 *prim = gNextPrim;
     u16 *tex;
 
@@ -1127,7 +1120,7 @@ void drawFlippedTriTwoSided2(Unk80030328_Face *f) {
     gNextPrim = prim;
 }
 
-void drawFlippedTri(Unk80030328_Face *f) {
+void drawFlippedTri(MapFaceUv *f) {
     PackedFT3 *prim = gNextPrim;
     u16 *tex;
 
@@ -1144,7 +1137,7 @@ void drawFlippedTri(Unk80030328_Face *f) {
     }
 }
 
-void drawFlippedTriSemiTwoSided(Unk80030328_Face *f) {
+void drawFlippedTriSemiTwoSided(MapFaceUv *f) {
     PackedFT3 *prim = gNextPrim;
     u16 *tex;
 
@@ -1161,7 +1154,7 @@ void drawFlippedTriSemiTwoSided(Unk80030328_Face *f) {
     gNextPrim = prim;
 }
 
-void drawFlippedTriSemi(Unk80030328_Face *f) {
+void drawFlippedTriSemi(MapFaceUv *f) {
     PackedFT3 *prim = gNextPrim;
     u16 *tex;
 
@@ -1186,7 +1179,7 @@ extern s16 gTexAnimFrame;
 extern s16 gTrafficLightB;
 extern s16 gTrafficLightA;
 
-void drawAnimatedQuad(Unk80030328_Face *f) {
+void drawAnimatedQuad(MapFaceUv *f) {
     PackedFT4 *prim;
     u16 *tex;
 
@@ -1203,7 +1196,7 @@ void drawAnimatedQuad(Unk80030328_Face *f) {
     }
 }
 
-void drawAnimatedQuad2(Unk80030328_Face *f) {
+void drawAnimatedQuad2(MapFaceUv *f) {
     PackedFT4 *prim;
     u16 *tex;
 
@@ -1220,7 +1213,7 @@ void drawAnimatedQuad2(Unk80030328_Face *f) {
     }
 }
 
-void drawAnimatedQuad3(Unk80030328_Face *f) {
+void drawAnimatedQuad3(MapFaceUv *f) {
     PackedFT4 *prim;
     u16 *tex;
 
@@ -1237,7 +1230,7 @@ void drawAnimatedQuad3(Unk80030328_Face *f) {
     }
 }
 
-void drawAnimatedQuad4(Unk80030328_Face *f) {
+void drawAnimatedQuad4(MapFaceUv *f) {
     PackedFT4 *prim;
     u16 *tex;
 
@@ -1264,10 +1257,10 @@ typedef struct {
     u8 pad14[0x14];
 } TexWords;
 
-void drawTrafficLight(Unk80030328_Face *f) {
+void drawTrafficLight(MapFaceUv *f) {
     POLY_FT4 *prim = gNextPrim;
     u16 *tex;
-    Unk8018CDD4 *e;
+    TexInfo *e;
     POLY_FT4 *q;
     s16 cx;
     s32 cy;
@@ -1325,10 +1318,10 @@ void drawTrafficLight(Unk80030328_Face *f) {
     }
 }
 
-void drawTrafficLightAcross(Unk80030328_Face *f) {
+void drawTrafficLightAcross(MapFaceUv *f) {
     POLY_FT4 *prim = gNextPrim;
     u16 *tex;
-    Unk8018CDD4 *e;
+    TexInfo *e;
     POLY_FT4 *q;
     s16 cx;
     s32 cy;
@@ -1388,7 +1381,7 @@ void drawTrafficLightAcross(Unk80030328_Face *f) {
 
 extern s16 gModelLight1;
 
-void drawQuadSemiFront(Unk80030328_Face *f) {
+void drawQuadSemiFront(MapFaceUv *f) {
     POLY_FT4 *p = (POLY_FT4 *)gNextPrim;
     PackedFT4 *prim;
     u16 *tex;
@@ -1440,7 +1433,7 @@ void drawQuadSemiFront(Unk80030328_Face *f) {
 
 extern s16 gModelLight2;
 
-void drawQuadSemiFront2(Unk80030328_Face *f) {
+void drawQuadSemiFront2(MapFaceUv *f) {
     POLY_FT4 *p = (POLY_FT4 *)gNextPrim;
     PackedFT4 *prim;
     u16 *tex;
@@ -1490,7 +1483,7 @@ void drawQuadSemiFront2(Unk80030328_Face *f) {
     }
 }
 
-Unk80030328_Face *drawFadedQuads(u8 n, Unk80030328_Face *f) {
+MapFaceUv *drawFadedQuads(u8 n, MapFaceUv *f) {
     PackedFT4 *prim;
     u16 *tex;
 
@@ -1511,7 +1504,7 @@ Unk80030328_Face *drawFadedQuads(u8 n, Unk80030328_Face *f) {
     return f;
 }
 
-Unk80030328_Face *drawFadedQuadsTwoSided(u8 n, Unk80030328_Face *f) {
+MapFaceUv *drawFadedQuadsTwoSided(u8 n, MapFaceUv *f) {
     PackedFT4 *prim;
     u16 *tex;
 
@@ -1535,7 +1528,7 @@ Unk80030328_Face *drawFadedQuadsTwoSided(u8 n, Unk80030328_Face *f) {
     return f;
 }
 
-void drawFadedQuad(Unk80030328_Face *f) {
+void drawFadedQuad(MapFaceUv *f) {
     PackedFT4 *prim;
     u16 *tex;
 
@@ -1555,7 +1548,7 @@ void drawFadedQuad(Unk80030328_Face *f) {
 void func_80032AB8(void) {
 }
 
-void drawFadedMirrorQuad(Unk80030328_Face *f) {
+void drawFadedMirrorQuad(MapFaceUv *f) {
     PackedFT4 *prim;
     u16 *tex;
 
@@ -1573,7 +1566,7 @@ void drawFadedMirrorQuad(Unk80030328_Face *f) {
     }
 }
 
-void drawFadedQuadTwoSided(Unk80030328_Face *f) {
+void drawFadedQuadTwoSided(MapFaceUv *f) {
     PackedFT4 *prim;
     u16 *tex;
 
@@ -1591,7 +1584,7 @@ void drawFadedQuadTwoSided(Unk80030328_Face *f) {
     }
 }
 
-void drawFadedQuadTwoSided2(Unk80030328_Face *f) {
+void drawFadedQuadTwoSided2(MapFaceUv *f) {
     PackedFT4 *prim;
     u16 *tex;
 
@@ -1609,7 +1602,7 @@ void drawFadedQuadTwoSided2(Unk80030328_Face *f) {
     }
 }
 
-void drawFadedMirrorQuadTwoSided(Unk80030328_Face *f) {
+void drawFadedMirrorQuadTwoSided(MapFaceUv *f) {
     PackedFT4 *prim;
     u16 *tex;
 
@@ -1628,7 +1621,7 @@ void drawFadedMirrorQuadTwoSided(Unk80030328_Face *f) {
     }
 }
 
-void drawFadedTri(Unk80030328_Face *f) {
+void drawFadedTri(MapFaceUv *f) {
     PackedFT3 *prim = gNextPrim;
     PackedFT3 *start = prim;
     u16 *tex;
@@ -1650,7 +1643,7 @@ void drawFadedTri(Unk80030328_Face *f) {
     }
 }
 
-void drawFadedTriTwoSided(Unk80030328_Face *f) {
+void drawFadedTriTwoSided(MapFaceUv *f) {
     PackedFT3 *prim = gNextPrim;
     PackedFT3 *start = prim;
     u16 *tex;
@@ -1673,7 +1666,7 @@ void drawFadedTriTwoSided(Unk80030328_Face *f) {
     }
 }
 
-void drawFadedTriTwoSided2(Unk80030328_Face *f) {
+void drawFadedTriTwoSided2(MapFaceUv *f) {
     PackedFT3 *prim = gNextPrim;
     PackedFT3 *start = prim;
     u16 *tex;
@@ -1700,7 +1693,7 @@ void projectClamped(s32 *xy, VECTOR *v);
 s16 clipQuadFT4(PackedFT4 *p);
 void splitQuadCenter(POLY_FT4 *p, POLY_FT4 *q);
 
-void drawSplitFadedQuadTwoSided(Unk80030328_Face *f) {
+void drawSplitFadedQuadTwoSided(MapFaceUv *f) {
     PackedFT4 *prim;
     HalfUvFT3 *t;
     u16 *tex;
@@ -1760,7 +1753,7 @@ void drawSplitFadedQuadTwoSided(Unk80030328_Face *f) {
     }
 }
 
-void drawSplitFadedQuadTwoSided2(Unk80030328_Face *f) {
+void drawSplitFadedQuadTwoSided2(MapFaceUv *f) {
     PackedFT4 *prim;
     HalfUvFT3 *t;
     u16 *tex;
@@ -1819,7 +1812,7 @@ void drawSplitFadedQuadTwoSided2(Unk80030328_Face *f) {
     }
 }
 
-void drawSplitFadedMirrorQuadTwoSided(Unk80030328_Face *f) {
+void drawSplitFadedMirrorQuadTwoSided(MapFaceUv *f) {
     PackedFT4 *prim;
     HalfUvFT3 *t;
     u16 *tex;
@@ -1880,7 +1873,7 @@ void drawSplitFadedMirrorQuadTwoSided(Unk80030328_Face *f) {
     }
 }
 
-void drawSplitFadedMirrorQuadTwoSided2(Unk80030328_Face *f) {
+void drawSplitFadedMirrorQuadTwoSided2(MapFaceUv *f) {
     PackedFT4 *prim;
     HalfUvFT3 *t;
     u16 *tex;
@@ -1942,7 +1935,7 @@ void drawSplitFadedMirrorQuadTwoSided2(Unk80030328_Face *f) {
 
 extern void SetPolyGT4(void *p);
 
-void drawFadedMirrorQuadTwoSided2(Unk80030328_Face *f) {
+void drawFadedMirrorQuadTwoSided2(MapFaceUv *f) {
     PackedGT4 *prim = gNextPrim;
     PackedGT4 *start = prim;
     u16 *tex;
@@ -1981,7 +1974,7 @@ void drawFadedMirrorQuadTwoSided2(Unk80030328_Face *f) {
     }
 }
 
-void drawSplitFadedTriTwoSided(Unk80030328_Face *f) {
+void drawSplitFadedTriTwoSided(MapFaceUv *f) {
     HalfUvFT3 *prim = gNextPrim;
     u16 *tex;
     VECTOR v0;
@@ -2059,7 +2052,7 @@ void drawSplitFadedTriTwoSided(Unk80030328_Face *f) {
     gNextPrim = prim;
 }
 
-void drawSplitFadedTri(Unk80030328_Face *f) {
+void drawSplitFadedTri(MapFaceUv *f) {
     HalfUvFT3 *prim = gNextPrim;
     u16 *tex;
     VECTOR v0;
@@ -2139,7 +2132,7 @@ void drawSplitFadedTri(Unk80030328_Face *f) {
     gNextPrim = prim;
 }
 
-void drawSplitFadedTriTwoSided2(Unk80030328_Face *f) {
+void drawSplitFadedTriTwoSided2(MapFaceUv *f) {
     HalfUvFT3 *prim = gNextPrim;
     u16 *tex;
     VECTOR v0;
@@ -2220,7 +2213,7 @@ void drawSplitFadedTriTwoSided2(Unk80030328_Face *f) {
 
 s32 func_800857A8(s32 xy0, s32 xy1, s32 xy2);
 
-void drawSplitFadedQuadTwoSided3(Unk80030328_Face *f) {
+void drawSplitFadedQuadTwoSided3(MapFaceUv *f) {
     PackedFT4 *prim;
     HalfUvFT3 *t;
     u16 *tex;
@@ -2285,7 +2278,7 @@ void drawSplitFadedQuadTwoSided3(Unk80030328_Face *f) {
     }
 }
 
-void drawSplitMirrorFlippedQuadTwoSided(Unk80030328_Face *f) {
+void drawSplitMirrorFlippedQuadTwoSided(MapFaceUv *f) {
     PackedFT4 *prim;
     HalfUvFT3 *t;
     u16 *tex;
@@ -2421,7 +2414,7 @@ void projectClamped(s32 *xy, VECTOR *v) {
     p[1] = y;
 }
 
-void drawSplitTriTwoSided(Unk80030328_Face *f) {
+void drawSplitTriTwoSided(MapFaceUv *f) {
     HalfUvFT3 *prim = gNextPrim;
     u16 *tex;
     VECTOR v0;
@@ -2496,7 +2489,7 @@ void drawSplitTriTwoSided(Unk80030328_Face *f) {
     gNextPrim = prim;
 }
 
-void drawSplitTri(Unk80030328_Face *f) {
+void drawSplitTri(MapFaceUv *f) {
     HalfUvFT3 *prim = gNextPrim;
     u16 *tex;
     VECTOR v0;
@@ -2573,7 +2566,7 @@ void drawSplitTri(Unk80030328_Face *f) {
     gNextPrim = prim;
 }
 
-void drawSplitTriTwoSidedBack(Unk80030328_Face *f) {
+void drawSplitTriTwoSidedBack(MapFaceUv *f) {
     HalfUvFT3 *prim = gNextPrim;
     u16 *tex;
     VECTOR v0;
@@ -2644,7 +2637,7 @@ void drawSplitTriTwoSidedBack(Unk80030328_Face *f) {
     gNextPrim = prim;
 }
 
-void drawSplitTriTwoSidedBack2(Unk80030328_Face *f) {
+void drawSplitTriTwoSidedBack2(MapFaceUv *f) {
     HalfUvFT3 *prim = gNextPrim;
     u16 *tex;
     VECTOR v0;
@@ -2715,7 +2708,7 @@ void drawSplitTriTwoSidedBack2(Unk80030328_Face *f) {
     gNextPrim = prim;
 }
 
-void drawSplitQuadTwoSided(Unk80030328_Face *f) {
+void drawSplitQuadTwoSided(MapFaceUv *f) {
     PackedFT4 *prim;
     u16 *tex;
     VECTOR v0;
@@ -2754,7 +2747,7 @@ void drawSplitQuadTwoSided(Unk80030328_Face *f) {
     AddPrim(gCurOt + (gOtz >> 3), gNextRawFT4++);
 }
 
-void drawSplitQuadTwoSided2(Unk80030328_Face *f) {
+void drawSplitQuadTwoSided2(MapFaceUv *f) {
     PackedFT4 *prim;
     u16 *tex;
     VECTOR v0;
@@ -2793,7 +2786,7 @@ void drawSplitQuadTwoSided2(Unk80030328_Face *f) {
     AddPrim(gCurOt + (gOtz >> 3), gNextRawFT4++);
 }
 
-void drawSplitMirrorQuadTwoSided(Unk80030328_Face *f) {
+void drawSplitMirrorQuadTwoSided(MapFaceUv *f) {
     PackedFT4 *prim;
     u16 *tex;
     VECTOR v0;
@@ -2833,7 +2826,7 @@ void drawSplitMirrorQuadTwoSided(Unk80030328_Face *f) {
     AddPrim(gCurOt + (gOtz >> 3), gNextRawFT4++);
 }
 
-void drawSplitQuadTwoSided3(Unk80030328_Face *f) {
+void drawSplitQuadTwoSided3(MapFaceUv *f) {
     PackedFT4 *prim;
     HalfUvFT3 *t;
     u16 *tex;
@@ -2892,7 +2885,7 @@ void drawSplitQuadTwoSided3(Unk80030328_Face *f) {
     }
 }
 
-void drawSplitMirrorQuadTwoSided2(Unk80030328_Face *f) {
+void drawSplitMirrorQuadTwoSided2(MapFaceUv *f) {
     PackedFT4 *prim;
     HalfUvFT3 *t;
     u16 *tex;
@@ -2952,7 +2945,7 @@ void drawSplitMirrorQuadTwoSided2(Unk80030328_Face *f) {
     }
 }
 
-void drawSplitQuadTwoSided4(Unk80030328_Face *f) {
+void drawSplitQuadTwoSided4(MapFaceUv *f) {
     PackedFT4 *prim;
     HalfUvFT3 *t;
     u16 *tex;
@@ -3014,7 +3007,7 @@ void drawSplitQuadTwoSided4(Unk80030328_Face *f) {
     }
 }
 
-void drawSplitFlippedQuadTwoSided(Unk80030328_Face *f) {
+void drawSplitFlippedQuadTwoSided(MapFaceUv *f) {
     PackedFT4 *prim;
     u16 *tex;
     VECTOR v0;
@@ -3053,7 +3046,7 @@ void drawSplitFlippedQuadTwoSided(Unk80030328_Face *f) {
     AddPrim(gCurOt + (gOtz >> 3), gNextRawFT4++);
 }
 
-void drawSplitFlippedQuadTwoSided2(Unk80030328_Face *f) {
+void drawSplitFlippedQuadTwoSided2(MapFaceUv *f) {
     PackedFT4 *prim;
     HalfUvFT3 *t;
     u16 *tex;
@@ -3112,7 +3105,7 @@ void drawSplitFlippedQuadTwoSided2(Unk80030328_Face *f) {
     }
 }
 
-void drawQuadClamped(Unk80030328_Face *f) {
+void drawQuadClamped(MapFaceUv *f) {
     VECTOR v[4];
     PackedFT4 *p;
 
@@ -3145,7 +3138,7 @@ void drawQuadClamped(Unk80030328_Face *f) {
     AddPrim(gCurOt + (gOtz >> 3), p);
 }
 
-void drawTriClamped(Unk80030328_Face *f, PackedFT3 *prim) {
+void drawTriClamped(MapFaceUv *f, PackedFT3 *prim) {
     VECTOR a;
     VECTOR b;
     VECTOR c;
@@ -3173,7 +3166,7 @@ void drawTriClamped(Unk80030328_Face *f, PackedFT3 *prim) {
     }
 }
 
-void drawQuadClampedTwoSided(Unk80030328_Face *f) {
+void drawQuadClampedTwoSided(MapFaceUv *f) {
     VECTOR a;
     VECTOR b;
     VECTOR c;
@@ -3202,7 +3195,7 @@ void drawQuadClampedTwoSided(Unk80030328_Face *f) {
     }
 }
 
-void drawShadowQuad(Unk80021854_Prim *q, s16 z) {
+void drawShadowQuad(FlatPrim *q, s16 z) {
     PackedFT4 *prim = gNextPrim;
     SVECTOR **f = (SVECTOR **)q;
     u16 *tex;
@@ -3230,16 +3223,16 @@ void drawShadowQuad(Unk80021854_Prim *q, s16 z) {
     prim->uv3 = tex[6];
     SetSemiTrans(prim, 1);
     if (gGteFlag & ~0x1FFF) {
-        drawQuadClamped((Unk80030328_Face *)q);
+        drawQuadClamped((MapFaceUv *)q);
         return;
     }
     AddPrim(gCurOt + z, prim++);
     gNextPrim = prim;
 }
 
-extern void drawQuadClamped(Unk80030328_Face *f);
+extern void drawQuadClamped(MapFaceUv *f);
 
-void drawQuadTwoSidedFront(Unk80030328_Face *f) {
+void drawQuadTwoSidedFront(MapFaceUv *f) {
     PackedFT4 *prim;
     u16 *tex;
 
@@ -3261,7 +3254,7 @@ void drawQuadTwoSidedFront(Unk80030328_Face *f) {
     }
 }
 
-void drawQuadFront(Unk80030328_Face *f) {
+void drawQuadFront(MapFaceUv *f) {
     PackedFT4 *prim;
     u16 *tex;
 
@@ -3291,7 +3284,7 @@ void drawQuadFront(Unk80030328_Face *f) {
     }
 }
 
-void drawQuadFront2(Unk80030328_Face *f) {
+void drawQuadFront2(MapFaceUv *f) {
     PackedFT4 *prim;
     u16 *tex;
 
@@ -3324,26 +3317,26 @@ void drawQuadFront2(Unk80030328_Face *f) {
 
 typedef struct {
     u8 r, g, b, pad;
-} Unk800B57A4;
+} SplitQuadOrder;
 
 typedef struct {
     u32 tag;
     u32 code[2];
-} Unk800387C8_Twin;
+} SplitFace;
 
-extern Unk800B57A4 D_800B57A4;
+extern SplitQuadOrder D_800B57A4;
 extern RECT D_800B5794;
 extern RECT D_800B579C;
 
-void drawSplitQuadSemiFront(Unk80030328_Face *f) {
+void drawSplitQuadSemiFront(MapFaceUv *f) {
     PackedFT4 *prim;
     PackedFT4 *base = gNextRawFT4;
-    Unk800B57A4 unused = D_800B57A4;
+    SplitQuadOrder unused = D_800B57A4;
     VECTOR v0;
     VECTOR v1;
     VECTOR v2;
     VECTOR v3;
-    Unk800387C8_Twin *tw;
+    SplitFace *tw;
     POLY_FT4 *ft;
     POLY_F4 *f4;
     u16 *tex;
@@ -3434,7 +3427,7 @@ void drawSplitQuadSemiFront(Unk80030328_Face *f) {
         AddPrim(gCurOt + 3, ft++);
     }
     PopMatrix();
-    tw = (Unk800387C8_Twin *)ft;
+    tw = (SplitFace *)ft;
     SetTexWindow(tw, &D_800B579C);
     if (gOtz > 0x40) {
         AddPrim(gCurOt + ((gOtz - 0x40) >> 3), tw++);
@@ -3471,9 +3464,9 @@ INCLUDE_SDATA("asm/dh3/nonmatchings/gfx/draw", gTileQuadX);
 INCLUDE_SDATA("asm/dh3/nonmatchings/gfx/draw", gTileQuadY);
 
 extern void ReadSZfifo3(s32 *sz0, s32 *sz1, s32 *sz2);
-extern void drawTriClamped(Unk80030328_Face *f, PackedFT3 *prim);
+extern void drawTriClamped(MapFaceUv *f, PackedFT3 *prim);
 
-void drawTriTwoSidedFront(Unk80030328_Face *f) {
+void drawTriTwoSidedFront(MapFaceUv *f) {
     PackedFT3 *prim = gNextPrim;
     u16 *tex;
 
@@ -3498,7 +3491,7 @@ void drawTriTwoSidedFront(Unk80030328_Face *f) {
     gNextPrim = prim;
 }
 
-void drawTriFront(Unk80030328_Face *f) {
+void drawTriFront(MapFaceUv *f) {
     PackedFT3 *prim = gNextPrim;
     u16 *tex;
 
@@ -3541,9 +3534,9 @@ extern u16 D_80092238[];
 
 typedef struct {
     SVECTOR *v[3];
-} Unk800391F4;
+} UprightQuad;
 
-void drawUprightModelQuad(Unk800391F4 *f) {
+void drawUprightModelQuad(UprightQuad *f) {
     POLY_FT4 *prim;
     u16 *tex;
     s32 dx;
@@ -3636,7 +3629,7 @@ extern u16 gTileQuadY[];
 
 void drawFourTilesSemi(s32 size, s32 x, s32 y, s32 col) {
     POLY_FT4 *prim = gNextPrim;
-    Unk8018CDD4 *tex;
+    TexInfo *tex;
     s16 i = 1;
     s16 j;
 
@@ -3707,26 +3700,11 @@ s16 y;
 
 extern s16 D_800923A8[];
 
-typedef struct {
-    SVECTOR v[4];
-    u16 dialSeconds;
-    u16 dialMinutes;
-    u8 pad24[8];
-    u16 dialSize;
-    s16 dialX;
-    s16 dialY;
-    s16 drawn;
-    u8 pad34[0xBE];
-    s16 zoom;
-    s16 unkF4;
-    u16 needleAngle;
-} Unk80039A78;
-
 void drawFourTilesSemi(s32 size, s32 x, s32 y, s32 col);
 void drawFourTiles();
 
 s32 drawBombTimer(s16 ang, s16 alpha) {
-    Unk80039A78 *p = (Unk80039A78 *)gCurTask->vals;
+    BombTimer *p = (BombTimer *)gCurTask->vals;
     VECTOR t;
     SVECTOR r;
     POLY_FT4 *prim;
@@ -3742,7 +3720,7 @@ s32 drawBombTimer(s16 ang, s16 alpha) {
         return 0;
     }
     p->drawn = 1;
-    x = lerp12(p->dialSize, 0x1E0, p->zoom);
+    x = lerp12((u16)p->dialSize, 0x1E0, p->zoom);
     y = lerp12(p->dialX, 0xA0, p->zoom);
     z = lerp12(p->dialY, 0x15C, p->zoom);
     prim = gNextPrim;
@@ -3766,9 +3744,9 @@ s32 drawBombTimer(s16 ang, s16 alpha) {
     c = lerp12(0x80, alpha, p->zoom);
     r.vx = 0;
     r.vy = 0;
-    r.vz = (ang << 12) / (p->dialSeconds * p->dialMinutes);
-    r.vz = r.vz / p->dialMinutes;
-    r.vz = r.vz * p->dialMinutes;
+    r.vz = (ang << 12) / ((u16)p->dialSeconds * (u16)p->dialMinutes);
+    r.vz = r.vz / (u16)p->dialMinutes;
+    r.vz = r.vz * (u16)p->dialMinutes;
     RotMatrix(&r, &gTempMatrix);
     SetRotMatrix(&gTempMatrix);
     SetTransMatrix(&gTempMatrix);
@@ -3797,7 +3775,7 @@ s32 drawBombTimer(s16 ang, s16 alpha) {
     p->v[3].vx = -x >> 7;
     r.vx = 0;
     r.vy = 0;
-    a = (ang % p->dialSeconds << 12) / p->dialSeconds;
+    a = (ang % (u16)p->dialSeconds << 12) / (u16)p->dialSeconds;
     d = ((p->needleAngle - a) << 20) >> 22;
     p->needleAngle = (a - d) & 0xFFF;
     if (p->zoom != 0x1000) {

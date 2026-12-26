@@ -28,7 +28,7 @@ s32 getPackEntryUnused0(void *data, s16 i);
 /* defined in map.c */
 void initGameTask(void);
 
-extern Unk8003BA6C_Task *createTask(void (*fn)(), s16 flags, s16 size);
+extern TaskData *createTask(void (*fn)(), s16 flags, s16 size);
 
 INCLUDE_RODATA("asm/dh2/nonmatchings/engine/system", D_80088A2C);
 
@@ -351,7 +351,7 @@ struct Task *createPlainTask(void (*fn)(), s16 size) {
 
 extern void *D_800B7330;
 
-Unk8003BA6C_Task *createTask(void (*fn)(), s16 flags, s16 size) {
+TaskData *createTask(void (*fn)(), s16 flags, s16 size) {
     struct Task *t;
     s16 f;
 
@@ -388,7 +388,7 @@ Unk8003BA6C_Task *createTask(void (*fn)(), s16 flags, s16 size) {
     t->r = 200;
     t->g = 200;
     t->b = 200;
-    return (Unk8003BA6C_Task *)t;
+    return (TaskData *)t;
 }
 
 struct Task *createTaskFirst(void (*fn)(), s16 size) {
@@ -683,7 +683,7 @@ void gameMain(void) {
     D_800B6FF0 = 0;
     gJointsReady = 0;
     D_800B6B98 = 0;
-    gSaveData = (Unk800B7370 *)0x80011000;
+    gSaveData = (SaveData *)0x80011000;
     gPadChanged = 0;
     CdInit();
     CdSetDebug(0);
@@ -710,7 +710,7 @@ void gameMain(void) {
     rect.w = 0x3FF;
     rect.h = 0x100;
     ClearImage(&rect, 0, 0, 0);
-    initLetterMesh((Unk8007608C *)gLogoMesh, 0);
+    initLetterMesh((LogoMesh *)gLogoMesh, 0);
     initFont();
     gGameMode = 0;
     VSync(0);
@@ -734,7 +734,7 @@ typedef struct {
     u32 *prim[2];
     u32 *ot[2];
     s16 id;
-} Unk80074138;
+} FrameTimer;
 
 void frameTask(void);
 void func_800742C4(void);
@@ -742,22 +742,22 @@ void func_800742C4(void);
 typedef struct {
     u8 pad[0xF0];
     s16 unkF0;
-} Unk80077300;
+} MovieStart;
 
 extern struct {
     u8 pad[0x1C];
-    Unk80077300 *unk1C;
+    MovieStart *unk1C;
 } *D_801F7594;
 
 extern DRAWENV *SetDefDrawEnv(DRAWENV *env, s32 x, s32 y, s32 w, s32 h);
 
 void createFrameTask(void) {
     struct Task *t;
-    Unk80074138 *db;
+    FrameTimer *db;
 
     t = createTaskAfterCurrent(frameTask, 5);
     D_801F7594 = (void *)t;
-    db = *(Unk80074138 **)((u8 *)t + 0x1C);
+    db = *(FrameTimer **)((u8 *)t + 0x1C);
     db->prim[0] = (u32 *)gPrimBuf0;
     db->prim[1] = (u32 *)gPrimBuf1;
     if (gSaveData->usRelease != 0) {
@@ -853,7 +853,7 @@ void bootTask(void) {
 void readPads(void);
 
 void frameTask(void) {
-    Unk80074138 *db = (Unk80074138 *)gCurTask->vals;
+    FrameTimer *db = (FrameTimer *)gCurTask->vals;
     s16 n = 20;
 
     DrawOTag(db->ot[db->id] + 0xF9);
@@ -1155,9 +1155,9 @@ typedef struct {
 
 typedef struct {
     u8 b[4];
-} Unk800B67A0;
+} PadBuffers;
 
-extern Unk800B67A0 D_800B67A0;
+extern PadBuffers D_800B67A0;
 extern volatile s32 gPadMapped[];
 extern volatile s32 gPadPrev[];
 extern volatile s32 gPadPressedBuf[];
@@ -1173,7 +1173,7 @@ extern s16 gButtonMap;
 u16 remapButtons(u16 bits, s16 idx);
 
 void readPads(void) {
-    Unk800B67A0 unused = D_800B67A0;
+    PadBuffers unused = D_800B67A0;
     s16 i = 2;
     s16 n;
     u32 x;

@@ -5,7 +5,7 @@
 #include "dh2/map.h"
 #include "dh2/psyq.h"
 #include "dh2/texture.h"
-#include "dh2/unk_801F7548.h"
+#include "dh2/player.h"
 #include "dh2/game_types.h"
 #include "dh2/game.h"
 #include "dh2/engine/system.h"
@@ -184,7 +184,7 @@ MATRIX *rotMatrixXYZ(SVECTOR *r, MATRIX *m) {
     return m;
 }
 
-void drawAxisBillboard(Unk8002B728_Face *f) {
+void drawAxisBillboard(CollisionFace *f) {
     SVECTOR s0;
     SVECTOR s1;
     VECTOR a;

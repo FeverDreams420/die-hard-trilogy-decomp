@@ -130,19 +130,19 @@ typedef struct {
     s16 unk2;
     s16 unk4;
     s16 unk6;
-} Unk800B853C_Ent;
+} SinkEntry;
 
 typedef struct {
-    Unk800B853C_Ent *ent;
-} Unk800B853C;
+    SinkEntry *ent;
+} SinkState;
 
-extern Unk800B853C D_800B853C;
+extern SinkState D_800B853C;
 extern s32 D_800B8528;
 
 void sinkCityTask(void) {
     u16 *tbl = (u16 *)gCurTask->vals;
     s16 i;
-    Unk800B853C_Ent *e;
+    SinkEntry *e;
     s16 n;
 
     i = 0x7F;
@@ -172,7 +172,7 @@ void drawRotatedTile(s16 *pos, s16 tex, s16 z, s16 size, s16 ang) {
     s32 c = (gSinTable[(ang + 0x200) & 0xFFF] * size) >> 12;
     s32 s = (gSinTable[(ang + 0x600) & 0xFFF] * size) >> 12;
     POLY_FT4 *p = (POLY_FT4 *)gNextRawFT4;
-    Unk8018CDD4 *t;
+    TexInfo *t;
 
     if ((u8 *)p - gRawFT4Start > 0x12457U) {
         return;

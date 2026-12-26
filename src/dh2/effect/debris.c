@@ -10,7 +10,7 @@
 #include "dh2/engine/system.h"
 #include "dh2/ui/results.h"
 
-extern Unk8003BA6C_Task *createTask(void (*fn)(), s16 flags, s16 size);
+extern TaskData *createTask(void (*fn)(), s16 flags, s16 size);
 
 typedef struct {
     u32 uv0;
@@ -25,6 +25,7 @@ typedef struct {
     u8 pad28[0x14];
 } TexWords;
 
+/* Explosion as some functions read it: field types differ from Explosion. */
 typedef struct {
     SVECTOR p[12];
     s32 unk60;
@@ -37,10 +38,10 @@ typedef struct {
     s16 unk124[12];
     s16 rise[12];
     u8 type[12];
-} Unk8006A538;
+} ExplosionParticles;
 
 void explosionTask(void) {
-    Unk8006A538 *d = (Unk8006A538 *)gCurTask->vals;
+    ExplosionParticles *d = (ExplosionParticles *)gCurTask->vals;
     SVECTOR unused;
     s16 sxy[2];
     POLY_FT4 *p;
@@ -148,13 +149,13 @@ typedef struct {
     s16 unk124[12];
     s16 rise[12];
     u8 type[12];
-} Unk8006AC48;
+} Explosion;
 
 extern void explosionTask();
 
 void createExplosion(SVECTOR *pos) {
-    Unk8003BA6C_Task *task;
-    Unk8006AC48 *d;
+    TaskData *task;
+    Explosion *d;
     s16 i;
     s16 t;
     s16 r;
@@ -166,7 +167,7 @@ void createExplosion(SVECTOR *pos) {
     }
     gScreenShake = 0x3FFF;
     i = 11;
-    d = (Unk8006AC48 *)task->data;
+    d = (Explosion *)task->data;
     do {
         if (i < 4) {
             t = randRange(0x400);

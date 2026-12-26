@@ -11,14 +11,14 @@ typedef struct {
     SVECTOR *v[4];
     u16 unused;
     u16 tri;
-} Unk800754D4_Face;
+} LogoMeshFace;
 
 typedef struct {
     u8 pad0[0xC];
     s32 nfaces;
     s32 nverts;
-    Unk800754D4_Face faces[1];
-} Unk800754D4;
+    LogoMeshFace faces[1];
+} LogoMesh;
 
 extern u16 gMaskUp[];
 extern u16 gMaskLeft;
@@ -36,7 +36,7 @@ extern s16 gTextOt;
 
 extern void logoInitTask(void);
 extern void initTitleTextures(void);
-extern s16 initLetterMesh(Unk800754D4 *m, s32 center);
+extern s16 initLetterMesh(LogoMesh *m, s32 center);
 extern void initFont(void);
 extern void drawPaddedNumber(short x, short y, unsigned int value, int d, int a, u8 *b, u8 *c, short len);
 extern void drawNumber(s32 x, s32 y, s32 value, s32 a3, s32 a4, u8 *a5, u8 *a6);

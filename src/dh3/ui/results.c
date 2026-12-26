@@ -18,7 +18,7 @@
 typedef struct {
     u8 pad0[0x32];
     s16 level;
-} Unk80060200;
+} Wipe;
 
 s32 randRange(s32);
 extern char *getText(char *);
@@ -61,14 +61,14 @@ INCLUDE_SDATA("asm/dh3/nonmatchings/ui/results", D_800B5974);
 
 typedef struct {
     u8 pad0[0x30];
-} Unk800640A8_Anim;
+} ResultsRowAnim;
 
 typedef struct {
     VECTOR pos[6];
     SVECTOR vel[6];
     SVECTOR rot[6];
     VECTOR out[6];
-    Unk800640A8_Anim anim[6];
+    ResultsRowAnim anim[6];
     s16 walk[6];
     s16 state[6];
     s16 knockPhase[6];
@@ -77,10 +77,10 @@ typedef struct {
     u8 pad268[2];
     s16 z;
     s16 kind[6];
-} Unk800640A8;
+} ResultsRow;
 
 void resultsRowTask(void) {
-    Unk800640A8 *d = (Unk800640A8 *)gCurTask->vals;
+    ResultsRow *d = (ResultsRow *)gCurTask->vals;
     s16 scale = 0;
     s16 t = 0;
     s16 alive = 0;
@@ -140,7 +140,7 @@ void resultsRowTask(void) {
 
 extern SVECTOR D_800B5960;
 
-void initResultsMan(Unk800640A8 *obj, s16 idx, s16 arg2) {
+void initResultsMan(ResultsRow *obj, s16 idx, s16 arg2) {
     SVECTOR v = D_800B5960;
 
     obj->pos[idx].vx = idx * 350 - 525;
@@ -165,22 +165,22 @@ typedef struct {
     s16 unk266;
     u8 pad268[2];
     s16 z;
-} Unk8005EA78;
+} ResultsRowInit;
 
 typedef struct {
     u8 pad[0x1C];
-    Unk8005EA78 *data;
-} Unk8005EA78_Task;
+    ResultsRowInit *data;
+} ResultsRowTask;
 
 extern void resultsRowTask();
 
 s32 createResultsRow(s16 a, s16 b) {
-    Unk8005EA78_Task *task;
-    Unk8005EA78 *obj;
+    ResultsRowTask *task;
+    ResultsRowInit *obj;
     s16 i;
     s16 n;
 
-    task = (Unk8005EA78_Task *)createTask(resultsRowTask, 9, 0x278);
+    task = (ResultsRowTask *)createTask(resultsRowTask, 9, 0x278);
     i = 3;
     if (task != NULL) {
         obj = task->data;
@@ -198,22 +198,17 @@ s32 createResultsRow(s16 a, s16 b) {
 }
 
 typedef struct {
-    u8 pad0[0x24C];
-    s16 state[4];
-} Unk800642A8_Obj;
-
-typedef struct {
     s32 unk0;
-    Unk800642A8_Obj *rows[4];
-} Unk800642A8;
+    ResultsRow *rows[4];
+} ResultsRowList;
 
 void dismissResultsRows(void) {
-    Unk800642A8 *d = (Unk800642A8 *)gCurTask->vals;
+    ResultsRowList *d = (ResultsRowList *)gCurTask->vals;
     s16 i, j;
 
     i = 3;
     do {
-        Unk800642A8_Obj *o = d->rows[i];
+        ResultsRow *o = d->rows[i];
         j = 3;
         do {
             o->state[j] = 5;
@@ -224,12 +219,12 @@ void dismissResultsRows(void) {
 typedef struct {
     s32 pad0;
     s32 objs[4];
-} Unk80064308;
+} ResultsRows;
 
 s32 createResultsRow(s16 a, s16 b);
 
 void createResultsRows(s32 b) {
-    Unk80064308 *d = (Unk80064308 *)gCurTask->vals;
+    ResultsRows *d = (ResultsRows *)gCurTask->vals;
     s16 i = 3;
 
     do {
@@ -238,18 +233,43 @@ void createResultsRows(s32 b) {
 }
 
 typedef struct {
-    s16 x;
-    s16 y;
-} Unk800643A8;
+    s16 camAngle;
+    s16 camHeight;
+    u8 pad4[0x18];
+    s16 knocked;
+    s16 knockDelay;
+    u8 pad20[2];
+    s16 count;
+    s16 safetyPercent;
+    s16 citizenPercent;
+    s16 damagePercent;
+    s16 percentLeft;
+    s16 tally;
+    s16 unk2E;
+    s16 timer;
+    u8 pad32[2];
+    s16 slot;
+    s32 bonus;
+    u32 bonusStep;
+    s16 noneKnocked;
+    s16 state;
+    s16 target;
+    s16 perPercent;
+    s16 multiplierZoom;
+    s16 percentZoom;
+    s16 prevTally;
+    s32 finalScore;
+    s32 fullBonus;
+} Results;
 
 extern void nameEntryInitTask(void);
 
 void resultsEndTask(void) {
-    Unk800643A8 *p = (Unk800643A8 *)gCurTask->vals;
+    Results *p = (Results *)gCurTask->vals;
 
-    setOrbitCamera(p->x, p->y);
-    p->x += 8;
-    p->y += 0x40;
+    setOrbitCamera(p->camAngle, p->camHeight);
+    p->camAngle += 8;
+    p->camHeight += 0x40;
     drawSpotlitFloor();
     scoreTask();
     if (gLoadState == 6) {
@@ -280,18 +300,7 @@ extern char gTextSafetyMargin[];
 extern char gTextCitizensSaved[];
 extern char gTextCarDamage[];
 
-typedef struct {
-    u8 pad0[0x22];
-    s16 count;
-    u8 pad24[6];
-    s16 percentLeft;
-    s16 tally;
-    u8 pad2E[0x18];
-    s16 perPercent;
-    s16 multiplierZoom;
-} Unk80064480;
-
-void drawMultiplier(Unk80064480 *p) {
+void drawMultiplier(Results *p) {
     Color4 top1 = D_800B5968;
     Color4 bottom1 = D_800B596C;
     Color4 top2 = D_800B5970;
@@ -359,14 +368,7 @@ INCLUDE_SDATA("asm/dh3/nonmatchings/ui/results", D_800B5998);
 
 INCLUDE_SDATA("asm/dh3/nonmatchings/ui/results", D_800B599C);
 
-typedef struct {
-    u8 pad0[0x48];
-    s16 multiplierZoom;
-    s16 pad4A;
-    s16 prevTally;
-} Unk80064884;
-
-void drawMultiplierLeaving(Unk80064884 *o) {
+void drawMultiplierLeaving(Results *o) {
     Color4 c0 = D_800B5968;
     Color4 c1 = D_800B596C;
     Color4 c2 = D_800B5970;
@@ -399,23 +401,23 @@ typedef struct {
     u8 anim[0x14];
     s16 busy;
     u8 pad16[0x1A];
-} Unk80064A7C_Anim;
+} KnockedManAnim;
 
 typedef struct {
     VECTOR pos[4];
     u8 pad40[0x20];
     SVECTOR vel[4];
     u8 pad80[0xA0];
-    Unk80064A7C_Anim anim[4];
+    KnockedManAnim anim[4];
     u8 pad1E0[0x6C];
     s16 state[4];
     u8 pad254[4];
     s16 knockPhase[4];
-} Unk80064A7C_Part;
+} KnockedManPart;
 
 typedef struct {
     u8 pad0[4];
-    Unk80064A7C_Part *part[4];
+    KnockedManPart *part[4];
     u8 pad14[8];
     s16 knocked;
     s16 knockDelay;
@@ -427,12 +429,12 @@ typedef struct {
     s16 noneKnocked;
     s16 pad42;
     s16 target;
-} Unk80064A7C;
+} KnockedMan;
 
 void createSmokePuff(VECTOR *pos);
 
-void knockDownMan(Unk80064A7C *o) {
-    Unk80064A7C_Part *q;
+void knockDownMan(KnockedMan *o) {
+    KnockedManPart *q;
     s16 k;
     s16 i;
 
@@ -479,15 +481,7 @@ void knockDownMan(Unk80064A7C *o) {
 extern Color4 D_800B5980;
 extern Color4 D_800B5984;
 
-typedef struct {
-    u8 pad0[0x2A];
-    s16 percentLeft;
-    u8 pad2C[0x1C];
-    s16 multiplierZoom;
-    s16 percentZoom;
-} Unk80064CD8_Obj;
-
-void drawPercent(Unk80064CD8_Obj *o) {
+void drawPercent(Results *o) {
     Color4 c1 = D_800B5980;
     Color4 c2 = D_800B5984;
 
@@ -508,14 +502,7 @@ void drawPercent(Unk80064CD8_Obj *o) {
     drawNumber(0xA0, 0x7F, o->percentLeft, (0x3E8000 / o->percentZoom * 0xA00) >> 12, 0xAF000 / o->percentZoom, (u8 *)&c1, (u8 *)&c2);
 }
 
-typedef struct {
-    u8 pad0[0x2A];
-    s16 percentLeft;
-    u8 pad2C[0x1E];
-    s16 percentZoom;
-} Unk80064E40;
-
-void drawPercentLeaving(Unk80064E40 *p) {
+void drawPercentLeaving(Results *p) {
     Color4 top = D_800B5980;
     Color4 bottom = D_800B5984;
 
@@ -527,35 +514,24 @@ void drawPercentLeaving(Unk80064E40 *p) {
     }
 }
 
-typedef struct {
-    u8 pad0[0x38];
-    s32 value;
-} Unk80064F68;
-
 extern Color4 D_800B5988;
 extern Color4 D_800B598C;
 extern char gTextBonus[];
 
-void drawBonus(Unk80064F68 *p) {
+void drawBonus(Results *p) {
     Color4 top1 = D_800B5988;
     Color4 bottom1 = D_800B598C;
     Color4 top2 = D_800B5970;
     Color4 bottom2 = D_800B5974;
 
     drawText(90, 190, getText(gTextBonus), 0xC00, 1280, top1.c, bottom1.c);
-    drawNumber(228, 188, p->value, 0xC00, 1280, top2.c, bottom2.c);
+    drawNumber(228, 188, p->bonus, 0xC00, 1280, top2.c, bottom2.c);
 }
 
-typedef struct {
-    u8 pad0[0x38];
-    u32 bonus;
-    u32 bonusStep;
-} Unk8005F880;
-
-void countBonus(Unk8005F880 *arg0) {
-    if (arg0->bonus != 0) {
-        if (arg0->bonus < arg0->bonusStep) {
-            addScore(arg0->bonus);
+void countBonus(Results *arg0) {
+    if ((u32)arg0->bonus != 0) {
+        if ((u32)arg0->bonus < arg0->bonusStep) {
+            addScore((u32)arg0->bonus);
             arg0->bonus = 0;
         } else {
             addScore(arg0->bonusStep);
@@ -564,19 +540,9 @@ void countBonus(Unk8005F880 *arg0) {
     }
 }
 
-typedef struct {
-    u8 pad0[0x2A];
-    s16 percentLeft;
-    u8 pad2C[0xC];
-    u32 bonus;
-    u32 bonusStep;
-    u8 pad40[6];
-    s16 perPercent;
-} Unk8005F8F0;
-
-void setBonus(Unk8005F8F0 *obj) {
+void setBonus(Results *obj) {
     obj->bonus = obj->percentLeft * obj->perPercent;
-    obj->bonusStep = obj->bonus >> 5;
+    obj->bonusStep = (u32)obj->bonus >> 5;
     if (obj->bonusStep == 0) {
         obj->bonusStep = 1;
     }
@@ -590,38 +556,6 @@ void drawSkipHelp(void) {
     }
 }
 
-typedef struct {
-    s16 camAngle;
-    s16 camHeight;
-    u8 pad4[0x18];
-    s16 knocked;
-    s16 knockDelay;
-    u8 pad20[2];
-    s16 count;
-    s16 safetyPercent;
-    s16 citizenPercent;
-    s16 damagePercent;
-    s16 percentLeft;
-    s16 tally;
-    s16 unk2E;
-    s16 timer;
-    u8 pad32[2];
-    s16 slot;
-    u8 pad36[2];
-    s32 bonus;
-    u8 pad3C[4];
-    s16 noneKnocked;
-    s16 state;
-    s16 target;
-    s16 perPercent;
-    s16 multiplierZoom;
-    s16 percentZoom;
-    s16 prevTally;
-    u8 pad4E[2];
-    s32 finalScore;
-    s32 fullBonus;
-} Unk80065178;
-
 extern Color4 D_800B5980;
 extern Color4 D_800B5984;
 extern Color4 D_800B5990;
@@ -633,7 +567,7 @@ extern char gTextLevelCompletion[];
 extern char gTextBonuses[];
 
 void resultsTask(void) {
-    Unk80065178 *p = (Unk80065178 *)gCurTask->vals;
+    Results *p = (Results *)gCurTask->vals;
     Color4 c0 = D_800B5990;
     Color4 c1 = D_800B5994;
     Color4 c2 = D_800B5998;
@@ -809,12 +743,12 @@ void drawWhiteFade(u8 c) {
 typedef struct {
     u8 pad0[0x32];
     s16 level;
-} Unk80060168;
+} FadeIn;
 
 extern void drawWhiteFade(u8 shade);
 
 void fadeInTask(void) {
-    Unk80060168 *obj = (Unk80060168 *)gCurTask->vals;
+    FadeIn *obj = (FadeIn *)gCurTask->vals;
 
     drawWhiteFade(obj->level);
     obj->level -= 0x20;
@@ -826,13 +760,13 @@ void fadeInTask(void) {
 void fadeInTask(void);
 
 void fadeInInitTask(void) {
-    ((Unk80060200 *)gCurTask->vals)->level = 0xFF;
+    ((Wipe *)gCurTask->vals)->level = 0xFF;
     gCurTask->func = fadeInTask;
     fadeInTask();
 }
 
 void wipeTask(void) {
-    Unk80060200 *data = (Unk80060200 *)gCurTask->vals;
+    Wipe *data = (Wipe *)gCurTask->vals;
     TILE *tile = gNextPrim;
     s16 w, h;
 
@@ -863,11 +797,11 @@ void wipeTask(void) {
 extern void wipeTask(void);
 
 void wipeInitTask(void) {
-    ((Unk80060200 *)gCurTask->vals)->level = 0;
+    ((Wipe *)gCurTask->vals)->level = 0;
     gCurTask->func = wipeTask;
 }
 
-extern Unk800B5F34 gDrawStepsResults[];
+extern DrawStep gDrawStepsResults[];
 extern s16 gLoadingScreen;
 void resultsTask(void);
 void spotlightInitTask(void);
@@ -880,7 +814,7 @@ extern s16 gCarDamage;
 extern s16 gSkyStage;
 
 void resultsInitTask(void) {
-    Unk80065178 *p = (Unk80065178 *)gCurTask->vals;
+    Results *p = (Results *)gCurTask->vals;
 
     gScreenOffsetY = 0;
     gLoadingScreen = -1;
@@ -981,10 +915,10 @@ typedef struct {
     s16 time;
     s16 unk212;
     s16 blastSize;
-} Unk8006661C;
+} SmokePuff;
 
 void smokePuffTask(void) {
-    Unk8006661C *obj = (Unk8006661C *)gCurTask->vals;
+    SmokePuff *obj = (SmokePuff *)gCurTask->vals;
     POLY_FT4 *prim;
     POLY_FT4 *p;
     s16 sxy[2];
@@ -1088,12 +1022,12 @@ void smokePuffTask(void) {
 }
 
 void createSmokePuff(VECTOR *pos) {
-    Unk8003BA6C_Task *t = createTask(smokePuffTask, 3, 0x218);
-    Unk8006661C *d;
+    TaskData *t = createTask(smokePuffTask, 3, 0x218);
+    SmokePuff *d;
     s16 i = 3;
 
     if (t != NULL) {
-        d = (Unk8006661C *)t->data;
+        d = (SmokePuff *)t->data;
         d->time = 0;
         d->blastSize = 0x140;
         d->x = pos->vx;
@@ -1115,14 +1049,14 @@ void createSmokePuff(VECTOR *pos) {
 extern SpuVoiceAttr gVoiceAttr;
 extern s16 D_801F76F8;
 extern s16 gSinTable[];
-extern Unk801DA6D0 gVoices[];
+extern Voice gVoices[];
 
 void setVoicePos(pos, ang, voice)
 VECTOR *pos;
 s32 ang;
 s16 voice;
 {
-    Unk801DA6D0 *e = &gVoices[voice];
+    Voice *e = &gVoices[voice];
     SVECTOR v;
     VECTOR out;
     SVECTOR r;
@@ -1171,7 +1105,7 @@ s16 voice;
     SpuSetVoiceAttr(&gVoiceAttr);
 }
 
-void playScrapeSound(Unk800B659C *obj, s16 side) {
+void playScrapeSound(Car *obj, s16 side) {
     s16 l;
     s16 r;
     s32 d;

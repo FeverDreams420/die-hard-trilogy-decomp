@@ -29,53 +29,28 @@ s16 drawCharacter(VECTOR *v, SVECTOR *rot, int a, int b, void *obj);
 void releaseMapObj(s32 arg);
 extern void setSpawnerObj(s16 i, s32 v);
 
-typedef struct {
-    u8 pad0[0x1C];
-    SVECTOR rot;
-    SVECTOR v;
-    u8 pad2C[0x46];
-    s16 camHeight;
-    u8 pad74[0x14];
-    VECTOR base;
-} Unk8004C828;
-
 void swapCameraTask(void) {
     VECTOR unused;
-    Unk8004C828 *p = (Unk8004C828 *)gCurTask->vals;
+    Camera *p = (Camera *)gCurTask->vals;
 
-    transformPoint32(&p->rot, &p->v, &p->base, &gCameraPos);
-    p->rot.vy += gFrameStep * 3;
+    transformPoint32(&p->rot1C, &p->v, &p->base, &gCameraPos);
+    p->rot1C.vy += gFrameStep * 3;
     gCameraPos.vy = (s16)getGroundHeight(&gCameraPos) + p->camHeight;
     lookAtAngles32(&p->base, &gCameraPos, &gCameraRot);
     updateViewMatrix();
     updateMapView();
 }
 
-typedef struct {
-    u8 pad0[0x1C];
-    SVECTOR rot;
-    SVECTOR v;
-    struct Task *parent;
-    u8 pad30[0x3A];
-    s16 unk6A;
-    u8 pad6C[2];
-    s16 unk6E;
-    s16 unk70;
-    s16 camHeight;
-    u8 pad74[0x14];
-    VECTOR base;
-} Unk8004C8DC;
-
 void startSwapCamera(VECTOR *pos) {
-    Unk8004C8DC *p = (Unk8004C8DC *)gTaskPtrs1[0]->vals;
+    Camera *p = (Camera *)gTaskPtrs1[0]->vals;
 
     gTaskPtrs1[0]->saved = gTaskPtrs1[0]->func;
     gTaskPtrs1[0]->func = swapCameraTask;
     p->unk6A = 0x20;
-    p->rot.vx = 0;
-    p->rot.vz = 0;
+    p->rot1C.vx = 0;
+    p->rot1C.vz = 0;
     randRange(0x1000);
-    p->rot.vy = 0x400;
+    p->rot1C.vy = 0x400;
     p->base.vx = pos->vx;
     p->base.vy = pos->vy;
     p->base.vz = pos->vz;
@@ -84,12 +59,12 @@ void startSwapCamera(VECTOR *pos) {
     p->v.vx = 0;
     p->v.vy = 0;
     p->v.vz = -0x800;
-    p->parent = gCurTask;
+    p->target = gCurTask;
     p->unk6E = 60;
 }
 
 s16 updateWalkers(void) {
-    Unk80024150 *p = (Unk80024150 *)gCurTask->vals;
+    WalkersCutscene *p = (WalkersCutscene *)gCurTask->vals;
     VECTOR v;
     SVECTOR rot;
     SVECTOR ofs;
@@ -158,8 +133,8 @@ void drawSwapText(VECTOR *pos) {
 
 void swapCars(void) {
     struct Task *t = gCurTask;
-    Unk800B659C *pl = gPlayerCar;
-    Unk800B659C *v = (Unk800B659C *)t->vals;
+    Car *pl = gPlayerCar;
+    Car *v = (Car *)t->vals;
     s16 tmp;
 
     gTempVec2.vx = pl->pos.vx;
@@ -178,12 +153,13 @@ void swapCars(void) {
     v->type = pl->type;
     pl->type = tmp;
     gCurTask = gTaskPtrs1[3];
-    getModelSize(pl->type + 0x14, pl->sizeX);
+    getModelSize(pl->type + 0x14, &pl->size);
     initCar(gPlayerCar->type, gPlayerCar);
     copyModel(gCarModels[gPlayerCar->type], (void *)gPlayerModel);
     gCurTask = t;
 }
 
+/* Car as some functions read it: field types differ from Car. */
 typedef struct {
     u8 pad0[8];
     s16 type;
@@ -194,18 +170,25 @@ typedef struct {
     s16 rotY;
     s16 rotZ;
     u8 pad26[2];
-    u8 size[0xFC];
+    u8 size[0x58];
+    VECTOR from;
+    VECTOR to;
+    u8 padA0[0x80];
+    s16 unk120;
     s32 mapObj;
     s16 spawner;
     u8 pad12A[0x62];
     s16 unk18C;
-} Unk8004CF74;
+    u8 pad18E[4];
+    s16 unk192;
+    s16 progress;
+} SwapCar;
 
 void createSwappedCar();
 
 void swappedCarTask(void) {
     u8 unused[16];
-    Unk8004CF74 *p = (Unk8004CF74 *)gCurTask->vals;
+    SwapCar *p = (SwapCar *)gCurTask->vals;
 
     distanceXZ32(&gPlayerCar->pos, &p->pos);
     p->state = 4;
@@ -225,28 +208,14 @@ void swappedCarTask(void) {
 typedef struct {
     s32 unk0;
     u8 pad4[0xC];
-} Unk801FA450;
+} SwapPoint;
 
-typedef struct {
-    u8 pad0[8];
-    s16 type;
-    u8 padA[6];
-    VECTOR pos;
-    s16 rotX;
-    s16 rotY;
-    u8 pad24[0x5C];
-    VECTOR from;
-    VECTOR to;
-    u8 padA0[0xF4];
-    s16 progress;
-} Unk8004D07C;
-
-extern Unk801FA450 D_801FA450[];
+extern SwapPoint D_801FA450[];
 
 void swappedCarTask(void);
 
 void swapOutTask(void) {
-    Unk8004D07C *p = (Unk8004D07C *)gCurTask->vals;
+    SwapCar *p = (SwapCar *)gCurTask->vals;
     VECTOR unused;
     VECTOR v = { 0, 0, 0x800 };
     u8 id;
@@ -259,7 +228,7 @@ void swapOutTask(void) {
         drawCarShadow(p);
     }
     lerpVec32(&p->to, &p->from, p->progress, &gPlayerCar->pos);
-    gPlayerCar->rotY = stepAngleTowards((s16)gPlayerCar->rotY, p->rotY, gFrameStep << 6);
+    gPlayerCar->rot.vy = stepAngleTowards((s16)(u16)gPlayerCar->rot.vy, p->rotY, gFrameStep << 6);
     p->progress = stepTowards(p->progress, 0x1000, (s16)lerp12(0, 60, p->progress) * gFrameStep);
     if (p->progress == 0x1000) {
         if (id != 0xFF) {
@@ -272,42 +241,17 @@ void swapOutTask(void) {
         gTaskPtrs1[0]->func = gTaskPtrs1[0]->saved;
         resumeBombTimer();
         gPlayerCar->cutscene = 0;
-        transformPoint32((SVECTOR *)&gPlayerCar->rotY, (SVECTOR *)&gZeroVec32, &v, (VECTOR *)&gPlayerCar->velX);
+        transformPoint32((SVECTOR *)&gPlayerCar->rot.vy, (SVECTOR *)&gZeroVec32, &v, (VECTOR *)&gPlayerCar->vel.vx);
         gPlayerCar->speed = 0x800;
         gCurTask->func = swappedCarTask;
     }
 }
 
-typedef struct {
-    u8 pad0[8];
-    s16 type;
-    u8 padA[4];
-    s16 state;
-    VECTOR pos;
-    s16 rotX;
-    s16 rotY;
-    s16 rotZ;
-    u8 pad26[2];
-    u8 size[0x58];
-    VECTOR from;
-    VECTOR to;
-    u8 padA0[0x80];
-    s16 unk120;
-    u8 pad122[2];
-    s32 mapObj;
-    s16 spawner;
-    u8 pad12A[0x62];
-    s16 unk18C;
-    u8 pad18E[4];
-    s16 unk192;
-    s16 progress;
-} Unk8004D9A4;
-
 void swapCars(void);
 void swapOutTask(void);
 
 void swapInTask(void) {
-    Unk8004D9A4 *p = (Unk8004D9A4 *)gCurTask->vals;
+    SwapCar *p = (SwapCar *)gCurTask->vals;
     u8 unused[16];
 
     distanceXZ32(&gPlayerCar->pos, &p->pos);
@@ -317,7 +261,7 @@ void swapInTask(void) {
         drawCarShadow(p);
     }
     lerpVec32(&p->to, &p->from, p->progress, &gPlayerCar->pos);
-    gPlayerCar->rotY = stepAngleTowards((s16)gPlayerCar->rotY, p->rotY, gFrameStep << 6);
+    gPlayerCar->rot.vy = stepAngleTowards((s16)(u16)gPlayerCar->rot.vy, p->rotY, gFrameStep << 6);
     p->progress = stepTowards(p->progress, 0x400, (s16)lerp12(0x50, 8, p->progress << 2) * gFrameStep);
     if (p->progress == 0x400) {
         createFlames(gPlayerCar->pos.vx >> 9, gPlayerCar->pos.vz >> 9, 0, 0);
@@ -349,7 +293,7 @@ void drawSwapText(VECTOR *pos);
 void swapInTask(void);
 
 void swapCarTask(void) {
-    Unk8004D9A4 *p = (Unk8004D9A4 *)gCurTask->vals;
+    SwapCar *p = (SwapCar *)gCurTask->vals;
     s32 d = distanceXZ32(&gPlayerCar->pos, &p->pos);
     VECTOR tmp;
 
@@ -388,7 +332,7 @@ void swapCarTask(void) {
 }
 
 void swapCarAnySideTask(void) {
-    Unk8004D9A4 *p = (Unk8004D9A4 *)gCurTask->vals;
+    SwapCar *p = (SwapCar *)gCurTask->vals;
     s32 d = distanceXZ32(&gPlayerCar->pos, &p->pos);
     s16 ang = -angleXZ32(&gPlayerCar->pos, &p->pos);
     VECTOR tmp;
@@ -445,7 +389,7 @@ s16 h;
 s16 k;
 {
     struct Task *t;
-    Unk8004D9A4 *p;
+    SwapCar *p;
     void (*fn)(void);
 
     if (gLoadedLevel == 3 || gLoadedLevel == 9 || gLoadedLevel == 4 || gLoadedLevel == 10) {
@@ -456,7 +400,7 @@ s16 k;
     t = createPlainTask(fn, 0x1C0);
     if (t != NULL) {
         t->flags |= 0x21;
-        p = (Unk8004D9A4 *)t->vals;
+        p = (SwapCar *)t->vals;
         p->unk18C = 0;
         p->pos.vx = (x << 9) + 0x80;
         p->pos.vz = (z << 9) + 0x100;
@@ -494,12 +438,12 @@ s16 d;
 s16 e;
 {
     struct Task *t;
-    Unk8004CF74 *p;
+    SwapCar *p;
 
     t = createPlainTask(swappedCarTask, 0x1C0);
     if (t != NULL) {
         t->flags |= 0x21;
-        p = (Unk8004CF74 *)t->vals;
+        p = (SwapCar *)t->vals;
         p->unk18C = 0;
         p->pos.vx = (x << 9) + 0x80;
         p->pos.vz = (z << 9) + 0x100;
@@ -651,27 +595,27 @@ typedef struct {
     s32 z0;
     s32 x1;
     s32 z1;
-} Unk8002AD34;
+} MapZone;
 
 typedef struct {
     s32 x;
     s32 z;
-} Unk8004E1E4_Point;
+} SpawnerPoint;
 
 typedef struct {
     u8 pad0[0x8C];
     s32 count;
-    Unk8004E1E4_Point list[1];
-} Unk8004E1E4;
+    SpawnerPoint list[1];
+} Spawners;
 
 typedef struct {
     u8 pad0[4];
     u8 hasSpawner;
     u8 pad5[7];
-} Unk8004E1E4_Cell;
+} SpawnerCell;
 
-extern Unk8002AD34 gMapZones1[];
-extern Unk8002AD34 gMapZones2[];
+extern MapZone gMapZones1[];
+extern MapZone gMapZones2[];
 extern s16 D_800B6414;
 extern s16 gStageClearPlayed;
 extern s16 gMapZone1Count;
@@ -698,7 +642,7 @@ void createExitSign();
 void initSpawners(void) {
     s32 *data = gSpawnerData;
     s32 *start;
-    Unk8004E1E4 *obj = NULL;
+    Spawners *obj = NULL;
     s32 n;
     s32 k;
     s16 i;
@@ -707,12 +651,12 @@ void initSpawners(void) {
     s32 z;
     s32 type;
     s32 idx;
-    Unk8004E1E4_Cell *c;
+    SpawnerCell *c;
 
     D_800B6414 = 0;
     gStageClearPlayed = 0;
     if (gTaskPtrs1[12] != NULL) {
-        obj = (Unk8004E1E4 *)gTaskPtrs1[12]->vals;
+        obj = (Spawners *)gTaskPtrs1[12]->vals;
         obj->count = 0;
     }
     n = *data++;
@@ -746,7 +690,7 @@ void initSpawners(void) {
                 continue;
             }
             idx = ((x >> 12) & 0x3F) + ((z >> 6) & 0x1FC0);
-            c = &((Unk8004E1E4_Cell *)gMapBlocks[idx].block)[((z >> 6) & 0x38)];
+            c = &((SpawnerCell *)gMapBlocks[idx].block)[((z >> 6) & 0x38)];
             c += ((x >> 9) & 7);
             c->hasSpawner = 0xFF;
             gSpawners[gSpawnerCount].obj = idx;

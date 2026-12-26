@@ -21,7 +21,8 @@ typedef struct {
     u32 start;
     u32 end;
     s16 mode;
-} Unk8005231C_Info;
+} MovieSource;
+
 typedef struct {
     u32 *vlcbuf[2];
     u32 *imgbuf[2];
@@ -42,19 +43,19 @@ typedef struct {
     s32 width;
     s32 height;
     s32 mode;
-    Unk8005231C_Info *info;
+    MovieSource *info;
     u8 pad68[4];
     s16 decoding;
     s16 unusedArg;
     s16 frame;
     u16 sectors;
     s16 imgIndex;
-} Unk8005231C;
+} MovieState;
 
 extern void stopMovie(void);
 extern s16 D_800B7050;
 
-s16 startMovieCd(Unk8005231C *movie) {
+s16 startMovieCd(MovieState *movie) {
     s16 fail = -1;
     s16 i = 59;
 
@@ -98,9 +99,9 @@ s16 startMovieCd(Unk8005231C *movie) {
     return -1;
 }
 
-extern s16 startMovieCd(Unk8005231C *movie);
+extern s16 startMovieCd(MovieState *movie);
 
-s16 startMovieStream(void (*outFunc)(), void (*endFunc)(), Unk8005231C *movie) {
+s16 startMovieStream(void (*outFunc)(), void (*endFunc)(), MovieState *movie) {
     movie->ended = 0;
     CdReadCallback(0);
     DecDCTReset(0);
@@ -113,16 +114,16 @@ s16 startMovieStream(void (*outFunc)(), void (*endFunc)(), Unk8005231C *movie) {
 typedef struct {
     u8 pad[0xF0];
     s16 unkF0;
-} Unk80077300;
+} MovieStart;
 
 extern struct {
     u8 pad[0x1C];
-    Unk80077300 *unk1C;
+    MovieStart *unk1C;
 } *D_801F7594;
 
-void initMovieRects(Unk8005231C *movie) {
-    Unk8005231C_Info *info = movie->info;
-    Unk80077300 *p = D_801F7594->unk1C;
+void initMovieRects(MovieState *movie) {
+    MovieSource *info = movie->info;
+    MovieStart *p = D_801F7594->unk1C;
 
     movie->streamMode = info->mode;
     movie->vlcIndex = p->unkF0;
@@ -154,11 +155,11 @@ void initMovieRects(Unk8005231C *movie) {
 typedef struct {
     s16 x, y;
     s32 pad;
-} Unk8005286C_Entry;
+} VlcBuffer;
 
 typedef struct {
     u8 pad0[0x18];
-    Unk8005286C_Entry rect[2];
+    VlcBuffer rect[2];
     s16 sliceX;
     s16 sliceY;
     u8 pad2C[8];
@@ -166,17 +167,17 @@ typedef struct {
     s32 frameDone;
     u8 pad3C[0x10];
     s32 ended;
-} Unk8005286C;
+} MovieSlice;
 
 extern struct {
     u8 pad[0x1C];
-    Unk8005286C *unk1C;
+    MovieSlice *unk1C;
 } *gMovieTask;
 
 extern void LoadImage(RECT *rect, u32 *p);
 
 void movieSliceDone(void) {
-    Unk8005231C *movie = (Unk8005231C *)gMovieTask->unk1C;
+    MovieState *movie = (MovieState *)gMovieTask->unk1C;
     int rem;
 
     LoadImage(&movie->slice, movie->imgbuf[movie->imgIndex]);
@@ -214,7 +215,7 @@ typedef struct {
 
 extern s16 gMovieDone;
 
-u32 *nextMovieFrame(Unk8005231C *dec) {
+u32 *nextMovieFrame(MovieState *dec) {
     RECT rect;
     u32 *addr;
     StHEADER *sector;
@@ -252,24 +253,18 @@ u32 *nextMovieFrame(Unk8005231C *dec) {
     return addr;
 }
 
-typedef struct {
-    u32 *vlcbuf[2];
-    u8 pad8[0x28];
-    s32 vlcid;
-} Unk800527E8;
+u32 *nextMovieFrame(MovieState *dec);
 
-u32 *nextMovieFrame(Unk8005231C *dec);
-
-s32 decodeMovieFrame(Unk800527E8 *dec) {
+s32 decodeMovieFrame(MovieState *dec) {
     u32 *frame;
     s32 tries;
 
     for (tries = 100; tries != 0;) {
-        frame = nextMovieFrame((Unk8005231C *)dec);
+        frame = nextMovieFrame(dec);
         tries--;
         if (frame != NULL) {
-            dec->vlcid ^= 1;
-            DecDCTvlc(frame, dec->vlcbuf[dec->vlcid]);
+            dec->vlcIndex ^= 1;
+            DecDCTvlc(frame, dec->vlcbuf[dec->vlcIndex]);
             StFreeRing(frame);
             return 0;
         }
@@ -278,7 +273,7 @@ s32 decodeMovieFrame(Unk800527E8 *dec) {
 }
 
 void waitMovieFrame(void) {
-    Unk8005286C *p = gMovieTask->unk1C;
+    MovieSlice *p = gMovieTask->unk1C;
     volatile s32 timeout = 60000;
 
     while (p->frameDone == 0) {
@@ -297,7 +292,7 @@ s32 movieEnded(void) {
     return 0;
 }
 
-#define MOVIE_WAIT 0 /* debug: wait for the decoder after setting unk60 */
+#define MOVIE_WAIT 0 /* debug: wait for the decoder after setting ended */
 
 typedef struct {
     u8 loc[4];
@@ -312,28 +307,28 @@ extern s16 D_800B7128;
 extern s16 gMoviePlaying;
 extern s16 gMovieFramesLeft;
 extern RECT D_800B67E8;
-extern Unk8005231C_Info D_800A1DEC[];
+extern MovieSource D_800A1DEC[];
 extern u32 *sumWords(u32 *a, s32 b);
 extern struct Task *createTask(void (*fn)(), s16 flags, s16 size);
-extern s32 decodeMovieFrame(Unk800527E8 *dec);
+extern s32 decodeMovieFrame(MovieState *dec);
 void stopMovie(void);
 void movieTask(void);
 
 void playMovie(s16 id, u32 *image) {
     RECT rect = D_800B67E8;
     u8 unused[0x20];
-    Unk8005231C *movie;
+    MovieState *movie;
     s16 i;
 
     D_800B7050 = 0;
-    movie = (Unk8005231C *)createTask(movieTask, 1, 0x84);
+    movie = (MovieState *)createTask(movieTask, 1, 0x84);
     if (movie == NULL) {
         return;
     }
     VSync(0);
     VSync(0);
     gMovieTask = (void *)movie;
-    movie = (Unk8005231C *)((struct Task *)movie)->vals;
+    movie = (MovieState *)((struct Task *)movie)->vals;
     gMovieFramesLeft = 0;
     if (image != NULL) {
         gMovieImage = image;
@@ -375,7 +370,7 @@ void playMovie(s16 id, u32 *image) {
     }
     movie->frame = 0;
     movie->sectors = 0;
-    if (decodeMovieFrame((Unk800527E8 *)movie) == -1) {
+    if (decodeMovieFrame(movie) == -1) {
         gMoviePlaying = 0;
         D_800B7050 = -1;
         stopMovie();
@@ -399,13 +394,13 @@ void stopMovie(void) {
 
 extern s16 gMovieFramesLeft;
 extern RECT D_800B67E8;
-extern s32 decodeMovieFrame(Unk800527E8 *dec);
+extern s32 decodeMovieFrame(MovieState *dec);
 extern void waitMovieFrame(void);
 
 extern s16 gMoviePlaying;
 
 void movieTask(void) {
-    Unk8005231C *movie = (Unk8005231C *)gCurTask->vals;
+    MovieState *movie = (MovieState *)gCurTask->vals;
     RECT rect = D_800B67E8;
     u8 param[8];
     s16 ok;
@@ -419,7 +414,7 @@ void movieTask(void) {
         if (movie->ended == 0 && ok) {
             DecDCTin(movie->vlcbuf[movie->vlcIndex], movie->mode);
             DecDCTout(movie->imgbuf[movie->imgIndex], ((movie->slice.w - 1) / 16 + 1) * (((movie->slice.h - 1) / 16 + 1) << 8) >> 1);
-            if (decodeMovieFrame((Unk800527E8 *)movie) == -1) {
+            if (decodeMovieFrame(movie) == -1) {
                 stopMovie();
                 resetCdDrive();
             } else {

@@ -9,11 +9,11 @@
 #include "dh2/vec.h"
 #include "dh2/game_types.h"
 
-extern void createPlume(Unk80048064 *p);
+extern void createPlume(WeaponTarget *p);
 s32 loadCardFile(char *name, u8 *dst, s16 slot);
 void createBullet(SVECTOR *pos, SVECTOR *vel, struct Task *owner, s32 arg3, s16 arg4, s16 arg5, struct Task *arg6);
 void createExplosiveShot(SVECTOR *pos, SVECTOR *rot, struct Task *owner, s32 a3, s16 a4);
-void createShotgunBlast(Unk8002A35C *pos);
+void createShotgunBlast(Point3 *pos);
 s32 isFirePressed(void);
 
 #endif /* DH2_GAME_5E250_H */

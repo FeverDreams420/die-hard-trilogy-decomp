@@ -10,8 +10,8 @@
 void initAnims(void);
 void setAnimLook(void *anim, s16 arg);
 void setLookByIndex(void *anim, s16 arg);
-void setRandomLook(Unk80035384 *obj);
-void initAnim(Unk80035384 *obj);
+void setRandomLook(CharAnim *obj);
+void initAnim(CharAnim *obj);
 int randomAnimTime(int i);
 void setAnim();
 void changeAnim(Anim *anim, u16 id, s16 time, s16 arg3, s16 blend);

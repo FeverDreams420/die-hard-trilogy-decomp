@@ -54,8 +54,8 @@ extern s16 gMinVertexDist;
         }                               \
     }
 
-void shadeFlatMesh(Unk8005D608 *m) {
-    Unk80020030_Prim *p;
+void shadeFlatMesh(FlatModel *m) {
+    FlatPrim *p;
     s16 n;
 
     if (m != NULL) {
@@ -80,29 +80,29 @@ typedef struct {
     s16 dispBuffer;
     s16 drawEnv;
     s16 pad4[6];
-} Unk800B61FC;
+} DrawStep;
 
 typedef struct {
     s16 w;
     s16 h;
     u8 pad4[0x6C];
-} Unk801F9888;
+} MenuDrawEnv;
 
 typedef struct {
     u8 r;
     u8 g;
     u8 b;
     u8 pad;
-} Unk800B74E8;
+} GradientStep;
 
-extern Unk800B74E8 gGradient[];
-extern Unk801F9888 D_801F9888[];
+extern GradientStep gGradient[];
+extern MenuDrawEnv D_801F9888[];
 extern volatile s16 gDrawStep;
 extern s16 gProjDist;
 extern s16 gCrosshairSemi;
 
 void drawFlatMeshGradient(prim, x, y, pos, scale, c0, c1, otz)
-    Unk80020030_Prim *prim;
+    FlatPrim *prim;
     s16 x;
     s16 y;
     SVECTOR *pos;
@@ -122,7 +122,7 @@ void drawFlatMeshGradient(prim, x, y, pos, scale, c0, c1, otz)
     s16 h;
     s32 n;
 
-    if ((u8 *)gNextPrim - gPrimStart < 0xD804 - ((Unk8005D608 *)prim)->count * 36) {
+    if ((u8 *)gNextPrim - gPrimStart < 0xD804 - ((FlatModel *)prim)->count * 36) {
         i = 3;
         do {
             t = i * 0x555;
@@ -130,16 +130,16 @@ void drawFlatMeshGradient(prim, x, y, pos, scale, c0, c1, otz)
             gGradient[i].g = lerp12(c0[1], c1[1], t);
             gGradient[i].b = lerp12(c0[2], c1[2], t);
         } while (i--);
-        if (((Unk800B61FC *)gDrawSteps)[k].dispBuffer == -1) {
+        if (((DrawStep *)gDrawSteps)[k].dispBuffer == -1) {
             k = 0;
         }
-        w = D_801F9888[((Unk800B61FC *)gDrawSteps)[k].drawEnv].w;
-        h = D_801F9888[((Unk800B61FC *)gDrawSteps)[k].drawEnv].h;
+        w = D_801F9888[((DrawStep *)gDrawSteps)[k].drawEnv].w;
+        h = D_801F9888[((DrawStep *)gDrawSteps)[k].drawEnv].h;
         sv.vx = sv.vy = sv.vz = scale;
         gTempVec.vx = x - (w >> 1);
         gTempVec.vy = y - (h >> 1);
         gTempVec.vz = gProjDist;
-        prim = ((Unk8005D608 *)prim)->prims;
+        prim = ((FlatModel *)prim)->prims;
         PushMatrix();
         TransMatrix(&gTempMatrix, &gTempVec);
         SetTransMatrix(&gTempMatrix);
@@ -207,18 +207,18 @@ void drawFlatMeshGradient(prim, x, y, pos, scale, c0, c1, otz)
     }
 }
 
-void drawFlatMeshAt(Unk80020030_Prim *p, s16 x, s16 y, s16 z, SVECTOR *rot, u8 *col) {
+void drawFlatMeshAt(FlatPrim *p, s16 x, s16 y, s16 z, SVECTOR *rot, u8 *col) {
     VECTOR scale;
     POLY_F3 *f3;
     POLY_F4 *f4;
     DR_MODE *mode;
 
-    if ((u8 *)gNextPrim - gPrimStart < 0xD804 - ((Unk8005D608 *)p)->count * 24) {
+    if ((u8 *)gNextPrim - gPrimStart < 0xD804 - ((FlatModel *)p)->count * 24) {
         gTempVec.vx = x - 0xA0;
         gTempVec.vy = y - 0x8F;
         gTempVec.vz = z;
         TransMatrix(&gTempMatrix, &gTempVec);
-        p = ((Unk8005D608 *)p)->prims;
+        p = ((FlatModel *)p)->prims;
         SetTransMatrix(&gTempMatrix);
         rotMatrixYZX(rot, &gTempMatrix);
         scaleViewMatrix(&gTempMatrix);

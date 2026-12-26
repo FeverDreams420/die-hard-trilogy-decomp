@@ -8,7 +8,7 @@
 #include "psyq/libgte.h"
 
 void resetLevel(void);
-void getModelBox(Unk80031C00 *o);
+void getModelBox(Actor *o);
 void turnQuadUpright(SVECTOR **v);
 void dimFace(s32 *p);
 s16 stepBack(s32 v, s16 dir, s32 step);

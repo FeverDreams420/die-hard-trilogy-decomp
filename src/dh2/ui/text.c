@@ -68,10 +68,10 @@ void updateLogoCamera(void) {
 
 typedef struct {
     s16 x, y, w, h;
-} Unk80075900_Rect;
+} ScreenRect;
 
 void setDrawAreaRows(s32 top, s32 bottom) {
-    Unk80075900_Rect r;
+    ScreenRect r;
     DR_AREA *area = gNextPrim;
 
     r.w = 320;
@@ -98,9 +98,9 @@ typedef struct {
     u8 u5, v5;
     u16 tpage3;
     u8 unk28[0x14];
-} Unk800BD768;
+} TitleTexture;
 
-extern Unk800BD768 gTitleTextures[8];
+extern TitleTexture gTitleTextures[8];
 extern u16 gTitleClutRows[];
 
 typedef struct {
@@ -111,20 +111,20 @@ typedef struct {
     s16 z;
     s16 delay;
     s16 fade;
-} Unk8007597C;
+} Logo;
 
 typedef struct {
     s16 x;
     s16 y;
     s16 val;
-} Unk8007597C_Arg;
+} LogoLetter;
 
 void drawFadeTile(s32 level);
-s32 drawBlackMesh(u8 *data, Unk8007597C_Arg *arg);
+s32 drawBlackMesh(u8 *data, LogoLetter *arg);
 
 void logoFlyTask(void) {
-    Unk8007597C *d = (Unk8007597C *)gCurTask->vals;
-    Unk8007597C_Arg arg;
+    Logo *d = (Logo *)gCurTask->vals;
+    LogoLetter arg;
 
     arg.x = 0x302;
     arg.y = 0x4C4;
@@ -149,11 +149,11 @@ extern SVECTOR D_800B67BC;
 extern CVECTOR D_800B67C4;
 
 void logoFadeTask(void) {
-    Unk8007597C *d = (Unk8007597C *)gCurTask->vals;
+    Logo *d = (Logo *)gCurTask->vals;
     SVECTOR a = D_800B67A4;
     SVECTOR v = D_800B67AC;
     SVECTOR base = D_800B67B4;
-    Unk8007597C_Arg arg;
+    LogoLetter arg;
     SVECTOR unused;
     SVECTOR e = D_800B67BC;
 
@@ -178,11 +178,11 @@ void logoFadeTask(void) {
 }
 
 void logoTask(void) {
-    Unk8007597C *d = (Unk8007597C *)gCurTask->vals;
+    Logo *d = (Logo *)gCurTask->vals;
     SVECTOR a = D_800B67A4;
     SVECTOR v = D_800B67AC;
     SVECTOR base = D_800B67B4;
-    Unk8007597C_Arg arg;
+    LogoLetter arg;
     SVECTOR unused;
     SVECTOR e = D_800B67BC;
     CVECTOR col = D_800B67C4;
@@ -227,18 +227,10 @@ void logoTask(void) {
     }
 }
 
-typedef struct {
-    u8 pad0[0xA];
-    s16 progress;
-    s16 z;
-    s16 delay;
-    s16 fade;
-} Unk80075E28;
-
 extern void logoTask(void);
 
 void logoInitTask(void) {
-    Unk80075E28 *p = (Unk80075E28 *)gCurTask->vals;
+    Logo *p = (Logo *)gCurTask->vals;
     SVECTOR pos = {100, 0, 0};
 
     p->z = 0x7210;
@@ -286,7 +278,7 @@ void initTitleTextures(void) {
 
 extern s32 D_800B73B0;
 
-s16 initLetterMesh(Unk8007608C *m, s32 center) {
+s16 initLetterMesh(LogoMesh *m, s32 center) {
     s16 minx = 0x4000;
     s16 minz = 0x4000;
     s16 maxx = -0x4000;
@@ -294,7 +286,7 @@ s16 initLetterMesh(Unk8007608C *m, s32 center) {
     s16 maxy = -0x4000;
     s16 miny = 0x4000;
     s32 n = m->nfaces;
-    Unk8007608C_Face *f = m->faces;
+    LogoMeshFace *f = m->faces;
     SVECTOR *verts;
     SVECTOR *v;
     s16 width;
@@ -389,8 +381,8 @@ s16 drawText(x, y, text, sx, sy, top, bottom)
     VECTOR scale;
     SVECTOR rot;
     s32 xy;
-    Unk8007608C *mesh;
-    Unk8007608C_Face *f;
+    LogoMesh *mesh;
+    LogoMeshFace *f;
     PackedG3 *g3;
     PackedG4 *p;
     POLY_FT3 *ft;
@@ -615,23 +607,23 @@ typedef struct {
     SVECTOR *v[4];
     u16 unused;
     u16 tri;
-} Unk800770DC_Face;
+} BlackFace;
 
 typedef struct {
     u8 pad[0xC];
     u16 count;
     u8 padE[6];
-    Unk800770DC_Face face[1];
-} Unk800770DC_Model;
+    BlackFace face[1];
+} BlackModel;
 
 extern VECTOR D_80088AB8;
 
-s32 drawBlackMesh(u8 *data, Unk8007597C_Arg *arg) {
-    Unk800770DC_Model *m = (Unk800770DC_Model *)data;
+s32 drawBlackMesh(u8 *data, LogoLetter *arg) {
+    BlackModel *m = (BlackModel *)data;
     SVECTOR unused;
     SVECTOR rot = gTextRot;
     VECTOR scale = D_80088AB8;
-    Unk800770DC_Face *f;
+    BlackFace *f;
     s16 n;
 
     if (m == NULL) {
@@ -677,7 +669,7 @@ s32 drawBlackMesh(u8 *data, Unk8007597C_Arg *arg) {
     PopMatrix();
 }
 
-s32 distanceXZ(Unk8002A35C *a, Unk8002A35C *b) {
+s32 distanceXZ(Point3 *a, Point3 *b) {
     s32 dx = a->x - b->x;
     s32 dz = a->z - b->z;
 
@@ -691,7 +683,9 @@ s32 distanceXZ(Unk8002A35C *a, Unk8002A35C *b) {
 }
 
 typedef struct {
-    s16 x, y, z;
+    s16 x;
+    s16 y;
+    s16 z;
     u8 pad6[0x22];
     s16 angles[16];
     s16 angle[16];
@@ -709,17 +703,12 @@ typedef struct {
     s16 height;
     s16 unk134;
     s16 screenDist;
-} Unk80077BB0;
+} Swirl;
 
-typedef struct {
-    u8 pad0[0x132];
-    s16 height;
-} Unk80077424;
-
-s32 placeSwirlPuff(SVECTOR *pos, Unk80077BB0 *d, s16 h) {
-    s16 dist = distanceXZ((Unk8002A35C *)pos, (Unk8002A35C *)d);
+s32 placeSwirlPuff(SVECTOR *pos, Swirl *d, s16 h) {
+    s16 dist = distanceXZ((Point3 *)pos, (Point3 *)d);
     s16 t = gSinTable[(dist * 6 + 0x400) & 0xFFF];
-    Unk80077424 *vals = (Unk80077424 *)gCurTask->vals;
+    Swirl *vals = (Swirl *)gCurTask->vals;
 
     if (dist > 200) {
         return -1;
@@ -765,7 +754,7 @@ void drawFadeTile(s32 level) {
 extern struct Task *createTaskAfterCurrent(void (*func)(void), s16 flags);
 extern void swirlTask(void);
 
-extern s32 placeSwirlPuff(SVECTOR *pos, Unk80077BB0 *d, s16 phase);
+extern s32 placeSwirlPuff(SVECTOR *pos, Swirl *d, s16 phase);
 extern u32 gTitleTex7Uv0;
 extern u32 gTitleTex7Uv5;
 extern u16 D_800BD914;
@@ -777,7 +766,7 @@ extern u16 gTitleTex4Uv3;
 int abs(int);
 
 void swirlTask(void) {
-    Unk80077BB0 *d = (Unk80077BB0 *)gCurTask->vals;
+    Swirl *d = (Swirl *)gCurTask->vals;
     VECTOR unused;
     SVECTOR unused2;
     s16 sxy[2];
@@ -908,11 +897,11 @@ void swirlTask(void) {
 
 void createSwirl(SVECTOR *pos) {
     struct Task *t = createTaskAfterCurrent(swirlTask, 5);
-    Unk80077BB0 *d;
+    Swirl *d;
     s16 i;
 
     if (t != NULL) {
-        d = (Unk80077BB0 *)t->vals;
+        d = (Swirl *)t->vals;
         d->x = pos->vx;
         d->y = pos->vy;
         d->z = pos->vz;

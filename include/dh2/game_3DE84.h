@@ -9,7 +9,7 @@
 
 void getFaceCenter();
 void projectPoint(SVECTOR *pos, s16 *sxy);
-Unk8002B728_Face *findFloorFace(SVECTOR *);
+CollisionFace *findFloorFace(SVECTOR *);
 void startPlayTask(void);
 s16 isAnyPressed(void);
 

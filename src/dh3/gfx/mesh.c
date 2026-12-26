@@ -15,7 +15,7 @@ extern s32 **gFarBlocks;
 INCLUDE_RODATA("asm/dh3/nonmatchings/gfx/mesh", D_80086C78);
 
 void resetLevel(void) {
-    Unk800B6614 *p = gSaveData;
+    SaveData *p = gSaveData;
 
     if (p->attractMode != 0) {
         gStage = 0;
@@ -30,16 +30,16 @@ typedef struct {
     u16 tex;
     u16 flags;
     u8 pad14[8];
-} Unk8003A1C8_Face;
+} UprightFaceInit;
 
 void turnQuadUpright(SVECTOR **v);
 
 void initUprightQuads(s32 *p) {
-    Unk8003A1C8_Face *f;
+    UprightFaceInit *f;
     u16 d;
 
     p += 2;
-    f = (Unk8003A1C8_Face *)p;
+    f = (UprightFaceInit *)p;
     do {
         if ((f->flags & 0x7F) == 12 || (f->flags & 0x7F) == 13) {
             turnQuadUpright(f->v);
@@ -77,20 +77,20 @@ typedef struct {
     s32 v[4];
     u16 tex;
     u16 flags;
-} Unk8003A440_SrcFace;
+} MeshSrcFace;
 
 typedef struct {
     SVECTOR *verts;
     s16 nvert;
     s16 nface;
-    Unk8003A440_Face faces[1];
-} Unk8003A440_Model;
+    MeshFace faces[1];
+} MeshModel;
 
 extern s32 D_800922B8[];
 
-s32 *convertModel(s32 *src, Unk8003A440_Face *f, s32 tex) {
-    Unk8003A440_Model *dst = (Unk8003A440_Model *)f;
-    Unk8003A440_SrcFace *sf;
+s32 *convertModel(s32 *src, MeshFace *f, s32 tex) {
+    MeshModel *dst = (MeshModel *)f;
+    MeshSrcFace *sf;
     s32 n;
     s32 nv;
     s32 i;
@@ -103,7 +103,7 @@ s32 *convertModel(s32 *src, Unk8003A440_Face *f, s32 tex) {
     n = src[3];
     nv = src[4];
     src += 5;
-    sf = (Unk8003A440_SrcFace *)src;
+    sf = (MeshSrcFace *)src;
     verts = (SVECTOR *)&f[n + 1];
     dst->verts = verts;
     dst->nvert = nv;
@@ -200,15 +200,15 @@ typedef struct {
     s32 v[4];
     u16 tex;
     u16 clut;
-} Unk8003A7D8_Face;
+} FarFaceInit;
 
 extern u16 gMapWidth;
 extern u16 gMapDepth;
 
 void initFarBlocks(s32 *p) {
     s16 min = 0x4000;
-    Unk8003A7D8_Face *f;
-    Unk8003A7D8_Face *base;
+    FarFaceInit *f;
+    FarFaceInit *base;
     s32 faces = p[3];
     s32 verts = p[4];
     SVECTOR *v;
@@ -219,7 +219,7 @@ void initFarBlocks(s32 *p) {
     u16 c;
 
     p += 5;
-    base = (Unk8003A7D8_Face *)p;
+    base = (FarFaceInit *)p;
     v = (SVECTOR *)(base + faces);
     gFarBlocks = (s32 **)(v + verts);
     for (i = 0, f = base; i < faces; i++, f++) {
@@ -280,19 +280,19 @@ void initFarBlocks(s32 *p) {
 
 typedef struct {
     s16 v[6];
-} Unk80086C78;
+} UprightAxes;
 
 typedef struct {
     SVECTOR *p0;
     SVECTOR *p1;
     u8 pad8[8];
     s16 unk10;
-} Unk8003ABF0_Obj;
+} UprightFaceObj;
 
-extern Unk80086C78 D_80086C78;
+extern UprightAxes D_80086C78;
 
-void initUprightFace(Unk8003ABF0_Obj *o) {
-    Unk80086C78 t = D_80086C78;
+void initUprightFace(UprightFaceObj *o) {
+    UprightAxes t = D_80086C78;
     s32 q;
 
     turnQuadUpright((SVECTOR **)o);
@@ -303,8 +303,8 @@ void initUprightFace(Unk8003ABF0_Obj *o) {
     o->unk10 = (q < 0 ? -q : q) % 6 * 5 + 224;
 }
 
-void initUprightFace2(Unk8003ABF0_Obj *o) {
-    Unk80086C78 t = D_80086C78;
+void initUprightFace2(UprightFaceObj *o) {
+    UprightAxes t = D_80086C78;
     s32 q;
 
     turnQuadUpright((SVECTOR **)o);
@@ -323,25 +323,25 @@ typedef struct {
     s32 v[4];
     u16 tex;
     u16 clut;
-} Unk8003AD48_Face;
+} InitFace;
 
 typedef struct {
     s32 faces;
     u8 hasSpawner;
     u8 pad5[7];
-} Unk8003AD48_Cell;
+} InitCell;
 
 typedef struct {
-    Unk8003AD48_Cell cells[64];
+    InitCell cells[64];
     u8 pad300[0xA00];
-} Unk8003AD48_Block;
+} InitBlock;
 
 typedef struct {
     s32 block;
     u8 pad4[2];
     u8 id;
     u8 used;
-} Unk8003AD48_Map;
+} InitMapBlock;
 
 typedef struct {
     s16 unk0;
@@ -354,13 +354,13 @@ typedef struct {
     s16 padE;
     s32 numFaces;
     s32 numVerts;
-    Unk8003AD48_Block *blocks;
-    Unk8003AD48_Face *faces;
+    InitBlock *blocks;
+    InitFace *faces;
     s32 unk20;
     SVECTOR *verts;
-} Unk800B8518;
+} MapInfo;
 
-extern Unk800B8518 gMap;
+extern MapInfo gMap;
 
 void initMap(s32 *p) {
     s16 w;
@@ -375,23 +375,23 @@ void initMap(s32 *p) {
     s32 k;
     s16 n;
     s16 rows;
-    Unk8003AD48_Cell *cell;
-    Unk8003AD48_Face *f;
+    InitCell *cell;
+    InitFace *f;
     SVECTOR *verts;
 
     w = p[1];
     gMap.w = w;
     h = p[2];
     gMap.h = h;
-    row = sizeof(Unk8003AD48_Block) * gMap.h;
+    row = sizeof(InitBlock) * gMap.h;
     size = gMap.w * row;
     gMap.numFaces = p[3];
     gMap.numVerts = p[4];
     gMap.unk0 = 1;
     p += 5;
-    gMap.faces = (Unk8003AD48_Face *)p;
-    p = (s32 *)((Unk8003AD48_Face *)p + gMap.numFaces);
-    gMap.blocks = (Unk8003AD48_Block *)p;
+    gMap.faces = (InitFace *)p;
+    p = (s32 *)((InitFace *)p + gMap.numFaces);
+    gMap.blocks = (InitBlock *)p;
     gMap.halfH = gMap.h >> 1;
     gMap.halfW = gMap.w >> 1;
     gMap.sizeX = w << 9;
@@ -453,21 +453,21 @@ void initMap(s32 *p) {
         }
         f->clut = ((7 - n) << 8) | (c & 0xFF);
     }
-    gMapBlocks = (Unk800B62C4 *)((u8 *)(gMap.numVerts + gMap.verts) + 4);
+    gMapBlocks = (MapBlockInfo *)((u8 *)(gMap.numVerts + gMap.verts) + 4);
     rows = (gMap.numVerts + gMap.verts)->vy;
     m = 0x7F;
     do {
         j = 0x3F;
         do {
             if (m < rows) {
-                idx = ((Unk8003AD48_Map *)gMapBlocks)[(j & 0x3F) + ((m & 0x7F) << 6)].block;
-                ((Unk8003AD48_Map *)gMapBlocks)[(j & 0x3F) + ((m & 0x7F) << 6)].id = idx;
-                ((Unk8003AD48_Map *)gMapBlocks)[(j & 0x3F) + ((m & 0x7F) << 6)].block = (s32)&gMap.blocks[idx];
-                ((Unk8003AD48_Map *)gMapBlocks)[(j & 0x3F) + ((m & 0x7F) << 6)].used = 0xFF;
+                idx = ((InitMapBlock *)gMapBlocks)[(j & 0x3F) + ((m & 0x7F) << 6)].block;
+                ((InitMapBlock *)gMapBlocks)[(j & 0x3F) + ((m & 0x7F) << 6)].id = idx;
+                ((InitMapBlock *)gMapBlocks)[(j & 0x3F) + ((m & 0x7F) << 6)].block = (s32)&gMap.blocks[idx];
+                ((InitMapBlock *)gMapBlocks)[(j & 0x3F) + ((m & 0x7F) << 6)].used = 0xFF;
             } else {
-                ((Unk8003AD48_Map *)gMapBlocks)[(j & 0x3F) + ((m & 0x7F) << 6)].id = 0;
-                ((Unk8003AD48_Map *)gMapBlocks)[(j & 0x3F) + ((m & 0x7F) << 6)].block = 0;
-                ((Unk8003AD48_Map *)gMapBlocks)[(j & 0x3F) + ((m & 0x7F) << 6)].used = 0;
+                ((InitMapBlock *)gMapBlocks)[(j & 0x3F) + ((m & 0x7F) << 6)].id = 0;
+                ((InitMapBlock *)gMapBlocks)[(j & 0x3F) + ((m & 0x7F) << 6)].block = 0;
+                ((InitMapBlock *)gMapBlocks)[(j & 0x3F) + ((m & 0x7F) << 6)].used = 0;
             }
         } while (j--);
     } while (m--);

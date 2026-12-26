@@ -2,7 +2,7 @@
 #include "psyq/libgte.h"
 #include "dh2/dh2.h"
 #include "dh2/map.h"
-#include "dh2/unk_801F7548.h"
+#include "dh2/player.h"
 #include "dh2/vec.h"
 #include "dh2/game_types.h"
 #include "dh2/game.h"
@@ -28,13 +28,13 @@ void resetLevel(void) {
 typedef struct {
     SVECTOR *verts;
     s16 count;
-} Unk80031C00_Model;
+} BoxModel;
 
-void getModelBox(Unk80031C00 *o) {
+void getModelBox(Actor *o) {
     s16 top = -0x4000;
     s16 bottom = 0x4000;
     SVECTOR *box = &o->box;
-    Unk80031C00_Model *m;
+    BoxModel *m;
     SVECTOR *v;
     s32 n;
 
@@ -44,7 +44,7 @@ void getModelBox(Unk80031C00 *o) {
         box->vz = 0;
         return;
     }
-    m = (Unk80031C00_Model *)gModels[o->model];
+    m = (BoxModel *)gModels[o->model];
     box->vx = 0;
     box->vy = 0;
     box->vz = 0;
@@ -77,28 +77,28 @@ void getModelBox(Unk80031C00 *o) {
 }
 
 typedef struct {
-    Unk8002A35C *v[4];
+    Point3 *v[4];
     u16 tex;
     u16 flags;
-} Unk80031DA8_Face;
+} VertAngleFace;
 
 typedef struct {
     s16 x;
     s16 y;
     s16 z;
     s16 dist;
-} Unk80031DA8_Vert;
+} VertAngle;
 
-void setVertexAngles(Unk80031DA8_Face *f) {
+void setVertexAngles(VertAngleFace *f) {
     SVECTOR c;
 
-    f = (Unk80031DA8_Face *)((u8 *)f + 8);
+    f = (VertAngleFace *)((u8 *)f + 8);
     do {
-        ((Unk80031DA8_Vert *)f->v[0])->dist = angleXZ(f->v[0], &gZeroVec);
-        ((Unk80031DA8_Vert *)f->v[1])->dist = angleXZ(f->v[1], &gZeroVec);
-        ((Unk80031DA8_Vert *)f->v[2])->dist = angleXZ(f->v[2], &gZeroVec);
-        if (f->v[3] != (Unk8002A35C *)-1) {
-            ((Unk80031DA8_Vert *)f->v[3])->dist = angleXZ(f->v[3], &gZeroVec);
+        ((VertAngle *)f->v[0])->dist = angleXZ(f->v[0], &gZeroVec);
+        ((VertAngle *)f->v[1])->dist = angleXZ(f->v[1], &gZeroVec);
+        ((VertAngle *)f->v[2])->dist = angleXZ(f->v[2], &gZeroVec);
+        if (f->v[3] != (Point3 *)-1) {
+            ((VertAngle *)f->v[3])->dist = angleXZ(f->v[3], &gZeroVec);
             c.vx = (f->v[0]->x + f->v[1]->x + f->v[2]->x + f->v[3]->x) >> 2;
             c.vz = (f->v[0]->z + f->v[1]->z + f->v[2]->z + f->v[3]->z) >> 2;
         } else {
@@ -551,12 +551,12 @@ void getFaceCell(SVECTOR **v, SVECTOR *out) {
     out->vz = (out->vz + oz + 0x100) >> 9;
 }
 
-s32 isCellShared(s32 key, Unk800BD644 *skip) {
-    Unk800BD644 *p = gMapCells;
+s32 isCellShared(s32 key, FaceCell *skip) {
+    FaceCell *p = gMapCells;
     s16 n = gMapWidth * gMapDepth;
 
     while (n--) {
-        if (skip != p && key == p->unk0) {
+        if (skip != p && key == p->faces) {
             return -1;
         }
         p++;
@@ -569,32 +569,27 @@ void func_80032D94(void) {
 }
 
 typedef struct {
-    u8 pad0[6];
+    s16 unk0;
+    s16 unk2;
+    s16 unk4;
     s16 unk6;
-} Unk80032DA0_Sub;
+} BoxVert;
 
 typedef struct {
     u8 pad0[4];
-    Unk80032DA0_Sub *unk4;
+    BoxVert *unk4;
     u8 pad8[4];
-    Unk80032DA0_Sub *unkC;
-} Unk80032DA0;
+    BoxVert *unkC;
+} BoxFace;
 
-void turnBoxFace(Unk80032DA0 *obj) {
+void turnBoxFace(BoxFace *obj) {
     if (obj->unk4->unk6 != 0x80 || obj->unkC->unk6 != 0x80) {
         rotateQuadVerts(1, (s32 *)obj);
     }
 }
 
-typedef struct {
-    s16 unk0;
-    s16 unk2;
-    s16 unk4;
-    s16 unk6;
-} Unk80032DF4;
-
 void dimVertex(s32 a) {
-    Unk80032DF4 *p = (Unk80032DF4 *)a;
+    BoxVert *p = (BoxVert *)a;
 
     if (a != -1 && p->unk6 == p->unk2) {
         s16 r = randRange(0x20);

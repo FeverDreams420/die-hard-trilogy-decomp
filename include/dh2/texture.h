@@ -23,8 +23,8 @@ typedef struct {
     u8 cx;
     u8 cy;
     u16 cluts[8];
-} Unk8015EB78;
+} TexInfo;
 
-extern Unk8015EB78 gTexInfo[];
+extern TexInfo gTexInfo[];
 
 #endif /* DH2_TEXTURE_H */

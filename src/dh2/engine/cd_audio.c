@@ -33,10 +33,10 @@ typedef struct {
     s16 started;
     u8 pad2[0xA];
     s16 time;
-} Unk8003D8D4;
+} SoundLoader;
 
 void loadSoundsTask(void) {
-    Unk8003D8D4 *p = (Unk8003D8D4 *)gCurTask->vals;
+    SoundLoader *p = (SoundLoader *)gCurTask->vals;
 
     gDebugStep = 1;
     if (p->started == 0) {
@@ -88,10 +88,10 @@ typedef struct {
     s16 started;
     u8 pad2[0xA];
     s16 time;
-} Unk8003DAC4;
+} LevelLoader;
 
 void loadLevelTask(void) {
-    Unk8003DAC4 *p = (Unk8003DAC4 *)gCurTask->vals;
+    LevelLoader *p = (LevelLoader *)gCurTask->vals;
 
     gLoadProgress = 0;
     gMapReady = 0;

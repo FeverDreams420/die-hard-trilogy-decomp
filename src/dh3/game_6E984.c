@@ -37,20 +37,20 @@ typedef struct {
     SVECTOR *v[4];
     u16 tex;
     u16 flags;
-} Unk8006E9EC_Face;
+} ShatterCellFace;
 
 typedef struct {
-    Unk8006E9EC_Face *faces;
+    ShatterCellFace *faces;
     s32 unk4;
     s32 unk8;
-} Unk8006E9EC_Cell;
+} ShatterCell;
 
-extern Unk800B62C4 *gCurMapBlock;
+extern MapBlockInfo *gCurMapBlock;
 void createShards(VECTOR *a, VECTOR *b, VECTOR *c, VECTOR *d, s32 col, SVECTOR *e, s32 f);
 
 void shatterCellFace(VECTOR *pos, SVECTOR *ofs) {
-    Unk8006E9EC_Cell *cell;
-    Unk8006E9EC_Face *f;
+    ShatterCell *cell;
+    ShatterCellFace *f;
     VECTOR a;
     VECTOR b;
     VECTOR c;
@@ -60,7 +60,7 @@ void shatterCellFace(VECTOR *pos, SVECTOR *ofs) {
     s16 n;
 
     gCurMapBlock = &gMapBlocks[(((u32)x >> 3) & 0x3F) + ((z & 0x3F8) << 3)];
-    cell = &((Unk8006E9EC_Cell *)gCurMapBlock->block)[(z & 7) * 8 + (x & 7)];
+    cell = &((ShatterCell *)gCurMapBlock->block)[(z & 7) * 8 + (x & 7)];
     if (gCurMapBlock->pad7 == 0) {
         return;
     }
@@ -126,12 +126,12 @@ void drawFlash(s16 shade) {
 typedef struct {
     u8 pad0[0xF8];
     s16 flash;
-} Unk8006ED28;
+} Flash;
 
 void drawFlash(s16);
 
 void flashTask(void) {
-    Unk8006ED28 *obj = (Unk8006ED28 *)gCurTask->vals;
+    Flash *obj = (Flash *)gCurTask->vals;
 
     gBlastWaveRadius = 0;
     drawFlash(obj->flash);
@@ -156,14 +156,14 @@ typedef struct {
     s16 flash;
     s16 swayAngle;
     s16 swaySpeed;
-} Unk8006ED8C;
+} FireWall;
 
 extern s16 gSinTable[];
 extern s32 gOtz;
 void shatterCellFace(VECTOR *pos, SVECTOR *ofs);
 
 void fireWallTask(void) {
-    Unk8006ED8C *p = (Unk8006ED8C *)gCurTask->vals;
+    FireWall *p = (FireWall *)gCurTask->vals;
     s16 flag = gLoadedLevel == 12;
     POLY_GT4 *prim = gNextPrim;
     SVECTOR rot;
@@ -415,26 +415,11 @@ void fireWallTask(void) {
     }
 }
 
-typedef struct {
-    u8 pad0[0xAA];
-    u8 frames[10];
-    s16 angles[10];
-    s16 waveAngle[10];
-    s16 waveSpeed[10];
-    s16 radius;
-    s16 height;
-    s16 targetHeight;
-    s16 index;
-    s16 flash;
-    s16 swayAngle;
-    s16 swaySpeed;
-} Unk8006F7DC;
-
 void fireWallTask(void);
 
 s16 createFireWall(s32 a, s32 b, s32 c) {
     struct Task *t = createPlainTask(fireWallTask, 0xFE);
-    Unk8006F7DC *p;
+    FireWall *p;
     s16 i;
     s16 r;
     s16 v;
@@ -443,7 +428,7 @@ s16 createFireWall(s32 a, s32 b, s32 c) {
         return 0;
     }
     t->flags = 3;
-    p = (Unk8006F7DC *)t->vals;
+    p = (FireWall *)t->vals;
     p->radius = b;
     p->height = 0;
     p->targetHeight = a;

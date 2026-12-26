@@ -434,15 +434,15 @@ extern SVECTOR D_800B5880;
 extern s16 D_800B635C;
 
 void circleCameraTask(void) {
-    Unk80021FC4 *p = (Unk80021FC4 *)gCurTask->vals;
-    Unk80021FC4_Src *src = (Unk80021FC4_Src *)gTaskPtrs1[3]->vals;
+    Camera *p = (Camera *)gCurTask->vals;
+    Car *src = (Car *)gTaskPtrs1[3]->vals;
     VECTOR unused;
     SVECTOR vel = D_800B5880;
 
-    transformPoint32(&p->rot, &vel, &src->pos, &gCameraPos);
+    transformPoint32(&p->rot1C, &vel, &src->pos, &gCameraPos);
     lookAtAngles32(&src->pos, &gCameraPos, &gCameraRot);
     D_800B635C = -1;
-    p->rot.vy += gFrameStep * 4;
+    p->rot1C.vy += gFrameStep * 4;
     updateViewMatrix();
     drawMapTask();
 }
@@ -462,24 +462,17 @@ void circleCameraInitTask(void) {
 void func_80050274(void) {
 }
 
-typedef struct {
-    u8 pad0[0x20];
-    u16 dialSeconds;
-    u16 dialMinutes;
-    s32 timeLeft;
-} Unk8005027C;
-
 extern s16 gTimeWarned;
 extern s16 gStageClearPlayed;
 
 void nextBomb(void) {
-    Unk8005027C *p;
+    BombTimer *p;
     s16 n;
 
     if (gTaskPtrs1[8] == NULL) {
         return;
     }
-    p = (Unk8005027C *)gTaskPtrs1[8]->vals;
+    p = (BombTimer *)gTaskPtrs1[8]->vals;
     if (gLoadedLevel == 5 || gCurLevel == 5) {
         return;
     }
@@ -494,7 +487,7 @@ void nextBomb(void) {
         resumeBombTimer();
     } else {
         resetBombTimer();
-        p->timeLeft = p->dialSeconds * (p->dialMinutes << 6);
+        p->timeLeft = (u16)p->dialSeconds * ((u16)p->dialMinutes << 6);
         resumeBombTimer();
         if (gStageClearPlayed == 0) {
             gStageClearPlayed = -1;
@@ -553,29 +546,11 @@ void restartStage(void) {
     placePlayer();
 }
 
-typedef struct {
-    u8 pad0[0x20];
-    s16 dialSeconds;
-    s16 dialMinutes;
-    s32 timeLeft;
-    u8 pad28[2];
-    s16 unk2A;
-    s16 dialSize;
-    s16 dialX;
-    s16 dialY;
-    u8 pad32[0xC2];
-    s16 unkF4;
-    u8 padF6[2];
-    s16 unkF8;
-    s16 expired;
-    s16 fade;
-} Unk80050688;
-
 void resetBombTimer(void) {
-    Unk80050688 *p;
+    BombTimer *p;
 
     if (gTaskPtrs1[8] != NULL) {
-        p = (Unk80050688 *)gTaskPtrs1[8]->vals;
+        p = (BombTimer *)gTaskPtrs1[8]->vals;
         p->dialSeconds = 60;
         p->dialMinutes = 16;
         p->timeLeft = gBombTimes[gBombIndex] << 6;
@@ -615,12 +590,12 @@ typedef struct {
     s32 growth;
     s16 yaw;
     s16 life;
-} Unk80050780;
+} BombFlash;
 
 void bombFlashTask(void);
 
 void bombFlashInitTask(void) {
-    Unk80050780 *p = (Unk80050780 *)gCurTask->vals;
+    BombFlash *p = (BombFlash *)gCurTask->vals;
     s16 i;
 
     playSoundAround(0x11);
@@ -665,13 +640,13 @@ extern SVECTOR gZeroVec;
 extern void *gNextPrim;
 
 void bombFlashTask(void) {
-    Unk80050780 *p = (Unk80050780 *)gCurTask->vals;
+    BombFlash *p = (BombFlash *)gCurTask->vals;
     DVECTOR pos;
     DVECTOR scr;
     SVECTOR rot;
     SVECTOR v = D_800B5890;
     POLY_FT4 *prim;
-    Unk8018CDD4 *tex;
+    TexInfo *tex;
     s32 otz;
     s32 d;
     s16 i;
@@ -715,7 +690,7 @@ void bombFlashTask(void) {
             prim->y3 = scr.vy;
             prim->x2 = scr.vx - d + (p->wobble[(i & 7) + 6] >> 3);
             prim->y2 = scr.vy;
-            tex = (Unk8018CDD4 *)(D_800B5888[i % 3] + (u8 *)gTexInfo);
+            tex = (TexInfo *)(D_800B5888[i % 3] + (u8 *)gTexInfo);
             *(u32 *)&prim->u0 = ((u32 *)tex)[0];
             *(u32 *)&prim->u1 = ((u32 *)tex)[4];
             *(u16 *)&prim->u2 = ((u16 *)tex)[4];
@@ -776,23 +751,10 @@ void bombTimerInitTask(void) {
     gCurTask->func = bombTimerTask;
 }
 
-typedef struct {
-    u8 pad0[0x8];
-    s16 type;
-    u8 padA[0x1E];
-    s32 size;
-    u8 pad2C[0x24];
-    VECTOR posFx;
-    u8 pad60[0xFA];
-    s16 path;
-    u8 pad15C[0x70];
-    s16 sinkTime;
-} Unk80050DFC;
-
 extern VECTOR gSubwayStarts[];
 
 void placePlayer(void) {
-    Unk80050DFC *p = (Unk80050DFC *)gTaskPtrs1[3]->vals;
+    Car *p = (Car *)gTaskPtrs1[3]->vals;
 
     gScreenShake = 0;
     initVoices();
@@ -811,43 +773,43 @@ void placePlayer(void) {
             p->path = 1;
         }
         p->sinkTime = 0;
-        placeOnPath((Unk80040450 *)p);
+        placeOnPath(p);
     } else {
         if (gIsSubway != 0) {
             p->posFx.vx = gSubwayStarts[(s16)gStageInfo[gStage].unk2].vx << 5;
             p->posFx.vy = gSubwayStarts[(s16)gStageInfo[gStage].unk2].vy << 5;
             p->posFx.vz = gSubwayStarts[(s16)gStageInfo[gStage].unk2].vz << 5;
             gPlayerCarType = 2;
-            gPlayerCar->rotY = 0x800;
-            getModelSize(0x16, &p->size);
+            gPlayerCar->rot.vy = 0x800;
+            getModelSize(0x16, &p->size.vx);
         } else {
             p->posFx.vx = gStartPos.vx << 5;
             p->posFx.vy = gStartPos.vy << 5;
             p->posFx.vz = gStartPos.vz << 5;
-            gPlayerCar->rotY = gStartAngle;
-            getModelSize(gPlayerCarType + 0x14, &p->size);
+            gPlayerCar->rot.vy = gStartAngle;
+            getModelSize(gPlayerCarType + 0x14, &p->size.vx);
         }
         initCar(gPlayerCarType, p);
     }
-    gPlayerCar->rotX = 0;
-    gPlayerCar->rotZ = 0;
+    gPlayerCar->rot.vx = 0;
+    gPlayerCar->rot.vz = 0;
     pauseBombTimer();
     showLives();
     if (gIsSubway == 0 && gBombIndex == 1) {
         gTaskPtrs1[9] = createTaskAfter(gTaskPtrs[0], introHeliInitTask, 0xBC);
         gTaskPtrs1[0]->func = introCameraTask;
-        getModelSize(gPlayerCarType + 0x14, &p->size);
+        getModelSize(gPlayerCarType + 0x14, &p->size.vx);
         initCar(gPlayerCarType, p);
-        copyModel((Unk8002BFF4_Model *)gCarModels[p->type], (Unk8002BFF4_Model *)gPlayerModel);
+        copyModel((PackedModel *)gCarModels[p->type], (PackedModel *)gPlayerModel);
         gTaskPtrs1[3]->func = carHoldTask;
     } else {
         gTaskPtrs1[3]->func = carTask;
         gBombIndex--;
         gTaskPtrs1[0]->func = cameraInitTask;
         nextBomb();
-        getModelSize(gPlayerCarType + 0x14, &p->size);
+        getModelSize(gPlayerCarType + 0x14, &p->size.vx);
         initCar(gPlayerCarType, p);
-        copyModel((Unk8002BFF4_Model *)gCarModels[p->type], (Unk8002BFF4_Model *)gPlayerModel);
+        copyModel((PackedModel *)gCarModels[p->type], (PackedModel *)gPlayerModel);
     }
     gStageOver = 0;
     gChaseState = 4;
@@ -861,20 +823,8 @@ void loseLife(void) {
 
 s16 drawBombTimer(s32 a, s16 b);
 
-typedef struct {
-    u8 pad0[0x24];
-    s32 timeLeft;
-    u8 pad28[0xC6];
-    s16 paused;
-    u8 padF0[2];
-    s16 zoom;
-    u8 padF4[6];
-    s16 expired;
-    s16 fade;
-} Unk800511D8;
-
 void bombTimerTask(void) {
-    Unk800511D8 *p = (Unk800511D8 *)gCurTask->vals;
+    BombTimer *p = (BombTimer *)gCurTask->vals;
     s32 n;
     s32 sec;
 

@@ -15,7 +15,7 @@ s32 randRange(s32);
 extern SpuVoiceAttr gVoiceAttr;
 extern s16 D_801F76F8;
 extern s16 gSinTable[];
-extern Unk801DA6D0 gVoices[];
+extern Voice gVoices[];
 
 INCLUDE_RODATA("asm/dh3/nonmatchings/engine/sound", D_80086F1C);
 
@@ -89,10 +89,10 @@ void playSweepSound(s16 id) {
     playSound(&gSoundReq, (s32)voiceSweep);
 }
 
-extern Unk801DA6D0 gVoices[];
+extern Voice gVoices[];
 
 void sirenVoice(s16 n) {
-    Unk801DA6D0 *p = &gVoices[n];
+    Voice *p = &gVoices[n];
     s16 d;
     s16 v;
 
@@ -220,7 +220,7 @@ void playCrashSound(void *p, s16 arg) {
 extern s16 gSoundPan;
 
 void updatePlayerVoice(s16 voice) {
-    Unk801DA6D0 *e = &gVoices[voice];
+    Voice *e = &gVoices[voice];
     s16 d;
     s16 v;
     s16 l;
@@ -297,21 +297,12 @@ extern s16 gEngineRevs[];
 extern s16 gGearTimes[][4];
 extern s16 gEngineRevSpeeds[][4];
 
-typedef struct {
-    u8 pad0[0x60];
-    s16 speed;
-    u8 pad62[0x42];
-    SVECTOR vel;
-    u8 padAC[0xCA];
-    s16 unk176;
-} Unk80067754_Car;
-
 void engineVoice(voice)
 s16 voice;
 {
-    Unk801DA6D0 *e = &gVoices[voice];
+    Voice *e = &gVoices[voice];
     s16 max = *(s16 *)&gCarStats[gPlayerCar->type].pad2E[8];
-    s16 speed = vecLength(&((Unk80067754_Car *)gPlayerCar)->vel);
+    s16 speed = vecLength(&((Car *)gPlayerCar)->vel);
     s16 k;
     s16 d;
     s32 limit;
@@ -322,13 +313,13 @@ s16 voice;
         return;
     }
     k = speed * 4095 / max;
-    if (gLastSpeed < speed || ((Unk80067754_Car *)gPlayerCar)->speed == max) {
+    if (gLastSpeed < speed || ((Car *)gPlayerCar)->speed == max) {
         if (gGearTimer <= 0) {
             playGearSound();
         }
         gGearTimer = 16;
     }
-    gLastSpeed = vecLength(&((Unk80067754_Car *)gPlayerCar)->vel);
+    gLastSpeed = vecLength(&((Car *)gPlayerCar)->vel);
     gGearTimer--;
     if (gGearTimer > 0) {
         gEngineRev = stepTowards(gEngineRev, gEngineRevs[gEngineState], gEngineRevSpeeds[gEngineKind][gEngineState] * gFrameStep);
@@ -345,7 +336,7 @@ s16 voice;
                 gEngineState++;
                 gEngineRev = gEngineStartRevs[gEngineState];
                 gEngineTime = 0;
-                ((Unk80067754_Car *)gPlayerCar)->unk176 = 0x1180;
+                ((Car *)gPlayerCar)->pitch = 0x1180;
             }
         }
     } else {
@@ -395,7 +386,7 @@ extern s16 gEngineVolume;
 void engineToneVoice(voice)
 s16 voice;
 {
-    Unk801DA6D0 *e = &gVoices[voice];
+    Voice *e = &gVoices[voice];
     s32 p;
 
     if (gEngineOn == 0 || gTaskPtrs1[3] == NULL) {
@@ -417,7 +408,7 @@ s16 voice;
 }
 
 void voiceFadeOut(s16 voice) {
-    Unk801DA6D0 *e = &gVoices[voice];
+    Voice *e = &gVoices[voice];
     s16 st;
 
     if (e->state > 10) {
@@ -740,9 +731,9 @@ typedef struct {
     u8 pad4[0x14];
     s32 callback;
     u8 pad1C[0xC];
-} Unk801DA6DC;
+} VoiceSlot;
 
-extern Unk801DA6DC D_801DA6DC[];
+extern VoiceSlot D_801DA6DC[];
 
 void stopVoice(s16 voice) {
     s32 bit;
@@ -834,8 +825,8 @@ void voiceStopWhenDone(s16 voice) {
 }
 
 void voiceEcho(s16 voice) {
-    Unk801DA6D0 s;
-    Unk801DA6D0 *e = &gVoices[voice];
+    Voice s;
+    Voice *e = &gVoices[voice];
 
     if (e->state == 8 && e->volume > 0x100) {
         s.pan = 0x1000 - e->pan;
@@ -843,14 +834,14 @@ void voiceEcho(s16 voice) {
         s.volume = e->volume >> 1;
         s.pitch = e->pitch;
         s.sound = e->sound;
-        playSound((Unk8015EB3C *)&s, (s32)voiceEcho);
+        playSound((SoundRequest *)&s, (s32)voiceEcho);
     } else if (e->state > 8) {
         voiceStopWhenDone(voice);
     }
 }
 
 void voiceSweep(s16 v) {
-    Unk801DA6D0 *e = &gVoices[v];
+    Voice *e = &gVoices[v];
     s32 n;
 
     gVoiceAttr.mask = 0;
@@ -903,14 +894,14 @@ typedef struct {
     struct Task *task;
     s32 unk20;
     s32 callback;
-} Unk800691E8;
+} SoundRequestIn;
 
 extern s16 gSoundsLoaded;
 extern s16 gScoreScreenOn;
 extern s16 gSoundOff;
 
-s32 playSound(Unk8015EB3C *e, s32 arg1) {
-    Unk800691E8 *p;
+s32 playSound(SoundRequest *e, s32 arg1) {
+    SoundRequestIn *p;
     s16 found = 0;
     s16 i;
 
@@ -954,7 +945,7 @@ fail:
         gVoices[gVoiceIndex].callback = 0;
         gVoices[gVoiceIndex].state = -1;
     } else {
-        p = (Unk800691E8 *)&gVoices[gVoiceIndex];
+        p = (SoundRequestIn *)&gVoices[gVoiceIndex];
         p->pan = e->pan;
         p->pitchExtra = e->pitchExtra;
         p->volume = e->volume;
@@ -1050,19 +1041,19 @@ typedef struct {
     u8 pad0[8];
     s32 offset;
     u8 padC[0x2C];
-} Unk800697A8_Entry;
+} SoundTableEntry;
 
 typedef struct {
     s32 count;
     s32 size;
-    Unk800697A8_Entry entries[1];
-} Unk800697A8;
+    SoundTableEntry entries[1];
+} SoundTable;
 
 extern char D_80086F1C[];
 
-s32 loadSounds(s32 base, Unk800697A8 *bank) {
+s32 loadSounds(s32 base, SoundTable *bank) {
     s32 count = bank->count;
-    Unk800697A8_Entry *e = bank->entries;
+    SoundTableEntry *e = bank->entries;
     u8 *data = (u8 *)(e + count);
     s32 addr = SpuMalloc(bank->size);
     s32 i;

@@ -30,6 +30,7 @@ typedef struct {
     u8 pad14[0x14];
 } TexWords;
 
+/* DebrisBurst as some functions read it: field types differ from DebrisBurst. */
 typedef struct {
     VECTOR pos;
     SVECTOR p[12];
@@ -43,10 +44,10 @@ typedef struct {
     s16 unk134[12];
     s16 rise[12];
     u8 type[12];
-} Unk800600A0;
+} DebrisParticles;
 
 void debrisTask(void) {
-    Unk800600A0 *d = (Unk800600A0 *)gCurTask->vals;
+    DebrisParticles *d = (DebrisParticles *)gCurTask->vals;
     SVECTOR unused;
     s16 sxy[2];
     POLY_FT4 *p;
@@ -142,13 +143,13 @@ typedef struct {
     s16 unk134[12];
     s16 unk14C[12];
     u8 unk164[12];
-} Unk800606D8;
+} DebrisBurst;
 
 extern void debrisTask();
 
 void createDebris(VECTOR *pos) {
-    Unk8003BA6C_Task *task;
-    Unk800606D8 *d;
+    TaskData *task;
+    DebrisBurst *d;
     s16 i;
     s16 t;
     s16 r;
@@ -158,7 +159,7 @@ void createDebris(VECTOR *pos) {
     if (task == NULL) {
         return;
     }
-    d = (Unk800606D8 *)task->data;
+    d = (DebrisBurst *)task->data;
     gScreenShake = 0x4000;
     playBigCrash(pos);
     pos->vy = (s16)getGroundHeight(pos);

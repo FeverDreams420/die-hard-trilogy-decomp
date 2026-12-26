@@ -70,9 +70,9 @@ s32 isFrameLate(void) {
 
 typedef struct {
     SVECTOR *v[4];
-} Unk8004D4A0;
+} FaceVerts;
 
-void getFaceCenter(Unk8004D4A0 *f, SVECTOR *out) {
+void getFaceCenter(FaceVerts *f, SVECTOR *out) {
     if (f->v[3] != (SVECTOR *)-1) {
         out->vx = (f->v[0]->vx + f->v[1]->vx + f->v[2]->vx + f->v[3]->vx) >> 2;
         out->vy = (f->v[0]->vy + f->v[1]->vy + f->v[2]->vy + f->v[3]->vy) >> 2;
@@ -360,7 +360,7 @@ s32 getGroundHeight(void *p) {
     s32 pz = v->vz;
     s32 x = (px & 0xFFF) >> 8;
     s32 z = (pz & 0xFFF) >> 8;
-    Unk800B62C4_Cell *c = &gMapBlocks[((px >> 12) & 0x3F) + ((pz >> 6) & 0x1FC0)].block->cells[x + z * 16];
+    MapCellInfo *c = &gMapBlocks[((px >> 12) & 0x3F) + ((pz >> 6) & 0x1FC0)].block->cells[x + z * 16];
     s16 a;
     s16 b;
 
@@ -379,7 +379,7 @@ s32 absInt(s32 x) {
 }
 
 s16 getCellMaxHeight(SVECTOR *v) {
-    Unk800B62C4_Cell *c = &gMapBlocks[((v->vx >> 12) & 0x3F) + ((v->vz >> 6) & 0x1FC0)].block->cells[(v->vx >> 8) + (v->vz >> 8) * 16];
+    MapCellInfo *c = &gMapBlocks[((v->vx >> 12) & 0x3F) + ((v->vz >> 6) & 0x1FC0)].block->cells[(v->vx >> 8) + (v->vz >> 8) * 16];
     s16 m = c->h0;
 
     if (m < c->h1) {
@@ -395,7 +395,7 @@ s16 getCellMaxHeight(SVECTOR *v) {
 }
 
 s16 getCellMinHeight(SVECTOR *v) {
-    Unk800B62C4_Cell *c = &gMapBlocks[((v->vx >> 12) & 0x3F) + ((v->vz >> 6) & 0x1FC0)].block->cells[(v->vx >> 8) + (v->vz >> 8) * 16];
+    MapCellInfo *c = &gMapBlocks[((v->vx >> 12) & 0x3F) + ((v->vz >> 6) & 0x1FC0)].block->cells[(v->vx >> 8) + (v->vz >> 8) * 16];
     s16 m = c->h0;
 
     if (c->h1 < m) {
@@ -467,9 +467,9 @@ typedef struct {
     SVECTOR drot;
     u8 pad17C[0x10];
     SVECTOR v;
-} Unk80029168;
+} WalkerMove;
 
-void moveScoreWalker(Unk80029168 *obj) {
+void moveScoreWalker(WalkerMove *obj) {
     obj->rot.vx += obj->drot.vx;
     obj->rot.vy += obj->drot.vy;
     obj->rot.vz += obj->drot.vz;
@@ -518,7 +518,7 @@ typedef struct {
     s16 unk0;
     s16 pages;
     s16 palette;
-} Unk80029364;
+} TextureLoader;
 
 extern RECT D_800B5590;
 extern s16 D_80091798[];
@@ -534,7 +534,7 @@ int LoadImage(RECT *rect, u32 *p);
 u16 LoadTPage(u32 *pix, int tp, int abr, int x, int y, int w, int h);
 
 void loadTexturesTask(void) {
-    Unk80029364 *p = (Unk80029364 *)gCurTask->vals;
+    TextureLoader *p = (TextureLoader *)gCurTask->vals;
     RECT rect = D_800B5590;
     s16 baseX = 0x2C0;
     s16 baseY = 0x100;
@@ -600,7 +600,7 @@ void initTexInfo(void) {
     u16 i;
     u16 j;
     s16 k;
-    Unk8018CDD4 *t;
+    TexInfo *t;
     u16 u;
     u16 v;
 
@@ -642,17 +642,11 @@ extern s16 gTexPageCount;
 
 void loadTexturesTask(void);
 
-typedef struct {
-    s16 unk0;
-    s16 pages;
-    s16 palette;
-} Unk80029854;
-
 void startTextureLoad(void) {
     s16 k;
     s32 data;
-    Unk80029854 *vals;
-    Unk8018CDD4 *t;
+    TextureLoader *vals;
+    TexInfo *t;
     u16 x;
     u16 n;
     u16 j;
@@ -663,7 +657,7 @@ void startTextureLoad(void) {
     s32 base;
 
     data = (s32)getPackEntry(gLevelPack, 6);
-    vals = (Unk80029854 *)gCurTask->vals;
+    vals = (TextureLoader *)gCurTask->vals;
     n = 0;
     gTexPageCount = getPackEntrySize(gLevelPack, 6) >> 7;
     getPackEntry(gLevelPack, 0);
@@ -753,7 +747,7 @@ void whitenPalette(unsigned short *src) {
 
 void drawTexTestGrid(void) {
     POLY_FT4 *p;
-    Unk8018CDD4 *t;
+    TexInfo *t;
     s16 idx = 0x200;
     s16 y;
     s16 x;
@@ -779,7 +773,7 @@ void drawTexTestGrid(void) {
 void texPageViewTask(void) {
     s16 *page = (s16 *)gCurTask->vals;
     POLY_FT4 *p;
-    Unk8018CDD4 *t;
+    TexInfo *t;
     s16 idx;
     s32 k;
     s16 y;

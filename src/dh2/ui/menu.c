@@ -8,8 +8,8 @@
 #include "dh2/marker.h"
 #include "dh2/movie.h"
 #include "dh2/texture.h"
-#include "dh2/unk_8006EBA0.h"
-#include "dh2/unk_801F7544.h"
+#include "dh2/death_star.h"
+#include "dh2/player.h"
 #include "dh2/vec.h"
 #include "dh2/game_types.h"
 #include "dh2/game.h"
@@ -81,21 +81,21 @@ typedef struct {
     u16 scoreLo;
     u16 scoreHi;
     u8 pad16[0x2F0 - 0x16];
-} Unk8006C53C_Map;
+} SavedGame;
 
 typedef struct {
-    Unk8006C53C_Map maps[8];
+    SavedGame maps[8];
     s16 unk1780;
-} Unk8006C53C;
+} SaveReader;
 
 void continueGame(void) {
     gGameMode = 3;
     gMovieFramesLeft = 1;
     resetWeapons();
-    gHealth = ((Unk8006C53C *)gSaveData)->maps[gSaveData->currentPlayer].health;
-    gLevel = ((Unk8006C53C *)gSaveData)->maps[gSaveData->currentPlayer].level;
-    gScore = ((Unk8006C53C *)gSaveData)->maps[gSaveData->currentPlayer].scoreLo;
-    gScore += ((Unk8006C53C *)gSaveData)->maps[gSaveData->currentPlayer].scoreHi << 16;
+    gHealth = ((SaveReader *)gSaveData)->maps[gSaveData->currentPlayer].health;
+    gLevel = ((SaveReader *)gSaveData)->maps[gSaveData->currentPlayer].level;
+    gScore = ((SaveReader *)gSaveData)->maps[gSaveData->currentPlayer].scoreLo;
+    gScore += ((SaveReader *)gSaveData)->maps[gSaveData->currentPlayer].scoreHi << 16;
     gPendingScore = 0;
     gPlayTime = 0;
 }
@@ -104,55 +104,45 @@ void exitGame(s32 arg0, s32 arg1) {
     gGameMode = 9;
 }
 
-void resetMenu(Unk8006C64C *p) {
+void resetMenu(MenuState *p) {
     s16 i;
 
     p->unk44 = 0;
     i = 4;
     do {
-        p->selected[i] = 0;
-        p->flash[i] = 0x1000;
+        p->unk2E[i] = 0;
+        p->unk20[i] = 0x1000;
     } while (i--);
-    p->cursor = 0;
-    p->selected[0] = 2;
-    p->zoom = 0;
+    p->selected = 0;
+    p->unk2E[0] = 2;
+    p->unk40 = 0;
 }
-
-typedef struct {
-    u8 pad0[0x1C];
-    u8 *page;
-} Unk8006C690;
 
 extern u8 gPauseMenu[];
 
-void openPauseMenu(Unk8006C690 *obj) {
+void openPauseMenu(MenuState *obj) {
     gOptions->debugMode = 0;
     obj->page = gPauseMenu;
     resetMenu(obj);
 }
 
-typedef struct {
-    u8 pad0[0x3E];
-    s16 open;
-} Unk8006C714;
-
-void quitLevel(Unk8006C714 *obj) {
+void quitLevel(MenuState *obj) {
     obj->open = 0;
     gQuitRequested = -1;
 }
 
 extern u8 *gMenuPages[];
 
-void openMenuPage(Unk8006C64C *obj, s16 i) {
+void openMenuPage(MenuState *obj, s16 i) {
     obj->page = gMenuPages[i];
     resetMenu(obj);
 }
 
-void closeMenu(Unk8006C714 *obj) {
+void closeMenu(MenuState *obj) {
     obj->open = 0;
 }
 
-void quitToTitle(Unk8006C714 *obj, s32 unused) {
+void quitToTitle(MenuState *obj, s32 unused) {
     gGameMode = 2;
     obj->open = 0;
 }
@@ -290,18 +280,11 @@ typedef struct {
     } items[5];
 } MenuPage;
 
-typedef struct {
-    u8 pad0[0x1C];
-    MenuPage *page;
-    u8 pad20[0x1C];
-    s16 selected;
-} Unk8006CB88;
-
 extern u16 gMaskMouseLeft;
 extern u16 gMaskGunTrigger;
 
-void updateSlider(Unk8006CB88 *d) {
-    MenuPage *page = d->page;
+void updateSlider(MenuState *d) {
+    MenuPage *page = (MenuPage *)d->page;
 
     if ((gPadTypes == 2 && (gMaskMouseLeft & ((volatile s32 *)&gPadHeld)[0])) || (gPadTypes == 4 && (gMaskGunTrigger & gPadPressed[0]))) {
         page->items[d->selected].value = stepTowards((s16)page->items[d->selected].value, 0x107F, 0x80);
@@ -334,16 +317,7 @@ typedef struct {
         s32 unkC;
         s32 value;
     } items[5];
-} Unk8006CD80_Page;
-
-typedef struct {
-    u8 pad0[0x1C];
-    Unk8006CD80_Page *page;
-    s16 flash[7];
-    s16 state[7];
-    u8 pad3C[4];
-    s16 scale;
-} Unk8006CD80;
+} MenuPageLayout;
 
 extern Color4 D_800B676C;
 extern Color4 D_800B6770;
@@ -356,10 +330,10 @@ extern s16 drawText(s32 x, s32 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
 void drawTextSemi(s16 x, s16 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
 
 s32 drawMenu(t, shadow)
-    Unk8006CD80 *t;
+    MenuState *t;
     s16 shadow;
 {
-    Unk8006CD80_Page *page = t->page;
+    MenuPageLayout *page = (MenuPageLayout *)t->page;
     s16 y = page->y;
     s16 x = page->x;
     Color4 a = D_800B676C;
@@ -374,7 +348,7 @@ s32 drawMenu(t, shadow)
     s16 sy;
 
     i = 0;
-    sx = gSinTable[t->scale] * 3 >> 2;
+    sx = gSinTable[t->unk40] * 3 >> 2;
     drawText(gScreenWidth >> 1, y, getText(page->title), sx, 0x600, a.c, c.c);
     if (shadow) {
         gTextOt = 2;
@@ -382,30 +356,30 @@ s32 drawMenu(t, shadow)
     }
     y += 0x2C;
     while (page->items[i].text != NULL) {
-        switch (t->state[i]) {
+        switch (t->unk2E[i]) {
         case 0:
             c0 = c1 = b.c;
             break;
         case 2:
-            t->state[i] = 1;
+            t->unk2E[i] = 1;
         case 1:
             c0 = a.c;
             c1 = c.c;
             break;
         }
-        l0.c[0] = lerp12(c0[0], 0xFF, t->flash[i]);
-        l0.c[1] = lerp12(c0[1], 0xFF, t->flash[i]);
-        l0.c[2] = lerp12(c0[2], 0xFF, t->flash[i]);
-        l1.c[0] = lerp12(c1[0], 0xFF, t->flash[i]);
-        l1.c[1] = lerp12(c1[1], 0xFF, t->flash[i]);
-        l1.c[2] = lerp12(c1[2], 0xFF, t->flash[i]);
-        if (t->flash[i] > 0) {
-            t->flash[i] -= 0x400;
+        l0.c[0] = lerp12(c0[0], 0xFF, t->unk20[i]);
+        l0.c[1] = lerp12(c0[1], 0xFF, t->unk20[i]);
+        l0.c[2] = lerp12(c0[2], 0xFF, t->unk20[i]);
+        l1.c[0] = lerp12(c1[0], 0xFF, t->unk20[i]);
+        l1.c[1] = lerp12(c1[1], 0xFF, t->unk20[i]);
+        l1.c[2] = lerp12(c1[2], 0xFF, t->unk20[i]);
+        if (t->unk20[i] > 0) {
+            t->unk20[i] -= 0x400;
         } else {
-            t->flash[i] = 0;
+            t->unk20[i] = 0;
         }
         if (page->items[i].type == -3) {
-            sx = gSinTable[t->scale] * page->sx >> 12;
+            sx = gSinTable[t->unk40] * page->sx >> 12;
             sy = page->sy;
             gTextLeftAlign = page->leftAlign;
             drawText(x, y, getText(page->items[i].text), sx, sy, l0.c, l1.c);
@@ -420,7 +394,7 @@ s32 drawMenu(t, shadow)
                 drawTextSemi(0x128, y + 3, getText(gTextEnglish), sx, sy, gColorBlack, gColorBlack);
             }
         } else if (page->items[i].type == -1) {
-            sx = gSinTable[t->scale] * page->sx >> 12;
+            sx = gSinTable[t->unk40] * page->sx >> 12;
             sy = page->sy;
             *skipToDigit(getText(page->items[i].text)) = gSaveData->currentPlayer + '1';
             drawText(x, y, getText(page->items[i].text), sx, sy, l0.c, l1.c);
@@ -429,7 +403,7 @@ s32 drawMenu(t, shadow)
                 drawTextSemi(x + 6, y + 3, getText(page->items[i].text), sx, sy, gColorBlack, gColorBlack);
             }
         } else if (page->items[i].type == -2) {
-            sx = gSinTable[t->scale] * page->sx >> 12;
+            sx = gSinTable[t->unk40] * page->sx >> 12;
             sy = page->sy;
             gTextLeftAlign = -1;
             drawText(x, y, getText(page->items[i].text), sx, sy, l0.c, l1.c);
@@ -440,7 +414,7 @@ s32 drawMenu(t, shadow)
             }
             drawHueSlider(page->items[i].value, y);
         } else if (page->items[i].type == 0) {
-            sx = gSinTable[t->scale] * page->sx >> 12;
+            sx = gSinTable[t->unk40] * page->sx >> 12;
             sy = page->sy;
             gTextLeftAlign = -1;
             drawText(x, y, getText(page->items[i].text), sx, sy, l0.c, l1.c);
@@ -451,7 +425,7 @@ s32 drawMenu(t, shadow)
             }
             drawSlider(page->items[i].value, y);
         } else {
-            sx = gSinTable[t->scale] * page->sx >> 12;
+            sx = gSinTable[t->unk40] * page->sx >> 12;
             sy = page->sy;
             gTextLeftAlign = page->leftAlign;
             drawText(x, y, getText(page->items[i].text), sx, sy, l0.c, l1.c);
@@ -464,10 +438,10 @@ s32 drawMenu(t, shadow)
         i++;
         y += (page->sy * 15 >> 9) + 1;
     }
-    if (t->scale < 0x400) {
-        t->scale += 0x100;
+    if (t->unk40 < 0x400) {
+        t->unk40 += 0x100;
     } else {
-        t->scale = 0x400;
+        t->unk40 = 0x400;
     }
     return y;
 }
@@ -476,14 +450,14 @@ typedef struct {
     s16 buf;
     s16 env;
     u8 pad4[0xC];
-} Unk800B61FC;
+} DrawStep;
 
 typedef struct {
     DRAWENV draw;
     DISPENV disp;
-} Unk801F9884;
+} FrameDrawEnv;
 
-extern Unk801F9884 gDrawEnvs[];
+extern FrameDrawEnv gDrawEnvs[];
 
 void flipMenuFrame(void) {
     s16 buf;
@@ -496,11 +470,11 @@ void flipMenuFrame(void) {
     latchPadEvents();
     idx = gDrawStep;
     gDrawStep = gDrawStep + 1;
-    buf = ((Unk800B61FC *)gDrawSteps)[idx].buf;
-    if (((Unk800B61FC *)gDrawSteps)[gDrawStep].buf == -1) {
+    buf = ((DrawStep *)gDrawSteps)[idx].buf;
+    if (((DrawStep *)gDrawSteps)[gDrawStep].buf == -1) {
         gDrawStep = 0;
     }
-    if (buf != ((Unk800B61FC *)gDrawSteps)[gDrawStep].buf) {
+    if (buf != ((DrawStep *)gDrawSteps)[gDrawStep].buf) {
         gWantedDispBuffer = buf;
         if (gShownDispBuffer != (s16)gWantedDispBuffer) {
             i = 3;
@@ -512,7 +486,7 @@ void flipMenuFrame(void) {
             } while (i--);
         }
     }
-    PutDrawEnv(&gDrawEnvs[((Unk800B61FC *)gDrawSteps)[gDrawStep].env].draw);
+    PutDrawEnv(&gDrawEnvs[((DrawStep *)gDrawSteps)[gDrawStep].env].draw);
     DrawOTag(gCurOt + 0x3FF);
     gFrameIndex = (gFrameIndex + 1) & 1;
     gFlipCount++;
@@ -526,21 +500,13 @@ typedef struct {
     void (*func)();
     s32 arg;
     s32 pad10;
-} Unk8006D80C_Item;
+} MenuInputItem;
 
 typedef struct {
     u8 pad0[0xE];
     s16 canGoBack;
-    Unk8006D80C_Item items[1];
-} Unk8006D80C_Page;
-
-typedef struct {
-    u8 pad0[0x1C];
-    Unk8006D80C_Page *page;
-    s16 scale[7];
-    s16 state[7];
-    s16 sel;
-} Unk8006D80C;
+    MenuInputItem items[1];
+} MenuPageInput;
 
 extern s16 gMenuPad;
 extern char gTextUseLeftAndRightTo[];
@@ -549,35 +515,35 @@ extern u8 gColorBlack[];
 void drawTextSemi(s16 x, s16 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
 
 void updateMenu(m, show, y, c)
-Unk8006D80C *m;
+MenuState *m;
 s16 show;
 s16 y;
 s16 c;
 {
-    Unk8006D80C_Page *page = m->page;
-    Unk8006D80C_Item *item = &page->items[m->sel];
+    MenuPageInput *page = (MenuPageInput *)m->page;
+    MenuInputItem *item = &page->items[m->selected];
 
     if (gMaskDown & gPadPressed[gMenuPad]) {
         playMenuMoveSound();
-        m->state[m->sel] = 0;
-        m->sel++;
-        if (page->items[m->sel].kind == 0) {
-            m->sel = 0;
+        m->unk2E[m->selected] = 0;
+        m->selected++;
+        if (page->items[m->selected].kind == 0) {
+            m->selected = 0;
         }
-        m->state[m->sel] = 2;
-        m->scale[m->sel] = 0x1000;
+        m->unk2E[m->selected] = 2;
+        m->unk20[m->selected] = 0x1000;
     }
     if (gMaskUp & gPadPressed[gMenuPad]) {
         playMenuMoveSound();
-        m->state[m->sel] = 0;
-        m->sel--;
-        if (m->sel == -1) {
-            while (page->items[m->sel + 1].kind != 0) {
-                m->sel++;
+        m->unk2E[m->selected] = 0;
+        m->selected--;
+        if (m->selected == -1) {
+            while (page->items[m->selected + 1].kind != 0) {
+                m->selected++;
             }
         }
-        m->state[m->sel] = 2;
-        m->scale[m->sel] = 0x1000;
+        m->unk2E[m->selected] = 2;
+        m->unk20[m->selected] = 0x1000;
     }
     if ((gMaskTriangle & gPadPressed[gMenuPad]) && page->canGoBack != 0) {
         playMenuMoveSound();
@@ -627,22 +593,15 @@ extern u8 D_80097A20[];
 
 void titleMenuTask(void);
 
-typedef struct {
-    u8 pad0[0x1C];
-    u8 *unk1C;
-    u8 pad20[0x2A];
-    s16 unk4A;
-} Unk8006DD40;
-
 void titleMenuInitTask(void) {
-    Unk8006DD40 *p = (Unk8006DD40 *)gCurTask->vals;
+    MenuState *p = (MenuState *)gCurTask->vals;
 
     restoreMasterVolume();
     initVoices();
     if (gSaveData->maps[gSaveData->currentPlayer][0xE] != 0) {
-        p->unk1C = D_80097ABC;
+        p->page = D_80097ABC;
     } else {
-        p->unk1C = D_80097A20;
+        p->page = D_80097A20;
     }
     p->unk4A = 1;
     resetMenu(p);
@@ -685,21 +644,6 @@ s16 readMenuPad(void) {
     return 1;
 }
 
-typedef struct {
-    u8 *prims[2];
-    u8 pad8[8];
-    u8 *sprites[2];
-    u8 pad18[4];
-    void *page;
-    s16 unk20[7];
-    s16 unk2E[7];
-    s16 selected;
-    s16 open;
-    s16 unk40;
-    s16 holdTimer;
-    s16 unk44;
-} Unk8006DF98;
-
 extern Color4 D_800B676C;
 extern Color4 D_800B6770;
 extern Color4 D_800B6774;
@@ -717,7 +661,7 @@ void muteCdAudio(void);
 void flipMenuFrame(void);
 
 void pauseTask(void) {
-    Unk8006DF98 *d = (Unk8006DF98 *)gCurTask->vals;
+    MenuState *d = (MenuState *)gCurTask->vals;
     Color4 c0 = D_800B676C;
     Color4 c1 = D_800B6774;
     Color4 c2 = D_800B6770;
@@ -766,7 +710,7 @@ void pauseTask(void) {
     d->sprites[1] = gFrameBuffers[gFrameIndex].data + 0xBB80;
     gFrameIndex ^= 1;
     d->open = -1;
-    resetMenu((Unk8006C64C *)d);
+    resetMenu(d);
     muteCdAudio();
     muteAllVoices();
     gCardOverwrite = 0;
@@ -845,23 +789,16 @@ extern u8 *D_800BDA74[7];
 
 void pauseTask(void);
 
-typedef struct {
-    u8 pad0[0x18];
-    s16 unk18;
-    u8 pad1A[0x28];
-    s16 unk42;
-} Unk8006E740;
-
 void pauseInitTask(void) {
     struct Task *t = gCurTask;
-    Unk8006E740 *p;
+    MenuState *p;
 
     t->r = 0xFF;
-    p = (Unk8006E740 *)t->vals;
+    p = (MenuState *)t->vals;
     gCurTask->g = 0;
     gCurTask->b = 0;
     p->unk18 = -1;
-    p->unk42 = 0;
+    p->holdTimer = 0;
     D_800BDA74[0] = gPauseMenu;
     D_800BDA74[1] = (u8 *)&gCrosshairMenu;
     D_800BDA74[2] = D_80097678;
@@ -890,10 +827,10 @@ typedef struct {
     s16 height;
     char text[0x20];
     s16 holdTime;
-} Unk8006E838;
+} FlyText;
 
 void flyTextTask(void) {
-    Unk8006E838 *p = (Unk8006E838 *)gCurTask->vals;
+    FlyText *p = (FlyText *)gCurTask->vals;
     SVECTOR v;
 
     if (p->delay != 0) {
@@ -914,11 +851,11 @@ void flyTextTask(void) {
 
 void showLevelTitle(void) {
     struct Task *t;
-    Unk8006E838 *p;
+    FlyText *p;
 
     t = createPlainTask(flyTextTask, 0x34);
     if (t != NULL) {
-        p = (Unk8006E838 *)t->vals;
+        p = (FlyText *)t->vals;
         p->level = gLoadedLevel + 1;
         if (p->level < 10) {
             skipToDigit(getText(gTextLevelTitle))[0] = p->level + '0';
@@ -940,7 +877,7 @@ void showLevelTitle(void) {
     }
     t = createPlainTask(flyTextTask, 0x34);
     if (t != NULL) {
-        p = (Unk8006E838 *)t->vals;
+        p = (FlyText *)t->vals;
         strcpy(p->text, getText(D_80097BE4[gLoadedLevel]));
         p->height = 1800;
         p->delay = 20;
@@ -958,7 +895,7 @@ void deathStarTask(void) {
     s16 cx = gScreenWidth / 2;
     s16 cy = gScreenHeight / 2;
     POLY_G3 *tri = gNextPrim;
-    Unk8006EBA0 *p = (Unk8006EBA0 *)gCurTask->vals;
+    DeathStar *p = (DeathStar *)gCurTask->vals;
     s16 angle = p->angle;
     s16 level = p->level;
     POLY_G4 *quad;
@@ -1046,9 +983,9 @@ void deathStarTask(void) {
 }
 
 void startDeathEffect(s16 arg0) {
-    Unk801F7544 *v = (Unk801F7544 *)gTaskPtrs[1]->vals;
+    Camera *v = (Camera *)gTaskPtrs[1]->vals;
     struct Task *t;
-    Unk8006EBA0 *d;
+    DeathStar *d;
     s16 i;
     s32 j;
 
@@ -1056,7 +993,7 @@ void startDeathEffect(s16 arg0) {
         t = createTaskFirst(deathStarTask, 0xA8);
         if (t != NULL) {
             gGameMode = 8;
-            d = (Unk8006EBA0 *)t->vals;
+            d = (DeathStar *)t->vals;
             i = 15;
             do {
                 d->innerRadii[i] = 0;
@@ -1101,10 +1038,10 @@ typedef struct {
     s16 brightness;
     s16 delay;
     s16 unkBC;
-} Unk8006F9B0_Data;
+} Cloud;
 
 void cloudTask(void) {
-    Unk8006F9B0_Data *p = (Unk8006F9B0_Data *)gCurTask->vals;
+    Cloud *p = (Cloud *)gCurTask->vals;
     POLY_GT4 *quad = gNextPrim;
     DVECTOR sxy;
     s32 w;
@@ -1118,7 +1055,7 @@ void cloudTask(void) {
     s16 n;
     s16 k;
     s16 m;
-    Unk8015EB78 *tex;
+    TexInfo *tex;
 
     if ((u8 *)quad - gPrimStart < 0xD590) {
         if (p->delay-- > 0) {
@@ -1170,7 +1107,7 @@ draw:
             quad->y3 = (j + 1) * h + (gSinTable[(p->rot[k] + 0x400) & 0xFFF] * wy >> 12) + sxy.vy;
             quad->b3 = quad->g3 = quad->r3 = (u32)(p->bright[k] * c) >> 12;
             k = i + j * 4;
-            tex = (Unk8015EB78 *)(p->texs[k] + (s32)gTexInfo);
+            tex = (TexInfo *)(p->texs[k] + (s32)gTexInfo);
             *(u32 *)&quad->u0 = *(u32 *)&tex->u0;
             *(u32 *)&quad->u1 = *(u32 *)&tex->u1c;
             *(u16 *)&quad->u2 = *(u16 *)&tex->u2;
@@ -1192,7 +1129,7 @@ extern struct Task *createTask(void (*fn)(), s16 flags, s16 size);
 
 void createCloud(SVECTOR *pos, SVECTOR *rot) {
     struct Task *t;
-    Unk8006F9B0_Data *d;
+    Cloud *d;
     SVECTOR v;
     s16 i;
     s16 j;
@@ -1204,7 +1141,7 @@ void createCloud(SVECTOR *pos, SVECTOR *rot) {
     if (t == NULL) {
         return;
     }
-    d = (Unk8006F9B0_Data *)t->vals;
+    d = (Cloud *)t->vals;
     d->x = pos->vx;
     d->y = pos->vy;
     d->z = pos->vz;
@@ -1277,19 +1214,19 @@ typedef struct {
     u8 dz[32];
     u8 count;
     s16 offset;
-} Unk8006FDB8;
+} CityLights;
 
 typedef struct {
     u8 r;
     u8 g;
     u8 b;
     u8 pad;
-} Unk80097C04;
+} CityLightColor;
 
-extern Unk80097C04 gCityLightColors[];
+extern CityLightColor gCityLightColors[];
 
 void cityLightsTask(void) {
-    Unk8006FDB8 *p = (Unk8006FDB8 *)gCurTask->vals;
+    CityLights *p = (CityLights *)gCurTask->vals;
     s16 i;
     TILE_1 *prim = gNextPrim;
     s16 c;
@@ -1358,25 +1295,19 @@ typedef struct {
     u8 pad0[0xF4];
     SVECTOR lockPos;
     s16 unkFC;
-} Unk800702F0;
+} LockArrow;
 
-typedef struct {
-    u8 pad0[0x378];
-    s16 crosshairX;
-    s16 crosshairY;
-} Unk800702F0_T;
-
-void drawThreatArrow(Unk800702F0 *o) {
+void drawThreatArrow(LockArrow *o) {
     DVECTOR sxy;
     SVECTOR d;
     SVECTOR r;
-    Unk800702F0_T *t;
+    Player *t;
     s32 k;
 
     if (gTaskPtrs[2] == NULL || gGameMode == 5) {
         return;
     }
-    t = (Unk800702F0_T *)gTaskPtrs[2]->vals;
+    t = (Player *)gTaskPtrs[2]->vals;
     SetRotMatrix(&gViewMatrix);
     SetTransMatrix(&gViewMatrix);
     RotTransPers(&o->lockPos, (s32 *)&sxy, &gGteP, &gGteFlag);
@@ -1389,10 +1320,10 @@ void drawThreatArrow(Unk800702F0 *o) {
     if (++o->unkFC < 15) {
         return;
     }
-    gTempPos.vx = t->crosshairX;
-    gTempPos.vz = t->crosshairY;
+    gTempPos.vx = t->unk378.vx;
+    gTempPos.vz = t->unk378.vy;
     gTempPos.vy = 0;
-    r.vz = angleXZ((Unk8002A35C *)&d, (Unk8002A35C *)&gTempPos);
+    r.vz = angleXZ((Point3 *)&d, (Point3 *)&gTempPos);
     r.vx = 0;
     r.vy = 0;
     d.vy = 0;
@@ -1403,31 +1334,32 @@ void drawThreatArrow(Unk800702F0 *o) {
     }
     normalizeVec(&d);
     k = gProjDist / 12;
-    sxy.vx = t->crosshairX + ((((d.vx * k) >> 12) * 0x19A0) >> 12);
-    sxy.vy = t->crosshairY + ((d.vz * k) >> 12);
+    sxy.vx = t->unk378.vx + ((((d.vx * k) >> 12) * 0x19A0) >> 12);
+    sxy.vy = t->unk378.vy + ((d.vz * k) >> 12);
     drawFlatMeshGradient(D_801F9A90, sxy.vx, sxy.vy, &r, ((gFrameCount * 8) & 0xFF) | 0x100, gColorWhite, gColorRed, 1);
 }
 
 typedef struct {
     s16 x, y, z, w;
-} Unk800705A0_V;
+} ThreatPoint;
 
+/* Threats as some functions read it: field types differ from Threats. */
 typedef struct {
     u8 pad0[8];
-    Unk800705A0_V points[16];
+    ThreatPoint points[16];
     s16 count;
     s16 dists[19];
     s32 lockedId;
     s32 ids[1];
-} Unk800705A0;
+} ThreatList;
 
 extern s32 gCrosshairMesh;
 extern u8 D_800B63F8[];
 
-void addThreat(SVECTOR *pos, s32 b, s32 c, s32 d, s16 id, Unk800705A0_Src *src) {
+void addThreat(SVECTOR *pos, s32 b, s32 c, s32 d, s16 id, ActorRoute *src) {
     SVECTOR unused;
     DVECTOR sxy;
-    Unk800705A0 *p;
+    ThreatList *p;
     s32 size;
 
     SetRotMatrix(&gViewMatrix);
@@ -1435,7 +1367,7 @@ void addThreat(SVECTOR *pos, s32 b, s32 c, s32 d, s16 id, Unk800705A0_Src *src) 
     if (gTaskPtrs[22] == NULL) {
         return;
     }
-    p = (Unk800705A0 *)gTaskPtrs[22]->vals;
+    p = (ThreatList *)gTaskPtrs[22]->vals;
     if (id == -1) {
         p->lockedId = -2;
     }
@@ -1464,7 +1396,7 @@ void addThreat(SVECTOR *pos, s32 b, s32 c, s32 d, s16 id, Unk800705A0_Src *src) 
 }
 
 void threatTask(void) {
-    Unk80070C08 *p = (Unk80070C08 *)gCurTask->vals;
+    Threats *p = (Threats *)gCurTask->vals;
     DVECTOR sxy;
     s16 best = 0x2000;
     s16 found = -1;
@@ -1534,7 +1466,7 @@ void threatTask(void) {
 
 void threatInitTask(void) {
     struct Task *t = gCurTask;
-    Unk80070C08 *p = (Unk80070C08 *)t->vals;
+    Threats *p = (Threats *)t->vals;
 
     p->count = 0;
     p->zoom = 0;

@@ -287,7 +287,7 @@ void copyPaths(void) {
     gCopyDest = gLoadPtr;
     getPackEntrySize(gLevelPack, 3);
     gCopySize = 0x6B80;
-    gCameraPaths = (Unk800462F0_Mesh *)gCopyDest;
+    gCameraPaths = (CameraPath *)gCopyDest;
     gLoadPtr = (s32 *)alignEnd((s32)gLoadPtr, 0x6B80);
     gCurTask->saved = gCurTask->func;
     if (gCurTask->func == gDeadTaskFunc) {
@@ -319,7 +319,7 @@ void copySpawns(void) {
     gCopyPos = 0;
     gCopyDest = gLoadPtr;
     gCopySize = getPackEntrySize(gLevelPack, 1) + 0x80;
-    gSpawns = (Unk800462F0_Obj *)gLoadPtr;
+    gSpawns = (SpawnPoint *)gLoadPtr;
     gLoadPtr = (s32 *)alignEnd((s32)gLoadPtr, gCopySize);
     gCurTask->saved = gCurTask->func;
     if (gCurTask->func == gDeadTaskFunc) {

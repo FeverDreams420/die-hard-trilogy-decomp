@@ -8,7 +8,7 @@
 #include "dh2/map.h"
 #include "dh2/movie.h"
 #include "dh2/psyq.h"
-#include "dh2/unk_801F7548.h"
+#include "dh2/player.h"
 #include "dh2/effect/effect.h"
 #include "dh2/engine/exe_load.h"
 #include "dh2/game_types.h"
@@ -526,9 +526,9 @@ void startLevel(void) {
 typedef struct {
     u8 disp[0x14];
     u8 draw[0x5C];
-} Unk801D9A20;
+} BlankDispEnv;
 
-extern Unk801D9A20 gBlankDispEnvs[];
+extern BlankDispEnv gBlankDispEnvs[];
 extern volatile s16 D_800B6F10;
 
 void showDispBuffer(void) {

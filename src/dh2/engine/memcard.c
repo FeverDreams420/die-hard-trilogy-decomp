@@ -59,7 +59,7 @@ void copyFromPlayerSave(void) {
     do {
         dst[i] = src[i];
     } while (i--);
-    gOptions = (Unk800B6F00 *)((u8 *)gSaveData + gSaveData->currentPlayer * 0x2F0 + 0x2B0);
+    gOptions = (Options *)((u8 *)gSaveData + gSaveData->currentPlayer * 0x2F0 + 0x2B0);
 }
 
 u8 getChecksum(u8 *data, s32 len) {
@@ -286,11 +286,11 @@ s32 hasSaveFile(s16 slot) {
 typedef struct {
     u8 pad0[0x1C];
     s32 page;
-} Unk80071778;
+} SaveBlock;
 
 extern u8 gSavedMenu[];
 
-void saveToMemory(Unk80071778 *obj) {
+void saveToMemory(SaveBlock *obj) {
     copyFromPlayerSave();
     obj->page = (s32)gSavedMenu;
     resetMenu(obj);
@@ -335,10 +335,10 @@ void saveGame(s32 menu, s16 mode) {
     }
     if (card0 && card1) {
         closeCardEvents();
-        ((Unk80071778 *)menu)->page = (s32)gChooseCardMenu;
+        ((SaveBlock *)menu)->page = (s32)gChooseCardMenu;
     } else if (!card0 && !card1) {
         closeCardEvents();
-        ((Unk80071778 *)menu)->page = (s32)gSaveFailedMenu;
+        ((SaveBlock *)menu)->page = (s32)gSaveFailedMenu;
     } else {
         n = card0 ? 0 : 0x10;
         port = n;
@@ -346,10 +346,10 @@ void saveGame(s32 menu, s16 mode) {
         ok = isCardFormatted(port);
         if ((s16)ok == 0) {
             closeCardEvents();
-            ((Unk80071778 *)menu)->page = (s32)gCardUnformattedMenu;
+            ((SaveBlock *)menu)->page = (s32)gCardUnformattedMenu;
         } else if (gCardOverwrite == 0 && (s16)hasSaveFile(port) != 0) {
             closeCardEvents();
-            ((Unk80071778 *)menu)->page = (s32)gOverwriteMenu;
+            ((SaveBlock *)menu)->page = (s32)gOverwriteMenu;
         } else {
             gCardOverwrite = 0;
             copyFromPlayerSave();
@@ -357,20 +357,20 @@ void saveGame(s32 menu, s16 mode) {
             ok = writeCardFile((s32)"BASLUS-00119DIEHARDT", (u8 *)gSaveData, 0x1800, slot);
             closeCardEvents();
             if ((s16)ok != 0) {
-                ((Unk80071778 *)menu)->page = (s32)gSavedMenu;
+                ((SaveBlock *)menu)->page = (s32)gSavedMenu;
             } else {
-                ((Unk80071778 *)menu)->page = (s32)gSaveFailedMenu;
+                ((SaveBlock *)menu)->page = (s32)gSaveFailedMenu;
             }
         }
     }
-    resetMenu((Unk80071778 *)menu);
+    resetMenu((SaveBlock *)menu);
     openVblankEvent();
     D_800B70B8 = 1;
     resumeCdAudio();
 }
 #endif
 
-extern s32 formatCard(Unk8006C64C *, s32);
+extern s32 formatCard(MenuState *, s32);
 
 void startCardFormat(s32 arg0, s16 arg1) {
     gCardSlot = arg1;
@@ -381,7 +381,7 @@ extern u8 D_80098074[];
 extern u8 D_80097E04[];
 extern u8 D_80098110[];
 
-s32 formatCard(Unk8006C64C *p, s32 arg1) {
+s32 formatCard(MenuState *p, s32 arg1) {
     char buf[128];
     s16 a;
     s16 b;

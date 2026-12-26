@@ -40,9 +40,9 @@ void addCheatKey(u8 c) {
 typedef struct {
     u8 code[16];
     void (*func)(void);
-} Unk800974B4;
+} CheatCode;
 
-extern Unk800974B4 gCheatCodes[];
+extern CheatCode gCheatCodes[];
 
 s32 readCheatKeys(void) {
     s16 pad = gPadPressed[0];

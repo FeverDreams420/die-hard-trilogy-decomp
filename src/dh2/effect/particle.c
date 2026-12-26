@@ -12,10 +12,10 @@ typedef struct {
     SVECTOR origin;
     SVECTOR pts[32];
     s16 time;
-} Unk8005D2DC;
+} Motes;
 
 void initMote(s16 i) {
-    Unk8005D2DC *d = (Unk8005D2DC *)gCurTask->vals;
+    Motes *d = (Motes *)gCurTask->vals;
 
     d->pts[i].vy = randRange(240) + 50;
     d->pts[i].vy = randRange(160);
@@ -28,7 +28,7 @@ extern void SetTile1(TILE_1 *p);
 void initMote(s16);
 
 void motesTask(void) {
-    Unk8005D2DC *d = (Unk8005D2DC *)gCurTask->vals;
+    Motes *d = (Motes *)gCurTask->vals;
     TILE_1 *t = gNextPrim;
     s32 sxy;
     s16 i;
@@ -62,21 +62,13 @@ void motesTask(void) {
 
 void motesTask(void);
 
-typedef struct {
-    s16 posX;
-    s16 posY;
-    s16 posZ;
-    u8 pad6[0x102];
-    s16 time;
-} Unk8005D474;
-
 void motesInitTask(void) {
-    Unk8005D474 *p = (Unk8005D474 *)gCurTask->vals;
+    Motes *p = (Motes *)gCurTask->vals;
     s16 i = 31;
 
-    p->posX = 0x1002;
-    p->posY = 0xD90;
-    p->posZ = -0x2000;
+    p->origin.vx = 0x1002;
+    p->origin.vy = 0xD90;
+    p->origin.vz = -0x2000;
     p->time = 0;
     do {
         initMote(i);

@@ -29,7 +29,7 @@ typedef struct {
     s16 unk1D8;
     s16 spread;
     s16 rise;
-} Unk8006B170;
+} BlastRing;
 
 extern s16 gBlastFrames;
 extern SVECTOR gZeroVec;
@@ -45,7 +45,7 @@ typedef struct {
 } TexWords;
 
 void blastRingTask(void) {
-    Unk8006B170 *d = (Unk8006B170 *)gCurTask->vals;
+    BlastRing *d = (BlastRing *)gCurTask->vals;
     SVECTOR unused;
     s16 center[2];
     SVECTOR v;
@@ -155,7 +155,7 @@ void blastRingTask();
 
 void createSmokeRing(SVECTOR *pos) {
     struct Task *t = createTaskAfter(gTaskPtrs1[0], blastRingTask, 0x1E0);
-    Unk8006B170 *d;
+    BlastRing *d;
     s16 i;
     s16 r;
     s32 j;
@@ -163,7 +163,7 @@ void createSmokeRing(SVECTOR *pos) {
 
     if (t != NULL) {
         t->flags = 3;
-        d = (Unk8006B170 *)t->vals;
+        d = (BlastRing *)t->vals;
         d->posX = pos->vx;
         d->posY = pos->vy;
         d->posZ = pos->vz;
@@ -189,7 +189,7 @@ void createSmokeRing(SVECTOR *pos) {
 
 void createBlastRing(VECTOR *pos, s16 c, s16 size) {
     struct Task *t = createTaskAfter(gTaskPtrs1[0], blastRingTask, 0x1E0);
-    Unk8006B170 *d;
+    BlastRing *d;
     s16 i;
     s16 r;
     s32 j;
@@ -197,7 +197,7 @@ void createBlastRing(VECTOR *pos, s16 c, s16 size) {
 
     if (t != NULL) {
         t->flags = 3;
-        d = (Unk8006B170 *)t->vals;
+        d = (BlastRing *)t->vals;
         d->posX = pos->vx;
         d->posY = pos->vy;
         d->posZ = pos->vz;

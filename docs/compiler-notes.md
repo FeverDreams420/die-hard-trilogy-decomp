@@ -374,7 +374,7 @@ Patterns that turned a near-miss into a match. Each names the DH1 function where
 | `bnez` to the body, fall-through `j` to the epilogue with `v0 = 0` in the delay slot | `if (t != NULL) { ...; return -1; } return 0;` rather than an early `return 0` (DH3 0x80059744, DH2 0x800256A4) |
 | A sum kept in `v0` instead of overwriting the argument's saved register | Split it: `k = f(n); k += n;` (DH2 0x80057734) |
 | `lh` of the upper half of an `s32` global | `x >> 16` (DH3 0x8006FC14) |
-| A struct global's address CSE'd (`la s1, sym+off`) and used at other offsets for neighbouring "globals" | They are elements of one struct array (`Unk8005A018 gWeaponSlots[2]`, DH2 0x8004D264, 0x8003D1F8) |
+| A struct global's address CSE'd (`la s1, sym+off`) and used at other offsets for neighbouring "globals" | They are elements of one struct array (`WeaponSlot gWeaponSlots[2]`, DH2 0x8004D264, 0x8003D1F8) |
 | Two equality tests (`x == 12`, `x == 13`) instead of one unsigned range check | Two separate `else if` statements; an `\|\|` chain or a `switch` both give `x - 12 < 2` (DH3 0x8002AF48) |
 | `addu` operand order and registers differ in a loop over a struct array | Index directly, `f[i].field`, rather than `e = &f[i]; e->field` (DH2 0x800348D4, DH3 0x80048360) |
 | A pointer copied to a saved register and incremented before a call that takes the old value | A second pointer, `prim = p; p++; AddPrim(ot, prim);` (`AddPrim(ot, p++)` increments after the call) (DH2 0x800493CC) |
@@ -409,7 +409,7 @@ Patterns that turned a near-miss into a match. Each names the DH1 function where
 | `lh` kept for a `s16` global shifted left and added to a field, where `g << 5` gives `lhu` | Write the scale as a product: `o->f += g * 32;` (DH3 0x80064CD8) |
 | A call argument taken from the register just stored to a global instead of reloading the global | A local holds the value: `x = tbl[i]; G = x; f(o, o->f, x);` (DH2 0x80051048) |
 | A volatile counter read back after its increment and the value unused | Normal for `volatile`: `gVblankCount++;` stores then reloads (DH1 0x8001FE30) |
-| Every field of a global table element gets its own `lui`/`addiu %lo(sym+off)` and `addu` of the index, where a cast gives one hoisted base register | Declare the global as an array of the element struct (`extern Unk8018CDD4 gTexInfo[];`) and index it directly; keep byte-offset users as `(u8 *)gTexInfo + off` (DH3 0x80063C4C, DH2 0x80062400) |
+| Every field of a global table element gets its own `lui`/`addiu %lo(sym+off)` and `addu` of the index, where a cast gives one hoisted base register | Declare the global as an array of the element struct (`extern TexInfo gTexInfo[];`) and index it directly; keep byte-offset users as `(u8 *)gTexInfo + off` (DH3 0x80063C4C, DH2 0x80062400) |
 | A global's load kept after a store through a pointer, in source order, where ours is hoisted above the store | The global is a field of a struct: two scalars 8 apart are `VECTOR` `.vx`/`.vz` (`gPushOut`), and GCC 2.x won't move a struct-field load past a struct-field store (DH3 0x800558FC) |
 | `lh` then `sra 1` from a sine table where ours gives `lhu`/`sll 16`/`sra 17` | Write the radius out: `(gSinTable[a] * 0x800) >> 12`, not `>> 1` (DH3 0x8004D70C) |
 | The value before a post-increment kept in another register (`move s1,s2` early), then the increment | `AddPrim(ot, t++)`, or save the first prim: `TILE *p = t; ... t++; AddPrim(ot, p);` (DH2 0x8005D2DC, DH3 0x8002B404) |

@@ -6,6 +6,7 @@
 #include "common.h"
 #include "psyq/libgte.h"
 #include "task.h"
+#include "dh2/vec.h"
 
 typedef struct {
     u8 c[4];
@@ -23,7 +24,7 @@ typedef struct {
     s16 altHeads;
     s16 crosshairColor;
     s16 unk14;
-} Unk800B6F00;
+} Options;
 
 typedef struct {
     u8 pad0[0x38];
@@ -31,11 +32,12 @@ typedef struct {
     u8 pad40[0x20];
     SVECTOR headPos;
     SVECTOR unk68;
-} Unk800B7398;
+} Joints;
 
 typedef struct {
-    s16 x, y, z;
-    u8 pad6[2];
+    s16 x;
+    s16 y;
+    s16 z;
     s32 time;
     s32 unkC;
     s16 route;
@@ -44,34 +46,78 @@ typedef struct {
     s16 used;
     s16 done;
     s16 angle;
-} Unk800462F0_Obj;
+} SpawnPoint;
 
 typedef struct {
     SVECTOR v[16];
     SVECTOR rots[16];
     s32 length;
-    u8 pad104[4];
+    s32 pos;
     s16 used[16];
     s16 unk128[16];
     s32 dists[16];
     s16 speeds[16];
     s16 kind;
-    u8 pad1AA[2];
-} Unk800462F0_Mesh;
+} CameraPath;
 
 typedef struct {
-    s16 unk0;
-    s16 unk2;
-} Unk8003BA6C_Data;
+    s16 x, y, z;
+    s16 pad6;
+    SVECTOR vel;
+    s32 X, Y, Z;
+    u8 pad1C[4];
+    SVECTOR ang;
+    SVECTOR hist[16];
+    SVECTOR rhist[16];
+    SVECTOR rot;
+    s16 idx;
+    s16 pad132;
+    u32 t;
+    s16 mesh;
+    s16 unk13A;
+} PathFollow;
+
+typedef struct {
+    SVECTOR unk0;
+    SVECTOR unk8;
+    PathFollow cam;
+    u8 pad14C[4];
+    s16 stopped;
+    s16 unk152;
+    u32 pathPos;
+    s32 waitTime;
+    s16 countdown;
+    s16 pathDone;
+    s16 step;
+    s16 lastPos;
+    s16 unk164;
+    s16 unk166;
+    u8 pad168[4];
+    s32 bobAngle;
+    s16 bumpY;
+    s16 bumpSpeed;
+    s16 bumpCount;
+    s16 lastYaw;
+    s16 route;
+    s16 startPercent;
+    u8 pad17C[8];
+    u16 waitSpeed;
+    s16 demoTime;
+    u16 dropHeight;
+    s16 dropSpeed;
+    s16 roll;
+    s16 rollSpeed;
+    s16 dying;
+} Camera;
 
 typedef struct {
     u8 pad[0x1C];
-    Unk8003BA6C_Data *data;
+    Camera *data;
     u8 pad20[8];
     u8 unk28;
     u8 unk29;
     u8 unk2A;
-} Unk8003BA6C_Task;
+} TaskData;
 
 typedef struct {
     u8 maps[8][0x2F0];
@@ -83,37 +129,27 @@ typedef struct {
     s16 usRelease;
     s16 mono;
     s16 attractMode;
-} Unk800B7370;
+} SaveData;
 
 typedef struct {
     SVECTOR *v[4];
     u16 tex;
     u16 pad12;
-    s32 drawFunc;
+    void (*drawFunc)(void *p);
     s32 unk18;
-} Unk80020030_Prim;
+} FlatPrim;
 
 typedef struct {
     SVECTOR *v[4];
     u16 tex;
     u16 clut;
-} Unk8002B728_Face;
+} CollisionFace;
 
 typedef struct {
-    u8 pad0[0x16];
-    s16 boxY;
-    u8 pad18[2];
-    s16 boxH;
-    u8 pad1C[0x10];
-    SVECTOR box;
-    u8 pad34[8];
-    s16 model;
-} Unk80031C00;
-
-typedef struct {
-    s32 unk0;
-    u8 pad4[8];
-} Unk800BD644;
+    CollisionFace *faces;
+    u8 pad4[6];
+    s16 mark;
+} FaceCell;
 
 typedef struct {
     int *p;
@@ -124,14 +160,14 @@ typedef struct {
     s16 prevId;
     s16 id;
     s16 unk4;
-    u8 pad6[2];
+    s16 speed;
     s32 prevTime;
     s32 time;
     s32 blend;
     u8 flags;
     u8 unk15;
     s16 blendState;
-    u8 pad18[2];
+    s16 nextFrame;
     s16 blendStep;
     u16 noBlend;
     s16 headTex;
@@ -142,36 +178,153 @@ typedef struct {
     s16 height;
     u8 limbWidth;
     u8 bodyType;
-} Unk80035384;
+} CharAnim;
+
+/* Data of every actor task: enemies, hostages, vehicles, pickups and missiles.
+ * An enemy missile covers the way from pos to gCameraPos in `timer` steps of
+ * (velX, velY, velZ), with an arc on top (height `arc`, vertical speed
+ * `arcSpeed`). */
+typedef struct {
+    SVECTOR pos;
+    s16 unk8;
+    s32 unkC;
+    u8 hit;
+    u8 damage;
+    u8 hitType;
+    u8 weapon;
+    s16 boxX;
+    s16 boxY;
+    s16 boxW;
+    s16 boxH;
+    s16 screenX;
+    s16 screenY;
+    s16 screenZ;
+    s16 unk22;
+    SVECTOR center;
+    SVECTOR box;
+    SVECTOR rot;
+    s16 model;
+    u8 isModel;
+    u8 isPerson;
+    s32 timer;
+    s16 arc;
+    s16 unk46;
+    s16 unk48;
+    s16 unk4A;
+    u8 pad4C[2];
+    s16 unk4E;
+    s16 unk50;
+    s16 unk52;
+    u8 pad54[2];
+    s16 velX;
+    s16 velY;
+    s16 velZ;
+    u8 pad5C[2];
+    s16 spinX;
+    s16 spinY;
+    u8 pad62[6];
+    s16 pathPosX;
+    s16 pathPosY;
+    s16 pathPosZ;
+    u8 pad6E[0x1A];
+    s16 pathRotX;
+    s16 pathRotY;
+    s16 pathRotZ;
+    u8 pad8E[0x10E];
+    s32 pathTime;
+    s16 pathId;
+    s16 unk1A2;
+    u8 pad1A4[4];
+    CharAnim anim;
+    SVECTOR spin;
+    u8 pathOfs[8];
+    SVECTOR ofs;
+    SVECTOR vel;
+    s32 aiming;
+    u8 pad1F8[4];
+    s32 unk1FC;
+    struct Task *parent;
+    s32 parentId;
+    s16 route;
+    s16 step;
+    s16 stepTime;
+    s16 op;
+    s16 opTime;
+    u8 pad212[4];
+    s16 state;
+    s16 hitStep;
+    s16 hitRoute;
+    u8 pad21C[2];
+    s16 opArg;
+    s16 unk220;
+    u8 pad222[2];
+    s16 unk224;
+    s16 waitPath;
+    s16 arcSpeed;
+    s16 arcHeight;
+    s16 threatZoom;
+    s16 texSet;
+    s16 poolMade;
+    u8 pad232[0x10];
+    s16 spawnId;
+    s16 health;
+    s16 shotsLeft;
+    s16 shots;
+    s16 pathSpeed;
+    u8 pad24C[2];
+    s16 onScreen;
+    s16 alertDelay;
+    s16 eventOps[3];
+    s16 eventArgs[3];
+    s16 alertStep;
+    s16 alertRoute;
+    u8 eventDone[3];
+    u8 pad265[9];
+    u8 paneTexs[16];
+    u8 callDepth;
+    u8 visibility;
+    u8 keepOffscreen;
+    u8 unk281;
+    u8 faceCamera;
+    u8 unk283;
+    u8 unk284;
+    u8 unk285;
+    u8 kind;
+    u8 pad287[1];
+    u8 marked;
+    u8 gunHand;
+    u8 pad28A[1];
+    u8 drawShadow;
+    s16 shootTimer;
+    s16 shootDelay;
+    u8 timerMode;
+    u8 counted;
+    u8 noDraw;
+    u8 drawExtra;
+    s16 nearDist;
+    s16 offscreenTime;
+    s16 aimAngle;
+    s16 lifeTime;
+    s16 hitDelay;
+    s16 brightness;
+} Actor;
 
 typedef struct {
     s16 slide;
     s16 alpha;
     s16 clipY;
     u16 ammo;
-    u8 pad8[2];
-    s16 hudY;
-    u8 padC[0x10];
-    s16 reloads;
-    s16 slotState;
-    s16 holdState;
+    s16 hudX[13];
     s16 reloading;
     s16 weapon;
     s16 fireTimer;
-    s16 damage;
-    s16 fireMode;
-    s16 nextWeapon;
-    s16 nextFireMode;
-} Unk8005A018;
-
-typedef struct {
-    SVECTOR *v[4];
-} Unk8004D4A0;
+    s16 damage[4];
+} WeaponSlot;
 
 typedef struct {
     u8 pad0[0x12];
     u16 type;
-} Unk80048064;
+} WeaponTarget;
 
 typedef struct {
     s16 pan;
@@ -191,84 +344,123 @@ typedef struct {
     s16 fadeTime;
     s16 unk22;
     s16 fadeStep;
-} Unk8015EB3C;
+} SoundRequest;
 
 typedef struct {
     u8 pad0[4];
     s16 count;
     u8 pad6[2];
-    Unk80020030_Prim prims[1];
-} Unk8005D608;
-
-typedef struct {
-    u8 pad0[0x1D4];
-    u16 spinX;
-    u16 spinY;
-    u16 spinZ;
-    u8 pad1DA[0x12];
-    u16 velX;
-    u16 velY;
-    u16 velZ;
-} Unk8004FBEC;
-
-typedef struct {
-    SVECTOR pos;
-    u8 pad8[0x2C];
-    SVECTOR rot;
-    u8 pad3C[0x16C];
-    u8 anim[0x16];
-    u16 unk1BE;
-    u8 pad1C0[0x14];
-    SVECTOR spin;
-    u8 pad1DC[0x10];
-    SVECTOR vel;
-} Unk80053404;
-
-typedef struct {
-    u8 pad0[0x34];
-    u8 rot[8];
-    u8 pad3C[2];
-    u8 isModel;
-    u8 isPerson;
-    u8 pad40[0x168];
-    u8 anim[0x62];
-    s16 step;
-    s16 stepTime;
-    u8 pad20E[8];
-    s16 state;
-    u8 pad218[0x36];
-    s16 onScreen;
-    u8 pad250[0x2F];
-    u8 visibility;
-    u8 keepOffscreen;
-    u8 unk281;
-    u8 pad282[7];
-    u8 gunHand;
-    u8 pad28A;
-    u8 drawShadow;
-    u8 pad28C[6];
-    u8 noDraw;
-    u8 pad293[3];
-    u16 offscreenTime;
-    u8 pad298[6];
-    s16 brightness;
-} Unk80054100;
-
-typedef struct {
-    u8 pad0[8];
-    s16 time;
-} Unk80058DC4;
-
-typedef struct {
-    u8 pad0[0x20];
-    s32 unk20;
-} Unk800705A0_Src;
+    FlatPrim prims[1];
+} FlatModel;
 
 typedef struct {
     s16 x;
     s16 y;
     s16 z;
-    s16 pad6;
+    u8 pad6[2];
+    s16 time;
+} FaceDamage;
+
+/* Actor as some functions read it: field types differ from Actor. */
+typedef struct {
+    SVECTOR pos;
+    s16 unk8;
+    u8 padA[9];
+    u8 weapon;
+    u8 pad14[0xC];
+    s32 unk20;
+    u8 pad24[0x10];
+    SVECTOR rot;
+    s16 model;
+    u8 isModel;
+    u8 isPerson;
+    s32 timer;
+    u8 pad44[0x24];
+    u8 pathPos[8];
+    SVECTOR unk70;
+    u8 pad78[0x128];
+    s16 pathId;
+    u8 pad1A2[6];
+    u8 anim[6];
+    s16 animSpeed;
+    u8 pad1B0[0x22];
+    u8 limbWidth;
+    SVECTOR spin;
+    SVECTOR pathOfs;
+    SVECTOR ofs;
+    SVECTOR vel;
+    s32 aiming;
+    u8 pad1F8[8];
+    struct Task *parent;
+    s32 parentId;
+    s16 route;
+    s16 step;
+    u16 stepTime;
+    s16 op;
+    s16 opTime;
+    u16 unk212;
+    u16 unk214;
+    s16 state;
+    s16 hitStep;
+    s16 hitRoute;
+    u8 pad21C[2];
+    u16 opArg;
+    s16 unk220;
+    u8 pad222[4];
+    s16 waitPath;
+    s16 fallSpeed;
+    u8 pad22A[4];
+    s16 texSet;
+    u8 pad230[2];
+    s16 counterInit;
+    s16 counters[7];
+    s16 spawnId;
+    s16 health;
+    s16 shotsLeft;
+    s16 shots;
+    s16 pathSpeed;
+    s16 pathTurn;
+    u8 pad24E[2];
+    s16 alertDelay;
+    s16 eventOps[3];
+    s16 eventArgs[2];
+    u8 pad25C[2];
+    s16 alertStep;
+    s16 alertRoute;
+    u8 eventDone;
+    u8 unk263;
+    u8 unk264;
+    u8 pad265[1];
+    u8 callRoutes[4];
+    u8 callSteps[4];
+    u8 pad26E[0x10];
+    u8 callDepth;
+    u8 pad27F[1];
+    u8 keepOffscreen;
+    u8 unk281;
+    u8 faceCamera;
+    u8 pad283[1];
+    u8 unk284;
+    u8 unk285;
+    u8 kind;
+    u8 pad287[1];
+    u8 marked;
+    u8 gunHand;
+    u8 pad28A[2];
+    s16 shootTimer;
+    s16 shootDelay;
+    u8 timerMode;
+    u8 counted;
+    u8 noDraw;
+    u8 drawExtra;
+    u16 nearDist;
+} ActorRoute;
+
+typedef struct {
+    s16 x;
+    s16 y;
+    s16 z;
+    u8 pad6[2];
     s16 size[32];
     s16 rotA[32];
     s16 life[32];
@@ -278,33 +470,65 @@ typedef struct {
     s16 rotB[32];
     s16 spin[32];
     s16 time;
-    s16 pad20A;
+    u8 pad20A[2];
     s16 blastSize;
     s16 isBlast;
-} Unk80061F6C_Data;
+    Point3 ground;
+} BlastCloud;
 
 typedef struct {
     u8 pad0[8];
     s32 offset;
     u8 padC[0x2C];
-} Unk8006704C_Entry;
+} SoundTableEntry;
 
 typedef struct {
     s32 count;
     s32 size;
-    Unk8006704C_Entry entries[1];
-} Unk8006704C;
+    SoundTableEntry entries[1];
+} SoundTable;
 
 typedef struct {
-    u8 pad0[0x1C];
+    u8 *prims[2];
+    u8 pad8[8];
+    u8 *sprites[2];
+    s16 unk18;
     void *page;
-    s16 flash[7];
-    s16 selected[7];
-    s16 cursor;
-    s16 pad3E;
-    s16 zoom;
-    s16 pad42;
+    s16 unk20[7];
+    s16 unk2E[7];
+    s16 selected;
+    s16 open;
+    s16 unk40;
+    s16 holdTimer;
     s16 unk44;
-} Unk8006C64C;
+    u8 pad46[4];
+    s16 unk4A;
+} MenuState;
+
+typedef struct {
+    s16 x;
+    s16 y;
+    s16 z;
+} CameraPos;
+
+/* Camera as some functions read it: field types differ from Camera. */
+typedef struct {
+    Point3 a;
+    u8 pad6[2];
+    Point3 b;
+    u8 padE[0x66];
+    s16 unk74;
+    s16 unk76;
+    u8 pad78[0xEA];
+    CameraPos lastPos;
+    u8 pad168[4];
+    s32 bobAngle;
+} CameraJog;
+
+/* RouteOps as some functions read it: field types differ from RouteOps. */
+typedef struct {
+    s16 op[32];
+    s16 arg[64];
+} RouteSteps;
 
 #endif /* DH2_GAME_TYPES_H */

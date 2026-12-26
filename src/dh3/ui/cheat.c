@@ -126,9 +126,9 @@ void addCheatKey(u8 c) {
 typedef struct {
     u8 code[16];
     void (*func)(void);
-} Unk80093A14;
+} CheatCode;
 
-extern Unk80093A14 gCheatCodes[];
+extern CheatCode gCheatCodes[];
 extern u16 gMaskDown;
 
 s32 readCheatKeys(void) {

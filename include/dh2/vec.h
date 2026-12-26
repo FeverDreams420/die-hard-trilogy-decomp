@@ -7,6 +7,6 @@ typedef struct {
     s16 x;
     s16 y;
     s16 z;
-} Unk8002A35C;
+} Point3;
 
 #endif /* DH2_VEC_H */

@@ -3,11 +3,11 @@
 #include "psyq/libgte.h"
 #include "task.h"
 #include "dh2/dh2.h"
-#include "dh2/unk_801F7548.h"
+#include "dh2/player.h"
 #include "dh2/game_types.h"
 #include "dh2/game.h"
 
-extern Unk8003BA6C_Task *createTask(void (*fn)(), s16 flags, s16 size);
+extern TaskData *createTask(void (*fn)(), s16 flags, s16 size);
 
 typedef struct {
     s16 angle;
@@ -15,10 +15,10 @@ typedef struct {
     s16 radius;
     s16 centerX;
     s16 centerY;
-} Unk8006C1B4;
+} Ripple;
 
 s16 getRippleUv(u8 *uv, s16 x, s16 y, s16 u) {
-    Unk8006C1B4 *p = (Unk8006C1B4 *)gCurTask->vals;
+    Ripple *p = (Ripple *)gCurTask->vals;
     s16 dx = x - p->centerX;
     s16 dy = y - p->centerY;
     s32 xx = dx * dx;
@@ -41,7 +41,7 @@ void rippleTask(void) {
     s16 phase = 0;
     s16 tpage;
     s16 done = -1;
-    Unk8006C1B4 *p = (Unk8006C1B4 *)gCurTask->vals;
+    Ripple *p = (Ripple *)gCurTask->vals;
     POLY_FT4 *prim = gNextPrim;
     s16 x;
     s16 y;
@@ -94,14 +94,14 @@ void rippleTask(void) {
 void rippleTask(void);
 
 void createRipple(void) {
-    Unk801F7548 *src = (Unk801F7548 *)gTaskPtrs[2]->vals;
+    Player *src = (Player *)gTaskPtrs[2]->vals;
     struct Task *t;
-    Unk8006C1B4 *p;
+    Ripple *p;
 
     if (gTaskPtrs[2] != NULL) {
         t = createTask(rippleTask, 0x10, 0xA);
         if (t != NULL) {
-            p = (Unk8006C1B4 *)t->vals;
+            p = (Ripple *)t->vals;
             p->angle = 0;
             p->unk2 = 0x80;
             p->radius = 0;

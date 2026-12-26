@@ -9,7 +9,7 @@
 #include "dh2/engine/system.h"
 #include "dh2/ui/results.h"
 
-extern Unk8003BA6C_Task *createTask(void (*fn)(), s16 flags, s16 size);
+extern TaskData *createTask(void (*fn)(), s16 flags, s16 size);
 
 typedef struct {
     u8 pad0[0x60];
@@ -29,16 +29,16 @@ typedef struct {
     s16 unk160;
     s16 spread;
     s16 rise;
-} Unk8006B800;
+} BlastRing;
 
 void blastRingTask(void) {
-    Unk8006B800 *d = (Unk8006B800 *)gCurTask->vals;
+    BlastRing *d = (BlastRing *)gCurTask->vals;
     SVECTOR unused;
     s16 center[2];
     SVECTOR v;
     s16 sxy[2];
     POLY_FT4 *p;
-    Unk8015EB78 *tex;
+    TexInfo *tex;
     s32 z;
     s32 s;
     s32 c;
@@ -123,15 +123,15 @@ void blastRingTask(void) {
 void blastRingTask(void);
 
 void createSmokeRing(SVECTOR *pos) {
-    Unk8003BA6C_Task *t = createTask(blastRingTask, 3, 0x168);
-    Unk8006B800 *d;
+    TaskData *t = createTask(blastRingTask, 3, 0x168);
+    BlastRing *d;
     s16 i;
     s16 r;
     s32 j;
     s32 x;
 
     if (t != NULL) {
-        d = (Unk8006B800 *)t->data;
+        d = (BlastRing *)t->data;
         d->pos.vx = pos->vx;
         d->pos.vy = pos->vy;
         d->pos.vz = pos->vz;
@@ -156,15 +156,15 @@ void createSmokeRing(SVECTOR *pos) {
 }
 
 void createBlastRing(SVECTOR *pos) {
-    Unk8003BA6C_Task *t = createTask(blastRingTask, 3, 0x168);
-    Unk8006B800 *d;
+    TaskData *t = createTask(blastRingTask, 3, 0x168);
+    BlastRing *d;
     s16 i;
     s16 r;
     s32 j;
     s32 x;
 
     if (t != NULL) {
-        d = (Unk8006B800 *)t->data;
+        d = (BlastRing *)t->data;
         playSweepSound(0x3E);
         d->pos.vx = pos->vx;
         d->pos.vy = pos->vy;

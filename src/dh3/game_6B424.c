@@ -61,7 +61,7 @@ void func_8006B484(void) {
 
 void getModelSize(s16 id, s32 *box) {
     u8 *m = (u8 *)gModels[id];
-    Unk8005D3DC *q;
+    ShatterFace *q;
     SVECTOR *v;
     s32 t;
 
@@ -73,7 +73,7 @@ void getModelSize(s16 id, s32 *box) {
     box[0] = 0;
     box[1] = 0;
     box[2] = 0;
-    for (q = (Unk8005D3DC *)(m + 8); q->unk14 != 0; q++) {
+    for (q = (ShatterFace *)(m + 8); q->unk14 != 0; q++) {
         if ((q->flags & 0x7F) == 0xC || (q->flags & 0x7F) == 0xD) {
             continue;
         }
@@ -121,13 +121,13 @@ typedef struct {
     s32 uv1b;
     s32 uv1c;
     s32 pad14[5];
-} Unk8006B670_Tex;
+} FireTex;
 
 typedef struct {
     s32 x;
     s32 y;
     s32 z;
-    s32 padC;
+    u8 padC[4];
     SVECTOR v[32];
     s16 size[32];
     s16 shrink[32];
@@ -138,13 +138,7 @@ typedef struct {
     struct Task *parent;
     s32 parentId;
     s16 next;
-} Unk8006B670;
-
-typedef struct {
-    u8 pad0[0x10];
-    VECTOR pos;
-    SVECTOR rot;
-} Unk8006B670_Parent;
+} CarFire;
 
 extern s16 gBlastRadius;
 extern s16 gStageOver;
@@ -153,11 +147,11 @@ extern s32 gOtz;
 extern s16 gSinTable[];
 
 void carFireTask(void) {
-    Unk8006B670 *p = (Unk8006B670 *)gCurTask->vals;
+    CarFire *p = (CarFire *)gCurTask->vals;
     POLY_FT4 *prim = gNextPrim;
     s16 done = -1;
     s16 draw = -1;
-    Unk8006B670_Parent *q;
+    Car *q;
     VECTOR pos;
     s16 i;
     s16 j;
@@ -185,7 +179,7 @@ void carFireTask(void) {
         draw = 0;
     }
     if (p->stop == 0) {
-        q = (Unk8006B670_Parent *)p->parent->vals;
+        q = (Car *)p->parent->vals;
         gBlastPos.vx = q->pos.vx;
         gBlastPos.vy = q->pos.vy;
         gBlastPos.vz = q->pos.vz;
@@ -237,10 +231,10 @@ void carFireTask(void) {
                 }
                 z = gOtz = RotTransPers(&p->v[j], (s32 *)&prim->x0, &gGteP, &gGteFlag);
                 if (!(gGteFlag & ~0x1FFF) && z > 100 && z < 6000) {
-                    *(u32 *)&prim->u0 = ((Unk8006B670_Tex *)gTexInfo)[629].uv0;
-                    *(u32 *)&prim->u1 = ((Unk8006B670_Tex *)gTexInfo)[629].uv1c;
-                    *(u16 *)&prim->u2 = ((Unk8006B670_Tex *)gTexInfo)[629].uv2;
-                    *(u16 *)&prim->u3 = ((Unk8006B670_Tex *)gTexInfo)[629].uv3;
+                    *(u32 *)&prim->u0 = ((FireTex *)gTexInfo)[629].uv0;
+                    *(u32 *)&prim->u1 = ((FireTex *)gTexInfo)[629].uv1c;
+                    *(u16 *)&prim->u2 = ((FireTex *)gTexInfo)[629].uv2;
+                    *(u16 *)&prim->u3 = ((FireTex *)gTexInfo)[629].uv3;
                     r = (p->size[j] << 8) / z;
                     a = r * gSinTable[p->ang[j]] >> 12;
                     b = r * gSinTable[p->ang[j] | 0x400] >> 12;
@@ -270,41 +264,18 @@ void carFireTask(void) {
     }
 }
 
-typedef struct {
-    u8 pad0[0x10];
-    s32 x;
-    s32 y;
-    s32 z;
-} Unk8006CB7CParent;
-
-typedef struct {
-    s32 x;
-    s32 y;
-    s32 z;
-    u8 padC[0x184];
-    u8 life[16];
-    u8 pad1A0[0x10];
-    u8 ang[16];
-    u8 pad1C0[0x10];
-    s16 next;
-    s16 timer;
-    struct Task *parent;
-    s32 parentId;
-    s16 stop;
-} Unk8006BCF8;
-
 void carFireTask(void);
 
 void createCarFire(struct Task *parent, s32 arg1) {
     struct Task *t;
-    Unk8006BCF8 *p;
-    Unk8006CB7CParent *q;
+    CarFire *p;
+    Car *q;
     s16 i;
 
     t = createTaskAfter(parent, carFireTask, 0x1E0);
     i = 15;
     if (t != NULL) {
-        p = (Unk8006BCF8 *)t->vals;
+        p = (CarFire *)t->vals;
         p->parent = parent;
         p->parentId = parent->id;
         p->timer = arg1;
@@ -313,12 +284,12 @@ void createCarFire(struct Task *parent, s32 arg1) {
             p->life[i] = 0;
             p->ang[i] = randRange(0x1000);
         } while (i--);
-        p->next = 0;
         p->stop = 0;
-        q = (Unk8006CB7CParent *)parent->vals;
-        p->x = q->x;
-        p->y = q->y;
-        p->z = q->z;
+        p->next = 0;
+        q = (Car *)parent->vals;
+        p->x = q->pos.vx;
+        p->y = q->pos.vy;
+        p->z = q->pos.vz;
     }
 }
 
@@ -343,13 +314,7 @@ typedef struct {
     u8 pad272[2];
     struct Task *parent;
     s32 parentId;
-} Unk8006BDD0;
-
-typedef struct {
-    u8 pad0[0x10];
-    VECTOR pos;
-    SVECTOR rot;
-} Unk8006BDD0_Parent;
+} FlameTrail;
 
 extern s16 gStageOver;
 extern s32 gOtz;
@@ -359,13 +324,13 @@ extern SVECTOR D_800B59F4;
 extern SVECTOR D_800B59FC;
 
 void flameTrailTask(void) {
-    Unk8006BDD0 *p = (Unk8006BDD0 *)gCurTask->vals;
+    FlameTrail *p = (FlameTrail *)gCurTask->vals;
     POLY_FT4 *prim = gNextPrim;
     VECTOR pos;
     s16 next;
     s16 done = -1;
     u16 tex = p->tex * 40;
-    Unk8006BDD0_Parent *q = (Unk8006BDD0_Parent *)p->parent->vals;
+    Car *q = (Car *)p->parent->vals;
     u8 *t;
     s16 cur;
     s16 i;
@@ -474,13 +439,7 @@ typedef struct {
     u8 pad252[0x22];
     struct Task *parent;
     s32 parentId;
-} Unk8006C3E8;
-
-typedef struct {
-    u8 pad0[0x10];
-    VECTOR pos;
-    SVECTOR rot;
-} Unk8006C3E8_Parent;
+} SkidMarks;
 
 extern s32 gOtz;
 extern SVECTOR D_800B59E4;
@@ -489,9 +448,9 @@ extern SVECTOR D_800B59F4;
 extern SVECTOR D_800B59FC;
 
 void skidMarksTask(void) {
-    Unk8006C3E8 *p = (Unk8006C3E8 *)gCurTask->vals;
+    SkidMarks *p = (SkidMarks *)gCurTask->vals;
     POLY_FT4 *prim = gNextPrim;
-    Unk8006C3E8_Parent *q = (Unk8006C3E8_Parent *)p->parent->vals;
+    Car *q = (Car *)p->parent->vals;
     VECTOR pos;
     s16 i;
     s16 next;
@@ -666,19 +625,19 @@ typedef struct {
     u8 pad252[0x22];
     struct Task *parent;
     s32 parentId;
-} Unk8006CB7C;
+} CarTrail;
 
 extern void flameTrailTask(void);
 
 void createFlameTrail(struct Task *parent, s32 arg1) {
     struct Task *t;
-    Unk8006CB7C *p;
-    Unk8006CB7CParent *q;
+    CarTrail *p;
+    Car *q;
     s16 i;
 
     t = createTaskAfter(parent, flameTrailTask, 0x27C);
     if (t != NULL) {
-        p = (Unk8006CB7C *)t->vals;
+        p = (CarTrail *)t->vals;
         t->flags = 0x31;
         p->parent = parent;
         p->parentId = parent->id;
@@ -692,22 +651,22 @@ void createFlameTrail(struct Task *parent, s32 arg1) {
         p->tex = 0x263;
         p->heightOffset = 0;
         p->riseSpeed = 8;
-        q = (Unk8006CB7CParent *)parent->vals;
-        p->x = q->x;
-        p->y = q->y;
-        p->z = q->z;
+        q = (Car *)parent->vals;
+        p->x = q->pos.vx;
+        p->y = q->pos.vy;
+        p->z = q->pos.vz;
     }
 }
 
 void createTallFlameTrail(struct Task *parent, s32 arg1) {
     struct Task *t;
-    Unk8006CB7C *p;
-    Unk8006CB7CParent *q;
+    CarTrail *p;
+    Car *q;
     s16 i;
 
     t = createTaskAfter(parent, flameTrailTask, 0x27C);
     if (t != NULL) {
-        p = (Unk8006CB7C *)t->vals;
+        p = (CarTrail *)t->vals;
         t->flags = 0x31;
         p->parent = parent;
         p->parentId = parent->id;
@@ -721,10 +680,10 @@ void createTallFlameTrail(struct Task *parent, s32 arg1) {
         p->tex = 0x242;
         p->heightOffset = 0x20;
         p->riseSpeed = 0x10;
-        q = (Unk8006CB7CParent *)parent->vals;
-        p->x = q->x;
-        p->y = q->y;
-        p->z = q->z;
+        q = (Car *)parent->vals;
+        p->x = q->pos.vx;
+        p->y = q->pos.vy;
+        p->z = q->pos.vz;
     }
 }
 
@@ -732,14 +691,14 @@ void skidMarksTask(void);
 
 void createSkidMarks(struct Task *parent, s32 arg1) {
     struct Task *t;
-    Unk8006CB7C *p;
-    Unk8006CB7CParent *q;
+    CarTrail *p;
+    Car *q;
     s16 i;
 
     if (gLoadedLevel != 4 && gLoadedLevel != 10) {
         t = createTaskAfter(parent, skidMarksTask, 0x27C);
         if (t != NULL) {
-            p = (Unk8006CB7C *)t->vals;
+            p = (CarTrail *)t->vals;
             t->flags = 0x31;
             p->parent = parent;
             p->parentId = parent->id;
@@ -752,10 +711,10 @@ void createSkidMarks(struct Task *parent, s32 arg1) {
             p->cur = 0;
             p->unk250 = 0;
             p->tex = 0x28;
-            q = (Unk8006CB7CParent *)parent->vals;
-            p->x = q->x;
-            p->y = q->y;
-            p->z = q->z;
+            q = (Car *)parent->vals;
+            p->x = q->pos.vx;
+            p->y = q->pos.vy;
+            p->z = q->pos.vz;
             p->lastPosY = p->y;
             p->lastPosX = p->x;
             p->lastPosZ = p->z;
@@ -765,13 +724,13 @@ void createSkidMarks(struct Task *parent, s32 arg1) {
 
 void createBloodTracks(struct Task *parent, s32 arg1) {
     struct Task *t;
-    Unk8006CB7C *p;
-    Unk8006CB7CParent *q;
+    CarTrail *p;
+    Car *q;
     s16 i;
 
     t = createTaskAfter(parent, skidMarksTask, 0x27C);
     if (t != NULL) {
-        p = (Unk8006CB7C *)t->vals;
+        p = (CarTrail *)t->vals;
         t->flags = 0x31;
         p->parent = parent;
         p->parentId = parent->id;
@@ -784,10 +743,10 @@ void createBloodTracks(struct Task *parent, s32 arg1) {
         p->cur = 0;
         p->unk250 = 0;
         p->tex = 0x5528;
-        q = (Unk8006CB7CParent *)parent->vals;
-        p->x = q->x;
-        p->y = q->y;
-        p->z = q->z;
+        q = (Car *)parent->vals;
+        p->x = q->pos.vx;
+        p->y = q->pos.vy;
+        p->z = q->pos.vz;
         p->lastPosY = p->y;
         p->lastPosX = p->x;
         p->lastPosZ = p->z;
@@ -802,8 +761,9 @@ typedef struct {
     s32 uv1b;
     s32 uv1c;
     s32 pad14[5];
-} Unk8006CEE4_Tex;
+} BloodTex;
 
+/* WindscreenBlood as some functions read it: field types differ from WindscreenBlood. */
 typedef struct {
     s16 r[4][20];
     s16 ang[4][20];
@@ -816,14 +776,7 @@ typedef struct {
     s16 frame;
     s16 lap;
     s16 lapFrames;
-} Unk8006CEE4;
-
-typedef struct {
-    u8 pad0[0x196];
-    s16 externalView;
-    u8 pad198[0x12];
-    s16 cutscene;
-} Unk8006CEE4_Car;
+} WindscreenDrips;
 
 extern s16 gWiperAngle;
 extern s16 gWiperDir;
@@ -831,13 +784,13 @@ extern s16 gBloodOnScreen;
 extern s16 gSinTable[];
 
 void windscreenBloodTask(void) {
-    Unk8006CEE4 *p = (Unk8006CEE4 *)gCurTask->vals;
+    WindscreenDrips *p = (WindscreenDrips *)gCurTask->vals;
     POLY_FT4 *prim = gNextPrim;
     s16 i;
     s16 n;
     u8 dir;
 
-    if ((u8 *)prim - gPrimStart > 0xD4DFU || ((Unk8006CEE4_Car *)gPlayerCar)->cutscene != 0 || ((Unk8006CEE4_Car *)gPlayerCar)->externalView != 0) {
+    if ((u8 *)prim - gPrimStart > 0xD4DFU || gPlayerCar->cutscene != 0 || gPlayerCar->externalView != 0) {
         removeCurrentTask();
         return;
     }
@@ -873,10 +826,10 @@ void windscreenBloodTask(void) {
         prim->y2 = (gSinTable[(p->ang[2][i] + 0x400) & 0xFFF] * p->r[2][i] >> 12) + (p->y2[i] + 255);
         prim->x3 = (gSinTable[p->ang[3][i]] * p->r[3][i] >> 12) + 160;
         prim->y3 = (gSinTable[(p->ang[3][i] + 0x400) & 0xFFF] * p->r[3][i] >> 12) + (p->y3[i] + 255);
-        *(u32 *)&prim->u0 = ((Unk8006CEE4_Tex *)gTexInfo)[545].uv0;
-        *(u32 *)&prim->u1 = ((Unk8006CEE4_Tex *)gTexInfo)[545].uv1b;
-        *(u16 *)&prim->u2 = ((Unk8006CEE4_Tex *)gTexInfo)[545].uv2;
-        *(u16 *)&prim->u3 = ((Unk8006CEE4_Tex *)gTexInfo)[545].uv3;
+        *(u32 *)&prim->u0 = ((BloodTex *)gTexInfo)[545].uv0;
+        *(u32 *)&prim->u1 = ((BloodTex *)gTexInfo)[545].uv1b;
+        *(u16 *)&prim->u2 = ((BloodTex *)gTexInfo)[545].uv2;
+        *(u16 *)&prim->u3 = ((BloodTex *)gTexInfo)[545].uv3;
         SetPolyFT4(prim);
         SetSemiTrans(prim, 1);
         SetShadeTex(prim, 0);
@@ -919,7 +872,7 @@ typedef struct {
     s16 unk20A;
     s16 wiperDir;
     s16 unk20E;
-} Unk8006D474;
+} WindscreenBlood;
 
 extern s16 gWiperAngle;
 extern s16 gWiperDir;
@@ -928,7 +881,7 @@ void windscreenBloodTask(void);
 
 void createWindscreenBlood(void) {
     struct Task *t;
-    Unk8006D474 *p;
+    WindscreenBlood *p;
     s16 i;
     s16 r;
     s16 k;
@@ -943,7 +896,7 @@ void createWindscreenBlood(void) {
         gDiceKicks = 2;
         if (t != NULL) {
             t->flags = 0x11;
-            p = (Unk8006D474 *)t->vals;
+            p = (WindscreenBlood *)t->vals;
             i = 19;
             do {
                 r = randRange(0x1000);
@@ -979,11 +932,11 @@ typedef struct {
     u32 uv1;
     u16 uv2;
     u16 uv3;
-} Unk8006D6A4_Tex;
+} WiperTex;
 
 extern s16 gBloodOnScreen;
 extern s16 gWiperSpeed;
-extern Unk8006D6A4_Tex gWiperTex;
+extern WiperTex gWiperTex;
 
 void drawWiper(void) {
     POLY_FT4 *p;

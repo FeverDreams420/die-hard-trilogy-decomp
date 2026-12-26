@@ -69,7 +69,7 @@ void copyFromPlayerSave(void) {
     do {
         dst[i] = src[i];
     } while (i--);
-    gOptions = (Unk800B61A4 *)((u8 *)gSaveData + gSaveData->currentPlayer * 0x2F0 + 0x2D0);
+    gOptions = (Options *)((u8 *)gSaveData + gSaveData->currentPlayer * 0x2F0 + 0x2D0);
 }
 
 u8 getChecksum(u8 *data, s32 len) {
@@ -294,13 +294,13 @@ s32 hasSaveFile(s16 slot) {
 typedef struct {
     u8 pad0[0x1C];
     s32 page;
-} Unk80055074;
+} SaveBlock;
 
 extern u8 gSavedMenu[];
 
 extern void copyFromPlayerSave(void);
 
-void saveToMemory(Unk80055074 *obj) {
+void saveToMemory(SaveBlock *obj) {
     copyFromPlayerSave();
     obj->page = (s32)gSavedMenu;
     resetMenu(obj);
@@ -321,7 +321,7 @@ long isCardFormatted(s16 chan);
 s32 hasSaveFile(s16 slot);
 
 void saveGame(s32 menu, s16 mode) {
-    Unk80055074 *obj;
+    SaveBlock *obj;
     s16 card0;
     s16 card1;
     s32 ok;
@@ -332,7 +332,7 @@ void saveGame(s32 menu, s16 mode) {
     closeVblankEvent();
     pauseCdAudio();
     openCardEvents();
-    obj = (Unk80055074 *)menu;
+    obj = (SaveBlock *)menu;
     card0 = isCardPresent(0);
     card1 = isCardPresent(0x10);
     gCardSlot = mode;
@@ -377,9 +377,9 @@ void saveGame(s32 menu, s16 mode) {
 }
 #endif
 
-s32 formatCard(Unk800517F0 *obj, s32 arg1);
+s32 formatCard(MenuState *obj, s32 arg1);
 
-void startCardFormat(Unk800517F0 *obj, s16 arg1) {
+void startCardFormat(MenuState *obj, s16 arg1) {
     gCardSlot = arg1;
     formatCard(obj, 0);
 }
@@ -388,7 +388,7 @@ extern u8 D_80093F54[];
 extern u8 D_80093D34[];
 extern u8 D_80093FDC[];
 
-s32 formatCard(Unk800517F0 *obj, s32 arg1) {
+s32 formatCard(MenuState *obj, s32 arg1) {
     char unused[128];
     s16 a;
     s16 b;
@@ -404,14 +404,14 @@ s32 formatCard(Unk800517F0 *obj, s32 arg1) {
     }
     if (a == 0 && b == 0) {
         closeCardEvents();
-        obj->menu = D_80093F54;
+        obj->page = D_80093F54;
         resetMenu(obj);
         openVblankEvent();
         return 0;
     }
     if (a != 0 && b != 0) {
         closeCardEvents();
-        obj->menu = D_80093D34;
+        obj->page = D_80093D34;
         resetMenu(obj);
         openVblankEvent();
         return 0;
@@ -421,7 +421,7 @@ s32 formatCard(Unk800517F0 *obj, s32 arg1) {
     } else {
         format("bu10:");
     }
-    obj->menu = D_80093FDC;
+    obj->page = D_80093FDC;
     resetMenu(obj);
     openVblankEvent();
     closeCardEvents();

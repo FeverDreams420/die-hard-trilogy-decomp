@@ -25,7 +25,7 @@
 #include "dh2/ui/results.h"
 #include "dh2/ui/text.h"
 
-extern Unk8003BA6C_Task *createTask(void (*fn)(), s16 flags, s16 size);
+extern TaskData *createTask(void (*fn)(), s16 flags, s16 size);
 
 extern s16 gSpotX;
 extern s16 gSpotZ;
@@ -50,25 +50,25 @@ typedef struct {
     s16 height;
     u8 pad42[4];
     s16 delay;
-} Unk80067298;
+} FallingLetter;
 
 typedef struct {
     u8 pad0[0x266];
     u8 taken[1];
-} Unk80067298_Owner;
+} LetterOwner;
 
 extern s16 gStageCenterDepth;
 
 extern void drawHeldLetter();
 
 void letterFallTask(void) {
-    Unk80067298 *p = (Unk80067298 *)gCurTask->vals;
+    FallingLetter *p = (FallingLetter *)gCurTask->vals;
     s16 r = getSpotBrightness(&p->pos);
-    Unk80067298_Owner *o;
+    LetterOwner *o;
     SVECTOR v;
 
     if (gTaskPtrs[19] != NULL) {
-        o = (Unk80067298_Owner *)gTaskPtrs[19]->vals;
+        o = (LetterOwner *)gTaskPtrs[19]->vals;
         if (p->delay-- > 0) {
             return;
         }
@@ -99,7 +99,7 @@ void createFallingLetter(s32 a, s16 b) {
 
     n = a;
     if (t != NULL) {
-        Unk80067298 *d = (Unk80067298 *)t->vals;
+        FallingLetter *d = (FallingLetter *)t->vals;
 
         initAnim(d);
         setAnim(d, 0x19, 0, 0x52, 8);
@@ -126,10 +126,10 @@ typedef struct {
     u8 pad40[2];
     s16 dist;
     s16 angle;
-} Unk800674E8;
+} LeavingLetter;
 
 void letterLeaveTask(void) {
-    Unk800674E8 *p = (Unk800674E8 *)gCurTask->vals;
+    LeavingLetter *p = (LeavingLetter *)gCurTask->vals;
     SVECTOR v;
 
     p->dist -= 0x20;
@@ -153,22 +153,14 @@ void letterLeaveTask(void) {
     advanceAnim(p);
 }
 
-typedef struct {
-    u8 pad0[0x3E];
-    s16 letter;
-    u8 pad40[2];
-    s16 dist;
-    s16 angle;
-} Unk8006762C;
-
 void letterLeaveTask(void);
 
 void createLeavingLetter(s16 a, s16 b, s16 c) {
     struct Task *t = createPlainTask(letterLeaveTask, 0x48);
-    Unk8006762C *d;
+    LeavingLetter *d;
 
     if (t != NULL) {
-        d = (Unk8006762C *)t->vals;
+        d = (LeavingLetter *)t->vals;
         initAnim(d);
         setAnim(d, 7, 0, 0x52, 8);
         d->dist = b;
@@ -181,14 +173,14 @@ typedef struct {
     SVECTOR *v[4];
     u8 pad10[2];
     u16 tri;
-} Unk800676BC_Face;
+} LetterFace;
 
 typedef struct {
     u8 pad0[0xC];
     u16 count;
     u8 padE[6];
-    Unk800676BC_Face faces[1];
-} Unk800676BC_Mesh;
+    LetterFace faces[1];
+} LetterMesh;
 
 extern SVECTOR gLetterVerts[];
 extern u8 D_800B6718[];
@@ -210,8 +202,8 @@ void drawHeldLetter(pos, arg1, arg2, arg3, arg4)
     VECTOR b;
     VECTOR c;
     u8 grad[8][4];
-    Unk800676BC_Mesh *mesh;
-    Unk800676BC_Face *f;
+    LetterMesh *mesh;
+    LetterFace *f;
     PackedG3 *g3;
     PackedG4 *p;
     s32 z;
@@ -384,20 +376,20 @@ void drawSpotlitFloor(void) {
 
 typedef struct {
     u8 pad0[0x2C];
-} Unk80068104_Anim;
+} PickedLetterAnim;
 
 typedef struct {
     s16 a;
     s16 b;
     u8 pad4[4];
-} Unk80068104_Seg;
+} PickedLetterSeg;
 
 typedef struct {
     u8 pad0[0x34];
-    Unk80068104_Anim anim0;
+    PickedLetterAnim anim0;
     u8 pad60[0x2C];
-    Unk80068104_Anim anim[8];
-    Unk80068104_Seg seg[8];
+    PickedLetterAnim anim[8];
+    PickedLetterSeg seg[8];
     s16 playerAngle;
     s16 playerTurn;
     u8 pad230[0x6A];
@@ -408,10 +400,10 @@ typedef struct {
     s16 wheelRadius;
     u8 pad2B8[4];
     s16 pickedRadius;
-} Unk80068104;
+} PickedLetters;
 
 void drawPickedLetters(void) {
-    Unk80068104 *v = (Unk80068104 *)gCurTask->vals;
+    PickedLetters *v = (PickedLetters *)gCurTask->vals;
     SVECTOR rot;
     SVECTOR p1;
     SVECTOR off = {0, 0, -0x708, 0};
@@ -420,7 +412,7 @@ void drawPickedLetters(void) {
     s16 fade;
     s16 dist;
     s16 i;
-    Unk80068104_Anim *a;
+    PickedLetterAnim *a;
 
     rot.vx = 0;
     rot.vz = 0;
@@ -460,9 +452,9 @@ void drawPickedLetters(void) {
         if (v->mode == 2) {
             gTempPos2.vy = rot.vy + 0x800;
         } else {
-            gTempPos2.vy = angleXZ((Unk8002A35C *)&p1, (Unk8002A35C *)&p2);
+            gTempPos2.vy = angleXZ((Point3 *)&p1, (Point3 *)&p2);
         }
-        if (distanceXZ((Unk8002A35C *)&p1, (Unk8002A35C *)&p2) > 10) {
+        if (distanceXZ((Point3 *)&p1, (Point3 *)&p2) > 10) {
             changeAnim((Anim *)&v->anim[i], 14, randomAnimTime(14), (s16)randRange(0x14) + 0x52, 8);
         } else {
             gTempPos2.vy = rot.vy + 0x800;
@@ -508,7 +500,7 @@ void setOrbitCamera(s16 y, s16 unused) {
     gTempPos2.vz = vz;
     gTempPos2.vy = vy;
     transformPoint(&gTempPos, &gTempPos2, &gStageCenter, &gCameraPos);
-    lookAtAngles((Unk8002A35C *)&gStageCenter, (Unk8002A35C *)&gCameraPos, (Unk8002A35C *)&gCameraRot);
+    lookAtAngles((Point3 *)&gStageCenter, (Point3 *)&gCameraPos, (Point3 *)&gCameraRot);
     gCameraRot.vx -= D_800B6740;
     SetGeomOffset(gScreenWidth / 2, gScreenHeight / 2);
     SetFogNear(0x7D00, 0x100);
@@ -528,7 +520,7 @@ void setNameEntryCamera(s16 y, s16 unused) {
     gTempPos2.vz = vz;
     gTempPos2.vy = vy;
     transformPoint(&gTempPos, &gTempPos2, &gStageCenter, &gCameraPos);
-    lookAtAngles((Unk8002A35C *)&gStageCenter, (Unk8002A35C *)&gCameraPos, (Unk8002A35C *)&gCameraRot);
+    lookAtAngles((Point3 *)&gStageCenter, (Point3 *)&gCameraPos, (Point3 *)&gCameraRot);
     gCameraRot.vx -= D_800B674C;
     SetGeomOffset(gScreenWidth / 2, gScreenHeight / 2);
     SetFogNear(0x7D00, 0x100);
@@ -586,7 +578,7 @@ typedef struct {
     s16 camHeightTarget;
     s16 timer;
     s16 unk2F6;
-} Unk8006871C;
+} NameEntryDraw;
 
 extern SVECTOR D_800B6750;
 extern char D_800B6758[];
@@ -609,7 +601,7 @@ void nameEntryTask(void) {
     SVECTOR selPos;
     s16 selAngle;
     ScoreTable *table;
-    Unk8006871C *d;
+    NameEntryDraw *d;
     s16 sel;
     s16 i;
     s16 scale;
@@ -619,7 +611,7 @@ void nameEntryTask(void) {
     s16 step;
     struct Task **tp;
 
-    d = (Unk8006871C *)gCurTask->vals;
+    d = (NameEntryDraw *)gCurTask->vals;
     table = (ScoreTable *)&gSaveData->maps[gSaveData->currentPlayer][0xF0];
     gMenuPad = readMenuPad();
     selAngle = 0;
@@ -825,10 +817,10 @@ typedef struct {
     s16 targetDist;
     s16 targetAngleSpeed;
     s16 timer;
-} Unk80069368;
+} Spotlight;
 
 void spotlightTask(void) {
-    Unk80069368 *p = (Unk80069368 *)gCurTask->vals;
+    Spotlight *p = (Spotlight *)gCurTask->vals;
     SVECTOR v;
     SVECTOR rot;
 
@@ -856,18 +848,8 @@ void spotlightTask(void) {
 
 void spotlightTask(void);
 
-typedef struct {
-    s16 dist;
-    s16 angle;
-    s16 distSpeed;
-    s16 angleSpeed;
-    s16 targetDist;
-    s16 targetAngleSpeed;
-    s16 timer;
-} Unk80069474;
-
 void spotlightInitTask(void) {
-    Unk80069474 *p = (Unk80069474 *)gCurTask->vals;
+    Spotlight *p = (Spotlight *)gCurTask->vals;
 
     p->dist = 0;
     p->targetDist = 0x500;
@@ -893,10 +875,10 @@ typedef struct {
     s16 camAngle;
     u8 pad2[0x2];
     s32 score;
-    Unk80035384 letterAnim;
-    Unk80035384 playerAnim;
-    Unk80035384 anim2;
-    Unk80035384 pickedAnims[8];
+    CharAnim letterAnim;
+    CharAnim playerAnim;
+    CharAnim anim2;
+    CharAnim pickedAnims[8];
     u8 pad1EC[0x40];
     s16 playerAngle;
     s16 playerTurn;
@@ -915,7 +897,7 @@ typedef struct {
     s16 camHeightTarget;
     s16 timer;
     s16 unk2F6;
-} Unk80069518;
+} NameEntry;
 
 s16 insertScore(ScoreTable *t, u32 score, char *name);
 void createFallingLetter(s32 a, s16 b);
@@ -924,7 +906,7 @@ void highScoreInitTask(void);
 
 void nameEntryInitTask(void) {
     s16 i;
-    Unk80069518 *p = (Unk80069518 *)gCurTask->vals;
+    NameEntry *p = (NameEntry *)gCurTask->vals;
     u8 *t = &gSaveData->maps[gSaveData->currentPlayer][0xF0];
 
     blankDisplay(0xA);
@@ -1091,14 +1073,14 @@ typedef struct {
     s16 camHeight;
     s16 slide;
     s16 targetHeight;
-    u8 pad8[2];
+    s16 unk8;
     s16 targetTimer;
     s16 camSpeed;
     s16 settled;
     s16 walkersLeft;
     s16 walkerTimer;
     s16 timeout;
-} Unk80069DC4;
+} HighScores;
 
 extern RECT D_800B6760;
 extern char gTextHardestScores[];
@@ -1108,7 +1090,7 @@ extern s32 gPad2Mapped;
 extern void createScoreWalker(void);
 
 void highScoreTask(void) {
-    Unk80069DC4 *d = (Unk80069DC4 *)gCurTask->vals;
+    HighScores *d = (HighScores *)gCurTask->vals;
     RECT unused = D_800B6760;
     ScoreTable *t = (ScoreTable *)&gSaveData->maps[gSaveData->currentPlayer][0xF0];
     s16 y;
@@ -1191,24 +1173,29 @@ typedef struct {
     s16 anim;
     s16 animStep;
     u8 pad4[0xE];
-} Unk80096104;
+} ScriptAnim;
 
-extern Unk80096104 gScriptAnims[];
+extern ScriptAnim gScriptAnims[];
 
+/* ScoreWalker as some functions read it: field types differ from ScoreWalker. */
 typedef struct {
-    u8 pad0[0x1A8];
+    u8 pad0[0x34];
+    SVECTOR rot;
+    u8 pad3C[0x16C];
     Anim anim;
     u8 pad1C8[0xC];
     s16 spinX;
     u8 pad1D6[2];
     s16 spinZ;
-} Unk8006A1CC;
+    u8 pad1DA[0x26];
+    s32 carrier;
+} ScoreWalkerInit;
 
-void nextWalkerAnim(Unk8006A1CC *p) {
+void nextWalkerAnim(ScoreWalkerInit *p) {
     s16 r = randRange(0x57);
 
     changeAnim(&p->anim, gScriptAnims[r].anim, 0, 0x52, 0x10);
-    setAnimStep((Unk8004FBEC *)p, gScriptAnims[r - 1].animStep);
+    setAnimStep((Actor *)p, gScriptAnims[r - 1].animStep);
     p->spinX = 0;
     p->spinZ = 0;
 }
@@ -1216,12 +1203,12 @@ void nextWalkerAnim(Unk8006A1CC *p) {
 typedef struct {
     SVECTOR rot;
     u8 pad8[0x16C];
-} Unk80061844_Model;
+} WalkerModel;
 
 typedef struct {
-    Unk8002A35C pos;
+    Point3 pos;
     u8 pad6[0x26];
-    Unk80061844_Model model;
+    WalkerModel model;
     Anim anim;
     u8 pad1C0[0x10];
     SVECTOR vel;
@@ -1231,19 +1218,10 @@ typedef struct {
     u8 pad1F0[0xC];
     struct Task *unk1FC;
     s32 unk200;
-} Unk80061844;
+} ScoreWalker;
 
-typedef struct {
-    u8 pad0[0x34];
-    SVECTOR rot;
-    u8 pad3C[0x16C];
-    Anim anim;
-    u8 pad1C8[0x38];
-    s32 carrier;
-} Unk8006A268;
-
-void initScoreWalker(Unk80061844 *obj) {
-    Unk8006A268 *p = (Unk8006A268 *)obj;
+void initScoreWalker(ScoreWalker *obj) {
+    ScoreWalkerInit *p = (ScoreWalkerInit *)obj;
 
     gTempPos.vx = 0;
     gTempPos.vz = 0;
@@ -1263,9 +1241,9 @@ void initScoreWalker(Unk80061844 *obj) {
 }
 
 void scoreWalkerTask(void) {
-    Unk80054100 *p = (Unk80054100 *)gCurTask->vals;
+    Actor *p = (Actor *)gCurTask->vals;
     s16 scale = 0x1000;
-    s16 d = distanceXZ((Unk8002A35C *)p, (Unk8002A35C *)&gStageCenter);
+    s16 d = distanceXZ((Point3 *)p, (Point3 *)&gStageCenter);
 
     if (d > 0x9F0) {
         scale = 0x1000 - (d - 0x9F0) * 16;
@@ -1273,9 +1251,9 @@ void scoreWalkerTask(void) {
             scale = 0;
         }
     }
-    drawCharacter(p, p->rot, scale, 0, p->anim);
+    drawCharacter(p, &p->rot, scale, 0, &p->anim);
     moveActor(p);
-    if ((s16)advanceAnim(p->anim)) {
+    if ((s16)advanceAnim(&p->anim)) {
         nextWalkerAnim(p);
     }
     if (d > 0xAF1) {
@@ -1283,36 +1261,22 @@ void scoreWalkerTask(void) {
     }
 }
 
-extern void initScoreWalker(Unk80061844 *obj);
+extern void initScoreWalker(ScoreWalker *obj);
 extern void scoreWalkerTask(void);
 
 void createScoreWalker(void) {
-    Unk8003BA6C_Task *task;
+    TaskData *task;
 
     task = createTask(scoreWalkerTask, 3, 0x2a0);
     if (task != NULL) {
-        initScoreWalker((Unk80061844 *)task->data);
+        initScoreWalker((ScoreWalker *)task->data);
     }
 }
 
 void highScoreTask(void);
 
-typedef struct {
-    s16 camAngle;
-    s16 camHeight;
-    s16 slide;
-    s16 targetHeight;
-    s16 unk8;
-    s16 targetTimer;
-    s16 camSpeed;
-    s16 settled;
-    s16 walkersLeft;
-    s16 walkerTimer;
-    s16 timeout;
-} Unk8006A474;
-
 void highScoreInitTask(void) {
-    Unk8006A474 *p = (Unk8006A474 *)gCurTask->vals;
+    HighScores *p = (HighScores *)gCurTask->vals;
 
     gDebugStep = 7;
     gGameMode = 2;

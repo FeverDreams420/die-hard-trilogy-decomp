@@ -7,7 +7,7 @@
 #include "dh3/game_types.h"
 
 void updatePedals(void);
-void resetMenu(Unk800517F0 *p);
+void resetMenu(MenuState *p);
 void titleMenuInitTask(void);
 void pauseInitTask(void);
 

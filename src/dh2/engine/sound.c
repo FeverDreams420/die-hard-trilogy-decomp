@@ -4,7 +4,7 @@
 #include "psyq/stdio.h"
 #include "task.h"
 #include "dh2/dh2.h"
-#include "dh2/unk_80063ACC.h"
+#include "dh2/results.h"
 #include "dh2/vec.h"
 #include "dh2/game_types.h"
 #include "dh2/game.h"
@@ -114,14 +114,14 @@ typedef struct {
     s16 fadeTime;
     u8 pad22[6];
     s32 callback;
-} Unk801D9DAC;
+} VoiceState;
 
-extern Unk801D9DAC gVoices[];
+extern VoiceState gVoices[];
 
 void stopVoice(s16 voice);
 
 void voiceFadeOut(s16 voice) {
-    Unk801D9DAC *e = &gVoices[voice];
+    VoiceState *e = &gVoices[voice];
     s16 st;
 
     if (e->state > 10) {
@@ -148,14 +148,14 @@ void voiceFadeOut(s16 voice) {
 
 void voiceStopWhenDone(s16 voice);
 
-void playGlassSound(Unk8002A35C *pos) {
+void playGlassSound(Point3 *pos) {
     s16 dist;
     s16 pan;
     s16 vol;
     SVECTOR unused;
 
-    dist = distanceXZ(pos, (Unk8002A35C *)&gCameraPos);
-    pan = (gSinTable[((u16)gCameraRotY + angleXZ((Unk8002A35C *)&gCameraPos, pos)) & 0xFFF] + 0x1000) >> 1;
+    dist = distanceXZ(pos, (Point3 *)&gCameraPos);
+    pan = (gSinTable[((u16)gCameraRotY + angleXZ((Point3 *)&gCameraPos, pos)) & 0xFFF] + 0x1000) >> 1;
     vol = lerp12(0x3FFF, 10000, dist / 2);
     if (vol < 0x400) {
         vol = 0x400;
@@ -272,7 +272,7 @@ extern s16 gSpeechLocked;
 
 void checkSpeechEnd(s16 voice) {
     s16 status = SpuGetKeyStatus(1 << voice);
-    Unk801D9DAC *p = &gVoices[voice];
+    VoiceState *p = &gVoices[voice];
 
     if (gVoices[voice].state >= 6 && (status == 0 || status == 3) && p->state >= 11) {
         gSpeechLocked = 0;
@@ -305,8 +305,8 @@ void playSpeech(s16 voice) {
 
 void playSoundAtPos(s16 id, void *pos) {
     u8 unused[8];
-    s16 dist = distanceXZ(pos, (Unk8002A35C *)&gCameraPos);
-    s32 ang = angleXZ((Unk8002A35C *)&gCameraPos, pos);
+    s16 dist = distanceXZ(pos, (Point3 *)&gCameraPos);
+    s32 ang = angleXZ((Point3 *)&gCameraPos, pos);
     s16 pan = (gSinTable[((u16)gCameraRotY + ang) & 0xFFF] + 0x1000) >> 1;
     s16 vol = lerp12(0x3FFF, 0x2710, dist / 2);
 
@@ -323,8 +323,8 @@ void playSoundAtPos(s16 id, void *pos) {
 
 void playImpactSound(s16 id, void *pos) {
     u8 unused[8];
-    s16 dist = distanceXZ(pos, (Unk8002A35C *)&gCameraPos);
-    s32 ang = angleXZ((Unk8002A35C *)&gCameraPos, pos);
+    s16 dist = distanceXZ(pos, (Point3 *)&gCameraPos);
+    s32 ang = angleXZ((Point3 *)&gCameraPos, pos);
     s16 pan = (gSinTable[((u16)gCameraRotY + ang) & 0xFFF] + 0x1000) >> 1;
     s16 vol = lerp12(0x3FFF, 0x2710, dist / 2);
 
@@ -341,8 +341,8 @@ void playImpactSound(s16 id, void *pos) {
 
 void playFarSound(s16 id, void *pos) {
     u8 unused[8];
-    s16 dist = distanceXZ(pos, (Unk8002A35C *)&gCameraPos);
-    s32 ang = angleXZ((Unk8002A35C *)&gCameraPos, pos);
+    s16 dist = distanceXZ(pos, (Point3 *)&gCameraPos);
+    s32 ang = angleXZ((Point3 *)&gCameraPos, pos);
     s16 pan = (gSinTable[((u16)gCameraRotY + ang) & 0xFFF] + 0x1000) >> 1;
     s16 vol = lerp12(0xFFF, 0x1388, dist);
 
@@ -362,28 +362,30 @@ typedef struct {
     s16 volume;
     s16 pitch;
     s16 sound;
-    s16 padA;
-    u32 state;
-    u8 pad10[8];
+    s32 state;
+    s16 panStep;
+    s16 volumeStep;
+    s16 pitchStep;
+    s16 unk16;
     struct Task *task;
-    s32 id;
+    s32 taskId;
     s16 fadeTime;
     s16 fadeLevel;
     s16 fadeStep;
-    s16 pad26;
-    s32 callback;
-} Unk80066168;
+    s16 unk26;
+    s32 unk28;
+} Voice;
 
 typedef struct {
-    Unk8002A35C pos;
+    Point3 pos;
     s16 pad6;
     s16 unk8;
-} Unk80066168_Obj;
+} SoundOwner;
 
 extern void setVoiceVolume(s32 left, s32 right, s16 voice);
 
 void voiceFollowTask(s16 voice) {
-    Unk80066168 *p = (Unk80066168 *)&gVoices[voice];
+    Voice *p = (Voice *)&gVoices[voice];
     struct Task *t = p->task;
     s32 unused[2];
     s16 status;
@@ -391,12 +393,12 @@ void voiceFollowTask(s16 voice) {
     s16 l;
     s16 r;
 
-    if (p->id != -1) {
-        if (t->id != p->id) {
+    if (p->taskId != -1) {
+        if (t->id != p->taskId) {
             p->fadeStep = 60;
-            p->id = -1;
+            p->taskId = -1;
         } else {
-            Unk80066168_Obj *o = (Unk80066168_Obj *)t->vals;
+            SoundOwner *o = (SoundOwner *)t->vals;
             s16 dist;
             s32 ang;
 
@@ -404,8 +406,8 @@ void voiceFollowTask(s16 voice) {
                 stopVoice(voice);
                 return;
             }
-            dist = distanceXZ(&o->pos, (Unk8002A35C *)&gCameraPos);
-            ang = angleXZ((Unk8002A35C *)&gCameraPos, &o->pos);
+            dist = distanceXZ(&o->pos, (Point3 *)&gCameraPos);
+            ang = angleXZ((Point3 *)&gCameraPos, &o->pos);
             p->pan = (gSinTable[((u16)gCameraRotY + ang) & 0xFFF] + 0x1000) >> 1;
             p->volume = lerp12(0x3FFF, 0x2710, dist / 4);
         }
@@ -413,7 +415,7 @@ void voiceFollowTask(s16 voice) {
     vol = p->volume * p->fadeLevel >> 12;
     p->fadeLevel = stepTowards(p->fadeLevel, 0, p->fadeStep * gFrameStep);
     status = SpuGetKeyStatus(1 << voice);
-    if ((status == 0 || status == 3 || p->fadeLevel == 0) && p->state >= 11) {
+    if ((status == 0 || status == 3 || p->fadeLevel == 0) && (u32)p->state >= 11) {
         stopVoice(voice);
         return;
     }
@@ -516,6 +518,7 @@ void voiceStopWhenDone(s16 voice) {
     }
 }
 
+/* Voice as some functions read it: field types differ from Voice. */
 typedef struct {
     s16 pan;
     s16 pitchExtra;
@@ -523,11 +526,11 @@ typedef struct {
     s16 pitch;
     s16 sound;
     u8 padA[0x1E];
-} Unk80066770;
+} VoiceEcho;
 
 void voiceEcho(s16 voice) {
-    Unk80066770 s;
-    Unk801D9DAC *e = &gVoices[voice];
+    VoiceEcho s;
+    VoiceState *e = &gVoices[voice];
 
     if (e->state == 8 && e->volume > 0x100) {
         s.pan = 0x1000 - e->pan;
@@ -535,20 +538,20 @@ void voiceEcho(s16 voice) {
         s.volume = e->volume >> 1;
         s.pitch = e->pitch;
         s.sound = e->sound;
-        playSound((Unk8015EB3C *)&s, (s32)voiceEcho);
+        playSound((SoundRequest *)&s, (s32)voiceEcho);
     } else if (e->state > 8) {
         voiceStopWhenDone(voice);
     }
 }
 
-void playHitSound(s32 vol, Unk8002A35C *pos) {
+void playHitSound(s32 vol, Point3 *pos) {
     s16 pan;
     s32 dir;
     s16 dist;
 
-    pan = (gSinTable[((u16)gCameraRotY + angleXZ((Unk8002A35C *)&gCameraPos, pos)) & 0xFFF] + 0x1000) >> 1;
+    pan = (gSinTable[((u16)gCameraRotY + angleXZ((Point3 *)&gCameraPos, pos)) & 0xFFF] + 0x1000) >> 1;
     dir = (pan < 0x800) ? 0x100 : -0x100;
-    dist = distanceXZ(pos, (Unk8002A35C *)&gCameraPos);
+    dist = distanceXZ(pos, (Point3 *)&gCameraPos);
     if (dist < 0) {
         dist = 0;
     }
@@ -570,7 +573,7 @@ void stopVoice(s16 v);
 void voiceStopWhenDone(s16 v);
 
 void voiceSweep(s16 v) {
-    Unk801D9DAC *e = &gVoices[v];
+    VoiceState *e = &gVoices[v];
     s32 n;
 
     gVoiceAttr.mask = 0;
@@ -612,29 +615,9 @@ void voiceSweep(s16 v) {
 }
 
 extern s32 gSoundAddrs[];
-typedef struct {
-    s16 pan;
-    s16 pitchExtra;
-    s16 volume;
-    s16 pitch;
-    s16 sound;
-    s16 padA;
-    s32 state;
-    s16 panStep;
-    s16 volumeStep;
-    s16 pitchStep;
-    s16 unk16;
-    s32 task;
-    s32 taskId;
-    s16 fadeTime;
-    s16 fadeLevel;
-    s16 fadeStep;
-    s16 unk26;
-    s32 unk28;
-} Unk80066B70;
 
-void playSound(Unk8015EB3C *e, s32 arg1) {
-    Unk80066B70 *p;
+void playSound(SoundRequest *e, s32 arg1) {
+    Voice *p;
     s16 found = 0;
     s16 i;
     s32 bit;
@@ -680,7 +663,7 @@ void playSound(Unk8015EB3C *e, s32 arg1) {
     if (arg1 == 0) {
         gVoices[gVoiceIndex].callback = 0;
     } else {
-        p = (Unk80066B70 *)&gVoices[gVoiceIndex];
+        p = (Voice *)&gVoices[gVoiceIndex];
         p->pan = e->pan;
         p->pitchExtra = e->pitchExtra;
         p->volume = e->volume;
@@ -755,9 +738,9 @@ void initSound(void) {
 extern char D_800889B8[];
 extern s32 gSoundAddrs[];
 
-s32 loadSounds(s32 base, Unk8006704C *bank) {
+s32 loadSounds(s32 base, SoundTable *bank) {
     s32 count = bank->count;
-    Unk8006704C_Entry *e = bank->entries;
+    SoundTableEntry *e = bank->entries;
     u8 *data = (u8 *)(e + count);
     s32 addr = SpuMalloc(bank->size);
     s32 i;

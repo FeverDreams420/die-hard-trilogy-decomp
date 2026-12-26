@@ -23,7 +23,7 @@ typedef struct {
     s16 clouds;
     s16 secretLevel;
     s16 pedalCentre;
-} Unk800B61A4;
+} Options;
 
 typedef struct {
     SVECTOR pts[5];
@@ -35,7 +35,7 @@ typedef struct {
     u8 pad46[0x10];
     s16 cameraHeight;
     u8 pad58[0xC];
-} Unk80092480;
+} CarStats;
 
 typedef struct {
     s16 h0;
@@ -43,76 +43,53 @@ typedef struct {
     s16 h2;
     s16 h3;
     s16 flags;
-} Unk800B62C4_Cell;
+} MapCellInfo;
 
 typedef struct {
     u8 pad0[0x300];
-    Unk800B62C4_Cell cells[1];
-} Unk800B62C4_Block;
+    MapCellInfo cells[1];
+} MapBlockData;
 
 typedef struct {
-    Unk800B62C4_Block *block;
+    MapBlockData *block;
     u8 pad4;
     u8 area;
     u8 id;
     u8 pad7;
-} Unk800B62C4;
+} MapBlockInfo;
 
 typedef struct {
-    u8 pad[0x14];
+    SVECTOR *v[4];
+    u8 pad10[2];
+    u16 pad12;
     s32 drawFunc;
     s32 unk18;
-} Unk80021854_Prim;
+} FlatPrim;
 
 typedef struct {
-    u8 pad0[0x10];
     VECTOR pos;
-} Unk80021FC4_Src;
-
-typedef struct {
-    u8 pad0[0x1C];
     SVECTOR rot;
-    SVECTOR vel;
-    u8 pad2C[0x46];
+    void (*update)(void);
+    SVECTOR rot1C;
+    SVECTOR v;
+    struct Task *target;
+    u8 pad30[0x36];
+    s16 unk66;
+    u8 pad68[2];
+    s16 unk6A;
+    s16 heliTime;
+    s16 unk6E;
+    s16 unk70;
     s16 camHeight;
-} Unk80021FC4;
-
-typedef struct {
-    u8 pad0[8];
-    s16 type;
-    u8 padA[4];
-    s16 unkE;
-    VECTOR pos;
-    s16 rotX;
-    u16 rotY;
-    s16 rotZ;
-    u8 pad26[2];
-    u8 sizeX[4];
-    s32 sizeY;
-    s32 sizeZ;
-    u8 pad34[0x1C];
-    VECTOR posFx;
-    s16 speed;
-    u8 pad62[0x42];
-    s16 velX;
-    s16 padA6;
-    s16 velZ;
-    u8 padAA[0x4A];
-    s32 cornerVelY[4];
-    u8 pad104[0x20];
-    s16 turbo;
-    u8 pad126[0x26];
-    s16 airTime;
-    u8 pad14E[0x26];
-    s16 roll;
-    s16 pitch;
-    u8 pad178[0x1E];
-    s16 externalView;
-    u8 pad198[0x12];
-    s16 cutscene;
-    u8 pad1AC[0x36];
-    s16 velYaw;
-} Unk800B659C;
+    u8 pad74[2];
+    s16 unk76;
+    s16 orbitYaw;
+    s16 orbitTurn;
+    s16 orbitTarget;
+    s16 labelTime;
+    SVECTOR aim;
+    VECTOR base;
+} Camera;
 
 typedef struct {
     u8 maps[8][0x2F0];
@@ -124,7 +101,7 @@ typedef struct {
     s16 usRelease;
     s16 mono;
     s16 attractMode;
-} Unk800B6614;
+} SaveData;
 
 typedef struct {
     s16 pan;
@@ -142,7 +119,7 @@ typedef struct {
     u8 unk18;
     u8 unk19;
     u8 unk1A;
-} Unk8015EB3C;
+} SoundRequest;
 
 typedef struct {
     u8 pad0[0x20];
@@ -175,7 +152,7 @@ typedef struct {
     s16 time;
     u8 pad192[6];
     VECTOR v198[2];
-} Unk80024150;
+} WalkersCutscene;
 
 typedef struct {
     s16 dispBuffer;
@@ -183,27 +160,28 @@ typedef struct {
     s16 scale;
     s16 view;
     void (*callback)(void);
-} Unk800B5F34;
+} DrawStep;
 
 typedef struct {
     DRAWENV draw;
     DISPENV disp;
-} Unk801FA658;
+} FrameDrawEnv;
 
 typedef struct {
     s32 x, y, z, pad;
-} Unk80027744_Vec;
+} CornerVec;
 
+/* Car as some functions read it: field types differ from Car. */
 typedef struct {
     u8 pad0[0x50];
     s32 posFxX, posFxY, posFxZ;
     s32 pad5C[2];
-    Unk80027744_Vec corners[4];
+    CornerVec corners[4];
     s32 padA4[4];
-    Unk80027744_Vec prevCorners[4];
+    CornerVec prevCorners[4];
     u8 padF4[0x1B4 - 0xF4];
     s32 prevPosFxX, prevPosFxY, prevPosFxZ;
-} Unk80027744;
+} CarCorners;
 
 #define ABS(x) ((x) < 0 ? -(x) : (x))
 
@@ -228,21 +206,21 @@ typedef struct {
     u8 cx;
     u8 cy;
     u16 cluts[8];
-} Unk8018CDD4;
+} TexInfo;
 
 typedef struct {
     s32 v[4];
     s32 tex;
     s32 next;
     s32 unk18;
-} Unk8002BFF4_Prim;
+} PackedModelPrim;
 
 typedef struct {
     s32 base;
     u16 unk4;
     u16 pad6;
-    Unk8002BFF4_Prim prims[1];
-} Unk8002BFF4_Model;
+    PackedModelPrim prims[1];
+} PackedModel;
 
 typedef struct {
     u16 level;
@@ -250,7 +228,7 @@ typedef struct {
     u8 pad4[4];
     s16 name;
     s16 unkA;
-} Unk800936C4;
+} StageInfo;
 
 typedef struct {
     u16 headTex;
@@ -260,104 +238,110 @@ typedef struct {
     u16 overlayTex;
     u8 bodyType;
     u8 padB;
-} Unk800928CC;
+} Look;
 
 typedef struct {
     void (*func)();
     s16 obj;
     s16 arg;
-} Unk800B615C;
+} SpawnerDef;
 
 typedef struct {
     s16 unk0;
     s16 unk2;
-} Unk8003BA6C_Data;
+} TaskHead;
 
-typedef struct Unk8003BA6C_Task {
+typedef struct TaskData {
     u8 pad[0x1C];
-    Unk8003BA6C_Data *data;
+    TaskHead *data;
     u8 pad20[8];
     u8 unk28;
     u8 unk29;
     u8 unk2A;
-} Unk8003BA6C_Task;
+} TaskData;
 
 typedef struct {
     s32 x;
     s32 z;
     s32 targetX;
     s32 targetZ;
-} Unk800B8540;
-
-typedef struct {
-    u8 pad0[0x10];
-    VECTOR pos;
-    s16 pad20;
-    s16 rotY;
-    u8 pad24[0x2C];
-    s32 posFxX;
-    s32 posFxY;
-    s32 posFxZ;
-    u8 pad5C[0xB8];
-    s16 steer;
-    u8 pad116[0x38];
-    u16 padHeld;
-    u8 pad150[0xA];
-    s16 path;
-    s16 pathPoint;
-    s16 wallHits;
-    u8 pad160[0xA];
-    s16 slowing;
-    s16 pad16C;
-    s16 unk16E;
-    u8 pad170[0x2E];
-    s16 swayX;
-    u8 pad1A0[4];
-    s16 swayXSpeed;
-    s16 swayZ;
-    s16 swayZSpeed;
-    u8 pad1AA[0x22];
-    s16 sinkTime;
-} Unk80040450;
+} PathHeader;
 
 typedef struct {
     u8 pad0[4];
     u8 hasSpawner;
-} Unk8005C1BC_Src;
+} TrainSrc;
 
 typedef struct {
     u8 pad0[4];
     u8 hasSpawner;
-} Unk800451B4Src;
+} PickupSrc;
 
 typedef struct {
     u8 pad[0xF0];
     s16 unkF0;
-} Unk80077300;
+} MovieStart;
 
 typedef struct {
     u8 pad0[8];
     s16 model;
-    u8 padA[2];
+    s16 hitAngle;
     s16 lookAhead;
     s16 state;
     VECTOR pos;
-    s16 rotX;
-    s16 rotY;
-    s16 rotZ;
-    u8 pad26[2];
-    u8 size[0x10];
+    SVECTOR rot;
+    s32 size[4];
     s16 localVelX;
-    u8 pad3A[2];
+    s16 localVelY;
     s16 localVelZ;
-    u8 pad3E[0x32];
+    u8 pad3E[0x12];
+    s16 pushX;
+    s16 unk52;
+    s16 pushZ;
+    u8 pad56[2];
+    u16 cruiseSpeed;
+    s16 dir;
+    u8 pad5C[2];
+    s16 targetYaw;
+    s16 unk60;
+    s16 unk62;
+    u8 pad64[4];
+    s16 accel;
+    s16 braking;
+    u8 pad6C[2];
+    s16 reversing;
     s16 offscreenTime;
-    u8 pad72[6];
-    VECTOR start;
+    s16 pushTime;
+    s16 pushSpin;
+    s16 unk76;
+    VECTOR prev;
     s16 wobbleTime;
-    u8 pad8A[0xE];
+    s16 velY;
+    s16 spin;
+    s16 rotXSpeed;
+    s16 rotYSpeed;
+    s16 rotZSpeed;
+    u8 pad94[4];
     u8 *obj;
-} Unk800462E4;
+    u8 pad9C[2];
+    s16 blinkTimer1;
+    s16 blinkSpeed1;
+    s16 blinkLight1;
+    s16 blinkTimer2;
+    s16 blinkSpeed2;
+    s16 blinkLight2;
+    s16 unkAA;
+    s16 slot;
+    s16 baseY;
+    u8 padB0[4];
+    s16 swayAngle;
+    s16 swaySpeed;
+    u8 unkB8;
+    s16 reverseTime;
+    s16 voice;
+    u8 padBE[4];
+    s16 crashDelay;
+} Traffic;
 
 typedef struct {
     int *p;
@@ -368,19 +352,24 @@ typedef struct {
     s16 prevId;
     s16 id;
     s16 unk4;
-    u8 pad6[2];
+    s16 speed;
     s32 prevTime;
     s32 time;
     s32 blend;
     s16 flags;
     s16 blendState;
-    u8 pad18[2];
+    s16 nextFrame;
     s16 blendStep;
     u16 noBlend;
-    u8 pad1E[0xA];
+    s16 headTex;
+    s16 shirtTex;
+    s16 legsTex;
+    s16 shoesTex;
+    u16 overlayTex;
     s16 size;
     u8 limbWidth;
-} Unk80048B74;
+    u8 body;
+} CharAnim;
 
 typedef struct {
     u16 prevId;
@@ -401,26 +390,25 @@ typedef struct {
 typedef struct {
     s32 unk0;
     u8 pad4[0xC];
-} Unk801984F4;
+} BombPoint;
 
 typedef struct {
-    u8 pad0[0x1C];
-    void *menu;
-    s16 fade[6];
-    s16 state[6];
-    s16 pedalPos;
-    s16 pad3A;
+    u8 *prims[2];
+    u8 pad8[8];
+    u8 *sprites[2];
+    s16 unk18;
+    void *page;
+    s16 unk20[6];
+    s16 unk2C[6];
+    s16 selected;
+    s16 open;
     s16 unk3C;
-    s16 pad3E;
+    s16 holdTimer;
     s16 unk40;
-} Unk800517F0;
-
-typedef struct {
-    u8 pad0[0xE];
-    s16 state;
-    u8 pos[0xB2];
-    s16 crashDelay;
-} Unk800570A8;
+    s16 unk42;
+    s16 unk44;
+    s16 unk46;
+} MenuState;
 
 typedef struct {
     SVECTOR *v[4];
@@ -428,34 +416,26 @@ typedef struct {
     u16 flags;
     s32 unk14;
     s32 unk18;
-} Unk8005D3DC;
-
-typedef struct {
-    SVECTOR *v[4];
-    u8 pad10[2];
-    u16 pad12;
-    s32 drawFunc;
-    s32 unk18;
-} Unk8005F7EC_Prim;
+} ShatterFace;
 
 typedef struct {
     u8 pad0[4];
     s16 count;
     u8 pad6[2];
-    Unk8005F7EC_Prim prims[1];
-} Unk8005F7EC;
+    FlatPrim prims[1];
+} FlatMesh;
 
 typedef struct {
     s16 x;
     s16 y;
     s16 z;
-} Unk8002A35C;
+} Point3;
 
 typedef struct {
     SVECTOR *v[4];
     u16 tex;
     u16 clut;
-} Unk80030328_Face;
+} MapFaceUv;
 
 typedef struct {
     SVECTOR *v[4];
@@ -463,7 +443,7 @@ typedef struct {
     u16 flags;
     s32 drawFunc;
     s32 unk18;
-} Unk8003A440_Face;
+} MeshFace;
 
 typedef struct {
     s16 pan;
@@ -484,85 +464,155 @@ typedef struct {
     s16 unk16;
     u8 pad18[0xC];
     s32 callback;
-} Unk801DA6D0;
-
-typedef struct {
-    u8 pad0[8];
-    s16 type;
-    u8 padA[6];
-    VECTOR pos;
-    SVECTOR rot;
-    u8 pad28[0x28];
-    VECTOR world;
-    u8 pad60[4];
-    VECTOR probe[4];
-} Unk8001F1DC;
-
-typedef struct {
-    u8 pad0[8];
-    s16 type;
-    u8 padA[6];
-    VECTOR pos;
-    SVECTOR rot;
-    u8 pad28[0x28];
-    VECTOR posFx;
-    s16 speed;
-    s16 pad62;
-    VECTOR corners[4];
-    SVECTOR vel;
-    SVECTOR tilt;
-    VECTOR prevCorners[4];
-    u8 padF4[0x6A];
-    s16 wallHits;
-} Unk80026D44;
+} Voice;
 
 typedef struct {
     s32 x;
     s32 y;
     s32 z;
-} Unk800272A0Pos;
+} FxPos;
 
 typedef struct {
     u8 pad0[8];
     s16 type;
-    u8 padA[6];
+    s16 unkA;
+    s16 lookAhead;
+    s16 state;
     VECTOR pos;
     SVECTOR rot;
-    u8 pad28[0x28];
+    VECTOR size;
+    s16 localVelX;
+    s16 localVelY;
+    s16 localVelZ;
+    u8 pad3E[0x12];
     VECTOR posFx;
     s16 speed;
-    s16 pad62;
+    s16 unk62;
     VECTOR corners[4];
     SVECTOR vel;
     SVECTOR tilt;
-    u8 padB4[0x50];
+    VECTOR prevCorners[4];
+    s32 cornerVelY[4];
     s32 cornerY[4];
-    u8 pad114[0x38];
+    s16 steer;
+    s16 unk116;
+    s16 spin;
+    s16 dents[4];
+    s16 unk122;
+    s16 turbo;
+    u8 pad126[6];
+    SVECTOR dentPts[4];
     s16 airTime;
-    u8 pad14E[0x10];
+    s16 padHeld;
+    s16 padPressed;
+    s16 cell;
+    u8 pad154[4];
+    s16 unk158;
+    s16 path;
+    s16 pathPoint;
     s16 wallHits;
-    u8 pad160[0x7C];
+    s16 unk160;
+    void (*think)();
+    s16 unk168;
+    s16 slowing;
+    u8 pad16C[2];
+    s16 unk16E;
+    s16 slide;
+    s16 unk172;
+    s16 roll;
+    s16 pitch;
+    s16 pitchSpeed;
+    s16 rollSpeed;
+    VECTOR startPos;
+    s16 startYaw;
+    s16 unk18E;
+    s16 unk190;
+    s16 unk192;
+    s16 unk194;
+    s16 externalView;
+    s16 hitsLeft;
+    s16 hitFlash;
+    s16 startHits;
+    s16 swayX;
+    TrainSrc *mapObj;
+    s16 swayXSpeed;
+    s16 swayZ;
+    s16 swayZSpeed;
+    s16 cutscene;
+    s16 lastVelX;
+    s16 lastVelY;
+    s16 lastVelZ;
+    u8 pad1B2[0x12];
+    s16 model;
+    s16 enemyKind;
+    s16 hitsToPickup;
+    s16 pickupDelay;
+    s16 sinkTime;
+    u8 pad1CE[0xA];
+    s16 stateTimer;
+    s16 boosting;
     s16 wallHitTimer;
-    u8 pad1DE[0x26];
-    Unk800272A0Pos prevCornerY;
-    u8 pad210[4];
-    s16 prevRotY;
-} Unk800272DC;
-
-typedef struct {
-    u8 pad0[0x20];
-    SVECTOR rot;
-    u8 pad28[0x7C];
-    SVECTOR vel;
-    u16 tiltX;
-    u8 padAE[2];
-    u16 tiltZ;
-} Unk80027794;
-
-typedef struct {
-    u8 pad0[0x1FE];
+    s16 skidTimer;
+    s16 height;
+    s16 velYaw;
+    s16 crashed;
+    u8 pad1E6[0x12];
+    s32 pathPos;
+    s16 voice;
     s16 sirenTimer;
     s16 sirenOn;
-} Unk8002AC94;
+    s16 turboCooldown;
+    FxPos prevCornerY;
+    u8 pad210[4];
+    s16 prevRotY;
+} Car;
+
+typedef struct {
+    SVECTOR v[4];
+    s16 dialSeconds;
+    s16 dialMinutes;
+    s32 timeLeft;
+    u8 pad28[2];
+    s16 unk2A;
+    s16 dialSize;
+    s16 dialX;
+    s16 dialY;
+    s16 drawn;
+    u8 pad34[0xBA];
+    s16 paused;
+    u8 padF0[2];
+    s16 zoom;
+    s16 unkF4;
+    u16 needleAngle;
+    s16 unkF8;
+    s16 expired;
+    s16 fade;
+} BombTimer;
+
+/* Car as some functions read it: field types differ from Car. */
+typedef struct {
+    u8 pad0[0xE];
+    s16 state;
+    VECTOR pos;
+    s16 rotX;
+    s16 rotY;
+    u8 pad24[0x2C];
+    VECTOR posFx;
+    s16 speed;
+    VECTOR corners[4];
+    s16 velX;
+    u8 padA6[2];
+    s16 velZ;
+    u8 padAA[0xA];
+    VECTOR prevCorners[6];
+    u8 pad114[4];
+    s16 spin;
+    s16 dents[9];
+    SVECTOR dentPts[4];
+    u8 pad14C[0x68];
+    VECTOR prevPosFx;
+    u8 pad1C4[0x18];
+    s16 wallHitTimer;
+} CarWallHit;
 
 #endif /* DH3_GAME_TYPES_H */

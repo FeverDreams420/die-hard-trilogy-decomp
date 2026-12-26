@@ -6,12 +6,11 @@
 #include "dh2/anim.h"
 #include "dh2/dh2.h"
 #include "dh2/map.h"
+#include "dh2/marker.h"
 #include "dh2/movie.h"
-#include "dh2/projectile.h"
 #include "dh2/psyq.h"
 #include "dh2/texture.h"
-#include "dh2/unk_801F7544.h"
-#include "dh2/unk_801F7548.h"
+#include "dh2/player.h"
 #include "dh2/vec.h"
 #include "dh2/game_types.h"
 #include "dh2/game.h"
@@ -53,8 +52,8 @@ void chipsTask(void);
 void createChips(SVECTOR *pos, SVECTOR *dir, u16 type);
 void enemyMissileTask(void);
 void createEnemyMissile(SVECTOR *pos, u8 type, s16 flag, struct Task *t);
-s32 drawFlatMesh(Unk80020030_Prim *p, SVECTOR *pos, SVECTOR *ang);
-extern Unk8003BA6C_Task *createTask(void (*fn)(), s16 flags, s16 size);
+s32 drawFlatMesh(FlatPrim *p, SVECTOR *pos, SVECTOR *ang);
+extern TaskData *createTask(void (*fn)(), s16 flags, s16 size);
 
 s16 gZoomSpeed = 0;
 
@@ -190,10 +189,10 @@ extern s16 gZoomSpeed;
 extern s16 gAutoZoom;
 
 void updateAutoZoom(void) {
-    Unk8002A35C b;
-    Unk8002A35C a;
-    Unk801F7548 *p;
-    Unk80047968 *obj;
+    Point3 b;
+    Point3 a;
+    Player *p;
+    Actor *obj;
     struct Task *t;
     s16 id;
     s16 best;
@@ -207,7 +206,7 @@ void updateAutoZoom(void) {
     best = 0x7FFF;
     found = 0;
     if ((u32)gTaskPtrs[2] >= 8) {
-        p = (Unk801F7548 *)gTaskPtrs[2]->vals;
+        p = (Player *)gTaskPtrs[2]->vals;
         if (gPadTypes == 4) {
             a.x = p->viewX;
             a.z = p->viewY;
@@ -225,12 +224,12 @@ void updateAutoZoom(void) {
             if (t->id == p->markIds[i]) {
                 gTempActor = t->vals;
                 gZoomTarget = (s32)p->targets[i];
-                obj = (Unk80047968 *)p->marks[i]->vals;
-                if (obj->unk288 == 2 && found == 0) {
+                obj = (Actor *)p->marks[i]->vals;
+                if (obj->marked == 2 && found == 0) {
                     found = -1;
                     best = 0x7FFF;
                 }
-                if (found == 0 || obj->unk288 == 2) {
+                if (found == 0 || obj->marked == 2) {
                     b.x = obj->screenX;
                     b.z = obj->screenY;
                     d = distanceXZ(&a, &b);
@@ -269,12 +268,6 @@ void updateAutoZoom(void) {
     }
 }
 
-typedef struct {
-    u8 pad0[0x1C];
-    s32 unk1C;
-    s32 unk20;
-} Unk800474F0_T;
-
 extern void *gLockMeshes[];
 extern u8 D_800B6588[];
 extern u8 D_800B658C[];
@@ -282,7 +275,7 @@ extern u8 D_800B658C[];
 void drawLockMarker(SVECTOR *pos, s16 a, s16 b, s16 c, s32 d) {
     SVECTOR v;
     DVECTOR sxy;
-    Unk800474F0_T *cam;
+    Player *cam;
     s16 n = 2;
     s32 i;
     s32 z;
@@ -292,7 +285,7 @@ void drawLockMarker(SVECTOR *pos, s16 a, s16 b, s16 c, s32 d) {
     if ((u32)gTaskPtrs[2] < 8) {
         return;
     }
-    cam = (Unk800474F0_T *)gTaskPtrs[2]->vals;
+    cam = (Player *)gTaskPtrs[2]->vals;
     if (k < 0) {
         k = 0;
     }
@@ -341,7 +334,7 @@ void drawLockMarker(SVECTOR *pos, s16 a, s16 b, s16 c, s32 d) {
                 if (s > 0x800) {
                     s = 0x800;
                 }
-                SquareRoot0(((cam->unk1C >> 8) - sxy.vx) * ((cam->unk1C >> 8) - sxy.vx) + ((cam->unk20 >> 8) - sxy.vy) * ((cam->unk20 >> 8) - sxy.vy));
+                SquareRoot0(((cam->cursorFx >> 8) - sxy.vx) * ((cam->cursorFx >> 8) - sxy.vx) + ((cam->cursorFy >> 8) - sxy.vy) * ((cam->cursorFy >> 8) - sxy.vy));
                 if (c != 0) {
                     gTempPos.vz = gFrameCount * 16;
                     drawFlatMeshGradient(gLockMeshes[0], sxy.vx, sxy.vy, &gTempPos, s, D_800B6588, D_800B658C, gOtz);
@@ -365,16 +358,16 @@ INCLUDE_SDATA("asm/dh2/nonmatchings/game_46C30", D_800B6588);
 INCLUDE_SDATA("asm/dh2/nonmatchings/game_46C30", D_800B658C);
 
 void applyBlast(s16 *box, s16 mode) {
-    Unk801F7548 *d;
-    Unk80047968 *o;
+    Player *d;
+    Actor *o;
     struct Task *t;
     s16 i;
 
     if ((u32)gTaskPtrs[2] < 8) {
         return;
     }
-    d = (Unk801F7548 *)gTaskPtrs[2]->vals;
-    i = d->targetCount;
+    d = (Player *)gTaskPtrs[2]->vals;
+    i = (u16)d->targetCount;
     while (i--) {
         t = d->targets[i];
         if (t->id != d->targetIds[i]) {
@@ -385,7 +378,7 @@ void applyBlast(s16 *box, s16 mode) {
         if ((u32)gTempActor > 0x80200000 || (s32)gTempActor >= 0) {
             continue;
         }
-        o = (Unk80047968 *)d->targets[i]->vals;
+        o = (Actor *)d->targets[i]->vals;
         if (o->screenZ < box[4] || box[5] < o->screenZ || o->screenX < box[0] || box[2] < o->screenX || o->screenY < box[1] || box[3] < o->screenY) {
             continue;
         }
@@ -409,8 +402,14 @@ typedef struct {
     s16 y0;
     s16 x1;
     s16 y1;
-} Unk80047B48_Box;
+} TargetBox;
 
+typedef struct TargetQuad {
+    u8 pad0[0x10];
+    u8 hit;
+} TargetQuad;
+
+/* Player as some functions read it: field types differ from Player. */
 typedef struct {
     u8 pad0[0x10];
     VECTOR aimDir;
@@ -418,30 +417,25 @@ typedef struct {
     u8 pad22[0x14];
     u16 targetCount;
     u8 pad38[0x54];
-    Unk80047B48_Box targetBoxes[24];
+    TargetBox targetBoxes[24];
     s16 targetDepths[24];
     struct Task *targets[24];
     s32 targetIds[24];
-    struct Unk80047B48_Q *target;
+    struct TargetQuad *target;
     s32 targetFace;
     s32 wallFace;
-    struct Unk80047B48_Q *target2;
+    struct TargetQuad *target2;
     u8 pad24C[0x13E];
     s16 onTarget;
     u8 pad38C[0x18];
     struct Task *targetTask;
     struct Task *target2Task;
-} Unk80047B48_T;
-
-typedef struct Unk80047B48_Q {
-    u8 pad0[0x10];
-    u8 hit;
-} Unk80047B48_Q;
+} PlayerFindTarget;
 
 void findTarget(s16 *pt) {
     SVECTOR unused;
-    Unk80047B48_T *p;
-    Unk80047B48_Q *q;
+    PlayerFindTarget *p;
+    TargetQuad *q;
     s16 i;
     s16 d;
     s16 best = 0x4000;
@@ -450,7 +444,7 @@ void findTarget(s16 *pt) {
     if ((u32)gTaskPtrs[2] < 8) {
         return;
     }
-    p = (Unk80047B48_T *)gTaskPtrs[2]->vals;
+    p = (PlayerFindTarget *)gTaskPtrs[2]->vals;
     i = p->targetCount;
     p->target = NULL;
     p->targetTask = NULL;
@@ -464,7 +458,7 @@ void findTarget(s16 *pt) {
             if ((u32)gTempActor > 0x80200000 || (s32)gTempActor >= 0) {
                 return;
             }
-            q = (Unk80047B48_Q *)p->targets[i]->vals;
+            q = (TargetQuad *)p->targets[i]->vals;
             q->hit = 0;
             if (pt[0] >= p->targetBoxes[i].x0 && pt[0] <= p->targetBoxes[i].x1 && pt[1] >= p->targetBoxes[i].y0 && pt[1] <= p->targetBoxes[i].y1) {
                 p->onTarget = -1;
@@ -487,7 +481,7 @@ void findTarget(s16 *pt) {
     p->targetFace = findFaceHit(&gCameraPos, &p->aimDir);
     if (p->targetFace != 0) {
         p->wallFace = p->targetFace;
-        getFaceCenter((Unk8004D4A0 *)p->targetFace, &gTempPos3);
+        getFaceCenter((CollisionFace *)p->targetFace, &gTempPos3);
         if ((s16)(distance3D(&gCameraPos, &gTempPos3) + 0x100) < best) {
             p->target = NULL;
             p->targetTask = NULL;
@@ -496,7 +490,7 @@ void findTarget(s16 *pt) {
     if (gDebugView != 0) {
         i = p->targetCount;
         while (i--) {
-            q = (Unk80047B48_Q *)p->targets[i]->vals;
+            q = (TargetQuad *)p->targets[i]->vals;
             if (p->targets[i]->id == p->targetIds[i]) {
                 if (q == p->target) {
                     drawBox(&p->targetBoxes[i].x0, 0xFF, 0, 0);
@@ -536,16 +530,10 @@ void smokeFace(void *arg0) {
     createSmokeWisps(&gTempPos);
 }
 
-typedef struct {
-    SVECTOR *v[3];
-    s32 pad;
-    u16 unk10;
-} Unk80047F84;
-
 void createPuffs();
 void addBulletHole();
 
-void hitFaceEffects(Unk80047F84 *a, void *obj) {
+void hitFaceEffects(CollisionFace *a, void *obj) {
     getFaceNormal(a->v[0], a->v[1], a->v[2], &gTempPos2);
     if ((s16)randRange(2)) {
         createSparks((SVECTOR *)obj, &gTempPos2, 0);
@@ -553,7 +541,7 @@ void hitFaceEffects(Unk80047F84 *a, void *obj) {
     }
     if ((s16)randRange(2)) {
         playSoundAtPos(0x39, obj);
-        createChips(obj, &gTempPos2, a->unk10);
+        createChips(obj, &gTempPos2, a->tex);
     }
     if ((s16)randRange(2)) {
         createPuffs(obj);
@@ -562,7 +550,7 @@ void hitFaceEffects(Unk80047F84 *a, void *obj) {
 }
 
 breakFace(p, obj)
-Unk80048064 *p;
+WeaponTarget *p;
 void *obj;
 {
     switch ((s16)(p->type & 0x7F)) {
@@ -601,23 +589,23 @@ typedef struct {
     u8 pad0[0x10];
     u16 tile;
     u16 code;
-} Unk8004816C_Cell;
+} DamageCell;
 
 typedef struct {
     u8 pad0[2];
     u16 cur;
     u8 pad4[2];
     u16 base;
-} Unk8004816C_Anim;
+} DamageAnim;
 
 extern u16 D_800BD63C;
 extern u16 D_800BD640;
-extern Unk8004816C_Cell *D_800BD648;
-extern Unk8004816C_Anim *D_800BD650;
+extern DamageCell *D_800BD648;
+extern DamageAnim *D_800BD650;
 
 void resetMapDamage(void) {
-    Unk8004816C_Cell *c;
-    Unk8004816C_Anim *a;
+    DamageCell *c;
+    DamageAnim *a;
     s16 n;
     u32 t;
     u32 k;
@@ -657,7 +645,7 @@ void resetMapDamage(void) {
 extern s16 gTexDamaged;
 void shatterFace();
 
-s16 getDamagedTex(u16 a, Unk80047F84 *obj) {
+s16 getDamagedTex(u16 a, CollisionFace *obj) {
     s32 low = a & 0x3F;
     s16 r;
     s32 t;
@@ -723,19 +711,19 @@ INCLUDE_RODATA("asm/dh2/nonmatchings/game_46C30", D_800884C8);
 
 extern s16 gTexDamaged;
 
-s16 getDamagedTex(u16 a, Unk80047F84 *obj);
+s16 getDamagedTex(u16 a, CollisionFace *obj);
 
-void shootFace(Unk80047F84 *o) {
+void shootFace(CollisionFace *o) {
     SVECTOR v;
-    Unk801F7548 *s;
+    Player *s;
     s32 k;
     s32 t;
 
     if (gTaskPtrs[2] == NULL) {
         return;
     }
-    s = (Unk801F7548 *)gTaskPtrs[2]->vals;
-    getFaceCenter((Unk8004D4A0 *)o, &gTempPos3);
+    s = (Player *)gTaskPtrs[2]->vals;
+    getFaceCenter(o, &gTempPos3);
     k = distance3D(&gCameraPos, &gTempPos3);
     v.vx = s->aimDir.vx;
     v.vy = s->aimDir.vy;
@@ -744,47 +732,28 @@ void shootFace(Unk80047F84 *o) {
     v.vx = gCameraPos.vx + ((v.vx * k) >> 12);
     v.vy = gCameraPos.vy + ((v.vy * k) >> 12);
     v.vz = gCameraPos.vz + ((v.vz * k) >> 12);
-    t = getDamagedTex(o->unk10 / 60U, o) * 60;
+    t = getDamagedTex(o->tex / 60U, o) * 60;
     if (gTexDamaged != 0) {
         breakFace(o, &v);
     }
     hitFaceEffects(o, &v);
-    o->unk10 = t;
+    o->tex = t;
 }
 
-typedef struct {
-    u8 pad0[0x10];
-    s16 aimDirX;
-    s16 aimDirY;
-    s16 aimDirZ;
-    u8 pad16[0x226];
-    SVECTOR *target;
-    s32 targetFace;
-    u8 pad244[0x160];
-    struct Task *targetTask;
-} Unk80048584_T;
-
-typedef struct {
-    u8 pad0[0x24];
-    s16 weapon;
-    u8 pad26[4];
-    s16 fireMode;
-} Unk80048584;
-
-void fireProjectile(Unk80048584 *o) {
+void fireProjectile(WeaponSlot *o) {
     SVECTOR a;
     SVECTOR b;
     SVECTOR rot;
     SVECTOR off = { -200, -100, 200 };
     SVECTOR vel;
     SVECTOR v = { 0, 0, 80 };
-    Unk80048584_T *t;
+    Player *t;
     s32 d;
 
     if ((u32)gTaskPtrs[2] < 8) {
         return;
     }
-    t = (Unk80048584_T *)gTaskPtrs[2]->vals;
+    t = (Player *)gTaskPtrs[2]->vals;
     gTempPos.vx = 0;
     gTempPos.vz = 0;
     gTempPos.vy = -gCameraRotY;
@@ -796,35 +765,35 @@ void fireProjectile(Unk80048584 *o) {
         break;
     }
     if (o->weapon != 4) {
-        o->fireMode = 1;
+        o->damage[1] = 1;
     }
     off.vx = -160;
     transformPoint(&gTempPos, &off, &gCameraPos, &a);
-    if (t->target != NULL) {
-        d = distance3D(&a, t->target);
+    if ((SVECTOR *)t->target != NULL) {
+        d = distance3D(&a, (SVECTOR *)t->target);
     } else if (t->targetFace != 0) {
-        getFaceCenter((Unk8004D4A0 *)t->targetFace, &gTempPos);
+        getFaceCenter((CollisionFace *)t->targetFace, &gTempPos);
         d = distance3D(&a, &gTempPos);
     } else {
         d = 0x2000;
     }
-    gTempPos.vx = t->aimDirX;
-    gTempPos.vy = t->aimDirY;
-    gTempPos.vz = t->aimDirZ;
+    gTempPos.vx = t->aimDir.vx;
+    gTempPos.vy = t->aimDir.vy;
+    gTempPos.vz = t->aimDir.vz;
     normalizeVec(&gTempPos);
     b.vx = gCameraPos.vx + ((gTempPos.vx * d) >> 12);
     b.vy = gCameraPos.vy + ((gTempPos.vy * d) >> 12);
     b.vz = gCameraPos.vz + ((gTempPos.vz * d) >> 12);
-    lookAtAngles((Unk8002A35C *)&b, (Unk8002A35C *)&a, (Unk8002A35C *)&rot);
+    lookAtAngles((Point3 *)&b, (Point3 *)&a, (Point3 *)&rot);
     if (o->weapon == 4) {
-        if (o->fireMode == 3) {
+        if (o->damage[1] == 3) {
             createExplosiveShot(&a, &rot, t->targetTask, t->targetFace, d);
         } else {
-            createShotgunBlast((Unk8002A35C *)&b);
+            createShotgunBlast((Point3 *)&b);
         }
         return;
     }
-    switch (o->fireMode) {
+    switch (o->damage[1]) {
     case 1:
         transformPointZYX(&rot, &v, (SVECTOR *)&gZeroVec, &vel);
         createBullet(&a, &vel, t->targetTask, t->targetFace, d, -1, 0);
@@ -835,42 +804,7 @@ void fireProjectile(Unk80048584 *o) {
     }
 }
 
-typedef struct {
-    s16 x;
-    s16 y;
-    s16 z;
-    u8 pad6[0x2E];
-    SVECTOR unk34;
-    s16 model;
-    u8 pad3E[0x1A6];
-    s16 dx;
-    s16 dy;
-    s16 dz;
-} Unk8004EB78;
-
-typedef struct {
-    s16 x, y, z;
-    u8 pad6[0xA];
-    u8 hit;
-    u8 damage;
-    u8 hitType;
-    u8 pad13[0x2B];
-    u8 isModel;
-    u8 isPerson;
-} Unk80048880_Obj;
-
-typedef struct {
-    u8 pad0[0x10];
-    s16 aimDirX;
-    s16 aimDirY;
-    s16 aimDirZ;
-    u8 pad16[0x226];
-    Unk80048880_Obj *target;
-    Unk80047F84 *targetFace;
-    u8 pad244[4];
-    Unk80048880_Obj *target2;
-} Unk80048880_T;
-
+/* WeaponSlot as some functions read it: field types differ from WeaponSlot. */
 typedef struct {
     u8 pad0[0x24];
     s16 weapon;
@@ -878,29 +812,29 @@ typedef struct {
     u8 damage;
     u8 pad29;
     s16 fireMode;
-} Unk80048880;
+} WeaponSlotShot;
 
-s32 isModelHit(Unk8004EB78 *o);
+s32 isModelHit(Actor *o);
 void addBloodSplat();
 
-void shootTarget(Unk80048880 *o) {
+void shootTarget(WeaponSlotShot *o) {
     SVECTOR unused[5];
     SVECTOR v = { -200, -100, 0 };
     VECTOR unused2;
-    Unk80048880_T *t;
+    Player *t;
     s32 len;
 
     if ((u32)gTaskPtrs[2] < 8) {
         return;
     }
-    t = (Unk80048880_T *)gTaskPtrs[2]->vals;
+    t = (Player *)gTaskPtrs[2]->vals;
     if (o->fireMode != 0 || o->weapon == 4) {
         fireProjectile(o);
         return;
     }
     if (t->target != NULL) {
         if (t->target->isModel != 0) {
-            if ((s16)isModelHit((Unk8004EB78 *)t->target)) {
+            if ((s16)isModelHit((Actor *)t->target)) {
                 playHitSound((s16)randRange(2) + 0x3A, t->target);
                 t->target->hit = 2;
                 t->target->damage = o->damage;
@@ -915,21 +849,21 @@ void shootTarget(Unk80048880 *o) {
             t->target->damage = o->damage;
             t->target->hitType = 0;
         }
-        if (t->targetFace != NULL && t->target->isPerson != 0) {
-            getFaceCenter((Unk8004D4A0 *)t->targetFace, &gTempPos3);
+        if ((CollisionFace *)t->targetFace != NULL && t->target->isPerson != 0) {
+            getFaceCenter((CollisionFace *)(CollisionFace *)t->targetFace, &gTempPos3);
             len = distance3D(&gCameraPos, &gTempPos3);
-            gTempPos.vx = t->aimDirX;
-            gTempPos.vy = t->aimDirY;
-            gTempPos.vz = t->aimDirZ;
+            gTempPos.vx = t->aimDir.vx;
+            gTempPos.vy = t->aimDir.vy;
+            gTempPos.vz = t->aimDir.vz;
             normalizeVec(&gTempPos);
             gTempPos.vx = gCameraPos.vx + ((gTempPos.vx * len) >> 12);
             gTempPos.vy = gCameraPos.vy + ((gTempPos.vy * len) >> 12);
             gTempPos.vz = gCameraPos.vz + ((gTempPos.vz * len) >> 12);
-            getFaceNormal(t->targetFace->v[0], t->targetFace->v[1], t->targetFace->v[2], &gTempPos2);
-            addBloodSplat(&gTempPos, t->targetFace);
+            getFaceNormal(((CollisionFace *)t->targetFace)->v[0], ((CollisionFace *)t->targetFace)->v[1], ((CollisionFace *)t->targetFace)->v[2], &gTempPos2);
+            addBloodSplat(&gTempPos, (CollisionFace *)t->targetFace);
         }
-    } else if (t->targetFace != NULL) {
-        shootFace(t->targetFace);
+    } else if ((CollisionFace *)t->targetFace != NULL) {
+        shootFace((CollisionFace *)t->targetFace);
     }
 }
 
@@ -974,12 +908,12 @@ s16 id; {
     }
 }
 
-void addBlast(Unk80048D40_Ent *src, s32 id) {
-    Unk801F7548 *p;
+void addBlast(BlastEntry *src, s32 id) {
+    Player *p;
     s16 n;
 
     if ((u32)gTaskPtrs[2] >= 8) {
-        p = (Unk801F7548 *)gTaskPtrs[2]->vals;
+        p = (Player *)gTaskPtrs[2]->vals;
         n = p->blastCount;
         if (n != 12) {
             p->blasts[n].posX = src->posX;
@@ -995,11 +929,11 @@ void addBlast(Unk80048D40_Ent *src, s32 id) {
 }
 
 void addMarker(void) {
-    Unk801F7548 *p;
+    Player *p;
     s16 n;
 
     if ((u32)gTaskPtrs[2] >= 8) {
-        p = (Unk801F7548 *)gTaskPtrs[2]->vals;
+        p = (Player *)gTaskPtrs[2]->vals;
         n = p->markCount;
         if (n != 8) {
             p->marks[n] = gCurTask;
@@ -1008,31 +942,12 @@ void addMarker(void) {
     }
 }
 
-typedef struct {
-    SVECTOR pos;
-    u8 pad8[0xC];
-    s16 boxX;
-    s16 boxY;
-    s16 boxW;
-    s16 boxH;
-    s16 screenX;
-    s16 screenY;
-    s16 screenZ;
-    u8 pad22[2];
-    SVECTOR center;
-    u8 pad2C[0x12];
-    u8 isModel;
-    u8 isPerson;
-    u8 pad40[0x246];
-    u8 kind;
-} Unk80048E64;
-
 extern MATRIX gModelMatrix;
-extern Unk800B7398 *gJoints;
+extern Joints *gJoints;
 
 void addTarget(void) {
-    Unk80048E64 *p = (Unk80048E64 *)gCurTask->vals;
-    Unk801F7548 *w;
+    Actor *p = (Actor *)gCurTask->vals;
+    Player *w;
     VECTOR v;
     SVECTOR xy;
     s16 *box;
@@ -1064,8 +979,8 @@ void addTarget(void) {
     } else {
         p->center.vy = p->pos.vy;
     }
-    w = (Unk801F7548 *)gTaskPtrs[2]->vals;
-    if ((s16)w->targetCount == 24) {
+    w = (Player *)gTaskPtrs[2]->vals;
+    if ((s16)(u16)w->targetCount == 24) {
         return;
     }
     RotTrans((SVECTOR *)&gZeroVec, &v, &gGteP);
@@ -1075,9 +990,9 @@ void addTarget(void) {
     if (v.vz > 0x7FFF) {
         return;
     }
-    w->targets[(s16)w->targetCount] = gCurTask;
-    w->targetIds[(s16)w->targetCount] = gCurTask->id;
-    w->targetDepths[(s16)w->targetCount] = v.vz;
+    w->targets[(s16)(u16)w->targetCount] = gCurTask;
+    w->targetIds[(s16)(u16)w->targetCount] = gCurTask->id;
+    w->targetDepths[(s16)(u16)w->targetCount] = v.vz;
     n = w->targetCount++;
     scale = (w->projDist << 16) / v.vz;
     box = w->targetBoxes[n];
@@ -1250,10 +1165,6 @@ typedef struct {
     u8 pad28[0x14];
 } TexWords;
 
-// NON_MATCHING: order of the frame byte load and registers of the scaled sines
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh2/nonmatchings/game_46C30", shellTask);
-#else
 typedef struct {
     s32 x;
     s32 y;
@@ -1266,10 +1177,14 @@ typedef struct {
     s16 frame;
     s16 step;
     s16 unk28;
-} Unk80049888;
+} Shell;
 
+// NON_MATCHING: order of the frame byte load and registers of the scaled sines
+#ifndef NON_MATCHING
+INCLUDE_ASM("asm/dh2/nonmatchings/game_46C30", shellTask);
+#else
 void shellTask(void) {
-    Unk80049888 *d = (Unk80049888 *)gCurTask->vals;
+    Shell *d = (Shell *)gCurTask->vals;
     POLY_FT4 *prim = gNextPrim;
     SVECTOR p;
     s16 c = gSinTable[(d->ang + 0xDCA) & 0xFFF] * 3 >> 11;
@@ -1340,9 +1255,9 @@ void shellTask(void) {
 typedef struct {
     s16 sound;
     u8 pad2[0x28];
-} Unk80097032;
+} WeaponSound;
 
-extern Unk80097032 gWeaponSounds[];
+extern WeaponSound gWeaponSounds[];
 
 void playShotSound(s16 id) {
     if (id == 2) {
@@ -1362,13 +1277,8 @@ void playShotSound(s16 id) {
     }
 }
 
-typedef struct {
-    u8 pad0[0x2C];
-    s16 weapon;
-} Unk80049C9C;
-
-void playReloadSound(Unk80049C9C *p) {
-    if (p->weapon == 2) {
+void playReloadSound(WeaponSlot *p) {
+    if (p->damage[2] == 2) {
         gSoundReq.pan = 0xDAC;
         gSoundReq.pitch = randRange(50) + 0x3A2;
         gSoundReq.volume = 0xFFF;
@@ -1376,16 +1286,11 @@ void playReloadSound(Unk80049C9C *p) {
         gSoundReq.sound = gWeaponSounds[2].sound + 1;
         playSound(&gSoundReq, 0);
     } else {
-        playSoundStereo(gWeaponSounds[p->weapon].sound + 2);
+        playSoundStereo(gWeaponSounds[p->damage[2]].sound + 2);
     }
 }
 
-typedef struct {
-    u8 pad0[0x24];
-    s16 weapon;
-} Unk80049D50;
-
-void playEmptySound(Unk80049D50 *p) {
+void playEmptySound(WeaponSlot *p) {
     if (p->weapon == 2) {
         gSoundReq.pan = 0xDAC;
         gSoundReq.pitch = randRange(50) + 0x3A2;
@@ -1398,75 +1303,40 @@ void playEmptySound(Unk80049D50 *p) {
     }
 }
 
-typedef struct {
-    u8 pad0[2];
-    s16 alpha;
-    u8 pad4[2];
-    s16 unk6;
-    s16 hudX;
-    s16 hudY;
-    u8 padC[0x10];
-    s16 reloads;
-    s16 slotState;
-    u8 pad20[4];
-    s16 weapon;
-    u8 pad26[4];
-    s16 fireMode;
-} Unk80049E04_Src;
-
-typedef struct {
-    s32 posX;
-    s32 posY;
-    u8 pad8[8];
-    s32 velX;
-    s32 velY;
-    u8 pad18[8];
-    s16 angle;
-    s16 spin;
-    s16 unk24;
-    s16 unk26;
-    s16 unk28;
-} Unk80049E04;
-
 void shellTask(void);
 
-void ejectShell(Unk80049E04_Src *src, s16 flip) {
-    Unk8003BA6C_Task *t;
-    Unk80049E04 *p;
+void ejectShell(WeaponSlot *src, s16 flip) {
+    TaskData *t;
+    Shell *p;
 
     t = createTask(shellTask, 0x10, 0x2C);
     if (t != NULL) {
-        p = (Unk80049E04 *)t->data;
-        p->posX = src->hudX << 8;
+        p = (Shell *)t->data;
+        p->x = src->hudX[0] << 8;
         if (flip) {
-            p->posX += 0x800;
+            p->x += 0x800;
         }
-        p->posY = (src->hudY - 9) << 8;
+        p->y = (src->hudX[1] - 9) << 8;
         p->velX = (s16)randRange(0x200) - 0x100;
         p->velY = -1500 - (s16)randRange(0x200);
-        p->angle = 0;
+        p->ang = 0;
         p->spin = randRange(0x80) - 0x40;
-        p->unk24 = 15;
-        p->unk26 = randRange(0x40) + 0x80;
-        if (src->fireMode == 1) {
+        p->frame = 15;
+        p->step = randRange(0x40) + 0x80;
+        if (src->damage[1] == 1) {
             p->unk28 = -1;
         } else {
             p->unk28 = 0;
         }
         if ((s16)randRange(2)) {
-            p->unk26 = -p->unk26;
+            p->step = -p->step;
         }
     }
 }
 
-typedef struct {
-    u8 pad0[0x388];
-    s16 reloadZoom;
-} Unk80049F28_Obj;
-
 extern char gTextReload[];
 
-void drawReloadText(Unk80049F28_Obj *o) {
+void drawReloadText(Player *o) {
     Color4 c1;
     Color4 c2;
     s16 s;
@@ -1485,70 +1355,39 @@ void drawReloadText(Unk80049F28_Obj *o) {
 }
 
 typedef struct {
-    u8 pad0[0x388];
-    s16 reloadZoom;
-    u8 pad38A[0x22];
-    s16 fireDelay;
-} Unk8004A0A8;
-
-typedef struct {
     u16 delay;
     u8 pad2[0x28];
-} Unk80097034;
+} WeaponDelay;
 
-extern Unk80097034 gWeaponDelays[];
+extern WeaponDelay gWeaponDelays[];
 extern s16 gJustFired;
 
-s16 fireWeapon(s16 hit, Unk80049E04_Src *o) {
-    Unk8004A0A8 *p = (Unk8004A0A8 *)gCurTask->vals;
+s16 fireWeapon(s16 hit, WeaponSlot *o) {
+    Player *p = (Player *)gCurTask->vals;
 
     if (p->fireDelay > 0 || hit == 0) {
         return 0;
     }
-    if (o->slotState == 2) {
-        if (o->unk6 != 0) {
+    if (o->hudX[11] == 2) {
+        if ((s16)o->ammo != 0) {
             shootTarget(o);
             playShotSound(o->weapon);
             p->fireDelay += gWeaponDelays[o->weapon].delay;
             gJustFired = -1;
-            ejectShell(o, o->unk6 & 1);
-            o->unk6--;
+            ejectShell(o, (s16)o->ammo & 1);
+            o->ammo--;
             return -1;
         }
         if (p->reloadZoom == 0) {
             p->reloadZoom = 0x800;
         }
-        playEmptySound((Unk80049D50 *)o);
+        playEmptySound(o);
         o->alpha = 0xFF;
-        o->reloads++;
+        o->hudX[10]++;
         return 0;
     }
     return 0;
 }
-
-typedef struct {
-    u8 pad0[0x18];
-    s16 x;
-    s16 y;
-    s32 fx;
-    s32 fy;
-    u8 pad24[0x10];
-    s16 projDist;
-    u8 pad36[0x336];
-    s16 aimX;
-    s16 aimY;
-    s16 prevAimX;
-    s16 prevAimY;
-    s16 lastCrosshairX;
-    s16 lastCrosshairY;
-    s16 crosshairX;
-    s16 crosshairY;
-    u8 pad37C[0xE];
-    s16 onTarget;
-    u8 pad38C[8];
-    s16 gunX;
-    s16 gunY;
-} Unk8004A1D4;
 
 extern volatile s32 gPadMapped[];
 extern SVECTOR D_800B65A8;
@@ -1573,7 +1412,7 @@ typedef struct {
 } ModeView;
 
 void drawCrosshair(void) {
-    Unk8004A1D4 *p = (Unk8004A1D4 *)gCurTask->vals;
+    Player *p = (Player *)gCurTask->vals;
     SVECTOR unused = D_800B65A8;
     s16 sxy[4];
     Color4 c0 = D_800B65B0;
@@ -1593,31 +1432,31 @@ void drawCrosshair(void) {
     }
     mode = &gPadTypes;
     if (*mode == 4) {
-        p->crosshairX = p->x = p->gunX;
-        p->crosshairY = p->y = p->gunY;
-        p->fx = p->x << 8;
-        p->fy = p->y << 8;
+        p->unk378.vx = p->cursorX = p->gunX;
+        p->unk378.vy = p->cursorY = p->gunY;
+        p->cursorFx = p->cursorX << 8;
+        p->cursorFy = p->cursorY << 8;
         p->gunX = gAimPos[1].vx;
         p->gunY = gAimPos[1].vy;
         return;
     }
     PushMatrix();
     k = 0x1000 - (p->projDist - 0x100) * 4;
-    p->x = ((p->aimX - gScreenWidth / 2) * k >> 12) + gScreenWidth / 2;
-    p->y = ((p->aimY - gScreenHeight / 2) * k >> 12) + gScreenHeight / 2;
-    dx = (p->x << 8) - p->fx;
-    dy = (p->y << 8) - p->fy;
+    p->cursorX = ((p->aimX - gScreenWidth / 2) * k >> 12) + gScreenWidth / 2;
+    p->cursorY = ((p->aimY - gScreenHeight / 2) * k >> 12) + gScreenHeight / 2;
+    dx = (p->cursorX << 8) - p->cursorFx;
+    dy = (p->cursorY << 8) - p->cursorFy;
     if (*mode == 4) {
-        p->fx = p->x << 8;
-        p->fy = p->y << 8;
+        p->cursorFx = p->cursorX << 8;
+        p->cursorFy = p->cursorY << 8;
     } else {
-        p->fx += dx * gAimScale >> 12;
-        p->fy += dy * gAimScale >> 12;
+        p->cursorFx += dx * gAimScale >> 12;
+        p->cursorFy += dy * gAimScale >> 12;
     }
-    p->lastCrosshairX = p->crosshairX;
-    p->lastCrosshairY = p->crosshairY;
-    p->crosshairX = sxy[0] = (u32)p->fx >> 8;
-    p->crosshairY = sxy[1] = (u32)p->fy >> 8;
+    p->lastCrosshairX = p->unk378.vx;
+    p->lastCrosshairY = p->unk378.vy;
+    p->unk378.vx = sxy[0] = (u32)p->cursorFx >> 8;
+    p->unk378.vy = sxy[1] = (u32)p->cursorFy >> 8;
     z = gProjDist;
     gCrosshairSemi = 0;
     gTempPos.vx = 0;
@@ -1704,11 +1543,11 @@ typedef struct {
     u8 pad10[4];
     u16 damage;
     u8 pad16[0x14];
-} Unk8009701C;
+} WeaponStats;
 
-extern Unk8009701C gWeaponStats[];
+extern WeaponStats gWeaponStats[];
 
-void reloadWeapon(Unk8005A018 *p) {
+void reloadWeapon(WeaponSlot *p) {
     s32 t;
     s16 e;
 
@@ -1717,45 +1556,63 @@ void reloadWeapon(Unk8005A018 *p) {
     p->alpha = 0;
     e = gWeaponStats[p->weapon].unkE;
     p->slide = 0x80;
-    p->slotState = 0;
+    p->hudX[11] = 0;
     p->reloading = -1;
-    p->reloads = 0;
+    p->hudX[10] = 0;
     p->fireTimer = 4;
-    p->hudY = e;
+    p->hudX[1] = e;
     p->clipY = e + t - 26;
-    p->damage = gWeaponStats[p->weapon].damage;
-    switch (p->fireMode) {
+    p->damage[0] = gWeaponStats[p->weapon].damage;
+    switch (p->damage[1]) {
     case 1:
-        p->damage *= 2;
+        p->damage[0] *= 2;
     case 2:
-        p->damage = 5;
+        p->damage[0] = 5;
     case 3:
-        p->damage = 4;
+        p->damage[0] = 4;
     }
 }
 
+/* Player as some functions read it: field types differ from Player. */
 typedef struct {
-    s16 slide;
-    s16 pad2[2];
-    s16 ammo;
-    s16 pad8[10];
-    s16 reloads;
-    s16 slotState;
-    s16 holdState;
-    s16 reloading;
-    s16 weapon;
-    s16 pad26[2];
-    s16 fireMode;
-    s16 nextWeapon;
-    s16 nextFireMode;
-} Unk8004AA38;
-
-typedef struct {
-    u8 pad0[0x39C];
+    u8 pad0[8];
+    SVECTOR aimRot;
+    SVECTOR aimDir;
+    s16 unk18[13];
+    s16 unk32;
+    s16 projDist;
+    s16 targetCount;
+    s16 markCount;
+    u8 pad3A[0x52];
+    TargetBox box[24];
+    s16 depth[24];
+    struct Task *task[24];
+    s32 id[24];
+    u8 pad23C[0x12];
+    s16 shakeX;
+    s16 shakeY;
+    s16 shakeZ;
+    s16 shakeVelX;
+    s16 shakeVelY;
+    s16 shakeVelZ;
+    u8 pad25A[0xE];
+    s16 hurt;
+    u8 pad26A[0x60];
+    s16 blastCount;
+    s16 blasts[12][6];
+    u8 blastModes[0x26];
+    u16 shieldTimer;
+    u8 pad384[4];
+    s16 reloadZoom;
+    s16 onTarget;
+    s16 shieldOn;
+    u8 pad38E[0xA];
+    s16 aimScreen;
+    u8 pad39A[2];
     s16 gunWait[8];
     s16 fireDelay;
     s16 gunPressed[3];
-} Unk8004AA38_Player;
+} PlayerAim;
 
 extern s16 gWeaponSlotIds;
 extern s16 D_801F7814;
@@ -1768,40 +1625,40 @@ extern volatile s32 gPad2PressedMapped;
 extern s16 gCurWeapon;
 extern s16 gFireMode;
 
-void updateWeaponSlot(Unk8004AA38 *o, s16 a) {
-    Unk8004AA38_Player *p = (Unk8004AA38_Player *)gCurTask->vals;
+void updateWeaponSlot(WeaponSlot *o, s16 a) {
+    PlayerAim *p = (PlayerAim *)gCurTask->vals;
     s16 btn = 0;
 
     if (a == 1 && gWeaponSlotIds != 1 && D_801F7814 != 1) {
         if (o->slide < 0x80) {
             o->slide += gFrameStep * 12;
-        } else if (o->holdState != 0) {
+        } else if (o->hudX[12] != 0) {
             o->reloading = 0;
         }
-        o->slotState = 0;
+        o->hudX[11] = 0;
         return;
     }
-    if (o->slotState == 0) {
+    if (o->hudX[11] == 0) {
         if (o->slide > 0) {
             o->slide -= gFrameStep * 16;
         } else {
             o->slide = 0;
-            o->slotState = 2;
+            o->hudX[11] = 2;
         }
     }
-    if (o->slotState == 1) {
+    if (o->hudX[11] == 1) {
         if (o->slide < 0x80) {
             o->slide += gFrameStep * 12;
         } else {
-            if (o->holdState == 3) {
+            if (o->hudX[12] == 3) {
                 o->reloading = 0;
                 return;
             }
-            o->weapon = o->nextWeapon;
-            o->fireMode = o->nextFireMode;
+            o->weapon = o->damage[2];
+            o->damage[1] = o->damage[3];
             reloadWeapon((void *)o);
-            if (o->holdState == 1) {
-                o->holdState = 3;
+            if (o->hudX[12] == 1) {
+                o->hudX[12] = 3;
             }
             p->fireDelay += gWeaponDelays[o->weapon].delay;
         }
@@ -1830,32 +1687,32 @@ void updateWeaponSlot(Unk8004AA38 *o, s16 a) {
     } else if (D_800B6B72 == 1 && (gPadTypes == 2 || gPadTypes == 4)) {
         btn |= (*(volatile s32 *)&gPad2PressedMapped & gMaskL2) | (*(volatile s32 *)&gPad2PressedMapped & gMaskR2);
     }
-    if (o->holdState == 0) {
+    if (o->hudX[12] == 0) {
         if (btn) {
             if (a == 1) {
-                o->nextWeapon = 2;
-                o->nextFireMode = 0;
+                o->damage[2] = 2;
+                o->damage[3] = 0;
             } else {
-                o->nextWeapon = gCurWeapon;
-                o->nextFireMode = gFireMode;
+                o->damage[2] = gCurWeapon;
+                o->damage[3] = gFireMode;
             }
-            o->slotState = 1;
-            o->reloads = 0;
+            o->hudX[11] = 1;
+            o->hudX[10] = 0;
             o->reloading = -1;
             playReloadSound((void *)o);
         }
-    } else if (o->ammo == 0 && o->slotState == 2) {
+    } else if ((s16)o->ammo == 0 && o->hudX[11] == 2) {
         if (a == 1) {
-            if (o->holdState == 3) {
-                o->slotState = 1;
+            if (o->hudX[12] == 3) {
+                o->hudX[11] = 1;
             }
         } else {
-            o->holdState = 0;
-            o->slotState = 1;
-            o->reloads = 0;
+            o->hudX[12] = 0;
+            o->hudX[11] = 1;
+            o->hudX[10] = 0;
             o->reloading = -1;
-            o->nextWeapon = gCurWeapon;
-            o->nextFireMode = gFireMode;
+            o->damage[2] = gCurWeapon;
+            o->damage[3] = gFireMode;
         }
     }
 }
@@ -1878,11 +1735,11 @@ typedef struct {
     s16 size;
     u16 tpage;
     u16 clut;
-} Unk8004AE48;
+} HeartShards;
 
 void heartShatterTask(void) {
     s16 i;
-    Unk8004AE48 *s = (Unk8004AE48 *)gCurTask->vals;
+    HeartShards *s = (HeartShards *)gCurTask->vals;
     s32 done = 0xFF;
     u8 u = s->u;
     u8 v = s->v;
@@ -1935,23 +1792,11 @@ void heartShatterTask(void) {
     removeCurrentTask();
 }
 
-typedef struct {
-    u8 pad0[0x254];
-    s16 shakeVelX;
-    s16 shakeVelY;
-    s16 shakeVelZ;
-    u8 pad25A[2];
-    u8 heartOn[5];
-    u8 heartAngle[5];
-    s16 losingHeart;
-    s16 hurt;
-} Unk8004B0B4;
-
 extern s16 D_801F780A;
 extern s16 D_801F783A;
 
 void loseHeart(void) {
-    Unk8004B0B4 *p = (Unk8004B0B4 *)gTaskPtrs[2]->vals;
+    Player *p = (Player *)gTaskPtrs[2]->vals;
     s16 *q = (s16 *)gCurTask->vals;
     s16 n = gHealth - 1;
     s16 y = 224;
@@ -2009,7 +1854,7 @@ void loseHeart(void) {
 extern s16 gTextOt;
 
 void drawAmmoIcons(s16 a, s16 b) {
-    Unk801F7548 *p = (Unk801F7548 *)gTaskPtrs[2]->vals;
+    Player *p = (Player *)gTaskPtrs[2]->vals;
     s16 xy[2];
 
     if ((u32)gTaskPtrs[2] < 8) {
@@ -2031,18 +1876,6 @@ void drawAmmoIcons(s16 a, s16 b) {
     }
 }
 
-typedef struct {
-    u8 pad0[0x23C];
-    SVECTOR *target;
-    s32 targetFace;
-    s32 wallFace;
-    u8 pad248[0x120];
-    s16 grenadesOut;
-    s16 rocketsOut;
-    u8 pad36C[0x34];
-    s16 rightHold;
-} Unk8004B4A8;
-
 extern s16 gRocketDelay;
 extern s16 D_800B6C18;
 extern u16 gMaskMouseLeft;
@@ -2054,7 +1887,7 @@ extern volatile s32 gPadReleasedMapped[];
 s32 fireRocket(SVECTOR *a, SVECTOR *b, s32 c, struct Task *d);
 
 void checkSecondaryFire(void) {
-    Unk8004B4A8 *p = (Unk8004B4A8 *)gCurTask->vals;
+    Player *p = (Player *)gCurTask->vals;
     SVECTOR unused;
     SVECTOR pos;
     s16 a = gRockets;
@@ -2073,16 +1906,16 @@ void checkSecondaryFire(void) {
     }
     if (gPadTypes == 4 && (gMaskGunAux & gPadPressed[0]) && gRocketDelay == 0) {
         if (gMaskGunTrigger & *(volatile s32 *)&gPadHeld) {
-            if (p->target != NULL) {
+            if ((SVECTOR *)p->target != NULL) {
                 if (a != 0) {
-                    if ((s16)fireRocket(&gCameraPos, (SVECTOR *)p->target, -1, NULL)) {
+                    if ((s16)fireRocket(&gCameraPos, (SVECTOR *)(SVECTOR *)p->target, -1, NULL)) {
                         gRocketDelay = 10;
                         gRockets--;
                     }
                 }
             } else if (p->wallFace != 0) {
                 if (a != 0) {
-                    getFaceCenter((Unk8004D4A0 *)p->wallFace, &pos);
+                    getFaceCenter((CollisionFace *)p->wallFace, &pos);
                     if ((s16)fireRocket(&gCameraPos, &pos, -1, NULL)) {
                         gRocketDelay = 10;
                         gRockets--;
@@ -2099,15 +1932,15 @@ void checkSecondaryFire(void) {
     mode = &gPadTypes;
     k = mode[0] == 4;
     if (mode[k] == 1 && (gMaskSquare & gPadReleasedMapped[k])) {
-        if (p->target != NULL) {
+        if ((SVECTOR *)p->target != NULL) {
             if (a != 0) {
-                if ((s16)fireRocket(&gCameraPos, (SVECTOR *)p->target, -1, NULL)) {
+                if ((s16)fireRocket(&gCameraPos, (SVECTOR *)(SVECTOR *)p->target, -1, NULL)) {
                     gRockets--;
                 }
             }
         } else if (p->wallFace != 0) {
             if (a != 0) {
-                getFaceCenter((Unk8004D4A0 *)p->wallFace, &pos);
+                getFaceCenter((CollisionFace *)p->wallFace, &pos);
                 if ((s16)fireRocket(&gCameraPos, &pos, -1, NULL)) {
                     gRockets--;
                 }
@@ -2121,17 +1954,17 @@ void checkSecondaryFire(void) {
     }
     if (gPadTypes == 2) {
         if (gMaskMouseRight & *(volatile s32 *)&gPadHeld) {
-            if (p->rightHold++ >= 4 && (gMaskMouseLeft & gPadPressed[0])) {
-                if (p->target != NULL) {
+            if (p->gunWait[2]++ >= 4 && (gMaskMouseLeft & gPadPressed[0])) {
+                if ((SVECTOR *)p->target != NULL) {
                     if (a != 0) {
-                        if ((s16)fireRocket(&gCameraPos, (SVECTOR *)p->target, -1, NULL)) {
+                        if ((s16)fireRocket(&gCameraPos, (SVECTOR *)(SVECTOR *)p->target, -1, NULL)) {
                             gRockets--;
                         }
                     }
                     D_800B6C18 = -1;
                 } else if (p->wallFace != 0) {
                     if (a != 0) {
-                        getFaceCenter((Unk8004D4A0 *)p->wallFace, &pos);
+                        getFaceCenter((CollisionFace *)p->wallFace, &pos);
                         if ((s16)fireRocket(&gCameraPos, &pos, -1, NULL)) {
                             gRockets--;
                         }
@@ -2140,20 +1973,20 @@ void checkSecondaryFire(void) {
                 }
             }
         } else if ((gMaskMouseRight & gPadReleased[0]) && D_800B6C18 == 0) {
-            if (p->rightHold++ >= 4 && !(gMaskMouseLeft & *(volatile s32 *)&gPadHeld) && b != 0) {
+            if (p->gunWait[2]++ >= 4 && !(gMaskMouseLeft & *(volatile s32 *)&gPadHeld) && b != 0) {
                 if ((s16)throwGrenade()) {
                     gGrenades--;
                 }
             }
         } else {
-            p->rightHold = 0;
+            p->gunWait[2] = 0;
             D_800B6C18 = 0;
         }
     }
 }
 
 void drawHearts(void) {
-    Unk801F7548 *p = (Unk801F7548 *)gCurTask->vals;
+    Player *p = (Player *)gCurTask->vals;
     DVECTOR pos;
     s16 y;
     s16 i;
@@ -2174,19 +2007,11 @@ void drawHearts(void) {
     }
 }
 
-typedef struct {
-    u8 pad0[0x382];
-    u16 shieldTimer;
-    s32 messageY;
-    u8 pad388[4];
-    u16 shieldOn;
-} Unk8004BA84;
-
 extern char gTextSafe[];
 extern char gTextShield[];
 int abs(int);
 
-void drawPlayerMessage(Unk8004BA84 *p) {
+void drawPlayerMessage(Player *p) {
     u8 a[4] = {250, 175, 50};
     u8 b[4] = {250, 225, 150};
     DVECTOR unused[2] = {{200, 190}, {112, 32}};
@@ -2201,10 +2026,10 @@ void drawPlayerMessage(Unk8004BA84 *p) {
     if (gHealth == -1) {
         return;
     }
-    p->shieldTimer = stepTowards(p->shieldTimer, 0, gFrameStep);
-    if (p->shieldTimer < 0x40) {
-        w = (u32)(p->shieldTimer * 375) >> 3;
-        h = (u32)(p->shieldTimer * 75) >> 3;
+    p->shieldTimer = stepTowards((u16)p->shieldTimer, 0, gFrameStep);
+    if ((u16)p->shieldTimer < 0x40) {
+        w = (u32)((u16)p->shieldTimer * 375) >> 3;
+        h = (u32)((u16)p->shieldTimer * 75) >> 3;
     } else {
         w = 3000;
         h = 600;
@@ -2215,45 +2040,25 @@ void drawPlayerMessage(Unk8004BA84 *p) {
         drawTextSemi(0x100, y, getText(gTextShield), w, h, gColorPeach, gColorRed);
     }
     p->messageY = stepTowards(p->messageY, 4000, gFrameStep * 2000);
-    t = abs(gSinTable[(p->shieldTimer * 32 + 0x400) & 0xFFF]);
+    t = abs(gSinTable[((u16)p->shieldTimer * 32 + 0x400) & 0xFFF]);
     a[0] = lerp12(0xFF, a[0], t);
     a[1] = lerp12(0xFF, a[1], t);
     a[2] = lerp12(0xFF, a[2], t);
     b[0] = lerp12(0xFF, b[0], t);
     b[1] = lerp12(0xFF, b[1], t);
     b[2] = lerp12(0xFF, b[2], t);
-    t = abs(gSinTable[(p->shieldTimer * 32) & 0xFFF] * 4000) >> 12;
-    drawNumberSemi(0x100, y + 0x1B, (char *)(s32)p->shieldTimer, t, 1200, a, b);
+    t = abs(gSinTable[((u16)p->shieldTimer * 32) & 0xFFF] * 4000) >> 12;
+    drawNumberSemi(0x100, y + 0x1B, (char *)(s32)(u16)p->shieldTimer, t, 1200, a, b);
 }
 
-typedef struct {
-    u8 pad0[0x8];
-    SVECTOR aimRot;
-    u8 pad10[0x24];
-    s16 projDist;
-    u8 pad36[0x336];
-    s16 aimX;
-    s16 aimY;
-    u8 pad370[0x20];
-    s16 viewX;
-    s16 viewY;
-    s16 gunX;
-    s16 gunY;
-} Unk8004BD7C;
-
-typedef struct {
-    u8 pad0[0xAA];
-    s16 zoom;
-} Unk8004BD7C_T;
-
-void updateAim(Unk8004BD7C *q) {
+void updateAim(Player *q) {
     SVECTOR a;
     SVECTOR b;
     SVECTOR mid;
     SVECTOR sc;
     SVECTOR e;
-    Unk8003BA6C_Data *s = (Unk8003BA6C_Data *)gTaskPtrs[1]->vals;
-    Unk8004BD7C_T *t = (Unk8004BD7C_T *)gTaskPtrs[22]->vals;
+    Camera *s = (Camera *)gTaskPtrs[1]->vals;
+    Threats *t = (Threats *)gTaskPtrs[22]->vals;
     s16 dx;
     s16 dy;
     s16 k;
@@ -2296,9 +2101,9 @@ void updateAim(Unk8004BD7C *q) {
         a.vx = e.vx - mid.vx;
         a.vy = e.vy - mid.vy;
         a.vz = 0x100;
-        lookAtAngles((Unk8002A35C *)&a, &gZeroVec, (Unk8002A35C *)&b);
-        gCameraRot.vy = s->unk2 - b.vy;
-        gCameraRot.vx = s->unk0 - b.vx;
+        lookAtAngles((Point3 *)&a, &gZeroVec, (Point3 *)&b);
+        gCameraRot.vy = s->unk0.vy - b.vy;
+        gCameraRot.vx = s->unk0.vx - b.vx;
         a.vx = -((q->gunX - mid.vx) << 12) / 6560;
         a.vy = -q->gunY + mid.vy;
         a.vz = q->projDist;
@@ -2307,15 +2112,15 @@ void updateAim(Unk8004BD7C *q) {
         gTempPos.vx = gTempVec.vx;
         gTempPos.vy = gTempVec.vy;
         gTempPos.vz = gTempVec.vz;
-        lookAtAngles((Unk8002A35C *)&gTempPos, &gZeroVec, (Unk8002A35C *)&q->aimRot);
+        lookAtAngles((Point3 *)&gTempPos, &gZeroVec, (Point3 *)&q->aimRot);
     } else {
         k = q->projDist * 4;
         gTempPos.vx = (((q->aimX - mid.vx) * k) >> 12) + mid.vx;
         gTempPos.vy = (((q->aimY - mid.vy) * k) >> 12) + mid.vy;
         gTempPos.vz = 0x100;
-        lookAtAngles((Unk8002A35C *)&gTempPos, (Unk8002A35C *)&mid, (Unk8002A35C *)&gTempPos2);
-        gCameraRot.vy = s->unk2 - gTempPos2.vy;
-        gCameraRot.vx = s->unk0 - gTempPos2.vx;
+        lookAtAngles((Point3 *)&gTempPos, (Point3 *)&mid, (Point3 *)&gTempPos2);
+        gCameraRot.vy = s->unk0.vy - gTempPos2.vy;
+        gCameraRot.vx = s->unk0.vx - gTempPos2.vx;
         a.vx = -((q->aimX - mid.vx) << 12) / 6560;
         a.vy = -q->aimY + mid.vy;
         a.vz = q->projDist;
@@ -2324,7 +2129,7 @@ void updateAim(Unk8004BD7C *q) {
         gTempPos.vx = gTempVec.vx;
         gTempPos.vy = gTempVec.vy;
         gTempPos.vz = gTempVec.vz;
-        lookAtAngles((Unk8002A35C *)&gTempPos, &gZeroVec, (Unk8002A35C *)&q->aimRot);
+        lookAtAngles((Point3 *)&gTempPos, &gZeroVec, (Point3 *)&q->aimRot);
     }
 }
 
@@ -2398,7 +2203,7 @@ extern s16 gGunAim[2];
 void shotMarkTask(void);
 
 void updateGunTrigger(s16 hit, s16 i, s16 reset) {
-    Unk801F7548 *p = (Unk801F7548 *)gTaskPtrs[2]->vals;
+    Player *p = (Player *)gTaskPtrs[2]->vals;
 
     if ((u32)gTaskPtrs[2] < 8) {
         return;
@@ -2419,7 +2224,7 @@ void updateGunTrigger(s16 hit, s16 i, s16 reset) {
     if (gGunRead == 0) {
         return;
     }
-    if (fireWeapon(-1, (Unk80049E04_Src *)&gWeaponSlots[i])) {
+    if (fireWeapon(-1, (WeaponSlot *)&gWeaponSlots[i])) {
         gTaskArgs[2] = 0;
         gTaskArgs[0] = gGunAim[0];
         gTaskArgs[1] = gGunAim[1];
@@ -2431,57 +2236,12 @@ void updateGunTrigger(s16 hit, s16 i, s16 reset) {
 }
 
 typedef struct {
-    s16 slide;
-    s16 alpha;
-    s16 clipY;
-    s16 ammo;
-    s16 hudX[13];
-    s16 reloading;
-    s16 weapon;
-    s16 unk26;
-    s16 damage[4];
-} Unk8004C5C4_Slot;
-
-typedef struct {
     s16 mode;
     s16 delay;
     s16 pad4[19];
-} Unk8009702C;
+} WeaponMode;
 
-typedef struct {
-    u8 pad0[8];
-    SVECTOR aimRot;
-    SVECTOR aimDir;
-    s16 unk18[13];
-    s16 unk32;
-    s16 projDist;
-    s16 targetCount;
-    s16 markCount;
-    u8 pad3A[0x214];
-    s16 shakeX;
-    s16 shakeY;
-    s16 shakeZ;
-    s16 shakeVelX;
-    s16 shakeVelY;
-    s16 shakeVelZ;
-    u8 pad25A[0xE];
-    s16 hurt;
-    u8 pad26A[0x60];
-    s16 blastCount;
-    s16 blasts[12][6];
-    u8 blastModes[0x26];
-    u16 shieldTimer;
-    u8 pad384[4];
-    s16 reloadZoom;
-    s16 onTarget;
-    s16 shieldOn;
-    u8 pad38E[0xA];
-    s16 aimScreen;
-    u8 pad39A[0x12];
-    s16 fireDelay;
-} Unk8004C5C4;
-
-extern Unk8009702C gWeaponModes[];
+extern WeaponMode gWeaponModes[];
 extern u8 gCrosshairPos[];
 extern SVECTOR gAimForward;
 extern u8 gScriptFlags[];
@@ -2503,7 +2263,7 @@ void drawWeaponHud();
 void updateWeaponSlot();
 
 void playerTask(void) {
-    Unk8004C5C4 *p = (Unk8004C5C4 *)gCurTask->vals;
+    PlayerAim *p = (PlayerAim *)gCurTask->vals;
     SVECTOR unused;
     SVECTOR c = { gScreenWidth / 2, gScreenHeight / 2, 0 };
     s32 held = 0;
@@ -2532,10 +2292,10 @@ void playerTask(void) {
     }
     checkSecondaryFire();
     if (p->reloadZoom != 0) {
-        drawReloadText((Unk80049F28_Obj *)p);
+        drawReloadText((Player *)p);
     }
     if (p->shieldTimer != 0) {
-        drawPlayerMessage((Unk8004BA84 *)p);
+        drawPlayerMessage((Player *)p);
     }
     if (gAlertTimer != 0) {
         gAlertTimer--;
@@ -2583,24 +2343,24 @@ void playerTask(void) {
     i = 1;
     do {
         if (gWeaponSlots[i].reloading != 0) {
-            drawWeaponHud(&((Unk8004C5C4_Slot *)gWeaponSlots)[i]);
+            drawWeaponHud(&((WeaponSlot *)gWeaponSlots)[i]);
             switch (gWeaponModes[gWeaponSlots[i].weapon].mode) {
             case 0:
                 if (gPadTypes == 2) {
-                    fireWeapon(!(gMaskMouseRight & gPadHeld) && (gMaskMouseLeft & gPadPressed[0]), (Unk80049E04_Src *)&((Unk8004C5C4_Slot *)gWeaponSlots)[i]);
+                    fireWeapon(!(gMaskMouseRight & gPadHeld) && (gMaskMouseLeft & gPadPressed[0]), (WeaponSlot *)&((WeaponSlot *)gWeaponSlots)[i]);
                 } else if (gPadTypes == 4) {
                     updateGunTrigger(gMaskGunTrigger & gPadPressed[0], i, -1);
                 } else {
-                    fireWeapon(gMaskCross & gPadPressedMapped[0], (Unk80049E04_Src *)&((Unk8004C5C4_Slot *)gWeaponSlots)[i]);
+                    fireWeapon(gMaskCross & gPadPressedMapped[0], (WeaponSlot *)&((WeaponSlot *)gWeaponSlots)[i]);
                 }
                 break;
             case 1:
                 if (gPadTypes == 2) {
-                    fireWeapon(gMaskMouseLeft & gPadReleased[0], (Unk80049E04_Src *)&((Unk8004C5C4_Slot *)gWeaponSlots)[i]);
+                    fireWeapon(gMaskMouseLeft & gPadReleased[0], (WeaponSlot *)&((WeaponSlot *)gWeaponSlots)[i]);
                 } else if (gPadTypes == 4) {
                     updateGunTrigger(gMaskGunTrigger & gPadReleased[0], i, i == 0);
                 } else {
-                    fireWeapon(gMaskCross & gPadReleasedMapped[0], (Unk80049E04_Src *)&((Unk8004C5C4_Slot *)gWeaponSlots)[i]);
+                    fireWeapon(gMaskCross & gPadReleasedMapped[0], (WeaponSlot *)&((WeaponSlot *)gWeaponSlots)[i]);
                 }
                 break;
             case 2:
@@ -2623,7 +2383,7 @@ void playerTask(void) {
                     if (gPadTypes == 4) {
                         updateGunTrigger(-1, i, -1);
                     } else {
-                        fireWeapon(-1, (Unk80049E04_Src *)&((Unk8004C5C4_Slot *)gWeaponSlots)[i]);
+                        fireWeapon(-1, (WeaponSlot *)&((WeaponSlot *)gWeaponSlots)[i]);
                     }
                 } else if (held) {
                     gWeaponSlots[i].fireTimer -= gFrameStep;
@@ -2631,7 +2391,7 @@ void playerTask(void) {
                         if (gPadTypes == 4) {
                             updateGunTrigger(-1, i, 0);
                         } else {
-                            fireWeapon(-1, (Unk80049E04_Src *)&((Unk8004C5C4_Slot *)gWeaponSlots)[i]);
+                            fireWeapon(-1, (WeaponSlot *)&((WeaponSlot *)gWeaponSlots)[i]);
                         }
                         gWeaponSlots[i].fireTimer = delay;
                     } else {
@@ -2649,7 +2409,7 @@ void playerTask(void) {
         }
     } while (i--);
     spawnActors();
-    updateAim((Unk8004BD7C *)p);
+    updateAim((Player *)p);
     transformPointZYX(&p->aimRot, &gAimForward, &gZeroVec, &p->aimDir);
     transformPointZYX(&gCameraRot, &gAimForward, &gCameraPos, &gTempPos);
     projectPoint(&gTempPos, &p->aimScreen);
@@ -2686,12 +2446,6 @@ INCLUDE_SDATA("asm/dh2/nonmatchings/game_46C30", gAimForward);
 INCLUDE_SDATA("asm/dh2/nonmatchings/game_46C30", gCrosshairPos);
 
 typedef struct {
-    Unk8002A35C a;
-    s16 pad6;
-    Unk8002A35C b;
-} Unk8004D00C_Src;
-
-typedef struct {
     u8 pad0[0x32];
     s16 unk32;
     s16 projDist;
@@ -2699,12 +2453,12 @@ typedef struct {
     s16 unk38;
     u8 pad3A[0x290];
     s16 unk2CA;
-} Unk8004D00C;
+} Demo;
 
 void demoTask(void) {
-    Unk8004D00C_Src *s = (Unk8004D00C_Src *)gTaskPtrs[1]->vals;
+    CameraJog *s = (CameraJog *)gTaskPtrs[1]->vals;
     SVECTOR unused;
-    Unk8004D00C *p = (Unk8004D00C *)gCurTask->vals;
+    Demo *p = (Demo *)gCurTask->vals;
 
     gCameraRot.vx = s->a.x;
     gCameraRot.vy = s->a.y;
@@ -2743,89 +2497,22 @@ extern s16 gFireMode;
 void resetWeapons(void) {
     gCurWeapon = 1;
     gFireMode = 0;
-    gWeaponSlots[0].fireMode = 0;
+    gWeaponSlots[0].damage[1] = 0;
     gWeaponSlots[0].weapon = 1;
-    gWeaponSlots[1].fireMode = 0;
+    gWeaponSlots[1].damage[1] = 0;
     gWeaponSlots[1].weapon = 1;
-    gWeaponSlots[0].nextFireMode = 0;
-    gWeaponSlots[0].nextWeapon = 1;
-    gWeaponSlots[1].nextFireMode = 0;
-    gWeaponSlots[1].nextWeapon = 1;
+    gWeaponSlots[0].damage[3] = 0;
+    gWeaponSlots[0].damage[2] = 1;
+    gWeaponSlots[1].damage[3] = 0;
+    gWeaponSlots[1].damage[2] = 1;
     reloadWeapon(&gWeaponSlots[0]);
     reloadWeapon(&gWeaponSlots[1]);
     gWeaponSlots[1].reloading = 0;
-    gWeaponSlots[0].holdState = 0;
-    gWeaponSlots[1].holdState = 1;
+    gWeaponSlots[0].hudX[12] = 0;
+    gWeaponSlots[1].hudX[12] = 1;
     gGrenades = 10;
     gRockets = 10;
 }
-
-typedef struct {
-    s16 posX;
-    s16 posY;
-    s16 posZ;
-    u8 pad6[0x12];
-    s16 cursorX;
-    s16 cursorY;
-    s32 cursorFx;
-    s32 cursorFy;
-    u8 pad24[0xE];
-    s16 unk32;
-    s16 projDist;
-    s16 targetCount;
-    s16 markCount;
-    u8 pad3A[0x202];
-    s32 target;
-    s32 targetFace;
-    s32 wallFace;
-    u8 pad248[0x6];
-    s16 shakeX;
-    s16 shakeY;
-    s16 shakeZ;
-    s16 shakeVelX;
-    s16 shakeVelY;
-    s16 shakeVelZ;
-    s16 unk25A;
-    u8 heartOn[5];
-    u8 heartAngle[5];
-    s16 losingHeart;
-    s16 hurt;
-    u8 pad26A[0x60];
-    s16 blastCount;
-    u8 pad2CC[0x9C];
-    s16 grenadesOut;
-    s16 rocketsOut;
-    s16 aimX;
-    s16 aimY;
-    u8 pad370[0xC];
-    s16 unk37C;
-    s16 unk37E;
-    u8 pad380[0x2];
-    s16 shieldTimer;
-    u8 pad384[0x4];
-    s16 reloadZoom;
-    s16 onTarget;
-    u8 pad38C[0x4];
-    s16 viewX;
-    s16 viewY;
-    s16 gunX;
-    s16 gunY;
-    u8 pad398[0x4];
-    s16 gunWait;
-    s16 gunWait2;
-    s16 rightHold;
-    u8 pad3A2[0x2];
-    s32 targetTask;
-    u8 pad3A8[0x4];
-    s16 fireDelay;
-    s16 gunPressed;
-    s16 gunPressed2;
-} Unk8004D31C;
-
-typedef struct {
-    u8 pad0[0x15C];
-    s16 unk15C;
-} Unk8004D31C_T;
 
 extern s16 gGrenadesUntilSpeech;
 extern u8 gScriptFlags[];
@@ -2842,7 +2529,7 @@ void cameraInitTask(void);
 void playerTask(void);
 
 void initPlayer(void) {
-    Unk8004D31C *p = (Unk8004D31C *)gCurTask->vals;
+    Player *p = (Player *)gCurTask->vals;
     s16 i;
     s16 x;
     s16 y;
@@ -2872,7 +2559,7 @@ void initPlayer(void) {
     gDrawStep = 0;
     gAlertTimer = 0;
     gDrawSteps = gDrawStepsNormal;
-    ((Unk8004D31C_T *)gTaskPtrs[1]->vals)->unk15C = 0;
+    ((Camera *)gTaskPtrs[1]->vals)->countdown = 0;
     x = gScreenWidth / 2;
     y = gScreenHeight / 2;
     p->cursorX = x;
@@ -2921,15 +2608,15 @@ void initPlayer(void) {
     p->unk37E = 0x1000;
     p->grenadesOut = 0;
     p->rocketsOut = 0;
-    p->gunWait = 0;
-    p->gunWait2 = 0;
+    p->gunWait[0] = 0;
+    p->gunWait[1] = 0;
     p->shieldTimer = 0;
-    p->rightHold = 0;
+    p->gunWait[2] = 0;
     p->fireDelay = 0;
     p->reloadZoom = 0;
     p->onTarget = 0;
-    p->gunPressed = 0;
-    p->gunPressed2 = 0;
+    p->gunPressed[0] = 0;
+    p->gunPressed[1] = 0;
     gRocketDelay = 0;
     i = 255;
     do {
@@ -2939,15 +2626,15 @@ void initPlayer(void) {
     if (gLevelHasMotes[gLoadedLevel] != 0) {
         createTask(motesInitTask, 3, 0x10A);
     }
-    shadeFlatMesh((Unk8005D608 *)gModels[10]);
-    shadeFlatMesh((Unk8005D608 *)gModels[11]);
-    shadeFlatMesh((Unk8005D608 *)gModels[12]);
-    shadeFlatMesh((Unk8005D608 *)gModels[13]);
-    shadeFlatMesh((Unk8005D608 *)gModels[20]);
-    shadeFlatMesh((Unk8005D608 *)gModels[21]);
-    shadeFlatMesh((Unk8005D608 *)gModels[22]);
-    shadeFlatMesh((Unk8005D608 *)gModels[18]);
-    shadeFlatMesh((Unk8005D608 *)gModels[19]);
+    shadeFlatMesh((FlatModel *)gModels[10]);
+    shadeFlatMesh((FlatModel *)gModels[11]);
+    shadeFlatMesh((FlatModel *)gModels[12]);
+    shadeFlatMesh((FlatModel *)gModels[13]);
+    shadeFlatMesh((FlatModel *)gModels[20]);
+    shadeFlatMesh((FlatModel *)gModels[21]);
+    shadeFlatMesh((FlatModel *)gModels[22]);
+    shadeFlatMesh((FlatModel *)gModels[18]);
+    shadeFlatMesh((FlatModel *)gModels[19]);
     D_800B6D40 = 0;
     gGunShotHeld = 0;
     D_800B7080 = 0;
@@ -2979,7 +2666,7 @@ typedef struct {
     s16 unk100;
     s16 size;
     s16 shrinking;
-} Unk8004D810;
+} BloodPool;
 
 extern s32 gSz0;
 extern s32 gSz1;
@@ -2988,7 +2675,7 @@ extern s32 gSz3;
 void ReadSZfifo4(s32 *a, s32 *b, s32 *c, s32 *d);
 
 void bloodPoolTask(void) {
-    Unk8004D810 *d = (Unk8004D810 *)gCurTask->vals;
+    BloodPool *d = (BloodPool *)gCurTask->vals;
     POLY_FT4 *prim = gNextPrim;
     SVECTOR v[4];
     s16 alive = 0;
@@ -3050,21 +2737,13 @@ void bloodPoolTask(void) {
     }
 }
 
-typedef struct {
-    SVECTOR pos[4][4];
-    SVECTOR vel[4][4];
-    s16 unk100;
-    s16 size;
-    s16 shrinking;
-} Unk8004DB64;
-
 void bloodPoolTask(void);
 
 void createBloodPool(SVECTOR *pos) {
     s16 dx[4] = {-1, 1, -1, 1};
     s16 dz[4] = {-1, -1, 1, 1};
     struct Task *t;
-    Unk8004DB64 *p;
+    BloodPool *p;
     s16 i;
     s16 j;
 
@@ -3078,18 +2757,18 @@ void createBloodPool(SVECTOR *pos) {
     if (t == NULL) {
         return;
     }
-    p = (Unk8004DB64 *)t->vals;
+    p = (BloodPool *)t->vals;
     i = 3;
     do {
         gTempVec2.vx = pos->vx + (s16)randRange(0x100) - 0x80;
         gTempVec2.vz = pos->vz + (s16)randRange(0x100) - 0x80;
         j = 3;
         do {
-            p->vel[j][i].vx = ((s16)randRange(0x80) + 0x80) * dx[j];
-            p->vel[j][i].vz = ((s16)randRange(0x80) + 0x80) * dz[j];
-            p->pos[j][i].vx = gTempVec2.vx;
-            p->pos[j][i].vy = pos->vy;
-            p->pos[j][i].vz = gTempVec2.vz;
+            p->ofs[j][i].vx = ((s16)randRange(0x80) + 0x80) * dx[j];
+            p->ofs[j][i].vz = ((s16)randRange(0x80) + 0x80) * dz[j];
+            p->base[j][i].vx = gTempVec2.vx;
+            p->base[j][i].vy = pos->vy;
+            p->base[j][i].vz = gTempVec2.vz;
         } while (j--);
     } while (i--);
     p->size = 0;
@@ -3107,16 +2786,15 @@ INCLUDE_SDATA("asm/dh2/nonmatchings/game_46C30", D_800B6604);
 
 typedef struct {
     SVECTOR pos;
+    SVECTOR points[16];
     SVECTOR vel[16];
-    SVECTOR out[16];
     s16 angle[16];
     s16 spin[16];
     s16 size;
-    u8 tex[16];
-    u8 pad15A[0x10];
+    u8 tex[32];
     s16 life;
     s16 count;
-} Unk8004DD70;
+} BloodSpray;
 
 extern SVECTOR D_800B65EC;
 
@@ -3125,8 +2803,8 @@ void bloodSprayTask();
 void createBloodSpray(SVECTOR *pos, s32 arg1, s16 arg2) {
     s32 y;
     SVECTOR v = D_800B65EC;
-    Unk8004DD70 *d;
-    Unk8003BA6C_Task *task;
+    BloodSpray *d;
+    TaskData *task;
     s16 n;
     s16 i;
 
@@ -3142,7 +2820,7 @@ void createBloodSpray(SVECTOR *pos, s32 arg1, s16 arg2) {
     if (task == NULL) {
         return;
     }
-    d = (Unk8004DD70 *)task->data;
+    d = (BloodSpray *)task->data;
     d->count = lerp12(4, 0x10, n);
     d->size = lerp12(20, 80, n);
     d->life = 10;
@@ -3154,12 +2832,12 @@ void createBloodSpray(SVECTOR *pos, s32 arg1, s16 arg2) {
         gTempPos.vx = randRange(0x1000);
         gTempPos.vy = randRange(0x1000);
         gTempPos.vz = randRange(0x1000);
-        transformPoint(&gTempPos, &v, (SVECTOR *)&gZeroVec, &d->out[i]);
-        d->out[i].vx >>= 1;
-        d->out[i].vz >>= 1;
-        d->vel[i].vx = randRange(10) - 5;
-        d->vel[i].vy = randRange(10) - 5 + y;
-        d->vel[i].vz = randRange(10) - 5;
+        transformPoint(&gTempPos, &v, (SVECTOR *)&gZeroVec, &d->vel[i]);
+        d->vel[i].vx >>= 1;
+        d->vel[i].vz >>= 1;
+        d->points[i].vx = randRange(10) - 5;
+        d->points[i].vy = randRange(10) - 5 + y;
+        d->points[i].vz = randRange(10) - 5;
         d->angle[i] = randRange(0x1000);
         d->spin[i] = lerp12((s16)(randRange(0x200) - 0x100), 0, n);
         if ((s16)randRange(2)) {
@@ -3170,23 +2848,11 @@ void createBloodSpray(SVECTOR *pos, s32 arg1, s16 arg2) {
     } while (i--);
 }
 
-typedef struct {
-    SVECTOR pos;
-    SVECTOR p[16];
-    SVECTOR vel[16];
-    s16 angle[16];
-    s16 spin[16];
-    s16 size;
-    u8 tex[32];
-    s16 life;
-    s16 count;
-} Unk8004DFC0;
-
 void bloodSprayTask(void) {
-    Unk8004DFC0 *d = (Unk8004DFC0 *)gCurTask->vals;
+    BloodSpray *d = (BloodSpray *)gCurTask->vals;
     POLY_FT4 *p = (POLY_FT4 *)gNextPrim;
     s16 sxy[2];
-    Unk8015EB78 *tex;
+    TexInfo *tex;
     s32 r;
     s32 s;
     s32 c;
@@ -3203,11 +2869,11 @@ void bloodSprayTask(void) {
         SetTransMatrix(&gTempMatrix);
         i = d->count;
         while (i-- != 0) {
-            gOtz = RotTransPers(&d->p[i], (s32 *)sxy, &gGteP, &gGteFlag);
+            gOtz = RotTransPers(&d->points[i], (s32 *)sxy, &gGteP, &gGteFlag);
             if ((s16)checkDepth(0x100) == 0) {
-                d->p[i].vx += d->vel[i].vx;
-                d->p[i].vy += d->vel[i].vy;
-                d->p[i].vz += d->vel[i].vz;
+                d->points[i].vx += d->vel[i].vx;
+                d->points[i].vy += d->vel[i].vy;
+                d->points[i].vz += d->vel[i].vz;
                 r = d->size * gProjDist / gOtz;
                 d->angle[i] += d->spin[i];
                 s = (gSinTable[d->angle[i] & 0xFFF] * (s16)r) >> 12;
@@ -3228,8 +2894,8 @@ void bloodSprayTask(void) {
                 SetPolyFT4(p);
                 SetSemiTrans(p, 1);
                 SetShadeTex(p, 1);
-                if (d->p[i].vy < 0) {
-                    d->p[i].vy = 0;
+                if (d->points[i].vy < 0) {
+                    d->points[i].vy = 0;
                 }
                 d->vel[i].vy -= 4;
                 p->r0 = 0xFF;
@@ -3345,8 +3011,8 @@ extern u16 gHitTex;
 
 s16 findBillboardHit(void *a, SVECTOR *pos, SVECTOR *b, s32 c);
 
-s32 isModelHit(Unk8004EB78 *o) {
-    Unk801F7548 *self;
+s32 isModelHit(Actor *o) {
+    Player *self;
     SVECTOR *tri[4];
     SVECTOR unused;
     SVECTOR v;
@@ -3355,11 +3021,11 @@ s32 isModelHit(Unk8004EB78 *o) {
     if ((u32)gTaskPtrs[2] < 8) {
         return;
     }
-    self = (Unk801F7548 *)gTaskPtrs[2]->vals;
-    gTempPos.vx = o->x + o->dx;
-    gTempPos.vy = o->y + o->dy;
-    gTempPos.vz = o->z + o->dz;
-    if (findBillboardHit((u8 *)&self->unk378, &gTempPos, &o->unk34, o->model)) {
+    self = (Player *)gTaskPtrs[2]->vals;
+    gTempPos.vx = o->pos.vx + o->ofs.vx;
+    gTempPos.vy = o->pos.vy + o->ofs.vy;
+    gTempPos.vz = o->pos.vz + o->ofs.vz;
+    if (findBillboardHit((u8 *)&self->unk378, &gTempPos, &o->rot, o->model)) {
         tri[0] = &gHitQuad[0];
         tri[1] = &gHitQuad[1];
         tri[2] = &gHitQuad[2];
@@ -3384,13 +3050,13 @@ typedef struct {
     u16 tex;
     u16 code;
     u8 pad14[8];
-} Unk8004ED08_Face;
+} HitFace;
 
 typedef struct {
     u8 pad0[6];
     u16 count;
-    Unk8004ED08_Face faces[1];
-} Unk8004ED08_Model;
+    HitFace faces[1];
+} HitModel;
 
 s16 findBillboardHit(from, pos, rot, id)
 void *from;
@@ -3400,9 +3066,9 @@ s16 id;
 {
     DVECTOR p[4];
     s32 best = 65000;
-    Unk8004ED08_Face *hit = NULL;
-    Unk8004ED08_Model *m;
-    Unk8004ED08_Face *f;
+    HitFace *hit = NULL;
+    HitModel *m;
+    HitFace *f;
     s16 n;
     s16 side;
     s16 dist;
@@ -3426,7 +3092,7 @@ s16 id;
         PopMatrix();
         return 0;
     }
-    m = (Unk8004ED08_Model *)gModels[id];
+    m = (HitModel *)gModels[id];
     if (m == NULL) {
         return 0;
     }
@@ -3490,18 +3156,6 @@ s16 id;
     return best;
 }
 
-typedef struct {
-    SVECTOR *v[4];
-    u16 tex;
-    u16 code;
-} Unk8004F238_Face;
-
-typedef struct {
-    Unk8004F238_Face *faces;
-    u8 pad4[6];
-    s16 mark;
-} Unk8004F238_Cell;
-
 extern u16 gMapOriginX;
 extern u16 gMapOriginZ;
 extern DVECTOR gNeighbourCells[];
@@ -3514,10 +3168,10 @@ s32 findFaceHit(SVECTOR *from, VECTOR *to) {
     s32 i;
     s16 k;
     s16 mark = gFrameCount;
-    Unk8004F238_Face *found = NULL;
-    Unk801F7548 *w;
-    Unk8004F238_Face *f;
-    Unk8004F238_Cell *cell;
+    CollisionFace *found = NULL;
+    Player *w;
+    CollisionFace *f;
+    FaceCell *cell;
     u16 x;
     u16 z;
     u16 code;
@@ -3529,7 +3183,7 @@ s32 findFaceHit(SVECTOR *from, VECTOR *to) {
     if ((u32)gTaskPtrs[2] < 8) {
         return;
     }
-    w = (Unk801F7548 *)gTaskPtrs[2]->vals;
+    w = (Player *)gTaskPtrs[2]->vals;
     SetRotMatrix(&gViewMatrix);
     SetTransMatrix(&gViewMatrix);
     best = 0x4000;
@@ -3547,7 +3201,7 @@ s32 findFaceHit(SVECTOR *from, VECTOR *to) {
             x = ((pos.vx >> 9) + gMapOriginX) + gNeighbourCells[k].vx;
             z = ((pos.vz >> 9) + gMapOriginZ) + gNeighbourCells[k].vy;
             if (x < gMapWidth && z < gMapDepth) {
-                cell = (Unk8004F238_Cell *)gMapCells + gMapWidth * z + x;
+                cell = gMapCells + gMapWidth * z + x;
                 if (cell->mark != mark) {
                     f = cell->faces;
                     cell->mark = mark;
@@ -3557,7 +3211,7 @@ s32 findFaceHit(SVECTOR *from, VECTOR *to) {
                             if ((tex >> 6) == 6 && (tex & 0x20)) {
                                 continue;
                             }
-                            code = f->code & 0x7F;
+                            code = f->clut & 0x7F;
                             if (code > 0x2C) {
                                 continue;
                             }
@@ -3568,9 +3222,9 @@ s32 findFaceHit(SVECTOR *from, VECTOR *to) {
                                     RotTransPers4(f->v[0], f->v[1], f->v[2], f->v[3], (s32 *)&p[0], (s32 *)&p[1], (s32 *)&p[2], (s32 *)&p[3], &gGteP, &gGteFlag);
                                 }
                                 if (!(gGteFlag & -0x2000)) {
-                                    side = isLeftOf((SVECTOR *)w->pad18, (SVECTOR *)&p[0], (SVECTOR *)&p[1]);
-                                    if (side == isLeftOf((SVECTOR *)w->pad18, (SVECTOR *)&p[1], (SVECTOR *)&p[2]) && side == isLeftOf((SVECTOR *)w->pad18, (SVECTOR *)&p[2], (SVECTOR *)&p[3]) && side == isLeftOf((SVECTOR *)w->pad18, (SVECTOR *)&p[3], (SVECTOR *)&p[0])) {
-                                        getFaceCenter((Unk8004D4A0 *)f, &c);
+                                    side = isLeftOf((SVECTOR *)&w->cursorX, (SVECTOR *)&p[0], (SVECTOR *)&p[1]);
+                                    if (side == isLeftOf((SVECTOR *)&w->cursorX, (SVECTOR *)&p[1], (SVECTOR *)&p[2]) && side == isLeftOf((SVECTOR *)&w->cursorX, (SVECTOR *)&p[2], (SVECTOR *)&p[3]) && side == isLeftOf((SVECTOR *)&w->cursorX, (SVECTOR *)&p[3], (SVECTOR *)&p[0])) {
+                                        getFaceCenter(f, &c);
                                         dist = distance3D(from, &c);
                                         if (dist < best) {
                                             best = dist;
@@ -3581,9 +3235,9 @@ s32 findFaceHit(SVECTOR *from, VECTOR *to) {
                             } else {
                                 RotTransPers3(f->v[0], f->v[1], f->v[2], (s32 *)&p[0], (s32 *)&p[1], (s32 *)&p[2], &gGteP, &gGteFlag);
                                 if (!(gGteFlag & -0x2000)) {
-                                    side = isLeftOf((SVECTOR *)w->pad18, (SVECTOR *)&p[0], (SVECTOR *)&p[1]);
-                                    if (side == isLeftOf((SVECTOR *)w->pad18, (SVECTOR *)&p[1], (SVECTOR *)&p[2]) && side == isLeftOf((SVECTOR *)w->pad18, (SVECTOR *)&p[2], (SVECTOR *)&p[0])) {
-                                        getFaceCenter((Unk8004D4A0 *)f, &c);
+                                    side = isLeftOf((SVECTOR *)&w->cursorX, (SVECTOR *)&p[0], (SVECTOR *)&p[1]);
+                                    if (side == isLeftOf((SVECTOR *)&w->cursorX, (SVECTOR *)&p[1], (SVECTOR *)&p[2]) && side == isLeftOf((SVECTOR *)&w->cursorX, (SVECTOR *)&p[2], (SVECTOR *)&p[0])) {
+                                        getFaceCenter(f, &c);
                                         dist = distance3D(from, &c);
                                         if (dist < best) {
                                             best = dist;
@@ -3592,7 +3246,7 @@ s32 findFaceHit(SVECTOR *from, VECTOR *to) {
                                     }
                                 }
                             }
-                        } while (!((f++)->code & 0x80));
+                        } while (!((f++)->clut & 0x80));
                     }
                 }
             }
@@ -3607,17 +3261,7 @@ s32 findFaceHit(SVECTOR *from, VECTOR *to) {
     return (s32)found;
 }
 
-typedef struct {
-    u8 pad0[0x14];
-    s16 boxX;
-    s16 boxY;
-    s16 boxW;
-    s16 boxH;
-    u8 pad1C[0x26A];
-    u8 kind;
-} Unk8004F6F4;
-
-void setPersonBox(Unk8004F6F4 *p) {
+void setPersonBox(Actor *p) {
     if (p->kind == 6) {
         p->boxX = -175;
         p->boxW = 350;
@@ -3629,15 +3273,10 @@ void setPersonBox(Unk8004F6F4 *p) {
     p->boxH = 700;
 }
 
-typedef struct {
-    u8 pad0[0x1C6];
-    u16 unk1C6;
-} Unk8004F734;
-
-void playDeathSound(Unk8004F734 *p) {
+void playDeathSound(Actor *p) {
     s16 r;
 
-    if (p->unk1C6 == 0x9240) {
+    if ((u16)p->anim.headTex == 0x9240) {
         playSoundAtPos(0x42, p);
     } else {
         r = randRange(2);
@@ -3680,10 +3319,10 @@ typedef struct {
     s32 timer;
     u8 pad44[0x1C4];
     s16 route;
-} Unk8004F8B8;
+} CrashedText;
 
 void crashedTextTask(void) {
-    Unk8004F8B8 *p = (Unk8004F8B8 *)gCurTask->vals;
+    CrashedText *p = (CrashedText *)gCurTask->vals;
     s16 pos[2];
 
     p->pos.vy += 0x20;
@@ -3700,15 +3339,10 @@ void crashedTextTask(void) {
 
 void crashedTextTask(void);
 
-typedef struct {
-    u8 pad0[0x40];
-    s32 timer;
-} Unk8004F9B4;
-
 void crashedTextInitTask(void) {
     struct Task *t = gCurTask;
 
-    ((Unk8004F9B4 *)t->vals)->timer = 300;
+    ((CrashedText *)t->vals)->timer = 300;
     if (t->func == gDeadTaskFunc) {
         TRAP();
     } else {
@@ -3716,22 +3350,10 @@ void crashedTextInitTask(void) {
     }
 }
 
-typedef struct {
-    u8 pad0[0x208];
-    s16 route;
-    s16 step;
-    u8 pad20C[0x42];
-    s16 onScreen;
-    u16 alertDelay;
-    u8 pad252[0xC];
-    s16 alertStep;
-    s16 alertRoute;
-} Unk8004FA04;
-
 void nextWaypoint();
 
 s32 checkAlert(void) {
-    Unk8004FA04 *d = (Unk8004FA04 *)gCurTask->vals;
+    Actor *d = (Actor *)gCurTask->vals;
 
     if (gAlertTimer == 0) {
         return;
@@ -3739,7 +3361,7 @@ s32 checkAlert(void) {
     if (d->onScreen == 0) {
         return;
     }
-    if ((d->alertDelay & 0xF) + 1 != gAlertTimer) {
+    if (((u16)d->alertDelay & 0xF) + 1 != gAlertTimer) {
         return;
     }
     if (d->alertStep == -1) {
@@ -3751,28 +3373,14 @@ s32 checkAlert(void) {
     nextWaypoint(d);
 }
 
-typedef struct {
-    u8 pad0[0x10];
-    u8 hit;
-    u8 damage;
-    u8 hitType;
-    u8 pad13[0x2C];
-    u8 isPerson;
-    u8 pad40[0x204];
-    s16 health;
-    u8 pad246[0x56];
-    s16 hitDelay;
-    s16 brightness;
-} Unk8004FA88;
-
-void fadeHitFlash(Unk8004FA88 *obj) {
+void fadeHitFlash(Actor *obj) {
     if (obj->brightness != 0x1000) {
         obj->brightness = stepTowards(obj->brightness, 0x1000, 0x200);
     }
 }
 
 s32 takeHit(void) {
-    Unk8004FA88 *p = (Unk8004FA88 *)gCurTask->vals;
+    Actor *p = (Actor *)gCurTask->vals;
 
     if ((u32)gTaskPtrs[2] < 8) {
         return 0;
@@ -3814,46 +3422,34 @@ typedef struct {
     u16 spinY;
     u16 spinZ;
     u8 padE[0x12];
-} Unk80095F88;
+} AnimStep;
 
-extern Unk80095F88 gAnimSteps[];
+extern AnimStep gAnimSteps[];
 
-void setAnimStep(Unk8004FBEC *p, s16 i) {
-    p->velX = gAnimSteps[i].velX;
-    p->velY = gAnimSteps[i].velY;
-    p->velZ = gAnimSteps[i].velZ;
-    p->spinX = gAnimSteps[i].spinX;
-    p->spinY = gAnimSteps[i].spinY;
-    p->spinZ = gAnimSteps[i].spinZ;
+void setAnimStep(Actor *p, s16 i) {
+    p->vel.vx = gAnimSteps[i].velX;
+    p->vel.vy = gAnimSteps[i].velY;
+    p->vel.vz = gAnimSteps[i].velZ;
+    p->spin.vx = gAnimSteps[i].spinX;
+    p->spin.vy = gAnimSteps[i].spinY;
+    p->spin.vz = gAnimSteps[i].spinZ;
 }
 
-typedef struct {
-    u8 pad0[0x268];
-    s16 hurt;
-} Unk8004FC84_T;
-
-typedef struct {
-    u8 pad0[0x13];
-    u8 damage;
-    u8 pad14[0x232];
-    s16 shotKind;
-} Unk8004FC84;
-
-void enemyShotImpact(Unk8004FC84 *p) {
-    s16 k = p->shotKind;
+void enemyShotImpact(Actor *p) {
+    s16 k = p->shotsLeft;
     s16 a = k * 85;
     s16 b;
     SVECTOR v;
-    Unk8004FC84_T *t;
+    Player *t;
     SVECTOR **q;
     s16 r;
     s16 u;
 
     if ((u32)gTaskPtrs[2] >= 8) {
         b = a + 0x400;
-        t = (Unk8004FC84_T *)gTaskPtrs[2]->vals;
+        t = (Player *)gTaskPtrs[2]->vals;
         if (k == 1) {
-            t->hurt = p->damage;
+            t->hurt = p->weapon;
         }
         lerpVec3(&gCameraPos, p, b, &v);
         r = randRange(0x100);
@@ -3877,113 +3473,10 @@ void enemyShotImpact(Unk8004FC84 *p) {
 }
 
 typedef struct {
-    SVECTOR pos;
-    s16 unk8;
-    u8 padA[9];
-    u8 weapon;
-    u8 pad14[0x20];
-    SVECTOR rot;
-    s16 model;
-    u8 isModel;
-    u8 isPerson;
-    s32 timer;
-    u8 pad44[0x24];
-    u8 pathPos[8];
-    SVECTOR unk70;
-    u8 pad78[0x128];
-    s16 pathId;
-    u8 pad1A2[6];
-    u8 anim[6];
-    s16 animSpeed;
-    u8 pad1B0[0x22];
-    u8 limbWidth;
-    u8 pad1D3;
-    SVECTOR spin;
-    SVECTOR pathOfs;
-    SVECTOR ofs;
-    SVECTOR vel;
-    s32 aiming;
-    u8 pad1F8[8];
-    struct Task *parent;
-    s32 parentId;
-    s16 route;
-    s16 step;
-    u16 stepTime;
-    s16 op;
-    s16 opTime;
-    u16 unk212;
-    u16 unk214;
-    s16 state;
-    s16 hitStep;
-    s16 hitRoute;
-    u8 pad21C[2];
-    u16 opArg;
-    s16 unk220;
-    u8 pad222[4];
-    s16 waitPath;
-    s16 fallSpeed;
-    u8 pad22A[4];
-    s16 texSet;
-    u8 pad230[2];
-    s16 counterInit;
-    s16 counters[7];
-    s16 spawnId;
-    s16 health;
-    s16 shotsLeft;
-    s16 shots;
-    s16 pathSpeed;
-    s16 pathTurn;
-    u8 pad24E[2];
-    s16 alertDelay;
-    s16 eventOps[3];
-    s16 eventArgs[2];
-    u8 pad25C[2];
-    s16 alertStep;
-    s16 alertRoute;
-    u8 eventDone;
-    u8 unk263;
-    u8 unk264;
-    u8 pad265;
-    u8 callRoutes[4];
-    u8 callSteps[4];
-    u8 pad26E[0x10];
-    u8 callDepth;
-    u8 pad27F;
-    u8 keepOffscreen;
-    u8 unk281;
-    u8 faceCamera;
-    u8 pad283;
-    u8 unk284;
-    u8 unk285;
-    u8 kind;
-    u8 pad287;
-    u8 marked;
-    u8 gunHand;
-    u8 pad28A[2];
-    s16 shootTimer;
-    s16 shootDelay;
-    u8 timerMode;
-    u8 counted;
-    u8 noDraw;
-    u8 drawExtra;
-    u16 nearDist;
-} Unk80051048_Obj;
-
-typedef struct {
-    u16 a[32];
-    u16 b[64];
-} Unk80051048_Row;
-
-typedef struct {
-    u8 pad0[0x268];
-    s16 hurt;
-} Unk8004FDC4_Vals;
-
-typedef struct {
     char name[0x10];
     s16 speed;
     u8 pad12[6];
-} Unk800969C0;
+} PathSpeed;
 
 typedef struct {
     char name[0xC];
@@ -3991,7 +3484,7 @@ typedef struct {
     s16 y;
     s16 z;
     u8 pad12[2];
-} Unk80096728;
+} SpinKind;
 
 typedef struct {
     char name[0x10];
@@ -3999,22 +3492,22 @@ typedef struct {
     s16 y;
     s16 z;
     u8 pad16[0xA];
-} Unk80095F78;
+} MoveKind;
 
-extern Unk800969C0 gPathSpeeds[];
-extern Unk80096728 gSpinKinds[];
-extern Unk80095F78 gMoveKinds[];
+extern PathSpeed gPathSpeeds[];
+extern SpinKind gSpinKinds[];
+extern MoveKind gMoveKinds[];
 extern s32 gBonusScores[];
 extern s16 D_800B6F98;
 typedef struct {
     s16 anim;
     s16 animStep;
     u8 pad4[0xE];
-} Unk80096104;
+} ScriptAnim;
 
-extern Unk80096104 gScriptAnims[];
+extern ScriptAnim gScriptAnims[];
 extern u16 gRouteRandom;
-extern Unk8005A018 D_801F7818;
+extern WeaponSlot D_801F7818;
 extern s16 gWeaponSlotOwned;
 extern s16 D_801F7816;
 extern s16 D_801F7806;
@@ -4022,9 +3515,9 @@ extern s16 D_801F7814;
 extern s16 gWeaponSlotIds;
 extern s16 D_80095F70[];
 
-s16 runRouteOp(Unk80051048_Obj *o, s16 a, s16 b) {
-    Unk8004FDC4_Vals *t;
-    Unk8005A018 *q;
+s16 runRouteOp(ActorRoute *o, s16 a, s16 b) {
+    Player *t;
+    WeaponSlot *q;
     struct Task *task;
     s32 dist;
     s16 ret = 0;
@@ -4033,7 +3526,7 @@ s16 runRouteOp(Unk80051048_Obj *o, s16 a, s16 b) {
     if ((u32)gTaskPtrs[2] < 8) {
         return 1;
     }
-    t = (Unk8004FDC4_Vals *)gTaskPtrs[2]->vals;
+    t = (Player *)gTaskPtrs[2]->vals;
     switch (a) {
     case 0x44:
         if (b > 0) {
@@ -4091,19 +3584,19 @@ s16 runRouteOp(Unk80051048_Obj *o, s16 a, s16 b) {
             gCurWeapon = b;
             q = gWeaponSlots;
         }
-        q->holdState = 0;
+        q->hudX[12] = 0;
         q->reloading = -1;
-        q->nextWeapon = b;
-        q->slotState = 1;
-        q->nextFireMode = gFireMode;
+        q->damage[2] = b;
+        q->hudX[11] = 1;
+        q->damage[3] = gFireMode;
         o->step++;
         ret = -1;
         break;
     case 0x3B:
-        gWeaponSlots[0].holdState = 1;
-        gWeaponSlots[0].nextFireMode = b;
-        gWeaponSlots[0].slotState = 1;
-        gWeaponSlots[0].nextWeapon = gWeaponSlots[0].weapon;
+        gWeaponSlots[0].hudX[12] = 1;
+        gWeaponSlots[0].damage[3] = b;
+        gWeaponSlots[0].hudX[11] = 1;
+        gWeaponSlots[0].damage[2] = gWeaponSlots[0].weapon;
         o->step++;
         ret = -1;
         break;
@@ -4138,8 +3631,8 @@ s16 runRouteOp(Unk80051048_Obj *o, s16 a, s16 b) {
         ret = -1;
         break;
     case 0x2C:
-        o->eventOps[b - 1] = ((Unk80051048_Row *)gRoutes)[o->route].a[o->step + 1];
-        o->eventArgs[b - 1] = ((Unk80051048_Row *)gRoutes)[o->route].b[o->step + 1];
+        o->eventOps[b - 1] = (u16)((RouteSteps *)gRoutes)[o->route].op[o->step + 1];
+        o->eventArgs[b - 1] = (u16)((RouteSteps *)gRoutes)[o->route].arg[o->step + 1];
         o->step += 2;
         ret = -1;
         break;
@@ -4201,7 +3694,7 @@ s16 runRouteOp(Unk80051048_Obj *o, s16 a, s16 b) {
         break;
     case 0xC:
         initPathFollow(o->pathPos, &o->pathOfs);
-        getModelBox((Unk80031C00 *)o);
+        getModelBox((Actor *)o);
         o->timer = 0;
         o->pathSpeed = gPathSpeeds[b - 1].speed;
         break;
@@ -4224,9 +3717,9 @@ s16 runRouteOp(Unk80051048_Obj *o, s16 a, s16 b) {
         ret = -1;
         break;
     case 0x3D:
-        task = (struct Task *)createActor((Unk800462F0_Obj *)o, o->rot.vy, b, o->waitPath, o->spawnId);
+        task = (struct Task *)createActor((SpawnPoint *)o, o->rot.vy, b, o->waitPath, o->spawnId);
         if (task != NULL) {
-            Unk80051048_Obj *e = (Unk80051048_Obj *)task->vals;
+            ActorRoute *e = (ActorRoute *)task->vals;
 
             e->parent = gCurTask;
             e->parentId = gCurTask->id;
@@ -4246,7 +3739,7 @@ s16 runRouteOp(Unk80051048_Obj *o, s16 a, s16 b) {
         ret = -1;
         break;
     case 0xD:
-        createActor((Unk800462F0_Obj *)o, o->rot.vy, b, o->waitPath, o->spawnId);
+        createActor((SpawnPoint *)o, o->rot.vy, b, o->waitPath, o->spawnId);
         o->step++;
         ret = -1;
         break;
@@ -4275,7 +3768,7 @@ s16 runRouteOp(Unk80051048_Obj *o, s16 a, s16 b) {
         ret = -1;
         break;
     case 0x2F:
-        getModelBox((Unk80031C00 *)o);
+        getModelBox((Actor *)o);
         break;
     case 0x2E:
         o->pathId = b - 1;
@@ -4283,7 +3776,7 @@ s16 runRouteOp(Unk80051048_Obj *o, s16 a, s16 b) {
         o->pathOfs.vx = 0;
         o->pathOfs.vy = 0;
         o->pathOfs.vz = 0;
-        getModelBox((Unk80031C00 *)o);
+        getModelBox((Actor *)o);
         o->step++;
         ret = -1;
         break;
@@ -4391,12 +3884,12 @@ s16 runRouteOp(Unk80051048_Obj *o, s16 a, s16 b) {
     case 0x1E:
         o->fallSpeed = b * 2;
         o->isPerson = 0xFF;
-        setPersonBox((Unk8004F6F4 *)o);
+        setPersonBox((Actor *)o);
         setAnim(o->anim, D_80095F70[0], 0, 0x52, 4);
         o->eventDone = 0;
         break;
     case 0x4:
-        getModelBox((Unk80031C00 *)o);
+        getModelBox((Actor *)o);
         if (o->fallSpeed > 0) {
             o->fallSpeed = randRange(0x40) + b * 8;
         } else {
@@ -4483,7 +3976,7 @@ s16 runRouteOp(Unk80051048_Obj *o, s16 a, s16 b) {
         ret = -1;
         break;
     case 0x45:
-        if (distanceXZ((Unk8002A35C *)o, (Unk8002A35C *)&gCameraPos) > o->nearDist) {
+        if (distanceXZ((Point3 *)o, (Point3 *)&gCameraPos) > o->nearDist) {
             o->step = b - 1;
         } else {
             o->step++;
@@ -4514,7 +4007,7 @@ s16 runRouteOp(Unk80051048_Obj *o, s16 a, s16 b) {
         gTempPos.vx = o->pos.vx + o->ofs.vx;
         gTempPos.vy = o->pos.vy + o->ofs.vy;
         gTempPos.vz = o->pos.vz + o->ofs.vz;
-        dist = distanceXZ((Unk8002A35C *)&gTempPos, (Unk8002A35C *)&gCameraPos);
+        dist = distanceXZ((Point3 *)&gTempPos, (Point3 *)&gCameraPos);
         switch (b - 1) {
         case 0:
             if (dist > 1500) {
@@ -4522,7 +4015,7 @@ s16 runRouteOp(Unk80051048_Obj *o, s16 a, s16 b) {
             }
             break;
         case 1:
-            createSmokeWisps((Unk8002A35C *)&gTempPos);
+            createSmokeWisps((Point3 *)&gTempPos);
             break;
         case 2:
             if (dist > 1500) {
@@ -4540,7 +4033,7 @@ s16 runRouteOp(Unk80051048_Obj *o, s16 a, s16 b) {
             createSnow(&gTempPos);
             break;
         case 5:
-            createBlastCloud((Unk8002A35C *)&gTempPos, -1);
+            createBlastCloud((Point3 *)&gTempPos, -1);
             break;
         case 6:
             if (dist > 1500) {
@@ -4549,7 +4042,7 @@ s16 runRouteOp(Unk80051048_Obj *o, s16 a, s16 b) {
             break;
         case 7:
             if (dist > 1500) {
-                createBlastCloud((Unk8002A35C *)&gTempPos, 0);
+                createBlastCloud((Point3 *)&gTempPos, 0);
             }
             break;
         case 8:
@@ -4570,9 +4063,9 @@ s16 runRouteOp(Unk80051048_Obj *o, s16 a, s16 b) {
     case 0x17:
         o->isPerson = 0xFF;
         o->shotsLeft = o->shots;
-        setPersonBox((Unk8004F6F4 *)o);
+        setPersonBox((Actor *)o);
         changeAnim((Anim *)o->anim, gScriptAnims[b - 1].anim, 0, 0x52, 0x10);
-        setAnimStep((Unk8004FBEC *)o, gScriptAnims[b - 1].animStep);
+        setAnimStep((Actor *)o, gScriptAnims[b - 1].animStep);
         o->step++;
         ret = -1;
         break;
@@ -4582,9 +4075,9 @@ s16 runRouteOp(Unk80051048_Obj *o, s16 a, s16 b) {
     case 0x19:
         o->isPerson = 0xFF;
         o->shotsLeft = o->shots;
-        setPersonBox((Unk8004F6F4 *)o);
+        setPersonBox((Actor *)o);
         changeAnim((Anim *)o->anim, gScriptAnims[b - 1].anim, 0, 0x52, 8);
-        setAnimStep((Unk8004FBEC *)o, gScriptAnims[b - 1].animStep);
+        setAnimStep((Actor *)o, gScriptAnims[b - 1].animStep);
         gRouteRandom = 1;
         break;
     case 0x2A:
@@ -4624,18 +4117,18 @@ typedef struct {
     u16 unk0;
     u16 unk2;
     u16 time;
-} Unk80094CAC;
+} RouteOpParam;
 
 extern u16 gRouteRandom;
-extern Unk80094CAC gRouteOps[];
+extern RouteOpParam gRouteOps[];
 
 void nextWaypoint() {
-    Unk80051048_Obj *o;
+    ActorRoute *o;
     s16 i;
     s16 r;
     s16 x;
 
-    o = (Unk80051048_Obj *)gCurTask->vals;
+    o = (ActorRoute *)gCurTask->vals;
     i = 0;
     if (gTaskPtrs[2] == NULL) {
         return;
@@ -4644,8 +4137,8 @@ void nextWaypoint() {
         if (++i > 32) {
             return;
         }
-        o->op = ((Unk80051048_Row *)gRoutes)[o->route].a[o->step];
-        x = ((Unk80051048_Row *)gRoutes)[o->route].b[o->step];
+        o->op = (u16)((RouteSteps *)gRoutes)[o->route].op[o->step];
+        x = (u16)((RouteSteps *)gRoutes)[o->route].arg[o->step];
         gRouteRandom = x;
         r = runRouteOp(o, o->op, x);
         o->stepTime = gRouteRandom;
@@ -4666,48 +4159,77 @@ void nextWaypoint() {
 typedef struct {
     u8 unk0;
     u8 unk1;
-} Unk801F9A56;
+} AimLine;
 
+/* Actor as some functions read it: field types differ from Actor. */
 typedef struct {
     SVECTOR pos;
     s32 unk8;
     s32 magic;
     u8 hit;
-    u8 pad11;
+    u8 pad11[1];
     u8 hitType;
-    u8 pad13[0x21];
+    u8 pad13[0x11];
+    SVECTOR center;
+    u8 pad2C[8];
     SVECTOR rot;
-    u8 pad3C[4];
+    u8 pad3C[2];
+    u8 isModel;
+    u8 isPerson;
     s32 timer;
     s16 floor;
     u8 pad46[0x162];
     u8 anim[2];
     u16 animId;
-    u8 pad1AC[8];
+    u8 pad1AC[2];
+    s16 animSpeed;
+    u8 pad1B0[4];
     u32 animTime;
     u8 pad1B8[0x1B];
     u8 bodyType;
     u8 pad1D4[0x18];
     SVECTOR vel;
-    u8 pad1F4[0x14];
+    s32 aiming;
+    u8 pad1F8[0x10];
     s16 route;
-    u8 pad20A[0x1E];
+    s16 step;
+    u8 pad20C[2];
+    s16 op;
+    u8 pad210[6];
+    s16 state;
+    u8 pad218[0xE];
+    s16 waitPath;
     s16 fallSpeed;
-    u8 pad22A[6];
+    u8 pad22A[2];
+    s16 threatZoom;
+    u8 pad22E[2];
     s16 poolMade;
     u8 pad232[0x10];
     s16 spawnId;
-    u8 pad244[0xC];
+    u8 pad244[0xA];
+    s16 onScreen;
     s16 unk250;
-    u8 pad252[0x2D];
+    u8 pad252[0x10];
+    u8 eventDone;
+    u8 pad263[0x1C];
     u8 visibility;
-    u8 pad280[0xB];
+    u8 pad280[2];
+    u8 faceCamera;
+    u8 pad283[3];
+    u8 kind;
+    u8 pad287[1];
+    u8 marked;
+    u8 gunHand;
+    u8 unk28A;
     u8 drawShadow;
-    u8 pad28C[0xE];
+    u16 shootTimer;
+    u16 shootDelay;
+    u8 timerMode;
+    u8 pad291[9];
     s16 lifeTime;
     u8 pad29C[2];
     s16 brightness;
-} Unk800511BC;
+} ActorCorpse;
 
 extern s16 gCurAnimId;
 extern SVECTOR D_800B6614;
@@ -4716,7 +4238,7 @@ void createBloodSpray();
 void createBloodPool();
 
 void corpseTask(void) {
-    Unk800511BC *p = (Unk800511BC *)gCurTask->vals;
+    ActorCorpse *p = (ActorCorpse *)gCurTask->vals;
     SVECTOR a = D_800B6614;
     SVECTOR b = D_800B661C;
     VECTOR out;
@@ -4729,7 +4251,7 @@ void corpseTask(void) {
         removeCurrentTask();
         return;
     }
-    if (((Unk801F9A56 *)&gDebugView)->unk0) {
+    if (((AimLine *)&gDebugView)->unk0) {
         if (gFrameCount & 0x40) {
             drawPointNumberColor(&p->pos, 0x100 - p->spawnId, gColorWhite);
         } else {
@@ -4851,70 +4373,21 @@ INCLUDE_SDATA("asm/dh2/nonmatchings/game_46C30", D_800B6614);
 
 INCLUDE_SDATA("asm/dh2/nonmatchings/game_46C30", D_800B661C);
 
-typedef struct {
-    SVECTOR pos;
-    u8 pad8[0xA];
-    u8 hitType;
-    u8 pad13[3];
-    s16 boxY;
-    u8 pad18[2];
-    s16 boxH;
-    u8 pad1C[0x20];
-    s16 model;
-    u8 pad3E;
-    u8 isPerson;
-    s32 timer;
-    s16 floorY;
-    u8 pad46[0x162];
-    Anim anim;
-    u8 pad1C8[0xB];
-    u8 bodyType;
-    s16 spinX;
-    s16 spinY;
-    s16 spinZ;
-    u8 pad1DA[0x12];
-    s16 velX;
-    s16 velY;
-    s16 velZ;
-    u8 pad1F2[0xE];
-    s32 parent;
-    s32 parentId;
-    u8 pad208[4];
-    s16 stepTime;
-    u8 pad20E[0x12];
-    s16 unk220;
-    u8 pad222[4];
-    s16 unk226;
-    s16 fallSpeed;
-    u8 pad22A[6];
-    s16 poolMade;
-    u8 pad232[0x12];
-    s16 health;
-    u8 pad246[0xA];
-    s16 unk250;
-    u8 pad252[0x34];
-    u8 kind;
-    u8 pad287[2];
-    u8 gunHand;
-    u8 pad28A[0x10];
-    s16 lifeTime;
-} Unk80051B9C;
-
-extern void playDeathSound(Unk8004F734 *p);
+extern void playDeathSound(Actor *p);
 extern void dropModel(SVECTOR *pos, s16 id);
 void corpseTask(void);
 
 void killActor(void) {
-    Unk80051B9C *p = (Unk80051B9C *)gCurTask->vals;
+    Actor *p = (Actor *)gCurTask->vals;
 
     if (gSaveData->gore > 0xC00 && p->hitType == 0xFF && (s16)randRange(8) == 0) {
-        p->bodyType = 6;
+        p->anim.bodyType = 6;
     }
     if (p->isPerson != 0xFF) {
         removeCurrentTask();
         return;
     }
-    playDeathSound((Unk8004F734 *)p);
+    playDeathSound(p);
     if (p->kind == 6) {
         gEnemiesKilled++;
     } else {
@@ -4928,32 +4401,32 @@ void killActor(void) {
         gTempPos.vy = p->pos.vy;
         gTempPos.vz = p->pos.vz;
         findFloorFace(&gTempPos);
-        p->floorY = gTempPos.vy;
+        p->arc = gTempPos.vy;
     } else {
-        p->floorY = p->pos.vy + p->stepTime * 10;
+        p->arc = p->pos.vy + p->stepTime * 10;
     }
     if (p->hitType != 0) {
-        p->fallSpeed = randRange(10) + 0x30;
+        p->arcSpeed = randRange(10) + 0x30;
         p->pos.vy++;
     }
     p->isPerson = 0;
-    p->fallSpeed = 0;
+    p->arcSpeed = 0;
     setAnim(&p->anim, gFallAnims[gFallAnim & 7], 0, 0x52, 4);
     p->timer = 200;
     p->health = 1;
     p->poolMade = 0;
     p->unk220 = 0;
-    p->unk226 = 0;
+    p->waitPath = 0;
     gFallAnim++;
     p->anim.unk15 = 0xFF;
     p->anim.flags = 1;
-    p->unk250 = randRange(5);
-    p->spinX = 0;
-    p->spinY = 0;
-    p->spinZ = 0;
-    p->velX = 0;
-    p->velY = 0;
-    p->velZ = -20;
+    p->alertDelay = randRange(5);
+    p->spin.vx = 0;
+    p->spin.vy = 0;
+    p->spin.vz = 0;
+    p->vel.vx = 0;
+    p->vel.vy = 0;
+    p->vel.vz = -20;
     p->boxY = -100;
     p->boxH = 100;
     p->parent = 0;
@@ -4971,22 +4444,11 @@ void killActor(void) {
     corpseTask();
 }
 
-typedef struct {
-    u8 pad0[0x3C];
-    s16 model;
-    u8 pad3E;
-    u8 isPerson;
-    u8 pad40[0x246];
-    u8 kind;
-    u8 pad287[2];
-    u8 gunHand;
-} Unk80051ACC;
-
 void explodeActor(void) {
-    Unk80051ACC *p = (Unk80051ACC *)gCurTask->vals;
+    Actor *p = (Actor *)gCurTask->vals;
 
     if (p->isPerson == 0xFF) {
-        playDeathSound((Unk8004F734 *)p);
+        playDeathSound(p);
         if (p->kind == 6) {
             gEnemiesKilled++;
         } else {
@@ -5002,30 +4464,30 @@ void explodeActor(void) {
 }
 
 void startCorpse(void) {
-    Unk80051B9C *p = (Unk80051B9C *)gCurTask->vals;
+    Actor *p = (Actor *)gCurTask->vals;
 
-    playDeathSound((Unk8004F734 *)p);
+    playDeathSound(p);
     gTempPos.vx = p->pos.vx;
     gTempPos.vy = p->pos.vy;
     gTempPos.vz = p->pos.vz;
     findFloorFace(&gTempPos);
-    p->floorY = gTempPos.vy;
+    p->arc = gTempPos.vy;
     p->isPerson = 0;
     setAnim(&p->anim, gFallAnims[gFallAnim & 7], 0, 0x52, 4);
     p->timer = 200;
     p->health = 1;
     p->poolMade = 0;
     p->unk220 = 0;
-    p->unk226 = 0;
+    p->waitPath = 0;
     gFallAnim++;
     p->anim.flags = 1;
-    p->unk250 = randRange(5);
-    p->spinX = 0;
-    p->spinY = 0;
-    p->spinZ = 0;
-    p->velX = 0;
-    p->velY = 0;
-    p->velZ = 0;
+    p->alertDelay = randRange(5);
+    p->spin.vx = 0;
+    p->spin.vy = 0;
+    p->spin.vz = 0;
+    p->vel.vx = 0;
+    p->vel.vy = 0;
+    p->vel.vz = 0;
     p->boxY = -150;
     p->boxH = 150;
     p->parent = 0;
@@ -5048,17 +4510,7 @@ void startCorpse(void) {
     corpseTask();
 }
 
-typedef struct {
-    u8 pad0[0x40];
-    s32 timer;
-    u8 pad44[0x1C6];
-    s16 step;
-    s16 stepTime;
-    u8 pad20E[2];
-    s16 opTime;
-} Unk80051D68;
-
-void updateStepTimer(Unk80051D68 *p) {
+void updateStepTimer(Actor *p) {
     p->timer++;
     if (p->opTime < p->timer) {
         if (--p->stepTime != 0) {
@@ -5070,34 +4522,23 @@ void updateStepTimer(Unk80051D68 *p) {
     }
 }
 
-typedef struct Unk80051FD0_Face {
+typedef struct HeldGunFace {
     SVECTOR *v[4];
     u16 tex;
     u16 flags;
-    void (*draw)(struct Unk80051FD0_Face *f);
+    void (*draw)(struct HeldGunFace *f);
     s32 unk18;
-} Unk80051FD0_Face;
-
-typedef struct {
-    u8 pad0[0x3C];
-    s16 model;
-    u8 pad3E[0x1B6];
-    s32 aiming;
-    u8 pad1F8[0x94];
-    u16 shootTimer;
-    u8 pad28E[0xA];
-    s16 aimAngle;
-} Unk80051FD0;
+} HeldGunFace;
 
 extern VECTOR gHandPos2;
 extern VECTOR gHandPos1;
 extern VECTOR gElbowPos;
 
-void drawHeldGun(Unk80051FD0 *o) {
+void drawHeldGun(Actor *o) {
     MATRIX unused[2];
     SVECTOR r2;
     SVECTOR r;
-    Unk80051FD0_Face *f;
+    HeldGunFace *f;
     u8 *m;
 
     lookAtAngles32(&gHandPos1, &gElbowPos, &r);
@@ -5106,8 +4547,8 @@ void drawHeldGun(Unk80051FD0 *o) {
     r2.vz = 0;
     r2.vy -= gCameraRot.vy;
     r2.vx += gCameraRot.vx;
-    if (o->aiming != 0 && o->shootTimer < 60) {
-        o->aimAngle = stepAngleTowards(o->aimAngle, (s16)-angleXZ((Unk8002A35C *)&((SVECTOR *)gJoints)[6], (Unk8002A35C *)&((SVECTOR *)gJoints)[7]), 0x40);
+    if (o->aiming != 0 && (u16)o->shootTimer < 60) {
+        o->aimAngle = stepAngleTowards(o->aimAngle, (s16)-angleXZ((Point3 *)&((SVECTOR *)gJoints)[6], (Point3 *)&((SVECTOR *)gJoints)[7]), 0x40);
         r.vy = r2.vy;
         r.vx = r2.vx;
     }
@@ -5126,7 +4567,7 @@ void drawHeldGun(Unk80051FD0 *o) {
     if (o->model != -1) {
         m = (u8 *)gModels[o->model];
         if (m != NULL) {
-            for (f = (Unk80051FD0_Face *)(m + 8); f->draw != NULL; f++) {
+            for (f = (HeldGunFace *)(m + 8); f->draw != NULL; f++) {
                 f->draw(f);
             }
         }
@@ -5135,15 +4576,15 @@ void drawHeldGun(Unk80051FD0 *o) {
 
 extern VECTOR D_800886B4;
 
-void drawHeldGunTwoHanded(Unk80051FD0 *o) {
+void drawHeldGunTwoHanded(Actor *o) {
     MATRIX unused[2];
     VECTOR tmp;
-    Unk80051FD0_Face *f;
+    HeldGunFace *f;
     u8 *m;
 
     tmp = D_800886B4;
-    if (o->aiming != 0 && o->shootTimer < 60) {
-        o->aimAngle = stepAngleTowards(o->aimAngle, (s16)-angleXZ((Unk8002A35C *)&((SVECTOR *)gJoints)[7], (Unk8002A35C *)&((SVECTOR *)gJoints)[11]), 0x20);
+    if (o->aiming != 0 && (u16)o->shootTimer < 60) {
+        o->aimAngle = stepAngleTowards(o->aimAngle, (s16)-angleXZ((Point3 *)&((SVECTOR *)gJoints)[7], (Point3 *)&((SVECTOR *)gJoints)[11]), 0x20);
     }
     lookAtAngles32(&gHandPos2, &gHandPos1, &gTempPos);
     gTempPos.vy -= gCameraRotY;
@@ -5162,89 +4603,63 @@ void drawHeldGunTwoHanded(Unk80051FD0 *o) {
     if (o->model != -1) {
         m = (u8 *)gModels[o->model];
         if (m != NULL) {
-            for (f = (Unk80051FD0_Face *)(m + 8); f->draw != NULL; f++) {
+            for (f = (HeldGunFace *)(m + 8); f->draw != NULL; f++) {
                 f->draw(f);
             }
         }
     }
 }
 
-typedef struct {
-    u8 pad0[0x1D4];
-    s16 spinX;
-    s16 spinY;
-    s16 spinZ;
-} Unk800521B8;
-
-void setRandomSpin(Unk800521B8 *obj) {
-    obj->spinX = randRange(0x80) - 0x40;
-    obj->spinY = randRange(0x80) - 0x40;
-    obj->spinZ = randRange(0x80) - 0x40;
+void setRandomSpin(Actor *obj) {
+    obj->spin.vx = randRange(0x80) - 0x40;
+    obj->spin.vy = randRange(0x80) - 0x40;
+    obj->spin.vz = randRange(0x80) - 0x40;
 }
 
 int abs(int);
-
-typedef struct {
-    SVECTOR pos;
-    u8 pad8[8];
-    u8 hit;
-    u8 pad11[0x23];
-    SVECTOR ang;
-    s16 model;
-    u8 pad3E[0x196];
-    s16 spinX;
-    s16 spinY;
-    s16 spinZ;
-    u8 pad1DA[0x12];
-    s16 velX;
-    s16 velY;
-    s16 velZ;
-    u8 pad1F2[0x50];
-    s16 points;
-} Unk80052208;
 
 extern void updateModelBox(void *o);
 void createBlastRing(SVECTOR *pos);
 void createActorShell(SVECTOR *pos);
 
 void droppedModelTask(void) {
-    Unk80052208 *d = (Unk80052208 *)gCurTask->vals;
+    Actor *d = (Actor *)gCurTask->vals;
     s16 i;
 
     updateModelBox(d);
-    drawModel((void *)gModels[d->model], &d->pos, &d->ang, -1);
-    d->ang.vx += d->spinX * gFrameStep;
-    d->ang.vy += d->spinY * gFrameStep;
-    d->ang.vz += d->spinZ * gFrameStep;
-    d->pos.vx += d->velX * gFrameStep;
-    d->pos.vy += d->velY * gFrameStep;
-    d->pos.vz += d->velZ * gFrameStep;
-    d->velY -= gFrameStep * 2;
+    drawModel((void *)gModels[d->model], &d->pos, &d->rot, -1);
+    d->rot.vx += d->spin.vx * gFrameStep;
+    d->rot.vy += d->spin.vy * gFrameStep;
+    d->rot.vz += d->spin.vz * gFrameStep;
+    d->pos.vx += d->vel.vx * gFrameStep;
+    d->pos.vy += d->vel.vy * gFrameStep;
+    d->pos.vz += d->vel.vz * gFrameStep;
+    d->vel.vy -= gFrameStep * 2;
     gTempPos.vx = d->pos.vx;
     gTempPos.vy = d->pos.vy;
     gTempPos.vz = d->pos.vz;
     findFloorFace(&gTempPos);
     if (d->pos.vy < gTempPos.vy) {
         d->pos.vy = gTempPos.vy;
-        d->velY = abs(d->velY) / 2;
-        setRandomSpin((Unk800521B8 *)d);
-        if (d->velY < 0x10) {
+        d->vel.vy = abs(d->vel.vy) / 2;
+        setRandomSpin(d);
+        if (d->vel.vy < 0x10) {
             removeCurrentTask();
             return;
         }
     }
     if (d->hit == 2) {
-        setRandomSpin((Unk800521B8 *)d);
-        addPendingScore(d->points * 1000);
-        d->points <<= 1;
-        if (d->points == 0x40) {
+        setRandomSpin(d);
+        addPendingScore(d->spawnId * 1000);
+        d->spawnId <<= 1;
+        if (d->spawnId == 0x40) {
             createBlastRing(&d->pos);
             removeCurrentTask();
             return;
         }
-        d->velX = 0;
-        d->velY = randRange(8) + 0x10;
-        d->velZ = 0;
+        d->vel.vx = 0;
+        d->vel.vy = randRange(8) + 0x10;
+        d->vel.vz = 0;
         i = 1;
         do {
             gTempPos.vx = randRange(0x1000);
@@ -5257,52 +4672,30 @@ void droppedModelTask(void) {
     }
 }
 
-typedef struct {
-    s16 x;
-    s16 y;
-    s16 z;
-    u8 pad6[0xA];
-    u8 hit;
-    u8 pad11[0x23];
-    s16 rotX;
-    s16 rotY;
-    s16 rotZ;
-    s16 pad3A;
-    s16 model;
-    u8 isModel;
-    u8 isPerson;
-    u8 pad40[0x1AC];
-    s16 velX;
-    s16 velY;
-    s16 velZ;
-    u8 pad1F2[0x50];
-    s16 spawnId;
-} Unk800524D8;
-
 void droppedModelTask();
 
 void dropModel(SVECTOR *pos, s16 id) {
     struct Task *t;
-    Unk800524D8 *o;
+    Actor *o;
     VECTOR v;
 
     if (id != -1 && gModels[id] != 0) {
         t = (struct Task *)createTask(droppedModelTask, 0x10, 0x2A0);
         if (t != NULL) {
-            o = (Unk800524D8 *)t->vals;
+            o = (Actor *)t->vals;
             rotMatrixYZX(&gModelRot, &gTempMatrix);
             ApplyMatrix(&gTempMatrix, &gJoints->handPos, &v);
             o->hit = 0;
-            o->x = v.vx + pos->vx;
-            o->y = v.vy + pos->vy;
-            o->z = v.vz + pos->vz;
-            o->rotX = randRange(0x1000);
-            o->rotY = randRange(0x1000);
-            o->rotZ = randRange(0x1000);
-            setRandomSpin((Unk800521B8 *)o);
-            o->velX = randRange(0x20) - 0x10;
-            o->velY = randRange(8) + 0x10;
-            o->velZ = randRange(0x20) - 0x10;
+            o->pos.vx = v.vx + pos->vx;
+            o->pos.vy = v.vy + pos->vy;
+            o->pos.vz = v.vz + pos->vz;
+            o->rot.vx = randRange(0x1000);
+            o->rot.vy = randRange(0x1000);
+            o->rot.vz = randRange(0x1000);
+            setRandomSpin(o);
+            o->vel.vx = randRange(0x20) - 0x10;
+            o->vel.vy = randRange(8) + 0x10;
+            o->vel.vz = randRange(0x20) - 0x10;
             o->isPerson = 0;
             o->isModel = 0;
             o->model = id;
@@ -5312,42 +4705,19 @@ void dropModel(SVECTOR *pos, s16 id) {
     }
 }
 
-typedef struct {
-    SVECTOR pos;
-    u8 pad8[0x24];
-    s16 modelBoxX;
-    s16 pad2E;
-    s16 modelBoxZ;
-    s16 pad32;
-    SVECTOR rot;
-    s16 model;
-    u8 isModel;
-    u8 pad3F[0x195];
-    SVECTOR spin;
-    u8 pad1DC[0x10];
-    SVECTOR vel;
-    u8 pad1F4[0x16];
-    s16 step;
-    u8 pad20C[0x1C];
-    s16 fallSpeed;
-    u8 pad22A[0x68];
-    u8 noDraw;
-    u8 drawExtra;
-} Unk80052640;
-
 int abs(int);
 void nextWaypoint();
 void func_8004F7DC(SVECTOR *base, SVECTOR *rot);
 
-void fallOp(Unk80052640 *o) {
+void fallOp(Actor *o) {
     SVECTOR v;
     s16 h;
     s32 k;
 
     o->isModel = 0xFF;
-    o->pos.vy += o->fallSpeed;
-    if (o->fallSpeed >= -0x7F) {
-        o->fallSpeed -= gFrameStep * 6;
+    o->pos.vy += o->arcSpeed;
+    if (o->arcSpeed >= -0x7F) {
+        o->arcSpeed -= gFrameStep * 6;
     }
     o->pos.vx += o->vel.vx;
     o->rot.vx += o->spin.vx;
@@ -5364,7 +4734,7 @@ void fallOp(Unk80052640 *o) {
         v.vx = o->pos.vx;
         v.vy = o->pos.vy;
         v.vz = o->pos.vz;
-        h = (gSinTable[o->rot.vz & 0x7FF] * (o->modelBoxX - 0x32) >> 12) + (gSinTable[o->rot.vx & 0x7FF] * (o->modelBoxZ - 0x32) >> 12);
+        h = (gSinTable[o->rot.vz & 0x7FF] * (o->box.vx - 0x32) >> 12) + (gSinTable[o->rot.vx & 0x7FF] * (o->box.vz - 0x32) >> 12);
         if (o->pos.vy < gTempPos.vy + h) {
             if (h < 0x80) {
                 playImpactSound(0x4B, o);
@@ -5373,10 +4743,10 @@ void fallOp(Unk80052640 *o) {
                 o->step++;
                 nextWaypoint();
             } else {
-                if (o->fallSpeed < -0x20) {
+                if (o->arcSpeed < -0x20) {
                     playImpactSound(0x4B, o);
                 }
-                o->fallSpeed = abs(o->fallSpeed) / 2;
+                o->arcSpeed = abs(o->arcSpeed) / 2;
                 o->pos.vy = gTempPos.vy + h / 2;
                 if (o->rot.vz > 0) {
                     o->spin.vz = -abs(o->spin.vz) / 2;
@@ -5409,80 +4779,45 @@ typedef struct {
     u16 unk12;
     u16 unk14;
     u16 unk16;
-} Unk80052A14_Ent;
-
-typedef struct {
-    s16 x, y, z;
-    u8 pad6[0xA];
-    u8 hit;
-    u8 pad11[0x23];
-    SVECTOR rot;
-    u8 pad3C[2];
-    u8 isModel;
-    u8 pad3F[0x169];
-    u8 anim[2];
-    u16 animId;
-    u8 pad1AC[2];
-    s16 animSpeed;
-    u8 pad1B0[4];
-    u32 animTime;
-    u8 pad1B8[0x34];
-    s16 velX;
-    s16 velY;
-    s16 velZ;
-    u8 pad1F2[0x18];
-    s16 step;
-    u8 pad20C[0x1C];
-    s16 fallSpeed;
-    u8 pad22A[0x38];
-    u8 eventDone;
-    u8 pad263[0x1F];
-    u8 faceCamera;
-    u8 pad283[6];
-    u8 gunHand;
-    u8 pad28A;
-    u8 drawShadow;
-    u8 pad28C[0x12];
-    s16 brightness;
-} Unk80052A14;
+} JumpTimes;
 
 extern s16 D_80095F70[];
 
 void turnToCamera();
 void uncountActor();
 
-void jumpOp(Unk80052A14 *p) {
+void jumpOp(ActorCorpse *p) {
     SVECTOR v;
-    Unk80052A14_Ent *e;
+    JumpTimes *e;
     s16 r;
 
     if (gTaskPtrs[1] == NULL) {
         return;
     }
-    v.vx = p->x;
-    v.vy = p->y;
-    v.vz = p->z;
+    v.vx = p->pos.vx;
+    v.vy = p->pos.vy;
+    v.vz = p->pos.vz;
     findFloorFace(&v);
     p->isModel = 0;
     if (p->eventDone != 1) {
         r = drawCharacter(p, &p->rot, p->brightness, p->drawShadow, p->anim);
     } else if (p->drawShadow != 0) {
-        r = drawCharacter(p, &p->rot, p->brightness, p->y - v.vy + 1, p->anim);
+        r = drawCharacter(p, &p->rot, p->brightness, p->pos.vy - v.vy + 1, p->anim);
     } else {
         r = drawCharacter(p, &p->rot, p->brightness, 0, p->anim);
     }
     if (r >= 4) {
         if (p->gunHand == 1) {
-            drawHeldGun((Unk80051FD0 *)p);
+            drawHeldGun((Actor *)p);
         }
         if (p->gunHand == 0) {
-            drawHeldGunTwoHanded((Unk80051FD0 *)p);
+            drawHeldGunTwoHanded((Actor *)p);
         }
     }
     if (p->faceCamera != 0) {
         turnToCamera(p);
     }
-    e = (Unk80052A14_Ent *)gAnims[p->animId].p;
+    e = (JumpTimes *)gAnims[p->animId].p;
     switch (p->eventDone) {
     case 0:
         if (e->unk12 < p->animTime) {
@@ -5490,7 +4825,7 @@ void jumpOp(Unk80052A14 *p) {
         }
         break;
     case 1:
-        p->y += p->fallSpeed * gFrameStep;
+        p->pos.vy += p->fallSpeed * gFrameStep;
         p->fallSpeed -= gFrameStep * 2;
         if (p->animTime >= e->unk14) {
             p->animSpeed = 20;
@@ -5498,13 +4833,13 @@ void jumpOp(Unk80052A14 *p) {
         if (p->animTime >= e->unk16) {
             p->animTime = e->unk16;
         }
-        if (v.vy >= p->y) {
+        if (v.vy >= p->pos.vy) {
             playSoundAtPos(0x4A, p);
-            p->y = v.vy;
+            p->pos.vy = v.vy;
             p->eventDone = 2;
-            p->velX = 0;
-            p->velY = 0;
-            p->velZ = 0;
+            p->vel.vx = 0;
+            p->vel.vy = 0;
+            p->vel.vz = 0;
             setAnim(p->anim, D_80095F70[0], e->unk16, 0xF6, 3);
         }
         break;
@@ -5522,47 +4857,27 @@ void jumpOp(Unk80052A14 *p) {
     }
 }
 
-typedef struct {
-    SVECTOR pos;
-    u8 pad8[0xB];
-    u8 type;
-} Unk80052CD8;
-
-void actorThrowGrenade(Unk80052CD8 *p) {
+void actorThrowGrenade(Actor *p) {
     rotMatrixXYZ(&gModelRot, &gTempMatrix);
     ApplyMatrix(&gTempMatrix, &gJoints->handPos, &gTempVec2);
     gTempPos2.vx = gTempVec2.vx + p->pos.vx;
     gTempPos2.vy = gTempVec2.vy + p->pos.vy;
     gTempPos2.vz = gTempVec2.vz + p->pos.vz;
-    createEnemyMissile(&gTempPos2, p->type, 0, gCurTask);
+    createEnemyMissile(&gTempPos2, p->weapon, 0, gCurTask);
 }
 
-void actorFireMissile(Unk80052CD8 *p) {
+void actorFireMissile(Actor *p) {
     rotMatrixXYZ(&gModelRot, &gTempMatrix);
     ApplyMatrix(&gTempMatrix, &gJoints->handPos, &gTempVec2);
     gTempPos2.vx = gTempVec2.vx + p->pos.vx;
     gTempPos2.vy = gTempVec2.vy + p->pos.vy;
     gTempPos2.vz = gTempVec2.vz + p->pos.vz;
-    createEnemyMissile(&gTempPos2, p->type, 1, gCurTask);
+    createEnemyMissile(&gTempPos2, p->weapon, 1, gCurTask);
 }
-
-typedef struct {
-    SVECTOR pos;
-    u8 pad8[0xB];
-    u8 weapon;
-    u8 pad14[0x20];
-    SVECTOR rot;
-    u8 pad3C[3];
-    u8 isPerson;
-    u8 pad40[0x1A4];
-    SVECTOR ofs;
-    u8 pad1EC[0x5A];
-    s16 shotsLeft;
-} Unk80052E50;
 
 s32 fireRocket(SVECTOR *a, SVECTOR *b, s32 c, struct Task *d);
 
-void actorFireRocket(Unk80052E50 *o) {
+void actorFireRocket(Actor *o) {
     if (o->isPerson != 0) {
         rotMatrixXYZ(&gModelRot, &gTempMatrix);
         ApplyMatrix(&gTempMatrix, &gJoints->handPos, &gTempVec2);
@@ -5588,7 +4903,7 @@ void actorFireRocket(Unk80052E50 *o) {
     }
 }
 
-void actorShoot(Unk80052E50 *o) {
+void actorShoot(Actor *o) {
     u8 type = o->weapon;
 
     if (o->isPerson != 0) {
@@ -5626,54 +4941,25 @@ void actorShoot(Unk80052E50 *o) {
     createBullet(&gTempPos2, &gTempPos, NULL, 0, -1, type, gCurTask);
 }
 
-typedef struct {
-    u8 pad0[0x13];
-    u8 damage;
-    u8 pad14[0x232];
-    s16 shotKind;
-} Unk800532A4;
-
-void actorHitPlayer(Unk800532A4 *obj) {
-    Unk801F7548 *d;
+void actorHitPlayer(Actor *obj) {
+    Player *d;
 
     if (gTaskPtrs[2] != NULL) {
-        d = (Unk801F7548 *)gTaskPtrs[2]->vals;
+        d = (Player *)gTaskPtrs[2]->vals;
         playSoundAtPos(0x24, obj);
-        if (obj->shotKind == 1) {
-            d->hurt = obj->damage;
+        if (obj->shotsLeft == 1) {
+            d->hurt = obj->weapon;
         }
     }
 }
 
-typedef struct {
-    SVECTOR pos;
-    s16 unk8;
-    u8 padA[6];
-    u8 hit;
-    u8 pad11;
-    u8 hitType;
-    u8 pad13[0x21];
-    SVECTOR rot;
-    u8 pad3C[0x1A8];
-    SVECTOR ofs;
-    u8 pad1EC[0x14];
-    struct Task *parent;
-    s32 parentId;
-    s16 route;
-    s16 step;
-    u8 pad20C[0xA];
-    s16 state;
-    s16 hitStep;
-    s16 hitRoute;
-} Unk800536A8;
-
-void followParent(Unk800536A8 *p) {
+void followParent(Actor *p) {
     struct Task *t = p->parent;
-    Unk800536A8 *q;
+    Actor *q;
 
     if (t != NULL) {
         if (p->parentId == t->id) {
-            q = (Unk800536A8 *)t->vals;
+            q = (Actor *)t->vals;
             if (q->unk8 != 0) {
                 if (p->hitStep == -1) {
                     p->hitType = 0;
@@ -5700,7 +4986,7 @@ void followParent(Unk800536A8 *p) {
     }
 }
 
-void moveActor(Unk80053404 *p) {
+void moveActor(Actor *p) {
     VECTOR v;
     s16 n;
     s32 dt;
@@ -5710,8 +4996,8 @@ void moveActor(Unk80053404 *p) {
     p->rot.vz += p->spin.vz;
     n = p->vel.vz;
     if (n > 0) {
-        if (p->unk1BE == 0) {
-            p->vel.vz = animStepDistance((Anim *)p->anim);
+        if ((u16)p->anim.blendState == 0) {
+            p->vel.vz = animStepDistance((Anim *)&p->anim);
         }
         transformPoint(&p->rot, &p->vel, &p->pos, &p->pos);
     } else {
@@ -5723,10 +5009,10 @@ void moveActor(Unk80053404 *p) {
         p->pos.vz += dt * v.vz;
     }
     p->vel.vz = n;
-    followParent((Unk800536A8 *)p);
+    followParent(p);
 }
 
-void checkOffscreen(Unk80054100 *p) {
+void checkOffscreen(Actor *p) {
     if (gLoadedLevel == 7 && (p->noDraw != 0 || p->unk281 == 2)) {
         p->onScreen = -1;
         p->offscreenTime = 0;
@@ -5735,7 +5021,7 @@ void checkOffscreen(Unk80054100 *p) {
     if (p->keepOffscreen != 0) {
         if (p->visibility < 4) {
             p->offscreenTime++;
-            if (p->offscreenTime > 300) {
+            if ((u16)p->offscreenTime > 300) {
                 if (gLoadedLevel == 7 && (p->noDraw != 0 || p->unk281 == 2)) {
                     p->onScreen = 0;
                     p->offscreenTime = 0;
@@ -5768,7 +5054,7 @@ void checkOffscreen(Unk80054100 *p) {
 
 extern s32 checkAlert(void);
 
-void checkKilled(Unk800536A8 *p) {
+void checkKilled(Actor *p) {
     if ((s16)takeHit() != 0) {
         p->hit = 0;
         if (p->hitStep == -2) {
@@ -5785,73 +5071,43 @@ void checkKilled(Unk800536A8 *p) {
     checkAlert();
 }
 
-typedef struct {
-    u8 pad0[0x36];
-    s16 rotY;
-    u8 pad38[0x24A];
-    u8 faceCamera;
-} Unk8005371C;
-
-void turnToCamera(Unk8005371C *p) {
-    s16 a = angleXZ((Unk8002A35C *)&gCameraPos, (Unk8002A35C *)p);
+void turnToCamera(Actor *p) {
+    s16 a = angleXZ((Point3 *)&gCameraPos, (Point3 *)p);
 
     if (p->faceCamera == 2) {
-        p->rotY = stepAngleTowards(p->rotY, a, 0x60);
+        p->rot.vy = stepAngleTowards(p->rot.vy, a, 0x60);
     } else {
-        p->rotY = stepAngleTowards(p->rotY, a, 0x20);
+        p->rot.vy = stepAngleTowards(p->rot.vy, a, 0x20);
     }
 }
 
-typedef struct {
-    u8 pad0[0x1AA];
-    u16 animId;
-    u8 pad1AC[8];
-    u32 animTime;
-    u8 pad1B8[6];
-    u16 animBlend;
-    u8 pad1C0[0x48];
-    s16 route;
-    s16 step;
-    u8 pad20C[0x3A];
-    s16 shotsLeft;
-    u8 pad248[0xA];
-    s16 eventOps[3];
-    s16 eventArgs[3];
-    u8 pad25E[4];
-    u8 eventDone[3];
-    u8 pad265[0x27];
-    u16 shootTimer;
-    u8 pad28E[2];
-    u8 timerMode;
-} Unk80053794_Obj;
-
 extern u16 D_801F9784[];
 
-void runAnimEvents(Unk80053794_Obj *o) {
+void runAnimEvents(Actor *o) {
     s16 i;
     s16 k;
     s16 saved;
 
-    if (o->animBlend != 0) {
+    if ((u16)o->anim.blendState != 0) {
         return;
     }
     i = 3;
     while (i--) {
         k = i;
         if (o->eventDone[k] == 0 && o->eventOps[k] != -1 &&
-            ((u16 *)gAnims[o->animId].p)[k + 9] < o->animTime) {
+            ((u16 *)gAnims[(u16)o->anim.id].p)[k + 9] < (u32)o->anim.time) {
             saved = o->step;
             o->eventDone[k] = -1;
-            runRouteOp((Unk80051048_Obj *)o, o->eventOps[k], o->eventArgs[k]);
+            runRouteOp((ActorRoute *)o, o->eventOps[k], o->eventArgs[k]);
             o->step = saved;
             if (k == 2) {
                 if (o->timerMode == 0) {
                     o->timerMode = 2;
-                    D_801F9784[o->route] = o->shootTimer;
+                    D_801F9784[o->route] = (u16)o->shootTimer;
                 }
                 if (--o->shotsLeft > 0) {
                     o->eventDone[2] = 0;
-                    o->animTime -= 1000;
+                    o->anim.time -= 1000;
                 } else {
                     o->eventOps[2] = -1;
                 }
@@ -5860,13 +5116,13 @@ void runAnimEvents(Unk80053794_Obj *o) {
     }
 }
 
-void checkOffscreen(Unk80054100 *obj);
+void checkOffscreen(Actor *obj);
 
-void holdOp(Unk80054100 *p) {
+void holdOp(Actor *p) {
     if (p->isPerson != 0) {
         p->isModel = 0;
-        checkKilled((Unk800536A8 *)p);
-        p->visibility = drawCharacter(p, p->rot, p->brightness, p->drawShadow, p->anim);
+        checkKilled(p);
+        p->visibility = drawCharacter(p, &p->rot, p->brightness, p->drawShadow, &p->anim);
         if (p->visibility >= 4) {
             if (p->gunHand == 1) {
                 drawHeldGun(p);
@@ -5884,54 +5140,23 @@ void holdOp(Unk80054100 *p) {
     }
 }
 
-typedef struct {
-    u8 pad0[0x36];
-    s16 rotY;
-    u8 pad38[6];
-    u8 isModel;
-    u8 pad3F[0x169];
-    u8 anim[0x14];
-    u8 animFlags;
-    u8 pad1BD[0x37];
-    s32 aiming;
-    u8 pad1F8[0x12];
-    s16 step;
-    s16 stepTime;
-    u8 pad20E[0x54];
-    u8 eventDone[3];
-    u8 pad265[0x1A];
-    u8 visibility;
-    u8 pad280[2];
-    u8 faceCamera;
-    u8 pad283[6];
-    u8 gunHand;
-    u8 pad28A;
-    u8 drawShadow;
-    u8 pad28C[7];
-    u8 drawExtra;
-    u8 pad294[4];
-    s16 aimAngle;
-    u8 pad29A[4];
-    s16 brightness;
-} Unk800539D0;
-
 extern SVECTOR gHeldGunRot;
 
 void runAnimEvents();
 
-void doAnimOp(Unk800539D0 *p) {
+void doAnimOp(Actor *p) {
     s16 i;
 
     p->isModel = 0;
-    p->animFlags = 0;
-    gHeldGunRot.vy = p->rotY + p->aimAngle;
+    p->anim.flags = 0;
+    gHeldGunRot.vy = p->rot.vy + p->aimAngle;
     if (p->aiming == 0) {
         p->aimAngle = stepAngleTowards(p->aimAngle, 0, 0x80);
     }
     if (p->drawExtra != 0) {
         func_8004F844((SVECTOR *)p, &gHeldGunRot);
     }
-    p->visibility = drawCharacter(p, &gHeldGunRot, p->brightness, p->drawShadow, p->anim);
+    p->visibility = drawCharacter(p, &gHeldGunRot, p->brightness, p->drawShadow, &p->anim);
     if (p->visibility >= 4) {
         if (p->gunHand == 1) {
             drawHeldGun(p);
@@ -5940,14 +5165,14 @@ void doAnimOp(Unk800539D0 *p) {
             drawHeldGunTwoHanded(p);
         }
     }
-    checkOffscreen((Unk80054100 *)p);
+    checkOffscreen(p);
     if (p->faceCamera != 0) {
-        turnToCamera((Unk8005371C *)p);
+        turnToCamera(p);
     }
     runAnimEvents(p);
-    checkKilled((Unk800536A8 *)p);
-    moveActor((Unk80053404 *)p);
-    if (advanceAnim((Anim *)p->anim) != 0) {
+    checkKilled(p);
+    moveActor(p);
+    if (advanceAnim((Anim *)&p->anim) != 0) {
         i = 2;
         do {
             p->eventDone[i] = 0;
@@ -5960,69 +5185,27 @@ void doAnimOp(Unk800539D0 *p) {
     checkAlert();
 }
 
-typedef struct {
-    s16 x;
-    s16 y;
-    s16 z;
-    u8 pad6[0x2E];
-    SVECTOR rot;
-    u8 pad3C[2];
-    u8 isModel;
-    u8 pad3F;
-    s32 timer;
-    u8 pad44[0x24];
-    s16 pathPosX;
-    s16 pathPosY;
-    s16 pathPosZ;
-    u8 pad6E[0x1C];
-    s16 pathRotY;
-    u8 pad8C[0x110];
-    s32 pathTime;
-    s16 pathId;
-    u8 pad1A2[6];
-    u8 anim[0x14];
-    u8 animFlags;
-    u8 pad1BD[0x1F];
-    u8 pathOfs[8];
-    u8 ofs[0x26];
-    s16 step;
-    u8 pad20C[0x3E];
-    s16 pathSpeed;
-    u8 pad24C[0xC];
-    s16 eventArgs[3];
-    u8 pad25E[4];
-    u8 eventDone[3];
-    u8 pad265[0x1A];
-    u8 visibility;
-    u8 pad280[9];
-    u8 gunHand;
-    u8 pad28A[9];
-    u8 drawExtra;
-    u8 pad294[0xA];
-    s16 brightness;
-} Unk80053B58;
-
 void followPath();
 
-void manPathOp(Unk80053B58 *o) {
+void manPathOp(Actor *o) {
     s16 i;
 
     followParent(o);
     o->isModel = 0;
-    o->animFlags = 0;
+    o->anim.flags = 0;
     o->pathTime = o->timer;
     followPath(&o->pathPosX, o->pathOfs);
     o->rot.vx = 0;
     o->rot.vz = 0;
-    o->x = o->pathPosX;
-    o->y = o->pathPosY;
-    o->z = o->pathPosZ;
+    o->pos.vx = o->pathPosX;
+    o->pos.vy = o->pathPosY;
+    o->pos.vz = o->pathPosZ;
     o->rot.vy = -o->pathRotY;
-    transformPoint(&o->rot, (SVECTOR *)o->ofs, (SVECTOR *)o, (SVECTOR *)o);
+    transformPoint(&o->rot, (SVECTOR *)&o->ofs, (SVECTOR *)o, (SVECTOR *)o);
     if (o->drawExtra) {
         func_8004F844(o, &o->rot);
     }
-    o->visibility = drawCharacter(o, &o->rot, o->brightness, 0, o->anim);
+    o->visibility = drawCharacter(o, &o->rot, o->brightness, 0, &o->anim);
     if (o->visibility >= 4) {
         if (o->gunHand == 1) {
             drawHeldGun(o);
@@ -6034,7 +5217,7 @@ void manPathOp(Unk80053B58 *o) {
     checkOffscreen(o);
     runAnimEvents(o);
     checkKilled(o);
-    if ((s16)advanceAnim(o->anim)) {
+    if ((s16)advanceAnim(&o->anim)) {
         i = 3;
         while (i--) {
             if (o->eventArgs[i] != -1) {
@@ -6049,90 +5232,32 @@ void manPathOp(Unk80053B58 *o) {
     }
 }
 
-typedef struct {
-    u8 pad0[0x14];
-    s16 boxX;
-    s16 pad16;
-    s16 boxW;
-    u8 pad1A[0x12];
-    s16 modelBoxX;
-    s16 pad2E;
-    s16 modelBoxZ;
-    u8 pad32[4];
-    s16 rotY;
-} Unk80053D44;
-
 void updateModelBox(void *o) {
-    Unk80053D44 *p = o;
-    s16 ang = p->rotY - angleXZ(p, &gCameraPos);
+    Actor *p = o;
+    s16 ang = p->rot.vy - angleXZ(p, &gCameraPos);
 
-    p->boxW = abs(p->modelBoxZ * gSinTable[ang & 0xFFF] >> 12);
-    p->boxW += abs(p->modelBoxX * gSinTable[(ang + 0x400) & 0xFFF] >> 12);
+    p->boxW = abs(p->box.vz * gSinTable[ang & 0xFFF] >> 12);
+    p->boxW += abs(p->box.vx * gSinTable[(ang + 0x400) & 0xFFF] >> 12);
     p->boxX = -p->boxW;
     p->boxW *= 2;
 }
 
-typedef struct {
-    s16 x;
-    s16 y;
-    s16 z;
-    u8 pad6[0xA];
-    u8 hit;
-    u8 pad11[0x23];
-    SVECTOR rot;
-    s16 model;
-    u8 isModel;
-    u8 pad3F;
-    s32 timer;
-    u8 pad44[0x24];
-    s16 pathPosX;
-    s16 pathPosY;
-    s16 pathPosZ;
-    u8 pad6E[0x1A];
-    s16 pathRotX;
-    s16 pathRotY;
-    s16 pathRotZ;
-    u8 pad8E[0x10E];
-    s32 pathTime;
-    s16 pathId;
-    u8 pad1A2[0x3A];
-    u8 pathOfs[8];
-    u8 ofs[0x24];
-    s16 route;
-    s16 step;
-    u8 pad20C[0xA];
-    s16 state;
-    s16 hitStep;
-    s16 hitRoute;
-    u8 pad21C[0x2E];
-    s16 pathSpeed;
-    u8 pad24C[2];
-    s16 onScreen;
-    u8 pad250[0x31];
-    u8 unk281;
-    u8 pad282[0x10];
-    u8 noDraw;
-    u8 drawExtra;
-    u8 pad294[2];
-    s16 offscreenTime;
-} Unk80053E20;
-
-void vehicleOp(Unk80053E20 *o) {
+void vehicleOp(Actor *o) {
     s16 r;
 
     o->isModel = 0xFF;
     o->pathTime = o->timer;
     followPath(&o->pathPosX, o->pathOfs);
-    o->x = o->pathPosX;
-    o->y = o->pathPosY;
-    o->z = o->pathPosZ;
+    o->pos.vx = o->pathPosX;
+    o->pos.vy = o->pathPosY;
+    o->pos.vz = o->pathPosZ;
     gTempPos.vy = -o->pathRotY;
     gTempPos.vx = -o->pathRotX;
     gTempPos.vz = -o->pathRotZ;
     o->rot.vx = gTempPos.vx;
     o->rot.vy = gTempPos.vy;
     o->rot.vz = gTempPos.vz;
-    transformPoint(&o->rot, (SVECTOR *)o->ofs, (SVECTOR *)o, (SVECTOR *)o);
+    transformPoint(&o->rot, (SVECTOR *)&o->ofs, (SVECTOR *)o, (SVECTOR *)o);
     updateModelBox(o);
     if (o->model != -1 && gModels[o->model] != 0) {
         if (o->noDraw != 0) {
@@ -6170,44 +5295,24 @@ void vehicleOp(Unk80053E20 *o) {
     }
 }
 
-typedef struct {
-    u8 pad0[0x36];
-    s16 rotY;
-    u8 pad38[8];
-    s32 unk40;
-    u8 pad44[0xA];
-    s16 sway;
-    u8 pad50[0x1BC];
-    u16 stepTime;
-    u8 pad20E[0x10];
-    s16 opArg;
-    u8 pad220[0x4E];
-    u8 paneTexs[16];
-} Unk800540A8;
-
-void func_800540A8(Unk800540A8 *p) {
+void func_800540A8(Actor *p) {
     s16 i;
 
-    p->unk40 = 0;
-    p->sway = 0;
-    p->opArg = p->stepTime & 0xF;
-    p->rotY += 0x800;
+    p->timer = 0;
+    p->unk4E = 0;
+    p->opArg = (u16)p->stepTime & 0xF;
+    p->rot.vy += 0x800;
     i = 15;
     do {
         p->paneTexs[i] = 0;
     } while (i--);
 }
 
-typedef struct {
-    u8 pad0[0x216];
-    s16 state;
-} Unk800540F4;
-
-void func_800540F4(Unk800540F4 *obj) {
+void func_800540F4(Actor *obj) {
     obj->state = 2;
 }
 
-void sleepOp(Unk80054100 *obj) {
+void sleepOp(Actor *obj) {
     obj->visibility = getClipCode();
     checkOffscreen(obj);
     if (obj->stepTime-- < 0) {
@@ -6216,60 +5321,11 @@ void sleepOp(Unk80054100 *obj) {
     }
 }
 
-typedef struct {
-    u8 pad0[0x291];
-    u8 counted;
-} Unk8005415C;
-
-void uncountActor(Unk8005415C *p) {
+void uncountActor(Actor *p) {
     if (p->counted) {
         gActorCount--;
     }
 }
-
-typedef struct {
-    SVECTOR pos;
-    s32 unk8;
-    s32 magic;
-    u8 hit;
-    u8 pad11[0x13];
-    SVECTOR center;
-    u8 pad2C[0x13];
-    u8 isPerson;
-    u8 pad40[0x1B4];
-    s32 aiming;
-    u8 pad1F8[0x10];
-    s16 route;
-    u8 pad20A[4];
-    s16 op;
-    u8 pad210[6];
-    s16 state;
-    u8 pad218[0xE];
-    s16 waitPath;
-    u8 pad228[4];
-    s16 threatZoom;
-    u8 pad22E[0x14];
-    s16 spawnId;
-    u8 pad244[0xA];
-    s16 onScreen;
-    u8 pad250[0x2F];
-    u8 visibility;
-    u8 pad280[6];
-    u8 kind;
-    u8 pad287;
-    u8 marked;
-    u8 pad289;
-    u8 unk28A;
-    u8 pad28B;
-    u16 shootTimer;
-    u16 shootDelay;
-    u8 timerMode;
-} Unk8005418C;
-
-typedef struct {
-    u8 pad0[0x15C];
-    s16 unk15C;
-} Unk8005418C_Hud;
 
 extern Color4 D_800B662C;
 extern Color4 D_800B6630;
@@ -6281,8 +5337,8 @@ void drawPointNumber();
 void flatOp();
 
 void actorTask(void) {
-    Unk8005418C *p = (Unk8005418C *)gCurTask->vals;
-    Unk8005418C_Hud *hud;
+    ActorCorpse *p = (ActorCorpse *)gCurTask->vals;
+    Camera *hud;
     s16 sxy[4];
     Color4 c0 = D_800B662C;
     Color4 c1 = D_800B6630;
@@ -6298,13 +5354,13 @@ void actorTask(void) {
     if (gTaskPtrs[1] == NULL) {
         return;
     }
-    hud = (Unk8005418C_Hud *)gTaskPtrs[1]->vals;
-    if (((Unk801F9A56 *)&gDebugView)->unk0 && p->unk28A) {
+    hud = (Camera *)gTaskPtrs[1]->vals;
+    if (((AimLine *)&gDebugView)->unk0 && p->unk28A) {
         drawNumber(0x15E, 0xB4, 0x100 - p->spawnId, 1000, 600, gColorWhite, gColorWhite);
         drawNumber(400, 0xB4, p->route, 1000, 600, gColorWhite, gColorRed);
     }
     if (p->waitPath == gCameraPathId) {
-        hud->unk15C = 10;
+        hud->countdown = 10;
     }
     if (p->kind == 5 && p->hit == 1) {
         gTempPos.vx = p->center.vx;
@@ -6318,14 +5374,14 @@ void actorTask(void) {
     }
     if (p->aiming != 0) {
         if (p->visibility >= 2 && p->shootDelay != 0) {
-            addThreat(&p->center, p->threatZoom, 2500, 0, (p->shootTimer << 12) / p->shootDelay, (Unk800705A0_Src *)gCurTask);
+            addThreat(&p->center, p->threatZoom, 2500, 0, (p->shootTimer << 12) / p->shootDelay, (ActorRoute *)gCurTask);
         }
         p->threatZoom = stepTowards(p->threatZoom, 0x1000, gFrameStep * 100);
         if (p->timerMode != 1) {
             if (p->timerMode == 0) {
                 p->shootTimer += gFrameStep;
             }
-            if (((Unk801F9A56 *)&gDebugView)->unk0) {
+            if (((AimLine *)&gDebugView)->unk0) {
                 gTempPos.vx = p->pos.vx;
                 gTempPos.vy = p->pos.vy;
                 gTempPos.vz = p->pos.vz;
@@ -6340,12 +5396,12 @@ void actorTask(void) {
             gTempPos.vy = p->pos.vy;
             gTempPos.vz = p->pos.vz;
             gTempPos.vy += 400;
-            if (((Unk801F9A56 *)&gDebugView)->unk0) {
+            if (((AimLine *)&gDebugView)->unk0) {
                 drawPointNumberColor(&gTempPos, p->shootTimer, c0.c);
             }
         }
     }
-    if (((Unk801F9A56 *)&gDebugView)->unk0) {
+    if (((AimLine *)&gDebugView)->unk0) {
         if (gFrameCount & 0x40) {
             drawPointNumberColor(&p->pos, 0x100 - p->spawnId, gColorWhite);
         } else {
@@ -6424,35 +5480,11 @@ void actorStartTask(void) {
     nextWaypoint();
 }
 
-typedef struct {
-    SVECTOR pos;
-    u8 pad8[8];
-    u8 hit;
-    u8 pad11[0x23];
-    SVECTOR rot;
-    s16 model;
-    u8 isModel;
-    u8 pad3F[0x1A5];
-    SVECTOR ofs;
-    u8 pad1EC[0x1C];
-    s16 route;
-    s16 step;
-    s16 stepTime;
-    u8 pad20E[0xA];
-    s16 hitStep;
-    s16 hitRoute;
-    u8 pad21C[0x63];
-    u8 visibility;
-    u8 pad280[0x12];
-    u8 noDraw;
-    u8 drawExtra;
-} Unk80054784;
-
 extern u8 getModelVisibility(s32 a, SVECTOR *b, SVECTOR *c, s32 d);
 
-void objectOp(Unk80054784 *p) {
+void objectOp(Actor *p) {
     p->isModel = 0xFF;
-    moveActor((Unk80053404 *)p);
+    moveActor(p);
     updateModelBox(p);
     gTempPos.vx = p->pos.vx + p->ofs.vx;
     gTempPos.vy = p->pos.vy + p->ofs.vy;
@@ -6465,7 +5497,7 @@ void objectOp(Unk80054784 *p) {
         }
         p->visibility = drawModel((void *)gModels[p->model], &gTempPos, &p->rot, -1);
     }
-    checkOffscreen((Unk80054100 *)p);
+    checkOffscreen(p);
     if ((s16)takeHit() != 0) {
         p->hit = 0;
         if (p->hitStep != -1) {
@@ -6482,125 +5514,15 @@ void objectOp(Unk80054784 *p) {
     }
 }
 
-typedef struct {
-    s16 posX;
-    s16 posY;
-    s16 posZ;
-    u8 pad6[0x2];
-    s16 unk8;
-    u8 padA[0x2];
-    s32 unkC;
-    u8 hit;
-    u8 pad11[0x1];
-    u8 hitType;
-    u8 weapon;
-    u8 pad14[0x20];
-    s16 rotX;
-    s16 rotY;
-    s16 rotZ;
-    u8 pad3A[0x2];
-    s16 model;
-    u8 isModel;
-    u8 isPerson;
-    u8 pad40[0x6];
-    s16 unk46;
-    s16 unk48;
-    s16 unk4A;
-    u8 pad4C[0x2];
-    s16 unk4E;
-    s16 unk50;
-    s16 unk52;
-    u8 pad54[0x14E];
-    s16 unk1A2;
-    u8 pad1A4[0x4];
-    Unk80035384 anim;
-    s16 spinX;
-    s16 spinY;
-    s16 spinZ;
-    u8 pad1DA[0xA];
-    s16 ofsX;
-    s16 ofsY;
-    s16 ofsZ;
-    u8 pad1EA[0x2];
-    s16 velX;
-    s16 velY;
-    s16 velZ;
-    u8 pad1F2[0x2];
-    s32 aiming;
-    u8 pad1F8[0x4];
-    s32 unk1FC;
-    s32 parent;
-    s32 parentId;
-    s16 route;
-    s16 step;
-    u8 pad20C[0x2];
-    s16 op;
-    u8 pad210[0x6];
-    s16 state;
-    s16 hitStep;
-    u8 pad21A[0x6];
-    s16 unk220;
-    u8 pad222[0x4];
-    s16 waitPath;
-    u8 pad228[0x4];
-    s16 threatZoom;
-    s16 texSet;
-    u8 pad230[0x12];
-    s16 spawnId;
-    s16 health;
-    s16 shotsLeft;
-    s16 shots;
-    u8 pad24A[0x4];
-    s16 onScreen;
-    s16 alertDelay;
-    s16 eventOps;
-    s16 unk254;
-    s16 unk256;
-    s16 eventArgs;
-    s16 unk25A;
-    u8 pad25C[0x2];
-    s16 alertStep;
-    u8 pad260[0x2];
-    u8 eventDone[3];
-    u8 pad265[0x9];
-    u8 paneTexs[16];
-    u8 callDepth;
-    u8 visibility;
-    u8 keepOffscreen;
-    u8 unk281;
-    u8 faceCamera;
-    u8 unk283;
-    u8 unk284;
-    u8 unk285;
-    u8 kind;
-    u8 pad287[0x1];
-    u8 marked;
-    u8 gunHand;
-    u8 pad28A[0x1];
-    u8 drawShadow;
-    s16 shootTimer;
-    s16 shootDelay;
-    u8 timerMode;
-    u8 counted;
-    u8 noDraw;
-    u8 drawExtra;
-    s16 nearDist;
-    s16 offscreenTime;
-    s16 aimAngle;
-    u8 pad29A[0x2];
-    s16 hitDelay;
-    s16 brightness;
-} Unk8005490C;
-
 s32 createActor(o, a, b, c, slot)
-Unk800462F0_Obj *o;
+SpawnPoint *o;
 s16 a;
 s16 b;
 s16 c;
 s16 slot;
 {
-    Unk8003BA6C_Task *task;
-    Unk8005490C *p;
+    TaskData *task;
+    Actor *p;
     s16 i;
 
     if (gTaskPtrs[1] != NULL) {
@@ -6611,10 +5533,10 @@ s16 slot;
         task->unk28 = 0;
         task->unk29 = 200;
         task->unk2A = 0;
-        p = (Unk8005490C *)task->data;
-        p->posX = o->x;
-        p->posY = o->y;
-        p->posZ = o->z;
+        p = (Actor *)task->data;
+        p->pos.vx = o->x;
+        p->pos.vy = o->y;
+        p->pos.vz = o->z;
         p->unkC = 0x12345678;
         p->hitType = 0;
         p->op = -1;
@@ -6623,26 +5545,26 @@ s16 slot;
         p->state = 0;
         p->spawnId = slot;
         p->alertStep = -1;
-        p->rotX = 0;
-        p->rotZ = 0;
-        p->rotY = a;
-        p->spinX = 0;
-        p->spinY = 0;
-        p->spinZ = 0;
+        p->rot.vx = 0;
+        p->rot.vz = 0;
+        p->rot.vy = a;
+        p->spin.vx = 0;
+        p->spin.vy = 0;
+        p->spin.vz = 0;
         p->route = b;
         p->unk1A2 = 0;
         p->timerMode = 0;
-        p->ofsX = 0;
-        p->ofsY = 0;
-        p->ofsZ = 0;
+        p->ofs.vx = 0;
+        p->ofs.vy = 0;
+        p->ofs.vz = 0;
         p->hit = 0;
         p->unk220 = 0;
         p->waitPath = c;
         p->threatZoom = -1500;
         p->texSet = 0;
-        p->velX = 0;
-        p->velY = 0;
-        p->velZ = 0;
+        p->vel.vx = 0;
+        p->vel.vy = 0;
+        p->vel.vz = 0;
         p->marked = 0;
         p->unk283 = 0;
         p->unk285 = 0;
@@ -6673,11 +5595,11 @@ s16 slot;
         do {
             p->eventDone[i] = 0;
         } while (i--);
-        p->eventOps = 0x27;
-        p->eventArgs = 0x37;
-        p->unk254 = 0x27;
-        p->unk25A = 0x37;
-        p->unk256 = -1;
+        p->eventOps[0] = 0x27;
+        p->eventArgs[0] = 0x37;
+        p->eventOps[1] = 0x27;
+        p->eventArgs[1] = 0x37;
+        p->eventOps[2] = -1;
         p->noDraw = 0;
         p->drawShadow = 1;
         p->shootDelay = 0x64;
@@ -6717,18 +5639,18 @@ s16 slot;
     return 0;
 }
 
-extern s32 createActor(Unk800462F0_Obj *o, s32 a, s32 b, s32 c, s32 i);
+extern s32 createActor(SpawnPoint *o, s32 a, s32 b, s32 c, s32 i);
 
 void spawnActors(void) {
     u32 best;
-    Unk801F7544 *v;
+    Camera *v;
     s16 i;
     s32 id;
 
     if (gTaskPtrs[1] == NULL) {
         return;
     }
-    v = (Unk801F7544 *)gTaskPtrs[1]->vals;
+    v = (Camera *)gTaskPtrs[1]->vals;
     best = 0x3FFFFFFF;
     if (v->stopped != 0) {
         i = 0xFF;
@@ -6737,7 +5659,7 @@ void spawnActors(void) {
                 if (gSpawns[i].time < best) {
                     best = gSpawns[i].time;
                 }
-                if (gSpawns[i].time <= v->waitTime) {
+                if (gSpawns[i].time <= (u32)v->waitTime) {
                     v->countdown = 10;
                     if (createActor(&gSpawns[i], -gSpawns[i].angle, gSpawns[i].route, id, i)) {
                         gSpawns[i].done = -1;
@@ -6773,15 +5695,15 @@ typedef struct {
     SVECTOR pts[54];
     SVECTOR vel[54];
     s16 floor;
-    u8 pad362[2];
+    s16 unk362;
     u8 state[18];
-    u16 nextPiece;
-} Unk80054F04;
+    s16 nextPiece;
+} PaneShards;
 
 extern void gteMIMefunc(SVECTOR *a, SVECTOR *b, s32 n, s32 p);
 
 void paneShardsTask(void) {
-    Unk80054F04 *d = (Unk80054F04 *)gCurTask->vals;
+    PaneShards *d = (PaneShards *)gCurTask->vals;
     POLY_FT3 *prim = gNextPrim;
     POLY_F3 *f3;
     s16 alive = 0;
@@ -6826,7 +5748,7 @@ void paneShardsTask(void) {
             if (otz < 0x20 || (gGteFlag & ~0x1FFF)) {
                 continue;
             }
-            if (d->nextPiece >> 1 == n) {
+            if ((u16)d->nextPiece >> 1 == n) {
                 f3->r0 = 0xFF;
                 f3->g0 = 0xFF;
                 f3->b0 = 0xFF;
@@ -6849,15 +5771,6 @@ void paneShardsTask(void) {
     }
 }
 
-typedef struct {
-    SVECTOR pts[54];
-    SVECTOR vel[54];
-    s16 floor;
-    s16 unk362;
-    u8 state[18];
-    s16 nextPiece;
-} Unk80055298;
-
 void createPaneShards(v, y0, y1, x0, x1)
     SVECTOR **v;
     s16 y0;
@@ -6870,7 +5783,7 @@ void createPaneShards(v, y0, y1, x0, x1)
     SVECTOR b;
     SVECTOR c;
     struct Task *t = (struct Task *)createTask(paneShardsTask, 16, 0x378);
-    Unk80055298 *p;
+    PaneShards *p;
     s16 x;
     s16 y;
     s16 u;
@@ -6883,7 +5796,7 @@ void createPaneShards(v, y0, y1, x0, x1)
     if (t == NULL) {
         return;
     }
-    p = (Unk80055298 *)t->vals;
+    p = (PaneShards *)t->vals;
     n = 0;
     p->floor = 0;
     p->nextPiece = 0;
@@ -7028,10 +5941,10 @@ typedef struct {
     u16 clut;
     u16 tex;
     u8 u0, v0;
-} Unk80055ED4;
+} Chips;
 
 void chipsTask(void) {
-    Unk80055ED4 *d = (Unk80055ED4 *)gCurTask->vals;
+    Chips *d = (Chips *)gCurTask->vals;
     s16 alive = 0;
     s16 i;
     s32 otz;
@@ -7101,12 +6014,12 @@ void chipsTask(void) {
 
 void createChips(SVECTOR *pos, SVECTOR *dir, u16 type) {
     struct Task *t = (struct Task *)createTask(chipsTask, 0x10, 0x29A);
-    Unk80055ED4 *p;
+    Chips *p;
     s16 i;
 
     if (t != NULL) {
         i = 31;
-        p = (Unk80055ED4 *)t->vals;
+        p = (Chips *)t->vals;
         p->floorY = -0x400;
         p->pos.vx = pos->vx;
         p->pos.vy = pos->vy;
@@ -7139,21 +6052,21 @@ void createChips(SVECTOR *pos, SVECTOR *dir, u16 type) {
 }
 
 typedef struct {
-    SVECTOR v[8];
-    s16 radius[8];
-    s16 spin[8];
-    s16 angle[8];
-    s16 active[8];
-    s16 rate[8];
-    u8 rising[8];
-    s16 shade[8];
-    u8 padA8[0x10];
-    s16 vy[8];
-} Unk80056178;
+    SVECTOR pos[8];
+    s16 unk40[8];
+    s16 spins[8];
+    s16 angles[8];
+    s16 unk70[8];
+    s16 unk80[8];
+    u8 unk90[8];
+    s16 unk98[8];
+    s16 unkA8[8];
+    s16 unkB8[8];
+} Puffs;
 
 void puffsTask(void) {
     s16 sxy[2];
-    Unk80056178 *d = (Unk80056178 *)gCurTask->vals;
+    Puffs *d = (Puffs *)gCurTask->vals;
     POLY_FT4 *prim = (POLY_FT4 *)gNextPrim;
     s16 i;
     s16 done = -1;
@@ -7171,37 +6084,37 @@ void puffsTask(void) {
     SetTransMatrix(&gViewMatrix);
     i = 8;
     while (i--) {
-        if (d->active[i] != 0) {
-            d->angle[i] += d->spin[i];
-            d->v[i].vy += d->vy[i];
+        if (d->unk70[i] != 0) {
+            d->angles[i] += d->spins[i];
+            d->pos[i].vy += d->unkB8[i];
             done = 0;
-            if (d->rising[i] != 0) {
-                d->shade[i] += d->rate[i];
-                if (d->shade[i] >= 0x100) {
-                    d->shade[i] = 0xFF;
-                    d->rising[i] = 0;
+            if (d->unk90[i] != 0) {
+                d->unk98[i] += d->unk80[i];
+                if (d->unk98[i] >= 0x100) {
+                    d->unk98[i] = 0xFF;
+                    d->unk90[i] = 0;
                 }
             } else {
-                d->shade[i] -= d->rate[i];
-                if (d->shade[i] < 0) {
-                    d->shade[i] = 0;
-                    d->active[i] = 0;
+                d->unk98[i] -= d->unk80[i];
+                if (d->unk98[i] < 0) {
+                    d->unk98[i] = 0;
+                    d->unk70[i] = 0;
                 }
             }
-            col = (u16)d->shade[i] >> 3;
-            otz = RotTransPers(&d->v[i], (s32 *)sxy, &gGteP, &gGteFlag);
+            col = (u16)d->unk98[i] >> 3;
+            otz = RotTransPers(&d->pos[i], (s32 *)sxy, &gGteP, &gGteFlag);
             gOtz = otz;
             if (otz > 0x80 && !(gGteFlag & ~0x1FFF)) {
-                s = gSinTable[d->angle[i] & 0xFFF];
-                c = gSinTable[(d->angle[i] + 0x400) & 0xFFF];
+                s = gSinTable[d->angles[i] & 0xFFF];
+                c = gSinTable[(d->angles[i] + 0x400) & 0xFFF];
                 z = otz - 0x80;
                 gOtz = z;
                 if (z < 0x200) {
-                    s = ((s * d->radius[i]) >> 12) * gProjDist / 512;
-                    c = ((c * d->radius[i]) >> 12) * gProjDist / 512;
+                    s = ((s * d->unk40[i]) >> 12) * gProjDist / 512;
+                    c = ((c * d->unk40[i]) >> 12) * gProjDist / 512;
                 } else {
-                    s = ((s * d->radius[i]) >> 12) * gProjDist / z;
-                    c = ((c * d->radius[i]) >> 12) * gProjDist / z;
+                    s = ((s * d->unk40[i]) >> 12) * gProjDist / z;
+                    c = ((c * d->unk40[i]) >> 12) * gProjDist / z;
                 }
                 prim->x1 = s + sxy[0];
                 prim->y1 = c + sxy[1];
@@ -7230,29 +6143,16 @@ void puffsTask(void) {
     }
 }
 
-typedef struct {
-    SVECTOR pos[8];
-    s16 unk40[8];
-    s16 spins[8];
-    s16 angles[8];
-    s16 unk70[8];
-    s16 unk80[8];
-    u8 unk90[8];
-    s16 unk98[8];
-    s16 unkA8[8];
-    s16 unkB8[8];
-} Unk800565F0;
-
 void puffsTask(void);
 
 void createPuffs(SVECTOR *pos) {
     struct Task *t = createTask(puffsTask, 0x10, 0xC8);
-    Unk800565F0 *d;
+    Puffs *d;
     s16 i;
     s16 r;
 
     if (t != NULL) {
-        d = (Unk800565F0 *)t->vals;
+        d = (Puffs *)t->vals;
         i = 7;
         do {
             r = randRange(0x1000);
@@ -7287,10 +6187,10 @@ typedef struct {
     s16 floorY;
     s16 endless;
     s16 burstTime;
-} Unk8005673C;
+} Sparks;
 
 void initSpark(s16 i) {
-    Unk8005673C *d = (Unk8005673C *)gCurTask->vals;
+    Sparks *d = (Sparks *)gCurTask->vals;
 
     d->pos[i].vx = randRange(8) - 4;
     d->pos[i].vy = randRange(8) - 4;
@@ -7305,7 +6205,7 @@ void initSpark(s16 i) {
 }
 
 void splitSpark(s16 i) {
-    Unk8005673C *d = (Unk8005673C *)gCurTask->vals;
+    Sparks *d = (Sparks *)gCurTask->vals;
     s16 j;
     s16 dx, dy, dz;
 
@@ -7330,7 +6230,7 @@ void splitSpark(s16 i) {
 extern u16 D_8015EB9E;
 
 void sparksTask(void) {
-    Unk8005673C *d = (Unk8005673C *)gCurTask->vals;
+    Sparks *d = (Sparks *)gCurTask->vals;
     LINE_G2 *prim = gNextPrim;
     LINE_G2 *p;
     LINE_G2 *t;
@@ -7418,18 +6318,9 @@ void sparksTask(void) {
 void initSpark(s16);
 void sparksTask(void);
 
-typedef struct {
-    u8 pad0[0x128];
-    s16 timer;
-    s16 visible;
-    s16 floorY;
-    s16 pad12E;
-    s16 burstTime;
-} Unk80056DD4;
-
 void sparksInitTask(void) {
     s16 i = 15;
-    Unk80056DD4 *p = (Unk80056DD4 *)gCurTask->vals;
+    Sparks *p = (Sparks *)gCurTask->vals;
 
     do {
         initSpark(i);
@@ -7445,30 +6336,21 @@ void sparksInitTask(void) {
     }
 }
 
-typedef struct {
-    u8 pad0[0x100];
-    SVECTOR a;
-    u8 pad108[8];
-    SVECTOR b;
-    u8 pad118[0x16];
-    s16 unk12E;
-} Unk80056E74;
-
 void sparksInitTask(void);
 
 void createSparks(SVECTOR *a, SVECTOR *b, s16 c) {
     struct Task *t = (struct Task *)createTask(sparksInitTask, 0x10, 0x132);
-    Unk80056E74 *d;
+    Sparks *d;
 
     if (t != NULL) {
-        d = (Unk80056E74 *)t->vals;
-        d->a.vx = a->vx;
-        d->a.vy = a->vy;
-        d->a.vz = a->vz;
-        d->b.vx = b->vx;
-        d->b.vy = b->vy;
-        d->b.vz = b->vz;
-        d->unk12E = c;
+        d = (Sparks *)t->vals;
+        d->origin.vx = a->vx;
+        d->origin.vy = a->vy;
+        d->origin.vz = a->vz;
+        d->dir.vx = b->vx;
+        d->dir.vy = b->vy;
+        d->dir.vz = b->vz;
+        d->endless = c;
     }
 }
 
@@ -7477,17 +6359,17 @@ extern s32 gSz1;
 extern s32 gSz2;
 extern s32 gSz3;
 typedef struct {
-    SVECTOR a[30];
-    SVECTOR b[30];
-    SVECTOR c[30];
-    SVECTOR d[30];
+    SVECTOR v0[30];
+    SVECTOR v1[30];
+    SVECTOR v2[30];
+    SVECTOR v3[30];
     s16 next;
-} Unk80056F14;
+} Splats;
 
 void bulletHolesTask(void) {
     s16 i;
     PackedFT4 *prim = gNextPrim;
-    Unk80056F14 *p = (Unk80056F14 *)gCurTask->vals;
+    Splats *p = (Splats *)gCurTask->vals;
 
     if ((u8 *)prim - gPrimStart > 0xD34F) {
         return;
@@ -7496,21 +6378,21 @@ void bulletHolesTask(void) {
     SetTransMatrix(&gViewMatrix);
     i = 30;
     while (i--) {
-        if (p->a[i].pad != 0) {
-            if (RotNclip4(&p->d[i], &p->c[i], &p->b[i], &p->a[i], &prim->xy0, &prim->xy1, &prim->xy3, &prim->xy2, &gGteP, &gOtz, &gGteFlag) > 0 && !(gGteFlag & ~0x1FFF)) {
+        if (p->v0[i].pad != 0) {
+            if (RotNclip4(&p->v3[i], &p->v2[i], &p->v1[i], &p->v0[i], &prim->xy0, &prim->xy1, &prim->xy3, &prim->xy2, &gGteP, &gOtz, &gGteFlag) > 0 && !(gGteFlag & ~0x1FFF)) {
                 *(u32 *)&prim->uv0 = ((TexWords *)gTexInfo)[10].uv0;
                 *(u32 *)&prim->uv1 = ((TexWords *)gTexInfo)[10].uv1b;
                 prim->uv2 = ((TexWords *)gTexInfo)[10].uv2;
                 prim->uv3 = ((TexWords *)gTexInfo)[10].uv3;
                 SetPolyFT4(prim);
                 SetShadeTex(prim, 0);
-                if (p->b[i].pad != 0) {
-                    p->a[i].pad--;
-                } else if (p->next == p->c[i].pad) {
-                    p->b[i].pad = -1;
+                if (p->v1[i].pad != 0) {
+                    p->v0[i].pad--;
+                } else if (p->next == p->v2[i].pad) {
+                    p->v1[i].pad = -1;
                 }
-                if (p->a[i].pad < 48) {
-                    prim->b0 = prim->g0 = prim->r0 = p->a[i].pad << 1;
+                if (p->v0[i].pad < 48) {
+                    prim->b0 = prim->g0 = prim->r0 = p->v0[i].pad << 1;
                 } else {
                     prim->b0 = prim->g0 = prim->r0 = 96;
                 }
@@ -7542,16 +6424,17 @@ typedef struct {
     s16 unk2;
     s16 unk4;
     s16 life;
-} Unk80057220_Entry;
+} SplatVert;
 
+/* Splats as some functions read it: field types differ from Splats. */
 typedef struct {
-    Unk80057220_Entry a[30];
-    Unk80057220_Entry b[90];
+    SplatVert a[30];
+    SplatVert b[90];
     s16 next;
-} Unk80057220;
+} SplatsInit;
 
 void bulletHolesInitTask(void) {
-    Unk80057220 *p = (Unk80057220 *)gCurTask->vals;
+    SplatsInit *p = (SplatsInit *)gCurTask->vals;
     s16 i = 29;
 
     do {
@@ -7570,7 +6453,7 @@ void bloodSplatsTask(void) {
     s16 i;
     s16 floor;
     PackedFT4 *prim = gNextPrim;
-    Unk80056F14 *p = (Unk80056F14 *)gCurTask->vals;
+    Splats *p = (Splats *)gCurTask->vals;
 
     if ((u8 *)prim - gPrimStart > 0xD34F) {
         return;
@@ -7579,8 +6462,8 @@ void bloodSplatsTask(void) {
     SetTransMatrix(&gViewMatrix);
     i = 30;
     while (i--) {
-        if (p->a[i].pad != 0) {
-            RotTransPers4(&p->d[i], &p->c[i], &p->b[i], &p->a[i], &prim->xy0, &prim->xy1, &prim->xy3, &prim->xy2, &gGteP, &gGteFlag);
+        if (p->v0[i].pad != 0) {
+            RotTransPers4(&p->v3[i], &p->v2[i], &p->v1[i], &p->v0[i], &prim->xy0, &prim->xy1, &prim->xy3, &prim->xy2, &gGteP, &gGteFlag);
             if (!(gGteFlag & ~0x1FFF)) {
                 *(u32 *)&prim->uv0 = ((TexWords *)gTexInfo)[5].uv0;
                 *(u32 *)&prim->uv1 = ((TexWords *)gTexInfo)[5].uv1b;
@@ -7588,25 +6471,25 @@ void bloodSplatsTask(void) {
                 prim->uv3 = ((TexWords *)gTexInfo)[5].uv3;
                 SetPolyFT4(prim);
                 SetShadeTex(prim, 0);
-                if (p->a[i].pad < 48) {
-                    prim->b0 = prim->g0 = p->a[i].pad << 1;
+                if (p->v0[i].pad < 48) {
+                    prim->b0 = prim->g0 = p->v0[i].pad << 1;
                     prim->r0 = 0;
                 } else {
                     prim->r0 = 0;
                     prim->b0 = prim->g0 = 128;
                 }
-                floor = p->b[i].pad;
-                if (p->a[i].vy > floor) {
-                    p->a[i].vy -= p->c[i].pad * gFrameStep;
+                floor = p->v1[i].pad;
+                if (p->v0[i].vy > floor) {
+                    p->v0[i].vy -= p->v2[i].pad * gFrameStep;
                 }
-                if (p->b[i].vy > floor) {
-                    p->b[i].vy -= p->c[i].pad * gFrameStep;
+                if (p->v1[i].vy > floor) {
+                    p->v1[i].vy -= p->v2[i].pad * gFrameStep;
                 }
-                if (p->d[i].vy > floor) {
-                    p->d[i].vy -= p->d[i].pad * gFrameStep;
+                if (p->v3[i].vy > floor) {
+                    p->v3[i].vy -= p->v3[i].pad * gFrameStep;
                 }
-                if (p->c[i].vy > floor) {
-                    p->c[i].vy -= p->d[i].pad * gFrameStep;
+                if (p->v2[i].vy > floor) {
+                    p->v2[i].vy -= p->v3[i].pad * gFrameStep;
                 }
                 SetSemiTrans(prim, 1);
                 ReadSZfifo4(&gSz0, &gSz1, &gSz2, &gSz3);
@@ -7623,7 +6506,7 @@ void bloodSplatsTask(void) {
                 if (gOtz > 0x80 && gOtz < 6000) {
                     AddPrim(gCurOt + ((gOtz - 0x80) >> 3), prim++);
                 }
-                p->a[i].pad--;
+                p->v0[i].pad--;
             }
         }
     }
@@ -7633,7 +6516,7 @@ void bloodSplatsTask(void) {
 void bloodSplatsTask(void);
 
 void bloodSplatsInitTask(void) {
-    Unk80057220 *p = (Unk80057220 *)gCurTask->vals;
+    SplatsInit *p = (SplatsInit *)gCurTask->vals;
     s16 i = 29;
 
     do {
@@ -7665,27 +6548,13 @@ void offsetPointRandom(SVECTOR *out, SVECTOR *base, SVECTOR *dir, s16 n) {
     out->vz = base->vz + ((dir->vz * k) >> 12);
 }
 
-typedef struct {
-    SVECTOR v0[30];
-    SVECTOR v1[30];
-    SVECTOR v2[30];
-    SVECTOR v3[30];
-    s16 next;
-} Unk800577F8;
-
-typedef struct {
-    SVECTOR *v[4];
-    u16 tex;
-    u16 unk12;
-} Unk800577F8_Face;
-
-void addBulletHole(SVECTOR *pos, Unk800577F8_Face *f) {
+void addBulletHole(SVECTOR *pos, CollisionFace *f) {
     SVECTOR c;
     SVECTOR d0;
     SVECTOR d1;
     SVECTOR d2;
     SVECTOR d3;
-    Unk800577F8 *p = (Unk800577F8 *)gTaskPtrs[3]->vals;
+    Splats *p = (Splats *)gTaskPtrs[3]->vals;
     s32 t;
     s16 n;
 
@@ -7695,7 +6564,7 @@ void addBulletHole(SVECTOR *pos, Unk800577F8_Face *f) {
     if ((f->tex / 60U) >> 6 == 6) {
         return;
     }
-    t = f->unk12 & 0x3F;
+    t = f->clut & 0x3F;
     if (t == 0x1C) {
         return;
     }
@@ -7729,7 +6598,7 @@ void addBulletHole(SVECTOR *pos, Unk800577F8_Face *f) {
     p->next = (p->next + 1) % 30;
 }
 
-void addBloodSplat(SVECTOR *pos, Unk800577F8_Face *f) {
+void addBloodSplat(SVECTOR *pos, CollisionFace *f) {
     SVECTOR c;
     SVECTOR r;
     SVECTOR d0;
@@ -7738,7 +6607,7 @@ void addBloodSplat(SVECTOR *pos, Unk800577F8_Face *f) {
     SVECTOR d3;
     SVECTOR *v[4];
     SVECTOR unused;
-    Unk800577F8 *p = (Unk800577F8 *)gTaskPtrs[5]->vals;
+    Splats *p = (Splats *)gTaskPtrs[5]->vals;
     s32 y;
     s32 n;
     s32 len;
@@ -7806,17 +6675,17 @@ typedef struct {
     s16 pad4A;
     s16 bounces;
     s16 floor;
-} Unk80057E50_Piece;
+} FaceShard;
 
 typedef struct {
-    Unk80057E50_Piece piece[4];
+    FaceShard piece[4];
     u16 frame;
-} Unk80057E50;
+} FaceShards;
 
 void faceShardsTask(void) {
-    Unk80057E50 *d = (Unk80057E50 *)gCurTask->vals;
-    Unk80057E50_Piece *p;
-    Unk80057E50_Piece *q;
+    FaceShards *d = (FaceShards *)gCurTask->vals;
+    FaceShard *p;
+    FaceShard *q;
     s16 visible = 0;
     s16 k;
 
@@ -7907,32 +6776,33 @@ typedef struct {
     s16 pad4A;
     s16 bounces;
     s16 floor;
-} Unk80058338_Piece;
+} ShatterPiece;
 
+/* FaceShards as some functions read it: field types differ from FaceShards. */
 typedef struct {
-    Unk80058338_Piece piece[4];
+    ShatterPiece piece[4];
     u16 frame;
-} Unk80058338;
+} FaceShardsInit;
 
 typedef struct {
     SVECTOR *v[4];
     u16 tex;
     u16 flags;
-} Unk80058338_Face;
+} ShardFace;
 
 typedef struct {
     u8 c[4];
-} Unk80058338_Color;
+} ShardColor;
 
-extern Unk80058338_Color D_800B6640;
+extern ShardColor D_800B6640;
 extern u8 gShardVerts[4][4];
 
-void shatterFace(Unk80058338_Face *q) {
+void shatterFace(ShardFace *q) {
     SVECTOR pts[9];
     u8 uv[9][2];
     u16 t[7];
-    Unk80058338_Color unused = D_800B6640;
-    Unk80058338 *d;
+    ShardColor unused = D_800B6640;
+    FaceShardsInit *d;
     struct Task *task;
     u16 idx;
     s16 i;
@@ -7950,7 +6820,7 @@ void shatterFace(Unk80058338_Face *q) {
     if (task == NULL) {
         return;
     }
-    d = (Unk80058338 *)task->vals;
+    d = (FaceShardsInit *)task->vals;
     i = 6;
     do {
         t[i] = randRange(0x800) + 0x400;
@@ -8051,7 +6921,7 @@ typedef struct {
     s16 dist;
     u16 dx;
     u16 dz;
-} Unk80089804;
+} ViewCell;
 
 typedef struct {
     s16 pad0;
@@ -8060,14 +6930,14 @@ typedef struct {
     u16 w;
     u16 h;
     u8 pad0A[0xE];
-    Unk800BD644 *cells;
-} Unk800BD62C;
+    FaceCell *cells;
+} MapInfo;
 
-extern Unk80089804 gViewCells[];
+extern ViewCell gViewCells[];
 extern s16 gViewRowStart[][32];
-extern Unk800BD62C gMap;
+extern MapInfo gMap;
 
-void damageFacesNear(Unk80058DC4 *obj, s32 a, s32 b) {
+void damageFacesNear(FaceDamage *obj, s32 a, s32 b) {
     SVECTOR v;
     s16 range;
     s16 n = b;
@@ -8079,17 +6949,17 @@ void damageFacesNear(Unk80058DC4 *obj, s32 a, s32 b) {
     s16 t;
     s16 i;
     s16 k;
-    Unk8002B728_Face *f;
-    Unk800BD644 *row;
+    CollisionFace *f;
+    FaceCell *row;
 
     range = a;
     if (x < gMap.w && z < gMap.h) {
         row = gMap.cells + gMap.w * z;
         row += x;
-        f = (Unk8002B728_Face *)row->unk0;
+        f = (CollisionFace *)row->faces;
         if (f != NULL) {
             do {
-                getFaceCenter((Unk8004D4A0 *)f, &v);
+                getFaceCenter(f, &v);
                 if (distance3D(&v, (SVECTOR *)obj) <= range) {
                     t = f->tex / 60U;
             r = (u16)getDamagedTex(t, (void *)f) * 60;
@@ -8113,10 +6983,10 @@ void damageFacesNear(Unk80058DC4 *obj, s32 a, s32 b) {
             if (x2 < gMap.w && z2 < gMap.h) {
                 row = gMap.cells + gMap.w * z2;
                 row += x2;
-                f = (Unk8002B728_Face *)row->unk0;
+                f = (CollisionFace *)row->faces;
                 if (f != NULL) {
                     do {
-                        getFaceCenter((Unk8004D4A0 *)f, &v);
+                        getFaceCenter(f, &v);
                         if (distance3D(&v, (SVECTOR *)obj) <= range) {
                             t = f->tex / 60U;
             r = (u16)getDamagedTex(t, (void *)f) * 60;
@@ -8139,7 +7009,7 @@ void damageFacesNear(Unk80058DC4 *obj, s32 a, s32 b) {
 #endif
 
 void damageFacesTask(void) {
-    Unk80058DC4 *obj = (Unk80058DC4 *)gCurTask->vals;
+    FaceDamage *obj = (FaceDamage *)gCurTask->vals;
 
     damageFacesNear(obj, 0x400, 1);
     if (++obj->time > 30) {
@@ -8147,20 +7017,12 @@ void damageFacesTask(void) {
     }
 }
 
-typedef struct {
-    s16 x;
-    s16 y;
-    s16 z;
-    u8 pad6[2];
-    s16 time;
-} Unk80058E28;
-
 void createFaceDamage(SVECTOR *pos) {
     struct Task *t = (struct Task *)createTask(damageFacesTask, 0x10, 0xA);
-    Unk80058E28 *d;
+    FaceDamage *d;
 
     if (t != NULL) {
-        d = (Unk80058E28 *)t->vals;
+        d = (FaceDamage *)t->vals;
         d->time = 0;
         d->x = pos->vx;
         d->y = pos->vy;
@@ -8168,50 +7030,20 @@ void createFaceDamage(SVECTOR *pos) {
     }
 }
 
-typedef struct {
-    s16 x, y, z;
-    u8 pad6[0xD];
-    u8 damage;
-    s16 boxX;
-    s16 boxY;
-    s16 boxW;
-    s16 boxH;
-    u8 pad1C[0x18];
-    SVECTOR rot;
-    s16 model;
-    u8 pad3E[2];
-    s32 life;
-    s16 arc;
-    u8 pad46[0x10];
-    s16 dx, dy, dz;
-    u8 pad5C[2];
-    s16 rx, ry;
-    u8 pad62[0x1C6];
-    s16 arcSpeed;
-    s16 arcHeight;
-} Unk80058E94;
-
-typedef struct {
-    u8 pad0[0x15C];
-    s16 unk15C;
-    u8 pad15E[0x10A];
-    s16 hurt;
-} Unk80058E94_T;
-
 void enemyMissileTask(void) {
-    Unk80058E94 *p = (Unk80058E94 *)gCurTask->vals;
-    Unk80058E94_T *t;
+    Actor *p = (Actor *)gCurTask->vals;
+    Player *t;
     SVECTOR v;
     s16 n;
 
     if ((u32)gTaskPtrs[2] < 8 || (u32)gTaskPtrs[1] < 8) {
         return;
     }
-    t = (Unk80058E94_T *)gTaskPtrs[2]->vals;
-    ((Unk80058E94_T *)gTaskPtrs[1]->vals)->unk15C = 10;
-    v.vx = p->x;
-    v.vz = p->z;
-    v.vy = p->y + ((p->arc * p->arcHeight) >> 12);
+    t = (Player *)gTaskPtrs[2]->vals;
+    ((Camera *)gTaskPtrs[1]->vals)->countdown = 10;
+    v.vx = p->pos.vx;
+    v.vz = p->pos.vz;
+    v.vy = p->pos.vy + ((p->arc * p->arcHeight) >> 12);
     if (takeHit()) {
         addPendingScore(5000);
         explodeModel(&v, &p->rot, p->model, 0, 0, 0);
@@ -8226,20 +7058,20 @@ void enemyMissileTask(void) {
     p->boxW = 400;
     p->boxY = -200;
     p->boxH = 400;
-    addThreat(&v, 0x1000, 0x200, 0, -1, (Unk800705A0_Src *)gCurTask);
+    addThreat(&v, 0x1000, 0x200, 0, -1, (ActorRoute *)gCurTask);
     drawModel((void *)gModels[p->model], &v, &p->rot, -1);
     addMarker();
     n = gFrameStep;
     while (n--) {
         p->arc += p->arcSpeed;
         p->arcSpeed--;
-        p->x += p->dx;
-        p->y += p->dy;
-        p->z += p->dz;
-        p->rot.vx += p->rx;
-        p->rot.vy += p->ry;
-        if (--p->life == 0) {
-            t->hurt = p->damage;
+        p->pos.vx += p->velX;
+        p->pos.vy += p->velY;
+        p->pos.vz += p->velZ;
+        p->rot.vx += p->spinX;
+        p->rot.vy += p->spinY;
+        if (--p->timer == 0) {
+            t->hurt = p->weapon;
             gActorCount--;
             removeCurrentTask();
             return;
@@ -8249,24 +7081,24 @@ void enemyMissileTask(void) {
 
 void createEnemyMissile(SVECTOR *pos, u8 type, s16 flag, struct Task *t) {
     struct Task *task;
-    Unk80059118 *o;
+    Actor *o;
 
-    task = (struct Task *)createTask(enemyMissileTask, 3, sizeof(Unk80059118));
+    task = (struct Task *)createTask(enemyMissileTask, 3, sizeof(Actor));
     if (task != NULL) {
-        o = (Unk80059118 *)task->vals;
+        o = (Actor *)task->vals;
         o->pos.vx = pos->vx;
         o->pos.vy = pos->vy;
         o->pos.vz = pos->vz;
         gActorCount++;
-        o->type = type;
+        o->weapon = type;
         if (flag == 0) {
-            o->life = 0x80;
+            o->timer = 0x80;
             o->spinX = randRange(0x80) - 0x40;
             o->spinY = randRange(0x80) - 0x40;
             o->arcHeight = randRange(0x100) + 0x100;
             o->model = 3;
         } else if (flag == 1) {
-            o->life = 0xA0;
+            o->timer = 0xA0;
             o->spinX = 0x80;
             o->spinY = 0;
             o->arcHeight = randRange(0x100) + 0x100;
@@ -8278,12 +7110,12 @@ void createEnemyMissile(SVECTOR *pos, u8 type, s16 flag, struct Task *t) {
         if (t != NULL) {
             o->parentId = t->id;
         }
-        o->velX = (gCameraPos.vx - pos->vx) / o->life;
-        o->velY = (gCameraPos.vy - pos->vy) / o->life;
-        o->velZ = (gCameraPos.vz - pos->vz) / o->life;
+        o->velX = (gCameraPos.vx - pos->vx) / o->timer;
+        o->velY = (gCameraPos.vy - pos->vy) / o->timer;
+        o->velZ = (gCameraPos.vz - pos->vz) / o->timer;
         o->isPerson = 0;
         o->unk281 = 0;
-        o->unk288 = 2;
+        o->marked = 2;
         o->isModel = 0;
         o->hitDelay = 0;
         o->arc = 0;
@@ -8291,31 +7123,9 @@ void createEnemyMissile(SVECTOR *pos, u8 type, s16 flag, struct Task *t) {
         o->hit = 0;
         o->health = 1;
         o->unk224 = 1;
-        o->shootDelay = o->life;
-        o->arcSpeed = o->life >> 1;
-        getModelBox((Unk80031C00 *)o);
-    }
-}
-
-typedef struct {
-    u8 pad0[0x12C];
-    s16 unk12C;
-} Unk80059394;
-
-extern s32 drawTrail();
-
-void grenadeSmokeTask(void) {
-    Unk80059394 *p = (Unk80059394 *)gCurTask->vals;
-    Unk801F7548 *ctl;
-
-    if ((u32)gTaskPtrs[2] >= 8) {
-        ctl = (Unk801F7548 *)gTaskPtrs[2]->vals;
-        drawTrail(p);
-        p->unk12C += gFrameStep * 100;
-        if (p->unk12C > 0x1000) {
-            ctl->grenadesOut--;
-            removeCurrentTask();
-        }
+        o->shootDelay = o->timer;
+        o->arcSpeed = o->timer >> 1;
+        getModelBox(o);
     }
 }
 
@@ -8332,14 +7142,31 @@ typedef struct {
     s16 arcSpeed;
     s16 arcHeight;
     s16 dropTotal;
-} Unk80059440;
+} Grenade;
+
+extern s32 drawTrail();
+
+void grenadeSmokeTask(void) {
+    Grenade *p = (Grenade *)gCurTask->vals;
+    Player *ctl;
+
+    if ((u32)gTaskPtrs[2] >= 8) {
+        ctl = (Player *)gTaskPtrs[2]->vals;
+        drawTrail(p);
+        p->life += gFrameStep * 100;
+        if (p->life > 0x1000) {
+            ctl->grenadesOut--;
+            removeCurrentTask();
+        }
+    }
+}
 
 extern void *gGrenadeModel;
 
 void addTrailPoint();
 
 void grenadeTask(void) {
-    Unk80059440 *p = (Unk80059440 *)gCurTask->vals;
+    Grenade *p = (Grenade *)gCurTask->vals;
     s16 n;
 
     if ((u32)gTaskPtrs[2] >= 8) {
@@ -8348,7 +7175,7 @@ void grenadeTask(void) {
         gTempPos.vy = p->pos.vy + (p->arc * p->arcHeight >> 12);
         drawModel(gGrenadeModel, &gTempPos, &p->rot, 0);
         addTrailPoint(p, &gTempPos);
-        drawTrail((Unk80059394 *)p);
+        drawTrail(p);
         n = gFrameStep;
         while (n--) {
             p->arc += p->arcSpeed;
@@ -8373,63 +7200,55 @@ void grenadeTask(void) {
 typedef struct {
     u8 pad0[6];
     s16 unk6;
-} Unk8005BF98Slot;
+} TrailSlot;
 
+/* Trail as some functions read it: field types differ from Trail. */
 typedef struct {
-    Unk8005BF98Slot slots[0x24];
+    TrailSlot slots[0x24];
     s16 unk120;
     s16 unk122;
-} Unk8005BF98;
+} TrailStart;
 
-typedef struct {
-    u8 pad0[0x23C];
-    SVECTOR *target;
-    u8 pad240[0x4];
-    Unk8002B728_Face *wallFace;
-    u8 pad248[0x120];
-    s16 grenadesOut;
-} Unk800595DC;
-
-extern Unk8002B728_Face *gGrenadeFace;
+extern CollisionFace *gGrenadeFace;
 extern s32 gGrenadeDist;
 
-void initTrail(Unk8005BF98 *p, s16 v);
+void initTrail(TrailStart *p, s16 v);
 
 s32 throwGrenade(void) {
     SVECTOR n;
     SVECTOR pos;
     SVECTOR *v;
-    Unk800595DC *t;
-    Unk80059440 *p;
-    Unk8002B728_Face *f;
-    Unk8003BA6C_Task *task;
+    Player *t;
+    Grenade *p;
+    CollisionFace *f;
+    TaskData *task;
     s32 d;
 
     if ((u32)gTaskPtrs[2] >= 8) {
-        t = (Unk800595DC *)gTaskPtrs[2]->vals;
-        if (t->target == NULL && t->wallFace == NULL) {
+        t = (Player *)gTaskPtrs[2]->vals;
+        if ((SVECTOR *)t->target == NULL && (CollisionFace *)t->wallFace == NULL) {
             return 0;
         }
         gGrenadeFace = NULL;
-        v = t->target;
+        v = (SVECTOR *)t->target;
         if (v != NULL) {
             pos.vx = v->vx;
             pos.vy = v->vy;
             pos.vz = v->vz;
         } else {
-            f = t->wallFace;
+            f = (CollisionFace *)t->wallFace;
             gGrenadeFace = f;
             getFaceNormal(f->v[0], f->v[1], f->v[2], &n);
             if (n.vy >= -0xBFF) {
-                getFaceCenter((Unk8004D4A0 *)f, &gTempPos);
+                getFaceCenter(f, &gTempPos);
                 f = findFloorFace(&gTempPos);
                 if (f == NULL) {
-                    f = t->wallFace;
+                    f = (CollisionFace *)t->wallFace;
                 }
             }
-            getFaceCenter((Unk8004D4A0 *)f, &pos);
+            getFaceCenter(f, &pos);
         }
-        d = distanceXZ((Unk8002A35C *)&gCameraPos, (Unk8002A35C *)&pos);
+        d = distanceXZ((Point3 *)&gCameraPos, (Point3 *)&pos);
         if (d < 0x670) {
             showBonusText(0x15);
             return 0;
@@ -8443,11 +7262,11 @@ s32 throwGrenade(void) {
             playSpeech(6);
             gGrenadesUntilSpeech = randRange(3) + 3;
         }
-        p = (Unk80059440 *)task->data;
+        p = (Grenade *)task->data;
         p->pos.vx = pos.vx;
         p->pos.vy = pos.vy;
         p->pos.vz = pos.vz;
-        initTrail((Unk8005BF98 *)p, -1);
+        initTrail((TrailStart *)p, -1);
         d /= 100;
         t->grenadesOut++;
         p->rot.vx = 0;
@@ -8474,34 +7293,29 @@ s32 throwGrenade(void) {
 }
 
 typedef struct {
-    u8 pad0[8];
-    SVECTOR v[1];
-} Unk80059978;
+    SVECTOR pos;
+    SVECTOR v[120];
+} Snow;
 
 extern SVECTOR D_800B6644;
 
-void placeSnowflake(Unk80059978 *p, s16 i) {
+void placeSnowflake(Snow *p, s16 i) {
     SVECTOR a = D_800B6644;
     SVECTOR b = D_800B6644;
     s16 d;
 
     p->v[i].vx = randRange(6000) - 3000;
     p->v[i].vz = randRange(6000) - 3000;
-    d = distanceXZ((Unk8002A35C *)&gCameraPos, (Unk8002A35C *)&p->v[i]);
+    d = distanceXZ((Point3 *)&gCameraPos, (Point3 *)&p->v[i]);
     p->v[i].vy = gCameraPos.vy + d / 4;
     p->v[i].pad = randRange(16) + 16;
 }
-
-typedef struct {
-    SVECTOR pos;
-    SVECTOR v[120];
-} Unk80059A68;
 
 void SetTile1(void *p);
 
 void snowTask(void) {
     s16 sxy[2];
-    Unk80059A68 *d = (Unk80059A68 *)gCurTask->vals;
+    Snow *d = (Snow *)gCurTask->vals;
     TILE_1 *prim = (TILE_1 *)gNextPrim;
     s16 i;
     s16 alive = 0;
@@ -8542,28 +7356,23 @@ void snowTask(void) {
     }
 }
 
-typedef struct {
-    SVECTOR pos;
-    SVECTOR v[120];
-} Unk80059CF8;
-
 void snowTask(void);
 
 void createSnow(SVECTOR *pos) {
-    Unk8003BA6C_Task *t;
-    Unk80059CF8 *d;
+    TaskData *t;
+    Snow *d;
     s16 i;
 
     t = createTask(snowTask, 0x10, 0x3C8);
     if (t != NULL) {
         i = 119;
-        d = (Unk80059CF8 *)t->data;
+        d = (Snow *)t->data;
         d->pos.vx = pos->vx;
         d->pos.vy = pos->vy;
         d->pos.vz = pos->vz;
         findFloorFace(&d->pos);
         do {
-            placeSnowflake((Unk80059978 *)d, i);
+            placeSnowflake(d, i);
             d->v[i].vy = randRange(d->v[i].vy);
         } while (i--);
     }
@@ -8612,14 +7421,9 @@ void addRocket(void) {
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh2/nonmatchings/game_46C30", addHeart);
 #else
-typedef struct {
-    u8 pad0[0x25C];
-    u8 heartOn[5];
-    u8 heartAngle[5];
-} Unk80059F58;
 
 void addHeart(void) {
-    Unk80059F58 *p = (Unk80059F58 *)gTaskPtrs[2]->vals;
+    Player *p = (Player *)gTaskPtrs[2]->vals;
     s16 i = gHealth;
 
     addPendingScore(10000);
@@ -8637,11 +7441,11 @@ void addGrenade(void) {
 }
 
 extern s16 gWeaponSlotOwned;
-extern Unk8005A018 D_801F7818;
+extern WeaponSlot D_801F7818;
 extern s16 D_801F7838;
 
 void giveWeapon(s16 id, s16 arg) {
-    Unk8005A018 *p;
+    WeaponSlot *p;
 
     if (id == 2) {
         p = &D_801F7818;
@@ -8657,34 +7461,34 @@ void giveWeapon(s16 id, s16 arg) {
         }
     }
     p->reloading = -1;
-    p->nextWeapon = id;
-    p->nextFireMode = arg;
-    p->slotState = 1;
+    p->damage[2] = id;
+    p->damage[3] = arg;
+    p->hudX[11] = 1;
 }
 
 void setFireMode(s16 a) {
-    Unk8005A018 *p = &gWeaponSlots[0];
+    WeaponSlot *p = &gWeaponSlots[0];
 
-    p->nextWeapon = p->weapon;
+    p->damage[2] = p->weapon;
     if (a == gFireMode) {
-        if (p->slotState == 2) {
-            p->nextWeapon = p->weapon;
+        if (p->hudX[11] == 2) {
+            p->damage[2] = p->weapon;
             p->reloading = -1;
-            p->slotState = 1;
-            p->nextFireMode = p->fireMode;
-            if (p->holdState == 3) {
-                p->holdState = 1;
+            p->hudX[11] = 1;
+            p->damage[3] = p->damage[1];
+            if (p->hudX[12] == 3) {
+                p->hudX[12] = 1;
             }
         }
     } else if (a != 1 || p->weapon != 4) {
         if (a == -1) {
-            p->nextFireMode = p->fireMode;
+            p->damage[3] = p->damage[1];
         } else {
-            p->nextFireMode = a;
+            p->damage[3] = a;
         }
-        p->slotState = 1;
-        if (p->holdState != 0) {
-            p->holdState = 1;
+        p->hudX[11] = 1;
+        if (p->hudX[12] != 0) {
+            p->hudX[12] = 1;
         }
     }
 }
@@ -8705,31 +7509,20 @@ void loseWeapon(s16 a, s16 b) {
     }
 }
 
-typedef struct {
-    SVECTOR pos;
-    u8 pad8[0x2C];
-    SVECTOR rot;
-    s16 model;
-    s16 pad3E[3];
-    s16 floorY;
-    u8 pad46[0x1DA];
-    s16 unk220;
-} Unk8005A1FC;
-
 void pickupTakenTask(void) {
-    Unk8005A1FC *d = (Unk8005A1FC *)gCurTask->vals;
+    Actor *d = (Actor *)gCurTask->vals;
     SVECTOR v;
 
-    v.vy = d->pos.vy + d->floorY + 0x100;
+    v.vy = d->pos.vy + d->arc + 0x100;
     v.vx = d->pos.vx;
     v.vz = d->pos.vz;
     d->unk220 = 0;
-    d->floorY += gFrameStep * 64;
+    d->arc += gFrameStep * 64;
     d->rot.vy += gFrameStep * 32;
     d->rot.vx += gFrameStep * 35;
     d->rot.vz += gFrameStep * 39;
     drawModel((void *)gModels[d->model], &v, &d->rot, 0);
-    if (d->floorY > 0x1000) {
+    if (d->arc > 0x1000) {
         removeCurrentTask();
     }
 }
@@ -8740,9 +7533,9 @@ typedef struct {
     s16 mode;
     s16 kind;
     u8 pad8[0xC];
-} Unk80096A8C;
+} PickupInfo;
 
-extern Unk80096A8C gPickupInfo[];
+extern PickupInfo gPickupInfo[];
 extern char *gWeaponTexts[];
 extern char *gPickupTexts[];
 extern char gTextHealth[];
@@ -8782,62 +7575,41 @@ char *getPickupText(s16 type) {
 }
 
 typedef struct {
-    s16 posX;
-    s16 posY;
-    s16 posZ;
-    u8 pad6[0xC];
-    u8 hitType;
-    u8 pad13[0x21];
-    SVECTOR rot;
-    s16 model;
-    u8 pad3E[0x6];
-    s16 floorY;
-    u8 pad46[0x1D8];
-    s16 type;
-    u8 pad220[0xC];
-    s16 zoom;
-    u8 pad22E[0x51];
-    u8 visibility;
-    u8 pad280[0x16];
-    u16 offscreenTime;
-} Unk8005A4CC;
-
-typedef struct {
     s16 item;
     s16 mode;
     s16 type;
     u8 pad6[14];
-} Unk8005A4CC_Tab;
+} PickupMode;
 
-extern Unk8005A4CC_Tab D_80096A8E[];
+extern PickupMode D_80096A8E[];
 
 void addHeart(void);
 void pickupTakenTask(void);
 
 void pickupTask(void) {
-    Unk8005A4CC *p = (Unk8005A4CC *)gCurTask->vals;
+    Actor *p = (Actor *)gCurTask->vals;
     SVECTOR pos;
     DVECTOR sxy;
 
     if ((u32)gTaskPtrs[2] < 8) {
         return;
     }
-    pos.vx = p->posX;
-    if (p->floorY < 0x140) {
-        pos.vy = p->posY + p->floorY + 0x100;
+    pos.vx = p->pos.vx;
+    if (p->arc < 0x140) {
+        pos.vy = p->pos.vy + p->arc + 0x100;
     } else {
-        pos.vy = p->posY + 0x240;
+        pos.vy = p->pos.vy + 0x240;
     }
-    pos.vz = p->posZ;
-    p->floorY = stepTowards(p->floorY, 0x400, gFrameStep * 2);
+    pos.vz = p->pos.vz;
+    p->arc = stepTowards(p->arc, 0x400, gFrameStep * 2);
     p->rot.vy += gFrameStep * 16;
-    updateModelBox((Unk80054784 *)p);
+    updateModelBox(p);
     addMarker();
     p->visibility = drawModel((void *)gModels[p->model], &pos, &p->rot, -1);
-    drawLockMarker(&pos, p->zoom, 0x400, -1, 0);
+    drawLockMarker(&pos, p->threatZoom, 0x400, -1, 0);
     if (p->visibility < 4) {
         p->offscreenTime++;
-        if (p->offscreenTime > 60) {
+        if ((u16)p->offscreenTime > 60) {
             removeCurrentTask();
             return;
         }
@@ -8845,17 +7617,17 @@ void pickupTask(void) {
         p->offscreenTime = 0;
     }
     projectPoint(&pos, &sxy.vx);
-    if (p->floorY < 800) {
+    if (p->arc < 800) {
         if (gFrameCount & 8) {
-            drawText(sxy.vx, sxy.vy, getPickupText(p->type), 0x600, 0x300, gColorWhite, gColorWhite);
+            drawText(sxy.vx, sxy.vy, getPickupText(p->opArg), 0x600, 0x300, gColorWhite, gColorWhite);
         }
     } else if (gFlipCount & 1) {
-        drawText(sxy.vx, sxy.vy, getPickupText(p->type), 0x600, 0x300, gColorWhite, gColorWhite);
+        drawText(sxy.vx, sxy.vy, getPickupText(p->opArg), 0x600, 0x300, gColorWhite, gColorWhite);
     } else {
-        drawText(sxy.vx, sxy.vy, getPickupText(p->type), 0x600, 0x300, gColorRed, gColorRed);
+        drawText(sxy.vx, sxy.vy, getPickupText(p->opArg), 0x600, 0x300, gColorRed, gColorRed);
     }
-    p->zoom = stepTowards(p->zoom, 0x1000, gFrameStep * 160);
-    if (p->floorY == 0x400) {
+    p->threatZoom = stepTowards(p->threatZoom, 0x1000, gFrameStep * 160);
+    if (p->arc == 0x400) {
         explodeModel(&pos, &p->rot, p->model, 0, 0, 0);
         removeCurrentTask();
         return;
@@ -8868,25 +7640,25 @@ void pickupTask(void) {
         removeCurrentTask();
         return;
     }
-    if (p->floorY <= 20) {
+    if (p->arc <= 20) {
         return;
     }
     gTaskArgs[0] = 0;
     gTaskArgs[1] = 0;
     createPlainTask(flybySoundTask, 0);
-    switch (D_80096A8E[p->type].type) {
+    switch (D_80096A8E[p->opArg].type) {
     case 0:
         D_800B7080 = 0;
-        if (D_80096A8E[p->type].item == 2) {
+        if (D_80096A8E[p->opArg].item == 2) {
             giveWeapon(1, 0);
         }
-        giveWeapon(D_80096A8E[p->type].item, D_80096A8E[p->type].mode);
+        giveWeapon(D_80096A8E[p->opArg].item, D_80096A8E[p->opArg].mode);
         break;
     case 1:
-        setFireMode(D_80096A8E[p->type].mode);
+        setFireMode(D_80096A8E[p->opArg].mode);
         break;
     case 2:
-        loseWeapon(D_80096A8E[p->type].item, D_80096A8E[p->type].mode);
+        loseWeapon(D_80096A8E[p->opArg].item, D_80096A8E[p->opArg].mode);
         break;
     case 5:
         addHeart();
@@ -8898,7 +7670,7 @@ void pickupTask(void) {
         addRocket();
         break;
     case 6:
-        addShieldTime(D_80096A8E[p->type].item);
+        addShieldTime(D_80096A8E[p->opArg].item);
         break;
     case 7:
         giveWeapon(4, 3);
@@ -8941,17 +7713,11 @@ INCLUDE_RODATA("asm/dh2/nonmatchings/game_46C30", D_800888E8);
 
 void pickupTask(void);
 
-typedef struct {
-    u8 pad0[0x40];
-    s32 timer;
-    s16 floorY;
-} Unk8005A9B0;
-
 void pickupDelayTask(void) {
-    Unk8005A9B0 *p = (Unk8005A9B0 *)gCurTask->vals;
+    Actor *p = (Actor *)gCurTask->vals;
 
     if (--p->timer < 0) {
-        p->floorY = 0;
+        p->arc = 0;
         findFloorFace(p);
         if (gCurTask->func == gDeadTaskFunc) {
             TRAP();
@@ -8966,6 +7732,7 @@ void pickupDelayTask(void) {
 INCLUDE_ASM("asm/dh2/nonmatchings/game_46C30", createPickup);
 #else
 extern s32 D_801F7548;
+/* Actor as some functions read it: field types differ from Actor. */
 typedef struct {
     SVECTOR pos;
     u8 pad8[4];
@@ -8997,12 +7764,12 @@ typedef struct {
     s16 offscreenTime;
     u8 pad298[4];
     s16 hitDelay;
-} Unk8005AA2C;
+} ActorPickup;
 
-extern Unk80096A8C gPickupInfo[];
+extern PickupInfo gPickupInfo[];
 
 void createPickup(SVECTOR *pos, s16 type) {
-    Unk8005AA2C *o;
+    ActorPickup *o;
     struct Task *t;
 
     if ((u32)D_801F7548 < 8) {
@@ -9020,7 +7787,7 @@ void createPickup(SVECTOR *pos, s16 type) {
     if (t == NULL) {
         return;
     }
-    o = (Unk8005AA2C *)t->vals;
+    o = (ActorPickup *)t->vals;
     o->pos.vx = pos->vx;
     o->pos.vy = pos->vy;
     o->pos.vz = pos->vz;
@@ -9054,30 +7821,13 @@ typedef struct {
     s16 x;
     s16 y;
     s16 pad20[5];
-} Unk8009700C;
+} WeaponHudInfo;
 
-typedef struct {
-    s16 slide;
-    s16 alpha;
-    s16 clipY;
-    s16 ammo;
-    s16 hudX;
-    s16 hudY;
-    s16 padC[9];
-    s16 slotState;
-    s16 pad20[2];
-    s16 weapon;
-    s16 pad26[2];
-    s16 fireMode;
-    s16 nextWeapon;
-    s16 nextFireMode;
-} Unk8005ABB8;
-
-extern Unk8009700C gWeaponHudInfo[];
+extern WeaponHudInfo gWeaponHudInfo[];
 extern s16 gCurWeapon;
 extern s16 gFireMode;
 
-void drawWeaponHud(Unk8005ABB8 *o) {
+void drawWeaponHud(WeaponSlot *o) {
     s16 xy[4];
     u8 col[4];
     s16 h;
@@ -9092,31 +7842,31 @@ void drawWeaponHud(Unk8005ABB8 *o) {
         return;
     }
     if (gOptions->debugMode != 0 && (gMaskTriangle & *(volatile s32 *)&gPadPressedMapped)) {
-        o->nextWeapon = randRange(4) + 1;
-        if (o->nextWeapon == 2) {
-            o->nextWeapon = 4;
+        o->damage[2] = randRange(4) + 1;
+        if (o->damage[2] == 2) {
+            o->damage[2] = 4;
         }
-        if (o->nextWeapon == 4) {
-            o->nextFireMode = randRange(3) + 2;
-            if (o->nextFireMode == 4) {
-                o->nextFireMode = 0;
+        if (o->damage[2] == 4) {
+            o->damage[3] = randRange(3) + 2;
+            if (o->damage[3] == 4) {
+                o->damage[3] = 0;
             }
         } else {
-            o->nextFireMode = randRange(2);
+            o->damage[3] = randRange(2);
         }
-        o->slotState = 1;
-        gFireMode = o->nextFireMode;
-        gCurWeapon = o->nextWeapon;
+        o->hudX[11] = 1;
+        gFireMode = o->damage[3];
+        gCurWeapon = o->damage[2];
     }
     h = gWeaponHudInfo[o->weapon].height;
     w = gWeaponHudInfo[o->weapon].width;
-    o->hudX = gWeaponHudInfo[o->weapon].x;
-    o->hudY = gWeaponHudInfo[o->weapon].y;
+    o->hudX[0] = gWeaponHudInfo[o->weapon].x;
+    o->hudX[1] = gWeaponHudInfo[o->weapon].y;
     if (gSaveData->usRelease == 0) {
-        o->hudY += 0x18;
+        o->hudX[1] += 0x18;
     }
-    xy[0] = o->hudX + 4;
-    xy[1] = o->hudY + o->slide;
+    xy[0] = o->hudX[0] + 4;
+    xy[1] = o->hudX[1] + o->slide;
     alpha = o->alpha;
     o->alpha = stepTowards(o->alpha, 0x80, gFrameStep * 8);
     i = 0;
@@ -9131,13 +7881,13 @@ void drawWeaponHud(Unk8005ABB8 *o) {
         }
     }
     xy[1] = o->clipY + o->slide;
-    o->clipY = stepTowards(o->clipY, o->hudY + o->ammo * h - 0x1A, gFrameStep);
-    xy[0] = o->hudX;
-    xy[1] = o->clipY - h * o->ammo + o->slide;
-    n = o->ammo;
+    o->clipY = stepTowards(o->clipY, o->hudX[1] + (s16)o->ammo * h - 0x1A, gFrameStep);
+    xy[0] = o->hudX[0];
+    xy[1] = o->clipY - h * (s16)o->ammo + o->slide;
+    n = (s16)o->ammo;
     xy[1] += 0x11;
     if (o->weapon == 4) {
-        switch (o->fireMode) {
+        switch (o->damage[1]) {
         case 0:
             icon = 0x16;
             break;
@@ -9152,7 +7902,7 @@ void drawWeaponHud(Unk8005ABB8 *o) {
     } else {
         icon = gWeaponHudInfo[o->weapon].icon;
     }
-    if (o->fireMode == 1) {
+    if (o->damage[1] == 1) {
         col[0] = 0xA0;
         col[1] = 0x74;
         col[2] = 0x74;
@@ -9161,13 +7911,13 @@ void drawWeaponHud(Unk8005ABB8 *o) {
         col[1] = 0x80;
         col[2] = 0x80;
     }
-    i = o->ammo;
+    i = (s16)o->ammo;
     while (i--) {
         if ((n & 1) && w) {
-            xy[0] = o->hudX + w;
+            xy[0] = o->hudX[0] + w;
             drawSpriteTinted(xy, icon, 2, col);
         } else {
-            xy[0] = o->hudX;
+            xy[0] = o->hudX[0];
             drawSpriteTinted(xy, icon, 3, col);
         }
         n--;
@@ -9179,63 +7929,22 @@ void drawWeaponHud(Unk8005ABB8 *o) {
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh2/nonmatchings/game_46C30", flatOp);
 #else
-typedef struct {
-    SVECTOR pos;
-    u8 pad8[8];
-    u8 hit;
-    u8 pad11[9];
-    s16 boxH;
-    s16 screenX;
-    s16 screenY;
-    s16 screenZ;
-    s16 unk22;
-    SVECTOR center;
-    u8 pad2C[0x22];
-    s16 sway;
-    u8 pad50[0x1BA];
-    s16 step;
-    u8 pad20C[0xC];
-    s16 hitStep;
-    u8 pad21A[4];
-    s16 opArg;
-    u8 pad220[0xE];
-    s16 texSet;
-    u8 pad230[0x3E];
-    u8 paneTexs[16];
-} Unk8005AFD0;
-
-typedef struct {
-    s16 x0;
-    s16 y0;
-    s16 x1;
-    s16 y1;
-} Unk8005AFD0_Box;
-
-typedef struct {
-    u8 pad0[0x36];
-    s16 count;
-    u8 pad38[0x54];
-    Unk8005AFD0_Box box[24];
-    s16 depth[24];
-    struct Task *task[24];
-    s32 id[24];
-} Unk8005AFD0_Hud;
 
 extern DVECTOR gFlatVerts[][5];
 extern SVECTOR gRelPos;
 extern SVECTOR D_800B6650;
 extern SVECTOR D_800B6658;
 
-void flatOp(Unk8005AFD0 *o) {
+void flatOp(Actor *o) {
     SVECTOR p[4];
     SVECTOR top = D_800B6650;
     SVECTOR bottom = D_800B6658;
     VECTOR t0;
     VECTOR t1;
-    Unk8005AFD0_Hud *hud = (Unk8005AFD0_Hud *)gTaskPtrs[2]->vals;
-    Unk8005AFD0_Box *box;
+    PlayerAim *hud = (PlayerAim *)gTaskPtrs[2]->vals;
+    TargetBox *box;
     POLY_FT4 *prim;
-    Unk8015EB78 *tex;
+    TexInfo *tex;
     s16 nx;
     s16 ny;
     s16 base;
@@ -9258,11 +7967,11 @@ void flatOp(Unk8005AFD0 *o) {
     }
     nx = (o->opArg & 3) + 1;
     ny = (o->opArg >> 2) + 1;
-    if (o->sway != 0) {
+    if (o->unk4E != 0) {
         k = gFrameCount << 7;
-        top.vx = gSinTable[k & 0xFFF] * o->sway >> 12;
-        top.vz = gSinTable[(k + 0x400) & 0xFFF] * o->sway >> 12;
-        o->sway = stepTowards(o->sway, 0, 2);
+        top.vx = gSinTable[k & 0xFFF] * o->unk4E >> 12;
+        top.vz = gSinTable[(k + 0x400) & 0xFFF] * o->unk4E >> 12;
+        o->unk4E = stepTowards(o->unk4E, 0, 2);
     }
     PushMatrix();
     gRelPos.vx = o->pos.vx - gCameraPos.vx;
@@ -9333,11 +8042,11 @@ void flatOp(Unk8005AFD0 *o) {
             n++;
         }
     }
-    if (hud->count < 24) {
-        hud->task[hud->count] = gCurTask;
-        hud->id[hud->count] = gCurTask->id;
-        hud->depth[hud->count] = t0.vz;
-        box = &hud->box[hud->count++];
+    if (hud->targetCount < 24) {
+        hud->task[hud->targetCount] = gCurTask;
+        hud->id[hud->targetCount] = gCurTask->id;
+        hud->depth[hud->targetCount] = t0.vz;
+        box = &hud->box[hud->targetCount++];
         box->x0 = gFlatVerts[0][ny].vx;
         box->y0 = gFlatVerts[0][ny].vy;
         box->x1 = gFlatVerts[nx][0].vx;
@@ -9350,7 +8059,7 @@ void flatOp(Unk8005AFD0 *o) {
         o->center.vz = o->pos.vz;
     }
     if (o->hit == 2) {
-        o->sway = stepTowards(o->sway, 0x60, 0x20);
+        o->unk4E = stepTowards(o->unk4E, 0x60, 0x20);
         o->paneTexs[randRange(nx * ny)] = 0x20;
         o->hit = 0;
         if (o->hitStep != -1) {
@@ -9372,9 +8081,9 @@ typedef struct {
     s16 spin[24];
     s16 unk120;
     s16 unk122;
-} Unk8005B9F0;
+} Trail;
 
-s32 drawTrail(Unk8005B9F0 *d) {
+s32 drawTrail(Trail *d) {
     s16 c = 0;
     s16 alive = 0;
     POLY_FT4 *prim = (POLY_FT4 *)gNextPrim;
@@ -9447,78 +8156,12 @@ s32 drawTrail(Unk8005B9F0 *d) {
 }
 
 typedef struct {
-    u8 pad0[0x40];
-    u8 trail[0x14A];
-    s16 life;
-    u8 pad18C[0x10];
-    s16 damage;
-} Unk8005BE40_Obj;
-
-void rocketBlastTask(void) {
-    Unk8005BE40_Obj *o;
-    Unk801F7548 *w;
-    SVECTOR unused;
-    SVECTOR v;
-    s16 a;
-    s16 b;
-    s16 c;
-
-    o = (Unk8005BE40_Obj *)gCurTask->vals;
-    if ((u32)gTaskPtrs[2] < 8) {
-        return;
-    }
-    w = (Unk801F7548 *)gTaskPtrs[2]->vals;
-    a = lerp12(2000, 0x1068, o->life);
-    b = lerp12(2000, 0x1068, o->life);
-    c = v.vx + lerp12(2000, 0x1068, o->life);
-    if (o->damage == -1) {
-        addBlastAt(o, a, b, c, 2);
-    }
-    o->life += gFrameStep * 100;
-    damageFacesNear((Unk80058DC4 *)o, a, 1);
-    drawTrail((Unk80059394 *)o->trail);
-    if (o->life > 0x1000) {
-        if (o->damage == -1) {
-            w->rocketsOut--;
-        }
-        removeCurrentTask();
-    }
-}
-
-void initTrail(Unk8005BF98 *p, s16 v) {
-    s16 i = 0x17;
-
-    do {
-        p->slots[i].unk6 = -1;
-    } while (i--);
-    p->unk122 = v;
-    p->unk120 = 0;
-}
-
-typedef struct {
-    SVECTOR pts[24];
-    s16 angles[24];
-    s16 spins[24];
-    s16 idx;
-} Unk8005BFCC;
-
-void addTrailPoint(Unk8005BFCC *p, SVECTOR *v) {
-    p->idx = (p->idx + 1) % 24;
-    p->pts[p->idx].vx = v->vx;
-    p->pts[p->idx].vy = v->vy;
-    p->pts[p->idx].vz = v->vz;
-    p->pts[p->idx].pad = 0x80;
-    p->angles[p->idx] = randRange(0x1000);
-    p->spins[p->idx] = randRange(200) - 100;
-}
-
-typedef struct {
     s16 posX;
     s16 posY;
     s16 posZ;
     u8 pad6[0xA];
     u8 hit;
-    u8 pad11[0x3];
+    u8 pad11[3];
     s16 boxX;
     s16 boxY;
     s16 boxW;
@@ -9527,13 +8170,12 @@ typedef struct {
     SVECTOR rot;
     s16 model;
     u8 isModel;
-    u8 pad3F[0x1];
-    Unk8005BF98 trail;
+    TrailStart trail;
     SVECTOR lastPos;
     SVECTOR vel;
     s16 spinX;
     s16 spin;
-    u8 pad178[0x8];
+    u8 pad178[8];
     s16 accel;
     s16 unk182;
     s16 unk184;
@@ -9545,16 +8187,66 @@ typedef struct {
     s16 wobbleSpeed[3];
     s16 unk19A;
     s16 damage;
-    u8 pad19E[0x2];
     struct Task *owner;
     s32 ownerId;
     s16 startLife;
     s16 counted;
-} Unk8005C678;
+} Rocket;
+
+void rocketBlastTask(void) {
+    Rocket *o;
+    Player *w;
+    SVECTOR unused;
+    SVECTOR v;
+    s16 a;
+    s16 b;
+    s16 c;
+
+    o = (Rocket *)gCurTask->vals;
+    if ((u32)gTaskPtrs[2] < 8) {
+        return;
+    }
+    w = (Player *)gTaskPtrs[2]->vals;
+    a = lerp12(2000, 0x1068, o->life);
+    b = lerp12(2000, 0x1068, o->life);
+    c = v.vx + lerp12(2000, 0x1068, o->life);
+    if (o->damage == -1) {
+        addBlastAt(o, a, b, c, 2);
+    }
+    o->life += gFrameStep * 100;
+    damageFacesNear((FaceDamage *)o, a, 1);
+    drawTrail((Grenade *)&o->trail);
+    if (o->life > 0x1000) {
+        if (o->damage == -1) {
+            w->rocketsOut--;
+        }
+        removeCurrentTask();
+    }
+}
+
+void initTrail(TrailStart *p, s16 v) {
+    s16 i = 0x17;
+
+    do {
+        p->slots[i].unk6 = -1;
+    } while (i--);
+    p->unk122 = v;
+    p->unk120 = 0;
+}
+
+void addTrailPoint(Trail *p, SVECTOR *v) {
+    p->unk120 = (p->unk120 + 1) % 24;
+    p->v[p->unk120].vx = v->vx;
+    p->v[p->unk120].vy = v->vy;
+    p->v[p->unk120].vz = v->vz;
+    p->v[p->unk120].pad = 0x80;
+    p->angle[p->unk120] = randRange(0x1000);
+    p->spin[p->unk120] = randRange(200) - 100;
+}
 
 void rocketTask(void) {
-    Unk8005C678 *o = (Unk8005C678 *)gCurTask->vals;
-    Unk801F7548 *w;
+    Rocket *o = (Rocket *)gCurTask->vals;
+    Player *w;
     SVECTOR *pos;
     s16 i;
     s16 a;
@@ -9562,7 +8254,7 @@ void rocketTask(void) {
     if ((u32)gTaskPtrs[2] < 8) {
         return;
     }
-    w = (Unk801F7548 *)gTaskPtrs[2]->vals;
+    w = (Player *)gTaskPtrs[2]->vals;
     a = o->wobble;
     if (o->wobble > 400) {
         a = 400;
@@ -9658,19 +8350,14 @@ void playRocketSound(void) {
     playSound(&gSoundReq, (s32)voiceSweep);
 }
 
-typedef struct {
-    u8 pad0[0x36A];
-    s16 rocketsOut;
-} Unk8005C678_T;
-
 void rocketTask(void);
 
 s32 fireRocket(SVECTOR *a, SVECTOR *b, s32 c, struct Task *owner) {
     SVECTOR unused;
     SVECTOR v = { -512, 0, 0 };
-    Unk8005C678_T *t;
-    Unk8005C678 *p;
-    Unk8003BA6C_Task *task;
+    Player *t;
+    Rocket *p;
+    TaskData *task;
     s16 type = c;
     s32 d;
     s32 i;
@@ -9678,7 +8365,7 @@ s32 fireRocket(SVECTOR *a, SVECTOR *b, s32 c, struct Task *owner) {
     if ((u32)gTaskPtrs[2] < 8) {
         return 0;
     }
-    t = (Unk8005C678_T *)gTaskPtrs[2]->vals;
+    t = (Player *)gTaskPtrs[2]->vals;
     d = distance3D(a, b);
     if ((s16)c == -1 && d < 0x670) {
         showBonusText(0x15);
@@ -9689,7 +8376,7 @@ s32 fireRocket(SVECTOR *a, SVECTOR *b, s32 c, struct Task *owner) {
         return 0;
     }
     playRocketSound();
-    p = (Unk8005C678 *)task->data;
+    p = (Rocket *)task->data;
     p->counted = 0;
     p->owner = owner;
     if (owner != NULL) {
@@ -9765,26 +8452,8 @@ s32 fireRocket(SVECTOR *a, SVECTOR *b, s32 c, struct Task *owner) {
 
 INCLUDE_SDATA("asm/dh2/nonmatchings/game_46C30", D_800B6668);
 
-typedef struct {
-    s16 x;
-    s16 y;
-    s16 z;
-    s16 pad6;
-    s16 size[32];
-    s16 rotA[32];
-    s16 life[32];
-    s16 velX[32];
-    s16 velY[32];
-    s16 unk148[32];
-    s16 rotB[32];
-    s16 spin[32];
-    s16 time;
-    s16 pad20A[3];
-    Unk8002A35C ground;
-} Unk8005D0E0_Data;
-
 void bigBlastTask(void) {
-    Unk8005D0E0_Data *d = (Unk8005D0E0_Data *)gCurTask->vals;
+    BlastCloud *d = (BlastCloud *)gCurTask->vals;
     POLY_FT4 *prim = gNextPrim;
     POLY_FT4 *p;
     s16 sxy[2];
@@ -9891,16 +8560,16 @@ void bigBlastTask(void) {
     gNextPrim = prim;
 }
 
-void createBigBlast(Unk8002A35C *pos) {
-    Unk8003BA6C_Task *t;
-    Unk8005D0E0_Data *d;
+void createBigBlast(Point3 *pos) {
+    TaskData *t;
+    BlastCloud *d;
     s16 i;
 
     t = createTask(bigBlastTask, 3, 0x218);
     if (t == NULL) {
         return;
     }
-    d = (Unk8005D0E0_Data *)t->data;
+    d = (BlastCloud *)t->data;
     d->time = 0;
     d->x = pos->x;
     d->y = pos->y;

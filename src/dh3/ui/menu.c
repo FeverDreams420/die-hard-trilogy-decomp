@@ -100,23 +100,23 @@ typedef struct {
     u16 scoreLo;
     u16 scoreHi;
     u8 pad20[0x2D0];
-} Unk800516A0_Map;
+} SavedGame;
 
 typedef struct {
-    Unk800516A0_Map maps[8];
-} Unk800516A0;
+    SavedGame maps[8];
+} SaveReader;
 
 void continueGame(void) {
     gGameMode = 3;
     gMovieFramesLeft = 1;
     D_800B61C4 = 0;
-    gTurbos = ((Unk800516A0 *)gSaveData)->maps[gSaveData->currentPlayer].turbos;
+    gTurbos = ((SaveReader *)gSaveData)->maps[gSaveData->currentPlayer].turbos;
     gPendingScore = 0;
-    gScore = ((Unk800516A0 *)gSaveData)->maps[gSaveData->currentPlayer].scoreLo;
-    gScore += ((Unk800516A0 *)gSaveData)->maps[gSaveData->currentPlayer].scoreHi << 16;
-    gLives = ((Unk800516A0 *)gSaveData)->maps[gSaveData->currentPlayer].lives;
+    gScore = ((SaveReader *)gSaveData)->maps[gSaveData->currentPlayer].scoreLo;
+    gScore += ((SaveReader *)gSaveData)->maps[gSaveData->currentPlayer].scoreHi << 16;
+    gLives = ((SaveReader *)gSaveData)->maps[gSaveData->currentPlayer].lives;
     gPlayTime = 0;
-    gStage = ((Unk800516A0 *)gSaveData)->maps[gSaveData->currentPlayer].stage;
+    gStage = ((SaveReader *)gSaveData)->maps[gSaveData->currentPlayer].stage;
     gLevel = gStageInfo[gStage].level;
 }
 
@@ -124,38 +124,28 @@ void exitGame(void) {
     gGameMode = 9;
 }
 
-void resetMenu(Unk800517F0 *p) {
+void resetMenu(MenuState *p) {
     s16 i;
 
     p->unk40 = 0;
     i = 5;
     do {
-        p->state[i] = 0;
-        p->fade[i] = 0x1000;
+        p->unk2C[i] = 0;
+        p->unk20[i] = 0x1000;
     } while (i--);
-    p->pedalPos = 0;
-    p->state[0] = 2;
+    p->selected = 0;
+    p->unk2C[0] = 2;
     p->unk3C = 0;
 }
 
-typedef struct {
-    u8 pad0[0x1C];
-    u8 *page;
-} Unk80051864;
-
 extern u8 gPauseMenu[];
 
-void openPauseMenu(Unk80051864 *obj) {
+void openPauseMenu(MenuState *obj) {
     obj->page = gPauseMenu;
     resetMenu(obj);
 }
 
-typedef struct {
-    u8 pad0[0x3A];
-    s16 open;
-} Unk8005185C;
-
-void closeMenu(Unk8005185C *obj) {
+void closeMenu(MenuState *obj) {
     obj->open = 0;
 }
 
@@ -171,7 +161,7 @@ typedef struct {
 extern MenuPage gOptionsMenu;
 extern MenuPage gPedalMenu;
 
-void openMenuPage(Unk80051864 *obj, s16 i) {
+void openMenuPage(MenuState *obj, s16 i) {
     u8 *p = gMenuPages[i];
 
     obj->page = p;
@@ -181,11 +171,11 @@ void openMenuPage(Unk80051864 *obj, s16 i) {
     resetMenu(obj);
 }
 
-void closeMenu2(Unk8005185C *obj) {
+void closeMenu2(MenuState *obj) {
     obj->open = 0;
 }
 
-void quitToTitle(Unk8005185C *obj, s32 unused) {
+void quitToTitle(MenuState *obj, s32 unused) {
     gGameMode = 2;
     obj->open = 0;
 }
@@ -358,22 +348,22 @@ void updatePedalRange(void) {
 typedef struct {
     s32 vol;
     u8 pad4[0x10];
-} Unk80051E7C_Ch;
+} SoundChannel;
 
 typedef struct {
     u8 pad0[0x20];
-    Unk80051E7C_Ch ch[1];
-} Unk80051E7C_Chs;
+    SoundChannel ch[1];
+} SoundChannels;
 
 typedef struct {
     u8 pad0[0x1C];
-    Unk80051E7C_Chs *chs;
+    SoundChannels *chs;
     u8 pad20[0x18];
     s16 cur;
-} Unk80051E7C;
+} SoundMenu;
 
-void updateSlider(Unk80051E7C *s) {
-    Unk80051E7C_Chs *chs = s->chs;
+void updateSlider(SoundMenu *s) {
+    SoundChannels *chs = s->chs;
 
     if (gMaskRight & gPadHeld[0]) {
         chs->ch[s->cur].vol = stepTowards((s16)chs->ch[s->cur].vol, 0x1000, 0x80);
@@ -391,7 +381,7 @@ typedef struct {
     s32 unk8;
     s32 unkC;
     s32 value;
-} Unk80051F74_Item;
+} MenuDrawItem;
 
 typedef struct {
     s16 x;
@@ -401,18 +391,8 @@ typedef struct {
     char *title;
     s16 clut;
     s16 padE;
-    Unk80051F74_Item item[1];
-} Unk80051F74_Page;
-
-typedef struct {
-    u8 pad0[0x1C];
-    Unk80051F74_Page *page;
-    s16 fade[6];
-    s16 state[6];
-    s16 pedalPos;
-    s16 pad3A;
-    s16 ang;
-} Unk80051F74;
+    MenuDrawItem item[1];
+} MenuDrawPage;
 
 extern u8 D_800B5704[];
 extern u8 D_800B5708[];
@@ -422,8 +402,8 @@ extern s16 gSinTable[];
 extern s16 gTextLeftAlign;
 extern u8 *skipToDigit(u8 *s);
 
-s16 drawMenu(Unk80051F74 *m, s16 shadow) {
-    Unk80051F74_Page *d = m->page;
+s16 drawMenu(MenuState *m, s16 shadow) {
+    MenuDrawPage *d = (MenuDrawPage *)m->page;
     CVECTOR a;
     CVECTOR b;
     s16 i = 0;
@@ -437,7 +417,7 @@ s16 drawMenu(Unk80051F74 *m, s16 shadow) {
     u8 *top;
     u8 *bottom;
 
-    size = gSinTable[m->ang] * 7 >> 4;
+    size = gSinTable[m->unk3C] * 7 >> 4;
     drawText(gScreenWidth >> 1, y, getText(d->title), size, 0x600, D_800B5704, D_800B570C);
     tab = gSinTable;
     if (shadow) {
@@ -447,27 +427,27 @@ s16 drawMenu(Unk80051F74 *m, s16 shadow) {
     y += 44;
     sin = tab;
     while (d->item[i].text != NULL) {
-        switch (m->state[i]) {
+        switch (m->unk2C[i]) {
         case 0:
             top = bottom = D_800B5708;
             break;
         case 2:
-            m->state[i] = 1;
+            m->unk2C[i] = 1;
         case 1:
             top = D_800B5704;
             bottom = D_800B570C;
             break;
         }
-        a.r = lerp12(top[0], 255, m->fade[i]);
-        a.g = lerp12(top[1], 255, m->fade[i]);
-        a.b = lerp12(top[2], 255, m->fade[i]);
-        b.r = lerp12(bottom[0], 255, m->fade[i]);
-        b.g = lerp12(bottom[1], 255, m->fade[i]);
-        b.b = lerp12(bottom[2], 255, m->fade[i]);
-        if (m->fade[i] > 0) {
-            m->fade[i] -= 0x400;
+        a.r = lerp12(top[0], 255, m->unk20[i]);
+        a.g = lerp12(top[1], 255, m->unk20[i]);
+        a.b = lerp12(top[2], 255, m->unk20[i]);
+        b.r = lerp12(bottom[0], 255, m->unk20[i]);
+        b.g = lerp12(bottom[1], 255, m->unk20[i]);
+        b.b = lerp12(bottom[2], 255, m->unk20[i]);
+        if (m->unk20[i] > 0) {
+            m->unk20[i] -= 0x400;
         } else {
-            m->fade[i] = 0;
+            m->unk20[i] = 0;
         }
         if (d->item[i].kind == -2) {
             h = d->step;
@@ -478,9 +458,9 @@ s16 drawMenu(Unk80051F74 *m, s16 shadow) {
                 gTextLeftAlign = -1;
                 drawTextSemi(x + 6, y + 3, getText(d->item[i].text), 0x600, h, gColorBlack, gColorBlack);
             }
-            drawPedalSlider(m->pedalPos, y);
+            drawPedalSlider(m->selected, y);
         } else if (d->item[i].kind == -1) {
-            scale = sin[m->ang] * d->scale >> 12;
+            scale = sin[m->unk3C] * d->scale >> 12;
             h = d->step;
             *skipToDigit(getText(d->item[i].text)) = gSaveData->currentPlayer + 0x31;
             drawText(x, y, getText(d->item[i].text), scale, h, (u8 *)&a, (u8 *)&b);
@@ -489,7 +469,7 @@ s16 drawMenu(Unk80051F74 *m, s16 shadow) {
                 drawTextSemi(x + 6, y + 3, getText(d->item[i].text), scale, h, gColorBlack, gColorBlack);
             }
         } else if (d->item[i].kind == 0) {
-            scale = sin[m->ang] * d->scale >> 12;
+            scale = sin[m->unk3C] * d->scale >> 12;
             h = d->step;
             gTextLeftAlign = -1;
             drawText(x, y, getText(d->item[i].text), scale, h, (u8 *)&a, (u8 *)&b);
@@ -500,7 +480,7 @@ s16 drawMenu(Unk80051F74 *m, s16 shadow) {
             }
             drawSlider(d->item[i].value, y);
         } else {
-            scale = sin[m->ang] * d->scale >> 12;
+            scale = sin[m->unk3C] * d->scale >> 12;
             h = d->step;
             gTextLeftAlign = d->clut;
             drawText(x, y, getText(d->item[i].text), scale, h, (u8 *)&a, (u8 *)&b);
@@ -513,10 +493,10 @@ s16 drawMenu(Unk80051F74 *m, s16 shadow) {
         i++;
         y += (d->step * 15 >> 9) + 1;
     }
-    if (m->ang < 0x400) {
-        m->ang += 0x100;
+    if (m->unk3C < 0x400) {
+        m->unk3C += 0x100;
     } else {
-        m->ang = 0x400;
+        m->unk3C = 0x400;
     }
     return y;
 }
@@ -559,21 +539,13 @@ typedef struct {
     void (*fn)(void *p, s32 arg);
     s32 arg;
     s32 value;
-} Unk80052824_Item;
+} MenuInputItem;
 
 typedef struct {
     u8 pad0[0xE];
     s16 canGoBack;
-    Unk80052824_Item items[1];
-} Unk80052824_Page;
-
-typedef struct {
-    u8 pad0[0x1C];
-    Unk80052824_Page *page;
-    s16 fade[6];
-    s16 state[6];
-    s16 cur;
-} Unk80052824;
+    MenuInputItem items[1];
+} MenuInputPage;
 
 extern u16 gMaskDown;
 extern u16 gMaskTriangle;
@@ -584,40 +556,40 @@ extern u8 gColorPeach[];
 extern u8 gColorBlack[];
 
 void updateMenu(p, a, y, c)
-Unk80052824 *p;
+MenuState *p;
 s16 a;
 s16 y;
 s32 c;
 {
-    Unk80052824_Page *page = p->page;
-    Unk80052824_Item *item = &page->items[p->cur];
+    MenuInputPage *page = (MenuInputPage *)p->page;
+    MenuInputItem *item = &page->items[p->selected];
     s32 kind;
 
     if (gMaskDown & gPadPressed[0]) {
         playMenuMoveSound();
-        p->state[p->cur] = 0;
-        p->cur++;
-        if (page->items[p->cur].text == 0) {
-            p->cur = 0;
+        p->unk2C[p->selected] = 0;
+        p->selected++;
+        if (page->items[p->selected].text == 0) {
+            p->selected = 0;
         }
-        p->state[p->cur] = 2;
-        p->fade[p->cur] = 0x1000;
+        p->unk2C[p->selected] = 2;
+        p->unk20[p->selected] = 0x1000;
     }
     if (gMaskUp[0] & gPadPressed[0]) {
         playMenuMoveSound();
-        p->state[p->cur] = 0;
-        p->cur--;
-        if (p->cur == -1) {
-            while (page->items[p->cur + 1].text != 0) {
-                p->cur++;
+        p->unk2C[p->selected] = 0;
+        p->selected--;
+        if (p->selected == -1) {
+            while (page->items[p->selected + 1].text != 0) {
+                p->selected++;
             }
         }
-        p->state[p->cur] = 2;
-        p->fade[p->cur] = 0x1000;
+        p->unk2C[p->selected] = 2;
+        p->unk20[p->selected] = 0x1000;
     }
     if ((gMaskTriangle & gPadPressed[0]) && page->canGoBack != 0) {
         playMenuMoveSound();
-        openMenuPage((Unk80051864 *)p, page->canGoBack);
+        openMenuPage((MenuState *)p, page->canGoBack);
     }
     if (a != 0) {
         if (item->kind == -2) {
@@ -636,7 +608,7 @@ s32 c;
     }
     kind = item->kind;
     if (kind == 0) {
-        updateSlider((Unk80051E7C *)p);
+        updateSlider((SoundMenu *)p);
     } else if (kind == -1) {
         changePlayer();
     } else if (gPadPressed[0] & gMaskUp[kind]) {
@@ -667,31 +639,24 @@ void titleMenuTask(void) {
     }
 }
 
-typedef struct {
-    u8 pad0[0x1C];
-    u8 *table;
-    u8 pad20[0x26];
-    s16 unk46;
-} Unk80052DB4;
-
 extern u8 D_8009363C[];
 extern u8 D_800935B4[];
 
 void titleMenuTask(void);
 
 void titleMenuInitTask(void) {
-    Unk80052DB4 *p = (Unk80052DB4 *)gCurTask->vals;
+    MenuState *p = (MenuState *)gCurTask->vals;
 
     restoreMasterVolume();
     initVoices();
     updatePedals();
     if (gSaveData->maps[gSaveData->currentPlayer][0x18]) {
-        p->table = D_8009363C;
+        p->page = D_8009363C;
     } else {
-        p->table = D_800935B4;
+        p->page = D_800935B4;
     }
     p->unk46 = 1;
-    resetMenu((Unk800517F0 *)p);
+    resetMenu(p);
     gCurTask->func = titleMenuTask;
 }
 
@@ -706,23 +671,6 @@ typedef struct {
     u8 data[0x13884];
 } FrameBuf;
 
-typedef struct {
-    u8 *prims[2];
-    u8 pad8[8];
-    u8 *sprites[2];
-    u8 pad18[4];
-    void *page;
-    s16 unk20[6];
-    s16 unk2C[6];
-    s16 selected;
-    s16 open;
-    s16 unk3C;
-    s16 holdTimer;
-    s16 unk40;
-    s16 unk42;
-    s16 unk44;
-} Unk80052E70;
-
 extern FrameBuf gFrameBuffers[2];
 extern Color4 D_800B58A4;
 extern Color4 D_800B58A8;
@@ -734,7 +682,7 @@ extern s16 D_800B5DF4;
 extern u16 gMaskSelect;
 extern volatile s32 gPadReleased[];
 void pauseTask(void) {
-    Unk80052E70 *d = (Unk80052E70 *)gCurTask->vals;
+    MenuState *d = (MenuState *)gCurTask->vals;
     Color4 c0 = D_800B58A4;
     Color4 c1 = D_800B58A8;
     Color4 c2 = D_800B58AC;
@@ -765,7 +713,7 @@ void pauseTask(void) {
             }
         }
         d->page = gPauseMenu;
-        resetMenu((Unk800517F0 *)d);
+        resetMenu(d);
         if (gLoadedLevel == 5) {
             d->unk44 = 8;
             d->unk42 = 0;
@@ -827,7 +775,7 @@ void pauseTask(void) {
             gSaveData->gore = gPedalMenu.items[3].value;
             if (gPadTypes[0] != 3) {
                 d->page = &gOptionsMenu;
-                resetMenu((Unk800517F0 *)d);
+                resetMenu(d);
             }
         }
         if (d->page == &gOptionsMenu) {
@@ -836,7 +784,7 @@ void pauseTask(void) {
             gSaveData->gore = gOptionsMenu.items[3].value;
             if (gPadTypes[0] == 3) {
                 d->page = &gPedalMenu;
-                resetMenu((Unk800517F0 *)d);
+                resetMenu(d);
             }
         }
         if (d->page == &gOptionsMenu || d->page == &gPedalMenu) {
@@ -880,16 +828,6 @@ INCLUDE_SDATA("asm/dh3/nonmatchings/ui/menu", D_800B58A8);
 
 INCLUDE_SDATA("asm/dh3/nonmatchings/ui/menu", D_800B58AC);
 
-typedef struct {
-    u8 pad0[0x18];
-    s16 unk18;
-    u8 pad1A[0x24];
-    s16 unk3E;
-    u8 pad40[2];
-    s16 unk42;
-    s16 unk44;
-} Unk80053644;
-
 extern s16 D_800B6434;
 extern s16 gPauseResult;
 extern u8 D_80093284[];
@@ -907,14 +845,14 @@ extern u8 *D_800BA708;
 void pauseTask(void);
 
 void pauseInitTask(void) {
-    Unk80053644 *d;
+    MenuState *d;
 
-    d = (Unk80053644 *)gCurTask->vals;
+    d = (MenuState *)gCurTask->vals;
     gCurTask->r = 0xFF;
     gCurTask->g = 0;
     gCurTask->b = 0;
     d->unk18 = -1;
-    d->unk3E = 0;
+    d->holdTimer = 0;
     d->unk42 = -1;
     d->unk44 = 0;
     D_800B6434 = 0;
@@ -931,12 +869,12 @@ void pauseInitTask(void) {
 
 typedef struct {
     char text[16];
-} Unk80053718_Name;
+} LevelName;
 
 extern s32 gPad2Pressed;
 
 void levelSelectTask(void) {
-    Unk80053718_Name names[13] = {
+    LevelName names[13] = {
         { "HARLEM" },
         { "WALL STREET" },
         { "CHINA TOWN" },

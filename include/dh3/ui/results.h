@@ -10,7 +10,7 @@
 extern void drawSkipHelp(void);
 void fadeInInitTask(void);
 void setVoicePos();
-void playScrapeSound(Unk800B659C *obj, s16 side);
+void playScrapeSound(Car *obj, s16 side);
 void playSoundAround();
 
 #endif /* DH3_UI_RESULTS_H */

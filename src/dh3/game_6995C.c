@@ -14,26 +14,29 @@ s16 randRange(s32);
 void releaseMapObj(s32 arg);
 
 typedef struct {
-    u8 pad0[0x6C];
-    VECTOR pos;
-    u8 pad7C[4];
-    s32 unk80;
-    u8 pad84[0x2C];
+    u8 pad0[0x10];
+    VECTOR rotorPos;
+    u8 pad20[2];
+    s16 rotorYaw;
+    u8 pad24[4];
+    s32 sizeX;
+    u8 pad2C[4];
+    s32 sizeZ;
+    u8 pad34[0x24];
+    PickupSrc *mapObj;
+    VECTOR from;
+    VECTOR cur;
+    VECTOR to;
+    VECTOR exit;
+    VECTOR target;
+    s16 time;
+    s16 groundY;
     s16 progress;
-    s16 padB2;
+    s16 yaw;
     s16 drawn;
     s16 leaving;
-} Unk8006995C_Cam;
-
-typedef struct {
-    u8 pad0[0x10];
-    VECTOR pos;
-} Unk8006995C_Obj;
-
-typedef struct {
-    u8 pad0[0x6C];
-    s16 time;
-} Unk8006995C;
+    s16 voice;
+} Heli;
 
 extern char gTextHeliCam[];
 extern s16 drawText(s32 x, s32 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
@@ -41,9 +44,9 @@ extern char *getText(char *);
 void updateMapView(void);
 
 void heliIntroTask(void) {
-    Unk8006995C_Obj *o = (Unk8006995C_Obj *)gTaskPtrs1[20]->vals;
-    Unk8006995C *d = (Unk8006995C *)gCurTask->vals;
-    Unk8006995C_Cam *c;
+    Heli *o = (Heli *)gTaskPtrs1[20]->vals;
+    Camera *d = (Camera *)gCurTask->vals;
+    Heli *c;
     VECTOR mid;
     s32 y;
 
@@ -57,20 +60,20 @@ void heliIntroTask(void) {
         y = 0xD0;
     }
     drawText(200, y, getText(gTextHeliCam), 0x708, 0x320, gColorGreen, gColorGreen);
-    c = (Unk8006995C_Cam *)gTaskPtrs1[9]->vals;
+    c = (Heli *)gTaskPtrs1[9]->vals;
     c->progress = 0x1000;
-    c->unk80 += gFrameStep * 2;
-    gCameraPos.vx = c->pos.vx;
-    gCameraPos.vy = c->pos.vy;
-    gCameraPos.vz = c->pos.vz;
-    mid.vx = (o->pos.vx + gPlayerCar->pos.vx) >> 1;
-    mid.vy = (o->pos.vy + gPlayerCar->pos.vy) >> 1;
-    mid.vz = (o->pos.vz + gPlayerCar->pos.vz) >> 1;
+    c->to.vy += gFrameStep * 2;
+    gCameraPos.vx = c->cur.vx;
+    gCameraPos.vy = c->cur.vy;
+    gCameraPos.vz = c->cur.vz;
+    mid.vx = (o->rotorPos.vx + gPlayerCar->pos.vx) >> 1;
+    mid.vy = (o->rotorPos.vy + gPlayerCar->pos.vy) >> 1;
+    mid.vz = (o->rotorPos.vz + gPlayerCar->pos.vz) >> 1;
     lookAtAngles32(&mid, &gCameraPos, &gCameraRot);
-    d->time += gFrameStep;
+    d->heliTime += gFrameStep;
     updateViewMatrix();
     updateMapView();
-    if (d->time > 0xB4) {
+    if (d->heliTime > 0xB4) {
         c->drawn = -1;
         c->leaving = -1;
         gPlayerCar->cutscene = 0;
@@ -80,32 +83,11 @@ void heliIntroTask(void) {
     }
 }
 
-typedef struct {
-    u8 pad0[0x10];
-    VECTOR rotorPos;
-    u8 pad20[0x2];
-    s16 rotorYaw;
-    u8 pad24[0x34];
-    s32 mapObj;
-    VECTOR from;
-    VECTOR cur;
-    VECTOR to;
-    VECTOR exit;
-    VECTOR target;
-    s16 time;
-    u8 padAE[0x2];
-    s16 progress;
-    s16 yaw;
-    s16 drawn;
-    s16 leaving;
-    s16 voice;
-} Unk80069F1C;
-
 extern s16 gShadowTex;
 extern s16 D_800B619C;
 
 void heliLeaveTask(void) {
-    Unk80069F1C *p = (Unk80069F1C *)gCurTask->vals;
+    Heli *p = (Heli *)gCurTask->vals;
     SVECTOR off = { 0, 500, 340 };
     SVECTOR rot;
     VECTOR v;
@@ -135,7 +117,7 @@ void heliLeaveTask(void) {
     } else {
         transformPointYZX32(&rot, &off, c, &v);
         drawDotColumn(&v);
-        drawFlatMesh((Unk80021854_Prim *)gCarModels[21], &v, &gTempPos);
+        drawFlatMesh((FlatPrim *)gCarModels[21], &v, &gTempPos);
         p->rotorPos.vx = v.vx;
         p->rotorPos.vy = v.vy;
         p->rotorPos.vz = v.vz;
@@ -154,7 +136,7 @@ void heliLeaveTask(void) {
 }
 
 void heliTask(void) {
-    Unk80069F1C *p = (Unk80069F1C *)gCurTask->vals;
+    Heli *p = (Heli *)gCurTask->vals;
     SVECTOR off = { 0, 500, 340 };
     SVECTOR rot;
     VECTOR v;
@@ -180,7 +162,7 @@ void heliTask(void) {
         if (hit) {
             transformPointYZX32(&rot, &off, c, &v);
             drawDotColumn(&v);
-            drawFlatMesh((Unk80021854_Prim *)gCarModels[21], &v, &gTempPos);
+            drawFlatMesh((FlatPrim *)gCarModels[21], &v, &gTempPos);
             p->rotorPos.vx = v.vx;
             p->rotorPos.vy = v.vy;
             p->rotorPos.vz = v.vz;
@@ -211,79 +193,57 @@ void heliTask(void) {
     }
 }
 
-typedef struct {
-    u8 pad0[0x58];
-    s32 mapObj;
-    VECTOR p5C;
-    u8 pad6C[0x10];
-    VECTOR p7C;
-    VECTOR p8C;
-    VECTOR p9C;
-    s16 time;
-    s16 padAE;
-    s16 progress;
-    s16 yaw;
-    s16 padB4;
-    s16 leaving;
-    s16 voice;
-} Unk8006A368;
-
-typedef struct {
-    u8 pad0[0x10];
-    VECTOR pos;
-} Unk8006A368_T;
-
 void heliTask(void);
 
 void heliInitTask(void) {
-    Unk8006A368 *o = (Unk8006A368 *)gCurTask->vals;
-    Unk8006A368_T *t;
+    Heli *o = (Heli *)gCurTask->vals;
+    Heli *t;
     s32 dx;
     s32 dz;
 
     if (gTaskPtrs1[20] != NULL) {
-        t = (Unk8006A368_T *)gTaskPtrs1[20]->vals;
-        dx = o->p5C.vx - t->pos.vx;
-        dz = o->p5C.vz - t->pos.vz;
+        t = (Heli *)gTaskPtrs1[20]->vals;
+        dx = o->from.vx - t->rotorPos.vx;
+        dz = o->from.vz - t->rotorPos.vz;
         if ((dx < 0 ? -dx : dx) > (dz < 0 ? -dz : dz)) {
-            o->p5C.vz = t->pos.vz;
-            o->p7C.vz = t->pos.vz;
-            o->p8C.vz = t->pos.vz;
+            o->from.vz = t->rotorPos.vz;
+            o->to.vz = t->rotorPos.vz;
+            o->exit.vz = t->rotorPos.vz;
             if (dx > 0) {
-                o->p7C.vx = t->pos.vx - 0xBE8;
-                o->p8C.vx = t->pos.vx - 0x2000;
-                o->p5C.vx = t->pos.vx + 0x2000;
+                o->to.vx = t->rotorPos.vx - 0xBE8;
+                o->exit.vx = t->rotorPos.vx - 0x2000;
+                o->from.vx = t->rotorPos.vx + 0x2000;
                 o->yaw = 0x400;
             } else {
-                o->p7C.vx = t->pos.vx + 0xBE8;
-                o->p8C.vx = t->pos.vx + 0x2000;
-                o->p5C.vx = t->pos.vx - 0x2000;
+                o->to.vx = t->rotorPos.vx + 0xBE8;
+                o->exit.vx = t->rotorPos.vx + 0x2000;
+                o->from.vx = t->rotorPos.vx - 0x2000;
                 o->yaw = 0xC00;
             }
         } else {
-            o->p5C.vx = t->pos.vx;
-            o->p8C.vx = t->pos.vx;
-            o->p7C.vx = t->pos.vx;
+            o->from.vx = t->rotorPos.vx;
+            o->exit.vx = t->rotorPos.vx;
+            o->to.vx = t->rotorPos.vx;
             if (dz > 0) {
-                o->p7C.vz = t->pos.vz - 0xBE8;
-                o->p8C.vz = t->pos.vz - 0x2000;
-                o->p5C.vz = t->pos.vz + 0x2000;
+                o->to.vz = t->rotorPos.vz - 0xBE8;
+                o->exit.vz = t->rotorPos.vz - 0x2000;
+                o->from.vz = t->rotorPos.vz + 0x2000;
                 o->yaw = 0;
             } else {
-                o->p7C.vz = t->pos.vz + 0xBE8;
-                o->p8C.vz = t->pos.vx + 0x2000;
-                o->p5C.vz = t->pos.vz - 0x2000;
+                o->to.vz = t->rotorPos.vz + 0xBE8;
+                o->exit.vz = t->rotorPos.vx + 0x2000;
+                o->from.vz = t->rotorPos.vz - 0x2000;
                 o->yaw = 0x800;
             }
         }
-        o->p7C.vy = t->pos.vy;
-        o->p8C.vy = t->pos.vy + 0x800;
+        o->to.vy = t->rotorPos.vy;
+        o->exit.vy = t->rotorPos.vy + 0x800;
         o->progress = 0;
         o->leaving = 0;
-        o->p7C.vy += 0x190;
-        o->p9C.vx = t->pos.vx;
-        o->p9C.vy = t->pos.vy;
-        o->p9C.vz = t->pos.vz;
+        o->to.vy += 0x190;
+        o->target.vx = t->rotorPos.vx;
+        o->target.vy = t->rotorPos.vy;
+        o->target.vz = t->rotorPos.vz;
         gTaskPtrs1[9] = gCurTask;
         gSoundReq.pan = 0;
         gSoundReq.pitchExtra = 0;
@@ -297,42 +257,24 @@ void heliInitTask(void) {
         gSoundReq.unk1A = 200;
         o->voice = playSound(&gSoundReq, (s32)idleVoice);
         gCurTask->func = heliTask;
-    } else if (distanceXZ32(&o->p5C, &gPlayerCar->pos) > 0x3000 && ++o->time >= 0x1F) {
+    } else if (distanceXZ32(&o->from, &gPlayerCar->pos) > 0x3000 && ++o->time >= 0x1F) {
         releaseMapObj(o->mapObj);
         removeCurrentTask();
     }
 }
 
-typedef struct {
-    u8 pad0[0x28];
-    s32 sizeX;
-    s32 pad2C;
-    s32 sizeZ;
-    u8 pad34[0x24];
-    Unk800451B4Src *mapObj;
-    VECTOR from;
-    u8 pad6C[0x40];
-    s16 time;
-    s16 groundY;
-    s16 progress;
-    s16 padB2;
-    s16 drawn;
-    s16 leaving;
-    s16 voice;
-} Unk8006A638;
-
 void heliInitTask(void);
 
-void createHeli(s16 x, s16 z, Unk800451B4Src *src) {
+void createHeli(s16 x, s16 z, PickupSrc *src) {
     struct Task *t;
-    Unk8006A638 *p;
+    Heli *p;
 
     if (gStageOver == 0) {
         t = createPlainTask(heliInitTask, 0xBC);
         if (t != NULL) {
             src->hasSpawner = 0;
             t->flags = 0x21;
-            p = (Unk8006A638 *)t->vals;
+            p = (Heli *)t->vals;
             p->voice = -1;
             p->mapObj = src;
             p->sizeX = 0x12C000;

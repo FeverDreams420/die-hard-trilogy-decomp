@@ -9,13 +9,16 @@
 s16 randRange(s32);
 
 typedef struct {
-    u8 pad0[8];
+    s16 posX;
+    s16 posY;
+    s16 posZ;
+    u8 pad6[2];
     SVECTOR pts[32];
     s16 time;
-} Unk8006D988;
+} Motes;
 
 void initMote(s16 i) {
-    Unk8006D988 *v = (Unk8006D988 *)gCurTask->vals;
+    Motes *v = (Motes *)gCurTask->vals;
 
     v->pts[i].vy = randRange(300);
     v->pts[i].vx = randRange(0x800) - 0x400;
@@ -27,15 +30,15 @@ typedef struct {
     u32 tag;
     u8 r0, g0, b0, code;
     s32 xy0;
-} Unk8006D988_Tile;
+} MoteTile;
 
 void initMote(s16 i);
 extern void SetTile1(void *p);
 
 void motesTask(void) {
-    Unk8006D988 *v = (Unk8006D988 *)gCurTask->vals;
-    Unk8006D988_Tile *prim = gNextPrim;
-    Unk8006D988_Tile *t;
+    Motes *v = (Motes *)gCurTask->vals;
+    MoteTile *prim = gNextPrim;
+    MoteTile *t;
     s16 i = 0x1F;
     SVECTOR unused;
 
@@ -63,18 +66,10 @@ void motesTask(void) {
     }
 }
 
-typedef struct {
-    s16 posX;
-    s16 posY;
-    s16 posZ;
-    u8 pad6[0x102];
-    s16 time;
-} Unk8006DAF4;
-
 void motesTask(void);
 
 void motesInitTask(void) {
-    Unk8006DAF4 *d = (Unk8006DAF4 *)gCurTask->vals;
+    Motes *d = (Motes *)gCurTask->vals;
     s16 i = 0x1F;
 
     d->posX = 0x1002;

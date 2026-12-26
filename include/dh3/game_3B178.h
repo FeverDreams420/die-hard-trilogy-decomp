@@ -17,7 +17,7 @@ void clearEnemyIds(void);
 s16 countEnemyIds(void);
 void loadPathsTask(void);
 void initPaths(void);
-void placeOnPath(Unk80040450 *p);
+void placeOnPath(Car *p);
 void followPath(void);
 void playPickupSpeech(void);
 void startModelLoad(void *data);

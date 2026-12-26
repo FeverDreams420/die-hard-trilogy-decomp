@@ -17,12 +17,12 @@ typedef struct {
     u16 unk2;
     s16 unk4;
     s16 unk6;
-} Unk8005F790;
+} FlatScroll;
 
 void func_8005F790(p)
-Unk8005F790 *p;
+FlatScroll *p;
 {
-    if (p != (Unk8005F790 *)-1) {
+    if (p != (FlatScroll *)-1) {
         p->unk6 = (p->unk0 + p->unk2) & 3;
     }
 }
@@ -48,8 +48,8 @@ extern s16 gMinVertexDist;
         }                               \
     }
 
-void shadeFlatMesh(Unk8005F7EC *m) {
-    Unk8005F7EC_Prim *p;
+void shadeFlatMesh(FlatMesh *m) {
+    FlatPrim *p;
     s16 n;
 
     gMaxVertexDist = 0;
@@ -70,14 +70,14 @@ void shadeFlatMesh(Unk8005F7EC *m) {
 
 extern s16 gTextOt;
 
-void drawFlatMeshGradient(Unk8005F7EC_Prim *p, s32 x, s32 y, SVECTOR *rot, s32 size, u8 *a, u8 *b) {
+void drawFlatMeshGradient(FlatPrim *p, s32 x, s32 y, SVECTOR *rot, s32 size, u8 *a, u8 *b) {
     VECTOR scale;
     POLY_F3 *f3;
     POLY_F4 *f4;
     DR_MODE *mode;
 
     gDrawStep;
-    if ((u32)((u8 *)gNextPrim - gPrimStart) >= 0xD800 - ((Unk8005F7EC *)p)->count * 24 || gDrawView == 7) {
+    if ((u32)((u8 *)gNextPrim - gPrimStart) >= 0xD800 - ((FlatMesh *)p)->count * 24 || gDrawView == 7) {
         gTextOt = 0;
         return;
     }
@@ -86,7 +86,7 @@ void drawFlatMeshGradient(Unk8005F7EC_Prim *p, s32 x, s32 y, SVECTOR *rot, s32 s
     gTempVec.vy = (s16)y - (gScreenCenterY + gScreenOffsetY);
     gTempVec.vz = 0x100;
     PushMatrix();
-    p = ((Unk8005F7EC *)p)->prims;
+    p = ((FlatMesh *)p)->prims;
     TransMatrix(&gTempMatrix, &gTempVec);
     SetTransMatrix(&gTempMatrix);
     rotMatrixYZX(rot, &gTempMatrix);
@@ -119,18 +119,18 @@ void drawFlatMeshGradient(Unk8005F7EC_Prim *p, s32 x, s32 y, SVECTOR *rot, s32 s
 
 extern s16 gTextOt;
 
-void drawFlatMeshAt(Unk8005F7EC_Prim *p, s16 x, s16 y, s16 z, SVECTOR *rot, u8 *col) {
+void drawFlatMeshAt(FlatPrim *p, s16 x, s16 y, s16 z, SVECTOR *rot, u8 *col) {
     VECTOR scale;
     POLY_F3 *f3;
     POLY_F4 *f4;
     DR_MODE *mode;
 
-    if ((u32)((u8 *)gNextPrim - gPrimStart) < 0xD800 - ((Unk8005F7EC *)p)->count * 24) {
+    if ((u32)((u8 *)gNextPrim - gPrimStart) < 0xD800 - ((FlatMesh *)p)->count * 24) {
         gTempVec.vx = x - 0xA0;
         gTempVec.vy = y - 0x78;
         gTempVec.vz = z;
         TransMatrix(&gTempMatrix, &gTempVec);
-        p = ((Unk8005F7EC *)p)->prims;
+        p = ((FlatMesh *)p)->prims;
         SetTransMatrix(&gTempMatrix);
         rotMatrixYZX(rot, &gTempMatrix);
         SetRotMatrix(&gTempMatrix);

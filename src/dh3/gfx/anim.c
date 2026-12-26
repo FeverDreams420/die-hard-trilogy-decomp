@@ -24,10 +24,10 @@ INCLUDE_SDATA("asm/dh3/nonmatchings/gfx/anim", gHeadMirror);
 typedef struct {
     u8 pad0[0xA0];
     s16 unkA0;
-} Unk80047CAC;
+} Radar;
 
 void radarInitTask(void) {
-    ((Unk80047CAC *)gCurTask->vals)->unkA0 = 0;
+    ((Radar *)gCurTask->vals)->unkA0 = 0;
     gCurTask->func = drawRadar;
 }
 
@@ -42,9 +42,9 @@ typedef struct {
     s32 uv2;
     s32 xy3;
     s32 uv3;
-} Unk80035974;
+} QuadVerts;
 
-void rotateQuadXY(s16 rot, Unk80035974 *p) {
+void rotateQuadXY(s16 rot, QuadVerts *p) {
     s32 xy[4];
 
     xy[0] = p->xy0;
@@ -59,20 +59,20 @@ void rotateQuadXY(s16 rot, Unk80035974 *p) {
 
 typedef struct {
     SVECTOR v[27];
-} Unk80047D78_Frame;
+} WalkAnimFrame;
 
 typedef struct {
     s32 unk0;
     s32 count;
     u8 pad8[0x10];
-    Unk80047D78_Frame frames[1];
-} Unk80047D78;
+    WalkAnimFrame frames[1];
+} WalkAnim;
 
 extern SVECTOR gSlopeVec;
 
 void straightenAnim(s16 idx) {
-    Unk80047D78 *anim = (Unk80047D78 *)gAnims[idx].p;
-    Unk80047D78_Frame *f;
+    WalkAnim *anim = (WalkAnim *)gAnims[idx].p;
+    WalkAnimFrame *f;
     s32 dz;
     s32 dx;
     s16 n;
@@ -119,17 +119,17 @@ typedef struct {
     u8 pad[0x20];
     SVECTOR pt[8];
     u8 pad60[0x78];
-} Unk80048038_Ent;
+} JointFix;
 
 typedef struct {
     u8 pad[4];
     u16 count;
     u8 pad6[0x12];
-    Unk80048038_Ent ent[1];
-} Unk80048038_Obj;
+    JointFix ent[1];
+} JointFixList;
 
 void adjustAnimJoints(s16 id) {
-    Unk80048038_Obj *obj = (Unk80048038_Obj *)gAnims[id].p;
+    JointFixList *obj = (JointFixList *)gAnims[id].p;
     SVECTOR d;
     s16 n = obj->count;
 
@@ -182,11 +182,11 @@ typedef struct {
     u16 unk16;
     u16 unk18;
     u16 unk1A;
-} Unk80048360;
+} BoneDef;
 
 extern s32 gJoints;
 
-void initBones(Unk80048360 *f) {
+void initBones(BoneDef *f) {
     s16 i = 0;
 
     while (f[i].v0 != -1) {
@@ -206,13 +206,13 @@ void initBones(Unk80048360 *f) {
 }
 
 extern u8 gJointMem[];
-extern Unk80048360 gBones4;
-extern Unk80048360 gBones2;
-extern Unk80048360 gBones5;
-extern Unk80048360 gBones3;
-extern Unk80048360 gBones7;
-extern Unk80048360 gBones6;
-extern Unk80048360 gBones1;
+extern BoneDef gBones4;
+extern BoneDef gBones2;
+extern BoneDef gBones5;
+extern BoneDef gBones3;
+extern BoneDef gBones7;
+extern BoneDef gBones6;
+extern BoneDef gBones1;
 
 void initAnimsTask();
 
@@ -247,10 +247,10 @@ void initAnims(void) {
 
 typedef struct {
     s16 unk0;
-} Unk800485EC;
+} AnimLoader;
 
 void initAnimsTask(void) {
-    Unk800485EC *p = (Unk800485EC *)gCurTask->vals;
+    AnimLoader *p = (AnimLoader *)gCurTask->vals;
     s16 i = 4;
 
     do {
@@ -278,28 +278,7 @@ void moveVecs(SVECTOR *pos, SVECTOR *vel, s32 count, s32 scale) {
     }
 }
 
-typedef struct {
-    s16 prevId;
-    s16 id;
-    s16 unk4;
-    s16 speed;
-    s32 prevTime;
-    s32 time;
-    s32 blend;
-    s16 flags;
-    s16 blendState;
-    s16 nextFrame;
-    s16 blendStep;
-    s16 noBlend;
-    s16 headTex;
-    s16 shirtTex;
-    s16 legsTex;
-    s16 shoesTex;
-    u8 pad26[4];
-    u8 limbWidth;
-} Unk80048748;
-
-void copyAnim(Unk80048748 *src, Unk80048748 *dst) {
+void copyAnim(CharAnim *src, CharAnim *dst) {
     dst->prevId = src->prevId;
     dst->id = src->id;
     dst->unk4 = src->unk4;
@@ -318,19 +297,8 @@ void copyAnim(Unk80048748 *src, Unk80048748 *dst) {
     dst->limbWidth = src->limbWidth;
 }
 
-typedef struct {
-    u8 pad0[0x1E];
-    s16 headTex;
-    s16 shirtTex;
-    s16 legsTex;
-    s16 shoesTex;
-    s16 overlayTex;
-    u8 pad28[3];
-    u8 bodyType;
-} Unk80048808;
-
-void resetLook(Unk80048808 *p) {
-    p->bodyType = 0;
+void resetLook(CharAnim *p) {
+    p->body = 0;
     p->headTex = 0x4920;
     p->shirtTex = 0x4A60;
     p->legsTex = 0x4948;
@@ -339,14 +307,14 @@ void resetLook(Unk80048808 *p) {
 }
 
 void setAnimLook(void *anim, s16 idx) {
-    Unk80048808 *p = anim;
+    CharAnim *p = anim;
 
     idx %= 16;
     if (gOptions->secretLevel != 0) {
         resetLook(p);
         return;
     }
-    p->bodyType = gLooks[idx].bodyType;
+    p->body = gLooks[idx].bodyType;
     p->headTex = gLooks[idx].headTex * 40;
     p->shirtTex = gLooks[idx].shirtTex * 40;
     p->legsTex = gLooks[idx].legsTex * 40;
@@ -355,7 +323,7 @@ void setAnimLook(void *anim, s16 idx) {
 }
 
 void setRandomLook(void *obj) {
-    Unk80048808 *o = obj;
+    CharAnim *o = obj;
     s32 r;
 
     if (gOptions->secretLevel != 0) {
@@ -363,8 +331,8 @@ void setRandomLook(void *obj) {
         return;
     }
     r = (s16)randRange(16);
-    o->bodyType = gLooks[r].bodyType;
-    if (o->bodyType == 2) {
+    o->body = gLooks[r].bodyType;
+    if (o->body == 2) {
         o->legsTex = gLooks[r].legsTex * 40;
         o->headTex = gLooks[r].headTex * 40;
     } else {
@@ -376,7 +344,7 @@ void setRandomLook(void *obj) {
     o->shoesTex = gLooks[(s16)randRange(16)].shoesTex * 40;
 }
 
-void initAnim(Unk80048B74 *obj) {
+void initAnim(CharAnim *obj) {
     obj->prevTime = 0;
     obj->blend = 0;
     obj->unk4 = 0;
@@ -432,38 +400,24 @@ typedef struct {
     s32 len;
     s32 pad4;
     s32 step;
-} Unk80048D54_Seq;
-
-typedef struct {
-    u16 pad0;
-    u16 seq;
-    u16 pad4;
-    u16 speed;
-    u8 pad8[4];
-    s32 frame;
-    u32 blend;
-    u16 flags;
-    u16 state;
-    u16 pad18;
-    u16 blendSpeed;
-} Unk80048D54_Anim;
+} AnimSeq;
 
 s32 advanceAnim(void *obj) {
-    Unk80048D54_Anim *a = obj;
-    Unk80048D54_Seq *seq = (Unk80048D54_Seq *)gAnims[a->seq].p;
+    CharAnim *a = obj;
+    AnimSeq *seq = (AnimSeq *)gAnims[(u16)a->id].p;
     s16 ret = 0;
     s32 t;
 
-    if (a->state == 2) {
-        a->blend += a->blendSpeed * gFrameStep;
-        if (a->blend >= 0x1000) {
-            a->state = 0;
+    if ((u16)a->blendState == 2) {
+        a->blend += (u16)a->blendStep * gFrameStep;
+        if ((u32)a->blend >= 0x1000) {
+            a->blendState = 0;
             a->blend = 0x1000;
         }
     }
-    t = a->speed * gFrameStep + a->frame;
-    if (a->flags & 1) {
-        if (a->speed == 0) {
+    t = (u16)a->speed * gFrameStep + a->time;
+    if ((u16)a->flags & 1) {
+        if ((u16)a->speed == 0) {
             ret = -1;
         } else if (t + seq->step * 2 >= seq->len) {
             a->speed = 0;
@@ -477,7 +431,7 @@ s32 advanceAnim(void *obj) {
     if (t < 0) {
         t += seq->len;
     }
-    a->frame = t;
+    a->time = t;
     return ret;
 }
 
@@ -495,7 +449,7 @@ typedef struct {
     SVECTOR v[26];
     s16 heading;
     u8 padD2[6];
-} Unk80048E70_Frame;
+} AnimPose;
 
 typedef struct {
     u32 period;
@@ -503,8 +457,8 @@ typedef struct {
     u32 frameTime;
     u32 scale;
     u8 pad10[8];
-    Unk80048E70_Frame frames[1];
-} Unk80048E70_Data;
+    AnimPose frames[1];
+} AnimData;
 
 typedef struct {
     SVECTOR *v[3];
@@ -516,30 +470,9 @@ typedef struct {
     u16 unk16;
     s16 unk18;
     s16 type;
-} Unk80048E70_Bone;
+} Bone;
 
-typedef struct {
-    u16 prevId;
-    u16 id;
-    u8 pad4[4];
-    u32 prevTime;
-    u32 time;
-    s32 blend;
-    u16 flags;
-    u16 state;
-    u16 next;
-    u16 blendSpeed;
-    u16 noBlend;
-    u16 headTex;
-    u16 shirtTex;
-    u16 legsTex;
-    u16 shoesTex;
-    u16 overlayTex;
-    u8 pad28[3];
-    u8 body;
-} Unk80048E70_Anim;
-
-#define TEX_AT(base, off) ((Unk8018CDD4 *)((u8 *)(base) + (off)))
+#define TEX_AT(base, off) ((TexInfo *)((u8 *)(base) + (off)))
 
 extern SVECTOR gZeroVec;
 extern SVECTOR D_800B56C8;
@@ -550,11 +483,11 @@ extern SVECTOR gModelRot;
 extern s16 gDrawOtz;
 extern s16 gDrawStep;
 extern s16 gPigeonTexs[];
-extern Unk80048E70_Bone *gBodyBones[];
+extern Bone *gBodyBones[];
 extern SVECTOR gBlendJoints[];
 extern u32 D_8019211C;
 
-s16 drawCharacter(VECTOR *pos, SVECTOR *rot, int fade, int unused, Unk80048E70_Anim *anim) {
+s16 drawCharacter(VECTOR *pos, SVECTOR *rot, int fade, int unused, CharAnim *anim) {
     u32 scale;
     VECTOR a;
     VECTOR b;
@@ -573,19 +506,19 @@ s16 drawCharacter(VECTOR *pos, SVECTOR *rot, int fade, int unused, Unk80048E70_A
     s16 ret;
     s16 wy;
     s16 relyaw;
-    Unk80048E70_Bone *bone;
+    Bone *bone;
     POLY_FT4 *p;
     s16 n;
     u32 headZ2;
     u32 headZ;
     s16 headTex;
     s16 mirror;
-    Unk80048E70_Data *data;
-    Unk80048E70_Data *prev;
+    AnimData *data;
+    AnimData *prev;
     SVECTOR *pose;
     POLY_FT4 *q;
     s32 *z;
-    Unk8018CDD4 *tex;
+    TexInfo *tex;
     u32 t;
     s16 shift;
     s32 w, w2;
@@ -609,7 +542,7 @@ s16 drawCharacter(VECTOR *pos, SVECTOR *rot, int fade, int unused, Unk80048E70_A
     n = 0;
     headZ2 = 0;
     headZ = 0;
-    if (anim->noBlend != 0) {
+    if ((u16)anim->noBlend != 0) {
         return 6;
     }
     col[0] = (u32)fade >> 5;
@@ -681,7 +614,7 @@ s16 drawCharacter(VECTOR *pos, SVECTOR *rot, int fade, int unused, Unk80048E70_A
             p->y1 = p->y0 = gTempPos.vy - hh;
             p->x3 = p->x1 = gTempPos.vx + hw;
             p->y2 = p->y3 = gTempPos.vy + hh;
-            tex = TEX_AT(gTexInfo, anim->shirtTex);
+            tex = TEX_AT(gTexInfo, (u16)anim->shirtTex);
             *(u32 *)&p->u0 = *(u32 *)&tex->u0;
             *(u32 *)&p->u1 = *(u32 *)&tex->u1;
             *(u16 *)&p->u2 = *(u16 *)&tex->u2;
@@ -694,7 +627,7 @@ s16 drawCharacter(VECTOR *pos, SVECTOR *rot, int fade, int unused, Unk80048E70_A
             p->y1 = p->y0 = gTempPos.vy - hh;
             p->x3 = p->x1 = gTempPos.vx + hw;
             p->y2 = p->y3 = gTempPos.vy + hh;
-            tex = TEX_AT(gTexInfo + 2, anim->legsTex);
+            tex = TEX_AT(gTexInfo + 2, (u16)anim->legsTex);
             *(u32 *)&p->u0 = *(u32 *)&tex->u0;
             *(u32 *)&p->u1 = *(u32 *)&tex->u1;
             *(u16 *)&p->u2 = *(u16 *)&tex->u2;
@@ -713,20 +646,20 @@ s16 drawCharacter(VECTOR *pos, SVECTOR *rot, int fade, int unused, Unk80048E70_A
             z[3] = 0;
             z += 4;
         } while (i--);
-        data = (Unk80048E70_Data *)gAnims[anim->id].p;
-        t = anim->time % data->period;
+        data = (AnimData *)gAnims[(u16)anim->id].p;
+        t = (u32)anim->time % data->period;
         frame = t / data->frameTime;
         next = (frame + 1) % data->count;
         gGteP = ((t % data->frameTime) * data->scale) >> 12;
         pose = data->frames[frame].v;
-        if (anim->state == 1) {
-            anim->state = 2;
-            anim->next = next;
+        if ((u16)anim->blendState == 1) {
+            anim->blendState = 2;
+            anim->nextFrame = next;
             anim->blend = 0;
         }
-        if (anim->state == 2) {
-            prev = (Unk80048E70_Data *)gAnims[anim->prevId].p;
-            t = anim->prevTime % prev->period;
+        if ((u16)anim->blendState == 2) {
+            prev = (AnimData *)gAnims[(u16)anim->prevId].p;
+            t = (u32)anim->prevTime % prev->period;
             frame = t / prev->frameTime;
             next = (frame + 1) % prev->count;
             gGteP = ((t % prev->frameTime) * prev->scale) >> 12;
@@ -740,8 +673,8 @@ s16 drawCharacter(VECTOR *pos, SVECTOR *rot, int fade, int unused, Unk80048E70_A
             } while (i--);
             gteMIMefunc(gBlendJoints, prev->frames[frame].v, 0x1A, 0x1000 - gGteP);
             gteMIMefunc(gBlendJoints, prev->frames[next].v, 0x1A, gGteP);
-            data = (Unk80048E70_Data *)gAnims[anim->id].p;
-            t = anim->time % data->period;
+            data = (AnimData *)gAnims[(u16)anim->id].p;
+            t = (u32)anim->time % data->period;
             next = t / data->frameTime;
             gGteP = anim->blend;
             pose = gBlendJoints;
@@ -763,16 +696,16 @@ s16 drawCharacter(VECTOR *pos, SVECTOR *rot, int fade, int unused, Unk80048E70_A
         center.vy = (gScreenHeight >> 1) + gScreenOffsetY;
         shift = 16;
         if (a.vz > 0xBE8) {
-            bone = (Unk80048E70_Bone *)&gBones2;
+            bone = (Bone *)&gBones2;
             if (anim->body != 4) {
-                bone = (Unk80048E70_Bone *)&gBones3;
+                bone = (Bone *)&gBones3;
             }
         } else {
             bone = gBodyBones[anim->body];
         }
         gOtz = 3;
         if (gOptions->secretLevel != 0) {
-            bone = (Unk80048E70_Bone *)&gBones1;
+            bone = (Bone *)&gBones1;
         }
         for (; bone->v[0] != (SVECTOR *)-1; bone++) {
             switch (bone->type) {
@@ -835,12 +768,12 @@ s16 drawCharacter(VECTOR *pos, SVECTOR *rot, int fade, int unused, Unk80048E70_A
                 p->y2 = fx + c.vy;
                 p->x3 = c.vx + fy;
                 p->y3 = c.vy - fx;
-                tex = TEX_AT(gTexInfo, anim->shirtTex);
+                tex = TEX_AT(gTexInfo, (u16)anim->shirtTex);
                 *(u32 *)&q->u0 = *(u32 *)&tex->u0;
                 *(u32 *)&q->u1 = *(u32 *)&tex->u1;
                 *(u16 *)&q->u2 = *(u16 *)&tex->u2;
                 *(u16 *)&q->u3 = *(u16 *)&tex->u3;
-                tex = TEX_AT(gTexInfo + 2, anim->legsTex);
+                tex = TEX_AT(gTexInfo + 2, (u16)anim->legsTex);
                 *(u32 *)&p->u0 = *(u32 *)&tex->u0;
                 *(u32 *)&p->u1 = *(u32 *)&tex->u1;
                 *(u16 *)&p->u2 = *(u16 *)&tex->u2;
@@ -911,7 +844,7 @@ s16 drawCharacter(VECTOR *pos, SVECTOR *rot, int fade, int unused, Unk80048E70_A
                 p->x1 = ax + ey;
                 p->x3 = bx + ey;
                 p->x2 = bx - ey;
-                tex = TEX_AT(TEX_AT(gTexInfo, bone->tex), anim->legsTex);
+                tex = TEX_AT(TEX_AT(gTexInfo, bone->tex), (u16)anim->legsTex);
                 *(u32 *)&p->u0 = *(u32 *)&tex->u0;
                 *(u32 *)&p->u1 = *(u32 *)&tex->u1;
                 *(u16 *)&p->u2 = *(u16 *)&tex->u2;
@@ -951,7 +884,7 @@ s16 drawCharacter(VECTOR *pos, SVECTOR *rot, int fade, int unused, Unk80048E70_A
                 m = (ey * 0x1CB) >> 9;
                 p->x3 = bx + m;
                 p->x2 = bx - m;
-                tex = TEX_AT(TEX_AT(gTexInfo, bone->tex), anim->legsTex);
+                tex = TEX_AT(TEX_AT(gTexInfo, bone->tex), (u16)anim->legsTex);
                 *(u32 *)&p->u0 = *(u32 *)&tex->u0;
                 *(u32 *)&p->u1 = *(u32 *)&tex->u1;
                 *(u16 *)&p->u2 = *(u16 *)&tex->u2;
@@ -997,7 +930,7 @@ s16 drawCharacter(VECTOR *pos, SVECTOR *rot, int fade, int unused, Unk80048E70_A
                 ox3 = -ey + ex;
                 p->x3 = bx + ox3;
                 p->y3 = ey + (by + ex);
-                tex = TEX_AT(TEX_AT(gTexInfo, bone->tex), anim->shirtTex);
+                tex = TEX_AT(TEX_AT(gTexInfo, bone->tex), (u16)anim->shirtTex);
                 *(u32 *)&p->u0 = *(u32 *)&tex->u0;
                 *(u32 *)&p->u1 = *(u32 *)&tex->u1;
                 *(u16 *)&p->u2 = *(u16 *)&tex->u2;
@@ -1048,7 +981,7 @@ s16 drawCharacter(VECTOR *pos, SVECTOR *rot, int fade, int unused, Unk80048E70_A
                 p->y3 = by - k;
                 p->x2 = bx - m;
                 p->y2 = k + by;
-                tex = TEX_AT(gTexInfo, anim->shoesTex);
+                tex = TEX_AT(gTexInfo, (u16)anim->shoesTex);
                 *(u32 *)&p->u0 = *(u32 *)&tex->u0;
                 *(u32 *)&p->u1 = *(u32 *)&tex->u1;
                 *(u16 *)&p->u2 = *(u16 *)&tex->u2;
@@ -1107,7 +1040,7 @@ s16 drawCharacter(VECTOR *pos, SVECTOR *rot, int fade, int unused, Unk80048E70_A
                     *(u16 *)&p->u2 = *(u16 *)&tex->u2;
                     *(u16 *)&p->u3 = *(u16 *)&tex->u3;
                 } else {
-                    tex = TEX_AT(TEX_AT(gTexInfo, headTex), anim->headTex);
+                    tex = TEX_AT(TEX_AT(gTexInfo, headTex), (u16)anim->headTex);
                     *(u32 *)&p->u0 = *(u32 *)&tex->u0;
                     *(u32 *)&p->u1 = *(u32 *)&tex->u1;
                     *(u16 *)&p->u2 = *(u16 *)&tex->u2;
@@ -1163,7 +1096,7 @@ s16 drawCharacter(VECTOR *pos, SVECTOR *rot, int fade, int unused, Unk80048E70_A
                 } else {
                     ys[n++] = p->y1;
                 }
-                tex = TEX_AT(TEX_AT(gTexInfo, bone->tex), anim->shirtTex);
+                tex = TEX_AT(TEX_AT(gTexInfo, bone->tex), (u16)anim->shirtTex);
                 *(u32 *)&p->u0 = *(u32 *)&tex->u0;
                 *(u32 *)&p->u1 = *(u32 *)&tex->u1;
                 *(u16 *)&p->u2 = *(u16 *)&tex->u2;
@@ -1209,7 +1142,7 @@ s16 drawCharacter(VECTOR *pos, SVECTOR *rot, int fade, int unused, Unk80048E70_A
                 m = (ey * 0x2AF8) >> 12;
                 p->x3 = bx + m;
                 p->x2 = bx - m;
-                tex = TEX_AT(TEX_AT(gTexInfo, bone->tex), anim->legsTex);
+                tex = TEX_AT(TEX_AT(gTexInfo, bone->tex), (u16)anim->legsTex);
                 *(u32 *)&p->u0 = *(u32 *)&tex->u0;
                 *(u32 *)&p->u1 = *(u32 *)&tex->u1;
                 *(u16 *)&p->u2 = *(u16 *)&tex->u2;
@@ -1251,7 +1184,7 @@ s16 drawCharacter(VECTOR *pos, SVECTOR *rot, int fade, int unused, Unk80048E70_A
                 p->x1 = ax + ey;
                 p->x3 = bx + ey;
                 p->x2 = bx - ey;
-                tex = TEX_AT(gTexInfo, anim->shirtTex);
+                tex = TEX_AT(gTexInfo, (u16)anim->shirtTex);
                 *(u32 *)&p->u0 = *(u32 *)&tex->u0;
                 *(u32 *)&p->u1 = *(u32 *)&tex->u1;
                 *(u16 *)&p->u2 = *(u16 *)&tex->u2;
@@ -1288,7 +1221,7 @@ s16 drawCharacter(VECTOR *pos, SVECTOR *rot, int fade, int unused, Unk80048E70_A
                 p->x1 = ax + ey;
                 p->x3 = bx + ey;
                 p->x2 = bx - ey;
-                tex = TEX_AT(gTexInfo + 2, anim->legsTex);
+                tex = TEX_AT(gTexInfo + 2, (u16)anim->legsTex);
                 *(u32 *)&p->u0 = *(u32 *)&tex->u0;
                 *(u32 *)&p->u1 = *(u32 *)&tex->u1;
                 *(u16 *)&p->u2 = *(u16 *)&tex->u2;

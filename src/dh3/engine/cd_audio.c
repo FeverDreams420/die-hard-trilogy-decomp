@@ -25,12 +25,12 @@ typedef struct {
     s16 state;
     u8 pad2[0xA];
     s16 timer;
-} Unk8005CDB0;
+} SoundLoader;
 
 void animsLoaded(void);
 
 void loadSoundsTask(void) {
-    Unk8005CDB0 *p = (Unk8005CDB0 *)gCurTask->vals;
+    SoundLoader *p = (SoundLoader *)gCurTask->vals;
 
     gDebugStep = 2;
     if (p->state == 0) {
@@ -72,13 +72,13 @@ typedef struct {
     s16 started;
     u8 pad2[0xA];
     s16 time;
-} Unk8005CF28;
+} LevelLoader;
 
 extern s32 D_800BAB80[];
 extern s16 gSoundBank;
 
 void loadLevelTask(void) {
-    Unk8005CF28 *p = (Unk8005CF28 *)gCurTask->vals;
+    LevelLoader *p = (LevelLoader *)gCurTask->vals;
     s16 n;
 
     gLoadProgress = 0;
@@ -151,9 +151,9 @@ s32 playCdTrack(s16 track) {
 typedef struct {
     s16 v;
     u8 pad2[10];
-} Unk800936CA;
+} StageSoundBank;
 
-extern Unk800936CA D_800936CA[];
+extern StageSoundBank D_800936CA[];
 
 void playLevelMusic(void) {
     initCdAudio();
