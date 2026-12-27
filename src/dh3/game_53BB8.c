@@ -1552,7 +1552,7 @@ void trafficTask(void) {
     }
 }
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/game_53BB8", gTrafficAheadFar);
+SVECTOR gTrafficAheadFar = {0, 0, 2048};
 
 INCLUDE_SDATA("asm/dh3/nonmatchings/game_53BB8", gTrafficAheadNear);
 
@@ -3467,14 +3467,28 @@ void createTrackBomb(s16 x, s16 z, u8 *src, s16 d) {
     }
 }
 
-INCLUDE_DATA("asm/dh3/nonmatchings/game_53BB8", gDirAngles);
+s16 gDirAngles[] = {
+    0, 3072, 1024, 3072, 1024, 0, 2048, 2048, 0, 3072, 0, 1024, 2048, 0, 0, 0,
+    0, 0, 0, 0,
+};
 
-INCLUDE_DATA("asm/dh3/nonmatchings/game_53BB8", gSpawnEnabled);
+s16 gSpawnEnabled[] = {
+    0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 2, 0,
+    0, 0, 0, 0,
+};
 
 INCLUDE_DATA("asm/dh3/nonmatchings/game_53BB8", gSpawnOffsetsX);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/game_53BB8", gSpawnOffsetsZ);
+s16 gSpawnOffsetsZ[] = {
+    0, 1, 1, 0, -100, -1, 0, 0, 144, 0, 0, 0, -106, -1, 0, 0,
+    -318, -1, 0, 0, 101, 0, 0, 0, -318, -1, 0, 0, 100, 0, 0, 0,
+    144, 0, 0, 0,
+};
 
-INCLUDE_DATA("asm/dh3/nonmatchings/game_53BB8", gFlareSpread);
+s16 gFlareSpread[] = {0, 122, 266, 450, 520, 600};
 
-INCLUDE_DATA("asm/dh3/nonmatchings/game_53BB8", gFlareTexs);
+s16 gFlareTexs[] = {
+    595, 597, 598, 595, 597, 598, 7, 6, 5, 4, 3, 2, 1, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+};
+

@@ -12,7 +12,9 @@ s16 randRange(s32);
 extern s16 drawText(s32 x, s32 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
 void *getPackEntry(void *data, s16 i);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/ui/text", gTitleClutRows);
+u16 gTitleClutRows[] = {
+    0, 0, 1, 0, 2, 2, 3, 4, 5, 6, 7, 8, 8, 8, 9, 3,
+};
 
 INCLUDE_DATA("asm/dh3/nonmatchings/ui/text", gMaskUp);
 
@@ -30,11 +32,15 @@ INCLUDE_DATA("asm/dh3/nonmatchings/ui/text", gMaskSelect);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/ui/text", gMaskStartOrCross);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/ui/text", gFont);
+s32 gFont[3894] = {
+#include "dh3/assets/gFont.inc"
+};
 
 INCLUDE_DATA("asm/dh3/nonmatchings/ui/text", gAsinTable);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/ui/text", gLogoMesh);
+u8 gLogoMesh[9920] = {
+#include "dh3/assets/gLogoMesh.inc"
+};
 
 extern SVECTOR gLogoCameraPos;
 
@@ -84,7 +90,6 @@ typedef struct {
 } TitleTexture;
 
 extern TitleTexture gTitleTextures[8];
-extern u16 gTitleClutRows[];
 
 typedef struct {
     s16 unk0;
@@ -222,7 +227,7 @@ void logoInitTask(void) {
     gCurTask->func = logoTask;
 }
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/ui/text", gZeroVec);
+SVECTOR gZeroVec = {0, 0, 0};
 
 INCLUDE_SDATA("asm/dh3/nonmatchings/ui/text", gTextOt);
 
@@ -325,7 +330,6 @@ s16 initLetterMesh(LogoMesh *m, s32 center) {
     return width;
 }
 
-extern s32 gFont[];
 extern s8 gLetterWidths[];
 
 void initFont(void) {
@@ -519,7 +523,7 @@ s16 drawText(x, y, text, sx, sy, top, bottom)
 
 INCLUDE_SDATA("asm/dh3/nonmatchings/ui/text", gTextScaleX);
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/ui/text", gTextRot);
+SVECTOR gTextRot = {0, 2048, 0};
 
 void drawTextSemi(s16 x, s16 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6) {
     gTextSemi = -1;

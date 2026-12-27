@@ -1294,7 +1294,7 @@ void createExplosiveShot(SVECTOR *pos, SVECTOR *rot, struct Task *owner, s32 a3,
     d->unk1DE = 1;
 }
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/game_5E250", gShotgunOffset);
+SVECTOR gShotgunOffset = {0, 0, 256};
 
 void blastCloudTask(void) {
     BlastCloud *d = (BlastCloud *)gCurTask->vals;
@@ -1454,8 +1454,6 @@ void shotgunBlastTask(void) {
     }
 }
 
-extern SVECTOR gShotgunOffset;
-
 void shotgunBlastTask(void);
 
 void createShotgunBlast(Point3 *pos) {
@@ -1508,13 +1506,21 @@ s32 isFirePressed(void) {
     return 0;
 }
 
-INCLUDE_DATA("asm/dh2/nonmatchings/game_5E250", gCardClut);
+u8 gCardClut[32] = {
+#include "dh2/assets/gCardClut.inc"
+};
 
-INCLUDE_DATA("asm/dh2/nonmatchings/game_5E250", gCardIcon2);
+u8 gCardIcon2[128] = {
+#include "dh2/assets/gCardIcon2.inc"
+};
 
-INCLUDE_DATA("asm/dh2/nonmatchings/game_5E250", gCardIcon3);
+u8 gCardIcon3[128] = {
+#include "dh2/assets/gCardIcon3.inc"
+};
 
-INCLUDE_DATA("asm/dh2/nonmatchings/game_5E250", gCardIcon1);
+u8 gCardIcon1[128] = {
+#include "dh2/assets/gCardIcon1.inc"
+};
 
 INCLUDE_DATA("asm/dh2/nonmatchings/game_5E250", gCardPorts);
 

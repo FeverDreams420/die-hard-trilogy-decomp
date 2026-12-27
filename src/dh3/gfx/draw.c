@@ -3324,10 +3324,10 @@ typedef struct {
     u32 code[2];
 } SplitFace;
 
-extern RECT gFullTexWindow;
 extern RECT gTileTexWindow;
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/gfx/draw", gFullTexWindow);
+RECT gFullTexWindow = {0, 0, 255, 255};
+
 INCLUDE_SDATA("asm/dh3/nonmatchings/gfx/draw", gTileTexWindow);
 
 void drawSplitQuadSemiFront(MapFaceUv *f) {
@@ -3453,9 +3453,9 @@ void drawSplitQuadSemiFront(MapFaceUv *f) {
     gNextPrim = f4;
 }
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/gfx/draw", gTileQuadTex);
+s16 gTileQuadTex[4] = {584, 585, 586, 587};
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/gfx/draw", gTileQuadX);
+u16 gTileQuadX[4] = {0, 1, 0, 1};
 
 INCLUDE_SDATA("asm/dh3/nonmatchings/gfx/draw", gTileQuadY);
 
@@ -3619,8 +3619,6 @@ void drawUprightModelQuad(UprightQuad *f) {
     }
 }
 
-extern s16 gTileQuadTex[];
-extern u16 gTileQuadX[];
 extern u16 gTileQuadY[];
 
 void drawFourTilesSemi(s32 size, s32 x, s32 y, s32 col) {
@@ -3665,8 +3663,6 @@ void drawFourTilesSemi(s32 size, s32 x, s32 y, s32 col) {
     gNextPrim = prim;
 }
 
-extern s16 gTileQuadTex[];
-extern u16 gTileQuadX[];
 extern u16 gTileQuadY[];
 
 void drawFourTiles(size, x, y)

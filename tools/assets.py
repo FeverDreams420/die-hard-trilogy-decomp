@@ -21,7 +21,7 @@ code = re.search(rf"name: {exe}\s*\n\s*type: code\s*\n\s*start: (0x[0-9A-Fa-f]+)
 base = int(code[2], 16) - int(code[1], 16)
 data = open(re.search(r"target_path:\s*(\S+)", cfg)[1], "rb").read()
 syms = dict(re.findall(r"^(\w+) = (0x[0-9A-Fa-f]+);", open(f"config/symbol_addrs.{exe}.txt").read(), re.M))
-FORMAT = {"u8": "B", "u16": "H", "s32": "i"}
+FORMAT = {"u8": "B", "u16": "H", "u32": "I", "s32": "i"}
 
 os.makedirs(f"asm/{exe}/assets", exist_ok=True)
 for line in open(listing):

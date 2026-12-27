@@ -353,7 +353,7 @@ void drawLockMarker(SVECTOR *pos, s16 a, s16 b, s16 c, s32 d) {
     }
 }
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/game_46C30", gLockGreen);
+u8 gLockGreen[4] = {0, 255, 0, 0};
 
 INCLUDE_SDATA("asm/dh2/nonmatchings/game_46C30", gLockGreenDark);
 
@@ -2328,7 +2328,7 @@ void playerTask(void) {
     p->unk32 = 0;
 }
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/game_46C30", gAimForward);
+SVECTOR gAimForward = {0, 0, 12288};
 
 INCLUDE_SDATA("asm/dh2/nonmatchings/game_46C30", gCrosshairPos);
 
@@ -2725,7 +2725,8 @@ void createBloodSpray(SVECTOR *pos, s32 arg1, s16 arg2) {
     } while (i--);
 }
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/game_46C30", gAttachedOffsetLevel0);
+SVECTOR gAttachedOffsetLevel0 = {0, 384, 624};
+
 INCLUDE_SDATA("asm/dh2/nonmatchings/game_46C30", gAttachedOffset);
 
 void bloodSprayTask(void) {
@@ -3165,7 +3166,6 @@ void playDeathSound(Actor *p) {
     }
 }
 
-extern SVECTOR gAttachedOffsetLevel0;
 extern SVECTOR gAttachedOffset;
 extern void *gAttachedMesh;
 
@@ -8275,13 +8275,28 @@ void createBigBlast(Point3 *pos) {
     playSoundStereo(0x3F);
 }
 
-INCLUDE_DATA("asm/dh2/nonmatchings/game_46C30", gHeartFrames);
+u16 gHeartFrames[] = {2, 2, 2, 2, 2, 2, 2, 2};
 
 INCLUDE_DATA("asm/dh2/nonmatchings/game_46C30", gLevelHasMotes);
 
-INCLUDE_DATA("asm/dh2/nonmatchings/game_46C30", gNeighbourCells);
+DVECTOR gNeighbourCells[] = {
+    {-1, -1},
+    {0, -1},
+    {1, -1},
+    {-1, 0},
+    {1, 0},
+    {-1, 1},
+    {0, 1},
+    {1, 1},
+    {0, 0},
+};
 
-INCLUDE_DATA("asm/dh2/nonmatchings/game_46C30", gShardVerts);
+u8 gShardVerts[4][4] = {
+    {0, 1, 4, 3},
+    {1, 2, 5, 4},
+    {3, 4, 7, 6},
+    {4, 5, 8, 7},
+};
 
 INCLUDE_DATA("asm/dh2/nonmatchings/game_46C30", gWeaponTexts);
 

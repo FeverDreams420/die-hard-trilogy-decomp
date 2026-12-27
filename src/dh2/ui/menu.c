@@ -1494,4 +1494,14 @@ INCLUDE_DATA("asm/dh2/nonmatchings/ui/menu", gTitleContinueMenu);
 
 INCLUDE_DATA("asm/dh2/nonmatchings/ui/menu", gLevelTitles);
 
-INCLUDE_DATA("asm/dh2/nonmatchings/ui/menu", gCityLightColors);
+CityLightColor gCityLightColors[] = {
+    {255, 255, 255},
+    {255, 0, 0},
+    {0, 0, 255},
+    {0, 255, 0},
+    {128, 128, 0},
+    {0, 128, 128},
+    {64, 0, 0},
+    {0, 64, 0},
+};
+

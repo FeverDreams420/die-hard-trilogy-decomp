@@ -763,4 +763,14 @@ void playMenuSelectSound(void) {
     playSound(&gSoundReq, 0);
 }
 
-INCLUDE_DATA("asm/dh2/nonmatchings/engine/sound", gLevelSpeech);
+s16 gLevelSpeech[][10] = {
+    {1, 2, 6, 10, 11, 12, 17, -1},
+    {1, 2, 6, 14, 15, -1},
+    {1, 2, 6, 7, 8, 13, 18, -1},
+    {1, 2, 6, 7, 8, 12, 13, 14, -1},
+    {1, 2, 6, 7, 8, 9, 11, -1},
+    {1, 2, 6, 7, 10, 15, 16, 18, -1},
+    {1, 2, 6, 7, 8, 9, 10, 15, -1},
+    {1, 2, 6, 7, 11, 15, 16, 17, 18, -1},
+};
+

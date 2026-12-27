@@ -249,9 +249,9 @@ s32 scaleEnginePitch(s16 a) {
     return (s16)v;
 }
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/sound", gEnginePitchScales);
+s16 gEnginePitchScales[4] = {13312, 12288, 19968, 6912};
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/sound", gEnginePitchBases);
+s16 gEnginePitchBases[4] = {2304, 2304, 2304, 2304};
 
 extern s16 gGearSoundVolume;
 extern u16 gGearSounds[];
@@ -368,13 +368,13 @@ s16 voice;
     SpuSetVoiceAttr(&gVoiceAttr);
 }
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/sound", gEngineStartRevs);
+s16 gEngineStartRevs[4] = {450, 550, 700, 850};
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/sound", gEngineRevs);
+s16 gEngineRevs[4] = {1200, 1200, 1200, 1200};
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/sound", gEngineVolumes);
+s16 gEngineVolumes[4] = {2048, 2028, 3048, 3048};
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/sound", gEngineSideVolumes);
+s16 gEngineSideVolumes[4] = {3048, 3000, 3448, 4048};
 
 extern s16 gEngineVolume;
 
@@ -429,8 +429,6 @@ void voiceFadeOut(s16 voice) {
 }
 
 extern s16 gCarEngineKinds[];
-extern s16 gEngineVolumes[];
-extern s16 gEngineSideVolumes[];
 extern s16 gEngineSounds[];
 extern s16 gEngineLeftSounds[];
 extern s16 gEngineRightSounds[];
@@ -1073,6 +1071,11 @@ void playMenuSelectSound(void) {
     playSound(&gSoundReq, 0);
 }
 
-INCLUDE_DATA("asm/dh3/nonmatchings/engine/sound", gGearTimes);
+s16 gGearTimes[][4] = {
+    {30, 30, 30, 20},
+    {30, 30, 30, 20},
+    {20, 20, 20, 30},
+    {60, 60, 60, 60},
+};
 
 INCLUDE_DATA("asm/dh3/nonmatchings/engine/sound", gEngineRevSpeeds);

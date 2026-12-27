@@ -17,7 +17,7 @@ extern void setAnimLook(void *anim, s16 idx);
 
 INCLUDE_RODATA("asm/dh3/nonmatchings/gfx/anim", D_80086D00);
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/gfx/anim", gHeadFrames);
+u8 gHeadFrames[8] = {0, 1, 2, 3, 4, 3, 2, 1};
 
 INCLUDE_SDATA("asm/dh3/nonmatchings/gfx/anim", gHeadMirror);
 
@@ -477,7 +477,6 @@ typedef struct {
 extern SVECTOR gZeroVec;
 extern SVECTOR gBodyCentre;
 extern u32 *gBodyOt;
-extern u8 gHeadFrames[];
 extern u8 gHeadMirror[];
 extern SVECTOR gModelRot;
 extern s16 gDrawOtz;

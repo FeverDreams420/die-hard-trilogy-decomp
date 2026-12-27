@@ -182,7 +182,9 @@ Each file has its own `c`, `.rodata`, `.data` and `.sdata` subsegments in `confi
 | File | Code | Strings | Tables | Small data |
 | --- | --- | --- | --- | --- |
 | `src/dh2/map.c` (*provisional*) | 0x8001E470 | 0x80087F7C | 0x80089568 | 0x800B61E4 |
-| `src/dh2/dh2.c` | 0x800234D8 | 0x800880E0 | 0x80089804 | 0x800B621C |
+| `src/dh2/strings.c` (*provisional*) | none | none | 0x800935D8 | 0x800B621C |
+| `src/dh2/dh2.c` | 0x800234D8 | 0x800880E0 | none | 0x800B637C |
+| `src/dh2/tables.c` (*provisional*) | none | none | 0x80093A30 | 0x800B6384 |
 | `src/dh2/gfx/transform.c` | 0x800247D0 | 0x800880F4 | none | none |
 | `src/dh2/gfx/matrix.c` | 0x80026E04 | none | none | none |
 | `src/dh2/gfx/draw.c` | 0x80027F18 | none | none | none |
@@ -213,6 +215,8 @@ Each file has its own `c`, `.rodata`, `.data` and `.sdata` subsegments in `confi
 | `src/dh2/movie.c` | 0x80077D1C | none | 0x800A1DEC | 0x800B67E8 |
 | `src/dh2/engine/exe_load.c` | 0x80078988 | 0x80088AC8 | 0x800A1F0C | 0x800B67F0 |
 | `src/dh3/dh3.c` | 0x8001E470 | 0x80086BD4 | 0x80087A40 | 0x800B54E4 |
+| `src/dh3/strings.c` (*provisional*) | none | none | 0x80091800 | 0x800B5590 |
+| `src/dh3/tables.c` (*provisional*) | none | none | 0x80091BA8 | 0x800B5694 |
 | `src/dh3/gfx/transform.c` | 0x80027A18 | none | none | none |
 | `src/dh3/game_29F84.c` | 0x80029F84 | 0x80086C58 | none | 0x800B5780 |
 | `src/dh3/gfx/matrix.c` | 0x8002C658 | none | none | none |
@@ -247,7 +251,9 @@ Each file has its own `c`, `.rodata`, `.data` and `.sdata` subsegments in `confi
 | `src/dh3/movie.c` | 0x80077164 | none | 0x8009DC7C | 0x800B5A8C |
 | `src/dh3/engine/exe_load.c` | 0x80077DD0 | 0x8008703C | 0x8009DD9C | 0x800B5A94 |
 
-- **Tables** before 0x80096F48 (DH2) and 0x8009386C (DH3) are mixed, so `dh2.c` and `dh3.c` keep all of them, including some that only a later file uses.
+- **Shared strings and tables** are in `strings.c` and `tables.c`, two files with no code. They can't be in `dh2.c` or `dh3.c`: `initPrimBuffers`, `vblankHandler`, DH3's `gameTask` and others there reach `gFogR`, `gFrameStep`, `gLoadingScreen` and `gScreenShake` with a `lui` pair, and defining those in the same file turns them into `$gp` accesses. In DH2 the small data shows two blocks, with `quitTask`'s constant (0x800B637C) between them: strings from 0x800B621C, settings and colours from 0x800B6384. In DH3 the same two follow each other. **Guess:** the cuts in `.data` (0x800935D8 and 0x80093A30 in DH2, 0x80091800 and 0x80091BA8 in DH3) are where the text starts and ends, and the view tables before them belong to `map.c` and `dh3.c`, which use them.
+- **`gTextOt` and `gTextLeftAlign`** (DH2 0x800B67A4 on) are in `ui/text.c`'s small data, but `drawText` reaches them with a `lui` pair, so another file defined them.
+- **The end of `.sdata`** in `engine/exe_load.c` is probably not initialised data: from about 0x800B69D8 (DH2) it is all zeros, mostly at 8-byte steps, which looks like the start of `.sbss` filling the EXE up to its 2048-byte sector. It stays in `INCLUDE_SDATA` lines.
 - **Small data** used by several files, and the zero-filled variables at its end, can't be placed by the order alone. The zero-filled ones that a file reaches through `$gp` are `static` in that file (`gCdPos` in DH2's `engine/cd_audio.c`), and their bytes come from the last file with small data.
 - **The map file's small data** ends before `D_800B621C`, the first item whose users all lie after 0x8002318C. A short string written by 0x80023920 (`D_800B637C`) is in `dh2.c`'s small data, which agrees.
 - **DH2 and DH3 declarations**: a file with functions that other files call has a header in `include/<exe>/`, in the same folder as in `src/<exe>/`. Variables that several files use are in `game.h`, with what `dh2.c` or `dh3.c` shares, and shared types are in `game_types.h`. A function that a file calls before declaring it was called without a prototype in the original, so it stays declared in that file.

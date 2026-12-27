@@ -314,7 +314,7 @@ void drawHeldLetter(pos, arg1, arg2, arg3, arg4)
 
 INCLUDE_RODATA("asm/dh3/nonmatchings/ui/high_score", D_80086EEC);
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/ui/high_score", gLetterBlueA);
+u8 gLetterBlueA[4] = {0, 120, 255, 0};
 
 INCLUDE_SDATA("asm/dh3/nonmatchings/ui/high_score", gLetterBlueB);
 
@@ -1267,4 +1267,5 @@ void highScoreInitTask(void) {
     highScoreTask();
 }
 
-INCLUDE_DATA("asm/dh3/nonmatchings/ui/high_score", gHeldLetterScale);
+VECTOR gHeldLetterScale = {3072, 3072, 3072};
+

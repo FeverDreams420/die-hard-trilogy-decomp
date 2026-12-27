@@ -1,0 +1,11 @@
+gSaveIcon0 u8 128
+gSaveIcon1 u8 128
+gSaveIcon2 u8 128
+gSaveClut u8 32
+gBootTexture u32 1048
+gCardClut u8 32
+gCardIcon2 u8 128
+gCardIcon3 u8 128
+gCardIcon1 u8 128
+gFont s32 3894
+gLogoMesh u8 9920

@@ -140,6 +140,15 @@ void skyTask(void) {
     }
 }
 
-INCLUDE_DATA("asm/dh2/nonmatchings/gfx/backdrop", gBackdropVerts);
+SVECTOR gBackdropVerts[4] = {
+    {-8000, 600, 8000},
+    {8000, 600, 8000},
+    {8000, -2000, 8000},
+    {-8000, -2000, 8000},
+};
 
-INCLUDE_DATA("asm/dh2/nonmatchings/gfx/backdrop", gSkyQuad);
+SVECTOR gSkyQuad[2] = {
+    {-8000, -1000, 8000},
+    {8000, -1000, 8000},
+};
+

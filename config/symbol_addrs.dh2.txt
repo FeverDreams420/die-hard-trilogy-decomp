@@ -2568,3 +2568,7 @@ gSpuReverbDepthRight = 0x800A220E;
 gStreamHeader = 0x800B78BC;
 gStreamData = 0x801F963C;
 gStreamMemSector = 0x801F6CAC;
+gTextLanguage = 0x80093A30;
+gUnusedInit63BC = 0x800B63BC;
+gUnusedInit63CE = 0x800B63CE;
+gUnusedColor63FC = 0x800B63FC;

@@ -286,11 +286,11 @@ void drawHeldLetter(pos, arg1, arg2, arg3, arg4)
     }
 }
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/ui/high_score", gLetterOrangeA);
+u8 gLetterOrangeA[4] = {255, 120, 0, 0};
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/ui/high_score", gLetterOrangeB);
+u8 gLetterOrangeB[4] = {255, 255, 255, 0};
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/ui/high_score", gLetterBlueA);
+u8 gLetterBlueA[4] = {0, 120, 255, 0};
 
 INCLUDE_SDATA("asm/dh2/nonmatchings/ui/high_score", gLetterBlueB);
 
@@ -1253,6 +1253,11 @@ void highScoreInitTask(void) {
     highScoreTask();
 }
 
-INCLUDE_DATA("asm/dh2/nonmatchings/ui/high_score", gLevelEndSpeech);
+s16 gLevelEndSpeech[] = {17, 6, 13, 7, 11, 15, 15, 16};
 
-INCLUDE_DATA("asm/dh2/nonmatchings/ui/high_score", gLetterVerts);
+SVECTOR gLetterVerts[] = {
+    {0, 0, 0},
+    {64, 0, 0},
+    {64, 64, 0},
+};
+

@@ -6,7 +6,15 @@
 #include "task.h"
 #include "dh3/engine/exe_load.h"
 
-INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", gButtonMaps);
+u16 gButtonMaps[] = {
+    1, 2, 4, 8, 16, 32, 64, 128, 256, 0, 0, 2048, 4096, 8192, 16384, 32768,
+    3, 3, 12, 12, 128, 32, 3, 64, 256, 0, 0, 2048, 4096, 8192, 16384, 32768,
+    3, 3, 12, 12, 128, 32, 3, 64, 256, 0, 0, 2048, 16384, 8192, 4096, 32768,
+    1, 2, 4, 8, 16, 32, 64, 128, 256, 0, 0, 2048, 4096, 8192, 16384, 32768,
+    1, 2, 16, 16, 32, 128, 64, 12, 256, 0, 0, 2048, 4096, 8192, 16384, 32768,
+    128, 64, 8, 8, 16, 2, 32, 1, 256, 0, 0, 2048, 4096, 8192, 16384, 32768,
+    0, 64, 16384, 0, 64, 0, 16448, 0, 16448, 64, 16384, 64,
+};
 
 INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_8009DE74);
 
@@ -375,8 +383,6 @@ INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_800A4CD8);
 INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_800B4CD8);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", gPrintSpecInit);
-
-extern u16 gButtonMaps[];
 
 u16 remapButtons(u16 bits, s16 idx) {
     u16 *tbl = &gButtonMaps[idx * 16];

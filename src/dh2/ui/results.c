@@ -1025,6 +1025,7 @@ void createSmokePuff(SVECTOR *pos) {
     }
 }
 
-INCLUDE_DATA("asm/dh2/nonmatchings/ui/results", gLevelEnemyCounts);
+s32 gLevelEnemyCounts[] = {117, 144, 103, 125, 117, 192, 175, 100};
 
-INCLUDE_DATA("asm/dh2/nonmatchings/ui/results", gLevelInnocentCounts);
+s32 gLevelInnocentCounts[] = {45, 33, 8, 22, 11, 22, 0, 0};
+

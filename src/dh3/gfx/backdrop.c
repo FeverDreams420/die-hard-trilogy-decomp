@@ -67,4 +67,10 @@ void drawBackdrop(void) {
     gNextPrim = p;
 }
 
-INCLUDE_DATA("asm/dh3/nonmatchings/gfx/backdrop", gBackdropVerts);
+SVECTOR gBackdropVerts[] = {
+    {-8000, 0, 8000},
+    {8000, 0, 8000},
+    {8000, -2000, 8000},
+    {-8000, -2000, 8000},
+};
+

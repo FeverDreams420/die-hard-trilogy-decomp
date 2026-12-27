@@ -8,8 +8,6 @@
 #include "task.h"
 #include "dh3/engine/exe_load.h"
 
-INCLUDE_DATA("asm/dh3/nonmatchings/movie", gMovieInfo);
-
 typedef struct {
     RECT rect[2];
     s16 file;
@@ -18,6 +16,17 @@ typedef struct {
     u32 end;
     s16 mode;
 } MovieSource;
+
+MovieSource gMovieInfo[] = {
+    {{{0, 0, 320, 240}, {320, 0, 320, 240}}, 70, {0}, 0, 165, 0},
+    {{{0, 0, 320, 240}, {320, 0, 320, 240}}, 71, {0}, 0, 184, 0},
+    {{{0, 0, 320, 240}, {320, 0, 320, 240}}, 75, {0}, 0, 200, 0},
+    {{{0, 0, 320, 240}, {320, 0, 320, 240}}, 76, {0}, 0, 400, 0},
+    {{{0, 0, 320, 240}, {320, 0, 320, 240}}, 77, {0}, 0, 260, 0},
+    {{{0, 0, 320, 240}, {320, 0, 320, 240}}, 78, {0}, 0, 350, 0},
+    {{{0, 0, 320, 240}, {320, 0, 320, 240}}, 80, {0}, 0, 240, 0},
+    {{{0, 0, 320, 240}, {320, 0, 320, 240}}, 79, {0}, 0, 270, 0},
+};
 
 typedef struct {
     u32 *vlcbuf[2];
@@ -302,7 +311,6 @@ extern u32 *gMovieImageSum;
 extern s16 gUnusedMovie;
 extern s16 gMoviePlaying;
 extern s16 gMovieFramesLeft;
-extern MovieSource gMovieInfo[];
 extern u32 *sumWords(u32 *a, s32 b);
 extern struct Task *createTask(void (*fn)(), s16 flags, s16 size);
 extern s32 decodeMovieFrame(MovieState *dec);

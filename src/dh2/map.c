@@ -1904,5 +1904,52 @@ CreditLine gCreditsPage2[] = {
     { "ALL RIGHTS RESERVED", 0xFF, 0x40, 0x40, 0, 200, 0, 0, 0, 0x600, 0x400 },
     { "", 0xFF, 0xFF, 0xFF, 0, 255, 0, 0, 0, 0x640, 0x3E8 },
 };
-INCLUDE_DATA("asm/dh2/nonmatchings/map", gViewRingAngles);
-INCLUDE_DATA("asm/dh2/nonmatchings/map", gLevelRingCounts);
+u16 gViewRingAngles[] = {
+    1024, 1024, 880, 680, 640, 512, 512, 512, 512, 512, 512, 512, 512, 512, 512, 512,
+    512, 512, 500, 500, 500, 500, 400, 400, 400, 300, 300, 300, 300, 300, 300, 300,
+    300, 300, 300, 300, 300, 300, 300, 300,
+};
+
+s16 gLevelRingCounts[] = {24, 24, 16, 24, 28, 24, 24, 24};
+
+INCLUDE_DATA("asm/dh2/nonmatchings/map", gViewCells);
+
+INCLUDE_DATA("asm/dh2/nonmatchings/map", D_80089808);
+
+s16 gViewRowStart[][32] = {
+    {0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 6, 6, 6, 6, 7, 7, 7, 7},
+};
+
+INCLUDE_DATA("asm/dh2/nonmatchings/map", D_80092B14);
+
+INCLUDE_DATA("asm/dh2/nonmatchings/map", gDispEnvsUs);
+
+INCLUDE_DATA("asm/dh2/nonmatchings/map", D_800932DC);
+
+INCLUDE_DATA("asm/dh2/nonmatchings/map", gDispEnvsEu);
+
+INCLUDE_DATA("asm/dh2/nonmatchings/map", D_800933B8);
+
+INCLUDE_DATA("asm/dh2/nonmatchings/map", gDrawStepsNormal);
+
+INCLUDE_DATA("asm/dh2/nonmatchings/map", gDrawStepsResults);
+
+INCLUDE_DATA("asm/dh2/nonmatchings/map", gClearTile);
+
+INCLUDE_DATA("asm/dh2/nonmatchings/map", gViewScale);
+
+INCLUDE_DATA("asm/dh2/nonmatchings/map", D_80093520);
+
+INCLUDE_DATA("asm/dh2/nonmatchings/map", D_80093524);
+
+s16 gLevelIsDark[] = {
+    0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+};
+
+s16 gLevelTexColumns[] = {
+    3, 3, 2, 2, 3, 2, 2, 2, 2, 2, 2, 0,
+};
+
+s16 gDepthFades[] = {-900, -600, -300, 0, 1024, 1300, 1536, 2048};
+
+INCLUDE_DATA("asm/dh2/nonmatchings/map", gDepthFadesDark);

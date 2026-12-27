@@ -487,15 +487,25 @@ s32 loadSave(s32 unused, s32 slot) {
     return 0;
 }
 
-INCLUDE_DATA("asm/dh2/nonmatchings/engine/memcard", gSaveIcon0);
+McIcon gSaveIcon0 = {
+#include "dh2/assets/gSaveIcon0.inc"
+};
 
-INCLUDE_DATA("asm/dh2/nonmatchings/engine/memcard", gSaveIcon1);
+McIcon gSaveIcon1 = {
+#include "dh2/assets/gSaveIcon1.inc"
+};
 
-INCLUDE_DATA("asm/dh2/nonmatchings/engine/memcard", gSaveIcon2);
+McIcon gSaveIcon2 = {
+#include "dh2/assets/gSaveIcon2.inc"
+};
 
-INCLUDE_DATA("asm/dh2/nonmatchings/engine/memcard", gSaveClut);
+McClut gSaveClut = {
+#include "dh2/assets/gSaveClut.inc"
+};
 
-INCLUDE_DATA("asm/dh2/nonmatchings/engine/memcard", gCardTitle);
+McTitle gCardTitle = {
+    "\202c\202\211\202\205\201@\202g\202\201\202\222\202\204\201@\202s\202\222\202\211\202\214\202\217\202\207\202\231\201@\201@\201@\201@\201@\201@\201@\201@\201@\201@\201@\201@\201@\201@\201@",
+};
 
 INCLUDE_DATA("asm/dh2/nonmatchings/engine/memcard", gFormatMenu);
 

@@ -12,11 +12,11 @@
 
 s32 randRange(s32);
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/game_6B424", gTrailInnerRight);
+SVECTOR gTrailInnerRight = {100, 0, -300};
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/game_6B424", gTrailInnerLeft);
+SVECTOR gTrailInnerLeft = {-100, 0, -300};
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/game_6B424", gTrailOuterRight);
+SVECTOR gTrailOuterRight = {128, 0, -300};
 
 INCLUDE_SDATA("asm/dh3/nonmatchings/game_6B424", gTrailOuterLeft);
 
@@ -318,9 +318,6 @@ typedef struct {
 
 extern s16 gStageOver;
 extern s32 gOtz;
-extern SVECTOR gTrailInnerRight;
-extern SVECTOR gTrailInnerLeft;
-extern SVECTOR gTrailOuterRight;
 extern SVECTOR gTrailOuterLeft;
 
 void flameTrailTask(void) {
@@ -442,9 +439,6 @@ typedef struct {
 } SkidMarks;
 
 extern s32 gOtz;
-extern SVECTOR gTrailInnerRight;
-extern SVECTOR gTrailInnerLeft;
-extern SVECTOR gTrailOuterRight;
 extern SVECTOR gTrailOuterLeft;
 
 void skidMarksTask(void) {

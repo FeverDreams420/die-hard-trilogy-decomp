@@ -768,4 +768,10 @@ void createPost(s16 x, s16 z, PostSrc *src) {
     }
 }
 
-INCLUDE_DATA("asm/dh3/nonmatchings/game_5D3DC", gShardVerts);
+u8 gShardVerts[4][4] = {
+    {0, 1, 4, 3},
+    {1, 2, 5, 4},
+    {3, 4, 7, 6},
+    {4, 5, 8, 7},
+};
+
