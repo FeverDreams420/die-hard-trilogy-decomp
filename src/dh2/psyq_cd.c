@@ -564,8 +564,10 @@ void StCdInterrupt2(void) {
     StCdInterrupt();
 }
 
-extern int gStreamFromMemory, gStreamRgb24, gStreamChannel, gStreamNextChannel, gStreamFrame;
-extern void *gStreamReadyCallback, *gStreamEndCallback;
+extern int gStreamFromMemory, gStreamRgb24, gStreamChannel, gStreamNextChannel;
+extern u32 gStreamFrame;
+extern void *gStreamReadyCallback;
+extern void (*gStreamEndCallback)();
 extern s16 gStreamSector;
 
 void StSetStream(int mode, int start, int end, void (*func1)(), void (*func2)()) {
@@ -586,7 +588,201 @@ int CdGetToc(void *loc) {
 
 INCLUDE_ASM("asm/dh2/nonmatchings/psyq_cd", CdGetToc2);
 
-INCLUDE_ASM("asm/dh2/nonmatchings/psyq_cd", StCdInterrupt);
+extern int gStreamFramePending, gStreamRgb24, gStreamFromMemory, gStreamSkipped, gStreamNoLoc, gStreamChannel,
+    gStreamNextChannel, gStreamFrameIndex, gStreamWriteIndex, gStreamMemSector, gStreamIntrResult;
+extern s32 gStreamWaitStart;
+extern u32 gStreamStartFrame, gStreamEndFrame, gStreamRingSize, gStreamFrame;
+extern s16 gStreamSector;
+extern void (*gStreamEndCallback)();
+extern u32 *gStreamRing, *gStreamData;
+/* sector header: id, type, sector number, sector count, frame number; the position is at [14] */
+extern volatile u16 *gStreamHeader;
+extern volatile u8 *gStCdReg0, *gStCdReg2, *gStCdReg3;
+extern volatile u32 *gStCdDelayReg, *gStComDelayReg, *gStMdecOutDmaCtrl, *gStCdDmaCtrl;
+
+void StCdInterrupt(void) {
+    u32 mode;
+    volatile u16 unused, status, reason;
+    CdlLOC loc;
+    u8 result[8];
+    u32 i;
+    u32 *src, *dst;
+
+    if (gStreamFramePending == 1) {
+        return;
+    }
+    if (gStreamRgb24 && (*gStMdecOutDmaCtrl & 0x1000000)) {
+        gStreamSkipped = 1;
+        if (gStreamFromMemory) {
+            gStreamMemSector++;
+        }
+        gStreamIntrResult = 1;
+        return;
+    }
+    if (CdReady(1, result) == 5) {
+        return;
+    }
+    status = result[0];
+    reason = result[1];
+    if (status & 4) {
+        gStreamIntrResult = 3;
+        return;
+    }
+    gStreamHeader = (volatile u16 *)&gStreamRing[gStreamWriteIndex * 8];
+    if (*gStreamHeader) {
+        if (gStreamFromMemory) {
+            gStreamMemSector++;
+        }
+        gStreamIntrResult = 4;
+        return;
+    }
+    /* reset the data request, then ask for the sector */
+    *gStCdReg0 = 0;
+    *gStCdReg3 = 0;
+    *gStCdReg0 = 0;
+    *gStCdReg3 = 0x80;
+    *gStCdDelayReg = 0x20943;
+    *gStComDelayReg = 0x1323;
+    if (gStreamNoLoc == 0) {
+        for (i = 0; i < 4; i++) {
+            ((u8 *)&loc)[i] = *gStCdReg2;
+        }
+        for (i = 0; i < 8; i++) {
+            *gStCdReg2;
+        }
+    }
+    mode = 0x11000000;
+    if (gStreamFromMemory) {
+        mem2mem(gStreamHeader, gStreamFromMemory + (gStreamMemSector << 11), 8, 0);
+    } else {
+        dma_execute(3, gStreamHeader, 0, 8, mode, 0, 0);
+    }
+    while (*gStCdDmaCtrl & 0x1000000)
+        ;
+    *(CdlLOC *)&gStreamHeader[14] = loc;
+    *gStCdDelayReg = 0x20843;
+    *gStComDelayReg = 0x1325;
+    if (gStreamWaitStart == 1 && gStreamStartFrame) {
+        if (gStreamStartFrame != gStreamHeader[4]) {
+            *gStreamHeader = 0;
+            if (gStreamFromMemory) {
+                gStreamMemSector++;
+            }
+            return;
+        }
+        gStreamWaitStart = 0;
+    }
+    if (*gStreamHeader != 0x160 || ((gStreamHeader[1] >> 10) & 0x1F) != gStreamChannel) {
+        if (gStreamFromMemory) {
+            gStreamMemSector = 0;
+        } else {
+            // FAKE: unused read; the original reads the header here and drops the value
+            *gStreamHeader;
+        }
+        gStreamIntrResult = 5;
+        *gStreamHeader = 0;
+        return;
+    }
+    if (gStreamSector != gStreamHeader[2] || (gStreamFrame && gStreamFrame != gStreamHeader[4])) {
+        gStreamFrame = 0;
+        gStreamSector = 0;
+        init_ring_status(gStreamFrameIndex, gStreamWriteIndex - gStreamFrameIndex);
+        gStreamWriteIndex = gStreamFrameIndex;
+        *gStreamHeader = 0;
+        if (gStreamFromMemory) {
+            gStreamMemSector++;
+        }
+        gStreamIntrResult = 6;
+        return;
+    }
+    if (gStreamHeader[2] == 0) {
+        gStreamSector = 0;
+        gStreamFrame = gStreamHeader[4];
+        if (gStreamEndFrame && gStreamFrame >= gStreamEndFrame) {
+            gStreamFrame = 0;
+            gStreamSector = 0;
+            init_ring_status(gStreamFrameIndex, gStreamWriteIndex - gStreamFrameIndex);
+            gStreamWriteIndex = gStreamFrameIndex;
+            *gStreamHeader = 0;
+            gStreamWaitStart = 1;
+            if (gStreamEndCallback) {
+                gStreamEndCallback();
+            }
+            if (gStreamFromMemory) {
+                gStreamMemSector++;
+            }
+            gStreamIntrResult = 7;
+            return;
+        }
+        if (gStreamRingSize - gStreamWriteIndex - 1 < gStreamHeader[3]) {
+            if (gStreamEndFrame == 0) {
+                *gStreamHeader = 1;
+                gStreamWaitStart = 1;
+                if (gStreamEndCallback) {
+                    gStreamEndCallback();
+                }
+                if (gStreamFromMemory) {
+                    gStreamMemSector++;
+                }
+                gStreamIntrResult = 8;
+                return;
+            }
+            if (*(s16 *)gStreamRing) {
+                *gStreamHeader = 0;
+                if (gStreamFromMemory) {
+                    gStreamMemSector++;
+                }
+                gStreamIntrResult = 9;
+                return;
+            }
+            *gStreamHeader = 1;
+            gStreamWriteIndex = 0;
+            dst = gStreamRing;
+            src = (u32 *)gStreamHeader;
+            for (i = 0; i < 8; i++) {
+                *dst++ = *src++;
+            }
+            gStreamHeader = (volatile u16 *)gStreamRing;
+        }
+        gStreamFrameIndex = gStreamWriteIndex;
+    }
+    gStreamIntrResult = 10;
+    gStreamSector++;
+    gStreamData = &gStreamRing[gStreamRingSize * 8] + gStreamWriteIndex * 504;
+    mode = 0x11000000;
+    if (gStreamRgb24) {
+        *gStCdDelayReg = 0x20943;
+        *gStComDelayReg = 0x1323;
+    } else {
+        *gStCdDelayReg = 0x21020843;
+        mode = 0x11400100;
+    }
+    if (gStreamHeader[3] - 1 == gStreamHeader[2]) {
+        gStreamFramePending = 1;
+        if (gStreamFromMemory) {
+            mem2mem(gStreamData, gStreamFromMemory + (gStreamMemSector << 11) + 0x20, 0x1F8, 1);
+            gStreamMemSector++;
+        } else {
+            dma_execute(3, gStreamData, 0, 0x1F8, mode, 1, 0);
+        }
+        gStreamSector = 0;
+        gStreamFrame = 0;
+        gStreamChannel = gStreamNextChannel;
+    } else {
+        if (gStreamFromMemory) {
+            mem2mem(gStreamData, gStreamFromMemory + (gStreamMemSector << 11) + 0x20, 0x1F8, 0);
+            gStreamMemSector++;
+        } else {
+            dma_execute(3, gStreamData, 0, 0x1F8, mode, 0, 0);
+        }
+    }
+    *gStComDelayReg = 0x1325;
+    *gStreamHeader = 3;
+    gStreamWriteIndex++;
+    if (gStreamFromMemory && gStreamFramePending) {
+        data_ready_callback();
+    }
+}
 
 void mem2mem(u32 *dst, u32 *src, u32 n) {
     u32 i;
@@ -610,8 +806,8 @@ int init_ring_status(int start, u32 n) {
     }
 }
 
-extern s32 gStreamStartFrame;
-extern s32 gStreamEndFrame;
+extern u32 gStreamStartFrame;
+extern u32 gStreamEndFrame;
 extern s32 gStreamWaitStart;
 
 void setStreamRange(s32 arg0, s32 arg1, s32 arg2) {
@@ -631,7 +827,8 @@ void StSetRing(u32 *ring_addr, u32 ring_size) {
 
 extern int gStreamReadIndex, gStreamFrameIndex, gStreamWriteIndex, gStreamFramePending;
 extern u32 gStreamRingSize;
-extern int gStreamSkipped, gStreamFrame;
+extern int gStreamSkipped;
+extern u32 gStreamFrame;
 extern s16 gStreamSector;
 
 void StClearRing(void) {
@@ -648,7 +845,7 @@ void StClearRing(void) {
 extern u32 *gStreamRing;
 extern u32 gStreamRingSize;
 extern int gStreamReadIndex;
-extern s32 gStreamEndFrame;
+extern u32 gStreamEndFrame;
 
 int StGetNext(u32 **addr, u32 **header) {
     volatile u16 *p = (u16 *)&gStreamRing[gStreamReadIndex * 8];

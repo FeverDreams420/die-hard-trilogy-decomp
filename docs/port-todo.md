@@ -33,3 +33,4 @@ carries a `// FAKE:` comment in the source.
 | --- | --- | --- |
 | One-pass `while (1) { ... break; }` around the ten-row `goto` loop | DH1 `drawScores`; DH2 `drawScores`; DH3 `drawScores` | Drop the outer loop, or write the rows as `for (n = 0; n < 10; n++)`. It runs once and changes nothing; it only makes GCC 2.5.7 rank the registers as the original did. |
 | `if (variant != bits) type = 0;` after the handler call and `if (bits == 0) type = 0;` after the `if`/`else` | DH1 `loadObjectsTask` | Drop both. `type` is set again before it is next read; they only keep `variant` and `bits` in saved registers. |
+| `else { *gStreamHeader; }`, a read of the sector header whose value is dropped, when the sector is not a movie sector of the selected channel | DH1, DH2, DH3 `StCdInterrupt` | Drop the `else`. The original does the read and overwrites the result, and the header is ordinary RAM, so nothing depends on it. |

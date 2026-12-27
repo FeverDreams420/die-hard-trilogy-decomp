@@ -879,16 +879,16 @@ D_80090E78 = 0x80090E78; // force_not_migration:True
 D_80090E7C = 0x80090E7C; // force_not_migration:True
 D_80090E90 = 0x80090E90; // force_not_migration:True
 D_80090E9C = 0x80090E9C; // force_not_migration:True
-D_80090F00 = 0x80090F00; // force_not_migration:True
-D_80090F08 = 0x80090F08; // force_not_migration:True
-D_80090F0C = 0x80090F0C; // force_not_migration:True
-D_80090F10 = 0x80090F10; // force_not_migration:True
-D_80090F14 = 0x80090F14; // force_not_migration:True
+gStCdReg0 = 0x80090F00; // force_not_migration:True
+gStCdReg2 = 0x80090F08; // force_not_migration:True
+gStCdReg3 = 0x80090F0C; // force_not_migration:True
+gStCdDelayReg = 0x80090F10; // force_not_migration:True
+gStComDelayReg = 0x80090F14; // force_not_migration:True
 D_80090F18 = 0x80090F18; // force_not_migration:True
 D_80090F1C = 0x80090F1C; // force_not_migration:True
-D_80090F20 = 0x80090F20; // force_not_migration:True
-D_80090F30 = 0x80090F30; // force_not_migration:True
-D_80090F48 = 0x80090F48; // force_not_migration:True
+gStMdecOutDmaCtrl = 0x80090F20; // force_not_migration:True
+gStCdDmaCtrl = 0x80090F30; // force_not_migration:True
+gStreamIntrResult = 0x80090F48; // force_not_migration:True
 gSpuStartState = 0x80090F50; // force_not_migration:True
 gSpuTransferMode = 0x80090F54; // force_not_migration:True
 gSpuReverbOn = 0x80090F58; // force_not_migration:True
@@ -2136,3 +2136,8 @@ gCdBuffer = 0x800A5684;
 
 // Library state, named after the DH2 counterparts
 gSpuReverbDepthRight = 0x80090F6E;
+
+// Library state, named after the DH2 counterparts
+gStreamHeader = 0x800A5E8C;
+gStreamMemSector = 0x801F74D0;
+gStreamData = 0x801FB860;

@@ -180,25 +180,25 @@ INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", gCdDmaCount);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", gCdDmaCtrl);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_8009EBB4);
+INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", gStCdReg0);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_8009EBBC);
+INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", gStCdReg2);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_8009EBC0);
+INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", gStCdReg3);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_8009EBC4);
+INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", gStCdDelayReg);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_8009EBC8);
+INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", gStComDelayReg);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_8009EBCC);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_8009EBD0);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_8009EBD4);
+INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", gStMdecOutDmaCtrl);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_8009EBE4);
+INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", gStCdDmaCtrl);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_8009EBFC);
+INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", gStreamIntrResult);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", gIrqRegs);
 

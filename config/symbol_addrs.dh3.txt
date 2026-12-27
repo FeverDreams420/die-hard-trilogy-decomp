@@ -882,16 +882,16 @@ gCdDmaEnable = 0x8009EB94; // force_not_migration:True
 gCdDmaAddr = 0x8009EB98; // force_not_migration:True
 gCdDmaCount = 0x8009EB9C; // force_not_migration:True
 gCdDmaCtrl = 0x8009EBA0; // force_not_migration:True
-D_8009EBB4 = 0x8009EBB4; // force_not_migration:True
-D_8009EBBC = 0x8009EBBC; // force_not_migration:True
-D_8009EBC0 = 0x8009EBC0; // force_not_migration:True
-D_8009EBC4 = 0x8009EBC4; // force_not_migration:True
-D_8009EBC8 = 0x8009EBC8; // force_not_migration:True
+gStCdReg0 = 0x8009EBB4; // force_not_migration:True
+gStCdReg2 = 0x8009EBBC; // force_not_migration:True
+gStCdReg3 = 0x8009EBC0; // force_not_migration:True
+gStCdDelayReg = 0x8009EBC4; // force_not_migration:True
+gStComDelayReg = 0x8009EBC8; // force_not_migration:True
 D_8009EBCC = 0x8009EBCC; // force_not_migration:True
 D_8009EBD0 = 0x8009EBD0; // force_not_migration:True
-D_8009EBD4 = 0x8009EBD4; // force_not_migration:True
-D_8009EBE4 = 0x8009EBE4; // force_not_migration:True
-D_8009EBFC = 0x8009EBFC; // force_not_migration:True
+gStMdecOutDmaCtrl = 0x8009EBD4; // force_not_migration:True
+gStCdDmaCtrl = 0x8009EBE4; // force_not_migration:True
+gStreamIntrResult = 0x8009EBFC; // force_not_migration:True
 gIrqRegs = 0x8009EC74; // force_not_migration:True
 gRcntRegs = 0x8009EC78; // force_not_migration:True
 gRcntIrqMasks = 0x8009EC7C; // force_not_migration:True
@@ -2523,3 +2523,8 @@ gGpuQueue = 0x801F88B4;
 
 // Library state, named after the DH2 counterparts
 gSpuReverbDepthRight = 0x8009E09E;
+
+// Library state, named after the DH2 counterparts
+gStreamHeader = 0x800B6AE8;
+gStreamMemSector = 0x801F76E0;
+gStreamData = 0x801FA348;

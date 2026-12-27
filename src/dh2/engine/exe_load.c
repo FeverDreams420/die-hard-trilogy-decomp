@@ -181,25 +181,25 @@ INCLUDE_DATA("asm/dh2/nonmatchings/engine/exe_load", gCdDmaCount);
 
 INCLUDE_DATA("asm/dh2/nonmatchings/engine/exe_load", gCdDmaCtrl);
 
-INCLUDE_DATA("asm/dh2/nonmatchings/engine/exe_load", D_800A2D24);
+INCLUDE_DATA("asm/dh2/nonmatchings/engine/exe_load", gStCdReg0);
 
-INCLUDE_DATA("asm/dh2/nonmatchings/engine/exe_load", D_800A2D2C);
+INCLUDE_DATA("asm/dh2/nonmatchings/engine/exe_load", gStCdReg2);
 
-INCLUDE_DATA("asm/dh2/nonmatchings/engine/exe_load", D_800A2D30);
+INCLUDE_DATA("asm/dh2/nonmatchings/engine/exe_load", gStCdReg3);
 
-INCLUDE_DATA("asm/dh2/nonmatchings/engine/exe_load", D_800A2D34);
+INCLUDE_DATA("asm/dh2/nonmatchings/engine/exe_load", gStCdDelayReg);
 
-INCLUDE_DATA("asm/dh2/nonmatchings/engine/exe_load", D_800A2D38);
+INCLUDE_DATA("asm/dh2/nonmatchings/engine/exe_load", gStComDelayReg);
 
 INCLUDE_DATA("asm/dh2/nonmatchings/engine/exe_load", D_800A2D3C);
 
 INCLUDE_DATA("asm/dh2/nonmatchings/engine/exe_load", D_800A2D40);
 
-INCLUDE_DATA("asm/dh2/nonmatchings/engine/exe_load", D_800A2D44);
+INCLUDE_DATA("asm/dh2/nonmatchings/engine/exe_load", gStMdecOutDmaCtrl);
 
-INCLUDE_DATA("asm/dh2/nonmatchings/engine/exe_load", D_800A2D54);
+INCLUDE_DATA("asm/dh2/nonmatchings/engine/exe_load", gStCdDmaCtrl);
 
-INCLUDE_DATA("asm/dh2/nonmatchings/engine/exe_load", D_800A2D6C);
+INCLUDE_DATA("asm/dh2/nonmatchings/engine/exe_load", gStreamIntrResult);
 
 INCLUDE_DATA("asm/dh2/nonmatchings/engine/exe_load", gIrqRegs);
 

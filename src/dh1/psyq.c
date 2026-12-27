@@ -1379,25 +1379,25 @@ INCLUDE_DATA("asm/dh1/nonmatchings/psyq", D_80090E90);
 
 INCLUDE_DATA("asm/dh1/nonmatchings/psyq", D_80090E9C);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/psyq", D_80090F00);
+INCLUDE_DATA("asm/dh1/nonmatchings/psyq", gStCdReg0);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/psyq", D_80090F08);
+INCLUDE_DATA("asm/dh1/nonmatchings/psyq", gStCdReg2);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/psyq", D_80090F0C);
+INCLUDE_DATA("asm/dh1/nonmatchings/psyq", gStCdReg3);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/psyq", D_80090F10);
+INCLUDE_DATA("asm/dh1/nonmatchings/psyq", gStCdDelayReg);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/psyq", D_80090F14);
+INCLUDE_DATA("asm/dh1/nonmatchings/psyq", gStComDelayReg);
 
 INCLUDE_DATA("asm/dh1/nonmatchings/psyq", D_80090F18);
 
 INCLUDE_DATA("asm/dh1/nonmatchings/psyq", D_80090F1C);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/psyq", D_80090F20);
+INCLUDE_DATA("asm/dh1/nonmatchings/psyq", gStMdecOutDmaCtrl);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/psyq", D_80090F30);
+INCLUDE_DATA("asm/dh1/nonmatchings/psyq", gStCdDmaCtrl);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/psyq", D_80090F48);
+INCLUDE_DATA("asm/dh1/nonmatchings/psyq", gStreamIntrResult);
 
 INCLUDE_DATA("asm/dh1/nonmatchings/psyq", gSpuStartState);
 
