@@ -138,10 +138,10 @@ void resetMenu(MenuState *p) {
     p->openAngle = 0;
 }
 
-extern u8 gPauseMenu[];
+extern MenuPage gPauseMenu;
 
 void openPauseMenu(MenuState *obj) {
-    obj->page = gPauseMenu;
+    obj->page = &gPauseMenu;
     resetMenu(obj);
 }
 
@@ -149,24 +149,16 @@ void closeMenu(MenuState *obj) {
     obj->open = 0;
 }
 
-extern u8 *gMenuPages[];
-typedef struct {
-    u8 pad0[0x20];
-    struct {
-        s32 value;
-        u8 pad4[0x10];
-    } items[5];
-} MenuPage;
-
+extern MenuPage *gMenuPages[];
 extern MenuPage gOptionsMenu;
 extern MenuPage gPedalMenu;
 
 void openMenuPage(MenuState *obj, s16 i) {
-    u8 *p = gMenuPages[i];
+    MenuPage *p = gMenuPages[i];
 
     obj->page = p;
-    if (p == (u8 *)&gOptionsMenu && gPadTypes[0] == 3) {
-        obj->page = (u8 *)&gPedalMenu;
+    if (p == &gOptionsMenu && gPadTypes[0] == 3) {
+        obj->page = &gPedalMenu;
     }
     resetMenu(obj);
 }
@@ -375,25 +367,6 @@ void updateSlider(SoundMenu *s) {
     }
 }
 
-typedef struct {
-    char *text;
-    s32 kind;
-    s32 unk8;
-    s32 unkC;
-    s32 value;
-} MenuDrawItem;
-
-typedef struct {
-    s16 x;
-    s16 y;
-    s16 scale;
-    s16 step;
-    char *title;
-    s16 clut;
-    s16 padE;
-    MenuDrawItem item[1];
-} MenuDrawPage;
-
 extern u8 gMenuColorTop[];
 extern u8 gMenuColorOff[];
 extern u8 gMenuColorBottom[];
@@ -403,7 +376,7 @@ extern s16 gTextLeftAlign;
 extern u8 *skipToDigit(u8 *s);
 
 s16 drawMenu(MenuState *m, s16 shadow) {
-    MenuDrawPage *d = (MenuDrawPage *)m->page;
+    MenuPage *d = m->page;
     CVECTOR a;
     CVECTOR b;
     s16 i = 0;
@@ -426,7 +399,7 @@ s16 drawMenu(MenuState *m, s16 shadow) {
     }
     y += 44;
     sin = tab;
-    while (d->item[i].text != NULL) {
+    while (d->items[i].text != NULL) {
         switch (m->itemColor[i]) {
         case 0:
             top = bottom = gMenuColorOff;
@@ -449,49 +422,49 @@ s16 drawMenu(MenuState *m, s16 shadow) {
         } else {
             m->flash[i] = 0;
         }
-        if (d->item[i].kind == -2) {
-            h = d->step;
+        if (d->items[i].button == -2) {
+            h = d->scaleY;
             gTextLeftAlign = -1;
-            drawText(x, y, getText(d->item[i].text), 0x600, h, (u8 *)&a, (u8 *)&b);
+            drawText(x, y, getText(d->items[i].text), 0x600, h, (u8 *)&a, (u8 *)&b);
             if (shadow) {
                 gTextOt = 2;
                 gTextLeftAlign = -1;
-                drawTextSemi(x + 6, y + 3, getText(d->item[i].text), 0x600, h, gColorBlack, gColorBlack);
+                drawTextSemi(x + 6, y + 3, getText(d->items[i].text), 0x600, h, gColorBlack, gColorBlack);
             }
             drawPedalSlider(m->selected, y);
-        } else if (d->item[i].kind == -1) {
-            scale = sin[m->openAngle] * d->scale >> 12;
-            h = d->step;
-            *skipToDigit(getText(d->item[i].text)) = gSaveData->currentPlayer + 0x31;
-            drawText(x, y, getText(d->item[i].text), scale, h, (u8 *)&a, (u8 *)&b);
+        } else if (d->items[i].button == -1) {
+            scale = sin[m->openAngle] * d->scaleX >> 12;
+            h = d->scaleY;
+            *skipToDigit(getText(d->items[i].text)) = gSaveData->currentPlayer + 0x31;
+            drawText(x, y, getText(d->items[i].text), scale, h, (u8 *)&a, (u8 *)&b);
             if (shadow) {
                 gTextOt = 2;
-                drawTextSemi(x + 6, y + 3, getText(d->item[i].text), scale, h, gColorBlack, gColorBlack);
+                drawTextSemi(x + 6, y + 3, getText(d->items[i].text), scale, h, gColorBlack, gColorBlack);
             }
-        } else if (d->item[i].kind == 0) {
-            scale = sin[m->openAngle] * d->scale >> 12;
-            h = d->step;
+        } else if (d->items[i].button == 0) {
+            scale = sin[m->openAngle] * d->scaleX >> 12;
+            h = d->scaleY;
             gTextLeftAlign = -1;
-            drawText(x, y, getText(d->item[i].text), scale, h, (u8 *)&a, (u8 *)&b);
+            drawText(x, y, getText(d->items[i].text), scale, h, (u8 *)&a, (u8 *)&b);
             if (shadow) {
                 gTextOt = 2;
                 gTextLeftAlign = -1;
-                drawTextSemi(x + 6, y + 3, getText(d->item[i].text), scale, h, gColorBlack, gColorBlack);
+                drawTextSemi(x + 6, y + 3, getText(d->items[i].text), scale, h, gColorBlack, gColorBlack);
             }
-            drawSlider(d->item[i].value, y);
+            drawSlider(d->items[i].value, y);
         } else {
-            scale = sin[m->openAngle] * d->scale >> 12;
-            h = d->step;
-            gTextLeftAlign = d->clut;
-            drawText(x, y, getText(d->item[i].text), scale, h, (u8 *)&a, (u8 *)&b);
+            scale = sin[m->openAngle] * d->scaleX >> 12;
+            h = d->scaleY;
+            gTextLeftAlign = d->leftAlign;
+            drawText(x, y, getText(d->items[i].text), scale, h, (u8 *)&a, (u8 *)&b);
             if (shadow) {
                 gTextOt = 2;
-                gTextLeftAlign = d->clut;
-                drawTextSemi(x + 6, y + 3, getText(d->item[i].text), scale, h, gColorBlack, gColorBlack);
+                gTextLeftAlign = d->leftAlign;
+                drawTextSemi(x + 6, y + 3, getText(d->items[i].text), scale, h, gColorBlack, gColorBlack);
             }
         }
         i++;
-        y += (d->step * 15 >> 9) + 1;
+        y += (d->scaleY * 15 >> 9) + 1;
     }
     if (m->openAngle < 0x400) {
         m->openAngle += 0x100;
@@ -533,20 +506,6 @@ void func_80052818(void) {
     u8 unused[24];
 }
 
-typedef struct {
-    s32 text;
-    s32 kind;
-    void (*fn)(void *p, s32 arg);
-    s32 arg;
-    s32 value;
-} MenuInputItem;
-
-typedef struct {
-    u8 pad0[0xE];
-    s16 canGoBack;
-    MenuInputItem items[1];
-} MenuInputPage;
-
 extern u16 gMaskDown;
 extern u16 gMaskTriangle;
 extern u8 gTextPressIToSetCentre[];
@@ -561,15 +520,15 @@ s16 a;
 s16 y;
 s32 c;
 {
-    MenuInputPage *page = (MenuInputPage *)p->page;
-    MenuInputItem *item = &page->items[p->selected];
+    MenuPage *page = p->page;
+    MenuItem *item = &page->items[p->selected];
     s32 kind;
 
     if (gMaskDown & gPadPressed[0]) {
         playMenuMoveSound();
         p->itemColor[p->selected] = 0;
         p->selected++;
-        if (page->items[p->selected].text == 0) {
+        if (page->items[p->selected].text == NULL) {
             p->selected = 0;
         }
         p->itemColor[p->selected] = 2;
@@ -580,25 +539,25 @@ s32 c;
         p->itemColor[p->selected] = 0;
         p->selected--;
         if (p->selected == -1) {
-            while (page->items[p->selected + 1].text != 0) {
+            while (page->items[p->selected + 1].text != NULL) {
                 p->selected++;
             }
         }
         p->itemColor[p->selected] = 2;
         p->flash[p->selected] = 0x1000;
     }
-    if ((gMaskTriangle & gPadPressed[0]) && page->canGoBack != 0) {
+    if ((gMaskTriangle & gPadPressed[0]) && page->back != 0) {
         playMenuMoveSound();
-        openMenuPage((MenuState *)p, page->canGoBack);
+        openMenuPage((MenuState *)p, page->back);
     }
     if (a != 0) {
-        if (item->kind == -2) {
+        if (item->button == -2) {
             if (gPlayTime & 0x40) {
                 drawText(0xA0, y + 4, getText(gTextPressIToSetCentre), 0x500, 0x300, gColorPeach, gColorDarkRed);
             } else {
                 drawText(0xA0, y + 4, getText(gTextThenTwistToCalibrate), 0x500, 0x300, gColorPeach, gColorDarkRed);
             }
-        } else if (item->kind <= 0) {
+        } else if (item->button <= 0) {
             drawText(0xA0, y + 4, getText(gTextUseLeftAndRightTo), 0x400, 0x300, gColorPeach, gColorDarkRed);
             drawTextSemi(0xA6, y + 7, getText(gTextUseLeftAndRightTo), 0x400, 0x300, gColorBlack, gColorBlack);
         } else {
@@ -606,14 +565,14 @@ s32 c;
             drawTextSemi(0xA6, y + 7, getText(getStartText()), 0x600, 0x300, gColorBlack, gColorBlack);
         }
     }
-    kind = item->kind;
+    kind = item->button;
     if (kind == 0) {
         updateSlider((SoundMenu *)p);
     } else if (kind == -1) {
         changePlayer();
     } else if (gPadPressed[0] & gMaskUp[kind]) {
         playMenuMoveSound();
-        item->fn(p, item->arg);
+        item->func(p, item->arg);
     }
 }
 
@@ -639,8 +598,8 @@ void titleMenuTask(void) {
     }
 }
 
-extern u8 gTitleContinueMenu[];
-extern u8 gTitleMenu[];
+extern MenuPage gTitleContinueMenu;
+extern MenuPage gTitleMenu;
 
 void titleMenuTask(void);
 
@@ -651,9 +610,9 @@ void titleMenuInitTask(void) {
     initVoices();
     updatePedals();
     if (gSaveData->maps[gSaveData->currentPlayer][0x18]) {
-        p->page = gTitleContinueMenu;
+        p->page = &gTitleContinueMenu;
     } else {
-        p->page = gTitleMenu;
+        p->page = &gTitleMenu;
     }
     p->unk46 = 1;
     resetMenu(p);
@@ -683,7 +642,7 @@ void pauseTask(void) {
     Color4 c0 = {{255, 192, 128, 0}};
     Color4 c1 = {{128, 0, 0, 0}};
     Color4 c2 = {{64, 32, 32, 0}};
-    void *page = d->page;
+    MenuPage *page = d->page;
     s16 i;
     s16 y;
     u16 frame;
@@ -709,7 +668,7 @@ void pauseTask(void) {
                 return;
             }
         }
-        d->page = gPauseMenu;
+        d->page = &gPauseMenu;
         resetMenu(d);
         if (gLoadedLevel == 5) {
             d->waitView = 8;
@@ -747,7 +706,7 @@ void pauseTask(void) {
         flipMenuFrame();
         updatePedals();
         updateCdAudio();
-        if ((gMaskTriangle & gPadPressed[0]) && page == gPauseMenu) {
+        if ((gMaskTriangle & gPadPressed[0]) && page == &gPauseMenu) {
             playMenuMoveSound();
             gUnusedViewFlag = 0;
             nextView();
@@ -823,10 +782,10 @@ INCLUDE_SDATA("asm/dh3/nonmatchings/ui/menu", D_800B58B0);
 
 extern s16 gUnusedPauseInit;
 extern s16 gPauseResult;
-extern u8 gQuitMenu[];
-extern u8 gThinkMenu[];
-extern u8 gGetALifeMenu[];
-extern u8 gSaveMenu[];
+extern MenuPage gQuitMenu;
+extern MenuPage gThinkMenu;
+extern MenuPage gGetALifeMenu;
+extern MenuPage gSaveMenu;
 
 void pauseTask(void);
 
@@ -843,13 +802,13 @@ void pauseInitTask(void) {
     d->waitView = 0;
     gUnusedPauseInit = 0;
     gPauseResult = 0;
-    gMenuPages[1] = gPauseMenu;
-    gMenuPages[2] = gPauseMenu;
-    gMenuPages[3] = gQuitMenu;
-    gMenuPages[4] = (u8 *)&gOptionsMenu;
-    gMenuPages[5] = gThinkMenu;
-    gMenuPages[6] = gGetALifeMenu;
-    gMenuPages[7] = gSaveMenu;
+    gMenuPages[1] = &gPauseMenu;
+    gMenuPages[2] = &gPauseMenu;
+    gMenuPages[3] = &gQuitMenu;
+    gMenuPages[4] = &gOptionsMenu;
+    gMenuPages[5] = &gThinkMenu;
+    gMenuPages[6] = &gGetALifeMenu;
+    gMenuPages[7] = &gSaveMenu;
     gCurTask->func = pauseTask;
 }
 

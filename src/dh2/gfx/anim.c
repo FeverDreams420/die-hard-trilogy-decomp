@@ -32,12 +32,7 @@ typedef struct {
     AnimFrameJoints frames[1];
 } AnimFrames;
 
-typedef struct {
-    s16 turned;
-    s16 pad2[8];
-} AnimTurned;
-
-extern AnimTurned gAnimTurned[];
+extern AnimKind gAnimKinds[];
 extern SVECTOR gTempPos2;
 
 void orientAnim(s16 id) {
@@ -54,7 +49,7 @@ void orientAnim(s16 id) {
     dx = 0;
     dz = 0;
     acc = 0;
-    if (gAnimTurned[id].turned == 0) {
+    if (gAnimKinds[id].turned == 0) {
         n = anim->count;
         while (n--) {
             f = &anim->frames[n];
@@ -166,20 +161,6 @@ void adjustAnimJoints(s16 id) {
         lerpVec3((s16 *)&pt[7], (s16 *)&d, 0x400, (s16 *)&pt[7]);
     }
 }
-
-typedef struct {
-    s32 v0;
-    s32 v1;
-    s32 v2;
-    s16 ofsX;
-    s16 ofsY;
-    s16 ofsZ;
-    u16 texA;
-    u16 texB;
-    u16 texC;
-    u16 texD;
-    u16 texE;
-} BoneDef;
 
 void initBones(BoneDef *f) {
     s16 i = 0;
@@ -306,16 +287,6 @@ void copyAnim(CharAnim *src, CharAnim *dst) {
     dst->limbWidth = src->limbWidth;
     dst->altSkin = src->altSkin;
 }
-
-typedef struct {
-    u16 headTex;
-    u16 shirtTex;
-    u16 legsTex;
-    u16 shoesTex;
-    u16 overlayTex;
-    u8 bodyType;
-    u8 padB[0xF];
-} Look;
 
 extern Look gLooks[];
 extern s16 gHeadTexs[];
@@ -599,18 +570,6 @@ typedef struct {
     u8 pad10[8];
     AnimPose frames[1];
 } AnimData;
-
-typedef struct {
-    SVECTOR *v[3];
-    s16 width;
-    s16 unkE;
-    s16 wobble;
-    u16 tex;
-    u16 unk14;
-    u16 unk16;
-    s16 unk18;
-    s16 type;
-} Bone;
 
 #define TEX_AT(base, off) ((TexInfo *)((u8 *)(base) + (off)))
 #define WIDE(x) (((x) * 0x19A0) >> 12)

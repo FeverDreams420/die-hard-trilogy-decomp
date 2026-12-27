@@ -1172,7 +1172,7 @@ void drawFlippedTriSemi(MapFaceUv *f) {
     }
 }
 
-void func_80031540(void) {
+void skipMapFace(void) {
 }
 
 extern s16 gTexAnimFrame;

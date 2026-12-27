@@ -405,12 +405,33 @@ typedef struct {
     SoundTableEntry entries[1];
 } SoundTable;
 
+/* button: index of the pad mask that calls func(menu, arg), or 0 for a slider
+ * and -1 to -3 for the other settings, which use value. */
+typedef struct {
+    char *text;
+    s32 button;
+    void (*func)();
+    s32 arg;
+    s32 value;
+} MenuItem;
+
+typedef struct {
+    s16 x;
+    s16 y;
+    s16 scaleX;
+    s16 scaleY;
+    char *title;
+    s16 leftAlign;
+    s16 back; /* page to go back to, or 0 */
+    MenuItem items[7];
+} MenuPage;
+
 typedef struct {
     u8 *prims[2];
     u8 pad8[8];
     u8 *sprites[2];
     s16 unk18;
-    void *page;
+    MenuPage *page;
     s16 flash[7];
     s16 itemColor[7];
     s16 selected;
@@ -421,5 +442,138 @@ typedef struct {
     u8 pad46[4];
     s16 unk4A;
 } MenuState;
+
+typedef struct {
+    u8 pad0[0x12];
+    u16 flags;
+} MapObj;
+
+typedef void (*MapObjFunc)(MapObj *o);
+
+typedef struct {
+    s32 v0;
+    s32 v1;
+    s32 v2;
+    s16 ofsX;
+    s16 ofsY;
+    s16 ofsZ;
+    u16 texA;
+    u16 texB;
+    u16 texC;
+    u16 texD;
+    u16 texE;
+} BoneDef;
+
+typedef struct {
+    SVECTOR *v[3];
+    s16 width;
+    s16 unkE;
+    s16 wobble;
+    u16 tex;
+    u16 unk14;
+    u16 unk16;
+    s16 unk18;
+    s16 type;
+} Bone;
+
+typedef struct {
+    s16 unk0;
+    s16 unk2;
+    s16 time;
+} RouteOpParam;
+
+/* The names are for the path editor. */
+typedef struct {
+    char name[16];
+    struct {
+        SVECTOR pos;
+        SVECTOR dir;
+    } lights[2];
+    s16 lightCount;
+    s16 pad32;
+} VehicleKind;
+
+typedef struct {
+    char name[16];
+    struct {
+        char name[16];
+        s16 op;
+    } items[10];
+} OpPage;
+
+typedef struct {
+    char name[16];
+    s16 velX;
+    s16 velY;
+    s16 velZ;
+    s16 pad16;
+    s16 spinX;
+    s16 spinY;
+    s16 spinZ;
+    s16 pad1E;
+} MoveKind;
+
+typedef struct {
+    char name[12];
+    s16 anim;
+    s16 move;
+    s16 turned;
+} AnimKind;
+
+typedef struct {
+    char name[12];
+    s16 x;
+    s16 y;
+    s16 z;
+    s16 pad12;
+} SpinKind;
+
+typedef struct {
+    char name[16];
+    s16 speed;
+    s16 pad12;
+    void (*fn)(void);
+} CameraKind;
+
+typedef struct {
+    char name[16];
+    s16 speed;
+    s16 pad12[3];
+} PathSpeed;
+
+typedef struct {
+    char name[12];
+    s16 model;
+    s16 item;
+    s16 mode;
+    s16 kind;
+} PickupKind;
+
+typedef struct {
+    u16 headTex;
+    u16 shirtTex;
+    u16 legsTex;
+    u16 shoesTex;
+    u16 overlayTex;
+    u8 bodyType;
+    char name[15];
+} Look;
+
+typedef struct {
+    s16 icons[8];
+    s16 clipSize;
+    s16 unk12;
+    s16 icon;
+    s16 pad16;
+    s16 width;
+    u16 height;
+    s16 x;
+    s16 y;
+    s16 mode;
+    s16 nextFrame;
+    s16 damage;
+    s16 sound;
+    s16 delay;
+} WeaponKind;
 
 #endif /* DH2_GAME_TYPES_H */

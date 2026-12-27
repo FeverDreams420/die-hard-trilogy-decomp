@@ -792,11 +792,6 @@ typedef struct {
     u8 pad20[0x44];
 } CarStatsInit;
 
-typedef struct {
-    s16 state;
-    s16 unk2;
-} CarFloor;
-
 extern CarFloor gCarStartStates[];
 extern s16 gCarDamage;
 extern s16 gUnusedCarInit;

@@ -2927,11 +2927,6 @@ void driveRival(void) {
     p->pathPos = stepTowards(p->pathPos, n, 0x80);
 }
 
-typedef struct {
-    s16 unk0;
-    s16 unk2;
-} RivalSpeeds;
-
 extern RivalSpeeds gRivalSpeeds;
 extern DrawStep gDrawStepsChase[];
 extern u8 gDebrisVel[];

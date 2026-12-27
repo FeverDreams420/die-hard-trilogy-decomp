@@ -97,6 +97,20 @@ s32 readCheatKeys(void) {
     }
 }
 
-INCLUDE_DATA("asm/dh2/nonmatchings/ui/cheat", gCheatCodes);
+void cheatAltBodies(void);
+void cheatAltHeads(void);
+void cheatDebugMode(void);
+void cheatFullAmmo(void);
+void cheatInfiniteHealth(void);
+void cheatRandomSizes(void);
 
-INCLUDE_DATA("asm/dh2/nonmatchings/ui/cheat", D_800974C4);
+CheatCode gCheatCodes[] = {
+    {"EDUR", cheatDebugMode},
+    {"ERAD", cheatInfiniteHealth},
+    {"DRAL", cheatRandomSizes},
+    {"DAED", cheatAltBodies},
+    {"DAOLER", cheatFullAmmo},
+    {"EXEDDO", cheatAltHeads},
+    {{0}, NULL},
+};
+

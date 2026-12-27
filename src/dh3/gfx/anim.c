@@ -170,20 +170,6 @@ void adjustAnimJoints(s16 id) {
     }
 }
 
-typedef struct {
-    s32 v0;
-    s32 v1;
-    s32 v2;
-    s16 ofsX;
-    s16 ofsY;
-    s16 ofsZ;
-    u16 texA;
-    u16 texB;
-    u16 texC;
-    u16 texD;
-    u16 texE;
-} BoneDef;
-
 extern s32 gJoints;
 
 void initBones(BoneDef *f) {
@@ -206,13 +192,13 @@ void initBones(BoneDef *f) {
 }
 
 extern u8 gJointMem[];
-extern BoneDef gBones4;
-extern BoneDef gBones2;
-extern BoneDef gBones5;
-extern BoneDef gBones3;
-extern BoneDef gBones7;
-extern BoneDef gBones6;
-extern BoneDef gBones1;
+extern BoneDef gBones4[];
+extern BoneDef gBones2[];
+extern BoneDef gBones5[];
+extern BoneDef gBones3[];
+extern BoneDef gBones7[];
+extern BoneDef gBones6[];
+extern BoneDef gBones1[];
 
 void initAnimsTask();
 
@@ -224,13 +210,13 @@ void initAnims(void) {
     if (gJointsReady == 0) {
         gJointsReady = -1;
         gJoints = align4((s32)gJointMem);
-        initBones(&gBones4);
-        initBones(&gBones2);
-        initBones(&gBones5);
-        initBones(&gBones3);
-        initBones(&gBones7);
-        initBones(&gBones6);
-        initBones(&gBones1);
+        initBones(gBones4);
+        initBones(gBones2);
+        initBones(gBones5);
+        initBones(gBones3);
+        initBones(gBones7);
+        initBones(gBones6);
+        initBones(gBones1);
         n = gAnimFile[0];
         gAnims = (Entry16 *)&gAnimFile[1];
         base = gAnimFile;
@@ -460,18 +446,6 @@ typedef struct {
     AnimPose frames[1];
 } AnimData;
 
-typedef struct {
-    SVECTOR *v[3];
-    s16 width;
-    s16 unkE;
-    s16 wobble;
-    u16 tex;
-    u16 unk14;
-    u16 unk16;
-    s16 unk18;
-    s16 type;
-} Bone;
-
 #define TEX_AT(base, off) ((TexInfo *)((u8 *)(base) + (off)))
 
 extern SVECTOR gZeroVec;
@@ -694,16 +668,16 @@ s16 drawCharacter(VECTOR *pos, SVECTOR *rot, int fade, int unused, CharAnim *ani
         center.vy = (gScreenHeight >> 1) + gScreenOffsetY;
         shift = 16;
         if (a.vz > 0xBE8) {
-            bone = (Bone *)&gBones2;
+            bone = (Bone *)gBones2;
             if (anim->body != 4) {
-                bone = (Bone *)&gBones3;
+                bone = (Bone *)gBones3;
             }
         } else {
             bone = gBodyBones[anim->body];
         }
         gOtz = 3;
         if (gOptions->secretLevel != 0) {
-            bone = (Bone *)&gBones1;
+            bone = (Bone *)gBones1;
         }
         for (; bone->v[0] != (SVECTOR *)-1; bone++) {
             switch (bone->type) {

@@ -1,73 +1,73 @@
 #include "common.h"
 #include "psyq/libgpu.h"
 
-INCLUDE_DATA("asm/dh2/nonmatchings/strings", D_800935D8);
+char gTextOverwriteOldGame[] = "OVERWRITE OLD GAME";
 
-INCLUDE_DATA("asm/dh2/nonmatchings/strings", D_800935EC);
+char gTextOverwrite[] = "OVERWRITE";
 
-INCLUDE_DATA("asm/dh2/nonmatchings/strings", D_800935F8);
+char gTextTooClose[] = "TOO CLOSE";
 
-INCLUDE_DATA("asm/dh2/nonmatchings/strings", D_80093604);
+char gTextUseEditor[] = "USE EDITOR";
 
-INCLUDE_DATA("asm/dh2/nonmatchings/strings", D_80093610);
+char gTextEditorOff[] = "EDITOR OFF";
 
 char gTextDieHard2[] = "DIE HARD 2 ^";
 
-INCLUDE_DATA("asm/dh2/nonmatchings/strings", D_8009362C);
+char gTextUseSlot0[] = "USE SLOT 0";
 
-INCLUDE_DATA("asm/dh2/nonmatchings/strings", D_80093638);
+char gTextChooseACard[] = "CHOOSE A CARD";
 
-INCLUDE_DATA("asm/dh2/nonmatchings/strings", D_80093648);
+char gTextFormatFailed[] = "FORMAT FAILED";
 
-INCLUDE_DATA("asm/dh2/nonmatchings/strings", D_80093658);
+char gTextContinueSave[] = "CONTINUE SAVE";
 
-INCLUDE_DATA("asm/dh2/nonmatchings/strings", D_80093668);
+char gTextFormatCard[] = "FORMAT CARD";
 
-INCLUDE_DATA("asm/dh2/nonmatchings/strings", D_80093674);
+char gTextShortCut[] = "SHORT CUT";
 
-INCLUDE_DATA("asm/dh2/nonmatchings/strings", D_80093680);
+char gTextReloadExplosive[] = "RELOAD EXPLOSIVE";
 
 char gTextUseSecondControllerToEnter[] = "USE SECOND CONTROLLER TO ENTER NAME";
 
-INCLUDE_DATA("asm/dh2/nonmatchings/strings", D_800936B8);
+char gTextControls[] = "CONTROLS";
 
-INCLUDE_DATA("asm/dh2/nonmatchings/strings", D_800936C4);
+char gTextContinue[] = "CONTINUE";
 
-INCLUDE_DATA("asm/dh2/nonmatchings/strings", D_800936D0);
+char gTextPauseMode[] = "PAUSE MODE";
 
-INCLUDE_DATA("asm/dh2/nonmatchings/strings", D_800936DC);
+char gTextNotReallySure[] = "NOT REALLY SURE";
 
-INCLUDE_DATA("asm/dh2/nonmatchings/strings", D_800936EC);
+char gTextSaveToSlot[] = "SAVE TO SLOT";
 
-INCLUDE_DATA("asm/dh2/nonmatchings/strings", D_800936FC);
+char gTextDoYouWantTo[] = "DO YOU WANT TO";
 
-INCLUDE_DATA("asm/dh2/nonmatchings/strings", D_8009370C);
+char gTextThinkAboutIt[] = "THINK ABOUT IT";
 
-INCLUDE_DATA("asm/dh2/nonmatchings/strings", D_8009371C);
+char gTextAskAFriend[] = "ASK A FRIEND";
 
-INCLUDE_DATA("asm/dh2/nonmatchings/strings", D_8009372C);
+char gTextGetALife[] = "GET A LIFE";
 
-INCLUDE_DATA("asm/dh2/nonmatchings/strings", D_80093738);
+char gTextSaveGame[] = "SAVE GAME";
 
-INCLUDE_DATA("asm/dh2/nonmatchings/strings", D_80093744);
+char gTextPlayGame[] = "PLAY GAME";
 
-INCLUDE_DATA("asm/dh2/nonmatchings/strings", D_80093750);
+char gTextContinueGame[] = "CONTINUE GAME";
 
-INCLUDE_DATA("asm/dh2/nonmatchings/strings", D_80093760);
+char gTextNewGame[] = "NEW GAME";
 
-INCLUDE_DATA("asm/dh2/nonmatchings/strings", D_8009376C);
+char gTextFormatWhichCard[] = "FORMAT WHICH CARD";
 
-INCLUDE_DATA("asm/dh2/nonmatchings/strings", D_80093780);
+char gTextSavedOk[] = "SAVED OK";
 
-INCLUDE_DATA("asm/dh2/nonmatchings/strings", D_8009378C);
+char gTextSaveToMemory[] = "SAVE TO MEMORY";
 
-INCLUDE_DATA("asm/dh2/nonmatchings/strings", D_8009379C);
+char gTextTryAgain[] = "TRY AGAIN";
 
-INCLUDE_DATA("asm/dh2/nonmatchings/strings", D_800937A8);
+char gTextCardFormatted[] = "CARD FORMATTED";
 
-INCLUDE_DATA("asm/dh2/nonmatchings/strings", D_800937B8);
+char gTextCardUnformatted[] = "CARD UNFORMATTED";
 
-INCLUDE_DATA("asm/dh2/nonmatchings/strings", D_800937CC);
+char gTextSaveFailed[] = "SAVE FAILED";
 
 char gTextUseLeftAndRightTo[] = "USE LEFT AND RIGHT TO CHANGE";
 
@@ -75,15 +75,15 @@ char gTextPressXToSelect[] = "PRESS X TO SELECT";
 
 char gTextDieHarder[] = "DIE HARDER";
 
-INCLUDE_DATA("asm/dh2/nonmatchings/strings", D_80093818);
+char gTextDullesAirport[] = "DULLES AIRPORT";
 
-INCLUDE_DATA("asm/dh2/nonmatchings/strings", D_80093828);
+char gTextNewWing[] = "NEW WING";
 
-INCLUDE_DATA("asm/dh2/nonmatchings/strings", D_80093834);
+char gTextPlaneInterior[] = "PLANE INTERIOR";
 
-INCLUDE_DATA("asm/dh2/nonmatchings/strings", D_80093844);
+char gTextSnowmobileChase[] = "SNOWMOBILE CHASE";
 
-INCLUDE_DATA("asm/dh2/nonmatchings/strings", D_80093858);
+char gTextPlaneIntercept[] = "PLANE INTERCEPT";
 
 char gTextLevelTitle[] = "LEVEL 00";
 
@@ -91,29 +91,29 @@ char gTextDieHardTrilogy[] = "DIE HARD TRILOGY";
 
 char gTextPressStartToPlay[] = "PRESS START TO PLAY";
 
-INCLUDE_DATA("asm/dh2/nonmatchings/strings", D_8009389C);
+char gTextGoodShooting[] = "GOOD SHOOTING";
 
-INCLUDE_DATA("asm/dh2/nonmatchings/strings", D_800938AC);
+char gTextLookOut[] = "LOOK OUT";
 
-INCLUDE_DATA("asm/dh2/nonmatchings/strings", D_800938B8);
+char gTextThatsGottaHurt[] = "THATS GOTTA HURT";
 
-INCLUDE_DATA("asm/dh2/nonmatchings/strings", D_800938CC);
+char gTextMerryChristmas[] = "MERRY CHRISTMAS";
 
-INCLUDE_DATA("asm/dh2/nonmatchings/strings", D_800938DC);
+char gTextGoodCopBonus[] = "GOOD COP BONUS";
 
-INCLUDE_DATA("asm/dh2/nonmatchings/strings", D_800938EC);
+char gTextMajorDisaster[] = "MAJOR DISASTER";
 
 char gTextYippieKiYay[] = "YIPPIE KI YAY d";
 
-INCLUDE_DATA("asm/dh2/nonmatchings/strings", D_8009390C);
+char gTextHeadHoncho[] = "HEAD HONCHO";
 
-INCLUDE_DATA("asm/dh2/nonmatchings/strings", D_80093918);
+char gTextMercyShot[] = "MERCY SHOT";
 
-INCLUDE_DATA("asm/dh2/nonmatchings/strings", D_80093924);
+char gTextSecretRoute[] = "SECRET ROUTE";
 
-INCLUDE_DATA("asm/dh2/nonmatchings/strings", D_80093934);
+char gTextNoOneEscapes[] = "NO ONE ESCAPES";
 
-INCLUDE_DATA("asm/dh2/nonmatchings/strings", D_80093944);
+char gTextGratuitousViolence[] = "GRATUITOUS VIOLENCE";
 
 char gTextExplosiveShotGun[] = "EXPLOSIVE SHOT GUN";
 
@@ -143,63 +143,67 @@ INCLUDE_SDATA("asm/dh2/nonmatchings/strings", D_800B621C);
 
 RECT gClutRowRect = {0, 0, 16, 1};
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/strings", D_800B6238);
+char gTextMappers[8] = "MAPPERS";
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/strings", D_800B6240);
+char gTextStreyr[7] = "STREYR";
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/strings", D_800B6250);
+char gTextStreyr2[] = "STREYR2";
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/strings", D_800B6258);
+char gTextBeretta[8] = "BERETTA";
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/strings", D_800B625C);
+char gTextMp5[4] = "MP5";
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/strings", D_800B6260);
+char gTextM16[4] = "M16";
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/strings", D_800B6268);
+char gTextAk47[5] = "AK47";
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/strings", D_800B626C);
+char gTextM60[4] = "M60";
+
+char gTextPellet[7] = "PELLET";
+
+char gUnusedTextSpace[] = " ";
 
 char gTextBonuses[8] = "BONUSES";
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/strings", D_800B6280);
+char gTextQuit[5] = "QUIT";
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/strings", D_800B6288);
+char gTextQuit2[5] = "QUIT";
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/strings", D_800B6290);
+char gTextNo[3] = "NO";
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/strings", D_800B6294);
+char gTextYes[4] = "YES";
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/strings", D_800B6298);
+char gTextMusic[6] = "MUSIC";
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/strings", D_800B62A0);
+char gTextSound[6] = "SOUND";
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/strings", D_800B62A8);
+char gTextBlood[6] = "BLOOD";
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/strings", D_800B62B0);
+char gTextAccel[6] = "ACCEL";
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/strings", D_800B62B8);
+char gTextSpeed[6] = "SPEED";
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/strings", D_800B62C0);
+char gTextManual[7] = "MANUAL";
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/strings", D_800B62C8);
+char gTextColor[6] = "COLOR";
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/strings", D_800B62D0);
+char gTextBlank[2] = " ";
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/strings", D_800B62D4);
+char gTextExit[5] = "EXIT";
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/strings", D_800B62DC);
+char gTextLeft[5] = "LEFT";
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/strings", D_800B62E4);
+char gTextRight[6] = "RIGHT";
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/strings", D_800B62EC);
+char gTextOptions[8] = "OPTIONS";
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/strings", D_800B62F4);
+char gTextGiveUp[8] = "GIVE UP";
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/strings", D_800B62FC);
+char gTextTunnel[7] = "TUNNEL";
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/strings", D_800B6304);
+char gTextRunway[7] = "RUNWAY";
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/strings", D_800B630C);
+char gTextChurch[7] = "CHURCH";
 
 char gTextReload[7] = "RELOAD";
 
@@ -209,21 +213,21 @@ char gTextShield[7] = "SHIELD";
 
 char gTextHealth[7] = "HEALTH";
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/strings", D_800B6334);
+char gTextCool[5] = "COOL";
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/strings", D_800B633C);
+char gTextWhoops[7] = "WHOOPS";
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/strings", D_800B6344);
+char gTextUhOh[6] = "UH OH";
 
 char gTextGrenade[8] = "GRENADE";
 
 char gTextRocket[7] = "ROCKET";
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/strings", D_800B635C);
+char gTextPistol[7] = "PISTOL";
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/strings", D_800B6364);
+char gTextShotgun[8] = "SHOTGUN";
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/strings", D_800B636C);
+char gTextTracer[7] = "TRACER";
 
 char gTextBonus[6] = "BONUS";
 

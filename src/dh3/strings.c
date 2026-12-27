@@ -1,62 +1,68 @@
 #include "common.h"
 
-INCLUDE_DATA("asm/dh3/nonmatchings/strings", D_80091800);
+char gTextOverwriteOldGame[] = "OVERWRITE OLD GAME";
 
-INCLUDE_DATA("asm/dh3/nonmatchings/strings", D_80091814);
+char gTextOverwrite[] = "OVERWRITE";
 
-INCLUDE_DATA("asm/dh3/nonmatchings/strings", D_80091844);
+char gTextUseEditor[] = "USE EDITOR";
 
-INCLUDE_DATA("asm/dh3/nonmatchings/strings", D_80091850);
+char gTextEditorOff[] = "EDITOR OFF";
 
-INCLUDE_DATA("asm/dh3/nonmatchings/strings", D_80091860);
+char gTextControls[] = "CONTROLS";
 
-INCLUDE_DATA("asm/dh3/nonmatchings/strings", D_80091870);
+char gTextUseSlot0[] = "USE SLOT 0";
 
-INCLUDE_DATA("asm/dh3/nonmatchings/strings", D_80091880);
+char gTextChooseACard[] = "CHOOSE A CARD";
 
-INCLUDE_DATA("asm/dh3/nonmatchings/strings", D_8009188C);
+char gTextFormatFailed[] = "FORMAT FAILED";
 
-INCLUDE_DATA("asm/dh3/nonmatchings/strings", D_80091898);
+char gTextContinueSave[] = "CONTINUE SAVE";
+
+char gTextFormatCard[] = "FORMAT CARD";
+
+char gTextExtraLife[] = "EXTRA LIFE";
+
+char gTextAquaduct[] = "AQUADUCT";
 
 char gTextTimeCar[] = "TIME CAR";
 
-INCLUDE_DATA("asm/dh3/nonmatchings/strings", D_800918B0);
+char gTextContinue[] = "CONTINUE";
 
-INCLUDE_DATA("asm/dh3/nonmatchings/strings", D_800918BC);
+char gTextPauseMode[] = "PAUSE MODE";
 
-INCLUDE_DATA("asm/dh3/nonmatchings/strings", D_800918C8);
+char gTextNotReallySure[] = "NOT REALLY SURE";
 
-INCLUDE_DATA("asm/dh3/nonmatchings/strings", D_800918D8);
+char gTextSaveToSlot[] = "SAVE TO SLOT";
 
-INCLUDE_DATA("asm/dh3/nonmatchings/strings", D_800918E8);
+char gTextDoYouWantTo[] = "DO YOU WANT TO";
 
-INCLUDE_DATA("asm/dh3/nonmatchings/strings", D_800918F8);
+char gTextThinkAboutIt[] = "THINK ABOUT IT";
 
-INCLUDE_DATA("asm/dh3/nonmatchings/strings", D_80091908);
+char gTextAskAFriend[] = "ASK A FRIEND";
 
-INCLUDE_DATA("asm/dh3/nonmatchings/strings", D_80091918);
+char gTextGetALife[] = "GET A LIFE";
 
-INCLUDE_DATA("asm/dh3/nonmatchings/strings", D_80091924);
+char gTextSaveGame[] = "SAVE GAME";
 
-INCLUDE_DATA("asm/dh3/nonmatchings/strings", D_80091930);
+char gTextPlayGame[] = "PLAY GAME";
 
-INCLUDE_DATA("asm/dh3/nonmatchings/strings", D_8009193C);
+char gTextContinueGame[] = "CONTINUE GAME";
 
-INCLUDE_DATA("asm/dh3/nonmatchings/strings", D_8009194C);
+char gTextNewGame[] = "NEW GAME";
 
-INCLUDE_DATA("asm/dh3/nonmatchings/strings", D_80091958);
+char gTextFormatWhichCard[] = "FORMAT WHICH CARD";
 
-INCLUDE_DATA("asm/dh3/nonmatchings/strings", D_8009196C);
+char gTextSavedOk[] = "SAVED OK";
 
-INCLUDE_DATA("asm/dh3/nonmatchings/strings", D_80091978);
+char gTextSaveToMemory[] = "SAVE TO MEMORY";
 
-INCLUDE_DATA("asm/dh3/nonmatchings/strings", D_80091988);
+char gTextTryAgain[] = "TRY AGAIN";
 
-INCLUDE_DATA("asm/dh3/nonmatchings/strings", D_80091994);
+char gTextCardFormatted[] = "CARD FORMATTED";
 
-INCLUDE_DATA("asm/dh3/nonmatchings/strings", D_800919A4);
+char gTextCardUnformatted[] = "CARD UNFORMATTED";
 
-INCLUDE_DATA("asm/dh3/nonmatchings/strings", D_800919B8);
+char gTextSaveFailed[] = "SAVE FAILED";
 
 u8 gTextPressIToSetCentre[] = "PRESS I TO SET CENTRE";
 
@@ -104,9 +110,9 @@ char gTextLevelCompletion[] = "LEVEL COMPLETION";
 
 char gTextGameOver[] = "GAME OVER";
 
-INCLUDE_DATA("asm/dh3/nonmatchings/strings", D_80091B68);
+char gTextRevolving[] = "REVOLVING";
 
-INCLUDE_DATA("asm/dh3/nonmatchings/strings", D_80091B74);
+char gTextChaseCam[] = "CHASE CAM";
 
 char gTextHeliCam[] = "HELI CAM";
 
@@ -120,55 +126,63 @@ char gTextN[2] = "N";
 
 char gTextBonuses[8] = "BONUSES";
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/strings", D_800B55AC);
+char gTextFinish[7] = "FINISH";
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/strings", D_800B55B4);
+char gTextQuit[5] = "QUIT";
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/strings", D_800B55BC);
+char gTextQuit2[5] = "QUIT";
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/strings", D_800B55C4);
+char gTextNo[3] = "NO";
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/strings", D_800B55C8);
+char gTextYes[4] = "YES";
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/strings", D_800B55CC);
+char gTextMusic[6] = "MUSIC";
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/strings", D_800B55D4);
+char gTextSound[6] = "SOUND";
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/strings", D_800B55DC);
+char gTextBlood[6] = "BLOOD";
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/strings", D_800B5604);
+char gTextAccel[] = "ACCEL";
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/strings", D_800B5608);
+char gTextSpeed[] = "SPEED";
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/strings", D_800B5610);
+char gTextManual[] = "MANUAL";
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/strings", D_800B5618);
+char gTextColor[] = "COLOR";
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/strings", D_800B5620);
+char gTextBlank[2] = " ";
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/strings", D_800B5628);
+char gTextExit[5] = "EXIT";
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/strings", D_800B5630);
+char gTextLeft[5] = "LEFT";
+
+char gTextRight[6] = "RIGHT";
+
+char gTextOptions[8] = "OPTIONS";
+
+char gTextAnalog[7] = "ANALOG";
+
+char gTextGiveUp[8] = "GIVE UP";
 
 char gTextBonus[6] = "BONUS";
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/strings", D_800B5640);
+char gTextInside[7] = "INSIDE";
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/strings", D_800B5648);
+char gTextBehind[7] = "BEHIND";
 
 char gTextTime[5] = "TIME";
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/strings", D_800B5658);
+char gTextTurbo[6] = "TURBO";
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/strings", D_800B5660);
+char gTextPoints[7] = "POINTS";
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/strings", D_800B5668);
+char gTextLaunch[7] = "LAUNCH";
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/strings", D_800B5670);
+char gTextEms[4] = "EMS";
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/strings", D_800B5674);
+char gTextNitro[6] = "NITRO";
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/strings", D_800B567C);
+char gTextSubway[7] = "SUBWAY";
 
 u8 gTextNewCar[8] = "NEW CAR";
 

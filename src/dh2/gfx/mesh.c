@@ -129,7 +129,7 @@ typedef struct {
     SVECTOR *v[4];
     u16 tex;
     u16 flags;
-    s32 drawFunc;
+    void (*drawFunc)();
     s32 unk18;
 } ModelFace;
 
@@ -140,7 +140,7 @@ typedef struct {
     ModelFace faces[1];
 } Model;
 
-extern s32 gModelDrawFuncs[];
+extern void (*gModelDrawFuncs[])();
 
 s32 *convertModel(s32 *src, ModelFace *f, s32 tex) {
     Model *dst;
@@ -178,7 +178,7 @@ s32 *convertModel(s32 *src, ModelFace *f, s32 tex) {
         f++;
         sf++;
     }
-    f->drawFunc = 0;
+    f->drawFunc = NULL;
     f->unk18 = 0;
     sv = (SVECTOR *)sf;
     minx = 0;
@@ -243,7 +243,7 @@ s32 *convertJointModelFaces(s32 *src, ModelFace *f, s32 tex) {
         f++;
         sf++;
     }
-    f->drawFunc = 0;
+    f->drawFunc = NULL;
     f->unk18 = 0;
     sv = (SVECTOR *)sf;
     minx = 0;

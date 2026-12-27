@@ -182,6 +182,38 @@ s32 readCheatKeys(void) {
     }
 }
 
-INCLUDE_DATA("asm/dh3/nonmatchings/ui/cheat", gCheatCodes);
+void cheatAltSprites(void);
+void cheatBigSprites(void);
+void cheatClouds(void);
+void cheatDebugView(void);
+void cheatDice(void);
+void cheatExtraView(void);
+void cheatFlatTextures(void);
+void cheatInfiniteLives(void);
+void cheatJump(void);
+void cheatRandomScale(void);
+void cheatSecretLevel(void);
+void cheatSinkCity(void);
+void cheatSkyFlyers(void);
+void cheatSmoothFrames(void);
+void cheatTurbos(void);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/ui/cheat", D_80093A24);
+CheatCode gCheatCodes[] = {
+    {"EDUR", cheatDebugView},
+    {"DRAL", cheatBigSprites},
+    {"ODOD", cheatExtraView},
+    {"EXADDO", cheatAltSprites},
+    {"DEXALER", cheatSinkCity},
+    {"LLUDLLUDLLUD", cheatFlatTextures},
+    {"DELLUL", cheatSmoothFrames},
+    {"REDAEL", cheatSkyFlyers},
+    {"LAEDRO", cheatJump},
+    {"DELLOR", cheatDice},
+    {"REDDO", cheatRandomScale},
+    {"XXDDEEOO", cheatTurbos},
+    {"RAEDRAED", cheatClouds},
+    {"XXXDAER", cheatSecretLevel},
+    {"REDUOL", cheatInfiniteLives},
+    {{0}, NULL},
+};
+

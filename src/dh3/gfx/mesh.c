@@ -84,7 +84,7 @@ typedef struct {
     MeshFace faces[1];
 } MeshModel;
 
-extern s32 gModelDrawFuncs[];
+extern void (*gModelDrawFuncs[])();
 
 s32 *convertModel(s32 *src, MeshFace *f, s32 tex) {
     MeshModel *dst = (MeshModel *)f;
@@ -129,7 +129,7 @@ s32 *convertModel(s32 *src, MeshFace *f, s32 tex) {
         f++;
         sf++;
     }
-    f->drawFunc = 0;
+    f->drawFunc = NULL;
     f->unk18 = 0;
     sv = (SVECTOR *)sf;
     minx = 0;

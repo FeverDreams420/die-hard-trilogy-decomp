@@ -1095,7 +1095,7 @@ void drawTriSemi(CollisionFace *f) {
     }
 }
 
-void func_8002BCB4(void) {
+void skipMapFace(void) {
 }
 
 extern s16 gTexAnimOffset;
@@ -2803,5 +2803,5 @@ void drawFlippedTriFront(CollisionFace *f) {
     }
 }
 
-void func_80031B94(void) {
+void skipModelFace(void) {
 }

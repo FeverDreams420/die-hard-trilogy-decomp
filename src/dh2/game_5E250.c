@@ -397,15 +397,15 @@ s32 getCardStatus(s16 chan) {
     return waitCardEvent();
 }
 
-extern s32 gCardStatusTexts[];
+extern char *gCardStatusTexts[];
 
-s32 getCardStatusText(s32 i) {
+char *getCardStatusText(s32 i) {
     return gCardStatusTexts[i];
 }
 
-extern s32 gCardErrorTexts[];
+extern char *gCardErrorTexts[];
 
-s32 getCardErrorText(s32 i) {
+char *getCardErrorText(s32 i) {
     return gCardErrorTexts[i];
 }
 
@@ -1522,13 +1522,10 @@ u8 gCardIcon1[128] = {
 #include "dh2/assets/gCardIcon1.inc"
 };
 
-INCLUDE_DATA("asm/dh2/nonmatchings/game_5E250", gCardPorts);
-
-INCLUDE_DATA("asm/dh2/nonmatchings/game_5E250", D_80097358);
-
-INCLUDE_DATA("asm/dh2/nonmatchings/game_5E250", D_8009735C);
-
-INCLUDE_DATA("asm/dh2/nonmatchings/game_5E250", D_80097364);
+McPort gCardPorts[2] = {
+    {"bu00", 0},
+    {"bu10", 16},
+};
 
 INCLUDE_DATA("asm/dh2/nonmatchings/game_5E250", gCardErrorTexts);
 

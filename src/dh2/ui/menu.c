@@ -112,11 +112,11 @@ void resetMenu(MenuState *p) {
     p->openAngle = 0;
 }
 
-extern u8 gPauseMenu[];
+extern MenuPage gPauseMenu;
 
 void openPauseMenu(MenuState *obj) {
     gOptions->debugMode = 0;
-    obj->page = gPauseMenu;
+    obj->page = &gPauseMenu;
     resetMenu(obj);
 }
 
@@ -125,7 +125,7 @@ void quitLevel(MenuState *obj) {
     gQuitRequested = -1;
 }
 
-extern u8 *gMenuPages[];
+extern MenuPage *gMenuPages[];
 
 void openMenuPage(MenuState *obj, s16 i) {
     obj->page = gMenuPages[i];
@@ -266,19 +266,11 @@ void drawHueSlider(s16 t, s32 y) {
     gNextPrim = p;
 }
 
-typedef struct {
-    u8 pad0[0x20];
-    struct {
-        s32 value;
-        u8 pad4[0x10];
-    } items[5];
-} MenuPage;
-
 extern u16 gMaskMouseLeft;
 extern u16 gMaskGunTrigger;
 
 void updateSlider(MenuState *d) {
-    MenuPage *page = (MenuPage *)d->page;
+    MenuPage *page = d->page;
 
     if ((gPadTypes == 2 && (gMaskMouseLeft & ((volatile s32 *)&gPadHeld)[0])) || (gPadTypes == 4 && (gMaskGunTrigger & gPadPressed[0]))) {
         page->items[d->selected].value = stepTowards((s16)page->items[d->selected].value, 0x107F, 0x80);
@@ -297,22 +289,6 @@ void updateSlider(MenuState *d) {
     }
 }
 
-typedef struct {
-    s16 x;
-    s16 y;
-    s16 sx;
-    s16 sy;
-    char *title;
-    s16 leftAlign;
-    struct {
-        char *text;
-        s32 type;
-        s32 unk8;
-        s32 unkC;
-        s32 value;
-    } items[5];
-} MenuPageLayout;
-
 extern s16 gTextOt;
 extern s16 gTextLeftAlign;
 extern u8 gColorBlack[];
@@ -324,7 +300,7 @@ s32 drawMenu(t, shadow)
     MenuState *t;
     s16 shadow;
 {
-    MenuPageLayout *page = (MenuPageLayout *)t->page;
+    MenuPage *page = t->page;
     s16 y = page->y;
     s16 x = page->x;
     Color4 a = {{255, 192, 128, 0}};
@@ -369,9 +345,9 @@ s32 drawMenu(t, shadow)
         } else {
             t->flash[i] = 0;
         }
-        if (page->items[i].type == -3) {
-            sx = gSinTable[t->openAngle] * page->sx >> 12;
-            sy = page->sy;
+        if (page->items[i].button == -3) {
+            sx = gSinTable[t->openAngle] * page->scaleX >> 12;
+            sy = page->scaleY;
             gTextLeftAlign = page->leftAlign;
             drawText(x, y, getText(page->items[i].text), sx, sy, l0.c, l1.c);
             gTextLeftAlign = page->leftAlign;
@@ -384,18 +360,18 @@ s32 drawMenu(t, shadow)
                 gTextLeftAlign = page->leftAlign;
                 drawTextSemi(0x128, y + 3, getText(gTextEnglish), sx, sy, gColorBlack, gColorBlack);
             }
-        } else if (page->items[i].type == -1) {
-            sx = gSinTable[t->openAngle] * page->sx >> 12;
-            sy = page->sy;
+        } else if (page->items[i].button == -1) {
+            sx = gSinTable[t->openAngle] * page->scaleX >> 12;
+            sy = page->scaleY;
             *skipToDigit(getText(page->items[i].text)) = gSaveData->currentPlayer + '1';
             drawText(x, y, getText(page->items[i].text), sx, sy, l0.c, l1.c);
             if (shadow) {
                 gTextOt = 2;
                 drawTextSemi(x + 6, y + 3, getText(page->items[i].text), sx, sy, gColorBlack, gColorBlack);
             }
-        } else if (page->items[i].type == -2) {
-            sx = gSinTable[t->openAngle] * page->sx >> 12;
-            sy = page->sy;
+        } else if (page->items[i].button == -2) {
+            sx = gSinTable[t->openAngle] * page->scaleX >> 12;
+            sy = page->scaleY;
             gTextLeftAlign = -1;
             drawText(x, y, getText(page->items[i].text), sx, sy, l0.c, l1.c);
             if (shadow) {
@@ -404,9 +380,9 @@ s32 drawMenu(t, shadow)
                 drawTextSemi(x + 6, y + 3, getText(page->items[i].text), sx, sy, gColorBlack, gColorBlack);
             }
             drawHueSlider(page->items[i].value, y);
-        } else if (page->items[i].type == 0) {
-            sx = gSinTable[t->openAngle] * page->sx >> 12;
-            sy = page->sy;
+        } else if (page->items[i].button == 0) {
+            sx = gSinTable[t->openAngle] * page->scaleX >> 12;
+            sy = page->scaleY;
             gTextLeftAlign = -1;
             drawText(x, y, getText(page->items[i].text), sx, sy, l0.c, l1.c);
             if (shadow) {
@@ -416,8 +392,8 @@ s32 drawMenu(t, shadow)
             }
             drawSlider(page->items[i].value, y);
         } else {
-            sx = gSinTable[t->openAngle] * page->sx >> 12;
-            sy = page->sy;
+            sx = gSinTable[t->openAngle] * page->scaleX >> 12;
+            sy = page->scaleY;
             gTextLeftAlign = page->leftAlign;
             drawText(x, y, getText(page->items[i].text), sx, sy, l0.c, l1.c);
             if (shadow) {
@@ -427,7 +403,7 @@ s32 drawMenu(t, shadow)
             }
         }
         i++;
-        y += (page->sy * 15 >> 9) + 1;
+        y += (page->scaleY * 15 >> 9) + 1;
     }
     if (t->openAngle < 0x400) {
         t->openAngle += 0x100;
@@ -487,20 +463,6 @@ void flipMenuFrame(void) {
     ClearOTagR(gCurOt, 10);
 }
 
-typedef struct {
-    s32 kind;
-    s32 button;
-    void (*func)();
-    s32 arg;
-    s32 pad10;
-} MenuInputItem;
-
-typedef struct {
-    u8 pad0[0xE];
-    s16 canGoBack;
-    MenuInputItem items[1];
-} MenuPageInput;
-
 extern s16 gMenuPad;
 extern char gTextUseLeftAndRightTo[];
 extern char gTextPressXToSelect[];
@@ -513,14 +475,14 @@ s16 show;
 s16 y;
 s16 c;
 {
-    MenuPageInput *page = (MenuPageInput *)m->page;
-    MenuInputItem *item = &page->items[m->selected];
+    MenuPage *page = m->page;
+    MenuItem *item = &page->items[m->selected];
 
     if (gMaskDown & gPadPressed[gMenuPad]) {
         playMenuMoveSound();
         m->itemColor[m->selected] = 0;
         m->selected++;
-        if (page->items[m->selected].kind == 0) {
+        if (page->items[m->selected].text == NULL) {
             m->selected = 0;
         }
         m->itemColor[m->selected] = 2;
@@ -531,16 +493,16 @@ s16 c;
         m->itemColor[m->selected] = 0;
         m->selected--;
         if (m->selected == -1) {
-            while (page->items[m->selected + 1].kind != 0) {
+            while (page->items[m->selected + 1].text != NULL) {
                 m->selected++;
             }
         }
         m->itemColor[m->selected] = 2;
         m->flash[m->selected] = 0x1000;
     }
-    if ((gMaskTriangle & gPadPressed[gMenuPad]) && page->canGoBack != 0) {
+    if ((gMaskTriangle & gPadPressed[gMenuPad]) && page->back != 0) {
         playMenuMoveSound();
-        openMenuPage((void *)m, page->canGoBack);
+        openMenuPage((void *)m, page->back);
     }
     if (show) {
         if (item->button <= 0) {
@@ -581,8 +543,8 @@ void titleMenuTask(void) {
     }
 }
 
-extern u8 gTitleContinueMenu[];
-extern u8 gTitleMenu[];
+extern MenuPage gTitleContinueMenu;
+extern MenuPage gTitleMenu;
 
 void titleMenuTask(void);
 
@@ -592,9 +554,9 @@ void titleMenuInitTask(void) {
     restoreMasterVolume();
     initVoices();
     if (gSaveData->maps[gSaveData->currentPlayer][0xE] != 0) {
-        p->page = gTitleContinueMenu;
+        p->page = &gTitleContinueMenu;
     } else {
-        p->page = gTitleMenu;
+        p->page = &gTitleMenu;
     }
     p->unk4A = 1;
     resetMenu(p);
@@ -684,7 +646,7 @@ void pauseTask(void) {
     if (gOptions->debugMode != 0) {
         d->page = &gEditorPauseMenu;
     } else {
-        d->page = gPauseMenu;
+        d->page = &gPauseMenu;
     }
     frame = gFrameIndex;
     DrawSync(0);
@@ -770,11 +732,11 @@ void pauseTask(void) {
 }
 
 extern MenuPage gCrosshairMenu;
-extern u8 gQuitMenu[];
+extern MenuPage gQuitMenu;
 extern MenuPage gVolumeMenu;
-extern u8 gThinkMenu[];
-extern u8 gGetALifeMenu[];
-extern u8 gSaveMenu[];
+extern MenuPage gThinkMenu;
+extern MenuPage gGetALifeMenu;
+extern MenuPage gSaveMenu;
 
 void pauseTask(void);
 
@@ -788,13 +750,13 @@ void pauseInitTask(void) {
     gCurTask->b = 0;
     p->unk18 = -1;
     p->holdTimer = 0;
-    gMenuPages[1] = gPauseMenu;
-    gMenuPages[2] = (u8 *)&gCrosshairMenu;
-    gMenuPages[3] = gQuitMenu;
-    gMenuPages[4] = (u8 *)&gVolumeMenu;
-    gMenuPages[5] = gThinkMenu;
-    gMenuPages[6] = gGetALifeMenu;
-    gMenuPages[7] = gSaveMenu;
+    gMenuPages[1] = &gPauseMenu;
+    gMenuPages[2] = &gCrosshairMenu;
+    gMenuPages[3] = &gQuitMenu;
+    gMenuPages[4] = &gVolumeMenu;
+    gMenuPages[5] = &gThinkMenu;
+    gMenuPages[6] = &gGetALifeMenu;
+    gMenuPages[7] = &gSaveMenu;
     gUnusedPauseInit = 0;
     gUnusedPlayer0 = 0;
     if (gCurTask->func == gDeadTaskFunc) {
@@ -1458,41 +1420,190 @@ void threatInitTask(void) {
     }
 }
 
-INCLUDE_DATA("asm/dh2/nonmatchings/ui/menu", gEditorPauseMenu);
+void closeMenu(MenuState *obj);
+extern char gTextContinue[];
+extern char gTextEditorOff[];
+extern char gTextMappers[];
+extern char gTextUseEditor[];
+void openPauseMenu(MenuState *obj);
+void quitLevel(MenuState *obj);
 
-INCLUDE_DATA("asm/dh2/nonmatchings/ui/menu", gPauseMenu);
+MenuPage gEditorPauseMenu = {
+    256,
+    60,
+    3072,
+    1024,
+    gTextMappers,
+    0,
+    0,
+    {
+        {gTextUseEditor, 6, quitLevel, 0, 0},
+        {gTextEditorOff, 6, openPauseMenu, 0, 0},
+        {gTextContinue, 6, closeMenu, 0, 0},
+    },
+};
 
-INCLUDE_DATA("asm/dh2/nonmatchings/ui/menu", gQuitMenu);
+extern char gTextOptions[];
+extern char gTextPauseMode[];
+extern char gTextQuit[];
+void openMenuPage(MenuState *obj, s16 i);
 
-INCLUDE_DATA("asm/dh2/nonmatchings/ui/menu", gVolumeMenu);
+MenuPage gPauseMenu = {
+    256,
+    58,
+    3072,
+    1024,
+    gTextPauseMode,
+    0,
+    0,
+    {
+        {gTextContinue, 6, closeMenu, 0, 0},
+        {gTextQuit, 6, openMenuPage, 3, 0},
+        {gTextOptions, 6, openMenuPage, 4, 0},
+    },
+};
 
-INCLUDE_DATA("asm/dh2/nonmatchings/ui/menu", D_80097734);
+extern char gTextNo[];
+extern char gTextNotReallySure[];
+extern char gTextQuit2[];
+extern char gTextYes[];
+void quitToTitle(MenuState *obj, s32 unused);
 
-INCLUDE_DATA("asm/dh2/nonmatchings/ui/menu", D_80097748);
+MenuPage gQuitMenu = {
+    256,
+    60,
+    3072,
+    1024,
+    gTextQuit2,
+    0,
+    1,
+    {
+        {gTextNo, 6, closeMenu, 0, 0},
+        {gTextYes, 6, quitToTitle, 0, 0},
+        {gTextNotReallySure, 6, openMenuPage, 5, 0},
+    },
+};
 
-INCLUDE_DATA("asm/dh2/nonmatchings/ui/menu", D_80097770);
+extern char gTextBlood[];
+extern char gTextControls[];
+extern char gTextMusic[];
+extern char gTextSaveToSlot[];
+extern char gTextSound[];
+void updateSlider(MenuState *d);
 
-INCLUDE_DATA("asm/dh2/nonmatchings/ui/menu", gCrosshairMenu);
+MenuPage gVolumeMenu = {
+    90,
+    34,
+    3072,
+    768,
+    gTextOptions,
+    -1,
+    1,
+    {
+        {gTextMusic, 0, updateSlider, 0, 0},
+        {gTextSound, 0, updateSlider, 1, 0},
+        {gTextSaveToSlot, 6, openMenuPage, 7, 0},
+        {gTextBlood, 0, updateSlider, 3, 0},
+        {gTextControls, 6, openMenuPage, 2, 0},
+    },
+};
 
-INCLUDE_DATA("asm/dh2/nonmatchings/ui/menu", D_800977D0);
+extern char gTextAccel[];
+extern char gTextColor[];
+extern char gTextManual[];
+extern char gTextSpeed[];
 
-INCLUDE_DATA("asm/dh2/nonmatchings/ui/menu", D_800977E4);
+MenuPage gCrosshairMenu = {
+    90,
+    50,
+    3072,
+    768,
+    gTextControls,
+    -1,
+    4,
+    {
+        {gTextAccel, 0, updateSlider, 2, 0},
+        {gTextSpeed, 0, updateSlider, 3, 0},
+        {gTextManual, 0, updateSlider, 5, 0},
+        {gTextColor, -2, updateSlider, 0, 0},
+    },
+};
 
-INCLUDE_DATA("asm/dh2/nonmatchings/ui/menu", D_800977F8);
+extern char gTextAskAFriend[];
+extern char gTextDoYouWantTo[];
+extern char gTextThinkAboutIt[];
+extern char gTextTryAgain[];
 
-INCLUDE_DATA("asm/dh2/nonmatchings/ui/menu", D_8009780C);
+MenuPage gThinkMenu = {
+    256,
+    60,
+    3072,
+    1024,
+    gTextDoYouWantTo,
+    0,
+    3,
+    {
+        {gTextThinkAboutIt, 6, openMenuPage, 1, 0},
+        {gTextAskAFriend, 6, openMenuPage, 6, 0},
+        {gTextTryAgain, 6, openMenuPage, 3, 0},
+    },
+};
 
-INCLUDE_DATA("asm/dh2/nonmatchings/ui/menu", gThinkMenu);
+extern char gTextBlank[];
+extern char gTextGetALife[];
 
-INCLUDE_DATA("asm/dh2/nonmatchings/ui/menu", gGetALifeMenu);
+MenuPage gGetALifeMenu = {256, 80, 3072, 1024, gTextGetALife, 0, 5, {{gTextBlank, 6, closeMenu, 0, 0}}};
 
-INCLUDE_DATA("asm/dh2/nonmatchings/ui/menu", gSaveMenu);
+void changePlayer(void);
+extern char gTextSaveGame[];
+extern char gTextUseSlot0[];
+void saveGame(s32 menu, s16 mode);
 
-INCLUDE_DATA("asm/dh2/nonmatchings/ui/menu", gTitleMenu);
+MenuPage gSaveMenu = {
+    256,
+    60,
+    3072,
+    1024,
+    gTextSaveGame,
+    0,
+    4,
+    {
+        {gTextNo, 6, closeMenu, 0, 0},
+        {gTextYes, 6, saveGame, 0, 0},
+        {gTextUseSlot0, -1, changePlayer, 0, 0},
+    },
+};
+
+extern char gTextExit[];
+extern char gTextPlayGame[];
+void startNewGame(void);
+
+MenuPage gTitleMenu = {
+    160,
+    130,
+    1536,
+    512,
+    gTextBlank,
+    0,
+    0,
+    {{gTextPlayGame, 16, startNewGame, 0, 0}, {gTextExit, 16, exitGame, 0, 0}},
+};
 
 INCLUDE_DATA("asm/dh2/nonmatchings/ui/menu", gTitleContinueMenu);
 
-INCLUDE_DATA("asm/dh2/nonmatchings/ui/menu", gLevelTitles);
+extern char gTextChurch[];
+extern char gTextDullesAirport[];
+extern char gTextNewWing[];
+extern char gTextPlaneIntercept[];
+extern char gTextPlaneInterior[];
+extern char gTextRunway[];
+extern char gTextSnowmobileChase[];
+extern char gTextTunnel[];
+
+char *gLevelTitles[] = {
+    gTextDullesAirport, gTextNewWing, gTextTunnel, gTextRunway, gTextPlaneInterior, gTextChurch,
+    gTextSnowmobileChase, gTextPlaneIntercept,
+};
 
 CityLightColor gCityLightColors[] = {
     {255, 255, 255},

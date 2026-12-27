@@ -953,17 +953,6 @@ void nameEntryInitTask(void) {
 }
 
 typedef struct {
-    u16 velX;
-    u16 velY;
-    u16 velZ;
-    u16 pad6;
-    u16 spinX;
-    u16 spinY;
-    u16 spinZ;
-    u16 padE;
-} AnimStep;
-
-typedef struct {
     u8 pad0[0x34];
     SVECTOR rot;
     u8 pad3C[0x108];
@@ -1177,12 +1166,6 @@ void highScoreTask(void) {
         removeCurrentTask();
     }
 }
-
-typedef struct {
-    s16 anim;
-    s16 step;
-    u8 pad4[0x18];
-} WalkerAnim;
 
 extern WalkerAnim gWalkerAnims[];
 

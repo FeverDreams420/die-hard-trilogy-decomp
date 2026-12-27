@@ -1199,12 +1199,7 @@ void shellTask(void) {
 }
 #endif
 
-typedef struct {
-    s16 sound;
-    u8 pad2[0x28];
-} WeaponSound;
-
-extern WeaponSound gWeaponSounds[];
+extern WeaponKind gWeaponKinds[];
 
 void playShotSound(s16 id) {
     if (id == 2) {
@@ -1220,7 +1215,7 @@ void playShotSound(s16 id) {
         gTaskArgs[1] = 0x1A;
         createPlainTask(delayedSoundTask, 0);
     } else {
-        playSoundStereo(gWeaponSounds[id].sound);
+        playSoundStereo(gWeaponKinds[id].sound);
     }
 }
 
@@ -1230,10 +1225,10 @@ void playReloadSound(WeaponSlot *p) {
         gSoundReq.pitch = randRange(50) + 0x3A2;
         gSoundReq.volume = 0xFFF;
         gSoundReq.pitchExtra = 0;
-        gSoundReq.sound = gWeaponSounds[2].sound + 1;
+        gSoundReq.sound = gWeaponKinds[2].sound + 1;
         playSound(&gSoundReq, 0);
     } else {
-        playSoundStereo(gWeaponSounds[p->nextWeapon].sound + 2);
+        playSoundStereo(gWeaponKinds[p->nextWeapon].sound + 2);
     }
 }
 
@@ -1243,10 +1238,10 @@ void playEmptySound(WeaponSlot *p) {
         gSoundReq.pitch = randRange(50) + 0x3A2;
         gSoundReq.volume = 0xFFF;
         gSoundReq.pitchExtra = 0;
-        gSoundReq.sound = gWeaponSounds[2].sound + 1;
+        gSoundReq.sound = gWeaponKinds[2].sound + 1;
         playSound(&gSoundReq, 0);
     } else {
-        playSoundStereo(gWeaponSounds[p->weapon].sound + 1);
+        playSoundStereo(gWeaponKinds[p->weapon].sound + 1);
     }
 }
 
@@ -1301,12 +1296,6 @@ void drawReloadText(Player *o) {
     o->reloadZoom = stepTowards(o->reloadZoom, 0, gFrameStep * 48);
 }
 
-typedef struct {
-    u16 delay;
-    u8 pad2[0x28];
-} WeaponDelay;
-
-extern WeaponDelay gWeaponDelays[];
 extern s16 gJustFired;
 
 s16 fireWeapon(s16 hit, WeaponSlot *o) {
@@ -1319,7 +1308,7 @@ s16 fireWeapon(s16 hit, WeaponSlot *o) {
         if ((s16)o->ammo != 0) {
             shootTarget(o);
             playShotSound(o->weapon);
-            p->fireDelay += gWeaponDelays[o->weapon].delay;
+            p->fireDelay += gWeaponKinds[o->weapon].delay;
             gJustFired = -1;
             ejectShell(o, (s16)o->ammo & 1);
             o->ammo--;
@@ -1471,27 +1460,14 @@ void drawCrosshair(void) {
 
 INCLUDE_SDATA("asm/dh2/nonmatchings/game_46C30", D_800B65BC);
 
-typedef struct {
-    u16 clipSize;
-    u8 pad2[8];
-    u16 ammoHeight;
-    u8 padC[2];
-    u16 unkE;
-    u8 pad10[4];
-    u16 damage;
-    u8 pad16[0x14];
-} WeaponStats;
-
-extern WeaponStats gWeaponStats[];
-
 void reloadWeapon(WeaponSlot *p) {
     s32 t;
     s16 e;
 
-    p->ammo = gWeaponStats[p->weapon].clipSize;
-    t = gWeaponStats[p->weapon].ammoHeight * p->ammo;
+    p->ammo = gWeaponKinds[p->weapon].clipSize;
+    t = gWeaponKinds[p->weapon].height * p->ammo;
     p->alpha = 0;
-    e = gWeaponStats[p->weapon].unkE;
+    e = gWeaponKinds[p->weapon].y;
     p->slide = 0x80;
     p->slideState = 0;
     p->reloading = -1;
@@ -1499,7 +1475,7 @@ void reloadWeapon(WeaponSlot *p) {
     p->fireTimer = 4;
     p->hudY = e;
     p->clipY = e + t - 26;
-    p->damage = gWeaponStats[p->weapon].damage;
+    p->damage = gWeaponKinds[p->weapon].damage;
     switch (p->fireMode) {
     case 1:
         p->damage *= 2;
@@ -1554,7 +1530,7 @@ void updateWeaponSlot(WeaponSlot *o, s16 a) {
             if (o->owned == 1) {
                 o->owned = 3;
             }
-            p->fireDelay += gWeaponDelays[o->weapon].delay;
+            p->fireDelay += gWeaponKinds[o->weapon].delay;
         }
     }
     if (gPadTypes == 2) {
@@ -2126,13 +2102,6 @@ void updateGunTrigger(s16 hit, s16 i, s16 reset) {
     p->gunWait[i] = 0;
 }
 
-typedef struct {
-    s16 mode;
-    s16 delay;
-    s16 pad4[19];
-} WeaponMode;
-
-extern WeaponMode gWeaponModes[];
 extern u8 gCrosshairPos[];
 extern SVECTOR gAimForward;
 extern u8 gScriptFlags[];
@@ -2231,7 +2200,7 @@ void playerTask(void) {
     do {
         if (gWeaponSlots[i].reloading != 0) {
             drawWeaponHud(&((WeaponSlot *)gWeaponSlots)[i]);
-            switch (gWeaponModes[gWeaponSlots[i].weapon].mode) {
+            switch (gWeaponKinds[gWeaponSlots[i].weapon].mode) {
             case 0:
                 if (gPadTypes == 2) {
                     fireWeapon(!(gMaskMouseRight & gPadHeld) && (gMaskMouseLeft & gPadPressed[0]), (WeaponSlot *)&((WeaponSlot *)gWeaponSlots)[i]);
@@ -2251,7 +2220,7 @@ void playerTask(void) {
                 }
                 break;
             case 2:
-                delay = gWeaponModes[gWeaponSlots[i].weapon].delay;
+                delay = gWeaponKinds[gWeaponSlots[i].weapon].nextFrame;
                 if (gPadTypes == 2) {
                     s32 mask = gPadPressed[0];
 
@@ -3292,26 +3261,15 @@ s32 takeHit(void) {
     return 0;
 }
 
-typedef struct {
-    u16 velX;
-    u16 velY;
-    u16 velZ;
-    u16 pad6;
-    u16 spinX;
-    u16 spinY;
-    u16 spinZ;
-    u8 padE[0x12];
-} AnimStep;
-
-extern AnimStep gAnimSteps[];
+extern MoveKind gMoveKinds[];
 
 void setAnimStep(Actor *p, s16 i) {
-    p->vel.vx = gAnimSteps[i].velX;
-    p->vel.vy = gAnimSteps[i].velY;
-    p->vel.vz = gAnimSteps[i].velZ;
-    p->spin.vx = gAnimSteps[i].spinX;
-    p->spin.vy = gAnimSteps[i].spinY;
-    p->spin.vz = gAnimSteps[i].spinZ;
+    p->vel.vx = gMoveKinds[i].velX;
+    p->vel.vy = gMoveKinds[i].velY;
+    p->vel.vz = gMoveKinds[i].velZ;
+    p->spin.vx = gMoveKinds[i].spinX;
+    p->spin.vy = gMoveKinds[i].spinY;
+    p->spin.vz = gMoveKinds[i].spinZ;
 }
 
 void enemyShotImpact(Actor *p) {
@@ -3351,40 +3309,11 @@ void enemyShotImpact(Actor *p) {
     }
 }
 
-typedef struct {
-    char name[0x10];
-    s16 speed;
-    u8 pad12[6];
-} PathSpeed;
-
-typedef struct {
-    char name[0xC];
-    s16 x;
-    s16 y;
-    s16 z;
-    u8 pad12[2];
-} SpinKind;
-
-typedef struct {
-    char name[0x10];
-    s16 x;
-    s16 y;
-    s16 z;
-    u8 pad16[0xA];
-} MoveKind;
-
 extern PathSpeed gPathSpeeds[];
 extern SpinKind gSpinKinds[];
-extern MoveKind gMoveKinds[];
 extern s32 gBonusScores[];
 extern s16 gRouteWaitPath;
-typedef struct {
-    s16 anim;
-    s16 animStep;
-    u8 pad4[0xE];
-} ScriptAnim;
-
-extern ScriptAnim gScriptAnims[];
+extern AnimKind gAnimKinds[];
 extern u16 gRouteRandom;
 extern WeaponSlot gWeaponSlots[2];
 extern s16 gStandAnims[];
@@ -3660,9 +3589,9 @@ s16 runRouteOp(Actor *o, s16 a, s16 b) {
             o->vel.vy = randRange(0x40) - 0x20;
             o->vel.vz = randRange(0x40) - 0x20;
         } else {
-            o->vel.vx = gMoveKinds[b - 1].x;
-            o->vel.vy = gMoveKinds[b - 1].y;
-            o->vel.vz = gMoveKinds[b - 1].z;
+            o->vel.vx = gMoveKinds[b - 1].velX;
+            o->vel.vy = gMoveKinds[b - 1].velY;
+            o->vel.vz = gMoveKinds[b - 1].velZ;
         }
         o->step++;
         ret = -1;
@@ -3938,8 +3867,8 @@ s16 runRouteOp(Actor *o, s16 a, s16 b) {
         o->isPerson = 0xFF;
         o->shotsLeft = o->shots;
         setPersonBox(o);
-        changeAnim((Anim *)&o->anim, gScriptAnims[b - 1].anim, 0, 0x52, 0x10);
-        setAnimStep(o, gScriptAnims[b - 1].animStep);
+        changeAnim((Anim *)&o->anim, gAnimKinds[b - 1].anim, 0, 0x52, 0x10);
+        setAnimStep(o, gAnimKinds[b - 1].move);
         o->step++;
         ret = -1;
         break;
@@ -3950,8 +3879,8 @@ s16 runRouteOp(Actor *o, s16 a, s16 b) {
         o->isPerson = 0xFF;
         o->shotsLeft = o->shots;
         setPersonBox(o);
-        changeAnim((Anim *)&o->anim, gScriptAnims[b - 1].anim, 0, 0x52, 8);
-        setAnimStep(o, gScriptAnims[b - 1].animStep);
+        changeAnim((Anim *)&o->anim, gAnimKinds[b - 1].anim, 0, 0x52, 8);
+        setAnimStep(o, gAnimKinds[b - 1].move);
         gRouteRandom = 1;
         break;
     case 0x2A:
@@ -3986,12 +3915,6 @@ s16 runRouteOp(Actor *o, s16 a, s16 b) {
 }
 
 INCLUDE_RODATA("asm/dh2/nonmatchings/game_46C30", gHeldGunScale);
-
-typedef struct {
-    u16 unk0;
-    u16 unk2;
-    u16 time;
-} RouteOpParam;
 
 extern u16 gRouteRandom;
 extern RouteOpParam gRouteOps[];
@@ -7250,15 +7173,7 @@ void pickupTakenTask(void) {
     }
 }
 
-typedef struct {
-    s16 model;
-    s16 item;
-    s16 mode;
-    s16 kind;
-    u8 pad8[0xC];
-} PickupInfo;
-
-extern PickupInfo gPickupInfo[];
+extern PickupKind gPickupKinds[];
 extern char *gWeaponTexts[];
 extern char *gPickupTexts[];
 extern char gTextHealth[];
@@ -7268,20 +7183,20 @@ extern char gTextShield[];
 extern char gTextExplosiveShotGun[];
 
 char *getPickupText(s16 type) {
-    switch (gPickupInfo[type].kind) {
+    switch (gPickupKinds[type].kind) {
     case 0:
         gUnusedPickup = 0;
-        return getText(gWeaponTexts[gPickupInfo[type].item]);
+        return getText(gWeaponTexts[gPickupKinds[type].item]);
     case 1:
-        if (gPickupInfo[type].mode == -1) {
+        if (gPickupKinds[type].mode == -1) {
             return getText(gPickupTexts[0]);
         }
-        return getText(gPickupTexts[gPickupInfo[type].mode]);
+        return getText(gPickupTexts[gPickupKinds[type].mode]);
     case 2:
-        if (gPickupInfo[type].mode == -1) {
+        if (gPickupKinds[type].mode == -1) {
             return getText(gPickupTexts[0]);
         }
-        return getText(gPickupTexts[gPickupInfo[type].mode]);
+        return getText(gPickupTexts[gPickupKinds[type].mode]);
     case 5:
         return getText(gTextHealth);
     case 3:
@@ -7295,15 +7210,6 @@ char *getPickupText(s16 type) {
     }
     return " ";
 }
-
-typedef struct {
-    s16 item;
-    s16 mode;
-    s16 type;
-    u8 pad6[14];
-} PickupMode;
-
-extern PickupMode gPickupItems[];
 
 void addHeart(void);
 void pickupTakenTask(void);
@@ -7368,19 +7274,19 @@ void pickupTask(void) {
     gTaskArgs[0] = 0;
     gTaskArgs[1] = 0;
     createPlainTask(flybySoundTask, 0);
-    switch (gPickupItems[p->opArg].type) {
+    switch (gPickupKinds[p->opArg].kind) {
     case 0:
         gUnusedPickup = 0;
-        if (gPickupItems[p->opArg].item == 2) {
+        if (gPickupKinds[p->opArg].item == 2) {
             giveWeapon(1, 0);
         }
-        giveWeapon(gPickupItems[p->opArg].item, gPickupItems[p->opArg].mode);
+        giveWeapon(gPickupKinds[p->opArg].item, gPickupKinds[p->opArg].mode);
         break;
     case 1:
-        setFireMode(gPickupItems[p->opArg].mode);
+        setFireMode(gPickupKinds[p->opArg].mode);
         break;
     case 2:
-        loseWeapon(gPickupItems[p->opArg].item, gPickupItems[p->opArg].mode);
+        loseWeapon(gPickupKinds[p->opArg].item, gPickupKinds[p->opArg].mode);
         break;
     case 5:
         addHeart();
@@ -7392,7 +7298,7 @@ void pickupTask(void) {
         addRocket();
         break;
     case 6:
-        addShieldTime(gPickupItems[p->opArg].item);
+        addShieldTime(gPickupKinds[p->opArg].item);
         break;
     case 7:
         giveWeapon(4, 3);
@@ -7453,7 +7359,7 @@ void pickupDelayTask(void) {
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh2/nonmatchings/game_46C30", createPickup);
 #else
-extern PickupInfo gPickupInfo[];
+extern PickupKind gPickupKinds[];
 
 void createPickup(SVECTOR *pos, s16 type) {
     Actor *o;
@@ -7463,11 +7369,11 @@ void createPickup(SVECTOR *pos, s16 type) {
         return;
     }
     do {
-        if (gPickupInfo[type].kind == 5 && gHealth > 5) {
+        if (gPickupKinds[type].kind == 5 && gHealth > 5) {
             return;
         }
     } while (0);
-        if (gPickupInfo[type].item == 2 && gWeaponSlots[0].weapon != 1) {
+        if (gPickupKinds[type].item == 2 && gWeaponSlots[0].weapon != 1) {
             return;
         }
     t = (struct Task *)createTask(pickupTask, 3, 0x2A0);
@@ -7486,7 +7392,7 @@ void createPickup(SVECTOR *pos, s16 type) {
     o->rot.vz = 0;
     o->unk220 = 2;
     o->health = 1;
-    o->model = gPickupInfo[o->opArg].model;
+    o->model = gPickupKinds[o->opArg].model;
     o->marked = 0xFF;
     o->hitDelay = 0;
     o->kind = 0;
@@ -7499,18 +7405,6 @@ void createPickup(SVECTOR *pos, s16 type) {
 }
 #endif
 
-typedef struct {
-    s16 ids[10];
-    s16 icon;
-    s16 pad16;
-    s16 width;
-    s16 height;
-    s16 x;
-    s16 y;
-    s16 pad20[5];
-} WeaponHudInfo;
-
-extern WeaponHudInfo gWeaponHudInfo[];
 extern s16 gCurWeapon;
 extern s16 gFireMode;
 
@@ -7545,10 +7439,10 @@ void drawWeaponHud(WeaponSlot *o) {
         gFireMode = o->nextFireMode;
         gCurWeapon = o->nextWeapon;
     }
-    h = gWeaponHudInfo[o->weapon].height;
-    w = gWeaponHudInfo[o->weapon].width;
-    o->hudX = gWeaponHudInfo[o->weapon].x;
-    o->hudY = gWeaponHudInfo[o->weapon].y;
+    h = gWeaponKinds[o->weapon].height;
+    w = gWeaponKinds[o->weapon].width;
+    o->hudX = gWeaponKinds[o->weapon].x;
+    o->hudY = gWeaponKinds[o->weapon].y;
     if (gSaveData->usRelease == 0) {
         o->hudY += 0x18;
     }
@@ -7558,7 +7452,7 @@ void drawWeaponHud(WeaponSlot *o) {
     o->alpha = stepTowards(o->alpha, 0x80, gFrameStep * 8);
     i = 0;
     while (1) {
-        id = gWeaponHudInfo[o->weapon].ids[i];
+        id = gWeaponKinds[o->weapon].icons[i];
         if (id != -1) {
             drawSprite(xy, id, 4, alpha);
             i++;
@@ -7587,7 +7481,7 @@ void drawWeaponHud(WeaponSlot *o) {
             break;
         }
     } else {
-        icon = gWeaponHudInfo[o->weapon].icon;
+        icon = gWeaponKinds[o->weapon].icon;
     }
     if (o->fireMode == 1) {
         col[0] = 0xA0;
@@ -8298,22 +8192,54 @@ u8 gShardVerts[4][4] = {
     {4, 5, 8, 7},
 };
 
-INCLUDE_DATA("asm/dh2/nonmatchings/game_46C30", gWeaponTexts);
+extern char gTextAk47[];
+extern char gTextBeretta[];
+extern char gTextM16[];
+extern char gTextM60[];
+extern char gTextMp5[];
+extern char gTextPistol[];
+extern char gTextShotgun[];
+extern char gTextStreyr[];
 
-INCLUDE_DATA("asm/dh2/nonmatchings/game_46C30", gPickupTexts);
+char *gWeaponTexts[] = {
+    NULL, gTextPistol, gTextBeretta, gTextMp5, gTextShotgun, gTextM16, gTextStreyr, gTextAk47,
+    gTextM60,
+};
 
-INCLUDE_DATA("asm/dh2/nonmatchings/game_46C30", gWeaponHudInfo);
+extern char gTextReload[];
+extern char gTextTracer[];
+extern char gTextPellet[];
+extern char gTextReloadExplosive[];
 
-INCLUDE_DATA("asm/dh2/nonmatchings/game_46C30", gWeaponStats);
+char *gPickupTexts[] = {
+    gTextReload, gTextTracer, gTextPellet, gTextReloadExplosive, gTextReload,
+};
 
-INCLUDE_DATA("asm/dh2/nonmatchings/game_46C30", D_80097020);
+s16 gUnusedPickupModels[] = {0, 50, 50, 51, 52, 53, 54, 55};
 
-INCLUDE_DATA("asm/dh2/nonmatchings/game_46C30", D_80097024);
+WeaponKind gWeaponKinds[] = {
+    {{-1}, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+    {{11, 12, 13, -1}, 15, 2, 8, -1, 8, 5, 482, 146, 0, 0, 1, 30, 6},
+    {{11, 12, 13, -1}, 15, 2, 8, 0, 8, 5, 448, 146, 1, 0, 1, 30, 3},
+    {{18, 19, 19, 19, 20, -1}, 30, 2, 8, 0, 8, 5, 482, 68, 2, 4, 1, 42, 0},
+    {{-1}, 8, 2, 14, 0, 0, 16, 492, 96, 0, 0, 1, 39, 30},
+    {{24, 26, 26, 25, -1}, 25, 2, 27, 0, 8, 4, 482, 120, 2, 5, 2, 36, 0},
+    {{24, 26, 26, 26, 25, -1}, 33, 2, 27, 0, 8, 4, 482, 88, 2, 5, 3, 45, 0},
+    {{28, 30, 30, 30, 29, -1}, 33, 2, 31, 0, 8, 4, 482, 88, 2, 6, 4, 45, 0},
+};
 
-INCLUDE_DATA("asm/dh2/nonmatchings/game_46C30", D_80097028);
+s32 gUnusedWeaponIds[] = {11, 12, 13, 0};
 
-INCLUDE_DATA("asm/dh2/nonmatchings/game_46C30", gWeaponModes);
+DVECTOR gUnusedGridVerts[] = {
+    {-800, -500}, {0, -500}, {800, -500},
+    {-800, 0}, {0, 0}, {800, 0},
+    {-800, 500}, {0, 500}, {800, 500},
+};
 
-INCLUDE_DATA("asm/dh2/nonmatchings/game_46C30", D_80097030);
+s16 gUnusedGridQuads[][4] = {
+    {0, 1, 3, 4},
+    {1, 2, 4, 5},
+    {3, 4, 6, 7},
+    {4, 5, 7, 8},
+};
 
-INCLUDE_DATA("asm/dh2/nonmatchings/game_46C30", gWeaponDelays);

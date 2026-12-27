@@ -1782,13 +1782,13 @@ void editorTask(void) {
     drawPathSpawns();
 }
 
-extern char gCameraKinds[][24];
+extern CameraKind gCameraKinds[];
 
 extern void FntFlush();
 
 void editPathKind(void) {
     FntPrint(gDebugFont2, "PATH %d\n\n", gEditPath);
-    FntPrint(gDebugFont2, "TYPE:\n%s\n", gCameraKinds[((CameraPath *)gEditPathPoints)->kind]);
+    FntPrint(gDebugFont2, "TYPE:\n%s\n", gCameraKinds[((CameraPath *)gEditPathPoints)->kind].name);
     FntFlush(gDebugFont2);
     if (gMaskCircle & *(volatile s32 *)&gMenuPressed) {
         ((CameraPath *)gEditPathPoints)->kind = (((CameraPath *)gEditPathPoints)->kind + 1) % 9;
@@ -1799,11 +1799,6 @@ void editPathKind(void) {
         }
     }
 }
-
-typedef struct {
-    char name[0x10];
-    char lines[10][18];
-} OpPage;
 
 typedef struct {
     u8 pad0[0xE];
@@ -1819,8 +1814,8 @@ void printOpMenu(void) {
 
     v = (OpMenu *)gCurTask->vals;
     FntPrint(gDebugFont2, "%s\n\n", gOpPages[v->page].name);
-    for (i = 0; gOpPages[v->page].lines[i][0] != 0; i++) {
-        FntPrint(gDebugFont2, "%s\n", gOpPages[v->page].lines[i]);
+    for (i = 0; gOpPages[v->page].items[i].name[0] != 0; i++) {
+        FntPrint(gDebugFont2, "%s\n", gOpPages[v->page].items[i].name);
     }
     gOpMenuLength = i - 2;
 }
@@ -1857,20 +1852,20 @@ typedef struct {
 } CamScript;
 
 extern s32 gBonusScores[];
-extern char gVehicleNames[][52];
+extern VehicleKind gVehicleKinds[];
 extern char gAttackNames[][16];
 extern char gRouteOpNames[][16];
 extern char gModelNames[][16];
 extern char gGunNames[][12];
 extern char gBulletNames[][16];
 extern char gCheatNames[][16];
-extern char gMoveKinds[][32];
-extern char gAnimNames[][18];
-extern char gSpinKinds[][20];
+extern MoveKind gMoveKinds[];
+extern AnimKind gAnimKinds[];
+extern SpinKind gSpinKinds[];
 extern char gEffectNames[][16];
-extern char gPathSpeeds[][24];
-extern char gPickupNames[][20];
-extern char gActorKindNames[][26];
+extern PathSpeed gPathSpeeds[];
+extern PickupKind gPickupKinds[];
+extern Look gLooks[];
 extern char *gBonusNames[];
 extern s16 gRouteOpCount;
 extern s16 gUnusedRouteRows;
@@ -1930,7 +1925,7 @@ void printRoute(void) {
             ((CamScript *)gRoutes)[d->row].arg[n + d->top] = val;
         } else if (code == 0x39) {
             k = val % 5;
-            FntPrint(gDebugFont, " %s\n", gVehicleNames[k]);
+            FntPrint(gDebugFont, " %s\n", gVehicleKinds[k].name);
             ((CamScript *)gRoutes)[d->row].arg[n + d->top] = k;
         } else if (code == 0x16) {
             FntPrint(gDebugFont, " %s\n", gModelNames[val]);
@@ -1985,7 +1980,7 @@ void printRoute(void) {
                 val = 10;
             }
             val = (val - 1) % 10;
-            FntPrint(gDebugFont, " %s\n", gMoveKinds[val]);
+            FntPrint(gDebugFont, " %s\n", gMoveKinds[val].name);
             val++;
             ((CamScript *)gRoutes)[d->row].arg[n + d->top] = val;
         } else if (code == 0x2A) {
@@ -2004,7 +1999,7 @@ void printRoute(void) {
                 val = 24;
             }
             val = (val - 1) % 24;
-            FntPrint(gDebugFont, " %s\n", gActorKindNames[val]);
+            FntPrint(gDebugFont, " %s\n", gLooks[val].name);
             val++;
             ((CamScript *)gRoutes)[d->row].arg[n + d->top] = val;
         } else if (code == 0x31 || code == 0x34 || code == 0x38) {
@@ -2014,7 +2009,7 @@ void printRoute(void) {
                 val = 88;
             }
             val = (val - 1) % 88;
-            FntPrint(gDebugFont, " %s\n", gAnimNames[val]);
+            FntPrint(gDebugFont, " %s\n", gAnimKinds[val].name);
             val++;
             ((CamScript *)gRoutes)[d->row].arg[n + d->top] = val;
         } else if (code == 0xC || code == 0x22) {
@@ -2022,7 +2017,7 @@ void printRoute(void) {
                 val = 8;
             }
             val = (val - 1) % 8;
-            FntPrint(gDebugFont, " %s\n", gPathSpeeds[val]);
+            FntPrint(gDebugFont, " %s\n", gPathSpeeds[val].name);
             val++;
             ((CamScript *)gRoutes)[d->row].arg[n + d->top] = val;
         } else if (code == 0x23) {
@@ -2038,7 +2033,7 @@ void printRoute(void) {
                 val = 28;
             }
             val = (val - 1) % 28;
-            FntPrint(gDebugFont, " %s\n", gPickupNames[val]);
+            FntPrint(gDebugFont, " %s\n", gPickupKinds[val].name);
             val++;
             ((CamScript *)gRoutes)[d->row].arg[n + d->top] = val;
         } else if (code == 0x21) {
@@ -2046,7 +2041,7 @@ void printRoute(void) {
                 val = 8;
             }
             val = (val - 1) % 8;
-            FntPrint(gDebugFont, " %s\n", gSpinKinds[val]);
+            FntPrint(gDebugFont, " %s\n", gSpinKinds[val].name);
             val++;
             ((CamScript *)gRoutes)[d->row].arg[n + d->top] = val;
         } else if (code == 0x24 || code == 0x25 || code == 0x26) {
@@ -2455,15 +2450,7 @@ s32 copyPasteRoute(void) {
     return 0;
 }
 
-typedef struct {
-    struct {
-        s16 op;
-        char name[16];
-    } items[10];
-    u8 padB4[0x10];
-} OpPageItems;
-
-extern OpPageItems gOpPageItems[];
+extern OpPage gOpPages[];
 extern u8 gNameChars[];
 extern s16 gRouteShootTimes[];
 extern s16 gCardListPending;
@@ -2592,10 +2579,10 @@ void routeEditorTask(void) {
             ((RouteOps *)gRoutes)[p->route].op[i] = ((RouteOps *)gRoutes)[p->route].op[i - 1];
             ((RouteOps *)gRoutes)[p->route].arg[i] = ((RouteOps *)gRoutes)[p->route].arg[i - 1];
         }
-        ((RouteOps *)gRoutes)[p->route].op[p->routeRow + p->scroll] = gOpPageItems[p->menuPage].items[p->menuRow].op;
-        if (gOpPageItems[p->menuPage].items[p->menuRow].op == 0x1C) {
+        ((RouteOps *)gRoutes)[p->route].op[p->routeRow + p->scroll] = gOpPages[p->menuPage].items[p->menuRow].op;
+        if (gOpPages[p->menuPage].items[p->menuRow].op == 0x1C) {
             ((RouteOps *)gRoutes)[p->route].arg[p->routeRow + p->scroll] = 0x52;
-        } else if (gOpPageItems[p->menuPage].items[p->menuRow].op == 0x40) {
+        } else if (gOpPages[p->menuPage].items[p->menuRow].op == 0x40) {
             ((RouteOps *)gRoutes)[p->route].arg[p->routeRow + p->scroll] = gRouteShootTimes[p->route];
         } else {
             ((RouteOps *)gRoutes)[p->route].arg[p->routeRow + p->scroll] = 1;

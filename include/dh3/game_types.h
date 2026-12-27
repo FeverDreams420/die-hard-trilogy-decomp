@@ -421,12 +421,33 @@ typedef struct {
     u8 pad4[0xC];
 } BombPoint;
 
+/* button: index of the pad mask that calls func(menu, arg), or 0 for a slider
+ * and -1 to -3 for the other settings, which use value. */
+typedef struct {
+    char *text;
+    s32 button;
+    void (*func)();
+    s32 arg;
+    s32 value;
+} MenuItem;
+
+typedef struct {
+    s16 x;
+    s16 y;
+    s16 scaleX;
+    s16 scaleY;
+    char *title;
+    s16 leftAlign;
+    s16 back; /* page to go back to, or 0 */
+    MenuItem items[6];
+} MenuPage;
+
 typedef struct {
     u8 *prims[2];
     u8 pad8[8];
     u8 *sprites[2];
     s16 unk18;
-    void *page;
+    MenuPage *page;
     s16 flash[6];
     s16 itemColor[6];
     s16 selected;
@@ -617,5 +638,78 @@ typedef struct {
     s16 expired;
     s16 fade;
 } BombTimer;
+
+typedef struct {
+    SVECTOR *v[4];
+    u16 col;
+    u16 flags;
+    s32 drawFunc;
+    s32 unk18;
+} ScreenFace;
+
+typedef struct {
+    s16 unk0;
+    s16 unk2;
+} RivalSpeeds;
+
+typedef struct {
+    s16 state;
+    s16 unk2;
+} CarFloor;
+
+typedef struct {
+    s32 v0;
+    s32 v1;
+    s32 v2;
+    s16 ofsX;
+    s16 ofsY;
+    s16 ofsZ;
+    u16 texA;
+    u16 texB;
+    u16 texC;
+    u16 texD;
+    u16 texE;
+} BoneDef;
+
+typedef struct {
+    SVECTOR *v[3];
+    s16 width;
+    s16 unkE;
+    s16 wobble;
+    u16 tex;
+    u16 unk14;
+    u16 unk16;
+    s16 unk18;
+    s16 type;
+} Bone;
+
+typedef struct {
+    u8 r, g, b, pad3;
+} StageBackColor;
+
+typedef struct {
+    u8 r0, g0, b0, pad3;
+    u8 r1, g1, b1, pad7;
+} ColorPair;
+
+typedef struct {
+    s16 velX;
+    s16 velY;
+    s16 velZ;
+    s16 pad6;
+    s16 spinX;
+    s16 spinY;
+    s16 spinZ;
+    s16 padE;
+} AnimStep;
+
+typedef struct {
+    char name[12];
+    s16 anim;
+    s16 step;
+    s16 unk10;
+    s16 rate;
+    s16 pad14[4];
+} WalkerAnim;
 
 #endif /* DH3_GAME_TYPES_H */

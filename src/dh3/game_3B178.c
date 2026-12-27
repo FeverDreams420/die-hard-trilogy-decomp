@@ -257,11 +257,6 @@ void skyInitTask(void) {
 
 INCLUDE_RODATA("asm/dh3/nonmatchings/game_3B178", D_80086CAC);
 
-typedef struct {
-    u8 r0, g0, b0, pad3;
-    u8 r1, g1, b1, pad7;
-} ColorPair;
-
 extern ColorPair gSkyColors[];
 
 void updateSkyColors(u8 *top, u8 *bottom) {

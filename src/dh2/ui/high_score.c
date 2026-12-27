@@ -1160,19 +1160,13 @@ void highScoreTask(void) {
     gDebugStep = 13;
 }
 
-typedef struct {
-    s16 anim;
-    s16 animStep;
-    u8 pad4[0xE];
-} ScriptAnim;
-
-extern ScriptAnim gScriptAnims[];
+extern AnimKind gAnimKinds[];
 
 void nextWalkerAnim(Actor *p) {
     s16 r = randRange(0x57);
 
-    changeAnim(&p->anim, gScriptAnims[r].anim, 0, 0x52, 0x10);
-    setAnimStep(p, gScriptAnims[r - 1].animStep);
+    changeAnim(&p->anim, gAnimKinds[r].anim, 0, 0x52, 0x10);
+    setAnimStep(p, gAnimKinds[r - 1].move);
     p->spin.vx = 0;
     p->spin.vz = 0;
 }
@@ -1190,7 +1184,7 @@ void initScoreWalker(Actor *p) {
     p->rot.vy = gTempPos.vy + 0x800;
     p->parent = 0;
     initAnim(&p->anim);
-    setAnim(&p->anim, gScriptAnims[0].anim, 0, 0x52, 0x10);
+    setAnim(&p->anim, gAnimKinds[0].anim, 0, 0x52, 0x10);
     setAnimLook(&p->anim, (s16)randRange(20));
     nextWalkerAnim(p);
 }
