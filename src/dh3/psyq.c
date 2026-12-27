@@ -11,7 +11,269 @@ void SpuSetVoiceAttr(void *attr) {
     _SpuSetVoiceAttr(attr, 0, 0x17, 0);
 }
 
-INCLUDE_ASM("asm/dh3/nonmatchings/psyq", _SpuSetVoiceAttr);
+/* SpuVoiceAttr with the volumes written out */
+typedef struct {
+    u32 voice, mask;
+    s16 volLeft, volRight, volmodeLeft, volmodeRight, volxLeft, volxRight;
+    u16 pitch, note, sample_note;
+    s16 envx;
+    u32 addr, loop_addr;
+    int a_mode, s_mode, r_mode;
+    u16 ar, dr, sr, rr, sl, adsr1, adsr2;
+} VoiceAttr;
+extern volatile u16 *gSpuRegs;
+extern u16 gSpuCentreNotes[];
+u16 _spu_note2pitch(u16 centerNote, u16 centerFine, u16 note, u16 fine);
+
+int _SpuSetVoiceAttr(VoiceAttr *attr, int min, int max, int nowait) {
+    u16 left = 0, right = 0;
+    u32 mask = attr->mask;
+    int all = mask == 0;
+    int v, reg, mode;
+    u16 x, c, centre, note;
+
+    if (min < 0) {
+        min = 0;
+    }
+    if (min >= 24) {
+        return -3;
+    }
+    if (max >= 24) {
+        max = 23;
+    }
+    if (max < 0 || max < min) {
+        return -3;
+    }
+    max++;
+    for (v = min; v < max; v++) {
+        if (attr->voice & (1 << v)) {
+            reg = v * 8;
+            if (all || (mask & 0x10)) {
+                gSpuRegs[reg + 2] = attr->pitch;
+            }
+            if (all || (mask & 0x40)) {
+                gSpuCentreNotes[v] = attr->sample_note;
+            }
+            if (all || (mask & 0x20)) {
+                centre = gSpuCentreNotes[v];
+                note = attr->note;
+                gSpuRegs[reg + 2] = _spu_note2pitch(centre >> 8, centre & 0xFF, note >> 8, note & 0xFF);
+            }
+            if (all || (mask & 0x80)) {
+                _spu_FsetRXXa(reg | 3, attr->addr);
+            }
+            if (all || (mask & 0x800)) {
+                if (all || (mask & 0x100)) {
+                    switch (attr->a_mode) {
+                    case 1:
+                        mode = 0;
+                        break;
+                    case 5:
+                        mode = 0x80;
+                        break;
+                    default:
+                        mode = 0;
+                        break;
+                    }
+                } else {
+                    mode = 0;
+                }
+                if (attr->ar > 0x7F) {
+                    x = 0x7F;
+                } else {
+                    x = attr->ar;
+                }
+                c = gSpuRegs[reg + 4];
+                c = (c & 0xFF) | ((x | mode) << 8);
+                gSpuRegs[reg + 4] = c;
+            }
+            if (all || (mask & 0x1000)) {
+                if (attr->dr > 0xF) {
+                    x = 0xF;
+                } else {
+                    x = attr->dr;
+                }
+                c = gSpuRegs[reg + 4];
+                c = (c & 0xFF0F) | (x << 4);
+                gSpuRegs[reg + 4] = c;
+            }
+            if (all || (mask & 0x8000)) {
+                if (attr->sl > 0xF) {
+                    x = 0xF;
+                } else {
+                    x = attr->sl;
+                }
+                c = gSpuRegs[reg + 4];
+                c = (c & 0xFFF0) | x;
+                gSpuRegs[reg + 4] = c;
+            }
+            if (all || (mask & 0x2000)) {
+                if (all || (mask & 0x200)) {
+                    switch (attr->s_mode) {
+                    case 1:
+                        mode = 0;
+                        break;
+                    case 3:
+                        mode = 0x100;
+                        break;
+                    case 5:
+                        mode = 0x200;
+                        break;
+                    case 7:
+                        mode = 0x300;
+                        break;
+                    default:
+                        mode = 0x100;
+                        break;
+                    }
+                } else {
+                    mode = 0;
+                }
+                if (attr->sr > 0x7F) {
+                    x = 0x7F;
+                } else {
+                    x = attr->sr;
+                }
+                c = gSpuRegs[reg + 5];
+                c = (c & 0x3F) | ((x | mode) << 6);
+                gSpuRegs[reg + 5] = c;
+            }
+            if (all || (mask & 0x4000)) {
+                if (all || (mask & 0x400)) {
+                    switch (attr->r_mode) {
+                    case 3:
+                        mode = 0;
+                        break;
+                    case 7:
+                        mode = 0x20;
+                        break;
+                    default:
+                        mode = 0;
+                        break;
+                    }
+                } else {
+                    mode = 0;
+                }
+                if (attr->rr > 0x1F) {
+                    x = 0x1F;
+                } else {
+                    x = attr->rr;
+                }
+                c = gSpuRegs[reg + 5];
+                c = (c & 0xFFC0) | (x | mode);
+                gSpuRegs[reg + 5] = c;
+            }
+            if (all || (mask & 0x20000)) {
+                gSpuRegs[reg + 4] = attr->adsr1;
+            }
+            if (all || (mask & 0x40000)) {
+                gSpuRegs[reg + 5] = attr->adsr2;
+            }
+            if (all || (mask & 0x10000)) {
+                _spu_FsetRXXa(reg | 7, attr->loop_addr);
+            }
+            if (all || (mask & 1)) {
+                if (all || (mask & 4)) {
+                    switch (attr->volmodeLeft) {
+                    case 1:
+                        mode = 0x8000;
+                        break;
+                    case 2:
+                        mode = 0x9000;
+                        break;
+                    case 3:
+                        mode = 0xA000;
+                        break;
+                    case 4:
+                        mode = 0xB000;
+                        break;
+                    case 5:
+                        mode = 0xC000;
+                        break;
+                    case 6:
+                        mode = 0xD000;
+                        break;
+                    case 7:
+                        mode = 0xE000;
+                        break;
+                    case 0:
+                    default:
+                        left = attr->volLeft;
+                        mode = 0;
+                        break;
+                    }
+                } else {
+                    left = attr->volLeft;
+                    mode = 0;
+                }
+                if (mode) {
+                    if (attr->volLeft >= 0x80) {
+                        left = 0x7F;
+                    } else if (attr->volLeft < 0) {
+                        left = 0;
+                    } else {
+                        left = attr->volLeft;
+                    }
+                }
+                c = left & 0x7FFF;
+                gSpuRegs[reg + 0] = c | mode;
+            }
+            if (all || (mask & 2)) {
+                if (all || (mask & 8)) {
+                    switch (attr->volmodeRight) {
+                    case 1:
+                        mode = 0x8000;
+                        break;
+                    case 2:
+                        mode = 0x9000;
+                        break;
+                    case 3:
+                        mode = 0xA000;
+                        break;
+                    case 4:
+                        mode = 0xB000;
+                        break;
+                    case 5:
+                        mode = 0xC000;
+                        break;
+                    case 6:
+                        mode = 0xD000;
+                        break;
+                    case 7:
+                        mode = 0xE000;
+                        break;
+                    case 0:
+                    default:
+                        right = attr->volRight;
+                        mode = 0;
+                        break;
+                    }
+                } else {
+                    right = attr->volRight;
+                    mode = 0;
+                }
+                if (mode) {
+                    if (attr->volRight >= 0x80) {
+                        right = 0x7F;
+                    } else if (attr->volRight < 0) {
+                        right = 0;
+                    } else {
+                        right = attr->volRight;
+                    }
+                }
+                c = right & 0x7FFF;
+                gSpuRegs[reg + 1] = c | mode;
+            }
+        }
+    }
+    if (nowait == 0) {
+        volatile int i, n = 1;
+        for (i = 0; i < 2; i++) {
+            n *= 13;
+        }
+    }
+    return 0;
+}
 
 extern volatile u16 *gSpuRegs;
 extern u32 gSpuKeyStat;
@@ -98,14 +360,158 @@ int _spu_pitch2note(u16 centerNote, u16 centerFine, u16 pitch) {
     return (note << 8) | fine;
 }
 
-INCLUDE_ASM("asm/dh3/nonmatchings/psyq", SpuSetReverbModeParam);
-
 typedef struct {
     u32 mask;
     u16 dAPF1, dAPF2, vIIR, vCOMB1, vCOMB2, vCOMB3, vCOMB4, vWALL, vAPF1, vAPF2, mLSAME, mRSAME, mLCOMB1, mRCOMB1,
         mLCOMB2, mRCOMB2, dLSAME, dRSAME, mLDIFF, mRDIFF, mLCOMB3, mRCOMB3, mLCOMB4, mRCOMB4, dLDIFF, dRDIFF, mLAPF1,
         mRAPF1, mLAPF2, mRAPF2, vLIN, vRIN;
 } SpuReverbRegs;
+
+static __inline__ void copy_bytes(u8 *dst, u8 *src, int n) {
+    while (n--) {
+        *dst++ = *src++;
+    }
+}
+
+/* SpuReverbAttr with the depth written out */
+typedef struct {
+    u32 mask;
+    int mode;
+    u16 left, right;
+    int delay, feedback;
+} ReverbAttr;
+extern volatile u16 *gSpuRegs;
+extern SpuReverbRegs gSpuReverbParams[];
+extern u32 gSpuReverbAreaAddrs[];
+extern int gSpuReverbAreaAddr;
+extern volatile int gSpuReverbMode;
+extern volatile u16 gSpuReverbDepthLeft, gSpuReverbDepthRight;
+extern int gSpuReverbDelay, gSpuReverbFeedback;
+
+int SpuSetReverbModeParam(ReverbAttr *attr) {
+    SpuReverbRegs regs;
+    int on = 0, modeSet = 0, delaySet = 0;
+    int clear = 0;
+    int feedbackSet = 0;
+    u32 mask = attr->mask, mode;
+    u16 c;
+    int all = mask == 0, same, cross, idx;
+
+    regs.mask = 0;
+    if (all || (mask & 1)) {
+        mode = attr->mode;
+        if (mode & 0x100) {
+            mode &= ~0x100;
+            clear = 1;
+        }
+        if (mode >= 10 || _SpuIsInAllocateArea_(gSpuReverbAreaAddrs[mode])) {
+            return -1;
+        }
+        modeSet = 1;
+        gSpuReverbMode = mode;
+        idx = gSpuReverbMode;
+        gSpuReverbAreaAddr = gSpuReverbAreaAddrs[idx];
+        copy_bytes((u8 *)&regs, (u8 *)&gSpuReverbParams[idx], sizeof(regs));
+        switch (gSpuReverbMode) {
+        case 7:
+            gSpuReverbFeedback = 127;
+            gSpuReverbDelay = 127;
+            break;
+        case 8:
+            gSpuReverbFeedback = 0;
+            gSpuReverbDelay = 127;
+            break;
+        default:
+            gSpuReverbFeedback = 0;
+            gSpuReverbDelay = 0;
+            break;
+        }
+    }
+    if (all || (mask & 8)) {
+        switch (gSpuReverbMode) {
+        case 7:
+        case 8:
+            delaySet = 1;
+            if (!modeSet) {
+                copy_bytes((u8 *)&regs, (u8 *)&gSpuReverbParams[gSpuReverbMode], sizeof(regs));
+                regs.mask = 0xC011C00;
+            }
+            gSpuReverbDelay = attr->delay;
+            same = (gSpuReverbDelay << 13) / 127;
+            cross = (gSpuReverbDelay << 12) / 127;
+            regs.mLSAME = same - regs.dAPF1;
+            regs.mRSAME = cross - regs.dAPF2;
+            regs.mLCOMB1 = cross + regs.mRCOMB1;
+            regs.dLSAME = cross + regs.dRSAME;
+            regs.mLAPF1 = cross + regs.mLAPF2;
+            regs.mRAPF1 = cross + regs.mRAPF2;
+            break;
+        default:
+            gSpuReverbDelay = 0;
+            break;
+        }
+    }
+    if (all || (mask & 0x10)) {
+        switch (gSpuReverbMode) {
+        case 7:
+        case 8:
+            feedbackSet = 1;
+            if (!modeSet) {
+                if (!delaySet) {
+                    copy_bytes((u8 *)&regs, (u8 *)&gSpuReverbParams[gSpuReverbMode], sizeof(regs));
+                    regs.mask = 0x80;
+                } else {
+                    regs.mask |= 0x80;
+                }
+            }
+            gSpuReverbFeedback = attr->feedback;
+            regs.vWALL = gSpuReverbFeedback * 0x8100 / 127;
+            break;
+        default:
+            gSpuReverbFeedback = 0;
+            break;
+        }
+    }
+    if (modeSet) {
+        on = (gSpuRegs[0xD5] >> 7) & 1;
+        if (on) {
+            c = gSpuRegs[0xD5];
+            c &= ~0x80;
+            gSpuRegs[0xD5] = c;
+        }
+    }
+    if (!modeSet) {
+        if (all || (mask & 2)) {
+            gSpuRegs[0xC2] = attr->left;
+            gSpuReverbDepthLeft = attr->left;
+        }
+        if (all || (mask & 4)) {
+            gSpuRegs[0xC3] = attr->right;
+            gSpuReverbDepthRight = attr->right;
+        }
+    } else {
+        gSpuRegs[0xC2] = 0;
+        gSpuRegs[0xC3] = 0;
+        gSpuReverbDepthLeft = 0;
+        gSpuReverbDepthRight = 0;
+    }
+    if (modeSet || delaySet || feedbackSet) {
+        _spu_setReverbAttr(&regs);
+    }
+    if (clear) {
+        SpuClearReverbWorkArea(gSpuReverbMode);
+    }
+    if (modeSet) {
+        _spu_FsetRXX(0xD1, gSpuReverbAreaAddr, 0);
+        if (on) {
+            c = gSpuRegs[0xD5];
+            c |= 0x80;
+            gSpuRegs[0xD5] = c;
+        }
+    }
+    return 0;
+}
+
 extern volatile u16 *gSpuRegs;
 
 void _spu_setReverbAttr(SpuReverbRegs *regs) {
@@ -262,10 +668,6 @@ int _SpuIsInAllocateArea_(u32 addr) {
     }
     return 0;
 }
-
-INCLUDE_RODATA("asm/dh3/nonmatchings/psyq", jtbl_800870D8);
-
-INCLUDE_RODATA("asm/dh3/nonmatchings/psyq", jtbl_800870F8);
 
 typedef struct {
     s16 left, right;

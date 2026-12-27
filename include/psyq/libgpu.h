@@ -183,6 +183,14 @@ typedef struct {
     s16 x0, y0;
 } TILE_1;
 
+typedef struct {
+    u32 tag;
+    u8 r0, g0, b0, code;
+    s16 x0, y0;
+    u8 u0, v0;
+    u16 clut;
+} SPRT_8;
+
 void AddPrim(void *ot, void *p);
 void AddPrims(void *ot, void *p0, void *p1);
 int ClearImage(RECT *rect, u8 r, u8 g, u8 b);
@@ -215,6 +223,7 @@ void SetPolyG4(void *p);
 void SetSemiTrans(void *p, int abe);
 void SetShadeTex(void *p, int tge);
 void SetSprt(void *p);
+void SetSprt8(void *p);
 void SetTile(TILE *p);
 int StoreImage(RECT *rect, u32 *p);
 

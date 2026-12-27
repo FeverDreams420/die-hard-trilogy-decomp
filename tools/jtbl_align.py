@@ -22,6 +22,10 @@ A function with several tables that need different padding lists one n+m per
 table, in order, separated by "/" (DH1 0x80057A10: 0+4/0, padding after its
 first table only). A single n+m applies to every table of the function.
 
+GCC 2.6.3 (the PsyQ library files) writes ".align 3" alone. It is kept there,
+because most tables fit it; a function named as <func>=0 has a table that is
+only word aligned in its file (DH2 0x80084AE8, FntPrint).
+
 usage: python jtbl_align.py [func=n[+m][/n[+m]...] ...]
 """
 import re
@@ -54,6 +58,9 @@ while i < len(lines):
                 out.append(f"\t.space\t{before}")
             table += 1
         i += 2
+        continue
+    if line == "\t.align\t3" and func in pad:
+        lines[i : i + 1] = [line, "\t.align\t2"]
         continue
     if after and not line.startswith("\t.word\t") and not line.endswith(":"):
         out.append(f"\t.space\t{after}")

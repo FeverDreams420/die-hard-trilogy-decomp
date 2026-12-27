@@ -1347,9 +1347,9 @@ INCLUDE_DATA("asm/dh1/nonmatchings/psyq", gCdDmaCount);
 
 INCLUDE_DATA("asm/dh1/nonmatchings/psyq", gCdDmaCtrl);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/psyq", D_80090E48);
+INCLUDE_DATA("asm/dh1/nonmatchings/psyq", gCdCachedDir);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/psyq", D_80090E4C);
+INCLUDE_DATA("asm/dh1/nonmatchings/psyq", gCdCachedMedia);
 
 INCLUDE_DATA("asm/dh1/nonmatchings/psyq", gCdReadCallback);
 
@@ -1409,15 +1409,15 @@ INCLUDE_DATA("asm/dh1/nonmatchings/psyq", gSpuReverbAreaOn);
 
 INCLUDE_DATA("asm/dh1/nonmatchings/psyq", gSpuReverbAreaAddr);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/psyq", D_80090F68);
+INCLUDE_DATA("asm/dh1/nonmatchings/psyq", gSpuReverbMode);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/psyq", D_80090F6C);
+INCLUDE_DATA("asm/dh1/nonmatchings/psyq", gSpuReverbDepthLeft);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/psyq", D_80090F70);
+INCLUDE_DATA("asm/dh1/nonmatchings/psyq", gSpuReverbDelay);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/psyq", D_80090F74);
+INCLUDE_DATA("asm/dh1/nonmatchings/psyq", gSpuReverbFeedback);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/psyq", D_80090F78);
+INCLUDE_DATA("asm/dh1/nonmatchings/psyq", gSpuCentreNotes);
 
 INCLUDE_DATA("asm/dh1/nonmatchings/psyq", gSpuEvDma);
 
@@ -1477,7 +1477,7 @@ INCLUDE_DATA("asm/dh1/nonmatchings/psyq", gSpuMemList);
 
 INCLUDE_DATA("asm/dh1/nonmatchings/psyq", gSpuReverbAreaAddrs);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/psyq", D_80091470);
+INCLUDE_DATA("asm/dh1/nonmatchings/psyq", gSpuReverbParams);
 
 INCLUDE_DATA("asm/dh1/nonmatchings/psyq", D_80091718);
 
@@ -1513,4 +1513,4 @@ INCLUDE_DATA("asm/dh1/nonmatchings/psyq", D_800921E0);
 
 INCLUDE_DATA("asm/dh1/nonmatchings/psyq", D_800A21E0);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/psyq", D_800A29E0);
+INCLUDE_DATA("asm/dh1/nonmatchings/psyq", gPrintSpecInit);

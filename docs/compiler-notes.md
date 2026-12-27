@@ -780,6 +780,15 @@ The library code linked into DH1, DH2 and DH3 was built with a different compile
 - `if (h <= limit) { } else { mode |= 0x24; }` and `if (h > limit)` place the block differently (`PutDispEnv`); `if (t == 1 || t == 2) return a; return b;` and the `?:` form also differ (`get_mode`, `SetDrawTPage`).
 - `table[(k << 4) + f]` and `table[k * 16 + f]` give a different operand order (`_spu_note2pitch`); so do `hi < v ? hi : v` and `v > hi ? hi : v` in a clamp (`_dws`, `_drs`).
 - A loop that clears the rest of an array needs its own counter when the first loop's counter is read later (`getintr`).
+- `va_arg` in `sprintf` and `FntPrint` steps the argument pointer through its address (`*(*(type **)&ap)++`, `include/psyq/stdarg.h`), so `ap` stays on the stack; with `ap += 4` or `*((type *)ap)++` it goes to a register (DH2 0x80087698, 0x80084AE8).
+- `if (isLong) n = va_arg(ap, long); else n = va_arg(ap, int);` leaves no test behind, since both arms are the same code, but the two reads stay apart from the flag load that follows. An unexplained `nop` after a load, where the scheduler had something to put there, can be the trace of such an `if` (`sprintf`).
+- `volatile` on the SPU registers isn't enough where the original stores in source order: the variables stored next to them are `volatile` too (`gSpuReverbDepthLeft`, `SpuSetReverbModeParam`). They are also two variables, not an array or struct.
+- A register update in three steps (`c = reg; c = (c & mask) | bits; reg = c;`) gives a different register for the masked value than one expression does (`_SpuSetVoiceAttr`, DH2 0x80078F8C).
+- A store through a struct pointer doesn't stop GCC from moving the load of a global above it; a store through a `u16 *` does (`StCdInterrupt`).
+- `for (i = 0; p < end;) { ...; if (++i >= n) break; }` gives a constant first test (`li v0,1; beqz v0`) when `p` starts at the array that `end` is in; with `i < n && p < end` it doesn't (`CD_newmedia`, DH1 0x80073F64).
+- A condition written out in each `case` instead of a shared `goto` raises the priority of the variables it tests, though the code is merged (`FntFlush`, DH2 0x800847C4).
+- `(&table[i].member)->field = x` keeps the address of the element in a register; `table[i].member.field = x` puts the field's offset in the symbol (`FntOpen`, DH2 0x8008450C).
+- `strcpy` of a short string constant is copied inline in `CD_cachefile`, so that file was probably built with GCC's builtins on.
 - A do/while loop over an `s16 i` whose index the original keeps sign-extended in a saved register (and reuses for `i << 8`): copy it into an `s32 j = i` after the first call in the body and index with `j` (DH3 0x8006B170, DH2 0x8006F110).
 - Two plain loads of the same global in one block mean it was declared `volatile` (DH2 `D_801F7544`, 0x8006F110); a `*(T volatile *)&x` cast gives an `addiu`/`lw 0` pair instead.
 - A `const` extern table lets GCC keep an element in a register across stores; the original reloads it after each store, so declare such tables without `const` (DH1 0x80032A68, `gShardTris`).

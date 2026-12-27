@@ -1,6 +1,7 @@
 #include "common.h"
 #include "psyq/libcd.h"
 #include "psyq/libgpu.h"
+#include "psyq/stdarg.h"
 
 typedef struct {
     u8 sync;
@@ -504,37 +505,287 @@ void callback(void) {
     *gCdReg0 = index;
 }
 
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq_cd", CdSearchFile);
+extern CdlFILE gCdFileCache[];
+extern int gLibCdDebug, gLibCdShellOpens, gCdCachedMedia;
+extern char gCdPathLevelText[], gCdDirNotFoundText[], gCdDirDiskErrorText[], gCdSearchFileText[], gCdFileFoundText[],
+    gCdFileNotFoundText[];
+
+CdlFILE *CdSearchFile(CdlFILE *fp, char *name) {
+    char dir[32];
+    int i, parent;
+    char *path, *d;
+
+    if (gCdCachedMedia != gLibCdShellOpens) {
+        if (CD_newmedia() == 0) {
+
+            return 0;
+        }
+        gCdCachedMedia = gLibCdShellOpens;
+    }
+    if (name[0] != '\\') {
+        return 0;
+    }
+    dir[0] = 0;
+    parent = 1;
+    path = name;
+    for (i = 0; i < 8; i++) {
+        d = dir;
+        while (*path != '\\' && *path) {
+            *d++ = *path++;
+        }
+        if (*path == 0) {
+            break;
+        }
+        path++;
+        *d = 0;
+        parent = CD_searchdir(parent, dir);
+        if (parent == -1) {
+            dir[0] = 0;
+            break;
+        }
+    }
+    if (i >= 8) {
+        if (gLibCdDebug > 0) {
+            printf(gCdPathLevelText, name, i);
+        }
+        return 0;
+    }
+    if (dir[0] == 0) {
+        if (gLibCdDebug > 0) {
+            printf(gCdDirNotFoundText, name);
+        }
+        return 0;
+    }
+    *d = 0;
+    if (CD_cachefile(parent) == 0) {
+
+        if (gLibCdDebug > 0) {
+            printf(gCdDirDiskErrorText);
+        }
+        return 0;
+    }
+    if (gLibCdDebug >= 2) {
+        printf(gCdSearchFileText, dir);
+    }
+    for (i = 0; i < 64; i++) {
+        if (gCdFileCache[i].name[0] == 0) {
+            break;
+        }
+        if (_cmp(gCdFileCache[i].name, dir)) {
+            if (gLibCdDebug >= 2) {
+                printf(gCdFileFoundText, dir);
+            }
+            *fp = gCdFileCache[i];
+            return &gCdFileCache[i];
+        }
+    }
+    if (gLibCdDebug > 0) {
+        printf(gCdFileNotFoundText, dir);
+    }
+    return 0;
+}
 
 int _cmp(char *a, char *b) {
     return strncmp(a, b, 12) == 0;
 }
 
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq_cd", CD_newmedia);
-
-/* directory cache at 0x800A4088 */
+/* 32-bit value at any address */
 typedef struct {
-    int id;
-    int parent;
-    char name[36];
+    u8 bytes[4];
+} Unaligned32;
+typedef struct {
+    int id, parent, loc;
+    char name[32];
 } CdPathEntry;
+extern CdPathEntry gCdPathTable[];
+extern u8 gCdBuffer[];
+extern int gLibCdDebug, gCdCachedDir;
+extern char gCdPvdDiskErrorText[], gCdVolumeId[], gCdPvdFormatText[], gCdPathDiskErrorText[], gCdNewMediaText[],
+    gCdPathEntryText[], gCdPathCountText[];
+
+int CD_newmedia(void) {
+    int i, pos;
+    u8 *p;
+
+    if (cd_read(1, 16, gCdBuffer) != 1) {
+        if (gLibCdDebug > 0) {
+            printf(gCdPvdDiskErrorText);
+        }
+        return 0;
+    }
+    if (strncmp(&gCdBuffer[1], gCdVolumeId, 5)) {
+        if (gLibCdDebug > 0) {
+            printf(gCdPvdFormatText);
+        }
+        return 0;
+    }
+    *(Unaligned32 *)&pos = *(Unaligned32 *)&gCdBuffer[0x8C];
+    if (cd_read(1, pos, gCdBuffer) != 1) {
+        if (gLibCdDebug > 0) {
+            printf(gCdPathDiskErrorText, pos);
+        }
+        return 0;
+    }
+    if (gLibCdDebug >= 2) {
+        printf(gCdNewMediaText);
+    }
+    p = gCdBuffer;
+    for (i = 0; p < &gCdBuffer[0x800];) {
+        if (*p == 0) {
+            break;
+        }
+        *(Unaligned32 *)&gCdPathTable[i].loc = *(Unaligned32 *)&p[2];
+        gCdPathTable[i].parent = p[6];
+        gCdPathTable[i].id = i + 1;
+        memcpy_800745F8(gCdPathTable[i].name, p + 8, *p);
+        gCdPathTable[i].name[*p] = 0;
+        p += 8 + *p + *p % 2;
+        if (gLibCdDebug >= 2) {
+            printf(gCdPathEntryText, gCdPathTable[i].loc, gCdPathTable[i].id, gCdPathTable[i].parent,
+                   gCdPathTable[i].name);
+        }
+        if (++i >= 128) {
+            break;
+        }
+    }
+    if (i < 128) {
+        gCdPathTable[i].parent = 0;
+    }
+    gCdCachedDir = 0;
+    if (gLibCdDebug >= 2) {
+        printf(gCdPathCountText, i);
+    }
+    return 1;
+}
+
 extern CdPathEntry gCdPathTable[];
 
 int CD_searchdir(int parent, char *name) {
     int i;
 
     for (i = 0; i < 128; i++) {
-        if (gCdPathTable[i].id == 0) {
+        if (gCdPathTable[i].parent == 0) {
             return -1;
         }
-        if (gCdPathTable[i].id == parent && strcmp(name, gCdPathTable[i].name) == 0) {
+        if (gCdPathTable[i].parent == parent && strcmp(name, gCdPathTable[i].name) == 0) {
             return i + 1;
         }
     }
     return -1;
 }
 
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq_cd", CD_cachefile);
+INCLUDE_RODATA("asm/dh1/nonmatchings/psyq_cd", gCdSyncName);
+
+INCLUDE_RODATA("asm/dh1/nonmatchings/psyq_cd", gCdReadyName);
+
+INCLUDE_RODATA("asm/dh1/nonmatchings/psyq_cd", gCdComText);
+
+INCLUDE_RODATA("asm/dh1/nonmatchings/psyq_cd", gCdNoParamText);
+
+INCLUDE_RODATA("asm/dh1/nonmatchings/psyq_cd", gCdCwName);
+
+INCLUDE_RODATA("asm/dh1/nonmatchings/psyq_cd", D_8007BD18);
+
+INCLUDE_RODATA("asm/dh1/nonmatchings/psyq_cd", gCdInitText);
+
+INCLUDE_RODATA("asm/dh1/nonmatchings/psyq_cd", gCdInitAddrText);
+
+INCLUDE_RODATA("asm/dh1/nonmatchings/psyq_cd", gCdDataSyncName);
+
+INCLUDE_RODATA("asm/dh1/nonmatchings/psyq_cd", gCdPathLevelText);
+
+INCLUDE_RODATA("asm/dh1/nonmatchings/psyq_cd", gCdDirNotFoundText);
+
+INCLUDE_RODATA("asm/dh1/nonmatchings/psyq_cd", gCdDirDiskErrorText);
+
+INCLUDE_RODATA("asm/dh1/nonmatchings/psyq_cd", gCdSearchFileText);
+
+INCLUDE_RODATA("asm/dh1/nonmatchings/psyq_cd", gCdFileFoundText);
+
+INCLUDE_RODATA("asm/dh1/nonmatchings/psyq_cd", gCdFileNotFoundText);
+
+INCLUDE_RODATA("asm/dh1/nonmatchings/psyq_cd", gCdPvdDiskErrorText);
+
+INCLUDE_RODATA("asm/dh1/nonmatchings/psyq_cd", gCdVolumeId);
+
+INCLUDE_RODATA("asm/dh1/nonmatchings/psyq_cd", gCdPvdFormatText);
+
+INCLUDE_RODATA("asm/dh1/nonmatchings/psyq_cd", gCdPathDiskErrorText);
+
+INCLUDE_RODATA("asm/dh1/nonmatchings/psyq_cd", gCdNewMediaText);
+
+INCLUDE_RODATA("asm/dh1/nonmatchings/psyq_cd", gCdPathEntryText);
+
+INCLUDE_RODATA("asm/dh1/nonmatchings/psyq_cd", gCdPathCountText);
+
+INCLUDE_RODATA("asm/dh1/nonmatchings/psyq_cd", gCdCacheDiskErrorText);
+
+INCLUDE_RODATA("asm/dh1/nonmatchings/psyq_cd", gCdCacheFileText);
+
+extern CdPathEntry gCdPathTable[];
+extern CdlFILE gCdFileCache[];
+extern u8 gCdBuffer[];
+extern int gLibCdDebug, gCdCachedDir;
+extern char gCdCacheDiskErrorText[], gCdCacheFileText[], gCdFileEntryText[], gCdFileCountText[];
+
+/* copied inline, not a call */
+#define strcpy __builtin_strcpy
+
+int CD_cachefile(int dir) {
+    int i, pos;
+    u8 *p;
+
+    if (dir == gCdCachedDir) {
+        return 1;
+    }
+    if (cd_read(1, (gCdPathTable + dir - 1)->loc, gCdBuffer) != 1) {
+        if (gLibCdDebug > 0) {
+            printf(gCdCacheDiskErrorText);
+        }
+        return -1;
+    }
+    if (gLibCdDebug >= 2) {
+        printf(gCdCacheFileText);
+    }
+    p = gCdBuffer;
+    for (i = 0; p < &gCdBuffer[0x800];) {
+        if (*p == 0) {
+            break;
+        }
+        *(Unaligned32 *)&pos = *(Unaligned32 *)&p[2];
+        CdIntToPos(pos, &gCdFileCache[i].pos);
+        *(Unaligned32 *)&gCdFileCache[i].size = *(Unaligned32 *)&p[10];
+        switch (i) {
+        case 0:
+            strcpy(gCdFileCache[0].name, ".");
+            break;
+        case 1:
+            strcpy(gCdFileCache[1].name, "..");
+            break;
+        default:
+            memcpy_800745F8(gCdFileCache[i].name, p + 33, p[32]);
+            gCdFileCache[i].name[p[32]] = 0;
+            break;
+        }
+        if (gLibCdDebug >= 2) {
+            printf(gCdFileEntryText, gCdFileCache[i].pos.minute, gCdFileCache[i].pos.second, gCdFileCache[i].pos.sector,
+                   gCdFileCache[i].size, gCdFileCache[i].name);
+        }
+        p += *p;
+        if (++i >= 64) {
+            break;
+        }
+    }
+    gCdCachedDir = dir;
+    if (i < 64) {
+        gCdFileCache[i].name[0] = 0;
+    }
+    if (gLibCdDebug >= 2) {
+        printf(gCdFileCountText, i);
+    }
+    return 1;
+}
+#undef strcpy
 
 int cd_read(int sectors, int pos, u32 *buf) {
     CdlLOC loc;
@@ -1456,14 +1707,158 @@ int _SpuIsInAllocateArea_(u32 addr) {
     return 0;
 }
 
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq_cd", SpuSetReverbModeParam);
-
 typedef struct {
     u32 mask;
     u16 dAPF1, dAPF2, vIIR, vCOMB1, vCOMB2, vCOMB3, vCOMB4, vWALL, vAPF1, vAPF2, mLSAME, mRSAME, mLCOMB1, mRCOMB1,
         mLCOMB2, mRCOMB2, dLSAME, dRSAME, mLDIFF, mRDIFF, mLCOMB3, mRCOMB3, mLCOMB4, mRCOMB4, dLDIFF, dRDIFF, mLAPF1,
         mRAPF1, mLAPF2, mRAPF2, vLIN, vRIN;
 } SpuReverbRegs;
+
+static __inline__ void copy_bytes(u8 *dst, u8 *src, int n) {
+    while (n--) {
+        *dst++ = *src++;
+    }
+}
+
+/* SpuReverbAttr with the depth written out */
+typedef struct {
+    u32 mask;
+    int mode;
+    u16 left, right;
+    int delay, feedback;
+} ReverbAttr;
+extern volatile u16 *gSpuRegs;
+extern SpuReverbRegs gSpuReverbParams[];
+extern u32 gSpuReverbAreaAddrs[];
+extern int gSpuReverbAreaAddr;
+extern volatile int gSpuReverbMode;
+extern volatile u16 gSpuReverbDepthLeft, gSpuReverbDepthRight;
+extern int gSpuReverbDelay, gSpuReverbFeedback;
+
+int SpuSetReverbModeParam(ReverbAttr *attr) {
+    SpuReverbRegs regs;
+    int on = 0, modeSet = 0, delaySet = 0;
+    int clear = 0;
+    int feedbackSet = 0;
+    u32 mask = attr->mask, mode;
+    u16 c;
+    int all = mask == 0, same, cross, idx;
+
+    regs.mask = 0;
+    if (all || (mask & 1)) {
+        mode = attr->mode;
+        if (mode & 0x100) {
+            mode &= ~0x100;
+            clear = 1;
+        }
+        if (mode >= 10 || _SpuIsInAllocateArea_(gSpuReverbAreaAddrs[mode])) {
+            return -1;
+        }
+        modeSet = 1;
+        gSpuReverbMode = mode;
+        idx = gSpuReverbMode;
+        gSpuReverbAreaAddr = gSpuReverbAreaAddrs[idx];
+        copy_bytes((u8 *)&regs, (u8 *)&gSpuReverbParams[idx], sizeof(regs));
+        switch (gSpuReverbMode) {
+        case 7:
+            gSpuReverbFeedback = 127;
+            gSpuReverbDelay = 127;
+            break;
+        case 8:
+            gSpuReverbFeedback = 0;
+            gSpuReverbDelay = 127;
+            break;
+        default:
+            gSpuReverbFeedback = 0;
+            gSpuReverbDelay = 0;
+            break;
+        }
+    }
+    if (all || (mask & 8)) {
+        switch (gSpuReverbMode) {
+        case 7:
+        case 8:
+            delaySet = 1;
+            if (!modeSet) {
+                copy_bytes((u8 *)&regs, (u8 *)&gSpuReverbParams[gSpuReverbMode], sizeof(regs));
+                regs.mask = 0xC011C00;
+            }
+            gSpuReverbDelay = attr->delay;
+            same = (gSpuReverbDelay << 13) / 127;
+            cross = (gSpuReverbDelay << 12) / 127;
+            regs.mLSAME = same - regs.dAPF1;
+            regs.mRSAME = cross - regs.dAPF2;
+            regs.mLCOMB1 = cross + regs.mRCOMB1;
+            regs.dLSAME = cross + regs.dRSAME;
+            regs.mLAPF1 = cross + regs.mLAPF2;
+            regs.mRAPF1 = cross + regs.mRAPF2;
+            break;
+        default:
+            gSpuReverbDelay = 0;
+            break;
+        }
+    }
+    if (all || (mask & 0x10)) {
+        switch (gSpuReverbMode) {
+        case 7:
+        case 8:
+            feedbackSet = 1;
+            if (!modeSet) {
+                if (!delaySet) {
+                    copy_bytes((u8 *)&regs, (u8 *)&gSpuReverbParams[gSpuReverbMode], sizeof(regs));
+                    regs.mask = 0x80;
+                } else {
+                    regs.mask |= 0x80;
+                }
+            }
+            gSpuReverbFeedback = attr->feedback;
+            regs.vWALL = gSpuReverbFeedback * 0x8100 / 127;
+            break;
+        default:
+            gSpuReverbFeedback = 0;
+            break;
+        }
+    }
+    if (modeSet) {
+        on = (gSpuRegs[0xD5] >> 7) & 1;
+        if (on) {
+            c = gSpuRegs[0xD5];
+            c &= ~0x80;
+            gSpuRegs[0xD5] = c;
+        }
+    }
+    if (!modeSet) {
+        if (all || (mask & 2)) {
+            gSpuRegs[0xC2] = attr->left;
+            gSpuReverbDepthLeft = attr->left;
+        }
+        if (all || (mask & 4)) {
+            gSpuRegs[0xC3] = attr->right;
+            gSpuReverbDepthRight = attr->right;
+        }
+    } else {
+        gSpuRegs[0xC2] = 0;
+        gSpuRegs[0xC3] = 0;
+        gSpuReverbDepthLeft = 0;
+        gSpuReverbDepthRight = 0;
+    }
+    if (modeSet || delaySet || feedbackSet) {
+        _spu_setReverbAttr(&regs);
+    }
+    if (clear) {
+        SpuClearReverbWorkArea(gSpuReverbMode);
+    }
+    if (modeSet) {
+        _spu_FsetRXX(0xD1, gSpuReverbAreaAddr, 0);
+        if (on) {
+            c = gSpuRegs[0xD5];
+            c |= 0x80;
+            gSpuRegs[0xD5] = c;
+        }
+    }
+    return 0;
+}
+
 extern volatile u16 *gSpuRegs;
 
 void _spu_setReverbAttr(SpuReverbRegs *regs) {
@@ -1690,7 +2085,289 @@ void SpuSetVoiceAttr(void *attr) {
     _SpuSetVoiceAttr(attr, 0, 0x17, 0);
 }
 
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq_cd", _SpuSetVoiceAttr);
+INCLUDE_RODATA("asm/dh1/nonmatchings/psyq_cd", gCdFileEntryText);
+
+INCLUDE_RODATA("asm/dh1/nonmatchings/psyq_cd", gCdFileCountText);
+
+INCLUDE_RODATA("asm/dh1/nonmatchings/psyq_cd", gCdSectorErrorText);
+
+INCLUDE_RODATA("asm/dh1/nonmatchings/psyq_cd", gCdShellOpenText);
+
+INCLUDE_RODATA("asm/dh1/nonmatchings/psyq_cd", gCdRetryText);
+
+INCLUDE_RODATA("asm/dh1/nonmatchings/psyq_cd", D_8007BFA0);
+
+INCLUDE_RODATA("asm/dh1/nonmatchings/psyq_cd", gSpuTimeoutText);
+
+INCLUDE_RODATA("asm/dh1/nonmatchings/psyq_cd", gSpuWaitResetText);
+
+INCLUDE_RODATA("asm/dh1/nonmatchings/psyq_cd", gSpuWaitReadyText);
+
+INCLUDE_RODATA("asm/dh1/nonmatchings/psyq_cd", gSpuWaitDoneText);
+
+/* SpuVoiceAttr with the volumes written out */
+typedef struct {
+    u32 voice, mask;
+    s16 volLeft, volRight, volmodeLeft, volmodeRight, volxLeft, volxRight;
+    u16 pitch, note, sample_note;
+    s16 envx;
+    u32 addr, loop_addr;
+    int a_mode, s_mode, r_mode;
+    u16 ar, dr, sr, rr, sl, adsr1, adsr2;
+} VoiceAttr;
+extern volatile u16 *gSpuRegs;
+extern u16 gSpuCentreNotes[];
+u16 _spu_note2pitch(u16 centerNote, u16 centerFine, u16 note, u16 fine);
+
+int _SpuSetVoiceAttr(VoiceAttr *attr, int min, int max, int nowait) {
+    u16 left = 0, right = 0;
+    u32 mask = attr->mask;
+    int all = mask == 0;
+    int v, reg, mode;
+    u16 x, c, centre, note;
+
+    if (min < 0) {
+        min = 0;
+    }
+    if (min >= 24) {
+        return -3;
+    }
+    if (max >= 24) {
+        max = 23;
+    }
+    if (max < 0 || max < min) {
+        return -3;
+    }
+    max++;
+    for (v = min; v < max; v++) {
+        if (attr->voice & (1 << v)) {
+            reg = v * 8;
+            if (all || (mask & 0x10)) {
+                gSpuRegs[reg + 2] = attr->pitch;
+            }
+            if (all || (mask & 0x40)) {
+                gSpuCentreNotes[v] = attr->sample_note;
+            }
+            if (all || (mask & 0x20)) {
+                centre = gSpuCentreNotes[v];
+                note = attr->note;
+                gSpuRegs[reg + 2] = _spu_note2pitch(centre >> 8, centre & 0xFF, note >> 8, note & 0xFF);
+            }
+            if (all || (mask & 0x80)) {
+                _spu_FsetRXXa(reg | 3, attr->addr);
+            }
+            if (all || (mask & 0x800)) {
+                if (all || (mask & 0x100)) {
+                    switch (attr->a_mode) {
+                    case 1:
+                        mode = 0;
+                        break;
+                    case 5:
+                        mode = 0x80;
+                        break;
+                    default:
+                        mode = 0;
+                        break;
+                    }
+                } else {
+                    mode = 0;
+                }
+                if (attr->ar > 0x7F) {
+                    x = 0x7F;
+                } else {
+                    x = attr->ar;
+                }
+                c = gSpuRegs[reg + 4];
+                c = (c & 0xFF) | ((x | mode) << 8);
+                gSpuRegs[reg + 4] = c;
+            }
+            if (all || (mask & 0x1000)) {
+                if (attr->dr > 0xF) {
+                    x = 0xF;
+                } else {
+                    x = attr->dr;
+                }
+                c = gSpuRegs[reg + 4];
+                c = (c & 0xFF0F) | (x << 4);
+                gSpuRegs[reg + 4] = c;
+            }
+            if (all || (mask & 0x8000)) {
+                if (attr->sl > 0xF) {
+                    x = 0xF;
+                } else {
+                    x = attr->sl;
+                }
+                c = gSpuRegs[reg + 4];
+                c = (c & 0xFFF0) | x;
+                gSpuRegs[reg + 4] = c;
+            }
+            if (all || (mask & 0x2000)) {
+                if (all || (mask & 0x200)) {
+                    switch (attr->s_mode) {
+                    case 1:
+                        mode = 0;
+                        break;
+                    case 3:
+                        mode = 0x100;
+                        break;
+                    case 5:
+                        mode = 0x200;
+                        break;
+                    case 7:
+                        mode = 0x300;
+                        break;
+                    default:
+                        mode = 0x100;
+                        break;
+                    }
+                } else {
+                    mode = 0;
+                }
+                if (attr->sr > 0x7F) {
+                    x = 0x7F;
+                } else {
+                    x = attr->sr;
+                }
+                c = gSpuRegs[reg + 5];
+                c = (c & 0x3F) | ((x | mode) << 6);
+                gSpuRegs[reg + 5] = c;
+            }
+            if (all || (mask & 0x4000)) {
+                if (all || (mask & 0x400)) {
+                    switch (attr->r_mode) {
+                    case 3:
+                        mode = 0;
+                        break;
+                    case 7:
+                        mode = 0x20;
+                        break;
+                    default:
+                        mode = 0;
+                        break;
+                    }
+                } else {
+                    mode = 0;
+                }
+                if (attr->rr > 0x1F) {
+                    x = 0x1F;
+                } else {
+                    x = attr->rr;
+                }
+                c = gSpuRegs[reg + 5];
+                c = (c & 0xFFC0) | (x | mode);
+                gSpuRegs[reg + 5] = c;
+            }
+            if (all || (mask & 0x20000)) {
+                gSpuRegs[reg + 4] = attr->adsr1;
+            }
+            if (all || (mask & 0x40000)) {
+                gSpuRegs[reg + 5] = attr->adsr2;
+            }
+            if (all || (mask & 0x10000)) {
+                _spu_FsetRXXa(reg | 7, attr->loop_addr);
+            }
+            if (all || (mask & 1)) {
+                if (all || (mask & 4)) {
+                    switch (attr->volmodeLeft) {
+                    case 1:
+                        mode = 0x8000;
+                        break;
+                    case 2:
+                        mode = 0x9000;
+                        break;
+                    case 3:
+                        mode = 0xA000;
+                        break;
+                    case 4:
+                        mode = 0xB000;
+                        break;
+                    case 5:
+                        mode = 0xC000;
+                        break;
+                    case 6:
+                        mode = 0xD000;
+                        break;
+                    case 7:
+                        mode = 0xE000;
+                        break;
+                    case 0:
+                    default:
+                        left = attr->volLeft;
+                        mode = 0;
+                        break;
+                    }
+                } else {
+                    left = attr->volLeft;
+                    mode = 0;
+                }
+                if (mode) {
+                    if (attr->volLeft >= 0x80) {
+                        left = 0x7F;
+                    } else if (attr->volLeft < 0) {
+                        left = 0;
+                    } else {
+                        left = attr->volLeft;
+                    }
+                }
+                c = left & 0x7FFF;
+                gSpuRegs[reg + 0] = c | mode;
+            }
+            if (all || (mask & 2)) {
+                if (all || (mask & 8)) {
+                    switch (attr->volmodeRight) {
+                    case 1:
+                        mode = 0x8000;
+                        break;
+                    case 2:
+                        mode = 0x9000;
+                        break;
+                    case 3:
+                        mode = 0xA000;
+                        break;
+                    case 4:
+                        mode = 0xB000;
+                        break;
+                    case 5:
+                        mode = 0xC000;
+                        break;
+                    case 6:
+                        mode = 0xD000;
+                        break;
+                    case 7:
+                        mode = 0xE000;
+                        break;
+                    case 0:
+                    default:
+                        right = attr->volRight;
+                        mode = 0;
+                        break;
+                    }
+                } else {
+                    right = attr->volRight;
+                    mode = 0;
+                }
+                if (mode) {
+                    if (attr->volRight >= 0x80) {
+                        right = 0x7F;
+                    } else if (attr->volRight < 0) {
+                        right = 0;
+                    } else {
+                        right = attr->volRight;
+                    }
+                }
+                c = right & 0x7FFF;
+                gSpuRegs[reg + 1] = c | mode;
+            }
+        }
+    }
+    if (nowait == 0) {
+        volatile int i, n = 1;
+        for (i = 0; i < 2; i++) {
+            n *= 13;
+        }
+    }
+    return 0;
+}
 
 extern volatile u16 *gSpuRegs;
 extern u32 gSpuKeyStat;
@@ -1785,82 +2462,6 @@ int SpuIsTransferCompleted(int wait) {
     }
     return done;
 }
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq_cd", gCdSyncName);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq_cd", gCdReadyName);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq_cd", gCdComText);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq_cd", gCdNoParamText);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq_cd", gCdCwName);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq_cd", D_8007BD18);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq_cd", gCdInitText);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq_cd", gCdInitAddrText);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq_cd", gCdDataSyncName);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq_cd", D_8007BD70);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq_cd", D_8007BD8C);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq_cd", D_8007BDA4);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq_cd", D_8007BDC0);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq_cd", D_8007BDE0);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq_cd", D_8007BDEC);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq_cd", D_8007BDFC);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq_cd", D_8007BE28);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq_cd", D_8007BE30);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq_cd", D_8007BE60);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq_cd", D_8007BE84);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq_cd", D_8007BEA4);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq_cd", D_8007BEB8);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq_cd", D_8007BEDC);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq_cd", D_8007BEFC);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq_cd", D_8007BF18);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq_cd", D_8007BF1C);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq_cd", D_8007BF20);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq_cd", D_8007BF3C);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq_cd", gCdSectorErrorText);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq_cd", gCdShellOpenText);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq_cd", gCdRetryText);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq_cd", D_8007BFA0);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq_cd", gSpuTimeoutText);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq_cd", gSpuWaitResetText);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq_cd", gSpuWaitReadyText);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq_cd", gSpuWaitDoneText);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq_cd", jtbl_8007C000);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq_cd", jtbl_8007C020);
 
 typedef struct {
     s16 left, right;
@@ -2294,14 +2895,6 @@ INCLUDE_ASM("asm/dh1/nonmatchings/psyq_cd", DecDCTvlcSize);
 
 INCLUDE_ASM("asm/dh1/nonmatchings/psyq_cd", DecDCTvlc);
 
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq_cd", sprintf);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq_cd", strlen);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq_cd", memmove);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq_cd", memchr);
-
 INCLUDE_RODATA("asm/dh1/nonmatchings/psyq_cd", gMdecResetText);
 
 INCLUDE_RODATA("asm/dh1/nonmatchings/psyq_cd", D_8007C09C);
@@ -2314,8 +2907,280 @@ INCLUDE_RODATA("asm/dh1/nonmatchings/psyq_cd", gMdecFifoText);
 
 INCLUDE_RODATA("asm/dh1/nonmatchings/psyq_cd", gMdecTimeoutText);
 
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq_cd", D_8007C12C);
+INCLUDE_RODATA("asm/dh1/nonmatchings/psyq_cd", gUpperHexDigits);
 
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq_cd", D_8007C140);
+INCLUDE_RODATA("asm/dh1/nonmatchings/psyq_cd", gLowerHexDigits);
 
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq_cd", jtbl_8007C154);
+typedef struct {
+    u32 left : 1, plus : 1, alt : 1, zero : 1, hasPrecision : 1, isShort : 1, isLong : 1, isLongDouble : 1;
+    char sign;
+    int width, precision;
+} PrintSpec;
+extern PrintSpec gPrintSpecInit;
+extern u8 gUpperHexDigits[], gLowerHexDigits[];
+int strlen(char *s);
+char *memchr(char *s, int c, int n);
+char *memmove(char *dst, char *src, int n);
+
+int sprintf(char *buf, char *fmt, ...) {
+    int ch, count, len;
+    u32 n;
+    char *p, *end;
+    u8 *digits;
+    char text[512];
+    PrintSpec spec;
+    va_list ap;
+
+    va_start(ap, fmt);
+    for (count = 0; (ch = *(u8 *)fmt) != 0; fmt++) {
+        if (ch != '%') {
+            goto literal;
+        }
+        spec = gPrintSpecInit;
+        for (;;) {
+            ch = *(u8 *)++fmt;
+            if (ch == '-') {
+                spec.left = 1;
+            } else if (ch == '+') {
+                spec.plus = 1;
+            } else if (ch == ' ') {
+                spec.sign = ch;
+            } else if (ch == '#') {
+                spec.alt = 1;
+            } else if (ch == '0') {
+                spec.zero = 1;
+            } else {
+                break;
+            }
+        }
+        if (ch == '*') {
+            spec.width = va_arg(ap, int);
+            if (spec.width < 0) {
+                spec.width = -spec.width;
+                spec.left = 1;
+            }
+            ch = *(u8 *)++fmt;
+        } else {
+            while (ch >= '0' && ch <= '9') {
+                spec.width = spec.width * 10 + (ch - '0');
+                ch = *(u8 *)++fmt;
+            }
+        }
+        if (ch == '.') {
+            ch = *(u8 *)++fmt;
+            if (ch == '*') {
+                spec.precision = va_arg(ap, int);
+                ch = *(u8 *)++fmt;
+            } else {
+                while (ch >= '0' && ch <= '9') {
+                    spec.precision = spec.precision * 10 + (ch - '0');
+                    ch = *(u8 *)++fmt;
+                }
+            }
+            if (spec.precision >= 0) {
+                spec.hasPrecision = 1;
+            }
+        }
+        p = text + 512;
+        if (spec.left) {
+            spec.zero = 0;
+        }
+    again:
+        switch (ch) {
+        case 'h':
+            spec.isShort = 1;
+            ch = *(u8 *)++fmt;
+            goto again;
+        case 'l':
+            spec.isLong = 1;
+            ch = *(u8 *)++fmt;
+            goto again;
+        case 'L':
+            spec.isLongDouble = 1;
+            ch = *(u8 *)++fmt;
+            goto again;
+        case 'd':
+        case 'i':
+            if (spec.isLong) {
+                n = va_arg(ap, long);
+            } else {
+                n = va_arg(ap, int);
+            }
+            if (spec.isShort) {
+                n = (short)n;
+            }
+            if ((int)n < 0) {
+                n = -n;
+                spec.sign = '-';
+            } else if (spec.plus) {
+                spec.sign = '+';
+            }
+            goto decimal;
+        case 'u':
+            if (spec.isLong) {
+                n = va_arg(ap, u32);
+            } else {
+                n = va_arg(ap, u32);
+            }
+            if (spec.isShort) {
+                n = (u16)n;
+            }
+            spec.sign = 0;
+        decimal:
+            if (!spec.hasPrecision) {
+                if (spec.zero) {
+                    spec.precision = spec.width;
+                    if (spec.sign) {
+                        spec.precision--;
+                    }
+                }
+                if (spec.precision <= 0) {
+                    spec.precision = 1;
+                }
+            }
+            for (len = 0; n; n /= 10, len++) {
+                *--p = n % 10 + '0';
+            }
+            while (len < spec.precision) {
+                *--p = '0';
+                len++;
+            }
+            if (spec.sign) {
+                *--p = spec.sign;
+                len++;
+            }
+            break;
+        case 'o':
+            if (spec.isLong) {
+                n = va_arg(ap, u32);
+            } else {
+                n = va_arg(ap, u32);
+            }
+            if (spec.isShort) {
+                n = (u16)n;
+            }
+            if (!spec.hasPrecision) {
+                if (spec.zero) {
+                    spec.precision = spec.width;
+                }
+                if (spec.precision <= 0) {
+                    spec.precision = 1;
+                }
+            }
+            for (len = 0; n; n >>= 3, len++) {
+                *--p = (n & 7) + '0';
+            }
+            if (spec.alt && len && *(u8 *)p != '0') {
+                *--p = '0';
+                len++;
+            }
+            while (len < spec.precision) {
+                *--p = '0';
+                len++;
+            }
+            break;
+        case 'p':
+            spec.precision = 8;
+            spec.hasPrecision = 1;
+            spec.isLong = 1;
+        case 'X':
+            digits = gUpperHexDigits;
+            goto hex;
+        case 'x':
+            digits = gLowerHexDigits;
+        hex:
+            if (spec.isLong) {
+                n = va_arg(ap, u32);
+            } else {
+                n = va_arg(ap, u32);
+            }
+            if (spec.isShort) {
+                n = (u16)n;
+            }
+            if (!spec.hasPrecision) {
+                if (spec.zero) {
+                    spec.precision = spec.width;
+                    if (spec.alt) {
+                        spec.precision -= 2;
+                    }
+                }
+                if (spec.precision <= 0) {
+                    spec.precision = 1;
+                }
+            }
+            for (len = 0; n; n >>= 4, len++) {
+                *--p = digits[n & 15];
+            }
+            while (len < spec.precision) {
+                *--p = '0';
+                len++;
+            }
+            if (spec.alt) {
+                *--p = ch;
+                *--p = '0';
+                len += 2;
+            }
+            break;
+        case 'c':
+            *--p = va_arg(ap, int);
+            len = 1;
+            break;
+        case 's':
+            p = va_arg(ap, char *);
+            if (spec.alt) {
+                len = *(u8 *)p++;
+                if (spec.hasPrecision && spec.precision < len) {
+                    len = spec.precision;
+                }
+            } else if (!spec.hasPrecision) {
+                len = strlen(p);
+            } else {
+                end = memchr(p, 0, spec.precision);
+                if (end) {
+                    len = end - p;
+                } else {
+                    len = spec.precision;
+                }
+            }
+            break;
+        case 'n':
+            p = va_arg(ap, char *);
+            if (spec.isShort) {
+                *(short *)p = count;
+            } else if (spec.isLong) {
+                *(long *)p = count;
+            } else {
+                *(int *)p = count;
+            }
+            continue;
+        default:
+            if (ch != '%') {
+                goto done;
+            }
+        literal:
+            buf[count++] = ch;
+            continue;
+        }
+        if (len < spec.width && !spec.left) {
+            do {
+                buf[count++] = ' ';
+                spec.width--;
+            } while (len < spec.width);
+        }
+        memmove(buf + count, p, len);
+        count += len;
+        while (len < spec.width) {
+            buf[count++] = ' ';
+            len++;
+        }
+    }
+done:
+    buf[count] = 0;
+    return count;
+}
+
+INCLUDE_ASM("asm/dh1/nonmatchings/psyq_cd", strlen);
+
+INCLUDE_ASM("asm/dh1/nonmatchings/psyq_cd", memmove);
+
+INCLUDE_ASM("asm/dh1/nonmatchings/psyq_cd", memchr);

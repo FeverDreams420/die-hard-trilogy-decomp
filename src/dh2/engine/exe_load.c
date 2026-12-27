@@ -71,15 +71,15 @@ INCLUDE_DATA("asm/dh2/nonmatchings/engine/exe_load", gSpuReverbAreaOn);
 
 INCLUDE_DATA("asm/dh2/nonmatchings/engine/exe_load", gSpuReverbAreaAddr);
 
-INCLUDE_DATA("asm/dh2/nonmatchings/engine/exe_load", D_800A2208);
+INCLUDE_DATA("asm/dh2/nonmatchings/engine/exe_load", gSpuReverbMode);
 
-INCLUDE_DATA("asm/dh2/nonmatchings/engine/exe_load", D_800A220C);
+INCLUDE_DATA("asm/dh2/nonmatchings/engine/exe_load", gSpuReverbDepthLeft);
 
-INCLUDE_DATA("asm/dh2/nonmatchings/engine/exe_load", D_800A2210);
+INCLUDE_DATA("asm/dh2/nonmatchings/engine/exe_load", gSpuReverbDelay);
 
-INCLUDE_DATA("asm/dh2/nonmatchings/engine/exe_load", D_800A2214);
+INCLUDE_DATA("asm/dh2/nonmatchings/engine/exe_load", gSpuReverbFeedback);
 
-INCLUDE_DATA("asm/dh2/nonmatchings/engine/exe_load", D_800A2218);
+INCLUDE_DATA("asm/dh2/nonmatchings/engine/exe_load", gSpuCentreNotes);
 
 INCLUDE_DATA("asm/dh2/nonmatchings/engine/exe_load", gSpuEvDma);
 
@@ -97,7 +97,7 @@ INCLUDE_DATA("asm/dh2/nonmatchings/engine/exe_load", gSpuMemList);
 
 INCLUDE_DATA("asm/dh2/nonmatchings/engine/exe_load", D_800A2660);
 
-INCLUDE_DATA("asm/dh2/nonmatchings/engine/exe_load", D_800A26B0);
+INCLUDE_DATA("asm/dh2/nonmatchings/engine/exe_load", gSpuReverbParams);
 
 INCLUDE_DATA("asm/dh2/nonmatchings/engine/exe_load", gCdReadCallback);
 
@@ -349,9 +349,9 @@ INCLUDE_DATA("asm/dh2/nonmatchings/engine/exe_load", gDumpFont);
 
 INCLUDE_DATA("asm/dh2/nonmatchings/engine/exe_load", gFontImage);
 
-INCLUDE_DATA("asm/dh2/nonmatchings/engine/exe_load", D_800A4BEC);
+INCLUDE_DATA("asm/dh2/nonmatchings/engine/exe_load", gFontSpriteCount);
 
-INCLUDE_DATA("asm/dh2/nonmatchings/engine/exe_load", D_800A4BF0);
+INCLUDE_DATA("asm/dh2/nonmatchings/engine/exe_load", gHexDigits);
 
 INCLUDE_DATA("asm/dh2/nonmatchings/engine/exe_load", D_800A4BF4);
 
@@ -397,7 +397,7 @@ INCLUDE_DATA("asm/dh2/nonmatchings/engine/exe_load", D_800A59D8);
 
 INCLUDE_DATA("asm/dh2/nonmatchings/engine/exe_load", D_800B59D8);
 
-INCLUDE_DATA("asm/dh2/nonmatchings/engine/exe_load", D_800B61D8);
+INCLUDE_DATA("asm/dh2/nonmatchings/engine/exe_load", gPrintSpecInit);
 
 extern u16 gButtonMaps[];
 

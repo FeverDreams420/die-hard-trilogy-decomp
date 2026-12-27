@@ -1,6 +1,7 @@
 #include "common.h"
 #include "psyq/libcd.h"
 #include "psyq/gpu_env.h"
+#include "psyq/stdarg.h"
 
 #define LIMIT(x, lo, hi) ((x) < (lo) ? (lo) : (x) > (hi) ? (hi) : (x))
 
@@ -1325,27 +1326,6 @@ INCLUDE_ASM("asm/dh3/nonmatchings/psyq_gpu", setjmp);
 
 INCLUDE_ASM("asm/dh3/nonmatchings/psyq_gpu", strcpy);
 
-INCLUDE_ASM("asm/dh3/nonmatchings/psyq_gpu", sprintf);
-
-INCLUDE_ASM("asm/dh3/nonmatchings/psyq_gpu", memchr);
-
-INCLUDE_ASM("asm/dh3/nonmatchings/psyq_gpu", strlen);
-
-char *memmove(char *dst, char *src, int n) {
-    if (dst >= src) {
-        while (n-- > 0) {
-            dst[n] = src[n];
-        }
-    } else {
-        while (n-- > 0) {
-            *dst++ = *src++;
-        }
-    }
-    return dst;
-}
-
-INCLUDE_ASM("asm/dh3/nonmatchings/psyq_gpu", puts);
-
 INCLUDE_RODATA("asm/dh3/nonmatchings/psyq_gpu", gPutDispEnvText);
 
 INCLUDE_RODATA("asm/dh3/nonmatchings/psyq_gpu", D_8008773C);
@@ -1386,8 +1366,293 @@ INCLUDE_RODATA("asm/dh3/nonmatchings/psyq_gpu", gMdecFifoText);
 
 INCLUDE_RODATA("asm/dh3/nonmatchings/psyq_gpu", gMdecTimeoutText);
 
-INCLUDE_RODATA("asm/dh3/nonmatchings/psyq_gpu", D_80087904);
+INCLUDE_RODATA("asm/dh3/nonmatchings/psyq_gpu", gUpperHexDigits);
 
-INCLUDE_RODATA("asm/dh3/nonmatchings/psyq_gpu", D_80087918);
+INCLUDE_RODATA("asm/dh3/nonmatchings/psyq_gpu", gLowerHexDigits);
 
-INCLUDE_RODATA("asm/dh3/nonmatchings/psyq_gpu", jtbl_8008792C);
+typedef struct {
+    u32 left : 1, plus : 1, alt : 1, zero : 1, hasPrecision : 1, isShort : 1, isLong : 1, isLongDouble : 1;
+    char sign;
+    int width, precision;
+} PrintSpec;
+extern PrintSpec gPrintSpecInit;
+extern u8 gUpperHexDigits[], gLowerHexDigits[];
+int strlen(char *s);
+char *memchr(char *s, int c, int n);
+char *memmove(char *dst, char *src, int n);
+
+int sprintf(char *buf, char *fmt, ...) {
+    int ch, count, len;
+    u32 n;
+    char *p, *end;
+    u8 *digits;
+    char text[512];
+    PrintSpec spec;
+    va_list ap;
+
+    va_start(ap, fmt);
+    for (count = 0; (ch = *(u8 *)fmt) != 0; fmt++) {
+        if (ch != '%') {
+            goto literal;
+        }
+        spec = gPrintSpecInit;
+        for (;;) {
+            ch = *(u8 *)++fmt;
+            if (ch == '-') {
+                spec.left = 1;
+            } else if (ch == '+') {
+                spec.plus = 1;
+            } else if (ch == ' ') {
+                spec.sign = ch;
+            } else if (ch == '#') {
+                spec.alt = 1;
+            } else if (ch == '0') {
+                spec.zero = 1;
+            } else {
+                break;
+            }
+        }
+        if (ch == '*') {
+            spec.width = va_arg(ap, int);
+            if (spec.width < 0) {
+                spec.width = -spec.width;
+                spec.left = 1;
+            }
+            ch = *(u8 *)++fmt;
+        } else {
+            while (ch >= '0' && ch <= '9') {
+                spec.width = spec.width * 10 + (ch - '0');
+                ch = *(u8 *)++fmt;
+            }
+        }
+        if (ch == '.') {
+            ch = *(u8 *)++fmt;
+            if (ch == '*') {
+                spec.precision = va_arg(ap, int);
+                ch = *(u8 *)++fmt;
+            } else {
+                while (ch >= '0' && ch <= '9') {
+                    spec.precision = spec.precision * 10 + (ch - '0');
+                    ch = *(u8 *)++fmt;
+                }
+            }
+            if (spec.precision >= 0) {
+                spec.hasPrecision = 1;
+            }
+        }
+        p = text + 512;
+        if (spec.left) {
+            spec.zero = 0;
+        }
+    again:
+        switch (ch) {
+        case 'h':
+            spec.isShort = 1;
+            ch = *(u8 *)++fmt;
+            goto again;
+        case 'l':
+            spec.isLong = 1;
+            ch = *(u8 *)++fmt;
+            goto again;
+        case 'L':
+            spec.isLongDouble = 1;
+            ch = *(u8 *)++fmt;
+            goto again;
+        case 'd':
+        case 'i':
+            if (spec.isLong) {
+                n = va_arg(ap, long);
+            } else {
+                n = va_arg(ap, int);
+            }
+            if (spec.isShort) {
+                n = (short)n;
+            }
+            if ((int)n < 0) {
+                n = -n;
+                spec.sign = '-';
+            } else if (spec.plus) {
+                spec.sign = '+';
+            }
+            goto decimal;
+        case 'u':
+            if (spec.isLong) {
+                n = va_arg(ap, u32);
+            } else {
+                n = va_arg(ap, u32);
+            }
+            if (spec.isShort) {
+                n = (u16)n;
+            }
+            spec.sign = 0;
+        decimal:
+            if (!spec.hasPrecision) {
+                if (spec.zero) {
+                    spec.precision = spec.width;
+                    if (spec.sign) {
+                        spec.precision--;
+                    }
+                }
+                if (spec.precision <= 0) {
+                    spec.precision = 1;
+                }
+            }
+            for (len = 0; n; n /= 10, len++) {
+                *--p = n % 10 + '0';
+            }
+            while (len < spec.precision) {
+                *--p = '0';
+                len++;
+            }
+            if (spec.sign) {
+                *--p = spec.sign;
+                len++;
+            }
+            break;
+        case 'o':
+            if (spec.isLong) {
+                n = va_arg(ap, u32);
+            } else {
+                n = va_arg(ap, u32);
+            }
+            if (spec.isShort) {
+                n = (u16)n;
+            }
+            if (!spec.hasPrecision) {
+                if (spec.zero) {
+                    spec.precision = spec.width;
+                }
+                if (spec.precision <= 0) {
+                    spec.precision = 1;
+                }
+            }
+            for (len = 0; n; n >>= 3, len++) {
+                *--p = (n & 7) + '0';
+            }
+            if (spec.alt && len && *(u8 *)p != '0') {
+                *--p = '0';
+                len++;
+            }
+            while (len < spec.precision) {
+                *--p = '0';
+                len++;
+            }
+            break;
+        case 'p':
+            spec.precision = 8;
+            spec.hasPrecision = 1;
+            spec.isLong = 1;
+        case 'X':
+            digits = gUpperHexDigits;
+            goto hex;
+        case 'x':
+            digits = gLowerHexDigits;
+        hex:
+            if (spec.isLong) {
+                n = va_arg(ap, u32);
+            } else {
+                n = va_arg(ap, u32);
+            }
+            if (spec.isShort) {
+                n = (u16)n;
+            }
+            if (!spec.hasPrecision) {
+                if (spec.zero) {
+                    spec.precision = spec.width;
+                    if (spec.alt) {
+                        spec.precision -= 2;
+                    }
+                }
+                if (spec.precision <= 0) {
+                    spec.precision = 1;
+                }
+            }
+            for (len = 0; n; n >>= 4, len++) {
+                *--p = digits[n & 15];
+            }
+            while (len < spec.precision) {
+                *--p = '0';
+                len++;
+            }
+            if (spec.alt) {
+                *--p = ch;
+                *--p = '0';
+                len += 2;
+            }
+            break;
+        case 'c':
+            *--p = va_arg(ap, int);
+            len = 1;
+            break;
+        case 's':
+            p = va_arg(ap, char *);
+            if (spec.alt) {
+                len = *(u8 *)p++;
+                if (spec.hasPrecision && spec.precision < len) {
+                    len = spec.precision;
+                }
+            } else if (!spec.hasPrecision) {
+                len = strlen(p);
+            } else {
+                end = memchr(p, 0, spec.precision);
+                if (end) {
+                    len = end - p;
+                } else {
+                    len = spec.precision;
+                }
+            }
+            break;
+        case 'n':
+            p = va_arg(ap, char *);
+            if (spec.isShort) {
+                *(short *)p = count;
+            } else if (spec.isLong) {
+                *(long *)p = count;
+            } else {
+                *(int *)p = count;
+            }
+            continue;
+        default:
+            if (ch != '%') {
+                goto done;
+            }
+        literal:
+            buf[count++] = ch;
+            continue;
+        }
+        if (len < spec.width && !spec.left) {
+            do {
+                buf[count++] = ' ';
+                spec.width--;
+            } while (len < spec.width);
+        }
+        memmove(buf + count, p, len);
+        count += len;
+        while (len < spec.width) {
+            buf[count++] = ' ';
+            len++;
+        }
+    }
+done:
+    buf[count] = 0;
+    return count;
+}
+
+INCLUDE_ASM("asm/dh3/nonmatchings/psyq_gpu", memchr);
+
+INCLUDE_ASM("asm/dh3/nonmatchings/psyq_gpu", strlen);
+
+char *memmove(char *dst, char *src, int n) {
+    if (dst >= src) {
+        while (n-- > 0) {
+            dst[n] = src[n];
+        }
+    } else {
+        while (n-- > 0) {
+            *dst++ = *src++;
+        }
+    }
+    return dst;
+}
+
+INCLUDE_ASM("asm/dh3/nonmatchings/psyq_gpu", puts);

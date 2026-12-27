@@ -70,15 +70,15 @@ INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", gSpuReverbAreaOn);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", gSpuReverbAreaAddr);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_8009E098);
+INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", gSpuReverbMode);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_8009E09C);
+INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", gSpuReverbDepthLeft);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_8009E0A0);
+INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", gSpuReverbDelay);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_8009E0A4);
+INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", gSpuReverbFeedback);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_8009E0A8);
+INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", gSpuCentreNotes);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", gSpuEvDma);
 
@@ -96,7 +96,7 @@ INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", gSpuMemList);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", gSpuReverbAreaAddrs);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_8009E540);
+INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", gSpuReverbParams);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", gCdReadCallback);
 
@@ -374,7 +374,7 @@ INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_800A4CD8);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_800B4CD8);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_800B54D8);
+INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", gPrintSpecInit);
 
 extern u16 gButtonMaps[];
 
