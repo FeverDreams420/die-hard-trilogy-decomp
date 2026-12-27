@@ -1,5 +1,5 @@
 #include "common.h"
-#include "psyq/libgpu.h"
+#include "psyq/gpu_env.h"
 #include "psyq/libcd.h"
 
 INCLUDE_ASM("asm/dh1/nonmatchings/psyq", start);
@@ -100,7 +100,31 @@ INCLUDE_ASM("asm/dh1/nonmatchings/psyq", PAD_dr);
 
 INCLUDE_ASM("asm/dh1/nonmatchings/psyq", ChangeClearPAD);
 
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", VSync);
+extern volatile u32 *gVSyncGpuStat, *gVSyncHCount;
+extern int gVSyncLastHCount, gVSyncLastCount;
+extern volatile int gVSyncCount;
+
+int VSync(int mode) {
+    int stat = *gVSyncGpuStat;
+    int h = (*gVSyncHCount - gVSyncLastHCount) & 0xFFFF;
+
+    if (mode < 0) {
+        return gVSyncCount;
+    }
+    if (mode == 1) {
+        return h;
+    }
+    v_wait(mode > 0 ? gVSyncLastCount + (mode - 1) : gVSyncLastCount, mode > 0 ? mode - 1 : 0);
+    stat = *gVSyncGpuStat;
+    v_wait(gVSyncCount + 1, 1);
+    if (stat & 0x80000) {
+        while (((stat ^ *gVSyncGpuStat) & 0x80000000) == 0) {
+        }
+    }
+    gVSyncLastCount = gVSyncCount;
+    gVSyncLastHCount = *gVSyncHCount;
+    return h;
+}
 
 extern volatile int gVSyncCount;
 extern char D_8007B714[];
@@ -185,19 +209,92 @@ int SetIntrMask(int mask) {
 
 INCLUDE_ASM("asm/dh1/nonmatchings/psyq", startIntr);
 
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", trapIntr);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", setIntr);
-
 typedef struct {
     u16 started;
-    u16 unk2[24];
+    u16 inCallback;
+    void (*func[11])();
     u16 mask;
-    u32 dmask;
+    u16 savedMask;
+    u32 savedDpcr;
     int jmpbuf[12];
     int stack[1004];
     int unk1018[20];
 } IntrEnv;
+extern IntrEnv gIntrState;
+extern volatile u16 *gIntrMaskReg, *gIrqStatReg;
+extern u16 gInCallback;
+extern int gIntrTimeoutCount;
+extern char gUnexpectedIntrText[], gIntrTimeoutText[];
+
+void trapIntr(void) {
+    int i;
+    u16 stat;
+
+    if (gIntrState.started == 0) {
+        printf(gUnexpectedIntrText, *gIrqStatReg);
+        ReturnFromException();
+    }
+    gInCallback = 1;
+    while ((stat = gIntrState.mask & *gIrqStatReg & *gIntrMaskReg) != 0) {
+        for (i = 0; stat && i < 11; i++, stat >>= 1) {
+            if (stat & 1) {
+                *gIrqStatReg = ~(1 << i);
+                if (gIntrState.func[i]) {
+                    gIntrState.func[i]();
+                }
+            }
+        }
+    }
+    if (*gIrqStatReg & *gIntrMaskReg) {
+        if (gIntrTimeoutCount++ > 0x800) {
+            printf(gIntrTimeoutText, *gIrqStatReg, *gIntrMaskReg);
+            gIntrTimeoutCount = 0;
+            *gIrqStatReg = 0;
+        }
+    } else {
+        gIntrTimeoutCount = 0;
+    }
+    gInCallback = 0;
+    ReturnFromException();
+}
+
+extern IntrEnv gIntrState;
+extern volatile u16 *gIntrMaskReg;
+
+void *setIntr(int n, void (*func)()) {
+    void (*old)() = gIntrState.func[n];
+    int mask;
+
+    if (func != old && gIntrState.started) {
+        mask = *gIntrMaskReg;
+        *gIntrMaskReg = 0;
+        if (func) {
+            gIntrState.func[n] = func;
+            mask |= 1 << n;
+            gIntrState.mask |= 1 << n;
+        } else {
+            gIntrState.func[n] = 0;
+            mask &= ~(1 << n);
+            gIntrState.mask &= ~(1 << n);
+        }
+        if (n == 0) {
+            ChangeClearPAD(func == 0);
+            ChangeClearRCnt(3, func == 0);
+        }
+        if (n == 4) {
+            ChangeClearRCnt(0, func == 0);
+        }
+        if (n == 5) {
+            ChangeClearRCnt(1, func == 0);
+        }
+        if (n == 6) {
+            ChangeClearRCnt(2, func == 0);
+        }
+        *gIntrMaskReg = mask;
+    }
+    return old;
+}
+
 extern IntrEnv gIntrState;
 extern volatile u16 *gIntrMaskReg;
 extern volatile u32 *gDpcrReg;
@@ -209,8 +306,8 @@ void *stopIntr(void) {
         return 0;
     }
     EnterCriticalSection();
-    gIntrState.mask = *gIntrMaskReg;
-    gIntrState.dmask = *gDpcrReg;
+    gIntrState.savedMask = *gIntrMaskReg;
+    gIntrState.savedDpcr = *gDpcrReg;
     *gIrqStatReg = *gIntrMaskReg = 0;
     *gDpcrReg &= 0x77777777;
     ResetEntryInt();
@@ -224,8 +321,8 @@ void *restartIntr(void) {
     }
     HookEntryInt(gIntrState.jmpbuf);
     gIntrState.started = 1;
-    *gIntrMaskReg = gIntrState.mask;
-    *gDpcrReg = gIntrState.dmask;
+    *gIntrMaskReg = gIntrState.savedMask;
+    *gDpcrReg = gIntrState.savedDpcr;
     ExitCriticalSection();
     return &gIntrState;
 }
@@ -300,7 +397,31 @@ void *startIntrDMA(void) {
     return setIntrDMA;
 }
 
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", trapIntrDMA);
+extern u32 gDmaCallbacks[];
+extern volatile u32 *gDicrReg, *gDmaRegs;
+extern char gDmaBusErrorText[], gDmaMadrText[];
+
+void trapIntrDMA(void) {
+    int i;
+    u32 stat;
+
+    while ((stat = (*gDicrReg >> 24) & 0x7F) != 0) {
+        for (i = 0; stat && i < 7; i++, stat >>= 1) {
+            if (stat & 1) {
+                *gDicrReg &= (1 << (i + 24)) | 0xFFFFFF;
+                if (gDmaCallbacks[i]) {
+                    ((void (*)())gDmaCallbacks[i])();
+                }
+            }
+        }
+    }
+    if ((*gDicrReg & 0xFF000000) == 0x80000000 || (*gDicrReg & 0x8000)) {
+        printf(gDmaBusErrorText, *gDicrReg);
+        for (i = 0; i < 7; i++) {
+            printf(gDmaMadrText, i, gDmaRegs[i * 4]);
+        }
+    }
+}
 
 extern u32 gDmaCallbacks[];
 extern volatile u32 *gDicrReg;
@@ -433,7 +554,11 @@ void *GetVideoMode(void) {
     return gVideoMode;
 }
 
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", GetTPage);
+u16 GetTPage(int tp, int abr, int x, int y) {
+    return (GetGraphType() == 1 || GetGraphType() == 2)
+               ? (((tp & 3) << 9) | ((abr & 3) << 7) | ((y & 0x300) >> 3) | ((x & 0x3FF) >> 6))
+               : (((tp & 3) << 7) | ((abr & 3) << 5) | ((y & 0x100) >> 4) | ((x & 0x3FF) >> 6) | ((y & 0x200) << 2));
+}
 
 u16 GetClut(int x, int y) {
     return (y << 6) | ((x >> 4) & 0x3F);
@@ -620,7 +745,12 @@ void SetDrawMove(u32 *p) {
     p[2] = 0x80000000;
 }
 
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", SetDrawTPage);
+void SetDrawTPage(u32 *p, int dfe, int dtd, int tpage) {
+    setlen(p, 1);
+    p[1] = (GetGraphType() == 1 || GetGraphType() == 2)
+               ? ((dtd ? 0xE1000800 : 0xE1000000) | (dfe ? 0x1000 : 0) | (tpage & 0x27FF))
+               : ((dtd ? 0xE1000200 : 0xE1000000) | (dfe ? 0x400 : 0) | (tpage & 0x9FF));
+}
 
 void SetDrawLoad(u32 *p, RECT *r) {
     int n = (r->w * r->h + 1) / 2;
@@ -647,7 +777,23 @@ int MargePrim(void *p0, void *p1) {
     return 0;
 }
 
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", DumpDrawEnv);
+extern int (*gGpuPrintf)(char *fmt, ...);
+extern char gDumpClipText[], gDumpOfsText[], gDumpTwText[], gDumpDtdText[], gDumpDfeText[], gDumpTPageText[];
+
+void DumpDrawEnv(DRAWENV *env) {
+    (*gGpuPrintf)(gDumpClipText, env->clip.x, env->clip.y, env->clip.w, env->clip.h);
+    (*gGpuPrintf)(gDumpOfsText, env->ofs[0], env->ofs[1]);
+    (*gGpuPrintf)(gDumpTwText, env->tw.x, env->tw.y, env->tw.w, env->tw.h);
+    (*gGpuPrintf)(gDumpDtdText, env->dtd);
+    (*gGpuPrintf)(gDumpDfeText, env->dfe);
+    if (GetGraphType() == 1 || GetGraphType() == 2) {
+        (*gGpuPrintf)(gDumpTPageText, (env->tpage >> 9) & 3, (env->tpage >> 7) & 3, (env->tpage << 6) & 0x7C0,
+                      (env->tpage << 3) & 0x300);
+    } else {
+        (*gGpuPrintf)(gDumpTPageText, (env->tpage >> 7) & 3, (env->tpage >> 5) & 3, (env->tpage << 6) & 0x7C0,
+                      ((env->tpage << 4) & 0x100) + ((env->tpage >> 2) & 0x200));
+    }
+}
 
 extern char gDumpDispText[], gDumpScreenText[], gDumpInterText[], gDumpRgb24Text[];
 
@@ -658,19 +804,36 @@ void DumpDispEnv(DISPENV *env) {
     (*gGpuPrintf)(gDumpRgb24Text, env->isrgb24);
 }
 
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", ResetGraph);
+extern GpuEnv gGpuEnv;
+extern int (*gGpuPrintf)(char *fmt, ...);
+extern u32 (**gGpuFuncs)();
+extern u32 gGpuFuncTable[];
+extern int gGpuWidths[], gGpuHeights[];
+extern char gResetGraphInfoText[], gResetGraphText[];
 
-/* libgpu state at 0x800A3F44, after the debug print function */
-typedef struct {
-    u8 type;
-    u8 queue;
-    u8 debug;
-    u8 reverse;
-    s16 w, h;
-    u8 unk8[8];
-    DRAWENV draw;
-    DISPENV disp;
-} GpuEnv;
+int ResetGraph(int mode) {
+    switch (mode & 7) {
+    case 0:
+    case 3:
+        printf(gResetGraphInfoText, gGpuFuncTable, &gGpuEnv);
+        memset((u8 *)&gGpuEnv, 0, sizeof(GpuEnv));
+        ResetCallback();
+        GPU_cw((u32)gGpuFuncs & 0xFFFFFF);
+        gGpuEnv.type = _reset((mode & 7) != 0);
+        gGpuEnv.queue = 1;
+        gGpuEnv.w = gGpuWidths[gGpuEnv.type];
+        gGpuEnv.h = gGpuHeights[gGpuEnv.type];
+        memset((u8 *)&gGpuEnv.draw, -1, sizeof(DRAWENV));
+        memset((u8 *)&gGpuEnv.disp, -1, sizeof(DISPENV));
+        return gGpuEnv.type;
+    default:
+        if (gGpuEnv.debug >= 2) {
+            (*gGpuPrintf)(gResetGraphText, mode);
+        }
+        return gGpuFuncs[13](1);
+    }
+}
+
 extern int (*gGpuPrintf)(char *fmt, ...);
 extern GpuEnv gGpuEnv;
 
@@ -765,7 +928,23 @@ int DrawSync(int mode) {
     return gGpuFuncs[15](mode);
 }
 
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", checkRECT);
+extern char gBadRectText[], gRectText[], gRectNameText[];
+
+void checkRECT(char *name, RECT *rect) {
+    switch (gGpuEnv.debug) {
+    case 1:
+        if (rect->w > gGpuEnv.w || rect->w + rect->x > gGpuEnv.w || rect->y > gGpuEnv.h ||
+            rect->y + rect->h > gGpuEnv.h || rect->w <= 0 || rect->x < 0 || rect->y < 0 || rect->h <= 0) {
+            (*gGpuPrintf)(gBadRectText, name);
+            (*gGpuPrintf)(gRectText, rect->x, rect->y, rect->w, rect->h);
+        }
+        break;
+    case 2:
+        (*gGpuPrintf)(gRectNameText, name);
+        (*gGpuPrintf)(gRectText, rect->x, rect->y, rect->w, rect->h);
+        break;
+    }
+}
 
 extern u32 (**gGpuFuncs)();
 extern char gClearImageText[];
@@ -888,1430 +1067,31 @@ void *GetDrawEnv(void *env) {
     return env;
 }
 
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", PutDispEnv);
-
-extern u8 gCurDispEnv[];
-
-void *GetDispEnv(void *env) {
-    memcpy_8006FC1C(env, gCurDispEnv, 0x14);
-    return env;
-}
-
-extern u32 (**gGpuFuncs)();
-
-u32 GetODE(void) {
-    return gGpuFuncs[14]() >> 31;
-}
-
-void SetTexWindow(u32 *p, void *tw) {
-    setlen(p, 2);
-    p[1] = get_tw(tw);
-    p[2] = 0;
-}
-
-u32 get_cs(s16 x, s16 y);
-u32 get_ce(s16 x, s16 y);
-
-void SetDrawArea(DR_AREA *p, RECT *r) {
-    setlen(p, 2);
-    p->code[0] = get_cs(r->x, r->y);
-    p->code[1] = get_ce(r->x + r->w - 1, r->y + r->h - 1);
-}
-
-void SetDrawOffset(u32 *p, s16 *ofs) {
-    setlen(p, 2);
-    p[1] = get_ofs(ofs[0], ofs[1]);
-    p[2] = 0;
-}
-
-void SetPriority(u32 *p, int pbc, int pbw) {
-    setlen(p, 2);
-    p[1] = 0xE6000000 | (pbc ? 2 : 0) | (pbw != 0);
-    p[2] = 0;
-}
-
-u32 get_mode(int dfe, int dtd, u16 tpage);
-
-void SetDrawMode(DR_MODE *p, int dfe, int dtd, int tpage, RECT *tw) {
-    setlen(p, 2);
-    p->code[0] = get_mode(dfe, dtd, tpage);
-    p->code[1] = get_tw(tw);
-}
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", SetDrawEnv);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", get_mode);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", get_cs);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", get_ce);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", get_ofs);
-
-u32 get_tw(RECT *tw) {
-    int pr[4];
-
-    if (tw) {
-        pr[0] = (tw->x & 0xFF) >> 3;
-        pr[2] = (-tw->w & 0xFF) >> 3;
-        pr[1] = (tw->y & 0xFF) >> 3;
-        pr[3] = (-tw->h & 0xFF) >> 3;
-        return 0xE2000000 | (pr[1] << 15) | (pr[0] << 10) | (pr[3] << 5) | pr[2];
-    }
-    return 0;
-}
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", get_dx);
-
-extern volatile u32 *gGpuStatusReg;
-
-u32 _status(void) {
-    return *gGpuStatusReg;
-}
-
-extern volatile u32 *gOtcDmaAddr, *gOtcDmaCount, *gOtcDmaCtrl, *gGpuDmaEnable;
-void set_alarm(void);
-
-int _otc(u32 *ot, int n) {
-    *gGpuDmaEnable |= 0x08000000;
-    *gOtcDmaCtrl = 0;
-    *gOtcDmaAddr = (u32)&ot[n - 1];
-    *gOtcDmaCount = n;
-    *gOtcDmaCtrl = 0x11000002;
-    set_alarm();
-    while (*gOtcDmaCtrl & 0x01000000) {
-        if (get_alarm()) {
-            return -1;
-        }
-    }
-    return n;
-}
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", _clr);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", _dws);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", _drs);
-
-extern volatile u32 *gGpuStatusReg;
-extern u8 gGpuCtrlShadow[];
-
-void _ctl(u32 n) {
-    *gGpuStatusReg = n;
-    gGpuCtrlShadow[n >> 24] = n;
-}
-
-extern u8 gGpuCtrlShadow[];
-
-int _getctl(int n) {
-    return gGpuCtrlShadow[n];
-}
-
-extern volatile u32 *gGpuStatusReg, *gGpuDataReg;
-
-int _cwb(u32 *p, int n) {
-    *gGpuStatusReg = 0x04000000;
-    while (n--) {
-        *gGpuDataReg = *p++;
-    }
-    return 0;
-}
-
-extern volatile u32 *gGpuStatusReg, *gGpuDmaAddr, *gGpuDmaCount, *gGpuDmaCtrl;
-
-void _cwc(u32 addr) {
-    *gGpuStatusReg = 0x04000002;
-    *gGpuDmaAddr = addr;
-    *gGpuDmaCount = 0;
-    *gGpuDmaCtrl = 0x01000401;
-}
-
-extern volatile u32 *gGpuStatusReg;
-extern volatile u32 *gGpuDataReg;
-
-u32 _param(u32 n) {
-    *gGpuStatusReg = n | 0x10000000;
-    return *gGpuDataReg & 0xFFFFFF;
-}
-
-int _addque(int a, int b, int c) {
-    return _addque2(a, b, 0, c);
-}
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", _addque2);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", _exeque);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", _reset);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", _sync);
-
-extern int gGpuTimeoutVblank;
-extern int gGpuTimeoutPolls;
-
-void set_alarm(void) {
-    gGpuTimeoutVblank = VSync(-1) + 240;
-    gGpuTimeoutPolls = 0;
-}
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", get_alarm);
-
-extern volatile u32 *gGpuStatusReg, *gGpuDataReg;
-
-int _version(int mode) {
-    *gGpuStatusReg = 0x10000007;
-    if ((*gGpuDataReg & 0xFFFFFF) != 2) {
-        *gGpuDataReg = (*gGpuStatusReg & 0x3FFF) | 0xE1001000;
-        *gGpuDataReg;
-        if (!(*gGpuStatusReg & 0x1000)) {
-            return 0;
-        }
-        if (!(mode & 8)) {
-            return 1;
-        }
-        *gGpuStatusReg = 0x20000504;
-        return 2;
-    }
-    if (!(mode & 8)) {
-        return 3;
-    }
-    *gGpuStatusReg = 0x09000001;
-    return 4;
-}
-
-void memset(u8 *p, int c, int n) {
-    while (n--) {
-        *p++ = c;
-    }
-}
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", memcpy_8006FC1C);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", GPU_cw);
-
-void SetFogFar(int a, int h) {
-    SetDQA(-a * 64 / h);
-    SetDQB(0x1400000);
-}
-
-void SetFogNear(int a, int h) {
-    SetDQA(-(a * 320) / h);
-    SetDQB(0x1400000);
-}
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", InitGeom);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", SquareRoot0);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", gteMIMefunc);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", LoadAverage12);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", LoadAverage0);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", LoadAverageShort12);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", LoadAverageShort0);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", LoadAverageByte);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", LoadAverageCol);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", CompMatrix);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", MulMatrix0);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", MulRotMatrix0);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", MulRotMatrix);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", SetMulMatrix);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", ApplyMatrixLV);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", ApplyRotMatrix);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", ScaleMatrixL);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", PushMatrix);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", PopMatrix);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", ReadRotMatrix);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", ReadLightMatrix);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", ReadColorMatrix);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", MulMatrix2);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", ApplyMatrix);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", TransMatrix);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", ScaleMatrix);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", SetRotMatrix);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", SetTransMatrix);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", SetVertex0);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", SetVertex1);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", SetVertex2);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", SetVertexTri);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", SetRGBfifo);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", SetIR123);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", SetIR0);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", SetSZfifo3);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", SetSZfifo4);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", SetSXSYfifo);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", SetRii);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", SetMAC123);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", SetData32);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", SetDQA);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", SetDQB);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", ReadSZfifo3);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", ReadSZfifo4);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", SetFarColor);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", SetGeomOffset);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", SetGeomScreen);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", RotTransSV);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", SquareSS12);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", SquareSS0);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", SquareSL12);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", SquareSL0);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", RotTransPers);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", RotTransPers3);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", RotTrans);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", NormalClip);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", gteNclip);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", RotTransPers4);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", RotNclip3);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", RotNclip4);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", RotTransPers_nom);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", RotTransPers3_nom);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", RotTrans_nom);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", RotTransPers4_nom);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", RotAverage3_nom);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", RotNclip3_nom);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", RotAverageNclip3_nom);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", RotColorDpq_nom);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", RotColorDpq3_nom);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", RotAverageNclipColorDpq3_nom);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", RotAverageNclipColorCol3_nom);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", NormalColor_nom);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", NormalColor3_nom);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", NormalColorDpq_nom);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", NormalColorDpq3_nom);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", NormalColorCol_nom);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", NormalColorCol3_nom);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", RotMatrix);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", _patch_gte);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", _patch_gte_code);
-
-extern u32 *gStreamRing;
-extern u32 gStreamRingSize;
-
-void StSetRing(u32 *ring_addr, u32 ring_size) {
-    gStreamRing = ring_addr;
-    gStreamRingSize = ring_size;
-    StClearRing();
-}
-
-int CdGetToc(void *loc) {
-    return CdGetToc2(1, loc);
-}
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", CdGetToc2);
-
-extern char D_8007BB00[];
-
-void def_cbsync(void);
-void def_cbready(void);
-void def_cbread(void);
-
-int CdInit(void) {
-    int i = 4;
-
-retry:
-    if (CdReset(1) != 1) {
-        if (i-- != 0) {
-            goto retry;
-        }
-        printf(D_8007BB00);
-        return 0;
-    }
-    CdSyncCallback(def_cbsync);
-    CdReadyCallback(def_cbready);
-    CdReadCallback(def_cbread);
-    return 1;
-}
-
-void def_cbsync(void) {
-    DeliverEvent(0xF0000003, 0x20);
-}
-
-void def_cbready(void) {
-    DeliverEvent(0xF0000003, 0x40);
-}
-
-void def_cbread(void) {
-    DeliverEvent(0xF0000003, 0x40);
-}
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", DeliverEvent);
-
-extern u8 gLibCdStatus;
-
-int CdStatus(void) {
-    return gLibCdStatus;
-}
-
-extern u8 gLibCdMode;
-
-int CdMode(void) {
-    return gLibCdMode;
-}
-
-extern u8 gLibCdLastCom;
-
-int CdLastCom(void) {
-    return gLibCdLastCom;
-}
-
-extern u8 gLibCdLastPos[];
-
-u8 *CdLastPos(void) {
-    return gLibCdLastPos;
-}
-
-int CdReset(int mode) {
-    if (mode == 2) {
-        CD_initintr();
-        return 1;
-    }
-    if (CD_init()) {
-        return 0;
-    }
-    if (mode == 1 && CD_initvol()) {
-        return 0;
-    }
-    return 1;
-}
-
-void CdFlush(void) {
-    CD_flush();
-}
-
-extern int gLibCdDebug;
-
-int CdSetDebug(int level) {
-    int old = gLibCdDebug;
-
-    gLibCdDebug = level;
-    return old;
-}
-
-extern char *gCdComNames[];
-extern char D_8007BB18[];
-
-char *CdComstr(u8 com) {
-    if (com >= 0x1C) {
-        return D_8007BB18;
-    }
-    return gCdComNames[com];
-}
-
-extern char *gCdIntrNames[];
-extern char D_8007BB18[];
-
-char *CdIntstr(u8 intr) {
-    if (intr >= 7) {
-        return D_8007BB18;
-    }
-    return gCdIntrNames[intr];
-}
-
-int CdSync(int a, u8 *b) {
-    return CD_sync(a, b);
-}
-
-int CdReady(int a, int b) {
-    return CD_ready(a, b);
-}
-
-extern void *gLibCdSyncCallback;
-
-void *CdSyncCallback(void *func) {
-    void *old = gLibCdSyncCallback;
-
-    gLibCdSyncCallback = func;
-    return old;
-}
-
-extern void *gLibCdReadyCallback;
-
-void *CdReadyCallback(void (*func)()) {
-    void *old = gLibCdReadyCallback;
-
-    gLibCdReadyCallback = func;
-    return old;
-}
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", CdControl);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", CdControlF);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", CdControlB);
-
-int CdMix(void *vol) {
-    CD_vol(vol);
-    return 1;
-}
-
-int CdGetSector(void *madr, int size) {
-    return CD_getsector(madr, size) == 0;
-}
-
-void *CdDataCallback(void (*func)()) {
-    return (void *)DMACallback(3, func);
-}
-
-int CdDataSync(int a, int b) {
-    return CD_datasync(a, b);
-}
-
-CdlLOC *CdIntToPos(int i, CdlLOC *p) {
-    int sec, min;
-
-    i += 150;
-    sec = i / 75;
-    p->sector = itob(i % 75);
-    min = sec / 60;
-    sec %= 60;
-    p->second = itob(sec);
-    p->minute = itob(min);
-    return p;
-}
-
-int CdPosToInt(CdlLOC *p) {
-    return (btoi(p->minute) * 60 + btoi(p->second)) * 75 + btoi(p->sector) - 150;
-}
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", getintr);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", CD_sync);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", CD_ready);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", CD_cw);
-
-extern volatile u8 *gCdReg0, *gCdReg1, *gCdReg2, *gCdReg3;
-
-int CD_vol(u8 *vol) {
-    *gCdReg0 = 2;
-    *gCdReg2 = vol[0];
-    *gCdReg3 = vol[1];
-    *gCdReg0 = 3;
-    *gCdReg1 = vol[2];
-    *gCdReg2 = vol[3];
-    *gCdReg3 = 0x20;
-    return 0;
-}
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", CD_flush);
-
-typedef struct {
-    u8 val0, val1, val2, val3;
-} CdlATV;
-
-extern volatile u16 *gCdSpuRegs;
-extern volatile u8 *gCdReg0, *gCdReg1, *gCdReg2, *gCdReg3;
-
-int CD_initvol(void) {
-    CdlATV vol;
-
-    if (gCdSpuRegs[0x1B8 / 2] == 0 && gCdSpuRegs[0x1BA / 2] == 0) {
-        gCdSpuRegs[0x180 / 2] = 0x3FFF;
-        gCdSpuRegs[0x182 / 2] = 0x3FFF;
-    }
-    gCdSpuRegs[0x1B0 / 2] = 0x3FFF;
-    gCdSpuRegs[0x1B2 / 2] = 0x3FFF;
-    gCdSpuRegs[0x1AA / 2] = 0xC001;
-    vol.val0 = vol.val2 = 0x80;
-    vol.val1 = vol.val3 = 0;
-    *gCdReg0 = 2;
-    *gCdReg2 = vol.val0;
-    *gCdReg3 = vol.val1;
-    *gCdReg0 = 3;
-    *gCdReg1 = vol.val2;
-    *gCdReg2 = vol.val3;
-    *gCdReg3 = 0x20;
-    return 0;
-}
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", CD_initintr);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", CD_init);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", CD_datasync);
-
-extern volatile u8 *gCdReg0, *gCdReg3;
-extern volatile u32 *gCdComDelay, *gCdBusDelay, *gCdDmaEnable, *gCdDmaAddr, *gCdDmaCount, *gCdDmaCtrl;
-
-int CD_getsector(u32 *madr, int size) {
-    *gCdReg0 = 0;
-    *gCdReg3 = 0x80;
-    *gCdBusDelay = 0x20943;
-    *gCdComDelay = 0x1323;
-    *gCdDmaEnable |= 0x8000;
-    *gCdDmaAddr = (u32)madr;
-    *gCdDmaCount = size | 0x10000;
-    while (!(*gCdReg0 & 0x40)) {
-    }
-    *gCdDmaCtrl = 0x11000000;
-    while (*gCdDmaCtrl & 0x01000000) {
-    }
-    *gCdComDelay = 0x1325;
-    return 0;
-}
-
-extern int gLibCdTestParmNum;
-
-void CD_set_test_parmnum(int n) {
-    gLibCdTestParmNum = n;
-}
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", callback);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", CdSearchFile);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", _cmp);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", CD_newmedia);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", CD_searchdir);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", CD_cachefile);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", cd_read);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", memcpy_800745F8);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", strcmp);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", strncmp);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", cb_read);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", cd_read_retry);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", CdRead);
-
-/* CdRead state at 0x800A295C */
-typedef struct {
-    int sectors;
-    u32 *buf;
-    int unk8;
-    volatile int mode;
-    int size;
-    int remain;
-    int last;
-    int start;
-} CdReadState;
-extern CdReadState gCdReadState;
-
-int CdReadSync(int mode, u8 *result) {
-    int ret;
-
-    do {
-        if (VSync(-1) > gCdReadState.start + 1200) {
-            ret = -1;
-        } else if (gCdReadState.remain < 0 || VSync(-1) > gCdReadState.last + 60) {
-            cd_read_retry(1);
-            ret = gCdReadState.sectors;
-        } else {
-            ret = gCdReadState.remain;
-        }
-    } while (mode == 0 && ret > 0);
-    CdReady(1, result);
-    return ret;
-}
-
-extern void *gCdReadCallback;
-
-void *CdReadCallback(void (*func)()) {
-    void *old = gCdReadCallback;
-
-    gCdReadCallback = func;
-    return old;
-}
-
-extern int gStreamNoLoc;
-void data_ready_callback(void);
-void StCdInterrupt2(void);
-
-int CdRead2(int mode) {
-    u8 param[4];
-
-    param[0] = mode;
-    CdControl(0xE, param, 0);
-    if (mode & 0x100) {
-        if (mode & 0x20) {
-            gStreamNoLoc = 0;
-        } else {
-            gStreamNoLoc = 1;
-        }
-        CdDataCallback(data_ready_callback);
-        CdReadyCallback(StCdInterrupt2);
-    }
-    return CdControl(0x1B, 0, 0);
-}
-
-void StCdInterrupt2(void) {
-    StCdInterrupt();
-}
-
-extern int gStreamReadIndex, gStreamFrameIndex, gStreamWriteIndex, gStreamFramePending;
-extern u32 gStreamRingSize;
-extern int gStreamSkipped, gStreamFrame;
-extern s16 gStreamSector;
-
-void StClearRing(void) {
-    gStreamReadIndex = 0;
-    gStreamFrameIndex = 0;
-    gStreamWriteIndex = 0;
-    gStreamFramePending = 0;
-    init_ring_status(0, gStreamRingSize);
-    gStreamSkipped = 0;
-    gStreamSector = 0;
-    gStreamFrame = 0;
-}
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", StUnSetRing);
-
-extern u32 *gStreamRing;
-extern int gStreamFrameIndex, gStreamWriteIndex, gStreamFramePending, gStreamLocFrame;
-extern u8 gStreamLoc[];
-extern void *gStreamReadyCallback;
-
-void data_ready_callback(void) {
-    u32 *p = &gStreamRing[gStreamFrameIndex * 8];
-
-    *(u16 *)p = 2;
-    *(CdlLOC *)gStreamLoc = *(CdlLOC *)&p[7];
-    gStreamLocFrame = p[2];
-    gStreamFrameIndex = gStreamWriteIndex;
-    if (gStreamReadyCallback) {
-        ((void (*)())gStreamReadyCallback)();
-    }
-    gStreamFramePending = 0;
-}
-
-extern int gStreamNoLoc, gStreamLocFrame;
-extern u8 gStreamLoc[];
-
-int StGetBackloc(u8 *loc) {
-    if (gStreamNoLoc != 0) {
-        return -1;
-    }
-    CdIntToPos(CdPosToInt(gStreamLoc) + 1, loc);
-    return gStreamLocFrame;
-}
-
-extern int gStreamFromMemory, gStreamRgb24, gStreamChannel, gStreamNextChannel, gStreamFrame;
-extern void *gStreamReadyCallback, *gStreamEndCallback;
-extern s16 gStreamSector;
-
-void StSetStream(int mode, int start, int end, void (*func1)(), void (*func2)()) {
-    StSetMask(1, start, end);
-    gStreamFromMemory = 0;
-    gStreamReadyCallback = func1;
-    gStreamRgb24 = mode & 1;
-    gStreamChannel = 0;
-    gStreamNextChannel = 0;
-    gStreamSector = 0;
-    gStreamFrame = 0;
-    gStreamEndCallback = func2;
-}
-
-extern u32 *gStreamRing;
-extern u32 gStreamRingSize;
-extern int gStreamReadIndex;
-
-int StFreeRing(u32 *base) {
-    int i, k;
-    s16 n;
-    s16 *p;
-
-    k = (base - &gStreamRing[gStreamRingSize * 8]) / 504;
-    p = (s16 *)&gStreamRing[k * 8];
-    n = p[3];
-    if (p[0] != 4) {
-        return 1;
-    }
-    for (i = 0; i < n; i++) {
-        *(u16 *)&gStreamRing[(i + k) * 8] = 0;
-    }
-    gStreamReadIndex = i + k;
-    return 0;
-}
-
-extern u32 *gStreamRing;
-
-int init_ring_status(int start, u32 n) {
-    u32 i;
-    u32 *p;
-
-    for (i = 0; i < n; i++) {
-        p = &gStreamRing[(i + start) * 8];
-        *p = 0;
-    }
-}
-
-extern u32 *gStreamRing;
-extern u32 gStreamRingSize;
-extern int gStreamReadIndex;
-extern s32 gStreamEndFrame;
-
-int StGetNext(u32 **addr, u32 **header) {
-    volatile u16 *p = (u16 *)&gStreamRing[gStreamReadIndex * 8];
-
-    if (*p == 1) {
-        gStreamReadIndex = 0;
-        if (gStreamEndFrame != 0) {
-            *p = 0;
-        }
-        p = (u16 *)&gStreamRing[gStreamReadIndex * 8];
-    }
-    if (*p != 2) {
-        return 1;
-    }
-    *p = 4;
-    *addr = (u32 *)((u8 *)&gStreamRing[gStreamRingSize * 8] + gStreamReadIndex * 2016);
-    *header = (u32 *)p;
-    return 0;
-}
-
-extern s32 gStreamWaitStart;
-extern s32 gStreamStartFrame;
-extern s32 gStreamEndFrame;
-
-void StSetMask(s32 mask, s32 start, s32 end) {
-    gStreamWaitStart = mask;
-    gStreamStartFrame = start;
-    gStreamEndFrame = end;
-}
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", StCdInterrupt);
-
-void mem2mem(u32 *dst, u32 *src, u32 n) {
-    u32 i;
-
-    for (i = 0; i < n; i++) {
-        *dst++ = *src++;
-    }
-}
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", dma_execute);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", _SpuInit);
-
-extern int gSpuStarted, gSpuStartState, gSpuEvDma;
-void _spu_FiDMA();
-
-void SpuStart(void) {
-    if (gSpuStarted == 0) {
-        gSpuStarted = 1;
-        EnterCriticalSection();
-        gSpuStartState = 0;
-        _SpuDataCallback(_spu_FiDMA);
-        gSpuEvDma = OpenEvent(0xF0000009, 0x20, 0x2000, 0);
-        EnableEvent(gSpuEvDma);
-        ExitCriticalSection();
-    }
-}
-
-extern volatile u16 *gSpuRegs;
-
-int _spu_reset(void) {
-    volatile int i, n;
-    u16 c = gSpuRegs[0xD5];
-
-    gSpuRegs[0xD5] = c & 0x7FCF;
-    n = 13;
-    for (i = 0; i < 240; i++) {
-        n *= 3;
-    }
-    c &= 0xFFCF;
-    gSpuRegs[0xD5] = c;
-    return 0;
-}
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", _spu_init);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", _spu_writeByIO);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", _spu_FiDMA);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", _spu_r_);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", _spu_t);
-
-extern int gSpuTransMode;
-extern u16 gSpuTransferAddr;
-extern int gSpuAddrShift;
-
-int _spu_write(u8 *addr, u32 size) {
-    if (gSpuTransMode == 0) {
-        _spu_t(2, gSpuTransferAddr << gSpuAddrShift);
-        _spu_t(1);
-        _spu_t(3, addr, size);
-    } else {
-        _spu_writeByIO(addr, size);
-    }
-    return size;
-}
-
-extern u16 gSpuTransferAddr;
-extern int gSpuAddrShift;
-
-int _spu_read(int addr, int size) {
-    _spu_t(2, gSpuTransferAddr << gSpuAddrShift);
-    _spu_t(0);
-    _spu_t(3, addr, size);
-    return size;
-}
-
-extern volatile u16 *gSpuRegs;
-extern int gSpuAddrShift;
-
-void _spu_FsetRXX(int index, u32 value, int mode) {
-    if (mode == 0) {
-        gSpuRegs[index] = value;
-    } else {
-        gSpuRegs[index] = value >> gSpuAddrShift;
-    }
-}
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", _spu_FsetRXXa);
-
-extern volatile u16 *gSpuRegs;
-extern int gSpuAddrShift;
-
-int _spu_FgetRXXa(int index, int mode) {
-    u16 v = gSpuRegs[index];
-
-    if (mode == -1) {
-        return v;
-    }
-    return v << gSpuAddrShift;
-}
-
-void *_SpuDataCallback(void (*func)()) {
-    return (void *)DMACallback(4, func);
-}
-
-void SsUtReverbOff(void) {
-    _SpuInit(0);
-}
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", SpuQuit);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", DisableEvent);
-
-/* One block of the SPU RAM allocation table set up by SpuInitMalloc. The top
- * bits of addr flag the entry: 0x80000000 free, 0x40000000 end of table. */
-typedef struct {
-    u32 addr;
-    u32 size;
-} SpuMallocRec;
-extern SpuMallocRec *gSpuMemList;
-extern int gSpuMallocUsed, gSpuMallocMax;
-extern int gSpuAddrShift;
-
-int SpuInitMalloc(int num, SpuMallocRec *top) {
-    if (num > 0) {
-        top->addr = 0x40001010;
-        gSpuMemList = top;
-        gSpuMallocUsed = 0;
-        gSpuMallocMax = num;
-        top->size = (0x10000 << gSpuAddrShift) - 0x1010;
-        return num;
-    }
-    return 0;
-}
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", SpuMalloc);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", _spu_gcSPU);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", SpuFree);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", SpuSetReverb);
-
-
-extern SpuMallocRec *gSpuMemList;
-
-int _SpuIsInAllocateArea(u32 addr) {
-    int i;
-    u32 a;
-
-    for (i = 0;; i++) {
-        a = gSpuMemList[i].addr;
-        if (a & 0x80000000) {
-            continue;
-        }
-        if (a & 0x40000000) {
-            break;
-        }
-        a &= 0x0FFFFFFF;
-        if (a >= addr || addr < a + gSpuMemList[i].size) {
-            return 1;
-        }
-    }
-    return 0;
-}
-
-extern SpuMallocRec *gSpuMemList;
-extern int gSpuAddrShift;
-
-int _SpuIsInAllocateArea_(u32 addr) {
-    int i;
-    u32 a;
-
-    addr <<= gSpuAddrShift;
-    for (i = 0;; i++) {
-        a = gSpuMemList[i].addr;
-        if (a & 0x80000000) {
-            continue;
-        }
-        if (a & 0x40000000) {
-            break;
-        }
-        a &= 0x0FFFFFFF;
-        if (a >= addr || addr < a + gSpuMemList[i].size) {
-            return 1;
-        }
-    }
-    return 0;
-}
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", SpuSetReverbModeParam);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", _spu_setReverbAttr);
-
-extern int gSpuReverbAreaAddr, gSpuReverbAreaOn;
-
-int SpuReserveReverbWorkArea(int on) {
-    if (on && !_SpuIsInAllocateArea_(gSpuReverbAreaAddr)) {
-        gSpuReverbAreaOn = 1;
-        return 1;
-    }
-    gSpuReverbAreaOn = 0;
-    return 0;
-}
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", SpuSetReverbVoice);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", _SpuSetAnyVoice);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", SpuClearReverbWorkArea);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", WaitEvent);
-
-extern volatile u16 *gSpuRegs;
-extern u32 gSpuKeyStat;
-
-void SpuSetKey(int on, u32 voices) {
-    u32 v = voices & 0xFFFFFF;
-    u16 lo = v;
-    u16 hi = v >> 16;
-    switch (on) {
-    case 1:
-        gSpuRegs[0xC4] = lo;
-        gSpuRegs[0xC5] = hi;
-        gSpuKeyStat |= v;
-        break;
-    case 0:
-        gSpuRegs[0xC6] = lo;
-        gSpuRegs[0xC7] = hi;
-        gSpuKeyStat &= ~v;
-        break;
-    }
-}
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", SpuSetKeyOnWithAttr);
-
-void SpuSetVoiceAttr(void *attr) {
-    _SpuSetVoiceAttr(attr, 0, 0x17, 0);
-}
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", _SpuSetVoiceAttr);
-
-extern volatile u16 *gSpuRegs;
-extern u32 gSpuKeyStat;
-
-int SpuGetKeyStatus(u32 voice) {
-    int i;
-    int ch = -1;
-    u16 env;
-
-    for (i = 0; i < 24; i++) {
-        if (voice & (1 << i)) {
-            ch = i;
-            break;
-        }
-    }
-    if (ch == -1) {
-        return -1;
-    }
-    env = gSpuRegs[ch * 8 + 6];
-    if (gSpuKeyStat & (1 << ch)) {
-        if (env) {
-            return 1;
-        }
-        return 3;
-    }
-    if (env) {
-        return 2;
-    }
-    return 0;
-}
-
-extern int gSpuTransferCallback, gSpuTransferDone;
-
-u32 SpuRead(u8 *addr, u32 size) {
-    if (size > 0x7F000) {
-        size = 0x7F000;
-    }
-    _spu_write(addr, size);
-    if (gSpuTransferCallback == 0) {
-        gSpuTransferDone = 0;
-    }
-    return size;
-}
-
-extern u16 gSpuTransferAddr;
-
-u32 SpuSetTransferStartAddr(u32 addr) {
-    gSpuTransferAddr = _spu_FsetRXXa(-1, addr);
-    return addr;
-}
-
-extern int gSpuTransferMode, gSpuTransMode;
-
-void SpuSetTransferMode(int mode) {
-    int m;
-
-    switch (mode) {
-    case 0:
-        m = 0;
-        break;
-    case 1:
-        m = 1;
-        break;
-    default:
-        m = 0;
-        break;
-    }
-    gSpuTransferMode = mode;
-    gSpuTransMode = m;
-}
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", SpuIsTransferCompleted);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", SpuSetCommonAttr);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", _spu_note2pitch);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", _spu_pitch2note);
-
-void DecDCTReset(int mode) {
-    if (mode == 0) {
-        ResetCallback();
-    }
-    MDEC_reset(mode);
-}
-
-extern u32 gDctQuantY[], gDctQuantC[], gDctCosTable[];
-
-u32 *DecDCTGetEnv(u32 *env) {
-    u32 *d, *s;
-    int n;
-
-    d = env;
-    s = gDctQuantY;
-    n = 16;
-    while (n--) {
-        *d++ = *s++;
-    }
-    d = env + 16;
-    s = gDctQuantC;
-    n = 16;
-    while (n--) {
-        *d++ = *s++;
-    }
-    d = env + 32;
-    s = gDctCosTable;
-    n = 32;
-    while (n--) {
-        *d++ = *s++;
-    }
-    return env;
-}
-
-extern u32 gMdecQuantTable[], gDctQuantY[], gDctQuantC[], gMdecCosTable[];
-void MDEC_in(u32 *buf, u32 size);
-
-u32 *DecDCTPutEnv(u32 *env) {
-    int i;
-    u32 *src, *dst;
-
-    src = env;
-    dst = gDctQuantY;
-    i = 16;
-    while (i--) {
-        *dst++ = *src++;
-    }
-    dst = gDctQuantC;
-    src = env + 16;
-    i = 16;
-    while (i--) {
-        *dst++ = *src++;
-    }
-    MDEC_in(gMdecQuantTable, 0x20);
-    MDEC_in(gMdecCosTable, 0x20);
-    return env;
-}
-
-int DecDCTBufSize(u32 *bs) {
-    return *(u16 *)bs;
-}
-
-void DecDCTin(u32 *buf, int mode) {
-    if (mode & 1) {
-        *buf &= ~0x08000000;
-    } else {
-        *buf |= 0x08000000;
-    }
-    if (mode & 2) {
-        *buf |= 0x02000000;
-    } else {
-        *buf &= ~0x02000000;
-    }
-    MDEC_in(buf, *(u16 *)buf);
-}
-
-int DecDCTout(u32 *a, int b) {
-    return MDEC_out(a, b);
-}
-
-int DecDCTinSync(int a, int b) {
-    return MDEC_in_sync(a, b);
-}
-
-int DecDCToutSync(int a, int b) {
-    return MDEC_out_sync(a, b);
-}
-
-void *DecDCTinCallback(void (*func)()) {
-    return (void *)DMACallback(0, func);
-}
-
-void *DecDCToutCallback(void (*func)()) {
-    return (void *)DMACallback(1, func);
-}
-
-extern volatile u32 *gMdecInDmaCtrl, *gMdecOutDmaCtrl, *gMdecStatusReg;
-extern u32 gMdecQuantTable[], gMdecCosTable[];
-extern char gMdecResetText[];
-
-void MDEC_reset(int mode) {
-    switch (mode) {
-    case 0:
-        *gMdecStatusReg = 0x80000000;
-        *gMdecInDmaCtrl = 0;
-        *gMdecOutDmaCtrl = 0;
-        *gMdecStatusReg = 0x60000000;
-        MDEC_in(gMdecQuantTable, 32);
-        MDEC_in(gMdecCosTable, 32);
-        break;
-    case 1:
-        *gMdecStatusReg = 0x80000000;
-        *gMdecInDmaCtrl = 0;
-        *gMdecOutDmaCtrl = 0;
-        *gMdecOutDmaCtrl;
-        *gMdecStatusReg = 0x60000000;
-        break;
-    default:
-        printf(gMdecResetText, mode);
-        break;
-    }
-}
-
-extern volatile u32 *gMdecDmaEnable, *gMdecInDmaAddr, *gMdecInDmaCount, *gMdecDataReg, *gMdecInDmaCtrl;
-
-void MDEC_in(u32 *buf, u32 size) {
-    MDEC_in_sync();
-    *gMdecDmaEnable |= 0x88;
-    *gMdecInDmaAddr = (u32)(buf + 1);
-    *gMdecInDmaCount = (size >> 5) << 16 | 0x20;
-    *gMdecDataReg = *buf;
-    *gMdecInDmaCtrl = 0x01000201;
-}
-
-extern volatile u32 *gMdecDmaEnable, *gMdecOutDmaCtrl, *gMdecOutDmaAddr, *gMdecOutDmaCount;
-
-void MDEC_out(u32 *buf, u32 size) {
-    MDEC_out_sync();
-    *gMdecDmaEnable |= 0x88;
-    *gMdecOutDmaCtrl = 0;
-    *gMdecOutDmaAddr = (u32)buf;
-    *gMdecOutDmaCount = (size >> 5) << 16 | 0x20;
-    *gMdecOutDmaCtrl = 0x01000200;
-}
-
-extern volatile u32 *gMdecStatusReg;
-extern char D_8007C09C[];
-
-int MDEC_in_sync(void) {
-    volatile int cnt = 0x100000;
-
-    while (*gMdecStatusReg & 0x20000000) {
-        if (--cnt == -1) {
-            timeout(D_8007C09C);
-            return -1;
-        }
-    }
-    return 0;
-}
-
-extern volatile u32 *gMdecOutDmaCtrl;
-extern char D_8007C0AC[];
-
-int MDEC_out_sync(void) {
-    volatile int cnt = 0x100000;
-
-    while (*gMdecOutDmaCtrl & 0x01000000) {
-        if (--cnt == -1) {
-            timeout(D_8007C0AC);
-            return -1;
-        }
-    }
-    return 0;
-}
-
-extern volatile u32 *gMdecInDmaAddr, *gMdecInDmaCtrl, *gMdecOutDmaAddr, *gMdecOutDmaCtrl, *gMdecStatusReg;
-extern char gMdecTimeoutText[], gMdecDmaText[], gMdecFifoText[];
-
-int timeout(char *s) {
-    u32 st;
-
-    printf(gMdecTimeoutText, s);
-    st = *gMdecStatusReg;
-    printf(gMdecDmaText, (*gMdecInDmaCtrl >> 24) & 1, (*gMdecOutDmaCtrl >> 24) & 1, *gMdecInDmaAddr, *gMdecOutDmaAddr);
-    printf(gMdecFifoText, (~st >> 31) & 1, (st >> 30) & 1, (st >> 29) & 1, (st >> 28) & 1,
-           (st >> 27) & 1, (st >> 25) & 1, (st >> 23) & 1);
-    *gMdecStatusReg = 0x80000000;
-    *gMdecInDmaCtrl = 0;
-    *gMdecOutDmaCtrl = 0;
-    *gMdecOutDmaCtrl;
-    *gMdecStatusReg = 0x60000000;
-    return 0;
-}
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", gVlcTable);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", DecDCTvlcSize);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", DecDCTvlc);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", sprintf);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", strlen);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", memmove);
-
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", memchr);
-
 INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", D_8007B714);
 
 INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", D_8007B724);
 
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", D_8007B758);
+INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", gUnexpectedIntrText);
 
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", D_8007B774);
+INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", gIntrTimeoutText);
 
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", D_8007B790);
+INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", gDmaBusErrorText);
 
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", D_8007B7AC);
+INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", gDmaMadrText);
 
 INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", gDumpTPageText);
 
 INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", gDumpClutText);
 
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", D_8007B7E4);
+INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", gDumpClipText);
 
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", D_8007B7FC);
+INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", gDumpOfsText);
 
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", D_8007B80C);
+INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", gDumpTwText);
 
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", D_8007B824);
+INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", gDumpDtdText);
 
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", D_8007B830);
+INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", gDumpDfeText);
 
 INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", gDumpDispText);
 
@@ -2323,9 +1103,9 @@ INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", gDumpRgb24Text);
 
 INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", D_8007B88C);
 
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", D_8007B8C0);
+INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", gResetGraphInfoText);
 
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", D_8007B8E0);
+INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", gResetGraphText);
 
 INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", gGraphReverseText);
 
@@ -2339,11 +1119,11 @@ INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", gDispMaskText);
 
 INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", gDrawSyncText);
 
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", D_8007B990);
+INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", gBadRectText);
 
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", D_8007B99C);
+INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", gRectText);
 
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", D_8007B9B0);
+INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", gRectNameText);
 
 INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", gClearImageText);
 
@@ -2363,192 +1143,6 @@ INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", gPutDrawEnvText);
 
 INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", gDrawOTagEnvText);
 
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", D_8007BA5C);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", D_8007BA74);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", D_8007BAA8);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", D_8007BAC0);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", D_8007BAD0);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", D_8007BAEC);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", D_8007BB00);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", D_8007BB18);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", D_8007BB20);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", D_8007BB2C);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", D_8007BB38);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", D_8007BB44);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", D_8007BB50);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", D_8007BB5C);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", D_8007BB68);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", D_8007BB74);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", D_8007BB78);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", D_8007BB84);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", D_8007BB94);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", D_8007BBA0);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", D_8007BBA8);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", D_8007BBB4);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", D_8007BBC0);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", D_8007BBC8);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", D_8007BBD4);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", D_8007BBE0);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", D_8007BBEC);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", D_8007BBF8);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", D_8007BC00);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", D_8007BC0C);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", D_8007BC14);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", D_8007BC1C);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", D_8007BC28);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", D_8007BC30);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", D_8007BC3C);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", D_8007BC48);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", D_8007BC54);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", D_8007BC5C);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", D_8007BC6C);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", D_8007BC88);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", D_8007BC94);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", D_8007BCB0);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", D_8007BCC4);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", jtbl_8007BCD0);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", D_8007BCE4);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", D_8007BCEC);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", D_8007BCF8);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", D_8007BD00);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", D_8007BD10);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", D_8007BD18);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", D_8007BD4C);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", D_8007BD58);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", D_8007BD64);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", D_8007BD70);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", D_8007BD8C);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", D_8007BDA4);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", D_8007BDC0);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", D_8007BDE0);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", D_8007BDEC);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", D_8007BDFC);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", D_8007BE28);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", D_8007BE30);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", D_8007BE60);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", D_8007BE84);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", D_8007BEA4);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", D_8007BEB8);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", D_8007BEDC);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", D_8007BEFC);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", D_8007BF18);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", D_8007BF1C);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", D_8007BF20);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", D_8007BF3C);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", D_8007BF5C);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", D_8007BF74);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", D_8007BF8C);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", D_8007BFA0);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", D_8007BFB8);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", D_8007BFC8);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", D_8007BFD8);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", D_8007BFEC);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", jtbl_8007C000);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", jtbl_8007C020);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", jtbl_8007C040);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", jtbl_8007C060);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", gMdecResetText);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", D_8007C09C);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", D_8007C0AC);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", gMdecDmaText);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", gMdecFifoText);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", gMdecTimeoutText);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", D_8007C12C);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", D_8007C140);
-
-INCLUDE_RODATA("asm/dh1/nonmatchings/psyq", jtbl_8007C154);
-
 INCLUDE_DATA("asm/dh1/nonmatchings/psyq", gCtorsDone);
 
 INCLUDE_DATA("asm/dh1/nonmatchings/psyq", D_8008B37C);
@@ -2559,13 +1153,13 @@ INCLUDE_DATA("asm/dh1/nonmatchings/psyq", D_8008B39C);
 
 INCLUDE_DATA("asm/dh1/nonmatchings/psyq", D_8008B3A0);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/psyq", D_8008B3A4);
+INCLUDE_DATA("asm/dh1/nonmatchings/psyq", gVSyncGpuStat);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/psyq", D_8008B3A8);
+INCLUDE_DATA("asm/dh1/nonmatchings/psyq", gVSyncHCount);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/psyq", D_8008B3AC);
+INCLUDE_DATA("asm/dh1/nonmatchings/psyq", gVSyncLastHCount);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/psyq", D_8008B3B0);
+INCLUDE_DATA("asm/dh1/nonmatchings/psyq", gVSyncLastCount);
 
 INCLUDE_DATA("asm/dh1/nonmatchings/psyq", gIntrState);
 
@@ -2587,7 +1181,7 @@ INCLUDE_DATA("asm/dh1/nonmatchings/psyq", gIntrMaskReg);
 
 INCLUDE_DATA("asm/dh1/nonmatchings/psyq", gDpcrReg);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/psyq", D_8008C44C);
+INCLUDE_DATA("asm/dh1/nonmatchings/psyq", gIntrTimeoutCount);
 
 INCLUDE_DATA("asm/dh1/nonmatchings/psyq", gVSyncCallbacks);
 
@@ -2599,11 +1193,11 @@ INCLUDE_DATA("asm/dh1/nonmatchings/psyq", gDicrReg);
 
 INCLUDE_DATA("asm/dh1/nonmatchings/psyq", gDmaCallbacks);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/psyq", D_8008C49C);
+INCLUDE_DATA("asm/dh1/nonmatchings/psyq", gDmaRegs);
 
 INCLUDE_DATA("asm/dh1/nonmatchings/psyq", gVideoMode);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/psyq", D_8008C4A4);
+INCLUDE_DATA("asm/dh1/nonmatchings/psyq", gGpuFuncTable);
 
 INCLUDE_DATA("asm/dh1/nonmatchings/psyq", gGpuFuncs);
 
@@ -2629,9 +1223,9 @@ INCLUDE_DATA("asm/dh1/nonmatchings/psyq", D_8008C564);
 
 INCLUDE_DATA("asm/dh1/nonmatchings/psyq", D_8008C568);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/psyq", D_8008C56C);
+INCLUDE_DATA("asm/dh1/nonmatchings/psyq", gGpuWidths);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/psyq", D_8008C580);
+INCLUDE_DATA("asm/dh1/nonmatchings/psyq", gGpuHeights);
 
 INCLUDE_DATA("asm/dh1/nonmatchings/psyq", gMoveImagePacket);
 
@@ -2661,21 +1255,21 @@ INCLUDE_DATA("asm/dh1/nonmatchings/psyq", gOtcDmaCtrl);
 
 INCLUDE_DATA("asm/dh1/nonmatchings/psyq", gGpuDmaEnable);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/psyq", D_8008C5E0);
+INCLUDE_DATA("asm/dh1/nonmatchings/psyq", gGpuLastJob);
 
 INCLUDE_DATA("asm/dh1/nonmatchings/psyq", D_8008C5E4);
 
 INCLUDE_DATA("asm/dh1/nonmatchings/psyq", D_8008C5E8);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/psyq", D_8008C5F0);
+INCLUDE_DATA("asm/dh1/nonmatchings/psyq", gGpuQueueIn);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/psyq", D_8008C5F4);
+INCLUDE_DATA("asm/dh1/nonmatchings/psyq", gGpuQueueOut);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/psyq", D_8008C5F8);
+INCLUDE_DATA("asm/dh1/nonmatchings/psyq", gAddQueIntrMask);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/psyq", D_8008C5FC);
+INCLUDE_DATA("asm/dh1/nonmatchings/psyq", gExeQueIntrMask);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/psyq", D_8008C600);
+INCLUDE_DATA("asm/dh1/nonmatchings/psyq", gGpuResetIntrMask);
 
 INCLUDE_DATA("asm/dh1/nonmatchings/psyq", gGpuTimeoutVblank);
 
@@ -2695,7 +1289,7 @@ INCLUDE_DATA("asm/dh1/nonmatchings/psyq", D_8008CA2C);
 
 INCLUDE_DATA("asm/dh1/nonmatchings/psyq", D_8008CAAC);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/psyq", D_80090ABC);
+INCLUDE_DATA("asm/dh1/nonmatchings/psyq", gCdComHasParam);
 
 INCLUDE_DATA("asm/dh1/nonmatchings/psyq", gLibCdSyncCallback);
 
@@ -2705,9 +1299,9 @@ INCLUDE_DATA("asm/dh1/nonmatchings/psyq", gLibCdDebug);
 
 INCLUDE_DATA("asm/dh1/nonmatchings/psyq", gLibCdStatus);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/psyq", D_80090B50);
+INCLUDE_DATA("asm/dh1/nonmatchings/psyq", gLibCdError);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/psyq", D_80090B54);
+INCLUDE_DATA("asm/dh1/nonmatchings/psyq", gLibCdShellOpens);
 
 INCLUDE_DATA("asm/dh1/nonmatchings/psyq", gLibCdLastPos);
 
@@ -2717,7 +1311,7 @@ INCLUDE_DATA("asm/dh1/nonmatchings/psyq", gCdComNames);
 
 INCLUDE_DATA("asm/dh1/nonmatchings/psyq", gCdIntrNames);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/psyq", D_80090C00);
+INCLUDE_DATA("asm/dh1/nonmatchings/psyq", gCdComAttr);
 
 INCLUDE_DATA("asm/dh1/nonmatchings/psyq", D_80090C80);
 
@@ -2739,9 +1333,9 @@ INCLUDE_DATA("asm/dh1/nonmatchings/psyq", gCdComDelay);
 
 INCLUDE_DATA("asm/dh1/nonmatchings/psyq", gCdSpuRegs);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/psyq", D_80090E18);
+INCLUDE_DATA("asm/dh1/nonmatchings/psyq", gCdIntr);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/psyq", D_80090E1C);
+INCLUDE_DATA("asm/dh1/nonmatchings/psyq", gCdVersionText);
 
 INCLUDE_DATA("asm/dh1/nonmatchings/psyq", gCdBusDelay);
 
@@ -2809,7 +1403,7 @@ INCLUDE_DATA("asm/dh1/nonmatchings/psyq", gSpuStartState);
 
 INCLUDE_DATA("asm/dh1/nonmatchings/psyq", gSpuTransferMode);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/psyq", D_80090F58);
+INCLUDE_DATA("asm/dh1/nonmatchings/psyq", gSpuReverbOn);
 
 INCLUDE_DATA("asm/dh1/nonmatchings/psyq", gSpuReverbAreaOn);
 
@@ -2829,37 +1423,37 @@ INCLUDE_DATA("asm/dh1/nonmatchings/psyq", gSpuEvDma);
 
 INCLUDE_DATA("asm/dh1/nonmatchings/psyq", gSpuKeyStat);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/psyq", D_80090FB0);
+INCLUDE_DATA("asm/dh1/nonmatchings/psyq", gSpuZeroBlock);
 
 INCLUDE_DATA("asm/dh1/nonmatchings/psyq", gSpuStarted);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/psyq", D_800913B4);
+INCLUDE_DATA("asm/dh1/nonmatchings/psyq", gSpuWaitCount);
 
 INCLUDE_DATA("asm/dh1/nonmatchings/psyq", gSpuTransferAddr);
 
 INCLUDE_DATA("asm/dh1/nonmatchings/psyq", gSpuRegs);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/psyq", D_800913C0);
+INCLUDE_DATA("asm/dh1/nonmatchings/psyq", gSpuDmaAddr);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/psyq", D_800913C4);
+INCLUDE_DATA("asm/dh1/nonmatchings/psyq", gSpuDmaCount);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/psyq", D_800913C8);
+INCLUDE_DATA("asm/dh1/nonmatchings/psyq", gSpuDmaCtrl);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/psyq", D_800913CC);
+INCLUDE_DATA("asm/dh1/nonmatchings/psyq", gSpuDpcrReg);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/psyq", D_800913D0);
+INCLUDE_DATA("asm/dh1/nonmatchings/psyq", gSpuDelayReg);
 
 INCLUDE_DATA("asm/dh1/nonmatchings/psyq", gSpuTransMode);
 
 INCLUDE_DATA("asm/dh1/nonmatchings/psyq", D_800913D8);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/psyq", D_800913DC);
+INCLUDE_DATA("asm/dh1/nonmatchings/psyq", gSpuAddrMode);
 
 INCLUDE_DATA("asm/dh1/nonmatchings/psyq", gSpuAddrShift);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/psyq", D_800913E4);
+INCLUDE_DATA("asm/dh1/nonmatchings/psyq", gSpuAddrUnit);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/psyq", D_800913E8);
+INCLUDE_DATA("asm/dh1/nonmatchings/psyq", gSpuAddrMask);
 
 INCLUDE_DATA("asm/dh1/nonmatchings/psyq", gSpuTransferDone);
 
@@ -2867,9 +1461,9 @@ INCLUDE_DATA("asm/dh1/nonmatchings/psyq", gSpuTransferCallback);
 
 INCLUDE_DATA("asm/dh1/nonmatchings/psyq", D_800913F4);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/psyq", D_800913F8);
+INCLUDE_DATA("asm/dh1/nonmatchings/psyq", gSpuStartBlock);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/psyq", D_80091408);
+INCLUDE_DATA("asm/dh1/nonmatchings/psyq", gSpuDmaRead);
 
 INCLUDE_DATA("asm/dh1/nonmatchings/psyq", D_8009140C);
 
@@ -2881,7 +1475,7 @@ INCLUDE_DATA("asm/dh1/nonmatchings/psyq", gSpuMallocUsed);
 
 INCLUDE_DATA("asm/dh1/nonmatchings/psyq", gSpuMemList);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/psyq", D_80091420);
+INCLUDE_DATA("asm/dh1/nonmatchings/psyq", gSpuReverbAreaAddrs);
 
 INCLUDE_DATA("asm/dh1/nonmatchings/psyq", D_80091470);
 

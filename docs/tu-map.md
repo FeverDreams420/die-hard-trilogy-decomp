@@ -152,7 +152,7 @@ The files between those boundaries still held several subjects each, so they are
 - `ui/high_score.c` holds the sine and arcsine tables (0x800854C0, 0x800874C0), which are used everywhere.
 - `ui/title.c` holds 0x800896A8 and 0x8008A708, used by `main.c`, and `engine/memcard.c` the strings from 0x8008B288, used by `main.c`'s table `gLevelInfo`.
 
-The libraries' data follows: PsyQ's strings and jump tables at 0x8007B714 (`psyq.c`), the pad library's data at 0x8007C208 (`gun`, a `data` segment), PsyQ's data at 0x8008B378 (`psyq.c`). Their small data (PsyQ's from 0x800A2C9C, the pad library's from 0x800A2CAC) stays at the end of `engine/exe_load.c`: in `.sdata` the pad items come after PsyQ's, while in `.data` the pad block comes first, so one link order can't place both.
+The libraries' data follows: PsyQ's strings and jump tables at 0x8007B714 (`psyq.c`, `psyq_gpu.c`, `psyq_cd.c`), the pad library's data at 0x8007C208 (`gun`, a `data` segment), PsyQ's data at 0x8008B378 (`psyq.c`). Their small data (PsyQ's from 0x800A2C9C, the pad library's from 0x800A2CAC) stays at the end of `engine/exe_load.c`: in `.sdata` the pad items come after PsyQ's, while in `.data` the pad block comes first, so one link order can't place both.
 
 Other evidence:
 
@@ -168,7 +168,7 @@ In DH2 and DH3, the data between the code and `$gp` is two sections, in link ord
 | Part | DH2 | DH3 | Section | File |
 | --- | --- | --- | --- | --- |
 | game strings and jump tables | 0x80087F7C | 0x80086BD4 | `.rodata` | each game file in turn |
-| PsyQ library strings and jump tables | 0x80088B64 | 0x800870D8 | `.rodata` | `psyq.c` |
+| PsyQ library strings and jump tables | 0x80088B64 | 0x800870D8 | `.rodata` | `psyq.c`, `psyq_cd.c`, `psyq_gpu.c` |
 | pad library data (`InitPAD`, `GUN_OBJ_*`) | 0x80089508 | 0x800879E0 | `.data` | `gun` (`data` segment) |
 | game tables | 0x80089568 | 0x80087A40 | `.data` | each game file in turn |
 | small data | 0x800B61E4 | 0x800B54E4 | `.sdata` | each game file in turn |

@@ -83,7 +83,7 @@ def load(psyq):
         st = statuses(exe)
         for path in glob.glob(os.path.join(ROOT, "asm", exe, "nonmatchings", "**", "*.s"), recursive=True):
             seg = os.path.basename(os.path.dirname(path))
-            if seg == "psyq" and not psyq:
+            if seg.startswith("psyq") and not psyq:
                 continue
             name = os.path.splitext(os.path.basename(path))[0]
             start, toks, syms = parse_asm(path)

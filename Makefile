@@ -46,7 +46,7 @@ CC1      := tools/gcc-2.5.7-psx/cc1
 GFLAG    := -G8
 CPPFLAGS := -nostdinc -Iinclude -Iasm -undef -Dmips -D__mips__ -D__OPTIMIZE__ -Dpsx -D__psx__ \
 	-D_MIPSEL -D_LANGUAGE_C -DLANGUAGE_C $(EXTRA_CPPFLAGS)
-CFLAGS   := -quiet -O2 $(GFLAG) -w -fpeephole -ffunction-cse -fpcc-struct-return \
+CFLAGS    = -quiet -O2 $(GFLAG) -w -fpeephole -ffunction-cse -fpcc-struct-return \
 	-fcommon -msoft-float
 # -O1 lets GNU as fill branch delay slots, which ASPSX did for compiled code
 CASFLAGS := $(ASFLAGS) -O1
@@ -54,20 +54,22 @@ CASFLAGS := $(ASFLAGS) -O1
 # 0x80044844 copies "GROUP" with lw/lh, DH1 0x800204F0 a 7-byte string);
 # the other files keep -fno-builtin until one of them shows the same.
 BUILTIN  := -fno-builtin
-$(patsubst %,$(BUILD)/%.o,$(filter-out %/gun.c %/psyq.c $(foreach e,dh2 dh3,$(addprefix src/$(e)/,map.c movie.c engine/exe_load.c)), \
+PSYQ_C   := %/gun.c %/psyq.c %/psyq_cd.c %/psyq_gpu.c
+$(patsubst %,$(BUILD)/%.o,$(filter-out $(PSYQ_C) $(foreach e,dh2 dh3,$(addprefix src/$(e)/,map.c movie.c engine/exe_load.c)), \
 	$(shell find src/dh1 src/dh2 src/dh3 -name '*.c'))): BUILTIN :=
 ASPSX_VER := 2.34
 # DH2 and DH3 expand symbol+register loads and stores as lui/addiu/addu/op 0(at)
 # (for example lhu in 0x80065328 of DH2), the ASPSX 2.21 form; DH1 has only the
 # 2.34 form (lui/addu/op %lo(at)).
 $(BUILD)/src/dh2/%.c.o $(BUILD)/src/dh3/%.c.o: ASPSX_VER := 2.21
-# The PsyQ libraries (gun.c at the start of each game's code, psyq.c from crt0's
-# start to the end) were built by Sony with GCC 2.6.3 -O2; see "PsyQ library
+# The PsyQ libraries (gun.c at the start of each game's code; psyq.c, psyq_cd.c
+# and psyq_gpu.c from crt0's start to the end) were built by Sony with GCC 2.6.3 -O2; see "PsyQ library
 # settings" in docs/compiler-notes.md. -G0 is a guess: the library code doesn't use $gp.
-$(BUILD)/src/%/gun.c.o $(BUILD)/src/%/psyq.c.o: CC1 := tools/gcc-2.6.3-psx/cc1
-$(BUILD)/src/%/gun.c.o $(BUILD)/src/%/psyq.c.o: GFLAG := -G0
+PSYQ_O   := $(addprefix $(BUILD)/src/,$(addsuffix .o,$(PSYQ_C)))
+$(PSYQ_O): CC1 := tools/gcc-2.6.3-psx/cc1
+$(PSYQ_O): GFLAG := -G0
 # Symbol loads in the library code use the 2.34 form (lui/op %lo) in all three EXEs.
-$(BUILD)/src/%/gun.c.o $(BUILD)/src/%/psyq.c.o: ASPSX_VER := 2.34
+$(PSYQ_O): ASPSX_VER := 2.34
 # Small data (tools/sdata.py): compiler constants ($LC) are hidden from maspsx
 # (the original reaches them with lui pairs); named small variables defined in
 # C stay visible, so maspsx gives them $gp access. EXEs with a .sdata
@@ -161,10 +163,10 @@ nonmatching:
 define ctx_rule
 build/ctx_$(1).c: tools/m2ctx.py $(shell find src/$(1) include -name '*.[ch]')
 	@mkdir -p build
-	@rm -f $$@.aux; for f in $(filter-out %/psyq.c,$(shell find src/$(1) -name '*.c')); do \
+	@rm -f $$@.aux; for f in $(filter-out %/psyq.c %/psyq_cd.c %/psyq_gpu.c,$(shell find src/$(1) -name '*.c')); do \
 		$(CPP) $(CPPFLAGS) $$$$f | $(CC1) -quiet -w -aux-info $$@.aux1 -o /dev/null && cat $$@.aux1 >> $$@.aux || exit 1; \
 	done
-	$(if $(wildcard src/$(1)/$(1).c),cat $(filter-out %/gun.c %/psyq.c %/map.c %/movie.c %/engine/exe_load.c,$(shell find src/$(1) -name '*.c' | sort)),(cd include && find $(1) -name '*.h' | sort | sed 's/.*/#include "&"/')) \
+	$(if $(wildcard src/$(1)/$(1).c),cat $(filter-out $(PSYQ_C) %/map.c %/movie.c %/engine/exe_load.c,$(shell find src/$(1) -name '*.c' | sort)),(cd include && find $(1) -name '*.h' | sort | sed 's/.*/#include "&"/')) \
 		| $(CPP) -P $(CPPFLAGS) -DM2CTX -DNON_MATCHING -Iinclude - | $(PYTHON) tools/m2ctx.py - $$@.aux > $$@
 	@rm -f $$@.aux $$@.aux1
 endef

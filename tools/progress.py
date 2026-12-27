@@ -20,7 +20,7 @@ The report uses objdiff's report format (version 2), so progress trackers that
 read objdiff reports can ingest it. Each C file is one unit and each EXE is a
 progress category. Functions still in assembly count as 0% matched.
 
-The PsyQ libraries (src/<exe>/psyq.c) are left out of every total, since they
+The PsyQ libraries (src/<exe>/psyq*.c) are left out of every total, since they
 are Sony's code, not the game's. Add --psyq to count them too.
 """
 import json
@@ -57,7 +57,7 @@ def units(exe):
                     syms.setdefault(addr, name)
     out = []
     for path, start, end, syms, asm in found:
-        if not WITH_PSYQ and Path(path).stem == "psyq":
+        if not WITH_PSYQ and Path(path).stem in ("psyq", "psyq_cd", "psyq_gpu"):
             continue
         hasm = path.startswith("asm/")
         addrs = sorted(syms)
