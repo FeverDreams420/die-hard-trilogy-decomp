@@ -808,7 +808,57 @@ int CdGetToc(void *loc) {
     return CdGetToc2(1, loc);
 }
 
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq_gpu", CdGetToc2);
+extern int gLibCdDebug;
+extern char D_8007BAC0[], D_8007BAD0[], D_8007BAEC[];
+
+int CdGetToc2(int session, CdlLOC *loc) {
+    u8 param[8], result[8];
+    int track, n, first, last, count;
+    void *old;
+
+    param[0] = 1;
+    old = (void *)CdSyncCallback(0);
+    if (CdControlB(0x13, 0, result) == 0) {
+        goto error;
+    }
+    first = btoi(result[1]);
+    last = btoi(result[2]);
+    if (gLibCdDebug >= 2) {
+        printf(D_8007BAC0, first, last);
+    }
+    param[0] = 0;
+    if (CdControlB(0x14, param, result) == 0) {
+        goto error;
+    }
+    loc[0].minute = result[1];
+    loc[0].second = result[2];
+    loc[0].sector = 0;
+    n = 1;
+    for (track = first; track <= last; n++, track++) {
+        param[0] = itob(track);
+        if (CdControlB(0x14, param, result) == 0) {
+            goto error;
+        }
+        loc[n].minute = result[1];
+        loc[n].second = result[2];
+        loc[n].sector = 0;
+    }
+    count = n - 1;
+    if (gLibCdDebug >= 2) {
+        for (n = 0; n <= count; n++) {
+            printf(D_8007BAD0, loc[n].minute, loc[n].second);
+        }
+    }
+    CdSyncCallback(old);
+    return count;
+
+error:
+    if (gLibCdDebug) {
+        printf(D_8007BAEC);
+    }
+    CdSyncCallback(old);
+    return 0;
+}
 
 extern char D_8007BB00[];
 

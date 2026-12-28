@@ -207,8 +207,6 @@ int SetIntrMask(int mask) {
     return old;
 }
 
-INCLUDE_ASM("asm/dh1/nonmatchings/psyq", startIntr);
-
 typedef struct {
     u16 started;
     u16 inCallback;
@@ -225,6 +223,33 @@ extern volatile u16 *gIntrMaskReg, *gIrqStatReg;
 extern u16 gInCallback;
 extern int gIntrTimeoutCount;
 extern char gUnexpectedIntrText[], gIntrTimeoutText[];
+
+extern int (**gCallbackFuncs)();
+extern volatile u32 *gDpcrReg;
+void trapIntr(void);
+void memclr_8006BEE8(u32 *p, int n);
+void *startIntrVSync(void);
+void *startIntrDMA(void);
+
+void *startIntr(void) {
+    if (gIntrState.started) {
+        return 0;
+    }
+    *gIrqStatReg = *gIntrMaskReg = 0;
+    *gDpcrReg = 0x33333333;
+    memclr_8006BEE8((u32 *)&gIntrState, sizeof(IntrEnv) / 4);
+    if (setjmp(gIntrState.jmpbuf)) {
+        trapIntr();
+    }
+    gIntrState.jmpbuf[1] = (int)&gIntrState.stack[1004];
+    HookEntryInt(gIntrState.jmpbuf);
+    gIntrState.started = 1;
+    gCallbackFuncs[5] = startIntrVSync();
+    gCallbackFuncs[1] = startIntrDMA();
+    _96_remove(gCallbackFuncs);
+    ExitCriticalSection();
+    return &gIntrState;
+}
 
 void trapIntr(void) {
     int i;
@@ -1389,9 +1414,9 @@ INCLUDE_DATA("asm/dh1/nonmatchings/psyq", gStCdDelayReg);
 
 INCLUDE_DATA("asm/dh1/nonmatchings/psyq", gStComDelayReg);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/psyq", D_80090F18);
+INCLUDE_DATA("asm/dh1/nonmatchings/psyq", gStDpcrReg);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/psyq", D_80090F1C);
+INCLUDE_DATA("asm/dh1/nonmatchings/psyq", gStDicrReg);
 
 INCLUDE_DATA("asm/dh1/nonmatchings/psyq", gStMdecOutDmaCtrl);
 
@@ -1465,9 +1490,9 @@ INCLUDE_DATA("asm/dh1/nonmatchings/psyq", gSpuStartBlock);
 
 INCLUDE_DATA("asm/dh1/nonmatchings/psyq", gSpuDmaRead);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/psyq", D_8009140C);
+INCLUDE_DATA("asm/dh1/nonmatchings/psyq", gSpuDmaSource);
 
-INCLUDE_DATA("asm/dh1/nonmatchings/psyq", D_80091410);
+INCLUDE_DATA("asm/dh1/nonmatchings/psyq", gSpuDmaBlocks);
 
 INCLUDE_DATA("asm/dh1/nonmatchings/psyq", gSpuMallocMax);
 

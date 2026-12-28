@@ -586,7 +586,57 @@ int CdGetToc(void *loc) {
     return CdGetToc2(1, loc);
 }
 
-INCLUDE_ASM("asm/dh3/nonmatchings/psyq_cd", CdGetToc2);
+extern int gLibCdDebug;
+extern char D_80087454[], D_80087464[], D_80087480[];
+
+int CdGetToc2(int session, CdlLOC *loc) {
+    u8 param[8], result[8];
+    int track, n, first, last, count;
+    void *old;
+
+    param[0] = 1;
+    old = (void *)CdSyncCallback(0);
+    if (CdControlB(0x13, 0, result) == 0) {
+        goto error;
+    }
+    first = btoi(result[1]);
+    last = btoi(result[2]);
+    if (gLibCdDebug >= 2) {
+        printf(D_80087454, first, last);
+    }
+    param[0] = 0;
+    if (CdControlB(0x14, param, result) == 0) {
+        goto error;
+    }
+    loc[0].minute = result[1];
+    loc[0].second = result[2];
+    loc[0].sector = 0;
+    n = 1;
+    for (track = first; track <= last; n++, track++) {
+        param[0] = itob(track);
+        if (CdControlB(0x14, param, result) == 0) {
+            goto error;
+        }
+        loc[n].minute = result[1];
+        loc[n].second = result[2];
+        loc[n].sector = 0;
+    }
+    count = n - 1;
+    if (gLibCdDebug >= 2) {
+        for (n = 0; n <= count; n++) {
+            printf(D_80087464, loc[n].minute, loc[n].second);
+        }
+    }
+    CdSyncCallback(old);
+    return count;
+
+error:
+    if (gLibCdDebug) {
+        printf(D_80087480);
+    }
+    CdSyncCallback(old);
+    return 0;
+}
 
 extern int gStreamFramePending, gStreamRgb24, gStreamFromMemory, gStreamSkipped, gStreamNoLoc, gStreamChannel,
     gStreamNextChannel, gStreamFrameIndex, gStreamWriteIndex, gStreamMemSector, gStreamIntrResult;
@@ -792,7 +842,59 @@ void mem2mem(u32 *dst, u32 *src, u32 n) {
     }
 }
 
-INCLUDE_ASM("asm/dh3/nonmatchings/psyq_cd", dma_execute);
+typedef struct {
+    u32 madr;
+    u32 bcr;
+    u32 chcr;
+    u32 unkC;
+} DmaChannel;
+#define DMA_CHANNELS ((volatile DmaChannel *)0x1F801080)
+
+extern u8 *gStDicrReg;
+extern volatile u8 *gStCdReg0;
+extern volatile u32 *gStDpcrReg;
+extern char D_80087494[];
+
+/* wait for DMA channel ch, set its interrupt enable to irq, then start it once the CD has data */
+void dma_execute(int ch, u32 addr, int blocks, int size, u32 ctrl, u8 irq, int unused) {
+    volatile u32 dummy;
+    volatile u32 *reg;
+    int i;
+    u32 n, bit;
+    u8 enable;
+
+    for (i = 0; DMA_CHANNELS[ch].chcr & 0x01000000; i++) {
+        if (i == 0x10000) {
+            printf(D_80087494, DMA_CHANNELS[ch].chcr);
+            break;
+        }
+    }
+    if (irq == 1) {
+        enable = gStDicrReg[2];
+        enable |= 1 << ch;
+        gStDicrReg[2] = enable;
+        dummy = *(volatile u32 *)gStDicrReg;
+    } else {
+        enable = gStDicrReg[2];
+        enable &= ~(1 << ch);
+        gStDicrReg[2] = enable;
+        dummy = *(volatile u32 *)gStDicrReg;
+    }
+    n = ch << 2;
+    n += 3;
+    bit = 1;
+    bit <<= n;
+    reg = (volatile u32 *)(0x1F801080 + ch * 16);
+    n = *gStDpcrReg;
+    n |= bit;
+    *gStDpcrReg = n;
+    *reg++ = addr;
+    *reg++ = (blocks << 16) | size;
+    while (!(*gStCdReg0 & 0x40)) {
+    }
+    *reg = ctrl;
+    dummy = *reg;
+}
 
 extern u32 *gStreamRing;
 
@@ -1152,8 +1254,6 @@ int SetIntrMask(int mask) {
     return old;
 }
 
-INCLUDE_ASM("asm/dh3/nonmatchings/psyq_cd", startIntr);
-
 typedef struct {
     u16 started;
     u16 inCallback;
@@ -1170,6 +1270,33 @@ extern volatile u16 *gIntrMaskReg, *gIrqStatReg;
 extern u16 gInCallback;
 extern int gIntrTimeoutCount;
 extern char gUnexpectedIntrText[], gIntrTimeoutText[];
+
+extern int (**gCallbackFuncs)();
+extern volatile u32 *gDpcrReg;
+void trapIntr(void);
+void memclr_8007FD78(u32 *p, int n);
+void *startIntrVSync(void);
+void *startIntrDMA(void);
+
+void *startIntr(void) {
+    if (gIntrState.started) {
+        return 0;
+    }
+    *gIrqStatReg = *gIntrMaskReg = 0;
+    *gDpcrReg = 0x33333333;
+    memclr_8007FD78((u32 *)&gIntrState, sizeof(IntrEnv) / 4);
+    if (setjmp(gIntrState.jmpbuf)) {
+        trapIntr();
+    }
+    gIntrState.jmpbuf[1] = (int)&gIntrState.stack[1004];
+    HookEntryInt(gIntrState.jmpbuf);
+    gIntrState.started = 1;
+    gCallbackFuncs[5] = startIntrVSync();
+    gCallbackFuncs[1] = startIntrDMA();
+    _96_remove(gCallbackFuncs);
+    ExitCriticalSection();
+    return &gIntrState;
+}
 
 void trapIntr(void) {
     int i;

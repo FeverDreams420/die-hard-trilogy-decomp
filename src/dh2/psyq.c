@@ -1,4 +1,5 @@
 #include "common.h"
+#include "psyq/stdarg.h"
 #include "psyq/libgpu.h"
 #include "psyq/libcd.h"
 
@@ -1048,7 +1049,78 @@ void _spu_r_(u32 addr, u16 start, int size) {
     *gSpuDmaCtrl = 0x01000200;
 }
 
-INCLUDE_ASM("asm/dh2/nonmatchings/psyq", _spu_t);
+extern volatile u16 *gSpuRegs;
+extern int gSpuAddrShift, gSpuDmaRead;
+extern u16 gSpuTransferAddr;
+extern volatile u32 *gSpuDelayReg, *gSpuDmaAddr, *gSpuDmaCount, *gSpuDmaCtrl;
+extern u32 gSpuDmaSource, gSpuDmaBlocks;
+
+/* op 2: set the transfer address, 1: prepare a write, 0: prepare a read, 3: start the DMA (address, size) */
+int _spu_t(int op, ...) {
+    va_list ap;
+    int i;
+    u16 c;
+    u32 n, ctrl;
+
+    va_start(ap, op);
+    switch (op) {
+    case 2:
+        n = va_next(ap, u32);
+        gSpuRegs[0xD3] = gSpuTransferAddr = n >> gSpuAddrShift;
+        break;
+    case 1:
+        gSpuDmaRead = 0;
+        i = 0;
+        while (gSpuRegs[0xD3] != gSpuTransferAddr) {
+            if (++i > 0xF00) {
+                return -2;
+            }
+        }
+        c = gSpuRegs[0xD5];
+        c &= ~0x30;
+        c |= 0x20;
+        gSpuRegs[0xD5] = c;
+        break;
+    case 0:
+        gSpuDmaRead = 1;
+        i = 0;
+        while (gSpuRegs[0xD3] != gSpuTransferAddr) {
+            if (++i > 0xF00) {
+                return -2;
+            }
+        }
+        c = gSpuRegs[0xD5];
+        c |= 0x30;
+        gSpuRegs[0xD5] = c;
+        break;
+    case 3:
+        c = gSpuDmaRead == 1 ? 0x30 : 0x20;
+        i = 0;
+        while ((gSpuRegs[0xD5] & 0x30) != c) {
+            if (++i > 0xF00) {
+                return -2;
+            }
+        }
+        if (gSpuDmaRead == 1) {
+            *gSpuDelayReg = (*gSpuDelayReg & 0xF0FFFFFF) | 0x22000000;
+        } else {
+            *gSpuDelayReg = (*gSpuDelayReg & 0xF0FFFFFF) | 0x20000000;
+        }
+        n = va_next(ap, u32);
+        gSpuDmaSource = n;
+        n = va_next(ap, u32);
+        gSpuDmaBlocks = n / 64 + (n % 64 > 0);
+        *gSpuDmaAddr = gSpuDmaSource;
+        *gSpuDmaCount = (gSpuDmaBlocks << 16) | 0x10;
+        ctrl = 0x01000201;
+        if (gSpuDmaRead == 1) {
+            ctrl = 0x01000200;
+        }
+        *gSpuDmaCtrl = ctrl;
+        break;
+    }
+    return 0;
+}
 
 extern int gSpuTransMode;
 extern u16 gSpuTransferAddr;
@@ -1173,7 +1245,40 @@ int SpuClearReverbWorkArea(u32 mode) {
     return 0;
 }
 
-INCLUDE_ASM("asm/dh2/nonmatchings/psyq", _SpuInit);
+extern u16 gSpuCentreNotes[];
+extern u32 gSpuReverbAreaAddrs[];
+extern int gSpuReverbOn, gSpuReverbAreaOn, gSpuReverbDelay, gSpuReverbFeedback, gSpuReverbAreaAddr;
+extern volatile int gSpuReverbMode;
+extern volatile u16 gSpuReverbDepthLeft, gSpuReverbDepthRight;
+extern int gSpuTransferMode, gSpuTransMode;
+extern u32 gSpuKeyStat;
+void SpuStart(void);
+void _spu_FsetRXX(int index, u32 value, int mode);
+
+void _SpuInit(int hot) {
+    int i;
+
+    ResetCallback();
+    _spu_init(hot);
+    if (hot == 0) {
+        for (i = 0; i < 24; i++) {
+            gSpuCentreNotes[i] = 0xC000;
+        }
+    }
+    SpuStart();
+    gSpuReverbOn = 0;
+    gSpuReverbAreaOn = 0;
+    gSpuReverbMode = 0;
+    gSpuReverbDepthLeft = 0;
+    gSpuReverbDepthRight = 0;
+    gSpuReverbDelay = 0;
+    gSpuReverbFeedback = 0;
+    gSpuReverbAreaAddr = gSpuReverbAreaAddrs[0];
+    _spu_FsetRXX(0xD1, gSpuReverbAreaAddr, 0);
+    gSpuTransferMode = 0;
+    gSpuTransMode = 0;
+    gSpuKeyStat = 0;
+}
 
 extern int gSpuStarted, gSpuStartState, gSpuEvDma;
 void _spu_FiDMA();

@@ -64,9 +64,9 @@ INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", gSpuStartBlock);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", gSpuDmaRead);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_8009E078);
+INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", gSpuDmaSource);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_8009E07C);
+INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", gSpuDmaBlocks);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", gSpuStartState);
 
@@ -198,9 +198,9 @@ INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", gStCdDelayReg);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", gStComDelayReg);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_8009EBCC);
+INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", gStDpcrReg);
 
-INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", D_8009EBD0);
+INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", gStDicrReg);
 
 INCLUDE_DATA("asm/dh3/nonmatchings/engine/exe_load", gStMdecOutDmaCtrl);
 
