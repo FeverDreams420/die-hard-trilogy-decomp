@@ -1665,11 +1665,6 @@ void enemyWaitThink(void) {
     }
 }
 
-// NON_MATCHING: register choice, 8 instructions
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh3/nonmatchings/game_3B178", chooseEnemySpeed);
-#else
-
 s32 chooseEnemySpeed(s32 d, s16 a) {
     Car *p = (Car *)gCurTask->vals;
     s32 dist;
@@ -1684,7 +1679,8 @@ s32 chooseEnemySpeed(s32 d, s16 a) {
     ang = abs(((angleXZ32(&p->pos, &gPlayerCar->pos) - (u16)p->rot.vy) << 20) >> 20);
     if (p->enemyKind == 6) {
         if (ang < 0x400) {
-            v = p->speed + lerp12(0x5F4, -0x400, distanceXZ32(&p->pos, &gPlayerCar->pos));
+            dist = distanceXZ32(&p->pos, &gPlayerCar->pos);
+            v = p->speed + lerp12(0x5F4, -0x400, dist);
             if (v < 0x5F4) {
                 v = 0x5F4;
             }
@@ -1706,9 +1702,9 @@ s32 chooseEnemySpeed(s32 d, s16 a) {
     }
     if (p->enemyKind == 10 && p->height == 700) {
         if (gPlayerCar->airTime > 8) {
-            r = distanceXZ32(&p->pos, &gPlayerCar->pos);
+            dist = distanceXZ32(&p->pos, &gPlayerCar->pos);
             v = gPlayerCar->speed;
-            if (r < 0x100) {
+            if (dist < 0x100) {
                 p->speed = v;
                 p->vel.vx = gPlayerCar->vel.vx;
                 p->vel.vz = gPlayerCar->vel.vz;
@@ -1799,7 +1795,6 @@ s32 chooseEnemySpeed(s32 d, s16 a) {
     }
     return r;
 }
-#endif
 
 s32 isNearAndFast(s16 a, s16 b) {
     return a < 0x200 && b > 0x400;

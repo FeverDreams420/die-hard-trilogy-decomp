@@ -436,10 +436,6 @@ void saveLevelFile(char *name) {
     openVblankEvent();
 }
 
-// NON_MATCHING: the second copy's source pointer lands in a different register
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh2/nonmatchings/game_3DE84", loadLevelFile);
-#else
 typedef struct {
     u8 data[0x6000];
 } LevelFileHead;
@@ -456,6 +452,7 @@ extern s32 gSavedFileSize;
 void loadLevelFile(char *name) {
     u8 *buf = gLevelFileBuf;
     s32 n;
+    s32 size;
     u8 *src;
 
     closeVblankEvent();
@@ -463,9 +460,9 @@ void loadLevelFile(char *name) {
     DrawSync(0);
     VSync(0);
     loadCardFile(name, buf, 0);
-    n = gSavedFileSize;
-    n -= 0x7C00;
-    memcpy(gCameraPaths, buf, n);
+    size = gSavedFileSize - 0x7C00;
+    memcpy(gCameraPaths, buf, size);
+    n = size;
     *(LevelFileHead *)gRoutes = *(LevelFileHead *)(buf + n);
     n += 0x6000;
     src = buf + n;
@@ -474,7 +471,6 @@ void loadLevelFile(char *name) {
     ClearOTagR(gFrameBuffers[1].ot, 0x400);
     openVblankEvent();
 }
-#endif
 
 typedef struct {
     u8 ft4[0x960][0x28];

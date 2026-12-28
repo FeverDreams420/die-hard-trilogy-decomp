@@ -311,10 +311,6 @@ void initUprightFace2(UprightFaceObj *o) {
     o->tex = (q < 0 ? -q : q) % 6 + 314;
 }
 
-// NON_MATCHING: a counter lands in a different register
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh3/nonmatchings/gfx/mesh", initMap);
-#else
 typedef struct {
     s32 v[4];
     u16 tex;
@@ -369,7 +365,6 @@ void initMap(s32 *p) {
     u16 c;
     s16 j;
     s32 k;
-    s16 n;
     s16 rows;
     InitCell *cell;
     InitFace *f;
@@ -436,18 +431,18 @@ void initMap(s32 *p) {
         }
         f->tex *= 40;
         c = f->clut;
-        n = c >> 8;
-        if (n == 0) {
-            n = 8;
+        j = c >> 8;
+        if (j == 0) {
+            j = 8;
         }
         if (gIsSubway != 0) {
-            n += 4;
+            j += 4;
         }
-        n = (n + 1) / 2;
-        if (n >= 8) {
-            n = 7;
+        j = (j + 1) / 2;
+        if (j >= 8) {
+            j = 7;
         }
-        f->clut = ((7 - n) << 8) | (c & 0xFF);
+        f->clut = ((7 - j) << 8) | (c & 0xFF);
     }
     gMapBlocks = (MapBlockInfo *)((u8 *)(gMap.numVerts + gMap.verts) + 4);
     rows = (gMap.numVerts + gMap.verts)->vy;
@@ -468,4 +463,3 @@ void initMap(s32 *p) {
         } while (j--);
     } while (m--);
 }
-#endif

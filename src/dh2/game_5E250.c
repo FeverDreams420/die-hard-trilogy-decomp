@@ -133,10 +133,6 @@ typedef struct {
     u8 pad28[0x14];
 } TexWords;
 
-// NON_MATCHING: register choice, 3 instructions
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh2/nonmatchings/game_5E250", plumeTask);
-#else
 void plumeTask(void) {
     Plume *d = (Plume *)gCurTask->vals;
     POLY_FT4 *prim = gNextPrim;
@@ -150,7 +146,8 @@ void plumeTask(void) {
         return;
     }
     if (d->growing != 0) {
-        if (shapePlume(d, d->height, 0, d->topY) < d->floorY) {
+        j = shapePlume(d, d->height, 0, d->topY);
+        if (j < d->floorY) {
             d->growing = 0;
         } else {
             d->height += gFrameStep * 8;
@@ -158,8 +155,7 @@ void plumeTask(void) {
     }
     SetRotMatrix(&gViewMatrix);
     SetTransMatrix(&gViewMatrix);
-    j = 0x3E;
-    j -= gFrameCount & 0x1F;
+    j = 0x3E - (gFrameCount & 0x1F);
     gTexInfo[15].v0 = j;
     gTexInfo[15].v1b = j;
     gTexInfo[15].v1c = j;
@@ -194,7 +190,6 @@ void plumeTask(void) {
         removeCurrentTask();
     }
 }
-#endif
 
 extern void plumeTask();
 
@@ -816,10 +811,6 @@ typedef struct {
 
 void bulletTask();
 
-// NON_MATCHING: 14 lines, registers only
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh2/nonmatchings/game_5E250", bulletTask);
-#else
 typedef struct {
     u32 uv0;
     u16 u1;
@@ -843,6 +834,7 @@ void bulletTask(void) {
     s32 col;
     s16 s;
     s16 ang;
+    TexWords5E250 *t;
 
     if (gTaskPtrs[2] == NULL) {
         return;
@@ -868,7 +860,8 @@ void bulletTask(void) {
             prim->b0 = col;
             SetShadeTex(prim, 1);
             s = (randRange(0x20) + 0x20) * gProjDist / gOtz;
-            *(u32 *)&prim->u0 = *(u32 *)&gTexInfo[70].u0;
+            t = (TexWords5E250 *)&gTexInfo[70];
+            *(u32 *)&prim->u0 = *(u32 *)t;
             *(u32 *)&prim->u1 = ((TexWords5E250 *)gTexInfo)[70].uv1c;
             *(u16 *)&prim->u2 = ((TexWords5E250 *)gTexInfo)[70].u2;
             *(u16 *)&prim->u3 = ((TexWords5E250 *)gTexInfo)[70].u3;
@@ -901,7 +894,8 @@ void bulletTask(void) {
         prim->r0 = col;
         prim->g0 = col;
         prim->b0 = col;
-        *(u32 *)&prim->u0 = *(u32 *)&gTexInfo[7].u0;
+        t = (TexWords5E250 *)&gTexInfo[7];
+        *(u32 *)&prim->u0 = *(u32 *)t;
         *(u32 *)&prim->u1 = ((TexWords5E250 *)gTexInfo)[7].uv1c;
         *(u16 *)&prim->u2 = ((TexWords5E250 *)gTexInfo)[7].u2;
         *(u16 *)&prim->u3 = ((TexWords5E250 *)gTexInfo)[7].u3;
@@ -923,7 +917,8 @@ void bulletTask(void) {
             prim->b0 = col;
             SetPolyFT4(prim);
             SetSemiTrans(prim, 1);
-            *(u32 *)&prim->u0 = *(u32 *)&gTexInfo[7].u0;
+            t = (TexWords5E250 *)&gTexInfo[7];
+            *(u32 *)&prim->u0 = *(u32 *)t;
             *(u32 *)&prim->u1 = ((TexWords5E250 *)gTexInfo)[7].uv1c;
             *(u16 *)&prim->u2 = ((TexWords5E250 *)gTexInfo)[7].u2;
             *(u16 *)&prim->u3 = ((TexWords5E250 *)gTexInfo)[7].u3;
@@ -999,7 +994,6 @@ void bulletTask(void) {
 kill:
     removeCurrentTask();
 }
-#endif
 
 void createBullet(SVECTOR *pos, SVECTOR *vel, struct Task *owner, s32 arg3, s16 arg4, s16 arg5, struct Task *arg6) {
     struct Task *t = (struct Task *)createTask(bulletTask, 3, 0x40);
