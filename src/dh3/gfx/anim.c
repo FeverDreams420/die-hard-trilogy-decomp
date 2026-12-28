@@ -15,7 +15,6 @@ void initAnim();
 void setAnim();
 extern void setAnimLook(void *anim, s16 idx);
 
-INCLUDE_RODATA("asm/dh3/nonmatchings/gfx/anim", D_80086D00);
 
 u8 gHeadFrames[8] = {0, 1, 2, 3, 4, 3, 2, 1};
 
@@ -428,12 +427,6 @@ s32 averageDepth(s16 a, s16 b) {
     return (a + b - 0x100) >> 6;
 }
 
-// NON_MATCHING: case 15 loads the texture's first word 3 instructions later than the original, into a2 instead of a1
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh3/nonmatchings/gfx/anim", drawCharacter);
-
-INCLUDE_RODATA("asm/dh3/nonmatchings/gfx/anim", jtbl_80086D10);
-#else
 typedef struct {
     SVECTOR v[26];
     s16 heading;
@@ -461,6 +454,8 @@ extern s16 gPigeonTexs[];
 extern Bone *gBodyBones[];
 extern SVECTOR gBlendJoints[];
 
+extern u32 gTexWord533;
+
 s16 drawCharacter(VECTOR *pos, SVECTOR *rot, int fade, int unused, CharAnim *anim) {
     u32 scale;
     VECTOR a;
@@ -470,7 +465,7 @@ s16 drawCharacter(VECTOR *pos, SVECTOR *rot, int fade, int unused, CharAnim *ani
     VECTOR f;
     u8 col[4];
     VECTOR unused1;
-    VECTOR scl = {0x1000, 0x1000, 0x1000};
+    VECTOR scl = {0x830, 0x800, 0x830};
     s16 ys[16];
     SVECTOR unused2;
     DVECTOR center;
@@ -1231,7 +1226,7 @@ s16 drawCharacter(VECTOR *pos, SVECTOR *rot, int fade, int unused, CharAnim *ani
                 gTempPos.vx = ex;
                 gTempPos.vy = ey;
                 p->x0 = (ax - ey) - ex;
-                uv = *(u32 *)&gTexInfo[533].u0;
+                uv = gTexWord533;
                 p->y0 = (ay + ex) - ey;
                 p->x1 = ey + (ax - ex);
                 p->y1 = (ay - ey) - ex;
@@ -1327,7 +1322,7 @@ s16 drawCharacter(VECTOR *pos, SVECTOR *rot, int fade, int unused, CharAnim *ani
                     break;
                 }
                 size = 0x1A00 / a.vz;
-                uv = *(u32 *)&gTexInfo[533].u0;
+                uv = gTexWord533;
                 gTempPos.vy = gTempPos.vx = size;
                 p->x0 = (ax - size) - size;
                 p->y0 = (ay + size) - size;
@@ -1376,7 +1371,6 @@ s16 drawCharacter(VECTOR *pos, SVECTOR *rot, int fade, int unused, CharAnim *ani
     gNextPrim = p;
     return ret;
 }
-#endif
 
 BoneDef gBones1[] = {
     {0, 1, 0, 60, 0, 0, 0, 0, 0, 471, 1},

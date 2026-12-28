@@ -1263,6 +1263,7 @@ gTitleTex7Uv3 = 0x800BA054;
 gTitleTex7Uv5 = 0x800BA06C;
 gCheatKeys = 0x800BA1F8;
 gTexInfo = 0x8018CDD4;
+gTexWord533 = 0x8019211C; // guess, first word of gTexInfo[533] under a name of its own
 gViewMatrix = 0x801981D4;
 gCameraPos = 0x801981F4;
 gNumberText = 0x801985B4;
