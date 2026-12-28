@@ -514,6 +514,15 @@ typedef struct {
 } MoveKind;
 
 typedef struct {
+    s16 dispBuffer;
+    s16 drawEnv;
+    s32 unk4;
+    void (*callback)(void);
+    s16 view;
+    s16 unkE;
+} DrawStep;
+
+typedef struct {
     char name[12];
     s16 anim;
     s16 move;

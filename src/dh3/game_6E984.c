@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pad_masks.h"
 #include "psyq/libgpu.h"
 #include "task.h"
 #include "dh3/game_types.h"
@@ -492,7 +493,7 @@ void drawDemoText(void) {
         gTextOt = 0;
         drawText(0xA0, 0x78, getText(gTextWithAVengeance), 0x600, 0x5E8, gColorRedDim, gColorDarkRed);
     }
-    gPadMapped[0] |= gMaskL2;
+    gPadMapped[0] |= gPadMasks.l2;
     if (gFrameCount & 0x10) {
         drawText(0xA0, 0xD3, getText(gTextPressStartToPlay), 0x400, 0x200, gColorRed, gColorWhite);
     }

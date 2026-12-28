@@ -648,11 +648,6 @@ typedef struct {
 } ScreenFace;
 
 typedef struct {
-    s16 unk0;
-    s16 unk2;
-} RivalSpeeds;
-
-typedef struct {
     s16 state;
     s16 unk2;
 } CarFloor;

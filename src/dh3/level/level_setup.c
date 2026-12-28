@@ -353,12 +353,6 @@ void unpackLevelTask(void) {
     (*state)++;
 }
 
-INCLUDE_RODATA("asm/dh3/nonmatchings/level/level_setup", D_80086DB4);
-
-INCLUDE_RODATA("asm/dh3/nonmatchings/level/level_setup", D_80086DC0);
-
-INCLUDE_RODATA("asm/dh3/nonmatchings/level/level_setup", D_80086DCC);
-
 extern s32 *gFarBlockData;
 
 void loadFarBlocksTask(void) {
@@ -631,11 +625,10 @@ s16 createFireWalls(void) {
     return r;
 }
 
-extern u16 gFlashTexs[];
 extern SVECTOR gZeroVec;
 extern void *gNextPrim;
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/level/level_setup", gFlashTexs);
+u16 gFlashTexs[3] = {24560, 24600, 25520};
 
 void bombFlashTask(void) {
     BombFlash *p = (BombFlash *)gCurTask->vals;

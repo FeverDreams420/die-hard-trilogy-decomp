@@ -10,12 +10,12 @@
 #include "dh2/vec.h"
 #include "dh2/game_types.h"
 
-extern u8 gDrawStepsNormal[];
+extern DrawStep gDrawStepsNormal[];
 extern char gTextDieHard2[];
 extern char gTextDieHarder[];
 extern char gTextGameOver[];
 extern VECTOR gZeroVec32;
-extern u8 *gDrawSteps;
+extern DrawStep *gDrawSteps;
 extern u8 gColorGrey[];
 extern s32 gFlipCount;
 extern s32 gDebugFont2;

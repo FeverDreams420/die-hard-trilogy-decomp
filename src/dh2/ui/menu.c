@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pad_masks.h"
 #include "psyq/libetc.h"
 #include "psyq/libgpu.h"
 #include "psyq/libgte.h"
@@ -34,22 +35,22 @@ void exitGame(s32 arg0, s32 arg1);
 extern s16 gMenuPad;
 
 void updateTextStyle(void) {
-    if ((gMaskRight & gPadPressed[gMenuPad]) || (gMaskCross & gPadPressed[gMenuPad])) {
+    if ((gPadMasks.right & gPadPressed[gMenuPad]) || (gPadMasks.cross & gPadPressed[gMenuPad])) {
         playMenuMoveSound();
         gSaveData->textStyle = (gSaveData->textStyle + 1) % 6;
     }
-    if (gMaskLeft[0] & gPadPressed[gMenuPad]) {
+    if (gPadMasks.left & gPadPressed[gMenuPad]) {
         playMenuMoveSound();
         gSaveData->textStyle = (gSaveData->textStyle + 5) % 6;
     }
 }
 
 void changePlayer(void) {
-    if ((gMaskLeft[1] & gPadPressed[gMenuPad]) || (gMaskLeft[4] & gPadPressed[gMenuPad])) {
+    if ((gPadMasks.right & gPadPressed[gMenuPad]) || (gPadMasks.cross & gPadPressed[gMenuPad])) {
         playMenuMoveSound();
         gSaveData->currentPlayer++;
     }
-    if (gMaskLeft[0] & gPadPressed[gMenuPad]) {
+    if (gPadMasks.left & gPadPressed[gMenuPad]) {
         playMenuMoveSound();
         gSaveData->currentPlayer--;
     }
@@ -266,24 +267,21 @@ void drawHueSlider(s16 t, s32 y) {
     gNextPrim = p;
 }
 
-extern u16 gMaskMouseLeft;
-extern u16 gMaskGunTrigger;
-
 void updateSlider(MenuState *d) {
     MenuPage *page = d->page;
 
-    if ((gPadTypes == 2 && (gMaskMouseLeft & ((volatile s32 *)&gPadHeld)[0])) || (gPadTypes == 4 && (gMaskGunTrigger & gPadPressed[0]))) {
+    if ((gPadTypes == 2 && (gPadMasks.mouseLeft & ((volatile s32 *)&gPadHeld)[0])) || (gPadTypes == 4 && (gPadMasks.gunTrigger & gPadPressed[0]))) {
         page->items[d->selected].value = stepTowards((s16)page->items[d->selected].value, 0x107F, 0x80);
         if (page->items[d->selected].value == 0x107F) {
             page->items[d->selected].value = 0;
         }
         applyOptions();
     }
-    if (gMaskRight & ((volatile s32 *)&gPadHeld)[gMenuPad]) {
+    if (gPadMasks.right & ((volatile s32 *)&gPadHeld)[gMenuPad]) {
         page->items[d->selected].value = stepTowards((s16)page->items[d->selected].value, 0x1000, 0x80);
         applyOptions();
     }
-    if (gMaskLeft[0] & ((volatile s32 *)&gPadHeld)[gMenuPad]) {
+    if (gPadMasks.left & ((volatile s32 *)&gPadHeld)[gMenuPad]) {
         page->items[d->selected].value = stepTowards((s16)page->items[d->selected].value, 0, 0x80);
         applyOptions();
     }
@@ -413,13 +411,8 @@ s32 drawMenu(t, shadow)
     return y;
 }
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/ui/menu", D_800B6778);
-
-typedef struct {
-    s16 buf;
-    s16 env;
-    u8 pad4[0xC];
-} DrawStep;
+/* never read */
+s32 gUnusedInit6778 = 0;
 
 typedef struct {
     DRAWENV draw;
@@ -439,11 +432,11 @@ void flipMenuFrame(void) {
     latchPadEvents();
     idx = gDrawStep;
     gDrawStep = gDrawStep + 1;
-    buf = ((DrawStep *)gDrawSteps)[idx].buf;
-    if (((DrawStep *)gDrawSteps)[gDrawStep].buf == -1) {
+    buf = gDrawSteps[idx].dispBuffer;
+    if (gDrawSteps[gDrawStep].dispBuffer == -1) {
         gDrawStep = 0;
     }
-    if (buf != ((DrawStep *)gDrawSteps)[gDrawStep].buf) {
+    if (buf != gDrawSteps[gDrawStep].dispBuffer) {
         gWantedDispBuffer = buf;
         if (gShownDispBuffer != (s16)gWantedDispBuffer) {
             i = 3;
@@ -455,7 +448,7 @@ void flipMenuFrame(void) {
             } while (i--);
         }
     }
-    PutDrawEnv(&gDrawEnvs[((DrawStep *)gDrawSteps)[gDrawStep].env].draw);
+    PutDrawEnv(&gDrawEnvs[gDrawSteps[gDrawStep].drawEnv].draw);
     DrawOTag(gCurOt + 0x3FF);
     gFrameIndex = (gFrameIndex + 1) & 1;
     gFlipCount++;
@@ -478,7 +471,7 @@ s16 c;
     MenuPage *page = m->page;
     MenuItem *item = &page->items[m->selected];
 
-    if (gMaskDown & gPadPressed[gMenuPad]) {
+    if (gPadMasks.down & gPadPressed[gMenuPad]) {
         playMenuMoveSound();
         m->itemColor[m->selected] = 0;
         m->selected++;
@@ -488,7 +481,7 @@ s16 c;
         m->itemColor[m->selected] = 2;
         m->flash[m->selected] = 0x1000;
     }
-    if (gMaskUp & gPadPressed[gMenuPad]) {
+    if (gPadMasks.up & gPadPressed[gMenuPad]) {
         playMenuMoveSound();
         m->itemColor[m->selected] = 0;
         m->selected--;
@@ -500,7 +493,7 @@ s16 c;
         m->itemColor[m->selected] = 2;
         m->flash[m->selected] = 0x1000;
     }
-    if ((gMaskTriangle & gPadPressed[gMenuPad]) && page->back != 0) {
+    if ((gPadMasks.triangle & gPadPressed[gMenuPad]) && page->back != 0) {
         playMenuMoveSound();
         openMenuPage((void *)m, page->back);
     }
@@ -519,7 +512,7 @@ s16 c;
         changePlayer();
     } else if (item->button == -3) {
         updateTextStyle();
-    } else if (gPadPressed[gMenuPad] & (&gMaskUp)[item->button]) {
+    } else if (gPadPressed[gMenuPad] & (&gPadMasks.up)[item->button]) {
         playMenuMoveSound();
         item->func(m, item->arg);
     }
@@ -567,33 +560,27 @@ void titleMenuInitTask(void) {
     }
 }
 
-extern u16 gMaskGunTrigger;
-extern u16 gMaskGunAux;
-extern u16 gMaskGunStart;
-extern u16 gMaskMouseLeft;
-extern u16 gMaskMouseRight;
-
 s16 readMenuPad(void) {
     if (gPadTypes == 1) {
         return 0;
     }
     if (gPadTypes == 4) {
-        if (gMaskGunTrigger & gPadPressed[0]) {
-            gMenuPressed |= gMaskCross;
+        if (gPadMasks.gunTrigger & gPadPressed[0]) {
+            gMenuPressed |= gPadMasks.cross;
         }
-        if (gMaskGunAux & gPadPressed[0]) {
-            gMenuPressed |= gMaskDown;
+        if (gPadMasks.gunAux & gPadPressed[0]) {
+            gMenuPressed |= gPadMasks.down;
         }
-        if (gMaskGunStart & gPadPressed[0]) {
-            gMenuPressed |= gMaskStart;
+        if (gPadMasks.gunStart & gPadPressed[0]) {
+            gMenuPressed |= gPadMasks.start;
         }
     }
     if (gPadTypes == 2) {
-        if (gMaskMouseLeft & gPadPressed[0]) {
-            gMenuPressed |= gMaskCross;
+        if (gPadMasks.mouseLeft & gPadPressed[0]) {
+            gMenuPressed |= gPadMasks.cross;
         }
-        if (gMaskMouseRight & gPadPressed[0]) {
-            gMenuPressed |= gMaskDown;
+        if (gPadMasks.mouseRight & gPadPressed[0]) {
+            gMenuPressed |= gPadMasks.down;
         }
     }
     return 1;
@@ -605,7 +592,6 @@ extern MenuPage gVolumeMenu;
 extern s16 gVblankPaused;
 extern s16 gCardOverwrite;
 extern s16 gSoundOff;
-extern u16 gMaskSelect;
 extern volatile s32 gPadReleased[];
 void updateCdAudio(void);
 void stopCdAudio(void);
@@ -627,8 +613,8 @@ void pauseTask(void) {
     }
     gMenuPad = readMenuPad();
     if (gPadTypes != 0) {
-        if (gMaskSelect & ((volatile s32 *)&gPadHeld)[gMenuPad]) {
-            if (gMaskStart & ((volatile s32 *)&gPadHeld)[gMenuPad]) {
+        if (gPadMasks.select & ((volatile s32 *)&gPadHeld)[gMenuPad]) {
+            if (gPadMasks.start & ((volatile s32 *)&gPadHeld)[gMenuPad]) {
                 d->holdTimer += 2;
                 if ((s16)(d->holdTimer - 1) > 60) {
                     quitToTitle(d, 0);
@@ -638,7 +624,7 @@ void pauseTask(void) {
             d->holdTimer = 0;
             return;
         }
-        if (!(gPadTypes == 4 && (gMaskGunStart & gPadPressed[0])) && !(gMaskStart & gPadPressed[gMenuPad])) {
+        if (!(gPadTypes == 4 && (gPadMasks.gunStart & gPadPressed[0])) && !(gPadMasks.start & gPadPressed[gMenuPad])) {
             d->holdTimer = 0;
             return;
         }
@@ -667,7 +653,7 @@ void pauseTask(void) {
     muteAllVoices();
     gCardOverwrite = 0;
     while (d->open != 0 || gFrameIndex == (s16)frame) {
-        if (gOptions->debugMode != 0 && (gMaskTriangle & *(volatile s32 *)&gMenuPressed)) {
+        if (gOptions->debugMode != 0 && (gPadMasks.triangle & *(volatile s32 *)&gMenuPressed)) {
             gSaveData->textStyle = (gSaveData->textStyle + 1) % 6;
         }
         flipMenuFrame();
@@ -693,7 +679,7 @@ void pauseTask(void) {
         gOptions->padSpeed = gCrosshairMenu.items[2].value;
         if (d->page == &gVolumeMenu) {
             if (d->selected == 1) {
-                if ((gMaskCross & gPadPressed[gMenuPad]) || (gMaskLeft[0] & gPadReleased[gMenuPad]) || (gMaskRight & gPadReleased[gMenuPad])) {
+                if ((gPadMasks.cross & gPadPressed[gMenuPad]) || (gPadMasks.left & gPadReleased[gMenuPad]) || (gPadMasks.right & gPadReleased[gMenuPad])) {
                     playMenuSelectSound();
                 }
             } else if (d->selected == 0) {
@@ -706,10 +692,10 @@ void pauseTask(void) {
         if (gGameMode == 9) {
             d->open = 0;
         }
-        if (gPadTypes == 4 && (gMaskGunStart & gPadPressed[0])) {
+        if (gPadTypes == 4 && (gPadMasks.gunStart & gPadPressed[0])) {
             d->open = 0;
         }
-        if (gMaskStart & gPadPressed[gMenuPad]) {
+        if (gPadMasks.start & gPadPressed[gMenuPad]) {
             d->open = 0;
         }
         if ((s16)readCheatKeys() != 0) {
@@ -794,7 +780,7 @@ void flyTextTask(void) {
     p->progress -= p->speed;
     if (p->progress <= 0) {
         p->progress = 0;
-        if (--p->holdTime < 0 || (gMaskLeft[4] & gPadPressed[gMenuPad])) {
+        if (--p->holdTime < 0 || (gPadMasks.cross & gPadPressed[gMenuPad])) {
             removeCurrentTask();
         }
     }
@@ -859,7 +845,7 @@ void deathStarTask(void) {
     if ((u8 *)tri - gPrimStart > 0xD38B) {
         p->level = -1;
     }
-    if (p->level < 0 || (gMaskStart & gPadPressedMapped[0])) {
+    if (p->level < 0 || (gPadMasks.start & gPadPressedMapped[0])) {
         gGameMode = 4;
         removeCurrentTask();
         return;
@@ -1589,7 +1575,35 @@ MenuPage gTitleMenu = {
     {{gTextPlayGame, 16, startNewGame, 0, 0}, {gTextExit, 16, exitGame, 0, 0}},
 };
 
-INCLUDE_DATA("asm/dh2/nonmatchings/ui/menu", gTitleContinueMenu);
+extern char gTextContinueGame[];
+extern char gTextNewGame[];
+void continueGame(void);
+
+MenuPage gTitleContinueMenu = {
+    160,
+    122,
+    1536,
+    512,
+    gTextBlank,
+    0,
+    0,
+    {
+        {gTextContinueGame, 16, continueGame, 0, 0},
+        {gTextNewGame, 16, startNewGame, 0, 0},
+        {gTextExit, 16, exitGame, 0, 0},
+    },
+};
+
+/* never read */
+char gUnusedPauseTexts[][32] = {
+    "CONTINUE",
+    "RESTART",
+    "QUICK SAVE",
+    "STEP",
+};
+
+/* never read */
+char gUnusedLevelText[] = "LEVEL xx";
 
 extern char gTextChurch[];
 extern char gTextDullesAirport[];

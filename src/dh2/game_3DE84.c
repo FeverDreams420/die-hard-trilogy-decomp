@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pad_masks.h"
 #include "psyq/libetc.h"
 #include "psyq/libgpu.h"
 #include "psyq/libgte.h"
@@ -252,7 +253,7 @@ void projectPoint(SVECTOR *pos, s16 *sxy) {
     SetRotMatrix(&gViewMatrix);
     TransMatrix(&gTempMatrix, &gTempVec);
     SetTransMatrix(&gTempMatrix);
-    gOtz = RotTransPers((SVECTOR *)&gZeroVec, (s32 *)sxy, &gGteP, &gGteFlag);
+    gOtz = RotTransPers(&gZeroVec, (s32 *)sxy, &gGteP, &gGteFlag);
     PopMatrix();
 }
 
@@ -577,7 +578,7 @@ void drawPathBar(s32 value, s32 total, s8 r, s8 g, s32 b) {
     TILE *prim = gNextPrim;
     s32 x;
 
-    if ((gMaskTriangle & *(volatile s32 *)&gPadHeld) && ((CameraPath *)gEditPathPoints)->length != 0 && total != 0) {
+    if ((gPadMasks.triangle & *(volatile s32 *)&gPadHeld) && ((CameraPath *)gEditPathPoints)->length != 0 && total != 0) {
         x = (value << 8) / total;
         prim->x0 = x + 0x7F;
         prim->y0 = 0x13;
@@ -678,7 +679,7 @@ void updateEditTime(void) {
     s32 step;
     s32 max;
 
-    if (gMaskTriangle & gPadPressed[0]) {
+    if (gPadMasks.triangle & gPadPressed[0]) {
         pickNearestItem();
         loadEditCursor();
         if (gEditMode == 2) {
@@ -686,7 +687,7 @@ void updateEditTime(void) {
         }
         gEditTimer = -1;
     }
-    if (gMaskTriangle & *(volatile s32 *)&gPadHeld) {
+    if (gPadMasks.triangle & *(volatile s32 *)&gPadHeld) {
         if (gEditWaitSpawns != 0) {
             step = 0x1D4C;
             max = 0x3A980;
@@ -694,16 +695,16 @@ void updateEditTime(void) {
             step = gCameraPaths[gEditPath].length / 32;
             max = gCameraPaths[gEditPath].length;
         }
-        if (gMaskRight & gPadPressed[0]) {
+        if (gPadMasks.right & gPadPressed[0]) {
             gEditTime += step / 4;
         }
-        if (gMaskLeft[0] & gPadPressed[0]) {
+        if (gPadMasks.left & gPadPressed[0]) {
             gEditTime -= step / 4;
         }
-        if (gMaskUp & *(volatile s32 *)&gPadHeld) {
+        if (gPadMasks.up & *(volatile s32 *)&gPadHeld) {
             gEditTime += step;
         }
-        if (gMaskDown & *(volatile s32 *)&gPadHeld) {
+        if (gPadMasks.down & *(volatile s32 *)&gPadHeld) {
             gEditTime -= step;
         }
         if (gEditTime < 0) {
@@ -752,8 +753,8 @@ void drawViewCone(s16 *pt, s16 angle) {
     gTempPos3.vx = 0;
     gTempPos3.vz = 0;
     p = gNextPrim;
-    transformPoint(&gTempPos3, &a, (SVECTOR *)&gZeroVec, &gTempPos);
-    transformPoint(&gTempPos3, &b, (SVECTOR *)&gZeroVec, &gTempPos2);
+    transformPoint(&gTempPos3, &a, &gZeroVec, &gTempPos);
+    transformPoint(&gTempPos3, &b, &gZeroVec, &gTempPos2);
     p->x0 = pt[0] + gTempPos.vx;
     p->y0 = pt[1] + gTempPos.vz;
     p->x1 = pt[0];
@@ -792,9 +793,9 @@ void drawDirectionArrow(s16 *pt, s16 angle) {
     gTempPos2.vx = 0;
     gTempPos2.vz = 0;
     p = gNextPrim;
-    transformPoint(&gTempPos2, &a, (SVECTOR *)&gZeroVec, &gTempPos);
-    transformPoint(&gTempPos2, &c, (SVECTOR *)&gZeroVec, &gTempPos3);
-    transformPoint(&gTempPos2, &b, (SVECTOR *)&gZeroVec, &gTempPos2);
+    transformPoint(&gTempPos2, &a, &gZeroVec, &gTempPos);
+    transformPoint(&gTempPos2, &c, &gZeroVec, &gTempPos3);
+    transformPoint(&gTempPos2, &b, &gZeroVec, &gTempPos2);
     p->x0 = pt[0] + gTempPos.vx;
     p->y0 = pt[1] - gTempPos.vz;
     p->x1 = pt[0] - gTempPos.vx;
@@ -972,7 +973,7 @@ void drawPathSpawns(void) {
             drawPointNumber(&gSpawns[i], 0x100 - i);
         }
     } while (i--);
-    if ((gMaskTriangle & *(volatile s32 *)&gPadHeld) && gEditWaitSpawns == 0) {
+    if ((gPadMasks.triangle & *(volatile s32 *)&gPadHeld) && gEditWaitSpawns == 0) {
         evalPath(gEditPathPoints, gEditTime, 1, &gTempPos, &gTempPos2);
         p->lastPos.vx = gTempPos.vx;
         p->lastPos.vz = gTempPos.vz;
@@ -1006,12 +1007,12 @@ void getFaceCenter32(FaceCenter *f, VECTOR *out) {
 extern s16 gDebugValue2[];
 
 void stepDebugValue(s32 i) {
-    if (gMaskLeft[1] & *(volatile s32 *)&gMenuPressed) {
+    if (gPadMasks.right & *(volatile s32 *)&gMenuPressed) {
         if (++gDebugValue2[i] == 0x100) {
             gDebugValue2[i] = 0;
         }
     }
-    if (gMaskLeft[0] & *(volatile s32 *)&gMenuPressed) {
+    if (gPadMasks.left & *(volatile s32 *)&gMenuPressed) {
         if (--gDebugValue2[i] == -1) {
             gDebugValue2[i] = 0xFF;
         }
@@ -1021,12 +1022,12 @@ void stepDebugValue(s32 i) {
 extern s16 gDebugValue;
 
 void stepDebugValue2(void) {
-    if (gMaskLeft[1] & *(volatile s32 *)&gMenuPressed) {
+    if (gPadMasks.right & *(volatile s32 *)&gMenuPressed) {
         if (++gDebugValue == 0x100) {
             gDebugValue = 0;
         }
     }
-    if (gMaskLeft[0] & *(volatile s32 *)&gMenuPressed) {
+    if (gPadMasks.left & *(volatile s32 *)&gMenuPressed) {
         if (--gDebugValue == -1) {
             gDebugValue = 0xFF;
         }
@@ -1053,7 +1054,7 @@ void drawMenuArrow(s16 x, s32 y, u8 r, u8 g, u8 b) {
 void drawMenuArrow(s16, s32, u8, u8, u8);
 
 void drawEditMenuArrow(void) {
-    if (gMaskSquare & *(volatile s32 *)&gPadHeld) {
+    if (gPadMasks.square & *(volatile s32 *)&gPadHeld) {
         drawMenuArrow(0x12, gEditMenuRow * 8 + 0x18, 0xFF, 0, 0);
     }
 }
@@ -1077,13 +1078,13 @@ void drawEditMenu(void) {
 void updateEditMenu(void) {
     RouteEditor *p = (RouteEditor *)gTaskPtrs[4]->vals;
 
-    if ((gMaskUp & gPadPressed[0]) && gEditMenuRow != 0) {
+    if ((gPadMasks.up & gPadPressed[0]) && gEditMenuRow != 0) {
         gEditMenuRow--;
     }
-    if ((gMaskDown & gPadPressed[0]) && gEditMenuRow != 6) {
+    if ((gPadMasks.down & gPadPressed[0]) && gEditMenuRow != 6) {
         gEditMenuRow++;
     }
-    if (gMaskRight & gPadPressed[0]) {
+    if (gPadMasks.right & gPadPressed[0]) {
         if (gEditMenuRow == 6) {
             if (gEditStep < 0x80) {
                 gEditStep += 4;
@@ -1097,7 +1098,7 @@ void updateEditMenu(void) {
             gEditLevel = (gEditLevel + 1) % 8;
         }
     }
-    if (gMaskLeft[0] & gPadPressed[0]) {
+    if (gPadMasks.left & gPadPressed[0]) {
         if (gEditMenuRow == 6) {
             if (gEditStep > 4) {
                 gEditStep -= 4;
@@ -1129,9 +1130,9 @@ void updateEditMenu(void);
 void updateEditMode(void) {
     EditCursor *p = (EditCursor *)gCurTask->vals;
     RouteEditor *t = (RouteEditor *)gTaskPtrs[4]->vals;
-    s32 held = gMaskSquare & *(volatile s32 *)&gPadHeld;
+    s32 held = gPadMasks.square & *(volatile s32 *)&gPadHeld;
 
-    if ((gMaskCircle & gPadPressed[0]) && gEditHolding == 0) {
+    if ((gPadMasks.circle & gPadPressed[0]) && gEditHolding == 0) {
         gEditWaitSpawns = gEditWaitSpawns == 0;
         return;
     }
@@ -1271,7 +1272,7 @@ void drawEditCursor(void) {
     SetRotMatrix(&gViewMatrix);
     TransMatrix(&gViewMatrix, &gTempVec);
     SetTransMatrix(&gViewMatrix);
-    RotTransPers((SVECTOR *)&gZeroVec, (s32 *)&xy, &gGteP, &gGteFlag);
+    RotTransPers(&gZeroVec, (s32 *)&xy, &gGteP, &gGteFlag);
     prim = (POLY_FT4 *)gNextRawFT4;
     prim->x0 = xy.vx - 4;
     prim->x1 = xy.vx + 4;
@@ -1313,7 +1314,7 @@ void drawEditCursor(void) {
             SetRotMatrix(&gViewMatrix);
             TransMatrix(&gViewMatrix, &gTempVec);
             SetTransMatrix(&gViewMatrix);
-            RotTransPers((SVECTOR *)&gZeroVec, (s32 *)&xy, &gGteP, &gGteFlag);
+            RotTransPers(&gZeroVec, (s32 *)&xy, &gGteP, &gGteFlag);
             if (xy.vy < 0x50) {
                 sz >>= 1;
                 stop = 0;
@@ -1347,12 +1348,6 @@ void drawEditCursor(void) {
     }
 }
 
-extern u16 gMaskCircle;
-extern u16 gMaskSquare;
-extern u16 gMaskR1;
-extern u16 gMaskR2;
-extern u16 gMaskL1;
-extern u16 gMaskL2;
 void moveLevel(s32 dx, s32 dy, s32 dz);
 void scaleLevel(void);
 s16 scaleByFrameStep(s32 n);
@@ -1365,104 +1360,104 @@ void moveEditCursor(void) {
     SVECTOR c = {64, 0, 0};
     SVECTOR d = {-64, 0, 0};
 
-    if (gMaskSquare & *(volatile s32 *)&gPadHeld) {
+    if (gPadMasks.square & *(volatile s32 *)&gPadHeld) {
         return;
     }
-    if (gMaskCircle & *(volatile s32 *)&gPadHeld) {
+    if (gPadMasks.circle & *(volatile s32 *)&gPadHeld) {
         return;
     }
-    if (gMaskTriangle & *(volatile s32 *)&gPadHeld) {
+    if (gPadMasks.triangle & *(volatile s32 *)&gPadHeld) {
         return;
     }
     if (hud->mode != 0) {
         return;
     }
     if (p->freeCam == 0) {
-        if ((gMaskCross & gPad2Held) && (gMaskCross & *(volatile s32 *)&gPadHeld)) {
+        if ((gPadMasks.cross & gPad2Held) && (gPadMasks.cross & *(volatile s32 *)&gPadHeld)) {
             if (gFrameCount & 8) {
                 drawText(0x100, 0x78, "MOVE ALL", 2000, 800, gColorRed, gColorRed);
             }
-            if (gMaskUp & gPadPressed[0]) {
+            if (gPadMasks.up & gPadPressed[0]) {
                 moveLevel(0, 0, gEditStep);
                 p->pos.vz += gEditStep;
             }
-            if (gMaskDown & gPadPressed[0]) {
+            if (gPadMasks.down & gPadPressed[0]) {
                 moveLevel(0, 0, -gEditStep);
                 p->pos.vz -= gEditStep;
             }
-            if (gMaskRight & gPadPressed[0]) {
+            if (gPadMasks.right & gPadPressed[0]) {
                 moveLevel(-gEditStep, 0, 0);
                 p->pos.vx -= gEditStep;
             }
-            if (gMaskLeft[0] & gPadPressed[0]) {
+            if (gPadMasks.left & gPadPressed[0]) {
                 moveLevel(gEditStep, 0, 0);
                 p->pos.vx += gEditStep;
             }
         } else {
-            if (gMaskUp & *(volatile s32 *)&gPadHeld) {
+            if (gPadMasks.up & *(volatile s32 *)&gPadHeld) {
                 p->pos.vz += scaleByFrameStep(gEditStep);
             }
-            if (gMaskDown & *(volatile s32 *)&gPadHeld) {
+            if (gPadMasks.down & *(volatile s32 *)&gPadHeld) {
                 p->pos.vz -= scaleByFrameStep(gEditStep);
             }
-            if (gMaskRight & *(volatile s32 *)&gPadHeld) {
+            if (gPadMasks.right & *(volatile s32 *)&gPadHeld) {
                 p->pos.vx -= scaleByFrameStep(gEditStep);
             }
-            if (gMaskLeft[0] & *(volatile s32 *)&gPadHeld) {
+            if (gPadMasks.left & *(volatile s32 *)&gPadHeld) {
                 p->pos.vx += scaleByFrameStep(gEditStep);
             }
         }
     } else {
-        if ((gMaskCross & gPad2Held) && (gMaskCross & *(volatile s32 *)&gPadHeld)) {
+        if ((gPadMasks.cross & gPad2Held) && (gPadMasks.cross & *(volatile s32 *)&gPadHeld)) {
             if (gFrameCount & 8) {
                 drawText(0x100, 0x78, "MOVE UP DOWN", 2000, 800, gColorRed, gColorRed);
             }
-            if (gMaskRight & gPadPressed[0]) {
+            if (gPadMasks.right & gPadPressed[0]) {
                 scaleLevel();
             }
-            if (gMaskUp & gPadPressed[0]) {
+            if (gPadMasks.up & gPadPressed[0]) {
                 moveLevel(0, gEditStep, 0);
                 p->pos.vy += gEditStep;
             }
-            if (gMaskDown & gPadPressed[0]) {
+            if (gPadMasks.down & gPadPressed[0]) {
                 moveLevel(0, -gEditStep, 0);
                 p->pos.vy -= gEditStep;
             }
         } else if (gEditMode != 0) {
-            if (gMaskUp & *(volatile s32 *)&gPadHeld) {
+            if (gPadMasks.up & *(volatile s32 *)&gPadHeld) {
                 p->pos.vy += gEditStep;
             }
-            if (gMaskDown & *(volatile s32 *)&gPadHeld) {
+            if (gPadMasks.down & *(volatile s32 *)&gPadHeld) {
                 p->pos.vy -= gEditStep;
             }
-            if (gMaskTriangle & *(volatile s32 *)&gPadHeld) {
+            if (gPadMasks.triangle & *(volatile s32 *)&gPadHeld) {
                 findFloorFace(&p->pos);
             }
         } else {
-            if (gMaskUp & *(volatile s32 *)&gPadHeld) {
+            if (gPadMasks.up & *(volatile s32 *)&gPadHeld) {
                 transformPointZYX(&gCameraRot, &a, &p->pos, &p->pos);
             }
-            if (gMaskDown & *(volatile s32 *)&gPadHeld) {
+            if (gPadMasks.down & *(volatile s32 *)&gPadHeld) {
                 transformPointZYX(&gCameraRot, &b, &p->pos, &p->pos);
             }
-            if (gMaskRight & *(volatile s32 *)&gPadHeld) {
+            if (gPadMasks.right & *(volatile s32 *)&gPadHeld) {
                 transformPointZYX(&gCameraRot, &d, &p->pos, &p->pos);
             }
-            if (gMaskLeft[0] & *(volatile s32 *)&gPadHeld) {
+            if (gPadMasks.left & *(volatile s32 *)&gPadHeld) {
                 transformPointZYX(&gCameraRot, &c, &p->pos, &p->pos);
             }
         }
     }
-    if (gMaskL2 & *(volatile s32 *)&gPadHeld) {
+    if (gPadMasks.l2 & *(volatile s32 *)&gPadHeld) {
         p->rot.vy += scaleByFrameStep(32);
     }
-    if (gMaskR2 & *(volatile s32 *)&gPadHeld) {
+    if (gPadMasks.r2 & *(volatile s32 *)&gPadHeld) {
         p->rot.vy -= scaleByFrameStep(32);
     }
-    if (gMaskL1 & *(volatile s32 *)&gPadHeld) {
+    if (gPadMasks.l1 & *(volatile s32 *)&gPadHeld) {
         p->rot.vx += scaleByFrameStep(16);
     }
-    if (gMaskR1 & *(volatile s32 *)&gPadHeld) {
+    if (gPadMasks.r1 & *(volatile s32 *)&gPadHeld) {
         p->rot.vx -= scaleByFrameStep(16);
     }
 }
@@ -1517,34 +1512,31 @@ void playTask(void) {
     }
 }
 
-extern u16 gMaskR1;
-extern u16 gMaskL1;
-
 extern void loadPcLevel(s32 n);
 
 void updatePcFiles(void) {
     u16 *key;
 
     if (((RouteEditor *)gTaskPtrs[4]->vals)->active == 0) {
-        if (*(volatile s32 *)&gMenuPressed & *(key = &gMaskR1)) {
+        if (*(volatile s32 *)&gMenuPressed & *(key = &gPadMasks.r1)) {
             gPcFileSlot = 0;
         }
         if (*key & *(volatile s32 *)&gPad2Held) {
             FntPrint("X TO SAVE %d\n", gPcFileSlot);
-            if (gMaskCross & *(volatile s32 *)&gPad2Held) {
+            if (gPadMasks.cross & *(volatile s32 *)&gPad2Held) {
                 savePcLevel(gPcFileSlot);
             }
         }
-        if (gMaskL1 & *(volatile s32 *)&gPad2Held) {
+        if (gPadMasks.l1 & *(volatile s32 *)&gPad2Held) {
             FntPrint("A TO LOAD %d\n", gPcFileSlot);
-            if (gMaskTriangle & *(volatile s32 *)&gPad2Held) {
+            if (gPadMasks.triangle & *(volatile s32 *)&gPad2Held) {
                 loadPcLevel(gPcFileSlot);
             }
         }
-        if (gMaskRight & *(volatile s32 *)&gMenuPressed) {
+        if (gPadMasks.right & *(volatile s32 *)&gMenuPressed) {
             gPcFileSlot = (gPcFileSlot + 1) % 9;
         }
-        if (gMaskLeft[0] & *(volatile s32 *)&gMenuPressed) {
+        if (gPadMasks.left & *(volatile s32 *)&gMenuPressed) {
             gPcFileSlot = absInt(gPcFileSlot - 1) % 9;
         }
     }
@@ -1608,13 +1600,6 @@ extern s16 gDrawView;
 extern s16 gEditHolding;
 extern s32 gScore;
 extern s32 gPendingScore;
-extern u16 gMaskCircle;
-extern u16 gMaskSquare;
-extern u16 gMaskR2;
-extern u16 gMaskL2;
-extern u16 gMaskSelect;
-extern u16 gMaskStart;
-extern u16 gMaskMouseLeft;
 void clearSparePaths(void);
 void drawMapTopDown(void);
 void drawEditCursor(void);
@@ -1627,7 +1612,7 @@ void editorTask(void) {
     s16 *hud = (s16 *)gTaskPtrs[4]->vals;
     s16 start;
 
-    if (gMaskSelect & gPadPressed[0]) {
+    if (gPadMasks.select & gPadPressed[0]) {
         p->freeCam = p->freeCam == 0;
     }
     if (gDebugFont2 == 0) {
@@ -1638,14 +1623,14 @@ void editorTask(void) {
         gDebugFont = FntOpen(gScreenWidth - 0x140, 0x78, 0xF0, 0x58, 1, 0xA0);
     }
     FntFlush(gDebugFont3);
-    if ((gMaskSquare & *(volatile s32 *)&gPadHeld) && (gMaskCircle & *(volatile s32 *)&gPadHeld) && (gMaskSquare & gPad2Held) && (gMaskCircle & gMenuPressed)) {
+    if ((gPadMasks.square & *(volatile s32 *)&gPadHeld) && (gPadMasks.circle & *(volatile s32 *)&gPadHeld) && (gPadMasks.square & gPad2Held) && (gPadMasks.circle & gMenuPressed)) {
         clearSparePaths();
     }
     if (*hud == 0) {
-        if (gMaskR2 & *(volatile s32 *)&gPad2Held) {
+        if (gPadMasks.r2 & *(volatile s32 *)&gPad2Held) {
             p->lastPos.vy += 0x40;
         }
-        if (gMaskL2 & *(volatile s32 *)&gPad2Held) {
+        if (gPadMasks.l2 & *(volatile s32 *)&gPad2Held) {
             p->lastPos.vy -= 0x40;
         }
     }
@@ -1680,7 +1665,7 @@ void editorTask(void) {
         drawEditMenuArrow();
     }
     updateEditTime();
-    if ((gMaskCircle & gPadPressed[0]) && (gMaskCross & *(volatile s32 *)&gPadHeld) && gEditHolding != 0) {
+    if ((gPadMasks.circle & gPadPressed[0]) && (gPadMasks.cross & *(volatile s32 *)&gPadHeld) && gEditHolding != 0) {
         if (gEditMode == 2) {
             gEditHolding = 0;
             gEditMode = 0;
@@ -1693,7 +1678,7 @@ void editorTask(void) {
             gEditSpawn = 0;
         }
     }
-    if (gMaskCross & gPadPressed[0]) {
+    if (gPadMasks.cross & gPadPressed[0]) {
         if (gEditMode == 0) {
             pickNearestItem();
             loadEditCursor();
@@ -1723,7 +1708,7 @@ void editorTask(void) {
             addEditSpawn();
         }
     }
-    if (!(gMaskCross & *(volatile s32 *)&gPadHeld) && gEditHolding != 0) {
+    if (!(gPadMasks.cross & *(volatile s32 *)&gPadHeld) && gEditHolding != 0) {
         gEditHolding = 0;
         gEditMode = 0;
         gEditSpawn = 0;
@@ -1731,9 +1716,9 @@ void editorTask(void) {
     moveEditCursor();
     storeEditCursor();
     if (gPadTypes == 2) {
-        start = gMaskMouseLeft & gPadPressed[0];
+        start = gPadPressed[0] & gPadMasks.mouseLeft;
     } else if (gPadTypes == 1) {
-        start = gMaskStart & gPadPressed[0];
+        start = gPadPressed[0] & gPadMasks.start;
     } else {
         start = 0;
     }
@@ -1764,7 +1749,7 @@ void editorTask(void) {
         drawMapTopDown();
         drawEditCursor();
     } else {
-        if ((gMaskTriangle & *(volatile s32 *)&gPadHeld) && gEditWaitSpawns != 0) {
+        if ((gPadMasks.triangle & *(volatile s32 *)&gPadHeld) && gEditWaitSpawns != 0) {
             evalPath(gEditPathPoints, gEditTime, 1, &gCameraPos, &gCameraRot);
         } else {
             gCameraRot.vx = p->rot.vx;
@@ -1790,10 +1775,10 @@ void editPathKind(void) {
     FntPrint(gDebugFont2, "PATH %d\n\n", gEditPath);
     FntPrint(gDebugFont2, "TYPE:\n%s\n", gCameraKinds[((CameraPath *)gEditPathPoints)->kind].name);
     FntFlush(gDebugFont2);
-    if (gMaskCircle & *(volatile s32 *)&gMenuPressed) {
+    if (gPadMasks.circle & *(volatile s32 *)&gMenuPressed) {
         ((CameraPath *)gEditPathPoints)->kind = (((CameraPath *)gEditPathPoints)->kind + 1) % 9;
     }
-    if (gMaskSquare & *(volatile s32 *)&gMenuPressed) {
+    if (gPadMasks.square & *(volatile s32 *)&gMenuPressed) {
         if (--((CameraPath *)gEditPathPoints)->kind < 0) {
             ((CameraPath *)gEditPathPoints)->kind = 8;
         }
@@ -2181,8 +2166,6 @@ s16 gCopiedRoute = -1;
 
 s16 gUnusedCopyFlag = 0;
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/game_3DE84", D_800B6572);
-
 extern s32 gDebugFont;
 extern char D_8008839C[];
 
@@ -2206,7 +2189,7 @@ void updateCardMenu(void) {
     printCardFiles();
     FntFlush(gDebugFont2);
     FntFlush(gDebugFont);
-    if (gMaskRight & gPadPressed[0]) {
+    if (gPadMasks.right & gPadPressed[0]) {
         if (p->menuRow == 0 || p->menuRow == 4) {
             p->file++;
             if (gCardFiles[p->file][0] == 0) {
@@ -2223,7 +2206,7 @@ void updateCardMenu(void) {
             }
         }
     }
-    if (gMaskLeft[0] & gPadPressed[0]) {
+    if (gPadMasks.left & gPadPressed[0]) {
         if (p->menuRow == 0 || p->menuRow == 4) {
             if (p->file != 0) {
                 p->file--;
@@ -2239,17 +2222,17 @@ void updateCardMenu(void) {
             }
         }
     }
-    if (gMaskDown & gPadPressed[0]) {
+    if (gPadMasks.down & gPadPressed[0]) {
         if (p->menuRow < 5) {
             p->menuRow++;
         }
     }
-    if (gMaskUp & gPadPressed[0]) {
+    if (gPadMasks.up & gPadPressed[0]) {
         if (p->menuRow > 0) {
             p->menuRow--;
         }
     }
-    if (gMaskCross & gPadPressed[0]) {
+    if (gPadMasks.cross & gPadPressed[0]) {
         switch (p->menuRow) {
         case 0:
             if (gCardFiles[p->file][0] != 0) {
@@ -2310,7 +2293,7 @@ void updateGroupMenu(void) {
     }
     FntFlush(gDebugFont2);
     FntFlush(gDebugFont);
-    if (gMaskRight & gPadPressed[0]) {
+    if (gPadMasks.right & gPadPressed[0]) {
         if (p->menuRow == 5) {
             if (p->firstRoute < p->lastRoute) {
                 p->firstRoute++;
@@ -2331,7 +2314,7 @@ void updateGroupMenu(void) {
             }
         }
     }
-    if (gMaskLeft[0] & gPadPressed[0]) {
+    if (gPadMasks.left & gPadPressed[0]) {
         if (p->menuRow == 5) {
             if (p->firstRoute > 0) {
                 p->firstRoute--;
@@ -2351,17 +2334,17 @@ void updateGroupMenu(void) {
             }
         }
     }
-    if (gMaskDown & gPadPressed[0]) {
+    if (gPadMasks.down & gPadPressed[0]) {
         if (p->menuRow < 7) {
             p->menuRow++;
         }
     }
-    if (gMaskUp & gPadPressed[0]) {
+    if (gPadMasks.up & gPadPressed[0]) {
         if (p->menuRow > 0) {
             p->menuRow--;
         }
     }
-    if (gMaskCross & gPadPressed[0]) {
+    if (gPadMasks.cross & gPadPressed[0]) {
         switch (p->menuRow) {
         case 0:
             loadGroupFile(gCardFiles[p->file], p->firstRoute, p->lastRoute);
@@ -2399,7 +2382,6 @@ typedef struct {
 extern RouteCopy gClipRoute;
 extern RouteCopy gUndoRoute;
 extern u8 gColorGreen[];
-extern u16 gMaskR2;
 extern s16 gUnusedCopyFlag;
 
 s32 copyPasteRoute(void) {
@@ -2407,14 +2389,14 @@ s32 copyPasteRoute(void) {
     RouteCopy *pal = (RouteCopy *)(gRoutes + d->route * 192);
     s16 i;
 
-    if (gMaskR2 & *(volatile s32 *)&gPad2Held) {
+    if (gPadMasks.r2 & *(volatile s32 *)&gPad2Held) {
         drawText(0x100, 0x50, "A TO COPY", 0x708, 0x1F4, gColorRed, gColorGreen);
         if (gCopiedRoute == d->route) {
             drawText(0x100, 0x61, "X TO UNDO", 0x708, 0x1F4, gColorRed, gColorGreen);
         } else {
             drawText(0x100, 0x61, "X TO PASTE", 0x708, 0x1F4, gColorRed, gColorGreen);
         }
-        if (gMaskTriangle & *(volatile s32 *)&gMenuPressed) {
+        if (gPadMasks.triangle & *(volatile s32 *)&gMenuPressed) {
             i = 31;
             do {
                 gClipRoute.r[i] = pal->r[i];
@@ -2424,7 +2406,7 @@ s32 copyPasteRoute(void) {
             gUnusedCopyFlag = 0;
             return -1;
         }
-        if (gMaskCross & *(volatile s32 *)&gMenuPressed) {
+        if (gPadMasks.cross & *(volatile s32 *)&gMenuPressed) {
             i = 31;
             if (gCopiedRoute == d->route) {
                 do {
@@ -2481,7 +2463,7 @@ void routeEditorTask(void) {
         editPathKind();
         return;
     }
-    if ((gMaskStart & *(volatile s32 *)&gMenuPressed) && gOptions->debugMode != 0) {
+    if ((gPadMasks.start & *(volatile s32 *)&gMenuPressed) && gOptions->debugMode != 0) {
         p->active = p->active == 0;
     }
     if (p->active == 0) {
@@ -2497,25 +2479,25 @@ void routeEditorTask(void) {
     FntFlush(gDebugFont2);
     FntFlush(gDebugFont);
     if (p->routeRow == -1) {
-        if (gMaskCircle & *(volatile s32 *)&gMenuPressed) {
+        if (gPadMasks.circle & *(volatile s32 *)&gMenuPressed) {
             if (p->nameCol != 15) {
                 p->nameCol++;
             } else {
                 p->nameCol = 0;
             }
         }
-    } else if (gMaskCircle & *(volatile s32 *)&gMenuPressed) {
+    } else if (gPadMasks.circle & *(volatile s32 *)&gMenuPressed) {
         p->route = (p->route + 1) % 128;
     }
     if (p->routeRow == -1) {
-        if (gMaskSquare & *(volatile s32 *)&gMenuPressed) {
+        if (gPadMasks.square & *(volatile s32 *)&gMenuPressed) {
             if (p->nameCol != 0) {
                 p->nameCol--;
             } else {
                 p->nameCol = 15;
             }
         }
-    } else if (gMaskSquare & *(volatile s32 *)&gMenuPressed) {
+    } else if (gPadMasks.square & *(volatile s32 *)&gMenuPressed) {
         p->route--;
         if (p->route == -1) {
             p->route = 127;
@@ -2524,15 +2506,15 @@ void routeEditorTask(void) {
     if ((s16)copyPasteRoute() != 0) {
         return;
     }
-    if (gMaskL2 & *(volatile s32 *)&gPad2Held) {
+    if (gPadMasks.l2 & *(volatile s32 *)&gPad2Held) {
         p->column = 1;
-        if (gMaskRight & *(volatile s32 *)&gMenuPressed) {
+        if (gPadMasks.right & *(volatile s32 *)&gMenuPressed) {
             p->menuPage++;
             if (p->menuPage == 10) {
                 p->menuPage = 0;
             }
         }
-        if (gMaskLeft[0] & *(volatile s32 *)&gMenuPressed) {
+        if (gPadMasks.left & *(volatile s32 *)&gMenuPressed) {
             p->menuPage--;
             if (p->menuPage == -1) {
                 p->menuPage = 9;
@@ -2553,7 +2535,7 @@ void routeEditorTask(void) {
     if (p->routeRow == -1) {
         x = p->nameCol * 8 - 0x120;
         drawMenuArrow(gScreenWidth + x, 0x70, 0xFF, 0, 0);
-        if (gMaskCross & *(volatile s32 *)&gMenuPressed) {
+        if (gPadMasks.cross & *(volatile s32 *)&gMenuPressed) {
             for (i = 1; gNameChars[i] != 0; i++) {
                 if (gNameChars[i] == ((RouteOps *)gRoutes)[p->route].name[p->nameCol]) {
                     ((RouteOps *)gRoutes)[p->route].name[p->nameCol] = gNameChars[i - 1];
@@ -2565,7 +2547,7 @@ void routeEditorTask(void) {
                 ((RouteOps *)gRoutes)[p->route].name[p->nameCol] = '0';
             }
         }
-    } else if (gMaskTriangle & *(volatile s32 *)&gMenuPressed) {
+    } else if (gPadMasks.triangle & *(volatile s32 *)&gMenuPressed) {
         row = p->routeRow + p->scroll;
         i = 31;
         while (i--) {
@@ -2588,13 +2570,13 @@ void routeEditorTask(void) {
             ((RouteOps *)gRoutes)[p->route].arg[p->routeRow + p->scroll] = 1;
         }
     }
-    if ((gMaskRight & *(volatile s32 *)&gMenuPressed) && p->column == 2) {
+    if ((gPadMasks.right & *(volatile s32 *)&gMenuPressed) && p->column == 2) {
         ((RouteOps *)gRoutes)[p->route].arg[p->routeRow + p->scroll]++;
     }
-    if ((gMaskLeft[0] & *(volatile s32 *)&gMenuPressed) && p->column == 2) {
+    if ((gPadMasks.left & *(volatile s32 *)&gMenuPressed) && p->column == 2) {
         ((RouteOps *)gRoutes)[p->route].arg[p->routeRow + p->scroll]--;
     }
-    if (gMaskUp & *(volatile s32 *)&gMenuPressed) {
+    if (gPadMasks.up & *(volatile s32 *)&gMenuPressed) {
         if (p->column == 1) {
             if (p->menuRow != 0) {
                 p->menuRow--;
@@ -2609,7 +2591,7 @@ void routeEditorTask(void) {
             p->routeRow = -1;
         }
     }
-    if (gMaskDown & *(volatile s32 *)&gMenuPressed) {
+    if (gPadMasks.down & *(volatile s32 *)&gMenuPressed) {
         if (p->column == 1) {
             if (p->menuRow < 8) {
                 p->menuRow++;
@@ -2625,7 +2607,7 @@ void routeEditorTask(void) {
         }
     }
     if (p->routeRow == -1) {
-        if (gMaskTriangle & *(volatile s32 *)&gMenuPressed) {
+        if (gPadMasks.triangle & *(volatile s32 *)&gMenuPressed) {
             for (i = 0; gNameChars[i] != 0; i++) {
                 if (gNameChars[i] == ((RouteOps *)gRoutes)[p->route].name[p->nameCol]) {
                     ((RouteOps *)gRoutes)[p->route].name[p->nameCol] = gNameChars[i + 1];
@@ -2637,7 +2619,7 @@ void routeEditorTask(void) {
                 ((RouteOps *)gRoutes)[p->route].name[p->nameCol] = '0';
             }
         }
-    } else if (gMaskCross & *(volatile s32 *)&gMenuPressed) {
+    } else if (gPadMasks.cross & *(volatile s32 *)&gMenuPressed) {
         row = p->routeRow + p->scroll;
         i = 31;
         while (i--) {
@@ -2790,3 +2772,617 @@ s16 isAnyPressed(void) {
     }
     return 0;
 }
+
+s32 gBonusScores[] = {
+    250, 500, 750, 1000, 2000, 5000, 7500, 10000, 25000, 50000, -5000, -2500, -1000,
+};
+
+char gUnusedTeamNames[8][5] = {"FREE", "PLAY", "NME"};
+
+char gLevelNames[][16] = {
+    "AIRPORT",
+    "ANNEX",
+    "TUNNEL",
+    "RUNWAY",
+    "PLANE",
+    "CHURCH",
+    "SCOOTER",
+    "CHASE",
+    "",
+    "",
+};
+
+RouteOpParam gRouteOps[] = {
+    {0, 0, 0},
+    {512, 0, 32},
+    {32, 512, 8},
+    {32, -512, 8},
+    {0, 0, 256},
+    {0, 0, 0},
+    {0, 0, 0},
+    {0, 0, 0},
+    {0, 0, 128},
+    {0, 0, 0},
+    {0, 0, 0},
+    {0, 0, 0},
+    {0, 0, 0},
+};
+
+VehicleKind gVehicleKinds[] = {
+    {"OFF", {{{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}}, 0},
+    {"LORRY", {{{200, 240, -400}, {0, 0, 0}}, {{-200, 240, -400}, {0, 0, 0}}}, 2},
+    {"HELI", {{{0, 200, -1200}, {-200, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}}, 1},
+    {"TORCH", {{{0, 250, -60}, {-200, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}}, 1},
+    {"SNOW SCOO", {{{0, 60, -80}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}}, 1},
+};
+
+char gAttackNames[][16] = {
+    "GUN",
+    "GRENADE",
+    "TRACER",
+    "MGUN",
+    "ROCKET",
+    "KNIFE",
+};
+
+char gRouteOpNames[][16] = {
+    " END OF CODE",
+    " PICKUP",
+    ">FLAT",
+    " GRAPHICS",
+    ">FALL",
+    " MOVE",
+    " PROG",
+    " PATH",
+    " IF FLAG",
+    " IF NOT FLAG",
+    " SET FLAG",
+    " GO TO",
+    ">VEHICLE",
+    " GENERATE",
+    " IF HIT GOTO",
+    " FINISH",
+    ">DIE",
+    " PUT",
+    " INTO CNT",
+    " DEC CNT",
+    " IF NOT 0 CNT",
+    " START",
+    " MODEL",
+    " MOTION",
+    ">DOANIM",
+    ">ONCE",
+    " SCORE",
+    " SHOTS",
+    " ANIM RATE",
+    " FIRE REP",
+    ">JUMP",
+    " ENABLE",
+    " DISABLE",
+    " TURN",
+    ">MANPATH",
+    " TEXT",
+    " OFFSETX",
+    " OFFSETY",
+    " OFFSETZ",
+    " SFX",
+    " CLOTHES",
+    " DO DAMAGE",
+    " PAUSE",
+    ">SLEEP",
+    " HOTSPOT",
+    " SHOOT",
+    " ABSPATH",
+    ">OBJECT",
+    " GOSUB",
+    " RETURN",
+    " TIME",
+    " IF ALARMED",
+    " SHOUT!",
+    ">HOLD",
+    " ATTACKER",
+    " ATTACK AT",
+    " UNIMPORTANT",
+    " LIGHTS",
+    " GIVE GUN",
+    " GIVE BULLET",
+    " END TIME",
+    " GEN LINKED",
+    " KILL LINKED",
+    " WAIST",
+    " LOCKON",
+    " TRIGGER",
+    " CUR INERTIA",
+    " CUR SPEED",
+    " HURT BRUCE",
+    " IF FAR GOTO",
+    " SET PROXIMITY",
+    " ROCKET TO",
+    " UNLINK ME",
+    " SPLATTER",
+    "",
+};
+
+char gModelNames[][16] = {
+    "EMPTY",
+    "GUN",
+    "AIDCASE",
+    "GRENADE",
+    "ROCKET",
+    "KNIFE",
+    "COLA",
+    "BEER",
+    "HOTDOG",
+    "MONITOR",
+    "TARGET1",
+    "TARGET2",
+    "TARGET3",
+    "ARROW",
+    "PARACHUTE",
+    "POLICECAR",
+    "TAXI",
+    "HOLLYPLANE",
+    "TARGET",
+    "TARGET",
+    "DISH1",
+    "DISH2",
+    "BOTTOM",
+    "HELIPOLE",
+    "TOPDISH",
+    "LUGGAGE",
+    "CAR WRECK",
+    "EMPTY",
+    "EMPTY",
+    "EMPTY",
+    "BAD BARREL",
+    "BARREL",
+    "BIGGESTBOX",
+    "BIGBOX",
+    "ARMYBOX",
+    "BOX",
+    "BOX2",
+    "GENERATOR",
+    "HELI",
+    "JEEP",
+    "STAIRS",
+    "PISTOL",
+    "AK47",
+    "M16",
+    "MP5",
+    "STEYR",
+    "BAZOOKA",
+    "M60",
+    "EMPTY",
+};
+
+OpPage gOpPages[] = {
+    {
+        "CAMERA",
+        {
+            {"PATH", 7},
+            {"IF FLAG", 8},
+            {"GO TO", 11},
+            {"IF NOT FLAG", 9},
+            {"TIME", 50},
+            {"ATTACK END", 55},
+            {"SET FLAG", 10},
+            {"END TIME", 60},
+        },
+    },
+    {
+        "VEHICLES",
+        {
+            {"PATH", 7},
+            {"VEHICLE", 12},
+            {"FALL", 4},
+            {"USE MODEL", 22},
+            {"ABSPATH", 46},
+            {"OBJECT", 47},
+            {"LIGHTS", 57},
+            {"START", 21},
+        },
+    },
+    {
+        "PEOPLE",
+        {
+            {"MOTI5ON", 23},
+            {"DO ANIM", 24},
+            {"ONCE", 25},
+            {"DIE", 16},
+            {"JUMP", 30},
+            {"MAN PATH", 34},
+            {"WAIST", 63},
+            {"CLOTHES", 40},
+            {"SPLATTER", 73},
+        },
+    },
+    {
+        "BRANCHING",
+        {
+            {"IF HIT GOTO", 14},
+            {"GO TO", 11},
+            {"PROG", 6},
+            {"GOSUB", 48},
+            {"RETURN", 49},
+            {"GENERATE", 13},
+            {"GEN LINKED", 61},
+            {"KILL LINKED", 62},
+            {"UNLINK ME", 72},
+        },
+    },
+    {
+        "CONTROL",
+        {
+            {"IF FLAG", 8},
+            {"IF NOT FLAG", 9},
+            {"SET FLAG", 10},
+            {"IF HIT GOTO", 14},
+            {"FINISH", 15},
+            {"PROG", 6},
+            {"GO TO", 11},
+            {"PAUSE", 42},
+        },
+    },
+    {
+        "COUNTERS",
+        {
+            {"PUT", 17},
+            {"INTO CNT", 18},
+            {"DEC CNT", 19},
+            {"SLEEP", 43},
+            {"CUR INERTIA", 66},
+            {"CUR SPEED", 67},
+            {"IF NOT 0 CNT", 20},
+        },
+    },
+    {
+        "MODIFIERS",
+        {
+            {"ENABLE", 31},
+            {"DISABLE", 32},
+            {"SHOTS", 27},
+            {"TURN", 33},
+            {"MOVE", 5},
+            {"ANIM RATE", 28},
+            {"HURT BRUCE ", 68},
+            {"SET PROXIM ", 70},
+            {"IF FAR GOTO ", 69},
+        },
+    },
+    {
+        "ODDS N SODS",
+        {
+            {"PICKUP", 1},
+            {"SCORE", 26},
+            {"TEXT", 35},
+            {"SFX", 39},
+            {"OFFSET X", 36},
+            {"OFFSET Y", 37},
+            {"OFFSET Z", 38},
+            {"TRIGGER ", 65},
+            {"GENERATE", 13},
+        },
+    },
+    {
+        "ODDS N SODS",
+        {
+            {"FLAT", 2},
+            {"GRAPHICS", 3},
+            {"SHOUT", 52},
+            {"IF ALARMED", 51},
+            {"HOLD", 53},
+            {"ATTACKER", 54},
+            {"UNIMPORTANT", 56},
+            {"ROCKET TO", 71},
+        },
+    },
+    {
+        "SHOOTING",
+        {
+            {"SHOOT", 45},
+            {"HOTSPOT", 44},
+            {"FIRE REP", 29},
+            {"DO DAMAGE", 41},
+            {"GIVE GUN", 58},
+            {"GIVE BULLET", 59},
+            {"IF HIT GOTO", 14},
+            {"LOCKON", 64},
+        },
+    },
+};
+
+char gGunNames[][12] = {
+    "NONE",
+    "PISTOL",
+    "PISTOLUP",
+    "SUBMG",
+    "SHOTGUN",
+    "M16",
+    "STEYR",
+    "AK47",
+    "M-GUN",
+};
+
+char gBulletNames[][16] = {
+    "NORMAL",
+    "TRACER",
+    "PELLET",
+    "EXPLOSIVE",
+    "ARMOUR",
+};
+
+char gCheatNames[][16] = {
+    "PISTOL",
+    "TRACER",
+    "HOME IN",
+    "NOTHING",
+    "HOSTAGE",
+    "TERRORIST",
+    "ZOOM",
+    "TARGET",
+    "BIG GUN",
+    "CLIPPING",
+    "HOME QUICK",
+    "INVISIBILITY",
+    "POSH SKY",
+    "ROTORS",
+};
+
+AnimKind gJumpAnim = {"JUMP", 53, 32, 0};
+
+MoveKind gMoveKinds[] = {
+    {"RANDOM", 0, 0, 0, 0, 0, 0, 0},
+    {"STILL", 0, 0, 0, 0, 0, 0, 0},
+    {"FORWARD", 0, 0, 8, 0, 0, 0, 0},
+    {"FORFAST", 0, 0, 16, 0, 0, 0, 0},
+    {"SIDE", -6, 0, 0, 0, 0, 0, 0},
+    {"TURN", 0, 0, 0, 0, 0, 32, 0},
+    {"BACK", 0, 0, -8, 0, 0, 0, 0},
+    {"LIMP", 0, 0, 4, 0, 0, 0, 0},
+    {"SIDE", 6, 0, 0, 0, 0, 0, 0},
+    {"BACKFAST", 0, 0, -24, 0, 0, 0, 0},
+    {"SIDEL", 12, 0, 0, 0, 0, 0, 0},
+    {"SIDER", -12, 0, 0, 0, 0, 0, 0},
+};
+
+AnimKind gAnimKinds[] = {
+    {"WALK ROCKL", 0, 2, 0},
+    {"W+FIRE ROCK", 1, 2, 0},
+    {"WALK MGUN", 2, 2, 0},
+    {"W+SGUN FIRE", 3, 2, 0},
+    {"WALK SGUN", 4, 2, 0},
+    {"WALK PIST", 5, 2, 0},
+    {"W+FIRE PIST", 6, 2, 0},
+    {"WALK NORM", 7, 2, 0},
+    {"WALK 95", 8, 2, 0},
+    {"WALK 96", 9, 2, 0},
+    {"WALK+RLR", 10, 2, 0},
+    {"RUN GUNUP", 11, 3, 0},
+    {"RUN GUNAIM", 12, 3, 0},
+    {"RUN PISTUP", 13, 3, 0},
+    {"RUN RUN", 14, 3, 0},
+    {"R+PIST FIRE", 15, 3, 0},
+    {"RUN SGUN", 16, 3, 0},
+    {"R+SGU FIRE", 17, 3, 0},
+    {"R SIDE+PIST", 18, 3, 0},
+    {"R SIDE+PIST2", 19, 3, 0},
+    {"RUN 94", 20, 3, 0},
+    {"RUN MGUNDOWN", 21, 3, 0},
+    {"STEP OUT*", 22, 1, 0},
+    {"RISE *", 23, 1, 0},
+    {"EXECUTION", 24, 1, 0},
+    {"GRENADE", 25, 1, 0},
+    {"ROCKET STND*", 26, 1, 0},
+    {"m60 STND*", 27, 1, 0},
+    {"SIT MGUN *", 28, 1, 0},
+    {"STAND PIST*", 29, 1, 0},
+    {"SIT PIST*", 30, 1, 0},
+    {"STND SUBMG*", 31, 1, 0},
+    {"SNTD SGUN*", 32, 1, 0},
+    {"FIRE 81", 33, 1, 0},
+    {"HOST STRUG", 34, 1, 0},
+    {"HOST FREE", 35, 1, 0},
+    {"HOST KNEESUP", 36, 1, 0},
+    {"HOST WALK", 37, 2, 0},
+    {"HOST RUN1", 38, 3, 0},
+    {"HOST RUN2", 39, 2, 0},
+    {"HIT 1", 40, 1, 1},
+    {"HIT 2", 41, 1, 1},
+    {"HIT 3", 42, 1, 1},
+    {"WALK+BAD ARM", 43, 2, 0},
+    {"HURT LIMP", 44, 7, 0},
+    {"SIDE 30", 45, 4, 0},
+    {"SIDE 31", 46, 4, 0},
+    {"SIDE 51", 47, 4, 0},
+    {"SIDE 52", 48, 4, 0},
+    {"SIDE 64", 49, 4, 0},
+    {"SIDE 65", 50, 8, 0},
+    {"SIDE 89", 51, 4, 0},
+    {"SIDE 90 L", 52, 4, 0},
+    {"JUMP (WALK)", 53, 2, 0},
+    {"JUMP (STILL)", 54, 2, 0},
+    {"ARGUE 04", 55, 1, 0},
+    {"BOSS 05", 56, 1, 0},
+    {"SALUTE 45", 57, 1, 0},
+    {"BACK+SGUN", 58, 6, 0},
+    {"BACK", 59, 6, 0},
+    {"BACKROCK", 60, 6, 0},
+    {"BACKFIREROCK", 61, 6, 0},
+    {"BACKM60", 62, 6, 0},
+    {"BUTT", 63, 1, 0},
+    {"THUMP", 64, 1, 0},
+    {"KNIFE", 65, 1, 0},
+    {"DIE 1", 66, 1, 0},
+    {"BOARD", 67, 1, 0},
+    {"CALLHELP", 68, 1, 0},
+    {"CONFUSED", 69, 1, 0},
+    {"HAPPY", 70, 1, 0},
+    {"GUIDE", 71, 1, 0},
+    {"DRIVE J", 72, 1, 0},
+    {"DEAD IN J", 73, 1, 0},
+    {"SKI PUSH", 74, 1, 0},
+    {"SKI GLIDE", 75, 1, 0},
+    {"SKI SHOOT", 76, 1, 0},
+    {"SBIKE DRIVE", 77, 1, 0},
+    {"SBIKE SHOOTR", 78, 1, 0},
+    {"SBIKE STAND", 79, 1, 0},
+    {"SBIKE SHOOTL", 80, 1, 0},
+    {"SBIKE GREN", 81, 1, 0},
+    {"WAITING", 82, 1, 0},
+    {"PUSH THINGY", 83, 1, 0},
+    {"TUMBLE", 84, 1, 1},
+    {"SPIN DIE", 85, 1, 1},
+    {"DIVE L", 86, 11, 1},
+    {"DIVE R", 87, 10, 1},
+};
+
+SpinKind gSpinKinds[] = {
+    {"RANDOM", 0, -32, 0},
+    {"SLOW R", 0, -32, 0},
+    {"SLOW L", 0, 32, 0},
+    {"FAST R", 0, -64, 0},
+    {"FAST L", 0, 64, 0},
+    {"ALL SLOW", 64, 70, 30},
+    {"ALL FAST", 164, 170, 130},
+    {"STILL", 0, 0, 0},
+};
+
+extern char gTextAk47[];
+extern char gTextBeretta[];
+extern char gTextCool[];
+extern char gTextGoodCopBonus[];
+extern char gTextGoodShooting[];
+extern char gTextGratuitousViolence[];
+extern char gTextHeadHoncho[];
+extern char gTextLookOut[];
+extern char gTextM16[];
+extern char gTextMajorDisaster[];
+extern char gTextMercyShot[];
+extern char gTextMerryChristmas[];
+extern char gTextMp5[];
+extern char gTextNoOneEscapes[];
+extern char gTextReload[];
+extern char gTextSecretRoute[];
+extern char gTextShortCut[];
+extern char gTextShotgun[];
+extern char gTextStreyr[];
+extern char gTextThatsGottaHurt[];
+extern char gTextTooClose[];
+extern char gTextUhOh[];
+extern char gTextWhoops[];
+extern char gTextYippieKiYay[];
+
+char *gBonusNames[] = {
+    gTextGoodCopBonus, gTextAk47, gTextMp5, gTextShotgun, gTextM16, gTextStreyr, gTextBeretta,
+    gTextShortCut,
+    gTextGoodShooting, gTextCool, gTextMajorDisaster, gTextHeadHoncho, gTextWhoops,
+    gTextMercyShot, gTextSecretRoute, gTextNoOneEscapes,
+    gTextMerryChristmas, gTextYippieKiYay, gTextLookOut, gTextUhOh, gTextThatsGottaHurt,
+    gTextTooClose, gTextReload, gTextGratuitousViolence,
+};
+
+char gEffectNames[][16] = {
+    "EXPLOSION*",
+    "SMOKE",
+    "FIRE",
+    "SHATTER",
+    "SNOW",
+    "SMALL EXP*",
+    "FIREBALL",
+    "NOHARM EXP",
+    "DAMAGE",
+    "SMOKE RING",
+    "FIRE RING",
+    "CLOUDS",
+};
+
+void cameraSlowSmooth(void);
+void cameraJump(void);
+void cameraWalk(void);
+void cameraCreep(void);
+void cameraCrawl(void);
+void cameraVehicle(void);
+void cameraJog(void);
+
+CameraKind gCameraKinds[] = {
+    {"CREEP", 4, 0, cameraCreep},
+    {"CRAWL", 8, 0, cameraCrawl},
+    {"WALK", 12, 0, cameraWalk},
+    {"JUMP", 16, 0, cameraJump},
+    {"SLOW SMOOTH", 8, 0, cameraSlowSmooth},
+    {"FAST SMOOTH", 32, 0, cameraSlowSmooth},
+    {"JOG", 32, 0, cameraJog},
+    {"SNOW SKI", 64, 0, cameraVehicle},
+    {"VERY FAST SKI", 96, 0, cameraVehicle},
+};
+
+PathSpeed gPathSpeeds[] = {
+    {"STOP", 0},
+    {"CRAWL", 4},
+    {"WALK", 12},
+    {"RUN", 20},
+    {"SLOWSMOOTH", 20},
+    {"FASTSMOOTH", 32},
+    {"SNOWBIKE", 64},
+    {"FASTSNOW", 96},
+};
+
+PickupKind gPickupKinds[] = {
+    {"GRENADE", 3, 0, 0, 3},
+    {"ROCKET", 4, 0, 0, 4},
+    {"HEALTH", 2, 0, 0, 5},
+    {"PISTOL2", 50, 2, 0, 0},
+    {"SUB MG", 51, 3, 0, 0},
+    {"SHOT GUN", 52, 4, 0, 0},
+    {"M16", 53, 5, 0, 0},
+    {"MSteyr", 54, 6, 0, 0},
+    {"AK47", 55, 7, 0, 0},
+    {"RELOAD SAME", 56, 0, -1, 1},
+    {"RELOAD NORM", 56, 0, 0, 1},
+    {"RELOAD HEAVY", 56, 0, 4, 1},
+    {"RELOAD TRACE", 57, 0, 1, 1},
+    {"SG PELLET", 52, 4, 2, 2},
+    {"AMMO EXPLODE", 52, 4, 3, 2},
+    {"SHIELD 5", 2, 5, 0, 6},
+    {"SHIELD 10", 2, 10, 0, 6},
+    {"HOTDOG", 8, 0, 0, 5},
+    {"FIRST AID", 2, 0, 0, 5},
+    {"AIDBOX", 2, 0, 0, 5},
+    {"COLA", 6, 0, 0, 5},
+    {"FOOD BOX", 7, 0, 0, 5},
+    {"PISTOL2+TR", 50, 2, 1, 0},
+    {"SUB MG+TR", 51, 3, 1, 0},
+    {"M16+TR", 53, 5, 1, 0},
+    {"MSteyr+TR", 54, 6, 1, 0},
+    {"AK47+TR", 55, 7, 1, 0},
+    {"EXPSG", 52, 5, 0, 7},
+};
+
+Look gLooks[] = {
+    {0, 682, 748, 687, 686, 0, "TERR1"},
+    {608, 618, 736, 623, 622, 0, "HOST1"},
+    {0, 698, 748, 703, 702, 0, "TERR2"},
+    {624, 634, 739, 639, 638, 0, "HOST2"},
+    {0, 714, 748, 719, 718, 0, "TERR3"},
+    {576, 586, 742, 591, 590, 0, "HOST3"},
+    {592, 602, 745, 607, 606, 0, "HOST4"},
+    {0, 730, 748, 735, 734, 0, "TERR4"},
+    {608, 618, 736, 623, 622, 0, "HOST1"},
+    {0, 650, 748, 655, 654, 0, "TERR5"},
+    {624, 634, 739, 639, 638, 0, "HOST2"},
+    {0, 666, 748, 671, 670, 0, "TERR6"},
+    {0, 682, 748, 687, 686, 0, "TERR1"},
+    {0, 698, 748, 703, 702, 0, "TERR2"},
+    {0, 714, 748, 719, 718, 0, "TERR3"},
+    {0, 730, 748, 735, 734, 0, "TERR4"},
+    {576, 586, 742, 591, 590, 0, "HOST3"},
+    {592, 602, 745, 607, 606, 0, "HOST4"},
+    {608, 618, 736, 623, 622, 0, "HOST1"},
+    {601, 628, 681, 104, 0, 4, "BURNING"},
+    {601, 628, 681, 104, 0, 6, "SKELLETON"},
+    {96, 106, 48, 111, 0, 0, "BONUSHOST"},
+    {112, 122, 56, 127, 126, 0, "BONUSTERR"},
+    {96, 106, 56, 111, 0, 0, "BONUSHOST"},
+};
+
+u8 gNameChars[] = " 012345679ABCDEFGHIJKLMNOPQRSTUVWXYZ ";

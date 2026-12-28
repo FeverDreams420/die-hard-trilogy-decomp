@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pad_masks.h"
 #include "psyq/libapi.h"
 #include "psyq/libetc.h"
 #include "psyq/libgpu.h"
@@ -21,18 +22,9 @@ extern void (*volatile gDeadTaskFunc)(void);
 INCLUDE_RODATA("asm/dh2/nonmatchings/map", D_80087F7C);
 
 extern s32 gModelsLoaded;
-typedef struct {
-    s16 dispBuffer;
-    s16 drawEnv;
-    s32 unk4;
-    void (*callback)(void);
-    s16 view;
-    s16 unkE;
-} PathNode;
+extern DrawStep gDrawStepsNormal[];
 
-extern PathNode gDrawStepsNormal[];
-
-extern PathNode *gDrawSteps;
+extern DrawStep *gDrawSteps;
 typedef struct {
     char text[32];
     u8 r, g, b, pad;
@@ -123,7 +115,9 @@ void creditsTask(void) {
     }
 }
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/map", D_800B61EC);
+/* never read */
+s32 gUnusedInit61EC = 0;
+
 s32 gModelsLoaded = 0;
 void func_8001E834(void) {
 }
@@ -501,7 +495,7 @@ void drawMapTopDown(void) {
     }
 }
 
-extern Point3 gZeroVec;
+extern SVECTOR gZeroVec;
 extern VECTOR gTempVec2;
 extern s16 gModelDepth;
 extern MATRIX *rotMatrixYZX(SVECTOR *r, MATRIX *m);
@@ -546,7 +540,7 @@ s16 drawModel(void *p, SVECTOR *pos, SVECTOR *ang, s32 flag) {
     SetRotMatrix(&gTempMatrix);
     TransMatrix(&gTempMatrix, &gTempVec);
     SetTransMatrix(&gTempMatrix);
-    RotTrans((SVECTOR *)&gZeroVec, &gTempVec2, &gGteP);
+    RotTrans(&gZeroVec, &gTempVec2, &gGteP);
     if (gTempVec2.vz < -0x1000) {
         PopMatrix();
         return 1;
@@ -598,7 +592,7 @@ s32 getModelVisibility(void *p, SVECTOR *pos, SVECTOR *ang, s16 flag) {
     SetRotMatrix(&gTempMatrix);
     TransMatrix(&gTempMatrix, &gTempVec);
     SetTransMatrix(&gTempMatrix);
-    RotTrans((SVECTOR *)&gZeroVec, &gTempVec2, &gGteP);
+    RotTrans(&gZeroVec, &gTempVec2, &gGteP);
     if (gTempVec2.vz < -0x1000) {
         PopMatrix();
         return 1;
@@ -648,7 +642,7 @@ s32 drawModelShadow(FlatPrim *p, SVECTOR *pos, SVECTOR *ang, s16 flag) {
     SetRotMatrix(&gTempMatrix);
     TransMatrix(&gTempMatrix, &gTempVec);
     SetTransMatrix(&gTempMatrix);
-    RotTrans((SVECTOR *)&gZeroVec, &gTempVec2, &gGteP);
+    RotTrans(&gZeroVec, &gTempVec2, &gGteP);
     if (gTempVec2.vz < -0x1000) {
         PopMatrix();
         return 1;
@@ -705,7 +699,7 @@ s32 drawFlatMesh(FlatPrim *p, SVECTOR *pos, SVECTOR *ang) {
     SetRotMatrix(&gTempMatrix);
     TransMatrix(&gTempMatrix, &gTempVec);
     SetTransMatrix(&gTempMatrix);
-    gOtz = RotTransPers((SVECTOR *)&gZeroVec, (s32 *)sxy, &gGteP, &gGteFlag);
+    gOtz = RotTransPers(&gZeroVec, (s32 *)sxy, &gGteP, &gGteFlag);
     if ((gGteFlag & ~0x1FFF) || gOtz < 0x20 || gOtz >= 0x1771) {
         PopMatrix();
         return -1;
@@ -915,7 +909,7 @@ void initPathFollow(PathFollow *p, SVECTOR *d) {
         evalPath(&gCameraPaths[p->mesh], 0, 1, (SVECTOR *)p, &p->ang);
         p->x += d->vx;
         p->z += d->vz;
-        transformPointZYX(&p->ang, &v, (SVECTOR *)&gZeroVec, &gTempPos);
+        transformPointZYX(&p->ang, &v, &gZeroVec, &gTempPos);
         i = 15;
         do {
             (p->hist + i)->vx = p->x;
@@ -934,8 +928,21 @@ void initPathFollow(PathFollow *p, SVECTOR *d) {
     }
 }
 
-PathNode *gDrawSteps = gDrawStepsNormal;
-INCLUDE_SDATA("asm/dh2/nonmatchings/map", D_800B6200);
+DrawStep *gDrawSteps = gDrawStepsNormal;
+/* never read */
+s32 gUnusedInit6200 = 0;
+
+/* never read */
+s32 gUnusedInit6204 = 0;
+
+/* never read */
+s32 gUnusedInit6208 = 0;
+
+/* never read */
+s32 gUnusedInit620C = 0;
+
+/* never read */
+s32 gUnusedInit6210 = 0;
 
 void followPath(PathFollow *p, SVECTOR *d) {
     u8 unused[8];
@@ -959,7 +966,7 @@ void followPath(PathFollow *p, SVECTOR *d) {
     p->X += p->vel.vx;
     p->Y += p->vel.vy;
     p->Z += p->vel.vz;
-    transformPointZYX(&p->ang, &v, (SVECTOR *)&gZeroVec, &gTempPos);
+    transformPointZYX(&p->ang, &v, &gZeroVec, &gTempPos);
     p->rot.vx -= p->rhist[p->idx].vx;
     p->rot.vy -= p->rhist[p->idx].vy;
     p->rot.vz -= p->rhist[p->idx].vz;
@@ -973,7 +980,7 @@ void followPath(PathFollow *p, SVECTOR *d) {
     p->x = p->X / 16;
     p->y = p->Y / 16;
     p->z = p->Z / 16;
-    lookAtAngles((Point3 *)&p->rot, &gZeroVec, (Point3 *)&p->ang);
+    lookAtAngles((Point3 *)&p->rot, (Point3 *)&gZeroVec, (Point3 *)&p->ang);
 }
 
 typedef struct {
@@ -1370,7 +1377,7 @@ void cameraTask(void) {
 
     p->cam.mesh = gCameraPathId;
     p->cam.t = p->pathPos;
-    followPath(&p->cam, (SVECTOR *)&gZeroVec);
+    followPath(&p->cam, &gZeroVec);
     gCameraRot.vx = p->cam.ang.vx;
     gCameraRot.vy = p->cam.ang.vy;
     gCameraRot.vz = p->cam.ang.vz;
@@ -1457,13 +1464,13 @@ void cameraInitTask(void) {
     gRouteWaitPath = 0;
     runCameraOp(p);
     p->cam.mesh = gCameraPathId;
-    gCameraLean.vx = gZeroVec.x;
-    gCameraLean.vy = gZeroVec.y;
-    gCameraLean.vz = gZeroVec.z;
-    gCameraBob.vx = gZeroVec.x;
-    gCameraBob.vy = gZeroVec.y;
-    gCameraBob.vz = gZeroVec.z;
-    initPathFollow((PathFollow *)&p->cam, (SVECTOR *)&gZeroVec);
+    gCameraLean.vx = gZeroVec.vx;
+    gCameraLean.vy = gZeroVec.vy;
+    gCameraLean.vz = gZeroVec.vz;
+    gCameraBob.vx = gZeroVec.vx;
+    gCameraBob.vy = gZeroVec.vy;
+    gCameraBob.vz = gZeroVec.vz;
+    initPathFollow((PathFollow *)&p->cam, &gZeroVec);
     if (gCurTask->func == gDeadTaskFunc) {
         TRAP();
     } else {
@@ -1551,7 +1558,7 @@ void addDrawEnv(void) {
     gNextPrim = p;
 }
 
-/* One draw environment per map view, picked by PathNode.drawEnv. */
+/* One draw environment per map view, picked by DrawStep.drawEnv. */
 typedef struct {
     DRAWENV env;
     u8 pad5C[0x14];
@@ -1782,7 +1789,6 @@ void flipFrame(void) {
 }
 
 extern volatile s32 gPad2PressedMapped;
-extern u16 gMaskSelect;
 extern s16 gUnusedGame0;
 extern s16 gUnusedGame1;
 extern s16 gSelectPressed;
@@ -1808,14 +1814,14 @@ void gameTask(void) {
     u8 *flag;
 
     updateCdAudio();
-    if (gOptions->debugMode != 0 && (gMaskSelect & *(volatile s32 *)&gPad2PressedMapped)) {
+    if (gOptions->debugMode != 0 && (gPadMasks.select & *(volatile s32 *)&gPad2PressedMapped)) {
         gLevel = (gLoadedLevel + 1) % 8;
         gEndReason = 0;
     }
     gTaskArgs[0] = 100;
     gUnusedGame0 = 12;
     gUnusedGame1 = 0;
-    gSelectPressed = *(volatile s32 *)gPadPressedMapped & gMaskSelect;
+    gSelectPressed = *(volatile s32 *)gPadPressedMapped & gPadMasks.select;
     DrawSync(0);
     flipFrame();
     updateVoices();
@@ -2945,11 +2951,136 @@ RingCell gViewCells[] = {
     {8067, -6, 30}, {8090, -5, 31}, {8113, -4, 31}, {8124, -3, 31}, {8147, -2, 31}, {8170, -1, 31},
 };
 
-s16 gViewRowStart[][32] = {
-    {0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 6, 6, 6, 6, 7, 7, 7, 7},
+s16 gViewRowStart[32][32] = {
+    {
+        0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3,
+        4, 4, 4, 4, 5, 5, 5, 5, 6, 6, 6, 6, 7, 7, 7, 7,
+    },
+    {
+        16, 16, 16, 17, 17, 17, 18, 18, 19, 19, 19, 20, 20, 20, 21, 21,
+        22, 22, 22, 23, 23, 23, 24, 24, 25, 25, 25, 26, 26, 26, 27, 27,
+    },
+    {
+        40, 40, 41, 41, 43, 44, 44, 45, 46, 46, 47, 47, 49, 50, 50, 51,
+        52, 52, 53, 53, 55, 56, 56, 57, 58, 58, 59, 59, 61, 62, 62, 63,
+    },
+    {
+        88, 88, 89, 90, 91, 91, 92, 93, 94, 94, 95, 96, 97, 97, 98, 99,
+        100, 100, 101, 102, 103, 103, 104, 105, 106, 106, 107, 108, 109, 109, 110, 111,
+    },
+    {
+        136, 137, 138, 138, 140, 141, 141, 142, 144, 145, 146, 146, 148, 149, 149, 150,
+        152, 153, 154, 154, 156, 157, 157, 158, 160, 161, 162, 162, 164, 165, 165, 166,
+    },
+    {
+        200, 201, 202, 203, 204, 205, 206, 207, 209, 210, 211, 212, 213, 214, 215, 216,
+        218, 219, 220, 221, 222, 223, 224, 225, 227, 228, 229, 230, 231, 232, 233, 234,
+    },
+    {
+        272, 273, 274, 276, 278, 279, 281, 282, 284, 285, 286, 288, 290, 291, 293, 294,
+        296, 297, 298, 300, 302, 303, 305, 306, 308, 309, 310, 312, 314, 315, 317, 318,
+    },
+    {
+        368, 369, 371, 372, 375, 377, 378, 380, 382, 383, 385, 386, 389, 391, 392, 394,
+        396, 397, 399, 400, 403, 405, 406, 408, 410, 411, 413, 414, 417, 419, 420, 422,
+    },
+    {
+        480, 481, 483, 485, 486, 487, 489, 491, 493, 494, 496, 498, 499, 500, 502, 504,
+        506, 507, 509, 511, 512, 513, 515, 517, 519, 520, 522, 524, 525, 526, 528, 530,
+    },
+    {
+        584, 586, 587, 589, 592, 594, 596, 597, 600, 602, 603, 605, 608, 610, 612, 613,
+        616, 618, 619, 621, 624, 626, 628, 629, 632, 634, 635, 637, 640, 642, 644, 645,
+    },
+    {
+        712, 714, 716, 718, 721, 723, 725, 727, 730, 732, 734, 736, 739, 741, 743, 745,
+        748, 750, 752, 754, 757, 759, 761, 763, 766, 768, 770, 772, 775, 777, 779, 781,
+    },
+    {
+        856, 858, 860, 862, 864, 866, 868, 870, 873, 875, 877, 879, 881, 883, 885, 887,
+        890, 892, 894, 896, 898, 900, 902, 904, 907, 909, 911, 913, 915, 917, 919, 921,
+    },
+    {
+        992, 994, 996, 999, 1003, 1006, 1009, 1011, 1014, 1016, 1018, 1021, 1025, 1028, 1031, 1033,
+        1036, 1038, 1040, 1043, 1047, 1050, 1053, 1055, 1058, 1060, 1062, 1065, 1069, 1072, 1075, 1077,
+    },
+    {
+        1168, 1170, 1174, 1176, 1179, 1181, 1183, 1187, 1190, 1192, 1196, 1198, 1201, 1203, 1205, 1209,
+        1212, 1214, 1218, 1220, 1223, 1225, 1227, 1231, 1234, 1236, 1240, 1242, 1245, 1247, 1249, 1253,
+    },
+    {
+        1344, 1347, 1349, 1352, 1356, 1359, 1362, 1364, 1368, 1371, 1373, 1376, 1380, 1383, 1386, 1388,
+        1392, 1395, 1397, 1400, 1404, 1407, 1410, 1412, 1416, 1419, 1421, 1424, 1428, 1431, 1434, 1436,
+    },
+    {
+        1536, 1539, 1542, 1546, 1549, 1552, 1556, 1559, 1563, 1566, 1569, 1573, 1576, 1579, 1583, 1586,
+        1590, 1593, 1596, 1600, 1603, 1606, 1610, 1613, 1617, 1620, 1623, 1627, 1630, 1633, 1637, 1640,
+    },
+    {
+        1752, 1755, 1758, 1761, 1764, 1766, 1769, 1772, 1776, 1779, 1782, 1785, 1788, 1790, 1793, 1796,
+        1800, 1803, 1806, 1809, 1812, 1814, 1817, 1820, 1824, 1827, 1830, 1833, 1836, 1838, 1841, 1844,
+    },
+    {
+        1944, 1947, 1951, 1953, 1959, 1964, 1966, 1970, 1974, 1977, 1981, 1983, 1989, 1994, 1996, 2000,
+        2004, 2007, 2011, 2013, 2019, 2024, 2026, 2030, 2034, 2037, 2041, 2043, 2049, 2054, 2056, 2060,
+    },
+    {
+        2184, 2187, 2191, 2194, 2197, 2200, 2203, 2207, 2211, 2214, 2218, 2221, 2224, 2227, 2230, 2234,
+        2238, 2241, 2245, 2248, 2251, 2254, 2257, 2261, 2265, 2268, 2272, 2275, 2278, 2281, 2284, 2288,
+    },
+    {
+        2400, 2404, 2407, 2412, 2416, 2419, 2424, 2427, 2432, 2436, 2439, 2444, 2448, 2451, 2456, 2459,
+        2464, 2468, 2471, 2476, 2480, 2483, 2488, 2491, 2496, 2500, 2503, 2508, 2512, 2515, 2520, 2523,
+    },
+    {
+        2656, 2660, 2664, 2668, 2673, 2677, 2681, 2685, 2690, 2694, 2698, 2702, 2707, 2711, 2715, 2719,
+        2724, 2728, 2732, 2736, 2741, 2745, 2749, 2753, 2758, 2762, 2766, 2770, 2775, 2779, 2783, 2787,
+    },
+    {
+        2928, 2932, 2937, 2941, 2946, 2950, 2954, 2959, 2964, 2968, 2973, 2977, 2982, 2986, 2990, 2995,
+        3000, 3004, 3009, 3013, 3018, 3022, 3026, 3031, 3036, 3040, 3045, 3049, 3054, 3058, 3062, 3067,
+    },
+    {
+        3216, 3220, 3224, 3228, 3233, 3238, 3242, 3246, 3251, 3255, 3259, 3263, 3268, 3273, 3277, 3281,
+        3286, 3290, 3294, 3298, 3303, 3308, 3312, 3316, 3321, 3325, 3329, 3333, 3338, 3343, 3347, 3351,
+    },
+    {
+        3496, 3500, 3505, 3510, 3515, 3519, 3524, 3529, 3534, 3538, 3543, 3548, 3553, 3557, 3562, 3567,
+        3572, 3576, 3581, 3586, 3591, 3595, 3600, 3605, 3610, 3614, 3619, 3624, 3629, 3633, 3638, 3643,
+    },
+    {
+        3800, 3805, 3809, 3814, 3821, 3827, 3832, 3836, 3842, 3847, 3851, 3856, 3863, 3869, 3874, 3878,
+        3884, 3889, 3893, 3898, 3905, 3911, 3916, 3920, 3926, 3931, 3935, 3940, 3947, 3953, 3958, 3962,
+    },
+    {
+        4136, 4141, 4145, 4150, 4154, 4158, 4163, 4167, 4173, 4178, 4182, 4187, 4191, 4195, 4200, 4204,
+        4210, 4215, 4219, 4224, 4228, 4232, 4237, 4241, 4247, 4252, 4256, 4261, 4265, 4269, 4274, 4278,
+    },
+    {
+        4432, 4437, 4443, 4448, 4454, 4459, 4464, 4470, 4476, 4481, 4487, 4492, 4498, 4503, 4508, 4514,
+        4520, 4525, 4531, 4536, 4542, 4547, 4552, 4558, 4564, 4569, 4575, 4580, 4586, 4591, 4596, 4602,
+    },
+    {
+        4784, 4789, 4794, 4800, 4806, 4811, 4817, 4822, 4828, 4833, 4838, 4844, 4850, 4855, 4861, 4866,
+        4872, 4877, 4882, 4888, 4894, 4899, 4905, 4910, 4916, 4921, 4926, 4932, 4938, 4943, 4949, 4954,
+    },
+    {
+        5136, 5141, 5147, 5153, 5160, 5166, 5172, 5178, 5184, 5189, 5195, 5201, 5208, 5214, 5220, 5226,
+        5232, 5237, 5243, 5249, 5256, 5262, 5268, 5274, 5280, 5285, 5291, 5297, 5304, 5310, 5316, 5322,
+    },
+    {
+        5520, 5525, 5531, 5536, 5542, 5548, 5553, 5559, 5565, 5570, 5576, 5581, 5587, 5593, 5598, 5604,
+        5610, 5615, 5621, 5626, 5632, 5638, 5643, 5649, 5655, 5660, 5666, 5671, 5677, 5683, 5688, 5694,
+    },
+    {
+        5880, 5886, 5892, 5897, 5904, 5910, 5915, 5921, 5928, 5934, 5940, 5945, 5952, 5958, 5963, 5969,
+        5976, 5982, 5988, 5993, 6000, 6006, 6011, 6017, 6024, 6030, 6036, 6041, 6048, 6054, 6059, 6065,
+    },
+    {
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    },
 };
-
-INCLUDE_DATA("asm/dh2/nonmatchings/map", D_80092B14);
 
 MapView gDispEnvsUs[] = {
     {{0, 0, 512, 240}, {4, 0, 8, 0, 0, 0, 240}},
@@ -2979,11 +3110,25 @@ MapView gDispEnvsEu[] = {
     {{0, 0, 0, 0}},
 };
 
-INCLUDE_DATA("asm/dh2/nonmatchings/map", gDrawStepsNormal);
+DrawStep gDrawStepsNormal[] = {
+    {0, 0, 0, NULL, 1},
+    {1, 1, 0, NULL, 1},
+    {-1, -1, 0, NULL, 0},
+};
 
-INCLUDE_DATA("asm/dh2/nonmatchings/map", gDrawStepsResults);
+DrawStep gDrawStepsResults[] = {
+    {2, 2, 0, NULL, 1},
+    {3, 3, 0, NULL, 1},
+    {-1, -1, 0, NULL, 0},
+};
 
-INCLUDE_DATA("asm/dh2/nonmatchings/map", gClearTile);
+TILE gClearTile = {0, 240, 240, 240, 0, 0, 0, 512, 256};
+
+/* never read */
+s16 gUnusedPulseLevels[] = {0, 1, 2, 3, 2, 1};
+
+/* never read */
+s16 gUnusedBufferEnv[] = {0, 0, 512, 256, 4, 8, 512, 256, 0, 0};
 
 VECTOR gViewScale[] = {
     {6560, 4069, 4096},
@@ -3004,4 +3149,7 @@ s16 gLevelTexColumns[] = {
 
 s16 gDepthFades[] = {-900, -600, -300, 0, 1024, 1300, 1536, 2048};
 
-INCLUDE_DATA("asm/dh2/nonmatchings/map", gDepthFadesDark);
+s16 gDepthFadesDark[] = {-1024, -500, 0, 1024, 2048, 2500, 3000, 3500};
+
+char gTextTimeOut[] = "TIME OUT";
+

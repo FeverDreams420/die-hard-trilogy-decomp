@@ -20,18 +20,9 @@ typedef struct {
     LogoMeshFace faces[1];
 } LogoMesh;
 
-extern u16 gMaskUp;
-extern u16 gMaskDown;
-extern u16 gMaskLeft[];
-extern u16 gMaskRight;
-extern u16 gMaskTriangle;
-extern u16 gMaskCircle;
-extern u16 gMaskCross;
-extern u16 gMaskSquare;
-extern u16 gMaskStart;
 extern s32 gFont[];
 extern u8 gLogoMesh[];
-extern Point3 gZeroVec;
+extern SVECTOR gZeroVec;
 
 extern void logoInitTask(void);
 extern void initTitleTextures(void);

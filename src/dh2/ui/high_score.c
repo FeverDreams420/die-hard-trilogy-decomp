@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pad_masks.h"
 #include "packed_prim.h"
 #include "psyq/libgpu.h"
 #include "psyq/libgte.h"
@@ -244,7 +245,7 @@ void drawHeldLetter(pos, arg1, arg2, arg3, arg4)
             grad[k][2] = lerp12(gLetterOrangeA[2], gLetterOrangeB[2], k * 0x249);
         }
     } while (k-- != 0);
-    z = RotTransPers((SVECTOR *)&gZeroVec, (s32 *)&gTempPos, &gGteP, &gGteFlag);
+    z = RotTransPers(&gZeroVec, (s32 *)&gTempPos, &gGteP, &gGteFlag);
     gOtz = z;
     if (z < (s16)arg3) {
         gOtz = z - 0x60;
@@ -292,7 +293,7 @@ u8 gLetterOrangeB[4] = {255, 255, 255, 0};
 
 u8 gLetterBlueA[4] = {0, 120, 255, 0};
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/ui/high_score", gLetterBlueB);
+u8 gLetterBlueB[4] = {255, 255, 255, 0};
 
 void getFloorColor(u8 *col, s16 x, s16 y) {
     s32 dx = (x - gSpotX) / 6;
@@ -607,6 +608,7 @@ void nameEntryTask(void) {
     s16 n;
     s16 delta;
     s16 step;
+    s16 unused;
     struct Task **tp;
 
     d = (NameEntryDraw *)gCurTask->vals;
@@ -686,7 +688,7 @@ void nameEntryTask(void) {
     rot.vx = 0;
     rot.vz = 0;
     gFrameStep = 2;
-    if (gMaskLeft[0] & ((volatile s32 *)&gPadHeld)[gMenuPad]) {
+    if (gPadMasks.left & ((volatile s32 *)&gPadHeld)[gMenuPad]) {
         if (d->turnSpeed < 6) {
             d->turnSpeed = 6;
         } else {
@@ -697,7 +699,7 @@ void nameEntryTask(void) {
         d->playerAngle += d->turnSpeed;
         d->playerTurn = stepAngleTowards(d->playerTurn, 0xD90, 0x80);
         changeAnim(&d->playerAnim.anim, 0xE, 0, 0x52, 8);
-    } else if (gMaskRight & ((volatile s32 *)&gPadHeld)[gMenuPad]) {
+    } else if (gPadMasks.right & ((volatile s32 *)&gPadHeld)[gMenuPad]) {
         if (d->turnSpeed > -6) {
             d->turnSpeed = -6;
         } else {
@@ -716,9 +718,9 @@ void nameEntryTask(void) {
         advanceAnim(&d->playerAnim.anim);
     }
     d->camHeight = stepTowards(d->camHeight, d->camHeightTarget + (s16)(abs(d->turnSpeed) * 50), 0x40);
-    if (gMaskUp & ((volatile s32 *)&gPadHeld)[gMenuPad]) {
+    if (gPadMasks.up & ((volatile s32 *)&gPadHeld)[gMenuPad]) {
         d->camHeightTarget = stepTowards(d->camHeightTarget, 0x2000, 0x40);
-    } else if (gMaskDown & ((volatile s32 *)&gPadHeld)[gMenuPad]) {
+    } else if (gPadMasks.down & ((volatile s32 *)&gPadHeld)[gMenuPad]) {
         d->camHeightTarget = stepTowards(d->camHeightTarget, 0x80, 0x40);
     }
     delta = (s32)(((u16)d->camAngle - (u16)d->playerAngle - d->length * 50) << 20) >> 20;
@@ -779,7 +781,7 @@ void nameEntryTask(void) {
             }
         }
     } while (i--);
-    if ((gMaskCross & gPadPressed[gMenuPad]) && d->state == 0 && sel != -1 && d->length != 8) {
+    if ((gPadMasks.cross & gPadPressed[gMenuPad]) && d->state == 0 && sel != -1 && d->length != 8) {
         rot.vy = -sel * 157;
         transformPoint(&rot, &pos, &gStageCenter, &v);
         gLastDeathSound = (gLastDeathSound + (s16)randRange(2) + 1) % 7;
@@ -794,7 +796,7 @@ void nameEntryTask(void) {
         createFallingLetter(sel, 0);
         d->length++;
     }
-    if ((gMaskCircle & gPadPressed[gMenuPad]) || (gMaskTriangle & gPadPressed[gMenuPad]) || (gMaskSquare & gPadPressed[gMenuPad])) {
+    if ((gPadMasks.circle & gPadPressed[gMenuPad]) || (gPadMasks.triangle & gPadPressed[gMenuPad]) || (gPadMasks.square & gPadPressed[gMenuPad])) {
         if (d->length != 0) {
             playSpeech(gLevelEndSpeech[gLoadedLevel]);
             n = --d->length;

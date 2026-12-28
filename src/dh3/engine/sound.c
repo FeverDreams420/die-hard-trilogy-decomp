@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pad_masks.h"
 #include "psyq/libgte.h"
 #include "psyq/libspu.h"
 #include "psyq/stdio.h"
@@ -95,7 +96,7 @@ void sirenVoice(s16 n) {
         stopVoice(n);
         return;
     }
-    if ((gMaskR1[2] & gPadMapped[0]) || (gMaskR1[0] & gPadMapped[0])) {
+    if ((gPadMasks.l1 & gPadMapped[0]) || (gPadMasks.r1 & gPadMapped[0])) {
         p->volume = stepTowards(p->volume, p->fade.d.vol, 0xFD0);
         p->pitch = p->pitchParam;
     } else if (p->pitchParam == 0x800) {
@@ -1078,4 +1079,10 @@ s16 gGearTimes[][4] = {
     {60, 60, 60, 60},
 };
 
-INCLUDE_DATA("asm/dh3/nonmatchings/engine/sound", gEngineRevSpeeds);
+s16 gEngineRevSpeeds[][4] = {
+    {7, 5, 3, 2},
+    {7, 5, 3, 2},
+    {14, 7, 5, 3},
+    {7, 5, 3, 2},
+};
+

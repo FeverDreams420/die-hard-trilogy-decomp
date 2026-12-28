@@ -190,16 +190,16 @@ Each file has its own `c`, `.rodata`, `.data` and `.sdata` subsegments in `confi
 | `src/dh2/gfx/draw.c` | 0x80027F18 | none | none | none |
 | `src/dh2/gfx/mesh.c` | 0x80031B9C | none | none | none |
 | `src/dh2/effect/effect.c` | 0x80032F1C | none | none | none |
-| `src/dh2/gfx/anim.c` | 0x800341A4 | 0x80088100 | none | 0x800B6438 |
+| `src/dh2/gfx/anim.c` | 0x800341A4 | 0x80088100 | 0x80093EC0 | 0x800B6444 |
 | `src/dh2/level/level_setup.c` | 0x8003BE74 | 0x80088154 | none | 0x800B645C |
 | `src/dh2/engine/volume.c` | 0x8003D750 | none | none | none |
 | `src/dh2/engine/cd_audio.c` | 0x8003D858 | none | none | none |
-| `src/dh2/game_3DE84.c` | 0x8003DE84 | 0x8008817C | none | 0x800B6464 |
+| `src/dh2/game_3DE84.c` | 0x8003DE84 | 0x8008817C | 0x80094BB0 | 0x800B6464 |
 | `src/dh2/gfx/backdrop.c` | 0x800466B4 | none | 0x80096F48 | none |
 | `src/dh2/game_46C30.c` | 0x80046C30 | 0x80088408 | 0x80096F78 | 0x800B6574 |
 | `src/dh2/effect/particle.c` | 0x8005D24C | none | none | none |
 | `src/dh2/gfx/flat_poly.c` | 0x8005D510 | none | none | 0x800B6670 |
-| `src/dh2/game_5E250.c` | 0x8005E250 | 0x800888F4 | 0x800971B0 | 0x800B668C |
+| `src/dh2/game_5E250.c` | 0x8005E250 | 0x80088824 | 0x800971B0 | 0x800B6674 |
 | `src/dh2/ui/results.c` | 0x80062400 | 0x800889A0 | 0x800973AC | 0x800B66B4 |
 | `src/dh2/engine/sound.c` | 0x800652DC | 0x800889B8 | 0x800973EC | none |
 | `src/dh2/ui/high_score.c` | 0x80067200 | none | 0x8009748C | 0x800B6718 |
@@ -212,6 +212,7 @@ Each file has its own `c`, `.rodata`, `.data` and `.sdata` subsegments in `confi
 | `src/dh2/level/level_end.c` | 0x80071E20 | none | none | 0x800B678C |
 | `src/dh2/engine/system.c` | 0x8007270C | 0x80088A2C | 0x800982E4 | 0x800B679C |
 | `src/dh2/ui/text.c` | 0x8007583C | 0x80088AB8 | 0x8009B444 | 0x800B67A4 |
+| `src/dh2/ui/font.c` (*provisional*) | none | none | 0x8009B464 | 0x800B67D0 |
 | `src/dh2/movie.c` | 0x80077D1C | none | 0x800A1DEC | 0x800B67E8 |
 | `src/dh2/engine/exe_load.c` | 0x80078988 | 0x80088AC8 | 0x800A1F0C | 0x800B67F0 |
 | `src/dh3/dh3.c` | 0x8001E470 | 0x80086BD4 | 0x80087A40 | 0x800B54E4 |
@@ -222,11 +223,11 @@ Each file has its own `c`, `.rodata`, `.data` and `.sdata` subsegments in `confi
 | `src/dh3/gfx/matrix.c` | 0x8002C658 | none | none | none |
 | `src/dh3/gfx/draw.c` | 0x8002D358 | none | none | 0x800B5794 |
 | `src/dh3/gfx/mesh.c` | 0x8003A130 | 0x80086C78 | none | none |
-| `src/dh3/game_3B178.c` | 0x8003B178 | 0x80086CAC | none | 0x800B57C8 |
-| `src/dh3/gfx/anim.c` | 0x80047CAC | 0x80086D00 | none | 0x800B586C |
+| `src/dh3/game_3B178.c` | 0x8003B178 | 0x80086CAC | 0x800923C4 | 0x800B57C8 |
+| `src/dh3/gfx/anim.c` | 0x80047CAC | 0x80086D00 | 0x800929B0 | 0x800B586C |
 | `src/dh3/game_4C828.c` | 0x8004C828 | 0x80086D58 | none | none |
 | `src/dh3/level/level_setup.c` | 0x8004ED7C | 0x80086D8C | none | 0x800B5880 |
-| `src/dh3/ui/menu.c` | 0x80051410 | 0x80086DD8 | none | 0x800B5898 |
+| `src/dh3/ui/menu.c` | 0x80051410 | 0x80086DB4 | 0x80093174 | 0x800B5898 |
 | `src/dh3/engine/volume.c` | 0x80053AB0 | none | none | none |
 | `src/dh3/game_53BB8.c` | 0x80053BB8 | 0x80086ECC | 0x8009386C | 0x800B58C0 |
 | `src/dh3/engine/cd_audio.c` | 0x8005CD78 | none | none | none |
@@ -238,7 +239,7 @@ Each file has its own `c`, `.rodata`, `.data` and `.sdata` subsegments in `confi
 | `src/dh3/engine/sound.c` | 0x80066B1C | 0x80086F1C | 0x80093970 | 0x800B59A4 |
 | `src/dh3/game_6995C.c` | 0x8006995C | none | none | 0x800B59D8 |
 | `src/dh3/effect/sprite.c` | 0x8006AB3C | none | none | none |
-| `src/dh3/game_6B424.c` | 0x8006B424 | none | none | 0x800B59E4 |
+| `src/dh3/game_6B424.c` | 0x8006B424 | none | 0x800939B0 | 0x800B59E4 |
 | `src/dh3/effect/particle.c` | 0x8006D908 | none | none | none |
 | `src/dh3/gfx/backdrop.c` | 0x8006DB6C | none | 0x800939F4 | none |
 | `src/dh3/game_6DE04.c` | 0x8006DE04 | 0x80086F34 | none | none |
@@ -248,15 +249,18 @@ Each file has its own `c`, `.rodata`, `.data` and `.sdata` subsegments in `confi
 | `src/dh3/level/level_end.c` | 0x80070C34 | none | none | 0x800B5A30 |
 | `src/dh3/engine/system.c` | 0x80071B54 | 0x80086FA0 | 0x80094174 | 0x800B5A40 |
 | `src/dh3/ui/text.c` | 0x80074C84 | 0x8008702C | 0x800972D4 | 0x800B5A48 |
+| `src/dh3/ui/font.c` (*provisional*) | none | none | 0x800972F4 | 0x800B5A74 |
 | `src/dh3/movie.c` | 0x80077164 | none | 0x8009DC7C | 0x800B5A8C |
 | `src/dh3/engine/exe_load.c` | 0x80077DD0 | 0x8008703C | 0x8009DD9C | 0x800B5A94 |
 
 - **Shared strings and tables** are in `strings.c` and `tables.c`, two files with no code. They can't be in `dh2.c` or `dh3.c`: `initPrimBuffers`, `vblankHandler`, DH3's `gameTask` and others there reach `gFogR`, `gFrameStep`, `gLoadingScreen` and `gScreenShake` with a `lui` pair, and defining those in the same file turns them into `$gp` accesses. In DH2 the small data shows two blocks, with `quitTask`'s constant (0x800B637C) between them: strings from 0x800B621C, settings and colours from 0x800B6384. In DH3 the same two follow each other. **Guess:** the cuts in `.data` (0x800935D8 and 0x80093A30 in DH2, 0x80091800 and 0x80091BA8 in DH3) are where the text starts and ends, and the view tables before them belong to `map.c` and `dh3.c`, which use them.
 - **One table, several labels.** splat labels every address the code reads, so a table of structs shows up as several short symbols a few bytes apart, with the same stride in each user. DH2's `gMoveKinds`, `gAnimKinds`, `gSpinKinds`, `gCameraKinds`, `gPathSpeeds`, `gPickupKinds`, `gLooks`, `gOpPages` and `gWeaponKinds` (0x80095620-0x8009715C) and DH3's `gWalkerAnims` (0x80091BC8) were split this way: each row starts with a name that only the path editor prints, or with fields only one function reads.
-- **`gTextOt` and `gTextLeftAlign`** (DH2 0x800B67A4 on) are in `ui/text.c`'s small data, but `drawText` reaches them with a `lui` pair, so another file defined them.
+- **`ui/font.c`** has no code: the button masks (`gPadMasks`), the font, the arcsine table and the logo mesh, then `gZeroVec`, `gTextOt`, `gTextLeftAlign`, `gTextScaleX` and `gTextRot` (DH2 0x800B67D0 on). `drawText` in `ui/text.c` reaches all five with a `lui` pair, so another file defined them, and they follow the last constants that `ui/text.c`'s functions write. Where the cut falls in `.data` is a guess.
+- **Tables placed by who uses them.** Read in address order, the tables that used to be in `tables.c` go through their users in link order. DH2: `gfx/anim.c` from 0x80093EC0 (bones), `game_3DE84.c` from 0x80094BB0 (the path editor's names and tables). DH3: `game_3B178.c` from 0x800923C4, `gfx/anim.c` from 0x800929B0, `ui/menu.c` from 0x80093174. In DH3 two string literals confirm it: `gExitSignTexts` points at one inside `game_3B178.c`'s small data (0x800B5848) and an unused menu at one inside `ui/menu.c`'s (0x800B589C). The exact first item of each block is a guess.
+- **`gViewRowStart`** is one 32 by 32 table (DH2 0x80092AD4, DH3 0x80090DD4); `spawnTrafficRow` starts at row 18.
 - **The end of `.sdata`** in `engine/exe_load.c` is probably not initialised data: from about 0x800B69D8 (DH2) it is all zeros, mostly at 8-byte steps, which looks like the start of `.sbss` filling the EXE up to its 2048-byte sector. It stays in `INCLUDE_SDATA` lines.
 - **Small data** used by several files, and the zero-filled variables at its end, can't be placed by the order alone. The zero-filled ones that a file reaches through `$gp` are `static` in that file (`gCdPos` in DH2's `engine/cd_audio.c`), and their bytes come from the last file with small data.
-- **The map file's small data** ends before `D_800B621C`, the first item whose users all lie after 0x8002318C. A short string written by 0x80023920 (`D_800B637C`) is in `dh2.c`'s small data, which agrees.
+- **The map file's small data** ends before `gQuitRect` (0x800B621C), the first item whose users all lie after 0x8002318C. A short string written by 0x80023920 (`D_800B637C`) is in `dh2.c`'s small data, which agrees.
 - **DH2 and DH3 declarations**: a file with functions that other files call has a header in `include/<exe>/`, in the same folder as in `src/<exe>/`. Variables that several files use are in `game.h`, with what `dh2.c` or `dh3.c` shares, and shared types are in `game_types.h`. A function that a file calls before declaring it was called without a prototype in the original, so it stays declared in that file.
 - **DH1 declarations**: each file has a header in `include/dh1/`, in the same folder as in `src/dh1/`, with the functions it defines and the variables it owns that other files use. What only one file uses is declared in that file. PsyQ functions are in `include/psyq/`, by library. The owner of an initialised variable comes from the section layout above; for the uninitialised ones (from 0x800A2E84) nothing in the binary shows it, so it is *provisional*: the file that writes the variable most. A name stays declared in its `.c` files when they declare it differently or call it without a prototype.
 - **Types** used by more than one file go in `include/` (`include/task.h` for `struct Task`, shared by DH2 and DH3). Declarations only one file needs stay in it.

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pad_masks.h"
 #include "dh2/game_types.h"
 #include "dh2/game.h"
 #include "dh2/ui/text.h"
@@ -53,25 +54,25 @@ s32 readCheatKeys(void) {
         return 0;
     }
     if (pad & 0xF0) {
-        if (pad & gMaskTriangle) {
+        if (pad & gPadMasks.triangle) {
             addCheatKey('A');
-        } else if (pad & gMaskSquare) {
+        } else if (pad & gPadMasks.square) {
             addCheatKey('E');
-        } else if (pad & gMaskCircle) {
+        } else if (pad & gPadMasks.circle) {
             addCheatKey('O');
-        } else if (pad & gMaskCross) {
+        } else if (pad & gPadMasks.cross) {
             addCheatKey('X');
         }
         hit = -1;
     }
     if (pad & 0xF000) {
-        if (pad & gMaskUp) {
+        if (pad & gPadMasks.up) {
             addCheatKey('U');
-        } else if (pad & gMaskDown) {
+        } else if (pad & gPadMasks.down) {
             addCheatKey('D');
-        } else if (pad & gMaskLeft[0]) {
+        } else if (pad & gPadMasks.left) {
             addCheatKey('L');
-        } else if (pad & gMaskRight) {
+        } else if (pad & gPadMasks.right) {
             addCheatKey('R');
         }
         hit = -1;

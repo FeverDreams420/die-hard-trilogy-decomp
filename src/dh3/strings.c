@@ -1,4 +1,5 @@
 #include "common.h"
+#include "psyq/libgpu.h"
 
 char gTextOverwriteOldGame[] = "OVERWRITE OLD GAME";
 
@@ -120,7 +121,9 @@ char gTextBombCar[] = "BOMB CAR";
 
 char gTextSimonGruber[] = "SIMON GRUBER";
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/strings", gClutRowRect);
+RECT gClutRowRect = {0, 0, 16, 1};
+
+char gTextMappers[] = "MAPPERS";
 
 char gTextN[2] = "N";
 

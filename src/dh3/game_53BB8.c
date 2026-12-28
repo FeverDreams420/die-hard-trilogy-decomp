@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pad_masks.h"
 #include "psyq/libgpu.h"
 #include "psyq/libgte.h"
 #include "task.h"
@@ -37,7 +38,6 @@ typedef struct {
 
 extern s16 gPadTypes;
 extern s16 gBrakePedal;
-extern u16 gMaskDown;
 void createTallFlameTrail(struct Task *parent, s32 arg1);
 
 void applyTyreGrip(p)
@@ -45,7 +45,7 @@ Car *p;
 {
     CarStatsGrip *c = (CarStatsGrip *)&gCarStats[p->type];
     s32 max = c->maxSpeed;
-    s16 brake = (u16)p->padHeld & gMaskSquare;
+    s16 brake = (u16)p->padHeld & gPadMasks.square;
     s16 mode;
     s16 slow;
     s16 accel;
@@ -57,7 +57,7 @@ Car *p;
     mode = p == (Car *)gPlayerCar && gGameMode != 5 ? (s32)*(u16 *)&gPadTypes : 1;
     slow = lerp12(c->brake, c->brake >> 1, 0);
     accel = lerp12(c->accel, c->accel >> 1, 0);
-    if (((u16)p->padHeld & gMaskDown) && p->speed > 0) {
+    if (((u16)p->padHeld & gPadMasks.down) && p->speed > 0) {
         brake = -1;
     }
     gTempPos.vx = 0;
@@ -70,7 +70,7 @@ Car *p;
     if (p->turbo != 0) {
         grip = grip * 125 >> 6;
     }
-    if (mode == 1 && !(gMaskCross & gPadMapped[0])) {
+    if (mode == 1 && !(gPadMasks.cross & gPadMapped[0])) {
         grip = grip * 375 >> 9;
     }
     if (gGameMode == 5) {
@@ -144,8 +144,6 @@ typedef struct {
 } CarStatsSteer;
 
 extern s16 gAimPos;
-extern u16 gMaskLeft;
-extern u16 gMaskRight;
 
 extern s16 gPadTypes;
 
@@ -162,7 +160,7 @@ Car *p;
 
     c = (CarStatsSteer *)&gCarStats[p->type];
     mode = (p == (Car *)gPlayerCar && gGameMode != 5) ? (s32)*(u16 *)&gPadTypes : 1;
-    if ((u16)p->padHeld & gMaskCross) {
+    if ((u16)p->padHeld & gPadMasks.cross) {
         a = c->steerStep;
     } else {
         a = c->steerStep * 2;
@@ -210,7 +208,7 @@ Car *p;
             p->steer = a * c->steerMax >> 11;
         }
     } else if (mode == 1) {
-        if ((u16)p->padHeld & gMaskLeft) {
+        if ((u16)p->padHeld & gPadMasks.left) {
             if (absInt(p->speed) < c->minTurnSpeed) {
                 p->speed = stepTowards(p->speed, c->minTurnSpeed, c->reverseAccel);
             } else if (p->speed > 0) {
@@ -218,7 +216,7 @@ Car *p;
             } else {
                 p->steer = stepTowards(p->steer, turn, a);
             }
-        } else if ((u16)p->padHeld & gMaskRight) {
+        } else if ((u16)p->padHeld & gPadMasks.right) {
             if (absInt(p->speed) < c->minTurnSpeed) {
                 p->speed = stepTowards(p->speed, c->minTurnSpeed, c->reverseAccel);
             } else if (p->speed > 0) {
@@ -247,9 +245,6 @@ typedef struct {
 } CarStatsSpeed;
 
 extern s16 gPedals[];
-extern u16 gMaskDown;
-extern u16 gMaskLeft;
-extern u16 gMaskRight;
 
 extern s16 gPadTypes;
 
@@ -258,7 +253,7 @@ Car *p;
 {
     CarStatsSpeed *c = (CarStatsSpeed *)&gCarStats[p->type];
     s32 max = c->maxSpeed;
-    s16 brake = (u16)p->padHeld & gMaskSquare;
+    s16 brake = (u16)p->padHeld & gPadMasks.square;
     s16 mode;
     s32 top;
 
@@ -281,7 +276,7 @@ Car *p;
         gPedals[0] = gPedals[0] * 255 / 100;
         gPedals[2] = gPedals[2] * 255 / 100;
         p->speed = stepTowards(p->speed, 0, (s16)(gPedals[2] * c->brake >> 8));
-        if (gMaskDown & gPadMapped[0]) {
+        if (gPadMasks.down & gPadMapped[0]) {
             if (p->wallHitTimer != 0 && p->speed > 0) {
                 p->speed = 0;
             }
@@ -291,24 +286,24 @@ Car *p;
             p->speed = stepTowards(p->speed, (s16)(gPedals[0] * top >> 12), c->limit[p->gear]);
         }
     } else if (mode == 1) {
-        if (((u16)p->padHeld & gMaskDown) && p->speed > 0) {
+        if (((u16)p->padHeld & gPadMasks.down) && p->speed > 0) {
             brake = -1;
         }
-        if ((u16)p->padHeld & gMaskCross) {
+        if ((u16)p->padHeld & gPadMasks.cross) {
             p->speed = stepTowards(p->speed, max, c->limit[p->gear]);
         } else if (brake != 0) {
             if (p->wallHitTimer != 0 && p->speed > 0) {
                 p->speed = 0;
             }
             p->speed = stepTowards(p->speed, 0, c->brake);
-        } else if ((u16)p->padHeld & gMaskUp[0]) {
+        } else if ((u16)p->padHeld & gPadMasks.up) {
             p->speed = stepTowards(p->speed, c->minTurnSpeed, c->reverseAccel);
-        } else if ((u16)p->padHeld & gMaskDown) {
+        } else if ((u16)p->padHeld & gPadMasks.down) {
             if (p->wallHitTimer != 0 && p->speed > 0) {
                 p->speed = 0;
             }
             p->speed = stepTowards(p->speed, -c->maxReverse, c->reverseAccel);
-        } else if (!((u16)p->padHeld & gMaskLeft) && !((u16)p->padHeld & gMaskRight)) {
+        } else if (!((u16)p->padHeld & gPadMasks.left) && !((u16)p->padHeld & gPadMasks.right)) {
             p->speed = stepTowards(p->speed, 0, c->coastDrag * 4);
         }
     }
@@ -1144,7 +1139,7 @@ typedef struct {
 } ViewCell;
 
 extern ViewCell gViewCells[];
-extern s16 gViewRowStart2[];
+extern s16 gViewRowStart[][32];
 
 void spawnTrafficRow(forward, a, b)
 s16 forward;
@@ -1165,7 +1160,7 @@ s16 b;
         hi += 0x1000;
     }
     if (forward) {
-        tbl = gViewRowStart2;
+        tbl = gViewRowStart[18];
         k = tbl[lo / 128];
         while (gViewCells[k].angle < lo) {
             k++;
@@ -1176,7 +1171,7 @@ s16 b;
             spawnTrafficAt(x, z, a, b, 0);
         }
     } else {
-        tbl = gViewRowStart2;
+        tbl = gViewRowStart[18];
         k = tbl[lo / 128];
         while (gViewCells[k].angle < hi) {
             k++;
@@ -1554,7 +1549,7 @@ void trafficTask(void) {
 
 SVECTOR gTrafficAheadFar = {0, 0, 2048};
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/game_53BB8", gTrafficAheadNear);
+SVECTOR gTrafficAheadNear = {0, 0, 1024};
 
 int abs(int);
 void trafficTask(void);
@@ -2927,7 +2922,7 @@ void driveRival(void) {
     p->pathPos = stepTowards(p->pathPos, n, 0x80);
 }
 
-extern RivalSpeeds gRivalSpeeds;
+extern s16 gRivalSpeeds[];
 extern DrawStep gDrawStepsChase[];
 extern u8 gDebrisVel[];
 
@@ -2966,8 +2961,8 @@ void rivalCarTask(void) {
         if (d > 0x1000) {
             d = 0x1000;
         }
-        gRivalSpeeds.unk0 = lerp12(625, 128, d);
-        gRivalSpeeds.unk2 = lerp12(625, 128, d);
+        gRivalSpeeds[0] = lerp12(625, 128, d);
+        gRivalSpeeds[1] = lerp12(625, 128, d);
     }
     gNextDrawSteps = gDrawStepsChase;
     p->pos.vy = (s16)getGroundHeight(&p->pos);
@@ -3472,7 +3467,7 @@ s16 gSpawnEnabled[] = {
     0, 0, 0, 0,
 };
 
-INCLUDE_DATA("asm/dh3/nonmatchings/game_53BB8", gSpawnOffsetsX);
+s16 gSpawnOffsetsX[] = {0, 0, 1, 1};
 
 s16 gSpawnOffsetsZ[] = {
     0, 1, 1, 0, -100, -1, 0, 0, 144, 0, 0, 0, -106, -1, 0, 0,

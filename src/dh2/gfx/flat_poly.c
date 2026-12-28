@@ -12,12 +12,6 @@ s16 gMaxVertexDist = 0;
 
 s16 gMinVertexDist = 0x1000;
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/gfx/flat_poly", D_800B6674);
-
-INCLUDE_SDATA("asm/dh2/nonmatchings/gfx/flat_poly", D_800B667C);
-
-INCLUDE_SDATA("asm/dh2/nonmatchings/gfx/flat_poly", D_800B6684);
-
 void setVertexBand(SVECTOR *v, s16 a, s16 b) {
     s16 n;
 
@@ -77,12 +71,6 @@ void shadeFlatMesh(FlatModel *m) {
 }
 
 typedef struct {
-    s16 dispBuffer;
-    s16 drawEnv;
-    s16 pad4[6];
-} DrawStep;
-
-typedef struct {
     s16 w;
     s16 h;
     u8 pad4[0x6C];
@@ -130,11 +118,11 @@ void drawFlatMeshGradient(prim, x, y, pos, scale, c0, c1, otz)
             gGradient[i].g = lerp12(c0[1], c1[1], t);
             gGradient[i].b = lerp12(c0[2], c1[2], t);
         } while (i--);
-        if (((DrawStep *)gDrawSteps)[k].dispBuffer == -1) {
+        if (gDrawSteps[k].dispBuffer == -1) {
             k = 0;
         }
-        w = gDrawEnvSizes[((DrawStep *)gDrawSteps)[k].drawEnv].w;
-        h = gDrawEnvSizes[((DrawStep *)gDrawSteps)[k].drawEnv].h;
+        w = gDrawEnvSizes[gDrawSteps[k].drawEnv].w;
+        h = gDrawEnvSizes[gDrawSteps[k].drawEnv].h;
         sv.vx = sv.vy = sv.vz = scale;
         gTempVec.vx = x - (w >> 1);
         gTempVec.vy = y - (h >> 1);

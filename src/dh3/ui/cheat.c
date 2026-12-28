@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pad_masks.h"
+#include "psyq/libgpu.h"
 #include "psyq/libgte.h"
 #include "task.h"
 #include "dh3/game_3B178.h"
@@ -14,7 +16,11 @@ s16 randRange(s32);
 
 u8 gCheatKeyPos = 0;
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/ui/cheat", D_800B5A10);
+/* never read */
+RECT gUnusedFullTexWindow = {0, 0, 255, 255};
+
+/* never read */
+RECT gUnusedTexWindow = {32, 0, 31, 31};
 
 void cheatSecretLevel(void) {
     gOptions->secretLevel = gOptions->secretLevel == 0;
@@ -127,36 +133,35 @@ typedef struct {
 } CheatCode;
 
 extern CheatCode gCheatCodes[];
-extern u16 gMaskDown;
 
 s32 readCheatKeys(void) {
     s16 pad = gPadPressed[0];
     s16 hit = 0;
     s16 i, j, k;
 
-    if (!(gMaskR2 & *(volatile u32 *)gPadHeld)) {
+    if (!(gPadMasks.r2 & *(volatile u32 *)gPadHeld)) {
         return 0;
     }
     if (pad & 0xF0) {
-        if (pad & gMaskTriangle) {
+        if (pad & gPadMasks.triangle) {
             addCheatKey('A');
-        } else if (pad & gMaskSquare) {
+        } else if (pad & gPadMasks.square) {
             addCheatKey('E');
-        } else if (pad & gMaskCircle) {
+        } else if (pad & gPadMasks.circle) {
             addCheatKey('O');
-        } else if (pad & gMaskCross) {
+        } else if (pad & gPadMasks.cross) {
             addCheatKey('X');
         }
         hit = -1;
     }
     if (pad & 0xF000) {
-        if (pad & gMaskUp[0]) {
+        if (pad & gPadMasks.up) {
             addCheatKey('U');
-        } else if (pad & gMaskDown) {
+        } else if (pad & gPadMasks.down) {
             addCheatKey('D');
-        } else if (pad & gMaskLeft) {
+        } else if (pad & gPadMasks.left) {
             addCheatKey('L');
-        } else if (pad & gMaskRight) {
+        } else if (pad & gPadMasks.right) {
             addCheatKey('R');
         }
         hit = -1;

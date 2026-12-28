@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pad_masks.h"
 #include "psyq/libgpu.h"
 #include "psyq/libspu.h"
 #include "dh3/game_types.h"
@@ -179,7 +180,7 @@ void loseMovieTask(void) {
     tickDispDelay();
     drawText(0xA0, 0x78, getText(gTextGameOver), 0x800, 0x400, gColorRed, gColorDarkRed);
     updatePedals();
-    if ((gMaskStart & ((volatile s32 *)gPadPressedMapped)[0]) || (gMaskCross & ((volatile s32 *)gPadPressedMapped)[0])) {
+    if ((gPadMasks.start & ((volatile s32 *)gPadPressedMapped)[0]) || (gPadMasks.cross & ((volatile s32 *)gPadPressedMapped)[0])) {
         gMovieFramesLeft = 1;
     }
     if (gMoviePlaying == 0) {

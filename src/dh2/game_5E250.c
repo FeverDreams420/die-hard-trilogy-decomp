@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pad_masks.h"
 #include "psyq/libapi.h"
 #include "psyq/libgpu.h"
 #include "psyq/libgte.h"
@@ -21,6 +22,55 @@
 #include "dh2/gfx/transform.h"
 #include "dh2/ui/results.h"
 #include "dh2/ui/text.h"
+
+typedef struct {
+    char name[8];
+    s32 chan;
+} McPort;
+
+u8 gCardClut[32] = {
+#include "dh2/assets/gCardClut.inc"
+};
+
+u8 gCardIcon2[128] = {
+#include "dh2/assets/gCardIcon2.inc"
+};
+
+u8 gCardIcon3[128] = {
+#include "dh2/assets/gCardIcon3.inc"
+};
+
+u8 gCardIcon1[128] = {
+#include "dh2/assets/gCardIcon1.inc"
+};
+
+McPort gCardPorts[2] = {
+    {"bu00", 0},
+    {"bu10", 16},
+};
+
+char *gCardErrorTexts[] = {
+    "NoError",
+    "NoCardPresent",
+    "NotCreate",
+    "NotOpen",
+    "FileExists",
+    "FileNotExists",
+    "NotReadHeader",
+    "NotReadData",
+    "NotReadDataHeader",
+    "NotWriteHeader",
+    "NotWriteData",
+    "NotWriteDataHeader",
+    "ChecksumError",
+};
+
+char *gCardStatusTexts[] = {
+    "Card ready",
+    "Card fail",
+    "No card",
+    "New card",
+};
 
 extern TaskData *createTask(void (*fn)(), s16 flags, s16 size);
 void removeCardFile(char *name, s16 n);
@@ -408,11 +458,6 @@ extern char *gCardErrorTexts[];
 char *getCardErrorText(s32 i) {
     return gCardErrorTexts[i];
 }
-
-typedef struct {
-    char name[8];
-    s32 chan;
-} McPort;
 
 struct DIRENTRY {
     char name[20];
@@ -1111,7 +1156,7 @@ void createSmokeShot(SVECTOR *pos, SVECTOR *rot, s32 a, s32 b, s16 c) {
     p->owner = a;
     p->target = b;
     p->hitDist = c;
-    transformPointZYX(rot, &v, (SVECTOR *)&gZeroVec, &dir);
+    transformPointZYX(rot, &v, &gZeroVec, &dir);
     i = 19;
     do {
         (p->pts + i)->vx = pos->vx;
@@ -1132,7 +1177,7 @@ void createSmokeShot(SVECTOR *pos, SVECTOR *rot, s32 a, s32 b, s16 c) {
     } while (i--);
 }
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/game_5E250", gSmokeShotOffset);
+SVECTOR gSmokeShotOffset = {0, 0, 400};
 
 typedef struct {
     SVECTOR pos;
@@ -1279,7 +1324,7 @@ void createExplosiveShot(SVECTOR *pos, SVECTOR *rot, struct Task *owner, s32 a3,
     } else {
         d->hitDist = a4;
     }
-    transformPointZYX(rot, &v, (SVECTOR *)&gZeroVec, &d->rot);
+    transformPointZYX(rot, &v, &gZeroVec, &d->rot);
     d->pts[0].vx = pos->vx;
     d->pts[0].vy = pos->vy;
     d->pts[0].vz = pos->vz;
@@ -1469,7 +1514,7 @@ void createShotgunBlast(Point3 *pos) {
         p = (ShotgunBlast *)t->vals;
         p->life = 0x30;
         lookAtAngles(pos, (Point3 *)&gCameraPos, (Point3 *)&out);
-        transformPointZYX(&out, &v, (SVECTOR *)&gZeroVec, &p->vel);
+        transformPointZYX(&out, &v, &gZeroVec, &p->vel);
         p->posX = gCameraPos.vx;
         p->posY = gCameraPos.vy;
         p->posZ = gCameraPos.vz;
@@ -1478,55 +1523,30 @@ void createShotgunBlast(Point3 *pos) {
 }
 
 s32 isFirePressed(void) {
-    if (gPadTypes == 1 && (gMaskLeft[11] & gPadPressedMapped[0])) {
+    if (gPadTypes == 1 && (gPadMasks.start & gPadPressedMapped[0])) {
         return -1;
     }
     if (gPadTypes == 4) {
-        if (gMaskLeft[15] & gPadPressedMapped[0]) {
+        if (gPadMasks.gunTrigger & gPadPressedMapped[0]) {
             return -1;
         }
-        if (gMaskLeft[17] & gPadPressedMapped[0]) {
+        if (gPadMasks.gunStart & gPadPressedMapped[0]) {
             return -1;
         }
-        if (gMaskLeft[11] & gPad2PressedMapped) {
+        if (gPadMasks.start & gPad2PressedMapped) {
             return -1;
         }
     }
     if (gPadTypes == 2) {
-        if (gMaskLeft[12] & gPadPressedMapped[0]) {
+        if (gPadMasks.mouseLeft & gPadPressedMapped[0]) {
             return -1;
         }
-        if (gMaskLeft[13] & gPadPressedMapped[0]) {
+        if (gPadMasks.mouseRight & gPadPressedMapped[0]) {
             return -1;
         }
-        if (gMaskLeft[11] & gPad2PressedMapped) {
+        if (gPadMasks.start & gPad2PressedMapped) {
             return -1;
         }
     }
     return 0;
 }
-
-u8 gCardClut[32] = {
-#include "dh2/assets/gCardClut.inc"
-};
-
-u8 gCardIcon2[128] = {
-#include "dh2/assets/gCardIcon2.inc"
-};
-
-u8 gCardIcon3[128] = {
-#include "dh2/assets/gCardIcon3.inc"
-};
-
-u8 gCardIcon1[128] = {
-#include "dh2/assets/gCardIcon1.inc"
-};
-
-McPort gCardPorts[2] = {
-    {"bu00", 0},
-    {"bu10", 16},
-};
-
-INCLUDE_DATA("asm/dh2/nonmatchings/game_5E250", gCardErrorTexts);
-
-INCLUDE_DATA("asm/dh2/nonmatchings/game_5E250", gCardStatusTexts);

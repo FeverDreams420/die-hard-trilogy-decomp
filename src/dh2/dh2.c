@@ -153,12 +153,12 @@ void startQuit(void) {
     quitTask();
 }
 
-extern SVECTOR D_800B621C;
+extern RECT gQuitRect;
 
 extern void stopMovie(void);
 
 void quitTask(void) {
-    SVECTOR unused = D_800B621C;
+    RECT unused = gQuitRect;
 
     gCurTask->args[0]++;
     setScreenWidth(0x140);

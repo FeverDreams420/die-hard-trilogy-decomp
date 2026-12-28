@@ -47,7 +47,7 @@ SVECTOR gViewScale[] = {
     {2048, 2048, 6500},
 };
 
-INCLUDE_DATA("asm/dh3/nonmatchings/tables", gRivalSpeeds);
+s16 gRivalSpeeds[] = {1024, 1024, 1024};
 
 u8 gWalkableCells[] = {
     0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0,
@@ -286,546 +286,26 @@ s16 gLevelHasBombTimer[] = {
     0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 1, 0,
 };
 
-s16 gLevelSkyHeights[] = {
-    -450, -650, -450, -450, 0, 0, -450, -650, -450, -650, 0, 0, 0, 0,
-};
+s16 gTrafficLightA = 1;
 
-INCLUDE_DATA("asm/dh3/nonmatchings/tables", gSkyBottomOffset);
+s16 gTrafficLightB = 0;
 
-INCLUDE_DATA("asm/dh3/nonmatchings/tables", gSkyTopOffset);
+/* never read */
+u8 gUnusedColor5698[4] = {128, 128, 128, 0};
 
-SVECTOR gSkyVerts[] = {
-    {-2000, 128, 8000},
-    {2000, 128, 8000},
-};
-
-INCLUDE_DATA("asm/dh3/nonmatchings/tables", gPosedAnims);
-
-SVECTOR gSteamQuad[] = {
-    {-100, 0, 100},
-    {100, 0, 100},
-    {-100, 0, -100},
-    {100, 0, -100},
-};
-
-u8 gPickupColors[][4] = {
-    {255, 0, 255, 0},
-    {0, 0, 255, 0},
-    {255, 196, 128, 0},
-    {128, 128, 255, 0},
-    {255, 64, 32, 0},
-    {255, 196, 128, 0},
-    {255, 80, 32, 0},
-};
-
-extern char gTextEms[];
-extern char gTextExtraLife[];
-extern char gTextLaunch[];
-extern char gTextNitro[];
-extern char gTextPoints[];
-extern char gTextTurbo[];
-
-char *gPickupTexts[] = {
-    gTextTurbo, gTextPoints, gTextLaunch, gTextEms, gTextNitro, gTextLaunch, gTextExtraLife,
-};
-
-INCLUDE_DATA("asm/dh3/nonmatchings/tables", gExitSignTexts);
-
-char gRadarMessage[][2] = {
-    "H",
-    "E",
-    "L",
-    "L",
-    "O",
-    "",
-};
-
-CarStats gCarStats[] = {
-    {
-        {{-150, 0, 216}, {-159, 0, -478}, {151, 0, -477}, {150, 0, 216}, {90, 90, 70, 40}},
-        {384, 1280, 2240},
-        {0, 10, 2, 0, 110, 0, 88, 2, 160, 10},
-        1600,
-        {32, 0, 32, 0, 2, 0, 60, 0, 4},
-        128,
-        {0, 0, 0, 2},
-        0,
-        {208, 161, 2, 128, 97, 2},
-        200,
-        {140, 0, 0, 0, 44, 1, 0, 0, 200},
-    },
-    {
-        {{-150, 0, 216}, {-159, 0, -478}, {151, 0, -477}, {150, 0, 216}, {160, 90, 60, 40}},
-        {320, 640, 1088},
-        {160, 10, 2, 0, 80, 0, 0, 2, 192, 9},
-        1280,
-        {32, 0, 32, 0, 2, 0, 64, 0, 2},
-        128,
-        {0, 0, 0, 2},
-        0,
-        {208, 161, 2, 128, 97, 2},
-        200,
-        {140, 0, 0, 0, 44, 1, 0, 0, 200},
-    },
-    {
-        {{-150, 0, 216}, {-159, 0, -478}, {151, 0, -477}, {150, 0, 216}, {160, 50, 30, 20}},
-        {512, 960, 1600},
-        {128, 7, 2, 0, 55, 0, 0, 2, 0, 8},
-        1536,
-        {32, 0, 32, 0, 3, 0, 60, 0, 2},
-        128,
-        {0, 0, 0, 2},
-        0,
-        {208, 161, 2, 128, 97, 2},
-        200,
-        {140, 0, 0, 0, 44, 1, 0, 0, 200},
-    },
-    {
-        {{-150, 0, 216}, {-159, 0, -478}, {151, 0, -477}, {150, 0, 216}, {140, 40, 25, 15}},
-        {320, 640, 960},
-        {0, 5, 2, 0, 55, 0, 0, 2, 0, 8},
-        1024,
-        {32, 0, 32, 0, 2, 0, 48, 0, 3},
-        128,
-        {0, 0, 0, 2},
-        0,
-        {208, 161, 2, 128, 97, 2},
-        400,
-        {140, 0, 0, 0, 44, 1, 0, 0, 200},
-    },
-    {
-        {{-150, 0, 216}, {-159, 0, -478}, {151, 0, -477}, {150, 0, 216}, {140, 45, 25, 12}},
-        {512, 640, 960},
-        {0, 5, 1, 0, 55, 0, 0, 1, 0, 8},
-        1024,
-        {32, 0, 32, 0, 2, 0, 40, 0, 2},
-        128,
-        {0, 0, 0, 2},
-        0,
-        {208, 161, 2, 128, 97, 2},
-        400,
-        {140, 0, 0, 0, 44, 1, 0, 0, 200},
-    },
-    {
-        {{-150, 0, 216}, {-159, 0, -478}, {151, 0, -477}, {150, 0, 216}, {160, 80, 60, 50}},
-        {192, 640, 1440},
-        {128, 7, 2, 0, 80, 0, 200, 0, 0, 10},
-        1024,
-        {32, 0, 32, 0, 1, 0, 48, 0, 3},
-        128,
-        {0, 0, 0, 2},
-        0,
-        {208, 161, 2, 128, 97, 2},
-        200,
-        {140, 0, 0, 0, 44, 1, 0, 0, 200},
-    },
-    {
-        {{-150, 0, 216}, {-159, 0, -478}, {151, 0, -477}, {150, 0, 216}, {20, 20, 20, 20}},
-        {192, 640, 1440},
-        {64, 6, 2, 0, 44, 1, 0, 2, 128, 7},
-        960,
-        {32, 0, 32, 0, 2, 0, 64, 0, 3},
-        128,
-        {0, 0, 0, 2},
-        0,
-        {208, 161, 2, 128, 97, 2},
-        200,
-        {140, 0, 0, 0, 44, 1, 0, 0, 200},
-    },
-    {
-        {{-150, 0, 216}, {-159, 0, -478}, {151, 0, -477}, {150, 0, 216}, {140, 40, 25, 15}},
-        {320, 640, 960},
-        {0, 5, 2, 0, 55, 0, 0, 2, 224, 6},
-        1024,
-        {32, 0, 32, 0, 2, 0, 48, 0, 3},
-        128,
-        {0, 0, 0, 2},
-        0,
-        {208, 161, 2, 128, 97, 2},
-        200,
-        {140, 0, 0, 0, 44, 1, 0, 0, 200},
-    },
-    {
-        {{-150, 0, 216}, {-159, 0, -478}, {151, 0, -477}, {150, 0, 216}, {160, 50, 30, 20}},
-        {512, 960, 1600},
-        {128, 7, 2, 0, 55, 0, 0, 2, 0, 8},
-        1536,
-        {32, 0, 32, 0, 3, 0, 60, 0, 2},
-        128,
-        {0, 0, 0, 2},
-        0,
-        {208, 161, 2, 128, 97, 2},
-        200,
-        {140, 0, 0, 0, 44, 1, 0, 0, 200},
-    },
-    {
-        {{-150, 0, 216}, {-159, 0, -478}, {151, 0, -477}, {150, 0, 216}, {160, 90, 60, 40}},
-        {320, 640, 1088},
-        {160, 10, 2, 0, 80, 0, 0, 2, 192, 9},
-        1024,
-        {32, 0, 32, 0, 2, 0, 64, 0, 2},
-        128,
-        {0, 0, 0, 2},
-        0,
-        {208, 161, 2, 128, 97, 2},
-        200,
-        {140, 0, 0, 0, 44, 1, 0, 0, 200},
-    },
-    {
-        {{-150, 0, 216}, {-159, 0, -478}, {151, 0, -477}, {150, 0, 216}, {160, 50, 30, 20}},
-        {512, 960, 1600},
-        {128, 7, 2, 0, 244, 1, 88, 2, 64, 11},
-        1024,
-        {32, 0, 32, 0, 2, 0, 60, 0, 4},
-        128,
-        {0, 0, 0, 2},
-        0,
-        {208, 161, 2, 128, 97, 2},
-        200,
-        {140, 0, 0, 0, 44, 1, 0, 0, 200},
-    },
-};
-
-Look gLooks[] = {
-    {516, 564, 521, 533, 534, 0},
-    {568, 560, 573, 533, 535, 0},
-    {568, 564, 521, 533, 534, 0},
-    {704, 672, 736, 763, 670, 0},
-    {709, 676, 739, 763, 600, 0},
-    {714, 680, 754, 763, 766, 2},
-    {719, 684, 760, 763, 735, 2},
-    {724, 688, 757, 763, 734, 2},
-    {729, 692, 736, 763, 767, 0},
-    {516, 696, 739, 763, 601, 0},
-    {568, 700, 742, 763, 736, 0},
-    {640, 548, 745, 763, 671, 0},
-    {645, 564, 748, 763, 734, 0},
-    {650, 672, 751, 763, 735, 0},
-    {655, 676, 754, 763, 535, 0},
-    {660, 680, 757, 763, 534, 0},
-    {665, 684, 760, 763, 535, 0},
-    {704, 688, 521, 763, 600, 0},
-    {709, 692, 573, 763, 601, 0},
-};
-
-BoneDef gBones1[] = {
-    {0, 1, 0, 60, 0, 0, 0, 0, 0, 471, 1},
-    {14, 15, 0, 40, 0, -5, 1, 0, 3, 2, 6},
-    {16, 17, 0, 30, 0, -5, 0, 0, 3, 2, 5},
-    {18, 19, 0, 20, 12, 12, 0, 0, 3, 2, 3},
-    {20, 21, 0, 40, 0, -7, 1, 0, 3, 2, 6},
-    {22, 23, 0, 30, 0, -5, 0, 0, 3, 2, 5},
-    {24, 25, 9, 20, 12, 12, 0, 0, 2, 3, 3},
-    {6, 7, 0, 22, 16, 0, 1, 0, 0, 4, 0},
-    {4, 5, 0, 30, 16, 0, 3, 0, 0, 4, 7},
-    {10, 11, 0, 22, 16, 0, 2, 0, 0, 4, 0},
-    {8, 9, 0, 30, 16, 0, 3, 0, 0, 4, 7},
-    {12, 13, 0, 35, 0, -24, 0, 0, 1, 1, 2},
-    {-1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
-};
-
-BoneDef gBones2[] = {
-    {12, 0, 0, 60, 0, 0, 0, 0, 0, 4, 17},
-    {14, 15, 0, 55, 0, -5, 1, 0, 3, 2, 15},
-    {16, 17, 0, 55, 0, -5, 0, 0, 3, 2, 15},
-    {20, 21, 0, 55, 0, -5, 1, 0, 3, 2, 15},
-    {22, 23, 0, 55, 0, -5, 0, 0, 3, 2, 15},
-    {18, 19, 0, 30, 12, 12, 0, 0, 3, 2, 15},
-    {24, 25, 9, 30, 12, 12, 0, 0, 2, 3, 15},
-    {10, 11, 0, 30, 16, 0, 1, 0, 0, 4, 15},
-    {8, 9, 0, 40, 16, 0, 3, 0, 0, 4, 15},
-    {6, 7, 0, 30, 16, 0, 2, 0, 0, 4, 15},
-    {4, 5, 0, 40, 16, 0, 3, 0, 0, 4, 15},
-    {12, 13, 0, 35, 0, -24, 0, 0, 1, 1, 15},
-    {-1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
-};
-
-BoneDef gBones4[] = {
-    {0, 1, 0, 44, 0, 0, 0, 0, 0, 4, 1},
-    {14, 15, 0, 40, 0, -5, 1, 0, 3, 2, 10},
-    {16, 17, 0, 40, 0, -5, 0, 0, 3, 2, 5},
-    {18, 19, 0, 20, 12, 12, 0, 0, 3, 2, 3},
-    {20, 21, 0, 40, 0, -7, 1, 0, 3, 2, 10},
-    {22, 23, 0, 35, 0, -2, 0, 0, 3, 2, 5},
-    {24, 25, 9, 20, 12, 12, 0, 0, 2, 3, 3},
-    {6, 7, 0, 22, 16, 0, 1, 0, 0, 4, 0},
-    {4, 5, 0, 30, 16, 0, 3, 0, 0, 4, 7},
-    {10, 11, 0, 22, 16, 0, 2, 0, 0, 4, 0},
-    {8, 9, 0, 30, 16, 0, 3, 0, 0, 4, 7},
-    {12, 13, 0, 35, 0, -24, 0, 0, 1, 1, 2},
-    {-1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
-};
-
-BoneDef gBones5[] = {
-    {0, 1, 0, 44, 0, 0, 0, 0, 0, 4, 1},
-    {14, 15, 0, 40, 0, -5, 1, 0, 3, 2, 6},
-    {16, 17, 0, 30, 0, -5, 0, 0, 3, 2, 5},
-    {18, 19, 0, 20, 12, 12, 0, 0, 3, 2, 3},
-    {20, 21, 0, 40, 0, -7, 1, 0, 3, 2, 6},
-    {22, 23, 0, 30, 0, -5, 0, 0, 3, 2, 5},
-    {24, 25, 9, 20, 12, 12, 0, 0, 2, 3, 3},
-    {6, 7, 0, 22, 16, 0, 1, 0, 0, 4, 0},
-    {4, 5, 0, 30, 16, 0, 3, 0, 0, 4, 7},
-    {10, 11, 0, 22, 16, 0, 2, 0, 0, 4, 0},
-    {8, 9, 0, 30, 16, 0, 3, 0, 0, 4, 7},
-    {12, 13, 0, 35, 0, -24, 0, 0, 1, 1, 2},
-    {-1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
-};
-
-BoneDef gBones6[] = {
-    {0, 1, 0, 44, 0, 0, 0, 0, 0, 4, 1},
-    {6, 7, 0, 22, 16, 0, 1, 0, 0, 4, 0},
-    {4, 5, 0, 30, 16, 0, 3, 0, 0, 4, 7},
-    {10, 11, 0, 22, 16, 0, 2, 0, 0, 4, 0},
-    {8, 9, 0, 30, 16, 0, 3, 0, 0, 4, 7},
-    {12, 13, 0, 35, 0, -24, 0, 0, 1, 1, 2},
-    {-1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
-};
-
-BoneDef gBones7[] = {
-    {20, 23, 0, 40, 0, -7, 1, 0, 3, 2, 14},
-    {12, 13, 0, 35, 0, -24, 0, 0, 1, 1, 13},
-    {-1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
-};
-
-INCLUDE_DATA("asm/dh3/nonmatchings/tables", gBones3);
-
-INCLUDE_DATA("asm/dh3/nonmatchings/tables", gBodyBones);
-
-void closeMenu2(MenuState *obj);
-extern char gTextContinue[];
-extern char gTextOptions[];
-extern char gTextPauseMode[];
-extern char gTextQuit[];
-void openMenuPage(MenuState *obj, s16 i);
-
-MenuPage gPauseMenu = {
-    160,
-    58,
-    2048,
-    1024,
-    gTextPauseMode,
-    0,
-    0,
-    {
-        {gTextContinue, 6, closeMenu2, 0, 0},
-        {gTextQuit, 6, openMenuPage, 3, 0},
-        {gTextOptions, 6, openMenuPage, 4, 0},
-    },
-};
-
-extern char gTextNo[];
-extern char gTextNotReallySure[];
-extern char gTextQuit2[];
-extern char gTextYes[];
-void quitToTitle(MenuState *obj, s32 unused);
-
-MenuPage gQuitMenu = {
-    160,
-    58,
-    2048,
-    1024,
-    gTextQuit2,
-    0,
-    1,
-    {
-        {gTextNo, 6, closeMenu2, 0, 0},
-        {gTextYes, 6, quitToTitle, 0, 0},
-        {gTextNotReallySure, 6, openMenuPage, 5, 0},
-    },
-};
-
-extern char gTextBlood[];
-extern char gTextMusic[];
-extern char gTextSaveToSlot[];
-extern char gTextSound[];
-void updateSlider();
-
-MenuPage gOptionsMenu = {
-    60,
-    50,
-    2048,
-    768,
-    gTextOptions,
-    -1,
-    1,
-    {
-        {gTextMusic, 0, updateSlider, 0, 0},
-        {gTextSound, 0, updateSlider, 1, 0},
-        {gTextSaveToSlot, 6, openMenuPage, 7, 0},
-        {gTextBlood, 0, updateSlider, 3, 0},
-    },
-};
-
-extern char gTextAnalog[];
-void updatePedalRange(void);
-
-MenuPage gPedalMenu = {
-    60,
-    42,
-    2048,
-    768,
-    gTextOptions,
-    -1,
-    1,
-    {
-        {gTextMusic, 0, updateSlider, 0, 0},
-        {gTextSound, 0, updateSlider, 1, 0},
-        {gTextSaveToSlot, 6, openMenuPage, 7, 0},
-        {gTextBlood, 0, updateSlider, 3, 0},
-        {gTextAnalog, -2, updatePedalRange, 3, 0},
-    },
-};
-
-extern char gTextAskAFriend[];
-extern char gTextDoYouWantTo[];
-extern char gTextThinkAboutIt[];
-extern char gTextTryAgain[];
-
-MenuPage gThinkMenu = {
-    160,
-    58,
-    2048,
-    1024,
-    gTextDoYouWantTo,
-    0,
-    3,
-    {
-        {gTextThinkAboutIt, 6, openMenuPage, 2, 0},
-        {gTextAskAFriend, 6, openMenuPage, 6, 0},
-        {gTextTryAgain, 6, openMenuPage, 3, 0},
-    },
-};
-
-extern char gTextBlank[];
-extern char gTextGetALife[];
-
-MenuPage gGetALifeMenu = {160, 80, 2048, 1024, gTextGetALife, 0, 5, {{gTextBlank, 6, closeMenu2, 0, 0}}};
-
-void changePlayer(void);
-extern char gTextSaveGame[];
-extern char gTextUseSlot0[];
-void saveGame(s32 menu, s16 mode);
-
-MenuPage gSaveMenu = {
-    160,
-    50,
-    2048,
-    1024,
-    gTextSaveGame,
-    0,
-    4,
-    {
-        {gTextNo, 6, closeMenu2, 0, 0},
-        {gTextYes, 6, saveGame, 0, 0},
-        {gTextUseSlot0, -1, changePlayer, 0, 0},
-    },
-};
-
-void exitGame(void);
-extern char gTextExit[];
-extern char gTextPlayGame[];
-void startNewGame(void);
-
-MenuPage gTitleMenu = {
-    160,
-    130,
-    1536,
-    512,
-    gTextBlank,
-    0,
-    0,
-    {{gTextPlayGame, 16, startNewGame, 0, 0}, {gTextExit, 16, exitGame, 0, 0}},
-};
-
-void continueGame(void);
-extern char gTextContinueGame[];
-extern char gTextNewGame[];
-
-MenuPage gTitleContinueMenu = {
-    160,
-    122,
-    1536,
-    512,
-    gTextBlank,
-    0,
-    0,
-    {
-        {gTextContinueGame, 16, continueGame, 0, 0},
-        {gTextNewGame, 16, startNewGame, 0, 0},
-        {gTextExit, 16, exitGame, 0, 0},
-    },
-};
-
-StageInfo gStageInfo[] = {
-    {0, 0, 0, 0, 1, 0},
-    {5, 0, 1, 5, 0, -1},
-    {3, 0, 0, 1, 2, 0},
-    {5, 1, 1, 5, 0, -1},
-    {8, 0, 0, 2, 2, 0},
-    {5, 2, 1, 5, 0, -1},
-    {7, 0, 0, 3, 2, 0},
-    {9, 0, 0, 1, 2, 0},
-    {2, 0, 0, 2, 1, 0},
-    {5, 3, 1, 5, 0, -1},
-    {6, 0, 0, 0, 2, 0},
-    {1, 0, 0, 3, 3, 0},
-    {12, 0, 1, 6, 0, -1},
-    {4, 0, 0, 4, 3, 0},
-    {12, 1, 1, 6, 0, -1},
-    {10, 0, 0, 4, 4, 0},
-};
-
-StageBackColor gStageBackColors[] = {
-    {90, 90, 90},
-    {0, 0, 0},
-    {84, 99, 48},
-    {0, 0, 0},
-    {32, 32, 32},
-    {0, 0, 0},
-    {80, 80, 80},
-    {84, 99, 48},
-    {32, 32, 32},
-    {0, 0, 0},
-    {70, 70, 70},
-    {80, 80, 80},
-    {0, 0, 0},
-    {30, 36, 38},
-    {0, 0, 0},
-    {30, 36, 38},
-};
-
-ColorPair gSkyColors[] = {
-    {58, 89, 219, 0, 198, 198, 255},
-    {38, 38, 204, 0, 198, 198, 255},
-    {38, 38, 204, 0, 198, 198, 255},
-    {25, 25, 219, 0, 198, 198, 255},
-    {25, 25, 219, 0, 198, 198, 255},
-    {8, 8, 196, 0, 196, 196, 255},
-    {8, 8, 196, 0, 196, 196, 255},
-    {0, 0, 186, 0, 204, 204, 255},
-    {35, 48, 168, 0, 196, 198, 247},
-    {68, 84, 150, 0, 186, 192, 242},
-    {68, 84, 150, 0, 186, 192, 242},
-    {91, 104, 135, 0, 178, 191, 229},
-    {0, 0, 0, 0, 0, 0, 0},
-    {0, 0, 0, 0, 0, 0, 0},
-    {0, 0, 0, 0, 0, 0, 0},
-    {0, 0, 0, 0, 0, 0, 0},
-    {0, 0, 0, 0, 0, 0, 0, 12},
-    {0, 4, 0, 0, 0, 0, 0, 8},
-    {0, 0, 0, 0, 0, 0, 0},
-    {0, 0, 0, 0, 0, 0, 0},
-    {0, 0, 0, 0, 0, 0, 0},
-};
-
-INCLUDE_SDATA("asm/dh3/nonmatchings/tables", gTrafficLightA);
+/* never read */
+u8 gUnusedColor569C[4] = {255, 255, 255, 0};
 
 s16 gUnusedMapView = 0;
 
 s16 gFrameStep = 1;
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/tables", gLastFrameCount);
+s32 gLastFrameCount = 1;
+
+/* never read */
+s16 gUnusedInit56A8 = 8;
+
+s16 gAnyPressed = 0;
 
 s32 gFlipCount = 0;
 
@@ -834,7 +314,13 @@ s16 gUnusedPrimInit4 = 0;
 /* never read */
 s16 gUnusedInit56B2 = 0;
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/tables", gTrafficDelay);
+s16 gTrafficDelay = 10;
+
+/* never read */
+s16 gUnusedInit56B6 = 5;
+
+/* never read */
+s32 gUnusedInit56B8 = 0;
 
 s32 gPrevFrameStep = 1;
 
@@ -904,7 +390,13 @@ s16 gEngineRev = 1024;
 
 s16 gEngineVolume = 0;
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/tables", gLastSpeed);
+s16 gLastSpeed = 0;
+
+/* never read */
+s32 gUnusedInit5740 = 4096;
+
+/* never read */
+s32 gUnusedInit5744 = 0;
 
 s16 gEngineKind = 1;
 
@@ -916,4 +408,14 @@ s16 gEngineRightSounds[4] = {66, 64, 65, 62};
 
 u16 gGearSounds[4] = {67, 68, 69, 70};
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/tables", gEngineStartSounds);
+s16 gEngineStartSounds[4] = {19, 19, 19, 19};
+
+/* never read */
+s16 gUnusedScale[2] = {2048, 2048};
+
+/* never read */
+s32 gUnusedInit5778 = 0;
+
+/* never read */
+s32 gUnusedInit577C = 1;
+

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pad_masks.h"
 #include "packed_prim.h"
 #include "psyq/libgpu.h"
 #include "psyq/libgte.h"
@@ -57,7 +58,17 @@ extern TaskData *createTask(void (*fn)(), s16 flags, s16 size);
 
 s16 gZoomSpeed = 0;
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/game_46C30", D_800B6576);
+/* never read */
+u8 gUnusedColor6578[4] = {128, 0, 0, 0};
+
+/* never read */
+u8 gUnusedColor657C[4] = {120, 120, 0, 0};
+
+/* never read */
+u8 gUnusedColor6580[4] = {255, 255, 0, 0};
+
+/* never read */
+u8 gUnusedColor6584[4] = {64, 64, 0, 0};
 
 void drawSprite(pos, id, z, shade)
 SVECTOR *pos;
@@ -355,7 +366,7 @@ void drawLockMarker(SVECTOR *pos, s16 a, s16 b, s16 c, s32 d) {
 
 u8 gLockGreen[4] = {0, 255, 0, 0};
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/game_46C30", gLockGreenDark);
+u8 gLockGreenDark[4] = {0, 128, 0, 0};
 
 void applyBlast(s16 *box, s16 mode) {
     Player *d;
@@ -752,7 +763,7 @@ void fireProjectile(WeaponSlot *o) {
     }
     switch (o->fireMode) {
     case 1:
-        transformPointZYX(&rot, &v, (SVECTOR *)&gZeroVec, &vel);
+        transformPointZYX(&rot, &v, &gZeroVec, &vel);
         createBullet(&a, &vel, t->targetTask, t->targetFace, d, -1, 0);
         break;
     case 3:
@@ -930,7 +941,7 @@ void addTarget(void) {
     if ((s16)(u16)w->targetCount == 24) {
         return;
     }
-    RotTrans((SVECTOR *)&gZeroVec, &v, &gGteP);
+    RotTrans(&gZeroVec, &v, &gGteP);
     if (v.vz < 0x20) {
         return;
     }
@@ -975,7 +986,7 @@ void addTarget(void) {
         box[2] = x1 + (box[0] = x0 + xy.vx - dx) + dx * 2;
         box[3] = (box[1] = xy.vy + (p->boxY * scale >> 16) - dy) + (p->boxH * scale >> 16) + dy * 2;
     } else {
-        RotTransPers((SVECTOR *)&gZeroVec, (s32 *)&xy, &gGteP, &gGteFlag);
+        RotTransPers(&gZeroVec, (s32 *)&xy, &gGteP, &gGteFlag);
         box[0] = x0 + xy.vx - dx;
         box[1] = xy.vy + (p->boxY * scale >> 16) - dy;
         box[2] = x1 + box[0] + dx * 2;
@@ -1336,8 +1347,6 @@ extern s32 gCrosshairMesh;
 extern s32 gCrosshairDotMesh;
 extern s16 gProjDist;
 extern s16 gCrosshairSemi;
-extern u16 gMaskR1;
-extern u16 gMaskL1;
 
 typedef struct {
     s16 mode;
@@ -1411,7 +1420,7 @@ void drawCrosshair(void) {
     step = lerp12(gAimStep, 0x80, k) * (gFrameStep << 4) >> 12;
     sx = step;
     sy = sx;
-    if ((gMaskR1 & gPadMapped[0]) || (gMaskL1 & gPadMapped[0])) {
+    if ((gPadMasks.r1 & gPadMapped[0]) || (gPadMasks.l1 & gPadMapped[0])) {
         sx = (u32)(step * lerp12(0x200, 0x2000, gOptions->padSpeed)) >> 12;
         sy = (u32)(step * lerp12(0x200, 0x2000, gOptions->padSpeed)) >> 12;
     }
@@ -1442,23 +1451,24 @@ void drawCrosshair(void) {
             p->aimY = 0xE8;
         }
     } else if (((ModeView *)&gPadTypes)->mode == 1) {
-        if ((gMaskDown & gPadMapped[0]) && p->aimY < 0xE8) {
+        if ((gPadMasks.down & gPadMapped[0]) && p->aimY < 0xE8) {
             p->aimY += sy;
         }
-        if ((gMaskUp & gPadMapped[0]) && p->aimY > 8) {
+        if ((gPadMasks.up & gPadMapped[0]) && p->aimY > 8) {
             p->aimY -= sy;
         }
-        if ((gMaskLeft[0] & gPadMapped[0]) && p->aimX > 8) {
+        if ((gPadMasks.left & gPadMapped[0]) && p->aimX > 8) {
             p->aimX -= sx;
         }
-        if ((gMaskRight & gPadMapped[0]) && p->aimX < 0x1F8) {
+        if ((gPadMasks.right & gPadMapped[0]) && p->aimX < 0x1F8) {
             p->aimX += sx;
         }
     }
     PopMatrix();
 }
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/game_46C30", D_800B65BC);
+/* never read */
+s32 gUnusedInit65BC = 5500;
 
 void reloadWeapon(WeaponSlot *p) {
     s32 t;
@@ -1487,10 +1497,6 @@ void reloadWeapon(WeaponSlot *p) {
 }
 
 extern s16 gPad2Type;
-extern u16 gMaskMouseLeft;
-extern u16 gMaskMouseRight;
-extern u16 gMaskL2;
-extern u16 gMaskR2;
 extern volatile s32 gPad2PressedMapped;
 extern s16 gCurWeapon;
 extern s16 gFireMode;
@@ -1535,8 +1541,8 @@ void updateWeaponSlot(WeaponSlot *o, s16 a) {
     }
     if (gPadTypes == 2) {
         btn = 0;
-        if (gMaskMouseLeft & *(volatile s32 *)&gPadHeld) {
-            btn = (gMaskMouseRight & *(volatile s32 *)&gPadPressed) != 0;
+        if (gPadMasks.mouseLeft & *(volatile s32 *)&gPadHeld) {
+            btn = (gPadMasks.mouseRight & *(volatile s32 *)&gPadPressed) != 0;
         }
     } else if (gPadTypes == 4) {
         if (a == 1) {
@@ -1553,9 +1559,9 @@ void updateWeaponSlot(WeaponSlot *o, s16 a) {
         }
     }
     if (gPadTypes == 1) {
-        btn |= (*(volatile s32 *)&gPadPressedMapped & gMaskL2) | (*(volatile s32 *)&gPadPressedMapped & gMaskR2);
+        btn |= (*(volatile s32 *)&gPadPressedMapped & gPadMasks.l2) | (*(volatile s32 *)&gPadPressedMapped & gPadMasks.r2);
     } else if (gPad2Type == 1 && (gPadTypes == 2 || gPadTypes == 4)) {
-        btn |= (*(volatile s32 *)&gPad2PressedMapped & gMaskL2) | (*(volatile s32 *)&gPad2PressedMapped & gMaskR2);
+        btn |= (*(volatile s32 *)&gPad2PressedMapped & gPadMasks.l2) | (*(volatile s32 *)&gPad2PressedMapped & gPadMasks.r2);
     }
     if (o->owned == 0) {
         if (btn) {
@@ -1745,10 +1751,6 @@ void drawAmmoIcons(s16 a, s16 b) {
 
 extern s16 gRocketDelay;
 extern s16 gMouseFiredRocket;
-extern u16 gMaskMouseLeft;
-extern u16 gMaskMouseRight;
-extern u16 gMaskGunTrigger;
-extern u16 gMaskGunAux;
 extern volatile s32 gPadReleased[];
 extern volatile s32 gPadReleasedMapped[];
 s32 fireRocket(SVECTOR *a, SVECTOR *b, s32 c, struct Task *d);
@@ -1771,8 +1773,8 @@ void checkSecondaryFire(void) {
     if (gRocketDelay != 0) {
         gRocketDelay--;
     }
-    if (gPadTypes == 4 && (gMaskGunAux & gPadPressed[0]) && gRocketDelay == 0) {
-        if (gMaskGunTrigger & *(volatile s32 *)&gPadHeld) {
+    if (gPadTypes == 4 && (gPadMasks.gunAux & gPadPressed[0]) && gRocketDelay == 0) {
+        if (gPadMasks.gunTrigger & *(volatile s32 *)&gPadHeld) {
             if ((SVECTOR *)p->target != NULL) {
                 if (a != 0) {
                     if ((s16)fireRocket(&gCameraPos, (SVECTOR *)(SVECTOR *)p->target, -1, NULL)) {
@@ -1798,7 +1800,7 @@ void checkSecondaryFire(void) {
     }
     mode = &gPadTypes;
     k = mode[0] == 4;
-    if (mode[k] == 1 && (gMaskSquare & gPadReleasedMapped[k])) {
+    if (mode[k] == 1 && (gPadMasks.square & gPadReleasedMapped[k])) {
         if ((SVECTOR *)p->target != NULL) {
             if (a != 0) {
                 if ((s16)fireRocket(&gCameraPos, (SVECTOR *)(SVECTOR *)p->target, -1, NULL)) {
@@ -1814,14 +1816,14 @@ void checkSecondaryFire(void) {
             }
         }
     }
-    if ((gMaskCircle & gPadReleasedMapped[k]) && b != 0) {
+    if ((gPadMasks.circle & gPadReleasedMapped[k]) && b != 0) {
         if ((s16)throwGrenade()) {
             gGrenades--;
         }
     }
     if (gPadTypes == 2) {
-        if (gMaskMouseRight & *(volatile s32 *)&gPadHeld) {
-            if (p->gunWait[2]++ >= 4 && (gMaskMouseLeft & gPadPressed[0])) {
+        if (gPadMasks.mouseRight & *(volatile s32 *)&gPadHeld) {
+            if (p->gunWait[2]++ >= 4 && (gPadMasks.mouseLeft & gPadPressed[0])) {
                 if ((SVECTOR *)p->target != NULL) {
                     if (a != 0) {
                         if ((s16)fireRocket(&gCameraPos, (SVECTOR *)(SVECTOR *)p->target, -1, NULL)) {
@@ -1839,8 +1841,8 @@ void checkSecondaryFire(void) {
                     gMouseFiredRocket = -1;
                 }
             }
-        } else if ((gMaskMouseRight & gPadReleased[0]) && gMouseFiredRocket == 0) {
-            if (p->gunWait[2]++ >= 4 && !(gMaskMouseLeft & *(volatile s32 *)&gPadHeld) && b != 0) {
+        } else if ((gPadMasks.mouseRight & gPadReleased[0]) && gMouseFiredRocket == 0) {
+            if (p->gunWait[2]++ >= 4 && !(gPadMasks.mouseLeft & *(volatile s32 *)&gPadHeld) && b != 0) {
                 if ((s16)throwGrenade()) {
                     gGrenades--;
                 }
@@ -1968,7 +1970,7 @@ void updateAim(Player *q) {
         a.vx = e.vx - mid.vx;
         a.vy = e.vy - mid.vy;
         a.vz = 0x100;
-        lookAtAngles((Point3 *)&a, &gZeroVec, (Point3 *)&b);
+        lookAtAngles((Point3 *)&a, (Point3 *)&gZeroVec, (Point3 *)&b);
         gCameraRot.vy = s->rot.vy - b.vy;
         gCameraRot.vx = s->rot.vx - b.vx;
         a.vx = -((q->gunX - mid.vx) << 12) / 6560;
@@ -1979,7 +1981,7 @@ void updateAim(Player *q) {
         gTempPos.vx = gTempVec.vx;
         gTempPos.vy = gTempVec.vy;
         gTempPos.vz = gTempVec.vz;
-        lookAtAngles((Point3 *)&gTempPos, &gZeroVec, (Point3 *)&q->aimRot);
+        lookAtAngles((Point3 *)&gTempPos, (Point3 *)&gZeroVec, (Point3 *)&q->aimRot);
     } else {
         k = q->projDist * 4;
         gTempPos.vx = (((q->aimX - mid.vx) * k) >> 12) + mid.vx;
@@ -1996,7 +1998,7 @@ void updateAim(Player *q) {
         gTempPos.vx = gTempVec.vx;
         gTempPos.vy = gTempVec.vy;
         gTempPos.vz = gTempVec.vz;
-        lookAtAngles((Point3 *)&gTempPos, &gZeroVec, (Point3 *)&q->aimRot);
+        lookAtAngles((Point3 *)&gTempPos, (Point3 *)&gZeroVec, (Point3 *)&q->aimRot);
     }
 }
 
@@ -2102,7 +2104,7 @@ void updateGunTrigger(s16 hit, s16 i, s16 reset) {
     p->gunWait[i] = 0;
 }
 
-extern u8 gCrosshairPos[];
+extern s16 gCrosshairPos[];
 extern SVECTOR gAimForward;
 extern u8 gScriptFlags[];
 extern s16 gAlertTimer;
@@ -2127,20 +2129,20 @@ void playerTask(void) {
     s16 delay;
     s16 i;
 
-    if (gOptions->debugMode != 0 && (gMaskTriangle & *(volatile s32 *)&gPad2PressedMapped)) {
+    if (gOptions->debugMode != 0 && (gPadMasks.triangle & *(volatile s32 *)&gPad2PressedMapped)) {
         *(volatile u8 *)&gDebugView = *(volatile u8 *)&gDebugView == 0;
     }
     if (p->fireDelay > 0) {
         p->fireDelay -= gFrameStep;
     }
     if (gPadTypes == 2) {
-        if (gMaskMouseLeft & gPadPressed[0]) {
+        if (gPadMasks.mouseLeft & gPadPressed[0]) {
             drawSprite(gCrosshairPos, 0, 1, 0xFE);
         } else {
             drawSprite(gCrosshairPos, 0, 1, 0x80);
         }
     } else if (gPadTypes == 4) {
-        if (gMaskGunTrigger & gPadPressed[0]) {
+        if (gPadMasks.gunTrigger & gPadPressed[0]) {
             drawSprite(gCrosshairPos, 0x3B, 1, 0xFE);
         } else {
             drawSprite(gCrosshairPos, 0x3B, 1, 0x80);
@@ -2203,20 +2205,20 @@ void playerTask(void) {
             switch (gWeaponKinds[gWeaponSlots[i].weapon].mode) {
             case 0:
                 if (gPadTypes == 2) {
-                    fireWeapon(!(gMaskMouseRight & gPadHeld) && (gMaskMouseLeft & gPadPressed[0]), (WeaponSlot *)&((WeaponSlot *)gWeaponSlots)[i]);
+                    fireWeapon(!(gPadMasks.mouseRight & gPadHeld) && (gPadMasks.mouseLeft & gPadPressed[0]), (WeaponSlot *)&((WeaponSlot *)gWeaponSlots)[i]);
                 } else if (gPadTypes == 4) {
-                    updateGunTrigger(gMaskGunTrigger & gPadPressed[0], i, -1);
+                    updateGunTrigger(gPadMasks.gunTrigger & gPadPressed[0], i, -1);
                 } else {
-                    fireWeapon(gMaskCross & gPadPressedMapped[0], (WeaponSlot *)&((WeaponSlot *)gWeaponSlots)[i]);
+                    fireWeapon(gPadMasks.cross & gPadPressedMapped[0], (WeaponSlot *)&((WeaponSlot *)gWeaponSlots)[i]);
                 }
                 break;
             case 1:
                 if (gPadTypes == 2) {
-                    fireWeapon(gMaskMouseLeft & gPadReleased[0], (WeaponSlot *)&((WeaponSlot *)gWeaponSlots)[i]);
+                    fireWeapon(gPadMasks.mouseLeft & gPadReleased[0], (WeaponSlot *)&((WeaponSlot *)gWeaponSlots)[i]);
                 } else if (gPadTypes == 4) {
-                    updateGunTrigger(gMaskGunTrigger & gPadReleased[0], i, i == 0);
+                    updateGunTrigger(gPadMasks.gunTrigger & gPadReleased[0], i, i == 0);
                 } else {
-                    fireWeapon(gMaskCross & gPadReleasedMapped[0], (WeaponSlot *)&((WeaponSlot *)gWeaponSlots)[i]);
+                    fireWeapon(gPadMasks.cross & gPadReleasedMapped[0], (WeaponSlot *)&((WeaponSlot *)gWeaponSlots)[i]);
                 }
                 break;
             case 2:
@@ -2224,16 +2226,16 @@ void playerTask(void) {
                 if (gPadTypes == 2) {
                     s32 mask = gPadPressed[0];
 
-                    fire = gMaskMouseLeft & mask;
-                    held = gMaskMouseLeft & gPadHeld;
+                    fire = gPadMasks.mouseLeft & mask;
+                    held = gPadMasks.mouseLeft & gPadHeld;
                 } else if (gPadTypes == 4) {
                     s32 mask = gPadPressed[0];
 
-                    fire = gMaskGunTrigger & mask;
-                    held = gMaskGunTrigger & gPadHeld;
+                    fire = gPadMasks.gunTrigger & mask;
+                    held = gPadMasks.gunTrigger & gPadHeld;
                 } else if (gPadTypes == 1) {
-                    fire = gMaskCross & gPadPressedMapped[0];
-                    held = gMaskCross & gPadMapped[0];
+                    fire = gPadMasks.cross & gPadPressedMapped[0];
+                    held = gPadMasks.cross & gPadMapped[0];
                 }
                 if (fire) {
                     if (gPadTypes == 4) {
@@ -2299,7 +2301,7 @@ void playerTask(void) {
 
 SVECTOR gAimForward = {0, 0, 12288};
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/game_46C30", gCrosshairPos);
+s16 gCrosshairPos[2] = {400, 30};
 
 typedef struct {
     u8 pad0[0x32];
@@ -2678,7 +2680,7 @@ void createBloodSpray(SVECTOR *pos, s32 arg1, s16 arg2) {
         gTempPos.vx = randRange(0x1000);
         gTempPos.vy = randRange(0x1000);
         gTempPos.vz = randRange(0x1000);
-        transformPoint(&gTempPos, &v, (SVECTOR *)&gZeroVec, &d->vel[i]);
+        transformPoint(&gTempPos, &v, &gZeroVec, &d->vel[i]);
         d->vel[i].vx >>= 1;
         d->vel[i].vz >>= 1;
         d->points[i].vx = randRange(10) - 5;
@@ -2696,7 +2698,7 @@ void createBloodSpray(SVECTOR *pos, s32 arg1, s16 arg2) {
 
 SVECTOR gAttachedOffsetLevel0 = {0, 384, 624};
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/game_46C30", gAttachedOffset);
+SVECTOR gAttachedOffset = {0, 608, 928};
 
 void bloodSprayTask(void) {
     BloodSpray *d = (BloodSpray *)gCurTask->vals;
@@ -2933,7 +2935,7 @@ s16 id;
     SetRotMatrix(&gTempMatrix);
     TransMatrix(&gTempMatrix, &gTempVec);
     SetTransMatrix(&gTempMatrix);
-    RotTrans((SVECTOR *)&gZeroVec, &gTempVec2, &gGteP);
+    RotTrans(&gZeroVec, &gTempVec2, &gGteP);
     if (gTempVec2.vz < -0x1000) {
         PopMatrix();
         return 0;
@@ -3135,7 +3137,6 @@ void playDeathSound(Actor *p) {
     }
 }
 
-extern SVECTOR gAttachedOffset;
 extern void *gAttachedMesh;
 
 void drawAttachedMesh(SVECTOR *base, SVECTOR *rot) {
@@ -3316,7 +3317,7 @@ extern s16 gRouteWaitPath;
 extern AnimKind gAnimKinds[];
 extern u16 gRouteRandom;
 extern WeaponSlot gWeaponSlots[2];
-extern s16 gStandAnims[];
+extern AnimKind gJumpAnim;
 
 s16 runRouteOp(Actor *o, s16 a, s16 b) {
     Player *t;
@@ -3688,7 +3689,7 @@ s16 runRouteOp(Actor *o, s16 a, s16 b) {
         o->arcSpeed = b * 2;
         o->isPerson = 0xFF;
         setPersonBox(o);
-        setAnim(&o->anim, gStandAnims[0], 0, 0x52, 4);
+        setAnim(&o->anim, gJumpAnim.anim, 0, 0x52, 4);
         o->eventDone[0] = 0;
         break;
     case 0x4:
@@ -4094,7 +4095,7 @@ void corpseTask(void) {
     p->vel.vz = stepTowards(p->vel.vz, 0, gFrameStep * 2);
 }
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/game_46C30", D_800B6624);
+SVECTOR gHeldGunRot = {0, 0, 0};
 
 extern void playDeathSound(Actor *p);
 extern void dropModel(SVECTOR *pos, s16 id);
@@ -4280,7 +4281,7 @@ void drawHeldGun(Actor *o) {
     SetRotMatrix(&gTempMatrix);
     TransMatrix(&gTempMatrix, &gHandPos1);
     SetTransMatrix(&gTempMatrix);
-    RotTrans((SVECTOR *)&gZeroVec, &gTempVec2, &gGteP);
+    RotTrans(&gZeroVec, &gTempVec2, &gGteP);
     if (gTempVec2.vz < 0x200) {
         return;
     }
@@ -4316,7 +4317,7 @@ void drawHeldGunTwoHanded(Actor *o) {
     SetRotMatrix(&gTempMatrix);
     TransMatrix(&gTempMatrix, &gHandPos1);
     SetTransMatrix(&gTempMatrix);
-    RotTrans((SVECTOR *)&gZeroVec, &gTempVec2, &gGteP);
+    RotTrans(&gZeroVec, &gTempVec2, &gGteP);
     if (gTempVec2.vz < 0x200) {
         return;
     }
@@ -4504,7 +4505,7 @@ typedef struct {
     u16 endTime;
 } JumpTimes;
 
-extern s16 gStandAnims[];
+extern AnimKind gJumpAnim;
 
 void turnToCamera();
 void uncountActor();
@@ -4563,7 +4564,7 @@ void jumpOp(Actor *p) {
             p->vel.vx = 0;
             p->vel.vy = 0;
             p->vel.vz = 0;
-            setAnim(&p->anim, gStandAnims[0], e->endTime, 0xF6, 3);
+            setAnim(&p->anim, gJumpAnim.anim, e->endTime, 0xF6, 3);
         }
         break;
     }
@@ -4862,8 +4863,6 @@ void holdOp(Actor *p) {
         nextWaypoint();
     }
 }
-
-extern SVECTOR gHeldGunRot;
 
 void runAnimEvents();
 
@@ -5323,12 +5322,12 @@ s16 slot;
         do {
             p->paneTexs[i] = 0;
         } while (i--);
-        p->unk46 = gZeroVec.x;
-        p->unk48 = gZeroVec.y;
-        p->unk4A = gZeroVec.z;
-        p->sway = gZeroVec.x;
-        p->unk50 = gZeroVec.y;
-        p->unk52 = gZeroVec.z;
+        p->unk46 = gZeroVec.vx;
+        p->unk48 = gZeroVec.vy;
+        p->unk4A = gZeroVec.vz;
+        p->sway = gZeroVec.vx;
+        p->unk50 = gZeroVec.vy;
+        p->unk52 = gZeroVec.vz;
         initAnim(&p->anim);
         setAnim((Anim *)&p->anim, 1, 0, 0, 0);
         advanceAnim((Anim *)&p->anim);
@@ -5956,7 +5955,7 @@ void sparksTask(void) {
     SetRotMatrix(&gViewMatrix);
     TransMatrix(&gTempMatrix, &gTempVec);
     SetTransMatrix(&gTempMatrix);
-    gOtz = RotTransPers((SVECTOR *)&gZeroVec, (s32 *)&prim->x1, &gGteP, &gGteFlag);
+    gOtz = RotTransPers(&gZeroVec, (s32 *)&prim->x1, &gGteP, &gGteFlag);
     if (gOtz < 0x200 || gOtz > 0x1000 || (gGteFlag & ~0x1FFF) != 0) {
         PopMatrix();
         removeCurrentTask();
@@ -6986,7 +6985,7 @@ void snowTask(void) {
     SetRotMatrix(&gViewMatrix);
     TransMatrix(&gTempMatrix, &gTempVec);
     SetTransMatrix(&gTempMatrix);
-    RotTransPers((SVECTOR *)&gZeroVec, (s32 *)sxy, &gGteP, &gGteFlag);
+    RotTransPers(&gZeroVec, (s32 *)sxy, &gGteP, &gGteFlag);
     i = 120;
     while (i--) {
         gOtz = RotTransPers(&d->v[i], (s32 *)&prim->x0, &gGteP, &gGteFlag);
@@ -7311,34 +7310,6 @@ void pickupTask(void) {
     }
 }
 
-INCLUDE_RODATA("asm/dh2/nonmatchings/game_46C30", D_80088824);
-
-INCLUDE_RODATA("asm/dh2/nonmatchings/game_46C30", D_80088834);
-
-INCLUDE_RODATA("asm/dh2/nonmatchings/game_46C30", D_80088848);
-
-INCLUDE_RODATA("asm/dh2/nonmatchings/game_46C30", D_80088858);
-
-INCLUDE_RODATA("asm/dh2/nonmatchings/game_46C30", D_80088868);
-
-INCLUDE_RODATA("asm/dh2/nonmatchings/game_46C30", D_8008887C);
-
-INCLUDE_RODATA("asm/dh2/nonmatchings/game_46C30", D_80088888);
-
-INCLUDE_RODATA("asm/dh2/nonmatchings/game_46C30", D_80088898);
-
-INCLUDE_RODATA("asm/dh2/nonmatchings/game_46C30", D_800888A8);
-
-INCLUDE_RODATA("asm/dh2/nonmatchings/game_46C30", D_800888B4);
-
-INCLUDE_RODATA("asm/dh2/nonmatchings/game_46C30", D_800888C0);
-
-INCLUDE_RODATA("asm/dh2/nonmatchings/game_46C30", D_800888D0);
-
-INCLUDE_RODATA("asm/dh2/nonmatchings/game_46C30", D_800888DC);
-
-INCLUDE_RODATA("asm/dh2/nonmatchings/game_46C30", D_800888E8);
-
 void pickupTask(void);
 
 void pickupDelayTask(void) {
@@ -7422,7 +7393,7 @@ void drawWeaponHud(WeaponSlot *o) {
     if ((u8 *)gNextPrim - gPrimStart > 0xD57F) {
         return;
     }
-    if (gOptions->debugMode != 0 && (gMaskTriangle & *(volatile s32 *)&gPadPressedMapped)) {
+    if (gOptions->debugMode != 0 && (gPadMasks.triangle & *(volatile s32 *)&gPadPressedMapped)) {
         o->nextWeapon = randRange(4) + 1;
         if (o->nextWeapon == 2) {
             o->nextWeapon = 4;
@@ -8023,7 +7994,8 @@ s32 fireRocket(SVECTOR *a, SVECTOR *b, s32 c, struct Task *owner) {
     return -1;
 }
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/game_46C30", D_800B6668);
+/* never read */
+s16 gUnusedTexs[4] = {106, 107, 114, 115};
 
 void bigBlastTask(void) {
     BlastCloud *d = (BlastCloud *)gCurTask->vals;
@@ -8171,7 +8143,7 @@ void createBigBlast(Point3 *pos) {
 
 u16 gHeartFrames[] = {2, 2, 2, 2, 2, 2, 2, 2};
 
-INCLUDE_DATA("asm/dh2/nonmatchings/game_46C30", gLevelHasMotes);
+u8 gLevelHasMotes[] = {0, 0, 0, 1, 0, 1, 1, 1};
 
 DVECTOR gNeighbourCells[] = {
     {-1, -1},

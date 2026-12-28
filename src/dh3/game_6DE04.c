@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pad_masks.h"
 #include "task.h"
 #include "dh3/game_types.h"
 #include "dh3/game.h"
@@ -29,11 +30,6 @@ extern u8 gSkyTopColor;
 extern u8 gSkyTopColorG;
 extern u8 gSkyTopColorB;
 extern s16 gScoreScale[];
-extern u16 gMaskUp;
-extern u16 gMaskDown;
-extern u16 gMaskLeft;
-extern u16 gMaskRight;
-extern u16 gMaskTriangle;
 extern u8 gScoreColor[];
 extern void drawPaddedNumber(short x, short y, unsigned int value, int d, int a, u8 *b, u8 *c, short len);
 
@@ -45,23 +41,23 @@ void scoreTask(void) {
     dark[1] = gSkyTopColorG >> 1;
     dark[2] = gSkyTopColorB >> 1;
     if (gGameMode != 5) {
-        if (gMaskTriangle & *(volatile s32 *)&gPad2Mapped) {
-            if (gMaskRight & *(volatile s32 *)&gPad2Mapped) {
+        if (gPadMasks.triangle & *(volatile s32 *)&gPad2Mapped) {
+            if (gPadMasks.right & *(volatile s32 *)&gPad2Mapped) {
                 if (gScoreScale[0] < 0xED8) {
                     gScoreScale[0] += 0x80;
                 }
             }
-            if (gMaskLeft & *(volatile s32 *)&gPad2Mapped) {
+            if (gPadMasks.left & *(volatile s32 *)&gPad2Mapped) {
                 if (gScoreScale[0] > 0x320) {
                     gScoreScale[0] -= 0x80;
                 }
             }
-            if (gMaskUp & *(volatile s32 *)&gPad2Mapped) {
+            if (gPadMasks.up & *(volatile s32 *)&gPad2Mapped) {
                 if (gScoreScale[1] < 0xC80) {
                     gScoreScale[1] += 0x80;
                 }
             }
-            if (gMaskDown & *(volatile s32 *)&gPad2Mapped) {
+            if (gPadMasks.down & *(volatile s32 *)&gPad2Mapped) {
                 if (gScoreScale[1] > 0x320) {
                     gScoreScale[1] -= 0x80;
                 }
@@ -85,7 +81,6 @@ void scoreTask(void) {
     }
 }
 
-extern u16 gMaskSelect;
 extern char gTextLastChance[];
 extern char gTextLivesLeft[];
 
@@ -95,7 +90,7 @@ void livesTextTask(void) {
     struct Task *t = gCurTask;
     s16 y = 100;
 
-    if (t->args[0]++ > 0x32 || (gMaskSelect & ((volatile s32 *)gPadPressedMapped)[0]) || gGameMode == 5) {
+    if (t->args[0]++ > 0x32 || (gPadMasks.select & ((volatile s32 *)gPadPressedMapped)[0]) || gGameMode == 5) {
         removeCurrentTask();
         return;
     }

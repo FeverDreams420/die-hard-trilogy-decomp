@@ -18,7 +18,10 @@ SVECTOR gTrailInnerLeft = {-100, 0, -300};
 
 SVECTOR gTrailOuterRight = {128, 0, -300};
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/game_6B424", gTrailOuterLeft);
+SVECTOR gTrailOuterLeft = {-128, 0, -300};
+
+/* never read */
+s16 gUnusedTexs[4] = {106, 107, 114, 115};
 
 void func_8006B424(void) {
 }
@@ -318,7 +321,6 @@ typedef struct {
 
 extern s16 gStageOver;
 extern s32 gOtz;
-extern SVECTOR gTrailOuterLeft;
 
 void flameTrailTask(void) {
     FlameTrail *p = (FlameTrail *)gCurTask->vals;
@@ -439,7 +441,6 @@ typedef struct {
 } SkidMarks;
 
 extern s32 gOtz;
-extern SVECTOR gTrailOuterLeft;
 
 void skidMarksTask(void) {
     SkidMarks *p = (SkidMarks *)gCurTask->vals;
@@ -962,3 +963,24 @@ void drawWiper(void) {
     AddPrim(gCurOt + 3, p);
     gBloodOnScreen = 0;
 }
+
+/* never read */
+DVECTOR gUnusedGridVerts[] = {
+    {-500, -500},
+    {0, -500},
+    {500, -500},
+    {-500, 0},
+    {0, 0},
+    {500, 0},
+    {-500, 500},
+    {0, 500},
+    {500, 500},
+};
+
+/* never read */
+s16 gUnusedGridQuads[][4] = {
+    {0, 1, 3, 4},
+    {1, 2, 4, 5},
+    {3, 4, 6, 7},
+    {4, 5, 7, 8},
+};

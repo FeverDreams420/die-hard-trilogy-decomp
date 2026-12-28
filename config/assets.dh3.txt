@@ -5,3 +5,11 @@ gSaveClut u8 32
 gBootTexture u32 1048
 gFont s32 3894
 gLogoMesh u8 9920
+gBootCluts u32 64
+gBootCluts u32 64
+gBootCluts u32 64
+gBootCluts u32 64
+gBootCluts u32 64
+gBootCluts u32 64
+gBootCluts u32 64
+gBootCluts u32 64

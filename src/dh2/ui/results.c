@@ -256,7 +256,7 @@ void drawMultiplier(Results *p) {
     }
 }
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/ui/results", gMultiplierText);
+char gMultiplierText[8] = "X100";
 
 void drawMultiplierLeaving(Results *p) {
     Color4 top1 = {{240, 40, 0, 0}};
@@ -733,7 +733,7 @@ void wipeInitTask(void) {
 
 extern s32 gLevelEnemyCounts[];
 extern s32 gLevelInnocentCounts[];
-extern u8 gDrawStepsResults[];
+extern DrawStep gDrawStepsResults[];
 extern void closeVblankEvent(void);
 extern s16 gCurLevel;
 extern volatile s16 gDrawStep;

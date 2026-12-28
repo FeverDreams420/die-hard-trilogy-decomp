@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pad_masks.h"
 #include "packed_prim.h"
 #include "psyq/libgpu.h"
 #include "psyq/libgte.h"
@@ -316,7 +317,7 @@ INCLUDE_RODATA("asm/dh3/nonmatchings/ui/high_score", D_80086EEC);
 
 u8 gLetterBlueA[4] = {0, 120, 255, 0};
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/ui/high_score", gLetterBlueB);
+u8 gLetterBlueB[4] = {255, 255, 255, 0};
 
 void getFloorColor(u8 *rgb, s16 x, s16 z) {
     s32 dx = (x - gSpotPos.vx) / 4;
@@ -600,7 +601,6 @@ extern char gTextYippieKiYay[];
 extern char gTextChooseYourVillains[];
 extern s16 gPadTypes;
 extern s16 gAimPos;
-extern u16 gMaskDown;
 void updatePedals(void);
 void highScoreInitTask(void);
 void createFallingLetter();
@@ -637,7 +637,7 @@ void nameEntryTask(void) {
     }
     tp = &gTaskPtrs1[18];
     *tp = gCurTask;
-    if (gMaskStart & gPadPressed[0]) {
+    if (gPadMasks.start & gPadPressed[0]) {
         if (d->state == 1) {
             d->state = 0;
             i = 25;
@@ -684,13 +684,13 @@ void nameEntryTask(void) {
     if (gPadTypes == 3) {
         stick = &gAimPos;
         if (*stick < 0x60) {
-            *(volatile u32 *)gPadHeld |= gMaskLeft;
+            *(volatile u32 *)gPadHeld |= gPadMasks.left;
         }
         if (*stick > 0xA0) {
-            *(volatile u32 *)gPadHeld |= gMaskRight;
+            *(volatile u32 *)gPadHeld |= gPadMasks.right;
         }
     }
-    if (gMaskLeft & *(volatile u32 *)gPadHeld) {
+    if (gPadMasks.left & *(volatile u32 *)gPadHeld) {
         if (d->turnSpeed < 6) {
             d->turnSpeed = 6;
         } else {
@@ -700,7 +700,7 @@ void nameEntryTask(void) {
         d->playerAngle += d->turnSpeed;
         d->playerTurn = stepAngleTowards(d->playerTurn, 0xD90, 0x80);
         changeAnim(&d->playerAnim, 0, 0, 0x52, 8);
-    } else if (gMaskRight & *(volatile u32 *)gPadHeld) {
+    } else if (gPadMasks.right & *(volatile u32 *)gPadHeld) {
         if (d->turnSpeed > -6) {
             d->turnSpeed = -6;
         } else {
@@ -718,9 +718,9 @@ void nameEntryTask(void) {
         advanceAnim(&d->playerAnim);
     }
     d->camHeight = stepTowards(d->camHeight, d->camHeightTarget + (s16)(abs(d->turnSpeed) * 50), 0x40);
-    if (gMaskUp[0] & *(volatile u32 *)gPadHeld) {
+    if (gPadMasks.up & *(volatile u32 *)gPadHeld) {
         d->camHeightTarget = stepTowards(d->camHeightTarget, 0x2000, 0x40);
-    } else if (gMaskDown & *(volatile u32 *)gPadHeld) {
+    } else if (gPadMasks.down & *(volatile u32 *)gPadHeld) {
         d->camHeightTarget = stepTowards(d->camHeightTarget, 0x80, 0x40);
     }
     delta = (s32)(((u16)d->camAngle - (u16)d->playerAngle - d->length * 50) << 20) >> 20;
@@ -791,7 +791,7 @@ void nameEntryTask(void) {
             }
         }
     } while (i--);
-    if ((gMaskCross & gPadPressed[0]) && d->state == 0 && sel != -1 && d->length != 8) {
+    if ((gPadMasks.cross & gPadPressed[0]) && d->state == 0 && sel != -1 && d->length != 8) {
         d->name[d->length] = sel + 'A';
         d->pickedFacing[d->length] = selAngle;
         d->taken[sel] = 0xFF;
@@ -802,7 +802,7 @@ void nameEntryTask(void) {
         createFallingLetter(sel, 0);
         d->length++;
     }
-    if ((gMaskCircle & gPadPressed[0]) || (gMaskTriangle & gPadPressed[0]) || (gMaskSquare & gPadPressed[0])) {
+    if ((gPadMasks.circle & gPadPressed[0]) || (gPadMasks.triangle & gPadPressed[0]) || (gPadMasks.square & gPadPressed[0])) {
         if (d->length != 0) {
             n = --d->length;
             createLeavingLetter(d->name[n], d->picked[n].dist, d->picked[n].angle);
@@ -1141,7 +1141,7 @@ void highScoreTask(void) {
     }
     drawSpotlitFloor();
     drawSkipHelp();
-    if ((gMaskStart & ((volatile s32 *)gPadPressedMapped)[0]) || d->timeout-- < 0) {
+    if ((gPadMasks.start & ((volatile s32 *)gPadPressedMapped)[0]) || d->timeout-- < 0) {
         if (gEndReason == 4) {
             if (gSaveData->maps[gSaveData->currentPlayer][2] == 100
                 && gSaveData->maps[gSaveData->currentPlayer][0xC] == gSaveData->maps[gSaveData->currentPlayer][2]

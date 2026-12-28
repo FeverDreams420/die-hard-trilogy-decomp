@@ -290,7 +290,7 @@ void smokeWispsTask(void) {
     SetRotMatrix(&gViewMatrix);
     TransMatrix(&gTempMatrix, &gTempVec);
     SetTransMatrix(&gTempMatrix);
-    RotTrans((SVECTOR *)&gZeroVec, &gTempVec2, &gGteFlag);
+    RotTrans(&gZeroVec, &gTempVec2, &gGteFlag);
     if (gTempVec2.vz < 0x20) {
         PopMatrix();
         removeCurrentTask();

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pad_masks.h"
 #include "psyq/libetc.h"
 #include "psyq/libgpu.h"
 #include "psyq/libspu.h"
@@ -195,7 +196,7 @@ void loseMovieTask(void) {
     setScreenWidth(0x140);
     tickDispDelay();
     drawText(0xA0, 0x78, getText(gTextGameOver), 0x800, 0x400, gColorRed, gColorDarkRed);
-    if ((gMaskStart & gPadPressedMapped[0]) || (gMaskCross & gPadPressedMapped[0])) {
+    if ((gPadMasks.start & gPadPressedMapped[0]) || (gPadMasks.cross & gPadPressedMapped[0])) {
         gMovieFramesLeft = 1;
     }
     if (gMoviePlaying == 0) {

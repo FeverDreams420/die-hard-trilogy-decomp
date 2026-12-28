@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pad_masks.h"
 #include "packed_prim.h"
 #include "psyq/libgpu.h"
 #include "psyq/libgte.h"
@@ -207,8 +208,7 @@ typedef struct {
     SVECTOR bottom[16];
 } Sky;
 
-extern SVECTOR gSkyBottomOffset;
-extern SVECTOR gSkyTopOffset;
+extern SVECTOR gSkyOffsets[];
 extern s16 gLevelSkyHeights[];
 extern s16 gCurLevel;
 void skyTask(void);
@@ -219,18 +219,18 @@ void skyInitTask(void) {
     s16 i;
     s16 j;
 
-    gSkyTopOffset.vy = gSkyBottomOffset.vy + gLevelSkyHeights[gCurLevel];
+    gSkyOffsets[1].vy = gSkyOffsets[0].vy + gLevelSkyHeights[gCurLevel];
     p->rot.vx = 0;
     p->rot.vz = 0;
     i = 15;
     do {
         p->rot.vy = i << 8;
         setViewRotation(&p->rot, &gTempMatrix);
-        ApplyMatrix(&gTempMatrix, &gSkyBottomOffset, &gTempVec);
+        ApplyMatrix(&gTempMatrix, &gSkyOffsets[0], &gTempVec);
         p->bottom[i].vx = gTempVec.vx;
         p->bottom[i].vy = gTempVec.vy;
         p->bottom[i].vz = gTempVec.vz;
-        ApplyMatrix(&gTempMatrix, &gSkyTopOffset, &gTempVec);
+        ApplyMatrix(&gTempMatrix, &gSkyOffsets[1], &gTempVec);
         p->top[i].vx = gTempVec.vx;
         p->top[i].vy = gTempVec.vy;
         p->top[i].vz = gTempVec.vz;
@@ -1076,7 +1076,7 @@ s32 checkCitizenScared(Citizen *p) {
     s32 a;
     s32 r;
 
-    if (!(gMaskR1[2] & gPadMapped[0]) && !(gMaskR1[0] & gPadMapped[0])) {
+    if (!(gPadMasks.l1 & gPadMapped[0]) && !(gPadMasks.r1 & gPadMapped[0])) {
         return 0;
     }
     if ((s16)randRange(5) != 0) {
@@ -1154,7 +1154,7 @@ void citizenFleeTask(void) {
     }
 }
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/game_3B178", gCitizenColor);
+CVECTOR gCitizenColor = {255, 0, 0, 0};
 
 void citizenFleeTask(void);
 
@@ -1163,8 +1163,6 @@ void startCitizenFlee(void) {
     gCurTask->func = citizenFleeTask;
     citizenFleeTask();
 }
-
-extern CVECTOR gCitizenColor;
 
 void citizenTurnTask(void);
 void citizenStepAsideTask(void);
@@ -1810,7 +1808,7 @@ s32 isNearAndFast(s16 a, s16 b) {
 void enemyBrakeThink(void) {
     s16 *d = (s16 *)gCurTask->vals;
 
-    d[0xA7] = gMaskSquare;
+    d[0xA7] = gPadMasks.square;
 }
 
 typedef struct {
@@ -1855,7 +1853,7 @@ void followPath(void) {
         chooseEnemySpeed(d, a);
         p->padHeld = 0;
     } else if ((s16)chooseEnemySpeed(d, a) || p->speed < 0x400) {
-        p->padHeld |= gMaskCross;
+        p->padHeld |= gPadMasks.cross;
     }
     if (d < 0x5E8) {
         p->pathPoint++;
@@ -1881,7 +1879,7 @@ enemyChaseThink(void) {
     s32 d = distanceXZ32(&p->pos, &gTempVec2);
 
     if ((s16)chooseEnemySpeed(d, a)) {
-        p->padHeld |= gMaskCross;
+        p->padHeld |= gPadMasks.cross;
     }
     if (d < 0x5E8) {
         p->pathPoint++;
@@ -3433,7 +3431,230 @@ void pigeonsTask(void) {
     } while (i--);
 }
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/game_3B178", D_800B5848);
+s16 gLevelSkyHeights[] = {
+    -450, -650, -450, -450, 0, 0, -450, -650, -450, -650, 0, 0, 0, 0,
+};
+
+SVECTOR gSkyOffsets[] = {{0, 50, 3500}, {0, -400, 3500}};
+
+SVECTOR gSkyVerts[] = {
+    {-2000, 128, 8000},
+    {2000, 128, 8000},
+};
+
+u8 gPosedAnims[] = {5, 12, 4, 16, 15};
+
+SVECTOR gSteamQuad[] = {
+    {-100, 0, 100},
+    {100, 0, 100},
+    {-100, 0, -100},
+    {100, 0, -100},
+};
+
+u8 gPickupColors[][4] = {
+    {255, 0, 255, 0},
+    {0, 0, 255, 0},
+    {255, 196, 128, 0},
+    {128, 128, 255, 0},
+    {255, 64, 32, 0},
+    {255, 196, 128, 0},
+    {255, 80, 32, 0},
+};
+
+extern char gTextEms[];
+extern char gTextExtraLife[];
+extern char gTextLaunch[];
+extern char gTextNitro[];
+extern char gTextPoints[];
+extern char gTextTurbo[];
+
+char *gPickupTexts[] = {
+    gTextTurbo, gTextPoints, gTextLaunch, gTextEms, gTextNitro, gTextLaunch, gTextExtraLife,
+};
+
+extern char gTextSubway[];
+extern char gTextExit[];
+extern char gTextAquaduct[];
+extern char gTextFinish[];
+
+char *gExitSignTexts[] = {"/0 ", gTextSubway, gTextExit, gTextAquaduct, gTextFinish};
+
+char gRadarMessage[][2] = {
+    "H",
+    "E",
+    "L",
+    "L",
+    "O",
+    "",
+};
+
+CarStats gCarStats[] = {
+    {
+        {{-150, 0, 216}, {-159, 0, -478}, {151, 0, -477}, {150, 0, 216}, {90, 90, 70, 40}},
+        {384, 1280, 2240},
+        {0, 10, 2, 0, 110, 0, 88, 2, 160, 10},
+        1600,
+        {32, 0, 32, 0, 2, 0, 60, 0, 4},
+        128,
+        {0, 0, 0, 2},
+        0,
+        {208, 161, 2, 128, 97, 2},
+        200,
+        {140, 0, 0, 0, 44, 1, 0, 0, 200},
+    },
+    {
+        {{-150, 0, 216}, {-159, 0, -478}, {151, 0, -477}, {150, 0, 216}, {160, 90, 60, 40}},
+        {320, 640, 1088},
+        {160, 10, 2, 0, 80, 0, 0, 2, 192, 9},
+        1280,
+        {32, 0, 32, 0, 2, 0, 64, 0, 2},
+        128,
+        {0, 0, 0, 2},
+        0,
+        {208, 161, 2, 128, 97, 2},
+        200,
+        {140, 0, 0, 0, 44, 1, 0, 0, 200},
+    },
+    {
+        {{-150, 0, 216}, {-159, 0, -478}, {151, 0, -477}, {150, 0, 216}, {160, 50, 30, 20}},
+        {512, 960, 1600},
+        {128, 7, 2, 0, 55, 0, 0, 2, 0, 8},
+        1536,
+        {32, 0, 32, 0, 3, 0, 60, 0, 2},
+        128,
+        {0, 0, 0, 2},
+        0,
+        {208, 161, 2, 128, 97, 2},
+        200,
+        {140, 0, 0, 0, 44, 1, 0, 0, 200},
+    },
+    {
+        {{-150, 0, 216}, {-159, 0, -478}, {151, 0, -477}, {150, 0, 216}, {140, 40, 25, 15}},
+        {320, 640, 960},
+        {0, 5, 2, 0, 55, 0, 0, 2, 0, 8},
+        1024,
+        {32, 0, 32, 0, 2, 0, 48, 0, 3},
+        128,
+        {0, 0, 0, 2},
+        0,
+        {208, 161, 2, 128, 97, 2},
+        400,
+        {140, 0, 0, 0, 44, 1, 0, 0, 200},
+    },
+    {
+        {{-150, 0, 216}, {-159, 0, -478}, {151, 0, -477}, {150, 0, 216}, {140, 45, 25, 12}},
+        {512, 640, 960},
+        {0, 5, 1, 0, 55, 0, 0, 1, 0, 8},
+        1024,
+        {32, 0, 32, 0, 2, 0, 40, 0, 2},
+        128,
+        {0, 0, 0, 2},
+        0,
+        {208, 161, 2, 128, 97, 2},
+        400,
+        {140, 0, 0, 0, 44, 1, 0, 0, 200},
+    },
+    {
+        {{-150, 0, 216}, {-159, 0, -478}, {151, 0, -477}, {150, 0, 216}, {160, 80, 60, 50}},
+        {192, 640, 1440},
+        {128, 7, 2, 0, 80, 0, 200, 0, 0, 10},
+        1024,
+        {32, 0, 32, 0, 1, 0, 48, 0, 3},
+        128,
+        {0, 0, 0, 2},
+        0,
+        {208, 161, 2, 128, 97, 2},
+        200,
+        {140, 0, 0, 0, 44, 1, 0, 0, 200},
+    },
+    {
+        {{-150, 0, 216}, {-159, 0, -478}, {151, 0, -477}, {150, 0, 216}, {20, 20, 20, 20}},
+        {192, 640, 1440},
+        {64, 6, 2, 0, 44, 1, 0, 2, 128, 7},
+        960,
+        {32, 0, 32, 0, 2, 0, 64, 0, 3},
+        128,
+        {0, 0, 0, 2},
+        0,
+        {208, 161, 2, 128, 97, 2},
+        200,
+        {140, 0, 0, 0, 44, 1, 0, 0, 200},
+    },
+    {
+        {{-150, 0, 216}, {-159, 0, -478}, {151, 0, -477}, {150, 0, 216}, {140, 40, 25, 15}},
+        {320, 640, 960},
+        {0, 5, 2, 0, 55, 0, 0, 2, 224, 6},
+        1024,
+        {32, 0, 32, 0, 2, 0, 48, 0, 3},
+        128,
+        {0, 0, 0, 2},
+        0,
+        {208, 161, 2, 128, 97, 2},
+        200,
+        {140, 0, 0, 0, 44, 1, 0, 0, 200},
+    },
+    {
+        {{-150, 0, 216}, {-159, 0, -478}, {151, 0, -477}, {150, 0, 216}, {160, 50, 30, 20}},
+        {512, 960, 1600},
+        {128, 7, 2, 0, 55, 0, 0, 2, 0, 8},
+        1536,
+        {32, 0, 32, 0, 3, 0, 60, 0, 2},
+        128,
+        {0, 0, 0, 2},
+        0,
+        {208, 161, 2, 128, 97, 2},
+        200,
+        {140, 0, 0, 0, 44, 1, 0, 0, 200},
+    },
+    {
+        {{-150, 0, 216}, {-159, 0, -478}, {151, 0, -477}, {150, 0, 216}, {160, 90, 60, 40}},
+        {320, 640, 1088},
+        {160, 10, 2, 0, 80, 0, 0, 2, 192, 9},
+        1024,
+        {32, 0, 32, 0, 2, 0, 64, 0, 2},
+        128,
+        {0, 0, 0, 2},
+        0,
+        {208, 161, 2, 128, 97, 2},
+        200,
+        {140, 0, 0, 0, 44, 1, 0, 0, 200},
+    },
+    {
+        {{-150, 0, 216}, {-159, 0, -478}, {151, 0, -477}, {150, 0, 216}, {160, 50, 30, 20}},
+        {512, 960, 1600},
+        {128, 7, 2, 0, 244, 1, 88, 2, 64, 11},
+        1024,
+        {32, 0, 32, 0, 2, 0, 60, 0, 4},
+        128,
+        {0, 0, 0, 2},
+        0,
+        {208, 161, 2, 128, 97, 2},
+        200,
+        {140, 0, 0, 0, 44, 1, 0, 0, 200},
+    },
+};
+
+Look gLooks[] = {
+    {516, 564, 521, 533, 534, 0},
+    {568, 560, 573, 533, 535, 0},
+    {568, 564, 521, 533, 534, 0},
+    {704, 672, 736, 763, 670, 0},
+    {709, 676, 739, 763, 600, 0},
+    {714, 680, 754, 763, 766, 2},
+    {719, 684, 760, 763, 735, 2},
+    {724, 688, 757, 763, 734, 2},
+    {729, 692, 736, 763, 767, 0},
+    {516, 696, 739, 763, 601, 0},
+    {568, 700, 742, 763, 736, 0},
+    {640, 548, 745, 763, 671, 0},
+    {645, 564, 748, 763, 734, 0},
+    {650, 672, 751, 763, 735, 0},
+    {655, 676, 754, 763, 535, 0},
+    {660, 680, 757, 763, 534, 0},
+    {665, 684, 760, 763, 535, 0},
+    {704, 688, 521, 763, 600, 0},
+    {709, 692, 573, 763, 601, 0},
+};
 
 void freePigeons(void) {
     releaseMapObj(((Pigeons *)gCurTask->vals)->owner);
@@ -3660,8 +3881,6 @@ void boostPlayerVelocity(void) {
     }
 }
 
-extern u8 gPickupColors[][4];
-extern char *gPickupTexts[];
 int abs(int);
 void playBigCrash(void *p);
 void createCarFire(struct Task *parent, s32 arg1);
@@ -3871,8 +4090,6 @@ void createDirectionSpeech(s16 x, s16 z, u8 *obj) {
         }
     }
 }
-
-extern char *gExitSignTexts[];
 
 typedef struct {
     u8 pad0[0x10];
@@ -4136,7 +4353,7 @@ s16 drawPaper(Papers *p, s16 i) {
     return -1;
 }
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/game_3B178", gPaperTexs);
+u16 gPaperTexs[4] = {18920, 18880, 18600, 18560};
 
 s16 drawPaper();
 void releaseMapObj(s32 arg);
@@ -4353,7 +4570,6 @@ extern s16 gSinTable[];
 #define PAD (*(volatile s32 *)&gPad2Mapped)
 
 extern u8 gSkyTopColor[];
-extern char gRadarMessage[][2];
 extern char gTextN[];
 extern s16 gArrowX;
 extern s16 gArrowY;
@@ -4379,25 +4595,25 @@ void drawRadar(void) {
     if (gGameMode == 5 || gStageOver != 0) {
         return;
     }
-    if (gMaskSquare & PAD) {
-        if ((gMaskRight & PAD) && gArrowX < 276) {
+    if (gPadMasks.square & PAD) {
+        if ((gPadMasks.right & PAD) && gArrowX < 276) {
             gArrowX += 4;
         }
-        if ((gMaskLeft & PAD) && gArrowX > 44) {
+        if ((gPadMasks.left & PAD) && gArrowX > 44) {
             gArrowX -= 4;
         }
-        if ((gMaskUp[0] & PAD) && gArrowY > 48) {
+        if ((gPadMasks.up & PAD) && gArrowY > 48) {
             gArrowY -= 4;
         }
-        if ((gMaskUp[1] & PAD) && gArrowY < 200) {
+        if ((gPadMasks.down & PAD) && gArrowY < 200) {
             gArrowY += 4;
         }
     }
-    if (gMaskCircle & PAD) {
-        if ((gMaskRight & PAD) && gArrowSize < 1600) {
+    if (gPadMasks.circle & PAD) {
+        if ((gPadMasks.right & PAD) && gArrowSize < 1600) {
             gArrowSize += 100;
         }
-        if ((gMaskLeft & PAD) && gArrowSize > 100) {
+        if ((gPadMasks.left & PAD) && gArrowSize > 100) {
             gArrowSize -= 100;
         }
     }

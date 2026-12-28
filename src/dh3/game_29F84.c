@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pad_masks.h"
 #include "psyq/libapi.h"
 #include "psyq/libgpu.h"
 #include "psyq/libgte.h"
@@ -37,8 +38,6 @@ extern s16 gModelLight2;
 extern s16 gDebugView;
 extern s16 gDebugTextY;
 extern s32 gPad2PressedMapped;
-extern u16 gMaskL2;
-extern u16 gMaskR2;
 extern s16 gDebugAngle;
 extern void *gNextPrim;
 void wipeInitTask(void);
@@ -113,9 +112,9 @@ void handbrakeTurn(void) {
     if (o->airTime >= 9) {
         return;
     }
-    if ((u16)o->padPressed & gMaskL2) {
+    if ((u16)o->padPressed & gPadMasks.l2) {
         dir = -1;
-    } else if ((u16)o->padPressed & gMaskR2) {
+    } else if ((u16)o->padPressed & gPadMasks.r2) {
         dir = 1;
     } else {
         return;
@@ -128,7 +127,7 @@ void handbrakeTurn(void) {
         return;
     }
     if (o->gear >= 2) {
-        if ((u16)o->padHeld & gMaskCross) {
+        if ((u16)o->padHeld & gPadMasks.cross) {
             o->spin = dir * 180;
             addSpin(o, dir);
             o->speed = 0;
@@ -434,13 +433,13 @@ void carSinkTask(void) {
     Car *p = (Car *)gCurTask->vals;
     VECTOR v;
 
-    updateSiren(p, (gMaskR1[2] & gPadMapped[0]) || (gMaskR1[0] & gPadMapped[0]));
+    updateSiren(p, (gPadMasks.l1 & gPadMapped[0]) || (gPadMasks.r1 & gPadMapped[0]));
     p->rot.vx = 0;
     p->rot.vz = 0;
     v.vx = p->pos.vx;
     v.vz = p->pos.vz;
     v.vy = lerp12(p->pos.vy + 0x800, p->pos.vy, p->slide);
-    updateSiren(p, (gMaskR1[2] & gPadMapped[0]) || (gMaskR1[0] & gPadMapped[0]));
+    updateSiren(p, (gPadMasks.l1 & gPadMapped[0]) || (gPadMasks.r1 & gPadMapped[0]));
     drawDotColumn(&v);
     if (drawModelAt(gPlayerModel, &p->pos, &p->rot.vx)) {
         collideWithCars(gDrawOtz, p);
@@ -604,7 +603,7 @@ void carTask(void) {
         if (gTurbos != 0) {
             gTextOt = 2;
             drawNumber(gTurboMeterPos[0] + 0x1C, gTurboMeterPos[1], gTurbos, 0x400, 0x400, gColorRed, gColorGold);
-            if ((gMaskCircle & *(volatile s32 *)gPadPressedMapped) && p->turbo == 0) {
+            if ((gPadMasks.circle & *(volatile s32 *)gPadPressedMapped) && p->turbo == 0) {
                 playPickupSpeech();
                 gPlayerCar->gear = 1;
                 gPlayerCar->cornerVelY[0] -= 0x200;
@@ -620,7 +619,7 @@ void carTask(void) {
             }
         }
     }
-    if (gOptions->jumpCheat != 0 && (gMaskCircle & *(volatile s32 *)gPadPressedMapped) && p->airTime < 8) {
+    if (gOptions->jumpCheat != 0 && (gPadMasks.circle & *(volatile s32 *)gPadPressedMapped) && p->airTime < 8) {
         gPlayerCar->cornerVelY[3] = gPlayerCar->cornerVelY[0] = -1300;
         gPlayerCar->cornerVelY[2] = gPlayerCar->cornerVelY[1] = -1100;
         createBlastRing(&gPlayerCar->pos, 0xF0, 0x32);
@@ -637,10 +636,10 @@ void carTask(void) {
         }
     }
     if (gDebugView != 0) {
-        if (gMaskCircle & *(volatile s32 *)&gPad2PressedMapped) {
+        if (gPadMasks.circle & *(volatile s32 *)&gPad2PressedMapped) {
             skipToNextBomb();
         }
-        if (gMaskSquare & *(volatile s32 *)&gPad2PressedMapped) {
+        if (gPadMasks.square & *(volatile s32 *)&gPad2PressedMapped) {
             initSpawners();
             restartStage();
         }
@@ -668,7 +667,7 @@ void carTask(void) {
     p->tilt.vz -= p->spin / 2;
     if (p->externalView != 0) {
         p->pos.vy += gSinTable[(u16)p->tilt.vz & 0x7FF] * 35 >> 10;
-        updateSiren(p, (gMaskR1[2] & gPadMapped[0]) || (gMaskR1[0] & gPadMapped[0]));
+        updateSiren(p, (gPadMasks.l1 & gPadMapped[0]) || (gPadMasks.r1 & gPadMapped[0]));
         if (drawModelAt(gPlayerModel, &p->pos, &p->tilt.vx) && collideWithCars(gDrawOtz, p)) {
             playCrashSound(&p->pos, 2);
         }
@@ -718,7 +717,8 @@ void carTask(void) {
     }
 }
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/game_29F84", D_800B5790);
+/* never read */
+u8 gUnusedColor5790[4] = {224, 224, 200, 0};
 
 typedef struct {
     u8 data[6000];
@@ -887,7 +887,7 @@ void carHoldTask(void) {
 
     p->rot.vx = 0;
     p->rot.vz = 0;
-    updateSiren(p, (gMaskR1[2] & gPadMapped[0]) || (gMaskR1[0] & gPadMapped[0]));
+    updateSiren(p, (gPadMasks.l1 & gPadMapped[0]) || (gPadMasks.r1 & gPadMapped[0]));
     if (drawModelAt(gPlayerModel, &p->pos, &p->rot.vx)) {
         collideWithCars(gDrawOtz, p);
     }

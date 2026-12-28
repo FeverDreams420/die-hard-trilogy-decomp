@@ -19,7 +19,6 @@ extern u8 gWalkableCells[];
 extern CarStats gCarStats[];
 extern Look gLooks[];
 extern StageInfo gStageInfo[];
-extern u16 gMaskCircle;
 extern s16 gFrameStep;
 extern s32 gFlipCount;
 extern u8 gColorWhite[];

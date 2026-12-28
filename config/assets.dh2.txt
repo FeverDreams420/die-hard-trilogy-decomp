@@ -9,3 +9,11 @@ gCardIcon3 u8 128
 gCardIcon1 u8 128
 gFont s32 3894
 gLogoMesh u8 9920
+gBootCluts u32 64
+gBootCluts u32 64
+gBootCluts u32 64
+gBootCluts u32 64
+gBootCluts u32 64
+gBootCluts u32 64
+gBootCluts u32 64
+gBootCluts u32 64

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pad_masks.h"
 #include "psyq/libapi.h"
 #include "psyq/libcd.h"
 #include "psyq/libetc.h"
@@ -1009,7 +1010,9 @@ u32 gBootTexture[1048] = {
 #include "dh2/assets/gBootTexture.inc"
 };
 
-INCLUDE_DATA("asm/dh2/nonmatchings/engine/system", gBootCluts);
+u32 gBootCluts[8][8] = {
+#include "dh2/assets/gBootCluts.inc"
+};
 
 void removeTasksByFlags(s16 mask) {
     struct Task *cur = gCurTask;
@@ -1303,7 +1306,6 @@ extern void InitPAD(u8 *bufA, s32 lenA, u8 *bufB, s32 lenB);
 
 extern s16 gPadReadCount;
 extern s16 gUnusedBoot;
-extern u32 gBootCluts[][8];
 
 void bootTask(void) {
     RECT rect;
@@ -1663,9 +1665,6 @@ extern DVECTOR gAimPos[];
 extern DVECTOR gMouseMove[];
 extern s16 gGameNumber;
 extern s16 gGunRequest;
-extern u16 gMaskStart;
-extern u16 gMaskCross;
-extern u16 gMaskStartOrCross;
 extern s16 gButtonMap;
 u16 remapButtons(u16 bits, s16 idx);
 
@@ -1727,7 +1726,7 @@ void readPads(void) {
         } else if ((&gPadBuffer0)[i][1] == 0x41) {
             if (mode[i] != 1) {
                 gPadChanged = -1;
-                gMaskStartOrCross = gMaskStart + gMaskCross;
+                gPadMasks.startOrCross = gPadMasks.start + gPadMasks.cross;
             }
             gPadPrev[i] = ((volatile s32 *)&gPadHeld)[i];
             ((volatile s32 *)&gPadHeld)[i] = ((&gPadBuffer0)[i][3] + ((&gPadBuffer0)[i][2] << 8)) ^ 0xFFFF;

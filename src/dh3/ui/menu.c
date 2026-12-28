@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pad_masks.h"
 #include "psyq/libetc.h"
 #include "psyq/libgpu.h"
 #include "task.h"
@@ -18,7 +19,252 @@ s16 gAccelHeld = 0;
 
 s16 gBrakeHeld = 0;
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/ui/menu", D_800B589C);
+void openPauseMenu(MenuState *obj);
+void closeMenu(MenuState *obj);
+void closeMenu2(MenuState *obj);
+
+/* never read */
+MenuPage gUnusedMappersMenu = {
+    160,
+    60,
+    2048,
+    1024,
+    "MAPPERS",
+    0,
+    0,
+    {
+        {"USE EDITOR", 6, closeMenu, 0, 0},
+        {"EDITOR OFF", 6, openPauseMenu, 0, 0},
+        {"CONTINUE", 6, closeMenu2, 0, 0},
+    },
+};
+
+void closeMenu2(MenuState *obj);
+extern char gTextContinue[];
+extern char gTextOptions[];
+extern char gTextPauseMode[];
+extern char gTextQuit[];
+void openMenuPage(MenuState *obj, s16 i);
+
+MenuPage gPauseMenu = {
+    160,
+    58,
+    2048,
+    1024,
+    gTextPauseMode,
+    0,
+    0,
+    {
+        {gTextContinue, 6, closeMenu2, 0, 0},
+        {gTextQuit, 6, openMenuPage, 3, 0},
+        {gTextOptions, 6, openMenuPage, 4, 0},
+    },
+};
+
+extern char gTextNo[];
+extern char gTextNotReallySure[];
+extern char gTextQuit2[];
+extern char gTextYes[];
+void quitToTitle(MenuState *obj, s32 unused);
+
+MenuPage gQuitMenu = {
+    160,
+    58,
+    2048,
+    1024,
+    gTextQuit2,
+    0,
+    1,
+    {
+        {gTextNo, 6, closeMenu2, 0, 0},
+        {gTextYes, 6, quitToTitle, 0, 0},
+        {gTextNotReallySure, 6, openMenuPage, 5, 0},
+    },
+};
+
+extern char gTextBlood[];
+extern char gTextMusic[];
+extern char gTextSaveToSlot[];
+extern char gTextSound[];
+void updateSlider();
+
+MenuPage gOptionsMenu = {
+    60,
+    50,
+    2048,
+    768,
+    gTextOptions,
+    -1,
+    1,
+    {
+        {gTextMusic, 0, updateSlider, 0, 0},
+        {gTextSound, 0, updateSlider, 1, 0},
+        {gTextSaveToSlot, 6, openMenuPage, 7, 0},
+        {gTextBlood, 0, updateSlider, 3, 0},
+    },
+};
+
+extern char gTextAnalog[];
+void updatePedalRange(void);
+
+MenuPage gPedalMenu = {
+    60,
+    42,
+    2048,
+    768,
+    gTextOptions,
+    -1,
+    1,
+    {
+        {gTextMusic, 0, updateSlider, 0, 0},
+        {gTextSound, 0, updateSlider, 1, 0},
+        {gTextSaveToSlot, 6, openMenuPage, 7, 0},
+        {gTextBlood, 0, updateSlider, 3, 0},
+        {gTextAnalog, -2, updatePedalRange, 3, 0},
+    },
+};
+
+extern char gTextAskAFriend[];
+extern char gTextDoYouWantTo[];
+extern char gTextThinkAboutIt[];
+extern char gTextTryAgain[];
+
+MenuPage gThinkMenu = {
+    160,
+    58,
+    2048,
+    1024,
+    gTextDoYouWantTo,
+    0,
+    3,
+    {
+        {gTextThinkAboutIt, 6, openMenuPage, 2, 0},
+        {gTextAskAFriend, 6, openMenuPage, 6, 0},
+        {gTextTryAgain, 6, openMenuPage, 3, 0},
+    },
+};
+
+extern char gTextBlank[];
+extern char gTextGetALife[];
+
+MenuPage gGetALifeMenu = {160, 80, 2048, 1024, gTextGetALife, 0, 5, {{gTextBlank, 6, closeMenu2, 0, 0}}};
+
+void changePlayer(void);
+extern char gTextSaveGame[];
+extern char gTextUseSlot0[];
+void saveGame(s32 menu, s16 mode);
+
+MenuPage gSaveMenu = {
+    160,
+    50,
+    2048,
+    1024,
+    gTextSaveGame,
+    0,
+    4,
+    {
+        {gTextNo, 6, closeMenu2, 0, 0},
+        {gTextYes, 6, saveGame, 0, 0},
+        {gTextUseSlot0, -1, changePlayer, 0, 0},
+    },
+};
+
+void exitGame(void);
+extern char gTextExit[];
+extern char gTextPlayGame[];
+void startNewGame(void);
+
+MenuPage gTitleMenu = {
+    160,
+    130,
+    1536,
+    512,
+    gTextBlank,
+    0,
+    0,
+    {{gTextPlayGame, 16, startNewGame, 0, 0}, {gTextExit, 16, exitGame, 0, 0}},
+};
+
+void continueGame(void);
+extern char gTextContinueGame[];
+extern char gTextNewGame[];
+
+MenuPage gTitleContinueMenu = {
+    160,
+    122,
+    1536,
+    512,
+    gTextBlank,
+    0,
+    0,
+    {
+        {gTextContinueGame, 16, continueGame, 0, 0},
+        {gTextNewGame, 16, startNewGame, 0, 0},
+        {gTextExit, 16, exitGame, 0, 0},
+    },
+};
+
+StageInfo gStageInfo[] = {
+    {0, 0, 0, 0, 1, 0},
+    {5, 0, 1, 5, 0, -1},
+    {3, 0, 0, 1, 2, 0},
+    {5, 1, 1, 5, 0, -1},
+    {8, 0, 0, 2, 2, 0},
+    {5, 2, 1, 5, 0, -1},
+    {7, 0, 0, 3, 2, 0},
+    {9, 0, 0, 1, 2, 0},
+    {2, 0, 0, 2, 1, 0},
+    {5, 3, 1, 5, 0, -1},
+    {6, 0, 0, 0, 2, 0},
+    {1, 0, 0, 3, 3, 0},
+    {12, 0, 1, 6, 0, -1},
+    {4, 0, 0, 4, 3, 0},
+    {12, 1, 1, 6, 0, -1},
+    {10, 0, 0, 4, 4, 0},
+};
+
+StageBackColor gStageBackColors[] = {
+    {90, 90, 90},
+    {0, 0, 0},
+    {84, 99, 48},
+    {0, 0, 0},
+    {32, 32, 32},
+    {0, 0, 0},
+    {80, 80, 80},
+    {84, 99, 48},
+    {32, 32, 32},
+    {0, 0, 0},
+    {70, 70, 70},
+    {80, 80, 80},
+    {0, 0, 0},
+    {30, 36, 38},
+    {0, 0, 0},
+    {30, 36, 38},
+};
+
+ColorPair gSkyColors[] = {
+    {58, 89, 219, 0, 198, 198, 255},
+    {38, 38, 204, 0, 198, 198, 255},
+    {38, 38, 204, 0, 198, 198, 255},
+    {25, 25, 219, 0, 198, 198, 255},
+    {25, 25, 219, 0, 198, 198, 255},
+    {8, 8, 196, 0, 196, 196, 255},
+    {8, 8, 196, 0, 196, 196, 255},
+    {0, 0, 186, 0, 204, 204, 255},
+    {35, 48, 168, 0, 196, 198, 247},
+    {68, 84, 150, 0, 186, 192, 242},
+    {68, 84, 150, 0, 186, 192, 242},
+    {91, 104, 135, 0, 178, 191, 229},
+    {0, 0, 0, 0, 0, 0, 0},
+    {0, 0, 0, 0, 0, 0, 0},
+    {0, 0, 0, 0, 0, 0, 0},
+    {0, 0, 0, 0, 0, 0, 0},
+    {0, 0, 0, 0, 0, 0, 0, 12},
+    {0, 4, 0, 0, 0, 0, 0, 8},
+    {0, 0, 0, 0, 0, 0, 0},
+    {0, 0, 0, 0, 0, 0, 0},
+    {0, 0, 0, 0, 0, 0, 0},
+};
 
 extern s16 gUnusedViewFlag;
 
@@ -27,11 +273,11 @@ void func_80051410(void) {
 }
 
 void changePlayer(void) {
-    if ((gMaskRight & gPadPressed[0]) || (gMaskCross & gPadPressed[0])) {
+    if ((gPadMasks.right & gPadPressed[0]) || (gPadMasks.cross & gPadPressed[0])) {
         playMenuMoveSound();
         gSaveData->currentPlayer++;
     }
-    if (gMaskLeft & gPadPressed[0]) {
+    if (gPadMasks.left & gPadPressed[0]) {
         playMenuMoveSound();
         gSaveData->currentPlayer--;
     }
@@ -46,8 +292,8 @@ void updatePedals(void) {
     if (gPadTypes[0] == 3) {
         if (gPedals > 0x80) {
             if (gAccelHeld != 0) {
-                gPadPressed[0] |= gMaskUp[6];
-                *(volatile s32 *)gPadPressedMapped |= gMaskUp[6];
+                gPadPressed[0] |= gPadMasks.cross;
+                *(volatile s32 *)gPadPressedMapped |= gPadMasks.cross;
             }
             gAccelHeld = 0;
         } else {
@@ -55,8 +301,8 @@ void updatePedals(void) {
         }
         if (gBrakePedal > 0x80) {
             if (gBrakeHeld != 0) {
-                gPadPressed[0] |= gMaskUp[6];
-                *(volatile s32 *)gPadPressedMapped |= gMaskUp[6];
+                gPadPressed[0] |= gPadMasks.cross;
+                *(volatile s32 *)gPadPressedMapped |= gPadMasks.cross;
             }
             gBrakeHeld = 0;
         } else {
@@ -138,8 +384,6 @@ void resetMenu(MenuState *p) {
     p->openAngle = 0;
 }
 
-extern MenuPage gPauseMenu;
-
 void openPauseMenu(MenuState *obj) {
     obj->page = &gPauseMenu;
     resetMenu(obj);
@@ -150,8 +394,6 @@ void closeMenu(MenuState *obj) {
 }
 
 extern MenuPage *gMenuPages[];
-extern MenuPage gOptionsMenu;
-extern MenuPage gPedalMenu;
 
 void openMenuPage(MenuState *obj, s16 i) {
     MenuPage *p = gMenuPages[i];
@@ -318,7 +560,7 @@ void updatePedalRange(void) {
 
     updatePedals();
     v = gAimPos * 16;
-    if (gMaskCross & gPadPressed[0]) {
+    if (gPadMasks.cross & gPadPressed[0]) {
         gOptions->pedalCentre = v;
         gOptions->pedalMin = v;
         gOptions->pedalMax = v;
@@ -357,11 +599,11 @@ typedef struct {
 void updateSlider(SoundMenu *s) {
     SoundChannels *chs = s->chs;
 
-    if (gMaskRight & gPadHeld[0]) {
+    if (gPadMasks.right & gPadHeld[0]) {
         chs->ch[s->cur].vol = stepTowards((s16)chs->ch[s->cur].vol, 0x1000, 0x80);
         func_80053AA8();
     }
-    if (gMaskLeft & gPadHeld[0]) {
+    if (gPadMasks.left & gPadHeld[0]) {
         chs->ch[s->cur].vol = stepTowards((s16)chs->ch[s->cur].vol, 0, 0x80);
         func_80053AA8();
     }
@@ -506,8 +748,6 @@ void func_80052818(void) {
     u8 unused[24];
 }
 
-extern u16 gMaskDown;
-extern u16 gMaskTriangle;
 extern u8 gTextPressIToSetCentre[];
 extern u8 gTextThenTwistToCalibrate[];
 extern u8 gTextUseLeftAndRightTo[];
@@ -524,7 +764,7 @@ s32 c;
     MenuItem *item = &page->items[p->selected];
     s32 kind;
 
-    if (gMaskDown & gPadPressed[0]) {
+    if (gPadMasks.down & gPadPressed[0]) {
         playMenuMoveSound();
         p->itemColor[p->selected] = 0;
         p->selected++;
@@ -534,7 +774,7 @@ s32 c;
         p->itemColor[p->selected] = 2;
         p->flash[p->selected] = 0x1000;
     }
-    if (gMaskUp[0] & gPadPressed[0]) {
+    if (gPadMasks.up & gPadPressed[0]) {
         playMenuMoveSound();
         p->itemColor[p->selected] = 0;
         p->selected--;
@@ -546,7 +786,7 @@ s32 c;
         p->itemColor[p->selected] = 2;
         p->flash[p->selected] = 0x1000;
     }
-    if ((gMaskTriangle & gPadPressed[0]) && page->back != 0) {
+    if ((gPadMasks.triangle & gPadPressed[0]) && page->back != 0) {
         playMenuMoveSound();
         openMenuPage((MenuState *)p, page->back);
     }
@@ -570,7 +810,7 @@ s32 c;
         updateSlider((SoundMenu *)p);
     } else if (kind == -1) {
         changePlayer();
-    } else if (gPadPressed[0] & gMaskUp[kind]) {
+    } else if (gPadPressed[0] & ((u16 *)&gPadMasks)[kind]) {
         playMenuMoveSound();
         item->func(p, item->arg);
     }
@@ -597,9 +837,6 @@ void titleMenuTask(void) {
         gSaveData->attractMode = 0;
     }
 }
-
-extern MenuPage gTitleContinueMenu;
-extern MenuPage gTitleMenu;
 
 void titleMenuTask(void);
 
@@ -635,7 +872,6 @@ extern s16 gVblankPaused;
 extern s16 gCardOverwrite;
 extern s16 gSoundOff;
 extern s16 gUnusedViewFlag;
-extern u16 gMaskSelect;
 extern volatile s32 gPadReleased[];
 void pauseTask(void) {
     MenuState *d = (MenuState *)gCurTask->vals;
@@ -652,8 +888,8 @@ void pauseTask(void) {
     }
     if (d->closed != 0) {
         if (gPadTypes[0] != 0) {
-            if (gMaskSelect & *(volatile u32 *)gPadHeld) {
-                if (gMaskStart & *(volatile u32 *)gPadHeld) {
+            if (gPadMasks.select & *(volatile u32 *)gPadHeld) {
+                if (gPadMasks.start & *(volatile u32 *)gPadHeld) {
                     d->holdTimer += 2;
                     if ((s16)(d->holdTimer - 1) > 60) {
                         quitToTitle(d, 0);
@@ -663,7 +899,7 @@ void pauseTask(void) {
                 d->holdTimer = 0;
                 return;
             }
-            if (!(gMaskStart & gPadPressed[0])) {
+            if (!(gPadMasks.start & gPadPressed[0])) {
                 d->holdTimer = 0;
                 return;
             }
@@ -700,13 +936,13 @@ void pauseTask(void) {
     muteCdAudio();
     gCardOverwrite = 0;
     while (d->open != 0 || gFrameIndex == (s16)frame) {
-        if (gDebugView != 0 && (gMaskTriangle & gPadPressed[1])) {
+        if (gDebugView != 0 && (gPadMasks.triangle & gPadPressed[1])) {
             gSaveData->textStyle = (gSaveData->textStyle + 1) % 6;
         }
         flipMenuFrame();
         updatePedals();
         updateCdAudio();
-        if ((gMaskTriangle & gPadPressed[0]) && page == &gPauseMenu) {
+        if ((gPadMasks.triangle & gPadPressed[0]) && page == &gPauseMenu) {
             playMenuMoveSound();
             gUnusedViewFlag = 0;
             nextView();
@@ -745,7 +981,7 @@ void pauseTask(void) {
         }
         if (d->page == &gOptionsMenu || d->page == &gPedalMenu) {
             if (d->selected == 1) {
-                if ((gMaskCross & gPadPressed[0]) || (gMaskLeft & gPadReleased[0]) || (gMaskRight & gPadReleased[0])) {
+                if ((gPadMasks.cross & gPadPressed[0]) || (gPadMasks.left & gPadReleased[0]) || (gPadMasks.right & gPadReleased[0])) {
                     playMenuSelectSound();
                 }
             } else if (d->selected == 0) {
@@ -758,7 +994,7 @@ void pauseTask(void) {
         if (gGameMode == 9) {
             d->open = 0;
         }
-        if (gMaskStart & gPadPressed[0]) {
+        if (gPadMasks.start & gPadPressed[0]) {
             d->open = 0;
         }
         if ((s16)readCheatKeys() != 0) {
@@ -778,14 +1014,14 @@ void pauseTask(void) {
     }
 }
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/ui/menu", D_800B58B0);
+/* never read */
+SVECTOR gUnusedOffset = {0, 0, 512};
+
+/* never read */
+SVECTOR gUnusedOffset2 = {0, 0, 0};
 
 extern s16 gUnusedPauseInit;
 extern s16 gPauseResult;
-extern MenuPage gQuitMenu;
-extern MenuPage gThinkMenu;
-extern MenuPage gGetALifeMenu;
-extern MenuPage gSaveMenu;
 
 void pauseTask(void);
 
@@ -838,23 +1074,23 @@ void levelSelectTask(void) {
     drawText(0xA0, 0x50, "X TO LOAD LEVEL", 2000, 1000, gColorGold, gColorRed);
     drawNumber(0xA0, 0x6E, gStage + 1, 2000, 1000, gColorGold, gColorRed);
     drawText(0xA0, 0x8C, names[(s16)gStageInfo[gStage].level].text, 3000, 1000, gColorGold, gColorRed);
-    if (gMaskRight & *(volatile s32 *)&gPad2Pressed) {
+    if (gPadMasks.right & *(volatile s32 *)&gPad2Pressed) {
         gStage = (gStage + 1) % 16;
     }
-    if (gMaskLeft & *(volatile s32 *)&gPad2Pressed) {
+    if (gPadMasks.left & *(volatile s32 *)&gPad2Pressed) {
         gStage = (gStage + 15) % 16;
     }
-    if (gMaskCross & *(volatile s32 *)&gPad2Pressed) {
+    if (gPadMasks.cross & *(volatile s32 *)&gPad2Pressed) {
         gLoadedLevel = -1;
         gLevel = gStageInfo[gStage].level;
         removeCurrentTask();
         gEndReason = 3;
     }
-    if (gMaskSelect & *(volatile s32 *)&gPad2Pressed) {
+    if (gPadMasks.select & *(volatile s32 *)&gPad2Pressed) {
         removeCurrentTask();
     }
     drawText(0xA0, 0x28, "A TO TOGGLE CLOCK", 1400, 1000, gColorGreen, gColorGreen);
-    if (gMaskTriangle & *(volatile s32 *)&gPad2Pressed) {
+    if (gPadMasks.triangle & *(volatile s32 *)&gPad2Pressed) {
         gOptions->timerOn = gOptions->timerOn == 0;
         removeCurrentTask();
     }

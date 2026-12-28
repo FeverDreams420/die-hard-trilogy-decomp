@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pad_masks.h"
 #include "psyq/libgpu.h"
 #include "psyq/libgte.h"
 #include "task.h"
@@ -876,13 +877,13 @@ void texPageViewTask(void) {
             AddPrim(gCurOt + 5, p);
         }
     }
-    if (gMaskLeft[1] & *(volatile s32 *)&gPad2PressedMapped) {
+    if (gPadMasks.right & *(volatile s32 *)&gPad2PressedMapped) {
         (*page)++;
     }
-    if (gMaskLeft[0] & *(volatile s32 *)&gPad2PressedMapped) {
+    if (gPadMasks.left & *(volatile s32 *)&gPad2PressedMapped) {
         (*page)--;
     }
-    if (!(gMaskLeft[4] & *(volatile s32 *)&gPad2Mapped)) {
+    if (!(gPadMasks.cross & *(volatile s32 *)&gPad2Mapped)) {
         removeCurrentTask();
     }
 }

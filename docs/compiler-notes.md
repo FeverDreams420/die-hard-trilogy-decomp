@@ -702,6 +702,8 @@ Patterns that turned a near-miss into a match. Each names the DH1 function where
   - A string or initialiser moved into C no longer carries the padding that its assembly item had, so the jump table after it may need a `JTBL_PAD_<exe>` entry in the Makefile.
 - **Images and meshes inside an EXE** stay out of the repo: `config/assets.<exe>.txt` lists them, `make split` writes them to `asm/<exe>/assets/`, and the C file defines the array around an `#include`.
 - **Small arrays need their size written out:** `u8 gColorWhite[4] = {...}` goes to `.sdata`, but `u8 gColorWhite[] = {...}` after an `extern u8 gColorWhite[];` goes to `.data`, because GCC picks the section from the size it knew at the first declaration.
+- **Items of 8 bytes or less in `.data`** are arrays written without a size (`s16 gRivalSpeeds[] = {1024, 1024, 1024};`) or members of a larger struct (`gPadMasks`).
+- **String literals in a table** (`char *gCardErrorTexts[] = {"NoError", ...}`) are written out last to first, the ones of 8 bytes or less in `.sdata`. Tag the first `.sdata` one as `// in C, written by <table>` when it starts a file's section.
 - **A variable defined in the wrong file shows in the code:** if defining it in C makes functions of that file 4 bytes shorter per access (`$gp` instead of `lui`), the original had it in another file.
 - Strings used inline need the later functions' `INCLUDE_RODATA` lines moved below the function (DH2 0x80041558).
 - **Address of field 0 in an argument register, other fields through `%hi/%lo`** (`lui a1`/`addiu a1`, `lhu v0,0(a1)`): the address is also an argument of the next call. Look for a missing parameter before trying pointers or `volatile` (DH2 0x8002225C, 0x8005E6F4).

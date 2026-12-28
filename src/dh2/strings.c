@@ -139,7 +139,16 @@ char gTextChooseYourVillains[] = "CHOOSE YOUR VILLAINS";
 
 char gTextReloadingLevel[] = "RELOADING LEVEL 1";
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/strings", D_800B621C);
+RECT gQuitRect = {640, 0, 320, 256};
+
+/* never read */
+s32 gUnusedInit6224 = 0;
+
+/* never read */
+u8 gUnusedColor6228[4] = {0, 0, 0, 128};
+
+/* never read */
+u8 gUnusedColor622C[4] = {255, 0, 0, 128};
 
 RECT gClutRowRect = {0, 0, 16, 1};
 

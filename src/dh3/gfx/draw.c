@@ -3324,11 +3324,9 @@ typedef struct {
     u32 code[2];
 } SplitFace;
 
-extern RECT gTileTexWindow;
-
 RECT gFullTexWindow = {0, 0, 255, 255};
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/gfx/draw", gTileTexWindow);
+RECT gTileTexWindow = {0, 196, 63, 63};
 
 void drawSplitQuadSemiFront(MapFaceUv *f) {
     PackedFT4 *prim;
@@ -3457,7 +3455,10 @@ s16 gTileQuadTex[4] = {584, 585, 586, 587};
 
 u16 gTileQuadX[4] = {0, 1, 0, 1};
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/gfx/draw", gTileQuadY);
+u16 gTileQuadY[4] = {0, 0, 1, 1};
+
+/* never read */
+SVECTOR gUnusedOffset57C0 = {0, 0, 80};
 
 extern void ReadSZfifo3(s32 *sz0, s32 *sz1, s32 *sz2);
 extern void drawTriClamped(MapFaceUv *f, PackedFT3 *prim);
@@ -3619,8 +3620,6 @@ void drawUprightModelQuad(UprightQuad *f) {
     }
 }
 
-extern u16 gTileQuadY[];
-
 void drawFourTilesSemi(s32 size, s32 x, s32 y, s32 col) {
     POLY_FT4 *prim = gNextPrim;
     TexInfo *tex;
@@ -3662,8 +3661,6 @@ void drawFourTilesSemi(s32 size, s32 x, s32 y, s32 col) {
     } while (i--);
     gNextPrim = prim;
 }
-
-extern u16 gTileQuadY[];
 
 void drawFourTiles(size, x, y)
 u16 size;

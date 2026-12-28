@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pad_masks.h"
 #include "psyq/libgpu.h"
 #include "psyq/libgte.h"
 #include "psyq/libspu.h"
@@ -540,7 +541,7 @@ void resultsTask(void) {
     scoreTask();
     if (gLoadState == 6) {
         drawSkipHelp();
-        if (gMaskStart & *(volatile s32 *)gPadPressedMapped) {
+        if (gPadMasks.start & *(volatile s32 *)gPadPressedMapped) {
             gScore = p->finalScore;
             gPendingScore = 0;
             dismissResultsRows();
