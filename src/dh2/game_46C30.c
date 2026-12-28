@@ -1137,20 +1137,16 @@ typedef struct {
     s16 tinted;
 } Shell;
 
-// NON_MATCHING: order of the frame byte load and registers of the scaled sines
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh2/nonmatchings/game_46C30", shellTask);
-#else
 void shellTask(void) {
     Shell *d = (Shell *)gCurTask->vals;
     POLY_FT4 *prim = gNextPrim;
     SVECTOR p;
-    s16 c = gSinTable[(d->ang + 0xDCA) & 0xFFF] * 3 >> 11;
     s16 s = gSinTable[(d->ang + 0x9CA) & 0xFFF] * 3 >> 11;
-    s16 s2 = s * 2;
+    s16 c = gSinTable[(d->ang + 0xDCA) & 0xFFF] * 3 >> 11;
     s16 c2 = c * 2;
+    s16 s2 = s * 2;
     s16 f;
-    s32 n;
+    s16 n;
     s16 v;
     TexWords *t;
 
@@ -1163,12 +1159,12 @@ void shellTask(void) {
     v = d->frame >> 8;
     n = v / 2 + 0x20;
     d->frame += d->step;
+    f = v;
     if (d->frame < 0) {
         d->frame += 0x1100;
     } else if (d->frame >= 0x1100) {
         d->frame -= 0x1100;
     }
-    f = v;
     prim->x0 = p.vx - s - c2;
     prim->y0 = s2 + (p.vy - c);
     prim->x1 = s + p.vx - c2;
@@ -1208,7 +1204,6 @@ void shellTask(void) {
         removeCurrentTask();
     }
 }
-#endif
 
 extern WeaponKind gWeaponKinds[];
 
@@ -7477,11 +7472,6 @@ void drawWeaponHud(WeaponSlot *o) {
     }
 }
 
-// NON_MATCHING: 26 lines, registers only
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh2/nonmatchings/game_46C30", flatOp);
-#else
-
 extern DVECTOR gFlatVerts[][5];
 extern SVECTOR gRelPos;
 extern SVECTOR D_800B6650;
@@ -7559,8 +7549,8 @@ void flatOp(Actor *o) {
     }
     py = dx * 64;
     px = dy * 96;
-    p[0].vx = -((nx * px >> 1) / (len * gOtz)) + p[0].vx;
-    p[0].vy += (nx * py >> 1) / (len * gOtz);
+    p[0].vx -= nx * px / 2 / (len * gOtz);
+    p[0].vy += nx * py / 2 / (len * gOtz);
     i = nx + 1;
     while (i--) {
         j = ny + 1;
@@ -7621,7 +7611,6 @@ void flatOp(Actor *o) {
     }
     PopMatrix();
 }
-#endif
 
 INCLUDE_SDATA("asm/dh2/nonmatchings/game_46C30", D_800B6650);
 

@@ -59,10 +59,6 @@ typedef struct {
     s16 blastSize;
 } Fireball;
 
-// NON_MATCHING: order of 4 instructions
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh2/nonmatchings/effect/effect", fireballTask);
-#else
 void fireballTask(void) {
     SVECTOR unused;
     s16 sxy[2];
@@ -90,10 +86,10 @@ void fireballTask(void) {
     } else {
         d->blastSize += gFrameStep * 2;
     }
-    if (d->blastSize < 0x3C0) {
-        size = d->blastSize * 3;
-        addBlastAt(d, size, d->blastSize * 5, d->blastSize * 8, 2);
-        damageFacesNear((void *)d, size, 1);
+    size = d->blastSize;
+    if (size < 0x3C0) {
+        addBlastAt(d, size * 3, size * 5, size * 8, 2);
+        damageFacesNear((void *)d, size * 3, 1);
     }
     PushMatrix();
     SetRotMatrix(&gViewMatrix);
@@ -175,7 +171,6 @@ void fireballTask(void) {
         removeCurrentTask();
     }
 }
-#endif
 
 void fireballTask(void);
 
