@@ -428,7 +428,7 @@ s32 averageDepth(s16 a, s16 b) {
     return (a + b - 0x100) >> 6;
 }
 
-// NON_MATCHING: order of a few instructions around scale and shift
+// NON_MATCHING: case 15 loads the texture's first word 3 instructions later than the original, into a2 instead of a1
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh3/nonmatchings/gfx/anim", drawCharacter);
 
@@ -512,6 +512,7 @@ s16 drawCharacter(VECTOR *pos, SVECTOR *rot, int fade, int unused, CharAnim *ani
     s16 ox0, ox1, ox2, ox3;
     s32 d;
     s16 page;
+    s32 dist;
 
     n = 0;
     headZ2 = 0;
@@ -660,16 +661,17 @@ s16 drawCharacter(VECTOR *pos, SVECTOR *rot, int fade, int unused, CharAnim *ani
         i = ((-relyaw - data->frames[frame].heading + 0x100) >> 9) & 7;
         headTex = gHeadFrames[i] * 40;
         mirror = gHeadMirror[i];
+        dist = a.vz;
         page = gDrawStep + 1;
         if (gDrawSteps[page].dispBuffer == -1) {
             page = 0;
         }
-        scale = ((a.vz >> 1) + 0x1000000) / a.vz;
+        scale = ((dist >> 1) + 0x1000000) / dist;
         scale = (scale * gProjDist + 0x80) >> 8;
         center.vx = gScreenWidth >> 1;
         center.vy = (gScreenHeight >> 1) + gScreenOffsetY;
         shift = 16;
-        if (a.vz > 0xBE8) {
+        if (dist > 0xBE8) {
             bone = (Bone *)gBones2;
             if (anim->body != 4) {
                 bone = (Bone *)gBones3;
@@ -1207,6 +1209,7 @@ s16 drawCharacter(VECTOR *pos, SVECTOR *rot, int fade, int unused, CharAnim *ani
                 break;
             }
             case 15: {
+                u32 uv;
                 RotTrans(bone->v[0], &a, &gGteFlag);
                 RotTrans(bone->v[1], &b, &gGteFlag);
                 dx = b.vx - a.vx;
@@ -1228,6 +1231,7 @@ s16 drawCharacter(VECTOR *pos, SVECTOR *rot, int fade, int unused, CharAnim *ani
                 gTempPos.vx = ex;
                 gTempPos.vy = ey;
                 p->x0 = (ax - ey) - ex;
+                uv = *(u32 *)&gTexInfo[533].u0;
                 p->y0 = (ay + ex) - ey;
                 p->x1 = ey + (ax - ex);
                 p->y1 = (ay - ey) - ex;
@@ -1235,7 +1239,7 @@ s16 drawCharacter(VECTOR *pos, SVECTOR *rot, int fade, int unused, CharAnim *ani
                 p->y3 = (by + ey) - ex;
                 p->x2 = (bx + ex) - ey;
                 p->y2 = ex + (by + ey);
-                *(u32 *)&p->u0 = *(u32 *)&gTexInfo[533].u0;
+                *(u32 *)&p->u0 = uv;
                 *(u32 *)&p->u1 = *(u32 *)&gTexInfo[533].u1;
                 *(u16 *)&p->u2 = *(u16 *)&gTexInfo[533].u2;
                 *(u16 *)&p->u3 = *(u16 *)&gTexInfo[533].u3;
@@ -1312,6 +1316,7 @@ s16 drawCharacter(VECTOR *pos, SVECTOR *rot, int fade, int unused, CharAnim *ani
                 break;
             }
             case 17: {
+                u32 uv;
                 s32 size;
                 s32 half;
 
@@ -1322,6 +1327,7 @@ s16 drawCharacter(VECTOR *pos, SVECTOR *rot, int fade, int unused, CharAnim *ani
                     break;
                 }
                 size = 0x1A00 / a.vz;
+                uv = *(u32 *)&gTexInfo[533].u0;
                 gTempPos.vy = gTempPos.vx = size;
                 p->x0 = (ax - size) - size;
                 p->y0 = (ay + size) - size;
@@ -1331,7 +1337,7 @@ s16 drawCharacter(VECTOR *pos, SVECTOR *rot, int fade, int unused, CharAnim *ani
                 p->y3 = (ay + size) - size;
                 p->x2 = (ax + size) - size;
                 p->y2 = size + (ay + size);
-                *(u32 *)&p->u0 = *(u32 *)&gTexInfo[533].u0;
+                *(u32 *)&p->u0 = uv;
                 *(u32 *)&p->u1 = *(u32 *)&gTexInfo[533].u1;
                 *(u16 *)&p->u2 = *(u16 *)&gTexInfo[533].u2;
                 *(u16 *)&p->u3 = *(u16 *)&gTexInfo[533].u3;

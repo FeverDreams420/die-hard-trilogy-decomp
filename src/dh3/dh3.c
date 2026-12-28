@@ -595,11 +595,10 @@ void applyMapView(void);
 void setBlockOrigins(void);
 void runSpawners(s16 x, s16 z, void *arg);
 
-// NON_MATCHING: registers only: ox/oz are spilled to the stack and cellX/cellZ kept in s7/s8, the original does the reverse
+// NON_MATCHING: ox and oz get each other's registers, cellX goes to a register instead of the stack
 #ifndef NON_MATCHING
 INCLUDE_ASM("asm/dh3/nonmatchings/dh3", drawMapTask);
 #else
-
 extern MapFaceUv *(*gNearDrawFuncsFaded[])();
 extern MapFaceUv *(*gNearDrawFuncs[])();
 extern s32 gMapSavedSp;
@@ -645,11 +644,15 @@ void drawMapTask(void) {
         gTempPos.vz = 0;
         gTempPos.vy = -gCameraRotY;
         transformPoint(&gTempPos, &gMapViewOffset, &gZeroVec, &gTempPos2);
-        gMapViewPos.vx = ((gTempPos2.vx + 0x3000) & 0x7000) + (gCameraPos.vx & 0xFFF);
-        gMapViewPos.vz = ((gTempPos2.vz + 0x3000) & 0x7000) + (gCameraPos.vz & 0xFFF);
+        ox = (gTempPos2.vx + 0x3000) & 0x7000;
+        oz = (gTempPos2.vz + 0x3000) & 0x7000;
+        ox += gCameraPos.vx & 0xFFF;
+        oz += gCameraPos.vz & 0xFFF;
+        gMapViewPos.vx = ox;
+        gMapViewPos.vz = oz;
         gMapViewPos.vy = gCameraPos.vy;
-        ox = gMapViewPos.vx >> 9;
-        oz = gMapViewPos.vz >> 9;
+        ox >>= 9;
+        oz >>= 9;
         applyMapView();
         setBlockOrigins();
         SetGeomScreen(0x100);
@@ -771,7 +774,7 @@ void drawMapTask(void) {
                     cell = &gCurMapBlock->cells[((z & 7) << 3) | (x & 7)];
                     gCurMapBlockId = gCurMapBlock->id;
                     gBlockCell = ((z & 7) << 3) + (x & 7);
-                    px = (ox + dx) >> 3;
+                    px = (dx + ox) >> 3;
                     pz = (oz + gViewCells[k++].dz) >> 3;
                     if (gCurMapBlock->used != 0) {
                         SetTransMatrix(&gBlockOrigins[px + pz * 6]);
@@ -826,7 +829,7 @@ void drawMapTask(void) {
                     cell = &gCurMapBlock->cells[((z & 7) << 3) | (x & 7)];
                     gCurMapBlockId = gCurMapBlock->id;
                     gBlockCell = ((z & 7) << 3) + (x & 7);
-                    px = (ox + dx) >> 3;
+                    px = (dx + ox) >> 3;
                     pz = (oz + gViewCells[k++].dz) >> 3;
                     if (gCurMapBlock->used != 0) {
                         SetTransMatrix(&gBlockOrigins[px + pz * 6]);

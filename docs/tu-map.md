@@ -69,6 +69,8 @@ The names describe the contents; the original names are unknown. *Exact* means t
 
 A block's end is evidence as well. The code between one block's end and the next block's start belongs to one game only, and is kept in files named after their start (`game_46C30.c` starts at 0x80046C30). They still hold several subjects each. Nothing in the binary shows where those would divide, except for more of the same kind of evidence later.
 
+One such case is DH2's `game_54F04.c`. `damageFacesNear` (0x800589F4) calls `getDamagedTex` (0x800482BC) as if it were undeclared: it sign-extends the argument for a `u16` parameter and uses the `s16` result without extending it. `shootFace` (0x80048414), right after `getDamagedTex`, has the prototype. So a file starts between 0x80048414 and 0x800589F4. The cut at `paneShardsTask` (0x80054F04) is *provisional*: it is where the shards, chips, sparks, bullet holes and pickups start, and the jump tables (0x800887E4), tables (0x80096FB4) and small data (0x800B6640) all divide there without overlapping.
+
 ## DH1
 
 No variable forces a boundary: every `.sdata` and `.sbss` variable is reached either only through `$gp` or only through `lui`, and each of the 23 `$gp` variables has all its users close together. Two pairs of functions can't share a file, though, and they place two boundaries. The game code is split there:
@@ -197,6 +199,7 @@ Each file has its own `c`, `.rodata`, `.data` and `.sdata` subsegments in `confi
 | `src/dh2/game_3DE84.c` | 0x8003DE84 | 0x8008817C | 0x80094BB0 | 0x800B6464 |
 | `src/dh2/gfx/backdrop.c` | 0x800466B4 | none | 0x80096F48 | none |
 | `src/dh2/game_46C30.c` | 0x80046C30 | 0x80088408 | 0x80096F78 | 0x800B6574 |
+| `src/dh2/game_54F04.c` | 0x80054F04 | 0x800887E4 | 0x80096FB4 | 0x800B6640 |
 | `src/dh2/effect/particle.c` | 0x8005D24C | none | none | none |
 | `src/dh2/gfx/flat_poly.c` | 0x8005D510 | none | none | 0x800B6670 |
 | `src/dh2/game_5E250.c` | 0x8005E250 | 0x80088824 | 0x800971B0 | 0x800B6674 |

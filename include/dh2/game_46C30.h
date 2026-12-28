@@ -14,6 +14,5 @@ void resetWeapons(void);
 void initPlayer(void);
 void setAnimStep(Actor *p, s16 i);
 void moveActor();
-void damageFacesNear(FaceDamage *obj, s32 a, s32 b);
 
 #endif /* DH2_GAME_46C30_H */

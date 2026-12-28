@@ -1,7 +1,9 @@
 #include "common.h"
+#include "psyq/libgpu.h"
 #include "psyq/libgte.h"
 #include "dh2/anim.h"
 #include "dh2/dh2.h"
+#include "dh2/texture.h"
 #include "dh2/vec.h"
 #include "dh2/game_types.h"
 #include "dh2/game.h"
@@ -12,8 +14,6 @@
 #include "dh2/level/level_setup.h"
 
 extern u8 gJointMem[];
-
-INCLUDE_RODATA("asm/dh2/nonmatchings/gfx/anim", D_80088100);
 
 // NON_MATCHING: registers only: the original keeps prev (anim + offset after the join in loop 3) in a0, ours in v0; same as DH1 orientAnim, 4 lines
 #ifndef NON_MATCHING
@@ -545,15 +545,6 @@ void rotateQuadXY(s16 rot, QuadVerts *p) {
     p->xy2 = xy[(rot + 3) & 3];
 }
 
-// NON_MATCHING: order of the setup code before the bone loop, and how shift is set
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh2/nonmatchings/gfx/anim", drawCharacter);
-
-INCLUDE_RODATA("asm/dh2/nonmatchings/gfx/anim", jtbl_80088110);
-#else
-#include "psyq/libgpu.h"
-#include "dh2/texture.h"
-
 typedef struct {
     SVECTOR v[26];
     s16 heading;
@@ -579,7 +570,8 @@ typedef struct {
     u16 unkA;
     u16 uv3;
     u16 unkE;
-    u8 pad10[0x14];
+    u8 pad10[0x10];
+    u32 uv1b;
     u32 uv1c;
     u8 pad28[0x14];
 } TexWords;
@@ -612,9 +604,9 @@ CharAnim *anim;
     VECTOR unused1;
     VECTOR scl = {0x1000, 0x1000, 0x1000};
     s16 ys[20];
-    CVECTOR shadowCol = {64, 64, 64};
+    CVECTOR shadowCol = {16, 16, 16};
     DVECTOR center;
-    CVECTOR unusedCol = {128, 128, 128};
+    CVECTOR unusedCol = {255, 200, 200};
     VECTOR unused3;
     VECTOR unused4;
     VECTOR unused5;
@@ -638,7 +630,7 @@ CharAnim *anim;
     s32 *z;
     TexInfo *tex;
     u32 t;
-    s16 shift;
+    u16 shift;
     s32 w, w2;
     s32 len;
     s16 t0, t1;
@@ -652,6 +644,8 @@ CharAnim *anim;
     s16 ax, ay, bx, by;
     s16 k, m;
     s16 h;
+    s32 page;
+    s32 dist;
 
     n = 0;
     if ((u16)anim->noBlend != 0) {
@@ -787,10 +781,15 @@ CharAnim *anim;
     col[2] = fade >> 5;
     relyaw = -rot->vy - gCameraRotY;
     wy = (relyaw + 0x400) & 0x7FF;
-    i = ((0x800 - data->frames[frame].heading - relyaw + 0x80) >> 8) & 0xF;
+    i = ((0x800 - relyaw - data->frames[frame].heading + 0x80) >> 8) & 0xF;
     headTex = gHeadFrames[i] * 60;
     mirror = gHeadMirror[i];
-    scale = (gProjDist << 16) / a.vz;
+    dist = a.vz;
+    page = gDrawStep + 1;
+    if (gDrawSteps[page].dispBuffer == -1) {
+        page = 0;
+    }
+    scale = (gProjDist << 16) / dist;
     center.vx = gScreenWidth >> 1;
     center.vy = gScreenHeight >> 1;
     sn = gSinTable[(rot->vy + 0x400) & 0xFFF];
@@ -1566,10 +1565,9 @@ CharAnim *anim;
             q->x1 = a.vx + WIDE(fy);
             q->y1 = a.vy - fx;
             q->x2 = b.vx - WIDE(fy);
-            k = ex >> 1;
-            q->y2 = k + b.vy;
+            q->y2 = b.vy + (ex >> 1);
             q->x3 = b.vx + WIDE(fy);
-            q->y3 = b.vy - k;
+            q->y3 = b.vy - (ex >> 1);
             lerpVec3(&((SVECTOR *)gJoints)[13].vx, &((SVECTOR *)gJoints)[12].vx, 0x658, &gTempPos.vx);
             RotTrans(&gTempPos, &b, &gGteFlag);
             if (b.vz == 0) {
@@ -1671,7 +1669,7 @@ CharAnim *anim;
             SetPolyFT4(p);
             tex = &gTexInfo[67];
             *(u32 *)&p->u0 = *(u32 *)&tex->u0;
-            *(u32 *)&p->u1 = *(u32 *)&tex->u1c;
+            *(u32 *)&p->u1 = *(u32 *)&tex->u1b;
             *(u16 *)&p->u2 = *(u16 *)&tex->u2;
             *(u16 *)&p->u3 = *(u16 *)&tex->u3;
             lo = 0x80;
@@ -1879,7 +1877,7 @@ CharAnim *anim;
             p->x3 = bx + WIDE(-ey + ex);
             p->y3 = ey + (by + ex);
             *(u32 *)&p->u0 = *(u32 *)&gTexInfo[67].u0;
-            *(u32 *)&p->u1 = ((TexWords *)gTexInfo)[67].uv1c;
+            *(u32 *)&p->u1 = ((TexWords *)gTexInfo)[67].uv1b;
             *(u16 *)&p->u2 = ((TexWords *)gTexInfo)[67].uv2;
             *(u16 *)&p->u3 = ((TexWords *)gTexInfo)[67].uv3;
             *(u32 *)&p->r0 = *(u32 *)&shadowCol;
@@ -1895,11 +1893,12 @@ CharAnim *anim;
 end:
     return ret;
 }
-#endif
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/gfx/anim", D_800B6444);
+/* never read */
+SVECTOR gUnusedPos644C = {120, 160, 512};
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/gfx/anim", D_800B6448);
+/* never read */
+SVECTOR gUnusedPos6454 = {32, 120, 512};
 
 BoneDef gBones1[] = {
     {0, 1, 0, 40, 0, 0, 67, 0, 0, 4, 17},
