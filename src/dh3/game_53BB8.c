@@ -1128,10 +1128,6 @@ s16 k;
     return 0;
 }
 
-// NON_MATCHING: register choice, 34 instructions
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh3/nonmatchings/game_53BB8", spawnTrafficRow);
-#else
 typedef struct {
     s16 angle;
     u16 dx;
@@ -1151,39 +1147,36 @@ s16 b;
     s16 lo = (gCameraRotY & 0xFFF) - 0x80;
     s16 hi = (gCameraRotY & 0xFFF) + 0x80;
     s16 k;
+    s16 ring = 18;
     s16 x;
     s16 z;
-    s16 *tbl;
 
     if (lo < 0) {
         lo += 0x1000;
         hi += 0x1000;
     }
     if (forward) {
-        tbl = gViewRowStart[18];
-        k = tbl[lo / 128];
+        k = gViewRowStart[ring][lo / 128];
         while (gViewCells[k].angle < lo) {
             k++;
         }
-        for (; hi >= gViewCells[k].angle; k++) {
+        while (hi >= gViewCells[k].angle) {
             x = cellX + gViewCells[k].dx;
-            z = cellZ + gViewCells[k].dz;
+            z = cellZ + gViewCells[k++].dz;
             spawnTrafficAt(x, z, a, b, 0);
         }
     } else {
-        tbl = gViewRowStart[18];
-        k = tbl[lo / 128];
+        k = gViewRowStart[ring][lo / 128];
         while (gViewCells[k].angle < hi) {
             k++;
         }
-        for (; lo < gViewCells[k].angle; k--) {
+        while (lo < gViewCells[k].angle) {
             x = cellX + gViewCells[k].dx;
-            z = cellZ + gViewCells[k].dz;
+            z = cellZ + gViewCells[k--].dz;
             spawnTrafficAt(x, z, a, b, 0);
         }
     }
 }
-#endif
 
 void func_80056B08(void) {
     u8 unused[24];
