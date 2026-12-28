@@ -595,10 +595,6 @@ void applyMapView(void);
 void setBlockOrigins(void);
 void runSpawners(s16 x, s16 z, void *arg);
 
-// NON_MATCHING: ox and oz get each other's registers, cellX goes to a register instead of the stack
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh3/nonmatchings/dh3", drawMapTask);
-#else
 extern MapFaceUv *(*gNearDrawFuncsFaded[])();
 extern MapFaceUv *(*gNearDrawFuncs[])();
 extern s32 gMapSavedSp;
@@ -774,7 +770,7 @@ void drawMapTask(void) {
                     cell = &gCurMapBlock->cells[((z & 7) << 3) | (x & 7)];
                     gCurMapBlockId = gCurMapBlock->id;
                     gBlockCell = ((z & 7) << 3) + (x & 7);
-                    px = (dx + ox) >> 3;
+                    px = (ox + dx) >> 3;
                     pz = (oz + gViewCells[k++].dz) >> 3;
                     if (gCurMapBlock->used != 0) {
                         SetTransMatrix(&gBlockOrigins[px + pz * 6]);
@@ -829,7 +825,7 @@ void drawMapTask(void) {
                     cell = &gCurMapBlock->cells[((z & 7) << 3) | (x & 7)];
                     gCurMapBlockId = gCurMapBlock->id;
                     gBlockCell = ((z & 7) << 3) + (x & 7);
-                    px = (dx + ox) >> 3;
+                    px = (ox + dx) >> 3;
                     pz = (oz + gViewCells[k++].dz) >> 3;
                     if (gCurMapBlock->used != 0) {
                         SetTransMatrix(&gBlockOrigins[px + pz * 6]);
@@ -863,7 +859,6 @@ void drawMapTask(void) {
     }
     SetSp(gMapSavedSp);
 }
-#endif
 
 SVECTOR gMapViewOffset = {0, 0, -6144};
 

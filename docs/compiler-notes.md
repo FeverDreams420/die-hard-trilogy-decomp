@@ -690,6 +690,7 @@ Patterns that turned a near-miss into a match. Each names the DH1 function where
 | A shift count that is always 16 is loaded from the stack at each use, and stored there once just before the loop (`li t8,16; sw`) | A `u16` variable set before the loop (`shift = 16;`). The loop pass hoists its extension to `int`. With `s16` the variable itself gets a register instead (`drawCharacter`, DH2) |
 | Two reads through one `s16` index compute the whole index twice, side by side, and the counter is then stepped in place (`addiu s0,s0,1`) | The step is inside the second index: `x = cx + t[k].dx; z = cz + t[k++].dz;` in a `while` loop, not `k++` in a `for` (`spawnTrafficRow`, DH3 0x8005676C) |
 | The address of a fixed table row (`t + 0x480`) is loaded into a register after the index's sign extension, not folded into the access | The row number is a variable: `s16 ring = 18; k = t[ring][i / 128];` (`spawnTrafficRow`, DH3) |
+| Large function, registers only: two long-lived variables trade saved registers and a third moves between a register and the stack | Swap the operands of a sum that uses one of them: `(ox + dx) >> 3`, not `(dx + ox) >> 3`. The sum's order alone changed the allocation of the whole function; no declaration order did (`drawMapTask`, DH3 0x8001FAF4) |
 
 ### DH2 and DH3 batch, Dec 23, 2026
 
