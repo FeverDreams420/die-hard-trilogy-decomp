@@ -2016,10 +2016,6 @@ void pickupDelayTask(void) {
     }
 }
 
-// NON_MATCHING: register choice, 11 instructions
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh2/nonmatchings/game_54F04", createPickup);
-#else
 extern PickupKind gPickupKinds[];
 
 void createPickup(SVECTOR *pos, s16 type) {
@@ -2029,14 +2025,21 @@ void createPickup(SVECTOR *pos, s16 type) {
     if ((u32)gTaskPtrs[2] < 8) {
         return;
     }
-    do {
-        if (gPickupKinds[type].kind == 5 && gHealth > 5) {
+    if (gPickupKinds[type].kind == 5) {
+        s16 max = 5;
+
+        // Reconstructed: both cases set the same limit, as in addHeart. The original
+        // has a join here; the condition is a guess.
+        if (gCurWeapon == 2) {
+            max = 5;
+        }
+        if (gHealth > max) {
             return;
         }
-    } while (0);
-        if (gPickupKinds[type].item == 2 && gWeaponSlots[0].weapon != 1) {
-            return;
-        }
+    }
+    if (gPickupKinds[type].item == 2 && gWeaponSlots[0].weapon != 1) {
+        return;
+    }
     t = (struct Task *)createTask(pickupTask, 3, 0x2A0);
     if (t == NULL) {
         return;
@@ -2064,7 +2067,6 @@ void createPickup(SVECTOR *pos, s16 type) {
     getModelBox(o);
     o->arc = 0;
 }
-#endif
 
 extern s16 gCurWeapon;
 extern s16 gFireMode;
