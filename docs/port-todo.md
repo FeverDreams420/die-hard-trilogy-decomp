@@ -23,6 +23,7 @@ the wording is a guess.
 | --- | --- | --- |
 | `else if (target == NULL) target = gCurTask->vals;` when there are no dots to draw | DH1 `radarTask` | Drop the `else if`. Nothing reads `target` afterwards. |
 | Two identical arms on `gEndReason == 4` | DH2 `resultsInitTask` | Keep one arm. The original has a join there, but the condition is a guess. |
+| `if (gCurWeapon == 2) max = 5;` after `max = 5;` | DH2 `addHeart` | Drop the `if`. The limit is 5 either way. |
 
 ## Fakes
 

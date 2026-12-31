@@ -1760,23 +1760,24 @@ void addRocket(void) {
     gRockets++;
 }
 
-// NON_MATCHING: the original keeps the limit 5 in a register
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh2/nonmatchings/game_54F04", addHeart);
-#else
-
 void addHeart(void) {
     Player *p = (Player *)gTaskPtrs[2]->vals;
     s16 i = gHealth;
+    s16 max;
 
     addPendingScore(10000);
-    if (gHealth < 5) {
+    max = 5;
+    // Reconstructed: both cases set the same limit, so no code is left for the test. The
+    // original has a join here; the condition is a guess.
+    if (gCurWeapon == 2) {
+        max = 5;
+    }
+    if (gHealth < max) {
         p->heartOn[i] = 1;
         p->heartAngle[i] = 1;
         gHealth++;
     }
 }
-#endif
 
 void addGrenade(void) {
     addPendingScore(2000);
