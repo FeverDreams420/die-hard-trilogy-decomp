@@ -15,10 +15,6 @@
 
 extern u8 gJointMem[];
 
-// NON_MATCHING: registers only: the original keeps prev (anim + offset after the join in loop 3) in a0, ours in v0; same as DH1 orientAnim, 4 lines
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh2/nonmatchings/gfx/anim", orientAnim);
-#else
 typedef struct {
     SVECTOR v[27];
 } AnimFrameJoints;
@@ -88,6 +84,11 @@ void orientAnim(s16 id) {
         } else {
             prev = &anim->frames[anim->count - 1];
         }
+        // Reconstructed: the result is never used, so no code is left for it. The
+        // original has a join here; the test is a guess.
+        if (f->v[26].vy > 0x1000) {
+            j = 0;
+        }
         d = prev->v[19].vz - f->v[19].vz;
         dx = prev->v[25].vz - f->v[25].vz;
         if (dx < d) {
@@ -97,7 +98,6 @@ void orientAnim(s16 id) {
         anim->frames[n].v[26].vz = acc;
     }
 }
-#endif
 
 void addVec(SVECTOR *a, SVECTOR *b, SVECTOR *out) {
     out->vx = a->vx + b->vx;
