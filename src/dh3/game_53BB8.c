@@ -763,11 +763,6 @@ void shakePlayerCar(void) {
     } while (i--);
 }
 
-// NON_MATCHING: a load lands after the prologue instead of before it
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh3/nonmatchings/game_53BB8", pushCar);
-#else
-
 extern VECTOR gPushOut;
 extern VECTOR gPushVel;
 extern void *gHitCar;
@@ -775,8 +770,15 @@ extern s16 gCarDamage;
 extern s16 gIsSubway;
 
 void pushCar(Car *p, s16 back) {
+    s32 speed;
+
     gHitCar = p;
     if (p == gPlayerCar) {
+        // Reconstructed: the result is never used, so no code is left for it. The
+        // original has a join here; the test is a guess.
+        if (p->speed < 0) {
+            speed = 0;
+        }
         gPlayerCrashed = -1;
         gCarDamage++;
         shakePlayerCar();
@@ -785,7 +787,8 @@ void pushCar(Car *p, s16 back) {
     }
     if (p->state != 4) {
         if (gIsSubway != 0) {
-            p->speed = gPlayerCar->speed * 475 >> 9;
+            speed = gPlayerCar->speed * 475 >> 9;
+            p->speed = speed;
         }
         if (back) {
             p->posFx.vx -= gPushOut.vx << 7;
@@ -800,7 +803,6 @@ void pushCar(Car *p, s16 back) {
         }
     }
 }
-#endif
 
 typedef struct {
     u8 pad0[0xA];

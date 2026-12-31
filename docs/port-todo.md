@@ -29,6 +29,7 @@ the wording is a guess.
 | `if (value > 9999) value = 9999;` after `value` was copied to `v` | DH2 `drawPointNumber` | Drop the `if`. Only `v` is drawn. |
 | `if (f->v[26].vy > 0x1000) j = 0;` in the last loop | DH2 `orientAnim` | Drop the `if`. Nothing reads `j` afterwards. |
 | `if (gSaveData == NULL) ok = 0;` before the `writeCardFile` call | DH3 `saveGame` | Drop the `if`, or return early. `ok` is set again by the call. |
+| `if (p->speed < 0) speed = 0;` for the player car | DH3 `pushCar` | Drop the `if`. `speed` is set again before it is read. |
 
 ## Fakes
 
