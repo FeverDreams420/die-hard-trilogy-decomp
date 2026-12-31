@@ -27,7 +27,6 @@ typedef struct {
     Color4 c[6];
 } PathColor;
 
-extern PathColor D_800881B0;
 extern s16 gEditSpawn;
 extern s16 gEditWaitSpawns;
 extern s16 gEditStep;
@@ -261,12 +260,11 @@ typedef struct {
     u8 c[4];
 } NumberColor;
 
-extern NumberColor D_800B6464;
 int abs(int);
 
 void drawPointNumber(SVECTOR *obj, s16 value) {
     s16 pos[2];
-    NumberColor col = D_800B6464;
+    NumberColor col = {{255, 255, 255, 0}};
     u8 *p;
     s32 v;
 
@@ -293,8 +291,6 @@ void drawPointNumber(SVECTOR *obj, s16 value) {
     }
     drawNumber(pos[0], pos[1], v, 1500, 500, p, p);
 }
-
-INCLUDE_SDATA("asm/dh2/nonmatchings/game_3DE84", D_800B6464);
 
 void drawPointNumberColor(SVECTOR *obj, s16 value, u8 *col) {
     s16 pos[2];
@@ -529,8 +525,6 @@ void loadPcLevel(s32 n) {
     pro[3] = n + '0';
     nme[3] = n + '0';
 }
-
-INCLUDE_RODATA("asm/dh2/nonmatchings/game_3DE84", D_800881B0);
 
 typedef struct {
     SVECTOR lastPos;
@@ -918,7 +912,14 @@ void drawAllPaths(void) {
 void drawPath(s16 colour, s16 idx) {
     s16 sxy[2];
     CameraPath *mesh = &gCameraPaths[idx];
-    PathColor colours = D_800881B0;
+    PathColor colours = {{
+        {{255, 255, 255, 0}},
+        {{255, 50, 50, 0}},
+        {{255, 255, 50, 0}},
+        {{50, 255, 50, 0}},
+        {{50, 255, 255, 0}},
+        {{0, 0, 255, 0}},
+    }};
     LINE_G2 *prim = gNextPrim;
     SVECTOR *pos;
     s16 i;
@@ -2156,19 +2157,16 @@ void printGroupMenu(void) {
     drawMenuArrow(0xD, p->menuRow * 8 + 0x88, 0, 0xFF, 0);
 }
 
-INCLUDE_RODATA("asm/dh2/nonmatchings/game_3DE84", D_8008839C);
-
 s16 gCopiedRoute = -1;
 
 s16 gUnusedCopyFlag = 0;
 
 extern s32 gDebugFont;
-extern char D_8008839C[];
 
 void printCardFiles(void) {
     s16 i;
 
-    FntPrint(gDebugFont, D_8008839C);
+    FntPrint(gDebugFont, "DIRECTORY\n\n");
     for (i = 0; gCardFiles[i][0] != 0; i++) {
         FntPrint(gDebugFont, "%s\n", gCardFiles[i]);
     }

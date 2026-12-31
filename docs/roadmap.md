@@ -30,10 +30,10 @@ With the PsyQ libraries included:
 | --- | --- | --- | --- | --- |
 | Functions matched | 924 / 1,063 | 1,099 / 1,227 | 1,167 / 1,289 | 3,190 / 3,579 |
 | Code bytes matched | 97.4% | 97.5% | 97.5% | |
-| Data items still in assembly | 309 | 311 | 294 | 914 |
+| Data items still in assembly | 309 | 304 | 292 | 905 |
 | Symbols at a fixed address | 723 | 829 | 888 | 2,440 |
 
-Most of the data still in assembly belongs to PsyQ. Nine items are used by game code: 7 in DH2 and 2 in DH3. Another 128 in DH2 and DH3 are not named in any C file yet.
+No game code uses the data still in assembly: most of it belongs to PsyQ, and another 128 items in DH2 and DH3 are not named in any C file yet.
 
 ## 1.0: the three games are decompiled
 
@@ -49,8 +49,8 @@ These functions have had many attempts already; [stuck.md](stuck.md) has the lea
 ### Data
 
 - [x] DH1: the 9 pad variables. They are uninitialised, so they need no data
-- [ ] DH2: the 7 items used by game code, all initialisers and strings
-- [ ] DH3: the 2 items used by game code
+- [x] DH2: the items used by game code
+- [x] DH3: the items used by game code
 - [ ] Find the owner of the items with no known user, or note that they are unused
 
 An item is done when it is a typed definition in the file that owns it: an array, struct or string, not a block of words.

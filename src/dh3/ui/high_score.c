@@ -201,7 +201,6 @@ extern SVECTOR gModelRot;
 extern VECTOR gHeldLetterScale;
 extern u8 gLetterBlueA[];
 extern u8 gLetterBlueB[];
-extern LetterTri D_80086EEC;
 extern s32 gFont[];
 
 void drawHeldLetter(pos, arg1, arg2, arg3, arg4)
@@ -222,7 +221,7 @@ void drawHeldLetter(pos, arg1, arg2, arg3, arg4)
     LetterColor c2 = {{255, 255, 255, 0}};
     LetterColor c3 = {{80, 10, 0, 0}};
     LetterColor c4 = {{127, 0, 0, 0}};
-    LetterTri tri = D_80086EEC;
+    LetterTri tri = {{{0, 0, 0}, {64, 0, 0}, {64, 64, 0}}};
     LetterMesh *mesh;
     LetterFace *f;
     PackedG3 *g3;
@@ -312,8 +311,6 @@ void drawHeldLetter(pos, arg1, arg2, arg3, arg4)
         }
     }
 }
-
-INCLUDE_RODATA("asm/dh3/nonmatchings/ui/high_score", D_80086EEC);
 
 u8 gLetterBlueA[4] = {0, 120, 255, 0};
 

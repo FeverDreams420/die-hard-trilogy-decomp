@@ -1261,8 +1261,6 @@ void shatterFace(ShardFace *q) {
     } while (i--);
 }
 
-INCLUDE_SDATA("asm/dh2/nonmatchings/game_54F04", D_800B6644);
-
 typedef struct {
     s16 dist;
     u16 dx;
@@ -1640,11 +1638,9 @@ typedef struct {
     SVECTOR v[120];
 } Snow;
 
-extern SVECTOR D_800B6644;
-
 void placeSnowflake(Snow *p, s16 i) {
-    SVECTOR a = D_800B6644;
-    SVECTOR b = D_800B6644;
+    SVECTOR a = {0, 0, 0};
+    SVECTOR b = {0, 0, 0};
     s16 d;
 
     p->v[i].vx = randRange(6000) - 3000;
@@ -2171,13 +2167,11 @@ void drawWeaponHud(WeaponSlot *o) {
 
 extern DVECTOR gFlatVerts[][5];
 extern SVECTOR gRelPos;
-extern SVECTOR D_800B6650;
-extern SVECTOR D_800B6658;
 
 void flatOp(Actor *o) {
     SVECTOR p[4];
-    SVECTOR top = D_800B6650;
-    SVECTOR bottom = D_800B6658;
+    SVECTOR top = {0, 0x200, 0};
+    SVECTOR bottom = {0};
     VECTOR t0;
     VECTOR t1;
     Player *hud = (Player *)gTaskPtrs[2]->vals;
@@ -2308,10 +2302,6 @@ void flatOp(Actor *o) {
     }
     PopMatrix();
 }
-
-INCLUDE_SDATA("asm/dh2/nonmatchings/game_54F04", D_800B6650);
-
-INCLUDE_SDATA("asm/dh2/nonmatchings/game_54F04", D_800B6658);
 
 s32 drawTrail(Trail *d) {
     s16 c = 0;

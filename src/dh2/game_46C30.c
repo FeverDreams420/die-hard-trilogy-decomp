@@ -3911,8 +3911,6 @@ s16 runRouteOp(Actor *o, s16 a, s16 b) {
     return ret;
 }
 
-INCLUDE_RODATA("asm/dh2/nonmatchings/game_46C30", gHeldGunScale);
-
 extern u16 gRouteRandom;
 extern RouteOpParam gRouteOps[];
 
@@ -4294,15 +4292,13 @@ void drawHeldGun(Actor *o) {
     }
 }
 
-extern VECTOR gHeldGunScale;
 
 void drawHeldGunTwoHanded(Actor *o) {
     MATRIX unused[2];
-    VECTOR tmp;
+    VECTOR tmp = {0x800, 0x800, 0x800};
     HeldGunFace *f;
     u8 *m;
 
-    tmp = gHeldGunScale;
     if (o->aiming != 0 && o->shootTimer < 60) {
         o->aimAngle = stepAngleTowards(o->aimAngle, (s16)-angleXZ((Point3 *)&((SVECTOR *)gJoints)[7], (Point3 *)&((SVECTOR *)gJoints)[11]), 0x20);
     }

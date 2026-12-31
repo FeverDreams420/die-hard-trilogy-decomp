@@ -255,8 +255,6 @@ void skyInitTask(void) {
     } while (j < 4);
 }
 
-INCLUDE_RODATA("asm/dh3/nonmatchings/game_3B178", D_80086CAC);
-
 extern ColorPair gSkyColors[];
 
 void updateSkyColors(u8 *top, u8 *bottom) {
@@ -1894,7 +1892,6 @@ typedef struct {
     DR_MODE mode1;
 } EnemyBar;
 
-extern char D_80086CAC[];
 extern char gTextBombCar[];
 extern char gTextTimeCar[];
 extern char gTextSimonGruber[];
@@ -1916,7 +1913,7 @@ void drawEnemyBar(s16 value, s16 max, s32 unused, s16 kind) {
         if (kind == 1) {
             drawText(0xA0, y - 12, "FERGUS", 0x600, 0x200, (u8 *)&top, (u8 *)&bottom);
         } else {
-            drawText(0xA0, y - 12, D_80086CAC, 0x800, 0x200, (u8 *)&top, (u8 *)&bottom);
+            drawText(0xA0, y - 12, "SIMON PICK", 0x800, 0x200, (u8 *)&top, (u8 *)&bottom);
         }
     } else {
         if (kind == 1) {
