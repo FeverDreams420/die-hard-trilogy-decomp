@@ -257,10 +257,6 @@ void projectPoint(SVECTOR *pos, s16 *sxy) {
     PopMatrix();
 }
 
-// NON_MATCHING: one load lands before the clamp instead of after it
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh2/nonmatchings/game_3DE84", drawPointNumber);
-#else
 typedef struct {
     u8 c[4];
 } NumberColor;
@@ -278,6 +274,11 @@ void drawPointNumber(SVECTOR *obj, s16 value) {
     p = col.c;
     value = abs(value);
     v = value;
+    // Reconstructed: the clamped value is never used, so no code is left for it. The
+    // original has a join here; the limit is a guess.
+    if (value > 9999) {
+        value = 9999;
+    }
     if (pos[0] < 0) {
         pos[0] = 0;
     }
@@ -292,7 +293,6 @@ void drawPointNumber(SVECTOR *obj, s16 value) {
     }
     drawNumber(pos[0], pos[1], v, 1500, 500, p, p);
 }
-#endif
 
 INCLUDE_SDATA("asm/dh2/nonmatchings/game_3DE84", D_800B6464);
 
