@@ -25,6 +25,7 @@ the wording is a guess.
 | Two identical arms on `gEndReason == 4` | DH2 `resultsInitTask` | Keep one arm. The original has a join there, but the condition is a guess. |
 | `if (gCurWeapon == 2) max = 5;` after `max = 5;` | DH2 `addHeart` | Drop the `if`. The limit is 5 either way. |
 | `if (gCurWeapon == 2) max = 5;` after `max = 5;` | DH2 `createPickup` | Drop the `if`. The limit is 5 either way. |
+| `if (gSaveData == NULL) ok = 0;` before the `writeCardFile` call | DH2 `saveGame` | Drop the `if`, or return early. `ok` is set again by the call. |
 
 ## Fakes
 

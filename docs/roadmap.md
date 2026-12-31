@@ -15,7 +15,7 @@ Game code only, without the PsyQ libraries:
 
 | | DH1 | DH2 | DH3 | Total |
 | --- | --- | --- | --- | --- |
-| Functions matched | 666 / 666 | 838 / 841 | 909 / 912 | 2,413 / 2,419 |
+| Functions matched | 666 / 666 | 839 / 841 | 909 / 912 | 2,414 / 2,419 |
 | Code bytes matched | 100% | 99.4% | 99.6% | |
 | Marked fakes (including one per game in PsyQ code) | 4 | 2 | 2 | 8 |
 | Unnamed `D_` globals (including PsyQ's) | 186 | 312 | 220 | 718 |
@@ -28,7 +28,7 @@ With the PsyQ libraries included:
 
 | | DH1 | DH2 | DH3 | Total |
 | --- | --- | --- | --- | --- |
-| Functions matched | 924 / 1,063 | 1,096 / 1,227 | 1,165 / 1,289 | 3,185 / 3,579 |
+| Functions matched | 924 / 1,063 | 1,097 / 1,227 | 1,165 / 1,289 | 3,186 / 3,579 |
 | Code bytes matched | 97.4% | 97.5% | 97.5% | |
 | Data items still in assembly | 319 | 430 | 344 | 1,093 |
 | Symbols at a fixed address | 706 | 715 | 839 | 2,260 |
@@ -40,7 +40,7 @@ Most of the data still in assembly belongs to PsyQ. About 165 items are used by 
 ### Code
 
 - [x] DH1: every game function matches
-- [ ] DH2: match the last 3: `saveGame`, `drawPointNumber`, `orientAnim`
+- [ ] DH2: match the last 2: `drawPointNumber`, `orientAnim`
 - [ ] DH3: match the last 3: `saveGame`, `findPathPos`, `pushCar`
 - [ ] Replace the fakes in game code with plausible C: `drawScores` (all three games) and `loadObjectsTask` (DH1)
 

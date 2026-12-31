@@ -249,8 +249,6 @@ char *getSaveFileName(s16 slot) {
     }
 }
 
-INCLUDE_RODATA("asm/dh2/nonmatchings/engine/memcard", D_80088A14);
-
 s32 hasSaveFile(s16 slot) {
     char *name;
     s32 fd;
@@ -289,10 +287,6 @@ void saveToMemory(SaveBlock *obj) {
     resumeCdAudio();
 }
 
-// NON_MATCHING: order of two argument loads in the save call
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/dh2/nonmatchings/engine/memcard", saveGame);
-#else
 extern MenuPage gChooseCardMenu;
 extern MenuPage gCardUnformattedMenu;
 extern MenuPage gOverwriteMenu;
@@ -344,6 +338,11 @@ void saveGame(s32 menu, s16 mode) {
             gCardOverwrite = 0;
             copyFromPlayerSave();
             deleteCardFile((s32)"BASLUS-00119DIEHARDT", slot);
+            // Reconstructed: the result is overwritten by the call, so no code is left
+            // for the test. What it did is a guess.
+            if (gSaveData == NULL) {
+                ok = 0;
+            }
             ok = writeCardFile((s32)"BASLUS-00119DIEHARDT", (u8 *)gSaveData, 0x1800, slot);
             closeCardEvents();
             if ((s16)ok != 0) {
@@ -358,7 +357,6 @@ void saveGame(s32 menu, s16 mode) {
     gGunRequest = 1;
     resumeCdAudio();
 }
-#endif
 
 extern s32 formatCard(MenuState *, s32);
 
