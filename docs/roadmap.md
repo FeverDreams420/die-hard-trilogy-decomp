@@ -7,7 +7,7 @@ Matching every function is not the same as a finished decompilation. This page s
 
 The rules in [CONTRIBUTING.md](../CONTRIBUTING.md) don't change along the way. Every commit keeps `make check` at `OK`, and a milestone is never reached by allowing register pins, empty barriers or inline asm.
 
-Counts are from Dec 28, 2026. [Counting](#counting) has the commands to refresh them.
+Counts are from Dec 31, 2026. [Counting](#counting) has the commands to refresh them.
 
 ## Where things stand
 
@@ -30,10 +30,10 @@ With the PsyQ libraries included:
 | --- | --- | --- | --- | --- |
 | Functions matched | 924 / 1,063 | 1,099 / 1,227 | 1,167 / 1,289 | 3,190 / 3,579 |
 | Code bytes matched | 97.4% | 97.5% | 97.5% | |
-| Data items still in assembly | 319 | 430 | 344 | 1,093 |
-| Symbols at a fixed address | 706 | 715 | 839 | 2,260 |
+| Data items still in assembly | 309 | 311 | 294 | 914 |
+| Symbols at a fixed address | 723 | 829 | 888 | 2,440 |
 
-Most of the data still in assembly belongs to PsyQ. About 165 items are used by game code: 9 in DH1, about 111 in DH2 and about 44 in DH3. Another 34 or so have no user found yet.
+Most of the data still in assembly belongs to PsyQ. Nine items are used by game code: 7 in DH2 and 2 in DH3. Another 128 in DH2 and DH3 are not named in any C file yet.
 
 ## 1.0: the three games are decompiled
 
@@ -48,9 +48,9 @@ These functions have had many attempts already; [stuck.md](stuck.md) has the lea
 
 ### Data
 
-- [ ] DH1: the 9 pad variables in `engine/exe_load.c`
-- [ ] DH2: the items used by game code, nearly all in `engine/exe_load.c`
-- [ ] DH3: the same; many of the DH2 types should carry over
+- [x] DH1: the 9 pad variables. They are uninitialised, so they need no data
+- [ ] DH2: the 7 items used by game code, all initialisers and strings
+- [ ] DH3: the 2 items used by game code
 - [ ] Find the owner of the items with no known user, or note that they are unused
 
 An item is done when it is a typed definition in the file that owns it: an array, struct or string, not a block of words.
@@ -110,7 +110,7 @@ The disc has four more programs. Many of their functions are PsyQ code or shared
 
 ### Shiftability
 
-A shiftable build still works when code or data changes size. This one doesn't: 2,260 symbols are pinned to fixed addresses in the linker inputs. It matters for two reasons: mods need it, and it shows that no address is hidden in the code as a plain number.
+A shiftable build still works when code or data changes size. This one doesn't: 2,440 symbols are pinned to fixed addresses in the linker inputs. It matters for two reasons: mods need it, and it shows that no address is hidden in the code as a plain number.
 
 - [ ] Let the linker place each game's variables, instead of listing their addresses
 - [ ] Find addresses written as plain numbers in code and data, and replace them with symbols
@@ -136,7 +136,7 @@ Useful, but not part of either milestone:
 5. CI, so the finished parts stay finished.
 6. `BOOT.EXE`, as the start of 2.0.
 
-The last 8 functions fit in whenever there is a new idea.
+The last function, `findPathPos`, fits in whenever there is a new idea.
 
 ## Counting
 

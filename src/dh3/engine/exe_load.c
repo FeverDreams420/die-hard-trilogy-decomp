@@ -496,56 +496,6 @@ int loadNextExe(void) {
     return 1;
 }
 
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", D_800B5A9C);
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gPadSlot);
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gPadIntRP);
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", D_800B5AB8);
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", D_800B5ABC);
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", D_800B5AC0);
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gPadEnabled);
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gPadUnusedReset);
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gPadUnusedInit);
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gPadRecvBuf);
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", D_800B5AD8);
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gPadSendBuf);
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", D_800B5AE0);
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gPadRecvSize);
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", D_800B5AE8);
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gPadSendSize);
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", D_800B5AF0);
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gGunLines);
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gGunDots);
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gGunLineBase);
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gGunBuf);
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", D_800B5B70);
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gGunCount);
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", D_800B5B78);
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gGunSelected);
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gGunSend0);
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gGunMachine);
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gGunDotSamples);
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gGunLineSamples);
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gGunSampleCount);
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gGunMode);
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", D_800B5C74);
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gGunMaxSamples);
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gCardEventEnd);
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gCardEventError);
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gCardEventTimeout);
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gCardEventNew);
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gCardHwEventEnd);
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gCardHwEventError);
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gCardHwEventTimeout);
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gCardHwEventNew);
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", D_800B5CC0);
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gScore);
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gLoadProgressShown);
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gHeliModel);
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gSafetyLeft);
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gPadClearVblank);
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gMovieImageSum);
-INCLUDE_SDATA("asm/dh3/nonmatchings/engine/exe_load", gGteP);
-
 void resetCd(void) {
     u8 result[8];
 

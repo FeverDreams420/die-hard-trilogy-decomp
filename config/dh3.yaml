@@ -140,4 +140,6 @@ segments:
       - [0x98D74, .sdata, ui/font]             # (0x800B5A74)
       - [0x98D8C, .sdata, movie]               # (0x800B5A8C)
       - [0x98D94, .sdata, engine/exe_load]     # (0x800B5A94)
-  - [0x99000]
+  # end of the initialised data: from 0x800B5A9C on, the startup code clears memory
+  # (.sbss), and the Makefile zero-fills the last 2048-byte sector
+  - [0x98D9C]

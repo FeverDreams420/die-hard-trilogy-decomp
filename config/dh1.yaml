@@ -166,4 +166,6 @@ segments:
       - [0x85F0C, .sdata, ui/title]           # (0x800A2C0C)
       - [0x85F44, .sdata, engine/memcard]     # (0x800A2C44)
       - [0x85F94, .sdata, engine/exe_load]    # (0x800A2C94)
-  - [0x86000]
+  # end of the initialised data: from 0x800A2C9C on, the startup code clears memory
+  # (.sbss), and the Makefile zero-fills the last 2048-byte sector
+  - [0x85F9C]

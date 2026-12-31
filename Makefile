@@ -125,6 +125,7 @@ $(BUILD)/src/%.c.o: src/%.c
 	@mkdir -p $(dir $@)
 	$(CPP) $(CPPFLAGS) $< | $(CC1) $(CFLAGS) $(BUILTIN) | $(SDATA_TO_RODATA) | $(JTBL_ALIGN) | $(MASPSX) | $(SDATA_POST) | $(AS) $(CASFLAGS) -o $@
 
+# The EXE files are filled with zeros up to a whole 2048-byte CD sector.
 define exe_rules
 $(patsubst %.c,$(BUILD)/%.c.o,$(call c_of,$(1))): $(shell find asm/$(1)/nonmatchings -name '*.s' 2>/dev/null) \
 	$(shell find include -name '*.h' -o -name '*.inc')
@@ -136,6 +137,7 @@ $(BUILD)/$(1).elf: $(call obj_of,$(1)) $(BUILD)/$(1).ld
 
 $(BUILD)/$(FILE_$(1)): $(BUILD)/$(1).elf
 	$(OBJCOPY) -O binary $$< $$@
+	truncate -s %2048 $$@
 endef
 $(foreach e,$(EXES),$(eval $(call exe_rules,$(e))))
 

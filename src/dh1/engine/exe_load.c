@@ -137,24 +137,3 @@ void startNextExe(s16 next) {
     SetSp(0x801FFF00);
     runNextExe(next);
 }
-
-/* The small data of the libraries (PsyQ, then the pad library) follows the game's. */
-INCLUDE_SDATA("asm/dh1/nonmatchings/engine/exe_load", D_800A2C9C);
-
-INCLUDE_SDATA("asm/dh1/nonmatchings/engine/exe_load", gPadSlot);
-
-INCLUDE_SDATA("asm/dh1/nonmatchings/engine/exe_load", gPadIntRP);
-
-INCLUDE_SDATA("asm/dh1/nonmatchings/engine/exe_load", gPadEnabled);
-
-INCLUDE_SDATA("asm/dh1/nonmatchings/engine/exe_load", gPadUnusedReset);
-
-INCLUDE_SDATA("asm/dh1/nonmatchings/engine/exe_load", gPadUnusedInit);
-
-INCLUDE_SDATA("asm/dh1/nonmatchings/engine/exe_load", gPadRecvBuf);
-
-INCLUDE_SDATA("asm/dh1/nonmatchings/engine/exe_load", gPadSendBuf);
-
-INCLUDE_SDATA("asm/dh1/nonmatchings/engine/exe_load", gPadRecvSize);
-
-INCLUDE_SDATA("asm/dh1/nonmatchings/engine/exe_load", gPadSendSize);
