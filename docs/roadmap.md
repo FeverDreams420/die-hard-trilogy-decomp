@@ -15,7 +15,7 @@ Game code only, without the PsyQ libraries:
 
 | | DH1 | DH2 | DH3 | Total |
 | --- | --- | --- | --- | --- |
-| Functions matched | 666 / 666 | 841 / 841 | 909 / 912 | 2,416 / 2,419 |
+| Functions matched | 666 / 666 | 841 / 841 | 910 / 912 | 2,417 / 2,419 |
 | Code bytes matched | 100% | 99.4% | 99.6% | |
 | Marked fakes (including one per game in PsyQ code) | 4 | 2 | 2 | 8 |
 | Unnamed `D_` globals (including PsyQ's) | 186 | 312 | 220 | 718 |
@@ -28,7 +28,7 @@ With the PsyQ libraries included:
 
 | | DH1 | DH2 | DH3 | Total |
 | --- | --- | --- | --- | --- |
-| Functions matched | 924 / 1,063 | 1,099 / 1,227 | 1,165 / 1,289 | 3,188 / 3,579 |
+| Functions matched | 924 / 1,063 | 1,099 / 1,227 | 1,166 / 1,289 | 3,189 / 3,579 |
 | Code bytes matched | 97.4% | 97.5% | 97.5% | |
 | Data items still in assembly | 319 | 430 | 344 | 1,093 |
 | Symbols at a fixed address | 706 | 715 | 839 | 2,260 |
@@ -41,7 +41,7 @@ Most of the data still in assembly belongs to PsyQ. About 165 items are used by 
 
 - [x] DH1: every game function matches
 - [x] DH2: every game function matches
-- [ ] DH3: match the last 3: `saveGame`, `findPathPos`, `pushCar`
+- [ ] DH3: match the last 2: `findPathPos`, `pushCar`
 - [ ] Replace the fakes in game code with plausible C: `drawScores` (all three games) and `loadObjectsTask` (DH1)
 
 These functions have had many attempts already; [stuck.md](stuck.md) has the leads. They need a new idea rather than more tries, so the rest of 1.0 doesn't wait for them.
