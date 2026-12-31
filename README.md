@@ -25,23 +25,44 @@ If you want to help, read [CONTRIBUTING.md](CONTRIBUTING.md) first. The [code ma
 
 ## Build environment
 
-The project builds under **WSL2 (Ubuntu 24.04)**. The repo lives on the Windows side at `C:\src\die-hard-trilogy-decomp`, which WSL sees as `/mnt/c/src/die-hard-trilogy-decomp`, so Windows tools (Ghidra, DuckStation) and the Linux build share one copy.
+The project builds under **Linux or WSL2**. It is developed on Ubuntu 24.04 in WSL2. You can keep the repo on the Windows side (for example `C:\src\die-hard-trilogy-decomp`, which WSL sees as `/mnt/c/src/die-hard-trilogy-decomp`), so Windows tools such as Ghidra and DuckStation share one copy with the build.
 
 Ubuntu packages:
 
 ```
-sudo apt install binutils-mips-linux-gnu make git python3 python3-venv
+sudo apt install binutils-mipsel-linux-gnu make git python3 python3-venv
 ```
 
 ## Setup
 
-1. Extract the disc's files into `disc/` (git-ignored), then check them against the known hashes:
+Run everything from the repo root.
+
+1. Clone with the submodules, which hold maspsx and the analysis tools:
+   ```
+   git clone --recursive https://github.com/FeverDreams420/die-hard-trilogy-decomp.git
+   ```
+   In an existing clone, `git submodule update --init` fetches them.
+2. Install the Python tools into a virtual environment:
+   ```
+   python3 -m venv .venv
+   .venv/bin/pip install -r requirements.txt
+   ```
+3. Get the Linux builds of `gcc-2.5.7-psx` (game code) and `gcc-2.6.3-psx` (PsyQ libraries) from the [decompals/old-gcc](https://github.com/decompals/old-gcc) releases (the project uses release 0.17). Unpack each into its own folder, so that you have `tools/gcc-2.5.7-psx/cc1` and `tools/gcc-2.6.3-psx/cc1`. The folders are git-ignored.
+4. Extract your disc's files into `disc/` (git-ignored) and check them against the known hashes:
    ```
    .venv/bin/python tools/extract_disc.py "/path/to/Die Hard Trilogy (USA) (Rev 1) (Track 01).bin" disc
-   cd disc && sha1sum -c ../config/hashes.txt
+   (cd disc && sha1sum -c --quiet ../config/hashes.txt)
    ```
-2. Copy the Linux builds of the PS1 GCC compilers into `tools/gcc-<version>/` (git-ignored).
-3. Install the Python tools into a virtual environment (see `tools/README.md` once it exists).
+5. `bash tools/check-env.sh` tells you if anything is missing.
+
+## Building
+
+```
+make split
+make check
+```
+
+`make split` disassembles the original EXEs into `asm/`. Run it once after setup, and again whenever something in `config/` changes. `make check` compiles and links everything, then compares each rebuilt EXE with the original. It should print `OK` for `BOOT.EXE`, `DH1.EXE`, `DH2.EXE` and `DH3.EXE`. Add `-j4` to build faster.
 
 ## Layout
 

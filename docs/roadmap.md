@@ -71,7 +71,7 @@ Keep an address-based name when there is no evidence for a better one. A wrong n
 
 ### Project
 
-- [ ] README: add the build steps (`make split`, `make`, `make check`) and remove the link to `tools/README.md`, which doesn't exist
+- [x] README: setup and build steps, tested on a fresh clone
 - [ ] Choose a licence
 - [ ] CI: run the checks that need no game files on every push, such as no game data, no pins or barriers, and no new `extern` lines in `.c` files
 
@@ -129,7 +129,7 @@ Useful, but not part of either milestone:
 
 ## Suggested order
 
-1. README fixes and the licence: small, and they help everyone who arrives.
+1. The licence: small, and it helps everyone who arrives.
 2. The DH2 and DH3 game data. Typing it also names many `D_` globals and shows which file owns them.
 3. Headers and `extern` lines, one file at a time, with field names as they become clear.
 4. File names and boundaries, once the data has an owner.
