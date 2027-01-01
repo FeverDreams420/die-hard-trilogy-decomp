@@ -27,7 +27,6 @@
 #include "dh1/ui/text.h"
 #include "dh1/ui/title.h"
 
-extern Control gHostageControls[];
 void hostageRouteTask(void);
 void giveExtraLife(void);
 
@@ -36,7 +35,6 @@ void advanceAnimFixed(Actor *obj);
 Control gHostageControls[] = {
     {0, advanceAnimFixed},
 };
-
 
 void dieTask(void) {
     Actor *obj = (Actor *)gCurTask->vals;
@@ -130,8 +128,6 @@ void dieTask(void) {
         obj->plan.dead.spinTimer = 0;
     }
 }
-
-extern void logHostage(struct Actor *obj, s16 type);
 
 void hostageEscapeTask(void) {
     Actor *obj = (Actor *)gCurTask->vals;
