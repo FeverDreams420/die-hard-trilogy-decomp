@@ -33,6 +33,8 @@ extern s16 gCameraFollows;
 extern s32 gNearFadeZ;
 extern s16 gCameraTarget;
 extern struct Task *gLevelTasks[];
+extern s16 gCameraTargetRoll;
+extern SVECTOR gCameraOffset;
 
 void updateViewMatrix(void);
 void createCamera(void);

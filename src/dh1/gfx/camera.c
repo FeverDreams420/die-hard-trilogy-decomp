@@ -17,9 +17,6 @@
 #include "dh1/ui/radar.h"
 #include "dh1/ui/title.h"
 
-extern s16 gCameraTargetRoll;
-extern SVECTOR gCameraOffset;
-
 void updateViewMatrix(void) {
     if (gCameraShake != 0) {
         gCameraShake--;
