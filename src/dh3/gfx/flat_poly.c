@@ -7,6 +7,7 @@
 #include "dh3/gfx/matrix.h"
 #include "dh3/gfx/transform.h"
 #include "dh3/ui/results.h"
+#include "dh3/ui/text.h"
 
 s16 gMaxVertexDist = 0;
 
@@ -33,9 +34,6 @@ s16 getVertexLength(SVECTOR *v) {
     }
     return vecLength(v);
 }
-
-extern s16 gMaxVertexDist;
-extern s16 gMinVertexDist;
 
 #define DEPTH_RANGE(vp)                 \
     n = getVertexLength(vp);              \
@@ -67,8 +65,6 @@ void shadeFlatMesh(FlatMesh *m) {
         setVertexPhase(p->v[3], gMaxVertexDist, gMinVertexDist);
     }
 }
-
-extern s16 gTextOt;
 
 void drawFlatMeshGradient(FlatPrim *p, s32 x, s32 y, SVECTOR *rot, s32 size, u8 *a, u8 *b) {
     VECTOR scale;
@@ -116,8 +112,6 @@ void drawFlatMeshGradient(FlatPrim *p, s32 x, s32 y, SVECTOR *rot, s32 size, u8 
     gTextOt = 0;
     PopMatrix();
 }
-
-extern s16 gTextOt;
 
 void drawFlatMeshAt(FlatPrim *p, s16 x, s16 y, s16 z, SVECTOR *rot, u8 *col) {
     VECTOR scale;
