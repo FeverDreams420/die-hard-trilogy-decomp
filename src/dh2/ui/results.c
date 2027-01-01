@@ -17,16 +17,12 @@
 #include "dh2/ui/high_score.h"
 #include "dh2/ui/results.h"
 #include "dh2/ui/text.h"
-
-extern char gTextTerroristsKilled[];
-extern char gTextInnocentsSaved[];
-extern char gTextMcClaneHealth[];
-extern char gMultiplierText[];
+#include "dh2/strings.h"
+#include "dh2/psyq.h"
+#include "dh2/tables.h"
+#include "dh2/map.h"
 
 void wipeInitTask(void);
-extern TaskData *createTask(void (*fn)(), s16 flags, s16 size);
-
-extern void MoveImage(RECT *rect, s32 x, s32 y);
 
 void moveResultsTextures(void) {
     RECT r0 = {0x280, 0x100, 0x80, 0x100};
@@ -132,8 +128,6 @@ void initResultsMan(ResultsRow *obj, s16 idx, s16 arg2) {
     setAnim(&obj->anim[idx], 14, randomAnimTime(14), 0xA4, 8);
     obj->kind[idx] = arg2;
 }
-
-extern void resultsRowTask();
 
 ResultsRow *createResultsRow(s16 a, s16 b) {
     struct Task *task;
@@ -295,10 +289,6 @@ typedef struct {
     u8 pad15[0x17];
 } KnockedManAnim;
 
-extern u8 gFallAnims[];
-extern s16 gLastDeathSound;
-extern s16 gFallAnim;
-
 typedef struct {
     SVECTOR pos[4];
     u8 pad20[0x10];
@@ -425,8 +415,6 @@ void drawPercentLeaving(Results *p) {
     }
 }
 
-extern char gTextBonus[];
-
 void drawBonus(Results *p) {
     Color4 top1 = {{200, 200, 255, 0}};
     Color4 bottom1 = {{0, 0, 120, 0}};
@@ -457,8 +445,6 @@ void setBonus(Results *obj) {
     }
 }
 
-extern char gTextSkipHelp[];
-
 void drawSkipHelp(void) {
     if (gFrameCount & 8) {
         if (gScreenWidth == 0x200) {
@@ -468,10 +454,6 @@ void drawSkipHelp(void) {
         }
     }
 }
-
-extern char gTextGameCompletion[];
-extern char gTextLevelCompletion[];
-extern char gTextBonuses[];
 
 void resultsTask(void) {
     Results *p = (Results *)gCurTask->vals;
@@ -660,8 +642,6 @@ typedef struct {
     s16 level;
 } FadeIn;
 
-extern void drawWhiteFade(u8 shade);
-
 void fadeInTask(void) {
     FadeIn *obj = (FadeIn *)gCurTask->vals;
 
@@ -731,12 +711,6 @@ void wipeInitTask(void) {
     }
 }
 
-extern s32 gLevelEnemyCounts[];
-extern s32 gLevelInnocentCounts[];
-extern DrawStep gDrawStepsResults[];
-extern void closeVblankEvent(void);
-extern s16 gCurLevel;
-extern volatile s16 gDrawStep;
 void resultsTask(void);
 void highScoreInitTask(void);
 void spotlightInitTask(void);

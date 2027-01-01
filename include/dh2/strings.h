@@ -106,5 +106,13 @@ extern char gTextChooseYourVillains[];
 extern char gTextHardestScores[];
 extern RECT gQuitRect;
 extern char gTextReloadingLevel[];
+extern char gTextTerroristsKilled[];
+extern char gTextInnocentsSaved[];
+extern char gTextMcClaneHealth[];
+extern char gTextBonus[];
+extern char gTextSkipHelp[];
+extern char gTextGameCompletion[];
+extern char gTextLevelCompletion[];
+extern char gTextBonuses[];
 
 #endif /* DH2_STRINGS_H */

@@ -199,5 +199,6 @@ extern s32 gPad2Mapped;
 extern s16 gTexAnimOffsets[];
 extern s16 gTexAnimOffset;
 extern s16 gScrollOffset;
+extern s16 gCurLevel;
 
 #endif /* DH2_GAME_H */
