@@ -9,8 +9,6 @@
 #include "dh2/engine/system.h"
 #include "dh2/ui/results.h"
 
-extern TaskData *createTask(void (*fn)(), s16 flags, s16 size);
-
 typedef struct {
     u8 pad0[0x60];
     SVECTOR pos;
