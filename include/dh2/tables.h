@@ -35,5 +35,6 @@ extern s16 gHeadTexs[];
 extern s16 gNextLook;
 extern SVECTOR gStageCenter;
 extern s16 gUnusedPrimInit4;
+extern s16 gCdPollTimer;
 
 #endif /* DH2_TABLES_H */

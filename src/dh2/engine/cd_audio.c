@@ -12,6 +12,7 @@
 #include "dh2/gfx/transform.h"
 #include "dh2/level/level_setup.h"
 #include "dh2/ui/results.h"
+#include "dh2/tables.h"
 
 long SpuIsTransferCompleted(long flag);
 
@@ -80,8 +81,6 @@ void loadSoundsTask(void) {
     }
 }
 
-extern s32 gLevelLoadBuf[];
-
 void loadSoundsTask(void);
 
 typedef struct {
@@ -113,9 +112,6 @@ void loadLevelTask(void) {
         gCurTask->func = loadFileTask;
     }
 }
-
-extern s16 gCdPollTimer;
-extern s32 gCdTrackEnd;
 
 void updateCdAudio(void) {
     if (gCdAudioState == 0) {

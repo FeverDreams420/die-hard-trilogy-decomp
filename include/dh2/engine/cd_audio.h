@@ -5,6 +5,9 @@
 
 #include "common.h"
 
+extern s32 gLevelLoadBuf[];
+extern s32 gCdTrackEnd;
+
 void loadLevelTask(void);
 void updateCdAudio(void);
 s32 playCdTrack(s16 track);
