@@ -48,7 +48,6 @@ extern volatile s16 gCdWaitFrames;
 extern u16 gRouteCount;
 extern volatile s16 gCdSeekWait;
 extern volatile s16 gCdRetries;
-/* LevelObject from 0x2C: a vertical quad, four corner pointers and the corners. */
 extern PanelBox gPanelBoxes[];
 extern PanelBox gPanelBoxes2[];
 

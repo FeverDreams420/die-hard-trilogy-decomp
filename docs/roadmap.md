@@ -19,7 +19,7 @@ Game code only, without the PsyQ libraries:
 | Code bytes matched | 100% | 99.4% | 99.6% | |
 | Marked fakes (including one per game in PsyQ code) | 4 | 2 | 2 | 8 |
 | Unnamed `D_` globals (including PsyQ's) | 186 | 312 | 220 | 718 |
-| `extern` lines in `.c` files | 332 | 942 | 1,018 | 2,292 |
+| `extern` lines in `.c` files | 0 | 0 | 0 | 0 |
 | Uses of `unk` fields | 65 | 185 | 202 | 452 |
 | Raw offset casts (approximate) | 1 | 1 | 10 | 12 |
 | Files still named after an address | 0 | 5 | 9 | 14 |
@@ -58,7 +58,7 @@ An item is done when it is a typed definition in the file that owns it: an array
 ### Names and types
 
 - [ ] Name the `D_` globals used by game code
-- [ ] Declare each global once, in its owner's header, and remove the `extern` lines from the `.c` files
+- [x] Declare each global once, in its owner's header, and remove the `extern` lines from the `.c` files
 - [ ] Replace `unk` fields with real names where the code shows what they are for
 - [ ] Replace the raw offset casts with struct fields. A few in DH1 are needed for the match; those keep a comment saying so
 
@@ -131,7 +131,7 @@ Useful, but not part of either milestone:
 
 1. The licence: small, and it helps everyone who arrives.
 2. The DH2 and DH3 game data. Typing it also names many `D_` globals and shows which file owns them.
-3. Headers and `extern` lines, one file at a time, with field names as they become clear.
+3. Field names, one file at a time, as they become clear.
 4. File names and boundaries, once the data has an owner.
 5. CI, so the finished parts stay finished.
 6. `BOOT.EXE`, as the start of 2.0.
