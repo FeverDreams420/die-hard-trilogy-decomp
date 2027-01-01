@@ -54,5 +54,20 @@ extern u8 gTextPressX[];
 extern u8 gTextPressIToSetCentre[];
 extern u8 gTextThenTwistToCalibrate[];
 extern u8 gTextUseLeftAndRightTo[];
+extern char gTextFormatWhichCard[];
+extern char gTextLeft[];
+extern char gTextRight[];
+extern char gTextChooseACard[];
+extern char gTextSavedOk[];
+extern char gTextSaveFailed[];
+extern char gTextSaveToMemory[];
+extern char gTextFormatFailed[];
+extern char gTextCardFormatted[];
+extern char gTextContinueSave[];
+extern char gTextCardUnformatted[];
+extern char gTextFormatCard[];
+extern char gTextGiveUp[];
+extern char gTextOverwrite[];
+extern char gTextOverwriteOldGame[];
 
 #endif /* DH3_STRINGS_H */
