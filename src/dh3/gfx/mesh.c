@@ -8,9 +8,7 @@
 #include "dh3/gfx/mesh.h"
 #include "dh3/gfx/transform.h"
 #include "dh3/ui/text.h"
-
-extern s16 gIsSubway;
-extern s32 **gFarBlocks;
+#include "dh3/level/level_setup.h"
 
 void resetLevel(void) {
     SaveData *p = gSaveData;
@@ -83,8 +81,6 @@ typedef struct {
     s16 nface;
     MeshFace faces[1];
 } MeshModel;
-
-extern void (*gModelDrawFuncs[])();
 
 s32 *convertModel(s32 *src, MeshFace *f, s32 tex) {
     MeshModel *dst = (MeshModel *)f;
@@ -200,9 +196,6 @@ typedef struct {
     u16 clut;
 } FarFaceInit;
 
-extern u16 gMapWidth;
-extern u16 gMapDepth;
-
 void initFarBlocks(s32 *p) {
     s16 min = 0x4000;
     FarFaceInit *f;
@@ -312,47 +305,11 @@ void initUprightFace2(UprightFaceObj *o) {
 }
 
 typedef struct {
-    s32 v[4];
-    u16 tex;
-    u16 clut;
-} InitFace;
-
-typedef struct {
-    s32 faces;
-    u8 hasSpawner;
-    u8 pad5[7];
-} InitCell;
-
-typedef struct {
-    InitCell cells[64];
-    u8 pad300[0xA00];
-} InitBlock;
-
-typedef struct {
     s32 block;
     u8 pad4[2];
     u8 id;
     u8 used;
 } InitMapBlock;
-
-typedef struct {
-    s16 unk0;
-    s16 halfW;
-    s16 halfH;
-    u16 w;
-    u16 h;
-    s16 sizeX;
-    s16 sizeZ;
-    s16 padE;
-    s32 numFaces;
-    s32 numVerts;
-    InitBlock *blocks;
-    InitFace *faces;
-    s32 unk20;
-    SVECTOR *verts;
-} MapInfo;
-
-extern MapInfo gMap;
 
 void initMap(s32 *p) {
     s16 w;
