@@ -43,5 +43,6 @@ char *strcat(char *, char *);
 struct DIRENTRY *firstfile(char *name, struct DIRENTRY *dir);
 struct DIRENTRY *nextfile(struct DIRENTRY *dir);
 void MoveImage(RECT *rect, s32 x, s32 y);
+void LoadImage(RECT *rect, u32 *p);
 
 #endif /* DH2_PSYQ_H */

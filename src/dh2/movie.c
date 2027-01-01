@@ -11,15 +11,10 @@
 #include "dh2/dh2.h"
 #include "dh2/movie.h"
 #include "dh2/engine/exe_load.h"
-
-typedef struct {
-    RECT rect[2];
-    s16 file;
-    u8 pad12[6];
-    u32 start;
-    u32 end;
-    s16 mode;
-} MovieSource;
+#include "dh2/psyq.h"
+#include "dh2/level/level_end.h"
+#include "dh2/ui/text.h"
+#include "dh2/engine/system.h"
 
 MovieSource gMovieSources[] = {
     {{{0, 0, 320, 240}, {320, 0, 320, 240}}, 70, {0}, 0, 165, 0},
@@ -31,38 +26,6 @@ MovieSource gMovieSources[] = {
     {{{0, 0, 320, 240}, {320, 0, 320, 240}}, 80, {0}, 0, 240, 0},
     {{{0, 0, 320, 240}, {320, 0, 320, 240}}, 79, {0}, 0, 270, 0},
 };
-
-typedef struct {
-    u32 *vlcbuf[2];
-    u32 *imgbuf[2];
-    u32 *ring;
-    u8 loc[4];
-    RECT rect[2];
-    RECT slice;
-    s32 vlcIndex;
-    s32 rectIndex;
-    s32 frameDone;
-    s32 firstFrame;
-    s32 streamMode;
-    s32 frames;
-    s32 size;
-    s32 ended;
-    s32 firstSlice;
-    s32 started;
-    s32 width;
-    s32 height;
-    s32 mode;
-    MovieSource *info;
-    u8 pad68[4];
-    s16 decoding;
-    s16 unusedArg;
-    s16 frame;
-    u16 sectors;
-    s16 imgIndex;
-} MovieState;
-
-extern void stopMovie(void);
-extern s16 gMovieCdState;
 
 s16 startMovieCd(MovieState *movie) {
     s16 fail = -1;
@@ -108,8 +71,6 @@ s16 startMovieCd(MovieState *movie) {
     return -1;
 }
 
-extern s16 startMovieCd(MovieState *movie);
-
 s16 startMovieStream(void (*outFunc)(), void (*endFunc)(), MovieState *movie) {
     movie->ended = 0;
     CdReadCallback(0);
@@ -119,8 +80,6 @@ s16 startMovieStream(void (*outFunc)(), void (*endFunc)(), MovieState *movie) {
     StSetStream(movie->info->mode, movie->info->start, movie->info->end, 0, endFunc);
     return startMovieCd(movie);
 }
-
-extern FrameTask *gFrameTask;
 
 void initMovieRects(MovieState *movie) {
     MovieSource *info = movie->info;
@@ -152,32 +111,6 @@ void initMovieRects(MovieState *movie) {
         movie->slice.h = info->rect[1].h;
     }
 }
-
-typedef struct {
-    s16 x, y;
-    s32 pad;
-} VlcBuffer;
-
-typedef struct {
-    u8 pad0[0x18];
-    VlcBuffer rect[2];
-    s16 sliceX;
-    s16 sliceY;
-    u8 pad2C[8];
-    s32 rectIndex;
-    s32 frameDone;
-    u8 pad3C[0x10];
-    s32 ended;
-} MovieSlice;
-
-typedef struct {
-    u8 pad[0x1C];
-    MovieSlice *unk1C;
-} MovieTask;
-
-extern MovieTask *gMovieTask;
-
-extern void LoadImage(RECT *rect, u32 *p);
 
 void movieSliceDone(void) {
     MovieState *movie = (MovieState *)gMovieTask->unk1C;
@@ -215,8 +148,6 @@ typedef struct {
     u32 headm;
     u32 headv;
 } StHEADER;
-
-extern s16 gMovieDone;
 
 u32 *nextMovieFrame(MovieState *dec) {
     RECT rect;
@@ -297,14 +228,6 @@ s32 movieEnded(void) {
 
 #define MOVIE_WAIT 0 /* debug: wait for the decoder after setting ended */
 
-extern u32 *gMovieImage;
-extern s32 gMovieImageSum;
-extern s16 gUnusedMovie;
-extern s16 gMoviePlaying;
-extern s16 gMovieFramesLeft;
-extern u32 *sumWords(u32 *a, s32 b);
-extern TaskData *createTask(void (*fn)(), s16 flags, s16 size);
-extern s32 decodeMovieFrame(MovieState *dec);
 void stopMovie(void);
 void movieTask(void);
 
@@ -385,12 +308,6 @@ void stopMovie(void) {
     CdReadyCallback(0);
     CdControlB(9, 0, 0);
 }
-
-extern s16 gMovieFramesLeft;
-extern s32 decodeMovieFrame(MovieState *dec);
-extern void waitMovieFrame(void);
-
-extern s16 gMoviePlaying;
 
 void movieTask(void) {
     MovieState *movie = (MovieState *)gCurTask->vals;
