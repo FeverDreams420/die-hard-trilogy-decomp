@@ -3,6 +3,7 @@
 #include "psyq/libgte.h"
 #include "dh3/game.h"
 #include "dh3/gfx/matrix.h"
+#include "dh3/gfx/backdrop.h"
 
 void clampBackdropPoint(DVECTOR *p) {
     s16 dx = 0xA0 - p->vx;
@@ -19,8 +20,6 @@ void clampBackdropPoint(DVECTOR *p) {
         p->vx = 0x280;
     }
 }
-
-extern SVECTOR gBackdropVerts[];
 
 void drawBackdrop(void) {
     POLY_G4 *p;
