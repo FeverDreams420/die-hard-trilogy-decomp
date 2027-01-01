@@ -13,6 +13,9 @@ extern short gDynamicColliderCount;
 extern Collider *gStaticColliders;
 extern s32 *gColliderGrid;
 extern Collider *gDynamicColliders[];
+extern s16 gSightSteps[];
+extern s16 gStaticColliderCount;
+
 extern struct {
     char pad0[0x1C];
     ColliderList *list;

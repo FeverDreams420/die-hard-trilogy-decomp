@@ -23,8 +23,6 @@
 #include "dh1/ui/radar.h"
 #include "dh1/ui/text.h"
 
-extern s16 gSightSteps[];
-extern s16 gStaticColliderCount;
 void collisionTask(void);
 
 s16 gSightSteps[16] = {
