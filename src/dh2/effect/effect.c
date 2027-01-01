@@ -18,8 +18,6 @@
 #include "dh2/ui/menu.h"
 #include "dh2/ui/text.h"
 
-extern s16 gScreenWobble[];
-extern s16 gScreenWobbleSpeed[];
 s16 lerpByFrameStep(s16 a, s16 b);
 s16 clampAbs(s32 v, s32 lim);
 typedef struct {
