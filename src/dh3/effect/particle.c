@@ -5,6 +5,7 @@
 #include "dh3/game.h"
 #include "dh3/effect/particle.h"
 #include "dh3/gfx/transform.h"
+#include "dh3/psyq.h"
 
 s16 randRange(s32);
 
@@ -33,7 +34,6 @@ typedef struct {
 } MoteTile;
 
 void initMote(s16 i);
-extern void SetTile1(void *p);
 
 void motesTask(void) {
     Motes *v = (Motes *)gCurTask->vals;

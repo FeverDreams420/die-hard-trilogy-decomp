@@ -27,5 +27,6 @@ void ReadSZfifo3(s32 *sz0, s32 *sz1, s32 *sz2);
 long SpuSetReverbVoice(long on_off, unsigned long voice_bit);
 void MoveImage(RECT *rect, s32 x, s32 y);
 long Exec(EXEC *exec, long argc, char **argv);
+void SetTile1(void *p);
 
 #endif /* DH3_PSYQ_H */
