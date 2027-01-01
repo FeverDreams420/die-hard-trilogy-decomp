@@ -13,16 +13,16 @@
 #include "dh3/engine/system.h"
 #include "dh3/ui/text.h"
 #include "dh3/engine/pad_types.h"
+#include "dh3/gun.h"
+#include "dh3/psyq.h"
+#include "dh3/dh3.h"
 
 s16 randRange(s32);
-extern void StopPAD(void);
 void removeTasksByFlags(s16 mask);
 void *getPackEntry(void *data, s16 i);
-extern s32 GetRCnt(s32 spec);
 void createFrameTask(void);
 
 CdFile *gCdFiles = (CdFile *)0x80010000;
-
 
 s32 getFileSize(s32 i) {
     return gCdFiles[(s16)i].size;
@@ -61,8 +61,6 @@ s32 getPackEntryUnused1(void *data, s16 i) {
     return ((Pack *)data)->entries[i].unused1;
 }
 
-extern s16 gCdTrackCount;
-
 s32 initCdAudio(void) {
     u8 param[16];
 
@@ -71,8 +69,6 @@ s32 initCdAudio(void) {
     gCdTrackCount = CdGetToc(gCdToc);
     return -1;
 }
-
-extern volatile s16 gCdDoneDelay;
 
 void cdReadDone(void) {
     gCdDoneDelay = 20;
@@ -88,14 +84,6 @@ void reloadLoader(void) {
     flushICache();
     startNextExe(1);
 }
-
-extern volatile s16 gCdRetries;
-extern u32 gCdWaitFrames;
-extern s16 gCdLoadingFile;
-extern volatile s16 gCdSeekWait;
-extern volatile s16 gCdFileIndex;
-extern void *gCdDest;
-extern CdFile *gCdFile;
 
 void reloadLoader(void);
 
@@ -175,38 +163,6 @@ s16 track;
     CdControl(0x15, (unsigned char *)&gCdFiles[track], 0);
 }
 
-typedef struct {
-    s16 count[3];
-    s16 size[3];
-    s16 total;
-    s16 minCount;
-    s32 left;
-} PoolInfo;
-
-extern PoolInfo gPoolInfo;
-
-extern u8 gTaskMem[];
-extern u8 *gPool0Ptrs[];
-extern u8 *gPool1Ptrs[];
-extern u8 *gPool2Ptrs[];
-extern u8 gPool0Used[];
-extern u8 gPool1Used[];
-extern u8 gPool2Used[];
-
-typedef struct {
-    s16 free[3];
-    s16 pad6;
-    u8 used[3][0x80];
-    u8 *ptr[3][0x80];
-} Pools;
-
-extern Pools gPools;
-
-extern struct Task gTasks[];
-extern struct Task *gFreeTasks;
-extern s32 gNextTaskId;
-extern s32 gLastTaskNext;
-
 void initTasks(void) {
     s32 left;
     u8 *p;
@@ -282,11 +238,6 @@ void initTasks(void) {
     gLastTaskNext = 0;
 }
 
-extern struct Task gNewTask;
-extern void (*gNewTaskFunc)();
-
-extern s16 allocTaskMem(s16 size, struct Task *t);
-
 struct Task *createPlainTask(void (*fn)(), s16 size) {
     struct Task *t;
 
@@ -324,8 +275,6 @@ struct Task *createPlainTask(void (*fn)(), s16 size) {
     t->b = 200;
     return t;
 }
-
-extern void *D_800B65EC;
 
 TaskData *createTask(void (*fn)(), s16 flags, s16 size) {
     struct Task *t;
@@ -1017,8 +966,6 @@ void removeTasksByFlags(s16 mask) {
     }
 }
 
-extern void killTask(struct Task *task);
-
 s16 evictTask(s16 size) {
     struct Task *cur = gCurTask;
     struct Task *t;
@@ -1069,15 +1016,6 @@ void killTask(struct Task *task) {
     gCurTask = saved;
 }
 
-extern void initTasks(void);
-extern void rebootTask(void);
-
-extern s16 gTaskEvictions;
-extern s16 gTaskAllocFails;
-extern s32 gTaskLoops32;
-extern u16 gTaskLoops;
-extern struct Task *gLastRunTask;
-
 void runTasks(void) {
     initTasks();
     gTaskEvictions = 0;
@@ -1110,9 +1048,6 @@ void flushICache(void) {
 void applyGeomOffset(void) {
     SetGeomOffset(gScreenCenterX, gScreenCenterY + gScreenOffsetY);
 }
-
-extern s16 gUnusedReset0;
-extern s16 gUnusedReset1;
 
 void resetHardware(void) {
     RECT r;
@@ -1147,14 +1082,6 @@ void resetHardware(void) {
     VSync(0);
     SetDispMask(1);
 }
-
-extern void SetVideoMode(s32 mode);
-
-extern s16 gMovieCdState;
-extern s16 gPadChanged;
-extern s16 gNextExeId;
-
-extern void __main(void);
 
 void gameMain(void) {
     u8 unused[0x78];
@@ -1207,10 +1134,6 @@ void gameMain(void) {
     startNextExe(gNextExeId);
 }
 
-extern s16 gBootWait;
-
-extern void bootTask(void);
-
 void rebootTask(void) {
     gBootWait = 0;
     gCurTask->func = bootTask;
@@ -1226,7 +1149,6 @@ typedef struct {
 
 void frameTask(void);
 void orderingTableTask(void);
-extern DRAWENV *SetDefDrawEnv(DRAWENV *env, s32 x, s32 y, s32 w, s32 h);
 
 void createFrameTask(void) {
     struct Task *t;
@@ -1274,17 +1196,6 @@ void endLogoTask(void) {
         removeCurrentTask();
     }
 }
-
-extern void resetHardware(void);
-extern void waitBootTask(void);
-extern s32 InitPAD(u8 *buf0, s32 len0, u8 *buf1, s32 len1);
-
-extern u8 *gPadBuffer0;
-extern u8 *gPadBuffer1;
-extern s16 gGunRequest;
-extern s16 gPadsLatched;
-extern s16 gPadReadCount;
-extern s16 gUnusedBoot;
 
 void bootTask(void) {
     RECT rect;
@@ -1357,8 +1268,6 @@ void frameTask(void) {
 
 void orderingTableTask(void) {
 }
-
-extern void initGameTask(void);
 
 void waitBootTask(void) {
     if (gBootWait != -1) {
@@ -1546,22 +1455,6 @@ struct Task *createTaskAfterCurrent(void (*fn)(), s16 flags) {
     return t;
 }
 
-typedef struct {
-    s32 x;
-    s32 y;
-} GunSum;
-
-extern volatile s32 gPadReleased[];
-extern volatile s32 gPadReleasedMapped[];
-extern volatile s32 gPadPressedBuf[];
-extern volatile s32 gPadReleasedBuf[];
-extern volatile s32 gPadMapped[];
-extern DVECTOR gAimPos[];
-extern DVECTOR gMouseMove[];
-extern DVECTOR gPadPos[];
-extern GunSum gGunSum;
-extern s16 gButtonMap;
-extern s16 gPadReadCount;
 u16 remapButtons(u16 bits, s16 idx);
 
 void latchPadEvents(void) {
@@ -1639,15 +1532,6 @@ typedef struct {
     u8 b[4];
 } PadBuffers;
 
-extern volatile s32 gPadMapped[];
-extern volatile s32 gPadPrev[];
-extern volatile s32 gPadPressedBuf[];
-extern volatile s32 gPadReleasedBuf[];
-extern DVECTOR gAimPos[];
-extern DVECTOR gMouseMove[];
-extern s16 gGameNumber;
-extern s16 gGunRequest;
-extern s16 gButtonMap;
 u16 remapButtons(u16 bits, s16 idx);
 
 void readPads(void) {

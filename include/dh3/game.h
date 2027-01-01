@@ -252,5 +252,8 @@ extern VECTOR gExitPos[];
 extern s16 gArrowX;
 extern s16 gArrowY;
 extern s16 gArrowSize;
+extern s16 gMovieCdState;
+extern volatile s32 gPadReleased[];
+extern DVECTOR gAimPos[];
 
 #endif /* DH3_GAME_H */

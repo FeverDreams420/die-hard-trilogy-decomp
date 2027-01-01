@@ -87,5 +87,6 @@ extern s16 gPulseLevels[];
 extern s16 gWallBounce;
 
 s16 isLineClear(VECTOR *a, VECTOR *b);
+void initGameTask(void);
 
 #endif /* DH3_DH3_H */
