@@ -3,8 +3,7 @@
 #include "dh2/game_types.h"
 #include "dh2/game.h"
 #include "dh2/ui/text.h"
-
-extern u8 gCheatKeys[];
+#include "dh2/ui/cheat.h"
 
 u8 gCheatKeyPos = 0;
 
@@ -37,13 +36,6 @@ void addCheatKey(u8 c) {
     gCheatKeyPos = (gCheatKeyPos + 1) % 16;
     gCheatKeys[gCheatKeyPos] = c;
 }
-
-typedef struct {
-    u8 code[16];
-    void (*func)(void);
-} CheatCode;
-
-extern CheatCode gCheatCodes[];
 
 s32 readCheatKeys(void) {
     s16 pad = gPadPressed[0];
