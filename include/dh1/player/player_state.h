@@ -9,6 +9,8 @@
 extern s16 gPlayerAnimDone;
 extern s16 gPlayerSlot;
 extern Cheats gCheats;
+extern s32 gUnusedPlayer0;
+extern s32 gUnusedPlayer1;
 
 s16 getPlayerFloor();
 

@@ -21,8 +21,6 @@
 #include "dh1/ui/menu.h"
 #include "dh1/ui/title.h"
 
-extern s32 gUnusedPlayer0;
-extern s32 gUnusedPlayer1;
 void createBloodPool(SVECTOR *pos, s16 size);
 
 void playerStartPressed(Actor *obj) {
