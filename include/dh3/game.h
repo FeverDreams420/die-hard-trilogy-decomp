@@ -271,5 +271,6 @@ extern s16 gWiperDir;
 extern s16 gWiperAngle;
 extern s16 gWiperSpeed;
 extern s16 gEngineTime;
+extern u8 gDepthClutTable[];
 
 #endif /* DH3_GAME_H */

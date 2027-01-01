@@ -36,5 +36,9 @@ extern s16 gUnusedCarInit;
 extern s16 gEngineState;
 extern s16 gEngineRev;
 extern s16 gLastSpeed;
+extern DVECTOR gUprightUp;
+extern DVECTOR gUprightSide;
+extern u16 gUprightTexTable[];
+extern s16 gLevelHasBombTimer[];
 
 #endif /* DH3_TABLES_H */

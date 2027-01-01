@@ -9,36 +9,17 @@
 #include "dh3/gfx/draw.h"
 #include "dh3/gfx/flat_poly.h"
 #include "dh3/ui/text.h"
+#include "dh3/psyq.h"
+#include "dh3/tables.h"
 
 s32 SquareRoot0(s32 a);
-extern SVECTOR gZeroVec;
-extern void SetRotMatrix(MATRIX *m);
-extern void SetTransMatrix(MATRIX *m);
 MapFaceUv *drawFadedQuads(u8 n, MapFaceUv *f);
 MapFaceUv *drawQuads(u8 n, MapFaceUv *f);
 MapFaceUv *drawQuadsTwoSidedBack(u8 n, MapFaceUv *f);
 #ifdef NON_MATCHING
 MapFaceUv *drawFadedQuadsTwoSided(u8 n, MapFaceUv *f);
 #endif
-extern s16 gUprightAxesSet;
-extern s32 gSz0;
-extern void ReadSZfifo4(s32 *sz0, s32 *sz1, s32 *sz2, s32 *sz3);
-extern VECTOR gTempVec2;
-extern s16 gDrawView;
-extern s16 gLoadedLevel;
-extern VECTOR gTempPos3;
 s16 randRange(s32);
-extern s32 gFlipCount;
-extern s16 gModelLight1;
-extern s16 gModelLight2;
-extern void *gNextPrim;
-extern s16 gTrafficLightA;
-extern s16 gTrafficLightB;
-extern u8 gSkyMidColor[];
-extern s16 gTexAnimOffsets[];
-extern s16 gTexAnimFrame;
-extern u8 gDepthClutTable[];
-extern s16 gTextOt;
 
 MapFaceUv *drawQuads(u8 n, MapFaceUv *f) {
     PackedFT4 *prim;
@@ -161,11 +142,6 @@ typedef struct {
     SVECTOR *v[4];
 } GlowFace;
 
-extern s32 gSz0;
-
-extern void ReadSZfifo4(s32 *sz0, s32 *sz1, s32 *sz2, s32 *sz3);
-extern u8 getGlowShade(s32 z);
-
 void drawGlowQuad(GlowFace *f) {
     POLY_G4 *prim = gNextPrim;
     POLY_G4 *start = prim;
@@ -268,9 +244,6 @@ void drawQuadTwoSided2(MapFaceUv *f) {
     prim->clut = tex[(f->clut >> 8) + 12];
     AddPrim(gCurOt + (gOtz >> 3), prim);
 }
-
-extern s32 NormalClip(s32 sxy0, s32 sxy1, s32 sxy2);
-extern s32 gOtz;
 
 void drawMirrorQuadTwoSided(MapFaceUv *f) {
     u16 *tex;
@@ -498,10 +471,6 @@ void drawFlippedQuadTwoSided(MapFaceUv *f) {
     prim->clut = tex[(f->clut >> 8) + 12];
     AddPrim(gCurOt + (gOtz >> 3), prim);
 }
-
-extern s32 gUprightFrame;
-extern DVECTOR gUprightUp;
-extern DVECTOR gUprightSide;
 
 void updateUprightAxes(void) {
     SVECTOR v;
@@ -1175,10 +1144,6 @@ void drawFlippedTriSemi(MapFaceUv *f) {
 void skipMapFace(void) {
 }
 
-extern s16 gTexAnimFrame;
-extern s16 gTrafficLightB;
-extern s16 gTrafficLightA;
-
 void drawAnimatedQuad(MapFaceUv *f) {
     PackedFT4 *prim;
     u16 *tex;
@@ -1379,8 +1344,6 @@ void drawTrafficLightAcross(MapFaceUv *f) {
     }
 }
 
-extern s16 gModelLight1;
-
 void drawQuadSemiFront(MapFaceUv *f) {
     POLY_FT4 *p = (POLY_FT4 *)gNextPrim;
     PackedFT4 *prim;
@@ -1430,8 +1393,6 @@ void drawQuadSemiFront(MapFaceUv *f) {
         }
     }
 }
-
-extern s16 gModelLight2;
 
 void drawQuadSemiFront2(MapFaceUv *f) {
     POLY_FT4 *p = (POLY_FT4 *)gNextPrim;
@@ -1932,8 +1893,6 @@ void drawSplitFadedMirrorQuadTwoSided2(MapFaceUv *f) {
         break;
     }
 }
-
-extern void SetPolyGT4(void *p);
 
 void drawFadedMirrorQuadTwoSided2(MapFaceUv *f) {
     PackedGT4 *prim = gNextPrim;
@@ -3230,8 +3189,6 @@ void drawShadowQuad(FlatPrim *q, s16 z) {
     gNextPrim = prim;
 }
 
-extern void drawQuadClamped(MapFaceUv *f);
-
 void drawQuadTwoSidedFront(MapFaceUv *f) {
     PackedFT4 *prim;
     u16 *tex;
@@ -3460,9 +3417,6 @@ u16 gTileQuadY[4] = {0, 0, 1, 1};
 /* never read */
 SVECTOR gUnusedOffset57C0 = {0, 0, 80};
 
-extern void ReadSZfifo3(s32 *sz0, s32 *sz1, s32 *sz2);
-extern void drawTriClamped(MapFaceUv *f, PackedFT3 *prim);
-
 void drawTriTwoSidedFront(MapFaceUv *f) {
     PackedFT3 *prim = gNextPrim;
     u16 *tex;
@@ -3522,12 +3476,6 @@ void drawUprightModelQuad();
 void drawUprightModelQuad2(void) {
     drawUprightModelQuad();
 }
-
-extern s16 gUprightDy;
-extern s16 gUprightDx;
-extern s16 gUprightTexOfs;
-extern s16 gUprightAxesSet;
-extern u16 gUprightTexTable[];
 
 typedef struct {
     SVECTOR *v[3];
@@ -3686,8 +3634,6 @@ s16 y;
         AddPrim(gCurOt + 2, p);
     } while (i--);
 }
-
-extern s16 gLevelHasBombTimer[];
 
 void drawFourTilesSemi(s32 size, s32 x, s32 y, s32 col);
 void drawFourTiles();
