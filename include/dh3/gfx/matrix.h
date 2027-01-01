@@ -6,6 +6,20 @@
 #include "common.h"
 #include "psyq/libgte.h"
 
+typedef struct {
+    s16 vx;
+    s16 vy;
+    s16 vz;
+    s16 pad;
+} SinkEntry;
+
+typedef struct {
+    SinkEntry *ent;
+} SinkState;
+
+extern SinkState gMapVerts;
+extern s32 gMapVertCount;
+
 MATRIX *rotMatrixZYX(SVECTOR *r, MATRIX *m);
 MATRIX *rotMatrixYZX(SVECTOR *r, MATRIX *m);
 MATRIX *setViewRotation(SVECTOR *r, MATRIX *m);

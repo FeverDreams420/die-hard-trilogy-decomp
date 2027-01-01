@@ -10,9 +10,6 @@
 #include "dh3/ui/text.h"
 
 s16 randRange(s32);
-extern s16 gSinTable[];
-extern u8 *gRawFT4Start;
-extern void *gNextPrim;
 
 MATRIX *rotMatrixZYX(SVECTOR *r, MATRIX *m) {
     s16 cx, sx, cy, sy, cz, sz;
@@ -124,20 +121,6 @@ MATRIX *rotMatrixXYZ(SVECTOR *r, MATRIX *m) {
     m->m[2][2] = (u32)(cx * cy) >> 12;
     return m;
 }
-
-typedef struct {
-    s16 vx;
-    s16 vy;
-    s16 vz;
-    s16 pad;
-} SinkEntry;
-
-typedef struct {
-    SinkEntry *ent;
-} SinkState;
-
-extern SinkState gMapVerts;
-extern s32 gMapVertCount;
 
 void sinkCityTask(void) {
     u16 *tbl = (u16 *)gCurTask->vals;
