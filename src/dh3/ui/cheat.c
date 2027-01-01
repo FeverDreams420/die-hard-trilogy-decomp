@@ -11,6 +11,7 @@
 #include "dh3/gfx/matrix.h"
 #include "dh3/level/level_end.h"
 #include "dh3/ui/text.h"
+#include "dh3/ui/cheat.h"
 
 s16 randRange(s32);
 
@@ -119,20 +120,10 @@ void cheatFlatTextures(void) {
     } while (i--);
 }
 
-extern u8 gCheatKeyPos;
-extern u8 gCheatKeys[];
-
 void addCheatKey(u8 c) {
     gCheatKeyPos = (gCheatKeyPos + 1) % 16;
     gCheatKeys[gCheatKeyPos] = c;
 }
-
-typedef struct {
-    u8 code[16];
-    void (*func)(void);
-} CheatCode;
-
-extern CheatCode gCheatCodes[];
 
 s32 readCheatKeys(void) {
     s16 pad = gPadPressed[0];
