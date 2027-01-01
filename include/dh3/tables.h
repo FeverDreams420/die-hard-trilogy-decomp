@@ -17,5 +17,8 @@ extern s32 gPrevFrameStep;
 extern s16 gTrafficLightA;
 extern s16 gTrafficLightB;
 extern s16 gUnusedPrimInit4;
+extern u8 gColorLightBlue[];
+extern s16 gPigeonTexs[];
+extern u8 gColorBrick[];
 
 #endif /* DH3_TABLES_H */

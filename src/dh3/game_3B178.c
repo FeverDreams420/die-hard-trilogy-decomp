@@ -22,60 +22,31 @@
 #include "dh3/level/level_setup.h"
 #include "dh3/ui/results.h"
 #include "dh3/ui/text.h"
+#include "dh3/tables.h"
+#include "dh3/movie.h"
+#include "dh3/psyq.h"
+#include "dh3/ui/menu.h"
+#include "dh3/strings.h"
 
-extern s16 gFirstTurboPickup;
-extern SpawnerDef *gSpawners;
 s32 SquareRoot0(s32 a);
-extern s16 gIsSubway;
-extern SVECTOR gTempPos;
 void collideCarWallLines(Car *p);
-extern s32 gFrameCount;
-extern SVECTOR gZeroVec;
-extern VECTOR gCameraPos;
-extern MATRIX gViewMatrix;
-extern void SetRotMatrix(MATRIX *m);
-extern void SetTransMatrix(MATRIX *m);
 s32 projectPoint(VECTOR *pos);
 s16 drawModelAt(void *a, VECTOR *pos, s16 *rot);
 s32 drawFlatMesh(FlatPrim *p, VECTOR *pos, SVECTOR *ang);
-extern u16 gShadowTex;
 void drawCarShadow(void *p);
 void heliCameraTask(void);
 void startCrashCamera(void);
-extern VECTOR gTempVec2;
-extern s16 gDrawView;
-extern u16 gPlayerCameraYaw;
-extern s16 gLoadedLevel;
 void cameraInitTask(void);
 s16 randRange(s32);
-extern s16 gSinTable[];
-extern s32 gFlipCount;
-extern s16 gModelLight1;
-extern s16 gModelLight2;
-extern s32 gHeliModel;
-extern s32 gRotorModel;
-extern s16 gDebugView;
-extern s16 gDebugTextY2;
-extern u8 *gRawFT4Start;
-extern void *gNextPrim;
-extern s16 gBlastRadius;
-extern u8 gSkyMidColor[];
-extern char *getText(char *);
-extern s16 drawText(s32 x, s32 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
-extern s32 GetRCnt(s32 spec);
 void collideCarWalls(Car *p);
 void collideCarGround(Car *p);
 void saveCarCorners(Car *p);
 void *getPackEntry(void *data, s16 i);
 s16 updateSuspension(void);
 void updateSiren(Car *p, s16 on);
-extern s16 gTextOt;
-extern s16 gScoreScreenOn;
-extern volatile s32 gPadMapped[];
 void playBigCrash(void *p);
 void driveCar();
 void getModelSize(s16 id, s32 *box);
-extern s32 gOtz;
 void shakePlayerCar(void);
 typedef struct {
     u32 uv0;
@@ -86,7 +57,6 @@ typedef struct {
     u32 uv1c;
     u8 pad14[0x14];
 } TexWords;
-extern void SetPolyGT4(void *p);
 s32 *convertModel(s32 *src, MeshFace *f, s32 tex);
 
 typedef struct {
@@ -208,9 +178,6 @@ typedef struct {
     SVECTOR bottom[16];
 } Sky;
 
-extern SVECTOR gSkyOffsets[];
-extern s16 gLevelSkyHeights[];
-extern s16 gCurLevel;
 void skyTask(void);
 
 void skyInitTask(void) {
@@ -255,8 +222,6 @@ void skyInitTask(void) {
     } while (j < 4);
 }
 
-extern ColorPair gSkyColors[];
-
 void updateSkyColors(u8 *top, u8 *bottom) {
     s16 t = gSkyBlend;
 
@@ -274,11 +239,6 @@ typedef struct {
     u8 pad8[0x200];
     SVECTOR v[2];
 } SkyGradient;
-
-extern u8 gSkyBottomColor[];
-extern u8 gSkyTopColor[];
-extern SVECTOR gSkyVerts[];
-extern s16 gHorizonY;
 
 void drawSkyGradient(void) {
     SkyGradient *d = (SkyGradient *)gCurTask->vals;
@@ -361,7 +321,6 @@ typedef struct {
     u8 padC[0x1C];
 } SkyTex;
 
-extern s16 gCurLevel;
 void drawSkyGradient(void);
 
 void skyTask(void) {
@@ -399,8 +358,6 @@ void skyTask(void) {
         cloudsTask();
     }
 }
-
-extern s16 gHorizonY;
 
 void cloudsTask(void) {
     s16 scroll = (u32)((-gCameraRotY & 0xFFF) * 5) >> 4;
@@ -845,20 +802,9 @@ void citizenInitTask(void) {
 }
 
 typedef struct {
-    u8 pad0[8];
-    u16 unk8;
-} CitizenCell;
-
-typedef struct {
     u8 pad0[4];
     u8 hasSpawner;
 } CitizenSrc;
-
-extern u16 gMapOriginX[];
-extern u16 gMapOriginZ;
-extern u16 gRoadCellsWidth;
-extern s32 gRandSeed;
-extern CitizenCell *gRoadCells;
 
 void createRoadCitizen(s32 x, s32 z, CitizenSrc *src) {
     struct Task *t;
@@ -1392,8 +1338,6 @@ void posedCitizenTask(void) {
     }
 }
 
-extern u8 gPosedAnims[];
-
 void posedCitizenTask(void);
 
 void createPosedCitizen(s16 x, s16 z, u8 *owner, s16 kind) {
@@ -1486,8 +1430,6 @@ void removeEnemyCar(void) {
     removeCurrentTask();
 }
 
-extern s32 gEnemyIds[];
-
 void clearEnemyIds(void) {
     s16 i = 3;
 
@@ -1518,8 +1460,6 @@ void removeEnemyId(s32 v) {
         }
     } while (i--);
 }
-
-extern s16 gEnemyIdVals[];
 
 void addEnemyId(s32 id, s16 val) {
     s16 i;
@@ -1568,8 +1508,6 @@ void loadPathsTask(void) {
     gCurTask->saved = gCurTask->func;
     gCurTask->func = copyDataTask;
 }
-
-extern s16 gPathError;
 
 s32 measurePath(PathPoint *p, s32 *dst, s16 n);
 
@@ -1892,10 +1830,6 @@ typedef struct {
     DR_MODE mode1;
 } EnemyBar;
 
-extern char gTextBombCar[];
-extern char gTextTimeCar[];
-extern char gTextSimonGruber[];
-
 void drawEnemyBar(s16 value, s16 max, s32 unused, s16 kind) {
     CVECTOR bottom = {255, 128, 128, 0};
     CVECTOR top = {200, 0, 0, 0};
@@ -2014,16 +1948,6 @@ typedef struct {
     s16 unk6;
 } EnemyPath;
 
-extern VECTOR gStartPos;
-extern s32 gModels[];
-extern void *gCarModels[];
-extern s16 gDebugTextY2;
-extern s16 gSafetyTotal;
-extern s16 gSafetyLeft;
-extern s16 gCitizenTotal;
-extern s16 gStage;
-extern u8 gColorLightBlue[];
-extern char gTextTime[];
 void createShockwave(s16 a, s16 b, VECTOR *pos);
 void createDebris(VECTOR *pos);
 void createTimePickup(s32 x, s32 z, s32 c, s16 d);
@@ -2340,8 +2264,6 @@ typedef struct {
     s16 unk6;
 } EnemyPathSpawn;
 
-extern s16 gDebugTextY2;
-
 void spawnEnemyCar(s16 x, s16 z, s32 a2, s16 n) {
     s32 kind;
     s32 i = n;
@@ -2508,8 +2430,6 @@ void playPickupSpeech(void) {
     }
 }
 
-extern s32 gModelsLoaded;
-
 s32 loadPackModel(void *bank, s16 n) {
     s16 i;
     s16 same;
@@ -2547,15 +2467,6 @@ s32 loadPackModel(void *bank, s16 n) {
     return (s32)p;
 }
 
-extern s32 D_800B660C;
-extern s32 D_800B5ED4;
-extern s32 gBinModel;
-extern s32 gHeliModel;
-extern s32 gRotorModel;
-extern s32 D_800B6064;
-extern s32 D_800B6624;
-extern s32 D_800B6194;
-
 void setModelPointers() {
     gCarStats[2].model = gModels[20];
     gCarStats[0].model = gModels[21];
@@ -2579,8 +2490,6 @@ typedef struct {
     s32 unk4;
     void *pack;
 } ModelLoader;
-
-extern s16 gBombTimes[];
 
 void loadModelsTask(void) {
     ModelLoader *p = (ModelLoader *)gCurTask->vals;
@@ -2656,8 +2565,6 @@ typedef struct {
 void freeSteamVent(void) {
     releaseMapObj(((SteamVent *)gCurTask->vals)->owner);
 }
-
-extern SVECTOR gSteamQuad[];
 
 void steamVentTask(void) {
     s16 sxy[2];
@@ -2939,7 +2846,6 @@ void flamesTask(void) {
     PopMatrix();
 }
 
-extern s32 GetRCnt(s32 spec);
 void flamesTask(void);
 
 void createFlames(s16 x, s16 z, u8 *owner, s32 unused) {
@@ -3039,8 +2945,6 @@ s32 drawScatter(void *obj) {
     PopMatrix();
     return alive;
 }
-
-extern void *gHitCar;
 
 typedef struct {
     u8 pad0[4];
@@ -3144,7 +3048,6 @@ void initScatter(Scatter *p) {
     } while (i--);
 }
 
-extern void *gHitCar;
 void binFlyTask(void);
 void initScatter(Scatter *p);
 
@@ -3239,10 +3142,6 @@ void createBin(s16 x, s16 z, BinSrc *src) {
     }
 }
 
-extern s16 gPigeonTexs[];
-extern s32 gFlipCount;
-extern s16 gBlastRadius;
-extern s32 gOtz;
 void rotateQuadXY();
 
 typedef struct {
@@ -3453,21 +3352,9 @@ u8 gPickupColors[][4] = {
     {255, 80, 32, 0},
 };
 
-extern char gTextEms[];
-extern char gTextExtraLife[];
-extern char gTextLaunch[];
-extern char gTextNitro[];
-extern char gTextPoints[];
-extern char gTextTurbo[];
-
 char *gPickupTexts[] = {
     gTextTurbo, gTextPoints, gTextLaunch, gTextEms, gTextNitro, gTextLaunch, gTextExtraLife,
 };
-
-extern char gTextSubway[];
-extern char gTextExit[];
-extern char gTextAquaduct[];
-extern char gTextFinish[];
 
 char *gExitSignTexts[] = {"/0 ", gTextSubway, gTextExit, gTextAquaduct, gTextFinish};
 
@@ -3733,8 +3620,6 @@ void pickupTakenTask(void) {
 void freePickup(void) {
     releaseMapObj(((Pickup *)gCurTask->vals)->mapObj);
 }
-
-extern char gTextTime[];
 
 void timePickupTask(void) {
     SVECTOR rot;
@@ -4011,8 +3896,6 @@ typedef struct {
     s16 steadyTime;
     s16 lastDir;
 } DirectionSpeech;
-
-extern s16 gArrowAngle;
 
 void directionSpeechTask(void) {
     DirectionSpeech *p = (DirectionSpeech *)gCurTask->vals;
@@ -4298,8 +4181,6 @@ typedef struct {
     s16 unkDC;
 } Papers;
 
-extern u16 gPaperTexs[];
-
 s16 drawPaper(Papers *p, s16 i) {
     s16 xy[4];
     SVECTOR *rot = &p->rot[i];
@@ -4466,8 +4347,6 @@ typedef struct {
     u8 padC[0x1C];
 } SkyFlyersTex;
 
-extern s16 gStageOver;
-
 void skyFlyersTask(void) {
     SkyFlyers *d = (SkyFlyers *)gCurTask->vals;
     POLY_FT4 *start = (POLY_FT4 *)gNextPrim;
@@ -4552,22 +4431,7 @@ void createSkyFlyers(void) {
     }
 }
 
-extern void *gRadarMesh;
-extern void *gArrowMesh;
-extern u16 gPlayerCameraYaw;
-extern u8 gColorBrick[];
-extern VECTOR gExitPos[];
-extern s16 gSinTable[];
-
 #define PAD (*(volatile s32 *)&gPad2Mapped)
-
-extern u8 gSkyTopColor[];
-extern char gTextN[];
-extern s16 gArrowX;
-extern s16 gArrowY;
-extern s16 gArrowSize;
-extern s16 gSkyStage;
-extern s16 gScoreScreenOn;
 
 void drawRadar(void) {
     u8 area;

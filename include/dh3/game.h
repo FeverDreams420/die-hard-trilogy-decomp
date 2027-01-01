@@ -244,5 +244,13 @@ extern s16 gTexAnimOffsets[];
 extern s16 gCdPollTimer;
 extern s16 gTexAnimFrame;
 extern s16 gCarDamage;
+extern s16 gCurLevel;
+extern u8 gSkyTopColor[];
+extern VECTOR gStartPos;
+extern void *gHitCar;
+extern VECTOR gExitPos[];
+extern s16 gArrowX;
+extern s16 gArrowY;
+extern s16 gArrowSize;
 
 #endif /* DH3_GAME_H */

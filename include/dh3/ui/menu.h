@@ -7,6 +7,7 @@
 #include "dh3/game_types.h"
 
 extern StageBackColor gStageBackColors[];
+extern ColorPair gSkyColors[];
 
 void updatePedals(void);
 void resetMenu(MenuState *p);
