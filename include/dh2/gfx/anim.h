@@ -7,6 +7,23 @@
 #include "dh2/anim.h"
 #include "dh2/game_types.h"
 
+extern BoneDef gBones1[];
+extern BoneDef gBones2[];
+extern BoneDef gBones5[];
+extern BoneDef gBones3[];
+extern BoneDef gBones4[];
+extern BoneDef gBones7[];
+extern BoneDef gBones6[];
+extern BoneDef gShadowBones[];
+extern BoneDef gBones8[];
+extern u32 *gBodyOt;
+extern u8 gHeadFrames[];
+extern u8 gHeadMirror[];
+extern SVECTOR gBodyShadowVerts[4];
+extern Bone *gBodyBones[];
+extern SVECTOR gAnimFrameVerts[];
+extern SVECTOR gBlendJoints[];
+
 void initAnims(void);
 void setAnimLook(void *anim, s16 arg);
 void setLookByIndex(void *anim, s16 arg);

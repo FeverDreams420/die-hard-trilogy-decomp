@@ -31,5 +31,7 @@ extern u8 gColorBlack[];
 extern char gTextEnglish[];
 extern u8 gColorNavy[];
 extern CollisionFace *gGrenadeFace;
+extern s16 gHeadTexs[];
+extern s16 gNextLook;
 
 #endif /* DH2_TABLES_H */

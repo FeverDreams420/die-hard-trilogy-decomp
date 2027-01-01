@@ -33,6 +33,7 @@ void dropModel(SVECTOR *pos, s16 id);
 void updateModelBox(void *o);
 s32 checkAlert(void);
 s32 createActor(SpawnPoint *o, s32 a, s32 b, s32 c, s32 i);
+void addTarget(void);
 
 /* A word in engine/system.c (engine/task_count.h). */
 extern s16 gTaskCount;

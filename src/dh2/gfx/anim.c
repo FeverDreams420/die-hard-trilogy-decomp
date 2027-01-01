@@ -12,8 +12,10 @@
 #include "dh2/gfx/matrix.h"
 #include "dh2/gfx/transform.h"
 #include "dh2/level/level_setup.h"
-
-extern u8 gJointMem[];
+#include "dh2/game_3DE84.h"
+#include "dh2/tables.h"
+#include "dh2/ui/text.h"
+#include "dh2/game_46C30.h"
 
 typedef struct {
     SVECTOR v[27];
@@ -25,9 +27,6 @@ typedef struct {
     u8 pad8[0x10];
     AnimFrameJoints frames[1];
 } AnimFrames;
-
-extern AnimKind gAnimKinds[];
-extern SVECTOR gTempPos2;
 
 void orientAnim(s16 id) {
     AnimFrames *anim = (AnimFrames *)gAnims[id].p;
@@ -179,16 +178,6 @@ void initBones(BoneDef *f) {
     }
 }
 
-extern BoneDef gBones1[];
-extern BoneDef gBones2[];
-extern BoneDef gBones5[];
-extern BoneDef gBones3[];
-extern BoneDef gBones4[];
-extern BoneDef gBones7[];
-extern BoneDef gBones6[];
-extern BoneDef gShadowBones[];
-extern BoneDef gBones8[];
-
 void initAnimsTask(void);
 
 void initAnims(void) {
@@ -285,10 +274,6 @@ void copyAnim(CharAnim *src, CharAnim *dst) {
     dst->limbWidth = src->limbWidth;
     dst->altSkin = src->altSkin;
 }
-
-extern Look gLooks[];
-extern s16 gHeadTexs[];
-extern s16 gNextLook;
 
 void setAnimLook(void *anim, s16 arg) {
     CharAnim *p = anim;
@@ -466,8 +451,6 @@ s16 animStepDistance(Anim *anim) {
     return a - (wrap + lerp12(from, to, gGteP));
 }
 
-extern s16 gCurAnimId;
-
 s16 advanceAnim(Anim *a) {
     AnimInfo *info;
     s16 ret = 0;
@@ -575,20 +558,6 @@ typedef struct {
     u32 uv1c;
     u8 pad28[0x14];
 } TexWords;
-
-extern SVECTOR gZeroVec;
-extern u32 *gBodyOt;
-extern u8 gHeadFrames[];
-extern u8 gHeadMirror[];
-extern SVECTOR gBodyShadowVerts[4];
-extern Bone *gBodyBones[];
-extern SVECTOR gAnimFrameVerts[];
-extern SVECTOR gBlendJoints[];
-extern VECTOR gHandPos2;
-extern VECTOR gHandPos1;
-extern VECTOR gElbowPos;
-extern MATRIX gModelMatrix;
-extern void addTarget(void);
 
 s32 drawCharacter(pos, rot, fade, shadow, anim)
 SVECTOR *pos;
@@ -2056,12 +2025,5 @@ SVECTOR gBodyShadowVerts[4] = {
     {-400, 0, -400},
     {400, 0, -400},
 };
-
-extern BoneDef gBones3[];
-extern BoneDef gBones4[];
-extern BoneDef gBones5[];
-extern BoneDef gBones6[];
-extern BoneDef gBones7[];
-extern BoneDef gBones8[];
 
 Bone *gBodyBones[] = {gBones7, gBones6, gBones5, gBones8, gBones3, gBones4, gBones2};
