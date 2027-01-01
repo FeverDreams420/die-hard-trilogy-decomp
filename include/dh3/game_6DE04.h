@@ -5,6 +5,10 @@
 
 #include "common.h"
 
+extern s32 gScoreFlash;
+extern u8 gSkyTopColorG;
+extern u8 gSkyTopColorB;
+
 void addPendingScore();
 void scoreTask(void);
 void showLives(void);

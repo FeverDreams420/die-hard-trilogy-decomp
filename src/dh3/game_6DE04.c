@@ -6,11 +6,10 @@
 #include "dh3/engine/system.h"
 #include "dh3/game_6DE04.h"
 #include "dh3/gfx/transform.h"
-
-extern char *getText(char *);
-extern s16 drawText(s32 x, s32 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
-
-extern s32 gScoreFlash;
+#include "dh3/movie.h"
+#include "dh3/ui/text.h"
+#include "dh3/tables.h"
+#include "dh3/strings.h"
 
 void addPendingScore(s32 n) {
     gScoreFlash = 0x1000;
@@ -25,13 +24,6 @@ void addScore(s32 delta) {
         gScore = delta;
     }
 }
-
-extern u8 gSkyTopColor[];
-extern u8 gSkyTopColorG;
-extern u8 gSkyTopColorB;
-extern s16 gScoreScale[];
-extern u8 gScoreColor[];
-extern void drawPaddedNumber(short x, short y, unsigned int value, int d, int a, u8 *b, u8 *c, short len);
 
 void scoreTask(void) {
     u8 dark[4];
@@ -80,11 +72,6 @@ void scoreTask(void) {
         }
     }
 }
-
-extern char gTextLastChance[];
-extern char gTextLivesLeft[];
-
-extern char *skipToDigit(char *s);
 
 void livesTextTask(void) {
     struct Task *t = gCurTask;

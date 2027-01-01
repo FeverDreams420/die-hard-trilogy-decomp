@@ -51,5 +51,6 @@ extern VECTOR gStageCenter;
 extern AnimStep gAnimSteps[];
 extern WalkerAnim gWalkerAnims[];
 extern SVECTOR gBodyCentre;
+extern u8 gScoreColor[];
 
 #endif /* DH3_TABLES_H */

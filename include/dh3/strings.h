@@ -84,5 +84,7 @@ extern char gTextBonuses[];
 extern RECT gClutRowRect;
 extern u8 gTextNewCar[];
 extern char gTextGameCompleted[];
+extern char gTextLastChance[];
+extern char gTextLivesLeft[];
 
 #endif /* DH3_STRINGS_H */
