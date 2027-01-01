@@ -276,5 +276,7 @@ extern u8 gDepthClutTable[];
 extern SpuVoiceAttr gVoiceAttr;
 extern Voice gVoices[];
 extern SVECTOR gModelRot;
+extern s16 gStageClearPlayed;
+extern VECTOR gSubwayStarts[];
 
 #endif /* DH3_GAME_H */

@@ -82,5 +82,6 @@ extern char gTextGameCompletion[];
 extern char gTextLevelCompletion[];
 extern char gTextBonuses[];
 extern RECT gClutRowRect;
+extern u8 gTextNewCar[];
 
 #endif /* DH3_STRINGS_H */

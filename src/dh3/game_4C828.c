@@ -19,15 +19,14 @@
 #include "dh3/level/level_setup.h"
 #include "dh3/ui/results.h"
 #include "dh3/ui/text.h"
+#include "dh3/movie.h"
+#include "dh3/strings.h"
 
 void updateMapView(void);
 s16 randRange(s32);
-extern char *getText(char *);
-extern s16 drawText(s32 x, s32 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
 void *getPackEntry(void *data, s16 i);
 s16 drawCharacter(VECTOR *v, SVECTOR *rot, int a, int b, void *obj);
 void releaseMapObj(s32 arg);
-extern void setSpawnerObj(s16 i, s32 v);
 
 void swapCameraTask(void) {
     VECTOR unused;
@@ -102,8 +101,6 @@ s16 updateWalkers(void) {
     }
     return -(p->progress == 0x1000);
 }
-
-extern u8 gTextNewCar[];
 
 void drawSwapText(VECTOR *pos) {
     u8 col[4];
@@ -209,8 +206,6 @@ typedef struct {
     s32 unk0;
     u8 pad4[0xC];
 } SwapPoint;
-
-extern VECTOR gSwapPoints[];
 
 void swappedCarTask(void);
 
@@ -468,8 +463,6 @@ void setSpawnerObj(s16 i, s32 v) {
     }
 }
 
-extern u8 *gMapObjs;
-
 void releaseMapObj(s32 arg) {
     u8 *p = (u8 *)arg;
 
@@ -477,8 +470,6 @@ void releaseMapObj(s32 arg) {
         p[4] = 0xFF;
     }
 }
-
-extern u16 gSpawnerCellStart[];
 
 void runSpawners(s16 x, s16 z, void *arg) {
     void (*fn)();
@@ -500,8 +491,6 @@ void runSpawners(s16 x, s16 z, void *arg) {
     }
 }
 
-extern s32 *gSpawnerData;
-
 void loadSpawnersTask(void) {
     gLoadPtr = (s32 *)align4((s32)gLoadPtr);
     gCopySrc = getPackEntry(gLevelPack, 1);
@@ -513,8 +502,6 @@ void loadSpawnersTask(void) {
     gCurTask->saved = gCurTask->func;
     gCurTask->func = copyDataTask;
 }
-
-extern s16 gSpawnerCount;
 
 void createMapTraffic();
 
@@ -607,17 +594,6 @@ typedef struct {
     u8 pad5[7];
 } SpawnerCell;
 
-extern MapZone gMapZones1[];
-extern MapZone gMapZones2[];
-extern s16 gSpawnerError;
-extern s16 gStageClearPlayed;
-extern s16 gMapZone1Count;
-extern s16 gMapZone2Count;
-extern s16 gPlayerCarType;
-extern u16 gSpawnerCellStart[];
-extern VECTOR gSubwayStarts[];
-extern VECTOR gStartPos;
-extern VECTOR gExitPos[];
 void createTimePickupAt();
 void createPickup();
 void createDirectionSpeech();
