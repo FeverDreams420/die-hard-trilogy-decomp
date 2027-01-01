@@ -7,5 +7,6 @@
 
 extern s16 gTextLeftAlign;
 extern s32 gFont[];
+extern s16 gAsinTable[];
 
 #endif /* DH3_UI_FONT_H */

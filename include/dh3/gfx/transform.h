@@ -6,6 +6,9 @@
 #include "common.h"
 #include "psyq/libgte.h"
 
+extern unsigned short gTempPalette[16];
+extern s16 gTexPageCount;
+
 void lerpUv(u8 *a, u8 *b, s16 t, u8 *out);
 void normalizeVec(SVECTOR *v);
 void scaleViewMatrix(MATRIX *m);

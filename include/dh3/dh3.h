@@ -86,6 +86,8 @@ extern s16 gBlinkDown;
 extern s16 gPulseLevels[];
 extern s16 gWallBounce;
 extern DrawStep gDrawStepsChase[];
+extern s16 gDepthFades[];
+extern s16 gDepthFadesSubway[];
 
 s16 isLineClear(VECTOR *a, VECTOR *b);
 void initGameTask(void);

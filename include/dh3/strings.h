@@ -4,6 +4,7 @@
 /* Texts (src/dh3/strings.c). */
 
 #include "common.h"
+#include "psyq/libgpu.h"
 
 extern char gTextLoading[];
 extern char gTextInside[];
@@ -80,5 +81,6 @@ extern char gTextPressStartToSkip[];
 extern char gTextGameCompletion[];
 extern char gTextLevelCompletion[];
 extern char gTextBonuses[];
+extern RECT gClutRowRect;
 
 #endif /* DH3_STRINGS_H */

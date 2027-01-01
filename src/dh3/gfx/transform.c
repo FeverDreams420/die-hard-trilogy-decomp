@@ -13,22 +13,12 @@
 #include "dh3/gfx/matrix.h"
 #include "dh3/gfx/transform.h"
 #include "dh3/ui/text.h"
+#include "dh3/psyq.h"
+#include "dh3/ui/font.h"
+#include "dh3/strings.h"
+#include "dh3/dh3.h"
 
 s32 SquareRoot0(s32 a);
-extern s16 gIsSubway;
-extern SVECTOR gTempPos;
-extern SVECTOR gZeroVec;
-extern SVECTOR gTempPos2;
-extern VECTOR gCameraPos;
-extern MATRIX gViewMatrix;
-extern void SetRotMatrix(MATRIX *m);
-extern void SetTransMatrix(MATRIX *m);
-extern VECTOR gTempPos3;
-extern void *gNextPrim;
-extern s16 gFogB;
-extern s16 gFogG;
-extern s16 gFogR;
-extern s32 GetRCnt(s32 spec);
 
 void lerpUv(u8 *a, u8 *b, s16 t, u8 *out) {
     out[0] = lerp12(a[0], b[0], t);
@@ -193,8 +183,6 @@ void transformPointByView(SVECTOR *rot, SVECTOR *v, SVECTOR *base, SVECTOR *out)
     out->vy = base->vy + tmp.vy;
     out->vz = base->vz + tmp.vz;
 }
-
-extern s16 gAsinTable[];
 
 s16 angleXZ(SVECTOR *a, SVECTOR *b) {
     s32 dx = a->vx - b->vx;
@@ -493,8 +481,6 @@ void lookAtAngles32(VECTOR *from, VECTOR *to, SVECTOR *rot) {
     rot->vz = 0;
 }
 
-extern u8 gDepthClutTable[];
-
 void buildDepthClutTable(void) {
     s16 i, j, t;
 
@@ -521,14 +507,6 @@ typedef struct {
     s16 palette;
 } TextureLoader;
 
-extern RECT gClutRowRect;
-extern s16 gDepthFades[];
-extern s16 gDepthFadesSubway[];
-extern s16 gFogR;
-extern s16 gFogB;
-extern s16 gFogG;
-extern s16 gIsSubway;
-extern unsigned short gTempPalette[16];
 void tintPalette(unsigned short *src, s16 depth, u8 r, u8 g, u8 b, s32 unused);
 void whitenPalette(unsigned short *src);
 int LoadImage(RECT *rect, u32 *p);
@@ -639,8 +617,6 @@ void initTexInfo(void) {
     }
 }
 
-extern s16 gTexPageCount;
-
 void loadTexturesTask(void);
 
 void startTextureLoad(void) {
@@ -690,8 +666,6 @@ void startTextureLoad(void) {
     gCurTask->saved = gCurTask->func;
     gCurTask->func = loadTexturesTask;
 }
-
-extern unsigned short gTempPalette[16];
 
 void DpqColor(CVECTOR *in, s32 p, CVECTOR *out);
 
