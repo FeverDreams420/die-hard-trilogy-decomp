@@ -11,11 +11,10 @@
 #include "dh3/gfx/transform.h"
 #include "dh3/ui/results.h"
 #include "dh3/ui/text.h"
+#include "dh3/tables.h"
+#include "dh3/psyq.h"
 
 s32 randRange(s32);
-extern SpuVoiceAttr gVoiceAttr;
-extern s16 gSinTable[];
-extern Voice gVoices[];
 
 s16 gGearSoundVolume = 6000;
 
@@ -28,9 +27,6 @@ void setSoundPitch(s32 v) {
         gVoiceAttr.pitch = v / 2;
     }
 }
-
-extern SpuVoiceAttr gVoiceAttr;
-extern SpuVolume gVoiceVols[];
 
 void setVoiceVolume(s32 left, s32 right, s16 voice) {
     if (gSaveData->mono != 0) {
@@ -85,8 +81,6 @@ void playSweepSound(s16 id) {
     playSound(&gSoundReq, (s32)voiceSweep);
 }
 
-extern Voice gVoices[];
-
 void sirenVoice(s16 n) {
     Voice *p = &gVoices[n];
     s16 d;
@@ -122,8 +116,6 @@ void sirenVoice(s16 n) {
     gVoiceAttr.voice = 1 << n;
     SpuSetVoiceAttr(&gVoiceAttr);
 }
-
-extern s16 gEngineKind;
 
 void startSiren(void) {
     gSoundReq.pan = 0;
@@ -185,8 +177,6 @@ void queueHitSpeech(void) {
     createPlainTask(hitSpeechTask, 0);
 }
 
-extern s16 gLastCrashSound;
-
 s16 pickCrashSound(s16 flag) {
     s32 r;
 
@@ -213,8 +203,6 @@ void playCrashSound(void *p, s16 arg) {
     }
 }
 
-extern s16 gSoundPan;
-
 void updatePlayerVoice(s16 voice) {
     Voice *e = &gVoices[voice];
     s16 d;
@@ -238,9 +226,6 @@ void updatePlayerVoice(s16 voice) {
     setVoiceVolume(l, r, voice);
 }
 
-extern s16 gEnginePitchScales[];
-extern s16 gEnginePitchBases[];
-
 s32 scaleEnginePitch(s16 a) {
     s32 v = a;
 
@@ -253,9 +238,6 @@ s32 scaleEnginePitch(s16 a) {
 s16 gEnginePitchScales[4] = {13312, 12288, 19968, 6912};
 
 s16 gEnginePitchBases[4] = {2304, 2304, 2304, 2304};
-
-extern s16 gGearSoundVolume;
-extern u16 gGearSounds[];
 
 void playGearSound(void) {
     gSoundReq.pitchExtra = 0;
@@ -275,23 +257,11 @@ void playGearSound(void) {
     playSound(&gSoundReq, 0);
 }
 
-extern s16 gEngineState;
-extern s16 gEngineRev;
-extern s16 gEngineTime;
-
 void startSkidSound(void) {
     gEngineState = 1;
     gEngineRev = 0x226;
     gEngineTime = 0;
 }
-
-extern s16 gEngineVolume;
-extern s16 gLastSpeed;
-extern s16 gGearTimer;
-extern s16 gEngineStartRevs[];
-extern s16 gEngineRevs[];
-extern s16 gGearTimes[][4];
-extern s16 gEngineRevSpeeds[][4];
 
 void engineVoice(voice)
 s16 voice;
@@ -377,8 +347,6 @@ s16 gEngineVolumes[4] = {2048, 2028, 3048, 3048};
 
 s16 gEngineSideVolumes[4] = {3048, 3000, 3448, 4048};
 
-extern s16 gEngineVolume;
-
 void engineToneVoice(voice)
 s16 voice;
 {
@@ -429,11 +397,6 @@ void voiceFadeOut(s16 voice) {
     }
 }
 
-extern s16 gCarEngineKinds[];
-extern s16 gEngineSounds[];
-extern s16 gEngineLeftSounds[];
-extern s16 gEngineRightSounds[];
-extern s16 gEngineStartSounds[];
 void engineToneVoice();
 void engineVoice();
 
@@ -483,8 +446,6 @@ void startEngineSounds(void) {
 void stopEngineSounds(void) {
     gEngineOn = 0;
 }
-
-extern s16 gSoundVol;
 
 void playSoundAtPos(s16 id, void *pos) {
     u8 unused[8];
@@ -621,10 +582,6 @@ s16 id;
     playSound(&gSoundReq, 0);
 }
 
-extern s32 gSoundAddrs[];
-extern s16 gLastSpeechRight;
-extern u32 gKeyOnMask;
-
 void SpuSetKey(long on_off, unsigned long voice_bit);
 
 void speechVoiceRight(s16 voice) {
@@ -672,8 +629,6 @@ void initSpeechRight(void) {
     gSpeechRight = 0;
     playSound(&gSoundReq, (s32)speechVoiceRight);
 }
-
-extern s16 gLastSpeechLeft;
 
 void speechVoiceLeft(s16 voice) {
     s32 ch = voice;
@@ -733,12 +688,6 @@ void stopVoice(s16 voice) {
     SpuSetKey(0, bit);
 }
 
-extern s16 gSoundOff;
-extern s16 gVoiceIndex;
-extern u8 gSpeechTimer;
-
-extern long SpuSetReverbVoice(long on_off, unsigned long voice_bit);
-
 void initVoices(void) {
     SpuVoiceAttr attr;
     s16 i;
@@ -782,8 +731,6 @@ void flushKeyOns(void) {
     SpuSetKey(1, gKeyOnMask);
     gKeyOnMask = 0;
 }
-
-extern u8 gVoiceLoop;
 
 void updateVoices(void) {
     s32 n;
@@ -881,10 +828,6 @@ typedef struct {
     s32 callback;
 } SoundRequestIn;
 
-extern s16 gSoundsLoaded;
-extern s16 gScoreScreenOn;
-extern s16 gSoundOff;
-
 s32 playSound(SoundRequest *e, s32 arg1) {
     SoundRequestIn *p;
     s16 found = 0;
@@ -962,8 +905,6 @@ void setCdVolume(s32 vol, s32 pan) {
     attr.mvol.right = vol + d;
     SpuSetCommonAttr(&attr);
 }
-
-extern char gSpuMallocTable[];
 
 void initSpu(void) {
     SpuVoiceAttr v;

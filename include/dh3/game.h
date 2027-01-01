@@ -8,6 +8,7 @@
 #include "psyq/libgte.h"
 #include "task.h"
 #include "dh3/game_types.h"
+#include "psyq/libspu.h"
 
 extern DrawStep gDrawStepsNormal[];
 extern char gTextDieHard[];
@@ -272,5 +273,7 @@ extern s16 gWiperAngle;
 extern s16 gWiperSpeed;
 extern s16 gEngineTime;
 extern u8 gDepthClutTable[];
+extern SpuVoiceAttr gVoiceAttr;
+extern Voice gVoices[];
 
 #endif /* DH3_GAME_H */

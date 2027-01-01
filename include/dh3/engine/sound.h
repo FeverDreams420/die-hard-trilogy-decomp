@@ -5,6 +5,29 @@
 
 #include "common.h"
 #include "psyq/libgte.h"
+#include "psyq/libspu.h"
+
+extern SpuVolume gVoiceVols[];
+extern s16 gLastCrashSound;
+extern s16 gSoundPan;
+extern s16 gEnginePitchScales[];
+extern s16 gEnginePitchBases[];
+extern s16 gGearSoundVolume;
+extern s16 gGearTimer;
+extern s16 gEngineStartRevs[];
+extern s16 gEngineRevs[];
+extern s16 gGearTimes[][4];
+extern s16 gEngineRevSpeeds[][4];
+extern s16 gCarEngineKinds[];
+extern s16 gSoundVol;
+extern s32 gSoundAddrs[];
+extern s16 gLastSpeechRight;
+extern u32 gKeyOnMask;
+extern s16 gLastSpeechLeft;
+extern s16 gVoiceIndex;
+extern u8 gSpeechTimer;
+extern u8 gVoiceLoop;
+extern char gSpuMallocTable[];
 
 void setVoiceVolume(s32 left, s32 right, s16 voice);
 void muteAllVoices(void);

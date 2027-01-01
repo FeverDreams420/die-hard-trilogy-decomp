@@ -40,5 +40,12 @@ extern DVECTOR gUprightUp;
 extern DVECTOR gUprightSide;
 extern u16 gUprightTexTable[];
 extern s16 gLevelHasBombTimer[];
+extern s16 gEngineKind;
+extern u16 gGearSounds[];
+extern s16 gEngineVolume;
+extern s16 gEngineSounds[];
+extern s16 gEngineLeftSounds[];
+extern s16 gEngineRightSounds[];
+extern s16 gEngineStartSounds[];
 
 #endif /* DH3_TABLES_H */
