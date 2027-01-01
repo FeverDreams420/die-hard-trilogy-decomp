@@ -9,12 +9,13 @@
 #include "dh3/gfx/matrix.h"
 #include "dh3/gfx/transform.h"
 #include "dh3/level/level_setup.h"
+#include "dh3/ui/high_score.h"
+#include "dh3/ui/text.h"
+#include "dh3/tables.h"
 
 s16 randRange(s32);
 void initAnim();
 void setAnim();
-extern void setAnimLook(void *anim, s16 idx);
-
 
 u8 gHeadFrames[8] = {0, 1, 2, 3, 4, 3, 2, 1};
 
@@ -69,8 +70,6 @@ typedef struct {
     u8 pad8[0x10];
     WalkAnimFrame frames[1];
 } WalkAnim;
-
-extern SVECTOR gSlopeVec;
 
 void straightenAnim(s16 idx) {
     WalkAnim *anim = (WalkAnim *)gAnims[idx].p;
@@ -172,8 +171,6 @@ void adjustAnimJoints(s16 id) {
     }
 }
 
-extern s32 gJoints;
-
 void initBones(BoneDef *f) {
     s16 i = 0;
 
@@ -192,15 +189,6 @@ void initBones(BoneDef *f) {
         i++;
     }
 }
-
-extern u8 gJointMem[];
-extern BoneDef gBones4[];
-extern BoneDef gBones2[];
-extern BoneDef gBones5[];
-extern BoneDef gBones3[];
-extern BoneDef gBones7[];
-extern BoneDef gBones6[];
-extern BoneDef gBones1[];
 
 void initAnimsTask();
 
@@ -443,18 +431,6 @@ typedef struct {
 } AnimData;
 
 #define TEX_AT(base, off) ((TexInfo *)((u8 *)(base) + (off)))
-
-extern SVECTOR gZeroVec;
-extern SVECTOR gBodyCentre;
-extern u32 *gBodyOt;
-extern SVECTOR gModelRot;
-extern s16 gDrawOtz;
-extern s16 gDrawStep;
-extern s16 gPigeonTexs[];
-extern Bone *gBodyBones[];
-extern SVECTOR gBlendJoints[];
-
-extern u32 gTexWord533;
 
 s16 drawCharacter(VECTOR *pos, SVECTOR *rot, int fade, int unused, CharAnim *anim) {
     u32 scale;

@@ -50,5 +50,6 @@ extern s16 gEngineStartSounds[];
 extern VECTOR gStageCenter;
 extern AnimStep gAnimSteps[];
 extern WalkerAnim gWalkerAnims[];
+extern SVECTOR gBodyCentre;
 
 #endif /* DH3_TABLES_H */
