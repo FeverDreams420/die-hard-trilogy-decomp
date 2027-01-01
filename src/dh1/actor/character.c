@@ -21,9 +21,6 @@
 #include "dh1/ui/radar.h"
 #include "dh1/ui/title.h"
 
-extern volatile u16 gPad2Held;
-extern volatile u16 gPad2Mapped;
-
 typedef struct {
     s16 v[3];
 } Offset3;

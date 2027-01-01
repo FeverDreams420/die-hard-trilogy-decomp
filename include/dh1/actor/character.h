@@ -7,6 +7,8 @@
 #include "dh1/object.h"
 
 extern s32 gAimTargetDist;
+extern volatile u16 gPad2Held;
+extern volatile u16 gPad2Mapped;
 
 void padTask(void);
 void updateActorCell(Actor *p);
