@@ -140,8 +140,6 @@ typedef struct {
     ModelFace faces[1];
 } Model;
 
-extern void (*gModelDrawFuncs[])();
-
 s32 *convertModel(s32 *src, ModelFace *f, s32 tex) {
     Model *dst;
     ModelSrcFace *sf;
@@ -371,11 +369,6 @@ typedef struct {
     s32 nverts;
     MapFace faces[1];
 } MapHdr;
-
-extern MapGrid gMap;
-extern s16 gMapCentreX;
-extern s16 gMapCentreY;
-extern s16 gMapCentreZ;
 
 void initMap(MapHdr *hdr) {
     MapFace *f;

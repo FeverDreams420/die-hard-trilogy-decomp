@@ -7,6 +7,11 @@
 #include "dh2/game_types.h"
 #include "psyq/libgte.h"
 
+extern void (*gModelDrawFuncs[])();
+extern s16 gMapCentreX;
+extern s16 gMapCentreY;
+extern s16 gMapCentreZ;
+
 void resetLevel(void);
 void getModelBox(Actor *o);
 void turnQuadUpright(SVECTOR **v);
