@@ -5,6 +5,7 @@
 
 #include "common.h"
 #include "psyq/libgte.h"
+#include "dh1/gun.h"
 
 typedef struct {
     u8 val0;
@@ -31,5 +32,9 @@ void StUnSetRing(void);
 void SpuQuit(void);
 int sprintf(char *buf, char *fmt, ...);
 int CdMix(CdlATV *vol);
+void bzero(void *p, s32 n);
+s32 SysEnqIntRP(s32 prio, GunIntRP *rp);
+s32 SysDeqIntRP(s32 prio, GunIntRP *rp);
+s32 ChangeClearRCnt(s32 t, s32 m);
 
 #endif /* DH1_PSYQ_H */
