@@ -13,8 +13,6 @@
 #include "dh2/gfx/transform.h"
 #include "dh2/ui/text.h"
 
-extern SpuVoiceAttr gVoiceAttr;
-
 void muteAllVoices(void) {
     gVoiceAttr.volume.left = 0;
     gVoiceAttr.volume.right = 0;
@@ -22,8 +20,6 @@ void muteAllVoices(void) {
     gVoiceAttr.voice = 0xFFFFFF;
     SpuSetVoiceAttr(&gVoiceAttr);
 }
-
-extern SpuVolume gVoiceVols[];
 
 void restoreVoiceVolumes(void) {
     s16 i = 23;
@@ -91,30 +87,6 @@ void delayedSoundTask(void) {
         removeCurrentTask();
     }
 }
-
-typedef struct {
-    s16 pan;
-    s16 pitchExtra;
-    s16 volume;
-    s16 pitch;
-    s16 sound;
-    s16 padA;
-    u32 state;
-    union {
-        s32 any;
-        struct {
-            s16 pan;
-            s16 vol;
-        } d;
-    } fade;
-    s16 bend;
-    u8 pad16[0xA];
-    s16 fadeTime;
-    u8 pad22[6];
-    s32 callback;
-} VoiceState;
-
-extern VoiceState gVoices[];
 
 void stopVoice(s16 voice);
 
@@ -193,8 +165,6 @@ void playSweepSound(s16 id) {
     playSound(&gSoundReq, (s32)voiceSweep);
 }
 
-extern s16 gLevelSpeech[][10];
-
 void playActorSound(s16 id, struct Task *task) {
     s16 i;
 
@@ -221,8 +191,6 @@ void playActorSound(s16 id, struct Task *task) {
     gSoundReq.fadeStep = 1;
     playSound(&gSoundReq, (s32)voiceFollowTask);
 }
-
-extern s16 gLevelSpeech[][10];
 
 void playScriptSpeech(s16 id) {
     s16 i;
@@ -266,8 +234,6 @@ void playSoundStereo(s16 id) {
     playSound(&gSoundReq, (s32)voiceFadeOut);
 }
 
-extern s16 gSpeechLocked;
-
 void checkSpeechEnd(s16 voice) {
     s16 status = SpuGetKeyStatus(1 << voice);
     VoiceState *p = &gVoices[voice];
@@ -277,9 +243,6 @@ void checkSpeechEnd(s16 voice) {
         stopVoice(voice);
     }
 }
-
-extern s16 gSpeechTimer;
-extern s16 gLastSpeech;
 
 void playSpeech(s16 voice) {
     s32 unused[2];
@@ -380,8 +343,6 @@ typedef struct {
     s16 unk8;
 } SoundOwner;
 
-extern void setVoiceVolume(s32 left, s32 right, s16 voice);
-
 void voiceFollowTask(s16 voice) {
     Voice *p = (Voice *)&gVoices[voice];
     struct Task *t = p->task;
@@ -441,11 +402,6 @@ void stopVoice(s16 voice) {
     SpuSetKey(0, bit);
 }
 
-extern s16 gSoundOff;
-extern s16 gVoiceIndex;
-extern u8 gUnusedVoiceInit;
-extern u32 gKeyOnMask;
-
 void SpuSetKey(long on_off, unsigned long voice_bit);
 
 void initVoices(void) {
@@ -488,8 +444,6 @@ void flushKeyOns(void) {
     SpuSetKey(1, gKeyOnMask);
     gKeyOnMask = 0;
 }
-
-extern u8 gVoiceLoop;
 
 void updateVoices(void) {
     s32 n;
@@ -602,8 +556,6 @@ void voiceSweep(s16 v) {
     voiceStopWhenDone(v);
 }
 
-extern s32 gSoundAddrs[];
-
 void playSound(SoundRequest *e, s32 arg1) {
     Voice *p;
     s16 found = 0;
@@ -680,8 +632,6 @@ void setCdVolume(s32 vol, s32 pan) {
     SpuSetCommonAttr(&attr);
 }
 
-extern char gSpuMallocTable[];
-
 void initSound(void) {
     SpuVoiceAttr v;
     SpuCommonAttr c;
@@ -722,8 +672,6 @@ void initSound(void) {
     v.sl = 15;
     SpuSetVoiceAttr(&v);
 }
-
-extern s32 gSoundAddrs[];
 
 s32 loadSounds(s32 base, SoundTable *bank) {
     s32 count = bank->count;

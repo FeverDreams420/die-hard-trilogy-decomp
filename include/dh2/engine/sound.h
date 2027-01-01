@@ -6,6 +6,43 @@
 #include "common.h"
 #include "dh2/game_types.h"
 #include "dh2/vec.h"
+#include "psyq/libspu.h"
+
+typedef struct {
+    s16 pan;
+    s16 pitchExtra;
+    s16 volume;
+    s16 pitch;
+    s16 sound;
+    s16 padA;
+    u32 state;
+    union {
+        s32 any;
+        struct {
+            s16 pan;
+            s16 vol;
+        } d;
+    } fade;
+    s16 bend;
+    u8 pad16[0xA];
+    s16 fadeTime;
+    u8 pad22[6];
+    s32 callback;
+} VoiceState;
+
+extern SpuVoiceAttr gVoiceAttr;
+extern SpuVolume gVoiceVols[];
+extern VoiceState gVoices[];
+extern s16 gLevelSpeech[][10];
+extern s16 gSpeechLocked;
+extern s16 gSpeechTimer;
+extern s16 gLastSpeech;
+extern s16 gVoiceIndex;
+extern u8 gUnusedVoiceInit;
+extern u32 gKeyOnMask;
+extern u8 gVoiceLoop;
+extern s32 gSoundAddrs[];
+extern char gSpuMallocTable[];
 
 void muteAllVoices(void);
 void restoreVoiceVolumes(void);
@@ -32,5 +69,6 @@ void initSound(void);
 s32 loadSounds();
 void playMenuMoveSound(void);
 void playMenuSelectSound(void);
+void setVoiceVolume(s32 left, s32 right, s16 voice);
 
 #endif /* DH2_ENGINE_SOUND_H */
