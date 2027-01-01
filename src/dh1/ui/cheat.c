@@ -5,8 +5,6 @@
 #include "dh1/ui/menu.h"
 #include "dh1/ui/title.h"
 
-extern u8 gCheatKeys[];
-
 u8 gCheatKeyPos = 0;
 
 void setSwitch(s16 i) {

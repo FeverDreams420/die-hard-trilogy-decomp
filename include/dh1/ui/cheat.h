@@ -6,6 +6,7 @@
 #include "common.h"
 
 extern s16 gSwitches[];
+extern u8 gCheatKeys[];
 
 void clearCheatKeys(void);
 s32 readCheatKeys(void);
