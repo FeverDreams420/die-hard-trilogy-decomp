@@ -25,7 +25,6 @@
 #include "dh1/ui/text.h"
 #include "dh1/ui/title.h"
 
-extern void (*gTransitionFuncs[])(void);
 void transitionTask(void);
 void loseGame(void);
 void endMessageTask();

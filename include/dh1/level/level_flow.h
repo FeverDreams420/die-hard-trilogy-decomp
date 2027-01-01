@@ -10,6 +10,7 @@ extern s16 gRestoreScreen;
 extern s16 gEndReason;
 extern s16 gTransitionActive;
 extern u8 gPlayerSavePercent;
+extern void (*gTransitionFuncs[])(void);
 
 void startTransition(s32 next);
 
