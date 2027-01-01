@@ -5,6 +5,7 @@
 #include "dh3/game.h"
 #include "dh3/effect/sprite.h"
 #include "dh3/engine/system.h"
+#include "dh3/ui/text.h"
 
 s16 randRange(s32);
 void createSmokeRing();
@@ -30,9 +31,6 @@ typedef struct {
     s16 spread;
     s16 rise;
 } BlastRing;
-
-extern s16 gBlastFrames;
-extern SVECTOR gZeroVec;
 
 typedef struct {
     u32 uv0;
