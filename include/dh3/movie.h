@@ -7,5 +7,6 @@
 
 void stopMovie(void);
 char *getText(char *);
+u8 *skipToDigit(u8 *s);
 
 #endif /* DH3_MOVIE_H */

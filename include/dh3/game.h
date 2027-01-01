@@ -255,5 +255,9 @@ extern s16 gArrowSize;
 extern s16 gMovieCdState;
 extern volatile s32 gPadReleased[];
 extern DVECTOR gAimPos[];
+extern s16 gPedals[];
+extern s16 gBrakePedal;
+extern s16 gCardOverwrite;
+extern s16 gScoreScale[];
 
 #endif /* DH3_GAME_H */

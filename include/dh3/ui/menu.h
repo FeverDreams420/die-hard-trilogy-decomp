@@ -8,6 +8,13 @@
 
 extern StageBackColor gStageBackColors[];
 extern ColorPair gSkyColors[];
+extern s16 gUnusedViewFlag;
+extern MenuPage *gMenuPages[];
+extern s32 gPad2Held;
+extern s16 gUnusedPauseInit;
+extern s16 gPauseResult;
+extern s32 gPad2Pressed;
+extern s16 gUnusedHudScale;
 
 void updatePedals(void);
 void resetMenu(MenuState *p);

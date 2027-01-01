@@ -20,5 +20,10 @@ extern s16 gUnusedPrimInit4;
 extern u8 gColorLightBlue[];
 extern s16 gPigeonTexs[];
 extern u8 gColorBrick[];
+extern u8 gMenuColorTop[];
+extern u8 gMenuColorOff[];
+extern u8 gMenuColorBottom[];
+extern u8 gColorBlack[];
+extern u8 gColorPeach[];
 
 #endif /* DH3_TABLES_H */

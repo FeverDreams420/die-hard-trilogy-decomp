@@ -12,9 +12,10 @@
 #include "dh3/ui/results.h"
 #include "dh3/ui/text.h"
 #include "dh3/engine/pad_types.h"
-
-extern char *getText(char *);
-extern s16 drawText(s32 x, s32 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
+#include "dh3/movie.h"
+#include "dh3/strings.h"
+#include "dh3/tables.h"
+#include "dh3/ui/font.h"
 
 s16 gAccelHeld = 0;
 
@@ -41,10 +42,6 @@ MenuPage gUnusedMappersMenu = {
 };
 
 void closeMenu2(MenuState *obj);
-extern char gTextContinue[];
-extern char gTextOptions[];
-extern char gTextPauseMode[];
-extern char gTextQuit[];
 void openMenuPage(MenuState *obj, s16 i);
 
 MenuPage gPauseMenu = {
@@ -62,10 +59,6 @@ MenuPage gPauseMenu = {
     },
 };
 
-extern char gTextNo[];
-extern char gTextNotReallySure[];
-extern char gTextQuit2[];
-extern char gTextYes[];
 void quitToTitle(MenuState *obj, s32 unused);
 
 MenuPage gQuitMenu = {
@@ -83,10 +76,6 @@ MenuPage gQuitMenu = {
     },
 };
 
-extern char gTextBlood[];
-extern char gTextMusic[];
-extern char gTextSaveToSlot[];
-extern char gTextSound[];
 void updateSlider();
 
 MenuPage gOptionsMenu = {
@@ -105,7 +94,6 @@ MenuPage gOptionsMenu = {
     },
 };
 
-extern char gTextAnalog[];
 void updatePedalRange(void);
 
 MenuPage gPedalMenu = {
@@ -125,11 +113,6 @@ MenuPage gPedalMenu = {
     },
 };
 
-extern char gTextAskAFriend[];
-extern char gTextDoYouWantTo[];
-extern char gTextThinkAboutIt[];
-extern char gTextTryAgain[];
-
 MenuPage gThinkMenu = {
     160,
     58,
@@ -145,14 +128,9 @@ MenuPage gThinkMenu = {
     },
 };
 
-extern char gTextBlank[];
-extern char gTextGetALife[];
-
 MenuPage gGetALifeMenu = {160, 80, 2048, 1024, gTextGetALife, 0, 5, {{gTextBlank, 6, closeMenu2, 0, 0}}};
 
 void changePlayer(void);
-extern char gTextSaveGame[];
-extern char gTextUseSlot0[];
 void saveGame(s32 menu, s16 mode);
 
 MenuPage gSaveMenu = {
@@ -171,8 +149,6 @@ MenuPage gSaveMenu = {
 };
 
 void exitGame(void);
-extern char gTextExit[];
-extern char gTextPlayGame[];
 void startNewGame(void);
 
 MenuPage gTitleMenu = {
@@ -187,8 +163,6 @@ MenuPage gTitleMenu = {
 };
 
 void continueGame(void);
-extern char gTextContinueGame[];
-extern char gTextNewGame[];
 
 MenuPage gTitleContinueMenu = {
     160,
@@ -267,8 +241,6 @@ ColorPair gSkyColors[] = {
     {0, 0, 0, 0, 0, 0, 0},
 };
 
-extern s16 gUnusedViewFlag;
-
 void func_80051410(void) {
     gUnusedViewFlag = -1;
 }
@@ -284,9 +256,6 @@ void changePlayer(void) {
     }
     gSaveData->currentPlayer &= 7;
 }
-
-extern s16 gPedals[];
-extern s16 gBrakePedal;
 
 void updatePedals(void) {
     if (gPadTypes[0] == 3) {
@@ -311,17 +280,12 @@ void updatePedals(void) {
     }
 }
 
-extern u8 gTextPressI[];
-extern u8 gTextPressX[];
-
 u8 *getStartText(void) {
     if (gPadTypes[0] == 3) {
         return gTextPressI;
     }
     return gTextPressX;
 }
-
-extern s16 gUnusedNewGame;
 
 void startNewGame(void) {
     gGameMode = 3;
@@ -392,8 +356,6 @@ void openPauseMenu(MenuState *obj) {
 void closeMenu(MenuState *obj) {
     obj->open = 0;
 }
-
-extern MenuPage *gMenuPages[];
 
 void openMenuPage(MenuState *obj, s16 i) {
     MenuPage *p = gMenuPages[i];
@@ -553,8 +515,6 @@ void drawSlider(s16 t, s32 y) {
     gNextPrim = p;
 }
 
-extern DVECTOR gAimPos[];
-
 void updatePedalRange(void) {
     s16 v;
 
@@ -608,14 +568,6 @@ void updateSlider(SoundMenu *s) {
         func_80053AA8();
     }
 }
-
-extern u8 gMenuColorTop[];
-extern u8 gMenuColorOff[];
-extern u8 gMenuColorBottom[];
-extern u8 gColorBlack[];
-extern s16 gSinTable[];
-extern s16 gTextLeftAlign;
-extern u8 *skipToDigit(u8 *s);
 
 s16 drawMenu(MenuState *m, s16 shadow) {
     MenuPage *d = m->page;
@@ -748,12 +700,6 @@ void func_80052818(void) {
     u8 unused[24];
 }
 
-extern u8 gTextPressIToSetCentre[];
-extern u8 gTextThenTwistToCalibrate[];
-extern u8 gTextUseLeftAndRightTo[];
-extern u8 gColorPeach[];
-extern u8 gColorBlack[];
-
 void updateMenu(p, a, y, c)
 MenuState *p;
 s16 a;
@@ -816,8 +762,6 @@ s32 c;
     }
 }
 
-extern s32 gPad2Held;
-
 s16 drawMenu();
 
 void titleMenuTask(void) {
@@ -860,12 +804,6 @@ typedef struct {
     u8 c[4];
 } Color4;
 
-extern FrameBuf gFrameBuffers[2];
-extern s16 gVblankPaused;
-extern s16 gCardOverwrite;
-extern s16 gSoundOff;
-extern s16 gUnusedViewFlag;
-extern volatile s32 gPadReleased[];
 void pauseTask(void) {
     MenuState *d = (MenuState *)gCurTask->vals;
     Color4 c0 = {{255, 192, 128, 0}};
@@ -1013,9 +951,6 @@ SVECTOR gUnusedOffset = {0, 0, 512};
 /* never read */
 SVECTOR gUnusedOffset2 = {0, 0, 0};
 
-extern s16 gUnusedPauseInit;
-extern s16 gPauseResult;
-
 void pauseTask(void);
 
 void pauseInitTask(void) {
@@ -1044,8 +979,6 @@ void pauseInitTask(void) {
 typedef struct {
     char text[16];
 } LevelName;
-
-extern s32 gPad2Pressed;
 
 void levelSelectTask(void) {
     LevelName names[13] = {
@@ -1094,12 +1027,6 @@ void levelSelectTask(void);
 void openLevelSelect(void) {
     createPlainTask(levelSelectTask, 2);
 }
-
-extern s16 gArrowX;
-extern s16 gArrowY;
-extern s16 gArrowSize;
-extern s16 gScoreScale[];
-extern s16 gUnusedHudScale;
 
 void resetHudScale(void) {
     gArrowX = 0x30;
