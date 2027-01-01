@@ -42,41 +42,6 @@
 #include "dh1/ui/text.h"
 #include "dh1/ui/title.h"
 
-extern s32 gMaxPrimBytes;
-extern s32 gUnusedVblank;
-extern s16 gCdNextTrack;
-extern u32 gCdTrackEnd;
-extern long gVblankEvent;
-extern s16 gCdTrack;
-extern s32 gCommonSoundMem;
-extern u8 *gPadBuffers[];
-extern s16 gUnusedFrame;
-extern s16 gMaxShadedFT4s;
-extern s16 gMaxRawFT4s;
-extern s16 gCdTrackCount;
-extern s16 gCdAudioState;
-extern s16 gUnusedStart;
-extern struct Task gTasks[];
-extern s32 gLastTaskNext;
-extern u8 gLevelBuffer[];
-extern s16 gLevelSelectOn[];
-extern s16 gWobbleSpeed[];
-extern u8 gTaskMem[];
-extern u8 gCdToc[][4];
-extern u8 gPrimBuf0[];
-extern u8 gRawFT4Buf0[];
-extern u8 gPrimBuf1[];
-extern u8 gRawFT4Buf1[];
-extern u8 gPool0Used[];
-extern u8 gPool1Used[];
-extern u8 gPool2Used[];
-extern u8 *gPool0Ptrs[];
-extern u8 *gPool1Ptrs[];
-extern u8 *gPool2Ptrs[];
-extern struct Task *gMapTask;
-extern struct Task *gPadTask;
-extern struct Task *gHudTask;
-
 /* src/dh1/main.c */
 void initFrameBuffers(void);
 void titleLoadTask(void);
@@ -747,14 +712,6 @@ void playLevelMusic(void) {
     playCdTrack(gLevel % 3 + 15);
 }
 
-typedef struct {
-    u8 val0;
-    u8 val1;
-    u8 val2;
-    u8 val3;
-} CdlATV;
-extern int CdMix(CdlATV *vol);
-
 void setCdMixVolume(s32 vol) {
     CdlATV atv;
 
@@ -857,32 +814,6 @@ void readPads(void) {
     }
 }
 
-extern char gBallroomText[];
-extern char gBonus1Text[];
-extern char gBonus2Text[];
-extern char gBonus3Text[];
-extern char gBonus4Text[];
-extern char gBonus5Text[];
-extern char gComputers1Text[];
-extern char gComputers2Text[];
-extern char gComputers3Text[];
-extern char gConstruction1Text[];
-extern char gConstruction2Text[];
-extern char gConstruction3Text[];
-extern char gExecutive1Text[];
-extern char gExecutive2Text[];
-extern char gGarageText[];
-extern char gMaintenance1Text[];
-extern char gMaintenance2Text[];
-extern char gMaintenance3Text[];
-extern char gOffice1Text[];
-extern char gOffice2Text[];
-extern char gOffice3Text[];
-extern char gOffice4Text[];
-extern char gReceptionText[];
-extern char gSecretText[];
-extern char gVaultText[];
-
 /* progress, number, description; the last one is the secret level */
 LevelInfo gLevelInfo[25] = {
     {0, "1", gGarageText},
@@ -915,7 +846,6 @@ LevelInfo gLevelInfo[25] = {
 typedef struct {
     u8 *c[10];
 } DigitColors;
-
 
 void drawLoadProgressFlip(void) {
     TILE_1 t;

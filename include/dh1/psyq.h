@@ -6,6 +6,13 @@
 #include "common.h"
 #include "psyq/libgte.h"
 
+typedef struct {
+    u8 val0;
+    u8 val1;
+    u8 val2;
+    u8 val3;
+} CdlATV;
+
 void SetRCnt(unsigned long spec, unsigned short target, long mode);
 s32 GetRCnt(unsigned long spec);
 void StartRCnt(unsigned long spec);
@@ -23,5 +30,6 @@ s32 gteNclip(void);
 void StUnSetRing(void);
 void SpuQuit(void);
 int sprintf(char *buf, char *fmt, ...);
+int CdMix(CdlATV *vol);
 
 #endif /* DH1_PSYQ_H */
