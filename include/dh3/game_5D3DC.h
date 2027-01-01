@@ -5,6 +5,8 @@
 
 #include "common.h"
 
+extern u8 gShardVerts[4][4];
+
 void shatterModel();
 void shatterModelPart();
 void createProp(s16 a, s16 b, u8 *c, s32 d, s16 e);

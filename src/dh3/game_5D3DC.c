@@ -14,6 +14,7 @@
 #include "dh3/gfx/transform.h"
 #include "dh3/ui/results.h"
 #include "dh3/ui/text.h"
+#include "dh3/game_4C828.h"
 
 s16 randRange(s32);
 void releaseMapObj(s32 arg);
@@ -126,8 +127,6 @@ typedef struct {
     s16 spawner;
     s16 spawnerObj;
 } Prop;
-
-extern void setSpawnerObj(s16 i, s32 v);
 
 void propGoneTask(void) {
     Prop *p = (Prop *)gCurTask->vals;
@@ -320,10 +319,6 @@ typedef struct {
     u8 k[4];
 } PostOffsets;
 
-extern u8 gShardVerts[4][4];
-extern SVECTOR gTempPos2;
-extern VECTOR gTempPos3;
-
 void createShards(a, b, c, d, col, vel, timer)
 VECTOR *a;
 VECTOR *b;
@@ -432,10 +427,6 @@ s16 timer;
         p->piece[i].bounces = 0;
     } while (i--);
 }
-
-extern s32 gOtz;
-extern u8 *gRawFT4Start;
-extern s16 gSinTable[];
 
 typedef struct {
     SVECTOR pos[16];
@@ -548,8 +539,6 @@ typedef struct {
     u16 uv3;
     s32 pad[7];
 } PostTex;
-
-extern s16 gSinTable[];
 
 typedef struct {
     u8 pad0[4];
