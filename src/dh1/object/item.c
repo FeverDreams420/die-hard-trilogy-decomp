@@ -23,9 +23,6 @@
 #include "dh1/ui/text.h"
 #include "dh1/ui/title.h"
 
-extern s16 gShotCount;
-extern s16 gRocketCount;
-extern void *gShotTask;
 void grenadeTask();
 void blastTask();
 void shotTask();
@@ -212,8 +209,6 @@ void throwGrenade(Actor *obj, s16 i) {
         d->vel.vz = 0;
     }
 }
-
-extern void createBlast(SVECTOR *pos, s16 stun);
 
 void grenadeTask(void) {
     Grenade *obj = (Grenade *)gCurTask->vals;
