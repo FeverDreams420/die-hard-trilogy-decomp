@@ -23,11 +23,7 @@
 #include "dh2/gfx/transform.h"
 #include "dh2/ui/results.h"
 #include "dh2/ui/text.h"
-
-typedef struct {
-    char name[8];
-    s32 chan;
-} McPort;
+#include "dh2/psyq.h"
 
 u8 gCardClut[32] = {
 #include "dh2/assets/gCardClut.inc"
@@ -73,7 +69,6 @@ char *gCardStatusTexts[] = {
     "New card",
 };
 
-extern TaskData *createTask(void (*fn)(), s16 flags, s16 size);
 void removeCardFile(char *name, s16 n);
 void listCardFiles(s16 port);
 
@@ -191,8 +186,6 @@ void plumeTask(void) {
         removeCurrentTask();
     }
 }
-
-extern void plumeTask();
 
 void createPlume(WeaponTarget *f) {
     struct Task *t = (struct Task *)createTask(plumeTask, 0x10, 0x180);
@@ -382,15 +375,6 @@ void createSmokeColumn(SVECTOR *pos) {
     d->brightness = 0xFF;
 }
 
-extern long gCardEvIoe;
-extern long gCardEvError;
-extern long gCardEvTimeout;
-extern long gCardEvNew;
-extern long gHwCardEvIoe;
-extern long gHwCardEvError;
-extern long gHwCardEvTimeout;
-extern long gHwCardEvNew;
-
 void initCardEvents(void) {
     StopPAD();
     closeVblankEvent();
@@ -443,32 +427,13 @@ s32 getCardStatus(s16 chan) {
     return waitCardEvent();
 }
 
-extern char *gCardStatusTexts[];
-
 char *getCardStatusText(s32 i) {
     return gCardStatusTexts[i];
 }
 
-extern char *gCardErrorTexts[];
-
 char *getCardErrorText(s32 i) {
     return gCardErrorTexts[i];
 }
-
-struct DIRENTRY {
-    char name[20];
-    s32 attr;
-    s32 size;
-    struct DIRENTRY *next;
-    s32 head;
-    char system[4];
-};
-
-extern McPort gCardPorts[2];
-
-extern char *strcat(char *, char *);
-extern struct DIRENTRY *firstfile(char *name, struct DIRENTRY *dir);
-extern struct DIRENTRY *nextfile(struct DIRENTRY *dir);
 
 void listCardFiles(s16 port) {
     struct DIRENTRY de;
@@ -551,27 +516,10 @@ char *findCardDevice(s16 n) {
     return NULL;
 }
 
-/* First 0x200 bytes of a save: what the memory card screen shows. */
-typedef struct {
-    char magic[2];
-    u8 type;
-    u8 blocks;
-    char title[64];
-    u8 pad44[28];
-    u8 clut[32];
-    u8 icon[3][128];
-} SaveFile;
-
 typedef struct {
     s32 size;
     u8 sum[0xFC];
 } SaveHeader;
-
-extern SaveFile gCardFileHeader;
-extern u8 gCardClut[];
-extern u8 gCardIcon2[];
-extern u8 gCardIcon3[];
-extern u8 gCardIcon1[];
 
 s32 saveCardFile(char *name, u8 *data, s32 size, s16 slot) {
     char path[128];
@@ -654,8 +602,6 @@ s32 saveCardFile(char *name, u8 *data, s32 size, s16 slot) {
     close(fd);
     return 0;
 }
-
-extern s32 gSavedFileSize;
 
 s32 loadCardFile(char *name, u8 *dst, s16 slot) {
     char path[128];
@@ -763,8 +709,6 @@ void actorShellTask(void) {
     }
     removeCurrentTask();
 }
-
-extern void actorShellTask(void);
 
 void createActorShell(SVECTOR *pos) {
     struct Task *t = (struct Task *)createTask(actorShellTask, 0x10, 0x16);
@@ -1129,8 +1073,6 @@ void smokeShotTask(void) {
     }
 }
 
-extern SVECTOR gSmokeShotOffset;
-
 void smokeShotTask(void);
 
 void createSmokeShot(SVECTOR *pos, SVECTOR *rot, s32 a, s32 b, s16 c) {
@@ -1293,8 +1235,6 @@ void explosiveShotTask(void) {
         }
     }
 }
-
-extern void explosiveShotTask();
 
 void createExplosiveShot(SVECTOR *pos, SVECTOR *rot, struct Task *owner, s32 a3, s16 a4) {
     TaskData *t = createTask(explosiveShotTask, 3, 0x1F4);

@@ -8,6 +8,15 @@
 #include "psyq/libgpu.h"
 #include "dh2/gun.h"
 
+struct DIRENTRY {
+    char name[20];
+    s32 attr;
+    s32 size;
+    struct DIRENTRY *next;
+    s32 head;
+    char system[4];
+};
+
 MATRIX *TransMatrix(MATRIX *m, VECTOR *v);
 void SetGeomScreen(s32 a);
 long SetRCnt(unsigned long spec, unsigned short target, long mode);
@@ -30,5 +39,8 @@ void bzero(void *p, s32 n);
 s32 SysEnqIntRP(s32 prio, GunIntRP *rp);
 s32 SysDeqIntRP(s32 prio, GunIntRP *rp);
 s32 ChangeClearRCnt(s32 t, s32 m);
+char *strcat(char *, char *);
+struct DIRENTRY *firstfile(char *name, struct DIRENTRY *dir);
+struct DIRENTRY *nextfile(struct DIRENTRY *dir);
 
 #endif /* DH2_PSYQ_H */
