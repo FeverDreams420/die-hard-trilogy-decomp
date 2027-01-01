@@ -5,9 +5,6 @@
 #include "dh1/engine/task.h"
 #include "dh1/main.h"
 
-extern s16 gUnusedBoot0;
-extern s16 gUnusedBoot2;
-extern s16 gUnusedBoot1;
 s32 allocTaskMem(s16);
 
 struct Task *createTask(void (*fn)(), s16 flags, s16 size) {

@@ -31,5 +31,8 @@ typedef struct {
 } Pools;
 
 extern Pools gPools;
+extern s16 gUnusedBoot0;
+extern s16 gUnusedBoot2;
+extern s16 gUnusedBoot1;
 
 #endif /* DH1_ENGINE_TASK_H */
