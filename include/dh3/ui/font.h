@@ -6,5 +6,6 @@
 #include "common.h"
 
 extern s16 gTextLeftAlign;
+extern s32 gFont[];
 
 #endif /* DH3_UI_FONT_H */

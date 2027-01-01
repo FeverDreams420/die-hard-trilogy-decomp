@@ -275,5 +275,6 @@ extern s16 gEngineTime;
 extern u8 gDepthClutTable[];
 extern SpuVoiceAttr gVoiceAttr;
 extern Voice gVoices[];
+extern SVECTOR gModelRot;
 
 #endif /* DH3_GAME_H */

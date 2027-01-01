@@ -16,10 +16,12 @@
 #include "dh3/ui/results.h"
 #include "dh3/ui/text.h"
 #include "dh3/engine/pad_type.h"
+#include "dh3/movie.h"
+#include "dh3/tables.h"
+#include "dh3/ui/font.h"
+#include "dh3/strings.h"
 
 s16 randRange(s32);
-extern char *getText(char *);
-extern s16 drawText(s32 x, s32 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
 void removeTasksByFlags(s16 mask);
 void initAnim();
 void setAnim();
@@ -29,8 +31,6 @@ void playLevelMusic(void);
 int getAnimEnd(short i) {
     return *gAnims[i].p - 1;
 }
-
-extern VECTOR gSpotPos;
 
 s16 getSpotBrightness(VECTOR *pos) {
     s16 dx = pos->vx - gSpotPos.vx;
@@ -58,8 +58,6 @@ typedef struct {
     u8 pad0[0x292];
     u8 taken[1];
 } LetterOwner;
-
-extern s16 gStageCenterDepth;
 
 void drawHeldLetter(VECTOR *v, int a, int b, int c, int d);
 
@@ -98,7 +96,6 @@ void letterFallTask(void) {
     removeCurrentTask();
 }
 
-extern VECTOR gStageCenter;
 void setAnimLook(void *anim, s16 idx);
 
 void createFallingLetter(s32 a, s16 b) {
@@ -133,8 +130,6 @@ typedef struct {
     s16 dist;
     s16 angle;
 } LeavingLetter;
-
-extern VECTOR gStageCenter;
 
 void letterLeaveTask(void) {
     LeavingLetter *d = (LeavingLetter *)gCurTask->vals;
@@ -196,13 +191,6 @@ typedef struct {
     u8 padE[6];
     LetterFace faces[1];
 } LetterMesh;
-
-extern u8 *gJoints;
-extern SVECTOR gModelRot;
-extern VECTOR gHeldLetterScale;
-extern u8 gLetterBlueA[];
-extern u8 gLetterBlueB[];
-extern s32 gFont[];
 
 void drawHeldLetter(pos, arg1, arg2, arg3, arg4)
     VECTOR *pos;
@@ -421,8 +409,6 @@ typedef struct {
     s16 pickedRadius;
 } PickedLetters;
 
-extern void setAnimLook(void *anim, s16 idx);
-
 void drawPickedLetters(void) {
     PickedLetters *v = (PickedLetters *)gCurTask->vals;
     SVECTOR rot;
@@ -502,13 +488,6 @@ s32 gStageCamZ = -0x806;
 s32 gStageCamY = 0x328;
 
 s32 gStageCamPitch = -0x18;
-
-extern s32 gOrbitCamZ;
-extern s32 gOrbitCamY;
-extern s32 gOrbitCamPitch;
-extern s32 gStageCamZ;
-extern s32 gStageCamY;
-extern s32 gStageCamPitch;
 
 void setOrbitCamera(s16 y, s16 unused) {
     s16 vy = gOrbitCamY;
@@ -595,9 +574,6 @@ typedef struct {
     s16 timer;
 } NameEntryDraw;
 
-extern char gTextYippieKiYay[];
-extern char gTextChooseYourVillains[];
-extern DVECTOR gAimPos[];
 void updatePedals(void);
 void highScoreInitTask(void);
 void createFallingLetter();
@@ -844,8 +820,6 @@ void spotlightTask(void) {
     }
 }
 
-extern void spotlightTask(void);
-
 void spotlightInitTask(void) {
     Spotlight *p = (Spotlight *)gCurTask->vals;
 
@@ -895,9 +869,6 @@ void nameEntryTask(void);
 void highScoreInitTask(void);
 s16 insertScore();
 int randomAnimTime(int i);
-extern struct Task *gTaskPtrs1[];
-extern DrawStep *gDrawSteps;
-extern s32 gScore;
 
 void nameEntryInitTask(void) {
     struct Task *t = gCurTask;
@@ -948,25 +919,6 @@ void nameEntryInitTask(void) {
         gCurTask->func = highScoreInitTask;
     }
 }
-
-typedef struct {
-    u8 pad0[0x34];
-    SVECTOR rot;
-    u8 pad3C[0x108];
-    Anim anim;
-    u8 pad164[0x10];
-    u16 spinX;
-    u16 spinY;
-    u16 spinZ;
-    u8 pad17A[0x12];
-    u16 velX;
-    u16 velY;
-    u16 velZ;
-    u8 pad192[0xE];
-    s32 carrier;
-} ScoreWalker;
-
-extern AnimStep gAnimSteps[];
 
 void setAnimStep(ScoreWalker *p, s16 i) {
     p->velX = gAnimSteps[i].velX;
@@ -1088,11 +1040,7 @@ typedef struct {
     s16 timeout;
 } HighScores;
 
-extern char gTextHardestScores[];
-extern u8 gColorPeach[];
-
 void drawScores(ScoreTable *t, s16 time);
-extern void createScoreWalker(void);
 
 void highScoreTask(void) {
     HighScores *d = (HighScores *)gCurTask->vals;
@@ -1164,8 +1112,6 @@ void highScoreTask(void) {
     }
 }
 
-extern WalkerAnim gWalkerAnims[];
-
 void nextWalkerAnim(ScoreWalker *p) {
     s16 r = randRange(5);
 
@@ -1215,9 +1161,6 @@ void scoreWalkerTask(void) {
         initScoreWalker(p);
     }
 }
-
-extern void initScoreWalker(ScoreWalker *obj);
-extern void scoreWalkerTask(void);
 
 void createScoreWalker(void) {
     TaskData *task;

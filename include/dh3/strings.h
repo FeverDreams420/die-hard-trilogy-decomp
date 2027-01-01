@@ -69,5 +69,8 @@ extern char gTextFormatCard[];
 extern char gTextGiveUp[];
 extern char gTextOverwrite[];
 extern char gTextOverwriteOldGame[];
+extern char gTextYippieKiYay[];
+extern char gTextChooseYourVillains[];
+extern char gTextHardestScores[];
 
 #endif /* DH3_STRINGS_H */
