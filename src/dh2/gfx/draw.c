@@ -11,11 +11,6 @@
 #include "dh2/game_3DE84.h"
 #include "dh2/gfx/draw.h"
 
-extern s16 gTexAnimOffsets[];
-extern s16 gTexAnimOffset;
-extern s16 gScrollOffset;
-extern u8 gDepthClutTable[];
-
 CollisionFace *drawQuads(u8 n, CollisionFace *f) {
     PackedFT4 *prim;
     u16 *tex;
@@ -95,12 +90,6 @@ void drawQuad(CollisionFace *f) {
     }
 }
 
-extern s32 gSz0;
-extern s32 gSz1;
-extern s32 gSz2;
-
-extern void ReadSZfifo3(s32 *sz0, s32 *sz1, s32 *sz2);
-
 void drawTri(CollisionFace *f) {
     PackedFT3 *prim = gNextPrim;
     PackedFT3 *start = prim;
@@ -164,10 +153,6 @@ void drawFlippedTri(CollisionFace *f) {
         }
     }
 }
-
-extern s32 gSz3;
-
-extern void ReadSZfifo4(s32 *sz0, s32 *sz1, s32 *sz2, s32 *sz3);
 
 void drawQuad2(CollisionFace *f) {
     PackedFT4 *prim;
@@ -412,8 +397,6 @@ void drawQuadSemiTwoSided2(CollisionFace *f) {
     }
 }
 
-extern void SetPolyGT4(void *p);
-
 void drawPulsingQuad(CollisionFace *f) {
     POLY_GT4 *prim = (POLY_GT4 *)gNextPrim;
     u16 *tex;
@@ -555,8 +538,6 @@ void drawMirrorQuadTwoSidedBack(CollisionFace *f) {
     prim->clut = tex[(f->clut >> 8) + 22];
     AddPrim(gCurOt + ((gOtz + 0x200) >> 3), prim);
 }
-
-extern s16 gScrollOffset;
 
 void drawScrollingQuad(CollisionFace *f) {
     POLY_FT4 *prim;
@@ -1097,8 +1078,6 @@ void drawTriSemi(CollisionFace *f) {
 
 void skipMapFace(void) {
 }
-
-extern s16 gTexAnimOffset;
 
 void drawAnimatedQuad(CollisionFace *f) {
     PackedFT4 *prim;

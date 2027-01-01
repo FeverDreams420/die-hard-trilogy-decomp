@@ -45,5 +45,8 @@ struct DIRENTRY *nextfile(struct DIRENTRY *dir);
 void MoveImage(RECT *rect, s32 x, s32 y);
 void LoadImage(RECT *rect, u32 *p);
 void DpqColor(CVECTOR *v0, long p, CVECTOR *v1);
+void ReadSZfifo3(s32 *sz0, s32 *sz1, s32 *sz2);
+void ReadSZfifo4(s32 *sz0, s32 *sz1, s32 *sz2, s32 *sz3);
+void SetPolyGT4(void *p);
 
 #endif /* DH2_PSYQ_H */
