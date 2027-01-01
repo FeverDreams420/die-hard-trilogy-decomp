@@ -101,5 +101,6 @@ void rebootTask(void);
 void bootTask(void);
 void resetHardware(void);
 void waitBootTask(void);
+struct Task *createTaskAfterCurrent(void (*func)(void), s16 flags);
 
 #endif /* DH2_ENGINE_SYSTEM_H */
