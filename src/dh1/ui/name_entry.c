@@ -26,8 +26,6 @@
 #include "dh1/ui/text.h"
 #include "dh1/ui/title.h"
 
-extern s16 gSpotY;
-
 /* Not volatile here, unlike in high_score.c (docs/tu-map.md). */
 
 void drawPickedLetters(void) {

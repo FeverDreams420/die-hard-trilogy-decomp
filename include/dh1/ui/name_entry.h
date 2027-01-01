@@ -53,5 +53,6 @@ void resetSpotlight(void);
 void nameEntryInitTask(void);
 
 extern struct Task *volatile gNameEntryTask;
+extern s16 gSpotY;
 
 #endif /* DH1_UI_NAME_ENTRY_H */
