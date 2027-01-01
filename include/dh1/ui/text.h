@@ -28,6 +28,10 @@ s16 initLetterMesh(LetterMesh *m, s32 center);
 extern s32 gFont[];
 extern s16 gTextOt;
 extern MATRIX gTempMatrix;
+extern s16 gTextSemi;
+extern char gNumberText[];
+extern s8 gLetterWidths[];
+extern u8 gSpaceWidth;
 
 void initFont(void);
 void drawTextSemi(s16 x, s16 y, char *text, s32 scaleX, s32 scaleY, u8 *top, u8 *bottom);

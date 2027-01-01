@@ -15,15 +15,9 @@
 #include "dh1/ui/menu.h"
 #include "dh1/ui/text.h"
 
-extern s16 gTextSemi;
-extern char gNumberText[];
-extern s8 gLetterWidths[];
-extern u8 gSpaceWidth;
-
 s32 gFont[3856] = {
 #include "dh1/assets/gFont.inc"
 };
-
 
 void initFont(void) {
     s16 i;
