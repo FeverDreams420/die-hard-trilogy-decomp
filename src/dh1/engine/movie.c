@@ -20,15 +20,6 @@
 void movieTask(void);
 
 typedef struct {
-    RECT rect[2];
-    s16 file;
-    u8 pad12[6];
-    u32 start;
-    u32 end;
-    s16 mode;
-} MovieInfo;
-
-typedef struct {
     u32 *vlcBuf[2];
     u32 *imgBuf[2];
     u32 *ring;
@@ -134,7 +125,6 @@ void initMovieRects(Movie *movie) {
     }
 }
 
-extern struct Task *gMovieTask;
 void movieSliceDone(void) {
     Movie *movie = (Movie *)gMovieTask->vals;
     int rem;
@@ -252,8 +242,6 @@ s32 movieEnded(void) {
     ((Movie *)gMovieTask->vals)->ended = -1;
     return 0;
 }
-
-extern MovieInfo gMovies[];
 
 #define MOVIE_WAIT 0 /* debug: wait for the decoder after setting mode */
 
