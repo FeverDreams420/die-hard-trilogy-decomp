@@ -9,10 +9,7 @@
 #include "dh1/level/floor_intro.h"
 #include "dh1/ui/menu.h"
 #include "dh1/ui/radar.h"
-
-extern u16 gSoundPriorities[];
-extern u16 gSoundClock;
-extern char gSpuMallocTable[];
+#include "dh1/psyq.h"
 
 u16 gSoundPriorities[64] = {
     0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0,
@@ -28,16 +25,6 @@ u16 tickSoundClock(void) {
     return gSoundClock;
 }
 
-typedef struct {
-    u16 endTime;
-    short priority;
-    short sound;
-    u16 id;
-    short left;
-    short right;
-} VoiceState;
-extern VoiceState gVoices[];
-
 void initVoices(void) {
     VoiceState *v = gVoices;
     s32 i;
@@ -49,26 +36,6 @@ void initVoices(void) {
     }
     gSoundClock = 0;
 }
-
-typedef struct {
-    s32 addr;
-    u16 priority;
-    u16 length;
-    u16 volume;
-    u16 pitch;
-    u16 flags;
-    u8 voice;
-    u8 padF;
-    u16 aMode;
-    u16 sMode;
-    u16 rMode;
-    u16 ar;
-    u16 dr;
-    u16 sr;
-    u16 rr;
-    u16 sl;
-} SoundSlot;
-extern SoundSlot gSounds[];
 
 s32 playSound(s32 *params) {
     SpuVoiceAttr attr;
@@ -219,15 +186,6 @@ void muteAllVoices(void) {
     SpuSetVoiceAttr(&attr);
 }
 
-typedef struct {
-    u8 id;
-    u8 pad1;
-    short left;
-    short right;
-    char pad6[6];
-} VoiceVol;
-extern VoiceVol gVoiceVols[];
-
 void restoreVoiceVolumes() {
     SpuVoiceAttr attr;
     int i;
@@ -311,8 +269,6 @@ int setVoiceNote(int handle, short note) {
     return -1;
 }
 
-extern void SpuSetKey(long on_off, unsigned long voice_bit);
-
 int stopVoice(int handle) {
     int voice = handle & 0xFF;
 
@@ -335,8 +291,6 @@ int enableVoiceReverb(s32 voice) {
     SpuSetReverbVoice(1, 1 << ch);
     return 0;
 }
-
-extern long SpuSetReverbVoice(long on_off, unsigned long voice_bit);
 
 int disableVoiceReverb(int handle) {
     int voice = handle & 0xFF;

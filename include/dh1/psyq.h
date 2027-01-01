@@ -36,5 +36,7 @@ void bzero(void *p, s32 n);
 s32 SysEnqIntRP(s32 prio, GunIntRP *rp);
 s32 SysDeqIntRP(s32 prio, GunIntRP *rp);
 s32 ChangeClearRCnt(s32 t, s32 m);
+void SpuSetKey(long on_off, unsigned long voice_bit);
+long SpuSetReverbVoice(long on_off, unsigned long voice_bit);
 
 #endif /* DH1_PSYQ_H */
