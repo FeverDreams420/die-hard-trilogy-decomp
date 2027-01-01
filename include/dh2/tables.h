@@ -34,5 +34,6 @@ extern CollisionFace *gGrenadeFace;
 extern s16 gHeadTexs[];
 extern s16 gNextLook;
 extern SVECTOR gStageCenter;
+extern s16 gUnusedPrimInit4;
 
 #endif /* DH2_TABLES_H */

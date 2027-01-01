@@ -7,5 +7,6 @@
 
 u8 *skipToDigit(u8 *s);
 char *getText(char *);
+void stopMovie(void);
 
 #endif /* DH2_MOVIE_H */

@@ -196,5 +196,8 @@ extern u16 gVblankPaused;
 extern s16 gCardOverwrite;
 extern s16 gSoundOff;
 extern s32 gPad2Mapped;
+extern s16 gTexAnimOffsets[];
+extern s16 gTexAnimOffset;
+extern s16 gScrollOffset;
 
 #endif /* DH2_GAME_H */

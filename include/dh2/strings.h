@@ -4,6 +4,7 @@
 /* Texts (src/dh2/strings.c). */
 
 #include "common.h"
+#include "psyq/libgpu.h"
 
 extern char gTextDieHardTrilogy[];
 extern char gTextPressStartToPlay[];
@@ -103,5 +104,7 @@ extern char gTextOverwriteOldGame[];
 extern char gTextUseSecondControllerToEnter[];
 extern char gTextChooseYourVillains[];
 extern char gTextHardestScores[];
+extern RECT gQuitRect;
+extern char gTextReloadingLevel[];
 
 #endif /* DH2_STRINGS_H */

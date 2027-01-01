@@ -8,6 +8,11 @@
 #include "task.h"
 #include "dh2/frame.h"
 
+typedef struct {
+    u8 disp[0x14];
+    u8 draw[0x5C];
+} BlankDispEnv;
+
 extern s16 gSinTable[];
 extern s16 gFrameStep;
 extern s32 gGteP;
@@ -34,6 +39,16 @@ extern struct Task *gTaskPtrs[]; /* tasks other code looks up, by slot */
 extern MATRIX gTempMatrix;
 extern volatile u8 gDebugView;
 extern s32 gModels[];
+extern s16 gDispOnDelay;
+extern s16 gLoadProgressShown;
+extern s16 gUnusedPrimInit0;
+extern s16 gUnusedPrimInit1;
+extern s16 gUnusedPrimInit2;
+extern s16 gUnusedPrimInit3;
+extern BlankDispEnv gBlankDispEnvs[];
+extern s32 gVblankSavedSp;
+extern s32 gVblankStackTop;
+extern s16 gUnusedVblank;
 
 struct Task *createPlainTask(void (*fn)(), s16 size);
 void removeCurrentTask(void);

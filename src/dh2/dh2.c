@@ -26,15 +26,14 @@
 #include "dh2/ui/menu.h"
 #include "dh2/ui/results.h"
 #include "dh2/ui/text.h"
+#include "dh2/strings.h"
+#include "dh2/tables.h"
 
 void startBootLoadTask(void);
 long vblankHandler();
 s32 *convertModel();
 void func_80031FB4();
 void func_80031F90();
-
-extern s16 gScreenWobble[];
-extern s16 gScreenWobbleSpeed[];
 
 void shutDown(void);
 void cityLightsTask(void);
@@ -90,8 +89,6 @@ void resultsFrameTask(void) {
         }
     }
 }
-
-extern s16 gDispOnDelay;
 
 void tickDispDelay(void) {
     if (gDispOnDelay != 0 && --gDispOnDelay == 0) {
@@ -153,10 +150,6 @@ void startQuit(void) {
     quitTask();
 }
 
-extern RECT gQuitRect;
-
-extern void stopMovie(void);
-
 void quitTask(void) {
     RECT unused = gQuitRect;
 
@@ -208,9 +201,6 @@ void startBootLoadTask(void) {
     }
 }
 
-extern char gTextReloadingLevel[];
-extern s16 gLoadProgressShown;
-
 void loadingScreenTask(void) {
     DrawSync(0);
     VSync(0);
@@ -249,8 +239,6 @@ void loadingScreenTask(void) {
     }
 }
 
-extern s16 gLoadProgressShown;
-
 void initPrimBuffers(void);
 void loadingScreenTask(void);
 
@@ -268,16 +256,6 @@ void startLoadingTask(void) {
         gCurTask->func = loadingScreenTask;
     }
 }
-
-extern s16 gUnusedPrimInit4;
-extern s16 gUnusedPrimInit0;
-extern s16 gUnusedPrimInit1;
-extern s16 gUnusedPrimInit2;
-extern u16 gVblankPaused;
-extern s16 gUnusedPrimInit3;
-extern s32 gLastFrameCount;
-extern s16 gTexAnimOffsets[];
-extern u32 *gCurOt2;
 
 void initRawFT4Bufs(void);
 void initDrawEnvs(void);
@@ -371,21 +349,11 @@ void startLevel(void) {
     }
 }
 
-typedef struct {
-    u8 disp[0x14];
-    u8 draw[0x5C];
-} BlankDispEnv;
-
-extern BlankDispEnv gBlankDispEnvs[];
-extern volatile s16 gUnusedDispSwap;
-
 void showDispBuffer(void) {
     PutDispEnv(&gBlankDispEnvs[(s16)gWantedDispBuffer]);
     gShownDispBuffer = gWantedDispBuffer;
     gUnusedDispSwap = 0;
 }
-
-extern TILE gClearTile;
 
 void clearScreenTile(void) {
     DrawSync(-1);
@@ -393,13 +361,6 @@ void clearScreenTile(void) {
     DrawPrim(&gClearTile);
 }
 
-extern s32 gVblankSavedSp;
-extern s32 gVblankStackTop;
-extern s16 gUnusedVblank;
-extern s16 gTexAnimOffset;
-extern s16 gScrollOffset;
-extern DISPENV gDispEnvsUs[];
-extern DISPENV gDispEnvsEu[];
 s32 GetSp(void);
 void SetSp();
 void readPads(void);
