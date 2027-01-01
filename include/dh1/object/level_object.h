@@ -9,6 +9,17 @@
 #include "dh1/object.h"
 #include "dh1/vec.h"
 
+typedef struct {
+    s16 model;
+    s16 shedModel;
+    s16 frames;
+    s16 height;
+} ShedDef;
+
+typedef struct {
+    s16 dx, dz, ang;
+} TableTip;
+
 extern s16 gLevelObjectCount;
 extern s16 gPickupEvents[];
 /* A one-member struct rather than a volatile pointer: some functions match
@@ -18,6 +29,12 @@ extern struct {
     struct Task *task;
 } gPlayerTask; /* the player */
 extern struct Task *gNoiseTask; /* its data is a NoiseList */
+extern ModelRef gModel37;
+extern u16 gShakeAngles[];
+extern ShedDef gShedDefs[];
+extern u8 *gSpinnerModels[];
+extern u8 *gSolidPropModels[];
+extern TableTip gTableTips[][4];
 
 void createNoiseList(void);
 void addNoise(SVECTOR *v, s16 loudness);

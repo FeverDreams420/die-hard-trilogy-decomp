@@ -33,8 +33,6 @@
 #include "dh1/ui/text.h"
 #include "dh1/ui/title.h"
 
-extern ModelRef gModel37;
-extern u16 gShakeAngles[];
 void noiseTask(void);
 
 void createDebris();
@@ -122,7 +120,6 @@ s16 findNoise(SVECTOR *from, s16 range) {
 typedef struct {
     s16 v[4][2];
 } CellSteps;
-
 
 void initLift(LevelObject *p, s16 type, u16 flags) {
     CellSteps off = {{{512, -512}, {1024, 1024}, {-512, 512}, {-1024, -1024}}};
@@ -760,15 +757,6 @@ void removePlacedPickups(void) {
     gLevelObjectCount -= count;
 }
 
-typedef struct {
-    s16 model;
-    s16 shedModel;
-    s16 frames;
-    s16 height;
-} ShedDef;
-
-extern ShedDef gShedDefs[];
-
 void initShedObject(LevelObject *obj, s16 type) {
     s16 idx = type - 72;
     s16 model = gShedDefs[idx].model;
@@ -956,10 +944,6 @@ void initLamp(LevelObject *obj, s16 type, s16 flags) {
         break;
     }
 }
-
-extern u8 *gSpinnerModels[];
-extern u8 *gSolidPropModels[];
-
 
 void updateLamp(s32 cellX, s32 cellZ, GridCell *self) {
     LevelObject *obj = &gLevelObjects[self->object];
@@ -1150,11 +1134,6 @@ void initTable(LevelObject *obj, s16 idx, s16 arg) {
     obj->part.table.bounces = 2;
     obj->part.table.wrecked = 0;
 }
-
-typedef struct {
-    s16 dx, dz, ang;
-} TableTip;
-extern TableTip gTableTips[][4];
 
 void updateTable(s32 cellX, s32 cellZ, GridCell *self) {
     LevelObject *obj = &gLevelObjects[self->object];
