@@ -9,8 +9,7 @@
 #include "dh2/engine/sound.h"
 #include "dh2/engine/system.h"
 #include "dh2/ui/results.h"
-
-extern TaskData *createTask(void (*fn)(), s16 flags, s16 size);
+#include "dh2/effect/debris.h"
 
 typedef struct {
     u32 uv0;
@@ -135,8 +134,6 @@ void explosionTask(void) {
         removeCurrentTask();
     }
 }
-
-extern void explosionTask();
 
 void createExplosion(SVECTOR *pos) {
     TaskData *task;
