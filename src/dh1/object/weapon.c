@@ -25,17 +25,6 @@
 #include "dh1/ui/radar.h"
 #include "dh1/ui/text.h"
 
-typedef struct {
-    s16 model;
-    s16 score;
-} ItemType;
-extern ItemType gItemTypes[];
-extern s16 gWeaponHudModels[];
-extern s16 gWeaponHudSizes[];
-extern s16 gItemSerial;
-extern void *gItemsTask;
-extern void *gHudModelsTask;
-extern u16 gSound52Pitch;
 void itemsTask(void);
 void hudModelsTask(void);
 void drawHudModel(Face *f, SVECTOR *rot, VECTOR *scale);
@@ -60,7 +49,6 @@ ItemType gItemTypes[14] = {
 s16 gWeaponHudModels[8] = {0, 17, 23, 31, 24, 66, 65, 0};
 
 s16 gWeaponHudSizes[8] = {0, 8192, 4096, 4096, 4096, 4096, 4096, 0};
-
 
 /* Items lying in the level, up to twenty. */
 typedef struct {
@@ -106,8 +94,6 @@ void createItemList(void) {
         gItemSerial = 0;
     }
 }
-
-extern void (*gSemiFaceFuncs[])();
 
 void itemsTask(void) {
     DroppedItems *d = (DroppedItems *)gCurTask->vals;

@@ -5,6 +5,19 @@
 
 #include "common.h"
 
+typedef struct {
+    s16 model;
+    s16 score;
+} ItemType;
+
+extern ItemType gItemTypes[];
+extern s16 gWeaponHudModels[];
+extern s16 gWeaponHudSizes[];
+extern s16 gItemSerial;
+extern void *gItemsTask;
+extern void *gHudModelsTask;
+extern u16 gSound52Pitch;
+
 void createItemList(void);
 void setHudModel(s16 id, s16 flag);
 void createHudModels(void);
