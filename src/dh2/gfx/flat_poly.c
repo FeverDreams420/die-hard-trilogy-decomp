@@ -34,9 +34,6 @@ s16 getVertexDist(SVECTOR *v) {
     return vecLength(v);
 }
 
-extern s16 gMaxVertexDist;
-extern s16 gMinVertexDist;
-
 #define DEPTH_RANGE(vp)                 \
     n = getVertexDist(vp);              \
     if (n != -1) {                      \
@@ -69,25 +66,6 @@ void shadeFlatMesh(FlatModel *m) {
         }
     }
 }
-
-typedef struct {
-    s16 w;
-    s16 h;
-    u8 pad4[0x6C];
-} MenuDrawEnv;
-
-typedef struct {
-    u8 r;
-    u8 g;
-    u8 b;
-    u8 pad;
-} GradientStep;
-
-extern GradientStep gGradient[];
-extern MenuDrawEnv gDrawEnvSizes[];
-extern volatile s16 gDrawStep;
-extern s16 gProjDist;
-extern s16 gCrosshairSemi;
 
 void drawFlatMeshGradient(prim, x, y, pos, scale, c0, c1, otz)
     FlatPrim *prim;
