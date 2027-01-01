@@ -31,16 +31,6 @@
 #include "dh1/ui/text.h"
 #include "dh1/ui/title.h"
 
-extern MenuPage gTitleMenu;
-extern MenuPage gTitleMenuContinue;
-extern u16 gTitleClutRows[];
-extern s16 gUnusedSwitch8;
-extern s16 gUnusedSwitch9;
-extern s16 gSoundTestId;
-extern s16 gUnusedSwitch11;
-extern s16 gCheatGrenades;
-extern s16 gUnusedSwitch23;
-extern s16 gUnusedTitle;
 void exitGameTask(void);
 void clearSwitches(void);
 
@@ -497,12 +487,6 @@ void updateLogoCamera(void) {
     SetTransMatrix(&gViewMatrix);
 }
 
-typedef struct {
-    s16 clipX;
-    u8 pad[0xDC26];
-} FrameClip;
-extern FrameClip gFrameClips[];
-
 void setDrawAreaRows(s16 top, s32 bottom) {
     DR_AREA *prim = gNextPrim;
     RECT r;
@@ -642,24 +626,6 @@ void logoInitTask(void) {
     createSwirl((s16 *)name.str);
     gCurTask->func = logoTask;
 }
-
-typedef struct {
-    u8 u0, v0;
-    u16 clut;
-    u8 u1, v1;
-    u16 tpage;
-    u8 u2, v2;
-    u16 pad0;
-    u8 u3, v3;
-    u16 pad1;
-    u8 pad10[0x10];
-    u8 u4, v4;
-    u16 tpage2;
-    u8 u5, v5;
-    u16 tpage3;
-    u8 pad28[0x14];
-} EnvMapTex;
-extern EnvMapTex gTitleTextures[8];
 
 void initTitleTextures(void) {
     u16 *clut = gTitleClutRows;
