@@ -18,9 +18,6 @@
 #include "dh1/ui/text.h"
 #include "dh1/ui/title.h"
 
-extern u16 gIntroFloorHeights[];
-extern void (*gIntroWireFuncs[])(ModelFace *item, u8 c);
-extern void (*gIntroFlatFuncs[])(ModelFace *item, u8 c);
 void floorIntroTask();
 
 u16 gIntroFloorHeights[22] = {
