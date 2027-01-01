@@ -86,5 +86,7 @@ extern u8 gTextNewCar[];
 extern char gTextGameCompleted[];
 extern char gTextLastChance[];
 extern char gTextLivesLeft[];
+extern char gTextDieHardTrilogy[];
+extern char gTextPressStartToPlay[];
 
 #endif /* DH3_STRINGS_H */

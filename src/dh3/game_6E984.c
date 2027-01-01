@@ -14,11 +14,12 @@
 #include "dh3/level/level_setup.h"
 #include "dh3/ui/results.h"
 #include "dh3/ui/text.h"
+#include "dh3/movie.h"
+#include "dh3/strings.h"
+#include "dh3/tables.h"
 
 void updateMapView(void);
 s16 randRange(s32);
-extern char *getText(char *);
-extern s16 drawText(s32 x, s32 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
 void removeTasksByFlags(s16 mask);
 
 void respawnPlayer(void) {
@@ -46,7 +47,6 @@ typedef struct {
     s32 unk8;
 } ShatterCell;
 
-extern MapBlockCells *gCurMapBlock;
 void createShards(VECTOR *a, VECTOR *b, VECTOR *c, VECTOR *d, s32 col, SVECTOR *e, s32 f);
 
 void shatterCellFace(VECTOR *pos, SVECTOR *ofs) {
@@ -159,8 +159,6 @@ typedef struct {
     s16 swaySpeed;
 } FireWall;
 
-extern s16 gSinTable[];
-extern s32 gOtz;
 void shatterCellFace(VECTOR *pos, SVECTOR *ofs);
 
 void fireWallTask(void) {
@@ -450,8 +448,6 @@ s16 createFireWall(s32 a, s32 b, s32 c) {
     return -1;
 }
 
-extern s16 gDebugTextY;
-
 void printDebugText(char *text) {
     if (gDebugView != 0) {
         drawText(160, gDebugTextY, text, 0x400, 0x200, gColorWhite, gColorRed);
@@ -469,15 +465,9 @@ void printDebugNumber(s32 value) {
 void func_8006F9E4(void) {
 }
 
-extern s16 gDemoTimer;
-
 void resetDemoTimer(void) {
     gDemoTimer = 270;
 }
-
-extern char gTextDieHardTrilogy[];
-extern char gTextPressStartToPlay[];
-extern u8 gColorRedDim[];
 
 void drawDemoText(void) {
     if (--gDemoTimer < 0) {
