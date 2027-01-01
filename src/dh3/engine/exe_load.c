@@ -5,6 +5,8 @@
 #include "psyq/stdio.h"
 #include "task.h"
 #include "dh3/engine/exe_load.h"
+#include "dh3/game.h"
+#include "dh3/psyq.h"
 
 u16 gButtonMaps[] = {
     1, 2, 4, 8, 16, 32, 64, 128, 256, 0, 0, 2048, 4096, 8192, 16384, 32768,
@@ -397,8 +399,6 @@ u16 remapButtons(u16 bits, s16 idx) {
     return r;
 }
 
-extern u8 gCdResult[];
-
 void resetCdDrive(void) {
     printf("Safe Init\n");
     CdSync(0, gCdResult);
@@ -427,32 +427,6 @@ retry:
     printf("Time Out\n");
     return 0;
 }
-
-typedef struct {
-    u32 pc0;
-    u32 gp0;
-    u32 t_addr;
-    u32 t_size;
-    u32 d_addr;
-    u32 d_size;
-    u32 b_addr;
-    u32 b_size;
-    u32 s_addr;
-    u32 s_size;
-    u32 sp, fp, gp, ret, base;
-} EXEC;
-
-typedef struct {
-    char key[8];
-    u32 text;
-    u32 data;
-    EXEC exec;
-    char title[60];
-} XF_HDR;
-
-extern XF_HDR gNextExeHeader;
-
-extern int CdControlB(unsigned char com, unsigned char *param, unsigned char *result);
 
 typedef struct {
     u8 data[sizeof(XF_HDR)];
@@ -503,9 +477,6 @@ void resetCd(void) {
     CdControl(10, 0, result);
     CdSync(0, result);
 }
-
-extern int loadNextExe(void);
-extern long Exec(EXEC *exec, long argc, char **argv);
 
 void runNextExe(s16 next) {
     s32 *index = (s32 *)0x80012800;
