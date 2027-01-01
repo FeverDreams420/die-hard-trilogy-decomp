@@ -7,9 +7,31 @@
 #include "psyq/libgte.h"
 #include "dh1/object.h"
 
+typedef struct {
+    s16 a, b, c;
+    u8 hit;
+    u8 pad;
+} ShardTri;
+
+typedef struct {
+    s16 x;
+    s16 z;
+    s16 angle;
+} DoorPlace;
+
+typedef struct {
+    s16 angle;
+    s16 dir;
+    s16 state;
+} DoorStart;
+
 extern u32 *gCurOt;
 extern PairOffsets gExplosiveModels;
 extern s16 gDrawOffscreen;
+extern u8 *gDoorModels[];
+extern ShardTri gShardTris[];
+extern DoorPlace gDoorPlaces[];
+extern DoorStart gDoorStarts[];
 
 void drawSkeleton(SVECTOR *pos, SVECTOR *rot, s16 color);
 void *loadModel(void *, void *);

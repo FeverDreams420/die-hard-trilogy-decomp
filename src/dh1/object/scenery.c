@@ -27,11 +27,9 @@
 #include "dh1/ui/radar.h"
 #include "dh1/ui/text.h"
 
-extern u8 *gDoorModels[];
 void breakGlass(LevelObject *obj);
 void glassShardsTask(void);
 void doorSwingTask(void);
-
 
 PairOffsets gExplosiveModels = {{13, 14, 15, 60}};
 
@@ -341,13 +339,6 @@ typedef struct {
     u16 frame;
 } GlassShards;
 
-typedef struct {
-    s16 a, b, c;
-    u8 hit;
-    u8 pad;
-} ShardTri;
-extern ShardTri gShardTris[];
-
 void breakGlass(LevelObject *obj) {
     struct Task *task;
     GlassShards *e;
@@ -578,20 +569,6 @@ void glassShardsTask(void) {
     }
     PopMatrix();
 }
-
-typedef struct {
-    s16 x;
-    s16 z;
-    s16 angle;
-} DoorPlace;
-
-typedef struct {
-    s16 angle;
-    s16 dir;
-    s16 state;
-} DoorStart;
-extern DoorPlace gDoorPlaces[];
-extern DoorStart gDoorStarts[];
 
 void initDoor(LevelObject *obj, s16 model, s16 kind) {
     obj->pos.vx = (obj->pos.vx & ~0x1FF) + gDoorPlaces[kind >> 4].x;
