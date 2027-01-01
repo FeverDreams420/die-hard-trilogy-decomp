@@ -5,6 +5,7 @@
 
 #include "common.h"
 #include "psyq/libgte.h"
+#include "psyq/libgpu.h"
 
 MATRIX *TransMatrix(MATRIX *m, VECTOR *v);
 void SetGeomScreen(s32 a);
@@ -18,5 +19,10 @@ void SetDrawOffset(void *p, u16 *ofs);
 void FntFlush(s32 id);
 void *memcpy(void *dst, const void *src, u32 n);
 int FntPrint();
+void SetVideoMode(s32 mode);
+void startNextExe(s16 arg0);
+void __main(void);
+DRAWENV *SetDefDrawEnv(DRAWENV *env, s32 x, s32 y, s32 w, s32 h);
+s32 GetRCnt(s32 spec);
 
 #endif /* DH2_PSYQ_H */

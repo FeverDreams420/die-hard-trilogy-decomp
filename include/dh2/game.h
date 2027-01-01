@@ -189,5 +189,7 @@ extern VECTOR gHandPos1;
 extern VECTOR gElbowPos;
 extern s16 gRouteShootTimes[];
 extern s32 gSavedFileSize;
+extern s16 gMovieCdState;
+extern FrameTask *gFrameTask;
 
 #endif /* DH2_GAME_H */
