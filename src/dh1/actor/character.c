@@ -24,10 +24,6 @@
 extern volatile u16 gPad2Held;
 extern volatile u16 gPad2Mapped;
 
-#ifdef NON_MATCHING
-s16 drawCharacter(void *obj, void *model, s16 fade, s32 shadow, Anim *animp);
-#endif
-
 typedef struct {
     s16 v[3];
 } Offset3;
@@ -90,8 +86,6 @@ void checkAimTarget(SVECTOR *from) {
         }
     }
 }
-
-extern s16 drawCharacter(void *obj, void *model, s16 fade, s32 shadow, Anim *anim);
 
 void drawActor(Actor *obj) {
     SVECTOR unused[2];

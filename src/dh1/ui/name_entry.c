@@ -27,10 +27,8 @@
 #include "dh1/ui/title.h"
 
 extern s16 gSpotY;
-s16 drawCharacter(void *obj, void *model, s16 fade, s32 shadow, Anim *animp);
 
 /* Not volatile here, unlike in high_score.c (docs/tu-map.md). */
-extern struct Task *gNameEntryTask;
 
 void drawPickedLetters(void) {
     NameEntry *v = (NameEntry *)gCurTask->vals;

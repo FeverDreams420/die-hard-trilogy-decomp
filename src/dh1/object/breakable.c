@@ -14,6 +14,7 @@
 #include "dh1/gfx/draw.h"
 #include "dh1/gfx/gte.h"
 #include "dh1/gfx/model.h"
+#include "dh1/gfx/tex_info.h"
 #include "dh1/level/collision.h"
 #include "dh1/level/floor_intro.h"
 #include "dh1/level/level_load.h"
@@ -27,9 +28,7 @@
 #include "dh1/ui/text.h"
 #include "dh1/ui/title.h"
 
-extern struct {
-    u8 *model;
-} gModel16;
+extern ModelRef gModel16;
 extern u8 *gModel58;
 void fallingPanelTask(void);
 void fallingFaceTask();
@@ -56,7 +55,6 @@ DVECTOR gBrokenPanelVerts[8][4] = {
     {{0, 3}, {16, 4}, {0, 2}, {14, 0}},
 };
 
-extern PackedTex *gTexInfo;
 
 /* A panel that tips over and breaks into eight quads on the floor. */
 typedef struct {

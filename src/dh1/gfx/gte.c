@@ -6,6 +6,7 @@
 #include "dh1/gfx/draw.h"
 #include "dh1/gfx/gte.h"
 #include "dh1/gfx/model.h"
+#include "dh1/gfx/tex_info.h"
 #include "dh1/object/scenery.h"
 
 /*
@@ -14,7 +15,6 @@
  * config/dh1.yaml).
  */
 
-extern PackedTex *gTexInfo;
 
 s32 gteMaxSz3(void) {
     s32 z, z1, z2;

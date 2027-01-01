@@ -511,4 +511,8 @@ typedef struct {
     s16 arg;
 } CheatCode;
 
+typedef struct {
+    u8 *model;
+} ModelRef;
+
 #endif /* DH1_OBJECT_H */

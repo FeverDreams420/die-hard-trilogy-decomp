@@ -15,6 +15,7 @@
 #include "dh1/gfx/draw.h"
 #include "dh1/gfx/gte.h"
 #include "dh1/gfx/model.h"
+#include "dh1/gfx/tex_info.h"
 #include "dh1/level/bomb.h"
 #include "dh1/level/collision.h"
 #include "dh1/level/level_load.h"
@@ -32,13 +33,10 @@
 #include "dh1/ui/text.h"
 #include "dh1/ui/title.h"
 
-extern struct {
-    u8 *model;
-} gModel37;
+extern ModelRef gModel37;
 extern u16 gShakeAngles[];
 void noiseTask(void);
 
-s16 drawCharacter(void *obj, void *model, s16 fade, s32 shadow, Anim *animp);
 void createDebris();
 void dropItem(SVECTOR *pos, SVECTOR *rot, s16 type);
 
@@ -655,8 +653,6 @@ void initPickup(LevelObject *obj, s16 type, s16 flags) {
     obj->part.pickup.model = models.v[type - 66];
 }
 
-extern void dropItem();
-
 void updatePickup(s32 cellX, s32 cellZ, GridCell *self) {
     LevelObject *obj = &gLevelObjects[self->object];
     SVECTOR *target;
@@ -964,7 +960,6 @@ void initLamp(LevelObject *obj, s16 type, s16 flags) {
 extern u8 *gSpinnerModels[];
 extern u8 *gSolidPropModels[];
 
-extern PackedTex *gTexInfo;
 
 void updateLamp(s32 cellX, s32 cellZ, GridCell *self) {
     LevelObject *obj = &gLevelObjects[self->object];

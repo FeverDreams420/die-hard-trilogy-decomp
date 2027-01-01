@@ -13,6 +13,7 @@
 #include "dh1/engine/task.h"
 #include "dh1/gfx/draw.h"
 #include "dh1/gfx/model.h"
+#include "dh1/gfx/tex_info.h"
 #include "dh1/level/floor_intro.h"
 #include "dh1/level/level_load.h"
 #include "dh1/main.h"
@@ -60,7 +61,6 @@ s16 gWeaponHudModels[8] = {0, 17, 23, 31, 24, 66, 65, 0};
 
 s16 gWeaponHudSizes[8] = {0, 8192, 4096, 4096, 4096, 4096, 4096, 0};
 
-extern PackedTex *gTexInfo;
 
 /* Items lying in the level, up to twenty. */
 typedef struct {

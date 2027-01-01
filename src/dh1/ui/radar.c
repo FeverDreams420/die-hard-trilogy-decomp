@@ -16,6 +16,7 @@
 #include "dh1/gfx/camera.h"
 #include "dh1/gfx/draw.h"
 #include "dh1/gfx/model.h"
+#include "dh1/gfx/tex_info.h"
 #include "dh1/level/floor_intro.h"
 #include "dh1/main.h"
 #include "dh1/object/level_object.h"
@@ -25,11 +26,9 @@
 #include "dh1/ui/radar.h"
 #include "dh1/ui/title.h"
 
-s16 drawCharacter(SVECTOR *pos, SVECTOR *rot, s16 fade, u16 shadow, Anim *anim);
 extern struct Task *gRadarTask;
 void aimMarkerTask(void);
 void aimMarkerCloseTask(void);
-extern PackedTex *gTexInfo;
 
 void addDrawEnvFront(s16 ofsx, s16 ofsy, u8 isbg, s16 x, s16 y, s16 w, s16 h) {
     DR_ENV *prim = gNextPrim;

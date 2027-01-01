@@ -23,4 +23,13 @@ void runTasks(void);
 void removeCurrentTask(void);
 struct Task *createTaskBeforePause(void (*fn)(), s16 flags, s16 size);
 
+typedef struct {
+    s16 free[3];
+    s16 pad;
+    u8 used[3][0x80];
+    u8 *ptr[3][0x80];
+} Pools;
+
+extern Pools gPools;
+
 #endif /* DH1_ENGINE_TASK_H */

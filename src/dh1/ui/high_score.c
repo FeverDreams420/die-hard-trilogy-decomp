@@ -18,6 +18,7 @@
 #include "dh1/gfx/draw.h"
 #include "dh1/gfx/gte.h"
 #include "dh1/gfx/model.h"
+#include "dh1/gfx/tex_info.h"
 #include "dh1/level/floor_intro.h"
 #include "dh1/level/level_flow.h"
 #include "dh1/level/level_load.h"
@@ -34,13 +35,7 @@
 extern SVECTOR gFacingTri[];
 extern s16 gUnusedHighScore;
 void createScoreWalker();
-extern PackedTex *gTexInfo;
 
-#ifdef NON_MATCHING
-s16 drawCharacter(void *obj, void *model, s16 fade, s32 shadow, Anim *animp);
-#endif
-
-extern s16 drawCharacter(void *obj, void *model, s16 fade, s32 shadow, Anim *anim);
 
 s16 insertScore(ScoreTable *t, u32 score, char *name) {
     ScoreEntry *e;
@@ -397,9 +392,6 @@ typedef struct {
     s16 delay;
 } LetterMan;
 
-/* volatile here but not in name_entry.c: each form is needed to match
- * (docs/tu-map.md). */
-extern struct Task *volatile gNameEntryTask;
 
 void letterFallTask(void) {
     LetterMan *p = (LetterMan *)gCurTask->vals;

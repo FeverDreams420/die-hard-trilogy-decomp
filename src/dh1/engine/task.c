@@ -10,17 +10,6 @@ extern s16 gUnusedBoot2;
 extern s16 gUnusedBoot1;
 s32 allocTaskMem(s16);
 
-typedef struct {
-    s16 free[3];
-    s16 pad;
-    u8 used[3][0x80];
-    u8 *ptr[3][0x80];
-} Pools;
-
-/* One struct here, separate arrays in main.c: each form is needed to match
- * (docs/tu-map.md). */
-extern Pools gPools;
-
 struct Task *createTask(void (*fn)(), s16 flags, s16 size) {
     struct Task *t;
     struct Task *next;

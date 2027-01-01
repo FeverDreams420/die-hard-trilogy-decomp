@@ -1020,7 +1020,6 @@ void addDrawEnvBack(s16 ofsx, s16 ofsy, u8 isbg, s16 x, s16 y, s16 w, s16 h) {
 }
 
 /* Separate arrays here, one struct (Pools) in dh1.c: see docs/tu-map.md. */
-extern s16 gPools[3];
 
 void initTasks(void) {
     s32 left;
@@ -1091,11 +1090,11 @@ void initTasks(void) {
     gTasks[0].next = gTasks;
     gTasks[0].prev = gTasks;
     gPoolInfo.total = gPoolInfo.count[0] + gPoolInfo.count[1] + gPoolInfo.count[2];
-    gPools[0] = gPoolInfo.count[0];
-    gPools[1] = gPoolInfo.count[1];
-    gPools[2] = gPoolInfo.count[2];
+    gPools.free[0] = gPoolInfo.count[0];
+    gPools.free[1] = gPoolInfo.count[1];
+    gPools.free[2] = gPoolInfo.count[2];
     gTasks[0].vals = gPool0Ptrs[0];
-    gPools[0] = gPoolInfo.count[0] - 1;
+    gPools.free[0] = gPoolInfo.count[0] - 1;
     for (i = 1; i < 0x80; i++) {
         gTasks[i].next = &gTasks[i + 1];
         ((s32 *)&gMainTask)[i] = 3;

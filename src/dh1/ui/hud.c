@@ -10,6 +10,7 @@
 #include "dh1/gfx/draw.h"
 #include "dh1/gfx/gte.h"
 #include "dh1/gfx/model.h"
+#include "dh1/gfx/tex_info.h"
 #include "dh1/main.h"
 #include "dh1/object/level_object.h"
 #include "dh1/object/scenery.h"
@@ -45,7 +46,6 @@ s16 gHealthQuarters[13][4] = {
     {0, 0, 0, 0},
 };
 
-extern PackedTex *gTexInfo;
 
 void scoreTask(void) {
     s32 step;

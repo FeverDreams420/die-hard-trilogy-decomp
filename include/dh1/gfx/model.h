@@ -46,5 +46,6 @@ s16 drawHeldWeapon(s16 a, s16 b);
 s16 advanceAnim(Anim *anim);
 void changeAnim(Anim *anim, s16 id, s16 time, s16 speed, s16 blend);
 MATRIX *rotMatrixYZX(SVECTOR *r, MATRIX *m);
+s16 drawCharacter(SVECTOR *pos, SVECTOR *rot, s16 fade, u16 shadow, Anim *anim);
 
 #endif /* DH1_GFX_MODEL_H */

@@ -14,6 +14,7 @@
 #include "dh1/engine/task.h"
 #include "dh1/gfx/draw.h"
 #include "dh1/gfx/model.h"
+#include "dh1/gfx/tex_base.h"
 #include "dh1/level/collision.h"
 #include "dh1/level/floor_intro.h"
 #include "dh1/level/level_load.h"
@@ -31,9 +32,6 @@ void breakGlass(LevelObject *obj);
 void glassShardsTask(void);
 void doorSwingTask(void);
 
-/* This file reads the texture base as a struct field; the other files declare
- * it as a plain pointer. Each form is needed to match (docs/tu-map.md). */
-extern TexBase gTexInfo;
 
 PairOffsets gExplosiveModels = {{13, 14, 15, 60}};
 

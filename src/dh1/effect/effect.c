@@ -17,6 +17,7 @@
 #include "dh1/gfx/draw.h"
 #include "dh1/gfx/gte.h"
 #include "dh1/gfx/model.h"
+#include "dh1/gfx/tex_info.h"
 #include "dh1/level/floor_intro.h"
 #include "dh1/level/level_load.h"
 #include "dh1/main.h"
@@ -51,7 +52,6 @@ u8 gShardQuads[4][4] = {
     {4, 5, 8, 7},
 };
 
-extern PackedTex *gTexInfo;
 int abs(int);
 
 int stretchY(int a, int b, int c) {

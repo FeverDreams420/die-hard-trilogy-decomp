@@ -11,6 +11,7 @@
 #include "dh1/gfx/draw.h"
 #include "dh1/gfx/gte.h"
 #include "dh1/gfx/model.h"
+#include "dh1/gfx/tex_info.h"
 #include "dh1/level/floor_intro.h"
 #include "dh1/main.h"
 #include "dh1/object/scenery.h"
@@ -22,7 +23,6 @@
 
 extern u16 gButtonMaps[][16];
 void bloodSprayTask();
-extern PackedTex *gTexInfo;
 
 /* Four quads on the floor that spread out from a body, then shrink away. */
 typedef struct {

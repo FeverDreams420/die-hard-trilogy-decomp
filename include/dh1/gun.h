@@ -5,8 +5,10 @@
 
 #include "common.h"
 
-void InitPAD(u8 *bufA, s32 lenA, u8 *bufB, s32 lenB);
-long StartPAD(void);
+extern s32 NEWGUN_OBJ_338[6]; /* [0]: dot count latched by NEWGUN_OBJ_2FC */
+
+s32 InitPAD(u8 *buf0, s32 len0, u8 *buf1, s32 len1);
+s32 StartPAD(void);
 void StopPAD(void);
 
 #endif /* DH1_GUN_H */

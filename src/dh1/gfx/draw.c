@@ -11,15 +11,13 @@
 #include "dh1/gfx/draw.h"
 #include "dh1/gfx/gte.h"
 #include "dh1/gfx/model.h"
+#include "dh1/gfx/tex_base.h"
 #include "dh1/level/floor_intro.h"
 #include "dh1/main.h"
 #include "dh1/object/level_object.h"
 #include "dh1/object/scenery.h"
 #include "dh1/ui/high_score.h"
 
-/* This file reads the texture base as a struct field; the other files declare
- * it as a plain pointer. Each form is needed to match (docs/tu-map.md). */
-extern TexBase gTexInfo;
 
 typedef struct {
     u32 tag;

@@ -12,6 +12,7 @@
 #include "dh1/gfx/draw.h"
 #include "dh1/gfx/gte.h"
 #include "dh1/gfx/model.h"
+#include "dh1/gfx/tex_info.h"
 #include "dh1/level/collision.h"
 #include "dh1/level/floor_intro.h"
 #include "dh1/level/level_load.h"
@@ -218,7 +219,6 @@ void drawMapTask(void) {
     }
 }
 
-extern PackedTex *gTexInfo;
 
 void drawFaceByMode(Face *f) {
     PackedFT3Tp *ft;

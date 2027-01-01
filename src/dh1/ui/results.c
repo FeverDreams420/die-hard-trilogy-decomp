@@ -13,6 +13,7 @@
 #include "dh1/gfx/draw.h"
 #include "dh1/gfx/gte.h"
 #include "dh1/gfx/model.h"
+#include "dh1/gfx/tex_info.h"
 #include "dh1/level/level_flow.h"
 #include "dh1/level/level_load.h"
 #include "dh1/main.h"
@@ -26,13 +27,6 @@
 #include "dh1/ui/text.h"
 
 extern char gMultiplierText[];
-extern PackedTex *gTexInfo;
-
-#ifdef NON_MATCHING
-s16 drawCharacter(void *obj, void *model, s16 fade, s32 shadow, Anim *animp);
-#endif
-
-extern s16 drawCharacter(void *obj, void *model, s16 fade, s32 shadow, Anim *anim);
 
 void resultsRowTask(void) {
     ResultsRow *obj = (ResultsRow *)gCurTask->vals;
@@ -135,7 +129,6 @@ void initResultsMan(ResultsRow *obj, s16 idx, s16 look) {
     obj->kind[idx] = look;
 }
 
-extern void initResultsMan();
 
 s32 createResultsRow(s16 a, s16 b) {
     struct Task *task;

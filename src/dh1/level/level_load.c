@@ -15,6 +15,7 @@
 #include "dh1/engine/sound.h"
 #include "dh1/engine/task.h"
 #include "dh1/gfx/model.h"
+#include "dh1/gfx/tex_info.h"
 #include "dh1/level/collision.h"
 #include "dh1/level/level_load.h"
 #include "dh1/level/path.h"
@@ -42,7 +43,6 @@ extern volatile s16 gCdRetries;
 void loadLevelStepTask();
 void startTextureLoad(void *file);
 
-extern PackedTex *gTexInfo;
 
 void resetCdDrive(void) {
     u8 result[8];

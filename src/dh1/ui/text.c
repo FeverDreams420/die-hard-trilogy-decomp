@@ -8,6 +8,7 @@
 #include "dh1/gfx/draw.h"
 #include "dh1/gfx/gte.h"
 #include "dh1/gfx/model.h"
+#include "dh1/gfx/tex_info.h"
 #include "dh1/level/level_load.h"
 #include "dh1/main.h"
 #include "dh1/object/scenery.h"
@@ -23,7 +24,6 @@ s32 gFont[3856] = {
 #include "dh1/assets/gFont.inc"
 };
 
-extern PackedTex *gTexInfo;
 
 void initFont(void) {
     s16 i;

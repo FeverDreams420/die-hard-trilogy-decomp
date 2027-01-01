@@ -147,12 +147,6 @@ void (*gKindTasks[20])() = {
 };
 
 
-#ifdef NON_MATCHING
-s16 drawCharacter(void *obj, void *model, s16 fade, s32 shadow, Anim *animp);
-#endif
-
-extern s16 drawCharacter(void *obj, void *model, s16 fade, s32 shadow, Anim *anim);
-
 void createBodyList(void) {
     struct Task *task;
     BodyList *data;
