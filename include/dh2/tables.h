@@ -20,5 +20,12 @@ extern s16 gSelectPressed;
 extern u8 gColorRedDim[];
 extern u8 gFallAnims[];
 extern s16 gCurAnimId;
+extern s16 gEditSpawn;
+extern s16 gEditWaitSpawns;
+extern s16 gEditMode;
+extern s16 gEditHolding;
+extern s16 gEditMenuOpen;
+extern s16 gUnusedEditReset;
+extern s32 gDebugFont;
 
 #endif /* DH2_TABLES_H */

@@ -22,22 +22,15 @@
 #include "dh2/gfx/transform.h"
 #include "dh2/ui/results.h"
 #include "dh2/ui/text.h"
+#include "dh2/tables.h"
+#include "dh2/strings.h"
 
 typedef struct {
     Color4 c[6];
 } PathColor;
 
-extern s16 gEditSpawn;
-extern s16 gEditWaitSpawns;
-extern s16 gEditStep;
-extern s16 gEditPath;
-extern s16 gEditMenuRow;
-extern u16 gEditLevel;
-extern SVECTOR *gEditPathPoints;
-
 void drawPath(s16 colour, s16 idx);
 void saveCardFile();
-extern void *memcpy(void *dst, const void *src, u32 n);
 void drawMapTask(void);
 
 static s16 gEditTimer;
@@ -131,9 +124,6 @@ void explodeModelTask(void) {
         removeCurrentTask();
     }
 }
-
-extern void explodeModelTask(void);
-extern TaskData *createTask(void (*fn)(), s16 flags, s16 size);
 
 void explodeModel(SVECTOR *pos, SVECTOR *rot, s16 model, s16 vx, s16 vy, s16 vz) {
     VECTOR out;
@@ -313,9 +303,6 @@ void drawPointNumberColor(SVECTOR *obj, s16 value, u8 *col) {
     drawNumber(pos[0], pos[1], v, 1500, 500, col, col);
 }
 
-extern u16 gMapOriginX;
-extern u16 gMapOriginZ;
-
 CollisionFace *findFloorFace(SVECTOR *p) {
     CollisionFace *best = NULL;
     s32 min = 0x8000;
@@ -347,9 +334,6 @@ CollisionFace *findFloorFace(SVECTOR *p) {
     return best;
 }
 
-extern u8 *gLevelFileBuf;
-extern s32 gSavedFileSize;
-extern u8 *gRoutes;
 s32 loadCardFile(char *name, u8 *dst, s16 slot);
 void closeVblankEvent(void);
 void openVblankEvent(void);
@@ -443,7 +427,6 @@ typedef struct {
 s32 loadCardFile(char *name, u8 *dst, s16 slot);
 void closeVblankEvent(void);
 void openVblankEvent(void);
-extern s32 gSavedFileSize;
 
 void loadLevelFile(char *name) {
     u8 *buf = gLevelFileBuf;
@@ -467,13 +450,6 @@ void loadLevelFile(char *name) {
     ClearOTagR(gFrameBuffers[1].ot, 0x400);
     openVblankEvent();
 }
-
-typedef struct {
-    u8 ft4[0x960][0x28];
-    u8 pad17700[0x1024];
-} PcFileEntry;
-
-extern PcFileEntry gFileScratch[];
 
 void saveGroupFile(char *name, s16 from, s32 to) {
     PcFileEntry *dst = &gFileScratch[(gFrameIndex + 1) % 2];
@@ -536,8 +512,6 @@ typedef struct {
     s16 unk24;
     s16 freeCam;
 } EditCursor;
-
-extern s16 gEditMode;
 
 void loadEditCursor(void) {
     EditCursor *src = (EditCursor *)gCurTask->vals;
@@ -662,8 +636,6 @@ void pickNearestItem(void) {
         }
     }
 }
-
-extern s32 gEditTime;
 
 void updateEditTime(void) {
     s32 step;
@@ -1001,8 +973,6 @@ void getFaceCenter32(FaceCenter *f, VECTOR *out) {
     }
 }
 
-extern s16 gDebugValue2[];
-
 void stepDebugValue(s32 i) {
     if (gPadMasks.right & *(volatile s32 *)&gMenuPressed) {
         if (++gDebugValue2[i] == 0x100) {
@@ -1015,8 +985,6 @@ void stepDebugValue(s32 i) {
         }
     }
 }
-
-extern s16 gDebugValue;
 
 void stepDebugValue2(void) {
     if (gPadMasks.right & *(volatile s32 *)&gMenuPressed) {
@@ -1055,10 +1023,6 @@ void drawEditMenuArrow(void) {
         drawMenuArrow(0x12, gEditMenuRow * 8 + 0x18, 0xFF, 0, 0);
     }
 }
-
-extern int FntPrint();
-
-extern char gLevelNames[][16];
 
 void drawEditMenu(void) {
     RouteEditor *d = (RouteEditor *)gTaskPtrs[4]->vals;
@@ -1117,10 +1081,6 @@ void updateEditMenu(void) {
         }
     }
 }
-
-extern s16 gEditHolding;
-extern s16 gEditMenuOpen;
-extern s16 gUnusedEditReset;
 
 void updateEditMenu(void);
 
@@ -1243,8 +1203,6 @@ typedef struct {
     u32 uv1c;
     u8 pad28[0x14];
 } EditCursorTex;
-
-extern SVECTOR gRelPos;
 
 void drawEditCursor(void) {
     EditCursor *d = (EditCursor *)gCurTask->vals;
@@ -1509,8 +1467,6 @@ void playTask(void) {
     }
 }
 
-extern void loadPcLevel(s32 n);
-
 void updatePcFiles(void) {
     u16 *key;
 
@@ -1591,12 +1547,6 @@ s16 n;
     m->unk128[k] = 0;
 }
 
-extern s32 gDebugFont;
-extern s32 gDebugFont3;
-extern s16 gDrawView;
-extern s16 gEditHolding;
-extern s32 gScore;
-extern s32 gPendingScore;
 void clearSparePaths(void);
 void drawMapTopDown(void);
 void drawEditCursor(void);
@@ -1764,10 +1714,6 @@ void editorTask(void) {
     drawPathSpawns();
 }
 
-extern CameraKind gCameraKinds[];
-
-extern void FntFlush();
-
 void editPathKind(void) {
     FntPrint(gDebugFont2, "PATH %d\n\n", gEditPath);
     FntPrint(gDebugFont2, "TYPE:\n%s\n", gCameraKinds[((CameraPath *)gEditPathPoints)->kind].name);
@@ -1786,9 +1732,6 @@ typedef struct {
     u8 pad0[0xE];
     s16 page;
 } OpMenu;
-
-extern OpPage gOpPages[];
-extern s16 gOpMenuLength;
 
 void printOpMenu(void) {
     OpMenu *v;
@@ -1832,25 +1775,6 @@ typedef struct {
     s16 arg[0x20];
     s16 name[0x20];
 } CamScript;
-
-extern s32 gBonusScores[];
-extern VehicleKind gVehicleKinds[];
-extern char gAttackNames[][16];
-extern char gRouteOpNames[][16];
-extern char gModelNames[][16];
-extern char gGunNames[][12];
-extern char gBulletNames[][16];
-extern char gCheatNames[][16];
-extern MoveKind gMoveKinds[];
-extern AnimKind gAnimKinds[];
-extern SpinKind gSpinKinds[];
-extern char gEffectNames[][16];
-extern PathSpeed gPathSpeeds[];
-extern PickupKind gPickupKinds[];
-extern Look gLooks[];
-extern char *gBonusNames[];
-extern s16 gRouteOpCount;
-extern s16 gUnusedRouteRows;
 
 void printRoute(void) {
     RouteCursor *d = (RouteCursor *)gTaskPtrs[4]->vals;
@@ -2161,8 +2085,6 @@ s16 gCopiedRoute = -1;
 
 s16 gUnusedCopyFlag = 0;
 
-extern s32 gDebugFont;
-
 void printCardFiles(void) {
     s16 i;
 
@@ -2367,17 +2289,6 @@ void updateGroupMenu(void) {
     }
 }
 
-typedef struct {
-    u16 r[32];
-    u16 g[32];
-    u16 b[32];
-} RouteCopy;
-
-extern RouteCopy gClipRoute;
-extern RouteCopy gUndoRoute;
-extern u8 gColorGreen[];
-extern s16 gUnusedCopyFlag;
-
 s32 copyPasteRoute(void) {
     RouteEditor *d = (RouteEditor *)gTaskPtrs[4]->vals;
     RouteCopy *pal = (RouteCopy *)(gRoutes + d->route * 192);
@@ -2426,11 +2337,6 @@ s32 copyPasteRoute(void) {
     return 0;
 }
 
-extern OpPage gOpPages[];
-extern u8 gNameChars[];
-extern s16 gRouteShootTimes[];
-extern s16 gCardListPending;
-extern s16 gRouteOpCount;
 void editPathKind(void);
 void updateCardMenu(void);
 
@@ -3240,31 +3146,6 @@ SpinKind gSpinKinds[] = {
     {"ALL FAST", 164, 170, 130},
     {"STILL", 0, 0, 0},
 };
-
-extern char gTextAk47[];
-extern char gTextBeretta[];
-extern char gTextCool[];
-extern char gTextGoodCopBonus[];
-extern char gTextGoodShooting[];
-extern char gTextGratuitousViolence[];
-extern char gTextHeadHoncho[];
-extern char gTextLookOut[];
-extern char gTextM16[];
-extern char gTextMajorDisaster[];
-extern char gTextMercyShot[];
-extern char gTextMerryChristmas[];
-extern char gTextMp5[];
-extern char gTextNoOneEscapes[];
-extern char gTextReload[];
-extern char gTextSecretRoute[];
-extern char gTextShortCut[];
-extern char gTextShotgun[];
-extern char gTextStreyr[];
-extern char gTextThatsGottaHurt[];
-extern char gTextTooClose[];
-extern char gTextUhOh[];
-extern char gTextWhoops[];
-extern char gTextYippieKiYay[];
 
 char *gBonusNames[] = {
     gTextGoodCopBonus, gTextAk47, gTextMp5, gTextShotgun, gTextM16, gTextStreyr, gTextBeretta,

@@ -16,5 +16,7 @@ s32 GetSp(void);
 void SetSp(s32 sp);
 void SetDrawOffset(void *p, u16 *ofs);
 void FntFlush(s32 id);
+void *memcpy(void *dst, const void *src, u32 n);
+int FntPrint();
 
 #endif /* DH2_PSYQ_H */
