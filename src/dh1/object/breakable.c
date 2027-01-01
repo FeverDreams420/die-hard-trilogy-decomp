@@ -28,8 +28,6 @@
 #include "dh1/ui/text.h"
 #include "dh1/ui/title.h"
 
-extern ModelRef gModel16;
-extern u8 *gModel58;
 void fallingPanelTask(void);
 void fallingFaceTask();
 
@@ -54,7 +52,6 @@ DVECTOR gBrokenPanelVerts[8][4] = {
     {{-14, 4}, {-5, 4}, {-16, 0}, {0, 1}},
     {{0, 3}, {16, 4}, {0, 2}, {14, 0}},
 };
-
 
 /* A panel that tips over and breaks into eight quads on the floor. */
 typedef struct {
@@ -275,8 +272,6 @@ void breakWallPanel(LevelObject *obj, SVECTOR *push) {
     d->boxSize[2] = obj->box.d;
 }
 
-extern DVECTOR gBrokenPanelUvs[8][4];
-extern DVECTOR gBrokenPanelVerts[8][4];
 int abs(int);
 
 void fallingPanelTask(void) {
