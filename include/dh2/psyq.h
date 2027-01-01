@@ -7,6 +7,7 @@
 #include "psyq/libgte.h"
 #include "psyq/libgpu.h"
 #include "dh2/gun.h"
+#include "dh2/engine/exe_load.h"
 
 struct DIRENTRY {
     char name[20];
@@ -48,5 +49,6 @@ void DpqColor(CVECTOR *v0, long p, CVECTOR *v1);
 void ReadSZfifo3(s32 *sz0, s32 *sz1, s32 *sz2);
 void ReadSZfifo4(s32 *sz0, s32 *sz1, s32 *sz2, s32 *sz3);
 void SetPolyGT4(void *p);
+long Exec(EXEC *exec, long argc, char **argv);
 
 #endif /* DH2_PSYQ_H */
