@@ -13,20 +13,14 @@
 #include "dh3/ui/menu.h"
 #include "dh3/ui/results.h"
 #include "dh3/ui/text.h"
+#include "dh3/movie.h"
+#include "dh3/tables.h"
+#include "dh3/strings.h"
 
 s16 randRange(s32);
-extern char *getText(char *);
-extern s16 drawText(s32 x, s32 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
 void removeTasksByFlags(s16 mask);
 void blankDisplay(s32 mask);
 void startLevel(void);
-extern s16 gLives;
-extern s16 gStage;
-extern s32 gScore;
-
-extern s32 *gMovieImage;
-extern s32 gMovieImageSum;
-extern s32 gScreenSum;
 
 s32 isMovieImageIntact(void) {
     RECT rect = {640, 0, 320, 256};
@@ -99,7 +93,6 @@ void startWinMovie(void) {
     playMovie(7, gLevelMem);
 }
 
-extern s16 gLoadingScreen;
 void resultsInitTask(void);
 void gameTask(void);
 void resultsFrameTask(void);
@@ -198,8 +191,6 @@ void loseMovieTask(void) {
     }
 }
 
-extern char gTextGameCompleted[];
-
 void winMovieTask(void) {
     setScreenWidth(320);
     tickDispDelay();
@@ -235,11 +226,6 @@ typedef struct {
     s16 spin;
 } HangingDice;
 
-extern s16 gDiceTarget;
-extern s16 gDiceKicks;
-extern s16 gSinTable[];
-extern s32 gModels[];
-extern u8 gPlayerModel[];
 void drawModelOnScreen();
 s16 randRange(s32 n);
 
