@@ -26,7 +26,6 @@
 #include "dh1/ui/radar.h"
 #include "dh1/ui/title.h"
 
-extern struct Task *gRadarTask;
 void aimMarkerTask(void);
 void aimMarkerCloseTask(void);
 

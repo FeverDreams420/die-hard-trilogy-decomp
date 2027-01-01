@@ -12,6 +12,7 @@ extern s16 gScreenCenterY;
 extern s16 gRadarOn;
 extern SVECTOR gRelPos;
 extern MATRIX gViewMatrix;
+extern struct Task *gRadarTask;
 
 void createRadar(void);
 void addRadarDot(SVECTOR *pos, s16 color);
