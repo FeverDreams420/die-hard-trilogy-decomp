@@ -707,4 +707,40 @@ typedef struct {
     s16 pad14[4];
 } WalkerAnim;
 
+typedef struct {
+    s32 x0;
+    s32 z0;
+    s32 x1;
+    s32 z1;
+} MapZone;
+
+typedef struct {
+    u32 ot[0x400];
+    u32 ot2[7];
+    u8 *prim;
+    u8 data[0x13884];
+} FrameBuf;
+
+typedef struct {
+    MapFaceUv *faces;
+    u8 hasSpawner;
+    u8 backCount;
+    u8 quadCount;
+    u8 otherCount;
+    s32 pad8;
+} MapCellView;
+
+typedef struct {
+    MapCellView *cells;
+    u8 pad4[2];
+    u8 id;
+    u8 used;
+} MapBlockCells;
+
+typedef struct {
+    s16 ang;
+    s16 dx;
+    s16 dz;
+} RingCell;
+
 #endif /* DH3_GAME_TYPES_H */

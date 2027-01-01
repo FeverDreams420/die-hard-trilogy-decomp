@@ -158,10 +158,12 @@ extern VECTOR gTempVec2;
 extern struct Task *gTaskPtrs[];
 extern struct Task *gTaskPtrs1[]; /* tasks other code looks up, by slot */
 
-extern struct {
+typedef struct {
     u8 pad[0x1C];
     MovieStart *unk1C;
-} *gTargetTask;
+} TargetTask;
+
+extern TargetTask *gTargetTask;
 
 extern struct Task *gPlayerCarTask;
 extern MATRIX gScreenModelMatrix;
@@ -175,7 +177,7 @@ extern void *gCarModels[];
 extern s16 gBombTimes[];
 
 extern int CdControlB(unsigned char com, unsigned char *param, unsigned char *result);
-extern long StartPAD(void);
+extern s32 StartPAD(void);
 void loadWallLinesTask(void);
 void openVblankEvent(void);
 void closeVblankEvent(void);
@@ -204,5 +206,14 @@ extern void ExitCriticalSection(void);
 extern MATRIX *TransMatrix(MATRIX *m, VECTOR *v);
 extern void SetGeomScreen(s32 a);
 extern void SetGeomOffset(s32 a, s32 b);
+
+/* A file on the disc: position (minute, second, frame) and size. */
+typedef struct {
+    u8 loc[4];
+    s32 size;
+    u8 pad8[0x10];
+} CdFile;
+
+extern CdFile *gCdFiles;
 
 #endif /* DH3_GAME_H */

@@ -21,6 +21,7 @@
 #include "dh3/level/level_setup.h"
 #include "dh3/ui/results.h"
 #include "dh3/ui/text.h"
+#include "dh3/engine/pad_types.h"
 
 s16 randRange(s32);
 void removeTasksByFlags(s16 mask);
@@ -36,7 +37,6 @@ typedef struct {
     u8 pad3E[0x26];
 } CarStatsGrip;
 
-extern s16 gPadTypes;
 extern s16 gBrakePedal;
 void createTallFlameTrail(struct Task *parent, s32 arg1);
 
@@ -54,7 +54,7 @@ Car *p;
     s16 step;
     s32 top;
 
-    mode = p == (Car *)gPlayerCar && gGameMode != 5 ? (s32)*(u16 *)&gPadTypes : 1;
+    mode = p == (Car *)gPlayerCar && gGameMode != 5 ? (s32)*(u16 *)gPadTypes : 1;
     slow = lerp12(c->brake, c->brake >> 1, 0);
     accel = lerp12(c->accel, c->accel >> 1, 0);
     if (((u16)p->padHeld & gPadMasks.down) && p->speed > 0) {
@@ -143,9 +143,8 @@ typedef struct {
     u8 pad4A[0x1A];
 } CarStatsSteer;
 
-extern s16 gAimPos;
+extern DVECTOR gAimPos[];
 
-extern s16 gPadTypes;
 
 void steerCar(p)
 Car *p;
@@ -159,7 +158,7 @@ Car *p;
     s16 k;
 
     c = (CarStatsSteer *)&gCarStats[p->type];
-    mode = (p == (Car *)gPlayerCar && gGameMode != 5) ? (s32)*(u16 *)&gPadTypes : 1;
+    mode = (p == (Car *)gPlayerCar && gGameMode != 5) ? (s32)*(u16 *)gPadTypes : 1;
     if ((u16)p->padHeld & gPadMasks.cross) {
         a = c->steerStep;
     } else {
@@ -168,7 +167,7 @@ Car *p;
     turn = lerp12(c->steerMax, c->steerMax >> 1, p->steerLoss);
     back = lerp12(0, p->steerPull, p->steerLoss);
     if (mode == 3) {
-        x = (gAimPos << 20) >> 16;
+        x = (gAimPos[0].vx << 20) >> 16;
         if (gOptions->pedalCentre < x) {
             if (gOptions->pedalCentre == gOptions->pedalMax) {
                 gOptions->pedalMax = 0xC00;
@@ -246,7 +245,6 @@ typedef struct {
 
 extern s16 gPedals[];
 
-extern s16 gPadTypes;
 
 void accelerateCar(p)
 Car *p;
@@ -257,7 +255,7 @@ Car *p;
     s16 mode;
     s32 top;
 
-    mode = (p == (Car *)gPlayerCar && gGameMode != 5) ? (s32)*(u16 *)&gPadTypes : 1;
+    mode = (p == (Car *)gPlayerCar && gGameMode != 5) ? (s32)*(u16 *)gPadTypes : 1;
     if (mode == 3) {
         gPedals[0] -= 0x40;
         gPedals[2] -= 0x40;
@@ -1130,13 +1128,7 @@ s16 k;
     return 0;
 }
 
-typedef struct {
-    s16 angle;
-    u16 dx;
-    u16 dz;
-} ViewCell;
-
-extern ViewCell gViewCells[];
+extern RingCell gViewCells[];
 extern s16 gViewRowStart[][32];
 
 void spawnTrafficRow(forward, a, b)
@@ -1159,20 +1151,20 @@ s16 b;
     }
     if (forward) {
         k = gViewRowStart[ring][lo / 128];
-        while (gViewCells[k].angle < lo) {
+        while (gViewCells[k].ang < lo) {
             k++;
         }
-        while (hi >= gViewCells[k].angle) {
+        while (hi >= gViewCells[k].ang) {
             x = cellX + gViewCells[k].dx;
             z = cellZ + gViewCells[k++].dz;
             spawnTrafficAt(x, z, a, b, 0);
         }
     } else {
         k = gViewRowStart[ring][lo / 128];
-        while (gViewCells[k].angle < hi) {
+        while (gViewCells[k].ang < hi) {
             k++;
         }
-        while (lo < gViewCells[k].angle) {
+        while (lo < gViewCells[k].ang) {
             x = cellX + gViewCells[k].dx;
             z = cellZ + gViewCells[k--].dz;
             spawnTrafficAt(x, z, a, b, 0);

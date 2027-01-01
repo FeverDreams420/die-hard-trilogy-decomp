@@ -11,14 +11,12 @@
 extern s16 gSinTable[];
 
 s32 getFileSize(s32 arg);
-extern int lerp12(s32 a, s32 b, s32 t);
 extern s32 lerp12(s32 a, s32 b, s32 t);
 u32 getPackEntrySize(void *data, s16 i);
 s32 getPackEntryUnused0(void *data, s16 i);
 void loadFileTask(void);
 void startFileLoad();
 struct Task *createPlainTask(void (*fn)(), s16 size);
-extern struct TaskData *createTask(void (*fn)(), s16 flags, s16 size);
 extern TaskData *createTask(void (*fn)(), s16 flags, s16 size);
 struct Task *createTaskAfter(struct Task *parent, void (*fn)(), s16 size);
 extern void removeCurrentTask(void);

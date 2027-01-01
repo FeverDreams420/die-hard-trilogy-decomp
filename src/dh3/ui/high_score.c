@@ -15,6 +15,7 @@
 #include "dh3/ui/high_score.h"
 #include "dh3/ui/results.h"
 #include "dh3/ui/text.h"
+#include "dh3/engine/pad_type.h"
 
 s16 randRange(s32);
 extern char *getText(char *);
@@ -596,8 +597,7 @@ typedef struct {
 
 extern char gTextYippieKiYay[];
 extern char gTextChooseYourVillains[];
-extern s16 gPadTypes;
-extern s16 gAimPos;
+extern DVECTOR gAimPos[];
 void updatePedals(void);
 void highScoreInitTask(void);
 void createFallingLetter();
@@ -679,7 +679,7 @@ void nameEntryTask(void) {
     rot.vz = 0;
     gFrameStep = 2;
     if (gPadTypes == 3) {
-        stick = &gAimPos;
+        stick = &gAimPos[0].vx;
         if (*stick < 0x60) {
             *(volatile u32 *)gPadHeld |= gPadMasks.left;
         }

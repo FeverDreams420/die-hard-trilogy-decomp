@@ -11,6 +11,7 @@
 #include "dh3/ui/menu.h"
 #include "dh3/ui/results.h"
 #include "dh3/ui/text.h"
+#include "dh3/engine/pad_types.h"
 
 extern char *getText(char *);
 extern s16 drawText(s32 x, s32 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
@@ -284,13 +285,12 @@ void changePlayer(void) {
     gSaveData->currentPlayer &= 7;
 }
 
-extern s16 gPedals;
+extern s16 gPedals[];
 extern s16 gBrakePedal;
-extern s16 gPadTypes[];
 
 void updatePedals(void) {
     if (gPadTypes[0] == 3) {
-        if (gPedals > 0x80) {
+        if (gPedals[0] > 0x80) {
             if (gAccelHeld != 0) {
                 gPadPressed[0] |= gPadMasks.cross;
                 *(volatile s32 *)gPadPressedMapped |= gPadMasks.cross;
@@ -553,13 +553,13 @@ void drawSlider(s16 t, s32 y) {
     gNextPrim = p;
 }
 
-extern s16 gAimPos;
+extern DVECTOR gAimPos[];
 
 void updatePedalRange(void) {
     s16 v;
 
     updatePedals();
-    v = gAimPos * 16;
+    v = gAimPos[0].vx * 16;
     if (gPadMasks.cross & gPadPressed[0]) {
         gOptions->pedalCentre = v;
         gOptions->pedalMin = v;
@@ -860,13 +860,6 @@ typedef struct {
     u8 c[4];
 } Color4;
 
-typedef struct {
-    u32 ot[0x400];
-    u32 ot2[7];
-    u8 *prim;
-    u8 data[0x13884];
-} FrameBuf;
-
 extern FrameBuf gFrameBuffers[2];
 extern s16 gVblankPaused;
 extern s16 gCardOverwrite;
@@ -1105,14 +1098,14 @@ void openLevelSelect(void) {
 extern s16 gArrowX;
 extern s16 gArrowY;
 extern s16 gArrowSize;
-extern s16 gScoreScale;
+extern s16 gScoreScale[];
 extern s16 gUnusedHudScale;
 
 void resetHudScale(void) {
     gArrowX = 0x30;
     gArrowY = 0x32;
     gArrowSize = 0x190;
-    gScoreScale = 0x580;
+    gScoreScale[0] = 0x580;
     gUnusedHudScale = 0x400;
 }
 

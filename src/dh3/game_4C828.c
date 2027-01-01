@@ -591,13 +591,6 @@ void clearBombPoints(void) {
 }
 
 typedef struct {
-    s32 x0;
-    s32 z0;
-    s32 x1;
-    s32 z1;
-} MapZone;
-
-typedef struct {
     s32 x;
     s32 z;
 } SpawnerPoint;

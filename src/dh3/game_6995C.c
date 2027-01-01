@@ -83,7 +83,7 @@ void heliIntroTask(void) {
     }
 }
 
-extern s16 gShadowTex;
+extern u16 gShadowTex;
 extern s16 gUnusedHeliPhase;
 
 void heliLeaveTask(void) {

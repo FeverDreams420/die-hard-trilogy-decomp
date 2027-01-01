@@ -1,4 +1,5 @@
 #include "common.h"
+#include "dh3/gun.h"
 
 /*
  * Light-gun and pad library: the C for the port. In the original it is not
@@ -494,8 +495,6 @@ extern s32 gGunMaxSamples;       /* samples wanted, passed to _InitGun */
 extern s32 gGunSampleCount;       /* samples taken */
 extern s16 gGunDotSamples[];     /* dot count of each sample */
 extern s16 gGunLineSamples[];     /* line count of each sample */
-extern s32 NEWGUN_OBJ_338[]; /* [0]: dot count latched by NEWGUN_OBJ_2FC */
-
 void NEWGUN_OBJ_1CC(void) {
     s32 n;
     s16 line;
@@ -534,8 +533,6 @@ void NEWGUN_OBJ_2EC(void) {
 }
 
 // The original saves and restores v0 and then runs on into the saved exception vector.
-extern s32 NEWGUN_OBJ_338[];
-
 void NEWGUN_OBJ_2FC(void) {
     NEWGUN_OBJ_338[0] = *(volatile s16 *)0x1F801100; /* timer 0 count */
 }

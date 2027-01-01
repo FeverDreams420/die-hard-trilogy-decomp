@@ -4556,7 +4556,7 @@ extern void *gRadarMesh;
 extern void *gArrowMesh;
 extern u16 gPlayerCameraYaw;
 extern u8 gColorBrick[];
-extern VECTOR gExitPos;
+extern VECTOR gExitPos[];
 extern s16 gSinTable[];
 
 #define PAD (*(volatile s32 *)&gPad2Mapped)
@@ -4667,11 +4667,11 @@ void drawRadar(void) {
         }
     } else {
         gTextOt = 2;
-        gArrowAngle = rot.vz = gPlayerCameraYaw + angleXZ32(&gPlayerCar->pos, &gExitPos);
+        gArrowAngle = rot.vz = gPlayerCameraYaw + angleXZ32(&gPlayerCar->pos, gExitPos);
         if (gFrameCount & 8) {
             drawFlatMeshGradient(gArrowMesh, gArrowX, gArrowY, &rot, gArrowSize + 100, gColorGreen, gColorWhite);
         }
-        if (distanceXZ32(&gPlayerCar->pos, &gExitPos) < 0x400 && gStage == gSkyStage) {
+        if (distanceXZ32(&gPlayerCar->pos, gExitPos) < 0x400 && gStage == gSkyStage) {
             next = gStage + 1;
             id = gStageInfo[next].level;
             gStage = next;

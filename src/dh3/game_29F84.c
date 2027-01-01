@@ -20,6 +20,7 @@
 #include "dh3/level/level_setup.h"
 #include "dh3/ui/results.h"
 #include "dh3/ui/text.h"
+#include "dh3/engine/pad_types.h"
 
 void collideCarWallLines(Car *p);
 extern s32 gFrameCount;
@@ -361,15 +362,8 @@ void updateSiren(Car *p, s16 on) {
     gModelLight2 = 0;
 }
 
-typedef struct {
-    s32 x0;
-    s32 z0;
-    s32 x1;
-    s32 z1;
-} MapZone;
-
-extern u16 gMapZone1Count;
-extern u16 gMapZone2Count;
+extern s16 gMapZone1Count;
+extern s16 gMapZone2Count;
 extern MapZone gMapZones1[];
 extern MapZone gMapZones2[];
 
@@ -379,7 +373,7 @@ s16 getMapZone(s32 x, s32 z) {
     if (gGameMode == 5) {
         return 0;
     }
-    i = gMapZone1Count;
+    i = (u16)gMapZone1Count;
     while (i--) {
         if (gMapZones1[i].x0 < x && x < gMapZones1[i].x1 && gMapZones1[i].z0 < z && z < gMapZones1[i].z1) {
             if (gDebugView != 0) {
@@ -388,7 +382,7 @@ s16 getMapZone(s32 x, s32 z) {
             return 1;
         }
     }
-    i = gMapZone2Count;
+    i = (u16)gMapZone2Count;
     while (i--) {
         if (gMapZones2[i].x0 < x && x < gMapZones2[i].x1 && gMapZones2[i].z0 < z && z < gMapZones2[i].z1) {
             if (gDebugView != 0) {
@@ -529,8 +523,7 @@ typedef struct {
     u8 pad54[0x10];
 } CarStatsTask;
 
-extern s16 gPadTypes;
-extern s16 gPedals;
+extern s16 gPedals[];
 extern s16 gBrakePedal;
 extern s16 gTextOt;
 extern s16 gScoreScreenOn;
@@ -563,7 +556,7 @@ void carTask(void) {
         if (gGameMode == 5) {
             mode = 1;
         } else {
-            mode = gPadTypes;
+            mode = gPadTypes[0];
         }
     } else {
         mode = 1;
@@ -571,7 +564,7 @@ void carTask(void) {
     if (mode == 3) {
         drawRotatedTile(gDebugMeterPos, 0x27F, 4, 20, (p->steer - p->spin) * 12);
         if (gDebugView != 0) {
-            drawDebugMeter(0xC4, gPedals);
+            drawDebugMeter(0xC4, gPedals[0]);
             drawDebugMeter(0xD3, gBrakePedal);
         }
     }

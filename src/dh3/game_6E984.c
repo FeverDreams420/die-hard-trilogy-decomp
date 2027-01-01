@@ -46,7 +46,7 @@ typedef struct {
     s32 unk8;
 } ShatterCell;
 
-extern MapBlockInfo *gCurMapBlock;
+extern MapBlockCells *gCurMapBlock;
 void createShards(VECTOR *a, VECTOR *b, VECTOR *c, VECTOR *d, s32 col, SVECTOR *e, s32 f);
 
 void shatterCellFace(VECTOR *pos, SVECTOR *ofs) {
@@ -60,9 +60,9 @@ void shatterCellFace(VECTOR *pos, SVECTOR *ofs) {
     s32 z = pos->vz >> 9;
     s16 n;
 
-    gCurMapBlock = &gMapBlocks[(((u32)x >> 3) & 0x3F) + ((z & 0x3F8) << 3)];
-    cell = &((ShatterCell *)gCurMapBlock->block)[(z & 7) * 8 + (x & 7)];
-    if (gCurMapBlock->pad7 == 0) {
+    gCurMapBlock = &((MapBlockCells *)gMapBlocks)[(((u32)x >> 3) & 0x3F) + ((z & 0x3F8) << 3)];
+    cell = &((ShatterCell *)gCurMapBlock->cells)[(z & 7) * 8 + (x & 7)];
+    if (gCurMapBlock->used == 0) {
         return;
     }
     f = cell->faces;

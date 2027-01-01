@@ -26,7 +26,7 @@ void addScore(s32 delta) {
     }
 }
 
-extern u8 gSkyTopColor;
+extern u8 gSkyTopColor[];
 extern u8 gSkyTopColorG;
 extern u8 gSkyTopColorB;
 extern s16 gScoreScale[];
@@ -37,7 +37,7 @@ void scoreTask(void) {
     u8 dark[4];
     s32 step;
 
-    dark[0] = gSkyTopColor >> 1;
+    dark[0] = gSkyTopColor[0] >> 1;
     dark[1] = gSkyTopColorG >> 1;
     dark[2] = gSkyTopColorB >> 1;
     if (gGameMode != 5) {

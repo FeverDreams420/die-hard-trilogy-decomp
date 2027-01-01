@@ -12,12 +12,7 @@
 #include "dh3/game.h"
 #include "dh3/engine/system.h"
 #include "dh3/ui/text.h"
-
-typedef struct {
-    s32 loc;
-    s32 size;
-    u8 unk8[0x10];
-} Entry18;
+#include "dh3/engine/pad_types.h"
 
 s16 randRange(s32);
 extern void StopPAD(void);
@@ -26,9 +21,8 @@ void *getPackEntry(void *data, s16 i);
 extern s32 GetRCnt(s32 spec);
 void createFrameTask(void);
 
-Entry18 *gCdFiles = (Entry18 *)0x80010000;
+CdFile *gCdFiles = (CdFile *)0x80010000;
 
-extern Entry18 *gCdFiles;
 
 s32 getFileSize(s32 i) {
     return gCdFiles[(s16)i].size;
@@ -101,7 +95,7 @@ extern s16 gCdLoadingFile;
 extern volatile s16 gCdSeekWait;
 extern volatile s16 gCdFileIndex;
 extern void *gCdDest;
-extern Entry18 *gCdFile;
+extern CdFile *gCdFile;
 
 void reloadLoader(void);
 
@@ -181,13 +175,15 @@ s16 track;
     CdControl(0x15, (unsigned char *)&gCdFiles[track], 0);
 }
 
-extern struct {
+typedef struct {
     s16 count[3];
     s16 size[3];
     s16 total;
     s16 minCount;
     s32 left;
-} gPoolInfo;
+} PoolInfo;
+
+extern PoolInfo gPoolInfo;
 
 extern u8 gTaskMem[];
 extern u8 *gPool0Ptrs[];
@@ -197,12 +193,14 @@ extern u8 gPool0Used[];
 extern u8 gPool1Used[];
 extern u8 gPool2Used[];
 
-extern struct {
+typedef struct {
     s16 free[3];
     s16 pad6;
     u8 used[3][0x80];
     u8 *ptr[3][0x80];
-} gPools;
+} Pools;
+
+extern Pools gPools;
 
 extern struct Task gTasks[];
 extern struct Task *gFreeTasks;
@@ -1279,7 +1277,7 @@ void endLogoTask(void) {
 
 extern void resetHardware(void);
 extern void waitBootTask(void);
-extern void InitPAD(u8 *bufA, s32 lenA, u8 *bufB, s32 lenB);
+extern s32 InitPAD(u8 *buf0, s32 len0, u8 *buf1, s32 len1);
 
 extern u8 *gPadBuffer0;
 extern u8 *gPadBuffer1;
@@ -1563,7 +1561,6 @@ extern DVECTOR gMouseMove[];
 extern DVECTOR gPadPos[];
 extern GunSum gGunSum;
 extern s16 gButtonMap;
-extern s16 gPadTypes;
 extern s16 gPadReadCount;
 u16 remapButtons(u16 bits, s16 idx);
 
@@ -1572,7 +1569,7 @@ void latchPadEvents(void) {
 
     while (i--) {
         volatile s32 *press = gPadPressedBuf;
-        s16 *mode = &gPadTypes;
+        s16 *mode = gPadTypes;
         DVECTOR *pos = &gAimPos[1];
         GunSum *sum = &gGunSum;
 
@@ -1615,8 +1612,8 @@ void latchPadEvents(void) {
             }
         }
     }
-    if ((&gPadTypes)[0] == 0) {
-        (&gPadTypes)[1] = 0;
+    if (gPadTypes[0] == 0) {
+        gPadTypes[1] = 0;
         gPadMapped[1] = 0;
         ((volatile s32 *)gPadPressedMapped)[1] = 0;
         gPadReleasedMapped[1] = 0;
@@ -1642,7 +1639,6 @@ typedef struct {
     u8 b[4];
 } PadBuffers;
 
-extern s16 gPadTypes;
 extern volatile s32 gPadMapped[];
 extern volatile s32 gPadPrev[];
 extern volatile s32 gPadPressedBuf[];
@@ -1664,7 +1660,7 @@ void readPads(void) {
     GunPacket *gun;
 
     while (i--) {
-        s16 *mode = &gPadTypes;
+        s16 *mode = gPadTypes;
 
         if ((&gPadBuffer0)[i][0] != 0) {
             gPadMapped[i] = 0;

@@ -5,6 +5,7 @@
 
 #include "common.h"
 #include "psyq/libgte.h"
+#include "dh3/game_types.h"
 
 void shadeFlatMesh();
 void drawFlatMeshGradient(FlatPrim *p, s32 x, s32 y, SVECTOR *rot, s32 scale, u8 *a, u8 *b);

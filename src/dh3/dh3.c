@@ -52,7 +52,7 @@ extern s16 gDispOnDelay;
 extern s16 gUnusedNewGame;
 extern s16 gSoundBank;
 extern s16 gLoadingScreen;
-extern s32 gGameNumber;
+extern s16 gGameNumber;
 extern s16 gCdAudioState;
 extern s16 gDispOffsetY;
 extern s16 gButtonMap;
@@ -93,7 +93,7 @@ void initGameTask(void) {
     gLoadingScreen = 0;
     gEndReason = 0;
     gButtonMap = gSaveData->maps[gSaveData->currentPlayer][0x19] + 3;
-    gGameNumber = 3;
+    *(s32 *)&gGameNumber = 3;
     gCdAudioState = 1;
     gDispOffsetY = 0;
     gCurTask->func = startBootLoadTask;
@@ -440,12 +440,6 @@ void setBlockOrigins(void) {
     }
 }
 
-typedef struct {
-    s16 ang;
-    s16 dx;
-    s16 dz;
-} RingCell;
-
 extern RingCell gViewCells[];
 extern s16 gViewRowStart[][32];
 extern u16 gViewRingAngles[];
@@ -563,22 +557,6 @@ void updateMapViewTopDown(void) {
     SetTransMatrix(&gViewMatrix);
     gMapPerspective = 0;
 }
-
-typedef struct {
-    MapFaceUv *faces;
-    u8 hasSpawner;
-    u8 backCount;
-    u8 quadCount;
-    u8 otherCount;
-    s32 pad8;
-} MapCellView;
-
-typedef struct {
-    MapCellView *cells;
-    u8 pad4[2];
-    u8 id;
-    u8 used;
-} MapBlockCells;
 
 extern s16 gUnusedMapView;
 extern MapFaceUv *(*gDrawFuncsFaded[])();
@@ -2192,7 +2170,7 @@ void clearScreenTile(void) {
 
 extern StageBackColor gStageBackColors[];
 extern s16 gLoadingScreen;
-extern s16 gVblanksSinceFlip;
+extern volatile s16 gVblanksSinceFlip;
 
 void initDrawEnvs(void) {
     s16 i;
@@ -2263,13 +2241,6 @@ void setNextGeomOffset(void) {
     gScreenCenterY = b >> 1;
     applyGeomOffset();
 }
-
-typedef struct {
-    u32 ot[0x400];
-    u32 ot2[7];
-    u8 *prim;
-    u8 data[0x13884];
-} FrameBuf;
 
 extern FrameBuf gFrameBuffers[2];
 

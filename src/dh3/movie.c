@@ -7,6 +7,7 @@
 #include "psyq/stdio.h"
 #include "task.h"
 #include "dh3/engine/exe_load.h"
+#include "dh3/game.h"
 
 typedef struct {
     RECT rect[2];
@@ -116,16 +117,6 @@ s16 startMovieStream(void (*outFunc)(), void (*endFunc)(), MovieState *movie) {
     return startMovieCd(movie);
 }
 
-typedef struct {
-    u8 pad[0xF0];
-    s16 bufIndex;
-} MovieStart;
-
-extern struct {
-    u8 pad[0x1C];
-    MovieStart *unk1C;
-} *gTargetTask;
-
 void initMovieRects(MovieState *movie) {
     MovieSource *info = movie->info;
     MovieStart *p = gTargetTask->unk1C;
@@ -174,10 +165,12 @@ typedef struct {
     s32 ended;
 } MovieSlice;
 
-extern struct {
+typedef struct {
     u8 pad[0x1C];
     MovieSlice *unk1C;
-} *gMovieTask;
+} MovieTask;
+
+extern MovieTask *gMovieTask;
 
 extern void LoadImage(RECT *rect, u32 *p);
 
@@ -299,20 +292,13 @@ s32 movieEnded(void) {
 
 #define MOVIE_WAIT 0 /* debug: wait for the decoder after setting ended */
 
-typedef struct {
-    u8 loc[4];
-    s32 size;
-    u8 pad8[0x10];
-} MovieFile;
-
-extern MovieFile *gCdFiles;
 extern u32 *gMovieImage;
 extern u32 *gMovieImageSum;
 extern s16 gUnusedMovie;
 extern s16 gMoviePlaying;
 extern s16 gMovieFramesLeft;
 extern u32 *sumWords(u32 *a, s32 b);
-extern struct Task *createTask(void (*fn)(), s16 flags, s16 size);
+extern TaskData *createTask(void (*fn)(), s16 flags, s16 size);
 extern s32 decodeMovieFrame(MovieState *dec);
 void stopMovie(void);
 void movieTask(void);
