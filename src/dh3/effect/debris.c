@@ -129,8 +129,6 @@ void debrisTask(void) {
     }
 }
 
-extern void debrisTask();
-
 void createDebris(VECTOR *pos) {
     TaskData *task;
     DebrisBurst *d;

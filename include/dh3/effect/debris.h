@@ -7,5 +7,6 @@
 #include "psyq/libgte.h"
 
 void createDebris(VECTOR *pos);
+void debrisTask();
 
 #endif /* DH3_EFFECT_DEBRIS_H */
