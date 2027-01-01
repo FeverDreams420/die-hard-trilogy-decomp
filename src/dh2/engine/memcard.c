@@ -8,15 +8,12 @@
 #include "dh2/engine/cd_audio.h"
 #include "dh2/engine/memcard.h"
 #include "dh2/ui/menu.h"
-
-extern s16 gTitleShowCount;
-extern s32 *gMovieImage;
-extern u8 gProgressPercent;
+#include "dh2/level/level_end.h"
+#include "dh2/psyq.h"
+#include "dh2/strings.h"
 
 void copyToPlayerSave(void);
 void copyFromPlayerSave(void);
-
-extern u8 gPlayerSave[];
 
 void copyToPlayerSave(void) {
     u8 *src = gSaveData->maps[gSaveData->currentPlayer];
@@ -27,11 +24,6 @@ void copyToPlayerSave(void) {
         dst[i] = src[i];
     } while (i-- != 0);
 }
-
-extern u8 gProgressHealth;
-extern u8 gProgressLevel;
-extern s16 gProgressScoreLo;
-extern s16 gProgressScoreHi;
 
 void storeProgress(void) {
     copyToPlayerSave();
@@ -79,11 +71,6 @@ s32 getBlockChecksums(u8 *data, s32 len, u8 *out) {
     }
     return n;
 }
-
-extern long gCardEventEnd;
-extern long gCardEventError;
-extern long gCardEventTimeout;
-extern long gCardEventNew;
 
 void openCardEvents(void) {
     StopPAD();
@@ -136,8 +123,6 @@ void closeCardEvents(void) {
     StartPAD();
 }
 
-extern char gCardFileName[];
-
 int sprintf(char *buf, const char *fmt, ...);
 
 void deleteCardFile(s32 arg0, s32 arg1) {
@@ -145,43 +130,6 @@ void deleteCardFile(s32 arg0, s32 arg1) {
     delete(gCardFileName);
 }
 
-typedef struct {
-    char d[64];
-} McTitle;
-
-typedef struct {
-    char d[32];
-} McClut;
-
-typedef struct {
-    char d[128];
-} McIcon;
-
-typedef struct {
-    u8 id0;
-    u8 id1;
-    u8 type;
-    u8 blocks;
-    McTitle title;
-    u8 pad44[0x1C];
-    McClut clut;
-    McIcon icon[3];
-} McHeader;
-
-typedef struct {
-    s32 size;
-    u8 sum[0xFC];
-} McData;
-
-extern McHeader gCardHeader;
-extern McData gCardData;
-extern McTitle gCardTitle;
-extern McClut gSaveClut;
-extern McIcon gSaveIcon0;
-extern McIcon gSaveIcon1;
-extern McIcon gSaveIcon2;
-
-extern s32 open(char *name, s32 mode);
 s32 getBlockChecksums(u8 *data, s32 len, u8 *out);
 
 s32 writeCardFile(s32 arg0, u8 *data, s32 size, s32 arg3) {
@@ -229,11 +177,6 @@ s32 writeCardFile(s32 arg0, u8 *data, s32 size, s32 arg3) {
     return 0;
 }
 
-extern s16 gCardOverwrite;
-extern s16 gCardSlot;
-
-extern void saveGame(s32, s16);
-
 void overwriteSave(s32 arg0) {
     gCardOverwrite = -1;
     saveGame(arg0, gCardSlot);
@@ -276,8 +219,6 @@ typedef struct {
     MenuPage *page;
 } SaveBlock;
 
-extern MenuPage gSavedMenu;
-
 void saveToMemory(SaveBlock *obj) {
     copyFromPlayerSave();
     obj->page = &gSavedMenu;
@@ -287,10 +228,6 @@ void saveToMemory(SaveBlock *obj) {
     resumeCdAudio();
 }
 
-extern MenuPage gChooseCardMenu;
-extern MenuPage gCardUnformattedMenu;
-extern MenuPage gOverwriteMenu;
-extern MenuPage gSaveFailedMenu;
 long isCardPresent(s16 chan);
 long isCardFormatted(s16 chan);
 
@@ -358,16 +295,10 @@ void saveGame(s32 menu, s16 mode) {
     resumeCdAudio();
 }
 
-extern s32 formatCard(MenuState *, s32);
-
 void startCardFormat(s32 arg0, s16 arg1) {
     gCardSlot = arg1;
     formatCard(arg0, 0);
 }
-
-extern MenuPage gFormatFailedMenu;
-extern MenuPage gFormatMenu;
-extern MenuPage gFormattedMenu;
 
 s32 formatCard(MenuState *p, s32 arg1) {
     char buf[128];
@@ -411,11 +342,6 @@ error:
     gGunRequest = 1;
     closeCardEvents();
 }
-
-extern long gCardHwEventEnd;
-extern long gCardHwEventError;
-extern long gCardHwEventTimeout;
-extern long gCardHwEventNew;
 
 long isCardFormatted(s16 chan) {
     unsigned char buf[128];
@@ -505,10 +431,6 @@ McTitle gCardTitle = {
     "\202c\202\211\202\205\201@\202g\202\201\202\222\202\204\201@\202s\202\222\202\211\202\214\202\217\202\207\202\231\201@\201@\201@\201@\201@\201@\201@\201@\201@\201@\201@\201@\201@\201@\201@",
 };
 
-extern char gTextFormatWhichCard[];
-extern char gTextLeft[];
-extern char gTextOptions[];
-extern char gTextRight[];
 void openMenuPage(MenuState *obj, s16 i);
 void startCardFormat(s32 arg0, s16 arg1);
 
@@ -527,8 +449,6 @@ MenuPage gFormatMenu = {
     },
 };
 
-extern char gTextChooseACard[];
-
 MenuPage gChooseCardMenu = {
     256,
     50,
@@ -545,9 +465,6 @@ MenuPage gChooseCardMenu = {
 };
 
 void closeMenu(MenuState *obj);
-extern char gTextContinue[];
-extern char gTextQuit[];
-extern char gTextSavedOk[];
 
 MenuPage gSavedMenu = {
     256,
@@ -564,9 +481,6 @@ MenuPage gSavedMenu = {
     },
 };
 
-extern char gTextSaveFailed[];
-extern char gTextSaveToMemory[];
-extern char gTextTryAgain[];
 void saveToMemory(SaveBlock *obj);
 
 MenuPage gSaveFailedMenu = {
@@ -584,8 +498,6 @@ MenuPage gSaveFailedMenu = {
     },
 };
 
-extern char gTextFormatFailed[];
-
 MenuPage gFormatFailedMenu = {
     256,
     60,
@@ -597,9 +509,6 @@ MenuPage gFormatFailedMenu = {
     {{gTextTryAgain, 6, formatCard, 0, 0}, {gTextOptions, 6, openMenuPage, 4, 0}},
 };
 
-extern char gTextCardFormatted[];
-extern char gTextContinueSave[];
-
 MenuPage gFormattedMenu = {
     256,
     60,
@@ -610,10 +519,6 @@ MenuPage gFormattedMenu = {
     7,
     {{gTextContinueSave, 6, saveGame, 0, 0}, {gTextOptions, 6, openMenuPage, 4, 0}},
 };
-
-extern char gTextCardUnformatted[];
-extern char gTextFormatCard[];
-extern char gTextGiveUp[];
 
 MenuPage gCardUnformattedMenu = {
     256,
@@ -630,8 +535,6 @@ MenuPage gCardUnformattedMenu = {
     },
 };
 
-extern char gTextOverwrite[];
-extern char gTextOverwriteOldGame[];
 void overwriteSave(s32 arg0);
 
 MenuPage gOverwriteMenu = {
