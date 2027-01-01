@@ -74,9 +74,6 @@ typedef struct {
     s16 time;
 } LevelLoader;
 
-extern s32 gLevelLoadBuf[];
-extern s16 gSoundBank;
-
 void loadLevelTask(void) {
     LevelLoader *p = (LevelLoader *)gCurTask->vals;
     s16 n;
@@ -131,8 +128,6 @@ void pauseCdAudio(void) {
     }
 }
 
-extern s32 gCdTrackEnd;
-
 s32 playCdTrack(s16 track) {
     u8 unused[56];
     s16 t;
@@ -172,9 +167,6 @@ void setCdMixVolume(void) {
     atv.val1 = 0;
     CdMix(&atv);
 }
-
-extern s16 gCdPollTimer;
-extern u8 gCdPos[];
 
 s32 playCdTrack(s16 track);
 
