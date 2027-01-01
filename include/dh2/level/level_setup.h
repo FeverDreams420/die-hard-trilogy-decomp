@@ -5,6 +5,11 @@
 
 #include "common.h"
 
+extern s32 *gMapData;
+extern s32 *gCopySrc;
+extern s32 gCopySize;
+extern s32 *gMapFileBuf;
+
 void unpackLevelTask(void);
 void initLevel(s16 arg);
 void showBonusText(s16 arg0);

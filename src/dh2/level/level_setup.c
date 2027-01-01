@@ -14,8 +14,8 @@
 #include "dh2/ui/menu.h"
 #include "dh2/ui/results.h"
 #include "dh2/ui/text.h"
-
-extern char *gBonusNames[];
+#include "dh2/game_3DE84.h"
+#include "dh2/tables.h"
 
 void bonusTextTask(void);
 void applyOptions(void);
@@ -259,8 +259,6 @@ s16 clipQuadFT4(POLY_FT4 *p) {
     return 0;
 }
 
-extern s32 *gMapData;
-
 void mapLoaded(void) {
     gMapData = gLoadPtr;
     gLoadPtr = (s32 *)((u8 *)gLoadPtr + getFileSize(gLoadedLevel + 0x35));
@@ -270,9 +268,6 @@ void mapLoaded(void) {
     DrawSync(0);
     removeCurrentTask();
 }
-
-extern s32 *gCopySrc;
-extern s32 gCopySize;
 
 void copyDataTask(void);
 
@@ -327,8 +322,6 @@ void copySpawns(void) {
 
 void func_8003CF44(void) {
 }
-
-extern s32 *gMapFileBuf;
 
 void unpackLevelTask(void) {
     s16 *p = (s16 *)gCurTask->vals;
@@ -396,8 +389,6 @@ void copyDataTask(void) {
         }
     }
 }
-
-extern s16 gCurLevel;
 
 void initMap(s32 *p);
 
@@ -490,11 +481,6 @@ void scoreTask(void) {
         gPendingScore -= d;
     }
 }
-
-extern s16 gAimScale;
-extern s16 gAimStep;
-extern u8 gCrosshairColor1[];
-extern u8 gCrosshairColor2[];
 
 void applyOptions(void) {
     gAimScale = lerp12(0x400, 0x1000, gOptions->aimScale);
