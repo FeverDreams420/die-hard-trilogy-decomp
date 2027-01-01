@@ -4,6 +4,7 @@
 /* Text and numbers (src/dh2/ui/text.c). */
 
 #include "common.h"
+#include "psyq/libgte.h"
 #include "dh2/vec.h"
 
 /* Model as loaded: the faces, then the SVECTORs that v[] indexes. */

@@ -15,4 +15,7 @@ void initPlayer(void);
 void setAnimStep(Actor *p, s16 i);
 void moveActor();
 
+/* A word in engine/system.c (engine/task_count.h). */
+extern s16 gTaskCount;
+
 #endif /* DH2_GAME_46C30_H */

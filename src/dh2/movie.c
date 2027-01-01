@@ -1,4 +1,5 @@
 #include "common.h"
+#include "dh2/game.h"
 #include "psyq/libcd.h"
 #include "psyq/libetc.h"
 #include "psyq/libgpu.h"
@@ -6,6 +7,7 @@
 #include "psyq/libspu.h"
 #include "psyq/stdio.h"
 #include "task.h"
+#include "dh2/game_types.h"
 #include "dh2/dh2.h"
 #include "dh2/movie.h"
 #include "dh2/engine/exe_load.h"
@@ -118,15 +120,7 @@ s16 startMovieStream(void (*outFunc)(), void (*endFunc)(), MovieState *movie) {
     return startMovieCd(movie);
 }
 
-typedef struct {
-    u8 pad[0xF0];
-    s16 bufIndex;
-} MovieStart;
-
-extern struct {
-    u8 pad[0x1C];
-    MovieStart *unk1C;
-} *gFrameTask;
+extern FrameTask *gFrameTask;
 
 void initMovieRects(MovieState *movie) {
     MovieSource *info = movie->info;
@@ -176,10 +170,12 @@ typedef struct {
     s32 ended;
 } MovieSlice;
 
-extern struct {
+typedef struct {
     u8 pad[0x1C];
     MovieSlice *unk1C;
-} *gMovieTask;
+} MovieTask;
+
+extern MovieTask *gMovieTask;
 
 extern void LoadImage(RECT *rect, u32 *p);
 
@@ -301,20 +297,13 @@ s32 movieEnded(void) {
 
 #define MOVIE_WAIT 0 /* debug: wait for the decoder after setting ended */
 
-typedef struct {
-    u8 loc[4];
-    s32 size;
-    u8 pad8[0x10];
-} MovieFile;
-
-extern MovieFile *gCdFiles;
 extern u32 *gMovieImage;
-extern u32 *gMovieImageSum;
+extern s32 gMovieImageSum;
 extern s16 gUnusedMovie;
 extern s16 gMoviePlaying;
 extern s16 gMovieFramesLeft;
 extern u32 *sumWords(u32 *a, s32 b);
-extern struct Task *createTask(void (*fn)(), s16 flags, s16 size);
+extern TaskData *createTask(void (*fn)(), s16 flags, s16 size);
 extern s32 decodeMovieFrame(MovieState *dec);
 void stopMovie(void);
 void movieTask(void);
@@ -337,7 +326,7 @@ void playMovie(s16 id, u32 *image) {
     gMovieFramesLeft = 0;
     if (image != NULL) {
         gMovieImage = image;
-        gMovieImageSum = sumWords(image, 0x28000);
+        gMovieImageSum = (s32)sumWords(image, 0x28000);
         LoadImage(&rect, image);
         DrawSync(0);
     }

@@ -1261,25 +1261,9 @@ void shatterFace(ShardFace *q) {
     } while (i--);
 }
 
-typedef struct {
-    s16 dist;
-    u16 dx;
-    u16 dz;
-} ViewCell;
-
-typedef struct {
-    s16 pad0;
-    u16 x;
-    u16 z;
-    u16 w;
-    u16 h;
-    u8 pad0A[0xE];
-    FaceCell *cells;
-} MapInfo;
-
-extern ViewCell gViewCells[];
+extern RingCell gViewCells[];
 extern s16 gViewRowStart[][32];
-extern MapInfo gMap;
+extern MapGrid gMap;
 
 void damageFacesNear(FaceDamage *obj, s32 a, s32 b) {
     SVECTOR v;
@@ -1294,7 +1278,7 @@ void damageFacesNear(FaceDamage *obj, s32 a, s32 b) {
     s16 i;
     s16 k;
     CollisionFace *f;
-    FaceCell *row;
+    MapCell *row;
 
     range = a;
     x2 = x;
@@ -1323,7 +1307,7 @@ void damageFacesNear(FaceDamage *obj, s32 a, s32 b) {
         }
     }
     for (i = 0; i < 2; i++) {
-        for (k = gViewRowStart[i][0]; gViewCells[k].dist < 0x1000; k++) {
+        for (k = gViewRowStart[i][0]; gViewCells[k].ang < 0x1000; k++) {
             z2 = z + gViewCells[k].dz;
             x2 = x + gViewCells[k].dx;
             if (x2 < gMap.w && z2 < gMap.h) {

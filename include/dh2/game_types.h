@@ -585,4 +585,49 @@ typedef struct {
     s16 delay;
 } WeaponKind;
 
+typedef struct {
+    SVECTOR *v[4];
+    u16 shade;
+    u16 flags;
+} MapFace;
+
+typedef struct {
+    void *faces; /* MapFace, later MapObj or CollisionFace */
+    u8 unk4;
+    u8 pad5[7];
+} MapCell;
+
+typedef struct {
+    s16 unk0;
+    u16 x;
+    u16 z;
+    u16 w;
+    u16 h;
+    u16 width;
+    u16 depth;
+    u8 padE[2];
+    s32 nfaces;
+    s32 nverts;
+    MapCell *cells;
+    MapFace *faces;
+    u8 pad20[4];
+    SVECTOR *verts;
+} MapGrid;
+
+typedef struct {
+    s16 ang;
+    s16 dx;
+    s16 dz;
+} RingCell;
+
+typedef struct {
+    u8 pad[0xF0];
+    s16 bufIndex;
+} MovieStart;
+
+typedef struct {
+    u8 pad[0x1C];
+    MovieStart *unk1C;
+} FrameTask;
+
 #endif /* DH2_GAME_TYPES_H */

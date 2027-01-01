@@ -6,6 +6,7 @@
 #include "psyq/strings.h"
 #include "task.h"
 #include "dh2/dh2.h"
+#include "dh2/map.h"
 #include "dh2/marker.h"
 #include "dh2/movie.h"
 #include "dh2/texture.h"
@@ -414,12 +415,6 @@ s32 drawMenu(t, shadow)
 /* never read */
 s32 gUnusedInit6778 = 0;
 
-typedef struct {
-    DRAWENV draw;
-    DISPENV disp;
-} FrameDrawEnv;
-
-extern FrameDrawEnv gDrawEnvs[];
 
 void flipMenuFrame(void) {
     s16 buf;
@@ -448,7 +443,7 @@ void flipMenuFrame(void) {
             } while (i--);
         }
     }
-    PutDrawEnv(&gDrawEnvs[gDrawSteps[gDrawStep].drawEnv].draw);
+    PutDrawEnv(&gDrawEnvs[gDrawSteps[gDrawStep].drawEnv].env);
     DrawOTag(gCurOt + 0x3FF);
     gFrameIndex = (gFrameIndex + 1) & 1;
     gFlipCount++;
@@ -589,7 +584,7 @@ s16 readMenuPad(void) {
 extern MenuPage gEditorPauseMenu;
 extern MenuPage gCrosshairMenu;
 extern MenuPage gVolumeMenu;
-extern s16 gVblankPaused;
+extern u16 gVblankPaused;
 extern s16 gCardOverwrite;
 extern s16 gSoundOff;
 extern volatile s32 gPadReleased[];
@@ -641,7 +636,7 @@ void pauseTask(void) {
     for (i = 0; i < 0x401; i++) {
         gFrameBuffers[gFrameIndex].ot[i] = gCurOt[i];
     }
-    gVblankPaused = -1;
+    *(s16 *)&gVblankPaused = -1;
     d->prims[0] = gFrameBuffers[gFrameIndex].prim;
     d->sprites[0] = gFrameBuffers[gFrameIndex].data;
     d->prims[1] = gFrameBuffers[gFrameIndex].prim + 0x7000;
@@ -1062,7 +1057,7 @@ draw:
     gNextPrim = quad;
 }
 
-extern struct Task *createTask(void (*fn)(), s16 flags, s16 size);
+extern TaskData *createTask(void (*fn)(), s16 flags, s16 size);
 
 void createCloud(SVECTOR *pos, SVECTOR *rot) {
     struct Task *t;

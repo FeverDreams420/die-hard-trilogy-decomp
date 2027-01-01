@@ -24,7 +24,7 @@ void initMote(s16 i) {
     normalizeVec(&d->pts[i]);
 }
 
-extern void SetTile1(TILE_1 *p);
+void SetTile1(void *p);
 void initMote(s16);
 
 void motesTask(void) {

@@ -1334,7 +1334,7 @@ s16 fireWeapon(s16 hit, WeaponSlot *o) {
 
 extern volatile s32 gPadMapped[];
 extern DVECTOR gAimPos[];
-extern DVECTOR gMouseDelta;
+extern DVECTOR gMouseDelta[];
 extern s16 gAimScale;
 extern s16 gAimStep;
 extern u8 gCrosshairColor1[];
@@ -1432,8 +1432,8 @@ void drawCrosshair(void) {
         k = ((p->projDist - 0x100) << 12) / 0x300;
         k = lerp12(0x1000, 0x400, k);
         k = k * lerp12(0x200, 0x2000, gOptions->aimStep) >> 12;
-        p->aimX += gMouseDelta.vx * k >> 12;
-        p->aimY += gMouseDelta.vy * k >> 12;
+        p->aimX += gMouseDelta[0].vx * k >> 12;
+        p->aimY += gMouseDelta[0].vy * k >> 12;
         if (p->aimX < 8) {
             p->aimX = 8;
         }
@@ -2104,7 +2104,6 @@ extern s16 gCrosshairPos[];
 extern SVECTOR gAimForward;
 extern u8 gScriptFlags[];
 extern s16 gAlertTimer;
-extern s16 gTaskCount;
 extern s16 gGunShotHeld;
 extern s16 gAimScale;
 extern s16 gAimStep;
@@ -4797,7 +4796,7 @@ void turnToCamera(Actor *p) {
     }
 }
 
-extern u16 gRouteShootTimes[];
+extern s16 gRouteShootTimes[];
 
 void runAnimEvents(Actor *o) {
     s16 i;
@@ -5179,7 +5178,6 @@ void actorStartTask(void) {
     nextWaypoint();
 }
 
-extern u8 getModelVisibility(s32 a, SVECTOR *b, SVECTOR *c, s32 d);
 
 void objectOp(Actor *p) {
     p->isModel = 0xFF;

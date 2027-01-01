@@ -8,6 +8,7 @@
 #include "task.h"
 #include "dh2/dh2.h"
 #include "dh2/frame.h"
+#include "dh2/game.h"
 #include "dh2/map.h"
 #include "dh2/texture.h"
 #include "dh2/psyq.h"
@@ -302,31 +303,9 @@ void resetViewMatrix(void) {
     gViewReset = 1;
 }
 
-typedef struct {
-    MapObj *objs;
-    u8 pad4[8];
-} MapCell;
-
-typedef struct {
-    s16 unk0;
-    u16 x;
-    u16 y;
-    u16 w;
-    u16 h;
-    u8 padA[0xE];
-    MapCell *cells;
-} MapGrid;
-
 extern MapGrid gMap;
 extern void (*gTopDownDrawFuncs[])(MapObj *o);
-extern u8 *gNextRawFT4;
 extern u8 *gRawFT4Start;
-
-typedef struct {
-    s16 ang;
-    s16 dx;
-    s16 dz;
-} RingCell;
 
 extern RingCell gViewCells[];
 extern s16 gViewRowStart[][32];
@@ -344,7 +323,7 @@ extern void SetSp(s32 sp);
     if ((cx) < gMap.w && (cz) < gMap.h) {             \
         row = gMap.cells + gMap.w * (cz);             \
         row += (cx);                                              \
-        o = row->objs;                                            \
+        o = row->faces;                                            \
         if (o != NULL) {                                          \
             do {                                                  \
                 (tbl)[o->flags & 0x3F](o);                        \
@@ -368,7 +347,7 @@ void drawMap(void) {
     MapCell *row;
     MapObj *o;
 
-    if (gNextRawFT4 - gRawFT4Start > 0x14EFF) {
+    if ((u8 *)gNextRawFT4 - gRawFT4Start > 0x14EFF) {
         return;
     }
     gMapSavedSp = GetSp();
@@ -390,7 +369,7 @@ void drawMap(void) {
     SetRotMatrix(&gViewMatrix);
     SetTransMatrix(&gViewMatrix);
     x = gMap.x + (gCameraPos.vx >> 9);
-    z = gMap.y + (gCameraPos.vz >> 9);
+    z = gMap.z + (gCameraPos.vz >> 9);
     DRAW_CELL(x, z, near);
 
     a = gCameraRot.vy & 0xFFF;
@@ -405,7 +384,7 @@ void drawMap(void) {
         k++;
     }
     while (gViewCells[k].ang <= hi) {
-        if (gNextRawFT4 - gRawFT4Start > 0x14EFF) {
+        if ((u8 *)gNextRawFT4 - gRawFT4Start > 0x14EFF) {
             SetSp(gMapSavedSp);
             return;
         }
@@ -426,7 +405,7 @@ void drawMap(void) {
         k++;
     }
     while (gViewCells[k].ang <= hi) {
-        if (gNextRawFT4 - gRawFT4Start > 0x14EFF) {
+        if ((u8 *)gNextRawFT4 - gRawFT4Start > 0x14EFF) {
             SetSp(gMapSavedSp);
             return;
         }
@@ -448,7 +427,7 @@ void drawMap(void) {
             k++;
         }
         while (gViewCells[k].ang <= hi) {
-            if (gNextRawFT4 - gRawFT4Start > 0x14EFF) {
+            if ((u8 *)gNextRawFT4 - gRawFT4Start > 0x14EFF) {
                 SetSp(gMapSavedSp);
                 return;
             }
@@ -473,9 +452,9 @@ void drawMapTopDown(void) {
     SetRotMatrix(&gViewMatrix);
     SetTransMatrix(&gViewMatrix);
     x = gMap.x + ((gCameraPos.vx + 0x100) >> 9);
-    y = gMap.y + ((gCameraPos.vz + 0x100) >> 9);
+    y = gMap.z + ((gCameraPos.vz + 0x100) >> 9);
     for (i = -12; i < 12; i++) {
-        if (gNextRawFT4 - gRawFT4Start > 0x13AFF) {
+        if ((u8 *)gNextRawFT4 - gRawFT4Start > 0x13AFF) {
             return;
         }
         for (j = -8; j < 8; j++) {
@@ -484,7 +463,7 @@ void drawMapTopDown(void) {
             if (cx < gMap.w && cy < gMap.h) {
                 row = gMap.cells + gMap.w * cy;
                 row += cx;
-                o = row->objs;
+                o = row->faces;
                 if (o != NULL) {
                     do {
                         gTopDownDrawFuncs[o->flags & 0x3F](o);
@@ -560,7 +539,7 @@ s16 drawModel(void *p, SVECTOR *pos, SVECTOR *ang, s32 flag) {
     if (gModelDepth < 0) {
         gModelDepth = 0;
     }
-    if (gNextRawFT4 - gRawFT4Start <= 0x1599F) {
+    if ((u8 *)gNextRawFT4 - gRawFT4Start <= 0x1599F) {
         p = ((ScreenModel *)p)->parts;
         while (((ScreenModelPart *)p)->func != NULL) {
             ((ScreenModelPart *)p)->func(p);
@@ -1524,13 +1503,8 @@ void initRawFT4Bufs(void) {
     } while (i--);
 }
 
-typedef struct {
-    RECT r;
-    u8 pad8[0xC];
-} MapView;
-
-extern MapView gDispEnvsUs[];
-extern MapView gDispEnvsEu[];
+extern DISPENV gDispEnvsUs[];
+extern DISPENV gDispEnvsEu[];
 extern volatile s16 gDrawStep;
 extern void SetDrawOffset(void *p, u16 *ofs);
 
@@ -1542,9 +1516,9 @@ void addDrawEnv(void) {
     }
     p = gNextPrim;
     if (gSaveData->usRelease != 0) {
-        SetDrawArea(p, &gDispEnvsUs[gDrawSteps[gDrawStep].dispBuffer].r);
+        SetDrawArea(p, &gDispEnvsUs[gDrawSteps[gDrawStep].dispBuffer].disp);
     } else {
-        SetDrawArea(p, &gDispEnvsEu[gDrawSteps[gDrawStep].dispBuffer].r);
+        SetDrawArea(p, &gDispEnvsEu[gDrawSteps[gDrawStep].dispBuffer].disp);
     }
     AddPrim(gCurOt, p);
     p += 0xC;
@@ -1558,21 +1532,13 @@ void addDrawEnv(void) {
     gNextPrim = p;
 }
 
-/* One draw environment per map view, picked by DrawStep.drawEnv. */
-typedef struct {
-    DRAWENV env;
-    u8 pad5C[0x14];
-} MapScreen;
-
-extern MapScreen gDrawEnvs[];
 
 extern s16 gLoadingScreen;
 extern s16 gFogR;
 extern s16 gFogG;
 extern s16 gFogB;
 extern volatile s16 gShownDispBuffer;
-extern volatile s16 gWantedDispBuffer;
-extern s16 gUnusedDispSwap;
+extern volatile s16 gUnusedDispSwap;
 extern s32 gScreenShake;
 
 void initDrawEnvs(void) {
@@ -1642,10 +1608,10 @@ void drawGunFlash(void) {
 
     VSync(0);
     if (gSaveData->usRelease != 0) {
-        SetDrawArea(&area, &gDispEnvsUs[gDrawSteps[gDrawStep].dispBuffer].r);
+        SetDrawArea(&area, &gDispEnvsUs[gDrawSteps[gDrawStep].dispBuffer].disp);
         SetDrawOffset(&ofs, (u16 *)&gDispEnvsUs[gDrawSteps[gDrawStep].dispBuffer]);
     } else {
-        SetDrawArea(&area, &gDispEnvsEu[gDrawSteps[gDrawStep].dispBuffer].r);
+        SetDrawArea(&area, &gDispEnvsEu[gDrawSteps[gDrawStep].dispBuffer].disp);
         SetDrawOffset(&ofs, (u16 *)&gDispEnvsEu[gDrawSteps[gDrawStep].dispBuffer]);
     }
     SetPolyFT3(&tp);
@@ -1709,7 +1675,6 @@ extern s16 gGunActive;
 extern s16 gGunRead;
 extern s16 gDrawClipX;
 extern s16 gDrawView;
-extern u16 gFrameIndex;
 extern u32 *gCurOt2;
 extern s32 gLastFrameCount;
 extern s32 gPrevFrameStep;
@@ -1768,12 +1733,12 @@ void flipFrame(void) {
     }
     setNextGeomOffset();
     DrawOTag(gCurOt + 0x3FF);
-    id = (gFrameIndex + 1) & 1;
+    id = ((u16)gFrameIndex + 1) & 1;
     gFrameIndex = id;
     gFlipCount++;
     gCurOt = gFrameBuffers[id].ot;
     gCurOt2 = gFrameBuffers[id].ot2;
-    gRawFT4Start = gNextRawFT4 = gFrameBuffers[id].data;
+    gRawFT4Start = (u8 *)(gNextRawFT4 = (PackedFT4 *)gFrameBuffers[id].data);
     gPrimStart = gNextPrim = gFrameBuffers[id].prim;
     ClearOTagR(gCurOt, 0x400);
     ClearOTagR(gCurOt2, 5);
@@ -3082,11 +3047,11 @@ s16 gViewRowStart[32][32] = {
     },
 };
 
-MapView gDispEnvsUs[] = {
-    {{0, 0, 512, 240}, {4, 0, 8, 0, 0, 0, 240}},
-    {{512, 0, 512, 240}, {4, 0, 8, 0, 0, 0, 240}},
-    {{0, 0, 320, 240}, {4, 0, 8, 0, 0, 0, 240}},
-    {{320, 0, 320, 240}, {4, 0, 8, 0, 0, 0, 240}},
+DISPENV gDispEnvsUs[] = {
+    {{0, 0, 512, 240}, {4, 8, 0, 240}},
+    {{512, 0, 512, 240}, {4, 8, 0, 240}},
+    {{0, 0, 320, 240}, {4, 8, 0, 240}},
+    {{320, 0, 320, 240}, {4, 8, 0, 240}},
     {{0, 0, 0, 0}},
     {{0, 0, 0, 0}},
     {{0, 0, 0, 0}},
@@ -3096,11 +3061,11 @@ MapView gDispEnvsUs[] = {
     {{0, 0, 0, 0}},
 };
 
-MapView gDispEnvsEu[] = {
-    {{0, 0, 512, 256}, {4, 0, 18, 0, 0, 0, 0, 1}},
-    {{512, 0, 512, 256}, {4, 0, 18, 0, 0, 0, 0, 1}},
-    {{0, 0, 320, 256}, {4, 0, 18, 0, 0, 0, 0, 1}},
-    {{320, 0, 320, 256}, {4, 0, 18, 0, 0, 0, 0, 1}},
+DISPENV gDispEnvsEu[] = {
+    {{0, 0, 512, 256}, {4, 18, 0, 256}},
+    {{512, 0, 512, 256}, {4, 18, 0, 256}},
+    {{0, 0, 320, 256}, {4, 18, 0, 256}},
+    {{320, 0, 320, 256}, {4, 18, 0, 256}},
     {{0, 0, 0, 0}},
     {{0, 0, 0, 0}},
     {{0, 0, 0, 0}},

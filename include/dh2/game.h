@@ -94,7 +94,7 @@ extern s16 gMapReady;
 extern volatile s16 gDrawStep;
 extern Entry16 *gAnims;
 extern SVECTOR gTempPos2;
-extern volatile u16 gWantedDispBuffer;
+extern volatile s16 gWantedDispBuffer;
 extern SVECTOR gTempPos3;
 extern s16 gUnusedPlayer0;
 extern u16 gMapWidth;
@@ -112,7 +112,7 @@ extern char gCardFiles[][16];
 
 extern int CdControlB(unsigned char com, unsigned char *param, unsigned char *result);
 extern void StopPAD(void);
-extern void StartPAD(void);
+extern s32 StartPAD(void);
 void initPads(void);
 void gameTask(void);
 void createLevelTasks(void);
@@ -129,5 +129,14 @@ u8 getClipCode();
 extern void EnterCriticalSection(void);
 extern void ExitCriticalSection(void);
 void SetGeomOffset(s32 a, s32 b);
+
+/* A file on the disc: position (minute, second, frame) and size. */
+typedef struct {
+    u8 loc[4];
+    s32 size;
+    u8 pad8[0x10];
+} CdFile;
+
+extern CdFile *gCdFiles;
 
 #endif /* DH2_GAME_H */

@@ -362,35 +362,6 @@ void turnQuadUpright(SVECTOR **v) {
 }
 
 typedef struct {
-    SVECTOR *v[4];
-    u16 shade;
-    u16 flags;
-} MapFace;
-
-typedef struct {
-    MapFace *faces;
-    u8 unk4;
-    u8 pad5[7];
-} MapFaceCell;
-
-typedef struct {
-    s16 unk0;
-    u16 x;
-    u16 z;
-    u16 w;
-    u16 h;
-    u16 width;
-    u16 depth;
-    u8 padE[2];
-    s32 nfaces;
-    s32 nverts;
-    MapFaceCell *cells;
-    MapFace *faces;
-    u8 pad20[4];
-    SVECTOR *verts;
-} FaceGrid;
-
-typedef struct {
     u8 pad0[4];
     u16 w;
     u8 pad6[2];
@@ -401,7 +372,7 @@ typedef struct {
     MapFace faces[1];
 } MapHdr;
 
-extern FaceGrid gMap;
+extern MapGrid gMap;
 extern s16 gMapCentreX;
 extern s16 gMapCentreY;
 extern s16 gMapCentreZ;
@@ -409,9 +380,9 @@ extern s16 gMapCentreZ;
 void initMap(MapHdr *hdr) {
     MapFace *f;
     MapFace *p;
-    MapFaceCell *c;
+    MapCell *c;
     SVECTOR *v;
-    MapFaceCell *vc;
+    MapCell *vc;
     s32 i;
     s32 j;
     s16 k;
@@ -433,7 +404,7 @@ void initMap(MapHdr *hdr) {
     nv = hdr->nverts;
     gMap.unk0 = 1;
     p = hdr->faces;
-    gMap.cells = (MapFaceCell *)&p[gMap.nfaces];
+    gMap.cells = (MapCell *)&p[gMap.nfaces];
     gMap.faces = p;
     f = p;
     vc = &gMap.cells[gMap.w * gMap.h];

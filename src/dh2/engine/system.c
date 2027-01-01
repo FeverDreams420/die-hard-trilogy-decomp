@@ -13,13 +13,8 @@
 #include "dh2/game_types.h"
 #include "dh2/game.h"
 #include "dh2/engine/system.h"
+#include "dh2/engine/task_count.h"
 #include "dh2/ui/text.h"
-
-typedef struct {
-    s32 loc;
-    s32 size;
-    u8 unk8[0x10];
-} Entry18;
 
 extern u8 *gPadBuffer0;
 extern u8 *gPadBuffer1;
@@ -31,9 +26,8 @@ void initGameTask(void);
 
 extern TaskData *createTask(void (*fn)(), s16 flags, s16 size);
 
-Entry18 *gCdFiles = (Entry18 *)0x80010000;
+CdFile *gCdFiles = (CdFile *)0x80010000;
 
-extern Entry18 *gCdFiles;
 
 s32 getFileSize(n)
 s16 n;
@@ -110,7 +104,7 @@ extern s16 gCdLoadingFile;
 extern volatile s16 gCdSeekWait;
 extern volatile s16 gCdFileIndex;
 extern void *gCdDest;
-extern Entry18 *gCdFile;
+extern CdFile *gCdFile;
 
 void reloadLoader(void);
 
@@ -190,13 +184,15 @@ s16 track;
     CdControl(0x15, (unsigned char *)&gCdFiles[track], 0);
 }
 
-extern struct {
+typedef struct {
     s16 count[3];
     s16 size[3];
     s16 total;
     s16 minCount;
     s32 left;
-} gPoolInfo;
+} PoolInfo;
+
+extern PoolInfo gPoolInfo;
 
 extern u8 gTaskMem[];
 extern u8 *gPool0Ptrs[];
@@ -206,12 +202,14 @@ extern u8 gPool0Used[];
 extern u8 gPool1Used[];
 extern u8 gPool2Used[];
 
-extern struct {
+typedef struct {
     s16 free[3];
     s16 pad6;
     u8 used[3][0x80];
     u8 *ptr[3][0x80];
-} gPools;
+} Pools;
+
+extern Pools gPools;
 
 extern struct Task gTasks[];
 extern struct Task *gFreeTasks;
@@ -1085,7 +1083,6 @@ extern void rebootTask(void);
 
 extern s16 gTaskEvictions;
 extern s16 gTaskAllocFails;
-extern s32 gTaskCount;
 extern u16 gTaskLoops;
 extern struct Task *gLastRunTask;
 
@@ -1241,15 +1238,7 @@ typedef struct {
 void frameTask(void);
 void orderingTableTask(void);
 
-typedef struct {
-    u8 pad[0xF0];
-    s16 bufIndex;
-} MovieStart;
-
-extern struct {
-    u8 pad[0x1C];
-    MovieStart *unk1C;
-} *gFrameTask;
+extern FrameTask *gFrameTask;
 
 extern DRAWENV *SetDefDrawEnv(DRAWENV *env, s32 x, s32 y, s32 w, s32 h);
 
@@ -1302,7 +1291,7 @@ void endLogoTask(void) {
 
 extern void resetHardware(void);
 extern void waitBootTask(void);
-extern void InitPAD(u8 *bufA, s32 lenA, u8 *bufB, s32 lenB);
+extern s32 InitPAD(u8 *buf0, s32 len0, u8 *buf1, s32 len1);
 
 extern s16 gPadReadCount;
 extern s16 gUnusedBoot;

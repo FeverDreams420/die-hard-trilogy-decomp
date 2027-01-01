@@ -493,11 +493,11 @@ void scoreTask(void) {
 
 extern s16 gAimScale;
 extern s16 gAimStep;
-extern SVECTOR gCrosshairColor1;
-extern SVECTOR gCrosshairColor2;
+extern u8 gCrosshairColor1[];
+extern u8 gCrosshairColor2[];
 
 void applyOptions(void) {
     gAimScale = lerp12(0x400, 0x1000, gOptions->aimScale);
     gAimStep = lerp12(0x200, 0x960, gOptions->aimStep);
-    getHueColors(&gCrosshairColor1, &gCrosshairColor2, gOptions->crosshairColor);
+    getHueColors(gCrosshairColor1, gCrosshairColor2, gOptions->crosshairColor);
 }
