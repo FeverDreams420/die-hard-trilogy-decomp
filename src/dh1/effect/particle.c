@@ -21,7 +21,6 @@
 #include "dh1/ui/text.h"
 #include "dh1/ui/title.h"
 
-extern u16 gButtonMaps[][16];
 void bloodSprayTask();
 
 /* Four quads on the floor that spread out from a body, then shrink away. */

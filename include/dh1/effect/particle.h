@@ -6,6 +6,8 @@
 #include "common.h"
 #include "psyq/libgte.h"
 
+extern u16 gButtonMaps[][16];
+
 void createBloodSpray(SVECTOR *pos, s32 height, s16 amount);
 u16 remapButtons();
 
