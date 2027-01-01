@@ -27,5 +27,8 @@ extern s16 gEditHolding;
 extern s16 gEditMenuOpen;
 extern s16 gUnusedEditReset;
 extern s32 gDebugFont;
+extern u8 gColorBlack[];
+extern char gTextEnglish[];
+extern u8 gColorNavy[];
 
 #endif /* DH2_TABLES_H */

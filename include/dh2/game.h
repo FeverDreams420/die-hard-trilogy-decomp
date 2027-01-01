@@ -191,5 +191,9 @@ extern s16 gRouteShootTimes[];
 extern s32 gSavedFileSize;
 extern s16 gMovieCdState;
 extern FrameTask *gFrameTask;
+extern s16 gMenuPad;
+extern u16 gVblankPaused;
+extern s16 gCardOverwrite;
+extern s16 gSoundOff;
 
 #endif /* DH2_GAME_H */

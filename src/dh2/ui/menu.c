@@ -24,16 +24,13 @@
 #include "dh2/ui/menu.h"
 #include "dh2/ui/results.h"
 #include "dh2/ui/text.h"
-
-extern char gTextLevelTitle[];
-extern char *gLevelTitles[];
-extern s32 gThreatArrowMesh;
+#include "dh2/strings.h"
+#include "dh2/ui/font.h"
+#include "dh2/tables.h"
 
 void deathStarTask();
 void threatTask(void);
 void exitGame(s32 arg0, s32 arg1);
-
-extern s16 gMenuPad;
 
 void updateTextStyle(void) {
     if ((gPadMasks.right & gPadPressed[gMenuPad]) || (gPadMasks.cross & gPadPressed[gMenuPad])) {
@@ -114,8 +111,6 @@ void resetMenu(MenuState *p) {
     p->openAngle = 0;
 }
 
-extern MenuPage gPauseMenu;
-
 void openPauseMenu(MenuState *obj) {
     gOptions->debugMode = 0;
     obj->page = &gPauseMenu;
@@ -126,8 +121,6 @@ void quitLevel(MenuState *obj) {
     obj->open = 0;
     gQuitRequested = -1;
 }
-
-extern MenuPage *gMenuPages[];
 
 void openMenuPage(MenuState *obj, s16 i) {
     obj->page = gMenuPages[i];
@@ -288,11 +281,6 @@ void updateSlider(MenuState *d) {
     }
 }
 
-extern s16 gTextOt;
-extern s16 gTextLeftAlign;
-extern u8 gColorBlack[];
-extern char gTextEnglish[];
-extern s16 drawText(s32 x, s32 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
 void drawTextSemi(s16 x, s16 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
 
 s32 drawMenu(t, shadow)
@@ -415,7 +403,6 @@ s32 drawMenu(t, shadow)
 /* never read */
 s32 gUnusedInit6778 = 0;
 
-
 void flipMenuFrame(void) {
     s16 buf;
     s16 i;
@@ -451,10 +438,6 @@ void flipMenuFrame(void) {
     ClearOTagR(gCurOt, 10);
 }
 
-extern s16 gMenuPad;
-extern char gTextUseLeftAndRightTo[];
-extern char gTextPressXToSelect[];
-extern u8 gColorBlack[];
 void drawTextSemi(s16 x, s16 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
 
 void updateMenu(m, show, y, c)
@@ -531,9 +514,6 @@ void titleMenuTask(void) {
     }
 }
 
-extern MenuPage gTitleContinueMenu;
-extern MenuPage gTitleMenu;
-
 void titleMenuTask(void);
 
 void titleMenuInitTask(void) {
@@ -581,13 +561,6 @@ s16 readMenuPad(void) {
     return 1;
 }
 
-extern MenuPage gEditorPauseMenu;
-extern MenuPage gCrosshairMenu;
-extern MenuPage gVolumeMenu;
-extern u16 gVblankPaused;
-extern s16 gCardOverwrite;
-extern s16 gSoundOff;
-extern volatile s32 gPadReleased[];
 void updateCdAudio(void);
 void stopCdAudio(void);
 void muteCdAudio(void);
@@ -711,13 +684,6 @@ void pauseTask(void) {
     DrawSync(0);
     VSync(0);
 }
-
-extern MenuPage gCrosshairMenu;
-extern MenuPage gQuitMenu;
-extern MenuPage gVolumeMenu;
-extern MenuPage gThinkMenu;
-extern MenuPage gGetALifeMenu;
-extern MenuPage gSaveMenu;
 
 void pauseTask(void);
 
@@ -1057,8 +1023,6 @@ draw:
     gNextPrim = quad;
 }
 
-extern TaskData *createTask(void (*fn)(), s16 flags, s16 size);
-
 void createCloud(SVECTOR *pos, SVECTOR *rot) {
     struct Task *t;
     Cloud *d;
@@ -1147,15 +1111,6 @@ typedef struct {
     u8 count;
     s16 offset;
 } CityLights;
-
-typedef struct {
-    u8 r;
-    u8 g;
-    u8 b;
-    u8 pad;
-} CityLightColor;
-
-extern CityLightColor gCityLightColors[];
 
 void cityLightsTask(void) {
     CityLights *p = (CityLights *)gCurTask->vals;
@@ -1270,9 +1225,6 @@ void drawThreatArrow(LockArrow *o) {
     sxy.vy = t->crosshair.vy + ((d.vz * k) >> 12);
     drawFlatMeshGradient(gThreatArrowMesh, sxy.vx, sxy.vy, &r, ((gFrameCount * 8) & 0xFF) | 0x100, gColorWhite, gColorRed, 1);
 }
-
-extern s32 gCrosshairMesh;
-extern u8 gColorNavy[];
 
 void addThreat(SVECTOR *pos, s32 b, s32 c, s32 d, s16 id, struct Task *src) {
     SVECTOR unused;
@@ -1402,10 +1354,6 @@ void threatInitTask(void) {
 }
 
 void closeMenu(MenuState *obj);
-extern char gTextContinue[];
-extern char gTextEditorOff[];
-extern char gTextMappers[];
-extern char gTextUseEditor[];
 void openPauseMenu(MenuState *obj);
 void quitLevel(MenuState *obj);
 
@@ -1424,9 +1372,6 @@ MenuPage gEditorPauseMenu = {
     },
 };
 
-extern char gTextOptions[];
-extern char gTextPauseMode[];
-extern char gTextQuit[];
 void openMenuPage(MenuState *obj, s16 i);
 
 MenuPage gPauseMenu = {
@@ -1444,10 +1389,6 @@ MenuPage gPauseMenu = {
     },
 };
 
-extern char gTextNo[];
-extern char gTextNotReallySure[];
-extern char gTextQuit2[];
-extern char gTextYes[];
 void quitToTitle(MenuState *obj, s32 unused);
 
 MenuPage gQuitMenu = {
@@ -1465,11 +1406,6 @@ MenuPage gQuitMenu = {
     },
 };
 
-extern char gTextBlood[];
-extern char gTextControls[];
-extern char gTextMusic[];
-extern char gTextSaveToSlot[];
-extern char gTextSound[];
 void updateSlider(MenuState *d);
 
 MenuPage gVolumeMenu = {
@@ -1489,11 +1425,6 @@ MenuPage gVolumeMenu = {
     },
 };
 
-extern char gTextAccel[];
-extern char gTextColor[];
-extern char gTextManual[];
-extern char gTextSpeed[];
-
 MenuPage gCrosshairMenu = {
     90,
     50,
@@ -1510,11 +1441,6 @@ MenuPage gCrosshairMenu = {
     },
 };
 
-extern char gTextAskAFriend[];
-extern char gTextDoYouWantTo[];
-extern char gTextThinkAboutIt[];
-extern char gTextTryAgain[];
-
 MenuPage gThinkMenu = {
     256,
     60,
@@ -1530,14 +1456,9 @@ MenuPage gThinkMenu = {
     },
 };
 
-extern char gTextBlank[];
-extern char gTextGetALife[];
-
 MenuPage gGetALifeMenu = {256, 80, 3072, 1024, gTextGetALife, 0, 5, {{gTextBlank, 6, closeMenu, 0, 0}}};
 
 void changePlayer(void);
-extern char gTextSaveGame[];
-extern char gTextUseSlot0[];
 void saveGame(s32 menu, s16 mode);
 
 MenuPage gSaveMenu = {
@@ -1555,8 +1476,6 @@ MenuPage gSaveMenu = {
     },
 };
 
-extern char gTextExit[];
-extern char gTextPlayGame[];
 void startNewGame(void);
 
 MenuPage gTitleMenu = {
@@ -1570,8 +1489,6 @@ MenuPage gTitleMenu = {
     {{gTextPlayGame, 16, startNewGame, 0, 0}, {gTextExit, 16, exitGame, 0, 0}},
 };
 
-extern char gTextContinueGame[];
-extern char gTextNewGame[];
 void continueGame(void);
 
 MenuPage gTitleContinueMenu = {
@@ -1599,15 +1516,6 @@ char gUnusedPauseTexts[][32] = {
 
 /* never read */
 char gUnusedLevelText[] = "LEVEL xx";
-
-extern char gTextChurch[];
-extern char gTextDullesAirport[];
-extern char gTextNewWing[];
-extern char gTextPlaneIntercept[];
-extern char gTextPlaneInterior[];
-extern char gTextRunway[];
-extern char gTextSnowmobileChase[];
-extern char gTextTunnel[];
 
 char *gLevelTitles[] = {
     gTextDullesAirport, gTextNewWing, gTextTunnel, gTextRunway, gTextPlaneInterior, gTextChurch,
