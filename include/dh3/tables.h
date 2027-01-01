@@ -25,5 +25,8 @@ extern u8 gMenuColorOff[];
 extern u8 gMenuColorBottom[];
 extern u8 gColorBlack[];
 extern u8 gColorPeach[];
+extern s16 gTrafficDelay;
+extern s16 gRivalSpeeds[];
+extern u8 gDebrisVel[];
 
 #endif /* DH3_TABLES_H */

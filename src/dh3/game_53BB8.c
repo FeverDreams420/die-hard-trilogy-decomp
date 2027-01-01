@@ -22,6 +22,8 @@
 #include "dh3/ui/results.h"
 #include "dh3/ui/text.h"
 #include "dh3/engine/pad_types.h"
+#include "dh3/tables.h"
+#include "dh3/dh3.h"
 
 s16 randRange(s32);
 void removeTasksByFlags(s16 mask);
@@ -37,7 +39,6 @@ typedef struct {
     u8 pad3E[0x26];
 } CarStatsGrip;
 
-extern s16 gBrakePedal;
 void createTallFlameTrail(struct Task *parent, s32 arg1);
 
 void applyTyreGrip(p)
@@ -143,9 +144,6 @@ typedef struct {
     u8 pad4A[0x1A];
 } CarStatsSteer;
 
-extern DVECTOR gAimPos[];
-
-
 void steerCar(p)
 Car *p;
 {
@@ -242,9 +240,6 @@ typedef struct {
     s16 minTurnSpeed;
     u8 pad4A[0x1A];
 } CarStatsSpeed;
-
-extern s16 gPedals[];
-
 
 void accelerateCar(p)
 Car *p;
@@ -446,8 +441,6 @@ typedef struct {
     s16 otherCount;
 } TrafficSpawner;
 
-extern s16 gPlayerZone;
-
 s16 isTrafficNear(VECTOR *pos, s16 angle) {
     TrafficSpawner *d = (TrafficSpawner *)gTaskPtrs1[11]->vals;
     CarNode *n;
@@ -492,7 +485,6 @@ s16 isTrafficNear(VECTOR *pos, s16 angle) {
 
 s16 isTrafficNear(VECTOR *pos, s16 angle);
 void trafficCarInitTask(void);
-extern s32 addToCarList(s32 size, struct Task *t);
 
 s16 createRoadTraffic(u16 type, u16 x, u16 z) {
     char buf[200];
@@ -536,10 +528,6 @@ s16 createRoadTraffic(u16 type, u16 x, u16 z) {
     gRoadTrafficCount++;
     return -1;
 }
-
-extern s16 gSpawnEnabled[];
-extern s16 gDirAngles[];
-extern s16 gTrafficDelay;
 
 void initTraffic(void);
 
@@ -761,12 +749,6 @@ void shakePlayerCar(void) {
     } while (i--);
 }
 
-extern VECTOR gPushOut;
-extern VECTOR gPushVel;
-extern void *gHitCar;
-extern s16 gCarDamage;
-extern s16 gIsSubway;
-
 void pushCar(Car *p, s16 back) {
     s32 speed;
 
@@ -836,10 +818,6 @@ typedef struct {
     s16 spin;
 } TrafficPush;
 
-extern VECTOR gCarVelA;
-extern VECTOR gCarVelB;
-extern VECTOR gPushVel;
-extern VECTOR gPushOut;
 void pushCar();
 
 void collideCars(a, b, arg2, amount)
@@ -972,8 +950,6 @@ void collideCars(a, b, arg2, amount)
     }
 }
 
-extern s32 gCarDist;
-
 s16 carsOverlap(Traffic *a, Traffic *b, s32 c);
 void collideCars();
 
@@ -1045,8 +1021,6 @@ s32 addToCarList(s32 size, struct Task *t) {
     return -1;
 }
 
-extern void *gHitCar;
-
 s16 collideWithCars(s16 id, void *p) {
     TrafficSpawner *g = (TrafficSpawner *)gTaskPtrs1[11]->vals;
     CarNode *n;
@@ -1101,9 +1075,6 @@ s16 collideWithCars(s16 id, void *p) {
     }
 }
 
-extern s16 gSpawnOffsetsX[];
-extern s16 gSpawnOffsetsZ[];
-
 u16 getMapCellAt();
 
 s32 spawnTrafficAt(x, z, arg2, arg3, k)
@@ -1127,9 +1098,6 @@ s16 k;
     }
     return 0;
 }
-
-extern RingCell gViewCells[];
-extern s16 gViewRowStart[][32];
 
 void spawnTrafficRow(forward, a, b)
 s16 forward;
@@ -1189,9 +1157,6 @@ u16 getMapCellAt(u32 x, u32 z) {
 u16 getMapCellAtPos(s32 x, s32 z) {
     return (gMapBlocks[((x >> 12) & 0x3F) + ((z >> 6) & 0x1FC0)].block->cells + (((u32)(x & 0xFFF) >> 8) + (((u32)(z & 0xFFF) >> 8) << 4)))->flags;
 }
-
-extern s16 gHitAngle;
-extern s16 gCarsTouchDist;
 
 s16 carsOverlap(Traffic *a, Traffic *b, s32 c) {
     s16 d;
@@ -1438,9 +1403,6 @@ void startTrafficFly(void) {
     t->func = trafficFlyTask;
 }
 
-extern SVECTOR gTrafficAheadFar;
-extern SVECTOR gTrafficAheadNear;
-extern s16 gSinTable[];
 void trafficCarTask(void);
 void keepTrafficOnRoad();
 
@@ -1641,7 +1603,6 @@ void trafficCarTask(void) {
 }
 
 int abs(int);
-extern s32 gModels[];
 u16 getMapCellAtPos(s32 x, s32 z);
 void trafficCarTask(void);
 
@@ -1769,9 +1730,6 @@ void drawGlowSprite(s16 *xy, s16 z, s16 tex, s16 shade, s32 size, u8 *col) {
     gNextPrim = p;
 }
 
-extern s16 gFlareSpread[];
-extern s16 gFlareTexs[];
-
 void drawLensFlare(xy, size)
 s16 *xy;
 s16 size;
@@ -1836,8 +1794,6 @@ s16 size;
         }
     } while (i--);
 }
-
-extern void drawLensFlare(s16 *sxy, s32 a);
 
 void sunTask(void) {
     SVECTOR v = {0xFA0, 0x7D0, 0xFA0, 0};
@@ -1960,8 +1916,6 @@ typedef struct {
     VECTOR pos;
 } FallingModelSpin;
 
-extern VECTOR gFallScales[];
-
 void groundPuffInitTask(void);
 
 void createFallingModel(s32 x, s32 z, s32 arg2, s16 model) {
@@ -2026,8 +1980,6 @@ typedef struct {
     s16 angle;
 } GroundPuff;
 
-extern void groundPuffTask(void);
-
 void groundPuffInitTask(void) {
     GroundPuff *p = (GroundPuff *)gCurTask->vals;
     s16 i;
@@ -2080,9 +2032,6 @@ void groundPuffTask(void) {
         updateWobble(&p->wobble[0], &p->wobbleSpeed[0]);
     }
 }
-
-extern VECTOR gStartPos;
-extern s16 gPlayerCarType;
 
 void bombHitTask(void) {
     Bomb *p = (Bomb *)gCurTask->vals;
@@ -2189,10 +2138,6 @@ void drawBombMarker(void) {
     }
 }
 
-extern s16 gStageOver;
-extern s16 gSinTable[];
-extern VECTOR gStartPos;
-extern s16 gPlayerCarType;
 void heliIntroTask(void);
 void carSlideTask(void);
 
@@ -2366,9 +2311,6 @@ void createShockwave(s16 a, s16 b, VECTOR *pos) {
 
 void func_8005A034() {
 }
-
-extern s32 gOtz;
-extern s16 gSinTable[];
 
 void shockwaveTask(void) {
     Shockwave *p = (Shockwave *)gCurTask->vals;
@@ -2567,8 +2509,6 @@ typedef struct {
     s16 exploded;
 } Chase;
 
-extern s16 gChasePath;
-
 void drawTrackIcon(s16 tex, s32 n) {
     SPRT *s = gNextPrim;
     Chase *o;
@@ -2603,8 +2543,6 @@ void drawTrackIcon(s16 tex, s32 n) {
 void func_8005AB64(void) {
     u8 unused[24];
 }
-
-extern s32 findPathPos(VECTOR *pos, s32 track);
 
 void chaseTask(void) {
     Chase *d = (Chase *)gCurTask->vals;
@@ -2705,9 +2643,6 @@ typedef struct {
     s32 x;
     s32 z;
 } PathPos;
-
-extern s16 gChasePath;
-extern VECTOR gTempPos3;
 
 s32 findPathPos(pos, track)
 VECTOR *pos;
@@ -2908,10 +2843,6 @@ void driveRival(void) {
     }
     p->pathPos = stepTowards(p->pathPos, n, 0x80);
 }
-
-extern s16 gRivalSpeeds[];
-extern DrawStep gDrawStepsChase[];
-extern u8 gDebrisVel[];
 
 void driveRival();
 void collideCarGround();

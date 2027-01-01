@@ -259,5 +259,7 @@ extern s16 gPedals[];
 extern s16 gBrakePedal;
 extern s16 gCardOverwrite;
 extern s16 gScoreScale[];
+extern s16 gPlayerZone;
+extern s16 gPlayerCarType;
 
 #endif /* DH3_GAME_H */
