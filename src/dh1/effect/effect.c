@@ -28,18 +28,6 @@
 #include "dh1/ui/text.h"
 #include "dh1/ui/title.h"
 
-extern u8 gShardQuads[4][4];
-extern u16 gTitleTpage2;
-extern u16 gTitleTpage3;
-extern s32 gTitleTex4Uv0;
-extern u16 gTitleTex4Uv2;
-extern u16 gTitleTex4Uv3;
-extern s32 gTitleTex4Uv4;
-extern s32 gTitleTex7Uv0;
-extern u16 gTitleTex7Uv2;
-extern u16 gTitleTex7Uv3;
-extern s32 gTitleTex7Uv5;
-extern struct Task *gShardsTask;
 void gasCloudListTask();
 s16 addGasCloud(void *item);
 void removeGasCloud(s16 i);
@@ -541,8 +529,6 @@ typedef struct {
     s16 count;
 } GasCloudList;
 
-extern struct Task *gGasCloudsTask;
-
 void createGasCloudList(void) {
     struct Task *task;
     GasCloudList *table;
@@ -632,26 +618,6 @@ void gassedTask(void) {
     }
 }
 
-typedef struct {
-    SVECTOR pos;
-    u8 pad8[0x20];
-    s16 unk28[16]; /* only set to random angles */
-    s16 angle[16];
-    s16 spin[16];
-    s16 phase[16];
-    s16 growth;
-    s16 unkAA; /* only set to 30 */
-    s16 fade[16];
-    s16 padCC[32];
-    s16 orbit[16];
-    s16 unk12C; /* only cleared */
-    s16 unk12E; /* only set to 32, the radius swirlTask turns the puffs at */
-    s16 spacing;
-    s16 height;
-    s16 unk134; /* only set to 30 */
-    s16 screenDist;
-} Swirl;
-
 s32 placeSwirlPuff(SVECTOR *pos, Swirl *d, s16 phase) {
     Swirl *vals = (Swirl *)gCurTask->vals;
     s16 dist = distanceXZ((SVECTOR *)pos, (SVECTOR *)d);
@@ -723,8 +689,6 @@ void drawScreenTint(s32 level) {
     }
     gNextPrim = mode;
 }
-
-extern s32 placeSwirlPuff(SVECTOR *pos, Swirl *d, s16 phase);
 
 void swirlTask(void) {
     Swirl *d = (Swirl *)gCurTask->vals;
@@ -1307,8 +1271,6 @@ void lerpUv(u8 *a, u8 *b, s16 t, u8 *out) {
     out[1] = lerp12(a[1], b[1], t);
 }
 
-extern void shatterFace(ModelFace *q, s32 y, s32 vy);
-
 void shatterModel(ModelInst *obj, s16 vy) {
     ModelFace *f;
     ModelFace q;
@@ -1371,26 +1333,6 @@ void createShardList(void) {
     }
 }
 
-/* A piece of a broken face; each face breaks into four. */
-typedef struct {
-    SVECTOR pos;
-    SVECTOR v[4];
-    u8 uv[4][2];
-    u16 tpage;
-    u16 clut;
-    SVECTOR rot;
-    s16 spinX, spinY, spinZ;
-    s16 pad42;
-    s16 vx, vy, vz;
-    s16 pad4A;
-    s16 bounces;
-    s16 floor;
-} Shard;
-
-typedef struct {
-    Shard piece[4];
-} ShardSet;
-
 typedef struct {
     u32 tag;
     u8 r0, g0, b0, code;
@@ -1407,8 +1349,6 @@ typedef struct {
     u8 u3, v3;
     u16 pad26;
 } BytesUvFT4;
-
-extern ShardSet gShards[];
 
 void shardsTask(void) {
     ShardList *d = (ShardList *)gCurTask->vals;
