@@ -7,6 +7,10 @@
 #include "dh1/state.h"
 
 extern GameState gGameState;
+extern s16 gHistoryAngles[];
+extern s16 gHealthQuarters[][4];
+extern u8 gLivesColorTop[];
+extern u8 gLivesColorBottom[];
 
 void scoreTask(void);
 void createHud(void);

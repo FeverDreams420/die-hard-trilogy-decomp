@@ -18,10 +18,6 @@
 #include "dh1/ui/hud.h"
 #include "dh1/ui/text.h"
 
-extern s16 gHistoryAngles[];
-extern s16 gHealthQuarters[][4];
-extern u8 gLivesColorTop[];
-extern u8 gLivesColorBottom[];
 void hudTask();
 
 s16 gHistoryAngles[48] = {
@@ -45,7 +41,6 @@ s16 gHealthQuarters[13][4] = {
     {0, 1, 0, 0},
     {0, 0, 0, 0},
 };
-
 
 void scoreTask(void) {
     s32 step;
