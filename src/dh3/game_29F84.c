@@ -21,35 +21,20 @@
 #include "dh3/ui/results.h"
 #include "dh3/ui/text.h"
 #include "dh3/engine/pad_types.h"
+#include "dh3/tables.h"
 
 void collideCarWallLines(Car *p);
-extern s32 gFrameCount;
-extern SVECTOR gZeroVec;
 s16 drawModelAt(void *a, VECTOR *pos, s16 *rot);
 void drawCarShadow(void *p);
 void startOrbitCamera(void);
-extern VECTOR gTempVec2;
-extern s16 gDrawView;
-extern s16 gLoadedLevel;
 void cameraInitTask(void);
 s16 randRange(s32);
-extern s16 gSinTable[];
-extern s16 gModelLight1;
-extern s16 gModelLight2;
-extern s16 gDebugView;
-extern s16 gDebugTextY;
-extern s32 gPad2PressedMapped;
-extern s16 gDebugAngle;
-extern void *gNextPrim;
 void wipeInitTask(void);
 void removeTasksByFlags(s16 mask);
 void collideCarWalls(Car *p);
-extern s16 gCarDamage;
 void collideCarGround(Car *p);
 void saveCarCorners(Car *p);
 void slideOnSlope(Car *p);
-
-extern u8 gRoadCellKinds[];
 
 void moveToRoad(VECTOR *p) {
     u8 *tbl;
@@ -144,11 +129,6 @@ typedef struct {
     SVECTOR v[4];
     u8 pad20[0x44];
 } CarStatsSprings;
-
-extern s16 gLevelKeepOnRoad[];
-extern s16 gDebugTextY;
-extern SVECTOR gSlopeVec;
-extern SVECTOR gZeroVec;
 
 s16 updateSuspension(void) {
     Car *p = (Car *)gCurTask->vals;
@@ -362,11 +342,6 @@ void updateSiren(Car *p, s16 on) {
     gModelLight2 = 0;
 }
 
-extern s16 gMapZone1Count;
-extern s16 gMapZone2Count;
-extern MapZone gMapZones1[];
-extern MapZone gMapZones2[];
-
 s16 getMapZone(s32 x, s32 z) {
     s16 i;
 
@@ -523,13 +498,6 @@ typedef struct {
     u8 pad54[0x10];
 } CarStatsTask;
 
-extern s16 gPedals[];
-extern s16 gBrakePedal;
-extern s16 gTextOt;
-extern s16 gScoreScreenOn;
-extern s16 gPlayerZone;
-extern volatile s32 gPadMapped[];
-extern u8 gPlayerModel[];
 void playBigCrash(void *p);
 void skipToNextBomb(void);
 void restartStage(void);
@@ -739,13 +707,6 @@ void copyModel(PackedModel *src, PackedModel *dst) {
     }
 }
 
-extern s16 gBloodOnScreen;
-extern s16 gWiperDir;
-extern s16 gWiperAngle;
-extern s16 gWiperSpeed;
-extern VECTOR gBombPoints[];
-extern void *gCarModels[];
-extern u8 gPlayerModel[];
 void copyModel();
 void getModelSize(s16 id, s32 *box);
 
@@ -785,13 +746,6 @@ typedef struct {
     u8 pad20[0x44];
 } CarStatsInit;
 
-extern CarFloor gCarStartStates[];
-extern s16 gCarDamage;
-extern s16 gUnusedCarInit;
-extern s16 gEngineState;
-extern s16 gEngineRev;
-extern s16 gLastSpeed;
-extern s16 gEngineTime;
 void saveCarCorners();
 
 void initCar(s16 type, void *p) {

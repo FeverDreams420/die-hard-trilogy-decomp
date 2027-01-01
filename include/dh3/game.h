@@ -261,5 +261,15 @@ extern s16 gCardOverwrite;
 extern s16 gScoreScale[];
 extern s16 gPlayerZone;
 extern s16 gPlayerCarType;
+extern SVECTOR gSlopeVec;
+extern s16 gMapZone1Count;
+extern s16 gMapZone2Count;
+extern MapZone gMapZones1[];
+extern MapZone gMapZones2[];
+extern s16 gBloodOnScreen;
+extern s16 gWiperDir;
+extern s16 gWiperAngle;
+extern s16 gWiperSpeed;
+extern s16 gEngineTime;
 
 #endif /* DH3_GAME_H */

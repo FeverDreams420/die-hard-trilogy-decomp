@@ -5,6 +5,7 @@
 
 #include "common.h"
 #include "psyq/libgte.h"
+#include "dh3/game_types.h"
 
 extern s16 gLoadingScreen;
 extern s16 gUnusedMapView;
@@ -28,5 +29,12 @@ extern u8 gColorPeach[];
 extern s16 gTrafficDelay;
 extern s16 gRivalSpeeds[];
 extern u8 gDebrisVel[];
+extern u8 gRoadCellKinds[];
+extern s16 gLevelKeepOnRoad[];
+extern CarFloor gCarStartStates[];
+extern s16 gUnusedCarInit;
+extern s16 gEngineState;
+extern s16 gEngineRev;
+extern s16 gLastSpeed;
 
 #endif /* DH3_TABLES_H */
