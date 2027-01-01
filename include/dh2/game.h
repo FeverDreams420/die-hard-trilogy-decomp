@@ -195,5 +195,6 @@ extern s16 gMenuPad;
 extern u16 gVblankPaused;
 extern s16 gCardOverwrite;
 extern s16 gSoundOff;
+extern s32 gPad2Mapped;
 
 #endif /* DH2_GAME_H */

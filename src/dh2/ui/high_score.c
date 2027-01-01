@@ -25,11 +25,9 @@
 #include "dh2/ui/high_score.h"
 #include "dh2/ui/results.h"
 #include "dh2/ui/text.h"
-
-extern TaskData *createTask(void (*fn)(), s16 flags, s16 size);
-
-extern s16 gSpotX;
-extern s16 gSpotZ;
+#include "dh2/tables.h"
+#include "dh2/strings.h"
+#include "dh2/game_3DE84.h"
 
 s16 getSpotBrightness(SVECTOR *pos) {
     s16 dx = pos->vx - gSpotX;
@@ -57,10 +55,6 @@ typedef struct {
     u8 pad0[0x266];
     u8 taken[1];
 } LetterOwner;
-
-extern s16 gStageCenterDepth;
-
-extern void drawHeldLetter();
 
 void letterFallTask(void) {
     FallingLetter *p = (FallingLetter *)gCurTask->vals;
@@ -92,8 +86,6 @@ void letterFallTask(void) {
     removeCurrentTask();
 }
 
-extern SVECTOR gStageCenter;
-
 void createFallingLetter(s32 a, s16 b) {
     struct Task *t = createPlainTask(letterFallTask, 0x48);
     s16 n;
@@ -118,8 +110,6 @@ void createFallingLetter(s32 a, s16 b) {
         transformPoint(&d->rot, &gTempPos, &gStageCenter, &d->pos);
     }
 }
-
-extern SVECTOR gStageCenter;
 
 typedef struct {
     u8 pad0[0x3E];
@@ -182,13 +172,6 @@ typedef struct {
     u8 padE[6];
     LetterFace faces[1];
 } LetterMesh;
-
-extern SVECTOR gLetterVerts[];
-extern u8 gLetterOrangeA[];
-extern u8 gLetterOrangeB[];
-extern u8 gLetterBlueA[];
-extern u8 gLetterBlueB[];
-extern s32 gFont[];
 
 void drawHeldLetter(pos, arg1, arg2, arg3, arg4)
     SVECTOR *pos;
@@ -483,13 +466,6 @@ s32 gNameCamY = 0x688;
 
 s32 gNameCamPitch = -0x28;
 
-extern s32 gOrbitCamZ;
-extern s32 gOrbitCamY;
-extern s32 gOrbitCamPitch;
-extern s32 gNameCamZ;
-extern s32 gNameCamY;
-extern s32 gNameCamPitch;
-
 void setOrbitCamera(s16 y, s16 unused) {
     s16 vy = gOrbitCamY;
     s16 vz = gOrbitCamZ;
@@ -581,13 +557,6 @@ typedef struct {
     s16 padUsed;
 } NameEntryDraw;
 
-extern char gTextUseSecondControllerToEnter[];
-extern char gTextYippieKiYay[];
-extern char gTextChooseYourVillains[];
-extern struct Task *volatile gNameEntryTask;
-extern s16 gMenuPad;
-extern s16 gLastDeathSound;
-extern s16 gLevelEndSpeech[];
 void highScoreInitTask(void);
 void createFallingLetter(s32 a, s16 b);
 s16 readMenuPad(void);
@@ -859,8 +828,6 @@ void spotlightInitTask(void) {
     }
 }
 
-extern s16 gSpotY;
-
 void resetSpotlight(void) {
     gSpotX = 0;
     gSpotY = 0;
@@ -1078,12 +1045,6 @@ typedef struct {
     s16 timeout;
 } HighScores;
 
-extern char gTextHardestScores[];
-extern volatile s32 gPadMapped[];
-extern s32 gPad2Mapped;
-
-extern void createScoreWalker(void);
-
 void highScoreTask(void) {
     HighScores *d = (HighScores *)gCurTask->vals;
     RECT unused = {0, 0, 3000, 0};
@@ -1162,8 +1123,6 @@ void highScoreTask(void) {
     gDebugStep = 13;
 }
 
-extern AnimKind gAnimKinds[];
-
 void nextWalkerAnim(Actor *p) {
     s16 r = randRange(0x57);
 
@@ -1211,9 +1170,6 @@ void scoreWalkerTask(void) {
         initScoreWalker(p);
     }
 }
-
-extern void initScoreWalker(Actor *obj);
-extern void scoreWalkerTask(void);
 
 void createScoreWalker(void) {
     TaskData *task;

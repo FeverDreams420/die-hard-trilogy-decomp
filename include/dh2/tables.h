@@ -33,5 +33,6 @@ extern u8 gColorNavy[];
 extern CollisionFace *gGrenadeFace;
 extern s16 gHeadTexs[];
 extern s16 gNextLook;
+extern SVECTOR gStageCenter;
 
 #endif /* DH2_TABLES_H */

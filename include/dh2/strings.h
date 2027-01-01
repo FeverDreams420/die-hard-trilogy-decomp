@@ -100,5 +100,8 @@ extern char gTextFormatCard[];
 extern char gTextGiveUp[];
 extern char gTextOverwrite[];
 extern char gTextOverwriteOldGame[];
+extern char gTextUseSecondControllerToEnter[];
+extern char gTextChooseYourVillains[];
+extern char gTextHardestScores[];
 
 #endif /* DH2_STRINGS_H */
