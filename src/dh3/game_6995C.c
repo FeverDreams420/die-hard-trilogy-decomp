@@ -9,6 +9,10 @@
 #include "dh3/game_6995C.h"
 #include "dh3/gfx/transform.h"
 #include "dh3/ui/results.h"
+#include "dh3/strings.h"
+#include "dh3/ui/text.h"
+#include "dh3/movie.h"
+#include "dh3/tables.h"
 
 s16 randRange(s32);
 void releaseMapObj(s32 arg);
@@ -38,9 +42,6 @@ typedef struct {
     s16 voice;
 } Heli;
 
-extern char gTextHeliCam[];
-extern s16 drawText(s32 x, s32 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
-extern char *getText(char *);
 void updateMapView(void);
 
 void heliIntroTask(void) {
@@ -82,9 +83,6 @@ void heliIntroTask(void) {
         c->drawn = 0;
     }
 }
-
-extern u16 gShadowTex;
-extern s16 gUnusedHeliPhase;
 
 void heliLeaveTask(void) {
     Heli *p = (Heli *)gCurTask->vals;
@@ -290,9 +288,6 @@ void createHeli(s16 x, s16 z, PickupSrc *src) {
         }
     }
 }
-
-extern s16 gGlowRadii[];
-extern s16 gGlowAngles[];
 
 void initGlowTables(void) {
     s16 i = 0x7F;

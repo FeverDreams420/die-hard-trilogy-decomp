@@ -88,5 +88,6 @@ extern char gTextLastChance[];
 extern char gTextLivesLeft[];
 extern char gTextDieHardTrilogy[];
 extern char gTextPressStartToPlay[];
+extern char gTextHeliCam[];
 
 #endif /* DH3_STRINGS_H */
