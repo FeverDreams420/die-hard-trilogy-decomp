@@ -5,6 +5,14 @@
 
 #include "common.h"
 
+extern s32 *gMapData;
+extern s16 gMapDepth;
+extern s16 gMapWidth;
+extern s32 *gMapFileBuf;
+extern s32 *gFarBlockData;
+extern s16 gUnusedCircleCamera;
+extern s16 gTimeWarned;
+
 void unpackLevelTask(void);
 void copyDataTask(void);
 void initLevel(s16 a);

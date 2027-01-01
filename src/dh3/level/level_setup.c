@@ -15,6 +15,7 @@
 #include "dh3/gfx/transform.h"
 #include "dh3/level/level_setup.h"
 #include "dh3/ui/results.h"
+#include "dh3/ui/text.h"
 
 s16 randRange(s32);
 void removeTasksByFlags(s16 mask);
@@ -287,8 +288,6 @@ void assignBlocksToSwaps(void) {
     } while (i--);
 }
 
-extern s32 *gMapData;
-
 void mapLoaded(void) {
     gMapData = gLoadPtr;
     gLoadPtr = (s32 *)((u8 *)gLoadPtr + getFileSize(gLoadedLevel + 0x20));
@@ -296,10 +295,6 @@ void mapLoaded(void) {
     gLoadState = 6;
     removeCurrentTask();
 }
-
-extern s16 gMapDepth;
-extern s16 gMapWidth;
-extern s32 *gMapFileBuf;
 
 void loadFarBlocksTask(void);
 
@@ -353,8 +348,6 @@ void unpackLevelTask(void) {
     (*state)++;
 }
 
-extern s32 *gFarBlockData;
-
 void loadFarBlocksTask(void) {
     gCopySrc = getPackEntry(gLevelPack, 3);
     gCopyPos = 0;
@@ -378,10 +371,6 @@ void copyDataTask(void) {
         gCurTask->func = gCurTask->saved;
     }
 }
-
-extern s16 gPlayerCarType;
-extern s16 gCarDamage;
-extern s16 gCurLevel;
 
 void initWallLines(void);
 void storeProgress(void);
@@ -422,8 +411,6 @@ void initLevel(s16 level) {
     gStageOver = 0;
 }
 
-extern s16 gUnusedCircleCamera;
-
 void circleCameraTask(void) {
     Camera *p = (Camera *)gCurTask->vals;
     Car *src = (Car *)gTaskPtrs1[3]->vals;
@@ -452,9 +439,6 @@ void circleCameraInitTask(void) {
 
 void func_80050274(void) {
 }
-
-extern s16 gTimeWarned;
-extern s16 gStageClearPlayed;
 
 void nextBomb(void) {
     BombTimer *p;
@@ -501,8 +485,6 @@ void nextBomb(void) {
         }
     }
 }
-
-extern VECTOR gStartPos;
 
 void skipToNextBomb(void) {
     s16 n = gBombIndex;
@@ -625,9 +607,6 @@ s16 createFireWalls(void) {
     return r;
 }
 
-extern SVECTOR gZeroVec;
-extern void *gNextPrim;
-
 u16 gFlashTexs[3] = {24560, 24600, 25520};
 
 void bombFlashTask(void) {
@@ -737,8 +716,6 @@ void bombTimerInitTask(void) {
     resumeBombTimer();
     gCurTask->func = bombTimerTask;
 }
-
-extern VECTOR gSubwayStarts[];
 
 void placePlayer(void) {
     Car *p = (Car *)gTaskPtrs1[3]->vals;
