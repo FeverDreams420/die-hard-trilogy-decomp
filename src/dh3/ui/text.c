@@ -7,18 +7,14 @@
 #include "dh3/game.h"
 #include "dh3/engine/system.h"
 #include "dh3/ui/text.h"
+#include "dh3/ui/font.h"
 
 s16 randRange(s32);
-extern s16 drawText(s32 x, s32 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
 void *getPackEntry(void *data, s16 i);
-
-extern s32 gFont[];
 
 u16 gTitleClutRows[] = {
     0, 0, 1, 0, 2, 2, 3, 4, 5, 6, 7, 8, 8, 8, 9, 3,
 };
-
-extern SVECTOR gLogoCameraPos;
 
 void updateLogoCamera(void) {
     gRelPos.vx = -gLogoCameraPos.vx;
@@ -47,25 +43,6 @@ void setDrawAreaRows(s32 top, s32 bottom) {
     AddPrim(gCurOt + 0xF9, area++);
     gNextPrim = area;
 }
-
-typedef struct {
-    u8 u0, v0;
-    u16 clut;
-    u8 u1, v1;
-    u16 tpage;
-    u8 u2, v2;
-    u16 pad0;
-    u8 u3, v3;
-    u16 pad1;
-    u8 unk10[0x10];
-    u8 u4, v4;
-    u16 tpage2;
-    u8 u5, v5;
-    u16 tpage3;
-    u8 unk28[0x14];
-} TitleTexture;
-
-extern TitleTexture gTitleTextures[8];
 
 typedef struct {
     s16 unk0;
@@ -187,8 +164,6 @@ void logoTask(void) {
     }
 }
 
-extern void logoTask(void);
-
 void logoInitTask(void) {
     Logo *p = (Logo *)gCurTask->vals;
     SVECTOR pos = {100, 0, 0};
@@ -229,8 +204,6 @@ void initTitleTextures(void) {
         gTitleTextures[i].clut = GetClut(0x2C0, *clut++);
     }
 }
-
-extern s32 gLetterFaceCount;
 
 s16 initLetterMesh(LogoMesh *m, s32 center) {
     s16 minx = 0x4000;
@@ -302,8 +275,6 @@ s16 initLetterMesh(LogoMesh *m, s32 center) {
     return width;
 }
 
-extern s8 gLetterWidths[];
-
 void initFont(void) {
     s16 i;
 
@@ -315,12 +286,6 @@ void initFont(void) {
         gLetterWidths[i] = 30;
     } while (i--);
 }
-
-extern s16 gTextOt;
-extern s16 gTextLeftAlign;
-extern s16 gTextScaleX;
-extern SVECTOR gTextRot;
-extern s16 gTextSemi;
 
 s16 drawText(x, y, text, sx, sy, top, bottom)
     s16 x;
@@ -498,8 +463,6 @@ void drawTextSemi(s16 x, s16 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6) {
     drawText(x, y, text, a3, a4, a5, a6);
 }
 
-extern char gNumberText[];
-
 void drawPaddedNumber(short x, short y, unsigned int value, int d, int a, u8 *b, u8 *c, short len) {
     short i, j;
 
@@ -630,29 +593,6 @@ s32 distanceXZ(Point3 *a, Point3 *b) {
     return SquareRoot0(dx * dx + dz * dz);
 }
 
-typedef struct {
-    s16 x;
-    s16 y;
-    s16 z;
-    u8 pad6[0x22];
-    s16 angles[16];
-    s16 angle[16];
-    s16 spin[16];
-    s16 phase[16];
-    s16 growth;
-    s16 unkAA;
-    s16 fade[16];
-    s16 unkCC[16];
-    s16 unkEC[16];
-    s16 orbit[16];
-    s16 unk12C;
-    s16 unk12E;
-    s16 spacing;
-    s16 height;
-    s16 unk134;
-    s16 screenDist;
-} Swirl;
-
 s32 placeSwirlPuff(SVECTOR *pos, Swirl *d, s16 h) {
     s16 dist = distanceXZ((Point3 *)pos, (Point3 *)d);
     s16 t = gSinTable[(dist * 6 + 0x400) & 0xFFF];
@@ -667,8 +607,6 @@ s32 placeSwirlPuff(SVECTOR *pos, Swirl *d, s16 h) {
     pos->vy = d->y + ((vals->height * h) >> 12);
     return 0;
 }
-
-extern u16 gTitleTex0Tpage;
 
 void drawFadeTile(s32 level) {
     TILE *t = gNextPrim;
@@ -699,18 +637,6 @@ void drawFadeTile(s32 level) {
     gNextPrim = (void *)((u8 *)p + 12);
 }
 
-extern struct Task *createTaskAfterCurrent(void (*func)(void), s16 flags);
-extern void swirlTask(void);
-
-extern s32 placeSwirlPuff(SVECTOR *pos, Swirl *d, s16 phase);
-extern u32 gTitleTex7Uv0;
-extern u32 gTitleTex7Uv5;
-extern u16 gTitleTex7Uv2;
-extern u16 gTitleTex7Uv3;
-extern u32 gTitleTex4Uv0;
-extern u32 gTitleTex4Uv4;
-extern u16 gTitleTex4Uv2;
-extern u16 gTitleTex4Uv3;
 int abs(int);
 
 void swirlTask(void) {
