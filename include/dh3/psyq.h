@@ -5,6 +5,7 @@
 
 #include "common.h"
 #include "psyq/libgpu.h"
+#include "dh3/gun.h"
 
 long SetRCnt(unsigned long spec, unsigned short target, long mode);
 long StartRCnt(unsigned long spec);
@@ -16,5 +17,9 @@ void SetVideoMode(s32 mode);
 void __main(void);
 DRAWENV *SetDefDrawEnv(DRAWENV *env, s32 x, s32 y, s32 w, s32 h);
 s32 open(char *name, s32 mode);
+void bzero(void *p, s32 n);
+s32 SysEnqIntRP(s32 prio, GunIntRP *rp);
+s32 SysDeqIntRP(s32 prio, GunIntRP *rp);
+s32 ChangeClearRCnt(s32 t, s32 m);
 
 #endif /* DH3_PSYQ_H */
