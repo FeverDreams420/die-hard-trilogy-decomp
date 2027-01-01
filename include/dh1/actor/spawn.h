@@ -14,6 +14,16 @@ extern s16 gLiftsMoving;
 extern s16 gFloorHostages;
 extern s16 gEvents[];
 extern Actor *gActors[];
+extern void (*gSpawnFuncs[])();
+extern SVECTOR gFormations[][8];
+extern void (*gKindTasks[])();
+extern s16 gEnemiesKilled;
+extern s16 gFloorHostagesKilled;
+extern s16 gActorCount;
+extern s16 gHostageAimersLeft;
+extern s16 gUnusedSpawner;
+extern s16 gHostageAimersKilled;
+extern struct Task *gBodyListTask;
 
 void createBodyList(void);
 void addBody();

@@ -33,16 +33,6 @@
 
 void walkInTask(void);
 void walkInStartTask(void);
-extern void (*gSpawnFuncs[])();
-extern SVECTOR gFormations[][8];
-extern void (*gKindTasks[])();
-extern s16 gEnemiesKilled;
-extern s16 gFloorHostagesKilled;
-extern s16 gActorCount;
-extern s16 gHostageAimersLeft;
-extern s16 gUnusedSpawner;
-extern s16 gHostageAimersKilled;
-extern struct Task *gBodyListTask;
 void bodyListTask(void);
 void spawnerTask();
 s16 startSpawnGroup();
@@ -145,7 +135,6 @@ void (*gKindTasks[20])() = {
     placePickupTask, placePickupTask, bossInitTask,
     bossInitTask, bossInitTask, hostageAimerInitTask, createHelicopter,
 };
-
 
 void createBodyList(void) {
     struct Task *task;
