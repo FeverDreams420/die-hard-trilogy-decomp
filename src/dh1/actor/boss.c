@@ -32,13 +32,8 @@
 #include "dh1/ui/text.h"
 #include "dh1/ui/title.h"
 
-extern s16 gCameraOffsetZ;
-extern u8 *gModel78;
-extern struct Task *gHelicopterActorTask;
 void helicopterActorTask();
 s32 drawRotor();
-
-extern void updateGuards(Actor *leader, s16 circle);
 
 void bossTask(void) {
     Actor *obj = (Actor *)gCurTask->vals;
@@ -349,8 +344,6 @@ void bossTask(void) {
     obj->box.damage = 0;
 }
 
-extern void createGuards(Actor *parent, s16 anim, s16 f2, s16 f4, s16 f102);
-
 void bossInitTask(void) {
     Actor *obj = (Actor *)gCurTask->vals;
     BossPlan *sub = &obj->plan.boss;
@@ -454,8 +447,6 @@ void bossInitTask(void) {
     updateGuards(obj, 0);
     gCurTask->func = bossTask;
 }
-
-extern Actor *gGuards[];
 
 void placeGuard(BossPlan *owner, Actor *obj) {
     GuardPlan *sub = &obj->plan.guard;
@@ -1494,9 +1485,6 @@ void createHelicopter(HelicopterSpawn *arg) {
 
 void helicopterActorTask(void) {
 }
-
-extern Collider gRotorBox;
-extern void (*gSemiFaceFuncs[])(ModelFace *);
 
 s32 drawRotor(ModelFace *p, SVECTOR *pos, SVECTOR *ang) {
     s16 sxy[2];
