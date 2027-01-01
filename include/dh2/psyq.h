@@ -8,5 +8,13 @@
 
 MATRIX *TransMatrix(MATRIX *m, VECTOR *v);
 void SetGeomScreen(s32 a);
+long SetRCnt(unsigned long spec, unsigned short target, long mode);
+long StartRCnt(unsigned long spec);
+long ResetRCnt(unsigned long spec);
+long DisableEvent(long event);
+s32 GetSp(void);
+void SetSp(s32 sp);
+void SetDrawOffset(void *p, u16 *ofs);
+void FntFlush(s32 id);
 
 #endif /* DH2_PSYQ_H */

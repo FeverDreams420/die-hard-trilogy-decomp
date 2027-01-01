@@ -5,6 +5,8 @@
 
 #include "common.h"
 
+extern s32 *gMovieImage;
+
 void setCdVolumeFull(void);
 void resetForMovie(void);
 void startTitleMovie(void);

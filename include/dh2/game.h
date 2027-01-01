@@ -138,5 +138,31 @@ typedef struct {
 } CdFile;
 
 extern CdFile *gCdFiles;
+extern s16 gTitleShowCount;
+extern s16 gCrosshairSemi;
+extern s16 gCardListPending;
+extern s16 gGameNumber;
+extern s16 gButtonMap;
+extern MapGrid gMap;
+extern u8 gJointMem[];
+extern s16 gCurWeapon;
+extern s16 gFireMode;
+extern s16 gGunShotHeld;
+extern s16 gAutoZoom;
+extern s16 gRouteWaitPath;
+extern u8 gScriptFlags[];
+extern s16 gCameraPathId;
+extern s16 gActorCount;
+extern volatile s16 gUnusedDispSwap;
+extern u8 *gPadBuffer0;
+extern u8 *gPadBuffer1;
+extern s32 gDebugFont3;
+extern s16 gGunActive;
+extern s16 gDrawClipX;
+extern s16 gDrawView;
+extern u32 *gCurOt2;
+extern s16 gScreenWobble[];
+extern s16 gScreenWobbleSpeed[];
+extern u8 gProgressPercent;
 
 #endif /* DH2_GAME_H */

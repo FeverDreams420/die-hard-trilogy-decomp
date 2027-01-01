@@ -1,0 +1,10 @@
+#ifndef DH2_UI_FONT_H
+#define DH2_UI_FONT_H
+
+/* Font (src/dh2/ui/font.c). */
+
+#include "common.h"
+
+extern s16 gUnusedGameInit3;
+
+#endif /* DH2_UI_FONT_H */

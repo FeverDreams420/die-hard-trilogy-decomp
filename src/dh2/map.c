@@ -14,29 +14,22 @@
 #include "dh2/psyq.h"
 #include "dh2/vec.h"
 #include "dh2/game_types.h"
+#include "dh2/ui/text.h"
+#include "dh2/tables.h"
+#include "dh2/ui/font.h"
+#include "dh2/gfx/matrix.h"
+#include "dh2/gfx/draw.h"
+#include "dh2/gfx/transform.h"
+#include "dh2/game_3DE84.h"
+#include "dh2/level/level_end.h"
 
 MATRIX *setViewRotation(SVECTOR *r, MATRIX *m);
 s32 stepTowards(s32 value, s32 target, s32 step);
 
-extern void (*volatile gDeadTaskFunc)(void);
-
 INCLUDE_RODATA("asm/dh2/nonmatchings/map", D_80087F7C);
-
-extern s32 gModelsLoaded;
-extern DrawStep gDrawStepsNormal[];
-
-extern DrawStep *gDrawSteps;
-typedef struct {
-    char text[32];
-    u8 r, g, b, pad;
-    u8 r2, g2, b2, pad2;
-    s16 x;
-    s16 y;
-} CreditLine;
 
 /* s16 here, s32 in dh2.c: the calls differ. */
 s16 lerp12(s16 a, s16 b, s32 t);
-extern s16 drawText(s32 x, s32 y, const char *text, s32 a3, s32 a4, u8 *c0, u8 *c1);
 
 void drawCredits(const CreditLine *lines, s16 t) {
     u8 c0[8];
@@ -84,10 +77,6 @@ void drawCredits(const CreditLine *lines, s16 t) {
         y += sy * 15 >> 9;
     }
 }
-
-extern CreditLine gCreditsPage1[];
-
-extern CreditLine gCreditsPage2[];
 
 void drawCredits(const CreditLine *lines, s16 t);
 void startTitleMovie(void);
@@ -140,30 +129,6 @@ void applyOptions(void);
 void buildDepthClutTable(void);
 void resetLevel(void);
 void startBootLoadTask(void);
-extern s16 gGunStarted;
-extern s16 gVblankEventOpen;
-extern s16 gJointsReady;
-extern s16 gScoreScreenOn;
-extern u16 gSoundsLoaded;
-extern s16 gUnusedGameInit0;
-extern s16 gUnusedGameInit1;
-extern SaveData *gSaveData;
-extern Options *gOptions;
-extern s16 gQuitRequested;
-extern s32 gPlayTime;
-extern s32 gScore;
-extern s32 gPendingScore;
-extern u8 gUnusedGameInit2;
-extern s16 gEndReason;
-extern s16 gTitleShowCount;
-extern s16 gCdAudioState;
-extern s16 gCrosshairSemi;
-extern s16 gCardListPending;
-extern s16 gLevel;
-extern s16 gGameNumber;
-extern s16 gUnusedGameInit3;
-extern s16 gDispOffsetY;
-extern s16 gButtonMap;
 
 void initGameTask(void) {
     SVECTOR unused;
@@ -218,12 +183,6 @@ s32 func_8001EA7C(void) {
     return 0xB1;
 }
 
-extern void EnterCriticalSection(void);
-extern void ExitCriticalSection(void);
-extern long SetRCnt(unsigned long spec, unsigned short target, long mode);
-extern long StartRCnt(unsigned long spec);
-extern long ResetRCnt(unsigned long spec);
-extern long gVblankEvent;
 long vblankHandler();
 
 void openVblankEvent(void) {
@@ -241,8 +200,6 @@ void openVblankEvent(void) {
     }
 }
 
-extern long DisableEvent(long event);
-
 void closeVblankEvent(void) {
     if (gVblankEventOpen != 0) {
         EnterCriticalSection();
@@ -252,10 +209,6 @@ void closeVblankEvent(void) {
         gVblankEventOpen = 0;
     }
 }
-
-extern SVECTOR gSavedCameraRot;
-extern SVECTOR gSavedCameraPos;
-extern s16 gViewReset;
 
 void saveCamera(void) {
     SetFogNear(0x7D00, 0x100);
@@ -302,22 +255,6 @@ void resetViewMatrix(void) {
     SetTransMatrix(&gViewMatrix);
     gViewReset = 1;
 }
-
-extern MapGrid gMap;
-extern void (*gTopDownDrawFuncs[])(MapObj *o);
-extern u8 *gRawFT4Start;
-
-extern RingCell gViewCells[];
-extern s16 gViewRowStart[][32];
-extern s16 gLevelIsDark[];
-extern s16 gLevelRingCounts[];
-extern u16 gViewRingAngles[];
-extern MapObjFunc gNearDrawFuncs[];
-extern MapObjFunc gFarDrawFuncs[];
-extern MapObjFunc gTopDownNearDrawFuncs[];
-extern s32 gMapSavedSp;
-extern s32 GetSp(void);
-extern void SetSp(s32 sp);
 
 #define DRAW_CELL(cx, cz, tbl)                                    \
     if ((cx) < gMap.w && (cz) < gMap.h) {             \
@@ -474,13 +411,8 @@ void drawMapTopDown(void) {
     }
 }
 
-extern SVECTOR gZeroVec;
-extern VECTOR gTempVec2;
-extern s16 gModelDepth;
-extern MATRIX *rotMatrixYZX(SVECTOR *r, MATRIX *m);
 s32 absInt(s32 x);
 void addTarget(void);
-extern SVECTOR gRelPos;
 
 typedef struct ScreenModelPart {
     u8 pad0[0x14];
@@ -649,10 +581,6 @@ s32 drawModelShadow(FlatPrim *p, SVECTOR *pos, SVECTOR *ang, s16 flag) {
     return 6;
 }
 
-extern s32 gFlipCount;
-extern s32 gOtz;
-extern void drawModelQuadSemi(FlatPrim *p);
-
 s32 drawFlatMesh(FlatPrim *p, SVECTOR *pos, SVECTOR *ang) {
     s16 sxy[2];
     VECTOR scale = {16000, 16000, 16000};
@@ -692,7 +620,6 @@ s32 drawFlatMesh(FlatPrim *p, SVECTOR *pos, SVECTOR *ang) {
     return 0;
 }
 
-extern s32 *gLoadPtr;
 u32 getPackEntrySize(void *data, s16 i);
 s32 getPackEntryUnused0(void *data, s16 i);
 void *getPackEntry(void *data, s16 i);
@@ -770,8 +697,6 @@ void loadModelsTask(void) {
     } while (n < 20);
 }
 
-extern u8 gJointMem[];
-extern Joints *gJoints;
 void loadModelsTask(void);
 
 void startModelLoad(s32 arg0) {
@@ -794,7 +719,6 @@ void startModelLoad(s32 arg0) {
     }
 }
 
-extern SVECTOR gMapViewPos;
 void updateLogoCamera(void);
 
 void resetCamera(void) {
@@ -810,8 +734,6 @@ void resetCamera(void) {
     updateLogoCamera();
 }
 
-extern void scaleViewMatrix(MATRIX *m);
-
 void updateViewMatrix(void) {
     gRelPos.vx = -gCameraPos.vx;
     gRelPos.vy = -gCameraPos.vy;
@@ -824,7 +746,6 @@ void updateViewMatrix(void) {
     SetTransMatrix(&gViewMatrix);
 }
 
-extern s16 gUseRolledView;
 MATRIX *setViewRotationRolled(SVECTOR *rot, MATRIX *m);
 
 void applyMapView(void) {
@@ -871,7 +792,6 @@ void initFixedCameraTask(void) {
     fixedCameraTask();
 }
 
-extern CameraPath *gCameraPaths;
 void evalPath(CameraPath *m, u32 t, s32 a, SVECTOR *pos, SVECTOR *ang);
 void transformPointZYX(SVECTOR *rot, SVECTOR *v, SVECTOR *base, SVECTOR *out);
 void lookAtAngles(Point3 *from, Point3 *to, Point3 *out);
@@ -962,36 +882,6 @@ void followPath(PathFollow *p, SVECTOR *d) {
     lookAtAngles((Point3 *)&p->rot, (Point3 *)&gZeroVec, (Point3 *)&p->ang);
 }
 
-typedef struct {
-    s16 unk0;
-    s16 y0;
-    u8 pad4[6];
-    s16 y1;
-    u8 padC[6];
-    s16 unk12;
-    u8 pad14[0xEC];
-    s32 len;
-    u8 pad104[0xA4];
-    s16 kind;
-} CameraPathView;
-
-extern SpawnPoint *gSpawns;
-extern SVECTOR gCameraRot;
-extern u8 *gRoutes;
-extern u8 gColorRed[];
-extern u8 gColorWhite[];
-
-extern WeaponSlot gWeaponSlots[2];
-extern s16 gCurWeapon;
-extern s16 gFireMode;
-extern s16 gGunShotHeld;
-extern s16 gAutoZoom;
-extern s16 gRouteWaitPath;
-extern u8 gScriptFlags[];
-extern s16 gAimScale;
-extern s16 gAimStep;
-extern s16 gCameraPathId;
-extern CameraPathView *gCurCameraPath;
 void showBonusText(s16 arg0);
 void playScriptSpeech();
 
@@ -1146,15 +1036,11 @@ void runCameraOp(Camera *p) {
     } while (more != 0);
 }
 
-extern SVECTOR gCameraLean;
-
 void setCameraLean(s16 x, s16 y, s16 z) {
     gCameraLean.vx = stepTowards(gCameraLean.vx, x, 1);
     gCameraLean.vy = stepTowards(gCameraLean.vy, y, 1);
     gCameraLean.vz = stepTowards(gCameraLean.vz, z, 1);
 }
-
-extern SVECTOR gCameraBob;
 
 void setCameraBob(s16 x, s16 y, s16 z) {
     gCameraBob.vx = stepTowards(gCameraBob.vx, x, 1);
@@ -1189,8 +1075,6 @@ void cameraSlowSmooth(void) {
     bobCameraRot(p);
     bobCameraPos(p);
 }
-
-extern CameraPathView *gCurCameraPath;
 
 void cameraJump(void) {
     Camera *p = (Camera *)gTaskPtrs[1]->vals;
@@ -1323,8 +1207,6 @@ void cameraJog(void) {
     bobCameraPos(buf);
 }
 
-extern s16 gCameraRotZ[];
-
 void cameraFall(void) {
     Camera *p = (Camera *)gCurTask->vals;
 
@@ -1343,10 +1225,6 @@ void cameraFall(void) {
     }
 }
 
-extern CameraKind gCameraKinds[];
-extern s16 gCameraPathId;
-extern s16 gActorCount;
-extern u8 gColorGreen[];
 void wipeInitTask(void);
 void drawNumber();
 void runCameraOp();
@@ -1416,8 +1294,6 @@ void cameraTask(void) {
 void initPathFollow(PathFollow *, SVECTOR *);
 void cameraTask(void);
 
-extern s16 gRouteWaitPath;
-
 void cameraInitTask(void) {
     Camera *p = (Camera *)gCurTask->vals;
 
@@ -1456,9 +1332,6 @@ void cameraInitTask(void) {
         gCurTask->func = cameraTask;
     }
 }
-
-extern s16 gMoviePlaying;
-extern s32 *gMovieImage;
 
 void resetMovie(void) {
     gMoviePlaying = -1;
@@ -1503,11 +1376,6 @@ void initRawFT4Bufs(void) {
     } while (i--);
 }
 
-extern DISPENV gDispEnvsUs[];
-extern DISPENV gDispEnvsEu[];
-extern volatile s16 gDrawStep;
-extern void SetDrawOffset(void *p, u16 *ofs);
-
 void addDrawEnv(void) {
     u8 *p;
 
@@ -1531,15 +1399,6 @@ void addDrawEnv(void) {
     p += 0xC;
     gNextPrim = p;
 }
-
-
-extern s16 gLoadingScreen;
-extern s16 gFogR;
-extern s16 gFogG;
-extern s16 gFogB;
-extern volatile s16 gShownDispBuffer;
-extern volatile s16 gUnusedDispSwap;
-extern s32 gScreenShake;
 
 void initDrawEnvs(void) {
     s16 i;
@@ -1599,8 +1458,6 @@ typedef struct {
     u32 code[2];
 } DR_OFFSET;
 
-extern TILE gClearTile;
-
 void drawGunFlash(void) {
     DR_AREA area;
     DR_OFFSET ofs;
@@ -1626,10 +1483,6 @@ void drawGunFlash(void) {
     SetSemiTrans(&gClearTile, 1);
     DrawPrim(&gClearTile);
 }
-
-extern s16 gGunRequest;
-extern u8 *gPadBuffer0;
-extern u8 *gPadBuffer1;
 
 void initPads(void) {
     if (gGunRequest == 1) {
@@ -1666,19 +1519,6 @@ void initPads(void) {
     }
 }
 
-extern s16 gUnusedFrame0;
-extern s16 gUnusedFrame1;
-extern s32 gDebugFont3;
-extern s16 gUnusedFrame2;
-extern s16 gUnusedFrame3;
-extern s16 gGunActive;
-extern s16 gGunRead;
-extern s16 gDrawClipX;
-extern s16 gDrawView;
-extern u32 *gCurOt2;
-extern s32 gLastFrameCount;
-extern s32 gPrevFrameStep;
-extern void FntFlush(s32 id);
 void latchPadEvents(void);
 
 void flipFrame(void) {
@@ -1753,14 +1593,6 @@ void flipFrame(void) {
     }
 }
 
-extern volatile s32 gPad2PressedMapped;
-extern s16 gUnusedGame0;
-extern s16 gUnusedGame1;
-extern s16 gSelectPressed;
-extern s16 gScreenWobble[];
-extern s16 gScreenWobbleSpeed[];
-extern u8 gStageWonFlag;
-extern u8 gProgressPercent;
 void updateWobble(s16 *angle, s16 *speed);
 void startLoseMovie(void);
 void loseMovieTask(void);

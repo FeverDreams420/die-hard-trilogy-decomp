@@ -7,6 +7,8 @@
 #include "psyq/libgte.h"
 #include "dh2/game_types.h"
 
+extern CameraKind gCameraKinds[];
+
 void getFaceCenter();
 void projectPoint(SVECTOR *pos, s16 *sxy);
 CollisionFace *findFloorFace(SVECTOR *);
