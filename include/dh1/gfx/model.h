@@ -11,6 +11,11 @@
 #include "dh1/vec.h"
 #include "dh1/world.h"
 
+typedef struct {
+    ModelFace *faces;
+    s16 mode;
+} VisibleCell;
+
 extern s32 gGteP;
 extern u8 *gBodyOt;
 extern SVECTOR gModelRot;
@@ -21,6 +26,19 @@ extern Entry16 *gAnims;
 extern u16 gGridX;
 extern u16 gGridZ;
 extern u8 *gMuzzleFlashModels[];
+extern u8 gHeadFrames[];
+extern u8 gHeadMirror[];
+extern s16 gCameraRotY;
+extern s16 gFacesDrawn;
+extern s16 gUnusedRay;
+extern SVECTOR gTempPos3;
+extern u8 gJointMem[];
+extern SVECTOR gBlendJoints[];
+extern VisibleCell gVisibleCells[];
+extern CVECTOR gShadowColor;
+extern VECTOR gElbowPos;
+extern VECTOR gHandPos1;
+extern VECTOR gHandPos2;
 
 void scaleMatrixDepth(MATRIX *m, s16 scale);
 void *align4(void *);
@@ -47,5 +65,6 @@ s16 advanceAnim(Anim *anim);
 void changeAnim(Anim *anim, s16 id, s16 time, s16 speed, s16 blend);
 MATRIX *rotMatrixYZX(SVECTOR *r, MATRIX *m);
 s16 drawCharacter(SVECTOR *pos, SVECTOR *rot, s16 fade, u16 shadow, Anim *anim);
+s16 angleXZ32(VECTOR *a, VECTOR *b);
 
 #endif /* DH1_GFX_MODEL_H */

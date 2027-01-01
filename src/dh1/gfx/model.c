@@ -24,15 +24,6 @@
 #include "dh1/ui/text.h"
 #include "dh1/ui/title.h"
 
-extern u8 gHeadFrames[];
-extern u8 gHeadMirror[];
-extern s16 gCameraRotY;
-extern s16 gFacesDrawn;
-extern s16 gUnusedRay;
-extern SVECTOR gTempPos3;
-extern u8 gJointMem[];
-extern SVECTOR gBlendJoints[];
-
 void scaleMatrixDepth(MATRIX *m, s16 scale) {
     m->m[2][0] = (m->m[2][0] * scale) >> 12;
     m->m[2][1] = (m->m[2][1] * scale) >> 12;
@@ -101,12 +92,6 @@ void *align4(void *p) {
     v &= ~3;
     return (void *)v;
 }
-
-typedef struct {
-    ModelFace *faces;
-    s16 mode;
-} VisibleCell;
-extern VisibleCell gVisibleCells[];
 
 void drawMapTask(void) {
     GridCell *cell;
@@ -950,12 +935,6 @@ s16 advanceAnim(Anim *anim) {
 s32 averageDepth(s16 a, s16 b) {
     return (a + b - 0x100) >> 5;
 }
-
-extern CVECTOR gShadowColor;
-extern VECTOR gElbowPos;
-extern VECTOR gHandPos1;
-extern VECTOR gHandPos2;
-extern s16 angleXZ32(VECTOR *a, VECTOR *b);
 
 s16 drawCharacter(SVECTOR *pos, SVECTOR *rot, s16 fade, u16 shadow, Anim *anim) {
     VECTOR a;
