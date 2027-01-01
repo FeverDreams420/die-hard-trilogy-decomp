@@ -6,6 +6,7 @@
 #include "common.h"
 #include "psyq/libgte.h"
 #include "dh1/gun.h"
+#include "dh1/engine/exe_load.h"
 
 typedef struct {
     u8 val0;
@@ -38,5 +39,6 @@ s32 SysDeqIntRP(s32 prio, GunIntRP *rp);
 s32 ChangeClearRCnt(s32 t, s32 m);
 void SpuSetKey(long on_off, unsigned long voice_bit);
 long SpuSetReverbVoice(long on_off, unsigned long voice_bit);
+long Exec(EXEC *exec, long argc, char **argv);
 
 #endif /* DH1_PSYQ_H */
