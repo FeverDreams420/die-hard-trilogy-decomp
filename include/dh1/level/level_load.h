@@ -8,6 +8,12 @@
 #include "dh1/object.h"
 #include "dh1/world.h"
 
+typedef struct {
+    s16 dx, dz;
+    s16 w, d;
+    s16 yaw;
+} PanelBox;
+
 extern u16 gLevelFloorY[];
 extern u8 *gSpawnRecords;
 extern s16 gLoadState;
@@ -30,6 +36,21 @@ extern s16 gRadarClut[];
 extern u8 *gModels[];
 extern s16 gFaceTypeCounts[];
 extern unsigned short gTempPalette[16];
+extern s16 gMaxLevelObjects[];
+extern volatile s16 gCdDoneDelay;
+extern volatile s16 gCdFirstLoad;
+extern s16 gCdLoadingFile;
+extern u16 *gHeightFile;
+extern u16 gSpawnRecordCount;
+extern volatile s16 gCdFileIndex;
+extern u32 *gCdDest;
+extern volatile s16 gCdWaitFrames;
+extern u16 gRouteCount;
+extern volatile s16 gCdSeekWait;
+extern volatile s16 gCdRetries;
+/* LevelObject from 0x2C: a vertical quad, four corner pointers and the corners. */
+extern PanelBox gPanelBoxes[];
+extern PanelBox gPanelBoxes2[];
 
 void resetCdDrive(void);
 void *getPackEntry(void *, s16);
