@@ -215,5 +215,34 @@ typedef struct {
 } CdFile;
 
 extern CdFile *gCdFiles;
+extern s16 gFirstTurboPickup;
+extern s16 gUnusedNewGame;
+extern s16 gSoundBank;
+extern s16 gGameNumber;
+extern s16 gButtonMap;
+extern MapBlockCells *gCurMapBlock;
+extern s16 gUprightAxesSet;
+extern s32 **gFarBlocks;
+extern s32 gSz0;
+extern u16 gPlayerCameraYaw;
+extern VECTOR gTempPos3;
+extern s32 gHeliModel;
+extern s32 gRotorModel;
+extern FrameBuf gFrameBuffers[2];
+extern s16 gDebugTextY;
+extern s16 gDebugTextY2;
+extern s32 gPad2PressedMapped;
+extern s16 gBlastFrames;
+extern s16 gSoundOff;
+extern u8 gProgressPercent;
+extern u8 gSkyMidColor[];
+extern s16 gFogB;
+extern s16 gFogG;
+extern s16 gFogR;
+extern s16 gVblankPaused;
+extern s16 gTexAnimOffsets[];
+extern s16 gCdPollTimer;
+extern s16 gTexAnimFrame;
+extern s16 gCarDamage;
 
 #endif /* DH3_GAME_H */

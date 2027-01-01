@@ -6,6 +6,8 @@
 #include "common.h"
 #include "dh3/game_types.h"
 
+extern StageBackColor gStageBackColors[];
+
 void updatePedals(void);
 void resetMenu(MenuState *p);
 void titleMenuInitTask(void);

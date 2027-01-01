@@ -32,4 +32,6 @@ extern void drawPaddedNumber(short x, short y, unsigned int value, int d, int a,
 extern void drawNumber(s32 x, s32 y, s32 value, s32 a3, s32 a4, u8 *a5, u8 *a6);
 extern s32 sumWords(s32 *buf, u32 size);
 
+s16 drawText(s32 x, s32 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
+
 #endif /* DH3_UI_TEXT_H */

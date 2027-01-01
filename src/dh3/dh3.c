@@ -32,6 +32,12 @@
 #include "dh3/ui/menu.h"
 #include "dh3/ui/results.h"
 #include "dh3/ui/text.h"
+#include "dh3/dh3.h"
+#include "dh3/tables.h"
+#include "dh3/psyq.h"
+#include "dh3/strings.h"
+#include "dh3/movie.h"
+#include "dh3/gun.h"
 
 void blankDisplay(s32);
 
@@ -40,22 +46,6 @@ INCLUDE_RODATA("asm/dh3/nonmatchings/dh3", D_80086BD4);
 /* never read */
 s32 gUnusedInit54E4 = 4;
 
-extern s16 gFirstTurboPickup;
-extern s16 gFrameIndex;
-extern s16 gIntroFlyPast;
-extern s16 gChaseState;
-extern SpawnerDef *gSpawners;
-extern s16 gJointsReady;
-extern s16 gUnusedGameInit0;
-extern s16 gSoundsLoaded;
-extern s16 gDispOnDelay;
-extern s16 gUnusedNewGame;
-extern s16 gSoundBank;
-extern s16 gLoadingScreen;
-extern s16 gGameNumber;
-extern s16 gCdAudioState;
-extern s16 gDispOffsetY;
-extern s16 gButtonMap;
 void startBootLoadTask(void);
 
 void initGameTask(void) {
@@ -106,8 +96,6 @@ s32 func_8001E664(void) {
 s32 func_8001E66C(void) {
     return 0xF0;
 }
-
-extern u8 *gWallLineGrid;
 
 void markWallLineCell(s32 x, s32 y, s32 val, s16 dx, s16 dy, s16 cell) {
     s32 cx;
@@ -160,8 +148,6 @@ void markWallLineCell(s32 x, s32 y, s32 val, s16 dx, s16 dy, s16 cell) {
     }
 }
 
-extern s32 *gWallLines;
-
 void loadWallLinesTask(void) {
     gWallLines = gLoadPtr;
     gCopySrc = getPackEntry(gLevelPack, 2);
@@ -182,7 +168,6 @@ typedef struct {
     s32 padC;
 } WallLine;
 
-extern s16 gWallLineCount;
 s32 SquareRoot0(s32 a);
 
 void initWallLines(void) {
@@ -354,9 +339,6 @@ typedef struct {
     u8 cells[256];
 } MapBlock;
 
-extern s16 gIsSubway;
-extern SVECTOR gTempPos;
-
 void collideCarWallLines(Car *p) {
     CarStats *m = &gCarStats[p->type];
     s16 n;
@@ -391,12 +373,6 @@ void collideCarWallLines(Car *p) {
     }
 }
 
-extern long SetRCnt(unsigned long spec, unsigned short target, long mode);
-extern long StartRCnt(unsigned long spec);
-
-extern long gVblankEvent;
-extern s16 gVblankEventOpen;
-
 void vblankHandler();
 
 void openVblankEvent(void) {
@@ -423,10 +399,6 @@ void closeVblankEvent(void) {
     }
 }
 
-extern SVECTOR gMapViewPos;
-
-extern MATRIX gBlockOrigins[];
-
 void setBlockOrigins(void) {
     s32 i, j;
 
@@ -439,10 +411,6 @@ void setBlockOrigins(void) {
         }
     }
 }
-
-extern RingCell gViewCells[];
-extern s16 gViewRowStart[][32];
-extern u16 gViewRingAngles[];
 
 void drawFarBlocks(void) {
     s32 cellX = gCameraPos.vx >> 12;
@@ -485,12 +453,6 @@ void drawFarBlocks(void) {
     }
 }
 
-extern SVECTOR gCameraRot;
-extern s16 gUnusedMapView;
-extern s16 gMapPerspective;
-extern s32 gFrameCount;
-extern SVECTOR gZeroVec;
-extern SVECTOR gMapViewPos;
 void updateMapView(void) {
     s16 x, y, z;
     SVECTOR v = {0, 0, -6144};
@@ -516,21 +478,8 @@ void updateMapView(void) {
     SetTransMatrix(&gViewMatrix);
 }
 
-extern s16 gUnusedMapView;
-extern SVECTOR gTempPos;
-extern SVECTOR gCameraRot;
-extern SVECTOR gZeroVec;
-extern SVECTOR gTempPos2;
-extern VECTOR gCameraPos;
-extern SVECTOR gMapViewPos;
-extern MATRIX gViewMatrix;
-extern s16 gMapPerspective;
 void applyMapView(void);
 void setBlockOrigins(void);
-extern void SetGeomScreen(s32 a);
-extern void SetFogNear(s32 a, s32 h);
-extern void SetRotMatrix(MATRIX *m);
-extern void SetTransMatrix(MATRIX *m);
 
 void updateMapViewTopDown(void) {
     SVECTOR v = {0, 0, -6144};
@@ -558,14 +507,6 @@ void updateMapViewTopDown(void) {
     gMapPerspective = 0;
 }
 
-extern s16 gUnusedMapView;
-extern MapFaceUv *(*gDrawFuncsFaded[])();
-extern MapFaceUv *(*gDrawFuncs[])();
-extern u16 gViewHalfAnglesNormal[];
-extern u16 *gViewHalfAngles;
-extern MapBlockCells *gCurMapBlock;
-extern s16 gCurMapBlockId;
-extern s16 gBlockCell;
 MapFaceUv *drawFadedQuads(u8 n, MapFaceUv *f);
 MapFaceUv *drawQuads(u8 n, MapFaceUv *f);
 MapFaceUv *drawQuadsTwoSidedBack(u8 n, MapFaceUv *f);
@@ -573,11 +514,6 @@ void applyMapView(void);
 void setBlockOrigins(void);
 void runSpawners(s16 x, s16 z, void *arg);
 
-extern MapFaceUv *(*gNearDrawFuncsFaded[])();
-extern MapFaceUv *(*gNearDrawFuncs[])();
-extern s32 gMapSavedSp;
-extern s16 gMapPerspective;
-extern SVECTOR gMapViewOffset;
 MapFaceUv *drawFadedQuadsTwoSided(u8 n, MapFaceUv *f);
 void drawMapTopDown(void);
 void drawFarBlocks(void);
@@ -955,11 +891,6 @@ s32 projectPoint(VECTOR *pos) {
     return 0;
 }
 
-extern SVECTOR gModelCentre;
-extern VECTOR gModelScale;
-extern VECTOR gBigModelScale;
-extern s16 gUprightAxesSet;
-
 typedef struct WorldFace {
     u8 pad0[0x14];
     void (*fn)(struct WorldFace *);
@@ -1067,8 +998,6 @@ typedef struct {
     ScreenFace faces[1];
 } ScreenModel;
 
-extern void (*gScreenDrawFuncs[])(ScreenFace *f);
-
 void drawModelOnScreen(ScreenFace *f, s16 *screen, SVECTOR *rot, u16 scale, s16 flag) {
     VECTOR unused;
     VECTOR sc;
@@ -1110,9 +1039,6 @@ void drawModelOnScreen(ScreenFace *f, s16 *screen, SVECTOR *rot, u16 scale, s16 
     applyGeomOffset();
     PopMatrix();
 }
-
-extern s32 **gFarBlocks;
-extern void (*gFarDrawFuncs[])(void *);
 
 typedef struct {
     SVECTOR *v[4];
@@ -1190,11 +1116,6 @@ typedef struct {
     SVECTOR rot;
     VECTOR size;
 } CarShadow;
-
-extern u16 gShadowTex;
-extern s16 gIsSubway;
-extern s32 gSz0;
-extern void ReadSZfifo4(s32 *sz0, s32 *sz1, s32 *sz2, s32 *sz3);
 
 void drawCarShadow(void *p) {
     POLY_FT4 *prim = gNextPrim;
@@ -1388,8 +1309,6 @@ void startCrashCameraHold(void) {
     gCurTask->func = crashCameraHoldTask;
 }
 
-extern s16 isLineClear(VECTOR *a, VECTOR *b);
-
 void crashCameraTask(void) {
     Camera *v = (Camera *)gCurTask->vals;
     VECTOR unused;
@@ -1516,8 +1435,6 @@ void startCrashCamera(void) {
     gTaskPtrs1[0]->args[0] = 0;
 }
 
-extern VECTOR gLastCameraPos;
-
 void updateChaseCamera(Camera *v, Car *t) {
     s32 a;
 
@@ -1543,8 +1460,6 @@ void updateChaseCamera(Camera *v, Car *t) {
     }
 }
 
-extern VECTOR gTempVec2;
-
 s16 isLineClear(VECTOR *a, VECTOR *b) {
     SVECTOR d;
     s16 n;
@@ -1567,12 +1482,6 @@ s16 isLineClear(VECTOR *a, VECTOR *b) {
     return -1;
 }
 
-extern VECTOR gTempVec2;
-extern s16 gDrawView;
-extern s16 gOrbitCamTime;
-extern u16 gPlayerCameraYaw;
-extern s16 gLoadedLevel;
-extern s32 gCameraTargetTask;
 void updateMapViewTopDown(void);
 void updateMapView(void);
 void scoreTask(void);
@@ -1707,9 +1616,6 @@ void nextView(void) {
     }
 }
 
-extern s32 gCameraTargetTask;
-extern char *gViewNames[];
-
 void cameraTask(void) {
     Camera *p = (Camera *)gCurTask->vals;
     s16 y;
@@ -1749,8 +1655,6 @@ void cameraInitTask(void) {
     updateViewMatrix();
     gCurTask->func = cameraTask;
 }
-
-extern VECTOR gTempPos3;
 
 void updateMapView(void);
 
@@ -1794,8 +1698,6 @@ void introCameraTask(void) {
     updateMapView();
     scoreTask();
 }
-
-extern s16 gIntroFlyPast;
 
 s16 randRange(s32);
 void introHeliTask(void);
@@ -1866,14 +1768,6 @@ typedef struct {
     SVECTOR ang;
 } WalkersStart;
 
-extern s16 gSinTable[];
-extern SVECTOR gZeroVec;
-extern s32 gFlipCount;
-extern s16 gAnyPressed;
-extern s16 gModelLight1;
-extern s16 gModelLight2;
-extern s32 gHeliModel;
-extern s32 gRotorModel;
 void endWalkers(void);
 void walkersInitTask(void);
 
@@ -1999,8 +1893,6 @@ void endWalkers(void) {
     }
 }
 
-extern s16 gAnyPressed;
-
 void endWalkers(void);
 
 void walkersTask(void) {
@@ -2086,22 +1978,9 @@ s32 gUnusedInit5560 = 0;
 /* never read */
 s32 gUnusedInit5564 = 0;
 
-extern SVECTOR gSlopeAccel;
 s16 getPressedButtons(void) {
     return *(volatile s32 *)gPadPressedMapped;
 }
-
-typedef struct {
-    u8 data[0x28];
-} RawBufPoly;
-
-typedef struct {
-    u32 unk0;
-    RawBufPoly polys[2000];
-    u8 pad[0x1020];
-} RawBufs;
-
-extern RawBufs gRawFT4Bufs[2];
 
 void initRawFT4Bufs(void) {
     s16 i;
@@ -2118,17 +1997,6 @@ void initRawFT4Bufs(void) {
         } while (j--);
     } while (i--);
 }
-
-typedef struct {
-    s16 x, y, w, h;
-    s16 ofs[2];
-    s16 tx, ty, tw, th;
-} BufferEnvs;
-
-extern BufferEnvs gBufferEnvsUs[];
-extern BufferEnvs gBufferEnvsEu[];
-
-extern void SetDrawOffset();
 
 void addDrawEnv(void) {
     DR_MODE *p = gNextPrim;
@@ -2167,10 +2035,6 @@ void clearScreenTile(void) {
     gNextPrim = t;
     addDrawEnv();
 }
-
-extern StageBackColor gStageBackColors[];
-extern s16 gLoadingScreen;
-extern volatile s16 gVblanksSinceFlip;
 
 void initDrawEnvs(void) {
     s16 i;
@@ -2219,14 +2083,6 @@ void initDrawEnvs(void) {
 
 INCLUDE_RODATA("asm/dh3/nonmatchings/dh3", D_80086C30);
 
-typedef struct {
-    s16 w;
-    s16 h;
-    u8 pad4[0x6C];
-} DrawEnvSize;
-
-extern DrawEnvSize gDrawEnvSizes[];
-
 void setNextGeomOffset(void) {
     s16 i = gDrawStep + 1;
     s16 a;
@@ -2242,26 +2098,6 @@ void setNextGeomOffset(void) {
     applyGeomOffset();
 }
 
-extern FrameBuf gFrameBuffers[2];
-
-extern s16 gDebugView;
-extern s16 gUnusedFrame3;
-extern s16 gDebugTextY;
-extern s16 gDebugTextY2;
-extern s32 gPad2PressedMapped;
-extern s16 gUnusedNewGame;
-extern volatile s16 gVblanksSinceFlip;
-extern s16 gChaseState;
-extern s16 gIsSubway;
-extern s16 gDebugAngle;
-extern s16 gFrameIndex;
-extern s32 gFlipCount;
-extern s32 gLastFrameCount;
-extern s32 gPrevFrameStep;
-extern u32 *gCurOt2;
-extern u8 *gRawFT4Start;
-extern void *gNextPrim;
-extern DrawStep gDrawStepsResults[];
 void openLevelSelect(void);
 void latchPadEvents(void);
 void drawDemoText(void);
@@ -2365,17 +2201,6 @@ void flipFrame(void) {
     }
 }
 
-extern s16 gBlastFrames;
-extern s16 gBlastRadius;
-extern s16 gUnusedGame2;
-extern s16 gAnyPressed;
-extern s16 gTrafficLightA;
-extern s16 gTrafficLightB;
-extern s16 gUnusedGame0;
-extern s16 gUnusedGame1;
-extern s16 gSoundOff;
-extern s16 gLoadingScreen;
-extern u8 gProgressPercent;
 void wipeInitTask(void);
 void startLevel(void);
 
@@ -2435,8 +2260,6 @@ void gameTask(void) {
         }
     }
 }
-
-extern u8 gSkyMidColor[];
 
 void createLevelTasks(void) {
     gTaskPtrs1[22] = createPlainTask(pauseInitTask, 0x48);
@@ -2543,13 +2366,6 @@ void startQuit(void) {
     gCurTask->func = quitTask;
 }
 
-extern char gTextLoading[];
-
-extern void stopMovie(void);
-extern void StopPAD(void);
-extern char *getText(char *);
-extern s16 drawText(s32 x, s32 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
-
 void quitTask(void) {
     RECT r = {640, 0, 320, 256};
 
@@ -2609,8 +2425,6 @@ void waitBootLoadTask(void) {
     }
 }
 
-extern s16 gLoadProgressShown;
-
 void removeTasksByFlags(s16 mask);
 void blankDisplay(s32 mask);
 void startLevel(void);
@@ -2666,19 +2480,6 @@ void startBootLoadTask(void) {
     createPlainTask(loadLevelTask, 0x10);
     gCurTask->func = waitBootLoadTask;
 }
-
-extern s16 gFogB;
-extern s16 gFogG;
-extern s16 gFogR;
-extern s16 gVblankPaused;
-extern s16 gUnusedPrimInit1;
-extern s16 gUnusedPrimInit2;
-extern s16 gUnusedPrimInit3;
-extern s32 gLastFrameCount;
-extern s16 gUnusedPrimInit4;
-extern s32 gPad2PressedMapped;
-extern s16 gTexAnimOffsets[];
-extern u32 *gCurOt2;
 
 void initDrawEnvs(void);
 
@@ -2758,16 +2559,6 @@ void startLevel(void) {
     }
 }
 
-extern s16 gCdPollTimer;
-extern s16 gUnusedVblank;
-extern s16 gBlink2;
-extern s16 gBlink3;
-extern s16 gTexAnimFrame;
-extern s16 gBlink5;
-extern s16 gPulseShade;
-extern s16 gBlinkDown;
-extern s16 gPulseLevels[];
-extern s32 GetRCnt(s32 spec);
 void readPads(void);
 
 void vblankHandler(void) {
@@ -2809,8 +2600,6 @@ void vblankHandler(void) {
     tickDispDelay();
 }
 
-extern s16 gDispOnDelay;
-
 void tickDispDelay(void) {
     if (gDispOnDelay != 0 && --gDispOnDelay <= 0) {
         SetDispMask(1);
@@ -2840,8 +2629,6 @@ s32 max32(s32 a, s32 b) {
 s32 angleDiff(s32 a, s32 b) {
     return (a - b) << 20 >> 20;
 }
-
-extern s16 gWallBounce;
 
 s32 hitWallLowZ(Car *p, s16 i) {
     s16 v = ((u8)p->corners[i].vz + 0x10) << 6;
@@ -2994,8 +2781,6 @@ typedef struct {
     u8 pad20[0x44];
 } CarStatsWall;
 
-extern s16 gWallBounce;
-
 void collideCarWalls(Car *p) {
     s16 wall[4];
     CarStatsWall *c = (CarStatsWall *)&gCarStats[p->type];
@@ -3105,8 +2890,6 @@ typedef struct {
     SVECTOR v[4];
     u8 pad20[0x44];
 } CarStatsGround;
-
-extern s16 gCarDamage;
 
 void collideCarGround(Car *p) {
     VECTOR unused;
@@ -4479,11 +4262,6 @@ s16 gViewRowStart[32][32] = {
 };
 
 VECTOR gLastCameraPos = {0, 0, 0};
-
-extern char gTextInside[];
-extern char gTextBehind[];
-extern char gTextRevolving[];
-extern char gTextChaseCam[];
 
 char *gViewNames[] = {gTextInside, gTextBehind, gTextRevolving, gTextChaseCam};
 
