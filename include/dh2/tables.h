@@ -17,5 +17,8 @@ extern s32 gLastFrameCount;
 extern s32 gPrevFrameStep;
 extern s16 gUnusedGame0;
 extern s16 gSelectPressed;
+extern u8 gColorRedDim[];
+extern u8 gFallAnims[];
+extern s16 gCurAnimId;
 
 #endif /* DH2_TABLES_H */

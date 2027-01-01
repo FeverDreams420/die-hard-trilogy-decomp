@@ -7,6 +7,7 @@
 #include "psyq/libgte.h"
 #include "task.h"
 #include "dh2/dh2.h"
+#include "dh2/game_types.h"
 
 extern s32 getFileSize(s32 n);
 
@@ -27,5 +28,6 @@ void latchPadEvents(void);
 s16 randRange(s32);
 extern MATRIX *setViewRotation3(SVECTOR *r, MATRIX *m);
 void transformPointView(SVECTOR *rot, SVECTOR *v, SVECTOR *base, SVECTOR *out);
+TaskData *createTask(void (*fn)(), s16 flags, s16 size);
 
 #endif /* DH2_ENGINE_SYSTEM_H */

@@ -8,6 +8,13 @@
 #include "dh2/game_types.h"
 
 extern CameraKind gCameraKinds[];
+extern MoveKind gMoveKinds[];
+extern PathSpeed gPathSpeeds[];
+extern SpinKind gSpinKinds[];
+extern s32 gBonusScores[];
+extern AnimKind gAnimKinds[];
+extern AnimKind gJumpAnim;
+extern RouteOpParam gRouteOps[];
 
 void getFaceCenter();
 void projectPoint(SVECTOR *pos, s16 *sxy);

@@ -33,29 +33,18 @@
 #include "dh2/ui/menu.h"
 #include "dh2/ui/results.h"
 #include "dh2/ui/text.h"
-
-extern char gTextDieHardTrilogy[];
-extern char gTextPressStartToPlay[];
-extern u16 gHeartFrames[];
-extern u8 gColorRedDim[];
-extern u8 gFallAnims[];
-extern s16 gLastDeathSound;
-extern s16 gActorCount;
-extern s16 gFallAnim;
-extern s32 gZoomTarget;
-extern void *gTempActor;
-extern s16 gCameraPathId;
+#include "dh2/strings.h"
+#include "dh2/tables.h"
+#include "dh2/ui/font.h"
 
 void drawBox(s16 *box, s32 a, s32 b, s32 c);
 s32 findFaceHit(SVECTOR *a, VECTOR *b);
-extern s32 takeHit(void);
 void spawnActors(void);
 void chipsTask(void);
 void createChips(SVECTOR *pos, SVECTOR *dir, u16 type);
 void enemyMissileTask(void);
 void createEnemyMissile(SVECTOR *pos, u8 type, s16 flag, struct Task *t);
 s32 drawFlatMesh(FlatPrim *p, SVECTOR *pos, SVECTOR *ang);
-extern TaskData *createTask(void (*fn)(), s16 flags, s16 size);
 
 s16 gZoomSpeed = 0;
 
@@ -197,9 +186,6 @@ void drawBox(box, r, g, b)
     }
 }
 
-extern s16 gZoomSpeed;
-extern s16 gAutoZoom;
-
 void updateAutoZoom(void) {
     Point3 b;
     Point3 a;
@@ -279,10 +265,6 @@ void updateAutoZoom(void) {
         }
     }
 }
-
-extern void *gLockMeshes[];
-extern u8 gLockGreen[];
-extern u8 gLockGreenDark[];
 
 void drawLockMarker(SVECTOR *pos, s16 a, s16 b, s16 c, s32 d) {
     SVECTOR v;
@@ -562,24 +544,6 @@ void *obj;
     }
 }
 
-typedef struct {
-    u8 pad0[0x10];
-    u16 tile;
-    u16 code;
-} DamageCell;
-
-typedef struct {
-    u8 pad0[2];
-    u16 cur;
-    u8 pad4[2];
-    u16 base;
-} DamageAnim;
-
-extern u16 gDamageCellCount;
-extern u16 gDamageAnimCount;
-extern DamageCell *gDamageCells;
-extern DamageAnim *gDamageAnims;
-
 void resetMapDamage(void) {
     DamageCell *c;
     DamageAnim *a;
@@ -619,7 +583,6 @@ void resetMapDamage(void) {
     }
 }
 
-extern s16 gTexDamaged;
 void shatterFace();
 
 s16 getDamagedTex(u16 a, CollisionFace *obj) {
@@ -677,8 +640,6 @@ done:
 
 #ifndef NON_MATCHING
 #endif
-
-extern s16 gTexDamaged;
 
 s16 getDamagedTex(u16 a, CollisionFace *obj);
 
@@ -900,9 +861,6 @@ void addMarker(void) {
         }
     }
 }
-
-extern MATRIX gModelMatrix;
-extern Joints *gJoints;
 
 void addTarget(void) {
     Actor *p = (Actor *)gCurTask->vals;
@@ -1206,8 +1164,6 @@ void shellTask(void) {
     }
 }
 
-extern WeaponKind gWeaponKinds[];
-
 void playShotSound(s16 id) {
     if (id == 2) {
         gSoundReq.pan = 0xDAC;
@@ -1283,8 +1239,6 @@ void ejectShell(WeaponSlot *src, s16 flip) {
     }
 }
 
-extern char gTextReload[];
-
 void drawReloadText(Player *o) {
     Color4 c1;
     Color4 c2;
@@ -1302,8 +1256,6 @@ void drawReloadText(Player *o) {
     drawText(0x100, 0x78, getText(gTextReload), 0xFA0, k, c1.c, c2.c);
     o->reloadZoom = stepTowards(o->reloadZoom, 0, gFrameStep * 48);
 }
-
-extern s16 gJustFired;
 
 s16 fireWeapon(s16 hit, WeaponSlot *o) {
     Player *p = (Player *)gCurTask->vals;
@@ -1331,18 +1283,6 @@ s16 fireWeapon(s16 hit, WeaponSlot *o) {
     }
     return 0;
 }
-
-extern volatile s32 gPadMapped[];
-extern DVECTOR gAimPos[];
-extern DVECTOR gMouseDelta[];
-extern s16 gAimScale;
-extern s16 gAimStep;
-extern u8 gCrosshairColor1[];
-extern u8 gCrosshairColor2[];
-extern s32 gCrosshairMesh;
-extern s32 gCrosshairDotMesh;
-extern s16 gProjDist;
-extern s16 gCrosshairSemi;
 
 typedef struct {
     s16 mode;
@@ -1491,11 +1431,6 @@ void reloadWeapon(WeaponSlot *p) {
         p->damage = 4;
     }
 }
-
-extern s16 gPad2Type;
-extern volatile s32 gPad2PressedMapped;
-extern s16 gCurWeapon;
-extern s16 gFireMode;
 
 void updateWeaponSlot(WeaponSlot *o, s16 a) {
     Player *p = (Player *)gCurTask->vals;
@@ -1720,8 +1655,6 @@ void loseHeart(void) {
     }
 }
 
-extern s16 gTextOt;
-
 void drawAmmoIcons(s16 a, s16 b) {
     Player *p = (Player *)gTaskPtrs[2]->vals;
     s16 xy[2];
@@ -1745,10 +1678,6 @@ void drawAmmoIcons(s16 a, s16 b) {
     }
 }
 
-extern s16 gRocketDelay;
-extern s16 gMouseFiredRocket;
-extern volatile s32 gPadReleased[];
-extern volatile s32 gPadReleasedMapped[];
 s32 fireRocket(SVECTOR *a, SVECTOR *b, s32 c, struct Task *d);
 
 void checkSecondaryFire(void) {
@@ -1872,8 +1801,6 @@ void drawHearts(void) {
     }
 }
 
-extern char gTextSafe[];
-extern char gTextShield[];
 int abs(int);
 
 void drawPlayerMessage(Player *p) {
@@ -2062,9 +1989,6 @@ void shotMarkTask(void) {
     }
 }
 
-extern s16 gGunActive;
-extern s16 gGunAim[2];
-
 void shotMarkTask(void);
 
 void updateGunTrigger(s16 hit, s16 i, s16 reset) {
@@ -2100,14 +2024,6 @@ void updateGunTrigger(s16 hit, s16 i, s16 reset) {
     p->gunWait[i] = 0;
 }
 
-extern s16 gCrosshairPos[];
-extern SVECTOR gAimForward;
-extern u8 gScriptFlags[];
-extern s16 gAlertTimer;
-extern s16 gGunShotHeld;
-extern s16 gAimScale;
-extern s16 gAimStep;
-extern volatile s32 gPadMapped[];
 void updateAutoZoom(void);
 void scoreTask(void);
 void createRipple(void);
@@ -2344,9 +2260,6 @@ void demoTask(void) {
     p->unk32 = 0;
 }
 
-extern s16 gCurWeapon;
-extern s16 gFireMode;
-
 void resetWeapons(void) {
     gCurWeapon = 1;
     gFireMode = 0;
@@ -2366,15 +2279,6 @@ void resetWeapons(void) {
     gGrenades = 10;
     gRockets = 10;
 }
-
-extern s16 gGrenadesUntilSpeech;
-extern u8 gScriptFlags[];
-extern s16 gAlertTimer;
-extern s16 gRocketDelay;
-extern s16 gUnusedPlayer1;
-extern s16 gGunShotHeld;
-extern s16 gUnusedPickup;
-extern u8 gLevelHasMotes[];
 
 void bulletHolesInitTask(void);
 void bloodSplatsInitTask(void);
@@ -2521,10 +2425,6 @@ typedef struct {
     s16 shrinking;
 } BloodPool;
 
-extern s32 gSz0;
-extern s32 gSz1;
-extern s32 gSz2;
-extern s32 gSz3;
 void ReadSZfifo4(s32 *a, s32 *b, s32 *c, s32 *d);
 
 void bloodPoolTask(void) {
@@ -2853,9 +2753,6 @@ void projectBillboard(SVECTOR *a, SVECTOR *b, SVECTOR *c, DVECTOR *out0, DVECTOR
     out3->vy = p0.vy - wx;
 }
 
-extern SVECTOR gHitQuad[4];
-extern u16 gHitTex;
-
 s16 findBillboardHit(void *a, SVECTOR *pos, SVECTOR *b, s32 c);
 
 s32 isModelHit(Actor *o) {
@@ -3003,10 +2900,6 @@ s16 id;
     return best;
 }
 
-extern u16 gMapOriginX;
-extern u16 gMapOriginZ;
-extern DVECTOR gNeighbourCells[];
-
 s32 findFaceHit(SVECTOR *from, VECTOR *to) {
     SVECTOR c;
     DVECTOR p[4];
@@ -3132,8 +3025,6 @@ void playDeathSound(Actor *p) {
     }
 }
 
-extern void *gAttachedMesh;
-
 void drawAttachedMesh(SVECTOR *base, SVECTOR *rot) {
     SVECTOR out;
     SVECTOR unused;
@@ -3145,8 +3036,6 @@ void drawAttachedMesh(SVECTOR *base, SVECTOR *rot) {
     }
     drawFlatMesh(gAttachedMesh, &out, rot);
 }
-
-extern void *gAttachedModel;
 
 void drawAttachedModel(SVECTOR *base, SVECTOR *rot) {
     SVECTOR out;
@@ -3257,8 +3146,6 @@ s32 takeHit(void) {
     return 0;
 }
 
-extern MoveKind gMoveKinds[];
-
 void setAnimStep(Actor *p, s16 i) {
     p->vel.vx = gMoveKinds[i].velX;
     p->vel.vy = gMoveKinds[i].velY;
@@ -3304,15 +3191,6 @@ void enemyShotImpact(Actor *p) {
         }
     }
 }
-
-extern PathSpeed gPathSpeeds[];
-extern SpinKind gSpinKinds[];
-extern s32 gBonusScores[];
-extern s16 gRouteWaitPath;
-extern AnimKind gAnimKinds[];
-extern u16 gRouteRandom;
-extern WeaponSlot gWeaponSlots[2];
-extern AnimKind gJumpAnim;
 
 s16 runRouteOp(Actor *o, s16 a, s16 b) {
     Player *t;
@@ -3910,9 +3788,6 @@ s16 runRouteOp(Actor *o, s16 a, s16 b) {
     return ret;
 }
 
-extern u16 gRouteRandom;
-extern RouteOpParam gRouteOps[];
-
 void nextWaypoint() {
     Actor *o;
     s16 i;
@@ -3952,7 +3827,6 @@ typedef struct {
     u8 unk1;
 } AimLine;
 
-extern s16 gCurAnimId;
 void createBloodSpray();
 void createBloodPool();
 
@@ -4090,8 +3964,6 @@ void corpseTask(void) {
 
 SVECTOR gHeldGunRot = {0, 0, 0};
 
-extern void playDeathSound(Actor *p);
-extern void dropModel(SVECTOR *pos, s16 id);
 void corpseTask(void);
 
 void killActor(void) {
@@ -4247,10 +4119,6 @@ typedef struct HeldGunFace {
     s32 unk18;
 } HeldGunFace;
 
-extern VECTOR gHandPos2;
-extern VECTOR gHandPos1;
-extern VECTOR gElbowPos;
-
 void drawHeldGun(Actor *o) {
     MATRIX unused[2];
     SVECTOR r2;
@@ -4333,7 +4201,6 @@ void setRandomSpin(Actor *obj) {
 
 int abs(int);
 
-extern void updateModelBox(void *o);
 void createBlastRing(SVECTOR *pos);
 void createActorShell(SVECTOR *pos);
 
@@ -4495,8 +4362,6 @@ typedef struct {
     u16 landTime;
     u16 endTime;
 } JumpTimes;
-
-extern AnimKind gJumpAnim;
 
 void turnToCamera();
 void uncountActor();
@@ -4767,8 +4632,6 @@ void checkOffscreen(Actor *p) {
     }
 }
 
-extern s32 checkAlert(void);
-
 void checkKilled(Actor *p) {
     if ((s16)takeHit() != 0) {
         p->hit = 0;
@@ -4795,8 +4658,6 @@ void turnToCamera(Actor *p) {
         p->rot.vy = stepAngleTowards(p->rot.vy, a, 0x20);
     }
 }
-
-extern s16 gRouteShootTimes[];
 
 void runAnimEvents(Actor *o) {
     s16 i;
@@ -5040,7 +4901,6 @@ void uncountActor(Actor *p) {
     }
 }
 
-extern struct Task *gTaskPtrs[];
 void drawPointNumber();
 void flatOp();
 
@@ -5335,8 +5195,6 @@ s16 slot;
     }
     return 0;
 }
-
-extern s32 createActor(SpawnPoint *o, s32 a, s32 b, s32 c, s32 i);
 
 void spawnActors(void) {
     u32 best;

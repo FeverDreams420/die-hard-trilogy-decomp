@@ -6,5 +6,6 @@
 #include "common.h"
 
 extern s16 gUnusedGameInit3;
+extern s16 gTextOt;
 
 #endif /* DH2_UI_FONT_H */

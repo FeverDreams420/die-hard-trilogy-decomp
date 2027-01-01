@@ -7,6 +7,8 @@
 #include "psyq/libgte.h"
 #include "dh2/game_types.h"
 
+extern WeaponKind gWeaponKinds[];
+
 void damageFacesNear(FaceDamage *obj, s32 a, s32 b);
 
 #endif /* DH2_GAME_54F04_H */
