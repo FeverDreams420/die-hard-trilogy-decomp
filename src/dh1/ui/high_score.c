@@ -32,10 +32,7 @@
 #include "dh1/ui/text.h"
 #include "dh1/ui/title.h"
 
-extern SVECTOR gFacingTri[];
-extern s16 gUnusedHighScore;
 void createScoreWalker();
-
 
 s16 insertScore(ScoreTable *t, u32 score, char *name) {
     ScoreEntry *e;
@@ -213,25 +210,6 @@ void highScoreTask(void) {
     }
 }
 
-typedef struct {
-    SVECTOR rot;
-    u8 pad8[0x16C];
-} ScoreWalkerModel;
-
-typedef struct {
-    SVECTOR pos;
-    u8 pad8[0x24];
-    ScoreWalkerModel model;
-    Anim anim;
-    SVECTOR spin;
-    SVECTOR pad1D8;
-    SVECTOR carryOffset;
-    SVECTOR step;
-    u8 pad1F0[0xC];
-    struct Task *carrier;
-    s32 carrierId;
-} ScoreWalker;
-
 void resetWalkerStep(ScoreWalker *obj, s32 unused) {
     obj->step.vx = 0;
     obj->step.vy = 0;
@@ -307,10 +285,6 @@ void moveScoreWalker(ScoreWalker *obj) {
         }
     }
 }
-
-extern void nextWalkerAnim(ScoreWalker *obj);
-extern void initScoreWalker(ScoreWalker *obj);
-extern void moveScoreWalker(ScoreWalker *obj);
 
 void scoreWalkerTask(void) {
     ScoreWalker *obj = (ScoreWalker *)gCurTask->vals;
@@ -391,7 +365,6 @@ typedef struct {
     s16 angle;
     s16 delay;
 } LetterMan;
-
 
 void letterFallTask(void) {
     LetterMan *p = (LetterMan *)gCurTask->vals;
