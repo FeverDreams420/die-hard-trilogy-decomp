@@ -14,7 +14,6 @@
 #include "dh1/level/path.h"
 #include "dh1/ui/text.h"
 
-extern s16 gPathMark;
 void searchPaths(s16 i);
 
 void buildPathTable(void) {
@@ -36,12 +35,6 @@ void buildPathTable(void) {
         }
     }
 }
-
-typedef struct {
-    s16 node;
-    s16 dist;
-} PathStep;
-extern PathStep gPathQueue[];
 
 void searchPaths(s16 start) {
     volatile s16 count;
