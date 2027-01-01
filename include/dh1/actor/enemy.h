@@ -33,5 +33,6 @@ void checkDamage(Actor *obj, s16 flag);
 void restTask(void);
 s16 getPathStep(s16 from, s16 to, s16 speed);
 void addScore(u32);
+void checkStuck(Actor *obj, s32 dist);
 
 #endif /* DH1_ACTOR_ENEMY_H */

@@ -1839,8 +1839,6 @@ void captorInitTask(void) {
     gCurTask->func = captorTask;
 }
 
-extern void checkStuck(Actor *obj, s32 dist);
-
 void huntTask(void) {
     Actor *obj = (Actor *)gCurTask->vals;
     s32 step = 0;
