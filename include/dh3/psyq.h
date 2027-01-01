@@ -24,5 +24,6 @@ s32 ChangeClearRCnt(s32 t, s32 m);
 s32 NormalClip(s32 sxy0, s32 sxy1, s32 sxy2);
 void ReadSZfifo3(s32 *sz0, s32 *sz1, s32 *sz2);
 long SpuSetReverbVoice(long on_off, unsigned long voice_bit);
+void MoveImage(RECT *rect, s32 x, s32 y);
 
 #endif /* DH3_PSYQ_H */

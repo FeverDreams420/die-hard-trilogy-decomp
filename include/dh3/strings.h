@@ -72,5 +72,13 @@ extern char gTextOverwriteOldGame[];
 extern char gTextYippieKiYay[];
 extern char gTextChooseYourVillains[];
 extern char gTextHardestScores[];
+extern char gTextSafetyMargin[];
+extern char gTextCitizensSaved[];
+extern char gTextCarDamage[];
+extern char gTextBonus[];
+extern char gTextPressStartToSkip[];
+extern char gTextGameCompletion[];
+extern char gTextLevelCompletion[];
+extern char gTextBonuses[];
 
 #endif /* DH3_STRINGS_H */

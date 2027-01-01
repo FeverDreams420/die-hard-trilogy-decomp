@@ -12,5 +12,8 @@ void fadeInInitTask(void);
 void setVoicePos();
 void playScrapeSound(Car *obj, s16 side);
 void playSoundAround();
+void resultsRowTask();
+void drawWhiteFade(u8 shade);
+void wipeTask(void);
 
 #endif /* DH3_UI_RESULTS_H */

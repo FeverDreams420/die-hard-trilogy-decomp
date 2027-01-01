@@ -44,5 +44,6 @@ void spotlightTask(void);
 void createScoreWalker(void);
 void initScoreWalker(ScoreWalker *obj);
 void scoreWalkerTask(void);
+void nameEntryInitTask(void);
 
 #endif /* DH3_UI_HIGH_SCORE_H */

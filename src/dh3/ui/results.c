@@ -15,6 +15,11 @@
 #include "dh3/ui/high_score.h"
 #include "dh3/ui/results.h"
 #include "dh3/ui/text.h"
+#include "dh3/movie.h"
+#include "dh3/psyq.h"
+#include "dh3/strings.h"
+#include "dh3/dh3.h"
+#include "dh3/tables.h"
 
 typedef struct {
     u8 pad0[0x32];
@@ -22,15 +27,10 @@ typedef struct {
 } Wipe;
 
 s32 randRange(s32);
-extern char *getText(char *);
-extern s16 drawText(s32 x, s32 y, char *text, s32 a3, s32 a4, u8 *a5, u8 *a6);
 void removeTasksByFlags(s16 mask);
 void blankDisplay(s32 mask);
 void initAnim();
 void setAnim();
-extern void setAnimLook(void *anim, s16 idx);
-
-extern void MoveImage(RECT *rect, s32 x, s32 y);
 
 void moveResultsTextures(void) {
     RECT r0 = {0x1C0, 0x100, 0x40, 0x100};
@@ -161,8 +161,6 @@ typedef struct {
     ResultsRowInit *data;
 } ResultsRowTask;
 
-extern void resultsRowTask();
-
 s32 createResultsRow(s16 a, s16 b) {
     ResultsRowTask *task;
     ResultsRowInit *obj;
@@ -251,8 +249,6 @@ typedef struct {
     s32 fullBonus;
 } Results;
 
-extern void nameEntryInitTask(void);
-
 void resultsEndTask(void) {
     Results *p = (Results *)gCurTask->vals;
 
@@ -280,10 +276,6 @@ void func_80064478(void) {
 typedef struct {
     u8 c[4];
 } Color4;
-
-extern char gTextSafetyMargin[];
-extern char gTextCitizensSaved[];
-extern char gTextCarDamage[];
 
 void drawMultiplier(Results *p) {
     Color4 top1 = {{240, 40, 0, 0}};
@@ -480,8 +472,6 @@ void drawPercentLeaving(Results *p) {
     }
 }
 
-extern char gTextBonus[];
-
 void drawBonus(Results *p) {
     Color4 top1 = {{200, 200, 255, 0}};
     Color4 bottom1 = {{0, 0, 120, 0}};
@@ -512,17 +502,11 @@ void setBonus(Results *obj) {
     }
 }
 
-extern char gTextPressStartToSkip[];
-
 void drawSkipHelp(void) {
     if (gFrameCount & 8) {
         drawText(160, 211, getText(gTextPressStartToSkip), 0x320, 0x12C, gColorRed, gColorWhite);
     }
 }
-
-extern char gTextGameCompletion[];
-extern char gTextLevelCompletion[];
-extern char gTextBonuses[];
 
 void resultsTask(void) {
     Results *p = (Results *)gCurTask->vals;
@@ -703,8 +687,6 @@ typedef struct {
     s16 level;
 } FadeIn;
 
-extern void drawWhiteFade(u8 shade);
-
 void fadeInTask(void) {
     FadeIn *obj = (FadeIn *)gCurTask->vals;
 
@@ -752,24 +734,14 @@ void wipeTask(void) {
     }
 }
 
-extern void wipeTask(void);
-
 void wipeInitTask(void) {
     ((Wipe *)gCurTask->vals)->level = 0;
     gCurTask->func = wipeTask;
 }
 
-extern DrawStep gDrawStepsResults[];
-extern s16 gLoadingScreen;
 void resultsTask(void);
 void spotlightInitTask(void);
 void highScoreInitTask(void);
-extern s16 gSafetyTotal;
-extern s16 gSafetyLeft;
-extern s16 gCitizenTotal;
-extern s16 gCitizensHit;
-extern s16 gCarDamage;
-extern s16 gSkyStage;
 
 void resultsInitTask(void) {
     Results *p = (Results *)gCurTask->vals;
@@ -1003,10 +975,6 @@ void createSmokePuff(VECTOR *pos) {
         } while (i--);
     }
 }
-
-extern SpuVoiceAttr gVoiceAttr;
-extern s16 gSinTable[];
-extern Voice gVoices[];
 
 void setVoicePos(pos, ang, voice)
 VECTOR *pos;
