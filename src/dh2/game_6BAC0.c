@@ -6,8 +6,7 @@
 #include "dh2/player.h"
 #include "dh2/game_types.h"
 #include "dh2/game.h"
-
-extern TaskData *createTask(void (*fn)(), s16 flags, s16 size);
+#include "dh2/engine/system.h"
 
 typedef struct {
     s16 angle;
@@ -34,8 +33,6 @@ s16 getRippleUv(u8 *uv, s16 x, s16 y, s16 u) {
     uv[1] = dy * (s16)((d * 4096 - gSinTable[k] * 5) >> 12) / d + p->centerY;
     return SquareRoot0(xx + (yy * 8000 >> 12));
 }
-
-extern s16 gDrawClipX;
 
 void rippleTask(void) {
     s16 phase = 0;
