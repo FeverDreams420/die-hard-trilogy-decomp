@@ -77,5 +77,9 @@ extern s16 gUnusedFrame3;
 extern s16 gUnusedGame1;
 extern u8 gStageWonFlag;
 extern DrawStep gDrawStepsResults[];
+extern VECTOR gViewScale[];
+extern s16 gDepthFades[];
+extern s16 gDepthFadesDark[];
+extern s16 gLevelTexColumns[];
 
 #endif /* DH2_MAP_H */

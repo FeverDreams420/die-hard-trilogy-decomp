@@ -114,5 +114,6 @@ extern char gTextSkipHelp[];
 extern char gTextGameCompletion[];
 extern char gTextLevelCompletion[];
 extern char gTextBonuses[];
+extern RECT gClutRowRect;
 
 #endif /* DH2_STRINGS_H */

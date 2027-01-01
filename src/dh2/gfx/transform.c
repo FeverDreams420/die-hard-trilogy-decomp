@@ -17,6 +17,8 @@
 #include "dh2/gfx/transform.h"
 #include "dh2/ui/menu.h"
 #include "dh2/ui/text.h"
+#include "dh2/ui/font.h"
+#include "dh2/strings.h"
 
 void transformPointYZX(SVECTOR *rot, SVECTOR *v, SVECTOR *base, SVECTOR *out) {
     VECTOR tmp;
@@ -101,8 +103,6 @@ void lookAtAngles(Point3 *from, Point3 *to, Point3 *out) {
     out->z = 0;
 }
 
-extern VECTOR gLookDir;
-
 void lookAtAngles32(VECTOR *from, VECTOR *to, SVECTOR *rot) {
     rot->vy = -angleXZ32(from, to);
     gLookDir.vx = to->vy - from->vy;
@@ -110,8 +110,6 @@ void lookAtAngles32(VECTOR *from, VECTOR *to, SVECTOR *rot) {
     rot->vx = angleXZ32(&gZeroVec32, &gLookDir) - 0x800;
     rot->vz = 0;
 }
-
-extern VECTOR gViewScale[];
 
 void scaleViewMatrix(MATRIX *m) {
     s32 k = 0;
@@ -226,8 +224,6 @@ void transformPointByView(SVECTOR *rot, SVECTOR *v, SVECTOR *base, SVECTOR *out)
     out->vy = base->vy + tmp.vy;
     out->vz = base->vz + tmp.vz;
 }
-
-extern s16 gAsinTable[];
 
 s32 angleXZ(Point3 *a, Point3 *b) {
     s32 dx = a->x - b->x;
@@ -499,8 +495,6 @@ void lerpUv(u8 *a, u8 *b, s16 t, u8 *out) {
     out[1] = lerp12(a[1], b[1], t);
 }
 
-extern u8 gDepthClutTable[];
-
 void buildDepthClutTable(void) {
     s16 i, j, t;
 
@@ -527,12 +521,6 @@ typedef struct {
     s16 row;
 } TextureLoader;
 
-extern RECT gClutRowRect;
-extern s16 gLevelIsDark[];
-extern s16 gDepthFades[];
-extern s16 gDepthFadesDark[];
-extern unsigned short gTempPalette[];
-extern s16 gTexPageCount;
 void tintPalette(unsigned short *src, s16 t, u8 r, u8 g, u8 b, s16 flag);
 
 void loadTexturesTask(void) {
@@ -653,10 +641,6 @@ void initTexInfo(void) {
     }
 }
 
-extern s16 gLevelTexColumns[];
-extern s16 gTexPageCount;
-extern void *getPackEntry(void *data, s16 i);
-extern u32 getPackEntrySize(void *data, s16 i);
 void loadTexturesTask(void);
 
 void startTextureLoad(void) {
@@ -738,10 +722,6 @@ void startTextureLoad(void) {
         task->func = loadTexturesTask;
     }
 }
-
-extern void DpqColor(CVECTOR *v0, long p, CVECTOR *v1);
-
-extern unsigned short gTempPalette[];
 
 void sepiaPalette(u16 *src, s16 depth) {
     u16 *dst = gTempPalette;
@@ -828,8 +808,6 @@ void tintPalette(unsigned short *src, s16 t, u8 r, u8 g, u8 b, s16 flag) {
     }
 }
 
-extern unsigned short gTempPalette[16];
-
 void whitenPalette(unsigned short *src) {
     unsigned short *dst = gTempPalette;
     unsigned short i;
@@ -845,8 +823,6 @@ void whitenPalette(unsigned short *src) {
         src++;
     }
 }
-
-extern s32 gPad2Mapped;
 
 void texPageViewTask(void) {
     s16 *page = (s16 *)gCurTask->vals;

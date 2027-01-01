@@ -201,5 +201,6 @@ extern s16 gTexAnimOffset;
 extern s16 gScrollOffset;
 extern s16 gCurLevel;
 extern s32 gMovieImageSum;
+extern u8 gDepthClutTable[];
 
 #endif /* DH2_GAME_H */

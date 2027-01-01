@@ -11,5 +11,6 @@ extern s16 gTextOt;
 extern s16 gTextLeftAlign;
 extern s16 gTextScaleX;
 extern SVECTOR gTextRot;
+extern s16 gAsinTable[];
 
 #endif /* DH2_UI_FONT_H */

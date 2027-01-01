@@ -7,6 +7,10 @@
 #include "dh2/vec.h"
 #include "psyq/libgte.h"
 
+extern VECTOR gLookDir;
+extern unsigned short gTempPalette[16];
+extern s16 gTexPageCount;
+
 void transformPointYZX(SVECTOR *rot, SVECTOR *v, SVECTOR *base, SVECTOR *out);
 void getFaceNormal(SVECTOR *a, SVECTOR *b, SVECTOR *c, SVECTOR *out);
 void lookAtAngles(Point3 *from, Point3 *to, Point3 *out);
