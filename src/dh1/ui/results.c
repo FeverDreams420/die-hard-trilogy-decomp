@@ -26,8 +26,6 @@
 #include "dh1/ui/results.h"
 #include "dh1/ui/text.h"
 
-extern char gMultiplierText[];
-
 void resultsRowTask(void) {
     ResultsRow *obj = (ResultsRow *)gCurTask->vals;
     SVECTOR offset = { 0, 0, -3200, 0 };

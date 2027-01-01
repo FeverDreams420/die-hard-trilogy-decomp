@@ -61,6 +61,7 @@ typedef struct {
 } ResultsScreen;
 
 extern s16 gScoreScreenOn;
+extern char gMultiplierText[];
 
 void drawSkipHelp(void);
 void resultsInitTask();
