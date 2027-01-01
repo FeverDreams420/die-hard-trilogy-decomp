@@ -30,5 +30,6 @@ extern s32 gDebugFont;
 extern u8 gColorBlack[];
 extern char gTextEnglish[];
 extern u8 gColorNavy[];
+extern CollisionFace *gGrenadeFace;
 
 #endif /* DH2_TABLES_H */

@@ -33,14 +33,13 @@
 #include "dh2/ui/menu.h"
 #include "dh2/ui/results.h"
 #include "dh2/ui/text.h"
+#include "dh2/strings.h"
+#include "dh2/tables.h"
 
-extern s16 gActorCount;
-extern s32 takeHit(void);
 void chipsTask(void);
 void createChips(SVECTOR *pos, SVECTOR *dir, u16 type);
 void enemyMissileTask(void);
 void createEnemyMissile(SVECTOR *pos, u8 type, s16 flag, struct Task *t);
-extern TaskData *createTask(void (*fn)(), s16 flags, s16 size);
 void drawSprite();
 void drawSpriteTinted(s16 *xy, s16 idx, s16 z, u8 *col);
 void createPaneShards();
@@ -48,7 +47,6 @@ void createSparks(SVECTOR *a, SVECTOR *b, s16 c);
 void createPuffs();
 void addBulletHole();
 s32 breakFace();
-extern s16 gTexDamaged;
 void shatterFace();
 void addBloodSplat();
 void addMarker(void);
@@ -66,28 +64,13 @@ typedef struct {
     u8 pad28[0x14];
 } TexWords;
 
-extern WeaponKind gWeaponKinds[];
-extern char gTextReload[];
-extern s16 gProjDist;
-extern s16 gCurWeapon;
-extern s16 gFireMode;
 s32 fireRocket(SVECTOR *a, SVECTOR *b, s32 c, struct Task *d);
-extern char gTextShield[];
 void drawWeaponHud();
-extern s16 gGrenadesUntilSpeech;
-extern s16 gUnusedPickup;
 void bulletHolesInitTask(void);
 void bloodSplatsInitTask(void);
-extern s32 gSz0;
-extern s32 gSz1;
-extern s32 gSz2;
-extern s32 gSz3;
 void ReadSZfifo4(s32 *a, s32 *b, s32 *c, s32 *d);
 void nextWaypoint();
-extern WeaponSlot gWeaponSlots[2];
-extern void updateModelBox(void *o);
 void createBlastRing(SVECTOR *pos);
-extern struct Task *gTaskPtrs[];
 void flatOp();
 
 typedef struct {
@@ -98,8 +81,6 @@ typedef struct {
     u8 state[18];
     s16 nextPiece;
 } PaneShards;
-
-extern void gteMIMefunc(SVECTOR *a, SVECTOR *b, s32 n, s32 p);
 
 void paneShardsTask(void) {
     PaneShards *d = (PaneShards *)gCurTask->vals;
@@ -751,10 +732,6 @@ void createSparks(SVECTOR *a, SVECTOR *b, s16 c) {
     }
 }
 
-extern s32 gSz0;
-extern s32 gSz1;
-extern s32 gSz2;
-extern s32 gSz3;
 typedef struct {
     SVECTOR v0[30];
     SVECTOR v1[30];
@@ -1149,8 +1126,6 @@ typedef struct {
     u8 c[4];
 } ShardColor;
 
-extern u8 gShardVerts[4][4];
-
 void shatterFace(ShardFace *q) {
     SVECTOR pts[9];
     u8 uv[9][2];
@@ -1260,10 +1235,6 @@ void shatterFace(ShardFace *q) {
         d->piece[i].bounces = 0;
     } while (i--);
 }
-
-extern RingCell gViewCells[];
-extern s16 gViewRowStart[][32];
-extern MapGrid gMap;
 
 void damageFacesNear(FaceDamage *obj, s32 a, s32 b) {
     SVECTOR v;
@@ -1473,8 +1444,6 @@ typedef struct {
     s16 dropTotal;
 } Grenade;
 
-extern s32 drawTrail();
-
 void grenadeSmokeTask(void) {
     Grenade *p = (Grenade *)gCurTask->vals;
     Player *ctl;
@@ -1489,8 +1458,6 @@ void grenadeSmokeTask(void) {
         }
     }
 }
-
-extern void *gGrenadeModel;
 
 void addTrailPoint();
 
@@ -1533,9 +1500,6 @@ typedef struct {
     s16 head;
     s16 glows;
 } Trail;
-
-extern CollisionFace *gGrenadeFace;
-extern s32 gGrenadeDist;
 
 void initTrail(Trail *p, s16 v);
 
@@ -1842,15 +1806,6 @@ void pickupTakenTask(void) {
     }
 }
 
-extern PickupKind gPickupKinds[];
-extern char *gWeaponTexts[];
-extern char *gPickupTexts[];
-extern char gTextHealth[];
-extern char gTextGrenade[];
-extern char gTextRocket[];
-extern char gTextShield[];
-extern char gTextExplosiveShotGun[];
-
 char *getPickupText(s16 type) {
     switch (gPickupKinds[type].kind) {
     case 0:
@@ -1996,8 +1951,6 @@ void pickupDelayTask(void) {
     }
 }
 
-extern PickupKind gPickupKinds[];
-
 void createPickup(SVECTOR *pos, s16 type) {
     Actor *o;
     struct Task *t;
@@ -2047,9 +2000,6 @@ void createPickup(SVECTOR *pos, s16 type) {
     getModelBox(o);
     o->arc = 0;
 }
-
-extern s16 gCurWeapon;
-extern s16 gFireMode;
 
 void drawWeaponHud(WeaponSlot *o) {
     s16 xy[4];
@@ -2148,9 +2098,6 @@ void drawWeaponHud(WeaponSlot *o) {
         xy[1] += h;
     }
 }
-
-extern DVECTOR gFlatVerts[][5];
-extern SVECTOR gRelPos;
 
 void flatOp(Actor *o) {
     SVECTOR p[4];
@@ -2808,24 +2755,10 @@ u8 gShardVerts[4][4] = {
     {4, 5, 8, 7},
 };
 
-extern char gTextAk47[];
-extern char gTextBeretta[];
-extern char gTextM16[];
-extern char gTextM60[];
-extern char gTextMp5[];
-extern char gTextPistol[];
-extern char gTextShotgun[];
-extern char gTextStreyr[];
-
 char *gWeaponTexts[] = {
     NULL, gTextPistol, gTextBeretta, gTextMp5, gTextShotgun, gTextM16, gTextStreyr, gTextAk47,
     gTextM60,
 };
-
-extern char gTextReload[];
-extern char gTextTracer[];
-extern char gTextPellet[];
-extern char gTextReloadExplosive[];
 
 char *gPickupTexts[] = {
     gTextReload, gTextTracer, gTextPellet, gTextReloadExplosive, gTextReload,

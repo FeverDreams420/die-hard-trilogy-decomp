@@ -76,5 +76,14 @@ extern char gTextPlaneInterior[];
 extern char gTextRunway[];
 extern char gTextSnowmobileChase[];
 extern char gTextTunnel[];
+extern char gTextHealth[];
+extern char gTextGrenade[];
+extern char gTextRocket[];
+extern char gTextExplosiveShotGun[];
+extern char gTextM60[];
+extern char gTextPistol[];
+extern char gTextTracer[];
+extern char gTextPellet[];
+extern char gTextReloadExplosive[];
 
 #endif /* DH2_STRINGS_H */
