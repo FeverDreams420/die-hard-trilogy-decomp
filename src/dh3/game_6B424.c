@@ -143,12 +143,6 @@ typedef struct {
     s16 next;
 } CarFire;
 
-extern s16 gBlastRadius;
-extern s16 gStageOver;
-extern s16 gBlastFrames;
-extern s32 gOtz;
-extern s16 gSinTable[];
-
 void carFireTask(void) {
     CarFire *p = (CarFire *)gCurTask->vals;
     POLY_FT4 *prim = gNextPrim;
@@ -319,9 +313,6 @@ typedef struct {
     s32 parentId;
 } FlameTrail;
 
-extern s16 gStageOver;
-extern s32 gOtz;
-
 void flameTrailTask(void) {
     FlameTrail *p = (FlameTrail *)gCurTask->vals;
     POLY_FT4 *prim = gNextPrim;
@@ -439,8 +430,6 @@ typedef struct {
     struct Task *parent;
     s32 parentId;
 } SkidMarks;
-
-extern s32 gOtz;
 
 void skidMarksTask(void) {
     SkidMarks *p = (SkidMarks *)gCurTask->vals;
@@ -622,8 +611,6 @@ typedef struct {
     s32 parentId;
 } CarTrail;
 
-extern void flameTrailTask(void);
-
 void createFlameTrail(struct Task *parent, s32 arg1) {
     struct Task *t;
     CarTrail *p;
@@ -773,11 +760,6 @@ typedef struct {
     s16 lapFrames;
 } WindscreenBlood;
 
-extern s16 gWiperAngle;
-extern s16 gWiperDir;
-extern s16 gBloodOnScreen;
-extern s16 gSinTable[];
-
 void windscreenBloodTask(void) {
     WindscreenBlood *p = (WindscreenBlood *)gCurTask->vals;
     POLY_FT4 *prim = gNextPrim;
@@ -845,9 +827,6 @@ void windscreenBloodTask(void) {
     }
 }
 
-extern s16 gWiperAngle;
-extern s16 gWiperDir;
-
 void windscreenBloodTask(void);
 
 void createWindscreenBlood(void) {
@@ -897,17 +876,6 @@ void createWindscreenBlood(void) {
         }
     }
 }
-
-typedef struct {
-    u32 uv0;
-    u32 uv1;
-    u16 uv2;
-    u16 uv3;
-} WiperTex;
-
-extern s16 gBloodOnScreen;
-extern s16 gWiperSpeed;
-extern WiperTex gWiperTex;
 
 void drawWiper(void) {
     POLY_FT4 *p;
