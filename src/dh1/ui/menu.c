@@ -22,20 +22,6 @@
 #include "dh1/ui/text.h"
 #include "dh1/ui/title.h"
 
-extern MenuPage gPauseMenu;
-extern MenuPage gQuitMenu;
-extern MenuPage gOptionsMenu;
-extern MenuPage gChooseMenu;
-extern MenuPage gGetALifeMenu;
-extern MenuPage gSaveMenu;
-extern MenuPage *gMenuPages[];
-extern MenuPage *gMenuPage1;
-extern MenuPage *gMenuPage3;
-extern MenuPage *gMenuPage4;
-extern MenuPage *gMenuPage5;
-extern MenuPage *gMenuPage6;
-extern MenuPage *gMenuPage7;
-
 void fadeOutMenu(MenuScreen *obj);
 void openMenuPage(MenuScreen *obj, s16 i);
 
@@ -125,7 +111,6 @@ MenuPage gSaveMenu = {
         {"USE SLOT", 65533, {0, 0}, changePlayer, 0, 0},
     },
 };
-
 
 SVECTOR gTextRot = {0, 2048, 0};
 
