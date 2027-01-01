@@ -18,12 +18,7 @@
 #include "dh2/ui/menu.h"
 #include "dh2/ui/results.h"
 #include "dh2/ui/text.h"
-
-extern s16 gTitleShowCount;
-extern s32 *gMovieImage;
-
-extern s32 gMovieImageSum;
-extern s32 gScreenSum;
+#include "dh2/strings.h"
 
 s32 isMovieImageIntact(void) {
     RECT rect = {640, 0, 320, 256};
@@ -99,8 +94,6 @@ void startWinMovie(void) {
     gCurTask->args[0] = 0;
     playMovie(3, gLevelMem);
 }
-
-extern s32 gTitleTimer;
 
 void titleTask(void) {
     RECT r = {640, 0, 320, 256};
@@ -213,8 +206,6 @@ void loseMovieTask(void) {
         startLevel();
     }
 }
-
-extern char gTextGameCompleted[];
 
 void winMovieTask(void) {
     RECT unused = {640, 0, 320, 256};

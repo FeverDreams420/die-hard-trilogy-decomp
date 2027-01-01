@@ -6,6 +6,8 @@
 #include "common.h"
 
 extern s32 *gMovieImage;
+extern s32 gScreenSum;
+extern s32 gTitleTimer;
 
 void setCdVolumeFull(void);
 void resetForMovie(void);
