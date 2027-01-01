@@ -7,9 +7,6 @@
 #include "dh2/gfx/backdrop.h"
 #include "dh2/gfx/matrix.h"
 
-extern SVECTOR gBackdropVerts[4];
-extern SVECTOR gSkyQuad[2];
-
 void clampBackdropPoint(DVECTOR *p) {
     s16 dx = 0xA0 - p->vx;
     s16 dy = 0x78 - p->vy;
@@ -25,8 +22,6 @@ void clampBackdropPoint(DVECTOR *p) {
         p->vx = 0x280;
     }
 }
-
-extern SVECTOR gBackdropVerts[];
 
 void drawBackdrop(void) {
     SVECTOR v[4];

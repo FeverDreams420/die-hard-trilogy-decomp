@@ -4,6 +4,10 @@
 /* Backdrops (src/dh2/gfx/backdrop.c). */
 
 #include "common.h"
+#include "psyq/libgte.h"
+
+extern SVECTOR gBackdropVerts[4];
+extern SVECTOR gSkyQuad[2];
 
 void skyTask(void);
 
